@@ -62,6 +62,6 @@ pub use repo::{
     BoardRepo, GroupRepo, ItemRepo, ListRepo, Seat, TagRepo, TrashEntry, TrashRepo, Trashable,
     TriggerRepo,
 };
-pub use store::{Closed, FolderLock, GcReport, OpenLockedError, Store};
+pub use store::{Closed, FolderLock, GcReport, OpenLockedError, Store, needs_search_rebuild};
 pub use tags::name_key;
 pub use triggers::{TriggerBook, take_skipped_triggers};

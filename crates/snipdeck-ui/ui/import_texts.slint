@@ -13,6 +13,9 @@ export global ImportTexts {
     pure public function unknown-entries(count: int) -> string {
         return @tr("{} file in this archive is not known to this version and was left out." | "{} files in this archive are not known to this version and were left out." % count, count);
     }
+    pure public function other-files(count: int) -> string {
+        return @tr("{} file was not imported: only .txt and .md files are." | "{} files were not imported: only .txt and .md files are." % count, count);
+    }
     pure public function unreferenced-assets(count: int) -> string {
         return @tr("{} picture or file that no item uses was left out." | "{} pictures or files that no item uses were left out." % count, count);
     }
@@ -30,6 +33,9 @@ export global ImportTexts {
     }
     pure public function lossy-text(name: string) -> string {
         return @tr("{} is not valid UTF-8, so characters that could not be read were replaced.", name);
+    }
+    pure public function windows-text(name: string) -> string {
+        return @tr("{} may have been saved in an older format. After importing, check that accented letters look right.", name);
     }
     pure public function too-large(name: string, size: string) -> string {
         return @tr("{} is {}, over the 5 MB limit for text, and was skipped.", name, size);
@@ -71,9 +77,6 @@ export global ImportTexts {
     pure public function note-trigger-only-one(label: string, triggers: string) -> string {
         return @tr("{}: {} was not kept as a trigger, because an item has one trigger.", label, triggers);
     }
-    pure public function note-trigger-needs-separator(label: string, triggers: string) -> string {
-        return @tr("{}: {} was not kept as a trigger, because it fires after a separator and a Snipdeck trigger does not wait for one.", label, triggers);
-    }
     pure public function note-trigger-bad-shape(label: string, triggers: string) -> string {
         return @tr("{}: {} was not kept as a trigger, because a trigger has no spaces and at most 32 characters.", label, triggers);
     }
@@ -98,6 +101,24 @@ export global ImportTexts {
     pure public function note-date-format(what: string, format: string) -> string {
         return @tr("{}: Snipdeck does not know the date format {}, so it was left as written.", what, format);
     }
+    pure public function note-switched-off(label: string) -> string {
+        return @tr("{}: it was switched off, so it came in without its trigger.", label);
+    }
+    pure public function note-date-shift(what: string) -> string {
+        return @tr("{}: its date has an offset or a time zone Snipdeck cannot use, so it was left as written.", what);
+    }
+    pure public function note-date-language(what: string, locale: string) -> string {
+        return @tr("{}: the date's own language ({}) was not kept; dates follow your language.", what, locale);
+    }
+    pure public function note-app-filter(what: string, apps: string) -> string {
+        return @tr("{}: it was only for some apps ({}), but here it works in every app.", what, apps);
+    }
+    pure public function note-loose-matching(label: string) -> string {
+        return @tr("{}: Beeftext's loose matching was not carried over. Check when it fires.", label);
+    }
+    pure public function note-case-style(what: string) -> string {
+        return @tr("{}: Espanso's capitalize_words style was not carried over.", what);
+    }
     pure public function note-form-field(what: string, name: string) -> string {
         return @tr("{}: the form field {} has no Snipdeck equivalent and was left as written.", what, name);
     }
@@ -112,6 +133,27 @@ export global ImportTexts {
     }
     pure public function note-trigger-overlap(title: string, trigger: string, others: string) -> string {
         return @tr("{}: the trigger {} and {} start alike, so the shorter one fires first.", title, trigger, others);
+    }
+    pure public function note-first-row-imported(file: string) -> string {
+        return @tr("{}: the first row is not a heading Snipdeck knows, so it was imported as an item.", file);
+    }
+    pure public function note-unclosed-quote(file: string, row: int) -> string {
+        return @tr("{}: the quotation mark opened in row {} is never closed, so everything after it went into one item. Correct that row in the file and import it again.", file, row);
+    }
+    pure public function note-groups-folded(count: int, list: string) -> string {
+        return @tr("{} group did not get its own list because of the limit on lists, so its items are in “{}”." | "{} groups did not get their own list because of the limit on lists, so their items are in “{}”." % count, count, list);
+    }
+    pure public function note-trigger-on-sensitive(title: string, trigger: string) -> string {
+        return @tr("{}: a sensitive item cannot have a trigger, so it was imported without the trigger {}.", title, trigger);
+    }
+    pure public function note-clips-unreadable(count: int) -> string {
+        return @tr("{} clip could not be read and was skipped." | "{} clips could not be read and were skipped." % count, count);
+    }
+    pure public function note-secrets-left-out(count: int) -> string {
+        return @tr("{} entry looks like a password or key and was not imported." | "{} entries look like passwords or keys and were not imported." % count, count);
+    }
+    pure public function note-list-names-cut(count: int) -> string {
+        return @tr("{} list name, with its board’s name in front, was too long and was cut." | "{} list names, with their board’s name in front, were too long and were cut." % count, count);
     }
     pure public function note-title-cut(count: int, title: int, source: int) -> string {
         return @tr("{} item had a title or source app longer than {} or {} characters, and it was cut." | "{} items had a title or source app longer than {} or {} characters, and it was cut." % count, count, title, source);
@@ -147,6 +189,9 @@ export global ImportTexts {
     }
     pure public function problem-too-new() -> string {
         return @tr("That file is from a newer Snipdeck. Update Snipdeck to import it.");
+    }
+    pure public function problem-in-use() -> string {
+        return @tr("Couldn’t import that: the file is in use by another program or can’t be read. Close the program using it, then try again.");
     }
     pure public function problem-failed() -> string {
         return @tr("Couldn’t import that.");

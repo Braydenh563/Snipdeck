@@ -42,6 +42,7 @@ export component TemplateField inherits FocusScope {
     in property <bool> show-focus: false;
     // Counts up to ask for keyboard focus, as `TextField.focus-request`; the choice list takes it too.
     in property <int> focus-request: 0;
+    in property <bool> focus-selects: true;
 
     // text / date: the user edited the value.
     callback edited(value: string);
@@ -53,6 +54,8 @@ export component TemplateField inherits FocusScope {
     callback accepted(value: string);
     // choice: the user picked option `index`.
     callback chosen(index: int);
+    // choice: the user picked option `index`, which was chosen already. Nothing changed, but it is an answer.
+    callback kept(index: int);
     // date: the user picked a day in the month grid.
     callback date-picked(year: int, month: int, day: int);
     // date: the month grid opened or closed (the form uses this so Esc closes the grid before it cancels the form).
@@ -98,9 +101,13 @@ export component TemplateField inherits FocusScope {
     focus-on-tab-navigation: false;
 
     function choose(index: int) {
-        if (root.enabled && index >= 0 && index < root.choices.length && index != root.choice-index) {
-            root.choice-index = index;
-            root.chosen(index);
+        if (root.enabled && index >= 0 && index < root.choices.length) {
+            if (index == root.choice-index) {
+                root.kept(index);
+            } else {
+                root.choice-index = index;
+                root.chosen(index);
+            }
         }
     }
 
@@ -151,6 +158,7 @@ export component TemplateField inherits FocusScope {
                 show-focus: root.show-focus;
                 single-line: root.kind != TemplateFieldKind.multiline;
                 focus-request: root.focus-request + root.refocus;
+                focus-selects: root.focus-selects;
                 private-copy: root.private-copy;
                 edited(v) => { root.edited(v); }
                 accepted(v) => { root.accepted(v); }
@@ -231,6 +239,7 @@ export component TemplateField inherits FocusScope {
                 }
                 key-pressed(event) => {
                     if (event.text == Key.Return && !event.modifiers.control) {
+                        root.choose(root.choice-index);
                         root.accepted(root.choice-index >= 0 && root.choice-index < root.choices.length ? root.choices[root.choice-index] : "");
                         return accept;
                     }
@@ -317,6 +326,9 @@ export component TemplateField inherits FocusScope {
             text: @tr("Include");
             a11y-label: root.label;
             checked: root.value == "true";
+            // The box sets `checked` itself on a press, which ends the binding above: follow the answer from then on.
+            property <bool> ticked: root.value == "true";
+            changed ticked => { self.checked = self.ticked; }
             enabled: root.enabled;
             enter-flips: false;
             entered => { root.accepted(root.value); }

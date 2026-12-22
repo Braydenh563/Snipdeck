@@ -27,6 +27,15 @@ use snipdeck_store::{Seat, Trashable};
 /// How many steps are kept; the oldest goes first.
 pub const HISTORY_LIMIT: usize = 100;
 
+/// The most bytes the whole history (both stacks) keeps in memory: the blobs of undone
+/// creations and the texts of edits. Past it the oldest steps are forgotten, whatever the count.
+/// The newest step of a stack is always kept, even when it alone is bigger.
+pub const HISTORY_BYTE_BUDGET: usize = 64 << 20;
+
+/// A step smaller than this is never forgotten to make room: both stacks full of them still fit
+/// the budget, so forgetting one would lose an Undo and free next to nothing.
+const LIGHT_STEP: usize = HISTORY_BYTE_BUDGET / (2 * HISTORY_LIMIT);
+
 /// What a step did, for the words of the Undo and Redo buttons.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Action {
@@ -306,6 +315,8 @@ pub enum Change {
     Reparent {
         /// The group.
         group: GroupId,
+        /// The list it is in.
+        list: ListId,
         /// What undo restores: the group it was in, and where its run was.
         from: (Option<GroupId>, Placement<ItemId>),
         /// What redo restores.
@@ -315,6 +326,8 @@ pub enum Change {
     MoveRun {
         /// The group.
         group: GroupId,
+        /// The list it is in.
+        list: ListId,
         /// Where undo puts it.
         from: Placement<ItemId>,
         /// Where redo puts it.
@@ -422,6 +435,7 @@ pub enum Change {
 impl Change {
     /// The change that undoes this one.
     #[must_use]
+    #[allow(clippy::too_many_lines, reason = "one arm per kind of change")]
     pub fn inverse(&self) -> Self {
         match self {
             Self::Trash(t) => Self::Restore(t.clone()),
@@ -456,13 +470,25 @@ impl Change {
                 members: members.clone(),
                 children: children.clone(),
             },
-            Self::Reparent { group, from, to } => Self::Reparent {
+            Self::Reparent {
+                group,
+                list,
+                from,
+                to,
+            } => Self::Reparent {
                 group: *group,
+                list: *list,
                 from: *to,
                 to: *from,
             },
-            Self::MoveRun { group, from, to } => Self::MoveRun {
+            Self::MoveRun {
+                group,
+                list,
+                from,
+                to,
+            } => Self::MoveRun {
                 group: *group,
+                list: *list,
                 from: *to,
                 to: *from,
             },
@@ -567,9 +593,19 @@ impl Change {
             }
             // Made again from what it holds: only the names matter, not that they are stored.
             Self::Recreate(made) => {
-                for target in made.iter().map(Made::target) {
-                    if let Trashable::Item(id) = target {
-                        out.items.push(id);
+                for m in made {
+                    match m {
+                        Made::Item(i) => {
+                            out.items.push(i.item.id);
+                            out.inside.push(Trashable::List(i.item.list_id));
+                        }
+                        Made::List(l) => out.list_made(l),
+                        Made::Board { board, lists, .. } => {
+                            out.made.push(Trashable::Board(board.id));
+                            for l in lists {
+                                out.list_made(l);
+                            }
+                        }
                     }
                 }
             }
@@ -626,6 +662,32 @@ struct Names {
     items: Vec<ItemId>,
     carriers: Vec<ItemId>,
     stored: Vec<Trashable>,
+    /// The boards, lists and items Redo makes again with a list: a later step on one needs it.
+    made: Vec<Trashable>,
+    /// The lists an item made again on its own goes into.
+    inside: Vec<Trashable>,
+}
+
+impl Names {
+    fn list_made(&mut self, list: &MadeList) {
+        self.made.push(Trashable::List(list.list.id));
+        self.made
+            .extend(list.items.iter().map(|i| Trashable::Item(i.item.id)));
+    }
+
+    /// Every item the step names or makes.
+    fn all_items(&self) -> Vec<ItemId> {
+        let made = self.made.iter().filter_map(|t| match t {
+            Trashable::Item(id) => Some(*id),
+            _ => None,
+        });
+        self.items
+            .iter()
+            .chain(&self.carriers)
+            .copied()
+            .chain(made)
+            .collect()
+    }
 }
 
 /// One user action: what it was and the changes it made, in order.
@@ -644,6 +706,36 @@ impl Step {
     #[must_use]
     pub fn undo_changes(&self) -> Vec<Change> {
         self.changes.iter().rev().map(Change::inverse).collect()
+    }
+
+    /// The bytes this step keeps in memory: blobs and inline contents held for Redo, and the
+    /// texts and formats of edits.
+    #[must_use]
+    pub fn bytes(&self) -> usize {
+        fn snap(s: &Snap) -> usize {
+            s.text.as_ref().map_or(0, String::len) + s.formats.as_ref().map_or(0, inline_bytes)
+        }
+        fn item(m: &MadeItem) -> usize {
+            m.blobs.iter().map(Vec::len).sum::<usize>() + inline_bytes(&m.formats)
+        }
+        fn list(m: &MadeList) -> usize {
+            m.items.iter().map(item).sum()
+        }
+        self.changes
+            .iter()
+            .map(|c| match c {
+                Change::Update { before, after } => snap(before) + snap(after),
+                Change::Recreate(made) => made
+                    .iter()
+                    .map(|m| match m {
+                        Made::Item(i) => item(i),
+                        Made::List(l) => list(l),
+                        Made::Board { lists, .. } => lists.iter().map(list).sum(),
+                    })
+                    .sum(),
+                _ => 0,
+            })
+            .sum()
     }
 
     /// An edit that cannot be taken back (see [`Change::Barrier`]).
@@ -667,22 +759,78 @@ impl Step {
     }
 
     /// Whether `other` names an item this step names (or sits beside): then the two cannot be
-    /// taken back in either order without one undoing part of the other.
+    /// taken back in either order without one undoing part of the other. Also whether this step,
+    /// the later one, moved or made a group in the list `other` takes an item out of.
     #[must_use]
     pub fn overlaps(&self, other: &Self) -> bool {
+        self.depends(other, false)
+    }
+
+    /// [`Step::overlaps`]; with `redo`, both steps wait to be redone, where an item made again
+    /// also needs the list it goes into (in the undo stack it is simply there).
+    fn depends(&self, other: &Self, redo: bool) -> bool {
         let (mine, theirs) = (self.names(), other.names());
-        let all = |n: &Names| {
-            n.items
+        let theirs_all = theirs.all_items();
+        // Moving a group or a nest names only where it lands, not the rows it carries, and a
+        // new group may take in the neighbours without moving one. Undo puts an item back by
+        // its place in the old list, which the group may cover now.
+        let group_where_it_was = self.changes.iter().any(|change| {
+            let list = match change {
+                Change::MoveRun { list, .. } | Change::Reparent { list, .. } => *list,
+                Change::Group { group, .. } => group.list_id,
+                _ => return false,
+            };
+            other
+                .changes
                 .iter()
-                .chain(&n.carriers)
-                .copied()
-                .collect::<Vec<_>>()
-        };
-        let theirs_all = all(&theirs);
-        all(&mine).iter().any(|id| theirs_all.contains(id))
-            || mine.stored.iter().any(|t| {
-                matches!(t, Trashable::List(_) | Trashable::Board(_)) && theirs.stored.contains(t)
+                .any(|c| matches!(c, Change::Place { from, .. } if from.list == list))
+        });
+        // Undo of an older step makes an ungrouped group again, with its rows alone in it, when
+        // they belonged to it or to a pruned group nested in it. A Redo makes no group that stays.
+        let group_it_left = !redo
+            && self.changes.iter().any(|change| match change {
+                Change::Ungroup {
+                    group, children, ..
+                } => other.undo_may_make(group.id, children),
+                _ => false,
+            });
+        let inside: &[Trashable] = if redo { &mine.inside } else { &[] };
+        group_where_it_was
+            || group_it_left
+            || mine.all_items().iter().any(|id| theirs_all.contains(id))
+            || mine.stored.iter().chain(inside).any(|t| {
+                matches!(t, Trashable::List(_) | Trashable::Board(_))
+                    && (theirs.stored.contains(t) || theirs.made.contains(t))
             })
+    }
+
+    /// Whether undoing this step can make the ungrouped group `id` again. It must be in the
+    /// membership chain an item ends up with (the first recorded for it, as Undo runs backwards),
+    /// either innermost or above a group that was already gone: one in `children` was still
+    /// there, so Undo only puts the item back into it. A move recording only seats makes none.
+    // A later move that empties such a child is not tracked: its own toast replaces this one.
+    fn undo_may_make(&self, id: GroupId, children: &[GroupId]) -> bool {
+        let mut seen = Vec::new();
+        self.changes.iter().any(|change| {
+            let (item, member) = match change {
+                Change::Regroup { item, group } => (*item, group),
+                Change::Join {
+                    item, from_group, ..
+                } => (*item, from_group),
+                _ => return false,
+            };
+            if seen.contains(&item) {
+                return false;
+            }
+            seen.push(item);
+            member.as_ref().is_some_and(|m| {
+                let mut below = None;
+                std::iter::once(&m.group).chain(&m.up).any(|g| {
+                    let child = below.replace(g.id);
+                    g.id == id && child.is_none_or(|c| !children.contains(&c))
+                })
+            })
+        })
     }
 
     /// Every item, list and board the step needs to still be in the library.
@@ -695,6 +843,71 @@ impl Step {
             .chain(names.items.into_iter().map(Trashable::Item))
             .collect()
     }
+}
+
+/// The bytes `formats` holds itself: its inline contents (a blob is only named).
+fn inline_bytes(formats: &snipdeck_core::Formats) -> usize {
+    contents(formats)
+        .iter()
+        .map(|c| match c {
+            snipdeck_core::Content::Inline(inline) => inline.as_bytes().len(),
+            snipdeck_core::Content::Blob { .. } => 0,
+        })
+        .sum()
+}
+
+/// Every content of `formats`, in order.
+pub(crate) fn contents(formats: &snipdeck_core::Formats) -> Vec<&snipdeck_core::Content> {
+    use snipdeck_core::Format;
+    formats
+        .iter()
+        .flat_map(|format| match format {
+            Format::Text(c) | Format::Html(c) | Format::Rtf(c) | Format::Png(c) => vec![c],
+            Format::Files(files) => files
+                .iter()
+                .map(snipdeck_core::FileEntry::content)
+                .collect(),
+        })
+        .collect()
+}
+
+/// The oldest step of a stack (oldest first) that holds enough to be worth forgetting; never
+/// the newest.
+fn oldest_heavy<'a>(stack: impl ExactSizeIterator<Item = &'a Step>) -> Option<usize> {
+    let newest = stack.len().checked_sub(1)?;
+    stack.take(newest).position(|s| s.bytes() >= LIGHT_STEP)
+}
+
+/// The bytes of `stack`, bottom first, that eviction can reach: those of its heavy steps but
+/// the newest.
+fn freeable<'a>(stack: impl ExactSizeIterator<Item = &'a Step>) -> usize {
+    let older = stack.len().saturating_sub(1);
+    stack
+        .take(older)
+        .map(Step::bytes)
+        .filter(|&bytes| bytes >= LIGHT_STEP)
+        .sum()
+}
+
+/// The places of step `at` and of the steps below it in its stack that cannot be applied
+/// without it or one already listed, last place first, so they can be removed in turn. Below
+/// are the older actions in the undo stack and the newer ones in the redo stack (`redo`).
+fn with_dependants<'a>(stack: impl Iterator<Item = &'a Step>, at: usize, redo: bool) -> Vec<usize> {
+    let below: Vec<&Step> = stack.take(at + 1).collect();
+    let mut gone = vec![at];
+    for i in (0..at).rev() {
+        // The later action is asked about the earlier one.
+        if gone.iter().any(|&g| {
+            if redo {
+                below[i].depends(below[g], true)
+            } else {
+                below[g].overlaps(below[i])
+            }
+        }) {
+            gone.push(i);
+        }
+    }
+    gone
 }
 
 /// The undo and redo stacks.
@@ -726,9 +939,7 @@ impl History {
             action,
             changes,
         });
-        while self.undo.len() > HISTORY_LIMIT {
-            self.undo.pop_front();
-        }
+        self.trim();
         Some(id)
     }
 
@@ -810,6 +1021,42 @@ impl History {
                 step.changes = vec![Change::Recreate(made)];
             }
             self.redo.push(step);
+            self.trim();
+        }
+    }
+
+    /// The bytes both stacks keep (see [`HISTORY_BYTE_BUDGET`]).
+    #[must_use]
+    pub fn bytes(&self) -> usize {
+        self.undo.iter().chain(&self.redo).map(Step::bytes).sum()
+    }
+
+    /// Enforces the step count and the byte budget. Over the budget, the stack that could free
+    /// more bytes gives up its oldest step that holds real memory (undo on a tie), with the steps of
+    /// that stack that could not be applied without it: those can be light ones on the same
+    /// items. No other light step is dropped for room, and the newest step of a stack stays.
+    fn trim(&mut self) {
+        while self.undo.len() > HISTORY_LIMIT {
+            self.undo.pop_front();
+        }
+        let mut total = self.bytes();
+        while total > HISTORY_BYTE_BUDGET {
+            let undo_first = freeable(self.redo.iter()) <= freeable(self.undo.iter());
+            let undo = oldest_heavy(self.undo.iter());
+            let redo = oldest_heavy(self.redo.iter());
+            match (undo, redo) {
+                (Some(at), redo) if undo_first || redo.is_none() => {
+                    for i in with_dependants(self.undo.iter(), at, false) {
+                        total -= self.undo.remove(i).map_or(0, |s| s.bytes());
+                    }
+                }
+                (_, Some(at)) => {
+                    for i in with_dependants(self.redo.iter(), at, true) {
+                        total -= self.redo.remove(i).bytes();
+                    }
+                }
+                _ => break,
+            }
         }
     }
 
@@ -867,9 +1114,7 @@ impl History {
                 step.changes = created_again(&step.changes);
             }
             self.undo.push_back(step);
-            while self.undo.len() > HISTORY_LIMIT {
-                self.undo.pop_front();
-            }
+            self.trim();
         }
     }
 
@@ -905,6 +1150,570 @@ mod tests {
         (0..n)
             .map(|_| Change::Trash(vec![Trashable::Item(ItemId::generate())]))
             .collect()
+    }
+
+    /// An edit step that holds `n` bytes of text (before and after together).
+    fn edit_of(n: usize) -> Vec<Change> {
+        use snipdeck_core::{Item, ItemKind, ListId, Timestamp};
+        let now: Timestamp = "2026-10-17T10:30:00Z".parse().unwrap();
+        let item = Item::new(ListId::generate(), "a".to_owned(), ItemKind::Text, now);
+        let snap = |len| {
+            Box::new(Snap {
+                item: item.clone(),
+                text: Some("x".repeat(len)),
+                formats: None,
+                trigger: None,
+            })
+        };
+        vec![Change::Update {
+            before: snap(n / 2),
+            after: snap(n - n / 2),
+        }]
+    }
+
+    #[test]
+    fn the_history_forgets_the_oldest_steps_past_its_byte_budget() {
+        let mut h = History::new();
+        let first = h.record(Action::Edit, edit_of(8 << 20)).unwrap();
+        for _ in 0..9 {
+            h.record(Action::Edit, edit_of(8 << 20));
+        }
+        // Ten 8 MiB steps are 80 MiB: the budget is 64 MiB, so the two oldest are gone.
+        assert!(h.bytes() <= HISTORY_BYTE_BUDGET, "{} bytes", h.bytes());
+        assert_eq!(h.undo_len(), 8);
+        assert!(
+            h.peek_undo(Some(first)).is_none(),
+            "the oldest step went first"
+        );
+    }
+
+    #[test]
+    fn undone_and_redone_steps_count_toward_the_same_budget() {
+        let mut h = History::new();
+        for _ in 0..8 {
+            h.record(Action::Edit, edit_of(8 << 20));
+        }
+        assert_eq!(h.bytes(), 64 << 20, "exactly the budget stays");
+        for _ in 0..4 {
+            let id = h.peek_undo(None).unwrap().id;
+            h.undone(id, None);
+        }
+        assert_eq!(h.bytes(), 64 << 20, "redo steps are held too");
+        h.record(Action::Edit, edit_of(8 << 20));
+        assert!(h.bytes() <= HISTORY_BYTE_BUDGET);
+    }
+
+    #[test]
+    fn one_step_bigger_than_the_budget_is_still_kept() {
+        let mut h = History::new();
+        h.record(Action::Edit, edit_of(1 << 20));
+        h.record(Action::Edit, edit_of(HISTORY_BYTE_BUDGET + 1));
+        assert_eq!(h.undo_len(), 1, "only the newest, which alone is over");
+    }
+
+    /// A creation undone, whose Redo holds `bytes` of blobs.
+    fn undo_a_paste(h: &mut History, bytes: usize) {
+        use snipdeck_core::{Item, ItemKind, ListId, Placement, Timestamp};
+        let now: Timestamp = "2026-10-17T10:30:00Z".parse().unwrap();
+        let item = Item::new(ListId::generate(), "p".to_owned(), ItemKind::Image, now);
+        let id = h.peek_undo(None).unwrap().id;
+        h.undone(
+            id,
+            Some(vec![Made::Item(Box::new(MadeItem {
+                item,
+                formats: text_formats(1),
+                blobs: vec![vec![0; bytes]],
+                trigger: None,
+                at: Placement::Last,
+                group: None,
+            }))]),
+        );
+    }
+
+    fn text_formats(len: usize) -> snipdeck_core::Formats {
+        snipdeck_core::Formats::new(vec![snipdeck_core::Format::Text(
+            snipdeck_core::Content::Inline(snipdeck_core::Inline::new(vec![b'x'; len]).unwrap()),
+        )])
+        .unwrap()
+    }
+
+    #[test]
+    fn small_steps_are_not_dropped_when_redo_holds_the_bytes() {
+        let mut h = History::new();
+        for _ in 0..40 {
+            h.record(Action::Edit, edit_of(100));
+        }
+        for _ in 0..6 {
+            let id = ItemId::generate();
+            h.record(Action::Add, vec![Change::Create(vec![Trashable::Item(id)])]);
+        }
+        for _ in 0..6 {
+            undo_a_paste(&mut h, 12 << 20);
+        }
+        assert!(h.bytes() <= HISTORY_BYTE_BUDGET, "{} bytes", h.bytes());
+        assert_eq!(h.undo_len(), 40, "dropping these would free nothing");
+    }
+
+    #[test]
+    fn a_big_old_step_goes_without_the_small_ones_around_it() {
+        let mut h = History::new();
+        let small = h.record(Action::Edit, edit_of(100)).unwrap();
+        let big = h.record(Action::Edit, edit_of(40 << 20)).unwrap();
+        h.record(Action::Edit, edit_of(40 << 20));
+        assert!(h.peek_undo(Some(big)).is_none());
+        assert!(h.peek_undo(Some(small)).is_some());
+        assert_eq!(h.undo_len(), 2);
+    }
+
+    #[test]
+    fn inline_contents_count_toward_the_budget() {
+        use snipdeck_core::{Item, ItemKind, ListId, Placement, Timestamp};
+        let now: Timestamp = "2026-10-17T10:30:00Z".parse().unwrap();
+        let item = Item::new(ListId::generate(), "a".to_owned(), ItemKind::Text, now);
+        let made = MadeItem {
+            item: item.clone(),
+            formats: text_formats(1000),
+            blobs: Vec::new(),
+            trigger: None,
+            at: Placement::Last,
+            group: None,
+        };
+        let snap = Snap {
+            item,
+            text: None,
+            formats: Some(text_formats(500)),
+            trigger: None,
+        };
+        let step = Step {
+            id: 1,
+            action: Action::Edit,
+            changes: vec![
+                Change::Recreate(vec![Made::Item(Box::new(made))]),
+                Change::Update {
+                    before: Box::new(snap.clone()),
+                    after: Box::new(snap),
+                },
+            ],
+        };
+        assert_eq!(step.bytes(), 2000);
+    }
+
+    #[test]
+    fn a_run_moved_since_takes_the_older_move_s_button_away() {
+        use snipdeck_core::ListId;
+        let seat = |list, prev| snipdeck_store::Seat {
+            list,
+            group: None,
+            rank: 5,
+            prev,
+        };
+        let (from, to) = (ListId::generate(), ListId::generate());
+        let mut h = History::new();
+        let moved = h
+            .record(
+                Action::Move,
+                vec![Change::Place {
+                    id: ItemId::generate(),
+                    from: seat(from, Some(ItemId::generate())),
+                    to: seat(to, None),
+                }],
+            )
+            .unwrap();
+        assert!(h.can_undo(moved));
+        // Moving a group names only where it went, not its members: the row above the moved
+        // item may be one of them.
+        h.record(
+            Action::Reorder,
+            vec![Change::MoveRun {
+                group: snipdeck_core::GroupId::generate(),
+                list: from,
+                from: Placement::First,
+                to: Placement::Last,
+            }],
+        );
+        assert!(!h.can_undo(moved));
+    }
+
+    fn seat(list: ListId, prev: Option<ItemId>) -> Seat {
+        Seat {
+            list,
+            group: None,
+            rank: 5,
+            prev,
+        }
+    }
+
+    /// A move of an item from `from`, where it sat under `prev`, to another list.
+    fn item_move(from: ListId, prev: Option<ItemId>) -> Vec<Change> {
+        vec![Change::Place {
+            id: ItemId::generate(),
+            from: seat(from, prev),
+            to: seat(ListId::generate(), None),
+        }]
+    }
+
+    fn group_move(list: ListId) -> Vec<Change> {
+        vec![Change::MoveRun {
+            group: GroupId::generate(),
+            list,
+            from: Placement::First,
+            to: Placement::Last,
+        }]
+    }
+
+    #[test]
+    fn a_group_moved_to_the_top_takes_the_first_row_s_undo_away() {
+        let list = ListId::generate();
+        let mut h = History::new();
+        let moved = h.record(Action::Move, item_move(list, None)).unwrap();
+        h.record(Action::Reorder, group_move(list));
+        assert!(!h.can_undo(moved), "the group may sit where the row was");
+    }
+
+    #[test]
+    fn a_step_that_moves_no_row_of_the_list_keeps_undo() {
+        let (list, above) = (ListId::generate(), ItemId::generate());
+        let mut h = History::new();
+        let moved = h
+            .record(Action::Move, item_move(list, Some(above)))
+            .unwrap();
+        h.record(Action::Reorder, group_move(ListId::generate()));
+        assert!(h.can_undo(moved), "a group moved in another list");
+        h.record(
+            Action::Edit,
+            vec![Change::Update {
+                before: snap_of(above, 1),
+                after: snap_of(above, 2),
+            }],
+        );
+        assert!(h.can_undo(moved), "an edit of the row above moves nothing");
+    }
+
+    #[test]
+    fn grouping_the_neighbours_takes_the_move_s_button_away() {
+        let (list, p, q) = (ListId::generate(), ItemId::generate(), ItemId::generate());
+        let mut h = History::new();
+        let moved = h.record(Action::Move, item_move(list, Some(p))).unwrap();
+        // P and Q sit side by side once the row between them left: grouping moves nothing.
+        h.record(
+            Action::Group,
+            vec![Change::Group {
+                group: Group::new(list, snipdeck_core::Name::new("g").unwrap()),
+                members: vec![p, q],
+                children: Vec::new(),
+            }],
+        );
+        assert!(!h.can_undo(moved), "the row would land inside the group");
+    }
+
+    /// A paste of one image into `list`, `bytes` big, as its step stands after Undo and Redo.
+    fn redone_paste(h: &mut History, list: ListId, bytes: usize) {
+        use snipdeck_core::{Item, ItemKind, Placement, Timestamp};
+        let now: Timestamp = "2026-10-17T10:30:00Z".parse().unwrap();
+        let item = Item::new(list, "p".to_owned(), ItemKind::Image, now);
+        let id = h
+            .record(
+                Action::Add,
+                vec![Change::Create(vec![Trashable::Item(item.id)])],
+            )
+            .unwrap();
+        h.undone(
+            id,
+            Some(vec![Made::Item(Box::new(MadeItem {
+                item,
+                formats: text_formats(1),
+                blobs: vec![vec![0; bytes]],
+                trigger: None,
+                at: Placement::Last,
+                group: None,
+            }))]),
+        );
+        h.redone();
+    }
+
+    #[test]
+    fn evicting_a_redone_paste_keeps_the_older_moves_in_its_list() {
+        let list = ListId::generate();
+        let mut h = History::new();
+        let moved = h.record(Action::Move, item_move(list, None)).unwrap();
+        redone_paste(&mut h, list, 2 << 20);
+        h.record(Action::Edit, edit_of(63 << 20));
+        assert_eq!(h.undo_len(), 2, "only the paste went");
+        assert!(h.undo.iter().any(|s| s.id == moved));
+    }
+
+    #[test]
+    fn bytes_that_cannot_be_evicted_do_not_pick_the_stack() {
+        let (x, y) = (ItemId::generate(), ItemId::generate());
+        let mut h = History::new();
+        for _ in 0..40 {
+            h.record(Action::Edit, edit_item(x, 100));
+        }
+        h.record(Action::Edit, edit_item(x, 400 << 10));
+        h.record(Action::Edit, edit_item(y, 34 << 20));
+        for _ in 0..2 {
+            let id = ItemId::generate();
+            h.record(Action::Add, vec![Change::Create(vec![Trashable::Item(id)])]);
+        }
+        undo_a_paste(&mut h, 15 << 20);
+        undo_a_paste(&mut h, 16 << 20);
+        assert!(h.bytes() <= HISTORY_BYTE_BUDGET, "{} bytes", h.bytes());
+        assert_eq!(h.undo_len(), 42, "a redo step frees the room");
+    }
+
+    #[test]
+    fn light_steps_do_not_count_as_room_a_stack_can_free() {
+        let mut h = History::new();
+        let kept = h.record(Action::Edit, edit_of(1 << 20)).unwrap();
+        for _ in 0..90 {
+            h.record(Action::Edit, edit_of(300 << 10));
+        }
+        h.record(Action::Edit, edit_of(100));
+        for _ in 0..2 {
+            let id = ItemId::generate();
+            h.record(Action::Add, vec![Change::Create(vec![Trashable::Item(id)])]);
+        }
+        undo_a_paste(&mut h, 19 << 20);
+        undo_a_paste(&mut h, 20 << 20);
+        assert!(h.bytes() <= HISTORY_BYTE_BUDGET, "{} bytes", h.bytes());
+        assert!(
+            h.peek_undo(Some(kept)).is_some(),
+            "a redo step frees the room"
+        );
+    }
+
+    fn group_in(list: ListId) -> Group {
+        Group::new(list, snipdeck_core::Name::new("g").unwrap())
+    }
+
+    /// What a move by the list chooser records: the membership, then the seat.
+    fn chooser_move(id: ItemId, group: &Group, up: &[&Group]) -> Vec<Change> {
+        let from = Seat {
+            group: Some(group.id),
+            ..seat(group.list_id, None)
+        };
+        vec![
+            Change::Regroup {
+                item: id,
+                group: Some(Membership {
+                    group: group.clone(),
+                    up: up.iter().map(|&g| g.clone()).collect(),
+                }),
+            },
+            Change::Place {
+                id,
+                from,
+                to: seat(ListId::generate(), None),
+            },
+        ]
+    }
+
+    fn ungroup_of(group: &Group, member: ItemId) -> Vec<Change> {
+        vec![Change::Ungroup {
+            group: group.clone(),
+            members: vec![member],
+            children: Vec::new(),
+        }]
+    }
+
+    #[test]
+    fn ungrouping_around_a_group_that_is_still_there_keeps_the_move_s_button() {
+        let (list, m, n) = (ListId::generate(), ItemId::generate(), ItemId::generate());
+        let (parent, sub) = (group_in(list), group_in(list));
+        let mut h = History::new();
+        let moved = h
+            .record(Action::Move, chooser_move(m, &sub, &[&parent]))
+            .unwrap();
+        h.record(
+            Action::Group,
+            vec![Change::Ungroup {
+                group: parent,
+                members: vec![n],
+                children: vec![sub.id],
+            }],
+        );
+        assert!(
+            h.can_undo(moved),
+            "M goes back into it, and nothing is made"
+        );
+    }
+
+    #[test]
+    fn ungrouping_a_group_undo_would_make_again_takes_the_move_s_button_away() {
+        let (list, m, n) = (ListId::generate(), ItemId::generate(), ItemId::generate());
+        let (parent, sub, other) = (group_in(list), group_in(list), group_in(list));
+        // The move emptied `sub`, so the Ungroup of `parent` records no nested group.
+        for gone in [&sub, &parent] {
+            let mut h = History::new();
+            let moved = h
+                .record(Action::Move, chooser_move(m, &sub, &[&parent]))
+                .unwrap();
+            h.record(Action::Group, ungroup_of(&other, n));
+            assert!(h.can_undo(moved), "another group of the list");
+            h.record(Action::Group, ungroup_of(gone, n));
+            assert!(!h.can_undo(moved), "it would come back holding M alone");
+        }
+    }
+
+    #[test]
+    fn the_group_a_drag_put_the_row_in_is_not_made_again_by_undo() {
+        let (list, m, n) = (ListId::generate(), ItemId::generate(), ItemId::generate());
+        let (left, joined) = (group_in(list), group_in(list));
+        let mut h = History::new();
+        let mut changes = chooser_move(m, &left, &[]);
+        changes.push(Change::Regroup {
+            item: m,
+            group: Some(Membership {
+                group: joined.clone(),
+                up: Vec::new(),
+            }),
+        });
+        let moved = h.record(Action::Reorder, changes).unwrap();
+        h.record(Action::Group, ungroup_of(&joined, n));
+        assert!(
+            h.can_undo(moved),
+            "the first membership is what Undo ends on"
+        );
+    }
+
+    #[test]
+    fn a_move_that_records_only_the_seat_keeps_its_undo_through_an_ungroup() {
+        let (list, m, n) = (ListId::generate(), ItemId::generate(), ItemId::generate());
+        let left = group_in(list);
+        let mut h = History::new();
+        let by_tab = chooser_move(m, &left, &[]).split_off(1);
+        let moved = h.record(Action::Move, by_tab).unwrap();
+        h.record(Action::Group, ungroup_of(&left, n));
+        assert!(h.can_undo(moved), "M goes back to its place, in no group");
+        // Forgetting the edit of N takes the Ungroup with it, not the move.
+        h.record(Action::Edit, edit_item(n, 40 << 20));
+        h.record(Action::Edit, edit_of(40 << 20));
+        h.record(Action::Edit, edit_of(100));
+        assert!(h.peek_undo(Some(moved)).is_some());
+    }
+
+    #[test]
+    fn an_evicted_group_move_keeps_the_older_move_it_never_needed() {
+        let (list, big) = (ListId::generate(), ItemId::generate());
+        let mut h = History::new();
+        // A group move withdraws an earlier item move's Undo, not the other way round: here
+        // the item move is the later one, so evicting it needs nothing of the group move.
+        let group = h.record(Action::Reorder, group_move(list)).unwrap();
+        let mut heavy = item_move(list, None);
+        heavy.extend(edit_item(big, 40 << 20));
+        h.record(Action::Move, heavy);
+        h.record(Action::Edit, edit_of(40 << 20));
+        assert_eq!(h.undo_len(), 2, "only the heavy step went");
+        assert!(h.undo.iter().any(|s| s.id == group));
+    }
+
+    fn snap_of(id: ItemId, len: usize) -> Box<Snap> {
+        use snipdeck_core::{Item, ItemKind, Timestamp};
+        let now: Timestamp = "2026-10-17T10:30:00Z".parse().unwrap();
+        let mut item = Item::new(ListId::generate(), "a".to_owned(), ItemKind::Text, now);
+        item.id = id;
+        Box::new(Snap {
+            item,
+            text: Some("x".repeat(len)),
+            formats: None,
+            trigger: None,
+        })
+    }
+
+    /// An edit of item `id` holding `n` bytes.
+    fn edit_item(id: ItemId, n: usize) -> Vec<Change> {
+        vec![Change::Update {
+            before: snap_of(id, n / 2),
+            after: snap_of(id, n - n / 2),
+        }]
+    }
+
+    #[test]
+    fn an_evicted_step_takes_the_older_steps_it_overlaps() {
+        let (x, y) = (ItemId::generate(), ItemId::generate());
+        let mut h = History::new();
+        h.record(Action::Edit, edit_item(x, 100));
+        h.record(Action::Edit, edit_item(x, 40 << 20));
+        let other = h.record(Action::Edit, edit_item(y, 100)).unwrap();
+        h.record(Action::Edit, edit_of(40 << 20));
+        assert_eq!(h.undo_len(), 2, "both steps on x went");
+        assert!(h.peek_undo(Some(other)).is_some());
+    }
+
+    #[test]
+    fn redo_goes_first_when_it_holds_most_of_the_bytes() {
+        let x = ItemId::generate();
+        let mut h = History::new();
+        for _ in 0..40 {
+            h.record(Action::Edit, edit_item(x, 100));
+        }
+        h.record(Action::Edit, edit_item(x, 400 << 10));
+        h.record(
+            Action::Add,
+            vec![Change::Create(vec![Trashable::Item(ItemId::generate())])],
+        );
+        for _ in 0..6 {
+            let id = ItemId::generate();
+            h.record(Action::Add, vec![Change::Create(vec![Trashable::Item(id)])]);
+        }
+        for _ in 0..6 {
+            undo_a_paste(&mut h, 12 << 20);
+        }
+        assert!(h.bytes() <= HISTORY_BYTE_BUDGET, "{} bytes", h.bytes());
+        assert_eq!(h.undo_len(), 42, "a redone paste frees the room");
+    }
+
+    #[test]
+    fn a_recreated_list_takes_the_redo_steps_that_need_it() {
+        use snipdeck_core::{BoardId, Item, ItemKind, List, Placement, Timestamp};
+        let now: Timestamp = "2026-10-17T10:30:00Z".parse().unwrap();
+        let list = List::new(
+            BoardId::generate(),
+            snipdeck_core::Name::new("l").unwrap(),
+            now,
+        );
+        let item = Item::new(list.id, "p".to_owned(), ItemKind::Image, now);
+        let mut h = History::new();
+        h.record(Action::Delete, trash(1));
+        let made = h
+            .record(
+                Action::Add,
+                vec![Change::Create(vec![Trashable::List(list.id)])],
+            )
+            .unwrap();
+        let moved_in = h
+            .record(
+                Action::Move,
+                vec![Change::Place {
+                    id: ItemId::generate(),
+                    from: seat(ListId::generate(), None),
+                    to: seat(list.id, None),
+                }],
+            )
+            .unwrap();
+        h.undone(moved_in, None);
+        h.undone(
+            made,
+            Some(vec![Made::List(Box::new(MadeList {
+                list,
+                at: Placement::Last,
+                items: vec![MadeItem {
+                    item,
+                    formats: text_formats(1),
+                    blobs: vec![vec![0; 70 << 20]],
+                    trigger: None,
+                    at: Placement::Last,
+                    group: None,
+                }],
+            }))]),
+        );
+        let first = h.peek_undo(None).unwrap().id;
+        h.undone(first, None);
+        assert_eq!(
+            h.redo.len(),
+            1,
+            "the move into the list went with its creation"
+        );
     }
 
     #[test]
@@ -1096,6 +1905,7 @@ mod tests {
             list,
             group: None,
             rank,
+            prev: None,
         };
         let change = Change::Place {
             id,
@@ -1113,8 +1923,10 @@ mod tests {
             GroupId::generate(),
         );
         let item = ItemId::generate();
+        let list = ListId::generate();
         let nest = Change::Reparent {
             group,
+            list,
             from: (None, Placement::First),
             to: (Some(parent), Placement::After(item)),
         };
@@ -1122,6 +1934,7 @@ mod tests {
             nest.inverse(),
             Change::Reparent {
                 group,
+                list,
                 from: (Some(parent), Placement::After(item)),
                 to: (None, Placement::First),
             },

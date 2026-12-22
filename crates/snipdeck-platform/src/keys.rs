@@ -100,6 +100,41 @@ pub fn backspaces(count: usize) -> Vec<KeyEvent> {
         .collect()
 }
 
+/// `events` as the Target must see them, whatever the user still holds: every held modifier is
+/// let go of first (`Ctrl+Backspace` erases words, `Ctrl+Enter` sends a message, `Alt+Tab` changes
+/// window), after a [`Key::Mask`] press when `Alt` or `Win` is among them. Keys that are not part
+/// of a chord go out only through this. The modifiers stay released: pressing one again could
+/// leave it stuck when the user has let go meanwhile.
+#[must_use]
+pub fn unmodified(held: Modifiers, events: impl IntoIterator<Item = KeyEvent>) -> Vec<KeyEvent> {
+    let mut all = releases(held, &[]);
+    all.extend(events);
+    all
+}
+
+/// Lets go of the held modifiers that `keep` does not name.
+fn releases(held: Modifiers, keep: &[Modifier]) -> Vec<KeyEvent> {
+    let stray: Vec<Modifier> = [
+        Modifier::Alt,
+        Modifier::Win,
+        Modifier::Shift,
+        Modifier::Ctrl,
+    ]
+    .into_iter()
+    .filter(|&m| held.has(m) && !keep.contains(&m))
+    .collect();
+    let mut events = Vec::new();
+    if stray
+        .iter()
+        .any(|m| matches!(m, Modifier::Alt | Modifier::Win))
+    {
+        events.push(event(Key::Mask, true));
+        events.push(event(Key::Mask, false));
+    }
+    events.extend(stray.into_iter().map(|m| event(Key::Modifier(m), false)));
+    events
+}
+
 /// The key chord a Target uses to paste.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PasteKey {
@@ -185,6 +220,19 @@ pub fn paste_sequence(held: Modifiers, paste: PasteKey) -> Vec<KeyEvent> {
     chord_sequence(held, paste.modifiers(), paste.main_key())
 }
 
+/// `erase` Backspaces and then `paste`, in one injection. With nothing to erase this is
+/// [`paste_sequence`]; otherwise the held modifiers go first, so the Backspaces are plain ones and
+/// the chord presses its own.
+#[must_use]
+pub fn erase_and_paste(held: Modifiers, erase: usize, paste: PasteKey) -> Vec<KeyEvent> {
+    if erase == 0 {
+        return paste_sequence(held, paste);
+    }
+    let mut events = unmodified(held, backspaces(erase));
+    events.extend(paste_sequence(Modifiers::default(), paste));
+    events
+}
+
 /// The key events for `Ctrl+C`, treating the held modifiers as [`paste_sequence`] does: what
 /// reading the Target's selection sends.
 pub fn copy_sequence(held: Modifiers) -> Vec<KeyEvent> {
@@ -199,25 +247,7 @@ fn chord_sequence(held: Modifiers, chord: &[Modifier], main: Key) -> Vec<KeyEven
         events.push(event(Key::Modifier(modifier), true));
     }
 
-    let stray: Vec<Modifier> = [
-        Modifier::Alt,
-        Modifier::Win,
-        Modifier::Shift,
-        Modifier::Ctrl,
-    ]
-    .into_iter()
-    .filter(|&m| held.has(m) && !chord.contains(&m))
-    .collect();
-    if stray
-        .iter()
-        .any(|m| matches!(m, Modifier::Alt | Modifier::Win))
-    {
-        events.push(event(Key::Mask, true));
-        events.push(event(Key::Mask, false));
-    }
-    for &modifier in &stray {
-        events.push(event(Key::Modifier(modifier), false));
-    }
+    events.extend(releases(held, chord));
 
     events.push(event(main, true));
     events.push(event(main, false));
@@ -270,6 +300,71 @@ mod tests {
 
     fn m(modifier: Modifier, down: bool) -> KeyEvent {
         event(Key::Modifier(modifier), down)
+    }
+
+    /// Plays `events` on a keyboard with `held` down; the modifiers down at each press of a key
+    /// that is not a modifier or the mask.
+    fn seen(held: Modifiers, events: &[KeyEvent]) -> Vec<(Key, Modifiers)> {
+        let mut now = held;
+        let mut seen = Vec::new();
+        for e in events {
+            match e.key {
+                Key::Modifier(Modifier::Ctrl) => now.ctrl = e.down,
+                Key::Modifier(Modifier::Shift) => now.shift = e.down,
+                Key::Modifier(Modifier::Alt) => now.alt = e.down,
+                Key::Modifier(Modifier::Win) => now.win = e.down,
+                Key::Mask => {}
+                key if e.down => seen.push((key, now)),
+                _ => {}
+            }
+        }
+        seen
+    }
+
+    fn every_held() -> impl Iterator<Item = Modifiers> {
+        (0..16u8).map(|n| Modifiers {
+            ctrl: n & 1 != 0,
+            shift: n & 2 != 0,
+            alt: n & 4 != 0,
+            win: n & 8 != 0,
+        })
+    }
+
+    #[test]
+    fn whatever_is_held_the_target_sees_plain_backspaces_and_then_the_exact_chord() {
+        for held in every_held() {
+            for paste in [PasteKey::CtrlV, PasteKey::CtrlShiftV, PasteKey::ShiftInsert] {
+                for erase in [0, 2] {
+                    let events = erase_and_paste(held, erase, paste);
+                    let mut expected = vec![(Key::Backspace, Modifiers::default()); erase];
+                    let chord = Modifiers {
+                        ctrl: paste.modifiers().contains(&Modifier::Ctrl),
+                        shift: paste.modifiers().contains(&Modifier::Shift),
+                        ..Modifiers::default()
+                    };
+                    expected.push((paste.main_key(), chord));
+                    assert_eq!(seen(held, &events), expected, "{held:?} {erase}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn unmodified_keys_go_out_bare_and_alt_is_masked_first() {
+        let tab = [event(Key::Tab, DOWN), event(Key::Tab, UP)];
+        for held in every_held() {
+            let events = unmodified(held, tab);
+            assert_eq!(
+                seen(held, &events),
+                [(Key::Tab, Modifiers::default())],
+                "{held:?}"
+            );
+            assert_eq!(
+                events.first() == Some(&event(Key::Mask, DOWN)),
+                held.alt || held.win
+            );
+        }
+        assert_eq!(unmodified(Modifiers::default(), tab), tab);
     }
 
     #[test]

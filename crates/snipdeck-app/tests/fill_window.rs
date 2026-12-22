@@ -26,7 +26,7 @@ use snipdeck_app::{
     settings::{HotkeyAction, Settings},
     toast_binding::ToastUi,
 };
-use snipdeck_core::{Content, Format, Formats, Inline, Timestamp};
+use snipdeck_core::{Content, Format, Formats, Inline, Timestamp, UseMode};
 use snipdeck_platform::{
     payload::Data,
     route::ScreenRect,
@@ -247,7 +247,7 @@ fn typing_the_answers_updates_the_preview_and_enter_in_the_last_field_pastes() {
         type_text(form.window(), "Alice");
         assert!(
             form.get_preview()
-                .contains("Hi Alice, a gentle reminder that invoice  is due"),
+                .contains("Hi Alice, a gentle reminder that invoice ‹Number› is due"),
             "the preview follows what is typed: {}",
             form.get_preview()
         );
@@ -276,6 +276,34 @@ fn typing_the_answers_updates_the_preview_and_enter_in_the_last_field_pastes() {
             r.targets.refocus_count(),
             2,
             "once when the Picker used the template, once for the paste"
+        );
+    });
+}
+
+#[test]
+fn paste_next_brings_an_open_form_forward_with_what_was_typed() {
+    on_ui_thread(|| {
+        let r = rig();
+        let (_, form) = r.open_form(false);
+        type_text(form.window(), "Alice");
+        let activated = || {
+            r.popups
+                .calls
+                .borrow()
+                .iter()
+                .filter(|c| **c == "activate")
+                .count()
+        };
+        let before = activated();
+        r.binding.hotkey(HotkeyAction::PasteNext);
+        slint::platform::update_timers_and_animations();
+        assert_eq!(activated(), before + 1, "the form takes the keyboard again");
+        assert!(form.window().is_visible());
+        type_text(form.window(), "!");
+        assert!(
+            form.get_preview().contains("Hi Alice!, a gentle"),
+            "{}",
+            form.get_preview()
         );
     });
 }
@@ -400,6 +428,144 @@ fn a_second_form_starts_with_fresh_fields() {
 }
 
 #[test]
+fn use_last_answers_fills_the_same_questions_again_and_keeps_what_was_typed() {
+    on_ui_thread(|| {
+        let r = rig();
+        let (_, form) = r.open_form(false);
+        assert!(!form.get_offers_last(), "nothing was answered yet");
+        type_text(form.window(), "Alice");
+        press(form.window(), &key(Key::Return));
+        type_text(form.window(), "1042");
+        press(form.window(), &key(Key::Return));
+
+        let (_, form) = r.open_form(false);
+        let value = |at| form.get_fields().row_data(at).expect("field").value;
+        assert_eq!(value(0), "", "nothing is filled in unasked");
+        assert_eq!(form.get_last_answers(), "Name: Alice · Number: 1042");
+        assert_eq!(form.get_last_answers_lines(), "Name: Alice\nNumber: 1042");
+        type_text(form.window(), "Bob");
+        assert_eq!(form.get_last_answers(), "Number: 1042");
+        element(
+            &form,
+            "Use last answers: Number: 1042",
+            AccessibleRole::Button,
+        )
+        .invoke_accessible_default_action();
+        slint::platform::update_timers_and_animations();
+        assert_eq!((value(0).as_str(), value(1).as_str()), ("Bob", "1042"));
+        assert!(form.get_preview().contains("Hi Bob"));
+        assert!(form.get_preview().contains("invoice 1042 is due"));
+        assert!(form.get_offers_last(), "the row stays, so nothing moves");
+        assert!(!form.get_can_fill_last());
+        // Nothing is open any more: the keyboard is behind the last answer, where Enter pastes.
+        i_slint_core::properties::ChangeTracker::run_change_handlers();
+        type_text(form.window(), "b");
+        assert_eq!(value(1), "1042b", "added, not replaced");
+        press(form.window(), &key(Key::Return));
+        assert!(!form.window().is_visible());
+    });
+}
+
+/// What the host writes reaches a box the user already typed in: it is what gets pasted.
+#[test]
+fn a_box_that_was_edited_still_shows_the_last_answer() {
+    on_ui_thread(|| {
+        let r = rig();
+        let (_, form) = r.open_form(false);
+        type_text(form.window(), "Alice");
+        press(form.window(), &key(Key::Return));
+        type_text(form.window(), "1042");
+        press(form.window(), &key(Key::Return));
+        let (_, form) = r.open_form(false);
+        type_text(form.window(), "x");
+        press(form.window(), &key(Key::Backspace));
+        element(
+            &form,
+            "Use last answers: Name: Alice · Number: 1042",
+            AccessibleRole::Button,
+        )
+        .invoke_accessible_default_action();
+        slint::platform::update_timers_and_animations();
+        i_slint_core::properties::ChangeTracker::run_change_handlers();
+        let shown = element(&form, "Name, Required", AccessibleRole::TextInput).accessible_value();
+        assert_eq!(shown.as_deref(), Some("Alice"));
+        assert!(form.get_preview().contains("Hi Alice"));
+    });
+}
+
+/// The same for the drawn kinds, a date box typed in and emptied first; the boxes and the answers agree.
+#[test]
+fn last_answers_show_in_a_choice_a_date_and_a_tick_box() {
+    on_ui_thread(|| {
+        let r = rig_asking("{choice:Size|S|M|L} {pickdate:Due|%F}{optional:PS} thanks{/optional}");
+        let (_, form) = r.open_form(false);
+        press(form.window(), &key(Key::DownArrow));
+        form.invoke_focus_field(1);
+        slint::platform::update_timers_and_animations();
+        type_text(form.window(), "2026-12-01");
+        form.invoke_focus_field(2);
+        slint::platform::update_timers_and_animations();
+        press(form.window(), " ");
+        form.invoke_submitted(form.get_fields());
+
+        let (_, form) = r.open_form(false);
+        form.invoke_focus_field(1);
+        slint::platform::update_timers_and_animations();
+        type_text(form.window(), "2");
+        press(form.window(), &key(Key::Backspace));
+        assert!(!form.get_preview().contains("thanks"));
+        form.invoke_last_answers_requested();
+        slint::platform::update_timers_and_animations();
+        i_slint_core::properties::ChangeTracker::run_change_handlers();
+        let checked = |label: &str, role| element(&form, label, role).accessible_checked();
+        assert_eq!(checked("M", AccessibleRole::RadioButton), Some(true));
+        assert_eq!(checked("S", AccessibleRole::RadioButton), Some(false));
+        assert_eq!(checked("PS", AccessibleRole::Checkbox), Some(true));
+        let due = element(&form, "Due", AccessibleRole::TextInput).accessible_value();
+        assert_eq!(due.as_deref(), Some("2026-12-01"));
+        assert_eq!(form.get_preview(), "M 2026-12-01 thanks");
+    });
+}
+
+/// The template used again while its form was open: the window is the same one, the form is new.
+#[test]
+fn a_new_form_in_the_same_window_shows_no_errors_yet() {
+    on_ui_thread(|| {
+        let r = rig();
+        let (_, form) = r.open_form(false);
+        form.invoke_submit();
+        assert!(form.get_showing_errors());
+        let template = r.ctl.borrow().fill().expect("a form").item();
+        let _ = r.ctl.borrow_mut().use_item(template, UseMode::Paste);
+        // Any event draws the new form.
+        form.invoke_answer_changed(0, "".into());
+        assert!(!form.get_showing_errors());
+    });
+}
+
+/// "Use last answers" took the choice of a user who had clicked, or pressed Enter on, the option already chosen.
+#[test]
+fn an_option_chosen_again_is_not_replaced_by_the_last_answer() {
+    on_ui_thread(|| {
+        let r = rig_asking("{choice:Size|S|M|L} {field:Name|Sam}");
+        let (_, form) = r.open_form(false);
+        press(form.window(), &key(Key::DownArrow));
+        form.invoke_submitted(form.get_fields());
+        for enter in [false, true] {
+            let (_, form) = r.open_form(false);
+            assert_eq!(form.get_last_answers(), "Size: M");
+            if enter {
+                press(form.window(), &key(Key::Return));
+            } else {
+                element(&form, "S", AccessibleRole::RadioButton).invoke_accessible_default_action();
+            }
+            assert_eq!(form.get_last_answers(), "", "Enter: {enter}");
+            form.invoke_cancelled();
+        }
+    });
+}
+
+#[test]
 fn the_form_exposes_roles_and_labels_to_assistive_technology() {
     on_ui_thread(|| {
         let r = rig();
@@ -416,6 +582,11 @@ fn the_form_exposes_roles_and_labels_to_assistive_technology() {
 /// The invoice template, rewritten to ask for one of each richer kind: a multi-line body, a
 /// date and a tick box.
 fn rich_rig() -> Rig {
+    rig_asking("{multiline:Body}\nDue {pickdate:Due|%F}{optional:PS}\nP.S. thanks{/optional}")
+}
+
+/// The invoice template with `text` in its place.
+fn rig_asking(text: &str) -> Rig {
     let mut store = demo::store(now()).expect("demo store");
     let mut template = store
         .all_items()
@@ -423,7 +594,6 @@ fn rich_rig() -> Rig {
         .into_iter()
         .find(|i| i.title == "Invoice reminder")
         .expect("the template");
-    let text = "{multiline:Body}\nDue {pickdate:Due|%F}{optional:PS}\nP.S. thanks{/optional}";
     template.preview = text.into();
     let content = Content::Inline(Inline::new(text.as_bytes().to_vec()).expect("inline"));
     let formats = Formats::new(vec![Format::Text(content)]).expect("formats");
@@ -523,6 +693,63 @@ fn toggle_field_shows_a_check_box() {
     });
 }
 
+/// A day picked after another was typed went into the pasted text while the box went on showing the typed one.
+#[test]
+fn a_picked_day_replaces_the_typed_one_in_the_box_too() {
+    on_ui_thread(|| {
+        let (_r, _p, form) = rich_form();
+        form.invoke_focus_field(1);
+        slint::platform::update_timers_and_animations();
+        type_text(form.window(), "2026-12-01");
+        let shown = || element(&form, "Due", AccessibleRole::TextInput).accessible_value();
+        assert_eq!(shown().as_deref(), Some("2026-12-01"));
+        form.invoke_date_picked(1, 2026, 12, 3);
+        let answer = form.get_fields().row_data(1).expect("field").value;
+        assert!(form.get_preview().contains("Due 2026-12-03"));
+        assert_eq!(shown(), Some(answer.clone()), "the box shows the answer");
+        assert_ne!(answer, "2026-12-01");
+        // Typing still goes the other way (the focus selects what is there).
+        form.invoke_focus_field(1);
+        slint::platform::update_timers_and_animations();
+        type_text(form.window(), "2026-12-09");
+        assert_eq!(shown().as_deref(), Some("2026-12-09"));
+        assert!(form.get_preview().contains("Due 2026-12-09"));
+    });
+}
+
+/// The same for a tick box and a choice: what is drawn is the row's answer, also after the user has changed it.
+#[test]
+fn a_changed_tick_or_choice_still_follows_its_row() {
+    on_ui_thread(|| {
+        let r = rig_asking("{choice:Size|S|M|L}{optional:PS} thanks{/optional}");
+        let (_picker, form) = r.open_form(false);
+        press(form.window(), &key(Key::DownArrow));
+        form.invoke_focus_field(1);
+        slint::platform::update_timers_and_animations();
+        press(form.window(), " ");
+        i_slint_core::properties::ChangeTracker::run_change_handlers();
+        press(form.window(), " ");
+        i_slint_core::properties::ChangeTracker::run_change_handlers();
+        let checked = |label: &str, role| element(&form, label, role).accessible_checked();
+        assert_eq!(checked("M", AccessibleRole::RadioButton), Some(true));
+        assert_eq!(checked("PS", AccessibleRole::Checkbox), Some(false));
+        let rows = form.get_fields();
+        let mut size = rows.row_data(0).expect("size");
+        assert_eq!((size.choice_index, size.value.as_str()), (1, "M"));
+        size.choice_index = 2;
+        size.value = "L".into();
+        rows.set_row_data(0, size);
+        let mut tick = rows.row_data(1).expect("tick");
+        tick.value = "true".into();
+        rows.set_row_data(1, tick);
+        // Slint runs `changed` handlers with a frame, and no frame is drawn here.
+        i_slint_core::properties::ChangeTracker::run_change_handlers();
+        assert_eq!(checked("L", AccessibleRole::RadioButton), Some(true));
+        assert_eq!(checked("M", AccessibleRole::RadioButton), Some(false));
+        assert_eq!(checked("PS", AccessibleRole::Checkbox), Some(true));
+    });
+}
+
 #[test]
 fn a_required_field_with_only_spaces_is_flagged_and_focused_and_nothing_is_pasted() {
     on_ui_thread(|| {
@@ -539,6 +766,21 @@ fn a_required_field_with_only_spaces_is_flagged_and_focused_and_nothing_is_paste
             FormTexts::get(&form).invoke_field_required().as_str(),
             "the spaces-only field says it is required"
         );
+    });
+}
+
+/// Audit round 6, B F5: Enter on the field before a switched-off last one walked to Cancel.
+#[test]
+fn enter_passes_a_switched_off_last_field_and_pastes() {
+    on_ui_thread(|| {
+        let r = rig_asking("Hi {field:Name}{optional:Why}, because {field:Reason}{/optional}.");
+        let (_p, form) = r.open_form(false);
+        type_text(form.window(), "Alice");
+        press(form.window(), &key(Key::Return));
+        // The option stays off, so Reason is switched off and there is nowhere left to go.
+        press(form.window(), &key(Key::Return));
+        assert!(!form.window().is_visible(), "submitted");
+        assert_eq!(r.ctl.borrow().services().keyboard.sent.len(), 1, "pasted");
     });
 }
 

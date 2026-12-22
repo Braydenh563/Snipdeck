@@ -39,8 +39,16 @@ pub struct FakeClipboard {
     pub fail_snapshot: bool,
     /// Make writes fail.
     pub fail_write: bool,
+    /// The clipboard thread is stuck: its sequence number cannot be read.
+    pub stuck: bool,
+    /// How many writes still succeed before they fail (`None`: no limit).
+    pub writes_left: Option<u32>,
     /// The snapshot left a format out (`is_complete` is false).
     pub incomplete_snapshot: bool,
+    /// How many of the next snapshots leave a format out, before `incomplete_snapshot` counts.
+    pub partial_snapshots: u32,
+    /// The last snapshot was one of `partial_snapshots`.
+    pub snapshot_partial: bool,
     /// What `restore` returns.
     pub restore_result: Option<Result<bool, Error>>,
     /// What `restore_forced` returns.
@@ -78,6 +86,10 @@ pub struct FakeClipboard {
     pub held_files: Vec<String>,
     /// The Explorer copy holds more files than a paste takes (`ClipFiles::TooMany`).
     pub files_too_many: bool,
+    /// The sequence number at the last `snapshot`.
+    pub snapshot_sequence: u32,
+    /// The numbers the content on the clipboard had before it was put back.
+    pub same_content: crate::win_formats::SameContent,
     /// The sequence number right after the latest write.
     pub write_sequence: Option<u32>,
     /// How many clears fail with "busy" before one works (the clipboard is open elsewhere).
@@ -133,9 +145,25 @@ impl FakeClipboard {
 
     /// The clipboard is put back to what `snapshot` held.
     fn put_back(&mut self) {
+        // Putting it back is a write too, though not one of an item (`write_sequence`).
+        self.sequence += 1;
         self.current_idx = self.snapshot_idx;
         self.known_len = self.written.len();
         self.restored = Some(self.snapshot_excluded);
+        self.same_content
+            .put_back(self.snapshot_sequence, self.sequence);
+    }
+
+    /// Whether this write may go through (uses up one of `writes_left`).
+    fn may_write(&mut self) -> bool {
+        match &mut self.writes_left {
+            Some(0) => false,
+            Some(left) => {
+                *left -= 1;
+                true
+            }
+            None => true,
+        }
     }
 
     /// Whether this clear attempt finds the clipboard busy (uses up one of `clear_busy`).
@@ -153,17 +181,20 @@ impl Clipboard for FakeClipboard {
     type Written = ();
     fn snapshot(&mut self) -> Result<(), Error> {
         self.log.push("snapshot".into());
+        self.snapshot_partial = self.partial_snapshots > 0;
+        self.partial_snapshots = self.partial_snapshots.saturating_sub(1);
         if self.fail_snapshot {
             Err(Error::Clipboard("busy".into()))
         } else {
             self.snapshot_len = self.written.len();
             self.snapshot_idx = self.index();
+            self.snapshot_sequence = self.sequence;
             self.snapshot_excluded = self.content_excluded();
             Ok(())
         }
     }
     fn write_transient(&mut self, payload: &Payload) -> Result<(), Error> {
-        if self.fail_write {
+        if self.fail_write || !self.may_write() {
             return Err(Error::Clipboard("busy".into()));
         }
         self.written.push(payload.clone());
@@ -174,7 +205,7 @@ impl Clipboard for FakeClipboard {
         Ok(())
     }
     fn write_persistent(&mut self, payload: &Payload) -> Result<(), Error> {
-        if self.fail_write {
+        if self.fail_write || !self.may_write() {
             return Err(Error::Clipboard("busy".into()));
         }
         self.written.push(payload.clone());
@@ -196,7 +227,7 @@ impl Clipboard for FakeClipboard {
         true
     }
     fn is_complete(&self, (): &()) -> bool {
-        !self.incomplete_snapshot
+        !self.incomplete_snapshot && !self.snapshot_partial
     }
     fn restore(&mut self, (): (), (): ()) -> Result<bool, Error> {
         self.log.push("restore".into());
@@ -206,7 +237,7 @@ impl Clipboard for FakeClipboard {
         }
         result
     }
-    fn restore_forced(&mut self, (): ()) -> Result<(), Error> {
+    fn restore_forced(&mut self, (): &()) -> Result<(), Error> {
         self.log.push("restore_forced".into());
         let result = self.restore_forced_result.clone().unwrap_or(Ok(()));
         if result.is_ok() {

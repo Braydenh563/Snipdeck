@@ -1146,10 +1146,36 @@ fn the_toast_undo_of_an_older_step_still_works_after_an_unrelated_step() {
 #[test]
 fn a_master_password_step_that_fails_with_no_window_left_says_nothing_was_changed() {
     let mut w = world();
-    w.ctl.report_master_not_changed();
+    w.ctl.report_master_failed(MasterProblem::Failed);
     let toast = w.ctl.view().toast.expect("toast");
     assert_eq!(
         (toast.kind, toast.message),
         (ToastKind::Danger, ToastMessage::MasterNotChanged)
     );
+}
+
+/// Settings was closed while the key was derived: the toast still names what went wrong.
+#[test]
+fn a_failed_re_seal_with_settings_closed_names_the_full_disk_and_else_recent() {
+    use crate::controller::lock_ctl::re_seal_problem;
+    use std::io::{Error as Io, ErrorKind};
+
+    let full = re_seal_problem(&snipdeck_store::Error::Io(Io::from(ErrorKind::StorageFull)));
+    let other = re_seal_problem(&snipdeck_store::Error::Io(Io::from(ErrorKind::Other)));
+    assert_eq!(
+        (full, other),
+        (MasterProblem::DiskFull, MasterProblem::ReSealFailed)
+    );
+    for (problem, said) in [
+        (
+            full,
+            ToastMessage::ChangeFailed(crate::failure::Cause::DiskFull),
+        ),
+        (other, ToastMessage::MasterReSealFailed),
+    ] {
+        let mut w = build(Opts::default());
+        w.ctl.report_master_failed(problem);
+        let toast = w.ctl.view().toast.expect("toast");
+        assert_eq!((toast.kind, toast.message), (ToastKind::Danger, said));
+    }
 }

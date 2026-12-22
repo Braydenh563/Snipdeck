@@ -6,25 +6,29 @@
 //! they are written for `Controller<Store, ..>` rather than for any [`Library`](super::Library).
 
 use std::{
+    collections::{HashMap, HashSet},
     fs, io,
     path::{Path, PathBuf},
 };
 
 use jiff::tz::TimeZone;
+use snipdeck_core::{ItemId, ListId};
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
 use snipdeck_portable::{
-    BoardLayout, Decoded, HistoryEntry, ImportOptions, ImportReport, backup, decode_archive_path,
-    decode_beeftext, decode_copyq_json, decode_ditto, decode_entries, decode_espanso,
-    decode_folder, decode_phraseexpress_csv, decode_textexpander_csv,
+    BoardLayout, Decoded, HistoryEntry, ImportOptions, ImportReport, SensitiveItem, Warning,
+    backup, decode_archive_path, decode_beeftext, decode_copyq_json, decode_ditto, decode_entries,
+    decode_espanso, decode_folder, decode_phraseexpress_csv, decode_textexpander_csv,
+    sensitive_not_among,
 };
 use snipdeck_store::{
-    ItemRepo, Store,
+    BoardRepo, ItemRepo, ListRepo, Store,
     crypto::{DataKey, KeyRecord},
 };
 
 use super::{
     Controller, Toast, ToastKind, ToastMessage,
     archive_ctl::{Applied, ArchiveEnd, Begun, Context, ImportPurpose, ImportRun, Rebuild},
+    lock_ctl::LeftOut,
 };
 use crate::archive_job::{ArchiveOp, Made, Work, Wrote};
 use crate::maintenance::JobError;
@@ -140,6 +144,9 @@ pub struct ImportPreview {
     pub triggers: Vec<String>,
     /// How many triggers in all.
     pub triggers_total: usize,
+    /// The backup's sensitive items the restore would leave out, and why (a restore's preview;
+    /// an import names them in `warnings`).
+    pub left_out: Option<LeftOut>,
 }
 
 impl ImportPreview {
@@ -165,6 +172,8 @@ pub enum ImportProblem {
     HistoryUnavailable,
     /// The clipboard history holds no text.
     HistoryEmpty,
+    /// Another program holds the file, or it may not be read.
+    InUse,
     /// Anything else (the library could not be written, the file is over the safety limits).
     Failed,
 }
@@ -228,6 +237,15 @@ fn problem_of(source: &ImportSource, error: &snipdeck_portable::Error) -> Import
     match error {
         E::File { .. } | E::Io(_) => ImportProblem::Unreadable,
         E::FormatTooNew { .. } => ImportProblem::TooNew,
+        // The Ditto reader passes a database error on only when the file is busy or closed to it.
+        E::Sqlite(e)
+            if matches!(
+                snipdeck_store::Trouble::of_sqlite(e),
+                snipdeck_store::Trouble::InUse | snipdeck_store::Trouble::NotAllowed
+            ) =>
+        {
+            ImportProblem::InUse
+        }
         E::NotAnArchive(_)
         | E::UnsafeEntry { .. }
         | E::MissingEntry(_)
@@ -433,10 +451,22 @@ where
     /// An encrypted library keeps its key: the fresh database gets the same key record and is
     /// opened with the key already in memory, so sensitive items survive the rebuild.
     pub fn begin_rebuild_from_backup(&mut self, data_dir: &Path, backup_file: &Path) -> Begun {
-        if self.refuse_while_archiving() || self.backup_key_wanted(backup_file) {
+        if self.refuse_while_archiving() || self.copy_blocked_by_lock() {
             return Begun::Refused;
         }
-        if self.refuse_archive() {
+        let key = self.prepare_backup_key(backup_file, true);
+        // Into the library as it is, so that a salvage of it can seal its sensitive items. A
+        // damaged one may refuse: a rebuilt library with no ring of its own takes the key from
+        // here, and one with its own reads the backup with it this once.
+        if let Err(e) = self.keep_backup_key(&key) {
+            crate::trace!("backup key not taken over: {e}");
+        }
+        // A rebuild moves the database aside, which a checking worker holds open.
+        if self.archive.is_checking() {
+            self.show_toast(Toast {
+                kind: ToastKind::Neutral,
+                message: ToastMessage::LibraryBeingChecked,
+            });
             return Begun::Refused;
         }
         let failed = |ctl: &mut Self| {
@@ -448,7 +478,12 @@ where
             return failed(self);
         };
         let carry = match record {
-            None => None,
+            None => key.material().map(|(record, history, for_fresh)| Carry {
+                record,
+                history,
+                for_fresh,
+                for_original: None,
+            }),
             Some(record) => {
                 // One copy of the key for the fresh database, one to reopen the original with.
                 let (Some(for_fresh), Some(for_original)) = (
@@ -460,9 +495,12 @@ where
                 Some(Carry {
                     record,
                     // The earlier data keys go along: older backups stay readable.
-                    history: self.store.key_history().ok().flatten(),
+                    history: self.store.key_history().unwrap_or_else(|e| {
+                        crate::trace!("key history not read: {e}");
+                        None
+                    }),
                     for_fresh,
-                    for_original,
+                    for_original: Some(for_original),
                 })
             }
         };
@@ -474,6 +512,7 @@ where
             backup_file: backup_file.to_path_buf(),
             salvage,
             carry,
+            key,
             counter: 0,
             attempt: 0,
         })
@@ -482,7 +521,7 @@ where
     /// Hands one pass of a rebuild (read the backup, cut the salvage copy and read it back) to a
     /// worker.
     fn begin_rebuild_pass(&mut self, mut rebuild: Rebuild) -> Begun {
-        let job = self.archive_job(
+        let mut job = self.archive_job(
             ArchiveOp::Salvage,
             Work::Rebuild {
                 backup: rebuild.backup_file.clone(),
@@ -490,6 +529,7 @@ where
                 now: self.clock.now(),
             },
         );
+        job.backup_keys = rebuild.key.keys();
         rebuild.counter = self.store.change_counter();
         self.begin_running(job, Context::Rebuild(Box::new(rebuild)))
     }
@@ -507,6 +547,7 @@ where
             backup_file,
             salvage,
             carry,
+            key,
             counter,
             attempt,
         } = rebuild;
@@ -532,12 +573,24 @@ where
                 return failed(self);
             }
         };
+        // Locked while the worker read: the library's own password comes first, as at the start.
+        if self.copy_blocked_by_lock() {
+            let _ = fs::remove_file(&salvage);
+            return ArchiveEnd::Rebuilt(false);
+        }
+        // Nothing is touched yet: a backup whose items wait for its password asks for it now.
+        if self.ask_backup_password(&key, backup.report()) {
+            let _ = fs::remove_file(&salvage);
+            return ArchiveEnd::Rebuilt(false);
+        }
         // A password step is refused while a rebuild runs; if the key record moved anyway
         // (another process, a bug), applying the old one would undo it: stop, change nothing.
         let record_now = self.store.key_record().ok();
         let unchanged = match (&carry, &record_now) {
             (None, Some(None)) => true,
-            (Some(carry), Some(Some(now))) => carry.record == *now,
+            // A key from the backup goes only where there was none.
+            (Some(carry), Some(None)) => carry.for_original.is_none(),
+            (Some(carry), Some(Some(now))) => carry.for_original.is_some() && carry.record == *now,
             _ => false,
         };
         if !unchanged {
@@ -555,6 +608,7 @@ where
                 backup_file,
                 salvage: salvage.clone(),
                 carry,
+                key,
                 counter,
                 attempt: attempt + 1,
             };
@@ -564,12 +618,16 @@ where
                 Begun::Refused => failed(self),
             };
         }
-        let salvaged = prepared.salvage.is_some();
-        let sensitive_before = self.sensitive_count();
+        let sensitive = SensitiveBefore::of(
+            self.sensitive_items(),
+            &backup,
+            prepared.salvage.as_ref(),
+            key.left_out(backup.report()),
+        );
         match self.swap_in_fresh(data_dir, carry) {
             // The fresh database is open and empty: a worker restores the backup into it and
             // merges the salvage (`finish_swap` hears how that went).
-            Ok((kept, original_key)) => self.begin_apply(
+            Ok((kept, had_key)) => self.begin_apply(
                 backup,
                 None,
                 prepared.salvage,
@@ -577,14 +635,13 @@ where
                     data_dir: data_dir.to_path_buf(),
                     salvage,
                     kept,
-                    original_key,
-                    sensitive_before,
-                    salvaged,
+                    had_key,
+                    sensitive,
                 }),
             ),
             Err(swap) => {
                 let _ = fs::remove_file(&salvage);
-                ArchiveEnd::Rebuilt(self.rebuild_end(Err(swap), sensitive_before, salvaged))
+                ArchiveEnd::Rebuilt(self.rebuild_end(Err(swap), &sensitive))
             }
         }
     }
@@ -604,7 +661,10 @@ where
             }
         };
         match then {
-            Applied::Import { restoring } => self.finish_import_write(restoring, applied),
+            Applied::Import {
+                restoring,
+                left_out,
+            } => self.finish_import_write(restoring, left_out, applied),
             Applied::Rebuild(swapping) => {
                 self.finish_swap(swapping, applied.ok().map(|w| (w.report, w.recovered)))
             }
@@ -617,15 +677,14 @@ where
     fn finish_swap(
         &mut self,
         swapping: Swapping,
-        restored: Option<(ImportReport, usize)>,
+        restored: Option<(ImportReport, Option<usize>)>,
     ) -> ArchiveEnd {
         let Swapping {
             data_dir,
             salvage,
             kept,
-            original_key,
-            sensitive_before,
-            salvaged,
+            had_key,
+            sensitive,
         } = swapping;
         let outcome = match restored {
             Some((report, recovered)) => {
@@ -645,22 +704,29 @@ where
             }
             None => Err(match Store::open_in_memory() {
                 Ok(placeholder) => {
+                    // The fresh library runs on the original's key. Locked while the worker
+                    // wrote, it holds none any more, and the original comes back locked too.
+                    let key = (had_key.then(|| self.store.duplicate_data_key())).flatten();
                     let fresh = std::mem::replace(&mut self.store, placeholder);
-                    self.roll_back(&data_dir, fresh, original_key)
+                    let swap = self.roll_back(&data_dir, fresh, key);
+                    if !had_key && matches!(swap, Swap::RolledBack) {
+                        self.refresh_master();
+                        self.sync_recent_gate();
+                    }
+                    swap
                 }
                 Err(_) => Swap::Stuck,
             }),
         };
         let _ = fs::remove_file(&salvage);
-        ArchiveEnd::Rebuilt(self.rebuild_end(outcome, sensitive_before, salvaged))
+        ArchiveEnd::Rebuilt(self.rebuild_end(outcome, &sensitive))
     }
 
     /// The toast and the cleanup for what the swap came to. Whether it worked.
     fn rebuild_end(
         &mut self,
-        outcome: Result<(usize, usize, String), Swap>,
-        sensitive_before: usize,
-        salvaged: bool,
+        outcome: Result<(usize, Option<usize>, String), Swap>,
+        sensitive: &SensitiveBefore,
     ) -> bool {
         let failed = |ctl: &mut Self| {
             ctl.show_toast(danger(ToastMessage::RestoreFailed(Cause::Other)));
@@ -672,15 +738,23 @@ where
                 // The new store counts its changes from zero: nothing read from the old one may
                 // be served again (search, the panel and the Recent list).
                 self.index_cache.reset();
-                let missing_sensitive = sensitive_before.saturating_sub(self.sensitive_count());
+                let Accounted {
+                    left_out,
+                    missing: missing_sensitive,
+                } = if recovered.is_some() {
+                    sensitive.salvaged
+                } else {
+                    sensitive.unsalvaged
+                };
                 self.show_toast(Toast {
                     kind: ToastKind::Success,
                     message: ToastMessage::DatabaseRebuilt {
                         restored,
-                        recovered,
+                        recovered: recovered.unwrap_or(0),
                         kept,
-                        unreadable: !salvaged,
+                        unreadable: recovered.is_none() || !sensitive.read,
                         missing_sensitive,
+                        left_out,
                     },
                 });
                 self.refresh_or_notice("a rebuild");
@@ -705,11 +779,29 @@ where
         }
     }
 
-    /// How many sensitive items the open library holds (0 when it cannot be read).
-    fn sensitive_count(&self) -> usize {
-        self.store
-            .all_items()
-            .map_or(0, |items| items.iter().filter(|i| i.sensitive).count())
+    /// The sensitive items the open library holds.
+    fn sensitive_items(&self) -> snipdeck_store::Result<Vec<SensitiveItem>> {
+        let mut places: HashMap<ListId, (String, String)> = HashMap::new();
+        for board in self.store.boards()? {
+            for list in self.store.lists(board.id)? {
+                places.insert(list.id, (board.name.to_string(), list.name.to_string()));
+            }
+        }
+        let items = self.store.all_items()?;
+        Ok(items
+            .into_iter()
+            .filter(|item| item.sensitive)
+            .map(|item| {
+                let (board, list) = places.get(&item.list_id).cloned().unwrap_or_default();
+                SensitiveItem {
+                    origin: Some(item.id),
+                    board,
+                    list,
+                    title: item.title,
+                    updated_at: item.updated_at,
+                }
+            })
+            .collect())
     }
 
     /// The first half of the swap, on the UI thread (renames and an open, no item is written):
@@ -717,7 +809,8 @@ where
     /// fresh, empty database is the open one. `Err(Swap::RolledBack)` with the original library
     /// back in place and open when any step failed; `Err(Swap::Stuck)` when even reopening the
     /// original failed. The backup is then written by a worker (`begin_apply`) and
-    /// `finish_swap` ends the rebuild.
+    /// `finish_swap` ends the rebuild. Gives the kept folder's name and whether the original had a
+    /// key ring.
     ///
     /// The damaged library (database, log, blobs) moves into the folder `snipdeck.damaged-<stamp>/`
     /// under the folder lock, which is held from the close to the fresh open
@@ -726,7 +819,7 @@ where
         &mut self,
         data_dir: &Path,
         carry: Option<Carry>,
-    ) -> Result<(String, Option<DataKey>), Swap> {
+    ) -> Result<(String, bool), Swap> {
         let stamp = self
             .clock
             .now()
@@ -748,7 +841,7 @@ where
                 history,
                 for_fresh,
                 for_original,
-            }) => (Some(record), history, Some(for_fresh), Some(for_original)),
+            }) => (Some(record), history, Some(for_fresh), for_original),
             None => (None, None, None, None),
         };
         // Close the store, keeping its folder lock, by putting a throwaway one in its place.
@@ -770,13 +863,19 @@ where
         // The key goes in before anything is imported, so the backup and the salvage keep
         // their sensitive items (KeySource::Library).
         if let (Some(record), Some(key)) = (&key_record, fresh_key)
-            && (fresh.adopt_key_record(record, history.as_deref()).is_err()
-                || fresh.open_with_key(key).is_err())
+            && fresh
+                .adopt_key_ring(key, record, history.as_deref())
+                .is_err()
         {
             return Err(self.roll_back(data_dir, fresh, original_key));
         }
         self.store = fresh;
-        Ok((kept, original_key))
+        let had_key = original_key.is_some();
+        if !had_key {
+            self.refresh_master();
+            self.sync_recent_gate();
+        }
+        Ok((kept, had_key))
     }
 
     /// Closes `fresh`, keeping the folder lock, and undoes the set-aside (see `reopen_original`).
@@ -836,25 +935,36 @@ where
         if self.refuse_while_archiving() {
             return Begun::Refused;
         }
-        // A library with no key of its own takes the one its backup carries (audit A2-2).
-        if purpose == ImportPurpose::Restore
-            && let ImportSource::Snipdeck(file) = &source
-            && self.backup_key_wanted(file)
-        {
-            return Begun::Refused;
-        }
         if needs_key && self.copy_blocked_by_lock() {
             return Begun::Refused;
         }
+        // Only a restore looks at the key the file carries; an import never takes it over.
+        let key = match &source {
+            ImportSource::Snipdeck(file) if layout == BoardLayout::KeepBoards => {
+                let restoring = purpose == ImportPurpose::Restore;
+                let key = self.prepare_backup_key(file, restoring);
+                if restoring && let Err(e) = self.keep_backup_key(&key) {
+                    // With no key of its own the library would store the items unsealed.
+                    crate::trace!("backup key not taken over: {e}");
+                    return Begun::Finished(self.import_failed(true, Cause::of_store(&e)));
+                }
+                Some(key)
+            }
+            _ => None,
+        };
         let work = Work::Decode {
             source: source.clone(),
             layout,
             now: self.clock.now(),
         };
-        let job = self.archive_job(ArchiveOp::Decode, work);
+        let mut job = self.archive_job(ArchiveOp::Decode, work);
+        if let Some(key) = &key {
+            job.backup_keys = key.keys();
+        }
         let run = ImportRun {
             source,
             purpose,
+            key,
             counter: self.store.change_counter(),
         };
         self.begin_running(job, Context::Import(Box::new(run)))
@@ -926,17 +1036,9 @@ where
                     .and_then(|(decoded, known)| {
                         decoded.preview(&self.store, known.as_ref()).map_err(Some)
                     })
-                    .map(|report| ImportPreview {
-                        boards: report.boards_added,
-                        lists: report.lists_added,
-                        items: report.items_added,
-                        duplicates: report.duplicates_skipped,
-                        in_trash: report.in_trash,
-                        tags: report.tags_added,
-                        warnings: report.warnings,
-                        warnings_dropped: report.warnings_dropped,
-                        triggers: report.triggers,
-                        triggers_total: report.triggers_total,
+                    .map(|report| {
+                        let left_out = run.key.as_ref().and_then(|key| key.left_out(&report));
+                        previewed(report, left_out)
                     })
                     .map_err(|e| e.map_or(ImportProblem::Failed, |e| problem_of(&run.source, &e)));
                 ArchiveEnd::ImportPreview(preview)
@@ -954,9 +1056,20 @@ where
                 if !install {
                     decoded.leave_triggers();
                 }
+                let mut left_out = None;
+                if let Some(key) = &run.key {
+                    if self.ask_backup_password(key, decoded.report()) {
+                        return ArchiveEnd::Imported(false);
+                    }
+                    left_out = key.left_out(decoded.report());
+                }
                 // The write itself goes to a worker (A3-2): from here to its end this store
                 // refuses writes, so `before` and `known` stay true of what it is written into.
-                self.begin_apply(decoded, known, None, Applied::Import { restoring })
+                let then = Applied::Import {
+                    restoring,
+                    left_out,
+                };
+                self.begin_apply(decoded, known, None, then)
             }
         }
     }
@@ -976,6 +1089,7 @@ where
     fn finish_import_write(
         &mut self,
         restoring: bool,
+        left_out: Option<LeftOut>,
         applied: Result<Wrote, JobError>,
     ) -> ArchiveEnd {
         let Wrote { report, made, .. } = match applied {
@@ -996,7 +1110,7 @@ where
                 ToastMessage::BackupRestored {
                     items: report.items_added,
                     in_trash: report.in_trash,
-                    locked: report.sensitive_skipped,
+                    left_out,
                 }
             } else {
                 ToastMessage::Imported {
@@ -1016,9 +1130,14 @@ where
     ///
     /// The caller has already asked the user to type DELETE; nothing here asks again.
     pub fn erase_library(&mut self, data_dir: &Path, forget_key: bool) -> bool {
-        // The library's files are being read by a worker: wait for it to end.
+        // The library's files are being read by a worker: wait for it to end. Nothing has been
+        // touched yet, and the toast must not suggest otherwise.
+        if self.archive.is_checking() {
+            self.show_toast(danger(ToastMessage::LibraryBeingChecked));
+            return false;
+        }
         if self.archive_busy() {
-            self.show_toast(danger(ToastMessage::EraseFailed));
+            self.show_toast(danger(ToastMessage::ArchiveBusy));
             return false;
         }
         self.forget_backup_key_offer();
@@ -1101,7 +1220,8 @@ pub(super) struct Carry {
     pub(super) record: KeyRecord,
     pub(super) history: Option<Vec<u8>>,
     pub(super) for_fresh: DataKey,
-    pub(super) for_original: DataKey,
+    /// `None`: the library had no key ring, and this is the backup's.
+    pub(super) for_original: Option<DataKey>,
 }
 
 /// Why a rebuild did not complete.
@@ -1116,10 +1236,104 @@ pub(super) struct Swapping {
     salvage: PathBuf,
     /// The folder the damaged library was set aside into.
     kept: String,
-    /// The key to reopen the original with, should the write fail.
-    original_key: Option<DataKey>,
-    sensitive_before: usize,
-    salvaged: bool,
+    /// The original had a key ring; without one the fresh library runs on the backup's.
+    had_key: bool,
+    sensitive: SensitiveBefore,
+}
+
+/// The sensitive items a rebuild does not bring back, worked out before anything is touched.
+struct SensitiveBefore {
+    /// If the salvage copy of the old library goes in too.
+    salvaged: Accounted,
+    /// If it does not.
+    unsalvaged: Accounted,
+    /// Whether the old library could say what it holds; if not, nothing counts as missing.
+    read: bool,
+}
+
+#[derive(Clone, Copy)]
+struct Accounted {
+    /// The backup's items no key opened and nothing else brings back.
+    left_out: Option<LeftOut>,
+    /// How many others the old library held, or held in a newer version than what comes back.
+    missing: usize,
+}
+
+impl SensitiveBefore {
+    fn of(
+        held: snipdeck_store::Result<Vec<SensitiveItem>>,
+        backup: &Decoded<'_>,
+        salvage: Option<&Decoded<'_>>,
+        sealed: Option<LeftOut>,
+    ) -> Self {
+        let read = held.is_ok();
+        let held = held.unwrap_or_else(|e| {
+            crate::trace!("the old library's items not read: {e}");
+            Vec::new()
+        });
+        let account = |salvaged: &[SensitiveItem]| {
+            let left = sensitive_not_among(backup.left_out(), salvaged);
+            let mut back = backup.sensitive();
+            back.extend_from_slice(salvaged);
+            let mut lost = sensitive_not_among(&held, &back);
+            // Said to be left out already, whichever version the backup has of it.
+            let said: HashSet<ItemId> = left.iter().filter_map(|item| item.origin).collect();
+            // The salvage copy is of this very library: its items are the current versions, even
+            // where reading it capped a time that lies ahead of the clock.
+            let current: HashSet<ItemId> = salvaged.iter().filter_map(|item| item.origin).collect();
+            lost.retain(|item| {
+                (item.origin).is_none_or(|id| !said.contains(&id) && !current.contains(&id))
+            });
+            Accounted {
+                left_out: sealed
+                    .map(|sealed| LeftOut {
+                        count: left.len(),
+                        ..sealed
+                    })
+                    .filter(|left| left.count > 0),
+                missing: sensitive_not_among(&lost, &left).len(),
+            }
+        };
+        Self {
+            salvaged: account(&salvage.map(Decoded::sensitive).unwrap_or_default()),
+            unsalvaged: account(&[]),
+            read,
+        }
+    }
+}
+
+/// The preview of what `report` says. Of a restore, the items no key opened are said once, with
+/// their number and the reason (`left_out`), and not again in the list of warnings.
+fn previewed(mut report: ImportReport, left_out: Option<LeftOut>) -> ImportPreview {
+    if left_out.is_some() {
+        // One warning for them all, instead of one each.
+        let need_key = (report.warnings.iter())
+            .any(|warning| matches!(warning, Warning::SensitiveNeedKey { .. }));
+        let mut named = 0;
+        report.warnings.retain(|warning| {
+            let undecrypted = matches!(warning, Warning::CannotDecrypt { .. });
+            named += usize::from(undecrypted);
+            !undecrypted && !matches!(warning, Warning::SensitiveNeedKey { .. })
+        });
+        if !need_key {
+            // One warning each: those past the limit were only counted.
+            let unnamed = report.sensitive_skipped.saturating_sub(named);
+            report.warnings_dropped = report.warnings_dropped.saturating_sub(unnamed);
+        }
+    }
+    ImportPreview {
+        boards: report.boards_added,
+        lists: report.lists_added,
+        items: report.items_added,
+        duplicates: report.duplicates_skipped,
+        in_trash: report.in_trash,
+        tags: report.tags_added,
+        warnings: report.warnings,
+        warnings_dropped: report.warnings_dropped,
+        triggers: report.triggers,
+        triggers_total: report.triggers_total,
+        left_out,
+    }
 }
 
 enum Swap {

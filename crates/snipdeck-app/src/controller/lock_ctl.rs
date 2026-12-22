@@ -15,12 +15,19 @@
 
 use std::{sync::Arc, time::Duration};
 
+use crate::failure::Cause;
 use crate::master_job::Opened;
 use snipdeck_core::Timestamp;
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
-use snipdeck_store::crypto::{CryptoError, KdfParams, KeyProvider, KeyRecord, KeyRing};
+use snipdeck_store::crypto::{
+    CryptoError, DataKey, KdfParams, KeyProvider, KeyProviderError, KeyRecord, KeyRing,
+};
 
+mod backup_key;
 mod hello_ctl;
+
+pub(super) use backup_key::BackupKey;
+pub use backup_key::{LeftOut, LeftOutWhy};
 
 use super::{Controller, Effect, Library, Toast, ToastKind, ToastMessage};
 use crate::{
@@ -66,8 +73,24 @@ pub enum MasterProblem {
     HelloChanged,
     /// Windows Hello was turned off because it did not work here.
     HelloTurnedOff,
+    /// Windows no longer opens the library's key (a reset Windows password, another account): no
+    /// master password can help.
+    KeyRejected,
     /// The store refused, or the action does not fit the state. Nothing changed.
     Failed,
+    /// Sealing the library again under the new key failed. Nothing changed.
+    ReSealFailed,
+    /// Sealing it again failed for want of disk space. Nothing changed.
+    DiskFull,
+}
+
+/// What a failed re-seal comes down to: a full disk is named, anything else is
+/// [`MasterProblem::ReSealFailed`].
+pub(super) fn re_seal_problem(error: &snipdeck_store::Error) -> MasterProblem {
+    match Cause::of_store(error) {
+        Cause::DiskFull => MasterProblem::DiskFull,
+        _ => MasterProblem::ReSealFailed,
+    }
 }
 
 impl From<NewProblem> for MasterProblem {
@@ -115,10 +138,14 @@ pub(super) struct LockState {
     wrong_in_a_row: u32,
     /// No password is tried before this moment (the clock is injected, never read directly).
     wait_until: Option<Timestamp>,
-    /// The key record and key history of a backup being restored into a library that has no
-    /// key ring, while its password is asked for. Stored only once the password opened it.
-    /// With the backup's path.
-    offered: Option<(KeyRecord, Option<Vec<u8>>, std::path::PathBuf)>,
+    /// The key record and key history of a backup whose password is asked for. The library is
+    /// not locked meanwhile (locking takes the offer back). Stored only once the password opened
+    /// it.
+    offered: Option<backup_key::Offer>,
+    /// The key a password entered for a backup opened, until the library locks: the next restore
+    /// or rebuild has it even if the library could not keep it (a damaged database), an item it
+    /// does not open is damaged, and the password is not asked for again.
+    accepted: Option<backup_key::Accepted>,
     /// The backup whose password prompt the user left without a password (forgotten, say): its
     /// next restore goes ahead without the key and leaves the sensitive items out, instead of
     /// asking again and never restoring the rest. The restore after that asks again.
@@ -157,6 +184,7 @@ impl LockState {
             wrong_in_a_row: 0,
             wait_until: None,
             offered: None,
+            accepted: None,
             declined: None,
         }
     }
@@ -185,6 +213,7 @@ fn problem_of_crypto(error: &CryptoError) -> MasterProblem {
     match error {
         CryptoError::WrongPassword => MasterProblem::WrongPassword,
         CryptoError::EmptyPassword => MasterProblem::CurrentEmpty,
+        CryptoError::Provider(KeyProviderError::Rejected) => MasterProblem::KeyRejected,
         _ => MasterProblem::Failed,
     }
 }
@@ -231,7 +260,7 @@ where
             // Not "no password": the Settings row offers nothing, and the user is told.
             self.show_toast(Toast {
                 kind: ToastKind::Danger,
-                message: ToastMessage::KeyUnavailable,
+                message: ToastMessage::LibraryKeyNotOpened,
             });
         }
     }
@@ -292,7 +321,7 @@ where
         } else {
             self.show_toast(Toast {
                 kind: ToastKind::Danger,
-                message: ToastMessage::KeyUnavailable,
+                message: ToastMessage::CopyKeyUnavailable,
             });
         }
         true
@@ -309,103 +338,17 @@ where
         }
     }
 
-    /// A library with no key ring is about to restore `backup`: takes over the key record the
-    /// backup carries, so its sensitive items open (audit A2-2). A record this Windows account
-    /// opens alone is stored and opened at once. One sealed with a master password is stored
-    /// only after that password opened it: `true` then, the unlock window is asked for, and the
-    /// restore is not started (the user restores again once the library is open). When the user
-    /// closes that window without the password, the next restore of the same backup brings back
-    /// everything but its sensitive items.
-    ///
-    /// A library that has a key ring of its own and is open adds the key of such a backup to its
-    /// key history instead, when this Windows account opens the backup's record alone.
-    pub(super) fn backup_key_wanted(&mut self, backup: &std::path::Path) -> bool {
-        // A record offered by an earlier restore that was left is not kept for this one.
-        self.lock.offered = None;
-        // The user left the password prompt of this backup: this one restore goes ahead without
-        // its key (the owner's call, review of #228); the next one asks again.
-        let declined = self
-            .lock
-            .declined
-            .take()
-            .is_some_and(|d| d.as_path() == backup);
-        let Ok(has_ring) = self.store.key_ring_exists() else {
-            return false;
-        };
-        let Some(provider) = self.editor_env.keys.clone() else {
-            return false;
-        };
-        let Ok(Some((record, history))) = snipdeck_portable::archive_key_material(backup) else {
-            return false;
-        };
-        let Ok(record) = KeyRecord::from_bytes(record) else {
-            return false;
-        };
-        let ring = ring_on(provider.as_ref(), self.lock.kdf);
-        if has_ring {
-            let own = matches!(self.store.key_record(), Ok(Some(own)) if own.as_bytes() == record.as_bytes());
-            if !own
-                && self.store.is_unlocked()
-                && matches!(ring.has_password(&record), Ok(false))
-                && let Ok(key) = ring.unlock(&record, None)
-                && let Err(e) = self.store.remember_key(key, history.as_deref())
-            {
-                crate::trace!("backup key not kept: {e}");
-            }
-            return false;
-        }
-        match ring.has_password(&record) {
-            // The user already left this backup's prompt: restore what opens without it.
-            Ok(true) if declined => false,
-            Ok(true) => {
-                self.lock.offered = Some((record, history, backup.to_owned()));
-                self.lock.prompt = Prompt::Open {
-                    panel_returns: false,
-                };
-                self.pending.push(Effect::OpenUnlock);
-                self.show_toast(neutral(ToastMessage::BackupNeedsPassword));
-                true
-            }
-            Ok(false) => {
-                // Opened before it is stored: a record of another Windows account changes nothing.
-                if let Ok(key) = ring.unlock(&record, None)
-                    && self
-                        .store
-                        .adopt_key_record(&record, history.as_deref())
-                        .is_ok()
-                {
-                    if let Err(e) = self.store.open_with_key(key) {
-                        crate::trace!("backup key not opened: {e}");
-                    }
-                    self.refresh_master();
-                    self.sync_recent_gate();
-                }
-                false
-            }
-            // Not a record this account can read: the restore says which items it left out.
-            Err(_) => false,
-        }
-    }
-
-    /// Forgets the backup key that was offered and the backup whose password was left: they
-    /// belong to the library that is gone (erased).
-    pub(super) fn forget_backup_key_offer(&mut self) {
-        self.lock.offered = None;
-        self.lock.declined = None;
-    }
-
     /// The user closed the unlock window without a password. The library stays locked.
     pub fn cancel_unlock(&mut self) {
         self.lock.prompt = Prompt::Closed;
-        if let Some((_, _, backup)) = self.lock.offered.take() {
-            self.lock.declined = Some(backup);
+        if let Some(offer) = self.lock.offered.take() {
+            self.lock.declined = Some(offer.backup);
+            self.show_toast(neutral(ToastMessage::BackupPasswordLeft));
         }
         // A Hello unlock under way must not open the library after the user said no.
         self.give_up_hello_unlock();
         // A password already being checked must not open the library after the user said no.
-        if self.lock.busy == Some(MasterOp::Unlock) {
-            self.invalidate_master();
-        }
+        self.give_up_unlock();
     }
 
     // ---- Steps in three parts ------------------------------------------------------------------
@@ -429,11 +372,17 @@ where
         self.lock.busy.is_some() && done.generation == self.lock.generation
     }
 
-    /// A master password step failed and the form that would say so is gone (Settings was closed).
-    pub fn report_master_not_changed(&mut self) {
+    /// A master password step failed after its form was closed: the toast says so, and what to
+    /// try.
+    pub fn report_master_failed(&mut self, problem: MasterProblem) {
+        let message = match problem {
+            MasterProblem::ReSealFailed => ToastMessage::MasterReSealFailed,
+            MasterProblem::DiskFull => ToastMessage::ChangeFailed(Cause::DiskFull),
+            _ => ToastMessage::MasterNotChanged,
+        };
         self.show_toast(Toast {
             kind: ToastKind::Danger,
-            message: ToastMessage::MasterNotChanged,
+            message,
         });
     }
 
@@ -462,7 +411,7 @@ where
         password: &str,
     ) -> Result<Option<MasterJob>, MasterProblem> {
         self.check_idle()?;
-        if self.store.is_unlocked() {
+        if self.store.is_unlocked() && self.lock.offered.is_none() {
             self.lock.prompt = Prompt::Closed;
             return Ok(None);
         }
@@ -471,12 +420,10 @@ where
         }
         self.check_not_waiting()?;
         let provider = self.provider()?;
-        // The record of a backup being restored into a library with no key ring, else its own.
+        // The record of the backup whose password is asked for, else the library's own.
         let record = match &self.lock.offered {
-            Some((record, _, _)) if matches!(self.store.key_ring_exists(), Ok(false)) => {
-                record.clone()
-            }
-            _ => self.stored_record()?,
+            Some(offer) => offer.record.clone(),
+            None => self.stored_record()?,
         };
         let job = MasterJob::unlock(record, password, provider, self.lock.kdf);
         Ok(Some(self.start(job)))
@@ -610,34 +557,13 @@ where
             self.lock.wrong_in_a_row = 0;
             self.lock.wait_until = None;
         }
+        if op != MasterOp::Unlock {
+            // The step closes the prompt: a backup's record waiting behind it must not turn the
+            // library's next unlock into one for the backup.
+            self.withdraw_backup_key_offer();
+        }
         match (op, opened) {
-            (MasterOp::Unlock, Opened::Key(key)) => {
-                // A write of the library by a worker is under way (a restore): the key cannot
-                // be stored or used until it ends. Nothing is consumed; the user tries again.
-                if self.store.writes_paused() {
-                    return Err(MasterProblem::Failed);
-                }
-                // The password opened a backup's key record: the library takes it now.
-                let offered = self.lock.offered.take();
-                if matches!(self.store.key_ring_exists(), Ok(false)) {
-                    // A library with no key ring has no key of its own to open: with no
-                    // backup record offered (a later restore withdrew it) nothing is opened,
-                    // or the items sealed under this key could never be read again.
-                    let Some((record, history, _)) = offered else {
-                        return Err(MasterProblem::Failed);
-                    };
-                    self.store
-                        .adopt_key_record(&record, history.as_deref())
-                        .map_err(|_| MasterProblem::Failed)?;
-                    self.lock.set = true;
-                }
-                self.store
-                    .open_with_key(key)
-                    .map_err(|_| MasterProblem::Failed)?;
-                self.note_password_unlock();
-                self.complete_unlock();
-                Ok(())
-            }
+            (MasterOp::Unlock, Opened::Key(key)) => self.finish_unlock(key),
             (MasterOp::Set { exists: false }, Opened::Created(key, record)) => {
                 self.store
                     .install_key_ring(key, &record)
@@ -655,7 +581,7 @@ where
                 // key record that opened without a password is gone with the old key.
                 self.store
                     .rotate_key_ring(rotation)
-                    .map_err(|_| MasterProblem::Failed)?;
+                    .map_err(|e| re_seal_problem(&e))?;
                 self.lock.set = true;
                 self.sync_recent_gate();
                 self.lock.prompt = Prompt::Closed;
@@ -668,7 +594,7 @@ where
             (MasterOp::Change, Opened::Rotated(rotation)) => {
                 self.store
                     .rotate_key_ring(rotation)
-                    .map_err(|_| MasterProblem::Failed)?;
+                    .map_err(|e| re_seal_problem(&e))?;
                 // The key changed, so a Hello copy no longer fits: the password just proved
                 // counts as a fresh unlock, and the host seals a new copy (one prompt).
                 self.lock.prompt = Prompt::Closed;
@@ -683,7 +609,7 @@ where
             (MasterOp::Remove, Opened::Rotated(rotation)) => {
                 self.store
                     .rotate_key_ring(rotation)
-                    .map_err(|_| MasterProblem::Failed)?;
+                    .map_err(|e| re_seal_problem(&e))?;
                 // The record is OS-only from here, so there is no password to ask for.
                 self.lock.set = false;
                 self.sync_recent_gate();
@@ -697,6 +623,34 @@ where
             }
             _ => Err(MasterProblem::Failed),
         }
+    }
+
+    /// A password opened `key`: the library's own, or that of a backup it was asked for.
+    fn finish_unlock(&mut self, key: DataKey) -> Result<(), MasterProblem> {
+        // A write of the library by a worker is under way (a restore): the key cannot
+        // be stored or used until it ends. Nothing is consumed; the user tries again.
+        if self.store.writes_paused() {
+            return Err(MasterProblem::Failed);
+        }
+        if self.unlock_is_for_backup() {
+            if self.take_offered_key(key) {
+                self.note_password_unlock();
+                self.complete_unlock();
+            } else {
+                self.lock.prompt = Prompt::Closed;
+                self.note_activity();
+            }
+            self.show_toast(neutral(ToastMessage::BackupPasswordAccepted));
+            return Ok(());
+        }
+        // The store takes the key of its own record only: any other, or a key for a
+        // library with no key ring, changes nothing.
+        self.store
+            .open_with_key(key)
+            .map_err(|_| MasterProblem::Failed)?;
+        self.note_password_unlock();
+        self.complete_unlock();
+        Ok(())
     }
 
     /// The library is open after an unlock (password or Hello).
@@ -855,6 +809,9 @@ where
         // A paste still waiting for its target ends first: its restore needs the store and its
         // clipboard bookkeeping must see the item before the key goes.
         self.drain_paste();
+        // A backup's password prompt closes: its key could not be kept in a locked library.
+        self.withdraw_backup_key_offer();
+        self.lock.accepted = None;
         // A change or removal still being derived must not reopen what is being locked.
         self.invalidate_master();
         // A Hello step under way is told to stop and its outcome is refused; the sealed copy stays
@@ -870,6 +827,7 @@ where
         self.panel_revealed = None;
         self.panel_viewer = None;
         self.panel_grid = false;
+        self.viewer_pics.get_mut().clear();
         self.picker_revealed = None;
         self.sync_recent_gate();
         // The editor's window closes with the lock; what was typed waits sealed for the unlock.
@@ -881,6 +839,10 @@ where
                 self.show_toast(neutral(ToastMessage::LockedEditorClosed));
             }
             None => {}
+        }
+        self.last_answers.clear();
+        if let Some(fill) = &mut self.fill {
+            fill.forget_answers();
         }
         // The fill form of a sensitive template holds the decrypted template and its answers.
         if self.close_sensitive_fill() {

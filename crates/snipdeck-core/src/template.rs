@@ -95,8 +95,9 @@
 //! Any other `%x`, and a `%` at the end, is rejected when the template is parsed, so
 //! rendering cannot fail.
 
+use core::cell::Cell;
 use core::fmt::{self, Write as _};
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::ops::Range;
 
 use jiff::Zoned;
@@ -105,11 +106,14 @@ use unicode_segmentation::UnicodeSegmentation as _;
 
 use crate::Timestamp;
 
+mod ask;
 mod calc;
+pub mod learn;
 mod locale;
 pub mod transform;
 
-pub use calc::{DIV_ZERO, format_number, parse_number};
+pub use ask::{AskError, Asked, ask_for, ask_places};
+pub use calc::{BAD_SUM, DIV_ZERO, NumberError, TypedNumber, format_number, read_number};
 pub use locale::{ClockStyle, DateOrder, DateStyle, Lang, Locale};
 use transform::Transform;
 
@@ -169,6 +173,46 @@ const KEYWORDS: [&str; 17] = [
     "calc",
     "snippet",
 ];
+
+/// The byte ranges of what reads as a placeholder in `src`, braces included: `{`, a placeholder
+/// keyword (or `/` and one) and on to its `}`. Doubled braces and other braces are text.
+pub(crate) fn placeholder_spans(src: &str) -> Vec<Range<usize>> {
+    let bytes = src.as_bytes();
+    let mut spans = Vec::new();
+    let mut i = 0;
+    while i < bytes.len() {
+        let brace = bytes[i];
+        if matches!(brace, b'{' | b'}') && bytes.get(i + 1) == Some(&brace) {
+            i += 2;
+            continue;
+        }
+        if brace != b'{' {
+            i += 1;
+            continue;
+        }
+        let mut j = i + 1;
+        while j < bytes.len() && !matches!(bytes[j], b'{' | b'}') {
+            let escape =
+                bytes[j] == b'\\' && bytes.get(j + 1).is_some_and(|b| b"\\|{}*".contains(b));
+            j += if escape { 2 } else { 1 };
+        }
+        if bytes.get(j) == Some(&b'}') {
+            let body = src[i + 1..j].trim_start();
+            let name: String = body
+                .strip_prefix('/')
+                .unwrap_or(body)
+                .chars()
+                .take_while(char::is_ascii_alphabetic)
+                .collect();
+            if KEYWORDS.contains(&name.to_ascii_lowercase().as_str()) {
+                spans.push(i..j + 1);
+                j += 1;
+            }
+        }
+        i = j.max(i + 1);
+    }
+    spans
+}
 
 /// The answer that ticks an `{optional:Name}` section; any other answer, or none, leaves it out.
 pub const TOGGLE_ON: &str = "true";
@@ -401,7 +445,7 @@ pub enum PromptKind {
         /// The text to pre-fill, from the first use that has one.
         default: Option<String>,
     },
-    /// A number (`{number:Name|default}`), typed with `.` or `,` as the decimal mark.
+    /// A number (`{number:Name|default}`), read by the user's number format ([`read_number`]).
     Number {
         /// The text to pre-fill, from the first use that has one.
         default: Option<String>,
@@ -487,6 +531,9 @@ pub struct RenderContext<'a> {
     /// [`Template::uuid_count`]); a missing entry renders as all-zero bytes. The caller draws
     /// them, so rendering stays a pure function.
     pub uuids: &'a [[u8; 16]],
+    /// Prompts still to be answered, by name: each shows as `‹name›` wherever its answer would
+    /// go, untransformed. For a preview; `None` in anything that is pasted or kept.
+    pub gaps: Option<&'a BTreeSet<String>>,
 }
 
 impl<'a> RenderContext<'a> {
@@ -502,7 +549,15 @@ impl<'a> RenderContext<'a> {
             selection: None,
             answers,
             uuids: &[],
+            gaps: None,
         }
+    }
+
+    /// Marks the prompts that are still to be answered, for a preview.
+    #[must_use]
+    pub fn with_gaps(mut self, gaps: &'a BTreeSet<String>) -> Self {
+        self.gaps = Some(gaps);
+        self
     }
 
     /// Supplies the random bytes for `{uuid}`, one `[u8; 16]` per occurrence.
@@ -1039,7 +1094,8 @@ struct OpenSection {
 }
 
 /// How a template compares two prompt names: trimmed, without regard to case.
-fn prompt_key(name: &str) -> String {
+#[must_use]
+pub fn prompt_key(name: &str) -> String {
     name.trim().to_uppercase().to_lowercase()
 }
 
@@ -1258,6 +1314,38 @@ impl Template {
         }
     }
 
+    /// Writes what a `{calc:…}` comes to. An empty answer counts as 0; one that cannot be
+    /// read stops the sum.
+    fn write_calc(
+        &self,
+        out: &mut BoundedString,
+        expr: &calc::Expr,
+        decimals: Option<usize>,
+        ctx: &RenderContext<'_>,
+    ) {
+        let unread = Cell::new(false);
+        let number = |i: usize| {
+            let given = self.prompts.get(i).map(|p| answer(p, ctx.answers));
+            let given = given.unwrap_or_default().trim();
+            if given.is_empty() {
+                return 0.0;
+            }
+            read_number(given, &ctx.locale).map_or_else(
+                |_| {
+                    unread.set(true);
+                    0.0
+                },
+                |n| n.value,
+            )
+        };
+        let sum = expr.eval(&number);
+        match sum {
+            _ if unread.get() => out.push_str(BAD_SUM),
+            Some(value) => out.push_str(&format_number(value, decimals, ctx.locale.decimal)),
+            None => out.push_str(DIV_ZERO),
+        }
+    }
+
     fn render_parts(
         &self,
         parts: &[Part],
@@ -1317,29 +1405,18 @@ impl Template {
                 }),
                 Part::Prompt(index) => {
                     if let Some(prompt) = self.prompts.get(*index) {
-                        out.push_str(&answer_text(prompt, ctx));
+                        out.push_str(&gap(prompt, ctx).unwrap_or_else(|| answer_text(prompt, ctx)));
                     }
                 }
                 Part::Value(ValueRef::Index(index), shape) => {
                     if let Some(prompt) = self.prompts.get(*index) {
-                        out.push_str(&transform::apply(*shape, &answer_text(prompt, ctx)));
+                        let text = gap(prompt, ctx)
+                            .unwrap_or_else(|| transform::apply(*shape, &answer_text(prompt, ctx)));
+                        out.push_str(&text);
                     }
                 }
                 Part::Value(ValueRef::Name(..), _) => {}
-                Part::Calc(expr, decimals, _) => {
-                    let number = |i: usize| {
-                        self.prompts
-                            .get(i)
-                            .and_then(|p| parse_number(answer(p, ctx.answers)))
-                            .unwrap_or(0.0)
-                    };
-                    match expr.eval(&number) {
-                        Some(value) => {
-                            out.push_str(&format_number(value, *decimals, ctx.locale.decimal));
-                        }
-                        None => out.push_str(DIV_ZERO),
-                    }
-                }
+                Part::Calc(expr, decimals, _) => self.write_calc(out, expr, *decimals, ctx),
                 Part::PickDate(index, format) => {
                     if let Some(prompt) = self.prompts.get(*index) {
                         render_pick_date(out, prompt, format.as_deref(), ctx, when);
@@ -1504,13 +1581,21 @@ fn answer<'a>(prompt: &'a Prompt, answers: &'a BTreeMap<String, String>) -> &'a 
     }
 }
 
+/// The marker for a prompt the context says is still to be answered.
+fn gap(prompt: &Prompt, ctx: &RenderContext<'_>) -> Option<String> {
+    ctx.gaps?
+        .contains(&prompt.name)
+        .then(|| format!("\u{2039}{}\u{203a}", prompt.name))
+}
+
 /// What a prompt shows where it is used: its answer, and for a number the typed digits with
-/// the locale's decimal mark.
+/// the locale's marks. A number that cannot be read is shown as typed.
 fn answer_text(prompt: &Prompt, ctx: &RenderContext<'_>) -> String {
     let given = answer(prompt, ctx.answers);
-    if matches!(prompt.kind, PromptKind::Number { .. }) && parse_number(given).is_some() {
-        let mark = ctx.locale.decimal;
-        return given.trim().replace(['.', ','], &mark.to_string());
+    if matches!(prompt.kind, PromptKind::Number { .. })
+        && let Ok(number) = read_number(given, &ctx.locale)
+    {
+        return number.shown;
     }
     given.to_owned()
 }

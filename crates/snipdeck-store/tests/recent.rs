@@ -648,6 +648,77 @@ mod at_rest {
         );
     }
 
+    /// The one blob file under `dir`.
+    #[cfg(unix)]
+    fn the_blob(dir: &std::path::Path) -> std::path::PathBuf {
+        let mut found = Vec::new();
+        for sub in std::fs::read_dir(dir.join("blobs")).unwrap() {
+            let sub = sub.unwrap().path();
+            if sub.is_dir() {
+                found.extend(std::fs::read_dir(sub).unwrap().map(|f| f.unwrap().path()));
+            }
+        }
+        assert_eq!(found.len(), 1, "{found:?}");
+        found.remove(0)
+    }
+
+    /// What the failure message promises: clearing Recent gets past a picture that never reads.
+    #[cfg(unix)]
+    #[test]
+    fn clearing_recent_gets_past_a_picture_that_blocks_a_key_change() {
+        let dir = tempfile::tempdir().unwrap();
+        let p = provider();
+        let mut s = Store::open(dir.path()).unwrap();
+        s.create_key_ring(&ring(&p), None).unwrap();
+        let png = picture(&marker("stuck"));
+        s.add_recent(image(&png, &thumb(), 9), None, at(1)).unwrap();
+        let file = the_blob(dir.path());
+        std::fs::remove_file(&file).unwrap();
+        std::os::unix::fs::symlink(&file, &file).unwrap();
+        let record = s.key_record().unwrap().unwrap();
+        let rotation = ring(&p).rotate(&record, None, None).unwrap();
+        assert!(s.rotate_key_ring(rotation).is_err());
+
+        s.clear_recent().unwrap();
+        let rotation = ring(&p).rotate(&record, None, None).unwrap();
+        s.rotate_key_ring(rotation).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_passing_read_error_during_a_key_change_keeps_the_entry() {
+        let dir = tempfile::tempdir().unwrap();
+        let p = provider();
+        let mut s = Store::open(dir.path()).unwrap();
+        s.create_key_ring(&ring(&p), None).unwrap();
+        let png = picture(&marker("busy"));
+        let th = thumb();
+        let id = s.add_recent(image(&png, &th, 9), None, at(1)).unwrap();
+        let file = the_blob(dir.path());
+        let aside = dir.path().join("aside");
+        std::fs::rename(&file, &aside).unwrap();
+        // A link to itself: reading it fails with an I/O error that is not "no such file".
+        std::os::unix::fs::symlink(&file, &file).unwrap();
+        let record = s.key_record().unwrap().unwrap();
+        let rotation = ring(&p).rotate(&record, None, None).unwrap();
+        assert!(matches!(s.rotate_key_ring(rotation), Err(Error::Io(_))));
+
+        // The disk is fine again: nothing was removed and the key was not changed.
+        std::fs::remove_file(&file).unwrap();
+        std::fs::rename(&aside, &file).unwrap();
+        assert_eq!(s.recent().unwrap().len(), 1);
+        assert_eq!(
+            s.recent_payload(id).unwrap(),
+            Some(RecentPayload::Image(png.clone()))
+        );
+        let rotation = ring(&p).rotate(&record, None, None).unwrap();
+        s.rotate_key_ring(rotation).unwrap();
+        assert_eq!(
+            s.recent_payload(id).unwrap(),
+            Some(RecentPayload::Image(png))
+        );
+    }
+
     #[test]
     fn gc_keeps_recent_blobs() {
         let dir = tempfile::tempdir().unwrap();
@@ -820,5 +891,50 @@ mod at_rest {
         assert_eq!(s.prune_recent(at(300), 200, WEEK).unwrap(), 1);
         assert_eq!(files_under(&dir.path().join("blobs")).len(), 200);
         assert_eq!(s.recent().unwrap().len(), 200);
+    }
+}
+
+#[test]
+fn a_clock_set_back_does_not_evict_what_was_just_copied() {
+    let mut s = store();
+    for i in 0..3 {
+        s.add_recent(RecentContent::text(&format!("t{i}")), None, at(1_000 + i))
+            .unwrap();
+    }
+    // The clock went back: the newest copy carries the oldest stamp.
+    s.add_recent(RecentContent::text("new"), None, at(10))
+        .unwrap();
+    assert_eq!(s.prune_recent(at(20), 3, WEEK).unwrap(), 1);
+    assert_eq!(texts(&s), ["new", "t2", "t1"]);
+}
+
+#[test]
+fn removing_a_plain_entry_leaves_none_of_it_in_the_database_files() {
+    type Remove = fn(&mut snipdeck_store::Store, i64);
+    const SECRET: &str = "plain-recent-secret-7f3a";
+    let gone = |dir: &std::path::Path| {
+        ["snipdeck.db", "snipdeck.db-wal"].iter().all(|name| {
+            let bytes = std::fs::read(dir.join(name)).unwrap_or_default();
+            !bytes.windows(SECRET.len()).any(|w| w == SECRET.as_bytes())
+        })
+    };
+    let ways: [(&str, Remove); 3] = [
+        ("delete", |s, id| s.delete_recent(id).unwrap()),
+        ("clear", |s, _| {
+            s.clear_recent().unwrap();
+        }),
+        ("prune", |s, _| {
+            s.prune_recent(at(10), 0, WEEK).unwrap();
+        }),
+    ];
+    for (what, remove) in ways {
+        let dir = tempfile::tempdir().unwrap();
+        let mut s = snipdeck_store::Store::open(dir.path()).unwrap();
+        let id = s
+            .add_recent(RecentContent::text(SECRET), None, at(1))
+            .unwrap();
+        assert!(!gone(dir.path()), "{what}: the entry is stored plain");
+        remove(&mut s, id);
+        assert!(gone(dir.path()), "{what}: still readable on disk");
     }
 }

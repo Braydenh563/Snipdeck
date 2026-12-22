@@ -22,8 +22,13 @@ pub fn force_layout(window: &slint::Window) {
 /// does not have to change size when the view does. Leaves the view as it was.
 #[must_use]
 pub fn startup_failure_size(window: &crate::StartupFailureWindow) -> (f32, f32) {
-    use slint::ComponentHandle;
     let width = window.get_wanted_width();
+    (width, startup_failure_height(window, width))
+}
+
+/// The taller of the window's two views at `width`.
+fn startup_failure_height(window: &crate::StartupFailureWindow, width: f32) -> f32 {
+    use slint::ComponentHandle;
     let was = window.get_confirming();
     let mut height = 0.0_f32;
     for confirming in [!was, was] {
@@ -36,7 +41,34 @@ pub fn startup_failure_size(window: &crate::StartupFailureWindow) -> (f32, f32) 
         force_layout(window.window());
         height = height.max(window.get_wanted_height());
     }
-    (width, height)
+    height
+}
+
+/// Says whether the data folder opened, and makes the window taller if the line about a failure
+/// needs the room.
+pub fn show_open_folder_failed(window: &crate::StartupFailureWindow, failed: bool) {
+    use slint::ComponentHandle;
+    let now = window
+        .window()
+        .size()
+        .to_logical(window.window().scale_factor());
+    window.set_open_folder_failed(failed);
+    let height = startup_failure_height(window, now.width).max(now.height);
+    window
+        .window()
+        .set_size(slint::LogicalSize::new(now.width, height));
+}
+
+/// The size the "Updating your library…" window wants: its width, and the height its wrapped
+/// sentence ends at.
+pub fn updating_size(window: &crate::UpdatingWindow) -> (f32, f32) {
+    use slint::ComponentHandle;
+    let width = window.get_wanted_width();
+    window
+        .window()
+        .set_size(slint::LogicalSize::new(width, 4000.0));
+    force_layout(window.window());
+    (width, window.get_wanted_height())
 }
 
 /// Moves the keyboard focus of `window` to the next stop, as Tab does.

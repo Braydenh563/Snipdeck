@@ -10,7 +10,8 @@
 //! # Mapping
 //!
 //! A match is read from `trigger` or `triggers` (the first valid one becomes the item's
-//! trigger; the optional `label` is the title) and its text from `replace`, `form`, `markdown`
+//! trigger; `word` and `right_word` make it wait for a separator and `propagate_case` follow the
+//! case typed; the optional `label` is the title) and its text from `replace`, `form`, `markdown`
 //! or `html`. Matches with only `regex` triggers, or with no text (`image_path`, nothing), are
 //! skipped with a note. `markdown` and `html` text is kept as written.
 //!
@@ -20,6 +21,7 @@
 //! | Espanso | Snipdeck |
 //! |---|---|
 //! | `date` var with `format` | `{datetime:FORMAT}` if the format is one Snipdeck can parse |
+//! | its `offset` in seconds | `{datetime+1d:FORMAT}` in whole days, hours or minutes; else left as written, as is one with `tz` |
 //! | `clipboard` var | `{clipboard}` |
 //! | `echo` var | its text, inline |
 //! | `choice` var with `values` | `{choice:name\|a\|b}` |
@@ -27,7 +29,8 @@
 //! | `form` text `[[field]]` | `{field:field}` / `{field:field\|default}`, or `{choice:...}` for a `choice` / `list` field with `values` |
 //!
 //! Anything else (`shell`, `script`, `random`, an unknown name, a date format Snipdeck does not
-//! know) is kept in the text as written and the report gets a note. A match whose placeholders
+//! know) is kept in the text as written and the report gets a note. A date's `locale` and a
+//! match's or file's `filter_*` (which apps it was for) are not carried, with a note. A match whose placeholders
 //! do not fit one Snipdeck template (a second `$|$`) is kept as plain text, also with a note.
 //!
 //! # Hostile input
@@ -40,14 +43,16 @@
 //! Written from Espanso's public documentation (v2 match syntax); not tested against a real
 //! Espanso install.
 
+use std::borrow::Cow;
 use std::cell::Cell;
 use std::fmt;
 use std::fs;
 use std::path::{Path, PathBuf};
 
 use serde::de::{self, DeserializeSeed, Deserializer, MapAccess, SeqAccess, Visitor};
-use snipdeck_core::Timestamp;
+use serde_saphyr::granit_parser::{Event, Parser, ScalarStyle};
 use snipdeck_core::template::Template;
+use snipdeck_core::{CaseMode, Timestamp, TriggerEnd, TriggerOptions};
 
 use crate::decoded::Decoded;
 use crate::error::{Error, Result};
@@ -56,7 +61,7 @@ use crate::import::ImportOptions;
 use crate::report::{ImportReport, Note, Warning};
 
 use super::expander::{Body, Snip, Tpl, decode_snips, placeholder_name, read_capped};
-use super::{MEMORY_BUDGET, clean_label, decode_text, note_lossy};
+use super::{MEMORY_BUDGET, clean_label, decode_text, note_decoding};
 
 /// Most files read from a folder.
 const MAX_FILES: usize = 1_000;
@@ -239,7 +244,7 @@ fn read_file(
     };
     *remaining = remaining.saturating_sub(bytes.len() as u64);
     let (text, how) = decode_text(&bytes);
-    note_lossy(how, &name, report);
+    note_decoding(how, &name, report);
     let budget = Cell::new(bytes.len().saturating_mul(4).max(1 << 20));
     drop(bytes);
     let root = match parse_yaml(&text, &budget) {
@@ -256,6 +261,7 @@ fn read_file(
         });
         return;
     };
+    note_app_filter(&root, &name, report);
     let globals = root
         .get("global_vars")
         .and_then(Node::as_seq)
@@ -415,6 +421,42 @@ impl<'de> Visitor<'de> for Seed<'_> {
     }
 }
 
+/// The text with every unquoted number and boolean put in quotes. The YAML reader would
+/// otherwise turn them into values and back (`1.50` into `1.5`, `+49` into `49`) or refuse the
+/// file (`.inf`). Syntax errors are left for the reader to report.
+fn quote_typed_scalars(text: &str) -> Cow<'_, str> {
+    let mut out = String::new();
+    let mut done = 0;
+    for event in Parser::new_from_str(text) {
+        let Ok((event, span)) = event else { break };
+        let Event::Scalar(value, ScalarStyle::Plain, _, None) = event else {
+            continue;
+        };
+        let looks_typed = value.starts_with(|c: char| c.is_ascii_digit() || "+-.".contains(c))
+            || matches!(
+                &*value,
+                "true" | "True" | "TRUE" | "false" | "False" | "FALSE"
+            );
+        let (Some(start), Some(end)) = (span.start.byte_offset(), span.end.byte_offset()) else {
+            continue;
+        };
+        // Only a scalar written on one line exactly as it reads; a folded one is text already.
+        if !looks_typed || start < done || text.get(start..end) != Some(&*value) {
+            continue;
+        }
+        out.push_str(&text[done..start]);
+        out.push('\'');
+        out.push_str(&value.replace('\'', "''"));
+        out.push('\'');
+        done = end;
+    }
+    if done == 0 {
+        return Cow::Borrowed(text);
+    }
+    out.push_str(&text[done..]);
+    Cow::Owned(out)
+}
+
 /// Parses one YAML document; the reason is safe to show (no content quoted).
 fn parse_yaml(text: &str, budget: &Cell<usize>) -> std::result::Result<Node, String> {
     let mut options = serde_saphyr::Options::default();
@@ -438,7 +480,8 @@ fn parse_yaml(text: &str, budget: &Cell<usize>) -> std::result::Result<Node, Str
     options.with_snippet = false;
     options.alias_limits.max_total_replayed_events = 1_000_000;
     options.alias_limits.max_replay_stack_depth = 64;
-    serde_saphyr::with_deserializer_from_str_with_options(text, options, |de| {
+    let text = quote_typed_scalars(text);
+    serde_saphyr::with_deserializer_from_str_with_options(&text, options, |de| {
         Seed { budget }.deserialize(de)
     })
     .map_err(|e| {
@@ -459,6 +502,43 @@ fn parse_yaml(text: &str, budget: &Cell<usize>) -> std::result::Result<Node, Str
 enum Var {
     Placeholder(String),
     Literal(String),
+    /// Left in the text, with its own note already made.
+    AsWritten,
+}
+
+/// Names the apps a match or a file was limited to: Snipdeck triggers work everywhere.
+fn note_app_filter(node: &Node, what: &str, report: &mut ImportReport) {
+    let apps: Vec<&str> = ["filter_exec", "filter_title", "filter_class", "filter_os"]
+        .iter()
+        .filter_map(|key| node.get(key))
+        .flat_map(Node::strings)
+        .collect();
+    if !apps.is_empty() {
+        report.warn(Warning::Note(Note::AppFilter {
+            what: what.to_string(),
+            apps: clean_label(&apps.join(", "), 80),
+        }));
+    }
+}
+
+/// A date's `offset` (in seconds) as Snipdeck writes it (`+1d`, `-90min`, or nothing). `None`
+/// for one it cannot write, and for a date in another time zone (`tz`).
+fn date_shift(params: &Node) -> Option<String> {
+    if params.get("tz").is_some() {
+        return None;
+    }
+    let Some(offset) = params.get("offset") else {
+        return Some(String::new());
+    };
+    let seconds: i64 = offset.as_str()?.trim().parse().ok()?;
+    if seconds == 0 {
+        return Some(String::new());
+    }
+    let (size, unit) = [(86_400, "d"), (3_600, "h"), (60, "min")]
+        .into_iter()
+        .find(|(size, _)| seconds % size == 0)?;
+    let sign = if seconds < 0 { '-' } else { '+' };
+    Some(format!("{sign}{}{unit}", (seconds / size).unsigned_abs()))
 }
 
 fn read_match(m: &Node, globals: &[Node], what: &str, report: &mut ImportReport) -> Option<Snip> {
@@ -481,6 +561,7 @@ fn read_match(m: &Node, globals: &[Node], what: &str, report: &mut ImportReport)
         return None;
     }
     let label = m.str_of("label").map(str::to_owned);
+    note_app_filter(m, what, report);
     let vars: Vec<&Node> = m
         .get("vars")
         .and_then(Node::as_seq)
@@ -500,15 +581,40 @@ fn read_match(m: &Node, globals: &[Node], what: &str, report: &mut ImportReport)
         note(report, |what| Note::NoText { what });
         return None;
     };
+    let flag = |key: &str| {
+        m.str_of(key)
+            .is_some_and(|v| v.eq_ignore_ascii_case("true"))
+    };
+    if flag("propagate_case") && m.str_of("uppercase_style") == Some("capitalize_words") {
+        note(report, |what| Note::CaseStyle { what });
+    }
+    let fires = TriggerOptions {
+        end: if flag("word") || flag("right_word") {
+            TriggerEnd::Delimiter
+        } else {
+            TriggerEnd::Immediate
+        },
+        case: if flag("propagate_case") {
+            CaseMode::Adapt
+        } else {
+            CaseMode::Exact
+        },
+    };
     Some(Snip {
         group: None,
         name: label,
         abbreviations: triggers.into_iter().map(str::to_owned).collect(),
-        typed: !["word", "right_word"]
-            .iter()
-            .any(|k| m.str_of(k) == Some("true")),
+        fires: Some(fires),
         body,
     })
+}
+
+/// One note for one thing: a variable used twice in a match is read twice.
+fn warn_once(report: &mut ImportReport, note: Note) {
+    let warning = Warning::Note(note);
+    if !report.warnings.contains(&warning) {
+        report.warn(warning);
+    }
 }
 
 fn var_for(name: &str, vars: &[&Node], what: &str, report: &mut ImportReport) -> Option<Var> {
@@ -520,15 +626,41 @@ fn var_for(name: &str, vars: &[&Node], what: &str, report: &mut ImportReport) ->
         "echo" => param("echo").map(|t| Var::Literal(t.to_owned())),
         "date" => {
             let format = param("format")?;
+            let params = params?;
             let placeholder = format!("{{datetime:{format}}}");
             // A brace in the format would close the placeholder early and leave live ones.
             if !format.contains(['{', '}']) && Template::parse(&placeholder).is_ok() {
+                // Today's date where another was meant would paste without a word.
+                let shifted = date_shift(params)
+                    .map(|shift| format!("{{datetime{shift}:{format}}}"))
+                    .filter(|p| Template::parse(p).is_ok());
+                let Some(placeholder) = shifted else {
+                    warn_once(
+                        report,
+                        Note::DateShift {
+                            what: what.to_string(),
+                        },
+                    );
+                    return Some(Var::AsWritten);
+                };
+                if let Some(locale) = params.str_of("locale") {
+                    warn_once(
+                        report,
+                        Note::DateLanguage {
+                            what: what.to_string(),
+                            locale: clean_label(locale, 40),
+                        },
+                    );
+                }
                 Some(Var::Placeholder(placeholder))
             } else {
-                report.warn(Warning::Note(Note::DateFormat {
-                    what: what.to_string(),
-                    format: format.to_string(),
-                }));
+                warn_once(
+                    report,
+                    Note::DateFormat {
+                        what: what.to_string(),
+                        format: format.to_string(),
+                    },
+                );
                 None
             }
         }
@@ -565,6 +697,7 @@ fn convert(src: &str, vars: &[&Node], what: &str, report: &mut ImportReport) -> 
         match var_for(name, vars, what, report) {
             Some(Var::Placeholder(p)) => tpl.ph(&p),
             Some(Var::Literal(t)) => tpl.substitute(&t),
+            Some(Var::AsWritten) => tpl.lit(&rest[start..start + 2 + end + 2]),
             None => {
                 tpl.lit(&rest[start..start + 2 + end + 2]);
                 if !unmapped.iter().any(|u| u == name) {

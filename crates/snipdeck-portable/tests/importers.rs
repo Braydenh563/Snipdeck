@@ -108,15 +108,19 @@ fn folder_imports_txt_and_md_one_item_each() {
         (1, 2, 4)
     );
     assert_eq!(report.items_skipped, 0);
-    // DATA-31: the folder below `sub` is not read, and the import says so once.
+    // DATA-31: the folder below `sub` is not read, and the import says so once; nor are the
+    // three files that are not text (audit round 6, B L8).
     assert_eq!(
         report.warnings,
-        [snipdeck_portable::Warning::DeeperFoldersSkipped { count: 1 }]
+        [
+            snipdeck_portable::Warning::DeeperFoldersSkipped { count: 1 },
+            snipdeck_portable::Warning::OtherFiles { count: 3 },
+        ]
     );
 }
 
 #[test]
-fn folder_decodes_boms_and_replaces_bad_bytes_with_a_warning() {
+fn folder_decodes_boms_and_windows_text_with_a_warning() {
     let dir = tempfile::tempdir().unwrap();
     write(dir.path(), "bom.txt", b"\xEF\xBB\xBFwith bom");
     let utf16: Vec<u8> = [0xFF, 0xFE]
@@ -128,14 +132,11 @@ fn folder_decodes_boms_and_replaces_bad_bytes_with_a_warning() {
     let (s, report) = import_dir(dir.path());
     let items = &contents(&s)[0].2;
     assert_eq!(items[0], ("bom".to_owned(), "with bom".to_owned()));
-    assert_eq!(
-        items[1],
-        ("latin1".to_owned(), "caf\u{fffd} au lait".to_owned())
-    );
+    assert_eq!(items[1], ("latin1".to_owned(), "café au lait".to_owned()));
     assert_eq!(items[2], ("utf16".to_owned(), "wide é😀".to_owned()));
     assert_eq!(
         report.warnings,
-        [Warning::LossyText {
+        [Warning::WindowsText {
             name: "latin1.txt".to_owned()
         }]
     );
@@ -961,14 +962,14 @@ fn copyq_cpq_files_are_not_parsed() {
 }
 
 #[test]
-fn copyq_skip_duplicates_applies() {
+fn copyq_skip_duplicates_keeps_repeats_inside_the_file() {
     let json = br#"["same", "same", "different"]"#;
     let opts = ImportOptions {
         merge: MergeStrategy::SkipDuplicates,
         ..ImportOptions::default()
     };
     let (_, report) = copyq(json, &opts);
-    assert_eq!((report.items_added, report.items_skipped), (2, 1));
+    assert_eq!((report.items_added, report.items_skipped), (3, 0));
 }
 
 // ---------------------------------------------------------------- dry run
@@ -1021,6 +1022,7 @@ fn dry_run_counts_duplicates_as_skipped() {
 
 fn clip(text: &str, secs: Option<i64>) -> HistoryEntry {
     HistoryEntry {
+        looks_secret: false,
         text: text.to_owned(),
         timestamp: secs.map(at),
     }
@@ -1226,4 +1228,44 @@ fn ditto_reads_at_most_a_capped_number_of_groups() {
         "{:?}",
         report.warnings
     );
+}
+
+/// Row 39: Ditto never leaves `mText` empty; a picture or file clip says its format or path
+/// there, and that is not the clip's text.
+#[test]
+fn ditto_picture_and_file_clips_are_counted_not_imported_as_their_description() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("Data.db");
+    let d = Ditto::new(&path);
+    d.clip(1, 1_700_000_000, Some("CF_DIB"), false, -1);
+    d.data(1, "CF_DIB", &[1, 2, 3, 4]);
+    d.clip(
+        2,
+        1_700_000_100,
+        Some("Copied File - a.pdf - C:\\a.pdf"),
+        false,
+        -1,
+    );
+    d.data(2, "CF_HDROP", &[5, 6]);
+    d.clip(3, 1_700_000_200, Some("PNG"), false, -1);
+    d.data(3, "PNG", &[7]);
+    d.data(3, "HTML Format", b"<img>");
+    d.clip(4, 1_700_000_300, Some("real"), false, -1);
+    d.data(4, "CF_DIB", &[1]);
+    d.data(4, "CF_UNICODETEXT", &utf16z("real text"));
+    d.clip(5, 1_700_000_400, Some("description only"), false, -1);
+    drop(d);
+
+    let mut s = store();
+    let report = import_ditto(&mut s, &path, at(9), &ImportOptions::default()).unwrap();
+    let texts: Vec<_> = contents(&s)[0].2.iter().map(|(_, t)| t.clone()).collect();
+    assert_eq!(texts, ["description only", "real text"]);
+    assert!(
+        report
+            .warnings
+            .contains(&Warning::NonTextSkipped { count: 3 }),
+        "{:?}",
+        report.warnings
+    );
+    assert_eq!(report.items_skipped, 3);
 }

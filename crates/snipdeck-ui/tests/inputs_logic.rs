@@ -597,6 +597,21 @@ fn template_choice_is_a_radio_group_with_one_checked_option() {
     assert!(s.height >= MIN_HIT, "option row {s:?}");
 }
 
+fn template_choice_says_when_the_same_option_is_chosen_again() {
+    let ui = start(FormGallery::new);
+    let choose = |name: &str| find(&ui, name, AccessibleRole::RadioButton).invoke_accessible_default_action();
+    choose("Long");
+    assert_eq!((ui.get_tf_chosen(), ui.get_tf_kept()), (1, 0), "a change");
+    choose("Long");
+    assert_eq!((ui.get_tf_chosen(), ui.get_tf_kept()), (1, 1), "the same again");
+    ui.invoke_focus_choice();
+    settle();
+    press(ui.window(), &key(Key::Return));
+    assert_eq!((ui.get_tf_chosen(), ui.get_tf_kept()), (1, 2), "Enter on it");
+    press(ui.window(), &key(Key::DownArrow));
+    assert_eq!((ui.get_tf_chosen(), ui.get_tf_kept()), (1, 2), "past the end");
+}
+
 fn template_choice_keyboard_navigation() {
     let ui = start(FormGallery::new);
     ui.invoke_focus_choice();

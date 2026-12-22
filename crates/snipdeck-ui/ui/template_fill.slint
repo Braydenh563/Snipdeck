@@ -24,7 +24,7 @@ import { TipHost, TipLayer } from "components/tip-host.slint";
 import { Theme, Type, Space, Radius, Fonts, Palette, SystemLook } from "theme.slint";
 import { Icons } from "icons.slint";
 import { TemplateField, TemplateFieldKind } from "components/template_field.slint";
-import { Button, ButtonVariant } from "components/button.slint";
+import { Button, ButtonVariant, ButtonSize } from "components/button.slint";
 import { IconButton } from "components/icon-button.slint";
 import { FormScroll } from "components/form.slint";
 import { KeyCombo } from "components/keycap.slint";
@@ -77,6 +77,14 @@ export component TemplateFillWindow inherits Window {
     callback private-cut(text: string, start: int, end: int) -> [string];
     in property <string> submit-label: root.copies ? @tr("Copy") : @tr("Paste");
 
+    // Questions of this form were answered before, in this or another template: the row that offers them shows, with the
+    // answers it would fill in (empty: none are left to fill).
+    in property <bool> offers-last: false;
+    in property <bool> can-fill-last: false;
+    in property <string> last-answers;
+    // The same for the button's tooltip: one answer to a line, and less cut off.
+    in property <string> last-answers-lines;
+
     // ---- State both ways ----------------------------------------------------------------------
     // The prompts and the answers so far; the form writes `value` and `choice-index` as the user fills it.
     in-out property <[FormField]> fields;
@@ -87,9 +95,14 @@ export component TemplateFillWindow inherits Window {
     // A day was picked in the month grid of date field `index`: the host writes it in the user's date order and sets
     // the field's `value`.
     callback date-picked(index: int, year: int, month: int, day: int);
+    // Enter in field `i`: the host moves to the next field that is switched on, or submits when
+    // there is none (`fill_form::wire_enter`; Slint cannot search the list itself).
+    callback accepted(int);
     // Every required field is filled and the user asked to insert: the fields with their answers.
     callback submitted(fields: [FormField]);
     callback cancelled();
+    // "Use last answers": the host fills the fields not answered yet, sets their `value` and moves the focus on.
+    callback last-answers-requested();
     // The form's natural height changed (a month grid opened or closed): the host resizes the window to it (blind test 2, H11).
     callback resized();
     // F1: the user guide.
@@ -104,8 +117,19 @@ export component TemplateFillWindow inherits Window {
     out property <bool> showing-errors: root.show-errors;
     // Moves keyboard focus to field `index`.
     public function focus-field(index: int) {
+        root.focus-selects = true;
         root.focus-target = index;
         root.focus-seq += 1;
+    }
+    // The same after "Use last answers": the field may hold an answer, which the next key must not replace.
+    public function focus-after-answers(index: int) {
+        root.focus-field(index);
+        root.focus-selects = false;
+    }
+    // The window now holds another form: nothing of the last one is flagged or open.
+    public function start-form() {
+        root.show-errors = false;
+        root.open-calendar = -1;
     }
     // Asks the host to submit (it answers with `show-required-errors` when something is wrong). Also what
     // Ctrl+Enter and the button do.
@@ -120,6 +144,7 @@ export component TemplateFillWindow inherits Window {
     // ---- Internals ----------------------------------------------------------------------------
     property <bool> show-errors: false;
     property <int> focus-target: 0;
+    property <bool> focus-selects: true;
     // Starts above 0 so the first field takes focus when the form opens.
     property <int> focus-seq: 1;
     // The date field whose month grid is open (-1 = none), and a counter that tells the open grids to close.
@@ -147,14 +172,6 @@ export component TemplateFillWindow inherits Window {
         root.answer-changed(i, value);
     }
 
-    // Enter in field `i`: the next field, or submit from the last.
-    function accepted(i: int) {
-        if (i + 1 < root.fields.length) {
-            root.focus-field(i + 1);
-        } else {
-            root.submit();
-        }
-    }
 
     scope-keys := FocusScope {
         capture-key-pressed(event) => {
@@ -250,6 +267,31 @@ export component TemplateFillWindow inherits Window {
                     accessible-role: AccessibleRole.groupbox;
                     accessible-label: @tr("Fields");
 
+                    if root.offers-last: HorizontalLayout {
+                        spacing: Space.s2;
+                        Text {
+                            horizontal-stretch: 1;
+                            min-width: 0px;
+                            text: root.can-fill-last ? root.last-answers : @tr("Nothing left to fill in");
+                            // The button says it.
+                            accessible-role: none;
+                            font-family: Fonts.sans;
+                            font-size: Type.sm;
+                            color: Theme.text-secondary;
+                            horizontal-alignment: right;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+                        Button {
+                            text: @tr("Use last answers");
+                            a11y-label: root.can-fill-last ? self.text + ": " + root.last-answers : self.text;
+                            size: ButtonSize.sm;
+                            enabled: root.can-fill-last;
+                            tooltip: root.last-answers-lines + "\n" + @tr("From an earlier form. Fills in only what you have not answered yet.");
+                            disabled-reason: @tr("Nothing left to fill in");
+                            clicked => { root.last-answers-requested(); }
+                        }
+                    }
                     for field[i] in root.fields: TemplateField {
                         label: field.label;
                         kind: field.kind;
@@ -258,11 +300,14 @@ export component TemplateFillWindow inherits Window {
                         enabled: field.enabled;
                         placeholder: field.placeholder;
                         choices: field.options;
-                        choice-index: field.choice-index;
-                        value: field.value;
+                        // Both ways: the field's own edits would end a one-way binding, and an answer the host writes
+                        // later (a picked day) would then never show.
+                        choice-index <=> field.choice-index;
+                        value <=> field.value;
                         error: field.error != "" ? field.error
                             : root.show-errors && root.bad(i) ? @tr("This field is required") : "";
                         focus-request: i == root.focus-target ? root.focus-seq : 0;
+                        focus-selects: root.focus-selects;
                         picked-year: field.date-year;
                         picked-month: field.date-month;
                         picked-day: field.date-day;
@@ -271,6 +316,8 @@ export component TemplateFillWindow inherits Window {
                         calendar-toggled(open) => {
                             if (open) {
                                 root.open-calendar = i;
+                                // Closing it selects the date, as ever.
+                                root.focus-selects = true;
                             } else if (root.open-calendar == i) {
                                 root.open-calendar = -1;
                             }
@@ -290,6 +337,7 @@ export component TemplateFillWindow inherits Window {
                             root.fields[i].choice-index = index;
                             root.edited(i, field.options[index]);
                         }
+                        kept(index) => { root.answer-changed(i, field.options[index]); }
                         accepted(v) => { root.accepted(i); }
                     }
                 }
