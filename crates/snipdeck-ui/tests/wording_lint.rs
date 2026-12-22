@@ -141,6 +141,7 @@ fn only_commands_that_ask_a_further_question_end_in_an_ellipsis() {
         "Export as text file (.txt)…",
         "Group colour…",
         "Group…",
+        "Make a template from these…",
         "Manage boards…",
         "Manage lists…",
         "Manage tags…",

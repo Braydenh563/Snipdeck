@@ -20,6 +20,11 @@ pub enum Warning {
         /// The archive's `format_version`.
         found: String,
     },
+    /// Files in a folder that are not `.txt` or `.md` were passed over.
+    OtherFiles {
+        /// How many files.
+        count: usize,
+    },
     /// The archive holds files this version does not know; they were ignored.
     UnknownEntries {
         /// How many.
@@ -136,12 +141,39 @@ pub enum Note {
         /// The abbreviations that were not kept, separated by commas.
         triggers: String,
     },
-    /// Abbreviations that fire after a separator cannot become triggers.
-    TriggerNeedsSeparator {
+    /// The snippet was switched off in the other app, so it has no trigger.
+    SwitchedOff {
         /// The snippet.
         label: String,
-        /// The abbreviations, separated by commas.
-        triggers: String,
+    },
+    /// An Espanso date has an offset or a time zone Snipdeck cannot write; it is left as written.
+    DateShift {
+        /// The entry.
+        what: String,
+    },
+    /// An Espanso date was written in a language of its own, which is not carried.
+    DateLanguage {
+        /// The entry.
+        what: String,
+        /// The language tag.
+        locale: String,
+    },
+    /// An Espanso match or file was limited to some apps; here it works in every app.
+    AppFilter {
+        /// The entry or file.
+        what: String,
+        /// The filters, separated by commas.
+        apps: String,
+    },
+    /// A Beeftext combo was matched loosely, which has no equal here.
+    LooseMatching {
+        /// The combo.
+        label: String,
+    },
+    /// An Espanso match capitalized every word (`uppercase_style: capitalize_words`).
+    CaseStyle {
+        /// The entry.
+        what: String,
     },
     /// Abbreviations that are not a valid trigger (spaces, or over 32 characters).
     TriggerBadShape {
@@ -259,6 +291,11 @@ pub enum Note {
         /// How many.
         count: usize,
     },
+    /// `Board / List` names over the limit were cut when boards were made one.
+    ListNamesCut {
+        /// How many lists.
+        count: usize,
+    },
     /// Titles or source apps over the limit were cut.
     TitleCut {
         /// How many items.
@@ -292,10 +329,29 @@ impl fmt::Display for Note {
                 f,
                 "{label}: `{triggers}` was not kept as a trigger (Snipdeck keeps one trigger per snippet)"
             ),
-            Self::TriggerNeedsSeparator { label, triggers } => write!(
+            Self::SwitchedOff { label } => write!(
                 f,
-                "{label}: `{triggers}` was not kept as a trigger (it fires after a separator, which a Snipdeck trigger does not wait for)"
+                "{label}: was switched off, so it came in without a trigger"
             ),
+            Self::DateShift { what } => write!(
+                f,
+                "{what}: its date has an offset or time zone that cannot be carried; left as written"
+            ),
+            Self::DateLanguage { what, locale } => write!(
+                f,
+                "{what}: its date language ({locale}) was not kept; dates follow your language"
+            ),
+            Self::AppFilter { what, apps } => write!(
+                f,
+                "{what}: was limited to some apps ({apps}); here it works in every app"
+            ),
+            Self::LooseMatching { label } => write!(
+                f,
+                "{label}: Beeftext's loose matching was not kept; check when this snippet fires"
+            ),
+            Self::CaseStyle { what } => {
+                write!(f, "{what}: its capitalize words style was not carried over")
+            }
             Self::TriggerBadShape { label, triggers } => write!(
                 f,
                 "{label}: `{triggers}` was not kept as a trigger (a trigger has no spaces and at most 32 characters)"
@@ -373,6 +429,12 @@ impl fmt::Display for Note {
                 plural(count, "entry looks", "entries look"),
                 plural(count, "was", "were")
             ),
+            Self::ListNamesCut { count } => write!(
+                f,
+                "{count} list {} with the board name in front {} cut to fit",
+                plural(count, "name", "names"),
+                plural(count, "was", "were")
+            ),
             Self::TitleCut {
                 count,
                 title_chars,
@@ -403,6 +465,12 @@ impl fmt::Display for Warning {
                 f,
                 "the archive uses format version {found}, newer than this Snipdeck knows; \
                  unknown fields were ignored"
+            ),
+            Self::OtherFiles { count } => write!(
+                f,
+                "{count} {} not .txt or .md and {} not imported",
+                plural(count, "file is", "files are"),
+                plural(count, "was", "were")
             ),
             Self::UnknownEntries { count } => {
                 write!(

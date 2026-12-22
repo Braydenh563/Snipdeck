@@ -1374,3 +1374,81 @@ fn misspelled_new_keywords_get_a_hint() {
         }
     ));
 }
+
+// ---- typed numbers (round 6, row 34) -------------------------------------------------
+
+fn sum_in(locale: Locale, typed: &str) -> (String, String) {
+    let given = answers(&[("Qty", typed)]);
+    let ctx = RenderContext::new(now(), &given).with_locale(locale);
+    let template = Template::parse("{number:Qty}|{calc:Qty*2|2}").unwrap();
+    let text = template.render(&ctx).text;
+    let (shown, sum) = text.split_once('|').unwrap();
+    (shown.to_owned(), sum.to_owned())
+}
+
+/// A number with thousands separators is that number in the user's format, never "1".
+#[test]
+fn a_grouped_number_is_read_by_the_users_format() {
+    let cases = [
+        ("en", "1,000", "1,000", "2000.00"),
+        ("en", "1,000.5", "1,000.5", "2001.00"),
+        ("en", "1 000", "1 000", "2000.00"),
+        ("en", "1.000", "1.000", "2.00"),
+        ("en", "1,5", "1.5", "3.00"),
+        ("en", "1.5", "1.5", "3.00"),
+        ("en-IN", "12,34,567", "12,34,567", "2469134.00"),
+        ("en-IN", "1,234,567", "1,234,567", "2469134.00"),
+        ("de", "1.000", "1.000", "2000,00"),
+        ("de", "1,000", "1,000", "2,00"),
+        ("de", "1.000,5", "1.000,5", "2001,00"),
+        ("de", "1,000.5", "1.000,5", "2001,00"),
+        ("de", "1,5", "1,5", "3,00"),
+        ("de", "1.5", "1,5", "3,00"),
+        ("es", "1.000", "1.000", "2000,00"),
+        ("pt-BR", "1.000", "1.000", "2000,00"),
+        ("fr", "1 000", "1 000", "2000,00"),
+        ("fr", "1\u{202f}000,5", "1\u{202f}000,5", "2001,00"),
+        ("fr", "1,000", "1,000", "2,00"),
+        ("ja", "1,000", "1,000", "2000.00"),
+        ("zh-Hans", "1,000", "1,000", "2000.00"),
+    ];
+    for (tag, typed, shown, sum) in cases {
+        let got = sum_in(Locale::for_tag(tag), typed);
+        assert_eq!(got, (shown.to_owned(), sum.to_owned()), "{tag}: {typed:?}");
+    }
+}
+
+/// A number that cannot be read for sure never becomes a sum.
+#[test]
+fn an_unclear_number_never_makes_a_sum() {
+    let cases = [
+        ("fr", "1.000"),
+        ("en", "12,34,567"),
+        ("en", "1,00,000"),
+        ("en", "1 00"),
+        ("de", "1.00.000"),
+    ];
+    for (tag, typed) in cases {
+        let (_, sum) = sum_in(Locale::for_tag(tag), typed);
+        assert_eq!(sum, "#NUM!", "{tag}: {typed:?}");
+    }
+}
+
+/// The Windows number format, not the interface language, decides.
+#[test]
+fn the_regional_number_format_overrides_the_language() {
+    let english_dot_groups =
+        Locale::for_tag("en").with_number_format(Some(","), Some("."), Some("3;0"));
+    assert_eq!(sum_in(english_dot_groups, "1.000").1, "2000,00");
+    assert_eq!(sum_in(english_dot_groups, "1,000").1, "2,00");
+    let swiss = Locale::for_tag("de").with_number_format(Some("."), Some("\u{2019}"), None);
+    assert_eq!(sum_in(swiss, "1\u{2019}000.5").1, "2001.00");
+    assert_eq!(sum_in(swiss, "1'000").1, "2000.00");
+    assert_eq!(sum_in(swiss, "1,000").1, "#NUM!");
+    let spaced = Locale::for_tag("en").with_number_format(Some("."), Some("\u{a0}"), None);
+    assert_eq!(sum_in(spaced, "1,000").1, "#NUM!");
+    let indian = Locale::for_tag("en").with_number_format(Some("."), Some(","), Some("3;2;0"));
+    assert_eq!(sum_in(indian, "12,34,567").1, "2469134.00");
+    let missing = Locale::for_tag("de").with_number_format(None, None, None);
+    assert_eq!(missing, Locale::for_tag("de"));
+}

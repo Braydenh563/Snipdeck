@@ -159,7 +159,7 @@ Packaged-app differences to expect (unverified):
   Microsoft Learn ("Flexible virtualization", "Understanding how packaged desktop apps run") says new files a
   packaged desktop app creates under `AppData` go to a private per-user, per-package copy that only the app can
   see. `%TEMP%` is under `AppData`, so a pasted-files path on the clipboard (`CF_HDROP`) would not exist for
-  Explorer or a mail client. Decision: paste files are written to `%USERPROFILE%\Snipdeck paste files\paste-*`
+  Explorer or a mail client. Decision: paste files are written to `%USERPROFILE%\Snipdeck paste files\<copy id>\paste-*`
   (outside `AppData`, so the write is real), not to `%TEMP%`; the folder is emptied at the next start, and old
   `%TEMP%\Snipdeck` folders are removed too. The other fixes were rejected: `unvirtualizedResources`
   (and `desktop6:FileSystemWriteVirtualization` / `virtualization:ExcludedDirectories`) is a restricted

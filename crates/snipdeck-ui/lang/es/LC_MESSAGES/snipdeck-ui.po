@@ -223,6 +223,9 @@ msgstr "Añadir fragmento"
 msgid "Add list"
 msgstr "Añadir lista"
 
+msgid "Add question"
+msgstr "Añadir pregunta"
+
 msgid "Add selected item to paste stack"
 msgstr "Añadir el fragmento seleccionado a la pila de pegado"
 
@@ -315,6 +318,11 @@ msgstr "También eliminar sus fragmentos"
 msgid "Also forget the encryption key"
 msgstr "Olvidar también la clave de cifrado"
 
+msgid "Also in {n} other place"
+msgid_plural "Also in {n} other places"
+msgstr[0] "También en {n} lugar más"
+msgstr[1] "También en {n} lugares más"
+
 msgid "Also keep what I copy?"
 msgstr "¿Guardar también lo que copio?"
 
@@ -351,6 +359,9 @@ msgstr "Una respuesta otra vez, con una transformación"
 msgid "An item is open in the editor, so the pasted text was not added. Close it, then paste again."
 msgstr "Hay un fragmento abierto en el editor, así que el texto pegado no se añadió. Ciérralo y vuelve a pegar."
 
+msgid "An item is open in the editor. Close it, then make the template again."
+msgstr "Hay un fragmento abierto en el editor. Ciérralo y vuelve a crear la plantilla."
+
 msgid "Analogous"
 msgstr "Análogos"
 
@@ -373,7 +384,7 @@ msgid "Another item already uses this trigger."
 msgstr "Otro fragmento ya usa este activador."
 
 msgid "Another job on your library is still running. Try again when it has finished."
-msgstr "odavía hay en curso otra tarea en tu biblioteca. Inténtalo de nuevo cuando termine."
+msgstr "Todavía hay en curso otra tarea en tu biblioteca. Inténtalo de nuevo cuando termine."
 
 msgid "Another list on this board already has this name."
 msgstr "Otra lista de este tablero ya tiene este nombre."
@@ -383,6 +394,9 @@ msgstr "Otro programa ya usa {}."
 
 msgid "Another program is using your Snipdeck library, so Snipdeck can’t open it. Close any other Snipdeck and any program that has the folder open, then start Snipdeck again."
 msgstr "Otro programa está usando tu biblioteca de Snipdeck, así que Snipdeck no puede abrirla. Cierra cualquier otro Snipdeck y cualquier programa que tenga la carpeta abierta, y vuelve a iniciar Snipdeck."
+
+msgid "Another question already has this name. Choose a different one."
+msgstr "Otra pregunta ya tiene este nombre. Elige uno diferente."
 
 msgid "Anywhere in Windows"
 msgstr "En cualquier parte de Windows"
@@ -410,6 +424,12 @@ msgstr "Las flechas cambian el tamaño del panel"
 
 msgid "As soon as it is typed"
 msgstr "En cuanto se escribe"
+
+msgid "Ask each time…"
+msgstr "Preguntar cada vez…"
+
+msgid "Ask for “{}” each time you use this item"
+msgstr "Preguntar por «{}» cada vez que uses este fragmento"
 
 msgid "Asks for a date, today if left empty"
 msgstr "Pide una fecha; hoy si se deja vacía"
@@ -487,6 +507,9 @@ msgstr "Antes de una opción, marca la que aparece seleccionada al empezar. Una 
 
 msgid "Below"
 msgstr "Abajo"
+
+msgid "Blank"
+msgstr "Hueco"
 
 msgid "Blue"
 msgstr "Azul"
@@ -653,8 +676,8 @@ msgstr "Elige filas cómodas, filas compactas o mosaicos."
 msgid "Choose folder…"
 msgstr "Elegir carpeta…"
 
-msgid "Choose one to add it where the cursor is. It is filled in when you use the item."
-msgstr "Elige uno para añadirlo donde está el cursor. Se completa cuando usas el fragmento."
+msgid "Choose one to add it at the cursor, or select text first to turn it into one."
+msgstr "Elige uno para añadirlo en el cursor, o selecciona antes un texto para convertirlo en uno."
 
 msgid "Choose tags"
 msgstr "Elegir etiquetas"
@@ -1233,6 +1256,9 @@ msgstr "Oscuro"
 msgid "Data folder"
 msgstr "Carpeta de datos"
 
+msgid "Date"
+msgstr "Fecha"
+
 msgid "Date and time format"
 msgstr "Formato de fecha y hora"
 
@@ -1730,6 +1756,9 @@ msgstr "Con formato (conserva la fuente de la app): formato real para Word, OneN
 msgid "Fraktur"
 msgstr "Gótica"
 
+msgid "From an earlier form. Fills in only what you have not answered yet."
+msgstr "De un formulario anterior. Rellena solo lo que aún no has respondido."
+
 msgid "From another library"
 msgstr "De otra biblioteca"
 
@@ -1759,6 +1788,9 @@ msgstr "Ponle un nombre al tablero."
 
 msgid "Give the list a name."
 msgstr "Ponle un nombre a la lista."
+
+msgid "Give the question a name."
+msgstr "Ponle un nombre a la pregunta."
 
 msgid "Gives the Panel a taskbar button and an Alt+Tab entry while it is on screen. Pasting still goes to the app you were in before. Off keeps it out of both; the tray icon and the Panel shortcut still bring it back."
 msgstr "Da al Panel un botón en la barra de tareas y una entrada en Alt+Tab mientras está en pantalla. Pegar sigue yendo a la aplicación en la que estabas antes. Desactivado, queda fuera de ambos; el icono de la bandeja y el atajo del Panel siguen trayéndolo de vuelta."
@@ -2301,6 +2333,9 @@ msgstr "Largo: {}"
 msgid "Lowest: {}"
 msgstr "Mínimo: {}"
 
+msgid "Made from the items you selected, which stay as they are. Each part in curly brackets is a place where they differ."
+msgstr "Creada a partir de los fragmentos seleccionados, que no cambian. Cada parte entre llaves es un lugar en el que difieren."
+
 msgid "Main list"
 msgstr "Lista principal"
 
@@ -2315,6 +2350,9 @@ msgstr "Densidad de las listas principales: compacta"
 
 msgid "Main window"
 msgstr "Ventana principal"
+
+msgid "Make a template from these…"
+msgstr "Crear una plantilla con estos…"
 
 msgid "Make current"
 msgstr "Establecer como actual"
@@ -2589,6 +2627,12 @@ msgstr "Nombre"
 msgid "Name for the new tag"
 msgstr "Nombre de la nueva etiqueta"
 
+msgid "Name of the question"
+msgstr "Nombre de la pregunta"
+
+msgid "Name of the question, such as Customer"
+msgstr "Nombre de la pregunta, como Cliente"
+
 msgid "Names can have at most {} characters"
 msgstr "Los nombres pueden tener como máximo {} caracteres"
 
@@ -2840,6 +2884,9 @@ msgid_plural "Nothing is kept unless you say Yes, and you can change this any ti
 msgstr[0] "No se guarda nada si no dices que Sí, y puedes cambiarlo cuando quieras en Configuración. Reciente guarda el texto que copias, solo en este equipo, de las últimas {} copias o {} día, lo que ocurra primero. Las contraseñas de los gestores de contraseñas y los fragmentos Sensibles nunca se guardan."
 msgstr[1] "No se guarda nada si no dices que Sí, y puedes cambiarlo cuando quieras en Configuración. Reciente guarda el texto que copias, solo en este equipo, de las últimas {} copias o {} días, lo que ocurra primero. Las contraseñas de los gestores de contraseñas y los fragmentos Sensibles nunca se guardan."
 
+msgid "Nothing left to fill in"
+msgstr "No queda nada por rellenar"
+
 msgid "Nothing matches the filter"
 msgstr "Nada coincide con el filtro"
 
@@ -3089,8 +3136,8 @@ msgstr "Naranja"
 msgid "Other colour"
 msgstr "Otro color"
 
-msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on) and the clipboard when you use an item."
-msgstr "Fuera de esa carpeta Snipdeck solo escribe la entrada de inicio de Windows (si la activas), las entradas del menú contextual del Explorador (si las dejas activadas) y el portapapeles cuando usas un fragmento."
+msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on), the clipboard when you use an item, and, when you paste a File item, copies of its files in %TEMP%\\Snipdeck or %USERPROFILE%\\Snipdeck paste files, removed by a later paste, a cleared clipboard or the next start."
+msgstr "Fuera de esa carpeta, Snipdeck solo escribe el inicio automático de Windows (si lo activas), las opciones del menú contextual del Explorador (si las dejas activadas), el portapapeles cuando usas un fragmento y, al pegar un fragmento de tipo Archivo, copias de sus archivos en %TEMP%\\Snipdeck o %USERPROFILE%\\Snipdeck paste files, que se eliminan con un pegado posterior, al vaciar el portapapeles o en el siguiente inicio."
 
 msgid "PNG ink: dark (click for theme colour)"
 msgstr "Tinta del PNG: oscura (clic para el color del tema)"
@@ -4005,6 +4052,9 @@ msgstr "Ver los consejos"
 msgid "Select"
 msgstr "Seleccionar"
 
+msgid "Select a part of the text that changes, such as a name. Snipdeck asks for it when you use the item."
+msgstr "Selecciona una parte del texto que cambie, como un nombre. Snipdeck te la pide cuando usas el fragmento."
+
 msgid "Select all"
 msgstr "Seleccionar todo"
 
@@ -4020,17 +4070,26 @@ msgstr "Selecciona todos los fragmentos"
 msgid "Select items"
 msgstr "Seleccionar fragmentos"
 
+msgid "Select only text, code or link items. Pictures, files and templates can’t be used."
+msgstr "Selecciona solo fragmentos de texto, código o enlace. No se pueden usar imágenes, archivos ni plantillas."
+
 msgid "Select or unselect the row"
 msgstr "Seleccionar o deseleccionar la fila"
 
 msgid "Select part of it, then click a style to rewrite that part."
 msgstr "Selecciona una parte y haz clic en un estilo para reescribirla."
 
+msgid "Select plain text only, not part of a placeholder."
+msgstr "Selecciona solo texto normal, no parte de un marcador de posición."
+
 msgid "Select several items"
 msgstr "Seleccionar varios fragmentos"
 
 msgid "Select the items to group first"
 msgstr "Selecciona primero los fragmentos que quieres agrupar"
+
+msgid "Select the part of the text that changes, such as a name."
+msgstr "Selecciona la parte del texto que cambia, como un nombre."
 
 msgid "Selected symbol"
 msgstr "Símbolo seleccionado"
@@ -4240,6 +4299,9 @@ msgstr "Snipdeck (atajos en pausa)"
 
 msgid "Snipdeck always keeps the default board"
 msgstr "Snipdeck siempre conserva el tablero predeterminado"
+
+msgid "Snipdeck asks for “{0}” each time you use this item, and suggests “{1}”."
+msgstr "Snipdeck pregunta por «{0}» cada vez que usas este fragmento y sugiere «{1}»."
 
 msgid "Snipdeck cannot write to its data folder: {}"
 msgstr "Snipdeck no puede escribir en su carpeta de datos: {}"
@@ -4621,6 +4683,9 @@ msgstr "Ese archivo supera los {} MB, el máximo que puede contener un fragmento
 msgid "That is too many files to add at once"
 msgstr "Son demasiados archivos para añadir a la vez"
 
+msgid "That is too much text to compare. Select fewer or shorter items."
+msgstr "Es demasiado texto para comparar. Selecciona menos fragmentos o más cortos."
+
 msgid "That isn’t a Beeftext export."
 msgstr "Eso no es una exportación de Beeftext."
 
@@ -4675,6 +4740,9 @@ msgstr "La papelera está vacía"
 msgid "The Windows clipboard history has no text in it yet. Copy some text, then try again."
 msgstr "El Historial del Portapapeles aún no tiene texto. Copia algo de texto y vuelve a intentarlo."
 
+msgid "The attachments take {} MB; a backup holds at most {} MB in all. Past that, backups stop. Delete the largest pictures and files you no longer need."
+msgstr "Los adjuntos ocupan {} MB; una copia de seguridad admite como máximo {} MB en total. Si se supera, las copias dejan de hacerse. Elimina las imágenes y los archivos más grandes que ya no necesites."
+
 msgid "The backups cannot be read: {}"
 msgstr "No se pueden leer las copias de seguridad: {}"
 
@@ -4699,6 +4767,12 @@ msgid "The current version of {} sensitive item was not in the backup."
 msgid_plural "The current versions of {} sensitive items were not in the backup."
 msgstr[0] "La versión actual de {} fragmento sensible no estaba en la copia de seguridad."
 msgstr[1] "Las versiones actuales de {} fragmentos sensibles no estaban en la copia de seguridad."
+
+msgid "The data folder is in a folder {} syncs. A sync client or a share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups in the synced folder instead."
+msgstr "La carpeta de datos está en una carpeta que {} sincroniza. Un programa de sincronización o un recurso compartido puede copiar la biblioteca a medias o abrirla en dos equipos a la vez, lo que puede dañarla. Mantén la biblioteca en un disco local y pon las copias de seguridad en la carpeta sincronizada."
+
+msgid "The data folder is in a network location. A sync client or a share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups in the synced folder instead."
+msgstr "La carpeta de datos está en una ubicación de red. Un programa de sincronización o un recurso compartido puede copiar la biblioteca a medias o abrirla en dos equipos a la vez, lo que puede dañarla. Mantén la biblioteca en un disco local y pon las copias de seguridad en la carpeta sincronizada."
 
 msgid "The disk is full, so Snipdeck can’t open your library. Your library was left as it was. Free up some space, then start Snipdeck again."
 msgstr "El disco está lleno, así que Snipdeck no puede abrir tu biblioteca. Tu biblioteca quedó como estaba. Libera algo de espacio y vuelve a iniciar Snipdeck."
@@ -4744,8 +4818,38 @@ msgstr "No se puede comprobar la clave: {}"
 msgid "The key opens the encrypted items in exports you saved earlier. If you forget it, those items can never be opened again."
 msgstr "La clave abre los fragmentos cifrados de las exportaciones que guardaste antes. Si la olvidas, esos fragmentos no se podrán abrir nunca más."
 
+msgid "The last trigger was not expanded: a Snipdeck window was in front."
+msgstr "El último activador no se expandió: había una ventana de Snipdeck en primer plano."
+
+msgid "The last trigger was not expanded: another key was typed before it went out."
+msgstr "El último activador no se expandió: se pulsó otra tecla antes de que saliera."
+
+msgid "The last trigger was not expanded: its item changed (now Sensitive, or the code was reassigned)."
+msgstr "El último activador no se expandió: su fragmento cambió (ahora es Sensible o el código se reasignó)."
+
+msgid "The last trigger was not expanded: no text field had the focus."
+msgstr "El último activador no se expandió: ningún campo de texto tenía el foco."
+
+msgid "The last trigger was not expanded: the Picker or a fill form was open."
+msgstr "El último activador no se expandió: el selector o un formulario para rellenar estaba abierto."
+
+msgid "The last trigger was not expanded: the field is a password box (or could not be checked in time)."
+msgstr "El último activador no se expandió: el campo es de contraseña (o no se pudo comprobar a tiempo)."
+
+msgid "The last trigger was not expanded: the focus moved to another window or field."
+msgstr "El último activador no se expandió: el foco pasó a otra ventana u otro campo."
+
+msgid "The last trigger was not expanded: the program is on the \"never paste\" list."
+msgstr "El último activador no se expandió: el programa está en la lista «no pegar nunca»."
+
+msgid "The last trigger was not expanded: the program runs as administrator."
+msgstr "El último activador no se expandió: el programa se ejecuta como administrador."
+
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "No se pudo desbloquear ni cambiar la biblioteca. No se cambió nada."
+
+msgid "The library holds {} items; a backup holds at most {}. Past that, backups stop. Delete what you no longer need or export a part and remove it."
+msgstr "La biblioteca tiene {} fragmentos; una copia de seguridad admite como máximo {}. Si se supera, las copias dejan de hacerse. Elimina lo que ya no necesites o exporta una parte y quítala."
 
 msgid "The licences of the libraries Snipdeck is built from. Emoji art: Microsoft Fluent Emoji (MIT). Icons: Phosphor (MIT). Emoji names and keywords: Unicode CLDR (Unicode-3.0)."
 msgstr "Las licencias de las bibliotecas con las que se crea Snipdeck. Imágenes de emoji: Microsoft Fluent Emoji (MIT). Iconos: Phosphor (MIT). Nombres y palabras clave de emoji: Unicode CLDR (Unicode-3.0)."
@@ -4755,9 +4859,6 @@ msgstr "La lista admite como máximo {} programas."
 
 msgid "The list “{}” is deleted for good, with {}. This can’t be undone."
 msgstr "La lista «{}» se elimina definitivamente, con {}. No se puede deshacer."
-
-msgid "The master password could not be changed. Nothing was changed. If this keeps failing, clear Recent and try again."
-msgstr "No se pudo cambiar la contraseña maestra. No se cambió nada. Si sigue fallando, vacía Recientes y vuelve a intentarlo."
 
 msgid "The newest backup is from {}, {} days ago ({} kept)."
 msgstr "La última copia de seguridad es del {}, hace {} días ({} guardadas)."
@@ -4841,6 +4942,12 @@ msgstr "No hay ninguna lista donde guardar. Añade primero una lista."
 msgid "These shortcuts are not working: {}. Settings > Shortcuts says why."
 msgstr "Estos atajos no funcionan: {}. Configuración > Atajos indica por qué."
 
+msgid "These texts are the same, so there is nothing to fill in"
+msgstr "Estos textos son iguales, así que no hay nada que rellenar"
+
+msgid "These texts have too little in common for one template"
+msgstr "Estos textos tienen muy poco en común para una sola plantilla"
+
 msgid "Third-party notices"
 msgstr "Avisos de terceros"
 
@@ -4904,6 +5011,9 @@ msgstr "Esta lista está vacía"
 
 msgid "This looks like a password or key, so it was not saved. Check it, then save."
 msgstr "Parece una contraseña o una clave, así que no se guardó. Revísala y luego guarda."
+
+msgid "This number can be read two ways. Type it without thousands separators, such as {}."
+msgstr "Este número se puede leer de dos formas. Escríbelo sin separadores de miles, como {}."
 
 msgid "This screen could not be captured"
 msgstr "No se pudo capturar esta pantalla"
@@ -4986,8 +5096,8 @@ msgstr "Para recuperar después una copia de seguridad, usa Configuración > Cop
 msgid "To paste several items in order, open an item’s menu and choose Add to paste stack."
 msgstr "Para pegar varios fragmentos en orden, abre el menú de un fragmento y elige Añadir a la pila de pegado."
 
-msgid "To remove everything, use Erase library under Backups and your data, then delete the folder."
-msgstr "Para eliminarlo todo, usa Borrar la biblioteca en Copias de seguridad y tus datos y luego elimina la carpeta."
+msgid "To remove everything, use Erase library under Backups and your data, then delete that folder and, if it is still there, the folder of pasted files."
+msgstr "Para quitarlo todo, usa Borrar la biblioteca en Copias de seguridad y tus datos, y luego elimina esa carpeta y, si sigue ahí, la carpeta de los archivos pegados."
 
 msgid "Today is {} and it is {}. Placeholders in braces fill in when you use the card."
 msgstr "Hoy es {} y son las {}. Los marcadores entre llaves se rellenan al usar la tarjeta."
@@ -5220,6 +5330,9 @@ msgstr "Sin etiqueta"
 msgid "Up or Down"
 msgstr "Arriba o Abajo"
 
+msgid "Updating your library…"
+msgstr "Actualizando tu biblioteca…"
+
 msgid "Use"
 msgstr "Usar"
 
@@ -5234,6 +5347,9 @@ msgstr "Máximo {} caracteres."
 
 msgid "Use just the program’s file name, like notepad.exe."
 msgstr "Usa solo el nombre de archivo del programa, por ejemplo notepad.exe."
+
+msgid "Use last answers"
+msgstr "Usar las últimas respuestas"
 
 msgid "Use result N"
 msgstr "Usar el resultado N"
@@ -5498,6 +5614,9 @@ msgstr "Tu biblioteca actual se aparta, no se borra. Los fragmentos añadidos de
 
 msgid "Your first item"
 msgstr "Tu primer fragmento"
+
+msgid "Your library couldn’t be encrypted again, so nothing was changed. If this keeps failing, clear Recent and try again."
+msgstr "No se pudo volver a cifrar tu biblioteca, así que no se cambió nada. Si sigue fallando, vacía Recientes y vuelve a intentarlo."
 
 msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. Settings > Backups and your data > Restore brings back a backup."
 msgstr "No se pudo abrir tu biblioteca, así que se movió aparte a {} en tu carpeta de datos de Snipdeck. Configuración > Copias de seguridad y tus datos > Restaurar recupera una copia."
@@ -5882,6 +6001,9 @@ msgstr "fijar"
 msgid "pin always on top stay hide click away blur"
 msgstr "fijar siempre encima permanecer ocultar clic fuera"
 
+msgid "placeholders blanks fill in form examples combine merge similar"
+msgstr "marcadores huecos rellenar formulario ejemplos combinar unir parecidos"
+
 msgid "preferences options configure hotkeys theme backup"
 msgstr "preferencias opciones configurar atajos tema copia de seguridad"
 
@@ -6133,6 +6255,11 @@ msgid_plural "{} files in this archive are not known to this version and were le
 msgstr[0] "Esta versión no reconoce {} archivo de este paquete, que se omitió."
 msgstr[1] "Esta versión no reconoce {} archivos de este paquete, que se omitieron."
 
+msgid "{} file was not imported: only .txt and .md files are."
+msgid_plural "{} files were not imported: only .txt and .md files are."
+msgstr[0] "No se importó {} archivo: solo se importan archivos .txt y .md."
+msgstr[1] "No se importaron {} archivos: solo se importan archivos .txt y .md."
+
 msgid "{} file, {} in all"
 msgid_plural "{} files, {} in all"
 msgstr[0] "{} archivo, {} en total"
@@ -6234,6 +6361,11 @@ msgid "{} item with an attachment that could not be read was left out when this 
 msgid_plural "{} items with an attachment that could not be read were left out when this file was made."
 msgstr[0] "Se dejó fuera {} fragmento con un adjunto que no se pudo leer al crear este archivo."
 msgstr[1] "Se dejaron fuera {} fragmentos con un adjunto que no se pudo leer al crear este archivo."
+
+msgid "{} list name, with its board’s name in front, was too long and was cut."
+msgid_plural "{} list names, with their board’s name in front, were too long and were cut."
+msgstr[0] "{} nombre de lista, con el nombre del tablero delante, era demasiado largo y se recortó."
+msgstr[1] "{} nombres de lista, con el nombre del tablero delante, eran demasiado largos y se recortaron."
 
 msgid "{} match in all boards"
 msgid_plural "{} matches in all boards"
@@ -6403,6 +6535,12 @@ msgstr "{},{} MB"
 msgid "{}/{}"
 msgstr "{}/{}"
 
+msgid "{}: Beeftext's loose matching was not carried over. Check when it fires."
+msgstr "{}: no se conservó la coincidencia flexible de Beeftext. Comprueba cuándo se activa."
+
+msgid "{}: Espanso's capitalize_words style was not carried over."
+msgstr "{}: no se conservó el estilo capitalize_words de Espanso."
+
 msgid "{}: Snipdeck does not know the date format {}, so it was left as written."
 msgstr "{}: Snipdeck no conoce el formato de fecha {}, así que se dejó tal cual."
 
@@ -6418,8 +6556,17 @@ msgstr "{}: no tiene texto (una imagen u otro contenido) y se omitió."
 msgid "{}: it has no trigger and was skipped."
 msgstr "{}: no tiene activador y se omitió."
 
+msgid "{}: it was only for some apps ({}), but here it works in every app."
+msgstr "{}: era solo para algunas aplicaciones ({}), pero aquí funciona en todas."
+
+msgid "{}: it was switched off, so it came in without its trigger."
+msgstr "{}: estaba desactivado, así que llegó sin su activador."
+
 msgid "{}: its Markdown or HTML text is kept as written."
 msgstr "{}: su texto Markdown o HTML se conserva tal cual."
+
+msgid "{}: its date has an offset or a time zone Snipdeck cannot use, so it was left as written."
+msgstr "{}: su fecha tiene un desplazamiento o una zona horaria que Snipdeck no puede usar, así que se dejó tal cual."
 
 msgid "{}: its only trigger is a regular expression, which Snipdeck cannot use, so it was skipped."
 msgstr "{}: su único activador es una expresión regular, que Snipdeck no puede usar, así que se omitió."
@@ -6432,6 +6579,9 @@ msgstr "{}: pulsa Tab para insertar"
 
 msgid "{}: some rows have more than 256 columns, and the extra columns were ignored."
 msgstr "{}: algunas filas tienen más de 256 columnas y se ignoraron las columnas sobrantes."
+
+msgid "{}: the date's own language ({}) was not kept; dates follow your language."
+msgstr "{}: el idioma propio de la fecha ({}) no se conservó; las fechas siguen tu idioma."
 
 msgid "{}: the first row is not a heading Snipdeck knows, so it was imported as an item."
 msgstr "{}: la primera fila no es un encabezado que Snipdeck conozca, así que se importó como un fragmento."
@@ -6471,9 +6621,6 @@ msgstr "{}: {} no se conservó como activador porque un activador no lleva espac
 
 msgid "{}: {} was not kept as a trigger, because an item has one trigger."
 msgstr "{}: {} no se conservó como activador porque un fragmento solo tiene un activador."
-
-msgid "{}: {} was not kept as a trigger, because it fires after a separator and a Snipdeck trigger does not wait for one."
-msgstr "{}: {} no se conservó como activador porque se activa tras un separador y un activador de Snipdeck no espera uno."
 
 msgid "{}; {}"
 msgstr "{}; {}"
@@ -6533,6 +6680,10 @@ msgstr "Espacio"
 msgctxt "key"
 msgid "Up"
 msgstr "Arriba"
+
+msgctxt "person"
+msgid "Name"
+msgstr "Nombre"
 
 msgctxt "shortcut row"
 msgid "Hello"

@@ -548,6 +548,14 @@ macro_rules! repo_impls {
                 self.writer(|cx| groups::create_group(cx, group, members))
             }
 
+            fn import_groups(
+                &mut self,
+                list: ListId,
+                groups: &[(Group, Vec<ItemId>)],
+            ) -> Result<()> {
+                self.writer(|cx| groups::import_groups(cx, list, groups))
+            }
+
             fn restore_group(
                 &mut self,
                 group: &Group,

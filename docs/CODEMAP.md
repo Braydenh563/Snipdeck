@@ -117,148 +117,150 @@ strip_edge | crates/snipdeck-app/src/binding.rs:214
 place | crates/snipdeck-app/src/binding.rs:225
 repaint_whole | crates/snipdeck-app/src/binding.rs:241
 Binding | crates/snipdeck-app/src/binding.rs:249
-impl std::fmt::Debug for Binding | crates/snipdeck-app/src/binding.rs:273
-fmt | crates/snipdeck-app/src/binding.rs:274
-impl Binding | crates/snipdeck-app/src/binding.rs:279
-hotkey | crates/snipdeck-app/src/binding.rs:281
-hotkey_presses | crates/snipdeck-app/src/binding.rs:287
-show | crates/snipdeck-app/src/binding.rs:293
-target_changed | crates/snipdeck-app/src/binding.rs:298
-hotkey_problems | crates/snipdeck-app/src/binding.rs:303
-own_focus | crates/snipdeck-app/src/binding.rs:309
-main_raised | crates/snipdeck-app/src/binding.rs:315
-redraw | crates/snipdeck-app/src/binding.rs:322
-tray | crates/snipdeck-app/src/binding.rs:327
-clipboard_changed | crates/snipdeck-app/src/binding.rs:333
-typed_trigger | crates/snipdeck-app/src/binding.rs:339
-session_locked | crates/snipdeck-app/src/binding.rs:345
-system_look | crates/snipdeck-app/src/binding.rs:351
-frame_changed | crates/snipdeck-app/src/binding.rs:358
-frame_moved | crates/snipdeck-app/src/binding.rs:364
-panel_focused | crates/snipdeck-app/src/binding.rs:369
-panel_pressed_without_keyboard | crates/snipdeck-app/src/binding.rs:376
-files_hover | crates/snipdeck-app/src/binding.rs:381
-file_dropped | crates/snipdeck-app/src/binding.rs:387
-explorer_save | crates/snipdeck-app/src/binding.rs:393
-restore_frame | crates/snipdeck-app/src/binding.rs:398
-restore_anchor | crates/snipdeck-app/src/binding.rs:405
-start_hidden | crates/snipdeck-app/src/binding.rs:412
-Core | crates/snipdeck-app/src/binding.rs:417
-impl Core<S, C, K, T> | crates/snipdeck-app/src/binding.rs:464
-new | crates/snipdeck-app/src/binding.rs:472
-hint_down | crates/snipdeck-app/src/binding.rs:522
-typed | crates/snipdeck-app/src/binding.rs:531
-act | crates/snipdeck-app/src/binding.rs:601
-read_run | crates/snipdeck-app/src/binding.rs:615
-item_menu_chosen | crates/snipdeck-app/src/binding.rs:631
-save_palette | crates/snipdeck-app/src/binding.rs:669
-act_effects | crates/snipdeck-app/src/binding.rs:689
-apply | crates/snipdeck-app/src/binding.rs:700
-activate_soon | crates/snipdeck-app/src/binding.rs:816
-toast_changed | crates/snipdeck-app/src/binding.rs:856
-sync_shortcut_sheet | crates/snipdeck-app/src/binding.rs:870
-sync | crates/snipdeck-app/src/binding.rs:887
-arm_warm | crates/snipdeck-app/src/binding.rs:969
-arm_dock | crates/snipdeck-app/src/binding.rs:990
-arm_drag | crates/snipdeck-app/src/binding.rs:1028
-drag_step | crates/snipdeck-app/src/binding.rs:1059
-drag_finish | crates/snipdeck-app/src/binding.rs:1076
-screen_clip_poll | crates/snipdeck-app/src/binding.rs:1085
-arm_screen_clip | crates/snipdeck-app/src/binding.rs:1099
-arm_clipboard_clear | crates/snipdeck-app/src/binding.rs:1122
-session_locked | crates/snipdeck-app/src/binding.rs:1143
-arm_idle_lock | crates/snipdeck-app/src/binding.rs:1152
-arm_settings | crates/snipdeck-app/src/binding.rs:1178
-impl Controller<S, C, K, T> | crates/snipdeck-app/src/binding.rs:1198
-bind | crates/snipdeck-app/src/binding.rs:1215
-Loggable | crates/snipdeck-app/src/binding.rs:2009
-log | crates/snipdeck-app/src/binding.rs:2010
-impl Loggable for i32 | crates/snipdeck-app/src/binding.rs:2013
-log | crates/snipdeck-app/src/binding.rs:2014
-impl Loggable for f32 | crates/snipdeck-app/src/binding.rs:2019
-log | crates/snipdeck-app/src/binding.rs:2020
-impl Loggable for bool | crates/snipdeck-app/src/binding.rs:2025
-log | crates/snipdeck-app/src/binding.rs:2026
-impl Loggable for ui::ResizeEdge | crates/snipdeck-app/src/binding.rs:2031
-log | crates/snipdeck-app/src/binding.rs:2032
-impl Loggable for SharedString | crates/snipdeck-app/src/binding.rs:2037
-log | crates/snipdeck-app/src/binding.rs:2038
-Shown | crates/snipdeck-app/src/binding.rs:2044
-impl std::fmt::Display for Shown<'_> | crates/snipdeck-app/src/binding.rs:2046
-fmt | crates/snipdeck-app/src/binding.rs:2047
-edge_of | crates/snipdeck-app/src/binding.rs:2063
-HintIds | crates/snipdeck-app/src/binding.rs:2079
-impl HintIds | crates/snipdeck-app/src/binding.rs:2084
-admit | crates/snipdeck-app/src/binding.rs:2086
-shown | crates/snipdeck-app/src/binding.rs:2095
-is_current | crates/snipdeck-app/src/binding.rs:2100
-take | crates/snipdeck-app/src/binding.rs:2105
-hint_id_tests | crates/snipdeck-app/src/binding.rs:2111
-an_old_hide_accept_or_show_is_ignored | crates/snipdeck-app/src/binding.rs:2115
-render_recent | crates/snipdeck-app/src/binding.rs:2133
-cursor_after | crates/snipdeck-app/src/binding.rs:2211
-recent_cursor_tests | crates/snipdeck-app/src/binding.rs:2219
-the_cursor_follows_its_entry_when_a_copy_is_added_above | crates/snipdeck-app/src/binding.rs:2223
-a_cursor_at_the_top_or_on_a_removed_entry_stays_put | crates/snipdeck-app/src/binding.rs:2228
-detect_kind_index | crates/snipdeck-app/src/binding.rs:2236
-kind_of_index | crates/snipdeck-app/src/binding.rs:2246
-index | crates/snipdeck-app/src/binding.rs:2255
-window_colour | crates/snipdeck-app/src/binding.rs:2263
-render | crates/snipdeck-app/src/binding.rs:2278
-render_app_menu | crates/snipdeck-app/src/binding.rs:2671
-model | crates/snipdeck-app/src/binding.rs:2714
-refreshed_model | crates/snipdeck-app/src/binding.rs:2722
-BULK_ROWS | crates/snipdeck-app/src/binding.rs:2770
-limit | crates/snipdeck-app/src/binding.rs:2772
-to_i32 | crates/snipdeck-app/src/binding.rs:2776
-tab_item | crates/snipdeck-app/src/binding.rs:2780
-list_glyph | crates/snipdeck-app/src/binding.rs:2795
-board_menu_entry | crates/snipdeck-app/src/binding.rs:2810
-list_icon_image | crates/snipdeck-app/src/binding.rs:2842
-swatch_fields | crates/snipdeck-app/src/binding.rs:2853
-palette_swatches | crates/snipdeck-app/src/binding.rs:2863
-label_fields | crates/snipdeck-app/src/binding.rs:2880
-label_index | crates/snipdeck-app/src/binding.rs:2895
-label_of | crates/snipdeck-app/src/binding.rs:2902
-MASKED_PREVIEW | crates/snipdeck-app/src/binding.rs:2911
-ROW_TIP_MAX_CHARS | crates/snipdeck-app/src/binding.rs:2914
-row_tip | crates/snipdeck-app/src/binding.rs:2918
-panel_row | crates/snipdeck-app/src/binding.rs:2951
-item_kind | crates/snipdeck-app/src/binding.rs:3029
-recent_kind | crates/snipdeck-app/src/binding.rs:3034
-THUMBS_KEPT | crates/snipdeck-app/src/binding.rs:3052
-thumb_image | crates/snipdeck-app/src/binding.rs:3056
-recent_thumb | crates/snipdeck-app/src/binding.rs:3067
-thumbs_built | crates/snipdeck-app/src/binding.rs:3092
-choose_menu_parent | crates/snipdeck-app/src/binding.rs:3097
-item_kind_of | crates/snipdeck-app/src/binding.rs:3113
-Payload | crates/snipdeck-app/src/binding.rs:3131
-impl Payload | crates/snipdeck-app/src/binding.rs:3138
-into_transfer | crates/snipdeck-app/src/binding.rs:3139
-of | crates/snipdeck-app/src/binding.rs:3145
-tests | crates/snipdeck-app/src/binding.rs:3151
-the_panel_menu_shows_the_settings_shortcut | crates/snipdeck-app/src/binding.rs:3153
-the_strip_edge_is_the_docked_edge_or_follows_the_orientation | crates/snipdeck-app/src/binding.rs:3162
-a_second_level_item_menu_is_named_after_the_row_that_opened_it | crates/snipdeck-app/src/binding.rs:3173
-a_paste_chain_redraws_once_when_it_ends_not_on_every_tick | crates/snipdeck-app/src/binding.rs:3200
-a_toast_tick_runs_the_toast_redraw_or_else_the_full_one | crates/snipdeck-app/src/binding.rs:3220
-a_recent_thumbnail_is_built_once_per_entry | crates/snipdeck-app/src/binding.rs:3257
-refreshed_model_adds_and_deletes_rows_in_place | crates/snipdeck-app/src/binding.rs:3273
-one_add_or_delete_in_ten_thousand_rows_is_cheap_and_in_place | crates/snipdeck-app/src/binding.rs:3304
-swatch_follows_a_colour_literal_and_never_a_secret | crates/snipdeck-app/src/binding.rs:3324
-palette_swatches_are_the_colours_in_order_and_none_for_none | crates/snipdeck-app/src/binding.rs:3337
-row | crates/snipdeck-app/src/binding.rs:3355
-a_rows_tags_reach_the_window_as_one_comma_joined_string | crates/snipdeck-app/src/binding.rs:3380
-a_sensitive_row_is_masked_and_never_carries_a_preview_kind | crates/snipdeck-app/src/binding.rs:3391
-a_row_tip_carries_the_title_then_the_full_text | crates/snipdeck-app/src/binding.rs:3401
-a_row_tip_keeps_the_indent_of_the_first_line_of_code | crates/snipdeck-app/src/binding.rs:3426
-a_row_tip_never_carries_a_sensitive_text_or_its_title_and_is_cut_when_long | crates/snipdeck-app/src/binding.rs:3452
-a_group_header_carries_its_colour_and_every_row_its_nesting_depth | crates/snipdeck-app/src/binding.rs:3466
-a_sensitive_row_never_carries_a_preview_mark_or_a_tag_hit | crates/snipdeck-app/src/binding.rs:3493
-kinds_map_one_to_one | crates/snipdeck-app/src/binding.rs:3521
-a_mixed_view_row_carries_its_list_name_and_colour | crates/snipdeck-app/src/binding.rs:3538
-indexes_never_wrap | crates/snipdeck-app/src/binding.rs:3558
-models_keep_their_order | crates/snipdeck-app/src/binding.rs:3565
+impl std::fmt::Debug for Binding | crates/snipdeck-app/src/binding.rs:274
+fmt | crates/snipdeck-app/src/binding.rs:275
+impl Binding | crates/snipdeck-app/src/binding.rs:280
+hotkey | crates/snipdeck-app/src/binding.rs:282
+hotkey_presses | crates/snipdeck-app/src/binding.rs:288
+show | crates/snipdeck-app/src/binding.rs:294
+target_changed | crates/snipdeck-app/src/binding.rs:299
+hotkey_problems | crates/snipdeck-app/src/binding.rs:304
+own_focus | crates/snipdeck-app/src/binding.rs:310
+main_raised | crates/snipdeck-app/src/binding.rs:316
+redraw | crates/snipdeck-app/src/binding.rs:323
+tray | crates/snipdeck-app/src/binding.rs:328
+clipboard_changed | crates/snipdeck-app/src/binding.rs:334
+typed_trigger | crates/snipdeck-app/src/binding.rs:340
+session_locked | crates/snipdeck-app/src/binding.rs:346
+session_resumed | crates/snipdeck-app/src/binding.rs:352
+system_look | crates/snipdeck-app/src/binding.rs:358
+frame_changed | crates/snipdeck-app/src/binding.rs:365
+frame_moved | crates/snipdeck-app/src/binding.rs:371
+panel_focused | crates/snipdeck-app/src/binding.rs:376
+panel_pressed_without_keyboard | crates/snipdeck-app/src/binding.rs:383
+files_hover | crates/snipdeck-app/src/binding.rs:388
+file_dropped | crates/snipdeck-app/src/binding.rs:394
+explorer_save | crates/snipdeck-app/src/binding.rs:400
+restore_frame | crates/snipdeck-app/src/binding.rs:405
+restore_anchor | crates/snipdeck-app/src/binding.rs:412
+start_hidden | crates/snipdeck-app/src/binding.rs:419
+Core | crates/snipdeck-app/src/binding.rs:424
+impl Core<S, C, K, T> | crates/snipdeck-app/src/binding.rs:472
+new | crates/snipdeck-app/src/binding.rs:480
+hint_down | crates/snipdeck-app/src/binding.rs:530
+typed | crates/snipdeck-app/src/binding.rs:539
+act | crates/snipdeck-app/src/binding.rs:609
+read_run | crates/snipdeck-app/src/binding.rs:623
+item_menu_chosen | crates/snipdeck-app/src/binding.rs:639
+save_palette | crates/snipdeck-app/src/binding.rs:677
+act_effects | crates/snipdeck-app/src/binding.rs:697
+apply | crates/snipdeck-app/src/binding.rs:708
+activate_soon | crates/snipdeck-app/src/binding.rs:824
+toast_changed | crates/snipdeck-app/src/binding.rs:864
+sync_shortcut_sheet | crates/snipdeck-app/src/binding.rs:878
+sync | crates/snipdeck-app/src/binding.rs:895
+arm_warm | crates/snipdeck-app/src/binding.rs:977
+arm_dock | crates/snipdeck-app/src/binding.rs:998
+arm_drag | crates/snipdeck-app/src/binding.rs:1036
+drag_step | crates/snipdeck-app/src/binding.rs:1067
+drag_finish | crates/snipdeck-app/src/binding.rs:1084
+screen_clip_poll | crates/snipdeck-app/src/binding.rs:1093
+arm_screen_clip | crates/snipdeck-app/src/binding.rs:1107
+arm_clipboard_clear | crates/snipdeck-app/src/binding.rs:1130
+session_locked | crates/snipdeck-app/src/binding.rs:1154
+session_resumed | crates/snipdeck-app/src/binding.rs:1160
+arm_idle_lock | crates/snipdeck-app/src/binding.rs:1167
+arm_settings | crates/snipdeck-app/src/binding.rs:1193
+impl Controller<S, C, K, T> | crates/snipdeck-app/src/binding.rs:1213
+bind | crates/snipdeck-app/src/binding.rs:1230
+Loggable | crates/snipdeck-app/src/binding.rs:2028
+log | crates/snipdeck-app/src/binding.rs:2029
+impl Loggable for i32 | crates/snipdeck-app/src/binding.rs:2032
+log | crates/snipdeck-app/src/binding.rs:2033
+impl Loggable for f32 | crates/snipdeck-app/src/binding.rs:2038
+log | crates/snipdeck-app/src/binding.rs:2039
+impl Loggable for bool | crates/snipdeck-app/src/binding.rs:2044
+log | crates/snipdeck-app/src/binding.rs:2045
+impl Loggable for ui::ResizeEdge | crates/snipdeck-app/src/binding.rs:2050
+log | crates/snipdeck-app/src/binding.rs:2051
+impl Loggable for SharedString | crates/snipdeck-app/src/binding.rs:2056
+log | crates/snipdeck-app/src/binding.rs:2057
+Shown | crates/snipdeck-app/src/binding.rs:2063
+impl std::fmt::Display for Shown<'_> | crates/snipdeck-app/src/binding.rs:2065
+fmt | crates/snipdeck-app/src/binding.rs:2066
+edge_of | crates/snipdeck-app/src/binding.rs:2082
+HintIds | crates/snipdeck-app/src/binding.rs:2098
+impl HintIds | crates/snipdeck-app/src/binding.rs:2103
+admit | crates/snipdeck-app/src/binding.rs:2105
+shown | crates/snipdeck-app/src/binding.rs:2114
+is_current | crates/snipdeck-app/src/binding.rs:2119
+take | crates/snipdeck-app/src/binding.rs:2124
+hint_id_tests | crates/snipdeck-app/src/binding.rs:2130
+an_old_hide_accept_or_show_is_ignored | crates/snipdeck-app/src/binding.rs:2134
+render_recent | crates/snipdeck-app/src/binding.rs:2152
+cursor_after | crates/snipdeck-app/src/binding.rs:2230
+recent_cursor_tests | crates/snipdeck-app/src/binding.rs:2238
+the_cursor_follows_its_entry_when_a_copy_is_added_above | crates/snipdeck-app/src/binding.rs:2242
+a_cursor_at_the_top_or_on_a_removed_entry_stays_put | crates/snipdeck-app/src/binding.rs:2247
+detect_kind_index | crates/snipdeck-app/src/binding.rs:2255
+kind_of_index | crates/snipdeck-app/src/binding.rs:2265
+index | crates/snipdeck-app/src/binding.rs:2274
+window_colour | crates/snipdeck-app/src/binding.rs:2282
+render | crates/snipdeck-app/src/binding.rs:2297
+render_app_menu | crates/snipdeck-app/src/binding.rs:2690
+model | crates/snipdeck-app/src/binding.rs:2733
+refreshed_model | crates/snipdeck-app/src/binding.rs:2741
+BULK_ROWS | crates/snipdeck-app/src/binding.rs:2789
+limit | crates/snipdeck-app/src/binding.rs:2791
+to_i32 | crates/snipdeck-app/src/binding.rs:2795
+tab_item | crates/snipdeck-app/src/binding.rs:2799
+list_glyph | crates/snipdeck-app/src/binding.rs:2814
+board_menu_entry | crates/snipdeck-app/src/binding.rs:2829
+list_icon_image | crates/snipdeck-app/src/binding.rs:2861
+swatch_fields | crates/snipdeck-app/src/binding.rs:2872
+palette_swatches | crates/snipdeck-app/src/binding.rs:2882
+label_fields | crates/snipdeck-app/src/binding.rs:2899
+label_index | crates/snipdeck-app/src/binding.rs:2914
+label_of | crates/snipdeck-app/src/binding.rs:2921
+MASKED_PREVIEW | crates/snipdeck-app/src/binding.rs:2930
+ROW_TIP_MAX_CHARS | crates/snipdeck-app/src/binding.rs:2933
+row_tip | crates/snipdeck-app/src/binding.rs:2937
+panel_row | crates/snipdeck-app/src/binding.rs:2970
+item_kind | crates/snipdeck-app/src/binding.rs:3048
+recent_kind | crates/snipdeck-app/src/binding.rs:3053
+THUMBS_KEPT | crates/snipdeck-app/src/binding.rs:3071
+thumb_image | crates/snipdeck-app/src/binding.rs:3075
+recent_thumb | crates/snipdeck-app/src/binding.rs:3086
+thumbs_built | crates/snipdeck-app/src/binding.rs:3111
+choose_menu_parent | crates/snipdeck-app/src/binding.rs:3116
+item_kind_of | crates/snipdeck-app/src/binding.rs:3132
+Payload | crates/snipdeck-app/src/binding.rs:3150
+impl Payload | crates/snipdeck-app/src/binding.rs:3157
+into_transfer | crates/snipdeck-app/src/binding.rs:3158
+of | crates/snipdeck-app/src/binding.rs:3164
+tests | crates/snipdeck-app/src/binding.rs:3170
+the_panel_menu_shows_the_settings_shortcut | crates/snipdeck-app/src/binding.rs:3172
+the_strip_edge_is_the_docked_edge_or_follows_the_orientation | crates/snipdeck-app/src/binding.rs:3181
+a_second_level_item_menu_is_named_after_the_row_that_opened_it | crates/snipdeck-app/src/binding.rs:3192
+a_paste_chain_redraws_once_when_it_ends_not_on_every_tick | crates/snipdeck-app/src/binding.rs:3219
+a_toast_tick_runs_the_toast_redraw_or_else_the_full_one | crates/snipdeck-app/src/binding.rs:3239
+a_recent_thumbnail_is_built_once_per_entry | crates/snipdeck-app/src/binding.rs:3276
+refreshed_model_adds_and_deletes_rows_in_place | crates/snipdeck-app/src/binding.rs:3292
+one_add_or_delete_in_ten_thousand_rows_is_cheap_and_in_place | crates/snipdeck-app/src/binding.rs:3323
+swatch_follows_a_colour_literal_and_never_a_secret | crates/snipdeck-app/src/binding.rs:3343
+palette_swatches_are_the_colours_in_order_and_none_for_none | crates/snipdeck-app/src/binding.rs:3356
+row | crates/snipdeck-app/src/binding.rs:3374
+a_rows_tags_reach_the_window_as_one_comma_joined_string | crates/snipdeck-app/src/binding.rs:3399
+a_sensitive_row_is_masked_and_never_carries_a_preview_kind | crates/snipdeck-app/src/binding.rs:3410
+a_row_tip_carries_the_title_then_the_full_text | crates/snipdeck-app/src/binding.rs:3420
+a_row_tip_keeps_the_indent_of_the_first_line_of_code | crates/snipdeck-app/src/binding.rs:3445
+a_row_tip_never_carries_a_sensitive_text_or_its_title_and_is_cut_when_long | crates/snipdeck-app/src/binding.rs:3471
+a_group_header_carries_its_colour_and_every_row_its_nesting_depth | crates/snipdeck-app/src/binding.rs:3485
+a_sensitive_row_never_carries_a_preview_mark_or_a_tag_hit | crates/snipdeck-app/src/binding.rs:3512
+kinds_map_one_to_one | crates/snipdeck-app/src/binding.rs:3540
+a_mixed_view_row_carries_its_list_name_and_colour | crates/snipdeck-app/src/binding.rs:3557
+indexes_never_wrap | crates/snipdeck-app/src/binding.rs:3577
+models_keep_their_order | crates/snipdeck-app/src/binding.rs:3584
 
 ### crates/snipdeck-app/src/binding/colours.rs
 
@@ -480,77 +482,78 @@ near | crates/snipdeck-app/src/colours_panel.rs:812
 texts | crates/snipdeck-app/src/command_binding.rs:19
 Offers | crates/snipdeck-app/src/command_binding.rs:33
 context | crates/snipdeck-app/src/command_binding.rs:60
-place_labels | crates/snipdeck-app/src/command_binding.rs:94
-rows | crates/snipdeck-app/src/command_binding.rs:112
-fill | crates/snipdeck-app/src/command_binding.rs:168
-command_of | crates/snipdeck-app/src/command_binding.rs:183
+place_labels | crates/snipdeck-app/src/command_binding.rs:95
+rows | crates/snipdeck-app/src/command_binding.rs:113
+fill | crates/snipdeck-app/src/command_binding.rs:169
+command_of | crates/snipdeck-app/src/command_binding.rs:184
 
 ### crates/snipdeck-app/src/commands.rs
 
 Command | crates/snipdeck-app/src/commands.rs:16
-impl Command | crates/snipdeck-app/src/commands.rs:170
-from_id | crates/snipdeck-app/src/commands.rs:252
-id | crates/snipdeck-app/src/commands.rs:260
-shortcut | crates/snipdeck-app/src/commands.rs:271
-destructive | crates/snipdeck-app/src/commands.rs:309
-needs_item | crates/snipdeck-app/src/commands.rs:323
-chord_text | crates/snipdeck-app/src/commands.rs:345
-chord_caps | crates/snipdeck-app/src/commands.rs:351
-caps | crates/snipdeck-app/src/commands.rs:365
-KeyWords | crates/snipdeck-app/src/commands.rs:390
-PHRASES | crates/snipdeck-app/src/commands.rs:411
-impl KeyWords | crates/snipdeck-app/src/commands.rs:436
-english | crates/snipdeck-app/src/commands.rs:439
-phrase | crates/snipdeck-app/src/commands.rs:455
-spoken | crates/snipdeck-app/src/commands.rs:466
-Context | crates/snipdeck-app/src/commands.rs:489
-Hint | crates/snipdeck-app/src/commands.rs:532
-CursorGroup | crates/snipdeck-app/src/commands.rs:541
-Entry | crates/snipdeck-app/src/commands.rs:550
-hint | crates/snipdeck-app/src/commands.rs:572
-available | crates/snipdeck-app/src/commands.rs:584
-fuzzy | crates/snipdeck-app/src/commands.rs:626
-rank | crates/snipdeck-app/src/commands.rs:648
-Place | crates/snipdeck-app/src/commands.rs:667
-PLACE_BASE | crates/snipdeck-app/src/commands.rs:696
-PLACE_LIMIT | crates/snipdeck-app/src/commands.rs:699
-place_index | crates/snipdeck-app/src/commands.rs:703
-matching_places | crates/snipdeck-app/src/commands.rs:711
-entries | crates/snipdeck-app/src/commands.rs:739
-tests | crates/snipdeck-app/src/commands.rs:799
-places_show_only_for_a_query_and_the_best_match_comes_first | crates/snipdeck-app/src/commands.rs:803
-at_most_eight_places_are_shown_and_ids_map_back_to_an_index | crates/snipdeck-app/src/commands.rs:825
-texts | crates/snipdeck-app/src/commands.rs:833
-ctx | crates/snipdeck-app/src/commands.rs:880
-all_texts | crates/snipdeck-app/src/commands.rs:904
-labels | crates/snipdeck-app/src/commands.rs:970
-the_catalogue_ids_round_trip | crates/snipdeck-app/src/commands.rs:975
-an_empty_query_lists_what_applies_in_catalogue_order | crates/snipdeck-app/src/commands.rs:985
-palette_marks_label_prefix | crates/snipdeck-app/src/commands.rs:994
-item_commands_follow_the_cursor_and_the_trash | crates/snipdeck-app/src/commands.rs:1007
-duplicate_is_offered_for_an_item_outside_the_trash_and_has_ctrl_d | crates/snipdeck-app/src/commands.rs:1028
-the_filter_matches_names_and_synonyms_ignoring_case | crates/snipdeck-app/src/commands.rs:1054
-only_a_word_of_the_label_is_a_whole_word_match | crates/snipdeck-app/src/commands.rs:1070
-a_name_match_outranks_a_synonym_match | crates/snipdeck-app/src/commands.rs:1086
-the_top_hit_of_every_word_a_user_would_type_is_pinned_and_never_destructive_on_a_tie | crates/snipdeck-app/src/commands.rs:1106
-letters_spread_over_a_name_and_accents_still_find_it | crates/snipdeck-app/src/commands.rs:1127
-take_screenshot_is_found_by_its_name_and_a_synonym | crates/snipdeck-app/src/commands.rs:1152
-every_word_of_the_query_must_match | crates/snipdeck-app/src/commands.rs:1163
-global_hotkeys_show_the_configured_chords | crates/snipdeck-app/src/commands.rs:1177
-texts_with_groups | crates/snipdeck-app/src/commands.rs:1205
-move_list_to_board_is_offered_only_while_a_list_is_open | crates/snipdeck-app/src/commands.rs:1227
-group_commands_are_offered_where_the_code_performs_them_and_carry_their_keys | crates/snipdeck-app/src/commands.rs:1242
-new_list_and_new_item_have_their_own_chords | crates/snipdeck-app/src/commands.rs:1308
-go_to_recent_has_a_shortcut_that_no_other_command_uses | crates/snipdeck-app/src/commands.rs:1321
-the_theme_commands_are_found_by_theme_dark_and_light_and_have_no_shortcut | crates/snipdeck-app/src/commands.rs:1335
-the_paste_stack_has_commands_that_find_it_by_the_word_stack | crates/snipdeck-app/src/commands.rs:1356
-paste_next_and_select_all_are_in_the_palette_with_their_keys | crates/snipdeck-app/src/commands.rs:1394
-the_colour_commands_follow_the_tab_the_eyedropper_and_the_saved_list | crates/snipdeck-app/src/commands.rs:1414
-a_tab_that_is_off_stays_in_the_list_dimmed_with_its_reason_after_the_commands_that_run | crates/snipdeck-app/src/commands.rs:1446
-toggles_are_named_by_what_they_do_now | crates/snipdeck-app/src/commands.rs:1476
-undo_redo_lock_and_the_trash_commands_follow_their_state | crates/snipdeck-app/src/commands.rs:1493
-move_and_tag_need_a_row_of_the_main_window_and_the_managers_are_always_offered | crates/snipdeck-app/src/commands.rs:1532
-caps_and_speech_of_a_shortcut | crates/snipdeck-app/src/commands.rs:1567
+impl Command | crates/snipdeck-app/src/commands.rs:172
+from_id | crates/snipdeck-app/src/commands.rs:255
+id | crates/snipdeck-app/src/commands.rs:263
+shortcut | crates/snipdeck-app/src/commands.rs:274
+destructive | crates/snipdeck-app/src/commands.rs:312
+needs_item | crates/snipdeck-app/src/commands.rs:326
+chord_text | crates/snipdeck-app/src/commands.rs:348
+chord_caps | crates/snipdeck-app/src/commands.rs:354
+caps | crates/snipdeck-app/src/commands.rs:368
+KeyWords | crates/snipdeck-app/src/commands.rs:393
+PHRASES | crates/snipdeck-app/src/commands.rs:414
+impl KeyWords | crates/snipdeck-app/src/commands.rs:439
+english | crates/snipdeck-app/src/commands.rs:442
+phrase | crates/snipdeck-app/src/commands.rs:458
+spoken | crates/snipdeck-app/src/commands.rs:469
+Context | crates/snipdeck-app/src/commands.rs:492
+Hint | crates/snipdeck-app/src/commands.rs:537
+CursorGroup | crates/snipdeck-app/src/commands.rs:546
+Entry | crates/snipdeck-app/src/commands.rs:555
+hint | crates/snipdeck-app/src/commands.rs:577
+available | crates/snipdeck-app/src/commands.rs:589
+fuzzy | crates/snipdeck-app/src/commands.rs:632
+rank | crates/snipdeck-app/src/commands.rs:654
+Place | crates/snipdeck-app/src/commands.rs:673
+PLACE_BASE | crates/snipdeck-app/src/commands.rs:702
+PLACE_LIMIT | crates/snipdeck-app/src/commands.rs:705
+place_index | crates/snipdeck-app/src/commands.rs:709
+matching_places | crates/snipdeck-app/src/commands.rs:717
+entries | crates/snipdeck-app/src/commands.rs:745
+tests | crates/snipdeck-app/src/commands.rs:805
+places_show_only_for_a_query_and_the_best_match_comes_first | crates/snipdeck-app/src/commands.rs:809
+at_most_eight_places_are_shown_and_ids_map_back_to_an_index | crates/snipdeck-app/src/commands.rs:831
+texts | crates/snipdeck-app/src/commands.rs:839
+ctx | crates/snipdeck-app/src/commands.rs:886
+all_texts | crates/snipdeck-app/src/commands.rs:911
+labels | crates/snipdeck-app/src/commands.rs:977
+the_catalogue_ids_round_trip | crates/snipdeck-app/src/commands.rs:982
+an_empty_query_lists_what_applies_in_catalogue_order | crates/snipdeck-app/src/commands.rs:992
+palette_marks_label_prefix | crates/snipdeck-app/src/commands.rs:1001
+item_commands_follow_the_cursor_and_the_trash | crates/snipdeck-app/src/commands.rs:1014
+a_template_is_offered_only_with_several_rows_selected_outside_the_trash | crates/snipdeck-app/src/commands.rs:1035
+duplicate_is_offered_for_an_item_outside_the_trash_and_has_ctrl_d | crates/snipdeck-app/src/commands.rs:1051
+the_filter_matches_names_and_synonyms_ignoring_case | crates/snipdeck-app/src/commands.rs:1077
+only_a_word_of_the_label_is_a_whole_word_match | crates/snipdeck-app/src/commands.rs:1093
+a_name_match_outranks_a_synonym_match | crates/snipdeck-app/src/commands.rs:1109
+the_top_hit_of_every_word_a_user_would_type_is_pinned_and_never_destructive_on_a_tie | crates/snipdeck-app/src/commands.rs:1129
+letters_spread_over_a_name_and_accents_still_find_it | crates/snipdeck-app/src/commands.rs:1150
+take_screenshot_is_found_by_its_name_and_a_synonym | crates/snipdeck-app/src/commands.rs:1175
+every_word_of_the_query_must_match | crates/snipdeck-app/src/commands.rs:1186
+global_hotkeys_show_the_configured_chords | crates/snipdeck-app/src/commands.rs:1200
+texts_with_groups | crates/snipdeck-app/src/commands.rs:1229
+move_list_to_board_is_offered_only_while_a_list_is_open | crates/snipdeck-app/src/commands.rs:1251
+group_commands_are_offered_where_the_code_performs_them_and_carry_their_keys | crates/snipdeck-app/src/commands.rs:1266
+new_list_and_new_item_have_their_own_chords | crates/snipdeck-app/src/commands.rs:1332
+go_to_recent_has_a_shortcut_that_no_other_command_uses | crates/snipdeck-app/src/commands.rs:1345
+the_theme_commands_are_found_by_theme_dark_and_light_and_have_no_shortcut | crates/snipdeck-app/src/commands.rs:1359
+the_paste_stack_has_commands_that_find_it_by_the_word_stack | crates/snipdeck-app/src/commands.rs:1380
+paste_next_and_select_all_are_in_the_palette_with_their_keys | crates/snipdeck-app/src/commands.rs:1418
+the_colour_commands_follow_the_tab_the_eyedropper_and_the_saved_list | crates/snipdeck-app/src/commands.rs:1438
+a_tab_that_is_off_stays_in_the_list_dimmed_with_its_reason_after_the_commands_that_run | crates/snipdeck-app/src/commands.rs:1470
+toggles_are_named_by_what_they_do_now | crates/snipdeck-app/src/commands.rs:1500
+undo_redo_lock_and_the_trash_commands_follow_their_state | crates/snipdeck-app/src/commands.rs:1517
+move_and_tag_need_a_row_of_the_main_window_and_the_managers_are_always_offered | crates/snipdeck-app/src/commands.rs:1556
+caps_and_speech_of_a_shortcut | crates/snipdeck-app/src/commands.rs:1591
 
 ### crates/snipdeck-app/src/controller.rs
 
@@ -616,70 +619,70 @@ Undo | crates/snipdeck-app/src/controller.rs:212
 ActiveToast | crates/snipdeck-app/src/controller.rs:224
 SavedColours | crates/snipdeck-app/src/controller.rs:241
 Controller | crates/snipdeck-app/src/controller.rs:248
-LogOpener | crates/snipdeck-app/src/controller.rs:565
-PanelMenu | crates/snipdeck-app/src/controller.rs:569
-Session | crates/snipdeck-app/src/controller.rs:600
-impl std::fmt::Debug for Controller<S, C, K, T> | crates/snipdeck-app/src/controller.rs:626
-fmt | crates/snipdeck-app/src/controller.rs:627
-impl Controller<S, C, K, T> | crates/snipdeck-app/src/controller.rs:634
-new | crates/snipdeck-app/src/controller.rs:651
-set_system_look | crates/snipdeck-app/src/controller.rs:828
-set_log_opener | crates/snipdeck-app/src/controller.rs:833
-set_settings_saver | crates/snipdeck-app/src/controller.rs:839
-fill_view | crates/snipdeck-app/src/controller.rs:847
-side_view | crates/snipdeck-app/src/controller.rs:883
-view | crates/snipdeck-app/src/controller.rs:902
-list_menu_palette | crates/snipdeck-app/src/controller.rs:1011
-list_menu_sort | crates/snipdeck-app/src/controller.rs:1018
-toast_view | crates/snipdeck-app/src/controller.rs:1029
-accent | crates/snipdeck-app/src/controller.rs:1047
-look | crates/snipdeck-app/src/controller.rs:1053
-hotkey_problem | crates/snipdeck-app/src/controller.rs:1068
-set_hotkey_problems | crates/snipdeck-app/src/controller.rs:1074
-clear_hotkey_problem | crates/snipdeck-app/src/controller.rs:1080
-hotkey_health | crates/snipdeck-app/src/controller.rs:1087
-chord_print | crates/snipdeck-app/src/controller.rs:1107
-heard_slot | crates/snipdeck-app/src/controller.rs:1114
-start_hotkey_test | crates/snipdeck-app/src/controller.rs:1124
-stop_hotkey_test | crates/snipdeck-app/src/controller.rs:1130
-set_hotkeys_paused | crates/snipdeck-app/src/controller.rs:1136
-hotkey_test | crates/snipdeck-app/src/controller.rs:1143
-hotkeys_paused | crates/snipdeck-app/src/controller.rs:1149
-visible | crates/snipdeck-app/src/controller.rs:1155
-keeps_open | crates/snipdeck-app/src/controller.rs:1161
-master_password_set | crates/snipdeck-app/src/controller.rs:1167
-model | crates/snipdeck-app/src/controller.rs:1173
-settings | crates/snipdeck-app/src/controller.rs:1179
-store | crates/snipdeck-app/src/controller.rs:1185
-services | crates/snipdeck-app/src/controller.rs:1191
-services_mut | crates/snipdeck-app/src/controller.rs:1196
-on_hotkey | crates/snipdeck-app/src/controller.rs:1203
-on_hotkey_presses | crates/snipdeck-app/src/controller.rs:1211
-topmost | crates/snipdeck-app/src/controller.rs:1267
-toggle | crates/snipdeck-app/src/controller.rs:1280
-toggle_presses | crates/snipdeck-app/src/controller.rs:1297
-open_for_toggle | crates/snipdeck-app/src/controller.rs:1325
-start_hidden | crates/snipdeck-app/src/controller.rs:1341
-show | crates/snipdeck-app/src/controller.rs:1355
-reveal_panel | crates/snipdeck-app/src/controller.rs:1367
-panel_window_gone | crates/snipdeck-app/src/controller.rs:1387
-second_launch | crates/snipdeck-app/src/controller.rs:1400
-hide | crates/snipdeck-app/src/controller.rs:1409
-take_blur_hide | crates/snipdeck-app/src/controller.rs:1428
-hide_with_hint | crates/snipdeck-app/src/controller.rs:1436
-remind_store_data | crates/snipdeck-app/src/controller.rs:1452
-close | crates/snipdeck-app/src/controller.rs:1465
-on_tray | crates/snipdeck-app/src/controller.rs:1478
-on_target_changed | crates/snipdeck-app/src/controller.rs:1535
-apply_target | crates/snipdeck-app/src/controller.rs:1544
-on_foreground_changed | crates/snipdeck-app/src/controller.rs:1554
-hides_on_blur | crates/snipdeck-app/src/controller.rs:1594
-neutral | crates/snipdeck-app/src/controller.rs:1613
-success | crates/snipdeck-app/src/controller.rs:1621
-change_failed | crates/snipdeck-app/src/controller.rs:1629
-delete_failed | crates/snipdeck-app/src/controller.rs:1637
-failed | crates/snipdeck-app/src/controller.rs:1644
-policy_of | crates/snipdeck-app/src/controller.rs:1651
+LogOpener | crates/snipdeck-app/src/controller.rs:569
+PanelMenu | crates/snipdeck-app/src/controller.rs:573
+Session | crates/snipdeck-app/src/controller.rs:604
+impl std::fmt::Debug for Controller<S, C, K, T> | crates/snipdeck-app/src/controller.rs:630
+fmt | crates/snipdeck-app/src/controller.rs:631
+impl Controller<S, C, K, T> | crates/snipdeck-app/src/controller.rs:638
+new | crates/snipdeck-app/src/controller.rs:655
+set_system_look | crates/snipdeck-app/src/controller.rs:833
+set_log_opener | crates/snipdeck-app/src/controller.rs:838
+set_settings_saver | crates/snipdeck-app/src/controller.rs:844
+fill_view | crates/snipdeck-app/src/controller.rs:852
+side_view | crates/snipdeck-app/src/controller.rs:889
+view | crates/snipdeck-app/src/controller.rs:908
+list_menu_palette | crates/snipdeck-app/src/controller.rs:1017
+list_menu_sort | crates/snipdeck-app/src/controller.rs:1024
+toast_view | crates/snipdeck-app/src/controller.rs:1035
+accent | crates/snipdeck-app/src/controller.rs:1053
+look | crates/snipdeck-app/src/controller.rs:1059
+hotkey_problem | crates/snipdeck-app/src/controller.rs:1074
+set_hotkey_problems | crates/snipdeck-app/src/controller.rs:1080
+clear_hotkey_problem | crates/snipdeck-app/src/controller.rs:1086
+hotkey_health | crates/snipdeck-app/src/controller.rs:1093
+chord_print | crates/snipdeck-app/src/controller.rs:1113
+heard_slot | crates/snipdeck-app/src/controller.rs:1120
+start_hotkey_test | crates/snipdeck-app/src/controller.rs:1130
+stop_hotkey_test | crates/snipdeck-app/src/controller.rs:1136
+set_hotkeys_paused | crates/snipdeck-app/src/controller.rs:1142
+hotkey_test | crates/snipdeck-app/src/controller.rs:1149
+hotkeys_paused | crates/snipdeck-app/src/controller.rs:1155
+visible | crates/snipdeck-app/src/controller.rs:1161
+keeps_open | crates/snipdeck-app/src/controller.rs:1167
+master_password_set | crates/snipdeck-app/src/controller.rs:1173
+model | crates/snipdeck-app/src/controller.rs:1179
+settings | crates/snipdeck-app/src/controller.rs:1185
+store | crates/snipdeck-app/src/controller.rs:1191
+services | crates/snipdeck-app/src/controller.rs:1197
+services_mut | crates/snipdeck-app/src/controller.rs:1202
+on_hotkey | crates/snipdeck-app/src/controller.rs:1209
+on_hotkey_presses | crates/snipdeck-app/src/controller.rs:1217
+topmost | crates/snipdeck-app/src/controller.rs:1273
+toggle | crates/snipdeck-app/src/controller.rs:1286
+toggle_presses | crates/snipdeck-app/src/controller.rs:1303
+open_for_toggle | crates/snipdeck-app/src/controller.rs:1331
+start_hidden | crates/snipdeck-app/src/controller.rs:1347
+show | crates/snipdeck-app/src/controller.rs:1361
+reveal_panel | crates/snipdeck-app/src/controller.rs:1373
+panel_window_gone | crates/snipdeck-app/src/controller.rs:1393
+second_launch | crates/snipdeck-app/src/controller.rs:1406
+hide | crates/snipdeck-app/src/controller.rs:1415
+take_blur_hide | crates/snipdeck-app/src/controller.rs:1434
+hide_with_hint | crates/snipdeck-app/src/controller.rs:1442
+remind_store_data | crates/snipdeck-app/src/controller.rs:1458
+close | crates/snipdeck-app/src/controller.rs:1471
+on_tray | crates/snipdeck-app/src/controller.rs:1484
+on_target_changed | crates/snipdeck-app/src/controller.rs:1541
+apply_target | crates/snipdeck-app/src/controller.rs:1550
+on_foreground_changed | crates/snipdeck-app/src/controller.rs:1560
+hides_on_blur | crates/snipdeck-app/src/controller.rs:1602
+neutral | crates/snipdeck-app/src/controller.rs:1621
+success | crates/snipdeck-app/src/controller.rs:1629
+change_failed | crates/snipdeck-app/src/controller.rs:1637
+delete_failed | crates/snipdeck-app/src/controller.rs:1645
+failed | crates/snipdeck-app/src/controller.rs:1652
+policy_of | crates/snipdeck-app/src/controller.rs:1659
 
 ### crates/snipdeck-app/src/controller/archive_ctl.rs
 
@@ -799,18 +802,18 @@ picker_open_in_colours | crates/snipdeck-app/src/controller/colour_main.rs:153
 ### crates/snipdeck-app/src/controller/commands_ctl.rs
 
 item_action | crates/snipdeck-app/src/controller/commands_ctl.rs:18
-impl Controller<S, C, K, T> | crates/snipdeck-app/src/controller/commands_ctl.rs:34
-try_tip | crates/snipdeck-app/src/controller/commands_ctl.rs:43
-ask_commands | crates/snipdeck-app/src/controller/commands_ctl.rs:53
-palette_opened | crates/snipdeck-app/src/controller/commands_ctl.rs:61
-palette_item_pinned | crates/snipdeck-app/src/controller/commands_ctl.rs:67
-item_action_on | crates/snipdeck-app/src/controller/commands_ctl.rs:73
-palette_places | crates/snipdeck-app/src/controller/commands_ctl.rs:101
-main_go | crates/snipdeck-app/src/controller/commands_ctl.rs:131
-settings_action | crates/snipdeck-app/src/controller/commands_ctl.rs:150
-run_item_command | crates/snipdeck-app/src/controller/commands_ctl.rs:156
-run_command | crates/snipdeck-app/src/controller/commands_ctl.rs:173
-run_tab_command | crates/snipdeck-app/src/controller/commands_ctl.rs:279
+impl Controller<S, C, K, T> | crates/snipdeck-app/src/controller/commands_ctl.rs:35
+try_tip | crates/snipdeck-app/src/controller/commands_ctl.rs:44
+ask_commands | crates/snipdeck-app/src/controller/commands_ctl.rs:54
+palette_opened | crates/snipdeck-app/src/controller/commands_ctl.rs:62
+palette_item_pinned | crates/snipdeck-app/src/controller/commands_ctl.rs:68
+item_action_on | crates/snipdeck-app/src/controller/commands_ctl.rs:74
+palette_places | crates/snipdeck-app/src/controller/commands_ctl.rs:103
+main_go | crates/snipdeck-app/src/controller/commands_ctl.rs:133
+settings_action | crates/snipdeck-app/src/controller/commands_ctl.rs:152
+run_item_command | crates/snipdeck-app/src/controller/commands_ctl.rs:158
+run_command | crates/snipdeck-app/src/controller/commands_ctl.rs:175
+run_tab_command | crates/snipdeck-app/src/controller/commands_ctl.rs:282
 
 ### crates/snipdeck-app/src/controller/create_ctl.rs
 
@@ -853,48 +856,51 @@ dock_config | crates/snipdeck-app/src/controller/dock_ctl.rs:82
 dock_active | crates/snipdeck-app/src/controller/dock_ctl.rs:92
 dock_collapsed | crates/snipdeck-app/src/controller/dock_ctl.rs:98
 dock_needs_tick | crates/snipdeck-app/src/controller/dock_ctl.rs:104
-stored_geometry | crates/snipdeck-app/src/controller/dock_ctl.rs:108
-dock_event | crates/snipdeck-app/src/controller/dock_ctl.rs:117
-panel_hover | crates/snipdeck-app/src/controller/dock_ctl.rs:132
-dock_hover | crates/snipdeck-app/src/controller/dock_ctl.rs:143
-dock_covered | crates/snipdeck-app/src/controller/dock_ctl.rs:170
-dock_live | crates/snipdeck-app/src/controller/dock_ctl.rs:177
-dock_interval | crates/snipdeck-app/src/controller/dock_ctl.rs:185
-dock_rects | crates/snipdeck-app/src/controller/dock_ctl.rs:194
-dock_size | crates/snipdeck-app/src/controller/dock_ctl.rs:207
-dock_open | crates/snipdeck-app/src/controller/dock_ctl.rs:227
-dock_held | crates/snipdeck-app/src/controller/dock_ctl.rs:247
-resize_goes_on | crates/snipdeck-app/src/controller/dock_ctl.rs:263
-dock_on_monitor | crates/snipdeck-app/src/controller/dock_ctl.rs:289
-dock_area_refresh | crates/snipdeck-app/src/controller/dock_ctl.rs:307
-set_panel_focused | crates/snipdeck-app/src/controller/dock_ctl.rs:338
-dock_tick | crates/snipdeck-app/src/controller/dock_ctl.rs:349
-dock_tuck | crates/snipdeck-app/src/controller/dock_ctl.rs:401
-dock_after_use | crates/snipdeck-app/src/controller/dock_ctl.rs:423
-after_use | crates/snipdeck-app/src/controller/dock_ctl.rs:439
-dock_act | crates/snipdeck-app/src/controller/dock_ctl.rs:454
-dock_place | crates/snipdeck-app/src/controller/dock_ctl.rs:474
-open_anchor_now | crates/snipdeck-app/src/controller/dock_ctl.rs:496
-frame_at | crates/snipdeck-app/src/controller/dock_ctl.rs:518
-dock_resync | crates/snipdeck-app/src/controller/dock_ctl.rs:564
-open_frame | crates/snipdeck-app/src/controller/dock_ctl.rs:573
-geometry_on | crates/snipdeck-app/src/controller/dock_ctl.rs:593
-find_monitor | crates/snipdeck-app/src/controller/dock_ctl.rs:604
-sizes_on | crates/snipdeck-app/src/controller/dock_ctl.rs:619
-dock_to | crates/snipdeck-app/src/controller/dock_ctl.rs:670
-set_dock_full_edge | crates/snipdeck-app/src/controller/dock_ctl.rs:741
-dragging | crates/snipdeck-app/src/controller/dock_ctl.rs:753
-shown_edge | crates/snipdeck-app/src/controller/dock_ctl.rs:759
-drag_ctx | crates/snipdeck-app/src/controller/dock_ctl.rs:771
-drag_begin | crates/snipdeck-app/src/controller/dock_ctl.rs:786
-drag_let_go | crates/snipdeck-app/src/controller/dock_ctl.rs:810
-drag_move | crates/snipdeck-app/src/controller/dock_ctl.rs:827
-drag_end | crates/snipdeck-app/src/controller/dock_ctl.rs:857
-reset_panel_geometry | crates/snipdeck-app/src/controller/dock_ctl.rs:957
-dock_target | crates/snipdeck-app/src/controller/dock_ctl.rs:973
-dock_toggle | crates/snipdeck-app/src/controller/dock_ctl.rs:986
-take_pending | crates/snipdeck-app/src/controller/dock_ctl.rs:997
-at_edge | crates/snipdeck-app/src/controller/dock_ctl.rs:1004
+stored_geometry | crates/snipdeck-app/src/controller/dock_ctl.rs:110
+dock_event | crates/snipdeck-app/src/controller/dock_ctl.rs:124
+panel_hover | crates/snipdeck-app/src/controller/dock_ctl.rs:139
+dock_hover | crates/snipdeck-app/src/controller/dock_ctl.rs:150
+dock_covered | crates/snipdeck-app/src/controller/dock_ctl.rs:177
+dock_live | crates/snipdeck-app/src/controller/dock_ctl.rs:184
+dock_interval | crates/snipdeck-app/src/controller/dock_ctl.rs:192
+dock_rects | crates/snipdeck-app/src/controller/dock_ctl.rs:201
+dock_size | crates/snipdeck-app/src/controller/dock_ctl.rs:214
+dock_open | crates/snipdeck-app/src/controller/dock_ctl.rs:234
+dock_held | crates/snipdeck-app/src/controller/dock_ctl.rs:254
+resize_goes_on | crates/snipdeck-app/src/controller/dock_ctl.rs:270
+dock_on_monitor | crates/snipdeck-app/src/controller/dock_ctl.rs:296
+monitor_gone | crates/snipdeck-app/src/controller/dock_ctl.rs:313
+own_display_now | crates/snipdeck-app/src/controller/dock_ctl.rs:330
+dock_area_refresh | crates/snipdeck-app/src/controller/dock_ctl.rs:338
+set_panel_focused | crates/snipdeck-app/src/controller/dock_ctl.rs:366
+dock_tick | crates/snipdeck-app/src/controller/dock_ctl.rs:377
+dock_tuck | crates/snipdeck-app/src/controller/dock_ctl.rs:429
+dock_after_use | crates/snipdeck-app/src/controller/dock_ctl.rs:451
+after_use | crates/snipdeck-app/src/controller/dock_ctl.rs:467
+dock_act | crates/snipdeck-app/src/controller/dock_ctl.rs:482
+dock_place | crates/snipdeck-app/src/controller/dock_ctl.rs:502
+open_anchor_now | crates/snipdeck-app/src/controller/dock_ctl.rs:524
+frame_at | crates/snipdeck-app/src/controller/dock_ctl.rs:546
+dock_resync | crates/snipdeck-app/src/controller/dock_ctl.rs:592
+open_frame | crates/snipdeck-app/src/controller/dock_ctl.rs:601
+geometry_on | crates/snipdeck-app/src/controller/dock_ctl.rs:621
+find_monitor | crates/snipdeck-app/src/controller/dock_ctl.rs:632
+sizes_on | crates/snipdeck-app/src/controller/dock_ctl.rs:645
+dock_to | crates/snipdeck-app/src/controller/dock_ctl.rs:696
+set_dock_full_edge | crates/snipdeck-app/src/controller/dock_ctl.rs:770
+dragging | crates/snipdeck-app/src/controller/dock_ctl.rs:782
+shown_edge | crates/snipdeck-app/src/controller/dock_ctl.rs:788
+drag_ctx | crates/snipdeck-app/src/controller/dock_ctl.rs:800
+drag_begin | crates/snipdeck-app/src/controller/dock_ctl.rs:815
+drag_let_go | crates/snipdeck-app/src/controller/dock_ctl.rs:839
+drag_move | crates/snipdeck-app/src/controller/dock_ctl.rs:856
+drag_end | crates/snipdeck-app/src/controller/dock_ctl.rs:886
+undock_everywhere | crates/snipdeck-app/src/controller/dock_ctl.rs:997
+reset_panel_geometry | crates/snipdeck-app/src/controller/dock_ctl.rs:1019
+dock_target | crates/snipdeck-app/src/controller/dock_ctl.rs:1039
+dock_toggle | crates/snipdeck-app/src/controller/dock_ctl.rs:1052
+take_pending | crates/snipdeck-app/src/controller/dock_ctl.rs:1063
+at_edge | crates/snipdeck-app/src/controller/dock_ctl.rs:1070
 
 ### crates/snipdeck-app/src/controller/editor_ctl.rs
 
@@ -906,52 +912,52 @@ ItemTarget | crates/snipdeck-app/src/controller/editor_ctl.rs:69
 TagEntry | crates/snipdeck-app/src/controller/editor_ctl.rs:76
 Problems | crates/snipdeck-app/src/controller/editor_ctl.rs:85
 ItemEditorSlot | crates/snipdeck-app/src/controller/editor_ctl.rs:102
-Parked | crates/snipdeck-app/src/controller/editor_ctl.rs:163
-ParkedEditor | crates/snipdeck-app/src/controller/editor_ctl.rs:172
-pack_texts | crates/snipdeck-app/src/controller/editor_ctl.rs:182
-unpack_texts | crates/snipdeck-app/src/controller/editor_ctl.rs:190
-impl ItemEditorSlot | crates/snipdeck-app/src/controller/editor_ctl.rs:200
-sensitive | crates/snipdeck-app/src/controller/editor_ctl.rs:202
-trigger_code | crates/snipdeck-app/src/controller/editor_ctl.rs:208
-original_code | crates/snipdeck-app/src/controller/editor_ctl.rs:215
-draft_key | crates/snipdeck-app/src/controller/editor_ctl.rs:221
-is_new | crates/snipdeck-app/src/controller/editor_ctl.rs:228
-draft_of | crates/snipdeck-app/src/controller/editor_ctl.rs:233
-impl Controller<S, C, K, T> | crates/snipdeck-app/src/controller/editor_ctl.rs:258
-set_drafts | crates/snipdeck-app/src/controller/editor_ctl.rs:268
-set_key_provider | crates/snipdeck-app/src/controller/editor_ctl.rs:273
-set_editor_text_source | crates/snipdeck-app/src/controller/editor_ctl.rs:279
-set_file_picker | crates/snipdeck-app/src/controller/editor_ctl.rs:284
-set_link_opener | crates/snipdeck-app/src/controller/editor_ctl.rs:289
-file_picker | crates/snipdeck-app/src/controller/editor_ctl.rs:296
-unlock_library | crates/snipdeck-app/src/controller/editor_ctl.rs:306
-item_editor_view | crates/snipdeck-app/src/controller/editor_ctl.rs:328
-item_editor_preview | crates/snipdeck-app/src/controller/editor_ctl.rs:380
-item_editor_preview_look | crates/snipdeck-app/src/controller/editor_ctl.rs:399
-item_editor_set_trigger | crates/snipdeck-app/src/controller/editor_ctl.rs:410
-item_editor_set_trigger_end | crates/snipdeck-app/src/controller/editor_ctl.rs:419
-item_editor_set_trigger_case | crates/snipdeck-app/src/controller/editor_ctl.rs:427
-item_editor_trigger_notes | crates/snipdeck-app/src/controller/editor_ctl.rs:438
-trigger_notes | crates/snipdeck-app/src/controller/editor_ctl.rs:444
-item_editor_save_anyway | crates/snipdeck-app/src/controller/editor_ctl.rs:504
-item_editor_open_duplicate | crates/snipdeck-app/src/controller/editor_ctl.rs:513
-item_editor_edited | crates/snipdeck-app/src/controller/editor_ctl.rs:527
-park_sensitive_item_editor | crates/snipdeck-app/src/controller/editor_ctl.rs:545
-restore_parked_editor | crates/snipdeck-app/src/controller/editor_ctl.rs:583
-item_editor_tag_toggled | crates/snipdeck-app/src/controller/editor_ctl.rs:627
-item_editor_remove_formatting | crates/snipdeck-app/src/controller/editor_ctl.rs:644
-item_editor_tag_added | crates/snipdeck-app/src/controller/editor_ctl.rs:656
-item_editor_picked | crates/snipdeck-app/src/controller/editor_ctl.rs:666
-item_editor_autosave | crates/snipdeck-app/src/controller/editor_ctl.rs:695
-clear_draft | crates/snipdeck-app/src/controller/editor_ctl.rs:758
-item_editor_cancel | crates/snipdeck-app/src/controller/editor_ctl.rs:773
-item_editor_park | crates/snipdeck-app/src/controller/editor_ctl.rs:782
-item_editor_delete | crates/snipdeck-app/src/controller/editor_ctl.rs:793
-ResolvedTags | crates/snipdeck-app/src/controller/editor_ctl.rs:804
-preview_of | crates/snipdeck-app/src/controller/editor_ctl.rs:809
-build_formats | crates/snipdeck-app/src/controller/editor_ctl.rs:819
-save_failed_message | crates/snipdeck-app/src/controller/editor_ctl.rs:850
-open_failed | crates/snipdeck-app/src/controller/editor_ctl.rs:862
+Parked | crates/snipdeck-app/src/controller/editor_ctl.rs:168
+ParkedEditor | crates/snipdeck-app/src/controller/editor_ctl.rs:177
+pack_texts | crates/snipdeck-app/src/controller/editor_ctl.rs:187
+unpack_texts | crates/snipdeck-app/src/controller/editor_ctl.rs:195
+impl ItemEditorSlot | crates/snipdeck-app/src/controller/editor_ctl.rs:205
+sensitive | crates/snipdeck-app/src/controller/editor_ctl.rs:207
+trigger_code | crates/snipdeck-app/src/controller/editor_ctl.rs:213
+original_code | crates/snipdeck-app/src/controller/editor_ctl.rs:220
+draft_key | crates/snipdeck-app/src/controller/editor_ctl.rs:226
+is_new | crates/snipdeck-app/src/controller/editor_ctl.rs:233
+draft_of | crates/snipdeck-app/src/controller/editor_ctl.rs:238
+impl Controller<S, C, K, T> | crates/snipdeck-app/src/controller/editor_ctl.rs:263
+set_drafts | crates/snipdeck-app/src/controller/editor_ctl.rs:273
+set_key_provider | crates/snipdeck-app/src/controller/editor_ctl.rs:278
+set_editor_text_source | crates/snipdeck-app/src/controller/editor_ctl.rs:284
+set_file_picker | crates/snipdeck-app/src/controller/editor_ctl.rs:289
+set_link_opener | crates/snipdeck-app/src/controller/editor_ctl.rs:294
+file_picker | crates/snipdeck-app/src/controller/editor_ctl.rs:301
+unlock_library | crates/snipdeck-app/src/controller/editor_ctl.rs:311
+item_editor_view | crates/snipdeck-app/src/controller/editor_ctl.rs:333
+item_editor_preview | crates/snipdeck-app/src/controller/editor_ctl.rs:386
+item_editor_preview_look | crates/snipdeck-app/src/controller/editor_ctl.rs:405
+item_editor_set_trigger | crates/snipdeck-app/src/controller/editor_ctl.rs:416
+item_editor_set_trigger_end | crates/snipdeck-app/src/controller/editor_ctl.rs:425
+item_editor_set_trigger_case | crates/snipdeck-app/src/controller/editor_ctl.rs:433
+item_editor_trigger_notes | crates/snipdeck-app/src/controller/editor_ctl.rs:444
+trigger_notes | crates/snipdeck-app/src/controller/editor_ctl.rs:450
+item_editor_save_anyway | crates/snipdeck-app/src/controller/editor_ctl.rs:510
+item_editor_open_duplicate | crates/snipdeck-app/src/controller/editor_ctl.rs:519
+item_editor_edited | crates/snipdeck-app/src/controller/editor_ctl.rs:533
+park_sensitive_item_editor | crates/snipdeck-app/src/controller/editor_ctl.rs:551
+restore_parked_editor | crates/snipdeck-app/src/controller/editor_ctl.rs:589
+item_editor_tag_toggled | crates/snipdeck-app/src/controller/editor_ctl.rs:633
+item_editor_remove_formatting | crates/snipdeck-app/src/controller/editor_ctl.rs:650
+item_editor_tag_added | crates/snipdeck-app/src/controller/editor_ctl.rs:662
+item_editor_picked | crates/snipdeck-app/src/controller/editor_ctl.rs:672
+item_editor_autosave | crates/snipdeck-app/src/controller/editor_ctl.rs:701
+clear_draft | crates/snipdeck-app/src/controller/editor_ctl.rs:764
+item_editor_cancel | crates/snipdeck-app/src/controller/editor_ctl.rs:779
+item_editor_park | crates/snipdeck-app/src/controller/editor_ctl.rs:788
+item_editor_delete | crates/snipdeck-app/src/controller/editor_ctl.rs:799
+ResolvedTags | crates/snipdeck-app/src/controller/editor_ctl.rs:810
+preview_of | crates/snipdeck-app/src/controller/editor_ctl.rs:815
+build_formats | crates/snipdeck-app/src/controller/editor_ctl.rs:825
+save_failed_message | crates/snipdeck-app/src/controller/editor_ctl.rs:856
+open_failed | crates/snipdeck-app/src/controller/editor_ctl.rs:868
 
 ### crates/snipdeck-app/src/controller/editor_ctl/open.rs
 
@@ -960,49 +966,51 @@ item_editor_open | crates/snipdeck-app/src/controller/editor_ctl/open.rs:30
 open_new_item | crates/snipdeck-app/src/controller/editor_ctl/open.rs:36
 cursor_anchor | crates/snipdeck-app/src/controller/editor_ctl/open.rs:59
 open_new_item_with | crates/snipdeck-app/src/controller/editor_ctl/open.rs:81
-open_new_item_with_taken | crates/snipdeck-app/src/controller/editor_ctl/open.rs:137
-open_new_item_secret | crates/snipdeck-app/src/controller/editor_ctl/open.rs:154
-toggle_item_sensitive | crates/snipdeck-app/src/controller/editor_ctl/open.rs:183
-open_item_editor | crates/snipdeck-app/src/controller/editor_ctl/open.rs:200
-open_item_editor_on_new_tag | crates/snipdeck-app/src/controller/editor_ctl/open.rs:212
-open_item_editor_on_title | crates/snipdeck-app/src/controller/editor_ctl/open.rs:223
-picker_edit | crates/snipdeck-app/src/controller/editor_ctl/open.rs:233
-raise_item_editor | crates/snipdeck-app/src/controller/editor_ctl/open.rs:242
-new_item_list | crates/snipdeck-app/src/controller/editor_ctl/open.rs:255
-list_choices | crates/snipdeck-app/src/controller/editor_ctl/open.rs:273
-tag_entries | crates/snipdeck-app/src/controller/editor_ctl/open.rs:288
-new_slot | crates/snipdeck-app/src/controller/editor_ctl/open.rs:305
-existing_slot | crates/snipdeck-app/src/controller/editor_ctl/open.rs:363
-attachment_of | crates/snipdeck-app/src/controller/editor_ctl/open.rs:461
-install_item_editor | crates/snipdeck-app/src/controller/editor_ctl/open.rs:499
-restore_draft | crates/snipdeck-app/src/controller/editor_ctl/open.rs:509
-add_pending_tag | crates/snipdeck-app/src/controller/editor_ctl/open.rs:564
+open_learned_template | crates/snipdeck-app/src/controller/editor_ctl/open.rs:111
+open_text_in | crates/snipdeck-app/src/controller/editor_ctl/open.rs:138
+open_new_item_with_taken | crates/snipdeck-app/src/controller/editor_ctl/open.rs:184
+open_new_item_secret | crates/snipdeck-app/src/controller/editor_ctl/open.rs:201
+toggle_item_sensitive | crates/snipdeck-app/src/controller/editor_ctl/open.rs:230
+open_item_editor | crates/snipdeck-app/src/controller/editor_ctl/open.rs:247
+open_item_editor_on_new_tag | crates/snipdeck-app/src/controller/editor_ctl/open.rs:259
+open_item_editor_on_title | crates/snipdeck-app/src/controller/editor_ctl/open.rs:270
+picker_edit | crates/snipdeck-app/src/controller/editor_ctl/open.rs:280
+raise_item_editor | crates/snipdeck-app/src/controller/editor_ctl/open.rs:289
+new_item_list | crates/snipdeck-app/src/controller/editor_ctl/open.rs:302
+list_choices | crates/snipdeck-app/src/controller/editor_ctl/open.rs:320
+tag_entries | crates/snipdeck-app/src/controller/editor_ctl/open.rs:335
+new_slot | crates/snipdeck-app/src/controller/editor_ctl/open.rs:352
+existing_slot | crates/snipdeck-app/src/controller/editor_ctl/open.rs:412
+attachment_of | crates/snipdeck-app/src/controller/editor_ctl/open.rs:512
+install_item_editor | crates/snipdeck-app/src/controller/editor_ctl/open.rs:550
+restore_draft | crates/snipdeck-app/src/controller/editor_ctl/open.rs:560
+add_pending_tag | crates/snipdeck-app/src/controller/editor_ctl/open.rs:615
 
 ### crates/snipdeck-app/src/controller/editor_ctl/save.rs
 
 impl Controller<S, C, K, T> | crates/snipdeck-app/src/controller/editor_ctl/save.rs:27
 item_editor_save | crates/snipdeck-app/src/controller/editor_ctl/save.rs:39
-save_item | crates/snipdeck-app/src/controller/editor_ctl/save.rs:71
-save_failed | crates/snipdeck-app/src/controller/editor_ctl/save.rs:348
-resolve_tags | crates/snipdeck-app/src/controller/editor_ctl/save.rs:363
-ensure_key | crates/snipdeck-app/src/controller/editor_ctl/save.rs:395
-edit_step | crates/snipdeck-app/src/controller/editor_ctl/save.rs:424
-left_place | crates/snipdeck-app/src/controller/editor_ctl/save.rs:484
-with_place | crates/snipdeck-app/src/controller/editor_ctl/save.rs:501
-without_rich | crates/snipdeck-app/src/controller/editor_ctl/save.rs:529
-Fields | crates/snipdeck-app/src/controller/editor_ctl/save.rs:540
-impl Fields | crates/snipdeck-app/src/controller/editor_ctl/save.rs:550
-of | crates/snipdeck-app/src/controller/editor_ctl/save.rs:551
-merge_onto | crates/snipdeck-app/src/controller/editor_ctl/save.rs:565
-overlap_title | crates/snipdeck-app/src/controller/editor_ctl/save.rs:594
-tests | crates/snipdeck-app/src/controller/editor_ctl/save.rs:608
-item | crates/snipdeck-app/src/controller/editor_ctl/save.rs:612
-a_label_only_change_is_a_colour_step | crates/snipdeck-app/src/controller/editor_ctl/save.rs:623
-a_text_change_keeps_both_texts | crates/snipdeck-app/src/controller/editor_ctl/save.rs:633
-a_sensitive_or_unknown_text_edit_is_a_barrier_not_nothing | crates/snipdeck-app/src/controller/editor_ctl/save.rs:659
-only_the_fields_changed_since_opening_are_applied | crates/snipdeck-app/src/controller/editor_ctl/save.rs:675
-an_unticked_tag_is_removed_and_nothing_else_is_touched | crates/snipdeck-app/src/controller/editor_ctl/save.rs:700
-formats_without_rich_drop_html_and_rtf | crates/snipdeck-app/src/controller/editor_ctl/save.rs:715
+save_item | crates/snipdeck-app/src/controller/editor_ctl/save.rs:76
+save_failed | crates/snipdeck-app/src/controller/editor_ctl/save.rs:354
+resolve_tags | crates/snipdeck-app/src/controller/editor_ctl/save.rs:369
+ensure_key | crates/snipdeck-app/src/controller/editor_ctl/save.rs:401
+edit_step | crates/snipdeck-app/src/controller/editor_ctl/save.rs:430
+left_place | crates/snipdeck-app/src/controller/editor_ctl/save.rs:490
+with_place | crates/snipdeck-app/src/controller/editor_ctl/save.rs:507
+without_rich | crates/snipdeck-app/src/controller/editor_ctl/save.rs:535
+Fields | crates/snipdeck-app/src/controller/editor_ctl/save.rs:546
+impl Fields | crates/snipdeck-app/src/controller/editor_ctl/save.rs:556
+of | crates/snipdeck-app/src/controller/editor_ctl/save.rs:557
+merge_onto | crates/snipdeck-app/src/controller/editor_ctl/save.rs:571
+overlap_title | crates/snipdeck-app/src/controller/editor_ctl/save.rs:600
+tests | crates/snipdeck-app/src/controller/editor_ctl/save.rs:614
+item | crates/snipdeck-app/src/controller/editor_ctl/save.rs:618
+a_label_only_change_is_a_colour_step | crates/snipdeck-app/src/controller/editor_ctl/save.rs:629
+a_text_change_keeps_both_texts | crates/snipdeck-app/src/controller/editor_ctl/save.rs:639
+a_sensitive_or_unknown_text_edit_is_a_barrier_not_nothing | crates/snipdeck-app/src/controller/editor_ctl/save.rs:665
+only_the_fields_changed_since_opening_are_applied | crates/snipdeck-app/src/controller/editor_ctl/save.rs:681
+an_unticked_tag_is_removed_and_nothing_else_is_touched | crates/snipdeck-app/src/controller/editor_ctl/save.rs:706
+formats_without_rich_drop_html_and_rtf | crates/snipdeck-app/src/controller/editor_ctl/save.rs:721
 
 ### crates/snipdeck-app/src/controller/eyedrop_ctl.rs
 
@@ -1173,8 +1181,8 @@ Shared | crates/snipdeck-app/src/controller/item_menu.rs:8
 SharedRow | crates/snipdeck-app/src/controller/item_menu.rs:37
 SHARED | crates/snipdeck-app/src/controller/item_menu.rs:46
 MAIN_ONLY | crates/snipdeck-app/src/controller/item_menu.rs:98
-PANEL_ONLY | crates/snipdeck-app/src/controller/item_menu.rs:114
-shared_of | crates/snipdeck-app/src/controller/item_menu.rs:132
+PANEL_ONLY | crates/snipdeck-app/src/controller/item_menu.rs:118
+shared_of | crates/snipdeck-app/src/controller/item_menu.rs:136
 
 ### crates/snipdeck-app/src/controller/library.rs
 
@@ -1221,60 +1229,60 @@ duplicate_data_key | crates/snipdeck-app/src/controller/library.rs:272
 
 ### crates/snipdeck-app/src/controller/lock_ctl.rs
 
-backup_key | crates/snipdeck-app/src/controller/lock_ctl.rs:25
-hello_ctl | crates/snipdeck-app/src/controller/lock_ctl.rs:26
-MasterState | crates/snipdeck-app/src/controller/lock_ctl.rs:40
-MasterProblem | crates/snipdeck-app/src/controller/lock_ctl.rs:54
-impl From<NewProblem> for MasterProblem | crates/snipdeck-app/src/controller/lock_ctl.rs:84
-from | crates/snipdeck-app/src/controller/lock_ctl.rs:85
-Prompt | crates/snipdeck-app/src/controller/lock_ctl.rs:95
-LockState | crates/snipdeck-app/src/controller/lock_ctl.rs:107
-impl LockState | crates/snipdeck-app/src/controller/lock_ctl.rs:143
-panel_returns | crates/snipdeck-app/src/controller/lock_ctl.rs:145
-set_panel_returns | crates/snipdeck-app/src/controller/lock_ctl.rs:156
-new | crates/snipdeck-app/src/controller/lock_ctl.rs:162
-ring_on | crates/snipdeck-app/src/controller/lock_ctl.rs:182
-wrong_password_wait | crates/snipdeck-app/src/controller/lock_ctl.rs:192
-problem_of_crypto | crates/snipdeck-app/src/controller/lock_ctl.rs:200
-neutral | crates/snipdeck-app/src/controller/lock_ctl.rs:209
-impl Controller<S, C, K, T> | crates/snipdeck-app/src/controller/lock_ctl.rs:216
-set_kdf_params | crates/snipdeck-app/src/controller/lock_ctl.rs:225
-refresh_master | crates/snipdeck-app/src/controller/lock_ctl.rs:231
-master_password_state | crates/snipdeck-app/src/controller/lock_ctl.rs:258
-library_locked | crates/snipdeck-app/src/controller/lock_ctl.rs:272
-unlock_prompt_open | crates/snipdeck-app/src/controller/lock_ctl.rs:278
-note_activity | crates/snipdeck-app/src/controller/lock_ctl.rs:283
-reveal_allowed | crates/snipdeck-app/src/controller/lock_ctl.rs:289
-copy_blocked_by_lock | crates/snipdeck-app/src/controller/lock_ctl.rs:302
-request_unlock | crates/snipdeck-app/src/controller/lock_ctl.rs:320
-cancel_unlock | crates/snipdeck-app/src/controller/lock_ctl.rs:330
-master_busy | crates/snipdeck-app/src/controller/lock_ctl.rs:351
-master_current | crates/snipdeck-app/src/controller/lock_ctl.rs:359
-report_master_not_changed | crates/snipdeck-app/src/controller/lock_ctl.rs:364
-report_master_not_resealed | crates/snipdeck-app/src/controller/lock_ctl.rs:372
-invalidate_master | crates/snipdeck-app/src/controller/lock_ctl.rs:380
-start | crates/snipdeck-app/src/controller/lock_ctl.rs:386
-begin_unlock_with_password | crates/snipdeck-app/src/controller/lock_ctl.rs:399
-begin_set_master_password | crates/snipdeck-app/src/controller/lock_ctl.rs:430
-begin_change_master_password | crates/snipdeck-app/src/controller/lock_ctl.rs:471
-begin_remove_master_password | crates/snipdeck-app/src/controller/lock_ctl.rs:499
-finish_master | crates/snipdeck-app/src/controller/lock_ctl.rs:524
-finish_unlock | crates/snipdeck-app/src/controller/lock_ctl.rs:619
-complete_unlock | crates/snipdeck-app/src/controller/lock_ctl.rs:647
-check_idle | crates/snipdeck-app/src/controller/lock_ctl.rs:671
-refuse_while_archiving | crates/snipdeck-app/src/controller/lock_ctl.rs:680
-check_idle_for_change | crates/snipdeck-app/src/controller/lock_ctl.rs:693
-check_not_waiting | crates/snipdeck-app/src/controller/lock_ctl.rs:702
-note_wrong_password | crates/snipdeck-app/src/controller/lock_ctl.rs:709
-provider | crates/snipdeck-app/src/controller/lock_ctl.rs:720
-stored_record | crates/snipdeck-app/src/controller/lock_ctl.rs:727
-check_can_change | crates/snipdeck-app/src/controller/lock_ctl.rs:735
-search_ready | crates/snipdeck-app/src/controller/lock_ctl.rs:749
-warm_search | crates/snipdeck-app/src/controller/lock_ctl.rs:754
-idle_lock | crates/snipdeck-app/src/controller/lock_ctl.rs:762
-idle_lock_wait | crates/snipdeck-app/src/controller/lock_ctl.rs:769
-lock_if_idle | crates/snipdeck-app/src/controller/lock_ctl.rs:782
-lock_now | crates/snipdeck-app/src/controller/lock_ctl.rs:795
+backup_key | crates/snipdeck-app/src/controller/lock_ctl.rs:26
+hello_ctl | crates/snipdeck-app/src/controller/lock_ctl.rs:27
+MasterState | crates/snipdeck-app/src/controller/lock_ctl.rs:41
+MasterProblem | crates/snipdeck-app/src/controller/lock_ctl.rs:55
+re_seal_problem | crates/snipdeck-app/src/controller/lock_ctl.rs:89
+impl From<NewProblem> for MasterProblem | crates/snipdeck-app/src/controller/lock_ctl.rs:96
+from | crates/snipdeck-app/src/controller/lock_ctl.rs:97
+Prompt | crates/snipdeck-app/src/controller/lock_ctl.rs:107
+LockState | crates/snipdeck-app/src/controller/lock_ctl.rs:119
+impl LockState | crates/snipdeck-app/src/controller/lock_ctl.rs:155
+panel_returns | crates/snipdeck-app/src/controller/lock_ctl.rs:157
+set_panel_returns | crates/snipdeck-app/src/controller/lock_ctl.rs:168
+new | crates/snipdeck-app/src/controller/lock_ctl.rs:174
+ring_on | crates/snipdeck-app/src/controller/lock_ctl.rs:194
+wrong_password_wait | crates/snipdeck-app/src/controller/lock_ctl.rs:204
+problem_of_crypto | crates/snipdeck-app/src/controller/lock_ctl.rs:212
+neutral | crates/snipdeck-app/src/controller/lock_ctl.rs:221
+impl Controller<S, C, K, T> | crates/snipdeck-app/src/controller/lock_ctl.rs:228
+set_kdf_params | crates/snipdeck-app/src/controller/lock_ctl.rs:237
+refresh_master | crates/snipdeck-app/src/controller/lock_ctl.rs:243
+master_password_state | crates/snipdeck-app/src/controller/lock_ctl.rs:270
+library_locked | crates/snipdeck-app/src/controller/lock_ctl.rs:284
+unlock_prompt_open | crates/snipdeck-app/src/controller/lock_ctl.rs:290
+note_activity | crates/snipdeck-app/src/controller/lock_ctl.rs:295
+reveal_allowed | crates/snipdeck-app/src/controller/lock_ctl.rs:301
+copy_blocked_by_lock | crates/snipdeck-app/src/controller/lock_ctl.rs:314
+request_unlock | crates/snipdeck-app/src/controller/lock_ctl.rs:332
+cancel_unlock | crates/snipdeck-app/src/controller/lock_ctl.rs:342
+master_busy | crates/snipdeck-app/src/controller/lock_ctl.rs:363
+master_current | crates/snipdeck-app/src/controller/lock_ctl.rs:371
+report_master_failed | crates/snipdeck-app/src/controller/lock_ctl.rs:377
+invalidate_master | crates/snipdeck-app/src/controller/lock_ctl.rs:390
+start | crates/snipdeck-app/src/controller/lock_ctl.rs:396
+begin_unlock_with_password | crates/snipdeck-app/src/controller/lock_ctl.rs:409
+begin_set_master_password | crates/snipdeck-app/src/controller/lock_ctl.rs:440
+begin_change_master_password | crates/snipdeck-app/src/controller/lock_ctl.rs:481
+begin_remove_master_password | crates/snipdeck-app/src/controller/lock_ctl.rs:509
+finish_master | crates/snipdeck-app/src/controller/lock_ctl.rs:534
+finish_unlock | crates/snipdeck-app/src/controller/lock_ctl.rs:629
+complete_unlock | crates/snipdeck-app/src/controller/lock_ctl.rs:657
+check_idle | crates/snipdeck-app/src/controller/lock_ctl.rs:681
+refuse_while_archiving | crates/snipdeck-app/src/controller/lock_ctl.rs:690
+check_idle_for_change | crates/snipdeck-app/src/controller/lock_ctl.rs:703
+check_not_waiting | crates/snipdeck-app/src/controller/lock_ctl.rs:712
+note_wrong_password | crates/snipdeck-app/src/controller/lock_ctl.rs:719
+provider | crates/snipdeck-app/src/controller/lock_ctl.rs:730
+stored_record | crates/snipdeck-app/src/controller/lock_ctl.rs:737
+check_can_change | crates/snipdeck-app/src/controller/lock_ctl.rs:745
+search_ready | crates/snipdeck-app/src/controller/lock_ctl.rs:759
+warm_search | crates/snipdeck-app/src/controller/lock_ctl.rs:764
+idle_lock | crates/snipdeck-app/src/controller/lock_ctl.rs:772
+idle_lock_wait | crates/snipdeck-app/src/controller/lock_ctl.rs:779
+lock_if_idle | crates/snipdeck-app/src/controller/lock_ctl.rs:792
+lock_now | crates/snipdeck-app/src/controller/lock_ctl.rs:805
 
 ### crates/snipdeck-app/src/controller/lock_ctl/backup_key.rs
 
@@ -1353,18 +1361,18 @@ list_manager | crates/snipdeck-app/src/controller/main_ctl.rs:33
 lists | crates/snipdeck-app/src/controller/main_ctl.rs:34
 TagRenameError | crates/snipdeck-app/src/controller/main_ctl.rs:38
 MainAction | crates/snipdeck-app/src/controller/main_ctl.rs:50
-BoardMenuEntry | crates/snipdeck-app/src/controller/main_ctl.rs:83
-FilterChip | crates/snipdeck-app/src/controller/main_ctl.rs:115
-TagChoice | crates/snipdeck-app/src/controller/main_ctl.rs:124
-NestChoice | crates/snipdeck-app/src/controller/main_ctl.rs:137
-MainScreen | crates/snipdeck-app/src/controller/main_ctl.rs:152
-EditorTarget | crates/snipdeck-app/src/controller/main_ctl.rs:285
-Opened | crates/snipdeck-app/src/controller/main_ctl.rs:293
-EditorSlot | crates/snipdeck-app/src/controller/main_ctl.rs:302
-impl Controller<S, C, K, T> | crates/snipdeck-app/src/controller/main_ctl.rs:307
-reveal_sensitive | crates/snipdeck-app/src/controller/main_ctl.rs:317
-main_screen | crates/snipdeck-app/src/controller/main_ctl.rs:329
-main_reveal_item | crates/snipdeck-app/src/controller/main_ctl.rs:432
+BoardMenuEntry | crates/snipdeck-app/src/controller/main_ctl.rs:85
+FilterChip | crates/snipdeck-app/src/controller/main_ctl.rs:117
+TagChoice | crates/snipdeck-app/src/controller/main_ctl.rs:126
+NestChoice | crates/snipdeck-app/src/controller/main_ctl.rs:139
+MainScreen | crates/snipdeck-app/src/controller/main_ctl.rs:154
+EditorTarget | crates/snipdeck-app/src/controller/main_ctl.rs:287
+Opened | crates/snipdeck-app/src/controller/main_ctl.rs:295
+EditorSlot | crates/snipdeck-app/src/controller/main_ctl.rs:304
+impl Controller<S, C, K, T> | crates/snipdeck-app/src/controller/main_ctl.rs:309
+reveal_sensitive | crates/snipdeck-app/src/controller/main_ctl.rs:319
+main_screen | crates/snipdeck-app/src/controller/main_ctl.rs:331
+main_reveal_item | crates/snipdeck-app/src/controller/main_ctl.rs:434
 main_fresh | crates/snipdeck-app/src/controller/main_ctl.rs:446
 filter_chips | crates/snipdeck-app/src/controller/main_ctl.rs:455
 filter_tag_choices | crates/snipdeck-app/src/controller/main_ctl.rs:476
@@ -1459,40 +1467,42 @@ main_editor_edited | crates/snipdeck-app/src/controller/main_ctl/editors.rs:543
 
 ### crates/snipdeck-app/src/controller/main_ctl/items.rs
 
-impl Controller<S, C, K, T> | crates/snipdeck-app/src/controller/main_ctl/items.rs:20
-main_action | crates/snipdeck-app/src/controller/main_ctl/items.rs:30
-main_paste_as | crates/snipdeck-app/src/controller/main_ctl/items.rs:84
-main_copy_selection | crates/snipdeck-app/src/controller/main_ctl/items.rs:97
-open_link | crates/snipdeck-app/src/controller/main_ctl/items.rs:116
-pin | crates/snipdeck-app/src/controller/main_ctl/items.rs:139
-duplicate | crates/snipdeck-app/src/controller/main_ctl/items.rs:172
-trash_items | crates/snipdeck-app/src/controller/main_ctl/items.rs:225
-trash_items_with | crates/snipdeck-app/src/controller/main_ctl/items.rs:230
-restore | crates/snipdeck-app/src/controller/main_ctl/items.rs:265
-restored_message | crates/snipdeck-app/src/controller/main_ctl/items.rs:350
-delete_forever | crates/snipdeck-app/src/controller/main_ctl/items.rs:390
-purge_entries | crates/snipdeck-app/src/controller/main_ctl/items.rs:397
-finish | crates/snipdeck-app/src/controller/main_ctl/items.rs:430
-main_move_to | crates/snipdeck-app/src/controller/main_ctl/items.rs:447
-main_toggle_tag | crates/snipdeck-app/src/controller/main_ctl/items.rs:532
-main_drop_on_trash | crates/snipdeck-app/src/controller/main_ctl/items.rs:552
-main_drop_on_tag | crates/snipdeck-app/src/controller/main_ctl/items.rs:563
-tag_items | crates/snipdeck-app/src/controller/main_ctl/items.rs:577
-main_window_closed | crates/snipdeck-app/src/controller/main_ctl/items.rs:620
-main_rename_tag | crates/snipdeck-app/src/controller/main_ctl/items.rs:633
-main_new_tag | crates/snipdeck-app/src/controller/main_ctl/items.rs:676
-main_new_tag_with | crates/snipdeck-app/src/controller/main_ctl/items.rs:688
-main_new_tag_for_chooser | crates/snipdeck-app/src/controller/main_ctl/items.rs:728
-main_set_tag_colour | crates/snipdeck-app/src/controller/main_ctl/items.rs:745
-main_nest_tag | crates/snipdeck-app/src/controller/main_ctl/items.rs:779
-main_merge_tag | crates/snipdeck-app/src/controller/main_ctl/items.rs:829
-main_delete_tag | crates/snipdeck-app/src/controller/main_ctl/items.rs:917
-stored_tag | crates/snipdeck-app/src/controller/main_ctl/items.rs:950
-main_undo | crates/snipdeck-app/src/controller/main_ctl/items.rs:957
-main_empty_trash | crates/snipdeck-app/src/controller/main_ctl/items.rs:1002
-purge_expired_trash | crates/snipdeck-app/src/controller/main_ctl/items.rs:1025
-trash_cutoff | crates/snipdeck-app/src/controller/main_ctl/items.rs:1037
-lift_children | crates/snipdeck-app/src/controller/main_ctl/items.rs:1045
+impl Controller<S, C, K, T> | crates/snipdeck-app/src/controller/main_ctl/items.rs:25
+main_action | crates/snipdeck-app/src/controller/main_ctl/items.rs:35
+main_paste_as | crates/snipdeck-app/src/controller/main_ctl/items.rs:90
+main_copy_selection | crates/snipdeck-app/src/controller/main_ctl/items.rs:103
+open_link | crates/snipdeck-app/src/controller/main_ctl/items.rs:122
+pin | crates/snipdeck-app/src/controller/main_ctl/items.rs:145
+duplicate | crates/snipdeck-app/src/controller/main_ctl/items.rs:178
+make_template | crates/snipdeck-app/src/controller/main_ctl/items.rs:235
+texts_of | crates/snipdeck-app/src/controller/main_ctl/items.rs:273
+trash_items | crates/snipdeck-app/src/controller/main_ctl/items.rs:314
+trash_items_with | crates/snipdeck-app/src/controller/main_ctl/items.rs:319
+restore | crates/snipdeck-app/src/controller/main_ctl/items.rs:354
+restored_message | crates/snipdeck-app/src/controller/main_ctl/items.rs:439
+delete_forever | crates/snipdeck-app/src/controller/main_ctl/items.rs:479
+purge_entries | crates/snipdeck-app/src/controller/main_ctl/items.rs:486
+finish | crates/snipdeck-app/src/controller/main_ctl/items.rs:519
+main_move_to | crates/snipdeck-app/src/controller/main_ctl/items.rs:536
+main_toggle_tag | crates/snipdeck-app/src/controller/main_ctl/items.rs:621
+main_drop_on_trash | crates/snipdeck-app/src/controller/main_ctl/items.rs:641
+main_drop_on_tag | crates/snipdeck-app/src/controller/main_ctl/items.rs:652
+tag_items | crates/snipdeck-app/src/controller/main_ctl/items.rs:666
+main_window_closed | crates/snipdeck-app/src/controller/main_ctl/items.rs:709
+main_rename_tag | crates/snipdeck-app/src/controller/main_ctl/items.rs:722
+main_new_tag | crates/snipdeck-app/src/controller/main_ctl/items.rs:765
+main_new_tag_with | crates/snipdeck-app/src/controller/main_ctl/items.rs:777
+main_new_tag_for_chooser | crates/snipdeck-app/src/controller/main_ctl/items.rs:817
+main_set_tag_colour | crates/snipdeck-app/src/controller/main_ctl/items.rs:834
+main_nest_tag | crates/snipdeck-app/src/controller/main_ctl/items.rs:868
+main_merge_tag | crates/snipdeck-app/src/controller/main_ctl/items.rs:918
+main_delete_tag | crates/snipdeck-app/src/controller/main_ctl/items.rs:1006
+stored_tag | crates/snipdeck-app/src/controller/main_ctl/items.rs:1039
+main_undo | crates/snipdeck-app/src/controller/main_ctl/items.rs:1046
+main_empty_trash | crates/snipdeck-app/src/controller/main_ctl/items.rs:1091
+purge_expired_trash | crates/snipdeck-app/src/controller/main_ctl/items.rs:1114
+trash_cutoff | crates/snipdeck-app/src/controller/main_ctl/items.rs:1126
+lift_children | crates/snipdeck-app/src/controller/main_ctl/items.rs:1134
 
 ### crates/snipdeck-app/src/controller/main_ctl/list_manager.rs
 
@@ -1608,10 +1618,10 @@ end_frame_mode | crates/snipdeck-app/src/controller/panel.rs:971
 frame_changed | crates/snipdeck-app/src/controller/panel.rs:987
 frame_moved | crates/snipdeck-app/src/controller/panel.rs:995
 remember_frame | crates/snipdeck-app/src/controller/panel.rs:999
-placement | crates/snipdeck-app/src/controller/panel.rs:1096
-restore_anchor | crates/snipdeck-app/src/controller/panel.rs:1114
-restore_frame | crates/snipdeck-app/src/controller/panel.rs:1153
-restore_on | crates/snipdeck-app/src/controller/panel.rs:1161
+placement | crates/snipdeck-app/src/controller/panel.rs:1114
+restore_anchor | crates/snipdeck-app/src/controller/panel.rs:1137
+restore_frame | crates/snipdeck-app/src/controller/panel.rs:1176
+restore_on | crates/snipdeck-app/src/controller/panel.rs:1184
 
 ### crates/snipdeck-app/src/controller/panel_ctl.rs
 
@@ -1661,12 +1671,12 @@ panel_board_menu_entries | crates/snipdeck-app/src/controller/panel_ctl.rs:573
 choose_board | crates/snipdeck-app/src/controller/panel_ctl.rs:594
 add_list | crates/snipdeck-app/src/controller/panel_ctl.rs:622
 refresh_panel | crates/snipdeck-app/src/controller/panel_ctl.rs:639
-refresh_or_notice | crates/snipdeck-app/src/controller/panel_ctl.rs:660
-refresh_logged | crates/snipdeck-app/src/controller/panel_ctl.rs:676
-switch_board | crates/snipdeck-app/src/controller/panel_ctl.rs:682
-ClickKind | crates/snipdeck-app/src/controller/panel_ctl.rs:693
-ClickAction | crates/snipdeck-app/src/controller/panel_ctl.rs:706
-click_action | crates/snipdeck-app/src/controller/panel_ctl.rs:719
+refresh_or_notice | crates/snipdeck-app/src/controller/panel_ctl.rs:661
+refresh_logged | crates/snipdeck-app/src/controller/panel_ctl.rs:677
+switch_board | crates/snipdeck-app/src/controller/panel_ctl.rs:683
+ClickKind | crates/snipdeck-app/src/controller/panel_ctl.rs:694
+ClickAction | crates/snipdeck-app/src/controller/panel_ctl.rs:707
+click_action | crates/snipdeck-app/src/controller/panel_ctl.rs:720
 
 ### crates/snipdeck-app/src/controller/panel_select.rs
 
@@ -1866,37 +1876,39 @@ explorer_save | crates/snipdeck-app/src/controller/tests.rs:45
 group_nesting | crates/snipdeck-app/src/controller/tests.rs:46
 hints | crates/snipdeck-app/src/controller/tests.rs:47
 item_menu_parity | crates/snipdeck-app/src/controller/tests.rs:48
-look_settings | crates/snipdeck-app/src/controller/tests.rs:49
-main_groups | crates/snipdeck-app/src/controller/tests.rs:50
-menus_frame | crates/snipdeck-app/src/controller/tests.rs:51
-onboarding | crates/snipdeck-app/src/controller/tests.rs:52
-palette | crates/snipdeck-app/src/controller/tests.rs:53
-panel_select | crates/snipdeck-app/src/controller/tests.rs:54
-perf | crates/snipdeck-app/src/controller/tests.rs:55
-picker | crates/snipdeck-app/src/controller/tests.rs:56
-predictable | crates/snipdeck-app/src/controller/tests.rs:57
-recent | crates/snipdeck-app/src/controller/tests.rs:58
-screen_clip | crates/snipdeck-app/src/controller/tests.rs:59
-shortcut_tips | crates/snipdeck-app/src/controller/tests.rs:60
-symbols | crates/snipdeck-app/src/controller/tests.rs:61
-toasts | crates/snipdeck-app/src/controller/tests.rs:62
-toggle_spam | crates/snipdeck-app/src/controller/tests.rs:63
-tray | crates/snipdeck-app/src/controller/tests.rs:64
-undo_order | crates/snipdeck-app/src/controller/tests.rs:65
-use_paste | crates/snipdeck-app/src/controller/tests.rs:66
-viewer_lock | crates/snipdeck-app/src/controller/tests.rs:67
-Ctl | crates/snipdeck-app/src/controller/tests.rs:69
-at | crates/snipdeck-app/src/controller/tests.rs:71
-outlook | crates/snipdeck-app/src/controller/tests.rs:75
-World | crates/snipdeck-app/src/controller/tests.rs:85
-add | crates/snipdeck-app/src/controller/tests.rs:93
-Opts | crates/snipdeck-app/src/controller/tests.rs:111
-impl Default for Opts | crates/snipdeck-app/src/controller/tests.rs:122
-default | crates/snipdeck-app/src/controller/tests.rs:123
-world_with | crates/snipdeck-app/src/controller/tests.rs:139
-build | crates/snipdeck-app/src/controller/tests.rs:147
-world | crates/snipdeck-app/src/controller/tests.rs:222
-uses | crates/snipdeck-app/src/controller/tests.rs:232
+last_answers | crates/snipdeck-app/src/controller/tests.rs:49
+learned_template | crates/snipdeck-app/src/controller/tests.rs:50
+look_settings | crates/snipdeck-app/src/controller/tests.rs:51
+main_groups | crates/snipdeck-app/src/controller/tests.rs:52
+menus_frame | crates/snipdeck-app/src/controller/tests.rs:53
+onboarding | crates/snipdeck-app/src/controller/tests.rs:54
+palette | crates/snipdeck-app/src/controller/tests.rs:55
+panel_select | crates/snipdeck-app/src/controller/tests.rs:56
+perf | crates/snipdeck-app/src/controller/tests.rs:57
+picker | crates/snipdeck-app/src/controller/tests.rs:58
+predictable | crates/snipdeck-app/src/controller/tests.rs:59
+recent | crates/snipdeck-app/src/controller/tests.rs:60
+screen_clip | crates/snipdeck-app/src/controller/tests.rs:61
+shortcut_tips | crates/snipdeck-app/src/controller/tests.rs:62
+symbols | crates/snipdeck-app/src/controller/tests.rs:63
+toasts | crates/snipdeck-app/src/controller/tests.rs:64
+toggle_spam | crates/snipdeck-app/src/controller/tests.rs:65
+tray | crates/snipdeck-app/src/controller/tests.rs:66
+undo_order | crates/snipdeck-app/src/controller/tests.rs:67
+use_paste | crates/snipdeck-app/src/controller/tests.rs:68
+viewer_lock | crates/snipdeck-app/src/controller/tests.rs:69
+Ctl | crates/snipdeck-app/src/controller/tests.rs:71
+at | crates/snipdeck-app/src/controller/tests.rs:73
+outlook | crates/snipdeck-app/src/controller/tests.rs:77
+World | crates/snipdeck-app/src/controller/tests.rs:87
+add | crates/snipdeck-app/src/controller/tests.rs:95
+Opts | crates/snipdeck-app/src/controller/tests.rs:113
+impl Default for Opts | crates/snipdeck-app/src/controller/tests.rs:124
+default | crates/snipdeck-app/src/controller/tests.rs:125
+world_with | crates/snipdeck-app/src/controller/tests.rs:141
+build | crates/snipdeck-app/src/controller/tests.rs:149
+world | crates/snipdeck-app/src/controller/tests.rs:224
+uses | crates/snipdeck-app/src/controller/tests.rs:234
 
 ### crates/snipdeck-app/src/controller/toast_ctl.rs
 
@@ -1905,31 +1917,31 @@ impl Controller<S, C, K, T> | crates/snipdeck-app/src/controller/toast_ctl.rs:23
 refuse_pasted_image | crates/snipdeck-app/src/controller/toast_ctl.rs:35
 show_toast | crates/snipdeck-app/src/controller/toast_ctl.rs:52
 name_pause | crates/snipdeck-app/src/controller/toast_ctl.rs:64
-show_toast_now | crates/snipdeck-app/src/controller/toast_ctl.rs:79
-with_outside | crates/snipdeck-app/src/controller/toast_ctl.rs:86
-show_toast_from | crates/snipdeck-app/src/controller/toast_ctl.rs:93
-queue_toast | crates/snipdeck-app/src/controller/toast_ctl.rs:129
-teach_shortcut | crates/snipdeck-app/src/controller/toast_ctl.rs:149
-shortcut_state | crates/snipdeck-app/src/controller/toast_ctl.rs:166
-stack_next_clicked | crates/snipdeck-app/src/controller/toast_ctl.rs:184
-stack_back_clicked | crates/snipdeck-app/src/controller/toast_ctl.rs:196
-stack_restart_clicked | crates/snipdeck-app/src/controller/toast_ctl.rs:202
-quick_capture_clicked | crates/snipdeck-app/src/controller/toast_ctl.rs:208
-show_next_queued | crates/snipdeck-app/src/controller/toast_ctl.rs:216
-recent_toasts | crates/snipdeck-app/src/controller/toast_ctl.rs:225
-announce_placed | crates/snipdeck-app/src/controller/toast_ctl.rs:236
-show_undo_toast | crates/snipdeck-app/src/controller/toast_ctl.rs:252
-show_saved_toast | crates/snipdeck-app/src/controller/toast_ctl.rs:264
-show_saved_toast_made | crates/snipdeck-app/src/controller/toast_ctl.rs:270
-toast_dismiss | crates/snipdeck-app/src/controller/toast_ctl.rs:286
-clear_toast | crates/snipdeck-app/src/controller/toast_ctl.rs:294
-toast_edit | crates/snipdeck-app/src/controller/toast_ctl.rs:309
-toast_action | crates/snipdeck-app/src/controller/toast_ctl.rs:332
-claim_toast_timer | crates/snipdeck-app/src/controller/toast_ctl.rs:387
-report_hotkey_problems | crates/snipdeck-app/src/controller/toast_ctl.rs:401
-toast_tick | crates/snipdeck-app/src/controller/toast_ctl.rs:437
-toast_hover | crates/snipdeck-app/src/controller/toast_ctl.rs:503
-report_maintenance | crates/snipdeck-app/src/controller/toast_ctl.rs:511
+show_toast_now | crates/snipdeck-app/src/controller/toast_ctl.rs:83
+with_outside | crates/snipdeck-app/src/controller/toast_ctl.rs:90
+show_toast_from | crates/snipdeck-app/src/controller/toast_ctl.rs:97
+queue_toast | crates/snipdeck-app/src/controller/toast_ctl.rs:133
+teach_shortcut | crates/snipdeck-app/src/controller/toast_ctl.rs:153
+shortcut_state | crates/snipdeck-app/src/controller/toast_ctl.rs:170
+stack_next_clicked | crates/snipdeck-app/src/controller/toast_ctl.rs:188
+stack_back_clicked | crates/snipdeck-app/src/controller/toast_ctl.rs:200
+stack_restart_clicked | crates/snipdeck-app/src/controller/toast_ctl.rs:206
+quick_capture_clicked | crates/snipdeck-app/src/controller/toast_ctl.rs:212
+show_next_queued | crates/snipdeck-app/src/controller/toast_ctl.rs:220
+recent_toasts | crates/snipdeck-app/src/controller/toast_ctl.rs:229
+announce_placed | crates/snipdeck-app/src/controller/toast_ctl.rs:240
+show_undo_toast | crates/snipdeck-app/src/controller/toast_ctl.rs:256
+show_saved_toast | crates/snipdeck-app/src/controller/toast_ctl.rs:268
+show_saved_toast_made | crates/snipdeck-app/src/controller/toast_ctl.rs:274
+toast_dismiss | crates/snipdeck-app/src/controller/toast_ctl.rs:290
+clear_toast | crates/snipdeck-app/src/controller/toast_ctl.rs:298
+toast_edit | crates/snipdeck-app/src/controller/toast_ctl.rs:313
+toast_action | crates/snipdeck-app/src/controller/toast_ctl.rs:336
+claim_toast_timer | crates/snipdeck-app/src/controller/toast_ctl.rs:391
+report_hotkey_problems | crates/snipdeck-app/src/controller/toast_ctl.rs:405
+toast_tick | crates/snipdeck-app/src/controller/toast_ctl.rs:441
+toast_hover | crates/snipdeck-app/src/controller/toast_ctl.rs:507
+report_maintenance | crates/snipdeck-app/src/controller/toast_ctl.rs:515
 
 ### crates/snipdeck-app/src/controller/trigger_ctl.rs
 
@@ -1938,36 +1950,38 @@ UNDO_WINDOW_SECS | crates/snipdeck-app/src/controller/trigger_ctl.rs:40
 TypedOutcome | crates/snipdeck-app/src/controller/trigger_ctl.rs:44
 SkipReason | crates/snipdeck-app/src/controller/trigger_ctl.rs:55
 impl SkipReason | crates/snipdeck-app/src/controller/trigger_ctl.rs:76
-sentence | crates/snipdeck-app/src/controller/trigger_ctl.rs:79
-HintOutcome | crates/snipdeck-app/src/controller/trigger_ctl.rs:114
-impl Controller<S, C, K, T> | crates/snipdeck-app/src/controller/trigger_ctl.rs:126
-expandable_triggers | crates/snipdeck-app/src/controller/trigger_ctl.rs:136
-trigger_matcher | crates/snipdeck-app/src/controller/trigger_ctl.rs:156
-set_typing | crates/snipdeck-app/src/controller/trigger_ctl.rs:166
-typing_wanted | crates/snipdeck-app/src/controller/trigger_ctl.rs:173
-suggest_candidates | crates/snipdeck-app/src/controller/trigger_ctl.rs:179
-hint_is_stale | crates/snipdeck-app/src/controller/trigger_ctl.rs:199
-accept_hinted | crates/snipdeck-app/src/controller/trigger_ctl.rs:207
-hint_up | crates/snipdeck-app/src/controller/trigger_ctl.rs:224
-hint_down | crates/snipdeck-app/src/controller/trigger_ctl.rs:231
-sync_typing | crates/snipdeck-app/src/controller/trigger_ctl.rs:240
-typed_allowed | crates/snipdeck-app/src/controller/trigger_ctl.rs:283
-last_skipped_trigger | crates/snipdeck-app/src/controller/trigger_ctl.rs:313
-expand_typed | crates/snipdeck-app/src/controller/trigger_ctl.rs:320
-accept_suggested | crates/snipdeck-app/src/controller/trigger_ctl.rs:333
-insert_typed | crates/snipdeck-app/src/controller/trigger_ctl.rs:337
-undo_expansion | crates/snipdeck-app/src/controller/trigger_ctl.rs:410
-suggest_typed | crates/snipdeck-app/src/controller/trigger_ctl.rs:461
+code | crates/snipdeck-app/src/controller/trigger_ctl.rs:92
+sentence | crates/snipdeck-app/src/controller/trigger_ctl.rs:98
+HintOutcome | crates/snipdeck-app/src/controller/trigger_ctl.rs:133
+impl Controller<S, C, K, T> | crates/snipdeck-app/src/controller/trigger_ctl.rs:145
+expandable_triggers | crates/snipdeck-app/src/controller/trigger_ctl.rs:155
+trigger_matcher | crates/snipdeck-app/src/controller/trigger_ctl.rs:175
+set_typing | crates/snipdeck-app/src/controller/trigger_ctl.rs:185
+session_resumed | crates/snipdeck-app/src/controller/trigger_ctl.rs:191
+typing_wanted | crates/snipdeck-app/src/controller/trigger_ctl.rs:199
+suggest_candidates | crates/snipdeck-app/src/controller/trigger_ctl.rs:205
+hint_is_stale | crates/snipdeck-app/src/controller/trigger_ctl.rs:225
+accept_hinted | crates/snipdeck-app/src/controller/trigger_ctl.rs:233
+hint_up | crates/snipdeck-app/src/controller/trigger_ctl.rs:257
+hint_down | crates/snipdeck-app/src/controller/trigger_ctl.rs:264
+sync_typing | crates/snipdeck-app/src/controller/trigger_ctl.rs:273
+typed_allowed | crates/snipdeck-app/src/controller/trigger_ctl.rs:316
+last_skipped_trigger | crates/snipdeck-app/src/controller/trigger_ctl.rs:346
+expand_typed | crates/snipdeck-app/src/controller/trigger_ctl.rs:353
+accept_suggested | crates/snipdeck-app/src/controller/trigger_ctl.rs:366
+insert_typed | crates/snipdeck-app/src/controller/trigger_ctl.rs:370
+undo_expansion | crates/snipdeck-app/src/controller/trigger_ctl.rs:443
+suggest_typed | crates/snipdeck-app/src/controller/trigger_ctl.rs:494
 
 ### crates/snipdeck-app/src/controller/use_ctl.rs
 
 Erasing | crates/snipdeck-app/src/controller/use_ctl.rs:36
 QueuedUse | crates/snipdeck-app/src/controller/use_ctl.rs:52
 PendingPaste | crates/snipdeck-app/src/controller/use_ctl.rs:61
-impl Controller<S, C, K, T> | crates/snipdeck-app/src/controller/use_ctl.rs:74
-use_item | crates/snipdeck-app/src/controller/use_ctl.rs:85
-use_item_as | crates/snipdeck-app/src/controller/use_ctl.rs:91
-open_picker | crates/snipdeck-app/src/controller/use_ctl.rs:100
+impl Controller<S, C, K, T> | crates/snipdeck-app/src/controller/use_ctl.rs:73
+use_item | crates/snipdeck-app/src/controller/use_ctl.rs:84
+use_item_as | crates/snipdeck-app/src/controller/use_ctl.rs:90
+open_picker | crates/snipdeck-app/src/controller/use_ctl.rs:99
 refresh_picker | crates/snipdeck-app/src/controller/use_ctl.rs:128
 picker_pin | crates/snipdeck-app/src/controller/use_ctl.rs:147
 picker_duplicate | crates/snipdeck-app/src/controller/use_ctl.rs:157
@@ -1989,77 +2003,83 @@ picker_take | crates/snipdeck-app/src/controller/use_ctl.rs:338
 target_caret | crates/snipdeck-app/src/controller/use_ctl.rs:352
 picker_take_number | crates/snipdeck-app/src/controller/use_ctl.rs:357
 open_fill | crates/snipdeck-app/src/controller/use_ctl.rs:368
-moment_preview | crates/snipdeck-app/src/controller/use_ctl.rs:393
-set_moment_choice | crates/snipdeck-app/src/controller/use_ctl.rs:404
-set_moment_custom | crates/snipdeck-app/src/controller/use_ctl.rs:415
-fill | crates/snipdeck-app/src/controller/use_ctl.rs:423
-fill_changed | crates/snipdeck-app/src/controller/use_ctl.rs:428
-fill_date_picked | crates/snipdeck-app/src/controller/use_ctl.rs:438
-close_sensitive_fill | crates/snipdeck-app/src/controller/use_ctl.rs:452
-cancel_fill | crates/snipdeck-app/src/controller/use_ctl.rs:466
-take_fill | crates/snipdeck-app/src/controller/use_ctl.rs:477
-run_fill | crates/snipdeck-app/src/controller/use_ctl.rs:498
-submit_fill | crates/snipdeck-app/src/controller/use_ctl.rs:520
-quick_capture_main | crates/snipdeck-app/src/controller/use_ctl.rs:532
-panel_drop_text | crates/snipdeck-app/src/controller/use_ctl.rs:597
-quick_add_taken | crates/snipdeck-app/src/controller/use_ctl.rs:604
-quick_add | crates/snipdeck-app/src/controller/use_ctl.rs:622
-save_text | crates/snipdeck-app/src/controller/use_ctl.rs:719
-save_rich | crates/snipdeck-app/src/controller/use_ctl.rs:724
-save_shaped | crates/snipdeck-app/src/controller/use_ctl.rs:730
-stack_walk_over | crates/snipdeck-app/src/controller/use_ctl.rs:796
-stack_view | crates/snipdeck-app/src/controller/use_ctl.rs:801
-toggle_stack_mark | crates/snipdeck-app/src/controller/use_ctl.rs:838
-stack_marked | crates/snipdeck-app/src/controller/use_ctl.rs:857
-show_stack_marked | crates/snipdeck-app/src/controller/use_ctl.rs:862
-add_to_stack | crates/snipdeck-app/src/controller/use_ctl.rs:871
-end_stack | crates/snipdeck-app/src/controller/use_ctl.rs:888
-clear_stack | crates/snipdeck-app/src/controller/use_ctl.rs:896
-undo_clear_stack | crates/snipdeck-app/src/controller/use_ctl.rs:912
-item_is_gone | crates/snipdeck-app/src/controller/use_ctl.rs:930
-prune_stack | crates/snipdeck-app/src/controller/use_ctl.rs:940
-paste_back | crates/snipdeck-app/src/controller/use_ctl.rs:962
-paste_restart | crates/snipdeck-app/src/controller/use_ctl.rs:980
-paste_next | crates/snipdeck-app/src/controller/use_ctl.rs:1003
-aim | crates/snipdeck-app/src/controller/use_ctl.rs:1078
-bring_to_front | crates/snipdeck-app/src/controller/use_ctl.rs:1107
-use_loose | crates/snipdeck-app/src/controller/use_ctl.rs:1133
-paste_pending | crates/snipdeck-app/src/controller/use_ctl.rs:1163
-set_on_paste_waiting | crates/snipdeck-app/src/controller/use_ctl.rs:1169
-claim_paste_timer | crates/snipdeck-app/src/controller/use_ctl.rs:1175
-paste_timer_next | crates/snipdeck-app/src/controller/use_ctl.rs:1184
-take_tick_changed | crates/snipdeck-app/src/controller/use_ctl.rs:1193
-paste_tick | crates/snipdeck-app/src/controller/use_ctl.rs:1199
-finish_waiting_use | crates/snipdeck-app/src/controller/use_ctl.rs:1231
-start_queued_use | crates/snipdeck-app/src/controller/use_ctl.rs:1240
-queue_use | crates/snipdeck-app/src/controller/use_ctl.rs:1274
-can_queue_use | crates/snipdeck-app/src/controller/use_ctl.rs:1293
-begin_use | crates/snipdeck-app/src/controller/use_ctl.rs:1304
-drain_paste | crates/snipdeck-app/src/controller/use_ctl.rs:1311
-start_waiting_paste | crates/snipdeck-app/src/controller/use_ctl.rs:1323
-paste_toast | crates/snipdeck-app/src/controller/use_ctl.rs:1353
-finish_use | crates/snipdeck-app/src/controller/use_ctl.rs:1370
-run_use | crates/snipdeck-app/src/controller/use_ctl.rs:1396
-read_use_inputs | crates/snipdeck-app/src/controller/use_ctl.rs:1411
-target_for_use | crates/snipdeck-app/src/controller/use_ctl.rs:1466
-route_now | crates/snipdeck-app/src/controller/use_ctl.rs:1479
-run_use_erasing | crates/snipdeck-app/src/controller/use_ctl.rs:1489
-run_use_now | crates/snipdeck-app/src/controller/use_ctl.rs:1504
-use_cut_off | crates/snipdeck-app/src/controller/use_ctl.rs:1615
-use_stopped | crates/snipdeck-app/src/controller/use_ctl.rs:1636
-schedule_clipboard_clear | crates/snipdeck-app/src/controller/use_ctl.rs:1686
-arm_clipboard_clear | crates/snipdeck-app/src/controller/use_ctl.rs:1712
-copy_private_selection | crates/snipdeck-app/src/controller/use_ctl.rs:1743
-cut_private_selection | crates/snipdeck-app/src/controller/use_ctl.rs:1770
-follow_restored_clipboard | crates/snipdeck-app/src/controller/use_ctl.rs:1785
-clipboard_clear_wait | crates/snipdeck-app/src/controller/use_ctl.rs:1799
-clear_clipboard_if_due | crates/snipdeck-app/src/controller/use_ctl.rs:1811
-clear_pending_clipboard_now | crates/snipdeck-app/src/controller/use_ctl.rs:1824
-forget_secret_files | crates/snipdeck-app/src/controller/use_ctl.rs:1842
-clear_clipboard | crates/snipdeck-app/src/controller/use_ctl.rs:1850
-selection_range | crates/snipdeck-app/src/controller/use_ctl.rs:1890
-in_front | crates/snipdeck-app/src/controller/use_ctl.rs:1899
-walk_moves_on | crates/snipdeck-app/src/controller/use_ctl.rs:1906
+moment_preview | crates/snipdeck-app/src/controller/use_ctl.rs:397
+set_moment_choice | crates/snipdeck-app/src/controller/use_ctl.rs:408
+set_moment_custom | crates/snipdeck-app/src/controller/use_ctl.rs:419
+fill | crates/snipdeck-app/src/controller/use_ctl.rs:427
+fill_changed | crates/snipdeck-app/src/controller/use_ctl.rs:432
+use_last_answers | crates/snipdeck-app/src/controller/use_ctl.rs:442
+fill_date_picked | crates/snipdeck-app/src/controller/use_ctl.rs:457
+close_sensitive_fill | crates/snipdeck-app/src/controller/use_ctl.rs:471
+cancel_fill | crates/snipdeck-app/src/controller/use_ctl.rs:485
+take_fill | crates/snipdeck-app/src/controller/use_ctl.rs:496
+offered_answers | crates/snipdeck-app/src/controller/use_ctl.rs:519
+prune_answers | crates/snipdeck-app/src/controller/use_ctl.rs:532
+remember_fill | crates/snipdeck-app/src/controller/use_ctl.rs:540
+run_fill | crates/snipdeck-app/src/controller/use_ctl.rs:550
+submit_fill | crates/snipdeck-app/src/controller/use_ctl.rs:572
+quick_capture_main | crates/snipdeck-app/src/controller/use_ctl.rs:584
+panel_drop_text | crates/snipdeck-app/src/controller/use_ctl.rs:649
+quick_add_taken | crates/snipdeck-app/src/controller/use_ctl.rs:656
+quick_add | crates/snipdeck-app/src/controller/use_ctl.rs:674
+save_text | crates/snipdeck-app/src/controller/use_ctl.rs:771
+save_rich | crates/snipdeck-app/src/controller/use_ctl.rs:776
+save_shaped | crates/snipdeck-app/src/controller/use_ctl.rs:782
+stack_walk_over | crates/snipdeck-app/src/controller/use_ctl.rs:848
+stack_view | crates/snipdeck-app/src/controller/use_ctl.rs:853
+toggle_stack_mark | crates/snipdeck-app/src/controller/use_ctl.rs:890
+stack_marked | crates/snipdeck-app/src/controller/use_ctl.rs:909
+show_stack_marked | crates/snipdeck-app/src/controller/use_ctl.rs:914
+add_to_stack | crates/snipdeck-app/src/controller/use_ctl.rs:923
+end_stack | crates/snipdeck-app/src/controller/use_ctl.rs:940
+clear_stack | crates/snipdeck-app/src/controller/use_ctl.rs:948
+undo_clear_stack | crates/snipdeck-app/src/controller/use_ctl.rs:964
+item_is_gone | crates/snipdeck-app/src/controller/use_ctl.rs:982
+prune_stack | crates/snipdeck-app/src/controller/use_ctl.rs:992
+paste_back | crates/snipdeck-app/src/controller/use_ctl.rs:1014
+paste_restart | crates/snipdeck-app/src/controller/use_ctl.rs:1032
+paste_next | crates/snipdeck-app/src/controller/use_ctl.rs:1055
+aim | crates/snipdeck-app/src/controller/use_ctl.rs:1130
+bring_to_front | crates/snipdeck-app/src/controller/use_ctl.rs:1159
+use_loose | crates/snipdeck-app/src/controller/use_ctl.rs:1185
+paste_pending | crates/snipdeck-app/src/controller/use_ctl.rs:1215
+set_on_paste_waiting | crates/snipdeck-app/src/controller/use_ctl.rs:1221
+claim_paste_timer | crates/snipdeck-app/src/controller/use_ctl.rs:1227
+paste_timer_next | crates/snipdeck-app/src/controller/use_ctl.rs:1236
+take_tick_changed | crates/snipdeck-app/src/controller/use_ctl.rs:1245
+paste_tick | crates/snipdeck-app/src/controller/use_ctl.rs:1251
+finish_waiting_use | crates/snipdeck-app/src/controller/use_ctl.rs:1282
+start_queued_use | crates/snipdeck-app/src/controller/use_ctl.rs:1291
+queue_use | crates/snipdeck-app/src/controller/use_ctl.rs:1325
+can_queue_use | crates/snipdeck-app/src/controller/use_ctl.rs:1344
+begin_use | crates/snipdeck-app/src/controller/use_ctl.rs:1355
+drain_paste | crates/snipdeck-app/src/controller/use_ctl.rs:1362
+start_waiting_paste | crates/snipdeck-app/src/controller/use_ctl.rs:1374
+paste_toast | crates/snipdeck-app/src/controller/use_ctl.rs:1402
+finish_use | crates/snipdeck-app/src/controller/use_ctl.rs:1419
+run_use | crates/snipdeck-app/src/controller/use_ctl.rs:1441
+read_use_inputs | crates/snipdeck-app/src/controller/use_ctl.rs:1456
+target_for_use | crates/snipdeck-app/src/controller/use_ctl.rs:1511
+route_now | crates/snipdeck-app/src/controller/use_ctl.rs:1524
+run_use_erasing | crates/snipdeck-app/src/controller/use_ctl.rs:1534
+run_use_now | crates/snipdeck-app/src/controller/use_ctl.rs:1549
+left_behind | crates/snipdeck-app/src/controller/use_ctl.rs:1656
+use_cut_off | crates/snipdeck-app/src/controller/use_ctl.rs:1670
+use_stopped | crates/snipdeck-app/src/controller/use_ctl.rs:1683
+schedule_clipboard_clear | crates/snipdeck-app/src/controller/use_ctl.rs:1733
+arm_clipboard_clear | crates/snipdeck-app/src/controller/use_ctl.rs:1759
+copy_private_selection | crates/snipdeck-app/src/controller/use_ctl.rs:1809
+cut_private_selection | crates/snipdeck-app/src/controller/use_ctl.rs:1836
+clipboard_clear_wait | crates/snipdeck-app/src/controller/use_ctl.rs:1851
+clear_clipboard_if_due | crates/snipdeck-app/src/controller/use_ctl.rs:1858
+clear_pending_clipboard_now | crates/snipdeck-app/src/controller/use_ctl.rs:1871
+forget_secret_files | crates/snipdeck-app/src/controller/use_ctl.rs:1889
+clipboard_borrowed | crates/snipdeck-app/src/controller/use_ctl.rs:1898
+clear_clipboard | crates/snipdeck-app/src/controller/use_ctl.rs:1902
+try_clear | crates/snipdeck-app/src/controller/use_ctl.rs:1914
+selection_range | crates/snipdeck-app/src/controller/use_ctl.rs:1958
+in_front | crates/snipdeck-app/src/controller/use_ctl.rs:1967
+walk_moves_on | crates/snipdeck-app/src/controller/use_ctl.rs:1974
 
 ### crates/snipdeck-app/src/controller/views.rs
 
@@ -2073,16 +2093,16 @@ PickerView | crates/snipdeck-app/src/controller/views.rs:182
 PickerDetail | crates/snipdeck-app/src/controller/views.rs:205
 PICKER_DETAIL_CHARS | crates/snipdeck-app/src/controller/views.rs:214
 FillView | crates/snipdeck-app/src/controller/views.rs:218
-CalendarView | crates/snipdeck-app/src/controller/views.rs:244
-FillSubmission | crates/snipdeck-app/src/controller/views.rs:257
-FillErase | crates/snipdeck-app/src/controller/views.rs:271
-UseResult | crates/snipdeck-app/src/controller/views.rs:280
-SideView | crates/snipdeck-app/src/controller/views.rs:298
-View | crates/snipdeck-app/src/controller/views.rs:323
-PaletteSwatchView | crates/snipdeck-app/src/controller/views.rs:471
-ChooseLabel | crates/snipdeck-app/src/controller/views.rs:480
-ChooseEntry | crates/snipdeck-app/src/controller/views.rs:517
-ChooseMenu | crates/snipdeck-app/src/controller/views.rs:526
+CalendarView | crates/snipdeck-app/src/controller/views.rs:246
+FillSubmission | crates/snipdeck-app/src/controller/views.rs:259
+FillErase | crates/snipdeck-app/src/controller/views.rs:273
+UseResult | crates/snipdeck-app/src/controller/views.rs:282
+SideView | crates/snipdeck-app/src/controller/views.rs:300
+View | crates/snipdeck-app/src/controller/views.rs:325
+PaletteSwatchView | crates/snipdeck-app/src/controller/views.rs:473
+ChooseLabel | crates/snipdeck-app/src/controller/views.rs:482
+ChooseEntry | crates/snipdeck-app/src/controller/views.rs:519
+ChooseMenu | crates/snipdeck-app/src/controller/views.rs:528
 
 ### crates/snipdeck-app/src/crash.rs
 
@@ -2286,90 +2306,89 @@ a_dock_narrower_than_the_floating_panel_is_shown_under_the_cursor | crates/snipd
 
 ### crates/snipdeck-app/src/doctor.rs
 
-LOW_SPACE_BYTES | crates/snipdeck-app/src/doctor.rs:22
-NEAR_ITEM_LIMIT | crates/snipdeck-app/src/doctor.rs:24
-NEAR_LIMIT_NUMERATOR | crates/snipdeck-app/src/doctor.rs:27
-NEAR_LIMIT_DENOMINATOR | crates/snipdeck-app/src/doctor.rs:28
-STALE_BACKUP_DAYS | crates/snipdeck-app/src/doctor.rs:30
-folder_bytes | crates/snipdeck-app/src/doctor.rs:35
-LABELS | crates/snipdeck-app/src/doctor.rs:53
-Status | crates/snipdeck-app/src/doctor.rs:66
-impl Status | crates/snipdeck-app/src/doctor.rs:75
-word | crates/snipdeck-app/src/doctor.rs:78
-Fix | crates/snipdeck-app/src/doctor.rs:89
-impl Fix | crates/snipdeck-app/src/doctor.rs:102
-code | crates/snipdeck-app/src/doctor.rs:105
-from_code | crates/snipdeck-app/src/doctor.rs:117
-Check | crates/snipdeck-app/src/doctor.rs:131
-DoctorHost | crates/snipdeck-app/src/doctor.rs:144
-today | crates/snipdeck-app/src/doctor.rs:146
-data_dir_writable | crates/snipdeck-app/src/doctor.rs:152
-free_bytes | crates/snipdeck-app/src/doctor.rs:154
-data_folder_risks | crates/snipdeck-app/src/doctor.rs:156
-item_count | crates/snipdeck-app/src/doctor.rs:159
-attachment_bytes | crates/snipdeck-app/src/doctor.rs:164
-integrity | crates/snipdeck-app/src/doctor.rs:172
-backup_dates | crates/snipdeck-app/src/doctor.rs:178
-sensitive_items | crates/snipdeck-app/src/doctor.rs:184
-key_ring_exists | crates/snipdeck-app/src/doctor.rs:190
-shortcuts_unset | crates/snipdeck-app/src/doctor.rs:192
-shortcuts_failed | crates/snipdeck-app/src/doctor.rs:195
-shortcuts_total | crates/snipdeck-app/src/doctor.rs:197
-tray_present | crates/snipdeck-app/src/doctor.rs:199
-newest_crash | crates/snipdeck-app/src/doctor.rs:201
-last_skipped_trigger | crates/snipdeck-app/src/doctor.rs:203
-check | crates/snipdeck-app/src/doctor.rs:206
-Detail | crates/snipdeck-app/src/doctor.rs:218
-impl Detail | crates/snipdeck-app/src/doctor.rs:277
-code | crates/snipdeck-app/src/doctor.rs:280
-args | crates/snipdeck-app/src/doctor.rs:315
-impl std::fmt::Display for Detail | crates/snipdeck-app/src/doctor.rs:346
-fmt | crates/snipdeck-app/src/doctor.rs:348
-run | crates/snipdeck-app/src/doctor.rs:414
-worst | crates/snipdeck-app/src/doctor.rs:429
-data_folder_risk_sentence | crates/snipdeck-app/src/doctor.rs:442
-data_folder | crates/snipdeck-app/src/doctor.rs:455
-library | crates/snipdeck-app/src/doctor.rs:484
-backups | crates/snipdeck-app/src/doctor.rs:535
-encryption | crates/snipdeck-app/src/doctor.rs:572
-shortcuts | crates/snipdeck-app/src/doctor.rs:588
-tray | crates/snipdeck-app/src/doctor.rs:608
-crashes | crates/snipdeck-app/src/doctor.rs:616
-typed_triggers | crates/snipdeck-app/src/doctor.rs:628
-ReportInfo | crates/snipdeck-app/src/doctor.rs:642
-report | crates/snipdeck-app/src/doctor.rs:662
-VERBATIM | crates/snipdeck-app/src/doctor.rs:694
-path_char | crates/snipdeck-app/src/doctor.rs:698
-folder_needle | crates/snipdeck-app/src/doctor.rs:711
-folder_len | crates/snipdeck-app/src/doctor.rs:723
-hide_folders | crates/snipdeck-app/src/doctor.rs:742
-tests | crates/snipdeck-app/src/doctor.rs:774
-only | crates/snipdeck-app/src/doctor.rs:870
-a_healthy_machine_passes_every_check_in_order | crates/snipdeck-app/src/doctor.rs:875
-the_data_folder_fails_when_unwritable_and_warns_when_nearly_full | crates/snipdeck-app/src/doctor.rs:889
-a_library_near_the_backup_item_limit_warns | crates/snipdeck-app/src/doctor.rs:919
-a_library_whose_attachments_near_the_backup_size_limit_warns | crates/snipdeck-app/src/doctor.rs:940
-the_library_fails_on_a_finding_or_when_the_check_cannot_run | crates/snipdeck-app/src/doctor.rs:966
-a_data_folder_on_a_share_or_in_a_synced_folder_is_a_warning | crates/snipdeck-app/src/doctor.rs:990
-a_damaged_library_offers_a_rebuild_with_a_backup_and_the_folder_without | crates/snipdeck-app/src/doctor.rs:1013
-a_count_of_one_is_worded_as_one | crates/snipdeck-app/src/doctor.rs:1034
-data_folder_problems_offer_the_folder | crates/snipdeck-app/src/doctor.rs:1060
-backups_warn_when_missing_or_stale_and_offer_a_backup | crates/snipdeck-app/src/doctor.rs:1080
-the_key_matters_only_when_sensitive_items_exist | crates/snipdeck-app/src/doctor.rs:1124
-a_shortcut_that_fails_to_register_warns_and_one_left_unset_does_not | crates/snipdeck-app/src/doctor.rs:1158
-a_missing_tray_icon_warns | crates/snipdeck-app/src/doctor.rs:1196
-the_typed_trigger_row_says_what_was_skipped_or_that_nothing_was | crates/snipdeck-app/src/doctor.rs:1211
-a_crash_report_warns_and_offers_the_logs_folder | crates/snipdeck-app/src/doctor.rs:1230
-the_worst_status_wins | crates/snipdeck-app/src/doctor.rs:1243
-fix_codes_round_trip | crates/snipdeck-app/src/doctor.rs:1260
-the_report_lists_versions_flags_and_checks_and_hides_the_data_folder_path | crates/snipdeck-app/src/doctor.rs:1274
-hidden | crates/snipdeck-app/src/doctor.rs:1304
-a_folder_is_hidden_however_its_path_is_written | crates/snipdeck-app/src/doctor.rs:1309
-another_folder_that_starts_alike_is_left_as_it_is | crates/snipdeck-app/src/doctor.rs:1339
-a_folder_given_with_the_verbatim_prefix_or_a_trailing_separator_still_matches | crates/snipdeck-app/src/doctor.rs:1351
-a_folder_too_short_to_be_the_users_hides_nothing | crates/snipdeck-app/src/doctor.rs:1366
-a_name_with_letters_outside_ascii_is_matched_in_either_case | crates/snipdeck-app/src/doctor.rs:1378
-the_report_hides_the_profile_folder_in_checks_and_in_log_lines | crates/snipdeck-app/src/doctor.rs:1396
+LOW_SPACE_BYTES | crates/snipdeck-app/src/doctor.rs:24
+NEAR_ITEM_LIMIT | crates/snipdeck-app/src/doctor.rs:26
+NEAR_LIMIT_NUMERATOR | crates/snipdeck-app/src/doctor.rs:29
+NEAR_LIMIT_DENOMINATOR | crates/snipdeck-app/src/doctor.rs:30
+STALE_BACKUP_DAYS | crates/snipdeck-app/src/doctor.rs:32
+folder_bytes | crates/snipdeck-app/src/doctor.rs:37
+LABELS | crates/snipdeck-app/src/doctor.rs:55
+Status | crates/snipdeck-app/src/doctor.rs:68
+impl Status | crates/snipdeck-app/src/doctor.rs:77
+word | crates/snipdeck-app/src/doctor.rs:80
+Fix | crates/snipdeck-app/src/doctor.rs:91
+impl Fix | crates/snipdeck-app/src/doctor.rs:104
+code | crates/snipdeck-app/src/doctor.rs:107
+from_code | crates/snipdeck-app/src/doctor.rs:119
+Check | crates/snipdeck-app/src/doctor.rs:133
+DoctorHost | crates/snipdeck-app/src/doctor.rs:146
+today | crates/snipdeck-app/src/doctor.rs:148
+data_dir_writable | crates/snipdeck-app/src/doctor.rs:154
+free_bytes | crates/snipdeck-app/src/doctor.rs:156
+data_folder_risks | crates/snipdeck-app/src/doctor.rs:158
+item_count | crates/snipdeck-app/src/doctor.rs:161
+attachment_bytes | crates/snipdeck-app/src/doctor.rs:166
+integrity | crates/snipdeck-app/src/doctor.rs:174
+backup_dates | crates/snipdeck-app/src/doctor.rs:180
+sensitive_items | crates/snipdeck-app/src/doctor.rs:186
+key_ring_exists | crates/snipdeck-app/src/doctor.rs:192
+shortcuts_unset | crates/snipdeck-app/src/doctor.rs:194
+shortcuts_failed | crates/snipdeck-app/src/doctor.rs:197
+shortcuts_total | crates/snipdeck-app/src/doctor.rs:199
+tray_present | crates/snipdeck-app/src/doctor.rs:201
+newest_crash | crates/snipdeck-app/src/doctor.rs:203
+last_skipped_trigger | crates/snipdeck-app/src/doctor.rs:205
+check | crates/snipdeck-app/src/doctor.rs:208
+Detail | crates/snipdeck-app/src/doctor.rs:220
+impl Detail | crates/snipdeck-app/src/doctor.rs:279
+code | crates/snipdeck-app/src/doctor.rs:282
+args | crates/snipdeck-app/src/doctor.rs:318
+impl std::fmt::Display for Detail | crates/snipdeck-app/src/doctor.rs:358
+fmt | crates/snipdeck-app/src/doctor.rs:360
+run | crates/snipdeck-app/src/doctor.rs:448
+worst | crates/snipdeck-app/src/doctor.rs:463
+data_folder | crates/snipdeck-app/src/doctor.rs:473
+library | crates/snipdeck-app/src/doctor.rs:504
+backups | crates/snipdeck-app/src/doctor.rs:544
+encryption | crates/snipdeck-app/src/doctor.rs:581
+shortcuts | crates/snipdeck-app/src/doctor.rs:597
+tray | crates/snipdeck-app/src/doctor.rs:617
+crashes | crates/snipdeck-app/src/doctor.rs:625
+typed_triggers | crates/snipdeck-app/src/doctor.rs:637
+ReportInfo | crates/snipdeck-app/src/doctor.rs:646
+report | crates/snipdeck-app/src/doctor.rs:666
+VERBATIM | crates/snipdeck-app/src/doctor.rs:698
+path_char | crates/snipdeck-app/src/doctor.rs:702
+folder_needle | crates/snipdeck-app/src/doctor.rs:715
+folder_len | crates/snipdeck-app/src/doctor.rs:727
+hide_folders | crates/snipdeck-app/src/doctor.rs:746
+tests | crates/snipdeck-app/src/doctor.rs:778
+only | crates/snipdeck-app/src/doctor.rs:874
+a_healthy_machine_passes_every_check_in_order | crates/snipdeck-app/src/doctor.rs:879
+the_data_folder_fails_when_unwritable_and_warns_when_nearly_full | crates/snipdeck-app/src/doctor.rs:893
+a_library_near_the_backup_item_limit_warns | crates/snipdeck-app/src/doctor.rs:923
+a_library_whose_attachments_near_the_backup_size_limit_warns | crates/snipdeck-app/src/doctor.rs:944
+the_library_fails_on_a_finding_or_when_the_check_cannot_run | crates/snipdeck-app/src/doctor.rs:970
+a_data_folder_on_a_share_or_in_a_synced_folder_is_a_warning | crates/snipdeck-app/src/doctor.rs:994
+a_damaged_library_offers_a_rebuild_with_a_backup_and_the_folder_without | crates/snipdeck-app/src/doctor.rs:1017
+a_count_of_one_is_worded_as_one | crates/snipdeck-app/src/doctor.rs:1038
+data_folder_problems_offer_the_folder | crates/snipdeck-app/src/doctor.rs:1064
+backups_warn_when_missing_or_stale_and_offer_a_backup | crates/snipdeck-app/src/doctor.rs:1084
+the_key_matters_only_when_sensitive_items_exist | crates/snipdeck-app/src/doctor.rs:1128
+a_shortcut_that_fails_to_register_warns_and_one_left_unset_does_not | crates/snipdeck-app/src/doctor.rs:1162
+a_missing_tray_icon_warns | crates/snipdeck-app/src/doctor.rs:1200
+the_typed_trigger_row_says_what_was_skipped_or_that_nothing_was | crates/snipdeck-app/src/doctor.rs:1215
+a_crash_report_warns_and_offers_the_logs_folder | crates/snipdeck-app/src/doctor.rs:1234
+the_worst_status_wins | crates/snipdeck-app/src/doctor.rs:1247
+fix_codes_round_trip | crates/snipdeck-app/src/doctor.rs:1264
+the_report_lists_versions_flags_and_checks_and_hides_the_data_folder_path | crates/snipdeck-app/src/doctor.rs:1278
+hidden | crates/snipdeck-app/src/doctor.rs:1308
+a_folder_is_hidden_however_its_path_is_written | crates/snipdeck-app/src/doctor.rs:1313
+another_folder_that_starts_alike_is_left_as_it_is | crates/snipdeck-app/src/doctor.rs:1343
+a_folder_given_with_the_verbatim_prefix_or_a_trailing_separator_still_matches | crates/snipdeck-app/src/doctor.rs:1355
+a_folder_too_short_to_be_the_users_hides_nothing | crates/snipdeck-app/src/doctor.rs:1370
+a_name_with_letters_outside_ascii_is_matched_in_either_case | crates/snipdeck-app/src/doctor.rs:1382
+the_report_hides_the_profile_folder_in_checks_and_in_log_lines | crates/snipdeck-app/src/doctor.rs:1400
 
 ### crates/snipdeck-app/src/drafts.rs
 
@@ -2517,27 +2536,27 @@ find_text | crates/snipdeck-app/src/duplicate.rs:36
 
 ### crates/snipdeck-app/src/editor_binding.rs
 
-EDITOR_WIDTH | crates/snipdeck-app/src/editor_binding.rs:43
-position | crates/snipdeck-app/src/editor_binding.rs:46
-more_changed | crates/snipdeck-app/src/editor_binding.rs:51
-refit | crates/snipdeck-app/src/editor_binding.rs:57
-EditorCore | crates/snipdeck-app/src/editor_binding.rs:62
-EditorBinding | crates/snipdeck-app/src/editor_binding.rs:84
-impl std::fmt::Debug for EditorBinding<S, C, K, T> | crates/snipdeck-app/src/editor_binding.rs:88
-fmt | crates/snipdeck-app/src/editor_binding.rs:89
-impl EditorBinding<S, C, K, T> | crates/snipdeck-app/src/editor_binding.rs:94
-window | crates/snipdeck-app/src/editor_binding.rs:103
-flush_draft | crates/snipdeck-app/src/editor_binding.rs:113
-redraw | crates/snipdeck-app/src/editor_binding.rs:118
-impl Controller<S, C, K, T> | crates/snipdeck-app/src/editor_binding.rs:123
-bind_item_editor | crates/snipdeck-app/src/editor_binding.rs:132
-impl EditorCore<S, C, K, T> | crates/snipdeck-app/src/editor_binding.rs:166
-act | crates/snipdeck-app/src/editor_binding.rs:174
-refit_toggled | crates/snipdeck-app/src/editor_binding.rs:181
-sync | crates/snipdeck-app/src/editor_binding.rs:187
-arm_autosave | crates/snipdeck-app/src/editor_binding.rs:282
-autosave_now | crates/snipdeck-app/src/editor_binding.rs:296
-window_for_use | crates/snipdeck-app/src/editor_binding.rs:317
+EDITOR_WIDTH | crates/snipdeck-app/src/editor_binding.rs:44
+position | crates/snipdeck-app/src/editor_binding.rs:47
+more_changed | crates/snipdeck-app/src/editor_binding.rs:52
+refit | crates/snipdeck-app/src/editor_binding.rs:58
+EditorCore | crates/snipdeck-app/src/editor_binding.rs:63
+EditorBinding | crates/snipdeck-app/src/editor_binding.rs:85
+impl std::fmt::Debug for EditorBinding<S, C, K, T> | crates/snipdeck-app/src/editor_binding.rs:89
+fmt | crates/snipdeck-app/src/editor_binding.rs:90
+impl EditorBinding<S, C, K, T> | crates/snipdeck-app/src/editor_binding.rs:95
+window | crates/snipdeck-app/src/editor_binding.rs:104
+flush_draft | crates/snipdeck-app/src/editor_binding.rs:114
+redraw | crates/snipdeck-app/src/editor_binding.rs:119
+impl Controller<S, C, K, T> | crates/snipdeck-app/src/editor_binding.rs:124
+bind_item_editor | crates/snipdeck-app/src/editor_binding.rs:133
+impl EditorCore<S, C, K, T> | crates/snipdeck-app/src/editor_binding.rs:167
+act | crates/snipdeck-app/src/editor_binding.rs:175
+refit_toggled | crates/snipdeck-app/src/editor_binding.rs:182
+sync | crates/snipdeck-app/src/editor_binding.rs:188
+arm_autosave | crates/snipdeck-app/src/editor_binding.rs:283
+autosave_now | crates/snipdeck-app/src/editor_binding.rs:297
+window_for_use | crates/snipdeck-app/src/editor_binding.rs:318
 wire_content | crates/snipdeck-app/src/editor_binding.rs:341
 wire_trigger | crates/snipdeck-app/src/editor_binding.rs:429
 wire | crates/snipdeck-app/src/editor_binding.rs:483
@@ -2546,24 +2565,25 @@ show_preview | crates/snipdeck-app/src/editor_binding.rs:592
 browse | crates/snipdeck-app/src/editor_binding.rs:616
 wire_find | crates/snipdeck-app/src/editor_binding.rs:643
 wire_text_tools | crates/snipdeck-app/src/editor_binding.rs:706
-Backup | crates/snipdeck-app/src/editor_binding.rs:785
-current_parts | crates/snipdeck-app/src/editor_binding.rs:789
-apply_tool | crates/snipdeck-app/src/editor_binding.rs:802
-wire_placeholder_chips | crates/snipdeck-app/src/editor_binding.rs:819
-set_template_help | crates/snipdeck-app/src/editor_binding.rs:836
-bind_typing | crates/snipdeck-app/src/editor_binding.rs:856
-read_input | crates/snipdeck-app/src/editor_binding.rs:899
-whole_text | crates/snipdeck-app/src/editor_binding.rs:913
-show_part | crates/snipdeck-app/src/editor_binding.rs:935
-reword_size | crates/snipdeck-app/src/editor_binding.rs:949
-set_parts | crates/snipdeck-app/src/editor_binding.rs:955
-apply_state | crates/snipdeck-app/src/editor_binding.rs:969
-set_preview | crates/snipdeck-app/src/editor_binding.rs:1000
-set_tags | crates/snipdeck-app/src/editor_binding.rs:1025
-fill | crates/snipdeck-app/src/editor_binding.rs:1039
-bring_to_front | crates/snipdeck-app/src/editor_binding.rs:1082
-tests | crates/snipdeck-app/src/editor_binding.rs:1090
-more_options_opened_by_a_refusal_counts_as_a_change_once | crates/snipdeck-app/src/editor_binding.rs:1094
+wire_ask | crates/snipdeck-app/src/editor_binding.rs:792
+Backup | crates/snipdeck-app/src/editor_binding.rs:840
+current_parts | crates/snipdeck-app/src/editor_binding.rs:844
+apply_tool | crates/snipdeck-app/src/editor_binding.rs:857
+wire_placeholder_chips | crates/snipdeck-app/src/editor_binding.rs:875
+set_template_help | crates/snipdeck-app/src/editor_binding.rs:909
+bind_typing | crates/snipdeck-app/src/editor_binding.rs:929
+read_input | crates/snipdeck-app/src/editor_binding.rs:972
+whole_text | crates/snipdeck-app/src/editor_binding.rs:986
+show_part | crates/snipdeck-app/src/editor_binding.rs:1008
+reword_size | crates/snipdeck-app/src/editor_binding.rs:1022
+set_parts | crates/snipdeck-app/src/editor_binding.rs:1028
+apply_state | crates/snipdeck-app/src/editor_binding.rs:1044
+set_preview | crates/snipdeck-app/src/editor_binding.rs:1075
+set_tags | crates/snipdeck-app/src/editor_binding.rs:1100
+fill | crates/snipdeck-app/src/editor_binding.rs:1114
+bring_to_front | crates/snipdeck-app/src/editor_binding.rs:1158
+tests | crates/snipdeck-app/src/editor_binding.rs:1166
+more_options_opened_by_a_refusal_counts_as_a_change_once | crates/snipdeck-app/src/editor_binding.rs:1170
 
 ### crates/snipdeck-app/src/explorer_save.rs
 
@@ -2617,67 +2637,79 @@ every_cause_has_its_own_code | crates/snipdeck-app/src/failure.rs:178
 
 ### crates/snipdeck-app/src/fill.rs
 
-FieldKind | crates/snipdeck-app/src/fill.rs:17
-Missing | crates/snipdeck-app/src/fill.rs:35
-Field | crates/snipdeck-app/src/fill.rs:46
-FillModel | crates/snipdeck-app/src/fill.rs:66
-impl FillModel | crates/snipdeck-app/src/fill.rs:78
-new | crates/snipdeck-app/src/fill.rs:82
-with_formats | crates/snipdeck-app/src/fill.rs:108
-with_selection | crates/snipdeck-app/src/fill.rs:116
-selection | crates/snipdeck-app/src/fill.rs:123
-locale | crates/snipdeck-app/src/fill.rs:129
-date_hint | crates/snipdeck-app/src/fill.rs:135
-refresh_enabled | crates/snipdeck-app/src/fill.rs:140
-with_transform | crates/snipdeck-app/src/fill.rs:149
-transform | crates/snipdeck-app/src/fill.rs:156
-item | crates/snipdeck-app/src/fill.rs:162
-mode | crates/snipdeck-app/src/fill.rs:168
-title | crates/snipdeck-app/src/fill.rs:174
-fields | crates/snipdeck-app/src/fill.rs:180
-set_value | crates/snipdeck-app/src/fill.rs:186
-date_parts | crates/snipdeck-app/src/fill.rs:212
-pick_date | crates/snipdeck-app/src/fill.rs:228
-set_values | crates/snipdeck-app/src/fill.rs:245
-missing | crates/snipdeck-app/src/fill.rs:254
-first_missing | crates/snipdeck-app/src/fill.rs:283
-answers | crates/snipdeck-app/src/fill.rs:289
-preview | crates/snipdeck-app/src/fill.rs:300
-PREVIEW_UUID_BYTES | crates/snipdeck-app/src/fill.rs:315
-preview_uuid | crates/snipdeck-app/src/fill.rs:319
-write_day | crates/snipdeck-app/src/fill.rs:327
-field_of | crates/snipdeck-app/src/fill.rs:336
-blank | crates/snipdeck-app/src/fill.rs:365
-tests | crates/snipdeck-app/src/fill.rs:378
-now | crates/snipdeck-app/src/fill.rs:381
-form | crates/snipdeck-app/src/fill.rs:385
-form_in | crates/snipdeck-app/src/fill.rs:395
-preview | crates/snipdeck-app/src/fill.rs:405
-the_preview_writes_a_bare_date_by_the_chosen_format_and_an_explicit_one_wins | crates/snipdeck-app/src/fill.rs:410
-every_uuid_in_the_preview_is_the_marker_not_a_nil_id | crates/snipdeck-app/src/fill.rs:422
-each_prompt_becomes_a_field_with_its_default | crates/snipdeck-app/src/fill.rs:430
-a_template_without_prompts_has_no_fields | crates/snipdeck-app/src/fill.rs:449
-typing_fills_the_answers_and_the_preview_follows | crates/snipdeck-app/src/fill.rs:454
-a_choice_takes_only_its_options_and_a_bad_index_is_ignored | crates/snipdeck-app/src/fill.rs:467
-submit_values_set_every_field_in_order | crates/snipdeck-app/src/fill.rs:476
-a_required_field_left_blank_is_missing | crates/snipdeck-app/src/fill.rs:487
-a_whitespace_only_answer_in_the_last_of_sixteen_fields_is_missing | crates/snipdeck-app/src/fill.rs:505
-multiline_answers_keep_their_newlines | crates/snipdeck-app/src/fill.rs:520
-a_multiline_default_fills_the_box_and_is_not_required | crates/snipdeck-app/src/fill.rs:530
-an_empty_date_is_today_and_not_missing | crates/snipdeck-app/src/fill.rs:539
-a_bad_date_is_missing_with_a_reason | crates/snipdeck-app/src/fill.rs:547
-a_toggle_takes_only_ticked_or_empty_and_drives_its_section | crates/snipdeck-app/src/fill.rs:557
-library_13_an_empty_default_makes_any_text_field_optional | crates/snipdeck-app/src/fill.rs:570
-library_14_a_required_field_in_an_unticked_section_does_not_stop_the_form | crates/snipdeck-app/src/fill.rs:581
-library_14_every_missing_field_is_listed_not_only_the_first | crates/snipdeck-app/src/fill.rs:605
-library_18_a_date_is_typed_in_the_locales_order_with_its_hint | crates/snipdeck-app/src/fill.rs:611
-library_20_prompt_names_that_differ_in_case_or_spaces_are_one_field | crates/snipdeck-app/src/fill.rs:632
-library_21_sixty_four_prompts_make_sixty_four_fields | crates/snipdeck-app/src/fill.rs:640
-library_22_a_starred_choice_starts_there_and_none_is_selectable | crates/snipdeck-app/src/fill.rs:654
-library_23_a_number_field_accepts_either_decimal_mark_and_rejects_text | crates/snipdeck-app/src/fill.rs:668
-library_23_the_selection_shows_in_the_preview | crates/snipdeck-app/src/fill.rs:680
-a_picked_day_keeps_its_century | crates/snipdeck-app/src/fill.rs:688
-library_18_a_picked_day_is_written_in_the_locales_order_and_marked_again | crates/snipdeck-app/src/fill.rs:698
+FieldKind | crates/snipdeck-app/src/fill.rs:19
+Missing | crates/snipdeck-app/src/fill.rs:37
+Field | crates/snipdeck-app/src/fill.rs:50
+FillModel | crates/snipdeck-app/src/fill.rs:70
+impl FillModel | crates/snipdeck-app/src/fill.rs:94
+new | crates/snipdeck-app/src/fill.rs:98
+with_formats | crates/snipdeck-app/src/fill.rs:132
+with_selection | crates/snipdeck-app/src/fill.rs:140
+selection | crates/snipdeck-app/src/fill.rs:147
+locale | crates/snipdeck-app/src/fill.rs:153
+date_hint | crates/snipdeck-app/src/fill.rs:159
+refresh_enabled | crates/snipdeck-app/src/fill.rs:164
+with_transform | crates/snipdeck-app/src/fill.rs:173
+transform | crates/snipdeck-app/src/fill.rs:180
+item | crates/snipdeck-app/src/fill.rs:186
+mode | crates/snipdeck-app/src/fill.rs:192
+title | crates/snipdeck-app/src/fill.rs:198
+fields | crates/snipdeck-app/src/fill.rs:204
+set_value | crates/snipdeck-app/src/fill.rs:210
+with_last | crates/snipdeck-app/src/fill.rs:236
+forget_answers | crates/snipdeck-app/src/fill.rs:245
+keeps_answers | crates/snipdeck-app/src/fill.rs:252
+offered_from | crates/snipdeck-app/src/fill.rs:258
+sources | crates/snipdeck-app/src/fill.rs:264
+use_last_answers | crates/snipdeck-app/src/fill.rs:269
+next_open | crates/snipdeck-app/src/fill.rs:283
+is_answered | crates/snipdeck-app/src/fill.rs:294
+last_answers | crates/snipdeck-app/src/fill.rs:305
+fitting | crates/snipdeck-app/src/fill.rs:310
+date_parts | crates/snipdeck-app/src/fill.rs:332
+pick_date | crates/snipdeck-app/src/fill.rs:348
+set_values | crates/snipdeck-app/src/fill.rs:365
+missing | crates/snipdeck-app/src/fill.rs:376
+first_missing | crates/snipdeck-app/src/fill.rs:408
+answers | crates/snipdeck-app/src/fill.rs:414
+preview | crates/snipdeck-app/src/fill.rs:426
+PREVIEW_UUID_BYTES | crates/snipdeck-app/src/fill.rs:454
+preview_uuid | crates/snipdeck-app/src/fill.rs:458
+write_day | crates/snipdeck-app/src/fill.rs:466
+field_of | crates/snipdeck-app/src/fill.rs:475
+blank | crates/snipdeck-app/src/fill.rs:504
+tests | crates/snipdeck-app/src/fill.rs:517
+now | crates/snipdeck-app/src/fill.rs:520
+form | crates/snipdeck-app/src/fill.rs:524
+form_in | crates/snipdeck-app/src/fill.rs:534
+preview | crates/snipdeck-app/src/fill.rs:544
+the_preview_writes_a_bare_date_by_the_chosen_format_and_an_explicit_one_wins | crates/snipdeck-app/src/fill.rs:549
+every_uuid_in_the_preview_is_the_marker_not_a_nil_id | crates/snipdeck-app/src/fill.rs:561
+each_prompt_becomes_a_field_with_its_default | crates/snipdeck-app/src/fill.rs:569
+a_template_without_prompts_has_no_fields | crates/snipdeck-app/src/fill.rs:588
+an_unfilled_blank_shows_its_name_in_the_preview_and_is_never_pasted_that_way | crates/snipdeck-app/src/fill.rs:593
+typing_fills_the_answers_and_the_preview_follows | crates/snipdeck-app/src/fill.rs:615
+a_choice_takes_only_its_options_and_a_bad_index_is_ignored | crates/snipdeck-app/src/fill.rs:628
+submit_values_set_every_field_in_order | crates/snipdeck-app/src/fill.rs:637
+a_required_field_left_blank_is_missing | crates/snipdeck-app/src/fill.rs:648
+a_whitespace_only_answer_in_the_last_of_sixteen_fields_is_missing | crates/snipdeck-app/src/fill.rs:666
+multiline_answers_keep_their_newlines | crates/snipdeck-app/src/fill.rs:681
+a_multiline_default_fills_the_box_and_is_not_required | crates/snipdeck-app/src/fill.rs:691
+an_empty_date_is_today_and_not_missing | crates/snipdeck-app/src/fill.rs:700
+a_bad_date_is_missing_with_a_reason | crates/snipdeck-app/src/fill.rs:708
+a_toggle_takes_only_ticked_or_empty_and_drives_its_section | crates/snipdeck-app/src/fill.rs:718
+library_13_an_empty_default_makes_any_text_field_optional | crates/snipdeck-app/src/fill.rs:731
+library_14_a_required_field_in_an_unticked_section_does_not_stop_the_form | crates/snipdeck-app/src/fill.rs:742
+library_14_every_missing_field_is_listed_not_only_the_first | crates/snipdeck-app/src/fill.rs:766
+library_18_a_date_is_typed_in_the_locales_order_with_its_hint | crates/snipdeck-app/src/fill.rs:772
+library_20_prompt_names_that_differ_in_case_or_spaces_are_one_field | crates/snipdeck-app/src/fill.rs:793
+library_21_sixty_four_prompts_make_sixty_four_fields | crates/snipdeck-app/src/fill.rs:801
+library_22_a_starred_choice_starts_there_and_none_is_selectable | crates/snipdeck-app/src/fill.rs:815
+library_23_a_number_field_accepts_either_decimal_mark_and_rejects_text | crates/snipdeck-app/src/fill.rs:829
+a_number_the_users_format_cannot_read_for_sure_stops_the_form | crates/snipdeck-app/src/fill.rs:841
+library_23_the_selection_shows_in_the_preview | crates/snipdeck-app/src/fill.rs:852
+a_picked_day_keeps_its_century | crates/snipdeck-app/src/fill.rs:860
+library_18_a_picked_day_is_written_in_the_locales_order_and_marked_again | crates/snipdeck-app/src/fill.rs:870
 
 ### crates/snipdeck-app/src/fill_binding.rs
 
@@ -2693,18 +2725,19 @@ refit | crates/snipdeck-app/src/fill_binding.rs:185
 give_up | crates/snipdeck-app/src/fill_binding.rs:202
 submit | crates/snipdeck-app/src/fill_binding.rs:214
 flag_missing | crates/snipdeck-app/src/fill_binding.rs:230
-place | crates/snipdeck-app/src/fill_binding.rs:258
-wire | crates/snipdeck-app/src/fill_binding.rs:271
-FillUi | crates/snipdeck-app/src/fill_binding.rs:322
-impl std::fmt::Debug for FillUi | crates/snipdeck-app/src/fill_binding.rs:329
-fmt | crates/snipdeck-app/src/fill_binding.rs:330
-impl FillUi | crates/snipdeck-app/src/fill_binding.rs:335
-new | crates/snipdeck-app/src/fill_binding.rs:338
-window | crates/snipdeck-app/src/fill_binding.rs:380
-placed | crates/snipdeck-app/src/fill_binding.rs:387
-form_field | crates/snipdeck-app/src/fill_binding.rs:394
-set_calendar | crates/snipdeck-app/src/fill_binding.rs:423
-render | crates/snipdeck-app/src/fill_binding.rs:434
+place | crates/snipdeck-app/src/fill_binding.rs:261
+wire | crates/snipdeck-app/src/fill_binding.rs:274
+FillUi | crates/snipdeck-app/src/fill_binding.rs:348
+impl std::fmt::Debug for FillUi | crates/snipdeck-app/src/fill_binding.rs:355
+fmt | crates/snipdeck-app/src/fill_binding.rs:356
+impl FillUi | crates/snipdeck-app/src/fill_binding.rs:361
+new | crates/snipdeck-app/src/fill_binding.rs:364
+window | crates/snipdeck-app/src/fill_binding.rs:406
+placed | crates/snipdeck-app/src/fill_binding.rs:413
+form_field | crates/snipdeck-app/src/fill_binding.rs:420
+last_answers_text | crates/snipdeck-app/src/fill_binding.rs:450
+set_calendar | crates/snipdeck-app/src/fill_binding.rs:475
+render | crates/snipdeck-app/src/fill_binding.rs:486
 
 ### crates/snipdeck-app/src/frame.rs
 
@@ -2716,115 +2749,118 @@ impl Monitor | crates/snipdeck-app/src/frame.rs:45
 id_of | crates/snipdeck-app/src/frame.rs:49
 on | crates/snipdeck-app/src/frame.rs:57
 impl Monitor | crates/snipdeck-app/src/frame.rs:67
-holds | crates/snipdeck-app/src/frame.rs:70
-Edge | crates/snipdeck-app/src/frame.rs:82
-impl Edge | crates/snipdeck-app/src/frame.rs:101
-name | crates/snipdeck-app/src/frame.rs:104
-impl Rect | crates/snipdeck-app/src/frame.rs:118
-of | crates/snipdeck-app/src/frame.rs:121
-geometry | crates/snipdeck-app/src/frame.rs:132
-along | crates/snipdeck-app/src/frame.rs:151
-scaled | crates/snipdeck-app/src/frame.rs:163
-is_parked | crates/snipdeck-app/src/frame.rs:181
-set_panel_floor | crates/snipdeck-app/src/frame.rs:191
-panel_min_w | crates/snipdeck-app/src/frame.rs:207
-clamp | crates/snipdeck-app/src/frame.rs:218
-fit | crates/snipdeck-app/src/frame.rs:237
-handle_rect | crates/snipdeck-app/src/frame.rs:254
-docked_rect | crates/snipdeck-app/src/frame.rs:304
-dock_resize_allowed | crates/snipdeck-app/src/frame.rs:362
-sides_of | crates/snipdeck-app/src/frame.rs:383
-dock_size | crates/snipdeck-app/src/frame.rs:404
-WorkAreaMemory | crates/snipdeck-app/src/frame.rs:433
-impl WorkAreaMemory | crates/snipdeck-app/src/frame.rs:437
-resolve | crates/snipdeck-app/src/frame.rs:441
-is_flush | crates/snipdeck-app/src/frame.rs:465
-taskbar_edge | crates/snipdeck-app/src/frame.rs:483
-nearest_dock_edge | crates/snipdeck-app/src/frame.rs:511
-edge_gap | crates/snipdeck-app/src/frame.rs:543
-edge_at | crates/snipdeck-app/src/frame.rs:561
-near | crates/snipdeck-app/src/frame.rs:578
-on_tab | crates/snipdeck-app/src/frame.rs:592
-cut | crates/snipdeck-app/src/frame.rs:612
-far_side | crates/snipdeck-app/src/frame.rs:626
-WINDOW_CHROME | crates/snipdeck-app/src/frame.rs:633
-open_size | crates/snipdeck-app/src/frame.rs:639
-refit_height | crates/snipdeck-app/src/frame.rs:656
-refit_size | crates/snipdeck-app/src/frame.rs:669
-MIN_REAL_SIDE | crates/snipdeck-app/src/frame.rs:681
-WINDOW_GAP | crates/snipdeck-app/src/frame.rs:684
-gap_px | crates/snipdeck-app/src/frame.rs:689
-overlap | crates/snipdeck-app/src/frame.rs:700
-place_beside | crates/snipdeck-app/src/frame.rs:721
-inside | crates/snipdeck-app/src/frame.rs:777
-tests | crates/snipdeck-app/src/frame.rs:784
-a_monitor_is_named_and_its_taskbar_found_in_one_place | crates/snipdeck-app/src/frame.rs:788
-monitor | crates/snipdeck-app/src/frame.rs:803
-at | crates/snipdeck-app/src/frame.rs:817
-only_the_minimised_parking_spot_counts_as_parked | crates/snipdeck-app/src/frame.rs:822
-a_window_that_fits_opens_at_its_wanted_size | crates/snipdeck-app/src/frame.rs:835
-a_window_taller_than_the_work_area_is_cut_to_it_with_room_for_the_title_bar | crates/snipdeck-app/src/frame.rs:840
-a_window_that_reports_no_size_is_left_alone_when_more_options_opens | crates/snipdeck-app/src/frame.rs:849
-a_window_asked_to_grow_never_ends_smaller | crates/snipdeck-app/src/frame.rs:860
-a_tiny_work_area_still_gives_a_positive_size | crates/snipdeck-app/src/frame.rs:876
-width_is_held_between_284_and_480 | crates/snipdeck-app/src/frame.rs:883
-the_limits_are_logical_so_they_grow_with_the_scale | crates/snipdeck-app/src/frame.rs:899
-height_is_held_between_the_minimum_and_the_work_area | crates/snipdeck-app/src/frame.rs:907
-the_frame_is_moved_inside_the_work_area | crates/snipdeck-app/src/frame.rs:914
-a_work_area_that_does_not_start_at_zero_is_respected | crates/snipdeck-app/src/frame.rs:922
-a_work_area_smaller_than_the_minimum_wins_over_it | crates/snipdeck-app/src/frame.rs:930
-a_nonsense_scale_counts_as_one | crates/snipdeck-app/src/frame.rs:937
-area | crates/snipdeck-app/src/frame.rs:943
-a_left_handle_is_a_six_pixel_strip_over_the_panels_former_height | crates/snipdeck-app/src/frame.rs:948
-a_right_handle_is_flush_with_the_far_edge | crates/snipdeck-app/src/frame.rs:954
-top_and_bottom_handles_run_along_the_width | crates/snipdeck-app/src/frame.rs:960
-the_handle_thickness_is_logical_so_it_grows_with_the_scale | crates/snipdeck-app/src/frame.rs:972
-a_handle_is_cut_to_the_work_area | crates/snipdeck-app/src/frame.rs:978
-a_span_outside_the_work_area_gives_the_whole_edge | crates/snipdeck-app/src/frame.rs:990
-a_work_area_that_does_not_start_at_zero_gets_its_own_edge | crates/snipdeck-app/src/frame.rs:1005
-every_handle_lies_inside_the_work_area | crates/snipdeck-app/src/frame.rs:1022
-a_work_area_thinner_than_the_handle_still_holds_it | crates/snipdeck-app/src/frame.rs:1048
-a_docked_panel_on_the_left_or_right_takes_the_full_height | crates/snipdeck-app/src/frame.rs:1054
-a_docked_panel_on_the_top_or_bottom_keeps_its_height_and_centres | crates/snipdeck-app/src/frame.rs:1066
-a_side_dock_keeps_its_height_at_the_drop_point | crates/snipdeck-app/src/frame.rs:1078
-a_dock_dropped_past_the_bottom_is_pulled_inside | crates/snipdeck-app/src/frame.rs:1089
-full_edge_gives_the_work_area_height | crates/snipdeck-app/src/frame.rs:1099
-along_none_centres_like_before | crates/snipdeck-app/src/frame.rs:1107
-the_outer_edge_and_its_corners_do_not_resize_a_docked_panel | crates/snipdeck-app/src/frame.rs:1115
-a_full_edge_side_dock_resizes_from_its_inner_edge_only | crates/snipdeck-app/src/frame.rs:1145
-an_old_full_height_side_dock_is_compact_when_the_full_edge_is_off | crates/snipdeck-app/src/frame.rs:1165
-a_top_or_bottom_dock_is_never_as_tall_as_the_screen | crates/snipdeck-app/src/frame.rs:1217
-the_dock_size_leaves_everything_else_alone | crates/snipdeck-app/src/frame.rs:1257
-a_docked_panel_keeps_the_panel_width_limits_and_stays_inside | crates/snipdeck-app/src/frame.rs:1292
-work_areas | crates/snipdeck-app/src/frame.rs:1326
-inside_area | crates/snipdeck-app/src/frame.rs:1337
-a_docked_frame_never_passes_the_work_area_bottom_or_right | crates/snipdeck-app/src/frame.rs:1346
-a_bottom_dock_ends_on_the_taskbar_and_not_on_the_monitor_edge | crates/snipdeck-app/src/frame.rs:1366
-the_work_area_is_remembered_when_the_system_cannot_be_read | crates/snipdeck-app/src/frame.rs:1382
-a_collapsed_panel_opens_where_its_handle_is | crates/snipdeck-app/src/frame.rs:1405
-a_frame_against_its_edge_is_flush_to_within_two_pixels | crates/snipdeck-app/src/frame.rs:1423
-the_nearest_dock_edge_is_the_one_the_panel_centre_is_closest_to | crates/snipdeck-app/src/frame.rs:1436
-the_taskbar_edge_is_never_the_dock_edge | crates/snipdeck-app/src/frame.rs:1457
-the_taskbar_edge_is_the_side_the_work_area_is_inset_from | crates/snipdeck-app/src/frame.rs:1507
-only_a_cursor_at_an_edge_is_at_an_edge | crates/snipdeck-app/src/frame.rs:1536
-a_point_is_near_a_rect_within_the_margin | crates/snipdeck-app/src/frame.rs:1576
-the_tab_takes_the_pointer_on_it_past_its_ends_and_just_past_its_edge | crates/snipdeck-app/src/frame.rs:1593
-a_window_taller_than_the_work_area_is_cut_and_moved_onto_it | crates/snipdeck-app/src/frame.rs:1621
-screen | crates/snipdeck-app/src/frame.rs:1628
-a_window_opens_right_of_its_parent_lined_up_with_its_top | crates/snipdeck-app/src/frame.rs:1640
-a_window_opens_left_of_a_parent_with_no_room_on_its_right | crates/snipdeck-app/src/frame.rs:1647
-a_window_opens_below_a_parent_wide_enough_to_leave_no_side_room | crates/snipdeck-app/src/frame.rs:1654
-a_window_opens_above_a_parent_low_on_a_wide_screen | crates/snipdeck-app/src/frame.rs:1661
-a_tall_window_beside_a_low_parent_is_moved_up_onto_the_work_area | crates/snipdeck-app/src/frame.rs:1668
-the_gap_is_kept_between_the_windows | crates/snipdeck-app/src/frame.rs:1675
-with_no_side_that_fits_the_window_covers_the_least_of_the_parent | crates/snipdeck-app/src/frame.rs:1682
-a_parent_filling_the_work_area_gets_the_window_centred_over_it | crates/snipdeck-app/src/frame.rs:1691
-a_window_larger_than_the_work_area_is_cut_to_it | crates/snipdeck-app/src/frame.rs:1697
-a_parent_on_another_monitor_still_gives_a_window_on_this_one | crates/snipdeck-app/src/frame.rs:1703
-a_parent_on_a_monitor_left_of_the_origin_gets_the_window_on_its_right | crates/snipdeck-app/src/frame.rs:1715
-the_gap_follows_the_display_scale | crates/snipdeck-app/src/frame.rs:1722
-a_window_that_fits_is_left_alone | crates/snipdeck-app/src/frame.rs:1730
-a_monitor_id_names_its_size_too | crates/snipdeck-app/src/frame.rs:1739
+same_display | crates/snipdeck-app/src/frame.rs:70
+centre | crates/snipdeck-app/src/frame.rs:77
+scale_percent | crates/snipdeck-app/src/frame.rs:87
+holds | crates/snipdeck-app/src/frame.rs:93
+Edge | crates/snipdeck-app/src/frame.rs:105
+impl Edge | crates/snipdeck-app/src/frame.rs:124
+name | crates/snipdeck-app/src/frame.rs:127
+impl Rect | crates/snipdeck-app/src/frame.rs:141
+of | crates/snipdeck-app/src/frame.rs:144
+geometry | crates/snipdeck-app/src/frame.rs:155
+along | crates/snipdeck-app/src/frame.rs:176
+scaled | crates/snipdeck-app/src/frame.rs:188
+is_parked | crates/snipdeck-app/src/frame.rs:206
+set_panel_floor | crates/snipdeck-app/src/frame.rs:216
+panel_min_w | crates/snipdeck-app/src/frame.rs:232
+clamp | crates/snipdeck-app/src/frame.rs:243
+fit | crates/snipdeck-app/src/frame.rs:262
+handle_rect | crates/snipdeck-app/src/frame.rs:279
+docked_rect | crates/snipdeck-app/src/frame.rs:329
+dock_resize_allowed | crates/snipdeck-app/src/frame.rs:387
+sides_of | crates/snipdeck-app/src/frame.rs:408
+dock_size | crates/snipdeck-app/src/frame.rs:429
+WorkAreaMemory | crates/snipdeck-app/src/frame.rs:458
+impl WorkAreaMemory | crates/snipdeck-app/src/frame.rs:462
+resolve | crates/snipdeck-app/src/frame.rs:466
+is_flush | crates/snipdeck-app/src/frame.rs:490
+taskbar_edge | crates/snipdeck-app/src/frame.rs:508
+nearest_dock_edge | crates/snipdeck-app/src/frame.rs:536
+edge_gap | crates/snipdeck-app/src/frame.rs:568
+edge_at | crates/snipdeck-app/src/frame.rs:586
+near | crates/snipdeck-app/src/frame.rs:603
+on_tab | crates/snipdeck-app/src/frame.rs:617
+cut | crates/snipdeck-app/src/frame.rs:637
+far_side | crates/snipdeck-app/src/frame.rs:651
+WINDOW_CHROME | crates/snipdeck-app/src/frame.rs:658
+open_size | crates/snipdeck-app/src/frame.rs:664
+refit_height | crates/snipdeck-app/src/frame.rs:681
+refit_size | crates/snipdeck-app/src/frame.rs:694
+MIN_REAL_SIDE | crates/snipdeck-app/src/frame.rs:706
+WINDOW_GAP | crates/snipdeck-app/src/frame.rs:709
+gap_px | crates/snipdeck-app/src/frame.rs:714
+overlap | crates/snipdeck-app/src/frame.rs:725
+place_beside | crates/snipdeck-app/src/frame.rs:746
+inside | crates/snipdeck-app/src/frame.rs:802
+tests | crates/snipdeck-app/src/frame.rs:809
+a_monitor_is_named_and_its_taskbar_found_in_one_place | crates/snipdeck-app/src/frame.rs:813
+monitor | crates/snipdeck-app/src/frame.rs:828
+at | crates/snipdeck-app/src/frame.rs:842
+only_the_minimised_parking_spot_counts_as_parked | crates/snipdeck-app/src/frame.rs:847
+a_window_that_fits_opens_at_its_wanted_size | crates/snipdeck-app/src/frame.rs:860
+a_window_taller_than_the_work_area_is_cut_to_it_with_room_for_the_title_bar | crates/snipdeck-app/src/frame.rs:865
+a_window_that_reports_no_size_is_left_alone_when_more_options_opens | crates/snipdeck-app/src/frame.rs:874
+a_window_asked_to_grow_never_ends_smaller | crates/snipdeck-app/src/frame.rs:885
+a_tiny_work_area_still_gives_a_positive_size | crates/snipdeck-app/src/frame.rs:901
+width_is_held_between_284_and_480 | crates/snipdeck-app/src/frame.rs:908
+the_limits_are_logical_so_they_grow_with_the_scale | crates/snipdeck-app/src/frame.rs:924
+height_is_held_between_the_minimum_and_the_work_area | crates/snipdeck-app/src/frame.rs:932
+the_frame_is_moved_inside_the_work_area | crates/snipdeck-app/src/frame.rs:939
+a_work_area_that_does_not_start_at_zero_is_respected | crates/snipdeck-app/src/frame.rs:947
+a_work_area_smaller_than_the_minimum_wins_over_it | crates/snipdeck-app/src/frame.rs:955
+a_nonsense_scale_counts_as_one | crates/snipdeck-app/src/frame.rs:962
+area | crates/snipdeck-app/src/frame.rs:968
+a_left_handle_is_a_six_pixel_strip_over_the_panels_former_height | crates/snipdeck-app/src/frame.rs:973
+a_right_handle_is_flush_with_the_far_edge | crates/snipdeck-app/src/frame.rs:979
+top_and_bottom_handles_run_along_the_width | crates/snipdeck-app/src/frame.rs:985
+the_handle_thickness_is_logical_so_it_grows_with_the_scale | crates/snipdeck-app/src/frame.rs:997
+a_handle_is_cut_to_the_work_area | crates/snipdeck-app/src/frame.rs:1003
+a_span_outside_the_work_area_gives_the_whole_edge | crates/snipdeck-app/src/frame.rs:1015
+a_work_area_that_does_not_start_at_zero_gets_its_own_edge | crates/snipdeck-app/src/frame.rs:1030
+every_handle_lies_inside_the_work_area | crates/snipdeck-app/src/frame.rs:1047
+a_work_area_thinner_than_the_handle_still_holds_it | crates/snipdeck-app/src/frame.rs:1073
+a_docked_panel_on_the_left_or_right_takes_the_full_height | crates/snipdeck-app/src/frame.rs:1079
+a_docked_panel_on_the_top_or_bottom_keeps_its_height_and_centres | crates/snipdeck-app/src/frame.rs:1091
+a_side_dock_keeps_its_height_at_the_drop_point | crates/snipdeck-app/src/frame.rs:1103
+a_dock_dropped_past_the_bottom_is_pulled_inside | crates/snipdeck-app/src/frame.rs:1114
+full_edge_gives_the_work_area_height | crates/snipdeck-app/src/frame.rs:1124
+along_none_centres_like_before | crates/snipdeck-app/src/frame.rs:1132
+the_outer_edge_and_its_corners_do_not_resize_a_docked_panel | crates/snipdeck-app/src/frame.rs:1140
+a_full_edge_side_dock_resizes_from_its_inner_edge_only | crates/snipdeck-app/src/frame.rs:1170
+an_old_full_height_side_dock_is_compact_when_the_full_edge_is_off | crates/snipdeck-app/src/frame.rs:1190
+a_top_or_bottom_dock_is_never_as_tall_as_the_screen | crates/snipdeck-app/src/frame.rs:1242
+the_dock_size_leaves_everything_else_alone | crates/snipdeck-app/src/frame.rs:1282
+a_docked_panel_keeps_the_panel_width_limits_and_stays_inside | crates/snipdeck-app/src/frame.rs:1317
+work_areas | crates/snipdeck-app/src/frame.rs:1351
+inside_area | crates/snipdeck-app/src/frame.rs:1362
+a_docked_frame_never_passes_the_work_area_bottom_or_right | crates/snipdeck-app/src/frame.rs:1371
+a_bottom_dock_ends_on_the_taskbar_and_not_on_the_monitor_edge | crates/snipdeck-app/src/frame.rs:1391
+the_work_area_is_remembered_when_the_system_cannot_be_read | crates/snipdeck-app/src/frame.rs:1407
+a_collapsed_panel_opens_where_its_handle_is | crates/snipdeck-app/src/frame.rs:1430
+a_frame_against_its_edge_is_flush_to_within_two_pixels | crates/snipdeck-app/src/frame.rs:1448
+the_nearest_dock_edge_is_the_one_the_panel_centre_is_closest_to | crates/snipdeck-app/src/frame.rs:1461
+the_taskbar_edge_is_never_the_dock_edge | crates/snipdeck-app/src/frame.rs:1482
+the_taskbar_edge_is_the_side_the_work_area_is_inset_from | crates/snipdeck-app/src/frame.rs:1532
+only_a_cursor_at_an_edge_is_at_an_edge | crates/snipdeck-app/src/frame.rs:1561
+a_point_is_near_a_rect_within_the_margin | crates/snipdeck-app/src/frame.rs:1601
+the_tab_takes_the_pointer_on_it_past_its_ends_and_just_past_its_edge | crates/snipdeck-app/src/frame.rs:1618
+a_window_taller_than_the_work_area_is_cut_and_moved_onto_it | crates/snipdeck-app/src/frame.rs:1646
+screen | crates/snipdeck-app/src/frame.rs:1653
+a_window_opens_right_of_its_parent_lined_up_with_its_top | crates/snipdeck-app/src/frame.rs:1665
+a_window_opens_left_of_a_parent_with_no_room_on_its_right | crates/snipdeck-app/src/frame.rs:1672
+a_window_opens_below_a_parent_wide_enough_to_leave_no_side_room | crates/snipdeck-app/src/frame.rs:1679
+a_window_opens_above_a_parent_low_on_a_wide_screen | crates/snipdeck-app/src/frame.rs:1686
+a_tall_window_beside_a_low_parent_is_moved_up_onto_the_work_area | crates/snipdeck-app/src/frame.rs:1693
+the_gap_is_kept_between_the_windows | crates/snipdeck-app/src/frame.rs:1700
+with_no_side_that_fits_the_window_covers_the_least_of_the_parent | crates/snipdeck-app/src/frame.rs:1707
+a_parent_filling_the_work_area_gets_the_window_centred_over_it | crates/snipdeck-app/src/frame.rs:1716
+a_window_larger_than_the_work_area_is_cut_to_it | crates/snipdeck-app/src/frame.rs:1722
+a_parent_on_another_monitor_still_gives_a_window_on_this_one | crates/snipdeck-app/src/frame.rs:1728
+a_parent_on_a_monitor_left_of_the_origin_gets_the_window_on_its_right | crates/snipdeck-app/src/frame.rs:1740
+the_gap_follows_the_display_scale | crates/snipdeck-app/src/frame.rs:1747
+a_window_that_fits_is_left_alone | crates/snipdeck-app/src/frame.rs:1755
+a_monitor_id_names_its_size_too | crates/snipdeck-app/src/frame.rs:1764
 
 ### crates/snipdeck-app/src/group_walk.rs
 
@@ -2875,6 +2911,24 @@ a_backup_says_how_many_sensitive_items_it_left_out | crates/snipdeck-app/src/hea
 the_report_carries_the_last_warnings | crates/snipdeck-app/src/headless.rs:379
 troubleshoot_prints_the_report_with_the_folder_hidden | crates/snipdeck-app/src/headless.rs:389
 troubleshoot_hides_the_profile_folder_in_a_log_line | crates/snipdeck-app/src/headless.rs:406
+
+### crates/snipdeck-app/src/held.rs
+
+Event | crates/snipdeck-app/src/held.rs:7
+UntilBound | crates/snipdeck-app/src/held.rs:10
+impl Default for UntilBound<T> | crates/snipdeck-app/src/held.rs:15
+default | crates/snipdeck-app/src/held.rs:16
+impl UntilBound<T> | crates/snipdeck-app/src/held.rs:21
+new | crates/snipdeck-app/src/held.rs:24
+bind | crates/snipdeck-app/src/held.rs:32
+is_bound | crates/snipdeck-app/src/held.rs:37
+now | crates/snipdeck-app/src/held.rs:42
+now_or_keep | crates/snipdeck-app/src/held.rs:47
+run_kept | crates/snipdeck-app/src/held.rs:56
+tests | crates/snipdeck-app/src/held.rs:65
+what_arrives_before_the_target_runs_once_in_order_when_asked | crates/snipdeck-app/src/held.rs:73
+once_bound_an_event_runs_at_once | crates/snipdeck-app/src/held.rs:86
+without_a_target_an_event_that_is_not_kept_is_dropped | crates/snipdeck-app/src/held.rs:95
 
 ### crates/snipdeck-app/src/hello_job.rs
 
@@ -2970,42 +3024,42 @@ build_date | crates/snipdeck-app/src/help_binding.rs:439
 HelpCore | crates/snipdeck-app/src/help_binding.rs:445
 impl HelpCore<C, K, T> | crates/snipdeck-app/src/help_binding.rs:471
 run_checks | crates/snipdeck-app/src/help_binding.rs:479
-sync_shortcuts | crates/snipdeck-app/src/help_binding.rs:533
-sync_tips | crates/snipdeck-app/src/help_binding.rs:549
-try_tip | crates/snipdeck-app/src/help_binding.rs:582
-sync | crates/snipdeck-app/src/help_binding.rs:592
-toast_undo | crates/snipdeck-app/src/help_binding.rs:686
-toast_hover | crates/snipdeck-app/src/help_binding.rs:691
-danger_toast | crates/snipdeck-app/src/help_binding.rs:695
-opened | crates/snipdeck-app/src/help_binding.rs:705
-open_folder | crates/snipdeck-app/src/help_binding.rs:712
-open_logs_folder | crates/snipdeck-app/src/help_binding.rs:716
-fix | crates/snipdeck-app/src/help_binding.rs:725
-ask_rebuild | crates/snipdeck-app/src/help_binding.rs:751
-rebuild | crates/snipdeck-app/src/help_binding.rs:787
-copy_report | crates/snipdeck-app/src/help_binding.rs:816
-open_url | crates/snipdeck-app/src/help_binding.rs:846
-HelpBinding | crates/snipdeck-app/src/help_binding.rs:855
-impl std::fmt::Debug for HelpBinding<C, K, T> | crates/snipdeck-app/src/help_binding.rs:859
-fmt | crates/snipdeck-app/src/help_binding.rs:860
-impl HelpBinding<C, K, T> | crates/snipdeck-app/src/help_binding.rs:865
-new | crates/snipdeck-app/src/help_binding.rs:873
-refresh | crates/snipdeck-app/src/help_binding.rs:984
-shortcut_groups | crates/snipdeck-app/src/help_binding.rs:994
-ui_group | crates/snipdeck-app/src/help_binding.rs:1019
-shortcut_states | crates/snipdeck-app/src/help_binding.rs:1047
-panel_sheet_groups | crates/snipdeck-app/src/help_binding.rs:1064
-tab_of | crates/snipdeck-app/src/help_binding.rs:1085
-HelpUi | crates/snipdeck-app/src/help_binding.rs:1098
-impl std::fmt::Debug for HelpUi | crates/snipdeck-app/src/help_binding.rs:1103
-fmt | crates/snipdeck-app/src/help_binding.rs:1104
-impl HelpUi | crates/snipdeck-app/src/help_binding.rs:1109
-new | crates/snipdeck-app/src/help_binding.rs:1112
-open | crates/snipdeck-app/src/help_binding.rs:1195
-window | crates/snipdeck-app/src/help_binding.rs:1201
-tests | crates/snipdeck-app/src/help_binding.rs:1207
-the_links_point_at_the_repository | crates/snipdeck-app/src/help_binding.rs:1213
-the_report_flags_are_switches_and_numbers_never_typed_text | crates/snipdeck-app/src/help_binding.rs:1222
+sync_shortcuts | crates/snipdeck-app/src/help_binding.rs:531
+sync_tips | crates/snipdeck-app/src/help_binding.rs:547
+try_tip | crates/snipdeck-app/src/help_binding.rs:580
+sync | crates/snipdeck-app/src/help_binding.rs:590
+toast_undo | crates/snipdeck-app/src/help_binding.rs:684
+toast_hover | crates/snipdeck-app/src/help_binding.rs:689
+danger_toast | crates/snipdeck-app/src/help_binding.rs:693
+opened | crates/snipdeck-app/src/help_binding.rs:703
+open_folder | crates/snipdeck-app/src/help_binding.rs:710
+open_logs_folder | crates/snipdeck-app/src/help_binding.rs:714
+fix | crates/snipdeck-app/src/help_binding.rs:723
+ask_rebuild | crates/snipdeck-app/src/help_binding.rs:749
+rebuild | crates/snipdeck-app/src/help_binding.rs:785
+copy_report | crates/snipdeck-app/src/help_binding.rs:814
+open_url | crates/snipdeck-app/src/help_binding.rs:844
+HelpBinding | crates/snipdeck-app/src/help_binding.rs:853
+impl std::fmt::Debug for HelpBinding<C, K, T> | crates/snipdeck-app/src/help_binding.rs:857
+fmt | crates/snipdeck-app/src/help_binding.rs:858
+impl HelpBinding<C, K, T> | crates/snipdeck-app/src/help_binding.rs:863
+new | crates/snipdeck-app/src/help_binding.rs:871
+refresh | crates/snipdeck-app/src/help_binding.rs:982
+shortcut_groups | crates/snipdeck-app/src/help_binding.rs:992
+ui_group | crates/snipdeck-app/src/help_binding.rs:1017
+shortcut_states | crates/snipdeck-app/src/help_binding.rs:1045
+panel_sheet_groups | crates/snipdeck-app/src/help_binding.rs:1062
+tab_of | crates/snipdeck-app/src/help_binding.rs:1083
+HelpUi | crates/snipdeck-app/src/help_binding.rs:1096
+impl std::fmt::Debug for HelpUi | crates/snipdeck-app/src/help_binding.rs:1101
+fmt | crates/snipdeck-app/src/help_binding.rs:1102
+impl HelpUi | crates/snipdeck-app/src/help_binding.rs:1107
+new | crates/snipdeck-app/src/help_binding.rs:1110
+open | crates/snipdeck-app/src/help_binding.rs:1193
+window | crates/snipdeck-app/src/help_binding.rs:1199
+tests | crates/snipdeck-app/src/help_binding.rs:1205
+the_links_point_at_the_repository | crates/snipdeck-app/src/help_binding.rs:1211
+the_report_flags_are_switches_and_numbers_never_typed_text | crates/snipdeck-app/src/help_binding.rs:1220
 
 ### crates/snipdeck-app/src/hints.rs
 
@@ -3070,71 +3124,81 @@ is_creation | crates/snipdeck-app/src/history.rs:749
 names | crates/snipdeck-app/src/history.rs:753
 overlaps | crates/snipdeck-app/src/history.rs:765
 depends | crates/snipdeck-app/src/history.rs:771
-needs | crates/snipdeck-app/src/history.rs:799
-inline_bytes | crates/snipdeck-app/src/history.rs:810
-contents | crates/snipdeck-app/src/history.rs:821
-oldest_heavy | crates/snipdeck-app/src/history.rs:837
-with_dependants | crates/snipdeck-app/src/history.rs:845
-History | crates/snipdeck-app/src/history.rs:865
-impl History | crates/snipdeck-app/src/history.rs:871
-new | crates/snipdeck-app/src/history.rs:874
-record | crates/snipdeck-app/src/history.rs:880
-list_kept_by | crates/snipdeck-app/src/history.rs:900
-next_undo | crates/snipdeck-app/src/history.rs:914
-next_redo | crates/snipdeck-app/src/history.rs:920
-peek_undo | crates/snipdeck-app/src/history.rs:930
-can_undo | crates/snipdeck-app/src/history.rs:948
-peek_redo | crates/snipdeck-app/src/history.rs:955
-undone | crates/snipdeck-app/src/history.rs:962
-bytes | crates/snipdeck-app/src/history.rs:980
-trim | crates/snipdeck-app/src/history.rs:988
-made_by_redo | crates/snipdeck-app/src/history.rs:1019
-drop_undo | crates/snipdeck-app/src/history.rs:1032
-forget_barrier | crates/snipdeck-app/src/history.rs:1040
-redone | crates/snipdeck-app/src/history.rs:1057
-drop_redo | crates/snipdeck-app/src/history.rs:1076
-retain | crates/snipdeck-app/src/history.rs:1081
-clear | crates/snipdeck-app/src/history.rs:1087
-undo_len | crates/snipdeck-app/src/history.rs:1094
-tests | crates/snipdeck-app/src/history.rs:1100
-trash | crates/snipdeck-app/src/history.rs:1103
-edit_of | crates/snipdeck-app/src/history.rs:1110
-the_history_forgets_the_oldest_steps_past_its_byte_budget | crates/snipdeck-app/src/history.rs:1129
-undone_and_redone_steps_count_toward_the_same_budget | crates/snipdeck-app/src/history.rs:1145
-one_step_bigger_than_the_budget_is_still_kept | crates/snipdeck-app/src/history.rs:1161
-undo_a_paste | crates/snipdeck-app/src/history.rs:1169
-text_formats | crates/snipdeck-app/src/history.rs:1187
-small_steps_are_not_dropped_when_redo_holds_the_bytes | crates/snipdeck-app/src/history.rs:1195
-a_big_old_step_goes_without_the_small_ones_around_it | crates/snipdeck-app/src/history.rs:1212
-inline_contents_count_toward_the_budget | crates/snipdeck-app/src/history.rs:1223
-a_run_moved_since_takes_the_older_move_s_button_away | crates/snipdeck-app/src/history.rs:1256
-seat | crates/snipdeck-app/src/history.rs:1291
-item_move | crates/snipdeck-app/src/history.rs:1301
-group_move | crates/snipdeck-app/src/history.rs:1309
-a_group_moved_to_the_top_takes_the_first_row_s_undo_away | crates/snipdeck-app/src/history.rs:1319
-a_step_that_moves_no_row_of_the_list_keeps_undo | crates/snipdeck-app/src/history.rs:1328
-grouping_the_neighbours_takes_the_move_s_button_away | crates/snipdeck-app/src/history.rs:1347
-redone_paste | crates/snipdeck-app/src/history.rs:1364
-evicting_a_redone_paste_keeps_the_older_moves_in_its_list | crates/snipdeck-app/src/history.rs:1389
-bytes_that_cannot_be_evicted_do_not_pick_the_stack | crates/snipdeck-app/src/history.rs:1400
-an_evicted_group_move_keeps_the_older_move_it_never_needed | crates/snipdeck-app/src/history.rs:1419
-snap_of | crates/snipdeck-app/src/history.rs:1433
-edit_item | crates/snipdeck-app/src/history.rs:1447
-an_evicted_step_takes_the_older_steps_it_overlaps | crates/snipdeck-app/src/history.rs:1455
-redo_goes_first_when_it_holds_most_of_the_bytes | crates/snipdeck-app/src/history.rs:1467
-a_recreated_list_takes_the_redo_steps_that_need_it | crates/snipdeck-app/src/history.rs:1490
-the_latest_step_is_the_first_undone_and_redo_returns_it | crates/snipdeck-app/src/history.rs:1543
-a_redone_import_is_a_creation_naming_its_items_again | crates/snipdeck-app/src/history.rs:1560
-a_new_action_clears_redo | crates/snipdeck-app/src/history.rs:1606
-a_step_without_changes_is_not_recorded | crates/snipdeck-app/src/history.rs:1617
-a_bulk_step_is_one_step_and_undoes_in_reverse_order | crates/snipdeck-app/src/history.rs:1624
-the_history_keeps_the_newest_steps_up_to_its_limit | crates/snipdeck-app/src/history.rs:1646
-a_step_can_be_taken_by_id_from_the_middle | crates/snipdeck-app/src/history.rs:1656
-a_step_a_later_step_overlaps_cannot_be_taken_alone | crates/snipdeck-app/src/history.rs:1669
-a_barrier_leaves_the_undo_list_without_reaching_redo | crates/snipdeck-app/src/history.rs:1691
-forgetting_a_barrier_also_forgets_older_steps_of_the_same_item | crates/snipdeck-app/src/history.rs:1704
-inverting_twice_gives_the_change_back | crates/snipdeck-app/src/history.rs:1724
-a_nest_swaps_its_two_places_and_a_group_with_children_becomes_an_ungroup_with_them | crates/snipdeck-app/src/history.rs:1742
+undo_may_make | crates/snipdeck-app/src/history.rs:812
+needs | crates/snipdeck-app/src/history.rs:838
+inline_bytes | crates/snipdeck-app/src/history.rs:849
+contents | crates/snipdeck-app/src/history.rs:860
+oldest_heavy | crates/snipdeck-app/src/history.rs:876
+freeable | crates/snipdeck-app/src/history.rs:883
+with_dependants | crates/snipdeck-app/src/history.rs:895
+History | crates/snipdeck-app/src/history.rs:915
+impl History | crates/snipdeck-app/src/history.rs:921
+new | crates/snipdeck-app/src/history.rs:924
+record | crates/snipdeck-app/src/history.rs:930
+list_kept_by | crates/snipdeck-app/src/history.rs:950
+next_undo | crates/snipdeck-app/src/history.rs:964
+next_redo | crates/snipdeck-app/src/history.rs:970
+peek_undo | crates/snipdeck-app/src/history.rs:980
+can_undo | crates/snipdeck-app/src/history.rs:998
+peek_redo | crates/snipdeck-app/src/history.rs:1005
+undone | crates/snipdeck-app/src/history.rs:1012
+bytes | crates/snipdeck-app/src/history.rs:1030
+trim | crates/snipdeck-app/src/history.rs:1038
+made_by_redo | crates/snipdeck-app/src/history.rs:1065
+drop_undo | crates/snipdeck-app/src/history.rs:1078
+forget_barrier | crates/snipdeck-app/src/history.rs:1086
+redone | crates/snipdeck-app/src/history.rs:1103
+drop_redo | crates/snipdeck-app/src/history.rs:1122
+retain | crates/snipdeck-app/src/history.rs:1127
+clear | crates/snipdeck-app/src/history.rs:1133
+undo_len | crates/snipdeck-app/src/history.rs:1140
+tests | crates/snipdeck-app/src/history.rs:1146
+trash | crates/snipdeck-app/src/history.rs:1149
+edit_of | crates/snipdeck-app/src/history.rs:1156
+the_history_forgets_the_oldest_steps_past_its_byte_budget | crates/snipdeck-app/src/history.rs:1175
+undone_and_redone_steps_count_toward_the_same_budget | crates/snipdeck-app/src/history.rs:1191
+one_step_bigger_than_the_budget_is_still_kept | crates/snipdeck-app/src/history.rs:1207
+undo_a_paste | crates/snipdeck-app/src/history.rs:1215
+text_formats | crates/snipdeck-app/src/history.rs:1233
+small_steps_are_not_dropped_when_redo_holds_the_bytes | crates/snipdeck-app/src/history.rs:1241
+a_big_old_step_goes_without_the_small_ones_around_it | crates/snipdeck-app/src/history.rs:1258
+inline_contents_count_toward_the_budget | crates/snipdeck-app/src/history.rs:1269
+a_run_moved_since_takes_the_older_move_s_button_away | crates/snipdeck-app/src/history.rs:1302
+seat | crates/snipdeck-app/src/history.rs:1337
+item_move | crates/snipdeck-app/src/history.rs:1347
+group_move | crates/snipdeck-app/src/history.rs:1355
+a_group_moved_to_the_top_takes_the_first_row_s_undo_away | crates/snipdeck-app/src/history.rs:1365
+a_step_that_moves_no_row_of_the_list_keeps_undo | crates/snipdeck-app/src/history.rs:1374
+grouping_the_neighbours_takes_the_move_s_button_away | crates/snipdeck-app/src/history.rs:1393
+redone_paste | crates/snipdeck-app/src/history.rs:1410
+evicting_a_redone_paste_keeps_the_older_moves_in_its_list | crates/snipdeck-app/src/history.rs:1435
+bytes_that_cannot_be_evicted_do_not_pick_the_stack | crates/snipdeck-app/src/history.rs:1446
+light_steps_do_not_count_as_room_a_stack_can_free | crates/snipdeck-app/src/history.rs:1465
+group_in | crates/snipdeck-app/src/history.rs:1485
+chooser_move | crates/snipdeck-app/src/history.rs:1490
+ungroup_of | crates/snipdeck-app/src/history.rs:1511
+ungrouping_around_a_group_that_is_still_there_keeps_the_move_s_button | crates/snipdeck-app/src/history.rs:1520
+ungrouping_a_group_undo_would_make_again_takes_the_move_s_button_away | crates/snipdeck-app/src/history.rs:1542
+the_group_a_drag_put_the_row_in_is_not_made_again_by_undo | crates/snipdeck-app/src/history.rs:1559
+a_move_that_records_only_the_seat_keeps_its_undo_through_an_ungroup | crates/snipdeck-app/src/history.rs:1580
+an_evicted_group_move_keeps_the_older_move_it_never_needed | crates/snipdeck-app/src/history.rs:1596
+snap_of | crates/snipdeck-app/src/history.rs:1610
+edit_item | crates/snipdeck-app/src/history.rs:1624
+an_evicted_step_takes_the_older_steps_it_overlaps | crates/snipdeck-app/src/history.rs:1632
+redo_goes_first_when_it_holds_most_of_the_bytes | crates/snipdeck-app/src/history.rs:1644
+a_recreated_list_takes_the_redo_steps_that_need_it | crates/snipdeck-app/src/history.rs:1667
+the_latest_step_is_the_first_undone_and_redo_returns_it | crates/snipdeck-app/src/history.rs:1720
+a_redone_import_is_a_creation_naming_its_items_again | crates/snipdeck-app/src/history.rs:1737
+a_new_action_clears_redo | crates/snipdeck-app/src/history.rs:1783
+a_step_without_changes_is_not_recorded | crates/snipdeck-app/src/history.rs:1794
+a_bulk_step_is_one_step_and_undoes_in_reverse_order | crates/snipdeck-app/src/history.rs:1801
+the_history_keeps_the_newest_steps_up_to_its_limit | crates/snipdeck-app/src/history.rs:1823
+a_step_can_be_taken_by_id_from_the_middle | crates/snipdeck-app/src/history.rs:1833
+a_step_a_later_step_overlaps_cannot_be_taken_alone | crates/snipdeck-app/src/history.rs:1846
+a_barrier_leaves_the_undo_list_without_reaching_redo | crates/snipdeck-app/src/history.rs:1868
+forgetting_a_barrier_also_forgets_older_steps_of_the_same_item | crates/snipdeck-app/src/history.rs:1881
+inverting_twice_gives_the_change_back | crates/snipdeck-app/src/history.rs:1901
+a_nest_swaps_its_two_places_and_a_group_with_children_becomes_an_ungroup_with_them | crates/snipdeck-app/src/history.rs:1919
 
 ### crates/snipdeck-app/src/host.rs
 
@@ -3161,142 +3225,150 @@ read_files | crates/snipdeck-app/src/host.rs:91
 clear_if_text | crates/snipdeck-app/src/host.rs:94
 sequence_number | crates/snipdeck-app/src/host.rs:97
 written_sequence | crates/snipdeck-app/src/host.rs:100
-clear_if_sequence | crates/snipdeck-app/src/host.rs:103
-forget_pasted_files | crates/snipdeck-app/src/host.rs:106
-forget_pasted_files_waiting | crates/snipdeck-app/src/host.rs:109
-read_history | crates/snipdeck-app/src/host.rs:115
-impl ClipboardText for snipdeck_platform::windows::clipboard::WinClipboard | crates/snipdeck-app/src/host.rs:121
-read_text | crates/snipdeck-app/src/host.rs:122
-read_rich | crates/snipdeck-app/src/host.rs:125
-has_image | crates/snipdeck-app/src/host.rs:128
-read_png | crates/snipdeck-app/src/host.rs:131
-read_files | crates/snipdeck-app/src/host.rs:134
-clear_if_text | crates/snipdeck-app/src/host.rs:137
-sequence_number | crates/snipdeck-app/src/host.rs:140
-written_sequence | crates/snipdeck-app/src/host.rs:143
-clear_if_sequence | crates/snipdeck-app/src/host.rs:146
-forget_pasted_files | crates/snipdeck-app/src/host.rs:149
-forget_pasted_files_waiting | crates/snipdeck-app/src/host.rs:152
-read_history | crates/snipdeck-app/src/host.rs:155
-impl ClipboardText for snipdeck_platform::testing::FakeClipboard | crates/snipdeck-app/src/host.rs:174
-read_text | crates/snipdeck-app/src/host.rs:175
-read_history | crates/snipdeck-app/src/host.rs:196
-read_rich | crates/snipdeck-app/src/host.rs:199
-has_image | crates/snipdeck-app/src/host.rs:219
-read_png | crates/snipdeck-app/src/host.rs:226
-read_files | crates/snipdeck-app/src/host.rs:235
-clear_if_text | crates/snipdeck-app/src/host.rs:242
-sequence_number | crates/snipdeck-app/src/host.rs:251
-written_sequence | crates/snipdeck-app/src/host.rs:254
-forget_pasted_files | crates/snipdeck-app/src/host.rs:257
-forget_pasted_files_waiting | crates/snipdeck-app/src/host.rs:260
-clear_if_sequence | crates/snipdeck-app/src/host.rs:264
-TargetSource | crates/snipdeck-app/src/host.rs:276
-current | crates/snipdeck-app/src/host.rs:279
-refocus | crates/snipdeck-app/src/host.rs:283
-refocus_to | crates/snipdeck-app/src/host.rs:289
-front | crates/snipdeck-app/src/host.rs:291
-own_foreground | crates/snipdeck-app/src/host.rs:294
-caret | crates/snipdeck-app/src/host.rs:300
-cursor | crates/snipdeck-app/src/host.rs:305
-primary_down | crates/snipdeck-app/src/host.rs:311
-size_loop | crates/snipdeck-app/src/host.rs:317
-monitor_at | crates/snipdeck-app/src/host.rs:321
-fullscreen_on | crates/snipdeck-app/src/host.rs:327
-TypingControl | crates/snipdeck-app/src/host.rs:336
-set_enabled | crates/snipdeck-app/src/host.rs:339
-set_triggers | crates/snipdeck-app/src/host.rs:342
-hint_up | crates/snipdeck-app/src/host.rs:349
-generation | crates/snipdeck-app/src/host.rs:352
-hint_down | crates/snipdeck-app/src/host.rs:355
-not_expanded | crates/snipdeck-app/src/host.rs:358
-FakeTyping | crates/snipdeck-app/src/host.rs:363
-impl FakeTyping | crates/snipdeck-app/src/host.rs:373
-fail_start | crates/snipdeck-app/src/host.rs:375
-candidates | crates/snipdeck-app/src/host.rs:381
-set_generation | crates/snipdeck-app/src/host.rs:386
-hint_up_history | crates/snipdeck-app/src/host.rs:392
-hint_history | crates/snipdeck-app/src/host.rs:398
-not_expanded_history | crates/snipdeck-app/src/host.rs:404
-enabled_history | crates/snipdeck-app/src/host.rs:410
-ever_enabled | crates/snipdeck-app/src/host.rs:416
-impl TypingControl for FakeTyping | crates/snipdeck-app/src/host.rs:421
-set_enabled | crates/snipdeck-app/src/host.rs:422
-set_triggers | crates/snipdeck-app/src/host.rs:427
-hint_up | crates/snipdeck-app/src/host.rs:435
-generation | crates/snipdeck-app/src/host.rs:439
-hint_down | crates/snipdeck-app/src/host.rs:443
-not_expanded | crates/snipdeck-app/src/host.rs:447
-TargetSwitch | crates/snipdeck-app/src/host.rs:453
-Switch | crates/snipdeck-app/src/host.rs:459
-FakeTargets | crates/snipdeck-app/src/host.rs:464
-impl FakeTargets | crates/snipdeck-app/src/host.rs:489
-new | crates/snipdeck-app/src/host.rs:492
-refuse_refocus | crates/snipdeck-app/src/host.rs:514
-slow_refocus | crates/snipdeck-app/src/host.rs:520
-advance | crates/snipdeck-app/src/host.rs:525
-set_own_foreground | crates/snipdeck-app/src/host.rs:547
-switch_when | crates/snipdeck-app/src/host.rs:552
-switch_after_reads | crates/snipdeck-app/src/host.rs:558
-add_monitor | crates/snipdeck-app/src/host.rs:564
-set_caret | crates/snipdeck-app/src/host.rs:569
-set_cursor | crates/snipdeck-app/src/host.rs:574
-set_primary_down | crates/snipdeck-app/src/host.rs:579
-set_size_loop | crates/snipdeck-app/src/host.rs:584
-set_fullscreen | crates/snipdeck-app/src/host.rs:589
-set_monitors | crates/snipdeck-app/src/host.rs:594
-set | crates/snipdeck-app/src/host.rs:599
-refocus_count | crates/snipdeck-app/src/host.rs:605
-probe_count | crates/snipdeck-app/src/host.rs:611
-impl TargetSource for FakeTargets | crates/snipdeck-app/src/host.rs:616
-current | crates/snipdeck-app/src/host.rs:617
-refocus | crates/snipdeck-app/src/host.rs:623
-refocus_to | crates/snipdeck-app/src/host.rs:632
-front | crates/snipdeck-app/src/host.rs:643
-own_foreground | crates/snipdeck-app/src/host.rs:659
-caret | crates/snipdeck-app/src/host.rs:663
-cursor | crates/snipdeck-app/src/host.rs:667
-size_loop | crates/snipdeck-app/src/host.rs:671
-primary_down | crates/snipdeck-app/src/host.rs:675
-fullscreen_on | crates/snipdeck-app/src/host.rs:679
-monitor_at | crates/snipdeck-app/src/host.rs:683
-HotkeyFailure | crates/snipdeck-app/src/host.rs:694
-HotkeyBackend | crates/snipdeck-app/src/host.rs:713
-register | crates/snipdeck-app/src/host.rs:719
-unregister | crates/snipdeck-app/src/host.rs:726
-probe | crates/snipdeck-app/src/host.rs:735
-id_of | crates/snipdeck-app/src/host.rs:740
-action_of | crates/snipdeck-app/src/host.rs:753
-HotkeyProblem | crates/snipdeck-app/src/host.rs:759
-register_all | crates/snipdeck-app/src/host.rs:770
-retry_failed | crates/snipdeck-app/src/host.rs:798
-RetryGate | crates/snipdeck-app/src/host.rs:824
-impl RetryGate | crates/snipdeck-app/src/host.rs:829
-new | crates/snipdeck-app/src/host.rs:832
-due | crates/snipdeck-app/src/host.rs:840
-now | crates/snipdeck-app/src/host.rs:852
-unregister_all | crates/snipdeck-app/src/host.rs:859
-PauseReport | crates/snipdeck-app/src/host.rs:868
-set_paused | crates/snipdeck-app/src/host.rs:878
-FakeHotkeys | crates/snipdeck-app/src/host.rs:898
-impl HotkeyBackend for FakeHotkeys | crates/snipdeck-app/src/host.rs:905
-register | crates/snipdeck-app/src/host.rs:906
-unregister | crates/snipdeck-app/src/host.rs:923
-probe | crates/snipdeck-app/src/host.rs:928
-tests | crates/snipdeck-app/src/host.rs:940
-failed_hotkeys_are_retried_and_the_warning_clears_on_success | crates/snipdeck-app/src/host.rs:945
-the_retry_gate_waits_its_interval_and_opens_at_once_when_the_user_is_back | crates/snipdeck-app/src/host.rs:971
-probing_leaves_nothing_registered_and_names_who_holds_the_chord | crates/snipdeck-app/src/host.rs:984
-ids_round_trip_and_are_distinct | crates/snipdeck-app/src/host.rs:1004
-all_on | crates/snipdeck-app/src/host.rs:1014
-every_default_hotkey_is_registered_and_a_capture_left_unset_is_not | crates/snipdeck-app/src/host.rs:1022
-a_chord_another_app_owns_is_reported_and_the_rest_still_register | crates/snipdeck-app/src/host.rs:1058
-a_hotkey_that_is_off_is_skipped | crates/snipdeck-app/src/host.rs:1076
-pausing_removes_every_hotkey_and_resuming_registers_them_again | crates/snipdeck-app/src/host.rs:1093
-resuming_registers_the_chords_in_force_now_not_the_ones_from_start_up | crates/snipdeck-app/src/host.rs:1105
-resuming_reports_a_chord_another_app_took_while_paused | crates/snipdeck-app/src/host.rs:1135
-a_fake_target_source_counts_refocus_calls_through_clones | crates/snipdeck-app/src/host.rs:1147
-the_fixed_clock_moves_only_when_set | crates/snipdeck-app/src/host.rs:1156
+sequence_now_of | crates/snipdeck-app/src/host.rs:103
+clear_if_sequence | crates/snipdeck-app/src/host.rs:106
+forget_pasted_files | crates/snipdeck-app/src/host.rs:109
+forget_pasted_files_waiting | crates/snipdeck-app/src/host.rs:112
+read_history | crates/snipdeck-app/src/host.rs:118
+impl ClipboardText for snipdeck_platform::windows::clipboard::WinClipboard | crates/snipdeck-app/src/host.rs:124
+read_text | crates/snipdeck-app/src/host.rs:125
+read_rich | crates/snipdeck-app/src/host.rs:128
+has_image | crates/snipdeck-app/src/host.rs:131
+read_png | crates/snipdeck-app/src/host.rs:134
+read_files | crates/snipdeck-app/src/host.rs:137
+clear_if_text | crates/snipdeck-app/src/host.rs:140
+sequence_number | crates/snipdeck-app/src/host.rs:143
+written_sequence | crates/snipdeck-app/src/host.rs:146
+sequence_now_of | crates/snipdeck-app/src/host.rs:149
+clear_if_sequence | crates/snipdeck-app/src/host.rs:152
+forget_pasted_files | crates/snipdeck-app/src/host.rs:155
+forget_pasted_files_waiting | crates/snipdeck-app/src/host.rs:158
+read_history | crates/snipdeck-app/src/host.rs:161
+impl ClipboardText for snipdeck_platform::testing::FakeClipboard | crates/snipdeck-app/src/host.rs:180
+read_text | crates/snipdeck-app/src/host.rs:181
+read_history | crates/snipdeck-app/src/host.rs:202
+read_rich | crates/snipdeck-app/src/host.rs:205
+has_image | crates/snipdeck-app/src/host.rs:225
+read_png | crates/snipdeck-app/src/host.rs:232
+read_files | crates/snipdeck-app/src/host.rs:241
+clear_if_text | crates/snipdeck-app/src/host.rs:248
+sequence_number | crates/snipdeck-app/src/host.rs:257
+written_sequence | crates/snipdeck-app/src/host.rs:260
+sequence_now_of | crates/snipdeck-app/src/host.rs:263
+forget_pasted_files | crates/snipdeck-app/src/host.rs:266
+forget_pasted_files_waiting | crates/snipdeck-app/src/host.rs:269
+clear_if_sequence | crates/snipdeck-app/src/host.rs:273
+TargetSource | crates/snipdeck-app/src/host.rs:285
+current | crates/snipdeck-app/src/host.rs:288
+refocus | crates/snipdeck-app/src/host.rs:292
+refocus_to | crates/snipdeck-app/src/host.rs:298
+front | crates/snipdeck-app/src/host.rs:300
+own_foreground | crates/snipdeck-app/src/host.rs:303
+caret | crates/snipdeck-app/src/host.rs:309
+cursor | crates/snipdeck-app/src/host.rs:314
+primary_down | crates/snipdeck-app/src/host.rs:320
+size_loop | crates/snipdeck-app/src/host.rs:326
+monitor_at | crates/snipdeck-app/src/host.rs:330
+display | crates/snipdeck-app/src/host.rs:335
+fullscreen_on | crates/snipdeck-app/src/host.rs:341
+TypingControl | crates/snipdeck-app/src/host.rs:350
+set_enabled | crates/snipdeck-app/src/host.rs:353
+rearm | crates/snipdeck-app/src/host.rs:356
+set_triggers | crates/snipdeck-app/src/host.rs:359
+hint_up | crates/snipdeck-app/src/host.rs:366
+generation | crates/snipdeck-app/src/host.rs:369
+hint_down | crates/snipdeck-app/src/host.rs:372
+not_expanded | crates/snipdeck-app/src/host.rs:375
+FakeTyping | crates/snipdeck-app/src/host.rs:380
+impl FakeTyping | crates/snipdeck-app/src/host.rs:391
+fail_start | crates/snipdeck-app/src/host.rs:393
+rearmed | crates/snipdeck-app/src/host.rs:399
+candidates | crates/snipdeck-app/src/host.rs:405
+set_generation | crates/snipdeck-app/src/host.rs:410
+hint_up_history | crates/snipdeck-app/src/host.rs:416
+hint_history | crates/snipdeck-app/src/host.rs:422
+not_expanded_history | crates/snipdeck-app/src/host.rs:428
+enabled_history | crates/snipdeck-app/src/host.rs:434
+ever_enabled | crates/snipdeck-app/src/host.rs:440
+impl TypingControl for FakeTyping | crates/snipdeck-app/src/host.rs:445
+set_enabled | crates/snipdeck-app/src/host.rs:446
+rearm | crates/snipdeck-app/src/host.rs:451
+set_triggers | crates/snipdeck-app/src/host.rs:457
+hint_up | crates/snipdeck-app/src/host.rs:465
+generation | crates/snipdeck-app/src/host.rs:469
+hint_down | crates/snipdeck-app/src/host.rs:473
+not_expanded | crates/snipdeck-app/src/host.rs:477
+TargetSwitch | crates/snipdeck-app/src/host.rs:483
+Switch | crates/snipdeck-app/src/host.rs:489
+FakeTargets | crates/snipdeck-app/src/host.rs:494
+impl FakeTargets | crates/snipdeck-app/src/host.rs:519
+new | crates/snipdeck-app/src/host.rs:522
+refuse_refocus | crates/snipdeck-app/src/host.rs:544
+slow_refocus | crates/snipdeck-app/src/host.rs:550
+advance | crates/snipdeck-app/src/host.rs:555
+set_own_foreground | crates/snipdeck-app/src/host.rs:577
+switch_when | crates/snipdeck-app/src/host.rs:582
+switch_after_reads | crates/snipdeck-app/src/host.rs:588
+add_monitor | crates/snipdeck-app/src/host.rs:594
+set_caret | crates/snipdeck-app/src/host.rs:599
+set_cursor | crates/snipdeck-app/src/host.rs:604
+set_primary_down | crates/snipdeck-app/src/host.rs:609
+set_size_loop | crates/snipdeck-app/src/host.rs:614
+set_fullscreen | crates/snipdeck-app/src/host.rs:619
+set_monitors | crates/snipdeck-app/src/host.rs:624
+set | crates/snipdeck-app/src/host.rs:629
+refocus_count | crates/snipdeck-app/src/host.rs:635
+probe_count | crates/snipdeck-app/src/host.rs:641
+impl TargetSource for FakeTargets | crates/snipdeck-app/src/host.rs:646
+current | crates/snipdeck-app/src/host.rs:647
+refocus | crates/snipdeck-app/src/host.rs:653
+refocus_to | crates/snipdeck-app/src/host.rs:662
+front | crates/snipdeck-app/src/host.rs:673
+own_foreground | crates/snipdeck-app/src/host.rs:689
+caret | crates/snipdeck-app/src/host.rs:693
+cursor | crates/snipdeck-app/src/host.rs:697
+size_loop | crates/snipdeck-app/src/host.rs:701
+primary_down | crates/snipdeck-app/src/host.rs:705
+fullscreen_on | crates/snipdeck-app/src/host.rs:709
+display | crates/snipdeck-app/src/host.rs:713
+monitor_at | crates/snipdeck-app/src/host.rs:721
+HotkeyFailure | crates/snipdeck-app/src/host.rs:741
+HotkeyBackend | crates/snipdeck-app/src/host.rs:760
+register | crates/snipdeck-app/src/host.rs:766
+unregister | crates/snipdeck-app/src/host.rs:773
+probe | crates/snipdeck-app/src/host.rs:782
+id_of | crates/snipdeck-app/src/host.rs:787
+action_of | crates/snipdeck-app/src/host.rs:800
+HotkeyProblem | crates/snipdeck-app/src/host.rs:806
+register_all | crates/snipdeck-app/src/host.rs:817
+retry_failed | crates/snipdeck-app/src/host.rs:845
+RetryGate | crates/snipdeck-app/src/host.rs:871
+impl RetryGate | crates/snipdeck-app/src/host.rs:876
+new | crates/snipdeck-app/src/host.rs:879
+due | crates/snipdeck-app/src/host.rs:887
+now | crates/snipdeck-app/src/host.rs:899
+unregister_all | crates/snipdeck-app/src/host.rs:906
+PauseReport | crates/snipdeck-app/src/host.rs:915
+set_paused | crates/snipdeck-app/src/host.rs:925
+FakeHotkeys | crates/snipdeck-app/src/host.rs:945
+impl HotkeyBackend for FakeHotkeys | crates/snipdeck-app/src/host.rs:952
+register | crates/snipdeck-app/src/host.rs:953
+unregister | crates/snipdeck-app/src/host.rs:970
+probe | crates/snipdeck-app/src/host.rs:975
+tests | crates/snipdeck-app/src/host.rs:987
+failed_hotkeys_are_retried_and_the_warning_clears_on_success | crates/snipdeck-app/src/host.rs:992
+the_retry_gate_waits_its_interval_and_opens_at_once_when_the_user_is_back | crates/snipdeck-app/src/host.rs:1018
+probing_leaves_nothing_registered_and_names_who_holds_the_chord | crates/snipdeck-app/src/host.rs:1031
+ids_round_trip_and_are_distinct | crates/snipdeck-app/src/host.rs:1051
+all_on | crates/snipdeck-app/src/host.rs:1061
+every_default_hotkey_is_registered_and_a_capture_left_unset_is_not | crates/snipdeck-app/src/host.rs:1069
+a_chord_another_app_owns_is_reported_and_the_rest_still_register | crates/snipdeck-app/src/host.rs:1105
+a_hotkey_that_is_off_is_skipped | crates/snipdeck-app/src/host.rs:1123
+pausing_removes_every_hotkey_and_resuming_registers_them_again | crates/snipdeck-app/src/host.rs:1140
+resuming_registers_the_chords_in_force_now_not_the_ones_from_start_up | crates/snipdeck-app/src/host.rs:1152
+resuming_reports_a_chord_another_app_took_while_paused | crates/snipdeck-app/src/host.rs:1182
+a_fake_target_source_counts_refocus_calls_through_clones | crates/snipdeck-app/src/host.rs:1194
+the_fixed_clock_moves_only_when_set | crates/snipdeck-app/src/host.rs:1203
 
 ### crates/snipdeck-app/src/hotkey_health.rs
 
@@ -3371,84 +3443,99 @@ the_index_is_built_on_first_use_and_a_patch_before_it_builds_nothing | crates/sn
 
 ### crates/snipdeck-app/src/item_editor.rs
 
-PART_BYTES | crates/snipdeck-app/src/item_editor.rs:22
-MAX_TEXT_BYTES | crates/snipdeck-app/src/item_editor.rs:26
-DRAFT_TEXT_MAX_BYTES | crates/snipdeck-app/src/item_editor.rs:30
-TITLE_MAX_CHARS | crates/snipdeck-app/src/item_editor.rs:34
-max_attachment_bytes | crates/snipdeck-app/src/item_editor.rs:40
-PREVIEW_MAX_PIXELS | crates/snipdeck-app/src/item_editor.rs:45
-KINDS | crates/snipdeck-app/src/item_editor.rs:48
-kind_index | crates/snipdeck-app/src/item_editor.rs:59
-kind_at | crates/snipdeck-app/src/item_editor.rs:65
-is_text_kind | crates/snipdeck-app/src/item_editor.rs:71
-Origin | crates/snipdeck-app/src/item_editor.rs:77
-EditorInput | crates/snipdeck-app/src/item_editor.rs:86
-TemplateProblem | crates/snipdeck-app/src/item_editor.rs:108
-impl TemplateProblem | crates/snipdeck-app/src/item_editor.rs:117
-located | crates/snipdeck-app/src/item_editor.rs:120
-EditorProblem | crates/snipdeck-app/src/item_editor.rs:132
-SaveFailure | crates/snipdeck-app/src/item_editor.rs:203
-impl SaveFailure | crates/snipdeck-app/src/item_editor.rs:218
-of | crates/snipdeck-app/src/item_editor.rs:221
-Preview | crates/snipdeck-app/src/item_editor.rs:236
-impl std::fmt::Debug for Preview | crates/snipdeck-app/src/item_editor.rs:245
-fmt | crates/snipdeck-app/src/item_editor.rs:246
-AttachmentView | crates/snipdeck-app/src/item_editor.rs:256
-ItemEditorView | crates/snipdeck-app/src/item_editor.rs:278
-insert_at_caret | crates/snipdeck-app/src/item_editor.rs:343
-PLACEHOLDER_TOKENS | crates/snipdeck-app/src/item_editor.rs:357
-MAX_SUGGESTIONS | crates/snipdeck-app/src/item_editor.rs:380
-open_placeholder | crates/snipdeck-app/src/item_editor.rs:384
-placeholder_matches | crates/snipdeck-app/src/item_editor.rs:414
-complete_placeholder | crates/snipdeck-app/src/item_editor.rs:431
-popup_flips | crates/snipdeck-app/src/item_editor.rs:444
-INDENT | crates/snipdeck-app/src/item_editor.rs:449
-indent_selection | crates/snipdeck-app/src/item_editor.rs:456
-check_title | crates/snipdeck-app/src/item_editor.rs:538
-check_link | crates/snipdeck-app/src/item_editor.rs:557
-has_scheme | crates/snipdeck-app/src/item_editor.rs:573
-looks_like_web_host | crates/snipdeck-app/src/item_editor.rs:594
-check_template | crates/snipdeck-app/src/item_editor.rs:627
-check_text | crates/snipdeck-app/src/item_editor.rs:641
-check_text_within | crates/snipdeck-app/src/item_editor.rs:650
-split_parts | crates/snipdeck-app/src/item_editor.rs:667
-replace_part | crates/snipdeck-app/src/item_editor.rs:689
-Source | crates/snipdeck-app/src/item_editor.rs:703
-PNG_SIGNATURE | crates/snipdeck-app/src/item_editor.rs:713
-read_source | crates/snipdeck-app/src/item_editor.rs:722
-too_large | crates/snipdeck-app/src/item_editor.rs:761
-read_bounded | crates/snipdeck-app/src/item_editor.rs:768
-is_png | crates/snipdeck-app/src/item_editor.rs:782
-png_size | crates/snipdeck-app/src/item_editor.rs:788
-decode_preview | crates/snipdeck-app/src/item_editor.rs:799
-prefix_of | crates/snipdeck-app/src/item_editor.rs:842
-tests | crates/snipdeck-app/src/item_editor.rs:854
-the_autocomplete_list_is_the_editors_chip_list | crates/snipdeck-app/src/item_editor.rs:857
-a_brace_lists_the_placeholders_and_typing_filters_them | crates/snipdeck-app/src/item_editor.rs:868
-choosing_a_suggestion_writes_the_whole_placeholder | crates/snipdeck-app/src/item_editor.rs:885
-the_popup_opens_above_only_when_it_does_not_fit_below_and_above_has_more_room | crates/snipdeck-app/src/item_editor.rs:898
-tab_indents_and_shift_tab_outdents | crates/snipdeck-app/src/item_editor.rs:907
-library_19_every_placeholder_chip_inserts_a_template_that_parses | crates/snipdeck-app/src/item_editor.rs:934
-library_19_a_name_or_option_with_a_bar_or_brace_is_written_with_backslashes | crates/snipdeck-app/src/item_editor.rs:963
-both_ways_of_refusing_a_big_file_name_the_same_size | crates/snipdeck-app/src/item_editor.rs:979
-a_placeholder_goes_in_at_the_caret_and_the_caret_lands_after_it | crates/snipdeck-app/src/item_editor.rs:999
-a_caret_past_the_end_or_inside_a_character_is_clamped | crates/snipdeck-app/src/item_editor.rs:1008
-png_bytes | crates/snipdeck-app/src/item_editor.rs:1014
-kinds_map_to_the_window_order_both_ways | crates/snipdeck-app/src/item_editor.rs:1026
-titles_are_trimmed_and_checked | crates/snipdeck-app/src/item_editor.rs:1038
-links_need_a_scheme_and_no_blanks | crates/snipdeck-app/src/item_editor.rs:1055
-a_web_address_without_a_scheme_gets_https | crates/snipdeck-app/src/item_editor.rs:1092
-templates_must_parse_and_prompts_are_allowed | crates/snipdeck-app/src/item_editor.rs:1112
-text_must_not_be_blank_or_over_the_cap | crates/snipdeck-app/src/item_editor.rs:1127
-text_over_a_part_is_cut_on_lines_and_joins_back_whole | crates/snipdeck-app/src/item_editor.rs:1140
-replacing_a_part_cuts_a_paste_again | crates/snipdeck-app/src/item_editor.rs:1165
-a_prefix_never_cuts_a_character | crates/snipdeck-app/src/item_editor.rs:1183
-a_source_must_exist_be_a_regular_file_and_fit | crates/snipdeck-app/src/item_editor.rs:1193
-a_link_is_followed_and_a_dangling_one_is_missing | crates/snipdeck-app/src/item_editor.rs:1230
-an_image_source_must_be_a_png | crates/snipdeck-app/src/item_editor.rs:1247
-a_file_name_windows_would_refuse_is_not_kept | crates/snipdeck-app/src/item_editor.rs:1273
-previews_come_out_as_rgba_whatever_the_colour_type | crates/snipdeck-app/src/item_editor.rs:1285
-store_errors_become_specific_failures | crates/snipdeck-app/src/item_editor.rs:1308
+PART_BYTES | crates/snipdeck-app/src/item_editor.rs:23
+MAX_TEXT_BYTES | crates/snipdeck-app/src/item_editor.rs:27
+DRAFT_TEXT_MAX_BYTES | crates/snipdeck-app/src/item_editor.rs:31
+TITLE_MAX_CHARS | crates/snipdeck-app/src/item_editor.rs:35
+max_attachment_bytes | crates/snipdeck-app/src/item_editor.rs:41
+PREVIEW_MAX_PIXELS | crates/snipdeck-app/src/item_editor.rs:46
+KINDS | crates/snipdeck-app/src/item_editor.rs:49
+kind_index | crates/snipdeck-app/src/item_editor.rs:60
+kind_at | crates/snipdeck-app/src/item_editor.rs:66
+is_text_kind | crates/snipdeck-app/src/item_editor.rs:72
+Origin | crates/snipdeck-app/src/item_editor.rs:78
+EditorInput | crates/snipdeck-app/src/item_editor.rs:87
+TemplateProblem | crates/snipdeck-app/src/item_editor.rs:109
+impl TemplateProblem | crates/snipdeck-app/src/item_editor.rs:118
+located | crates/snipdeck-app/src/item_editor.rs:121
+EditorProblem | crates/snipdeck-app/src/item_editor.rs:133
+SaveFailure | crates/snipdeck-app/src/item_editor.rs:204
+impl SaveFailure | crates/snipdeck-app/src/item_editor.rs:219
+of | crates/snipdeck-app/src/item_editor.rs:222
+Preview | crates/snipdeck-app/src/item_editor.rs:237
+impl std::fmt::Debug for Preview | crates/snipdeck-app/src/item_editor.rs:246
+fmt | crates/snipdeck-app/src/item_editor.rs:247
+AttachmentView | crates/snipdeck-app/src/item_editor.rs:257
+ItemEditorView | crates/snipdeck-app/src/item_editor.rs:279
+insert_at_caret | crates/snipdeck-app/src/item_editor.rs:346
+choose_placeholder | crates/snipdeck-app/src/item_editor.rs:367
+past_placeholder | crates/snipdeck-app/src/item_editor.rs:458
+unused_name | crates/snipdeck-app/src/item_editor.rs:486
+ASK_WORD_CHARS | crates/snipdeck-app/src/item_editor.rs:514
+ask_word | crates/snipdeck-app/src/item_editor.rs:519
+PLACEHOLDER_TOKENS | crates/snipdeck-app/src/item_editor.rs:538
+MAX_SUGGESTIONS | crates/snipdeck-app/src/item_editor.rs:561
+open_placeholder | crates/snipdeck-app/src/item_editor.rs:565
+placeholder_matches | crates/snipdeck-app/src/item_editor.rs:595
+complete_placeholder | crates/snipdeck-app/src/item_editor.rs:612
+popup_flips | crates/snipdeck-app/src/item_editor.rs:625
+INDENT | crates/snipdeck-app/src/item_editor.rs:630
+indent_selection | crates/snipdeck-app/src/item_editor.rs:637
+check_title | crates/snipdeck-app/src/item_editor.rs:719
+check_link | crates/snipdeck-app/src/item_editor.rs:738
+has_scheme | crates/snipdeck-app/src/item_editor.rs:754
+looks_like_web_host | crates/snipdeck-app/src/item_editor.rs:775
+check_template | crates/snipdeck-app/src/item_editor.rs:808
+check_text | crates/snipdeck-app/src/item_editor.rs:822
+check_text_within | crates/snipdeck-app/src/item_editor.rs:831
+split_parts | crates/snipdeck-app/src/item_editor.rs:848
+replace_part | crates/snipdeck-app/src/item_editor.rs:870
+Source | crates/snipdeck-app/src/item_editor.rs:884
+PNG_SIGNATURE | crates/snipdeck-app/src/item_editor.rs:894
+read_source | crates/snipdeck-app/src/item_editor.rs:903
+too_large | crates/snipdeck-app/src/item_editor.rs:942
+read_bounded | crates/snipdeck-app/src/item_editor.rs:949
+is_png | crates/snipdeck-app/src/item_editor.rs:963
+png_size | crates/snipdeck-app/src/item_editor.rs:969
+decode_preview | crates/snipdeck-app/src/item_editor.rs:980
+prefix_of | crates/snipdeck-app/src/item_editor.rs:1023
+tests | crates/snipdeck-app/src/item_editor.rs:1035
+the_autocomplete_list_is_the_editors_chip_list | crates/snipdeck-app/src/item_editor.rs:1038
+a_brace_lists_the_placeholders_and_typing_filters_them | crates/snipdeck-app/src/item_editor.rs:1049
+choosing_a_suggestion_writes_the_whole_placeholder | crates/snipdeck-app/src/item_editor.rs:1066
+the_popup_opens_above_only_when_it_does_not_fit_below_and_above_has_more_room | crates/snipdeck-app/src/item_editor.rs:1079
+tab_indents_and_shift_tab_outdents | crates/snipdeck-app/src/item_editor.rs:1088
+library_19_every_placeholder_chip_inserts_a_template_that_parses | crates/snipdeck-app/src/item_editor.rs:1115
+library_19_a_name_or_option_with_a_bar_or_brace_is_written_with_backslashes | crates/snipdeck-app/src/item_editor.rs:1144
+both_ways_of_refusing_a_big_file_name_the_same_size | crates/snipdeck-app/src/item_editor.rs:1160
+a_placeholder_goes_in_at_the_caret_and_the_caret_lands_after_it | crates/snipdeck-app/src/item_editor.rs:1180
+a_caret_past_the_end_or_inside_a_character_is_clamped | crates/snipdeck-app/src/item_editor.rs:1189
+choose | crates/snipdeck-app/src/item_editor.rs:1196
+selected_words_become_the_blank_and_its_name_is_ready_to_type_over | crates/snipdeck-app/src/item_editor.rs:1211
+a_second_blank_never_shares_the_first_ones_answer | crates/snipdeck-app/src/item_editor.rs:1227
+a_paragraph_or_a_first_option_keeps_the_selected_words | crates/snipdeck-app/src/item_editor.rs:1245
+a_selection_is_replaced_by_a_placeholder_that_stands_for_it | crates/snipdeck-app/src/item_editor.rs:1266
+a_placeholder_never_goes_inside_another_one | crates/snipdeck-app/src/item_editor.rs:1275
+words_a_placeholder_cannot_hold_are_left_where_they_are | crates/snipdeck-app/src/item_editor.rs:1293
+an_optional_section_is_never_put_in_or_around_another | crates/snipdeck-app/src/item_editor.rs:1318
+spaces_around_the_selection_stay_outside_the_blank | crates/snipdeck-app/src/item_editor.rs:1331
+a_placeholder_over_awkward_words_still_parses | crates/snipdeck-app/src/item_editor.rs:1344
+png_bytes | crates/snipdeck-app/src/item_editor.rs:1357
+kinds_map_to_the_window_order_both_ways | crates/snipdeck-app/src/item_editor.rs:1369
+titles_are_trimmed_and_checked | crates/snipdeck-app/src/item_editor.rs:1381
+links_need_a_scheme_and_no_blanks | crates/snipdeck-app/src/item_editor.rs:1398
+a_web_address_without_a_scheme_gets_https | crates/snipdeck-app/src/item_editor.rs:1435
+templates_must_parse_and_prompts_are_allowed | crates/snipdeck-app/src/item_editor.rs:1455
+text_must_not_be_blank_or_over_the_cap | crates/snipdeck-app/src/item_editor.rs:1470
+text_over_a_part_is_cut_on_lines_and_joins_back_whole | crates/snipdeck-app/src/item_editor.rs:1483
+replacing_a_part_cuts_a_paste_again | crates/snipdeck-app/src/item_editor.rs:1508
+a_prefix_never_cuts_a_character | crates/snipdeck-app/src/item_editor.rs:1526
+a_source_must_exist_be_a_regular_file_and_fit | crates/snipdeck-app/src/item_editor.rs:1536
+a_link_is_followed_and_a_dangling_one_is_missing | crates/snipdeck-app/src/item_editor.rs:1573
+an_image_source_must_be_a_png | crates/snipdeck-app/src/item_editor.rs:1590
+a_file_name_windows_would_refuse_is_not_kept | crates/snipdeck-app/src/item_editor.rs:1616
+previews_come_out_as_rgba_whatever_the_colour_type | crates/snipdeck-app/src/item_editor.rs:1628
+store_errors_become_specific_failures | crates/snipdeck-app/src/item_editor.rs:1651
 
 ### crates/snipdeck-app/src/item_preview.rs
 
@@ -3507,6 +3594,46 @@ changed_since | crates/snipdeck-app/src/language.rs:39
 tests | crates/snipdeck-app/src/language.rs:44
 a_window_that_saw_an_older_count_is_told_and_records_the_new_one | crates/snipdeck-app/src/language.rs:50
 
+### crates/snipdeck-app/src/last_answers.rs
+
+MAX_FORMS | crates/snipdeck-app/src/last_answers.rs:15
+MAX_ANSWER_LEN | crates/snipdeck-app/src/last_answers.rs:18
+QuestionKey | crates/snipdeck-app/src/last_answers.rs:22
+Form | crates/snipdeck-app/src/last_answers.rs:25
+LastAnswers | crates/snipdeck-app/src/last_answers.rs:35
+impl std::fmt::Debug for LastAnswers | crates/snipdeck-app/src/last_answers.rs:37
+fmt | crates/snipdeck-app/src/last_answers.rs:39
+impl LastAnswers | crates/snipdeck-app/src/last_answers.rs:44
+remember | crates/snipdeck-app/src/last_answers.rs:47
+retain | crates/snipdeck-app/src/last_answers.rs:69
+clear | crates/snipdeck-app/src/last_answers.rs:75
+offer | crates/snipdeck-app/src/last_answers.rs:82
+question_key | crates/snipdeck-app/src/last_answers.rs:101
+answer_of | crates/snipdeck-app/src/last_answers.rs:106
+value_for | crates/snipdeck-app/src/last_answers.rs:120
+tests | crates/snipdeck-app/src/last_answers.rs:135
+form_in | crates/snipdeck-app/src/last_answers.rs:143
+filled | crates/snipdeck-app/src/last_answers.rs:153
+after | crates/snipdeck-app/src/last_answers.rs:159
+offered | crates/snipdeck-app/src/last_answers.rs:168
+found | crates/snipdeck-app/src/last_answers.rs:172
+the_same_question_in_another_template_is_offered_its_last_answer_whatever_the_case | crates/snipdeck-app/src/last_answers.rs:177
+answers_of_two_forms_never_mix | crates/snipdeck-app/src/last_answers.rs:186
+an_older_form_is_offered_when_the_latest_has_none_of_the_names | crates/snipdeck-app/src/last_answers.rs:198
+what_the_user_typed_or_already_has_is_left_alone | crates/snipdeck-app/src/last_answers.rs:204
+a_choice_the_user_made_is_kept_also_when_the_template_had_made_the_same | crates/snipdeck-app/src/last_answers.rs:213
+a_box_emptied_of_what_the_template_put_there_is_open | crates/snipdeck-app/src/last_answers.rs:226
+an_answer_that_does_not_fit_is_not_offered | crates/snipdeck-app/src/last_answers.rs:234
+a_tick_box_brings_the_answers_inside_it_and_a_section_left_out_none | crates/snipdeck-app/src/last_answers.rs:256
+a_day_is_written_the_way_the_form_reads_it | crates/snipdeck-app/src/last_answers.rs:273
+a_number_is_offered_only_where_the_users_format_reads_it | crates/snipdeck-app/src/last_answers.rs:281
+a_default_left_alone_an_empty_answer_and_a_long_one_are_not_kept | crates/snipdeck-app/src/last_answers.rs:294
+an_answer_for_a_field_that_stays_off_does_not_hide_an_older_form | crates/snipdeck-app/src/last_answers.rs:307
+names_match_the_way_templates_match_them | crates/snipdeck-app/src/last_answers.rs:314
+a_day_keeps_its_century_and_a_lone_return_is_no_single_line | crates/snipdeck-app/src/last_answers.rs:323
+only_the_last_few_forms_are_kept | crates/snipdeck-app/src/last_answers.rs:335
+a_refused_template_and_a_form_open_over_a_lock_leave_no_answers | crates/snipdeck-app/src/last_answers.rs:344
+
 ### crates/snipdeck-app/src/lib.rs
 
 accent | crates/snipdeck-app/src/lib.rs:7
@@ -3538,78 +3665,81 @@ fill_binding | crates/snipdeck-app/src/lib.rs:32
 frame | crates/snipdeck-app/src/lib.rs:33
 group_walk | crates/snipdeck-app/src/lib.rs:34
 headless | crates/snipdeck-app/src/lib.rs:35
-hello_job | crates/snipdeck-app/src/lib.rs:36
-help_binding | crates/snipdeck-app/src/lib.rs:37
-hints | crates/snipdeck-app/src/lib.rs:38
-history | crates/snipdeck-app/src/lib.rs:39
-host | crates/snipdeck-app/src/lib.rs:40
-hotkey_health | crates/snipdeck-app/src/lib.rs:41
-index_cache | crates/snipdeck-app/src/lib.rs:42
-item_editor | crates/snipdeck-app/src/lib.rs:43
-item_preview | crates/snipdeck-app/src/lib.rs:44
-key_provider | crates/snipdeck-app/src/lib.rs:45
-language | crates/snipdeck-app/src/lib.rs:46
-link_open | crates/snipdeck-app/src/lib.rs:47
-list_text | crates/snipdeck-app/src/lib.rs:48
-log | crates/snipdeck-app/src/lib.rs:49
-long_text | crates/snipdeck-app/src/lib.rs:50
-main_binding | crates/snipdeck-app/src/lib.rs:51
-main_window | crates/snipdeck-app/src/lib.rs:52
-maintenance | crates/snipdeck-app/src/lib.rs:53
-master_job | crates/snipdeck-app/src/lib.rs:54
-master_password | crates/snipdeck-app/src/lib.rs:55
-modifier_mirror | crates/snipdeck-app/src/lib.rs:56
-moment_format | crates/snipdeck-app/src/lib.rs:57
-native_window | crates/snipdeck-app/src/lib.rs:58
-notices | crates/snipdeck-app/src/lib.rs:59
-onboarding_binding | crates/snipdeck-app/src/lib.rs:60
-open_failure | crates/snipdeck-app/src/lib.rs:61
-ownership | crates/snipdeck-app/src/lib.rs:62
-palette | crates/snipdeck-app/src/lib.rs:63
-panel | crates/snipdeck-app/src/lib.rs:64
-paste_create | crates/snipdeck-app/src/lib.rs:65
-paste_next | crates/snipdeck-app/src/lib.rs:66
-paths | crates/snipdeck-app/src/lib.rs:67
-picker | crates/snipdeck-app/src/lib.rs:68
-picker_binding | crates/snipdeck-app/src/lib.rs:69
-placement | crates/snipdeck-app/src/lib.rs:70
-platform | crates/snipdeck-app/src/lib.rs:71
-popup_window | crates/snipdeck-app/src/lib.rs:72
-presses | crates/snipdeck-app/src/lib.rs:73
-query_wait | crates/snipdeck-app/src/lib.rs:74
-recent | crates/snipdeck-app/src/lib.rs:75
-repaint | crates/snipdeck-app/src/lib.rs:76
-screen_clip | crates/snipdeck-app/src/lib.rs:77
-screenshot | crates/snipdeck-app/src/lib.rs:78
-search_mark | crates/snipdeck-app/src/lib.rs:79
-search_suggest | crates/snipdeck-app/src/lib.rs:80
-selection | crates/snipdeck-app/src/lib.rs:81
-session_end | crates/snipdeck-app/src/lib.rs:82
-settings | crates/snipdeck-app/src/lib.rs:83
-settings_binding | crates/snipdeck-app/src/lib.rs:84
-settings_store | crates/snipdeck-app/src/lib.rs:85
-shortcuts | crates/snipdeck-app/src/lib.rs:86
-starter | crates/snipdeck-app/src/lib.rs:87
-startup | crates/snipdeck-app/src/lib.rs:88
-store_data | crates/snipdeck-app/src/lib.rs:89
-styles_editor | crates/snipdeck-app/src/lib.rs:90
-suggest_hint | crates/snipdeck-app/src/lib.rs:91
-symbols_binding | crates/snipdeck-app/src/lib.rs:92
-symbols_panel | crates/snipdeck-app/src/lib.rs:93
-template_help | crates/snipdeck-app/src/lib.rs:94
-text_scale | crates/snipdeck-app/src/lib.rs:95
-thumb_cache | crates/snipdeck-app/src/lib.rs:96
-tips | crates/snipdeck-app/src/lib.rs:97
-toast | crates/snipdeck-app/src/lib.rs:98
-toast_binding | crates/snipdeck-app/src/lib.rs:99
-tour | crates/snipdeck-app/src/lib.rs:100
-trace | crates/snipdeck-app/src/lib.rs:101
-typing_worker | crates/snipdeck-app/src/lib.rs:102
-ui_thread | crates/snipdeck-app/src/lib.rs:103
-unlock_binding | crates/snipdeck-app/src/lib.rs:104
-usecase | crates/snipdeck-app/src/lib.rs:105
-window_kind | crates/snipdeck-app/src/lib.rs:106
-wording | crates/snipdeck-app/src/lib.rs:107
+held | crates/snipdeck-app/src/lib.rs:36
+hello_job | crates/snipdeck-app/src/lib.rs:37
+help_binding | crates/snipdeck-app/src/lib.rs:38
+hints | crates/snipdeck-app/src/lib.rs:39
+history | crates/snipdeck-app/src/lib.rs:40
+host | crates/snipdeck-app/src/lib.rs:41
+hotkey_health | crates/snipdeck-app/src/lib.rs:42
+index_cache | crates/snipdeck-app/src/lib.rs:43
+item_editor | crates/snipdeck-app/src/lib.rs:44
+item_preview | crates/snipdeck-app/src/lib.rs:45
+key_provider | crates/snipdeck-app/src/lib.rs:46
+language | crates/snipdeck-app/src/lib.rs:47
+last_answers | crates/snipdeck-app/src/lib.rs:48
+link_open | crates/snipdeck-app/src/lib.rs:49
+list_text | crates/snipdeck-app/src/lib.rs:50
+log | crates/snipdeck-app/src/lib.rs:51
+long_text | crates/snipdeck-app/src/lib.rs:52
+main_binding | crates/snipdeck-app/src/lib.rs:53
+main_window | crates/snipdeck-app/src/lib.rs:54
+maintenance | crates/snipdeck-app/src/lib.rs:55
+master_job | crates/snipdeck-app/src/lib.rs:56
+master_password | crates/snipdeck-app/src/lib.rs:57
+modifier_mirror | crates/snipdeck-app/src/lib.rs:58
+moment_format | crates/snipdeck-app/src/lib.rs:59
+native_window | crates/snipdeck-app/src/lib.rs:60
+notices | crates/snipdeck-app/src/lib.rs:61
+onboarding_binding | crates/snipdeck-app/src/lib.rs:62
+open_failure | crates/snipdeck-app/src/lib.rs:63
+ownership | crates/snipdeck-app/src/lib.rs:64
+palette | crates/snipdeck-app/src/lib.rs:65
+panel | crates/snipdeck-app/src/lib.rs:66
+paste_create | crates/snipdeck-app/src/lib.rs:67
+paste_next | crates/snipdeck-app/src/lib.rs:68
+paths | crates/snipdeck-app/src/lib.rs:69
+picker | crates/snipdeck-app/src/lib.rs:70
+picker_binding | crates/snipdeck-app/src/lib.rs:71
+placement | crates/snipdeck-app/src/lib.rs:72
+platform | crates/snipdeck-app/src/lib.rs:73
+popup_window | crates/snipdeck-app/src/lib.rs:74
+presses | crates/snipdeck-app/src/lib.rs:75
+query_wait | crates/snipdeck-app/src/lib.rs:76
+recent | crates/snipdeck-app/src/lib.rs:77
+repaint | crates/snipdeck-app/src/lib.rs:78
+screen_clip | crates/snipdeck-app/src/lib.rs:79
+screenshot | crates/snipdeck-app/src/lib.rs:80
+search_mark | crates/snipdeck-app/src/lib.rs:81
+search_suggest | crates/snipdeck-app/src/lib.rs:82
+selection | crates/snipdeck-app/src/lib.rs:83
+session_end | crates/snipdeck-app/src/lib.rs:84
+settings | crates/snipdeck-app/src/lib.rs:85
+settings_binding | crates/snipdeck-app/src/lib.rs:86
+settings_store | crates/snipdeck-app/src/lib.rs:87
+shortcuts | crates/snipdeck-app/src/lib.rs:88
+starter | crates/snipdeck-app/src/lib.rs:89
+startup | crates/snipdeck-app/src/lib.rs:90
+store_data | crates/snipdeck-app/src/lib.rs:91
+styles_editor | crates/snipdeck-app/src/lib.rs:92
+suggest_hint | crates/snipdeck-app/src/lib.rs:93
+symbols_binding | crates/snipdeck-app/src/lib.rs:94
+symbols_panel | crates/snipdeck-app/src/lib.rs:95
+template_help | crates/snipdeck-app/src/lib.rs:96
+text_scale | crates/snipdeck-app/src/lib.rs:97
+thumb_cache | crates/snipdeck-app/src/lib.rs:98
+tips | crates/snipdeck-app/src/lib.rs:99
+toast | crates/snipdeck-app/src/lib.rs:100
+toast_binding | crates/snipdeck-app/src/lib.rs:101
+tour | crates/snipdeck-app/src/lib.rs:102
+trace | crates/snipdeck-app/src/lib.rs:103
+typing_worker | crates/snipdeck-app/src/lib.rs:104
+ui_thread | crates/snipdeck-app/src/lib.rs:105
+unlock_binding | crates/snipdeck-app/src/lib.rs:106
+updating | crates/snipdeck-app/src/lib.rs:107
+usecase | crates/snipdeck-app/src/lib.rs:108
+window_kind | crates/snipdeck-app/src/lib.rs:109
+wording | crates/snipdeck-app/src/lib.rs:110
 
 ### crates/snipdeck-app/src/link_open.rs
 
@@ -3704,50 +3834,52 @@ whole_text_steps_take_time_in_proportion_to_the_text | crates/snipdeck-app/src/l
 
 ### crates/snipdeck-app/src/main.rs
 
-HotkeyRetry | crates/snipdeck-app/src/main.rs:66
-HOTKEY_RETRY_EVERY | crates/snipdeck-app/src/main.rs:76
-apply_tray_history | crates/snipdeck-app/src/main.rs:91
-apply_tray_lock | crates/snipdeck-app/src/main.rs:107
-apply_tray_words | crates/snipdeck-app/src/main.rs:123
-TrayCell | crates/snipdeck-app/src/main.rs:141
-main | crates/snipdeck-app/src/main.rs:143
-FAILURE_SHOWN | crates/snipdeck-app/src/main.rs:220
-report_startup_failure | crates/snipdeck-app/src/main.rs:223
-headless | crates/snipdeck-app/src/main.rs:235
-take_screenshot | crates/snipdeck-app/src/main.rs:267
-run | crates/snipdeck-app/src/main.rs:278
-flush_now | crates/snipdeck-app/src/main.rs:883
-SESSION_FLUSH_WAIT | crates/snipdeck-app/src/main.rs:892
-flush_for_session_end | crates/snipdeck-app/src/main.rs:897
-EarlyRequest | crates/snipdeck-app/src/main.rs:908
-deliver_request | crates/snipdeck-app/src/main.rs:912
-take_early_requests | crates/snipdeck-app/src/main.rs:922
-apply_request | crates/snipdeck-app/src/main.rs:928
-report_not_answering | crates/snipdeck-app/src/main.rs:945
-SharedTray | crates/snipdeck-app/src/main.rs:954
-start_maintenance | crates/snipdeck-app/src/main.rs:958
-show_tray | crates/snipdeck-app/src/main.rs:999
-Hotkeys | crates/snipdeck-app/src/main.rs:1019
-open_settings | crates/snipdeck-app/src/main.rs:1022
-effect_handler | crates/snipdeck-app/src/main.rs:1047
-hide_for_eyedropper | crates/snipdeck-app/src/main.rs:1182
-show_after_eyedropper | crates/snipdeck-app/src/main.rs:1200
-resize_direction | crates/snipdeck-app/src/main.rs:1219
-restore_frame | crates/snipdeck-app/src/main.rs:1235
-modifier_event | crates/snipdeck-app/src/main.rs:1251
-press_without_keyboard | crates/snipdeck-app/src/main.rs:1267
-watch_window_events | crates/snipdeck-app/src/main.rs:1289
-retry_hotkeys | crates/snipdeck-app/src/main.rs:1398
-report_hotkey_problems | crates/snipdeck-app/src/main.rs:1423
-Library | crates/snipdeck-app/src/main.rs:1444
-data_folder | crates/snipdeck-app/src/main.rs:1453
-reopen_or_quit | crates/snipdeck-app/src/main.rs:1470
-open_library | crates/snipdeck-app/src/main.rs:1518
-select_backend | crates/snipdeck-app/src/main.rs:1602
-with_app_icon | crates/snipdeck-app/src/main.rs:1635
-attach_when_created | crates/snipdeck-app/src/main.rs:1655
-with_binding | crates/snipdeck-app/src/main.rs:1668
-on_ui_thread | crates/snipdeck-app/src/main.rs:1679
+HotkeyRetry | crates/snipdeck-app/src/main.rs:68
+HOTKEY_RETRY_EVERY | crates/snipdeck-app/src/main.rs:78
+apply_tray_history | crates/snipdeck-app/src/main.rs:94
+apply_tray_lock | crates/snipdeck-app/src/main.rs:110
+apply_tray_words | crates/snipdeck-app/src/main.rs:126
+TrayCell | crates/snipdeck-app/src/main.rs:144
+main | crates/snipdeck-app/src/main.rs:146
+FAILURE_SHOWN | crates/snipdeck-app/src/main.rs:223
+report_startup_failure | crates/snipdeck-app/src/main.rs:226
+headless | crates/snipdeck-app/src/main.rs:238
+take_screenshot | crates/snipdeck-app/src/main.rs:270
+run | crates/snipdeck-app/src/main.rs:281
+flush_now | crates/snipdeck-app/src/main.rs:893
+SESSION_FLUSH_WAIT | crates/snipdeck-app/src/main.rs:902
+flush_for_session_end | crates/snipdeck-app/src/main.rs:907
+EarlyRequest | crates/snipdeck-app/src/main.rs:918
+deliver_request | crates/snipdeck-app/src/main.rs:922
+take_early_requests | crates/snipdeck-app/src/main.rs:932
+apply_request | crates/snipdeck-app/src/main.rs:938
+report_not_answering | crates/snipdeck-app/src/main.rs:955
+SharedTray | crates/snipdeck-app/src/main.rs:964
+start_maintenance | crates/snipdeck-app/src/main.rs:968
+show_tray | crates/snipdeck-app/src/main.rs:1009
+Hotkeys | crates/snipdeck-app/src/main.rs:1029
+open_settings | crates/snipdeck-app/src/main.rs:1032
+effect_handler | crates/snipdeck-app/src/main.rs:1057
+hide_for_eyedropper | crates/snipdeck-app/src/main.rs:1192
+show_after_eyedropper | crates/snipdeck-app/src/main.rs:1210
+resize_direction | crates/snipdeck-app/src/main.rs:1229
+restore_frame | crates/snipdeck-app/src/main.rs:1245
+modifier_event | crates/snipdeck-app/src/main.rs:1261
+press_without_keyboard | crates/snipdeck-app/src/main.rs:1277
+watch_window_events | crates/snipdeck-app/src/main.rs:1299
+retry_hotkeys | crates/snipdeck-app/src/main.rs:1408
+report_hotkey_problems | crates/snipdeck-app/src/main.rs:1433
+Library | crates/snipdeck-app/src/main.rs:1454
+data_folder | crates/snipdeck-app/src/main.rs:1463
+reopen_or_quit | crates/snipdeck-app/src/main.rs:1479
+open_library | crates/snipdeck-app/src/main.rs:1513
+select_backend | crates/snipdeck-app/src/main.rs:1611
+with_app_icon | crates/snipdeck-app/src/main.rs:1644
+attach_when_created | crates/snipdeck-app/src/main.rs:1664
+with_binding | crates/snipdeck-app/src/main.rs:1677
+when_bound | crates/snipdeck-app/src/main.rs:1685
+quit_from_outside | crates/snipdeck-app/src/main.rs:1691
+on_ui_thread | crates/snipdeck-app/src/main.rs:1703
 
 ### crates/snipdeck-app/src/main_binding.rs
 
@@ -3847,18 +3979,18 @@ detail_data | crates/snipdeck-app/src/main_binding.rs:2676
 viewer_data | crates/snipdeck-app/src/main_binding.rs:2705
 decode_thumbs_later | crates/snipdeck-app/src/main_binding.rs:2722
 action_of | crates/snipdeck-app/src/main_binding.rs:2746
-read_run | crates/snipdeck-app/src/main_binding.rs:2784
-nest_places | crates/snipdeck-app/src/main_binding.rs:2815
-tests | crates/snipdeck-app/src/main_binding.rs:2838
-a_tag_is_offered_every_place_but_itself_its_own_tags_and_where_it_already_is | crates/snipdeck-app/src/main_binding.rs:2842
-accent_and_sort_indexes_round_trip_in_the_editors_order | crates/snipdeck-app/src/main_binding.rs:2877
-a_window_created_under_create_sees_the_regular_flag | crates/snipdeck-app/src/main_binding.rs:2902
-create_nests_and_clears_the_flag_when_it_returns_an_error | crates/snipdeck-app/src/main_binding.rs:2910
-a_dragged_header_travels_as_a_group_payload_and_finds_its_row_again | crates/snipdeck-app/src/main_binding.rs:2922
-the_list_total_counts_items_not_headers_and_folded_members | crates/snipdeck-app/src/main_binding.rs:2946
-unchanged_rows_are_not_converted_again | crates/snipdeck-app/src/main_binding.rs:2993
-main_row_carries_the_marks_and_masks_a_secret | crates/snipdeck-app/src/main_binding.rs:3069
-a_trashed_list_or_board_row_carries_its_kind_for_the_card_to_word | crates/snipdeck-app/src/main_binding.rs:3114
+read_run | crates/snipdeck-app/src/main_binding.rs:2785
+nest_places | crates/snipdeck-app/src/main_binding.rs:2816
+tests | crates/snipdeck-app/src/main_binding.rs:2839
+a_tag_is_offered_every_place_but_itself_its_own_tags_and_where_it_already_is | crates/snipdeck-app/src/main_binding.rs:2843
+accent_and_sort_indexes_round_trip_in_the_editors_order | crates/snipdeck-app/src/main_binding.rs:2878
+a_window_created_under_create_sees_the_regular_flag | crates/snipdeck-app/src/main_binding.rs:2903
+create_nests_and_clears_the_flag_when_it_returns_an_error | crates/snipdeck-app/src/main_binding.rs:2911
+a_dragged_header_travels_as_a_group_payload_and_finds_its_row_again | crates/snipdeck-app/src/main_binding.rs:2923
+the_list_total_counts_items_not_headers_and_folded_members | crates/snipdeck-app/src/main_binding.rs:2947
+unchanged_rows_are_not_converted_again | crates/snipdeck-app/src/main_binding.rs:2994
+main_row_carries_the_marks_and_masks_a_secret | crates/snipdeck-app/src/main_binding.rs:3070
+a_trashed_list_or_board_row_carries_its_kind_for_the_card_to_word | crates/snipdeck-app/src/main_binding.rs:3115
 
 ### crates/snipdeck-app/src/main_binding/list_manager.rs
 
@@ -3993,58 +4125,59 @@ open_board | crates/snipdeck-app/src/main_window.rs:1685
 set_query | crates/snipdeck-app/src/main_window.rs:1704
 set_view_mode | crates/snipdeck-app/src/main_window.rs:1717
 set_cursor | crates/snipdeck-app/src/main_window.rs:1722
-select | crates/snipdeck-app/src/main_window.rs:1727
-select_all | crates/snipdeck-app/src/main_window.rs:1762
-clear_selection | crates/snipdeck-app/src/main_window.rs:1772
-targets | crates/snipdeck-app/src/main_window.rs:1780
-set_chooser | crates/snipdeck-app/src/main_window.rs:1799
-chooser | crates/snipdeck-app/src/main_window.rs:1805
-place_of | crates/snipdeck-app/src/main_window.rs:1812
-reorder | crates/snipdeck-app/src/main_window.rs:1822
-reorder_many | crates/snipdeck-app/src/main_window.rs:1843
-tests | crates/snipdeck-app/src/main_window.rs:1885
-now | crates/snipdeck-app/src/main_window.rs:1891
-loaded | crates/snipdeck-app/src/main_window.rs:1895
-item_lookup_finds_every_loaded_item_and_nothing_else | crates/snipdeck-app/src/main_window.rs:1903
-titles | crates/snipdeck-app/src/main_window.rs:1921
-list_named | crates/snipdeck-app/src/main_window.rs:1925
-a_fresh_model_is_stale_until_it_loads | crates/snipdeck-app/src/main_window.rs:1935
-the_system_views_follow_the_open_board_and_all_boards_spans_them | crates/snipdeck-app/src/main_window.rs:1949
-the_demo_library_has_the_sections_and_counts_the_sidebar_shows | crates/snipdeck-app/src/main_window.rs:1986
-all_items_of_all_boards_spans_every_board_and_mixed_rows_name_their_list | crates/snipdeck-app/src/main_window.rs:2011
-pinned_of_all_boards_shows_the_pinned_items_of_every_board | crates/snipdeck-app/src/main_window.rs:2025
-recent_has_no_item_rows | crates/snipdeck-app/src/main_window.rs:2036
-a_list_shows_its_items_in_order_without_list_labels | crates/snipdeck-app/src/main_window.rs:2044
-a_most_used_list_sorts_by_use_and_is_not_reorderable | crates/snipdeck-app/src/main_window.rs:2054
-fullest_list | crates/snipdeck-app/src/main_window.rs:2074
-grouped | crates/snipdeck-app/src/main_window.rs:2085
-a_manual_list_shows_a_header_above_its_group_and_indents_the_members | crates/snipdeck-app/src/main_window.rs:2100
-nested | crates/snipdeck-app/src/main_window.rs:2119
-a_nested_group_shows_its_header_below_its_parents_and_indents_by_depth | crates/snipdeck-app/src/main_window.rs:2143
-folding_a_parent_hides_the_groups_nested_in_it | crates/snipdeck-app/src/main_window.rs:2168
-a_sort_orders_the_rows_inside_each_block_of_a_nested_group | crates/snipdeck-app/src/main_window.rs:2202
-a_collapsed_group_hides_its_members_and_keeps_its_header | crates/snipdeck-app/src/main_window.rs:2230
-groups_need_no_search_or_filter_and_survive_a_sort | crates/snipdeck-app/src/main_window.rs:2248
-a_header_is_never_an_action_target_and_select_all_skips_it | crates/snipdeck-app/src/main_window.rs:2284
-group_at_and_group_of_find_the_group_by_row_and_by_item | crates/snipdeck-app/src/main_window.rs:2312
-a_tag_shows_the_items_that_carry_it | crates/snipdeck-app/src/main_window.rs:2322
-the_trash_lists_entries_with_a_note_for_lists_and_boards | crates/snipdeck-app/src/main_window.rs:2342
-a_trashed_code_item_keeps_its_kind_in_the_trash | crates/snipdeck-app/src/main_window.rs:2362
-searching_covers_every_board_and_ends_when_a_section_opens | crates/snipdeck-app/src/main_window.rs:2381
-a_hit_on_another_board_names_its_board | crates/snipdeck-app/src/main_window.rs:2396
-a_search_that_fills_its_limit_says_so | crates/snipdeck-app/src/main_window.rs:2406
-searching_the_trash_filters_its_entries_by_label | crates/snipdeck-app/src/main_window.rs:2426
-a_hostile_query_is_a_search_not_an_error | crates/snipdeck-app/src/main_window.rs:2438
-the_selection_says_whether_none_some_or_all_of_it_is_pinned | crates/snipdeck-app/src/main_window.rs:2445
-replace_toggle_and_extend_build_the_selection | crates/snipdeck-app/src/main_window.rs:2480
-an_action_applies_to_the_selection_when_it_is_larger_than_one | crates/snipdeck-app/src/main_window.rs:2504
-a_reload_drops_selected_rows_that_are_gone_and_clamps_the_cursor | crates/snipdeck-app/src/main_window.rs:2519
-a_list_that_disappears_falls_back_to_all_items | crates/snipdeck-app/src/main_window.rs:2536
-opening_a_board_shows_its_lists | crates/snipdeck-app/src/main_window.rs:2546
-a_pinned_flag_and_a_blank_title_show_in_the_row | crates/snipdeck-app/src/main_window.rs:2557
-apply_many | crates/snipdeck-app/src/main_window.rs:2578
-reorder_many_places_the_block_where_a_single_row_would_land | crates/snipdeck-app/src/main_window.rs:2593
-reorder_computes_the_placement_for_a_step_up_or_down | crates/snipdeck-app/src/main_window.rs:2637
+select_item | crates/snipdeck-app/src/main_window.rs:1727
+select | crates/snipdeck-app/src/main_window.rs:1734
+select_all | crates/snipdeck-app/src/main_window.rs:1769
+clear_selection | crates/snipdeck-app/src/main_window.rs:1779
+targets | crates/snipdeck-app/src/main_window.rs:1787
+set_chooser | crates/snipdeck-app/src/main_window.rs:1806
+chooser | crates/snipdeck-app/src/main_window.rs:1812
+place_of | crates/snipdeck-app/src/main_window.rs:1819
+reorder | crates/snipdeck-app/src/main_window.rs:1829
+reorder_many | crates/snipdeck-app/src/main_window.rs:1850
+tests | crates/snipdeck-app/src/main_window.rs:1892
+now | crates/snipdeck-app/src/main_window.rs:1898
+loaded | crates/snipdeck-app/src/main_window.rs:1902
+item_lookup_finds_every_loaded_item_and_nothing_else | crates/snipdeck-app/src/main_window.rs:1910
+titles | crates/snipdeck-app/src/main_window.rs:1928
+list_named | crates/snipdeck-app/src/main_window.rs:1932
+a_fresh_model_is_stale_until_it_loads | crates/snipdeck-app/src/main_window.rs:1942
+the_system_views_follow_the_open_board_and_all_boards_spans_them | crates/snipdeck-app/src/main_window.rs:1956
+the_demo_library_has_the_sections_and_counts_the_sidebar_shows | crates/snipdeck-app/src/main_window.rs:1993
+all_items_of_all_boards_spans_every_board_and_mixed_rows_name_their_list | crates/snipdeck-app/src/main_window.rs:2018
+pinned_of_all_boards_shows_the_pinned_items_of_every_board | crates/snipdeck-app/src/main_window.rs:2032
+recent_has_no_item_rows | crates/snipdeck-app/src/main_window.rs:2043
+a_list_shows_its_items_in_order_without_list_labels | crates/snipdeck-app/src/main_window.rs:2051
+a_most_used_list_sorts_by_use_and_is_not_reorderable | crates/snipdeck-app/src/main_window.rs:2061
+fullest_list | crates/snipdeck-app/src/main_window.rs:2081
+grouped | crates/snipdeck-app/src/main_window.rs:2092
+a_manual_list_shows_a_header_above_its_group_and_indents_the_members | crates/snipdeck-app/src/main_window.rs:2107
+nested | crates/snipdeck-app/src/main_window.rs:2126
+a_nested_group_shows_its_header_below_its_parents_and_indents_by_depth | crates/snipdeck-app/src/main_window.rs:2150
+folding_a_parent_hides_the_groups_nested_in_it | crates/snipdeck-app/src/main_window.rs:2175
+a_sort_orders_the_rows_inside_each_block_of_a_nested_group | crates/snipdeck-app/src/main_window.rs:2209
+a_collapsed_group_hides_its_members_and_keeps_its_header | crates/snipdeck-app/src/main_window.rs:2237
+groups_need_no_search_or_filter_and_survive_a_sort | crates/snipdeck-app/src/main_window.rs:2255
+a_header_is_never_an_action_target_and_select_all_skips_it | crates/snipdeck-app/src/main_window.rs:2291
+group_at_and_group_of_find_the_group_by_row_and_by_item | crates/snipdeck-app/src/main_window.rs:2319
+a_tag_shows_the_items_that_carry_it | crates/snipdeck-app/src/main_window.rs:2329
+the_trash_lists_entries_with_a_note_for_lists_and_boards | crates/snipdeck-app/src/main_window.rs:2349
+a_trashed_code_item_keeps_its_kind_in_the_trash | crates/snipdeck-app/src/main_window.rs:2369
+searching_covers_every_board_and_ends_when_a_section_opens | crates/snipdeck-app/src/main_window.rs:2388
+a_hit_on_another_board_names_its_board | crates/snipdeck-app/src/main_window.rs:2403
+a_search_that_fills_its_limit_says_so | crates/snipdeck-app/src/main_window.rs:2413
+searching_the_trash_filters_its_entries_by_label | crates/snipdeck-app/src/main_window.rs:2433
+a_hostile_query_is_a_search_not_an_error | crates/snipdeck-app/src/main_window.rs:2445
+the_selection_says_whether_none_some_or_all_of_it_is_pinned | crates/snipdeck-app/src/main_window.rs:2452
+replace_toggle_and_extend_build_the_selection | crates/snipdeck-app/src/main_window.rs:2487
+an_action_applies_to_the_selection_when_it_is_larger_than_one | crates/snipdeck-app/src/main_window.rs:2511
+a_reload_drops_selected_rows_that_are_gone_and_clamps_the_cursor | crates/snipdeck-app/src/main_window.rs:2526
+a_list_that_disappears_falls_back_to_all_items | crates/snipdeck-app/src/main_window.rs:2543
+opening_a_board_shows_its_lists | crates/snipdeck-app/src/main_window.rs:2553
+a_pinned_flag_and_a_blank_title_show_in_the_row | crates/snipdeck-app/src/main_window.rs:2564
+apply_many | crates/snipdeck-app/src/main_window.rs:2585
+reorder_many_places_the_block_where_a_single_row_would_land | crates/snipdeck-app/src/main_window.rs:2600
+reorder_computes_the_placement_for_a_step_up_or_down | crates/snipdeck-app/src/main_window.rs:2644
 
 ### crates/snipdeck-app/src/maintenance.rs
 
@@ -4066,76 +4199,80 @@ CheckResult | crates/snipdeck-app/src/maintenance.rs:166
 Jobs | crates/snipdeck-app/src/maintenance.rs:177
 backup | crates/snipdeck-app/src/maintenance.rs:183
 purge_trash | crates/snipdeck-app/src/maintenance.rs:190
-trash_days | crates/snipdeck-app/src/maintenance.rs:194
-gc_blobs | crates/snipdeck-app/src/maintenance.rs:202
-gc_held | crates/snipdeck-app/src/maintenance.rs:206
-check_integrity | crates/snipdeck-app/src/maintenance.rs:215
-prune_recent | crates/snipdeck-app/src/maintenance.rs:220
-JobError | crates/snipdeck-app/src/maintenance.rs:225
-impl JobError | crates/snipdeck-app/src/maintenance.rs:232
-other | crates/snipdeck-app/src/maintenance.rs:235
-impl JobError | crates/snipdeck-app/src/maintenance.rs:243
-busy | crates/snipdeck-app/src/maintenance.rs:246
-impl std::fmt::Display for JobError | crates/snipdeck-app/src/maintenance.rs:254
-fmt | crates/snipdeck-app/src/maintenance.rs:255
-MaintenanceOutcome | crates/snipdeck-app/src/maintenance.rs:262
-impl MaintenanceOutcome | crates/snipdeck-app/src/maintenance.rs:312
-into_toast | crates/snipdeck-app/src/maintenance.rs:318
-log_line | crates/snipdeck-app/src/maintenance.rs:354
-Maintenance | crates/snipdeck-app/src/maintenance.rs:386
-impl std::fmt::Debug for Maintenance | crates/snipdeck-app/src/maintenance.rs:396
-fmt | crates/snipdeck-app/src/maintenance.rs:397
-impl Maintenance | crates/snipdeck-app/src/maintenance.rs:405
-new | crates/snipdeck-app/src/maintenance.rs:408
-state | crates/snipdeck-app/src/maintenance.rs:422
-tick | crates/snipdeck-app/src/maintenance.rs:429
-take_backup | crates/snipdeck-app/src/maintenance.rs:517
-backup_finished | crates/snipdeck-app/src/maintenance.rs:556
-take_check | crates/snipdeck-app/src/maintenance.rs:569
-integrity_finished | crates/snipdeck-app/src/maintenance.rs:594
-save | crates/snipdeck-app/src/maintenance.rs:606
-BUSY_MESSAGE | crates/snipdeck-app/src/maintenance.rs:614
-ControllerJobs | crates/snipdeck-app/src/maintenance.rs:617
-impl ControllerJobs<'a, C, K, T> | crates/snipdeck-app/src/maintenance.rs:626
-new | crates/snipdeck-app/src/maintenance.rs:628
-impl Jobs for ControllerJobs<'_, C, K, T> | crates/snipdeck-app/src/maintenance.rs:638
-backup | crates/snipdeck-app/src/maintenance.rs:644
-purge_trash | crates/snipdeck-app/src/maintenance.rs:656
-trash_days | crates/snipdeck-app/src/maintenance.rs:662
-gc_blobs | crates/snipdeck-app/src/maintenance.rs:666
-gc_held | crates/snipdeck-app/src/maintenance.rs:672
-check_integrity | crates/snipdeck-app/src/maintenance.rs:676
-prune_recent | crates/snipdeck-app/src/maintenance.rs:691
-Run | crates/snipdeck-app/src/maintenance.rs:698
-run | crates/snipdeck-app/src/maintenance.rs:708
-spawn_backup | crates/snipdeck-app/src/maintenance.rs:743
-tests | crates/snipdeck-app/src/maintenance.rs:788
-at | crates/snipdeck-app/src/maintenance.rs:796
-t0 | crates/snipdeck-app/src/maintenance.rs:801
-saving_the_state_clears_temp_files_a_crash_left | crates/snipdeck-app/src/maintenance.rs:809
-a_backup_behind_another_archive_is_tried_again_on_the_next_tick | crates/snipdeck-app/src/maintenance.rs:822
-rig | crates/snipdeck-app/src/maintenance.rs:890
-the_first_tick_runs_every_job_with_the_clock_s_now | crates/snipdeck-app/src/maintenance.rs:896
-a_daily_backup_that_shrank_or_left_items_out_says_so | crates/snipdeck-app/src/maintenance.rs:915
-every_tick_prunes_the_recent_inbox_even_when_nothing_else_is_due | crates/snipdeck-app/src/maintenance.rs:945
-a_forward_clock_jump_holds_the_purge_for_a_day | crates/snipdeck-app/src/maintenance.rs:956
-a_jump_longer_than_a_short_retention_holds_the_purge | crates/snipdeck-app/src/maintenance.rs:981
-a_gap_shorter_than_a_long_retention_is_not_a_jump | crates/snipdeck-app/src/maintenance.rs:1013
-a_month_long_gap_survives_a_restart_as_a_jump_too | crates/snipdeck-app/src/maintenance.rs:1031
-the_purge_runs_on_the_first_tick_and_then_every_six_hours | crates/snipdeck-app/src/maintenance.rs:1045
-backup_and_purge_wait_exactly_six_hours | crates/snipdeck-app/src/maintenance.rs:1054
-blobs_are_swept_daily_to_the_second | crates/snipdeck-app/src/maintenance.rs:1072
-the_integrity_check_runs_weekly_to_the_second | crates/snipdeck-app/src/maintenance.rs:1092
-a_backup_that_exists_already_is_not_reported_but_counts_as_run | crates/snipdeck-app/src/maintenance.rs:1113
-a_failed_job_is_tried_again_at_the_next_tick | crates/snipdeck-app/src/maintenance.rs:1132
-a_failed_backup_or_trash_purge_is_a_danger_toast_naming_the_cause | crates/snipdeck-app/src/maintenance.rs:1175
-problems_become_a_danger_toast_and_a_clean_check_does_not | crates/snipdeck-app/src/maintenance.rs:1199
-the_state_survives_a_restart | crates/snipdeck-app/src/maintenance.rs:1226
-a_missing_or_damaged_file_means_everything_is_due | crates/snipdeck-app/src/maintenance.rs:1265
-unknown_and_missing_fields_are_tolerated | crates/snipdeck-app/src/maintenance.rs:1288
-a_clock_set_back_does_not_stall_the_jobs | crates/snipdeck-app/src/maintenance.rs:1301
-a_new_crash_report_is_announced_once | crates/snipdeck-app/src/maintenance.rs:1313
-a_report_written_while_running_is_announced_on_the_next_tick_once | crates/snipdeck-app/src/maintenance.rs:1365
+purge_held | crates/snipdeck-app/src/maintenance.rs:194
+trash_days | crates/snipdeck-app/src/maintenance.rs:200
+gc_blobs | crates/snipdeck-app/src/maintenance.rs:208
+gc_held | crates/snipdeck-app/src/maintenance.rs:212
+check_integrity | crates/snipdeck-app/src/maintenance.rs:221
+prune_recent | crates/snipdeck-app/src/maintenance.rs:226
+JobError | crates/snipdeck-app/src/maintenance.rs:231
+impl JobError | crates/snipdeck-app/src/maintenance.rs:238
+other | crates/snipdeck-app/src/maintenance.rs:241
+impl JobError | crates/snipdeck-app/src/maintenance.rs:249
+busy | crates/snipdeck-app/src/maintenance.rs:252
+impl std::fmt::Display for JobError | crates/snipdeck-app/src/maintenance.rs:260
+fmt | crates/snipdeck-app/src/maintenance.rs:261
+MaintenanceOutcome | crates/snipdeck-app/src/maintenance.rs:268
+impl MaintenanceOutcome | crates/snipdeck-app/src/maintenance.rs:318
+into_toast | crates/snipdeck-app/src/maintenance.rs:324
+log_line | crates/snipdeck-app/src/maintenance.rs:360
+Maintenance | crates/snipdeck-app/src/maintenance.rs:392
+impl std::fmt::Debug for Maintenance | crates/snipdeck-app/src/maintenance.rs:402
+fmt | crates/snipdeck-app/src/maintenance.rs:403
+impl Maintenance | crates/snipdeck-app/src/maintenance.rs:411
+new | crates/snipdeck-app/src/maintenance.rs:414
+state | crates/snipdeck-app/src/maintenance.rs:428
+tick | crates/snipdeck-app/src/maintenance.rs:435
+sweep | crates/snipdeck-app/src/maintenance.rs:515
+sweep_if_due | crates/snipdeck-app/src/maintenance.rs:539
+take_backup | crates/snipdeck-app/src/maintenance.rs:548
+backup_finished | crates/snipdeck-app/src/maintenance.rs:587
+take_check | crates/snipdeck-app/src/maintenance.rs:600
+integrity_finished | crates/snipdeck-app/src/maintenance.rs:625
+save | crates/snipdeck-app/src/maintenance.rs:637
+BUSY_MESSAGE | crates/snipdeck-app/src/maintenance.rs:645
+ControllerJobs | crates/snipdeck-app/src/maintenance.rs:648
+impl ControllerJobs<'a, C, K, T> | crates/snipdeck-app/src/maintenance.rs:657
+new | crates/snipdeck-app/src/maintenance.rs:659
+impl Jobs for ControllerJobs<'_, C, K, T> | crates/snipdeck-app/src/maintenance.rs:669
+backup | crates/snipdeck-app/src/maintenance.rs:675
+purge_trash | crates/snipdeck-app/src/maintenance.rs:687
+purge_held | crates/snipdeck-app/src/maintenance.rs:693
+trash_days | crates/snipdeck-app/src/maintenance.rs:697
+gc_blobs | crates/snipdeck-app/src/maintenance.rs:701
+gc_held | crates/snipdeck-app/src/maintenance.rs:707
+check_integrity | crates/snipdeck-app/src/maintenance.rs:711
+prune_recent | crates/snipdeck-app/src/maintenance.rs:726
+Run | crates/snipdeck-app/src/maintenance.rs:733
+run | crates/snipdeck-app/src/maintenance.rs:743
+spawn_backup | crates/snipdeck-app/src/maintenance.rs:778
+tests | crates/snipdeck-app/src/maintenance.rs:831
+at | crates/snipdeck-app/src/maintenance.rs:839
+t0 | crates/snipdeck-app/src/maintenance.rs:844
+saving_the_state_clears_temp_files_a_crash_left | crates/snipdeck-app/src/maintenance.rs:852
+a_backup_behind_another_archive_is_tried_again_on_the_next_tick | crates/snipdeck-app/src/maintenance.rs:865
+rig | crates/snipdeck-app/src/maintenance.rs:933
+the_first_tick_runs_every_job_with_the_clock_s_now | crates/snipdeck-app/src/maintenance.rs:939
+a_daily_backup_that_shrank_or_left_items_out_says_so | crates/snipdeck-app/src/maintenance.rs:958
+every_tick_prunes_the_recent_inbox_even_when_nothing_else_is_due | crates/snipdeck-app/src/maintenance.rs:988
+a_forward_clock_jump_holds_the_purge_for_a_day | crates/snipdeck-app/src/maintenance.rs:999
+a_jump_longer_than_a_short_retention_holds_the_purge | crates/snipdeck-app/src/maintenance.rs:1024
+a_gap_shorter_than_a_long_retention_is_not_a_jump | crates/snipdeck-app/src/maintenance.rs:1056
+a_month_long_gap_survives_a_restart_as_a_jump_too | crates/snipdeck-app/src/maintenance.rs:1074
+the_purge_runs_on_the_first_tick_and_then_every_six_hours | crates/snipdeck-app/src/maintenance.rs:1088
+backup_and_purge_wait_exactly_six_hours | crates/snipdeck-app/src/maintenance.rs:1097
+blobs_are_swept_daily_to_the_second | crates/snipdeck-app/src/maintenance.rs:1115
+the_integrity_check_runs_weekly_to_the_second | crates/snipdeck-app/src/maintenance.rs:1135
+a_backup_that_exists_already_is_not_reported_but_counts_as_run | crates/snipdeck-app/src/maintenance.rs:1156
+a_failed_job_is_tried_again_at_the_next_tick | crates/snipdeck-app/src/maintenance.rs:1175
+a_failed_backup_or_trash_purge_is_a_danger_toast_naming_the_cause | crates/snipdeck-app/src/maintenance.rs:1218
+problems_become_a_danger_toast_and_a_clean_check_does_not | crates/snipdeck-app/src/maintenance.rs:1242
+the_state_survives_a_restart | crates/snipdeck-app/src/maintenance.rs:1269
+a_missing_or_damaged_file_means_everything_is_due | crates/snipdeck-app/src/maintenance.rs:1308
+unknown_and_missing_fields_are_tolerated | crates/snipdeck-app/src/maintenance.rs:1331
+a_clock_set_back_does_not_stall_the_jobs | crates/snipdeck-app/src/maintenance.rs:1344
+a_new_crash_report_is_announced_once | crates/snipdeck-app/src/maintenance.rs:1356
+a_report_written_while_running_is_announced_on_the_next_tick_once | crates/snipdeck-app/src/maintenance.rs:1408
 
 ### crates/snipdeck-app/src/master_job.rs
 
@@ -4301,35 +4438,35 @@ report_focus_later | crates/snipdeck-app/src/native_window.rs:562
 track_focus | crates/snipdeck-app/src/native_window.rs:573
 restore_place | crates/snipdeck-app/src/native_window.rs:588
 place_of | crates/snipdeck-app/src/native_window.rs:625
-raise_window | crates/snipdeck-app/src/native_window.rs:650
-HANDLE_POLL | crates/snipdeck-app/src/native_window.rs:653
-HANDLE_POLLS | crates/snipdeck-app/src/native_window.rs:654
-FOREGROUND_RETRY | crates/snipdeck-app/src/native_window.rs:656
-Activation | crates/snipdeck-app/src/native_window.rs:664
-ActivationWait | crates/snipdeck-app/src/native_window.rs:678
-impl ActivationWait | crates/snipdeck-app/src/native_window.rs:687
-new | crates/snipdeck-app/src/native_window.rs:688
-step | crates/snipdeck-app/src/native_window.rs:697
-activate_regular | crates/snipdeck-app/src/native_window.rs:720
-drive_activation | crates/snipdeck-app/src/native_window.rs:725
-activate_regular | crates/snipdeck-app/src/native_window.rs:753
-activate_when_made | crates/snipdeck-app/src/native_window.rs:758
-tests | crates/snipdeck-app/src/native_window.rs:775
-activation_waits_for_the_native_window_then_asks_once | crates/snipdeck-app/src/native_window.rs:778
-activation_gives_up_on_a_window_that_never_appears | crates/snipdeck-app/src/native_window.rs:794
-a_refused_foreground_is_retried_once | crates/snipdeck-app/src/native_window.rs:806
-a_window_gaining_the_focus_is_reported_once | crates/snipdeck-app/src/native_window.rs:816
-focus_passing_between_two_windows_is_no_change | crates/snipdeck-app/src/native_window.rs:827
-the_main_window_is_tracked_under_its_type_name | crates/snipdeck-app/src/native_window.rs:840
-focus_passing_between_main_and_an_editor_is_reported | crates/snipdeck-app/src/native_window.rs:849
-set_erase_colour | crates/snipdeck-app/src/native_window.rs:876
-set_title_theme | crates/snipdeck-app/src/native_window.rs:884
-title_theme | crates/snipdeck-app/src/native_window.rs:891
-apply_title_theme | crates/snipdeck-app/src/native_window.rs:897
-reset_width_on_border_double_click | crates/snipdeck-app/src/native_window.rs:908
-set_strip_look | crates/snipdeck-app/src/native_window.rs:922
-erase_colour | crates/snipdeck-app/src/native_window.rs:934
-paint_before_first_frame | crates/snipdeck-app/src/native_window.rs:940
+raise_window | crates/snipdeck-app/src/native_window.rs:651
+HANDLE_POLL | crates/snipdeck-app/src/native_window.rs:654
+HANDLE_POLLS | crates/snipdeck-app/src/native_window.rs:655
+FOREGROUND_RETRY | crates/snipdeck-app/src/native_window.rs:657
+Activation | crates/snipdeck-app/src/native_window.rs:665
+ActivationWait | crates/snipdeck-app/src/native_window.rs:679
+impl ActivationWait | crates/snipdeck-app/src/native_window.rs:688
+new | crates/snipdeck-app/src/native_window.rs:689
+step | crates/snipdeck-app/src/native_window.rs:698
+activate_regular | crates/snipdeck-app/src/native_window.rs:721
+drive_activation | crates/snipdeck-app/src/native_window.rs:726
+activate_regular | crates/snipdeck-app/src/native_window.rs:754
+activate_when_made | crates/snipdeck-app/src/native_window.rs:759
+tests | crates/snipdeck-app/src/native_window.rs:776
+activation_waits_for_the_native_window_then_asks_once | crates/snipdeck-app/src/native_window.rs:779
+activation_gives_up_on_a_window_that_never_appears | crates/snipdeck-app/src/native_window.rs:795
+a_refused_foreground_is_retried_once | crates/snipdeck-app/src/native_window.rs:807
+a_window_gaining_the_focus_is_reported_once | crates/snipdeck-app/src/native_window.rs:817
+focus_passing_between_two_windows_is_no_change | crates/snipdeck-app/src/native_window.rs:828
+the_main_window_is_tracked_under_its_type_name | crates/snipdeck-app/src/native_window.rs:841
+focus_passing_between_main_and_an_editor_is_reported | crates/snipdeck-app/src/native_window.rs:850
+set_erase_colour | crates/snipdeck-app/src/native_window.rs:877
+set_title_theme | crates/snipdeck-app/src/native_window.rs:885
+title_theme | crates/snipdeck-app/src/native_window.rs:892
+apply_title_theme | crates/snipdeck-app/src/native_window.rs:898
+reset_width_on_border_double_click | crates/snipdeck-app/src/native_window.rs:909
+set_strip_look | crates/snipdeck-app/src/native_window.rs:923
+erase_colour | crates/snipdeck-app/src/native_window.rs:935
+paint_before_first_frame | crates/snipdeck-app/src/native_window.rs:941
 
 ### crates/snipdeck-app/src/notices.rs
 
@@ -4378,16 +4515,21 @@ window | crates/snipdeck-app/src/onboarding_binding.rs:518
 
 ### crates/snipdeck-app/src/open_failure.rs
 
-OpenCause | crates/snipdeck-app/src/open_failure.rs:20
-OpenAction | crates/snipdeck-app/src/open_failure.rs:39
-Choice | crates/snipdeck-app/src/open_failure.rs:50
-impl OpenCause | crates/snipdeck-app/src/open_failure.rs:57
-of | crates/snipdeck-app/src/open_failure.rs:73
-code | crates/snipdeck-app/src/open_failure.rs:91
-actions | crates/snipdeck-app/src/open_failure.rs:107
-fill | crates/snipdeck-app/src/open_failure.rs:125
-wire | crates/snipdeck-app/src/open_failure.rs:139
-ask | crates/snipdeck-app/src/open_failure.rs:172
+OpenCause | crates/snipdeck-app/src/open_failure.rs:25
+OpenAction | crates/snipdeck-app/src/open_failure.rs:44
+Choice | crates/snipdeck-app/src/open_failure.rs:55
+impl OpenCause | crates/snipdeck-app/src/open_failure.rs:62
+of | crates/snipdeck-app/src/open_failure.rs:78
+code | crates/snipdeck-app/src/open_failure.rs:96
+actions | crates/snipdeck-app/src/open_failure.rs:112
+fill | crates/snipdeck-app/src/open_failure.rs:130
+wire | crates/snipdeck-app/src/open_failure.rs:144
+GaveUp | crates/snipdeck-app/src/open_failure.rs:171
+reopen_or_quit | crates/snipdeck-app/src/open_failure.rs:186
+catching | crates/snipdeck-app/src/open_failure.rs:219
+watch | crates/snipdeck-app/src/open_failure.rs:231
+quit_if_asking | crates/snipdeck-app/src/open_failure.rs:237
+ask | crates/snipdeck-app/src/open_failure.rs:252
 
 ### crates/snipdeck-app/src/ownership.rs
 
@@ -4622,50 +4764,54 @@ back_drops_an_offer_that_was_not_reported_used | crates/snipdeck-app/src/paste_n
 
 SETTINGS_FILE | crates/snipdeck-app/src/paths.rs:8
 BAD_FILE | crates/snipdeck-app/src/paths.rs:10
-home_dir | crates/snipdeck-app/src/paths.rs:14
-documents_folder | crates/snipdeck-app/src/paths.rs:25
-data_dir | crates/snipdeck-app/src/paths.rs:33
-PORTABLE_MARKER | crates/snipdeck-app/src/paths.rs:44
-portable_dir | crates/snipdeck-app/src/paths.rs:49
-LoadOutcome | crates/snipdeck-app/src/paths.rs:58
-Loaded | crates/snipdeck-app/src/paths.rs:75
-impl LoadOutcome | crates/snipdeck-app/src/paths.rs:82
-toast | crates/snipdeck-app/src/paths.rs:87
-impl Loaded | crates/snipdeck-app/src/paths.rs:101
-may_save | crates/snipdeck-app/src/paths.rs:105
-decode | crates/snipdeck-app/src/paths.rs:113
-peek_settings | crates/snipdeck-app/src/paths.rs:131
-read_settings | crates/snipdeck-app/src/paths.rs:149
-write_salvaged | crates/snipdeck-app/src/paths.rs:191
-saver_baseline | crates/snipdeck-app/src/paths.rs:203
-open_library_folder | crates/snipdeck-app/src/paths.rs:221
-open_library_folder_aside | crates/snipdeck-app/src/paths.rs:238
-has_backup | crates/snipdeck-app/src/paths.rs:250
-open_folder_with | crates/snipdeck-app/src/paths.rs:254
-data_folder_risk_toast | crates/snipdeck-app/src/paths.rs:288
-tests | crates/snipdeck-app/src/paths.rs:301
-a_data_folder_on_a_share_or_in_a_synced_folder_is_warned_about_at_start | crates/snipdeck-app/src/paths.rs:305
-a_portable_marker_beside_the_program_selects_its_data_folder | crates/snipdeck-app/src/paths.rs:324
-env | crates/snipdeck-app/src/paths.rs:335
-a_damaged_or_unreadable_settings_file_earns_a_toast_and_a_good_one_does_not | crates/snipdeck-app/src/paths.rs:344
-windows_uses_local_app_data | crates/snipdeck-app/src/paths.rs:360
-elsewhere_prefers_xdg_then_home | crates/snipdeck-app/src/paths.rs:369
-settings_load_tolerantly | crates/snipdeck-app/src/paths.rs:384
-a_failed_salvage_write_starts_the_saver_from_the_defaults | crates/snipdeck-app/src/paths.rs:414
-a_damaged_file_is_set_aside_as_bad_and_what_parses_is_kept | crates/snipdeck-app/src/paths.rs:437
-salvaged_settings_are_written_at_once_so_the_next_launch_keeps_them | crates/snipdeck-app/src/paths.rs:464
-write_salvaged_does_nothing_unless_a_file_was_set_aside | crates/snipdeck-app/src/paths.rs:487
-a_wrong_type_is_damage_but_an_out_of_range_number_is_not | crates/snipdeck-app/src/paths.rs:519
-a_good_or_missing_file_makes_no_bad_file | crates/snipdeck-app/src/paths.rs:534
-a_byte_order_mark_from_notepad_is_not_damage | crates/snipdeck-app/src/paths.rs:544
-utf16_files_with_a_mark_are_read_too | crates/snipdeck-app/src/paths.rs:558
-the_outcome_says_what_was_found | crates/snipdeck-app/src/paths.rs:579
-a_file_that_cannot_be_read_is_never_to_be_overwritten | crates/snipdeck-app/src/paths.rs:592
-only_a_missing_file_gets_the_new_install_settings | crates/snipdeck-app/src/paths.rs:609
-a_damaged_file_that_cannot_be_set_aside_is_left_alone_and_not_to_be_overwritten | crates/snipdeck-app/src/paths.rs:620
-a_library_that_cannot_be_opened_starts_fresh_with_a_danger_notice | crates/snipdeck-app/src/paths.rs:642
-the_set_aside_notice_finds_a_backup_in_the_chosen_folder | crates/snipdeck-app/src/paths.rs:673
-a_library_held_by_another_snipdeck_is_not_moved | crates/snipdeck-app/src/paths.rs:693
+OLDER_BAD | crates/snipdeck-app/src/paths.rs:12
+home_dir | crates/snipdeck-app/src/paths.rs:16
+documents_folder | crates/snipdeck-app/src/paths.rs:27
+data_dir | crates/snipdeck-app/src/paths.rs:35
+PORTABLE_MARKER | crates/snipdeck-app/src/paths.rs:46
+portable_dir | crates/snipdeck-app/src/paths.rs:51
+LoadOutcome | crates/snipdeck-app/src/paths.rs:60
+Loaded | crates/snipdeck-app/src/paths.rs:77
+impl LoadOutcome | crates/snipdeck-app/src/paths.rs:84
+toast | crates/snipdeck-app/src/paths.rs:89
+impl Loaded | crates/snipdeck-app/src/paths.rs:103
+may_save | crates/snipdeck-app/src/paths.rs:107
+decode | crates/snipdeck-app/src/paths.rs:115
+peek_settings | crates/snipdeck-app/src/paths.rs:133
+read_settings | crates/snipdeck-app/src/paths.rs:151
+make_room_for_bad | crates/snipdeck-app/src/paths.rs:188
+write_salvaged | crates/snipdeck-app/src/paths.rs:213
+saver_baseline | crates/snipdeck-app/src/paths.rs:225
+open_library_folder | crates/snipdeck-app/src/paths.rs:243
+open_library_folder_aside | crates/snipdeck-app/src/paths.rs:260
+has_backup | crates/snipdeck-app/src/paths.rs:272
+open_folder_with | crates/snipdeck-app/src/paths.rs:276
+data_folder_risk_toast | crates/snipdeck-app/src/paths.rs:310
+tests | crates/snipdeck-app/src/paths.rs:323
+a_data_folder_on_a_share_or_in_a_synced_folder_is_warned_about_at_start | crates/snipdeck-app/src/paths.rs:327
+a_portable_marker_beside_the_program_selects_its_data_folder | crates/snipdeck-app/src/paths.rs:346
+env | crates/snipdeck-app/src/paths.rs:357
+a_damaged_or_unreadable_settings_file_earns_a_toast_and_a_good_one_does_not | crates/snipdeck-app/src/paths.rs:366
+windows_uses_local_app_data | crates/snipdeck-app/src/paths.rs:382
+elsewhere_prefers_xdg_then_home | crates/snipdeck-app/src/paths.rs:391
+settings_load_tolerantly | crates/snipdeck-app/src/paths.rs:406
+a_failed_salvage_write_starts_the_saver_from_the_defaults | crates/snipdeck-app/src/paths.rs:436
+a_damaged_file_is_set_aside_as_bad_and_what_parses_is_kept | crates/snipdeck-app/src/paths.rs:459
+only_the_oldest_of_five_set_asides_is_dropped | crates/snipdeck-app/src/paths.rs:490
+a_free_number_means_nothing_is_dropped | crates/snipdeck-app/src/paths.rs:509
+salvaged_settings_are_written_at_once_so_the_next_launch_keeps_them | crates/snipdeck-app/src/paths.rs:524
+write_salvaged_does_nothing_unless_a_file_was_set_aside | crates/snipdeck-app/src/paths.rs:547
+a_wrong_type_is_damage_but_an_out_of_range_number_is_not | crates/snipdeck-app/src/paths.rs:579
+a_good_or_missing_file_makes_no_bad_file | crates/snipdeck-app/src/paths.rs:594
+a_byte_order_mark_from_notepad_is_not_damage | crates/snipdeck-app/src/paths.rs:604
+utf16_files_with_a_mark_are_read_too | crates/snipdeck-app/src/paths.rs:618
+the_outcome_says_what_was_found | crates/snipdeck-app/src/paths.rs:639
+a_file_that_cannot_be_read_is_never_to_be_overwritten | crates/snipdeck-app/src/paths.rs:652
+only_a_missing_file_gets_the_new_install_settings | crates/snipdeck-app/src/paths.rs:669
+a_damaged_file_that_cannot_be_set_aside_is_left_alone_and_not_to_be_overwritten | crates/snipdeck-app/src/paths.rs:680
+a_library_that_cannot_be_opened_starts_fresh_with_a_danger_notice | crates/snipdeck-app/src/paths.rs:702
+the_set_aside_notice_finds_a_backup_in_the_chosen_folder | crates/snipdeck-app/src/paths.rs:733
+a_library_held_by_another_snipdeck_is_not_moved | crates/snipdeck-app/src/paths.rs:753
 
 ### crates/snipdeck-app/src/picker.rs
 
@@ -4823,37 +4969,38 @@ no_side_covers_the_caret_when_there_is_room | crates/snipdeck-app/src/placement.
 
 imp | crates/snipdeck-app/src/platform.rs:25
 system_look | crates/snipdeck-app/src/platform.rs:58
-monitor_under | crates/snipdeck-app/src/platform.rs:158
-failure_of | crates/snipdeck-app/src/platform.rs:176
-connect | crates/snipdeck-app/src/platform.rs:394
-imp | crates/snipdeck-app/src/platform.rs:497
-system_look | crates/snipdeck-app/src/platform.rs:518
-connect | crates/snipdeck-app/src/platform.rs:526
-system_look | crates/snipdeck-app/src/platform.rs:569
-attach_parent_console | crates/snipdeck-app/src/platform.rs:576
-harden_dll_search | crates/snipdeck-app/src/platform.rs:588
-show_startup_failure | crates/snipdeck-app/src/platform.rs:596
-show_notice | crates/snipdeck-app/src/platform.rs:605
-ask_to_quit | crates/snipdeck-app/src/platform.rs:621
-instance_id | crates/snipdeck-app/src/platform.rs:635
-canonical_for_key | crates/snipdeck-app/src/platform.rs:647
-is_packaged | crates/snipdeck-app/src/platform.rs:668
-launched_by_startup_task | crates/snipdeck-app/src/platform.rs:683
-sync_autostart | crates/snipdeck-app/src/platform.rs:698
-set_explorer_menu | crates/snipdeck-app/src/platform.rs:732
-hello | crates/snipdeck-app/src/platform.rs:772
-file_picker | crates/snipdeck-app/src/platform.rs:788
-Instance | crates/snipdeck-app/src/platform.rs:803
-Ack | crates/snipdeck-app/src/platform.rs:811
-Callbacks | crates/snipdeck-app/src/platform.rs:815
-Host | crates/snipdeck-app/src/platform.rs:848
-impl std::fmt::Debug for Host | crates/snipdeck-app/src/platform.rs:878
-fmt | crates/snipdeck-app/src/platform.rs:879
-Start | crates/snipdeck-app/src/platform.rs:886
-connect | crates/snipdeck-app/src/platform.rs:901
-tests | crates/snipdeck-app/src/platform.rs:906
-the_instance_follows_the_data_folder_however_it_is_spelled | crates/snipdeck-app/src/platform.rs:910
-off_windows_the_dev_host_pastes_into_the_demo_target | crates/snipdeck-app/src/platform.rs:929
+monitor_under | crates/snipdeck-app/src/platform.rs:165
+monitor_of | crates/snipdeck-app/src/platform.rs:169
+failure_of | crates/snipdeck-app/src/platform.rs:186
+connect | crates/snipdeck-app/src/platform.rs:415
+imp | crates/snipdeck-app/src/platform.rs:520
+system_look | crates/snipdeck-app/src/platform.rs:541
+connect | crates/snipdeck-app/src/platform.rs:549
+system_look | crates/snipdeck-app/src/platform.rs:592
+attach_parent_console | crates/snipdeck-app/src/platform.rs:599
+harden_dll_search | crates/snipdeck-app/src/platform.rs:611
+show_startup_failure | crates/snipdeck-app/src/platform.rs:619
+show_notice | crates/snipdeck-app/src/platform.rs:628
+ask_to_quit | crates/snipdeck-app/src/platform.rs:644
+instance_id | crates/snipdeck-app/src/platform.rs:658
+canonical_for_key | crates/snipdeck-app/src/platform.rs:670
+is_packaged | crates/snipdeck-app/src/platform.rs:691
+launched_by_startup_task | crates/snipdeck-app/src/platform.rs:706
+sync_autostart | crates/snipdeck-app/src/platform.rs:721
+set_explorer_menu | crates/snipdeck-app/src/platform.rs:755
+hello | crates/snipdeck-app/src/platform.rs:795
+file_picker | crates/snipdeck-app/src/platform.rs:811
+Instance | crates/snipdeck-app/src/platform.rs:826
+Ack | crates/snipdeck-app/src/platform.rs:834
+Callbacks | crates/snipdeck-app/src/platform.rs:838
+Host | crates/snipdeck-app/src/platform.rs:871
+impl std::fmt::Debug for Host | crates/snipdeck-app/src/platform.rs:901
+fmt | crates/snipdeck-app/src/platform.rs:902
+Start | crates/snipdeck-app/src/platform.rs:909
+connect | crates/snipdeck-app/src/platform.rs:924
+tests | crates/snipdeck-app/src/platform.rs:929
+the_instance_follows_the_data_folder_however_it_is_spelled | crates/snipdeck-app/src/platform.rs:933
+off_windows_the_dev_host_pastes_into_the_demo_target | crates/snipdeck-app/src/platform.rs:952
 
 ### crates/snipdeck-app/src/popup_window.rs
 
@@ -5209,184 +5356,189 @@ IDLE_LOCK_MINUTES | crates/snipdeck-app/src/settings.rs:53
 IDLE_LOCK_MINUTES_DEFAULT | crates/snipdeck-app/src/settings.rs:55
 PANEL_GEOMETRY_LIMIT | crates/snipdeck-app/src/settings.rs:58
 PANEL_SIDE_LIMIT | crates/snipdeck-app/src/settings.rs:60
-PanelGeometry | crates/snipdeck-app/src/settings.rs:65
-impl PanelGeometry | crates/snipdeck-app/src/settings.rs:110
-remembering | crates/snipdeck-app/src/settings.rs:114
-docked_size | crates/snipdeck-app/src/settings.rs:130
-set_docked_size | crates/snipdeck-app/src/settings.rs:139
-along_for | crates/snipdeck-app/src/settings.rs:150
-lenient_edge | crates/snipdeck-app/src/settings.rs:164
-DockEdge | crates/snipdeck-app/src/settings.rs:175
-impl DockEdge | crates/snipdeck-app/src/settings.rs:186
-vertical | crates/snipdeck-app/src/settings.rs:192
-name | crates/snipdeck-app/src/settings.rs:198
-DockTrigger | crates/snipdeck-app/src/settings.rs:211
-impl DockTrigger | crates/snipdeck-app/src/settings.rs:223
-hover | crates/snipdeck-app/src/settings.rs:229
-click | crates/snipdeck-app/src/settings.rs:235
-HOVER_DELAY_MS | crates/snipdeck-app/src/settings.rs:241
-LEAVE_DELAY_MS | crates/snipdeck-app/src/settings.rs:243
-DockSettings | crates/snipdeck-app/src/settings.rs:248
-impl Default for DockSettings | crates/snipdeck-app/src/settings.rs:265
-default | crates/snipdeck-app/src/settings.rs:266
-impl DockSettings | crates/snipdeck-app/src/settings.rs:277
-sanitize | crates/snipdeck-app/src/settings.rs:282
-docked_by_choice | crates/snipdeck-app/src/settings.rs:296
-choose | crates/snipdeck-app/src/settings.rs:306
-HotkeyAction | crates/snipdeck-app/src/settings.rs:314
-impl HotkeyAction | crates/snipdeck-app/src/settings.rs:329
-tip_key | crates/snipdeck-app/src/settings.rs:352
-default_chord | crates/snipdeck-app/src/settings.rs:369
-legacy_chord | crates/snipdeck-app/src/settings.rs:382
-Theme | crates/snipdeck-app/src/settings.rs:395
-RowDensity | crates/snipdeck-app/src/settings.rs:409
-PickerSide | crates/snipdeck-app/src/settings.rs:422
-PanelLayout | crates/snipdeck-app/src/settings.rs:439
-PanelSearch | crates/snipdeck-app/src/settings.rs:452
-PanelSwitcher | crates/snipdeck-app/src/settings.rs:463
-TrayClick | crates/snipdeck-app/src/settings.rs:474
-PanelOpenAt | crates/snipdeck-app/src/settings.rs:485
-PanelClick | crates/snipdeck-app/src/settings.rs:498
-PanelMiddleClick | crates/snipdeck-app/src/settings.rs:512
-PanelEnter | crates/snipdeck-app/src/settings.rs:525
-MainClick | crates/snipdeck-app/src/settings.rs:536
-TextSize | crates/snipdeck-app/src/settings.rs:546
-TEXT_SCALE | crates/snipdeck-app/src/settings.rs:572
-impl TextSize | crates/snipdeck-app/src/settings.rs:574
-percent | crates/snipdeck-app/src/settings.rs:588
-scale | crates/snipdeck-app/src/settings.rs:603
-ProgramPaste | crates/snipdeck-app/src/settings.rs:620
-impl ProgramPaste | crates/snipdeck-app/src/settings.rs:632
-key | crates/snipdeck-app/src/settings.rs:643
-of_key | crates/snipdeck-app/src/settings.rs:652
-ProgramRule | crates/snipdeck-app/src/settings.rs:663
-builtin_program_rules | crates/snipdeck-app/src/settings.rs:671
-programs_from_value | crates/snipdeck-app/src/settings.rs:683
-lenient_programs | crates/snipdeck-app/src/settings.rs:693
-Hotkeys | crates/snipdeck-app/src/settings.rs:704
-impl Default for Hotkeys | crates/snipdeck-app/src/settings.rs:719
-default | crates/snipdeck-app/src/settings.rs:722
-impl Hotkeys | crates/snipdeck-app/src/settings.rs:734
-new_install | crates/snipdeck-app/src/settings.rs:737
-from_value | crates/snipdeck-app/src/settings.rs:750
-slot | crates/snipdeck-app/src/settings.rs:768
-chord | crates/snipdeck-app/src/settings.rs:781
-salvage_array | crates/snipdeck-app/src/settings.rs:797
-no_paste_names | crates/snipdeck-app/src/settings.rs:827
-salvage_no_paste | crates/snipdeck-app/src/settings.rs:842
-WindowPlace | crates/snipdeck-app/src/settings.rs:856
-impl WindowPlace | crates/snipdeck-app/src/settings.rs:869
-DEFAULT_COLOUR | crates/snipdeck-app/src/settings.rs:875
-SECTION_SORTS_MAX | crates/snipdeck-app/src/settings.rs:878
-Settings | crates/snipdeck-app/src/settings.rs:887
-RETIRED_KEYS | crates/snipdeck-app/src/settings.rs:1115
-unknown_fields | crates/snipdeck-app/src/settings.rs:1127
-impl Default for Settings | crates/snipdeck-app/src/settings.rs:1144
-default | crates/snipdeck-app/src/settings.rs:1148
-impl Settings | crates/snipdeck-app/src/settings.rs:1240
-reset_section | crates/snipdeck-app/src/settings.rs:1247
-restore_section | crates/snipdeck-app/src/settings.rs:1254
-impl Settings | crates/snipdeck-app/src/settings.rs:1317
-new_install | crates/snipdeck-app/src/settings.rs:1321
-moment_format | crates/snipdeck-app/src/settings.rs:1333
-moment_format_mut | crates/snipdeck-app/src/settings.rs:1342
-tour_due | crates/snipdeck-app/src/settings.rs:1354
-starts_visible | crates/snipdeck-app/src/settings.rs:1361
-section_sorts | crates/snipdeck-app/src/settings.rs:1368
-set_section_sort | crates/snipdeck-app/src/settings.rs:1376
-sanitize_section_sorts | crates/snipdeck-app/src/settings.rs:1387
-from_json | crates/snipdeck-app/src/settings.rs:1404
-from_fields | crates/snipdeck-app/src/settings.rs:1447
-colour_fields | crates/snipdeck-app/src/settings.rs:1547
-fold_legacy_no_paste | crates/snipdeck-app/src/settings.rs:1582
-backup_folder | crates/snipdeck-app/src/settings.rs:1604
-to_json | crates/snipdeck-app/src/settings.rs:1619
-sanitize | crates/snipdeck-app/src/settings.rs:1626
-sanitize_symbols_and_colours | crates/snipdeck-app/src/settings.rs:1717
-sanitize_programs | crates/snipdeck-app/src/settings.rs:1738
-paste_rules | crates/snipdeck-app/src/settings.rs:1767
-sanitize_panel_geometry | crates/snipdeck-app/src/settings.rs:1781
-remember_panel_geometry | crates/snipdeck-app/src/settings.rs:1818
-hotkey_conflicts | crates/snipdeck-app/src/settings.rs:1826
-tests | crates/snipdeck-app/src/settings.rs:1836
-rule | crates/snipdeck-app/src/settings.rs:1839
-defaults_are_valid_and_conflict_free | crates/snipdeck-app/src/settings.rs:1847
-it_round_trips_through_json | crates/snipdeck-app/src/settings.rs:1868
-the_welcome_tour_flag_round_trips | crates/snipdeck-app/src/settings.rs:1884
-an_old_file_without_the_flag_is_not_onboarded_and_keeps_its_fields | crates/snipdeck-app/src/settings.rs:1894
-the_tour_opens_only_for_an_unseen_empty_library | crates/snipdeck-app/src/settings.rs:1904
-garbage_gives_the_defaults_of_an_existing_install | crates/snipdeck-app/src/settings.rs:1920
-a_section_reset_restores_its_own_settings_and_no_others | crates/snipdeck-app/src/settings.rs:1933
-new_install_holds_the_new_values_and_default_the_legacy_ones | crates/snipdeck-app/src/settings.rs:1974
-a_new_install_is_unpinned_and_an_older_file_keeps_the_pin | crates/snipdeck-app/src/settings.rs:1995
-a_wrong_typed_privacy_setting_is_the_legacy_value | crates/snipdeck-app/src/settings.rs:2005
-one_bad_hotkey_gets_its_legacy_chord_and_the_valid_ones_survive | crates/snipdeck-app/src/settings.rs:2023
-one_bad_field_keeps_the_rest | crates/snipdeck-app/src/settings.rs:2050
-new_installs_avoid_ctrl_alt_and_existing_files_keep_their_chords | crates/snipdeck-app/src/settings.rs:2059
-a_newer_builds_fields_and_version_survive_a_round_trip | crates/snipdeck-app/src/settings.rs:2101
-unknown_fields_survive_next_to_a_known_field_of_the_wrong_type | crates/snipdeck-app/src/settings.rs:2118
-this_builds_own_file_has_no_unknown_fields | crates/snipdeck-app/src/settings.rs:2138
-unknown_fields_and_old_versions_are_tolerated | crates/snipdeck-app/src/settings.rs:2146
-detail_width_clamps_240_560_and_defaults_to_360 | crates/snipdeck-app/src/settings.rs:2154
-sidebar_width_clamps_200_320 | crates/snipdeck-app/src/settings.rs:2172
-old_settings_get_232 | crates/snipdeck-app/src/settings.rs:2188
-the_panel_width_is_clamped | crates/snipdeck-app/src/settings.rs:2215
-an_old_file_without_panel_geometry_loads_with_none | crates/snipdeck-app/src/settings.rs:2227
-the_main_window_place_round_trips_and_a_degenerate_one_is_dropped | crates/snipdeck-app/src/settings.rs:2234
-panel_geometry_round_trips | crates/snipdeck-app/src/settings.rs:2253
-an_old_top_or_bottom_dock_keeps_its_size_apart_from_a_side_docks | crates/snipdeck-app/src/settings.rs:2273
-an_old_docked_geometry_becomes_a_floating_size_and_a_docked_size | crates/snipdeck-app/src/settings.rs:2294
-old_geometry_without_along_reads_as_none | crates/snipdeck-app/src/settings.rs:2325
-a_docked_panel_tucks_by_default_with_the_documented_delays | crates/snipdeck-app/src/settings.rs:2336
-an_old_files_off_was_the_default_and_becomes_both_once | crates/snipdeck-app/src/settings.rs:2348
-an_old_file_with_the_panel_docked_does_not_tuck_until_it_is_docked_again | crates/snipdeck-app/src/settings.rs:2365
-dock_settings_round_trip_and_an_old_file_gets_the_defaults | crates/snipdeck-app/src/settings.rs:2401
-the_dock_delays_are_clamped | crates/snipdeck-app/src/settings.rs:2423
-a_bad_dock_trigger_falls_back_without_losing_the_other_fields | crates/snipdeck-app/src/settings.rs:2440
-a_geometry_without_an_edge_is_floating_and_an_unknown_edge_is_too | crates/snipdeck-app/src/settings.rs:2447
-panel_geometry_keeps_one_usable_entry_per_monitor_and_a_bounded_list | crates/snipdeck-app/src/settings.rs:2464
-hide_after_use_is_on_for_a_new_install_and_off_for_a_file_that_never_said | crates/snipdeck-app/src/settings.rs:2506
-the_recent_inbox_is_off_and_unasked_for_a_new_install_and_a_file_that_never_said | crates/snipdeck-app/src/settings.rs:2522
-excluded_apps_are_normalised | crates/snipdeck-app/src/settings.rs:2559
-one_bad_excluded_app_keeps_the_others | crates/snipdeck-app/src/settings.rs:2570
-a_list_of_the_wrong_shape_is_an_empty_list_and_a_lone_name_is_a_list | crates/snipdeck-app/src/settings.rs:2582
-assert_cuts_keep_whole_elements | crates/snipdeck-app/src/settings.rs:2600
-a_truncated_file_keeps_the_excluded_apps_it_still_has | crates/snipdeck-app/src/settings.rs:2629
-a_truncated_old_file_keeps_the_names_of_its_no_paste_list | crates/snipdeck-app/src/settings.rs:2652
-old_files_without_the_window_fields_get_the_defaults | crates/snipdeck-app/src/settings.rs:2676
-one_bad_window_field_keeps_the_rest | crates/snipdeck-app/src/settings.rs:2686
-backups_to_keep_defaults_to_seven_and_is_held_between_one_and_sixty | crates/snipdeck-app/src/settings.rs:2696
-trash_days_default_to_thirty_and_are_held_between_one_and_365 | crates/snipdeck-app/src/settings.rs:2717
-the_recent_limits_the_idle_lock_and_the_pause_are_settings_with_bounds | crates/snipdeck-app/src/settings.rs:2738
-reduced_motion_is_off_by_default_and_round_trips | crates/snipdeck-app/src/settings.rs:2785
-typing_features_are_off_by_default_and_kept | crates/snipdeck-app/src/settings.rs:2798
-the_clipboard_clear_time_defaults_to_thirty_seconds_and_is_never_off | crates/snipdeck-app/src/settings.rs:2811
-the_window_fields_round_trip | crates/snipdeck-app/src/settings.rs:2836
-an_invalid_chord_falls_back_and_a_blank_one_stays_off | crates/snipdeck-app/src/settings.rs:2850
-chords_are_stored_in_canonical_form | crates/snipdeck-app/src/settings.rs:2861
-a_shared_chord_is_kept_by_the_first_action_only | crates/snipdeck-app/src/settings.rs:2867
-paste_next_has_a_default_chord | crates/snipdeck-app/src/settings.rs:2877
-capture_defaults_for_new_installs_and_reset_but_an_old_file_keeps_none | crates/snipdeck-app/src/settings.rs:2883
-paste_back_and_restart_are_off_until_the_user_picks_a_chord | crates/snipdeck-app/src/settings.rs:2900
-the_text_size_defaults_to_the_system_one_and_round_trips | crates/snipdeck-app/src/settings.rs:2919
-the_text_scale_is_the_fixed_percentage_or_windows_and_always_in_range | crates/snipdeck-app/src/settings.rs:2941
-a_new_file_starts_with_the_terminals_that_need_another_paste_key | crates/snipdeck-app/src/settings.rs:2959
-an_old_file_with_a_no_paste_list_loads_into_never_paste_rules | crates/snipdeck-app/src/settings.rs:2981
-rules_are_normalised_and_a_bad_one_keeps_the_rest | crates/snipdeck-app/src/settings.rs:3008
-row_density_is_comfortable_by_default_and_round_trips | crates/snipdeck-app/src/settings.rs:3038
-the_date_formats_are_windows_regional_for_an_older_file | crates/snipdeck-app/src/settings.rs:3064
-the_date_formats_round_trip_through_the_file | crates/snipdeck-app/src/settings.rs:3080
-a_bad_date_format_is_repaired_and_leaves_the_other_settings_alone | crates/snipdeck-app/src/settings.rs:3102
-the_picker_side_is_below_by_default_and_old_files_load | crates/snipdeck-app/src/settings.rs:3126
-the_panel_v2_settings_default_to_the_documented_values | crates/snipdeck-app/src/settings.rs:3155
-the_panel_v2_settings_round_trip_with_kebab_case_words | crates/snipdeck-app/src/settings.rs:3185
-the_click_settings_default_to_todays_behaviour_and_round_trip | crates/snipdeck-app/src/settings.rs:3228
-the_colour_settings_default_round_trip_and_survive_bad_entries | crates/snipdeck-app/src/settings.rs:3284
-each_out_of_range_symbol_or_colour_value_is_repaired_alone_in_a_valid_file | crates/snipdeck-app/src/settings.rs:3334
-the_symbols_tab_is_on_by_default_and_the_choice_round_trips | crates/snipdeck-app/src/settings.rs:3362
-a_version_one_file_without_the_panel_v2_fields_loads_the_defaults_and_keeps_the_rest | crates/snipdeck-app/src/settings.rs:3374
-an_unknown_panel_v2_word_falls_back_to_that_default_and_keeps_the_rest | crates/snipdeck-app/src/settings.rs:3409
-showing_the_panel_at_sign_in_needs_start_with_windows | crates/snipdeck-app/src/settings.rs:3440
+Later | crates/snipdeck-app/src/settings.rs:63
+PanelGeometry | crates/snipdeck-app/src/settings.rs:68
+impl PanelGeometry | crates/snipdeck-app/src/settings.rs:121
+read_on | crates/snipdeck-app/src/settings.rs:125
+remembering | crates/snipdeck-app/src/settings.rs:147
+docked_size | crates/snipdeck-app/src/settings.rs:164
+set_docked_size | crates/snipdeck-app/src/settings.rs:173
+along_for | crates/snipdeck-app/src/settings.rs:184
+lenient_edge | crates/snipdeck-app/src/settings.rs:198
+DockEdge | crates/snipdeck-app/src/settings.rs:209
+impl DockEdge | crates/snipdeck-app/src/settings.rs:220
+vertical | crates/snipdeck-app/src/settings.rs:226
+name | crates/snipdeck-app/src/settings.rs:232
+DockTrigger | crates/snipdeck-app/src/settings.rs:245
+impl DockTrigger | crates/snipdeck-app/src/settings.rs:257
+hover | crates/snipdeck-app/src/settings.rs:263
+click | crates/snipdeck-app/src/settings.rs:269
+HOVER_DELAY_MS | crates/snipdeck-app/src/settings.rs:275
+LEAVE_DELAY_MS | crates/snipdeck-app/src/settings.rs:277
+DockSettings | crates/snipdeck-app/src/settings.rs:282
+impl Default for DockSettings | crates/snipdeck-app/src/settings.rs:302
+default | crates/snipdeck-app/src/settings.rs:303
+impl DockSettings | crates/snipdeck-app/src/settings.rs:315
+sanitize | crates/snipdeck-app/src/settings.rs:320
+docked_by_choice | crates/snipdeck-app/src/settings.rs:334
+choose | crates/snipdeck-app/src/settings.rs:344
+HotkeyAction | crates/snipdeck-app/src/settings.rs:352
+impl HotkeyAction | crates/snipdeck-app/src/settings.rs:367
+tip_key | crates/snipdeck-app/src/settings.rs:390
+default_chord | crates/snipdeck-app/src/settings.rs:407
+legacy_chord | crates/snipdeck-app/src/settings.rs:420
+Theme | crates/snipdeck-app/src/settings.rs:433
+RowDensity | crates/snipdeck-app/src/settings.rs:447
+PickerSide | crates/snipdeck-app/src/settings.rs:460
+PanelLayout | crates/snipdeck-app/src/settings.rs:477
+PanelSearch | crates/snipdeck-app/src/settings.rs:490
+PanelSwitcher | crates/snipdeck-app/src/settings.rs:501
+TrayClick | crates/snipdeck-app/src/settings.rs:512
+PanelOpenAt | crates/snipdeck-app/src/settings.rs:523
+PanelClick | crates/snipdeck-app/src/settings.rs:536
+PanelMiddleClick | crates/snipdeck-app/src/settings.rs:550
+PanelEnter | crates/snipdeck-app/src/settings.rs:563
+MainClick | crates/snipdeck-app/src/settings.rs:574
+TextSize | crates/snipdeck-app/src/settings.rs:584
+TEXT_SCALE | crates/snipdeck-app/src/settings.rs:610
+impl TextSize | crates/snipdeck-app/src/settings.rs:612
+percent | crates/snipdeck-app/src/settings.rs:626
+scale | crates/snipdeck-app/src/settings.rs:641
+ProgramPaste | crates/snipdeck-app/src/settings.rs:658
+impl ProgramPaste | crates/snipdeck-app/src/settings.rs:670
+key | crates/snipdeck-app/src/settings.rs:681
+of_key | crates/snipdeck-app/src/settings.rs:690
+ProgramRule | crates/snipdeck-app/src/settings.rs:701
+builtin_program_rules | crates/snipdeck-app/src/settings.rs:712
+programs_from_value | crates/snipdeck-app/src/settings.rs:725
+lenient_programs | crates/snipdeck-app/src/settings.rs:735
+Hotkeys | crates/snipdeck-app/src/settings.rs:746
+impl Default for Hotkeys | crates/snipdeck-app/src/settings.rs:764
+default | crates/snipdeck-app/src/settings.rs:767
+HOTKEY_KEYS | crates/snipdeck-app/src/settings.rs:781
+impl Hotkeys | crates/snipdeck-app/src/settings.rs:790
+new_install | crates/snipdeck-app/src/settings.rs:793
+from_value | crates/snipdeck-app/src/settings.rs:807
+slot | crates/snipdeck-app/src/settings.rs:824
+chord | crates/snipdeck-app/src/settings.rs:837
+salvage_array | crates/snipdeck-app/src/settings.rs:853
+no_paste_names | crates/snipdeck-app/src/settings.rs:883
+salvage_no_paste | crates/snipdeck-app/src/settings.rs:898
+WindowPlace | crates/snipdeck-app/src/settings.rs:912
+impl WindowPlace | crates/snipdeck-app/src/settings.rs:928
+DEFAULT_COLOUR | crates/snipdeck-app/src/settings.rs:934
+SECTION_SORTS_MAX | crates/snipdeck-app/src/settings.rs:937
+Settings | crates/snipdeck-app/src/settings.rs:946
+RETIRED_KEYS | crates/snipdeck-app/src/settings.rs:1174
+unknown_fields | crates/snipdeck-app/src/settings.rs:1186
+impl Default for Settings | crates/snipdeck-app/src/settings.rs:1203
+default | crates/snipdeck-app/src/settings.rs:1207
+impl Settings | crates/snipdeck-app/src/settings.rs:1299
+reset_section | crates/snipdeck-app/src/settings.rs:1306
+restore_section | crates/snipdeck-app/src/settings.rs:1313
+impl Settings | crates/snipdeck-app/src/settings.rs:1383
+new_install | crates/snipdeck-app/src/settings.rs:1387
+moment_format | crates/snipdeck-app/src/settings.rs:1399
+moment_format_mut | crates/snipdeck-app/src/settings.rs:1408
+tour_due | crates/snipdeck-app/src/settings.rs:1420
+starts_visible | crates/snipdeck-app/src/settings.rs:1427
+section_sorts | crates/snipdeck-app/src/settings.rs:1434
+set_section_sort | crates/snipdeck-app/src/settings.rs:1442
+sanitize_section_sorts | crates/snipdeck-app/src/settings.rs:1453
+from_json | crates/snipdeck-app/src/settings.rs:1470
+from_fields | crates/snipdeck-app/src/settings.rs:1513
+colour_fields | crates/snipdeck-app/src/settings.rs:1613
+fold_legacy_no_paste | crates/snipdeck-app/src/settings.rs:1648
+backup_folder | crates/snipdeck-app/src/settings.rs:1671
+to_json | crates/snipdeck-app/src/settings.rs:1686
+sanitize | crates/snipdeck-app/src/settings.rs:1693
+sanitize_symbols_and_colours | crates/snipdeck-app/src/settings.rs:1784
+sanitize_programs | crates/snipdeck-app/src/settings.rs:1805
+paste_rules | crates/snipdeck-app/src/settings.rs:1835
+sanitize_panel_geometry | crates/snipdeck-app/src/settings.rs:1849
+remember_panel_geometry | crates/snipdeck-app/src/settings.rs:1887
+hotkey_conflicts | crates/snipdeck-app/src/settings.rs:1895
+tests | crates/snipdeck-app/src/settings.rs:1905
+rule | crates/snipdeck-app/src/settings.rs:1908
+defaults_are_valid_and_conflict_free | crates/snipdeck-app/src/settings.rs:1917
+it_round_trips_through_json | crates/snipdeck-app/src/settings.rs:1938
+the_welcome_tour_flag_round_trips | crates/snipdeck-app/src/settings.rs:1954
+an_old_file_without_the_flag_is_not_onboarded_and_keeps_its_fields | crates/snipdeck-app/src/settings.rs:1964
+the_tour_opens_only_for_an_unseen_empty_library | crates/snipdeck-app/src/settings.rs:1974
+garbage_gives_the_defaults_of_an_existing_install | crates/snipdeck-app/src/settings.rs:1990
+a_section_reset_restores_its_own_settings_and_no_others | crates/snipdeck-app/src/settings.rs:2003
+new_install_holds_the_new_values_and_default_the_legacy_ones | crates/snipdeck-app/src/settings.rs:2044
+a_new_install_is_unpinned_and_an_older_file_keeps_the_pin | crates/snipdeck-app/src/settings.rs:2065
+a_wrong_typed_privacy_setting_is_the_legacy_value | crates/snipdeck-app/src/settings.rs:2075
+one_bad_hotkey_gets_its_legacy_chord_and_the_valid_ones_survive | crates/snipdeck-app/src/settings.rs:2093
+one_bad_field_keeps_the_rest | crates/snipdeck-app/src/settings.rs:2120
+new_installs_avoid_ctrl_alt_and_existing_files_keep_their_chords | crates/snipdeck-app/src/settings.rs:2129
+a_newer_builds_fields_and_version_survive_a_round_trip | crates/snipdeck-app/src/settings.rs:2171
+unknown_fields_survive_next_to_a_known_field_of_the_wrong_type | crates/snipdeck-app/src/settings.rs:2188
+resetting_a_section_keeps_a_newer_builds_fields_inside_it | crates/snipdeck-app/src/settings.rs:2209
+unknown_fields_inside_nested_settings_survive_load_and_save | crates/snipdeck-app/src/settings.rs:2221
+this_builds_own_file_has_no_unknown_fields | crates/snipdeck-app/src/settings.rs:2257
+unknown_fields_and_old_versions_are_tolerated | crates/snipdeck-app/src/settings.rs:2265
+detail_width_clamps_240_560_and_defaults_to_360 | crates/snipdeck-app/src/settings.rs:2273
+sidebar_width_clamps_200_320 | crates/snipdeck-app/src/settings.rs:2291
+old_settings_get_232 | crates/snipdeck-app/src/settings.rs:2307
+the_panel_width_is_clamped | crates/snipdeck-app/src/settings.rs:2334
+an_old_file_without_panel_geometry_loads_with_none | crates/snipdeck-app/src/settings.rs:2346
+the_main_window_place_round_trips_and_a_degenerate_one_is_dropped | crates/snipdeck-app/src/settings.rs:2353
+panel_geometry_round_trips | crates/snipdeck-app/src/settings.rs:2373
+an_old_top_or_bottom_dock_keeps_its_size_apart_from_a_side_docks | crates/snipdeck-app/src/settings.rs:2395
+an_old_docked_geometry_becomes_a_floating_size_and_a_docked_size | crates/snipdeck-app/src/settings.rs:2416
+old_geometry_without_along_reads_as_none | crates/snipdeck-app/src/settings.rs:2447
+a_docked_panel_tucks_by_default_with_the_documented_delays | crates/snipdeck-app/src/settings.rs:2458
+an_old_files_off_was_the_default_and_becomes_both_once | crates/snipdeck-app/src/settings.rs:2470
+an_old_file_with_the_panel_docked_does_not_tuck_until_it_is_docked_again | crates/snipdeck-app/src/settings.rs:2487
+dock_settings_round_trip_and_an_old_file_gets_the_defaults | crates/snipdeck-app/src/settings.rs:2523
+the_dock_delays_are_clamped | crates/snipdeck-app/src/settings.rs:2545
+a_bad_dock_trigger_falls_back_without_losing_the_other_fields | crates/snipdeck-app/src/settings.rs:2562
+a_geometry_without_an_edge_is_floating_and_an_unknown_edge_is_too | crates/snipdeck-app/src/settings.rs:2569
+panel_geometry_keeps_one_usable_entry_per_monitor_and_a_bounded_list | crates/snipdeck-app/src/settings.rs:2586
+hide_after_use_is_on_for_a_new_install_and_off_for_a_file_that_never_said | crates/snipdeck-app/src/settings.rs:2630
+the_recent_inbox_is_off_and_unasked_for_a_new_install_and_a_file_that_never_said | crates/snipdeck-app/src/settings.rs:2646
+excluded_apps_are_normalised | crates/snipdeck-app/src/settings.rs:2683
+one_bad_excluded_app_keeps_the_others | crates/snipdeck-app/src/settings.rs:2694
+a_list_of_the_wrong_shape_is_an_empty_list_and_a_lone_name_is_a_list | crates/snipdeck-app/src/settings.rs:2706
+assert_cuts_keep_whole_elements | crates/snipdeck-app/src/settings.rs:2724
+a_truncated_file_keeps_the_excluded_apps_it_still_has | crates/snipdeck-app/src/settings.rs:2753
+a_truncated_old_file_keeps_the_names_of_its_no_paste_list | crates/snipdeck-app/src/settings.rs:2776
+old_files_without_the_window_fields_get_the_defaults | crates/snipdeck-app/src/settings.rs:2800
+one_bad_window_field_keeps_the_rest | crates/snipdeck-app/src/settings.rs:2810
+backups_to_keep_defaults_to_seven_and_is_held_between_one_and_sixty | crates/snipdeck-app/src/settings.rs:2820
+trash_days_default_to_thirty_and_are_held_between_one_and_365 | crates/snipdeck-app/src/settings.rs:2841
+the_recent_limits_the_idle_lock_and_the_pause_are_settings_with_bounds | crates/snipdeck-app/src/settings.rs:2862
+reduced_motion_is_off_by_default_and_round_trips | crates/snipdeck-app/src/settings.rs:2909
+typing_features_are_off_by_default_and_kept | crates/snipdeck-app/src/settings.rs:2922
+the_clipboard_clear_time_defaults_to_thirty_seconds_and_is_never_off | crates/snipdeck-app/src/settings.rs:2935
+the_window_fields_round_trip | crates/snipdeck-app/src/settings.rs:2960
+an_invalid_chord_falls_back_and_a_blank_one_stays_off | crates/snipdeck-app/src/settings.rs:2974
+chords_are_stored_in_canonical_form | crates/snipdeck-app/src/settings.rs:2985
+a_shared_chord_is_kept_by_the_first_action_only | crates/snipdeck-app/src/settings.rs:2991
+paste_next_has_a_default_chord | crates/snipdeck-app/src/settings.rs:3001
+capture_defaults_for_new_installs_and_reset_but_an_old_file_keeps_none | crates/snipdeck-app/src/settings.rs:3007
+paste_back_and_restart_are_off_until_the_user_picks_a_chord | crates/snipdeck-app/src/settings.rs:3024
+the_text_size_defaults_to_the_system_one_and_round_trips | crates/snipdeck-app/src/settings.rs:3043
+the_text_scale_is_the_fixed_percentage_or_windows_and_always_in_range | crates/snipdeck-app/src/settings.rs:3065
+a_new_file_starts_with_the_terminals_that_need_another_paste_key | crates/snipdeck-app/src/settings.rs:3083
+an_old_file_with_a_no_paste_list_loads_into_never_paste_rules | crates/snipdeck-app/src/settings.rs:3105
+rules_are_normalised_and_a_bad_one_keeps_the_rest | crates/snipdeck-app/src/settings.rs:3132
+row_density_is_comfortable_by_default_and_round_trips | crates/snipdeck-app/src/settings.rs:3162
+the_date_formats_are_windows_regional_for_an_older_file | crates/snipdeck-app/src/settings.rs:3188
+the_date_formats_round_trip_through_the_file | crates/snipdeck-app/src/settings.rs:3204
+a_bad_date_format_is_repaired_and_leaves_the_other_settings_alone | crates/snipdeck-app/src/settings.rs:3226
+the_picker_side_is_below_by_default_and_old_files_load | crates/snipdeck-app/src/settings.rs:3250
+the_panel_v2_settings_default_to_the_documented_values | crates/snipdeck-app/src/settings.rs:3279
+the_panel_v2_settings_round_trip_with_kebab_case_words | crates/snipdeck-app/src/settings.rs:3309
+the_click_settings_default_to_todays_behaviour_and_round_trip | crates/snipdeck-app/src/settings.rs:3352
+the_colour_settings_default_round_trip_and_survive_bad_entries | crates/snipdeck-app/src/settings.rs:3408
+each_out_of_range_symbol_or_colour_value_is_repaired_alone_in_a_valid_file | crates/snipdeck-app/src/settings.rs:3458
+the_symbols_tab_is_on_by_default_and_the_choice_round_trips | crates/snipdeck-app/src/settings.rs:3486
+a_version_one_file_without_the_panel_v2_fields_loads_the_defaults_and_keeps_the_rest | crates/snipdeck-app/src/settings.rs:3498
+an_unknown_panel_v2_word_falls_back_to_that_default_and_keeps_the_rest | crates/snipdeck-app/src/settings.rs:3533
+showing_the_panel_at_sign_in_needs_start_with_windows | crates/snipdeck-app/src/settings.rs:3564
 
 ### crates/snipdeck-app/src/settings_binding.rs
 
@@ -5486,86 +5638,86 @@ paste_choice_index | crates/snipdeck-app/src/settings_binding.rs:1184
 paste_choice_of | crates/snipdeck-app/src/settings_binding.rs:1192
 NEW_PROGRAM_PASTE | crates/snipdeck-app/src/settings_binding.rs:1201
 with_rule | crates/snipdeck-app/src/settings_binding.rs:1209
-theme_index | crates/snipdeck-app/src/settings_binding.rs:1222
-dock_edge_index | crates/snipdeck-app/src/settings_binding.rs:1231
-dock_edge_of | crates/snipdeck-app/src/settings_binding.rs:1237
-dock_trigger_index | crates/snipdeck-app/src/settings_binding.rs:1244
-dock_trigger_of | crates/snipdeck-app/src/settings_binding.rs:1252
-language_index | crates/snipdeck-app/src/settings_binding.rs:1260
-settings_match | crates/snipdeck-app/src/settings_binding.rs:1268
-health_state | crates/snipdeck-app/src/settings_binding.rs:1276
-hotkey_rows | crates/snipdeck-app/src/settings_binding.rs:1287
-page_view | crates/snipdeck-app/src/settings_binding.rs:1342
-SettingsCore | crates/snipdeck-app/src/settings_binding.rs:1535
-SettingsBinding | crates/snipdeck-app/src/settings_binding.rs:1563
-impl std::fmt::Debug for SettingsBinding<C, K, T> | crates/snipdeck-app/src/settings_binding.rs:1567
-fmt | crates/snipdeck-app/src/settings_binding.rs:1568
-impl SettingsBinding<C, K, T> | crates/snipdeck-app/src/settings_binding.rs:1573
-redraw | crates/snipdeck-app/src/settings_binding.rs:1580
-opened | crates/snipdeck-app/src/settings_binding.rs:1587
-import_file | crates/snipdeck-app/src/settings_binding.rs:1595
-impl SettingsCore<C, K, T> | crates/snipdeck-app/src/settings_binding.rs:1602
-hello_toggled | crates/snipdeck-app/src/settings_binding.rs:1611
-act | crates/snipdeck-app/src/settings_binding.rs:1632
-clear_stale_messages | crates/snipdeck-app/src/settings_binding.rs:1642
-refresh_autostart | crates/snipdeck-app/src/settings_binding.rs:1652
-backup_folder | crates/snipdeck-app/src/settings_binding.rs:1658
-refresh_backups | crates/snipdeck-app/src/settings_binding.rs:1668
-rescan_backups | crates/snipdeck-app/src/settings_binding.rs:1674
-toast_changed | crates/snipdeck-app/src/settings_binding.rs:1723
-sync | crates/snipdeck-app/src/settings_binding.rs:1736
-arm_save | crates/snipdeck-app/src/settings_binding.rs:1776
-force_redraw | crates/snipdeck-app/src/settings_binding.rs:1782
-toast | crates/snipdeck-app/src/settings_binding.rs:1787
-refuse_hotkey | crates/snipdeck-app/src/settings_binding.rs:1796
-program_refusal | crates/snipdeck-app/src/settings_binding.rs:1802
-set_conflict | crates/snipdeck-app/src/settings_binding.rs:1809
-hotkey_recorded | crates/snipdeck-app/src/settings_binding.rs:1815
-settled_hotkeys | crates/snipdeck-app/src/settings_binding.rs:1840
-show_hotkey_problems | crates/snipdeck-app/src/settings_binding.rs:1856
-hotkey_test | crates/snipdeck-app/src/settings_binding.rs:1868
-hotkey_cleared | crates/snipdeck-app/src/settings_binding.rs:1881
-try_register | crates/snipdeck-app/src/settings_binding.rs:1894
-section_reset | crates/snipdeck-app/src/settings_binding.rs:1909
-toast_undo | crates/snipdeck-app/src/settings_binding.rs:1921
-apply_section_to_host | crates/snipdeck-app/src/settings_binding.rs:1930
-text_size_chosen | crates/snipdeck-app/src/settings_binding.rs:1954
-paste_rule_added | crates/snipdeck-app/src/settings_binding.rs:1967
-moment_chosen | crates/snipdeck-app/src/settings_binding.rs:1983
-moment_custom_edited | crates/snipdeck-app/src/settings_binding.rs:2003
-moment_problem | crates/snipdeck-app/src/settings_binding.rs:2027
-paste_rule_chosen | crates/snipdeck-app/src/settings_binding.rs:2034
-paste_rule_removed | crates/snipdeck-app/src/settings_binding.rs:2047
-no_history_added | crates/snipdeck-app/src/settings_binding.rs:2060
-no_history_removed | crates/snipdeck-app/src/settings_binding.rs:2074
-panel_start_visible_chosen | crates/snipdeck-app/src/settings_binding.rs:2091
-autostart_toggled | crates/snipdeck-app/src/settings_binding.rs:2124
-explorer_menu_toggled | crates/snipdeck-app/src/settings_binding.rs:2154
-master_submitted | crates/snipdeck-app/src/settings_binding.rs:2172
-master_finished | crates/snipdeck-app/src/settings_binding.rs:2209
-backup_now | crates/snipdeck-app/src/settings_binding.rs:2252
-show_busy | crates/snipdeck-app/src/settings_binding.rs:2267
-restore | crates/snipdeck-app/src/settings_binding.rs:2279
-delete_backup | crates/snipdeck-app/src/settings_binding.rs:2292
-import_chosen | crates/snipdeck-app/src/settings_binding.rs:2301
-import_clipboard_history | crates/snipdeck-app/src/settings_binding.rs:2337
-preview | crates/snipdeck-app/src/settings_binding.rs:2374
-import_confirmed | crates/snipdeck-app/src/settings_binding.rs:2400
-backups_keep_chosen | crates/snipdeck-app/src/settings_binding.rs:2425
-backup_folder_choose | crates/snipdeck-app/src/settings_binding.rs:2440
-backup_folder_chosen | crates/snipdeck-app/src/settings_binding.rs:2456
-import_triggers_toggled | crates/snipdeck-app/src/settings_binding.rs:2463
-reset_install_triggers | crates/snipdeck-app/src/settings_binding.rs:2468
-import_cancelled | crates/snipdeck-app/src/settings_binding.rs:2475
-open_data_folder | crates/snipdeck-app/src/settings_binding.rs:2481
-open_backups_folder | crates/snipdeck-app/src/settings_binding.rs:2489
-open_support | crates/snipdeck-app/src/settings_binding.rs:2499
-open_folder | crates/snipdeck-app/src/settings_binding.rs:2507
-export | crates/snipdeck-app/src/settings_binding.rs:2515
-export_to | crates/snipdeck-app/src/settings_binding.rs:2541
-erase | crates/snipdeck-app/src/settings_binding.rs:2559
-impl Controller<Store, C, K, T> | crates/snipdeck-app/src/settings_binding.rs:2573
-bind_settings | crates/snipdeck-app/src/settings_binding.rs:2585
+theme_index | crates/snipdeck-app/src/settings_binding.rs:1223
+dock_edge_index | crates/snipdeck-app/src/settings_binding.rs:1232
+dock_edge_of | crates/snipdeck-app/src/settings_binding.rs:1238
+dock_trigger_index | crates/snipdeck-app/src/settings_binding.rs:1245
+dock_trigger_of | crates/snipdeck-app/src/settings_binding.rs:1253
+language_index | crates/snipdeck-app/src/settings_binding.rs:1261
+settings_match | crates/snipdeck-app/src/settings_binding.rs:1269
+health_state | crates/snipdeck-app/src/settings_binding.rs:1277
+hotkey_rows | crates/snipdeck-app/src/settings_binding.rs:1288
+page_view | crates/snipdeck-app/src/settings_binding.rs:1343
+SettingsCore | crates/snipdeck-app/src/settings_binding.rs:1536
+SettingsBinding | crates/snipdeck-app/src/settings_binding.rs:1564
+impl std::fmt::Debug for SettingsBinding<C, K, T> | crates/snipdeck-app/src/settings_binding.rs:1568
+fmt | crates/snipdeck-app/src/settings_binding.rs:1569
+impl SettingsBinding<C, K, T> | crates/snipdeck-app/src/settings_binding.rs:1574
+redraw | crates/snipdeck-app/src/settings_binding.rs:1581
+opened | crates/snipdeck-app/src/settings_binding.rs:1588
+import_file | crates/snipdeck-app/src/settings_binding.rs:1596
+impl SettingsCore<C, K, T> | crates/snipdeck-app/src/settings_binding.rs:1603
+hello_toggled | crates/snipdeck-app/src/settings_binding.rs:1612
+act | crates/snipdeck-app/src/settings_binding.rs:1633
+clear_stale_messages | crates/snipdeck-app/src/settings_binding.rs:1643
+refresh_autostart | crates/snipdeck-app/src/settings_binding.rs:1653
+backup_folder | crates/snipdeck-app/src/settings_binding.rs:1659
+refresh_backups | crates/snipdeck-app/src/settings_binding.rs:1669
+rescan_backups | crates/snipdeck-app/src/settings_binding.rs:1675
+toast_changed | crates/snipdeck-app/src/settings_binding.rs:1724
+sync | crates/snipdeck-app/src/settings_binding.rs:1737
+arm_save | crates/snipdeck-app/src/settings_binding.rs:1777
+force_redraw | crates/snipdeck-app/src/settings_binding.rs:1783
+toast | crates/snipdeck-app/src/settings_binding.rs:1788
+refuse_hotkey | crates/snipdeck-app/src/settings_binding.rs:1797
+program_refusal | crates/snipdeck-app/src/settings_binding.rs:1803
+set_conflict | crates/snipdeck-app/src/settings_binding.rs:1810
+hotkey_recorded | crates/snipdeck-app/src/settings_binding.rs:1816
+settled_hotkeys | crates/snipdeck-app/src/settings_binding.rs:1841
+show_hotkey_problems | crates/snipdeck-app/src/settings_binding.rs:1857
+hotkey_test | crates/snipdeck-app/src/settings_binding.rs:1869
+hotkey_cleared | crates/snipdeck-app/src/settings_binding.rs:1882
+try_register | crates/snipdeck-app/src/settings_binding.rs:1895
+section_reset | crates/snipdeck-app/src/settings_binding.rs:1910
+toast_undo | crates/snipdeck-app/src/settings_binding.rs:1922
+apply_section_to_host | crates/snipdeck-app/src/settings_binding.rs:1931
+text_size_chosen | crates/snipdeck-app/src/settings_binding.rs:1955
+paste_rule_added | crates/snipdeck-app/src/settings_binding.rs:1968
+moment_chosen | crates/snipdeck-app/src/settings_binding.rs:1984
+moment_custom_edited | crates/snipdeck-app/src/settings_binding.rs:2004
+moment_problem | crates/snipdeck-app/src/settings_binding.rs:2028
+paste_rule_chosen | crates/snipdeck-app/src/settings_binding.rs:2035
+paste_rule_removed | crates/snipdeck-app/src/settings_binding.rs:2048
+no_history_added | crates/snipdeck-app/src/settings_binding.rs:2061
+no_history_removed | crates/snipdeck-app/src/settings_binding.rs:2075
+panel_start_visible_chosen | crates/snipdeck-app/src/settings_binding.rs:2092
+autostart_toggled | crates/snipdeck-app/src/settings_binding.rs:2125
+explorer_menu_toggled | crates/snipdeck-app/src/settings_binding.rs:2155
+master_submitted | crates/snipdeck-app/src/settings_binding.rs:2173
+master_finished | crates/snipdeck-app/src/settings_binding.rs:2210
+backup_now | crates/snipdeck-app/src/settings_binding.rs:2250
+show_busy | crates/snipdeck-app/src/settings_binding.rs:2265
+restore | crates/snipdeck-app/src/settings_binding.rs:2277
+delete_backup | crates/snipdeck-app/src/settings_binding.rs:2290
+import_chosen | crates/snipdeck-app/src/settings_binding.rs:2299
+import_clipboard_history | crates/snipdeck-app/src/settings_binding.rs:2335
+preview | crates/snipdeck-app/src/settings_binding.rs:2372
+import_confirmed | crates/snipdeck-app/src/settings_binding.rs:2398
+backups_keep_chosen | crates/snipdeck-app/src/settings_binding.rs:2423
+backup_folder_choose | crates/snipdeck-app/src/settings_binding.rs:2438
+backup_folder_chosen | crates/snipdeck-app/src/settings_binding.rs:2454
+import_triggers_toggled | crates/snipdeck-app/src/settings_binding.rs:2461
+reset_install_triggers | crates/snipdeck-app/src/settings_binding.rs:2466
+import_cancelled | crates/snipdeck-app/src/settings_binding.rs:2473
+open_data_folder | crates/snipdeck-app/src/settings_binding.rs:2479
+open_backups_folder | crates/snipdeck-app/src/settings_binding.rs:2487
+open_support | crates/snipdeck-app/src/settings_binding.rs:2497
+open_folder | crates/snipdeck-app/src/settings_binding.rs:2505
+export | crates/snipdeck-app/src/settings_binding.rs:2513
+export_to | crates/snipdeck-app/src/settings_binding.rs:2539
+erase | crates/snipdeck-app/src/settings_binding.rs:2557
+impl Controller<Store, C, K, T> | crates/snipdeck-app/src/settings_binding.rs:2571
+bind_settings | crates/snipdeck-app/src/settings_binding.rs:2583
 set_language_list | crates/snipdeck-app/src/settings_binding.rs:2986
 render_import | crates/snipdeck-app/src/settings_binding.rs:2993
 show_hotkeys | crates/snipdeck-app/src/settings_binding.rs:3022
@@ -5580,30 +5732,30 @@ impl std::fmt::Debug for SettingsUi | crates/snipdeck-app/src/settings_binding.r
 fmt | crates/snipdeck-app/src/settings_binding.rs:3373
 impl SettingsUi | crates/snipdeck-app/src/settings_binding.rs:3378
 new | crates/snipdeck-app/src/settings_binding.rs:3381
-open | crates/snipdeck-app/src/settings_binding.rs:3503
-window | crates/snipdeck-app/src/settings_binding.rs:3509
-tests | crates/snipdeck-app/src/settings_binding.rs:3515
-autostart_errors_pick_their_toast | crates/snipdeck-app/src/settings_binding.rs:3517
-a_backup_row_names_its_time_when_it_has_one | crates/snipdeck-app/src/settings_binding.rs:3529
-a_hotkey_change_updates_the_rows_in_place | crates/snipdeck-app/src/settings_binding.rs:3544
-the_refusal_sentences_read_in_english | crates/snipdeck-app/src/settings_binding.rs:3565
-only_the_exact_word_confirms_the_erase | crates/snipdeck-app/src/settings_binding.rs:3587
-the_settings_search_ignores_case_and_wants_every_word | crates/snipdeck-app/src/settings_binding.rs:3605
-a_new_shortcut_replaces_only_its_own_action | crates/snipdeck-app/src/settings_binding.rs:3613
-a_shortcut_another_action_has_is_refused_and_names_that_action | crates/snipdeck-app/src/settings_binding.rs:3622
-text_that_is_not_a_shortcut_is_refused | crates/snipdeck-app/src/settings_binding.rs:3634
-applying_the_hotkeys_removes_the_ones_that_are_off | crates/snipdeck-app/src/settings_binding.rs:3645
-a_reserved_chord_is_refused_with_its_reason_not_as_nonsense | crates/snipdeck-app/src/settings_binding.rs:3663
-a_failed_hotkey_with_a_windows_code_or_an_own_conflict_is_kept_for_its_row | crates/snipdeck-app/src/settings_binding.rs:3680
-two_shortcuts_can_swap_chords_in_one_apply | crates/snipdeck-app/src/settings_binding.rs:3696
-a_shortcut_another_program_owns_is_reported_for_its_action | crates/snipdeck-app/src/settings_binding.rs:3728
-program_names_are_trimmed_lower_cased_and_not_repeated | crates/snipdeck-app/src/settings_binding.rs:3742
-a_program_list_has_a_sane_name_length_and_count | crates/snipdeck-app/src/settings_binding.rs:3762
-sizes_read_in_the_unit_a_person_would_use | crates/snipdeck-app/src/settings_binding.rs:3783
-the_dock_to_choice_maps_to_an_edge_and_back | crates/snipdeck-app/src/settings_binding.rs:3794
-the_trigger_segments_map_to_a_trigger_and_back | crates/snipdeck-app/src/settings_binding.rs:3807
-a_shortcut_splits_into_one_chip_per_key | crates/snipdeck-app/src/settings_binding.rs:3817
-every_language_has_a_name_and_a_tag | crates/snipdeck-app/src/settings_binding.rs:3824
+open | crates/snipdeck-app/src/settings_binding.rs:3507
+window | crates/snipdeck-app/src/settings_binding.rs:3513
+tests | crates/snipdeck-app/src/settings_binding.rs:3519
+autostart_errors_pick_their_toast | crates/snipdeck-app/src/settings_binding.rs:3521
+a_backup_row_names_its_time_when_it_has_one | crates/snipdeck-app/src/settings_binding.rs:3533
+a_hotkey_change_updates_the_rows_in_place | crates/snipdeck-app/src/settings_binding.rs:3548
+the_refusal_sentences_read_in_english | crates/snipdeck-app/src/settings_binding.rs:3569
+only_the_exact_word_confirms_the_erase | crates/snipdeck-app/src/settings_binding.rs:3591
+the_settings_search_ignores_case_and_wants_every_word | crates/snipdeck-app/src/settings_binding.rs:3609
+a_new_shortcut_replaces_only_its_own_action | crates/snipdeck-app/src/settings_binding.rs:3617
+a_shortcut_another_action_has_is_refused_and_names_that_action | crates/snipdeck-app/src/settings_binding.rs:3626
+text_that_is_not_a_shortcut_is_refused | crates/snipdeck-app/src/settings_binding.rs:3638
+applying_the_hotkeys_removes_the_ones_that_are_off | crates/snipdeck-app/src/settings_binding.rs:3649
+a_reserved_chord_is_refused_with_its_reason_not_as_nonsense | crates/snipdeck-app/src/settings_binding.rs:3667
+a_failed_hotkey_with_a_windows_code_or_an_own_conflict_is_kept_for_its_row | crates/snipdeck-app/src/settings_binding.rs:3684
+two_shortcuts_can_swap_chords_in_one_apply | crates/snipdeck-app/src/settings_binding.rs:3701
+a_shortcut_another_program_owns_is_reported_for_its_action | crates/snipdeck-app/src/settings_binding.rs:3734
+program_names_are_trimmed_lower_cased_and_not_repeated | crates/snipdeck-app/src/settings_binding.rs:3748
+a_program_list_has_a_sane_name_length_and_count | crates/snipdeck-app/src/settings_binding.rs:3768
+sizes_read_in_the_unit_a_person_would_use | crates/snipdeck-app/src/settings_binding.rs:3789
+the_dock_to_choice_maps_to_an_edge_and_back | crates/snipdeck-app/src/settings_binding.rs:3800
+the_trigger_segments_map_to_a_trigger_and_back | crates/snipdeck-app/src/settings_binding.rs:3813
+a_shortcut_splits_into_one_chip_per_key | crates/snipdeck-app/src/settings_binding.rs:3823
+every_language_has_a_name_and_a_tag | crates/snipdeck-app/src/settings_binding.rs:3830
 
 ### crates/snipdeck-app/src/settings_store.rs
 
@@ -5690,66 +5842,66 @@ groups | crates/snipdeck-app/src/shortcuts.rs:419
 tests | crates/snipdeck-app/src/shortcuts.rs:430
 fixture | crates/snipdeck-app/src/shortcuts.rs:434
 found | crates/snipdeck-app/src/shortcuts.rs:455
-an_empty_query_lists_every_line_in_catalogue_order | crates/snipdeck-app/src/shortcuts.rs:473
-the_filter_matches_the_action_name_ignoring_case | crates/snipdeck-app/src/shortcuts.rs:480
-every_word_of_the_query_must_match | crates/snipdeck-app/src/shortcuts.rs:488
-the_filter_matches_the_chord_however_it_is_typed | crates/snipdeck-app/src/shortcuts.rs:494
-a_key_is_found_by_its_cap_and_by_what_it_is_called_aloud | crates/snipdeck-app/src/shortcuts.rs:504
-a_single_letter_matches_a_key_or_a_word_start_not_the_middle_of_words | crates/snipdeck-app/src/shortcuts.rs:516
-the_global_hotkeys_follow_the_settings_and_a_hotkey_that_is_off_shows_no_keys | crates/snipdeck-app/src/shortcuts.rs:524
-help_lines | crates/snipdeck-app/src/shortcuts.rs:543
-help_line | crates/snipdeck-app/src/shortcuts.rs:559
-help_shows_the_custom_chord_not_the_default | crates/snipdeck-app/src/shortcuts.rs:572
-help_says_not_set_for_a_hotkey_with_no_chord | crates/snipdeck-app/src/shortcuts.rs:588
-help_shows_the_chord_another_app_holds_and_says_so | crates/snipdeck-app/src/shortcuts.rs:611
-an_old_settings_file_keeps_its_chords_and_help_shows_them | crates/snipdeck-app/src/shortcuts.rs:639
-a_group_with_no_matching_line_is_left_out | crates/snipdeck-app/src/shortcuts.rs:662
-a_query_of_only_a_plus_looks_for_the_plus_key | crates/snipdeck-app/src/shortcuts.rs:676
-the_real_catalogue_is_grouped_by_scope_in_order_and_lists_the_panels_commands_chord | crates/snipdeck-app/src/shortcuts.rs:682
-the_main_window_keys_match_the_commands_that_have_a_shortcut | crates/snipdeck-app/src/shortcuts.rs:699
-header_keys | crates/snipdeck-app/src/shortcuts.rs:773
-every_key_in_the_panels_header_comment_has_a_row_in_the_list | crates/snipdeck-app/src/shortcuts.rs:800
-the_user_guide_lists_every_editor_shortcut | crates/snipdeck-app/src/shortcuts.rs:829
-atoms | crates/snipdeck-app/src/shortcuts.rs:846
-guide_scopes | crates/snipdeck-app/src/shortcuts.rs:860
-listed | crates/snipdeck-app/src/shortcuts.rs:882
-every_phrase_the_list_speaks_is_one_that_gets_translated | crates/snipdeck-app/src/shortcuts.rs:897
-every_shortcut_in_the_guides_keyboard_table_is_in_the_list | crates/snipdeck-app/src/shortcuts.rs:924
-every_shortcut_in_the_list_is_in_the_guides_keyboard_table | crates/snipdeck-app/src/shortcuts.rs:972
+an_empty_query_lists_every_line_in_catalogue_order | crates/snipdeck-app/src/shortcuts.rs:474
+the_filter_matches_the_action_name_ignoring_case | crates/snipdeck-app/src/shortcuts.rs:481
+every_word_of_the_query_must_match | crates/snipdeck-app/src/shortcuts.rs:489
+the_filter_matches_the_chord_however_it_is_typed | crates/snipdeck-app/src/shortcuts.rs:495
+a_key_is_found_by_its_cap_and_by_what_it_is_called_aloud | crates/snipdeck-app/src/shortcuts.rs:505
+a_single_letter_matches_a_key_or_a_word_start_not_the_middle_of_words | crates/snipdeck-app/src/shortcuts.rs:517
+the_global_hotkeys_follow_the_settings_and_a_hotkey_that_is_off_shows_no_keys | crates/snipdeck-app/src/shortcuts.rs:525
+help_lines | crates/snipdeck-app/src/shortcuts.rs:544
+help_line | crates/snipdeck-app/src/shortcuts.rs:560
+help_shows_the_custom_chord_not_the_default | crates/snipdeck-app/src/shortcuts.rs:573
+help_says_not_set_for_a_hotkey_with_no_chord | crates/snipdeck-app/src/shortcuts.rs:589
+help_shows_the_chord_another_app_holds_and_says_so | crates/snipdeck-app/src/shortcuts.rs:612
+an_old_settings_file_keeps_its_chords_and_help_shows_them | crates/snipdeck-app/src/shortcuts.rs:640
+a_group_with_no_matching_line_is_left_out | crates/snipdeck-app/src/shortcuts.rs:663
+a_query_of_only_a_plus_looks_for_the_plus_key | crates/snipdeck-app/src/shortcuts.rs:677
+the_real_catalogue_is_grouped_by_scope_in_order_and_lists_the_panels_commands_chord | crates/snipdeck-app/src/shortcuts.rs:683
+the_main_window_keys_match_the_commands_that_have_a_shortcut | crates/snipdeck-app/src/shortcuts.rs:700
+header_keys | crates/snipdeck-app/src/shortcuts.rs:774
+every_key_in_the_panels_header_comment_has_a_row_in_the_list | crates/snipdeck-app/src/shortcuts.rs:801
+the_user_guide_lists_every_editor_shortcut | crates/snipdeck-app/src/shortcuts.rs:830
+atoms | crates/snipdeck-app/src/shortcuts.rs:847
+guide_scopes | crates/snipdeck-app/src/shortcuts.rs:861
+listed | crates/snipdeck-app/src/shortcuts.rs:883
+every_phrase_the_list_speaks_is_one_that_gets_translated | crates/snipdeck-app/src/shortcuts.rs:898
+every_shortcut_in_the_guides_keyboard_table_is_in_the_list | crates/snipdeck-app/src/shortcuts.rs:925
+every_shortcut_in_the_list_is_in_the_guides_keyboard_table | crates/snipdeck-app/src/shortcuts.rs:973
 
 ### crates/snipdeck-app/src/starter.rs
 
 CARD_KINDS | crates/snipdeck-app/src/starter.rs:14
 StarterWords | crates/snipdeck-app/src/starter.rs:26
-impl StarterWords | crates/snipdeck-app/src/starter.rs:43
-english | crates/snipdeck-app/src/starter.rs:47
-COPY_TITLE | crates/snipdeck-app/src/starter.rs:83
-copy_title | crates/snipdeck-app/src/starter.rs:89
-numbered_name | crates/snipdeck-app/src/starter.rs:104
-ensure_board | crates/snipdeck-app/src/starter.rs:118
-ensure_first_run | crates/snipdeck-app/src/starter.rs:139
-library_is_untouched | crates/snipdeck-app/src/starter.rs:175
-is_getting_started | crates/snipdeck-app/src/starter.rs:197
-make_starter | crates/snipdeck-app/src/starter.rs:205
-add_list | crates/snipdeck-app/src/starter.rs:226
-tests | crates/snipdeck-app/src/starter.rs:261
-english | crates/snipdeck-app/src/starter.rs:267
-german | crates/snipdeck-app/src/starter.rs:272
-now | crates/snipdeck-app/src/starter.rs:285
-names | crates/snipdeck-app/src/starter.rs:289
-a_numbered_name_takes_the_first_free_number | crates/snipdeck-app/src/starter.rs:299
-an_empty_library_gets_one_board_with_one_list_once | crates/snipdeck-app/src/starter.rs:309
-a_first_run_gets_a_getting_started_list_in_front_once | crates/snipdeck-app/src/starter.rs:323
-a_library_with_a_board_gets_no_getting_started_list | crates/snipdeck-app/src/starter.rs:354
-the_getting_started_cards_do_not_count_as_the_users_library | crates/snipdeck-app/src/starter.rs:362
-a_library_with_a_board_is_left_alone | crates/snipdeck-app/src/starter.rs:385
-new_lists_are_numbered_and_go_last | crates/snipdeck-app/src/starter.rs:393
-adding_a_list_without_a_board_makes_the_starter_board | crates/snipdeck-app/src/starter.rs:408
-put_item | crates/snipdeck-app/src/starter.rs:415
-a_first_run_in_another_language_writes_only_those_words | crates/snipdeck-app/src/starter.rs:428
-a_seeded_list_in_another_language_does_not_count_as_the_users_library | crates/snipdeck-app/src/starter.rs:472
-an_edited_or_added_card_in_the_seeded_list_makes_the_library_the_users | crates/snipdeck-app/src/starter.rs:483
-a_copy_is_titled_from_the_format_and_stays_within_the_limit | crates/snipdeck-app/src/starter.rs:502
+impl StarterWords | crates/snipdeck-app/src/starter.rs:50
+english | crates/snipdeck-app/src/starter.rs:54
+COPY_TITLE | crates/snipdeck-app/src/starter.rs:93
+copy_title | crates/snipdeck-app/src/starter.rs:99
+numbered_name | crates/snipdeck-app/src/starter.rs:114
+ensure_board | crates/snipdeck-app/src/starter.rs:128
+ensure_first_run | crates/snipdeck-app/src/starter.rs:149
+library_is_untouched | crates/snipdeck-app/src/starter.rs:185
+is_getting_started | crates/snipdeck-app/src/starter.rs:207
+make_starter | crates/snipdeck-app/src/starter.rs:215
+add_list | crates/snipdeck-app/src/starter.rs:236
+tests | crates/snipdeck-app/src/starter.rs:271
+english | crates/snipdeck-app/src/starter.rs:277
+german | crates/snipdeck-app/src/starter.rs:282
+now | crates/snipdeck-app/src/starter.rs:298
+names | crates/snipdeck-app/src/starter.rs:302
+a_numbered_name_takes_the_first_free_number | crates/snipdeck-app/src/starter.rs:312
+an_empty_library_gets_one_board_with_one_list_once | crates/snipdeck-app/src/starter.rs:322
+a_first_run_gets_a_getting_started_list_in_front_once | crates/snipdeck-app/src/starter.rs:336
+a_library_with_a_board_gets_no_getting_started_list | crates/snipdeck-app/src/starter.rs:367
+the_getting_started_cards_do_not_count_as_the_users_library | crates/snipdeck-app/src/starter.rs:375
+a_library_with_a_board_is_left_alone | crates/snipdeck-app/src/starter.rs:398
+new_lists_are_numbered_and_go_last | crates/snipdeck-app/src/starter.rs:406
+adding_a_list_without_a_board_makes_the_starter_board | crates/snipdeck-app/src/starter.rs:421
+put_item | crates/snipdeck-app/src/starter.rs:428
+a_first_run_in_another_language_writes_only_those_words | crates/snipdeck-app/src/starter.rs:441
+a_seeded_list_in_another_language_does_not_count_as_the_users_library | crates/snipdeck-app/src/starter.rs:485
+an_edited_or_added_card_in_the_seeded_list_makes_the_library_the_users | crates/snipdeck-app/src/starter.rs:496
+a_copy_is_titled_from_the_format_and_stays_within_the_limit | crates/snipdeck-app/src/starter.rs:515
 
 ### crates/snipdeck-app/src/startup.rs
 
@@ -6024,26 +6176,27 @@ every_action_maps_to_a_command | crates/snipdeck-app/src/tips.rs:122
 
 ToastKind | crates/snipdeck-app/src/toast.rs:17
 ShortcutState | crates/snipdeck-app/src/toast.rs:28
-ToastMessage | crates/snipdeck-app/src/toast.rs:42
-impl ToastMessage | crates/snipdeck-app/src/toast.rs:705
-lands_elsewhere | crates/snipdeck-app/src/toast.rs:709
-ITEM_NAME_MAX | crates/snipdeck-app/src/toast.rs:724
-item_name | crates/snipdeck-app/src/toast.rs:729
-hide_placeholders | crates/snipdeck-app/src/toast.rs:752
-Toast | crates/snipdeck-app/src/toast.rs:781
-after_use | crates/snipdeck-app/src/toast.rs:791
-after_error | crates/snipdeck-app/src/toast.rs:838
-tests | crates/snipdeck-app/src/toast.rs:861
-a_toast_quotes_the_title_or_the_first_line_cut_to_a_readable_length | crates/snipdeck-app/src/toast.rs:871
-a_paste_names_the_app | crates/snipdeck-app/src/toast.rs:886
-a_paste_that_could_not_restore_the_clipboard_says_so | crates/snipdeck-app/src/toast.rs:899
-a_plain_copy_is_a_success | crates/snipdeck-app/src/toast.rs:912
-an_excluded_app_says_pasting_is_off | crates/snipdeck-app/src/toast.rs:922
-a_paste_into_an_excluded_app_says_pasting_is_off_too | crates/snipdeck-app/src/toast.rs:937
-an_elevated_target_explains_why_it_was_only_copied | crates/snipdeck-app/src/toast.rs:955
-nothing_focused_and_a_vanished_target_have_their_own_messages | crates/snipdeck-app/src/toast.rs:974
-errors_are_danger_toasts_with_a_specific_cause | crates/snipdeck-app/src/toast.rs:1004
-a_store_failure_is_worded_by_its_cause_when_the_error_names_one | crates/snipdeck-app/src/toast.rs:1020
+NoTemplate | crates/snipdeck-app/src/toast.rs:42
+ToastMessage | crates/snipdeck-app/src/toast.rs:57
+impl ToastMessage | crates/snipdeck-app/src/toast.rs:722
+lands_elsewhere | crates/snipdeck-app/src/toast.rs:726
+ITEM_NAME_MAX | crates/snipdeck-app/src/toast.rs:741
+item_name | crates/snipdeck-app/src/toast.rs:746
+hide_placeholders | crates/snipdeck-app/src/toast.rs:769
+Toast | crates/snipdeck-app/src/toast.rs:798
+after_use | crates/snipdeck-app/src/toast.rs:808
+after_error | crates/snipdeck-app/src/toast.rs:855
+tests | crates/snipdeck-app/src/toast.rs:878
+a_toast_quotes_the_title_or_the_first_line_cut_to_a_readable_length | crates/snipdeck-app/src/toast.rs:888
+a_paste_names_the_app | crates/snipdeck-app/src/toast.rs:903
+a_paste_that_could_not_restore_the_clipboard_says_so | crates/snipdeck-app/src/toast.rs:916
+a_plain_copy_is_a_success | crates/snipdeck-app/src/toast.rs:929
+an_excluded_app_says_pasting_is_off | crates/snipdeck-app/src/toast.rs:939
+a_paste_into_an_excluded_app_says_pasting_is_off_too | crates/snipdeck-app/src/toast.rs:954
+an_elevated_target_explains_why_it_was_only_copied | crates/snipdeck-app/src/toast.rs:972
+nothing_focused_and_a_vanished_target_have_their_own_messages | crates/snipdeck-app/src/toast.rs:991
+errors_are_danger_toasts_with_a_specific_cause | crates/snipdeck-app/src/toast.rs:1021
+a_store_failure_is_worded_by_its_cause_when_the_error_names_one | crates/snipdeck-app/src/toast.rs:1037
 
 ### crates/snipdeck-app/src/toast_binding.rs
 
@@ -6123,45 +6276,47 @@ not_expanded | crates/snipdeck-app/src/typing_worker.rs:271
 suggestion | crates/snipdeck-app/src/typing_worker.rs:280
 event | crates/snipdeck-app/src/typing_worker.rs:292
 run | crates/snipdeck-app/src/typing_worker.rs:335
-accept_hint | crates/snipdeck-app/src/typing_worker.rs:447
-drop_hint | crates/snipdeck-app/src/typing_worker.rs:483
-follow_hint | crates/snipdeck-app/src/typing_worker.rs:494
-tests | crates/snipdeck-app/src/typing_worker.rs:547
-item_id | crates/snipdeck-app/src/typing_worker.rs:554
-matcher | crates/snipdeck-app/src/typing_worker.rs:558
-test_env | crates/snipdeck-app/src/typing_worker.rs:564
-deliver_all | crates/snipdeck-app/src/typing_worker.rs:611
-a_typed_trigger_is_delivered_with_the_password_answer | crates/snipdeck-app/src/typing_worker.rs:637
-a_wake_is_no_key_it_neither_breaks_a_trigger_nor_makes_the_expansion_stale | crates/snipdeck-app/src/typing_worker.rs:649
-typing_while_the_password_check_runs_drops_the_expansion | crates/snipdeck-app/src/typing_worker.rs:662
-keys_queued_behind_the_last_character_drop_the_expansion | crates/snipdeck-app/src/typing_worker.rs:676
-a_key_after_the_fire_makes_it_stale_before_the_backspaces | crates/snipdeck-app/src/typing_worker.rs:685
-the_same_trigger_twice_needs_a_boundary_between | crates/snipdeck-app/src/typing_worker.rs:697
-an_expansion_that_did_not_go_out_leaves_the_boundary_of_the_typed_code | crates/snipdeck-app/src/typing_worker.rs:715
-backspace_and_reset_edit_what_was_typed | crates/snipdeck-app/src/typing_worker.rs:735
-a_backspace_straight_after_a_fire_asks_to_undo_it_once | crates/snipdeck-app/src/typing_worker.rs:751
-debug_shows_no_typed_text | crates/snipdeck-app/src/typing_worker.rs:779
-hint_run_with | crates/snipdeck-app/src/typing_worker.rs:789
-hint_run | crates/snipdeck-app/src/typing_worker.rs:853
-candidate | crates/snipdeck-app/src/typing_worker.rs:857
-chars | crates/snipdeck-app/src/typing_worker.rs:866
-two_characters_of_a_trigger_show_one_hint_and_tab_hands_it_over | crates/snipdeck-app/src/typing_worker.rs:871
-other_keys_take_the_hint_down_and_a_tab_without_one_is_passed_on | crates/snipdeck-app/src/typing_worker.rs:893
-a_password_box_gets_no_hint_and_no_accept | crates/snipdeck-app/src/typing_worker.rs:918
-titles_and_one_character_make_no_hint | crates/snipdeck-app/src/typing_worker.rs:926
-the_worker_never_arms_the_flag_it_only_takes_it_down | crates/snipdeck-app/src/typing_worker.rs:933
-a_tab_swallowed_just_before_the_hint_went_down_is_given_back | crates/snipdeck-app/src/typing_worker.rs:980
-the_password_check_runs_again_at_tab_time | crates/snipdeck-app/src/typing_worker.rs:993
-an_accepted_hint_remembers_the_window_it_was_shown_in | crates/snipdeck-app/src/typing_worker.rs:1005
-a_shown_hint_comes_down_after_some_idle_time | crates/snipdeck-app/src/typing_worker.rs:1038
-a_hint_that_is_old_when_a_late_hide_arrives_is_told_apart_by_its_number | crates/snipdeck-app/src/typing_worker.rs:1072
-keys_the_hook_could_not_send_do_not_keep_later_triggers_stale_forever | crates/snipdeck-app/src/typing_worker.rs:1103
-a_tab_swallowed_for_another_hint_than_the_held_one_is_given_back | crates/snipdeck-app/src/typing_worker.rs:1140
-the_idle_drop_hides_the_hint_but_keeps_the_trigger_being_typed | crates/snipdeck-app/src/typing_worker.rs:1187
-a_late_not_expanded_keeps_the_trigger_typed_since | crates/snipdeck-app/src/typing_worker.rs:1232
-a_not_expanded_after_a_reset_changes_nothing | crates/snipdeck-app/src/typing_worker.rs:1254
-a_tab_that_went_back_to_the_app_is_a_boundary_not_an_insertion | crates/snipdeck-app/src/typing_worker.rs:1273
-hint_numbers_carry_the_workers_generation | crates/snipdeck-app/src/typing_worker.rs:1306
+accept_hint | crates/snipdeck-app/src/typing_worker.rs:454
+drop_hint | crates/snipdeck-app/src/typing_worker.rs:497
+follow_hint | crates/snipdeck-app/src/typing_worker.rs:508
+tests | crates/snipdeck-app/src/typing_worker.rs:561
+item_id | crates/snipdeck-app/src/typing_worker.rs:568
+matcher | crates/snipdeck-app/src/typing_worker.rs:572
+test_env | crates/snipdeck-app/src/typing_worker.rs:578
+deliver_all | crates/snipdeck-app/src/typing_worker.rs:625
+a_typed_trigger_is_delivered_with_the_password_answer | crates/snipdeck-app/src/typing_worker.rs:651
+a_wake_is_no_key_it_neither_breaks_a_trigger_nor_makes_the_expansion_stale | crates/snipdeck-app/src/typing_worker.rs:663
+typing_while_the_password_check_runs_drops_the_expansion | crates/snipdeck-app/src/typing_worker.rs:676
+keys_queued_behind_the_last_character_drop_the_expansion | crates/snipdeck-app/src/typing_worker.rs:690
+a_key_after_the_fire_makes_it_stale_before_the_backspaces | crates/snipdeck-app/src/typing_worker.rs:699
+the_same_trigger_twice_needs_a_boundary_between | crates/snipdeck-app/src/typing_worker.rs:711
+an_expansion_that_did_not_go_out_leaves_the_boundary_of_the_typed_code | crates/snipdeck-app/src/typing_worker.rs:729
+backspace_and_reset_edit_what_was_typed | crates/snipdeck-app/src/typing_worker.rs:749
+a_backspace_straight_after_a_fire_asks_to_undo_it_once | crates/snipdeck-app/src/typing_worker.rs:765
+debug_shows_no_typed_text | crates/snipdeck-app/src/typing_worker.rs:793
+hint_run_with | crates/snipdeck-app/src/typing_worker.rs:803
+hint_run | crates/snipdeck-app/src/typing_worker.rs:867
+candidate | crates/snipdeck-app/src/typing_worker.rs:871
+chars | crates/snipdeck-app/src/typing_worker.rs:880
+two_characters_of_a_trigger_show_one_hint_and_tab_hands_it_over | crates/snipdeck-app/src/typing_worker.rs:885
+other_keys_take_the_hint_down_and_a_tab_without_one_is_passed_on | crates/snipdeck-app/src/typing_worker.rs:907
+a_password_box_gets_no_hint_and_no_accept | crates/snipdeck-app/src/typing_worker.rs:932
+titles_and_one_character_make_no_hint | crates/snipdeck-app/src/typing_worker.rs:940
+the_worker_never_arms_the_flag_it_only_takes_it_down | crates/snipdeck-app/src/typing_worker.rs:947
+a_tab_swallowed_just_before_the_hint_went_down_is_given_back | crates/snipdeck-app/src/typing_worker.rs:994
+the_password_check_runs_again_at_tab_time | crates/snipdeck-app/src/typing_worker.rs:1007
+an_accepted_hint_remembers_the_window_it_was_shown_in | crates/snipdeck-app/src/typing_worker.rs:1019
+a_shown_hint_comes_down_after_some_idle_time | crates/snipdeck-app/src/typing_worker.rs:1059
+a_hint_that_is_old_when_a_late_hide_arrives_is_told_apart_by_its_number | crates/snipdeck-app/src/typing_worker.rs:1093
+keys_the_hook_could_not_send_do_not_keep_later_triggers_stale_forever | crates/snipdeck-app/src/typing_worker.rs:1124
+a_swallowed_tab_is_not_given_to_a_window_that_came_to_the_front_since | crates/snipdeck-app/src/typing_worker.rs:1161
+a_tab_whose_hint_is_gone_goes_only_to_the_window_it_was_typed_in | crates/snipdeck-app/src/typing_worker.rs:1200
+a_tab_swallowed_for_another_hint_than_the_held_one_is_given_back | crates/snipdeck-app/src/typing_worker.rs:1216
+the_idle_drop_hides_the_hint_but_keeps_the_trigger_being_typed | crates/snipdeck-app/src/typing_worker.rs:1263
+a_late_not_expanded_keeps_the_trigger_typed_since | crates/snipdeck-app/src/typing_worker.rs:1308
+a_not_expanded_after_a_reset_changes_nothing | crates/snipdeck-app/src/typing_worker.rs:1330
+a_tab_that_went_back_to_the_app_is_a_boundary_not_an_insertion | crates/snipdeck-app/src/typing_worker.rs:1349
+hint_numbers_carry_the_workers_generation | crates/snipdeck-app/src/typing_worker.rs:1382
 
 ### crates/snipdeck-app/src/ui_thread.rs
 
@@ -6177,35 +6332,45 @@ an_answer_from_a_worker_runs_on_the_ui_thread_in_the_event_loop | crates/snipdec
 ### crates/snipdeck-app/src/unlock_binding.rs
 
 slint_problem | crates/snipdeck-app/src/unlock_binding.rs:32
-refresh_hello | crates/snipdeck-app/src/unlock_binding.rs:53
-run_step | crates/snipdeck-app/src/unlock_binding.rs:81
-seal_open_key | crates/snipdeck-app/src/unlock_binding.rs:113
-UnlockCore | crates/snipdeck-app/src/unlock_binding.rs:123
-UnlockBinding | crates/snipdeck-app/src/unlock_binding.rs:133
-impl std::fmt::Debug for UnlockBinding<C, K, T> | crates/snipdeck-app/src/unlock_binding.rs:137
-fmt | crates/snipdeck-app/src/unlock_binding.rs:138
-impl UnlockBinding<C, K, T> | crates/snipdeck-app/src/unlock_binding.rs:143
-redraw | crates/snipdeck-app/src/unlock_binding.rs:151
-prepare | crates/snipdeck-app/src/unlock_binding.rs:157
-impl Controller<Store, C, K, T> | crates/snipdeck-app/src/unlock_binding.rs:192
-bind_unlock | crates/snipdeck-app/src/unlock_binding.rs:199
-impl UnlockCore<C, K, T> | crates/snipdeck-app/src/unlock_binding.rs:244
-submitted | crates/snipdeck-app/src/unlock_binding.rs:250
-finished | crates/snipdeck-app/src/unlock_binding.rs:276
-seal_after_unlock | crates/snipdeck-app/src/unlock_binding.rs:312
-hello_requested | crates/snipdeck-app/src/unlock_binding.rs:318
-opened | crates/snipdeck-app/src/unlock_binding.rs:362
-refused | crates/snipdeck-app/src/unlock_binding.rs:367
-cancelled | crates/snipdeck-app/src/unlock_binding.rs:372
-close_if_not_wanted | crates/snipdeck-app/src/unlock_binding.rs:380
-request_open | crates/snipdeck-app/src/unlock_binding.rs:401
-UnlockUi | crates/snipdeck-app/src/unlock_binding.rs:410
-impl std::fmt::Debug for UnlockUi | crates/snipdeck-app/src/unlock_binding.rs:415
-fmt | crates/snipdeck-app/src/unlock_binding.rs:416
-impl UnlockUi | crates/snipdeck-app/src/unlock_binding.rs:421
-new | crates/snipdeck-app/src/unlock_binding.rs:423
-open | crates/snipdeck-app/src/unlock_binding.rs:484
-window | crates/snipdeck-app/src/unlock_binding.rs:490
+refresh_hello | crates/snipdeck-app/src/unlock_binding.rs:54
+run_step | crates/snipdeck-app/src/unlock_binding.rs:82
+seal_open_key | crates/snipdeck-app/src/unlock_binding.rs:114
+UnlockCore | crates/snipdeck-app/src/unlock_binding.rs:124
+UnlockBinding | crates/snipdeck-app/src/unlock_binding.rs:134
+impl std::fmt::Debug for UnlockBinding<C, K, T> | crates/snipdeck-app/src/unlock_binding.rs:138
+fmt | crates/snipdeck-app/src/unlock_binding.rs:139
+impl UnlockBinding<C, K, T> | crates/snipdeck-app/src/unlock_binding.rs:144
+redraw | crates/snipdeck-app/src/unlock_binding.rs:152
+prepare | crates/snipdeck-app/src/unlock_binding.rs:158
+impl Controller<Store, C, K, T> | crates/snipdeck-app/src/unlock_binding.rs:193
+bind_unlock | crates/snipdeck-app/src/unlock_binding.rs:200
+impl UnlockCore<C, K, T> | crates/snipdeck-app/src/unlock_binding.rs:245
+submitted | crates/snipdeck-app/src/unlock_binding.rs:251
+finished | crates/snipdeck-app/src/unlock_binding.rs:277
+seal_after_unlock | crates/snipdeck-app/src/unlock_binding.rs:313
+hello_requested | crates/snipdeck-app/src/unlock_binding.rs:319
+opened | crates/snipdeck-app/src/unlock_binding.rs:363
+refused | crates/snipdeck-app/src/unlock_binding.rs:368
+cancelled | crates/snipdeck-app/src/unlock_binding.rs:373
+close_if_not_wanted | crates/snipdeck-app/src/unlock_binding.rs:381
+request_open | crates/snipdeck-app/src/unlock_binding.rs:402
+UnlockUi | crates/snipdeck-app/src/unlock_binding.rs:411
+impl std::fmt::Debug for UnlockUi | crates/snipdeck-app/src/unlock_binding.rs:416
+fmt | crates/snipdeck-app/src/unlock_binding.rs:417
+impl UnlockUi | crates/snipdeck-app/src/unlock_binding.rs:422
+new | crates/snipdeck-app/src/unlock_binding.rs:424
+open | crates/snipdeck-app/src/unlock_binding.rs:485
+window | crates/snipdeck-app/src/unlock_binding.rs:491
+
+### crates/snipdeck-app/src/updating.rs
+
+run_beside | crates/snipdeck-app/src/updating.rs:27
+window | crates/snipdeck-app/src/updating.rs:72
+show_while | crates/snipdeck-app/src/updating.rs:103
+tests | crates/snipdeck-app/src/updating.rs:136
+the_work_runs_on_another_thread_while_the_pump_waits_for_it | crates/snipdeck-app/src/updating.rs:142
+a_panic_in_the_work_still_wakes_the_pump_and_is_passed_on | crates/snipdeck-app/src/updating.rs:154
+the_result_is_waited_for_when_the_pump_gives_up_early | crates/snipdeck-app/src/updating.rs:168
 
 ### crates/snipdeck-app/src/usecase.rs
 
@@ -6234,65 +6399,68 @@ begin_use | crates/snipdeck-app/src/usecase.rs:297
 begin_use_watched | crates/snipdeck-app/src/usecase.rs:317
 inserted_chars | crates/snipdeck-app/src/usecase.rs:378
 finish | crates/snipdeck-app/src/usecase.rs:401
-paste_in_pieces | crates/snipdeck-app/src/usecase.rs:444
-key_events | crates/snipdeck-app/src/usecase.rs:548
-template_source | crates/snipdeck-app/src/usecase.rs:562
-item_text | crates/snipdeck-app/src/usecase.rs:589
-item_png | crates/snipdeck-app/src/usecase.rs:602
-trashed_png | crates/snipdeck-app/src/usecase.rs:618
-text_of | crates/snipdeck-app/src/usecase.rs:629
-Built | crates/snipdeck-app/src/usecase.rs:643
-build_payload | crates/snipdeck-app/src/usecase.rs:645
-render_template | crates/snipdeck-app/src/usecase.rs:729
-template_locale | crates/snipdeck-app/src/usecase.rs:778
-template_formats | crates/snipdeck-app/src/usecase.rs:789
-parse_template | crates/snipdeck-app/src/usecase.rs:803
-StoreSnippets | crates/snipdeck-app/src/usecase.rs:814
-impl StoreSnippets<'a, S> | crates/snipdeck-app/src/usecase.rs:819
-new | crates/snipdeck-app/src/usecase.rs:822
-text_of_item | crates/snipdeck-app/src/usecase.rs:829
-impl SnippetSource for StoreSnippets<'_, S> | crates/snipdeck-app/src/usecase.rs:844
-snippet | crates/snipdeck-app/src/usecase.rs:845
-tests | crates/snipdeck-app/src/usecase.rs:871
-at | crates/snipdeck-app/src/usecase.rs:881
-chars_of | crates/snipdeck-app/src/usecase.rs:1007
-an_expansion_longer_than_the_backspace_limit_cannot_be_taken_back | crates/snipdeck-app/src/usecase.rs:1017
-an_expansion_with_a_multi_code_point_character_cannot_be_taken_back | crates/snipdeck-app/src/usecase.rs:1027
-a_paste_goes_through_the_pipeline_and_counts_one_use | crates/snipdeck-app/src/usecase.rs:1041
-add_html | crates/snipdeck-app/src/usecase.rs:1054
-an_always_plain_item_pastes_text_only_but_a_copy_keeps_its_formats | crates/snipdeck-app/src/usecase.rs:1068
-an_explicit_plain_paste_drops_the_formats_of_an_ordinary_item | crates/snipdeck-app/src/usecase.rs:1081
-a_copy_leaves_the_text_on_the_clipboard | crates/snipdeck-app/src/usecase.rs:1094
-a_paste_that_happened_is_a_success_even_when_the_count_cannot_be_saved | crates/snipdeck-app/src/usecase.rs:1211
-a_failed_clipboard_is_an_error_and_does_not_count_a_use | crates/snipdeck-app/src/usecase.rs:1242
-sensitive_items_are_written_private | crates/snipdeck-app/src/usecase.rs:1252
-a_template_is_rendered_with_the_answers | crates/snipdeck-app/src/usecase.rs:1261
-the_date_format_setting_writes_a_bare_placeholder_and_an_explicit_format_wins | crates/snipdeck-app/src/usecase.rs:1277
-the_formats_come_from_the_settings | crates/snipdeck-app/src/usecase.rs:1307
-texts_written | crates/snipdeck-app/src/usecase.rs:1326
-paste_as_upper_is_plain_with_caret_at_end | crates/snipdeck-app/src/usecase.rs:1335
-paste_as_on_a_sensitive_item_still_goes_out_private | crates/snipdeck-app/src/usecase.rs:1379
-a_paste_as_on_a_picture_is_refused_not_pasted | crates/snipdeck-app/src/usecase.rs:1393
-uuids_in_a_template_come_from_the_request_and_differ_per_occurrence | crates/snipdeck-app/src/usecase.rs:1410
-a_template_with_a_cursor_pastes_then_moves_the_caret_back | crates/snipdeck-app/src/usecase.rs:1441
-edit_keys | crates/snipdeck-app/src/usecase.rs:1467
-paste_keys | crates/snipdeck-app/src/usecase.rs:1478
-written_text | crates/snipdeck-app/src/usecase.rs:1487
-key_stops_paste_the_text_in_pieces_with_the_keys_between | crates/snipdeck-app/src/usecase.rs:1499
-another_window_in_front_after_the_first_piece_gets_no_key_and_no_text | crates/snipdeck-app/src/usecase.rs:1516
-another_window_in_front_before_a_later_key_stops_there | crates/snipdeck-app/src/usecase.rs:1536
-the_rest_of_a_sensitive_template_is_copied_as_private | crates/snipdeck-app/src/usecase.rs:1553
-a_template_that_starts_with_a_key_asks_before_that_key | crates/snipdeck-app/src/usecase.rs:1564
-the_caret_keys_of_a_cursor_stay_out_of_another_window | crates/snipdeck-app/src/usecase.rs:1579
-a_template_whose_window_stays_in_front_goes_out_whole | crates/snipdeck-app/src/usecase.rs:1589
-a_template_that_starts_with_a_key_erases_the_trigger_before_it | crates/snipdeck-app/src/usecase.rs:1600
-a_copy_keeps_the_text_whole_and_presses_no_key | crates/snipdeck-app/src/usecase.rs:1611
-a_failed_key_press_leaves_the_text_copied_for_the_user | crates/snipdeck-app/src/usecase.rs:1628
-nested_snippets_resolve_by_title_or_trigger_and_refuse_what_is_unsafe | crates/snipdeck-app/src/usecase.rs:1644
-clipboard_history_positions_and_the_selection_reach_the_render | crates/snipdeck-app/src/usecase.rs:1686
-a_template_without_its_answers_asks_for_them_and_changes_nothing | crates/snipdeck-app/src/usecase.rs:1702
-every_prompt_kind_opens_the_form_until_it_is_answered | crates/snipdeck-app/src/usecase.rs:1722
-plain_items_have_no_template_source | crates/snipdeck-app/src/usecase.rs:1747
+paste_in_pieces | crates/snipdeck-app/src/usecase.rs:446
+key_events | crates/snipdeck-app/src/usecase.rs:558
+template_source | crates/snipdeck-app/src/usecase.rs:572
+item_text | crates/snipdeck-app/src/usecase.rs:599
+item_png | crates/snipdeck-app/src/usecase.rs:612
+trashed_png | crates/snipdeck-app/src/usecase.rs:628
+text_of | crates/snipdeck-app/src/usecase.rs:639
+Built | crates/snipdeck-app/src/usecase.rs:653
+build_payload | crates/snipdeck-app/src/usecase.rs:655
+render_template | crates/snipdeck-app/src/usecase.rs:739
+template_locale | crates/snipdeck-app/src/usecase.rs:789
+template_formats | crates/snipdeck-app/src/usecase.rs:806
+parse_template | crates/snipdeck-app/src/usecase.rs:820
+StoreSnippets | crates/snipdeck-app/src/usecase.rs:831
+impl StoreSnippets<'a, S> | crates/snipdeck-app/src/usecase.rs:836
+new | crates/snipdeck-app/src/usecase.rs:839
+text_of_item | crates/snipdeck-app/src/usecase.rs:846
+impl SnippetSource for StoreSnippets<'_, S> | crates/snipdeck-app/src/usecase.rs:861
+snippet | crates/snipdeck-app/src/usecase.rs:862
+tests | crates/snipdeck-app/src/usecase.rs:888
+at | crates/snipdeck-app/src/usecase.rs:898
+chars_of | crates/snipdeck-app/src/usecase.rs:1024
+an_expansion_longer_than_the_backspace_limit_cannot_be_taken_back | crates/snipdeck-app/src/usecase.rs:1034
+an_expansion_with_a_multi_code_point_character_cannot_be_taken_back | crates/snipdeck-app/src/usecase.rs:1044
+a_paste_goes_through_the_pipeline_and_counts_one_use | crates/snipdeck-app/src/usecase.rs:1058
+add_html | crates/snipdeck-app/src/usecase.rs:1071
+an_always_plain_item_pastes_text_only_but_a_copy_keeps_its_formats | crates/snipdeck-app/src/usecase.rs:1085
+an_explicit_plain_paste_drops_the_formats_of_an_ordinary_item | crates/snipdeck-app/src/usecase.rs:1098
+a_copy_leaves_the_text_on_the_clipboard | crates/snipdeck-app/src/usecase.rs:1111
+a_paste_that_happened_is_a_success_even_when_the_count_cannot_be_saved | crates/snipdeck-app/src/usecase.rs:1228
+a_failed_clipboard_is_an_error_and_does_not_count_a_use | crates/snipdeck-app/src/usecase.rs:1259
+sensitive_items_are_written_private | crates/snipdeck-app/src/usecase.rs:1269
+a_template_is_rendered_with_the_answers | crates/snipdeck-app/src/usecase.rs:1278
+the_date_format_setting_writes_a_bare_placeholder_and_an_explicit_format_wins | crates/snipdeck-app/src/usecase.rs:1294
+the_formats_come_from_the_settings | crates/snipdeck-app/src/usecase.rs:1324
+texts_written | crates/snipdeck-app/src/usecase.rs:1343
+paste_as_upper_is_plain_with_caret_at_end | crates/snipdeck-app/src/usecase.rs:1352
+paste_as_on_a_sensitive_item_still_goes_out_private | crates/snipdeck-app/src/usecase.rs:1396
+a_paste_as_on_a_picture_is_refused_not_pasted | crates/snipdeck-app/src/usecase.rs:1410
+uuids_in_a_template_come_from_the_request_and_differ_per_occurrence | crates/snipdeck-app/src/usecase.rs:1427
+a_template_with_a_cursor_pastes_then_moves_the_caret_back | crates/snipdeck-app/src/usecase.rs:1458
+edit_keys | crates/snipdeck-app/src/usecase.rs:1484
+paste_keys | crates/snipdeck-app/src/usecase.rs:1495
+written_text | crates/snipdeck-app/src/usecase.rs:1504
+key_stops_paste_the_text_in_pieces_with_the_keys_between | crates/snipdeck-app/src/usecase.rs:1516
+another_window_in_front_after_the_first_piece_gets_no_key_and_no_text | crates/snipdeck-app/src/usecase.rs:1533
+another_window_in_front_before_a_later_key_stops_there | crates/snipdeck-app/src/usecase.rs:1553
+the_rest_of_a_sensitive_template_is_copied_as_private | crates/snipdeck-app/src/usecase.rs:1570
+a_template_that_starts_with_a_key_asks_before_that_key | crates/snipdeck-app/src/usecase.rs:1581
+the_caret_keys_of_a_cursor_stay_out_of_another_window | crates/snipdeck-app/src/usecase.rs:1596
+a_template_whose_window_stays_in_front_goes_out_whole | crates/snipdeck-app/src/usecase.rs:1606
+a_template_that_starts_with_a_key_erases_the_trigger_before_it | crates/snipdeck-app/src/usecase.rs:1617
+bare | crates/snipdeck-app/src/usecase.rs:1628
+held_ctrl_and_shift_are_let_go_before_the_keys_of_a_template | crates/snipdeck-app/src/usecase.rs:1643
+a_held_alt_is_waited_for_before_the_window_in_front_is_asked | crates/snipdeck-app/src/usecase.rs:1666
+a_copy_keeps_the_text_whole_and_presses_no_key | crates/snipdeck-app/src/usecase.rs:1691
+a_failed_key_press_leaves_the_text_copied_for_the_user | crates/snipdeck-app/src/usecase.rs:1708
+nested_snippets_resolve_by_title_or_trigger_and_refuse_what_is_unsafe | crates/snipdeck-app/src/usecase.rs:1724
+clipboard_history_positions_and_the_selection_reach_the_render | crates/snipdeck-app/src/usecase.rs:1766
+a_template_without_its_answers_asks_for_them_and_changes_nothing | crates/snipdeck-app/src/usecase.rs:1782
+every_prompt_kind_opens_the_form_until_it_is_answered | crates/snipdeck-app/src/usecase.rs:1802
+plain_items_have_no_template_source | crates/snipdeck-app/src/usecase.rs:1827
 
 ### crates/snipdeck-app/src/window_kind.rs
 
@@ -6315,56 +6483,56 @@ tray_labels | crates/snipdeck-app/src/wording.rs:80
 TRAY_NAME | crates/snipdeck-app/src/wording.rs:102
 tray_words | crates/snipdeck-app/src/wording.rs:107
 tray_chords | crates/snipdeck-app/src/wording.rs:119
-explorer_labels | crates/snipdeck-app/src/wording.rs:131
-item_label_name | crates/snipdeck-app/src/wording.rs:145
-list_icon_name | crates/snipdeck-app/src/wording.rs:157
-starter_words | crates/snipdeck-app/src/wording.rs:169
-key_words | crates/snipdeck-app/src/wording.rs:193
-left_out_code | crates/snipdeck-app/src/wording.rs:219
-import_warning_text | crates/snipdeck-app/src/wording.rs:239
-note_text | crates/snipdeck-app/src/wording.rs:273
-entry_label | crates/snipdeck-app/src/wording.rs:345
-numbered_label | crates/snipdeck-app/src/wording.rs:360
-toast_text | crates/snipdeck-app/src/wording.rs:372
-LANGUAGE_NAMES | crates/snipdeck-app/src/wording.rs:692
-LANGUAGE_TAGS | crates/snipdeck-app/src/wording.rs:703
-action_word | crates/snipdeck-app/src/wording.rs:706
-undo_tip | crates/snipdeck-app/src/wording.rs:713
-redo_tip | crates/snipdeck-app/src/wording.rs:724
-toast_edit_label | crates/snipdeck-app/src/wording.rs:735
-import_problem_text | crates/snipdeck-app/src/wording.rs:750
-history_source_name | crates/snipdeck-app/src/wording.rs:782
-toast_button_text | crates/snipdeck-app/src/wording.rs:789
-use_label_text | crates/snipdeck-app/src/wording.rs:815
-paste_stack_idle_text | crates/snipdeck-app/src/wording.rs:829
-app_menu_text | crates/snipdeck-app/src/wording.rs:836
-app_menu_shortcut | crates/snipdeck-app/src/wording.rs:881
-item_menu_shortcut | crates/snipdeck-app/src/wording.rs:894
-item_menu_label | crates/snipdeck-app/src/wording.rs:924
-PaletteChoice | crates/snipdeck-app/src/wording.rs:960
-palette_choice | crates/snipdeck-app/src/wording.rs:973
-GridWords | crates/snipdeck-app/src/wording.rs:993
-with_decimal_mark | crates/snipdeck-app/src/wording.rs:1006
-palette_grid_words | crates/snipdeck-app/src/wording.rs:1020
-transform_name | crates/snipdeck-app/src/wording.rs:1078
-symbol_menu_entry | crates/snipdeck-app/src/wording.rs:1105
-board_menu_text | crates/snipdeck-app/src/wording.rs:1150
-int | crates/snipdeck-app/src/wording.rs:1168
-name_error_text | crates/snipdeck-app/src/wording.rs:1174
-tag_rename_error_text | crates/snipdeck-app/src/wording.rs:1192
-delete_hint_text | crates/snipdeck-app/src/wording.rs:1207
-size_text | crates/snipdeck-app/src/wording.rs:1223
-attachment_name_text | crates/snipdeck-app/src/wording.rs:1243
-attachment_detail_text | crates/snipdeck-app/src/wording.rs:1259
-is_plain_name | crates/snipdeck-app/src/wording.rs:1278
-template_problem_text | crates/snipdeck-app/src/wording.rs:1288
-code | crates/snipdeck-app/src/wording.rs:1293
-duplicate_text | crates/snipdeck-app/src/wording.rs:1397
-template_help_rules | crates/snipdeck-app/src/wording.rs:1410
-editor_problem_text | crates/snipdeck-app/src/wording.rs:1434
-tests | crates/snipdeck-app/src/wording.rs:1485
-a_ratio_takes_the_languages_decimal_mark | crates/snipdeck-app/src/wording.rs:1489
-a_sample_that_is_not_a_number_leaves_the_point | crates/snipdeck-app/src/wording.rs:1496
+explorer_labels | crates/snipdeck-app/src/wording.rs:130
+item_label_name | crates/snipdeck-app/src/wording.rs:144
+list_icon_name | crates/snipdeck-app/src/wording.rs:156
+starter_words | crates/snipdeck-app/src/wording.rs:168
+key_words | crates/snipdeck-app/src/wording.rs:195
+left_out_code | crates/snipdeck-app/src/wording.rs:221
+import_warning_text | crates/snipdeck-app/src/wording.rs:241
+note_text | crates/snipdeck-app/src/wording.rs:276
+entry_label | crates/snipdeck-app/src/wording.rs:358
+numbered_label | crates/snipdeck-app/src/wording.rs:373
+toast_text | crates/snipdeck-app/src/wording.rs:385
+LANGUAGE_NAMES | crates/snipdeck-app/src/wording.rs:712
+LANGUAGE_TAGS | crates/snipdeck-app/src/wording.rs:723
+action_word | crates/snipdeck-app/src/wording.rs:726
+undo_tip | crates/snipdeck-app/src/wording.rs:733
+redo_tip | crates/snipdeck-app/src/wording.rs:744
+toast_edit_label | crates/snipdeck-app/src/wording.rs:755
+import_problem_text | crates/snipdeck-app/src/wording.rs:770
+history_source_name | crates/snipdeck-app/src/wording.rs:802
+toast_button_text | crates/snipdeck-app/src/wording.rs:809
+use_label_text | crates/snipdeck-app/src/wording.rs:835
+paste_stack_idle_text | crates/snipdeck-app/src/wording.rs:849
+app_menu_text | crates/snipdeck-app/src/wording.rs:856
+app_menu_shortcut | crates/snipdeck-app/src/wording.rs:901
+item_menu_shortcut | crates/snipdeck-app/src/wording.rs:914
+item_menu_label | crates/snipdeck-app/src/wording.rs:944
+PaletteChoice | crates/snipdeck-app/src/wording.rs:980
+palette_choice | crates/snipdeck-app/src/wording.rs:993
+GridWords | crates/snipdeck-app/src/wording.rs:1013
+with_decimal_mark | crates/snipdeck-app/src/wording.rs:1026
+palette_grid_words | crates/snipdeck-app/src/wording.rs:1040
+transform_name | crates/snipdeck-app/src/wording.rs:1098
+symbol_menu_entry | crates/snipdeck-app/src/wording.rs:1125
+board_menu_text | crates/snipdeck-app/src/wording.rs:1170
+int | crates/snipdeck-app/src/wording.rs:1188
+name_error_text | crates/snipdeck-app/src/wording.rs:1194
+tag_rename_error_text | crates/snipdeck-app/src/wording.rs:1212
+delete_hint_text | crates/snipdeck-app/src/wording.rs:1227
+size_text | crates/snipdeck-app/src/wording.rs:1243
+attachment_name_text | crates/snipdeck-app/src/wording.rs:1263
+attachment_detail_text | crates/snipdeck-app/src/wording.rs:1279
+is_plain_name | crates/snipdeck-app/src/wording.rs:1298
+template_problem_text | crates/snipdeck-app/src/wording.rs:1308
+code | crates/snipdeck-app/src/wording.rs:1313
+duplicate_text | crates/snipdeck-app/src/wording.rs:1417
+template_help_rules | crates/snipdeck-app/src/wording.rs:1430
+editor_problem_text | crates/snipdeck-app/src/wording.rs:1454
+tests | crates/snipdeck-app/src/wording.rs:1505
+a_ratio_takes_the_languages_decimal_mark | crates/snipdeck-app/src/wording.rs:1509
+a_sample_that_is_not_a_number_leaves_the_point | crates/snipdeck-app/src/wording.rs:1516
 
 ### crates/snipdeck-colour/src/code.rs
 
@@ -6637,12 +6805,14 @@ new_board_is_fresh | crates/snipdeck-core/src/board.rs:41
 ### crates/snipdeck-core/src/card_title.rs
 
 GREETINGS | crates/snipdeck-core/src/card_title.rs:5
-is_greeting | crates/snipdeck-core/src/card_title.rs:17
-title_line_index | crates/snipdeck-core/src/card_title.rs:37
-tests | crates/snipdeck-core/src/card_title.rs:52
-a_greeting_is_skipped | crates/snipdeck-core/src/card_title.rs:56
-other_text_is_the_title | crates/snipdeck-core/src/card_title.rs:63
-only_greetings_fall_back_to_the_first_line | crates/snipdeck-core/src/card_title.rs:77
+without_placeholders | crates/snipdeck-core/src/card_title.rs:17
+is_greeting | crates/snipdeck-core/src/card_title.rs:34
+title_line_index | crates/snipdeck-core/src/card_title.rs:55
+tests | crates/snipdeck-core/src/card_title.rs:70
+a_greeting_is_skipped | crates/snipdeck-core/src/card_title.rs:74
+a_greeting_with_a_blank_in_it_is_skipped | crates/snipdeck-core/src/card_title.rs:81
+other_text_is_the_title | crates/snipdeck-core/src/card_title.rs:96
+only_greetings_fall_back_to_the_first_line | crates/snipdeck-core/src/card_title.rs:110
 
 ### crates/snipdeck-core/src/content.rs
 
@@ -7028,162 +7198,202 @@ a_parent_that_is_gone_is_ignored_and_a_stored_cycle_does_not_loop | crates/snipd
 
 ### crates/snipdeck-core/src/template.rs
 
-calc | crates/snipdeck-core/src/template.rs:108
-locale | crates/snipdeck-core/src/template.rs:109
-transform | crates/snipdeck-core/src/template.rs:110
-findings | crates/snipdeck-core/src/template.rs:117
-moment_formats | crates/snipdeck-core/src/template.rs:119
-tests | crates/snipdeck-core/src/template.rs:121
-HELP_FORMAT_WORD | crates/snipdeck-core/src/template.rs:124
-MAX_RENDERED_BYTES | crates/snipdeck-core/src/template.rs:132
-MAX_PROMPTS | crates/snipdeck-core/src/template.rs:137
-MAX_OFFSETS | crates/snipdeck-core/src/template.rs:140
-MAX_SNIPPET_DEPTH | crates/snipdeck-core/src/template.rs:143
-MAX_SNIPPETS | crates/snipdeck-core/src/template.rs:146
-MAX_CLIPBOARD_POSITION | crates/snipdeck-core/src/template.rs:150
-KEYWORDS | crates/snipdeck-core/src/template.rs:153
-TOGGLE_ON | crates/snipdeck-core/src/template.rs:174
-Template | crates/snipdeck-core/src/template.rs:178
-Moment | crates/snipdeck-core/src/template.rs:185
-TemplateKey | crates/snipdeck-core/src/template.rs:193
-impl TemplateKey | crates/snipdeck-core/src/template.rs:200
-keyword | crates/snipdeck-core/src/template.rs:203
-KeyStop | crates/snipdeck-core/src/template.rs:213
-Part | crates/snipdeck-core/src/template.rs:221
-Offset | crates/snipdeck-core/src/template.rs:246
-Unit | crates/snipdeck-core/src/template.rs:252
-impl Unit | crates/snipdeck-core/src/template.rs:261
-of | crates/snipdeck-core/src/template.rs:263
-word | crates/snipdeck-core/src/template.rs:275
-max | crates/snipdeck-core/src/template.rs:287
-apply | crates/snipdeck-core/src/template.rs:299
-shifted | crates/snipdeck-core/src/template.rs:316
-DtPart | crates/snipdeck-core/src/template.rs:323
-Pad | crates/snipdeck-core/src/template.rs:330
-Spec | crates/snipdeck-core/src/template.rs:342
-FORMAT_SPECIFIERS | crates/snipdeck-core/src/template.rs:369
-Prompt | crates/snipdeck-core/src/template.rs:375
-PromptKind | crates/snipdeck-core/src/template.rs:384
-Rendered | crates/snipdeck-core/src/template.rs:419
-SnippetLookup | crates/snipdeck-core/src/template.rs:436
-SnippetSource | crates/snipdeck-core/src/template.rs:452
-snippet | crates/snipdeck-core/src/template.rs:454
-NoSnippets | crates/snipdeck-core/src/template.rs:459
-impl SnippetSource for NoSnippets | crates/snipdeck-core/src/template.rs:461
-snippet | crates/snipdeck-core/src/template.rs:462
-RenderContext | crates/snipdeck-core/src/template.rs:469
-impl RenderContext<'a> | crates/snipdeck-core/src/template.rs:492
-new | crates/snipdeck-core/src/template.rs:494
-with_uuids | crates/snipdeck-core/src/template.rs:510
-with_tz | crates/snipdeck-core/src/template.rs:517
-with_locale | crates/snipdeck-core/src/template.rs:524
-with_moment_formats | crates/snipdeck-core/src/template.rs:531
-with_clipboard | crates/snipdeck-core/src/template.rs:538
-with_clipboard_history | crates/snipdeck-core/src/template.rs:545
-with_selection | crates/snipdeck-core/src/template.rs:552
-MAX_FORMAT_CHARS | crates/snipdeck-core/src/template.rs:559
-FormatProblem | crates/snipdeck-core/src/template.rs:563
-check_format | crates/snipdeck-core/src/template.rs:580
-MomentFormats | crates/snipdeck-core/src/template.rs:601
-impl MomentFormats | crates/snipdeck-core/src/template.rs:607
-new | crates/snipdeck-core/src/template.rs:610
-TemplateError | crates/snipdeck-core/src/template.rs:627
-PLACEHOLDER_LIST | crates/snipdeck-core/src/template.rs:635
-UnitHint | crates/snipdeck-core/src/template.rs:642
-impl UnitHint | crates/snipdeck-core/src/template.rs:661
-text | crates/snipdeck-core/src/template.rs:664
-TemplateErrorKind | crates/snipdeck-core/src/template.rs:680
-SnippetProblem | crates/snipdeck-core/src/template.rs:814
-usage | crates/snipdeck-core/src/template.rs:831
-impl fmt::Display for TemplateErrorKind | crates/snipdeck-core/src/template.rs:854
-fmt | crates/snipdeck-core/src/template.rs:856
-RenderError | crates/snipdeck-core/src/template.rs:984
-escape | crates/snipdeck-core/src/template.rs:994
-escape_arg | crates/snipdeck-core/src/template.rs:1000
-err | crates/snipdeck-core/src/template.rs:1011
-Parser | crates/snipdeck-core/src/template.rs:1015
-OpenSection | crates/snipdeck-core/src/template.rs:1032
-prompt_key | crates/snipdeck-core/src/template.rs:1042
-find_unescaped_pipe | crates/snipdeck-core/src/template.rs:1047
-split_unescaped | crates/snipdeck-core/src/template.rs:1061
-unescape | crates/snipdeck-core/src/template.rs:1074
-impl Template | crates/snipdeck-core/src/template.rs:1091
-parse | crates/snipdeck-core/src/template.rs:1099
-parse_with | crates/snipdeck-core/src/template.rs:1109
-prompts | crates/snipdeck-core/src/template.rs:1134
-active_prompts | crates/snipdeck-core/src/template.rs:1141
-mark_active | crates/snipdeck-core/src/template.rs:1147
-is_ticked | crates/snipdeck-core/src/template.rs:1177
-any_part | crates/snipdeck-core/src/template.rs:1183
-uses_clipboard | crates/snipdeck-core/src/template.rs:1194
-max_clipboard_position | crates/snipdeck-core/src/template.rs:1200
-uses_selection | crates/snipdeck-core/src/template.rs:1217
-has_keys | crates/snipdeck-core/src/template.rs:1222
-uuid_count | crates/snipdeck-core/src/template.rs:1228
-render | crates/snipdeck-core/src/template.rs:1243
-try_render | crates/snipdeck-core/src/template.rs:1252
-render_parts | crates/snipdeck-core/src/template.rs:1261
-render_bounded | crates/snipdeck-core/src/template.rs:1366
-uuids_in | crates/snipdeck-core/src/template.rs:1392
-RenderState | crates/snipdeck-core/src/template.rs:1403
-write_parts | crates/snipdeck-core/src/template.rs:1410
-parse_pick_date | crates/snipdeck-core/src/template.rs:1425
-today_text | crates/snipdeck-core/src/template.rs:1433
-render_pick_date | crates/snipdeck-core/src/template.rs:1438
-BoundedString | crates/snipdeck-core/src/template.rs:1469
-impl BoundedString | crates/snipdeck-core/src/template.rs:1474
-push_str | crates/snipdeck-core/src/template.rs:1476
-answer | crates/snipdeck-core/src/template.rs:1494
-answer_text | crates/snipdeck-core/src/template.rs:1509
-graphemes_after | crates/snipdeck-core/src/template.rs:1519
-ValueRef | crates/snipdeck-core/src/template.rs:1526
-impl Parser<'_> | crates/snipdeck-core/src/template.rs:1531
-scan | crates/snipdeck-core/src/template.rs:1533
-resolve | crates/snipdeck-core/src/template.rs:1580
-resolve_in | crates/snipdeck-core/src/template.rs:1587
-placeholder | crates/snipdeck-core/src/template.rs:1626
-snippet | crates/snipdeck-core/src/template.rs:1815
-prompt_placeholder | crates/snipdeck-core/src/template.rs:1880
-pickdate | crates/snipdeck-core/src/template.rs:1976
-add_prompt | crates/snipdeck-core/src/template.rs:2003
-split_offsets | crates/snipdeck-core/src/template.rs:2048
-parse_offsets | crates/snipdeck-core/src/template.rs:2062
-unit_hint | crates/snipdeck-core/src/template.rs:2146
-suggest | crates/snipdeck-core/src/template.rs:2160
-edit_distance | crates/snipdeck-core/src/template.rs:2170
-parse_format | crates/snipdeck-core/src/template.rs:2192
-date_string | crates/snipdeck-core/src/template.rs:2263
-time_string | crates/snipdeck-core/src/template.rs:2268
-write_number | crates/snipdeck-core/src/template.rs:2273
-write_spec | crates/snipdeck-core/src/template.rs:2282
-hour12 | crates/snipdeck-core/src/template.rs:2361
+ask | crates/snipdeck-core/src/template.rs:109
+calc | crates/snipdeck-core/src/template.rs:110
+learn | crates/snipdeck-core/src/template.rs:111
+locale | crates/snipdeck-core/src/template.rs:112
+transform | crates/snipdeck-core/src/template.rs:113
+findings | crates/snipdeck-core/src/template.rs:121
+moment_formats | crates/snipdeck-core/src/template.rs:123
+tests | crates/snipdeck-core/src/template.rs:125
+HELP_FORMAT_WORD | crates/snipdeck-core/src/template.rs:128
+MAX_RENDERED_BYTES | crates/snipdeck-core/src/template.rs:136
+MAX_PROMPTS | crates/snipdeck-core/src/template.rs:141
+MAX_OFFSETS | crates/snipdeck-core/src/template.rs:144
+MAX_SNIPPET_DEPTH | crates/snipdeck-core/src/template.rs:147
+MAX_SNIPPETS | crates/snipdeck-core/src/template.rs:150
+MAX_CLIPBOARD_POSITION | crates/snipdeck-core/src/template.rs:154
+KEYWORDS | crates/snipdeck-core/src/template.rs:157
+placeholder_spans | crates/snipdeck-core/src/template.rs:179
+TOGGLE_ON | crates/snipdeck-core/src/template.rs:218
+Template | crates/snipdeck-core/src/template.rs:222
+Moment | crates/snipdeck-core/src/template.rs:229
+TemplateKey | crates/snipdeck-core/src/template.rs:237
+impl TemplateKey | crates/snipdeck-core/src/template.rs:244
+keyword | crates/snipdeck-core/src/template.rs:247
+KeyStop | crates/snipdeck-core/src/template.rs:257
+Part | crates/snipdeck-core/src/template.rs:265
+Offset | crates/snipdeck-core/src/template.rs:290
+Unit | crates/snipdeck-core/src/template.rs:296
+impl Unit | crates/snipdeck-core/src/template.rs:305
+of | crates/snipdeck-core/src/template.rs:307
+word | crates/snipdeck-core/src/template.rs:319
+max | crates/snipdeck-core/src/template.rs:331
+apply | crates/snipdeck-core/src/template.rs:343
+shifted | crates/snipdeck-core/src/template.rs:360
+DtPart | crates/snipdeck-core/src/template.rs:367
+Pad | crates/snipdeck-core/src/template.rs:374
+Spec | crates/snipdeck-core/src/template.rs:386
+FORMAT_SPECIFIERS | crates/snipdeck-core/src/template.rs:413
+Prompt | crates/snipdeck-core/src/template.rs:419
+PromptKind | crates/snipdeck-core/src/template.rs:428
+Rendered | crates/snipdeck-core/src/template.rs:463
+SnippetLookup | crates/snipdeck-core/src/template.rs:480
+SnippetSource | crates/snipdeck-core/src/template.rs:496
+snippet | crates/snipdeck-core/src/template.rs:498
+NoSnippets | crates/snipdeck-core/src/template.rs:503
+impl SnippetSource for NoSnippets | crates/snipdeck-core/src/template.rs:505
+snippet | crates/snipdeck-core/src/template.rs:506
+RenderContext | crates/snipdeck-core/src/template.rs:513
+impl RenderContext<'a> | crates/snipdeck-core/src/template.rs:539
+new | crates/snipdeck-core/src/template.rs:541
+with_gaps | crates/snipdeck-core/src/template.rs:558
+with_uuids | crates/snipdeck-core/src/template.rs:565
+with_tz | crates/snipdeck-core/src/template.rs:572
+with_locale | crates/snipdeck-core/src/template.rs:579
+with_moment_formats | crates/snipdeck-core/src/template.rs:586
+with_clipboard | crates/snipdeck-core/src/template.rs:593
+with_clipboard_history | crates/snipdeck-core/src/template.rs:600
+with_selection | crates/snipdeck-core/src/template.rs:607
+MAX_FORMAT_CHARS | crates/snipdeck-core/src/template.rs:614
+FormatProblem | crates/snipdeck-core/src/template.rs:618
+check_format | crates/snipdeck-core/src/template.rs:635
+MomentFormats | crates/snipdeck-core/src/template.rs:656
+impl MomentFormats | crates/snipdeck-core/src/template.rs:662
+new | crates/snipdeck-core/src/template.rs:665
+TemplateError | crates/snipdeck-core/src/template.rs:682
+PLACEHOLDER_LIST | crates/snipdeck-core/src/template.rs:690
+UnitHint | crates/snipdeck-core/src/template.rs:697
+impl UnitHint | crates/snipdeck-core/src/template.rs:716
+text | crates/snipdeck-core/src/template.rs:719
+TemplateErrorKind | crates/snipdeck-core/src/template.rs:735
+SnippetProblem | crates/snipdeck-core/src/template.rs:869
+usage | crates/snipdeck-core/src/template.rs:886
+impl fmt::Display for TemplateErrorKind | crates/snipdeck-core/src/template.rs:909
+fmt | crates/snipdeck-core/src/template.rs:911
+RenderError | crates/snipdeck-core/src/template.rs:1039
+escape | crates/snipdeck-core/src/template.rs:1049
+escape_arg | crates/snipdeck-core/src/template.rs:1055
+err | crates/snipdeck-core/src/template.rs:1066
+Parser | crates/snipdeck-core/src/template.rs:1070
+OpenSection | crates/snipdeck-core/src/template.rs:1087
+prompt_key | crates/snipdeck-core/src/template.rs:1098
+find_unescaped_pipe | crates/snipdeck-core/src/template.rs:1103
+split_unescaped | crates/snipdeck-core/src/template.rs:1117
+unescape | crates/snipdeck-core/src/template.rs:1130
+impl Template | crates/snipdeck-core/src/template.rs:1147
+parse | crates/snipdeck-core/src/template.rs:1155
+parse_with | crates/snipdeck-core/src/template.rs:1165
+prompts | crates/snipdeck-core/src/template.rs:1190
+active_prompts | crates/snipdeck-core/src/template.rs:1197
+mark_active | crates/snipdeck-core/src/template.rs:1203
+is_ticked | crates/snipdeck-core/src/template.rs:1233
+any_part | crates/snipdeck-core/src/template.rs:1239
+uses_clipboard | crates/snipdeck-core/src/template.rs:1250
+max_clipboard_position | crates/snipdeck-core/src/template.rs:1256
+uses_selection | crates/snipdeck-core/src/template.rs:1273
+has_keys | crates/snipdeck-core/src/template.rs:1278
+uuid_count | crates/snipdeck-core/src/template.rs:1284
+render | crates/snipdeck-core/src/template.rs:1299
+try_render | crates/snipdeck-core/src/template.rs:1308
+write_calc | crates/snipdeck-core/src/template.rs:1319
+render_parts | crates/snipdeck-core/src/template.rs:1349
+render_bounded | crates/snipdeck-core/src/template.rs:1443
+uuids_in | crates/snipdeck-core/src/template.rs:1469
+RenderState | crates/snipdeck-core/src/template.rs:1480
+write_parts | crates/snipdeck-core/src/template.rs:1487
+parse_pick_date | crates/snipdeck-core/src/template.rs:1502
+today_text | crates/snipdeck-core/src/template.rs:1510
+render_pick_date | crates/snipdeck-core/src/template.rs:1515
+BoundedString | crates/snipdeck-core/src/template.rs:1546
+impl BoundedString | crates/snipdeck-core/src/template.rs:1551
+push_str | crates/snipdeck-core/src/template.rs:1553
+answer | crates/snipdeck-core/src/template.rs:1571
+gap | crates/snipdeck-core/src/template.rs:1585
+answer_text | crates/snipdeck-core/src/template.rs:1593
+graphemes_after | crates/snipdeck-core/src/template.rs:1604
+ValueRef | crates/snipdeck-core/src/template.rs:1611
+impl Parser<'_> | crates/snipdeck-core/src/template.rs:1616
+scan | crates/snipdeck-core/src/template.rs:1618
+resolve | crates/snipdeck-core/src/template.rs:1665
+resolve_in | crates/snipdeck-core/src/template.rs:1672
+placeholder | crates/snipdeck-core/src/template.rs:1711
+snippet | crates/snipdeck-core/src/template.rs:1900
+prompt_placeholder | crates/snipdeck-core/src/template.rs:1965
+pickdate | crates/snipdeck-core/src/template.rs:2061
+add_prompt | crates/snipdeck-core/src/template.rs:2088
+split_offsets | crates/snipdeck-core/src/template.rs:2133
+parse_offsets | crates/snipdeck-core/src/template.rs:2147
+unit_hint | crates/snipdeck-core/src/template.rs:2231
+suggest | crates/snipdeck-core/src/template.rs:2245
+edit_distance | crates/snipdeck-core/src/template.rs:2255
+parse_format | crates/snipdeck-core/src/template.rs:2277
+date_string | crates/snipdeck-core/src/template.rs:2348
+time_string | crates/snipdeck-core/src/template.rs:2353
+write_number | crates/snipdeck-core/src/template.rs:2358
+write_spec | crates/snipdeck-core/src/template.rs:2367
+hour12 | crates/snipdeck-core/src/template.rs:2446
+
+### crates/snipdeck-core/src/template/ask.rs
+
+ASKING | crates/snipdeck-core/src/template/ask.rs:11
+Asked | crates/snipdeck-core/src/template/ask.rs:22
+AskError | crates/snipdeck-core/src/template/ask.rs:31
+Cut | crates/snipdeck-core/src/template/ask.rs:43
+cut | crates/snipdeck-core/src/template/ask.rs:50
+splits_a_pair | crates/snipdeck-core/src/template/ask.rs:94
+target | crates/snipdeck-core/src/template/ask.rs:108
+is_one_cjk_sign | crates/snipdeck-core/src/template/ask.rs:136
+places | crates/snipdeck-core/src/template/ask.rs:154
+ask_places | crates/snipdeck-core/src/template/ask.rs:194
+ask_for | crates/snipdeck-core/src/template/ask.rs:211
+tests | crates/snipdeck-core/src/template/ask.rs:272
+sel | crates/snipdeck-core/src/template/ask.rs:281
+ask | crates/snipdeck-core/src/template/ask.rs:286
+the_selected_words_become_a_question_with_them_as_the_first_answer | crates/snipdeck-core/src/template/ask.rs:291
+every_whole_word_match_takes_the_answer_and_a_part_of_a_word_does_not | crates/snipdeck-core/src/template/ask.rs:299
+only_the_selected_place_changes_when_asked_so_and_it_is_the_one_reported | crates/snipdeck-core/src/template/ask.rs:311
+blank_space_at_the_ends_of_the_selection_stays_in_the_text | crates/snipdeck-core/src/template/ask.rs:321
+several_lines_ask_for_several_lines | crates/snipdeck-core/src/template/ask.rs:338
+a_template_keeps_its_placeholders_and_only_its_plain_text_can_be_asked_for | crates/snipdeck-core/src/template/ask.rs:346
+a_name_is_needed_and_must_be_new | crates/snipdeck-core/src/template/ask.rs:377
+japanese_finds_the_same_word_with_no_spaces_round_it | crates/snipdeck-core/src/template/ask.rs:386
 
 ### crates/snipdeck-core/src/template/calc.rs
 
-DIV_ZERO | crates/snipdeck-core/src/template/calc.rs:10
-MAX_DEPTH | crates/snipdeck-core/src/template/calc.rs:13
-MAX_EXPR_CHARS | crates/snipdeck-core/src/template/calc.rs:16
-Op | crates/snipdeck-core/src/template/calc.rs:19
-Expr | crates/snipdeck-core/src/template/calc.rs:29
-impl Expr | crates/snipdeck-core/src/template/calc.rs:37
-vars | crates/snipdeck-core/src/template/calc.rs:39
-resolve | crates/snipdeck-core/src/template/calc.rs:53
-eval | crates/snipdeck-core/src/template/calc.rs:74
-Reader | crates/snipdeck-core/src/template/calc.rs:95
-parse | crates/snipdeck-core/src/template/calc.rs:100
-impl Reader<'_> | crates/snipdeck-core/src/template/calc.rs:112
-skip_space | crates/snipdeck-core/src/template/calc.rs:113
-sum | crates/snipdeck-core/src/template/calc.rs:119
-product | crates/snipdeck-core/src/template/calc.rs:134
-unary | crates/snipdeck-core/src/template/calc.rs:149
-parse_number | crates/snipdeck-core/src/template/calc.rs:213
-format_number | crates/snipdeck-core/src/template/calc.rs:233
-tests | crates/snipdeck-core/src/template/calc.rs:252
-run | crates/snipdeck-core/src/template/calc.rs:255
-arithmetic_follows_the_usual_precedence | crates/snipdeck-core/src/template/calc.rs:260
-a_division_by_zero_or_bad_syntax_is_not_a_number | crates/snipdeck-core/src/template/calc.rs:269
-typed_numbers_take_either_decimal_mark | crates/snipdeck-core/src/template/calc.rs:279
-numbers_are_written_with_the_asked_places_and_mark | crates/snipdeck-core/src/template/calc.rs:289
+DIV_ZERO | crates/snipdeck-core/src/template/calc.rs:12
+BAD_SUM | crates/snipdeck-core/src/template/calc.rs:15
+MAX_DEPTH | crates/snipdeck-core/src/template/calc.rs:18
+MAX_EXPR_CHARS | crates/snipdeck-core/src/template/calc.rs:21
+Op | crates/snipdeck-core/src/template/calc.rs:24
+Expr | crates/snipdeck-core/src/template/calc.rs:34
+impl Expr | crates/snipdeck-core/src/template/calc.rs:42
+vars | crates/snipdeck-core/src/template/calc.rs:44
+resolve | crates/snipdeck-core/src/template/calc.rs:58
+eval | crates/snipdeck-core/src/template/calc.rs:79
+Reader | crates/snipdeck-core/src/template/calc.rs:100
+parse | crates/snipdeck-core/src/template/calc.rs:105
+impl Reader<'_> | crates/snipdeck-core/src/template/calc.rs:117
+skip_space | crates/snipdeck-core/src/template/calc.rs:118
+sum | crates/snipdeck-core/src/template/calc.rs:124
+product | crates/snipdeck-core/src/template/calc.rs:139
+unary | crates/snipdeck-core/src/template/calc.rs:154
+TypedNumber | crates/snipdeck-core/src/template/calc.rs:217
+NumberError | crates/snipdeck-core/src/template/calc.rs:226
+MAX_NUMBER_CHARS | crates/snipdeck-core/src/template/calc.rs:234
+is_group_only | crates/snipdeck-core/src/template/calc.rs:237
+read_number | crates/snipdeck-core/src/template/calc.rs:253
+decimal_at | crates/snipdeck-core/src/template/calc.rs:293
+check_groups | crates/snipdeck-core/src/template/calc.rs:340
+format_number | crates/snipdeck-core/src/template/calc.rs:373
+tests | crates/snipdeck-core/src/template/calc.rs:392
+run | crates/snipdeck-core/src/template/calc.rs:395
+arithmetic_follows_the_usual_precedence | crates/snipdeck-core/src/template/calc.rs:400
+a_division_by_zero_or_bad_syntax_is_not_a_number | crates/snipdeck-core/src/template/calc.rs:409
+read | crates/snipdeck-core/src/template/calc.rs:418
+typed_numbers_take_either_decimal_mark | crates/snipdeck-core/src/template/calc.rs:423
+a_mistyped_thousands_group_is_refused_not_read_as_a_decimal | crates/snipdeck-core/src/template/calc.rs:450
+numbers_are_written_with_the_asked_places_and_mark | crates/snipdeck-core/src/template/calc.rs:469
 
 ### crates/snipdeck-core/src/template/findings.rs
 
@@ -7239,38 +7449,117 @@ library_24_windows_short_time_patterns_are_read | crates/snipdeck-core/src/templ
 library_24_the_regional_format_beats_the_ui_language | crates/snipdeck-core/src/template/findings.rs:759
 library_24_regional_tags_beyond_the_launch_locales_use_their_table_entry | crates/snipdeck-core/src/template/findings.rs:784
 
+### crates/snipdeck-core/src/template/learn.rs
+
+MAX_BLANKS | crates/snipdeck-core/src/template/learn.rs:28
+MAX_TITLE | crates/snipdeck-core/src/template/learn.rs:30
+MAX_CELLS | crates/snipdeck-core/src/template/learn.rs:32
+MAX_BYTES | crates/snipdeck-core/src/template/learn.rs:35
+MAX_NAME_CHARS | crates/snipdeck-core/src/template/learn.rs:37
+MIN_SHARED_PERCENT | crates/snipdeck-core/src/template/learn.rs:39
+Words | crates/snipdeck-core/src/template/learn.rs:43
+Learned | crates/snipdeck-core/src/template/learn.rs:54
+Refusal | crates/snipdeck-core/src/template/learn.rs:65
+Kind | crates/snipdeck-core/src/template/learn.rs:77
+Token | crates/snipdeck-core/src/template/learn.rs:88
+Source | crates/snipdeck-core/src/template/learn.rs:96
+impl Source<'a> | crates/snipdeck-core/src/template/learn.rs:101
+new | crates/snipdeck-core/src/template/learn.rs:102
+word | crates/snipdeck-core/src/template/learn.rs:131
+space_before | crates/snipdeck-core/src/template/learn.rs:135
+slice | crates/snipdeck-core/src/template/learn.rs:140
+words_in | crates/snipdeck-core/src/template/learn.rs:148
+weight_of | crates/snipdeck-core/src/template/learn.rs:157
+alphanumerics | crates/snipdeck-core/src/template/learn.rs:162
+unspaced | crates/snipdeck-core/src/template/learn.rs:167
+word_at | crates/snipdeck-core/src/template/learn.rs:175
+day_at | crates/snipdeck-core/src/template/learn.rs:208
+align | crates/snipdeck-core/src/template/learn.rs:275
+Shared | crates/snipdeck-core/src/template/learn.rs:323
+impl Shared | crates/snipdeck-core/src/template/learn.rs:325
+of | crates/snipdeck-core/src/template/learn.rs:326
+gap | crates/snipdeck-core/src/template/learn.rs:346
+drop_strays | crates/snipdeck-core/src/template/learn.rs:360
+Blank | crates/snipdeck-core/src/template/learn.rs:423
+learn | crates/snipdeck-core/src/template/learn.rs:439
+title_of | crates/snipdeck-core/src/template/learn.rs:450
+shared_words | crates/snipdeck-core/src/template/learn.rs:476
+work_out | crates/snipdeck-core/src/template/learn.rs:497
+write_passage | crates/snipdeck-core/src/template/learn.rs:583
+new_blank | crates/snipdeck-core/src/template/learn.rs:614
+split_lines | crates/snipdeck-core/src/template/learn.rs:649
+passage_of | crates/snipdeck-core/src/template/learn.rs:700
+passage_name | crates/snipdeck-core/src/template/learn.rs:712
+again | crates/snipdeck-core/src/template/learn.rs:735
+day_of | crates/snipdeck-core/src/template/learn.rs:761
+placeholder | crates/snipdeck-core/src/template/learn.rs:778
+unique | crates/snipdeck-core/src/template/learn.rs:808
+GREETINGS | crates/snipdeck-core/src/template/learn.rs:821
+EMPTY_WORDS | crates/snipdeck-core/src/template/learn.rs:851
+name_of | crates/snipdeck-core/src/template/learn.rs:860
+capital | crates/snipdeck-core/src/template/learn.rs:968
+tests | crates/snipdeck-core/src/template/learn.rs:980
+
+### crates/snipdeck-core/src/template/learn_tests.rs
+
+WORDS | crates/snipdeck-core/src/template/learn_tests.rs:13
+made | crates/snipdeck-core/src/template/learn_tests.rs:19
+refused | crates/snipdeck-core/src/template/learn_tests.rs:25
+filled | crates/snipdeck-core/src/template/learn_tests.rs:30
+two_replies_become_one_template_with_a_blank_where_they_differ | crates/snipdeck-core/src/template/learn_tests.rs:52
+a_line_only_some_texts_have_is_a_tick_box_beside_a_blank_too | crates/snipdeck-core/src/template/learn_tests.rs:63
+a_value_that_comes_back_is_asked_for_once | crates/snipdeck-core/src/template/learn_tests.rs:93
+a_passage_only_some_have_is_a_tick_box | crates/snipdeck-core/src/template/learn_tests.rs:111
+days_become_a_date_in_the_way_they_are_written | crates/snipdeck-core/src/template/learn_tests.rs:130
+values_that_each_come_up_twice_are_a_choice | crates/snipdeck-core/src/template/learn_tests.rs:163
+a_blank_takes_its_name_from_the_words_beside_it | crates/snipdeck-core/src/template/learn_tests.rs:176
+a_blank_some_leave_out_may_stay_empty_and_long_ones_get_a_big_box | crates/snipdeck-core/src/template/learn_tests.rs:209
+a_rewritten_sentence_is_one_blank_and_not_splinters | crates/snipdeck-core/src/template/learn_tests.rs:228
+braces_and_bars_in_the_texts_stay_text | crates/snipdeck-core/src/template/learn_tests.rs:237
+a_script_without_spaces_is_compared_by_character | crates/snipdeck-core/src/template/learn_tests.rs:253
+texts_that_are_not_versions_of_one_are_refused | crates/snipdeck-core/src/template/learn_tests.rs:264
+what_some_leave_out_goes_with_its_space | crates/snipdeck-core/src/template/learn_tests.rs:302
+names_the_form_takes_for_one_stay_two | crates/snipdeck-core/src/template/learn_tests.rs:339
+a_day_the_form_does_not_take_is_text | crates/snipdeck-core/src/template/learn_tests.rs:350
+one_value_in_many_places_is_one_blank | crates/snipdeck-core/src/template/learn_tests.rs:360
+a_whole_file_is_refused_before_it_is_read | crates/snipdeck-core/src/template/learn_tests.rs:372
+piece | crates/snipdeck-core/src/template/learn_tests.rs:378
+every_example_comes_back | crates/snipdeck-core/src/template/learn_tests.rs:388
+the_title_is_what_the_first_telling_line_starts_with | crates/snipdeck-core/src/template/learn_tests.rs:416
+
 ### crates/snipdeck-core/src/template/locale.rs
 
-Lang | crates/snipdeck-core/src/template/locale.rs:15
-impl Lang | crates/snipdeck-core/src/template/locale.rs:33
-of_tag | crates/snipdeck-core/src/template/locale.rs:36
-months | crates/snipdeck-core/src/template/locale.rs:51
-months_abbr | crates/snipdeck-core/src/template/locale.rs:146
-weekdays | crates/snipdeck-core/src/template/locale.rs:174
-weekdays_abbr | crates/snipdeck-core/src/template/locale.rs:238
-am_pm | crates/snipdeck-core/src/template/locale.rs:252
-DateOrder | crates/snipdeck-core/src/template/locale.rs:263
-DateStyle | crates/snipdeck-core/src/template/locale.rs:274
-impl Default for DateStyle | crates/snipdeck-core/src/template/locale.rs:287
-default | crates/snipdeck-core/src/template/locale.rs:288
-impl DateStyle | crates/snipdeck-core/src/template/locale.rs:293
-new | crates/snipdeck-core/src/template/locale.rs:305
-from_pattern | crates/snipdeck-core/src/template/locale.rs:319
-write | crates/snipdeck-core/src/template/locale.rs:379
-hint | crates/snipdeck-core/src/template/locale.rs:405
-parse | crates/snipdeck-core/src/template/locale.rs:421
-ClockStyle | crates/snipdeck-core/src/template/locale.rs:460
-impl Default for ClockStyle | crates/snipdeck-core/src/template/locale.rs:471
-default | crates/snipdeck-core/src/template/locale.rs:472
-impl ClockStyle | crates/snipdeck-core/src/template/locale.rs:477
-from_pattern | crates/snipdeck-core/src/template/locale.rs:496
-write | crates/snipdeck-core/src/template/locale.rs:533
-Locale | crates/snipdeck-core/src/template/locale.rs:564
-impl Default for Locale | crates/snipdeck-core/src/template/locale.rs:577
-default | crates/snipdeck-core/src/template/locale.rs:578
-impl Locale | crates/snipdeck-core/src/template/locale.rs:589
-for_tag | crates/snipdeck-core/src/template/locale.rs:594
-with_regional | crates/snipdeck-core/src/template/locale.rs:629
+Lang | crates/snipdeck-core/src/template/locale.rs:17
+impl Lang | crates/snipdeck-core/src/template/locale.rs:35
+of_tag | crates/snipdeck-core/src/template/locale.rs:38
+months | crates/snipdeck-core/src/template/locale.rs:53
+months_abbr | crates/snipdeck-core/src/template/locale.rs:148
+weekdays | crates/snipdeck-core/src/template/locale.rs:176
+weekdays_abbr | crates/snipdeck-core/src/template/locale.rs:240
+am_pm | crates/snipdeck-core/src/template/locale.rs:254
+DateOrder | crates/snipdeck-core/src/template/locale.rs:265
+DateStyle | crates/snipdeck-core/src/template/locale.rs:276
+impl Default for DateStyle | crates/snipdeck-core/src/template/locale.rs:289
+default | crates/snipdeck-core/src/template/locale.rs:290
+impl DateStyle | crates/snipdeck-core/src/template/locale.rs:295
+new | crates/snipdeck-core/src/template/locale.rs:307
+from_pattern | crates/snipdeck-core/src/template/locale.rs:321
+write | crates/snipdeck-core/src/template/locale.rs:381
+hint | crates/snipdeck-core/src/template/locale.rs:407
+parse | crates/snipdeck-core/src/template/locale.rs:423
+ClockStyle | crates/snipdeck-core/src/template/locale.rs:462
+impl Default for ClockStyle | crates/snipdeck-core/src/template/locale.rs:473
+default | crates/snipdeck-core/src/template/locale.rs:474
+impl ClockStyle | crates/snipdeck-core/src/template/locale.rs:479
+from_pattern | crates/snipdeck-core/src/template/locale.rs:498
+write | crates/snipdeck-core/src/template/locale.rs:535
+Locale | crates/snipdeck-core/src/template/locale.rs:566
+impl Default for Locale | crates/snipdeck-core/src/template/locale.rs:583
+default | crates/snipdeck-core/src/template/locale.rs:584
+impl Locale | crates/snipdeck-core/src/template/locale.rs:597
+for_tag | crates/snipdeck-core/src/template/locale.rs:602
+with_regional | crates/snipdeck-core/src/template/locale.rs:644
+with_number_format | crates/snipdeck-core/src/template/locale.rs:658
 
 ### crates/snipdeck-core/src/template/moment_formats.rs
 
@@ -7391,6 +7680,10 @@ uuids_stay_aligned_when_a_section_is_unticked | crates/snipdeck-core/src/templat
 clipboard_inside_a_section_is_still_noticed | crates/snipdeck-core/src/template/tests.rs:1338
 the_new_prompts_count_toward_the_limit | crates/snipdeck-core/src/template/tests.rs:1347
 misspelled_new_keywords_get_a_hint | crates/snipdeck-core/src/template/tests.rs:1367
+sum_in | crates/snipdeck-core/src/template/tests.rs:1380
+a_grouped_number_is_read_by_the_users_format | crates/snipdeck-core/src/template/tests.rs:1391
+an_unclear_number_never_makes_a_sum | crates/snipdeck-core/src/template/tests.rs:1423
+the_regional_number_format_overrides_the_language | crates/snipdeck-core/src/template/tests.rs:1439
 
 ### crates/snipdeck-core/src/template/transform.rs
 
@@ -7417,46 +7710,49 @@ every_choice_is_listed_once | crates/snipdeck-core/src/template/transform.rs:386
 
 ### crates/snipdeck-core/src/text_tools.rs
 
-Transform | crates/snipdeck-core/src/text_tools.rs:10
-impl Transform | crates/snipdeck-core/src/text_tools.rs:25
-apply | crates/snipdeck-core/src/text_tools.rs:38
-title_case | crates/snipdeck-core/src/text_tools.rs:59
-lines_of | crates/snipdeck-core/src/text_tools.rs:82
-map_lines | crates/snipdeck-core/src/text_tools.rs:97
-trim | crates/snipdeck-core/src/text_tools.rs:106
-same_char | crates/snipdeck-core/src/text_tools.rs:122
-FindOpts | crates/snipdeck-core/src/text_tools.rs:128
-impl FindOpts | crates/snipdeck-core/src/text_tools.rs:137
-from_bits | crates/snipdeck-core/src/text_tools.rs:140
-impl From<bool> for FindOpts | crates/snipdeck-core/src/text_tools.rs:149
-from | crates/snipdeck-core/src/text_tools.rs:151
-is_word | crates/snipdeck-core/src/text_tools.rs:159
-pattern | crates/snipdeck-core/src/text_tools.rs:164
-invalid_pattern | crates/snipdeck-core/src/text_tools.rs:178
-find_all | crates/snipdeck-core/src/text_tools.rs:186
-plain | crates/snipdeck-core/src/text_tools.rs:209
-count_matches | crates/snipdeck-core/src/text_tools.rs:243
-replace_all | crates/snipdeck-core/src/text_tools.rs:250
-replace_one | crates/snipdeck-core/src/text_tools.rs:276
-line_numbers | crates/snipdeck-core/src/text_tools.rs:306
-line_numbers_from | crates/snipdeck-core/src/text_tools.rs:312
-tests | crates/snipdeck-core/src/text_tools.rs:325
-upper_and_lower_change_every_letter | crates/snipdeck-core/src/text_tools.rs:329
-title_case_capitalises_words_and_keeps_apostrophes_inside_them | crates/snipdeck-core/src/text_tools.rs:335
-trim_drops_trailing_spaces_and_blank_edges_but_keeps_indentation | crates/snipdeck-core/src/text_tools.rs:344
-dedupe_keeps_the_first_of_each_line_and_every_blank_line | crates/snipdeck-core/src/text_tools.rs:355
-sort_orders_lines_ignoring_case_and_keeps_the_final_line_end | crates/snipdeck-core/src/text_tools.rs:365
-a_transform_twice_is_the_same_as_once_for_the_idempotent_ones | crates/snipdeck-core/src/text_tools.rs:377
-find_counts_without_overlap_and_ignores_case_unless_asked | crates/snipdeck-core/src/text_tools.rs:393
-whole_word_skips_a_match_inside_a_longer_word | crates/snipdeck-core/src/text_tools.rs:403
-a_regular_expression_finds_and_replaces_with_groups | crates/snipdeck-core/src/text_tools.rs:418
-a_broken_pattern_matches_nothing_and_is_reported | crates/snipdeck-core/src/text_tools.rs:446
-replace_one_changes_the_match_at_or_after_the_place_and_wraps | crates/snipdeck-core/src/text_tools.rs:459
-options_come_from_the_windows_bits | crates/snipdeck-core/src/text_tools.rs:486
-find_gives_byte_ranges_on_character_boundaries | crates/snipdeck-core/src/text_tools.rs:500
-replace_all_replaces_each_match_and_says_how_many | crates/snipdeck-core/src/text_tools.rs:508
-line_numbers_can_start_after_the_lines_of_an_earlier_part | crates/snipdeck-core/src/text_tools.rs:528
-line_numbers_number_every_line_including_the_empty_last_one | crates/snipdeck-core/src/text_tools.rs:534
+Transform | crates/snipdeck-core/src/text_tools.rs:12
+impl Transform | crates/snipdeck-core/src/text_tools.rs:27
+apply | crates/snipdeck-core/src/text_tools.rs:40
+outside_placeholders | crates/snipdeck-core/src/text_tools.rs:64
+title_case | crates/snipdeck-core/src/text_tools.rs:76
+lines_of | crates/snipdeck-core/src/text_tools.rs:98
+map_lines | crates/snipdeck-core/src/text_tools.rs:113
+trim | crates/snipdeck-core/src/text_tools.rs:122
+same_char | crates/snipdeck-core/src/text_tools.rs:138
+FindOpts | crates/snipdeck-core/src/text_tools.rs:144
+impl FindOpts | crates/snipdeck-core/src/text_tools.rs:153
+from_bits | crates/snipdeck-core/src/text_tools.rs:156
+impl From<bool> for FindOpts | crates/snipdeck-core/src/text_tools.rs:165
+from | crates/snipdeck-core/src/text_tools.rs:167
+is_word | crates/snipdeck-core/src/text_tools.rs:175
+pattern | crates/snipdeck-core/src/text_tools.rs:180
+invalid_pattern | crates/snipdeck-core/src/text_tools.rs:194
+find_all | crates/snipdeck-core/src/text_tools.rs:202
+plain | crates/snipdeck-core/src/text_tools.rs:225
+count_matches | crates/snipdeck-core/src/text_tools.rs:259
+replace_all | crates/snipdeck-core/src/text_tools.rs:266
+replace_one | crates/snipdeck-core/src/text_tools.rs:292
+line_numbers | crates/snipdeck-core/src/text_tools.rs:322
+line_numbers_from | crates/snipdeck-core/src/text_tools.rs:328
+tests | crates/snipdeck-core/src/text_tools.rs:341
+upper_and_lower_change_every_letter | crates/snipdeck-core/src/text_tools.rs:345
+title_case_capitalises_words_and_keeps_apostrophes_inside_them | crates/snipdeck-core/src/text_tools.rs:351
+the_case_tools_leave_a_templates_placeholders_alone | crates/snipdeck-core/src/text_tools.rs:361
+braces_that_make_no_template_are_changed_too | crates/snipdeck-core/src/text_tools.rs:379
+trim_drops_trailing_spaces_and_blank_edges_but_keeps_indentation | crates/snipdeck-core/src/text_tools.rs:384
+dedupe_keeps_the_first_of_each_line_and_every_blank_line | crates/snipdeck-core/src/text_tools.rs:395
+sort_orders_lines_ignoring_case_and_keeps_the_final_line_end | crates/snipdeck-core/src/text_tools.rs:405
+a_transform_twice_is_the_same_as_once_for_the_idempotent_ones | crates/snipdeck-core/src/text_tools.rs:417
+find_counts_without_overlap_and_ignores_case_unless_asked | crates/snipdeck-core/src/text_tools.rs:433
+whole_word_skips_a_match_inside_a_longer_word | crates/snipdeck-core/src/text_tools.rs:443
+a_regular_expression_finds_and_replaces_with_groups | crates/snipdeck-core/src/text_tools.rs:458
+a_broken_pattern_matches_nothing_and_is_reported | crates/snipdeck-core/src/text_tools.rs:486
+replace_one_changes_the_match_at_or_after_the_place_and_wraps | crates/snipdeck-core/src/text_tools.rs:499
+options_come_from_the_windows_bits | crates/snipdeck-core/src/text_tools.rs:526
+find_gives_byte_ranges_on_character_boundaries | crates/snipdeck-core/src/text_tools.rs:540
+replace_all_replaces_each_match_and_says_how_many | crates/snipdeck-core/src/text_tools.rs:548
+line_numbers_can_start_after_the_lines_of_an_earlier_part | crates/snipdeck-core/src/text_tools.rs:568
+line_numbers_number_every_line_including_the_empty_last_one | crates/snipdeck-core/src/text_tools.rs:574
 
 ### crates/snipdeck-core/src/trigger.rs
 
@@ -7650,19 +7946,21 @@ MAX_OFFSET | crates/snipdeck-platform/src/cf_html.rs:14
 build | crates/snipdeck-platform/src/cf_html.rs:19
 header | crates/snipdeck-platform/src/cf_html.rs:40
 parse | crates/snipdeck-platform/src/cf_html.rs:57
-header_value | crates/snipdeck-platform/src/cf_html.rs:77
-find | crates/snipdeck-platform/src/cf_html.rs:87
-tests | crates/snipdeck-platform/src/cf_html.rs:92
-field | crates/snipdeck-platform/src/cf_html.rs:95
-offsets_point_at_the_document_and_the_fragment | crates/snipdeck-platform/src/cf_html.rs:100
-offsets_are_ten_digits_zero_padded | crates/snipdeck-platform/src/cf_html.rs:114
-offsets_count_bytes_not_characters | crates/snipdeck-platform/src/cf_html.rs:125
-parse_round_trips_build | crates/snipdeck-platform/src/cf_html.rs:132
-parse_reads_a_browser_style_document | crates/snipdeck-platform/src/cf_html.rs:139
-parse_ignores_trailing_nul_and_slack | crates/snipdeck-platform/src/cf_html.rs:155
-bad_offsets_fall_back_to_the_comments | crates/snipdeck-platform/src/cf_html.rs:162
-non_cf_html_is_none | crates/snipdeck-platform/src/cf_html.rs:168
-header_values_inside_the_document_are_not_read | crates/snipdeck-platform/src/cf_html.rs:175
+in_its_table | crates/snipdeck-platform/src/cf_html.rs:78
+header_value | crates/snipdeck-platform/src/cf_html.rs:105
+find | crates/snipdeck-platform/src/cf_html.rs:115
+tests | crates/snipdeck-platform/src/cf_html.rs:120
+field | crates/snipdeck-platform/src/cf_html.rs:123
+offsets_point_at_the_document_and_the_fragment | crates/snipdeck-platform/src/cf_html.rs:128
+offsets_are_ten_digits_zero_padded | crates/snipdeck-platform/src/cf_html.rs:142
+offsets_count_bytes_not_characters | crates/snipdeck-platform/src/cf_html.rs:153
+parse_round_trips_build | crates/snipdeck-platform/src/cf_html.rs:160
+parse_reads_a_browser_style_document | crates/snipdeck-platform/src/cf_html.rs:167
+parse_ignores_trailing_nul_and_slack | crates/snipdeck-platform/src/cf_html.rs:183
+bad_offsets_fall_back_to_the_comments | crates/snipdeck-platform/src/cf_html.rs:190
+rows_copied_out_of_a_table_get_their_table_back | crates/snipdeck-platform/src/cf_html.rs:198
+non_cf_html_is_none | crates/snipdeck-platform/src/cf_html.rs:224
+header_values_inside_the_document_are_not_read | crates/snipdeck-platform/src/cf_html.rs:231
 
 ### crates/snipdeck-platform/src/chord.rs
 
@@ -7825,31 +8123,31 @@ VALUE | crates/snipdeck-platform/src/data_record.rs:20
 MAX_FOLDERS | crates/snipdeck-platform/src/data_record.rs:22
 MARKER_FILE | crates/snipdeck-platform/src/data_record.rs:25
 OWN_ENTRIES | crates/snipdeck-platform/src/data_record.rs:27
-PROTECTED_NAMES | crates/snipdeck-platform/src/data_record.rs:42
-RecordAction | crates/snipdeck-platform/src/data_record.rs:63
-plan | crates/snipdeck-platform/src/data_record.rs:76
-encode_multi | crates/snipdeck-platform/src/data_record.rs:98
-decode_multi | crates/snipdeck-platform/src/data_record.rs:113
-write_marker | crates/snipdeck-platform/src/data_record.rs:126
-is_absolute | crates/snipdeck-platform/src/data_record.rs:140
-has_drive | crates/snipdeck-platform/src/data_record.rs:144
-same_folder | crates/snipdeck-platform/src/data_record.rs:150
-safe_to_erase | crates/snipdeck-platform/src/data_record.rs:164
-tests | crates/snipdeck-platform/src/data_record.rs:179
-plan_for | crates/snipdeck-platform/src/data_record.rs:185
-list | crates/snipdeck-platform/src/data_record.rs:190
-the_default_folder_is_not_recorded | crates/snipdeck-platform/src/data_record.rs:195
-a_custom_folder_is_added_once | crates/snipdeck-platform/src/data_record.rs:204
-a_second_folder_does_not_replace_the_first | crates/snipdeck-platform/src/data_record.rs:215
-the_default_keeps_older_records | crates/snipdeck-platform/src/data_record.rs:223
-the_list_is_capped_and_drops_the_oldest | crates/snipdeck-platform/src/data_record.rs:228
-relative_and_empty_folders_are_never_recorded | crates/snipdeck-platform/src/data_record.rs:239
-an_unknown_default_still_records_a_custom_folder | crates/snipdeck-platform/src/data_record.rs:245
-multi_string_round_trips | crates/snipdeck-platform/src/data_record.rs:250
-the_marker_is_written_once_and_creates_the_folder | crates/snipdeck-platform/src/data_record.rs:261
-the_tables_are_plain_names | crates/snipdeck-platform/src/data_record.rs:273
-erase_refuses_roots_and_the_profile | crates/snipdeck-platform/src/data_record.rs:288
-erase_refuses_well_known_folders_and_odd_paths | crates/snipdeck-platform/src/data_record.rs:300
+PROTECTED_NAMES | crates/snipdeck-platform/src/data_record.rs:45
+RecordAction | crates/snipdeck-platform/src/data_record.rs:66
+plan | crates/snipdeck-platform/src/data_record.rs:79
+encode_multi | crates/snipdeck-platform/src/data_record.rs:101
+decode_multi | crates/snipdeck-platform/src/data_record.rs:116
+write_marker | crates/snipdeck-platform/src/data_record.rs:129
+is_absolute | crates/snipdeck-platform/src/data_record.rs:143
+has_drive | crates/snipdeck-platform/src/data_record.rs:147
+same_folder | crates/snipdeck-platform/src/data_record.rs:153
+safe_to_erase | crates/snipdeck-platform/src/data_record.rs:167
+tests | crates/snipdeck-platform/src/data_record.rs:182
+plan_for | crates/snipdeck-platform/src/data_record.rs:188
+list | crates/snipdeck-platform/src/data_record.rs:193
+the_default_folder_is_not_recorded | crates/snipdeck-platform/src/data_record.rs:198
+a_custom_folder_is_added_once | crates/snipdeck-platform/src/data_record.rs:207
+a_second_folder_does_not_replace_the_first | crates/snipdeck-platform/src/data_record.rs:218
+the_default_keeps_older_records | crates/snipdeck-platform/src/data_record.rs:226
+the_list_is_capped_and_drops_the_oldest | crates/snipdeck-platform/src/data_record.rs:231
+relative_and_empty_folders_are_never_recorded | crates/snipdeck-platform/src/data_record.rs:242
+an_unknown_default_still_records_a_custom_folder | crates/snipdeck-platform/src/data_record.rs:248
+multi_string_round_trips | crates/snipdeck-platform/src/data_record.rs:253
+the_marker_is_written_once_and_creates_the_folder | crates/snipdeck-platform/src/data_record.rs:264
+the_tables_are_plain_names | crates/snipdeck-platform/src/data_record.rs:276
+erase_refuses_roots_and_the_profile | crates/snipdeck-platform/src/data_record.rs:291
+erase_refuses_well_known_folders_and_odd_paths | crates/snipdeck-platform/src/data_record.rs:303
 
 ### crates/snipdeck-platform/src/dwm_look.rs
 
@@ -8408,33 +8706,40 @@ Key | crates/snipdeck-platform/src/keys.rs:53
 KeyEvent | crates/snipdeck-platform/src/keys.rs:79
 MAX_BACKSPACES | crates/snipdeck-platform/src/keys.rs:88
 backspaces | crates/snipdeck-platform/src/keys.rs:92
-PasteKey | crates/snipdeck-platform/src/keys.rs:105
-impl PasteKey | crates/snipdeck-platform/src/keys.rs:114
-modifiers | crates/snipdeck-platform/src/keys.rs:116
-main_key | crates/snipdeck-platform/src/keys.rs:125
-BUILTIN_PASTE_KEYS | crates/snipdeck-platform/src/keys.rs:137
-PasteRule | crates/snipdeck-platform/src/keys.rs:147
-builtin_paste_rules | crates/snipdeck-platform/src/keys.rs:155
-paste_key_for | crates/snipdeck-platform/src/keys.rs:168
-event | crates/snipdeck-platform/src/keys.rs:175
-paste_sequence | crates/snipdeck-platform/src/keys.rs:184
-copy_sequence | crates/snipdeck-platform/src/keys.rs:190
-chord_sequence | crates/snipdeck-platform/src/keys.rs:194
-tests | crates/snipdeck-platform/src/keys.rs:232
-backspaces_are_press_release_pairs_and_capped | crates/snipdeck-platform/src/keys.rs:234
-copy_is_ctrl_c_and_lets_go_of_a_held_alt | crates/snipdeck-platform/src/keys.rs:250
-m | crates/snipdeck-platform/src/keys.rs:271
-plain_ctrl_v_with_nothing_held | crates/snipdeck-platform/src/keys.rs:276
-held_ctrl_is_reused_and_not_released | crates/snipdeck-platform/src/keys.rs:289
-held_alt_is_masked_before_release | crates/snipdeck-platform/src/keys.rs:301
-held_win_is_masked_before_release | crates/snipdeck-platform/src/keys.rs:321
-held_shift_alone_needs_no_mask | crates/snipdeck-platform/src/keys.rs:339
-ctrl_shift_v_keeps_held_shift | crates/snipdeck-platform/src/keys.rs:350
-shift_insert_releases_a_held_ctrl | crates/snipdeck-platform/src/keys.rs:367
-every_modifier_pressed_is_released_and_nothing_extra_is_left_down | crates/snipdeck-platform/src/keys.rs:385
-rule | crates/snipdeck-platform/src/keys.rs:424
-a_rule_picks_the_paste_key_case_insensitively_and_the_rest_get_ctrl_v | crates/snipdeck-platform/src/keys.rs:432
-the_built_in_rules_are_what_a_new_settings_file_starts_with | crates/snipdeck-platform/src/keys.rs:446
+unmodified | crates/snipdeck-platform/src/keys.rs:109
+releases | crates/snipdeck-platform/src/keys.rs:116
+PasteKey | crates/snipdeck-platform/src/keys.rs:140
+impl PasteKey | crates/snipdeck-platform/src/keys.rs:149
+modifiers | crates/snipdeck-platform/src/keys.rs:151
+main_key | crates/snipdeck-platform/src/keys.rs:160
+BUILTIN_PASTE_KEYS | crates/snipdeck-platform/src/keys.rs:172
+PasteRule | crates/snipdeck-platform/src/keys.rs:182
+builtin_paste_rules | crates/snipdeck-platform/src/keys.rs:190
+paste_key_for | crates/snipdeck-platform/src/keys.rs:203
+event | crates/snipdeck-platform/src/keys.rs:210
+paste_sequence | crates/snipdeck-platform/src/keys.rs:219
+erase_and_paste | crates/snipdeck-platform/src/keys.rs:227
+copy_sequence | crates/snipdeck-platform/src/keys.rs:238
+chord_sequence | crates/snipdeck-platform/src/keys.rs:242
+tests | crates/snipdeck-platform/src/keys.rs:262
+backspaces_are_press_release_pairs_and_capped | crates/snipdeck-platform/src/keys.rs:264
+copy_is_ctrl_c_and_lets_go_of_a_held_alt | crates/snipdeck-platform/src/keys.rs:280
+m | crates/snipdeck-platform/src/keys.rs:301
+seen | crates/snipdeck-platform/src/keys.rs:307
+every_held | crates/snipdeck-platform/src/keys.rs:324
+whatever_is_held_the_target_sees_plain_backspaces_and_then_the_exact_chord | crates/snipdeck-platform/src/keys.rs:334
+unmodified_keys_go_out_bare_and_alt_is_masked_first | crates/snipdeck-platform/src/keys.rs:353
+plain_ctrl_v_with_nothing_held | crates/snipdeck-platform/src/keys.rs:371
+held_ctrl_is_reused_and_not_released | crates/snipdeck-platform/src/keys.rs:384
+held_alt_is_masked_before_release | crates/snipdeck-platform/src/keys.rs:396
+held_win_is_masked_before_release | crates/snipdeck-platform/src/keys.rs:416
+held_shift_alone_needs_no_mask | crates/snipdeck-platform/src/keys.rs:434
+ctrl_shift_v_keeps_held_shift | crates/snipdeck-platform/src/keys.rs:445
+shift_insert_releases_a_held_ctrl | crates/snipdeck-platform/src/keys.rs:462
+every_modifier_pressed_is_released_and_nothing_extra_is_left_down | crates/snipdeck-platform/src/keys.rs:480
+rule | crates/snipdeck-platform/src/keys.rs:519
+a_rule_picks_the_paste_key_case_insensitively_and_the_rest_get_ctrl_v | crates/snipdeck-platform/src/keys.rs:527
+the_built_in_rules_are_what_a_new_settings_file_starts_with | crates/snipdeck-platform/src/keys.rs:541
 
 ### crates/snipdeck-platform/src/lib.rs
 
@@ -8562,59 +8867,65 @@ Error | crates/snipdeck-platform/src/pipeline.rs:139
 Env | crates/snipdeck-platform/src/pipeline.rs:165
 use_item | crates/snipdeck-platform/src/pipeline.rs:182
 use_item_erasing | crates/snipdeck-platform/src/pipeline.rs:203
-Go | crates/snipdeck-platform/src/pipeline.rs:224
-impl From<bool> for Go | crates/snipdeck-platform/src/pipeline.rs:235
-from | crates/snipdeck-platform/src/pipeline.rs:236
-Began | crates/snipdeck-platform/src/pipeline.rs:243
-Waiting | crates/snipdeck-platform/src/pipeline.rs:254
-impl Waiting<C> | crates/snipdeck-platform/src/pipeline.rs:260
-poll | crates/snipdeck-platform/src/pipeline.rs:263
-begin_item_erasing | crates/snipdeck-platform/src/pipeline.rs:292
-copy_outcome | crates/snipdeck-platform/src/pipeline.rs:318
-paste_begin | crates/snipdeck-platform/src/pipeline.rs:324
-held_after_release | crates/snipdeck-platform/src/pipeline.rs:396
-tests | crates/snipdeck-platform/src/pipeline.rs:411
-text_and_html | crates/snipdeck-platform/src/pipeline.rs:418
-erased_characters_go_out_with_the_paste_key_once_the_write_is_confirmed | crates/snipdeck-platform/src/pipeline.rs:463
-a_use_called_off_before_the_keys_go_out_sends_nothing_and_restores_the_clipboard | crates/snipdeck-platform/src/pipeline.rs:476
-called_off | crates/snipdeck-platform/src/pipeline.rs:496
-a_use_called_off_with_the_item_left_on_the_clipboard_says_so | crates/snipdeck-platform/src/pipeline.rs:513
-a_use_that_fails_before_the_paste_erases_nothing | crates/snipdeck-platform/src/pipeline.rs:533
-paste_snapshots_writes_sends_waits_and_restores_in_order | crates/snipdeck-platform/src/pipeline.rs:548
-waiting | crates/snipdeck-platform/src/pipeline.rs:561
-beginning_a_paste_sends_the_key_and_never_sleeps_through_the_wait | crates/snipdeck-platform/src/pipeline.rs:581
-polling_restores_only_once_the_restore_delay_has_passed_since_the_key | crates/snipdeck-platform/src/pipeline.rs:598
-the_clipboard_does_not_change_between_the_key_and_the_restore | crates/snipdeck-platform/src/pipeline.rs:621
-no_paste_key_goes_out_until_our_write_is_confirmed | crates/snipdeck-platform/src/pipeline.rs:633
-a_failed_snapshot_still_pastes_but_does_not_restore_and_says_so | crates/snipdeck-platform/src/pipeline.rs:663
-a_snapshot_that_left_a_format_out_is_not_put_back_and_says_so | crates/snipdeck-platform/src/pipeline.rs:674
-a_failed_restore_is_reported_as_not_restored | crates/snipdeck-platform/src/pipeline.rs:688
-a_restore_that_finds_newer_content_is_a_plain_paste | crates/snipdeck-platform/src/pipeline.rs:698
-blocked_input_copies_instead | crates/snipdeck-platform/src/pipeline.rs:705
-part_of_an_erase_reaching_the_target_is_reported_as_partly_sent | crates/snipdeck-platform/src/pipeline.rs:716
-a_refused_or_failed_restore_does_not_fail_the_paste | crates/snipdeck-platform/src/pipeline.rs:731
-a_failed_transient_write_is_an_error_and_sends_no_keys | crates/snipdeck-platform/src/pipeline.rs:748
-copy_mode_never_injects_keys | crates/snipdeck-platform/src/pipeline.rs:756
-copy_routes_report_why | crates/snipdeck-platform/src/pipeline.rs:764
-plain_paste_writes_only_the_text_format | crates/snipdeck-platform/src/pipeline.rs:779
-held_alt_is_masked_in_the_injected_sequence | crates/snipdeck-platform/src/pipeline.rs:786
-a_held_alt_let_go_of_soon_is_waited_for_and_never_released_by_us | crates/snipdeck-platform/src/pipeline.rs:805
-a_held_win_is_waited_for_too | crates/snipdeck-platform/src/pipeline.rs:823
-an_alt_held_past_the_cap_is_masked_after_waiting_the_cap | crates/snipdeck-platform/src/pipeline.rs:835
-a_held_ctrl_or_shift_alone_is_not_waited_for | crates/snipdeck-platform/src/pipeline.rs:852
-an_unwritable_clipboard_is_an_error | crates/snipdeck-platform/src/pipeline.rs:864
+paste_and_leave | crates/snipdeck-platform/src/pipeline.rs:223
+wait_out | crates/snipdeck-platform/src/pipeline.rs:234
+Go | crates/snipdeck-platform/src/pipeline.rs:251
+impl From<bool> for Go | crates/snipdeck-platform/src/pipeline.rs:262
+from | crates/snipdeck-platform/src/pipeline.rs:263
+Began | crates/snipdeck-platform/src/pipeline.rs:270
+Waiting | crates/snipdeck-platform/src/pipeline.rs:281
+impl Waiting<C> | crates/snipdeck-platform/src/pipeline.rs:287
+poll | crates/snipdeck-platform/src/pipeline.rs:290
+begin_item_erasing | crates/snipdeck-platform/src/pipeline.rs:319
+copy_outcome | crates/snipdeck-platform/src/pipeline.rs:345
+paste_begin | crates/snipdeck-platform/src/pipeline.rs:351
+paste_over | crates/snipdeck-platform/src/pipeline.rs:365
+held_after_release | crates/snipdeck-platform/src/pipeline.rs:435
+tests | crates/snipdeck-platform/src/pipeline.rs:450
+text_and_html | crates/snipdeck-platform/src/pipeline.rs:457
+erased_characters_go_out_with_the_paste_key_once_the_write_is_confirmed | crates/snipdeck-platform/src/pipeline.rs:502
+a_use_called_off_before_the_keys_go_out_sends_nothing_and_restores_the_clipboard | crates/snipdeck-platform/src/pipeline.rs:515
+called_off | crates/snipdeck-platform/src/pipeline.rs:535
+a_use_called_off_with_the_item_left_on_the_clipboard_says_so | crates/snipdeck-platform/src/pipeline.rs:552
+a_use_that_fails_before_the_paste_erases_nothing | crates/snipdeck-platform/src/pipeline.rs:572
+paste_snapshots_writes_sends_waits_and_restores_in_order | crates/snipdeck-platform/src/pipeline.rs:587
+waiting | crates/snipdeck-platform/src/pipeline.rs:600
+a_ctrl_let_go_during_the_last_look_is_pressed_again_for_the_paste | crates/snipdeck-platform/src/pipeline.rs:620
+beginning_a_paste_sends_the_key_and_never_sleeps_through_the_wait | crates/snipdeck-platform/src/pipeline.rs:639
+polling_restores_only_once_the_restore_delay_has_passed_since_the_key | crates/snipdeck-platform/src/pipeline.rs:656
+the_clipboard_does_not_change_between_the_key_and_the_restore | crates/snipdeck-platform/src/pipeline.rs:679
+no_paste_key_goes_out_until_our_write_is_confirmed | crates/snipdeck-platform/src/pipeline.rs:691
+a_failed_snapshot_still_pastes_but_does_not_restore_and_says_so | crates/snipdeck-platform/src/pipeline.rs:721
+a_snapshot_that_left_a_format_out_is_not_put_back_and_says_so | crates/snipdeck-platform/src/pipeline.rs:732
+a_failed_restore_is_reported_as_not_restored | crates/snipdeck-platform/src/pipeline.rs:746
+a_restore_that_finds_newer_content_is_a_plain_paste | crates/snipdeck-platform/src/pipeline.rs:756
+blocked_input_copies_instead | crates/snipdeck-platform/src/pipeline.rs:763
+part_of_an_erase_reaching_the_target_is_reported_as_partly_sent | crates/snipdeck-platform/src/pipeline.rs:774
+a_refused_or_failed_restore_does_not_fail_the_paste | crates/snipdeck-platform/src/pipeline.rs:789
+a_failed_transient_write_is_an_error_and_sends_no_keys | crates/snipdeck-platform/src/pipeline.rs:806
+copy_mode_never_injects_keys | crates/snipdeck-platform/src/pipeline.rs:814
+copy_routes_report_why | crates/snipdeck-platform/src/pipeline.rs:822
+plain_paste_writes_only_the_text_format | crates/snipdeck-platform/src/pipeline.rs:837
+held_alt_is_masked_in_the_injected_sequence | crates/snipdeck-platform/src/pipeline.rs:844
+a_held_alt_let_go_of_soon_is_waited_for_and_never_released_by_us | crates/snipdeck-platform/src/pipeline.rs:863
+a_held_win_is_waited_for_too | crates/snipdeck-platform/src/pipeline.rs:881
+an_alt_held_past_the_cap_is_masked_after_waiting_the_cap | crates/snipdeck-platform/src/pipeline.rs:893
+a_held_ctrl_or_shift_alone_is_not_waited_for | crates/snipdeck-platform/src/pipeline.rs:910
+an_unwritable_clipboard_is_an_error | crates/snipdeck-platform/src/pipeline.rs:922
 
 ### crates/snipdeck-platform/src/regional.rs
 
-RegionalPatterns | crates/snipdeck-platform/src/regional.rs:17
-impl RegionalPatterns | crates/snipdeck-platform/src/regional.rs:24
-pattern_from_utf16 | crates/snipdeck-platform/src/regional.rs:35
-read | crates/snipdeck-platform/src/regional.rs:46
-tests | crates/snipdeck-platform/src/regional.rs:58
-utf16 | crates/snipdeck-platform/src/regional.rs:61
-the_answer_is_the_text_before_the_terminator | crates/snipdeck-platform/src/regional.rs:66
-a_failure_or_an_empty_answer_is_nothing | crates/snipdeck-platform/src/regional.rs:77
-off_windows_nothing_is_known | crates/snipdeck-platform/src/regional.rs:95
+RegionalPatterns | crates/snipdeck-platform/src/regional.rs:18
+impl RegionalPatterns | crates/snipdeck-platform/src/regional.rs:31
+pattern_from_utf16 | crates/snipdeck-platform/src/regional.rs:45
+mark_from_utf16 | crates/snipdeck-platform/src/regional.rs:52
+read | crates/snipdeck-platform/src/regional.rs:61
+tests | crates/snipdeck-platform/src/regional.rs:73
+utf16 | crates/snipdeck-platform/src/regional.rs:76
+the_answer_is_the_text_before_the_terminator | crates/snipdeck-platform/src/regional.rs:81
+a_failure_or_an_empty_answer_is_nothing | crates/snipdeck-platform/src/regional.rs:92
+a_thousands_separator_that_is_a_space_is_kept | crates/snipdeck-platform/src/regional.rs:110
+off_windows_nothing_is_known | crates/snipdeck-platform/src/regional.rs:117
 
 ### crates/snipdeck-platform/src/route.rs
 
@@ -8736,110 +9047,110 @@ a_text_size_change_asks_for_a_new_read | crates/snipdeck-platform/src/system_loo
 ### crates/snipdeck-platform/src/testing.rs
 
 FakeClipboard | crates/snipdeck-platform/src/testing.rs:22
-impl FakeClipboard | crates/snipdeck-platform/src/testing.rs:100
-content_excluded | crates/snipdeck-platform/src/testing.rs:105
-index | crates/snipdeck-platform/src/testing.rs:116
-current | crates/snipdeck-platform/src/testing.rs:127
-note_written | crates/snipdeck-platform/src/testing.rs:132
-put_back | crates/snipdeck-platform/src/testing.rs:139
-may_write | crates/snipdeck-platform/src/testing.rs:148
-busy_for_clear | crates/snipdeck-platform/src/testing.rs:160
-impl Clipboard for FakeClipboard | crates/snipdeck-platform/src/testing.rs:169
-snapshot | crates/snipdeck-platform/src/testing.rs:172
-write_transient | crates/snipdeck-platform/src/testing.rs:183
-write_persistent | crates/snipdeck-platform/src/testing.rs:194
-write_confirmed | crates/snipdeck-platform/src/testing.rs:206
-is_complete | crates/snipdeck-platform/src/testing.rs:216
-restore | crates/snipdeck-platform/src/testing.rs:219
-restore_forced | crates/snipdeck-platform/src/testing.rs:227
-FakeKeyboard | crates/snipdeck-platform/src/testing.rs:240
-impl Keyboard for FakeKeyboard | crates/snipdeck-platform/src/testing.rs:253
-held_modifiers | crates/snipdeck-platform/src/testing.rs:254
-send | crates/snipdeck-platform/src/testing.rs:261
-FakeTiming | crates/snipdeck-platform/src/testing.rs:278
-impl Timing for FakeTiming | crates/snipdeck-platform/src/testing.rs:285
-now | crates/snipdeck-platform/src/testing.rs:286
-sleep | crates/snipdeck-platform/src/testing.rs:289
-lock | crates/snipdeck-platform/src/testing.rs:296
-TrayState | crates/snipdeck-platform/src/testing.rs:302
-EventSink | crates/snipdeck-platform/src/testing.rs:311
-FakeTray | crates/snipdeck-platform/src/testing.rs:316
-impl std::fmt::Debug for FakeTray | crates/snipdeck-platform/src/testing.rs:321
-fmt | crates/snipdeck-platform/src/testing.rs:322
-impl FakeTray | crates/snipdeck-platform/src/testing.rs:327
-new | crates/snipdeck-platform/src/testing.rs:329
-set_fail_show | crates/snipdeck-platform/src/testing.rs:345
-visible | crates/snipdeck-platform/src/testing.rs:351
-tooltip | crates/snipdeck-platform/src/testing.rs:357
-hotkeys_paused | crates/snipdeck-platform/src/testing.rs:363
-menus | crates/snipdeck-platform/src/testing.rs:369
-log | crates/snipdeck-platform/src/testing.rs:376
-emit | crates/snipdeck-platform/src/testing.rs:380
-set_on_screen | crates/snipdeck-platform/src/testing.rs:386
-left_click | crates/snipdeck-platform/src/testing.rs:394
-double_click | crates/snipdeck-platform/src/testing.rs:399
-right_click | crates/snipdeck-platform/src/testing.rs:406
-gesture | crates/snipdeck-platform/src/testing.rs:410
-pick | crates/snipdeck-platform/src/testing.rs:433
-taskbar_created | crates/snipdeck-platform/src/testing.rs:443
-impl Tray for FakeTray | crates/snipdeck-platform/src/testing.rs:459
-show | crates/snipdeck-platform/src/testing.rs:460
-hide | crates/snipdeck-platform/src/testing.rs:473
-set_tooltip | crates/snipdeck-platform/src/testing.rs:483
-set_hotkeys_paused | crates/snipdeck-platform/src/testing.rs:490
-set_history | crates/snipdeck-platform/src/testing.rs:497
-set_lock_available | crates/snipdeck-platform/src/testing.rs:504
-set_labels | crates/snipdeck-platform/src/testing.rs:511
-set_double_click_opens | crates/snipdeck-platform/src/testing.rs:518
-FakeSystemLook | crates/snipdeck-platform/src/testing.rs:528
-impl FakeSystemLook | crates/snipdeck-platform/src/testing.rs:530
-new | crates/snipdeck-platform/src/testing.rs:533
-set_text_scale_percent | crates/snipdeck-platform/src/testing.rs:538
-set | crates/snipdeck-platform/src/testing.rs:543
-impl SystemLookSource for FakeSystemLook | crates/snipdeck-platform/src/testing.rs:548
-read | crates/snipdeck-platform/src/testing.rs:549
-text_scale | crates/snipdeck-platform/src/testing.rs:553
-tests | crates/snipdeck-platform/src/testing.rs:559
-tray | crates/snipdeck-platform/src/testing.rs:564
-a_hidden_tray_hears_nothing | crates/snipdeck-platform/src/testing.rs:574
-clicks_and_menu_picks_reach_the_app_as_events | crates/snipdeck-platform/src/testing.rs:582
-a_double_click_asks_for_the_main_window | crates/snipdeck-platform/src/testing.rs:599
-explorer_restarting_brings_back_a_wanted_icon_even_after_a_failed_show | crates/snipdeck-platform/src/testing.rs:608
-the_app_hears_when_the_icon_appears_and_goes_once_per_change | crates/snipdeck-platform/src/testing.rs:622
-a_failed_re_add_leaves_the_icon_gone | crates/snipdeck-platform/src/testing.rs:643
-the_fake_look_follows_what_the_test_sets | crates/snipdeck-platform/src/testing.rs:655
-the_fake_text_scale_follows_what_the_test_sets | crates/snipdeck-platform/src/testing.rs:670
-FakeHello | crates/snipdeck-platform/src/testing.rs:679
-FakeHelloState | crates/snipdeck-platform/src/testing.rs:683
-impl std::fmt::Debug for FakeHello | crates/snipdeck-platform/src/testing.rs:696
-fmt | crates/snipdeck-platform/src/testing.rs:697
-impl Default for FakeHello | crates/snipdeck-platform/src/testing.rs:704
-default | crates/snipdeck-platform/src/testing.rs:705
-impl FakeHello | crates/snipdeck-platform/src/testing.rs:710
-new | crates/snipdeck-platform/src/testing.rs:713
-with | crates/snipdeck-platform/src/testing.rs:729
-set_availability | crates/snipdeck-platform/src/testing.rs:737
-set_ensure | crates/snipdeck-platform/src/testing.rs:742
-set_sign | crates/snipdeck-platform/src/testing.rs:747
-replace_credential | crates/snipdeck-platform/src/testing.rs:752
-set_non_deterministic | crates/snipdeck-platform/src/testing.rs:757
-deletions | crates/snipdeck-platform/src/testing.rs:763
-creates | crates/snipdeck-platform/src/testing.rs:770
-credential_exists | crates/snipdeck-platform/src/testing.rs:776
-os_prompts | crates/snipdeck-platform/src/testing.rs:782
-prompts | crates/snipdeck-platform/src/testing.rs:788
-impl HelloAuthenticator for FakeHello | crates/snipdeck-platform/src/testing.rs:793
-availability | crates/snipdeck-platform/src/testing.rs:794
-ensure_credential | crates/snipdeck-platform/src/testing.rs:798
-delete_credential | crates/snipdeck-platform/src/testing.rs:807
-sign_challenge | crates/snipdeck-platform/src/testing.rs:815
-hello_tests | crates/snipdeck-platform/src/testing.rs:834
-signatures_are_repeatable_until_the_credential_changes | crates/snipdeck-platform/src/testing.rs:838
-non_deterministic_mode_differs_each_time | crates/snipdeck-platform/src/testing.rs:849
-cancel_and_removed_map_to_errors | crates/snipdeck-platform/src/testing.rs:860
-availability_and_ensure_follow_the_fake | crates/snipdeck-platform/src/testing.rs:870
-a_missing_credential_is_removed_without_a_prompt | crates/snipdeck-platform/src/testing.rs:880
-debug_hides_the_secret | crates/snipdeck-platform/src/testing.rs:894
+impl FakeClipboard | crates/snipdeck-platform/src/testing.rs:108
+content_excluded | crates/snipdeck-platform/src/testing.rs:113
+index | crates/snipdeck-platform/src/testing.rs:124
+current | crates/snipdeck-platform/src/testing.rs:135
+note_written | crates/snipdeck-platform/src/testing.rs:140
+put_back | crates/snipdeck-platform/src/testing.rs:147
+may_write | crates/snipdeck-platform/src/testing.rs:158
+busy_for_clear | crates/snipdeck-platform/src/testing.rs:170
+impl Clipboard for FakeClipboard | crates/snipdeck-platform/src/testing.rs:179
+snapshot | crates/snipdeck-platform/src/testing.rs:182
+write_transient | crates/snipdeck-platform/src/testing.rs:196
+write_persistent | crates/snipdeck-platform/src/testing.rs:207
+write_confirmed | crates/snipdeck-platform/src/testing.rs:219
+is_complete | crates/snipdeck-platform/src/testing.rs:229
+restore | crates/snipdeck-platform/src/testing.rs:232
+restore_forced | crates/snipdeck-platform/src/testing.rs:240
+FakeKeyboard | crates/snipdeck-platform/src/testing.rs:253
+impl Keyboard for FakeKeyboard | crates/snipdeck-platform/src/testing.rs:266
+held_modifiers | crates/snipdeck-platform/src/testing.rs:267
+send | crates/snipdeck-platform/src/testing.rs:274
+FakeTiming | crates/snipdeck-platform/src/testing.rs:291
+impl Timing for FakeTiming | crates/snipdeck-platform/src/testing.rs:298
+now | crates/snipdeck-platform/src/testing.rs:299
+sleep | crates/snipdeck-platform/src/testing.rs:302
+lock | crates/snipdeck-platform/src/testing.rs:309
+TrayState | crates/snipdeck-platform/src/testing.rs:315
+EventSink | crates/snipdeck-platform/src/testing.rs:324
+FakeTray | crates/snipdeck-platform/src/testing.rs:329
+impl std::fmt::Debug for FakeTray | crates/snipdeck-platform/src/testing.rs:334
+fmt | crates/snipdeck-platform/src/testing.rs:335
+impl FakeTray | crates/snipdeck-platform/src/testing.rs:340
+new | crates/snipdeck-platform/src/testing.rs:342
+set_fail_show | crates/snipdeck-platform/src/testing.rs:358
+visible | crates/snipdeck-platform/src/testing.rs:364
+tooltip | crates/snipdeck-platform/src/testing.rs:370
+hotkeys_paused | crates/snipdeck-platform/src/testing.rs:376
+menus | crates/snipdeck-platform/src/testing.rs:382
+log | crates/snipdeck-platform/src/testing.rs:389
+emit | crates/snipdeck-platform/src/testing.rs:393
+set_on_screen | crates/snipdeck-platform/src/testing.rs:399
+left_click | crates/snipdeck-platform/src/testing.rs:407
+double_click | crates/snipdeck-platform/src/testing.rs:412
+right_click | crates/snipdeck-platform/src/testing.rs:419
+gesture | crates/snipdeck-platform/src/testing.rs:423
+pick | crates/snipdeck-platform/src/testing.rs:446
+taskbar_created | crates/snipdeck-platform/src/testing.rs:456
+impl Tray for FakeTray | crates/snipdeck-platform/src/testing.rs:472
+show | crates/snipdeck-platform/src/testing.rs:473
+hide | crates/snipdeck-platform/src/testing.rs:486
+set_tooltip | crates/snipdeck-platform/src/testing.rs:496
+set_hotkeys_paused | crates/snipdeck-platform/src/testing.rs:503
+set_history | crates/snipdeck-platform/src/testing.rs:510
+set_lock_available | crates/snipdeck-platform/src/testing.rs:517
+set_labels | crates/snipdeck-platform/src/testing.rs:524
+set_double_click_opens | crates/snipdeck-platform/src/testing.rs:531
+FakeSystemLook | crates/snipdeck-platform/src/testing.rs:541
+impl FakeSystemLook | crates/snipdeck-platform/src/testing.rs:543
+new | crates/snipdeck-platform/src/testing.rs:546
+set_text_scale_percent | crates/snipdeck-platform/src/testing.rs:551
+set | crates/snipdeck-platform/src/testing.rs:556
+impl SystemLookSource for FakeSystemLook | crates/snipdeck-platform/src/testing.rs:561
+read | crates/snipdeck-platform/src/testing.rs:562
+text_scale | crates/snipdeck-platform/src/testing.rs:566
+tests | crates/snipdeck-platform/src/testing.rs:572
+tray | crates/snipdeck-platform/src/testing.rs:577
+a_hidden_tray_hears_nothing | crates/snipdeck-platform/src/testing.rs:587
+clicks_and_menu_picks_reach_the_app_as_events | crates/snipdeck-platform/src/testing.rs:595
+a_double_click_asks_for_the_main_window | crates/snipdeck-platform/src/testing.rs:612
+explorer_restarting_brings_back_a_wanted_icon_even_after_a_failed_show | crates/snipdeck-platform/src/testing.rs:621
+the_app_hears_when_the_icon_appears_and_goes_once_per_change | crates/snipdeck-platform/src/testing.rs:635
+a_failed_re_add_leaves_the_icon_gone | crates/snipdeck-platform/src/testing.rs:656
+the_fake_look_follows_what_the_test_sets | crates/snipdeck-platform/src/testing.rs:668
+the_fake_text_scale_follows_what_the_test_sets | crates/snipdeck-platform/src/testing.rs:683
+FakeHello | crates/snipdeck-platform/src/testing.rs:692
+FakeHelloState | crates/snipdeck-platform/src/testing.rs:696
+impl std::fmt::Debug for FakeHello | crates/snipdeck-platform/src/testing.rs:709
+fmt | crates/snipdeck-platform/src/testing.rs:710
+impl Default for FakeHello | crates/snipdeck-platform/src/testing.rs:717
+default | crates/snipdeck-platform/src/testing.rs:718
+impl FakeHello | crates/snipdeck-platform/src/testing.rs:723
+new | crates/snipdeck-platform/src/testing.rs:726
+with | crates/snipdeck-platform/src/testing.rs:742
+set_availability | crates/snipdeck-platform/src/testing.rs:750
+set_ensure | crates/snipdeck-platform/src/testing.rs:755
+set_sign | crates/snipdeck-platform/src/testing.rs:760
+replace_credential | crates/snipdeck-platform/src/testing.rs:765
+set_non_deterministic | crates/snipdeck-platform/src/testing.rs:770
+deletions | crates/snipdeck-platform/src/testing.rs:776
+creates | crates/snipdeck-platform/src/testing.rs:783
+credential_exists | crates/snipdeck-platform/src/testing.rs:789
+os_prompts | crates/snipdeck-platform/src/testing.rs:795
+prompts | crates/snipdeck-platform/src/testing.rs:801
+impl HelloAuthenticator for FakeHello | crates/snipdeck-platform/src/testing.rs:806
+availability | crates/snipdeck-platform/src/testing.rs:807
+ensure_credential | crates/snipdeck-platform/src/testing.rs:811
+delete_credential | crates/snipdeck-platform/src/testing.rs:820
+sign_challenge | crates/snipdeck-platform/src/testing.rs:828
+hello_tests | crates/snipdeck-platform/src/testing.rs:847
+signatures_are_repeatable_until_the_credential_changes | crates/snipdeck-platform/src/testing.rs:851
+non_deterministic_mode_differs_each_time | crates/snipdeck-platform/src/testing.rs:862
+cancel_and_removed_map_to_errors | crates/snipdeck-platform/src/testing.rs:873
+availability_and_ensure_follow_the_fake | crates/snipdeck-platform/src/testing.rs:883
+a_missing_credential_is_removed_without_a_prompt | crates/snipdeck-platform/src/testing.rs:893
+debug_hides_the_secret | crates/snipdeck-platform/src/testing.rs:907
 
 ### crates/snipdeck-platform/src/tray.rs
 
@@ -8853,93 +9164,93 @@ TrayLabels | crates/snipdeck-platform/src/tray.rs:114
 impl Default for TrayLabels | crates/snipdeck-platform/src/tray.rs:141
 default | crates/snipdeck-platform/src/tray.rs:142
 TrayChords | crates/snipdeck-platform/src/tray.rs:163
-impl TrayLabels | crates/snipdeck-platform/src/tray.rs:172
-with_chords | crates/snipdeck-platform/src/tray.rs:177
-tooltip | crates/snipdeck-platform/src/tray.rs:198
-impl TrayLabels | crates/snipdeck-platform/src/tray.rs:220
-of | crates/snipdeck-platform/src/tray.rs:223
-TrayEvent | crates/snipdeck-platform/src/tray.rs:242
-MenuLine | crates/snipdeck-platform/src/tray.rs:281
-Gesture | crates/snipdeck-platform/src/tray.rs:297
-Reaction | crates/snipdeck-platform/src/tray.rs:311
-NIN_SELECT | crates/snipdeck-platform/src/tray.rs:321
-NIN_KEYSELECT | crates/snipdeck-platform/src/tray.rs:323
-WM_LBUTTONDBLCLK | crates/snipdeck-platform/src/tray.rs:325
-WM_CONTEXTMENU | crates/snipdeck-platform/src/tray.rs:327
-classify | crates/snipdeck-platform/src/tray.rs:336
-ClickDeferral | crates/snipdeck-platform/src/tray.rs:355
-impl ClickDeferral | crates/snipdeck-platform/src/tray.rs:361
-select | crates/snipdeck-platform/src/tray.rs:365
-double_select | crates/snipdeck-platform/src/tray.rs:375
-release | crates/snipdeck-platform/src/tray.rs:381
-decode_callback | crates/snipdeck-platform/src/tray.rs:395
-decode_anchor | crates/snipdeck-platform/src/tray.rs:405
-Tray | crates/snipdeck-platform/src/tray.rs:420
-show | crates/snipdeck-platform/src/tray.rs:429
-hide | crates/snipdeck-platform/src/tray.rs:436
-set_tooltip | crates/snipdeck-platform/src/tray.rs:443
-set_hotkeys_paused | crates/snipdeck-platform/src/tray.rs:450
-set_history | crates/snipdeck-platform/src/tray.rs:458
-set_lock_available | crates/snipdeck-platform/src/tray.rs:466
-set_labels | crates/snipdeck-platform/src/tray.rs:473
-set_double_click_opens | crates/snipdeck-platform/src/tray.rs:481
-TrayModel | crates/snipdeck-platform/src/tray.rs:490
-History | crates/snipdeck-platform/src/tray.rs:503
-impl TrayModel | crates/snipdeck-platform/src/tray.rs:509
-new | crates/snipdeck-platform/src/tray.rs:512
-set_double_click_opens | crates/snipdeck-platform/src/tray.rs:527
-defers_select | crates/snipdeck-platform/src/tray.rs:533
-show | crates/snipdeck-platform/src/tray.rs:538
-hide | crates/snipdeck-platform/src/tray.rs:543
-is_wanted | crates/snipdeck-platform/src/tray.rs:549
-set_tooltip | crates/snipdeck-platform/src/tray.rs:554
-tooltip | crates/snipdeck-platform/src/tray.rs:560
-tooltip_utf16 | crates/snipdeck-platform/src/tray.rs:571
-hotkeys_paused | crates/snipdeck-platform/src/tray.rs:585
-set_hotkeys_paused | crates/snipdeck-platform/src/tray.rs:590
-history_paused | crates/snipdeck-platform/src/tray.rs:596
-history_available | crates/snipdeck-platform/src/tray.rs:602
-set_history | crates/snipdeck-platform/src/tray.rs:608
-lock_available | crates/snipdeck-platform/src/tray.rs:618
-set_lock_available | crates/snipdeck-platform/src/tray.rs:624
-set_labels | crates/snipdeck-platform/src/tray.rs:629
-menu | crates/snipdeck-platform/src/tray.rs:635
-gesture | crates/snipdeck-platform/src/tray.rs:662
-pick | crates/snipdeck-platform/src/tray.rs:675
-on_taskbar_created | crates/snipdeck-platform/src/tray.rs:701
-tests | crates/snipdeck-platform/src/tray.rs:707
-model | crates/snipdeck-platform/src/tray.rs:710
-only_select_and_context_menu_codes_are_gestures | crates/snipdeck-platform/src/tray.rs:717
-the_callback_words_are_split_and_the_anchor_is_signed | crates/snipdeck-platform/src/tray.rs:729
-left_click_toggles_the_panel | crates/snipdeck-platform/src/tray.rs:738
-enter_on_the_icon_toggles_the_panel_like_a_click | crates/snipdeck-platform/src/tray.rs:747
-without_a_double_click_action_a_click_acts_at_once | crates/snipdeck-platform/src/tray.rs:756
-a_single_click_acts_after_the_double_click_time_and_not_before | crates/snipdeck-platform/src/tray.rs:774
-a_double_click_drops_the_held_click | crates/snipdeck-platform/src/tray.rs:786
-a_select_after_the_double_click_is_ignored_for_the_double_click_time | crates/snipdeck-platform/src/tray.rs:798
-double_click_opens_the_main_window | crates/snipdeck-platform/src/tray.rs:809
-right_click_offers_the_menu_with_quit_after_a_separator | crates/snipdeck-platform/src/tray.rs:820
-chords | crates/snipdeck-platform/src/tray.rs:854
-the_menu_shows_each_shortcut_beside_its_entry | crates/snipdeck-platform/src/tray.rs:865
-a_shortcut_that_is_off_is_not_shown_and_a_changed_one_replaces_the_old | crates/snipdeck-platform/src/tray.rs:879
-the_hover_text_names_the_panel_and_picker_shortcuts | crates/snipdeck-platform/src/tray.rs:896
-a_hover_line_that_does_not_fit_is_left_out_whole | crates/snipdeck-platform/src/tray.rs:919
-menu_labels | crates/snipdeck-platform/src/tray.rs:943
-pause_history_is_in_the_menu_only_while_clipboard_history_is_on | crates/snipdeck-platform/src/tray.rs:957
-picking_pause_history_asks_and_the_check_mark_follows_what_the_app_reports | crates/snipdeck-platform/src/tray.rs:973
-lock_now_is_in_the_menu_only_while_it_is_available_and_sits_above_quit | crates/snipdeck-platform/src/tray.rs:997
-picking_lock_now_asks_the_app_to_lock | crates/snipdeck-platform/src/tray.rs:1011
-lock_now_has_its_own_command_id_and_the_old_ones_keep_theirs | crates/snipdeck-platform/src/tray.rs:1017
-the_new_entry_has_its_own_command_id | crates/snipdeck-platform/src/tray.rs:1026
-the_tooltip_says_the_hotkeys_are_paused_while_they_are | crates/snipdeck-platform/src/tray.rs:1039
-translated_labels_replace_the_english_ones_in_the_menu | crates/snipdeck-platform/src/tray.rs:1053
-the_default_labels_are_the_english_entry_names | crates/snipdeck-platform/src/tray.rs:1096
-pause_hotkeys_toggles_and_shows_a_check | crates/snipdeck-platform/src/tray.rs:1104
-the_other_entries_map_to_their_events | crates/snipdeck-platform/src/tray.rs:1130
-command_ids_round_trip_and_are_never_zero | crates/snipdeck-platform/src/tray.rs:1141
-a_hidden_icon_ignores_stale_gestures | crates/snipdeck-platform/src/tray.rs:1151
-explorer_restarting_re_adds_a_wanted_icon_only | crates/snipdeck-platform/src/tray.rs:1160
-the_tooltip_is_cut_to_what_the_shell_shows_without_splitting_a_pair | crates/snipdeck-platform/src/tray.rs:1170
+impl TrayLabels | crates/snipdeck-platform/src/tray.rs:170
+with_chords | crates/snipdeck-platform/src/tray.rs:175
+tooltip | crates/snipdeck-platform/src/tray.rs:195
+impl TrayLabels | crates/snipdeck-platform/src/tray.rs:217
+of | crates/snipdeck-platform/src/tray.rs:220
+TrayEvent | crates/snipdeck-platform/src/tray.rs:239
+MenuLine | crates/snipdeck-platform/src/tray.rs:278
+Gesture | crates/snipdeck-platform/src/tray.rs:294
+Reaction | crates/snipdeck-platform/src/tray.rs:308
+NIN_SELECT | crates/snipdeck-platform/src/tray.rs:318
+NIN_KEYSELECT | crates/snipdeck-platform/src/tray.rs:320
+WM_LBUTTONDBLCLK | crates/snipdeck-platform/src/tray.rs:322
+WM_CONTEXTMENU | crates/snipdeck-platform/src/tray.rs:324
+classify | crates/snipdeck-platform/src/tray.rs:333
+ClickDeferral | crates/snipdeck-platform/src/tray.rs:352
+impl ClickDeferral | crates/snipdeck-platform/src/tray.rs:358
+select | crates/snipdeck-platform/src/tray.rs:362
+double_select | crates/snipdeck-platform/src/tray.rs:372
+release | crates/snipdeck-platform/src/tray.rs:378
+decode_callback | crates/snipdeck-platform/src/tray.rs:392
+decode_anchor | crates/snipdeck-platform/src/tray.rs:402
+Tray | crates/snipdeck-platform/src/tray.rs:417
+show | crates/snipdeck-platform/src/tray.rs:426
+hide | crates/snipdeck-platform/src/tray.rs:433
+set_tooltip | crates/snipdeck-platform/src/tray.rs:440
+set_hotkeys_paused | crates/snipdeck-platform/src/tray.rs:447
+set_history | crates/snipdeck-platform/src/tray.rs:455
+set_lock_available | crates/snipdeck-platform/src/tray.rs:463
+set_labels | crates/snipdeck-platform/src/tray.rs:470
+set_double_click_opens | crates/snipdeck-platform/src/tray.rs:478
+TrayModel | crates/snipdeck-platform/src/tray.rs:487
+History | crates/snipdeck-platform/src/tray.rs:500
+impl TrayModel | crates/snipdeck-platform/src/tray.rs:506
+new | crates/snipdeck-platform/src/tray.rs:509
+set_double_click_opens | crates/snipdeck-platform/src/tray.rs:524
+defers_select | crates/snipdeck-platform/src/tray.rs:530
+show | crates/snipdeck-platform/src/tray.rs:535
+hide | crates/snipdeck-platform/src/tray.rs:540
+is_wanted | crates/snipdeck-platform/src/tray.rs:546
+set_tooltip | crates/snipdeck-platform/src/tray.rs:551
+tooltip | crates/snipdeck-platform/src/tray.rs:557
+tooltip_utf16 | crates/snipdeck-platform/src/tray.rs:568
+hotkeys_paused | crates/snipdeck-platform/src/tray.rs:582
+set_hotkeys_paused | crates/snipdeck-platform/src/tray.rs:587
+history_paused | crates/snipdeck-platform/src/tray.rs:593
+history_available | crates/snipdeck-platform/src/tray.rs:599
+set_history | crates/snipdeck-platform/src/tray.rs:605
+lock_available | crates/snipdeck-platform/src/tray.rs:615
+set_lock_available | crates/snipdeck-platform/src/tray.rs:621
+set_labels | crates/snipdeck-platform/src/tray.rs:626
+menu | crates/snipdeck-platform/src/tray.rs:632
+gesture | crates/snipdeck-platform/src/tray.rs:659
+pick | crates/snipdeck-platform/src/tray.rs:672
+on_taskbar_created | crates/snipdeck-platform/src/tray.rs:698
+tests | crates/snipdeck-platform/src/tray.rs:704
+model | crates/snipdeck-platform/src/tray.rs:707
+only_select_and_context_menu_codes_are_gestures | crates/snipdeck-platform/src/tray.rs:714
+the_callback_words_are_split_and_the_anchor_is_signed | crates/snipdeck-platform/src/tray.rs:726
+left_click_toggles_the_panel | crates/snipdeck-platform/src/tray.rs:735
+enter_on_the_icon_toggles_the_panel_like_a_click | crates/snipdeck-platform/src/tray.rs:744
+without_a_double_click_action_a_click_acts_at_once | crates/snipdeck-platform/src/tray.rs:753
+a_single_click_acts_after_the_double_click_time_and_not_before | crates/snipdeck-platform/src/tray.rs:771
+a_double_click_drops_the_held_click | crates/snipdeck-platform/src/tray.rs:783
+a_select_after_the_double_click_is_ignored_for_the_double_click_time | crates/snipdeck-platform/src/tray.rs:795
+double_click_opens_the_main_window | crates/snipdeck-platform/src/tray.rs:806
+right_click_offers_the_menu_with_quit_after_a_separator | crates/snipdeck-platform/src/tray.rs:817
+chords | crates/snipdeck-platform/src/tray.rs:851
+the_menu_shows_each_shortcut_beside_its_entry | crates/snipdeck-platform/src/tray.rs:861
+a_shortcut_that_is_off_is_not_shown_and_a_changed_one_replaces_the_old | crates/snipdeck-platform/src/tray.rs:876
+the_hover_text_names_the_panel_and_picker_shortcuts | crates/snipdeck-platform/src/tray.rs:892
+a_hover_line_that_does_not_fit_is_left_out_whole | crates/snipdeck-platform/src/tray.rs:915
+menu_labels | crates/snipdeck-platform/src/tray.rs:939
+pause_history_is_in_the_menu_only_while_clipboard_history_is_on | crates/snipdeck-platform/src/tray.rs:953
+picking_pause_history_asks_and_the_check_mark_follows_what_the_app_reports | crates/snipdeck-platform/src/tray.rs:969
+lock_now_is_in_the_menu_only_while_it_is_available_and_sits_above_quit | crates/snipdeck-platform/src/tray.rs:993
+picking_lock_now_asks_the_app_to_lock | crates/snipdeck-platform/src/tray.rs:1007
+lock_now_has_its_own_command_id_and_the_old_ones_keep_theirs | crates/snipdeck-platform/src/tray.rs:1013
+the_new_entry_has_its_own_command_id | crates/snipdeck-platform/src/tray.rs:1022
+the_tooltip_says_the_hotkeys_are_paused_while_they_are | crates/snipdeck-platform/src/tray.rs:1035
+translated_labels_replace_the_english_ones_in_the_menu | crates/snipdeck-platform/src/tray.rs:1049
+the_default_labels_are_the_english_entry_names | crates/snipdeck-platform/src/tray.rs:1092
+pause_hotkeys_toggles_and_shows_a_check | crates/snipdeck-platform/src/tray.rs:1100
+the_other_entries_map_to_their_events | crates/snipdeck-platform/src/tray.rs:1126
+command_ids_round_trip_and_are_never_zero | crates/snipdeck-platform/src/tray.rs:1137
+a_hidden_icon_ignores_stale_gestures | crates/snipdeck-platform/src/tray.rs:1147
+explorer_restarting_re_adds_a_wanted_icon_only | crates/snipdeck-platform/src/tray.rs:1156
+the_tooltip_is_cut_to_what_the_shell_shows_without_splitting_a_pair | crates/snipdeck-platform/src/tray.rs:1166
 
 ### crates/snipdeck-platform/src/tray_timing.rs
 
@@ -8984,55 +9295,69 @@ VK_RWIN | crates/snipdeck-platform/src/typing.rs:47
 VK_NUMLOCK | crates/snipdeck-platform/src/typing.rs:49
 VK_SCROLL | crates/snipdeck-platform/src/typing.rs:51
 VK_LSHIFT | crates/snipdeck-platform/src/typing.rs:53
-VK_RMENU | crates/snipdeck-platform/src/typing.rs:55
-VK_PROCESSKEY | crates/snipdeck-platform/src/typing.rs:57
-Translation | crates/snipdeck-platform/src/typing.rs:61
-impl std::fmt::Debug for Translation | crates/snipdeck-platform/src/typing.rs:72
-fmt | crates/snipdeck-platform/src/typing.rs:73
-Stroke | crates/snipdeck-platform/src/typing.rs:84
-TypedEvent | crates/snipdeck-platform/src/typing.rs:99
-impl std::fmt::Debug for TypedEvent | crates/snipdeck-platform/src/typing.rs:116
-fmt | crates/snipdeck-platform/src/typing.rs:117
-is_plain_tab | crates/snipdeck-platform/src/typing.rs:131
-classify | crates/snipdeck-platform/src/typing.rs:143
-Classifier | crates/snipdeck-platform/src/typing.rs:184
-impl Classifier | crates/snipdeck-platform/src/typing.rs:192
-new | crates/snipdeck-platform/src/typing.rs:195
-with_caps | crates/snipdeck-platform/src/typing.rs:201
-caps | crates/snipdeck-platform/src/typing.rs:210
-classify | crates/snipdeck-platform/src/typing.rs:215
-compose | crates/snipdeck-platform/src/typing.rs:234
-backspace_count | crates/snipdeck-platform/src/typing.rs:265
-TypeBuffer | crates/snipdeck-platform/src/typing.rs:270
-impl std::fmt::Debug for TypeBuffer | crates/snipdeck-platform/src/typing.rs:275
-fmt | crates/snipdeck-platform/src/typing.rs:276
-impl Default for TypeBuffer | crates/snipdeck-platform/src/typing.rs:281
-default | crates/snipdeck-platform/src/typing.rs:282
-impl Drop for TypeBuffer | crates/snipdeck-platform/src/typing.rs:290
-drop | crates/snipdeck-platform/src/typing.rs:291
-impl TypeBuffer | crates/snipdeck-platform/src/typing.rs:296
-new | crates/snipdeck-platform/src/typing.rs:299
-apply | crates/snipdeck-platform/src/typing.rs:304
-push | crates/snipdeck-platform/src/typing.rs:316
-reset | crates/snipdeck-platform/src/typing.rs:326
-len | crates/snipdeck-platform/src/typing.rs:333
-is_empty | crates/snipdeck-platform/src/typing.rs:339
-suffix_match | crates/snipdeck-platform/src/typing.rs:347
-tests | crates/snipdeck-platform/src/typing.rs:372
-only_a_plain_tab_is_the_hints | crates/snipdeck-platform/src/typing.rs:374
-stroke | crates/snipdeck-platform/src/typing.rs:399
-ch | crates/snipdeck-platform/src/typing.rs:409
-the_key_event_table | crates/snipdeck-platform/src/typing.rs:414
-typed | crates/snipdeck-platform/src/typing.rs:486
-the_buffer_keeps_the_last_32_characters | crates/snipdeck-platform/src/typing.rs:493
-backspace_and_reset_edit_the_buffer | crates/snipdeck-platform/src/typing.rs:502
-the_longest_suffix_wins_and_empty_triggers_never_match | crates/snipdeck-platform/src/typing.rs:516
-a_dead_key_and_the_next_letter_type_the_composed_letter | crates/snipdeck-platform/src/typing.rs:529
-caps_lock_is_counted_from_the_presses_the_hook_sees | crates/snipdeck-platform/src/typing.rs:569
-caps_lock_with_shift_types_what_the_layout_says | crates/snipdeck-platform/src/typing.rs:580
-matching_is_case_sensitive_unicode_and_never_past_the_buffer | crates/snipdeck-platform/src/typing.rs:587
-backspaces_count_graphemes | crates/snipdeck-platform/src/typing.rs:602
-debug_shows_no_typed_text | crates/snipdeck-platform/src/typing.rs:613
+VK_RSHIFT | crates/snipdeck-platform/src/typing.rs:55
+VK_RMENU | crates/snipdeck-platform/src/typing.rs:57
+VK_PROCESSKEY | crates/snipdeck-platform/src/typing.rs:59
+Translation | crates/snipdeck-platform/src/typing.rs:63
+impl std::fmt::Debug for Translation | crates/snipdeck-platform/src/typing.rs:74
+fmt | crates/snipdeck-platform/src/typing.rs:75
+Stroke | crates/snipdeck-platform/src/typing.rs:86
+TypedEvent | crates/snipdeck-platform/src/typing.rs:101
+impl std::fmt::Debug for TypedEvent | crates/snipdeck-platform/src/typing.rs:118
+fmt | crates/snipdeck-platform/src/typing.rs:119
+is_plain_tab | crates/snipdeck-platform/src/typing.rs:133
+classify | crates/snipdeck-platform/src/typing.rs:145
+Classifier | crates/snipdeck-platform/src/typing.rs:188
+impl Classifier | crates/snipdeck-platform/src/typing.rs:201
+new | crates/snipdeck-platform/src/typing.rs:204
+with_caps | crates/snipdeck-platform/src/typing.rs:209
+reading_caps | crates/snipdeck-platform/src/typing.rs:218
+caps_read | crates/snipdeck-platform/src/typing.rs:225
+key_up | crates/snipdeck-platform/src/typing.rs:234
+caps | crates/snipdeck-platform/src/typing.rs:247
+classify | crates/snipdeck-platform/src/typing.rs:252
+HookHealth | crates/snipdeck-platform/src/typing.rs:276
+impl HookHealth | crates/snipdeck-platform/src/typing.rs:282
+new | crates/snipdeck-platform/src/typing.rs:292
+saw | crates/snipdeck-platform/src/typing.rs:300
+missed | crates/snipdeck-platform/src/typing.rs:306
+compose | crates/snipdeck-platform/src/typing.rs:321
+backspace_count | crates/snipdeck-platform/src/typing.rs:352
+TypeBuffer | crates/snipdeck-platform/src/typing.rs:357
+impl std::fmt::Debug for TypeBuffer | crates/snipdeck-platform/src/typing.rs:362
+fmt | crates/snipdeck-platform/src/typing.rs:363
+impl Default for TypeBuffer | crates/snipdeck-platform/src/typing.rs:368
+default | crates/snipdeck-platform/src/typing.rs:369
+impl Drop for TypeBuffer | crates/snipdeck-platform/src/typing.rs:377
+drop | crates/snipdeck-platform/src/typing.rs:378
+impl TypeBuffer | crates/snipdeck-platform/src/typing.rs:383
+new | crates/snipdeck-platform/src/typing.rs:386
+apply | crates/snipdeck-platform/src/typing.rs:391
+push | crates/snipdeck-platform/src/typing.rs:403
+reset | crates/snipdeck-platform/src/typing.rs:413
+len | crates/snipdeck-platform/src/typing.rs:420
+is_empty | crates/snipdeck-platform/src/typing.rs:426
+suffix_match | crates/snipdeck-platform/src/typing.rs:434
+tests | crates/snipdeck-platform/src/typing.rs:459
+only_a_plain_tab_is_the_hints | crates/snipdeck-platform/src/typing.rs:461
+stroke | crates/snipdeck-platform/src/typing.rs:486
+ch | crates/snipdeck-platform/src/typing.rs:496
+the_key_event_table | crates/snipdeck-platform/src/typing.rs:501
+typed | crates/snipdeck-platform/src/typing.rs:573
+the_buffer_keeps_the_last_32_characters | crates/snipdeck-platform/src/typing.rs:580
+backspace_and_reset_edit_the_buffer | crates/snipdeck-platform/src/typing.rs:589
+the_longest_suffix_wins_and_empty_triggers_never_match | crates/snipdeck-platform/src/typing.rs:603
+a_dead_key_and_the_next_letter_type_the_composed_letter | crates/snipdeck-platform/src/typing.rs:616
+caps_lock_is_counted_from_the_presses_the_hook_sees | crates/snipdeck-platform/src/typing.rs:656
+a_held_caps_lock_toggles_once | crates/snipdeck-platform/src/typing.rs:668
+a_shift_that_may_have_turned_caps_lock_off_asks_for_the_true_state | crates/snipdeck-platform/src/typing.rs:684
+a_reading_of_caps_lock_from_before_a_press_or_a_later_reading_is_dropped | crates/snipdeck-platform/src/typing.rs:697
+hooks_that_missed_input_are_put_back_and_not_over_and_over | crates/snipdeck-platform/src/typing.rs:710
+an_input_time_before_the_last_one_seen_is_not_missed_input | crates/snipdeck-platform/src/typing.rs:726
+caps_lock_with_shift_types_what_the_layout_says | crates/snipdeck-platform/src/typing.rs:737
+matching_is_case_sensitive_unicode_and_never_past_the_buffer | crates/snipdeck-platform/src/typing.rs:744
+backspaces_count_graphemes | crates/snipdeck-platform/src/typing.rs:759
+debug_shows_no_typed_text | crates/snipdeck-platform/src/typing.rs:770
 
 ### crates/snipdeck-platform/src/win_formats.rs
 
@@ -9041,122 +9366,145 @@ OWNER_HANDLE_FORMATS | crates/snipdeck-platform/src/win_formats.rs:8
 PRIVATE_AND_GDI_RANGE | crates/snipdeck-platform/src/win_formats.rs:11
 is_memory_format | crates/snipdeck-platform/src/win_formats.rs:15
 is_unkeepable_format | crates/snipdeck-platform/src/win_formats.rs:26
-SnapshotBudget | crates/snipdeck-platform/src/win_formats.rs:34
-impl SnapshotBudget | crates/snipdeck-platform/src/win_formats.rs:44
-new | crates/snipdeck-platform/src/win_formats.rs:46
-room | crates/snipdeck-platform/src/win_formats.rs:56
-took | crates/snipdeck-platform/src/win_formats.rs:61
-missed | crates/snipdeck-platform/src/win_formats.rs:66
-missed_softly | crates/snipdeck-platform/src/win_formats.rs:73
-incomplete | crates/snipdeck-platform/src/win_formats.rs:78
-MARKER_DWORD_ZERO | crates/snipdeck-platform/src/win_formats.rs:86
-DROPEFFECT_COPY | crates/snipdeck-platform/src/win_formats.rs:90
-unicode_text | crates/snipdeck-platform/src/win_formats.rs:93
-from_unicode_text | crates/snipdeck-platform/src/win_formats.rs:102
-DROPFILES_SIZE | crates/snipdeck-platform/src/win_formats.rs:114
-drop_files | crates/snipdeck-platform/src/win_formats.rs:120
-parse_drop_files | crates/snipdeck-platform/src/win_formats.rs:146
-MAX_DROP_FILES | crates/snipdeck-platform/src/win_formats.rs:187
-ClipFiles | crates/snipdeck-platform/src/win_formats.rs:191
-clip_files | crates/snipdeck-platform/src/win_formats.rs:199
-is_plain_file_name | crates/snipdeck-platform/src/win_formats.rs:211
-distinct_names | crates/snipdeck-platform/src/win_formats.rs:221
-PASTE_DIR_PREFIX | crates/snipdeck-platform/src/win_formats.rs:244
-is_paste_dir_name | crates/snipdeck-platform/src/win_formats.rs:247
-paste_dir_name | crates/snipdeck-platform/src/win_formats.rs:254
-claim_paste_dir | crates/snipdeck-platform/src/win_formats.rs:270
-os_random | crates/snipdeck-platform/src/win_formats.rs:291
-newest_paste_dir | crates/snipdeck-platform/src/win_formats.rs:299
-scrub_dir | crates/snipdeck-platform/src/win_formats.rs:326
-remove_paste_dirs | crates/snipdeck-platform/src/win_formats.rs:361
-ListedPasteDir | crates/snipdeck-platform/src/win_formats.rs:386
-remove_listed_paste_dirs | crates/snipdeck-platform/src/win_formats.rs:392
-remove_listed_paste_dirs_with | crates/snipdeck-platform/src/win_formats.rs:399
-DIB_DECODE_LIMIT | crates/snipdeck-platform/src/win_formats.rs:428
-BITMAPINFOHEADER_SIZE | crates/snipdeck-platform/src/win_formats.rs:431
-dib_size | crates/snipdeck-platform/src/win_formats.rs:435
-row_stride | crates/snipdeck-platform/src/win_formats.rs:444
-png_to_dib | crates/snipdeck-platform/src/win_formats.rs:455
-png_to_dib_within | crates/snipdeck-platform/src/win_formats.rs:459
-over_white | crates/snipdeck-platform/src/win_formats.rs:530
-dib_to_png | crates/snipdeck-platform/src/win_formats.rs:545
-Mask | crates/snipdeck-platform/src/win_formats.rs:551
-impl Mask | crates/snipdeck-platform/src/win_formats.rs:556
-new | crates/snipdeck-platform/src/win_formats.rs:557
-get | crates/snipdeck-platform/src/win_formats.rs:569
-le_u32 | crates/snipdeck-platform/src/win_formats.rs:576
-dib_to_png_within | crates/snipdeck-platform/src/win_formats.rs:580
-RestoreCheck | crates/snipdeck-platform/src/win_formats.rs:685
-impl RestoreCheck | crates/snipdeck-platform/src/win_formats.rs:698
-unchanged | crates/snipdeck-platform/src/win_formats.rs:705
-OwnerLedger | crates/snipdeck-platform/src/win_formats.rs:720
-impl OwnerLedger | crates/snipdeck-platform/src/win_formats.rs:730
-begin_write | crates/snipdeck-platform/src/win_formats.rs:733
-restored | crates/snipdeck-platform/src/win_formats.rs:742
-excludes | crates/snipdeck-platform/src/win_formats.rs:749
-wrote | crates/snipdeck-platform/src/win_formats.rs:758
-destroyed | crates/snipdeck-platform/src/win_formats.rs:763
-generation | crates/snipdeck-platform/src/win_formats.rs:768
-check | crates/snipdeck-platform/src/win_formats.rs:773
-tests | crates/snipdeck-platform/src/win_formats.rs:785
-handle_formats_are_not_memory | crates/snipdeck-platform/src/win_formats.rs:789
-unicode_text_is_nul_terminated_utf16le | crates/snipdeck-platform/src/win_formats.rs:802
-unicode_text_round_trips_and_stops_at_nul | crates/snipdeck-platform/src/win_formats.rs:809
-wide | crates/snipdeck-platform/src/win_formats.rs:817
-drop_files_has_the_dropfiles_header_and_a_double_nul_list | crates/snipdeck-platform/src/win_formats.rs:822
-drop_files_rejects_empty_lists_and_bad_paths | crates/snipdeck-platform/src/win_formats.rs:841
-only_single_components_are_plain_file_names | crates/snipdeck-platform/src/win_formats.rs:848
-only_our_paste_folder_names_are_recognised | crates/snipdeck-platform/src/win_formats.rs:869
-a_new_paste_folder_has_a_random_name_and_survives_a_name_clash | crates/snipdeck-platform/src/win_formats.rs:892
-cleanup_removes_every_paste_folder_but_the_kept_one_and_nothing_else | crates/snipdeck-platform/src/win_formats.rs:914
-listed_cleanup_removes_only_the_listed_folders | crates/snipdeck-platform/src/win_formats.rs:940
-listed_cleanup_uses_the_folders_own_root_and_keeps_what_it_could_not_remove | crates/snipdeck-platform/src/win_formats.rs:963
-cleanup_zeroes_a_pasted_file_before_it_is_deleted | crates/snipdeck-platform/src/win_formats.rs:981
-walk | crates/snipdeck-platform/src/win_formats.rs:997
-a_snapshot_that_leaves_a_format_out_says_so | crates/snipdeck-platform/src/win_formats.rs:1016
-the_newest_paste_folder_is_the_one_a_paste_keeps | crates/snipdeck-platform/src/win_formats.rs:1060
-encode_png | crates/snipdeck-platform/src/win_formats.rs:1095
-u32_at | crates/snipdeck-platform/src/win_formats.rs:1106
-dib_header_describes_a_bottom_up_24_bit_bitmap | crates/snipdeck-platform/src/win_formats.rs:1111
-dib_rows_are_bottom_up_bgr_and_padded | crates/snipdeck-platform/src/win_formats.rs:1126
-dib_composites_transparency_over_white | crates/snipdeck-platform/src/win_formats.rs:1137
-dib_accepts_gray_images | crates/snipdeck-platform/src/win_formats.rs:1145
-invalid_png_has_no_dib | crates/snipdeck-platform/src/win_formats.rs:1153
-decode_png | crates/snipdeck-platform/src/win_formats.rs:1158
-dib_round_trips_through_png_for_1x1_odd_and_even_widths | crates/snipdeck-platform/src/win_formats.rs:1169
-dib_round_trip_of_alpha_is_composited_over_white | crates/snipdeck-platform/src/win_formats.rs:1184
-dib_to_png_reads_top_down_and_bitfields | crates/snipdeck-platform/src/win_formats.rs:1194
-dib_to_png_keeps_alpha_when_a_mask_names_it | crates/snipdeck-platform/src/win_formats.rs:1215
-dib_to_png_rejects_truncated_and_oversized | crates/snipdeck-platform/src/win_formats.rs:1239
-parse_drop_files_round_trips_drop_files | crates/snipdeck-platform/src/win_formats.rs:1256
-parse_drop_files_survives_bad_input | crates/snipdeck-platform/src/win_formats.rs:1268
-small_dib | crates/snipdeck-platform/src/win_formats.rs:1288
-dib_to_png_refuses_overflowing_and_negative_extremes | crates/snipdeck-platform/src/win_formats.rs:1309
-dib_to_png_reads_16_bit_pixels | crates/snipdeck-platform/src/win_formats.rs:1326
-dib_to_png_reads_a_bi_rgb_v5_header_as_opaque | crates/snipdeck-platform/src/win_formats.rs:1344
-dib_to_png_skips_a_colour_table_before_the_pixels | crates/snipdeck-platform/src/win_formats.rs:1359
-parse_drop_files_handles_odd_lengths_and_a_low_offset | crates/snipdeck-platform/src/win_formats.rs:1370
-clip_files_refuses_more_than_the_file_limit | crates/snipdeck-platform/src/win_formats.rs:1385
-duplicate_names_get_a_counter_before_the_extension | crates/snipdeck-platform/src/win_formats.rs:1401
-over_white_endpoints | crates/snipdeck-platform/src/win_formats.rs:1428
-untouched | crates/snipdeck-platform/src/win_formats.rs:1435
-restore_only_over_our_own_unchanged_content | crates/snipdeck-platform/src/win_formats.rs:1446
-crc32 | crates/snipdeck-platform/src/win_formats.rs:1470
-chunk | crates/snipdeck-platform/src/win_formats.rs:1485
-png_claiming | crates/snipdeck-platform/src/win_formats.rs:1495
-a_huge_header_is_refused_before_anything_is_allocated | crates/snipdeck-platform/src/win_formats.rs:1507
-the_huge_header_reaches_the_size_check | crates/snipdeck-platform/src/win_formats.rs:1517
-the_limit_is_inclusive | crates/snipdeck-platform/src/win_formats.rs:1528
-dib_size_rejects_dimensions_the_header_cannot_hold | crates/snipdeck-platform/src/win_formats.rs:1538
-written | crates/snipdeck-platform/src/win_formats.rs:1544
-markers_stamped_by_our_restore_of_an_ordinary_copy_do_not_exclude_it | crates/snipdeck-platform/src/win_formats.rs:1552
-a_restore_of_a_copy_that_asked_to_be_left_out_stays_excluded | crates/snipdeck-platform/src/win_formats.rs:1566
-markers_on_anything_but_our_untouched_restore_exclude | crates/snipdeck-platform/src/win_formats.rs:1575
-a_write_untouched_since_is_restorable | crates/snipdeck-platform/src/win_formats.rs:1593
-any_change_of_the_sequence_number_after_the_write_is_someone_elses | crates/snipdeck-platform/src/win_formats.rs:1600
-a_foreign_empty_clipboard_refuses_the_restore | crates/snipdeck-platform/src/win_formats.rs:1607
-a_refused_write_invalidates_the_previous_one | crates/snipdeck-platform/src/win_formats.rs:1616
-a_restore_invalidates_the_write_it_restored | crates/snipdeck-platform/src/win_formats.rs:1627
+OLE_PLUMBING | crates/snipdeck-platform/src/win_formats.rs:32
+is_ole_plumbing | crates/snipdeck-platform/src/win_formats.rs:49
+DIB_FORMATS | crates/snipdeck-platform/src/win_formats.rs:56
+dibs_in_order | crates/snipdeck-platform/src/win_formats.rs:60
+ClipImage | crates/snipdeck-platform/src/win_formats.rs:68
+impl ClipImage | crates/snipdeck-platform/src/win_formats.rs:75
+into_png | crates/snipdeck-platform/src/win_formats.rs:77
+SnapshotBudget | crates/snipdeck-platform/src/win_formats.rs:95
+impl SnapshotBudget | crates/snipdeck-platform/src/win_formats.rs:105
+new | crates/snipdeck-platform/src/win_formats.rs:107
+room | crates/snipdeck-platform/src/win_formats.rs:117
+took | crates/snipdeck-platform/src/win_formats.rs:122
+missed | crates/snipdeck-platform/src/win_formats.rs:127
+missed_softly | crates/snipdeck-platform/src/win_formats.rs:134
+incomplete | crates/snipdeck-platform/src/win_formats.rs:139
+MARKER_DWORD_ZERO | crates/snipdeck-platform/src/win_formats.rs:147
+DROPEFFECT_COPY | crates/snipdeck-platform/src/win_formats.rs:151
+unicode_text | crates/snipdeck-platform/src/win_formats.rs:154
+from_unicode_text | crates/snipdeck-platform/src/win_formats.rs:163
+DROPFILES_SIZE | crates/snipdeck-platform/src/win_formats.rs:175
+drop_files | crates/snipdeck-platform/src/win_formats.rs:181
+parse_drop_files | crates/snipdeck-platform/src/win_formats.rs:207
+MAX_DROP_FILES | crates/snipdeck-platform/src/win_formats.rs:248
+ClipFiles | crates/snipdeck-platform/src/win_formats.rs:252
+clip_files | crates/snipdeck-platform/src/win_formats.rs:260
+is_plain_file_name | crates/snipdeck-platform/src/win_formats.rs:272
+distinct_names | crates/snipdeck-platform/src/win_formats.rs:282
+PASTE_DIR_PREFIX | crates/snipdeck-platform/src/win_formats.rs:305
+is_paste_dir_name | crates/snipdeck-platform/src/win_formats.rs:308
+paste_dir_name | crates/snipdeck-platform/src/win_formats.rs:315
+claim_paste_dir | crates/snipdeck-platform/src/win_formats.rs:331
+os_random | crates/snipdeck-platform/src/win_formats.rs:352
+newest_paste_dir | crates/snipdeck-platform/src/win_formats.rs:360
+scrub_dir | crates/snipdeck-platform/src/win_formats.rs:387
+remove_paste_dirs | crates/snipdeck-platform/src/win_formats.rs:422
+instance_paste_root | crates/snipdeck-platform/src/win_formats.rs:445
+is_instance_name | crates/snipdeck-platform/src/win_formats.rs:450
+remove_left_paste_files | crates/snipdeck-platform/src/win_formats.rs:457
+ListedPasteDir | crates/snipdeck-platform/src/win_formats.rs:489
+remove_listed_paste_dirs | crates/snipdeck-platform/src/win_formats.rs:495
+remove_listed_paste_dirs_with | crates/snipdeck-platform/src/win_formats.rs:502
+DIB_DECODE_LIMIT | crates/snipdeck-platform/src/win_formats.rs:531
+BITMAPINFOHEADER_SIZE | crates/snipdeck-platform/src/win_formats.rs:534
+dib_size | crates/snipdeck-platform/src/win_formats.rs:538
+row_stride | crates/snipdeck-platform/src/win_formats.rs:547
+png_to_dib | crates/snipdeck-platform/src/win_formats.rs:558
+png_to_dib_within | crates/snipdeck-platform/src/win_formats.rs:562
+over_white | crates/snipdeck-platform/src/win_formats.rs:633
+dib_to_png | crates/snipdeck-platform/src/win_formats.rs:648
+Mask | crates/snipdeck-platform/src/win_formats.rs:654
+impl Mask | crates/snipdeck-platform/src/win_formats.rs:659
+new | crates/snipdeck-platform/src/win_formats.rs:660
+get | crates/snipdeck-platform/src/win_formats.rs:672
+le_u32 | crates/snipdeck-platform/src/win_formats.rs:679
+DibView | crates/snipdeck-platform/src/win_formats.rs:684
+is_readable_dib | crates/snipdeck-platform/src/win_formats.rs:698
+read_dib | crates/snipdeck-platform/src/win_formats.rs:702
+dib_to_png_within | crates/snipdeck-platform/src/win_formats.rs:778
+RestoreCheck | crates/snipdeck-platform/src/win_formats.rs:840
+impl RestoreCheck | crates/snipdeck-platform/src/win_formats.rs:853
+unchanged | crates/snipdeck-platform/src/win_formats.rs:860
+OwnerLedger | crates/snipdeck-platform/src/win_formats.rs:875
+impl OwnerLedger | crates/snipdeck-platform/src/win_formats.rs:885
+begin_write | crates/snipdeck-platform/src/win_formats.rs:888
+restored | crates/snipdeck-platform/src/win_formats.rs:897
+excludes | crates/snipdeck-platform/src/win_formats.rs:904
+wrote | crates/snipdeck-platform/src/win_formats.rs:913
+destroyed | crates/snipdeck-platform/src/win_formats.rs:918
+generation | crates/snipdeck-platform/src/win_formats.rs:923
+check | crates/snipdeck-platform/src/win_formats.rs:928
+SameContent | crates/snipdeck-platform/src/win_formats.rs:944
+impl SameContent | crates/snipdeck-platform/src/win_formats.rs:949
+put_back | crates/snipdeck-platform/src/win_formats.rs:951
+now | crates/snipdeck-platform/src/win_formats.rs:963
+tests | crates/snipdeck-platform/src/win_formats.rs:972
+content_is_found_again_after_any_number_of_put_backs | crates/snipdeck-platform/src/win_formats.rs:976
+handle_formats_are_not_memory | crates/snipdeck-platform/src/win_formats.rs:994
+unicode_text_is_nul_terminated_utf16le | crates/snipdeck-platform/src/win_formats.rs:1007
+unicode_text_round_trips_and_stops_at_nul | crates/snipdeck-platform/src/win_formats.rs:1014
+wide | crates/snipdeck-platform/src/win_formats.rs:1022
+drop_files_has_the_dropfiles_header_and_a_double_nul_list | crates/snipdeck-platform/src/win_formats.rs:1027
+drop_files_rejects_empty_lists_and_bad_paths | crates/snipdeck-platform/src/win_formats.rs:1046
+only_single_components_are_plain_file_names | crates/snipdeck-platform/src/win_formats.rs:1053
+only_our_paste_folder_names_are_recognised | crates/snipdeck-platform/src/win_formats.rs:1074
+a_new_paste_folder_has_a_random_name_and_survives_a_name_clash | crates/snipdeck-platform/src/win_formats.rs:1097
+cleanup_removes_every_paste_folder_but_the_kept_one_and_nothing_else | crates/snipdeck-platform/src/win_formats.rs:1119
+listed_cleanup_removes_only_the_listed_folders | crates/snipdeck-platform/src/win_formats.rs:1145
+listed_cleanup_uses_the_folders_own_root_and_keeps_what_it_could_not_remove | crates/snipdeck-platform/src/win_formats.rs:1168
+cleanup_zeroes_a_pasted_file_before_it_is_deleted | crates/snipdeck-platform/src/win_formats.rs:1186
+walk | crates/snipdeck-platform/src/win_formats.rs:1202
+a_snapshot_that_leaves_a_format_out_says_so | crates/snipdeck-platform/src/win_formats.rs:1221
+the_newest_paste_folder_is_the_one_a_paste_keeps | crates/snipdeck-platform/src/win_formats.rs:1265
+encode_png | crates/snipdeck-platform/src/win_formats.rs:1300
+u32_at | crates/snipdeck-platform/src/win_formats.rs:1311
+dib_header_describes_a_bottom_up_24_bit_bitmap | crates/snipdeck-platform/src/win_formats.rs:1316
+dib_rows_are_bottom_up_bgr_and_padded | crates/snipdeck-platform/src/win_formats.rs:1331
+dib_composites_transparency_over_white | crates/snipdeck-platform/src/win_formats.rs:1342
+dib_accepts_gray_images | crates/snipdeck-platform/src/win_formats.rs:1350
+invalid_png_has_no_dib | crates/snipdeck-platform/src/win_formats.rs:1358
+decode_png | crates/snipdeck-platform/src/win_formats.rs:1363
+dib_round_trips_through_png_for_1x1_odd_and_even_widths | crates/snipdeck-platform/src/win_formats.rs:1374
+dib_round_trip_of_alpha_is_composited_over_white | crates/snipdeck-platform/src/win_formats.rs:1389
+dib_to_png_reads_top_down_and_bitfields | crates/snipdeck-platform/src/win_formats.rs:1399
+a_bitmap_whose_alpha_was_never_filled_in_is_opaque | crates/snipdeck-platform/src/win_formats.rs:1420
+a_picture_is_read_in_the_form_its_program_put_there | crates/snipdeck-platform/src/win_formats.rs:1431
+ole_plumbing_is_not_snapshotted | crates/snipdeck-platform/src/win_formats.rs:1439
+a_second_copy_leaves_the_pasted_files_of_a_running_one | crates/snipdeck-platform/src/win_formats.rs:1454
+v5_with_alpha | crates/snipdeck-platform/src/win_formats.rs:1480
+dib_to_png_keeps_alpha_when_a_mask_names_it | crates/snipdeck-platform/src/win_formats.rs:1501
+dib_to_png_rejects_truncated_and_oversized | crates/snipdeck-platform/src/win_formats.rs:1509
+parse_drop_files_round_trips_drop_files | crates/snipdeck-platform/src/win_formats.rs:1526
+parse_drop_files_survives_bad_input | crates/snipdeck-platform/src/win_formats.rs:1538
+small_dib | crates/snipdeck-platform/src/win_formats.rs:1558
+dib_to_png_refuses_overflowing_and_negative_extremes | crates/snipdeck-platform/src/win_formats.rs:1579
+dib_to_png_reads_16_bit_pixels | crates/snipdeck-platform/src/win_formats.rs:1596
+dib_to_png_reads_a_bi_rgb_v5_header_as_opaque | crates/snipdeck-platform/src/win_formats.rs:1614
+dib_to_png_skips_a_colour_table_before_the_pixels | crates/snipdeck-platform/src/win_formats.rs:1629
+parse_drop_files_handles_odd_lengths_and_a_low_offset | crates/snipdeck-platform/src/win_formats.rs:1640
+clip_files_refuses_more_than_the_file_limit | crates/snipdeck-platform/src/win_formats.rs:1655
+duplicate_names_get_a_counter_before_the_extension | crates/snipdeck-platform/src/win_formats.rs:1671
+over_white_endpoints | crates/snipdeck-platform/src/win_formats.rs:1698
+untouched | crates/snipdeck-platform/src/win_formats.rs:1705
+restore_only_over_our_own_unchanged_content | crates/snipdeck-platform/src/win_formats.rs:1716
+crc32 | crates/snipdeck-platform/src/win_formats.rs:1740
+chunk | crates/snipdeck-platform/src/win_formats.rs:1755
+png_claiming | crates/snipdeck-platform/src/win_formats.rs:1765
+a_huge_header_is_refused_before_anything_is_allocated | crates/snipdeck-platform/src/win_formats.rs:1777
+the_huge_header_reaches_the_size_check | crates/snipdeck-platform/src/win_formats.rs:1787
+the_limit_is_inclusive | crates/snipdeck-platform/src/win_formats.rs:1798
+dib_size_rejects_dimensions_the_header_cannot_hold | crates/snipdeck-platform/src/win_formats.rs:1808
+written | crates/snipdeck-platform/src/win_formats.rs:1814
+markers_stamped_by_our_restore_of_an_ordinary_copy_do_not_exclude_it | crates/snipdeck-platform/src/win_formats.rs:1822
+a_restore_of_a_copy_that_asked_to_be_left_out_stays_excluded | crates/snipdeck-platform/src/win_formats.rs:1836
+markers_on_anything_but_our_untouched_restore_exclude | crates/snipdeck-platform/src/win_formats.rs:1845
+a_write_untouched_since_is_restorable | crates/snipdeck-platform/src/win_formats.rs:1863
+any_change_of_the_sequence_number_after_the_write_is_someone_elses | crates/snipdeck-platform/src/win_formats.rs:1870
+a_foreign_empty_clipboard_refuses_the_restore | crates/snipdeck-platform/src/win_formats.rs:1877
+a_refused_write_invalidates_the_previous_one | crates/snipdeck-platform/src/win_formats.rs:1886
+a_restore_invalidates_the_write_it_restored | crates/snipdeck-platform/src/win_formats.rs:1897
 
 ### crates/snipdeck-platform/src/win_logic.rs
 
@@ -9328,140 +9676,146 @@ rewrite_if_stale | crates/snipdeck-platform/src/windows/autostart.rs:248
 
 ### crates/snipdeck-platform/src/windows/clipboard.rs
 
-REPLY_TIMEOUT | crates/snipdeck-platform/src/windows/clipboard.rs:101
-WRITE_OPEN_BUDGET | crates/snipdeck-platform/src/windows/clipboard.rs:103
-READ_OPEN_BUDGET | crates/snipdeck-platform/src/windows/clipboard.rs:104
-SNAPSHOT_OPEN_BUDGET | crates/snipdeck-platform/src/windows/clipboard.rs:105
-RESTORE_OPEN_BUDGET | crates/snipdeck-platform/src/windows/clipboard.rs:107
-OPEN_RETRY_STEP | crates/snipdeck-platform/src/windows/clipboard.rs:108
-SNAPSHOT_LIMIT | crates/snipdeck-platform/src/windows/clipboard.rs:111
-READ_TEXT_LIMIT | crates/snipdeck-platform/src/windows/clipboard.rs:113
-READ_IMAGE_LIMIT | crates/snipdeck-platform/src/windows/clipboard.rs:115
-READ_FILES_LIMIT | crates/snipdeck-platform/src/windows/clipboard.rs:116
-RICH_FLAVOUR_LIMIT | crates/snipdeck-platform/src/windows/clipboard.rs:118
-SHUTDOWN_WAIT | crates/snipdeck-platform/src/windows/clipboard.rs:120
-WM_RUN_JOBS | crates/snipdeck-platform/src/windows/clipboard.rs:122
-CLASS_NAME | crates/snipdeck-platform/src/windows/clipboard.rs:123
-JOB_PENDING | crates/snipdeck-platform/src/windows/clipboard.rs:126
-JOB_STARTED | crates/snipdeck-platform/src/windows/clipboard.rs:127
-JOB_CANCELLED | crates/snipdeck-platform/src/windows/clipboard.rs:128
-Job | crates/snipdeck-platform/src/windows/clipboard.rs:130
-WinClipboard | crates/snipdeck-platform/src/windows/clipboard.rs:133
-impl std::fmt::Debug for WinClipboard | crates/snipdeck-platform/src/windows/clipboard.rs:150
-fmt | crates/snipdeck-platform/src/windows/clipboard.rs:151
-Snapshot | crates/snipdeck-platform/src/windows/clipboard.rs:162
-SnapshotData | crates/snipdeck-platform/src/windows/clipboard.rs:166
-impl Snapshot | crates/snipdeck-platform/src/windows/clipboard.rs:177
-is_incomplete | crates/snipdeck-platform/src/windows/clipboard.rs:179
-impl Drop for SnapshotData | crates/snipdeck-platform/src/windows/clipboard.rs:184
-drop | crates/snipdeck-platform/src/windows/clipboard.rs:185
-impl std::fmt::Debug for Snapshot | crates/snipdeck-platform/src/windows/clipboard.rs:193
-fmt | crates/snipdeck-platform/src/windows/clipboard.rs:194
-Written | crates/snipdeck-platform/src/windows/clipboard.rs:203
-impl WinClipboard | crates/snipdeck-platform/src/windows/clipboard.rs:207
-new | crates/snipdeck-platform/src/windows/clipboard.rs:213
-is_listening | crates/snipdeck-platform/src/windows/clipboard.rs:254
-read_text | crates/snipdeck-platform/src/windows/clipboard.rs:261
-read_rich | crates/snipdeck-platform/src/windows/clipboard.rs:268
-read_png | crates/snipdeck-platform/src/windows/clipboard.rs:277
-read_files | crates/snipdeck-platform/src/windows/clipboard.rs:285
-has_image | crates/snipdeck-platform/src/windows/clipboard.rs:292
-watch | crates/snipdeck-platform/src/windows/clipboard.rs:305
-clear_if_text | crates/snipdeck-platform/src/windows/clipboard.rs:312
-sequence_number | crates/snipdeck-platform/src/windows/clipboard.rs:320
-forget_pasted_files | crates/snipdeck-platform/src/windows/clipboard.rs:329
-forget_pasted_files_waiting | crates/snipdeck-platform/src/windows/clipboard.rs:347
-clear_if_sequence | crates/snipdeck-platform/src/windows/clipboard.rs:356
-call | crates/snipdeck-platform/src/windows/clipboard.rs:361
-hwnd | crates/snipdeck-platform/src/windows/clipboard.rs:405
-write | crates/snipdeck-platform/src/windows/clipboard.rs:409
-written_sequence | crates/snipdeck-platform/src/windows/clipboard.rs:427
-WriteMode | crates/snipdeck-platform/src/windows/clipboard.rs:434
-impl Clipboard for WinClipboard | crates/snipdeck-platform/src/windows/clipboard.rs:442
-snapshot | crates/snipdeck-platform/src/windows/clipboard.rs:446
-write_transient | crates/snipdeck-platform/src/windows/clipboard.rs:452
-write_persistent | crates/snipdeck-platform/src/windows/clipboard.rs:461
-write_confirmed | crates/snipdeck-platform/src/windows/clipboard.rs:471
-is_complete | crates/snipdeck-platform/src/windows/clipboard.rs:485
-restore | crates/snipdeck-platform/src/windows/clipboard.rs:489
-restore_forced | crates/snipdeck-platform/src/windows/clipboard.rs:494
-impl Drop for WinClipboard | crates/snipdeck-platform/src/windows/clipboard.rs:503
-drop | crates/snipdeck-platform/src/windows/clipboard.rs:504
-stopped | crates/snipdeck-platform/src/windows/clipboard.rs:523
-busy | crates/snipdeck-platform/src/windows/clipboard.rs:527
-os_error | crates/snipdeck-platform/src/windows/clipboard.rs:531
-Formats | crates/snipdeck-platform/src/windows/clipboard.rs:541
-impl Formats | crates/snipdeck-platform/src/windows/clipboard.rs:556
-register | crates/snipdeck-platform/src/windows/clipboard.rs:557
-markers | crates/snipdeck-platform/src/windows/clipboard.rs:578
-Source | crates/snipdeck-platform/src/windows/clipboard.rs:589
-impl Source | crates/snipdeck-platform/src/windows/clipboard.rs:595
-with_bytes | crates/snipdeck-platform/src/windows/clipboard.rs:597
-impl Drop for Source | crates/snipdeck-platform/src/windows/clipboard.rs:610
-drop | crates/snipdeck-platform/src/windows/clipboard.rs:611
-Entry | crates/snipdeck-platform/src/windows/clipboard.rs:618
-add | crates/snipdeck-platform/src/windows/clipboard.rs:623
-prepare | crates/snipdeck-platform/src/windows/clipboard.rs:631
-paste_root | crates/snipdeck-platform/src/windows/clipboard.rs:683
-paste_root_for | crates/snipdeck-platform/src/windows/clipboard.rs:690
-write_paste_files | crates/snipdeck-platform/src/windows/clipboard.rs:701
-SENSITIVE_PASTE_DIRS | crates/snipdeck-platform/src/windows/clipboard.rs:741
-forget_sensitive_paste_files | crates/snipdeck-platform/src/windows/clipboard.rs:745
-remove_paste_files | crates/snipdeck-platform/src/windows/clipboard.rs:755
-wipe | crates/snipdeck-platform/src/windows/clipboard.rs:762
-Owner | crates/snipdeck-platform/src/windows/clipboard.rs:775
-Watch | crates/snipdeck-platform/src/windows/clipboard.rs:783
-with_owner | crates/snipdeck-platform/src/windows/clipboard.rs:794
-owner_thread | crates/snipdeck-platform/src/windows/clipboard.rs:801
-create_owner_window | crates/snipdeck-platform/src/windows/clipboard.rs:848
-report_change | crates/snipdeck-platform/src/windows/clipboard.rs:926
-observe_change | crates/snipdeck-platform/src/windows/clipboard.rs:946
-present | crates/snipdeck-platform/src/windows/clipboard.rs:1007
-read_format | crates/snipdeck-platform/src/windows/clipboard.rs:1013
-read_markers | crates/snipdeck-platform/src/windows/clipboard.rs:1023
-owner_hwnd | crates/snipdeck-platform/src/windows/clipboard.rs:1037
-write_job | crates/snipdeck-platform/src/windows/clipboard.rs:1041
-snapshot_job | crates/snipdeck-platform/src/windows/clipboard.rs:1093
-restore_job | crates/snipdeck-platform/src/windows/clipboard.rs:1166
-restore_forced_job | crates/snipdeck-platform/src/windows/clipboard.rs:1207
-note_own_sequence | crates/snipdeck-platform/src/windows/clipboard.rs:1230
-put_back | crates/snipdeck-platform/src/windows/clipboard.rs:1238
-set_markers | crates/snipdeck-platform/src/windows/clipboard.rs:1252
-read_text_job | crates/snipdeck-platform/src/windows/clipboard.rs:1260
-read_rich_job | crates/snipdeck-platform/src/windows/clipboard.rs:1271
-read_png_job | crates/snipdeck-platform/src/windows/clipboard.rs:1311
-read_png_open | crates/snipdeck-platform/src/windows/clipboard.rs:1318
-read_files_job | crates/snipdeck-platform/src/windows/clipboard.rs:1334
-read_files_open | crates/snipdeck-platform/src/windows/clipboard.rs:1346
-clear_if_text_job | crates/snipdeck-platform/src/windows/clipboard.rs:1360
-clear_if_sequence_job | crates/snipdeck-platform/src/windows/clipboard.rs:1388
-drain_clipboard_updates | crates/snipdeck-platform/src/windows/clipboard.rs:1412
-answer_sent_messages | crates/snipdeck-platform/src/windows/clipboard.rs:1434
-OpenGuard | crates/snipdeck-platform/src/windows/clipboard.rs:1442
-impl OpenGuard | crates/snipdeck-platform/src/windows/clipboard.rs:1444
-open | crates/snipdeck-platform/src/windows/clipboard.rs:1445
-impl Drop for OpenGuard | crates/snipdeck-platform/src/windows/clipboard.rs:1462
-drop | crates/snipdeck-platform/src/windows/clipboard.rs:1463
-set_now | crates/snipdeck-platform/src/windows/clipboard.rs:1471
-Global | crates/snipdeck-platform/src/windows/clipboard.rs:1476
-impl Global | crates/snipdeck-platform/src/windows/clipboard.rs:1478
-copy_of | crates/snipdeck-platform/src/windows/clipboard.rs:1480
-into_clipboard | crates/snipdeck-platform/src/windows/clipboard.rs:1505
-impl Drop for Global | crates/snipdeck-platform/src/windows/clipboard.rs:1515
-drop | crates/snipdeck-platform/src/windows/clipboard.rs:1516
-read_global | crates/snipdeck-platform/src/windows/clipboard.rs:1536
-tests | crates/snipdeck-platform/src/windows/clipboard.rs:1556
-paste_files_go_to_the_profile_only_when_packaged | crates/snipdeck-platform/src/windows/clipboard.rs:1561
-text | crates/snipdeck-platform/src/windows/clipboard.rs:1578
-has_format | crates/snipdeck-platform/src/windows/clipboard.rs:1582
-persistent_text_reads_back_without_markers | crates/snipdeck-platform/src/windows/clipboard.rs:1603
-a_private_kept_copy_carries_the_markers | crates/snipdeck-platform/src/windows/clipboard.rs:1613
-a_private_copy_carries_the_viewer_ignore_marker | crates/snipdeck-platform/src/windows/clipboard.rs:1627
-reading_a_transient_write_leaves_the_sequence_number_alone | crates/snipdeck-platform/src/windows/clipboard.rs:1651
-restore_after_a_read_puts_the_old_content_back | crates/snipdeck-platform/src/windows/clipboard.rs:1671
-restore_never_overwrites_newer_content | crates/snipdeck-platform/src/windows/clipboard.rs:1684
-the_item_outlives_its_owner | crates/snipdeck-platform/src/windows/clipboard.rs:1698
-paste_folders_keep_the_previous_and_the_next_start_removes_them | crates/snipdeck-platform/src/windows/clipboard.rs:1709
+REPLY_TIMEOUT | crates/snipdeck-platform/src/windows/clipboard.rs:102
+WRITE_OPEN_BUDGET | crates/snipdeck-platform/src/windows/clipboard.rs:104
+READ_OPEN_BUDGET | crates/snipdeck-platform/src/windows/clipboard.rs:105
+SNAPSHOT_OPEN_BUDGET | crates/snipdeck-platform/src/windows/clipboard.rs:106
+RESTORE_OPEN_BUDGET | crates/snipdeck-platform/src/windows/clipboard.rs:108
+OPEN_RETRY_STEP | crates/snipdeck-platform/src/windows/clipboard.rs:109
+SNAPSHOT_LIMIT | crates/snipdeck-platform/src/windows/clipboard.rs:112
+READ_TEXT_LIMIT | crates/snipdeck-platform/src/windows/clipboard.rs:114
+READ_IMAGE_LIMIT | crates/snipdeck-platform/src/windows/clipboard.rs:116
+READ_FILES_LIMIT | crates/snipdeck-platform/src/windows/clipboard.rs:117
+RICH_FLAVOUR_LIMIT | crates/snipdeck-platform/src/windows/clipboard.rs:119
+SHUTDOWN_WAIT | crates/snipdeck-platform/src/windows/clipboard.rs:121
+WM_RUN_JOBS | crates/snipdeck-platform/src/windows/clipboard.rs:123
+CLASS_NAME | crates/snipdeck-platform/src/windows/clipboard.rs:124
+JOB_PENDING | crates/snipdeck-platform/src/windows/clipboard.rs:127
+JOB_STARTED | crates/snipdeck-platform/src/windows/clipboard.rs:128
+JOB_CANCELLED | crates/snipdeck-platform/src/windows/clipboard.rs:129
+Job | crates/snipdeck-platform/src/windows/clipboard.rs:131
+WinClipboard | crates/snipdeck-platform/src/windows/clipboard.rs:134
+impl std::fmt::Debug for WinClipboard | crates/snipdeck-platform/src/windows/clipboard.rs:153
+fmt | crates/snipdeck-platform/src/windows/clipboard.rs:154
+Snapshot | crates/snipdeck-platform/src/windows/clipboard.rs:165
+SnapshotData | crates/snipdeck-platform/src/windows/clipboard.rs:169
+impl Snapshot | crates/snipdeck-platform/src/windows/clipboard.rs:180
+is_incomplete | crates/snipdeck-platform/src/windows/clipboard.rs:182
+impl Drop for SnapshotData | crates/snipdeck-platform/src/windows/clipboard.rs:187
+drop | crates/snipdeck-platform/src/windows/clipboard.rs:188
+impl std::fmt::Debug for Snapshot | crates/snipdeck-platform/src/windows/clipboard.rs:196
+fmt | crates/snipdeck-platform/src/windows/clipboard.rs:197
+Written | crates/snipdeck-platform/src/windows/clipboard.rs:206
+impl WinClipboard | crates/snipdeck-platform/src/windows/clipboard.rs:210
+new | crates/snipdeck-platform/src/windows/clipboard.rs:218
+is_listening | crates/snipdeck-platform/src/windows/clipboard.rs:261
+read_text | crates/snipdeck-platform/src/windows/clipboard.rs:268
+read_rich | crates/snipdeck-platform/src/windows/clipboard.rs:275
+read_png | crates/snipdeck-platform/src/windows/clipboard.rs:285
+read_files | crates/snipdeck-platform/src/windows/clipboard.rs:293
+has_image | crates/snipdeck-platform/src/windows/clipboard.rs:300
+watch | crates/snipdeck-platform/src/windows/clipboard.rs:313
+clear_if_text | crates/snipdeck-platform/src/windows/clipboard.rs:320
+sequence_number | crates/snipdeck-platform/src/windows/clipboard.rs:328
+forget_pasted_files | crates/snipdeck-platform/src/windows/clipboard.rs:337
+forget_pasted_files_waiting | crates/snipdeck-platform/src/windows/clipboard.rs:355
+sequence_now_of | crates/snipdeck-platform/src/windows/clipboard.rs:364
+clear_if_sequence | crates/snipdeck-platform/src/windows/clipboard.rs:373
+call | crates/snipdeck-platform/src/windows/clipboard.rs:378
+hwnd | crates/snipdeck-platform/src/windows/clipboard.rs:422
+write | crates/snipdeck-platform/src/windows/clipboard.rs:426
+written_sequence | crates/snipdeck-platform/src/windows/clipboard.rs:444
+WriteMode | crates/snipdeck-platform/src/windows/clipboard.rs:451
+impl Clipboard for WinClipboard | crates/snipdeck-platform/src/windows/clipboard.rs:459
+snapshot | crates/snipdeck-platform/src/windows/clipboard.rs:463
+write_transient | crates/snipdeck-platform/src/windows/clipboard.rs:469
+write_persistent | crates/snipdeck-platform/src/windows/clipboard.rs:478
+write_confirmed | crates/snipdeck-platform/src/windows/clipboard.rs:488
+is_complete | crates/snipdeck-platform/src/windows/clipboard.rs:502
+restore | crates/snipdeck-platform/src/windows/clipboard.rs:506
+restore_forced | crates/snipdeck-platform/src/windows/clipboard.rs:511
+impl Drop for WinClipboard | crates/snipdeck-platform/src/windows/clipboard.rs:520
+drop | crates/snipdeck-platform/src/windows/clipboard.rs:521
+stopped | crates/snipdeck-platform/src/windows/clipboard.rs:540
+busy | crates/snipdeck-platform/src/windows/clipboard.rs:544
+os_error | crates/snipdeck-platform/src/windows/clipboard.rs:548
+Formats | crates/snipdeck-platform/src/windows/clipboard.rs:558
+impl Formats | crates/snipdeck-platform/src/windows/clipboard.rs:573
+register | crates/snipdeck-platform/src/windows/clipboard.rs:574
+markers | crates/snipdeck-platform/src/windows/clipboard.rs:595
+Source | crates/snipdeck-platform/src/windows/clipboard.rs:606
+impl Source | crates/snipdeck-platform/src/windows/clipboard.rs:612
+ready | crates/snipdeck-platform/src/windows/clipboard.rs:616
+bytes | crates/snipdeck-platform/src/windows/clipboard.rs:628
+impl Drop for Source | crates/snipdeck-platform/src/windows/clipboard.rs:636
+drop | crates/snipdeck-platform/src/windows/clipboard.rs:637
+Entry | crates/snipdeck-platform/src/windows/clipboard.rs:644
+add | crates/snipdeck-platform/src/windows/clipboard.rs:649
+prepare | crates/snipdeck-platform/src/windows/clipboard.rs:657
+paste_base | crates/snipdeck-platform/src/windows/clipboard.rs:711
+paste_base_for | crates/snipdeck-platform/src/windows/clipboard.rs:718
+write_paste_files | crates/snipdeck-platform/src/windows/clipboard.rs:729
+SENSITIVE_PASTE_DIRS | crates/snipdeck-platform/src/windows/clipboard.rs:772
+forget_sensitive_paste_files | crates/snipdeck-platform/src/windows/clipboard.rs:776
+remove_paste_files | crates/snipdeck-platform/src/windows/clipboard.rs:786
+wipe | crates/snipdeck-platform/src/windows/clipboard.rs:798
+Owner | crates/snipdeck-platform/src/windows/clipboard.rs:811
+Watch | crates/snipdeck-platform/src/windows/clipboard.rs:821
+with_owner | crates/snipdeck-platform/src/windows/clipboard.rs:832
+owner_thread | crates/snipdeck-platform/src/windows/clipboard.rs:839
+create_owner_window | crates/snipdeck-platform/src/windows/clipboard.rs:887
+report_change | crates/snipdeck-platform/src/windows/clipboard.rs:965
+observe_change | crates/snipdeck-platform/src/windows/clipboard.rs:985
+present | crates/snipdeck-platform/src/windows/clipboard.rs:1058
+read_format | crates/snipdeck-platform/src/windows/clipboard.rs:1064
+read_markers | crates/snipdeck-platform/src/windows/clipboard.rs:1074
+owner_hwnd | crates/snipdeck-platform/src/windows/clipboard.rs:1088
+write_job | crates/snipdeck-platform/src/windows/clipboard.rs:1092
+clipboard_owner | crates/snipdeck-platform/src/windows/clipboard.rs:1149
+is_hung | crates/snipdeck-platform/src/windows/clipboard.rs:1156
+open_to_read | crates/snipdeck-platform/src/windows/clipboard.rs:1162
+format_name | crates/snipdeck-platform/src/windows/clipboard.rs:1168
+snapshot_job | crates/snipdeck-platform/src/windows/clipboard.rs:1178
+restore_job | crates/snipdeck-platform/src/windows/clipboard.rs:1255
+restore_forced_job | crates/snipdeck-platform/src/windows/clipboard.rs:1296
+note_put_back | crates/snipdeck-platform/src/windows/clipboard.rs:1322
+put_back | crates/snipdeck-platform/src/windows/clipboard.rs:1341
+set_markers | crates/snipdeck-platform/src/windows/clipboard.rs:1355
+read_text_job | crates/snipdeck-platform/src/windows/clipboard.rs:1363
+read_rich_job | crates/snipdeck-platform/src/windows/clipboard.rs:1374
+read_png_job | crates/snipdeck-platform/src/windows/clipboard.rs:1414
+read_image_open | crates/snipdeck-platform/src/windows/clipboard.rs:1424
+read_files_job | crates/snipdeck-platform/src/windows/clipboard.rs:1447
+read_files_open | crates/snipdeck-platform/src/windows/clipboard.rs:1459
+clear_if_text_job | crates/snipdeck-platform/src/windows/clipboard.rs:1473
+clear_if_sequence_job | crates/snipdeck-platform/src/windows/clipboard.rs:1504
+drain_clipboard_updates | crates/snipdeck-platform/src/windows/clipboard.rs:1528
+answer_sent_messages | crates/snipdeck-platform/src/windows/clipboard.rs:1550
+OpenGuard | crates/snipdeck-platform/src/windows/clipboard.rs:1558
+impl OpenGuard | crates/snipdeck-platform/src/windows/clipboard.rs:1560
+open | crates/snipdeck-platform/src/windows/clipboard.rs:1561
+impl Drop for OpenGuard | crates/snipdeck-platform/src/windows/clipboard.rs:1578
+drop | crates/snipdeck-platform/src/windows/clipboard.rs:1579
+set_now | crates/snipdeck-platform/src/windows/clipboard.rs:1587
+Global | crates/snipdeck-platform/src/windows/clipboard.rs:1592
+impl Global | crates/snipdeck-platform/src/windows/clipboard.rs:1594
+copy_of | crates/snipdeck-platform/src/windows/clipboard.rs:1596
+into_clipboard | crates/snipdeck-platform/src/windows/clipboard.rs:1621
+impl Drop for Global | crates/snipdeck-platform/src/windows/clipboard.rs:1631
+drop | crates/snipdeck-platform/src/windows/clipboard.rs:1632
+read_global | crates/snipdeck-platform/src/windows/clipboard.rs:1652
+tests | crates/snipdeck-platform/src/windows/clipboard.rs:1672
+paste_files_go_to_the_profile_only_when_packaged | crates/snipdeck-platform/src/windows/clipboard.rs:1680
+text | crates/snipdeck-platform/src/windows/clipboard.rs:1697
+has_format | crates/snipdeck-platform/src/windows/clipboard.rs:1701
+persistent_text_reads_back_without_markers | crates/snipdeck-platform/src/windows/clipboard.rs:1722
+a_private_kept_copy_carries_the_markers | crates/snipdeck-platform/src/windows/clipboard.rs:1732
+a_private_copy_carries_the_viewer_ignore_marker | crates/snipdeck-platform/src/windows/clipboard.rs:1746
+reading_a_transient_write_leaves_the_sequence_number_alone | crates/snipdeck-platform/src/windows/clipboard.rs:1770
+restore_after_a_read_puts_the_old_content_back | crates/snipdeck-platform/src/windows/clipboard.rs:1790
+restore_never_overwrites_newer_content | crates/snipdeck-platform/src/windows/clipboard.rs:1803
+the_item_outlives_its_owner | crates/snipdeck-platform/src/windows/clipboard.rs:1817
+paste_folders_keep_the_previous_and_the_next_start_removes_them | crates/snipdeck-platform/src/windows/clipboard.rs:1828
 
 ### crates/snipdeck-platform/src/windows/clipboard_history.rs
 
@@ -9883,19 +10237,21 @@ describe_window | crates/snipdeck-platform/src/windows/paint_diag.rs:174
 
 ### crates/snipdeck-platform/src/windows/regional.rs
 
-MAX_UNITS | crates/snipdeck-platform/src/windows/regional.rs:13
-info | crates/snipdeck-platform/src/windows/regional.rs:15
-read | crates/snipdeck-platform/src/windows/regional.rs:24
+MAX_UNITS | crates/snipdeck-platform/src/windows/regional.rs:16
+info | crates/snipdeck-platform/src/windows/regional.rs:18
+read | crates/snipdeck-platform/src/windows/regional.rs:27
 
 ### crates/snipdeck-platform/src/windows/screen.rs
 
-MonitorFacts | crates/snipdeck-platform/src/windows/screen.rs:29
-cursor_position | crates/snipdeck-platform/src/windows/screen.rs:42
-primary_button_down | crates/snipdeck-platform/src/windows/screen.rs:53
-in_size_loop | crates/snipdeck-platform/src/windows/screen.rs:68
-clipboard_picture_state | crates/snipdeck-platform/src/windows/screen.rs:88
-monitor_at | crates/snipdeck-platform/src/windows/screen.rs:103
-rect | crates/snipdeck-platform/src/windows/screen.rs:137
+MonitorFacts | crates/snipdeck-platform/src/windows/screen.rs:33
+cursor_position | crates/snipdeck-platform/src/windows/screen.rs:46
+primary_button_down | crates/snipdeck-platform/src/windows/screen.rs:57
+in_size_loop | crates/snipdeck-platform/src/windows/screen.rs:72
+clipboard_picture_state | crates/snipdeck-platform/src/windows/screen.rs:92
+monitor_at | crates/snipdeck-platform/src/windows/screen.rs:107
+monitors | crates/snipdeck-platform/src/windows/screen.rs:114
+facts_of | crates/snipdeck-platform/src/windows/screen.rs:147
+rect | crates/snipdeck-platform/src/windows/screen.rs:179
 
 ### crates/snipdeck-platform/src/windows/shell_open.rs
 
@@ -9903,57 +10259,58 @@ open | crates/snipdeck-platform/src/windows/shell_open.rs:18
 
 ### crates/snipdeck-platform/src/windows/single_instance.rs
 
-Handle | crates/snipdeck-platform/src/windows/single_instance.rs:69
-impl Handle | crates/snipdeck-platform/src/windows/single_instance.rs:78
-raw | crates/snipdeck-platform/src/windows/single_instance.rs:79
-null | crates/snipdeck-platform/src/windows/single_instance.rs:84
-Borrowed | crates/snipdeck-platform/src/windows/single_instance.rs:91
-impl Drop for Handle | crates/snipdeck-platform/src/windows/single_instance.rs:97
-drop | crates/snipdeck-platform/src/windows/single_instance.rs:98
-app_id_error | crates/snipdeck-platform/src/windows/single_instance.rs:104
-user_sid | crates/snipdeck-platform/src/windows/single_instance.rs:118
-OwnerOnly | crates/snipdeck-platform/src/windows/single_instance.rs:156
-impl OwnerOnly | crates/snipdeck-platform/src/windows/single_instance.rs:160
-new | crates/snipdeck-platform/src/windows/single_instance.rs:161
-marker | crates/snipdeck-platform/src/windows/single_instance.rs:166
-from_sddl | crates/snipdeck-platform/src/windows/single_instance.rs:170
-attributes | crates/snipdeck-platform/src/windows/single_instance.rs:189
-impl Drop for OwnerOnly | crates/snipdeck-platform/src/windows/single_instance.rs:198
-drop | crates/snipdeck-platform/src/windows/single_instance.rs:199
-Section | crates/snipdeck-platform/src/windows/single_instance.rs:208
-impl Section | crates/snipdeck-platform/src/windows/single_instance.rs:220
-create | crates/snipdeck-platform/src/windows/single_instance.rs:221
-with_mailbox | crates/snipdeck-platform/src/windows/single_instance.rs:248
-impl Drop for Section | crates/snipdeck-platform/src/windows/single_instance.rs:256
-drop | crates/snipdeck-platform/src/windows/single_instance.rs:257
-Objects | crates/snipdeck-platform/src/windows/single_instance.rs:270
-OpenError | crates/snipdeck-platform/src/windows/single_instance.rs:281
-create_event | crates/snipdeck-platform/src/windows/single_instance.rs:287
-create_mutex | crates/snipdeck-platform/src/windows/single_instance.rs:308
-impl Objects | crates/snipdeck-platform/src/windows/single_instance.rs:331
-open | crates/snipdeck-platform/src/windows/single_instance.rs:334
-Acquired | crates/snipdeck-platform/src/windows/single_instance.rs:363
-Delivery | crates/snipdeck-platform/src/windows/single_instance.rs:372
-Ack | crates/snipdeck-platform/src/windows/single_instance.rs:384
-impl Ack | crates/snipdeck-platform/src/windows/single_instance.rs:386
-send | crates/snipdeck-platform/src/windows/single_instance.rs:388
-impl std::fmt::Debug for Ack | crates/snipdeck-platform/src/windows/single_instance.rs:394
-fmt | crates/snipdeck-platform/src/windows/single_instance.rs:395
-SingleInstance | crates/snipdeck-platform/src/windows/single_instance.rs:401
-impl std::fmt::Debug for SingleInstance | crates/snipdeck-platform/src/windows/single_instance.rs:417
-fmt | crates/snipdeck-platform/src/windows/single_instance.rs:418
-impl SingleInstance | crates/snipdeck-platform/src/windows/single_instance.rs:423
-marker_error | crates/snipdeck-platform/src/windows/single_instance.rs:426
-acquire | crates/snipdeck-platform/src/windows/single_instance.rs:445
-become_first | crates/snipdeck-platform/src/windows/single_instance.rs:479
-Locked | crates/snipdeck-platform/src/windows/single_instance.rs:561
-impl Drop for Locked<'_> | crates/snipdeck-platform/src/windows/single_instance.rs:563
-drop | crates/snipdeck-platform/src/windows/single_instance.rs:564
-hand_over | crates/snipdeck-platform/src/windows/single_instance.rs:571
-ask_to_quit | crates/snipdeck-platform/src/windows/single_instance.rs:657
-listen | crates/snipdeck-platform/src/windows/single_instance.rs:679
-impl Drop for SingleInstance | crates/snipdeck-platform/src/windows/single_instance.rs:725
-drop | crates/snipdeck-platform/src/windows/single_instance.rs:726
+Handle | crates/snipdeck-platform/src/windows/single_instance.rs:70
+impl Handle | crates/snipdeck-platform/src/windows/single_instance.rs:79
+raw | crates/snipdeck-platform/src/windows/single_instance.rs:80
+null | crates/snipdeck-platform/src/windows/single_instance.rs:85
+Borrowed | crates/snipdeck-platform/src/windows/single_instance.rs:92
+impl Drop for Handle | crates/snipdeck-platform/src/windows/single_instance.rs:98
+drop | crates/snipdeck-platform/src/windows/single_instance.rs:99
+app_id_error | crates/snipdeck-platform/src/windows/single_instance.rs:105
+user_sid | crates/snipdeck-platform/src/windows/single_instance.rs:119
+OwnerOnly | crates/snipdeck-platform/src/windows/single_instance.rs:157
+impl OwnerOnly | crates/snipdeck-platform/src/windows/single_instance.rs:161
+new | crates/snipdeck-platform/src/windows/single_instance.rs:162
+marker | crates/snipdeck-platform/src/windows/single_instance.rs:167
+from_sddl | crates/snipdeck-platform/src/windows/single_instance.rs:171
+attributes | crates/snipdeck-platform/src/windows/single_instance.rs:190
+impl Drop for OwnerOnly | crates/snipdeck-platform/src/windows/single_instance.rs:199
+drop | crates/snipdeck-platform/src/windows/single_instance.rs:200
+Section | crates/snipdeck-platform/src/windows/single_instance.rs:209
+impl Section | crates/snipdeck-platform/src/windows/single_instance.rs:221
+create | crates/snipdeck-platform/src/windows/single_instance.rs:222
+with_mailbox | crates/snipdeck-platform/src/windows/single_instance.rs:249
+impl Drop for Section | crates/snipdeck-platform/src/windows/single_instance.rs:257
+drop | crates/snipdeck-platform/src/windows/single_instance.rs:258
+Objects | crates/snipdeck-platform/src/windows/single_instance.rs:271
+OpenError | crates/snipdeck-platform/src/windows/single_instance.rs:282
+create_event | crates/snipdeck-platform/src/windows/single_instance.rs:288
+create_mutex | crates/snipdeck-platform/src/windows/single_instance.rs:309
+impl Objects | crates/snipdeck-platform/src/windows/single_instance.rs:332
+open | crates/snipdeck-platform/src/windows/single_instance.rs:335
+Acquired | crates/snipdeck-platform/src/windows/single_instance.rs:364
+Delivery | crates/snipdeck-platform/src/windows/single_instance.rs:373
+Ack | crates/snipdeck-platform/src/windows/single_instance.rs:385
+impl Ack | crates/snipdeck-platform/src/windows/single_instance.rs:387
+send | crates/snipdeck-platform/src/windows/single_instance.rs:389
+impl std::fmt::Debug for Ack | crates/snipdeck-platform/src/windows/single_instance.rs:395
+fmt | crates/snipdeck-platform/src/windows/single_instance.rs:396
+SingleInstance | crates/snipdeck-platform/src/windows/single_instance.rs:402
+impl std::fmt::Debug for SingleInstance | crates/snipdeck-platform/src/windows/single_instance.rs:418
+fmt | crates/snipdeck-platform/src/windows/single_instance.rs:419
+impl SingleInstance | crates/snipdeck-platform/src/windows/single_instance.rs:424
+marker_error | crates/snipdeck-platform/src/windows/single_instance.rs:427
+acquire | crates/snipdeck-platform/src/windows/single_instance.rs:446
+become_first | crates/snipdeck-platform/src/windows/single_instance.rs:480
+Locked | crates/snipdeck-platform/src/windows/single_instance.rs:562
+impl Drop for Locked<'_> | crates/snipdeck-platform/src/windows/single_instance.rs:564
+drop | crates/snipdeck-platform/src/windows/single_instance.rs:565
+hand_over | crates/snipdeck-platform/src/windows/single_instance.rs:572
+is_running | crates/snipdeck-platform/src/windows/single_instance.rs:650
+ask_to_quit | crates/snipdeck-platform/src/windows/single_instance.rs:677
+listen | crates/snipdeck-platform/src/windows/single_instance.rs:699
+impl Drop for SingleInstance | crates/snipdeck-platform/src/windows/single_instance.rs:745
+drop | crates/snipdeck-platform/src/windows/single_instance.rs:746
 
 ### crates/snipdeck-platform/src/windows/strip_region.rs
 
@@ -10118,50 +10475,69 @@ stop_retries | crates/snipdeck-platform/src/windows/tray.rs:359
 arm_retry | crates/snipdeck-platform/src/windows/tray.rs:367
 on_retry_timer | crates/snipdeck-platform/src/windows/tray.rs:381
 reload_icon | crates/snipdeck-platform/src/windows/tray.rs:395
-remove_icon | crates/snipdeck-platform/src/windows/tray.rs:406
-refresh_tip | crates/snipdeck-platform/src/windows/tray.rs:419
-serve | crates/snipdeck-platform/src/windows/tray.rs:430
-now_ms | crates/snipdeck-platform/src/windows/tray.rs:477
-drop_held_click | crates/snipdeck-platform/src/windows/tray.rs:481
-on_click_timer | crates/snipdeck-platform/src/windows/tray.rs:491
-on_callback | crates/snipdeck-platform/src/windows/tray.rs:508
-impl WindowHandler for TrayHandler | crates/snipdeck-platform/src/windows/tray.rs:558
-message | crates/snipdeck-platform/src/windows/tray.rs:559
-load_icon | crates/snipdeck-platform/src/windows/tray.rs:631
-popup_menu | crates/snipdeck-platform/src/windows/tray.rs:658
-restore_foreground | crates/snipdeck-platform/src/windows/tray.rs:702
-build_menu | crates/snipdeck-platform/src/windows/tray.rs:717
-tests | crates/snipdeck-platform/src/windows/tray.rs:759
-the_portable_callback_codes_match_the_windows_constants | crates/snipdeck-platform/src/windows/tray.rs:766
-the_tooltip_buffer_holds_what_the_model_allows | crates/snipdeck-platform/src/windows/tray.rs:775
-the_icon_starts_and_stops_without_being_shown | crates/snipdeck-platform/src/windows/tray.rs:783
+remove_icon | crates/snipdeck-platform/src/windows/tray.rs:409
+refresh_tip | crates/snipdeck-platform/src/windows/tray.rs:422
+serve | crates/snipdeck-platform/src/windows/tray.rs:433
+now_ms | crates/snipdeck-platform/src/windows/tray.rs:480
+drop_held_click | crates/snipdeck-platform/src/windows/tray.rs:484
+on_click_timer | crates/snipdeck-platform/src/windows/tray.rs:494
+on_callback | crates/snipdeck-platform/src/windows/tray.rs:511
+impl WindowHandler for TrayHandler | crates/snipdeck-platform/src/windows/tray.rs:561
+message | crates/snipdeck-platform/src/windows/tray.rs:562
+SmallIcon | crates/snipdeck-platform/src/windows/tray.rs:634
+impl Drop for SmallIcon | crates/snipdeck-platform/src/windows/tray.rs:640
+drop | crates/snipdeck-platform/src/windows/tray.rs:641
+impl SmallIcon | crates/snipdeck-platform/src/windows/tray.rs:650
+load | crates/snipdeck-platform/src/windows/tray.rs:651
+popup_menu | crates/snipdeck-platform/src/windows/tray.rs:688
+restore_foreground | crates/snipdeck-platform/src/windows/tray.rs:732
+build_menu | crates/snipdeck-platform/src/windows/tray.rs:747
+tests | crates/snipdeck-platform/src/windows/tray.rs:789
+the_portable_callback_codes_match_the_windows_constants | crates/snipdeck-platform/src/windows/tray.rs:796
+the_tooltip_buffer_holds_what_the_model_allows | crates/snipdeck-platform/src/windows/tray.rs:805
+the_icon_starts_and_stops_without_being_shown | crates/snipdeck-platform/src/windows/tray.rs:813
 
 ### crates/snipdeck-platform/src/windows/typing_hook.rs
 
-_ | crates/snipdeck-platform/src/windows/typing_hook.rs:45
-KEEP_KEYBOARD_STATE | crates/snipdeck-platform/src/windows/typing_hook.rs:53
-CHANNEL_SLOTS | crates/snipdeck-platform/src/windows/typing_hook.rs:55
-STOP_RETRY | crates/snipdeck-platform/src/windows/typing_hook.rs:56
-Hooked | crates/snipdeck-platform/src/windows/typing_hook.rs:59
-TypingHook | crates/snipdeck-platform/src/windows/typing_hook.rs:84
-impl TypingHook | crates/snipdeck-platform/src/windows/typing_hook.rs:93
-start | crates/snipdeck-platform/src/windows/typing_hook.rs:100
-sent | crates/snipdeck-platform/src/windows/typing_hook.rs:138
-lost | crates/snipdeck-platform/src/windows/typing_hook.rs:144
-waker | crates/snipdeck-platform/src/windows/typing_hook.rs:151
-tab_flag | crates/snipdeck-platform/src/windows/typing_hook.rs:160
-stop | crates/snipdeck-platform/src/windows/typing_hook.rs:165
-shutdown | crates/snipdeck-platform/src/windows/typing_hook.rs:169
-impl Drop for TypingHook | crates/snipdeck-platform/src/windows/typing_hook.rs:189
-drop | crates/snipdeck-platform/src/windows/typing_hook.rs:190
-run | crates/snipdeck-platform/src/windows/typing_hook.rs:195
-foreground_window | crates/snipdeck-platform/src/windows/typing_hook.rs:247
-unhook | crates/snipdeck-platform/src/windows/typing_hook.rs:252
-install | crates/snipdeck-platform/src/windows/typing_hook.rs:264
-handle | crates/snipdeck-platform/src/windows/typing_hook.rs:333
-async_down | crates/snipdeck-platform/src/windows/typing_hook.rs:388
-stroke_of | crates/snipdeck-platform/src/windows/typing_hook.rs:393
-translate | crates/snipdeck-platform/src/windows/typing_hook.rs:434
+_ | crates/snipdeck-platform/src/windows/typing_hook.rs:52
+KEEP_KEYBOARD_STATE | crates/snipdeck-platform/src/windows/typing_hook.rs:60
+CHANNEL_SLOTS | crates/snipdeck-platform/src/windows/typing_hook.rs:62
+STOP_RETRY | crates/snipdeck-platform/src/windows/typing_hook.rs:63
+HEALTH_CHECK_MS | crates/snipdeck-platform/src/windows/typing_hook.rs:65
+WM_REARM | crates/snipdeck-platform/src/windows/typing_hook.rs:67
+WM_READ_CAPS | crates/snipdeck-platform/src/windows/typing_hook.rs:69
+WM_CAPS_READ | crates/snipdeck-platform/src/windows/typing_hook.rs:71
+Hooked | crates/snipdeck-platform/src/windows/typing_hook.rs:74
+TypingHook | crates/snipdeck-platform/src/windows/typing_hook.rs:101
+impl TypingHook | crates/snipdeck-platform/src/windows/typing_hook.rs:110
+start | crates/snipdeck-platform/src/windows/typing_hook.rs:117
+sent | crates/snipdeck-platform/src/windows/typing_hook.rs:155
+lost | crates/snipdeck-platform/src/windows/typing_hook.rs:161
+waker | crates/snipdeck-platform/src/windows/typing_hook.rs:168
+tab_flag | crates/snipdeck-platform/src/windows/typing_hook.rs:177
+rearm | crates/snipdeck-platform/src/windows/typing_hook.rs:184
+stop | crates/snipdeck-platform/src/windows/typing_hook.rs:190
+shutdown | crates/snipdeck-platform/src/windows/typing_hook.rs:194
+impl Drop for TypingHook | crates/snipdeck-platform/src/windows/typing_hook.rs:214
+drop | crates/snipdeck-platform/src/windows/typing_hook.rs:215
+run | crates/snipdeck-platform/src/windows/typing_hook.rs:220
+input_missed | crates/snipdeck-platform/src/windows/typing_hook.rs:280
+put_back | crates/snipdeck-platform/src/windows/typing_hook.rs:301
+read_caps | crates/snipdeck-platform/src/windows/typing_hook.rs:324
+caps_read | crates/snipdeck-platform/src/windows/typing_hook.rs:345
+impl Hooked | crates/snipdeck-platform/src/windows/typing_hook.rs:354
+post | crates/snipdeck-platform/src/windows/typing_hook.rs:356
+saw_input | crates/snipdeck-platform/src/windows/typing_hook.rs:366
+ask_caps | crates/snipdeck-platform/src/windows/typing_hook.rs:372
+foreground_window | crates/snipdeck-platform/src/windows/typing_hook.rs:381
+unhook | crates/snipdeck-platform/src/windows/typing_hook.rs:386
+install | crates/snipdeck-platform/src/windows/typing_hook.rs:398
+is_own | crates/snipdeck-platform/src/windows/typing_hook.rs:471
+key_up | crates/snipdeck-platform/src/windows/typing_hook.rs:476
+handle | crates/snipdeck-platform/src/windows/typing_hook.rs:489
+async_down | crates/snipdeck-platform/src/windows/typing_hook.rs:544
+stroke_of | crates/snipdeck-platform/src/windows/typing_hook.rs:549
+translate | crates/snipdeck-platform/src/windows/typing_hook.rs:590
 
 ### crates/snipdeck-platform/src/windows/update_region.rs
 
@@ -10184,52 +10560,70 @@ work_area_of | crates/snipdeck-platform/src/windows/window_style.rs:376
 
 ### crates/snipdeck-portable/src/archive.rs
 
-MANIFEST | crates/snipdeck-portable/src/archive.rs:25
-ITEMS | crates/snipdeck-portable/src/archive.rs:26
-ASSET_DIR | crates/snipdeck-portable/src/archive.rs:27
-MAX_NAME_LEN | crates/snipdeck-portable/src/archive.rs:30
-CHUNK | crates/snipdeck-portable/src/archive.rs:32
-S_IFMT | crates/snipdeck-portable/src/archive.rs:35
-S_IFREG | crates/snipdeck-portable/src/archive.rs:36
-S_IFDIR | crates/snipdeck-portable/src/archive.rs:37
-zip_error | crates/snipdeck-portable/src/archive.rs:39
-io_error | crates/snipdeck-portable/src/archive.rs:48
-check_name | crates/snipdeck-portable/src/archive.rs:58
-declared_entry_count | crates/snipdeck-portable/src/archive.rs:93
-asset_hash | crates/snipdeck-portable/src/archive.rs:159
-Entry | crates/snipdeck-portable/src/archive.rs:164
-SafeArchive | crates/snipdeck-portable/src/archive.rs:170
-impl SafeArchive<R> | crates/snipdeck-portable/src/archive.rs:179
-open | crates/snipdeck-portable/src/archive.rs:181
-unknown_entries | crates/snipdeck-portable/src/archive.rs:254
-asset_count | crates/snipdeck-portable/src/archive.rs:259
-asset_size | crates/snipdeck-portable/src/archive.rs:264
-asset_hashes | crates/snipdeck-portable/src/archive.rs:269
-read_manifest | crates/snipdeck-portable/src/archive.rs:274
-read_items | crates/snipdeck-portable/src/archive.rs:286
-read_asset | crates/snipdeck-portable/src/archive.rs:298
-hash_asset | crates/snipdeck-portable/src/archive.rs:304
-entry_of | crates/snipdeck-portable/src/archive.rs:313
-read_all | crates/snipdeck-portable/src/archive.rs:323
-pump | crates/snipdeck-portable/src/archive.rs:331
-Facts | crates/snipdeck-portable/src/archive.rs:360
-Scan | crates/snipdeck-portable/src/archive.rs:371
-impl Scan | crates/snipdeck-portable/src/archive.rs:380
-add | crates/snipdeck-portable/src/archive.rs:381
-ArchiveWriter | crates/snipdeck-portable/src/archive.rs:459
-impl ArchiveWriter<W> | crates/snipdeck-portable/src/archive.rs:466
-new | crates/snipdeck-portable/src/archive.rs:467
-add | crates/snipdeck-portable/src/archive.rs:477
-total_bytes | crates/snipdeck-portable/src/archive.rs:513
-finish | crates/snipdeck-portable/src/archive.rs:517
-tests | crates/snipdeck-portable/src/archive.rs:523
-eocd | crates/snipdeck-portable/src/archive.rs:529
-declared | crates/snipdeck-portable/src/archive.rs:540
-a_plain_record_is_read | crates/snipdeck-portable/src/archive.rs:545
-no_record_is_left_to_the_zip_library | crates/snipdeck-portable/src/archive.rs:553
-a_decoy_record_in_the_comment_is_refused | crates/snipdeck-portable/src/archive.rs:559
-a_record_that_does_not_end_the_file_is_refused | crates/snipdeck-portable/src/archive.rs:571
-a_signature_inside_stored_data_is_not_a_record | crates/snipdeck-portable/src/archive.rs:580
+MANIFEST | crates/snipdeck-portable/src/archive.rs:26
+ITEMS | crates/snipdeck-portable/src/archive.rs:27
+ASSET_DIR | crates/snipdeck-portable/src/archive.rs:28
+MAX_NAME_LEN | crates/snipdeck-portable/src/archive.rs:31
+CHUNK | crates/snipdeck-portable/src/archive.rs:33
+S_IFMT | crates/snipdeck-portable/src/archive.rs:36
+S_IFREG | crates/snipdeck-portable/src/archive.rs:37
+S_IFDIR | crates/snipdeck-portable/src/archive.rs:38
+zip_error | crates/snipdeck-portable/src/archive.rs:40
+io_error | crates/snipdeck-portable/src/archive.rs:49
+check_name | crates/snipdeck-portable/src/archive.rs:59
+declared_entry_count | crates/snipdeck-portable/src/archive.rs:94
+asset_hash | crates/snipdeck-portable/src/archive.rs:160
+Entry | crates/snipdeck-portable/src/archive.rs:165
+SafeArchive | crates/snipdeck-portable/src/archive.rs:171
+impl SafeArchive<R> | crates/snipdeck-portable/src/archive.rs:180
+open | crates/snipdeck-portable/src/archive.rs:182
+unknown_entries | crates/snipdeck-portable/src/archive.rs:255
+asset_count | crates/snipdeck-portable/src/archive.rs:260
+asset_size | crates/snipdeck-portable/src/archive.rs:265
+asset_hashes | crates/snipdeck-portable/src/archive.rs:270
+read_manifest | crates/snipdeck-portable/src/archive.rs:275
+read_items | crates/snipdeck-portable/src/archive.rs:287
+read_asset | crates/snipdeck-portable/src/archive.rs:299
+hash_asset | crates/snipdeck-portable/src/archive.rs:305
+entry_of | crates/snipdeck-portable/src/archive.rs:314
+read_all | crates/snipdeck-portable/src/archive.rs:324
+pump | crates/snipdeck-portable/src/archive.rs:332
+Facts | crates/snipdeck-portable/src/archive.rs:361
+Scan | crates/snipdeck-portable/src/archive.rs:372
+impl Scan | crates/snipdeck-portable/src/archive.rs:381
+add | crates/snipdeck-portable/src/archive.rs:382
+ArchiveWriter | crates/snipdeck-portable/src/archive.rs:460
+impl ArchiveWriter<W> | crates/snipdeck-portable/src/archive.rs:467
+new | crates/snipdeck-portable/src/archive.rs:468
+add | crates/snipdeck-portable/src/archive.rs:478
+options_for | crates/snipdeck-portable/src/archive.rs:509
+total_bytes | crates/snipdeck-portable/src/archive.rs:526
+finish | crates/snipdeck-portable/src/archive.rs:530
+file_options | crates/snipdeck-portable/src/archive.rs:535
+Probe | crates/snipdeck-portable/src/archive.rs:547
+probe | crates/snipdeck-portable/src/archive.rs:557
+Counter | crates/snipdeck-portable/src/archive.rs:587
+impl Write for Counter<'_> | crates/snipdeck-portable/src/archive.rs:592
+write | crates/snipdeck-portable/src/archive.rs:593
+flush | crates/snipdeck-portable/src/archive.rs:599
+impl Seek for Counter<'_> | crates/snipdeck-portable/src/archive.rs:604
+seek | crates/snipdeck-portable/src/archive.rs:605
+tests | crates/snipdeck-portable/src/archive.rs:617
+eocd | crates/snipdeck-portable/src/archive.rs:623
+declared | crates/snipdeck-portable/src/archive.rs:634
+a_plain_record_is_read | crates/snipdeck-portable/src/archive.rs:639
+no_record_is_left_to_the_zip_library | crates/snipdeck-portable/src/archive.rs:647
+a_decoy_record_in_the_comment_is_refused | crates/snipdeck-portable/src/archive.rs:653
+a_record_that_does_not_end_the_file_is_refused | crates/snipdeck-portable/src/archive.rs:665
+written | crates/snipdeck-portable/src/archive.rs:678
+sparse | crates/snipdeck-portable/src/archive.rs:690
+ratio | crates/snipdeck-portable/src/archive.rs:706
+a_large_entry_under_the_ratio_is_deflated | crates/snipdeck-portable/src/archive.rs:714
+the_ratio_limit_is_kept_just_above_and_just_below_it | crates/snipdeck-portable/src/archive.rs:722
+an_entry_of_exactly_the_floor_is_deflated_however_well_it_shrinks | crates/snipdeck-portable/src/archive.rs:740
+a_very_compressible_entry_is_still_compressed_at_the_fastest_level | crates/snipdeck-portable/src/archive.rs:749
+data_that_hardly_shrinks_is_not_deflated_twice_in_full | crates/snipdeck-portable/src/archive.rs:756
+a_signature_inside_stored_data_is_not_a_record | crates/snipdeck-portable/src/archive.rs:764
 
 ### crates/snipdeck-portable/src/backup.rs
 
@@ -10308,7 +10702,7 @@ keep_flags | crates/snipdeck-portable/src/decoded.rs:230
 twins_in_trash | crates/snipdeck-portable/src/decoded.rs:284
 known_for | crates/snipdeck-portable/src/decoded.rs:298
 preview | crates/snipdeck-portable/src/decoded.rs:312
-apply | crates/snipdeck-portable/src/decoded.rs:412
+apply | crates/snipdeck-portable/src/decoded.rs:420
 
 ### crates/snipdeck-portable/src/dto.rs
 
@@ -10408,37 +10802,37 @@ import_archive_path | crates/snipdeck-portable/src/import.rs:172
 decode_archive_path | crates/snipdeck-portable/src/import.rs:196
 import_archive | crates/snipdeck-portable/src/import.rs:223
 decode_archive | crates/snipdeck-portable/src/import.rs:250
-read_manifest | crates/snipdeck-portable/src/import.rs:335
-Built | crates/snipdeck-portable/src/import.rs:367
-TITLE_CHARS | crates/snipdeck-portable/src/import.rs:376
-SOURCE_APP_CHARS | crates/snipdeck-portable/src/import.rs:378
-parse_id | crates/snipdeck-portable/src/import.rs:382
-parse_time | crates/snipdeck-portable/src/import.rs:399
-parse_name | crates/snipdeck-portable/src/import.rs:416
-trigger_options | crates/snipdeck-portable/src/import.rs:429
-invalid_trigger | crates/snipdeck-portable/src/import.rs:444
-parse_key | crates/snipdeck-portable/src/import.rs:448
-unique | crates/snipdeck-portable/src/import.rs:460
-build_plan | crates/snipdeck-portable/src/import.rs:477
-distrust_claims | crates/snipdeck-portable/src/import.rs:580
-check_counts | crates/snipdeck-portable/src/import.rs:605
-Builder | crates/snipdeck-portable/src/import.rs:644
-impl Builder<'_, R> | crates/snipdeck-portable/src/import.rs:659
-read_tags | crates/snipdeck-portable/src/import.rs:665
-read_group_parents | crates/snipdeck-portable/src/import.rs:732
-list | crates/snipdeck-portable/src/import.rs:771
-item | crates/snipdeck-portable/src/import.rs:827
-format | crates/snipdeck-portable/src/import.rs:930
-asset_ref | crates/snipdeck-portable/src/import.rs:985
-check_shape | crates/snipdeck-portable/src/import.rs:1035
-Payload | crates/snipdeck-portable/src/import.rs:1062
-Verdict | crates/snipdeck-portable/src/import.rs:1072
-Verified | crates/snipdeck-portable/src/import.rs:1081
-Checked | crates/snipdeck-portable/src/import.rs:1097
-verify | crates/snipdeck-portable/src/import.rs:1111
-is_sealed | crates/snipdeck-portable/src/import.rs:1167
-verify_item | crates/snipdeck-portable/src/import.rs:1176
-check_source | crates/snipdeck-portable/src/import.rs:1230
+read_manifest | crates/snipdeck-portable/src/import.rs:340
+Built | crates/snipdeck-portable/src/import.rs:372
+TITLE_CHARS | crates/snipdeck-portable/src/import.rs:383
+SOURCE_APP_CHARS | crates/snipdeck-portable/src/import.rs:385
+parse_id | crates/snipdeck-portable/src/import.rs:389
+parse_time | crates/snipdeck-portable/src/import.rs:406
+parse_name | crates/snipdeck-portable/src/import.rs:423
+trigger_options | crates/snipdeck-portable/src/import.rs:436
+invalid_trigger | crates/snipdeck-portable/src/import.rs:451
+parse_key | crates/snipdeck-portable/src/import.rs:455
+unique | crates/snipdeck-portable/src/import.rs:467
+build_plan | crates/snipdeck-portable/src/import.rs:484
+distrust_claims | crates/snipdeck-portable/src/import.rs:589
+check_counts | crates/snipdeck-portable/src/import.rs:614
+Builder | crates/snipdeck-portable/src/import.rs:653
+impl Builder<'_, R> | crates/snipdeck-portable/src/import.rs:670
+read_tags | crates/snipdeck-portable/src/import.rs:676
+read_group_parents | crates/snipdeck-portable/src/import.rs:747
+list | crates/snipdeck-portable/src/import.rs:786
+item | crates/snipdeck-portable/src/import.rs:845
+format | crates/snipdeck-portable/src/import.rs:948
+asset_ref | crates/snipdeck-portable/src/import.rs:1003
+check_shape | crates/snipdeck-portable/src/import.rs:1053
+Payload | crates/snipdeck-portable/src/import.rs:1080
+Verdict | crates/snipdeck-portable/src/import.rs:1090
+Verified | crates/snipdeck-portable/src/import.rs:1099
+Checked | crates/snipdeck-portable/src/import.rs:1115
+verify | crates/snipdeck-portable/src/import.rs:1129
+is_sealed | crates/snipdeck-portable/src/import.rs:1185
+verify_item | crates/snipdeck-portable/src/import.rs:1194
+check_source | crates/snipdeck-portable/src/import.rs:1248
 
 ### crates/snipdeck-portable/src/importers.rs
 
@@ -10481,79 +10875,98 @@ decoding_handles_boms_and_garbage | crates/snipdeck-portable/src/importers.rs:34
 
 decode_beeftext | crates/snipdeck-portable/src/importers/beeftext.rs:46
 decode_beeftext_bytes | crates/snipdeck-portable/src/importers/beeftext.rs:55
-Parsed | crates/snipdeck-portable/src/importers/beeftext.rs:74
-impl Parsed | crates/snipdeck-portable/src/importers/beeftext.rs:89
-truncated | crates/snipdeck-portable/src/importers/beeftext.rs:90
-take | crates/snipdeck-portable/src/importers/beeftext.rs:96
-Combo | crates/snipdeck-portable/src/importers/beeftext.rs:139
-Skip | crates/snipdeck-portable/src/importers/beeftext.rs:170
-impl DeserializeSeed<'de> for Skip | crates/snipdeck-portable/src/importers/beeftext.rs:172
-deserialize | crates/snipdeck-portable/src/importers/beeftext.rs:174
-impl Visitor<'de> for Skip | crates/snipdeck-portable/src/importers/beeftext.rs:179
-expecting | crates/snipdeck-portable/src/importers/beeftext.rs:181
-visit_str | crates/snipdeck-portable/src/importers/beeftext.rs:184
-visit_seq | crates/snipdeck-portable/src/importers/beeftext.rs:187
-visit_map | crates/snipdeck-portable/src/importers/beeftext.rs:191
-Lax | crates/snipdeck-portable/src/importers/beeftext.rs:201
-impl DeserializeSeed<'de> for Lax | crates/snipdeck-portable/src/importers/beeftext.rs:203
-deserialize | crates/snipdeck-portable/src/importers/beeftext.rs:205
-impl Visitor<'de> for Lax | crates/snipdeck-portable/src/importers/beeftext.rs:213
-expecting | crates/snipdeck-portable/src/importers/beeftext.rs:215
-visit_str | crates/snipdeck-portable/src/importers/beeftext.rs:218
-visit_seq | crates/snipdeck-portable/src/importers/beeftext.rs:221
+Pending | crates/snipdeck-portable/src/importers/beeftext.rs:74
+Parsed | crates/snipdeck-portable/src/importers/beeftext.rs:86
+impl Parsed | crates/snipdeck-portable/src/importers/beeftext.rs:103
+truncated | crates/snipdeck-portable/src/importers/beeftext.rs:104
+take | crates/snipdeck-portable/src/importers/beeftext.rs:110
+Combo | crates/snipdeck-portable/src/importers/beeftext.rs:172
+Skip | crates/snipdeck-portable/src/importers/beeftext.rs:207
+impl DeserializeSeed<'de> for Skip | crates/snipdeck-portable/src/importers/beeftext.rs:209
+deserialize | crates/snipdeck-portable/src/importers/beeftext.rs:211
+impl Visitor<'de> for Skip | crates/snipdeck-portable/src/importers/beeftext.rs:216
+expecting | crates/snipdeck-portable/src/importers/beeftext.rs:218
+visit_str | crates/snipdeck-portable/src/importers/beeftext.rs:221
+visit_seq | crates/snipdeck-portable/src/importers/beeftext.rs:224
 visit_map | crates/snipdeck-portable/src/importers/beeftext.rs:228
-ComboSeed | crates/snipdeck-portable/src/importers/beeftext.rs:241
-impl DeserializeSeed<'de> for ComboSeed | crates/snipdeck-portable/src/importers/beeftext.rs:243
-deserialize | crates/snipdeck-portable/src/importers/beeftext.rs:245
-impl Visitor<'de> for ComboSeed | crates/snipdeck-portable/src/importers/beeftext.rs:250
+Lax | crates/snipdeck-portable/src/importers/beeftext.rs:238
+impl DeserializeSeed<'de> for Lax | crates/snipdeck-portable/src/importers/beeftext.rs:240
+deserialize | crates/snipdeck-portable/src/importers/beeftext.rs:242
+impl Visitor<'de> for Lax | crates/snipdeck-portable/src/importers/beeftext.rs:250
 expecting | crates/snipdeck-portable/src/importers/beeftext.rs:252
-visit_map | crates/snipdeck-portable/src/importers/beeftext.rs:255
-visit_seq | crates/snipdeck-portable/src/importers/beeftext.rs:273
-visit_str | crates/snipdeck-portable/src/importers/beeftext.rs:277
-Combos | crates/snipdeck-portable/src/importers/beeftext.rs:284
-impl DeserializeSeed<'de> for Combos<'_> | crates/snipdeck-portable/src/importers/beeftext.rs:286
-deserialize | crates/snipdeck-portable/src/importers/beeftext.rs:289
-impl Visitor<'de> for Combos<'_> | crates/snipdeck-portable/src/importers/beeftext.rs:294
-expecting | crates/snipdeck-portable/src/importers/beeftext.rs:296
-visit_seq | crates/snipdeck-portable/src/importers/beeftext.rs:299
-visit_map | crates/snipdeck-portable/src/importers/beeftext.rs:310
-visit_str | crates/snipdeck-portable/src/importers/beeftext.rs:316
-Groups | crates/snipdeck-portable/src/importers/beeftext.rs:323
-impl DeserializeSeed<'de> for Groups<'_> | crates/snipdeck-portable/src/importers/beeftext.rs:325
-deserialize | crates/snipdeck-portable/src/importers/beeftext.rs:327
-impl Visitor<'de> for Groups<'_> | crates/snipdeck-portable/src/importers/beeftext.rs:332
-expecting | crates/snipdeck-portable/src/importers/beeftext.rs:334
-visit_seq | crates/snipdeck-portable/src/importers/beeftext.rs:337
-visit_map | crates/snipdeck-portable/src/importers/beeftext.rs:347
-visit_str | crates/snipdeck-portable/src/importers/beeftext.rs:353
-GroupSeed | crates/snipdeck-portable/src/importers/beeftext.rs:360
-impl DeserializeSeed<'de> for GroupSeed | crates/snipdeck-portable/src/importers/beeftext.rs:362
-deserialize | crates/snipdeck-portable/src/importers/beeftext.rs:364
-impl Visitor<'de> for GroupSeed | crates/snipdeck-portable/src/importers/beeftext.rs:372
-expecting | crates/snipdeck-portable/src/importers/beeftext.rs:374
-visit_map | crates/snipdeck-portable/src/importers/beeftext.rs:377
-visit_seq | crates/snipdeck-portable/src/importers/beeftext.rs:393
-visit_str | crates/snipdeck-portable/src/importers/beeftext.rs:400
-Shape | crates/snipdeck-portable/src/importers/beeftext.rs:407
-Top | crates/snipdeck-portable/src/importers/beeftext.rs:416
-impl Visitor<'de> for Top<'_> | crates/snipdeck-portable/src/importers/beeftext.rs:418
-expecting | crates/snipdeck-portable/src/importers/beeftext.rs:420
-visit_seq | crates/snipdeck-portable/src/importers/beeftext.rs:423
-visit_map | crates/snipdeck-portable/src/importers/beeftext.rs:427
-visit_str | crates/snipdeck-portable/src/importers/beeftext.rs:443
-parse_combos | crates/snipdeck-portable/src/importers/beeftext.rs:453
-convert | crates/snipdeck-portable/src/importers/beeftext.rs:497
-tests | crates/snipdeck-portable/src/importers/beeftext.rs:541
-mixed_file | crates/snipdeck-portable/src/importers/beeftext.rs:565
-parse | crates/snipdeck-portable/src/importers/beeftext.rs:588
-truncated | crates/snipdeck-portable/src/importers/beeftext.rs:592
-junk_past_the_limit_is_refused_after_a_bounded_look | crates/snipdeck-portable/src/importers/beeftext.rs:601
-combos_past_the_limit_stop_the_parse_early | crates/snipdeck-portable/src/importers/beeftext.rs:616
-work_is_linear_in_the_file_for_a_fixed_seed | crates/snipdeck-portable/src/importers/beeftext.rs:633
-a_cut_is_reported_even_when_a_kept_combo_is_blank | crates/snipdeck-portable/src/importers/beeftext.rs:649
-groups_after_a_cut_still_name_their_lists | crates/snipdeck-portable/src/importers/beeftext.rs:660
-a_broken_tail_past_the_cut_is_still_refused | crates/snipdeck-portable/src/importers/beeftext.rs:670
-groups_after_the_combos_still_name_their_lists | crates/snipdeck-portable/src/importers/beeftext.rs:676
+visit_str | crates/snipdeck-portable/src/importers/beeftext.rs:255
+visit_seq | crates/snipdeck-portable/src/importers/beeftext.rs:258
+visit_map | crates/snipdeck-portable/src/importers/beeftext.rs:265
+Flag | crates/snipdeck-portable/src/importers/beeftext.rs:278
+Scalar | crates/snipdeck-portable/src/importers/beeftext.rs:281
+impl Scalar | crates/snipdeck-portable/src/importers/beeftext.rs:286
+flag | crates/snipdeck-portable/src/importers/beeftext.rs:287
+code | crates/snipdeck-portable/src/importers/beeftext.rs:294
+impl DeserializeSeed<'de> for Flag | crates/snipdeck-portable/src/importers/beeftext.rs:302
+deserialize | crates/snipdeck-portable/src/importers/beeftext.rs:304
+impl Visitor<'de> for Flag | crates/snipdeck-portable/src/importers/beeftext.rs:312
+expecting | crates/snipdeck-portable/src/importers/beeftext.rs:314
+visit_bool | crates/snipdeck-portable/src/importers/beeftext.rs:317
+visit_str | crates/snipdeck-portable/src/importers/beeftext.rs:320
+visit_i64 | crates/snipdeck-portable/src/importers/beeftext.rs:323
+visit_u64 | crates/snipdeck-portable/src/importers/beeftext.rs:326
+visit_f64 | crates/snipdeck-portable/src/importers/beeftext.rs:329
+visit_unit | crates/snipdeck-portable/src/importers/beeftext.rs:332
+visit_seq | crates/snipdeck-portable/src/importers/beeftext.rs:335
+visit_map | crates/snipdeck-portable/src/importers/beeftext.rs:342
+ComboSeed | crates/snipdeck-portable/src/importers/beeftext.rs:354
+impl DeserializeSeed<'de> for ComboSeed | crates/snipdeck-portable/src/importers/beeftext.rs:356
+deserialize | crates/snipdeck-portable/src/importers/beeftext.rs:358
+impl Visitor<'de> for ComboSeed | crates/snipdeck-portable/src/importers/beeftext.rs:363
+expecting | crates/snipdeck-portable/src/importers/beeftext.rs:365
+visit_map | crates/snipdeck-portable/src/importers/beeftext.rs:368
+visit_seq | crates/snipdeck-portable/src/importers/beeftext.rs:402
+visit_str | crates/snipdeck-portable/src/importers/beeftext.rs:406
+Combos | crates/snipdeck-portable/src/importers/beeftext.rs:413
+impl DeserializeSeed<'de> for Combos<'_> | crates/snipdeck-portable/src/importers/beeftext.rs:415
+deserialize | crates/snipdeck-portable/src/importers/beeftext.rs:418
+impl Visitor<'de> for Combos<'_> | crates/snipdeck-portable/src/importers/beeftext.rs:423
+expecting | crates/snipdeck-portable/src/importers/beeftext.rs:425
+visit_seq | crates/snipdeck-portable/src/importers/beeftext.rs:428
+visit_map | crates/snipdeck-portable/src/importers/beeftext.rs:439
+visit_str | crates/snipdeck-portable/src/importers/beeftext.rs:445
+Groups | crates/snipdeck-portable/src/importers/beeftext.rs:452
+impl DeserializeSeed<'de> for Groups<'_> | crates/snipdeck-portable/src/importers/beeftext.rs:454
+deserialize | crates/snipdeck-portable/src/importers/beeftext.rs:456
+impl Visitor<'de> for Groups<'_> | crates/snipdeck-portable/src/importers/beeftext.rs:461
+expecting | crates/snipdeck-portable/src/importers/beeftext.rs:463
+visit_seq | crates/snipdeck-portable/src/importers/beeftext.rs:466
+visit_map | crates/snipdeck-portable/src/importers/beeftext.rs:487
+visit_str | crates/snipdeck-portable/src/importers/beeftext.rs:493
+Group | crates/snipdeck-portable/src/importers/beeftext.rs:501
+GroupSeed | crates/snipdeck-portable/src/importers/beeftext.rs:507
+impl DeserializeSeed<'de> for GroupSeed | crates/snipdeck-portable/src/importers/beeftext.rs:509
+deserialize | crates/snipdeck-portable/src/importers/beeftext.rs:511
+impl Visitor<'de> for GroupSeed | crates/snipdeck-portable/src/importers/beeftext.rs:519
+expecting | crates/snipdeck-portable/src/importers/beeftext.rs:521
+visit_map | crates/snipdeck-portable/src/importers/beeftext.rs:524
+visit_seq | crates/snipdeck-portable/src/importers/beeftext.rs:541
+visit_str | crates/snipdeck-portable/src/importers/beeftext.rs:548
+Shape | crates/snipdeck-portable/src/importers/beeftext.rs:555
+Top | crates/snipdeck-portable/src/importers/beeftext.rs:564
+impl Visitor<'de> for Top<'_> | crates/snipdeck-portable/src/importers/beeftext.rs:566
+expecting | crates/snipdeck-portable/src/importers/beeftext.rs:568
+visit_seq | crates/snipdeck-portable/src/importers/beeftext.rs:571
+visit_map | crates/snipdeck-portable/src/importers/beeftext.rs:575
+visit_str | crates/snipdeck-portable/src/importers/beeftext.rs:591
+parse_combos | crates/snipdeck-portable/src/importers/beeftext.rs:601
+convert | crates/snipdeck-portable/src/importers/beeftext.rs:663
+tests | crates/snipdeck-portable/src/importers/beeftext.rs:707
+mixed_file | crates/snipdeck-portable/src/importers/beeftext.rs:731
+parse | crates/snipdeck-portable/src/importers/beeftext.rs:754
+truncated | crates/snipdeck-portable/src/importers/beeftext.rs:758
+junk_past_the_limit_is_refused_after_a_bounded_look | crates/snipdeck-portable/src/importers/beeftext.rs:767
+combos_past_the_limit_stop_the_parse_early | crates/snipdeck-portable/src/importers/beeftext.rs:782
+work_is_linear_in_the_file_for_a_fixed_seed | crates/snipdeck-portable/src/importers/beeftext.rs:799
+a_cut_is_reported_even_when_a_kept_combo_is_blank | crates/snipdeck-portable/src/importers/beeftext.rs:815
+groups_after_a_cut_still_name_their_lists | crates/snipdeck-portable/src/importers/beeftext.rs:826
+a_broken_tail_past_the_cut_is_still_refused | crates/snipdeck-portable/src/importers/beeftext.rs:836
+groups_after_the_combos_still_name_their_lists | crates/snipdeck-portable/src/importers/beeftext.rs:842
 
 ### crates/snipdeck-portable/src/importers/copyq.rs
 
@@ -10614,77 +11027,81 @@ LOCAL_GROUP | crates/snipdeck-portable/src/importers/csvtable.rs:204
 impl Columns | crates/snipdeck-portable/src/importers/csvtable.rs:225
 from_header | crates/snipdeck-portable/src/importers/csvtable.rs:226
 cell | crates/snipdeck-portable/src/importers/csvtable.rs:248
-Spec | crates/snipdeck-portable/src/importers/csvtable.rs:265
-decode_csv | crates/snipdeck-portable/src/importers/csvtable.rs:280
+Spec | crates/snipdeck-portable/src/importers/csvtable.rs:266
+decode_csv | crates/snipdeck-portable/src/importers/csvtable.rs:281
 
 ### crates/snipdeck-portable/src/importers/ditto.rs
 
-REQUIRED | crates/snipdeck-portable/src/importers/ditto.rs:58
-VALUE_LIMIT | crates/snipdeck-portable/src/importers/ditto.rs:76
-value_limit | crates/snipdeck-portable/src/importers/ditto.rs:79
-ROW_LIMIT | crates/snipdeck-portable/src/importers/ditto.rs:86
-MAX_GROUPS | crates/snipdeck-portable/src/importers/ditto.rs:90
-MAX_GROUP_DEPTH | crates/snipdeck-portable/src/importers/ditto.rs:93
-decode_ditto | crates/snipdeck-portable/src/importers/ditto.rs:102
-open_read_only | crates/snipdeck-portable/src/importers/ditto.rs:200
-refusal | crates/snipdeck-portable/src/importers/ditto.rs:235
-check_schema | crates/snipdeck-portable/src/importers/ditto.rs:245
-Clip | crates/snipdeck-portable/src/importers/ditto.rs:303
-int_at | crates/snipdeck-portable/src/importers/ditto.rs:318
-bytes_at | crates/snipdeck-portable/src/importers/ditto.rs:330
-read_groups | crates/snipdeck-portable/src/importers/ditto.rs:337
-group_path | crates/snipdeck-portable/src/importers/ditto.rs:363
-read_clips | crates/snipdeck-portable/src/importers/ditto.rs:387
-fill_texts | crates/snipdeck-portable/src/importers/ditto.rs:455
-utf16le | crates/snipdeck-portable/src/importers/ditto.rs:520
-plan_item | crates/snipdeck-portable/src/importers/ditto.rs:538
-tests | crates/snipdeck-portable/src/importers/ditto.rs:561
-database | crates/snipdeck-portable/src/importers/ditto.rs:564
-reading_descriptions_stops_at_the_memory_budget | crates/snipdeck-portable/src/importers/ditto.rs:586
-reading_full_texts_stops_at_the_memory_budget | crates/snipdeck-portable/src/importers/ditto.rs:605
+REQUIRED | crates/snipdeck-portable/src/importers/ditto.rs:59
+VALUE_LIMIT | crates/snipdeck-portable/src/importers/ditto.rs:77
+value_limit | crates/snipdeck-portable/src/importers/ditto.rs:80
+ROW_LIMIT | crates/snipdeck-portable/src/importers/ditto.rs:87
+MAX_GROUPS | crates/snipdeck-portable/src/importers/ditto.rs:91
+MAX_GROUP_DEPTH | crates/snipdeck-portable/src/importers/ditto.rs:94
+decode_ditto | crates/snipdeck-portable/src/importers/ditto.rs:103
+open_read_only | crates/snipdeck-portable/src/importers/ditto.rs:202
+refusal | crates/snipdeck-portable/src/importers/ditto.rs:237
+check_schema | crates/snipdeck-portable/src/importers/ditto.rs:247
+Clip | crates/snipdeck-portable/src/importers/ditto.rs:305
+int_at | crates/snipdeck-portable/src/importers/ditto.rs:320
+bytes_at | crates/snipdeck-portable/src/importers/ditto.rs:332
+read_groups | crates/snipdeck-portable/src/importers/ditto.rs:339
+group_path | crates/snipdeck-portable/src/importers/ditto.rs:365
+read_clips | crates/snipdeck-portable/src/importers/ditto.rs:389
+drop_descriptions | crates/snipdeck-portable/src/importers/ditto.rs:458
+fill_texts | crates/snipdeck-portable/src/importers/ditto.rs:485
+utf16le | crates/snipdeck-portable/src/importers/ditto.rs:550
+plan_item | crates/snipdeck-portable/src/importers/ditto.rs:568
+tests | crates/snipdeck-portable/src/importers/ditto.rs:591
+database | crates/snipdeck-portable/src/importers/ditto.rs:594
+reading_descriptions_stops_at_the_memory_budget | crates/snipdeck-portable/src/importers/ditto.rs:616
+reading_full_texts_stops_at_the_memory_budget | crates/snipdeck-portable/src/importers/ditto.rs:635
 
 ### crates/snipdeck-portable/src/importers/espanso.rs
 
-MAX_FILES | crates/snipdeck-portable/src/importers/espanso.rs:64
-MAX_DEPTH | crates/snipdeck-portable/src/importers/espanso.rs:66
-decode_espanso | crates/snipdeck-portable/src/importers/espanso.rs:75
-truncated | crates/snipdeck-portable/src/importers/espanso.rs:132
-list_label | crates/snipdeck-portable/src/importers/espanso.rs:138
-find_files | crates/snipdeck-portable/src/importers/espanso.rs:149
-read_file | crates/snipdeck-portable/src/importers/espanso.rs:196
-Node | crates/snipdeck-portable/src/importers/espanso.rs:284
-impl Node | crates/snipdeck-portable/src/importers/espanso.rs:291
-get | crates/snipdeck-portable/src/importers/espanso.rs:292
-as_str | crates/snipdeck-portable/src/importers/espanso.rs:300
-as_seq | crates/snipdeck-portable/src/importers/espanso.rs:307
-str_of | crates/snipdeck-portable/src/importers/espanso.rs:314
-strings | crates/snipdeck-portable/src/importers/espanso.rs:319
-Seed | crates/snipdeck-portable/src/importers/espanso.rs:330
-impl Seed<'_> | crates/snipdeck-portable/src/importers/espanso.rs:334
-charge | crates/snipdeck-portable/src/importers/espanso.rs:335
-impl DeserializeSeed<'de> for Seed<'_> | crates/snipdeck-portable/src/importers/espanso.rs:348
-deserialize | crates/snipdeck-portable/src/importers/espanso.rs:351
-impl Visitor<'de> for Seed<'_> | crates/snipdeck-portable/src/importers/espanso.rs:356
-expecting | crates/snipdeck-portable/src/importers/espanso.rs:359
-visit_bool | crates/snipdeck-portable/src/importers/espanso.rs:363
-visit_i64 | crates/snipdeck-portable/src/importers/espanso.rs:368
-visit_u64 | crates/snipdeck-portable/src/importers/espanso.rs:373
-visit_f64 | crates/snipdeck-portable/src/importers/espanso.rs:378
-visit_str | crates/snipdeck-portable/src/importers/espanso.rs:383
-visit_unit | crates/snipdeck-portable/src/importers/espanso.rs:388
-visit_none | crates/snipdeck-portable/src/importers/espanso.rs:393
-visit_some | crates/snipdeck-portable/src/importers/espanso.rs:397
-visit_seq | crates/snipdeck-portable/src/importers/espanso.rs:401
-visit_map | crates/snipdeck-portable/src/importers/espanso.rs:410
-quote_typed_scalars | crates/snipdeck-portable/src/importers/espanso.rs:423
-parse_yaml | crates/snipdeck-portable/src/importers/espanso.rs:457
-Var | crates/snipdeck-portable/src/importers/espanso.rs:498
-read_match | crates/snipdeck-portable/src/importers/espanso.rs:503
-var_for | crates/snipdeck-portable/src/importers/espanso.rs:553
-choice | crates/snipdeck-portable/src/importers/espanso.rs:582
-convert | crates/snipdeck-portable/src/importers/espanso.rs:595
-literal | crates/snipdeck-portable/src/importers/espanso.rs:627
-convert_form | crates/snipdeck-portable/src/importers/espanso.rs:639
+MAX_FILES | crates/snipdeck-portable/src/importers/espanso.rs:67
+MAX_DEPTH | crates/snipdeck-portable/src/importers/espanso.rs:69
+decode_espanso | crates/snipdeck-portable/src/importers/espanso.rs:78
+truncated | crates/snipdeck-portable/src/importers/espanso.rs:135
+list_label | crates/snipdeck-portable/src/importers/espanso.rs:141
+find_files | crates/snipdeck-portable/src/importers/espanso.rs:152
+read_file | crates/snipdeck-portable/src/importers/espanso.rs:199
+Node | crates/snipdeck-portable/src/importers/espanso.rs:288
+impl Node | crates/snipdeck-portable/src/importers/espanso.rs:295
+get | crates/snipdeck-portable/src/importers/espanso.rs:296
+as_str | crates/snipdeck-portable/src/importers/espanso.rs:304
+as_seq | crates/snipdeck-portable/src/importers/espanso.rs:311
+str_of | crates/snipdeck-portable/src/importers/espanso.rs:318
+strings | crates/snipdeck-portable/src/importers/espanso.rs:323
+Seed | crates/snipdeck-portable/src/importers/espanso.rs:334
+impl Seed<'_> | crates/snipdeck-portable/src/importers/espanso.rs:338
+charge | crates/snipdeck-portable/src/importers/espanso.rs:339
+impl DeserializeSeed<'de> for Seed<'_> | crates/snipdeck-portable/src/importers/espanso.rs:352
+deserialize | crates/snipdeck-portable/src/importers/espanso.rs:355
+impl Visitor<'de> for Seed<'_> | crates/snipdeck-portable/src/importers/espanso.rs:360
+expecting | crates/snipdeck-portable/src/importers/espanso.rs:363
+visit_bool | crates/snipdeck-portable/src/importers/espanso.rs:367
+visit_i64 | crates/snipdeck-portable/src/importers/espanso.rs:372
+visit_u64 | crates/snipdeck-portable/src/importers/espanso.rs:377
+visit_f64 | crates/snipdeck-portable/src/importers/espanso.rs:382
+visit_str | crates/snipdeck-portable/src/importers/espanso.rs:387
+visit_unit | crates/snipdeck-portable/src/importers/espanso.rs:392
+visit_none | crates/snipdeck-portable/src/importers/espanso.rs:397
+visit_some | crates/snipdeck-portable/src/importers/espanso.rs:401
+visit_seq | crates/snipdeck-portable/src/importers/espanso.rs:405
+visit_map | crates/snipdeck-portable/src/importers/espanso.rs:414
+quote_typed_scalars | crates/snipdeck-portable/src/importers/espanso.rs:427
+parse_yaml | crates/snipdeck-portable/src/importers/espanso.rs:461
+Var | crates/snipdeck-portable/src/importers/espanso.rs:502
+note_app_filter | crates/snipdeck-portable/src/importers/espanso.rs:510
+date_shift | crates/snipdeck-portable/src/importers/espanso.rs:526
+read_match | crates/snipdeck-portable/src/importers/espanso.rs:544
+warn_once | crates/snipdeck-portable/src/importers/espanso.rs:613
+var_for | crates/snipdeck-portable/src/importers/espanso.rs:620
+choice | crates/snipdeck-portable/src/importers/espanso.rs:675
+convert | crates/snipdeck-portable/src/importers/espanso.rs:688
+literal | crates/snipdeck-portable/src/importers/espanso.rs:721
+convert_form | crates/snipdeck-portable/src/importers/espanso.rs:733
 
 ### crates/snipdeck-portable/src/importers/expander.rs
 
@@ -10695,38 +11112,39 @@ Body | crates/snipdeck-portable/src/importers/expander.rs:51
 impl Body | crates/snipdeck-portable/src/importers/expander.rs:57
 plain | crates/snipdeck-portable/src/importers/expander.rs:58
 Snip | crates/snipdeck-portable/src/importers/expander.rs:67
-Tpl | crates/snipdeck-portable/src/importers/expander.rs:80
-impl Tpl | crates/snipdeck-portable/src/importers/expander.rs:89
-lit | crates/snipdeck-portable/src/importers/expander.rs:90
-substitute | crates/snipdeck-portable/src/importers/expander.rs:97
-ph | crates/snipdeck-portable/src/importers/expander.rs:103
-finish | crates/snipdeck-portable/src/importers/expander.rs:112
-placeholder_name | crates/snipdeck-portable/src/importers/expander.rs:136
-read_capped | crates/snipdeck-portable/src/importers/expander.rs:148
-trigger_of | crates/snipdeck-portable/src/importers/expander.rs:172
-title | crates/snipdeck-portable/src/importers/expander.rs:200
-decode_snips | crates/snipdeck-portable/src/importers/expander.rs:225
-tests | crates/snipdeck-portable/src/importers/expander.rs:326
-a_substituted_literal_with_no_placeholder_is_kept_unescaped | crates/snipdeck-portable/src/importers/expander.rs:330
-no_substitution_and_no_placeholder_keeps_the_original | crates/snipdeck-portable/src/importers/expander.rs:341
+Tpl | crates/snipdeck-portable/src/importers/expander.rs:79
+impl Tpl | crates/snipdeck-portable/src/importers/expander.rs:88
+lit | crates/snipdeck-portable/src/importers/expander.rs:89
+substitute | crates/snipdeck-portable/src/importers/expander.rs:96
+ph | crates/snipdeck-portable/src/importers/expander.rs:102
+finish | crates/snipdeck-portable/src/importers/expander.rs:111
+placeholder_name | crates/snipdeck-portable/src/importers/expander.rs:135
+read_capped | crates/snipdeck-portable/src/importers/expander.rs:147
+trigger_of | crates/snipdeck-portable/src/importers/expander.rs:171
+title | crates/snipdeck-portable/src/importers/expander.rs:199
+decode_snips | crates/snipdeck-portable/src/importers/expander.rs:224
+tests | crates/snipdeck-portable/src/importers/expander.rs:325
+a_substituted_literal_with_no_placeholder_is_kept_unescaped | crates/snipdeck-portable/src/importers/expander.rs:329
+no_substitution_and_no_placeholder_keeps_the_original | crates/snipdeck-portable/src/importers/expander.rs:340
 
 ### crates/snipdeck-portable/src/importers/folder.rs
 
 decode_folder | crates/snipdeck-portable/src/importers/folder.rs:35
-Reader | crates/snipdeck-portable/src/importers/folder.rs:112
-list | crates/snipdeck-portable/src/importers/folder.rs:119
-has_text_extension | crates/snipdeck-portable/src/importers/folder.rs:164
-read_list | crates/snipdeck-portable/src/importers/folder.rs:170
-OpenRefusal | crates/snipdeck-portable/src/importers/folder.rs:206
-is_name_surrogate_tag | crates/snipdeck-portable/src/importers/folder.rs:217
-is_link | crates/snipdeck-portable/src/importers/folder.rs:225
-open_without_links | crates/snipdeck-portable/src/importers/folder.rs:233
-read_file | crates/snipdeck-portable/src/importers/folder.rs:257
-tests | crates/snipdeck-portable/src/importers/folder.rs:359
-a_regular_file_opens | crates/snipdeck-portable/src/importers/folder.rs:363
-a_directory_or_missing_path_is_an_io_refusal | crates/snipdeck-portable/src/importers/folder.rs:371
-only_name_surrogate_reparse_tags_are_links | crates/snipdeck-portable/src/importers/folder.rs:384
-a_symbolic_link_is_refused_not_followed | crates/snipdeck-portable/src/importers/folder.rs:396
+Reader | crates/snipdeck-portable/src/importers/folder.rs:117
+list | crates/snipdeck-portable/src/importers/folder.rs:124
+has_text_extension | crates/snipdeck-portable/src/importers/folder.rs:175
+read_list | crates/snipdeck-portable/src/importers/folder.rs:181
+OpenRefusal | crates/snipdeck-portable/src/importers/folder.rs:217
+is_name_surrogate_tag | crates/snipdeck-portable/src/importers/folder.rs:228
+is_link | crates/snipdeck-portable/src/importers/folder.rs:236
+open_without_links | crates/snipdeck-portable/src/importers/folder.rs:244
+read_file | crates/snipdeck-portable/src/importers/folder.rs:268
+tests | crates/snipdeck-portable/src/importers/folder.rs:369
+a_regular_file_opens | crates/snipdeck-portable/src/importers/folder.rs:373
+a_directory_or_missing_path_is_an_io_refusal | crates/snipdeck-portable/src/importers/folder.rs:381
+only_name_surrogate_reparse_tags_are_links | crates/snipdeck-portable/src/importers/folder.rs:394
+a_symbolic_link_is_refused_not_followed | crates/snipdeck-portable/src/importers/folder.rs:406
+a_link_met_on_opening_is_counted_once | crates/snipdeck-portable/src/importers/folder.rs:420
 
 ### crates/snipdeck-portable/src/importers/history.rs
 
@@ -10804,82 +11222,93 @@ PlanItem | crates/snipdeck-portable/src/plan.rs:139
 impl PlanItem | crates/snipdeck-portable/src/plan.rs:167
 text | crates/snipdeck-portable/src/plan.rs:169
 PlanGroup | crates/snipdeck-portable/src/plan.rs:204
-PlanList | crates/snipdeck-portable/src/plan.rs:213
-impl PlanList | crates/snipdeck-portable/src/plan.rs:228
-new | crates/snipdeck-portable/src/plan.rs:229
-PlanBoard | crates/snipdeck-portable/src/plan.rs:246
-Plan | crates/snipdeck-portable/src/plan.rs:258
-SensitiveItem | crates/snipdeck-portable/src/plan.rs:273
-sensitive_not_among | crates/snipdeck-portable/src/plan.rs:290
-impl SensitiveItem | crates/snipdeck-portable/src/plan.rs:328
-place | crates/snipdeck-portable/src/plan.rs:329
-impl Plan | crates/snipdeck-portable/src/plan.rs:334
-item_count | crates/snipdeck-portable/src/plan.rs:336
-ContentHasher | crates/snipdeck-portable/src/plan.rs:350
-impl ContentHasher | crates/snipdeck-portable/src/plan.rs:352
-new | crates/snipdeck-portable/src/plan.rs:353
-single | crates/snipdeck-portable/src/plan.rs:357
-files | crates/snipdeck-portable/src/plan.rs:364
-finish | crates/snipdeck-portable/src/plan.rs:376
-content_parts | crates/snipdeck-portable/src/plan.rs:381
-existing_hashes | crates/snipdeck-portable/src/plan.rs:397
-hash_formats | crates/snipdeck-portable/src/plan.rs:422
-preview_text | crates/snipdeck-portable/src/plan.rs:446
-apply | crates/snipdeck-portable/src/plan.rs:460
-tags_in_use | crates/snipdeck-portable/src/plan.rs:472
-write_tags | crates/snipdeck-portable/src/plan.rs:513
-after_home | crates/snipdeck-portable/src/plan.rs:547
-Existing | crates/snipdeck-portable/src/plan.rs:558
-impl Existing | crates/snipdeck-portable/src/plan.rs:567
-read | crates/snipdeck-portable/src/plan.rs:568
-add_board | crates/snipdeck-portable/src/plan.rs:579
-add_list | crates/snipdeck-portable/src/plan.rs:586
-board | crates/snipdeck-portable/src/plan.rs:594
-list | crates/snipdeck-portable/src/plan.rs:602
-note_sensitive_trigger | crates/snipdeck-portable/src/plan.rs:611
-note_trigger | crates/snipdeck-portable/src/plan.rs:624
-write | crates/snipdeck-portable/src/plan.rs:648
-make_groups | crates/snipdeck-portable/src/plan.rs:750
-build_item | crates/snipdeck-portable/src/plan.rs:781
-put | crates/snipdeck-portable/src/plan.rs:858
-resolve | crates/snipdeck-portable/src/plan.rs:866
-tests | crates/snipdeck-portable/src/plan.rs:877
-at | crates/snipdeck-portable/src/plan.rs:885
-name | crates/snipdeck-portable/src/plan.rs:889
-asset | crates/snipdeck-portable/src/plan.rs:893
-item | crates/snipdeck-portable/src/plan.rs:900
-two_boards | crates/snipdeck-portable/src/plan.rs:911
-a_sensitive_item_is_known_by_id_and_version_or_by_place_and_time | crates/snipdeck-portable/src/plan.rs:939
-library | crates/snipdeck-portable/src/plan.rs:969
-state | crates/snipdeck-portable/src/plan.rs:996
-apply_writes_everything_and_reuses_existing_tags | crates/snipdeck-portable/src/plan.rs:1015
-a_failure_at_any_point_leaves_the_library_as_it_was | crates/snipdeck-portable/src/plan.rs:1040
-tags_clash_by_the_stores_key_not_by_lower_casing | crates/snipdeck-portable/src/plan.rs:1073
-rolling_back_never_touches_what_the_user_trashed | crates/snipdeck-portable/src/plan.rs:1102
-what_the_library_has_is_dropped_by_content_and_empty_boards_vanish | crates/snipdeck-portable/src/plan.rs:1118
-content_hash_ignores_titles_and_distinguishes_format_and_order | crates/snipdeck-portable/src/plan.rs:1158
-the_stored_hash_of_an_existing_item_matches_the_plan_hash | crates/snipdeck-portable/src/plan.rs:1177
-hashing_plain_items_makes_no_per_item_formats_call | crates/snipdeck-portable/src/plan.rs:1268
+PlanList | crates/snipdeck-portable/src/plan.rs:215
+impl PlanList | crates/snipdeck-portable/src/plan.rs:230
+new | crates/snipdeck-portable/src/plan.rs:231
+PlanBoard | crates/snipdeck-portable/src/plan.rs:248
+Plan | crates/snipdeck-portable/src/plan.rs:260
+SensitiveItem | crates/snipdeck-portable/src/plan.rs:275
+sensitive_not_among | crates/snipdeck-portable/src/plan.rs:292
+impl SensitiveItem | crates/snipdeck-portable/src/plan.rs:330
+place | crates/snipdeck-portable/src/plan.rs:331
+impl Plan | crates/snipdeck-portable/src/plan.rs:336
+item_count | crates/snipdeck-portable/src/plan.rs:338
+ContentHasher | crates/snipdeck-portable/src/plan.rs:352
+impl ContentHasher | crates/snipdeck-portable/src/plan.rs:354
+new | crates/snipdeck-portable/src/plan.rs:355
+single | crates/snipdeck-portable/src/plan.rs:359
+files | crates/snipdeck-portable/src/plan.rs:366
+finish | crates/snipdeck-portable/src/plan.rs:378
+content_parts | crates/snipdeck-portable/src/plan.rs:383
+existing_hashes | crates/snipdeck-portable/src/plan.rs:399
+hash_formats | crates/snipdeck-portable/src/plan.rs:424
+preview_text | crates/snipdeck-portable/src/plan.rs:448
+apply | crates/snipdeck-portable/src/plan.rs:462
+tags_in_use | crates/snipdeck-portable/src/plan.rs:474
+write_tags | crates/snipdeck-portable/src/plan.rs:515
+after_home | crates/snipdeck-portable/src/plan.rs:549
+Existing | crates/snipdeck-portable/src/plan.rs:560
+impl Existing | crates/snipdeck-portable/src/plan.rs:571
+read | crates/snipdeck-portable/src/plan.rs:572
+add_board | crates/snipdeck-portable/src/plan.rs:584
+add_list | crates/snipdeck-portable/src/plan.rs:591
+board | crates/snipdeck-portable/src/plan.rs:599
+list | crates/snipdeck-portable/src/plan.rs:607
+note_sensitive_trigger | crates/snipdeck-portable/src/plan.rs:616
+note_trigger | crates/snipdeck-portable/src/plan.rs:629
+write | crates/snipdeck-portable/src/plan.rs:653
+archived_groups | crates/snipdeck-portable/src/plan.rs:762
+ListGroups | crates/snipdeck-portable/src/plan.rs:771
+impl ListGroups | crates/snipdeck-portable/src/plan.rs:778
+add | crates/snipdeck-portable/src/plan.rs:779
+make_groups | crates/snipdeck-portable/src/plan.rs:812
+new_group | crates/snipdeck-portable/src/plan.rs:912
+LiveGroups | crates/snipdeck-portable/src/plan.rs:921
+impl LiveGroups | crates/snipdeck-portable/src/plan.rs:923
+read | crates/snipdeck-portable/src/plan.rs:924
+parent | crates/snipdeck-portable/src/plan.rs:929
+depth | crates/snipdeck-portable/src/plan.rs:934
+pair | crates/snipdeck-portable/src/plan.rs:947
+build_item | crates/snipdeck-portable/src/plan.rs:999
+put | crates/snipdeck-portable/src/plan.rs:1076
+resolve | crates/snipdeck-portable/src/plan.rs:1084
+tests | crates/snipdeck-portable/src/plan.rs:1095
+at | crates/snipdeck-portable/src/plan.rs:1103
+name | crates/snipdeck-portable/src/plan.rs:1107
+asset | crates/snipdeck-portable/src/plan.rs:1111
+item | crates/snipdeck-portable/src/plan.rs:1118
+two_boards | crates/snipdeck-portable/src/plan.rs:1129
+a_sensitive_item_is_known_by_id_and_version_or_by_place_and_time | crates/snipdeck-portable/src/plan.rs:1157
+library | crates/snipdeck-portable/src/plan.rs:1187
+state | crates/snipdeck-portable/src/plan.rs:1214
+apply_writes_everything_and_reuses_existing_tags | crates/snipdeck-portable/src/plan.rs:1233
+a_failure_at_any_point_leaves_the_library_as_it_was | crates/snipdeck-portable/src/plan.rs:1258
+tags_clash_by_the_stores_key_not_by_lower_casing | crates/snipdeck-portable/src/plan.rs:1291
+rolling_back_never_touches_what_the_user_trashed | crates/snipdeck-portable/src/plan.rs:1320
+what_the_library_has_is_dropped_by_content_and_empty_boards_vanish | crates/snipdeck-portable/src/plan.rs:1336
+content_hash_ignores_titles_and_distinguishes_format_and_order | crates/snipdeck-portable/src/plan.rs:1376
+the_stored_hash_of_an_existing_item_matches_the_plan_hash | crates/snipdeck-portable/src/plan.rs:1395
+hashing_plain_items_makes_no_per_item_formats_call | crates/snipdeck-portable/src/plan.rs:1486
 
 ### crates/snipdeck-portable/src/report.rs
 
 MAX_WARNINGS | crates/snipdeck-portable/src/report.rs:9
 MAX_TRIGGERS_LISTED | crates/snipdeck-portable/src/report.rs:12
 Warning | crates/snipdeck-portable/src/report.rs:17
-Note | crates/snipdeck-portable/src/report.rs:111
-impl fmt::Display for Note | crates/snipdeck-portable/src/report.rs:273
-fmt | crates/snipdeck-portable/src/report.rs:275
-plural | crates/snipdeck-portable/src/report.rs:391
-impl fmt::Display for Warning | crates/snipdeck-portable/src/report.rs:399
-fmt | crates/snipdeck-portable/src/report.rs:400
-impl Warning | crates/snipdeck-portable/src/report.rs:487
-is_about_the_whole | crates/snipdeck-portable/src/report.rs:490
-ImportReport | crates/snipdeck-portable/src/report.rs:511
-impl ImportReport | crates/snipdeck-portable/src/report.rs:548
-warn | crates/snipdeck-portable/src/report.rs:553
-has_warnings | crates/snipdeck-portable/src/report.rs:575
-tests | crates/snipdeck-portable/src/report.rs:581
-counts_read_as_one_item_was_and_two_items_were | crates/snipdeck-portable/src/report.rs:585
+Note | crates/snipdeck-portable/src/report.rs:116
+impl fmt::Display for Note | crates/snipdeck-portable/src/report.rs:310
+fmt | crates/snipdeck-portable/src/report.rs:312
+plural | crates/snipdeck-portable/src/report.rs:453
+impl fmt::Display for Warning | crates/snipdeck-portable/src/report.rs:461
+fmt | crates/snipdeck-portable/src/report.rs:462
+impl Warning | crates/snipdeck-portable/src/report.rs:555
+is_about_the_whole | crates/snipdeck-portable/src/report.rs:558
+ImportReport | crates/snipdeck-portable/src/report.rs:579
+impl ImportReport | crates/snipdeck-portable/src/report.rs:616
+warn | crates/snipdeck-portable/src/report.rs:621
+has_warnings | crates/snipdeck-portable/src/report.rs:643
+tests | crates/snipdeck-portable/src/report.rs:649
+counts_read_as_one_item_was_and_two_items_were | crates/snipdeck-portable/src/report.rs:653
 
 ### crates/snipdeck-shell/src/command.rs
 
@@ -11017,14 +11446,14 @@ restore_reporting | crates/snipdeck-store/src/batch.rs:390
 put_sensitive | crates/snipdeck-store/src/batch.rs:395
 impl Store | crates/snipdeck-store/src/batch.rs:400
 restore_reporting | crates/snipdeck-store/src/batch.rs:407
-impl BlobStore for Store | crates/snipdeck-store/src/batch.rs:703
-put | crates/snipdeck-store/src/batch.rs:704
-read | crates/snipdeck-store/src/batch.rs:708
-is_stored | crates/snipdeck-store/src/batch.rs:713
-impl BlobStore for Batch<'_> | crates/snipdeck-store/src/batch.rs:718
-put | crates/snipdeck-store/src/batch.rs:719
-read | crates/snipdeck-store/src/batch.rs:723
-is_stored | crates/snipdeck-store/src/batch.rs:727
+impl BlobStore for Store | crates/snipdeck-store/src/batch.rs:711
+put | crates/snipdeck-store/src/batch.rs:712
+read | crates/snipdeck-store/src/batch.rs:716
+is_stored | crates/snipdeck-store/src/batch.rs:721
+impl BlobStore for Batch<'_> | crates/snipdeck-store/src/batch.rs:726
+put | crates/snipdeck-store/src/batch.rs:727
+read | crates/snipdeck-store/src/batch.rs:731
+is_stored | crates/snipdeck-store/src/batch.rs:735
 
 ### crates/snipdeck-store/src/blobs.rs
 
@@ -11447,31 +11876,32 @@ Raw | crates/snipdeck-store/src/groups.rs:86
 Layout | crates/snipdeck-store/src/groups.rs:89
 impl Layout | crates/snipdeck-store/src/groups.rs:95
 load | crates/snipdeck-store/src/groups.rs:96
-chain | crates/snipdeck-store/src/groups.rs:125
-depth | crates/snipdeck-store/src/groups.rs:138
-height | crates/snipdeck-store/src/groups.rs:143
-in_run | crates/snipdeck-store/src/groups.rs:158
-run_indices | crates/snipdeck-store/src/groups.rs:163
-run | crates/snipdeck-store/src/groups.rs:170
-contiguous | crates/snipdeck-store/src/groups.rs:178
-require_runs | crates/snipdeck-store/src/groups.rs:188
-inherited | crates/snipdeck-store/src/groups.rs:203
-heal_restored | crates/snipdeck-store/src/groups.rs:221
-group_list | crates/snipdeck-store/src/groups.rs:276
-groups_of | crates/snipdeck-store/src/groups.rs:286
-require_parent_room | crates/snipdeck-store/src/groups.rs:345
-create_group | crates/snipdeck-store/src/groups.rs:358
-gather | crates/snipdeck-store/src/groups.rs:424
-restore_group | crates/snipdeck-store/src/groups.rs:447
-update_group | crates/snipdeck-store/src/groups.rs:505
-delete_group | crates/snipdeck-store/src/groups.rs:522
-Slot | crates/snipdeck-store/src/groups.rs:557
-slot_of | crates/snipdeck-store/src/groups.rs:563
-place_run | crates/snipdeck-store/src/groups.rs:577
-move_run | crates/snipdeck-store/src/groups.rs:661
-reparent_group | crates/snipdeck-store/src/groups.rs:673
-join_group | crates/snipdeck-store/src/groups.rs:704
-set_item_group | crates/snipdeck-store/src/groups.rs:753
+chain | crates/snipdeck-store/src/groups.rs:126
+depth | crates/snipdeck-store/src/groups.rs:139
+height | crates/snipdeck-store/src/groups.rs:144
+in_run | crates/snipdeck-store/src/groups.rs:159
+run_indices | crates/snipdeck-store/src/groups.rs:164
+run | crates/snipdeck-store/src/groups.rs:171
+contiguous | crates/snipdeck-store/src/groups.rs:179
+require_runs | crates/snipdeck-store/src/groups.rs:189
+inherited | crates/snipdeck-store/src/groups.rs:204
+heal_restored | crates/snipdeck-store/src/groups.rs:222
+group_list | crates/snipdeck-store/src/groups.rs:277
+groups_of | crates/snipdeck-store/src/groups.rs:287
+require_parent_room | crates/snipdeck-store/src/groups.rs:346
+create_group | crates/snipdeck-store/src/groups.rs:359
+import_groups | crates/snipdeck-store/src/groups.rs:428
+gather | crates/snipdeck-store/src/groups.rs:509
+restore_group | crates/snipdeck-store/src/groups.rs:532
+update_group | crates/snipdeck-store/src/groups.rs:590
+delete_group | crates/snipdeck-store/src/groups.rs:607
+Slot | crates/snipdeck-store/src/groups.rs:642
+slot_of | crates/snipdeck-store/src/groups.rs:648
+place_run | crates/snipdeck-store/src/groups.rs:662
+move_run | crates/snipdeck-store/src/groups.rs:746
+reparent_group | crates/snipdeck-store/src/groups.rs:758
+join_group | crates/snipdeck-store/src/groups.rs:789
+set_item_group | crates/snipdeck-store/src/groups.rs:838
 
 ### crates/snipdeck-store/src/items.rs
 
@@ -11605,28 +12035,31 @@ a_new_database_is_created_at_the_latest_version | crates/snipdeck-store/src/migr
 migrating_twice_does_nothing_the_second_time | crates/snipdeck-store/src/migrations.rs:463
 a_v1_database_is_migrated_forward_and_keeps_its_data | crates/snipdeck-store/src/migrations.rs:471
 a_version_10_database_migrates_to_the_latest_keeping_its_data | crates/snipdeck-store/src/migrations.rs:491
-v11_rebuilds_the_search_index_over_folded_text | crates/snipdeck-store/src/migrations.rs:526
-a_failing_migration_rolls_back_completely | crates/snipdeck-store/src/migrations.rs:564
-a_migration_leaving_dangling_references_is_refused | crates/snipdeck-store/src/migrations.rs:606
-a_newer_database_is_refused_without_being_touched | crates/snipdeck-store/src/migrations.rs:631
-an_older_binary_refuses_a_newer_file | crates/snipdeck-store/src/migrations.rs:658
-v13_widens_the_list_sort_and_adds_tag_colour_and_board_accent_and_icon | crates/snipdeck-store/src/migrations.rs:681
-v15_and_v16_add_a_parent_to_tags_and_groups_that_starts_empty | crates/snipdeck-store/src/migrations.rs:752
-v14_adds_a_group_colour_that_starts_empty | crates/snipdeck-store/src/migrations.rs:787
-someone_elses_sqlite_file_is_refused | crates/snipdeck-store/src/migrations.rs:819
-v17_adds_the_kept_items_record_empty_for_lists_already_in_the_trash | crates/snipdeck-store/src/migrations.rs:839
-v18_lets_a_list_be_a_palette_and_keeps_the_lists_it_had | crates/snipdeck-store/src/migrations.rs:861
-v2_and_v3_databases_upgrade_through_recent_and_labels | crates/snipdeck-store/src/migrations.rs:893
-migrating_an_existing_file_leaves_a_backup_first | crates/snipdeck-store/src/migrations.rs:924
-the_pre_v10_backup_keeps_no_previous_key_record | crates/snipdeck-store/src/migrations.rs:949
-plain_copy_with_one_entry | crates/snipdeck-store/src/migrations.rs:988
-entries | crates/snipdeck-store/src/migrations.rs:997
-older_rollback_copies_lose_their_plain_recent_entries_and_a_broken_one_is_deleted | crates/snipdeck-store/src/migrations.rs:1005
-a_scrubbed_copy_uses_no_journal_file_and_a_failed_scrub_does_not_fail_the_open | crates/snipdeck-store/src/migrations.rs:1023
-a_failed_backup_keeps_the_previous_rollback_copy | crates/snipdeck-store/src/migrations.rs:1048
-the_v1_fixture_file_migrates_forward_keeping_every_row_and_leaving_a_backup | crates/snipdeck-store/src/migrations.rs:1071
-regenerate_the_v8_fixture | crates/snipdeck-store/src/migrations.rs:1131
-version_19_keeps_the_key_record_and_an_older_build_refuses_the_file | crates/snipdeck-store/src/migrations.rs:1156
+write_version_10 | crates/snipdeck-store/src/migrations.rs:524
+write_a_version_10_library | crates/snipdeck-store/src/migrations.rs:546
+time_the_search_rebuild | crates/snipdeck-store/src/migrations.rs:556
+v11_rebuilds_the_search_index_over_folded_text | crates/snipdeck-store/src/migrations.rs:567
+a_failing_migration_rolls_back_completely | crates/snipdeck-store/src/migrations.rs:605
+a_migration_leaving_dangling_references_is_refused | crates/snipdeck-store/src/migrations.rs:647
+a_newer_database_is_refused_without_being_touched | crates/snipdeck-store/src/migrations.rs:672
+an_older_binary_refuses_a_newer_file | crates/snipdeck-store/src/migrations.rs:699
+v13_widens_the_list_sort_and_adds_tag_colour_and_board_accent_and_icon | crates/snipdeck-store/src/migrations.rs:722
+v15_and_v16_add_a_parent_to_tags_and_groups_that_starts_empty | crates/snipdeck-store/src/migrations.rs:793
+v14_adds_a_group_colour_that_starts_empty | crates/snipdeck-store/src/migrations.rs:828
+someone_elses_sqlite_file_is_refused | crates/snipdeck-store/src/migrations.rs:860
+v17_adds_the_kept_items_record_empty_for_lists_already_in_the_trash | crates/snipdeck-store/src/migrations.rs:880
+v18_lets_a_list_be_a_palette_and_keeps_the_lists_it_had | crates/snipdeck-store/src/migrations.rs:902
+v2_and_v3_databases_upgrade_through_recent_and_labels | crates/snipdeck-store/src/migrations.rs:934
+migrating_an_existing_file_leaves_a_backup_first | crates/snipdeck-store/src/migrations.rs:965
+the_pre_v10_backup_keeps_no_previous_key_record | crates/snipdeck-store/src/migrations.rs:990
+plain_copy_with_one_entry | crates/snipdeck-store/src/migrations.rs:1029
+entries | crates/snipdeck-store/src/migrations.rs:1038
+older_rollback_copies_lose_their_plain_recent_entries_and_a_broken_one_is_deleted | crates/snipdeck-store/src/migrations.rs:1046
+a_scrubbed_copy_uses_no_journal_file_and_a_failed_scrub_does_not_fail_the_open | crates/snipdeck-store/src/migrations.rs:1064
+a_failed_backup_keeps_the_previous_rollback_copy | crates/snipdeck-store/src/migrations.rs:1089
+the_v1_fixture_file_migrates_forward_keeping_every_row_and_leaving_a_backup | crates/snipdeck-store/src/migrations.rs:1112
+regenerate_the_v8_fixture | crates/snipdeck-store/src/migrations.rs:1172
+version_19_keeps_the_key_record_and_an_older_build_refuses_the_file | crates/snipdeck-store/src/migrations.rs:1197
 
 ### crates/snipdeck-store/src/migrations/properties.rs
 
@@ -11657,8 +12090,9 @@ filter | crates/snipdeck-store/src/rank.rs:51
 place | crates/snipdeck-store/src/rank.rs:64
 try_place | crates/snipdeck-store/src/rank.rs:85
 rank_after | crates/snipdeck-store/src/rank.rs:141
-place_at | crates/snipdeck-store/src/rank.rs:169
-renumber | crates/snipdeck-store/src/rank.rs:218
+permute | crates/snipdeck-store/src/rank.rs:167
+place_at | crates/snipdeck-store/src/rank.rs:198
+renumber | crates/snipdeck-store/src/rank.rs:247
 
 ### crates/snipdeck-store/src/recent.rs
 
@@ -11757,58 +12191,59 @@ move_list | crates/snipdeck-store/src/repo.rs:66
 GroupRepo | crates/snipdeck-store/src/repo.rs:73
 groups_of | crates/snipdeck-store/src/repo.rs:75
 create_group | crates/snipdeck-store/src/repo.rs:81
-restore_group | crates/snipdeck-store/src/repo.rs:86
-reparent_group | crates/snipdeck-store/src/repo.rs:96
-update_group | crates/snipdeck-store/src/repo.rs:104
-delete_group | crates/snipdeck-store/src/repo.rs:107
-move_run | crates/snipdeck-store/src/repo.rs:110
-join_group | crates/snipdeck-store/src/repo.rs:114
-set_item_group | crates/snipdeck-store/src/repo.rs:119
-TriggerRepo | crates/snipdeck-store/src/repo.rs:128
-triggers | crates/snipdeck-store/src/repo.rs:130
-trigger_of | crates/snipdeck-store/src/repo.rs:133
-trigger_holder | crates/snipdeck-store/src/repo.rs:136
-set_trigger | crates/snipdeck-store/src/repo.rs:144
-Seat | crates/snipdeck-store/src/repo.rs:154
-ItemRepo | crates/snipdeck-store/src/repo.rs:166
-items | crates/snipdeck-store/src/repo.rs:168
-all_items | crates/snipdeck-store/src/repo.rs:171
-change_counter | crates/snipdeck-store/src/repo.rs:185
-usage_counter | crates/snipdeck-store/src/repo.rs:190
-item | crates/snipdeck-store/src/repo.rs:193
-plain_formats | crates/snipdeck-store/src/repo.rs:202
-rich_item_ids | crates/snipdeck-store/src/repo.rs:217
-formats | crates/snipdeck-store/src/repo.rs:232
-insert_item | crates/snipdeck-store/src/repo.rs:235
-update_item | crates/snipdeck-store/src/repo.rs:241
-move_item | crates/snipdeck-store/src/repo.rs:244
-seat | crates/snipdeck-store/src/repo.rs:252
-seat_item | crates/snipdeck-store/src/repo.rs:261
-record_use | crates/snipdeck-store/src/repo.rs:264
-search | crates/snipdeck-store/src/repo.rs:270
-TagRepo | crates/snipdeck-store/src/repo.rs:274
-tags | crates/snipdeck-store/src/repo.rs:276
-insert_tag | crates/snipdeck-store/src/repo.rs:279
-update_tag | crates/snipdeck-store/src/repo.rs:282
-delete_tag | crates/snipdeck-store/src/repo.rs:285
-find_tag | crates/snipdeck-store/src/repo.rs:289
-merge_tag | crates/snipdeck-store/src/repo.rs:294
-tag_items | crates/snipdeck-store/src/repo.rs:298
-link_tag | crates/snipdeck-store/src/repo.rs:302
-unlink_tag | crates/snipdeck-store/src/repo.rs:307
-Trashable | crates/snipdeck-store/src/repo.rs:312
-TrashEntry | crates/snipdeck-store/src/repo.rs:323
-TrashRepo | crates/snipdeck-store/src/repo.rs:345
-trash | crates/snipdeck-store/src/repo.rs:347
-restore | crates/snipdeck-store/src/repo.rs:354
-trashed | crates/snipdeck-store/src/repo.rs:358
-trashed_formats | crates/snipdeck-store/src/repo.rs:367
-trashed_items | crates/snipdeck-store/src/repo.rs:371
-purge | crates/snipdeck-store/src/repo.rs:375
-purge_entry | crates/snipdeck-store/src/repo.rs:385
-is_stored | crates/snipdeck-store/src/repo.rs:388
-keep_list_items | crates/snipdeck-store/src/repo.rs:393
-list_kept_items | crates/snipdeck-store/src/repo.rs:399
+import_groups | crates/snipdeck-store/src/repo.rs:86
+restore_group | crates/snipdeck-store/src/repo.rs:91
+reparent_group | crates/snipdeck-store/src/repo.rs:101
+update_group | crates/snipdeck-store/src/repo.rs:109
+delete_group | crates/snipdeck-store/src/repo.rs:112
+move_run | crates/snipdeck-store/src/repo.rs:115
+join_group | crates/snipdeck-store/src/repo.rs:119
+set_item_group | crates/snipdeck-store/src/repo.rs:124
+TriggerRepo | crates/snipdeck-store/src/repo.rs:133
+triggers | crates/snipdeck-store/src/repo.rs:135
+trigger_of | crates/snipdeck-store/src/repo.rs:138
+trigger_holder | crates/snipdeck-store/src/repo.rs:141
+set_trigger | crates/snipdeck-store/src/repo.rs:149
+Seat | crates/snipdeck-store/src/repo.rs:159
+ItemRepo | crates/snipdeck-store/src/repo.rs:171
+items | crates/snipdeck-store/src/repo.rs:173
+all_items | crates/snipdeck-store/src/repo.rs:176
+change_counter | crates/snipdeck-store/src/repo.rs:190
+usage_counter | crates/snipdeck-store/src/repo.rs:195
+item | crates/snipdeck-store/src/repo.rs:198
+plain_formats | crates/snipdeck-store/src/repo.rs:207
+rich_item_ids | crates/snipdeck-store/src/repo.rs:222
+formats | crates/snipdeck-store/src/repo.rs:237
+insert_item | crates/snipdeck-store/src/repo.rs:240
+update_item | crates/snipdeck-store/src/repo.rs:246
+move_item | crates/snipdeck-store/src/repo.rs:249
+seat | crates/snipdeck-store/src/repo.rs:257
+seat_item | crates/snipdeck-store/src/repo.rs:266
+record_use | crates/snipdeck-store/src/repo.rs:269
+search | crates/snipdeck-store/src/repo.rs:275
+TagRepo | crates/snipdeck-store/src/repo.rs:279
+tags | crates/snipdeck-store/src/repo.rs:281
+insert_tag | crates/snipdeck-store/src/repo.rs:284
+update_tag | crates/snipdeck-store/src/repo.rs:287
+delete_tag | crates/snipdeck-store/src/repo.rs:290
+find_tag | crates/snipdeck-store/src/repo.rs:294
+merge_tag | crates/snipdeck-store/src/repo.rs:299
+tag_items | crates/snipdeck-store/src/repo.rs:303
+link_tag | crates/snipdeck-store/src/repo.rs:307
+unlink_tag | crates/snipdeck-store/src/repo.rs:312
+Trashable | crates/snipdeck-store/src/repo.rs:317
+TrashEntry | crates/snipdeck-store/src/repo.rs:328
+TrashRepo | crates/snipdeck-store/src/repo.rs:350
+trash | crates/snipdeck-store/src/repo.rs:352
+restore | crates/snipdeck-store/src/repo.rs:359
+trashed | crates/snipdeck-store/src/repo.rs:363
+trashed_formats | crates/snipdeck-store/src/repo.rs:372
+trashed_items | crates/snipdeck-store/src/repo.rs:376
+purge | crates/snipdeck-store/src/repo.rs:380
+purge_entry | crates/snipdeck-store/src/repo.rs:390
+is_stored | crates/snipdeck-store/src/repo.rs:393
+keep_list_items | crates/snipdeck-store/src/repo.rs:398
+list_kept_items | crates/snipdeck-store/src/repo.rs:404
 
 ### crates/snipdeck-store/src/schema.rs
 
@@ -11912,25 +12347,28 @@ BUSY_TIMEOUT | crates/snipdeck-store/src/store.rs:989
 checkpoint | crates/snipdeck-store/src/store.rs:998
 configure | crates/snipdeck-store/src/store.rs:1013
 acquire_lock | crates/snipdeck-store/src/store.rs:1027
-tests | crates/snipdeck-store/src/store.rs:1048
-only_a_failing_library_may_be_set_aside_on_request | crates/snipdeck-store/src/store.rs:1061
-temp_store_is_memory_on_every_open_path | crates/snipdeck-store/src/store.rs:1091
-the_sweep_keeps_a_pending_blob_however_old | crates/snipdeck-store/src/store.rs:1103
-a_second_writer_writes_beside_a_paused_owner_all_or_nothing | crates/snipdeck-store/src/store.rs:1123
-the_blob_sweep_waits_while_writes_are_paused | crates/snipdeck-store/src/store.rs:1186
-a_reader_sees_the_open_database_beside_its_writer_and_cannot_write | crates/snipdeck-store/src/store.rs:1200
-the_integrity_check_reports_secure_delete_being_off | crates/snipdeck-store/src/store.rs:1227
-gc_counts_failed_deletes_and_carries_on | crates/snipdeck-store/src/store.rs:1240
-released_blobs_that_cannot_be_deleted_are_left_for_gc | crates/snipdeck-store/src/store.rs:1264
-a_hold_keeps_orphaned_blobs_until_it_ends | crates/snipdeck-store/src/store.rs:1279
-debug_output_names_no_key_or_content | crates/snipdeck-store/src/store.rs:1295
-sqlite | crates/snipdeck-store/src/store.rs:1303
-only_a_file_that_is_not_a_library_counts_as_damaged | crates/snipdeck-store/src/store.rs:1311
-a_failed_migration_of_an_intact_database_is_not_set_aside | crates/snipdeck-store/src/store.rs:1350
-damaged_folder | crates/snipdeck-store/src/store.rs:1371
-a_failed_fresh_open_puts_the_damaged_library_back | crates/snipdeck-store/src/store.rs:1378
-a_marker_that_cannot_be_removed_or_sealed_refuses_the_start_instead_of_looping | crates/snipdeck-store/src/store.rs:1403
-a_marker_is_settled_when_gone_or_sealed_and_not_when_it_would_undo_the_move | crates/snipdeck-store/src/store.rs:1424
+needs_search_rebuild | crates/snipdeck-store/src/store.rs:1051
+SEARCH_REBUILD_VERSION | crates/snipdeck-store/src/store.rs:1066
+tests | crates/snipdeck-store/src/store.rs:1069
+only_a_failing_library_may_be_set_aside_on_request | crates/snipdeck-store/src/store.rs:1082
+temp_store_is_memory_on_every_open_path | crates/snipdeck-store/src/store.rs:1112
+the_sweep_keeps_a_pending_blob_however_old | crates/snipdeck-store/src/store.rs:1124
+a_second_writer_writes_beside_a_paused_owner_all_or_nothing | crates/snipdeck-store/src/store.rs:1144
+the_blob_sweep_waits_while_writes_are_paused | crates/snipdeck-store/src/store.rs:1207
+a_reader_sees_the_open_database_beside_its_writer_and_cannot_write | crates/snipdeck-store/src/store.rs:1221
+the_integrity_check_reports_secure_delete_being_off | crates/snipdeck-store/src/store.rs:1248
+gc_counts_failed_deletes_and_carries_on | crates/snipdeck-store/src/store.rs:1261
+released_blobs_that_cannot_be_deleted_are_left_for_gc | crates/snipdeck-store/src/store.rs:1285
+a_hold_keeps_orphaned_blobs_until_it_ends | crates/snipdeck-store/src/store.rs:1300
+debug_output_names_no_key_or_content | crates/snipdeck-store/src/store.rs:1316
+sqlite | crates/snipdeck-store/src/store.rs:1324
+only_a_file_that_is_not_a_library_counts_as_damaged | crates/snipdeck-store/src/store.rs:1332
+only_a_library_older_than_the_search_rebuild_needs_it | crates/snipdeck-store/src/store.rs:1371
+a_failed_migration_of_an_intact_database_is_not_set_aside | crates/snipdeck-store/src/store.rs:1390
+damaged_folder | crates/snipdeck-store/src/store.rs:1411
+a_failed_fresh_open_puts_the_damaged_library_back | crates/snipdeck-store/src/store.rs:1418
+a_marker_that_cannot_be_removed_or_sealed_refuses_the_start_instead_of_looping | crates/snipdeck-store/src/store.rs:1443
+a_marker_is_settled_when_gone_or_sealed_and_not_when_it_would_undo_the_move | crates/snipdeck-store/src/store.rs:1464
 
 ### crates/snipdeck-store/src/tags.rs
 
@@ -12202,6 +12640,10 @@ mark_whole | crates/snipdeck-ui/src/damage.rs:19
 whole_window | crates/snipdeck-ui/src/damage.rs:39
 marked_whole | crates/snipdeck-ui/src/damage.rs:47
 
+### crates/snipdeck-ui/src/fill_form.rs
+
+wire_enter | crates/snipdeck-ui/src/fill_form.rs:7
+
 ### crates/snipdeck-ui/src/fonts.rs
 
 cjk_font_candidates | crates/snipdeck-ui/src/fonts.rs:10
@@ -12216,19 +12658,23 @@ the_styles_font_leads_only_for_latin_and_common | crates/snipdeck-ui/src/fonts.r
 
 force_layout | crates/snipdeck-ui/src/layout.rs:15
 startup_failure_size | crates/snipdeck-ui/src/layout.rs:24
-focus_next | crates/snipdeck-ui/src/layout.rs:43
-focus_label | crates/snipdeck-ui/src/layout.rs:48
-land_on_first_control | crates/snipdeck-ui/src/layout.rs:68
+startup_failure_height | crates/snipdeck-ui/src/layout.rs:30
+show_open_folder_failed | crates/snipdeck-ui/src/layout.rs:49
+updating_size | crates/snipdeck-ui/src/layout.rs:64
+focus_next | crates/snipdeck-ui/src/layout.rs:75
+focus_label | crates/snipdeck-ui/src/layout.rs:80
+land_on_first_control | crates/snipdeck-ui/src/layout.rs:100
 
 ### crates/snipdeck-ui/src/lib.rs
 
 generated | crates/snipdeck-ui/src/lib.rs:15
 damage | crates/snipdeck-ui/src/lib.rs:20
-fonts | crates/snipdeck-ui/src/lib.rs:21
-layout | crates/snipdeck-ui/src/lib.rs:22
-selection | crates/snipdeck-ui/src/lib.rs:23
-symbol_nav | crates/snipdeck-ui/src/lib.rs:24
-testing | crates/snipdeck-ui/src/lib.rs:25
+fill_form | crates/snipdeck-ui/src/lib.rs:21
+fonts | crates/snipdeck-ui/src/lib.rs:22
+layout | crates/snipdeck-ui/src/lib.rs:23
+selection | crates/snipdeck-ui/src/lib.rs:24
+symbol_nav | crates/snipdeck-ui/src/lib.rs:25
+testing | crates/snipdeck-ui/src/lib.rs:26
 
 ### crates/snipdeck-ui/src/selection.rs
 
@@ -13044,22 +13490,24 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/src/cli.rs` (inline) | 22 |
 | `crates/snipdeck-app/src/colour_words.rs` (inline) | 2 |
 | `crates/snipdeck-app/src/colours_panel.rs` (inline) | 22 |
-| `crates/snipdeck-app/src/commands.rs` (inline) | 28 |
+| `crates/snipdeck-app/src/commands.rs` (inline) | 29 |
 | `crates/snipdeck-app/src/controller/editor_ctl/save.rs` (inline) | 6 |
 | `crates/snipdeck-app/src/controller/history_ctl.rs` (inline) | 8 |
 | `crates/snipdeck-app/src/controller/settings_ctl.rs` (inline) | 2 |
 | `crates/snipdeck-app/src/controller/tests/access.rs` | 16 |
-| `crates/snipdeck-app/src/controller/tests/aimed.rs` | 25 |
+| `crates/snipdeck-app/src/controller/tests/aimed.rs` | 29 |
 | `crates/snipdeck-app/src/controller/tests/archive_busy.rs` | 1 |
 | `crates/snipdeck-app/src/controller/tests/capture_stack.rs` | 53 |
 | `crates/snipdeck-app/src/controller/tests/click_modes.rs` | 10 |
 | `crates/snipdeck-app/src/controller/tests/colour_main.rs` | 12 |
 | `crates/snipdeck-app/src/controller/tests/colours.rs` | 65 |
-| `crates/snipdeck-app/src/controller/tests/dock.rs` | 108 |
+| `crates/snipdeck-app/src/controller/tests/dock.rs` | 117 |
 | `crates/snipdeck-app/src/controller/tests/explorer_save.rs` | 14 |
-| `crates/snipdeck-app/src/controller/tests/group_nesting.rs` | 12 |
+| `crates/snipdeck-app/src/controller/tests/group_nesting.rs` | 16 |
 | `crates/snipdeck-app/src/controller/tests/hints.rs` | 12 |
 | `crates/snipdeck-app/src/controller/tests/item_menu_parity.rs` | 2 |
+| `crates/snipdeck-app/src/controller/tests/last_answers.rs` | 11 |
+| `crates/snipdeck-app/src/controller/tests/learned_template.rs` | 11 |
 | `crates/snipdeck-app/src/controller/tests/look_settings.rs` | 19 |
 | `crates/snipdeck-app/src/controller/tests/main_groups.rs` | 28 |
 | `crates/snipdeck-app/src/controller/tests/menus_frame.rs` | 23 |
@@ -13073,11 +13521,11 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/src/controller/tests/screen_clip.rs` | 10 |
 | `crates/snipdeck-app/src/controller/tests/shortcut_tips.rs` | 12 |
 | `crates/snipdeck-app/src/controller/tests/symbols.rs` | 41 |
-| `crates/snipdeck-app/src/controller/tests/toasts.rs` | 62 |
+| `crates/snipdeck-app/src/controller/tests/toasts.rs` | 63 |
 | `crates/snipdeck-app/src/controller/tests/toggle_spam.rs` | 4 |
 | `crates/snipdeck-app/src/controller/tests/tray.rs` | 36 |
 | `crates/snipdeck-app/src/controller/tests/undo_order.rs` | 2 |
-| `crates/snipdeck-app/src/controller/tests/use_paste.rs` | 109 |
+| `crates/snipdeck-app/src/controller/tests/use_paste.rs` | 118 |
 | `crates/snipdeck-app/src/controller/tests/viewer_lock.rs` | 1 |
 | `crates/snipdeck-app/src/crash.rs` (inline) | 16 |
 | `crates/snipdeck-app/src/demo.rs` (inline) | 3 |
@@ -13092,19 +13540,21 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/src/editor_binding.rs` (inline) | 1 |
 | `crates/snipdeck-app/src/explorer_save.rs` (inline) | 12 |
 | `crates/snipdeck-app/src/failure.rs` (inline) | 4 |
-| `crates/snipdeck-app/src/fill.rs` (inline) | 25 |
+| `crates/snipdeck-app/src/fill.rs` (inline) | 27 |
 | `crates/snipdeck-app/src/frame.rs` (inline) | 61 |
 | `crates/snipdeck-app/src/headless.rs` (inline) | 9 |
+| `crates/snipdeck-app/src/held.rs` (inline) | 3 |
 | `crates/snipdeck-app/src/help_binding.rs` (inline) | 2 |
 | `crates/snipdeck-app/src/hints.rs` (inline) | 6 |
-| `crates/snipdeck-app/src/history.rs` (inline) | 28 |
+| `crates/snipdeck-app/src/history.rs` (inline) | 33 |
 | `crates/snipdeck-app/src/host.rs` (inline) | 12 |
 | `crates/snipdeck-app/src/hotkey_health.rs` (inline) | 3 |
 | `crates/snipdeck-app/src/index_cache.rs` (inline) | 14 |
-| `crates/snipdeck-app/src/item_editor.rs` (inline) | 25 |
+| `crates/snipdeck-app/src/item_editor.rs` (inline) | 34 |
 | `crates/snipdeck-app/src/item_preview.rs` (inline) | 15 |
 | `crates/snipdeck-app/src/key_provider.rs` (inline) | 2 |
 | `crates/snipdeck-app/src/language.rs` (inline) | 1 |
+| `crates/snipdeck-app/src/last_answers.rs` (inline) | 16 |
 | `crates/snipdeck-app/src/link_open.rs` (inline) | 3 |
 | `crates/snipdeck-app/src/list_text.rs` (inline) | 5 |
 | `crates/snipdeck-app/src/log.rs` (inline) | 6 |
@@ -13124,7 +13574,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/src/panel.rs` (inline) | 31 |
 | `crates/snipdeck-app/src/paste_create.rs` (inline) | 5 |
 | `crates/snipdeck-app/src/paste_next.rs` (inline) | 8 |
-| `crates/snipdeck-app/src/paths.rs` (inline) | 21 |
+| `crates/snipdeck-app/src/paths.rs` (inline) | 23 |
 | `crates/snipdeck-app/src/picker.rs` (inline) | 12 |
 | `crates/snipdeck-app/src/picker_binding.rs` (inline) | 4 |
 | `crates/snipdeck-app/src/placement.rs` (inline) | 23 |
@@ -13138,7 +13588,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/src/search_suggest.rs` (inline) | 10 |
 | `crates/snipdeck-app/src/selection.rs` (inline) | 15 |
 | `crates/snipdeck-app/src/session_end.rs` (inline) | 6 |
-| `crates/snipdeck-app/src/settings.rs` (inline) | 76 |
+| `crates/snipdeck-app/src/settings.rs` (inline) | 78 |
 | `crates/snipdeck-app/src/settings_binding.rs` (inline) | 21 |
 | `crates/snipdeck-app/src/settings_store.rs` (inline) | 17 |
 | `crates/snipdeck-app/src/shortcuts.rs` (inline) | 20 |
@@ -13154,13 +13604,14 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/src/toast.rs` (inline) | 10 |
 | `crates/snipdeck-app/src/tour.rs` (inline) | 1 |
 | `crates/snipdeck-app/src/trace.rs` (inline) | 3 |
-| `crates/snipdeck-app/src/typing_worker.rs` (inline) | 27 |
+| `crates/snipdeck-app/src/typing_worker.rs` (inline) | 29 |
 | `crates/snipdeck-app/src/ui_thread.rs` (inline) | 2 |
-| `crates/snipdeck-app/src/usecase.rs` (inline) | 32 |
+| `crates/snipdeck-app/src/updating.rs` (inline) | 3 |
+| `crates/snipdeck-app/src/usecase.rs` (inline) | 34 |
 | `crates/snipdeck-app/src/window_kind.rs` (inline) | 4 |
 | `crates/snipdeck-app/src/wording.rs` (inline) | 2 |
 | `crates/snipdeck-app/tests/app_icon.rs` | 2 |
-| `crates/snipdeck-app/tests/archive_jobs.rs` | 26 |
+| `crates/snipdeck-app/tests/archive_jobs.rs` | 29 |
 | `crates/snipdeck-app/tests/backup_folder.rs` | 2 |
 | `crates/snipdeck-app/tests/board_manage.rs` | 15 |
 | `crates/snipdeck-app/tests/budget.rs` | 8 |
@@ -13168,10 +13619,10 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/tests/crash_hook.rs` | 1 |
 | `crates/snipdeck-app/tests/dropdown_window.rs` | 20 |
 | `crates/snipdeck-app/tests/editor_controller.rs` | 68 |
-| `crates/snipdeck-app/tests/editor_window.rs` | 44 |
+| `crates/snipdeck-app/tests/editor_window.rs` | 57 |
 | `crates/snipdeck-app/tests/everything_free.rs` | 4 |
-| `crates/snipdeck-app/tests/fill_window.rs` | 21 |
-| `crates/snipdeck-app/tests/help_window.rs` | 17 |
+| `crates/snipdeck-app/tests/fill_window.rs` | 27 |
+| `crates/snipdeck-app/tests/help_window.rs` | 18 |
 | `crates/snipdeck-app/tests/history.rs` | 17 |
 | `crates/snipdeck-app/tests/history_bypass.rs` | 1 |
 | `crates/snipdeck-app/tests/import_preview.rs` | 17 |
@@ -13182,11 +13633,11 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/tests/main_controller.rs` | 153 |
 | `crates/snipdeck-app/tests/main_views.rs` | 15 |
 | `crates/snipdeck-app/tests/main_window.rs` | 70 |
-| `crates/snipdeck-app/tests/master_password.rs` | 115 |
+| `crates/snipdeck-app/tests/master_password.rs` | 117 |
 | `crates/snipdeck-app/tests/master_password/backup_key.rs` | 31 |
 | `crates/snipdeck-app/tests/menu_form_texts.rs` | 3 |
 | `crates/snipdeck-app/tests/name_texts.rs` | 4 |
-| `crates/snipdeck-app/tests/open_failure.rs` | 5 |
+| `crates/snipdeck-app/tests/open_failure.rs` | 10 |
 | `crates/snipdeck-app/tests/panel_window.rs` | 122 |
 | `crates/snipdeck-app/tests/perf_apply.rs` | 1 |
 | `crates/snipdeck-app/tests/picker_window.rs` | 24 |
@@ -13199,7 +13650,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/tests/repaint_hook.rs` | 4 |
 | `crates/snipdeck-app/tests/screenshot.rs` | 2 |
 | `crates/snipdeck-app/tests/search_surfaces.rs` | 4 |
-| `crates/snipdeck-app/tests/settings_window.rs` | 110 |
+| `crates/snipdeck-app/tests/settings_window.rs` | 113 |
 | `crates/snipdeck-app/tests/shortcut_coverage.rs` | 6 |
 | `crates/snipdeck-app/tests/shortcut_defaults.rs` | 1 |
 | `crates/snipdeck-app/tests/subsystem.rs` | 2 |
@@ -13221,7 +13672,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-colour/tests/saved_recents_picker.rs` | 11 |
 | `crates/snipdeck-colour/tests/vectors.rs` | 9 |
 | `crates/snipdeck-core/src/board.rs` (inline) | 1 |
-| `crates/snipdeck-core/src/card_title.rs` (inline) | 3 |
+| `crates/snipdeck-core/src/card_title.rs` (inline) | 4 |
 | `crates/snipdeck-core/src/content.rs` (inline) | 5 |
 | `crates/snipdeck-core/src/format.rs` (inline) | 11 |
 | `crates/snipdeck-core/src/group.rs` (inline) | 3 |
@@ -13233,19 +13684,21 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-core/src/search/tests.rs` (inline) | 33 |
 | `crates/snipdeck-core/src/sort.rs` (inline) | 6 |
 | `crates/snipdeck-core/src/tag.rs` (inline) | 5 |
-| `crates/snipdeck-core/src/template/calc.rs` (inline) | 4 |
+| `crates/snipdeck-core/src/template/ask.rs` (inline) | 9 |
+| `crates/snipdeck-core/src/template/calc.rs` (inline) | 5 |
 | `crates/snipdeck-core/src/template/findings.rs` (inline) | 40 |
+| `crates/snipdeck-core/src/template/learn_tests.rs` (inline) | 19 |
 | `crates/snipdeck-core/src/template/moment_formats.rs` (inline) | 12 |
-| `crates/snipdeck-core/src/template/tests.rs` (inline) | 84 |
+| `crates/snipdeck-core/src/template/tests.rs` (inline) | 87 |
 | `crates/snipdeck-core/src/template/transform.rs` (inline) | 3 |
-| `crates/snipdeck-core/src/text_tools.rs` (inline) | 16 |
+| `crates/snipdeck-core/src/text_tools.rs` (inline) | 18 |
 | `crates/snipdeck-core/src/trigger.rs` (inline) | 31 |
 | `crates/snipdeck-core/src/trigger_index.rs` (inline) | 4 |
 | `crates/snipdeck-core/src/view_filter.rs` (inline) | 6 |
 | `crates/snipdeck-core/tests/search_alloc.rs` | 1 |
 | `crates/snipdeck-platform/src/app_names.rs` (inline) | 3 |
 | `crates/snipdeck-platform/src/associations.rs` (inline) | 2 |
-| `crates/snipdeck-platform/src/cf_html.rs` (inline) | 9 |
+| `crates/snipdeck-platform/src/cf_html.rs` (inline) | 10 |
 | `crates/snipdeck-platform/src/chord.rs` (inline) | 26 |
 | `crates/snipdeck-platform/src/clipboard_history.rs` (inline) | 9 |
 | `crates/snipdeck-platform/src/clipboard_watch.rs` (inline) | 7 |
@@ -13260,12 +13713,12 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-platform/src/handover.rs` (inline) | 22 |
 | `crates/snipdeck-platform/src/hotkey_table.rs` (inline) | 12 |
 | `crates/snipdeck-platform/src/instance_names.rs` (inline) | 8 |
-| `crates/snipdeck-platform/src/keys.rs` (inline) | 12 |
+| `crates/snipdeck-platform/src/keys.rs` (inline) | 14 |
 | `crates/snipdeck-platform/src/native_crash.rs` (inline) | 4 |
 | `crates/snipdeck-platform/src/paint_record.rs` (inline) | 4 |
 | `crates/snipdeck-platform/src/payload.rs` (inline) | 6 |
-| `crates/snipdeck-platform/src/pipeline.rs` (inline) | 26 |
-| `crates/snipdeck-platform/src/regional.rs` (inline) | 3 |
+| `crates/snipdeck-platform/src/pipeline.rs` (inline) | 27 |
+| `crates/snipdeck-platform/src/regional.rs` (inline) | 4 |
 | `crates/snipdeck-platform/src/route.rs` (inline) | 7 |
 | `crates/snipdeck-platform/src/startup_task.rs` (inline) | 6 |
 | `crates/snipdeck-platform/src/strip_region.rs` (inline) | 7 |
@@ -13273,8 +13726,8 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-platform/src/testing.rs` (inline) | 14 |
 | `crates/snipdeck-platform/src/tray.rs` (inline) | 29 |
 | `crates/snipdeck-platform/src/tray_timing.rs` (inline) | 7 |
-| `crates/snipdeck-platform/src/typing.rs` (inline) | 11 |
-| `crates/snipdeck-platform/src/win_formats.rs` (inline) | 47 |
+| `crates/snipdeck-platform/src/typing.rs` (inline) | 16 |
+| `crates/snipdeck-platform/src/win_formats.rs` (inline) | 52 |
 | `crates/snipdeck-platform/src/win_logic.rs` (inline) | 40 |
 | `crates/snipdeck-platform/src/windows/clipboard.rs` (inline) | 9 |
 | `crates/snipdeck-platform/src/windows/dpapi.rs` (inline) | 4 |
@@ -13287,38 +13740,38 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-platform/src/windows/keyboard.rs` (inline) | 1 |
 | `crates/snipdeck-platform/src/windows/system_look.rs` (inline) | 4 |
 | `crates/snipdeck-platform/src/windows/tray.rs` (inline) | 3 |
-| `crates/snipdeck-portable/src/archive.rs` (inline) | 5 |
+| `crates/snipdeck-portable/src/archive.rs` (inline) | 10 |
 | `crates/snipdeck-portable/src/dto.rs` (inline) | 4 |
 | `crates/snipdeck-portable/src/folder.rs` (inline) | 5 |
 | `crates/snipdeck-portable/src/importers.rs` (inline) | 3 |
 | `crates/snipdeck-portable/src/importers/beeftext.rs` (inline) | 7 |
 | `crates/snipdeck-portable/src/importers/ditto.rs` (inline) | 2 |
 | `crates/snipdeck-portable/src/importers/expander.rs` (inline) | 2 |
-| `crates/snipdeck-portable/src/importers/folder.rs` (inline) | 4 |
+| `crates/snipdeck-portable/src/importers/folder.rs` (inline) | 5 |
 | `crates/snipdeck-portable/src/limits.rs` (inline) | 4 |
 | `crates/snipdeck-portable/src/plan.rs` (inline) | 9 |
 | `crates/snipdeck-portable/src/report.rs` (inline) | 1 |
-| `crates/snipdeck-portable/tests/archive_roundtrip.rs` | 17 |
-| `crates/snipdeck-portable/tests/backup.rs` | 15 |
+| `crates/snipdeck-portable/tests/archive_roundtrip.rs` | 18 |
+| `crates/snipdeck-portable/tests/backup.rs` | 16 |
 | `crates/snipdeck-portable/tests/backup_owner.rs` | 6 |
 | `crates/snipdeck-portable/tests/backup_policy.rs` | 9 |
 | `crates/snipdeck-portable/tests/common/mod.rs` | 0 |
 | `crates/snipdeck-portable/tests/content_in.rs` | 18 |
 | `crates/snipdeck-portable/tests/degrade.rs` | 3 |
-| `crates/snipdeck-portable/tests/expanders.rs` | 35 |
+| `crates/snipdeck-portable/tests/expanders.rs` | 41 |
 | `crates/snipdeck-portable/tests/foreign_files.rs` | 4 |
 | `crates/snipdeck-portable/tests/forged_preview.rs` | 1 |
-| `crates/snipdeck-portable/tests/groups.rs` | 11 |
-| `crates/snipdeck-portable/tests/hostile.rs` | 22 |
-| `crates/snipdeck-portable/tests/import_linear.rs` | 5 |
-| `crates/snipdeck-portable/tests/importers.rs` | 42 |
+| `crates/snipdeck-portable/tests/groups.rs` | 30 |
+| `crates/snipdeck-portable/tests/hostile.rs` | 23 |
+| `crates/snipdeck-portable/tests/import_linear.rs` | 6 |
+| `crates/snipdeck-portable/tests/importers.rs` | 43 |
 | `crates/snipdeck-portable/tests/key_rotation.rs` | 7 |
 | `crates/snipdeck-portable/tests/perf_large.rs` | 1 |
 | `crates/snipdeck-portable/tests/properties.rs` | 3 |
 | `crates/snipdeck-portable/tests/restore_identity.rs` | 16 |
 | `crates/snipdeck-portable/tests/sensitive.rs` | 21 |
 | `crates/snipdeck-portable/tests/triggers.rs` | 4 |
-| `crates/snipdeck-portable/tests/two_phase.rs` | 6 |
+| `crates/snipdeck-portable/tests/two_phase.rs` | 7 |
 | `crates/snipdeck-portable/tests/validation.rs` | 25 |
 | `crates/snipdeck-portable/tests/views.rs` | 7 |
 | `crates/snipdeck-store/src/aside.rs` (inline) | 15 |
@@ -13331,11 +13784,11 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-store/src/crypto/provider.rs` (inline) | 5 |
 | `crates/snipdeck-store/src/error.rs` (inline) | 2 |
 | `crates/snipdeck-store/src/fts.rs` (inline) | 2 |
-| `crates/snipdeck-store/src/migrations.rs` (inline) | 25 |
+| `crates/snipdeck-store/src/migrations.rs` (inline) | 27 |
 | `crates/snipdeck-store/src/migrations/properties.rs` (inline) | 2 |
 | `crates/snipdeck-store/src/recent.rs` (inline) | 1 |
 | `crates/snipdeck-store/src/schema.rs` (inline) | 15 |
-| `crates/snipdeck-store/src/store.rs` (inline) | 16 |
+| `crates/snipdeck-store/src/store.rs` (inline) | 17 |
 | `crates/snipdeck-store/src/tags.rs` (inline) | 2 |
 | `crates/snipdeck-store/tests/batch.rs` | 14 |
 | `crates/snipdeck-store/tests/blobs.rs` | 5 |
@@ -13345,7 +13798,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-store/tests/crypto.rs` | 45 |
 | `crates/snipdeck-store/tests/fixture.rs` | 4 |
 | `crates/snipdeck-store/tests/group_nesting.rs` | 15 |
-| `crates/snipdeck-store/tests/groups.rs` | 15 |
+| `crates/snipdeck-store/tests/groups.rs` | 16 |
 | `crates/snipdeck-store/tests/items.rs` | 28 |
 | `crates/snipdeck-store/tests/library_id.rs` | 3 |
 | `crates/snipdeck-store/tests/open.rs` | 28 |
@@ -13400,7 +13853,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-ui/tests/colours_scroll_logic.rs` | 2 |
 | `crates/snipdeck-ui/tests/deck.rs` | 12 |
 | `crates/snipdeck-ui/tests/deck_logic.rs` | 1 |
-| `crates/snipdeck-ui/tests/editors.rs` | 40 |
+| `crates/snipdeck-ui/tests/editors.rs` | 41 |
 | `crates/snipdeck-ui/tests/editors_logic.rs` | 1 |
 | `crates/snipdeck-ui/tests/fill.rs` | 16 |
 | `crates/snipdeck-ui/tests/fill_logic.rs` | 1 |
@@ -13454,8 +13907,8 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-ui/tests/settings_lazy.rs` | 7 |
 | `crates/snipdeck-ui/tests/stack_bar.rs` | 11 |
 | `crates/snipdeck-ui/tests/stand_in_title_logic.rs` | 1 |
-| `crates/snipdeck-ui/tests/startup_failure.rs` | 7 |
-| `crates/snipdeck-ui/tests/startup_failure_logic.rs` | 8 |
+| `crates/snipdeck-ui/tests/startup_failure.rs` | 13 |
+| `crates/snipdeck-ui/tests/startup_failure_logic.rs` | 11 |
 | `crates/snipdeck-ui/tests/suggest_hint.rs` | 6 |
 | `crates/snipdeck-ui/tests/support/editor_fixture.rs` | 0 |
 | `crates/snipdeck-ui/tests/support/fill_fixture.rs` | 0 |

@@ -22,7 +22,8 @@
 //! # What is imported and what is not
 //!
 //! Imported: text clips. The full text comes from the `CF_UNICODETEXT` row (falling back to
-//! `CF_TEXT`, then to `Main.mText`, which Ditto truncates to its description length). Groups
+//! `CF_TEXT`; a clip with no `Data` row at all keeps `Main.mText`, which Ditto truncates to its
+//! description length). Groups
 //! become lists (nested groups are named `Outer / Inner`); clips outside any group go to a list
 //! named `Ditto history`. Starred clips (`lDontAutoDelete`) are pinned. `lDate` is the creation
 //! time and `lastPasteDate` the last use. Order within a list is newest first.
@@ -111,6 +112,7 @@ pub fn decode_ditto(
     let groups = read_groups(&conn, &mut report)?;
     let mut clips = read_clips(&conn, options.limits.max_items, MEMORY_BUDGET, &mut report)?;
     fill_texts(&conn, &mut clips, MEMORY_BUDGET, &mut report)?;
+    drop_descriptions(&conn, &mut clips)?;
 
     let mut by_list: HashMap<Option<i64>, Vec<&Clip>> = HashMap::new();
     let mut non_text = 0_usize;
@@ -448,6 +450,34 @@ fn read_clips(
         report.warn(Warning::Note(Note::ClipsUnreadable { count: unreadable }));
     }
     Ok(clips)
+}
+
+/// Ditto never leaves `mText` empty: for a clip with no text format it holds the name of the
+/// first format (`CF_DIB`) or `Copied File - ...`. So a clip that has `Data` rows but no text
+/// among them has no text; only one with no rows at all keeps its `mText`.
+fn drop_descriptions(conn: &Connection, clips: &mut [Clip]) -> Result<()> {
+    let index: HashMap<i64, usize> = clips.iter().enumerate().map(|(i, c)| (c.id, i)).collect();
+    // Which clips have a row at all, and which have a text one. The blobs are not read.
+    let mut has_data = vec![false; clips.len()];
+    let mut has_text = vec![false; clips.len()];
+    let mut stmt = conn.prepare(
+        "SELECT lParentID, strClipBoardFormat IN ('CF_UNICODETEXT', 'CF_TEXT') FROM Data",
+    )?;
+    let mut rows = stmt.query([])?;
+    while let Some(row) = rows.next()? {
+        let Some(&i) = int_at(row, 0).and_then(|id| index.get(&id)) else {
+            continue;
+        };
+        has_data[i] = true;
+        has_text[i] |= int_at(row, 1) == Some(1);
+    }
+    for (i, clip) in clips.iter_mut().enumerate() {
+        if has_data[i] && !has_text[i] {
+            clip.text = None;
+            clip.too_large = None;
+        }
+    }
+    Ok(())
 }
 
 /// Replaces each clip's `mText` (possibly truncated by Ditto) with the full text of its

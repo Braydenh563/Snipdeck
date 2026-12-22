@@ -28,7 +28,7 @@ use snipdeck_app::{
 use snipdeck_core::{ItemId, ItemKind, Timestamp};
 use snipdeck_platform::testing::{FakeClipboard, FakeKeyboard, FakeTiming};
 use snipdeck_store::{ItemRepo, Store};
-use snipdeck_ui::{ItemEditor, MainWindow, PanelWindow};
+use snipdeck_ui::{ItemEditor, MainWindow, PanelWindow, SystemLook};
 
 #[path = "support/mod.rs"]
 mod support;
@@ -628,6 +628,412 @@ fn a_placeholder_chip_inserts_at_the_caret_not_at_the_end() {
         // The caret sits after the token: the next typed text follows it.
         type_text(ed.window(), "!");
         assert_eq!(ed.get_content(), "Dear {date}!, thanks");
+    });
+}
+
+/// Types `text` into the Content field of a new Text item and leaves the caret at its end.
+fn new_text(r: &Rig, text: &str) -> ItemEditor {
+    menu(r, "New item");
+    let ed = r.ed();
+    click(
+        ed.window(),
+        &find(&ed, "Content", AccessibleRole::TextInput),
+    );
+    type_text(ed.window(), text);
+    ed
+}
+
+#[test]
+fn selected_words_become_a_question_and_the_item_a_template() {
+    on_ui_thread(|| {
+        let r = rig();
+        let before = r.item_count();
+        let ed = new_text(&r, "Hi Sarah, bye Sarah");
+        // Select the last word from the keyboard.
+        for _ in 0..5 {
+            chord(ed.window(), &[Key::Shift], &key(Key::LeftArrow));
+        }
+        click(
+            ed.window(),
+            &find(&ed, "Ask each time…", AccessibleRole::Button),
+        );
+        // The name field has the keyboard; without a name nothing changes.
+        press(ed.window(), &key(Key::Return));
+        assert_eq!(ed.get_content(), "Hi Sarah, bye Sarah");
+        assert!(ed.get_ask_open(), "the bar stays to say what is missing");
+        type_text(ed.window(), "Customer");
+        press(ed.window(), &key(Key::Return));
+        settle();
+        assert_eq!(
+            ed.get_content(),
+            "Hi {field:Customer|Sarah}, bye {field:Customer}"
+        );
+        assert_eq!(ed.get_kind_index(), 3, "a template now");
+        assert!(!ed.get_ask_open());
+        assert!(ed.get_dirty());
+        // One press of Undo brings back the words and the kind.
+        click(ed.window(), &find(&ed, "Undo", AccessibleRole::Button));
+        assert_eq!(ed.get_content(), "Hi Sarah, bye Sarah");
+        assert_eq!(ed.get_kind_index(), 0);
+        assert!(missing(&ed, "Undo", AccessibleRole::Button));
+        save(&ed);
+        assert_eq!(r.item_count(), before + 1);
+    });
+}
+
+#[test]
+fn the_ask_bar_follows_the_selection_and_escape_closes_only_the_bar() {
+    on_ui_thread(|| {
+        let r = rig();
+        let ed = new_text(&r, "Order 1234");
+        click(
+            ed.window(),
+            &find(&ed, "Ask each time…", AccessibleRole::Button),
+        );
+        let add = |ed: &ItemEditor| find(ed, "Add question", AccessibleRole::Button);
+        assert_eq!(
+            add(&ed).accessible_enabled(),
+            Some(false),
+            "nothing is selected"
+        );
+        ed.invoke_place_selection(6, 10);
+        settle();
+        assert_eq!(add(&ed).accessible_enabled(), Some(true));
+        click(
+            ed.window(),
+            &find(&ed, "Name of the question", AccessibleRole::TextInput),
+        );
+        press(ed.window(), &key(Key::Escape));
+        settle();
+        assert!(!ed.get_ask_open());
+        assert!(r.editor_shown(), "Esc closed the bar, not the editor");
+        assert_eq!(ed.get_content(), "Order 1234");
+        // From another control of the bar too.
+        click(
+            ed.window(),
+            &find(&ed, "Ask each time…", AccessibleRole::Button),
+        );
+        press(ed.window(), &key(Key::Tab));
+        press(ed.window(), &key(Key::Escape));
+        settle();
+        assert!(!ed.get_ask_open());
+        assert!(r.editor_shown());
+    });
+}
+
+/// The bar grew by a row when the words turned out to be in the text twice, so the text moved under a dragging pointer.
+#[test]
+fn the_text_stays_still_while_the_ask_bar_changes() {
+    on_ui_thread(|| {
+        for narrow in [false, true] {
+            let r = rig();
+            let ed = new_text(&r, "Hi Sarah, bye Sarah");
+            if narrow {
+                // The button needs a line of its own above the text.
+                ed.global::<SystemLook<'_>>().set_text_scale(2.25);
+                ed.window().set_size(slint::LogicalSize::new(320.0, 3000.0));
+            }
+            let content = || {
+                settle();
+                find(&ed, "Content", AccessibleRole::TextInput).absolute_position()
+            };
+            let before = content();
+            let button = find(&ed, "Ask each time…", AccessibleRole::Button).absolute_position();
+            // Beside the label, or on the line above it: a label of large text is over 24 px high.
+            assert_eq!(before.y - button.y > 60.0, narrow, "{button:?} {before:?}");
+            ed.invoke_open_ask();
+            assert!((content().y - before.y).abs() < 0.5, "nothing selected");
+            ed.invoke_place_selection(3, 8);
+            assert!((content().y - before.y).abs() < 0.5, "two places");
+            find(&ed, "Also in 1 other place", AccessibleRole::Checkbox);
+            ed.set_ask_name(" Customer ".into());
+            ed.invoke_ask();
+            assert_eq!(ed.get_ask_name(), "Customer");
+        }
+    });
+}
+
+#[test]
+fn shift_tab_from_the_ask_bar_keeps_the_words_that_were_selected() {
+    on_ui_thread(|| {
+        let r = rig();
+        let ed = new_text(&r, "Hi Sarah, bye Sarah");
+        for _ in 0..5 {
+            chord(ed.window(), &[Key::Shift], &key(Key::LeftArrow));
+        }
+        click(
+            ed.window(),
+            &find(&ed, "Ask each time…", AccessibleRole::Button),
+        );
+        settle();
+        // Back over the controls of the bar until the text has the keyboard (it is the one that takes the letter).
+        for _ in 0..2 {
+            chord(ed.window(), &[Key::Shift], &key(Key::Tab));
+            settle();
+        }
+        type_text(ed.window(), "Bob");
+        assert_eq!(ed.get_content(), "Hi Sarah, bye Bob");
+    });
+}
+
+#[test]
+fn the_ask_button_is_one_shift_tab_from_the_selected_words() {
+    on_ui_thread(|| {
+        // Beside the label, and on its own line above it.
+        for narrow in [false, true] {
+            let r = rig();
+            let ed = new_text(&r, "Hi Sarah, bye Sarah");
+            if narrow {
+                ed.global::<SystemLook<'_>>().set_text_scale(2.25);
+                ed.window().set_size(slint::LogicalSize::new(320.0, 3000.0));
+            }
+            settle();
+            for _ in 0..5 {
+                chord(ed.window(), &[Key::Shift], &key(Key::LeftArrow));
+            }
+            // There and back: the words are still selected.
+            chord(ed.window(), &[Key::Shift], &key(Key::Tab));
+            settle();
+            press(ed.window(), &key(Key::Tab));
+            settle();
+            type_text(ed.window(), "Sara");
+            assert_eq!(ed.get_content(), "Hi Sarah, bye Sara", "narrow: {narrow}");
+            for _ in 0..4 {
+                chord(ed.window(), &[Key::Shift], &key(Key::LeftArrow));
+            }
+            chord(ed.window(), &[Key::Shift], &key(Key::Tab));
+            settle();
+            assert!(!ed.get_ask_open(), "narrow: {narrow}");
+            press(ed.window(), &key(Key::Return));
+            settle();
+            assert!(ed.get_ask_open(), "narrow: {narrow}: Enter on the button");
+            assert_eq!(ed.get_content(), "Hi Sarah, bye Sara", "narrow: {narrow}");
+        }
+    });
+}
+
+#[test]
+fn code_stays_monospace_when_a_question_makes_it_a_template() {
+    on_ui_thread(|| {
+        let r = rig();
+        let ed = new_text(&r, "ssh sarah@host");
+        ed.set_kind_index(1);
+        settle();
+        let monospace = || (ed.get_kind_index() == 1) != ed.get_mono_flip();
+        assert!(monospace());
+        ed.invoke_place_selection(4, 9);
+        ed.invoke_open_ask();
+        ed.set_ask_name("User".into());
+        ed.invoke_ask();
+        settle();
+        assert_eq!(ed.get_kind_index(), 3);
+        assert!(monospace());
+        click(ed.window(), &find(&ed, "Undo", AccessibleRole::Button));
+        settle();
+        assert_eq!(ed.get_kind_index(), 1);
+        assert!(monospace());
+    });
+}
+
+#[test]
+fn ctrl_z_after_a_question_brings_back_the_text_and_the_kind() {
+    on_ui_thread(|| {
+        let r = rig();
+        let ed = new_text(&r, "Hi Sarah");
+        ed.invoke_place_selection(3, 8);
+        click(
+            ed.window(),
+            &find(&ed, "Ask each time…", AccessibleRole::Button),
+        );
+        type_text(ed.window(), "Name");
+        press(ed.window(), &key(Key::Return));
+        settle();
+        assert_eq!(ed.get_content(), "Hi {field:Name|Sarah}");
+        find(
+            &ed,
+            "Snipdeck asks for “Name” each time you use this item, and suggests “Sarah”.",
+            AccessibleRole::Text,
+        );
+        // Another question: the notice of the last one makes way for the bar.
+        ed.invoke_open_ask();
+        settle();
+        assert!(missing(&ed, "Undo", AccessibleRole::Button));
+        press(ed.window(), &key(Key::Escape));
+        settle();
+        find(&ed, "Undo", AccessibleRole::Button);
+        chord(ed.window(), &[Key::Control], "z");
+        settle();
+        assert_eq!(ed.get_content(), "Hi Sarah");
+        assert_eq!(ed.get_kind_index(), 0);
+        assert!(r.editor_shown());
+    });
+}
+
+#[test]
+fn ctrl_z_after_typing_undoes_the_typing_and_not_the_question() {
+    on_ui_thread(|| {
+        let r = rig();
+        let ed = new_text(&r, "Hi Sarah");
+        ed.invoke_open_ask();
+        ed.invoke_place_selection(3, 8);
+        ed.set_ask_name("Name".into());
+        ed.invoke_ask();
+        settle();
+        let asked = "Hi {field:Name|Sarah}";
+        assert_eq!(ed.get_content(), asked);
+        type_text(ed.window(), "x");
+        settle();
+        assert_ne!(ed.get_content(), asked, "the letter went into the text");
+        chord(ed.window(), &[Key::Control], "z");
+        settle();
+        assert_eq!(ed.get_content(), asked);
+        assert_eq!(ed.get_kind_index(), 3, "still a template");
+    });
+}
+
+#[test]
+fn undo_goes_away_when_a_placeholder_is_added_after_the_question() {
+    on_ui_thread(|| {
+        let r = rig();
+        let ed = new_text(&r, "Hi Sarah");
+        ed.invoke_open_ask();
+        ed.invoke_place_selection(3, 8);
+        ed.set_ask_name("Name".into());
+        ed.invoke_ask();
+        settle();
+        assert_eq!(ed.get_content(), "Hi {field:Name|Sarah}");
+        find(&ed, "Undo", AccessibleRole::Button);
+        ed.invoke_help_insert("{date}".into());
+        settle();
+        assert!(ed.get_content().contains("{date}"));
+        assert!(
+            missing(&ed, "Undo", AccessibleRole::Button),
+            "it would take the date away too"
+        );
+    });
+}
+
+#[test]
+fn ctrl_z_after_a_chip_that_follows_a_question_takes_back_only_the_chip() {
+    on_ui_thread(|| {
+        let r = rig();
+        let ed = new_text(&r, "Hi Sarah");
+        ed.invoke_open_ask();
+        ed.invoke_place_selection(3, 8);
+        ed.set_ask_name("Name".into());
+        ed.invoke_ask();
+        settle();
+        let asked = ed.get_content();
+        ed.invoke_help_insert("{date}".into());
+        settle();
+        assert_ne!(ed.get_content(), asked);
+        chord(ed.window(), &[Key::Control], "z");
+        settle();
+        assert_eq!(ed.get_content(), asked);
+        assert_eq!(ed.get_kind_index(), 3, "the question stays a template");
+    });
+}
+
+#[test]
+fn a_tool_that_changes_nothing_keeps_the_last_undo() {
+    on_ui_thread(|| {
+        let r = rig();
+        let ed = new_text(&r, "Hi Sarah");
+        ed.invoke_help_insert("{date}".into());
+        settle();
+        ed.set_replace_open(true);
+        ed.invoke_open_find();
+        settle();
+        type_text(ed.window(), "Hi");
+        click(
+            ed.window(),
+            &find(&ed, "Replace with", AccessibleRole::TextInput),
+        );
+        type_text(ed.window(), "Hi");
+        click(
+            ed.window(),
+            &find(&ed, "Replace all", AccessibleRole::Button),
+        );
+        settle();
+        assert!(ed.get_has_backup(), "the chip can still be taken back");
+    });
+}
+
+#[test]
+fn undoing_a_question_after_picking_code_again_gives_code_its_font_back() {
+    on_ui_thread(|| {
+        let r = rig();
+        let ed = new_text(&r, "Hi Sarah");
+        click(ed.window(), &find(&ed, "Code", AccessibleRole::RadioButton));
+        ed.invoke_open_ask();
+        ed.invoke_place_selection(3, 8);
+        ed.set_ask_name("Name".into());
+        ed.invoke_ask();
+        settle();
+        click(ed.window(), &find(&ed, "Code", AccessibleRole::RadioButton));
+        ed.invoke_place_selection(0, 0);
+        chord(ed.window(), &[Key::Control], "z");
+        settle();
+        assert_eq!(ed.get_content(), "Hi Sarah");
+        assert!(!ed.get_mono_flip(), "Code is monospace again");
+    });
+}
+
+#[test]
+fn a_placeholder_chip_over_selected_words_makes_them_the_blank() {
+    on_ui_thread(|| {
+        let r = rig();
+        menu(&r, "New item");
+        let ed = r.ed();
+        click(
+            ed.window(),
+            &find(&ed, "Template", AccessibleRole::RadioButton),
+        );
+        click(
+            ed.window(),
+            &find(&ed, "Template text", AccessibleRole::TextInput),
+        );
+        type_text(ed.window(), "Hi Sarah");
+        // "Sarah" is selected, and the chip is pressed.
+        ed.invoke_place_selection(3, 8);
+        click(
+            ed.window(),
+            &find(&ed, "Insert {field:Name}", AccessibleRole::Button),
+        );
+        assert_eq!(ed.get_content(), "Hi {field:Name}");
+        // The blank's name is selected: typing gives it the label the fill form shows.
+        type_text(ed.window(), "Customer");
+        assert_eq!(ed.get_content(), "Hi {field:Customer}");
+
+        // A chip pressed by mistake: Ctrl+Z right after it brings the text back.
+        ed.invoke_place_selection(0, 2);
+        click(
+            ed.window(),
+            &find(&ed, "Insert {date}", AccessibleRole::Button),
+        );
+        assert_eq!(ed.get_content(), "{date} {field:Customer}");
+        chord(ed.window(), &[Key::Control], "z");
+        assert_eq!(ed.get_content(), "Hi {field:Customer}");
+        // What was selected is selected again: typing replaces it.
+        type_text(ed.window(), "Yo");
+        assert_eq!(ed.get_content(), "Yo {field:Customer}");
+
+        // The keyboard way to a chip leaves the field, and the selection has to outlast that.
+        ed.invoke_place_selection(0, 2);
+        press(ed.window(), &key(Key::Escape));
+        press(ed.window(), &key(Key::Tab));
+        click(
+            ed.window(),
+            &find(
+                &ed,
+                "Insert {optional:Name}...{/optional}",
+                AccessibleRole::Button,
+            ),
+        );
+        assert_eq!(
+            ed.get_content(),
+            "{optional:Name}Yo{/optional} {field:Customer}"
+        );
     });
 }
 

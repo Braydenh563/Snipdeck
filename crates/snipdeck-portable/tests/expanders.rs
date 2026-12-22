@@ -16,7 +16,7 @@ use std::fmt::Write as _;
 use std::fs;
 
 use common::*;
-use snipdeck_core::ItemKind;
+use snipdeck_core::{CaseMode, ItemKind, Trigger, TriggerEnd, TriggerOptions};
 use snipdeck_portable::{Error, ImportOptions, ImportReport, Limits, MergeStrategy, Warning};
 use snipdeck_store::{BlobStore, BoardRepo, ItemRepo, ListRepo, Store, TriggerRepo};
 
@@ -1172,7 +1172,7 @@ fn a_clashing_trigger_is_noted() {
 }
 
 #[test]
-fn espanso_word_in_any_capitals_is_not_a_typed_trigger() {
+fn espanso_word_in_any_capitals_waits_for_a_separator() {
     let yaml = "matches:
   - trigger: ':a'
     word: True
@@ -1184,17 +1184,21 @@ fn espanso_word_in_any_capitals_is_not_a_typed_trigger() {
     replace: two
 ";
     let (s, _) = espanso_in(&[("match/a.yml", yaml)], &ImportOptions::default());
+    for title in ["A", "B"] {
+        let options = trigger_named(&s, title).unwrap().options();
+        assert_eq!(options.end, TriggerEnd::Delimiter, "{title}");
+    }
     assert_eq!(
         contents(&s)[0].2,
         [
-            e("A (:a)", ItemKind::Text, "one"),
-            e("B (:b)", ItemKind::Text, "two"),
+            et("A", ":a", ItemKind::Text, "one"),
+            et("B", ":b", ItemKind::Text, "two"),
         ]
     );
 }
 
 #[test]
-fn espanso_word_and_padded_triggers_are_not_typed_triggers() {
+fn espanso_padded_triggers_are_not_typed_triggers() {
     let yaml = "matches:
   - trigger: ':w'
     word: true
@@ -1212,14 +1216,14 @@ fn espanso_word_and_padded_triggers_are_not_typed_triggers() {
     assert_eq!(
         contents(&s)[0].2,
         [
-            e("Wordy (:w)", ItemKind::Text, "one"),
+            // `word` is a trigger that waits for a separator.
+            et("Wordy", ":w", ItemKind::Text, "one"),
             e("Padded (:pad)", ItemKind::Text, "two"),
             // left_word fires on the last character after a boundary, as Snipdeck does.
             et("Left", ":lw", ItemKind::Text, "three"),
         ]
     );
     let all = notes(&report).join("\n");
-    assert!(all.contains("fires after a separator"), "{all}");
     assert!(all.contains("`:pad` was not kept"), "{all}");
 }
 
@@ -1237,4 +1241,190 @@ fn overlapping_triggers_are_noted() {
             && all.contains("shorter one fires first"),
         "{all}"
     );
+}
+
+// ---------------------------------------------------------------- audit round 6
+
+/// The trigger of the item titled `title`, with its options.
+fn trigger_named(store: &Store, title: &str) -> Option<Trigger> {
+    for board in store.boards().unwrap() {
+        for list in store.lists(board.id).unwrap() {
+            for item in store.items(list.id).unwrap() {
+                if item.title == title {
+                    return store.trigger_of(item.id).unwrap();
+                }
+            }
+        }
+    }
+    panic!("no item {title}")
+}
+
+/// Row 35: an offset is carried, or the date is left as written with a note; never today's.
+#[test]
+fn espanso_date_offsets_are_carried_or_left_as_written() {
+    let date = |label: &str, extra: &str| {
+        format!(
+            "  - trigger: ':{label}'\n    label: {label}\n    replace: '{{{{d}}}}'\n    vars:\n      \
+             - name: d\n        type: date\n        params:\n          format: '%d/%m/%Y'\n{extra}"
+        )
+    };
+    let yaml = [
+        "matches:\n".to_owned(),
+        date("tomorrow", "          offset: 86400\n"),
+        date("lastweek", "          offset: -604800\n"),
+        date("soon", "          offset: 7200\n"),
+        date("minutes", "          offset: 90\n          \n"),
+        date("minutes90", "          offset: -5400\n"),
+        date("zero", "          offset: 0\n"),
+        date("zoned", "          tz: 'Asia/Tokyo'\n"),
+        date("spoken", "          locale: 'ja-JP'\n"),
+    ]
+    .concat();
+    let (s, report) = espanso_in(&[("match/a.yml", &yaml)], &ImportOptions::default());
+    let text = |label: &str| {
+        contents(&s)[0]
+            .2
+            .iter()
+            .find(|e| e.0 == label)
+            .unwrap()
+            .3
+            .clone()
+    };
+    assert_eq!(text("tomorrow"), "{datetime+1d:%d/%m/%Y}");
+    assert_eq!(text("lastweek"), "{datetime-7d:%d/%m/%Y}");
+    assert_eq!(text("soon"), "{datetime+2h:%d/%m/%Y}");
+    assert_eq!(text("minutes90"), "{datetime-90min:%d/%m/%Y}");
+    assert_eq!(text("zero"), "{datetime:%d/%m/%Y}");
+    // Not a whole number of minutes, or another time zone: a wrong date is worse than none.
+    assert_eq!(text("minutes"), "{{d}}");
+    assert_eq!(text("zoned"), "{{d}}");
+    assert_eq!(text("spoken"), "{datetime:%d/%m/%Y}");
+    let all = notes(&report).join("\n");
+    assert_eq!(all.matches("offset or time zone").count(), 2, "{all}");
+    assert!(all.contains("match 4:"), "{all}");
+    assert!(all.contains("match 7:"), "{all}");
+    assert!(all.contains("ja-JP"), "{all}");
+}
+
+/// Row 45: `word` and `right_word` wait for a separator, `propagate_case` adapts, and a match
+/// limited to some apps says so.
+#[test]
+fn espanso_options_snipdeck_has_are_kept_and_the_rest_named() {
+    let yaml = "matches:
+  - trigger: ':w'
+    word: true
+    label: Word
+    replace: one
+  - trigger: ':r'
+    right_word: true
+    label: Right
+    replace: two
+  - trigger: ':c'
+    propagate_case: true
+    label: Case
+    replace: three
+  - trigger: ':app'
+    filter_exec: 'slack.exe'
+    label: App
+    replace: four
+";
+    let (s, report) = espanso_in(&[("match/a.yml", yaml)], &ImportOptions::default());
+    let options = |title: &str| trigger_named(&s, title).unwrap().options();
+    assert_eq!(options("Word").end, TriggerEnd::Delimiter);
+    assert_eq!(options("Right").end, TriggerEnd::Delimiter);
+    assert_eq!(options("Case").case, CaseMode::Adapt);
+    assert_eq!(options("Case").end, TriggerEnd::Immediate);
+    assert_eq!(options("App"), TriggerOptions::default());
+    let all = notes(&report).join("\n");
+    assert!(all.contains("slack.exe"), "{all}");
+    assert_eq!(notes(&report).len(), 1, "{all}");
+}
+
+/// Row 23: a combo or group switched off in Beeftext gets no live trigger.
+#[test]
+fn beeftext_switched_off_combos_come_in_without_a_trigger() {
+    let json = br#"{
+      "groups": [
+        {"uuid": "on", "name": "On", "enabled": true},
+        {"uuid": "off", "name": "Off", "enabled": false}
+      ],
+      "combos": [
+        {"name": "Live", "keyword": ";live", "snippet": "a", "group": "on", "enabled": true},
+        {"name": "Old", "keyword": ";old", "snippet": "b", "group": "on", "enabled": false},
+        {"name": "Grouped", "keyword": ";grp", "snippet": "c", "group": "off", "enabled": true}
+      ]
+    }"#;
+    let (s, report) = beeftext(json, &ImportOptions::default());
+    assert_eq!(report.items_added, 3);
+    assert!(trigger_named(&s, "Live").is_some());
+    assert!(trigger_named(&s, "Old (;old)").is_none());
+    assert!(trigger_named(&s, "Grouped (;grp)").is_none());
+    let all = notes(&report).join("\n");
+    assert!(all.contains("Old") && all.contains("switched off"), "{all}");
+    assert!(all.contains("Grouped"), "{all}");
+}
+
+/// Row 83: a one-character trigger the editor accepts survives an import.
+#[test]
+fn a_one_character_trigger_that_cannot_fire_in_words_is_kept() {
+    let json = br#"[
+      {"name": "Semi", "keyword": ";", "snippet": "a"},
+      {"name": "Letter", "keyword": "q", "snippet": "b"}
+    ]"#;
+    let (s, report) = beeftext(json, &ImportOptions::default());
+    assert_eq!(trigger_named(&s, "Semi").unwrap().as_str(), ";");
+    assert!(trigger_named(&s, "Letter").is_none());
+    assert_eq!(notes(&report).len(), 1, "{:?}", report.warnings);
+}
+
+/// Beeftext's own choices per combo: case-insensitive is kept, loose matching is named.
+#[test]
+fn beeftext_case_is_kept_and_loose_matching_named() {
+    let (s, r) = beeftext(
+        br#"[
+          {"name": "Any", "keyword": ";any", "snippet": "x", "caseSensitivity": 2},
+          {"name": "Same", "keyword": ";same", "snippet": "y", "caseSensitivity": 1,
+           "matchingMode": 1},
+          {"name": "Loose", "keyword": ";loose", "snippet": "z", "matchingMode": 2}
+        ]"#,
+        &ImportOptions::default(),
+    );
+    let case = |title: &str| trigger_named(&s, title).unwrap().options().case;
+    assert_eq!(case("Any"), CaseMode::Ignore);
+    assert_eq!(case("Same"), CaseMode::Exact);
+    let all = notes(&r);
+    assert_eq!(all.len(), 1, "{all:?}");
+    assert!(
+        all[0].contains("Loose") && all[0].contains("loose matching"),
+        "{all:?}"
+    );
+}
+
+/// One note for one thing: a date used twice, and a switched-off combo with nothing in it.
+#[test]
+fn a_note_is_not_repeated_and_a_dropped_style_is_named() {
+    let (_, r) = espanso_in(
+        &[(
+            "base.yml",
+            "matches:\n  - trigger: \":d\"\n    replace: \"{{d}} and {{d}}\"\n    propagate_case: true\n    uppercase_style: capitalize_words\n    vars:\n      - name: d\n        type: date\n        params:\n          format: \"%d\"\n          locale: ja-JP\n",
+        )],
+        &ImportOptions::default(),
+    );
+    let all = notes(&r);
+    assert_eq!(
+        all.iter().filter(|n| n.contains("ja-JP")).count(),
+        1,
+        "{all:?}"
+    );
+    assert!(
+        all.iter().any(|n| n.contains("capitalize words")),
+        "{all:?}"
+    );
+
+    let (_, r) = beeftext(
+        br#"[{"name": "Gone", "keyword": ";g", "snippet": " ", "enabled": false}]"#,
+        &ImportOptions::default(),
+    );
+    assert_eq!(notes(&r), Vec::<String>::new());
+    assert_eq!(r.items_skipped, 1);
 }

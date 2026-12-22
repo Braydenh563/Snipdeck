@@ -15,6 +15,7 @@
 
 use std::{sync::Arc, time::Duration};
 
+use crate::failure::Cause;
 use crate::master_job::Opened;
 use snipdeck_core::Timestamp;
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
@@ -79,6 +80,17 @@ pub enum MasterProblem {
     Failed,
     /// Sealing the library again under the new key failed. Nothing changed.
     ReSealFailed,
+    /// Sealing it again failed for want of disk space. Nothing changed.
+    DiskFull,
+}
+
+/// What a failed re-seal comes down to: a full disk is named, anything else is
+/// [`MasterProblem::ReSealFailed`].
+pub(super) fn re_seal_problem(error: &snipdeck_store::Error) -> MasterProblem {
+    match Cause::of_store(error) {
+        Cause::DiskFull => MasterProblem::DiskFull,
+        _ => MasterProblem::ReSealFailed,
+    }
 }
 
 impl From<NewProblem> for MasterProblem {
@@ -360,19 +372,17 @@ where
         self.lock.busy.is_some() && done.generation == self.lock.generation
     }
 
-    /// A master password step failed and the form that would say so is gone (Settings was closed).
-    pub fn report_master_not_changed(&mut self) {
+    /// A master password step failed after its form was closed: the toast says so, and what to
+    /// try.
+    pub fn report_master_failed(&mut self, problem: MasterProblem) {
+        let message = match problem {
+            MasterProblem::ReSealFailed => ToastMessage::MasterReSealFailed,
+            MasterProblem::DiskFull => ToastMessage::ChangeFailed(Cause::DiskFull),
+            _ => ToastMessage::MasterNotChanged,
+        };
         self.show_toast(Toast {
             kind: ToastKind::Danger,
-            message: ToastMessage::MasterNotChanged,
-        });
-    }
-
-    /// The same for a re-seal under the new key that failed: the toast says what to try.
-    pub fn report_master_not_resealed(&mut self) {
-        self.show_toast(Toast {
-            kind: ToastKind::Danger,
-            message: ToastMessage::MasterReSealFailed,
+            message,
         });
     }
 
@@ -571,7 +581,7 @@ where
                 // key record that opened without a password is gone with the old key.
                 self.store
                     .rotate_key_ring(rotation)
-                    .map_err(|_| MasterProblem::ReSealFailed)?;
+                    .map_err(|e| re_seal_problem(&e))?;
                 self.lock.set = true;
                 self.sync_recent_gate();
                 self.lock.prompt = Prompt::Closed;
@@ -584,7 +594,7 @@ where
             (MasterOp::Change, Opened::Rotated(rotation)) => {
                 self.store
                     .rotate_key_ring(rotation)
-                    .map_err(|_| MasterProblem::ReSealFailed)?;
+                    .map_err(|e| re_seal_problem(&e))?;
                 // The key changed, so a Hello copy no longer fits: the password just proved
                 // counts as a fresh unlock, and the host seals a new copy (one prompt).
                 self.lock.prompt = Prompt::Closed;
@@ -599,7 +609,7 @@ where
             (MasterOp::Remove, Opened::Rotated(rotation)) => {
                 self.store
                     .rotate_key_ring(rotation)
-                    .map_err(|_| MasterProblem::ReSealFailed)?;
+                    .map_err(|e| re_seal_problem(&e))?;
                 // The record is OS-only from here, so there is no password to ask for.
                 self.lock.set = false;
                 self.sync_recent_gate();
@@ -829,6 +839,10 @@ where
                 self.show_toast(neutral(ToastMessage::LockedEditorClosed));
             }
             None => {}
+        }
+        self.last_answers.clear();
+        if let Some(fill) = &mut self.fill {
+            fill.forget_answers();
         }
         // The fill form of a sensitive template holds the decrypted template and its answers.
         if self.close_sensitive_fill() {

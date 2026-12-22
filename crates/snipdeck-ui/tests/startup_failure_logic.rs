@@ -11,7 +11,7 @@
 
 use std::{cell::RefCell, rc::Rc};
 
-use i_slint_backend_testing::{AccessibleRole, ElementHandle};
+use i_slint_backend_testing::{AccessibleRole, ElementHandle, ElementQuery};
 use i_slint_core::{
     accessibility::AccessibleStringProperty,
     item_tree::{ItemRc, ParentItemTraversalMode},
@@ -170,12 +170,22 @@ fn tab_reaches_every_button_and_open_folder_keeps_the_window() {
     on_ui_thread(|| {
         let (ui, said) = open(true, 1.0);
         let mut seen = vec![focus_name(&ui).1];
-        for _ in 0..2 {
+        for _ in 0..4 {
             tap(&ui, &key(Key::Tab));
             seen.push(focus_name(&ui).1);
         }
         seen.sort();
-        assert_eq!(seen, ["Open data folder", "Quit", "Start a new library…"]);
+        // The folder and the details are stops too, so their text can be copied.
+        assert_eq!(
+            seen,
+            [
+                "Details",
+                "Open data folder",
+                "Quit",
+                "Start a new library…",
+                "Your Snipdeck folder"
+            ]
+        );
         while focus_name(&ui) != button("Open data folder") {
             tap(&ui, &key(Key::Tab));
         }
@@ -227,34 +237,123 @@ fn everything_fits_the_window_it_asks_for_at_every_text_size() {
                 ui.set_confirming(confirming);
                 slint::platform::update_timers_and_animations();
                 // The window keeps the size it opened at in both views.
-                let size = ui.window().size().to_logical(ui.window().scale_factor());
-                let (w, h) = (size.width, size.height);
-                let all: Vec<_> = buttons(&ui)
-                    .into_iter()
-                    .flat_map(|label| ElementHandle::find_by_accessible_label(&ui, label))
-                    .collect();
-                assert!(
-                    all.len() >= 2,
-                    "{scale} {confirming}: {} elements",
-                    all.len()
-                );
-                for e in all {
-                    let (p, s) = (e.absolute_position(), e.size());
-                    let name = e.accessible_label().unwrap_or_default();
-                    assert!(
-                        p.x >= 0.0 && p.x + s.width <= w + 0.5,
-                        "{scale} {confirming}: {name:?} spans {}..{} of {w}",
-                        p.x,
-                        p.x + s.width
+                assert_buttons_inside(&ui, &format!("{scale} {confirming}"));
+            }
+        }
+    });
+}
+
+fn assert_buttons_inside(ui: &StartupFailureWindow, context: &str) {
+    let size = ui.window().size().to_logical(ui.window().scale_factor());
+    let (w, h) = (size.width, size.height);
+    let all: Vec<_> = buttons(ui)
+        .into_iter()
+        .flat_map(|label| ElementHandle::find_by_accessible_label(ui, label))
+        .collect();
+    assert!(all.len() >= 2, "{context}: {} elements", all.len());
+    for e in all {
+        let (p, s) = (e.absolute_position(), e.size());
+        let name = e.accessible_label().unwrap_or_default();
+        assert!(
+            p.x >= 0.0 && p.x + s.width <= w + 0.5,
+            "{context}: {name:?} spans {}..{} of {w}",
+            p.x,
+            p.x + s.width
+        );
+        assert!(
+            p.y >= 0.0 && p.y + s.height <= h + 0.5,
+            "{context}: {name:?} spans {}..{} of {h}",
+            p.y,
+            p.y + s.height
+        );
+    }
+}
+
+#[test]
+fn a_folder_that_does_not_open_keeps_the_buttons_in_the_window() {
+    on_ui_thread(|| {
+        for scale in [1.0, 1.5, 2.25] {
+            let (ui, _) = open(true, scale);
+            snipdeck_ui::layout::show_open_folder_failed(&ui, true);
+            slint::platform::update_timers_and_animations();
+            assert!(ui.get_open_folder_failed());
+            assert_buttons_inside(&ui, &format!("{scale}"));
+        }
+    });
+}
+
+fn button_widths(ui: &StartupFailureWindow, width: f32) -> Vec<f32> {
+    ui.window().set_size(slint::LogicalSize::new(width, 2000.0));
+    slint::platform::update_timers_and_animations();
+    ElementQuery::from_root(ui)
+        .match_accessible_role(AccessibleRole::Button)
+        .find_all()
+        .iter()
+        .map(|b| b.size().width)
+        .collect()
+}
+
+#[test]
+fn no_button_label_is_cut_at_the_narrowest_width() {
+    on_ui_thread(|| {
+        // The translations are known once a window exists; run alone, this test would have none yet.
+        let _first = open(true, 1.0);
+        for language in ["", "de", "ja"] {
+            slint::select_bundled_translation(language).expect("bundled");
+            for scale in [1.0, 1.5, 2.25] {
+                for confirming in [false, true] {
+                    let (ui, _) = open(true, scale);
+                    ui.set_confirming(confirming);
+                    let full = button_widths(&ui, 2000.0);
+                    let narrowest = ui.get_floor_width();
+                    assert_eq!(
+                        button_widths(&ui, narrowest),
+                        full,
+                        "{language:?} at {scale}, confirming {confirming}, {narrowest} wide"
                     );
                     assert!(
-                        p.y >= 0.0 && p.y + s.height <= h + 0.5,
-                        "{scale} {confirming}: {name:?} spans {}..{} of {h}",
-                        p.y,
-                        p.y + s.height
+                        snipdeck_ui::layout::startup_failure_size(&ui).0 >= narrowest,
+                        "opens narrower than its own floor"
                     );
                 }
             }
         }
+        slint::select_bundled_translation("").expect("back to the source language");
+    });
+}
+
+#[test]
+fn a_screen_reader_is_given_what_happened_and_what_is_asked() {
+    on_ui_thread(|| {
+        let (ui, _) = open(true, 1.0);
+        let said = |ui: &StartupFailureWindow| {
+            ElementHandle::find_by_accessible_label(ui, "Snipdeck couldn’t start")
+                .find(|e| e.accessible_role() == Some(AccessibleRole::Groupbox))
+                .and_then(|e| e.accessible_description())
+                .unwrap_or_default()
+                .to_string()
+        };
+        let message = ui.get_message().to_string();
+        assert!(
+            said(&ui).contains("couldn’t open your library"),
+            "{}",
+            said(&ui)
+        );
+        assert!(said(&ui).contains(&message));
+        ui.set_aside_failed(true);
+        slint::platform::update_timers_and_animations();
+        assert!(
+            said(&ui).contains("move your library aside"),
+            "{}",
+            said(&ui)
+        );
+        ui.set_confirming(true);
+        slint::platform::update_timers_and_animations();
+        assert!(
+            said(&ui).contains("Start with a new library?"),
+            "{}",
+            said(&ui)
+        );
+        assert!(said(&ui).contains("Nothing is deleted"), "{}", said(&ui));
     });
 }
