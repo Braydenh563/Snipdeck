@@ -35,6 +35,7 @@ fn start_with(fields: Vec<FormField>) -> (TemplateFillWindow, Log) {
     fixture::set_fields(&ui, fields);
     ui.show().expect("show");
     slint::platform::update_timers_and_animations();
+    snipdeck_ui::fill_form::wire_enter(&ui);
     let log: Log = Rc::default();
     {
         let log = log.clone();

@@ -53,7 +53,9 @@ pub fn decode_folder(
         "Imported notes",
     )?;
 
-    let (files, dirs) = list(folder, &mut report)?;
+    // Files that are not text are passed over and counted.
+    let mut other = 0;
+    let (files, dirs) = list(folder, &mut report, &mut other)?;
     let mut lists = Vec::new();
     let root = read_list(&mut state, &files, board.as_str(), now, &mut report)?;
     lists.extend(root);
@@ -67,7 +69,7 @@ pub fn decode_folder(
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_default();
         // One unreadable subfolder is a warning, like an unreadable file; the rest still import.
-        let files = match list(&dir, &mut report) {
+        let files = match list(&dir, &mut report, &mut other) {
             Ok((files, below)) => {
                 deeper += below.len();
                 files
@@ -94,6 +96,9 @@ pub fn decode_folder(
     if deeper > 0 {
         report.warn(Warning::DeeperFoldersSkipped { count: deeper });
     }
+    if other > 0 {
+        report.warn(Warning::OtherFiles { count: other });
+    }
     let mut plan = Plan::default();
     if !lists.is_empty() {
         plan.boards.push(PlanBoard {
@@ -116,7 +121,11 @@ struct Reader {
 }
 
 /// The importable files and the subfolders directly inside `dir`, each sorted by name.
-fn list(dir: &Path, report: &mut ImportReport) -> Result<(Vec<PathBuf>, Vec<PathBuf>)> {
+fn list(
+    dir: &Path,
+    report: &mut ImportReport,
+    other: &mut usize,
+) -> Result<(Vec<PathBuf>, Vec<PathBuf>)> {
     let entries = fs::read_dir(dir).map_err(|source| Error::File {
         path: dir.to_owned(),
         source,
@@ -144,6 +153,8 @@ fn list(dir: &Path, report: &mut ImportReport) -> Result<(Vec<PathBuf>, Vec<Path
         } else if kind.is_file() {
             if has_text_extension(&path) {
                 files.push(path);
+            } else {
+                *other += 1;
             }
         } else if kind.is_dir() {
             dirs.push(path);
@@ -274,7 +285,6 @@ fn read_file(
     let file = match open_without_links(path) {
         Ok(f) => f,
         Err(OpenRefusal::Link) => {
-            report.items_skipped += 1;
             report.warn(Warning::SymlinkSkipped { name });
             return None;
         }
@@ -402,5 +412,23 @@ mod tests {
         assert!(matches!(open_without_links(&link), Err(OpenRefusal::Link)));
         // The target itself is still fine.
         assert!(open_without_links(&target).is_ok());
+    }
+
+    /// Audit round 6, B L8: a link met when opening was counted twice.
+    #[cfg(unix)]
+    #[test]
+    fn a_link_met_on_opening_is_counted_once() {
+        let dir = tempfile::tempdir().unwrap();
+        let link = dir.path().join("link.txt");
+        std::os::unix::fs::symlink(dir.path().join("target.txt"), &link).unwrap();
+        let mut state = Reader {
+            budget: MEMORY_BUDGET,
+            files_left: 1,
+            stopped: false,
+        };
+        let mut report = ImportReport::default();
+        let now = "2026-12-22T00:00:00Z".parse().unwrap();
+        read_list(&mut state, &[link], "L", now, &mut report).unwrap();
+        assert_eq!(report.items_skipped, 1);
     }
 }

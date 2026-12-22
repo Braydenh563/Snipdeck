@@ -18,12 +18,12 @@ mod common;
 use std::io::Cursor;
 
 use common::*;
-use snipdeck_core::{CaseMode, Trigger, TriggerEnd, TriggerOptions, probe};
+use snipdeck_core::{CaseMode, Group, Trigger, TriggerEnd, TriggerOptions, probe};
 use snipdeck_portable::{
     BoardLayout, Decoded, ExportOptions, ImportOptions, ImportReport, MergeStrategy, Note, Warning,
     decode_archive,
 };
-use snipdeck_store::{ItemRepo, Store, TriggerRepo};
+use snipdeck_store::{BoardRepo, GroupRepo, ItemRepo, ListRepo, Store, TriggerRepo};
 
 /// A fixed-seed generator (xorshift64*).
 struct Seeded(u64);
@@ -257,4 +257,31 @@ fn the_preview_reports_what_the_write_reports() {
     assert_eq!(common_part(written), common_part(preview));
     assert_eq!(lib.triggers().unwrap().len(), had + listed);
     assert_eq!(lib.all_items().unwrap().len(), 550);
+}
+
+/// The count for importing a list of `groups` groups of one item each.
+fn cost_of_grouping(groups: usize) -> u64 {
+    let mut s = store();
+    let b = board(&mut s, "Snippets");
+    let home = list(&mut s, b.id, "Home").id;
+    for n in 0..groups {
+        let item = text_item(&mut s, home, &format!("Item {n}"), "text");
+        let group = Group::new(home, name(&format!("Group {n}")));
+        s.create_group(&group, &[item.id]).unwrap();
+    }
+    let bytes = archive(&s);
+    let mut into = store();
+    let plan = decoded(&bytes, MergeStrategy::ImportAsNew);
+    let before = probe::counted();
+    plan.apply(&mut into, None).unwrap();
+    let cost = probe::counted() - before;
+    let list = into.lists(into.boards().unwrap()[0].id).unwrap()[0].id;
+    assert_eq!(into.groups_of(list).unwrap().len(), groups);
+    cost
+}
+
+/// Audit round 6, B L2 / C A5: each group made read the whole list again.
+#[test]
+fn writing_twice_the_groups_costs_about_twice() {
+    about_twice("groups", cost_of_grouping(200), cost_of_grouping(400));
 }

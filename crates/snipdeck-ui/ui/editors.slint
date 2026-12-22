@@ -26,6 +26,7 @@ import { Button, ButtonVariant, ButtonSize } from "components/button.slint";
 import { IconButton, IconButtonSize } from "components/icon-button.slint";
 import { TextField, FieldError } from "components/text_field.slint";
 import { FindBar } from "components/find-bar.slint";
+import { AskBar, AskButton } from "components/ask-bar.slint";
 import { Toggle, Radio } from "components/choice.slint";
 import { Tag } from "components/tag.slint";
 import { Swatch } from "components/swatch.slint";
@@ -740,6 +741,8 @@ export component ItemEditor inherits Window {
     // The longest title, in characters (one limit everywhere a title is made); the host sets it.
     in property <int> title-max: 200;
     out property <string> title-count: @tr("{} of {} characters", root.item-title.character-count, root.title-max);
+    // The template was worked out from the items the user selected: a line under the text says so.
+    in property <bool> learned: false;
     in property <string> content-error;
     // The text is over one part (16 KB, SPEC §5.4): the field shows `parts[part-index]` and the host keeps the rest, so a
     // keystroke never re-shapes more than a part. `content-size` is the whole text's size ("2.4 MB"). The host puts the
@@ -839,12 +842,12 @@ export component ItemEditor inherits Window {
     // Ctrl+V: the host answers true when it handled the paste itself (a picture on the clipboard,
     // which a text field cannot take, is told so with a toast) and the field must not paste.
     callback paste-requested() -> bool;
-    // A placeholder chip was chosen: the host inserts `token` into `content` at the caret (a UTF-8 byte
-    // offset) and calls `place-caret` with the offset after it.
-    callback placeholder-chosen(token: string, caret: int);
-    // An example's Insert button adds its template at the caret, as a placeholder chip does.
-    function help-insert(token: string) {
-        root.placeholder-chosen(token, content-field.caret);
+    // A placeholder chip was chosen: the host puts `token` into `content` at the caret, or over the selection from
+    // `anchor` to `caret` (UTF-8 byte offsets), and calls `place-caret` or `place-selection`.
+    callback placeholder-chosen(token: string, anchor: int, caret: int);
+    // A placeholder chip, and an example's Insert button. Where the text changes, the host calls `chip-ran`.
+    public function help-insert(token: string) {
+        root.placeholder-chosen(token, content-field.anchor, content-field.caret);
         root.touch();
     }
     // Autocomplete for a template: the placeholders (indexes into `placeholders`) that fit the `{word` before the
@@ -869,6 +872,63 @@ export component ItemEditor inherits Window {
     in-out property <bool> whole-word: false;
     in-out property <bool> use-regex: false;
     in-out property <int> find-focus-request: 0;
+    // Ask each time: the selected words become a question of a template (`AskBar`). The host answers for the shown text
+    // and the selection `from` to `to`: the words on one line; how many places hold them (-1: part of a placeholder);
+    // and, on `ask-requested`, changes `content` (0), or says why not (1 no name, 2 the name is taken, 3 nothing to ask).
+    in-out property <bool> ask-open: false;
+    in-out property <string> ask-name;
+    in-out property <bool> ask-everywhere: true;
+    in-out property <int> ask-focus-request: 0;
+    pure callback ask-word(text: string, template: bool, from: int, to: int) -> string;
+    pure callback ask-places(text: string, template: bool, from: int, to: int) -> int;
+    callback ask-requested(template: bool, from: int, to: int, name: string, everywhere: bool) -> int;
+    property <int> ask-problem: 0;
+    // The question the last change made (its notice and Undo show until the next edit), the words it took, and the kind before it.
+    property <string> asked-name;
+    property <string> asked-word;
+    property <int> asked-from-kind: -1;
+    // Not for a link (it opens), nor for a text of several parts.
+    property <bool> can-ask: root.text-kind && root.kind-index != 2 && !root.content-large;
+    property <bool> ask-beside: ask-label.preferred-width + Space.s2 + ask-size.preferred-width <= text-col.width;
+    property <int> sel-from: min(content-field.anchor, content-field.caret);
+    property <int> sel-to: max(content-field.anchor, content-field.caret);
+    public function open-ask() {
+        root.ask-problem = 0;
+        root.ask-name = "";
+        root.ask-everywhere = true;
+        root.ask-open = true;
+        root.ask-focus-request += 1;
+    }
+    function close-ask() {
+        root.ask-open = false;
+        content-field.focus();
+    }
+    public function ask() {
+        let word = root.ask-word(root.content, root.kind-index == 3, root.sel-from, root.sel-to);
+        root.ask-problem = root.ask-requested(root.kind-index == 3, root.sel-from, root.sel-to, root.ask-name, root.ask-everywhere);
+        if (root.ask-problem == 0) {
+            root.ask-open = false;
+            root.tool-ran(true);
+            root.asked-name = root.ask-name;
+            root.asked-word = word;
+            root.asked-from-kind = root.kind-index;
+            // The text keeps the font it has: code stays monospace.
+            if (root.kind-index == 1) { root.mono-flip = !root.mono-flip; }
+            root.kind-index = 3;
+        }
+    }
+    // Puts the text back as it was before the last tool, placeholder chip or question (and the question's kind).
+    function undo-tool() {
+        root.undo-requested();
+        root.has-backup = false;
+        if (root.asked-from-kind >= 0) {
+            // The question's font switch goes back whatever kind has been picked since; the kind only from Template.
+            if (root.asked-from-kind == 1) { root.mono-flip = !root.mono-flip; }
+            if (root.kind-index == 3) { root.kind-index = root.asked-from-kind; }
+        }
+        root.asked-from-kind = -1;
+        root.touch();
+    }
     // Line numbers, and the font toggle: a Code item starts monospace and the toggle turns that off.
     in-out property <bool> line-numbers: false;
     in-out property <bool> mono-flip: false;
@@ -907,11 +967,20 @@ export component ItemEditor inherits Window {
         root.line-numbers = false;
         root.mono-flip = false;
         root.has-backup = false;
+        root.ask-open = false;
+        root.asked-from-kind = -1;
+    }
+    // A placeholder chip changed the text: Undo now brings back the text before the chip, not an earlier question's.
+    public function chip-ran() {
+        root.has-backup = true;
+        root.asked-from-kind = -1;
     }
     // After a tool: count the form as edited, unless nothing changed.
     function tool-ran(changed: bool) {
-        root.has-backup = changed;
         if (changed) {
+            // A tool that changed nothing leaves the step before it to be undone.
+            root.has-backup = true;
+            root.asked-from-kind = -1;
             root.content-changed = true;
             root.touch();
         }
@@ -960,9 +1029,13 @@ export component ItemEditor inherits Window {
     property <int> armed-from: -1;
     property <int> armed-to: -1;
     property <bool> find-armed: root.find-open && root.armed-to > root.armed-from && min(content-field.anchor, content-field.caret) == root.armed-from && max(content-field.anchor, content-field.caret) == root.armed-to;
-    public function place-selection(anchor: int, caret: int) {
+    public function select-content(anchor: int, caret: int) {
         content-field.focus();
         content-field.set-selection(anchor, caret);
+    }
+    public function drop-selection() { content-field.set-selection(content-field.caret, content-field.caret); }
+    public function place-selection(anchor: int, caret: int) {
+        root.select-content(anchor, caret);
         root.armed-from = min(anchor, caret);
         root.armed-to = max(anchor, caret);
     }
@@ -1229,6 +1302,8 @@ export component ItemEditor inherits Window {
             if (event.text == Key.Escape && !root.discard-open) {
                 if (root.tags-open) {
                     root.tags-open = false;
+                } else if (root.ask-open) {
+                    root.close-ask();
                 } else {
                     root.request-cancel();
                 }
@@ -1367,6 +1442,31 @@ export component ItemEditor inherits Window {
                             field-focused(y, h) => { root.reveal-field(y, h); }
                         }
 
+                        // Its line stays while the bar is open, so the text does not move.
+                        if root.can-ask && !root.ask-beside: HorizontalLayout {
+                            alignment: end;
+                            AskButton {
+                                visible: !root.ask-open;
+                                clicked => { root.open-ask(); }
+                                changed has-focus => {
+                                    if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                                }
+                            }
+                        }
+                        Rectangle {
+                        width: parent.width;
+                        height: content-form.preferred-height;
+                        // On the label's line where both fit (then it takes no room of its own), else on the line above.
+                        // Before the field, as it is seen: Shift+Tab from selected words reaches it.
+                        if root.can-ask && !root.ask-open && root.ask-beside: AskButton {
+                            x: parent.width - self.width;
+                            y: (Type.line-sm - self.height) / 2;
+                            width: self.preferred-width;
+                            clicked => { root.open-ask(); }
+                            changed has-focus => {
+                                if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                            }
+                        }
                         content-form := FormField {
                             width: parent.width;
                             label: root.kind-index == 2 ? @tr("Link") : root.kind-index == 3 ? @tr("Template text") : @tr("Content");
@@ -1408,6 +1508,12 @@ export component ItemEditor inherits Window {
                                     }
                                     if (event.modifiers.control && !event.modifiers.alt && !event.modifiers.meta && event.text == "f" && root.kind-index != 2) {
                                         root.open-find();
+                                        return true;
+                                    }
+                                    // Right after a tool, a chip or "Ask each time", Ctrl+Z takes it back: the field's own undo
+                                    // does not know about text the host changed. After any typing it is the field's again.
+                                    if (event.modifiers.control && !event.modifiers.shift && !event.modifiers.alt && !event.modifiers.meta && event.text == "z" && root.has-backup) {
+                                        root.undo-tool();
                                         return true;
                                     }
                                     if (event.modifiers.control || event.modifiers.alt || event.modifiers.meta) {
@@ -1468,6 +1574,48 @@ export component ItemEditor inherits Window {
                                     if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
                                     if (!self.has-focus) { root.ac-rows = []; root.tab-leaves = false; }
                                 }
+                            }
+                            // Below the field: whatever they show, the text stays still under a pointer that is selecting in it.
+                            if root.can-ask && root.ask-open: AskBar {
+                                width: parent.width;
+                                property <int> found: root.ask-places(root.content, root.kind-index == 3, root.sel-from, root.sel-to);
+                                word: root.ask-word(root.content, root.kind-index == 3, root.sel-from, root.sel-to);
+                                in-placeholder: self.found < 0;
+                                places: self.found;
+                                name <=> root.ask-name;
+                                everywhere <=> root.ask-everywhere;
+                                error: root.ask-problem == 1 ? @tr("Give the question a name.")
+                                    : root.ask-problem == 2 ? @tr("Another question already has this name. Choose a different one.") : "";
+                                focus-request: root.ask-focus-request;
+                                ask() => { root.ask(); }
+                                name-edited() => { root.ask-problem = 0; }
+                                close() => { root.close-ask(); }
+                                control-focused(y, h) => { root.reveal-field(y, h); }
+                            }
+                            if !root.ask-open && root.asked-from-kind >= 0 && root.has-backup && root.kind-index == 3: HorizontalLayout {
+                                spacing: Space.s2;
+                                Notice {
+                                    horizontal-stretch: 1;
+                                    text: @tr("Snipdeck asks for “{0}” each time you use this item, and suggests “{1}”.", root.asked-name, root.asked-word);
+                                }
+                                Rectangle {
+                                    width: undo-ask.preferred-width;
+                                    undo-ask := Button {
+                                        y: (parent.height - self.height) / 2;
+                                        text: @tr("Undo");
+                                        clicked => {
+                                            root.undo-tool();
+                                            content-field.focus();
+                                        }
+                                    }
+                                }
+                            }
+                            if root.learned && root.kind-index == 3: Text {
+                                text: @tr("Made from the items you selected, which stay as they are. Each part in curly brackets is a place where they differ.");
+                                color: Theme.text-secondary;
+                                font-family: Fonts.sans;
+                                font-size: Type.sm;
+                                wrap: word-wrap;
                             }
                             if root.tab-hinted && content-field.has-focus && (root.kind-index == 1 || root.kind-index == 3): Text {
                                 text: @tr("Tab indents. Press Esc, then Tab, to leave the field.");
@@ -1549,9 +1697,7 @@ export component ItemEditor inherits Window {
                                             text: @tr("Undo last change");
                                             enabled: root.has-backup;
                                             clicked => {
-                                                root.undo-requested();
-                                                root.has-backup = false;
-                                                root.touch();
+                                                root.undo-tool();
                                             }
                                             changed has-focus => {
                                                 if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
@@ -1561,6 +1707,20 @@ export component ItemEditor inherits Window {
                                 }
                             }
                         }
+                        }
+                        }
+                        // What the label and the button need side by side (ask-beside).
+                        ask-label := Text {
+                            visible: false;
+                            text: content-form.label;
+                            font-family: Fonts.sans;
+                            font-size: Type.sm;
+                            font-weight: Type.medium;
+                        }
+                        ask-size := AskButton {
+                            visible: false;
+                            enabled: false;
+                            width: self.preferred-width;
                         }
                         attachment := VerticalLayout {
                             width: parent.width;
@@ -1648,7 +1808,7 @@ export component ItemEditor inherits Window {
                             accessible-role: none;
                         }
                         Text {
-                            text: @tr("Choose one to add it where the cursor is. It is filled in when you use the item.");
+                            text: @tr("Choose one to add it at the cursor, or select text first to turn it into one.");
                             color: Theme.text-secondary;
                             font-family: Fonts.sans;
                             font-size: Type.sm;
@@ -1675,8 +1835,7 @@ export component ItemEditor inherits Window {
                             // The form's width less its side padding.
                             avail: flick.viewport-width - Space.s4 * 2;
                             chosen => {
-                                root.placeholder-chosen(ph.token, content-field.caret);
-                                root.touch();
+                                root.help-insert(ph.token);
                             }
                             chip-focused(y, h) => { root.reveal-field(y, h); }
                         }

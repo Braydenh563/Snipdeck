@@ -44,6 +44,10 @@ export global FormTexts {
     pure public function bad-number() -> string {
         return @tr("Enter a number, such as 12 or 3.5.");
     }
+    // A number field whose digit groups cannot be read for sure ("1.000" where a space groups).
+    pure public function unclear-number(example: string) -> string {
+        return @tr("This number can be read two ways. Type it without thousands separators, such as {}.", example);
+    }
 
     // A required fill-form field left empty (or holding only spaces).
     pure public function field-required() -> string {

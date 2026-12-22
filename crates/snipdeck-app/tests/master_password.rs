@@ -975,6 +975,62 @@ fn typing_in_the_fill_form_of_a_sensitive_template_counts_as_activity() {
 }
 
 #[test]
+fn last_answers_are_never_kept_from_a_sensitive_template_and_a_lock_forgets_them() {
+    let mut r = with_password();
+    let make = |r: &mut Rig, title: &str, sensitive: bool| {
+        r.ctl.open_new_item(Origin::Main);
+        let v = r.ctl.item_editor_view().expect("editor");
+        r.ctl.item_editor_save(&EditorInput {
+            kind: snipdeck_core::ItemKind::Template,
+            sensitive,
+            title: title.into(),
+            // The editor stops at a second item with the same content.
+            content: format!("{title}: dear {{field:Name}}"),
+            ..v.fields
+        });
+        let items = r.ctl.store().all_items().expect("items");
+        items.into_iter().find(|i| i.title == title).expect("it").id
+    };
+    let (secret, open) = (
+        make(&mut r, "Secret letter", true),
+        make(&mut r, "Letter", false),
+    );
+    let offered = |r: &mut Rig, id| {
+        r.ctl.use_item(id, UseMode::Copy);
+        let offered = r.ctl.side_view().fill.expect("the form").last_answers;
+        r.ctl.cancel_fill();
+        offered
+    };
+    let answer = |r: &mut Rig, id, name: &str| {
+        r.ctl.use_item(id, UseMode::Copy);
+        let submission = r.ctl.take_fill(&[name.to_owned()]).expect("answered");
+        let _ = r.ctl.run_fill(submission);
+    };
+    answer(&mut r, secret, "Ada");
+    assert_eq!(offered(&mut r, open), [], "a sensitive answer stays put");
+    answer(&mut r, open, "Bob");
+    assert_eq!(offered(&mut r, open), [(0, "Bob".to_owned())]);
+    // The template became sensitive: its answers are no longer offered, there or anywhere.
+    let plain = make(&mut r, "Note", false);
+    assert_eq!(offered(&mut r, plain), [(0, "Bob".to_owned())]);
+    r.ctl.open_item_editor(open);
+    let v = r.ctl.item_editor_view().expect("editor");
+    r.ctl.item_editor_save(&EditorInput {
+        sensitive: true,
+        ..v.fields
+    });
+    assert_eq!(offered(&mut r, plain), []);
+    // A form that stays open over a lock keeps nothing of what was typed before it.
+    r.ctl.use_item(plain, UseMode::Copy);
+    r.ctl.lock_now();
+    let _ = r.ctl.take_fill(&["Eve".to_owned()]).expect("still open");
+    assert_eq!(offered(&mut r, plain), []);
+    answer(&mut r, plain, "Bob");
+    r.ctl.lock_now();
+    assert_eq!(offered(&mut r, plain), [], "the lock forgot it");
+}
+
+#[test]
 fn the_library_locks_after_the_idle_time_and_asks_again() {
     let mut r = with_password();
     assert_eq!(r.ctl.idle_lock_wait(), Some(IDLE_LOCK));
@@ -1340,7 +1396,7 @@ fn a_key_record_that_cannot_be_read_is_not_offered_a_password() {
     let r = with_password();
     r.provider.fail_unwraps_after(Some(0));
     let mut r = r.restart();
-    assert_eq!(r.toast(), Some(ToastMessage::KeyUnavailable));
+    assert_eq!(r.toast(), Some(ToastMessage::LibraryKeyNotOpened));
     assert_eq!(r.ctl.master_password_state(), MasterState::KeyUnavailable);
     assert_eq!(
         r.ctl.set_master_password(password(), password()),
@@ -1471,7 +1527,16 @@ fn a_backup_restores_into_a_fresh_library_with_the_password_and_not_without() {
     assert!(!fresh.restore_backup(&file), "not before the password");
     assert_eq!(
         fresh.view().toast.map(|t| t.message),
-        Some(ToastMessage::BackupNeedsPassword)
+        Some(ToastMessage::BackupNeedsPassword {
+            count: r
+                .ctl
+                .store()
+                .all_items()
+                .expect("items")
+                .iter()
+                .filter(|i| i.sensitive)
+                .count()
+        })
     );
     assert!(fresh.unlock_prompt_open(), "asks for the backup's password");
     assert_eq!(vault_code(&fresh), None);
@@ -1534,7 +1599,8 @@ fn a_backup_whose_password_is_forgotten_still_restores_the_rest() {
     assert!(!fresh.store().key_ring_exists().expect("read"));
     assert!(matches!(
         fresh.view().toast.map(|t| t.message),
-        Some(ToastMessage::BackupRestored { items, locked, .. }) if items > 0 && locked == sensitive
+        Some(ToastMessage::BackupRestored { items, left_out: Some(left), .. })
+            if items > 0 && left.count == sensitive
     ));
 
     assert!(!fresh.restore_backup(&file), "the next restore asks again");
@@ -1660,30 +1726,6 @@ fn a_library_with_its_own_key_restores_a_backup_of_the_same_account() {
 
     assert!(own.restore_backup(&file));
     assert_eq!(vault_code(&own).as_deref(), Some(SECRET));
-}
-
-/// Review of #228, the open follow-up pinned: a library with a key ring of its own restores a
-/// backup whose record is sealed with a master password without asking for it. The rest comes
-/// in, the backup's sensitive items are left out, and the library's own key ring is untouched.
-#[test]
-fn a_library_with_its_own_key_leaves_out_the_sensitive_items_of_a_password_backup() {
-    let mut r = with_password();
-    assert!(r.ctl.backup_now(r.data.path()));
-    let file = backup_files(r.data.path()).remove(0).0;
-    let data = tempfile::tempdir().expect("dir");
-    let mut own = start(&r.provider, data.path(), &r.clock);
-    let record = own.store().key_record().expect("read").expect("own key");
-    let items = own.store().all_items().expect("items").len();
-
-    assert!(own.restore_backup(&file), "the rest is restored");
-    assert!(!own.unlock_prompt_open(), "not asked (follow-up)");
-    assert_eq!(vault_code(&own), None);
-    assert!(own.store().all_items().expect("items").len() >= items);
-    let after = own.store().key_record().expect("read").expect("own key");
-    assert_eq!(after.as_bytes(), record.as_bytes());
-    assert!(own.store().key_history().expect("read").is_none());
-    assert_eq!(own.master_password_state(), MasterState::NotSet);
-    assert!(!own.library_locked());
 }
 
 /// Audit A2-1: a backup made before the password was changed still gives its sensitive items
@@ -1970,6 +2012,9 @@ fn a_password_step_is_refused_while_a_rebuild_is_salvaging() {
         .change_master_password(password(), second, second)
         .expect("changed once the rebuild is over");
 }
+
+#[path = "master_password/backup_key.rs"]
+mod backup_key;
 
 mod hello {
     use std::sync::Arc;
@@ -2864,4 +2909,26 @@ fn only_a_failed_re_seal_says_to_clear_recent() {
         Err(MasterProblem::ReSealFailed)
     );
     assert_eq!(r.ctl.master_password_state(), MasterState::Set);
+}
+
+/// Setting a password over a key that is already there re-seals the library too.
+#[test]
+fn a_failed_re_seal_while_setting_a_password_is_named_as_one() {
+    let mut r = rig();
+    rusqlite::Connection::open(r.data.path().join("snipdeck.db"))
+        .expect("database")
+        .execute_batch(
+            "CREATE TRIGGER stop BEFORE UPDATE ON key_ring BEGIN SELECT RAISE(ABORT, 'no'); END",
+        )
+        .expect("trigger");
+    let job = r
+        .ctl
+        .begin_set_master_password(password(), password())
+        .expect("checked");
+    assert_eq!(job.op(), MasterOp::Set { exists: true });
+    assert_eq!(
+        r.ctl.finish_master(run_elsewhere(job)),
+        Err(MasterProblem::ReSealFailed)
+    );
+    assert_eq!(r.ctl.master_password_state(), MasterState::NotSet);
 }

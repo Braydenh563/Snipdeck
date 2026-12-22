@@ -318,3 +318,79 @@ fn a_group_name_over_the_limit_says_so_and_keeps_the_old_name() {
         Some(ToastMessage::NameTooLong { max: 100 })
     );
 }
+
+/// Whether the toast on screen still offers Undo.
+fn offers_undo(w: &mut World) -> bool {
+    w.ctl.main_screen().toast.expect("the move's toast").undo
+}
+
+#[test]
+fn ungrouping_the_parent_of_the_group_a_row_left_withdraws_the_move_s_undo() {
+    let mut w = open_replies();
+    nested(&mut w);
+    // One leaves Outer/Inner... Inner keeps Two, so Two goes first.
+    w.ctl.main_action(MainAction::Move, 3);
+    w.ctl.main_move_to(1);
+    w.ctl.main_action(MainAction::Move, 2);
+    w.ctl.main_move_to(1);
+    assert_eq!(
+        titles(&mut w),
+        ["Outer", "Three", "Greeting"],
+        "Inner is gone"
+    );
+    assert!(offers_undo(&mut w));
+    w.ctl.main_group_ungroup(0);
+    assert!(
+        !offers_undo(&mut w),
+        "Undo would make Outer again, around One alone"
+    );
+}
+
+#[test]
+fn ungrouping_the_group_a_row_was_moved_out_of_withdraws_the_move_s_undo() {
+    let mut w = open_replies();
+    w.ctl.main_select(0, SelectMode::Replace);
+    w.ctl.main_select(1, SelectMode::Toggle);
+    w.ctl.main_group_marked(0);
+    w.ctl.main_group_rename(0, "G");
+    w.ctl.main_action(MainAction::Move, 1);
+    w.ctl.main_move_to(1);
+    assert!(offers_undo(&mut w));
+    w.ctl.main_group_ungroup(0);
+    assert!(!offers_undo(&mut w), "G would come back holding One alone");
+}
+
+#[test]
+fn a_row_dropped_on_a_list_can_still_be_undone_after_its_group_is_ungrouped() {
+    let mut w = open_replies();
+    w.ctl.main_select(0, SelectMode::Replace);
+    w.ctl.main_select(1, SelectMode::Toggle);
+    w.ctl.main_group_marked(0);
+    w.ctl.main_group_rename(0, "G");
+    w.ctl.main_select(1, SelectMode::Replace);
+    w.ctl.main_drop_on_list(1, 1);
+    assert_eq!(titles(&mut w), ["G", "Two", "Three", "Greeting"]);
+    w.ctl.main_group_ungroup(0);
+    assert!(offers_undo(&mut w));
+    w.ctl.toast_action();
+    assert_eq!(titles(&mut w), ["One", "Two", "Three", "Greeting"]);
+    assert_eq!(
+        depths(&mut w),
+        [0, 0, 0, 0],
+        "back in its place, in no group"
+    );
+}
+
+#[test]
+fn ungrouping_around_the_group_a_row_left_keeps_the_move_s_undo() {
+    let mut w = open_replies();
+    nested(&mut w);
+    // One leaves Inner, which keeps Two.
+    w.ctl.main_action(MainAction::Move, 2);
+    w.ctl.main_move_to(1);
+    w.ctl.main_group_ungroup(0);
+    assert!(offers_undo(&mut w), "Inner is still there to take One back");
+    w.ctl.toast_action();
+    assert_eq!(titles(&mut w), ["Inner", "One", "Two", "Three", "Greeting"]);
+    assert_eq!(depths(&mut w), [0, 1, 1, 0, 0], "and Outer stays ungrouped");
+}

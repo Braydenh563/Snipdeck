@@ -20,6 +20,7 @@ import { HotkeyRecorder } from "components/hotkey_recorder.slint";
 import { HotkeyHealthLine } from "components/hotkey_health.slint";
 import { Dialog } from "components/dialog.slint";
 import { ImportTexts } from "import_texts.slint";
+import { LeftOutTexts } from "left_out_texts.slint";
 import { MasterPasswordForm, MasterMode, MasterProblem } from "master_password.slint";
 import { OverlayScrollbar } from "components/scrollbar.slint";
 import { FormField, FormScroll, FormSection, SectionHelp, SettingRow, SettingsFilter, HelpReveal, Segmented, SelectField, NumberStepper } from "components/form.slint";
@@ -470,6 +471,12 @@ export component SettingsPage inherits Window {
     // What will not be imported, already worded, and how many more there were.
     in property <[string]> import-warnings;
     in property <int> import-warnings-more: 0;
+    // A restore: how many sensitive items of the backup no key opens yet, and why (`LeftOutTexts`). Restore stays
+    // open where going on changes that: 0 asks for the backup's password, 1 goes on once without it and asks again
+    // the time after, 6 asks to unlock the library.
+    in property <int> import-left-out: 0;
+    in property <int> import-left-out-why: 0;
+    property <bool> import-left-out-open: root.import-left-out > 0 && (root.import-left-out-why <= 1 || root.import-left-out-why == 6);
     // What is typed in the erase confirmation, and its key switch.
     in-out property <string> erase-text;
     in-out property <bool> forget-key: false;
@@ -696,8 +703,18 @@ export component SettingsPage inherits Window {
         } else if (action == 1) {
             root.export-requested();
         } else {
+            root.finish-typing();
             root.backup-now-requested();
         }
+    }
+
+    // Rises with each "Reset" of the Privacy section: digits still waiting in its numbers are dropped.
+    property <int> recent-resets;
+
+    // The host calls this before the page closes: a number still being typed is finished, as when
+    // the focus leaves its field.
+    public function finish-typing() {
+        scope.focus();
     }
 
     // The host calls this when the page closes or opens, so a half-asked "Clear recent history"
@@ -1465,7 +1482,10 @@ export component SettingsPage inherits Window {
                     title: @tr("Privacy");
                     index: 4;
                     resettable: true;
-                    reset-requested => { root.section-reset-requested(4); }
+                    reset-requested => {
+                        root.recent-resets += 1;
+                        root.section-reset-requested(4);
+                    }
                     gap: Space.s6;
                     search-text: root.keys-4;
                     located(y) => { page.scroll-to(y - body.absolute-position.y); }
@@ -1531,6 +1551,8 @@ export component SettingsPage inherits Window {
                                 min: 10;
                                 max: 1000;
                                 step: 10;
+                                drop-seq: root.recent-resets;
+                                apply-when-finished: true;
                                 value: root.recent-max-entries;
                                 stepped(v) => { root.recent-max-entries-chosen(v); }
                                 changed has-focus => {
@@ -1549,6 +1571,8 @@ export component SettingsPage inherits Window {
                                 min: 1;
                                 max: 30;
                                 step: 1;
+                                drop-seq: root.recent-resets;
+                                apply-when-finished: true;
                                 value: root.recent-max-days;
                                 stepped(v) => { root.recent-max-days-chosen(v); }
                                 changed has-focus => {
@@ -1776,8 +1800,8 @@ export component SettingsPage inherits Window {
                         PrivacyNote { text: @tr("Your library lives in one folder (by default %LOCALAPPDATA%\\Snipdeck, or the folder you chose): snipdeck.db (boards, lists, items, tags and the Trash), blobs (images, files and long text), settings.json, backups (as many as you choose to keep) and logs."); }
                         PrivacyNote { text: @tr("Logs are written when Snipdeck crashes, or when you turn on diagnostics yourself. They hold no item content and are never sent anywhere."); }
                         PrivacyNote { text: @tr("Snipdeck never connects to the internet: every icon and font it shows is packaged with it."); }
-                        PrivacyNote { text: @tr("Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on) and the clipboard when you use an item."); }
-                        PrivacyNote { text: @tr("To remove everything, use Erase library under Backups and your data, then delete the folder."); }
+                        PrivacyNote { text: @tr("Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on), the clipboard when you use an item, and, when you paste a File item, copies of its files in %TEMP%\\Snipdeck or %USERPROFILE%\\Snipdeck paste files, removed by a later paste, a cleared clipboard or the next start."); }
+                        PrivacyNote { text: @tr("To remove everything, use Erase library under Backups and your data, then delete that folder and, if it is still there, the folder of pasted files."); }
                     }
                 }
 
@@ -1898,7 +1922,7 @@ export component SettingsPage inherits Window {
                         SettingRow {
                             title: @tr("Daily backups to keep");
                             description: @tr("Weekly and monthly copies are kept as well.");
-                            NumberStepper {
+                            keep-daily := NumberStepper {
                                 label: @tr("Daily backups to keep");
                                 decrease-label: @tr("Keep fewer backups");
                                 increase-label: @tr("Keep more backups");
@@ -1906,6 +1930,7 @@ export component SettingsPage inherits Window {
                                 max: root.backups-keep-max;
                                 step: 1;
                                 single-steps: true;
+                                apply-when-finished: true;
                                 value: root.backups-keep;
                                 stepped(v) => { root.backups-keep-chosen(v); }
                                 changed has-focus => {
@@ -1923,6 +1948,7 @@ export component SettingsPage inherits Window {
                                 min: root.trash-days-min;
                                 max: root.trash-days-max;
                                 step: 1;
+                                apply-when-finished: true;
                                 value: root.trash-days;
                                 stepped(v) => { root.trash-days-chosen(v); }
                                 changed has-focus => {
@@ -2105,7 +2131,11 @@ export component SettingsPage inherits Window {
                                 enabled: root.has-data-folder && (!root.backup-busy || root.backup-busy-op == 1);
                                 loading: root.backup-busy && root.backup-busy-op == 1;
                                 focus-request: root.anchor-seq;
-                                clicked => { root.backup-now-requested(); }
+                                clicked => {
+                                    // The backup prunes: a number still being typed counts first.
+                                    if (keep-daily.has-focus) { root.finish-typing(); }
+                                    root.backup-now-requested();
+                                }
                                 changed has-focus => {
                                     if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
                                 }
@@ -2229,6 +2259,8 @@ export component SettingsPage inherits Window {
                                 font-size: Type.base;
                                 font-weight: Type.semibold;
                                 wrap: word-wrap;
+                                // Every wrapped line here says its height outright, as in the erase question below.
+                                min-height: self.preferred-height;
                                 accessible-role: none;
                             }
                             if root.import-problem != "": Text {
@@ -2237,6 +2269,7 @@ export component SettingsPage inherits Window {
                                 font-family: Fonts.sans;
                                 font-size: Type.base;
                                 wrap: word-wrap;
+                                min-height: self.preferred-height;
                                 accessible-role: text;
                                 accessible-label: root.import-problem;
                             }
@@ -2246,6 +2279,7 @@ export component SettingsPage inherits Window {
                                 font-family: Fonts.sans;
                                 font-size: Type.base;
                                 wrap: word-wrap;
+                                min-height: self.preferred-height;
                                 accessible-role: text;
                                 accessible-label: self.text;
                             }
@@ -2255,6 +2289,7 @@ export component SettingsPage inherits Window {
                                 font-family: Fonts.sans;
                                 font-size: Type.sm;
                                 wrap: word-wrap;
+                                min-height: self.preferred-height;
                                 accessible-role: text;
                                 accessible-label: self.text;
                             }
@@ -2264,6 +2299,7 @@ export component SettingsPage inherits Window {
                                 font-family: Fonts.sans;
                                 font-size: Type.sm;
                                 wrap: word-wrap;
+                                min-height: self.preferred-height;
                                 accessible-role: text;
                                 accessible-label: self.text;
                             }
@@ -2273,6 +2309,7 @@ export component SettingsPage inherits Window {
                                 font-family: Fonts.sans;
                                 font-size: Type.sm;
                                 wrap: word-wrap;
+                                min-height: self.preferred-height;
                                 accessible-role: text;
                                 accessible-label: self.text;
                             }
@@ -2282,6 +2319,7 @@ export component SettingsPage inherits Window {
                                 font-family: Fonts.sans;
                                 font-size: Type.sm;
                                 wrap: word-wrap;
+                                min-height: self.preferred-height;
                                 accessible-role: text;
                                 accessible-label: self.text;
                             }
@@ -2293,6 +2331,7 @@ export component SettingsPage inherits Window {
                                 font-family: Fonts.sans;
                                 font-size: Type.sm;
                                 wrap: word-wrap;
+                                min-height: self.preferred-height;
                                 accessible-role: text;
                                 accessible-label: self.text;
                             }
@@ -2314,13 +2353,24 @@ export component SettingsPage inherits Window {
                                     }
                                 }
                             }
-                            if root.import-problem == "" && root.import-items == 0 && root.import-boards == 0: Text {
+                            if root.import-problem == "" && root.import-left-out > 0: Text {
+                                text: LeftOutTexts.will-be-left-out(root.import-left-out, root.import-left-out-why);
+                                color: Theme.text-primary;
+                                font-family: Fonts.sans;
+                                font-size: Type.base;
+                                wrap: word-wrap;
+                                min-height: self.preferred-height;
+                                accessible-role: text;
+                                accessible-label: self.text;
+                            }
+                            if root.import-problem == "" && root.import-items == 0 && root.import-boards == 0 && root.import-left-out == 0: Text {
                                 // A restore says so in its own words: the toast after it says the same.
                                 text: root.import-restore ? @tr("Nothing to restore: your library already has everything in that backup") : @tr("Nothing new to import");
                                 color: Theme.text-secondary;
                                 font-family: Fonts.sans;
                                 font-size: Type.base;
                                 wrap: word-wrap;
+                                min-height: self.preferred-height;
                                 accessible-role: text;
                                 accessible-label: self.text;
                             }
@@ -2342,6 +2392,7 @@ export component SettingsPage inherits Window {
                                     font-family: Fonts.sans;
                                     font-size: Type.sm;
                                     wrap: word-wrap;
+                                    min-height: self.preferred-height;
                                     accessible-role: text;
                                     accessible-label: line;
                                 }
@@ -2366,7 +2417,7 @@ export component SettingsPage inherits Window {
                                 if root.import-problem == "": Button {
                                     text: root.import-confirm-label;
                                     variant: ButtonVariant.primary;
-                                    enabled: root.import-items > 0 || root.import-boards > 0;
+                                    enabled: root.import-items > 0 || root.import-boards > 0 || root.import-left-out-open;
                                     clicked => { root.import-confirmed(); }
                                     changed has-focus => {
                                         if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }

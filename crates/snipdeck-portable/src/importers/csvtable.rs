@@ -251,6 +251,7 @@ pub(crate) fn cell(row: &[String], index: Option<usize>) -> Option<&str> {
 }
 
 use snipdeck_core::Timestamp;
+use snipdeck_core::TriggerOptions;
 use std::path::Path;
 
 use crate::decoded::Decoded;
@@ -345,7 +346,7 @@ pub(crate) fn decode_csv(
             group: cell(&row, columns.group).map(|g| (spec.group)(g)),
             name,
             abbreviations: abbreviation.into_iter().collect(),
-            typed: true,
+            fires: Some(TriggerOptions::default()),
             body: (spec.convert)(content, &shown, &mut report),
         });
     }

@@ -57,6 +57,11 @@ where
                     }
                 });
                 self.library_changed();
+                if let Some(id) = slot.made.filter(|_| slot.learned) {
+                    // The items it was made from give up the selection, so the next key uses it.
+                    self.main_fresh();
+                    self.main.select_item(id);
+                }
             }
             Err(()) => self.item_editor = Some(slot),
         }
@@ -237,6 +242,7 @@ where
                     Ok(())
                 });
                 if done.is_ok() {
+                    slot.made = Some(item.id);
                     recorded = Some((
                         Action::Add,
                         vec![Change::Create(vec![Trashable::Item(item.id)])],
@@ -416,7 +422,7 @@ where
     /// Makes the library key usable: nothing to do when it is open; opens it when it exists;
     /// makes it, with no master password, when `create` and it does not exist (the first
     /// sensitive item; the user is not asked).
-    pub(in super::super) fn ensure_key(&mut self, create: bool) -> snipdeck_store::Result<()> {
+    pub(in crate::controller) fn ensure_key(&mut self, create: bool) -> snipdeck_store::Result<()> {
         if self.store.is_unlocked() {
             return Ok(());
         }

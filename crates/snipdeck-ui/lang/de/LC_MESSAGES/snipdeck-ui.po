@@ -223,6 +223,9 @@ msgstr "Textbaustein hinzufügen"
 msgid "Add list"
 msgstr "Liste hinzufügen"
 
+msgid "Add question"
+msgstr "Frage hinzufügen"
+
 msgid "Add selected item to paste stack"
 msgstr "Ausgewählten Textbaustein zum Einfügestapel hinzufügen"
 
@@ -315,6 +318,11 @@ msgstr "Auch die Textbausteine löschen"
 msgid "Also forget the encryption key"
 msgstr "Auch den Verschlüsselungsschlüssel vergessen"
 
+msgid "Also in {n} other place"
+msgid_plural "Also in {n} other places"
+msgstr[0] "Auch an {n} weiteren Stelle"
+msgstr[1] "Auch an {n} weiteren Stellen"
+
 msgid "Also keep what I copy?"
 msgstr "Auch Kopiertes behalten?"
 
@@ -351,6 +359,9 @@ msgstr "Eine Antwort noch einmal, mit einer Umwandlung"
 msgid "An item is open in the editor, so the pasted text was not added. Close it, then paste again."
 msgstr "Im Editor ist ein Textbaustein geöffnet, daher wurde der eingefügte Text nicht hinzugefügt. Schließe ihn und füge erneut ein."
 
+msgid "An item is open in the editor. Close it, then make the template again."
+msgstr "Im Editor ist ein Textbaustein geöffnet. Schließe ihn und erstelle die Vorlage dann noch einmal."
+
 msgid "Analogous"
 msgstr "Analog"
 
@@ -373,7 +384,7 @@ msgid "Another item already uses this trigger."
 msgstr "Ein anderer Textbaustein verwendet dieses Kürzel bereits."
 
 msgid "Another job on your library is still running. Try again when it has finished."
-msgstr "in anderer Vorgang an deiner Bibliothek läuft noch. Versuche es erneut, wenn er beendet ist."
+msgstr "Ein anderer Vorgang an deiner Bibliothek läuft noch. Versuche es erneut, wenn er beendet ist."
 
 msgid "Another list on this board already has this name."
 msgstr "Eine andere Liste dieses Boards hat schon diesen Namen."
@@ -383,6 +394,9 @@ msgstr "Ein anderes Programm verwendet {} bereits."
 
 msgid "Another program is using your Snipdeck library, so Snipdeck can’t open it. Close any other Snipdeck and any program that has the folder open, then start Snipdeck again."
 msgstr "Ein anderes Programm verwendet deine Snipdeck-Bibliothek, deshalb kann Snipdeck sie nicht öffnen. Schließe jedes andere Snipdeck und jedes Programm, das den Ordner geöffnet hat, und starte Snipdeck dann erneut."
+
+msgid "Another question already has this name. Choose a different one."
+msgstr "Eine andere Frage hat diesen Namen schon. Wähle einen anderen."
 
 msgid "Anywhere in Windows"
 msgstr "Überall in Windows"
@@ -410,6 +424,12 @@ msgstr "Pfeiltasten ändern die Fenstergröße"
 
 msgid "As soon as it is typed"
 msgstr "Sobald es getippt ist"
+
+msgid "Ask each time…"
+msgstr "Jedes Mal fragen…"
+
+msgid "Ask for “{}” each time you use this item"
+msgstr "Bei jeder Verwendung dieses Textbausteins nach „{}“ fragen"
 
 msgid "Asks for a date, today if left empty"
 msgstr "Fragt nach einem Datum, heute wenn leer"
@@ -487,6 +507,9 @@ msgstr "Vor einer Auswahloption steht es für die Option, mit der es beginnt. Ei
 
 msgid "Below"
 msgstr "Unten"
+
+msgid "Blank"
+msgstr "Lücke"
 
 msgid "Blue"
 msgstr "Blau"
@@ -653,8 +676,8 @@ msgstr "Wähle bequeme Zeilen, kompakte Zeilen oder Kacheln."
 msgid "Choose folder…"
 msgstr "Ordner wählen …"
 
-msgid "Choose one to add it where the cursor is. It is filled in when you use the item."
-msgstr "Wähle einen aus, um ihn an der Cursorposition einzufügen. Beim Verwenden des Textbausteins wird er ausgefüllt."
+msgid "Choose one to add it at the cursor, or select text first to turn it into one."
+msgstr "Wähle einen, um ihn am Cursor einzufügen, oder markiere zuerst Text, um ihn umzuwandeln."
 
 msgid "Choose tags"
 msgstr "Schlagwörter wählen"
@@ -1233,6 +1256,9 @@ msgstr "Dunkel"
 msgid "Data folder"
 msgstr "Datenordner"
 
+msgid "Date"
+msgstr "Datum"
+
 msgid "Date and time format"
 msgstr "Datums- und Zeitformat"
 
@@ -1511,6 +1537,9 @@ msgstr "Enter erstellt „{}“ in {}"
 msgid "Enter keeps the name, Esc keeps the default"
 msgstr "Enter übernimmt den Namen, Esc behält den Standardnamen"
 
+msgid "Enter the master password you had when this backup was made. Without it, its sensitive items can’t be restored."
+msgstr "Gib das Hauptpasswort ein, das du beim Erstellen dieser Sicherung hattest. Ohne es lassen sich ihre vertraulichen Textbausteine nicht wiederherstellen."
+
 msgid "Enter your master password to use the sensitive items in your library. Your other items are always available."
 msgstr "Gib dein Hauptpasswort ein, um die vertraulichen Textbausteine in deiner Bibliothek zu verwenden. Deine übrigen Textbausteine sind immer verfügbar."
 
@@ -1727,6 +1756,9 @@ msgstr "Formatiert (behält die Schrift der App): echte Formatierung für Word, 
 msgid "Fraktur"
 msgstr "Frakturschrift"
 
+msgid "From an earlier form. Fills in only what you have not answered yet."
+msgstr "Aus einem früheren Formular. Füllt nur aus, was du noch nicht beantwortet hast."
+
 msgid "From another library"
 msgstr "Aus einer anderen Bibliothek"
 
@@ -1756,6 +1788,9 @@ msgstr "Gib dem Board einen Namen."
 
 msgid "Give the list a name."
 msgstr "Gib der Liste einen Namen."
+
+msgid "Give the question a name."
+msgstr "Gib der Frage einen Namen."
 
 msgid "Gives the Panel a taskbar button and an Alt+Tab entry while it is on screen. Pasting still goes to the app you were in before. Off keeps it out of both; the tray icon and the Panel shortcut still bring it back."
 msgstr "Gibt dem Panel eine Schaltfläche in der Taskleiste und einen Alt+Tab-Eintrag, solange es sichtbar ist. Eingefügt wird weiterhin in die App, in der du vorher warst. Ausgeschaltet bleibt es aus beiden heraus; das Tray-Symbol und das Panel-Kürzel holen es trotzdem zurück."
@@ -1960,6 +1995,9 @@ msgstr "Symbole"
 
 msgid "Icons can’t be added to a list yet"
 msgstr "Symbole können noch nicht zu einer Liste hinzugefügt werden"
+
+msgid "If you can, restore this backup in the Windows account that made it."
+msgstr "Stelle diese Sicherung nach Möglichkeit in dem Windows-Konto wieder her, in dem sie erstellt wurde."
 
 msgid "If you forget this password, your sensitive items can never be opened again. Snipdeck cannot reset it and keeps no recovery key. Your other items are not affected."
 msgstr "Wenn du dieses Passwort vergisst, lassen sich deine vertraulichen Textbausteine nie wieder öffnen. Snipdeck kann es nicht zurücksetzen und bewahrt keinen Wiederherstellungsschlüssel auf. Deine übrigen Textbausteine sind nicht betroffen."
@@ -2301,6 +2339,9 @@ msgstr "Ausgeschrieben: {}"
 msgid "Lowest: {}"
 msgstr "Mindestwert: {}"
 
+msgid "Made from the items you selected, which stay as they are. Each part in curly brackets is a place where they differ."
+msgstr "Aus den ausgewählten Textbausteinen erstellt, die unverändert bleiben. Jeder Teil in geschweiften Klammern ist eine Stelle, an der sie sich unterscheiden."
+
 msgid "Main list"
 msgstr "Hauptliste"
 
@@ -2315,6 +2356,9 @@ msgstr "Dichte der Hauptlisten: Kompakt"
 
 msgid "Main window"
 msgstr "Hauptfenster"
+
+msgid "Make a template from these…"
+msgstr "Vorlage aus diesen erstellen…"
 
 msgid "Make current"
 msgstr "Als aktuell setzen"
@@ -2589,6 +2633,12 @@ msgstr "Name"
 msgid "Name for the new tag"
 msgstr "Name des neuen Schlagworts"
 
+msgid "Name of the question"
+msgstr "Name der Frage"
+
+msgid "Name of the question, such as Customer"
+msgstr "Name der Frage, etwa Kunde"
+
 msgid "Names can have at most {} characters"
 msgstr "Namen dürfen höchstens {} Zeichen haben"
 
@@ -2736,6 +2786,9 @@ msgstr "Kein Textbaustein ist als vertraulich markiert."
 msgid "No item uses this tag."
 msgstr "Kein Textbaustein verwendet dieses Schlagwort."
 
+msgid "No items were restored"
+msgstr "Es wurden keine Textbausteine wiederhergestellt"
+
 msgid "No items with this tag"
 msgstr "Keine Textbausteine mit diesem Schlagwort"
 
@@ -2837,6 +2890,9 @@ msgid_plural "Nothing is kept unless you say Yes, and you can change this any ti
 msgstr[0] "Ohne dein Ja wird nichts gespeichert, und du kannst das jederzeit in den Einstellungen ändern. „Zuletzt verwendet“ speichert den Text, den du kopierst, nur auf diesem Computer, für die letzten {} Kopien oder {} Tag, je nachdem, was zuerst eintritt. Passwörter aus Passwortmanagern und vertrauliche Textbausteine werden nie gespeichert."
 msgstr[1] "Ohne dein Ja wird nichts gespeichert, und du kannst das jederzeit in den Einstellungen ändern. „Zuletzt verwendet“ speichert den Text, den du kopierst, nur auf diesem Computer, für die letzten {} Kopien oder {} Tage, je nachdem, was zuerst eintritt. Passwörter aus Passwortmanagern und vertrauliche Textbausteine werden nie gespeichert."
 
+msgid "Nothing left to fill in"
+msgstr "Nichts mehr auszufüllen"
+
 msgid "Nothing matches the filter"
 msgstr "Nichts passt zum Filter"
 
@@ -2893,6 +2949,9 @@ msgstr "Nichts wurde eingefügt: Ein anderes Fenster kam in den Vordergrund. Geh
 
 msgid "Nothing was removed."
 msgstr "Es wurde nichts gelöscht."
+
+msgid "Nothing was restored. Restore or rebuild again to go on without the sensitive items."
+msgstr "Es wurde nichts wiederhergestellt. Starte die Wiederherstellung oder den Neuaufbau erneut, um ohne die vertraulichen Textbausteine fortzufahren."
 
 msgid "Nothing with this tag matches “{}”."
 msgstr "Nichts mit diesem Tag passt zu “{}”."
@@ -3083,8 +3142,8 @@ msgstr "Orange"
 msgid "Other colour"
 msgstr "Andere Farbe"
 
-msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on) and the clipboard when you use an item."
-msgstr "Außerhalb dieses Ordners schreibt Snipdeck nur den Windows-Autostart (wenn du ihn einschaltest), die Befehle im Explorer-Kontextmenü (wenn du sie eingeschaltet lässt) und die Zwischenablage, wenn du einen Textbaustein verwendest."
+msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on), the clipboard when you use an item, and, when you paste a File item, copies of its files in %TEMP%\\Snipdeck or %USERPROFILE%\\Snipdeck paste files, removed by a later paste, a cleared clipboard or the next start."
+msgstr "Außerhalb dieses Ordners schreibt Snipdeck nur den Autostart mit Windows (wenn du ihn einschaltest), die Befehle im Explorer-Kontextmenü (wenn du sie eingeschaltet lässt), die Zwischenablage, wenn du einen Textbaustein verwendest, und beim Einfügen eines Datei-Textbausteins Kopien seiner Dateien in %TEMP%\\Snipdeck oder %USERPROFILE%\\Snipdeck paste files; sie werden durch ein späteres Einfügen, eine geleerte Zwischenablage oder den nächsten Start entfernt."
 
 msgid "PNG ink: dark (click for theme colour)"
 msgstr "PNG-Farbe: dunkel (Klick für Themenfarbe)"
@@ -3156,6 +3215,9 @@ msgstr "Panelbreite"
 
 msgid "Part {} of {}"
 msgstr "Teil {} von {}"
+
+msgid "Password accepted. Restore or rebuild again to bring back the sensitive items."
+msgstr "Passwort akzeptiert. Starte die Wiederherstellung oder den Neuaufbau erneut, um die vertraulichen Textbausteine zurückzuholen."
 
 msgid "Paste"
 msgstr "Einfügen"
@@ -3715,6 +3777,9 @@ msgstr "Größe des Detailbereichs ändern"
 msgid "Restart"
 msgstr "Von vorn"
 
+msgid "Restart Windows, then try again."
+msgstr "Starte Windows neu und versuche es dann erneut."
+
 msgid "Restart paste stack"
 msgstr "Einfügestapel von vorn beginnen"
 
@@ -3726,6 +3791,9 @@ msgstr "Ausgewählten Textbaustein wiederherstellen"
 
 msgid "Restore the backup of {}"
 msgstr "Sicherung vom {} wiederherstellen"
+
+msgid "Restore this backup again to enter it."
+msgstr "Stelle diese Sicherung erneut wieder her, um es einzugeben."
 
 msgid "Restored board “{}”"
 msgstr "Board „{}“ wiederhergestellt"
@@ -4005,6 +4073,9 @@ msgstr "Tipps ansehen"
 msgid "Select"
 msgstr "Auswählen"
 
+msgid "Select a part of the text that changes, such as a name. Snipdeck asks for it when you use the item."
+msgstr "Markiere einen Teil des Textes, der sich ändert, etwa einen Namen. Snipdeck fragt danach, wenn du den Textbaustein verwendest."
+
 msgid "Select all"
 msgstr "Alles auswählen"
 
@@ -4020,17 +4091,26 @@ msgstr "Alle Textbausteine auswählen"
 msgid "Select items"
 msgstr "Textbausteine auswählen"
 
+msgid "Select only text, code or link items. Pictures, files and templates can’t be used."
+msgstr "Wähle nur Textbausteine der Art Text, Code oder Link aus. Bilder, Dateien und Vorlagen gehen nicht."
+
 msgid "Select or unselect the row"
 msgstr "Zeile auswählen oder abwählen"
 
 msgid "Select part of it, then click a style to rewrite that part."
 msgstr "Teil markieren, dann auf einen Stil klicken, um ihn umzuschreiben."
 
+msgid "Select plain text only, not part of a placeholder."
+msgstr "Markiere nur normalen Text, keinen Teil eines Platzhalters."
+
 msgid "Select several items"
 msgstr "Mehrere Textbausteine auswählen"
 
 msgid "Select the items to group first"
 msgstr "Wähle zuerst die Textbausteine zum Gruppieren aus"
+
+msgid "Select the part of the text that changes, such as a name."
+msgstr "Markiere den Teil des Textes, der sich ändert, etwa einen Namen."
 
 msgid "Selected symbol"
 msgstr "Ausgewähltes Symbol"
@@ -4241,6 +4321,9 @@ msgstr "Snipdeck (Tastenkürzel pausiert)"
 msgid "Snipdeck always keeps the default board"
 msgstr "Snipdeck behält das Standard-Board immer"
 
+msgid "Snipdeck asks for “{0}” each time you use this item, and suggests “{1}”."
+msgstr "Snipdeck fragt bei jeder Verwendung dieses Textbausteins nach „{0}“ und schlägt „{1}“ vor."
+
 msgid "Snipdeck cannot write to its data folder: {}"
 msgstr "Snipdeck kann nicht in den Datenordner schreiben: {}"
 
@@ -4264,6 +4347,12 @@ msgstr "Snipdeck konnte das nicht öffnen. Prüfe, ob es noch vorhanden ist."
 
 msgid "Snipdeck couldn’t open the encryption key, so nothing was saved."
 msgstr "Snipdeck konnte den Verschlüsselungsschlüssel nicht öffnen, daher wurde nichts gespeichert."
+
+msgid "Snipdeck couldn’t open the key to your sensitive items, so they stay locked. Your other items work as usual."
+msgstr "Snipdeck konnte den Schlüssel zu deinen vertraulichen Textbausteinen nicht öffnen, daher bleiben sie gesperrt. Deine übrigen Textbausteine funktionieren wie gewohnt."
+
+msgid "Snipdeck couldn’t open the key to your sensitive items, so they would be left out. Nothing was done."
+msgstr "Snipdeck konnte den Schlüssel zu deinen vertraulichen Textbausteinen nicht öffnen, daher würden sie fehlen. Es wurde nichts ausgeführt."
 
 msgid "Snipdeck couldn’t open your library"
 msgstr "Snipdeck konnte deine Bibliothek nicht öffnen"
@@ -4615,6 +4704,9 @@ msgstr "Diese Datei ist größer als {} MB, das Maximum für einen Textbaustein.
 msgid "That is too many files to add at once"
 msgstr "Das sind zu viele Dateien auf einmal"
 
+msgid "That is too much text to compare. Select fewer or shorter items."
+msgstr "Das ist zu viel Text zum Vergleichen. Wähle weniger oder kürzere Textbausteine aus."
+
 msgid "That isn’t a Beeftext export."
 msgstr "Das ist kein Beeftext-Export."
 
@@ -4675,6 +4767,9 @@ msgstr "Der Papierkorb ist leer"
 msgid "The Windows clipboard history has no text in it yet. Copy some text, then try again."
 msgstr "Der Zwischenablageverlauf enthält noch keinen Text. Kopiere etwas Text und versuche es dann erneut."
 
+msgid "The attachments take {} MB; a backup holds at most {} MB in all. Past that, backups stop. Delete the largest pictures and files you no longer need."
+msgstr "Die Anhänge belegen {} MB; eine Sicherung fasst insgesamt höchstens {} MB. Darüber hinaus gibt es keine Sicherungen mehr. Lösche die größten Bilder und Dateien, die du nicht mehr brauchst."
+
 msgid "The backups cannot be read: {}"
 msgstr "Die Sicherungen können nicht gelesen werden: {}"
 
@@ -4694,6 +4789,17 @@ msgstr "Die Zwischenablage vor dem letzten Kopieren (2 bis 25)"
 
 msgid "The colour pick timed out"
 msgstr "Die Farbauswahl hat das Zeitlimit überschritten"
+
+msgid "The current version of {} sensitive item was not in the backup."
+msgid_plural "The current versions of {} sensitive items were not in the backup."
+msgstr[0] "Die aktuelle Fassung von {} vertraulichem Textbaustein war nicht in der Sicherung."
+msgstr[1] "Die aktuellen Fassungen von {} vertraulichen Textbausteinen waren nicht in der Sicherung."
+
+msgid "The data folder is in a folder {} syncs. A sync client or a share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups in the synced folder instead."
+msgstr "Der Datenordner liegt in einem Ordner, den {} synchronisiert. Ein Synchronisierungsprogramm oder eine Netzwerkfreigabe kann die Bibliothek halb kopieren oder auf zwei Computern gleichzeitig öffnen, was sie beschädigen kann. Lass die Bibliothek auf einem lokalen Datenträger und lege stattdessen die Sicherungen in den synchronisierten Ordner."
+
+msgid "The data folder is in a network location. A sync client or a share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups in the synced folder instead."
+msgstr "Der Datenordner liegt an einem Netzwerkspeicherort. Ein Synchronisierungsprogramm oder eine Netzwerkfreigabe kann die Bibliothek halb kopieren oder auf zwei Computern gleichzeitig öffnen, was sie beschädigen kann. Lass die Bibliothek auf einem lokalen Datenträger und lege stattdessen die Sicherungen in den synchronisierten Ordner."
 
 msgid "The disk is full, so Snipdeck can’t open your library. Your library was left as it was. Free up some space, then start Snipdeck again."
 msgstr "Die Festplatte ist voll, deshalb kann Snipdeck deine Bibliothek nicht öffnen. Deine Bibliothek blieb unverändert. Schaffe etwas Platz und starte Snipdeck dann erneut."
@@ -4739,8 +4845,38 @@ msgstr "Der Schlüssel kann nicht geprüft werden: {}"
 msgid "The key opens the encrypted items in exports you saved earlier. If you forget it, those items can never be opened again."
 msgstr "Der Schlüssel öffnet die verschlüsselten Textbausteine in früher gespeicherten Exporten. Wenn du ihn vergisst, lassen sich diese Textbausteine nie wieder öffnen."
 
+msgid "The last trigger was not expanded: a Snipdeck window was in front."
+msgstr "Das letzte Kürzel wurde nicht erweitert: ein Snipdeck-Fenster war im Vordergrund."
+
+msgid "The last trigger was not expanded: another key was typed before it went out."
+msgstr "Das letzte Kürzel wurde nicht erweitert: vor dem Einfügen wurde eine weitere Taste gedrückt."
+
+msgid "The last trigger was not expanded: its item changed (now Sensitive, or the code was reassigned)."
+msgstr "Das letzte Kürzel wurde nicht erweitert: sein Textbaustein hat sich geändert (jetzt Vertraulich, oder der Code wurde neu vergeben)."
+
+msgid "The last trigger was not expanded: no text field had the focus."
+msgstr "Das letzte Kürzel wurde nicht erweitert: kein Textfeld hatte den Fokus."
+
+msgid "The last trigger was not expanded: the Picker or a fill form was open."
+msgstr "Das letzte Kürzel wurde nicht erweitert: die Schnellauswahl oder ein Ausfüllformular war geöffnet."
+
+msgid "The last trigger was not expanded: the field is a password box (or could not be checked in time)."
+msgstr "Das letzte Kürzel wurde nicht erweitert: das Feld ist ein Kennwortfeld (oder konnte nicht rechtzeitig geprüft werden)."
+
+msgid "The last trigger was not expanded: the focus moved to another window or field."
+msgstr "Das letzte Kürzel wurde nicht erweitert: der Fokus ist in ein anderes Fenster oder Feld gewechselt."
+
+msgid "The last trigger was not expanded: the program is on the \"never paste\" list."
+msgstr "Das letzte Kürzel wurde nicht erweitert: das Programm steht auf der Liste „nie einfügen“."
+
+msgid "The last trigger was not expanded: the program runs as administrator."
+msgstr "Das letzte Kürzel wurde nicht erweitert: das Programm läuft als Administrator."
+
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "Die Bibliothek konnte nicht entsperrt oder geändert werden. Nichts wurde geändert."
+
+msgid "The library holds {} items; a backup holds at most {}. Past that, backups stop. Delete what you no longer need or export a part and remove it."
+msgstr "Die Bibliothek enthält {} Textbausteine; eine Sicherung fasst höchstens {}. Darüber hinaus gibt es keine Sicherungen mehr. Lösche, was du nicht mehr brauchst, oder exportiere einen Teil und entferne ihn."
 
 msgid "The licences of the libraries Snipdeck is built from. Emoji art: Microsoft Fluent Emoji (MIT). Icons: Phosphor (MIT). Emoji names and keywords: Unicode CLDR (Unicode-3.0)."
 msgstr "Die Lizenzen der Bibliotheken, aus denen Snipdeck besteht. Emoji-Grafiken: Microsoft Fluent Emoji (MIT). Symbole: Phosphor (MIT). Emoji-Namen und Stichwörter: Unicode CLDR (Unicode-3.0)."
@@ -4750,9 +4886,6 @@ msgstr "Die Liste enthält höchstens {} Programme."
 
 msgid "The list “{}” is deleted for good, with {}. This can’t be undone."
 msgstr "Die Liste „{}“ wird endgültig gelöscht, mit {}. Das lässt sich nicht rückgängig machen."
-
-msgid "The master password could not be changed. Nothing was changed. If this keeps failing, clear Recent and try again."
-msgstr "Das Hauptpasswort konnte nicht geändert werden. Nichts wurde geändert. Wenn das immer wieder scheitert, leere „Zuletzt verwendet“ und versuche es erneut."
 
 msgid "The newest backup is from {}, {} days ago ({} kept)."
 msgstr "Die neueste Sicherung stammt vom {}, vor {} Tagen ({} aufbewahrt)."
@@ -4836,6 +4969,12 @@ msgstr "Es gibt keine Liste zum Speichern. Füge zuerst eine Liste hinzu."
 msgid "These shortcuts are not working: {}. Settings > Shortcuts says why."
 msgstr "Diese Tastenkürzel funktionieren nicht: {}. Unter Einstellungen > Tastenkürzel steht, warum."
 
+msgid "These texts are the same, so there is nothing to fill in"
+msgstr "Diese Texte sind gleich, es gibt also nichts auszufüllen"
+
+msgid "These texts have too little in common for one template"
+msgstr "Diese Texte haben zu wenig gemeinsam für eine Vorlage"
+
 msgid "Third-party notices"
 msgstr "Hinweise zu Drittanbietern"
 
@@ -4846,9 +4985,6 @@ msgstr[1] "Diese Sicherung enthält {} Textbausteine, die vorherige enthielt {}.
 
 msgid "This backup is from another library."
 msgstr "Diese Sicherung stammt aus einer anderen Bibliothek."
-
-msgid "This backup is protected by a master password. Enter it, then restore again. Or close the window and restore again without its sensitive items."
-msgstr "Diese Sicherung ist durch ein Hauptpasswort geschützt. Gib es ein und stelle sie dann erneut wieder her. Oder schließe das Fenster und stelle sie ohne ihre vertraulichen Textbausteine wieder her."
 
 msgid "This board"
 msgstr "Dieses Board"
@@ -4902,6 +5038,9 @@ msgstr "Diese Liste ist leer"
 
 msgid "This looks like a password or key, so it was not saved. Check it, then save."
 msgstr "Das sieht nach einem Passwort oder Schlüssel aus und wurde deshalb nicht gespeichert. Prüfe es und speichere dann."
+
+msgid "This number can be read two ways. Type it without thousands separators, such as {}."
+msgstr "Diese Zahl lässt sich auf zwei Arten lesen. Gib sie ohne Tausendertrennzeichen ein, etwa {}."
 
 msgid "This screen could not be captured"
 msgstr "Dieser Bildschirm konnte nicht erfasst werden"
@@ -4984,8 +5123,8 @@ msgstr "Um danach eine Sicherung zurückzuholen, nutze Einstellungen > Sicherung
 msgid "To paste several items in order, open an item’s menu and choose Add to paste stack."
 msgstr "Um mehrere Textbausteine der Reihe nach einzufügen, öffne das Menü eines Textbausteins und wähle Zum Einfügestapel hinzufügen."
 
-msgid "To remove everything, use Erase library under Backups and your data, then delete the folder."
-msgstr "Zum Entfernen von allem nutze Bibliothek löschen unter Sicherungen und deine Daten und lösche dann den Ordner."
+msgid "To remove everything, use Erase library under Backups and your data, then delete that folder and, if it is still there, the folder of pasted files."
+msgstr "Um alles zu entfernen, nutze „Bibliothek löschen“ unter „Sicherungen und deine Daten“ und lösche dann diesen Ordner und, falls noch vorhanden, den Ordner mit den eingefügten Dateien."
 
 msgid "Today is {} and it is {}. Placeholders in braces fill in when you use the card."
 msgstr "Heute ist {} und es ist {}. Platzhalter in geschweiften Klammern werden beim Verwenden der Karte ausgefüllt."
@@ -5049,6 +5188,9 @@ msgstr "Fehlerbehebung…"
 
 msgid "Try a template"
 msgstr "Vorlage ausprobieren"
+
+msgid "Try another backup."
+msgstr "Versuche es mit einer anderen Sicherung."
 
 msgid "Try another word, or a different kind."
 msgstr "Versuche ein anderes Wort oder eine andere Art."
@@ -5164,6 +5306,9 @@ msgstr "Entsperren"
 msgid "Unlock Snipdeck"
 msgstr "Snipdeck entsperren"
 
+msgid "Unlock this backup’s sensitive items"
+msgstr "Vertrauliche Textbausteine dieser Sicherung entsperren"
+
 msgid "Unlock window"
 msgstr "Entsperrfenster"
 
@@ -5212,6 +5357,9 @@ msgstr "Ohne Markierung"
 msgid "Up or Down"
 msgstr "Auf oder Ab"
 
+msgid "Updating your library…"
+msgstr "Deine Bibliothek wird aktualisiert…"
+
 msgid "Use"
 msgstr "Verwenden"
 
@@ -5226,6 +5374,9 @@ msgstr "Höchstens {} Zeichen."
 
 msgid "Use just the program’s file name, like notepad.exe."
 msgstr "Verwende nur den Dateinamen des Programms, z. B. notepad.exe."
+
+msgid "Use last answers"
+msgstr "Letzte Antworten verwenden"
 
 msgid "Use result N"
 msgstr "Ergebnis N verwenden"
@@ -5413,6 +5564,9 @@ msgstr "Zwischenablageverlauf"
 msgid "Windows clipboard history is turned off. Turn it on in Windows Settings > System > Clipboard, copy some text, then try again."
 msgstr "Der Zwischenablageverlauf ist ausgeschaltet. Schalte ihn unter Windows-Einstellungen > System > Zwischenablage ein, kopiere etwas Text und versuche es dann erneut."
 
+msgid "Windows couldn’t open this backup’s key"
+msgstr "Windows konnte den Schlüssel dieser Sicherung nicht öffnen"
+
 msgid "Windows did not let Snipdeck read Windows clipboard history on this PC."
 msgstr "Windows hat Snipdeck nicht erlaubt, den Zwischenablageverlauf auf diesem PC zu lesen."
 
@@ -5430,6 +5584,9 @@ msgstr "Windows hat Snipdeck unter Einstellungen > Apps > Autostart ausgeschalte
 
 msgid "Windows keeps {} for itself. Choose another."
 msgstr "Windows behält {} für sich. Wähle ein anderes."
+
+msgid "Windows no longer opens this library’s key, so the password can’t unlock it. This happens on another PC or account, or after a Windows password reset."
+msgstr "Windows öffnet den Schlüssel dieser Bibliothek nicht mehr, daher kann das Passwort sie nicht entsperren. Das passiert auf einem anderen PC oder Konto oder nach dem Zurücksetzen des Windows-Passworts."
 
 msgid "Windows refused {} (Windows error {})."
 msgstr "Windows hat {} abgelehnt (Windows-Fehler {})."
@@ -5484,6 +5641,9 @@ msgstr "Deine aktuelle Bibliothek wird beiseitegelegt, nicht gelöscht. Nach die
 
 msgid "Your first item"
 msgstr "Dein erster Textbaustein"
+
+msgid "Your library couldn’t be encrypted again, so nothing was changed. If this keeps failing, clear Recent and try again."
+msgstr "Deine Bibliothek konnte nicht neu verschlüsselt werden, daher wurde nichts geändert. Wenn das immer wieder scheitert, leere „Zuletzt verwendet“ und versuche es erneut."
 
 msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. Settings > Backups and your data > Restore brings back a backup."
 msgstr "Deine Bibliothek konnte nicht geöffnet werden und wurde nach {} in deinem Snipdeck-Datenordner verschoben. Einstellungen > Sicherungen und deine Daten > Wiederherstellen holt eine Sicherung zurück."
@@ -5868,6 +6028,9 @@ msgstr "Anheften"
 msgid "pin always on top stay hide click away blur"
 msgstr "anheften immer oben bleiben ausblenden klick daneben"
 
+msgid "placeholders blanks fill in form examples combine merge similar"
+msgstr "Platzhalter Lücken ausfüllen Formular Beispiele kombinieren zusammenführen ähnlich"
+
 msgid "preferences options configure hotkeys theme backup"
 msgstr "Einstellungen Optionen konfigurieren Tastenkürzel Design Sicherung"
 
@@ -5943,8 +6106,17 @@ msgstr "Schlagwörter: {}"
 msgid "the choice option {} is listed twice"
 msgstr "die Auswahloption {} ist doppelt aufgeführt"
 
+msgid "the data in this backup is damaged"
+msgstr "die Daten in dieser Sicherung sind beschädigt"
+
 msgid "the prompt needs a name, e.g. {}"
 msgstr "die Abfrage braucht einen Namen, z. B. {}"
+
+msgid "this backup’s key belongs to another Windows account or PC, or a Windows password reset locked it"
+msgstr "der Schlüssel dieser Sicherung gehört zu einem anderen Windows-Konto oder PC, oder das Zurücksetzen des Windows-Passworts hat ihn gesperrt"
+
+msgid "this backup’s master password wasn’t entered"
+msgstr "das Hauptpasswort dieser Sicherung wurde nicht eingegeben"
 
 msgid "to insert"
 msgstr "einfügen"
@@ -5990,6 +6162,9 @@ msgstr "ansicht modus layout liste dicht zeilen höhe abstand wechseln"
 
 msgid "window geometry default restore move resize cut off"
 msgstr "Fenster Geometrie Standard wiederherstellen verschieben Größe abgeschnitten"
+
+msgid "your library doesn’t have this backup’s key"
+msgstr "deine Bibliothek hat den Schlüssel dieser Sicherung nicht"
 
 msgid "{n} board is in use."
 msgid_plural "{n} boards are in use."
@@ -6107,6 +6282,11 @@ msgid_plural "{} files in this archive are not known to this version and were le
 msgstr[0] "{} Datei in diesem Archiv ist dieser Version nicht bekannt und wurde weggelassen."
 msgstr[1] "{} Dateien in diesem Archiv sind dieser Version nicht bekannt und wurden weggelassen."
 
+msgid "{} file was not imported: only .txt and .md files are."
+msgid_plural "{} files were not imported: only .txt and .md files are."
+msgstr[0] "{} Datei wurde nicht importiert: Nur .txt- und .md-Dateien werden importiert."
+msgstr[1] "{} Dateien wurden nicht importiert: Nur .txt- und .md-Dateien werden importiert."
+
 msgid "{} file, {} in all"
 msgid_plural "{} files, {} in all"
 msgstr[0] "{} Datei, {} insgesamt"
@@ -6209,6 +6389,11 @@ msgid_plural "{} items with an attachment that could not be read were left out w
 msgstr[0] "{} Textbaustein mit einem nicht lesbaren Anhang wurde beim Erstellen dieser Datei ausgelassen."
 msgstr[1] "{} Textbausteine mit einem nicht lesbaren Anhang wurden beim Erstellen dieser Datei ausgelassen."
 
+msgid "{} list name, with its board’s name in front, was too long and was cut."
+msgid_plural "{} list names, with their board’s name in front, were too long and were cut."
+msgstr[0] "{} Listenname mit vorangestelltem Board-Namen war zu lang und wurde gekürzt."
+msgstr[1] "{} Listennamen mit vorangestelltem Board-Namen waren zu lang und wurden gekürzt."
+
 msgid "{} match in all boards"
 msgid_plural "{} matches in all boards"
 msgstr[0] "{} Treffer in allen Boards"
@@ -6288,6 +6473,11 @@ msgstr "{} wiederholt eine Antwort, aber nichts fragt nach {}"
 msgid "{} selected"
 msgstr "{} ausgewählt"
 
+msgid "{} sensitive item can’t be checked while your library is locked. Unlock it, then restore."
+msgid_plural "{} sensitive items can’t be checked while your library is locked. Unlock it, then restore."
+msgstr[0] "{} vertraulicher Textbaustein kann nicht geprüft werden, solange deine Bibliothek gesperrt ist. Entsperre sie und stelle dann wieder her."
+msgstr[1] "{} vertrauliche Textbausteine können nicht geprüft werden, solange deine Bibliothek gesperrt ist. Entsperre sie und stelle dann wieder her."
+
 msgid "{} sensitive item is encrypted with a key this library does not have and was skipped."
 msgid_plural "{} sensitive items are encrypted with a key this library does not have and were skipped."
 msgstr[0] "{} vertraulicher Textbaustein ist mit einem Schlüssel verschlüsselt, den diese Bibliothek nicht hat, und wurde übersprungen."
@@ -6298,20 +6488,30 @@ msgid_plural "{} sensitive items are stored as plain text (no encryption key yet
 msgstr[0] "{} vertraulicher Textbaustein liegt als Klartext vor (noch kein Verschlüsselungsschlüssel): maskiert und lesbar, aber nicht verschlüsselt."
 msgstr[1] "{} vertrauliche Textbausteine liegen als Klartext vor (noch kein Verschlüsselungsschlüssel): maskiert und lesbar, aber nicht verschlüsselt."
 
+msgid "{} sensitive item needs this backup’s master password. Enter it, then restore or rebuild again. To go on without it, choose Cancel there and start again."
+msgid_plural "{} sensitive items need this backup’s master password. Enter it, then restore or rebuild again. To go on without them, choose Cancel there and start again."
+msgstr[0] "{} vertraulicher Textbaustein braucht das Hauptpasswort dieser Sicherung. Gib es ein und starte die Wiederherstellung oder den Neuaufbau erneut. Um ohne ihn fortzufahren, wähle dort „Abbrechen“ und starte erneut."
+msgstr[1] "{} vertrauliche Textbausteine brauchen das Hauptpasswort dieser Sicherung. Gib es ein und starte die Wiederherstellung oder den Neuaufbau erneut. Um ohne sie fortzufahren, wähle dort „Abbrechen“ und starte erneut."
+
+msgid "{} sensitive item needs this backup’s master password. Restore asks for it."
+msgid_plural "{} sensitive items need this backup’s master password. Restore asks for it."
+msgstr[0] "{} vertraulicher Textbaustein braucht das Hauptpasswort dieser Sicherung. Beim Wiederherstellen wird danach gefragt."
+msgstr[1] "{} vertrauliche Textbausteine brauchen das Hauptpasswort dieser Sicherung. Beim Wiederherstellen wird danach gefragt."
+
 msgid "{} sensitive item was left out when this file was made."
 msgid_plural "{} sensitive items were left out when this file was made."
 msgstr[0] "{} vertraulicher Textbaustein wurde beim Erstellen dieser Datei weggelassen."
 msgstr[1] "{} vertrauliche Textbausteine wurden beim Erstellen dieser Datei weggelassen."
 
-msgid "{} sensitive item was left out: it could not be unlocked."
-msgid_plural "{} sensitive items were left out: they could not be unlocked."
-msgstr[0] "{} vertraulicher Textbaustein wurde ausgelassen: Er konnte nicht entsperrt werden."
-msgstr[1] "{} vertrauliche Textbausteine wurden ausgelassen: Sie konnten nicht entsperrt werden."
+msgid "{} sensitive item was left out: {}."
+msgid_plural "{} sensitive items were left out: {}."
+msgstr[0] "{} vertraulicher Textbaustein wurde ausgelassen: {}."
+msgstr[1] "{} vertrauliche Textbausteine wurden ausgelassen: {}."
 
-msgid "{} sensitive item was not in the backup."
-msgid_plural "{} sensitive items were not in the backup."
-msgstr[0] "{} vertraulicher Textbaustein war nicht in der Sicherung."
-msgstr[1] "{} vertrauliche Textbausteine waren nicht in der Sicherung."
+msgid "{} sensitive item will be left out: {}."
+msgid_plural "{} sensitive items will be left out: {}."
+msgstr[0] "{} vertraulicher Textbaustein wird ausgelassen: {}."
+msgstr[1] "{} vertrauliche Textbausteine werden ausgelassen: {}."
 
 msgid "{} sensitive item, the key is present."
 msgid_plural "{} sensitive items, the key is present."
@@ -6362,6 +6562,12 @@ msgstr "{},{} MB"
 msgid "{}/{}"
 msgstr "{}/{}"
 
+msgid "{}: Beeftext's loose matching was not carried over. Check when it fires."
+msgstr "{}: Die lockere Übereinstimmung aus Beeftext wurde nicht übernommen. Prüfe, wann es auslöst."
+
+msgid "{}: Espanso's capitalize_words style was not carried over."
+msgstr "{}: Der Espanso-Stil capitalize_words wurde nicht übernommen."
+
 msgid "{}: Snipdeck does not know the date format {}, so it was left as written."
 msgstr "{}: Snipdeck kennt das Datumsformat {} nicht, deshalb blieb es unverändert."
 
@@ -6377,8 +6583,17 @@ msgstr "{}: Er enthält keinen Text (ein Bild oder anderer Inhalt) und wurde üb
 msgid "{}: it has no trigger and was skipped."
 msgstr "{}: Er hat kein Kürzel und wurde übersprungen."
 
+msgid "{}: it was only for some apps ({}), but here it works in every app."
+msgstr "{}: Es galt nur für bestimmte Apps ({}), hier wirkt es in jeder App."
+
+msgid "{}: it was switched off, so it came in without its trigger."
+msgstr "{}: Es war ausgeschaltet und kam deshalb ohne sein Kürzel an."
+
 msgid "{}: its Markdown or HTML text is kept as written."
 msgstr "{}: Sein Markdown- oder HTML-Text bleibt unverändert."
+
+msgid "{}: its date has an offset or a time zone Snipdeck cannot use, so it was left as written."
+msgstr "{}: Sein Datum hat einen Versatz oder eine Zeitzone, die Snipdeck nicht verwenden kann, deshalb blieb es unverändert."
 
 msgid "{}: its only trigger is a regular expression, which Snipdeck cannot use, so it was skipped."
 msgstr "{}: Sein einziges Kürzel ist ein regulärer Ausdruck, den Snipdeck nicht verwenden kann, deshalb wurde er übersprungen."
@@ -6391,6 +6606,9 @@ msgstr "{}: mit Tab einfügen"
 
 msgid "{}: some rows have more than 256 columns, and the extra columns were ignored."
 msgstr "{}: Einige Zeilen haben mehr als 256 Spalten; die überzähligen Spalten wurden ignoriert."
+
+msgid "{}: the date's own language ({}) was not kept; dates follow your language."
+msgstr "{}: Die eigene Sprache des Datums ({}) wurde nicht übernommen; Datumsangaben folgen deiner Sprache."
 
 msgid "{}: the first row is not a heading Snipdeck knows, so it was imported as an item."
 msgstr "{}: Die erste Zeile ist keine Kopfzeile, die Snipdeck kennt, und wurde deshalb als Textbaustein importiert."
@@ -6430,9 +6648,6 @@ msgstr "{}: {} wurde nicht als Kürzel übernommen, weil ein Kürzel keine Leerz
 
 msgid "{}: {} was not kept as a trigger, because an item has one trigger."
 msgstr "{}: {} wurde nicht als Kürzel übernommen, weil ein Textbaustein nur ein Kürzel hat."
-
-msgid "{}: {} was not kept as a trigger, because it fires after a separator and a Snipdeck trigger does not wait for one."
-msgstr "{}: {} wurde nicht als Kürzel übernommen, weil es nach einem Trennzeichen ausgelöst wird und ein Snipdeck-Kürzel nicht darauf wartet."
 
 msgid "{}; {}"
 msgstr "{}; {}"
@@ -6492,6 +6707,10 @@ msgstr "Leertaste"
 msgctxt "key"
 msgid "Up"
 msgstr "Oben"
+
+msgctxt "person"
+msgid "Name"
+msgstr "Name"
 
 msgctxt "shortcut row"
 msgid "Hello"
