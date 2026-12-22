@@ -296,6 +296,9 @@ def style_problems(lang, source, form, glossary=(), register=None):
         for word in term.get("avoid", {}).get(lang, []):
             if word.lower() in tr.lower():
                 out.append(f'term "{term["id"]}" should not use "{word}"')
+        wrong = term.get("avoid_pattern", {}).get(lang)
+        if wrong and re.search(wrong, tr):
+            out.append(f'term "{term["id"]}" should not match "{wrong}"')
     out += register_problems(lang, src, tr, register or {})
     return out
 

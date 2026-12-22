@@ -90,7 +90,7 @@ pub fn card_of(
     // it, and empty for a sensitive item (its secret is never the title).
     let title = if input.title.trim().is_empty() {
         let at = snipdeck_core::title_line_index(&excerpt);
-        excerpt.lines().nth(at).unwrap_or_default().to_owned()
+        crate::panel::untitled_name(input.kind, excerpt.lines().nth(at).unwrap_or_default())
     } else {
         input.title.trim().to_owned()
     };

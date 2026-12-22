@@ -3,6 +3,8 @@
 // (`snipdeck_app::wording::template_problem_text`); each result completes "This template can’t be read: ...".
 // The placeholder syntax (`{field:Name}`, `%%`) is code, not words, so Rust passes it in as an argument and it is
 // never translated. A result has no final full stop: the sentence around it adds one.
+import { SentenceTexts } from "sentence_texts.slint";
+
 export global TemplateTexts {
     pure public function sensitive() -> string {
         return @tr("a placeholder is not valid");
@@ -50,10 +52,10 @@ export global TemplateTexts {
         return @tr("Placeholders are {}. To write a literal brace, double it: {} or {}", list, open, close);
     }
     pure public function unknown(found: string, help: string) -> string {
-        return @tr("unknown placeholder {}", found) + ". " + help;
+        return SentenceTexts.join-stopped(@tr("unknown placeholder {}", found), help);
     }
     pure public function unknown-suggest(found: string, suggestion: string, help: string) -> string {
-        return @tr("unknown placeholder {}, did you mean {}?", found, suggestion) + " " + help;
+        return SentenceTexts.join(@tr("unknown placeholder {}, did you mean {}?", found, suggestion), help);
     }
     pure public function unexpected-argument(placeholder: string) -> string {
         return @tr("{} takes no argument", placeholder);

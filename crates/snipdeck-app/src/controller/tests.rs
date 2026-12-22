@@ -41,6 +41,7 @@ mod capture_stack;
 mod click_modes;
 mod colour_main;
 mod colours;
+mod console;
 mod dock;
 mod explorer_save;
 mod group_nesting;
@@ -68,6 +69,7 @@ mod undo_attacks;
 mod undo_forgotten;
 mod undo_lock;
 mod undo_order;
+mod use_after_unlock;
 mod use_paste;
 mod viewer_lock;
 

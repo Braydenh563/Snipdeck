@@ -9,9 +9,10 @@
 use slint::Global;
 use snipdeck_platform::tray::TrayLabels;
 use snipdeck_portable::{Note, Warning};
+use snipdeck_store::{UnreadableItem, UnreadablePlace, UnreadableWhy};
 use snipdeck_ui::{
     FormTexts, ImportTexts, MenuTexts, NameTexts, PanelWindow, SettingsPage, StarterTexts,
-    TemplateTexts, ToastTexts, TrayTexts,
+    TemplateTexts, ToastTexts, TrayTexts, UnreadableTexts,
 };
 
 use snipdeck_core::{
@@ -230,6 +231,72 @@ pub const fn left_out_code(why: LeftOutWhy) -> i32 {
     }
 }
 
+/// Adds the first `shown` of `items`, each on a line of its own, and how many more there are.
+fn push_names(t: &UnreadableTexts<'_>, text: &mut String, items: &[UnreadableItem], shown: usize) {
+    let count = |n: usize| i32::try_from(n).unwrap_or(i32::MAX);
+    for item in items.iter().take(shown) {
+        let (place, inside) = match &item.place {
+            UnreadablePlace::List(name) => (0, crate::toast::cut_title(name)),
+            UnreadablePlace::Trash => (1, String::new()),
+            UnreadablePlace::TrashedWith(name) => (2, crate::toast::cut_title(name)),
+        };
+        text.push('\n');
+        text.push_str(&t.invoke_name(
+            crate::toast::cut_title(&item.title).into(),
+            place,
+            inside.into(),
+        ));
+    }
+    if items.len() > shown {
+        text.push('\n');
+        text.push_str(&t.invoke_more(count(items.len() - shown)));
+    }
+}
+
+/// Which sensitive items are still plain text because their content cannot be read, the first
+/// `shown` by name.
+fn items_not_encrypted<'a, W>(window: &'a W, items: &[UnreadableItem], shown: usize) -> String
+where
+    UnreadableTexts<'a>: Global<'a, W>,
+{
+    let t = UnreadableTexts::get(window);
+    let count = i32::try_from(items.len()).unwrap_or(i32::MAX);
+    let mut text = t.invoke_not_encrypted(count).to_string();
+    push_names(&t, &mut text, items, shown);
+    text.push('\n');
+    text.push_str(&t.invoke_not_encrypted_next());
+    text
+}
+
+/// Why the master password was not changed: which sensitive items cannot be opened, the first
+/// `shown` by name, each on a line of its own, and what to do about them.
+#[must_use]
+pub fn unreadable_items<'a, W>(window: &'a W, items: &[UnreadableItem], shown: usize) -> String
+where
+    UnreadableTexts<'a>: Global<'a, W>,
+{
+    let t = UnreadableTexts::get(window);
+    let count = |n: usize| i32::try_from(n).unwrap_or(i32::MAX);
+    let file = items.iter().any(|i| i.why == UnreadableWhy::File);
+    let mut text = t.invoke_message(count(items.len()), file).to_string();
+    push_names(&t, &mut text, items, shown);
+    text.push('\n');
+    text.push_str(&t.invoke_check_first());
+    // A trashed item cannot be opened, so the line above needs it restored first.
+    if items.iter().any(|i| i.place == UnreadablePlace::Trash) {
+        text.push('\n');
+        text.push_str(&t.invoke_restore_item_first());
+    }
+    if items
+        .iter()
+        .any(|i| matches!(i.place, UnreadablePlace::TrashedWith(_)))
+    {
+        text.push('\n');
+        text.push_str(&t.invoke_restore_first());
+    }
+    text
+}
+
 /// The sentence for an import warning, in the language selected for the UI: the Settings import
 /// preview lists these under "Will not be imported". The wording lives in the UI crate's
 /// `ImportTexts` global (Rust cannot reach the translation catalogs); `window` is the Settings
@@ -386,6 +453,7 @@ pub fn toast_text<C>(window: &C, message: &ToastMessage) -> String
 where
     for<'a> ToastTexts<'a>: Global<'a, C>,
     for<'a> FormTexts<'a>: Global<'a, C>,
+    for<'a> UnreadableTexts<'a>: Global<'a, C>,
 {
     let t = ToastTexts::get(window);
     let count = |n: usize| i32::try_from(n).unwrap_or(i32::MAX);
@@ -393,6 +461,12 @@ where
         ToastMessage::Pasted { item, app } => t.invoke_pasted(item.into(), app.into()),
         ToastMessage::PastedNotRestored { app } => t.invoke_pasted_not_restored(app.into()),
         ToastMessage::Copied => t.invoke_copied(),
+        ToastMessage::CopiedWithout(gaps) => {
+            t.invoke_copied_without(count(gaps.sensitive), count(gaps.without_text))
+        }
+        ToastMessage::NothingCopied(gaps) => {
+            t.invoke_nothing_copied(gaps.sensitive > 0, gaps.without_text > 0)
+        }
         ToastMessage::CopiedElevated { app } => t.invoke_copied_elevated(app.into()),
         ToastMessage::CopiedNothingFocused { app } => t.invoke_copied_nothing_focused(app.into()),
         ToastMessage::CopiedExcluded { app } => t.invoke_copied_excluded(app.into()),
@@ -433,6 +507,7 @@ where
         ToastMessage::AddedSomeFiles { list } => t.invoke_added_some_files(list.into()),
         ToastMessage::AddedSomeFilesText { list } => t.invoke_added_some_files_text(list.into()),
         ToastMessage::FilesNotAdded => t.invoke_files_not_added(),
+        ToastMessage::RefusedElevated => t.invoke_refused_elevated(),
         ToastMessage::FileMoved => t.invoke_file_moved(),
         ToastMessage::FilesTooLarge => t.invoke_files_too_large(),
         ToastMessage::TooManyFiles => t.invoke_too_many_files(),
@@ -446,6 +521,14 @@ where
         ToastMessage::NothingToCapture => t.invoke_nothing_to_capture(),
         ToastMessage::MasterNotChanged => t.invoke_master_not_changed(),
         ToastMessage::MasterReSealFailed => t.invoke_master_re_seal_failed(),
+        ToastMessage::MasterItemsUnreadable { items } => unreadable_items(window, items, 1).into(),
+        ToastMessage::ItemsNotEncrypted { done, items } => {
+            let said = items_not_encrypted(window, items, 1);
+            match done {
+                Some(done) => format!("{}\n{said}", toast_text(window, done)).into(),
+                None => said.into(),
+            }
+        }
         ToastMessage::PaletteCopied { count, how } => {
             let how = snipdeck_colour::PaletteCopy::ALL
                 .iter()
@@ -546,6 +629,7 @@ where
         ToastMessage::TagDeleted { name } => t.invoke_tag_deleted(name.into()),
         ToastMessage::TagMerged { from, into } => t.invoke_tag_merged(from.into(), into.into()),
         ToastMessage::UndoStopped => t.invoke_undo_stopped(),
+        ToastMessage::RecentDeleteKept => t.invoke_recent_delete_kept(),
         ToastMessage::UndoneAsText { action } => t.invoke_undone_as_text(action_word(&t, *action)),
         ToastMessage::HistoryStepLost => t.invoke_history_step_lost(),
         ToastMessage::AddAlreadyTrashed => t.invoke_add_already_trashed(),
@@ -1497,6 +1581,9 @@ where
             SaveFailure::Storage => t.invoke_save_storage(),
             SaveFailure::Other => t.invoke_save_other(),
         },
+        EditorProblem::AnotherOpen { open, asked } => {
+            t.invoke_another_open(open.as_str().into(), asked.as_str().into())
+        }
         EditorProblem::DraftNotSaved => t.invoke_draft_not_saved(),
         EditorProblem::BrowseFailed => t.invoke_browse_failed(),
     }

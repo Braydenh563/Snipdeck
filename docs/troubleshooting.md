@@ -82,6 +82,10 @@ Settings, **Shortcuts**: an empty field means the hotkey is off.
 target runs as administrator, or when the program is set to **Never paste** under Settings, **Programs**. The message says
 which. The Panel footer shows where a click will go.
 
+**Double-clicking a `.snipdeck` file does nothing but a message about administrator.** The running Snipdeck was started
+with **Run as administrator**, and it does not open files handed to it by a normal launch. Quit it from the tray and start
+it normally.
+
 **Paste next does nothing (or an old Ctrl+Alt+V pastes in Word's Paste Special).** The default for new installs is Ctrl+Shift+U; Help > Keyboard shortcuts lists the chord you have. Another program may already own the Paste next chord, or an install from before 1.1 may still
 have `Ctrl+Alt+V` (Word's Paste Special); change it in Settings, **Shortcuts**.
 
@@ -176,6 +180,20 @@ so nothing was saved.") Snipdeck could not read the key that Windows protects. T
 folder came from another Windows account or PC, or if Windows could not unprotect the key. Restart Snipdeck
 and try again. If it keeps happening, your other items still work. Sensitive items made under another
 Windows account cannot be opened here. Run `Snipdeck.bat doctor` and attach the report to a bug report.
+
+**"Nothing was changed: 1 sensitive item is damaged and can't be opened."** Setting, changing or removing the
+master password seals every sensitive item again, so one that cannot be opened stops it. Snipdeck changes nothing,
+deletes nothing and names the items below the message (up to five, then how many more). An item named "inside" a list
+or board is in the Trash with it: restore that list or board first, because deleting it for good deletes everything
+inside. If a backup may still have a
+good copy, keep that backup file somewhere safe first. Other items may have the same name, so unlock and open an item
+before you delete it: one that opens is fine. Then delete the damaged one, choose **Delete for good** for it in the
+Trash, and change the password again. Your old password works until then.
+
+**"Nothing was changed: 1 sensitive item can't be opened because a file is missing, damaged or can't be read."** The same,
+but the item may be fine: only its attachment file (in the `blobs` folder of your data folder) is away. Let your sync
+program finish, connect the drive, or close the program that holds the file, then try again. If
+the file is lost for good, look for a good copy in a backup before you delete the item.
 
 **The master password row says Snipdeck can't protect a key on this PC, or couldn't read your key.** The first
 means Windows cannot protect a key here, so a master password is not available. The second is a read failure:

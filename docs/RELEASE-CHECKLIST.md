@@ -11,12 +11,14 @@ public repository (`docs/packaging.md`, section 2, SignPath steps).
 
 ## 1. Test on Windows
 
+0. Follow `docs/windows-playtest.md`. It starts with the steps that protect data.
 1. Run `Test Snipdeck on Windows.bat` and press Enter for the v1 check (about an hour). It covers the M3 app shell,
    the M2 platform steps, the S1 floating-panel steps and the S2 IME steps (`tools/windows-test/README.md`, "Automation"
    and the Full test section). Drag the zip it leaves on your Desktop into the Claude chat.
 2. Run the by-hand parts in `tools/windows-test/README.md`: "Dock and drag" (D1 to D27), "Drop-down lists" (1 to 7, with 4b)
    and "Audit 4 and spike checks" (1 to 11: S1, S2, S4, M9, M10, M15, M17, M19/M20/M25, perf 3, data 8, dropdown windows).
-3. Re-test findings T1 to T13 from 2026-10-21 in `.claude/now.md` (`docs/HANDOVER.md`, owner step 1).
+3. Re-test findings T1 to T13 from 2026-10-21 (`docs/reviews/owner-test-2026-10-21.md`, `.claude/inbox-archive.md`;
+   `docs/HANDOVER.md`, owner step 1).
 4. Anything that fails goes back to the chat. Behaviour you have not run stays marked "unverified" in the docs
    (`docs/going-public.md`, section 4).
 

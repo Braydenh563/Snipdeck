@@ -101,6 +101,17 @@ pub enum Effect {
     SettingsAction(SettingsAction),
 }
 
+/// What closing the Panel or the Main window comes to.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Closing {
+    /// The window goes and the app goes on.
+    Hide,
+    /// The window stays: an open editor came to the front.
+    Stay,
+    /// The app ends.
+    Quit,
+}
+
 /// What the palette asks Settings to start.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SettingsAction {

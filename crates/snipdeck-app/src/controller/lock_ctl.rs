@@ -19,6 +19,7 @@ use crate::failure::Cause;
 use crate::master_job::Opened;
 use snipdeck_core::Timestamp;
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
+use snipdeck_store::UnreadableItem;
 use snipdeck_store::crypto::{
     CryptoError, DataKey, KdfParams, KeyProvider, KeyProviderError, KeyRecord, KeyRing,
 };
@@ -29,7 +30,10 @@ mod hello_ctl;
 pub(super) use backup_key::BackupKey;
 pub use backup_key::{LeftOut, LeftOutWhy};
 
-use super::{Controller, Effect, Library, Toast, ToastKind, ToastMessage, editor_ctl::Unparked};
+use super::{
+    Controller, Effect, Library, Toast, ToastKind, ToastMessage, editor_ctl::Unparked,
+    use_ctl::QueuedUse,
+};
 use crate::{
     host::ClipboardText,
     master_job::{MasterDone, MasterJob, MasterOp},
@@ -51,7 +55,7 @@ pub enum MasterState {
 }
 
 /// Why a master password action did not happen. The window words each one.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MasterProblem {
     /// The current (or unlock) password was left empty.
     CurrentEmpty,
@@ -80,13 +84,19 @@ pub enum MasterProblem {
     Failed,
     /// Sealing the library again under the new key failed. Nothing changed.
     ReSealFailed,
+    /// These sensitive items cannot be opened, so they cannot be sealed under the new key. Nothing
+    /// changed; what happens to them is the user's decision.
+    Unreadable(Vec<UnreadableItem>),
     /// Sealing it again failed for want of disk space. Nothing changed.
     DiskFull,
 }
 
-/// What a failed re-seal comes down to: a full disk is named, anything else is
-/// [`MasterProblem::ReSealFailed`].
+/// What a failed re-seal comes down to: items that cannot be opened and a full disk are named,
+/// anything else is [`MasterProblem::ReSealFailed`].
 pub(super) fn re_seal_problem(error: &snipdeck_store::Error) -> MasterProblem {
+    if let snipdeck_store::Error::Unreadable(items) = error {
+        return MasterProblem::Unreadable(items.clone());
+    }
     match Cause::of_store(error) {
         Cause::DiskFull => MasterProblem::DiskFull,
         _ => MasterProblem::ReSealFailed,
@@ -103,7 +113,7 @@ impl From<NewProblem> for MasterProblem {
 }
 
 /// The unlock window.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug)]
 enum Prompt {
     Closed,
     /// Open. `panel_returns`: the Panel was on screen when it was asked for, so it comes back,
@@ -111,8 +121,15 @@ enum Prompt {
     /// it), unless the user puts the Panel away in the meantime.
     Open {
         panel_returns: bool,
+        /// The use that found its item locked and asked for this prompt, and when. The unlock
+        /// finishes it; the prompt closing any other way, or asked for again, forgets it.
+        wanted: Option<(QueuedUse, Duration)>,
     },
 }
+
+/// A use is finished by an unlock that comes within this time: later the user no longer expects
+/// a paste.
+const WANTED_FOR: Duration = Duration::from_mins(2);
 
 /// What the controller knows about the master password. No secret is in it.
 #[derive(Debug)]
@@ -158,7 +175,8 @@ impl LockState {
         matches!(
             self.prompt,
             Prompt::Open {
-                panel_returns: true
+                panel_returns: true,
+                ..
             }
         )
     }
@@ -166,7 +184,7 @@ impl LockState {
     /// The Panel was put away: on purpose (`false`: the unlock no longer brings it back), or by
     /// the focus going to the unlock window (the value it had, kept).
     pub(super) const fn set_panel_returns(&mut self, returns: bool) {
-        if let Prompt::Open { panel_returns } = &mut self.prompt {
+        if let Prompt::Open { panel_returns, .. } = &mut self.prompt {
             *panel_returns = returns;
         }
     }
@@ -215,6 +233,28 @@ fn problem_of_crypto(error: &CryptoError) -> MasterProblem {
         CryptoError::EmptyPassword => MasterProblem::CurrentEmpty,
         CryptoError::Provider(KeyProviderError::Rejected) => MasterProblem::KeyRejected,
         _ => MasterProblem::Failed,
+    }
+}
+
+/// The toast for sensitive items that stay in plain text because their content cannot be read,
+/// after what else there was to say (`done`).
+pub(super) fn not_encrypted(done: Option<ToastMessage>, items: Vec<UnreadableItem>) -> Toast {
+    Toast {
+        kind: ToastKind::Danger,
+        message: ToastMessage::ItemsNotEncrypted {
+            done: done.map(Box::new),
+            items,
+        },
+    }
+}
+
+/// The toast for `done`, a step that opened or changed the key and left the items `left` in plain
+/// text.
+fn key_toast(done: ToastMessage, left: Vec<UnreadableItem>) -> Toast {
+    if left.is_empty() {
+        neutral(done)
+    } else {
+        not_encrypted(Some(done), left)
     }
 }
 
@@ -288,7 +328,7 @@ where
     /// Whether the unlock window should be open.
     #[must_use]
     pub fn unlock_prompt_open(&self) -> bool {
-        self.lock.prompt != Prompt::Closed
+        matches!(self.lock.prompt, Prompt::Open { .. })
     }
 
     /// Marks the user as active now, which restarts the idle count.
@@ -333,8 +373,22 @@ where
         if self.library_locked() {
             // A second ask while the window is open keeps what the first one saw.
             let panel_returns = self.visible || self.lock.panel_returns();
-            self.lock.prompt = Prompt::Open { panel_returns };
+            self.lock.prompt = Prompt::Open {
+                panel_returns,
+                wanted: None,
+            };
             self.pending.push(Effect::OpenUnlock);
+        }
+    }
+
+    /// `stopped` found its item locked and its toast asked for the unlock: that unlock finishes it.
+    pub(super) fn finish_after_unlock(&mut self, stopped: QueuedUse) {
+        let now = self.clock.elapsed();
+        if self.library_locked()
+            && !self.unlock_is_for_backup()
+            && let Prompt::Open { wanted, .. } = &mut self.lock.prompt
+        {
+            *wanted = Some((stopped, now));
         }
     }
 
@@ -378,6 +432,7 @@ where
         let message = match problem {
             MasterProblem::ReSealFailed => ToastMessage::MasterReSealFailed,
             MasterProblem::DiskFull => ToastMessage::ChangeFailed(Cause::DiskFull),
+            MasterProblem::Unreadable(items) => ToastMessage::MasterItemsUnreadable { items },
             _ => ToastMessage::MasterNotChanged,
         };
         self.show_toast(Toast {
@@ -572,7 +627,7 @@ where
                 self.sync_recent_gate();
                 self.forget_hello();
                 self.note_activity();
-                self.show_toast(neutral(ToastMessage::MasterPasswordSet));
+                self.show_key_toast(ToastMessage::MasterPasswordSet);
                 self.refresh_or_notice("setting a master password");
                 Ok(())
             }
@@ -587,7 +642,7 @@ where
                 self.lock.prompt = Prompt::Closed;
                 self.forget_hello();
                 self.note_activity();
-                self.show_toast(neutral(ToastMessage::MasterPasswordSet));
+                self.show_key_toast(ToastMessage::MasterPasswordSet);
                 self.refresh_or_notice("setting a master password");
                 Ok(())
             }
@@ -628,11 +683,11 @@ where
     /// What the library's opening says: `done`, or what became of the sensitive editor the lock
     /// had closed when it is not simply back.
     fn show_unparked(&mut self, editor: Unparked, done: ToastMessage) {
-        self.show_toast(neutral(match editor {
+        self.show_key_toast(match editor {
             Unparked::Waits if done == ToastMessage::Unlocked => ToastMessage::UnlockedEditorWaits,
             Unparked::None | Unparked::Back | Unparked::Waits => done,
             Unparked::Lost => ToastMessage::LockedEditorClosed,
-        }));
+        });
     }
 
     /// A password opened `key`: the library's own, or that of a backup it was asked for.
@@ -643,14 +698,16 @@ where
             return Err(MasterProblem::Failed);
         }
         if self.unlock_is_for_backup() {
-            if self.take_offered_key(key) {
+            let opened = self.take_offered_key(key);
+            let left = self.store.take_left_plain();
+            if opened {
                 self.note_password_unlock();
                 self.complete_unlock();
             } else {
                 self.lock.prompt = Prompt::Closed;
                 self.note_activity();
             }
-            self.show_toast(neutral(ToastMessage::BackupPasswordAccepted));
+            self.show_toast(key_toast(ToastMessage::BackupPasswordAccepted, left));
             return Ok(());
         }
         // The store takes the key of its own record only: any other, or a key for a
@@ -663,10 +720,24 @@ where
         Ok(())
     }
 
+    /// Says `done`, a step that opened or changed the key, and names what the key could not
+    /// encrypt on the way.
+    fn show_key_toast(&mut self, done: ToastMessage) {
+        let left = self.store.take_left_plain();
+        self.show_toast(key_toast(done, left));
+    }
+
     /// The library is open after an unlock (password or Hello).
     fn complete_unlock(&mut self) {
         let panel_returns = self.lock.panel_returns();
-        self.lock.prompt = Prompt::Closed;
+        let now = self.clock.elapsed();
+        let wanted = match std::mem::replace(&mut self.lock.prompt, Prompt::Closed) {
+            Prompt::Open {
+                wanted: Some((wanted, since)),
+                ..
+            } if now.saturating_sub(since) <= WANTED_FOR => Some(wanted),
+            _ => None,
+        };
         self.note_activity();
         // Entries that aged out while locked go now, not at the next maintenance round.
         self.prune_recent();
@@ -675,9 +746,25 @@ where
         // Unlocking answers the "locked" error on screen, so it replaces it.
         self.show_unparked(editor, ToastMessage::Unlocked);
         self.refresh_or_notice("unlocking");
+        let pastes = wanted.as_ref().is_some_and(QueuedUse::pastes);
+        if pastes && editor == Unparked::Back {
+            // The editor that comes back takes the front, so the paste could end up in it.
+            self.queue_toast(neutral(ToastMessage::NotPastedWindowChanged));
+        } else if let Some(wanted) = wanted {
+            // The Panel may be off screen, put away by the focus going to the unlock window.
+            self.with_outside(!self.visible, |ctl| ctl.run_queued(wanted));
+            // The use's toast took the place of what was said about the editor.
+            if matches!(editor, Unparked::Waits | Unparked::Lost) {
+                self.queue_toast(neutral(match editor {
+                    Unparked::Lost => ToastMessage::LockedEditorClosed,
+                    _ => ToastMessage::UnlockedEditorWaits,
+                }));
+            }
+        }
         // The unlock window had the foreground; the Panel that asked for it is where the user
         // goes on, so it is shown again and takes the keyboard.
-        if panel_returns {
+        // After a paste they go on in the other app, and its keys must not end up in the Panel.
+        if panel_returns && !pastes {
             let back = self.reveal_panel();
             self.pending.extend(back);
         }
@@ -810,6 +897,10 @@ where
     pub fn lock_now(&mut self) {
         if !self.lock.set {
             return;
+        }
+        // A use that waits for an unlock is not one the user still wants.
+        if let Prompt::Open { wanted, .. } = &mut self.lock.prompt {
+            *wanted = None;
         }
         // A paste still waiting for its target ends first: its restore needs the store and its
         // clipboard bookkeeping must see the item before the key goes.

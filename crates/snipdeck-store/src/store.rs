@@ -43,6 +43,8 @@ pub struct Store {
     pub(crate) blobs: Blobs,
     /// The unlocked data key, when the key ring is unlocked (see `keys.rs`).
     pub(crate) key: Option<DataKey>,
+    /// See [`Store::take_left_plain`].
+    pub(crate) left_plain: Vec<crate::UnreadableItem>,
     /// Rows changed by "quiet" writes (a use counted, the Recent inbox), which are not part
     /// of [`ItemRepo::change_counter`](crate::ItemRepo::change_counter).
     pub(crate) quiet: Quiet,
@@ -355,6 +357,7 @@ impl Store {
             conn,
             blobs: Blobs::on_disk(folder.join(BLOB_DIR)),
             key: None,
+            left_plain: Vec::new(),
             quiet: Quiet::default(),
             terms: TermCache::default(),
             lock: None,
@@ -412,6 +415,7 @@ impl Store {
             conn,
             blobs: Blobs::on_disk(folder.join(BLOB_DIR)),
             key: None,
+            left_plain: Vec::new(),
             quiet: Quiet::default(),
             terms: TermCache::default(),
             hold: BlobHold::default(),
@@ -444,6 +448,7 @@ impl Store {
             conn,
             blobs: Blobs::on_disk(folder.join(BLOB_DIR)),
             key,
+            left_plain: Vec::new(),
             quiet: Quiet::default(),
             terms: TermCache::default(),
             hold: BlobHold::default(),
@@ -474,6 +479,7 @@ impl Store {
             conn,
             blobs: Blobs::on_disk(folder.join(BLOB_DIR)),
             key,
+            left_plain: Vec::new(),
             quiet: Quiet::default(),
             terms: TermCache::default(),
             hold: BlobHold::default(),
@@ -589,6 +595,47 @@ impl Store {
         Some(id)
     }
 
+    /// A mark of the folder this library is in now, for `salt`: its full path and, where the drive
+    /// tells, when the folder was made. A copy of the folder has another one, also when it is put
+    /// where the first one was. It tells which copy of a library made a thing kept outside the
+    /// folder. An in-memory store has a mark of its own.
+    #[must_use]
+    pub fn folder_mark(&self, salt: &str) -> String {
+        use sha2::{Digest as _, Sha256};
+        use std::fmt::Write as _;
+        let (path, made) = self.lock.as_ref().map_or_else(Default::default, |lock| {
+            let folder = lock.folder();
+            // Some virtual drives cannot give the resolved path: the plain one does then.
+            let path = fs::canonicalize(folder)
+                .or_else(|_| std::path::absolute(folder))
+                .unwrap_or_else(|_| folder.to_path_buf());
+            let made = fs::metadata(folder)
+                .and_then(|m| m.created())
+                .ok()
+                .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+                .map_or(0, |d| d.as_nanos());
+            (path, made)
+        });
+        let mut hasher = Sha256::new();
+        for part in [
+            b"snipdeck-folder-mark-v1".as_slice(),
+            salt.as_bytes(),
+            path.as_os_str().as_encoded_bytes(),
+            &made.to_le_bytes(),
+        ] {
+            hasher.update((part.len() as u64).to_le_bytes());
+            hasher.update(part);
+        }
+        hasher
+            .finalize()
+            .iter()
+            .take(16)
+            .fold(String::new(), |mut out, b| {
+                let _ = write!(out, "{b:02x}");
+                out
+            })
+    }
+
     /// An empty store that lives only in memory, blobs included: for tests and previews.
     pub fn open_in_memory() -> Result<Self> {
         let mut conn = Connection::open_in_memory()?;
@@ -599,6 +646,7 @@ impl Store {
             conn,
             blobs: Blobs::in_memory(),
             key: None,
+            left_plain: Vec::new(),
             quiet: Quiet::default(),
             terms: TermCache::default(),
             hold: BlobHold::default(),
@@ -1074,6 +1122,20 @@ mod tests {
     use super::*;
     use crate::BlobStore as _;
     use crate::blobs::FAIL_REMOVES;
+
+    /// The mark stays over restarts and differs for a copy, also one put back at the same path.
+    #[test]
+    fn a_folder_mark_belongs_to_one_folder() {
+        let dir = tempfile::tempdir().expect("dir");
+        let (here, away) = (dir.path().join("here"), dir.path().join("away"));
+        let mark = |folder: &Path| Store::open(folder).expect("store").folder_mark("s");
+        let first = mark(&here);
+        assert_eq!(mark(&here), first);
+        assert_ne!(Store::open(&here).expect("store").folder_mark("t"), first);
+        fs::rename(&here, &away).expect("move");
+        assert_ne!(mark(&away), first, "moved");
+        assert_ne!(mark(&here), first, "another folder at the old path");
+    }
 
     /// A set-aside on request is for a library the library itself blocks; what the disk, the
     /// system or a newer Snipdeck decides is not a reason to move it (the start-up window

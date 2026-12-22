@@ -869,13 +869,21 @@ where
         {
             return Err(self.roll_back(data_dir, fresh, original_key));
         }
-        self.store = fresh;
+        self.run_on(fresh);
         let had_key = original_key.is_some();
         if !had_key {
             self.refresh_master();
             self.sync_recent_gate();
         }
         Ok((kept, had_key))
+    }
+
+    /// Makes `store` the open library. It counts its changes and numbers its Recent entries on its
+    /// own, so nothing read from the one before may be served again.
+    fn run_on(&mut self, store: Store) {
+        self.store = store;
+        self.index_cache.reset();
+        crate::binding::forget_recent_thumbs();
     }
 
     /// Closes `fresh`, keeping the folder lock, and undoes the set-aside (see `reopen_original`).
@@ -906,12 +914,14 @@ where
             .and_then(|mut original| {
                 if let Some(key) = key {
                     original.open_with_key(key).ok()?;
+                    // Said when this library was opened before; the failure is the news now.
+                    drop(original.take_left_plain());
                 }
                 Some(original)
             });
         match reopened {
             Some(original) => {
-                self.store = original;
+                self.run_on(original);
                 Swap::RolledBack
             }
             None => Swap::Stuck,
@@ -1193,7 +1203,9 @@ where
         self.parked_sensitive.clear();
         self.end_stack();
         self.index_cache.reset();
+        crate::binding::forget_recent_thumbs();
         self.clear_history();
+        self.update_settings(|s| s.picker_app_uses.clear());
         // The key record may have gone (forgotten) or stayed (with its password). A Hello copy
         // was sealed for the old key: it goes either way, and Hello is switched off.
         self.forget_hello();

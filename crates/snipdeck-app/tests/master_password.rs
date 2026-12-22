@@ -14,11 +14,14 @@
 use std::{path::Path, time::Duration};
 
 use snipdeck_app::{
-    controller::{Controller, Effect, ImportSource, MasterProblem, MasterState, Services},
+    controller::{
+        Controller, Effect, ImportSource, MainAction, MasterProblem, MasterState, Services,
+    },
     demo,
     drafts::Drafts,
     host::{FakeTargets, FixedClock},
     item_editor::{EditorInput, Origin},
+    main_window::Section,
     master_job::{MasterDone, MasterOp},
     master_password::IDLE_LOCK,
     settings::Settings,
@@ -26,7 +29,9 @@ use snipdeck_app::{
 };
 use snipdeck_core::{ItemId, Timestamp, UseMode};
 use snipdeck_platform::testing::{FakeClipboard, FakeKeyboard, FakeTiming};
-use snipdeck_store::{ItemRepo, Store, crypto::KdfParams};
+use snipdeck_store::{
+    ItemRepo, Store, UnreadableItem, UnreadablePlace, UnreadableWhy, crypto::KdfParams,
+};
 
 #[path = "support/mod.rs"]
 mod support;
@@ -113,6 +118,11 @@ impl Rig {
 
     /// Restarts with `settings` as the settings file the new run finds.
     fn restart_with(self, settings: Settings) -> Self {
+        self.closed(|_| ()).0.open(settings)
+    }
+
+    /// Closes the library, runs `f` on its folder, and hands back what is needed to open it again.
+    fn closed<T>(self, f: impl FnOnce(&Path) -> T) -> (ClosedRig, T) {
         let Self {
             ctl,
             clock,
@@ -121,14 +131,16 @@ impl Rig {
             id,
         } = self;
         drop(ctl);
-        let ctl = start_with(&provider, data.path(), &clock, settings, true);
-        Self {
-            ctl,
-            clock,
-            provider,
-            data,
-            id,
-        }
+        let out = f(data.path());
+        (
+            ClosedRig {
+                clock,
+                provider,
+                data,
+                id,
+            },
+            out,
+        )
     }
 
     fn advance(&self, by: Duration) {
@@ -148,6 +160,32 @@ impl Rig {
 
     fn toast(&self) -> Option<ToastMessage> {
         self.ctl.view().toast.map(|t| t.message)
+    }
+}
+
+/// A [`Rig`] whose app is not running.
+struct ClosedRig {
+    clock: FixedClock,
+    provider: SharedProvider,
+    data: tempfile::TempDir,
+    id: ItemId,
+}
+
+impl ClosedRig {
+    fn open(self, settings: Settings) -> Rig {
+        Rig {
+            ctl: start_with(
+                &self.provider,
+                self.data.path(),
+                &self.clock,
+                settings,
+                true,
+            ),
+            clock: self.clock,
+            provider: self.provider,
+            data: self.data,
+            id: self.id,
+        }
     }
 }
 
@@ -580,11 +618,11 @@ fn needing_a_locked_item_opens_the_prompt_and_the_right_password_unlocks() {
     assert!(!r.ctl.library_locked());
     assert!(!r.ctl.unlock_prompt_open());
     assert_eq!(r.secret().as_deref(), Some(SECRET));
-    // The refusal of the wrong tries is guarded; the success message takes over when the guard ends.
+    // The refusal of the wrong tries is guarded; the copy that asked for the unlock takes over when the guard ends.
     let error = r.ctl.view().toast.expect("the refusal").seq;
     r.ctl.toast_tick(error);
     r.ctl.toast_tick(error);
-    assert_eq!(r.toast(), Some(ToastMessage::Unlocked));
+    assert_eq!(r.toast(), Some(ToastMessage::Copied));
 }
 
 #[test]
@@ -2016,6 +2054,9 @@ fn a_password_step_is_refused_while_a_rebuild_is_salvaging() {
 #[path = "master_password/backup_key.rs"]
 mod backup_key;
 
+#[path = "master_password/hello_keys.rs"]
+mod hello_keys;
+
 mod hello {
     use std::sync::Arc;
 
@@ -2577,7 +2618,8 @@ mod hello {
         r.ctl
             .set_master_password(support::pw("again"), support::pw("again"))
             .expect("set again");
-        assert_eq!(hello.deletions(), 2, "setting a password");
+        assert_eq!(hello.deletions(), 1, "nothing is left to delete");
+        assert!(!hello.credential_exists());
     }
 
     #[test]
@@ -2808,7 +2850,7 @@ mod hello {
         let job = r.ctl.set_hello_unlock(true).expect("step");
         r.ctl.finish_hello(job.run()).expect("sealed");
         // Windows dropped the credential behind the app's back (a PIN reset, for example).
-        snipdeck_platform::hello::HelloAuthenticator::delete_credential(&*hello).expect("deleted");
+        hello.lose_keys();
         r.ctl.lock_now();
         r.ctl.unlock_with_password(password()).expect("password");
         let job = r.ctl.begin_hello_seal().expect("re-seal");
@@ -2911,6 +2953,103 @@ fn only_a_failed_re_seal_says_to_clear_recent() {
     assert_eq!(r.ctl.master_password_state(), MasterState::Set);
 }
 
+/// Overwrites every sealed payload of `id`: a damaged item, which no key opens any more.
+fn damage(data: &Path, id: ItemId) {
+    let changed = rusqlite::Connection::open(data.join("snipdeck.db"))
+        .expect("database")
+        .execute(
+            "UPDATE item_formats SET inline_bytes = zeroblob(length(inline_bytes))
+             WHERE item_id = ?1",
+            [id.as_uuid().as_bytes()],
+        )
+        .expect("damage");
+    assert!(changed > 0);
+}
+
+/// One damaged item must not leave the user stuck: set, change and remove all name it, nothing
+/// is deleted for them, and once they deleted it for good the change works.
+#[test]
+fn a_damaged_item_is_named_and_the_password_can_change_once_it_is_deleted() {
+    let mut r = with_password();
+    damage(r.data.path(), r.id);
+    let named = |place| {
+        Err(MasterProblem::Unreadable(vec![UnreadableItem {
+            id: r.id,
+            title: "Vault code".into(),
+            place,
+            why: UnreadableWhy::Damaged,
+        }]))
+    };
+    let list = {
+        use snipdeck_store::ListRepo as _;
+        let item = r.ctl.store().item(r.id).expect("item");
+        r.ctl
+            .store()
+            .list(item.list_id)
+            .expect("list")
+            .name
+            .to_string()
+    };
+    let in_library = named(UnreadablePlace::List(list));
+    let in_trash = named(UnreadablePlace::Trash);
+    let id = r.id;
+    let next = support::pw("another");
+    assert_eq!(
+        r.ctl.change_master_password(password(), next, next),
+        in_library
+    );
+    assert_eq!(r.ctl.remove_master_password(password()), in_library);
+    assert_eq!(r.ctl.master_password_state(), MasterState::Set);
+    assert!(
+        r.ctl
+            .store()
+            .all_items()
+            .expect("items")
+            .iter()
+            .any(|i| i.id == id)
+    );
+    r.ctl.lock_now();
+    r.ctl
+        .unlock_with_password(password())
+        .expect("the old password still opens the library");
+
+    r.ctl.main_open(Section::All);
+    let at = r
+        .ctl
+        .main_screen()
+        .rows
+        .iter()
+        .position(|row| row.title == "Vault code")
+        .expect("its row");
+    r.ctl.main_action(MainAction::Delete, at);
+    assert_eq!(
+        r.ctl.change_master_password(password(), next, next),
+        in_trash,
+        "still there, in the Trash"
+    );
+    r.ctl.lock_now();
+    r.ctl.main_open(Section::Trash);
+    r.ctl.main_action(MainAction::DeleteForever, 0);
+    r.ctl
+        .change_master_password(password(), next, next)
+        .expect("nothing is in the way now");
+    r.ctl.lock_now();
+    r.ctl.unlock_with_password(next).expect("the new password");
+}
+
+/// The first master password re-seals a library that already has a key.
+#[test]
+fn a_damaged_item_is_named_when_the_first_password_is_set() {
+    let mut r = rig();
+    damage(r.data.path(), r.id);
+    let Err(MasterProblem::Unreadable(items)) = r.ctl.set_master_password(password(), password())
+    else {
+        panic!("it must name the item");
+    };
+    assert_eq!(items.iter().map(|i| i.id).collect::<Vec<_>>(), [r.id]);
+    assert_eq!(r.ctl.master_password_state(), MasterState::NotSet);
+}
+
 /// Setting a password over a key that is already there re-seals the library too.
 #[test]
 fn a_failed_re_seal_while_setting_a_password_is_named_as_one() {
@@ -2931,4 +3070,103 @@ fn a_failed_re_seal_while_setting_a_password_is_named_as_one() {
         Err(MasterProblem::ReSealFailed)
     );
     assert_eq!(r.ctl.master_password_state(), MasterState::NotSet);
+}
+
+fn files_under(folder: &Path) -> Vec<std::path::PathBuf> {
+    let mut found = Vec::new();
+    let mut folders = vec![folder.to_owned()];
+    while let Some(folder) = folders.pop() {
+        // Not there before the first attachment.
+        let Ok(entries) = std::fs::read_dir(folder) else {
+            continue;
+        };
+        for entry in entries {
+            let path = entry.expect("entry").path();
+            if path.is_dir() {
+                folders.push(path);
+            } else {
+                found.push(path);
+            }
+        }
+    }
+    found
+}
+
+/// Adds a sensitive item in plain text whose attachment file is lost, as an older library
+/// could hold it. Returns where the file belongs and its bytes.
+fn plain_with_a_lost_file(data: &Path) -> (ItemId, std::path::PathBuf, Vec<u8>) {
+    use snipdeck_core::{FileEntry, Format, Formats, INLINE_LIMIT, Item, ItemKind};
+    use snipdeck_store::BlobStore as _;
+    let mut store = Store::open(data).expect("store");
+    let list = store.all_items().expect("items")[0].list_id;
+    let item = Item::new(list, "Old secret".into(), ItemKind::File, t0());
+    let before = files_under(&data.join("blobs"));
+    let bytes = vec![b'l'; INLINE_LIMIT + 1];
+    let entry = FileEntry::new("b.bin", store.put(bytes.clone()).expect("stored")).expect("entry");
+    let file = files_under(&data.join("blobs"))
+        .into_iter()
+        .find(|f| !before.contains(f))
+        .expect("its file");
+    let formats = Formats::new(vec![Format::Files(vec![entry])]).expect("formats");
+    store
+        .insert_item(&item, &formats, snipdeck_core::Placement::Last)
+        .expect("item");
+    drop(store);
+    // Straight into the table: the store itself never keeps new sensitive content in plain text.
+    let changed = rusqlite::Connection::open(data.join("snipdeck.db"))
+        .expect("db")
+        .execute(
+            "UPDATE items SET sensitive = 1 WHERE title = 'Old secret'",
+            [],
+        )
+        .expect("marked");
+    assert_eq!(changed, 1);
+    std::fs::remove_file(&file).expect("lost");
+    (item.id, file, bytes)
+}
+
+/// The library opens with the right password although one item can no longer be read, and says
+/// which one stays unencrypted; the same when a password is set, changed or removed.
+#[test]
+fn an_item_with_a_lost_file_never_keeps_the_library_shut() {
+    let r = with_password();
+    let settings = r.ctl.settings().clone();
+    let (closed, (id, file, bytes)) = r.closed(plain_with_a_lost_file);
+    let mut r = closed.open(settings);
+    let names_it = |r: &Rig, done: Option<ToastMessage>| {
+        assert!(r.ctl.store().is_unlocked());
+        let Some(ToastMessage::ItemsNotEncrypted { done: said, items }) = r.toast() else {
+            panic!("it must name the item: {:?}", r.toast());
+        };
+        assert_eq!(said.map(|m| *m), done);
+        assert_eq!(items.iter().map(|i| i.id).collect::<Vec<_>>(), [id]);
+        assert_eq!(
+            r.ctl.view().toast.map(|t| t.kind),
+            Some(snipdeck_app::toast::ToastKind::Danger)
+        );
+    };
+    r.ctl.unlock_with_password(password()).expect("opened");
+    names_it(&r, Some(ToastMessage::Unlocked));
+    assert!(r.secret().is_some(), "the other items are readable");
+    let next = support::pw("another");
+    r.ctl
+        .change_master_password(password(), next, next)
+        .expect("changed");
+    names_it(&r, Some(ToastMessage::MasterPasswordChanged));
+    r.ctl.remove_master_password(next).expect("removed");
+    names_it(&r, Some(ToastMessage::MasterPasswordRemoved));
+    // Without a password the library opens at the start.
+    let mut r = r.restart();
+    names_it(&r, None);
+    r.ctl
+        .set_master_password(password(), password())
+        .expect("set");
+    names_it(&r, Some(ToastMessage::MasterPasswordSet));
+    std::fs::write(file, bytes).expect("the file is back");
+    // The red toast stays in front of good news until it is closed.
+    r.ctl.toast_dismiss();
+    r.ctl.lock_now();
+    r.ctl.unlock_with_password(password()).expect("opened");
+    assert_eq!(r.toast(), Some(ToastMessage::Unlocked));
+    assert!(!r.ctl.store().has_plain_sensitive().expect("scan"));
 }

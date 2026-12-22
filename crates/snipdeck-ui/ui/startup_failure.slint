@@ -98,13 +98,17 @@ export component StartupFailureWindow inherits Window {
     // The words of the two views, shown below and given to a screen reader with the group.
     property <string> heading: root.confirming ? @tr("Start with a new library?") : @tr("Snipdeck couldn’t open your library");
     property <string> aside-text: @tr("Snipdeck couldn’t move your library aside, so it is still where it was.");
-    property <string> move-text: @tr("Snipdeck will move your library into a new folder inside your Snipdeck folder and start with an empty one. Nothing is deleted.");
+    property <string> move-text: @tr("Snipdeck will move your library into a new folder inside your data folder and start with an empty one. Nothing is deleted.");
     property <string> backup-text: root.has-backup
         ? @tr("To bring a backup back afterwards, use Settings > Backups and your data > Restore.")
         : @tr("Snipdeck found no backup in your backups folder.");
+    // The first view's way back to a backup: a restore is only reached through a new library.
+    property <bool> offers-restore: root.can-restore && root.has-backup;
+    property <string> restore-text: @tr("To get your library back from a backup, choose Start a new library…, then use Settings > Backups and your data > Restore.");
     property <string> spoken: root.heading + "\n" + (root.confirming
         ? root.move-text + "\n" + root.backup-text
-        : (root.aside-failed ? root.aside-text + "\n" : "") + root.message);
+        : (root.aside-failed ? root.aside-text + "\n" : "") + root.message
+            + (root.offers-restore ? "\n" + root.restore-text : ""));
 
     init => { Palette.dark = root.dark; }
     changed dark => { Palette.dark = root.dark; }
@@ -165,10 +169,18 @@ export component StartupFailureWindow inherits Window {
                     wrap: word-wrap;
                     accessible-role: AccessibleRole.text;
                 }
+                if root.offers-restore: Text {
+                    text: root.restore-text;
+                    color: Theme.text-primary;
+                    font-family: Fonts.sans;
+                    font-size: Type.base;
+                    wrap: word-wrap;
+                    accessible-role: AccessibleRole.text;
+                }
                 VerticalLayout {
                     spacing: Space.s1;
                     Text {
-                        text: @tr("Your Snipdeck folder");
+                        text: @tr("Your data folder");
                         color: Theme.text-secondary;
                         font-family: Fonts.sans;
                         font-size: Type.sm;
@@ -177,7 +189,7 @@ export component StartupFailureWindow inherits Window {
                     }
                     CopyField {
                         text: root.folder;
-                        label: @tr("Your Snipdeck folder");
+                        label: @tr("Your data folder");
                         ink: Theme.text-primary;
                         family: Fonts.mono;
                         by-char: true;

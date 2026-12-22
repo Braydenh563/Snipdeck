@@ -36,6 +36,12 @@ DEK --[optional master password: Argon2id + XChaCha20-Poly1305]--> --KeyProvider
   sealed under the new one (the key history, next section), so backups made before the change
   still restore. The automatic `pre-v*.bak` copy made at an
   upgrade has the previous key record cleared (and is deleted if that fails).
+* An encrypted item that the current DEK does not open (a damaged payload, a lost attachment file) stops the rotation:
+  the transaction and its new envelope files are rolled back, and `Error::Unreadable` lists every such item with where
+  it is, the Trash included, and why: `Damaged` (the data is there and does not open) or `File` (an attachment file is
+  missing, incomplete or cannot be read, so it may come back). The app names them, and advises deleting only as the last
+  resort for a missing file; none is skipped or deleted, because leaving one behind would leave it under a key only the
+  history holds. Errors of the database, and of writing the new envelopes, are not put down to an item.
 
 ## Backups across a key rotation and without the live database (audits A2-1, A2-2, A1-1)
 
@@ -181,6 +187,17 @@ The store does the encryption; the app never handles envelopes.
   record is replaced and not kept; the old data key joins the key history) and `lock_key_ring` (drops the DEK and every decrypted payload held in
   memory) complete it. The DEK is held in the `Store` only while unlocked. `KeyRing` brings the
   `KeyProvider`, so DPAPI plugs in at milestone 2 without store changes.
+* **An item that cannot be read never keeps the library shut.** Making, opening or changing the key encrypts what
+  is still in plain text. An item of those whose content cannot be read (its attachment file is lost, its row is damaged)
+  is left exactly as it is, `encrypted = 0`, and every later opening or change tries it again. All its payloads are read
+  before any is written, so a failed write is never taken for the item's fault: that still rolls everything back.
+  `Store::take_left_plain` names these items and the app's toast lists them, after "unlocked" or "password set". A first
+  password goes on rather than refuses: refusing would leave every other sensitive item in plain text too, and
+  going on loses nothing.
+  Until then the item is behind the lock like the others (`formats` answers `EncryptionLocked`, and it cannot be made
+  not sensitive while locked), its name, tags and pin can change, an edit encrypts it once its content can be read, and
+  the health check warns about it. Its bytes on disk are plain text.
+  With a Windows key that is lost for good, such an item is therefore as shut in the app as the encrypted ones.
 * **Which items.** Without a key ring, sensitive items are kept in plain text (Free: masking
   only, SPEC §6). With one, every write of a sensitive item stores each payload as an
   `SNENC2` envelope bound to its slot, and sets `items.encrypted = 1`. That column, not the
@@ -266,14 +283,43 @@ only for the PIN or biometric. So someone with the user's files **and** their He
 library without the master password, for at most 7 days after the last password unlock. The files alone (a copied
 disk or backup of the profile) open nothing: the stored text holds no key and no signature. On a PC without a TPM
 Windows keeps the credential in software, and the protection is then that of the Windows account and PIN. Turning
-Hello off, a password change, an erase or a failed unlock empties the stored copy and (where the key record
-changed) deletes the credential. Hello stays opt-in and off by default.
+Hello off, a password change, an erase or a failed unlock empties the stored copy; turning Hello off, an erase and
+removing or newly setting the password also delete the credential. Hello stays opt-in and off by default.
 
 The copy records the time of the
-password unlock. Turning Hello on is two Windows prompts, the fewest it needs: one makes the credential (`RequestCreateAsync`, which returns no signature) and one signature seals the copy (owner report 2026-12-08: it was three, a second signature compared for repeatability). Every later seal (after a password unlock) signs once with the existing credential; only a credential Windows lost is made again first. A Hello whose signatures are not repeatable is found at its first unlock instead (the copy does not open, the password is asked, the next seal compares two signatures and turns Hello off); it never opens the library. An unlock is one prompt; turning Hello off is none. A later Hello prompt re-signs the challenge and opens it, in the same run or after a restart
+password unlock. Turning Hello on is two Windows prompts, the fewest it needs: one makes the credential (`RequestCreateAsync`, which returns no signature) and one signature seals the copy (owner report 2026-12-08: it was three, a second signature compared for repeatability). Every later seal (after a password unlock) signs once with the existing credential; one that Windows lost, or that the library does not have yet (below), is made first, which is one prompt more. A Hello whose signatures are not repeatable is found at its first unlock instead (the copy does not open, the password is asked, the next seal compares two signatures and turns Hello off); it never opens the library. An unlock is one prompt; turning Hello off is none. A later Hello prompt re-signs the challenge and opens it, in the same run or after a restart
 (the stored copy, above); after 7 days from the last password unlock (injected clock, the system's wall clock in the app; a clock set back to before the password unlock counts as
 expired, but one set back to any later moment makes the 7 days last that much longer, and since the copy is stored a restart no longer ends that: the limit is a convenience bound against a forgotten password, not a defence against someone who can set the clock and pass Hello) the copy is dropped and the password is asked, without a Hello prompt. A cancelled unlock keeps the copy (the button stays for another try); failure, a removed PIN or a wrong signature (for example a PIN reset made a new credential) fall back to the
-password and drop the copy; the option stays on and the next password unlock seals a new copy (one prompt). A cancelled seal never turns Hello off and never counts. A seal that fails twice in a row after password unlocks, or a Hello that is not repeatable, turns the option off and says why (toast, and a line in the unlock window); turning Hello on that fails or is cancelled leaves the switch off. After a changed credential the unlock window says so once, and the next password unlock re-checks that the signature repeats before it seals. Only the first Hello answer after start-up seals; opening Settings or the unlock window later never prompts. The copy is bound to the stored key record it was sealed for: if the record changed (the library was erased, the key forgotten) the copy is refused, Hello is turned off and the password is asked. Turning Hello off, erasing the library, removing or newly setting a password forgets the copy, switches Hello off and deletes the Windows credential "Snipdeck" (`HelloAuthenticator::delete_credential`, `KeyCredentialManager::DeleteAsync`; UNVERIFIED on Windows); changing the password drops the copy and seals a new one at once (one Hello prompt). A switch-on cut short by a lock, or made while locked, goes back off with a message. Closing the unlock window stops a Hello unlock under way. Keys and signatures are zeroized after use, and so is the SHA-256 state that derives the wrapping key (sha2 `zeroize` feature).
+password and drop the copy; the option stays on and the next password unlock seals a new copy (one prompt). A cancelled seal never turns Hello off and never counts. A seal that fails twice in a row after password unlocks, or a Hello that is not repeatable, turns the option off and says why (toast, and a line in the unlock window); turning Hello on that fails or is cancelled leaves the switch off. After a changed credential the unlock window says so once, and the next password unlock re-checks that the signature repeats before it seals. Only the first Hello answer after start-up seals; opening Settings or the unlock window later never prompts. The copy is bound to the stored key record it was sealed for: if the record changed (the library was erased, the key forgotten) the copy is refused, Hello is turned off and the password is asked. Turning Hello off, erasing the library, removing or newly setting a password forgets the copy, switches Hello off and deletes this library's own Windows credential (below; `HelloAuthenticator::delete_credential`, `KeyCredentialManager::DeleteAsync`; UNVERIFIED on Windows); changing the password drops the copy and seals a new one at once (one Hello prompt). A switch-on cut short by a lock, or made while locked, goes back off with a message. Closing the unlock window stops a Hello unlock under way. Keys and signatures are zeroized after use, and so is the SHA-256 state that derives the wrapping key (sha2 `zeroize` feature).
+
+**One Hello key per library.** Earlier builds used one key, `Snipdeck`, for every library of a Windows user, so turning
+Hello off in one library took it from the others. Now each library has its own, named `Snipdeck-` and 32 random hex
+digits.
+
+* **Where the id is.** `hello_key` in `settings.json`, as `id:mark`. It is not a secret. The mark is a salted SHA-256 of
+  the data folder's full path and the time the folder was made (`Store::folder_mark`): it says that the key was made in
+  this very folder and not in a copy, usually also when the copy is put where the first was. Not when a tool brought the
+  folder's creation time back too (a disk image, `robocopy /DCOPY:T`) or the drive keeps no such time: then turning Hello
+  off in one of the two can delete the other's key, and the other asks for its password. On a drive whose folder times
+  shift, a library makes a new key when they do.
+* **Deleting.** A library deletes only a key whose mark matches its folder. A copied folder carries the id of the first
+  one's key; it may open with that key, never deletes it, and gets its own at the next password unlock. A moved folder is
+  treated like a copy: its old key stays in Windows. So does the key of a library whose settings were reset, or whose
+  set-up was given up while Windows was still asking. If Windows refuses a deletion, the id is kept for the next try. The
+  sealed copy goes from the settings in every case, written at once (a failed write is tried again), and without it a leftover key opens nothing.
+* **The shared key.** A library that has a sealed copy and no id goes on opening with `Snipdeck`. The next password unlock
+  or Hello set-up makes its own key and seals under that. Nothing ever deletes the shared key, because another library may
+  still use it; it stays in Windows.
+* **Restore and rebuild** do not touch `settings.json`. The sealed copy is bound to the key record, so a library whose
+  record changed refuses it and asks for the password.
+* **`settings.json` is not trusted.** The id must be exactly 32 lowercase hex digits before it is used in a name, so no
+  other credential can be opened or deleted through it. A file that was edited, reset or brought back from another
+  folder costs at most a new Hello set-up: the master password never depends on it. Someone who can edit the file on
+  purpose could copy another library's id and forge the mark (it has no secret in it); switching Hello off would then
+  delete that library's Hello key, and its password still opens it.
+* **An older build** used for a while in between seals under `Snipdeck` again and leaves the id in the file. The next
+  Hello unlock then fails once, and the password unlock after it sets Hello up again. Turning Hello off in an older build
+  still deletes the shared key.
 
 ## Master password text and wrong tries
 

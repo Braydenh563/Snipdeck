@@ -238,6 +238,10 @@ where
         }
         self.store
             .adopt_key_ring(opened, &record, history.as_deref())?;
+        let left = self.store.take_left_plain();
+        if !left.is_empty() {
+            self.show_toast(super::not_encrypted(None, left));
+        }
         self.refresh_master();
         self.sync_recent_gate();
         Ok(())
@@ -271,6 +275,7 @@ where
         });
         self.lock.prompt = Prompt::Open {
             panel_returns: false,
+            wanted: None,
         };
         // The user is about to type: the idle lock (which closes this prompt) starts over.
         self.note_activity();
