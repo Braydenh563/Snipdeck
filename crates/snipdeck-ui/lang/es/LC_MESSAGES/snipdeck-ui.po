@@ -3903,6 +3903,12 @@ msgstr "Guardar contenido en Snipdeck"
 msgid "Save from clipboard"
 msgstr "Guardar desde el portapapeles"
 
+msgid "Save or close it before you edit “{}”."
+msgstr "Guárdalo o ciérralo antes de editar “{}”."
+
+msgid "Save or close it before you open another item."
+msgstr "Guárdalo o ciérralo antes de abrir otro fragmento."
+
 msgid "Save path to Snipdeck"
 msgstr "Guardar ruta en Snipdeck"
 
@@ -4996,6 +5002,9 @@ msgstr "Este es tu tablero predeterminado, así que no se puede eliminar. Crea o
 
 msgid "This is your only board. Add another before deleting it."
 msgstr "Este es tu único tablero. Añade otro antes de eliminarlo."
+
+msgid "This item is still open."
+msgstr "Este fragmento sigue abierto."
 
 msgid "This item was deleted, so nothing was saved."
 msgstr "Este fragmento se eliminó, así que no se guardó nada."
@@ -6651,6 +6660,9 @@ msgstr "“w” para semanas"
 
 msgid "“y” for years"
 msgstr "“y” para años"
+
+msgid "“{}” is still open."
+msgstr "“{}” sigue abierto."
 
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}, no es un nombre de color exacto. No se copió nada. Haz clic en la fila Nombre para cambiar a {}."

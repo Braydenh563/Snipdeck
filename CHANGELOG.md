@@ -46,6 +46,7 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 - An untitled template is named without its placeholder syntax: "Your order … ships …", not "Your order {field:Order|42} ships {date}".
 - **A new item that opened with text is kept too.** Quick add's **More options** and a template made from examples lost everything you
   had typed when the window they came from closed. **New item** now brings it back, and an older half-typed item is kept beside it.
+- Asking for another item while one is being edited now says so in the editor, with both names. Before, the open one just came to the front.
 - An unsaved item comes back with its trigger, the trigger's options and "Always paste as plain text"; they were left out before.
 - A placeholder you choose right after naming a blank goes in after that blank, not inside it.
 - `Ctrl+Z` takes back a placeholder chosen from the suggestions.

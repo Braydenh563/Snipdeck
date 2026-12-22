@@ -3903,6 +3903,12 @@ msgstr "Salvar conteúdo no Snipdeck"
 msgid "Save from clipboard"
 msgstr "Salvar da área de transferência"
 
+msgid "Save or close it before you edit “{}”."
+msgstr "Salve-o ou feche-o antes de editar “{}”."
+
+msgid "Save or close it before you open another item."
+msgstr "Salve-o ou feche-o antes de abrir outro trecho."
+
 msgid "Save path to Snipdeck"
 msgstr "Salvar caminho no Snipdeck"
 
@@ -4996,6 +5002,9 @@ msgstr "Este é o seu quadro padrão e não pode ser excluído. Crie outros quad
 
 msgid "This is your only board. Add another before deleting it."
 msgstr "Este é o seu único quadro. Adicione outro antes de excluí-lo."
+
+msgid "This item is still open."
+msgstr "Este trecho ainda está aberto."
 
 msgid "This item was deleted, so nothing was saved."
 msgstr "Este trecho foi excluído, então nada foi salvo."
@@ -6651,6 +6660,9 @@ msgstr "“w” para semanas"
 
 msgid "“y” for years"
 msgstr "“y” para anos"
+
+msgid "“{}” is still open."
+msgstr "“{}” ainda está aberto."
 
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}, não é um nome de cor exato. Nada foi copiado. Clique na linha Nome para mudar para {}."

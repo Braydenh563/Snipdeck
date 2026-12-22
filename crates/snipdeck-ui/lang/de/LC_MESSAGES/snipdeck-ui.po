@@ -3903,6 +3903,12 @@ msgstr "Inhalt in Snipdeck speichern"
 msgid "Save from clipboard"
 msgstr "Aus der Zwischenablage speichern"
 
+msgid "Save or close it before you edit “{}”."
+msgstr "Speichere oder schließe ihn, bevor du „{}“ bearbeitest."
+
+msgid "Save or close it before you open another item."
+msgstr "Speichere oder schließe ihn, bevor du einen anderen Textbaustein öffnest."
+
 msgid "Save path to Snipdeck"
 msgstr "Pfad in Snipdeck speichern"
 
@@ -4996,6 +5002,9 @@ msgstr "Das ist dein Standard-Board und kann nicht gelöscht werden. Lege weiter
 
 msgid "This is your only board. Add another before deleting it."
 msgstr "Dies ist dein einziges Board. Füge ein weiteres hinzu, bevor du es löschst."
+
+msgid "This item is still open."
+msgstr "Dieser Textbaustein ist noch geöffnet."
 
 msgid "This item was deleted, so nothing was saved."
 msgstr "Dieser Textbaustein wurde gelöscht, daher wurde nichts gespeichert."
@@ -6651,6 +6660,9 @@ msgstr "“w” für Wochen"
 
 msgid "“y” for years"
 msgstr "“y” für Jahre"
+
+msgid "“{}” is still open."
+msgstr "„{}“ ist noch geöffnet."
 
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}, kein exakter Farbname. Nichts kopiert. Klicke auf die Zeile „Name“, um zu {} zu wechseln."

@@ -691,8 +691,8 @@ where
         slot.draft_base = None;
         slot.original_text = None;
         slot.original_trigger.clear();
-        // The draft of a new item that is there now is that of another, half-typed one.
-        slot.no_draft |= self.has_draft(DraftKey::New);
+        // The drafts of new items that are there now are those of other, half-typed ones.
+        self.take_new_key(slot);
     }
 
     /// After an unlock: opens the editor parked last again with what was typed, marked as unsaved.
@@ -855,9 +855,6 @@ where
         let Some(drafts) = self.editor_env.drafts.as_ref() else {
             return false;
         };
-        if input.content.len() > item_editor::DRAFT_TEXT_MAX_BYTES {
-            return false;
-        }
         let key = slot.draft_key();
         if input.sensitive || slot.original_sensitive {
             if !slot.draft_cleared && !slot.keep_draft {
@@ -867,6 +864,9 @@ where
                     crate::trace!("draft not removed: {e}");
                 }
             }
+            return false;
+        }
+        if input.content.len() > item_editor::DRAFT_TEXT_MAX_BYTES {
             return false;
         }
         slot.draft_cleared = false;

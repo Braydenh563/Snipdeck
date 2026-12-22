@@ -193,6 +193,13 @@ pub enum EditorProblem {
     Tag(NameError),
     /// Saving failed for a reason that belongs to no field.
     Save(SaveFailure),
+    /// Another item was asked for while this editor is open: it stays, and says so.
+    AnotherOpen {
+        /// The name of the item in the editor (empty: it has none).
+        open: String,
+        /// The name of the item asked for (empty: a new one, or it has none).
+        asked: String,
+    },
     /// Writing the draft failed.
     DraftNotSaved,
     /// The file dialog could not be shown.
@@ -460,7 +467,8 @@ pub fn choose_placeholder(
 
 /// Whether an optional section is open at `at`.
 fn in_section(content: &str, at: usize) -> bool {
-    let before = &content[..at];
+    // `{{` is a brace, not the start of a placeholder.
+    let before = content[..at].replace("{{", "");
     before.matches("{optional:").count() > before.matches("{/optional}").count()
 }
 
@@ -1365,6 +1373,10 @@ mod tests {
         }
         let (after, ..) = choose_placeholder(text, text.len(), text.len(), token, "");
         assert!(after.len() > text.len(), "after the section it goes in");
+        // Doubled braces are text, not a section.
+        let text = "{{optional:PS}} ";
+        let (after, ..) = choose_placeholder(text, text.len(), text.len(), token, "");
+        assert!(after.len() > text.len(), "{after}");
     }
 
     #[test]

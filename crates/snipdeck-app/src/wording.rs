@@ -1497,6 +1497,9 @@ where
             SaveFailure::Storage => t.invoke_save_storage(),
             SaveFailure::Other => t.invoke_save_other(),
         },
+        EditorProblem::AnotherOpen { open, asked } => {
+            t.invoke_another_open(open.as_str().into(), asked.as_str().into())
+        }
         EditorProblem::DraftNotSaved => t.invoke_draft_not_saved(),
         EditorProblem::BrowseFailed => t.invoke_browse_failed(),
     }

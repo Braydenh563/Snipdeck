@@ -1,8 +1,8 @@
 //! Drafts of the item editor: what was typed and not yet saved, kept in `drafts/` under the data
 //! folder so a crash, a power cut or a closed window does not lose it.
 //!
-//! One file per editor: `new.json` for the New item editor (`new-text.json` for one that was opened with
-//! text while another half-typed item was kept), `<item id>.json` for an item being
+//! One file per editor: `new.json` for the New item editor (`new-2.json` to `new-9.json` for one that
+//! was opened with text while other half-typed items were kept), `<item id>.json` for an item being
 //! edited. The editor writes it every [`AUTOSAVE_EVERY`] while something changed (the clock and
 //! the timer belong to the caller, so tests run on a frozen one), and removes it when the item
 //! is saved or the changes are discarded.
@@ -43,17 +43,23 @@ const MAX_FILE_BYTES: u64 = 2 * crate::item_editor::MAX_TEXT_BYTES as u64 + 256 
 pub enum DraftKey {
     /// The New item editor.
     New,
-    /// A New item editor opened with text while [`New`](Self::New) held another half-typed item.
-    NewWithText,
+    /// A New item editor opened with text while the ones before it held other half-typed items
+    /// (see [`new_items`](Self::new_items)).
+    NewBeside(u8),
     /// The editor of this item.
     Item(ItemId),
 }
 
 impl DraftKey {
+    /// The drafts of new items, in the order they are taken and brought back.
+    pub fn new_items() -> impl Iterator<Item = Self> {
+        std::iter::once(Self::New).chain((2..=9).map(Self::NewBeside))
+    }
+
     fn file_name(self) -> String {
         match self {
             Self::New => "new.json".to_owned(),
-            Self::NewWithText => "new-text.json".to_owned(),
+            Self::NewBeside(number) => format!("new-{number}.json"),
             Self::Item(id) => format!("{id}.json"),
         }
     }

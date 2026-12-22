@@ -3875,6 +3875,12 @@ msgstr "将内容保存到 Snipdeck"
 msgid "Save from clipboard"
 msgstr "从剪贴板保存"
 
+msgid "Save or close it before you edit “{}”."
+msgstr "请先保存或关闭它，再编辑“{}”。"
+
+msgid "Save or close it before you open another item."
+msgstr "请先保存或关闭它，再打开其他片段。"
+
 msgid "Save path to Snipdeck"
 msgstr "将路径保存到 Snipdeck"
 
@@ -4955,6 +4961,9 @@ msgstr "这是默认看板，无法删除。可以新建其他看板来分组。
 
 msgid "This is your only board. Add another before deleting it."
 msgstr "这是你唯一的看板。请先添加另一个再删除它。"
+
+msgid "This item is still open."
+msgstr "此片段仍处于打开状态。"
 
 msgid "This item was deleted, so nothing was saved."
 msgstr "此片段已被删除，因此未保存任何内容。"
@@ -6567,6 +6576,9 @@ msgstr "“w” 表示周"
 
 msgid "“y” for years"
 msgstr "“y” 表示年"
+
+msgid "“{}” is still open."
+msgstr "“{}”仍处于打开状态。"
 
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}，不是精确的颜色名称。未复制任何内容。点击“名称”行可切换为 {}。"

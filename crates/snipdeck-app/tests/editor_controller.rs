@@ -192,6 +192,49 @@ fn a_second_request_brings_the_open_editor_forward_and_keeps_it() {
 }
 
 #[test]
+fn asking_for_another_item_says_which_one_is_open() {
+    let another = |open: &str, asked: &str| {
+        Some(EditorProblem::AnotherOpen {
+            open: open.to_owned(),
+            asked: asked.to_owned(),
+        })
+    };
+    let mut r = rig();
+    let office = id_of(&r.ctl, "Office");
+    r.ctl.open_new_item(Origin::Main);
+    let other = {
+        let v = view(&r.ctl);
+        r.ctl.item_editor_save(&typed(&v, "Second", "text"));
+        id_of(&r.ctl, "Second")
+    };
+    r.ctl.open_item_editor(office);
+    r.ctl.open_item_editor(office);
+    assert_eq!(view(&r.ctl).banner, None, "the same item: nothing to say");
+    r.ctl.open_item_editor(other);
+    assert_eq!(view(&r.ctl).fields.title, "Office");
+    assert_eq!(view(&r.ctl).banner, another("Office", "Second"));
+    r.ctl.open_new_item(Origin::Main);
+    assert_eq!(view(&r.ctl).banner, another("Office", ""));
+    // Asked for the open one again: the line has done its work.
+    r.ctl.open_item_editor(office);
+    assert_eq!(view(&r.ctl).banner, None);
+    r.ctl.item_editor_cancel();
+
+    r.ctl.open_new_item(Origin::Main);
+    r.ctl.open_new_item(Origin::Main);
+    assert_eq!(view(&r.ctl).banner, None);
+    r.ctl
+        .open_new_item_with(Origin::Main, "more", "", None, false);
+    assert_eq!(
+        view(&r.ctl).banner,
+        another("", ""),
+        "its text was not taken"
+    );
+    r.ctl.toggle_item_sensitive(other);
+    assert_eq!(view(&r.ctl).banner, another("", "Second"));
+}
+
+#[test]
 fn a_library_with_no_list_says_so_instead_of_opening() {
     let dir = tempfile::tempdir().expect("dir");
     let provider = SharedProvider::new();
@@ -2501,5 +2544,79 @@ fn a_prefilled_sensitive_item_leaves_no_draft() {
     r.ctl.item_editor_set_trigger(";secret");
     r.ctl.item_editor_autosave(&v.fields);
     r.ctl.item_editor_park(&v.fields);
+    assert_eq!(draft_files(r.dir.path()), Vec::<String>::new());
+}
+
+#[test]
+fn several_prefilled_new_items_each_keep_a_draft_from_the_moment_they_open() {
+    let mut r = rig();
+    for text in ["one", "two", "three"] {
+        r.ctl
+            .open_new_item_with(Origin::Main, text, "", None, false);
+        // Nothing typed yet, and the app may end here.
+        let v = view(&r.ctl);
+        r.ctl.item_editor_park(&v.fields);
+    }
+    assert_eq!(
+        draft_files(r.dir.path()),
+        ["new-2.json", "new-3.json", "new.json"]
+    );
+    for text in ["one", "two", "three"] {
+        r.ctl.open_new_item(Origin::Main);
+        assert_eq!(view(&r.ctl).fields.content, text);
+        r.ctl.item_editor_cancel();
+    }
+    assert_eq!(draft_files(r.dir.path()), Vec::<String>::new());
+
+    r.ctl
+        .open_new_item_with(Origin::Main, "four", "", None, false);
+    assert_eq!(draft_files(r.dir.path()), ["new.json"], "before any typing");
+}
+
+#[test]
+fn a_title_or_the_sensitive_switch_alone_does_not_pull_in_an_older_draft() {
+    let mut r = rig();
+    r.ctl.open_new_item(Origin::Main);
+    let v = view(&r.ctl);
+    r.ctl
+        .item_editor_park(&typed(&v, "Older", "half a thought"));
+    for (title, sensitive) in [("Named", false), ("", true)] {
+        r.ctl
+            .open_new_item_with(Origin::Main, "", title, None, sensitive);
+        let v = view(&r.ctl);
+        assert_eq!(v.fields.title, title);
+        assert_eq!(v.fields.content, "");
+        r.ctl.item_editor_autosave(&v.fields);
+        r.ctl.item_editor_cancel();
+        assert_eq!(draft_files(r.dir.path()), ["new.json"]);
+    }
+    r.ctl.open_new_item(Origin::Main);
+    assert_eq!(view(&r.ctl).fields.content, "half a thought");
+}
+
+#[test]
+fn turning_sensitive_on_removes_the_draft_of_a_text_too_long_for_one() {
+    let mut r = rig();
+    r.ctl.open_new_item(Origin::Main);
+    let v = view(&r.ctl);
+    r.ctl.item_editor_autosave(&typed(&v, "", SECRET));
+    assert_eq!(draft_files(r.dir.path()), ["new.json"]);
+    let long = format!("{SECRET}{}", "x".repeat(DRAFT_TEXT_MAX_BYTES));
+    r.ctl.item_editor_autosave(&EditorInput {
+        sensitive: true,
+        ..typed(&v, "", &long)
+    });
+    assert_eq!(draft_files(r.dir.path()), Vec::<String>::new());
+}
+
+#[test]
+fn a_restored_draft_that_is_emptied_does_not_come_back() {
+    let mut r = rig();
+    r.ctl.open_new_item(Origin::Main);
+    let v = view(&r.ctl);
+    r.ctl.item_editor_park(&typed(&v, "", "half a thought"));
+    r.ctl.open_new_item(Origin::Main);
+    let v = view(&r.ctl);
+    r.ctl.item_editor_park(&typed(&v, "", ""));
     assert_eq!(draft_files(r.dir.path()), Vec::<String>::new());
 }

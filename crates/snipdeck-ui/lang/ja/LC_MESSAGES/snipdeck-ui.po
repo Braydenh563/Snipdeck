@@ -3875,6 +3875,12 @@ msgstr "内容を Snipdeck に保存"
 msgid "Save from clipboard"
 msgstr "クリップボードから保存"
 
+msgid "Save or close it before you edit “{}”."
+msgstr "「{}」を編集する前に、保存するか閉じてください。"
+
+msgid "Save or close it before you open another item."
+msgstr "別のスニペットを開く前に、保存するか閉じてください。"
+
 msgid "Save path to Snipdeck"
 msgstr "パスを Snipdeck に保存"
 
@@ -4955,6 +4961,9 @@ msgstr "これはデフォルトのボードなので削除できません。ほ
 
 msgid "This is your only board. Add another before deleting it."
 msgstr "ボードはこれだけです。削除する前に別のボードを追加してください。"
+
+msgid "This item is still open."
+msgstr "このスニペットはまだ開いています。"
 
 msgid "This item was deleted, so nothing was saved."
 msgstr "このスニペットは削除されたため、何も保存されませんでした。"
@@ -6567,6 +6576,9 @@ msgstr "“w” は週"
 
 msgid "“y” for years"
 msgstr "“y” は年"
+
+msgid "“{}” is still open."
+msgstr "「{}」はまだ開いています。"
 
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}、正確な色名ではありません。何もコピーしませんでした。「名前」行をクリックすると {} に切り替わります。"
