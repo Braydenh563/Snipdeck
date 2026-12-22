@@ -101,6 +101,7 @@ impl FillModel {
         locale: Locale,
     ) -> Self {
         let fields: Vec<Field> = template.prompts().into_iter().map(field_of).collect();
+        let touched = vec![false; fields.len()];
         let initial = fields.iter().map(|f| f.value.clone()).collect();
         let mut model = Self {
             item,
@@ -116,7 +117,7 @@ impl FillModel {
             offered: Vec::new(),
             offered_from: BTreeSet::new(),
             sources: BTreeSet::from([item]),
-            touched: vec![false; fields.len()],
+            touched,
             answers_not_kept: false,
         };
         model.refresh_enabled();
