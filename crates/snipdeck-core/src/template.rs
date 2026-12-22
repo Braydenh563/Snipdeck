@@ -106,6 +106,7 @@ use unicode_segmentation::UnicodeSegmentation as _;
 use crate::Timestamp;
 
 mod calc;
+pub mod learn;
 mod locale;
 pub mod transform;
 
