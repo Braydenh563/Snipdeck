@@ -89,7 +89,9 @@ export component TextField inherits VerticalLayout {
     // (find and replace) keeps it, still drawn, and also when Tab comes back, which would select everything.
     in property <bool> keep-selection: false;
     property <int> focused-anchor;
-    // The caret as it was when the field lost the focus.
+    // The selection as it was when the field lost the focus. Not `focused-anchor`: that may already follow the
+    // "select all" of a Tab when the focus change is handled.
+    property <int> kept-anchor;
     property <int> kept-caret;
 
     out property <bool> has-focus: input.has-focus;
@@ -152,6 +154,7 @@ export component TextField inherits VerticalLayout {
     public function set-selection(from: int, to: int) {
         input.set-selection-offsets(from, to);
         root.focused-anchor = from;
+        root.kept-anchor = from;
         root.kept-caret = to;
     }
     // Tab into a field selects all of its text: puts back the selection it had.
@@ -162,7 +165,7 @@ export component TextField inherits VerticalLayout {
         let y = flick.content-y;
         input.select-all();
         if (input.anchor-position-byte-offset == from && input.cursor-position-byte-offset == to) {
-            input.set-selection-offsets(root.focused-anchor, root.kept-caret);
+            input.set-selection-offsets(root.kept-anchor, root.kept-caret);
         } else {
             input.set-selection-offsets(from, to);
         }
@@ -172,11 +175,12 @@ export component TextField inherits VerticalLayout {
 
     changed has-focus => {
         if (input.has-focus) {
-            if (root.keep-selection && root.focused-anchor != root.kept-caret && input.anchor-position-byte-offset == 0) {
+            if (root.keep-selection && root.kept-anchor != root.kept-caret && input.anchor-position-byte-offset == 0) {
                 root.restore-selection();
             }
             root.focused-anchor = input.anchor-position-byte-offset;
         } else {
+            root.kept-anchor = root.focused-anchor;
             root.kept-caret = input.cursor-position-byte-offset;
         }
         if (!input.has-focus && root.keep-selection && root.focused-anchor != input.anchor-position-byte-offset) {
