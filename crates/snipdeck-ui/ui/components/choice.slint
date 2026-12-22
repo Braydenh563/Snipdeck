@@ -132,6 +132,8 @@ export component Checkbox inherits Rectangle {
     in property <int> focus-request: 0;
     // Off in a form, where Enter moves on (`entered`) and only Space flips the box.
     in property <bool> enter-flips: true;
+    // The box holds the keyboard: a scrolling host brings it into view.
+    out property <bool> has-focus: scope.has-focus;
     callback toggled(bool);
     callback entered();
 

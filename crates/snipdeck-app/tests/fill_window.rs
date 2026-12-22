@@ -13,7 +13,7 @@
 use std::{cell::RefCell, rc::Rc};
 
 use i_slint_backend_testing::{AccessibleRole, ElementHandle};
-use slint::{ComponentHandle, Global, Model, platform::Key};
+use slint::{ComponentHandle, Global, Model, platform::Key, platform::WindowEvent};
 use snipdeck_app::{
     binding::Binding,
     controller::{Controller, Effect, HelpTopic, Services},
@@ -751,6 +751,35 @@ fn a_changed_tick_or_choice_still_follows_its_row() {
 }
 
 #[test]
+fn a_choice_with_nothing_chosen_waits_for_a_pick_before_it_pastes() {
+    on_ui_thread(|| {
+        let r = rig_asking("See you {choose:Day|Friday|Monday}.");
+        let (_picker, form) = r.open_form(false);
+        let checked =
+            |label: &str| element(&form, label, AccessibleRole::RadioButton).accessible_checked();
+        assert_eq!(checked("Friday"), Some(false));
+        assert_eq!(checked("Monday"), Some(false));
+        assert_eq!(form.get_preview(), "See you \u{2039}Day\u{203a}.");
+        press(form.window(), &key(Key::Return));
+        slint::platform::update_timers_and_animations();
+        assert!(form.window().is_visible(), "nothing to paste yet");
+        assert!(form.get_showing_errors());
+        assert_eq!(r.ctl.borrow().services().keyboard.sent.len(), 0);
+        press(form.window(), &key(Key::DownArrow));
+        slint::platform::update_timers_and_animations();
+        assert_eq!(checked("Friday"), Some(true));
+        press(form.window(), &key(Key::Return));
+        slint::platform::update_timers_and_animations();
+        assert!(!form.window().is_visible());
+        let ctl = r.ctl.borrow();
+        let Data::Text(text) = &ctl.services().clipboard.written[0].data()[0] else {
+            panic!("text on the clipboard")
+        };
+        assert_eq!(text, "See you Friday.");
+    });
+}
+
+#[test]
 fn a_required_field_with_only_spaces_is_flagged_and_focused_and_nothing_is_pasted() {
     on_ui_thread(|| {
         let (_r, _p, form) = rich_form();
@@ -766,6 +795,168 @@ fn a_required_field_with_only_spaces_is_flagged_and_focused_and_nothing_is_paste
             FormTexts::get(&form).invoke_field_required().as_str(),
             "the spaces-only field says it is required"
         );
+    });
+}
+
+/// The text the last use put on the clipboard.
+fn used_text(r: &Rig) -> String {
+    let ctl = r.ctl.borrow();
+    let Data::Text(text) = &ctl.services().clipboard.written[0].data()[0] else {
+        panic!("text on the clipboard")
+    };
+    text.clone()
+}
+
+fn error_of(form: &TemplateFillWindow, at: usize) -> String {
+    form.get_fields().row_data(at).expect("field").error.into()
+}
+
+fn submit_by_keys(form: &TemplateFillWindow) {
+    chord(form.window(), &[Key::Control], &key(Key::Return));
+    slint::platform::update_timers_and_animations();
+}
+
+/// Presses Enter (with `modifiers`) and holds it until the system has repeated the key twice.
+fn hold_enter(form: &TemplateFillWindow, modifiers: &[Key]) {
+    let window = form.window();
+    let send = |event| {
+        window.dispatch_event(event);
+        slint::platform::update_timers_and_animations();
+    };
+    for m in modifiers {
+        send(WindowEvent::KeyPressed {
+            text: key(*m).into(),
+        });
+    }
+    let enter: slint::SharedString = key(Key::Return).into();
+    send(WindowEvent::KeyPressed {
+        text: enter.clone(),
+    });
+    for _ in 0..2 {
+        send(WindowEvent::KeyPressRepeated {
+            text: enter.clone(),
+        });
+    }
+    send(WindowEvent::KeyReleased { text: enter });
+    for m in modifiers {
+        send(WindowEvent::KeyReleased {
+            text: key(*m).into(),
+        });
+    }
+}
+
+/// Review of M22: the first press marked the box and its own key repeat sent it.
+#[test]
+fn a_held_enter_marks_an_emptied_field_and_does_not_send_it() {
+    for modifiers in [&[Key::Control][..], &[]] {
+        on_ui_thread(move || {
+            let r = rig_asking("Ship to {field:City|Leeds}");
+            let (_picker, form) = r.open_form(false);
+            press(form.window(), &key(Key::Delete));
+            slint::platform::update_timers_and_animations();
+            hold_enter(&form, modifiers);
+            assert!(
+                form.window().is_visible(),
+                "{modifiers:?}: marked, not sent"
+            );
+            assert_eq!(
+                r.ctl.borrow().services().clipboard.log,
+                Vec::<String>::new()
+            );
+            let marked = FormTexts::get(&form).invoke_field_emptied();
+            assert_eq!(error_of(&form, 0), marked.as_str());
+            // Let go and pressed again, it sends.
+            press(form.window(), &key(Key::Return));
+            slint::platform::update_timers_and_animations();
+            assert!(!form.window().is_visible(), "{modifiers:?}");
+            assert_eq!(used_text(&r), "Ship to ");
+        });
+    }
+}
+
+/// Blind round 7, M22: `{field:City|Leeds}`, the box cleared, Ctrl+Enter pasted "Ship to " with no word.
+#[test]
+fn a_suggestion_the_user_deleted_is_marked_first_and_a_second_enter_pastes_it_empty() {
+    for second in [false, true] {
+        on_ui_thread(move || {
+            let r = rig_asking("Ship to {field:City|Leeds}");
+            let (_picker, form) = r.open_form(false);
+            // The suggestion is selected when the form opens.
+            press(form.window(), &key(Key::Delete));
+            slint::platform::update_timers_and_animations();
+            assert_eq!(form.get_fields().row_data(0).expect("field").value, "");
+            submit_by_keys(&form);
+            assert!(form.window().is_visible(), "marked, not pasted");
+            assert_eq!(
+                r.ctl.borrow().services().clipboard.log,
+                Vec::<String>::new()
+            );
+            assert_eq!(r.ctl.borrow().services().keyboard.sent.len(), 0);
+            let marked = FormTexts::get(&form).invoke_field_emptied();
+            assert_eq!(error_of(&form, 0), marked.as_str());
+            element(&form, marked.as_str(), AccessibleRole::Text);
+            assert_eq!(form.get_preview(), "Ship to \u{2039}City\u{203a}");
+            if second {
+                submit_by_keys(&form);
+            } else {
+                press(form.window(), &key(Key::Return));
+                slint::platform::update_timers_and_animations();
+            }
+            assert!(!form.window().is_visible(), "empty on purpose");
+            assert_eq!(used_text(&r), "Ship to ");
+        });
+    }
+}
+
+#[test]
+fn enter_on_a_marked_field_pastes_also_when_it_is_not_the_last_one() {
+    on_ui_thread(|| {
+        let r = rig_asking("{field:City|Leeds}, {field:Zip|LS1}");
+        let (_picker, form) = r.open_form(false);
+        press(form.window(), &key(Key::Delete));
+        submit_by_keys(&form);
+        assert!(form.window().is_visible());
+        assert_eq!(error_of(&form, 1), "", "only the emptied box is marked");
+        press(form.window(), &key(Key::Return));
+        slint::platform::update_timers_and_animations();
+        assert!(!form.window().is_visible());
+        assert_eq!(used_text(&r), ", LS1");
+    });
+}
+
+#[test]
+fn a_box_emptied_again_after_typing_is_marked_again() {
+    on_ui_thread(|| {
+        let r = rig_asking("Ship to {field:City|Leeds}");
+        let (_picker, form) = r.open_form(false);
+        press(form.window(), &key(Key::Delete));
+        submit_by_keys(&form);
+        type_text(form.window(), "York");
+        chord(form.window(), &[Key::Control], "a");
+        press(form.window(), &key(Key::Delete));
+        slint::platform::update_timers_and_animations();
+        assert_eq!(error_of(&form, 0), "");
+        submit_by_keys(&form);
+        assert!(form.window().is_visible(), "a new blank, marked anew");
+        assert_eq!(
+            error_of(&form, 0),
+            FormTexts::get(&form).invoke_field_emptied().as_str()
+        );
+        assert_eq!(r.ctl.borrow().services().keyboard.sent.len(), 0);
+    });
+}
+
+/// What the template itself leaves open is sent on the first Ctrl+Enter, as before.
+#[test]
+fn a_blank_the_template_allows_to_be_empty_is_not_marked() {
+    on_ui_thread(|| {
+        let r = rig_asking("To {field:CC|}.");
+        let (_picker, form) = r.open_form(false);
+        type_text(form.window(), "x");
+        press(form.window(), &key(Key::Backspace));
+        submit_by_keys(&form);
+        assert!(!form.window().is_visible());
+        assert_eq!(used_text(&r), "To .");
     });
 }
 

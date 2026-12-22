@@ -806,7 +806,7 @@ fn wire_ask(w: &ui::ItemEditor, backup: &Backup) {
     });
     let weak = w.as_weak();
     let kept = Rc::clone(backup);
-    w.on_ask_requested(move |template, from, to, name, everywhere| {
+    w.on_ask_requested(move |template, from, to, name, everywhere, fill_in| {
         let Some(w) = weak.upgrade() else {
             return 3;
         };
@@ -818,6 +818,7 @@ fn wire_ask(w: &ui::ItemEditor, backup: &Backup) {
             index(from)..index(to),
             name.as_str(),
             everywhere,
+            fill_in,
         ) {
             Ok(asked) => {
                 apply_tool(

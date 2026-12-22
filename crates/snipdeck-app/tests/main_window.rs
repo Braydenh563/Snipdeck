@@ -2533,6 +2533,10 @@ fn drag_element(window: &slint::Window, from: &ElementHandle, to: &ElementHandle
 }
 
 /// The same after a drag, and after Ctrl+click takes the highlight off the row the cursor is on.
+#[allow(
+    clippy::too_many_lines,
+    reason = "one scenario over one window: each step starts where the last one left it"
+)]
 #[test]
 fn a_drag_or_a_toggle_leaves_the_highlight_and_delete_on_one_row() {
     on_ui_thread(|| {
@@ -2619,6 +2623,41 @@ fn a_drag_or_a_toggle_leaves_the_highlight_and_delete_on_one_row() {
         chord(r.window(), &[Key::Control], "a");
         r.settle();
         bad.extend(r.split("Ctrl+A from a header"));
+
+        // Delete twice from the row above a header: the second takes an item too, not the group.
+        let r = grouped();
+        r.pick_row(0);
+        r.ui.invoke_focus_items();
+        press(r.window(), &key(Key::Delete));
+        r.settle();
+        bad.extend(r.split("delete again above a header"));
+
+        let r = grouped();
+        r.pick_row(i32::try_from(r.titles().len()).unwrap() - 1);
+        let kept = r.highlighted();
+        r.ui.invoke_row_dropped(1, 0);
+        r.settle();
+        assert_eq!(r.highlighted(), kept, "moving a group leaves the highlight");
+        bad.extend(r.split("a header dragged"));
+
+        // The row above a header, highlighted with another, goes from the Panel.
+        let r = grouped();
+        let last = i32::try_from(r.titles().len()).unwrap() - 1;
+        let top = r.titles()[0].clone();
+        r.pick_row(last);
+        r.ui.invoke_select_requested(0, SelectMode::Toggle);
+        {
+            let mut ctl = r.ctl.borrow_mut();
+            let at = ctl.view().rows.iter().position(|row| row.title == top);
+            ctl.panel_delete_mode(true);
+            ctl.panel_delete_row(at.expect("the Panel shows the same list"));
+        }
+        r.settle();
+        let cursor = usize::try_from(r.ui.get_cursor()).unwrap();
+        if r.ui.get_rows().row_data(cursor).unwrap().is_header {
+            bad.push("deleted elsewhere: the cursor fell onto a header".to_owned());
+        }
+        bad.extend(r.split("deleted elsewhere above a header"));
 
         let r = in_list();
         r.pick_row(1);

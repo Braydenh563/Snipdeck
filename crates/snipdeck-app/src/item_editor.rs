@@ -363,8 +363,8 @@ pub fn insert_at_caret(content: &str, caret: usize, token: &str) -> (String, usi
 }
 
 /// A placeholder chosen while text from `anchor` to `caret` (byte offsets) is selected. Where the
-/// selection can be what the placeholder stands for, it becomes that blank: a paragraph or a first
-/// option keeps the words as its default, and an optional section wraps them. Where it cannot (the
+/// selection can be what the placeholder stands for, it becomes that blank, which starts empty: a
+/// choice keeps the words as its first option with nothing chosen, and an optional section wraps them. Where it cannot (the
 /// words hold another placeholder, or the placeholder takes none), the token goes in after them and
 /// nothing is lost; no token goes inside another one. A new blank gets a name no other one has (in
 /// `content` or in `elsewhere`, the rest of a long text) and that name is selected, so typing
@@ -434,10 +434,11 @@ pub fn choose_placeholder(
     let base = if kind == "pickdate" { "Date" } else { "Name" };
     let name = unused_name(base, &[content, elsewhere]);
     let put = match kind {
-        "multiline" if takes => format!("{{{kind}:{name}|{}}}", escape_arg(words)),
+        // The words are never the answer to start with (they are often one person's).
+        "multiline" if takes => format!("{{{kind}:{name}}}"),
         "choice" if takes => {
             let other = if words == "b" { "a" } else { "b" };
-            format!("{{{kind}:{name}|{}|{other}}}", escape_arg(words))
+            format!("{{choose:{name}|{}|{other}}}", escape_arg(words))
         }
         "optional" if takes => format!("{{{kind}:{name}}}{words}{{/optional}}"),
         _ if blank => token.replacen(base, &name, 1),
@@ -507,9 +508,10 @@ fn past_placeholder(content: &str, at: usize) -> usize {
 
 /// `base`, or `base 2`, `base 3`...: the first that no prompt in `texts` already has.
 fn unused_name(base: &str, texts: &[&str]) -> String {
-    const PROMPTS: [&str; 6] = [
+    const PROMPTS: [&str; 7] = [
         "field",
         "choice",
+        "choose",
         "multiline",
         "number",
         "pickdate",
@@ -1268,19 +1270,20 @@ mod tests {
     }
 
     #[test]
-    fn a_paragraph_or_a_first_option_keeps_the_selected_words() {
+    fn selected_words_are_never_a_blanks_answer_to_start_with() {
         assert_eq!(
             choose("Note: [see a|b]", "{multiline:Name|default}"),
-            "Note: {multiline:[Name]|see a\\|b}"
+            "Note: {multiline:[Name]}"
         );
+        // A choice keeps them as its first option, with nothing chosen.
         assert_eq!(
             choose("on [Friday]", "{choice:Name|a|b}"),
-            "on {choice:[Name]|Friday|b}"
+            "on {choose:[Name]|Friday|b}"
         );
         // The other option must differ from the selected one.
         assert_eq!(
             choose("plan [b]", "{choice:Name|a|b}"),
-            "plan {choice:[Name]|b|a}"
+            "plan {choose:[Name]|b|a}"
         );
         assert_eq!(
             choose("Hi. [PS: thanks] Bye", "{optional:Name}...{/optional}"),

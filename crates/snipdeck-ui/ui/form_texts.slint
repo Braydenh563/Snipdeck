@@ -55,6 +55,10 @@ export global FormTexts {
     pure public function field-required() -> string {
         return @tr("This field is required");
     }
+    // A suggested answer the user deleted: marked once before it is sent empty.
+    pure public function field-emptied() -> string {
+        return @tr("Left empty. Press Ctrl+Enter again to keep it empty.");
+    }
 
     // What a {uuid} shows in the fill form's preview; the real ID is drawn when the paste happens.
     pure public function new-id() -> string {

@@ -3441,6 +3441,62 @@ ui_tests! {
         assert_eq!(take(&log), ["palette-opened"]);
     }
 
+    fn a_resting_pointer_leaves_the_palettes_highlight_until_it_really_moves() {
+        let (ui, log) = start();
+        // Where the third row will be.
+        chord(ui.window(), &[Key::Control], "k");
+        palette_rows(&ui, &SAMPLE);
+        let centre = |label: &str| {
+            let row = find(&ui, label, AccessibleRole::ListItem);
+            let (at, size) = (row.absolute_position(), row.size());
+            slint::LogicalPosition::new(at.x + size.width / 2.0, at.y + size.height / 2.0)
+        };
+        let third = centre("Keyboard shortcuts");
+        let second = centre("Search");
+        press_key(&ui, Key::Escape);
+        let move_to = |position| {
+            ui.window()
+                .dispatch_event(slint::platform::WindowEvent::PointerMoved { position });
+            settle();
+        };
+        let selected = |label: &str| {
+            find(&ui, label, AccessibleRole::ListItem).accessible_item_selected()
+        };
+
+        // The pointer rests there; the palette opens under it. The window system then repeats the same place (it
+        // does when what is under the pointer changes, and when a modifier key goes up).
+        move_to(third);
+        chord(ui.window(), &[Key::Control], "k");
+        settle();
+        take(&log);
+        move_to(third);
+        let highlighted = selected("New item");
+        press_key(&ui, Key::Return);
+        assert_eq!(
+            (highlighted, take(&log)),
+            (Some(true), vec!["command:0".to_string()]),
+            "the first row stays highlighted and Enter runs it"
+        );
+
+        // A real move: hover highlights as before.
+        chord(ui.window(), &[Key::Control], "k");
+        settle();
+        move_to(third);
+        move_to(second);
+        assert_eq!(selected("Search"), Some(true), "the pointer moved");
+        // The arrows take over; the same place again does not take the highlight back.
+        press_key(&ui, Key::DownArrow);
+        move_to(second);
+        assert_eq!(selected("Keyboard shortcuts"), Some(true), "the arrows keep it");
+        // Typing: the new rows come in under the resting pointer and the first one keeps the highlight.
+        type_text(ui.window(), "s");
+        palette_rows(&ui, &SAMPLE[1..]);
+        move_to(second);
+        assert_eq!(selected("Search"), Some(true));
+        move_to(slint::LogicalPosition::new(second.x + 3.0, second.y));
+        assert_eq!(selected("Keyboard shortcuts"), Some(true), "and hover works after typing");
+    }
+
     fn the_palette_lists_commands_as_list_items_with_their_shortcuts_spoken() {
         let (ui, _log) = start();
         chord(ui.window(), &[Key::Control], "k");

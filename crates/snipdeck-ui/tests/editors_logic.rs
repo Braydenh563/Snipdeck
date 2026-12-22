@@ -3710,4 +3710,28 @@ ui_tests! {
             assert!(take(&log).contains(&"undo".to_string()), "Ctrl+{z} did not take the tool back");
         }
     }
+
+    fn esc_cancels_the_editor_once_a_change_of_kind_has_hidden_the_ask_bar() {
+        let (ui, log) = item_editor();
+        ui.invoke_open_ask();
+        settle();
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(600));
+        settle();
+        settle();
+        assert_eq!(focused_name(&ui), "Name of the question");
+        ui.set_kind_index(2);
+        settle();
+        assert!(missing(&ui, "Add question", AccessibleRole::Button), "a link has no ask bar");
+        ui.invoke_focus_title();
+        settle();
+        take(&log);
+        press_key(&ui, Key::Escape);
+        assert_eq!(take(&log), ["cancel"], "the Esc went to a bar nobody can see");
+        ui.set_kind_index(0);
+        settle();
+        assert!(
+            missing(&ui, "Add question", AccessibleRole::Button),
+            "the bar does not come back by itself"
+        );
+    }
 }

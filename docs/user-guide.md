@@ -77,10 +77,11 @@ editor, the **Placeholders** list inserts one for you.
 
 **The short way.** You do not have to type a placeholder to have Snipdeck ask for something. In a Text, Code or Template item, select the part of the text that
 changes, such as a customer's name, press **Ask each time…** above the text and name the question. The item becomes a
-template that asks for it at each use, with the words you selected already filled in. When the same words are elsewhere in the text,
-one tick puts the answer there as well. **Undo**, or Ctrl+Z straight after, brings the text and the kind back. (Texts over 16 KB open in parts and do not offer it.)
+template that asks for it at each use. The blank starts empty, so last time's customer is never sent by mistake; if the words
+you selected are the usual answer, tick **Fill in “…” to start with**. When the same words are elsewhere in the text,
+one tick puts the answer there as well. **Save** with the question still open adds it first; if it has no name or no words yet, or the selection changed after you named it, the editor stays open and says which. **Undo**, or Ctrl+Z straight after, brings the text and the kind back. (Texts over 16 KB open in parts and do not offer it.)
 
-To turn something you have already written into a blank, select it and choose a placeholder. For `{field:…}` and `{number:…}` the selected words are replaced and the name is selected, so you can type what the fill form should call it. `{choice:…}` keeps them as the first option, `{multiline:…}` as the default, and `{optional:…}` wraps them. Where a placeholder cannot take the words (a paragraph for a one-line blank, or a sum or value of another blank), it goes in after them. `Ctrl+Z` right after takes it back.
+To turn something you have already written into a blank, select it and choose a placeholder. For `{field:…}`, `{number:…}` and `{multiline:…}` the selected words are replaced and the name is selected, so you can type what the fill form should call it. `{choice:…}` keeps them as the first option, with nothing chosen (it becomes `{choose:…}`), and `{optional:…}` wraps them. Where a placeholder cannot take the words (a paragraph for a one-line blank, or a sum or value of another blank), it goes in after them. `Ctrl+Z` right after takes it back.
 
 | Placeholder | What you get |
 |---|---|
@@ -92,6 +93,7 @@ To turn something you have already written into a blank, select it and choose a 
 | `{key:tab}`, `{key:enter}` | Presses Tab or Enter at that point, to fill a form: the text before it is pasted, the key is pressed, then the text after it. A copy keeps the text whole and presses nothing. |
 | `{field:Name}` or `{field:Name\|default}` | Asks you for a value each time. `{field:Name\|}` may be left empty. |
 | `{choice:Name\|a\|b}` | Asks you to pick one of the options. Put `*` before the option to start on, such as `{choice:Size\|S\|*M\|L}`; an empty option (`{choice:Size\|\|S\|M}`) is "(none)". |
+| `{choose:Name\|a\|b}` | The same, with nothing chosen: you pick one before it is sent. With an empty option (`{choose:Title\|\|Dr}`) you may send it with nothing picked. |
 | `{multiline:Name}` or `{multiline:Name\|default}` | Asks for text over several lines |
 | `{number:Name}` or `{number:Name\|default}` | Asks for a number, read the way your PC writes numbers: `1,000` is a thousand on an English PC and `1,5` is one and a half. A number that could be read two ways is refused |
 | `{calc:Qty*Price\|2}` | A sum with `+ - * /` and parentheses over your `{number}` prompts, rounded to 2 decimals (the part after the bar is optional). A half is rounded up as on an invoice: 0.125 becomes 0.13, and -0.125 becomes -0.13. Only the result is rounded, not the steps before it |
@@ -115,7 +117,7 @@ To write a literal brace in the text, type `{{` or `}}`. Inside a placeholder, p
 part of a name, default or option: `{field:Test\|a \| b}` (the default is `a | b`). Any other braces are an error, and the editor says
 how to fix it when you save. Names are compared without regard to case: `{field:Name}` and `{field:name}` are one prompt.
 
-In the Fill in template window, each `{uuid}` shows as "(new ID)" in the preview: the real ID is made when you insert. A blank you have not filled yet shows there as `‹name›`; it is never pasted like that.
+In the Fill in template window, each `{uuid}` shows as "(new ID)" in the preview: the real ID is made when you insert. A blank left empty shows there as `‹name›`, also one whose suggested answer you deleted; it is never pasted like that. If you delete a suggested answer, Snipdeck marks the box first; press `Ctrl+Enter` again to use it empty.
 
 You do not have to write a template by hand: **Make a template from these…** (see [Organise](#organise)) works one out
 from a few texts you already have.

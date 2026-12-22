@@ -733,7 +733,7 @@ fn selected_words_become_a_question_and_the_item_a_template() {
         settle();
         assert_eq!(
             ed.get_content(),
-            "Hi {field:Customer|Sarah}, bye {field:Customer}"
+            "Hi {field:Customer}, bye {field:Customer}"
         );
         assert_eq!(ed.get_kind_index(), 3, "a template now");
         assert!(!ed.get_ask_open());
@@ -903,6 +903,51 @@ fn code_stays_monospace_when_a_question_makes_it_a_template() {
 }
 
 #[test]
+fn the_words_are_filled_in_to_start_with_only_when_ticked() {
+    on_ui_thread(|| {
+        let r = rig();
+        let ed = new_text(&r, "Hi Priya");
+        let open = |ed: &ItemEditor| {
+            ed.invoke_place_selection(3, 8);
+            click(
+                ed.window(),
+                &find(ed, "Ask each time…", AccessibleRole::Button),
+            );
+            settle();
+        };
+        let tick = |ed: &ItemEditor| {
+            find(
+                ed,
+                "Fill in “Priya” to start with",
+                AccessibleRole::Checkbox,
+            )
+        };
+        open(&ed);
+        assert_eq!(tick(&ed).accessible_checked(), Some(false), "off at first");
+        type_text(ed.window(), "Customer");
+        click(ed.window(), &tick(&ed));
+        settle();
+        assert_eq!(tick(&ed).accessible_checked(), Some(true));
+        click(
+            ed.window(),
+            &find(&ed, "Add question", AccessibleRole::Button),
+        );
+        settle();
+        assert_eq!(ed.get_content(), "Hi {field:Customer|Priya}");
+        find(
+            &ed,
+            "Snipdeck asks for “Customer” each time you use this item, and suggests “Priya”.",
+            AccessibleRole::Text,
+        );
+        // The next question starts unticked again.
+        click(ed.window(), &find(&ed, "Undo", AccessibleRole::Button));
+        settle();
+        open(&ed);
+        assert_eq!(tick(&ed).accessible_checked(), Some(false));
+    });
+}
+
+#[test]
 fn ctrl_z_after_a_question_brings_back_the_text_and_the_kind() {
     on_ui_thread(|| {
         let r = rig();
@@ -915,10 +960,10 @@ fn ctrl_z_after_a_question_brings_back_the_text_and_the_kind() {
         type_text(ed.window(), "Name");
         press(ed.window(), &key(Key::Return));
         settle();
-        assert_eq!(ed.get_content(), "Hi {field:Name|Sarah}");
+        assert_eq!(ed.get_content(), "Hi {field:Name}");
         find(
             &ed,
-            "Snipdeck asks for “Name” each time you use this item, and suggests “Sarah”.",
+            "Snipdeck asks for “Name” each time you use this item.",
             AccessibleRole::Text,
         );
         // Another question: the notice of the last one makes way for the bar.
@@ -946,7 +991,7 @@ fn ctrl_z_after_typing_undoes_the_typing_and_not_the_question() {
         ed.set_ask_name("Name".into());
         ed.invoke_ask();
         settle();
-        let asked = "Hi {field:Name|Sarah}";
+        let asked = "Hi {field:Name}";
         assert_eq!(ed.get_content(), asked);
         type_text(ed.window(), "x");
         settle();
@@ -1097,7 +1142,7 @@ fn undo_goes_away_when_a_placeholder_is_added_after_the_question() {
         ed.set_ask_name("Name".into());
         ed.invoke_ask();
         settle();
-        assert_eq!(ed.get_content(), "Hi {field:Name|Sarah}");
+        assert_eq!(ed.get_content(), "Hi {field:Name}");
         find(&ed, "Undo", AccessibleRole::Button);
         ed.invoke_help_insert("{date}".into());
         settle();
@@ -2411,5 +2456,224 @@ fn ctrl_z_after_a_chosen_suggestion_brings_back_what_was_typed() {
         chord(ed.window(), &[Key::Control], "z");
         settle();
         assert_eq!(ed.get_content(), "Hi {dat");
+    });
+}
+
+/// The kind of the item whose whole text is `text`.
+fn kind_of(r: &Rig, text: &str) -> Option<ItemKind> {
+    let items = r.ctl.borrow().store().all_items().expect("items");
+    items
+        .into_iter()
+        .find(|i| r.text(i.id) == text)
+        .map(|i| i.kind)
+}
+
+/// A new item holding "Hi Priya" with the Ask bar open over the selected "Priya".
+fn asking_for_priya(r: &Rig) -> ItemEditor {
+    let ed = new_text(r, "Hi Priya");
+    ed.invoke_place_selection(3, 8);
+    click(
+        ed.window(),
+        &find(&ed, "Ask each time…", AccessibleRole::Button),
+    );
+    settle();
+    ed
+}
+
+fn click_save(ed: &ItemEditor) {
+    click(ed.window(), &find(ed, "Save", AccessibleRole::Button));
+}
+
+#[test]
+fn save_adds_the_question_typed_in_the_ask_bar() {
+    on_ui_thread(|| {
+        let r = rig();
+        let ed = asking_for_priya(&r);
+        type_text(ed.window(), "Customer");
+        click_save(&ed);
+        assert!(!r.editor_shown(), "saved and closed");
+        assert_eq!(kind_of(&r, "Hi {field:Customer}"), Some(ItemKind::Template));
+    });
+}
+
+#[test]
+fn save_keeps_the_editor_open_while_the_question_has_no_name() {
+    on_ui_thread(|| {
+        let r = rig();
+        let before = r.item_count();
+        let ed = asking_for_priya(&r);
+        click_save(&ed);
+        assert!(r.editor_shown(), "the question is not dropped");
+        assert_eq!(r.item_count(), before);
+        assert!(!missing(
+            &ed,
+            "Give the question a name.",
+            AccessibleRole::Text
+        ));
+        // The name field has the keyboard: the name and Ctrl+Enter finish the job.
+        type_text(ed.window(), "Customer");
+        chord(ed.window(), &[Key::Control], &key(Key::Return));
+        settle();
+        assert!(!r.editor_shown());
+        assert_eq!(kind_of(&r, "Hi {field:Customer}"), Some(ItemKind::Template));
+    });
+}
+
+#[test]
+fn save_keeps_the_editor_open_while_the_question_has_no_words() {
+    on_ui_thread(|| {
+        let r = rig();
+        let before = r.item_count();
+        let ed = asking_for_priya(&r);
+        type_text(ed.window(), "Customer");
+        ed.invoke_place_selection(0, 0);
+        settle();
+        click_save(&ed);
+        assert!(r.editor_shown(), "the question is not dropped");
+        assert_eq!(r.item_count(), before);
+        let refusal = "Not saved: select the words to ask for, or close this question.";
+        assert!(!missing(&ed, refusal, AccessibleRole::Text));
+        ed.invoke_place_selection(3, 8);
+        settle();
+        assert!(
+            missing(&ed, refusal, AccessibleRole::Text),
+            "it has its words"
+        );
+        click_save(&ed);
+        assert!(!r.editor_shown());
+        assert_eq!(kind_of(&r, "Hi {field:Customer}"), Some(ItemKind::Template));
+    });
+}
+
+/// Review of 30231ef0: Ctrl+A after naming the question made Save turn the whole item into one blank.
+#[test]
+fn save_does_not_move_the_typed_question_to_other_words() {
+    on_ui_thread(|| {
+        let r = rig();
+        let before = r.item_count();
+        let ed = asking_for_priya(&r);
+        type_text(ed.window(), "Customer");
+        click(
+            ed.window(),
+            &find(&ed, "Content", AccessibleRole::TextInput),
+        );
+        chord(ed.window(), &[Key::Control], "a");
+        settle();
+        chord(ed.window(), &[Key::Control], "s");
+        settle();
+        assert!(r.editor_shown(), "the text is not turned into a blank");
+        assert_eq!(ed.get_content(), "Hi Priya");
+        assert_eq!(r.item_count(), before);
+        let refusal =
+            "Not saved: the selected words changed. Press Add question, or close this question.";
+        assert!(!missing(&ed, refusal, AccessibleRole::Text));
+        // Back on the words the name was typed for, Save adds the question.
+        ed.invoke_place_selection(3, 8);
+        settle();
+        assert!(missing(&ed, refusal, AccessibleRole::Text));
+        click_save(&ed);
+        assert!(!r.editor_shown());
+        assert_eq!(kind_of(&r, "Hi {field:Customer}"), Some(ItemKind::Template));
+    });
+}
+
+/// A refused Save must be seen: at large text the Ask bar's line about it lies below the text, out of view.
+#[test]
+fn a_refused_save_scrolls_the_ask_bars_line_into_view() {
+    on_ui_thread(|| {
+        let no_words = "Not saved: select the words to ask for, or close this question.";
+        let moved =
+            "Not saved: the selected words changed. Press Add question, or close this question.";
+        // From the text, and from the name field: there the text takes the focus and asks to be seen too.
+        for (refusal, from_name) in [
+            (no_words, false),
+            (no_words, true),
+            (moved, false),
+            (moved, true),
+        ] {
+            let r = rig();
+            let ed = asking_for_priya(&r);
+            type_text(ed.window(), "Customer");
+            if !from_name {
+                click(
+                    ed.window(),
+                    &find(&ed, "Content", AccessibleRole::TextInput),
+                );
+            }
+            match (refusal == moved, from_name) {
+                (true, false) => chord(ed.window(), &[Key::Control], "a"),
+                (true, true) => ed.invoke_place_selection(0, 8),
+                (false, _) => ed.invoke_place_selection(0, 0),
+            }
+            // The window's least size at 225% text.
+            ed.global::<SystemLook<'_>>().set_text_scale(2.25);
+            ed.window().set_size(slint::LogicalSize::new(608.0, 540.0));
+            settle();
+            chord(ed.window(), &[Key::Control], "s");
+            settle();
+            // A line scrolled out of the form is not found.
+            assert!(
+                !missing(&ed, refusal, AccessibleRole::Text),
+                "{refusal} (from the name: {from_name}): the line is out of view"
+            );
+            let line = find(&ed, refusal, AccessibleRole::Text);
+            let footer = find(&ed, "Save", AccessibleRole::Button)
+                .absolute_position()
+                .y;
+            let (top, bottom) = (
+                line.absolute_position().y,
+                line.absolute_position().y + line.size().height,
+            );
+            assert!(
+                top >= 0.0 && bottom <= footer,
+                "{refusal} (from the name: {from_name}): at {top}..{bottom}, the footer at {footer}"
+            );
+        }
+    });
+}
+
+#[test]
+fn save_is_not_held_up_by_an_ask_bar_with_nothing_in_it() {
+    on_ui_thread(|| {
+        let r = rig();
+        let ed = new_text(&r, "Hi Priya");
+        ed.invoke_open_ask();
+        settle();
+        click_save(&ed);
+        assert!(!r.editor_shown());
+        assert_eq!(kind_of(&r, "Hi Priya"), Some(ItemKind::Text));
+    });
+}
+
+#[test]
+fn the_ask_each_time_tip_does_not_lie_over_the_text() {
+    on_ui_thread(|| {
+        let r = rig();
+        let ed = new_text(&r, "Hi Priya");
+        let button = find(&ed, "Ask each time…", AccessibleRole::Button);
+        let (at, size) = (button.absolute_position(), button.size());
+        ed.window()
+            .dispatch_event(slint::platform::WindowEvent::PointerMoved {
+                position: slint::LogicalPosition::new(
+                    at.x + size.width / 2.0,
+                    at.y + size.height / 2.0,
+                ),
+            });
+        for _ in 0..3 {
+            i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(600));
+            settle();
+        }
+        let tip = find(
+            &ed,
+            "Select a part of the text that changes, such as a name. Snipdeck asks for it when you use the item.",
+            AccessibleRole::Text,
+        );
+        let text = find(&ed, "Content", AccessibleRole::TextInput);
+        let bottom = tip.absolute_position().y + tip.size().height;
+        assert!(
+            bottom <= text.absolute_position().y,
+            "the tip ends at {bottom}, the text starts at {}",
+            text.absolute_position().y
+        );
     });
 }

@@ -249,12 +249,15 @@ where
                     Missing::BadNumber => texts.invoke_bad_number(),
                     Missing::UnclearNumber => texts.invoke_unclear_number(example.as_str().into()),
                     Missing::Empty => texts.invoke_field_required(),
+                    Missing::Emptied => texts.invoke_field_emptied(),
                 };
                 fields.set_row_data(at, field);
             }
         }
         window.invoke_show_required_errors();
         window.invoke_focus_field(crate::binding::to_i32(first));
+        // Seen now: an emptied suggestion goes through on the next try.
+        self.controller.borrow_mut().fill_marked();
     }
 
     /// Sizes the open form to `size` (kept on the work area by the placement), when it changed.
@@ -430,7 +433,7 @@ pub fn form_field(field: &Field, date_hint: &str) -> ui::FormField {
         },
         value: field.value.as_str().into(),
         options: model(field.options.iter().map(|o| o.as_str().into())),
-        choice_index: crate::binding::to_i32(field.choice_index),
+        choice_index: field.choice_index.map_or(-1, crate::binding::to_i32),
         required: field.required,
         enabled: field.enabled,
         placeholder: if field.kind == FieldKind::Date {

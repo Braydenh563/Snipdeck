@@ -30,6 +30,8 @@ component PaletteItem inherits Rectangle {
     in property <int> count: 1;
     callback activated();
     callback pointer-entered();
+    // Where in the window the pointer was when it told this row about itself.
+    callback pointer-at(x: length, y: length);
 
     height: max(Space.s8, Type.line-base + Space.s2);
     background: root.current ? Theme.bg-overlay-hover : transparent;
@@ -125,6 +127,11 @@ component PaletteItem inherits Rectangle {
                 root.pointer-entered();
             }
         }
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.move) {
+                root.pointer-at(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
+            }
+        }
         clicked => { root.activated(); }
     }
 }
@@ -160,6 +167,33 @@ export component CommandPalette inherits Rectangle {
     // is not nudged to show all of it, which would creep while a wheel or touchpad scroll passes rows under it.
     property <bool> by-pointer: false;
 
+    // A pointer is told to the palette where it rests too (the palette opens under it, rows change under it, a
+    // modifier key goes up): only a change of place is a move, and only a move takes the highlight.
+    property <bool> pointer-seen: false;
+    property <length> seen-x;
+    property <length> seen-y;
+    // True from a move until the next key: then a row that a wheel scroll brings under the pointer is highlighted too.
+    property <bool> following: false;
+    function highlight-under-pointer(i: int) {
+        if (root.following && i >= 0) {
+            root.by-pointer = true;
+            root.current = i;
+        }
+    }
+    // `i` is the row the pointer is on, -1 outside the list.
+    function pointer-at(i: int, x: length, y: length) {
+        let moved = root.pointer-seen && (abs(x - root.seen-x) > 0.25px || abs(y - root.seen-y) > 0.25px);
+        if (moved || !root.pointer-seen) {
+            root.seen-x = x;
+            root.seen-y = y;
+            root.pointer-seen = true;
+        }
+        if (moved) {
+            root.following = true;
+            root.highlight-under-pointer(i);
+        }
+    }
+
     // PageUp / PageDown move by the rows the list shows less one, and stop at the ends (the arrows wrap).
     property <int> page-rows: ListNav.page(floor(Space.s12 * 6 * SystemLook.text-scale / root.row-h));
     function page(dir: int) {
@@ -182,6 +216,11 @@ export component CommandPalette inherits Rectangle {
     // Modal: the pointer does not reach what is behind; a click outside the card closes.
     TouchArea {
         clicked => { root.dismissed(); }
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.move) {
+                root.pointer-at(-1, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
+            }
+        }
     }
 
     card := Rectangle {
@@ -194,11 +233,18 @@ export component CommandPalette inherits Rectangle {
         border-width: 1px;
         border-color: Theme.border-default;
         clip: true;
-        TouchArea { }
+        TouchArea {
+            pointer-event(event) => {
+                if (event.kind == PointerEventKind.move) {
+                    root.pointer-at(-1, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
+                }
+            }
+        }
 
         FocusScope {
             forward-focus: field;
             capture-key-pressed(event) => {
+                root.following = false;
                 if (event.text == Key.Escape) {
                     root.dismissed();
                     return accept;
@@ -257,6 +303,7 @@ export component CommandPalette inherits Rectangle {
                     clear-label: @tr("Clear search");
                     edited(text) => {
                         root.by-pointer = false;
+                        root.following = false;
                         root.current = 0;
                         // Back to the top even when as many rows come back (a scrollbar drag leaves the highlight where it was).
                         plist.content-y = 0px;
@@ -304,10 +351,8 @@ export component CommandPalette inherits Rectangle {
                                 index: i;
                                 count: root.rows.length;
                                 current: root.cur == i;
-                                pointer-entered => {
-                                    root.by-pointer = true;
-                                    root.current = i;
-                                }
+                                pointer-entered => { root.highlight-under-pointer(i); }
+                                pointer-at(x, y) => { root.pointer-at(i, x, y); }
                                 activated => {
                                     if (row.hint == "") {
                                         root.chosen(row.id);

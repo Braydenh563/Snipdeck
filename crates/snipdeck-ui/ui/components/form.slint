@@ -34,6 +34,8 @@ export component FormField inherits VerticalLayout {
         font-size: Type.sm;
         font-weight: Type.medium;
         wrap: word-wrap;
+        // Its wrapped height, said outright (see `ItemEditor`'s form).
+        min-height: self.preferred-height;
         accessible-role: none;
     }
     @children
@@ -43,6 +45,8 @@ export component FormField inherits VerticalLayout {
         font-family: Fonts.sans;
         font-size: Type.sm;
         wrap: word-wrap;
+        // Its wrapped height, said outright (see `ItemEditor`'s form).
+        min-height: self.preferred-height;
         accessible-role: none;
     }
     if root.warning != "": HorizontalLayout {
@@ -60,6 +64,8 @@ export component FormField inherits VerticalLayout {
             font-family: Fonts.sans;
             font-size: Type.sm;
             wrap: word-wrap;
+            // Its wrapped height, said outright (see `ItemEditor`'s form).
+            min-height: self.preferred-height;
             accessible-role: AccessibleRole.text;
             accessible-label: root.warning;
             accessible-live-region: polite;

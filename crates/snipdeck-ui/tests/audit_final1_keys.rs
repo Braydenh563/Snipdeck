@@ -403,6 +403,98 @@ fn item_editor_keyboard_walk() {
     expect_clean(&all);
 }
 
+/// The form scrolls to its real end at 2.25x. A wrapped line that the form counts as one line leaves the end out
+/// of reach: the last control then sits against the footer or below it, and Tab to it loses the keyboard. The
+/// narrow window wraps the lines further, which a longer translation also does.
+#[test]
+fn item_editor_scrolls_to_its_real_end_at_225() {
+    let mut problems = Vec::new();
+    // 608 is the editor window's least width at 225% (`min-window-width`).
+    for (width, more_open) in [(608u32, false), (608, true)] {
+        let scene = format!("{width}, More options open={more_open}");
+        let h = Harness::new(ItemEditor::new, width, 900);
+        scene!(h.component, 2.25);
+        editor::text_item(&h.component);
+        h.component.set_kind_index(3);
+        h.component.set_more_open(more_open);
+        h.component
+            .set_content("Hello {field:Name}, due on {date}.".into());
+        // The help under the placeholders, as the host sets it: at this size its words wrap.
+        let rows = |list: &[(&str, &str)]| {
+            slint::ModelRc::new(slint::VecModel::from_iter(list.iter().map(
+                |(code, text)| snipdeck_ui::HelpRow {
+                    code: (*code).into(),
+                    text: (*text).into(),
+                },
+            )))
+        };
+        h.component.set_examples(rows(&[(
+            "{choice:Size|*Small|Large}",
+            "Small, or whichever of the two is picked when the item is used",
+        )]));
+        h.component.set_rules(rows(&[
+            (
+                "*",
+                "Before a choice option, it is the one to start on. An empty option is the none choice.",
+            ),
+            (
+                "",
+                "Up to 20 different questions in one template, and up to 4 offsets on one date.",
+            ),
+        ]));
+        let w = h.component.window();
+        let _ = h.render_settled();
+        // Tab to the footer's first button, past every control of the form.
+        let mut last_name = None;
+        for _ in 0..80 {
+            tab(w, false);
+            let _ = snap(&h);
+            match focused(w) {
+                Some(s) if s.name == "Cancel" => break,
+                Some(s) => last_name = Some(s.name),
+                None => break,
+            }
+        }
+        if focused(w).is_none_or(|s| s.name != "Cancel") {
+            problems.push(format!(
+                "{scene}: Tab lost the keyboard after {last_name:?}, before the footer"
+            ));
+            continue;
+        }
+        // To the end of the form with the wheel: every line of it, the last one too, comes into the
+        // view and keeps the form's padding (`Space.s4`) below it.
+        w.dispatch_event(slint::platform::WindowEvent::PointerScrolled {
+            position: slint::LogicalPosition::new(20.0, 450.0),
+            delta_x: 0.0,
+            delta_y: -100_000.0,
+        });
+        let _ = snap(&h);
+        let all = i_slint_backend_testing::ElementQuery::from_root(&h.component)
+            .match_descendants()
+            .find_all();
+        let of_type = |name: &'static str| {
+            all.iter()
+                .filter(move |e| e.type_name().is_some_and(|t| t == name))
+                .map(|e| (e.absolute_position().y, e.size().height))
+        };
+        // The form's scroll view is the tallest one; the footer's words start under it.
+        let (top, height) = of_type("Flickable")
+            .max_by(|a, b| a.1.total_cmp(&b.1))
+            .expect("the form's scroll view");
+        let lowest = of_type("Text")
+            .filter(|(y, _)| *y < top + height)
+            .map(|(y, h)| y + h)
+            .fold(0.0_f32, f32::max);
+        if lowest > top + height - 16.0 + 0.5 {
+            problems.push(format!(
+                "{scene}: the form's last line ends at {lowest}, its view at {}",
+                top + height
+            ));
+        }
+    }
+    expect_clean(&problems);
+}
+
 #[test]
 fn settings_keyboard_walk() {
     let mut all = Vec::new();

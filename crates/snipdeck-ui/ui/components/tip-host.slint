@@ -13,6 +13,8 @@ export global TipHost {
     out property <length> top;
     out property <length> box-width;
     out property <length> box-height;
+    // The asker wants the tooltip over its box where it fits (`show` clears it; the asker sets it after).
+    in-out property <bool> above;
     // A control is asking (`show` and no `hide` yet), and who: each `show` takes a new id, so only the latest asker's
     // `hide` gives the tooltip back.
     out property <bool> wanted;
@@ -59,6 +61,7 @@ export global TipHost {
         self.box-height = box-height;
         self.wanted = true;
         self.announce = false;
+        self.above = false;
         self.watched = false;
         self.answered = true;
         return self.owner;
@@ -88,6 +91,7 @@ export component TipSource {
     in property <length> top;
     in property <length> box-width;
     in property <length> box-height;
+    in property <bool> above;
     width: 0px;
     height: 0px;
     property <int> id: -1;
@@ -96,6 +100,7 @@ export component TipSource {
         if (root.asking) {
             root.id = TipHost.show(root.text, root.left, root.top, root.box-width, root.box-height);
             TipHost.watched = true;
+            TipHost.above = root.above;
         } else {
             TipHost.hide(root.id);
         }
@@ -104,6 +109,7 @@ export component TipSource {
         if (root.asking && TipHost.owner == root.id && TipHost.wanted) {
             root.id = TipHost.show(root.text, root.left, root.top, root.box-width, root.box-height);
             TipHost.watched = true;
+            TipHost.above = root.above;
         }
     }
     // Still here: answer the layer's ping (see `TipHost.ping`).
@@ -167,7 +173,8 @@ export component TipLayer inherits Rectangle {
         if (root.beside(h)) {
             return max(Space.s2, min(TipHost.top + (TipHost.box-height - h) / 2, root.height - h - Space.s2));
         }
-        return (root.room-below >= h || root.room-below >= root.room-above)
+        let wants-above = TipHost.above && root.room-above >= h;
+        return !wants-above && (root.room-below >= h || root.room-below >= root.room-above)
             ? TipHost.top + TipHost.box-height + Space.s1
             : TipHost.top - Space.s1 - h;
     }

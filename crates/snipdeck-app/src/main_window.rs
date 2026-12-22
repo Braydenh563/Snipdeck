@@ -854,38 +854,39 @@ impl MainModel {
             self.anchor = None;
         }
         self.keep_cursor_on(under_cursor);
-        self.join_highlight();
         self.stale = false;
         Ok(())
     }
 
-    /// The entry to find again after the rows are read: Delete and Enter act on the cursor's row, so it must not move
-    /// to a neighbour when a use re-sorts the list or something lands above it. A cursor left at the top with nothing
-    /// selected stays at the top.
-    fn entry_under_cursor(&self) -> Option<Key> {
-        self.keys()
-            .get(self.cursor)
-            .copied()
-            .filter(|k| self.cursor > 0 || self.selected.contains(k))
+    /// The entry the cursor is on, and whether to find it again after the rows are read: Delete and Enter act on the
+    /// cursor's row, so it must not move to a neighbour when a use re-sorts the list or something lands above it. A
+    /// cursor left at the top with nothing selected stays at the top.
+    fn entry_under_cursor(&self) -> (Option<Key>, bool) {
+        let under = self.keys().get(self.cursor).copied();
+        let follow = under.is_some_and(|k| self.cursor > 0 || self.selected.contains(&k));
+        (under, follow)
     }
 
-    fn keep_cursor_on(&mut self, entry: Option<Key>) {
+    fn keep_cursor_on(&mut self, (under, follow): (Option<Key>, bool)) {
         let keys = self.keys();
-        self.cursor = entry
+        self.cursor = under
+            .filter(|_| follow)
             .and_then(|k| keys.iter().position(|n| *n == k))
             .unwrap_or(self.cursor)
             .min(keys.len().saturating_sub(1));
+        self.join_highlight(under);
     }
 
     /// One current item: while rows are highlighted the cursor is on one of them, so the Details pane, Enter and
-    /// Delete cannot name a row that is not. A group's header keeps the cursor: it is never highlighted itself, and
-    /// [`Self::targets`] acts on the highlight from there.
-    fn join_highlight(&mut self) {
+    /// Delete cannot name a row that is not. A group's header the cursor was already on (`stay`) keeps it: a header
+    /// is never highlighted itself, and [`Self::targets`] acts on the highlight from there. A cursor that fell onto
+    /// one leaves it.
+    fn join_highlight(&mut self, stay: Option<Key>) {
         let keys = self.keys();
         if self.selected.is_empty()
-            || keys
-                .get(self.cursor)
-                .is_some_and(|k| matches!(k, Key::Group(_)) || self.selected.contains(k))
+            || keys.get(self.cursor).is_some_and(|k| {
+                self.selected.contains(k) || (matches!(k, Key::Group(_)) && stay == Some(*k))
+            })
         {
             return;
         }
@@ -1472,7 +1473,6 @@ impl MainModel {
         self.sorts = sorts;
         self.generation += 1;
         self.keep_cursor_on(under_cursor);
-        self.join_highlight();
     }
 
     /// The open section's sort (manual where it has none).
@@ -1771,13 +1771,16 @@ impl MainModel {
         self.view = view;
     }
 
-    /// Moves the keyboard cursor (clamped to the rows). The highlight comes with it: a row that is not highlighted
-    /// becomes the only one that is.
+    /// Moves the keyboard cursor (clamped to the rows). The highlight comes with it: an item that is not highlighted
+    /// becomes the only one that is. A group's header never is, so a highlight elsewhere keeps the cursor.
     pub fn set_cursor(&mut self, index: usize) {
         let keys = self.keys();
         let at = index.min(keys.len().saturating_sub(1));
         match keys.get(at) {
-            Some(k) if !self.selected.contains(k) => self.select(at, SelectMode::Replace),
+            Some(Key::Group(_)) if !self.selected.is_empty() => {}
+            Some(k @ Key::Item(_)) if !self.selected.contains(k) => {
+                self.select(at, SelectMode::Replace);
+            }
             _ => self.cursor = at,
         }
     }
@@ -1788,13 +1791,18 @@ impl MainModel {
         ids.iter().any(|id| self.selected.contains(&Key::Item(*id)))
     }
 
-    /// With nothing highlighted, highlights the item under the cursor: after a delete, the one that moved up.
+    /// With nothing highlighted, highlights the item under the cursor, or the nearest after it, else before it: after
+    /// a delete, the one that moved up. Never a group's header, where a second Delete would take the whole group.
     pub fn highlight_cursor(&mut self) {
-        if self.selected.is_empty()
-            && let Some(Key::Item(id)) = self.keys().get(self.cursor)
-        {
-            self.selected.insert(Key::Item(*id));
-            self.anchor = Some(Key::Item(*id));
+        if !self.selected.is_empty() {
+            return;
+        }
+        let keys = self.keys();
+        let at = (self.cursor..keys.len())
+            .chain((0..self.cursor.min(keys.len())).rev())
+            .find(|&i| matches!(keys[i], Key::Item(_)));
+        if let Some(at) = at {
+            self.select(at, SelectMode::Replace);
         }
     }
 
@@ -1812,7 +1820,7 @@ impl MainModel {
         self.anchor = found.first().copied();
         self.selected = found.into_iter().collect();
         self.cursor = 0;
-        self.join_highlight();
+        self.join_highlight(None);
     }
 
     /// Makes item `id` the one selected row, when it is among the rows now shown.
@@ -1857,7 +1865,7 @@ impl MainModel {
         self.cursor = index;
         // Ctrl+click that takes the highlight off a row leaves the cursor on one still highlighted.
         if mode == SelectMode::Toggle {
-            self.join_highlight();
+            self.join_highlight(Some(key));
         }
     }
 

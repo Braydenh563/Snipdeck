@@ -67,6 +67,9 @@ msgstr "Une sauvegarde ne contient pas la corbeille : ce qui était dans la corb
 msgid "A board is a set of lists, one for each part of your work. A list holds your items."
 msgstr "Un tableau est un ensemble de listes, une pour chaque partie de votre travail. Une liste contient vos extraits."
 
+msgid "A choice with nothing chosen: you pick one each time the item is used."
+msgstr "Un choix sans rien de sélectionné : vous en choisissez un à chaque utilisation de l'extrait."
+
 msgid "A click on a Panel item pastes it into the app you were in, or copies it when there is none. Choose double click to select with one click and use with two, or paste only so a click with no app to paste into just selects. Shift+click always copies. In Recent, a click uses the copy and a double click saves it as an item."
 msgstr "Un clic sur un extrait du Panneau le colle dans l’application où vous étiez, ou le copie s’il n’y en a pas. Avec le double-clic, un clic sélectionne seulement et deux clics l’utilisent. Avec « coller seulement », un clic sans application où coller sélectionne seulement. Shift+clic copie toujours. Dans Récents, un clic utilise la copie et un double-clic l’enregistre comme extrait."
 
@@ -1663,6 +1666,9 @@ msgstr "Remplir le modèle"
 msgid "Fill in the blanks"
 msgstr "Remplir les blancs"
 
+msgid "Fill in “{}” to start with"
+msgstr "Préremplir avec « {} »"
+
 msgid "Filter"
 msgstr "Filtrer"
 
@@ -2247,6 +2253,9 @@ msgstr "Gauche et Droite ou Ctrl+Tab changent d’onglet"
 
 msgid "Left edge"
 msgstr "Bord gauche"
+
+msgid "Left empty. Press Ctrl+Enter again to keep it empty."
+msgstr "Laissé vide. Appuyez de nouveau sur Ctrl+Enter pour le garder vide."
 
 msgid "Left out or changed"
 msgstr "Ignoré ou modifié"
@@ -2881,6 +2890,12 @@ msgstr "Ce n’est pas une couleur. Essayez {}"
 
 msgid "Not checked from the command line."
 msgstr "Non vérifié depuis la ligne de commande."
+
+msgid "Not saved: select the words to ask for, or close this question."
+msgstr "Non enregistré : sélectionnez les mots à demander ou fermez cette question."
+
+msgid "Not saved: the selected words changed. Press Add question, or close this question."
+msgstr "Non enregistré : la sélection a changé. Appuyez sur « Ajouter la question » ou fermez cette question."
 
 msgid "Not set"
 msgstr "Non défini"
@@ -4363,6 +4378,9 @@ msgstr "Snipdeck conserve toujours le tableau par défaut"
 
 msgid "Snipdeck asks for “{0}” each time you use this item, and suggests “{1}”."
 msgstr "Snipdeck demande « {0} » à chaque utilisation de cet extrait et propose « {1} »."
+
+msgid "Snipdeck asks for “{0}” each time you use this item."
+msgstr "Snipdeck demande « {0} » à chaque utilisation de cet extrait."
 
 msgid "Snipdeck cannot write to its data folder: {}"
 msgstr "Snipdeck ne peut pas écrire dans son dossier de données : {}"

@@ -67,6 +67,9 @@ msgstr "备份不包含回收站：回收站中的内容不会还原。"
 msgid "A board is a set of lists, one for each part of your work. A list holds your items."
 msgstr "看板是一组列表，每个列表对应工作的一个部分。列表中存放你的片段。"
 
+msgid "A choice with nothing chosen: you pick one each time the item is used."
+msgstr "默认不选中任何项：每次使用此片段时选择一项。"
+
 msgid "A click on a Panel item pastes it into the app you were in, or copies it when there is none. Choose double click to select with one click and use with two, or paste only so a click with no app to paste into just selects. Shift+click always copies. In Recent, a click uses the copy and a double click saves it as an item."
 msgstr "单击面板中的片段会将其粘贴到你之前所在的应用，没有应用时则复制。选择双击后，单击只选中，双击才使用。选择“仅粘贴”后，没有可粘贴的应用时单击只选中。Shift+单击始终复制。在“最近”中，单击使用这份复制内容，双击将其保存为片段。"
 
@@ -1654,6 +1657,9 @@ msgstr "填写模板"
 msgid "Fill in the blanks"
 msgstr "填写空白"
 
+msgid "Fill in “{}” to start with"
+msgstr "预先填入“{}”"
+
 msgid "Filter"
 msgstr "筛选"
 
@@ -2232,6 +2238,9 @@ msgstr "左右键或 Ctrl+Tab 切换标签页"
 
 msgid "Left edge"
 msgstr "左边"
+
+msgid "Left empty. Press Ctrl+Enter again to keep it empty."
+msgstr "此处留空。再按一次 Ctrl+Enter 即保持为空。"
 
 msgid "Left out or changed"
 msgstr "未导入或有改动的内容"
@@ -2861,6 +2870,12 @@ msgstr "不是颜色。试试 {}"
 
 msgid "Not checked from the command line."
 msgstr "命令行下不检查。"
+
+msgid "Not saved: select the words to ask for, or close this question."
+msgstr "尚未保存：请选中要询问的文字，或关闭此问题。"
+
+msgid "Not saved: the selected words changed. Press Add question, or close this question."
+msgstr "尚未保存：所选文字已更改。请按“添加问题”，或关闭此问题。"
 
 msgid "Not set"
 msgstr "未设置"
@@ -4328,6 +4343,9 @@ msgstr "Snipdeck 始终保留默认看板"
 
 msgid "Snipdeck asks for “{0}” each time you use this item, and suggests “{1}”."
 msgstr "每次使用此片段时，Snipdeck 都会询问“{0}”，并建议“{1}”。"
+
+msgid "Snipdeck asks for “{0}” each time you use this item."
+msgstr "每次使用此片段时，Snipdeck 都会询问“{0}”。"
 
 msgid "Snipdeck cannot write to its data folder: {}"
 msgstr "Snipdeck 无法写入其数据文件夹：{}"
