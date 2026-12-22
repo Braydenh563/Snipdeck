@@ -520,9 +520,6 @@ fn a_lost_sensitive_item_in_plain_storage_is_brought_back() {
 #[cfg(unix)]
 #[test]
 fn a_file_that_cannot_be_read_just_now_stops_the_restore() {
-    use snipdeck_portable::Error;
-    use snipdeck_store::UnreadableWhy;
-
     for sensitive in [false, true] {
         let mut lib = library();
         if sensitive {
