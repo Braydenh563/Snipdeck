@@ -704,6 +704,9 @@ export global ToastTexts {
     pure public function not-pasted-window-changed() -> string {
         return @tr("Nothing was pasted: another window came to the front. Go back to the first one and try again.");
     }
+    pure public function pasted-partly() -> string {
+        return @tr("Only part of the template was pasted: another program kept the clipboard busy");
+    }
     pure public function clipboard-not-put-back() -> string {
         return @tr("Couldn’t put back what you had copied: another program kept the clipboard busy");
     }

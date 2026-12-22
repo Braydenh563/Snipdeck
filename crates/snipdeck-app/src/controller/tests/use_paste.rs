@@ -1961,9 +1961,14 @@ fn a_paste_that_restores_a_sensitive_clipboard_keeps_its_clear_armed() {
         UseResult::Done(UseOutcome::Pasted)
     );
     let _ = plain;
+    w.ctl.drain_paste();
     let now = w.ctl.services.clipboard.sequence_number();
     assert_ne!(now, armed, "the paste moved the number");
-    w.ctl.drain_paste();
+    assert_ne!(
+        now,
+        w.ctl.services.clipboard.written_sequence(),
+        "so did the restore"
+    );
     assert_eq!(w.ctl.clipboard_clear.as_ref().expect("armed").sequence, now);
 }
 

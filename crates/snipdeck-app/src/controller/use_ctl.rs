@@ -1604,13 +1604,32 @@ where
             Ok(usecase::Started::Waiting(pending)) => {
                 self.start_waiting_paste(item, pending, route, pasted_into, sequence_before, aimed)
             }
-            Err(error) => {
-                if part_sent.get() {
-                    self.queue.used(item);
-                }
-                self.use_stopped(&request, selection, erase, error)
-            }
+            Err(_) if part_sent.get() => self.use_cut_off(item, sequence_before),
+            Err(error) => self.use_stopped(&request, selection, erase, error),
         }
+    }
+
+    /// The clipboard failed after part of template `item` was sent. It is not offered again (its
+    /// start would be sent twice), and a sensitive part left on the clipboard is cleared. Mostly
+    /// the user's own clipboard is back by then: a clear that waits for that one stays as it is.
+    fn use_cut_off(&mut self, item: ItemId, sequence_before: Option<u32>) -> UseResult {
+        self.queue.used(item);
+        let written = self.services.clipboard.written_sequence();
+        // A number that cannot be read: a new clear is safe (it asks for the exact number of our
+        // write), but not in the place of one that waits.
+        let left = written != sequence_before
+            && match self.services.clipboard.sequence_number() {
+                None => self.clipboard_clear.is_none(),
+                now => now == written,
+            };
+        let outcome = if left {
+            UseOutcome::PastedNotRestored
+        } else {
+            UseOutcome::Pasted
+        };
+        self.schedule_clipboard_clear(item, outcome);
+        self.show_toast(neutral(ToastMessage::PastedPartly));
+        UseResult::Failed
     }
 
     /// The use of `request` ended in `error`: called off, waiting for a form's answers, or failed.

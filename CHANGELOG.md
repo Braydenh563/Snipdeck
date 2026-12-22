@@ -31,7 +31,7 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 - The toast's **Undo** of a move is withdrawn once a group has since been moved or made in the list the item came from (the group may cover the place where the item was).
 - The daily clean-up of unused attachment files is no longer noted as done when the backup running beside it kept it from deleting anything; it runs at a later check.
 - **A paste goes to the window you aimed at, or nowhere.** When Windows will not bring that window forward, or another one comes to the front, Snipdeck sends no keys: it copies the item and says so. This now covers templates from their first piece, symbols, colours and recent copies, and a paste that waited for the one before it. Unverified on Windows.
-- The paste stack stays on an item whose paste did not happen, and **Paste next** with a template's form open brings the form forward with your answers in it.
+- The paste stack stays on an item whose paste did not happen, and **Paste next** with a template's form open brings the form forward with your answers in it. When a busy clipboard cuts a template off part-way, a message says only part was pasted.
 - A quick capture keeps what you had copied until it is back on the clipboard: when another program holds the clipboard it tries again for two seconds, and says so if it never could. Unverified on Windows.
 - An edit made while an import or a restore is being written says that, and no longer blames another program.
 - Import: items that share their text (two Espanso triggers, one colour in two palettes) are all

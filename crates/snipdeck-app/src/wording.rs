@@ -590,6 +590,7 @@ where
         ToastMessage::LibraryBeingChecked => t.invoke_library_being_checked(),
         ToastMessage::DeleteFailed(cause) => t.invoke_delete_failed(cause.code()),
         ToastMessage::NotPastedWindowChanged => t.invoke_not_pasted_window_changed(),
+        ToastMessage::PastedPartly => t.invoke_pasted_partly(),
         ToastMessage::ClipboardNotPutBack => t.invoke_clipboard_not_put_back(),
         ToastMessage::ScreenshotFailed => t.invoke_screenshot_failed(),
         ToastMessage::ThemeSet(theme) => t.invoke_theme_set(match theme {

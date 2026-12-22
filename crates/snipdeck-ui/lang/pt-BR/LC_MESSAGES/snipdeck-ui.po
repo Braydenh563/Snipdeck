@@ -2927,6 +2927,9 @@ msgstr "Sobre esta cor"
 msgid "On white"
 msgstr "Sobre branco"
 
+msgid "Only part of the template was pasted: another program kept the clipboard busy"
+msgstr "Só uma parte do modelo foi colada: outro programa manteve a área de transferência ocupada"
+
 msgid "Only text that has been typed counts: while an input method (Japanese, Chinese) is still composing, nothing expands until you commit the text."
 msgstr "Só conta o texto já digitado: enquanto um método de entrada (japonês, chinês) ainda está compondo, nada é expandido até você confirmar o texto."
 
