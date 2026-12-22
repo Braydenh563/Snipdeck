@@ -205,10 +205,12 @@ fn a_copy_made_instead_of_a_paste_keeps_the_line_break() {
         let id = saved(w, ItemKind::Template, "a{key:tab}b\n");
         if w.ctl.use_item(id, UseMode::Paste) == GONE {
             gone += 1;
-            assert!(left(w).ends_with("b\n"), "template");
+            let left = left(w);
+            assert!(left == "ab\n" || left == "b\n", "template: {left:?}");
         }
     });
-    assert!(gone > 0);
+    // Each way in was caught between the aim and the keys at least once.
+    assert!(gone >= 3);
 }
 
 #[test]
