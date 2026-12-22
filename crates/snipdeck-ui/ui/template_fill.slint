@@ -24,7 +24,7 @@ import { TipHost, TipLayer } from "components/tip-host.slint";
 import { Theme, Type, Space, Radius, Fonts, Palette, SystemLook } from "theme.slint";
 import { Icons } from "icons.slint";
 import { TemplateField, TemplateFieldKind } from "components/template_field.slint";
-import { Button, ButtonVariant } from "components/button.slint";
+import { Button, ButtonVariant, ButtonSize } from "components/button.slint";
 import { IconButton } from "components/icon-button.slint";
 import { FormScroll } from "components/form.slint";
 import { KeyCombo } from "components/keycap.slint";
@@ -77,6 +77,12 @@ export component TemplateFillWindow inherits Window {
     callback private-cut(text: string, start: int, end: int) -> [string];
     in property <string> submit-label: root.copies ? @tr("Copy") : @tr("Paste");
 
+    // Questions of this form were answered before, in this or another template: the row that offers them shows, with the
+    // answers it would fill in (empty: none are left to fill).
+    in property <bool> offers-last: false;
+    in property <bool> can-fill-last: false;
+    in property <string> last-answers;
+
     // ---- State both ways ----------------------------------------------------------------------
     // The prompts and the answers so far; the form writes `value` and `choice-index` as the user fills it.
     in-out property <[FormField]> fields;
@@ -90,6 +96,8 @@ export component TemplateFillWindow inherits Window {
     // Every required field is filled and the user asked to insert: the fields with their answers.
     callback submitted(fields: [FormField]);
     callback cancelled();
+    // "Use last answers": the host fills the fields not answered yet and sets their `value`.
+    callback last-answers-requested();
     // The form's natural height changed (a month grid opened or closed): the host resizes the window to it (blind test 2, H11).
     callback resized();
     // F1: the user guide.
@@ -250,6 +258,29 @@ export component TemplateFillWindow inherits Window {
                     accessible-role: AccessibleRole.groupbox;
                     accessible-label: @tr("Fields");
 
+                    if root.offers-last: HorizontalLayout {
+                        spacing: Space.s2;
+                        Text {
+                            horizontal-stretch: 1;
+                            min-width: 0px;
+                            text: root.can-fill-last ? root.last-answers : "";
+                            font-family: Fonts.sans;
+                            font-size: Type.sm;
+                            color: Theme.text-secondary;
+                            horizontal-alignment: right;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+                        Button {
+                            text: @tr("Use last answers");
+                            size: ButtonSize.sm;
+                            enabled: root.can-fill-last;
+                            clicked => {
+                                root.last-answers-requested();
+                                root.focus-field(0);
+                            }
+                        }
+                    }
                     for field[i] in root.fields: TemplateField {
                         label: field.label;
                         kind: field.kind;

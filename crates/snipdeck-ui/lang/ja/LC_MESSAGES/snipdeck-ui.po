@@ -5137,6 +5137,9 @@ msgstr "{} 文字までです。"
 msgid "Use just the program’s file name, like notepad.exe."
 msgstr "notepad.exe のように、プログラムのファイル名だけを入力してください。"
 
+msgid "Use last answers"
+msgstr "前回の回答を使う"
+
 msgid "Use result N"
 msgstr "結果 N を使用"
 

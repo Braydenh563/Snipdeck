@@ -117,6 +117,12 @@ nothing is inserted until you fix it or clear it. `Enter` moves to the next box,
 The tick box is switched with `Space`. The form opens for any template that asks something, even when every
 question has a default: the defaults are already filled in.
 
+**Use last answers.** Two templates often ask the same thing: the customer's name in the greeting, and again in the
+follow-up. When a question with the same name was answered before, in this or another template, the form offers
+**Use last answers** at the top and shows what it would fill in. Nothing is filled in until you press it, and it leaves
+alone what you have typed. The answers are kept in memory only: they are gone when Snipdeck closes or the library
+locks, and answers to a sensitive template are never kept.
+
 ### Sensitive items
 
 Turn on **Sensitive item** under **Privacy** in the editor. Only text, code, link and template items can be

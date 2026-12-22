@@ -766,7 +766,7 @@ msgstr ""
 msgid "Camera"
 msgstr ""
 
-#: ui/board_manager.slint:416 ui/components/hotkey_health.slint:39 ui/components/quick-add.slint:265 ui/editors.slint:2084 ui/editors.slint:2550 ui/editors.slint:3164 ui/editors.slint:3183 ui/help.slint:559 ui/list_manager.slint:379 ui/main_window.slint:4272 ui/master_password.slint:345 ui/master_password.slint:490 ui/settings.slint:1585 ui/settings.slint:1619 ui/settings.slint:2085 ui/settings.slint:2360 ui/settings.slint:2440 ui/template_fill.slint:371
+#: ui/board_manager.slint:416 ui/components/hotkey_health.slint:39 ui/components/quick-add.slint:265 ui/editors.slint:2084 ui/editors.slint:2550 ui/editors.slint:3164 ui/editors.slint:3183 ui/help.slint:559 ui/list_manager.slint:379 ui/main_window.slint:4272 ui/master_password.slint:345 ui/master_password.slint:490 ui/settings.slint:1585 ui/settings.slint:1619 ui/settings.slint:2085 ui/settings.slint:2360 ui/settings.slint:2440 ui/template_fill.slint:402
 msgid "Cancel"
 msgstr ""
 
@@ -1024,7 +1024,7 @@ msgstr ""
 msgid "Clipboard clear time"
 msgstr ""
 
-#: ui/board_manager.slint:391 ui/components/item-viewer.slint:157 ui/editors.slint:3056 ui/list_manager.slint:344 ui/main_window.slint:4224 ui/panel.slint:2404 ui/panel.slint:4190 ui/picker.slint:825 ui/settings.slint:2360 ui/shortcut_texts.slint:123 ui/shortcut_texts.slint:128 ui/template_fill.slint:223
+#: ui/board_manager.slint:391 ui/components/item-viewer.slint:157 ui/editors.slint:3056 ui/list_manager.slint:344 ui/main_window.slint:4224 ui/panel.slint:2404 ui/panel.slint:4190 ui/picker.slint:825 ui/settings.slint:2360 ui/shortcut_texts.slint:123 ui/shortcut_texts.slint:128 ui/template_fill.slint:231
 msgid "Close"
 msgstr ""
 
@@ -1152,7 +1152,7 @@ msgstr ""
 msgid "Control"
 msgstr ""
 
-#: ui/template_fill.slint:357
+#: ui/template_fill.slint:388
 msgid "Control Enter"
 msgstr ""
 
@@ -2120,7 +2120,7 @@ msgstr ""
 msgid "F3"
 msgstr ""
 
-#: ui/template_fill.slint:251
+#: ui/template_fill.slint:259
 msgid "Fields"
 msgstr ""
 
@@ -2136,7 +2136,7 @@ msgstr ""
 msgid "Files"
 msgstr ""
 
-#: ui/template_fill.slint:56 ui/template_fill.slint:204
+#: ui/template_fill.slint:56 ui/template_fill.slint:212
 msgid "Fill in template"
 msgstr ""
 
@@ -4566,7 +4566,7 @@ msgstr ""
 msgid "Presses Tab here, to move between the fields of a form"
 msgstr ""
 
-#: ui/components/detail-pane.slint:226 ui/editors.slint:579 ui/editors.slint:1229 ui/editors.slint:1236 ui/editors.slint:2446 ui/picker.slint:768 ui/picker.slint:815 ui/shortcut_texts.slint:126 ui/template_fill.slint:306 ui/template_fill.slint:323
+#: ui/components/detail-pane.slint:226 ui/editors.slint:579 ui/editors.slint:1229 ui/editors.slint:1236 ui/editors.slint:2446 ui/picker.slint:768 ui/picker.slint:815 ui/shortcut_texts.slint:126 ui/template_fill.slint:337 ui/template_fill.slint:354
 msgid "Preview"
 msgstr ""
 
@@ -4864,7 +4864,7 @@ msgstr ""
 msgid "Replace with"
 msgstr ""
 
-#: ui/template_fill.slint:257
+#: ui/template_fill.slint:288
 msgid "Required"
 msgstr ""
 
@@ -6386,7 +6386,7 @@ msgstr ""
 msgid "This demo keeps nothing on disk, so there are no backups."
 msgstr ""
 
-#: ui/form_texts.slint:50 ui/template_fill.slint:264
+#: ui/form_texts.slint:50 ui/template_fill.slint:295
 msgid "This field is required"
 msgstr ""
 
@@ -6870,6 +6870,10 @@ msgstr ""
 
 #: ui/form_texts.slint:252
 msgid "Use just the program’s file name, like notepad.exe."
+msgstr ""
+
+#: ui/template_fill.slint:275
+msgid "Use last answers"
 msgstr ""
 
 #: ui/picker.slint:809

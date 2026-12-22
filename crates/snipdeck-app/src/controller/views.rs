@@ -229,6 +229,8 @@ pub struct FillView {
     pub calendar: CalendarView,
     /// Per field: the day it holds, for a date field with a real day typed in.
     pub dates: Vec<Option<(i32, i32, i32)>>,
+    /// The fields "Use last answers" would fill, with the answers.
+    pub last_answers: Vec<(usize, String)>,
     /// The text as it would be pasted now; empty while `masked`.
     pub preview: String,
     /// The template item is sensitive: the preview would show its secret text, so it is left

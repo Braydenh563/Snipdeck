@@ -428,6 +428,20 @@ where
         }
     }
 
+    /// "Use last answers": the fields not answered yet take the answers their questions were given last.
+    /// Returns what changed, by field.
+    pub fn use_last_answers(&mut self) -> Vec<(usize, String)> {
+        let Some(fill) = &mut self.fill else {
+            return Vec::new();
+        };
+        let answers = fill.last_answers(&self.last_answers);
+        for (index, value) in &answers {
+            fill.set_value(*index, value);
+        }
+        self.note_activity();
+        answers
+    }
+
     /// A day was picked in the month grid of date field `index`: the field takes it in the
     /// user's date order. Returns the text the field now holds.
     pub fn fill_date_picked(
@@ -485,6 +499,10 @@ where
             selection: fill.selection().map(str::to_owned),
             erase: self.fill_erase.take(),
         };
+        // An item that cannot be read counts as sensitive.
+        if self.store.item(fill.item()).is_ok_and(|i| !i.sensitive) {
+            self.last_answers.remember(fill.fields());
+        }
         self.fill = None;
         Some(submission)
     }

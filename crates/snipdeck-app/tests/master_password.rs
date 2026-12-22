@@ -975,6 +975,42 @@ fn typing_in_the_fill_form_of_a_sensitive_template_counts_as_activity() {
 }
 
 #[test]
+fn last_answers_are_never_kept_from_a_sensitive_template_and_a_lock_forgets_them() {
+    let mut r = with_password();
+    let mut make = |title: &str, sensitive: bool| {
+        r.ctl.open_new_item(Origin::Main);
+        let v = r.ctl.item_editor_view().expect("editor");
+        r.ctl.item_editor_save(&EditorInput {
+            kind: snipdeck_core::ItemKind::Template,
+            sensitive,
+            title: title.into(),
+            content: "Dear {field:Name}".into(),
+            ..v.fields
+        });
+        let items = r.ctl.store().all_items().expect("items");
+        items.into_iter().find(|i| i.title == title).expect("it").id
+    };
+    let (secret, open) = (make("Secret letter", true), make("Letter", false));
+    let offered = |r: &mut Rig, id| {
+        r.ctl.use_item(id, UseMode::Copy);
+        let offered = r.ctl.side_view().fill.expect("the form").last_answers;
+        r.ctl.cancel_fill();
+        offered
+    };
+    let answer = |r: &mut Rig, id, name: &str| {
+        r.ctl.use_item(id, UseMode::Copy);
+        let submission = r.ctl.take_fill(&[name.to_owned()]).expect("answered");
+        let _ = r.ctl.run_fill(submission);
+    };
+    answer(&mut r, secret, "Ada");
+    assert_eq!(offered(&mut r, open), [], "a sensitive answer stays put");
+    answer(&mut r, open, "Bob");
+    assert_eq!(offered(&mut r, open), [(0, "Bob".to_owned())]);
+    r.ctl.lock_now();
+    assert_eq!(offered(&mut r, open), [], "the lock forgot it");
+}
+
+#[test]
 fn the_library_locks_after_the_idle_time_and_asks_again() {
     let mut r = with_password();
     assert_eq!(r.ctl.idle_lock_wait(), Some(IDLE_LOCK));

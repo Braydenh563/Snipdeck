@@ -5137,6 +5137,9 @@ msgstr "最多 {} 个字符。"
 msgid "Use just the program’s file name, like notepad.exe."
 msgstr "只需填写程序的文件名，例如 notepad.exe。"
 
+msgid "Use last answers"
+msgstr "使用上次的回答"
+
 msgid "Use result N"
 msgstr "使用结果 N"
 

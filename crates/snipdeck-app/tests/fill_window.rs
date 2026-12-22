@@ -400,6 +400,34 @@ fn a_second_form_starts_with_fresh_fields() {
 }
 
 #[test]
+fn use_last_answers_fills_the_same_questions_again_and_keeps_what_was_typed() {
+    on_ui_thread(|| {
+        let r = rig();
+        let (_, form) = r.open_form(false);
+        assert!(!form.get_offers_last(), "nothing was answered yet");
+        type_text(form.window(), "Alice");
+        press(form.window(), &key(Key::Return));
+        type_text(form.window(), "1042");
+        press(form.window(), &key(Key::Return));
+
+        let (_, form) = r.open_form(false);
+        let value = |at| form.get_fields().row_data(at).expect("field").value;
+        assert_eq!(value(0), "", "nothing is filled in unasked");
+        assert_eq!(form.get_last_answers(), "Alice, 1042");
+        type_text(form.window(), "Bob");
+        assert_eq!(form.get_last_answers(), "1042");
+        element(&form, "Use last answers", AccessibleRole::Button)
+            .invoke_accessible_default_action();
+        slint::platform::update_timers_and_animations();
+        assert_eq!((value(0).as_str(), value(1).as_str()), ("Bob", "1042"));
+        assert!(form.get_preview().contains("Hi Bob"));
+        assert!(form.get_preview().contains("invoice 1042 is due"));
+        assert!(form.get_offers_last(), "the row stays, so nothing moves");
+        assert!(!form.get_can_fill_last());
+    });
+}
+
+#[test]
 fn the_form_exposes_roles_and_labels_to_assistive_technology() {
     on_ui_thread(|| {
         let r = rig();

@@ -279,6 +279,22 @@ where
                 }
             }
         });
+        wire!(on_last_answers_requested, |core| {
+            let answers = core.act(Controller::use_last_answers);
+            if let Some(window) = core.shell.window() {
+                let rows = window.get_fields();
+                for (i, value) in answers {
+                    if let Some(mut row) = rows.row_data(i) {
+                        if let Some(at) = row.options.iter().position(|o| o == value.as_str()) {
+                            row.choice_index = crate::binding::to_i32(at);
+                        }
+                        row.value = value.into();
+                        row.error = slint::SharedString::new();
+                        rows.set_row_data(i, row);
+                    }
+                }
+            }
+        });
         wire!(on_resized, |core| core.refit());
         wire!(on_submitted, |core, fields| {
             let values: Vec<String> = fields.iter().map(|f| f.value.to_string()).collect();
@@ -406,6 +422,27 @@ pub fn form_field(field: &Field, date_hint: &str) -> ui::FormField {
     }
 }
 
+/// The most characters of one answer the "Use last answers" row shows.
+const LAST_ANSWER_CHARS: usize = 24;
+
+/// The answers "Use last answers" would fill in, on one line; ticks are left out.
+fn last_answers_text(answers: &[(usize, String)]) -> String {
+    answers
+        .iter()
+        .filter(|(_, value)| value != snipdeck_core::template::TOGGLE_ON)
+        .map(|(_, value)| {
+            let line = value.split_whitespace().collect::<Vec<_>>().join(" ");
+            if line.chars().count() <= LAST_ANSWER_CHARS {
+                line
+            } else {
+                let cut: String = line.chars().take(LAST_ANSWER_CHARS - 1).collect();
+                format!("{}…", cut.trim_end())
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
 /// The month grid's words and today, set when a form opens.
 fn set_calendar(words: &ui::CalendarWords<'_>, calendar: &crate::controller::CalendarView) {
     let strings = |list: &[String]| model(list.iter().map(|s| s.as_str().into()));
@@ -451,6 +488,13 @@ fn render(
         window.set_fields(model(fill.fields.iter().map(|f| form_field(f, &hint))));
         set_calendar(&window.global::<ui::CalendarWords<'_>>(), &fill.calendar);
     }
+    // The row stays for as long as the form is open once it was offered, so the fields never move under the pointer.
+    let last = &fill.last_answers;
+    if differs(&|p| p.seq == fill.seq) {
+        window.set_offers_last(!last.is_empty());
+    }
+    window.set_can_fill_last(!last.is_empty());
+    window.set_last_answers(last_answers_text(last).into());
     // Ticking a box switches the fields of its section on or off: the window keeps the answers, the
     // host says which fields count.
     let rows = window.get_fields();
