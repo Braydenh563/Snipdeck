@@ -166,7 +166,7 @@ export component Toast inherits Rectangle {
     property <length> actions-width: root.has-actions ? root.buttons-width + Space.s2 : 0px;
     // The buttons go under the message when beside it they would leave it less than a few words wide, and one
     // above the other when even a row of their own is too narrow for both.
-    property <bool> stacked: root.has-actions && root.wrap-width - root.fixed - root.actions-width < min(one-line.preferred-width, 10 * Type.base);
+    property <bool> stacked: root.has-actions && root.wrap-width - root.fixed - root.actions-width + 0.5px < min(one-line.preferred-width, 7 * Type.base);
     property <bool> column: root.stacked && root.two-actions && root.buttons-width > root.wrap-width - 2 * Space.s1;
     property <length> under-height: root.stacked ? (root.column ? 2 * root.button-height + Space.s1 : root.button-height) + Space.s1 : 0px;
     property <length> chrome: root.fixed + (root.stacked ? 0px : root.actions-width);
