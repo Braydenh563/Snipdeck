@@ -75,11 +75,18 @@ fn ctrl_letters(source: &str) -> Vec<(usize, char)> {
 }
 
 /// Ctrl letters a window handles that are deliberately not listed, each with its reason.
-const UNLISTED: &[(&str, char, &str)] = &[(
-    "editors",
-    'v',
-    "the text field's own paste: the editor only routes it through the clipboard rules, so it is the standard editing key",
-)];
+const UNLISTED: &[(&str, char, &str)] = &[
+    (
+        "editors",
+        'v',
+        "the text field's own paste: the editor only routes it through the clipboard rules, so it is the standard editing key",
+    ),
+    (
+        "editors",
+        'z',
+        "the standard undo key: the editor only points it at Undo last change while there is one, since the field cannot undo a change the app made",
+    ),
+];
 
 fn check(name: &str, source: &str, scope: Scope) {
     let text = listed(scope);
