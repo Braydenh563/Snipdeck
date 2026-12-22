@@ -11033,26 +11033,26 @@ read | crates/snipdeck-portable/src/plan.rs:924
 parent | crates/snipdeck-portable/src/plan.rs:929
 depth | crates/snipdeck-portable/src/plan.rs:934
 pair | crates/snipdeck-portable/src/plan.rs:947
-build_item | crates/snipdeck-portable/src/plan.rs:995
-put | crates/snipdeck-portable/src/plan.rs:1072
-resolve | crates/snipdeck-portable/src/plan.rs:1080
-tests | crates/snipdeck-portable/src/plan.rs:1091
-at | crates/snipdeck-portable/src/plan.rs:1099
-name | crates/snipdeck-portable/src/plan.rs:1103
-asset | crates/snipdeck-portable/src/plan.rs:1107
-item | crates/snipdeck-portable/src/plan.rs:1114
-two_boards | crates/snipdeck-portable/src/plan.rs:1125
-a_sensitive_item_is_known_by_id_and_version_or_by_place_and_time | crates/snipdeck-portable/src/plan.rs:1153
-library | crates/snipdeck-portable/src/plan.rs:1183
-state | crates/snipdeck-portable/src/plan.rs:1210
-apply_writes_everything_and_reuses_existing_tags | crates/snipdeck-portable/src/plan.rs:1229
-a_failure_at_any_point_leaves_the_library_as_it_was | crates/snipdeck-portable/src/plan.rs:1254
-tags_clash_by_the_stores_key_not_by_lower_casing | crates/snipdeck-portable/src/plan.rs:1287
-rolling_back_never_touches_what_the_user_trashed | crates/snipdeck-portable/src/plan.rs:1316
-what_the_library_has_is_dropped_by_content_and_empty_boards_vanish | crates/snipdeck-portable/src/plan.rs:1332
-content_hash_ignores_titles_and_distinguishes_format_and_order | crates/snipdeck-portable/src/plan.rs:1372
-the_stored_hash_of_an_existing_item_matches_the_plan_hash | crates/snipdeck-portable/src/plan.rs:1391
-hashing_plain_items_makes_no_per_item_formats_call | crates/snipdeck-portable/src/plan.rs:1482
+build_item | crates/snipdeck-portable/src/plan.rs:999
+put | crates/snipdeck-portable/src/plan.rs:1076
+resolve | crates/snipdeck-portable/src/plan.rs:1084
+tests | crates/snipdeck-portable/src/plan.rs:1095
+at | crates/snipdeck-portable/src/plan.rs:1103
+name | crates/snipdeck-portable/src/plan.rs:1107
+asset | crates/snipdeck-portable/src/plan.rs:1111
+item | crates/snipdeck-portable/src/plan.rs:1118
+two_boards | crates/snipdeck-portable/src/plan.rs:1129
+a_sensitive_item_is_known_by_id_and_version_or_by_place_and_time | crates/snipdeck-portable/src/plan.rs:1157
+library | crates/snipdeck-portable/src/plan.rs:1187
+state | crates/snipdeck-portable/src/plan.rs:1214
+apply_writes_everything_and_reuses_existing_tags | crates/snipdeck-portable/src/plan.rs:1233
+a_failure_at_any_point_leaves_the_library_as_it_was | crates/snipdeck-portable/src/plan.rs:1258
+tags_clash_by_the_stores_key_not_by_lower_casing | crates/snipdeck-portable/src/plan.rs:1291
+rolling_back_never_touches_what_the_user_trashed | crates/snipdeck-portable/src/plan.rs:1320
+what_the_library_has_is_dropped_by_content_and_empty_boards_vanish | crates/snipdeck-portable/src/plan.rs:1336
+content_hash_ignores_titles_and_distinguishes_format_and_order | crates/snipdeck-portable/src/plan.rs:1376
+the_stored_hash_of_an_existing_item_matches_the_plan_hash | crates/snipdeck-portable/src/plan.rs:1395
+hashing_plain_items_makes_no_per_item_formats_call | crates/snipdeck-portable/src/plan.rs:1486
 
 ### crates/snipdeck-portable/src/report.rs
 

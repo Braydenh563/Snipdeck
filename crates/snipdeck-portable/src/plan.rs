@@ -955,31 +955,35 @@ impl LiveGroups {
                 .origin
                 .filter(|id| self.0.iter().any(|g| g.id == *id) && taken.insert(*id));
         }
+        let keys: Vec<String> = groups.iter().map(|g| name_key(g.name.as_str())).collect();
+        let live_keys: Vec<String> = self.0.iter().map(|g| name_key(g.name.as_str())).collect();
         // A parent comes before the groups nested in it, so it is matched before they are.
         for index in 0..groups.len() {
             if found[index].is_some() {
                 continue;
             }
-            let plan = &groups[index];
-            let parent = match plan.parent {
+            let parent = match groups[index].parent {
                 None => None,
                 Some(p) => match found.get(p).copied().flatten() {
                     Some(id) => Some(id),
                     None => continue,
                 },
             };
-            let key = name_key(plan.name.as_str());
+            let key = &keys[index];
             let twins = groups
                 .iter()
-                .filter(|other| {
+                .zip(&keys)
+                .filter(|(other, other_key)| {
                     let around = other.parent.map(|p| found.get(p).copied().flatten());
-                    around == parent.map(Some) && name_key(other.name.as_str()) == key
+                    around == parent.map(Some) && *other_key == key
                 })
                 .count();
             let mut same = self
                 .0
                 .iter()
-                .filter(|g| g.parent == parent && name_key(g.name.as_str()) == key);
+                .zip(&live_keys)
+                .filter(|(g, live_key)| g.parent == parent && *live_key == key)
+                .map(|(g, _)| g);
             if twins == 1
                 && let (Some(live), None) = (same.next(), same.next())
                 && !archived.contains(&live.id)
