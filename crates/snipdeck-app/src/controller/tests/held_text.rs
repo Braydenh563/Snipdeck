@@ -47,8 +47,11 @@ fn choose(w: &mut World, entry: AppMenuEntry) -> Vec<Effect> {
     w.ctl.choose_app_menu(row)
 }
 
+/// A way to lock or to quit, with its name.
+type Route<T> = (&'static str, fn(&mut World) -> T);
+
 /// Every way the user or Windows locks the library.
-fn lock_routes() -> [(&'static str, fn(&mut World)); 5] {
+fn lock_routes() -> [Route<()>; 5] {
     [
         ("Win+L, sleep, the lock mark", |w| w.ctl.lock_now()),
         ("idle", |w| {
@@ -145,7 +148,7 @@ fn text_typed_while_locked_is_sealed_by_the_next_lock_that_has_a_key() {
 }
 
 /// Every way to quit that the user can still answer. No tray icon, so closing a window ends the app.
-fn quit_routes() -> [(&'static str, fn(&mut World) -> Vec<Effect>); 5] {
+fn quit_routes() -> [Route<Vec<Effect>>; 5] {
     [
         ("tray, --quit", |w| w.ctl.on_tray(TrayEvent::Quit)),
         ("command", |w| {

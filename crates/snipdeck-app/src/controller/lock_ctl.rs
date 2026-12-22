@@ -445,6 +445,11 @@ where
         self.cancel_unlock();
         self.parked_sensitive.clear();
         // Asked again only about a text that was typed since.
+        self.quit_later();
+    }
+
+    /// `quit`, for a caller that has no effects to hand back.
+    pub(super) fn quit_later(&mut self) {
         let effects = self.quit();
         self.pending.extend(effects);
     }
