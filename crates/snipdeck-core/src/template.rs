@@ -112,7 +112,7 @@ pub mod learn;
 mod locale;
 pub mod transform;
 
-pub use ask::{AskError, Asked, ask_for, ask_places};
+pub use ask::{AskError, Asked, ask_for, ask_places, asks, rename_question};
 pub use calc::{BAD_SUM, DIV_ZERO, NumberError, TypedNumber, format_number, read_number};
 pub use locale::{ClockStyle, DateOrder, DateStyle, Lang, Locale};
 use transform::Transform;
