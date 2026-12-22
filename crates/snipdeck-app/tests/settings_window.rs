@@ -109,6 +109,11 @@ struct FakeHost {
 }
 
 impl SettingsHost for FakeHost {
+    /// The fake host stands in for a machine without the Windows keyboard hook, on every system.
+    fn typing_supported(&self) -> bool {
+        false
+    }
+
     fn apply_hotkeys(&self, hotkeys: &Hotkeys) -> Vec<HotkeyProblem> {
         settings_binding::apply_hotkeys(&mut *self.hotkeys.borrow_mut(), hotkeys)
     }
@@ -3932,7 +3937,6 @@ fn the_typing_toggles_are_off_by_default_and_change_the_settings() {
 #[test]
 fn the_typing_section_says_it_works_on_windows_only_where_it_does_not() {
     on_ui_thread(|| {
-        // The fake host stands in for a machine without the Windows keyboard hook.
         let r = rig();
         assert!(!r.ui.get_typing_available());
     });

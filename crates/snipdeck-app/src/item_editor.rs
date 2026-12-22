@@ -1688,10 +1688,13 @@ mod tests {
         let dir = tempfile::tempdir().expect("dir");
         let file = dir.path().join("trailing.");
         if fs::write(&file, b"x").is_ok() && file.exists() {
-            assert_eq!(
-                read_source(ItemKind::File, file.to_str().expect("utf8")),
-                Err(EditorProblem::SourceBadName)
-            );
+            let read = read_source(ItemKind::File, file.to_str().expect("utf8"));
+            if cfg!(windows) {
+                // Windows itself drops the last dot, so the file has a good name and keeps that one.
+                assert_eq!(read.expect("a file").name, "trailing");
+            } else {
+                assert_eq!(read, Err(EditorProblem::SourceBadName));
+            }
         }
     }
 

@@ -22,6 +22,7 @@ use snipdeck_app::{
         PART_BYTES, SaveFailure,
     },
     item_preview::PreviewWords,
+    moment_format::MomentFormat,
     settings::Settings,
     toast::{ToastKind, ToastMessage},
 };
@@ -69,7 +70,13 @@ fn controller(
         },
         Box::new(FakeTargets::new(Some(demo::target()))),
         Box::new(clock.clone()),
-        Settings::default(),
+        // One date format on every PC, not this one's regional format.
+        Settings {
+            date_format: MomentFormat::default()
+                .with_custom("%Y-%m-%d")
+                .expect("a format"),
+            ..Settings::default()
+        },
     )
     .expect("controller");
     ctl.set_drafts(Drafts::in_data_dir(dir));
