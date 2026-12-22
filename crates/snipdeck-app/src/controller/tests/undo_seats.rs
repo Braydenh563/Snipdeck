@@ -496,7 +496,7 @@ fn undo_of_ungroup_after_every_member_was_erased_claims_nothing() {
         !matches!(
             said,
             Some(ToastMessage::Undone {
-                action: Action::Ungroup,
+                action: crate::history::Action::Group,
                 ..
             })
         ),

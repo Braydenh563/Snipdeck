@@ -808,7 +808,8 @@ fn run_with_erasing(seed: u64) -> Result<usize, String> {
     let top = |w: &World| w.ctl.history.peek_undo(None).map(|s| s.id);
     for n in 100..130 {
         if r.below(3) == 0 {
-            log.push(step(&mut w, &mut r, n, Some([3, 9, 27, 28][r.below(4)])));
+            let op = [3, 9, 27, 28][r.below(4)];
+            log.push(step(&mut w, &mut r, n, Some(op)));
         }
         let (was, before) = (top(&w), rows_in_order(&w));
         let op = [12, 13, 16, 17, 18, 19][r.below(6)];
