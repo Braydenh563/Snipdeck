@@ -77,6 +77,7 @@ pub mod presses;
 pub(crate) mod query_wait;
 pub mod recent;
 pub mod repaint;
+mod row_drag;
 pub mod screen_clip;
 pub mod screenshot;
 pub mod search_mark;

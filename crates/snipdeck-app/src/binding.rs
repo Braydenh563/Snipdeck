@@ -1714,6 +1714,7 @@ where
         }
         wire!(on_item_reorder_requested, |ctl, delta| ctl
             .panel_move_selected(isize::try_from(delta).unwrap_or(0)));
+        crate::row_drag::wire_panel(&window);
         wire!(on_row_dropped, |ctl, from, onto| ctl
             .panel_drop_row(index(from), index(onto)));
         wire!(on_row_dropped_above, |ctl, from, onto| ctl

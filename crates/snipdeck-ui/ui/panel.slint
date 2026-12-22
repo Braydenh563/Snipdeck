@@ -395,7 +395,7 @@ export component PanelWindow inherits Window {
     // F6 counts here: each press moves the keyboard to the toast's action (see Toast.focus-request).
     property <int> toast-focus-ticks: 0;
     property <bool> toast-keys: false;
-    changed toast-text => { if (root.toast-text == "") { root.toast-keys = false; root.toast-top = 0px; } }
+    changed toast-text => { root.drag-under = false; if (root.toast-text == "") { root.toast-keys = false; root.toast-top = 0px; } }
     // The toast lies over the foot of the deck: while it shows, the last row gets this much room below it, and a
     // selected last row (the item just added) is scrolled clear of it (blind test 4, L10).
     // Only a selection in the last row group needs the room, so a toast over another selection leaves the scroll alone.
@@ -465,7 +465,36 @@ export component PanelWindow inherits Window {
     // Drag auto-scroll: -1 while an item is dragged over the top edge zone of the list, 1 over the bottom one.
     property <int> edge-dir: 0;
     property <length> edge-band: 24px;
-    function drag-over(y: length) {
+    // An item is being dragged over the list, at this place of the window.
+    out property <bool> drag-live: false;
+    property <length> drag-x: 0px;
+    property <length> drag-y: 0px;
+    // A drag of an item or a list is going on, wherever the pointer is: Esc cancels it.
+    property <bool> drag-on: false;
+    // The list moved under a resting pointer: the host reports the pointer at this place again, so the drop line and the
+    // place a drop lands follow the row that is there now.
+    callback drag-scrolled(x: length, y: length);
+    // Esc: the host ends the drag, and nothing moves.
+    callback drag-cancelled();
+    // The pointer is over the list no more, or the host is about to report it again.
+    public function drag-away() {
+        root.drag-live = false;
+        root.edge-dir = 0;
+    }
+    function drag-done() {
+        root.drag-away();
+        root.drag-on = false;
+        root.drag-under = false;
+    }
+    // The toast lies over the lowest rows. It is out of the way while an item is dragged, and a drag that begins on its
+    // message belongs to the row under it: the host presses there and brings the pointer to where it is now.
+    in-out property <bool> drag-under: false;
+    callback drag-through(from-x: length, from-y: length, x: length, y: length);
+    function drag-over(x: length, y: length) {
+        root.drag-live = true;
+        root.drag-on = true;
+        root.drag-x = x;
+        root.drag-y = y;
         root.edge-dir = y < list.absolute-position.y + root.edge-band ? -1 : (y > list.absolute-position.y + list.height - root.edge-band ? 1 : 0);
     }
     // An item dropped on the top half of a group header: it lands above the group instead of joining it.
@@ -1508,6 +1537,12 @@ export component PanelWindow inherits Window {
             }
 
             capture-key-pressed(event) => {
+                // Esc while an item is dragged ends the drag, and does nothing else.
+                if (event.text == Key.Escape && root.drag-on) {
+                    root.drag-done();
+                    root.drag-cancelled();
+                    return accept;
+                }
                 // Esc first closes a tooltip on screen, and does nothing else on that press.
                 if (event.text == Key.Escape && TipHost.dismiss()) {
                     return accept;
@@ -2561,7 +2596,7 @@ export component PanelWindow inherits Window {
                             self.focus();
                         }
                         drop-accepted(data) => { root.payload-row(data) >= 0 && !root.searching }
-                        tab-dropped(index, data) => { root.row-dropped-on-tab(root.payload-row(data), index); }
+                        tab-dropped(index, data) => { root.drag-done(); root.row-dropped-on-tab(root.payload-row(data), index); }
                         add-clicked => { root.add-list-requested(); }
                         lists-clicked(y) => {
                             root.lists-menu-y = y;
@@ -2664,6 +2699,26 @@ export component PanelWindow inherits Window {
                     }
 
                     // Inset by the focus ring's reach (4px) so the viewport never clips the ring of the selected card.
+                    // Below the last row, down to the foot of the deck, is "at the end": while that end is in sight, so the
+                    // line can show it. Not under a group's header: a folded group would swallow the item.
+                    end-drop := DropArea {
+                        x: list.x;
+                        y: list.y;
+                        width: list.width;
+                        height: parent.height;
+                        enabled: list.visible && (root.rows-reorderable || root.reorder-offer);
+                        can-drop(event) => {
+                            root.drag-over(self.absolute-position.x + event.position.x, self.absolute-position.y + event.position.y);
+                            let from = root.payload-row(event.data);
+                            let end = list.content-y + list.content-height;
+                            from >= 0 && from < root.rows.length - 1 && !root.rows[root.rows.length - 1].is-header && end <= list.height + 1px && event.position.y >= end ? DragAction.move : DragAction.none
+                        }
+                        dropped(event) => {
+                            root.drag-done();
+                            root.row-dropped(root.payload-row(event.data), root.rows.length - 1);
+                            return DragAction.move;
+                        }
+                    }
                     list := ListView {
                         x: Space.s2 - Space.s1;
                         y: 0px;
@@ -2700,11 +2755,11 @@ export component PanelWindow inherits Window {
                                 width: parent.width;
                                 height: Space.s1;
                                 can-drop(event) => {
-                                    root.drag-over(self.absolute-position.y + event.position.y);
+                                    root.drag-over(self.absolute-position.x + event.position.x, self.absolute-position.y + event.position.y);
                                     root.gap-target(root.payload-row(event.data), g, true) >= 0 ? DragAction.move : DragAction.none
                                 }
                                 dropped(event) => {
-                                    root.edge-dir = 0;
+                                    root.drag-done();
                                     root.row-dropped(root.payload-row(event.data), root.gap-target(root.payload-row(event.data), g, true));
                                     return DragAction.move;
                                 }
@@ -2715,11 +2770,11 @@ export component PanelWindow inherits Window {
                                 width: parent.width;
                                 height: parent.height - self.y;
                                 can-drop(event) => {
-                                    root.drag-over(self.absolute-position.y + event.position.y);
+                                    root.drag-over(self.absolute-position.x + event.position.x, self.absolute-position.y + event.position.y);
                                     root.gap-target(root.payload-row(event.data), g, false) >= 0 ? DragAction.move : DragAction.none
                                 }
                                 dropped(event) => {
-                                    root.edge-dir = 0;
+                                    root.drag-done();
                                     root.row-dropped(root.payload-row(event.data), root.gap-target(root.payload-row(event.data), g, false));
                                     return DragAction.move;
                                 }
@@ -2745,12 +2800,12 @@ export component PanelWindow inherits Window {
                                     row-drop := DropArea {
                                         enabled: root.rows-reorderable || root.reorder-offer;
                                         can-drop(event) => {
-                                            root.drag-over(self.absolute-position.y + event.position.y);
+                                            root.drag-over(self.absolute-position.x + event.position.x, self.absolute-position.y + event.position.y);
                                             row-from = root.payload-row(event.data);
                                             row-from >= 0 && row-from != i ? DragAction.move : DragAction.none
                                         }
                                         dropped(event) => {
-                                            root.edge-dir = 0;
+                                            root.drag-done();
                                             if (item.is-header && event.position.y < self.height / 2) {
                                                 root.row-dropped-above(root.payload-row(event.data), i);
                                             } else {
@@ -2760,7 +2815,8 @@ export component PanelWindow inherits Window {
                                         }
 
                                         DragArea {
-                                            drag-finished(action) => { root.edge-dir = 0; }
+                                            drag-finished(action) => { root.drag-done(); }
+                                            changed dragging => { if (self.dragging) { root.drag-on = true; } }
                                             allow-move: !root.searching && !root.list-hidden && !root.delete-mode && !root.select-mode;
                                             data: root.row-payload(i);
 
@@ -2976,10 +3032,11 @@ export component PanelWindow inherits Window {
                                     }
                                     // The drop target: a 2px accent line where the dragged row would land: below this row when it
                                     // comes from above, above it otherwise (Cards: a vertical line at the tile's side).
-                                    Rectangle {
-                                        visible: row-drop.has-drag;
-                                        x: root.cols > 1 ? (row-from >= 0 && row-from < i ? parent.width - 1px : -1px) : 0px;
-                                        y: root.cols > 1 ? 0px : row-from >= 0 && row-from < i ? card.y + card.height - 1px : 0px;
+                                    property <bool> after: last-drop || row-from >= 0 && row-from < i;
+                                    property <bool> last-drop: end-drop.has-drag && i == root.rows.length - 1;
+                                    if row-drop.has-drag || last-drop: drop-line := Rectangle {
+                                        x: root.cols > 1 ? (after ? parent.width - 1px : -1px) : 0px;
+                                        y: root.cols > 1 ? 0px : after ? card.y + card.height - 1px : 0px;
                                         width: root.cols > 1 ? 2px : parent.width;
                                         height: root.cols > 1 ? parent.height : 2px;
                                         background: Theme.accent;
@@ -3025,6 +3082,9 @@ export component PanelWindow inherits Window {
                         closed => { root.focus-typing(); }
                     }
 
+                    // A list that moves during a drag, by itself at an edge or by the wheel.
+                    property <length> list-seen: list.content-y;
+                    changed list-seen => { if (root.drag-live) { root.drag-scrolled(root.drag-x, root.drag-y); } }
                     list-bar := OverlayScrollbar {
                         content-y: list.content-y;
                         content-height: list.content-height;
@@ -3690,7 +3750,15 @@ export component PanelWindow inherits Window {
 
         // ---- The toast (spec 2.8): over the deck and the footer, under the menus ----------
         if root.toast-text != "": Toast {
+            visible: !root.drag-live && !root.drag-under;
             focus-request: root.toast-focus-ticks;
+            dragged(from-x, from-y, x, y) => {
+                let top = list.absolute-position.y;
+                if (!root.drag-under && list.visible && from-y > top && from-y < top + list.height) {
+                    root.drag-under = true;
+                    root.drag-through(from-x, from-y, x, y);
+                }
+            }
             keyboard-changed(here) => { root.toast-keys = here; }
             text: root.toast-text;
             kind: root.toast-kind;

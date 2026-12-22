@@ -2635,3 +2635,210 @@ fn a_drag_or_a_toggle_leaves_the_highlight_and_delete_on_one_row() {
         assert!(bad.is_empty(), "{bad:#?}");
     });
 }
+
+/// Titles "Card 01" to "Card 40": more than the window shows.
+fn many_cards() -> Vec<String> {
+    (1..=40).map(|n| format!("Card {n:02}")).collect()
+}
+
+fn rig_with_many_cards(view: MainView) -> Rig {
+    let titles = many_cards();
+    let r = rig_with_cards(&titles.iter().map(String::as_str).collect::<Vec<_>>());
+    r.ui.set_view(view);
+    pass(16);
+    r
+}
+
+fn pass(ms: u64) {
+    i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(ms));
+    slint::platform::update_timers_and_animations();
+}
+
+fn point(r: &Rig, position: slint::LogicalPosition) {
+    r.window()
+        .dispatch_event(slint::platform::WindowEvent::PointerMoved { position });
+    pass(16);
+}
+
+/// Presses on the row titled `title` and pulls it far enough to be a drag.
+fn lift(r: &Rig, title: &str) -> slint::LogicalPosition {
+    let at = centre(&element_titled(&r.ui, title));
+    point(r, at);
+    r.window()
+        .dispatch_event(slint::platform::WindowEvent::PointerPressed {
+            position: at,
+            button: slint::platform::PointerEventButton::Left,
+        });
+    point(r, slint::LogicalPosition::new(at.x + 12.0, at.y));
+    at
+}
+
+fn let_go(r: &Rig, position: slint::LogicalPosition) {
+    r.window()
+        .dispatch_event(slint::platform::WindowEvent::PointerReleased {
+            position,
+            button: slint::platform::PointerEventButton::Left,
+        });
+    pass(100);
+}
+
+/// The card the drop line lies at the end of (its lower edge, or its right one in the grid).
+fn card_at_the_line(r: &Rig, id: &str, across: bool) -> Option<String> {
+    let line = ElementHandle::find_by_element_id(&r.ui, id).next()?;
+    let (at, size) = (line.absolute_position(), line.size());
+    let (x, y) = (at.x + size.width / 2.0, at.y + size.height / 2.0);
+    ElementQuery::from_root(&r.ui)
+        .match_accessible_role(AccessibleRole::ListItem)
+        .find_all()
+        .into_iter()
+        .filter(|e| e.accessible_label().is_some_and(|l| l.starts_with("Card ")))
+        .find(|e| {
+            let (p, s) = (e.absolute_position(), e.size());
+            if across {
+                (p.x + s.width - x).abs() < 14.0 && p.y - 2.0 < y && y < p.y + s.height + 2.0
+            } else {
+                (p.y + s.height - y).abs() < 7.0
+            }
+        })
+        .and_then(|e| e.accessible_label())
+        .map(|l| l.chars().take(7).collect())
+}
+
+fn the_line_shows_where_the_card_lands(view: MainView, id: &str) {
+    let across = view == MainView::Tile;
+    for ticks in [20, 47, 90] {
+        let r = rig_with_many_cards(view);
+        let from = lift(&r, "Card 02");
+        let bottom = r
+            .window()
+            .size()
+            .to_logical(r.window().scale_factor())
+            .height;
+        // Down to the lower edge, where the list scrolls by itself under a resting pointer.
+        let hold = slint::LogicalPosition::new(from.x, bottom - 30.0);
+        point(&r, hold);
+        for _ in 0..ticks {
+            pass(16);
+        }
+        let above = card_at_the_line(&r, id, across).expect("a drop line at a card");
+        assert!(above.as_str() > "Card 09", "the list scrolled: {above}");
+        let_go(&r, hold);
+        let titles = r.titles();
+        let landed = titles.iter().position(|t| t == "Card 02").unwrap();
+        assert_eq!(titles[landed - 1], above, "after {ticks} ticks: {titles:?}");
+    }
+}
+
+#[test]
+fn the_drop_line_shows_where_a_row_lands_while_the_list_scrolls() {
+    on_ui_thread(|| {
+        the_line_shows_where_the_card_lands(MainView::Comfortable, "MainWindow::drop-line");
+    });
+}
+
+#[test]
+fn the_drop_line_shows_where_a_tile_lands_while_the_grid_scrolls() {
+    on_ui_thread(|| {
+        the_line_shows_where_the_card_lands(MainView::Tile, "MainWindow::tile-drop-line");
+    });
+}
+
+#[test]
+fn a_wheel_turn_in_a_drag_moves_the_drop_line_too() {
+    on_ui_thread(|| {
+        let r = rig_with_many_cards(MainView::Comfortable);
+        let from = lift(&r, "Card 02");
+        let rest = slint::LogicalPosition::new(from.x, 360.0);
+        point(&r, rest);
+        r.window()
+            .dispatch_event(slint::platform::WindowEvent::PointerScrolled {
+                position: rest,
+                delta_x: 0.0,
+                delta_y: -420.0,
+            });
+        for _ in 0..60 {
+            pass(16);
+        }
+        let above = card_at_the_line(&r, "MainWindow::drop-line", false).expect("a drop line");
+        let_go(&r, rest);
+        let titles = r.titles();
+        let landed = titles.iter().position(|t| t == "Card 02").unwrap();
+        assert_eq!(titles[landed - 1], above, "{titles:?}");
+    });
+}
+
+#[test]
+fn escape_ends_a_drag_and_nothing_moves() {
+    on_ui_thread(|| {
+        for view in [MainView::Comfortable, MainView::Tile] {
+            let r = rig_with_many_cards(view);
+            let onto = centre(&element_titled(&r.ui, "Card 04"));
+            lift(&r, "Card 01");
+            point(&r, onto);
+            press(r.window(), &key(Key::Escape));
+            pass(16);
+            for id in ["MainWindow::drop-line", "MainWindow::tile-drop-line"] {
+                assert_eq!(ElementHandle::find_by_element_id(&r.ui, id).count(), 0);
+            }
+            point(&r, slint::LogicalPosition::new(onto.x, onto.y + 3.0));
+            let_go(&r, onto);
+            assert_eq!(r.titles(), many_cards());
+            // The next drag works.
+            drag(&r, "Card 01", "Card 02");
+            assert_eq!(r.titles()[..2], ["Card 02", "Card 01"]);
+        }
+    });
+}
+
+#[test]
+fn escape_at_the_edge_stops_the_scrolling_as_well() {
+    on_ui_thread(|| {
+        let r = rig_with_many_cards(MainView::Comfortable);
+        let from = lift(&r, "Card 02");
+        point(&r, slint::LogicalPosition::new(from.x, 690.0));
+        for _ in 0..20 {
+            pass(16);
+        }
+        press(r.window(), &key(Key::Escape));
+        pass(32);
+        let at = r.ui.get_scroll_y();
+        for _ in 0..20 {
+            pass(16);
+        }
+        assert!((r.ui.get_scroll_y() - at).abs() < 0.5, "it stands still");
+        assert_eq!(r.titles(), many_cards());
+    });
+}
+
+#[test]
+fn a_drop_below_the_last_card_puts_it_at_the_end() {
+    on_ui_thread(|| {
+        for (view, id) in [
+            (MainView::Comfortable, "MainWindow::drop-line"),
+            (MainView::Tile, "MainWindow::tile-drop-line"),
+        ] {
+            let r = rig_with_cards(&["Card 01", "Card 02", "Card 03"]);
+            r.ui.set_view(view);
+            pass(16);
+            let last = element_titled(&r.ui, "Card 03");
+            let below = slint::LogicalPosition::new(
+                centre(&last).x,
+                last.absolute_position().y + last.size().height + 60.0,
+            );
+            lift(&r, "Card 01");
+            point(&r, below);
+            assert_eq!(
+                card_at_the_line(&r, id, view == MainView::Tile).as_deref(),
+                Some("Card 03")
+            );
+            let_go(&r, below);
+            assert_eq!(r.titles(), ["Card 02", "Card 03", "Card 01"], "{view:?}");
+            // The last card itself has nowhere to go there.
+            lift(&r, "Card 01");
+            point(&r, below);
+            assert_eq!(ElementHandle::find_by_element_id(&r.ui, id).count(), 0);
+            let_go(&r, below);
+            assert_eq!(r.titles(), ["Card 02", "Card 03", "Card 01"], "{view:?}");
+        }
+    });
+}

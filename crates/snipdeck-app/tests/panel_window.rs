@@ -4040,3 +4040,215 @@ fn the_highlighted_row_is_the_one_delete_takes() {
         assert!(bad.is_empty(), "{bad:#?}");
     });
 }
+
+/// The Panel on a list of its own with cards "Card 01" and on.
+fn rig_with_cards(count: usize) -> Rig {
+    use snipdeck_core::{Format, Formats, Item, ItemKind, List, Name, Placement};
+    use snipdeck_store::{BlobStore, BoardRepo, ListRepo};
+    let mut store = demo::store(now()).expect("demo store");
+    let board = store.boards().unwrap()[0].id;
+    let list = List::new(board, Name::new("Drag").unwrap(), now());
+    store.insert_list(&list, Placement::Last).unwrap();
+    for n in 1..=count {
+        let title = format!("Card {n:02}");
+        let text = store.put(title.as_bytes().to_vec()).unwrap();
+        let mut item = Item::new(list.id, title.clone(), ItemKind::Text, now());
+        item.title = title;
+        let formats = Formats::new(vec![Format::Text(text)]).unwrap();
+        store.insert_item(&item, &formats, Placement::Last).unwrap();
+    }
+    let r = rig_on(store, true, Vec::new());
+    let tab = r.ui.get_tabs().row_count() - 1;
+    r.ui.invoke_tab_selected(i32::try_from(tab).unwrap());
+    pass(16);
+    assert_eq!(r.titles()[0], "Card 01");
+    r
+}
+
+fn pass(ms: u64) {
+    i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(ms));
+    slint::platform::update_timers_and_animations();
+}
+
+fn point(r: &Rig, position: slint::LogicalPosition) {
+    r.window()
+        .dispatch_event(slint::platform::WindowEvent::PointerMoved { position });
+    pass(16);
+}
+
+fn card(r: &Rig, title: &str) -> ElementHandle {
+    ElementQuery::from_root(&r.ui)
+        .match_accessible_role(AccessibleRole::ListItem)
+        .find_all()
+        .into_iter()
+        .find(|e| e.accessible_label().is_some_and(|l| l.starts_with(title)))
+        .unwrap_or_else(|| panic!("no row {title}"))
+}
+
+fn lift_at(r: &Rig, at: slint::LogicalPosition) {
+    point(r, at);
+    r.window()
+        .dispatch_event(slint::platform::WindowEvent::PointerPressed {
+            position: at,
+            button: slint::platform::PointerEventButton::Left,
+        });
+    point(r, slint::LogicalPosition::new(at.x + 12.0, at.y));
+}
+
+fn let_go(r: &Rig, position: slint::LogicalPosition) {
+    r.window()
+        .dispatch_event(slint::platform::WindowEvent::PointerReleased {
+            position,
+            button: slint::platform::PointerEventButton::Left,
+        });
+    pass(100);
+}
+
+/// The card whose lower edge the drop line lies on.
+fn card_at_the_line(r: &Rig) -> Option<String> {
+    let line = ElementHandle::find_by_element_id(&r.ui, "PanelWindow::drop-line").next()?;
+    let y = line.absolute_position().y + line.size().height / 2.0;
+    ElementQuery::from_root(&r.ui)
+        .match_accessible_role(AccessibleRole::ListItem)
+        .find_all()
+        .into_iter()
+        .filter(|e| e.accessible_label().is_some_and(|l| l.starts_with("Card ")))
+        .find(|e| (e.absolute_position().y + e.size().height - y).abs() < 7.0)
+        .and_then(|e| e.accessible_label())
+        .map(|l| l.chars().take(7).collect())
+}
+
+fn list_foot(r: &Rig) -> f32 {
+    let list = ElementHandle::find_by_element_id(&r.ui, "PanelWindow::list")
+        .next()
+        .expect("the list");
+    list.absolute_position().y + list.size().height
+}
+
+/// The lowest card that is on screen from edge to edge.
+fn lowest_card(r: &Rig) -> ElementHandle {
+    let foot = list_foot(r);
+    ElementQuery::from_root(&r.ui)
+        .match_accessible_role(AccessibleRole::ListItem)
+        .find_all()
+        .into_iter()
+        .filter(|e| {
+            e.accessible_label().is_some_and(|l| l.starts_with("Card "))
+                && e.absolute_position().y + e.size().height <= foot
+        })
+        .max_by(|a, b| a.absolute_position().y.total_cmp(&b.absolute_position().y))
+        .expect("cards")
+}
+
+#[test]
+fn the_panels_drop_line_shows_where_a_card_lands_while_the_list_scrolls() {
+    on_ui_thread(|| {
+        for ticks in [20, 47, 90] {
+            let r = rig_with_cards(40);
+            let hold = {
+                let foot = list_foot(&r);
+                slint::LogicalPosition::new(centre(&card(&r, "Card 02")).x, foot - 8.0)
+            };
+            lift_at(&r, centre(&card(&r, "Card 02")));
+            point(&r, hold);
+            for _ in 0..ticks {
+                pass(16);
+            }
+            let above = card_at_the_line(&r).expect("a drop line at a card");
+            assert!(above.as_str() > "Card 09", "the list scrolled: {above}");
+            let_go(&r, hold);
+            let titles = r.titles();
+            let landed = titles.iter().position(|t| t == "Card 02").unwrap();
+            assert_eq!(titles[landed - 1], above, "after {ticks} ticks: {titles:?}");
+        }
+    });
+}
+
+#[test]
+fn escape_ends_a_drag_in_the_panel_and_leaves_the_panel_open() {
+    on_ui_thread(|| {
+        let r = rig_with_cards(5);
+        let before = r.titles();
+        let onto = centre(&card(&r, "Card 04"));
+        lift_at(&r, centre(&card(&r, "Card 01")));
+        point(&r, onto);
+        press(r.window(), &key(Key::Escape));
+        pass(16);
+        assert_eq!(card_at_the_line(&r), None);
+        let_go(&r, onto);
+        assert_eq!(r.titles(), before);
+        assert!(
+            !r.effects.borrow().contains(&Effect::HidePanel),
+            "still open"
+        );
+    });
+}
+
+#[test]
+fn a_drop_below_the_panels_last_card_puts_it_at_the_end() {
+    on_ui_thread(|| {
+        let r = rig_with_cards(3);
+        let last = card(&r, "Card 03");
+        let foot = last.absolute_position().y + last.size().height;
+        for down in [30.0, 110.0] {
+            let first = r.titles()[0].clone();
+            let below = slint::LogicalPosition::new(centre(&last).x, foot + down);
+            lift_at(&r, centre(&card(&r, &first)));
+            point(&r, below);
+            assert_eq!(card_at_the_line(&r).as_ref(), r.titles().last(), "{down}");
+            let_go(&r, below);
+            assert_eq!(r.titles().last(), Some(&first), "{down}");
+        }
+    });
+}
+
+/// A toast lies over the lowest cards: a drag onto them and a drag from them both work.
+#[test]
+fn a_message_over_the_lowest_cards_does_not_take_a_drag() {
+    on_ui_thread(|| {
+        let toasted = || {
+            let r = rig_with_cards(40);
+            r.ui.set_toast_text("Moved to position 3 of 40".into());
+            pass(400);
+            let toast = ElementHandle::find_by_element_type_name(&r.ui, "Toast")
+                .next()
+                .expect("a toast");
+            let low = lowest_card(&r);
+            let at = slint::LogicalPosition::new(
+                centre(&low).x,
+                (toast.absolute_position().y + 4.0).max(low.absolute_position().y + 2.0),
+            );
+            assert!(at.y < low.absolute_position().y + low.size().height);
+            let title: String = low.accessible_label().unwrap().chars().take(7).collect();
+            (r, at, title)
+        };
+        // Onto the card below it.
+        let (r, at, low) = toasted();
+        lift_at(&r, centre(&card(&r, "Card 02")));
+        point(&r, slint::LogicalPosition::new(at.x, 300.0));
+        point(&r, at);
+        assert!(card_at_the_line(&r).is_some());
+        let_go(&r, at);
+        assert_ne!(r.titles()[1], "Card 02", "{:?}", r.titles());
+
+        // From it.
+        let (r, at, _) = toasted();
+        lift_at(&r, at);
+        let onto = centre(&card(&r, "Card 02"));
+        point(&r, onto);
+        let_go(&r, onto);
+        assert_eq!(r.titles()[1], low, "{:?}", r.titles());
+
+        // A click on the message is not a click on the card.
+        let (r, at, _) = toasted();
+        point(&r, at);
+        r.window()
+            .dispatch_event(slint::platform::WindowEvent::PointerPressed {
+                position: at,
+                button: slint::platform::PointerEventButton::Left,
+            });
+        let_go(&r, at);
+        assert!(!r.ctl.borrow().paste_pending());
+        assert_eq!(r.ui.get_toast_text(), "Moved to position 3 of 40");
+    });
+}

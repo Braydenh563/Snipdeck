@@ -1588,7 +1588,35 @@ export component MainWindow inherits Window {
     // Drag auto-scroll: -1 while an item is dragged over the top edge zone of the item area, 1 over the bottom one.
     property <int> edge-dir: 0;
     property <length> edge-band: 24px;
-    function drag-over(y: length) {
+    // An item is being dragged over the list, at this place of the window.
+    out property <bool> drag-live: false;
+    property <length> drag-x: 0px;
+    property <length> drag-y: 0px;
+    // A drag of an item or a list is going on, wherever the pointer is: Esc cancels it.
+    property <bool> drag-on: false;
+    // The list moved under a resting pointer: the host reports the pointer at this place again, so the drop line and the
+    // place a drop lands follow the row that is there now.
+    callback drag-scrolled(x: length, y: length);
+    // Esc: the host ends the drag, and nothing moves.
+    callback drag-cancelled();
+    // The pointer is over the list no more, or the host is about to report it again.
+    public function drag-away() {
+        root.drag-live = false;
+        root.edge-dir = 0;
+    }
+    function drag-done() {
+        root.drag-away();
+        root.drag-on = false;
+    }
+    // Below the last row is "at the end". Not under a group's header: a folded group would swallow the item.
+    pure function lands-last(from: int, y: length, view: length, content: length) -> bool {
+        from >= 0 && from < root.rows.length - 1 && !root.rows[root.rows.length - 1].is-header && y >= view + content
+    }
+    function drag-over(x: length, y: length) {
+        root.drag-live = true;
+        root.drag-on = true;
+        root.drag-x = x;
+        root.drag-y = y;
         let top = root.tile ? grid.absolute-position.y : list.absolute-position.y;
         let h = root.tile ? grid.height : list.height;
         root.edge-dir = y < top + root.edge-band ? -1 : (y > top + h - root.edge-band ? 1 : 0);
@@ -1708,6 +1736,12 @@ export component MainWindow inherits Window {
             // An IME composition gets every key, Esc included (it cancels the composition).
             if (search.composing) {
                 return reject;
+            }
+            // Esc while an item is dragged ends the drag, and does nothing else.
+            if (event.text == Key.Escape && root.drag-on) {
+                root.drag-done();
+                root.drag-cancelled();
+                return accept;
             }
             // Esc first closes a tooltip on screen, and does nothing else on that press.
             if (event.text == Key.Escape && TipHost.dismiss()) {
@@ -2022,7 +2056,7 @@ export component MainWindow inherits Window {
                                         height: side-trash.height;
                                         trash-drop := DropArea {
                                             can-drop(event) => {
-                                                root.edge-dir = 0;
+                                                root.drag-away();
                                                 root.payload-row(event.data) >= 0 && !root.in-trash ? DragAction.move : DragAction.none
                                             }
                                             dropped(event) => {
@@ -2076,7 +2110,7 @@ export component MainWindow inherits Window {
                                         height: side-list.height;
                                         side-drop := DropArea {
                                             can-drop(event) => {
-                                            root.edge-dir = 0;
+                                            root.drag-away();
                                             list-from = root.payload-list(event.data);
                                                 (root.payload-row(event.data) >= 0 && !root.in-trash) || (root.payload-list(event.data) >= 0 && root.payload-list(event.data) != i) ? DragAction.move : DragAction.none
                                             }
@@ -2090,6 +2124,8 @@ export component MainWindow inherits Window {
                                             }
 
                                             DragArea {
+                                                drag-finished(action) => { root.drag-done(); }
+                                                changed dragging => { if (self.dragging) { root.drag-on = true; } }
                                                 allow-move: true;
                                                 data: root.list-payload(i);
 
@@ -2131,7 +2167,7 @@ export component MainWindow inherits Window {
                                         height: side-tag.height;
                                         tag-drop := DropArea {
                                             can-drop(event) => {
-                                                root.edge-dir = 0;
+                                                root.drag-away();
                                                 root.payload-row(event.data) >= 0 && !root.in-trash ? DragAction.move : DragAction.none
                                             }
                                             dropped(event) => {
@@ -2977,6 +3013,22 @@ export component MainWindow inherits Window {
                             visible: root.rows.length > 0;
                             background: Theme.bg-surface;
                         }
+                        end-drop := DropArea {
+                            x: list.x;
+                            y: list.y;
+                            width: list.width;
+                            height: list.height;
+                            enabled: root.rows-reorderable || root.reorder-offer;
+                            can-drop(event) => {
+                                root.drag-over(self.absolute-position.x + event.position.x, self.absolute-position.y + event.position.y);
+                                root.lands-last(root.payload-row(event.data), event.position.y, list.content-y, list.content-height) ? DragAction.move : DragAction.none
+                            }
+                            dropped(event) => {
+                                root.drag-done();
+                                root.row-dropped(root.payload-row(event.data), root.rows.length - 1);
+                                return DragAction.move;
+                            }
+                        }
                         list := ListView {
                             x: root.list-pad - root.ring;
                             y: 0px;
@@ -3007,12 +3059,12 @@ export component MainWindow inherits Window {
                                 row-drop := DropArea {
                                     enabled: root.rows-reorderable || root.reorder-offer;
                                     can-drop(event) => {
-                                        root.drag-over(self.absolute-position.y + event.position.y);
+                                        root.drag-over(self.absolute-position.x + event.position.x, self.absolute-position.y + event.position.y);
                                         row-from = root.payload-row(event.data);
                                         row-from >= 0 && row-from != i ? DragAction.move : DragAction.none
                                     }
                                     dropped(event) => {
-                                        root.edge-dir = 0;
+                                        root.drag-done();
                                         if (row.is-header && event.position.y < self.height / 2) {
                                             root.row-dropped-above(root.payload-row(event.data), i);
                                         } else {
@@ -3022,7 +3074,8 @@ export component MainWindow inherits Window {
                                     }
 
                                     DragArea {
-                                        drag-finished(action) => { root.edge-dir = 0; }
+                                        drag-finished(action) => { root.drag-done(); }
+                                        changed dragging => { if (self.dragging) { root.drag-on = true; } }
                                         allow-move: !root.in-trash;
                                         data: root.row-payload(i);
 
@@ -3114,10 +3167,10 @@ export component MainWindow inherits Window {
                                 }
                                 // The drop target: a 2px accent line where the dragged row would land: below this row when it
                                 // comes from above, above it otherwise.
-                                Rectangle {
-                                    visible: row-drop.has-drag;
+                                property <bool> last-drop: end-drop.has-drag && i == root.rows.length - 1;
+                                if row-drop.has-drag || last-drop: drop-line := Rectangle {
                                     x: root.ring;
-                                    y: row-from >= 0 && row-from < i ? (row.is-header ? parent.height - 1px : card.y + card.height - 1px) : 0px;
+                                    y: last-drop || row-from >= 0 && row-from < i ? (row.is-header ? parent.height - 1px : card.y + card.height - 1px) : 0px;
                                     width: parent.width - 2 * root.ring;
                                     height: 2px;
                                     background: Theme.accent;
@@ -3138,6 +3191,9 @@ export component MainWindow inherits Window {
                             }
                         }
 
+                        // A list that moves during a drag, by itself at an edge or by the wheel.
+                        property <length> list-seen: list.content-y;
+                        changed list-seen => { if (root.drag-live) { root.drag-scrolled(root.drag-x, root.drag-y); } }
                         list-bar := OverlayScrollbar {
                             content-y: list.content-y;
                             content-height: list.content-height;
@@ -3153,6 +3209,22 @@ export component MainWindow inherits Window {
                     // ---- Tiles ---------------------------------------------------------------------
                     Rectangle {
                         visible: root.tile;
+                        grid-end-drop := DropArea {
+                            x: grid.x;
+                            y: grid.y;
+                            width: grid.width;
+                            height: grid.height;
+                            enabled: root.rows-reorderable || root.reorder-offer;
+                            can-drop(event) => {
+                                root.drag-over(self.absolute-position.x + event.position.x, self.absolute-position.y + event.position.y);
+                                root.lands-last(root.payload-row(event.data), event.position.y, grid.content-y, grid.content-height) ? DragAction.move : DragAction.none
+                            }
+                            dropped(event) => {
+                                root.drag-done();
+                                root.row-dropped(root.payload-row(event.data), root.rows.length - 1);
+                                return DragAction.move;
+                            }
+                        }
                         grid := ListView {
                             x: root.pad - root.ring;
                             y: 0px;
@@ -3188,11 +3260,11 @@ export component MainWindow inherits Window {
                                     if root.tile-index(r, c) < root.rows.length: DropArea {
                                         enabled: root.rows-reorderable || root.reorder-offer;
                                         can-drop(event) => {
-                                            root.drag-over(self.absolute-position.y + event.position.y);
+                                            root.drag-over(self.absolute-position.x + event.position.x, self.absolute-position.y + event.position.y);
                                             root.payload-row(event.data) >= 0 && root.payload-row(event.data) != root.tile-index(r, c) ? DragAction.move : DragAction.none
                                         }
                                         dropped(event) => {
-                                            root.edge-dir = 0;
+                                            root.drag-done();
                                             root.row-dropped(root.payload-row(event.data), root.tile-index(r, c));
                                             return DragAction.move;
                                         }
@@ -3209,18 +3281,19 @@ export component MainWindow inherits Window {
                                         property <int> tile-from: -1;
                                         enabled: root.rows-reorderable || root.reorder-offer;
                                         can-drop(event) => {
-                                            root.drag-over(self.absolute-position.y + event.position.y);
+                                            root.drag-over(self.absolute-position.x + event.position.x, self.absolute-position.y + event.position.y);
                                             tile-from = root.payload-row(event.data);
                                             tile-from >= 0 && tile-from != root.tile-index(r, c) ? DragAction.move : DragAction.none
                                         }
                                         dropped(event) => {
-                                            root.edge-dir = 0;
+                                            root.drag-done();
                                             root.row-dropped(root.payload-row(event.data), root.tile-index(r, c));
                                             return DragAction.move;
                                         }
 
                                     DragArea {
-                                        drag-finished(action) => { root.edge-dir = 0; }
+                                        drag-finished(action) => { root.drag-done(); }
+                                        changed dragging => { if (self.dragging) { root.drag-on = true; } }
                                         allow-move: !root.in-trash;
                                         data: root.row-payload(root.tile-index(r, c));
                                     tile-card := MainCard {
@@ -3278,9 +3351,9 @@ export component MainWindow inherits Window {
                                     }
                                     // The drop target: a 2px accent bar where the dragged tile would land: after this tile when it
                                     // comes from before, ahead of it otherwise.
-                                    Rectangle {
-                                        visible: tile-drop.has-drag;
-                                        x: tile-drop.tile-from >= 0 && tile-drop.tile-from < root.tile-index(r, c) ? parent.width - 2px : 0px;
+                                    property <bool> last-drop: grid-end-drop.has-drag && root.tile-index(r, c) == root.rows.length - 1;
+                                    if tile-drop.has-drag || last-drop: tile-drop-line := Rectangle {
+                                        x: last-drop || tile-drop.tile-from >= 0 && tile-drop.tile-from < root.tile-index(r, c) ? parent.width - 2px : 0px;
                                         width: 2px;
                                         height: parent.height;
                                         background: Theme.accent;
@@ -3303,6 +3376,9 @@ export component MainWindow inherits Window {
                             }
                         }
 
+                        // A list that moves during a drag, by itself at an edge or by the wheel.
+                        property <length> grid-seen: grid.content-y;
+                        changed grid-seen => { if (root.drag-live) { root.drag-scrolled(root.drag-x, root.drag-y); } }
                         grid-bar := OverlayScrollbar {
                             content-y: grid.content-y;
                             content-height: grid.content-height;
