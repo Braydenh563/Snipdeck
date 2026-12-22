@@ -5,12 +5,12 @@ Skip a step you cannot do and say which. Take a screenshot when something looks 
 
 ## How long, and in what order
 
-**109 steps. About 6 hours in all.** Nobody has timed it, so treat the times as estimates.
+**112 steps. About 6 hours 15 minutes in all.** Nobody has timed it, so treat the times as estimates.
 Use as many sittings as you like. Go from the top. Stop whenever you want: the most important parts come first.
 
-- **Part 1: your data (backup, restore, password, lock)**: 20 steps, about 1 hour 30 minutes.
+- **Part 1: your data (backup, restore, password, lock)**: 22 steps, about 1 hour 40 minutes.
 - **Part 2: typed triggers**: 4 steps, about 20 minutes.
-- **Part 3: pasting**: 16 steps, about 45 minutes.
+- **Part 3: pasting**: 17 steps, about 50 minutes.
 - **Part 4: other fixes for things you reported**: 14 steps, about 45 minutes.
 - **Part 5: new or never run on Windows**: 46 steps, about 2 hours 30 minutes.
 - **Part 6: the rest of the first checklist**: 9 steps, about 20 minutes.
@@ -260,6 +260,18 @@ Needs the failure window from step 52 (do it before you close the PowerShell win
 - Drag over the line under **Details**, Ctrl+C, paste: the error text.
 - Drag the window as narrow and short as it goes. Expect: the buttons stay visible.
 
+### Step 115 · A password change when a file is missing (#279)
+- Use a test library with a master password. Make a sensitive item with more than 64 KB of text, for example a long web page pasted twice.
+- Quit Snipdeck. In the data folder rename `blobs` to `blobs-away`. Start Snipdeck and change the master password.
+- Expect: the change is refused. The message names the item and its list and asks you to bring its files back.
+- Quit. Delete the new empty `blobs` folder if there is one, and rename `blobs-away` back to `blobs`.
+- Start and change the password again. Expect: it works, and the item opens with all its text.
+
+### Step 116 · Text you were typing survives a lock (#270)
+- Open a sensitive item in the editor and type a word, without saving. Lock Snipdeck.
+- Unlock. Expect: the editor comes back with your word in it.
+- Do it again, but unlock while another item's editor is open, then close that editor. Expect: the first one comes back with your word.
+
 ---
 
 # Part 2: typed triggers
@@ -355,6 +367,11 @@ The thing you do all day.
 - Within a second, copy NEWER with the mouse in another program (right-click > Copy). Let go of Alt, then Ctrl+V in Notepad. Expect: NEWER.
 - Only if you use a password manager: copy OLD, select a password there and capture it. Expect: "Nothing to capture", no new item, and OLD still pastes.
 - Only if you use a clipboard manager (Ditto, for example): use **Paste next** on three items in a row. Expect: each is pasted once.
+
+### Step 114 · Files you copied survive other file pastes (#277)
+- Make three Files items A, B and C, each with a small test file. Give B and C a shortcut.
+- Copy A in Snipdeck. In an Explorer folder paste B, then C, with their shortcuts.
+- Open an empty Explorer folder and press Ctrl+V. Expect: A's file arrives.
 
 ### Step 47 · Paste stack (never run)
 - In the Panel open the menu of three items and choose **Add to paste stack** on each, in a chosen order.
