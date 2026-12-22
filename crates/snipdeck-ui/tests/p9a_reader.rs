@@ -8,10 +8,12 @@
     reason = "test code: a failure is a failed test"
 )]
 
-use slint::{ComponentHandle, LogicalPosition, platform::Key, platform::WindowEvent};
+use slint::{
+    ComponentHandle, LogicalPosition, ModelRc, VecModel, platform::Key, platform::WindowEvent,
+};
 use snipdeck_ui::{
-    ChooserNavGallery, ItemEditor, ItemKind, MonthGridGallery, PanelWindow, PickerScope,
-    PickerWindow,
+    ChooserNavGallery, ColourFormatRow, ColourState, ColourSwatch, ItemEditor, ItemKind,
+    MonthGridGallery, PanelWindow, PickerScope, PickerWindow, SymbolGroup,
 };
 
 #[path = "support/mod.rs"]
@@ -34,7 +36,14 @@ fn settle() {
     slint::platform::update_timers_and_animations();
 }
 
+/// As the adapter does before it reads the tree: rows and cells made by the last change exist.
+fn settle_tree(window: &slint::Window) {
+    settle();
+    i_slint_core::window::WindowInner::from_pub(window).ensure_tree_instantiated();
+}
+
 fn spoken(window: &slint::Window) -> String {
+    settle_tree(window);
     reader_focus(window).expect("something has the focus").label
 }
 
@@ -219,18 +228,44 @@ fn arrowing_in_the_calendar_speaks_the_whole_date() {
 fn arrowing_in_the_colours_grids_speaks_the_colour_and_the_format() {
     on_ui_thread(|| {
         let ui = panel();
+        let state = ui.global::<ColourState<'_>>();
+        let format = |label: &str, value: &str| ColourFormatRow {
+            label: label.into(),
+            value: value.into(),
+            is_default: label == "HEX",
+            can_be_default: true,
+        };
+        state.set_formats(ModelRc::new(VecModel::from(vec![
+            format("HEX", "#0050c8"),
+            format("RGB", "rgb(0, 80, 200)"),
+            format("Name", "blue"),
+        ])));
+        let chip = |label: &str| ColourSwatch {
+            label: label.into(),
+            hex: label.into(),
+            ..ColourSwatch::default()
+        };
+        state.set_scheme(ModelRc::new(VecModel::from(vec![
+            chip("#0050c8"),
+            chip("#c87800"),
+        ])));
         ui.invoke_open_colours();
         settle();
         // The format rows, and the grid of the colour scheme (named after it).
-        for group in ["Formats", "Complementary"] {
+        for (group, first, last) in [
+            ("Formats", "HEX, #0050c8", "Name, blue"),
+            ("Complementary", "#0050c8", "#c87800"),
+        ] {
             tab_to(&ui, group);
-            let first = reader_focus(ui.window()).expect("focus");
-            assert_eq!(first.role, "ListItem", "{group}: {first:?}");
+            assert_eq!(spoken(ui.window()), first, "{group}");
             press(ui.window(), &key(Key::End));
             settle();
-            let last = reader_focus(ui.window()).expect("focus");
-            assert_eq!(last.role, "ListItem", "{group}: {last:?}");
-            assert_ne!(first.label, last.label, "{group}");
+            assert_eq!(spoken(ui.window()), last, "{group}");
+            assert_eq!(
+                reader_focus(ui.window()).expect("focus").role,
+                "ListItem",
+                "{group}"
+            );
         }
     });
 }
@@ -241,16 +276,29 @@ fn arrowing_in_the_colours_grids_speaks_the_colour_and_the_format() {
 fn the_symbols_group_strip_is_named_and_speaks_each_group() {
     on_ui_thread(|| {
         let ui = panel();
+        let names = ["Joy", "Love", "Animals", "Actions", "Greetings"];
+        ui.set_symbol_groups(ModelRc::new(VecModel::from(
+            names
+                .iter()
+                .zip(0..)
+                .map(|(n, group)| SymbolGroup {
+                    label: (*n).into(),
+                    group,
+                })
+                .collect::<Vec<_>>(),
+        )));
+        // Kaomoji: its groups are words, so the strip is one of text buttons.
+        ui.set_symbol_kind(2);
         ui.invoke_open_symbols();
-        settle();
+        settle_tree(ui.window());
         tab_to(&ui, "Symbol groups");
-        let first = reader_focus(ui.window()).expect("focus");
-        assert_eq!(first.role, "Button", "{first:?}");
-        press(ui.window(), &key(Key::RightArrow));
-        settle();
-        let second = reader_focus(ui.window()).expect("focus");
-        assert_eq!(second.role, "Button", "{second:?}");
-        assert_ne!(first.label, second.label);
+        for name in names {
+            assert_eq!(spoken(ui.window()), name);
+            let role = reader_focus(ui.window()).expect("focus").role;
+            assert_eq!(role, "Button", "{name}");
+            press(ui.window(), &key(Key::RightArrow));
+            settle();
+        }
     });
 }
 
@@ -295,6 +343,7 @@ fn tab_into_a_long_text_keeps_the_caret_and_into_a_name_selects_it() {
         editor::text_item(&ui);
         ui.set_content("First line\nSecond line".into());
         ui.set_item_title("Old name".into());
+        ui.set_more_open(true);
         ui.show().expect("show");
         settle();
         let to = |label: &str| {
@@ -305,7 +354,7 @@ fn tab_into_a_long_text_keeps_the_caret_and_into_a_name_selects_it() {
                 press(ui.window(), &key(Key::Tab));
                 settle();
             }
-            panic!("Tab never reached {label}");
+            panic!("Tab never reached {label}: {:?}", focus_holder(ui.window()));
         };
         to("Title");
         to("Content");

@@ -1459,7 +1459,7 @@ export component MainWindow inherits Window {
         { text: @tr("Delete for good…"), icon: Icons.trash, destructive: true, shortcut: "Del" },
     ] : [
         { text: root.use-label, icon: Icons.arrow-bend-down-left, shortcut: "Enter", disabled: root.multi },
-        { text: MenuTexts.item-copy(), icon: Icons.copy, shortcut: "Shift+Enter", disabled: root.multi },
+        { text: MenuTexts.item-copy(), icon: Icons.copy, shortcut: root.multi ? "Ctrl+C" : "Shift+Enter" },
         { text: MenuTexts.item-paste-as(), icon: Icons.text-t, disabled: root.multi || root.rows[root.item-menu-index].kind == ItemKind.image || root.rows[root.item-menu-index].kind == ItemKind.file },
         { text: MenuTexts.item-open-in-colours(), icon: Icons.palette, hidden: root.multi || !root.colour-can-open || !root.rows[root.item-menu-index].has-swatch },
         { text: MenuTexts.item-open-in-browser(), icon: Icons.globe, hidden: root.multi || root.rows[root.item-menu-index].kind != ItemKind.link },
@@ -1519,7 +1519,12 @@ export component MainWindow inherits Window {
         } else if (i == 0) {
             root.act(ItemAction.use, index);
         } else if (i == 1) {
-            root.act(ItemAction.copy, index);
+            // Several rows: as Ctrl+C, every one of them.
+            if (root.multi) {
+                root.copy-selection-requested(index);
+            } else {
+                root.act(ItemAction.copy, index);
+            }
         } else if (i == 2) {
             root.act(ItemAction.paste-as, index);
         } else if (i == 3) {

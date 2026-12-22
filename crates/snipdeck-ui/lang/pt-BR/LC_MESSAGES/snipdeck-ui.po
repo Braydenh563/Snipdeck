@@ -4543,6 +4543,9 @@ msgstr "Mudar esta lista para a ordem manual?"
 msgid "Switch to the app you want to paste into first"
 msgstr "Mude primeiro para o aplicativo onde quer colar"
 
+msgid "Symbol groups"
+msgstr "Grupos de símbolos"
+
 msgid "Symbols"
 msgstr "Símbolos"
 

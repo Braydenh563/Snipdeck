@@ -576,10 +576,13 @@ component FormatList inherits Rectangle {
             font-family: Fonts.sans;
             font-size: Type.sm;
             font-weight: Type.semibold;
+            // Only measured: a node here would stand before the rows for `accessible-delegate-focus`.
+            accessible-role: none;
         }
     }
     default-measure := Text {
         visible: false;
+        accessible-role: none;
         text: @tr("default");
         font-family: Fonts.sans;
         font-size: Type.xs;
