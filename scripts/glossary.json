@@ -179,6 +179,14 @@
    }
   },
   {
+   "id": "library",
+   "pattern": "\\blibrary\\b",
+   "note": "the user's library, always the whole word in zh-Hans; the bare word is a software library (libraries)",
+   "avoid_pattern": {
+    "zh-Hans": "(?<!资料)(?<!数据)库"
+   }
+  },
+  {
    "id": "recent",
    "pattern": "\\brecent\\b",
    "stems": {

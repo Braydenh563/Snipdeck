@@ -10,7 +10,7 @@
 [Install](#install) ·
 [Tour](#a-quick-tour) ·
 [Hotkeys](#hotkeys) ·
-[User guide](docs/user-guide.md) ·
+[User guide](https://github.com/Braydenh563/Snipdeck/blob/main/docs/user-guide.md) ·
 [Known limits](#known-limits)
 
 [![CI](https://github.com/Braydenh563/Snipdeck/actions/workflows/ci.yml/badge.svg)](https://github.com/Braydenh563/Snipdeck/actions/workflows/ci.yml)
@@ -22,7 +22,7 @@
 <br><br>
 <img src="docs/promo/video/snipdeck-promo.gif" alt="An animated tour of Snipdeck" width="720">
 
-[Watch the full 97-second tour (MP4)](docs/promo/video/snipdeck-promo.mp4)
+[Watch the full 97-second tour (MP4)](https://github.com/Braydenh563/Snipdeck/blob/main/docs/promo/video/snipdeck-promo.mp4)
 
 </div>
 
@@ -50,7 +50,7 @@ You arrange the deck yourself: boards hold lists, lists hold items. It is not a 
 5. Hide or show the Panel with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd>. Settings is in the Panel menu and in the
    tray icon's menu.
 
-The [user guide](docs/user-guide.md) goes through each part of the app.
+The [user guide](https://github.com/Braydenh563/Snipdeck/blob/main/docs/user-guide.md) goes through each part of the app.
 
 <!-- screenshot: quick-start -->
 
@@ -71,8 +71,8 @@ You need Windows 10 (1903 or newer) or Windows 11, 64-bit.
 <details>
 <summary>Microsoft Store (MSIX) build</summary>
 
-The release workflow can also build a Store package (`Snipdeck-<version>-x64.msix`, [`packaging/msix`](packaging/msix/README.md);
-steps in [`docs/packaging.md`](docs/packaging.md)). It works like Setup, with a few differences listed in `docs/packaging.md` (unverified until a Store build is run), mainly: the
+The release workflow can also build a Store package (`Snipdeck-<version>-x64.msix`, [`packaging/msix`](https://github.com/Braydenh563/Snipdeck/blob/main/packaging/msix/README.md);
+steps in [`docs/packaging.md`](https://github.com/Braydenh563/Snipdeck/blob/main/docs/packaging.md)). It works like Setup, with a few differences listed in `docs/packaging.md` (unverified until a Store build is run), mainly: the
 packaged app keeps its library inside the package, so uninstalling it removes the library (export first: use the
 Export library button in Settings and save the file outside the Snipdeck folder, for example in Documents), and Setup and the Store build do not share a library. There is no
 Store listing link yet; this page will carry it once the listing is live.
@@ -101,7 +101,7 @@ Type these as `Snipdeck.bat <command>`, or double-click the matching file in `to
 | `uninstall` | Removes the app and keeps your library. Add `--data` to erase the library too. |
 | `help` | Lists every command and option. |
 
-More in [`tools/launcher/README.md`](tools/launcher/README.md).
+More in [`tools/launcher/README.md`](https://github.com/Braydenh563/Snipdeck/blob/main/tools/launcher/README.md).
 </details>
 
 ## Features
@@ -217,7 +217,7 @@ Change any of them in Settings. If another program owns a hotkey, Snipdeck says 
 | Main window | <kbd>Alt</kbd>+<kbd>Up</kbd>, <kbd>Alt</kbd>+<kbd>Down</kbd> | Move an item or list |
 | Editor, fill form | <kbd>Ctrl</kbd>+<kbd>Enter</kbd> | Save, or insert |
 
-The full list is in the [user guide](docs/user-guide.md#keyboard-reference).
+The full list is in the [user guide](https://github.com/Braydenh563/Snipdeck/blob/main/docs/user-guide.md#keyboard-reference).
 </details>
 
 <details>
@@ -243,7 +243,7 @@ Icons and fonts are packaged with the app. Your library stays on your PC in `%LO
 - **Export:** Settings, Backups and your data, Export library saves one `.snipdeck` file (a zip with JSON).
 - **Remove everything:** quit Snipdeck, then delete the folder.
 
-Details: [`docs/privacy.md`](docs/privacy.md).
+Details: [`docs/privacy.md`](https://github.com/Braydenh563/Snipdeck/blob/main/docs/privacy.md).
 </details>
 
 ## Free, with an optional coffee
@@ -292,7 +292,7 @@ Snipdeck 1.0.0 is honest about what it does not do yet.
   master password, they cannot be read. Titles, tags and search text are not encrypted.
 - **Edits wait while a large import or restore is written.** The window stays responsive and shows the library as it was; an edit made meanwhile is refused with "Not saved" and stays in its editor.
 
-More in the [user guide](docs/user-guide.md#known-limits) and [`docs/troubleshooting.md`](docs/troubleshooting.md).
+More in the [user guide](https://github.com/Braydenh563/Snipdeck/blob/main/docs/user-guide.md#known-limits) and [`docs/troubleshooting.md`](https://github.com/Braydenh563/Snipdeck/blob/main/docs/troubleshooting.md).
 
 ## Building from source
 
@@ -305,12 +305,12 @@ cargo build --release -p snipdeck-app
 cargo test --workspace --locked
 ```
 
-`scripts/gate.sh` runs the same fast checks as CI. [`CONTRIBUTING.md`](CONTRIBUTING.md) and
-[`docs/development.md`](docs/development.md) have the full steps.
+`scripts/gate.sh` runs the same fast checks as CI. [`CONTRIBUTING.md`](https://github.com/Braydenh563/Snipdeck/blob/main/CONTRIBUTING.md) and
+[`docs/development.md`](https://github.com/Braydenh563/Snipdeck/blob/main/docs/development.md) have the full steps.
 
 ## Help and contributing
 
-- Something wrong? Start with [Troubleshooting](docs/troubleshooting.md), or run `Snipdeck.bat doctor`.
-- Build from source, run the tests and send a change: [`CONTRIBUTING.md`](CONTRIBUTING.md).
-- What changed: [`CHANGELOG.md`](CHANGELOG.md). Report a vulnerability as [`SECURITY.md`](SECURITY.md) describes.
-- Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+- Something wrong? Start with [Troubleshooting](https://github.com/Braydenh563/Snipdeck/blob/main/docs/troubleshooting.md), or run `Snipdeck.bat doctor`.
+- Build from source, run the tests and send a change: [`CONTRIBUTING.md`](https://github.com/Braydenh563/Snipdeck/blob/main/CONTRIBUTING.md).
+- What changed: [`CHANGELOG.md`](CHANGELOG.md). Report a vulnerability as [`SECURITY.md`](https://github.com/Braydenh563/Snipdeck/blob/main/SECURITY.md) describes.
+- Everyone taking part follows the [Code of Conduct](https://github.com/Braydenh563/Snipdeck/blob/main/CODE_OF_CONDUCT.md).

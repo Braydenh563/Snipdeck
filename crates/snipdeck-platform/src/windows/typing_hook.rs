@@ -365,7 +365,9 @@ impl Hooked {
     /// A hook was called.
     fn saw_input(&mut self) {
         // SAFETY: no preconditions.
-        self.health.saw(unsafe { GetTickCount() });
+        if self.health.saw(unsafe { GetTickCount() }) {
+            self.ask_caps();
+        }
     }
 
     /// Has the thread's own loop read Caps Lock again: too slow for a hook callback.

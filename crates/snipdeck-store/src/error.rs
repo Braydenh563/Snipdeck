@@ -246,7 +246,14 @@ impl Error {
         match self {
             Self::Crypto(CryptoError::AuthenticationFailed | CryptoError::NotEncrypted)
             | Self::Corrupt(_)
-            | Self::Core(_) => Some(UnreadableWhy::Damaged),
+            | Self::Core(_)
+            // A stored value that is not what its column holds, such as a name that is no text.
+            | Self::Sqlite(
+                rusqlite::Error::FromSqlConversionFailure(..)
+                | rusqlite::Error::InvalidColumnType(..)
+                | rusqlite::Error::IntegralValueOutOfRange(..)
+                | rusqlite::Error::Utf8Error(..),
+            ) => Some(UnreadableWhy::Damaged),
             Self::NotFound { .. } | Self::BlobCorrupt { .. } | Self::Io(_) => {
                 Some(UnreadableWhy::File)
             }
@@ -267,6 +274,17 @@ impl Error {
             Self::Locked { .. } | Self::Paused => Trouble::InUse,
             _ => Trouble::Other,
         }
+    }
+
+    /// SQLite could not open a file. It does not say why: on Windows a file that another program
+    /// holds gives this too.
+    #[must_use]
+    pub fn is_cannot_open(&self) -> bool {
+        matches!(
+            self,
+            Self::Sqlite(e) | Self::Migration { source: Some(e), .. }
+                if e.sqlite_error_code() == Some(rusqlite::ErrorCode::CannotOpen)
+        )
     }
 }
 

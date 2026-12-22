@@ -1146,7 +1146,7 @@ export component ItemEditor inherits Window {
         { token: "{cursor}", help: @tr("Where the text cursor lands after pasting") },
         { token: "{key:tab}", help: @tr("Presses Tab here, to move between the fields of a form") },
         { token: "{key:enter}", help: @tr("Presses Enter here") },
-        { token: "{calc:Qty*Price|2}", help: @tr("A sum of numbers and number names, with 2 decimals") },
+        { token: "{calc:Qty*Price|2}", help: @tr("A sum of numbers and number names, rounded to 2 decimals (0.125 becomes 0.13)") },
         { token: "{snippet:Title}", help: @tr("The text of another item") },
     ];
 
@@ -1492,13 +1492,13 @@ export component ItemEditor inherits Window {
                                         root.step(!event.modifiers.shift);
                                         return true;
                                     }
-                                    if (event.modifiers.control && !event.modifiers.alt && !event.modifiers.meta && event.text == "f" && root.kind-index != 2) {
+                                    if (event.modifiers.control && !event.modifiers.alt && !event.modifiers.meta && (event.text == "f" || event.text == "F") && root.kind-index != 2) {
                                         root.open-find();
                                         return true;
                                     }
                                     // Right after a tool, a chip, Tab or "Ask each time", Ctrl+Z takes it back: the field's own undo
                                     // does not know about text the host changed. After any typing it is the field's again.
-                                    if (event.modifiers.control && !event.modifiers.shift && !event.modifiers.alt && !event.modifiers.meta && event.text == "z" && root.has-backup) {
+                                    if (event.modifiers.control && !event.modifiers.shift && !event.modifiers.alt && !event.modifiers.meta && (event.text == "z" || event.text == "Z") && root.has-backup) {
                                         root.undo-tool();
                                         return true;
                                     }

@@ -968,6 +968,11 @@ pub struct Settings {
     /// "Save contents to Snipdeck" and "Save path to Snipdeck" in Explorer's right-click menu. On by
     /// default: an install that has never stored the choice gets them.
     pub explorer_menu: bool,
+    /// The data folder in which the user switched the Explorer entries on: read only for a library
+    /// that is not the usual one (`--data-dir`), which changes them only then.
+    pub explorer_menu_here: String,
+    /// The same for "Start with Windows".
+    pub autostart_here: String,
     /// The Panel has a taskbar button (and an Alt+Tab entry). Off by default: the tray icon and
     /// the panel shortcut bring it back.
     pub panel_in_taskbar: bool,
@@ -1220,6 +1225,8 @@ impl Default for Settings {
             hello_unlock: false,
             hello_copy: String::new(),
             explorer_menu: true,
+            explorer_menu_here: String::new(),
+            autostart_here: String::new(),
             panel_in_taskbar: false,
             panel_hide_on_blur: true,
             panel_pinned: true,
@@ -1543,6 +1550,8 @@ impl Settings {
         field!(hello_unlock);
         field!(hello_copy);
         field!(explorer_menu);
+        field!(explorer_menu_here);
+        field!(autostart_here);
         field!(panel_in_taskbar);
         field!(panel_hide_on_blur);
         field!(panel_pinned);

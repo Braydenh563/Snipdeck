@@ -45,6 +45,10 @@ pub trait Library:
     /// The store failing to read.
     fn has_plain_sensitive(&self) -> snipdeck_store::Result<bool>;
 
+    /// The sensitive items the last opening of the key left in plain text
+    /// ([`Store::take_left_plain`]).
+    fn take_left_plain(&mut self) -> Vec<snipdeck_store::UnreadableItem>;
+
     /// Whether any Recent inbox entry is stored as plain text (kept before a key existed, or by
     /// version 4). Setting up encryption encrypts it.
     ///
@@ -186,6 +190,10 @@ impl Library for Store {
 
     fn has_plain_sensitive(&self) -> snipdeck_store::Result<bool> {
         Store::has_plain_sensitive(self)
+    }
+
+    fn take_left_plain(&mut self) -> Vec<snipdeck_store::UnreadableItem> {
+        Store::take_left_plain(self)
     }
 
     fn has_plain_recent(&self) -> snipdeck_store::Result<bool> {
