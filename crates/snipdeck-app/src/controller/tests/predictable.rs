@@ -145,6 +145,7 @@ fn a_stored_frame_larger_than_the_work_area_is_shrunk_to_it() {
             along: None,
             other_along: Vec::new(),
             scale_percent: None,
+            later: std::collections::BTreeMap::default(),
         });
     });
     let effects = w.ctl.restore_frame(&m);

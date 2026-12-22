@@ -584,7 +584,7 @@ msgstr ""
 msgid "At the text cursor"
 msgstr ""
 
-#: ui/onboarding.slint:554 ui/panel.slint:3383 ui/startup_failure.slint:187
+#: ui/onboarding.slint:554 ui/panel.slint:3383 ui/startup_failure.slint:233
 msgid "Back"
 msgstr ""
 
@@ -1450,7 +1450,7 @@ msgstr ""
 msgid "Couldn’t open the folder"
 msgstr ""
 
-#: ui/startup_failure.slint:124
+#: ui/startup_failure.slint:172
 msgid "Couldn’t open the folder. Open it yourself in your file manager."
 msgstr ""
 
@@ -1796,7 +1796,7 @@ msgstr ""
 msgid "Detail pane"
 msgstr ""
 
-#: ui/components/detail-pane.slint:92 ui/components/detail-pane.slint:135 ui/startup_failure.slint:136
+#: ui/components/detail-pane.slint:92 ui/components/detail-pane.slint:135 ui/startup_failure.slint:184 ui/startup_failure.slint:193
 msgid "Details"
 msgstr ""
 
@@ -2072,7 +2072,7 @@ msgstr ""
 msgid "Every list with its items. Edit renames it or changes its colour, icon, sort and board. Deleting a list asks what happens to its items; you can undo it."
 msgstr ""
 
-#: ui/doctor_texts.slint:39
+#: ui/doctor_texts.slint:59
 msgid "Every shortcut you set is registered."
 msgstr ""
 
@@ -3546,7 +3546,7 @@ msgstr ""
 msgid "New text item"
 msgstr ""
 
-#: ui/doctor_texts.slint:33
+#: ui/doctor_texts.slint:53
 msgid "Newest backup {}, {} kept."
 msgstr ""
 
@@ -3578,7 +3578,7 @@ msgstr ""
 msgid "No"
 msgstr ""
 
-#: ui/doctor_texts.slint:31
+#: ui/doctor_texts.slint:51
 msgid "No backup has been made yet."
 msgstr ""
 
@@ -3598,11 +3598,11 @@ msgstr ""
 msgid "No commands match “{}”"
 msgstr ""
 
-#: ui/doctor_texts.slint:44
+#: ui/doctor_texts.slint:64
 msgid "No crash report."
 msgstr ""
 
-#: ui/doctor_texts.slint:40
+#: ui/doctor_texts.slint:60
 msgid "No global shortcut is set."
 msgstr ""
 
@@ -3614,7 +3614,7 @@ msgstr ""
 msgid "No icon"
 msgstr ""
 
-#: ui/doctor_texts.slint:43
+#: ui/doctor_texts.slint:63
 msgid "No icon in the notification area; closing the Panel quits Snipdeck."
 msgstr ""
 
@@ -3626,7 +3626,7 @@ msgstr ""
 msgid "No item in this view matches what the Filter menu asks for."
 msgstr ""
 
-#: ui/doctor_texts.slint:35
+#: ui/doctor_texts.slint:55
 msgid "No item is marked sensitive."
 msgstr ""
 
@@ -3730,7 +3730,7 @@ msgstr ""
 msgid "No text to show"
 msgstr ""
 
-#: ui/doctor_texts.slint:47
+#: ui/doctor_texts.slint:67
 msgid "No typed trigger was skipped since Snipdeck started."
 msgstr ""
 
@@ -3738,7 +3738,7 @@ msgstr ""
 msgid "Not a colour. Try {}"
 msgstr ""
 
-#: ui/doctor_texts.slint:46
+#: ui/doctor_texts.slint:66
 msgid "Not checked from the command line."
 msgstr ""
 
@@ -3754,7 +3754,7 @@ msgstr ""
 msgid "Not working"
 msgstr ""
 
-#: ui/doctor_texts.slint:41
+#: ui/doctor_texts.slint:61
 msgid "Not working: {}."
 msgstr ""
 
@@ -3964,7 +3964,7 @@ msgstr ""
 msgid "Open backups folder"
 msgstr ""
 
-#: ui/help.slint:132 ui/help.slint:282 ui/settings.slint:2144 ui/startup_failure.slint:187
+#: ui/help.slint:132 ui/help.slint:282 ui/settings.slint:2144 ui/startup_failure.slint:233
 msgid "Open data folder"
 msgstr ""
 
@@ -4678,7 +4678,7 @@ msgstr ""
 msgid "Quick-use numbers"
 msgstr ""
 
-#: ui/menu_texts.slint:207 ui/startup_failure.slint:198 ui/tray_texts.slint:18
+#: ui/menu_texts.slint:207 ui/startup_failure.slint:244 ui/tray_texts.slint:18
 msgid "Quit"
 msgstr ""
 
@@ -5412,7 +5412,7 @@ msgstr ""
 msgid "Set a Paste next shortcut…"
 msgstr ""
 
-#: ui/startup_failure.slint:198
+#: ui/startup_failure.slint:244
 msgid "Set library aside and start"
 msgstr ""
 
@@ -5632,7 +5632,7 @@ msgstr ""
 msgid "Snipdeck always keeps the default board"
 msgstr ""
 
-#: ui/doctor_texts.slint:24
+#: ui/doctor_texts.slint:44
 msgid "Snipdeck cannot write to its data folder: {}"
 msgstr ""
 
@@ -5652,7 +5652,7 @@ msgstr ""
 msgid "Snipdeck can’t watch the clipboard, so Recent stays empty. Restart Snipdeck to try again."
 msgstr ""
 
-#: ui/startup_failure.slint:88
+#: ui/startup_failure.slint:137
 msgid "Snipdeck couldn’t move your library aside, so it is still where it was."
 msgstr ""
 
@@ -5672,7 +5672,7 @@ msgstr ""
 msgid "Snipdeck couldn’t open the key to your sensitive items, so they would be left out. Nothing was done."
 msgstr ""
 
-#: ui/startup_failure.slint:77
+#: ui/startup_failure.slint:126
 msgid "Snipdeck couldn’t open your library"
 msgstr ""
 
@@ -5696,7 +5696,7 @@ msgstr ""
 msgid "Snipdeck couldn’t save this item. Nothing was changed."
 msgstr ""
 
-#: ui/startup_failure.slint:10 ui/startup_failure.slint:75
+#: ui/startup_failure.slint:54 ui/startup_failure.slint:124
 msgid "Snipdeck couldn’t start"
 msgstr ""
 
@@ -5716,7 +5716,7 @@ msgstr ""
 msgid "Snipdeck found a problem in your library. Export a copy to be safe."
 msgstr ""
 
-#: ui/startup_failure.slint:166
+#: ui/startup_failure.slint:212
 msgid "Snipdeck found no backup in your backups folder."
 msgstr ""
 
@@ -5780,7 +5780,7 @@ msgstr ""
 msgid "Snipdeck waits in the tray so the shortcuts work after you sign in."
 msgstr ""
 
-#: ui/startup_failure.slint:156
+#: ui/startup_failure.slint:202
 msgid "Snipdeck will move your library into a new folder inside your Snipdeck folder and start with an empty one. Nothing is deleted."
 msgstr ""
 
@@ -5844,7 +5844,7 @@ msgstr ""
 msgid "Star"
 msgstr ""
 
-#: ui/startup_failure.slint:180
+#: ui/startup_failure.slint:226
 msgid "Start a new library…"
 msgstr ""
 
@@ -5872,7 +5872,7 @@ msgstr ""
 msgid "Start with Windows"
 msgstr ""
 
-#: ui/startup_failure.slint:77
+#: ui/startup_failure.slint:126
 msgid "Start with a new library?"
 msgstr ""
 
@@ -6208,7 +6208,11 @@ msgstr ""
 msgid "The Windows clipboard history has no text in it yet. Copy some text, then try again."
 msgstr ""
 
-#: ui/doctor_texts.slint:30
+#: ui/doctor_texts.slint:71
+msgid "The attachments take {} MB; a backup holds at most {} MB in all. Past that, backups stop. Delete the largest pictures and files you no longer need."
+msgstr ""
+
+#: ui/doctor_texts.slint:50
 msgid "The backups cannot be read: {}"
 msgstr ""
 
@@ -6240,6 +6244,14 @@ msgid_plural "The current versions of {} sensitive items were not in the backup.
 msgstr[0] ""
 msgstr[1] ""
 
+#: ui/doctor_texts.slint:39
+msgid "The data folder is in a folder {} syncs. A sync client or a share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups in the synced folder instead."
+msgstr ""
+
+#: ui/doctor_texts.slint:38
+msgid "The data folder is in a network location. A sync client or a share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups in the synced folder instead."
+msgstr ""
+
 #: ui/toast_texts.slint:308
 msgid "The disk is full, so Snipdeck can’t open your library. Your library was left as it was. Free up some space, then start Snipdeck again."
 msgstr ""
@@ -6256,7 +6268,7 @@ msgstr ""
 msgid "The form was closed without pasting"
 msgstr ""
 
-#: ui/doctor_texts.slint:42
+#: ui/doctor_texts.slint:62
 msgid "The icon is in the notification area."
 msgstr ""
 
@@ -6264,21 +6276,21 @@ msgstr ""
 msgid "The import stopped early because the source is bigger than Snipdeck reads in one go."
 msgstr ""
 
-#: ui/doctor_texts.slint:27
+#: ui/doctor_texts.slint:47
 msgid "The integrity check could not run: {}"
 msgstr ""
 
-#: ui/doctor_texts.slint:28
+#: ui/doctor_texts.slint:48
 msgid "The integrity check found no problems."
 msgstr ""
 
-#: ui/doctor_texts.slint:29
+#: ui/doctor_texts.slint:49
 msgid "The integrity check found {} problem: {}"
 msgid_plural "The integrity check found {} problems; the first: {}"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/doctor_texts.slint:34
+#: ui/doctor_texts.slint:54
 msgid "The items cannot be read: {}"
 msgstr ""
 
@@ -6290,7 +6302,7 @@ msgstr ""
 msgid "The key Snipdeck presses to paste into each program. Most programs use Ctrl+V; some terminals need another key. Choose Never paste to copy instead. Use the program’s file name, for example notepad.exe."
 msgstr ""
 
-#: ui/doctor_texts.slint:38
+#: ui/doctor_texts.slint:58
 msgid "The key cannot be checked: {}"
 msgstr ""
 
@@ -6298,8 +6310,48 @@ msgstr ""
 msgid "The key opens the encrypted items in exports you saved earlier. If you forget it, those items can never be opened again."
 msgstr ""
 
+#: ui/doctor_texts.slint:26
+msgid "The last trigger was not expanded: a Snipdeck window was in front."
+msgstr ""
+
+#: ui/doctor_texts.slint:32
+msgid "The last trigger was not expanded: another key was typed before it went out."
+msgstr ""
+
+#: ui/doctor_texts.slint:28
+msgid "The last trigger was not expanded: its item changed (now Sensitive, or the code was reassigned)."
+msgstr ""
+
+#: ui/doctor_texts.slint:31
+msgid "The last trigger was not expanded: no text field had the focus."
+msgstr ""
+
+#: ui/doctor_texts.slint:27
+msgid "The last trigger was not expanded: the Picker or a fill form was open."
+msgstr ""
+
+#: ui/doctor_texts.slint:24
+msgid "The last trigger was not expanded: the field is a password box (or could not be checked in time)."
+msgstr ""
+
+#: ui/doctor_texts.slint:25
+msgid "The last trigger was not expanded: the focus moved to another window or field."
+msgstr ""
+
+#: ui/doctor_texts.slint:29
+msgid "The last trigger was not expanded: the program is on the \"never paste\" list."
+msgstr ""
+
+#: ui/doctor_texts.slint:30
+msgid "The last trigger was not expanded: the program runs as administrator."
+msgstr ""
+
 #: ui/master_password.slint:121 ui/toast_texts.slint:173
 msgid "The library could not be unlocked or changed. Nothing was changed."
+msgstr ""
+
+#: ui/doctor_texts.slint:70
+msgid "The library holds {} items; a backup holds at most {}. Past that, backups stop. Delete what you no longer need or export a part and remove it."
 msgstr ""
 
 #: ui/help.slint:537
@@ -6314,7 +6366,7 @@ msgstr ""
 msgid "The list “{}” is deleted for good, with {}. This can’t be undone."
 msgstr ""
 
-#: ui/doctor_texts.slint:32
+#: ui/doctor_texts.slint:52
 msgid "The newest backup is from {}, {} days ago ({} kept)."
 msgstr ""
 
@@ -6322,7 +6374,7 @@ msgstr ""
 msgid "The newest backup is from {}."
 msgstr ""
 
-#: ui/doctor_texts.slint:45
+#: ui/doctor_texts.slint:65
 msgid "The newest crash report is {}."
 msgstr ""
 
@@ -6610,7 +6662,7 @@ msgstr ""
 msgid "Titles, text and labels all count."
 msgstr ""
 
-#: ui/startup_failure.slint:165
+#: ui/startup_failure.slint:211
 msgid "To bring a backup back afterwards, use Settings > Backups and your data > Restore."
 msgstr ""
 
@@ -6928,6 +6980,10 @@ msgstr ""
 
 #: ui/name_texts.slint:68
 msgid "Up or Down"
+msgstr ""
+
+#: ui/startup_failure.slint:263 ui/startup_failure.slint:279
+msgid "Updating your library…"
 msgstr ""
 
 #: ui/components/item-card.slint:1069 ui/main_window.slint:421 ui/menu_texts.slint:212
@@ -7262,11 +7318,11 @@ msgstr ""
 msgid "Wrench"
 msgstr ""
 
-#: ui/doctor_texts.slint:25
+#: ui/doctor_texts.slint:45
 msgid "Writable, but only {} MB are free on its drive."
 msgstr ""
 
-#: ui/doctor_texts.slint:26
+#: ui/doctor_texts.slint:46
 msgid "Writable, with room to spare."
 msgstr ""
 
@@ -7286,7 +7342,7 @@ msgstr ""
 msgid "Your Snipdeck data folder is on a network drive. A share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups there instead."
 msgstr ""
 
-#: ui/startup_failure.slint:108
+#: ui/startup_failure.slint:157 ui/startup_failure.slint:166
 msgid "Your Snipdeck folder"
 msgstr ""
 
@@ -8396,7 +8452,7 @@ msgid_plural "{} sensitive items are encrypted with a key this library does not 
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/doctor_texts.slint:37
+#: ui/doctor_texts.slint:57
 msgid "{} sensitive item is stored as plain text (no encryption key yet): masked and readable, but not encrypted."
 msgid_plural "{} sensitive items are stored as plain text (no encryption key yet): masked and readable, but not encrypted."
 msgstr[0] ""
@@ -8432,7 +8488,7 @@ msgid_plural "{} sensitive items will be left out: {}."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/doctor_texts.slint:36
+#: ui/doctor_texts.slint:56
 msgid "{} sensitive item, the key is present."
 msgid_plural "{} sensitive items, the key is present."
 msgstr[0] ""

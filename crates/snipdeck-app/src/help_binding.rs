@@ -182,7 +182,7 @@ struct WorkerDoctor {
     shortcuts_failed: Vec<HotkeyAction>,
     tray_present: bool,
     /// Why the last typed trigger was not expanded, if one was not.
-    skipped_trigger: Option<&'static str>,
+    skipped_trigger: Option<crate::controller::SkipReason>,
 }
 
 impl WorkerDoctor {
@@ -193,7 +193,7 @@ impl WorkerDoctor {
         hotkeys: &Hotkeys,
         failed: Vec<HotkeyAction>,
         tray_present: bool,
-        skipped_trigger: Option<&'static str>,
+        skipped_trigger: Option<crate::controller::SkipReason>,
     ) -> Self {
         let store = Store::open_reader(&data_dir, None).map_err(|e| e.to_string());
         Self {
@@ -310,7 +310,7 @@ impl DoctorHost for WorkerDoctor {
         crash::newest(&self.data_dir)
     }
 
-    fn last_skipped_trigger(&self) -> Option<&'static str> {
+    fn last_skipped_trigger(&self) -> Option<crate::controller::SkipReason> {
         self.skipped_trigger
     }
 }
@@ -501,9 +501,7 @@ where
                 failed,
                 controller.tray_icon_present(),
                 controller.settings().backup_folder(&dir),
-                controller
-                    .last_skipped_trigger()
-                    .map(crate::controller::SkipReason::sentence),
+                controller.last_skipped_trigger(),
             )
         };
         self.checks.borrow_mut().clear();

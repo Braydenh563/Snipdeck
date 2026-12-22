@@ -389,6 +389,7 @@ fn a_stored_place_is_fitted_to_a_monitor_that_has_become_smaller() {
             along: None,
             other_along: Vec::new(),
             scale_percent: None,
+            later: std::collections::BTreeMap::default(),
         });
     });
     assert_eq!(
