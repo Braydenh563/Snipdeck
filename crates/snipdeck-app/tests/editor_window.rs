@@ -935,6 +935,51 @@ fn ctrl_z_after_a_chip_that_follows_a_question_takes_back_only_the_chip() {
 }
 
 #[test]
+fn a_tool_that_changes_nothing_keeps_the_last_undo() {
+    on_ui_thread(|| {
+        let r = rig();
+        let ed = new_text(&r, "Hi Sarah");
+        ed.invoke_help_insert("{date}".into());
+        settle();
+        ed.set_replace_open(true);
+        ed.invoke_open_find();
+        settle();
+        type_text(ed.window(), "Hi");
+        click(
+            ed.window(),
+            &find(&ed, "Replace with", AccessibleRole::TextInput),
+        );
+        type_text(ed.window(), "Hi");
+        click(
+            ed.window(),
+            &find(&ed, "Replace all", AccessibleRole::Button),
+        );
+        settle();
+        assert!(ed.get_has_backup(), "the chip can still be taken back");
+    });
+}
+
+#[test]
+fn undoing_a_question_after_picking_code_again_gives_code_its_font_back() {
+    on_ui_thread(|| {
+        let r = rig();
+        let ed = new_text(&r, "Hi Sarah");
+        click(ed.window(), &find(&ed, "Code", AccessibleRole::RadioButton));
+        ed.invoke_open_ask();
+        ed.invoke_place_selection(3, 8);
+        ed.set_ask_name("Name".into());
+        ed.invoke_ask();
+        settle();
+        click(ed.window(), &find(&ed, "Code", AccessibleRole::RadioButton));
+        ed.invoke_place_selection(0, 0);
+        chord(ed.window(), &[Key::Control], "z");
+        settle();
+        assert_eq!(ed.get_content(), "Hi Sarah");
+        assert!(!ed.get_mono_flip(), "Code is monospace again");
+    });
+}
+
+#[test]
 fn a_placeholder_chip_over_selected_words_makes_them_the_blank() {
     on_ui_thread(|| {
         let r = rig();

@@ -919,9 +919,10 @@ export component ItemEditor inherits Window {
     function undo-tool() {
         root.undo-requested();
         root.has-backup = false;
-        if (root.asked-from-kind >= 0 && root.kind-index == 3) {
+        if (root.asked-from-kind >= 0) {
+            // The question's font switch goes back whatever kind has been picked since; the kind only from Template.
             if (root.asked-from-kind == 1) { root.mono-flip = !root.mono-flip; }
-            root.kind-index = root.asked-from-kind;
+            if (root.kind-index == 3) { root.kind-index = root.asked-from-kind; }
         }
         root.asked-from-kind = -1;
         root.touch();
@@ -974,9 +975,10 @@ export component ItemEditor inherits Window {
     }
     // After a tool: count the form as edited, unless nothing changed.
     function tool-ran(changed: bool) {
-        root.has-backup = changed;
-        root.asked-from-kind = -1;
         if (changed) {
+            // A tool that changed nothing leaves the step before it to be undone.
+            root.has-backup = true;
+            root.asked-from-kind = -1;
             root.content-changed = true;
             root.touch();
         }
