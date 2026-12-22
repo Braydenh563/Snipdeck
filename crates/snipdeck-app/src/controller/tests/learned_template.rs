@@ -216,12 +216,7 @@ fn the_editor_has_a_title_and_says_where_the_text_came_from_and_saving_selects_t
     make(&mut w, &rows);
     let editor = w.ctl.item_editor_view().expect("editor");
     assert!(editor.learned);
-    assert!(!editor.fields.title.is_empty());
-    assert!(
-        !editor.fields.title.contains('{'),
-        "{}",
-        editor.fields.title
-    );
+    assert_eq!(editor.fields.title, "your order");
     w.ctl.item_editor_save(&editor.fields);
     assert!(!w.ctl.item_editor_open());
     let screen = w.ctl.main_screen();
