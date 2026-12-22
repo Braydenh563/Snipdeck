@@ -33,6 +33,7 @@ pub mod fill_binding;
 pub mod frame;
 pub(crate) mod group_walk;
 pub mod headless;
+pub mod held;
 pub mod hello_job;
 pub mod help_binding;
 pub mod hints;

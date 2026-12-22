@@ -38,7 +38,9 @@ use snipdeck_app::{
     crash, demo,
     drafts::Drafts,
     fill_binding::FillUi,
-    headless, hello_job,
+    headless,
+    held::UntilBound,
+    hello_job,
     help_binding::{HelpUi, SystemHelpHost},
     host, key_provider,
     main_binding::{self, MainUi},
@@ -78,18 +80,14 @@ const HOTKEY_RETRY_EVERY: std::time::Duration = std::time::Duration::from_mins(1
 thread_local! {
     /// The failed hotkeys and what retries them.
     static HOTKEY_RETRY: RefCell<Option<HotkeyRetry>> = const { RefCell::new(None) };
-    /// The binding, for events that arrive from other threads and are handed to this one.
-    static BINDING: RefCell<Option<Binding>> = const { RefCell::new(None) };
-    /// Events that reached this thread before the binding existed (see [`when_bound`]).
-    static HELD: RefCell<Vec<HeldEvent>> = const { RefCell::new(Vec::new()) };
+    /// The binding, for events that arrive from other threads and are handed to this one, and
+    /// those that reached it before the binding existed (see [`when_bound`]).
+    static BINDING: UntilBound<Binding> = const { UntilBound::new() };
     /// Requests handed over before the binding existed.
     static EARLY: RefCell<Vec<EarlyRequest>> = const { RefCell::new(Vec::new()) };
     /// Saves everything that waits for a quiet moment (see [`flush_now`]).
     static FLUSH: RefCell<Option<Box<dyn Fn() -> JobResult>>> = const { RefCell::new(None) };
 }
-
-/// An event kept for the binding (see [`when_bound`]).
-type HeldEvent = Box<dyn FnOnce(&Binding)>;
 
 /// Applies the newest "Pause history" state to the tray; if the tray is borrowed right now, tries
 /// again on the next turn of the event loop (the state read then is the newest one).
@@ -742,14 +740,14 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
         let on_effect = Rc::clone(&on_effect);
         move |effect| on_effect(effect)
     });
-    BINDING.with(|b| *b.borrow_mut() = Some(binding.clone()));
+    BINDING.with(|b| b.bind(binding.clone()));
     // Requests that came in before the Panel was bound, and this launch's own file or address.
     let own_request = args.request.clone();
     if slint::invoke_from_event_loop(move || {
         if let Some(request) = own_request {
             with_binding(|b| apply_request(b, request));
         }
-        run_held();
+        BINDING.with(UntilBound::run_kept);
         for (request, ack) in take_early_requests() {
             deliver_request(request, ack);
         }
@@ -916,7 +914,7 @@ type EarlyRequest = (Request, platform::Ack);
 /// Acts on `request` on the UI thread and acknowledges it; before the Panel is bound, keeps it
 /// until it is.
 fn deliver_request(request: Request, ack: platform::Ack) {
-    let bound = BINDING.with(|b| b.borrow().is_some());
+    let bound = BINDING.with(UntilBound::is_bound);
     if bound {
         with_binding(|b| apply_request(b, request));
         ack();
@@ -1671,24 +1669,15 @@ fn attach_when_created(window: &PanelWindow, attach: Box<dyn Fn(isize)>) {
 
 /// Runs `f` with the binding, if there is one yet. UI thread only.
 fn with_binding(f: impl FnOnce(&Binding)) {
-    BINDING.with(|b| {
-        if let Some(binding) = b.borrow().as_ref() {
-            f(binding);
-        } else {
-            snipdeck_app::trace!("event before the Panel was bound: dropped");
-        }
-    });
+    if !BINDING.with(|b| b.now(f)) {
+        snipdeck_app::trace!("event before the Panel was bound: dropped");
+    }
 }
 
-/// Runs `f` with the binding, or keeps it until there is one: the update and start-up failure
-/// windows run the event loop before the Panel exists, and a "quit" or a tray click that
-/// arrives then must still be acted on. UI thread only.
+/// Runs `f` with the binding, or keeps it until there is one (`snipdeck_app::held`). UI thread
+/// only.
 fn when_bound(f: impl FnOnce(&Binding) + 'static) {
-    if BINDING.with(|b| b.borrow().is_some()) {
-        with_binding(f);
-    } else {
-        HELD.with(|held| held.borrow_mut().push(Box::new(f)));
-    }
+    BINDING.with(|b| b.now_or_keep(f));
 }
 
 /// The tray's Quit and `--quit`: the start-up failure window takes it while it is up; otherwise
@@ -1701,13 +1690,6 @@ fn quit_from_outside() {
     });
     if posted.is_err() {
         snipdeck_app::trace!("quit for the UI thread dropped");
-    }
-}
-
-/// Runs what [`when_bound`] kept, in the order it arrived.
-fn run_held() {
-    for event in HELD.with(|held| std::mem::take(&mut *held.borrow_mut())) {
-        with_binding(event);
     }
 }
 

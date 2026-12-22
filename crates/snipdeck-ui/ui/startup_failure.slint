@@ -13,7 +13,8 @@ component CopyField inherits Rectangle {
     in property <string> family;
     in property <color> ink;
     in property <bool> by-char: false;
-    height: field.preferred-height;
+    // A stop for Tab and a click, so never lower than the smallest target.
+    height: max(field.preferred-height, Space.hit-min);
 
     // Around the text, so the field takes no more room than a plain line.
     Rectangle {
@@ -27,7 +28,8 @@ component CopyField inherits Rectangle {
     }
     field := TextInput {
         width: parent.width;
-        height: self.preferred-height;
+        height: parent.height;
+        vertical-alignment: center;
         text: root.text;
         read-only: true;
         single-line: false;
