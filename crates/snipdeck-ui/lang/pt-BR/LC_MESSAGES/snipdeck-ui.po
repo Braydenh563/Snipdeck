@@ -5176,6 +5176,12 @@ msgstr "No máximo {} caracteres."
 msgid "Use just the program’s file name, like notepad.exe."
 msgstr "Use apenas o nome do arquivo do programa, como notepad.exe."
 
+msgid "Use last answers"
+msgstr "Usar as últimas respostas"
+
+msgid "Use last answers: {}"
+msgstr "Usar as últimas respostas: {}"
+
 msgid "Use result N"
 msgstr "Usar o resultado N"
 

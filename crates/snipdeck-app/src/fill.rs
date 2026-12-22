@@ -12,6 +12,8 @@ use snipdeck_core::{
     },
 };
 
+use crate::last_answers::{LastAnswers, words_of};
+
 /// How a field is answered.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FieldKind {
@@ -73,6 +75,11 @@ pub struct FillModel {
     locale: Locale,
     formats: MomentFormats,
     selection: Option<String>,
+    /// The value each field opened with.
+    opened: Vec<String>,
+    /// What "Use last answers" puts in each field (empty: nothing to offer), and how it reads.
+    last: Vec<Option<String>>,
+    last_words: Vec<String>,
 }
 
 impl FillModel {
@@ -86,8 +93,11 @@ impl FillModel {
         template: Template,
         locale: Locale,
     ) -> Self {
-        let fields = template.prompts().into_iter().map(field_of).collect();
+        let fields: Vec<Field> = template.prompts().into_iter().map(field_of).collect();
         let mut model = Self {
+            opened: fields.iter().map(|f| f.value.clone()).collect(),
+            last: Vec::new(),
+            last_words: Vec::new(),
             item,
             mode,
             title,
@@ -116,6 +126,68 @@ impl FillModel {
     pub fn with_selection(mut self, selection: Option<String>) -> Self {
         self.selection = selection;
         self
+    }
+
+    /// Offers the answers of an earlier form that asked for some of the same names.
+    #[must_use]
+    pub fn with_last(mut self, last: &LastAnswers) -> Self {
+        self.last = last.offer(&self);
+        let mut filled = self.clone();
+        filled.use_last();
+        self.last_words = filled
+            .fields
+            .iter()
+            .zip(&self.last)
+            .filter(|(field, offered)| field.enabled && offered.is_some())
+            .filter_map(|(field, _)| words_of(field))
+            .collect();
+        if self.last_words.is_empty() {
+            self.last.clear();
+        }
+        self
+    }
+
+    /// The answers "Use last answers" offers, in field order, as they were when the form opened;
+    /// empty when there is nothing to offer.
+    #[must_use]
+    pub fn last_words(&self) -> &[String] {
+        &self.last_words
+    }
+
+    /// Whether [`use_last`](Self::use_last) would still change a field.
+    #[must_use]
+    pub fn can_use_last(&self) -> bool {
+        (0..self.fields.len()).any(|i| self.last_for(i).is_some())
+    }
+
+    /// Puts the offered answers in the fields the user has not touched.
+    pub fn use_last(&mut self) {
+        for index in 0..self.fields.len() {
+            if let Some(value) = self.last_for(index).map(str::to_owned) {
+                self.set_value(index, &value);
+            }
+        }
+    }
+
+    /// Takes the offer away (the lock forgets the answers).
+    pub fn forget_last(&mut self) {
+        self.last.clear();
+        self.last_words.clear();
+    }
+
+    /// The offered answer for field `index`, while the field is as it opened.
+    fn last_for(&self, index: usize) -> Option<&str> {
+        let offered = self.last.get(index)?.as_deref()?;
+        (self.fields.get(index)?.value == *self.opened.get(index)?).then_some(offered)
+    }
+
+    /// Whether any field differs from how the form opened.
+    #[must_use]
+    pub fn is_changed(&self) -> bool {
+        self.fields
+            .iter()
+            .zip(&self.opened)
+            .any(|(f, was)| f.value != *was)
     }
 
     /// The selection captured before the form opened.

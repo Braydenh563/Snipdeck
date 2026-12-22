@@ -610,3 +610,42 @@ fn a_closed_form_window_is_dropped_and_made_again_on_the_next_open() {
         assert!(weak.upgrade().is_none());
     });
 }
+
+#[test]
+fn the_next_form_takes_the_last_answers_with_one_press() {
+    on_ui_thread(|| {
+        let r = rig();
+        let (_, form) = r.open_form(true);
+        assert_eq!(form.get_last_answers(), "", "nothing to offer yet");
+        type_text(form.window(), "Alice");
+        press(form.window(), &key(Key::Return));
+        type_text(form.window(), "1042");
+        press(form.window(), &key(Key::Return));
+
+        let (_, form) = r.open_form(true);
+        assert_eq!(form.get_last_answers(), "Alice · 1042");
+        assert!(
+            form.get_fields().iter().all(|f| f.value.is_empty()),
+            "offered, not filled in"
+        );
+        let row = element(
+            &form,
+            "Use last answers: Alice · 1042",
+            AccessibleRole::Button,
+        );
+        row.invoke_accessible_default_action();
+        slint::platform::update_timers_and_animations();
+        let values: Vec<String> = form
+            .get_fields()
+            .iter()
+            .map(|f| f.value.to_string())
+            .collect();
+        assert_eq!(values, ["Alice", "1042"]);
+        assert!(form.get_preview().contains("Hi Alice"));
+        assert!(!form.get_last_usable(), "nothing left to add");
+        // The keyboard is in the last field: Enter inserts.
+        press(form.window(), &key(Key::Return));
+        assert!(!form.window().is_visible());
+        assert_eq!(r.ctl.borrow().services().clipboard.log.len(), 2);
+    });
+}

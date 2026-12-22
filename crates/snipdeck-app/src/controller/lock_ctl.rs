@@ -882,6 +882,8 @@ where
             }
             None => {}
         }
+        // What was typed into the forms is not kept past a lock.
+        self.forget_last_answers();
         // The fill form of a sensitive template holds the decrypted template and its answers.
         if self.close_sensitive_fill() {
             self.show_toast(neutral(ToastMessage::LockedFillClosed));

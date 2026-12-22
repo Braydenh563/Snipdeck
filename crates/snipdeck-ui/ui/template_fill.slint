@@ -24,7 +24,7 @@ import { TipHost, TipLayer } from "components/tip-host.slint";
 import { Theme, Type, Space, Radius, Fonts, Palette, SystemLook } from "theme.slint";
 import { Icons } from "icons.slint";
 import { TemplateField, TemplateFieldKind } from "components/template_field.slint";
-import { Button, ButtonVariant } from "components/button.slint";
+import { Button, ButtonSize, ButtonVariant } from "components/button.slint";
 import { IconButton } from "components/icon-button.slint";
 import { FormScroll } from "components/form.slint";
 import { KeyCombo } from "components/keycap.slint";
@@ -77,6 +77,11 @@ export component TemplateFillWindow inherits Window {
     callback private-cut(text: string, start: int, end: int) -> [string];
     in property <string> submit-label: root.copies ? @tr("Copy") : @tr("Paste");
 
+    // The answers of an earlier form that asked for some of the same names, as one line; empty hides the row that offers
+    // them. The row stays while the form is open (the fields must not jump under the user), off once it has nothing to add.
+    in property <string> last-answers;
+    in property <bool> last-usable: false;
+
     // ---- State both ways ----------------------------------------------------------------------
     // The prompts and the answers so far; the form writes `value` and `choice-index` as the user fills it.
     in-out property <[FormField]> fields;
@@ -87,6 +92,8 @@ export component TemplateFillWindow inherits Window {
     // A day was picked in the month grid of date field `index`: the host writes it in the user's date order and sets
     // the field's `value`.
     callback date-picked(index: int, year: int, month: int, day: int);
+    // "Use last answers": the host fills the fields the user has not touched.
+    callback last-requested();
     // Every required field is filled and the user asked to insert: the fields with their answers.
     callback submitted(fields: [FormField]);
     callback cancelled();
@@ -250,6 +257,27 @@ export component TemplateFillWindow inherits Window {
                     accessible-role: AccessibleRole.groupbox;
                     accessible-label: @tr("Fields");
 
+                    if root.last-answers != "": HorizontalLayout {
+                        spacing: Space.s2;
+                        Button {
+                            text: @tr("Use last answers");
+                            icon: Icons.clock;
+                            size: ButtonSize.sm;
+                            enabled: root.last-usable;
+                            a11y-label: @tr("Use last answers: {}", root.last-answers);
+                            clicked => { root.last-requested(); }
+                        }
+                        Text {
+                            horizontal-stretch: 1;
+                            text: root.last-answers;
+                            font-family: Fonts.sans;
+                            font-size: Type.sm;
+                            color: Theme.text-secondary;
+                            vertical-alignment: center;
+                            overflow: elide;
+                            accessible-role: AccessibleRole.none;
+                        }
+                    }
                     for field[i] in root.fields: TemplateField {
                         label: field.label;
                         kind: field.kind;

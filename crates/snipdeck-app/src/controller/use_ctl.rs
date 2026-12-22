@@ -377,7 +377,8 @@ where
             FillModel::new(item, mode, title, template, locale)
                 .with_formats(usecase::template_formats(&self.settings))
                 .with_transform(transform)
-                .with_selection(selection),
+                .with_selection(selection)
+                .with_last(&self.last_answers),
         );
         Ok(())
     }
@@ -428,6 +429,35 @@ where
         }
     }
 
+    /// "Use last answers" in the fill form. Returns the field to go to next: the first that still
+    /// stops the form, else the last one.
+    pub fn fill_use_last(&mut self) -> Option<usize> {
+        let fill = self.fill.as_mut()?;
+        fill.use_last();
+        let next = fill
+            .first_missing()
+            .map_or_else(|| fill.fields().len().saturating_sub(1), |(i, _)| i);
+        self.note_activity();
+        Some(next)
+    }
+
+    /// Remembers the open form's answers for the next form, never those of a sensitive template.
+    pub(super) fn remember_fill(&mut self) {
+        if let Some(fill) = &self.fill
+            && self.store.item(fill.item()).is_ok_and(|i| !i.sensitive)
+        {
+            self.last_answers.remember(fill);
+        }
+    }
+
+    /// Forgets the remembered answers, and takes the offer out of an open form (the lock).
+    pub(super) fn forget_last_answers(&mut self) {
+        self.last_answers.forget();
+        if let Some(fill) = &mut self.fill {
+            fill.forget_last();
+        }
+    }
+
     /// A day was picked in the month grid of date field `index`: the field takes it in the
     /// user's date order. Returns the text the field now holds.
     pub fn fill_date_picked(
@@ -475,6 +505,7 @@ where
         if fill.first_missing().is_some() {
             return None;
         }
+        self.remember_fill();
         self.begin_use();
         let fill = self.fill.as_mut()?;
         let submission = FillSubmission {

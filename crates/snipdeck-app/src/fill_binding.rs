@@ -48,6 +48,8 @@ struct Shown {
     preview: String,
     masked: bool,
     copies: bool,
+    /// The offer of "Use last answers" and whether it still changes something.
+    last: (Vec<String>, bool),
 }
 
 struct FillCore<S, C: Clipboard, K, T> {
@@ -121,6 +123,7 @@ where
             preview: fill.preview.clone(),
             masked: fill.masked,
             copies,
+            last: (fill.last_words.clone(), fill.can_use_last),
         });
         if new_form || !self.shell.is_open() {
             self.floor.set(0.0);
@@ -211,6 +214,28 @@ where
         redraw_all();
     }
 
+    /// "Use last answers": the window takes the values the model now holds.
+    fn use_last(&self) {
+        let next = self.act(Controller::fill_use_last);
+        let (Some(next), Some(window)) = (next, self.shell.window()) else {
+            return;
+        };
+        let rows = window.get_fields();
+        if let Some(fill) = self.controller.borrow().fill() {
+            for (i, field) in fill.fields().iter().enumerate() {
+                if let Some(mut row) = rows.row_data(i)
+                    && row.value != field.value
+                {
+                    row.value = field.value.as_str().into();
+                    row.choice_index = crate::binding::to_i32(field.choice_index);
+                    row.error = slint::SharedString::new();
+                    rows.set_row_data(i, row);
+                }
+            }
+        }
+        window.invoke_focus_field(crate::binding::to_i32(next));
+    }
+
     /// The window cannot trim, read a date or a number, or tell which fields are switched off,
     /// so the model says what is wrong: every such field gets its message (never colour alone)
     /// and the first takes the focus.
@@ -279,6 +304,7 @@ where
                 }
             }
         });
+        wire!(on_last_requested, |core| core.use_last());
         wire!(on_resized, |core| core.refit());
         wire!(on_submitted, |core, fields| {
             let values: Vec<String> = fields.iter().map(|f| f.value.to_string()).collect();
@@ -475,6 +501,10 @@ fn render(
                 .replace(&crate::fill::preview_uuid(), new_id.as_str())
                 .into()
         });
+    }
+    if differs(&|p| (&p.last.0, p.last.1) == (&fill.last_words, fill.can_use_last)) {
+        window.set_last_answers(fill.last_words.join(" · ").into());
+        window.set_last_usable(fill.can_use_last);
     }
     if differs(&|p| p.copies == copies) {
         window.set_copies(copies);

@@ -1,0 +1,80 @@
+//! "Use last answers": a template's form offers what the form before it was given.
+
+use super::*;
+use snipdeck_core::{ItemKind, UseMode};
+
+/// Two templates that ask for the same name, and their ids.
+fn two_templates() -> (World, ItemId, ItemId) {
+    let mut w = world();
+    let list = w.ctl.model.list().expect("list").id;
+    let mut new =
+        |title: &str, text: &str| add(&mut w.ctl.store, list, ItemKind::Template, title, text);
+    let sent = new(
+        "Sent",
+        "Hi {field:Name}, order {field:Order} is on its way.",
+    );
+    let late = new(
+        "Late",
+        "Sorry {field:name}, {field:Order} is late by {field:Days} days.",
+    );
+    (w, sent, late)
+}
+
+fn offered(w: &World) -> Vec<String> {
+    w.ctl.side_view().fill.expect("a form").last_words
+}
+
+fn answers(words: &[&str]) -> Vec<String> {
+    words.iter().map(|w| (*w).to_owned()).collect()
+}
+
+#[test]
+fn a_second_template_takes_the_answers_of_the_first() {
+    let (mut w, sent, late) = two_templates();
+    w.ctl.use_item(sent, UseMode::Copy);
+    assert!(offered(&w).is_empty(), "nothing to offer yet");
+    w.ctl.submit_fill(&answers(&["Ana", "5120"]));
+    w.ctl.use_item(late, UseMode::Copy);
+    assert_eq!(offered(&w), ["Ana", "5120"]);
+    assert_eq!(w.ctl.fill_use_last(), Some(2), "on to the one still empty");
+    let form = w.ctl.side_view().fill.expect("a form");
+    assert_eq!(form.preview, "Sorry Ana, 5120 is late by  days.");
+    assert!(!form.can_use_last);
+}
+
+#[test]
+fn a_form_left_to_look_something_up_offers_what_was_typed() {
+    let (mut w, sent, _) = two_templates();
+    w.ctl.use_item(sent, UseMode::Paste);
+    w.ctl.fill_changed(0, "Ana");
+    w.targets.set(Some(passer_by()));
+    w.ctl.on_foreground_changed();
+    assert!(w.ctl.fill().is_none(), "dismissed like any popup");
+    w.ctl.use_item(sent, UseMode::Paste);
+    assert_eq!(offered(&w), ["Ana"]);
+}
+
+#[test]
+fn a_sensitive_template_leaves_no_answers_behind() {
+    let (mut w, sent, late) = two_templates();
+    make_sensitive(&mut w, sent);
+    w.ctl.use_item(sent, UseMode::Copy);
+    w.ctl.submit_fill(&answers(&["Ana", "5120"]));
+    w.ctl.use_item(late, UseMode::Copy);
+    assert!(offered(&w).is_empty());
+}
+
+#[test]
+fn locking_forgets_the_answers_even_in_an_open_form() {
+    let (mut w, sent, late) = two_templates();
+    w.ctl.use_item(sent, UseMode::Copy);
+    w.ctl.submit_fill(&answers(&["Ana", "5120"]));
+    w.ctl.use_item(late, UseMode::Copy);
+    w.ctl.lock.set = true;
+    w.ctl.lock_now();
+    assert!(offered(&w).is_empty());
+    w.ctl.fill_use_last();
+    assert_eq!(w.ctl.fill().expect("still open").fields()[0].value, "");
+    w.ctl.use_item(late, UseMode::Copy);
+    assert!(offered(&w).is_empty());
+}

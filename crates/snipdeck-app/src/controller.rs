@@ -321,6 +321,8 @@ pub struct Controller<S, C: Clipboard, K, T> {
     /// The template fill form, while it is open.
     fill: Option<FillModel>,
     fill_seq: u64,
+    /// The answers of the last few forms, for "Use last answers".
+    last_answers: crate::last_answers::LastAnswers,
     /// A typed trigger to erase once the fill form is confirmed.
     fill_erase: Option<views::FillErase>,
     /// The text selected in the Target, read before a fill form took the focus, for the use
@@ -702,6 +704,7 @@ where
             fill_erase: None,
             selection_for_use: None,
             fill_seq: 0,
+            last_answers: crate::last_answers::LastAnswers::default(),
             queue: PasteQueue::default(),
             stack: Vec::new(),
             hints: crate::hints::Hints::default(),
@@ -840,6 +843,8 @@ where
                 title: f.title().to_owned(),
                 fields: f.fields().to_vec(),
                 date_hint: f.date_hint(),
+                last_words: f.last_words().to_vec(),
+                can_use_last: f.can_use_last(),
                 calendar: {
                     let locale = f.locale();
                     let today = self.clock.now().to_zoned(self.tz.clone());
@@ -1559,6 +1564,8 @@ where
                 .is_some_and(|now| self.model.target() != Some(now))
         {
             self.picker = None;
+            // Often to look up an answer: what was typed so far is offered when the form opens again.
+            self.remember_fill();
             self.fill = None;
             self.fill_erase = None;
         }

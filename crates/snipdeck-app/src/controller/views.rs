@@ -225,6 +225,10 @@ pub struct FillView {
     pub fields: Vec<fill::Field>,
     /// The date format as letters in this user's order (`DD.MM.YYYY`), for date fields.
     pub date_hint: String,
+    /// The answers of an earlier form that "Use last answers" offers; empty: nothing to offer.
+    pub last_words: Vec<String>,
+    /// The offer would still change a field.
+    pub can_use_last: bool,
     /// What the month grid of a date field needs: the words, the first day of the week and today.
     pub calendar: CalendarView,
     /// Per field: the day it holds, for a date field with a real day typed in.
