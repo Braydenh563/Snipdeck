@@ -10,7 +10,7 @@ to measure them.
 | Search over 10,000 items (title, tags, first 64 characters) | under 16 ms |
 | Panel load (boards, lists, items, search index) | under 50 ms |
 | Idle RAM, Panel visible | under 40 MB |
-| Installer (without the OCR pack) | under 15 MB |
+| Installer | under 15 MB (under 36 MB once OCR ships, ADR-0009) |
 
 ## What is cached, and when it is dropped
 

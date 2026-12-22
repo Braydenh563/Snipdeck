@@ -41,7 +41,7 @@ Start with the [project README](../README.md) for status. Items below are groupe
 
 | Doc | What |
 |---|---|
-| [`adr/`](adr/) | Architecture decision records: 0001 Rust and Slint, 0002 local-first SQLite, 0003 non-activating panel paste, 0004 OCR engines, 0005 GPL-3.0 / CLA (Supporter tier removed 2026-11-15), 0006 distribution, 0007 toolkit constraints from the M0 spikes, 0008 window chrome and tray |
+| [`adr/`](adr/) | Architecture decision records: 0001 Rust and Slint, 0002 local-first SQLite, 0003 non-activating panel paste, 0004 OCR engines (superseded by 0009), 0005 GPL-3.0 / CLA (Supporter tier removed 2026-11-15), 0006 distribution, 0007 toolkit constraints from the M0 spikes, 0008 window chrome and tray, 0009 OCR engine in the installer |
 | [`spikes/`](spikes/README.md) | M0 spike findings (S1 paste, S2 IME, S3 long text, S4 Mica) and the first Windows run results |
 | [`reviews/`](reviews/) | Independent reviews: M1 core and store, M3 security, M3 UI components, M3 Win32 tray |
 

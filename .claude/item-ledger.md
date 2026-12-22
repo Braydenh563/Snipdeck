@@ -74,3 +74,21 @@ date | item | type | rung | rework | note
 2026-11-11 | Blind-test fixes (README hotkeys, wording, Hello prerequisites, header menu) | docs | sonnet | 1 | 
 2026-11-11 | ux-auditor findings (search gap, toast wrap, shortcuts clip, keycap or, palette width, header a11y, descriptions) | ui | sonnet | 1 | 
 2026-11-12 | Final polish: ux-auditor re-check fixes (group rename keys, Main header height, toast kind) | review | opus | 1 | 
+
+
+## Run 2026-12-22: Opus 5.6 and Sonnet 5.6 compared (small sample)
+
+One row per cloud session. "Findings" are those of the session's independent reviewer. Cost is from the session's usage at the end.
+
+session | work | model | merged | reviewer findings | rework | cost
+---|---|---|---|---|---|---
+...kR8f | P1 backups, keys, unlock | opus 5.6 | | | |
+...A3xh | P2 paste, capture, templates | opus 5.6 | | | |
+...iQZz | P3 importers, pictures | sonnet 5.6 | | | |
+old hub | P4 store, Undo, speed | other | | | |
+...4ZPn | P5 start-up, hardening, docs | sonnet 5.6 | | | |
+...2GyB | P6 interface, accessibility | sonnet 5.6 | | | |
+...yVTd | free roam A | opus 5.6 | | | |
+...yB33 | free roam B | opus 5.6 | | | |
+...geLV | free roam C | sonnet 5.6 | | | |
+...phdg | free roam D | sonnet 5.6 | | | |
