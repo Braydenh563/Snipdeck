@@ -41,7 +41,7 @@ that lives at the edge of the screen like a sticky note: one click and it's past
 | **Sensitive** | Item that is masked and excluded from history; its clipboard copy is cleared after N s (default 30, Settings > Privacy); encrypted at rest (all tiers). |
 | **Recent inbox** | Clipboard history (opt-in: asked on first run; nothing is kept until Yes; Settings and the welcome tour change it). Last 200 entries or 7 days (fixed in v1.0). Promote → List. |
 | **Panel** | Small dockable, always-on-top, non-activating window showing a Board (lists as tabs). |
-| **Floating list** | A List detached from the Panel into its own mini-panel. |
+| **Floating list** | A List detached from the Panel into its own mini-panel. Not built and not in 1.0. |
 | **Picker** | Hotkey-summoned, keyboard-first popup at the cursor: type to filter, Enter to paste. |
 | **Main window** | Full manager: sidebar / item list / detail editor. |
 | **Use** | Executing an Item: resolve template → write clipboard → paste or copy. |
@@ -73,7 +73,7 @@ that lives at the edge of the screen like a sticky note: one click and it's past
 - **First-run position:** floating near the top left of the work area (48 px in), default width, 480 px tall, not pinned (only a docked Panel that tucks is always on top). Docked to an edge later it keeps that height (the full edge is a setting, off by default) and tucks into its tab (trigger Both). **Stacking (owner report 2026-12-07):** a shown Panel is never under the Main window: pinned it stays topmost while Main has the focus, unpinned it is raised above Main as Main takes the focus. Settings, an editor, Help and dialogs may cover it.
 - **Fullscreen apps:** while a fullscreen app covers the Panel's own monitor (in front or not; one on another monitor does not count) a docked Panel is not topmost (its tab is under the app) and the pointer at the screen edge does not reveal it; it returns afterwards. Hotkeys keep working: the Panel hotkey opens the Panel over the app, and it tucks again when the keyboard goes back. (A pinned floating Panel is not covered by this yet.)
 - Inline quick-edit for short text and titles; everything else opens the Editor.
-- Detach a list tab → **Floating list**.
+- Detach a list tab → **Floating list**: not built and not in 1.0.
 
 ### 5.1a Use semantics (paste & clipboard)
 - **Paste** = write item to clipboard → paste key into Target → **restore the previous clipboard**. Every format is rendered at the write and the previous clipboard is restored a fixed 500 ms after the paste key. No delayed rendering: Chromium-based targets (Chrome, Edge, VS Code, WebView2 apps) drop a paste when the clipboard sequence number changes while they read, and each `WM_RENDERFORMAT` answer changes it (owner report 2026-12-08). Slow targets such as Remote Desktop may paste the old content if they read after 500 ms. **(unverified)**
@@ -106,7 +106,7 @@ that lives at the edge of the screen like a sticky note: one click and it's past
   **template field inserter** with live preview. Rich-text items: formatting preserved on paste;
   edited as text (rich-text editing is v1.x).
 - **Editor footer:** Trash, Cancel and Save share one row; when the row does not fit, Trash moves above Cancel/Save instead of clipping. The template placeholder help lists its rows with one shared chip column so descriptions line up.
-- **Image**: crop, rotate/flip, resize/scale, **redact** (blur / solid box). Non-destructive until save. **Not built yet:** the whole image editor, decoding JPEG, WebP, GIF and BMP to the stored PNG (an Image item takes a PNG only; the `image` crate is only a transitive dependency with PNG and JPEG, so the other formats need new crates and a `deny.toml` check), and Replace on an existing Image or File item (delete it and add a new one). A File item takes one file.
+- **Image**: a PNG picture with a preview. Image editing (crop, rotate/flip, resize, redact) was cut for good (owner, 2026-11-12). **Not built yet:** decoding JPEG, WebP, GIF and BMP to the stored PNG (an Image item takes a PNG only; the `image` crate is only a transitive dependency with PNG and JPEG, so the other formats need new crates and a `deny.toml` check), and Replace on an existing Image or File item (delete it and add a new one). A File item takes one file.
 - **Text tools (built):** the editor's *Text tools* row opens find and replace (match count, *Match case*, *Replace all*), the whole-text changes UPPERCASE, lowercase, Title Case, trim (spaces at line ends and blank lines at both ends), remove repeated lines (blank lines stay) and sort lines A to Z, a *Monospace font* switch (Code items start on) and *Line numbers* (lines stop wrapping and a long line scrolls sideways with the caret). A change is one step: *Undo last change* (disabled until a change is made; also `Ctrl+Z` while it is on) brings the text back until the next keystroke. A placeholder chosen is such a step too; with text selected it makes that text the blank where the placeholder can stand for it (else goes in after it, never inside another placeholder), with a new name, selected (`item_editor::choose_placeholder`). The font and line-number choices last for the open editor only. On a text over 16 KB (opened a part at a time, above) they work on the whole text, not the part shown: the match count is for all parts; *Next match* and *Previous match* (also on a short text) jump to the part holding the match, select it there and wrap round; *Replace all* and the whole-text changes run over every part and are one undoable step (*Undo last change* brings back the whole text), after which the text is cut into parts again at line ends. The font and line-number choices stay on across parts, and the numbers go on from one part to the next (part 2 starts after part 1's last line). Keystroke cost stays per part: the field never holds more than 16 KB. There is no rope viewer: the part-at-a-time editor replaced it. **Not built yet:** a replace that picks matches one by one.
 - **Ask each time (built):** the editor's *Ask each time…* button (Text, Code and Template, not a text of several parts) turns the selected words into `{field:Name|words}` (`{multiline:...}` when they span lines) and the item into a Template, with its literal braces doubled. *Also in n other places* (on by default) puts `{field:Name}` at every other whole-word, case-exact occurrence outside placeholders. A name another prompt has is refused. *Undo*, or Ctrl+Z in the text straight after, restores the text and the kind. The question bar and the notice sit below the text, so the text never moves.
 
@@ -192,8 +192,8 @@ Seeds a **Getting started** list whose cards teach by doing ("Click me to paste"
 ## 6. Free, with an optional Buy Me a Coffee link
 
 Owner decision 2026-11-15: everything is free on every build. There is no paid tier, no Supporter, no licence key, no
-entitlement check and no limit (boards, prompted placeholders, master password, paste stack, Paste next and
-floating lists are always on). The code is GPL-3.0.
+entitlement check and no limit (boards, prompted placeholders, master password, paste stack and Paste next
+are always on). The code is GPL-3.0.
 
 **Support Snipdeck** is an optional link, in Help ▸ About, Settings ▸ Support and the command palette. It opens
 `https://buymeacoffee.com/braydenh563` in the default browser through the same open-URL path as Help's other links,
