@@ -2413,10 +2413,8 @@ fn deleting_tag_chips_keeps_the_keyboard_on_the_tags_row() {
                 .map(|t| t.label.to_string())
                 .collect()
         };
-        for i in 0..3 {
-            if !ed.get_tags().row_data(i).expect("three tags").checked {
-                ed.invoke_tag_toggled(i32::try_from(i).expect("small"));
-            }
+        for name in ["one", "two", "three"] {
+            assert!(ed.invoke_tag_added(name.into()), "control: {name}");
         }
         settle();
         let tags = ticked(&ed);

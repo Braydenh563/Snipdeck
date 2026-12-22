@@ -2729,7 +2729,7 @@ fn a_list_that_was_empty_keeps_undoing_with_the_keyboard() {
                     list.absolute_position().x + 6.0,
                     list.absolute_position().y + list.size().height - 6.0,
                 );
-                for _ in 0..2 * usize::from(by_mouse) {
+                for nth in 0..2 * usize::from(by_mouse) {
                     let button = slint::platform::PointerEventButton::Left;
                     for event in [
                         slint::platform::WindowEvent::PointerMoved {
@@ -2747,7 +2747,11 @@ fn a_list_that_was_empty_keeps_undoing_with_the_keyboard() {
                         r.window().dispatch_event(event);
                     }
                     frame(&r);
-                    assert!(r.ui.get_items_focused(), "{at}: a click on empty space");
+                    assert!(
+                        r.ui.get_items_focused(),
+                        "{at}: click {nth} on empty space before Ctrl+Z {back}: {:?}",
+                        focus_label(r.window())
+                    );
                 }
                 chord(r.window(), &[Key::Control], "z");
                 frame(&r);

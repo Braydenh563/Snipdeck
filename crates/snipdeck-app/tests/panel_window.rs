@@ -4187,7 +4187,15 @@ fn a_list_that_was_empty_keeps_undoing_with_the_keyboard() {
             }
             chord(r.window(), &[Key::Control], "z");
             settle();
-            assert_eq!(r.titles().len(), back, "Ctrl+Z number {back}");
+            assert_eq!(
+                r.titles().len(),
+                back,
+                "Ctrl+Z number {back}, covered {covered}: {:?}, {:?}, {:?}, {}",
+                focus_label(r.window()),
+                r.effects.borrow(),
+                r.titles(),
+                r.ui.get_toast_text()
+            );
         }
         assert_eq!(r.titles(), all, "all of them, in their places");
         press(r.window(), &key(Key::Home));
