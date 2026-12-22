@@ -129,10 +129,15 @@ fn re_encode(
     let mut png = Bounded {
         bytes: Vec::new(),
         max: max_bytes,
+        over: false,
     };
-    picture
-        .write_with_encoder(PngEncoder::new(&mut png))
-        .map_err(|_| PictureError::TooLargeAsPng)?;
+    let written = picture.write_with_encoder(PngEncoder::new(&mut png));
+    // The PNG writer ends the file as it is dropped and ignores a failure there, so the buffer
+    // says itself whether it refused anything.
+    if png.over {
+        return Err(PictureError::TooLargeAsPng);
+    }
+    written.map_err(|_| PictureError::Damaged)?;
     Ok(png.bytes)
 }
 
@@ -170,12 +175,15 @@ fn jpeg_is_whole(bytes: &[u8]) -> bool {
 struct Bounded {
     bytes: Vec<u8>,
     max: u64,
+    /// A write was refused.
+    over: bool,
 }
 
 impl Write for Bounded {
     fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
         let len = u64::try_from(self.bytes.len().saturating_add(buf.len())).unwrap_or(u64::MAX);
         if len > self.max {
+            self.over = true;
             return Err(io::Error::other("the picture is over the limit"));
         }
         self.bytes.extend_from_slice(buf);
@@ -242,8 +250,8 @@ pub(crate) mod samples {
         out
     }
 
-    /// A few hundred bytes (or less) whose header claims a `60000 x 60000` picture (WebP's
-    /// largest is `16384 x 16384`), in each format.
+    /// A few hundred bytes (or less) whose header claims a `60000 x 60000` picture (for WebP,
+    /// whose sides have 14 bits, `16383 x 16383`), in each format.
     pub(crate) fn huge(format: ImageFormat) -> Vec<u8> {
         let mut bytes = picture(format, 2, 2);
         let side: u16 = 60_000;
@@ -271,7 +279,7 @@ pub(crate) mod samples {
                 // and 14 of height - 1.
                 assert_eq!(&bytes[12..16], b"VP8L");
                 let flags = u32::from_le_bytes([bytes[21], bytes[22], bytes[23], bytes[24]]);
-                let flags = (flags & 0xF000_0000) | 0x0FFF_FFFF;
+                let flags = (flags & 0xF000_0000) | 0x3FFE | (0x3FFE << 14);
                 bytes[21..25].copy_from_slice(&flags.to_le_bytes());
             }
             _ => {
@@ -374,7 +382,7 @@ mod tests {
         let cases: [&[u8]; 4] = [
             b"\xFF\xD8\xFF\xE0\x00\x10JFIF rubbish",
             b"RIFFxxxxWEBPrubbish",
-            b"GIF89a not a gif",
+            b"GIF89a\x04\x00\x03\x00\x00\x00\x00 rubbish",
             b"\x89PNG\r\n\x1a\nrubbish",
         ];
         for bytes in cases {
@@ -428,7 +436,7 @@ mod tests {
             .expect("fits")
             .expect("converted");
         let exactly = u64::try_from(png.len()).expect("small");
-        assert!(convert(&bmp, MAX_PICTURE_PIXELS, exactly).is_ok());
+        assert_eq!(convert(&bmp, MAX_PICTURE_PIXELS, exactly), Ok(Some(png)));
         assert_eq!(
             convert(&bmp, MAX_PICTURE_PIXELS, exactly - 1),
             Err(PictureError::TooLargeAsPng)

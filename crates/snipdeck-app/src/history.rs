@@ -1121,6 +1121,7 @@ mod tests {
                 item: item.clone(),
                 text: Some("x".repeat(len)),
                 formats: None,
+                blobs: Vec::new(),
                 trigger: None,
             })
         };
@@ -1241,6 +1242,7 @@ mod tests {
             item,
             text: None,
             formats: Some(text_formats(500)),
+            blobs: Vec::new(),
             trigger: None,
         };
         let step = Step {
@@ -1444,6 +1446,7 @@ mod tests {
             item,
             text: Some("x".repeat(len)),
             formats: None,
+            blobs: Vec::new(),
             trigger: None,
         })
     }

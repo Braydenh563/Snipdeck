@@ -16,7 +16,6 @@ use std::time::{Duration, Instant};
 
 use snipdeck_platform::handover::{SaveBatch, SaveMode};
 
-use crate::item_editor;
 use crate::paste_create::looks_secret;
 
 /// The largest file "Save contents to Snipdeck" reads, in bytes. Text and pictures alike; the files are
@@ -184,6 +183,7 @@ fn load_file(path: &Path) -> Option<Loaded> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::item_editor;
 
     #[test]
     fn a_cloud_placeholder_is_not_read_because_reading_it_downloads_it() {
