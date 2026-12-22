@@ -16,7 +16,7 @@
 //! The history lives in memory: it holds up to [`HISTORY_LIMIT`] steps, ends with the app (it is
 //! not written to disk, because a step holds the text an edit replaced, and that text must go
 //! when the item is deleted for good) and loses the steps a purge makes impossible
-//! ([`History::retain`]). A lock keeps it: the steps hold no sensitive text.
+//! ([`History::forget_gone`]). A lock keeps it: the steps hold no sensitive text.
 
 use std::collections::VecDeque;
 
