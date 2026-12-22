@@ -87,6 +87,12 @@ impl AutostartError {
 
 /// What Settings asks of the machine. [`SystemHost`] is the real one; tests bring a fake.
 pub trait SettingsHost {
+    /// The data folder, when this copy runs on a library that is not the usual one (`--data-dir`):
+    /// it then changes Windows' entries only when switched on in its own Settings.
+    fn other_library(&self) -> Option<String> {
+        None
+    }
+
     /// Makes `hotkeys` the registered global shortcuts: the empty ones are removed, the others
     /// registered. Returns the ones that could not be.
     fn apply_hotkeys(&self, hotkeys: &Hotkeys) -> Vec<HotkeyProblem>;
@@ -238,6 +244,8 @@ pub struct SystemHost {
     /// The alternatives found for one set of held chords: probing asks Windows, and the page is
     /// drawn often. Forgotten when the hotkeys are applied.
     alternatives: RefCell<Option<(Hotkeys, Vec<String>)>>,
+    /// See [`SettingsHost::other_library`].
+    other_library: Option<String>,
 }
 
 /// The tray the host shares (none off Windows or when it failed to start).
@@ -259,7 +267,16 @@ impl SystemHost {
             panel_taskbar,
             tray: None,
             alternatives: RefCell::new(None),
+            other_library: None,
         }
+    }
+
+    /// The same host for a copy on `folder`, a library that is not the usual one (see
+    /// [`crate::paths::other_library`]).
+    #[must_use]
+    pub fn on_library(mut self, folder: Option<String>) -> Self {
+        self.other_library = folder;
+        self
     }
 
     /// The same host that also tells `tray` about the double-click choice.
@@ -271,6 +288,10 @@ impl SystemHost {
 }
 
 impl SettingsHost for SystemHost {
+    fn other_library(&self) -> Option<String> {
+        self.other_library.clone()
+    }
+
     fn apply_hotkeys(&self, hotkeys: &Hotkeys) -> Vec<HotkeyProblem> {
         *self.alternatives.borrow_mut() = None;
         apply_hotkeys(&mut **self.hotkeys.borrow_mut(), hotkeys)
@@ -1004,6 +1025,7 @@ struct PageView {
     autostart: bool,
     /// Registered, but switched off in Windows (Task Manager, Settings > Apps > Startup).
     autostart_off_in_windows: bool,
+    other_library: bool,
     close_to_tray: bool,
     explorer_menu: bool,
     panel_in_taskbar: bool,
@@ -1437,10 +1459,19 @@ where
         main_click_index: i32::from(settings.main_click == MainClick::Single),
         panel_start_visible_index: i32::from(settings.panel_start_visible),
         language_index: language_index(&settings.language),
-        autostart: settings.autostart,
+        autostart: crate::paths::windows_entry(
+            settings.autostart,
+            host.other_library().as_deref(),
+            &settings.autostart_here,
+        ) == Some(true),
+        other_library: host.other_library().is_some(),
         autostart_off_in_windows: false,
         close_to_tray: settings.close_to_tray,
-        explorer_menu: settings.explorer_menu,
+        explorer_menu: crate::paths::windows_entry(
+            settings.explorer_menu,
+            host.other_library().as_deref(),
+            &settings.explorer_menu_here,
+        ) == Some(true),
         panel_in_taskbar: settings.panel_in_taskbar,
         panel_hide_on_blur: settings.panel_hide_on_blur,
         screenshot_keep_panel: settings.screenshot_keep_panel,
@@ -2104,8 +2135,7 @@ where
     fn panel_start_visible_chosen(self: &Rc<Self>, index: i32) {
         let visible = index == 1;
         self.refresh_autostart();
-        let rewrite = self.controller.borrow().settings().autostart
-            && self.autostart_status.get() == AutostartStatus::On;
+        let rewrite = self.keeps_autostart() && self.autostart_status.get() == AutostartStatus::On;
         if !rewrite {
             self.act(|ctl| ctl.update_settings(|s| s.panel_start_visible = visible));
             return;
@@ -2134,6 +2164,18 @@ where
         );
     }
 
+    /// Whether "Start with Windows" is this copy's to rewrite.
+    fn keeps_autostart(&self) -> bool {
+        let other = self.host.other_library();
+        let controller = self.controller.borrow();
+        let settings = controller.settings();
+        crate::paths::windows_entry(
+            settings.autostart,
+            other.as_deref(),
+            &settings.autostart_here,
+        ) == Some(true)
+    }
+
     fn autostart_toggled(self: &Rc<Self>, on: bool) {
         if self.autostart_pending.replace(true) {
             self.force_redraw();
@@ -2149,7 +2191,13 @@ where
                 match result {
                     Ok(()) => {
                         core.refresh_autostart();
-                        core.act(|ctl| ctl.update_settings(|s| s.autostart = on));
+                        let here = core.host.other_library().unwrap_or_default();
+                        core.act(|ctl| {
+                            ctl.update_settings(|s| {
+                                s.autostart = on;
+                                s.autostart_here = here;
+                            });
+                        });
                     }
                     Err(error) => {
                         crate::trace!("autostart {on}: {error}");
@@ -2170,7 +2218,13 @@ where
                 .set_explorer_menu(on, &crate::wording::explorer_labels(&w))
         });
         if applied {
-            self.act(|ctl| ctl.update_settings(|s| s.explorer_menu = on));
+            let here = self.host.other_library().unwrap_or_default();
+            self.act(|ctl| {
+                ctl.update_settings(|s| {
+                    s.explorer_menu = on;
+                    s.explorer_menu_here = here;
+                });
+            });
         } else {
             self.toast(ToastKind::Danger, ToastMessage::ExplorerMenuFailed);
             self.force_redraw();
@@ -2825,7 +2879,15 @@ where
                 let hotkeys = core.act(|ctl| ctl.settings().hotkeys.clone());
                 let (labels, tooltip) = crate::wording::tray_words(&w, &hotkeys);
                 core.host.relabel_tray(labels, &tooltip);
-                if core.act(|ctl| ctl.settings().explorer_menu) {
+                let other = core.host.other_library();
+                if core.act(|ctl| {
+                    let s = ctl.settings();
+                    crate::paths::windows_entry(
+                        s.explorer_menu,
+                        other.as_deref(),
+                        &s.explorer_menu_here,
+                    ) == Some(true)
+                }) {
                     // The words only: a failure is logged and the switch stays as it is.
                     let _ = core
                         .host
@@ -3187,6 +3249,9 @@ fn render(window: &ui::SettingsPage, previous: Option<&PageView>, view: &PageVie
     }
     if differs(&|p| p.close_to_tray == view.close_to_tray) {
         window.set_close_to_tray(view.close_to_tray);
+    }
+    if differs(&|p| p.other_library == view.other_library) {
+        window.set_other_library(view.other_library);
     }
     if differs(&|p| p.explorer_menu == view.explorer_menu) {
         window.set_explorer_menu(view.explorer_menu);

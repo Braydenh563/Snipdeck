@@ -4867,6 +4867,9 @@ msgstr "このボード"
 msgid "This copy"
 msgstr "このコピー"
 
+msgid "This copy uses another library, so it changes Windows only when you turn this on here."
+msgstr "このコピーは別のライブラリを使っているため、ここでオンにしたときだけ Windows を変更します。"
+
 msgid "This demo keeps nothing on disk, so there are no backups."
 msgstr "このデモはディスクに何も保存しないため、バックアップはありません。"
 

@@ -73,6 +73,10 @@ fn now() -> Timestamp {
 /// A machine that records what it was asked and can refuse.
 #[derive(Default)]
 struct FakeHost {
+    /// Set when the copy under test runs on a library that is not the usual one.
+    other: RefCell<Option<String>>,
+    /// The last Explorer right-click state the page asked for.
+    explorer: Cell<Option<bool>>,
     hotkeys: RefCell<FakeHotkeys>,
     autostart: Cell<Option<bool>>,
     /// Whether the last autostart entry carries `--hidden`.
@@ -107,6 +111,19 @@ struct FakeHost {
 impl SettingsHost for FakeHost {
     fn apply_hotkeys(&self, hotkeys: &Hotkeys) -> Vec<HotkeyProblem> {
         settings_binding::apply_hotkeys(&mut *self.hotkeys.borrow_mut(), hotkeys)
+    }
+
+    fn other_library(&self) -> Option<String> {
+        self.other.borrow().clone()
+    }
+
+    fn set_explorer_menu(
+        &self,
+        on: bool,
+        _labels: &snipdeck_platform::explorer_menu::Labels,
+    ) -> bool {
+        self.explorer.set(Some(on));
+        true
     }
 
     fn set_autostart(&self, on: bool, hidden: bool, done: settings_binding::AutostartDone) {
@@ -4193,5 +4210,32 @@ fn the_restore_preview_says_how_many_sensitive_items_stay_out_and_why() {
                 "{line}: that would be untrue"
             );
         }
+    });
+}
+
+/// A copy started on another library (`--data-dir`) shows its Windows switches off and changes
+/// nothing until they are turned on in it.
+#[test]
+fn a_copy_on_another_library_changes_windows_only_when_switched_on_there() {
+    on_ui_thread(|| {
+        let r = rig();
+        *r.host.other.borrow_mut() = Some("D:\\Other".into());
+        // A settings file copied from the usual library, with both on.
+        r.ctl.borrow_mut().update_settings(|s| {
+            s.autostart = true;
+            s.autostart_here = "C:\\Usual".into();
+        });
+        r.ui.invoke_close_to_tray_toggled(false);
+        assert!(!r.ui.get_explorer_menu() && !r.ui.get_autostart());
+        r.ui.invoke_language_chosen(1);
+        assert_eq!(r.host.explorer.get(), None, "new words write no entries");
+
+        r.ui.invoke_explorer_menu_toggled(true);
+        assert_eq!(r.host.explorer.get(), Some(true));
+        assert!(r.ui.get_explorer_menu());
+        assert_eq!(r.ctl.borrow().settings().explorer_menu_here, "D:\\Other");
+        r.ui.invoke_autostart_toggled(true);
+        assert!(r.ui.get_autostart());
+        assert_eq!(r.ctl.borrow().settings().autostart_here, "D:\\Other");
     });
 }

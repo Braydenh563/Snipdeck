@@ -426,15 +426,27 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
             by_startup_task,
             settings.starts_visible(),
         );
-    platform::sync_autostart(settings.autostart, settings.panel_start_visible);
+    // A copy on another library leaves Windows' entries alone unless switched on in it.
+    let other_library = args
+        .data_dir
+        .as_ref()
+        .and_then(|dir| snipdeck_app::paths::other_library(dir, usual_folder().as_deref()));
+    let other = other_library.as_deref();
+    let autostart =
+        snipdeck_app::paths::windows_entry(settings.autostart, other, &settings.autostart_here);
+    platform::sync_autostart(autostart == Some(true), settings.panel_start_visible);
     // A demo run (no settings folder) keeps nothing, so it must not point the user's Explorer
     // entries at itself or take them away.
-    if settings_folder.is_some() {
+    let explorer = snipdeck_app::paths::windows_entry(
+        settings.explorer_menu,
+        other,
+        &settings.explorer_menu_here,
+    );
+    if let Some(on) = explorer
+        && settings_folder.is_some()
+    {
         // A failure is logged by the call; at start-up there is no switch to put back.
-        let _ = platform::set_explorer_menu(
-            settings.explorer_menu,
-            &snipdeck_app::wording::explorer_labels(&window),
-        );
+        let _ = platform::set_explorer_menu(on, &snipdeck_app::wording::explorer_labels(&window));
     }
     // The text size, before any window draws: the setting over Windows' own.
     snipdeck_app::text_scale::configure(settings.text_size);
@@ -635,7 +647,8 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
         settings_folder.clone(),
         Rc::new(
             SystemHost::new(Rc::clone(&hotkeys), Rc::clone(&panel_taskbar))
-                .with_tray(Rc::clone(&tray)),
+                .with_tray(Rc::clone(&tray))
+                .on_library(other_library.clone()),
         ),
     ));
     // The master password prompt, made when a locked sensitive item is first needed.
@@ -650,7 +663,8 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
         &controller,
         Rc::new(
             SystemHost::new(Rc::clone(&hotkeys), Rc::clone(&panel_taskbar))
-                .with_tray(Rc::clone(&tray)),
+                .with_tray(Rc::clone(&tray))
+                .on_library(other_library.clone()),
         ),
     );
     // The Panel's native window exists once it has been shown. Attached on the first show, which
@@ -1459,16 +1473,19 @@ type Library = (
     Vec<Toast>,
 );
 
+/// The folder a start without `--data-dir` uses: beside a portable copy, else the user's own.
+fn usual_folder() -> Option<PathBuf> {
+    std::env::current_exe()
+        .ok()
+        .and_then(|exe| exe.parent().and_then(snipdeck_app::paths::portable_dir))
+        .or_else(|| snipdeck_app::paths::data_dir(&|name| std::env::var(name).ok(), cfg!(windows)))
+}
+
 /// Where the library lives: `--data-dir`, or the default folder.
 fn data_folder(args: &Args) -> Result<PathBuf, String> {
     match &args.data_dir {
         Some(dir) => Ok(dir.clone()),
-        None => std::env::current_exe()
-            .ok()
-            .and_then(|exe| exe.parent().and_then(snipdeck_app::paths::portable_dir))
-            .or_else(|| {
-                snipdeck_app::paths::data_dir(&|name| std::env::var(name).ok(), cfg!(windows))
-            })
+        None => usual_folder()
             .ok_or_else(|| "cannot find a data folder; pass --data-dir <folder>".to_owned()),
     }
 }

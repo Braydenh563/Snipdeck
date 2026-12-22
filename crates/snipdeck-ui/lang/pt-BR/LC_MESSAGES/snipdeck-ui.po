@@ -4906,6 +4906,9 @@ msgstr "Este quadro"
 msgid "This copy"
 msgstr "Esta cópia"
 
+msgid "This copy uses another library, so it changes Windows only when you turn this on here."
+msgstr "Esta cópia usa outra biblioteca, então só altera o Windows quando você ativa isto aqui."
+
 msgid "This demo keeps nothing on disk, so there are no backups."
 msgstr "Esta demonstração não grava nada no disco, então não há backups."
 

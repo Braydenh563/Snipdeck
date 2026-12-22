@@ -4906,6 +4906,9 @@ msgstr "Dieses Board"
 msgid "This copy"
 msgstr "Diese Kopie"
 
+msgid "This copy uses another library, so it changes Windows only when you turn this on here."
+msgstr "Diese Kopie nutzt eine andere Bibliothek und ändert Windows deshalb nur, wenn du das hier einschaltest."
+
 msgid "This demo keeps nothing on disk, so there are no backups."
 msgstr "Diese Demo speichert nichts auf dem Datenträger, deshalb gibt es keine Sicherungen."
 

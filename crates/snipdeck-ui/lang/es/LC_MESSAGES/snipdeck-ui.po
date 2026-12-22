@@ -4906,6 +4906,9 @@ msgstr "Este tablero"
 msgid "This copy"
 msgstr "Esta copia"
 
+msgid "This copy uses another library, so it changes Windows only when you turn this on here."
+msgstr "Esta copia usa otra biblioteca, así que solo cambia Windows cuando activas esto aquí."
+
 msgid "This demo keeps nothing on disk, so there are no backups."
 msgstr "Esta demo no guarda nada en el disco, así que no hay copias de seguridad."
 
