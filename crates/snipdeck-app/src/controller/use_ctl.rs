@@ -1645,10 +1645,14 @@ where
             }
             Err(_) if part_sent.get() => self.use_cut_off(item, sequence_before),
             Err(error) => {
-                // A copy that failed part-way may still have left a sensitive text there.
-                if self.left_behind(sequence_before) {
-                    self.schedule_clipboard_clear(item, UseOutcome::PastedNotRestored);
-                }
+                // A copy that failed part-way may still have left a sensitive text there. When it
+                // did not, the plaintext copies of a sensitive Files item still have to go.
+                let outcome = if self.left_behind(sequence_before) {
+                    UseOutcome::PastedNotRestored
+                } else {
+                    UseOutcome::Pasted
+                };
+                self.schedule_clipboard_clear(item, outcome);
                 self.use_stopped(&request, selection, erase, error)
             }
         }

@@ -49,7 +49,7 @@ fn a_second_template_takes_the_answers_of_the_first() {
     assert_eq!(offered(&w), ["Ana", "5120"]);
     w.ctl.use_last_answers();
     let form = w.ctl.side_view().fill.expect("a form");
-    assert_eq!(form.preview, "Sorry Ana, 5120 is late by  days.");
+    assert_eq!(form.preview, "Sorry Ana, 5120 is late by ‹Days› days.");
     assert_eq!(form.last_answers, []);
 }
 

@@ -728,7 +728,7 @@ fn a_template_with_prompts_opens_the_fill_form_then_pastes_with_the_answers() {
     assert_eq!(form.fields.len(), 1);
     assert_eq!(form.fields[0].label, "Name");
     assert!(form.fields[0].required);
-    assert_eq!(form.preview, "Hi ");
+    assert_eq!(form.preview, "Hi \u{2039}Name\u{203a}");
     assert_eq!(view.toast, None, "the form is the answer, not a toast");
     assert_eq!(uses(&w, greeting), 0);
     assert!(
@@ -2023,6 +2023,17 @@ fn a_called_off_sensitive_files_paste_still_deletes_its_temp_files_on_the_timer(
     );
     assert_eq!(result, UseResult::Cancelled);
     assert_eq!(w.ctl.clipboard_clear_wait(), Some(Duration::from_secs(30)));
+    w.clock.set(at("2026-10-17T10:30:30Z"));
+    w.ctl.clear_clipboard_if_due();
+    assert_eq!(w.ctl.services.clipboard.pasted_files_forgotten, 1);
+}
+
+#[test]
+fn a_sensitive_files_paste_that_is_not_confirmed_still_deletes_its_temp_files() {
+    let mut w = world();
+    make_sensitive_files(&mut w);
+    w.ctl.services.clipboard.never_confirm = true;
+    assert_eq!(w.ctl.activate_row(0, UseMode::Paste), UseResult::Failed);
     w.clock.set(at("2026-10-17T10:30:30Z"));
     w.ctl.clear_clipboard_if_due();
     assert_eq!(w.ctl.services.clipboard.pasted_files_forgotten, 1);

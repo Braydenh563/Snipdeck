@@ -2929,6 +2929,9 @@ msgstr "没有删除任何内容。"
 msgid "Nothing was restored. Restore or rebuild again to go on without the sensitive items."
 msgstr "未恢复任何内容。若要在不含敏感片段的情况下继续，请再次恢复或重建。"
 
+msgid "Nothing was undone: what that step added is already in the Trash"
+msgstr "未撤销任何内容：这一步添加的内容已在回收站中"
+
 msgid "Nothing with this tag matches “{}”."
 msgstr "带此标签的内容中没有与“{}”匹配的项。"
 
@@ -5264,6 +5267,9 @@ msgstr "请先解锁资料库，才能使用此片段"
 
 msgid "Unlock your sensitive items"
 msgstr "解锁你的敏感片段"
+
+msgid "Unlocked. What you were typing in the sensitive item comes back when you close this editor."
+msgstr "已解锁。你在敏感片段中输入的内容会在关闭此编辑器后恢复。"
 
 msgid "Unlocking…"
 msgstr "正在解锁…"

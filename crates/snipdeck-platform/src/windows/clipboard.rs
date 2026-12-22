@@ -91,10 +91,10 @@ use windows::Win32::UI::WindowsAndMessaging::{
 use windows::core::{HRESULT, PCWSTR, w};
 
 use crate::cf_html;
-use crate::clipboard_watch::{self, ChangeSink, ClipboardChange, WatchGate};
+use crate::clipboard_watch::{self, ChangeSink, ClipboardChange, Holds, WatchGate};
 use crate::error::Error as ServiceError;
 use crate::payload::{Data, FilePayload, Payload};
-use crate::pipeline::{Clipboard, Error};
+use crate::pipeline::{Clipboard, Error, PutBack};
 use crate::win_formats::{self, DROPEFFECT_COPY, MARKER_DWORD_ZERO, OwnerLedger};
 
 /// How long a caller waits for the clipboard thread to answer. Generous because a snapshot makes
@@ -308,6 +308,21 @@ impl WinClipboard {
             })
     }
 
+    /// What kind of content the clipboard holds. Reads nothing, so it needs no open clipboard.
+    pub fn holds(&mut self) -> Holds {
+        use windows::Win32::System::DataExchange::CountClipboardFormats;
+        if present(u32::from(CF_UNICODETEXT.0)) {
+            return Holds::Text;
+        }
+        // SAFETY: no preconditions.
+        let formats = unsafe { CountClipboardFormats() };
+        if formats == 0 {
+            Holds::Nothing
+        } else {
+            Holds::Other
+        }
+    }
+
     /// Reports every clipboard change to `sink` (on the clipboard thread) while `gate` is open.
     /// While the gate is closed nothing is read. Replaces an earlier listener.
     pub fn watch(&self, gate: WatchGate, sink: ChangeSink) {
@@ -508,12 +523,12 @@ impl Clipboard for WinClipboard {
         self.call(move || restore_job(&snapshot, written, formats))?
     }
 
-    fn restore_forced(&mut self, snapshot: &Snapshot) -> Result<(), Error> {
+    fn restore_forced(&mut self, snapshot: &Snapshot, sequence: u32) -> Result<PutBack, Error> {
         let formats = self.formats;
         let snapshot = Snapshot {
             data: Arc::clone(&snapshot.data),
         };
-        self.call(move || restore_forced_job(&snapshot, formats))?
+        self.call(move || restore_forced_job(&snapshot, sequence, formats))?
     }
 }
 
@@ -1292,11 +1307,20 @@ fn restore_job(snapshot: &Snapshot, written: Written, formats: Formats) -> Resul
 }
 
 /// Puts `snapshot` back although the clipboard changed since (the Target copied the selection at
-/// our request). Unverified on Windows.
-fn restore_forced_job(snapshot: &Snapshot, formats: Formats) -> Result<(), Error> {
+/// our request), but only over the content numbered `sequence`. Unverified on Windows.
+fn restore_forced_job(
+    snapshot: &Snapshot,
+    sequence: u32,
+    formats: Formats,
+) -> Result<PutBack, Error> {
     let hwnd = owner_hwnd().ok_or_else(stopped)?;
     let open = OpenGuard::open(hwnd, RESTORE_OPEN_BUDGET).ok_or_else(busy)?;
     drain_clipboard_updates(hwnd);
+    // Checked with the clipboard open, so nothing can change it between the check and the write.
+    // SAFETY: no preconditions.
+    if unsafe { GetClipboardSequenceNumber() } != sequence {
+        return Ok(PutBack::Changed);
+    }
     // SAFETY: the clipboard is open by this thread with our window as the owner.
     unsafe { EmptyClipboard() }.map_err(|e| os_error("EmptyClipboard", &e))?;
     with_owner(|owner| {
@@ -1305,21 +1329,20 @@ fn restore_forced_job(snapshot: &Snapshot, formats: Formats) -> Result<(), Error
     });
     let whole = put_back(&snapshot.data, formats);
     drop(open);
-    note_put_back(hwnd, snapshot.data.sequence);
-    if whole {
-        Ok(())
-    } else {
-        Err(Error::Clipboard(
-            "a format of the earlier clipboard could not be put back".into(),
-        ))
-    }
+    let ours = note_put_back(hwnd, snapshot.data.sequence);
+    Ok(match ours {
+        _ if whole => PutBack::Whole,
+        Some(now) => PutBack::Partly(now),
+        // Somebody copied right after: the number is theirs.
+        None => PutBack::Changed,
+    })
 }
 
 /// Records the clipboard's sequence number, read after the write was closed, as ours, and as the
 /// new number of the content the snapshot found at `from` (also when only part of it went back:
 /// that part is still the same content). Not the second when the clipboard has another owner by
-/// now, whose number this may be.
-fn note_put_back(hwnd: HWND, from: u32) {
+/// now, whose number this may be: then the answer is `None`.
+fn note_put_back(hwnd: HWND, from: u32) -> Option<u32> {
     // SAFETY: no preconditions. The owner is read after the number: still ours means nobody
     // emptied the clipboard before the number was read.
     let (sequence, ours) = unsafe {
@@ -1334,6 +1357,7 @@ fn note_put_back(hwnd: HWND, from: u32) {
             owner.same.put_back(from, sequence);
         }
     });
+    ours.then_some(sequence)
 }
 
 /// Places `snapshot`'s formats now, with the markers (unless it is empty). The clipboard must be

@@ -64,6 +64,8 @@ mod symbols;
 mod toasts;
 mod toggle_spam;
 mod tray;
+mod undo_attacks;
+mod undo_lock;
 mod undo_order;
 mod use_paste;
 mod viewer_lock;

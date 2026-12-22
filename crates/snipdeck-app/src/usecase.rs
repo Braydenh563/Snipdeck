@@ -546,7 +546,9 @@ fn paste_in_pieces<C: Clipboard, K: Keyboard, T: Timing>(
             let mut events = snipdeck_platform::keys::backspaces(erase);
             erase = 0;
             events.extend(key_events(stop.key));
-            if env.keyboard.send(&unmodified(held, events)).is_err() {
+            if let Err(error) = env.keyboard.send(&unmodified(held, events))
+                && !error.keys_acted()
+            {
                 return copy_rest(env, start, PasteFailure::TargetUnavailable);
             }
         }
@@ -1718,6 +1720,25 @@ mod tests {
             used.outcome
         );
         assert_eq!(edit_keys(&w).len(), 0);
+    }
+
+    #[test]
+    fn a_first_key_that_went_down_counts_as_sent_although_its_release_did_not_go_out() {
+        for (accepted, outcome) in [
+            (1, UseOutcome::Pasted),
+            (
+                0,
+                UseOutcome::CopiedInstead(PasteFailure::TargetUnavailable),
+            ),
+        ] {
+            let mut w = World::new();
+            let id = w.add(ItemKind::Template, false, "{key:tab}");
+            w.keyboard.accept_only = Some(accepted);
+            let used = w
+                .run(&World::request(id, UseMode::Paste, PASTE))
+                .expect("used");
+            assert_eq!(used.outcome, outcome, "{accepted} accepted");
+        }
     }
 
     #[test]

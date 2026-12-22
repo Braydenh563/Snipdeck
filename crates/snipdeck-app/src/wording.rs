@@ -412,6 +412,7 @@ where
         ToastMessage::MasterPasswordRemovedNotOpen => t.invoke_master_password_removed_not_open(),
         ToastMessage::LockedEditorClosed => t.invoke_locked_editor_closed(),
         ToastMessage::LockedEditorKept => t.invoke_locked_editor_kept(),
+        ToastMessage::UnlockedEditorWaits => t.invoke_unlocked_editor_waits(),
         ToastMessage::LockedFillClosed => t.invoke_locked_fill_closed(),
         ToastMessage::UnlockFirst => t.invoke_unlock_first(),
         ToastMessage::BackupNeedsPassword { count: n } => t.invoke_backup_needs_password(count(*n)),
@@ -547,6 +548,7 @@ where
         ToastMessage::UndoStopped => t.invoke_undo_stopped(),
         ToastMessage::UndoneAsText { action } => t.invoke_undone_as_text(action_word(&t, *action)),
         ToastMessage::HistoryStepLost => t.invoke_history_step_lost(),
+        ToastMessage::AddAlreadyTrashed => t.invoke_add_already_trashed(),
         ToastMessage::Redone { action } => t.invoke_redone(action_word(&t, *action)),
         ToastMessage::ItemsMoved { count: n, list } => t.invoke_items_moved(count(*n), list.into()),
         ToastMessage::ItemPlaced { position, total } => {
