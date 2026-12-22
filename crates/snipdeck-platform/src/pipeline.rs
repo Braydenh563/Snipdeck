@@ -40,7 +40,7 @@ pub trait Clipboard {
     type Snapshot;
     /// Identifies the clipboard contents the pipeline wrote, so a restore can tell whether the
     /// user has copied something newer in the meantime.
-    type Written;
+    type Written: Copy;
 
     /// Captures the current contents. A failure only means the paste cannot be undone.
     ///
@@ -371,19 +371,13 @@ pub fn begin_item_erasing<C: Clipboard, K: Keyboard, T: Timing, G: Into<Go>>(
 }
 
 /// Nothing was sent: what was cut for the Target goes back on, for the user to paste where they
-/// like. Not over anything copied since, and best-effort. Returns the write now on the clipboard.
-fn put_uncut_back<C: Clipboard>(
-    clipboard: &mut C,
-    payload: &Payload,
-    written: C::Written,
-) -> C::Written {
+/// like. Not over anything copied since, and best-effort.
+fn put_uncut_back<C: Clipboard>(clipboard: &mut C, payload: &Payload, written: C::Written) {
     if let Some(uncut) = payload.uncut()
         && clipboard.write_confirmed(&written)
-        && let Ok(whole) = clipboard.write_transient(&uncut)
     {
-        return whole;
+        let _ = clipboard.write_transient(&uncut);
     }
-    written
 }
 
 fn copy_outcome(reason: &CopyReason) -> UseOutcome {
@@ -451,19 +445,18 @@ fn paste_over<C: Clipboard, K: Keyboard, T: Timing, G: Into<Go>>(
     if go == Go::CallOff {
         // The user typed on or changed window while we waited: Backspaces now would erase the
         // wrong text. Put the clipboard back and send nothing.
-        // Whole first: it stays there if the clipboard cannot be put back.
-        let written = put_uncut_back(env.clipboard, payload, written);
         let put_back = match snapshot {
             Some(snapshot) if env.clipboard.is_complete(&snapshot) => {
                 env.clipboard.restore(snapshot, written).is_ok()
             }
             _ => false,
         };
-        return Err(if put_back {
-            Error::Superseded
-        } else {
-            Error::SupersededLeft
-        });
+        if put_back {
+            return Err(Error::Superseded);
+        }
+        // Only now: a write before the restore could fail and leave nothing to restore over.
+        put_uncut_back(env.clipboard, payload, written);
+        return Err(Error::SupersededLeft);
     }
     // Read again: the look above takes a moment, and the user may just be letting go of a hotkey.
     let events = erase_and_paste(env.keyboard.held_modifiers(), erase, key);
@@ -593,6 +586,29 @@ mod tests {
         let mut w = World::new();
         w.keyboard.accept_only = Some(2);
         assert_eq!(cut_paste(&mut w, Go::Send), "dir");
+    }
+
+    #[test]
+    fn a_called_off_cut_text_is_not_written_again_before_the_clipboard_is_put_back() {
+        // A second write that Windows refuses would leave the clipboard empty, with our first
+        // write gone and so nothing for the restore to go over.
+        let mut w = World::new();
+        cut_paste(&mut w, Go::CallOff);
+        assert_eq!(w.clipboard.log, ["snapshot", "transient:1", "restore"]);
+        assert_eq!(w.clipboard.current(), None, "what was there before");
+    }
+
+    #[test]
+    fn a_called_off_cut_text_never_goes_over_a_newer_copy() {
+        let newer = Payload::new(vec![Data::Text("newer".into())]).unwrap();
+        for restore_result in [None, Some(Err(Error::Clipboard("busy".into())))] {
+            let mut w = World::new();
+            w.clipboard.copied_before_restore = Some(newer.clone());
+            w.clipboard.restore_result = restore_result;
+            assert_eq!(cut_paste(&mut w, Go::CallOff), "newer");
+            assert_eq!(w.clipboard.current(), Some(&newer));
+            assert_eq!(w.clipboard.log, ["snapshot", "transient:1", "restore"]);
+        }
     }
 
     #[test]

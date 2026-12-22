@@ -260,7 +260,12 @@ impl Clipboard for FakeClipboard {
     }
     fn restore(&mut self, (): (), (): ()) -> Result<bool, Error> {
         self.log.push("restore".into());
-        let result = self.restore_result.clone().unwrap_or(Ok(true));
+        let newer = self.copied_before_restore.take();
+        let changed = newer.is_some();
+        if let Some(copied) = newer {
+            self.user_copies(copied);
+        }
+        let result = self.restore_result.clone().unwrap_or(Ok(!changed));
         if matches!(result, Ok(true)) {
             self.put_back();
         }
