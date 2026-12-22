@@ -1,8 +1,8 @@
 diff --git a/crates/snipdeck-app/tests/main_window.rs b/crates/snipdeck-app/tests/main_window.rs
-index 99afbb5..7a72990 100644
+index 99afbb5..2ae8e34 100644
 --- a/crates/snipdeck-app/tests/main_window.rs
 +++ b/crates/snipdeck-app/tests/main_window.rs
-@@ -2113,3 +2113,46 @@ fn a_one_character_cjk_search_waits_for_the_next_key_and_any_act_runs_it_first()
+@@ -2113,3 +2113,66 @@ fn a_one_character_cjk_search_waits_for_the_next_key_and_any_act_runs_it_first()
          assert_eq!(r.ctl.borrow_mut().main_screen().query, "月");
      });
  }
@@ -13,14 +13,33 @@ index 99afbb5..7a72990 100644
 +    r.ui.invoke_filter_toggled(0);
 +    r.ui.invoke_filter_toggled(1);
 +    slint::platform::update_timers_and_animations();
++    // Control: with the filter on, Ctrl+F gives the keyboard to a named control.
++    press(r.window(), &key(Key::Tab));
++    chord(r.window(), &[Key::Control], "f");
++    slint::platform::update_timers_and_animations();
++    assert!(focus_label(r.window()).is_some(), "control: Ctrl+F works before");
++    let mut seen = Vec::new();
 +    for _ in 0..80 {
-+        if focus_label(r.window()).is_some_and(|l| l.contains(label)) {
++        let at = focus_label(r.window());
++        if at.as_deref() == Some(label) {
 +            return r;
 +        }
++        seen.push(at);
 +        press(r.window(), &key(Key::Tab));
 +        slint::platform::update_timers_and_animations();
 +    }
-+    panic!("Tab never reached {label}");
++    panic!("control: Tab never reached {label}: {seen:?}");
++}
++
++/// What has the keyboard now, then after Tab, then after Ctrl+F.
++fn i7_focus_now_and_later(r: &Rig) -> [Option<String>; 3] {
++    let now = focus_label(r.window()).map(|l| l.to_string());
++    press(r.window(), &key(Key::Tab));
++    slint::platform::update_timers_and_animations();
++    let tab = focus_label(r.window()).map(|l| l.to_string());
++    chord(r.window(), &[Key::Control], "f");
++    slint::platform::update_timers_and_animations();
++    [now, tab, focus_label(r.window()).map(|l| l.to_string())]
 +}
 +
 +#[test]
@@ -30,22 +49,23 @@ index 99afbb5..7a72990 100644
 +        press(r.window(), &key(Key::Return));
 +        slint::platform::update_timers_and_animations();
 +        assert_eq!(r.ui.get_filter_chips().row_count(), 0, "the filter is gone");
-+        let at = focus_label(r.window());
-+        press(r.window(), &key(Key::DownArrow));
-+        chord(r.window(), &[Key::Control], "f");
-+        slint::platform::update_timers_and_animations();
-+        let after = focus_label(r.window());
-+        assert!(at.is_some(), "I7 nothing has the keyboard after Clear filter; after Ctrl+F: {after:?}");
++        let at = i7_focus_now_and_later(&r);
++        assert!(at[0].is_some(), "I7 no keyboard after Clear filter [now, Tab, Ctrl+F]: {at:?}");
 +    });
 +}
 +
 +#[test]
 +fn i7_removing_one_filter_chip_keeps_the_keyboard_somewhere() {
 +    on_ui_thread(|| {
-+        let r = i7_filtered_with_the_keyboard_on("Code");
++        let r = i7_filtered_with_the_keyboard_on("Clear filter");
++        // The chip before "Clear filter" in the tab order.
++        chord(r.window(), &[Key::Shift], &key(Key::Tab));
++        slint::platform::update_timers_and_animations();
++        let chip = focus_label(r.window());
 +        press(r.window(), &key(Key::Return));
 +        slint::platform::update_timers_and_animations();
-+        assert_eq!(r.ui.get_filter_chips().row_count(), 1, "one chip is left");
-+        assert!(focus_label(r.window()).is_some(), "I7 nothing has the keyboard after a chip goes");
++        assert_eq!(r.ui.get_filter_chips().row_count(), 1, "one chip is left ({chip:?})");
++        let at = i7_focus_now_and_later(&r);
++        assert!(at[0].is_some(), "I7 no keyboard after chip {chip:?} goes [now, Tab, Ctrl+F]: {at:?}");
 +    });
 +}

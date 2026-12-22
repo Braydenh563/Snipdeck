@@ -38,14 +38,31 @@
 | src/panel.rs (rows, marks, cursor) | 330-1057 | 1-330, 1070 on |
 | src/main_binding.rs | 280-420 | render (2001-): time |
 | crates/snipdeck-store/src/groups.rs, items.rs | 58-80, 359-422; 560-625, 678-704 | |
-| src/settings.rs, history.rs, toast.rs, starter.rs, list_manager.rs, views.rs, dock_ctl.rs, binding.rs, settings_binding.rs, index_cache.rs | not read, or greps only | time; the last four belong to other areas too |
+
+### Round two: what passes A and B left out
+
+| File | Lines read | Not read, and why |
+|---|---|---|
+| src/settings.rs | 121-360, 700-960, 1160-1202, 1295-1902 | the rest: doc comments of the fields, and tests |
+| src/controller/settings_ctl.rs | all | |
+| src/history.rs, controller/history_ctl.rs | 95-560, 573-1110; 66-660 | tests |
+| src/controller/group_ctl.rs, main_ctl/items.rs, lists.rs, boards.rs, editors.rs | again, for groups: 95-420 and 645-900; 170-300 and 540-700; 270-400; 200-360; 330-460 | |
+| src/controller/main_ctl/list_manager.rs, main_binding/list_manager.rs | all | |
+| src/starter.rs, controller/views.rs, query_wait.rs, last_answers.rs | all | |
+| src/index_cache.rs, src/toast.rs | 1-560; 1-877 | tests |
+| src/main_window.rs, src/controller.rs | 900-1105; 520-1480 | |
+| src/controller/use_ctl.rs, item_editor.rs | 455-560; 300-563 | (round one read the rest) |
+| src/binding.rs | 60-2800 | 2800-3110: the end of the property copying |
+| src/settings_binding.rs | all but its tests | the middle of `render` was only skimmed |
+| crates/snipdeck-store/src/groups.rs, items.rs | 1-760; 121-150, 488-507 | |
+| crates/snipdeck-portable/src/plan.rs | 800-910 (groups) | the rest: the data area |
 
 ## 2. Findings
 
 ### F7-1 A template made from examples is lost without a word when the Main window closes
 
-- Severity: medium. Effort: S. Proof: PROOF1
-- Where: `src/controller/editor_ctl/open.rs:~175` (`slot.no_draft = true`), `src/controller/editor_ctl.rs:~707` (`item_editor_autosave` returns early), `src/controller/editor_ctl.rs:788` (`item_editor_park` drops the slot), called from `src/editor_binding.rs:329-335`; the owner closes at `src/main_binding.rs:1581` (Main) and `src/binding.rs:766` (Panel).
+- Severity: medium. Effort: S. Proof: run. It fails with `assertion left == right failed: the template is kept as a draft`, left `""`, right `"Hi {field:Customer},\nyour order {field:Order} has left our warehouse.\nBest, Sam"` (`learned_template.rs:292`).
+- Where: `src/controller/editor_ctl/open.rs:174` (`slot.no_draft = true`), `src/controller/editor_ctl.rs:707` (`item_editor_autosave` returns early), `src/controller/editor_ctl.rs:788` (`item_editor_park` drops the slot), called from `src/editor_binding.rs:329-335`; the owner closes at `src/main_binding.rs:1581` (Main) and `src/binding.rs:766` (Panel).
 - User steps: in Main select two similar text items, "Make a template from these…", rename the blanks and polish the text, then close Main with its X (the app goes to the tray).
 - What happens: the editor closes with Main, without a question or a toast. Everything typed is gone; "New item" opens empty. A crash loses it too, since no draft is ever written.
 - What should happen: the text comes back, as an ordinary new item's does. The function's own words say it "keeps what was typed as its draft".
@@ -57,10 +74,10 @@
 
 ### F7-2 A group with groups two deep inside it cannot be moved to another list
 
-- Severity: medium. Effort: S. Proof: PROOF2
-- Where: `src/controller/main_ctl/items.rs:591-596` (`main_move_to`), refused by `crates/snipdeck-store/src/groups.rs:359-399`.
+- Severity: medium. Effort: S. Proof: run. It fails with `assertion left == right failed: the whole branch left`, left `["Outer", "Inner", "Deep", "One", "Two", "Three", "Greeting"]`, right `["Greeting"]` (`group_nesting.rs:411`). The store's refusal as the cause is read, not printed by the test.
+- Where: `src/controller/main_ctl/items.rs:588-592` (`main_move_to`), refused by `crates/snipdeck-store/src/groups.rs:359-399`.
 - User steps: in a list on Manual sort make a group in a group in a group (three levels, which the app allows). On the outermost header choose "Move to list…" and pick a list.
-- What happens: a red "could not change" toast, and nothing moves. It fails every time.
+- What happens: a red toast says it failed, and nothing moves. It fails every time.
 - What should happen: the whole branch moves, as a group with one level inside does.
 - Cause: each nested group is made again with only the items directly in it (`old.items`). The store wants a nested group's members to be members of its parent, but the third level's items are still held by the outermost. A middle group with no items of its own is refused as well ("group member" not found).
 - Why no test catches it: `group_nesting.rs:269` and `:298` move two levels only.
@@ -70,7 +87,7 @@
 
 ### F7-3 The Panel's command palette offers "Group", which groups the Main window's rows
 
-- Severity: low. Effort: S. Proof: PROOF3
+- Severity: low. Effort: S. Proof: run. It fails with `acts on Main's rows` (`commands.rs:1058`). That Main's rows are then grouped is read.
 - Where: `src/commands.rs:616` (`ctx.has_item && ctx.in_list`), run at `src/controller/commands_ctl.rs:241`.
 - User steps: Main last showed list A. In the Panel, with an item of list B selected, press Ctrl+K and choose the group command.
 - What happens: the row at Main's cursor (or Main's old selection) in list A is grouped. The Panel's item is untouched.
@@ -82,7 +99,7 @@
 
 ### F7-4 In the Panel's item menu, Pin acts on one row when several are marked
 
-- Severity: low. Effort: S. Proof: PROOF4
+- Severity: low. Effort: S. Proof: run for Pin. It fails with `assertion left == right failed: both marked rows are pinned`, left `1`, right `2` (`panel_select.rs:2374`). Sensitive, Copy and the paste stack: read.
 - Where: `src/controller/panel.rs:581-584` (Pin); the same for Sensitive (562-565), Add to paste stack and Copy beside it.
 - User steps: mark three rows in the Panel, right-click one, choose Pin (or Sensitive).
 - What happens: only the row clicked changes. Move to, Colour, Tags, Duplicate, Group and Delete in the same menu act on all three, and Pin in Main pins them all.

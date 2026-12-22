@@ -1,7 +1,7 @@
 # Audit round 7, suite A: data
 
 Snapshot 2375fcc. Pass A is the diff `e370ee295664..HEAD`; pass B is the gaps of round 6.
-"read" means by reading only. PROOF_STATE
+"read" means by reading only. Two tests were run; each result is given where it is used.
 
 ## 1. Coverage
 
@@ -11,7 +11,7 @@ Snapshot 2375fcc. Pass A is the diff `e370ee295664..HEAD`; pass B is the gaps of
 |---|---|---|
 | snipdeck-store/src: every changed file | whole diff | - |
 | snipdeck-portable/src: archive, backup, check, decoded, export, import, limits, plan, all importers | whole diff; backup.rs, export.rs, check.rs whole; import.rs 423-1420 | import.rs 1-422 outside the diff |
-| snipdeck-portable/src/report.rs | about half of the diff | the rest is messages |
+| snipdeck-portable/src/report.rs | 1-60 and 60-620, not only the diff | the rest: helpers and tests |
 | snipdeck-core/src: card_title, name, text_tools, template, calc, locale | whole diff | - |
 | snipdeck-core/src/template/ask.rs, learn.rs | non-test code whole | learn_tests.rs: names only |
 | snipdeck-app/src: history_ctl.rs | diff, and 1-880 | the rest outside the diff |
@@ -28,11 +28,11 @@ Snapshot 2375fcc. Pass A is the diff `e370ee295664..HEAD`; pass B is the gaps of
 |---|---|---|
 | store/groups.rs, triggers.rs | whole, without tests | - |
 | store/rank.rs | 1-230 | the rest |
-| store/migrations.rs | 1-480 | later steps and tests: time |
+| store/migrations.rs | 1-490 | the rest is tests: names only |
 | store/recent.rs | 215-500, 571-700, 830-1060 | the rest |
 | store/keys.rs | 80-560 | 1-80 only in the diff |
-| store/blobs.rs | 1-560 | helpers and tests after 560 |
-| store/schema.rs | nothing | time |
+| store/blobs.rs | 1-625 | tests |
+| store/schema.rs | whole | - |
 | portable importers | diff only | unchanged bodies |
 | Windows: DPAPI, Hello, file locks, sign-out | nothing | needs Windows |
 
@@ -41,7 +41,14 @@ Snapshot 2375fcc. Pass A is the diff `e370ee295664..HEAD`; pass B is the gaps of
 ### D7-1 (low, S) One damaged Sensitive item still blocks every password change, and the new message says to clear Recent
 
 - Round 6 finding 42. It is not fixed, and the message added since then gives advice that does not help.
-- Proof: PROOF_42
+- Proof: run. The patch zeroes the stored envelope of one item, then changes the password with the right one:
+
+  ```
+  assert!(changed.is_ok(), "the change was refused: {changed:?}");
+  crypto.rs:1511: the change was refused: Err(Crypto(NotEncrypted))
+  ```
+
+  The missing-file case, set and remove, and the message shown are by reading (they share the same loop and `re_seal_problem`).
 - Where: `crates/snipdeck-store/src/keys.rs`, `reseal_in_transaction` (`load_formats(..)?`, `decrypt_formats(..)?` for every
   encrypted item); `crates/snipdeck-app/src/controller/lock_ctl.rs:89` (`re_seal_problem`);
   `crates/snipdeck-ui/ui/toast_texts.slint`, `master-re-seal-failed`.
@@ -63,7 +70,9 @@ Snapshot 2375fcc. Pass A is the diff `e370ee295664..HEAD`; pass B is the gaps of
 
 - Two items with the same file over 64 MiB make the archive unreadable (`export.rs:455` notes the hash before the write succeeds):
   the code is wrong, but no path stores such a file. Editor, drop, Explorer and Recent all cap at or below `max_attachment_bytes`,
-  and an archive entry is at most 64 MiB. PROOF_DUP
+  and an archive entry is at most 64 MiB. Run with the test limits lowered, the fault
+  is real: one item left out, one written, and the read back gives `Malformed { entry: "manifest.json", detail: "assets: 0 found, 1 in
+  the manifest" }`. Worth a one-line fix (note the hash after the write) if export limits ever change; not a finding today.
 - A stored text, HTML or RTF over 5 MiB makes every backup unrestorable: capture and the editor cap text at 5 MiB, HTML with RTF at
   1 MiB (`clipboard_watch.rs:64`), and the importers check `TEXT_LIMIT`.
 - An item with over 10,000 files makes a restore refuse: each file becomes an item of its own (`capture_files`).
@@ -96,4 +105,4 @@ By reading, unless said. UL is `origin/claude/ul-undo-lock`, which is not merged
 | 68 | holds: a list whose items are all duplicates is not made |
 | 83 | holds: only one-character codes that fire inside words are dropped, as in the editor |
 | 6, 8, 12, 16, 17, 18, 24, 25, 29, 44, 47, 48, 52, 58, 59, 60, 74, 75, 76, 77 | not in snapshot (UL) |
-| 66 | not checked: documentation |
+| 66 | holds: docs/format.md and `Limits` both say 256 MiB |
