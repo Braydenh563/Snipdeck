@@ -7,6 +7,7 @@ use snipdeck_core::{
     template::{FormatProblem, Template, transform::Transform},
 };
 use snipdeck_platform::{
+    payload::Payload,
     pipeline::{Clipboard, Env, Keyboard, Timing},
     route::Route,
 };
