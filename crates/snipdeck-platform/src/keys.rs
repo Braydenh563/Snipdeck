@@ -151,6 +151,31 @@ pub struct PasteRule {
     pub key: PasteKey,
 }
 
+/// The consoles that paste with `Ctrl+V`, by lower-case executable name.
+const CONSOLES: &[&str] = &[
+    "cmd.exe",
+    "powershell.exe",
+    "pwsh.exe",
+    "conhost.exe",
+    "openconsole.exe",
+    "windowsterminal.exe",
+    "wt.exe",
+];
+
+/// Whether the app with this executable file name (case-insensitive) is a console that pastes
+/// with `Ctrl+V`, where `Ctrl+C` also interrupts the running program.
+#[must_use]
+pub fn is_console(exe: &str) -> bool {
+    CONSOLES.iter().any(|c| exe.eq_ignore_ascii_case(c))
+}
+
+/// Whether what is pasted goes to a terminal: a console, or a program whose paste key is one of
+/// the terminal chords (`Ctrl+Shift+V`, `Shift+Insert`).
+#[must_use]
+pub fn is_terminal(exe: &str, paste: PasteKey) -> bool {
+    matches!(paste, PasteKey::CtrlShiftV | PasteKey::ShiftInsert) || is_console(exe)
+}
+
 /// [`BUILTIN_PASTE_KEYS`] as rules.
 pub fn builtin_paste_rules() -> Vec<PasteRule> {
     BUILTIN_PASTE_KEYS

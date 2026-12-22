@@ -27,17 +27,6 @@ const PROBE: &str = "\u{200b}snipdeck-selection-probe";
 const POLL: Duration = Duration::from_millis(25);
 /// How many looks (so the Target has 400 ms to copy).
 const POLLS: u32 = 16;
-/// Consoles, where `Ctrl+C` interrupts the running program when nothing is selected.
-const CONSOLES: &[&str] = &[
-    "cmd.exe",
-    "powershell.exe",
-    "pwsh.exe",
-    "conhost.exe",
-    "openconsole.exe",
-    "windowsterminal.exe",
-    "wt.exe",
-];
-
 /// Whether `Ctrl+C` in the Target means "copy": the paste route is the plain `Ctrl+V` one and
 /// the app is no console.
 #[must_use]
@@ -47,7 +36,7 @@ pub fn copy_is_safe(route: &Route, app: Option<&str>) -> bool {
         Route::Paste {
             key: snipdeck_platform::keys::PasteKey::CtrlV
         }
-    ) && !app.is_some_and(|a| CONSOLES.iter().any(|c| a.eq_ignore_ascii_case(c)))
+    ) && !app.is_some_and(snipdeck_platform::keys::is_console)
 }
 
 /// How a selection grab ended.

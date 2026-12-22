@@ -98,6 +98,26 @@ impl Payload {
                 },
             )
     }
+
+    /// The payload without the line breaks at the very end of its plain text, for a terminal,
+    /// which would run the last line by itself. A text of nothing but line breaks stays.
+    #[must_use]
+    pub fn without_final_breaks(mut self) -> Self {
+        for data in &mut self.data {
+            if let Data::Text(text) = data {
+                let kept = without_final_breaks(text).len();
+                text.truncate(kept);
+            }
+        }
+        self
+    }
+}
+
+/// `text` without the line breaks at its very end; all of it when it is nothing but those.
+#[must_use]
+pub fn without_final_breaks(text: &str) -> &str {
+    let kept = text.trim_end_matches(['\r', '\n']);
+    if kept.is_empty() { text } else { kept }
 }
 
 #[cfg(test)]

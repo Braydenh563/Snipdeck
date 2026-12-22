@@ -28,6 +28,9 @@ pub struct UseRequest {
     pub mode: UseMode,
     /// Where the platform layer decided the item can go ([`snipdeck_platform::route::decide`]).
     pub route: Route,
+    /// The Target is a terminal ([`snipdeck_platform::keys::is_terminal`]): a paste goes without
+    /// the line breaks at the very end of the text.
+    pub terminal: bool,
     /// The moment of the use, for `{date}`, `{time}` and the usage count.
     pub now: Timestamp,
     /// The user's answers to a template's prompts, by name.
@@ -329,9 +332,18 @@ where
     let proceed = watch.proceed;
     let item = store.item(request.item)?;
     let formats = store.formats(request.item)?;
-    let (payload, cursor_from_end, keys) = build_payload(store, &item, &formats, request)?;
+    let (mut payload, mut cursor_from_end, keys) = build_payload(store, &item, &formats, request)?;
     // An item set to "always paste as plain text" pastes plain whatever the caller asked.
     let mode = item.effective_mode(request.mode);
+    let drops_breaks =
+        request.terminal && mode != UseMode::Copy && matches!(request.route, Route::Paste { .. });
+    // A text with key presses is trimmed where its last piece is cut (`paste_in_pieces`).
+    if drops_breaks && keys.is_empty() {
+        let before = text_graphemes(&payload);
+        payload = payload.without_final_breaks();
+        let dropped = before.saturating_sub(text_graphemes(&payload));
+        cursor_from_end = cursor_from_end.map(|n| n.saturating_sub(dropped));
+    }
     if !keys.is_empty() && mode != UseMode::Copy {
         // A template with key presses goes out piece by piece, waiting for each piece (the
         // typed-characters count of a trigger expansion does not cover the keys).
@@ -375,6 +387,21 @@ where
 /// ([`MAX_BACKSPACES`](snipdeck_platform::keys::MAX_BACKSPACES)), or a character built from
 /// several code points (an accent, a skin tone, a joined emoji, a flag), which an app may erase
 /// with one Backspace.
+/// How many graphemes the plain text of `payload` has (the caret's unit).
+fn text_graphemes(payload: &Payload) -> usize {
+    payload
+        .data()
+        .iter()
+        .find_map(|d| match d {
+            Data::Text(t) => Some(unicode_segmentation::UnicodeSegmentation::graphemes(
+                t.as_str(),
+                true,
+            )),
+            _ => None,
+        })
+        .map_or(0, Iterator::count)
+}
+
 fn inserted_chars(payload: &Payload, cursor_from_end: Option<usize>) -> Option<usize> {
     if cursor_from_end.is_some_and(|n| n > 0) {
         return None;
@@ -485,7 +512,11 @@ fn paste_in_pieces<C: Clipboard, K: Keyboard, T: Timing>(
         Ok(UseOutcome::CopiedInstead(PasteFailure::TargetUnavailable))
     };
     for (i, end) in keys.iter().map(|k| k.at).chain([text.len()]).enumerate() {
-        let piece = &text[start..end];
+        let mut piece = &text[start..end];
+        // The last piece ends the text: no key follows it.
+        if request.terminal && mode != UseMode::Copy && i == keys.len() {
+            piece = piece.trim_end_matches(['\r', '\n']);
+        }
         if !piece.is_empty() {
             let one = Payload::new(vec![Data::Text(piece.to_owned())]);
             let one = one.map(|p| if private { p.private() } else { p });
@@ -922,6 +953,7 @@ mod tests {
                 item,
                 mode,
                 route,
+                terminal: false,
                 now: at("2026-10-17T10:30:00Z"),
                 answers: BTreeMap::new(),
                 clipboard_text: None,
@@ -1448,6 +1480,23 @@ mod tests {
         let copy = World::request(id, UseMode::Copy, Route::Copy(CopyReason::NoTarget));
         w.run(&copy).expect("used");
         assert!(w.keyboard.sent.is_empty(), "a copy sends no keys");
+    }
+
+    #[test]
+    fn a_dropped_final_line_break_moves_the_caret_one_less() {
+        let mut w = World::new();
+        let id = w.add(ItemKind::Template, false, "echo {cursor}\"\r\n");
+        let mut request = World::request(id, UseMode::Paste, PASTE);
+        request.terminal = true;
+        w.run(&request).expect("used");
+        let lefts = w
+            .keyboard
+            .sent
+            .iter()
+            .flatten()
+            .filter(|e| e.key == Key::Left && e.down)
+            .count();
+        assert_eq!(lefts, 1, "past the quote only");
     }
 
     /// The Backspace, Tab and Enter presses of every batch the keyboard was sent, in order.

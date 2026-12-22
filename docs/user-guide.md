@@ -449,6 +449,10 @@ Open Settings from the Panel menu or the Main window. Changes apply at once and 
   paste there: **Ctrl+V**, **Ctrl+Shift+V**, **Shift+Insert**, or **Never paste** (Snipdeck copies instead).
   Programs not listed get Ctrl+V. The list starts with the terminals known to need another key (PuTTY, mintty,
   KiTTY, Alacritty, WezTerm); type a file name and press **Add** to add a program, and the cross removes it.
+- **Pasting into a terminal.** In Command Prompt, PowerShell, Windows Terminal and the programs set above to
+  Ctrl+Shift+V or Shift+Insert, the line breaks at the very end of the text are left off, so the last line waits
+  for you to press Enter. Line breaks inside the text stay: a command of several lines can still run line by line.
+  To run a command on purpose, end a template with `{key:enter}`. **Copy** keeps the text as saved.
 - **Backups and your data.** Snipdeck backs up once a day and keeps the newest ones: set **Daily backups to keep** from
   1 to 60 (default 7). The line above the list says when the last backup was made. **Restore** adds back what is
   missing and never removes anything. **Back up now** makes one on demand. **Open data folder** and **Open backups
