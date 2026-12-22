@@ -745,6 +745,70 @@ fn a_lock_during_a_rebuilds_write_holds() {
     }
 }
 
+/// The library changed under a rebuild, so its copy is cut again, and locks meanwhile: the
+/// rebuild stops before it touches anything and the library stays locked.
+#[test]
+fn a_lock_during_a_rebuilds_second_pass_stops_it() {
+    let mut r = with_password();
+    let (file, _kept) = backup_of(&mut r);
+    let Begun::Job(first) = r.ctl.begin_rebuild_from_backup(r.data.path(), &file) else {
+        panic!("a job");
+    };
+    r.ctl.open_new_item(Origin::Main);
+    let v = r.ctl.item_editor_view().expect("editor");
+    r.ctl.item_editor_save(&EditorInput {
+        title: "Meanwhile".into(),
+        content: "typed during the copy".into(),
+        ..v.fields
+    });
+    let ArchiveEnd::Again(second) = r.ctl.finish_archive(first.run()) else {
+        panic!("the copy is cut again");
+    };
+    assert_eq!(second.op(), snipdeck_app::archive_job::ArchiveOp::Salvage);
+    r.ctl.lock_now();
+    let before = state(&r.ctl);
+    let end = r.ctl.finish_archive(second.run());
+    assert!(matches!(end, ArchiveEnd::Rebuilt(false)), "{end:?}");
+    assert!(r.ctl.library_locked() && !r.ctl.store().is_unlocked());
+    assert_eq!(state(&r.ctl), before);
+    r.ctl.unlock_with_password(password()).expect("unlock");
+    assert_eq!(r.secret().as_deref(), Some(SECRET));
+}
+
+/// The library locks while a restore is written: all of it goes in, sealed, and the library
+/// stays locked.
+#[test]
+fn a_lock_during_a_restores_write_holds() {
+    let mut r = with_password();
+    let (file, _kept) = backup_of(&mut r);
+    let (mut own, dir) = own_library(&r.provider, &r.clock);
+    let mine = support::pw("marble");
+    own.set_master_password(mine, mine).expect("set");
+    assert!(!own.restore_backup(&file));
+    own.unlock_with_password(password()).expect("the backup's");
+    let Begun::Job(job) = own.begin_restore_backup(&file) else {
+        panic!("a job");
+    };
+    let ArchiveEnd::Again(write) = own.finish_archive(job.run()) else {
+        panic!("the write");
+    };
+    own.lock_now();
+    let end = own.finish_archive(write.run());
+    assert!(matches!(end, ArchiveEnd::Imported(true)), "{end:?}");
+    assert!(own.library_locked() && !own.store().is_unlocked());
+    let unsealed: i64 = rusqlite::Connection::open(dir.path().join("snipdeck.db"))
+        .expect("open")
+        .query_row(
+            "SELECT count(*) FROM items WHERE sensitive = 1 AND encrypted = 0",
+            [],
+            |row| row.get(0),
+        )
+        .expect("count");
+    assert_eq!(unsealed, 0);
+    own.unlock_with_password(mine).expect("its own");
+    assert_eq!(vault_code(&own).as_deref(), Some(SECRET));
+}
+
 /// An item of the backup that the user has deleted since does not stand in for one that is lost.
 #[test]
 fn a_deleted_item_that_comes_back_does_not_hide_a_lost_one() {
