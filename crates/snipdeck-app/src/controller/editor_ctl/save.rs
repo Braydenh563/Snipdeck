@@ -483,10 +483,15 @@ where
         // A master password is never typed here: a library that has one stays locked until the
         // unlock window opens it (`begin_unlock_with_password`).
         if exists {
-            self.store.unlock_key_ring(&ring, None)
+            self.store.unlock_key_ring(&ring, None)?;
         } else {
-            self.store.create_key_ring(&ring, None)
+            self.store.create_key_ring(&ring, None)?;
         }
+        let left = self.store.take_left_plain();
+        if !left.is_empty() {
+            self.show_toast(super::super::lock_ctl::not_encrypted(None, left));
+        }
+        Ok(())
     }
 }
 

@@ -202,6 +202,7 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::DeleteFailed(_) => 169,
         ToastMessage::MasterReSealFailed => 170,
         ToastMessage::MasterItemsUnreadable { .. } => 178,
+        ToastMessage::ItemsNotEncrypted { .. } => 180,
         ToastMessage::BackupPasswordAccepted => 171,
         ToastMessage::BackupPasswordLeft => 172,
         ToastMessage::LibraryKeyNotOpened => 173,
@@ -213,7 +214,7 @@ const fn position(message: &ToastMessage) -> usize {
     }
 }
 
-const VARIANTS: usize = 180;
+const VARIANTS: usize = 181;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -450,6 +451,10 @@ fn samples() -> Vec<ToastMessage> {
         M::DeleteFailed(Cause::Other),
         M::MasterReSealFailed,
         M::MasterItemsUnreadable {
+            items: vec![unreadable("Bank", UnreadablePlace::List(s("Work")))],
+        },
+        M::ItemsNotEncrypted {
+            done: Some(Box::new(M::Unlocked)),
             items: vec![unreadable("Bank", UnreadablePlace::List(s("Work")))],
         },
         M::ChangeFailed(Cause::Other),
@@ -1346,6 +1351,36 @@ fn unreadable_items_are_named_with_their_place() {
         assert!(
             file.contains("bring its files back and try again. If the files are lost, a backup"),
             "{file}"
+        );
+    });
+}
+
+/// Items the key could not encrypt are named after what else happened, and never called encrypted.
+#[test]
+fn items_left_in_plain_text_are_named_after_the_unlock() {
+    on_ui_thread(|| {
+        let ui = ui();
+        let items = vec![
+            unreadable("Bank", UnreadablePlace::List(s("Work"))),
+            unreadable("Card", UnreadablePlace::Trash),
+        ];
+        let said = |done| {
+            let items = items.clone();
+            toast_text(&ui, &ToastMessage::ItemsNotEncrypted { done, items })
+        };
+        let alone = said(None);
+        assert!(
+            alone.starts_with("2 sensitive items are not encrypted, because "),
+            "{alone}"
+        );
+        assert!(
+            alone.contains("\n“Bank”, in the list “Work”\nand 1 more\nNo content was changed. "),
+            "{alone}"
+        );
+        let unlocked = toast_text(&ui, &ToastMessage::Unlocked);
+        assert_eq!(
+            said(Some(Box::new(ToastMessage::Unlocked))),
+            format!("{unlocked}\n{alone}")
         );
     });
 }

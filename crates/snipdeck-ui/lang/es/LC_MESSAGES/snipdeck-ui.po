@@ -2753,6 +2753,9 @@ msgstr "No hay ningún color en el portapapeles"
 msgid "No commands match “{}”"
 msgstr "Ningún comando coincide con «{}»"
 
+msgid "No content was changed. Snipdeck tries again the next time your library is opened. If your Snipdeck folder is synced or on another drive, bring its files back."
+msgstr "No se ha cambiado nada en su contenido. Snipdeck lo intentará de nuevo la próxima vez que se abra tu biblioteca. Si tu carpeta de Snipdeck está sincronizada o en otra unidad, recupera sus archivos."
+
 msgid "No crash report."
 msgstr "Sin informes de fallos."
 
@@ -6498,6 +6501,16 @@ msgid "{} sensitive item is encrypted with a key this library does not have and 
 msgid_plural "{} sensitive items are encrypted with a key this library does not have and were skipped."
 msgstr[0] "{} fragmento sensible está cifrado con una clave que esta biblioteca no tiene y se omitió."
 msgstr[1] "{} fragmentos sensibles están cifrados con una clave que esta biblioteca no tiene y se omitieron."
+
+msgid "{} sensitive item is not encrypted, because some of its data is missing, damaged or can’t be read:"
+msgid_plural "{} sensitive items are not encrypted, because some of their data is missing, damaged or can’t be read:"
+msgstr[0] "{} fragmento sensible no está cifrado porque parte de sus datos falta, está dañada o no se puede leer:"
+msgstr[1] "{} fragmentos sensibles no están cifrados porque parte de sus datos falta, está dañada o no se puede leer:"
+
+msgid "{} sensitive item is not encrypted: part of its data is missing, damaged or can’t be read."
+msgid_plural "{} sensitive items are not encrypted: part of their data is missing, damaged or can’t be read."
+msgstr[0] "{} fragmento sensible no está cifrado: parte de sus datos falta, está dañada o no se puede leer."
+msgstr[1] "{} fragmentos sensibles no están cifrados: parte de sus datos falta, está dañada o no se puede leer."
 
 msgid "{} sensitive item is stored as plain text (no encryption key yet): masked and readable, but not encrypted."
 msgid_plural "{} sensitive items are stored as plain text (no encryption key yet): masked and readable, but not encrypted."

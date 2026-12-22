@@ -223,6 +223,14 @@ pub enum ToastMessage {
         /// All of them.
         items: Vec<snipdeck_store::UnreadableItem>,
     },
+    /// The library is open and its key in use, and these sensitive items are still plain text:
+    /// their content cannot be read, so it cannot be encrypted.
+    ItemsNotEncrypted {
+        /// What else happened: unlocked, a password set. `None`: nothing worth a word.
+        done: Option<Box<ToastMessage>>,
+        /// All of them.
+        items: Vec<snipdeck_store::UnreadableItem>,
+    },
     /// "Copied {count} colours as {how}" (a palette copied whole from its menu)
     PaletteCopied {
         /// How many colours went out.

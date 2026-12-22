@@ -2736,6 +2736,9 @@ msgstr "クリップボードに色がありません"
 msgid "No commands match “{}”"
 msgstr "「{}」に一致するコマンドはありません"
 
+msgid "No content was changed. Snipdeck tries again the next time your library is opened. If your Snipdeck folder is synced or on another drive, bring its files back."
+msgstr "内容は変更されていません。次にライブラリを開くときに Snipdeck がもう一度試します。Snipdeck のフォルダーを同期している場合や別のドライブに置いている場合は、ファイルを元に戻してください。"
+
 msgid "No crash report."
 msgstr "クラッシュレポートはありません。"
 
@@ -6420,6 +6423,14 @@ msgstr[0] "ライブラリがロックされているため、機密スニペッ
 msgid "{} sensitive item is encrypted with a key this library does not have and was skipped."
 msgid_plural "{} sensitive items are encrypted with a key this library does not have and were skipped."
 msgstr[0] "このライブラリにないキーで暗号化された機密スニペット {} 件は、スキップされました。"
+
+msgid "{} sensitive item is not encrypted, because some of its data is missing, damaged or can’t be read:"
+msgid_plural "{} sensitive items are not encrypted, because some of their data is missing, damaged or can’t be read:"
+msgstr[0] "データの一部が見つからないか、破損しているか、読み取れないため、機密スニペット {} 件が暗号化されていません："
+
+msgid "{} sensitive item is not encrypted: part of its data is missing, damaged or can’t be read."
+msgid_plural "{} sensitive items are not encrypted: part of their data is missing, damaged or can’t be read."
+msgstr[0] "機密スニペット {} 件が暗号化されていません。データの一部が見つからないか、破損しているか、読み取れません。"
 
 msgid "{} sensitive item is stored as plain text (no encryption key yet): masked and readable, but not encrypted."
 msgid_plural "{} sensitive items are stored as plain text (no encryption key yet): masked and readable, but not encrypted."

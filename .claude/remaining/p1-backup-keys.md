@@ -7,11 +7,12 @@ Branch `claude/p1-backup-keys`, PR base `claude/compassionate-pascal-pod8ux`. Pa
   file; the rollback is kept, nothing is skipped or deleted.
 - Joined sentences take their spacing from the language (`SentenceTexts`); the Portuguese gender.
 - Independent review and one re-check, findings fixed or listed in the PR.
+- claude/hub3-train-2 merged in.
+- A plain-text sensitive item with a lost file no longer stops the key from being made, opened or changed; it is named.
 
 ## Next
+- Windows Hello key per library (hub, 2026-12-22): local branch `p1-hello-keys`, code and tests written, not run.
 - CI on the PR. The full gate runs on the hub's combined branch.
-- Not in this PR: a sensitive item still stored as plain text whose attachment file is lost stops the first password,
-  and in a library with a key ring possibly the unlock, without naming it (`encrypt_plain_sensitive`).
 
 ## Blocked
 - nothing
