@@ -306,11 +306,11 @@ where
         if moved.is_empty() {
             return;
         }
-        let moves: Vec<_> = moved
+        let places: Vec<_> = moved
             .iter()
             .map(|id| (*id, target.id, Placement::Last))
             .collect();
-        match self.move_items(&moves) {
+        match self.move_items(&places) {
             Ok(changes) => {
                 let step = self.record_step(crate::history::Action::Move, changes);
                 self.show_undo_toast(

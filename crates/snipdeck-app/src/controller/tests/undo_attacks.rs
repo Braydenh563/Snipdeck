@@ -9,7 +9,7 @@ use crate::controller::MainAction;
 use crate::controller::main_ctl::boards::ListContents;
 use crate::item_editor::{EditorInput, Origin};
 use crate::main_window::{Section, SelectMode};
-use snipdeck_store::{GroupRepo as _, Trashable};
+use snipdeck_store::{GroupRepo as _, TagRepo as _, Trashable, TriggerRepo as _};
 
 const MARKER: &str = "PLAINTEXT-MARKER-73";
 

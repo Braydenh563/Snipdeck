@@ -570,7 +570,7 @@ struct Replaced<'a> {
 fn dropped_blobs<S: Library>(store: &S, old: &Formats, kept: Option<&Formats>) -> Vec<Vec<u8>> {
     let mut left = crate::history::HISTORY_BYTE_BUDGET;
     let mut out = Vec::new();
-    for format in old.iter() {
+    for format in old {
         let (Format::Html(content) | Format::Rtf(content)) = format else {
             continue;
         };

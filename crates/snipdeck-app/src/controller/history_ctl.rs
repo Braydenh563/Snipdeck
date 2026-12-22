@@ -375,50 +375,7 @@ fn apply(
             }
         }
         Change::Recreate(made) => made.iter().try_for_each(|m| remake(b, m))?,
-        Change::Update { after, .. } => {
-            // A tag deleted since stays gone: the item takes the rest of the snapshot.
-            let mut item = after.item.clone();
-            let live: std::collections::BTreeSet<_> = b.tags()?.into_iter().map(|t| t.id).collect();
-            item.tags.retain(|t| live.contains(t));
-            item.preview = preview_after(b, after)?;
-            // The files the edit left without an owner were deleted with it: put back first.
-            if after.formats.is_some() {
-                let text = after.text.as_ref().map(|t| t.as_bytes().to_vec());
-                for bytes in after.blobs.iter().cloned().chain(text) {
-                    snipdeck_store::BlobStore::put(b, bytes)?;
-                }
-            }
-            let formats = match (after.formats.as_ref(), after.text.as_deref()) {
-                // The formats the edit dropped, while all their bytes are still stored.
-                (Some(kept), _) if readable(b, kept) => Some(kept.clone()),
-                (kept, Some(text)) => {
-                    *plain |= kept.is_some();
-                    Some(snipdeck_core::Formats::new(vec![
-                        snipdeck_core::Format::Text(snipdeck_store::BlobStore::put(
-                            b,
-                            text.as_bytes().to_vec(),
-                        )?),
-                    ])?)
-                }
-                (kept, None) => {
-                    // The formatting is gone from the disk and was too big to keep.
-                    *plain |= kept.is_some();
-                    None
-                }
-            };
-            b.update_item(&item, formats.as_ref())?;
-            if let Some(trigger) = &after.trigger {
-                // A code another item took in the meantime stays with that item.
-                match b.set_trigger(after.item.id, trigger.as_ref()) {
-                    Ok(_)
-                    | Err(
-                        snipdeck_store::Error::TriggerTaken(_)
-                        | snipdeck_store::Error::SensitiveTrigger,
-                    ) => {}
-                    Err(e) => return Err(e),
-                }
-            }
-        }
+        Change::Update { after, .. } => put_back(b, after, plain)?,
         Change::Place { id, to, .. } => b.seat_item(*id, *to)?,
         Change::Group {
             group,
@@ -479,6 +436,52 @@ fn apply(
     Ok(())
 }
 
+/// Puts the item of an edit back as `after` has it (see [`apply`] for `plain`).
+fn put_back(b: &mut Batch<'_>, after: &Snap, plain: &mut bool) -> snipdeck_store::Result<()> {
+    // A tag deleted since stays gone: the item takes the rest of the snapshot.
+    let mut item = after.item.clone();
+    let live: std::collections::BTreeSet<_> = b.tags()?.into_iter().map(|t| t.id).collect();
+    item.tags.retain(|t| live.contains(t));
+    item.preview = preview_after(b, after)?;
+    // The files the edit left without an owner were deleted with it: put back first.
+    if after.formats.is_some() {
+        let text = after.text.as_ref().map(|t| t.as_bytes().to_vec());
+        for bytes in after.blobs.iter().cloned().chain(text) {
+            snipdeck_store::BlobStore::put(b, bytes)?;
+        }
+    }
+    let formats = match (after.formats.as_ref(), after.text.as_deref()) {
+        // The formats the edit dropped, while all their bytes are still stored.
+        (Some(kept), _) if readable(b, kept) => Some(kept.clone()),
+        (kept, Some(text)) => {
+            *plain |= kept.is_some();
+            Some(snipdeck_core::Formats::new(vec![
+                snipdeck_core::Format::Text(snipdeck_store::BlobStore::put(
+                    b,
+                    text.as_bytes().to_vec(),
+                )?),
+            ])?)
+        }
+        (kept, None) => {
+            // The formatting is gone from the disk and was too big to keep.
+            *plain |= kept.is_some();
+            None
+        }
+    };
+    b.update_item(&item, formats.as_ref())?;
+    if let Some(trigger) = &after.trigger {
+        // A code another item took in the meantime stays with that item.
+        match b.set_trigger(after.item.id, trigger.as_ref()) {
+            Ok(_)
+            | Err(
+                snipdeck_store::Error::TriggerTaken(_) | snipdeck_store::Error::SensitiveTrigger,
+            ) => {}
+            Err(e) => return Err(e),
+        }
+    }
+    Ok(())
+}
+
 /// The preview of the item `after` puts back: of the text it writes, else the one the library
 /// has, unless the item goes from sensitive (which keeps none) to not sensitive.
 fn preview_after(b: &Batch<'_>, after: &Snap) -> snipdeck_store::Result<String> {
@@ -495,9 +498,8 @@ fn preview_after(b: &Batch<'_>, after: &Snap) -> snipdeck_store::Result<String> 
     }
     Ok(match crate::usecase::item_text(b, item.id) {
         Ok(Some(text)) => Item::preview_of(&text, false),
-        Ok(None) => String::new(),
         Err(crate::usecase::UseError::Store(e)) => return Err(e),
-        Err(_) => String::new(),
+        Ok(None) | Err(_) => String::new(),
     })
 }
 
