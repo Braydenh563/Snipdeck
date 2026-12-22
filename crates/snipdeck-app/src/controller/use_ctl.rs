@@ -49,13 +49,22 @@ pub(super) struct Erasing<'a> {
 }
 
 /// A plain use that came while a paste was still restoring the clipboard; the tick that ends that
-/// paste runs it (see [`Controller::paste_tick`]).
+/// paste runs it (see [`Controller::paste_tick`]). Or a use that found its item locked; the unlock
+/// it asked for runs it.
+#[derive(Debug)]
 pub(super) struct QueuedUse {
     item: ItemId,
     mode: UseMode,
     transform: Option<Transform>,
     /// The Target when the user asked for it: the use goes there or nowhere.
     target: Option<Target>,
+}
+
+impl QueuedUse {
+    /// Whether it was to go into another app.
+    pub(super) fn pastes(&self) -> bool {
+        self.mode != UseMode::Copy && self.target.is_some()
+    }
 }
 
 /// The decrypted files of one use of a sensitive Files item.
@@ -1338,13 +1347,17 @@ where
         }
     }
 
-    /// Runs the use that waited for the paste that just ended, into the Target it was asked for
-    /// over. When another window has come to the front since, the user is told and nothing else
-    /// happens: they have moved on, and neither window may be typed into or taken away from them.
+    /// Runs the use that waited for the paste that just ended.
     fn start_queued_use(&mut self) {
-        let Some(queued) = self.next_use.take() else {
-            return;
-        };
+        if let Some(queued) = self.next_use.take() {
+            self.run_queued(queued);
+        }
+    }
+
+    /// Runs a use that had to wait, into the Target it was asked for over. When another window has
+    /// come to the front since, the user is told and nothing else happens: they have moved on, and
+    /// neither window may be typed into or taken away from them.
+    pub(super) fn run_queued(&mut self, queued: QueuedUse) {
         // Deleted, or from a library since left, while it waited: nothing to paste.
         if self.item_is_gone(queued.item) {
             return;
@@ -1369,6 +1382,10 @@ where
             self.target_held = true;
             let result = self.run_use(queued.item, queued.mode, BTreeMap::new(), queued.transform);
             crate::trace!("queued use of {:?} -> {result:?}", queued.item);
+            if result == UseResult::NeedsAnswers {
+                // The form pastes into the Target held now.
+                return;
+            }
         }
         // The Picker may have opened meanwhile, over another Target.
         self.model.set_target(now);
@@ -1784,7 +1801,18 @@ where
                 }
             }
             error => {
-                self.show_toast(toast::after_error(&error));
+                let toast = toast::after_error(&error);
+                let locked = toast.message == ToastMessage::Locked;
+                self.show_toast(toast);
+                // A typed trigger is not kept: the user has typed on by then. Nor are answers.
+                if locked && erase.is_none() && request.answers.is_empty() {
+                    self.finish_after_unlock(QueuedUse {
+                        item,
+                        mode,
+                        transform,
+                        target: self.model.target().cloned(),
+                    });
+                }
                 UseResult::Failed
             }
         }
