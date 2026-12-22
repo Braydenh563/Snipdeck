@@ -373,7 +373,7 @@ msgid "Another item already uses this trigger."
 msgstr "Ein anderer Textbaustein verwendet dieses Kürzel bereits."
 
 msgid "Another job on your library is still running. Try again when it has finished."
-msgstr "in anderer Vorgang an deiner Bibliothek läuft noch. Versuche es erneut, wenn er beendet ist."
+msgstr "Ein anderer Vorgang an deiner Bibliothek läuft noch. Versuche es erneut, wenn er beendet ist."
 
 msgid "Another list on this board already has this name."
 msgstr "Eine andere Liste dieses Boards hat schon diesen Namen."
@@ -5456,7 +5456,7 @@ msgid "Your first item"
 msgstr "Dein erster Textbaustein"
 
 msgid "Your library couldn’t be encrypted again, so nothing was changed. If this keeps failing, clear Recent and try again."
-msgstr "eine Bibliothek konnte nicht neu verschlüsselt werden, daher wurde nichts geändert. Wenn das immer wieder scheitert, leere „Zuletzt verwendet“ und versuche es erneut."
+msgstr "Deine Bibliothek konnte nicht neu verschlüsselt werden, daher wurde nichts geändert. Wenn das immer wieder scheitert, leere „Zuletzt verwendet“ und versuche es erneut."
 
 msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. Settings > Backups and your data > Restore brings back a backup."
 msgstr "Deine Bibliothek konnte nicht geöffnet werden und wurde nach {} in deinem Snipdeck-Datenordner verschoben. Einstellungen > Sicherungen und deine Daten > Wiederherstellen holt eine Sicherung zurück."

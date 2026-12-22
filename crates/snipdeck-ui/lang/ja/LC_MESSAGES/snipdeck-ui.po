@@ -372,7 +372,7 @@ msgid "Another item already uses this trigger."
 msgstr "このトリガーは別のスニペットですでに使われています。"
 
 msgid "Another job on your library is still running. Try again when it has finished."
-msgstr "イブラリの別の処理がまだ実行中です。完了してからもう一度お試しください。"
+msgstr "ライブラリの別の処理がまだ実行中です。完了してからもう一度お試しください。"
 
 msgid "Another list on this board already has this name."
 msgstr "このボードの別のリストがすでにこの名前を使っています。"
@@ -5417,7 +5417,7 @@ msgid "Your first item"
 msgstr "最初のスニペット"
 
 msgid "Your library couldn’t be encrypted again, so nothing was changed. If this keeps failing, clear Recent and try again."
-msgstr "イブラリを再暗号化できなかったため、何も変更されていません。失敗が繰り返される場合は、「最近」を消去してからもう一度お試しください。"
+msgstr "ライブラリを再暗号化できなかったため、何も変更されていません。失敗が繰り返される場合は、「最近」を消去してからもう一度お試しください。"
 
 msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. Settings > Backups and your data > Restore brings back a backup."
 msgstr "ライブラリを開けなかったため、Snipdeck のデータフォルダー内の {} に移動しました。設定 > バックアップとデータ > 復元 でバックアップを戻せます。"
