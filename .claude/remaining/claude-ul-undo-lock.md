@@ -9,13 +9,14 @@
   compiled yet.
 
 ## Next
-- When `claude/p4-followup` reaches the base: check `depends` against MoveRun and Reparent, which name
-  no items now, and that `Rejoin` never makes a group.
-- PR 1: full suite, clippy, doc, deny, gate; open it once #256 has merged.
-- PR 2: merge PR 1, compile, run, check each test fails on the old code.
-
-## Blocked
-- No PR before #256 (`claude/p4-store-undo`) merges; merge that branch in when it moves.
+- PR 1 (#270) is on its last design round (the hub's option A). In: the store checks a list before an
+  Undo commits (`require_sound`), hidden parts go back with the group (`HiddenParts`), a sensitive
+  edit drops the older steps that lay out its row. If the fresh review finds a high, or a medium
+  worse than the base: option B (the base's behaviour for moved groups; the rework on its own branch).
+- Then: clippy, doc, deny, integration tests, 1000 seeds, `gate.sh --full`, PR body.
+- After #262, #261 and #266 merge and the hub says so: merge the base, run the seeds again, tell the
+  hub "clear to merge" with the sha.
+- PR 2: merge PR 1 in, compile, run, check each test fails on the old code.
 
 ## Batch 2 addition (from the hub, 2026-12-22 08:28 UTC)
 
