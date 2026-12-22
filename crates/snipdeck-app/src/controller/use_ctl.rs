@@ -94,6 +94,7 @@ where
     /// the window it came from.
     pub fn open_picker(&mut self) {
         self.picker_revealed = None;
+        self.remember_fill();
         if self.fill.take().is_some() {
             // The Picker replaces an open form; say so rather than drop it silently.
             self.show_toast(neutral(ToastMessage::FormClosed));
@@ -373,6 +374,9 @@ where
         let locale = usecase::template_locale(&self.settings.language);
         // A form this one takes the place of.
         self.remember_fill();
+        // A template marked sensitive since its form was filled, or erased, leaves nothing to offer.
+        self.last_answers
+            .retain(|id| self.store.item(id).is_ok_and(|i| !i.sensitive));
         self.fill_erase = None;
         self.fill_seq += 1;
         self.fill = Some(
@@ -432,13 +436,14 @@ where
     }
 
     /// "Use last answers" in the fill form. Returns the field to go to next: the first that still
-    /// stops the form, else the last one.
+    /// stops the form, else the last one that is on.
     pub fn fill_use_last(&mut self) -> Option<usize> {
         let fill = self.fill.as_mut()?;
         fill.use_last();
         let next = fill
             .first_missing()
-            .map_or_else(|| fill.fields().len().saturating_sub(1), |(i, _)| i);
+            .map(|(i, _)| i)
+            .or_else(|| fill.fields().iter().rposition(|f| f.enabled))?;
         self.note_activity();
         Some(next)
     }

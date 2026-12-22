@@ -4,17 +4,22 @@
 
 use std::collections::VecDeque;
 
-use snipdeck_core::template::{TOGGLE_ON, parse_number, parse_pick_date};
+use snipdeck_core::{
+    ItemId,
+    template::{TOGGLE_ON, parse_number, parse_pick_date, prompt_key},
+};
 
 use crate::fill::{Field, FieldKind, FillModel};
 
 /// How many forms are remembered.
 const MAX_FORMS: usize = 10;
 
-/// One answer of a form.
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// How many characters of one value the offer shows, so that a long one does not hide the others.
+const MAX_SHOWN: usize = 24;
+
+/// One answer of a form. No `Debug`: what was typed must not reach a log.
 struct Answer {
-    /// The prompt's name, folded: names are compared without regard to case.
+    /// The prompt's name as templates compare them ([`prompt_key`]).
     name: String,
     kind: FieldKind,
     /// What was typed or chosen; a day as `YYYY-MM-DD`.
@@ -23,15 +28,17 @@ struct Answer {
 
 /// The answers of the last few forms, the latest first. Each form stays whole: the name of one and
 /// the order number of another never meet in one offer.
-#[derive(Debug, Default)]
+#[derive(Default)]
 pub struct LastAnswers {
-    forms: VecDeque<Vec<Answer>>,
+    /// Each form's template and answers.
+    forms: VecDeque<(ItemId, Vec<Answer>)>,
 }
 
 impl LastAnswers {
-    /// Remembers what `form` holds, unless nothing in it was changed from how it opened.
+    /// Remembers what `form` holds, unless nothing in it was changed from how it opened or it was open
+    /// across a lock.
     pub fn remember(&mut self, form: &FillModel) {
-        if !form.is_changed() {
+        if !form.is_changed() || form.was_locked() {
             return;
         }
         let answers: Vec<Answer> = form
@@ -43,7 +50,7 @@ impl LastAnswers {
         if answers.is_empty() {
             return;
         }
-        self.forms.push_front(answers);
+        self.forms.push_front((form.item(), answers));
         self.forms.truncate(MAX_FORMS);
     }
 
@@ -52,20 +59,34 @@ impl LastAnswers {
         self.forms.clear();
     }
 
-    /// What the latest form that can add something to `form` would put in each of its fields.
+    /// Keeps only the forms whose template passes `keep` (one marked sensitive since is dropped).
+    pub fn retain(&mut self, mut keep: impl FnMut(ItemId) -> bool) {
+        self.forms.retain(|(item, _)| keep(*item));
+    }
+
+    /// What the latest form that can add something to `form` would put in each of its fields. A field that
+    /// would still be switched off (inside an unticked section) counts for nothing.
     #[must_use]
     pub fn offer(&self, form: &FillModel) -> Vec<Option<String>> {
         self.forms
             .iter()
-            .map(|answers| {
-                form.fields()
+            .map(|(_, answers)| {
+                let mut offer: Vec<Option<String>> = form
+                    .fields()
                     .iter()
                     .map(|field| {
-                        let name = field.label.to_lowercase();
+                        let name = prompt_key(&field.label);
                         let answer = answers.iter().find(|a| a.name == name)?;
                         value_for(field, answer, form).filter(|v| *v != field.value)
                     })
-                    .collect::<Vec<_>>()
+                    .collect();
+                let filled = form.filled_with(&offer);
+                for (value, field) in offer.iter_mut().zip(filled.fields()) {
+                    if !field.enabled {
+                        *value = None;
+                    }
+                }
+                offer
             })
             .find(|offer| offer.iter().any(Option::is_some))
             .unwrap_or_default()
@@ -82,7 +103,7 @@ fn answer_of(field: &Field, form: &FillModel) -> Option<Answer> {
         }
     };
     Some(Answer {
-        name: field.label.to_lowercase(),
+        name: prompt_key(&field.label),
         kind: field.kind,
         value,
     })
@@ -97,22 +118,34 @@ fn value_for(field: &Field, answer: &Answer, form: &FillModel) -> Option<String>
         FieldKind::Date => {
             let order = form.locale().date;
             let day = parse_pick_date(value.trim(), order)?;
-            Some(order.write(day.year(), day.month(), day.day()))
+            let written = order.write(day.year(), day.month(), day.day());
+            // A two-digit year can read back as another century.
+            Some(match parse_pick_date(&written, order) {
+                Some(read) if read == day => written,
+                _ => day.to_string(),
+            })
         }
         FieldKind::Choice => field.options.contains(value).then(|| value.clone()),
         FieldKind::Number => parse_number(value).map(|_| value.clone()),
-        FieldKind::Text => (!value.contains('\n')).then(|| value.clone()),
+        FieldKind::Text => (!value.contains(['\n', '\r'])).then(|| value.clone()),
         FieldKind::Multiline => Some(value.clone()),
     }
 }
 
-/// How `field` reads in the offer: its value, or the name of a box that is ticked.
+/// How `field` reads in the offer: its name and value, or the name of a box that is ticked.
 pub(crate) fn words_of(field: &Field) -> Option<String> {
     if field.kind == FieldKind::Toggle {
         return (field.value == TOGGLE_ON).then(|| field.label.clone());
     }
     let line = field.value.split_whitespace().collect::<Vec<_>>().join(" ");
-    (!line.is_empty()).then_some(line)
+    if line.is_empty() {
+        return None;
+    }
+    let mut shown: String = line.chars().take(MAX_SHOWN).collect();
+    if shown.len() < line.len() {
+        shown = format!("{}…", shown.trim_end());
+    }
+    Some(format!("{}: {shown}", field.label))
 }
 
 #[cfg(test)]
@@ -156,12 +189,16 @@ mod tests {
     fn the_same_names_in_another_template_get_the_last_answers() {
         let last = after(&[("{field:Name} {field:Order}", &["Ana", "5120"])]);
         let mut form = form_in("{field:order}, {field:City}, {field:NAME}", "en").with_last(&last);
-        assert_eq!(form.last_words(), ["5120", "Ana"]);
+        assert_eq!(form.last_words(), ["order: 5120", "NAME: Ana"]);
         assert!(form.can_use_last());
         form.use_last();
         assert_eq!(values(&form), ["5120", "", "Ana"]);
         assert!(!form.can_use_last(), "nothing is left to fill");
-        assert_eq!(form.last_words(), ["5120", "Ana"], "the words stay");
+        assert_eq!(
+            form.last_words(),
+            ["order: 5120", "NAME: Ana"],
+            "the words stay"
+        );
     }
 
     #[test]
@@ -179,7 +216,7 @@ mod tests {
     fn an_older_form_is_offered_when_the_latest_has_none_of_the_names() {
         let last = after(&[("{field:Name}", &["Ana"]), ("{field:Room}", &["4"])]);
         let form = form_in("{field:Name}", "en").with_last(&last);
-        assert_eq!(form.last_words(), ["Ana"]);
+        assert_eq!(form.last_words(), ["Name: Ana"]);
     }
 
     #[test]
@@ -218,7 +255,7 @@ mod tests {
         let src = "{choice:Size|S|M}{optional:Gift}{field:Card}{/optional}";
         let last = after(&[(src, &["M", TOGGLE_ON, "Enjoy"])]);
         let mut form = form_in(src, "en").with_last(&last);
-        assert_eq!(form.last_words(), ["M", "Gift", "Enjoy"]);
+        assert_eq!(form.last_words(), ["Size: M", "Gift", "Card: Enjoy"]);
         form.use_last();
         assert_eq!(values(&form), ["M", TOGGLE_ON, "Enjoy"]);
         assert_eq!(form.fields()[0].choice_index, 1);
@@ -253,9 +290,61 @@ mod tests {
                 .last_words()
                 .to_vec()
         };
-        assert_eq!(offered(&last), ["Ana"]);
+        assert_eq!(offered(&last), ["Name: Ana"]);
         last.forget();
         assert!(offered(&last).is_empty());
+    }
+
+    #[test]
+    fn an_answer_for_a_field_that_stays_off_neither_hides_an_older_form_nor_keeps_the_button_on() {
+        let src = "{field:Name}{optional:Gift}{field:Card}{/optional}";
+        let last = after(&[("{field:Name}", &["Ana"]), ("{field:Card}", &["Enjoy"])]);
+        let mut form = form_in(src, "en").with_last(&last);
+        assert_eq!(form.last_words(), ["Name: Ana"]);
+        form.set_value(0, "Ben");
+        assert!(!form.can_use_last());
+    }
+
+    #[test]
+    fn names_match_the_way_templates_match_them() {
+        let last = after(&[("{field:STRASSE}", &["Am Markt 1"])]);
+        let form = form_in("{field:Straße}", "en").with_last(&last);
+        assert_eq!(form.last_words(), ["Straße: Am Markt 1"]);
+    }
+
+    #[test]
+    fn a_day_keeps_its_century_and_a_lone_return_is_no_single_line() {
+        let last = after(&[("{pickdate:Day}{multiline:Note}", &["1985-03-04", "a\rb"])]);
+        for tag in [
+            "en", "en-US", "en-GB", "de", "fr", "es", "pt-BR", "ja", "zh-Hans",
+        ] {
+            let mut form = form_in("{pickdate:Day}{field:Note}", tag).with_last(&last);
+            form.use_last();
+            assert_eq!(form.date_parts(0), Some((1985, 3, 4)), "{tag}");
+            assert_eq!(values(&form)[1], "", "{tag}");
+        }
+    }
+
+    #[test]
+    fn a_long_value_is_shown_short_and_filled_whole() {
+        let long = "Alexandria Penelope Worthington-Featherstonehaugh";
+        let last = after(&[("{field:Name} {field:Order}", &[long, "5120"])]);
+        let mut form = form_in("{field:Name} {field:Order}", "en").with_last(&last);
+        assert_eq!(
+            form.last_words(),
+            ["Name: Alexandria Penelope Wort…", "Order: 5120"]
+        );
+        form.use_last();
+        assert_eq!(values(&form)[0], long);
+    }
+
+    #[test]
+    fn a_form_open_across_a_lock_is_not_remembered() {
+        let mut last = LastAnswers::default();
+        let mut form = filled("{field:Name}", &["Ana"]);
+        form.forget_last();
+        last.remember(&form);
+        assert!(last.forms.is_empty());
     }
 
     #[test]

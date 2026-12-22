@@ -119,8 +119,9 @@ question has a default: the defaults are already filled in.
 
 **Use last answers** appears at the top of the form when an earlier form asked for some of the same names, such as a name
 and an order number you just typed in another template. It shows those answers. Press it and they go into the boxes you have not
-changed. If you switch to another app and the form closes, what you had typed is offered the same way next time. Snipdeck
-keeps the last 10 forms in memory only. It forgets them when it locks or quits, and never keeps those of a sensitive template.
+changed. If you switch to another app, or open the Picker or another form, what you had typed is offered the same way next
+time. `Esc` gives it up. Snipdeck keeps the last 10 forms in memory only. It forgets them when it quits or, with a master
+password, locks, and never keeps those of a sensitive template.
 
 ### Sensitive items
 

@@ -265,6 +265,8 @@ export component TemplateFillWindow inherits Window {
                             size: ButtonSize.sm;
                             enabled: root.last-usable;
                             a11y-label: @tr("Use last answers: {}", root.last-answers);
+                            tooltip: @tr("From an earlier form. Fills only the boxes you have not changed.");
+                            disabled-reason: @tr("Nothing left to fill");
                             clicked => { root.last-requested(); }
                         }
                         Text {
@@ -274,6 +276,9 @@ export component TemplateFillWindow inherits Window {
                             font-size: Type.sm;
                             color: Theme.text-secondary;
                             vertical-alignment: center;
+                            wrap: word-wrap;
+                            // Two lines at most, then cut with "…".
+                            max-height: 2 * Type.line-sm + 2px;
                             overflow: elide;
                             accessible-role: AccessibleRole.none;
                         }

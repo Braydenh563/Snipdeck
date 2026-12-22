@@ -1716,6 +1716,9 @@ msgstr "書式付き（アプリのフォントを維持）：Word、OneNote、O
 msgid "Fraktur"
 msgstr "フラクトゥール"
 
+msgid "From an earlier form. Fills only the boxes you have not changed."
+msgstr "以前のフォームの内容です。変更していない欄だけに入力します。"
+
 msgid "From another library"
 msgstr "別のライブラリから"
 
@@ -2807,6 +2810,9 @@ msgstr "このラベルのものはありません"
 msgid "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} day, whichever comes first. Passwords from password managers and sensitive items are never kept."
 msgid_plural "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and sensitive items are never kept."
 msgstr[0] "「はい」を選ぶまで何も保存されず、設定でいつでも変更できます。「最近」は、コピーしたテキストを、直近 {} 件または {} 日間のどちらか先に達した分だけ、このコンピューターにのみ保存します。パスワード管理ツールからのパスワードや機密スニペットは保存されません。"
+
+msgid "Nothing left to fill"
+msgstr "入力する欄はもうありません"
 
 msgid "Nothing matches the filter"
 msgstr "絞り込みに一致するものはありません"

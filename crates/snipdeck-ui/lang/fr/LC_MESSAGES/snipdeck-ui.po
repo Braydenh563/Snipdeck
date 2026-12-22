@@ -1721,6 +1721,9 @@ msgstr "Mis en forme (garde la police de l’appli) : vraie mise en forme pour W
 msgid "Fraktur"
 msgstr "Gothique"
 
+msgid "From an earlier form. Fills only the boxes you have not changed."
+msgstr "D’un formulaire précédent. Remplit seulement les champs que vous n’avez pas modifiés."
+
 msgid "From another library"
 msgstr "D'une autre bibliothèque"
 
@@ -2824,6 +2827,9 @@ msgid "Nothing is kept unless you say Yes, and you can change this any time in S
 msgid_plural "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and sensitive items are never kept."
 msgstr[0] "Rien n’est conservé tant que vous ne répondez pas Oui, et vous pouvez le modifier à tout moment dans les Paramètres. Récent conserve le texte que vous copiez, uniquement sur cet ordinateur, pour les {} dernières copies ou {} jour, selon la première limite atteinte. Les mots de passe des gestionnaires de mots de passe et les extraits Sensibles ne sont jamais conservés."
 msgstr[1] "Rien n’est conservé tant que vous ne répondez pas Oui, et vous pouvez le modifier à tout moment dans les Paramètres. Récent conserve le texte que vous copiez, uniquement sur cet ordinateur, pour les {} dernières copies ou les {} derniers jours, selon la première limite atteinte. Les mots de passe des gestionnaires de mots de passe et les extraits Sensibles ne sont jamais conservés."
+
+msgid "Nothing left to fill"
+msgstr "Plus rien à remplir"
 
 msgid "Nothing matches the filter"
 msgstr "Rien ne correspond au filtre"

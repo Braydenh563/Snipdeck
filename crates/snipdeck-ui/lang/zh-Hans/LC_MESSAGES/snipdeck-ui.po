@@ -1716,6 +1716,9 @@ msgstr "带格式（保留应用的字体）：在 Word、OneNote 和 Outlook �
 msgid "Fraktur"
 msgstr "哥特体"
 
+msgid "From an earlier form. Fills only the boxes you have not changed."
+msgstr "来自之前的表单。只填写你没有改动过的框。"
+
 msgid "From another library"
 msgstr "来自其他资料库"
 
@@ -2807,6 +2810,9 @@ msgstr "没有项目带此标签"
 msgid "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} day, whichever comes first. Passwords from password managers and sensitive items are never kept."
 msgid_plural "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and sensitive items are never kept."
 msgstr[0] "除非你选择“是”，否则不会保存任何内容，你也可以随时在设置中更改。“最近”只在此电脑上保存你复制的文本，保留最近 {} 次复制或 {} 天，以先到者为准。密码管理器中的密码和敏感片段绝不会保存。"
+
+msgid "Nothing left to fill"
+msgstr "没有可填写的内容了"
 
 msgid "Nothing matches the filter"
 msgstr "没有与筛选条件匹配的内容"

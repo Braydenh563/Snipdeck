@@ -132,7 +132,8 @@ export component Button inherits Rectangle {
         y: -4px;
         width: parent.width + 8px;
         height: parent.height + 8px;
-        border-width: scope.has-focus ? 2px : 0px;
+        // A button that a press switches off keeps the scope's focus for a moment: no ring on a control that is off.
+        border-width: scope.has-focus && root.enabled ? 2px : 0px;
         border-color: Theme.focus-ring;
         border-radius: Radius.md + 2px;
         background: transparent;

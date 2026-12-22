@@ -1721,6 +1721,9 @@ msgstr "Formatiert (behält die Schrift der App): echte Formatierung für Word, 
 msgid "Fraktur"
 msgstr "Frakturschrift"
 
+msgid "From an earlier form. Fills only the boxes you have not changed."
+msgstr "Aus einem früheren Formular. Füllt nur die Felder, die du nicht geändert hast."
+
 msgid "From another library"
 msgstr "Aus einer anderen Bibliothek"
 
@@ -2824,6 +2827,9 @@ msgid "Nothing is kept unless you say Yes, and you can change this any time in S
 msgid_plural "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and sensitive items are never kept."
 msgstr[0] "Ohne dein Ja wird nichts gespeichert, und du kannst das jederzeit in den Einstellungen ändern. „Zuletzt verwendet“ speichert den Text, den du kopierst, nur auf diesem Computer, für die letzten {} Kopien oder {} Tag, je nachdem, was zuerst eintritt. Passwörter aus Passwortmanagern und vertrauliche Textbausteine werden nie gespeichert."
 msgstr[1] "Ohne dein Ja wird nichts gespeichert, und du kannst das jederzeit in den Einstellungen ändern. „Zuletzt verwendet“ speichert den Text, den du kopierst, nur auf diesem Computer, für die letzten {} Kopien oder {} Tage, je nachdem, was zuerst eintritt. Passwörter aus Passwortmanagern und vertrauliche Textbausteine werden nie gespeichert."
+
+msgid "Nothing left to fill"
+msgstr "Nichts mehr auszufüllen"
 
 msgid "Nothing matches the filter"
 msgstr "Nichts passt zum Filter"

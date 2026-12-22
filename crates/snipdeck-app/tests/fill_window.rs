@@ -623,14 +623,14 @@ fn the_next_form_takes_the_last_answers_with_one_press() {
         press(form.window(), &key(Key::Return));
 
         let (_, form) = r.open_form(true);
-        assert_eq!(form.get_last_answers(), "Alice · 1042");
+        assert_eq!(form.get_last_answers(), "Name: Alice · Number: 1042");
         assert!(
             form.get_fields().iter().all(|f| f.value.is_empty()),
             "offered, not filled in"
         );
         let row = element(
             &form,
-            "Use last answers: Alice · 1042",
+            "Use last answers: Name: Alice · Number: 1042",
             AccessibleRole::Button,
         );
         row.invoke_accessible_default_action();
@@ -647,5 +647,29 @@ fn the_next_form_takes_the_last_answers_with_one_press() {
         press(form.window(), &key(Key::Return));
         assert!(!form.window().is_visible());
         assert_eq!(r.ctl.borrow().services().clipboard.log.len(), 2);
+    });
+}
+
+/// A box typed in and emptied again counts as untouched: the answer goes in, and the box must show it.
+#[test]
+fn a_box_emptied_again_shows_the_last_answer_that_went_into_it() {
+    on_ui_thread(|| {
+        let r = rig();
+        let (_, form) = r.open_form(true);
+        type_text(form.window(), "Alice");
+        press(form.window(), &key(Key::Return));
+        type_text(form.window(), "1042");
+        press(form.window(), &key(Key::Return));
+
+        let (_, form) = r.open_form(true);
+        type_text(form.window(), "x");
+        press(form.window(), &key(Key::Backspace));
+        let shown = |name| element(&form, name, AccessibleRole::TextInput).accessible_value();
+        assert_eq!(shown("Name").as_deref(), Some(""));
+        form.invoke_last_requested();
+        slint::platform::update_timers_and_animations();
+        assert_eq!(shown("Name").as_deref(), Some("Alice"));
+        assert_eq!(shown("Number").as_deref(), Some("1042"));
+        assert!(form.get_preview().contains("Hi Alice"));
     });
 }

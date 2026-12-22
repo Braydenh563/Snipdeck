@@ -80,6 +80,8 @@ pub struct FillModel {
     /// What "Use last answers" puts in each field (empty: nothing to offer), and how it reads.
     last: Vec<Option<String>>,
     last_words: Vec<String>,
+    /// The library locked while the form was open: its answers are not remembered.
+    was_locked: bool,
 }
 
 impl FillModel {
@@ -98,6 +100,7 @@ impl FillModel {
             opened: fields.iter().map(|f| f.value.clone()).collect(),
             last: Vec::new(),
             last_words: Vec::new(),
+            was_locked: false,
             item,
             mode,
             title,
@@ -132,8 +135,7 @@ impl FillModel {
     #[must_use]
     pub fn with_last(mut self, last: &LastAnswers) -> Self {
         self.last = last.offer(&self);
-        let mut filled = self.clone();
-        filled.use_last();
+        let filled = self.filled_with(&self.last);
         self.last_words = filled
             .fields
             .iter()
@@ -145,6 +147,15 @@ impl FillModel {
             self.last.clear();
         }
         self
+    }
+
+    /// This form with `offer` in the fields the user has not touched.
+    #[must_use]
+    pub(crate) fn filled_with(&self, offer: &[Option<String>]) -> Self {
+        let mut filled = self.clone();
+        filled.last = offer.to_vec();
+        filled.use_last();
+        filled
     }
 
     /// The answers "Use last answers" offers, in field order, as they were when the form opened;
@@ -169,8 +180,9 @@ impl FillModel {
         }
     }
 
-    /// Takes the offer away (the lock forgets the answers).
+    /// The library locked: takes the offer away, and this form's own answers are not remembered.
     pub fn forget_last(&mut self) {
+        self.was_locked = true;
         self.last.clear();
         self.last_words.clear();
     }
@@ -179,6 +191,12 @@ impl FillModel {
     fn last_for(&self, index: usize) -> Option<&str> {
         let offered = self.last.get(index)?.as_deref()?;
         (self.fields.get(index)?.value == *self.opened.get(index)?).then_some(offered)
+    }
+
+    /// Whether the library locked while the form was open.
+    #[must_use]
+    pub fn was_locked(&self) -> bool {
+        self.was_locked
     }
 
     /// Whether any field differs from how the form opened.

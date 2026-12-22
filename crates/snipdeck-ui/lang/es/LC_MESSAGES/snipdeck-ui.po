@@ -1721,6 +1721,9 @@ msgstr "Con formato (conserva la fuente de la app): formato real para Word, OneN
 msgid "Fraktur"
 msgstr "Gótica"
 
+msgid "From an earlier form. Fills only the boxes you have not changed."
+msgstr "De un formulario anterior. Solo rellena las casillas que no has cambiado."
+
 msgid "From another library"
 msgstr "De otra biblioteca"
 
@@ -2824,6 +2827,9 @@ msgid "Nothing is kept unless you say Yes, and you can change this any time in S
 msgid_plural "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and sensitive items are never kept."
 msgstr[0] "No se guarda nada si no dices que Sí, y puedes cambiarlo cuando quieras en Configuración. Reciente guarda el texto que copias, solo en este equipo, de las últimas {} copias o {} día, lo que ocurra primero. Las contraseñas de los gestores de contraseñas y los fragmentos Sensibles nunca se guardan."
 msgstr[1] "No se guarda nada si no dices que Sí, y puedes cambiarlo cuando quieras en Configuración. Reciente guarda el texto que copias, solo en este equipo, de las últimas {} copias o {} días, lo que ocurra primero. Las contraseñas de los gestores de contraseñas y los fragmentos Sensibles nunca se guardan."
+
+msgid "Nothing left to fill"
+msgstr "No queda nada por rellenar"
 
 msgid "Nothing matches the filter"
 msgstr "Nada coincide con el filtro"
