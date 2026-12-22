@@ -13,10 +13,10 @@ Snapshot 2375fcc, branch claude/audit-7-b.
 - Should: every marked item moves, in order, as one history step, as a drop on an item row, a list, a tag or Trash already does (`panel_drop_row` says so in its doc).
 - Why no test: `tests/main_groups.rs` drags single rows only.
 - Smallest fix: in both paths take `dragged_items(from)` (Main) / `drag_targets(from)` (Panel) and join or place each inside one `atomically`, one `record_step`.
-- Failing tests: patches/b-flows-F1.patch (two tests; applies cleanly, **not run**: see below).
-- Effort: S. Proof: read.
+- Failing tests: patches/b-flows-F1.patch (two tests, both run, both fail: the header drop joins 3 of 4; Alt+Up puts one marked row inside the folded group).
+- Effort: S. Proof: run.
 
-Ran: nothing to completion. Three attempts to build the `snipdeck-app` tests ended with rustc for `snipdeck-ui` killed for memory (about 13.8 GB resident, more than the container allows) even with one job, so the tests were never compiled.
+Ran: F1's two tests, later, after swap was added to the container (the first three builds of `snipdeck-ui` were killed for memory).
 
 ## Checked, nothing found (by reading)
 
