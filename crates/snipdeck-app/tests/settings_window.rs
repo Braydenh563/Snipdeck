@@ -685,15 +685,15 @@ fn the_date_format_rows_set_the_setting_and_show_each_choice_written_out() {
         for kind in 0..3 {
             assert_eq!(r.ui.get_moment_index().row_data(kind), Some(0));
         }
-        // The previews come from the fixed clock (2026-10-17 10:30 UTC; the day may differ by zone).
-        assert!(preview(0, 1).starts_with("2026-10-"), "{}", preview(0, 1));
+        // The previews show one fixed sample (31 January 2026), so day first and month first differ on any day.
+        assert!(preview(0, 1) == "2026-01-31", "{}", preview(0, 1));
         assert_eq!(preview(1, 1).len(), 5, "ISO time is HH:MM");
         assert!(
-            preview(0, 4).ends_with(" October 2026"),
+            preview(0, 4).ends_with(" January 2026"),
             "{}",
             preview(0, 4)
         );
-        assert!(preview(2, 1).starts_with("2026-10-"), "{}", preview(2, 1));
+        assert!(preview(2, 1).starts_with("2026-01-31"), "{}", preview(2, 1));
         // Choosing a row stores it and the page shows it.
         r.ui.invoke_moment_chosen(0, 1);
         assert_eq!(
