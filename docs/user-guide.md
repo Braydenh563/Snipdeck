@@ -75,7 +75,7 @@ that setting). A copy (`Shift+Enter`, or no target window) keeps the formatting 
 A template is an item whose text has placeholders. Snipdeck fills them in when you use the item. In the
 editor, the **Placeholders** list inserts one for you.
 
-To turn something you have already written into a blank, select it and choose a placeholder. For `{field:…}` and `{number:…}` the selected words are replaced and the name is selected, so you can type what the fill form should call it. `{choice:…}` keeps them as the first option, `{multiline:…}` as the default, and `{optional:…}` wraps them. `Ctrl+Z` right after takes it back.
+To turn something you have already written into a blank, select it and choose a placeholder. For `{field:…}` and `{number:…}` the selected words are replaced and the name is selected, so you can type what the fill form should call it. `{choice:…}` keeps them as the first option, `{multiline:…}` as the default, and `{optional:…}` wraps them. Where a placeholder cannot take the words (a paragraph for a one-line blank, or a sum or value of another blank), it goes in after them. `Ctrl+Z` right after takes it back.
 
 | Placeholder | What you get |
 |---|---|

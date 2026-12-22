@@ -966,9 +966,13 @@ export component ItemEditor inherits Window {
     property <int> armed-from: -1;
     property <int> armed-to: -1;
     property <bool> find-armed: root.find-open && root.armed-to > root.armed-from && min(content-field.anchor, content-field.caret) == root.armed-from && max(content-field.anchor, content-field.caret) == root.armed-to;
-    public function place-selection(anchor: int, caret: int) {
+    public function select-content(anchor: int, caret: int) {
         content-field.focus();
         content-field.set-selection(anchor, caret);
+    }
+    public function drop-selection() { content-field.set-selection(content-field.caret, content-field.caret); }
+    public function place-selection(anchor: int, caret: int) {
+        root.select-content(anchor, caret);
         root.armed-from = min(anchor, caret);
         root.armed-to = max(anchor, caret);
     }
@@ -1363,6 +1367,8 @@ export component ItemEditor inherits Window {
                                 single-line: root.kind-index == 2;
                                 // The way out of the Tab trap is also in the field's accessible description (blind 4, M8).
                                 description: (root.kind-index == 1 || root.kind-index == 3) ? @tr("Tab indents. Press Esc, then Tab, to leave the field.") : "";
+                                // Replace acts on the match selected here, from its own button.
+                                keep-selection: true;
                                 min-lines: 6;
                                 max-lines: 14;
                                 monospace: (root.kind-index == 1) != root.mono-flip;

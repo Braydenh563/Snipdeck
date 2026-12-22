@@ -669,6 +669,23 @@ fn a_placeholder_chip_over_selected_words_makes_them_the_blank() {
         // What was selected is selected again: typing replaces it.
         type_text(ed.window(), "Yo");
         assert_eq!(ed.get_content(), "Yo {field:Customer}");
+
+        // The keyboard way to a chip leaves the field, and the selection has to outlast that.
+        ed.invoke_place_selection(0, 2);
+        press(ed.window(), &key(Key::Escape));
+        press(ed.window(), &key(Key::Tab));
+        click(
+            ed.window(),
+            &find(
+                &ed,
+                "Insert {optional:Name}...{/optional}",
+                AccessibleRole::Button,
+            ),
+        );
+        assert_eq!(
+            ed.get_content(),
+            "{optional:Name 2}Yo{/optional} {field:Customer}"
+        );
     });
 }
 

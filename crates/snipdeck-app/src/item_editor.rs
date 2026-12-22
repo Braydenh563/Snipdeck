@@ -353,12 +353,14 @@ pub fn insert_at_caret(content: &str, caret: usize, token: &str) -> (String, usi
     (out, at + token.len())
 }
 
-/// A placeholder chosen while text from `anchor` to `caret` (byte offsets) is selected: the
-/// selection becomes the blank. A named blank gets a name no other one has (in `content` or in
-/// `elsewhere`, the rest of a long text) and that name is selected, so typing renames it; a
-/// paragraph or a first option keeps the words as its default, and an optional section wraps them.
-/// With nothing but spaces selected, the token goes in at the caret. Returns the new text and the
-/// new anchor and caret.
+/// A placeholder chosen while text from `anchor` to `caret` (byte offsets) is selected. Where the
+/// selection can be what the placeholder stands for, it becomes that blank: a paragraph or a first
+/// option keeps the words as its default, and an optional section wraps them. Where it cannot (the
+/// words hold another placeholder, or the placeholder takes none), the token goes in after them and
+/// nothing is lost; no token goes inside another one. A new blank gets a name no other one has (in
+/// `content` or in `elsewhere`, the rest of a long text) and that name is selected, so typing
+/// renames it. An example's token, and any token with nothing but spaces selected, goes in as it
+/// is. Returns the new text and the new anchor and caret; the same three when nothing can be done.
 #[must_use]
 pub fn choose_placeholder(
     content: &str,
@@ -382,39 +384,100 @@ pub fn choose_placeholder(
         return (text, after, after);
     }
     let start = low + picked.len() - picked.trim_start().len();
-    let (before, after) = (&content[..start], &content[start + words.len()..]);
+    let end = start + words.len();
 
-    // The placeholder as it goes in, and the part of it to leave selected.
     let listed = PLACEHOLDER_TOKENS.contains(&token);
     let kind = token[1..].split([':', '}']).next().unwrap_or_default();
-    let named = |base: &str| unused_name(base, &[before, after, elsewhere]);
-    let (put, select) = match kind {
-        "field" | "number" | "pickdate" | "multiline" | "choice" | "optional" if listed => {
-            let name = named(if kind == "pickdate" { "Date" } else { "Name" });
-            let head = format!("{{{kind}:");
-            let put = match kind {
-                "multiline" => format!("{head}{name}|{}}}", escape_arg(words)),
-                "choice" => {
-                    let other = if words == "b" { "a" } else { "b" };
-                    format!("{head}{name}|{}|{other}}}", escape_arg(words))
-                }
-                "optional" => format!("{head}{name}}}{words}{{/optional}}"),
-                _ => format!("{head}{name}}}"),
-            };
-            (put, Some(head.len()..head.len() + name.len()))
+    let blank = listed
+        && matches!(
+            kind,
+            "field" | "number" | "pickdate" | "multiline" | "choice" | "optional"
+        );
+    let before = &content[..start];
+    let in_section = before.matches("{optional:").count() > before.matches("{/optional}").count();
+    let holds_section = words.contains("{optional:") || words.contains("{/optional}");
+    if blank && kind == "optional" && (in_section || holds_section) {
+        return (content.to_owned(), anchor, caret);
+    }
+    let braces = words.contains(['{', '}']);
+    let takes = listed
+        && past_placeholder(content, start) == start
+        && past_placeholder(content, end) == end
+        && match kind {
+            "field" | "number" | "pickdate" | "choice" | "date" | "time" | "datetime" | "uuid"
+            | "clipboard" | "selection" => !braces && !words.contains('\n'),
+            "multiline" => !braces,
+            "optional" => true,
+            _ => false,
+        };
+    let (from, to) = if takes {
+        (start, end)
+    } else {
+        let at = past_placeholder(content, end);
+        (at, at)
+    };
+
+    // The placeholder as it goes in, and the part of it to leave selected.
+    let base = if kind == "pickdate" { "Date" } else { "Name" };
+    let name = unused_name(base, &[content, elsewhere]);
+    let put = match kind {
+        "multiline" if takes => format!("{{{kind}:{name}|{}}}", escape_arg(words)),
+        "choice" if takes => {
+            let other = if words == "b" { "a" } else { "b" };
+            format!("{{{kind}:{name}|{}|{other}}}", escape_arg(words))
         }
-        "value" | "datetime" | "calc" | "snippet" if listed => {
-            let from = token.find(':').map_or(0, |i| i + 1);
-            let to = token[from..].find(['|', '}']).map_or(from, |i| from + i);
-            (token.to_owned(), Some(from..to))
-        }
-        _ => (token.to_owned(), None),
+        "optional" if takes => format!("{{{kind}:{name}}}{words}{{/optional}}"),
+        _ if blank => token.replacen(base, &name, 1),
+        _ => token.to_owned(),
+    };
+    let argument = put.find(':').map_or(0, |i| i + 1);
+    let select = if blank {
+        Some(argument..argument + name.len())
+    } else if listed && matches!(kind, "value" | "datetime" | "calc" | "snippet") {
+        let end = put[argument..]
+            .find(['|', '}'])
+            .map_or(argument, |i| argument + i);
+        Some(argument..end)
+    } else {
+        None
     };
     let (anchor, caret) = match select {
-        Some(r) => (start + r.start, start + r.end),
-        None => (start + put.len(), start + put.len()),
+        Some(r) => (from + r.start, from + r.end),
+        None => (from + put.len(), from + put.len()),
     };
-    (format!("{before}{put}{after}"), anchor, caret)
+    (
+        format!("{}{put}{}", &content[..from], &content[to..]),
+        anchor,
+        caret,
+    )
+}
+
+/// `at`, or the end of the `{...}` placeholder (or the `{{` or `}}`) that `at` is inside.
+fn past_placeholder(content: &str, at: usize) -> usize {
+    let bytes = content.as_bytes();
+    let mut i = 0;
+    while i < at {
+        match bytes[i] {
+            b'{' | b'}' if bytes.get(i + 1) == Some(&bytes[i]) => i += 2,
+            b'{' => {
+                let mut depth = 0_usize;
+                while i < bytes.len() {
+                    match bytes[i] {
+                        b'\\' => i += 1,
+                        b'{' => depth += 1,
+                        b'}' => depth -= 1,
+                        _ => {}
+                    }
+                    i += 1;
+                    if depth == 0 {
+                        break;
+                    }
+                }
+            }
+            _ => i += 1,
+        }
+    }
+    i.clamp(at, bytes.len())
 }
 
 /// `base`, or `base 2`, `base 3`...: the first that no prompt in `texts` already has.
@@ -1175,13 +1238,68 @@ mod tests {
     }
 
     #[test]
-    fn a_selection_is_replaced_by_the_other_placeholders_and_by_examples() {
+    fn a_selection_is_replaced_by_a_placeholder_that_stands_for_it() {
         assert_eq!(choose("on [Friday].", "{date}"), "on {date}^.");
-        assert_eq!(choose("[x]", "{clipboard|upper}"), "{clipboard|upper}^");
         assert_eq!(
             choose("at [noon]", "{datetime:FORMAT}"),
             "at {datetime:[FORMAT]}"
         );
+    }
+
+    #[test]
+    fn a_placeholder_never_goes_inside_another_one() {
+        // The name a chip has just selected, and a second chip pressed.
+        assert_eq!(
+            choose("Hi {field:[Name]}", "{number:Name}"),
+            "Hi {field:Name}{number:[Name 2]}"
+        );
+        assert_eq!(
+            choose("Hi {field:[Name]}", "{date}"),
+            "Hi {field:Name}{date}^"
+        );
+        // A selection that ends inside one.
+        assert_eq!(
+            choose("[say {fie]ld:A}", "{field:Name}"),
+            "say {field:A}{field:[Name]}"
+        );
+    }
+
+    #[test]
+    fn words_a_placeholder_cannot_hold_are_left_where_they_are() {
+        assert_eq!(
+            choose("[Sarah]!", "{value:Name|upper}"),
+            "Sarah{value:[Name]|upper}!"
+        );
+        assert_eq!(
+            choose("[{number:Qty}] x", "{number:Name}"),
+            "{number:Qty}{number:[Name]} x"
+        );
+        assert_eq!(
+            choose("[{{id}}]", "{multiline:Name|default}"),
+            "{{id}}{multiline:[Name]|default}"
+        );
+        assert_eq!(
+            choose("[two\nlines]", "{field:Name}"),
+            "two\nlines{field:[Name]}"
+        );
+        // An example's Insert button.
+        assert_eq!(
+            choose("Dear [Sarah],", "{field:Name|Sam}"),
+            "Dear Sarah{field:Name|Sam}^,"
+        );
+    }
+
+    #[test]
+    fn an_optional_section_is_never_put_in_or_around_another() {
+        let text = "{optional:PS}hello world{/optional}";
+        let inner = text.find("world").expect("in the text");
+        for (from, to) in [(inner, inner + 5), (0, text.len())] {
+            let token = "{optional:Name}...{/optional}";
+            assert_eq!(
+                choose_placeholder(text, from, to, token, ""),
+                (text.to_owned(), from, to)
+            );
+        }
     }
 
     #[test]

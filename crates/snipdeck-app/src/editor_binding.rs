@@ -779,7 +779,7 @@ fn wire_text_tools(w: &ui::ItemEditor) {
         {
             set_parts(&w, &parts, at);
             if let Some((anchor, caret)) = selected {
-                w.invoke_place_selection(anchor, caret);
+                w.invoke_select_content(anchor, caret);
             }
         }
     });
@@ -835,23 +835,23 @@ fn wire_placeholder_chips(w: &ui::ItemEditor, backup: Backup) {
             .filter_map(|(i, part)| (i != at).then_some(part.as_str()))
             .collect();
         let offset = |n: i32| usize::try_from(n).unwrap_or(0);
-        let selected = (anchor, caret);
+        let shown = w.get_content();
+        // Offsets of a part that was just cut again would point at other words.
+        let selected = (parts[at] == shown.as_str()).then_some((anchor, caret));
         let elsewhere = elsewhere.concat();
         let (text, anchor, caret) = item_editor::choose_placeholder(
-            w.get_content().as_str(),
+            shown.as_str(),
             offset(anchor),
             offset(caret),
             token.as_str(),
             &elsewhere,
         );
-        *backup.borrow_mut() = Some((parts.clone(), at, Some(selected)));
-        w.set_has_backup(true);
-        w.set_content(text.into());
-        if anchor == caret {
-            w.invoke_place_caret(to_i32(caret));
-        } else {
-            w.invoke_place_selection(to_i32(anchor), to_i32(caret));
+        if text != shown.as_str() {
+            *backup.borrow_mut() = Some((parts.clone(), at, selected));
+            w.set_has_backup(true);
+            w.set_content(text.into());
         }
+        w.invoke_select_content(to_i32(anchor), to_i32(caret));
     });
 }
 
@@ -985,6 +985,8 @@ fn set_parts(w: &ui::ItemEditor, parts: &[String], shown: usize) {
     w.set_parts_rev(w.get_parts_rev().wrapping_add(1));
     w.set_first_line(to_i32(long_text::first_line(parts, shown)));
     w.set_content(parts.get(shown).map_or("", String::as_str).into());
+    // A selection belonged to the text before.
+    w.invoke_drop_selection();
 }
 
 /// The parts of the view that follow the controller on every redraw: problems, the tag chips,
