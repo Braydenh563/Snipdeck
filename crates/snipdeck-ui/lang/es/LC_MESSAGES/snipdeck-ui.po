@@ -133,8 +133,8 @@ msgstr "Hay una pila en marcha. Termínala antes de marcar más fragmentos."
 msgid "A strip of your items beside the app you are working in. Click one to paste it there."
 msgstr "Una tira con tus fragmentos junto a la aplicación en la que trabajas. Haz clic en uno para pegarlo allí."
 
-msgid "A sum of numbers and number names, with 2 decimals"
-msgstr "Una suma de números y nombres de números, con 2 decimales"
+msgid "A sum of numbers and number names, rounded to 2 decimals (0.125 becomes 0.13)"
+msgstr "Una suma de números y nombres de números, redondeada a 2 decimales (0,125 pasa a ser 0,13)"
 
 msgid "A tag with that name already exists."
 msgstr "Ya existe una etiqueta con ese nombre."

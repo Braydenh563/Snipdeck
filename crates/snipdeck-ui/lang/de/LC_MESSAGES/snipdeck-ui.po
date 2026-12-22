@@ -133,8 +133,8 @@ msgstr "Ein Stapel läuft. Beende ihn, bevor du weitere Textbausteine markierst.
 msgid "A strip of your items beside the app you are working in. Click one to paste it there."
 msgstr "Eine Leiste mit deinen Textbausteinen neben der App, in der du arbeitest. Ein Klick fügt den Baustein dort ein."
 
-msgid "A sum of numbers and number names, with 2 decimals"
-msgstr "Eine Summe aus Zahlen und Zahlennamen, mit 2 Dezimalstellen"
+msgid "A sum of numbers and number names, rounded to 2 decimals (0.125 becomes 0.13)"
+msgstr "Eine Summe aus Zahlen und Zahlennamen, auf 2 Dezimalstellen gerundet (aus 0,125 wird 0,13)"
 
 msgid "A tag with that name already exists."
 msgstr "Ein Schlagwort mit diesem Namen gibt es bereits."

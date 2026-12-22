@@ -273,3 +273,23 @@ fn a_sensitive_template_gets_no_title_for_a_title_is_not_encrypted() {
     assert!(editor.fields.sensitive);
     assert_eq!(editor.fields.title, "");
 }
+
+/// An open template form does not outlive its item's delete with its text in the clear.
+#[test]
+fn deleting_a_sensitive_template_under_its_open_form_shows_nothing() {
+    let (mut w, rows) = with(&[(ItemKind::Template, "secret {field:Name}", true)]);
+    let crate::main_window::Key::Item(id) = w.ctl.main_screen().rows[rows[0]].key else {
+        panic!("an item");
+    };
+    w.ctl.use_item(id, snipdeck_core::UseMode::Copy);
+    let form = w.ctl.side_view().fill.expect("a form");
+    assert!(form.masked);
+    w.ctl.main_select(rows[0], SelectMode::Replace);
+    w.ctl.main_action(MainAction::Delete, rows[0]);
+    assert!(w.ctl.store().item(id).is_err(), "in the Trash");
+    let shown = w.ctl.side_view().fill.map(|f| f.preview);
+    assert!(
+        shown.as_deref().unwrap_or("").is_empty(),
+        "shown: {shown:?}"
+    );
+}

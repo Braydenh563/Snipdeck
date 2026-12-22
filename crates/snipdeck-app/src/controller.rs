@@ -851,7 +851,7 @@ where
     /// lists mask it the same way; an unreadable item masks too).
     fn fill_view(&self) -> Option<FillView> {
         self.fill.as_ref().map(|f| {
-            let masked = self.store.item(f.item()).is_ok_and(|i| i.sensitive);
+            let masked = self.store.item(f.item()).map_or(true, |i| i.sensitive);
             FillView {
                 seq: self.fill_seq,
                 raised: self.fill_raised,

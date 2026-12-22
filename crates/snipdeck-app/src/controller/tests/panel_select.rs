@@ -2350,3 +2350,79 @@ fn saving_an_edit_keeps_the_selection_on_the_edited_row() {
     assert_eq!(after.rows[after.selected].id, id, "same card selected");
     assert_eq!(after.selected, at, "same position");
 }
+
+#[test]
+fn pin_in_the_item_menu_of_a_marked_row_pins_every_marked_row() {
+    let mut w = world();
+    w.ctl.panel_mark(0, SelectMode::Toggle);
+    w.ctl.panel_mark(1, SelectMode::Toggle);
+    w.ctl.open_item_menu(1, false);
+    let entries = w.ctl.view().item_menu.expect("menu");
+    let at = entries
+        .iter()
+        .position(|e| matches!(e, ItemMenuEntry::Pin { .. }))
+        .expect("a Pin row");
+    w.ctl.choose_item_menu(at);
+    let pinned = w
+        .ctl
+        .store()
+        .all_items()
+        .expect("items")
+        .iter()
+        .filter(|i| i.pinned)
+        .count();
+    assert_eq!(pinned, 2, "both marked rows are pinned");
+}
+
+/// Opens the item menu on the second of two marked rows and gives where `wanted` is in it.
+fn menu_of_two_marked(w: &mut World, wanted: fn(&ItemMenuEntry) -> bool) -> usize {
+    w.ctl.panel_clear_marks();
+    w.ctl.panel_mark(0, SelectMode::Toggle);
+    w.ctl.panel_mark(1, SelectMode::Toggle);
+    w.ctl.open_item_menu(1, false);
+    let entries = w.ctl.view().item_menu.expect("menu");
+    entries.iter().position(wanted).expect("the row")
+}
+
+#[test]
+fn copy_in_the_item_menu_of_a_marked_row_copies_every_marked_row() {
+    let mut w = world();
+    w.ctl.panel_mark(0, SelectMode::Toggle);
+    w.ctl.panel_mark(1, SelectMode::Toggle);
+    w.ctl.bulk_copy();
+    let both = w.ctl.services().clipboard.log.last().cloned();
+    let mut w = world();
+    let at = menu_of_two_marked(&mut w, |e| *e == ItemMenuEntry::Copy);
+    w.ctl.choose_item_menu(at);
+    assert_eq!(w.ctl.services().clipboard.log.last().cloned(), both);
+}
+
+#[test]
+fn add_to_stack_in_the_item_menu_of_a_marked_row_takes_every_marked_row() {
+    let mut w = world();
+    let ids: Vec<ItemId> = w.ctl.view().rows[..2].iter().map(|r| r.id).collect();
+    let stack = |e: &ItemMenuEntry| matches!(e, ItemMenuEntry::Stack { .. });
+    // One is on the stack already: the menu still offers to add.
+    w.ctl.toggle_stack_mark(ids[1]);
+    let at = menu_of_two_marked(&mut w, stack);
+    let entries = w.ctl.view().item_menu.expect("menu");
+    assert_eq!(entries[at], ItemMenuEntry::Stack { marked: false });
+    w.ctl.choose_item_menu(at);
+    assert_eq!(w.ctl.stack, [ids[1], ids[0]]);
+    let at = menu_of_two_marked(&mut w, stack);
+    let entries = w.ctl.view().item_menu.expect("menu");
+    assert_eq!(entries[at], ItemMenuEntry::Stack { marked: true });
+    w.ctl.choose_item_menu(at);
+    assert!(w.ctl.stack.is_empty(), "both came off");
+}
+
+#[test]
+fn sensitive_in_the_item_menu_is_off_with_several_rows_marked() {
+    let mut w = world();
+    let at = menu_of_two_marked(&mut w, |e| matches!(e, ItemMenuEntry::Sensitive { .. }));
+    let entries = w.ctl.view().item_menu.expect("menu");
+    assert!(matches!(
+        entries[at],
+        ItemMenuEntry::Sensitive { enabled: false, .. }
+    ));
+}

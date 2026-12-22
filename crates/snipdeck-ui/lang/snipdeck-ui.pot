@@ -175,7 +175,7 @@ msgid "A strip of your items beside the app you are working in. Click one to pas
 msgstr ""
 
 #: ui/editors.slint:1144
-msgid "A sum of numbers and number names, with 2 decimals"
+msgid "A sum of numbers and number names, rounded to 2 decimals (0.125 becomes 0.13)"
 msgstr ""
 
 #: ui/form_texts.slint:23
