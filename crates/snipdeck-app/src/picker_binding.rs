@@ -235,6 +235,7 @@ where
             .act(|ctl| ctl.picker_duplicate(index(i))));
         wire!(on_trash_requested, |core, i| core
             .act(|ctl| ctl.picker_trash(index(i))));
+        wire!(on_undo_requested, |core| core.act(Controller::picker_undo));
         wire!(on_close_requested, |core| core
             .act(Controller::close_picker));
         wire!(on_dismissed, |core| core.act(Controller::dismiss_picker));

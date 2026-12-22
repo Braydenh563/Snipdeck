@@ -1179,3 +1179,20 @@ fn a_failed_re_seal_with_settings_closed_names_the_full_disk_and_else_recent() {
         assert_eq!((toast.kind, toast.message), (ToastKind::Danger, said));
     }
 }
+
+// Audit round 6, row 37.
+#[test]
+fn a_shortcut_does_nothing_while_a_field_listens_for_a_new_one() {
+    let mut w = world();
+    w.ctl.set_hotkey_recording(true);
+    for action in HotkeyAction::ALL {
+        assert_eq!(w.ctl.on_hotkey(action), [], "{action:?}");
+    }
+    assert!(w.ctl.view().picker.is_none(), "the Picker stayed closed");
+    assert!(w.ctl.visible(), "the Panel stayed");
+    w.ctl.set_hotkey_recording(false);
+    assert_eq!(
+        w.ctl.on_hotkey(HotkeyAction::TogglePanel),
+        [Effect::HidePanel]
+    );
+}

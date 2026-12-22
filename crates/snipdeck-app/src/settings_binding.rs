@@ -224,6 +224,44 @@ pub fn apply_hotkeys(
     host::register_all(backend, hotkeys)
 }
 
+/// A shortcut field started (`on`) or stopped listening: Snipdeck's own shortcuts are released, and registered again
+/// afterwards. Windows gives a registered chord to its owner alone, so without this a shortcut that is in use ran
+/// instead of being named as taken (audit round 6, row 37). Safe to call when nothing is listening.
+pub(crate) fn listen_for_hotkey<C, K, T>(
+    controller: &RefCell<Controller<Store, C, K, T>>,
+    host: &dyn SettingsHost,
+    on: bool,
+) where
+    C: Clipboard + ClipboardText + 'static,
+    K: Keyboard + 'static,
+    T: Timing + 'static,
+{
+    let (was, paused, hotkeys) = {
+        let mut ctl = controller.borrow_mut();
+        let was = ctl.hotkey_recording();
+        ctl.set_hotkey_recording(on);
+        (was, ctl.hotkeys_paused(), ctl.settings().hotkeys.clone())
+    };
+    if was == on || paused {
+        return;
+    }
+    if on {
+        // Nothing to register, so nothing can fail.
+        let _ = host.apply_hotkeys(&no_hotkeys(&hotkeys));
+    } else {
+        let problems = host.apply_hotkeys(&hotkeys);
+        controller.borrow_mut().set_hotkey_problems(&problems);
+        redraw_all();
+    }
+}
+
+/// `hotkeys` with every shortcut off.
+fn no_hotkeys(hotkeys: &Hotkeys) -> Hotkeys {
+    HotkeyAction::ALL
+        .into_iter()
+        .fold(hotkeys.clone(), |h, action| without_hotkey(&h, action))
+}
+
 /// Gives the Panel's window a taskbar button or takes it away (set by the app's `main`, which
 /// owns the Panel window).
 pub type PanelTaskbar = Rc<dyn Fn(bool)>;
@@ -1865,6 +1903,11 @@ where
         }
     }
 
+    /// See [`listen_for_hotkey`].
+    fn hotkey_recording(&self, on: bool) {
+        listen_for_hotkey(&self.controller, self.host.as_ref(), on);
+    }
+
     /// "Test": the next press of the shortcut is only listened for; a second click cancels.
     fn hotkey_test(self: &Rc<Self>, index: usize) {
         let Some(action) = HotkeyAction::ALL.get(index).copied() else {
@@ -2647,6 +2690,7 @@ where
             .hotkey_recorded(crate::binding::index(i), &combo));
         wire!(on_hotkey_cleared, |core, i| core
             .hotkey_cleared(crate::binding::index(i)));
+        wire!(on_hotkey_recording, |core, on| core.hotkey_recording(on));
         wire!(on_hotkey_test_requested, |core, i| core
             .hotkey_test(crate::binding::index(i)));
         wire!(on_theme_chosen, |core, i| core.act(|ctl| ctl.choose_theme(
@@ -2951,7 +2995,8 @@ where
             let weak = window.as_weak();
             let core = Rc::clone(&core);
             window.on_close_requested(move || {
-                // A test that was still waiting for its press ends with the page.
+                // A test that was still waiting for its press ends with the page, and so does a recording.
+                core.hotkey_recording(false);
                 core.act(Controller::stop_hotkey_test);
                 if let Some(window) = weak.upgrade() {
                     window.invoke_finish_typing();
@@ -2965,6 +3010,7 @@ where
             let core = Rc::clone(&core);
             let weak = window.as_weak();
             window.window().on_close_requested(move || {
+                core.hotkey_recording(false);
                 core.act(Controller::stop_hotkey_test);
                 if let Some(window) = weak.upgrade() {
                     window.invoke_finish_typing();
@@ -3411,6 +3457,7 @@ impl SettingsUi {
                     );
                     let weak = window.as_weak();
                     let owned = Rc::downgrade(&controller);
+                    let shortcuts = Rc::clone(&host);
                     crate::ownership::register_closer(crate::ownership::Win::Settings, move || {
                         // Closed with its owner: end a waiting test; a typed number needs a free controller.
                         let ctl = owned.upgrade();
@@ -3419,6 +3466,13 @@ impl SettingsUi {
                             .and_then(|c| c.try_borrow_mut().ok())
                             .map(|mut c| c.stop_hotkey_test())
                             .is_some();
+                        // The shortcuts a field released while listening come back as soon as the controller is free.
+                        let (ctl, shortcuts) = (owned.clone(), Rc::clone(&shortcuts));
+                        slint::Timer::single_shot(std::time::Duration::ZERO, move || {
+                            if let Some(ctl) = ctl.upgrade() {
+                                listen_for_hotkey(&ctl, shortcuts.as_ref(), false);
+                            }
+                        });
                         if let Some(w) = weak.upgrade() {
                             if free {
                                 w.invoke_finish_typing();

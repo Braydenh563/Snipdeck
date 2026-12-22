@@ -283,6 +283,8 @@ export component OnboardingWindow inherits Window {
     in property <string> notice;
 
     callback hotkey-recorded(index: int, combo: string);
+    // A shortcut field started (true) or stopped listening.
+    callback hotkey-recording(on: bool);
     callback hotkey-cleared(index: int);
     callback hotkey-test-requested(index: int);
     callback dock-edge-chosen(index: int);
@@ -445,6 +447,7 @@ export component OnboardingWindow inherits Window {
                                     recording-text: @tr("Press the new shortcut");
                                     clear-label: @tr("Clear the shortcut for {}", root.hotkey-names[i]);
                                     recorded(combo) => { root.hotkey-recorded(i, combo); }
+                                    listening(on) => { root.hotkey-recording(on); }
                                     cleared => { root.hotkey-cleared(i); }
                                 }
                                 HotkeyHealthLine {

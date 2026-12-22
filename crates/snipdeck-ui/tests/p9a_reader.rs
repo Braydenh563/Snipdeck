@@ -1,0 +1,348 @@
+//! What a screen reader and the keyboard get in the Picker, the choosers and the grids (audit round 6, rows 4, 20 and
+//! 70, and the audit of #274). Read from the accessible tree, as the platform adapter resolves it, not from Slint state.
+
+#![allow(
+    clippy::expect_used,
+    clippy::unwrap_used,
+    clippy::panic,
+    reason = "test code: a failure is a failed test"
+)]
+
+use slint::{ComponentHandle, LogicalPosition, platform::Key, platform::WindowEvent};
+use snipdeck_ui::{
+    ChooserNavGallery, ItemEditor, ItemKind, MonthGridGallery, PanelWindow, PickerScope,
+    PickerWindow,
+};
+
+#[path = "support/mod.rs"]
+mod support;
+use support::{key, on_ui_thread, press, type_text};
+#[path = "support/reader.rs"]
+mod reader;
+use reader::{focus_holder, live_texts, nodes, reader_focus};
+#[path = "support/editor_fixture.rs"]
+#[allow(dead_code, reason = "shared with other tests")]
+mod editor;
+#[path = "support/panel_fixture.rs"]
+#[allow(dead_code, reason = "shared with other tests")]
+mod panel_fx;
+#[path = "support/picker_fixture.rs"]
+#[allow(dead_code, reason = "shared with other tests")]
+mod picker_fx;
+
+fn settle() {
+    slint::platform::update_timers_and_animations();
+}
+
+fn spoken(window: &slint::Window) -> String {
+    reader_focus(window).expect("something has the focus").label
+}
+
+// ---- Row 4: the Picker ------------------------------------------------------------------------------------------
+
+fn picker() -> PickerWindow {
+    let ui = PickerWindow::new().expect("picker");
+    picker_fx::populate(&ui);
+    ui.show().expect("show");
+    settle();
+    ui
+}
+
+#[test]
+fn the_picker_says_which_result_is_selected_and_how_many_there_are() {
+    on_ui_thread(|| {
+        let ui = picker();
+        picker_fx::set_rows(&ui, picker_fx::numbered_rows(30));
+        settle();
+        assert_eq!(live_texts(ui.window()), ["Snippet 01, 1 of 30"]);
+        press(ui.window(), &key(Key::DownArrow));
+        settle();
+        assert_eq!(live_texts(ui.window()), ["Snippet 02, 2 of 30"]);
+        // Far beyond the rows that exist: the list builds only the ones in view.
+        for _ in 0..3 {
+            press(ui.window(), &key(Key::PageDown));
+        }
+        settle();
+        assert_eq!(live_texts(ui.window()), ["Snippet 26, 26 of 30"]);
+    });
+}
+
+#[test]
+fn the_picker_says_once_that_nothing_was_found() {
+    on_ui_thread(|| {
+        let ui = picker();
+        type_text(ui.window(), "zzz");
+        picker_fx::set_rows(&ui, Vec::new());
+        settle();
+        assert_eq!(live_texts(ui.window()), ["No matches"]);
+        ui.invoke_reset();
+        ui.set_scope(PickerScope::Pinned);
+        settle();
+        assert_eq!(live_texts(ui.window()), ["Nothing pinned yet"]);
+    });
+}
+
+#[test]
+fn the_picker_never_speaks_the_text_of_a_hidden_row() {
+    on_ui_thread(|| {
+        let ui = picker();
+        let rows = picker_fx::sample_rows();
+        let at = rows
+            .iter()
+            .position(|r| r.kind == ItemKind::Sensitive)
+            .expect("a sensitive row");
+        ui.set_selected_index(i32::try_from(at).expect("small"));
+        settle();
+        let said = live_texts(ui.window()).join(" ");
+        assert!(said.starts_with("Server password, "), "{said}");
+        assert!(!said.contains("hunter2"), "{said}");
+    });
+}
+
+// ---- Row 20: choosers, All lists, the calendar, the Colours grids -----------------------------------------------
+
+#[test]
+fn arrowing_in_a_chooser_speaks_the_row_under_the_highlight() {
+    on_ui_thread(|| {
+        let ui = ChooserNavGallery::new().expect("chooser");
+        ui.show().expect("show");
+        settle();
+        assert_eq!(spoken(ui.window()), "Apple");
+        press(ui.window(), &key(Key::DownArrow));
+        settle();
+        assert_eq!(spoken(ui.window()), "Apricot");
+        press(ui.window(), &key(Key::End));
+        settle();
+        let last = reader_focus(ui.window()).expect("focus");
+        assert_eq!(
+            (last.role.as_str(), last.label.as_str()),
+            ("ListItem", "Peach")
+        );
+    });
+}
+
+fn panel() -> PanelWindow {
+    let ui = PanelWindow::new().expect("panel");
+    panel_fx::populate(&ui);
+    ui.set_colours_available(true);
+    ui.set_symbols_available(true);
+    ui.show().expect("show");
+    ui.window().set_size(slint::LogicalSize::new(360.0, 560.0));
+    settle();
+    ui
+}
+
+/// Tabs on until the focus is held by the node `label`.
+fn tab_to(ui: &PanelWindow, label: &str) {
+    let mut met = Vec::new();
+    for _ in 0..80 {
+        let at = focus_holder(ui.window())
+            .map(|n| n.label)
+            .unwrap_or_default();
+        if at == label {
+            return;
+        }
+        met.push(at);
+        press(ui.window(), &key(Key::Tab));
+        settle();
+    }
+    panic!("Tab never reached {label}: {met:?}");
+}
+
+#[test]
+fn arrowing_in_all_lists_speaks_every_row_past_the_separators() {
+    on_ui_thread(|| {
+        let ui = panel();
+        ui.window().set_size(slint::LogicalSize::new(240.0, 560.0));
+        settle();
+        tab_to(&ui, "All lists");
+        press(ui.window(), &key(Key::Return));
+        settle();
+        let count = nodes(ui.window())
+            .iter()
+            .filter(|n| n.role == "ListItem" && n.label == "New list")
+            .count();
+        assert_eq!(count, 1, "the menu is open");
+        let mut heard = Vec::new();
+        press(ui.window(), &key(Key::Home));
+        for _ in 0..40 {
+            settle();
+            let n = reader_focus(ui.window()).expect("focus");
+            assert_eq!(n.role, "ListItem", "{n:?} after {heard:?}");
+            if heard.contains(&n.label) {
+                break;
+            }
+            heard.push(n.label);
+            press(ui.window(), &key(Key::DownArrow));
+        }
+        // The rows in the order they are drawn: nothing skipped, nothing said for its neighbour.
+        assert_eq!(
+            heard.last().map(String::as_str),
+            Some("New list"),
+            "{heard:?}"
+        );
+        for list in ["Everyday", "Screenshots"] {
+            assert!(heard.iter().any(|h| h == list), "{list} in {heard:?}");
+        }
+    });
+}
+
+#[test]
+fn arrowing_in_the_calendar_speaks_the_whole_date() {
+    on_ui_thread(|| {
+        let ui = MonthGridGallery::new().expect("grid");
+        ui.show().expect("show");
+        settle();
+        // Opens on today.
+        assert_eq!(spoken(ui.window()), "October 17, 2026");
+        press(ui.window(), &key(Key::RightArrow));
+        settle();
+        assert_eq!(spoken(ui.window()), "October 18, 2026");
+        press(ui.window(), &key(Key::Home));
+        settle();
+        assert_eq!(spoken(ui.window()), "October 1, 2026");
+        press(ui.window(), &key(Key::LeftArrow));
+        settle();
+        assert_eq!(spoken(ui.window()), "September 30, 2026");
+        press(ui.window(), &key(Key::PageDown));
+        press(ui.window(), &key(Key::PageDown));
+        settle();
+        assert_eq!(spoken(ui.window()), "November 30, 2026");
+        // Weeks that start on Sunday move the cells, not the answer.
+        ui.set_sunday(true);
+        settle();
+        assert_eq!(spoken(ui.window()), "November 30, 2026");
+    });
+}
+
+#[test]
+fn arrowing_in_the_colours_grids_speaks_the_colour_and_the_format() {
+    on_ui_thread(|| {
+        let ui = panel();
+        ui.invoke_open_colours();
+        settle();
+        // The format rows, and the grid of the colour scheme (named after it).
+        for group in ["Formats", "Complementary"] {
+            tab_to(&ui, group);
+            let first = reader_focus(ui.window()).expect("focus");
+            assert_eq!(first.role, "ListItem", "{group}: {first:?}");
+            press(ui.window(), &key(Key::End));
+            settle();
+            let last = reader_focus(ui.window()).expect("focus");
+            assert_eq!(last.role, "ListItem", "{group}: {last:?}");
+            assert_ne!(first.label, last.label, "{group}");
+        }
+    });
+}
+
+// ---- Row 70: the Symbols group strip ----------------------------------------------------------------------------
+
+#[test]
+fn the_symbols_group_strip_is_named_and_speaks_each_group() {
+    on_ui_thread(|| {
+        let ui = panel();
+        ui.invoke_open_symbols();
+        settle();
+        tab_to(&ui, "Symbol groups");
+        let first = reader_focus(ui.window()).expect("focus");
+        assert_eq!(first.role, "Button", "{first:?}");
+        press(ui.window(), &key(Key::RightArrow));
+        settle();
+        let second = reader_focus(ui.window()).expect("focus");
+        assert_eq!(second.role, "Button", "{second:?}");
+        assert_ne!(first.label, second.label);
+    });
+}
+
+// ---- The audit of #274 ------------------------------------------------------------------------------------------
+
+fn template_editor() -> ItemEditor {
+    let ui = ItemEditor::new().expect("editor");
+    editor::text_item(&ui);
+    ui.set_kind_index(3);
+    ui.show().expect("show");
+    ui.window().set_size(slint::LogicalSize::new(560.0, 1400.0));
+    settle();
+    ui
+}
+
+#[test]
+fn a_placeholder_chip_says_what_it_does_and_the_hint_is_in_the_tree() {
+    on_ui_thread(|| {
+        let ui = template_editor();
+        let all = nodes(ui.window());
+        let chips: Vec<_> = all
+            .iter()
+            .filter(|n| n.role == "Button" && n.label.starts_with("Insert {"))
+            .collect();
+        assert!(chips.len() > 4, "{chips:?}");
+        for c in &chips {
+            assert!(!c.description.is_empty(), "{} says nothing more", c.label);
+        }
+        assert!(
+            all.iter().any(|n| n.label == "Placeholders"
+                && n.description
+                    .starts_with("Choose one to add it at the cursor")),
+            "the group is named and carries the hint"
+        );
+    });
+}
+
+#[test]
+fn tab_into_a_long_text_keeps_the_caret_and_into_a_name_selects_it() {
+    on_ui_thread(|| {
+        let ui = ItemEditor::new().expect("editor");
+        editor::text_item(&ui);
+        ui.set_content("First line\nSecond line".into());
+        ui.set_item_title("Old name".into());
+        ui.show().expect("show");
+        settle();
+        let to = |label: &str| {
+            for _ in 0..60 {
+                if focus_holder(ui.window()).is_some_and(|n| n.label == label) {
+                    return;
+                }
+                press(ui.window(), &key(Key::Tab));
+                settle();
+            }
+            panic!("Tab never reached {label}");
+        };
+        to("Title");
+        to("Content");
+        type_text(ui.window(), "x");
+        settle();
+        let content = ui.get_content();
+        assert_eq!(
+            content.len(),
+            "First line\nSecond line".len() + 1,
+            "{content:?}"
+        );
+        to("Title");
+        type_text(ui.window(), "New");
+        settle();
+        assert_eq!(ui.get_item_title(), "New");
+    });
+}
+
+// Reported by hand once and never confirmed: the wheel over the form took the keyboard from the field.
+#[test]
+fn the_wheel_does_not_take_the_keyboard_from_the_field() {
+    on_ui_thread(|| {
+        let ui = ItemEditor::new().expect("editor");
+        editor::text_item(&ui);
+        ui.show().expect("show");
+        ui.window().set_size(slint::LogicalSize::new(480.0, 420.0));
+        settle();
+        let before = focus_holder(ui.window()).expect("the editor opens with the focus in a field");
+        for step in [-300.0, -300.0, -2000.0, 2000.0] {
+            ui.window().dispatch_event(WindowEvent::PointerScrolled {
+                position: LogicalPosition::new(240.0, 200.0),
+                delta_x: 0.0,
+                delta_y: step,
+            });
+            settle();
+            let now = focus_holder(ui.window()).expect("still focused");
+            assert_eq!(now.label, before.label, "after a scroll by {step}");
+        }
+    });
+}

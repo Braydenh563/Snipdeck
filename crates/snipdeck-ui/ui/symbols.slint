@@ -628,6 +628,10 @@ export component SymbolsView inherits Rectangle {
         if root.strip-shown && root.text-strip: stripbox := Rectangle {
             height: Space.hit + 2 * Space.s1;
             clip: true;
+            accessible-role: groupbox;
+            accessible-label: @tr("Symbol groups");
+            // The keyboard stays on the strip: a screen reader is told of the button it is on (audit round 6, row 70).
+            accessible-delegate-focus: stripbox.cur;
             // The strip is one Tab stop; Left and Right move between its buttons (the one that has the
             // focus ring is `cur`), so a long strip does not cost a Tab press per group.
             property <int> cur: 0;

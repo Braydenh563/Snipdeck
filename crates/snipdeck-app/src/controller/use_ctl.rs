@@ -98,6 +98,7 @@ where
     /// the window it came from.
     pub fn open_picker(&mut self) {
         self.picker_revealed = None;
+        self.picker_undo_floor = self.history.peek_undo(None).map(|step| step.id);
         self.remember_fill();
         if self.fill.take().is_some() {
             // The Picker replaces an open form; say so rather than drop it silently.
@@ -170,6 +171,20 @@ where
         };
         self.trash_items(&[id]);
         self.refresh_picker();
+    }
+
+    /// Ctrl+Z in the Picker (with an empty search): takes back the last step made since it opened (a delete, a pin, a
+    /// duplicate) and shows the results again (audit round 6, row 50). An older step was made in another window, where
+    /// the Picker could not show what changed: it is left alone.
+    pub fn picker_undo(&mut self) {
+        let here = self
+            .history
+            .peek_undo(None)
+            .is_some_and(|step| Some(step.id) > self.picker_undo_floor);
+        if here {
+            self.undo();
+            self.refresh_picker();
+        }
     }
 
     /// Closes the Picker without using anything (Esc, the hotkey again) and hands the focus

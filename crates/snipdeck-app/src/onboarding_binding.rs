@@ -27,7 +27,8 @@ use crate::{
     settings::{HotkeyAction, Hotkeys},
     settings_binding::{
         HotkeyRefusal, Registered, SettingsHost, arm_settings_save, dock_edge_index, dock_edge_of,
-        hotkey_refusal_text, key_chips, try_register, with_hotkey, without_hotkey,
+        hotkey_refusal_text, key_chips, listen_for_hotkey, try_register, with_hotkey,
+        without_hotkey,
     },
     toast::ToastMessage,
     tour::TourStep,
@@ -243,6 +244,11 @@ where
         });
     }
 
+    /// See [`listen_for_hotkey`].
+    fn hotkey_recording(&self, on: bool) {
+        listen_for_hotkey(&self.controller, self.host.as_ref(), on);
+    }
+
     fn hotkey_test(self: &Rc<Self>, index: usize) {
         let Some(action) = HotkeyAction::CORE.get(index).copied() else {
             return;
@@ -305,6 +311,7 @@ where
     }
 
     fn next(self: &Rc<Self>) {
+        self.hotkey_recording(false);
         self.act(|ctl| {
             ctl.stop_hotkey_test();
             ctl.tour_next();
@@ -313,6 +320,7 @@ where
     }
 
     fn skip(self: &Rc<Self>) {
+        self.hotkey_recording(false);
         self.act(|ctl| {
             ctl.stop_hotkey_test();
             ctl.tour_skip();
@@ -367,6 +375,7 @@ where
             .hotkey_recorded(crate::binding::index(i), &combo));
         wire!(on_hotkey_cleared, |core, i| core
             .hotkey_cleared(crate::binding::index(i)));
+        wire!(on_hotkey_recording, |core, on| core.hotkey_recording(on));
         wire!(on_hotkey_test_requested, |core, i| core
             .hotkey_test(crate::binding::index(i)));
         wire!(on_dock_edge_chosen, |core, i| core
@@ -376,10 +385,13 @@ where
             .act(|ctl| ctl.set_recent_history(on)));
         wire!(on_close_to_tray_toggled, |core, on| core
             .act(|ctl| ctl.update_settings(|s| s.close_to_tray = on)));
-        wire!(on_back_requested, |core| core.act(|ctl| {
-            ctl.stop_hotkey_test();
-            ctl.tour_back();
-        }));
+        wire!(on_back_requested, |core| {
+            core.hotkey_recording(false);
+            core.act(|ctl| {
+                ctl.stop_hotkey_test();
+                ctl.tour_back();
+            });
+        });
         wire!(on_next_requested, |core| core.next());
         wire!(on_skip_requested, |core| core.skip());
         wire!(on_tips_requested, |core| core.act(

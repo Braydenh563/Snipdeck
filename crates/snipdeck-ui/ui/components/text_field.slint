@@ -159,7 +159,10 @@ export component TextField inherits VerticalLayout {
         root.kept-anchor = from;
         root.kept-caret = to;
     }
-    // Tab into a field selects all of its text: puts back the selection it had.
+    // The host asked for the focus and selected the text itself (`focus-selects`): the selection stays.
+    property <bool> host-selected: false;
+    // Slint's Tab selects all the text of a field. That suits one line (a name, a search: the next word replaces it), but
+    // in a long text one key would then replace all of it: there, the caret or selection it had comes back.
     function restore-selection() {
         let from = input.anchor-position-byte-offset;
         let to = input.cursor-position-byte-offset;
@@ -177,9 +180,11 @@ export component TextField inherits VerticalLayout {
 
     changed has-focus => {
         if (input.has-focus) {
-            if (root.keep-selection && root.kept-anchor != root.kept-caret && input.anchor-position-byte-offset == 0) {
+            if (!root.host-selected && input.anchor-position-byte-offset == 0
+                && (!root.single-line || (root.keep-selection && root.kept-anchor != root.kept-caret))) {
                 root.restore-selection();
             }
+            root.host-selected = false;
             root.focused-anchor = input.anchor-position-byte-offset;
         } else {
             root.kept-anchor = root.focused-anchor;
@@ -198,6 +203,7 @@ export component TextField inherits VerticalLayout {
         }
     }
     function take-focus() {
+        root.host-selected = root.focus-selects && !input.has-focus;
         input.focus();
         if (root.focus-selects) {
             input.select-all();
