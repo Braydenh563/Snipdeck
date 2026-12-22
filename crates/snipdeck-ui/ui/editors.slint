@@ -3324,7 +3324,7 @@ export component TagManager inherits Window {
                         width: parent.width;
                         text: label == "" ? @tr("Top level (not nested)") : label;
                         changed has-focus => {
-                            if (self.has-focus) { nest-list.reveal(self.absolute-position.y - nest-list.absolute-position.y, self.height); }
+                            if (self.has-focus) { nest-list.reveal(self.absolute-position.y - nest-list.absolute-position.y - Space.s1, self.height + 2 * Space.s1); }
                         }
                         clicked => {
                             let i = root.nest-index;
@@ -3378,7 +3378,7 @@ export component TagManager inherits Window {
                             width: parent.width;
                             text: k == 0 ? @tr("Top level (not nested)") : root.paths[k - 1];
                             changed has-focus => {
-                                if (self.has-focus) { under-list.reveal(self.absolute-position.y - under-list.absolute-position.y, self.height); }
+                                if (self.has-focus) { under-list.reveal(self.absolute-position.y - under-list.absolute-position.y - Space.s1, self.height + 2 * Space.s1); }
                             }
                             clicked => {
                                 root.new-parent = k - 1;
