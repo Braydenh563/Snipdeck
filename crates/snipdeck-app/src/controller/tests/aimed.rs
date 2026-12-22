@@ -155,13 +155,12 @@ fn a_window_that_comes_forward_at_any_moment_of_a_use_gets_no_key() {
         w.ctl.on_target_changed();
         w.targets.switch_after_reads(reads, Some(chat()));
         let used = w.ctl.use_item(w.ids[0], UseMode::Paste);
-        match used {
-            UseResult::Done(UseOutcome::Pasted) => pastes += 1,
-            _ => {
-                assert_eq!(used, GONE, "{reads}");
-                copied_and_said_so(&w, "switch");
-                copies += 1;
-            }
+        if used == UseResult::Done(UseOutcome::Pasted) {
+            pastes += 1;
+        } else {
+            assert_eq!(used, GONE, "{reads}");
+            copied_and_said_so(&w, "switch");
+            copies += 1;
         }
     }
     assert!(pastes > 0 && copies > 0, "{pastes} {copies}");
@@ -456,7 +455,8 @@ fn a_capture_sends_its_copy_key_to_no_other_window() {
 
 #[test]
 fn an_edit_refused_by_a_running_import_names_the_import() {
-    let edits: [(&str, fn(&mut World)); 3] = [
+    type Edit = fn(&mut World);
+    let edits: [(&str, Edit); 3] = [
         ("move", |w| w.ctl.panel_move_selected(1)),
         ("pin", |w| w.ctl.pin_row(0)),
         ("tag rename", |w| {

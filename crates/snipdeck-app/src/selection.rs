@@ -510,7 +510,7 @@ mod tests {
         let mut grab = held_up(&mut w);
         let since = w.timing.now;
         assert_eq!(finish(&mut w, &mut grab), Grab::NotPutBack);
-        assert!(w.timing.now - since < Duration::from_secs(3));
+        assert!(w.timing.now < since + Duration::from_secs(3));
     }
 
     #[test]
@@ -531,7 +531,7 @@ mod tests {
             }
         };
         assert_eq!(end, Grab::NotPutBack);
-        assert!(w.timing.now - since < Duration::from_secs(3));
+        assert!(w.timing.now < since + Duration::from_secs(3));
     }
 
     #[test]
