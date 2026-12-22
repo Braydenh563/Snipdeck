@@ -645,8 +645,27 @@ where
         self.history.clear();
     }
 
-    /// Ctrl+Z, or the Undo button: takes back the latest step.
+    /// Ctrl+Z: takes back the latest step. An edit that cannot be undone stops it once and says so.
     pub fn undo(&mut self) {
+        self.undo_step(None);
+    }
+
+    /// The Undo button or menu row, which names the step it takes back ([`History::next_undo`]):
+    /// edits that cannot be undone are not named, so they are passed.
+    ///
+    /// [`History::next_undo`]: crate::history::History::next_undo
+    pub fn undo_named(&mut self) {
+        if self.history.next_undo().is_none() {
+            return;
+        }
+        while let Some(id) = self
+            .history
+            .peek_undo(None)
+            .filter(|s| s.is_barrier())
+            .map(|s| s.id)
+        {
+            self.history.forget_barrier(id);
+        }
         self.undo_step(None);
     }
 
