@@ -411,6 +411,8 @@ pub struct Controller<S, C: Clipboard, K, T> {
     /// A sensitive editor the lock took off the screen, sealed, until the unlock.
     parked_sensitive: Vec<editor_ctl::ParkedEditor>,
     item_editor_seq: u64,
+    /// Numbers the Saves that wait for a picture to be read.
+    picture_ticket: u64,
     /// What the item editor needs from the machine (drafts folder, key protection, file dialog).
     editor_env: editor_ctl::EditorEnv,
     /// Opens the folder of the crash reports (the "Open log" button of the crash toast).
@@ -757,6 +759,7 @@ where
             item_editor: None,
             parked_sensitive: Vec::new(),
             item_editor_seq: 0,
+            picture_ticket: 0,
             editor_env: editor_ctl::EditorEnv::default(),
             log_opener: None,
             undo: None,

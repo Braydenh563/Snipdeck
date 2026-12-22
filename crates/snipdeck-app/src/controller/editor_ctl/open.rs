@@ -411,6 +411,7 @@ where
         let mut slot = ItemEditorSlot {
             seq: 0,
             raise: 0,
+            awaiting: None,
             focus_tag: false,
             focus_title: false,
             target: ItemTarget::New,
@@ -513,6 +514,7 @@ where
         let mut slot = ItemEditorSlot {
             seq: 0,
             raise: 0,
+            awaiting: None,
             focus_tag: false,
             focus_title: false,
             target: ItemTarget::Item(id),

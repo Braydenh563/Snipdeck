@@ -194,3 +194,63 @@ fn a_cut_off_pasted_picture_is_refused_and_says_so() {
         ToastMessage::FilesNotAdded
     );
 }
+
+fn titles(w: &World) -> Vec<String> {
+    w.ctl.view().rows.iter().map(|r| r.title.clone()).collect()
+}
+
+#[test]
+fn what_is_typed_while_a_picture_is_read_is_not_lost() {
+    let dir = tempfile::tempdir().expect("dir");
+    let paths = files_in(&dir, &[("p.jpg", &picture(ImageFormat::Jpeg, 6, 4))]);
+    let mut w = world();
+    let mut input = image_from(&mut w, &paths[0]);
+    let held = Held::of(&mut w);
+    w.ctl.item_editor_save(&input);
+    // The window says a field was edited.
+    w.ctl.item_editor_edited();
+    held.finish(&mut w);
+    assert!(w.ctl.item_editor_open(), "the edit is still on screen");
+    assert_eq!(kinds(&w).len(), 4, "the old fields were not saved");
+    input.title = "Retitled".into();
+    w.ctl.item_editor_save(&input);
+    held.finish(&mut w);
+    assert!(!w.ctl.item_editor_open());
+    assert!(titles(&w).contains(&"Retitled".to_owned()));
+}
+
+#[test]
+fn the_latest_save_wins_when_an_earlier_picture_is_read_first() {
+    let dir = tempfile::tempdir().expect("dir");
+    let jpeg = picture(ImageFormat::Jpeg, 6, 4);
+    let paths = files_in(&dir, &[("a.jpg", &jpeg), ("b.jpg", &jpeg)]);
+    let mut w = world();
+    let mut input = image_from(&mut w, &paths[0]);
+    let held = Held::of(&mut w);
+    w.ctl.item_editor_save(&input);
+    input.source_path.clone_from(&paths[1]);
+    input.title = "The second".into();
+    w.ctl.item_editor_save(&input);
+    // In the order asked, so the first one is back first.
+    assert_eq!(held.finish(&mut w), 2);
+    assert_eq!(kinds(&w).len(), 5, "one item");
+    assert!(titles(&w).contains(&"The second".to_owned()));
+}
+
+#[test]
+fn a_file_browsed_to_while_a_picture_is_read_is_not_lost() {
+    let dir = tempfile::tempdir().expect("dir");
+    let paths = files_in(&dir, &[("p.jpg", &picture(ImageFormat::Jpeg, 6, 4))]);
+    let mut w = world();
+    let input = image_from(&mut w, &paths[0]);
+    let held = Held::of(&mut w);
+    w.ctl.item_editor_save(&input);
+    // Browse fills the field without the window reporting an edit.
+    let path = w
+        .ctl
+        .item_editor_picked(Ok(Some(dir.path().join("other.jpg"))));
+    assert!(path.is_some());
+    held.finish(&mut w);
+    assert!(w.ctl.item_editor_open());
+    assert_eq!(kinds(&w).len(), 4);
+}

@@ -40,15 +40,21 @@ where
     /// stays open with a banner and a toast that say what failed, and nothing is written.
     ///
     /// A picture named by its path is decoded by a worker first ([`Job::Picture`]); the editor
-    /// stays open until it is back.
+    /// stays open until it is back. Only the latest Save is stored, and only if nothing was
+    /// edited after it; otherwise the editor stays as it is.
     pub fn item_editor_save(&mut self, input: &EditorInput) {
-        let picture = self.item_editor.as_ref().filter(|slot| {
-            slot.kind_for(input) == ItemKind::Image
-                && (slot.is_new() || !item_editor::typed_path(&input.source_path).is_empty())
-        });
-        if let Some(editor) = picture.map(|slot| slot.seq) {
+        let Some(slot) = self.item_editor.as_mut() else {
+            return;
+        };
+        slot.awaiting = None;
+        let picture = slot.kind_for(input) == ItemKind::Image
+            && (slot.is_new() || !item_editor::typed_path(&input.source_path).is_empty());
+        if picture {
+            self.picture_ticket += 1;
+            let ticket = self.picture_ticket;
+            slot.awaiting = Some(ticket);
             self.off_ui(Job::Picture {
-                editor,
+                ticket,
                 input: input.clone(),
             });
         } else {
@@ -56,15 +62,19 @@ where
         }
     }
 
-    /// The picture a Save named has been read. An editor closed or replaced meanwhile is left as
-    /// it is.
+    /// The picture a Save named has been read. It is stored if that Save still stands: the same
+    /// editor, no later Save and no edit.
     pub(in crate::controller) fn picture_read(
         &mut self,
-        editor: u64,
+        ticket: u64,
         input: &EditorInput,
         read: Result<Source, EditorProblem>,
     ) {
-        if self.item_editor.as_ref().is_some_and(|s| s.seq == editor) {
+        if self
+            .item_editor
+            .as_ref()
+            .is_some_and(|s| s.awaiting == Some(ticket))
+        {
             self.save_editor(input, Some(read));
         }
     }
@@ -74,6 +84,7 @@ where
             return;
         };
         slot.problems = Problems::default();
+        slot.awaiting = None;
         if let Ok((list, overlaps)) = self.save_item(&mut slot, input, read) {
             self.clear_draft(&slot);
             self.show_toast(if let Some(other) = overlaps {

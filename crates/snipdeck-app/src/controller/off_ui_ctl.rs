@@ -43,10 +43,10 @@ where
                 skipped,
             } => self.explorer_loaded(mode, &loaded, skipped),
             Done::Picture {
-                editor,
+                ticket,
                 input,
                 read,
-            } => self.picture_read(editor, &input, read),
+            } => self.picture_read(ticket, &input, read),
             Done::RecentFiles {
                 list,
                 files,

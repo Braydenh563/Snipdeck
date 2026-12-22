@@ -25,8 +25,8 @@ pub enum Job {
     Explorer(SaveBatch),
     /// The picture file an editor's Save names.
     Picture {
-        /// Which editor asked, so a later one is left alone.
-        editor: u64,
+        /// Which Save asked. Only the latest one, with nothing edited since, is stored.
+        ticket: u64,
         /// The fields as Save found them.
         input: EditorInput,
     },
@@ -62,8 +62,8 @@ pub enum Done {
     },
     /// See [`Job::Picture`].
     Picture {
-        /// Which editor asked.
-        editor: u64,
+        /// Which Save asked.
+        ticket: u64,
         /// The fields as Save found them.
         input: EditorInput,
         /// The picture, or why there is none.
@@ -106,10 +106,10 @@ impl Job {
                     skipped: unreadable + batch.left_out,
                 }
             }
-            Self::Picture { editor, input } => {
+            Self::Picture { ticket, input } => {
                 let read = item_editor::read_source(ItemKind::Image, &input.source_path);
                 Done::Picture {
-                    editor,
+                    ticket,
                     input,
                     read,
                 }
