@@ -298,6 +298,31 @@ fn a_template_the_clipboard_stopped_part_way_is_not_sent_again_either() {
 }
 
 #[test]
+fn a_template_cut_off_part_way_leaves_no_secret_on_the_clipboard() {
+    // The part's restore worked: the secret the user had copied is back, its clear still waits.
+    // It failed: the sensitive part itself is still there.
+    for restored in [true, false] {
+        let mut w = world();
+        let (secret, cut) = (w.ids[0], template(&mut w, "Ann{key:enter}Lee"));
+        make_sensitive(&mut w, secret);
+        make_sensitive(&mut w, cut);
+        if restored {
+            w.ctl.use_item(secret, UseMode::Copy);
+        } else {
+            w.ctl.services.clipboard.restore_result = Some(Err(Error::Clipboard("busy".into())));
+        }
+        w.ctl.services.clipboard.writes_left = Some(1);
+        assert_eq!(w.ctl.use_item(cut, UseMode::Paste), UseResult::Failed);
+        assert_eq!(message(&w), Some(ToastMessage::PastedPartly));
+        w.ctl.services.clipboard.writes_left = None;
+        assert!(w.ctl.services.clipboard.read_text().is_some());
+        w.clock.set(at("2026-10-17T10:30:31Z"));
+        w.ctl.clear_clipboard_if_due();
+        assert_eq!(w.ctl.services.clipboard.read_text(), None, "{restored}");
+    }
+}
+
+#[test]
 fn what_became_of_a_paste_is_said_over_the_other_app() {
     for message in [
         ToastMessage::NotPastedWindowChanged,

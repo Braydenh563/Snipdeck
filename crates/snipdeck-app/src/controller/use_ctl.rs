@@ -1604,16 +1604,26 @@ where
             Ok(usecase::Started::Waiting(pending)) => {
                 self.start_waiting_paste(item, pending, route, pasted_into, sequence_before, aimed)
             }
-            Err(_) if part_sent.get() => self.use_cut_off(item),
+            Err(_) if part_sent.get() => self.use_cut_off(item, sequence_before),
             Err(error) => self.use_stopped(&request, selection, erase, error),
         }
     }
 
     /// The clipboard failed after part of template `item` was sent. It is not offered again (its
-    /// start would be sent twice), and a sensitive part left on the clipboard is cleared.
-    fn use_cut_off(&mut self, item: ItemId) -> UseResult {
+    /// start would be sent twice), and a sensitive part left on the clipboard is cleared. Mostly
+    /// the user's own clipboard is back by then: a clear that waits for that one stays as it is.
+    fn use_cut_off(&mut self, item: ItemId, sequence_before: Option<u32>) -> UseResult {
         self.queue.used(item);
-        self.schedule_clipboard_clear(item, UseOutcome::PastedNotRestored);
+        let now = self.services.clipboard.sequence_number();
+        let left = now.is_some()
+            && now != sequence_before
+            && now == self.services.clipboard.written_sequence();
+        let outcome = if left {
+            UseOutcome::PastedNotRestored
+        } else {
+            UseOutcome::Pasted
+        };
+        self.schedule_clipboard_clear(item, outcome);
         self.show_toast(neutral(ToastMessage::PastedPartly));
         UseResult::Failed
     }

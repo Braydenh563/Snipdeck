@@ -542,34 +542,51 @@ mod tests {
         assert_eq!(tries(&w), 1);
     }
 
-    /// A clock that moves on at each reading, as when the calls between them are slow.
-    struct Slow(Duration);
+    /// A clock whose readings are given, as when the calls between them are slow; the last stays.
+    struct Readings(Vec<Duration>);
 
-    impl Timing for Slow {
+    impl Timing for Readings {
         fn now(&mut self) -> Duration {
-            self.0 += Duration::from_millis(1_500);
-            self.0
+            if self.0.len() > 1 {
+                self.0.remove(0)
+            } else {
+                self.0[0]
+            }
         }
-        fn sleep(&mut self, duration: Duration) {
-            self.0 += duration;
+        fn sleep(&mut self, _: Duration) {}
+    }
+
+    /// The look that first tries to put the clipboard back, its clock read at these seconds: as
+    /// the look begins, as the try begins, after the try.
+    fn first_try(seconds: [u64; 3]) -> Option<Grab> {
+        let mut w = World::new();
+        let mut grab = begun_held_up(&mut w);
+        loop {
+            w.timing.now += Duration::from_millis(100);
+            let now = w.timing.now;
+            let end = grab.poll(
+                &mut Env {
+                    clipboard: &mut w.clipboard,
+                    keyboard: &mut w.keyboard,
+                    timing: &mut Readings(seconds.map(|s| now + Duration::from_secs(s)).to_vec()),
+                },
+                &|| true,
+            );
+            if tries(&w) > 0 {
+                return end;
+            }
+            assert_eq!(end, None);
         }
     }
 
     #[test]
     fn slow_reads_do_not_use_up_the_time_to_put_the_clipboard_back() {
-        let mut w = World::new();
-        let mut grab = begun_held_up(&mut w);
-        while w.keyboard.sent.is_empty() {
-            assert_eq!(poll(&mut w, &mut grab), None);
-            w.timing.now += Duration::from_millis(10);
-        }
-        let mut env = Env {
-            clipboard: &mut w.clipboard,
-            keyboard: &mut w.keyboard,
-            timing: &mut Slow(w.timing.now),
-        };
-        assert_eq!(grab.poll(&mut env, &|| true), None, "it is tried again");
-        assert_eq!(tries(&w), 1);
+        assert_eq!(first_try([0, 3, 3]), None, "it is tried again");
+    }
+
+    #[test]
+    fn a_first_try_that_takes_too_long_is_the_last() {
+        assert_eq!(first_try([0, 0, 5]), Some(Grab::NotPutBack));
     }
 
     #[test]

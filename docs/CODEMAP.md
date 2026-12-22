@@ -2004,21 +2004,21 @@ target_for_use | crates/snipdeck-app/src/controller/use_ctl.rs:1466
 route_now | crates/snipdeck-app/src/controller/use_ctl.rs:1479
 run_use_erasing | crates/snipdeck-app/src/controller/use_ctl.rs:1489
 run_use_now | crates/snipdeck-app/src/controller/use_ctl.rs:1504
-use_cut_off | crates/snipdeck-app/src/controller/use_ctl.rs:1614
-use_stopped | crates/snipdeck-app/src/controller/use_ctl.rs:1622
-schedule_clipboard_clear | crates/snipdeck-app/src/controller/use_ctl.rs:1672
-arm_clipboard_clear | crates/snipdeck-app/src/controller/use_ctl.rs:1698
-copy_private_selection | crates/snipdeck-app/src/controller/use_ctl.rs:1729
-cut_private_selection | crates/snipdeck-app/src/controller/use_ctl.rs:1756
-follow_restored_clipboard | crates/snipdeck-app/src/controller/use_ctl.rs:1771
-clipboard_clear_wait | crates/snipdeck-app/src/controller/use_ctl.rs:1785
-clear_clipboard_if_due | crates/snipdeck-app/src/controller/use_ctl.rs:1797
-clear_pending_clipboard_now | crates/snipdeck-app/src/controller/use_ctl.rs:1810
-forget_secret_files | crates/snipdeck-app/src/controller/use_ctl.rs:1828
-clear_clipboard | crates/snipdeck-app/src/controller/use_ctl.rs:1836
-selection_range | crates/snipdeck-app/src/controller/use_ctl.rs:1876
-in_front | crates/snipdeck-app/src/controller/use_ctl.rs:1885
-walk_moves_on | crates/snipdeck-app/src/controller/use_ctl.rs:1892
+use_cut_off | crates/snipdeck-app/src/controller/use_ctl.rs:1615
+use_stopped | crates/snipdeck-app/src/controller/use_ctl.rs:1632
+schedule_clipboard_clear | crates/snipdeck-app/src/controller/use_ctl.rs:1682
+arm_clipboard_clear | crates/snipdeck-app/src/controller/use_ctl.rs:1708
+copy_private_selection | crates/snipdeck-app/src/controller/use_ctl.rs:1739
+cut_private_selection | crates/snipdeck-app/src/controller/use_ctl.rs:1766
+follow_restored_clipboard | crates/snipdeck-app/src/controller/use_ctl.rs:1781
+clipboard_clear_wait | crates/snipdeck-app/src/controller/use_ctl.rs:1795
+clear_clipboard_if_due | crates/snipdeck-app/src/controller/use_ctl.rs:1807
+clear_pending_clipboard_now | crates/snipdeck-app/src/controller/use_ctl.rs:1820
+forget_secret_files | crates/snipdeck-app/src/controller/use_ctl.rs:1838
+clear_clipboard | crates/snipdeck-app/src/controller/use_ctl.rs:1846
+selection_range | crates/snipdeck-app/src/controller/use_ctl.rs:1886
+in_front | crates/snipdeck-app/src/controller/use_ctl.rs:1895
+walk_moves_on | crates/snipdeck-app/src/controller/use_ctl.rs:1902
 
 ### crates/snipdeck-app/src/controller/views.rs
 
@@ -5069,9 +5069,11 @@ a_busy_clipboard_is_put_back_once_it_is_free | crates/snipdeck-app/src/selection
 a_newer_copy_of_the_users_is_not_replaced_by_the_old_one | crates/snipdeck-app/src/selection.rs:510
 a_clipboard_that_never_comes_free_ends_the_grab_and_is_reported | crates/snipdeck-app/src/selection.rs:521
 a_stuck_clipboard_is_reported_and_not_taken_for_a_newer_copy | crates/snipdeck-app/src/selection.rs:530
-slow_reads_do_not_use_up_the_time_to_put_the_clipboard_back | crates/snipdeck-app/src/selection.rs:559
-slow_tries_to_put_the_clipboard_back_do_not_add_up | crates/snipdeck-app/src/selection.rs:576
-the_copy_key_goes_to_no_other_window | crates/snipdeck-app/src/selection.rs:597
+first_try | crates/snipdeck-app/src/selection.rs:561
+slow_reads_do_not_use_up_the_time_to_put_the_clipboard_back | crates/snipdeck-app/src/selection.rs:583
+a_first_try_that_takes_too_long_is_the_last | crates/snipdeck-app/src/selection.rs:588
+slow_tries_to_put_the_clipboard_back_do_not_add_up | crates/snipdeck-app/src/selection.rs:593
+the_copy_key_goes_to_no_other_window | crates/snipdeck-app/src/selection.rs:614
 
 ### crates/snipdeck-app/src/session_end.rs
 
@@ -12938,7 +12940,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/src/controller/history_ctl.rs` (inline) | 5 |
 | `crates/snipdeck-app/src/controller/settings_ctl.rs` (inline) | 2 |
 | `crates/snipdeck-app/src/controller/tests/access.rs` | 16 |
-| `crates/snipdeck-app/src/controller/tests/aimed.rs` | 24 |
+| `crates/snipdeck-app/src/controller/tests/aimed.rs` | 25 |
 | `crates/snipdeck-app/src/controller/tests/archive_busy.rs` | 1 |
 | `crates/snipdeck-app/src/controller/tests/capture_stack.rs` | 53 |
 | `crates/snipdeck-app/src/controller/tests/click_modes.rs` | 10 |
@@ -13024,7 +13026,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/src/screen_clip.rs` (inline) | 15 |
 | `crates/snipdeck-app/src/search_mark.rs` (inline) | 9 |
 | `crates/snipdeck-app/src/search_suggest.rs` (inline) | 10 |
-| `crates/snipdeck-app/src/selection.rs` (inline) | 14 |
+| `crates/snipdeck-app/src/selection.rs` (inline) | 15 |
 | `crates/snipdeck-app/src/session_end.rs` (inline) | 6 |
 | `crates/snipdeck-app/src/settings.rs` (inline) | 76 |
 | `crates/snipdeck-app/src/settings_binding.rs` (inline) | 21 |
