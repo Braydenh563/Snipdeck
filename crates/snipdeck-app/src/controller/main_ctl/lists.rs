@@ -1,6 +1,6 @@
 //! Lists and boards: creating, moving, renaming, reordering and deleting.
 
-use super::super::{group_ctl::Surface, history_ctl::move_recorded};
+use super::super::group_ctl::Surface;
 use snipdeck_core::{BoardId, ItemId, ListId, Placement, Sort};
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
 use snipdeck_store::Trashable;

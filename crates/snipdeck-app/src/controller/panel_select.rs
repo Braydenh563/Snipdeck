@@ -13,7 +13,7 @@ use super::{
     views::{ChooseEntry, ChooseLabel, ChooseMenu, Effect},
 };
 use crate::{
-    history::{Action, Change, Membership},
+    history::Action,
     host::ClipboardText,
     main_window::SelectMode,
     toast::{Toast, ToastKind, ToastMessage},
