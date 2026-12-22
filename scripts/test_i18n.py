@@ -157,8 +157,7 @@ class Check(Base):
         self.assertIn("plural in the source", self.p.run("check")[1])
 
     def test_a_conflict_marker_in_the_pot_or_a_po_fails(self):
-        for marker in ("<<<<<<< HEAD", "=======", ">>>>>>> origin/main"):
-            for target in ("pot", "de"):
+        for marker in ("            for target in ("pot", "de"):
                 path = i18n.ROOT / "lang" / "snipdeck-ui.pot" if target == "pot" else i18n.po_path("de")
                 good = path.read_text(encoding="utf-8")
                 path.write_text(marker + "\n" + good, encoding="utf-8")
@@ -248,6 +247,7 @@ class Style(unittest.TestCase):
         self.assertEqual(self.bad("de", "Press Enter", "Enter drücken", glossary), [])
         self.assertEqual(self.bad("de", "enter the name", "Namen eingeben", glossary), [], "case matters")
 
+<<<<<<< HEAD
     def test_a_glossary_term_can_forbid_a_regex_and_allow_a_msgid(self):
         glossary = [{"id": "tag", "pattern": r"\btags?\b", "avoid_re": {"de": r"\bTags?\b|(?i:markier)"},
                      "stems": {"de": ["Schlagwort"]}, "allow": ["create tags label"]}]
@@ -272,6 +272,12 @@ class Style(unittest.TestCase):
     def test_the_search_syntax_tag_colon_is_not_the_noun(self):
         self.assertEqual(self.bad("de", "-word excludes, and tag:, list: filter.",
                                   "-Wort schließt aus, und tag:, list: filtern.", self.REAL), [])
+
+    def test_the_library_is_never_a_software_library_in_chinese(self):
+        glossary = json.loads((pathlib.Path(i18n.__file__).parent / "glossary.json").read_text(encoding="utf-8"))["terms"]
+        self.assertTrue(self.bad("zh-Hans", "Updating your library…", "正在更新你的库…", glossary))
+        self.assertEqual(self.bad("zh-Hans", "Updating your library…", "正在更新你的资料库…", glossary), [])
+        self.assertEqual(self.bad("zh-Hans", "The licences of the libraries", "库的许可证", glossary), [])
 
     def test_cognates_are_allowed_only_in_their_locale(self):
         self.assertEqual(self.bad("fr", "Menu", "Menu"), [])
@@ -338,6 +344,9 @@ class Wired(Base):
             if "stems" in term:
                 self.assertEqual(sorted(term["stems"]), sorted(i18n.LOCALES), term["id"])
             self.assertTrue(set(term.get("avoid", {})) <= set(i18n.LOCALES), term["id"])
+            self.assertTrue(set(term.get("avoid_re", {})) <= set(i18n.LOCALES), term["id"])
+            for wrong in term.get("avoid_re", {}).values():
+                re.compile(wrong)
 
 
 class TodoAndApply(Base):

@@ -526,13 +526,7 @@ where
 
 /// The title of the first item an export left out, cut to fit a toast.
 fn first_title(skipped: &[snipdeck_portable::SkippedItem]) -> String {
-    const MAX: usize = 40;
-    let title = skipped.first().map_or("", |s| s.title.as_str());
-    let mut cut: String = title.chars().take(MAX).collect();
-    if title.chars().count() > MAX {
-        cut.push('…');
-    }
-    cut
+    crate::toast::cut_title(skipped.first().map_or("", |s| s.title.as_str()))
 }
 
 /// Runs what a `begin_*` call came to: a job goes to the archive offload and, when it is done on

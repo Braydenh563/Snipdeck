@@ -1,0 +1,32 @@
+diff --git a/crates/snipdeck-app/src/controller/tests/recent.rs b/crates/snipdeck-app/src/controller/tests/recent.rs
+index 1590498..1e4b885 100644
+--- a/crates/snipdeck-app/src/controller/tests/recent.rs
++++ b/crates/snipdeck-app/src/controller/tests/recent.rs
+@@ -850,3 +850,27 @@ fn a_recent_paste_waits_for_the_paste_still_restoring_the_clipboard() {
+         w.ctl.services().clipboard.log
+     );
+ }
++
++/// A picture copied after "Erase library" is shown as itself, not as the erased library's picture
++/// that had the same entry number.
++#[test]
++fn a_picture_copied_after_an_erase_does_not_show_the_erased_one() {
++    let dir = tempfile::tempdir().expect("dir");
++    let mut w = recent_world();
++    let copy = |width, height| ClipboardObservation {
++        image: Some(png_of(width, height)),
++        source_app: Some("snippingtool.exe".to_owned()),
++        ..ClipboardObservation::default()
++    };
++    let shown = |w: &World| {
++        let entries = w.ctl.recent_entries();
++        assert_eq!(entries.len(), 1, "one entry");
++        let size = crate::binding::recent_thumb(entries[0].id, entries[0].thumb.as_deref()).size();
++        (size.width, size.height)
++    };
++    w.ctl.on_clipboard_change(&copy(12, 8));
++    assert_eq!(shown(&w), (12, 8));
++    assert!(w.ctl.erase_library(dir.path(), true));
++    w.ctl.on_clipboard_change(&copy(5, 9));
++    assert_eq!(shown(&w), (5, 9), "the new picture's own thumbnail");
++}

@@ -585,6 +585,12 @@ ui_tests! {
         chord(ui.window(), &[Key::Control], "f");
         settle();
         assert!(ui.get_find_open(), "Ctrl+F opens the bar");
+        ui.set_find_open(false);
+        settle();
+        click(&content);
+        chord(ui.window(), &[Key::Control], "F");
+        settle();
+        assert!(ui.get_find_open(), "also with Caps Lock on");
         assert!(ui.get_find_focus_request() > 0, "and takes the keyboard to the Find field");
         assert!(!missing(&ui, "Find", AccessibleRole::TextInput));
     }
@@ -3667,5 +3673,41 @@ ui_tests! {
         type_text(ui.window(), "x");
         assert_eq!(ui.get_source_path(), "", "the path field did not take the focus");
         assert!(ui.get_item_title().ends_with('x'), "the title did");
+    }
+}
+
+ui_tests! {
+    fn the_change_form_says_why_windows_refused_the_key() {
+        let (ui, _log) = settings();
+        ui.set_master_state(2);
+        ui.set_master_locked(false);
+        settle();
+        find(&ui, "Change…", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        let spoken = |ui: &SettingsPage| ElementQuery::from_root(ui).match_descendants().find_all().iter()
+            .filter_map(|e| e.accessible_label()).map(|l| l.to_string()).collect::<Vec<_>>();
+        let before = spoken(&ui);
+        ui.set_master_problem(snipdeck_ui::MasterProblem::Failed);
+        settle();
+        let failed = spoken(&ui);
+        assert!(failed.iter().any(|l| !before.contains(l)), "control: another problem is shown");
+        ui.set_master_problem(snipdeck_ui::MasterProblem::KeyRejected);
+        settle();
+        let rejected = spoken(&ui);
+        assert!(rejected.iter().any(|l| !before.contains(l)), "the refused key is shown nowhere in the form");
+    }
+
+    fn ctrl_z_with_caps_lock_takes_a_tool_back() {
+        for z in ["z", "Z"] {
+            let (ui, log) = item_editor();
+            ui.on_undo_requested(log_hook(&log, "undo"));
+            ui.set_has_backup(true);
+            ui.invoke_place_selection(0, 0);
+            settle();
+            take(&log);
+            chord(ui.window(), &[Key::Control], z);
+            settle();
+            assert!(take(&log).contains(&"undo".to_string()), "Ctrl+{z} did not take the tool back");
+        }
     }
 }
