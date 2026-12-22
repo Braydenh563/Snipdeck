@@ -2292,6 +2292,7 @@ mod tests {
             docked_flat: Some((440, 300)),
             along: Some(60),
             other_along: vec![(DockEdge::Top, 300)],
+            scale_percent: None,
         });
         let back = Settings::from_json(&settings.to_json());
         assert_eq!(back.panel_geometry, settings.panel_geometry);
@@ -2502,6 +2503,7 @@ mod tests {
             docked_flat: None,
             along: None,
             other_along: Vec::new(),
+            scale_percent: None,
         };
         let mut settings = Settings {
             panel_geometry: vec![

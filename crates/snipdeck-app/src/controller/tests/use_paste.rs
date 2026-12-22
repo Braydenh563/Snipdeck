@@ -1792,7 +1792,10 @@ fn a_swallowed_tab_given_back_is_a_plain_tab_whatever_is_held() {
     let (mut w, _typing) = suggest_world(";two");
     let typed = suggestion(&w, ";two", 2, false);
     // Ctrl went down between the Tab and its replay: Ctrl+Tab would switch the target's tab.
-    let held = Modifiers::NONE.with(Modifier::Ctrl);
+    let held = Modifiers {
+        ctrl: true,
+        ..Modifiers::default()
+    };
     w.ctl.services.keyboard.held = held;
     assert_eq!(w.ctl.accept_hinted(&typed, false), TypedOutcome::Skipped);
     let sent = backspaces_sent(&mut w);

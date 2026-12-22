@@ -388,6 +388,7 @@ fn a_stored_place_is_fitted_to_a_monitor_that_has_become_smaller() {
             docked_flat: None,
             along: None,
             other_along: Vec::new(),
+            scale_percent: None,
         });
     });
     assert_eq!(
