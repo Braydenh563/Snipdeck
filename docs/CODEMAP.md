@@ -11090,27 +11090,28 @@ parse_name | crates/snipdeck-portable/src/import.rs:423
 trigger_options | crates/snipdeck-portable/src/import.rs:436
 invalid_trigger | crates/snipdeck-portable/src/import.rs:451
 parse_key | crates/snipdeck-portable/src/import.rs:455
-unique | crates/snipdeck-portable/src/import.rs:467
-build_plan | crates/snipdeck-portable/src/import.rs:484
-distrust_claims | crates/snipdeck-portable/src/import.rs:611
-check_counts | crates/snipdeck-portable/src/import.rs:636
-Builder | crates/snipdeck-portable/src/import.rs:675
-impl Builder<'_, R> | crates/snipdeck-portable/src/import.rs:692
-read_tags | crates/snipdeck-portable/src/import.rs:698
-read_group_parents | crates/snipdeck-portable/src/import.rs:769
-list | crates/snipdeck-portable/src/import.rs:808
-item | crates/snipdeck-portable/src/import.rs:867
-format | crates/snipdeck-portable/src/import.rs:970
-asset_ref | crates/snipdeck-portable/src/import.rs:1025
-check_shape | crates/snipdeck-portable/src/import.rs:1075
-Payload | crates/snipdeck-portable/src/import.rs:1102
-Verdict | crates/snipdeck-portable/src/import.rs:1112
-Verified | crates/snipdeck-portable/src/import.rs:1121
-Checked | crates/snipdeck-portable/src/import.rs:1137
-verify | crates/snipdeck-portable/src/import.rs:1151
-is_sealed | crates/snipdeck-portable/src/import.rs:1207
-verify_item | crates/snipdeck-portable/src/import.rs:1216
-check_source | crates/snipdeck-portable/src/import.rs:1270
+board_key | crates/snipdeck-portable/src/import.rs:468
+unique | crates/snipdeck-portable/src/import.rs:481
+build_plan | crates/snipdeck-portable/src/import.rs:498
+distrust_claims | crates/snipdeck-portable/src/import.rs:606
+check_counts | crates/snipdeck-portable/src/import.rs:631
+Builder | crates/snipdeck-portable/src/import.rs:670
+impl Builder<'_, R> | crates/snipdeck-portable/src/import.rs:687
+read_tags | crates/snipdeck-portable/src/import.rs:693
+read_group_parents | crates/snipdeck-portable/src/import.rs:764
+list | crates/snipdeck-portable/src/import.rs:803
+item | crates/snipdeck-portable/src/import.rs:862
+format | crates/snipdeck-portable/src/import.rs:965
+asset_ref | crates/snipdeck-portable/src/import.rs:1020
+check_shape | crates/snipdeck-portable/src/import.rs:1070
+Payload | crates/snipdeck-portable/src/import.rs:1097
+Verdict | crates/snipdeck-portable/src/import.rs:1107
+Verified | crates/snipdeck-portable/src/import.rs:1116
+Checked | crates/snipdeck-portable/src/import.rs:1132
+verify | crates/snipdeck-portable/src/import.rs:1146
+is_sealed | crates/snipdeck-portable/src/import.rs:1202
+verify_item | crates/snipdeck-portable/src/import.rs:1211
+check_source | crates/snipdeck-portable/src/import.rs:1265
 
 ### crates/snipdeck-portable/src/importers.rs
 

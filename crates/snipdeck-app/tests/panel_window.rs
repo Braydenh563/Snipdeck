@@ -4180,19 +4180,36 @@ fn the_highlighted_row_is_the_one_delete_takes() {
     });
 }
 
-/// Review of P9b: a click on a strip button while another program has the keyboard takes nothing from it.
+/// Review of P9b: a click on a strip button while another program has the keyboard takes nothing from it. The host
+/// parks the focus before such a press (`main.rs`), so any field the button handed it to would ask for the keyboard.
 #[test]
 fn focus_walk_the_strip_buttons_clicked_from_another_program_take_no_foreground() {
     on_ui_thread(|| {
-        let r = rig();
-        r.window()
-            .dispatch_event(slint::platform::WindowEvent::WindowActiveChanged(false));
-        asked(&r);
-        r.host.calls.borrow_mut().clear();
-        for name in ["Select items", "Done"] {
-            click(r.window(), &element(&r.ui, name, AccessibleRole::Button));
+        let mut took = Vec::new();
+        for name in ["Select items", "Done", "Move to Trash", "Clear selection"] {
+            let r = rig();
+            r.ui.invoke_select_mode_changed(true);
+            r.ui.invoke_select_all_requested();
             r.binding.redraw();
-            assert!(!asked(&r).contains(&"activate"), "{name}");
+            slint::platform::update_timers_and_animations();
+            r.window()
+                .dispatch_event(slint::platform::WindowEvent::WindowActiveChanged(false));
+            r.ui.invoke_park_focus();
+            slint::platform::update_timers_and_animations();
+            asked(&r);
+            r.host.calls.borrow_mut().clear();
+            // The bulk bar comes after the strip, which has a "Move to Trash" of its own.
+            let button = ElementHandle::find_by_accessible_label(&r.ui, name)
+                .filter(|e| e.accessible_role() == Some(AccessibleRole::Button))
+                .last()
+                .unwrap_or_else(|| panic!("no button labelled {name:?}"));
+            click(r.window(), &button);
+            r.binding.redraw();
+            slint::platform::update_timers_and_animations();
+            if asked(&r).contains(&"activate") {
+                took.push(name);
+            }
         }
+        assert_eq!(took, [""; 0], "took the foreground");
     });
 }

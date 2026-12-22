@@ -4065,6 +4065,8 @@ ui_tests! {
     fn holding_delete_deletes_once() {
         let (ui, log) = start();
         press_key(&ui, Key::DownArrow);
+        // The app's answer: the cursor row is highlighted, and Delete acts on it.
+        ui.set_selected_count(1);
         take(&log);
         hold(ui.window(), &key(Key::Delete));
         settle();
