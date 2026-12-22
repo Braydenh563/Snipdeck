@@ -2849,3 +2849,83 @@ fn a_list_emptied_after_one_click_comes_back_card_by_card() {
         }
     });
 }
+
+/// Blind test 7A, R5: the box used once, then a search and "Clear search": Ctrl+N opens the box again and the text typed
+/// there is saved, with the keyboard never on a field that is not shown.
+#[test]
+fn ctrl_n_opens_the_box_again_after_a_search() {
+    on_ui_thread(|| {
+        for by_key in [false, true] {
+            let r = rig();
+            click(
+                r.window(),
+                &element(&r.ui, "Email replies", AccessibleRole::ListItem),
+            );
+            frame(&r);
+            add_an_item_inline(&r);
+            let count = r.titles().len();
+            chord(r.window(), &[Key::Control], "f");
+            type_text(r.window(), "zzz");
+            // The search waits for a pause in the typing.
+            frame(&r);
+            assert_eq!(r.titles().len(), 0, "control: nothing matches");
+            if by_key {
+                tap(&r, Key::Escape);
+            } else {
+                // The one under "nothing found", as the tester used.
+                let clear = ElementHandle::find_by_accessible_label(&r.ui, "Clear search")
+                    .filter(|e| e.accessible_role() == Some(AccessibleRole::Button))
+                    .last()
+                    .expect("Clear search");
+                click(r.window(), &clear);
+            }
+            frame(&r);
+            assert_eq!(r.titles().len(), count, "control: the list is back");
+            assert_ne!(
+                focus_label(r.window()).as_deref(),
+                Some("New item"),
+                "the folded box has no keyboard"
+            );
+            chord(r.window(), &[Key::Control], "n");
+            frame(&r);
+            assert_eq!(focus_label(r.window()).as_deref(), Some("New item"));
+            type_text(r.window(), "test1");
+            tap(&r, Key::Return);
+            assert!(
+                r.titles().iter().any(|t| t == "test1"),
+                "by key {by_key}: {:?}",
+                r.titles()
+            );
+        }
+    });
+}
+
+/// Blind test 7A, P6: with several cards marked, Copy in the menu copies them all as Ctrl+C does, and a click on a grey
+/// entry does nothing: the marks stay and the menu stays open.
+#[test]
+fn the_menu_of_several_marked_cards_copies_them_and_a_grey_entry_does_nothing() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.invoke_select_requested(1, SelectMode::Replace);
+        r.ui.invoke_select_requested(3, SelectMode::Extend);
+        r.ui.invoke_focus_items();
+        frame(&r);
+        tap(&r, Key::Menu);
+        assert!(r.ui.get_menu_open(), "control: the menu");
+        click(
+            r.window(),
+            &element(&r.ui, "Edit…", AccessibleRole::ListItem),
+        );
+        frame(&r);
+        assert_eq!(r.ui.get_selected_count(), 3, "the marks stay");
+        assert!(r.ui.get_menu_open(), "a grey entry does not close the menu");
+        click(
+            r.window(),
+            &element(&r.ui, "Copy", AccessibleRole::ListItem),
+        );
+        frame(&r);
+        assert!(!r.ui.get_menu_open());
+        assert_eq!(r.ui.get_selected_count(), 3);
+        assert_eq!(r.ui.get_toast_text(), "Copied");
+    });
+}

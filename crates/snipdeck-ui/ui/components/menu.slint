@@ -120,14 +120,14 @@ export component MenuItem inherits Rectangle {
         }
     }
 
+    // A grey row takes the pointer too and does nothing with it: the click must not reach what lies behind the menu.
     touch := TouchArea {
-        enabled: !root.disabled;
         changed has-hover => {
-            if (self.has-hover) {
+            if (self.has-hover && !root.disabled) {
                 root.pointer-entered();
             }
         }
-        clicked => { root.activated(); }
+        clicked => { if (!root.disabled) { root.activated(); } }
     }
 }
 
@@ -524,6 +524,9 @@ export component Menu inherits Rectangle {
             accessible-role: none;
         }
     }
+
+    // The separators and the edge are part of the menu: a click there stays here (as on a grey row).
+    TouchArea { }
 
     flick := Flickable {
         content-height: lay.preferred-height;
