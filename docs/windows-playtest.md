@@ -486,6 +486,15 @@ Each step names the pull request it checks. Skip one whose pull request is not m
 ### Step 93 · A shortcut Snipdeck already uses
 - In Settings > Shortcuts record, for one action, the shortcut another action has. Expect: "… is already used for “…”.", and both actions still work as before.
 
+### Step 94 · A sensitive copy still clears after a paste (#260)
+- Settings > Privacy, "Clear the clipboard after copying a sensitive item": 30 seconds. Copy a sensitive item (Shift+click), then within 30 seconds click an ordinary item to paste it into Notepad.
+- Wait 40 seconds, then press Ctrl+V in Notepad. Expect: the sensitive text is not pasted.
+
+### Step 95 · Two libraries side by side
+- With your normal Snipdeck running, run `snipdeck.exe --data-dir C:\SnipB`. Expect: a second Snipdeck starts on an empty library and your own stays as it was.
+- Run the same command again. Expect: the second one comes to the front, and no third one starts.
+- Quit the second from its tray icon. Expect: your own keeps running and its shortcuts work.
+
 ---
 
 # Part 3: the rest of the original checklist
