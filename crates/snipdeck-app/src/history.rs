@@ -1486,6 +1486,7 @@ mod tests {
             group: None,
             rank: 5,
             prev,
+            next: None,
         }
     }
 
@@ -1762,6 +1763,7 @@ mod tests {
             item,
             text: Some("x".repeat(len)),
             formats: None,
+            blobs: Vec::new(),
             trigger: None,
         })
     }
