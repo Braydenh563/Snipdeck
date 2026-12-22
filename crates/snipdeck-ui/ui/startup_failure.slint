@@ -54,8 +54,11 @@ export component StartupFailureWindow inherits Window {
     title: @tr("Snipdeck couldn’t start");
     background: Theme.bg-app;
     min-width: max(360px, 290px * SystemLook.text-scale);
-    // The buttons stay in the window however narrow it is made.
-    min-height: root.wanted-height;
+    // The buttons stay in the window however narrow it is made. Followed by hand: a binding
+    // from the laid-out position to the window's own limit is a loop.
+    min-height: root.floor;
+    property <length> floor;
+    changed wanted-height => { root.floor = root.wanted-height; }
     preferred-width: root.wanted-width;
     preferred-height: content.preferred-height;
     out property <length> wanted-width: max(520px, 400px * SystemLook.text-scale);
