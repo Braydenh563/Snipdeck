@@ -291,13 +291,15 @@ fn what_became_of_a_paste_is_said_over_the_other_app() {
 #[test]
 fn a_colour_moves_the_stack_on_only_when_it_was_pasted_or_cannot_be() {
     for (elevated, title) in [(false, "One"), (true, "Two")] {
+        let mut w = world();
+        stack(&mut w);
+        // "Paste next" offers the item and cannot bring Outlook forward.
+        w.targets.refuse_refocus(true);
+        w.targets.set_own_foreground(true);
+        assert_eq!(w.ctl.paste_next(), Some(GONE));
         let mut target = outlook();
         target.elevated = elevated;
-        let mut w = world_with(Some(target), Settings::new_install());
-        stack(&mut w);
-        w.targets.refuse_refocus(true);
-        // For the ordinary Target only: the elevated one is never brought forward.
-        w.targets.set_own_foreground(!elevated);
+        w.targets.set(Some(target));
         let (id, red) = (
             w.ids[0],
             snipdeck_colour::Rgba8 {
