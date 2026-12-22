@@ -444,7 +444,9 @@ where
         }
         self.cancel_unlock();
         self.parked_sensitive.clear();
-        self.pending.push(Effect::Quit);
+        // Asked again only about a text that was typed since.
+        let effects = self.quit();
+        self.pending.extend(effects);
     }
 
     /// `stopped` found its item locked and its toast asked for the unlock: that unlock finishes it.

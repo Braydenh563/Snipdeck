@@ -305,3 +305,41 @@ fn every_quit_asks_about_a_sensitive_quick_box() {
         assert_eq!(w.ctl.quit_question(), QuitQuestion::Locked, "{route}");
     }
 }
+
+/// A library that never had a password or a sensitive item: there is no key to seal with.
+#[test]
+fn quit_without_a_key_shows_a_quick_boxs_secret_in_an_editor() {
+    let mut w = world();
+    assert!(!w.ctl.library_locked());
+    let _box = quick_box(&mut w, Origin::Panel, SECRET);
+    assert_eq!(w.ctl.on_tray(TrayEvent::Quit), []);
+    assert_eq!(editor_text(&w).as_deref(), Some(SECRET));
+    w.ctl.item_editor_cancel();
+    assert_eq!(w.ctl.on_tray(TrayEvent::Quit), [Effect::Quit]);
+}
+
+#[test]
+fn quit_does_not_stop_at_a_sensitive_editor_that_came_back_unchanged() {
+    let mut w = locked_world();
+    let id = w.ids[0];
+    w.ctl.toggle_item_sensitive(id);
+    w.ctl.open_item_editor(id);
+    w.ctl.lock_now();
+    unlock(&mut w);
+    assert!(w.ctl.item_editor_view().is_some(), "back");
+    assert_eq!(w.ctl.on_tray(TrayEvent::Quit), [Effect::Quit]);
+}
+
+#[test]
+fn quit_and_lose_it_asks_again_about_what_was_typed_since() {
+    let mut w = locked_world();
+    type_new_secret(&mut w, "the first");
+    w.ctl.lock_now();
+    w.ctl.take_pending();
+    assert_eq!(w.ctl.on_tray(TrayEvent::Quit), [Effect::OpenUnlock]);
+    let _box = quick_box(&mut w, Origin::Main, SECRET);
+    w.ctl.quit_anyway();
+    assert_eq!(w.ctl.take_pending(), [Effect::OpenUnlock], "not that one");
+    w.ctl.quit_anyway();
+    assert_eq!(w.ctl.take_pending(), [Effect::Quit]);
+}

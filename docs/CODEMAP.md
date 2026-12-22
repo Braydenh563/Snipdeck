@@ -999,20 +999,20 @@ has_draft | crates/snipdeck-app/src/controller/editor_ctl.rs:811
 becomes_new | crates/snipdeck-app/src/controller/editor_ctl.rs:819
 restore_parked_editor | crates/snipdeck-app/src/controller/editor_ctl.rs:833
 parked_editor_next | crates/snipdeck-app/src/controller/editor_ctl.rs:894
-item_editor_tag_toggled | crates/snipdeck-app/src/controller/editor_ctl.rs:905
-item_editor_remove_formatting | crates/snipdeck-app/src/controller/editor_ctl.rs:922
-item_editor_tag_added | crates/snipdeck-app/src/controller/editor_ctl.rs:934
-item_editor_picked | crates/snipdeck-app/src/controller/editor_ctl.rs:944
-item_editor_autosave | crates/snipdeck-app/src/controller/editor_ctl.rs:973
-clear_draft | crates/snipdeck-app/src/controller/editor_ctl.rs:1036
-item_editor_cancel | crates/snipdeck-app/src/controller/editor_ctl.rs:1051
-item_editor_park | crates/snipdeck-app/src/controller/editor_ctl.rs:1061
-item_editor_delete | crates/snipdeck-app/src/controller/editor_ctl.rs:1073
-ResolvedTags | crates/snipdeck-app/src/controller/editor_ctl.rs:1084
-preview_of | crates/snipdeck-app/src/controller/editor_ctl.rs:1089
-build_formats | crates/snipdeck-app/src/controller/editor_ctl.rs:1099
-save_failed_message | crates/snipdeck-app/src/controller/editor_ctl.rs:1130
-open_failed | crates/snipdeck-app/src/controller/editor_ctl.rs:1142
+item_editor_tag_toggled | crates/snipdeck-app/src/controller/editor_ctl.rs:911
+item_editor_remove_formatting | crates/snipdeck-app/src/controller/editor_ctl.rs:928
+item_editor_tag_added | crates/snipdeck-app/src/controller/editor_ctl.rs:940
+item_editor_picked | crates/snipdeck-app/src/controller/editor_ctl.rs:950
+item_editor_autosave | crates/snipdeck-app/src/controller/editor_ctl.rs:979
+clear_draft | crates/snipdeck-app/src/controller/editor_ctl.rs:1042
+item_editor_cancel | crates/snipdeck-app/src/controller/editor_ctl.rs:1057
+item_editor_park | crates/snipdeck-app/src/controller/editor_ctl.rs:1067
+item_editor_delete | crates/snipdeck-app/src/controller/editor_ctl.rs:1079
+ResolvedTags | crates/snipdeck-app/src/controller/editor_ctl.rs:1090
+preview_of | crates/snipdeck-app/src/controller/editor_ctl.rs:1095
+build_formats | crates/snipdeck-app/src/controller/editor_ctl.rs:1105
+save_failed_message | crates/snipdeck-app/src/controller/editor_ctl.rs:1136
+open_failed | crates/snipdeck-app/src/controller/editor_ctl.rs:1148
 
 ### crates/snipdeck-app/src/controller/editor_ctl/open.rs
 
@@ -1340,36 +1340,36 @@ quit | crates/snipdeck-app/src/controller/lock_ctl.rs:406
 quit_question_settled | crates/snipdeck-app/src/controller/lock_ctl.rs:424
 quit_question | crates/snipdeck-app/src/controller/lock_ctl.rs:432
 quit_anyway | crates/snipdeck-app/src/controller/lock_ctl.rs:441
-finish_after_unlock | crates/snipdeck-app/src/controller/lock_ctl.rs:451
-cancel_unlock | crates/snipdeck-app/src/controller/lock_ctl.rs:462
-master_busy | crates/snipdeck-app/src/controller/lock_ctl.rs:483
-master_current | crates/snipdeck-app/src/controller/lock_ctl.rs:491
-report_master_failed | crates/snipdeck-app/src/controller/lock_ctl.rs:497
-invalidate_master | crates/snipdeck-app/src/controller/lock_ctl.rs:511
-start | crates/snipdeck-app/src/controller/lock_ctl.rs:517
-begin_unlock_with_password | crates/snipdeck-app/src/controller/lock_ctl.rs:530
-begin_set_master_password | crates/snipdeck-app/src/controller/lock_ctl.rs:561
-begin_change_master_password | crates/snipdeck-app/src/controller/lock_ctl.rs:602
-begin_remove_master_password | crates/snipdeck-app/src/controller/lock_ctl.rs:630
-finish_master | crates/snipdeck-app/src/controller/lock_ctl.rs:655
-show_unparked | crates/snipdeck-app/src/controller/lock_ctl.rs:751
-finish_unlock | crates/snipdeck-app/src/controller/lock_ctl.rs:760
-show_key_toast | crates/snipdeck-app/src/controller/lock_ctl.rs:791
-complete_unlock | crates/snipdeck-app/src/controller/lock_ctl.rs:797
-check_idle | crates/snipdeck-app/src/controller/lock_ctl.rs:839
-refuse_while_archiving | crates/snipdeck-app/src/controller/lock_ctl.rs:848
-check_idle_for_change | crates/snipdeck-app/src/controller/lock_ctl.rs:861
-check_not_waiting | crates/snipdeck-app/src/controller/lock_ctl.rs:870
-note_wrong_password | crates/snipdeck-app/src/controller/lock_ctl.rs:877
-provider | crates/snipdeck-app/src/controller/lock_ctl.rs:888
-stored_record | crates/snipdeck-app/src/controller/lock_ctl.rs:895
-check_can_change | crates/snipdeck-app/src/controller/lock_ctl.rs:903
-search_ready | crates/snipdeck-app/src/controller/lock_ctl.rs:917
-warm_search | crates/snipdeck-app/src/controller/lock_ctl.rs:922
-idle_lock | crates/snipdeck-app/src/controller/lock_ctl.rs:930
-idle_lock_wait | crates/snipdeck-app/src/controller/lock_ctl.rs:937
-lock_if_idle | crates/snipdeck-app/src/controller/lock_ctl.rs:950
-lock_now | crates/snipdeck-app/src/controller/lock_ctl.rs:964
+finish_after_unlock | crates/snipdeck-app/src/controller/lock_ctl.rs:453
+cancel_unlock | crates/snipdeck-app/src/controller/lock_ctl.rs:464
+master_busy | crates/snipdeck-app/src/controller/lock_ctl.rs:485
+master_current | crates/snipdeck-app/src/controller/lock_ctl.rs:493
+report_master_failed | crates/snipdeck-app/src/controller/lock_ctl.rs:499
+invalidate_master | crates/snipdeck-app/src/controller/lock_ctl.rs:513
+start | crates/snipdeck-app/src/controller/lock_ctl.rs:519
+begin_unlock_with_password | crates/snipdeck-app/src/controller/lock_ctl.rs:532
+begin_set_master_password | crates/snipdeck-app/src/controller/lock_ctl.rs:563
+begin_change_master_password | crates/snipdeck-app/src/controller/lock_ctl.rs:604
+begin_remove_master_password | crates/snipdeck-app/src/controller/lock_ctl.rs:632
+finish_master | crates/snipdeck-app/src/controller/lock_ctl.rs:657
+show_unparked | crates/snipdeck-app/src/controller/lock_ctl.rs:753
+finish_unlock | crates/snipdeck-app/src/controller/lock_ctl.rs:762
+show_key_toast | crates/snipdeck-app/src/controller/lock_ctl.rs:793
+complete_unlock | crates/snipdeck-app/src/controller/lock_ctl.rs:799
+check_idle | crates/snipdeck-app/src/controller/lock_ctl.rs:841
+refuse_while_archiving | crates/snipdeck-app/src/controller/lock_ctl.rs:850
+check_idle_for_change | crates/snipdeck-app/src/controller/lock_ctl.rs:863
+check_not_waiting | crates/snipdeck-app/src/controller/lock_ctl.rs:872
+note_wrong_password | crates/snipdeck-app/src/controller/lock_ctl.rs:879
+provider | crates/snipdeck-app/src/controller/lock_ctl.rs:890
+stored_record | crates/snipdeck-app/src/controller/lock_ctl.rs:897
+check_can_change | crates/snipdeck-app/src/controller/lock_ctl.rs:905
+search_ready | crates/snipdeck-app/src/controller/lock_ctl.rs:919
+warm_search | crates/snipdeck-app/src/controller/lock_ctl.rs:924
+idle_lock | crates/snipdeck-app/src/controller/lock_ctl.rs:932
+idle_lock_wait | crates/snipdeck-app/src/controller/lock_ctl.rs:939
+lock_if_idle | crates/snipdeck-app/src/controller/lock_ctl.rs:952
+lock_now | crates/snipdeck-app/src/controller/lock_ctl.rs:966
 
 ### crates/snipdeck-app/src/controller/lock_ctl/backup_key.rs
 
@@ -13835,7 +13835,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/src/controller/tests/dock.rs` | 117 |
 | `crates/snipdeck-app/src/controller/tests/explorer_save.rs` | 14 |
 | `crates/snipdeck-app/src/controller/tests/group_nesting.rs` | 21 |
-| `crates/snipdeck-app/src/controller/tests/held_text.rs` | 13 |
+| `crates/snipdeck-app/src/controller/tests/held_text.rs` | 16 |
 | `crates/snipdeck-app/src/controller/tests/hints.rs` | 12 |
 | `crates/snipdeck-app/src/controller/tests/item_menu_parity.rs` | 2 |
 | `crates/snipdeck-app/src/controller/tests/last_answers.rs` | 11 |

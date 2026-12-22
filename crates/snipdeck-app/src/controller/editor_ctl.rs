@@ -679,7 +679,7 @@ where
             && let Some(live) = self.editor_env.text_source.as_ref().and_then(|read| read())
         {
             slot.live_sensitive = live.sensitive;
-            slot.latest = Some(live);
+            slot.latest = slot.sensitive().then_some(live);
         }
     }
 
@@ -693,7 +693,7 @@ where
         self.read_editor_window();
         let unsaved = self.item_editor.as_ref().is_some_and(|slot| {
             let input = slot.latest.as_ref().unwrap_or(&slot.fields);
-            slot.sensitive() && (slot.restored || slot.draft_of(input) != slot.baseline)
+            slot.sensitive() && slot.draft_of(input) != slot.baseline
         });
         unsaved && self.raise_item_editor()
     }
@@ -757,9 +757,9 @@ where
     fn seal_held(&mut self) {
         let mut parked = std::mem::take(&mut self.parked_sensitive);
         for editor in &mut parked {
-            if let Held::Plain(packed) = &mut editor.held {
-                let packed = std::mem::take(packed);
-                editor.held = self.hold(packed);
+            if let Held::Plain(texts) = &mut editor.held {
+                let texts = std::mem::take(texts);
+                editor.held = self.hold(texts);
             }
         }
         self.parked_sensitive = parked;
@@ -892,7 +892,13 @@ where
 
     /// An editor closed: a sensitive one that waited behind it since an unlock opens again.
     pub(super) fn parked_editor_next(&mut self) {
-        if self.store.is_unlocked() && self.restore_parked_editor() == Unparked::Lost {
+        // What was held without a key needs none, unless the library is locked.
+        let opens = match self.parked_sensitive.last().map(|editor| &editor.held) {
+            Some(Held::Plain(_)) => !self.library_locked(),
+            Some(Held::Sealed(..)) => self.store.is_unlocked(),
+            None => false,
+        };
+        if opens && self.restore_parked_editor() == Unparked::Lost {
             self.show_toast(Toast {
                 kind: ToastKind::Neutral,
                 message: ToastMessage::LockedEditorClosed,

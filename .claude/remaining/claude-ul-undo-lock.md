@@ -57,14 +57,8 @@ The P2 session takes M9 and M12, with small changes in history_ctl.rs.
   `group_exists` and the `lists()` read in the Undo of an import; a group header dragged onto a sidebar
   list, tag or the Trash does nothing and says nothing.
 
-## Rows shared out by the hub (14:27 UTC), in this order, on top of `claude/hub3-train-2`
-- 25 and 18 with 59 (one sha), then 74, 75, 76, 44, then 47 and 52. Not mine any more: 79, 48, 60, 58, 77.
-- The first draft of all rows is the local branch `ul-batch-2` (never compiled, not pushed).
-- Audit 7 B second pass: U1 to U4 covered in `undo_forgotten.rs`. U5 is a known limit.
+## Lock findings from blind round 7 (R1 to R4)
+- Done, with two security reviews (by reading). Findings left open are in the PR body.
+- Rows 18, 25, 59, 44, 47, 52, 74, 75, 76 belong to packages 1, 2 and 5 now (hub, 16:20 UTC).
 - `permanent()` keeps today's behaviour (hub): a step whose content file is missing is dropped.
-
-## Lock findings from blind round 7 (hub, HIGH, own sha, before the rows)
-- Written, being compiled and tested: a lock empties a Sensitive quick-add box (Main, Panel) and holds its text
-  for the unlock (R4); the toast's words and Quit's question (R2); a second lock keeps what is held (R3).
-- Test for R1 (card dragged up onto a group) written for Main and Panel, not run yet.
-- Next: run the tests, see them fail without the fix, a security review, PR body, all-clear to the hub.
+- Next: tests and CI green on the head, then the all-clear to the hub.
