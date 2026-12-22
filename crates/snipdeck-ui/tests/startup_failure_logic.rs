@@ -11,7 +11,7 @@
 
 use std::{cell::RefCell, rc::Rc};
 
-use i_slint_backend_testing::{AccessibleRole, ElementHandle};
+use i_slint_backend_testing::{AccessibleRole, ElementHandle, ElementQuery};
 use i_slint_core::{
     accessibility::AccessibleStringProperty,
     item_tree::{ItemRc, ParentItemTraversalMode},
@@ -279,5 +279,68 @@ fn a_folder_that_does_not_open_keeps_the_buttons_in_the_window() {
             assert!(ui.get_open_folder_failed());
             assert_buttons_inside(&ui, &format!("{scale}"));
         }
+    });
+}
+
+fn button_widths(ui: &StartupFailureWindow, width: f32) -> Vec<f32> {
+    ui.window()
+        .set_size(slint::LogicalSize::new(width, 2000.0));
+    slint::platform::update_timers_and_animations();
+    ElementQuery::from_root(ui)
+        .match_accessible_role(AccessibleRole::Button)
+        .find_all()
+        .iter()
+        .map(|b| b.size().width)
+        .collect()
+}
+
+#[test]
+fn no_button_label_is_cut_at_the_narrowest_width() {
+    on_ui_thread(|| {
+        for language in ["", "de", "ja"] {
+            slint::select_bundled_translation(language).expect("bundled");
+            for scale in [1.0, 1.5, 2.25] {
+                for confirming in [false, true] {
+                    let (ui, _) = open(true, scale);
+                    ui.set_confirming(confirming);
+                    let full = button_widths(&ui, 2000.0);
+                    let narrowest = ui.get_floor_width();
+                    assert_eq!(
+                        button_widths(&ui, narrowest),
+                        full,
+                        "{language:?} at {scale}, confirming {confirming}, {narrowest} wide"
+                    );
+                    assert!(
+                        snipdeck_ui::layout::startup_failure_size(&ui).0 >= narrowest,
+                        "opens narrower than its own floor"
+                    );
+                }
+            }
+        }
+        slint::select_bundled_translation("").expect("back to the source language");
+    });
+}
+
+#[test]
+fn a_screen_reader_is_given_what_happened_and_what_is_asked() {
+    on_ui_thread(|| {
+        let (ui, _) = open(true, 1.0);
+        let said = |ui: &StartupFailureWindow| {
+            ElementHandle::find_by_accessible_label(ui, "Snipdeck couldn’t start")
+                .find(|e| e.accessible_role() == Some(AccessibleRole::Groupbox))
+                .and_then(|e| e.accessible_description())
+                .unwrap_or_default()
+                .to_string()
+        };
+        let message = ui.get_message().to_string();
+        assert!(said(&ui).contains("couldn’t open your library"), "{}", said(&ui));
+        assert!(said(&ui).contains(&message));
+        ui.set_aside_failed(true);
+        slint::platform::update_timers_and_animations();
+        assert!(said(&ui).contains("move your library aside"), "{}", said(&ui));
+        ui.set_confirming(true);
+        slint::platform::update_timers_and_animations();
+        assert!(said(&ui).contains("Start with a new library?"), "{}", said(&ui));
+        assert!(said(&ui).contains("Nothing is deleted"), "{}", said(&ui));
     });
 }
