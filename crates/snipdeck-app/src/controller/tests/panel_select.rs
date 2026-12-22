@@ -846,6 +846,16 @@ fn a_copy_of_several_counts_pictures_and_unreadable_items_apart() {
             unreadable: 1
         })
     );
+    w.ctl.services.clipboard.written.clear();
+    w.ctl.copy_items(&[picture, gone]);
+    assert_eq!(
+        toast(&w),
+        ToastMessage::NothingCopied(CopyGaps {
+            sensitive: 0,
+            without_text: 1,
+            unreadable: 1
+        })
+    );
     w.ctl.copy_items(&[picture, picture]);
     assert_eq!(
         toast(&w),
@@ -864,6 +874,11 @@ fn a_copy_of_several_counts_pictures_and_unreadable_items_apart() {
             unreadable: 2
         }),
         "items that cannot be read are never called sensitive"
+    );
+    assert_eq!(
+        w.ctl.services.clipboard.written,
+        [],
+        "nothing copied: the clipboard keeps what it has"
     );
 }
 

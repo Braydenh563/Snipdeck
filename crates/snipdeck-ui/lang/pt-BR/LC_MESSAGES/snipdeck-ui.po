@@ -924,6 +924,11 @@ msgid_plural "Copied, without {} items that have no text"
 msgstr[0] "Copiado, sem {} trecho que não tem texto"
 msgstr[1] "Copiado, sem {} trechos que não têm texto"
 
+msgid "Copied, without {} item that has no text or could not be read"
+msgid_plural "Copied, without {} items that have no text or could not be read"
+msgstr[0] "Copiado, sem {} trecho que não tem texto ou não pôde ser lido"
+msgstr[1] "Copiado, sem {} trechos que não têm texto ou não puderam ser lidos"
+
 msgid "Copied, without {} item that is sensitive, has no text or could not be read"
 msgid_plural "Copied, without {} items that are sensitive, have no text or could not be read"
 msgstr[0] "Copiado, sem {} trecho que é sensível, não tem texto ou não pôde ser lido"
@@ -2907,6 +2912,9 @@ msgstr "Nada foi copiado. Estes trechos são sensíveis, não têm texto ou não
 
 msgid "Nothing copied. These items could not be read."
 msgstr "Nada foi copiado. Estes trechos não puderam ser lidos."
+
+msgid "Nothing copied. These items have no text or could not be read."
+msgstr "Nada foi copiado. Estes trechos não têm texto ou não puderam ser lidos."
 
 msgid "Nothing copied. These items have no text."
 msgstr "Nada foi copiado. Estes trechos não têm texto."

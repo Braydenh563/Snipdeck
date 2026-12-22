@@ -924,6 +924,11 @@ msgid_plural "Copied, without {} items that have no text"
 msgstr[0] "Copié, sans {} extrait qui n’a pas de texte"
 msgstr[1] "Copié, sans {} extraits qui n’ont pas de texte"
 
+msgid "Copied, without {} item that has no text or could not be read"
+msgid_plural "Copied, without {} items that have no text or could not be read"
+msgstr[0] "Copié, sans {} extrait sans texte ou illisible"
+msgstr[1] "Copié, sans {} extraits sans texte ou illisibles"
+
 msgid "Copied, without {} item that is sensitive, has no text or could not be read"
 msgid_plural "Copied, without {} items that are sensitive, have no text or could not be read"
 msgstr[0] "Copié, sans {} extrait sensible, sans texte ou illisible"
@@ -2907,6 +2912,9 @@ msgstr "Rien n’a été copié. Ces extraits sont sensibles, sans texte ou illi
 
 msgid "Nothing copied. These items could not be read."
 msgstr "Rien n’a été copié. Ces extraits n’ont pas pu être lus."
+
+msgid "Nothing copied. These items have no text or could not be read."
+msgstr "Rien n’a été copié. Ces extraits sont sans texte ou illisibles."
 
 msgid "Nothing copied. These items have no text."
 msgstr "Rien n’a été copié. Ces extraits n’ont pas de texte."

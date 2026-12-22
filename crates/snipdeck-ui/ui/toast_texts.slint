@@ -36,6 +36,9 @@ export global ToastTexts {
         if (unreadable == all) {
             return @tr("Copied, without {} item that could not be read" | "Copied, without {} items that could not be read" % all, all);
         }
+        if (sensitive == 0) {
+            return @tr("Copied, without {} item that has no text or could not be read" | "Copied, without {} items that have no text or could not be read" % all, all);
+        }
         return @tr("Copied, without {} item that is sensitive, has no text or could not be read" | "Copied, without {} items that are sensitive, have no text or could not be read" % all, all);
     }
     pure public function nothing-copied(sensitive: int, without-text: int, unreadable: int) -> string {
@@ -43,6 +46,7 @@ export global ToastTexts {
         return all > 0 && sensitive == all ? @tr("Nothing copied. Copy sensitive items one at a time.")
             : all > 0 && without-text == all ? @tr("Nothing copied. These items have no text.")
             : unreadable == all ? @tr("Nothing copied. These items could not be read.")
+            : sensitive == 0 ? @tr("Nothing copied. These items have no text or could not be read.")
             : @tr("Nothing copied. These items are sensitive, have no text or could not be read.");
     }
     pure public function copied-elevated(app: string) -> string {

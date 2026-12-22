@@ -917,6 +917,10 @@ msgid "Copied, without {} item that has no text"
 msgid_plural "Copied, without {} items that have no text"
 msgstr[0] "已复制，但不含 {} 个没有文本的片段"
 
+msgid "Copied, without {} item that has no text or could not be read"
+msgid_plural "Copied, without {} items that have no text or could not be read"
+msgstr[0] "已复制，但不含 {} 个没有文本或无法读取的片段"
+
 msgid "Copied, without {} item that is sensitive, has no text or could not be read"
 msgid_plural "Copied, without {} items that are sensitive, have no text or could not be read"
 msgstr[0] "已复制，但不含 {} 个敏感、没有文本或无法读取的片段"
@@ -2886,6 +2890,9 @@ msgstr "未复制任何内容。这些片段是敏感片段、没有文本或无
 
 msgid "Nothing copied. These items could not be read."
 msgstr "未复制任何内容。无法读取这些片段。"
+
+msgid "Nothing copied. These items have no text or could not be read."
+msgstr "未复制任何内容。这些片段没有文本或无法读取。"
 
 msgid "Nothing copied. These items have no text."
 msgstr "未复制任何内容。这些片段没有文本。"

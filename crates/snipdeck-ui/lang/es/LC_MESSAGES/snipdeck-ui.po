@@ -924,6 +924,11 @@ msgid_plural "Copied, without {} items that have no text"
 msgstr[0] "Copiado, sin {} fragmento que no tiene texto"
 msgstr[1] "Copiado, sin {} fragmentos que no tienen texto"
 
+msgid "Copied, without {} item that has no text or could not be read"
+msgid_plural "Copied, without {} items that have no text or could not be read"
+msgstr[0] "Copiado, sin {} fragmento que no tiene texto o no se pudo leer"
+msgstr[1] "Copiado, sin {} fragmentos que no tienen texto o no se pudieron leer"
+
 msgid "Copied, without {} item that is sensitive, has no text or could not be read"
 msgid_plural "Copied, without {} items that are sensitive, have no text or could not be read"
 msgstr[0] "Copiado, sin {} fragmento que es sensible, no tiene texto o no se pudo leer"
@@ -2907,6 +2912,9 @@ msgstr "No se copió nada. Estos fragmentos son sensibles, no tienen texto o no 
 
 msgid "Nothing copied. These items could not be read."
 msgstr "No se copió nada. Estos fragmentos no se pudieron leer."
+
+msgid "Nothing copied. These items have no text or could not be read."
+msgstr "No se copió nada. Estos fragmentos no tienen texto o no se pudieron leer."
 
 msgid "Nothing copied. These items have no text."
 msgstr "No se copió nada. Estos fragmentos no tienen texto."
