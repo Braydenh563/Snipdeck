@@ -506,8 +506,13 @@ fn paste_in_pieces<C: Clipboard, K: Keyboard, T: Timing>(
                     }
                 };
                 let asked: &dyn Fn() -> Go = if first { proceed } else { &still_there };
-                let outcome =
-                    pipeline::use_item_erasing(env, &one, mode, &request.route, erase, asked)?;
+                let outcome = match request.route {
+                    // The piece before this one is still on the clipboard.
+                    Route::Paste { key } if worst == UseOutcome::PastedNotRestored => {
+                        pipeline::paste_and_leave(env, &one, key, asked)?
+                    }
+                    _ => pipeline::use_item_erasing(env, &one, mode, &request.route, erase, asked)?,
+                };
                 erase = 0;
                 first = false;
                 match outcome {

@@ -452,8 +452,16 @@ fn accept_hint(
     password: &mut impl FnMut() -> bool,
     deliver: &mut impl FnMut(Out),
 ) -> bool {
-    let Some(h) = hint.take().filter(|h| h.shown && h.id == id) else {
-        (env.pass_tab)();
+    let held = hint.take();
+    // The Tab belongs to the hint's window: one that came to the front since does not get it.
+    let window = held.as_ref().map(|h| h.window);
+    let give_back = || {
+        if window.is_none_or(|w| (env.foreground)() == w) {
+            (env.pass_tab)();
+        }
+    };
+    let Some(h) = held.filter(|h| h.shown && h.id == id) else {
+        give_back();
         return false;
     };
     let _ = env
@@ -461,7 +469,7 @@ fn accept_hint(
         .compare_exchange(h.id, 0, Ordering::SeqCst, Ordering::SeqCst);
     if password() {
         deliver(Out::Hide(h.id));
-        (env.pass_tab)();
+        give_back();
         return false;
     }
     let fired = Fired {
@@ -1134,6 +1142,45 @@ mod tests {
             got[0].still_current(),
             "the lost key was taken in at the reset"
         );
+    }
+
+    #[test]
+    fn a_swallowed_tab_is_not_given_to_a_window_that_came_to_the_front_since() {
+        for (now_in_front, passes) in [(7, 1), (8, 0)] {
+            let passed = Arc::new(std::sync::atomic::AtomicU32::new(0));
+            let cands = [candidate(";sig", 1, 0, false)];
+            let (mut env, window) = test_env(&Arc::new(AtomicU64::new(0)));
+            let counted = Arc::clone(&passed);
+            env.pass_tab = Arc::new(move || {
+                counted.fetch_add(1, Ordering::SeqCst);
+            });
+            let mut typist = Typist::new(Matcher::new([]));
+            let mut hint = None;
+            let mut shown = 0;
+            for c in ";s".chars() {
+                typist.event(TypedEvent::Char(c));
+                follow_hint(
+                    &typist,
+                    &cands,
+                    &mut hint,
+                    (&env, &|| true),
+                    &mut || false,
+                    &mut |out| {
+                        if let Out::Show(_, id) = out {
+                            shown = id;
+                        }
+                    },
+                );
+            }
+            // The look for a password box is slow, and the user goes to another window meanwhile.
+            let mut slow = || {
+                window.store(now_in_front, Ordering::SeqCst);
+                true
+            };
+            let taken = accept_hint(&mut hint, shown, &env, || true, &mut slow, &mut |_| {});
+            assert!(!taken);
+            assert_eq!(passed.load(Ordering::SeqCst), passes, "{now_in_front}");
+        }
     }
 
     #[test]

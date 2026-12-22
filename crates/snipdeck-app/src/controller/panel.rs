@@ -1018,6 +1018,14 @@ where
             // A drag remembers its own end.
             return Vec::new();
         }
+        if let Some(own) = self.own_display_now()
+            && self.monitor.as_ref().is_some_and(|m| m.id != own.id)
+        {
+            // Its display changed resolution, and the system may have left or put the window on
+            // the one beside it: it goes back to its own.
+            self.frame_keys = None;
+            return self.dock_on_monitor(&own);
+        }
         if self.dock_collapsed() {
             // The dock's tab is not a frame the user chose. But the system may have moved it:
             // its monitor went away, or that monitor's work area changed. The dock then

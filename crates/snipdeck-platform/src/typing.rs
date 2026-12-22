@@ -182,7 +182,7 @@ pub fn classify(stroke: Stroke) -> Option<TypedEvent> {
 ///
 /// Caps Lock is tracked here: asking the system for the toggle state on the hook thread can be
 /// stale. The count follows the first press only (Windows repeats a held key but toggles once),
-/// and the hook corrects it ([`set_caps`](Self::set_caps)) from a true reading whenever it may
+/// and the hook corrects it ([`caps_read`](Self::caps_read)) from a true reading whenever it may
 /// have missed or misread something.
 #[derive(Debug, Default, Clone, Copy)]
 pub struct Classifier {
@@ -193,6 +193,9 @@ pub struct Classifier {
     caps: bool,
     /// Caps Lock is held: its repeats toggle nothing.
     caps_held: bool,
+    /// The number of the latest reading of Caps Lock, raised by a press too: an older reading
+    /// says nothing any more.
+    reading: u32,
 }
 
 impl Classifier {
@@ -202,18 +205,27 @@ impl Classifier {
         Self::default()
     }
 
-    /// A classifier that starts with Caps Lock `on` as the system reports it.
-    #[must_use]
-    pub fn with_caps(on: bool) -> Self {
+    #[cfg(test)]
+    fn with_caps(on: bool) -> Self {
         Self {
             caps: on,
             ..Self::default()
         }
     }
 
-    /// Caps Lock is `on`, as the system reports it now.
-    pub fn set_caps(&mut self, on: bool) {
-        self.caps = on;
+    /// The system's Caps Lock state is about to be read; the answer goes to
+    /// [`caps_read`](Self::caps_read) with this number.
+    pub fn reading_caps(&mut self) -> u32 {
+        self.reading = self.reading.wrapping_add(1);
+        self.reading
+    }
+
+    /// Reading number `reading` found Caps Lock `on`. Nothing when a later reading was started or
+    /// Caps Lock was pressed meanwhile.
+    pub fn caps_read(&mut self, reading: u32, on: bool) {
+        if reading == self.reading {
+            self.caps = on;
+        }
     }
 
     /// The key `vk` went up. Returns whether the system's Caps Lock state is worth reading
@@ -240,6 +252,7 @@ impl Classifier {
     pub fn classify(&mut self, stroke: Stroke) -> Option<TypedEvent> {
         if stroke.vk == VK_CAPITAL && !std::mem::replace(&mut self.caps_held, true) {
             self.caps = !self.caps;
+            self.reading_caps();
         }
         let event = classify(stroke)?;
         let (pending, accent) = (std::mem::take(&mut self.dead), self.accent.take());
@@ -674,9 +687,23 @@ mod tests {
             assert!(c.key_up(shift));
         }
         assert!(!c.key_up(0x41));
-        c.set_caps(false);
+        let reading = c.reading_caps();
+        c.caps_read(reading, false);
         assert!(!c.caps());
         assert!(!c.key_up(VK_LSHIFT), "nothing to turn off");
+    }
+
+    #[test]
+    fn a_reading_of_caps_lock_from_before_a_press_or_a_later_reading_is_dropped() {
+        let mut c = Classifier::new();
+        let old = c.reading_caps();
+        c.classify(stroke(VK_CAPITAL, Translation::Nothing));
+        c.caps_read(old, false);
+        assert!(c.caps(), "read before the press");
+        let (first, second) = (c.reading_caps(), c.reading_caps());
+        c.caps_read(second, false);
+        c.caps_read(first, true);
+        assert!(!c.caps(), "the later one counts");
     }
 
     #[test]

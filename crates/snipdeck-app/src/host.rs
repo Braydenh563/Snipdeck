@@ -255,7 +255,7 @@ impl ClipboardText for snipdeck_platform::testing::FakeClipboard {
         true
     }
     fn sequence_number(&mut self) -> Option<u32> {
-        Some(self.sequence)
+        (!self.stuck).then_some(self.sequence)
     }
     fn written_sequence(&mut self) -> Option<u32> {
         self.write_sequence

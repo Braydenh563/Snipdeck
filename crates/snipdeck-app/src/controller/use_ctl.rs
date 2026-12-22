@@ -1545,6 +1545,7 @@ where
             locale: usecase::template_locale(&self.settings.language),
             formats: usecase::template_formats(&self.settings),
         };
+        let sequence_before = self.services.clipboard.written_sequence();
         let mut env = Env {
             clipboard: &mut self.services.clipboard,
             keyboard: &mut self.services.keyboard,
@@ -1586,13 +1587,43 @@ where
             Ok(usecase::Started::Waiting(pending)) => {
                 self.start_waiting_paste(item, pending, route, pasted_into, aimed)
             }
+            Err(_) if part_sent.get() => self.use_cut_off(item, sequence_before),
             Err(error) => {
-                if part_sent.get() {
-                    self.queue.used(item);
+                // A copy that failed part-way may still have left a sensitive text there.
+                if self.left_behind(sequence_before) {
+                    self.schedule_clipboard_clear(item, UseOutcome::PastedNotRestored);
                 }
                 self.use_stopped(&request, selection, erase, error)
             }
         }
+    }
+
+    /// Whether what this use wrote is still on the clipboard. `sequence_before` is the number of
+    /// the latest write before it.
+    fn left_behind(&mut self, sequence_before: Option<u32>) -> bool {
+        let written = self.services.clipboard.written_sequence();
+        // A number that cannot be read: a new clear is safe (it asks for the exact number of our
+        // write), but not in the place of one that waits.
+        written != sequence_before
+            && match self.services.clipboard.sequence_number() {
+                None => self.clipboard_clear.is_none(),
+                now => now == written,
+            }
+    }
+
+    /// The clipboard failed after part of template `item` was sent. It is not offered again (its
+    /// start would be sent twice), and a sensitive part left on the clipboard is cleared. Mostly
+    /// the user's own clipboard is back by then: a clear that waits for that one stays as it is.
+    fn use_cut_off(&mut self, item: ItemId, sequence_before: Option<u32>) -> UseResult {
+        self.queue.used(item);
+        let outcome = if self.left_behind(sequence_before) {
+            UseOutcome::PastedNotRestored
+        } else {
+            UseOutcome::Pasted
+        };
+        self.schedule_clipboard_clear(item, outcome);
+        self.show_toast(neutral(ToastMessage::PastedPartly));
+        UseResult::Failed
     }
 
     /// The use of `request` ended in `error`: called off, waiting for a form's answers, or failed.
@@ -1845,10 +1876,10 @@ where
             ours = self.services.clipboard.sequence_number() == Some(sequence);
             cleared = ours && self.services.clipboard.clear_if_sequence(sequence);
         }
-        // Still ours but not cleared: the clipboard was busy. Try again shortly (A6).
+        // Still ours but not cleared: the clipboard was busy. Try again shortly (A6), also after
+        // a lock (at a quit nothing comes of it).
         if ours
             && !cleared
-            && !force
             && pending.attempts + 1 < CLIPBOARD_CLEAR_ATTEMPTS
             && let Ok(due) = self.clock.now().checked_add(CLIPBOARD_CLEAR_RETRY)
         {

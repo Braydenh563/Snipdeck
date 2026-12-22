@@ -1184,6 +1184,8 @@ fn snapshot_job() -> Result<Snapshot, Error> {
             "the app that owns the clipboard is not responding".into(),
         ));
     }
+    // SAFETY: no preconditions; the clipboard is open by this thread.
+    let found_at = unsafe { GetClipboardSequenceNumber() };
     let mut formats = Vec::new();
     let mut budget = win_formats::SnapshotBudget::new(SNAPSHOT_LIMIT);
     let mut format = 0;
@@ -1223,6 +1225,10 @@ fn snapshot_job() -> Result<Snapshot, Error> {
     // After the renders above, which bump it; nobody else can change it while we hold it open.
     // SAFETY: no preconditions.
     let sequence = unsafe { GetClipboardSequenceNumber() };
+    if sequence != found_at {
+        // Rendered, not changed: a clear that waits for the content finds it by either number.
+        with_owner(|owner| owner.same.put_back(found_at, sequence));
+    }
     // Read from the clipboard itself, not from `formats`: a marker with no bytes, or one the
     // budget had no room left for, is not among them.
     let markers = read_markers(&Formats::register());
@@ -1471,6 +1477,9 @@ fn clear_if_text_job(expected: &str) -> bool {
     let Some(_open) = OpenGuard::open(hwnd, WRITE_OPEN_BUDGET) else {
         return false;
     };
+    if clipboard_owner().is_some_and(|owner| is_hung(hwnd, owner)) {
+        return false;
+    }
     // SAFETY: the clipboard is open by this thread; the handle stays owned by the system.
     let Ok(handle) = (unsafe { GetClipboardData(u32::from(CF_UNICODETEXT.0)) }) else {
         return false;

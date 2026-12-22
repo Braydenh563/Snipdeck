@@ -286,9 +286,88 @@ fn a_template_the_clipboard_stopped_part_way_is_not_sent_again_either() {
         w.ctl.services.clipboard.writes_left = Some(writes);
         assert_eq!(w.ctl.paste_next(), Some(UseResult::Failed));
         assert_eq!(keys_sent(&w) > 0, writes > 0);
+        let said = if writes > 0 {
+            ToastMessage::PastedPartly
+        } else {
+            ToastMessage::ClipboardBusy
+        };
+        assert_eq!(message(&w), Some(said));
         w.ctl.services.clipboard.writes_left = None;
         assert_eq!(next_title(&w).as_deref(), Some(title), "{writes}");
     }
+}
+
+#[test]
+fn a_template_cut_off_part_way_leaves_no_secret_on_the_clipboard() {
+    // The part's restore worked: the secret the user had copied is back, its clear still waits.
+    // It failed: the sensitive part itself is still there, also when the clipboard is stuck.
+    for (restored, stuck) in [(true, false), (false, false), (false, true)] {
+        let mut w = world();
+        let (secret, cut) = (w.ids[0], template(&mut w, "Ann{key:enter}Lee"));
+        make_sensitive(&mut w, secret);
+        make_sensitive(&mut w, cut);
+        if restored {
+            w.ctl.use_item(secret, UseMode::Copy);
+        } else {
+            w.ctl.services.clipboard.restore_result = Some(Err(Error::Clipboard("busy".into())));
+        }
+        w.ctl.services.clipboard.stuck = stuck;
+        w.ctl.services.clipboard.writes_left = Some(1);
+        assert_eq!(w.ctl.use_item(cut, UseMode::Paste), UseResult::Failed);
+        assert_eq!(message(&w), Some(ToastMessage::PastedPartly));
+        w.ctl.services.clipboard.stuck = false;
+        w.ctl.services.clipboard.writes_left = None;
+        assert!(w.ctl.services.clipboard.read_text().is_some());
+        w.clock.set(at("2026-10-17T10:30:31Z"));
+        w.ctl.clear_clipboard_if_due();
+        let left = w.ctl.services.clipboard.read_text();
+        assert_eq!(left, None, "{restored} {stuck}");
+    }
+}
+
+/// Nothing is on the clipboard once the clear is due, and the clear did it.
+fn assert_cleared(w: &mut World, why: &str) {
+    assert!(
+        w.ctl.services.clipboard.read_text().is_some(),
+        "{why}: nothing to clear"
+    );
+    w.clock.set(at("2026-10-17T10:30:31Z"));
+    w.ctl.clear_clipboard_if_due();
+    assert_eq!(w.ctl.services.clipboard.read_text(), None, "{why}");
+}
+
+#[test]
+fn a_secret_part_that_could_not_make_way_is_not_brought_back_by_the_next_part() {
+    // The clipboard held something that cannot be kept whole; the first part stays on it.
+    let mut w = world();
+    let id = template(&mut w, "Ann{key:enter}Lee");
+    make_sensitive(&mut w, id);
+    w.ctl.services.clipboard.partial_snapshots = 1;
+    w.ctl.use_item(id, UseMode::Paste);
+    w.ctl.drain_paste();
+    assert_eq!(pasted(&w), ["Ann", "Lee"]);
+    assert_cleared(&mut w, "the second part");
+}
+
+#[test]
+fn a_secret_whose_copy_failed_after_the_window_changed_is_cleared() {
+    let mut left = 0;
+    for reads in 1..24 {
+        let mut w = world();
+        let id = template(&mut w, "Ann{key:enter}Lee");
+        make_sensitive(&mut w, id);
+        w.targets.switch_after_reads(reads, Some(chat()));
+        // The first part is written; the copy of the rest finds the clipboard busy.
+        w.ctl.services.clipboard.writes_left = Some(1);
+        let used = w.ctl.use_item(id, UseMode::Paste);
+        if used != UseResult::Failed || w.ctl.services.clipboard.read_text().is_none() {
+            continue;
+        }
+        left += usize::from(keys_sent(&w) == 0);
+        w.ctl.services.clipboard.writes_left = None;
+        assert_cleared(&mut w, &format!("{reads}"));
+    }
+    assert!(left > 0, "no switch came before the first keys");
 }
 
 #[test]
@@ -298,6 +377,7 @@ fn what_became_of_a_paste_is_said_over_the_other_app() {
         ToastMessage::CopiedTargetGone,
         ToastMessage::CopiedPartlySent,
         ToastMessage::ClipboardNotPutBack,
+        ToastMessage::PastedPartly,
     ] {
         assert!(message.lands_elsewhere(), "{message:?}");
     }

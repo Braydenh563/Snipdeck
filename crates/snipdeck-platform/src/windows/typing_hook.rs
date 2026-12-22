@@ -67,6 +67,8 @@ const HEALTH_CHECK_MS: u32 = 10_000;
 const WM_REARM: u32 = WM_APP;
 /// Thread message: read Caps Lock again.
 const WM_READ_CAPS: u32 = WM_APP + 1;
+/// Thread message: Caps Lock was read (`wParam` the reading's number, `lParam` 1 for on).
+const WM_CAPS_READ: u32 = WM_APP + 2;
 
 /// What the hook thread keeps between callbacks (the callback has no user-data pointer).
 struct Hooked {
@@ -234,7 +236,7 @@ fn run(
             lost,
             tab,
             foreground: 0,
-            classifier: Classifier::with_caps(caps_lock_on().unwrap_or(false)),
+            classifier: Classifier::new(),
             // SAFETY: no preconditions.
             health: HookHealth::new(unsafe { GetTickCount() }),
             thread_id,
@@ -252,6 +254,7 @@ fn run(
         unhook(hook, mouse);
         return;
     }
+    read_caps();
     // SAFETY: no window and no callback: the timer posts `WM_TIMER` to this thread's queue and
     // ends with the thread. Without it the hooks are still put back by `rearm`.
     let _ = unsafe { SetTimer(None, 0, HEALTH_CHECK_MS, None) };
@@ -263,6 +266,7 @@ fn run(
         }
         match msg.message {
             WM_READ_CAPS => read_caps(),
+            WM_CAPS_READ => caps_read(msg.wParam, msg.lParam),
             WM_REARM => put_back(&mut hook, &mut mouse),
             WM_TIMER if input_missed() => put_back(&mut hook, &mut mouse),
             _ => {}
@@ -312,28 +316,39 @@ fn put_back(hook: &mut HHOOK, mouse: &mut Option<HHOOK>) {
     read_caps();
 }
 
-/// Corrects the counted Caps Lock state from the system's.
+/// Has the system's Caps Lock state read; the answer comes as `WM_CAPS_READ`. `GetKeyState`
+/// answers from what the calling thread has read of its own message queue, and the hook thread
+/// gets no key messages: a thread that never asked before starts from the state of now. It is not
+/// waited for: a thread can be slow to start (another one is loading a library), and until this
+/// one is back in its message loop every key of the session waits.
 fn read_caps() {
-    if let Some(on) = caps_lock_on() {
-        HOOKED.with(|state| {
-            if let Some(hooked) = state.borrow_mut().as_mut() {
-                hooked.classifier.set_caps(on);
-            }
+    let asked = HOOKED.with(|state| {
+        let mut hooked = state.borrow_mut();
+        let hooked = hooked.as_mut()?;
+        Some((hooked.thread_id, hooked.classifier.reading_caps()))
+    });
+    let Some((thread_id, reading)) = asked else {
+        return;
+    };
+    let _ = std::thread::Builder::new()
+        .name("snipdeck-caps".into())
+        .spawn(move || {
+            // SAFETY: no preconditions; bit 0 is the toggle state.
+            let on = unsafe { GetKeyState(i32::from(VK_CAPITAL.0)) } & 1 != 0;
+            let (reading, on) = (WPARAM(reading as usize), LPARAM(isize::from(on)));
+            // SAFETY: plain thread-message post; no pointers. It fails if the thread is gone.
+            let _ = unsafe { PostThreadMessageW(thread_id, WM_CAPS_READ, reading, on) };
         });
-    }
 }
 
-/// The system's Caps Lock state, `None` if it cannot be read. `GetKeyState` answers from what
-/// the calling thread has read of its own message queue, and the hook thread gets no key
-/// messages: a thread that never asked before starts from the state of now.
-fn caps_lock_on() -> Option<bool> {
-    std::thread::Builder::new()
-        .name("snipdeck-caps".into())
-        // SAFETY: no preconditions; bit 0 is the toggle state.
-        .spawn(|| unsafe { GetKeyState(i32::from(VK_CAPITAL.0)) } & 1 != 0)
-        .ok()?
-        .join()
-        .ok()
+/// Corrects the counted Caps Lock state from the answer to [`read_caps`].
+fn caps_read(reading: WPARAM, on: LPARAM) {
+    HOOKED.with(|state| {
+        if let (Some(hooked), Ok(reading)) = (state.borrow_mut().as_mut(), u32::try_from(reading.0))
+        {
+            hooked.classifier.caps_read(reading, on.0 != 0);
+        }
+    });
 }
 
 impl Hooked {

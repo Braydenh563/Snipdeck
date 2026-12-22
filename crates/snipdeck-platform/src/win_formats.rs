@@ -949,7 +949,8 @@ pub struct SameContent {
 impl SameContent {
     /// The content a snapshot found at `from` is on the clipboard again, at `to`.
     pub fn put_back(&mut self, from: u32, to: u32) {
-        if self.numbers.last() != Some(&from) {
+        // Not only the last: a second try after half a put-back starts from the same snapshot.
+        if !self.numbers.contains(&from) {
             self.numbers.clear();
             self.numbers.push(from);
         }

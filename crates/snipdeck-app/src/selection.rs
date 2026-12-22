@@ -99,7 +99,7 @@ enum Stage {
     Restoring {
         grab: Grab,
         since: Duration,
-        sequence: Option<u32>,
+        sequence: u32,
     },
 }
 
@@ -167,8 +167,12 @@ impl<C: Clipboard + ClipboardText> PendingCapture<C> {
                     let (grab, since) = (grab.clone(), *since);
                     // Something new since the last try: the user copied it, and it stays. A Target
                     // that never answered may be the one that wrote, late: that copy goes.
-                    if grab != Grab::NoAnswer && env.clipboard.sequence_number() != *sequence {
-                        return Some(grab);
+                    if grab != Grab::NoAnswer {
+                        match env.clipboard.sequence_number() {
+                            None => return Some(Grab::NotPutBack),
+                            Some(now) if now != *sequence => return Some(grab),
+                            Some(_) => {}
+                        }
                     }
                     return self.restore(env, grab, Some(since));
                 }
@@ -204,24 +208,29 @@ impl<C: Clipboard + ClipboardText> PendingCapture<C> {
 
     /// Puts the user's clipboard back whatever happened and answers `grab`. When that fails
     /// (another program holds the clipboard) the snapshot stays for the next try. `since` is when
-    /// the first try began (`None`: this is it, and it always gets a second).
+    /// the first try began (`None`: this is it; the reads before it do not count).
     fn restore<K: Keyboard, T: Timing>(
         &mut self,
         env: &mut Env<'_, C, K, T>,
         grab: Grab,
         since: Option<Duration>,
     ) -> Option<Grab> {
-        let now = env.timing.now();
+        let since = since.unwrap_or_else(|| env.timing.now());
         if env.clipboard.restore_forced(&self.snapshot).is_ok() {
             return Some(grab);
         }
-        if since.is_some_and(|since| env.timing.now().saturating_sub(since) >= RESTORE_FOR) {
+        if env.timing.now().saturating_sub(since) >= RESTORE_FOR {
             return Some(Grab::NotPutBack);
         }
+        // No number: the clipboard thread is stuck. A later try could not tell the user's own
+        // newer copy from what is there now, and would block again.
+        let Some(sequence) = env.clipboard.sequence_number() else {
+            return Some(Grab::NotPutBack);
+        };
         self.stage = Stage::Restoring {
             grab,
-            since: since.unwrap_or(now),
-            sequence: env.clipboard.sequence_number(),
+            since,
+            sequence,
         };
         self.next_look = env.timing.now() + RESTORE_RETRY;
         None
@@ -447,20 +456,24 @@ mod tests {
     /// A grab whose selection was read while another program holds the clipboard: the first try
     /// to put the user's own back has failed.
     fn held_up(w: &mut World) -> PendingCapture<FakeClipboard> {
-        w.clipboard.written = vec![Payload::new(vec![Data::Text("mine".into())]).expect("text")];
-        w.clipboard.copy_arrives = Some((0, "chosen words".into()));
-        w.clipboard.restore_forced_result = Some(Err(Error::Clipboard("busy".into())));
-        let mut grab = PendingCapture::begin(&mut Env {
-            clipboard: &mut w.clipboard,
-            keyboard: &mut w.keyboard,
-            timing: &mut w.timing,
-        })
-        .expect("begun");
+        let mut grab = begun_held_up(w);
         while tries(w) == 0 {
             assert_eq!(poll(w, &mut grab), None);
             w.timing.now += Duration::from_millis(10);
         }
         grab
+    }
+
+    fn begun_held_up(w: &mut World) -> PendingCapture<FakeClipboard> {
+        w.clipboard.written = vec![Payload::new(vec![Data::Text("mine".into())]).expect("text")];
+        w.clipboard.copy_arrives = Some((0, "chosen words".into()));
+        w.clipboard.restore_forced_result = Some(Err(Error::Clipboard("busy".into())));
+        PendingCapture::begin(&mut Env {
+            clipboard: &mut w.clipboard,
+            keyboard: &mut w.keyboard,
+            timing: &mut w.timing,
+        })
+        .expect("begun")
     }
 
     fn tries(w: &World) -> usize {
@@ -511,6 +524,69 @@ mod tests {
         let since = w.timing.now;
         assert_eq!(finish(&mut w, &mut grab), Grab::NotPutBack);
         assert!(w.timing.now < since + Duration::from_secs(3));
+    }
+
+    #[test]
+    fn a_stuck_clipboard_is_reported_and_not_taken_for_a_newer_copy() {
+        // Stuck at the first try: one try, and the user is told.
+        let mut w = World::new();
+        let mut grab = begun_held_up(&mut w);
+        w.clipboard.stuck = true;
+        assert_eq!(finish(&mut w, &mut grab), Grab::NotPutBack);
+        assert_eq!(tries(&w), 1);
+        // Stuck from the second look on.
+        let mut w = World::new();
+        let mut grab = held_up(&mut w);
+        w.clipboard.stuck = true;
+        assert_eq!(finish(&mut w, &mut grab), Grab::NotPutBack);
+        assert_eq!(tries(&w), 1);
+    }
+
+    /// A clock whose readings are given, as when the calls between them are slow; the last stays.
+    struct Readings(Vec<Duration>);
+
+    impl Timing for Readings {
+        fn now(&mut self) -> Duration {
+            if self.0.len() > 1 {
+                self.0.remove(0)
+            } else {
+                self.0[0]
+            }
+        }
+        fn sleep(&mut self, _: Duration) {}
+    }
+
+    /// The look that first tries to put the clipboard back, its clock read at these seconds: as
+    /// the look begins, as the try begins, after the try.
+    fn first_try(seconds: [u64; 3]) -> Option<Grab> {
+        let mut w = World::new();
+        let mut grab = begun_held_up(&mut w);
+        loop {
+            w.timing.now += Duration::from_millis(100);
+            let now = w.timing.now;
+            let end = grab.poll(
+                &mut Env {
+                    clipboard: &mut w.clipboard,
+                    keyboard: &mut w.keyboard,
+                    timing: &mut Readings(seconds.map(|s| now + Duration::from_secs(s)).to_vec()),
+                },
+                &|| true,
+            );
+            if tries(&w) > 0 {
+                return end;
+            }
+            assert_eq!(end, None);
+        }
+    }
+
+    #[test]
+    fn slow_reads_do_not_use_up_the_time_to_put_the_clipboard_back() {
+        assert_eq!(first_try([0, 3, 3]), None, "it is tried again");
+    }
+
+    #[test]
+    fn a_first_try_that_takes_too_long_is_the_last() {
+        assert_eq!(first_try([0, 0, 5]), Some(Grab::NotPutBack));
     }
 
     #[test]

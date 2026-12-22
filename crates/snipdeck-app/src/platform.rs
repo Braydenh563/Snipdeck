@@ -281,6 +281,10 @@ mod imp {
                     // The hook ignores injected keys, so this Tab is not swallowed again.
                     let mut keyboard = snipdeck_platform::windows::keyboard::WinKeyboard;
                     let held = keyboard.held_modifiers();
+                    if held.alt || held.win {
+                        // Alt+Tab is under way: letting go of Alt here would end it.
+                        return;
+                    }
                     let _ = keyboard.send(&unmodified(held, [tab(true), tab(false)]));
                 }),
                 generation,

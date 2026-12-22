@@ -916,6 +916,21 @@ fn a_busy_clipboard_is_tried_again_until_the_secret_is_gone() {
 }
 
 #[test]
+fn a_clear_at_the_lock_that_finds_the_clipboard_busy_is_tried_again() {
+    let mut w = world();
+    let id = w.ids[0];
+    make_sensitive(&mut w, id);
+    w.ctl.activate_row(0, UseMode::Copy);
+    w.ctl.services.clipboard.clear_busy = 1;
+    // What the lock does.
+    w.ctl.clear_pending_clipboard_now();
+    assert_eq!(w.ctl.clipboard_clear_wait(), Some(CLIPBOARD_CLEAR_RETRY));
+    w.clock.set(at("2026-10-17T10:30:01Z"));
+    w.ctl.clear_clipboard_if_due();
+    assert!(w.ctl.services.clipboard.written.is_empty(), "cleared");
+}
+
+#[test]
 fn a_clipboard_that_stays_busy_is_given_up_on() {
     let mut w = world();
     let id = w.ids[0];

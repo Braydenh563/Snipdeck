@@ -2907,6 +2907,9 @@ msgstr "在此颜色上"
 msgid "On white"
 msgstr "在白色上"
 
+msgid "Only part of the template was pasted: another program kept the clipboard busy"
+msgstr "只粘贴了模板的一部分：另一个程序一直占用剪贴板"
+
 msgid "Only text that has been typed counts: while an input method (Japanese, Chinese) is still composing, nothing expands until you commit the text."
 msgstr "只有已输入的文字才会生效：输入法（日语、中文）还在组字时，需先确认文字，才会展开。"
 
