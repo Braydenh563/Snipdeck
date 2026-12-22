@@ -291,8 +291,10 @@ export component TemplateFillWindow inherits Window {
                         enabled: field.enabled;
                         placeholder: field.placeholder;
                         choices: field.options;
-                        choice-index: field.choice-index;
-                        value: field.value;
+                        // Both ways: the field's own edits would end a one-way binding, and an answer the host writes
+                        // later (a picked day) would then never show.
+                        choice-index <=> field.choice-index;
+                        value <=> field.value;
                         error: field.error != "" ? field.error
                             : root.show-errors && root.bad(i) ? @tr("This field is required") : "";
                         focus-request: i == root.focus-target ? root.focus-seq : 0;
