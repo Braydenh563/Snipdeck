@@ -253,6 +253,9 @@ msgstr "Ajouter, renommer, imbriquer, fusionner ou supprimer des étiquettes. Re
 msgid "Added to {}"
 msgstr "Ajouté à {}"
 
+msgid "Added to {} as text only. Some were skipped: folders, and empty, too large or unreadable files."
+msgstr "Ajouté à {} comme texte seulement. Certains ignorés : dossiers et fichiers vides, trop volumineux ou illisibles."
+
 msgid "Added to {} as text. The file itself is not kept."
 msgstr "Ajouté à {} comme texte. Le fichier lui-même n’est pas conservé."
 
@@ -363,14 +366,14 @@ msgstr "Une autre application utilise {} : utilisez la souris pour ceux-là"
 msgid "Another app uses this shortcut. Choose another in Settings."
 msgstr "Une autre application utilise ce raccourci. Choisissez-en un autre dans Paramètres."
 
-msgid "Another backup or export is still running. Try again when it has finished."
-msgstr "Une autre sauvegarde ou un autre export est encore en cours. Réessayez une fois terminé."
-
 msgid "Another board already has this name."
 msgstr "Un autre tableau porte déjà ce nom."
 
 msgid "Another item already uses this trigger."
 msgstr "Un autre extrait utilise déjà ce déclencheur."
+
+msgid "Another job on your library is still running. Try again when it has finished."
+msgstr "ne autre opération sur votre bibliothèque est encore en cours. Réessayez une fois qu’elle est terminée."
 
 msgid "Another list on this board already has this name."
 msgstr "Une autre liste de ce tableau porte déjà ce nom."
@@ -984,8 +987,8 @@ msgstr "Impossible de modifier le menu contextuel de l’Explorateur"
 msgid "Couldn’t change the Windows startup entry"
 msgstr "Impossible de modifier l’entrée de démarrage de Windows"
 
-msgid "Couldn’t clear old items out of the Trash. Restart Snipdeck to try again; if it keeps failing, check that the data folder can be written to."
-msgstr "Impossible de vider les anciens extraits de la Corbeille. Redémarrez Snipdeck pour réessayer ; si cela échoue encore, vérifiez que le dossier de données est accessible en écriture."
+msgid "Couldn’t clear old items out of the Trash, so nothing was removed. Restart Snipdeck to try again; if it keeps failing, check that the data folder can be written to."
+msgstr "Impossible de vider les anciens extraits de la Corbeille ; rien n’a donc été supprimé. Redémarrez Snipdeck pour réessayer ; si l’échec persiste, vérifiez que le dossier de données est accessible en écriture."
 
 msgid "Couldn’t erase everything. Quit Snipdeck and try again."
 msgstr "Impossible de tout effacer. Quittez Snipdeck et réessayez."
@@ -1103,6 +1106,9 @@ msgstr "Impossible d'ouvrir cet extrait"
 
 msgid "Couldn’t pick a colour from the screen"
 msgstr "Impossible de choisir une couleur à l'écran"
+
+msgid "Couldn’t put back what you had copied: another program kept the clipboard busy"
+msgstr "Impossible de rétablir ce que vous aviez copié : un autre programme occupait le presse-papiers"
 
 msgid "Couldn’t reach the clipboard. Another app may be using it."
 msgstr "Impossible d’accéder au presse-papiers. Une autre application l’utilise peut-être."
@@ -2876,6 +2882,12 @@ msgstr "Rien d’utilisé pour l’instant"
 msgid "Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped."
 msgstr "Rien n’a été ajouté. Les dossiers, et les fichiers ou images vides, trop volumineux ou illisibles, sont ignorés."
 
+msgid "Nothing was pasted: another window came to the front. Go back to the first one and try again."
+msgstr "Rien n’a été collé : une autre fenêtre est passée au premier plan. Revenez à la première et réessayez."
+
+msgid "Nothing was removed."
+msgstr "Rien n’a été supprimé."
+
 msgid "Nothing with this tag matches “{}”."
 msgstr "Aucun extrait de cette étiquette ne correspond à « {} »."
 
@@ -2914,6 +2926,9 @@ msgstr "Sur cette couleur"
 
 msgid "On white"
 msgstr "Sur blanc"
+
+msgid "Only part of the template was pasted: another program kept the clipboard busy"
+msgstr "Seule une partie du modèle a été collée : un autre programme occupait le presse-papiers"
 
 msgid "Only text that has been typed counts: while an input method (Japanese, Chinese) is still composing, nothing expands until you commit the text."
 msgstr "Seul le texte déjà saisi compte : tant qu’une méthode de saisie (japonais, chinois) est en cours de composition, rien n’est développé avant que vous validiez le texte."
@@ -4271,6 +4286,9 @@ msgstr "Snipdeck n’a ni compte, ni serveur, ni télémétrie, et n’ouvre auc
 msgid "Snipdeck is already running, but it did not answer.\n\nIf it is stuck, end Snipdeck in Task Manager and start it again. If it runs as administrator, close it from its tray icon and start it again."
 msgstr "Snipdeck est déjà en cours d’exécution, mais il n’a pas répondu.\n\nS’il est bloqué, terminez Snipdeck dans le Gestionnaire des tâches puis relancez-le. S’il s’exécute en tant qu’administrateur, fermez-le depuis son icône de la zone de notification puis relancez-le."
 
+msgid "Snipdeck is checking your library. Try again when the check has finished."
+msgstr "Snipdeck vérifie votre bibliothèque. Réessayez une fois la vérification terminée."
+
 msgid "Snipdeck is running. Press {} or use the tray icon."
 msgstr "Snipdeck est en cours d’exécution. Appuyez sur {} ou utilisez l’icône de la zone de notification."
 
@@ -4706,6 +4724,9 @@ msgstr "La liste contient au maximum {} programmes."
 msgid "The list “{}” is deleted for good, with {}. This can’t be undone."
 msgstr "La liste « {} » est supprimée définitivement, avec {}. Cette action est irréversible."
 
+msgid "The master password could not be changed. Nothing was changed. If this keeps failing, clear Recent and try again."
+msgstr "Le mot de passe principal n’a pas pu être modifié. Rien n’a été modifié. Si l’échec se répète, videz Récents et réessayez."
+
 msgid "The newest backup is from {}, {} days ago ({} kept)."
 msgstr "La dernière sauvegarde date du {}, il y a {} jours ({} conservées)."
 
@@ -5076,6 +5097,9 @@ msgstr "Sous {}"
 
 msgid "Undid {}"
 msgstr "Annulé : {}"
+
+msgid "Undid {}, but only the plain text came back: the formatting was no longer kept"
+msgstr "Annulé : {}, mais seul le texte brut est revenu : la mise en forme n’était plus conservée"
 
 msgid "Undo"
 msgstr "Annuler"
@@ -6020,6 +6044,11 @@ msgstr "{} ne peut pas être recherché ici"
 msgid "{} can’t be used as a shortcut. Choose another in Settings."
 msgstr "{} ne peut pas servir de raccourci. Choisissez-en un autre dans les paramètres."
 
+msgid "{} clip could not be read and was skipped."
+msgid_plural "{} clips could not be read and were skipped."
+msgstr[0] "{} clip n’a pas pu être lu et a été ignoré."
+msgstr[1] "{} clips n’ont pas pu être lus et ont été ignorés."
+
 msgid "{} closes nothing"
 msgstr "{} ne ferme rien"
 
@@ -6041,6 +6070,11 @@ msgstr "il y a {} j"
 msgid "{} degrees"
 msgstr "{} degrés"
 
+msgid "{} entry looks like a password or key and was not imported."
+msgid_plural "{} entries look like passwords or keys and were not imported."
+msgstr[0] "{} entrée ressemble à un mot de passe ou à une clé et n’a pas été importée."
+msgstr[1] "{} entrées ressemblent à des mots de passe ou à des clés et n’ont pas été importées."
+
 msgid "{} file in this archive is not known to this version and was left out."
 msgid_plural "{} files in this archive are not known to this version and were left out."
 msgstr[0] "{} fichier de cette archive n’est pas connu de cette version et a été laissé de côté."
@@ -6058,6 +6092,11 @@ msgstr[1] "{} dossiers dans des sous-dossiers n’ont pas été lus ; Snipdeck l
 
 msgid "{} found"
 msgstr "{} trouvé(s)"
+
+msgid "{} group did not get its own list because of the limit on lists, so its items are in “{}”."
+msgid_plural "{} groups did not get their own list because of the limit on lists, so their items are in “{}”."
+msgstr[0] "{} groupe n’a pas sa propre liste à cause de la limite de listes ; ses extraits sont dans « {} »."
+msgstr[1] "{} groupes n’ont pas leur propre liste à cause de la limite de listes ; leurs extraits sont dans « {} »."
 
 msgid "{} h ago"
 msgstr "il y a {} h"
@@ -6147,6 +6186,9 @@ msgid "{} match in all boards"
 msgid_plural "{} matches in all boards"
 msgstr[0] "{} résultat dans tous les tableaux"
 msgstr[1] "{} résultats dans tous les tableaux"
+
+msgid "{} may have been saved in an older format. After importing, check that accented letters look right."
+msgstr "{} a peut-être été enregistré dans un format ancien. Après l’importation, vérifiez que les lettres accentuées s’affichent correctement."
 
 msgid "{} min ago"
 msgstr "il y a {} min"
@@ -6296,6 +6338,9 @@ msgstr "{}/{}"
 msgid "{}: Snipdeck does not know the date format {}, so it was left as written."
 msgstr "{} : Snipdeck ne connaît pas le format de date {} ; il a été laissé tel quel."
 
+msgid "{}: a sensitive item cannot have a trigger, so it was imported without the trigger {}."
+msgstr "{} : un extrait sensible ne peut pas avoir de déclencheur ; il a donc été importé sans le déclencheur {}."
+
 msgid "{}: contrast"
 msgstr "{} : contraste"
 
@@ -6320,8 +6365,14 @@ msgstr "{} : appuyez sur Tab pour insérer"
 msgid "{}: some rows have more than 256 columns, and the extra columns were ignored."
 msgstr "{} : certaines lignes ont plus de 256 colonnes, et les colonnes en trop ont été ignorées."
 
+msgid "{}: the first row is not a heading Snipdeck knows, so it was imported as an item."
+msgstr "{} : la première ligne n’est pas un en-tête que Snipdeck connaît ; elle a été importée comme un extrait."
+
 msgid "{}: the form field {} has no Snipdeck equivalent and was left as written."
 msgstr "{} : le champ de formulaire {} n’a pas d’équivalent dans Snipdeck et a été laissé tel quel."
+
+msgid "{}: the quotation mark opened in row {} is never closed, so everything after it went into one item. Correct that row in the file and import it again."
+msgstr "{} : le guillemet ouvert à la ligne {} n’est jamais fermé, donc tout ce qui suit est allé dans un seul extrait. Corrigez cette ligne dans le fichier et importez-le à nouveau."
 
 msgid "{}: the trigger {} and {} start alike, so the shorter one fires first."
 msgstr "{} : le déclencheur {} et {} commencent de la même façon, donc le plus court se déclenche en premier."

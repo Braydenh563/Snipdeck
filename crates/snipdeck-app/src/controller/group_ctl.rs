@@ -782,6 +782,7 @@ where
             Action::Group,
             vec![Change::Reparent {
                 group: id,
+                list: run.group.list_id,
                 from: (run.group.parent, back),
                 to: (parent, to),
             }],
@@ -944,6 +945,7 @@ where
                         Action::Reorder,
                         vec![Change::MoveRun {
                             group: run.group.id,
+                            list: run.group.list_id,
                             from: back,
                             to,
                         }],

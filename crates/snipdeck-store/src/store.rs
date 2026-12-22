@@ -53,6 +53,9 @@ pub struct Store {
     pub(crate) hold: BlobHold,
     /// While set, every write through this store is refused ([`Store::pause_writes`]).
     pub(crate) paused: bool,
+    /// A checkpoint could not run because another connection was reading; see
+    /// [`Store::checkpoint_if_owed`].
+    pub(crate) checkpoint_owed: Cell<bool>,
     // Last, so the database is closed before the lock is released.
     lock: Option<FolderLock>,
 }
@@ -332,7 +335,7 @@ impl Store {
             &db_path,
             rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY | rusqlite::OpenFlags::SQLITE_OPEN_NO_MUTEX,
         )?;
-        conn.busy_timeout(Duration::from_secs(5))?;
+        conn.busy_timeout(BUSY_TIMEOUT)?;
         // A connection setting, not a write (the integrity check asks for it).
         secure_delete(&conn)?;
         let found: u32 = conn.pragma_query_value(None, "user_version", |r| r.get(0))?;
@@ -357,6 +360,7 @@ impl Store {
             lock: None,
             hold: BlobHold::default(),
             paused: false,
+            checkpoint_owed: Cell::new(false),
         })
     }
 
@@ -391,21 +395,19 @@ impl Store {
         let db_path = folder.join(DB_FILE);
         refuse_empty_database(folder, &db_path)?;
         let mut conn = Connection::open(&db_path)?;
-        conn.busy_timeout(Duration::from_secs(5))?;
+        conn.busy_timeout(BUSY_TIMEOUT)?;
         // Before migrating, so the migration's own deletes are scrubbed too. Changes no file.
         secure_delete(&conn)?;
         let outcome = migrations::migrate(&mut conn, MIGRATIONS, &db_path, true)?;
         configure(&conn)?;
-        if outcome.from != outcome.to {
-            // Pages of a dropped table (the plain Recent inbox, version 5) may sit in the log.
-            checkpoint(&conn);
-        }
         if outcome.from == 1 {
             // Version 1 ran without `secure_delete`, so freed pages may still hold old
             // content: rewrite the file once. Best effort, the migration itself has committed.
             let _ = conn.execute_batch("VACUUM;");
-            checkpoint(&conn);
         }
+        // Every open, not only after a migration: a quit while a worker was reading leaves
+        // removed text in the log, and a migration's dropped pages sit there too.
+        let owed = !checkpoint(&conn);
         Ok(Self {
             conn,
             blobs: Blobs::on_disk(folder.join(BLOB_DIR)),
@@ -414,6 +416,7 @@ impl Store {
             terms: TermCache::default(),
             hold: BlobHold::default(),
             paused: false,
+            checkpoint_owed: Cell::new(owed),
             lock: None,
         })
     }
@@ -433,7 +436,7 @@ impl Store {
             folder.join(DB_FILE),
             rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY | rusqlite::OpenFlags::SQLITE_OPEN_NO_MUTEX,
         )?;
-        conn.busy_timeout(Duration::from_secs(5))?;
+        conn.busy_timeout(BUSY_TIMEOUT)?;
         // A per-connection setting: the integrity check reads it back, so it must match the owner's.
         secure_delete(&conn)?;
         conn.pragma_update(None, "foreign_keys", true)?;
@@ -445,6 +448,7 @@ impl Store {
             terms: TermCache::default(),
             hold: BlobHold::default(),
             paused: false,
+            checkpoint_owed: Cell::new(false),
             lock: None,
         })
     }
@@ -463,7 +467,7 @@ impl Store {
             folder.join(DB_FILE),
             rusqlite::OpenFlags::SQLITE_OPEN_READ_WRITE | rusqlite::OpenFlags::SQLITE_OPEN_NO_MUTEX,
         )?;
-        conn.busy_timeout(Duration::from_secs(5))?;
+        conn.busy_timeout(BUSY_TIMEOUT)?;
         secure_delete(&conn)?;
         configure(&conn)?;
         Ok(Self {
@@ -474,6 +478,7 @@ impl Store {
             terms: TermCache::default(),
             hold: BlobHold::default(),
             paused: false,
+            checkpoint_owed: Cell::new(false),
             lock: None,
         })
     }
@@ -493,11 +498,28 @@ impl Store {
         self.paused
     }
 
+    /// Folds the write-ahead log after a write that removed plaintext, without waiting for a
+    /// reader; one that cannot run now is owed.
+    pub(crate) fn fold_log(&self) {
+        self.checkpoint_owed.set(!checkpoint(&self.conn));
+    }
+
+    /// Runs the checkpoint an earlier write could not, because another connection was reading
+    /// then. Call it when a worker that read the library has finished, and from time to time;
+    /// it does nothing when none is owed and never waits.
+    pub fn checkpoint_if_owed(&self) {
+        if self.checkpoint_owed.get() {
+            self.fold_log();
+        }
+    }
+
     /// Records that another connection wrote to this database (a finished
     /// [`Store::open_writer`]): moves [`ItemRepo::change_counter`](crate::ItemRepo::change_counter)
     /// and [`ItemRepo::usage_counter`](crate::ItemRepo::usage_counter), so whatever was cached
     /// from this store is read again.
     pub fn note_outside_write(&self) {
+        // Its writer may have removed plaintext while a reader was open.
+        self.checkpoint_owed.set(true);
         self.quiet.outside.set(self.quiet.outside.get() + 1);
     }
 
@@ -581,6 +603,7 @@ impl Store {
             terms: TermCache::default(),
             hold: BlobHold::default(),
             paused: false,
+            checkpoint_owed: Cell::new(false),
             lock: None,
         })
     }
@@ -600,7 +623,7 @@ impl Store {
     /// blob that [`BlobStore::put`](crate::BlobStore::put) has written but the caller has not
     /// yet attached to an item (`put` refreshes the age of a blob it finds already stored).
     pub fn gc_blobs(&mut self, grace: Duration) -> Result<GcReport> {
-        if self.hold.on || self.paused {
+        if self.blob_sweep_held() {
             // (Paused: a second writer's files are not attached until it commits.)
             // A worker's snapshot may still name files the sweep would remove: the next sweep
             // (or the end of the hold) collects them.
@@ -661,6 +684,13 @@ impl Store {
     #[must_use]
     pub fn search_lookups(&self) -> u64 {
         self.terms.lookups()
+    }
+
+    /// Whether [`Store::gc_blobs`] would delete nothing now: a hold is on, or writes are
+    /// paused.
+    #[must_use]
+    pub fn blob_sweep_held(&self) -> bool {
+        self.hold.on || self.paused
     }
 
     /// Starts or ends a hold on deleting blob files. While held, files that edits orphan stay on
@@ -727,14 +757,19 @@ impl Store {
     /// secure delete being on (database and index), encrypted items holding only envelopes,
     /// valid board, list and tag names, and tag keys that do not clash.
     pub fn check_integrity(&self) -> Result<Vec<String>> {
-        const FTS_CHECK: &str = "INSERT INTO item_fts (item_fts) VALUES ('integrity-check')";
         let mut problems = Vec::new();
         let conn = &self.conn;
 
+        // It checks the search index too (FTS5's `xIntegrity`, SQLite 3.44 on), and only reads:
+        // it neither needs the write lock nor makes a save wait. A busy database is an error,
+        // never a healthy result.
         let mut stmt = conn.prepare("PRAGMA integrity_check")?;
         for line in stmt.query_map([], |r| r.get::<_, String>(0))? {
             let line = line?;
-            if line != "ok" {
+            // FTS5 words its own reports in two ways; only the index has "fts" in it.
+            if line.to_ascii_lowercase().contains("fts") {
+                problems.push(format!("full-text index is damaged: {line}"));
+            } else if line != "ok" {
                 problems.push(format!("sqlite integrity_check: {line}"));
             }
         }
@@ -744,37 +779,6 @@ impl Store {
             problems.push(format!("dangling reference from table `{}`", row?));
         }
         drop(stmt);
-        // FTS5 runs its check as an INSERT, which a read-only handle (the Help window's) cannot
-        // do. The check changes nothing, so run it on a short-lived writable connection instead,
-        // rather than call a damaged index healthy. Only a corruption error means damage: a busy
-        // database or a connection that will not open means the index was not checked.
-        let result = match conn.execute(FTS_CHECK, []) {
-            Err(rusqlite::Error::SqliteFailure(f, _))
-                if f.code == rusqlite::ErrorCode::ReadOnly =>
-            {
-                conn.path().map(|path| {
-                    Connection::open_with_flags(
-                        path,
-                        rusqlite::OpenFlags::SQLITE_OPEN_READ_WRITE
-                            | rusqlite::OpenFlags::SQLITE_OPEN_NO_MUTEX,
-                    )
-                    .and_then(|c| {
-                        c.busy_timeout(Duration::from_secs(1))?;
-                        c.execute(FTS_CHECK, []).map(|_| ())
-                    })
-                })
-            }
-            other => Some(other.map(|_| ())),
-        };
-        if let Some(Err(e)) = result
-            && matches!(
-                &e,
-                rusqlite::Error::SqliteFailure(f, _) if f.code == rusqlite::ErrorCode::DatabaseCorrupt
-            )
-        {
-            problems.push(format!("full-text index is damaged: {e}"));
-        }
-
         let counts: [(&str, &str); 6] = [
             (
                 "items missing from the search index",
@@ -981,13 +985,28 @@ fn secure_delete(conn: &Connection) -> Result<()> {
     Ok(())
 }
 
-/// Folds the write-ahead log into the database and truncates it to zero bytes, so page images
-/// of content that was just deleted or encrypted do not linger in `snipdeck.db-wal`.
+/// How long a statement waits for a lock another connection holds.
+const BUSY_TIMEOUT: Duration = Duration::from_secs(5);
+
+/// Folds the write-ahead log into the database and empties it (`wal_checkpoint(TRUNCATE)`), so
+/// page images of deleted plaintext do not linger (review H1). Returns whether it did.
 ///
-/// Best effort (it runs after a commit): if it cannot finish, the next checkpoint (at the
-/// latest when the store is closed) does the same.
-pub(crate) fn checkpoint(conn: &Connection) {
-    let _ = conn.query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |_| Ok(()));
+/// It never waits: a checkpoint cannot truncate while another connection reads an older
+/// snapshot (a backup, an export, the integrity check), and under the busy timeout it would hold
+/// the calling thread for the whole 5 s and give up all the same. The caller remembers that one
+/// is owed ([`Store::checkpoint_if_owed`]); closing the store is the last resort.
+pub(crate) fn checkpoint(conn: &Connection) -> bool {
+    if conn.busy_timeout(Duration::ZERO).is_err() {
+        return false;
+    }
+    // (busy, log frames, checkpointed frames).
+    let busy = conn.query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |r| {
+        r.get::<_, i64>(0)
+    });
+    // Restoring cannot fail on an open connection; every other wait depends on it.
+    let restored = conn.busy_timeout(BUSY_TIMEOUT);
+    debug_assert!(restored.is_ok(), "the busy timeout was not restored");
+    matches!(busy, Ok(0))
 }
 
 /// Connection settings that apply to every open.
