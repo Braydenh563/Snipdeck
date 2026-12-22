@@ -223,6 +223,9 @@ msgstr "Textbaustein hinzufügen"
 msgid "Add list"
 msgstr "Liste hinzufügen"
 
+msgid "Add question"
+msgstr "Frage hinzufügen"
+
 msgid "Add selected item to paste stack"
 msgstr "Ausgewählten Textbaustein zum Einfügestapel hinzufügen"
 
@@ -315,6 +318,11 @@ msgstr "Auch die Textbausteine löschen"
 msgid "Also forget the encryption key"
 msgstr "Auch den Verschlüsselungsschlüssel vergessen"
 
+msgid "Also in {n} other place"
+msgid_plural "Also in {n} other places"
+msgstr[0] "Auch an {n} weiteren Stelle"
+msgstr[1] "Auch an {n} weiteren Stellen"
+
 msgid "Also keep what I copy?"
 msgstr "Auch Kopiertes behalten?"
 
@@ -351,6 +359,9 @@ msgstr "Eine Antwort noch einmal, mit einer Umwandlung"
 msgid "An item is open in the editor, so the pasted text was not added. Close it, then paste again."
 msgstr "Im Editor ist ein Textbaustein geöffnet, daher wurde der eingefügte Text nicht hinzugefügt. Schließe ihn und füge erneut ein."
 
+msgid "An item is open in the editor. Close it, then make the template again."
+msgstr "Im Editor ist ein Textbaustein geöffnet. Schließe ihn und erstelle die Vorlage dann noch einmal."
+
 msgid "Analogous"
 msgstr "Analog"
 
@@ -384,6 +395,9 @@ msgstr "Ein anderes Programm verwendet {} bereits."
 msgid "Another program is using your Snipdeck library, so Snipdeck can’t open it. Close any other Snipdeck and any program that has the folder open, then start Snipdeck again."
 msgstr "Ein anderes Programm verwendet deine Snipdeck-Bibliothek, deshalb kann Snipdeck sie nicht öffnen. Schließe jedes andere Snipdeck und jedes Programm, das den Ordner geöffnet hat, und starte Snipdeck dann erneut."
 
+msgid "Another question already has this name. Choose a different one."
+msgstr "Eine andere Frage hat diesen Namen schon. Wähle einen anderen."
+
 msgid "Anywhere in Windows"
 msgstr "Überall in Windows"
 
@@ -410,6 +424,12 @@ msgstr "Pfeiltasten ändern die Fenstergröße"
 
 msgid "As soon as it is typed"
 msgstr "Sobald es getippt ist"
+
+msgid "Ask each time…"
+msgstr "Jedes Mal fragen…"
+
+msgid "Ask for “{}” each time you use this item"
+msgstr "Bei jeder Verwendung dieses Textbausteins nach „{}“ fragen"
 
 msgid "Asks for a date, today if left empty"
 msgstr "Fragt nach einem Datum, heute wenn leer"
@@ -487,6 +507,9 @@ msgstr "Vor einer Auswahloption steht es für die Option, mit der es beginnt. Ei
 
 msgid "Below"
 msgstr "Unten"
+
+msgid "Blank"
+msgstr "Lücke"
 
 msgid "Blue"
 msgstr "Blau"
@@ -1233,6 +1256,9 @@ msgstr "Dunkel"
 msgid "Data folder"
 msgstr "Datenordner"
 
+msgid "Date"
+msgstr "Datum"
+
 msgid "Date and time format"
 msgstr "Datums- und Zeitformat"
 
@@ -1730,6 +1756,9 @@ msgstr "Formatiert (behält die Schrift der App): echte Formatierung für Word, 
 msgid "Fraktur"
 msgstr "Frakturschrift"
 
+msgid "From an earlier form. Fills in only what you have not answered yet."
+msgstr "Aus einem früheren Formular. Füllt nur aus, was du noch nicht beantwortet hast."
+
 msgid "From another library"
 msgstr "Aus einer anderen Bibliothek"
 
@@ -1759,6 +1788,9 @@ msgstr "Gib dem Board einen Namen."
 
 msgid "Give the list a name."
 msgstr "Gib der Liste einen Namen."
+
+msgid "Give the question a name."
+msgstr "Gib der Frage einen Namen."
 
 msgid "Gives the Panel a taskbar button and an Alt+Tab entry while it is on screen. Pasting still goes to the app you were in before. Off keeps it out of both; the tray icon and the Panel shortcut still bring it back."
 msgstr "Gibt dem Panel eine Schaltfläche in der Taskleiste und einen Alt+Tab-Eintrag, solange es sichtbar ist. Eingefügt wird weiterhin in die App, in der du vorher warst. Ausgeschaltet bleibt es aus beiden heraus; das Tray-Symbol und das Panel-Kürzel holen es trotzdem zurück."
@@ -2301,6 +2333,9 @@ msgstr "Ausgeschrieben: {}"
 msgid "Lowest: {}"
 msgstr "Mindestwert: {}"
 
+msgid "Made from the items you selected, which stay as they are. Each part in curly brackets is a place where they differ."
+msgstr "Aus den ausgewählten Textbausteinen erstellt, die unverändert bleiben. Jeder Teil in geschweiften Klammern ist eine Stelle, an der sie sich unterscheiden."
+
 msgid "Main list"
 msgstr "Hauptliste"
 
@@ -2315,6 +2350,9 @@ msgstr "Dichte der Hauptlisten: Kompakt"
 
 msgid "Main window"
 msgstr "Hauptfenster"
+
+msgid "Make a template from these…"
+msgstr "Vorlage aus diesen erstellen…"
 
 msgid "Make current"
 msgstr "Als aktuell setzen"
@@ -2589,6 +2627,12 @@ msgstr "Name"
 msgid "Name for the new tag"
 msgstr "Name des neuen Schlagworts"
 
+msgid "Name of the question"
+msgstr "Name der Frage"
+
+msgid "Name of the question, such as Customer"
+msgstr "Name der Frage, etwa Kunde"
+
 msgid "Names can have at most {} characters"
 msgstr "Namen dürfen höchstens {} Zeichen haben"
 
@@ -2839,6 +2883,9 @@ msgid "Nothing is kept unless you say Yes, and you can change this any time in S
 msgid_plural "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and sensitive items are never kept."
 msgstr[0] "Ohne dein Ja wird nichts gespeichert, und du kannst das jederzeit in den Einstellungen ändern. „Zuletzt verwendet“ speichert den Text, den du kopierst, nur auf diesem Computer, für die letzten {} Kopien oder {} Tag, je nachdem, was zuerst eintritt. Passwörter aus Passwortmanagern und vertrauliche Textbausteine werden nie gespeichert."
 msgstr[1] "Ohne dein Ja wird nichts gespeichert, und du kannst das jederzeit in den Einstellungen ändern. „Zuletzt verwendet“ speichert den Text, den du kopierst, nur auf diesem Computer, für die letzten {} Kopien oder {} Tage, je nachdem, was zuerst eintritt. Passwörter aus Passwortmanagern und vertrauliche Textbausteine werden nie gespeichert."
+
+msgid "Nothing left to fill in"
+msgstr "Nichts mehr auszufüllen"
 
 msgid "Nothing matches the filter"
 msgstr "Nichts passt zum Filter"
@@ -4005,6 +4052,9 @@ msgstr "Tipps ansehen"
 msgid "Select"
 msgstr "Auswählen"
 
+msgid "Select a part of the text that changes, such as a name. Snipdeck asks for it when you use the item."
+msgstr "Markiere einen Teil des Textes, der sich ändert, etwa einen Namen. Snipdeck fragt danach, wenn du den Textbaustein verwendest."
+
 msgid "Select all"
 msgstr "Alles auswählen"
 
@@ -4020,17 +4070,26 @@ msgstr "Alle Textbausteine auswählen"
 msgid "Select items"
 msgstr "Textbausteine auswählen"
 
+msgid "Select only text, code or link items. Pictures, files and templates can’t be used."
+msgstr "Wähle nur Textbausteine der Art Text, Code oder Link aus. Bilder, Dateien und Vorlagen gehen nicht."
+
 msgid "Select or unselect the row"
 msgstr "Zeile auswählen oder abwählen"
 
 msgid "Select part of it, then click a style to rewrite that part."
 msgstr "Teil markieren, dann auf einen Stil klicken, um ihn umzuschreiben."
 
+msgid "Select plain text only, not part of a placeholder."
+msgstr "Markiere nur normalen Text, keinen Teil eines Platzhalters."
+
 msgid "Select several items"
 msgstr "Mehrere Textbausteine auswählen"
 
 msgid "Select the items to group first"
 msgstr "Wähle zuerst die Textbausteine zum Gruppieren aus"
+
+msgid "Select the part of the text that changes, such as a name."
+msgstr "Markiere den Teil des Textes, der sich ändert, etwa einen Namen."
 
 msgid "Selected symbol"
 msgstr "Ausgewähltes Symbol"
@@ -4240,6 +4299,9 @@ msgstr "Snipdeck (Tastenkürzel pausiert)"
 
 msgid "Snipdeck always keeps the default board"
 msgstr "Snipdeck behält das Standard-Board immer"
+
+msgid "Snipdeck asks for “{0}” each time you use this item, and suggests “{1}”."
+msgstr "Snipdeck fragt bei jeder Verwendung dieses Textbausteins nach „{0}“ und schlägt „{1}“ vor."
 
 msgid "Snipdeck cannot write to its data folder: {}"
 msgstr "Snipdeck kann nicht in den Datenordner schreiben: {}"
@@ -4621,6 +4683,9 @@ msgstr "Diese Datei ist größer als {} MB, das Maximum für einen Textbaustein.
 msgid "That is too many files to add at once"
 msgstr "Das sind zu viele Dateien auf einmal"
 
+msgid "That is too much text to compare. Select fewer or shorter items."
+msgstr "Das ist zu viel Text zum Vergleichen. Wähle weniger oder kürzere Textbausteine aus."
+
 msgid "That isn’t a Beeftext export."
 msgstr "Das ist kein Beeftext-Export."
 
@@ -4876,6 +4941,12 @@ msgstr "Es gibt keine Liste zum Speichern. Füge zuerst eine Liste hinzu."
 
 msgid "These shortcuts are not working: {}. Settings > Shortcuts says why."
 msgstr "Diese Tastenkürzel funktionieren nicht: {}. Unter Einstellungen > Tastenkürzel steht, warum."
+
+msgid "These texts are the same, so there is nothing to fill in"
+msgstr "Diese Texte sind gleich, es gibt also nichts auszufüllen"
+
+msgid "These texts have too little in common for one template"
+msgstr "Diese Texte haben zu wenig gemeinsam für eine Vorlage"
 
 msgid "Third-party notices"
 msgstr "Hinweise zu Drittanbietern"
@@ -5276,6 +5347,9 @@ msgstr "Höchstens {} Zeichen."
 
 msgid "Use just the program’s file name, like notepad.exe."
 msgstr "Verwende nur den Dateinamen des Programms, z. B. notepad.exe."
+
+msgid "Use last answers"
+msgstr "Letzte Antworten verwenden"
 
 msgid "Use result N"
 msgstr "Ergebnis N verwenden"
@@ -5926,6 +6000,9 @@ msgstr "Anheften"
 
 msgid "pin always on top stay hide click away blur"
 msgstr "anheften immer oben bleiben ausblenden klick daneben"
+
+msgid "placeholders blanks fill in form examples combine merge similar"
+msgstr "Platzhalter Lücken ausfüllen Formular Beispiele kombinieren zusammenführen ähnlich"
 
 msgid "preferences options configure hotkeys theme backup"
 msgstr "Einstellungen Optionen konfigurieren Tastenkürzel Design Sicherung"
@@ -6603,6 +6680,10 @@ msgstr "Leertaste"
 msgctxt "key"
 msgid "Up"
 msgstr "Oben"
+
+msgctxt "person"
+msgid "Name"
+msgstr "Name"
 
 msgctxt "shortcut row"
 msgid "Hello"

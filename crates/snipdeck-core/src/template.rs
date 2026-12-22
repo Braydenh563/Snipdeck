@@ -106,10 +106,13 @@ use unicode_segmentation::UnicodeSegmentation as _;
 
 use crate::Timestamp;
 
+mod ask;
 mod calc;
+pub mod learn;
 mod locale;
 pub mod transform;
 
+pub use ask::{AskError, Asked, ask_for, ask_places};
 pub use calc::{BAD_SUM, DIV_ZERO, NumberError, TypedNumber, format_number, read_number};
 pub use locale::{ClockStyle, DateOrder, DateStyle, Lang, Locale};
 use transform::Transform;
@@ -1080,7 +1083,8 @@ struct OpenSection {
 }
 
 /// How a template compares two prompt names: trimmed, without regard to case.
-fn prompt_key(name: &str) -> String {
+#[must_use]
+pub fn prompt_key(name: &str) -> String {
     name.trim().to_uppercase().to_lowercase()
 }
 

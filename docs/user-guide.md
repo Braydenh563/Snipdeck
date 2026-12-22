@@ -75,6 +75,11 @@ that setting). A copy (`Shift+Enter`, or no target window) keeps the formatting 
 A template is an item whose text has placeholders. Snipdeck fills them in when you use the item. In the
 editor, the **Placeholders** list inserts one for you.
 
+**The short way.** You do not have to type a placeholder to have Snipdeck ask for something. In a Text, Code or Template item, select the part of the text that
+changes, such as a customer's name, press **Ask each time…** above the text and name the question. The item becomes a
+template that asks for it at each use, with the words you selected already filled in. When the same words are elsewhere in the text,
+one tick puts the answer there as well. **Undo**, or Ctrl+Z straight after, brings the text and the kind back. (Texts over 16 KB open in parts and do not offer it.)
+
 | Placeholder | What you get |
 |---|---|
 | `{date}`, `{time}`, `{datetime}` | Today's date, the time, or both, written the way you choose in Settings > Typing (your computer's regional format until you change it). Add `:FORMAT` for your own, such as `{datetime:%d %B %Y}` |
@@ -110,12 +115,23 @@ how to fix it when you save. Names are compared without regard to case: `{field:
 
 In the Fill in template window, each `{uuid}` shows as "(new ID)" in the preview: the real ID is made when you insert.
 
+You do not have to write a template by hand: **Make a template from these…** (see [Organise](#organise)) works one out
+from a few texts you already have.
+
 When you use a template with `{field}`, `{choice}`, `{multiline}`, `{number}`, `{pickdate}` or `{optional}`, a **Fill in template** window
 opens. Fill the fields, check the preview and press `Ctrl+Enter` to insert. `Esc` cancels. In a multi-line box `Enter`
 adds a line; `Ctrl+Enter` still inserts. A date that is not a real day (such as 2026-02-30) is marked on its box and
 nothing is inserted until you fix it or clear it. `Enter` moves to the next box, and on the last box it inserts.
 The tick box is switched with `Space`. The form opens for any template that asks something, even when every
 question has a default: the defaults are already filled in.
+
+**Use last answers.** Two templates often ask the same thing: the customer's name in the greeting, and again in the
+follow-up. When a question with the same name was answered before, in this or another template, the form offers
+**Use last answers** at the top and shows what it would fill in (point at the button to see all of it). What it offers always comes from one form, never
+pieced together from several. Nothing is filled in until you press it, and it leaves alone what
+you have typed. If you go to another app to look something up and the form closes, what you had typed is offered when
+you open it again. The answers are kept in memory only: they are gone when Snipdeck closes or the library locks, and
+answers to a sensitive template are never kept.
 
 ### Sensitive items
 
@@ -272,6 +288,12 @@ the right of the sidebar header (or `Ctrl+B`) folds the sidebar to a narrow rail
   A template is filled in first. The result is always plain text, with the cursor at the end.
 - **Duplicate.** Choose **Duplicate** from the item menu in the Main window to make a copy of the item right
   after it.
+- **Make a template from these…** Select two or more text items that are versions of one text, such as the last
+  few replies you sent about an order, right-click and choose **Make a template from these…**. Snipdeck keeps
+  the words they share and turns what differs into blanks: a name, an order number, a date to pick, a choice, or a
+  tick box for a line only some of them have. The template opens in the editor with a title from the words they share. Check it, rename a blank if you
+  like, and save. Spaces and empty lines follow the first item. The items you selected stay as they are. Items that are too different, or that hold no plain
+  text (pictures, files, templates), are refused with the reason.
 - **Export a list as text.** Right-click a list in the sidebar and choose **Export as text**. Snipdeck writes
   a `.txt` file in your Documents folder, such as `Code-20261019.txt`, and a message gives its name. The file
   starts with the list name. Each item follows, with its title when it has one, and a line of dashes between
@@ -295,7 +317,7 @@ the right of the sidebar header (or `Ctrl+B`) folds the sidebar to a narrow rail
 - **Open the item menu** with a right-click, the `Menu` key or `Shift+F10`. Or point at a row or card, or
   focus it, and press the **More** (⋯) button that appears. It opens the same menu, for a mouse or touch
   screen. In the Main window the menu offers Use or Paste, Copy, Paste as…, Edit, Duplicate, Pin or Unpin, Move to list,
-  Tags and Move to Trash. In the Panel it offers Use, Copy, Paste as…, Edit, Pin or Unpin, Add to paste stack and Move
+  Tags and Move to Trash, and Make a template from these… with several items selected. In the Panel it offers Use, Copy, Paste as…, Edit, Pin or Unpin, Add to paste stack and Move
   to Trash.
 - **Edit or delete a list in the Panel.** Right-click its tab, or press `Menu`, `Shift+F10` or `F2` on it.
   Double-click a tab to edit it.
