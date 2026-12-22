@@ -22,6 +22,7 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 - **Undo of a text edit brings large formatting back.** Formatting over 64 KiB (a web page, a Word table) used to be lost at once. It counts towards the 64 MiB the Undo history may hold; past that the notice says that only the plain text came back.
 - **Undo of a move brings the group back** with its name, colour and nesting, when a drag, Alt+Up or Alt+Down, or a deleted list had emptied it.
 - **A drag moves the card under the pointer.** After cards had changed places (a group made or folded, a reorder), a drag in the Main window or the Panel could move the card that was there before.
+- **Delete takes the highlighted item.** In the Main window the highlight, Details and Delete could name different items after a sort, a new item, a drag, a folded group or an Undo. With nothing highlighted, Delete now does nothing.
 - **Undo never splits a group after a deletion for good.** When the step that moved a group is gone from the history, the older moves that counted on it go too, so Undo no longer puts a row inside the moved group or takes one out of its new list.
 - A group with groups three levels deep can be moved to another list, and the Panel's command palette no longer offers **Group**, which acted on the Main window's rows.
 - **Sensitive items and Undo.** When an item becomes Sensitive, the text its earlier Undo steps held is wiped from memory. Undo then passes those steps and says why.
