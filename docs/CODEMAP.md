@@ -4636,33 +4636,33 @@ writing_twice_gives_one_unchanged_file | crates/snipdeck-app/src/notices.rs:73
 chord_text | crates/snipdeck-app/src/onboarding_binding.rs:38
 HotkeyRow | crates/snipdeck-app/src/onboarding_binding.rs:52
 TourCore | crates/snipdeck-app/src/onboarding_binding.rs:60
-OnboardingBinding | crates/snipdeck-app/src/onboarding_binding.rs:79
-impl std::fmt::Debug for OnboardingBinding<C, K, T> | crates/snipdeck-app/src/onboarding_binding.rs:83
-fmt | crates/snipdeck-app/src/onboarding_binding.rs:84
-impl OnboardingBinding<C, K, T> | crates/snipdeck-app/src/onboarding_binding.rs:89
-redraw | crates/snipdeck-app/src/onboarding_binding.rs:96
-impl TourCore<C, K, T> | crates/snipdeck-app/src/onboarding_binding.rs:101
-act | crates/snipdeck-app/src/onboarding_binding.rs:108
-sync | crates/snipdeck-app/src/onboarding_binding.rs:115
-refuse_hotkey | crates/snipdeck-app/src/onboarding_binding.rs:209
-set_conflict | crates/snipdeck-app/src/onboarding_binding.rs:215
-hotkey_recorded | crates/snipdeck-app/src/onboarding_binding.rs:221
-hotkey_test | crates/snipdeck-app/src/onboarding_binding.rs:251
-hotkey_cleared | crates/snipdeck-app/src/onboarding_binding.rs:264
-autostart_toggled | crates/snipdeck-app/src/onboarding_binding.rs:279
-hide_if_over | crates/snipdeck-app/src/onboarding_binding.rs:289
-next | crates/snipdeck-app/src/onboarding_binding.rs:298
-skip | crates/snipdeck-app/src/onboarding_binding.rs:306
-impl Controller<Store, C, K, T> | crates/snipdeck-app/src/onboarding_binding.rs:315
-bind_onboarding | crates/snipdeck-app/src/onboarding_binding.rs:322
-request_open | crates/snipdeck-app/src/onboarding_binding.rs:400
-OnboardingUi | crates/snipdeck-app/src/onboarding_binding.rs:409
-impl std::fmt::Debug for OnboardingUi | crates/snipdeck-app/src/onboarding_binding.rs:414
-fmt | crates/snipdeck-app/src/onboarding_binding.rs:415
-impl OnboardingUi | crates/snipdeck-app/src/onboarding_binding.rs:420
-new | crates/snipdeck-app/src/onboarding_binding.rs:423
-open | crates/snipdeck-app/src/onboarding_binding.rs:502
-window | crates/snipdeck-app/src/onboarding_binding.rs:508
+OnboardingBinding | crates/snipdeck-app/src/onboarding_binding.rs:78
+impl std::fmt::Debug for OnboardingBinding<C, K, T> | crates/snipdeck-app/src/onboarding_binding.rs:82
+fmt | crates/snipdeck-app/src/onboarding_binding.rs:83
+impl OnboardingBinding<C, K, T> | crates/snipdeck-app/src/onboarding_binding.rs:88
+redraw | crates/snipdeck-app/src/onboarding_binding.rs:95
+impl TourCore<C, K, T> | crates/snipdeck-app/src/onboarding_binding.rs:100
+act | crates/snipdeck-app/src/onboarding_binding.rs:107
+sync | crates/snipdeck-app/src/onboarding_binding.rs:114
+refuse_hotkey | crates/snipdeck-app/src/onboarding_binding.rs:208
+set_conflict | crates/snipdeck-app/src/onboarding_binding.rs:214
+hotkey_recorded | crates/snipdeck-app/src/onboarding_binding.rs:220
+hotkey_test | crates/snipdeck-app/src/onboarding_binding.rs:250
+hotkey_cleared | crates/snipdeck-app/src/onboarding_binding.rs:263
+autostart_toggled | crates/snipdeck-app/src/onboarding_binding.rs:278
+hide_if_over | crates/snipdeck-app/src/onboarding_binding.rs:288
+next | crates/snipdeck-app/src/onboarding_binding.rs:297
+skip | crates/snipdeck-app/src/onboarding_binding.rs:305
+impl Controller<Store, C, K, T> | crates/snipdeck-app/src/onboarding_binding.rs:314
+bind_onboarding | crates/snipdeck-app/src/onboarding_binding.rs:321
+request_open | crates/snipdeck-app/src/onboarding_binding.rs:399
+OnboardingUi | crates/snipdeck-app/src/onboarding_binding.rs:408
+impl std::fmt::Debug for OnboardingUi | crates/snipdeck-app/src/onboarding_binding.rs:413
+fmt | crates/snipdeck-app/src/onboarding_binding.rs:414
+impl OnboardingUi | crates/snipdeck-app/src/onboarding_binding.rs:419
+new | crates/snipdeck-app/src/onboarding_binding.rs:422
+open | crates/snipdeck-app/src/onboarding_binding.rs:501
+window | crates/snipdeck-app/src/onboarding_binding.rs:507
 
 ### crates/snipdeck-app/src/open_failure.rs
 

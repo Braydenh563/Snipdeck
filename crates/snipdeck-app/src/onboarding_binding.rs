@@ -63,7 +63,6 @@ struct TourCore<C: Clipboard, K, T> {
     host: Rc<dyn SettingsHost>,
     /// Why each shortcut (in [`HotkeyAction::CORE`] order) was refused; empty when it was not.
     conflicts: RefCell<Vec<String>>,
-    /// The Start with Windows entry could not be changed.
     /// The shortcuts the window shows now.
     shown_hotkeys: RefCell<Option<Vec<HotkeyRow>>>,
     /// The window has been drawn at least once.
