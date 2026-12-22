@@ -15,9 +15,12 @@ mod common;
 use std::io::Cursor;
 
 use common::*;
-use snipdeck_core::{CaseMode, Trigger, TriggerEnd, TriggerOptions};
+use snipdeck_core::{
+    CaseMode, FileEntry, Format, Formats, Item, ItemKind, Placement, Trigger, TriggerEnd,
+    TriggerOptions,
+};
 use snipdeck_portable::{BoardLayout, ExportOptions, ImportOptions, MergeStrategy, import_archive};
-use snipdeck_store::{BoardRepo, ItemRepo, ListRepo, TriggerRepo};
+use snipdeck_store::{BlobStore, BoardRepo, ItemRepo, ListRepo, TriggerRepo};
 
 fn keep_boards() -> ImportOptions<'static> {
     ImportOptions {
@@ -446,4 +449,32 @@ fn a_restore_finds_a_list_that_moved_to_another_board() {
     let report = import(&mut lib, &bytes, &restore_boards());
     assert_eq!(report.lists_added, 0, "{report:?}");
     assert_eq!(count(&lib), before, "no empty duplicate");
+}
+
+#[test]
+fn a_very_compressible_file_comes_back_byte_for_byte() {
+    let zeros = vec![0_u8; 8 * 1024 * 1024];
+    let mut original = store();
+    let work = board(&mut original, "Work");
+    let files = list(&mut original, work.id, "Files");
+    let item = Item::new(files.id, "Blank image".to_owned(), ItemKind::File, at(1));
+    let content = original.put(zeros.clone()).unwrap();
+    let entry = FileEntry::new("blank.bmp", content).unwrap();
+    let formats = Formats::new(vec![Format::Files(vec![entry])]).unwrap();
+    original
+        .insert_item(&item, &formats, Placement::Last)
+        .unwrap();
+    let bytes = export_bytes(&original, &ExportOptions::default());
+
+    let mut fresh = store();
+    let report = import(&mut fresh, &bytes, &restore_boards());
+
+    assert!(!report.has_warnings(), "{:?}", report.warnings);
+    assert_eq!(report.items_added, 1);
+    let stored = fresh.formats(first_item(&fresh).id).unwrap();
+    let Some(Format::Files(entries)) = stored.iter().next() else {
+        panic!("a File item");
+    };
+    let back = fresh.read(entries[0].content()).unwrap();
+    assert!(back == zeros, "the bytes changed: {} of them", back.len());
 }

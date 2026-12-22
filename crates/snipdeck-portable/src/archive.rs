@@ -494,19 +494,36 @@ impl<W: Write + Seek> ArchiveWriter<W> {
                 limit: self.limits.max_total_bytes,
             });
         }
-        let method = if compress {
-            CompressionMethod::Deflated
-        } else {
-            CompressionMethod::Stored
-        };
-        let options = SimpleFileOptions::default()
-            .compression_method(method)
-            .unix_permissions(0o644);
-        self.zip.start_file(name, options).map_err(zip_error)?;
+        // The reader takes a large entry that shrank too much for a zip bomb, so such an entry
+        // is stored as it is.
+        let deflate = compress && !self.deflates_too_well(name, bytes)?;
+        self.zip
+            .start_file(name, file_options(deflate))
+            .map_err(zip_error)?;
         self.zip.write_all(bytes)?;
         self.entries += 1;
         self.total += size;
         Ok(())
+    }
+
+    /// Whether deflated `bytes` would fail the reader's compression ratio check. Found by
+    /// deflating them once into a counter, so no second copy of the entry is held.
+    fn deflates_too_well(&self, name: &str, bytes: &[u8]) -> Result<bool> {
+        let size = bytes.len() as u64;
+        if size <= Limits::RATIO_FLOOR {
+            return Ok(false);
+        }
+        let mut probe = ZipWriter::new(Counter::default());
+        probe
+            .start_file(name, file_options(true))
+            .map_err(zip_error)?;
+        probe.write_all(bytes)?;
+        let archive = probe.finish().map_err(zip_error)?;
+        // What is left after the headers is at most the compressed size: a header holds the
+        // name once and well under 100 other bytes, and there are two and an end record.
+        let headers = 2 * name.len() as u64 + 256;
+        let compressed = archive.len.saturating_sub(headers).max(1);
+        Ok(size / compressed > self.limits.max_ratio)
     }
 
     /// Bytes added so far, before compression.
@@ -516,6 +533,48 @@ impl<W: Write + Seek> ArchiveWriter<W> {
 
     pub(crate) fn finish(self) -> Result<W> {
         self.zip.finish().map_err(zip_error)
+    }
+}
+
+fn file_options(deflate: bool) -> SimpleFileOptions {
+    let method = if deflate {
+        CompressionMethod::Deflated
+    } else {
+        CompressionMethod::Stored
+    };
+    SimpleFileOptions::default()
+        .compression_method(method)
+        .unix_permissions(0o644)
+}
+
+/// Takes a zip and keeps only its length.
+#[derive(Default)]
+struct Counter {
+    at: u64,
+    len: u64,
+}
+
+impl Write for Counter {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        self.at += buf.len() as u64;
+        self.len = self.len.max(self.at);
+        Ok(buf.len())
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+
+impl Seek for Counter {
+    fn seek(&mut self, to: SeekFrom) -> std::io::Result<u64> {
+        let at = match to {
+            SeekFrom::Start(at) => Some(at),
+            SeekFrom::Current(by) => self.at.checked_add_signed(by),
+            SeekFrom::End(by) => self.len.checked_add_signed(by),
+        };
+        self.at = at.ok_or(std::io::ErrorKind::InvalidInput)?;
+        Ok(self.at)
     }
 }
 

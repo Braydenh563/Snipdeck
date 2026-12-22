@@ -23,8 +23,8 @@ use snipdeck_core::{
 };
 use snipdeck_store::crypto::{DataKey, Slot};
 use snipdeck_store::{
-    Batch, BlobStore, BoardRepo, GroupRepo, ItemRepo, ListRepo, TagRepo, TrashRepo, TriggerRepo,
-    name_key,
+    Batch, BlobStore, BoardRepo, GroupEnd, GroupRepo, ItemRepo, ListRepo, TagRepo, TrashRepo,
+    TriggerRepo, name_key,
 };
 
 use crate::error::{Error, Result};
@@ -660,7 +660,9 @@ fn write(
                 }
                 report.items_added += 1;
             }
-            make_groups(lib, list_id, &plan_list.groups, &members)?;
+            // Only a list the library already had can hold a group to join.
+            let reuse = existing_list.is_some();
+            make_groups(lib, list_id, &plan_list.groups, &members, reuse)?;
         }
     }
     Ok(())
@@ -669,12 +671,29 @@ fn write(
 /// Makes a list's groups, the deepest first so that a parent can take the groups nested in it
 /// where they stand. Items skipped as duplicates leave their group short; a group left with
 /// nothing in it (and nothing nested in it) is not made.
+///
+/// With `reuse` (a restore into a list the library already had), a group of the list with the
+/// same name and the same parent is the archived group: the items join it, and a group that is
+/// gone is made again inside it.
 fn make_groups(
     lib: &mut Batch<'_>,
     list: ListId,
     groups: &[PlanGroup],
     members: &[Vec<ItemId>],
+    reuse: bool,
 ) -> Result<()> {
+    let found = if reuse && !groups.is_empty() {
+        live_groups(lib, list, groups)?
+    } else {
+        vec![None; groups.len()]
+    };
+    for (id, items) in found.iter().zip(members) {
+        if let Some(id) = *id {
+            for item in items {
+                lib.join_group(*item, id, GroupEnd::Last)?;
+            }
+        }
+    }
     let mut made: Vec<Option<Group>> = vec![None; groups.len()];
     // A parent comes before the groups nested in it, so going backwards finds children first.
     for index in (0..groups.len()).rev() {
@@ -684,7 +703,7 @@ fn make_groups(
             .filter_map(|c| made[c].as_ref().map(|g| g.id))
             .collect();
         let ids = &members[index];
-        if ids.is_empty() && children.is_empty() {
+        if found[index].is_some() || (ids.is_empty() && children.is_empty()) {
             continue;
         }
         let mut group = Group::new(list, plan.name.clone());
@@ -697,7 +716,54 @@ fn make_groups(
         }
         made[index] = Some(group);
     }
+    // A group made again under one that was still there goes to the end of it.
+    for (plan, group) in groups.iter().zip(&made) {
+        let parent = plan.parent.and_then(|p| found.get(p).copied().flatten());
+        let (Some(parent), Some(group)) = (parent, group) else {
+            continue;
+        };
+        let tail = lib
+            .groups_of(list)?
+            .into_iter()
+            .find(|run| run.group.id == parent)
+            .and_then(|run| run.run.last().copied());
+        if let Some(tail) = tail {
+            lib.reparent_group(group.id, Some(parent), Placement::After(tail))?;
+        }
+    }
     Ok(())
+}
+
+/// For each archived group, the list's group that it is: the first of the same name under the
+/// same parent that no earlier one has taken. Groups of one name are paired top to bottom.
+fn live_groups(
+    lib: &Batch<'_>,
+    list: ListId,
+    groups: &[PlanGroup],
+) -> Result<Vec<Option<GroupId>>> {
+    let live = lib.groups_of(list)?;
+    let mut found: Vec<Option<GroupId>> = vec![None; groups.len()];
+    // A parent comes before the groups nested in it.
+    for (index, plan) in groups.iter().enumerate() {
+        let parent = match plan.parent {
+            None => None,
+            Some(p) => match found.get(p).copied().flatten() {
+                Some(id) => Some(id),
+                None => continue,
+            },
+        };
+        let key = name_key(plan.name.as_str());
+        found[index] = live
+            .iter()
+            .map(|run| &run.group)
+            .find(|g| {
+                g.parent == parent
+                    && name_key(g.name.as_str()) == key
+                    && !found.contains(&Some(g.id))
+            })
+            .map(|g| g.id);
+    }
+    Ok(found)
 }
 
 fn build_item(

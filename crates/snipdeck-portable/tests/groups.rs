@@ -13,7 +13,7 @@ use std::io::Cursor;
 use common::*;
 use serde_json::json;
 use snipdeck_core::{Group, ListAccent};
-use snipdeck_portable::{BoardLayout, ExportOptions, ImportOptions, import_archive};
+use snipdeck_portable::{BoardLayout, ExportOptions, ImportOptions, MergeStrategy, import_archive};
 use snipdeck_store::{BoardRepo, GroupRepo, ItemRepo, ListRepo, Store, TrashRepo, Trashable};
 
 fn keep_boards() -> ImportOptions<'static> {
@@ -479,4 +479,189 @@ fn groups_nested_deeper_than_three_levels_are_refused() {
     });
     let mut s = store();
     assert!(import_archive(&mut s, Cursor::new(&doc), "b", at(1), &keep_boards()).is_err());
+}
+
+fn restoring() -> ImportOptions<'static> {
+    ImportOptions {
+        merge: MergeStrategy::Restore,
+        ..keep_boards()
+    }
+}
+
+fn first_list(s: &Store) -> snipdeck_core::ListId {
+    let board = &s.boards().unwrap()[0];
+    s.lists(board.id).unwrap()[0].id
+}
+
+/// Deletes the items titled `titles` of the first list for good.
+fn delete_for_good(s: &mut Store, titles: &[&str]) {
+    let items = s.items(first_list(s)).unwrap();
+    for item in items.iter().filter(|i| titles.contains(&i.title.as_str())) {
+        s.trash(Trashable::Item(item.id), at(150)).unwrap();
+    }
+    s.purge(at(160)).unwrap();
+}
+
+/// (depth, group name, titles of its own members, sorted) of the first list, top to bottom.
+fn tree(s: &Store) -> Vec<(usize, String, Vec<String>)> {
+    let list = first_list(s);
+    let items = s.items(list).unwrap();
+    s.groups_of(list)
+        .unwrap()
+        .into_iter()
+        .map(|run| {
+            let mut titles: Vec<String> = run
+                .items
+                .iter()
+                .map(|id| items.iter().find(|i| i.id == *id).unwrap().title.clone())
+                .collect();
+            titles.sort();
+            (run.depth, run.group.name.to_string(), titles)
+        })
+        .collect()
+}
+
+fn row(depth: usize, group: &str, titles: &[&str]) -> (usize, String, Vec<String>) {
+    (
+        depth,
+        group.to_owned(),
+        titles.iter().map(|t| (*t).to_owned()).collect(),
+    )
+}
+
+fn import_again(s: &mut Store, bytes: &[u8], options: &ImportOptions<'_>) {
+    let report = import_archive(s, Cursor::new(bytes), "b", at(200), options).unwrap();
+    assert!(!report.has_warnings(), "{:?}", report.warnings);
+}
+
+#[test]
+fn a_restore_puts_an_item_back_into_the_group_it_came_from() {
+    let mut s = grouped();
+    let bytes = export_bytes(&s, &ExportOptions::default());
+    delete_for_good(&mut s, &["C"]);
+    import_again(&mut s, &bytes, &restoring());
+    assert_eq!(
+        tree(&s),
+        [row(0, "Pair", &["B", "C"]), row(0, "Solo", &["E"])]
+    );
+    assert_healthy(&s);
+}
+
+/// Outer (A, then Inner (B, C)) and, in Inner, Core (D).
+fn nested() -> Store {
+    let mut s = store();
+    let b = board(&mut s, "Work");
+    let l = list(&mut s, b.id, "Replies");
+    let ids: Vec<_> = ["A", "B", "C", "D", "E"]
+        .iter()
+        .map(|t| text_item(&mut s, l.id, t, t).id)
+        .collect();
+    let outer = Group::new(l.id, name("Outer"));
+    s.create_group(&outer, &ids[..4]).unwrap();
+    let inner = Group {
+        parent: Some(outer.id),
+        ..Group::new(l.id, name("Inner"))
+    };
+    s.create_group(&inner, &ids[1..4]).unwrap();
+    let core = Group {
+        parent: Some(inner.id),
+        ..Group::new(l.id, name("Core"))
+    };
+    s.create_group(&core, &ids[3..4]).unwrap();
+    s
+}
+
+fn whole_tree() -> Vec<(usize, String, Vec<String>)> {
+    vec![
+        row(0, "Outer", &["A"]),
+        row(1, "Inner", &["B", "C"]),
+        row(2, "Core", &["D"]),
+    ]
+}
+
+#[test]
+fn a_restore_joins_nested_groups_that_are_still_there() {
+    let original = nested();
+    assert_eq!(tree(&original), whole_tree());
+    let bytes = export_bytes(&original, &ExportOptions::default());
+    for gone in [
+        &["A"][..],
+        &["C"],
+        &["A", "C"],
+        &["D"],
+        &["B", "C", "D"],
+        &["A", "B", "D"],
+    ] {
+        let mut s = nested();
+        delete_for_good(&mut s, gone);
+        import_again(&mut s, &bytes, &restoring());
+        assert_eq!(tree(&s), whole_tree(), "after losing {gone:?}");
+        assert_healthy(&s);
+    }
+}
+
+#[test]
+fn a_restore_makes_again_only_the_groups_that_are_gone() {
+    // Core lost its only item, so it went with it: it comes back inside the live Inner.
+    let mut s = nested();
+    let bytes = export_bytes(&s, &ExportOptions::default());
+    delete_for_good(&mut s, &["D"]);
+    assert_eq!(tree(&s).len(), 2);
+    import_again(&mut s, &bytes, &restoring());
+    assert_eq!(tree(&s), whole_tree());
+
+    // Inner and Core both gone: both come back inside the live Outer.
+    delete_for_good(&mut s, &["B", "C", "D"]);
+    assert_eq!(tree(&s), [row(0, "Outer", &["A"])]);
+    import_again(&mut s, &bytes, &restoring());
+    assert_eq!(tree(&s), whole_tree());
+    assert_healthy(&s);
+}
+
+#[test]
+fn a_restore_does_not_merge_groups_of_one_name_in_different_parents_or_each_other() {
+    // Two top-level "Twin" groups stay two, and a "Twin" inside "Box" is its own group.
+    let build = || {
+        let mut s = store();
+        let b = board(&mut s, "Work");
+        let l = list(&mut s, b.id, "Replies");
+        let ids: Vec<_> = ["A", "B", "C", "D", "E", "F"]
+            .iter()
+            .map(|t| text_item(&mut s, l.id, t, t).id)
+            .collect();
+        s.create_group(&Group::new(l.id, name("Twin")), &ids[..2])
+            .unwrap();
+        let holder = Group::new(l.id, name("Box"));
+        s.create_group(&holder, &ids[2..4]).unwrap();
+        let inside = Group {
+            parent: Some(holder.id),
+            ..Group::new(l.id, name("Twin"))
+        };
+        s.create_group(&inside, &ids[3..4]).unwrap();
+        s.create_group(&Group::new(l.id, name("Twin")), &ids[4..])
+            .unwrap();
+        s
+    };
+    let mut s = build();
+    let before = tree(&s);
+    let bytes = export_bytes(&s, &ExportOptions::default());
+    delete_for_good(&mut s, &["B", "D", "F"]);
+    import_again(&mut s, &bytes, &restoring());
+    assert_eq!(tree(&s), before);
+    assert_healthy(&s);
+}
+
+#[test]
+fn a_plain_import_still_makes_its_own_groups() {
+    let mut s = grouped();
+    let bytes = export_bytes(&s, &ExportOptions::default());
+    delete_for_good(&mut s, &["C"]);
+    let skip = ImportOptions {
+        merge: MergeStrategy::SkipDuplicates,
+        ..keep_boards()
+    };
+    import_again(&mut s, &bytes, &skip);
+    // A plain import does not reuse lists: its board and groups are its own, and the library's
+    // group is left as it was.
+    assert_eq!(tree(&s), [row(0, "Pair", &["B"]), row(0, "Solo", &["E"])]);
 }

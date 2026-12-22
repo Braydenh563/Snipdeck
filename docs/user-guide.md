@@ -612,7 +612,7 @@ address `snipdeck://open`, `snipdeck://panel` or `snipdeck://settings` opens the
 Settings; any other address, and any other kind of file, is refused.
 
 **Restore.** Restoring a backup in Settings shows the same preview. A restore puts each board back under its
-own name. A backup does not hold the Trash, so nothing comes back into the Trash.
+own name, and a missing item goes back into its group when a group of that name is still there. A backup does not hold the Trash, so nothing comes back into the Trash.
 
 **Windows clipboard history.** On Windows, **Windows clipboard history** is a fifth choice. It brings in the
 text that Windows still holds in its Win+V history for this sign-in (Windows clears it at sign-out), newest
