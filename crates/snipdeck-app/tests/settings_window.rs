@@ -4463,3 +4463,66 @@ fn the_start_up_entry_follows_the_undo_of_a_reset_and_a_refused_one_changes_noth
         );
     });
 }
+
+fn tap(r: &Rig, text: &str) {
+    use slint::platform::WindowEvent;
+    let w = r.ui.window();
+    w.dispatch_event(WindowEvent::KeyPressed { text: text.into() });
+    w.dispatch_event(WindowEvent::KeyReleased { text: text.into() });
+    slint::platform::update_timers_and_animations();
+}
+
+/// The warning is what must be read, so it comes before the path, which can be long.
+#[test]
+fn the_network_question_puts_its_warning_first_and_gives_the_keyboard_back() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.binding
+            .import_file(PathBuf::from(r"\\nas\share\a.snipdeck"));
+        slint::platform::update_timers_and_animations();
+        let said = element(&r.ui, "Open a file from nas?", AccessibleRole::Groupbox)
+            .accessible_description()
+            .unwrap();
+        assert!(
+            said.starts_with("The file is on another computer"),
+            "{said}"
+        );
+        element(&r.ui, "Cancel", AccessibleRole::Button).invoke_accessible_default_action();
+        slint::platform::update_timers_and_animations();
+        tap(&r, "z");
+        assert_eq!(r.ui.global::<SettingsFilter<'_>>().get_query(), "z");
+    });
+}
+
+/// A second file changes the question, so the answer goes back to Cancel: Enter never opens.
+#[test]
+fn a_second_network_file_takes_the_focus_back_to_cancel() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.binding
+            .import_file(PathBuf::from(r"\\nas\share\a.snipdeck"));
+        slint::platform::update_timers_and_animations();
+        tap(&r, "\t"); // Open
+        r.binding
+            .import_file(PathBuf::from(r"\\other\share\b.snipdeck"));
+        slint::platform::update_timers_and_animations();
+        tap(&r, "\n");
+        assert!(!r.ui.get_import_open(), "Enter opened the second file");
+        assert_eq!(r.ui.get_network_file_server(), "");
+    });
+}
+
+/// Characters that turn the reading order around would show another name than the file's.
+#[test]
+fn the_network_question_does_not_let_a_name_reorder_itself() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.binding.import_file(PathBuf::from(
+            "\\\\nas\\share\\a\u{202e}b\u{2066}c.snipdeck",
+        ));
+        assert_eq!(
+            r.ui.get_network_file_path(),
+            "\\\\nas\\share\\a\u{fffd}b\u{fffd}c.snipdeck"
+        );
+    });
+}

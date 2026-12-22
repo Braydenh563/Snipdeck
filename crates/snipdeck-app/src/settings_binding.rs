@@ -1634,9 +1634,9 @@ where
     /// picked under "Import...". Nothing is written until the user confirms there. A file on a
     /// network share is not touched before the user says to open it.
     pub fn import_file(&self, path: PathBuf) {
-        match path.to_str().and_then(unc_server).map(SharedString::from) {
+        match path.to_str().and_then(unc_server).map(in_reading_order) {
             Some(server) => {
-                let shown = SharedString::from(path.to_string_lossy().as_ref());
+                let shown = in_reading_order(&path.to_string_lossy());
                 self.core.state.borrow_mut().network_file = Some(path);
                 if let Some(window) = self.core.window.upgrade() {
                     window.set_network_file_path(shown);
@@ -3529,6 +3529,16 @@ impl std::fmt::Debug for SettingsUi {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("SettingsUi").finish_non_exhaustive()
     }
+}
+
+/// `name` with the characters that reorder text replaced, so that a file or computer name cannot
+/// read as another one.
+fn in_reading_order(name: &str) -> SharedString {
+    name.replace(
+        |c| matches!(c, '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}'),
+        "\u{fffd}",
+    )
+    .into()
 }
 
 /// How `window` closes with its owner.

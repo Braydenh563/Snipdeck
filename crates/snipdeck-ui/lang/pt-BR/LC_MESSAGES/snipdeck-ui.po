@@ -5017,8 +5017,8 @@ msgstr "Este quadro"
 msgid "This copy"
 msgstr "Esta cópia"
 
-msgid "This copy uses another library. These Windows entries are shared and always open your usual library; this copy changes them only when you switch one here."
-msgstr "Esta cópia usa outra biblioteca. Essas entradas do Windows são compartilhadas e sempre abrem a sua biblioteca habitual; esta cópia só as altera quando você ativa ou desativa uma aqui."
+msgid "This copy uses another library. These Windows entries are shared and always open your usual library. The switches here show only what you set in this copy."
+msgstr "Esta cópia usa outra biblioteca. Essas entradas do Windows são compartilhadas e sempre abrem sua biblioteca habitual. As chaves aqui mostram apenas o que você ativou nesta cópia."
 
 msgid "This demo keeps nothing on disk, so there are no backups."
 msgstr "Esta demonstração não grava nada no disco, então não há backups."
