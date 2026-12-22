@@ -3685,7 +3685,7 @@ ui_tests! {
         find(&ui, "Change…", AccessibleRole::Button).invoke_accessible_default_action();
         settle();
         let spoken = |ui: &SettingsPage| ElementQuery::from_root(ui).match_descendants().find_all().iter()
-            .filter_map(|e| e.accessible_label()).map(|l| l.to_string()).collect::<Vec<_>>();
+            .filter_map(ElementHandle::accessible_label).map(|l| l.to_string()).collect::<Vec<_>>();
         let before = spoken(&ui);
         ui.set_master_problem(snipdeck_ui::MasterProblem::Failed);
         settle();
