@@ -1,6 +1,8 @@
 //! Attacks on Undo, locks, drafts and Sensitive items, and random steps undone and redone,
 //! compared with snapshots of the library.
 
+use std::fmt::Write as _;
+
 use super::undo_lock::{
     edit_text, editor_text, live, message, paste, pasting, set_password, text_of, unlock, with_keys,
 };
@@ -492,12 +494,12 @@ fn differ(a: &[String], b: &[String]) -> String {
     let mut d = String::new();
     for l in a {
         if !b.contains(l) {
-            d += &format!("\n  - {l}");
+            let _ = write!(d, "\n  - {l}");
         }
     }
     for l in b {
         if !a.contains(l) {
-            d += &format!("\n  + {l}");
+            let _ = write!(d, "\n  + {l}");
         }
     }
     if d.is_empty() {
@@ -507,6 +509,7 @@ fn differ(a: &[String], b: &[String]) -> String {
 }
 
 /// One random step: `op`, or any.
+#[expect(clippy::too_many_lines, reason = "one arm for each kind of step")]
 fn step(w: &mut World, r: &mut Rng, n: usize, op: Option<usize>) -> String {
     let rows = w.ctl.main_screen().rows.len();
     let headers: Vec<usize> = w
@@ -531,7 +534,7 @@ fn step(w: &mut World, r: &mut Rng, n: usize, op: Option<usize>) -> String {
             let x = r.below(rows);
             if x != at {
                 w.ctl.main_select(x, SelectMode::Toggle);
-                say += &format!("+{x}");
+                let _ = write!(say, "+{x}");
             }
         }
     }
@@ -539,7 +542,7 @@ fn step(w: &mut World, r: &mut Rng, n: usize, op: Option<usize>) -> String {
     let lists = w.ctl.store.lists(board).expect("lists");
     let list = lists[r.below(lists.len())].id;
     let to = r.below(4);
-    say += &format!(" to{to}");
+    let _ = write!(say, " to{to}");
     match op {
         0 | 1 => {
             if let Some(i) = lists
@@ -564,7 +567,7 @@ fn step(w: &mut World, r: &mut Rng, n: usize, op: Option<usize>) -> String {
         7 => {
             w.ctl.main_action(MainAction::Duplicate, at);
         }
-        8 | 9 | 10 => {
+        8..=10 => {
             w.ctl.main_group_marked(at);
             w.ctl.main_group_rename_ended();
         }
@@ -619,7 +622,7 @@ fn step(w: &mut World, r: &mut Rng, n: usize, op: Option<usize>) -> String {
                     1 => ListContents::MoveTo(other),
                     _ => ListContents::Delete,
                 };
-                say += &format!(" {how:?}");
+                let _ = write!(say, " {how:?}");
                 w.ctl.main_delete_list(list, how);
             }
         }
@@ -661,10 +664,10 @@ fn step(w: &mut World, r: &mut Rng, n: usize, op: Option<usize>) -> String {
         _ => {}
     }
     let here = w.ctl.store.lists(board).expect("lists");
-    if op > 20 || r.below(5) == 0 || here.is_empty() {
-        if let Some(l) = here.get(r.below(here.len())) {
-            w.ctl.main_open(Section::List(l.id));
-        }
+    if (op > 20 || r.below(5) == 0 || here.is_empty())
+        && let Some(l) = here.get(r.below(here.len()))
+    {
+        w.ctl.main_open(Section::List(l.id));
     }
     say
 }
@@ -858,7 +861,6 @@ fn random_group_steps_undo_and_redo_after_rows_were_erased() {
             Err(_) => bad.push(format!("seed {seed}: panicked")),
         }
     }
-    println!("{n} compared");
     assert!(n > 0, "no step was compared");
     bad.sort_by_key(String::len);
     assert!(

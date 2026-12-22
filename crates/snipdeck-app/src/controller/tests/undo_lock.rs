@@ -161,7 +161,7 @@ fn undoing_a_text_edit_brings_big_formatting_back() {
     assert_eq!(kinds(&w, id), [K::Text]);
     w.ctl.undo();
     assert_eq!(w.ctl.store.formats(id).expect("formats"), was);
-    for format in was.iter() {
+    for format in &was {
         let (K::Text | K::Html) = format.kind() else {
             continue;
         };
