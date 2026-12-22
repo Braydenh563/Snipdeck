@@ -253,12 +253,11 @@ fn the_restore_preview_pushes_down_what_follows_it() {
         h.component.set_import_open(true);
         h.component.set_import_restore(true);
         h.component.set_import_items(5);
-        h.component.set_import_confirm_label("Go on".into());
         h.component.set_import_left_out(left_out);
         h.component.set_import_left_out_why(2);
         h.advance(Duration::from_millis(300));
         let _ = h.render_settled();
-        let (_, preview_bottom) = find(&h.component, "Go on");
+        let (_, preview_bottom) = find(&h.component, "Restore");
         let (erase_top, erase_bottom) = find(&h.component, "Erase library…");
         let (help_top, _) = find(&h.component, "Open the user guide (F1)");
         if erase_top < preview_bottom || help_top < erase_bottom {
