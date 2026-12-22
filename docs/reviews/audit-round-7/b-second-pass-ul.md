@@ -4,6 +4,15 @@ Reviewed `2375fcc...3ecde2dc -- crates`. **No test was compiled or run**: the sh
 
 Tests for U1 to U5 are in `patches/b2-U1.patch` (one file for all, `controller/tests/zz_bul.rs`). Syntax checked with rustfmt only. U5 only prints; it asserts nothing. U4 does not assert its setup after the second drag.
 
+
+## Result of the test run (coordinator; this replaces every "read" and "unproven" below)
+
+- U1 medium, **run**: both tests fail, the group is split (purged anchor, and sensitive edit).
+- U2 medium, **run**: fails, Undo of a pin moves the item back to its old list.
+- U3 low, **run**: fails, the deleted tag does not come back for the other items.
+- U4 **not reproduced**: its test passes. Not a finding.
+- U5 low, **run**: Undo of the mark while locked fails and the older pin Undo fails too; may be intended.
+
 ## U1: Undo can split a group after a later group move is forgotten (medium, unproven)
 - Where: `history.rs:898` (`forget_gone`), `history.rs:1235` (`forget_barrier`), `controller/history_ctl.rs:566` (`regroup`).
 - Steps: group [Two, Three]; drag Two below Greeting (leaves the group); drag the group below Five; delete Five and purge it (or: Five is sensitive, edit it, Undo to the barrier). Undo.
