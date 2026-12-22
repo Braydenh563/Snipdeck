@@ -159,7 +159,12 @@ fn items_that_make_no_template_say_why_and_open_nothing() {
         ]),
         Some(ToastMessage::NoTemplate(NoTemplate::NotText))
     );
-    let long = |c: char| (0..3000).map(|i| format!("{c}{i} ")).collect::<String>();
+    let long = |c: char| {
+        (0..3000)
+            .map(|i| format!("{c}{i} "))
+            .collect::<Vec<_>>()
+            .concat()
+    };
     assert_eq!(
         refused(&[(text, &long('a'), false), (text, &long('b'), false)]),
         Some(ToastMessage::NoTemplate(NoTemplate::TooLong))
