@@ -84,7 +84,7 @@ session | work | model | merged | reviewer findings | rework | cost
 ---|---|---|---|---|---|---
 ...kR8f | P1 backups, keys, unlock | opus 5.6 | | | |
 ...A3xh | P2 paste, capture, templates | opus 5.6 | | | |
-...iQZz | P3 importers, pictures | sonnet 5.6 | | | |
+...iQZz | P3 importers, pictures | sonnet 5.6 | | PR 1, two reviews: 2 high, 3 medium, 3 low | 7 fixed, 1 noted | 
 old hub | P4 store, Undo, speed | other | | | |
 ...4ZPn | P5 start-up, hardening, docs | sonnet 5.6 | | | |
 ...2GyB | P6 interface, accessibility | sonnet 5.6 | | | |

@@ -11,7 +11,9 @@ use snipdeck_store::{
 
 use super::{Controller, Library, Toast, ToastKind, ToastMessage, failed};
 use crate::{
-    history::{Action, Change, Made, MadeItem, MadeList, Membership, Record, Snap, Spot, Step},
+    history::{
+        Action, Change, Made, MadeItem, MadeList, Membership, Record, Snap, Spot, Step, contents,
+    },
     host::ClipboardText,
 };
 
@@ -122,7 +124,7 @@ pub(super) fn erase(
     }
 }
 
-/// The most bytes of blobs one creation step keeps for Redo; a bigger one cannot be redone.
+/// The most bytes of contents one creation step keeps for Redo; a bigger one cannot be redone.
 const KEEP_LIMIT: usize = 16 << 20;
 
 /// Keeps the items `only` names, or every item, of `list` whole (`None`: one is a secret or the
@@ -130,7 +132,7 @@ const KEEP_LIMIT: usize = 16 << 20;
 fn keep_items<S: Library>(
     store: &S,
     list: ListId,
-    only: Option<&[ItemId]>,
+    only: Option<&std::collections::HashSet<ItemId>>,
     budget: &mut usize,
 ) -> Option<Vec<(usize, MadeItem)>> {
     let items = store.items(list).ok()?;
@@ -146,10 +148,15 @@ fn keep_items<S: Library>(
         let formats = store.formats(item.id).ok()?;
         let mut blobs = Vec::new();
         for content in contents(&formats) {
-            if matches!(content, snipdeck_core::Content::Blob { .. }) {
-                let bytes = snipdeck_store::BlobStore::read(store, content).ok()?;
-                *budget = budget.checked_sub(bytes.len())?;
-                blobs.push(bytes.into_owned());
+            match content {
+                snipdeck_core::Content::Inline(inline) => {
+                    *budget = budget.checked_sub(inline.as_bytes().len())?;
+                }
+                snipdeck_core::Content::Blob { .. } => {
+                    let bytes = snipdeck_store::BlobStore::read(store, content).ok()?;
+                    *budget = budget.checked_sub(bytes.len())?;
+                    blobs.push(bytes.into_owned());
+                }
             }
         }
         let at = n
@@ -173,21 +180,6 @@ fn keep_items<S: Library>(
         ));
     }
     Some(kept)
-}
-
-/// Every content of `formats`.
-fn contents(formats: &snipdeck_core::Formats) -> Vec<&snipdeck_core::Content> {
-    use snipdeck_core::Format;
-    formats
-        .iter()
-        .flat_map(|format| match format {
-            Format::Text(c) | Format::Html(c) | Format::Rtf(c) | Format::Png(c) => vec![c],
-            Format::Files(files) => files
-                .iter()
-                .map(snipdeck_core::FileEntry::content)
-                .collect(),
-        })
-        .collect()
 }
 
 /// List `id` whole, with its items.
@@ -216,12 +208,15 @@ fn keep_made<S: Library>(store: &S, targets: &[Trashable]) -> Option<Vec<Made>> 
     let mut budget = KEEP_LIMIT;
     let mut made = Vec::new();
     let mut items: Vec<(ListId, usize, MadeItem)> = Vec::new();
+    // The item targets by list, so each list is read once however many of its items go.
+    let mut by_list: Vec<(ListId, Vec<ItemId>)> = Vec::new();
     for target in targets {
         match *target {
             Trashable::Item(id) => {
                 let list = store.item(id).ok()?.list_id;
-                for (n, m) in keep_items(store, list, Some(&[id]), &mut budget)? {
-                    items.push((list, n, m));
+                match by_list.iter_mut().find(|(l, _)| *l == list) {
+                    Some((_, ids)) => ids.push(id),
+                    None => by_list.push((list, vec![id])),
                 }
             }
             Trashable::List(id) => {
@@ -245,6 +240,11 @@ fn keep_made<S: Library>(store: &S, targets: &[Trashable]) -> Option<Vec<Made>> 
                     .collect::<Option<Vec<_>>>()?;
                 made.push(Made::Board { board, at, lists });
             }
+        }
+    }
+    for (list, ids) in by_list {
+        for (n, m) in keep_items(store, list, Some(&ids.into_iter().collect()), &mut budget)? {
+            items.push((list, n, m));
         }
     }
     // Boards, then lists, then items top to bottom: each is made after what it sits in or next to.
@@ -316,8 +316,14 @@ fn or_first(
     }
 }
 
-/// Applies one change inside a transaction.
-fn apply(b: &mut Batch<'_>, change: &Change, now: Timestamp) -> snipdeck_store::Result<()> {
+/// Applies one change inside a transaction. `plain` is set when the formats a change had to put
+/// back were gone, so only the text could be written.
+fn apply(
+    b: &mut Batch<'_>,
+    change: &Change,
+    now: Timestamp,
+    plain: &mut bool,
+) -> snipdeck_store::Result<()> {
     match change {
         Change::Trash(targets) => {
             for t in targets {
@@ -343,12 +349,15 @@ fn apply(b: &mut Batch<'_>, change: &Change, now: Timestamp) -> snipdeck_store::
             let formats = match (after.formats.as_ref(), after.text.as_deref()) {
                 // The formats the edit dropped, while all their bytes are still stored.
                 (Some(kept), _) if readable(b, kept) => Some(kept.clone()),
-                (_, Some(text)) => Some(snipdeck_core::Formats::new(vec![
-                    snipdeck_core::Format::Text(snipdeck_store::BlobStore::put(
-                        b,
-                        text.as_bytes().to_vec(),
-                    )?),
-                ])?),
+                (kept, Some(text)) => {
+                    *plain |= kept.is_some();
+                    Some(snipdeck_core::Formats::new(vec![
+                        snipdeck_core::Format::Text(snipdeck_store::BlobStore::put(
+                            b,
+                            text.as_bytes().to_vec(),
+                        )?),
+                    ])?)
+                }
                 (_, None) => None,
             };
             b.update_item(&item, formats.as_ref())?;
@@ -452,7 +461,9 @@ fn make_tag(b: &mut Batch<'_>, tag: &Tag, items: &[ItemId]) -> snipdeck_store::R
             .tags()?
             .into_iter()
             .find(|t| {
-                t.id == tag.id || t.name.as_str().to_lowercase() == tag.name.as_str().to_lowercase()
+                t.id == tag.id
+                    || snipdeck_store::name_key(t.name.as_str())
+                        == snipdeck_store::name_key(tag.name.as_str())
             })
             .map_or(tag.id, |t| t.id),
         Err(e) => return Err(e),
@@ -562,7 +573,7 @@ where
         let now = self.clock.now();
         let done = self.store.atomically(|b| {
             for change in &step.changes {
-                apply(b, change, now)?;
+                apply(b, change, now, &mut false)?;
             }
             Ok(())
         });
@@ -668,9 +679,10 @@ where
         } else {
             0
         };
+        let mut plain = false;
         let done = self.store.atomically(|b| {
             for change in &changes {
-                apply(b, change, now)?;
+                apply(b, change, now, &mut plain)?;
             }
             Ok(())
         });
@@ -679,6 +691,11 @@ where
                 let message = if to_trash {
                     ToastMessage::ItemsTrashed {
                         count: trashed_items,
+                    }
+                } else if plain {
+                    // Not the usual "Undid …": the formatting did not come back.
+                    ToastMessage::UndoneAsText {
+                        action: step.action,
                     }
                 } else {
                     self.undone_delete_message(&step)
@@ -940,6 +957,114 @@ mod tests {
             ..step
         };
         assert_eq!(lone_board(&with_item), None, "an item with it: counted");
+    }
+
+    /// A tag that is made again after another took its name, as the store compares names
+    /// (case folded, so "STRASSE" is "Straße"), goes on the items as that one.
+    #[test]
+    fn a_tag_whose_name_was_taken_is_found_by_the_stores_rule() {
+        use snipdeck_core::{Board, Item, ItemKind, List, Name, Placement, Tag, Timestamp};
+        use snipdeck_store::{BoardRepo, ItemRepo, ListRepo, Store, TagRepo};
+        let now: Timestamp = "2026-10-17T10:30:00Z".parse().unwrap();
+        let name = |s: &str| Name::new(s).unwrap();
+        let mut store = Store::open_in_memory().unwrap();
+        let board = Board::new(name("B"), now);
+        store.insert_board(&board, Placement::Last).unwrap();
+        let list = List::new(board.id, name("L"), now);
+        store.insert_list(&list, Placement::Last).unwrap();
+        let item = Item::new(list.id, "a".to_owned(), ItemKind::Text, now);
+        let formats = snipdeck_core::Formats::new(vec![snipdeck_core::Format::Text(
+            snipdeck_core::Content::Inline(snipdeck_core::Inline::new(b"x".to_vec()).unwrap()),
+        )])
+        .unwrap();
+        store.insert_item(&item, &formats, Placement::Last).unwrap();
+        let taken = Tag::new(name("STRASSE"));
+        store.insert_tag(&taken).unwrap();
+        let gone = Tag::new(name("Straße"));
+        store
+            .atomically(|b| make_tag(b, &gone, &[item.id]))
+            .unwrap();
+        assert_eq!(
+            store
+                .item(item.id)
+                .unwrap()
+                .tags
+                .into_iter()
+                .collect::<Vec<_>>(),
+            [taken.id]
+        );
+    }
+
+    #[test]
+    fn keeping_many_items_from_several_lists_keeps_each_list_s_order() {
+        use snipdeck_core::{Board, Item, ItemKind, List, Name, Placement, Timestamp};
+        use snipdeck_store::{BoardRepo, ItemRepo, ListRepo, Store};
+        let now: Timestamp = "2026-10-17T10:30:00Z".parse().unwrap();
+        let name = |s: &str| Name::new(s).unwrap();
+        let mut store = Store::open_in_memory().unwrap();
+        let board = Board::new(name("B"), now);
+        store.insert_board(&board, Placement::Last).unwrap();
+        let mut ids = Vec::new();
+        for l in ["L", "M"] {
+            let list = List::new(board.id, name(l), now);
+            store.insert_list(&list, Placement::Last).unwrap();
+            for n in 0..4 {
+                let item = Item::new(list.id, format!("{l}{n}"), ItemKind::Text, now);
+                let formats = snipdeck_core::Formats::new(vec![snipdeck_core::Format::Text(
+                    snipdeck_core::Content::Inline(
+                        snipdeck_core::Inline::new(b"x".to_vec()).unwrap(),
+                    ),
+                )])
+                .unwrap();
+                store.insert_item(&item, &formats, Placement::Last).unwrap();
+                ids.push(Trashable::Item(item.id));
+            }
+        }
+        // Targets out of order and across both lists.
+        ids.reverse();
+        let made = keep_made(&store, &ids).unwrap();
+        let kept: Vec<String> = made
+            .iter()
+            .map(|m| match m {
+                Made::Item(i) => i.item.title.clone(),
+                _ => panic!("an item"),
+            })
+            .collect();
+        assert_eq!(kept.len(), 8);
+        for list in ["L", "M"] {
+            let of: Vec<&String> = kept.iter().filter(|t| t.starts_with(list)).collect();
+            assert_eq!(
+                of,
+                (0..4)
+                    .map(|n| format!("{list}{n}"))
+                    .collect::<Vec<_>>()
+                    .iter()
+                    .collect::<Vec<_>>()
+            );
+        }
+    }
+
+    #[test]
+    fn inline_contents_count_toward_the_redo_limit() {
+        use snipdeck_core::{Board, Item, ItemKind, List, Name, Placement, Timestamp};
+        use snipdeck_store::{BoardRepo, ItemRepo, ListRepo, Store};
+        let now: Timestamp = "2026-10-17T10:30:00Z".parse().unwrap();
+        let name = |s: &str| Name::new(s).unwrap();
+        let mut store = Store::open_in_memory().unwrap();
+        let board = Board::new(name("B"), now);
+        store.insert_board(&board, Placement::Last).unwrap();
+        let list = List::new(board.id, name("L"), now);
+        store.insert_list(&list, Placement::Last).unwrap();
+        let text = snipdeck_core::Inline::new(vec![b'x'; 64 << 10]).unwrap();
+        let formats = snipdeck_core::Formats::new(vec![snipdeck_core::Format::Text(
+            snipdeck_core::Content::Inline(text),
+        )])
+        .unwrap();
+        for n in 0..=KEEP_LIMIT / (64 << 10) {
+            let item = Item::new(list.id, n.to_string(), ItemKind::Text, now);
+            store.insert_item(&item, &formats, Placement::Last).unwrap();
+        }
+        assert_eq!(keep_made(&store, &[Trashable::List(list.id)]), None);
     }
 
     /// Audit 4 M4: an import's undo removes a list it made only when nothing else is in it; what

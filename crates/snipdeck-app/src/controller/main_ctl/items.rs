@@ -8,7 +8,8 @@ use snipdeck_store::{GroupRepo, ItemRepo, TagRepo, TrashRepo, Trashable};
 
 use super::super::history_ctl::{erase, item_targets, move_recorded, update_recorded};
 use super::super::{
-    Controller, Library, Toast, ToastKind, ToastMessage, UseResult, change_failed, failed, success,
+    Controller, Library, Toast, ToastKind, ToastMessage, UseResult, change_failed, delete_failed,
+    failed, success,
 };
 use super::{MainAction, TagRenameError, neutral_toast};
 use crate::{
@@ -408,15 +409,19 @@ where
             }
             Ok(())
         });
-        if done.is_ok() {
-            self.prune_history();
-            self.show_toast(neutral_toast(ToastMessage::DeletedForever {
-                count: entries.len(),
-            }));
-            self.library_changed();
-        } else {
-            self.show_toast(failed());
-            self.refresh_logged("a failed delete");
+        match done {
+            Ok(()) => {
+                self.prune_history();
+                self.show_toast(neutral_toast(ToastMessage::DeletedForever {
+                    count: entries.len(),
+                }));
+                self.library_changed();
+            }
+            // Nothing was removed (one transaction); the toast says so and names why.
+            Err(e) => {
+                self.show_toast(delete_failed(&e));
+                self.refresh_logged("a failed delete");
+            }
         }
     }
 
@@ -1007,7 +1012,7 @@ where
                 self.show_toast(neutral_toast(ToastMessage::TrashEmptied));
                 self.library_changed();
             }
-            Err(_) => self.show_toast(failed()),
+            Err(e) => self.show_toast(delete_failed(&e)),
         }
     }
 

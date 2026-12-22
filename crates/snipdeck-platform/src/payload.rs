@@ -50,11 +50,22 @@ impl std::fmt::Debug for Data {
 
 /// What to write to the clipboard: one or more representations of the same content, the first
 /// being the primary one.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone)]
 pub struct Payload {
     data: Vec<Data>,
     private: bool,
+    /// The representations before [`without_final_breaks`](Self::without_final_breaks) cut them.
+    uncut: Option<Vec<Data>>,
 }
+
+/// Two payloads are equal when they write the same to the clipboard.
+impl PartialEq for Payload {
+    fn eq(&self, other: &Self) -> bool {
+        self.data == other.data && self.private == other.private
+    }
+}
+
+impl Eq for Payload {}
 
 impl Payload {
     /// Wraps `data`; `None` if it is empty.
@@ -62,6 +73,7 @@ impl Payload {
         (!data.is_empty()).then_some(Self {
             data,
             private: false,
+            uncut: None,
         })
     }
 
@@ -87,16 +99,15 @@ impl Payload {
     #[must_use]
     /// This payload reduced to its text, or unchanged when it has none (an image or a file).
     pub fn plain_text(&self) -> Self {
-        self.data
-            .iter()
-            .find(|data| matches!(data, Data::Text(_)))
-            .map_or_else(
-                || self.clone(),
-                |text| Self {
-                    data: vec![text.clone()],
-                    private: self.private,
-                },
-            )
+        let text = |data: &[Data]| data.iter().find(|d| matches!(d, Data::Text(_))).cloned();
+        text(&self.data).map_or_else(
+            || self.clone(),
+            |cut| Self {
+                data: vec![cut],
+                private: self.private,
+                uncut: self.uncut.as_deref().and_then(text).map(|t| vec![t]),
+            },
+        )
     }
 
     /// The payload without the line breaks at the very end of its plain text, for a terminal,
@@ -104,6 +115,7 @@ impl Payload {
     /// press follows them), and a text that would be left empty stays as it is.
     #[must_use]
     pub fn without_final_breaks(mut self, keep: usize) -> Self {
+        let before = self.data.clone();
         for data in &mut self.data {
             if let Data::Text(text) = data {
                 let kept = text.trim_end_matches(['\r', '\n']).len().max(keep);
@@ -112,7 +124,21 @@ impl Payload {
                 }
             }
         }
+        if self.data != before {
+            self.uncut = Some(before);
+        }
         self
+    }
+
+    /// The payload as it was before line breaks were cut, to leave on the clipboard when the
+    /// paste is not sent; `None` if nothing was cut.
+    #[must_use]
+    pub fn uncut(&self) -> Option<Self> {
+        self.uncut.as_ref().map(|data| Self {
+            data: data.clone(),
+            private: self.private,
+            uncut: None,
+        })
     }
 }
 

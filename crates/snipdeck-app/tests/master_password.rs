@@ -2837,3 +2837,31 @@ mod hello {
         assert!(!r.ctl.settings().hello_unlock);
     }
 }
+
+#[test]
+fn only_a_failed_re_seal_says_to_clear_recent() {
+    let mut r = with_password();
+    rusqlite::Connection::open(r.data.path().join("snipdeck.db"))
+        .expect("database")
+        .execute_batch(
+            "CREATE TRIGGER stop BEFORE UPDATE ON key_ring BEGIN SELECT RAISE(ABORT, 'no'); END",
+        )
+        .expect("trigger");
+    let job = r
+        .ctl
+        .begin_change_master_password(password(), support::pw("another"), support::pw("another"))
+        .expect("checked");
+    assert_eq!(
+        r.ctl.finish_master(run_elsewhere(job)),
+        Err(MasterProblem::ReSealFailed)
+    );
+    let job = r
+        .ctl
+        .begin_remove_master_password(password())
+        .expect("checked");
+    assert_eq!(
+        r.ctl.finish_master(run_elsewhere(job)),
+        Err(MasterProblem::ReSealFailed)
+    );
+    assert_eq!(r.ctl.master_password_state(), MasterState::Set);
+}

@@ -162,3 +162,66 @@ fn styled_text_pasted_into_a_terminal_drops_the_line_break() {
     w.ctl.use_styled_text("one\n".to_owned(), UseMode::Copy);
     assert_eq!(written(&mut w), ["one\ntwo", "one\n"]);
 }
+
+/// What is left on the clipboard for the user to paste.
+fn left(w: &mut World) -> String {
+    written(w).pop().expect("something on the clipboard")
+}
+
+const GONE: UseResult = UseResult::Done(UseOutcome::CopiedInstead(
+    snipdeck_core::PasteFailure::TargetUnavailable,
+));
+
+/// Another window comes forward after `reads` looks at the Target. Tried for every small count,
+/// so that the switch lands before the aim, between the aim and the keys, and after them.
+fn each_switch(mut check: impl FnMut(&mut World)) {
+    for reads in 0..8 {
+        let mut w = at_app("cmd.exe");
+        w.ctl.on_target_changed();
+        let targets = w.targets.clone();
+        targets.refuse_refocus(true);
+        targets.switch_after_reads(reads, Some(app("chat.exe")));
+        check(&mut w);
+    }
+}
+
+#[test]
+fn a_copy_made_instead_of_a_paste_keeps_the_line_break() {
+    let mut gone = 0;
+    each_switch(|w| {
+        let id = saved(w, ItemKind::Text, "dir\n");
+        if w.ctl.use_item(id, UseMode::Paste) == GONE {
+            gone += 1;
+            assert_eq!(left(w), "dir\n", "item");
+        }
+    });
+    each_switch(|w| {
+        if w.ctl.use_styled_text("dir\n".to_owned(), UseMode::Paste) == GONE {
+            gone += 1;
+            assert_eq!(left(w), "dir\n", "styled text");
+        }
+    });
+    each_switch(|w| {
+        let id = saved(w, ItemKind::Template, "a{key:tab}b\n");
+        if w.ctl.use_item(id, UseMode::Paste) == GONE {
+            gone += 1;
+            assert!(left(w).ends_with("b\n"), "template");
+        }
+    });
+    assert!(gone > 0);
+}
+
+#[test]
+fn a_paste_key_that_cannot_be_sent_leaves_the_text_as_saved() {
+    for (kind, text, rest) in [
+        (ItemKind::Text, "dir\n", "dir\n"),
+        (ItemKind::Template, "a{key:tab}b\n", "a{key:tab}b\n"),
+    ] {
+        let mut w = at_app("cmd.exe");
+        let id = saved(&mut w, kind, text);
+        w.ctl.services.keyboard.fail = true;
+        assert_eq!(w.ctl.use_item(id, UseMode::Paste), GONE, "{text}");
+        // A template's key presses are not text: the copy is the text without them.
+        assert_eq!(left(&mut w), rest.replace("{key:tab}", ""), "{text}");
+    }
+}
