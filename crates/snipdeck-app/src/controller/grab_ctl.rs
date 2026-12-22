@@ -9,9 +9,10 @@ use std::time::Duration;
 use snipdeck_platform::{
     clipboard_watch::RichClip,
     pipeline::{Clipboard, Env, Keyboard, Timing},
+    route::Target,
 };
 
-use super::{Controller, Library, neutral};
+use super::{Controller, Library, neutral, use_ctl::in_front};
 use crate::{
     paste_create::looks_secret,
     selection::{self, Grab, PendingCapture},
@@ -26,6 +27,8 @@ const GRAB_GRACE: Duration = Duration::from_secs(1);
 /// there turns out to be no selection).
 pub(super) struct PendingGrab<C: Clipboard> {
     capture: PendingCapture<C>,
+    /// The window the selection is read from: the copy key goes nowhere else.
+    aimed: Option<Target>,
     fallback: RichClip,
     /// The hotkey was pressed in another app: the toast is shown on screen, not only in a
     /// window of Snipdeck that app may cover.
@@ -77,6 +80,7 @@ where
         if let Some(capture) = PendingCapture::begin(&mut env) {
             self.grab = Some(PendingGrab {
                 capture,
+                aimed: self.model.target().cloned(),
                 fallback,
                 outside,
             });
@@ -114,7 +118,9 @@ where
             keyboard: &mut self.services.keyboard,
             timing: &mut self.services.timing,
         };
-        match pending.capture.poll(&mut env) {
+        let target = &self.target;
+        let front = || in_front(target.as_ref(), pending.aimed.as_ref());
+        match pending.capture.poll(&mut env, &front) {
             None => self.grab = Some(pending),
             Some(grab) => self.with_outside(pending.outside, |ctl| {
                 ctl.finish_grab(grab, &pending.fallback);
@@ -141,6 +147,12 @@ where
             Grab::Unavailable => {
                 self.sync_recent_gate();
                 self.save_clip(fallback);
+            }
+            Grab::NotPutBack => {
+                self.sync_recent_gate();
+                // What was copied is saved as an item, as far as it was text; the rest is lost.
+                self.save_clip(fallback);
+                self.queue_toast(neutral(ToastMessage::ClipboardNotPutBack));
             }
         }
     }

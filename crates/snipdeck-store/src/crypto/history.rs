@@ -39,26 +39,30 @@ pub fn is_history(bytes: &[u8]) -> bool {
         .is_some_and(|b| b.len() % ENTRY_LEN == 0 && b.len() / ENTRY_LEN <= HISTORY_MAX)
 }
 
-/// Opens a blob made by [`seal_history`]: the older keys, newest first.
+/// Opens a blob made by [`seal_history`]: the older keys, newest first. An entry that does not
+/// open (a damaged byte) is left out and takes no other with it: each may be the only key to a
+/// backup.
 ///
 /// # Errors
 ///
 /// [`CryptoError::InvalidKeyRecord`] for bytes that are not a history (or hold more than
-/// [`HISTORY_MAX`] entries); [`CryptoError::AuthenticationFailed`] when `current` is not the
-/// key it was sealed under or an entry was changed.
+/// [`HISTORY_MAX`] entries); [`CryptoError::AuthenticationFailed`] when it has entries and
+/// `current` opens none of them.
 pub fn open_history(current: &DataKey, bytes: &[u8]) -> Result<Vec<DataKey>, CryptoError> {
     let body = bytes
         .strip_prefix(MAGIC.as_slice())
         .filter(|b| b.len() % ENTRY_LEN == 0 && b.len() / ENTRY_LEN <= HISTORY_MAX)
         .ok_or(CryptoError::InvalidKeyRecord)?;
-    body.as_chunks::<ENTRY_LEN>()
+    let keys: Vec<DataKey> = body
+        .as_chunks::<ENTRY_LEN>()
         .0
         .iter()
-        .map(|entry| {
-            let plain = open(current.expose(), MAGIC, entry)?;
-            DataKey::from_slice(&plain).ok_or(CryptoError::InvalidKeyRecord)
-        })
-        .collect()
+        .filter_map(|entry| DataKey::from_slice(&open(current.expose(), MAGIC, entry).ok()?))
+        .collect();
+    if keys.is_empty() && !body.is_empty() {
+        return Err(CryptoError::AuthenticationFailed);
+    }
+    Ok(keys)
 }
 
 #[cfg(test)]
@@ -92,6 +96,15 @@ mod tests {
             open_history(&key(9), &sealed),
             Err(CryptoError::AuthenticationFailed)
         ));
+    }
+
+    #[test]
+    fn a_damaged_entry_takes_no_other_with_it() {
+        let mut sealed = seal_history(&key(9), &[key(3), key(2), key(1)]).unwrap();
+        sealed[MAGIC.len() + ENTRY_LEN] ^= 1;
+        let opened = open_history(&key(9), &sealed).unwrap();
+        assert_eq!(opened.len(), 2);
+        assert!(opened[0].same_as(&key(3)) && opened[1].same_as(&key(1)));
     }
 
     #[test]

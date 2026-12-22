@@ -230,6 +230,54 @@ fn settings_help_stays_below_the_erase_confirmation() {
     assert_eq!(problems.len(), 0, "{}", problems.join("\n"));
 }
 
+/// At 225 % text size a restore preview with long lines ends above what follows it: its section used to count each
+/// wrapped line as one, and the Support section was drawn over the Erase row and the preview's buttons.
+#[test]
+fn the_restore_preview_pushes_down_what_follows_it() {
+    use snipdeck_ui::SettingsPage;
+    // The lowest element with that label: a section link carries the heading's words too.
+    let find = |ui: &SettingsPage, label: &'static str| {
+        let hits = i_slint_backend_testing::ElementQuery::from_root(ui)
+            .match_descendants()
+            .match_predicate(move |e| e.accessible_label().is_some_and(|l| l == label))
+            .find_all();
+        hits.iter()
+            .map(|e| {
+                (
+                    e.absolute_position().y,
+                    e.absolute_position().y + e.size().height,
+                )
+            })
+            .max_by(|a, b| a.0.total_cmp(&b.0))
+            .unwrap_or_else(|| panic!("{label} is on the page"))
+    };
+    let mut problems = Vec::new();
+    for (width, items, left_out) in [(765, 0, 0), (765, 0, 3), (765, 12, 3), (1200, 12, 3)] {
+        let h = Harness::new(SettingsPage::new, width, 20000);
+        h.component.global::<SystemLook<'_>>().set_text_scale(2.25);
+        h.component.set_sections_built(9);
+        h.component.set_has_data_folder(true);
+        h.component.set_import_restore(true);
+        h.component
+            .set_import_name("snipdeck-backup-2026-12-01.snipdeck".into());
+        h.component.set_import_items(items);
+        h.component.set_import_left_out(left_out);
+        h.component.set_import_left_out_why(2);
+        h.component.set_import_open(true);
+        h.advance(Duration::from_millis(300));
+        let _ = h.render_settled();
+        let (_, preview_bottom) = find(&h.component, "Restore");
+        let (erase_top, erase_bottom) = find(&h.component, "Erase library…");
+        let (support_top, _) = find(&h.component, "Support");
+        if erase_top < preview_bottom || support_top < erase_bottom {
+            problems.push(format!(
+                "{items} items, {left_out} left out at {width}: preview ends at {preview_bottom}, Erase is {erase_top} to {erase_bottom}, Support starts at {support_top}"
+            ));
+        }
+    }
+    assert_eq!(problems.len(), 0, "{}", problems.join("\n"));
+}
+
 /// L3: the Panel's board button showed "My sni…" with free room beside it. When the name is cut, the button reaches
 /// the next control; with room to spare the whole name shows.
 #[test]

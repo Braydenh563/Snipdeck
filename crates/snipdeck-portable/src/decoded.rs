@@ -9,13 +9,16 @@
 
 use std::collections::{HashMap, HashSet};
 
-use snipdeck_core::TriggerIndex;
+use snipdeck_core::{ItemId, TriggerIndex};
 use snipdeck_store::name_key;
 
 use crate::{
     error::{Error, Result},
     import::{ImportOptions, MergeStrategy, Triggers},
-    plan::{AssetRef, Library, Plan, apply, existing_hashes, hash_formats, note_trigger},
+    plan::{
+        AssetRef, Library, Plan, SensitiveItem, apply, existing_hashes, hash_formats,
+        note_sensitive_trigger, note_trigger,
+    },
     report::{ImportReport, MAX_TRIGGERS_LISTED, Note, Warning},
 };
 
@@ -40,7 +43,7 @@ pub struct Known {
     list_ids: HashSet<snipdeck_core::ListId>,
     /// With each item's content hash (`None`: it has no text hash): an id match counts only while
     /// the content is the same, so an item overwritten since the backup comes back as a copy.
-    item_ids: HashMap<snipdeck_core::ItemId, Option<[u8; 32]>>,
+    item_ids: HashMap<ItemId, Option<[u8; 32]>>,
 }
 
 impl Known {
@@ -151,6 +154,38 @@ impl<'a> Decoded<'a> {
         decoded
     }
 
+    /// What the source holds and what had to be left out, before any library is looked at.
+    pub fn report(&self) -> &ImportReport {
+        &self.report
+    }
+
+    /// The sensitive items this source had to leave out because no key opened them.
+    pub fn left_out(&self) -> &[SensitiveItem] {
+        &self.plan.left_out
+    }
+
+    /// The sensitive items this source opened.
+    pub fn sensitive(&self) -> Vec<SensitiveItem> {
+        let mut found = Vec::new();
+        for board in &self.plan.boards {
+            for list in &board.lists {
+                found.extend(
+                    list.items
+                        .iter()
+                        .filter(|i| i.sensitive)
+                        .map(|item| SensitiveItem {
+                            origin: item.origin,
+                            board: board.name.to_string(),
+                            list: list.name.to_string(),
+                            title: item.title.clone(),
+                            updated_at: item.updated_at,
+                        }),
+                );
+            }
+        }
+        found
+    }
+
     /// Drops triggers too short to type safely (a one-character trigger fires inside ordinary
     /// words), noting each.
     fn vet_triggers(&mut self) {
@@ -189,8 +224,9 @@ impl<'a> Decoded<'a> {
         }
     }
 
-    /// For each item in write order, whether it is kept (not a duplicate of `known` or of an
-    /// earlier item of this import).
+    /// For each item in write order, whether it is kept (not a duplicate of `known`). Items of
+    /// this import that share their content are all kept: each has its own title, trigger and
+    /// place.
     fn keep_flags(&self, known: &Known) -> Vec<bool> {
         match self.merge {
             MergeStrategy::ImportAsNew => self
@@ -201,16 +237,14 @@ impl<'a> Decoded<'a> {
                 .flat_map(|l| &l.items)
                 .map(|_| true)
                 .collect(),
-            MergeStrategy::SkipDuplicates => {
-                let mut seen = known.hashes.clone();
-                self.plan
-                    .boards
-                    .iter()
-                    .flat_map(|b| &b.lists)
-                    .flat_map(|l| &l.items)
-                    .map(|i| seen.insert(i.content_hash))
-                    .collect()
-            }
+            MergeStrategy::SkipDuplicates => self
+                .plan
+                .boards
+                .iter()
+                .flat_map(|b| &b.lists)
+                .flat_map(|l| &l.items)
+                .map(|i| !known.hashes.contains(&i.content_hash))
+                .collect(),
             MergeStrategy::Restore => {
                 let mut left = known.placed.clone();
                 let mut flags = Vec::new();
@@ -350,9 +384,13 @@ impl<'a> Decoded<'a> {
             .collect();
         let first = codes.len();
         for (nth, item) in wanted.into_iter().enumerate() {
-            let Some(trigger) = item.trigger.as_ref().filter(|_| !item.sensitive) else {
+            let Some(trigger) = item.trigger.as_ref() else {
                 continue;
             };
+            if item.sensitive {
+                note_sensitive_trigger(&mut report, &item.title, trigger);
+                continue;
+            }
             let claim = codes.claim(first + nth, trigger).ok();
             // Only the preview lists the codes: it is what the person is asked about.
             if note_trigger(&mut report, &item.title, trigger, claim) {

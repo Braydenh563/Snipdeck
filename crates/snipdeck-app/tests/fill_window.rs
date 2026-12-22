@@ -281,6 +281,34 @@ fn typing_the_answers_updates_the_preview_and_enter_in_the_last_field_pastes() {
 }
 
 #[test]
+fn paste_next_brings_an_open_form_forward_with_what_was_typed() {
+    on_ui_thread(|| {
+        let r = rig();
+        let (_, form) = r.open_form(false);
+        type_text(form.window(), "Alice");
+        let activated = || {
+            r.popups
+                .calls
+                .borrow()
+                .iter()
+                .filter(|c| **c == "activate")
+                .count()
+        };
+        let before = activated();
+        r.binding.hotkey(HotkeyAction::PasteNext);
+        slint::platform::update_timers_and_animations();
+        assert_eq!(activated(), before + 1, "the form takes the keyboard again");
+        assert!(form.window().is_visible());
+        type_text(form.window(), "!");
+        assert!(
+            form.get_preview().contains("Hi Alice!, a gentle"),
+            "{}",
+            form.get_preview()
+        );
+    });
+}
+
+#[test]
 fn shift_enter_in_the_picker_makes_a_form_that_ends_in_a_copy() {
     on_ui_thread(|| {
         let r = rig();
