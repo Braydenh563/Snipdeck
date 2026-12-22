@@ -198,6 +198,25 @@ fn a_parked_new_sensitive_note_does_not_drop_another_new_notes_draft() {
 }
 
 #[test]
+fn a_new_note_back_after_a_lock_has_a_draft_of_its_own_once_it_is_not_sensitive() {
+    let (mut w, dir) = drafting();
+    set_password(&mut w);
+    let mut input = typed_new(&mut w, "no longer a secret");
+    input.sensitive = true;
+    w.ctl.item_editor_autosave(&input);
+    w.ctl.lock_now();
+    let mine = typed_new(&mut w, "my other note");
+    w.ctl.item_editor_park(&mine);
+    unlock(&mut w);
+    assert_eq!(editor_text(&w).as_deref(), Some("no longer a secret"));
+    input.sensitive = false;
+    w.ctl.item_editor_autosave(&input);
+    let kept = on_disk(&dir);
+    assert!(kept.contains("no longer a secret"), "kept from a crash");
+    assert!(kept.contains("my other note"), "and so is the other");
+}
+
+#[test]
 fn a_lock_with_a_sensitive_editor_keeps_an_older_new_draft() {
     let (mut w, _dir) = drafting();
     set_password(&mut w);

@@ -461,12 +461,16 @@ where
         ToastMessage::Pasted { item, app } => t.invoke_pasted(item.into(), app.into()),
         ToastMessage::PastedNotRestored { app } => t.invoke_pasted_not_restored(app.into()),
         ToastMessage::Copied => t.invoke_copied(),
-        ToastMessage::CopiedWithout(gaps) => {
-            t.invoke_copied_without(count(gaps.sensitive), count(gaps.without_text))
-        }
-        ToastMessage::NothingCopied(gaps) => {
-            t.invoke_nothing_copied(gaps.sensitive > 0, gaps.without_text > 0)
-        }
+        ToastMessage::CopiedWithout(gaps) => t.invoke_copied_without(
+            count(gaps.sensitive),
+            count(gaps.without_text),
+            count(gaps.unreadable),
+        ),
+        ToastMessage::NothingCopied(gaps) => t.invoke_nothing_copied(
+            count(gaps.sensitive),
+            count(gaps.without_text),
+            count(gaps.unreadable),
+        ),
         ToastMessage::CopiedElevated { app } => t.invoke_copied_elevated(app.into()),
         ToastMessage::CopiedNothingFocused { app } => t.invoke_copied_nothing_focused(app.into()),
         ToastMessage::CopiedExcluded { app } => t.invoke_copied_excluded(app.into()),
@@ -500,6 +504,7 @@ where
         ),
         ToastMessage::LockedEditorKept => t.invoke_locked_editor_kept(),
         ToastMessage::UnlockedEditorWaits => t.invoke_unlocked_editor_waits(),
+        ToastMessage::UnlockedUseAgain => t.invoke_unlocked_use_again(),
         ToastMessage::LockedFillClosed => t.invoke_locked_fill_closed(),
         ToastMessage::UnlockFirst => t.invoke_unlock_first(),
         ToastMessage::BackupNeedsPassword { count: n } => t.invoke_backup_needs_password(count(*n)),
@@ -529,6 +534,7 @@ where
         }
         ToastMessage::DropTo { list } => t.invoke_drop_to(list.into()),
         ToastMessage::LooksSecret => t.invoke_looks_secret(),
+        ToastMessage::LooksSecretLocked => t.invoke_looks_secret_locked(),
         ToastMessage::PasteNotAddedEditorOpen => t.invoke_paste_not_added_editor_open(),
         ToastMessage::NothingToSave => t.invoke_nothing_to_save(),
         ToastMessage::NothingToCapture => t.invoke_nothing_to_capture(),
@@ -672,12 +678,14 @@ where
         ToastMessage::BackupRestored {
             items,
             in_trash,
+            brought_back,
             left_out,
         } => t.invoke_backup_restored(
             count(*items),
             count(*in_trash),
             left_out.map_or(0, |left| count(left.count)),
             left_out.map_or(0, |left| left_out_code(left.why)),
+            count(*brought_back),
         ),
         ToastMessage::RestoreFailed(cause) => t.invoke_restore_failed(cause.code()),
         ToastMessage::DatabaseRebuilt {
@@ -891,6 +899,7 @@ pub fn import_problem_text(
         ImportProblem::HistoryOff => texts.invoke_problem_history_off(),
         ImportProblem::HistoryUnavailable => texts.invoke_problem_history_unavailable(),
         ImportProblem::HistoryEmpty => texts.invoke_problem_history_empty(),
+        ImportProblem::LibraryFiles => texts.invoke_problem_library_files(),
         ImportProblem::Failed => texts.invoke_problem_failed(),
     }
     .into()

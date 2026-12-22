@@ -2581,6 +2581,22 @@ fn the_preview_titles_come_from_the_page() {
     });
 }
 
+/// Hub review of 51c8e0e3: the preview says that items the library cannot read come back.
+#[test]
+fn the_restore_preview_says_how_many_unreadable_items_come_back() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.set_import_open(true);
+        r.ui.set_import_restore(true);
+        r.ui.set_import_brought_back(2);
+        slint::platform::update_timers_and_animations();
+        let line = "2 items in this library can’t be read and will be brought back as new items; \
+                    the old ones stay where they are.";
+        let row = element(&r.ui, line, AccessibleRole::Text);
+        assert!(row.size().height > 0.0, "drawn");
+    });
+}
+
 #[test]
 fn each_import_choice_asks_for_its_own_dialog() {
     use snipdeck_app::controller::ImportKind;

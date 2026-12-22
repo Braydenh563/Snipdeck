@@ -617,7 +617,7 @@ where
     #[must_use]
     pub fn history_view(&self) -> HistoryView {
         HistoryView {
-            undo: self.history.next_undo(),
+            undo: self.history.next_undo().map(|(_, action)| action),
             redo: self.history.next_redo(),
         }
     }
@@ -695,18 +695,10 @@ where
     ///
     /// [`History::next_undo`]: crate::history::History::next_undo
     pub fn undo_named(&mut self) {
-        if self.history.next_undo().is_none() {
-            return;
+        if let Some((id, _)) = self.history.next_undo() {
+            self.history.forget_top_barriers();
+            self.undo_step(Some(id));
         }
-        while let Some(id) = self
-            .history
-            .peek_undo(None)
-            .filter(|s| s.is_barrier())
-            .map(|s| s.id)
-        {
-            self.history.forget_barrier(id);
-        }
-        self.undo_step(None);
     }
 
     /// Ctrl+Y or Ctrl+Shift+Z, or the Redo button: brings back the step Undo took back last.

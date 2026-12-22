@@ -598,6 +598,9 @@ pub struct ImportReport {
     /// duplicate check looks at live items only, so such an item comes back as a copy). Twins
     /// inside a trashed list or board are not counted, and neither are sensitive ones.
     pub in_trash: usize,
+    /// A restore: how many of `items_added` the library has under that id but can no longer
+    /// read (damaged, or a file of it is not there).
+    pub brought_back: usize,
     /// Tags created (existing tags with the same name are reused).
     pub tags_added: usize,
     /// The boards created, in order, so the UI can open the first one.

@@ -861,7 +861,11 @@ where
         // Its own draft went when it was parked: one that is there now was left by another editor
         // for the same item, or for another new one.
         slot.keep_draft = false;
-        slot.no_draft |= self.has_draft(slot.draft_key());
+        if slot.is_new() {
+            self.take_new_key(&mut slot);
+        } else {
+            slot.no_draft |= self.has_draft(slot.draft_key());
+        }
         self.item_editor_seq += 1;
         slot.seq = self.item_editor_seq;
         slot

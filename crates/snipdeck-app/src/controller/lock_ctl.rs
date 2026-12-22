@@ -748,14 +748,22 @@ where
         // Unlocking answers the "locked" error on screen, so it replaces it.
         self.show_unparked(editor, done);
         self.refresh_or_notice("unlocking");
-        let pastes = wanted.as_ref().is_some_and(QueuedUse::pastes);
+        // The clipboard may hold the password just pasted from a password manager.
+        let again = wanted.as_ref().is_some_and(|w| self.reads_clipboard(w));
+        let pastes = !again && wanted.as_ref().is_some_and(QueuedUse::pastes);
         if pastes && editor.back {
             // The editor that comes back takes the front, so the paste could end up in it.
             self.queue_toast(neutral(ToastMessage::NotPastedWindowChanged));
         } else if let Some(wanted) = wanted {
             // The Panel may be off screen, put away by the focus going to the unlock window.
-            self.with_outside(!self.visible, |ctl| ctl.run_queued(wanted));
-            // The use's toast took the place of what was said about the editor.
+            self.with_outside(!self.visible, |ctl| {
+                if again {
+                    ctl.show_toast(neutral(ToastMessage::UnlockedUseAgain));
+                } else {
+                    ctl.run_queued(wanted);
+                }
+            });
+            // That toast took the place of what was said about the editor.
             if editor.lost {
                 self.queue_toast(neutral(ToastMessage::TypedTextLost { done: None }));
             } else if editor.waits {

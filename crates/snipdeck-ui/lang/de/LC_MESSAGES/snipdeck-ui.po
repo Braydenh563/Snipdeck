@@ -914,15 +914,25 @@ msgstr[1] "{} Farben als {} kopiert"
 msgid "Copied {}. HDR is on for this screen, so it is approximate."
 msgstr "{} kopiert. HDR ist auf diesem Bildschirm aktiv, daher ist der Wert ungefähr."
 
+msgid "Copied, without {} item that could not be read"
+msgid_plural "Copied, without {} items that could not be read"
+msgstr[0] "Kopiert, ohne {} Textbaustein, der nicht gelesen werden konnte"
+msgstr[1] "Kopiert, ohne {} Textbausteine, die nicht gelesen werden konnten"
+
 msgid "Copied, without {} item that has no text"
 msgid_plural "Copied, without {} items that have no text"
 msgstr[0] "Kopiert, ohne {} Textbaustein, der keinen Text hat"
 msgstr[1] "Kopiert, ohne {} Textbausteine, die keinen Text haben"
 
-msgid "Copied, without {} item that is sensitive or has no text"
-msgid_plural "Copied, without {} items that are sensitive or have no text"
-msgstr[0] "Kopiert, ohne {} Textbaustein, der vertraulich ist oder keinen Text hat"
-msgstr[1] "Kopiert, ohne {} Textbausteine, die vertraulich sind oder keinen Text haben"
+msgid "Copied, without {} item that has no text or could not be read"
+msgid_plural "Copied, without {} items that have no text or could not be read"
+msgstr[0] "Kopiert, ohne {} Textbaustein, der keinen Text hat oder nicht gelesen werden konnte"
+msgstr[1] "Kopiert, ohne {} Textbausteine, die keinen Text haben oder nicht gelesen werden konnten"
+
+msgid "Copied, without {} item that is sensitive, has no text or could not be read"
+msgid_plural "Copied, without {} items that are sensitive, have no text or could not be read"
+msgstr[0] "Kopiert, ohne {} Textbaustein, der vertraulich ist, keinen Text hat oder nicht gelesen werden konnte"
+msgstr[1] "Kopiert, ohne {} Textbausteine, die vertraulich sind, keinen Text haben oder nicht gelesen werden konnten"
 
 msgid "Copied, without {} sensitive item. Copy it on its own."
 msgid_plural "Copied, without {} sensitive items. Copy them one at a time."
@@ -2276,6 +2286,9 @@ msgstr[1] "Bibliothek neu aufgebaut: {} Textbausteine wiederhergestellt. Neuere 
 msgid "Library unlocked"
 msgstr "Bibliothek entsperrt"
 
+msgid "Library unlocked. This item uses your clipboard, so copy what it needs, then use it again."
+msgstr "Bibliothek entsperrt. Dieser Textbaustein verwendet deine Zwischenablage. Kopiere, was er braucht, und verwende ihn dann erneut."
+
 msgid "Light"
 msgstr "Hell"
 
@@ -2897,8 +2910,14 @@ msgstr "Noch nichts kopiert"
 msgid "Nothing copied. Copy sensitive items one at a time."
 msgstr "Nichts kopiert. Kopiere vertrauliche Textbausteine einzeln."
 
-msgid "Nothing copied. These items are sensitive or have no text."
-msgstr "Nichts kopiert. Diese Textbausteine sind vertraulich oder haben keinen Text."
+msgid "Nothing copied. These items are sensitive, have no text or could not be read."
+msgstr "Nichts kopiert. Diese Textbausteine sind vertraulich, haben keinen Text oder konnten nicht gelesen werden."
+
+msgid "Nothing copied. These items could not be read."
+msgstr "Nichts kopiert. Diese Textbausteine konnten nicht gelesen werden."
+
+msgid "Nothing copied. These items have no text or could not be read."
+msgstr "Nichts kopiert. Diese Textbausteine haben keinen Text oder konnten nicht gelesen werden."
 
 msgid "Nothing copied. These items have no text."
 msgstr "Nichts kopiert. Diese Textbausteine haben keinen Text."
@@ -4492,6 +4511,9 @@ msgstr "Snipdeck: Textbausteine suchen"
 msgid "Snippets"
 msgstr "Textbausteine"
 
+msgid "Some files in your library can’t be read right now. Try again."
+msgstr "Einige Dateien in deiner Bibliothek können gerade nicht gelesen werden. Versuche es noch einmal."
+
 msgid "Some files were left out: together they are over 64 MB"
 msgstr "Einige Dateien wurden ausgelassen: Zusammen sind sie größer als 64 MB"
 
@@ -5095,6 +5117,9 @@ msgstr "Diese Liste"
 
 msgid "This list is empty"
 msgstr "Diese Liste ist leer"
+
+msgid "This looks like a password or key, and your library is locked, so it was not saved. Unlock it, then copy or drop the text again and save it."
+msgstr "Das sieht nach einem Passwort oder Schlüssel aus und deine Bibliothek ist gesperrt. Deshalb wurde es nicht gespeichert. Entsperre sie, kopiere den Text erneut oder zieh ihn noch einmal hierher und speichere ihn dann."
 
 msgid "This looks like a password or key, so it was not saved. Check it, then save."
 msgstr "Das sieht nach einem Passwort oder Schlüssel aus und wurde deshalb nicht gespeichert. Prüfe es und speichere dann."
@@ -6443,6 +6468,16 @@ msgid "{} item had a title or source app longer than {} or {} characters, and it
 msgid_plural "{} items had a title or source app longer than {} or {} characters, and it was cut."
 msgstr[0] "{} Textbaustein hatte einen Titel oder eine Quell-App mit mehr als {} bzw. {} Zeichen, und der Text wurde gekürzt."
 msgstr[1] "{} Textbausteine hatten einen Titel oder eine Quell-App mit mehr als {} bzw. {} Zeichen, und der Text wurde gekürzt."
+
+msgid "{} item in this library can’t be read and will be brought back as a new item; the old one stays where it is."
+msgid_plural "{} items in this library can’t be read and will be brought back as new items; the old ones stay where they are."
+msgstr[0] "{} Textbaustein in dieser Bibliothek kann nicht gelesen werden und kommt als neuer Textbaustein zurück; der alte bleibt, wo er ist."
+msgstr[1] "{} Textbausteine in dieser Bibliothek können nicht gelesen werden und kommen als neue Textbausteine zurück; die alten bleiben, wo sie sind."
+
+msgid "{} item in this library could not be read and was brought back as a new item; the old one stays where it is."
+msgid_plural "{} items in this library could not be read and were brought back as new items; the old ones stay where they are."
+msgstr[0] "{} Textbaustein in dieser Bibliothek konnte nicht gelesen werden und wurde als neuer Textbaustein zurückgeholt; der alte bleibt, wo er ist."
+msgstr[1] "{} Textbausteine in dieser Bibliothek konnten nicht gelesen werden und wurden als neue Textbausteine zurückgeholt; die alten bleiben, wo sie sind."
 
 msgid "{} item pinned"
 msgid_plural "{} items pinned"
