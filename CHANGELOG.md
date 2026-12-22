@@ -19,7 +19,7 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 
 ### Fixed
 - **Held keys no longer change what Snipdeck types.** The Backspaces that erase a typed trigger, a template's Tab, Enter and cursor keys and a Tab given back after a suggestion go out bare: a Ctrl, Shift, Alt or Windows key you still hold is let go first. Unverified on Windows.
-- **A copied Sensitive item is always cleared at its time**, also when a paste or a capture borrowed the clipboard just then and put the copy back. Something you copy yourself meanwhile is left alone.
+- **A copied Sensitive item is cleared at its time**, also when a paste or a capture borrowed the clipboard just then and put the copy back, when a template was cut off part-way, or when the clipboard was busy as the library locked. Something you copy yourself meanwhile is left alone.
 - **Typed triggers keep working all day.** Windows can remove the typing hook without a word, for example after sleep; Snipdeck now notices and puts it back, and reads Caps Lock again, so a held Caps Lock or one pressed on the lock screen no longer turns your triggers to capitals. Unverified on Windows.
 - **The dock and the Panel survive a change of screen.** At a new resolution a docked Panel, tucked or open, goes to the new edge and keeps its size; at a new scale it keeps the size you see. When a screen is unplugged, the Panel goes to its own place on the other one, which is no longer overwritten. Unverified on Windows.
 - A paste no longer asks Word and Excel for their link and embedding data, which could put a hidden bookmark in your document. Those formats are not put back after a paste; text, formatting, pictures and files are. Unverified on Windows.
