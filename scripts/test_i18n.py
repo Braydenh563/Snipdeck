@@ -157,7 +157,8 @@ class Check(Base):
         self.assertIn("plural in the source", self.p.run("check")[1])
 
     def test_a_conflict_marker_in_the_pot_or_a_po_fails(self):
-        for marker in ("            for target in ("pot", "de"):
+        for marker in ("<<<<<<< HEAD", "=======", ">>>>>>> origin/main"):
+            for target in ("pot", "de"):
                 path = i18n.ROOT / "lang" / "snipdeck-ui.pot" if target == "pot" else i18n.po_path("de")
                 good = path.read_text(encoding="utf-8")
                 path.write_text(marker + "\n" + good, encoding="utf-8")
@@ -247,7 +248,6 @@ class Style(unittest.TestCase):
         self.assertEqual(self.bad("de", "Press Enter", "Enter drücken", glossary), [])
         self.assertEqual(self.bad("de", "enter the name", "Namen eingeben", glossary), [], "case matters")
 
-<<<<<<< HEAD
     def test_a_glossary_term_can_forbid_a_regex_and_allow_a_msgid(self):
         glossary = [{"id": "tag", "pattern": r"\btags?\b", "avoid_re": {"de": r"\bTags?\b|(?i:markier)"},
                      "stems": {"de": ["Schlagwort"]}, "allow": ["create tags label"]}]
