@@ -816,6 +816,39 @@ cargo test -p snipdeck-store --lib write_a_version_10_library -- --ignored
 - Expect: the candidate window shows beside the cursor, and the text you choose arrives. No letter is lost.
 - Switch back to the English keyboard and press the Panel hotkey. Expect: it still works.
 
+### Step 132 · Delete takes the highlighted card (#263)
+- In the Main window open a list with four or more cards. Click one, then change the sort order. Press Delete.
+- Expect: the highlighted card goes, the same one the Detail pane shows. Press Ctrl+Z. Expect: it is back and highlighted.
+- Click an empty part of the list so that nothing is highlighted, then press Delete. Expect: nothing happens.
+
+### Step 133 · Sizes and dates (#263)
+- With two monitors, or by changing Windows' scale: make the Main window as small as it goes, move it to the other screen and try again.
+  Expect: nothing is cut off, and it is never larger than the screen.
+- Settings: look at the date and time choices, once with the language set to follow Windows. Expect: each reads naturally in your language.
+
+### Step 134 · A contrast theme (#263)
+- Press Left Alt+Left Shift+Print Screen to turn a contrast theme on. Press Tab through the Main window, Manage lists and Settings.
+- Expect: you can always see where you are, and no text disappears. Press the same keys to turn it off.
+
+### Step 135 · A shortcut that is already in use (#282)
+- Settings > Shortcuts: record a new shortcut for the Picker, and press the Panel's shortcut. Hold it for two seconds.
+- Expect: Settings says it is in use. The Panel does not open.
+
+### Step 136 · Make a template from similar replies (#289)
+- Make three replies that differ only in a name. Select all three, right-click and choose **Make a template from these…**.
+- Expect: a question for each place where they differ, showing what your items have there.
+- Rename each question with the keyboard alone. Give two the same name and save. Expect: a message, and the cursor in that field.
+- Give them different names, save, and paste the template. Expect: it asks your questions.
+
+### Step 137 · Turn words into a question (#284)
+- In the item editor select a word and choose **Ask each time**. Expect: the tick that suggests the word is off.
+- Type a name for the question and press **Save** straight away. Expect: the question is kept.
+- Paste the item. Expect: the field starts empty.
+
+### Step 138 · The Picker and groups with a screen reader (optional, #282)
+- Press Win+Ctrl+Enter for Narrator. Open the Picker, type a word and press Down. Expect: it reads the number of results and the chosen row.
+- In the Main window go to a group's header, press Left, then Right. Expect: it says that the group is closed, then open.
+
 ---
 
 # Part 6: the rest of the first checklist
