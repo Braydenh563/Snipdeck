@@ -840,7 +840,13 @@ fn an_existing_image_item_takes_a_replacement_picture() {
         let ed = r.ed();
         assert_eq!(ed.get_source_path(), "");
         let field = find(&ed, "Replace picture", AccessibleRole::TextInput);
-        assert_eq!(field.accessible_description().unwrap_or_default(), "");
+        assert_eq!(
+            field
+                .accessible_description()
+                .as_deref()
+                .unwrap_or_default(),
+            ""
+        );
         ed.set_source_path(bmp(7).into());
         settle();
         save(&ed);

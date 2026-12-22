@@ -46,10 +46,7 @@ impl PickKind {
     pub(crate) const fn filters(self) -> &'static [(&'static str, &'static str)] {
         const ALL: (&str, &str) = ("All files", "*.*");
         match self {
-            Self::Image => &[
-                ("Pictures", "*.png;*.jpg;*.jpeg;*.webp;*.gif;*.bmp"),
-                ALL,
-            ],
+            Self::Image => &[("Pictures", "*.png;*.jpg;*.jpeg;*.webp;*.gif;*.bmp"), ALL],
             Self::Any => &[ALL],
             Self::Snipdeck => &[("Snipdeck files", "*.snipdeck"), ALL],
             Self::Ditto => &[("Ditto files", "*.db"), ALL],

@@ -973,32 +973,32 @@ add_pending_tag | crates/snipdeck-app/src/controller/editor_ctl/open.rs:565
 
 ### crates/snipdeck-app/src/controller/editor_ctl/save.rs
 
-impl Controller<S, C, K, T> | crates/snipdeck-app/src/controller/editor_ctl/save.rs:29
-item_editor_save | crates/snipdeck-app/src/controller/editor_ctl/save.rs:41
-save_item | crates/snipdeck-app/src/controller/editor_ctl/save.rs:73
-save_failed | crates/snipdeck-app/src/controller/editor_ctl/save.rs:372
-resolve_tags | crates/snipdeck-app/src/controller/editor_ctl/save.rs:387
-ensure_key | crates/snipdeck-app/src/controller/editor_ctl/save.rs:419
-edit_step | crates/snipdeck-app/src/controller/editor_ctl/save.rs:448
-Held | crates/snipdeck-app/src/controller/editor_ctl/save.rs:510
-blobs_of | crates/snipdeck-app/src/controller/editor_ctl/save.rs:513
-replace_step | crates/snipdeck-app/src/controller/editor_ctl/save.rs:524
-left_place | crates/snipdeck-app/src/controller/editor_ctl/save.rs:545
-with_place | crates/snipdeck-app/src/controller/editor_ctl/save.rs:562
-without_rich | crates/snipdeck-app/src/controller/editor_ctl/save.rs:590
-Fields | crates/snipdeck-app/src/controller/editor_ctl/save.rs:601
-impl Fields | crates/snipdeck-app/src/controller/editor_ctl/save.rs:611
-of | crates/snipdeck-app/src/controller/editor_ctl/save.rs:612
-merge_onto | crates/snipdeck-app/src/controller/editor_ctl/save.rs:626
-overlap_title | crates/snipdeck-app/src/controller/editor_ctl/save.rs:655
-tests | crates/snipdeck-app/src/controller/editor_ctl/save.rs:669
-item | crates/snipdeck-app/src/controller/editor_ctl/save.rs:673
-a_label_only_change_is_a_colour_step | crates/snipdeck-app/src/controller/editor_ctl/save.rs:684
-a_text_change_keeps_both_texts | crates/snipdeck-app/src/controller/editor_ctl/save.rs:694
-a_sensitive_or_unknown_text_edit_is_a_barrier_not_nothing | crates/snipdeck-app/src/controller/editor_ctl/save.rs:720
-only_the_fields_changed_since_opening_are_applied | crates/snipdeck-app/src/controller/editor_ctl/save.rs:736
-an_unticked_tag_is_removed_and_nothing_else_is_touched | crates/snipdeck-app/src/controller/editor_ctl/save.rs:761
-formats_without_rich_drop_html_and_rtf | crates/snipdeck-app/src/controller/editor_ctl/save.rs:776
+impl Controller<S, C, K, T> | crates/snipdeck-app/src/controller/editor_ctl/save.rs:28
+item_editor_save | crates/snipdeck-app/src/controller/editor_ctl/save.rs:40
+save_item | crates/snipdeck-app/src/controller/editor_ctl/save.rs:72
+save_failed | crates/snipdeck-app/src/controller/editor_ctl/save.rs:371
+resolve_tags | crates/snipdeck-app/src/controller/editor_ctl/save.rs:386
+ensure_key | crates/snipdeck-app/src/controller/editor_ctl/save.rs:418
+edit_step | crates/snipdeck-app/src/controller/editor_ctl/save.rs:447
+Held | crates/snipdeck-app/src/controller/editor_ctl/save.rs:509
+blobs_of | crates/snipdeck-app/src/controller/editor_ctl/save.rs:512
+replace_step | crates/snipdeck-app/src/controller/editor_ctl/save.rs:523
+left_place | crates/snipdeck-app/src/controller/editor_ctl/save.rs:544
+with_place | crates/snipdeck-app/src/controller/editor_ctl/save.rs:561
+without_rich | crates/snipdeck-app/src/controller/editor_ctl/save.rs:589
+Fields | crates/snipdeck-app/src/controller/editor_ctl/save.rs:600
+impl Fields | crates/snipdeck-app/src/controller/editor_ctl/save.rs:610
+of | crates/snipdeck-app/src/controller/editor_ctl/save.rs:611
+merge_onto | crates/snipdeck-app/src/controller/editor_ctl/save.rs:625
+overlap_title | crates/snipdeck-app/src/controller/editor_ctl/save.rs:654
+tests | crates/snipdeck-app/src/controller/editor_ctl/save.rs:668
+item | crates/snipdeck-app/src/controller/editor_ctl/save.rs:672
+a_label_only_change_is_a_colour_step | crates/snipdeck-app/src/controller/editor_ctl/save.rs:683
+a_text_change_keeps_both_texts | crates/snipdeck-app/src/controller/editor_ctl/save.rs:693
+a_sensitive_or_unknown_text_edit_is_a_barrier_not_nothing | crates/snipdeck-app/src/controller/editor_ctl/save.rs:719
+only_the_fields_changed_since_opening_are_applied | crates/snipdeck-app/src/controller/editor_ctl/save.rs:735
+an_unticked_tag_is_removed_and_nothing_else_is_touched | crates/snipdeck-app/src/controller/editor_ctl/save.rs:760
+formats_without_rich_drop_html_and_rtf | crates/snipdeck-app/src/controller/editor_ctl/save.rs:775
 
 ### crates/snipdeck-app/src/controller/eyedrop_ctl.rs
 
@@ -4679,28 +4679,28 @@ check_size | crates/snipdeck-app/src/picture.rs:86
 check_png | crates/snipdeck-app/src/picture.rs:96
 re_encode | crates/snipdeck-app/src/picture.rs:106
 jpeg_is_whole | crates/snipdeck-app/src/picture.rs:141
-Bounded | crates/snipdeck-app/src/picture.rs:167
-impl Write for Bounded | crates/snipdeck-app/src/picture.rs:172
-write | crates/snipdeck-app/src/picture.rs:173
-flush | crates/snipdeck-app/src/picture.rs:182
-samples | crates/snipdeck-app/src/picture.rs:189
+Bounded | crates/snipdeck-app/src/picture.rs:170
+impl Write for Bounded | crates/snipdeck-app/src/picture.rs:175
+write | crates/snipdeck-app/src/picture.rs:176
+flush | crates/snipdeck-app/src/picture.rs:185
+samples | crates/snipdeck-app/src/picture.rs:192
 picture | crates/snipdeck-app/src/picture.rs:198
 two_frame_gif | crates/snipdeck-app/src/picture.rs:218
 turned_jpeg | crates/snipdeck-app/src/picture.rs:231
 huge | crates/snipdeck-app/src/picture.rs:247
-tests | crates/snipdeck-app/src/picture.rs:292
-decoded | crates/snipdeck-app/src/picture.rs:296
-jpeg_webp_gif_and_bmp_become_a_png_of_the_same_size | crates/snipdeck-app/src/picture.rs:304
-a_png_is_kept_byte_for_byte | crates/snipdeck-app/src/picture.rs:321
-a_gif_gives_its_first_frame | crates/snipdeck-app/src/picture.rs:327
-a_jpeg_marked_as_turned_comes_out_upright | crates/snipdeck-app/src/picture.rs:334
-a_header_claiming_a_huge_picture_is_refused_before_anything_is_decoded | crates/snipdeck-app/src/picture.rs:343
-a_cut_off_picture_is_refused_and_the_bytes_come_back | crates/snipdeck-app/src/picture.rs:357
-a_corrupt_picture_is_refused | crates/snipdeck-app/src/picture.rs:373
-data_after_a_jpegs_end_marker_is_allowed | crates/snipdeck-app/src/picture.rs:402
-other_files_are_not_pictures | crates/snipdeck-app/src/picture.rs:409
-the_png_made_of_a_picture_has_a_limit_of_its_own | crates/snipdeck-app/src/picture.rs:426
-the_pixel_limit_counts_pixels_not_sides | crates/snipdeck-app/src/picture.rs:440
+tests | crates/snipdeck-app/src/picture.rs:291
+decoded | crates/snipdeck-app/src/picture.rs:295
+jpeg_webp_gif_and_bmp_become_a_png_of_the_same_size | crates/snipdeck-app/src/picture.rs:303
+a_png_is_kept_byte_for_byte | crates/snipdeck-app/src/picture.rs:320
+a_gif_gives_its_first_frame | crates/snipdeck-app/src/picture.rs:326
+a_jpeg_marked_as_turned_comes_out_upright | crates/snipdeck-app/src/picture.rs:333
+a_header_claiming_a_huge_picture_is_refused_before_anything_is_decoded | crates/snipdeck-app/src/picture.rs:342
+a_cut_off_picture_is_refused_and_the_bytes_come_back | crates/snipdeck-app/src/picture.rs:356
+a_corrupt_picture_is_refused | crates/snipdeck-app/src/picture.rs:372
+data_after_a_jpegs_end_marker_is_allowed | crates/snipdeck-app/src/picture.rs:401
+other_files_are_not_pictures | crates/snipdeck-app/src/picture.rs:408
+the_png_made_of_a_picture_has_a_limit_of_its_own | crates/snipdeck-app/src/picture.rs:425
+the_pixel_limit_counts_pixels_not_sides | crates/snipdeck-app/src/picture.rs:439
 
 ### crates/snipdeck-app/src/placement.rs
 
@@ -8122,54 +8122,54 @@ done_may_start_the_next_run_from_inside_the_callback | crates/snipdeck-platform/
 PickKind | crates/snipdeck-platform/src/file_dialog.rs:21
 impl PickKind | crates/snipdeck-platform/src/file_dialog.rs:42
 filters | crates/snipdeck-platform/src/file_dialog.rs:46
-SaveKind | crates/snipdeck-platform/src/file_dialog.rs:67
-impl SaveKind | crates/snipdeck-platform/src/file_dialog.rs:78
-extension | crates/snipdeck-platform/src/file_dialog.rs:81
-filters | crates/snipdeck-platform/src/file_dialog.rs:93
-Answer | crates/snipdeck-platform/src/file_dialog.rs:106
-Done | crates/snipdeck-platform/src/file_dialog.rs:110
-FilePicker | crates/snipdeck-platform/src/file_dialog.rs:113
-pick | crates/snipdeck-platform/src/file_dialog.rs:117
-save | crates/snipdeck-platform/src/file_dialog.rs:123
-DialogUse | crates/snipdeck-platform/src/file_dialog.rs:129
-FOS_OVERWRITEPROMPT | crates/snipdeck-platform/src/file_dialog.rs:139
-FOS_NOCHANGEDIR | crates/snipdeck-platform/src/file_dialog.rs:142
-FOS_PICKFOLDERS | crates/snipdeck-platform/src/file_dialog.rs:145
-FOS_FORCEFILESYSTEM | crates/snipdeck-platform/src/file_dialog.rs:148
-FOS_PATHMUSTEXIST | crates/snipdeck-platform/src/file_dialog.rs:151
-FOS_DONTADDTORECENT | crates/snipdeck-platform/src/file_dialog.rs:154
-OFN_HIDEREADONLY | crates/snipdeck-platform/src/file_dialog.rs:159
-OFN_NOCHANGEDIR | crates/snipdeck-platform/src/file_dialog.rs:162
-OFN_PATHMUSTEXIST | crates/snipdeck-platform/src/file_dialog.rs:165
-OFN_FILEMUSTEXIST | crates/snipdeck-platform/src/file_dialog.rs:168
-OFN_EXPLORER | crates/snipdeck-platform/src/file_dialog.rs:171
-OFN_DONTADDTORECENT | crates/snipdeck-platform/src/file_dialog.rs:174
-item_dialog_options | crates/snipdeck-platform/src/file_dialog.rs:180
-open_file_name_flags | crates/snipdeck-platform/src/file_dialog.rs:192
-filter_utf16 | crates/snipdeck-platform/src/file_dialog.rs:203
-path_of_buffer | crates/snipdeck-platform/src/file_dialog.rs:217
-FakeFilePicker | crates/snipdeck-platform/src/file_dialog.rs:237
-FakeState | crates/snipdeck-platform/src/file_dialog.rs:243
-impl FakeFilePicker | crates/snipdeck-platform/src/file_dialog.rs:251
-answering | crates/snipdeck-platform/src/file_dialog.rs:254
-push | crates/snipdeck-platform/src/file_dialog.rs:261
-push_save | crates/snipdeck-platform/src/file_dialog.rs:269
-asked_save | crates/snipdeck-platform/src/file_dialog.rs:277
-asked | crates/snipdeck-platform/src/file_dialog.rs:286
-impl FilePicker for FakeFilePicker | crates/snipdeck-platform/src/file_dialog.rs:295
-pick | crates/snipdeck-platform/src/file_dialog.rs:297
-save | crates/snipdeck-platform/src/file_dialog.rs:309
-tests | crates/snipdeck-platform/src/file_dialog.rs:322
-picked | crates/snipdeck-platform/src/file_dialog.rs:326
-saved | crates/snipdeck-platform/src/file_dialog.rs:338
-each_kind_offers_its_own_extension_first_and_all_files_last | crates/snipdeck-platform/src/file_dialog.rs:352
-a_save_kind_offers_its_own_extension_first_and_all_files_last | crates/snipdeck-platform/src/file_dialog.rs:371
-the_fake_saves_in_order_then_cancels_and_remembers_the_asks | crates/snipdeck-platform/src/file_dialog.rs:386
-the_filter_is_pairs_of_nul_ended_strings_and_one_more_nul | crates/snipdeck-platform/src/file_dialog.rs:414
-the_chosen_path_is_what_comes_before_the_first_nul | crates/snipdeck-platform/src/file_dialog.rs:423
-the_fake_answers_in_order_then_cancels_and_remembers_the_asks | crates/snipdeck-platform/src/file_dialog.rs:437
-no_dialog_adds_its_file_to_recent | crates/snipdeck-platform/src/file_dialog.rs:461
-each_dialog_keeps_its_own_options | crates/snipdeck-platform/src/file_dialog.rs:479
+SaveKind | crates/snipdeck-platform/src/file_dialog.rs:64
+impl SaveKind | crates/snipdeck-platform/src/file_dialog.rs:75
+extension | crates/snipdeck-platform/src/file_dialog.rs:78
+filters | crates/snipdeck-platform/src/file_dialog.rs:90
+Answer | crates/snipdeck-platform/src/file_dialog.rs:103
+Done | crates/snipdeck-platform/src/file_dialog.rs:107
+FilePicker | crates/snipdeck-platform/src/file_dialog.rs:110
+pick | crates/snipdeck-platform/src/file_dialog.rs:114
+save | crates/snipdeck-platform/src/file_dialog.rs:120
+DialogUse | crates/snipdeck-platform/src/file_dialog.rs:126
+FOS_OVERWRITEPROMPT | crates/snipdeck-platform/src/file_dialog.rs:136
+FOS_NOCHANGEDIR | crates/snipdeck-platform/src/file_dialog.rs:139
+FOS_PICKFOLDERS | crates/snipdeck-platform/src/file_dialog.rs:142
+FOS_FORCEFILESYSTEM | crates/snipdeck-platform/src/file_dialog.rs:145
+FOS_PATHMUSTEXIST | crates/snipdeck-platform/src/file_dialog.rs:148
+FOS_DONTADDTORECENT | crates/snipdeck-platform/src/file_dialog.rs:151
+OFN_HIDEREADONLY | crates/snipdeck-platform/src/file_dialog.rs:156
+OFN_NOCHANGEDIR | crates/snipdeck-platform/src/file_dialog.rs:159
+OFN_PATHMUSTEXIST | crates/snipdeck-platform/src/file_dialog.rs:162
+OFN_FILEMUSTEXIST | crates/snipdeck-platform/src/file_dialog.rs:165
+OFN_EXPLORER | crates/snipdeck-platform/src/file_dialog.rs:168
+OFN_DONTADDTORECENT | crates/snipdeck-platform/src/file_dialog.rs:171
+item_dialog_options | crates/snipdeck-platform/src/file_dialog.rs:177
+open_file_name_flags | crates/snipdeck-platform/src/file_dialog.rs:189
+filter_utf16 | crates/snipdeck-platform/src/file_dialog.rs:200
+path_of_buffer | crates/snipdeck-platform/src/file_dialog.rs:214
+FakeFilePicker | crates/snipdeck-platform/src/file_dialog.rs:234
+FakeState | crates/snipdeck-platform/src/file_dialog.rs:240
+impl FakeFilePicker | crates/snipdeck-platform/src/file_dialog.rs:248
+answering | crates/snipdeck-platform/src/file_dialog.rs:251
+push | crates/snipdeck-platform/src/file_dialog.rs:258
+push_save | crates/snipdeck-platform/src/file_dialog.rs:266
+asked_save | crates/snipdeck-platform/src/file_dialog.rs:274
+asked | crates/snipdeck-platform/src/file_dialog.rs:283
+impl FilePicker for FakeFilePicker | crates/snipdeck-platform/src/file_dialog.rs:292
+pick | crates/snipdeck-platform/src/file_dialog.rs:294
+save | crates/snipdeck-platform/src/file_dialog.rs:306
+tests | crates/snipdeck-platform/src/file_dialog.rs:319
+picked | crates/snipdeck-platform/src/file_dialog.rs:323
+saved | crates/snipdeck-platform/src/file_dialog.rs:335
+each_kind_offers_its_own_extension_first_and_all_files_last | crates/snipdeck-platform/src/file_dialog.rs:349
+a_save_kind_offers_its_own_extension_first_and_all_files_last | crates/snipdeck-platform/src/file_dialog.rs:368
+the_fake_saves_in_order_then_cancels_and_remembers_the_asks | crates/snipdeck-platform/src/file_dialog.rs:383
+the_filter_is_pairs_of_nul_ended_strings_and_one_more_nul | crates/snipdeck-platform/src/file_dialog.rs:411
+the_chosen_path_is_what_comes_before_the_first_nul | crates/snipdeck-platform/src/file_dialog.rs:420
+the_fake_answers_in_order_then_cancels_and_remembers_the_asks | crates/snipdeck-platform/src/file_dialog.rs:434
+no_dialog_adds_its_file_to_recent | crates/snipdeck-platform/src/file_dialog.rs:458
+each_dialog_keeps_its_own_options | crates/snipdeck-platform/src/file_dialog.rs:476
 
 ### crates/snipdeck-platform/src/handover.rs
 

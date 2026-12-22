@@ -600,13 +600,20 @@ fn the_picture_of_an_image_item_is_replaced_and_undo_brings_the_old_one_back() {
         &write(files.path(), "old.png", &old),
     );
     let before = r.ctl.store().item(id).expect("item");
-    r.clock.set("2026-10-17T10:31:00Z".parse().expect("timestamp"));
+    r.clock
+        .set("2026-10-17T10:31:00Z".parse().expect("timestamp"));
     replace(&mut r.ctl, id, &write(files.path(), "new.png", &new));
     assert!(!r.ctl.item_editor_open());
     assert_eq!(held(&r.ctl, id), new);
     let after = r.ctl.store().item(id).expect("item");
-    assert_eq!((after.kind, after.title.as_str()), (ItemKind::Image, "Logo"));
-    assert!(after.updated_at > before.updated_at, "the thumbnail is redrawn");
+    assert_eq!(
+        (after.kind, after.title.as_str()),
+        (ItemKind::Image, "Logo")
+    );
+    assert!(
+        after.updated_at > before.updated_at,
+        "the thumbnail is redrawn"
+    );
     r.ctl.undo();
     assert_eq!(held(&r.ctl, id), old, "Undo");
     r.ctl.redo();

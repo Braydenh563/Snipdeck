@@ -142,7 +142,10 @@ fn jpeg_is_whole(bytes: &[u8]) -> bool {
     let mut at = 2;
     loop {
         // To the next marker: in entropy-coded data FF 00 is a plain FF byte, FF FF is fill.
-        let Some(found) = bytes.get(at..).and_then(|r| r.iter().position(|&b| b == 0xFF)) else {
+        let Some(found) = bytes
+            .get(at..)
+            .and_then(|r| r.iter().position(|&b| b == 0xFF))
+        else {
             return false;
         };
         at += found + 1;
@@ -189,10 +192,7 @@ impl Write for Bounded {
 pub(crate) mod samples {
     use std::io::Cursor;
 
-    use image::{
-        Frame, ImageFormat, Rgb, RgbImage, Rgba, RgbaImage,
-        codecs::gif::GifEncoder,
-    };
+    use image::{Frame, ImageFormat, Rgb, RgbImage, Rgba, RgbaImage, codecs::gif::GifEncoder};
 
     /// A `width` x `height` picture of one red-to-blue gradient, in `format`.
     pub(crate) fn picture(format: ImageFormat, width: u32, height: u32) -> Vec<u8> {
@@ -276,8 +276,7 @@ pub(crate) mod samples {
             }
             _ => {
                 let mut png = Vec::new();
-                let mut encoder =
-                    png::Encoder::new(&mut png, u32::from(side), u32::from(side));
+                let mut encoder = png::Encoder::new(&mut png, u32::from(side), u32::from(side));
                 encoder.set_color(png::ColorType::Rgb);
                 encoder.set_depth(png::BitDepth::Eight);
                 drop(encoder.write_header().expect("header"));

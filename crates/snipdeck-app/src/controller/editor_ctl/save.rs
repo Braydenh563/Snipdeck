@@ -3,7 +3,8 @@
 use std::collections::BTreeSet;
 
 use snipdeck_core::{
-    Content, Format, Formats, Item, ItemKind, ItemLabel, ListId, Name, Placement, Tag, TagId, Trigger,
+    Content, Format, Formats, Item, ItemKind, ItemLabel, ListId, Name, Placement, Tag, TagId,
+    Trigger,
 };
 use snipdeck_store::{
     BlobStore, GroupRepo, ItemRepo, Seat, TagRepo, Trashable, TriggerRepo,
@@ -11,9 +12,7 @@ use snipdeck_store::{
     name_key,
 };
 
-use super::super::{
-    Controller, Library, Toast, ToastKind, ToastMessage, history_ctl::contents,
-};
+use super::super::{Controller, Library, Toast, ToastKind, ToastMessage, history_ctl::contents};
 use super::{
     ItemEditorSlot, ItemTarget, Problems, ResolvedTags, build_formats, preview_of,
     save_failed_message,

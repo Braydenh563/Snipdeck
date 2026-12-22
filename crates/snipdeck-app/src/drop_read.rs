@@ -73,8 +73,8 @@ impl ReadJob {
             .ok()
             // Converted here, off the UI thread: the item is made from the PNG.
             .map(|mut source| {
-                source.bytes = crate::picture::into_png(source.bytes)
-                    .unwrap_or_else(|(_, bytes)| bytes);
+                source.bytes =
+                    crate::picture::into_png(source.bytes).unwrap_or_else(|(_, bytes)| bytes);
                 source
             });
             used = used.saturating_add(
