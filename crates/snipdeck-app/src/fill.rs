@@ -443,9 +443,24 @@ mod tests {
     }
 
     #[test]
+    fn an_unfilled_blank_shows_its_name_in_the_preview_and_is_never_pasted_that_way() {
+        let mut m = form(
+            "{field:Who}|{number:Qty} at {calc:Qty*2}|{multiline:Note}|{field:Opt|}|{pickdate:On}",
+        );
+        assert_eq!(preview(&m), "‹Who›|‹Qty› at 0|‹Note›||2026-10-18");
+        // Only spaces is still unfilled.
+        m.set_value(0, "  ");
+        assert!(preview(&m).starts_with("‹Who›|"));
+        assert_eq!(m.answers()["Qty"], "", "the marker is the preview's alone");
+        // An unticked section asks nothing, so it shows no marker either.
+        let m = form("a{optional:PS} {field:Why}{/optional}b");
+        assert_eq!(preview(&m), "ab");
+    }
+
+    #[test]
     fn typing_fills_the_answers_and_the_preview_follows() {
         let mut m = form("Hi {field:Name}, see you {choice:When|today|tomorrow}.");
-        assert_eq!(preview(&m), "Hi , see you today.");
+        assert_eq!(preview(&m), "Hi ‹Name›, see you today.");
         m.set_value(0, "Ada");
         m.set_value(1, "tomorrow");
         assert_eq!(preview(&m), "Hi Ada, see you tomorrow.");
