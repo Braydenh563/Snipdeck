@@ -577,7 +577,7 @@ where
             }
         };
         // The backup must be readable before anything is touched.
-        let backup = match prepared.backup {
+        let mut backup = match prepared.backup {
             Ok(backup) => backup,
             Err(e) => {
                 crate::trace!("the backup cannot be read: {e}");
@@ -628,6 +628,12 @@ where
                 Begun::Finished(end) => end,
                 Begun::Refused => failed(self),
             };
+        }
+        // The empty library the backup goes into cannot say what was marked since. Only the
+        // flags are read, so this holds where the salvage copy could not take the content.
+        match self.store.sensitive_items() {
+            Ok(marked) => backup.keep_secret(&marked),
+            Err(e) => crate::trace!("the old library's marks not read: {e}"),
         }
         let sensitive = SensitiveBefore::of(
             self.sensitive_items(),

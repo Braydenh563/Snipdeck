@@ -331,6 +331,132 @@ fn a_copy_of_an_item_marked_sensitive_since_the_backup_is_sensitive() {
     }
 }
 
+/// The empty library a rebuild opens: the key of `old` and nothing else.
+fn rebuilt(old: &Library) -> Library {
+    let dir = tempfile::tempdir().unwrap();
+    let mut store = Store::open(dir.path()).unwrap();
+    let record = old.store.key_record().unwrap().unwrap();
+    store
+        .adopt_key_ring(
+            old.store.duplicate_data_key().unwrap(),
+            &record,
+            old.store.key_history().unwrap().as_deref(),
+        )
+        .unwrap();
+    Library {
+        dir,
+        store,
+        list: old.list,
+    }
+}
+
+/// What a rebuild does with a backup: decoded, told what the old library had marked, written
+/// into the empty one.
+fn rebuild_from(
+    old: &Library,
+    new: &mut Library,
+    bytes: &[u8],
+) -> snipdeck_portable::Result<ImportReport> {
+    let marked = old.store.sensitive_items().unwrap();
+    let key = new.store.data_key();
+    let options = ImportOptions {
+        key: key.map_or(KeySource::None, KeySource::Given),
+        ..options()
+    };
+    let mut decoded = decode_archive(Cursor::new(bytes.to_vec()), "x", at(2), &options)?;
+    decoded.keep_secret(&marked);
+    decoded.apply(&mut new.store, None)
+}
+
+fn assert_nothing_plain(lib: &Library, start: &[u8]) {
+    // A library that took nothing may have no blob folder.
+    if !lib.dir.path().join("blobs").exists() {
+        return;
+    }
+    for file in blob_files(lib.dir.path()) {
+        assert!(
+            !std::fs::read(file).unwrap().starts_with(start),
+            "stored plain"
+        );
+    }
+}
+
+/// "Rebuild from backup": an item marked Sensitive after the backup comes back Sensitive and
+/// without its trigger, and the salvage copy of the old library adds it again only if its text
+/// has changed.
+#[test]
+fn a_rebuild_keeps_an_item_marked_since_the_backup_sensitive() {
+    for changed in [false, true] {
+        let mut old = library();
+        old.encrypt_at_rest();
+        let id = old.add("Token", &big('a'), false);
+        let code = Trigger::new(";tk").unwrap();
+        old.store.set_trigger(id, Some(&code)).unwrap();
+        let bytes = old.backup();
+        old.mark_sensitive(id);
+        if changed {
+            let item = old.store.item(id).unwrap();
+            let content = old.store.put_sensitive(big('b').into_bytes()).unwrap();
+            let formats = Formats::new(vec![Format::Text(content)]).unwrap();
+            old.store.update_item(&item, Some(&formats)).unwrap();
+        }
+        let salvage = old.backup();
+
+        let mut new = rebuilt(&old);
+        assert_eq!(rebuild_from(&old, &mut new, &bytes).unwrap().items_added, 1);
+        let added = new.restore(&salvage).unwrap().items_added;
+
+        assert_eq!(added, usize::from(changed), "changed {changed}");
+        let items = new.store.all_items().unwrap();
+        assert_eq!(items.len(), 1 + usize::from(changed), "changed {changed}");
+        for item in items {
+            assert!(item.sensitive, "changed {changed}");
+            assert!(item.preview.is_empty(), "changed {changed}");
+            assert_eq!(new.store.trigger_of(item.id).unwrap(), None);
+        }
+        assert_nothing_plain(&new, b"aaaa");
+    }
+}
+
+/// The flag is readable and the content is not: the old library has no key, or the item's file is
+/// damaged. What the backup has of it still does not come back plain. A damaged id elsewhere
+/// does not hide the flag.
+#[test]
+fn a_rebuild_needs_only_the_flag_of_a_marked_item() {
+    let mut old = library();
+    old.encrypt_at_rest();
+    let id = old.add("Token", &big('a'), false);
+    let other = old.add("Other", "other", true);
+    let bytes = old.backup();
+    old.mark_sensitive(id);
+    for file in blob_files(old.dir.path()) {
+        std::fs::write(file, b"short").unwrap();
+    }
+    let hex = other.as_uuid().simple().to_string();
+    let db = rusqlite::Connection::open(old.dir.path().join("snipdeck.db")).unwrap();
+    db.execute_batch(&format!(
+        "PRAGMA foreign_keys = OFF; PRAGMA ignore_check_constraints = ON;
+         UPDATE items SET id = x'00' WHERE id = x'{hex}';"
+    ))
+    .unwrap();
+    drop(db);
+
+    let mut new = rebuilt(&old);
+    new.store.lock_key_ring();
+    assert!(rebuild_from(&old, &mut new, &bytes).is_err(), "no key");
+    assert_eq!(new.count(), 0);
+    assert_nothing_plain(&new, b"aaaa");
+
+    let mut new = rebuilt(&old);
+    rebuild_from(&old, &mut new, &bytes).unwrap();
+    let token = (new.store.all_items().unwrap().into_iter())
+        .find(|i| i.title == "Token")
+        .unwrap();
+    assert!(token.sensitive);
+    assert_eq!(token.preview, "");
+    assert_nothing_plain(&new, b"aaaa");
+}
+
 /// A locked library cannot seal the copy, so it takes nothing rather than store it in plain.
 #[test]
 fn a_locked_library_never_takes_a_sensitive_item_back_in_plain() {

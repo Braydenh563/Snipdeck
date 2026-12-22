@@ -185,6 +185,16 @@ impl<'a> Decoded<'a> {
         &self.report
     }
 
+    /// Makes the items that come from any of `ids` sensitive (so: no trigger, no plain copy). For
+    /// a rebuild, which writes its backup into an empty library that cannot say what was marked.
+    pub fn keep_secret(&mut self, ids: &[ItemId]) {
+        let ids: HashSet<&ItemId> = ids.iter().collect();
+        let lists = self.plan.boards.iter_mut().flat_map(|b| &mut b.lists);
+        for item in lists.flat_map(|l| &mut l.items) {
+            item.sensitive |= item.origin.is_some_and(|id| ids.contains(&id));
+        }
+    }
+
     /// The sensitive items this source had to leave out because no key opened them.
     pub fn left_out(&self) -> &[SensitiveItem] {
         &self.plan.left_out
