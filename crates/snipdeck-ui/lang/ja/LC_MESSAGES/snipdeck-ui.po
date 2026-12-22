@@ -5911,7 +5911,7 @@ msgstr[0] "{n}件のスニペット"
 
 msgid "{n} item pasted"
 msgid_plural "All {n} pasted"
-msgstr[0] "{n}件貼り付けました"
+msgstr[0] "{n} 件すべて貼り付け済み"
 
 msgid "{n} item will be added."
 msgid_plural "{n} items will be added."
@@ -6312,6 +6312,10 @@ msgstr "“y” は年"
 
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}、正確な色名ではありません。何もコピーしませんでした。「名前」行をクリックすると {} に切り替わります。"
+
+msgctxt "Language tag"
+msgid "en"
+msgstr "ja"
 
 msgctxt "Two sentences"
 msgid "{}. {}"

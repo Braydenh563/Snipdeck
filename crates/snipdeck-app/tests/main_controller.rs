@@ -14,9 +14,9 @@ use std::time::Duration;
 
 use snipdeck_app::{
     controller::{
-        BoardMenuEntry, ChooseLabel, Controller, Effect, ItemMenuEntry, LIST_MENU, ListMenuEntry,
-        MainAction, MainScreen, Services, TOAST_ENTER, TOAST_EXIT, TOAST_HOLD, TOAST_UNDO_HOLD,
-        TagRenameError,
+        BoardMenuEntry, ChooseLabel, Confirm, Controller, Effect, ItemMenuEntry, LIST_MENU,
+        ListMenuEntry, MainAction, MainScreen, Services, TOAST_ENTER, TOAST_EXIT, TOAST_HOLD,
+        TOAST_UNDO_HOLD, TagRenameError,
     },
     demo,
     host::{FakeTargets, FixedClock},
@@ -3607,4 +3607,25 @@ fn restoring_an_item_of_a_trashed_board_names_the_board_and_undo_puts_it_back() 
         "one Trash entry: the board, with the item inside"
     );
     assert!(matches!(trashed[0].target, Trashable::Board(_)));
+}
+
+#[test]
+fn delete_for_good_takes_the_entry_the_question_named_when_the_trash_changes_under_it() {
+    let mut ctl = seeded();
+    ctl.main_action(MainAction::Delete, 0);
+    ctl.main_open(Section::Trash);
+    let asked = titles(&ctl.main_screen())[0].clone();
+    ctl.main_confirm_asked(Confirm::DeleteForever, 0);
+    // Something else goes to the Trash while the question is open (from the Panel): it lands on top.
+    ctl.main_open(Section::All);
+    let other = titles(&ctl.main_screen())[0].clone();
+    ctl.main_action(MainAction::Delete, 0);
+    ctl.main_open(Section::Trash);
+    assert_eq!(titles(&ctl.main_screen())[0], other);
+    ctl.main_action(MainAction::DeleteForever, 0);
+    assert_eq!(
+        titles(&ctl.main_screen()),
+        [other],
+        "{asked} is the one gone"
+    );
 }

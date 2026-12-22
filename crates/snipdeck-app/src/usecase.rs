@@ -778,7 +778,7 @@ pub fn template_formats(settings: &crate::settings::Settings) -> MomentFormats {
         &settings.date_format,
         &settings.time_format,
         &settings.datetime_format,
-        Lang::of_tag(&settings.language),
+        Lang::of_tag(&crate::language::effective(&settings.language)),
     )
 }
 

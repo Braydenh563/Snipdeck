@@ -1376,7 +1376,11 @@ where
                 .iter()
                 .map(|&choice| {
                     let shown = if choice == MomentChoice::Custom {
-                        format.choose(kind, choice, Lang::of_tag(&settings.language))
+                        format.choose(
+                            kind,
+                            choice,
+                            Lang::of_tag(&crate::language::effective(&settings.language)),
+                        )
                     } else {
                         MomentFormat {
                             choice,

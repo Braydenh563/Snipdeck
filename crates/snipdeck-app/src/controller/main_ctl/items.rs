@@ -10,7 +10,7 @@ use super::super::history_ctl::{erase, item_targets, move_recorded, update_recor
 use super::super::{
     Controller, Library, Toast, ToastKind, ToastMessage, UseResult, change_failed, failed, success,
 };
-use super::{MainAction, TagRenameError, neutral_toast};
+use super::{Asked, Confirm, MainAction, TagRenameError, neutral_toast};
 use crate::{
     host::ClipboardText,
     main_window::{Key, NameError, Section},
@@ -24,6 +24,38 @@ where
     T: Timing,
 {
     // ---- Item actions --------------------------------------------------------------------------
+
+    /// The window is asking before it deletes: what row `index` stands for is kept, so the answer acts on it even when
+    /// the rows changed under the question.
+    pub fn main_confirm_asked(&mut self, about: Confirm, index: usize) {
+        self.main_asked = match about {
+            Confirm::DeleteList => self.main.lists().get(index).map(|l| Asked::List(l.id)),
+            Confirm::DeleteTag => self.main.tags().get(index).map(|t| Asked::Tag(t.id)),
+            Confirm::DeleteForever => Some(Asked::Entries(self.main.targets(index))),
+        };
+    }
+
+    /// The window's question about row `index` was answered yes. `delete_items` is the list dialog's switch.
+    /// Acts on what [`Self::main_confirm_asked`] kept, or on the row when nothing was asked.
+    pub fn main_confirmed(&mut self, about: Confirm, index: usize, delete_items: bool) {
+        self.main_fresh();
+        match (about, self.main_asked.take()) {
+            (Confirm::DeleteList, Some(Asked::List(id))) => {
+                self.main_delete_list_by(id, delete_items);
+            }
+            (Confirm::DeleteList, _) => self.main_delete_list_at(index, delete_items),
+            (Confirm::DeleteTag, Some(Asked::Tag(id))) => self.main_delete_tag_by(id),
+            (Confirm::DeleteTag, _) => self.main_delete_tag(index),
+            (Confirm::DeleteForever, Some(Asked::Entries(entries))) => {
+                if !entries.is_empty() {
+                    self.delete_forever(&entries);
+                }
+            }
+            (Confirm::DeleteForever, _) => {
+                self.main_action(MainAction::DeleteForever, index);
+            }
+        }
+    }
 
     /// Runs `action` on the selection (when more than one row is selected) or on row `index`.
     pub fn main_action(&mut self, action: MainAction, index: usize) -> Option<UseResult> {
@@ -911,9 +943,12 @@ where
     /// Deletes tag `index` after the window's confirmation (its items stay).
     pub fn main_delete_tag(&mut self, index: usize) {
         self.main_fresh();
-        let Some(tag) = self.main.tags().get(index).map(|t| t.id) else {
-            return;
-        };
+        if let Some(tag) = self.main.tags().get(index).map(|t| t.id) {
+            self.main_delete_tag_by(tag);
+        }
+    }
+
+    fn main_delete_tag_by(&mut self, tag: TagId) {
         let Some(stored) = self.stored_tag(tag) else {
             return;
         };

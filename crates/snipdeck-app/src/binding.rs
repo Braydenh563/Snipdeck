@@ -2177,10 +2177,6 @@ fn render_recent(window: &ui::PanelWindow, previous: Option<&View>, view: &View)
             (r.rows.as_slice(), r.targets.as_slice())
         });
         // The cursor stays on the entry it was on when a copy adds rows above it.
-        let ids_of = |m: &slint::ModelRc<ui::RecentRow>| -> Vec<i32> {
-            use slint::Model;
-            m.iter().map(|r| r.id).collect()
-        };
         let old_ids = ids_of(&window.get_recent_rows());
         let cursor = window.get_recent_selected();
         window.set_recent_rows(model(rows.iter().map(|r| ui::RecentRow {
@@ -2206,9 +2202,14 @@ fn render_recent(window: &ui::PanelWindow, previous: Option<&View>, view: &View)
     }
 }
 
+pub(crate) fn ids_of(rows: &slint::ModelRc<ui::RecentRow>) -> Vec<i32> {
+    use slint::Model;
+    rows.iter().map(|r| r.id).collect()
+}
+
 /// Where the Recent cursor goes when the rows change: the new position of the entry it was on, if
 /// it is not at the top and that entry is still listed. `None` leaves it where it is.
-fn cursor_after(old: &[i32], cursor: i32, new: &[i32]) -> Option<i32> {
+pub(crate) fn cursor_after(old: &[i32], cursor: i32, new: &[i32]) -> Option<i32> {
     let at = usize::try_from(cursor).ok().filter(|&at| at > 0)?;
     let id = old.get(at)?;
     let now = new.iter().position(|n| n == id)?;

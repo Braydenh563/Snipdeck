@@ -400,6 +400,7 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
     if let Err(e) = snipdeck_app::language::apply(&settings.language) {
         snipdeck_app::warn!("{e}");
     }
+    snipdeck_app::language::set_shown(&snipdeck_app::wording::language_tag(&window));
     // A new library has no board, and the Panel cannot make one: without this every control of a
     // first run has nothing to act on (an empty board menu, no tabs, no rows). Made here, after the
     // language is applied, so the starter board and its cards are written in the selected language.

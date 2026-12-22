@@ -397,7 +397,7 @@ where
 
     /// The user picked `choice` for the bare placeholder `kind` (Settings > Typing).
     pub fn set_moment_choice(&mut self, kind: MomentKind, choice: MomentChoice) {
-        let lang = Lang::of_tag(&self.settings.language);
+        let lang = Lang::of_tag(&crate::language::effective(&self.settings.language));
         let next = self.settings.moment_format(kind).choose(kind, choice, lang);
         self.update_settings(|s| *s.moment_format_mut(kind) = next);
     }

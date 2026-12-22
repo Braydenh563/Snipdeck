@@ -5911,7 +5911,7 @@ msgstr[0] "{n} 个片段"
 
 msgid "{n} item pasted"
 msgid_plural "All {n} pasted"
-msgstr[0] "已粘贴 {n} 个"
+msgstr[0] "已粘贴全部 {n} 项"
 
 msgid "{n} item will be added."
 msgid_plural "{n} items will be added."
@@ -6312,6 +6312,10 @@ msgstr "“y” 表示年"
 
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}，不是精确的颜色名称。未复制任何内容。点击“名称”行可切换为 {}。"
+
+msgctxt "Language tag"
+msgid "en"
+msgstr "zh-Hans"
 
 msgctxt "Two sentences"
 msgid "{}. {}"

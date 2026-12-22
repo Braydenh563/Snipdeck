@@ -13,7 +13,6 @@
 //
 // Colour names and kind order are the host's mapping to its enums; they are listed next to each property.
 import { TipHost, TipLayer } from "components/tip-host.slint";
-import { ListView } from "std-widgets.slint";
 import { Theme, Type, Space, Radius, Motion, Fonts, Palette, ListHue, HueNames, ListAccent, SystemLook } from "theme.slint";
 import { Icons } from "icons.slint";
 import { ListIcons } from "list-icons.slint";
@@ -33,7 +32,6 @@ import { Dialog, DialogVariant } from "components/dialog.slint";
 import { DialogTexts } from "dialog_texts.slint";
 import { Chooser, ChoiceEntry } from "components/chooser.slint";
 import { Dropdown } from "components/dropdown.slint";
-import { OverlayScrollbar } from "components/scrollbar.slint";
 import { StateColor } from "components/state-color.slint";
 import { FormField, FormScroll, SelectField } from "components/form.slint";
 import { ColourPicker, NoColour } from "components/colour-picker.slint";
@@ -2934,119 +2932,115 @@ export component TagManager inherits Window {
                     vertical-alignment: center;
                     wrap: word-wrap;
                 }
-                tag-list := ListView {
+                tag-list := FormScroll {
                     visible: root.tags.length > 0;
-                    vertical-scrollbar-policy: ScrollBarPolicy.always-off;
-                    horizontal-scrollbar-policy: ScrollBarPolicy.always-off;
                     accessible-role: list;
                     accessible-label: @tr("Tags");
-                    for tag[i] in root.tags: Rectangle {
-                        // The row being renamed grows to hold the field's error under it, above the divider.
-                        height: root.editing == i && root.rename-error != "" ? max(root.row-h, row-layout.preferred-height + Space.s2) : root.row-h;
-                        accessible-role: list-item;
-                        accessible-label: i < root.paths.length ? root.paths[i] : tag.label;
-                        accessible-description: @tr("{n} item" | "{n} items" % tag.count);
+                    gutter: 0px;
+                    content-height: tag-rows.preferred-height;
+                    tag-rows := VerticalLayout {
+                        width: parent.width;
+                        alignment: start;
+                        for tag[i] in root.tags: Rectangle {
+                            // The row being renamed grows to hold the field's error under it, above the divider.
+                            height: root.editing == i && root.rename-error != "" ? max(root.row-h, row-layout.preferred-height + Space.s2) : root.row-h;
+                            accessible-role: list-item;
+                            accessible-label: i < root.paths.length ? root.paths[i] : tag.label;
+                            accessible-description: @tr("{n} item" | "{n} items" % tag.count);
 
-                        Rectangle {
-                            y: parent.height - 1px;
-                            height: 1px;
-                            background: Theme.border-subtle;
-                        }
-                        row-layout := HorizontalLayout {
-                            padding-left: Space.s3 + Space.s4 * (i < root.depths.length ? min(root.depths[i], 4) : 0);
-                            padding-right: Space.scroll-gutter;
-                            spacing: Space.s2;
-                            if root.editing != i && i < root.colours.length && root.colours[i] >= 0: Rectangle {
-                                width: Space.s3;
-                                height: Space.s3;
-                                y: (parent.height - self.height) / 2;
-                                border-radius: self.width / 2;
-                                background: ListAccent.color(root.hues[root.colours[i]]);
-                                accessible-role: none;
+                            Rectangle {
+                                y: parent.height - 1px;
+                                height: 1px;
+                                background: Theme.border-subtle;
                             }
-                            if root.editing != i: Text {
-                                horizontal-stretch: 1;
-                                min-width: 0px;
-                                text: tag.label;
-                                color: Theme.text-primary;
-                                font-family: Fonts.sans;
-                                font-size: Type.base;
-                                vertical-alignment: center;
-                                overflow: elide;
-                                accessible-role: none;
-                            }
-                            if root.editing != i: Text {
-                                text: @tr("{n} item" | "{n} items" % tag.count);
-                                color: Theme.text-secondary;
-                                font-family: Fonts.sans;
-                                font-size: Type.sm;
-                                vertical-alignment: center;
-                                accessible-role: none;
-                            }
-                            if root.editing == i: VerticalLayout {
-                                horizontal-stretch: 1;
-                                alignment: center;
-                                TextField {
-                                    label: @tr("New name for {}", tag.label);
-                                    error: root.rename-error;
-                                    text: root.rename-text;
-                                    edited(t) => { root.rename-text = t; }
-                                    accepted(t) => { root.apply-rename(); }
-                                    init => { self.focus(); self.select-all(); }
+                            row-layout := HorizontalLayout {
+                                padding-left: Space.s3 + Space.s4 * (i < root.depths.length ? min(root.depths[i], 4) : 0);
+                                padding-right: Space.scroll-gutter;
+                                spacing: Space.s2;
+                                if root.editing != i && i < root.colours.length && root.colours[i] >= 0: Rectangle {
+                                    width: Space.s3;
+                                    height: Space.s3;
+                                    y: (parent.height - self.height) / 2;
+                                    border-radius: self.width / 2;
+                                    background: ListAccent.color(root.hues[root.colours[i]]);
+                                    accessible-role: none;
                                 }
-                            }
-                            VerticalLayout {
-                                alignment: center;
-                                IconButton {
-                                    icon: root.editing == i ? Icons.check : Icons.pencil-simple;
-                                    tooltip: root.editing == i ? @tr("Apply the new name") : @tr("Rename tag {}", tag.label);
-                                    own-tooltip: true;
-                                    clicked => {
-                                        if (root.editing == i) {
-                                            root.apply-rename();
-                                        } else {
-                                            root.begin-rename(i);
+                                if root.editing != i: Text {
+                                    horizontal-stretch: 1;
+                                    min-width: 0px;
+                                    text: tag.label;
+                                    color: Theme.text-primary;
+                                    font-family: Fonts.sans;
+                                    font-size: Type.base;
+                                    vertical-alignment: center;
+                                    overflow: elide;
+                                    accessible-role: none;
+                                }
+                                if root.editing != i: Text {
+                                    text: @tr("{n} item" | "{n} items" % tag.count);
+                                    color: Theme.text-secondary;
+                                    font-family: Fonts.sans;
+                                    font-size: Type.sm;
+                                    vertical-alignment: center;
+                                    accessible-role: none;
+                                }
+                                if root.editing == i: VerticalLayout {
+                                    horizontal-stretch: 1;
+                                    alignment: center;
+                                    TextField {
+                                        label: @tr("New name for {}", tag.label);
+                                        error: root.rename-error;
+                                        text: root.rename-text;
+                                        edited(t) => { root.rename-text = t; }
+                                        accepted(t) => { root.apply-rename(); }
+                                        init => { self.focus(); self.select-all(); }
+                                    }
+                                }
+                                VerticalLayout {
+                                    alignment: center;
+                                    IconButton {
+                                        icon: root.editing == i ? Icons.check : Icons.pencil-simple;
+                                        tooltip: root.editing == i ? @tr("Apply the new name") : @tr("Rename tag {}", tag.label);
+                                        own-tooltip: true;
+                                        clicked => {
+                                            if (root.editing == i) {
+                                                root.apply-rename();
+                                            } else {
+                                                root.begin-rename(i);
+                                            }
                                         }
                                     }
                                 }
-                            }
-                            VerticalLayout {
-                                alignment: center;
-                                IconButton {
-                                    icon: Icons.arrow-elbow-down-right;
-                                    tooltip: @tr("Nest tag {} under another", tag.label);
-                                    own-tooltip: true;
-                                    clicked => { root.nest-requested(i); }
+                                VerticalLayout {
+                                    alignment: center;
+                                    IconButton {
+                                        icon: Icons.arrow-elbow-down-right;
+                                        tooltip: @tr("Nest tag {} under another", tag.label);
+                                        own-tooltip: true;
+                                        clicked => { root.nest-requested(i); }
+                                    }
                                 }
-                            }
-                            VerticalLayout {
-                                alignment: center;
-                                IconButton {
-                                    icon: Icons.palette;
-                                    tooltip: @tr("Colour of tag {}", tag.label);
-                                    own-tooltip: true;
-                                    clicked => { root.colour-index = i; }
+                                VerticalLayout {
+                                    alignment: center;
+                                    IconButton {
+                                        icon: Icons.palette;
+                                        tooltip: @tr("Colour of tag {}", tag.label);
+                                        own-tooltip: true;
+                                        clicked => { root.colour-index = i; }
+                                    }
                                 }
-                            }
-                            VerticalLayout {
-                                alignment: center;
-                                IconButton {
-                                    icon: Icons.trash;
-                                    tooltip: @tr("Delete tag {}", tag.label);
-                                    own-tooltip: true;
-                                    clicked => { root.delete-index = i; }
+                                VerticalLayout {
+                                    alignment: center;
+                                    IconButton {
+                                        icon: Icons.trash;
+                                        tooltip: @tr("Delete tag {}", tag.label);
+                                        own-tooltip: true;
+                                        clicked => { root.delete-index = i; }
+                                    }
                                 }
                             }
                         }
                     }
-                }
-
-                tag-list-bar := OverlayScrollbar {
-                    content-y: tag-list.content-y;
-                    content-height: tag-list.content-height;
-                    visible-height: tag-list.height;
-                    enabled: tag-list.visible;
-                    scroll-to(y) => { tag-list.content-y = y; }
                 }
             }
 
@@ -3073,6 +3067,7 @@ export component TagManager inherits Window {
             horizontal-stretch: 1;
             hues: root.hues;
             label: @tr("Tag colour");
+            apply-on-arrow: false;
             none-label: @tr("No colour");
             names: root.colour-names;
             accent: root.colour-index >= 0 && root.colour-index < root.colours.length ? root.colours[root.colour-index] : -1;
@@ -3093,20 +3088,25 @@ export component TagManager inherits Window {
         fill: true;
         dismissed => { root.nest-index = -1; }
         closed => { scope.focus(); }
-        nest-list := ListView {
+        nest-list := FormScroll {
             horizontal-stretch: 1;
             height: min(root.nest-labels.length, 6) * root.row-h;
             accessible-role: list;
             accessible-label: @tr("Tags");
-            for label[k] in root.nest-labels: Rectangle {
-                height: root.row-h;
-                Button {
-                    width: parent.width;
-                    text: label == "" ? @tr("Top level (not nested)") : label;
-                    clicked => {
-                        let i = root.nest-index;
-                        root.nest-index = -1;
-                        root.nest-chosen(i, k < root.nest-targets.length ? root.nest-targets[k] : -1);
+            content-height: nest-rows.preferred-height;
+            nest-rows := VerticalLayout {
+                width: parent.width;
+                alignment: start;
+                for label[k] in root.nest-labels: Rectangle {
+                    height: root.row-h;
+                    Button {
+                        width: parent.width;
+                        text: label == "" ? @tr("Top level (not nested)") : label;
+                        clicked => {
+                            let i = root.nest-index;
+                            root.nest-index = -1;
+                            root.nest-chosen(i, k < root.nest-targets.length ? root.nest-targets[k] : -1);
+                        }
                     }
                 }
             }
@@ -3132,20 +3132,25 @@ export component TagManager inherits Window {
                 accent: root.new-colour;
                 chosen(a) => { root.new-colour = a; }
             }
-            ListView {
+            under-list := FormScroll {
                 horizontal-stretch: 1;
                 height: min(root.paths.length + 1, 4) * root.row-h;
                 accessible-role: list;
                 accessible-label: @tr("Nest under");
-                for k in root.paths.length + 1: Rectangle {
-                    height: root.row-h;
-                    Button {
-                        width: parent.width;
-                        text: k == 0 ? @tr("Top level (not nested)") : root.paths[k - 1];
-                        clicked => {
-                            root.new-parent = k - 1;
-                            root.new-parent-path = k == 0 ? "" : root.paths[k - 1];
-                            root.options-open = false;
+                content-height: under-rows.preferred-height;
+                under-rows := VerticalLayout {
+                    width: parent.width;
+                    alignment: start;
+                    for k in root.paths.length + 1: Rectangle {
+                        height: root.row-h;
+                        Button {
+                            width: parent.width;
+                            text: k == 0 ? @tr("Top level (not nested)") : root.paths[k - 1];
+                            clicked => {
+                                root.new-parent = k - 1;
+                                root.new-parent-path = k == 0 ? "" : root.paths[k - 1];
+                                root.options-open = false;
+                            }
                         }
                     }
                 }

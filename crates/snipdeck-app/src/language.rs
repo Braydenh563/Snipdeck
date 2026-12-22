@@ -4,7 +4,10 @@
 //! can only be selected after that: calling it earlier fails with `NoTranslationsBundled` and the
 //! window then follows the system language whatever was saved.
 
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{
+    RwLock,
+    atomic::{AtomicU64, Ordering},
+};
 
 static CHANGES: AtomicU64 = AtomicU64::new(0);
 
@@ -22,6 +25,25 @@ pub fn apply(tag: &str) -> Result<(), String> {
         .map_err(|e| format!("no translation for {tag:?}: {e}"))?;
     CHANGES.fetch_add(1, Ordering::Relaxed);
     Ok(())
+}
+
+static SHOWN: RwLock<String> = RwLock::new(String::new());
+
+/// Records the tag of the catalogue the first window loaded (`main`, once, at start).
+pub fn set_shown(tag: &str) {
+    if let Ok(mut shown) = SHOWN.write() {
+        tag.clone_into(&mut shown);
+    }
+}
+
+/// The tag to word dates in: the saved language, or under "Follow Windows" (`""`) the one the windows are showing.
+#[must_use]
+pub fn effective(saved: &str) -> String {
+    if saved.is_empty() {
+        SHOWN.read().map(|s| s.clone()).unwrap_or_default()
+    } else {
+        saved.to_owned()
+    }
 }
 
 /// How many times a language was selected. A window keeps the count it last drew at: text it

@@ -33,7 +33,9 @@ use crate::{
         Loggable, Payload, Shown, arm_toast, index, item_kind_of, model, redraw_all,
         register_redraw, to_i32,
     },
-    controller::{Controller, Effect, HelpTopic, Library, MainAction, MainScreen, ToastPhase},
+    controller::{
+        Confirm, Controller, Effect, HelpTopic, Library, MainAction, MainScreen, ToastPhase,
+    },
     host::ClipboardText,
     item_editor::Origin,
     main_window::{EditorKind, EditorView, FilterTerm, Key, Section, SelectMode, ViewMode},
@@ -338,6 +340,14 @@ where
                 self.act(|ctl| ctl.run_command(command, 0));
                 if let Some(window) = self.window.upgrade() {
                     window.invoke_ask_empty_trash();
+                }
+                return;
+            }
+            // Gone for good: the window asks first, as its own menu and keys do.
+            crate::commands::Command::DeleteForever => {
+                let cursor = self.shown.borrow().as_ref().map_or(0, |s| s.cursor);
+                if let Some(window) = self.window.upgrade() {
+                    window.invoke_ask_delete_for_good(to_i32(cursor));
                 }
                 return;
             }
@@ -1256,8 +1266,14 @@ where
             .recent_promote_sensitive_to(i64::from(id), index(target)));
         wire!(on_recent_cleared, |ctl| ctl.recent_clear());
         wire!(on_recent_unlock_requested, |ctl| ctl.request_unlock());
-        wire!(on_item_action, |ctl, action, i| ctl
-            .main_action(action_of(action), index(i)));
+        wire!(on_item_action, |ctl, action, i| match action_of(action) {
+            // Only the window's question leads here: act on what it named.
+            MainAction::DeleteForever => {
+                ctl.main_confirmed(Confirm::DeleteForever, index(i), false);
+                None
+            }
+            action => ctl.main_action(action, index(i)),
+        });
         wire!(on_move_chosen, |ctl, i| ctl.main_move_to(index(i)));
         wire!(on_paste_as_chosen, |ctl, i| ctl.main_paste_as(index(i)));
         wire!(on_colour_copied, |ctl, row, format| ctl
@@ -1342,10 +1358,21 @@ where
             index(i),
             &crate::paths::documents_folder().unwrap_or_else(std::env::temp_dir)
         ));
+        wire!(on_confirm_asked, |ctl, kind, i| {
+            let about = match kind {
+                1 => Confirm::DeleteList,
+                2 => Confirm::DeleteTag,
+                _ => Confirm::DeleteForever,
+            };
+            ctl.main_confirm_asked(about, index(i));
+        });
         wire!(on_list_delete_confirmed, |ctl, i, items| ctl
-            .main_delete_list_at(index(i), items));
-        wire!(on_tag_delete_confirmed, |ctl, i| ctl
-            .main_delete_tag(index(i)));
+            .main_confirmed(Confirm::DeleteList, index(i), items));
+        wire!(on_tag_delete_confirmed, |ctl, i| ctl.main_confirmed(
+            Confirm::DeleteTag,
+            index(i),
+            false
+        ));
         wire!(on_empty_trash_confirmed, |ctl| ctl.main_empty_trash());
         wire!(on_board_menu_requested, |ctl| ctl.main_board_menu_open());
         wire!(on_board_menu_activated, |ctl, i| ctl
@@ -1820,8 +1847,17 @@ impl MainUi {
                 let Some((window, binding)) = slot.as_ref() else {
                     return Ok(());
                 };
-                // Reading the library again: it may have changed while the window was closed.
-                give_room(window, fit_logical(ANY_SIZE));
+                // Reading the library again: it may have changed while the window was closed. The room is that of the
+                // screen the window is on; before it first exists, of the screen under the pointer.
+                let room = window
+                    .window()
+                    .with_winit_window(crate::native_window::monitor_of)
+                    .flatten()
+                    .map_or_else(
+                        || fit_logical(ANY_SIZE),
+                        |monitor| crate::frame::open_size(ANY_SIZE, &monitor),
+                    );
+                give_room(window, room);
                 window.show()?;
                 binding.redraw();
                 if !placed.replace(true) {
@@ -2163,6 +2199,9 @@ fn render(
         window.set_recent_on(screen.recent_on);
     }
     if differs(&|p| p.recent_rows == screen.recent_rows) {
+        // Delete and Enter act on the cursor's row: it stays on its entry when something lands above it.
+        let cursor = window.get_recent_cursor();
+        let old = crate::binding::ids_of(&window.get_recent_rows());
         window.set_recent_rows(model(screen.recent_rows.iter().map(|r| ui::RecentRow {
             id: i32::try_from(r.id).unwrap_or(i32::MAX),
             preview: r.preview.as_str().into(),
@@ -2171,6 +2210,10 @@ fn render(
             kind: crate::binding::recent_kind(r.kind),
             image: crate::binding::recent_thumb(r.id, r.thumb.as_deref()),
         })));
+        let new = crate::binding::ids_of(&window.get_recent_rows());
+        if let Some(at) = crate::binding::cursor_after(&old, cursor, &new) {
+            window.set_recent_cursor(at);
+        }
     }
     if differs(&|p| p.recent_targets == screen.recent_targets && p.dark == screen.dark) {
         window.set_recent_targets(model(screen.recent_targets.iter().map(|t| {

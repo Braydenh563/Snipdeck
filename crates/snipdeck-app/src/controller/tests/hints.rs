@@ -188,6 +188,18 @@ fn a_hint_left_in_a_closed_main_window_does_not_hold_back_the_panel() {
 }
 
 #[test]
+fn a_board_menu_hint_left_in_a_closed_main_window_does_not_hold_back_the_panel() {
+    let mut w = world_with(Some(outlook()), seen(&[]));
+    w.ctl.set_main_on_screen(true);
+    w.ctl.main_board_menu_open();
+    let _ = w.ctl.main_screen();
+    assert_eq!(w.ctl.hint(HintWindow::Main), Some(Hint::Boards));
+    w.ctl.set_main_on_screen(false);
+    w.ctl.offer_panel_hints(false);
+    assert!(w.ctl.hint(HintWindow::Panel).is_some());
+}
+
+#[test]
 fn the_boards_hint_stays_after_the_board_menu_closes_until_dismissed() {
     let mut w = world_with(Some(outlook()), seen(&[]));
     w.ctl.open_board_menu();

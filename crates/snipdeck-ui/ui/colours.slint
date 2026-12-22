@@ -1933,7 +1933,7 @@ export component ColoursView inherits Rectangle {
             { text: @tr("Save to…"), hidden: root.popup-group == 1 },
             { text: @tr("Remove from recents"), hidden: root.popup-group != 0 },
             { text: @tr("Edit or rename…"), hidden: root.popup-group != 1 },
-            { text: @tr("Delete"), hidden: root.popup-group != 1 },
+            { text: @tr("Move to Trash"), hidden: root.popup-group != 1 },
             { text: @tr("Use as other colour") },
         ];
         init => { self.focus-menu(); }

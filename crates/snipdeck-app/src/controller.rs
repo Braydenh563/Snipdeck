@@ -58,7 +58,9 @@ pub use lock_ctl::{MasterProblem, MasterState};
 pub use main_ctl::boards::{BoardRow, ListContents};
 pub use main_ctl::detail::ViewerView;
 pub use main_ctl::list_manager::ListRow;
-pub use main_ctl::{BoardMenuEntry, FilterChip, MainAction, MainScreen, TagChoice, TagRenameError};
+pub use main_ctl::{
+    BoardMenuEntry, Confirm, FilterChip, MainAction, MainScreen, TagChoice, TagRenameError,
+};
 pub use panel::{
     APP_MENU, AppGroup, AppMenuEntry, FrameMode, HelpTopic, ItemMenuEntry, LIST_MENU, ListMenuEntry,
 };
@@ -364,6 +366,8 @@ pub struct Controller<S, C: Clipboard, K, T> {
     group_name: String,
     /// The Main window's state.
     main: MainModel,
+    /// What the Main window's delete question is about.
+    main_asked: Option<main_ctl::Asked>,
     /// The list or board editor, while one is open.
     editor: Option<main_ctl::EditorSlot>,
     editor_seq: u64,

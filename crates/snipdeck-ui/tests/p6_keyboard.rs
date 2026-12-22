@@ -103,6 +103,26 @@ fn esc_on_the_panel_hint_dismisses_it_and_the_focus_lands_in_the_search() {
 }
 
 #[test]
+fn esc_in_the_search_does_not_dismiss_a_hint_that_replaced_a_focused_one() {
+    let h = panel();
+    h.component.set_hint(0);
+    h.settle();
+    let gone = Rc::new(Cell::new(0));
+    let g = gone.clone();
+    h.component.on_hint_dismissed(move || g.set(g.get() + 1));
+    tab_to(&h, DISMISS);
+    // The surface the hint belonged to leaves, and later another hint comes.
+    h.component.set_hint(-1);
+    h.settle();
+    h.component.invoke_focus_search();
+    h.component.set_hint(1);
+    h.settle();
+    press(h.component.window(), &key(Key::Escape));
+    h.settle();
+    assert_eq!(gone.get(), 0);
+}
+
+#[test]
 fn enter_on_the_panel_hint_close_button_leaves_the_focus_in_the_search() {
     let h = panel();
     h.component.invoke_focus_search();

@@ -45,6 +45,21 @@ pub enum TagRenameError {
     Failed,
 }
 
+/// A question the Main window asks before it deletes something named by a row.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Confirm {
+    DeleteList,
+    DeleteTag,
+    DeleteForever,
+}
+
+/// What the question on screen is about, by id: the rows may change under it.
+pub(super) enum Asked {
+    List(ListId),
+    Tag(TagId),
+    Entries(Vec<crate::main_window::Key>),
+}
+
 /// What the context menu, the bulk bar and the shortcuts of the Main window ask for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MainAction {

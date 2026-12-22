@@ -163,6 +163,15 @@ where
         .into()
 }
 
+/// The tag of the catalogue the windows are showing.
+#[must_use]
+pub fn language_tag<C>(window: &C) -> String
+where
+    for<'a> StarterTexts<'a>: Global<'a, C>,
+{
+    StarterTexts::get(window).get_language_tag().into()
+}
+
 /// What a new library starts with, in the language selected now.
 #[must_use]
 pub fn starter_words<C>(window: &C) -> StarterWords

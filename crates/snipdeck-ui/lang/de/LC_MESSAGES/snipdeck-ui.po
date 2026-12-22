@@ -6388,6 +6388,10 @@ msgstr "“y” für Jahre"
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}, kein exakter Farbname. Nichts kopiert. Klicke auf die Zeile „Name“, um zu {} zu wechseln."
 
+msgctxt "Language tag"
+msgid "en"
+msgstr "de"
+
 msgctxt "Two sentences"
 msgid "{}. {}"
 msgstr "{}. {}"

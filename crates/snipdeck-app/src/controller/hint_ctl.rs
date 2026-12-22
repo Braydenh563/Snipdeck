@@ -129,10 +129,8 @@ where
     /// saw would be marked seen all the same) and the hint it showed goes, so the Panel's can show.
     pub fn set_main_on_screen(&mut self, on: bool) {
         self.main_on_screen = on;
-        if !on && self.hints.showing(HintWindow::Main).is_some() {
-            let _ = self
-                .hints
-                .offer(HintWindow::Main, &[], &self.settings.hints_seen);
+        if !on {
+            self.hints.leave(HintWindow::Main);
         }
     }
 

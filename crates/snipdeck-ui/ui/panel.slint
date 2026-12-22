@@ -688,6 +688,7 @@ export component PanelWindow inherits Window {
         }
         // The keys go back to the Panel: no header rename holds them any more.
         root.header-renaming-row = -1;
+        root.hint-focused = false;
         if (root.search-shown) {
             search.focus();
         } else {
@@ -730,13 +731,20 @@ export component PanelWindow inherits Window {
         }
     }
     // A menu, the shortcut sheet or a viewer is open: it keeps the focus it took.
-    property <bool> overlay-open: root.board-menu-open || root.app-menu-open || root.item-menu-open || root.list-menu-open || root.new-menu-open || root.pinned-menu-open || root.lists-menu-open || root.recent-menu-open || root.shortcuts-open || root.viewer.open
+    property <bool> overlay-open: root.menu-open
         // The Colours tab's drop-downs, its rename field and its popups: taking the focus would close them.
         || (root.colours-open && (ColourState.dropdown-open || ColourState.rename-open || ColourState.popup != 0));
+    property <bool> menu-open: root.board-menu-open || root.app-menu-open || root.item-menu-open || root.list-menu-open || root.new-menu-open || root.pinned-menu-open || root.lists-menu-open || root.recent-menu-open || root.shortcuts-open || root.viewer.open;
     // The focus waits in `parked` (below) between a press on a Panel without the keyboard and the keyboard arriving.
     out property <bool> focus-parked: parked.has-focus;
     // The keyboard is on the hint's close button: Esc is then the hint's.
     property <bool> hint-focused: false;
+    // A bar that leaves while focused says nothing about it.
+    changed hint => {
+        if (root.hint < 0) {
+            root.hint-focused = false;
+        }
+    }
     // The host says: a press is about to land on a Panel that has not the keyboard. The control that held the
     // focus when the window lost the keyboard is still the window's focus item (without the focus), so a click
     // back into the same field, or `focus-typing` choosing the same holder, would change nothing and never ask
@@ -749,7 +757,7 @@ export component PanelWindow inherits Window {
     // The host says: that press has been handled. On the Colours tab any press takes the keyboard: its
     // shortcuts (Ctrl+I, typing a colour) have no field to click into first.
     public function press-settled() {
-        if (root.colours-open && !root.overlay-open) {
+        if (root.colours-open && !root.menu-open) {
             root.keyboard-requested();
         }
     }

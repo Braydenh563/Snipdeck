@@ -122,6 +122,13 @@ impl Hints {
         Some(next)
     }
 
+    /// `window` is closed: its hint goes, a sticky one too, so the other window is not held back.
+    pub fn leave(&mut self, window: HintWindow) {
+        if self.showing(window).is_some() {
+            self.active = None;
+        }
+    }
+
     /// The user dismissed the hint on screen.
     pub fn dismiss(&mut self) {
         self.active = None;

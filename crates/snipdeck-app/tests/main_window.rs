@@ -634,6 +634,9 @@ fn the_trash_view_restores_deletes_for_good_and_empties() {
 
         r.ui.invoke_item_action(ItemAction::Restore, 0);
         assert_eq!((r.ui.get_count_all(), r.ui.get_count_trash()), (7, 3));
+        // The palette's "Delete for good" asks first: nothing is gone yet.
+        r.ui.invoke_command_requested(Command::DeleteForever.id());
+        assert_eq!(r.ui.get_count_trash(), 3);
         r.ui.invoke_item_action(ItemAction::DeleteForever, 0);
         assert_eq!(r.ui.get_count_trash(), 2);
         assert_eq!(r.ui.get_toast_text(), "Deleted for good");
@@ -1685,6 +1688,22 @@ fn the_recent_section_lists_what_was_copied_and_its_buttons_reach_the_controller
             "lists to save to"
         );
 
+        let id_of = |i: usize| rows.row_data(i).unwrap().id;
+        // The cursor stays on its entry when a new copy lands above it (Delete acts on the cursor's entry).
+        r.ui.set_recent_cursor(1);
+        let on = id_of(1);
+        r.ctl
+            .borrow_mut()
+            .on_clipboard_change(&snipdeck_app::recent::ClipboardObservation {
+                text: Some("third copy".to_owned()),
+                source_app: Some("notepad.exe".to_owned()),
+                ..Default::default()
+            });
+        r.binding.redraw();
+        let at = usize::try_from(r.ui.get_recent_cursor()).unwrap();
+        assert_eq!(r.ui.get_recent_rows().row_data(at).unwrap().id, on);
+        r.ui.invoke_recent_deleted(r.ui.get_recent_rows().row_data(0).unwrap().id);
+        let rows = r.ui.get_recent_rows();
         let id_of = |i: usize| rows.row_data(i).unwrap().id;
         r.ui.invoke_recent_copied(id_of(1));
         assert_eq!(r.ctl.borrow().services().clipboard.written.len(), 1);

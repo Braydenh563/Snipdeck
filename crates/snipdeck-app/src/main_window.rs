@@ -741,6 +741,14 @@ impl MainModel {
     where
         S: BoardRepo + ListRepo + ItemRepo + TagRepo + TrashRepo + GroupRepo + TriggerRepo,
     {
+        // The entry under the cursor, found again after the rows are read: Delete and Enter act on the cursor's row,
+        // so it must not move to a neighbour when a use re-sorts the list or something lands above it. A cursor left at
+        // the top with nothing selected stays at the top.
+        let under_cursor = self
+            .keys()
+            .get(self.cursor)
+            .copied()
+            .filter(|k| self.cursor > 0 || self.selected.contains(k));
         // One read for every window: the cache hands out the snapshot the Panel holds (read
         // again only when the library was written).
         let snapshot = self.cache.snapshot(store)?;
@@ -840,7 +848,10 @@ impl MainModel {
         if self.anchor.is_some_and(|a| !keys.contains(&a)) {
             self.anchor = None;
         }
-        self.cursor = self.cursor.min(keys.len().saturating_sub(1));
+        self.cursor = under_cursor
+            .and_then(|k| keys.iter().position(|n| *n == k))
+            .unwrap_or(self.cursor)
+            .min(keys.len().saturating_sub(1));
         self.stale = false;
         Ok(())
     }
@@ -2513,6 +2524,19 @@ mod tests {
         );
         model.select(2, SelectMode::Extend);
         assert_eq!(model.targets(5), [keys[1], keys[2]]);
+    }
+
+    #[test]
+    fn a_reload_keeps_the_cursor_on_the_entry_it_was_on() {
+        let (mut store, mut model) = loaded();
+        let keys = model.keys();
+        model.set_cursor(3);
+        let Key::Item(first) = keys[0] else {
+            panic!("an item")
+        };
+        store.trash(Trashable::Item(first), now()).expect("trash");
+        model.reload(&store).expect("reload");
+        assert_eq!(model.keys()[model.cursor()], keys[3]);
     }
 
     #[test]
