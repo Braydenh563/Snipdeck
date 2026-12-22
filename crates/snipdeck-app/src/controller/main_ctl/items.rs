@@ -368,7 +368,8 @@ where
                 })
             });
         if done.is_ok() {
-            let highlighted = self.main.highlights(items);
+            // One row deleted from under the highlight: the row that moved up takes it. A bulk delete leaves none.
+            let highlighted = items.len() == 1 && self.main.highlights(items);
             let step = self.record_step(Action::Delete, vec![Change::Trash(item_targets(items))]);
             self.show_undo_toast(
                 Toast {
