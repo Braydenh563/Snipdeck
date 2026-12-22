@@ -919,6 +919,74 @@ fn tab_with_a_word_selected_indents_the_line_and_ctrl_z_takes_it_back() {
 }
 
 #[test]
+fn a_tab_after_a_tool_is_undone_to_the_text_the_tool_made() {
+    on_ui_thread(|| {
+        let r = rig();
+        let ed = new_text(&r, "foo");
+        ed.set_kind_index(1);
+        settle();
+        chord(ed.window(), &[Key::Shift], &key(Key::LeftArrow));
+        press(ed.window(), &key(Key::Tab));
+        settle();
+        assert_eq!(ed.get_content(), "    foo");
+        // Two tools that end at the text the Tab left: the next Tab is still a step of its own.
+        for (from, to) in [("foo", "bar"), ("bar", "foo")] {
+            ed.set_find_text(from.into());
+            ed.set_replace_text(to.into());
+            assert!(ed.invoke_replace_all_requested(from.into(), to.into(), 0));
+        }
+        ed.invoke_select_content(4, 7);
+        press(ed.window(), &key(Key::Tab));
+        settle();
+        assert_eq!(ed.get_content(), "        foo");
+        chord(ed.window(), &[Key::Control], "z");
+        settle();
+        assert_eq!(ed.get_content(), "    foo");
+    });
+}
+
+#[test]
+fn typing_between_two_tabs_makes_two_steps_of_them() {
+    on_ui_thread(|| {
+        let r = rig();
+        let ed = new_text(&r, "one");
+        ed.set_kind_index(1);
+        settle();
+        press(ed.window(), &key(Key::Tab));
+        settle();
+        type_text(ed.window(), "x");
+        press(ed.window(), &key(Key::Tab));
+        settle();
+        assert_eq!(ed.get_content(), "one    x    ");
+        chord(ed.window(), &[Key::Control], "z");
+        settle();
+        assert_eq!(ed.get_content(), "one    x");
+    });
+}
+
+#[test]
+fn escape_in_the_replace_field_gives_the_keyboard_back_to_the_text() {
+    on_ui_thread(|| {
+        let r = rig();
+        let ed = new_text(&r, "one two");
+        chord(ed.window(), &[Key::Control], "f");
+        settle();
+        ed.set_replace_open(true);
+        settle();
+        click(
+            ed.window(),
+            &find(&ed, "Replace with", AccessibleRole::TextInput),
+        );
+        press(ed.window(), &key(Key::Escape));
+        settle();
+        assert!(!ed.get_find_open());
+        assert!(!ed.get_discard_open());
+        type_text(ed.window(), "x");
+        assert!(ed.get_content().contains('x'));
+    });
+}
+
+#[test]
 fn escape_in_the_text_closes_the_find_bar_before_it_leaves_the_editor() {
     on_ui_thread(|| {
         // In Code the first Esc only frees the Tab key.

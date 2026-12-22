@@ -585,7 +585,7 @@ pub fn template_source<S: ItemRepo + BlobStore>(
         // The first line of a sensitive body is never put on the screen.
         String::new()
     } else {
-        text.lines().next().unwrap_or_default().to_owned()
+        crate::panel::untitled_name(item.kind, text.lines().next().unwrap_or_default())
     };
     Ok(Some((title, text)))
 }
@@ -1796,6 +1796,14 @@ mod tests {
             .expect("a template");
         assert_eq!(title, "t");
         assert_eq!(text, "Hi {field:Name}");
+        // An untitled one is named by its text, without the placeholder syntax.
+        let mut item = w.store.item(id).expect("item");
+        item.title.clear();
+        w.store.update_item(&item, None).expect("update");
+        let (title, _) = template_source(&w.store, id)
+            .expect("source")
+            .expect("a template");
+        assert_eq!(title, "Hi …");
     }
 
     #[test]

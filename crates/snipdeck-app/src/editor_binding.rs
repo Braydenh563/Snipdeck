@@ -778,10 +778,9 @@ fn wire_text_tools(w: &ui::ItemEditor) {
     wire_indent(w, Rc::clone(&backup));
     let weak = w.as_weak();
     w.on_undo_requested(move || {
-        if let (Some(w), Some((parts, at, selected))) = (weak.upgrade(), backup.borrow_mut().take())
-        {
-            set_parts(&w, &parts, at);
-            if let Some((anchor, caret)) = selected {
+        if let (Some(w), Some(before)) = (weak.upgrade(), backup.borrow_mut().take()) {
+            set_parts(&w, &before.parts, before.at);
+            if let Some((anchor, caret)) = before.selected {
                 w.invoke_select_content(anchor, caret);
             }
         }
@@ -836,9 +835,17 @@ fn wire_ask(w: &ui::ItemEditor, backup: &Backup) {
     });
 }
 
-/// The text before the last tool, chip or run of Tabs: its parts, the one shown and, for a chip or a Tab, the
-/// selection (anchor and caret) it was pressed over.
-type Backup = Rc<RefCell<Option<(Vec<String>, usize, Option<(i32, i32)>)>>>;
+/// The text before the last tool, chip or run of Tabs.
+struct Before {
+    parts: Vec<String>,
+    /// The part that was shown.
+    at: usize,
+    /// For a chip or a Tab, the selection (anchor and caret) it was pressed over.
+    selected: Option<(i32, i32)>,
+    /// For a run of Tabs, the text it left in the field: a Tab pressed there goes on with the run.
+    tabbed: Option<String>,
+}
+type Backup = Rc<RefCell<Option<Before>>>;
 
 /// The parts of the whole text as the field has them now (the part shown merged back, cut again if a paste grew it),
 /// and the one shown.
@@ -867,14 +874,18 @@ fn apply_tool(
     };
     let shown = at.min(after.len().saturating_sub(1));
     set_parts(w, &after, shown);
-    *backup.borrow_mut() = Some((before, at, None));
+    *backup.borrow_mut() = Some(Before {
+        parts: before,
+        at,
+        selected: None,
+        tabbed: None,
+    });
     true
 }
 
 /// Tab and Shift+Tab in Code and Template text. The field's own undo does not know about text set from here, so the
 /// text before is kept for Undo. A run of Tabs is one step: Undo brings back the text before the first of them.
 fn wire_indent(w: &ui::ItemEditor, backup: Backup) {
-    let last: RefCell<Option<String>> = RefCell::new(None);
     let weak = w.as_weak();
     w.on_indent_requested(move |text, anchor, caret, outdent| {
         let Some(w) = weak.upgrade() else {
@@ -883,18 +894,30 @@ fn wire_indent(w: &ui::ItemEditor, backup: Backup) {
         let (after, new_anchor, new_caret) =
             item_editor::indent_selection(text.as_str(), index(anchor), index(caret), outdent);
         if after != text.as_str() {
-            let goes_on = w.get_has_backup() && last.borrow().as_deref() == Some(text.as_str());
+            let mut kept = backup.borrow_mut();
+            let goes_on = w.get_has_backup()
+                && kept
+                    .as_ref()
+                    .is_some_and(|b| b.tabbed.as_deref() == Some(text.as_str()));
             if !goes_on {
                 let (parts, at) = current_parts(&w);
                 // Offsets of a part that was just cut again would point at other words.
                 let selected = (parts[at] == text.as_str()).then_some((anchor, caret));
-                *backup.borrow_mut() = Some((parts, at, selected));
+                *kept = Some(Before {
+                    parts,
+                    at,
+                    selected,
+                    tabbed: None,
+                });
                 w.invoke_chip_ran();
             }
-            *last.borrow_mut() = Some(after.clone());
+            if let Some(b) = kept.as_mut() {
+                b.tabbed = Some(after.clone());
+            }
+            drop(kept);
             w.set_content(after.into());
         }
-        w.invoke_place_selection(to_i32(new_anchor), to_i32(new_caret));
+        w.invoke_select_content(to_i32(new_anchor), to_i32(new_caret));
     });
 }
 
@@ -925,7 +948,12 @@ fn wire_placeholder_chips(w: &ui::ItemEditor, backup: Backup) {
             &elsewhere,
         );
         if text != shown.as_str() {
-            *backup.borrow_mut() = Some((parts.clone(), at, selected));
+            *backup.borrow_mut() = Some(Before {
+                parts: parts.clone(),
+                at,
+                selected,
+                tabbed: None,
+            });
             w.invoke_chip_ran();
             w.set_content(text.into());
         }
