@@ -165,3 +165,41 @@ fn items_that_make_no_template_say_why_and_open_nothing() {
         Some(ToastMessage::NoTemplate(NoTemplate::TooLong))
     );
 }
+
+#[test]
+fn with_an_item_open_in_the_editor_it_says_so_and_leaves_that_item_alone() {
+    let (mut w, rows) = with(&[(ItemKind::Text, ANA, false), (ItemKind::Text, BEN, false)]);
+    w.ctl.open_new_item(Origin::Main);
+    let before = w.ctl.item_editor_view().expect("editor").fields;
+    make(&mut w, &rows);
+    assert_eq!(w.ctl.item_editor_view().expect("editor").fields, before);
+    assert_eq!(
+        toast(&w),
+        Some(ToastMessage::NoTemplate(NoTemplate::EditorOpen))
+    );
+}
+
+#[test]
+fn when_the_key_cannot_be_had_it_says_so_and_opens_nothing() {
+    let (mut w, rows) = with(&[(ItemKind::Text, ANA, false), (ItemKind::Text, BEN, true)]);
+    // Another machine's key cannot open this library, and no password is typed.
+    w.ctl.set_key_provider(Box::new(
+        snipdeck_store::crypto::MemoryKeyProvider::new().expect("provider"),
+    ));
+    w.ctl.store.lock_key_ring();
+    make(&mut w, &rows);
+    assert!(!w.ctl.item_editor_open());
+    assert_eq!(toast(&w), Some(ToastMessage::KeyUnavailable));
+}
+
+#[test]
+fn the_palette_offers_it_for_several_items_and_undo_has_nothing_to_take_back() {
+    let (mut w, rows) = with(&[(ItemKind::Text, ANA, false), (ItemKind::Text, BEN, false)]);
+    w.ctl.main_select(rows[0], SelectMode::Replace);
+    w.ctl.main_select(rows[1], SelectMode::Toggle);
+    w.ctl
+        .run_command(crate::commands::Command::MakeTemplate, rows[1]);
+    let fields = w.ctl.item_editor_view().expect("the editor is open").fields;
+    assert_eq!(fields.kind, ItemKind::Template);
+    assert_eq!(w.ctl.history_view().undo, None);
+}

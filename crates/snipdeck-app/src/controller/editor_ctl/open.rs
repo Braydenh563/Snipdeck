@@ -273,7 +273,7 @@ where
     }
 
     /// Brings an open editor to the front. True when there was one.
-    pub(super) fn raise_item_editor(&mut self) -> bool {
+    pub(in crate::controller) fn raise_item_editor(&mut self) -> bool {
         match self.item_editor.as_mut() {
             Some(slot) => {
                 slot.raise += 1;

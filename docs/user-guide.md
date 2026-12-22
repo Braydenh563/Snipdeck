@@ -273,7 +273,7 @@ the right of the sidebar header (or `Ctrl+B`) folds the sidebar to a narrow rail
   few replies you sent about an order, right-click and choose **Make a template from these…**. Snipdeck keeps
   the words they share and turns what differs into blanks: a name, an order number, a date to pick, a choice, or a
   tick box for a line only some of them have. The template opens in the editor. Check it, rename a blank if you
-  like, and save. The items you selected stay as they are. Items that are too different, or that hold no plain
+  like, and save. Spaces and empty lines follow the first item. The items you selected stay as they are. Items that are too different, or that hold no plain
   text (pictures, files, templates), are refused with the reason.
 - **Export a list as text.** Right-click a list in the sidebar and choose **Export as text**. Snipdeck writes
   a `.txt` file in your Documents folder, such as `Code-20261019.txt`, and a message gives its name. The file

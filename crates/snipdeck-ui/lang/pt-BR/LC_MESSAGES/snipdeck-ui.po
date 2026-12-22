@@ -348,6 +348,9 @@ msgstr "Uma resposta novamente, com uma transformação"
 msgid "An item is open in the editor, so the pasted text was not added. Close it, then paste again."
 msgstr "Há um trecho aberto no editor, então o texto colado não foi adicionado. Feche-o e cole novamente."
 
+msgid "An item is open in the editor. Close it, then make the template again."
+msgstr "Há um trecho aberto no editor. Feche-o e crie o modelo novamente."
+
 msgid "Analogous"
 msgstr "Análogas"
 

@@ -2,7 +2,7 @@
 
 use crate::history::{Action, Change, Membership, Record};
 use snipdeck_core::template::{
-    learn::{Refusal, Words, learn},
+    learn::{MAX_BYTES, Refusal, Words, learn},
     transform::Transform,
 };
 use snipdeck_core::{Item, ItemId, ItemKind, ListId, Name, Placement, Tag};
@@ -232,8 +232,13 @@ where
     /// read and named before anything is saved, and the items stay as they are. From a sensitive
     /// item it comes out sensitive.
     fn make_template(&mut self, items: &[ItemId]) {
+        let refuse = |why| neutral_toast(ToastMessage::NoTemplate(why));
+        if self.raise_item_editor() {
+            self.show_toast(refuse(NoTemplate::EditorOpen));
+            return;
+        }
         let made = match self.texts_of(items) {
-            Ok(Some((texts, sensitive, list))) => {
+            Ok((texts, sensitive, list)) => {
                 let texts: Vec<&str> = texts.iter().map(String::as_str).collect();
                 let words = Words {
                     name: &self.starter.blank_name,
@@ -243,55 +248,66 @@ where
                 let locale = crate::usecase::template_locale(&self.settings.language);
                 learn(&texts, &words, locale)
                     .map(|learned| (learned.text, sensitive, list))
-                    .map_err(|why| match why {
-                        Refusal::TooFew => NoTemplate::NotText,
-                        Refusal::Same => NoTemplate::Same,
-                        Refusal::TooDifferent => NoTemplate::TooDifferent,
-                        Refusal::TooLong => NoTemplate::TooLong,
+                    .map_err(|why| {
+                        refuse(match why {
+                            Refusal::TooFew => NoTemplate::NotText,
+                            Refusal::Same => NoTemplate::Same,
+                            Refusal::TooDifferent => NoTemplate::TooDifferent,
+                            Refusal::TooLong => NoTemplate::TooLong,
+                        })
                     })
             }
-            Ok(None) => Err(NoTemplate::NotText),
-            Err(e) => {
-                self.show_toast(open_failed(&e));
-                return;
-            }
+            Err(toast) => Err(toast),
         };
         match made {
             Ok((text, sensitive, list)) => {
                 self.open_learned_template(list, &text, sensitive);
             }
-            Err(why) => self.show_toast(neutral_toast(ToastMessage::NoTemplate(why))),
+            Err(toast) => self.show_toast(toast),
         }
     }
 
-    /// The texts of `items`, whether one of them is sensitive, and the list of the first; `None`
-    /// when one holds no plain text.
-    fn texts_of(
-        &mut self,
-        items: &[ItemId],
-    ) -> snipdeck_store::Result<Option<(Vec<String>, bool, ListId)>> {
-        let mut texts = Vec::with_capacity(items.len());
+    /// The texts of `items`, whether one of them is sensitive, and the list of the first; else the
+    /// toast that says why they cannot be read together.
+    fn texts_of(&mut self, items: &[ItemId]) -> Result<(Vec<String>, bool, ListId), Toast> {
+        let refuse = |why| neutral_toast(ToastMessage::NoTemplate(why));
         let mut sensitive = false;
         let mut list = None;
         for id in items {
-            let item = self.store.item(*id)?;
+            let item = self.store.item(*id).map_err(|e| open_failed(&e))?;
             if !matches!(item.kind, ItemKind::Text | ItemKind::Code | ItemKind::Link) {
-                return Ok(None);
+                return Err(refuse(NoTemplate::NotText));
             }
-            if item.sensitive {
-                // Reading decrypts the text: the key first.
-                self.ensure_key(false)?;
-                self.note_activity();
-                sensitive = true;
-            }
+            sensitive |= item.sensitive;
             list.get_or_insert(item.list_id);
-            match crate::usecase::item_text(&self.store, *id) {
-                Ok(Some(text)) if !text.trim().is_empty() => texts.push(text),
-                Err(crate::usecase::UseError::Store(e)) => return Err(e),
-                _ => return Ok(None),
-            }
         }
-        Ok(list.map(|list| (texts, sensitive, list)))
+        let list = list.ok_or_else(|| refuse(NoTemplate::NotText))?;
+        if sensitive {
+            // Reading decrypts the text: the key first.
+            self.ensure_key(false).map_err(|e| open_failed(&e))?;
+            self.note_activity();
+        }
+        let mut texts = Vec::with_capacity(items.len());
+        let mut bytes = 0;
+        for id in items {
+            let text = match crate::usecase::item_text(&self.store, *id) {
+                Ok(Some(text)) if !text.trim().is_empty() => text,
+                Ok(_) => return Err(refuse(NoTemplate::NotText)),
+                Err(crate::usecase::UseError::Store(e)) => return Err(open_failed(&e)),
+                Err(_) => {
+                    return Err(Toast {
+                        kind: ToastKind::Danger,
+                        message: ToastMessage::NotOpened,
+                    });
+                }
+            };
+            bytes += text.len();
+            if bytes > MAX_BYTES {
+                return Err(refuse(NoTemplate::TooLong));
+            }
+            texts.push(text);
+        }
+        Ok((texts, sensitive, list))
     }
 
     pub(in super::super) fn trash_items(&mut self, items: &[ItemId]) {

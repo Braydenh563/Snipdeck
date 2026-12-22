@@ -347,6 +347,9 @@ msgstr "入力した値をもう一度（変換付き）"
 msgid "An item is open in the editor, so the pasted text was not added. Close it, then paste again."
 msgstr "エディターでスニペットを開いているため、貼り付けたテキストは追加されませんでした。閉じてからもう一度貼り付けてください。"
 
+msgid "An item is open in the editor. Close it, then make the template again."
+msgstr "エディターでスニペットが開いています。閉じてから、もう一度テンプレートを作成してください。"
+
 msgid "Analogous"
 msgstr "類似色"
 

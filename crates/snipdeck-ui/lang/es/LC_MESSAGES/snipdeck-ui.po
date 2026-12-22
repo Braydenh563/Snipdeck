@@ -348,6 +348,9 @@ msgstr "Una respuesta otra vez, con una transformación"
 msgid "An item is open in the editor, so the pasted text was not added. Close it, then paste again."
 msgstr "Hay un fragmento abierto en el editor, así que el texto pegado no se añadió. Ciérralo y vuelve a pegar."
 
+msgid "An item is open in the editor. Close it, then make the template again."
+msgstr "Hay un fragmento abierto en el editor. Ciérralo y vuelve a crear la plantilla."
+
 msgid "Analogous"
 msgstr "Análogos"
 

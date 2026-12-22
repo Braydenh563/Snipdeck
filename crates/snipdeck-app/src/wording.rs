@@ -590,6 +590,7 @@ where
             NoTemplate::Same => 1,
             NoTemplate::TooDifferent => 2,
             NoTemplate::TooLong => 3,
+            NoTemplate::EditorOpen => 4,
         }),
         ToastMessage::ListAdded => t.invoke_list_added(),
         ToastMessage::ListSaved => t.invoke_list_saved(),

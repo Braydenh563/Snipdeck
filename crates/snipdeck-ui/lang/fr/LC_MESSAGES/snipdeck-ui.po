@@ -348,6 +348,9 @@ msgstr "Une réponse reprise, avec une transformation"
 msgid "An item is open in the editor, so the pasted text was not added. Close it, then paste again."
 msgstr "Un extrait est ouvert dans l’éditeur, donc le texte collé n’a pas été ajouté. Fermez-le, puis collez à nouveau."
 
+msgid "An item is open in the editor. Close it, then make the template again."
+msgstr "Un extrait est ouvert dans l’éditeur. Fermez-le, puis créez de nouveau le modèle."
+
 msgid "Analogous"
 msgstr "Analogues"
 

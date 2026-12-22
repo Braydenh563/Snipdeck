@@ -438,6 +438,7 @@ fn samples() -> Vec<ToastMessage> {
         M::NoTemplate(NoTemplate::Same),
         M::NoTemplate(NoTemplate::TooDifferent),
         M::NoTemplate(NoTemplate::TooLong),
+        M::NoTemplate(NoTemplate::EditorOpen),
         M::ListAdded,
         M::ListSaved,
         M::BoardSaved,

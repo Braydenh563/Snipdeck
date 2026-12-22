@@ -347,6 +347,9 @@ msgstr "再次使用某个答案，并进行转换"
 msgid "An item is open in the editor, so the pasted text was not added. Close it, then paste again."
 msgstr "编辑器中已打开一个片段，所以粘贴的文本没有添加。请先关闭它，再重新粘贴。"
 
+msgid "An item is open in the editor. Close it, then make the template again."
+msgstr "编辑器中已打开一个片段。请先关闭它，再重新创建模板。"
+
 msgid "Analogous"
 msgstr "邻近色"
 

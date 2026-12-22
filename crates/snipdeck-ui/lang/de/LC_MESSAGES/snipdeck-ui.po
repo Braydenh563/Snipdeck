@@ -348,6 +348,9 @@ msgstr "Eine Antwort noch einmal, mit einer Umwandlung"
 msgid "An item is open in the editor, so the pasted text was not added. Close it, then paste again."
 msgstr "Im Editor ist ein Textbaustein geöffnet, daher wurde der eingefügte Text nicht hinzugefügt. Schließe ihn und füge erneut ein."
 
+msgid "An item is open in the editor. Close it, then make the template again."
+msgstr "Im Editor ist ein Textbaustein geöffnet. Schließe ihn und erstelle die Vorlage dann noch einmal."
+
 msgid "Analogous"
 msgstr "Analog"
 

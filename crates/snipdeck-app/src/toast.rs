@@ -47,6 +47,8 @@ pub enum NoTemplate {
     TooDifferent,
     /// Too much text to compare.
     TooLong,
+    /// The editor holds another item, so the template has nowhere to open.
+    EditorOpen,
 }
 
 /// The message, before translation.
