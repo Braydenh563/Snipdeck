@@ -93,6 +93,15 @@ pub fn press(window: &Window, key: &str) {
     window.dispatch_event(WindowEvent::KeyReleased { text: key.into() });
 }
 
+/// Holds `key` down: the first press, then the two auto-repeats the keyboard sends, then the release.
+pub fn hold(window: &Window, key: &str) {
+    window.dispatch_event(WindowEvent::KeyPressed { text: key.into() });
+    for _ in 0..2 {
+        window.dispatch_event(WindowEvent::KeyPressRepeated { text: key.into() });
+    }
+    window.dispatch_event(WindowEvent::KeyReleased { text: key.into() });
+}
+
 /// Holds the `modifiers`, presses `key`, then releases everything (a shortcut such as Ctrl+Alt+K).
 pub fn chord(window: &Window, modifiers: &[Key], key: &str) {
     for m in modifiers {

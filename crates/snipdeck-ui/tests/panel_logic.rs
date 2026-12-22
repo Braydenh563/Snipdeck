@@ -28,7 +28,7 @@ use snipdeck_ui::{
 
 #[path = "support/mod.rs"]
 mod support;
-use support::{chord, key, on_ui_thread, press, type_text};
+use support::{chord, hold, key, on_ui_thread, press, type_text};
 
 #[path = "support/panel_fixture.rs"]
 mod fixture;
@@ -4063,6 +4063,55 @@ ui_tests! {
         press(ui.window(), &key(Key::F2));
         press(ui.window(), &key(Key::Delete));
         assert_eq!(take(&log), Vec::<String>::new(), "no rows, nothing to edit");
+    }
+
+    /// Audit 6 row 80: holding Delete to clear a search must not go on to delete items, in any of the
+    /// Panel's three delete paths.
+    fn holding_delete_to_clear_the_search_never_goes_on_to_delete_rows() {
+        for (delete_mode, marked, asked) in
+            [(false, 0, "delete:0"), (true, 0, "row-delete:0"), (false, 2, "bulk-delete")]
+        {
+            let (ui, log) = start();
+            ui.set_delete_mode(delete_mode);
+            ui.set_marked_count(marked);
+            settle();
+            type_text(ui.window(), "t");
+            press(ui.window(), &key(Key::Home));
+            take(&log);
+            hold(ui.window(), &key(Key::Delete));
+            let deleted: Vec<_> =
+                take(&log).into_iter().filter(|l| l.contains("delete:")  || l == "bulk-delete").collect();
+            assert_eq!(deleted, Vec::<String>::new(), "a repeated press starts no delete ({asked})");
+
+            hold(ui.window(), &key(Key::Delete));
+            let deleted: Vec<_> =
+                take(&log).into_iter().filter(|l| l.contains("delete:")  || l == "bulk-delete").collect();
+            assert_eq!(deleted, [asked], "held on an empty search: once");
+        }
+    }
+
+    /// Audit 6 row 80: a Recent delete is permanent.
+    fn holding_delete_in_recent_removes_one_entry() {
+        let (ui, log) = start();
+        let removed = log.clone();
+        ui.on_recent_deleted(move |i| removed.borrow_mut().push(format!("rdel:{i}")));
+        ui.set_recent_available(true);
+        ui.set_recent_on(true);
+        let entry = |id: i32| RecentRow {
+            id,
+            preview: "one".into(),
+            app: "".into(),
+            age_minutes: 1,
+            kind: snipdeck_ui::ItemKind::Text,
+            image: slint::Image::default(),
+        };
+        ui.set_recent_rows(ModelRc::new(VecModel::from(vec![entry(1), entry(2)])));
+        press_at(&ui, centre(&find(&ui, "Recent", AccessibleRole::Tab)));
+        settle();
+        take(&log);
+        hold(ui.window(), &key(Key::Delete));
+        let removed: Vec<_> = take(&log).into_iter().filter(|l| l.starts_with("rdel")).collect();
+        assert_eq!(removed, ["rdel:1"]);
     }
 
     fn a_double_click_on_a_row_never_asks_to_edit_it() {

@@ -196,6 +196,50 @@ fn after_remove_all_the_keyboard_is_on_the_format_rows() {
     assert_eq!(used.get(), 0, "Enter reached the first format row");
 }
 
+/// Audit 6 row 80: a held Delete on a swatch removes one colour, not one per repeat.
+#[test]
+fn holding_delete_on_a_swatch_removes_one_colour() {
+    let h = open();
+    let state = h.component.global::<ColourState<'_>>();
+    state.set_saved(swatches(3));
+    state.set_saved_count(3);
+    let removed = Rc::new(Cell::new(0));
+    let r = Rc::clone(&removed);
+    state.on_swatch_removed(move |_, _| r.set(r.get() + 1));
+    let _ = h.render_settled();
+    // A click on the second swatch puts the keyboard on the saved strip.
+    let chip = ElementQuery::from_root(&h.component)
+        .match_predicate(|e| e.accessible_label().as_deref() == Some("#1450c8"))
+        .find_first()
+        .expect("the second saved swatch");
+    let (at, size) = (chip.absolute_position(), chip.size());
+    let position = slint::LogicalPosition::new(at.x + size.width / 2.0, at.y + size.height / 2.0);
+    for event in [
+        WindowEvent::PointerMoved { position },
+        WindowEvent::PointerPressed {
+            position,
+            button: slint::platform::PointerEventButton::Left,
+        },
+        WindowEvent::PointerReleased {
+            position,
+            button: slint::platform::PointerEventButton::Left,
+        },
+    ] {
+        h.component.window().dispatch_event(event);
+    }
+    h.settle();
+    let delete: slint::SharedString = char::from(slint::platform::Key::Delete).to_string().into();
+    for event in [
+        WindowEvent::KeyPressed { text: delete.clone() },
+        WindowEvent::KeyPressRepeated { text: delete.clone() },
+        WindowEvent::KeyPressRepeated { text: delete.clone() },
+        WindowEvent::KeyReleased { text: delete.clone() },
+    ] {
+        h.component.window().dispatch_event(event);
+    }
+    assert_eq!(removed.get(), 1);
+}
+
 /// A Remove all that moved nothing (a failed move) leaves the button and the keyboard where they were.
 #[test]
 fn a_remove_all_that_changes_nothing_keeps_the_keyboard_off_the_format_rows() {
