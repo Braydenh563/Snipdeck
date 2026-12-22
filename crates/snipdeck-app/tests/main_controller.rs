@@ -3629,3 +3629,50 @@ fn delete_for_good_takes_the_entry_the_question_named_when_the_trash_changes_und
         "the entry asked about is the one gone"
     );
 }
+
+#[test]
+fn a_list_question_deletes_the_list_it_named_when_the_sidebar_changes_under_it() {
+    let mut ctl = seeded();
+    let asked = ctl.main_screen().lists[0].name.clone();
+    ctl.main_confirm_asked(Confirm::DeleteList, 0);
+    // Row 0 is another list by the time the question is answered.
+    ctl.main_reorder_list(0, 1);
+    assert_ne!(ctl.main_screen().lists[0].name, asked);
+    ctl.main_confirmed(Confirm::DeleteList, 0, false);
+    let left: Vec<String> = ctl
+        .main_screen()
+        .lists
+        .iter()
+        .map(|l| l.name.clone())
+        .collect();
+    assert_eq!(left.len(), 2);
+    assert!(!left.contains(&asked), "{left:?}");
+}
+
+#[test]
+fn a_tag_question_deletes_the_tag_it_named_when_the_tags_change_under_it() {
+    let mut ctl = seeded();
+    ctl.main_new_tag("billing").expect("a tag");
+    ctl.main_new_tag("meeting").expect("a tag");
+    let asked = ctl.main_screen().tags[0].name.clone();
+    let before = ctl.main_screen().tags.len();
+    ctl.main_confirm_asked(Confirm::DeleteTag, 0);
+    ctl.main_new_tag("aaa").expect("a new tag");
+    assert_eq!(
+        ctl.main_screen().tags[0].name,
+        "aaa",
+        "row 0 is the new one"
+    );
+    ctl.main_confirmed(Confirm::DeleteTag, 0, false);
+    let left: Vec<String> = ctl
+        .main_screen()
+        .tags
+        .iter()
+        .map(|t| t.name.clone())
+        .collect();
+    assert_eq!(left.len(), before);
+    assert!(
+        left.contains(&"aaa".to_owned()) && !left.contains(&asked),
+        "{left:?}"
+    );
+}

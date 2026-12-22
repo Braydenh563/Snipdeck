@@ -268,3 +268,33 @@ fn the_recent_question_is_on_screen_with_room_for_its_focus_ring() {
     }
     assert!(problems.is_empty(), "{problems:?}");
 }
+
+/// A 1080p laptop at 150 % has a work area of 1280 by 672 px: at 225 % text the window is cut to that, and the
+/// question on the first step is still on screen without scrolling.
+#[test]
+fn the_recent_question_is_on_screen_in_a_laptops_height_at_225_percent() {
+    let probe = window((560, 540), 2.25, 0);
+    let want = probe.component.get_wanted_width().ceil() as u32;
+    drop(probe);
+    let size = (want.min(1280), 672);
+    let h = window(size, 2.25, 0);
+    let find = |id: &str| {
+        ElementQuery::from_root(&h.component)
+            .match_id(id)
+            .find_first()
+            .unwrap_or_else(|| panic!("{id}"))
+    };
+    let view = find("OnboardingWindow::steps-scroll");
+    let question = find("OnboardingWindow::keep-recent");
+    let (top, bottom) = (
+        view.absolute_position().y,
+        view.absolute_position().y + view.size().height,
+    );
+    let (q, qs) = (question.absolute_position(), question.size());
+    assert!(
+        q.y >= top && q.y + qs.height + 4.0 <= bottom,
+        "at {size:?}: the question is at {}..{}, the view at {top}..{bottom}",
+        q.y,
+        q.y + qs.height
+    );
+}
