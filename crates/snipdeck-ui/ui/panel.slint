@@ -568,6 +568,12 @@ export component PanelWindow inherits Window {
     callback quick-add-full(string, string, int, bool);
     // Goes up when the host did not take what the quick box sent (see QuickAdd.keep-ticks).
     in-out property <int> quick-keep-ticks: 0;
+    // What the quick box holds (see QuickAdd.text): the lock takes it when Sensitive is on.
+    in-out property <string> quick-text;
+    in-out property <string> quick-title;
+    in-out property <bool> quick-kind-touched: false;
+    in-out property <int> quick-chosen-kind: 0;
+    in-out property <bool> quick-sensitive: false;
     callback pinned-used(int);
     callback pinned-copied(int);
     callback pinned-context-menu-requested(int, length, length);
@@ -3003,6 +3009,11 @@ export component PanelWindow inherits Window {
                         release-on-blur: true;
                         open-request: root.quick-add-request;
                         keep-ticks: root.quick-keep-ticks;
+                        text <=> root.quick-text;
+                        title <=> root.quick-title;
+                        kind-touched <=> root.quick-kind-touched;
+                        chosen-kind <=> root.quick-chosen-kind;
+                        sensitive <=> root.quick-sensitive;
                         detect-kind(t) => { root.detect-kind(t) }
                         is-multi-line(t) => { root.is-multi-line(t) }
                         create(t, n, k, s) => { root.quick-add-requested(t, n, k, s); }

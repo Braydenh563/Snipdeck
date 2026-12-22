@@ -276,6 +276,7 @@ where
         self.lock.prompt = Prompt::Open {
             panel_returns: false,
             wanted: None,
+            quitting: false,
         };
         // The user is about to type: the idle lock (which closes this prompt) starts over.
         self.note_activity();

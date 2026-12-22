@@ -45,6 +45,7 @@ mod console;
 mod dock;
 mod explorer_save;
 mod group_nesting;
+mod held_text;
 mod hints;
 mod item_menu_parity;
 mod last_answers;

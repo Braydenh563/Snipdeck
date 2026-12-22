@@ -1577,6 +1577,35 @@ where
                 }
             });
         }
+        {
+            // Read and emptied by the lock, which holds the controller: only the window is touched.
+            let weak = window.as_weak();
+            core.controller.borrow_mut().set_quick_box(
+                Origin::Main,
+                Rc::new(move || {
+                    let w = weak.upgrade()?;
+                    let (text, title) = (w.get_quick_text(), w.get_quick_title());
+                    let blank = text.trim().is_empty() && title.trim().is_empty();
+                    if blank || !w.get_quick_sensitive() {
+                        return None;
+                    }
+                    let kind = if w.get_quick_kind_touched() {
+                        w.get_quick_chosen_kind()
+                    } else {
+                        crate::binding::detect_kind_index(&text)
+                    };
+                    w.set_quick_text(slint::SharedString::new());
+                    w.set_quick_title(slint::SharedString::new());
+                    w.set_quick_kind_touched(false);
+                    // Sensitive stays on: whoever types on is still typing a secret.
+                    Some(crate::controller::QuickText {
+                        text: text.to_string(),
+                        title: title.to_string(),
+                        kind: crate::binding::kind_of_index(kind),
+                    })
+                }),
+            );
+        }
         window.on_detect_kind(|text| crate::binding::detect_kind_index(text.as_str()));
         window.on_is_multi_line(|text| text.contains('\n'));
         wire!(on_add_from_clipboard, |ctl| ctl.quick_capture_main());

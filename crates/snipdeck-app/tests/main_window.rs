@@ -1985,6 +1985,37 @@ fn a_drop_on_the_first_card_of_a_group_lands_on_the_side_of_the_pointer() {
     });
 }
 
+/// Blind round 7, R1, with the tester's steps: EEE dragged up onto CCC, the first card of Two, goes
+/// into Two, and onto the upper half of Two's header between the two groups; never to the end of
+/// One, where a folded One would hide it.
+#[test]
+fn a_card_dragged_up_to_a_group_never_lands_in_the_group_above() {
+    on_ui_thread(|| {
+        for folded in [false, true] {
+            for (onto, down, below, depth) in [
+                ("CCC", -0.25, 1, 1),
+                ("CCC", 0.25, 2, 1),
+                ("Two", -0.25, -1, 0),
+            ] {
+                let r = rig_with_two_groups();
+                if folded {
+                    r.ui.invoke_group_toggled(0);
+                    slint::platform::update_timers_and_animations();
+                }
+                let (card, to) = (element_titled(&r.ui, "EEE"), element_titled(&r.ui, onto));
+                drag_onto(&r, &card, &to, down);
+                let row = r.ui.get_rows().row_data(ix(r.row("EEE"))).unwrap();
+                assert_eq!(
+                    (r.row("EEE") - r.row("Two"), row.depth),
+                    (below, depth),
+                    "folded {folded}, onto {onto} {down}: {:?}",
+                    r.titles()
+                );
+            }
+        }
+    });
+}
+
 /// Moves the pointer over every card, as a hand on its way to one does.
 fn hover_all(r: &Rig) {
     let rows = r.ui.get_rows();
@@ -2384,5 +2415,135 @@ fn a_one_character_cjk_search_waits_for_the_next_key_and_any_act_runs_it_first()
         i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(130));
         slint::platform::update_timers_and_animations();
         assert_eq!(r.ctl.borrow_mut().main_screen().query, "月");
+    });
+}
+
+// ---- Sensitive text in the quick-add box and the lock ---------------------------------------------
+
+/// Whether an element of the window shows or reads out `text`.
+fn readable(r: &Rig, text: &str) -> bool {
+    ElementQuery::from_root(&r.ui).find_all().iter().any(|e| {
+        [
+            e.accessible_label(),
+            e.accessible_value(),
+            e.accessible_description(),
+        ]
+        .into_iter()
+        .flatten()
+        .any(|said| said.contains(text))
+    })
+}
+
+/// Opens the quick-add box, types `text` in it and sets Sensitive with the mouse.
+fn type_in_the_quick_box(r: &Rig, text: &str, sensitive: bool) {
+    r.ui.set_quick_add_request(r.ui.get_quick_add_request() + 1);
+    slint::platform::update_timers_and_animations();
+    type_text(r.window(), text);
+    if sensitive {
+        let toggle = ElementHandle::find_by_accessible_label(&r.ui, "Sensitive")
+            .find(|e| e.accessible_role() == Some(AccessibleRole::Switch))
+            .expect("the Sensitive switch");
+        click(r.window(), &toggle);
+    }
+    assert_eq!(r.ui.get_quick_text(), text);
+    assert_eq!(r.ui.get_quick_sensitive(), sensitive);
+    assert!(readable(r, text), "typed in the box");
+}
+
+#[test]
+fn a_lock_leaves_nothing_readable_of_a_sensitive_quick_box() {
+    on_ui_thread(|| {
+        let r = rig();
+        {
+            let mut ctl = r.ctl.borrow_mut();
+            ctl.set_key_provider(Box::new(
+                snipdeck_store::crypto::MemoryKeyProvider::new().expect("provider"),
+            ));
+            ctl.set_kdf_params(
+                snipdeck_store::crypto::KdfParams::insecure_for_tests(64, 1, 1).expect("params"),
+            );
+            ctl.set_master_password(support::pw("main"), support::pw("main"))
+                .expect("set");
+        }
+        r.open_list(0);
+        type_in_the_quick_box(&r, "hunter2-quick", true);
+        r.ctl.borrow_mut().lock_now();
+        r.binding.redraw();
+        slint::platform::update_timers_and_animations();
+        assert!(r.ctl.borrow().library_locked());
+        assert_eq!(r.ui.get_quick_text(), "", "emptied");
+        assert!(
+            !readable(&r, "hunter2-quick"),
+            "nor in the accessibility tree"
+        );
+        assert!(
+            r.ui.get_quick_sensitive(),
+            "whoever types on is still typing a secret"
+        );
+        // The field's own Undo does not bring it back.
+        chord(r.window(), &[Key::Control], "z");
+        slint::platform::update_timers_and_animations();
+        assert_eq!(r.ui.get_quick_text(), "");
+        assert!(!readable(&r, "hunter2-quick"), "after Ctrl+Z");
+        r.ctl
+            .borrow_mut()
+            .unlock_with_password(support::pw("main"))
+            .expect("unlock");
+        let ctl = r.ctl.borrow();
+        let fields = ctl.item_editor_view().expect("the text is back").fields;
+        assert_eq!(fields.content, "hunter2-quick");
+        assert!(fields.sensitive);
+    });
+}
+
+#[test]
+fn a_lock_leaves_a_quick_box_that_is_not_sensitive_alone() {
+    on_ui_thread(|| {
+        let r = rig();
+        {
+            let mut ctl = r.ctl.borrow_mut();
+            ctl.set_key_provider(Box::new(
+                snipdeck_store::crypto::MemoryKeyProvider::new().expect("provider"),
+            ));
+            ctl.set_kdf_params(
+                snipdeck_store::crypto::KdfParams::insecure_for_tests(64, 1, 1).expect("params"),
+            );
+            ctl.set_master_password(support::pw("main"), support::pw("main"))
+                .expect("set");
+        }
+        r.open_list(0);
+        type_in_the_quick_box(&r, "shopping list", false);
+        r.ctl.borrow_mut().lock_now();
+        r.binding.redraw();
+        slint::platform::update_timers_and_animations();
+        assert_eq!(r.ui.get_quick_text(), "shopping list");
+        assert!(readable(&r, "shopping list"));
+    });
+}
+
+#[test]
+fn a_folded_sensitive_quick_box_is_emptied_by_a_lock_too() {
+    on_ui_thread(|| {
+        let r = rig();
+        {
+            let mut ctl = r.ctl.borrow_mut();
+            ctl.set_key_provider(Box::new(
+                snipdeck_store::crypto::MemoryKeyProvider::new().expect("provider"),
+            ));
+            ctl.set_kdf_params(
+                snipdeck_store::crypto::KdfParams::insecure_for_tests(64, 1, 1).expect("params"),
+            );
+            ctl.set_master_password(support::pw("main"), support::pw("main"))
+                .expect("set");
+        }
+        r.open_list(0);
+        type_in_the_quick_box(&r, "hunter2-folded", true);
+        press(r.window(), &key(Key::Escape));
+        slint::platform::update_timers_and_animations();
+        assert_eq!(r.ui.get_quick_text(), "hunter2-folded", "Esc keeps it");
+        // Also in another section, where the box is not even made.
+        r.open(MainSection::Trash);
+        r.ctl.borrow_mut().lock_now();
+        assert_eq!(r.ui.get_quick_text(), "");
     });
 }

@@ -896,8 +896,9 @@ This needs the tray icon's window, so it applies while Snipdeck is running with 
 - **Windows 10 is untested**, and on Windows 11 only parts were run: paste into other programs, hotkeys, the tray, IME
   input, DPI scaling, high contrast and Windows Hello may behave differently on your PC. Report what you see.
 - **Not code-signed.** SmartScreen asks you to confirm Setup (More info, then Run anyway).
-- **Locking the PC drops an unsaved Sensitive draft.** Win+L and sleep close a Sensitive editor without keeping
-  any plain text anywhere.
+- **An unsaved Sensitive draft lasts only while Snipdeck is open.** Any lock (also Win+L and sleep) takes what you
+  were typing off the screen, and it comes back when you unlock. It is never written to disk. Quit asks first while
+  such a text waits; when Windows shuts down, it is lost.
 - **No recovery without your key.** If Windows loses the key for your Sensitive items, or you forget the master
   password, they cannot be read. Titles, tags and search text are not encrypted.
 - **Files added in an editor and then abandoned** use disk space until the next restart.

@@ -1804,6 +1804,9 @@ msgstr "面板在屏幕上时，为它显示任务栏按钮和 Alt+Tab 条目。
 msgid "Globe"
 msgstr "地球"
 
+msgid "Go back"
+msgstr "返回"
+
 msgid "Go to All items"
 msgstr "前往“所有片段”"
 
@@ -3598,6 +3601,12 @@ msgstr "退出"
 msgid "Quit Snipdeck"
 msgstr "退出 Snipdeck"
 
+msgid "Quit and lose it"
+msgstr "退出并放弃"
+
+msgid "Quit and lose what you typed?"
+msgstr "要退出并放弃输入的内容吗？"
+
 msgid "RGB"
 msgstr "RGB"
 
@@ -4451,6 +4460,12 @@ msgstr "项目"
 
 msgid "Some files were left out: together they are over 64 MB"
 msgstr "部分文件被忽略：它们加起来超过 64 MB"
+
+msgid "Something you typed in a sensitive item is not saved yet. To get it back, close the editor that is open now."
+msgstr "你在敏感片段中输入的内容尚未保存。要找回它，请关闭当前打开的编辑器。"
+
+msgid "Something you typed in a sensitive item is not saved yet. Unlock to get it back, or quit and lose it."
+msgstr "你在敏感片段中输入的内容尚未保存。解锁即可找回，退出则会丢失。"
 
 msgid "Sort by"
 msgstr "排序方式"
@@ -5672,8 +5687,8 @@ msgstr "你的资料库在一段时间后已锁定。你正在填写的敏感模
 msgid "Your library locked after a while. The sensitive item you were editing was closed without saving."
 msgstr "资料库在一段时间后自动锁定。你正在编辑的敏感片段已关闭，未保存。"
 
-msgid "Your library locked. What you were typing in the sensitive item is kept, and comes back when you unlock."
-msgstr "你的资料库已锁定。你在敏感片段中输入的内容已保留，解锁后会恢复。"
+msgid "Your library locked. What you were typing comes back when you unlock, as long as Snipdeck stays open."
+msgstr "你的资料库已锁定。只要 Snipdeck 保持打开，你输入的内容会在解锁后恢复。"
 
 msgid "Your library was erased"
 msgstr "资料库已删除"

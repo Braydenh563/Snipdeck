@@ -1813,6 +1813,9 @@ msgstr "Gibt dem Panel eine Schaltfläche in der Taskleiste und einen Alt+Tab-Ei
 msgid "Globe"
 msgstr "Globus"
 
+msgid "Go back"
+msgstr "Zurück"
+
 msgid "Go to All items"
 msgstr "Zu Alle Textbausteine wechseln"
 
@@ -3622,6 +3625,12 @@ msgstr "Beenden"
 msgid "Quit Snipdeck"
 msgstr "Snipdeck beenden"
 
+msgid "Quit and lose it"
+msgstr "Beenden und verlieren"
+
+msgid "Quit and lose what you typed?"
+msgstr "Beenden und das Getippte verlieren?"
+
 msgid "RGB"
 msgstr "RGB"
 
@@ -4486,6 +4495,12 @@ msgstr "Textbausteine"
 
 msgid "Some files were left out: together they are over 64 MB"
 msgstr "Einige Dateien wurden ausgelassen: Zusammen sind sie größer als 64 MB"
+
+msgid "Something you typed in a sensitive item is not saved yet. To get it back, close the editor that is open now."
+msgstr "Etwas, das du in einem vertraulichen Textbaustein getippt hast, ist noch nicht gespeichert. Es kommt zurück, wenn du den gerade offenen Editor schließt."
+
+msgid "Something you typed in a sensitive item is not saved yet. Unlock to get it back, or quit and lose it."
+msgstr "Etwas, das du in einem vertraulichen Textbaustein getippt hast, ist noch nicht gespeichert. Entsperre, um es zurückzubekommen, oder beende Snipdeck und verliere es."
 
 msgid "Sort by"
 msgstr "Sortieren nach"
@@ -5718,8 +5733,8 @@ msgstr "Deine Bibliothek wurde nach einiger Zeit gesperrt. Das Formular der vert
 msgid "Your library locked after a while. The sensitive item you were editing was closed without saving."
 msgstr "Deine Bibliothek wurde nach einiger Zeit gesperrt. Der vertrauliche Textbaustein, den du bearbeitet hast, wurde ohne Speichern geschlossen."
 
-msgid "Your library locked. What you were typing in the sensitive item is kept, and comes back when you unlock."
-msgstr "Deine Bibliothek wurde gesperrt. Was du im vertraulichen Textbaustein getippt hast, bleibt erhalten und kommt nach dem Entsperren zurück."
+msgid "Your library locked. What you were typing comes back when you unlock, as long as Snipdeck stays open."
+msgstr "Deine Bibliothek wurde gesperrt. Was du getippt hast, kommt nach dem Entsperren zurück, solange Snipdeck geöffnet bleibt."
 
 msgid "Your library was erased"
 msgstr "Deine Bibliothek wurde gelöscht"

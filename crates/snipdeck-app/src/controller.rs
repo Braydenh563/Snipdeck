@@ -52,9 +52,10 @@ pub use archive_ctl::{ArchiveEnd, Begun, spawn as spawn_archive};
 pub use colour_ctl::{ColourView, SaveList, SaveTarget};
 pub use colour_main::{ColourBlock, colour_formats};
 pub use create_ctl::DropRun;
+pub use editor_ctl::{QuickTake, QuickText};
 pub use history_ctl::HistoryView;
 pub use library::Library;
-pub use lock_ctl::{LeftOut, LeftOutWhy, MasterProblem, MasterState};
+pub use lock_ctl::{LeftOut, LeftOutWhy, MasterProblem, MasterState, QuitQuestion};
 pub use main_ctl::boards::{BoardRow, ListContents};
 pub use main_ctl::detail::ViewerView;
 pub use main_ctl::list_manager::ListRow;
@@ -1489,7 +1490,15 @@ where
 
     /// The Main window's close button. A window that hides keeps the Panel as it is.
     pub fn close_main(&mut self) -> Closing {
-        self.closing(self.visible)
+        let closing = self.closing(self.visible);
+        if closing == Closing::Quit {
+            let effects = self.quit();
+            if effects != [Effect::Quit] {
+                self.pending.extend(effects);
+                return Closing::Stay;
+            }
+        }
+        closing
     }
 
     /// The close button or Esc on an empty search (see `closing`).
@@ -1504,7 +1513,7 @@ where
             Closing::Hide if main_up => self.hide(),
             Closing::Hide => self.hide_with_hint(),
             Closing::Stay => Vec::new(),
-            Closing::Quit => vec![Effect::Quit],
+            Closing::Quit => self.quit(),
         }
     }
 
@@ -1549,7 +1558,7 @@ where
                 Vec::new()
             }
             TrayEvent::TakeScreenshot => self.take_screenshot(),
-            TrayEvent::Quit => vec![Effect::Quit],
+            TrayEvent::Quit => self.quit(),
             // Flushed by the host on the tray thread before an event could reach here
             // (`session_end`); the controller has nothing to add.
             TrayEvent::SessionEnding => Vec::new(),
