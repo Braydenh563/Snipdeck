@@ -53,6 +53,12 @@ pub struct FakeClipboard {
     pub restore_result: Option<Result<bool, Error>>,
     /// What `restore_forced` returns (a `Partly` gets the number it left).
     pub restore_forced_result: Option<Result<PutBack, Error>>,
+    /// The text on the clipboard cannot be read just now (another program holds it).
+    pub unreadable: bool,
+    /// How many `read_rich` calls find the clipboard busy.
+    pub rich_busy: u32,
+    /// The user copies this right before the next `read_rich`.
+    pub copied_before_rich: Option<Payload>,
     /// The user copies this text while `restore_forced` waits for the clipboard.
     pub copied_before_restore: Option<Payload>,
     /// Text a Target puts on the clipboard when sent Ctrl+C, once this many text reads have
@@ -149,6 +155,13 @@ impl FakeClipboard {
     pub fn user_copies(&mut self, payload: Payload) {
         self.written.push(payload);
         self.note_written();
+        self.sequence += 1;
+    }
+
+    /// Another program empties the clipboard.
+    pub fn is_emptied(&mut self) {
+        self.current_idx = None;
+        self.known_len = self.written.len();
         self.sequence += 1;
     }
 
@@ -261,9 +274,7 @@ impl Clipboard for FakeClipboard {
         }
         if matches!(result, PutBack::Partly(_)) {
             self.written.truncate(self.snapshot_len);
-            self.current_idx = None;
-            self.known_len = self.written.len();
-            self.sequence += 1;
+            self.is_emptied();
             return Ok(PutBack::Partly(self.sequence));
         }
         self.written.truncate(self.snapshot_len);

@@ -3,7 +3,7 @@
 
 use super::*;
 use crate::{controller::FRONT_WAIT, main_window::Section};
-use snipdeck_platform::pipeline::Error;
+use snipdeck_platform::{payload::Payload, pipeline::Error};
 use snipdeck_store::TagRepo;
 
 fn chat() -> Target {

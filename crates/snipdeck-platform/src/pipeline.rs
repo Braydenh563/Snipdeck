@@ -83,7 +83,8 @@ pub trait Clipboard {
     ///
     /// # Errors
     ///
-    /// [`Error::Clipboard`] if the clipboard cannot be opened or emptied: it is as it was.
+    /// [`Error::Clipboard`] if the clipboard cannot be opened or emptied (it is as it was), or did
+    /// not answer in time (the snapshot may still go back, over `sequence` only).
     fn restore_forced(
         &mut self,
         snapshot: &Self::Snapshot,
@@ -408,7 +409,8 @@ fn paste_over<C: Clipboard, K: Keyboard, T: Timing, G: Into<Go>>(
         env.timing.sleep(POLL_INTERVAL);
     }
     if !confirmed {
-        // Best effort, and only over our own write: something newer stays.
+        // Best effort, and only over our own write (a clipboard that was stuck and answers again):
+        // what another program put there instead cannot be told from a copy of the user's.
         if let Some(snapshot) = snapshot
             && env.clipboard.is_complete(&snapshot)
         {

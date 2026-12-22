@@ -1327,19 +1327,20 @@ fn restore_forced_job(
     });
     let whole = put_back(&snapshot.data, formats);
     drop(open);
-    let now = note_put_back(hwnd, snapshot.data.sequence);
-    Ok(if whole {
-        PutBack::Whole
-    } else {
-        PutBack::Partly(now)
+    let ours = note_put_back(hwnd, snapshot.data.sequence);
+    Ok(match ours {
+        _ if whole => PutBack::Whole,
+        Some(now) => PutBack::Partly(now),
+        // Somebody copied right after: the number is theirs.
+        None => PutBack::Changed,
     })
 }
 
 /// Records the clipboard's sequence number, read after the write was closed, as ours, and as the
 /// new number of the content the snapshot found at `from` (also when only part of it went back:
 /// that part is still the same content). Not the second when the clipboard has another owner by
-/// now, whose number this may be. Returns the number.
-fn note_put_back(hwnd: HWND, from: u32) -> u32 {
+/// now, whose number this may be: then the answer is `None`.
+fn note_put_back(hwnd: HWND, from: u32) -> Option<u32> {
     // SAFETY: no preconditions. The owner is read after the number: still ours means nobody
     // emptied the clipboard before the number was read.
     let (sequence, ours) = unsafe {
@@ -1354,7 +1355,7 @@ fn note_put_back(hwnd: HWND, from: u32) -> u32 {
             owner.same.put_back(from, sequence);
         }
     });
-    sequence
+    ours.then_some(sequence)
 }
 
 /// Places `snapshot`'s formats now, with the markers (unless it is empty). The clipboard must be

@@ -2063,23 +2063,23 @@ target_for_use | crates/snipdeck-app/src/controller/use_ctl.rs:1511
 route_now | crates/snipdeck-app/src/controller/use_ctl.rs:1524
 run_use_erasing | crates/snipdeck-app/src/controller/use_ctl.rs:1534
 run_use_now | crates/snipdeck-app/src/controller/use_ctl.rs:1549
-left_behind | crates/snipdeck-app/src/controller/use_ctl.rs:1656
-use_cut_off | crates/snipdeck-app/src/controller/use_ctl.rs:1670
-use_stopped | crates/snipdeck-app/src/controller/use_ctl.rs:1683
-schedule_clipboard_clear | crates/snipdeck-app/src/controller/use_ctl.rs:1733
-arm_clipboard_clear | crates/snipdeck-app/src/controller/use_ctl.rs:1759
-copy_private_selection | crates/snipdeck-app/src/controller/use_ctl.rs:1809
-cut_private_selection | crates/snipdeck-app/src/controller/use_ctl.rs:1836
-clipboard_clear_wait | crates/snipdeck-app/src/controller/use_ctl.rs:1851
-clear_clipboard_if_due | crates/snipdeck-app/src/controller/use_ctl.rs:1858
-clear_pending_clipboard_now | crates/snipdeck-app/src/controller/use_ctl.rs:1871
-forget_secret_files | crates/snipdeck-app/src/controller/use_ctl.rs:1889
-clipboard_borrowed | crates/snipdeck-app/src/controller/use_ctl.rs:1898
-clear_clipboard | crates/snipdeck-app/src/controller/use_ctl.rs:1902
-try_clear | crates/snipdeck-app/src/controller/use_ctl.rs:1914
-selection_range | crates/snipdeck-app/src/controller/use_ctl.rs:1958
-in_front | crates/snipdeck-app/src/controller/use_ctl.rs:1967
-walk_moves_on | crates/snipdeck-app/src/controller/use_ctl.rs:1974
+left_behind | crates/snipdeck-app/src/controller/use_ctl.rs:1660
+use_cut_off | crates/snipdeck-app/src/controller/use_ctl.rs:1674
+use_stopped | crates/snipdeck-app/src/controller/use_ctl.rs:1687
+schedule_clipboard_clear | crates/snipdeck-app/src/controller/use_ctl.rs:1737
+arm_clipboard_clear | crates/snipdeck-app/src/controller/use_ctl.rs:1763
+copy_private_selection | crates/snipdeck-app/src/controller/use_ctl.rs:1813
+cut_private_selection | crates/snipdeck-app/src/controller/use_ctl.rs:1840
+clipboard_clear_wait | crates/snipdeck-app/src/controller/use_ctl.rs:1855
+clear_clipboard_if_due | crates/snipdeck-app/src/controller/use_ctl.rs:1862
+clear_pending_clipboard_now | crates/snipdeck-app/src/controller/use_ctl.rs:1875
+forget_secret_files | crates/snipdeck-app/src/controller/use_ctl.rs:1893
+clipboard_borrowed | crates/snipdeck-app/src/controller/use_ctl.rs:1902
+clear_clipboard | crates/snipdeck-app/src/controller/use_ctl.rs:1906
+try_clear | crates/snipdeck-app/src/controller/use_ctl.rs:1918
+selection_range | crates/snipdeck-app/src/controller/use_ctl.rs:1962
+in_front | crates/snipdeck-app/src/controller/use_ctl.rs:1971
+walk_moves_on | crates/snipdeck-app/src/controller/use_ctl.rs:1978
 
 ### crates/snipdeck-app/src/controller/views.rs
 
@@ -3247,130 +3247,130 @@ forget_pasted_files_waiting | crates/snipdeck-app/src/host.rs:163
 read_history | crates/snipdeck-app/src/host.rs:166
 impl ClipboardText for snipdeck_platform::testing::FakeClipboard | crates/snipdeck-app/src/host.rs:185
 read_text | crates/snipdeck-app/src/host.rs:186
-read_history | crates/snipdeck-app/src/host.rs:207
-read_rich | crates/snipdeck-app/src/host.rs:210
-holds | crates/snipdeck-app/src/host.rs:230
-has_image | crates/snipdeck-app/src/host.rs:238
-read_png | crates/snipdeck-app/src/host.rs:245
-read_files | crates/snipdeck-app/src/host.rs:254
-clear_if_text | crates/snipdeck-app/src/host.rs:261
-sequence_number | crates/snipdeck-app/src/host.rs:270
-written_sequence | crates/snipdeck-app/src/host.rs:273
-sequence_now_of | crates/snipdeck-app/src/host.rs:276
-forget_pasted_files | crates/snipdeck-app/src/host.rs:279
-forget_pasted_files_waiting | crates/snipdeck-app/src/host.rs:282
-clear_if_sequence | crates/snipdeck-app/src/host.rs:286
-TargetSource | crates/snipdeck-app/src/host.rs:298
-current | crates/snipdeck-app/src/host.rs:301
-refocus | crates/snipdeck-app/src/host.rs:305
-refocus_to | crates/snipdeck-app/src/host.rs:311
-front | crates/snipdeck-app/src/host.rs:313
-own_foreground | crates/snipdeck-app/src/host.rs:316
-caret | crates/snipdeck-app/src/host.rs:322
-cursor | crates/snipdeck-app/src/host.rs:327
-primary_down | crates/snipdeck-app/src/host.rs:333
-size_loop | crates/snipdeck-app/src/host.rs:339
-monitor_at | crates/snipdeck-app/src/host.rs:343
-display | crates/snipdeck-app/src/host.rs:348
-fullscreen_on | crates/snipdeck-app/src/host.rs:354
-TypingControl | crates/snipdeck-app/src/host.rs:363
-set_enabled | crates/snipdeck-app/src/host.rs:366
-rearm | crates/snipdeck-app/src/host.rs:369
-set_triggers | crates/snipdeck-app/src/host.rs:372
-hint_up | crates/snipdeck-app/src/host.rs:379
-generation | crates/snipdeck-app/src/host.rs:382
-hint_down | crates/snipdeck-app/src/host.rs:385
-not_expanded | crates/snipdeck-app/src/host.rs:388
-FakeTyping | crates/snipdeck-app/src/host.rs:393
-impl FakeTyping | crates/snipdeck-app/src/host.rs:404
-fail_start | crates/snipdeck-app/src/host.rs:406
-rearmed | crates/snipdeck-app/src/host.rs:412
-candidates | crates/snipdeck-app/src/host.rs:418
-set_generation | crates/snipdeck-app/src/host.rs:423
-hint_up_history | crates/snipdeck-app/src/host.rs:429
-hint_history | crates/snipdeck-app/src/host.rs:435
-not_expanded_history | crates/snipdeck-app/src/host.rs:441
-enabled_history | crates/snipdeck-app/src/host.rs:447
-ever_enabled | crates/snipdeck-app/src/host.rs:453
-impl TypingControl for FakeTyping | crates/snipdeck-app/src/host.rs:458
-set_enabled | crates/snipdeck-app/src/host.rs:459
-rearm | crates/snipdeck-app/src/host.rs:464
-set_triggers | crates/snipdeck-app/src/host.rs:470
-hint_up | crates/snipdeck-app/src/host.rs:478
-generation | crates/snipdeck-app/src/host.rs:482
-hint_down | crates/snipdeck-app/src/host.rs:486
-not_expanded | crates/snipdeck-app/src/host.rs:490
-TargetSwitch | crates/snipdeck-app/src/host.rs:496
-Switch | crates/snipdeck-app/src/host.rs:502
-FakeTargets | crates/snipdeck-app/src/host.rs:507
-impl FakeTargets | crates/snipdeck-app/src/host.rs:532
-new | crates/snipdeck-app/src/host.rs:535
-refuse_refocus | crates/snipdeck-app/src/host.rs:557
-slow_refocus | crates/snipdeck-app/src/host.rs:563
-advance | crates/snipdeck-app/src/host.rs:568
-set_own_foreground | crates/snipdeck-app/src/host.rs:590
-switch_when | crates/snipdeck-app/src/host.rs:595
-switch_after_reads | crates/snipdeck-app/src/host.rs:601
-add_monitor | crates/snipdeck-app/src/host.rs:607
-set_caret | crates/snipdeck-app/src/host.rs:612
-set_cursor | crates/snipdeck-app/src/host.rs:617
-set_primary_down | crates/snipdeck-app/src/host.rs:622
-set_size_loop | crates/snipdeck-app/src/host.rs:627
-set_fullscreen | crates/snipdeck-app/src/host.rs:632
-set_monitors | crates/snipdeck-app/src/host.rs:637
-set | crates/snipdeck-app/src/host.rs:642
-refocus_count | crates/snipdeck-app/src/host.rs:648
-probe_count | crates/snipdeck-app/src/host.rs:654
-impl TargetSource for FakeTargets | crates/snipdeck-app/src/host.rs:659
-current | crates/snipdeck-app/src/host.rs:660
-refocus | crates/snipdeck-app/src/host.rs:666
-refocus_to | crates/snipdeck-app/src/host.rs:675
-front | crates/snipdeck-app/src/host.rs:686
-own_foreground | crates/snipdeck-app/src/host.rs:702
-caret | crates/snipdeck-app/src/host.rs:706
-cursor | crates/snipdeck-app/src/host.rs:710
-size_loop | crates/snipdeck-app/src/host.rs:714
-primary_down | crates/snipdeck-app/src/host.rs:718
-fullscreen_on | crates/snipdeck-app/src/host.rs:722
-display | crates/snipdeck-app/src/host.rs:726
-monitor_at | crates/snipdeck-app/src/host.rs:734
-HotkeyFailure | crates/snipdeck-app/src/host.rs:754
-HotkeyBackend | crates/snipdeck-app/src/host.rs:773
-register | crates/snipdeck-app/src/host.rs:779
-unregister | crates/snipdeck-app/src/host.rs:786
-probe | crates/snipdeck-app/src/host.rs:795
-id_of | crates/snipdeck-app/src/host.rs:800
-action_of | crates/snipdeck-app/src/host.rs:813
-HotkeyProblem | crates/snipdeck-app/src/host.rs:819
-register_all | crates/snipdeck-app/src/host.rs:830
-retry_failed | crates/snipdeck-app/src/host.rs:858
-RetryGate | crates/snipdeck-app/src/host.rs:884
-impl RetryGate | crates/snipdeck-app/src/host.rs:889
-new | crates/snipdeck-app/src/host.rs:892
-due | crates/snipdeck-app/src/host.rs:900
-now | crates/snipdeck-app/src/host.rs:912
-unregister_all | crates/snipdeck-app/src/host.rs:919
-PauseReport | crates/snipdeck-app/src/host.rs:928
-set_paused | crates/snipdeck-app/src/host.rs:938
-FakeHotkeys | crates/snipdeck-app/src/host.rs:958
-impl HotkeyBackend for FakeHotkeys | crates/snipdeck-app/src/host.rs:965
-register | crates/snipdeck-app/src/host.rs:966
-unregister | crates/snipdeck-app/src/host.rs:983
-probe | crates/snipdeck-app/src/host.rs:988
-tests | crates/snipdeck-app/src/host.rs:1000
-failed_hotkeys_are_retried_and_the_warning_clears_on_success | crates/snipdeck-app/src/host.rs:1005
-the_retry_gate_waits_its_interval_and_opens_at_once_when_the_user_is_back | crates/snipdeck-app/src/host.rs:1031
-probing_leaves_nothing_registered_and_names_who_holds_the_chord | crates/snipdeck-app/src/host.rs:1044
-ids_round_trip_and_are_distinct | crates/snipdeck-app/src/host.rs:1064
-all_on | crates/snipdeck-app/src/host.rs:1074
-every_default_hotkey_is_registered_and_a_capture_left_unset_is_not | crates/snipdeck-app/src/host.rs:1082
-a_chord_another_app_owns_is_reported_and_the_rest_still_register | crates/snipdeck-app/src/host.rs:1118
-a_hotkey_that_is_off_is_skipped | crates/snipdeck-app/src/host.rs:1136
-pausing_removes_every_hotkey_and_resuming_registers_them_again | crates/snipdeck-app/src/host.rs:1153
-resuming_registers_the_chords_in_force_now_not_the_ones_from_start_up | crates/snipdeck-app/src/host.rs:1165
-resuming_reports_a_chord_another_app_took_while_paused | crates/snipdeck-app/src/host.rs:1195
-a_fake_target_source_counts_refocus_calls_through_clones | crates/snipdeck-app/src/host.rs:1207
-the_fixed_clock_moves_only_when_set | crates/snipdeck-app/src/host.rs:1216
+read_history | crates/snipdeck-app/src/host.rs:210
+read_rich | crates/snipdeck-app/src/host.rs:213
+holds | crates/snipdeck-app/src/host.rs:240
+has_image | crates/snipdeck-app/src/host.rs:248
+read_png | crates/snipdeck-app/src/host.rs:255
+read_files | crates/snipdeck-app/src/host.rs:264
+clear_if_text | crates/snipdeck-app/src/host.rs:271
+sequence_number | crates/snipdeck-app/src/host.rs:280
+written_sequence | crates/snipdeck-app/src/host.rs:283
+sequence_now_of | crates/snipdeck-app/src/host.rs:286
+forget_pasted_files | crates/snipdeck-app/src/host.rs:289
+forget_pasted_files_waiting | crates/snipdeck-app/src/host.rs:292
+clear_if_sequence | crates/snipdeck-app/src/host.rs:296
+TargetSource | crates/snipdeck-app/src/host.rs:308
+current | crates/snipdeck-app/src/host.rs:311
+refocus | crates/snipdeck-app/src/host.rs:315
+refocus_to | crates/snipdeck-app/src/host.rs:321
+front | crates/snipdeck-app/src/host.rs:323
+own_foreground | crates/snipdeck-app/src/host.rs:326
+caret | crates/snipdeck-app/src/host.rs:332
+cursor | crates/snipdeck-app/src/host.rs:337
+primary_down | crates/snipdeck-app/src/host.rs:343
+size_loop | crates/snipdeck-app/src/host.rs:349
+monitor_at | crates/snipdeck-app/src/host.rs:353
+display | crates/snipdeck-app/src/host.rs:358
+fullscreen_on | crates/snipdeck-app/src/host.rs:364
+TypingControl | crates/snipdeck-app/src/host.rs:373
+set_enabled | crates/snipdeck-app/src/host.rs:376
+rearm | crates/snipdeck-app/src/host.rs:379
+set_triggers | crates/snipdeck-app/src/host.rs:382
+hint_up | crates/snipdeck-app/src/host.rs:389
+generation | crates/snipdeck-app/src/host.rs:392
+hint_down | crates/snipdeck-app/src/host.rs:395
+not_expanded | crates/snipdeck-app/src/host.rs:398
+FakeTyping | crates/snipdeck-app/src/host.rs:403
+impl FakeTyping | crates/snipdeck-app/src/host.rs:414
+fail_start | crates/snipdeck-app/src/host.rs:416
+rearmed | crates/snipdeck-app/src/host.rs:422
+candidates | crates/snipdeck-app/src/host.rs:428
+set_generation | crates/snipdeck-app/src/host.rs:433
+hint_up_history | crates/snipdeck-app/src/host.rs:439
+hint_history | crates/snipdeck-app/src/host.rs:445
+not_expanded_history | crates/snipdeck-app/src/host.rs:451
+enabled_history | crates/snipdeck-app/src/host.rs:457
+ever_enabled | crates/snipdeck-app/src/host.rs:463
+impl TypingControl for FakeTyping | crates/snipdeck-app/src/host.rs:468
+set_enabled | crates/snipdeck-app/src/host.rs:469
+rearm | crates/snipdeck-app/src/host.rs:474
+set_triggers | crates/snipdeck-app/src/host.rs:480
+hint_up | crates/snipdeck-app/src/host.rs:488
+generation | crates/snipdeck-app/src/host.rs:492
+hint_down | crates/snipdeck-app/src/host.rs:496
+not_expanded | crates/snipdeck-app/src/host.rs:500
+TargetSwitch | crates/snipdeck-app/src/host.rs:506
+Switch | crates/snipdeck-app/src/host.rs:512
+FakeTargets | crates/snipdeck-app/src/host.rs:517
+impl FakeTargets | crates/snipdeck-app/src/host.rs:542
+new | crates/snipdeck-app/src/host.rs:545
+refuse_refocus | crates/snipdeck-app/src/host.rs:567
+slow_refocus | crates/snipdeck-app/src/host.rs:573
+advance | crates/snipdeck-app/src/host.rs:578
+set_own_foreground | crates/snipdeck-app/src/host.rs:600
+switch_when | crates/snipdeck-app/src/host.rs:605
+switch_after_reads | crates/snipdeck-app/src/host.rs:611
+add_monitor | crates/snipdeck-app/src/host.rs:617
+set_caret | crates/snipdeck-app/src/host.rs:622
+set_cursor | crates/snipdeck-app/src/host.rs:627
+set_primary_down | crates/snipdeck-app/src/host.rs:632
+set_size_loop | crates/snipdeck-app/src/host.rs:637
+set_fullscreen | crates/snipdeck-app/src/host.rs:642
+set_monitors | crates/snipdeck-app/src/host.rs:647
+set | crates/snipdeck-app/src/host.rs:652
+refocus_count | crates/snipdeck-app/src/host.rs:658
+probe_count | crates/snipdeck-app/src/host.rs:664
+impl TargetSource for FakeTargets | crates/snipdeck-app/src/host.rs:669
+current | crates/snipdeck-app/src/host.rs:670
+refocus | crates/snipdeck-app/src/host.rs:676
+refocus_to | crates/snipdeck-app/src/host.rs:685
+front | crates/snipdeck-app/src/host.rs:696
+own_foreground | crates/snipdeck-app/src/host.rs:712
+caret | crates/snipdeck-app/src/host.rs:716
+cursor | crates/snipdeck-app/src/host.rs:720
+size_loop | crates/snipdeck-app/src/host.rs:724
+primary_down | crates/snipdeck-app/src/host.rs:728
+fullscreen_on | crates/snipdeck-app/src/host.rs:732
+display | crates/snipdeck-app/src/host.rs:736
+monitor_at | crates/snipdeck-app/src/host.rs:744
+HotkeyFailure | crates/snipdeck-app/src/host.rs:764
+HotkeyBackend | crates/snipdeck-app/src/host.rs:783
+register | crates/snipdeck-app/src/host.rs:789
+unregister | crates/snipdeck-app/src/host.rs:796
+probe | crates/snipdeck-app/src/host.rs:805
+id_of | crates/snipdeck-app/src/host.rs:810
+action_of | crates/snipdeck-app/src/host.rs:823
+HotkeyProblem | crates/snipdeck-app/src/host.rs:829
+register_all | crates/snipdeck-app/src/host.rs:840
+retry_failed | crates/snipdeck-app/src/host.rs:868
+RetryGate | crates/snipdeck-app/src/host.rs:894
+impl RetryGate | crates/snipdeck-app/src/host.rs:899
+new | crates/snipdeck-app/src/host.rs:902
+due | crates/snipdeck-app/src/host.rs:910
+now | crates/snipdeck-app/src/host.rs:922
+unregister_all | crates/snipdeck-app/src/host.rs:929
+PauseReport | crates/snipdeck-app/src/host.rs:938
+set_paused | crates/snipdeck-app/src/host.rs:948
+FakeHotkeys | crates/snipdeck-app/src/host.rs:968
+impl HotkeyBackend for FakeHotkeys | crates/snipdeck-app/src/host.rs:975
+register | crates/snipdeck-app/src/host.rs:976
+unregister | crates/snipdeck-app/src/host.rs:993
+probe | crates/snipdeck-app/src/host.rs:998
+tests | crates/snipdeck-app/src/host.rs:1010
+failed_hotkeys_are_retried_and_the_warning_clears_on_success | crates/snipdeck-app/src/host.rs:1015
+the_retry_gate_waits_its_interval_and_opens_at_once_when_the_user_is_back | crates/snipdeck-app/src/host.rs:1041
+probing_leaves_nothing_registered_and_names_who_holds_the_chord | crates/snipdeck-app/src/host.rs:1054
+ids_round_trip_and_are_distinct | crates/snipdeck-app/src/host.rs:1074
+all_on | crates/snipdeck-app/src/host.rs:1084
+every_default_hotkey_is_registered_and_a_capture_left_unset_is_not | crates/snipdeck-app/src/host.rs:1092
+a_chord_another_app_owns_is_reported_and_the_rest_still_register | crates/snipdeck-app/src/host.rs:1128
+a_hotkey_that_is_off_is_skipped | crates/snipdeck-app/src/host.rs:1146
+pausing_removes_every_hotkey_and_resuming_registers_them_again | crates/snipdeck-app/src/host.rs:1163
+resuming_registers_the_chords_in_force_now_not_the_ones_from_start_up | crates/snipdeck-app/src/host.rs:1175
+resuming_reports_a_chord_another_app_took_while_paused | crates/snipdeck-app/src/host.rs:1205
+a_fake_target_source_counts_refocus_calls_through_clones | crates/snipdeck-app/src/host.rs:1217
+the_fixed_clock_moves_only_when_set | crates/snipdeck-app/src/host.rs:1226
 
 ### crates/snipdeck-app/src/hotkey_health.rs
 
@@ -5295,20 +5295,24 @@ held | crates/snipdeck-app/src/selection.rs:592
 answered | crates/snipdeck-app/src/selection.rs:597
 a_copy_the_user_makes_before_the_first_try_stays | crates/snipdeck-app/src/selection.rs:605
 a_new_number_with_the_same_text_is_still_the_targets_copy | crates/snipdeck-app/src/selection.rs:618
-an_emptied_clipboard_gets_the_users_own_back | crates/snipdeck-app/src/selection.rs:627
-a_copy_made_after_a_part_was_put_back_stays | crates/snipdeck-app/src/selection.rs:640
-copied_during_the_wait | crates/snipdeck-app/src/selection.rs:653
-a_copy_made_before_the_target_is_asked_stays_and_no_key_goes_out | crates/snipdeck-app/src/selection.rs:671
-a_probe_written_anew_by_a_clipboard_manager_does_not_stop_the_grab | crates/snipdeck-app/src/selection.rs:679
-a_probe_that_is_never_confirmed_is_not_left_on_the_clipboard | crates/snipdeck-app/src/selection.rs:687
-a_copy_key_that_went_down_counts_although_its_releases_did_not_go_out | crates/snipdeck-app/src/selection.rs:696
-a_clipboard_that_never_comes_free_ends_the_grab_and_is_reported | crates/snipdeck-app/src/selection.rs:704
-a_stuck_clipboard_is_reported_and_not_taken_for_a_newer_copy | crates/snipdeck-app/src/selection.rs:713
-first_try | crates/snipdeck-app/src/selection.rs:744
-slow_reads_do_not_use_up_the_time_to_put_the_clipboard_back | crates/snipdeck-app/src/selection.rs:766
-a_first_try_that_takes_too_long_is_the_last | crates/snipdeck-app/src/selection.rs:771
-slow_tries_to_put_the_clipboard_back_do_not_add_up | crates/snipdeck-app/src/selection.rs:776
-the_copy_key_goes_to_no_other_window | crates/snipdeck-app/src/selection.rs:797
+a_part_that_was_put_back_is_completed | crates/snipdeck-app/src/selection.rs:627
+an_emptied_clipboard_gets_the_users_own_back | crates/snipdeck-app/src/selection.rs:640
+a_new_text_that_cannot_be_read_yet_is_neither_replaced_nor_given_up | crates/snipdeck-app/src/selection.rs:650
+a_text_whose_marks_could_not_be_read_is_read_again | crates/snipdeck-app/src/selection.rs:670
+a_copy_made_between_the_two_reads_is_not_the_selection_and_stays | crates/snipdeck-app/src/selection.rs:682
+a_copy_made_after_a_part_was_put_back_stays | crates/snipdeck-app/src/selection.rs:690
+copied_during_the_wait | crates/snipdeck-app/src/selection.rs:703
+a_copy_made_before_the_target_is_asked_stays_and_no_key_goes_out | crates/snipdeck-app/src/selection.rs:721
+a_probe_written_anew_by_a_clipboard_manager_does_not_stop_the_grab | crates/snipdeck-app/src/selection.rs:729
+a_probe_that_is_never_confirmed_is_not_left_on_the_clipboard | crates/snipdeck-app/src/selection.rs:737
+a_copy_key_that_went_down_counts_although_its_releases_did_not_go_out | crates/snipdeck-app/src/selection.rs:746
+a_clipboard_that_never_comes_free_ends_the_grab_and_is_reported | crates/snipdeck-app/src/selection.rs:754
+a_stuck_clipboard_is_reported_and_not_taken_for_a_newer_copy | crates/snipdeck-app/src/selection.rs:763
+first_try | crates/snipdeck-app/src/selection.rs:794
+slow_reads_do_not_use_up_the_time_to_put_the_clipboard_back | crates/snipdeck-app/src/selection.rs:816
+a_first_try_that_takes_too_long_is_the_last | crates/snipdeck-app/src/selection.rs:821
+slow_tries_to_put_the_clipboard_back_do_not_add_up | crates/snipdeck-app/src/selection.rs:826
+the_copy_key_goes_to_no_other_window | crates/snipdeck-app/src/selection.rs:847
 
 ### crates/snipdeck-app/src/session_end.rs
 
@@ -8852,75 +8856,75 @@ write_persistent | crates/snipdeck-platform/src/pipeline.rs:64
 write_confirmed | crates/snipdeck-platform/src/pipeline.rs:68
 is_complete | crates/snipdeck-platform/src/pipeline.rs:72
 restore | crates/snipdeck-platform/src/pipeline.rs:78
-restore_forced | crates/snipdeck-platform/src/pipeline.rs:87
-PutBack | crates/snipdeck-platform/src/pipeline.rs:96
-Keyboard | crates/snipdeck-platform/src/pipeline.rs:106
-held_modifiers | crates/snipdeck-platform/src/pipeline.rs:108
-send | crates/snipdeck-platform/src/pipeline.rs:114
-Timing | crates/snipdeck-platform/src/pipeline.rs:118
-now | crates/snipdeck-platform/src/pipeline.rs:120
-sleep | crates/snipdeck-platform/src/pipeline.rs:122
-SystemTiming | crates/snipdeck-platform/src/pipeline.rs:127
-impl SystemTiming | crates/snipdeck-platform/src/pipeline.rs:129
-new | crates/snipdeck-platform/src/pipeline.rs:132
-impl Default for SystemTiming | crates/snipdeck-platform/src/pipeline.rs:137
-default | crates/snipdeck-platform/src/pipeline.rs:138
-impl Timing for SystemTiming | crates/snipdeck-platform/src/pipeline.rs:143
-now | crates/snipdeck-platform/src/pipeline.rs:144
-sleep | crates/snipdeck-platform/src/pipeline.rs:147
-Error | crates/snipdeck-platform/src/pipeline.rs:154
-impl Error | crates/snipdeck-platform/src/pipeline.rs:182
-keys_acted | crates/snipdeck-platform/src/pipeline.rs:185
-Env | crates/snipdeck-platform/src/pipeline.rs:191
-use_item | crates/snipdeck-platform/src/pipeline.rs:208
-use_item_erasing | crates/snipdeck-platform/src/pipeline.rs:229
-paste_and_leave | crates/snipdeck-platform/src/pipeline.rs:249
-wait_out | crates/snipdeck-platform/src/pipeline.rs:260
-Go | crates/snipdeck-platform/src/pipeline.rs:277
-impl From<bool> for Go | crates/snipdeck-platform/src/pipeline.rs:288
-from | crates/snipdeck-platform/src/pipeline.rs:289
-Began | crates/snipdeck-platform/src/pipeline.rs:296
-Waiting | crates/snipdeck-platform/src/pipeline.rs:307
-impl Waiting<C> | crates/snipdeck-platform/src/pipeline.rs:313
-poll | crates/snipdeck-platform/src/pipeline.rs:316
-begin_item_erasing | crates/snipdeck-platform/src/pipeline.rs:345
-copy_outcome | crates/snipdeck-platform/src/pipeline.rs:371
-paste_begin | crates/snipdeck-platform/src/pipeline.rs:377
-paste_over | crates/snipdeck-platform/src/pipeline.rs:391
-held_after_release | crates/snipdeck-platform/src/pipeline.rs:469
-tests | crates/snipdeck-platform/src/pipeline.rs:484
-text_and_html | crates/snipdeck-platform/src/pipeline.rs:491
-erased_characters_go_out_with_the_paste_key_once_the_write_is_confirmed | crates/snipdeck-platform/src/pipeline.rs:536
-a_use_called_off_before_the_keys_go_out_sends_nothing_and_restores_the_clipboard | crates/snipdeck-platform/src/pipeline.rs:549
-called_off | crates/snipdeck-platform/src/pipeline.rs:569
-a_use_called_off_with_the_item_left_on_the_clipboard_says_so | crates/snipdeck-platform/src/pipeline.rs:586
-a_use_that_fails_before_the_paste_erases_nothing | crates/snipdeck-platform/src/pipeline.rs:606
-paste_snapshots_writes_sends_waits_and_restores_in_order | crates/snipdeck-platform/src/pipeline.rs:621
-waiting | crates/snipdeck-platform/src/pipeline.rs:634
-a_ctrl_let_go_during_the_last_look_is_pressed_again_for_the_paste | crates/snipdeck-platform/src/pipeline.rs:654
-beginning_a_paste_sends_the_key_and_never_sleeps_through_the_wait | crates/snipdeck-platform/src/pipeline.rs:673
-polling_restores_only_once_the_restore_delay_has_passed_since_the_key | crates/snipdeck-platform/src/pipeline.rs:690
-the_clipboard_does_not_change_between_the_key_and_the_restore | crates/snipdeck-platform/src/pipeline.rs:713
-no_paste_key_goes_out_until_our_write_is_confirmed | crates/snipdeck-platform/src/pipeline.rs:725
-a_failed_snapshot_still_pastes_but_does_not_restore_and_says_so | crates/snipdeck-platform/src/pipeline.rs:754
-a_snapshot_that_left_a_format_out_is_not_put_back_and_says_so | crates/snipdeck-platform/src/pipeline.rs:765
-a_failed_restore_is_reported_as_not_restored | crates/snipdeck-platform/src/pipeline.rs:779
-a_restore_that_finds_newer_content_is_a_plain_paste | crates/snipdeck-platform/src/pipeline.rs:789
-blocked_input_copies_instead | crates/snipdeck-platform/src/pipeline.rs:796
-part_of_an_erase_reaching_the_target_is_reported_as_partly_sent | crates/snipdeck-platform/src/pipeline.rs:807
-a_paste_key_that_went_down_is_a_paste_although_its_releases_did_not_go_out | crates/snipdeck-platform/src/pipeline.rs:823
-a_write_that_is_never_confirmed_puts_the_whole_clipboard_back | crates/snipdeck-platform/src/pipeline.rs:839
-a_refused_or_failed_restore_does_not_fail_the_paste | crates/snipdeck-platform/src/pipeline.rs:853
-a_failed_transient_write_is_an_error_and_sends_no_keys | crates/snipdeck-platform/src/pipeline.rs:870
-copy_mode_never_injects_keys | crates/snipdeck-platform/src/pipeline.rs:878
-copy_routes_report_why | crates/snipdeck-platform/src/pipeline.rs:886
-plain_paste_writes_only_the_text_format | crates/snipdeck-platform/src/pipeline.rs:901
-held_alt_is_masked_in_the_injected_sequence | crates/snipdeck-platform/src/pipeline.rs:908
-a_held_alt_let_go_of_soon_is_waited_for_and_never_released_by_us | crates/snipdeck-platform/src/pipeline.rs:927
-a_held_win_is_waited_for_too | crates/snipdeck-platform/src/pipeline.rs:945
-an_alt_held_past_the_cap_is_masked_after_waiting_the_cap | crates/snipdeck-platform/src/pipeline.rs:957
-a_held_ctrl_or_shift_alone_is_not_waited_for | crates/snipdeck-platform/src/pipeline.rs:974
-an_unwritable_clipboard_is_an_error | crates/snipdeck-platform/src/pipeline.rs:986
+restore_forced | crates/snipdeck-platform/src/pipeline.rs:88
+PutBack | crates/snipdeck-platform/src/pipeline.rs:97
+Keyboard | crates/snipdeck-platform/src/pipeline.rs:107
+held_modifiers | crates/snipdeck-platform/src/pipeline.rs:109
+send | crates/snipdeck-platform/src/pipeline.rs:115
+Timing | crates/snipdeck-platform/src/pipeline.rs:119
+now | crates/snipdeck-platform/src/pipeline.rs:121
+sleep | crates/snipdeck-platform/src/pipeline.rs:123
+SystemTiming | crates/snipdeck-platform/src/pipeline.rs:128
+impl SystemTiming | crates/snipdeck-platform/src/pipeline.rs:130
+new | crates/snipdeck-platform/src/pipeline.rs:133
+impl Default for SystemTiming | crates/snipdeck-platform/src/pipeline.rs:138
+default | crates/snipdeck-platform/src/pipeline.rs:139
+impl Timing for SystemTiming | crates/snipdeck-platform/src/pipeline.rs:144
+now | crates/snipdeck-platform/src/pipeline.rs:145
+sleep | crates/snipdeck-platform/src/pipeline.rs:148
+Error | crates/snipdeck-platform/src/pipeline.rs:155
+impl Error | crates/snipdeck-platform/src/pipeline.rs:183
+keys_acted | crates/snipdeck-platform/src/pipeline.rs:186
+Env | crates/snipdeck-platform/src/pipeline.rs:192
+use_item | crates/snipdeck-platform/src/pipeline.rs:209
+use_item_erasing | crates/snipdeck-platform/src/pipeline.rs:230
+paste_and_leave | crates/snipdeck-platform/src/pipeline.rs:250
+wait_out | crates/snipdeck-platform/src/pipeline.rs:261
+Go | crates/snipdeck-platform/src/pipeline.rs:278
+impl From<bool> for Go | crates/snipdeck-platform/src/pipeline.rs:289
+from | crates/snipdeck-platform/src/pipeline.rs:290
+Began | crates/snipdeck-platform/src/pipeline.rs:297
+Waiting | crates/snipdeck-platform/src/pipeline.rs:308
+impl Waiting<C> | crates/snipdeck-platform/src/pipeline.rs:314
+poll | crates/snipdeck-platform/src/pipeline.rs:317
+begin_item_erasing | crates/snipdeck-platform/src/pipeline.rs:346
+copy_outcome | crates/snipdeck-platform/src/pipeline.rs:372
+paste_begin | crates/snipdeck-platform/src/pipeline.rs:378
+paste_over | crates/snipdeck-platform/src/pipeline.rs:392
+held_after_release | crates/snipdeck-platform/src/pipeline.rs:471
+tests | crates/snipdeck-platform/src/pipeline.rs:486
+text_and_html | crates/snipdeck-platform/src/pipeline.rs:493
+erased_characters_go_out_with_the_paste_key_once_the_write_is_confirmed | crates/snipdeck-platform/src/pipeline.rs:538
+a_use_called_off_before_the_keys_go_out_sends_nothing_and_restores_the_clipboard | crates/snipdeck-platform/src/pipeline.rs:551
+called_off | crates/snipdeck-platform/src/pipeline.rs:571
+a_use_called_off_with_the_item_left_on_the_clipboard_says_so | crates/snipdeck-platform/src/pipeline.rs:588
+a_use_that_fails_before_the_paste_erases_nothing | crates/snipdeck-platform/src/pipeline.rs:608
+paste_snapshots_writes_sends_waits_and_restores_in_order | crates/snipdeck-platform/src/pipeline.rs:623
+waiting | crates/snipdeck-platform/src/pipeline.rs:636
+a_ctrl_let_go_during_the_last_look_is_pressed_again_for_the_paste | crates/snipdeck-platform/src/pipeline.rs:656
+beginning_a_paste_sends_the_key_and_never_sleeps_through_the_wait | crates/snipdeck-platform/src/pipeline.rs:675
+polling_restores_only_once_the_restore_delay_has_passed_since_the_key | crates/snipdeck-platform/src/pipeline.rs:692
+the_clipboard_does_not_change_between_the_key_and_the_restore | crates/snipdeck-platform/src/pipeline.rs:715
+no_paste_key_goes_out_until_our_write_is_confirmed | crates/snipdeck-platform/src/pipeline.rs:727
+a_failed_snapshot_still_pastes_but_does_not_restore_and_says_so | crates/snipdeck-platform/src/pipeline.rs:756
+a_snapshot_that_left_a_format_out_is_not_put_back_and_says_so | crates/snipdeck-platform/src/pipeline.rs:767
+a_failed_restore_is_reported_as_not_restored | crates/snipdeck-platform/src/pipeline.rs:781
+a_restore_that_finds_newer_content_is_a_plain_paste | crates/snipdeck-platform/src/pipeline.rs:791
+blocked_input_copies_instead | crates/snipdeck-platform/src/pipeline.rs:798
+part_of_an_erase_reaching_the_target_is_reported_as_partly_sent | crates/snipdeck-platform/src/pipeline.rs:809
+a_paste_key_that_went_down_is_a_paste_although_its_releases_did_not_go_out | crates/snipdeck-platform/src/pipeline.rs:825
+a_write_that_is_never_confirmed_puts_the_whole_clipboard_back | crates/snipdeck-platform/src/pipeline.rs:841
+a_refused_or_failed_restore_does_not_fail_the_paste | crates/snipdeck-platform/src/pipeline.rs:855
+a_failed_transient_write_is_an_error_and_sends_no_keys | crates/snipdeck-platform/src/pipeline.rs:872
+copy_mode_never_injects_keys | crates/snipdeck-platform/src/pipeline.rs:880
+copy_routes_report_why | crates/snipdeck-platform/src/pipeline.rs:888
+plain_paste_writes_only_the_text_format | crates/snipdeck-platform/src/pipeline.rs:903
+held_alt_is_masked_in_the_injected_sequence | crates/snipdeck-platform/src/pipeline.rs:910
+a_held_alt_let_go_of_soon_is_waited_for_and_never_released_by_us | crates/snipdeck-platform/src/pipeline.rs:929
+a_held_win_is_waited_for_too | crates/snipdeck-platform/src/pipeline.rs:947
+an_alt_held_past_the_cap_is_masked_after_waiting_the_cap | crates/snipdeck-platform/src/pipeline.rs:959
+a_held_ctrl_or_shift_alone_is_not_waited_for | crates/snipdeck-platform/src/pipeline.rs:976
+an_unwritable_clipboard_is_an_error | crates/snipdeck-platform/src/pipeline.rs:988
 
 ### crates/snipdeck-platform/src/regional.rs
 
@@ -9056,111 +9060,112 @@ a_text_size_change_asks_for_a_new_read | crates/snipdeck-platform/src/system_loo
 ### crates/snipdeck-platform/src/testing.rs
 
 FakeClipboard | crates/snipdeck-platform/src/testing.rs:22
-impl FakeClipboard | crates/snipdeck-platform/src/testing.rs:110
-content_excluded | crates/snipdeck-platform/src/testing.rs:115
-index | crates/snipdeck-platform/src/testing.rs:126
-current | crates/snipdeck-platform/src/testing.rs:137
-note_written | crates/snipdeck-platform/src/testing.rs:142
-user_copies | crates/snipdeck-platform/src/testing.rs:149
-put_back | crates/snipdeck-platform/src/testing.rs:156
-may_write | crates/snipdeck-platform/src/testing.rs:167
-busy_for_clear | crates/snipdeck-platform/src/testing.rs:179
-impl Clipboard for FakeClipboard | crates/snipdeck-platform/src/testing.rs:188
-snapshot | crates/snipdeck-platform/src/testing.rs:191
-write_transient | crates/snipdeck-platform/src/testing.rs:205
-write_persistent | crates/snipdeck-platform/src/testing.rs:216
-write_confirmed | crates/snipdeck-platform/src/testing.rs:228
-is_complete | crates/snipdeck-platform/src/testing.rs:239
-restore | crates/snipdeck-platform/src/testing.rs:242
-restore_forced | crates/snipdeck-platform/src/testing.rs:250
-FakeKeyboard | crates/snipdeck-platform/src/testing.rs:277
-impl Keyboard for FakeKeyboard | crates/snipdeck-platform/src/testing.rs:290
-held_modifiers | crates/snipdeck-platform/src/testing.rs:291
-send | crates/snipdeck-platform/src/testing.rs:298
-FakeTiming | crates/snipdeck-platform/src/testing.rs:319
-impl Timing for FakeTiming | crates/snipdeck-platform/src/testing.rs:326
-now | crates/snipdeck-platform/src/testing.rs:327
-sleep | crates/snipdeck-platform/src/testing.rs:330
-lock | crates/snipdeck-platform/src/testing.rs:337
-TrayState | crates/snipdeck-platform/src/testing.rs:343
-EventSink | crates/snipdeck-platform/src/testing.rs:352
-FakeTray | crates/snipdeck-platform/src/testing.rs:357
-impl std::fmt::Debug for FakeTray | crates/snipdeck-platform/src/testing.rs:362
-fmt | crates/snipdeck-platform/src/testing.rs:363
-impl FakeTray | crates/snipdeck-platform/src/testing.rs:368
-new | crates/snipdeck-platform/src/testing.rs:370
-set_fail_show | crates/snipdeck-platform/src/testing.rs:386
-visible | crates/snipdeck-platform/src/testing.rs:392
-tooltip | crates/snipdeck-platform/src/testing.rs:398
-hotkeys_paused | crates/snipdeck-platform/src/testing.rs:404
-menus | crates/snipdeck-platform/src/testing.rs:410
-log | crates/snipdeck-platform/src/testing.rs:417
-emit | crates/snipdeck-platform/src/testing.rs:421
-set_on_screen | crates/snipdeck-platform/src/testing.rs:427
-left_click | crates/snipdeck-platform/src/testing.rs:435
-double_click | crates/snipdeck-platform/src/testing.rs:440
-right_click | crates/snipdeck-platform/src/testing.rs:447
-gesture | crates/snipdeck-platform/src/testing.rs:451
-pick | crates/snipdeck-platform/src/testing.rs:474
-taskbar_created | crates/snipdeck-platform/src/testing.rs:484
-impl Tray for FakeTray | crates/snipdeck-platform/src/testing.rs:500
-show | crates/snipdeck-platform/src/testing.rs:501
-hide | crates/snipdeck-platform/src/testing.rs:514
-set_tooltip | crates/snipdeck-platform/src/testing.rs:524
-set_hotkeys_paused | crates/snipdeck-platform/src/testing.rs:531
-set_history | crates/snipdeck-platform/src/testing.rs:538
-set_lock_available | crates/snipdeck-platform/src/testing.rs:545
-set_labels | crates/snipdeck-platform/src/testing.rs:552
-set_double_click_opens | crates/snipdeck-platform/src/testing.rs:559
-FakeSystemLook | crates/snipdeck-platform/src/testing.rs:569
-impl FakeSystemLook | crates/snipdeck-platform/src/testing.rs:571
-new | crates/snipdeck-platform/src/testing.rs:574
-set_text_scale_percent | crates/snipdeck-platform/src/testing.rs:579
-set | crates/snipdeck-platform/src/testing.rs:584
-impl SystemLookSource for FakeSystemLook | crates/snipdeck-platform/src/testing.rs:589
-read | crates/snipdeck-platform/src/testing.rs:590
-text_scale | crates/snipdeck-platform/src/testing.rs:594
-tests | crates/snipdeck-platform/src/testing.rs:600
-tray | crates/snipdeck-platform/src/testing.rs:605
-a_hidden_tray_hears_nothing | crates/snipdeck-platform/src/testing.rs:615
-clicks_and_menu_picks_reach_the_app_as_events | crates/snipdeck-platform/src/testing.rs:623
-a_double_click_asks_for_the_main_window | crates/snipdeck-platform/src/testing.rs:640
-explorer_restarting_brings_back_a_wanted_icon_even_after_a_failed_show | crates/snipdeck-platform/src/testing.rs:649
-the_app_hears_when_the_icon_appears_and_goes_once_per_change | crates/snipdeck-platform/src/testing.rs:663
-a_failed_re_add_leaves_the_icon_gone | crates/snipdeck-platform/src/testing.rs:684
-the_fake_look_follows_what_the_test_sets | crates/snipdeck-platform/src/testing.rs:696
-the_fake_text_scale_follows_what_the_test_sets | crates/snipdeck-platform/src/testing.rs:711
-FakeHello | crates/snipdeck-platform/src/testing.rs:720
-FakeHelloState | crates/snipdeck-platform/src/testing.rs:724
-impl std::fmt::Debug for FakeHello | crates/snipdeck-platform/src/testing.rs:737
-fmt | crates/snipdeck-platform/src/testing.rs:738
-impl Default for FakeHello | crates/snipdeck-platform/src/testing.rs:745
-default | crates/snipdeck-platform/src/testing.rs:746
-impl FakeHello | crates/snipdeck-platform/src/testing.rs:751
-new | crates/snipdeck-platform/src/testing.rs:754
-with | crates/snipdeck-platform/src/testing.rs:770
-set_availability | crates/snipdeck-platform/src/testing.rs:778
-set_ensure | crates/snipdeck-platform/src/testing.rs:783
-set_sign | crates/snipdeck-platform/src/testing.rs:788
-replace_credential | crates/snipdeck-platform/src/testing.rs:793
-set_non_deterministic | crates/snipdeck-platform/src/testing.rs:798
-deletions | crates/snipdeck-platform/src/testing.rs:804
-creates | crates/snipdeck-platform/src/testing.rs:811
-credential_exists | crates/snipdeck-platform/src/testing.rs:817
-os_prompts | crates/snipdeck-platform/src/testing.rs:823
-prompts | crates/snipdeck-platform/src/testing.rs:829
-impl HelloAuthenticator for FakeHello | crates/snipdeck-platform/src/testing.rs:834
-availability | crates/snipdeck-platform/src/testing.rs:835
-ensure_credential | crates/snipdeck-platform/src/testing.rs:839
-delete_credential | crates/snipdeck-platform/src/testing.rs:848
-sign_challenge | crates/snipdeck-platform/src/testing.rs:856
-hello_tests | crates/snipdeck-platform/src/testing.rs:875
-signatures_are_repeatable_until_the_credential_changes | crates/snipdeck-platform/src/testing.rs:879
-non_deterministic_mode_differs_each_time | crates/snipdeck-platform/src/testing.rs:890
-cancel_and_removed_map_to_errors | crates/snipdeck-platform/src/testing.rs:901
-availability_and_ensure_follow_the_fake | crates/snipdeck-platform/src/testing.rs:911
-a_missing_credential_is_removed_without_a_prompt | crates/snipdeck-platform/src/testing.rs:921
-debug_hides_the_secret | crates/snipdeck-platform/src/testing.rs:935
+impl FakeClipboard | crates/snipdeck-platform/src/testing.rs:116
+content_excluded | crates/snipdeck-platform/src/testing.rs:121
+index | crates/snipdeck-platform/src/testing.rs:132
+current | crates/snipdeck-platform/src/testing.rs:143
+note_written | crates/snipdeck-platform/src/testing.rs:148
+user_copies | crates/snipdeck-platform/src/testing.rs:155
+is_emptied | crates/snipdeck-platform/src/testing.rs:162
+put_back | crates/snipdeck-platform/src/testing.rs:169
+may_write | crates/snipdeck-platform/src/testing.rs:180
+busy_for_clear | crates/snipdeck-platform/src/testing.rs:192
+impl Clipboard for FakeClipboard | crates/snipdeck-platform/src/testing.rs:201
+snapshot | crates/snipdeck-platform/src/testing.rs:204
+write_transient | crates/snipdeck-platform/src/testing.rs:218
+write_persistent | crates/snipdeck-platform/src/testing.rs:229
+write_confirmed | crates/snipdeck-platform/src/testing.rs:241
+is_complete | crates/snipdeck-platform/src/testing.rs:252
+restore | crates/snipdeck-platform/src/testing.rs:255
+restore_forced | crates/snipdeck-platform/src/testing.rs:263
+FakeKeyboard | crates/snipdeck-platform/src/testing.rs:288
+impl Keyboard for FakeKeyboard | crates/snipdeck-platform/src/testing.rs:301
+held_modifiers | crates/snipdeck-platform/src/testing.rs:302
+send | crates/snipdeck-platform/src/testing.rs:309
+FakeTiming | crates/snipdeck-platform/src/testing.rs:330
+impl Timing for FakeTiming | crates/snipdeck-platform/src/testing.rs:337
+now | crates/snipdeck-platform/src/testing.rs:338
+sleep | crates/snipdeck-platform/src/testing.rs:341
+lock | crates/snipdeck-platform/src/testing.rs:348
+TrayState | crates/snipdeck-platform/src/testing.rs:354
+EventSink | crates/snipdeck-platform/src/testing.rs:363
+FakeTray | crates/snipdeck-platform/src/testing.rs:368
+impl std::fmt::Debug for FakeTray | crates/snipdeck-platform/src/testing.rs:373
+fmt | crates/snipdeck-platform/src/testing.rs:374
+impl FakeTray | crates/snipdeck-platform/src/testing.rs:379
+new | crates/snipdeck-platform/src/testing.rs:381
+set_fail_show | crates/snipdeck-platform/src/testing.rs:397
+visible | crates/snipdeck-platform/src/testing.rs:403
+tooltip | crates/snipdeck-platform/src/testing.rs:409
+hotkeys_paused | crates/snipdeck-platform/src/testing.rs:415
+menus | crates/snipdeck-platform/src/testing.rs:421
+log | crates/snipdeck-platform/src/testing.rs:428
+emit | crates/snipdeck-platform/src/testing.rs:432
+set_on_screen | crates/snipdeck-platform/src/testing.rs:438
+left_click | crates/snipdeck-platform/src/testing.rs:446
+double_click | crates/snipdeck-platform/src/testing.rs:451
+right_click | crates/snipdeck-platform/src/testing.rs:458
+gesture | crates/snipdeck-platform/src/testing.rs:462
+pick | crates/snipdeck-platform/src/testing.rs:485
+taskbar_created | crates/snipdeck-platform/src/testing.rs:495
+impl Tray for FakeTray | crates/snipdeck-platform/src/testing.rs:511
+show | crates/snipdeck-platform/src/testing.rs:512
+hide | crates/snipdeck-platform/src/testing.rs:525
+set_tooltip | crates/snipdeck-platform/src/testing.rs:535
+set_hotkeys_paused | crates/snipdeck-platform/src/testing.rs:542
+set_history | crates/snipdeck-platform/src/testing.rs:549
+set_lock_available | crates/snipdeck-platform/src/testing.rs:556
+set_labels | crates/snipdeck-platform/src/testing.rs:563
+set_double_click_opens | crates/snipdeck-platform/src/testing.rs:570
+FakeSystemLook | crates/snipdeck-platform/src/testing.rs:580
+impl FakeSystemLook | crates/snipdeck-platform/src/testing.rs:582
+new | crates/snipdeck-platform/src/testing.rs:585
+set_text_scale_percent | crates/snipdeck-platform/src/testing.rs:590
+set | crates/snipdeck-platform/src/testing.rs:595
+impl SystemLookSource for FakeSystemLook | crates/snipdeck-platform/src/testing.rs:600
+read | crates/snipdeck-platform/src/testing.rs:601
+text_scale | crates/snipdeck-platform/src/testing.rs:605
+tests | crates/snipdeck-platform/src/testing.rs:611
+tray | crates/snipdeck-platform/src/testing.rs:616
+a_hidden_tray_hears_nothing | crates/snipdeck-platform/src/testing.rs:626
+clicks_and_menu_picks_reach_the_app_as_events | crates/snipdeck-platform/src/testing.rs:634
+a_double_click_asks_for_the_main_window | crates/snipdeck-platform/src/testing.rs:651
+explorer_restarting_brings_back_a_wanted_icon_even_after_a_failed_show | crates/snipdeck-platform/src/testing.rs:660
+the_app_hears_when_the_icon_appears_and_goes_once_per_change | crates/snipdeck-platform/src/testing.rs:674
+a_failed_re_add_leaves_the_icon_gone | crates/snipdeck-platform/src/testing.rs:695
+the_fake_look_follows_what_the_test_sets | crates/snipdeck-platform/src/testing.rs:707
+the_fake_text_scale_follows_what_the_test_sets | crates/snipdeck-platform/src/testing.rs:722
+FakeHello | crates/snipdeck-platform/src/testing.rs:731
+FakeHelloState | crates/snipdeck-platform/src/testing.rs:735
+impl std::fmt::Debug for FakeHello | crates/snipdeck-platform/src/testing.rs:748
+fmt | crates/snipdeck-platform/src/testing.rs:749
+impl Default for FakeHello | crates/snipdeck-platform/src/testing.rs:756
+default | crates/snipdeck-platform/src/testing.rs:757
+impl FakeHello | crates/snipdeck-platform/src/testing.rs:762
+new | crates/snipdeck-platform/src/testing.rs:765
+with | crates/snipdeck-platform/src/testing.rs:781
+set_availability | crates/snipdeck-platform/src/testing.rs:789
+set_ensure | crates/snipdeck-platform/src/testing.rs:794
+set_sign | crates/snipdeck-platform/src/testing.rs:799
+replace_credential | crates/snipdeck-platform/src/testing.rs:804
+set_non_deterministic | crates/snipdeck-platform/src/testing.rs:809
+deletions | crates/snipdeck-platform/src/testing.rs:815
+creates | crates/snipdeck-platform/src/testing.rs:822
+credential_exists | crates/snipdeck-platform/src/testing.rs:828
+os_prompts | crates/snipdeck-platform/src/testing.rs:834
+prompts | crates/snipdeck-platform/src/testing.rs:840
+impl HelloAuthenticator for FakeHello | crates/snipdeck-platform/src/testing.rs:845
+availability | crates/snipdeck-platform/src/testing.rs:846
+ensure_credential | crates/snipdeck-platform/src/testing.rs:850
+delete_credential | crates/snipdeck-platform/src/testing.rs:859
+sign_challenge | crates/snipdeck-platform/src/testing.rs:867
+hello_tests | crates/snipdeck-platform/src/testing.rs:886
+signatures_are_repeatable_until_the_credential_changes | crates/snipdeck-platform/src/testing.rs:890
+non_deterministic_mode_differs_each_time | crates/snipdeck-platform/src/testing.rs:901
+cancel_and_removed_map_to_errors | crates/snipdeck-platform/src/testing.rs:912
+availability_and_ensure_follow_the_fake | crates/snipdeck-platform/src/testing.rs:922
+a_missing_credential_is_removed_without_a_prompt | crates/snipdeck-platform/src/testing.rs:932
+debug_hides_the_secret | crates/snipdeck-platform/src/testing.rs:946
 
 ### crates/snipdeck-platform/src/tray.rs
 
@@ -9791,44 +9796,44 @@ format_name | crates/snipdeck-platform/src/windows/clipboard.rs:1181
 snapshot_job | crates/snipdeck-platform/src/windows/clipboard.rs:1191
 restore_job | crates/snipdeck-platform/src/windows/clipboard.rs:1268
 restore_forced_job | crates/snipdeck-platform/src/windows/clipboard.rs:1309
-note_put_back | crates/snipdeck-platform/src/windows/clipboard.rs:1342
-put_back | crates/snipdeck-platform/src/windows/clipboard.rs:1362
-set_markers | crates/snipdeck-platform/src/windows/clipboard.rs:1376
-read_text_job | crates/snipdeck-platform/src/windows/clipboard.rs:1384
-read_rich_job | crates/snipdeck-platform/src/windows/clipboard.rs:1395
-read_png_job | crates/snipdeck-platform/src/windows/clipboard.rs:1435
-read_image_open | crates/snipdeck-platform/src/windows/clipboard.rs:1445
-read_files_job | crates/snipdeck-platform/src/windows/clipboard.rs:1468
-read_files_open | crates/snipdeck-platform/src/windows/clipboard.rs:1480
-clear_if_text_job | crates/snipdeck-platform/src/windows/clipboard.rs:1494
-clear_if_sequence_job | crates/snipdeck-platform/src/windows/clipboard.rs:1525
-drain_clipboard_updates | crates/snipdeck-platform/src/windows/clipboard.rs:1549
-answer_sent_messages | crates/snipdeck-platform/src/windows/clipboard.rs:1571
-OpenGuard | crates/snipdeck-platform/src/windows/clipboard.rs:1579
-impl OpenGuard | crates/snipdeck-platform/src/windows/clipboard.rs:1581
-open | crates/snipdeck-platform/src/windows/clipboard.rs:1582
-impl Drop for OpenGuard | crates/snipdeck-platform/src/windows/clipboard.rs:1599
-drop | crates/snipdeck-platform/src/windows/clipboard.rs:1600
-set_now | crates/snipdeck-platform/src/windows/clipboard.rs:1608
-Global | crates/snipdeck-platform/src/windows/clipboard.rs:1613
-impl Global | crates/snipdeck-platform/src/windows/clipboard.rs:1615
-copy_of | crates/snipdeck-platform/src/windows/clipboard.rs:1617
-into_clipboard | crates/snipdeck-platform/src/windows/clipboard.rs:1642
-impl Drop for Global | crates/snipdeck-platform/src/windows/clipboard.rs:1652
-drop | crates/snipdeck-platform/src/windows/clipboard.rs:1653
-read_global | crates/snipdeck-platform/src/windows/clipboard.rs:1673
-tests | crates/snipdeck-platform/src/windows/clipboard.rs:1693
-paste_files_go_to_the_profile_only_when_packaged | crates/snipdeck-platform/src/windows/clipboard.rs:1701
-text | crates/snipdeck-platform/src/windows/clipboard.rs:1718
-has_format | crates/snipdeck-platform/src/windows/clipboard.rs:1722
-persistent_text_reads_back_without_markers | crates/snipdeck-platform/src/windows/clipboard.rs:1743
-a_private_kept_copy_carries_the_markers | crates/snipdeck-platform/src/windows/clipboard.rs:1753
-a_private_copy_carries_the_viewer_ignore_marker | crates/snipdeck-platform/src/windows/clipboard.rs:1767
-reading_a_transient_write_leaves_the_sequence_number_alone | crates/snipdeck-platform/src/windows/clipboard.rs:1791
-restore_after_a_read_puts_the_old_content_back | crates/snipdeck-platform/src/windows/clipboard.rs:1811
-restore_never_overwrites_newer_content | crates/snipdeck-platform/src/windows/clipboard.rs:1824
-the_item_outlives_its_owner | crates/snipdeck-platform/src/windows/clipboard.rs:1838
-paste_folders_keep_the_previous_and_the_next_start_removes_them | crates/snipdeck-platform/src/windows/clipboard.rs:1849
+note_put_back | crates/snipdeck-platform/src/windows/clipboard.rs:1343
+put_back | crates/snipdeck-platform/src/windows/clipboard.rs:1363
+set_markers | crates/snipdeck-platform/src/windows/clipboard.rs:1377
+read_text_job | crates/snipdeck-platform/src/windows/clipboard.rs:1385
+read_rich_job | crates/snipdeck-platform/src/windows/clipboard.rs:1396
+read_png_job | crates/snipdeck-platform/src/windows/clipboard.rs:1436
+read_image_open | crates/snipdeck-platform/src/windows/clipboard.rs:1446
+read_files_job | crates/snipdeck-platform/src/windows/clipboard.rs:1469
+read_files_open | crates/snipdeck-platform/src/windows/clipboard.rs:1481
+clear_if_text_job | crates/snipdeck-platform/src/windows/clipboard.rs:1495
+clear_if_sequence_job | crates/snipdeck-platform/src/windows/clipboard.rs:1526
+drain_clipboard_updates | crates/snipdeck-platform/src/windows/clipboard.rs:1550
+answer_sent_messages | crates/snipdeck-platform/src/windows/clipboard.rs:1572
+OpenGuard | crates/snipdeck-platform/src/windows/clipboard.rs:1580
+impl OpenGuard | crates/snipdeck-platform/src/windows/clipboard.rs:1582
+open | crates/snipdeck-platform/src/windows/clipboard.rs:1583
+impl Drop for OpenGuard | crates/snipdeck-platform/src/windows/clipboard.rs:1600
+drop | crates/snipdeck-platform/src/windows/clipboard.rs:1601
+set_now | crates/snipdeck-platform/src/windows/clipboard.rs:1609
+Global | crates/snipdeck-platform/src/windows/clipboard.rs:1614
+impl Global | crates/snipdeck-platform/src/windows/clipboard.rs:1616
+copy_of | crates/snipdeck-platform/src/windows/clipboard.rs:1618
+into_clipboard | crates/snipdeck-platform/src/windows/clipboard.rs:1643
+impl Drop for Global | crates/snipdeck-platform/src/windows/clipboard.rs:1653
+drop | crates/snipdeck-platform/src/windows/clipboard.rs:1654
+read_global | crates/snipdeck-platform/src/windows/clipboard.rs:1674
+tests | crates/snipdeck-platform/src/windows/clipboard.rs:1694
+paste_files_go_to_the_profile_only_when_packaged | crates/snipdeck-platform/src/windows/clipboard.rs:1702
+text | crates/snipdeck-platform/src/windows/clipboard.rs:1719
+has_format | crates/snipdeck-platform/src/windows/clipboard.rs:1723
+persistent_text_reads_back_without_markers | crates/snipdeck-platform/src/windows/clipboard.rs:1744
+a_private_kept_copy_carries_the_markers | crates/snipdeck-platform/src/windows/clipboard.rs:1754
+a_private_copy_carries_the_viewer_ignore_marker | crates/snipdeck-platform/src/windows/clipboard.rs:1768
+reading_a_transient_write_leaves_the_sequence_number_alone | crates/snipdeck-platform/src/windows/clipboard.rs:1792
+restore_after_a_read_puts_the_old_content_back | crates/snipdeck-platform/src/windows/clipboard.rs:1812
+restore_never_overwrites_newer_content | crates/snipdeck-platform/src/windows/clipboard.rs:1825
+the_item_outlives_its_owner | crates/snipdeck-platform/src/windows/clipboard.rs:1839
+paste_folders_keep_the_previous_and_the_next_start_removes_them | crates/snipdeck-platform/src/windows/clipboard.rs:1850
 
 ### crates/snipdeck-platform/src/windows/clipboard_history.rs
 
@@ -13537,7 +13542,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/src/controller/tests/toggle_spam.rs` | 4 |
 | `crates/snipdeck-app/src/controller/tests/tray.rs` | 36 |
 | `crates/snipdeck-app/src/controller/tests/undo_order.rs` | 2 |
-| `crates/snipdeck-app/src/controller/tests/use_paste.rs` | 118 |
+| `crates/snipdeck-app/src/controller/tests/use_paste.rs` | 119 |
 | `crates/snipdeck-app/src/controller/tests/viewer_lock.rs` | 1 |
 | `crates/snipdeck-app/src/crash.rs` (inline) | 16 |
 | `crates/snipdeck-app/src/demo.rs` (inline) | 3 |
@@ -13598,7 +13603,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/src/screen_clip.rs` (inline) | 15 |
 | `crates/snipdeck-app/src/search_mark.rs` (inline) | 9 |
 | `crates/snipdeck-app/src/search_suggest.rs` (inline) | 10 |
-| `crates/snipdeck-app/src/selection.rs` (inline) | 23 |
+| `crates/snipdeck-app/src/selection.rs` (inline) | 27 |
 | `crates/snipdeck-app/src/session_end.rs` (inline) | 6 |
 | `crates/snipdeck-app/src/settings.rs` (inline) | 78 |
 | `crates/snipdeck-app/src/settings_binding.rs` (inline) | 21 |

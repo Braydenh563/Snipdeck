@@ -199,6 +199,9 @@ impl ClipboardText for snipdeck_platform::testing::FakeClipboard {
                 *after -= 1;
             }
         }
+        if self.unreadable {
+            return None;
+        }
         self.current()?.data().iter().find_map(|d| match d {
             snipdeck_platform::payload::Data::Text(text) => Some(text.clone()),
             _ => None,
@@ -208,6 +211,13 @@ impl ClipboardText for snipdeck_platform::testing::FakeClipboard {
         self.held_history.clone()
     }
     fn read_rich(&mut self) -> snipdeck_platform::clipboard_watch::RichClip {
+        if self.rich_busy > 0 {
+            self.rich_busy -= 1;
+            return snipdeck_platform::clipboard_watch::RichClip::default();
+        }
+        if let Some(copied) = self.copied_before_rich.take() {
+            self.user_copies(copied);
+        }
         if self.content_excluded() {
             return snipdeck_platform::clipboard_watch::RichClip {
                 excluded: true,

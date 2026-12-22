@@ -109,11 +109,11 @@ enum Stage {
 enum Over {
     /// The probe: the Target was not asked to copy.
     Probe,
-    /// The Target's copy: this number (when it was known just before the text was read), or this
-    /// text. A changed number alone proves nothing: it also rises when a delayed format is
-    /// rendered, for a clipboard manager as much as for our own read.
+    /// The Target's copy: this number (from just before the text was read), or this text.
+    /// A changed number alone proves nothing: it also rises when a delayed format is rendered, for
+    /// a clipboard manager as much as for our own read.
     Answer {
-        sequence: Option<u32>,
+        sequence: u32,
         text: ClipboardDigest,
     },
     /// Our own put-back that lacks a format, at this number.
@@ -201,11 +201,14 @@ impl<C: Clipboard + ClipboardText> PendingCapture<C> {
                 }
                 &Stage::Answering(looks) => {
                     // Before the reads: a copy the user makes during them has another number.
-                    let sequence = env.clipboard.sequence_number();
-                    if let Some(text) = env.clipboard.read_text()
+                    // No number: the clipboard is stuck, and a read would only block again.
+                    if let Some(sequence) = env.clipboard.sequence_number()
+                        && let Some(text) = env.clipboard.read_text()
                         && text != PROBE
+                        && let rich = env.clipboard.read_rich()
+                        // Without it, whether the copy asks to be kept out is not known: again.
+                        && (rich.excluded || rich.text.is_some())
                     {
-                        let rich = env.clipboard.read_rich();
                         let over = Over::Answer {
                             sequence,
                             text: ClipboardDigest::of(&text),
@@ -217,12 +220,9 @@ impl<C: Clipboard + ClipboardText> PendingCapture<C> {
                         } else if rich.text.as_ref() == Some(&text) {
                             Grab::Selection(rich)
                         } else {
-                            // The second read raced a newer copy: the text read first is the
-                            // Target's, without the flavours of the other.
-                            Grab::Selection(RichClip {
-                                text: Some(text),
-                                ..RichClip::default()
-                            })
+                            // The second read found a newer copy: whether the Target's asked to be
+                            // kept out was never seen, and the newer one is not the selection.
+                            Grab::Unavailable
                         };
                         return self.restore(env, grab, over, None);
                     }
@@ -248,7 +248,7 @@ impl<C: Clipboard + ClipboardText> PendingCapture<C> {
             Over::Anything => true,
             Over::Part(sequence) if *sequence != now => return Replace::No,
             Over::Part(_) => true,
-            Over::Answer { sequence, .. } => *sequence == Some(now),
+            Over::Answer { sequence, .. } => *sequence == now,
             Over::Probe => clipboard.write_confirmed(&self.written),
         };
         if known {
@@ -624,7 +624,7 @@ mod tests {
     }
 
     #[test]
-    fn an_emptied_clipboard_gets_the_users_own_back() {
+    fn a_part_that_was_put_back_is_completed() {
         let mut w = World::new();
         let mut grab = held_up(&mut w);
         w.clipboard.restore_forced_result = Some(Ok(PutBack::Partly(0)));
@@ -634,6 +634,56 @@ mod tests {
         w.clipboard.restore_forced_result = None;
         assert!(matches!(finish(&mut w, &mut grab), Grab::Selection(_)));
         assert_eq!(held(&w), Some(Data::Text("mine".into())));
+    }
+
+    #[test]
+    fn an_emptied_clipboard_gets_the_users_own_back() {
+        let mut w = World::new();
+        let mut grab = held_up(&mut w);
+        w.clipboard.restore_forced_result = None;
+        w.clipboard.is_emptied();
+        assert!(matches!(finish(&mut w, &mut grab), Grab::Selection(_)));
+        assert_eq!(held(&w), Some(Data::Text("mine".into())));
+    }
+
+    #[test]
+    fn a_new_text_that_cannot_be_read_yet_is_neither_replaced_nor_given_up() {
+        for (now_there, stays) in [("newer", "newer"), ("chosen words", "mine")] {
+            let mut w = World::new();
+            let mut grab = held_up(&mut w);
+            let before = tries(&w);
+            w.clipboard.restore_forced_result = None;
+            w.clipboard.user_copies(text(now_there));
+            w.clipboard.unreadable = true;
+            for _ in 0..30 {
+                assert_eq!(poll(&mut w, &mut grab), None);
+                w.timing.now += Duration::from_millis(10);
+            }
+            assert_eq!(tries(&w), before);
+            w.clipboard.unreadable = false;
+            assert!(matches!(finish(&mut w, &mut grab), Grab::Selection(_)));
+            assert_eq!(held(&w), Some(Data::Text(stays.into())));
+        }
+    }
+
+    #[test]
+    fn a_text_whose_marks_could_not_be_read_is_read_again() {
+        let mut w = answered();
+        w.clipboard.arrival_excluded = true;
+        w.clipboard.rich_busy = 2;
+        assert_eq!(w.capture(), None, "a password manager's copy");
+        let mut w = answered();
+        w.clipboard.rich_busy = 2;
+        assert_eq!(w.capture().as_deref(), Some("chosen words"));
+        assert_eq!(held(&w), Some(Data::Text("mine".into())));
+    }
+
+    #[test]
+    fn a_copy_made_between_the_two_reads_is_not_the_selection_and_stays() {
+        let mut w = answered();
+        w.clipboard.copied_before_rich = Some(text("newer"));
+        assert_eq!(w.capture(), None);
+        assert_eq!(held(&w), Some(Data::Text("newer".into())));
     }
 
     #[test]
