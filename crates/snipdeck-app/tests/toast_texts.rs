@@ -205,8 +205,8 @@ fn s(text: &str) -> String {
     text.to_owned()
 }
 
-const fn left_out(count: usize, why: LeftOutWhy) -> Option<LeftOut> {
-    Some(LeftOut { count, why })
+const fn left_out(count: usize, why: LeftOutWhy) -> LeftOut {
+    LeftOut { count, why }
 }
 
 /// One message per variant, with the awkward arguments (no app name, a count of one, a count of
@@ -323,7 +323,7 @@ fn samples() -> Vec<ToastMessage> {
         M::BackupRestored {
             items: 5,
             in_trash: 2,
-            left_out: left_out(3, LeftOutWhy::NoPassword),
+            left_out: Some(left_out(3, LeftOutWhy::NoPassword)),
         },
         M::RestoreFailed(Cause::NotArchive),
         M::DatabaseRebuilt {
@@ -332,7 +332,7 @@ fn samples() -> Vec<ToastMessage> {
             kept: s("snipdeck.damaged-20261017-1030"),
             unreadable: false,
             missing_sensitive: 1,
-            left_out: left_out(2, LeftOutWhy::Damaged),
+            left_out: Some(left_out(2, LeftOutWhy::Damaged)),
         },
         M::RebuildNeedsRestart,
         M::RebuildUnfinished,
@@ -431,7 +431,7 @@ fn samples() -> Vec<ToastMessage> {
         M::BackupRestored {
             items: 1,
             in_trash: 1,
-            left_out: left_out(1, LeftOutWhy::OtherAccount),
+            left_out: Some(left_out(1, LeftOutWhy::OtherAccount)),
         },
         M::Imported { items: 0 },
         M::Imported { items: 1 },
@@ -856,26 +856,26 @@ fn what_a_toast_carries_reaches_its_sentence() {
             (
                 5,
                 0,
-                left_out(1, LeftOutWhy::NoPassword),
+                Some(left_out(1, LeftOutWhy::NoPassword)),
                 "Restored 5 items from the backup. 1 sensitive item was left out: this backup\u{2019}s master password wasn\u{2019}t entered.",
             ),
             (
                 5,
                 2,
-                left_out(3, LeftOutWhy::OtherAccount),
+                Some(left_out(3, LeftOutWhy::OtherAccount)),
                 "Restored 5 items from the backup; 2 of them are also in the Trash. 3 sensitive items were left out: its key belongs to another Windows account or PC, or a Windows password reset locked it.",
             ),
             // Not "your library already has everything in that backup".
             (
                 0,
                 0,
-                left_out(2, LeftOutWhy::KeyStore),
+                Some(left_out(2, LeftOutWhy::KeyStore)),
                 "No items were restored. 2 sensitive items were left out: Windows couldn\u{2019}t open this backup\u{2019}s key.",
             ),
             (
                 0,
                 0,
-                left_out(2, LeftOutWhy::NoKey),
+                Some(left_out(2, LeftOutWhy::NoKey)),
                 "No items were restored. 2 sensitive items were left out: your library doesn\u{2019}t have this backup\u{2019}s key.",
             ),
         ] {
@@ -895,7 +895,7 @@ fn what_a_toast_carries_reaches_its_sentence() {
                 kept: s("old"),
                 unreadable: false,
                 missing_sensitive: 0,
-                left_out: left_out(3, LeftOutWhy::Damaged),
+                left_out: Some(left_out(3, LeftOutWhy::Damaged)),
             }),
             "Library rebuilt: 5 items restored, 2 recovered. Your old library is kept in the folder old. 3 sensitive items were left out: the data in this backup is damaged."
         );
