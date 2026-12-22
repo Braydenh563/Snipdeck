@@ -168,7 +168,8 @@ fn the_hotkey_recorder_says_why_it_ignored_a_key() {
     press(ui.window(), &key(Key::F9));
     assert_eq!(ui.get_hk_reason(), "Function keys need Ctrl, Alt or Win too.", "a bare function key");
 
-    chord(ui.window(), &[Key::Control, Key::Alt], &key(Key::CapsLock));
+    // Ctrl+Shift: on Windows a made-up key event with Ctrl+Alt counts as AltGr unless it is a letter or a digit.
+    chord(ui.window(), &[Key::Control, Key::Shift], &key(Key::CapsLock));
     assert_eq!(ui.get_hk_reason(), "This key cannot be part of a shortcut.", "a key with no name");
     assert!(ui.get_hk_recording(), "still listening");
     assert_eq!(
