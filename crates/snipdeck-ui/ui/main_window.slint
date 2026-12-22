@@ -1593,7 +1593,7 @@ export component MainWindow inherits Window {
     property <length> drag-x: 0px;
     property <length> drag-y: 0px;
     // A drag of an item or a list is going on, wherever the pointer is: Esc cancels it.
-    property <bool> drag-on: false;
+    out property <bool> drag-on: false;
     // The list moved under a resting pointer: the host reports the pointer at this place again, so the drop line and the
     // place a drop lands follow the row that is there now.
     callback drag-scrolled(x: length, y: length);
@@ -1607,6 +1607,15 @@ export component MainWindow inherits Window {
     function drag-done() {
         root.drag-away();
         root.drag-on = false;
+    }
+    // The pointer drags something at this place of the window, where nothing takes it. Off the list, the list rests.
+    function drag-elsewhere(x: length, y: length) {
+        root.drag-on = true;
+        let area-x = root.tile ? grid.absolute-position.x : list.absolute-position.x;
+        let area-y = root.tile ? grid.absolute-position.y : list.absolute-position.y;
+        if (x < area-x || x > area-x + (root.tile ? grid.width : list.width) || y < area-y || y > area-y + (root.tile ? grid.height : list.height)) {
+            root.drag-away();
+        }
     }
     // Below the last row is "at the end". Not under a group's header: a folded group would swallow the item.
     pure function lands-last(from: int, y: length, view: length, content: length) -> bool {
@@ -1727,6 +1736,20 @@ export component MainWindow inherits Window {
         root.cursor = 0;
         root.query-changed(text);
     }
+
+    // An ancestor of everything sees the pointer first and takes nothing from it. A drag takes its hover away until it
+    // ends, which a row that scrolled out of the list cannot tell: it is gone.
+    window-area := TouchArea {
+        changed has-hover => { if (self.has-hover && root.drag-on) { root.drag-done(); } }
+
+        DropArea {
+            width: parent.width;
+            height: parent.height;
+            can-drop(event) => {
+                root.drag-elsewhere(self.absolute-position.x + event.position.x, self.absolute-position.y + event.position.y);
+                DragAction.none
+            }
+        }
 
     root-scope := FocusScope {
         // Not a Tab stop of its own (MAIN-57): it only catches the window's keys; it has no name to read and nothing
@@ -2060,6 +2083,7 @@ export component MainWindow inherits Window {
                                                 root.payload-row(event.data) >= 0 && !root.in-trash ? DragAction.move : DragAction.none
                                             }
                                             dropped(event) => {
+                                                root.drag-done();
                                                 root.row-dropped-on-trash(root.payload-row(event.data));
                                                 return DragAction.move;
                                             }
@@ -2115,6 +2139,7 @@ export component MainWindow inherits Window {
                                                 (root.payload-row(event.data) >= 0 && !root.in-trash) || (root.payload-list(event.data) >= 0 && root.payload-list(event.data) != i) ? DragAction.move : DragAction.none
                                             }
                                             dropped(event) => {
+                                                root.drag-done();
                                                 if (root.payload-row(event.data) >= 0) {
                                                     root.row-dropped-on-list(root.payload-row(event.data), i);
                                                 } else {
@@ -2171,6 +2196,7 @@ export component MainWindow inherits Window {
                                                 root.payload-row(event.data) >= 0 && !root.in-trash ? DragAction.move : DragAction.none
                                             }
                                             dropped(event) => {
+                                                root.drag-done();
                                                 root.row-dropped-on-tag(root.payload-row(event.data), i);
                                                 return DragAction.move;
                                             }
@@ -3939,6 +3965,7 @@ export component MainWindow inherits Window {
                 }
             }
         }
+    }
     }
 
     // The items the list holds: a group header is no item, and its folded members still are (the host sets `list-total`).

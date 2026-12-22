@@ -4252,3 +4252,58 @@ fn a_message_over_the_lowest_cards_does_not_take_a_drag() {
         assert_eq!(r.ui.get_toast_text(), "Moved to position 3 of 40");
     });
 }
+
+/// Drags "Card 02" to the lower edge until the list has no such row on screen any more.
+fn lift_and_scroll_away(r: &Rig) {
+    let from = centre(&card(r, "Card 02"));
+    lift_at(r, from);
+    point(r, slint::LogicalPosition::new(from.x, list_foot(r) - 8.0));
+    for _ in 0..90 {
+        tick(16);
+    }
+    assert!(r.ui.get_drag_live());
+}
+
+#[test]
+fn a_drag_over_a_tab_leaves_the_list_at_rest_and_the_tab_takes_it() {
+    on_ui_thread(|| {
+        let r = rig_with_cards(40);
+        lift_and_scroll_away(&r);
+        let shown = r.ui.get_current_tab();
+        let tab = ElementQuery::from_root(&r.ui)
+            .match_accessible_role(AccessibleRole::Tab)
+            .find_all()
+            .into_iter()
+            .find(|t| t.accessible_item_index() != usize::try_from(shown).ok())
+            .expect("another tab");
+        point(&r, centre(&tab));
+        for _ in 0..20 {
+            tick(16);
+            assert!(!r.ui.get_drag_live(), "the list has it no more");
+        }
+        assert_eq!(card_at_the_line(&r), None);
+        let_go(&r, centre(&tab));
+        assert!(!r.titles().contains(&"Card 02".to_string()));
+        assert!(!r.ui.get_drag_on());
+    });
+}
+
+#[test]
+fn a_message_is_back_once_the_drag_of_a_row_that_scrolled_away_is_over() {
+    on_ui_thread(|| {
+        let r = rig_with_cards(40);
+        r.ui.set_toast_text("Moved to position 3 of 40".into());
+        tick(400);
+        let toasts = || ElementHandle::find_by_element_type_name(&r.ui, "Toast").count();
+        assert_eq!(toasts(), 1);
+        lift_and_scroll_away(&r);
+        assert_eq!(toasts(), 0, "out of the way");
+        let away = slint::LogicalPosition::new(centre(&lowest_card(&r)).x, 3.0);
+        point(&r, away);
+        let_go(&r, away);
+        assert_eq!(toasts(), 1);
+        point(&r, slint::LogicalPosition::new(away.x, away.y + 2.0));
+        assert!(!r.ui.get_drag_on(), "Esc closes the Panel again");
+        assert_eq!(r.ui.get_toast_text(), "Moved to position 3 of 40");
+    });
+}

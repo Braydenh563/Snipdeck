@@ -470,7 +470,7 @@ export component PanelWindow inherits Window {
     property <length> drag-x: 0px;
     property <length> drag-y: 0px;
     // A drag of an item or a list is going on, wherever the pointer is: Esc cancels it.
-    property <bool> drag-on: false;
+    out property <bool> drag-on: false;
     // The list moved under a resting pointer: the host reports the pointer at this place again, so the drop line and the
     // place a drop lands follow the row that is there now.
     callback drag-scrolled(x: length, y: length);
@@ -480,11 +480,18 @@ export component PanelWindow inherits Window {
     public function drag-away() {
         root.drag-live = false;
         root.edge-dir = 0;
+        root.drag-under = false;
     }
     function drag-done() {
         root.drag-away();
         root.drag-on = false;
-        root.drag-under = false;
+    }
+    // The pointer drags something at this place of the window, where nothing takes it. Off the list, the list rests.
+    function drag-elsewhere(x: length, y: length) {
+        root.drag-on = true;
+        if (x < list.absolute-position.x || x > list.absolute-position.x + list.width || y < list.absolute-position.y || y > list.absolute-position.y + list.height) {
+            root.drag-away();
+        }
     }
     // The toast lies over the lowest rows. It is out of the way while an item is dragged, and a drag that begins on its
     // message belongs to the row under it: the host presses there and brings the pointer to where it is now.
@@ -1510,14 +1517,22 @@ export component PanelWindow inherits Window {
     // forwards them, so every control inside works as before. The edge dock collapses on its leaving.
     panel-area := TouchArea {
         visible: !root.dock-collapsed;
-        changed has-hover => { root.panel-hovered(self.has-hover); }
+        changed has-hover => {
+            root.panel-hovered(self.has-hover);
+            // A drag takes the hover away until it ends. A row that scrolled out of the list is gone and cannot tell.
+            if (self.has-hover && root.drag-on) { root.drag-done(); }
+        }
 
         // Text dropped on the Panel is saved as a new item in the list it shows (the host reads the payload).
         DropArea {
             width: parent.width;
             height: parent.height;
-            can-drop(event) => { root.payload-text(event.data) != "" ? DragAction.copy : DragAction.none }
+            can-drop(event) => {
+                root.drag-elsewhere(self.absolute-position.x + event.position.x, self.absolute-position.y + event.position.y);
+                root.payload-text(event.data) != "" ? DragAction.copy : DragAction.none
+            }
             dropped(event) => {
+                root.drag-done();
                 root.text-dropped(root.payload-text(event.data));
                 return DragAction.copy;
             }
@@ -2596,6 +2611,10 @@ export component PanelWindow inherits Window {
                             self.focus();
                         }
                         drop-accepted(data) => { root.payload-row(data) >= 0 && !root.searching }
+                        dragged-here => {
+                            root.drag-away();
+                            root.drag-on = true;
+                        }
                         tab-dropped(index, data) => { root.drag-done(); root.row-dropped-on-tab(root.payload-row(data), index); }
                         add-clicked => { root.add-list-requested(); }
                         lists-clicked(y) => {

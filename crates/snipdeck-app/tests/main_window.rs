@@ -2842,3 +2842,56 @@ fn a_drop_below_the_last_card_puts_it_at_the_end() {
         }
     });
 }
+
+/// The dragged row has scrolled out of the list: the list has no such row any more.
+fn lift_and_scroll_away(r: &Rig) -> slint::LogicalPosition {
+    let from = lift(r, "Card 02");
+    point(r, slint::LogicalPosition::new(from.x, 690.0));
+    for _ in 0..90 {
+        pass(16);
+    }
+    assert!(r.ui.get_scroll_y().abs() > 200.0, "the list scrolled");
+    from
+}
+
+#[test]
+fn a_drag_that_left_the_list_leaves_it_at_rest() {
+    on_ui_thread(|| {
+        for view in [MainView::Comfortable, MainView::Tile] {
+            let r = rig_with_many_cards(view);
+            let from = lift_and_scroll_away(&r);
+            let away = slint::LogicalPosition::new(from.x, 8.0);
+            point(&r, away);
+            pass(32);
+            let at = r.ui.get_scroll_y();
+            for _ in 0..20 {
+                pass(16);
+            }
+            assert!((r.ui.get_scroll_y() - at).abs() < 0.5, "it stands still");
+            for id in ["MainWindow::drop-line", "MainWindow::tile-drop-line"] {
+                assert_eq!(ElementHandle::find_by_element_id(&r.ui, id).count(), 0);
+            }
+            assert!(r.ui.get_drag_on(), "still a drag");
+            let_go(&r, away);
+            // The next move of the pointer is no drag any more, and Esc is an Esc again.
+            point(&r, slint::LogicalPosition::new(from.x, 300.0));
+            assert!(!r.ui.get_drag_on() && !r.ui.get_drag_live());
+            assert_eq!(r.titles(), many_cards());
+        }
+    });
+}
+
+#[test]
+fn a_row_that_scrolled_away_and_is_dropped_on_the_trash_ends_its_drag() {
+    on_ui_thread(|| {
+        let r = rig_with_many_cards(MainView::Comfortable);
+        lift_and_scroll_away(&r);
+        let trash = ElementHandle::find_by_element_id(&r.ui, "MainWindow::side-trash")
+            .next()
+            .expect("the Trash");
+        point(&r, centre(&trash));
+        let_go(&r, centre(&trash));
+        assert!(!r.titles().contains(&"Card 02".to_string()));
+        assert!(!r.ui.get_drag_on());
+    });
+}

@@ -71,7 +71,7 @@ pub fn wire_panel(w: &ui::PanelWindow) {
             // The first move starts the drag, the second one is part of it.
             moved(window, x, y);
             moved(window, x, y);
-            if !w.get_drag_live() {
+            if !w.get_drag_on() {
                 // No row to drag there: letting go must not click what is under the toast.
                 cancel(window);
                 w.set_drag_under(false);

@@ -44,6 +44,8 @@ export component Tab inherits Rectangle {
     callback double-clicked();
     // A dragged item is over the tab: whether the host accepts the payload, and the drop itself.
     pure callback drop-accepted(data-transfer) -> bool;
+    // Something is dragged over the tab.
+    callback dragged-here();
     callback dropped(data-transfer);
 
     property <bool> hovered: (touch.has-hover && root.enabled) || root.show-hover;
@@ -139,7 +141,10 @@ export component Tab inherits Rectangle {
         width: parent.width;
         height: parent.height;
         enabled: root.enabled;
-        can-drop(event) => { root.drop-accepted(event.data) ? DragAction.move : DragAction.none }
+        can-drop(event) => {
+            root.dragged-here();
+            root.drop-accepted(event.data) ? DragAction.move : DragAction.none
+        }
         dropped(event) => {
             root.dropped(event.data);
             return DragAction.move;
@@ -257,6 +262,8 @@ export component ListTabBar inherits Rectangle {
     callback lists-clicked(y: length);
     // An item dragged from the list was dropped on tab `index`; `drop-accepted` asks the host whether the payload is one.
     pure callback drop-accepted(data-transfer) -> bool;
+    // Something is dragged over a tab.
+    callback dragged-here();
     callback tab-dropped(index: int, data: data-transfer);
     // Right-click, Menu or Shift+F10 on tab `index`: where to put the menu, in window coordinates.
     callback menu-requested(index: int, x: length, y: length);
@@ -413,6 +420,7 @@ export component ListTabBar inherits Rectangle {
                     index: i;
                     count: root.tabs.length;
                     drop-accepted(data) => { root.drop-accepted(data) }
+                    dragged-here => { root.dragged-here(); }
                     dropped(data) => { root.tab-dropped(i, data); }
                     focus-visible: (scope.has-focus || root.show-focus) && i == root.current && !root.none-selected;
                     menu-hint: root.menu-hint;
