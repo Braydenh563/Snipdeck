@@ -8,14 +8,21 @@ checklist and can wait.
 
 **Before you start**
 
-- Use the newest build from `main` (it holds everything up to PR #249). Start it with `Snipdeck.bat`, or the Start-menu
-  shortcut if you installed it. Keep Notepad open beside it.
+- **Get the right version.** There is no published release yet, and `main` does not hold these fixes until you merge PR #5.
+  Until then, download the work branch as a zip:
+  `https://github.com/braydenh563/snipdeck/archive/refs/heads/claude/compassionate-pascal-pod8ux.zip`. Unzip it, open
+  Command Prompt in that folder and run `Snipdeck.bat build`. The first build is slow. It opens your real library.
+  A plain double-click on `Snipdeck.bat` does not work yet, because it looks for a published release.
+- Where a step says `snipdeck.exe`, use `dist\snipdeck-app.exe` in that folder. With a version you built yourself, skip the
+  steps that need the installer, the Store or a release: 41, 42, 43 and 51.
+- Keep Notepad open beside Snipdeck.
 - The Panel hotkey is **Ctrl+Shift+Y** on a new install (older installs keep **Ctrl+Alt+Space**). Settings > Shortcuts shows yours.
   The Picker is **Ctrl+Shift+Space**.
 - Some steps use a **test library** so your real one is never touched. To make one, quit Snipdeck from the tray
   (right-click > Quit). Open Command Prompt in the folder that holds `snipdeck.exe`. Run
   `snipdeck.exe --data-dir C:\SnipA`. That starts Snipdeck on a separate, empty library in `C:\SnipA`. Quit it from its
   tray icon when the step says so. Delete the folder when you are done. Any empty folder name works.
+  Quit the normal Snipdeck first, or the two compete for the same shortcuts.
 - Steps that use your own library say so.
 
 **Numbers.** Steps 1 to 42 keep the numbers you already used, with two swaps (see the table at the end). The two lists
@@ -30,7 +37,7 @@ are marked **DONE** and you can skip them.
 Each says which report it answers. A merged fix is not a fix that works on your PC until you run its step.
 
 ### Step 5 · Alt+Tab closes a Panel drop-down (your report: Alt+Tab did not close it; fixed in #224)
-- Open the Panel, then open its menu or any drop-down (for example Settings > Theme).
+- Open the Panel, then open its **⋯** menu.
 - Press Alt+Tab to Notepad.
 - Expect: the drop-down closes. Nothing else moves.
 - Repeat with a click away and with Esc. Expect: it closes each time.
@@ -45,7 +52,8 @@ Each says which report it answers. A merged fix is not a fix that works on your 
 
 ### Step 8.2 · Finding the shortcuts, and the Picker (your report: you did not know Ctrl+Shift+Space existed; fixed in #229 and #238)
 - Rest the mouse on the tray icon. Expect: the hover text has a line like "Open Panel: Ctrl+Shift+Y" and one for the Picker.
-- Right-click the tray icon. Expect: Open Panel, Open Picker and Take screenshot show their shortcut at the right of the entry.
+- Right-click the tray icon. Expect: Open Panel and Open Picker show their shortcut at the right of the entry.
+- Known bug, being fixed: **Take screenshot** may show `Ctrl+Alt+C` there. That shortcut is Quick capture (it saves text), not a screenshot.
 - In Settings > Shortcuts change the Panel shortcut. Expect: the tray menu and hover text show the new one at once.
 - Click into Notepad and press Ctrl+Shift+Space. Expect: the Picker opens beside your text cursor.
 - Click each filter chip under the search box in turn. Then type a search with no results. Expect: the Picker window keeps the same height every time (room for 9 rows).
@@ -63,7 +71,7 @@ Each says which report it answers. A merged fix is not a fix that works on your 
 - Undock the Panel, dock it again, then paste into VS Code. Expect: it pastes.
 
 ### Step 13 · Edge password copies stay out of Recent (your report: an Edge password copy showed in Recent; fixed in #216)
-- Panel > Recent (the clock tab). If asked "Keep a Recent list of what you copy?", choose Yes.
+- Panel > Recent (the clock tab). If asked "Keep what you copy in Recent?", choose Yes.
 - In Edge open `edge://wallet/passwords` (in Chrome `chrome://password-manager/passwords` if you have it) and reveal a saved password.
 - Press its Copy button. Expect: nothing new in Recent.
 - Select the revealed text and press Ctrl+C. Expect: nothing new in Recent.
@@ -133,7 +141,7 @@ Each says which report it answers. A merged fix is not a fix that works on your 
 - Show the Panel on the Colours tab and save a file again. Expect: the item still goes to an ordinary list, and the toast names the list.
 
 ### Step 46 · Quick capture, and its toast (your report: no notice on screen and no Undo while the Panel was docked; fixed in #215)
-- Settings > Shortcuts: note the Capture chord (`Ctrl+Alt+C` on a new install).
+- Settings > Shortcuts: note the **Quick capture** shortcut (`Ctrl+Alt+C` on a new install).
 - Collapse and dock the Panel at a screen edge.
 - Select a few words in Notepad and press the chord.
 - Expect: a toast shows on the screen saying "Saved to <list>" with **Undo**. The words are a new item at the top of that list.
@@ -171,7 +179,7 @@ Anything that differs from "Expect" is a real finding. Steps 52 to 55 use test l
 - Make `C:\SnipD`: run `snipdeck.exe --data-dir C:\SnipD`, then quit it from its tray icon.
 - Open PowerShell and run `$f = [IO.File]::Open('C:\SnipD\snipdeck.db','Open','ReadWrite','None')`. Leave the window open. This holds the library file the way another program would.
 - In Command Prompt run `snipdeck.exe --data-dir C:\SnipD`.
-- Expect: a window "Snipdeck couldn't open your library" with a sentence that another program is using the library. It shows "Your Snipdeck folder" with `C:\SnipD`, and a "Details" line.
+- Expect: a window headed "Snipdeck couldn’t open your library" with a sentence that another program is using the library. It shows "Your Snipdeck folder" with `C:\SnipD`, and a "Details" line.
 - Expect: the buttons are **Open data folder** and **Quit**. There is no "Start a new library…" button (it only shows for a failed update or a failed read).
 - Press **Open data folder**. Expect: Explorer opens `C:\SnipD`, and the window stays.
 - Press **Quit**. Expect: Snipdeck exits and no tray icon remains. Run it again and press Esc in the window. Expect: the same.
@@ -187,20 +195,19 @@ Anything that differs from "Expect" is a real finding. Steps 52 to 55 use test l
 - Press **Open backups folder** and keep that window. Quit this Snipdeck from its tray.
 - Run `snipdeck.exe --data-dir C:\SnipB` (a new, empty library). Settings > Backups and your data > **Open backups folder**.
 - Copy the backup file from `C:\SnipA`'s backups folder into this one. Close and reopen Settings so the row shows.
-- Press **Restore** on that row.
-- Expect: a window says "This backup is protected by a master password. Enter it, then restore again…".
+- Press **Restore** on that row. A preview opens. Press **Restore** in the preview.
+- Expect: the preview closes, the unlock window opens, and a message says "This backup is protected by a master password. Enter it, then restore again. Or close the window and restore again without its sensitive items."
 - Type a wrong password. Expect: an error, and nothing is restored.
-- Type `test-password-1`. Press **Restore** again.
+- Type `test-password-1`. Then restore again: **Restore** on the row, **Restore** in the preview.
 - Expect: "plain one" and "secret one" are both in the library, and "secret one" can be revealed after you unlock.
 - Quit from the tray.
 
 ### Step 54 · Close the backup's password window without a password (#228)
 - Start a new empty library with `snipdeck.exe --data-dir C:\SnipC`. Copy the backup file from step 53 into its backups folder (**Open backups folder** in Settings).
-- Press **Restore** on that row. The password window appears.
+- Press **Restore** on that row, then **Restore** in the preview. The unlock window opens.
 - Close the window without typing anything.
-- Press **Restore** again. Expect: "plain one" comes back, and the notice says how many sensitive items were left out.
-- Press **Restore** a third time. Expect: it asks for the password again.
-- Send me the exact notice text. I could not read its wording from the code.
+- Restore again (row, then preview). Expect: "plain one" comes back, and the message reads "Restored N items from the backup. 1 sensitive item was left out: it could not be unlocked." N also counts the starter items, so it is more than 1.
+- Restore a third time (row, then preview). Expect: it asks for the password again.
 
 ### Step 55 · Restore a backup made under another Windows account (#228, user guide)
 Needs a second Windows account on this PC (Windows Settings > Accounts > Other users > Add account; a local account is fine).
@@ -208,9 +215,9 @@ Needs a second Windows account on this PC (Windows Settings > Accounts > Other u
 - Settings > Backups and your data > **Back up now**. Copy the backup file to `C:\Users\Public`. Quit Snipdeck.
 - Switch user (do not sign out) to the other account. Run Snipdeck there on a new library.
 - Settings > Backups and your data > **Open backups folder**. Copy the file into it. Close and reopen Settings so the row shows.
-- Press **Restore** on that row.
-- Expect: the normal item comes back. The sensitive item does not (it is skipped; sensitive items only restore for the account that made them), and the notice or preview says so. No crash, and no password window.
-- Send me the wording of that notice. I could not confirm it.
+- If that account cannot open Snipdeck, copy the Snipdeck folder to `C:\Users\Public` and run it from there.
+- Press **Restore** on that row. Expect: a preview that says 1 sensitive item was skipped. Press **Restore** in the preview.
+- Expect: the normal item comes back, and the message reads "Restored N items from the backup. 1 sensitive item was left out: it could not be unlocked." No crash, and no password window.
 - Switch back to your account and delete the copied files.
 
 ### Step 56 · Main window height at 225 %, and on a second monitor (#248)
@@ -416,7 +423,7 @@ Use a test list with three items named P, D and X, in that order.
 - Expect: the text is typed into Notepad and the Panel hides.
 
 ### Step 12 · Recent keeps a copy
-- Panel > Recent (the clock tab). If asked "Keep a Recent list of what you copy?", choose Yes.
+- Panel > Recent (the clock tab). If asked "Keep what you copy in Recent?", choose Yes.
 - Copy some text in Notepad. Expect: the copy appears in Recent.
 
 ### Step 13a · Win+V is separate from Recent
