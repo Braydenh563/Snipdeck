@@ -143,6 +143,21 @@ pub enum ToastMessage {
     BackupPasswordLeft,
     /// "Your library locked. The sensitive item you were editing was closed without saving."
     LockedEditorClosed,
+    /// "What you were typing in a sensitive item could not be brought back. You have to type it again." (after an unlock: the
+    /// text sealed at the lock does not open)
+    TypedTextLost {
+        /// What else happened, said first: the password was changed or removed.
+        done: Option<Box<ToastMessage>>,
+    },
+    /// The item is there, and the file with its content is missing.
+    ItemFileMissing,
+    /// Saved, without the ticked tags that were deleted while the editor was open.
+    SavedWithoutTags {
+        /// The list the item is in.
+        list: String,
+        /// The names of those tags.
+        tags: Vec<String>,
+    },
     /// "Your library locked. What you were typing in the sensitive item is kept, and comes back
     /// when you unlock."
     LockedEditorKept,

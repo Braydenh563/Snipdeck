@@ -4016,6 +4016,11 @@ msgstr "Guardado en {}"
 msgid "Saved to {}. The same text was already in {}."
 msgstr "Guardado en {}. El mismo texto ya estaba en {}."
 
+msgid "Saved to {}. The tag {} was deleted meanwhile, so it was left out."
+msgid_plural "Saved to {}. The tags {} were deleted meanwhile, so they were left out."
+msgstr[0] "Guardado en {}. La etiqueta {} se eliminó mientras tanto, así que se omitió."
+msgstr[1] "Guardado en {}. Las etiquetas {} se eliminaron mientras tanto, así que se omitieron."
+
 msgid "Saved {}"
 msgstr "Guardado {}"
 
@@ -4388,6 +4393,9 @@ msgstr "Snipdeck no puede proteger una clave en este PC, así que no hay contras
 
 msgid "Snipdeck can’t read that file. It may be in use or protected."
 msgstr "Snipdeck no puede leer ese archivo. Puede que esté en uso o protegido."
+
+msgid "Snipdeck can’t read the text this item had before. What you typed is here. Saving replaces the old text, and this can’t be undone."
+msgstr "Snipdeck no puede leer el texto que tenía este fragmento. Lo que escribiste está aquí. Al guardar se reemplaza el texto anterior, y esto no se puede deshacer."
 
 msgid "Snipdeck can’t watch the clipboard, so Recent stays empty. Restart Snipdeck to try again."
 msgstr "Snipdeck no puede vigilar el portapapeles, así que Recientes seguirá vacío. Reinicia Snipdeck para intentarlo de nuevo."
@@ -4865,6 +4873,12 @@ msgstr "No se pudo abrir el diálogo de archivos. Escribe la ruta en su lugar."
 
 msgid "The file is on another computer. Opening it may send that computer your Windows sign-in details, so open it only if you trust it."
 msgstr "El archivo está en otro equipo. Al abrirlo, ese equipo puede recibir sus datos de inicio de sesión de Windows; ábralo solo si confía en él."
+
+msgid "The file with this item’s content is missing, so nothing was opened or saved. If your Snipdeck folder is synced or on another drive, bring its files back and try again."
+msgstr "Falta el archivo con el contenido de este fragmento, así que no se abrió ni se guardó nada. Si tu carpeta de Snipdeck está sincronizada o en otra unidad, recupera sus archivos e inténtalo de nuevo."
+
+msgid "The file with this item’s content is missing, so nothing was saved."
+msgstr "Falta el archivo con el contenido de este fragmento, así que no se guardó nada."
 
 msgid "The first {} of {} colours."
 msgstr "Los primeros {} de {} colores."
@@ -5565,6 +5579,9 @@ msgstr "Los cambios no se han guardado."
 
 msgid "What you changed in this item has not been saved."
 msgstr "Los cambios en este fragmento no se han guardado."
+
+msgid "What you were typing in a sensitive item could not be brought back. You have to type it again."
+msgstr "No se pudo recuperar lo que estabas escribiendo en un fragmento sensible. Tienes que volver a escribirlo."
 
 msgid "Wheel"
 msgstr "Rueda"

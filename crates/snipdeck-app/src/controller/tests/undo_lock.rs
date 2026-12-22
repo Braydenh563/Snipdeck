@@ -294,6 +294,7 @@ fn undoing_a_list_delete_that_moved_its_items_brings_the_group_back() {
 
 const MARKER: &str = "PLAINTEXT-MARKER-73";
 const PASSWORD: &str = "seven grey boats at noon";
+const NEXT: &str = "eight green kites at dawn";
 
 pub(super) fn with_keys(mut w: World) -> World {
     w.ctl.set_key_provider(Box::new(
@@ -556,6 +557,33 @@ fn what_was_typed_outlives_the_item_deleted_while_locked() {
     w.ctl.item_editor_save(&input);
     assert!(w.ctl.item_editor_view().is_none(), "saved as a new item");
     assert!(stored(&w, id), "the deleted one is still in the Trash");
+}
+
+#[test]
+fn a_lost_text_does_not_hide_the_password_change_or_an_older_editor() {
+    let mut w = typing_a_secret("first secret");
+    w.ctl.lock_now();
+    w.ctl.open_new_item(Origin::Main);
+    unlock(&mut w);
+    let mut input = w.ctl.item_editor_view().expect("editor").fields;
+    input.sensitive = true;
+    input.content = "second secret".to_owned();
+    w.ctl.item_editor_autosave(&input);
+    w.ctl.lock_now();
+    let top = w.ctl.parked_sensitive.last_mut().expect("the second one");
+    top.sealed.clear();
+    let job = w
+        .ctl
+        .begin_change_master_password(PASSWORD, NEXT, NEXT)
+        .expect("checked");
+    assert_eq!(w.ctl.finish_master(job.run()), Ok(()));
+    assert_eq!(
+        message(&w),
+        ToastMessage::TypedTextLost {
+            done: Some(Box::new(ToastMessage::MasterPasswordChanged))
+        }
+    );
+    assert_eq!(editor_text(&w).as_deref(), Some("first secret"));
 }
 
 // ---- Row 16: Save after an Undo behind the open editor -------------------------------------------

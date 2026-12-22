@@ -45,6 +45,8 @@ struct Rig {
     editor: EditorBinding<Store, FakeClipboard, FakeKeyboard, FakeTiming>,
     _binding: Binding,
     effects: Rc<RefCell<Vec<Effect>>>,
+    /// What the app takes for the time; the timers run on the mocked clock.
+    clock: FixedClock,
     /// The data folder.
     data: std::path::PathBuf,
     /// Holds a temporary data folder up for the life of the rig.
@@ -66,6 +68,7 @@ fn rig() -> Rig {
 /// The Panel and the item editor over a library kept on disk in `data` (seeded the first time).
 /// A second rig on the same folder is a restart.
 fn rig_at(data: &Path, provider: &SharedProvider) -> Rig {
+    let clock = FixedClock::new(now());
     let mut store = Store::open(data).expect("store");
     if snipdeck_store::BoardRepo::boards(&store)
         .expect("boards")
@@ -81,7 +84,7 @@ fn rig_at(data: &Path, provider: &SharedProvider) -> Rig {
             timing: FakeTiming::default(),
         },
         Box::new(FakeTargets::new(Some(demo::target()))),
-        Box::new(FixedClock::new(now())),
+        Box::new(clock.clone()),
         // "More options" open: the tests drive Kind, Title, Colour, Tags and Privacy too.
         Settings {
             editor_more_open: true,
@@ -117,6 +120,7 @@ fn rig_at(data: &Path, provider: &SharedProvider) -> Rig {
         editor,
         _binding: binding,
         effects,
+        clock,
         data: data.to_owned(),
         guard: None,
     }
@@ -521,6 +525,44 @@ fn the_window_close_button_asks_when_something_changed_and_closes_when_not() {
             !r.ctl.borrow().item_editor_open(),
             "nothing changed: it just closes"
         );
+    });
+}
+
+/// A shorter "Lock after" counts at once, not when the timer of the longer one ends.
+#[test]
+fn a_shorter_idle_lock_does_not_wait_for_the_longer_one() {
+    on_ui_thread(|| {
+        let r = rig();
+        let minutes = |n| {
+            r.ctl
+                .borrow_mut()
+                .update_settings(|s| s.idle_lock_minutes = n);
+            // Any use of the Panel redraws it, as a choice in Settings does.
+            r.panel.invoke_query_changed("".into());
+            settle();
+        };
+        {
+            let mut ctl = r.ctl.borrow_mut();
+            ctl.set_kdf_params(
+                snipdeck_store::crypto::KdfParams::insecure_for_tests(64, 1, 1).expect("params"),
+            );
+            let pw = support::pw("main");
+            assert_eq!(ctl.set_master_password(pw, pw), Ok(()));
+        }
+        let pass = |by: Duration| {
+            r.clock.set(snipdeck_app::host::Clock::now(&r.clock) + by);
+            wait(by);
+        };
+        minutes(240);
+        pass(Duration::from_secs(30));
+        minutes(1);
+        pass(Duration::from_secs(29));
+        assert!(!r.ctl.borrow().library_locked(), "not a minute yet");
+        // In steps, as time goes: a redraw may put the timer off by its least wait.
+        for _ in 0..4 {
+            pass(Duration::from_millis(500));
+        }
+        assert!(r.ctl.borrow().library_locked());
     });
 }
 

@@ -103,6 +103,9 @@ export global ToastTexts {
     pure public function locked-editor-closed() -> string {
         return @tr("Your library locked after a while. The sensitive item you were editing was closed without saving.");
     }
+    pure public function typed-text-lost() -> string {
+        return @tr("What you were typing in a sensitive item could not be brought back. You have to type it again.");
+    }
     pure public function locked-editor-kept() -> string {
         return @tr("Your library locked. What you were typing in the sensitive item is kept, and comes back when you unlock.");
     }
@@ -135,6 +138,10 @@ export global ToastTexts {
     }
     pure public function saved(list: string) -> string {
         return @tr("Saved to {}", list);
+    }
+    // The tags are named, in one string with commas between them.
+    pure public function saved-without-tags(list: string, tags: string, count: int) -> string {
+        return @tr("Saved to {}. The tag {} was deleted meanwhile, so it was left out." | "Saved to {}. The tags {} were deleted meanwhile, so they were left out." % count, list, tags);
     }
     pure public function saved-from-clipboard(list: string) -> string {
         return @tr("Saved from clipboard to {}", list);
@@ -736,6 +743,9 @@ export global ToastTexts {
     }
     pure public function item-gone() -> string {
         return @tr("This item was deleted. Nothing was saved.");
+    }
+    pure public function item-file-missing() -> string {
+        return @tr("The file with this item’s content is missing, so nothing was opened or saved. If your Snipdeck folder is synced or on another drive, bring its files back and try again.");
     }
     pure public function list-gone() -> string {
         return @tr("That list was deleted. Choose another list.");
