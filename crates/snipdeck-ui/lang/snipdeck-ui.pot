@@ -584,7 +584,7 @@ msgstr ""
 msgid "At the text cursor"
 msgstr ""
 
-#: ui/onboarding.slint:554 ui/panel.slint:3383 ui/startup_failure.slint:233
+#: ui/onboarding.slint:554 ui/panel.slint:3383 ui/startup_failure.slint:245
 msgid "Back"
 msgstr ""
 
@@ -1450,7 +1450,7 @@ msgstr ""
 msgid "Couldn’t open the folder"
 msgstr ""
 
-#: ui/startup_failure.slint:172
+#: ui/startup_failure.slint:186
 msgid "Couldn’t open the folder. Open it yourself in your file manager."
 msgstr ""
 
@@ -1796,7 +1796,7 @@ msgstr ""
 msgid "Detail pane"
 msgstr ""
 
-#: ui/components/detail-pane.slint:92 ui/components/detail-pane.slint:135 ui/startup_failure.slint:184 ui/startup_failure.slint:193
+#: ui/components/detail-pane.slint:92 ui/components/detail-pane.slint:135 ui/startup_failure.slint:198 ui/startup_failure.slint:207
 msgid "Details"
 msgstr ""
 
@@ -3968,7 +3968,7 @@ msgstr ""
 msgid "Open backups folder"
 msgstr ""
 
-#: ui/help.slint:132 ui/help.slint:282 ui/settings.slint:2127 ui/startup_failure.slint:233
+#: ui/help.slint:132 ui/help.slint:282 ui/settings.slint:2127 ui/startup_failure.slint:245
 msgid "Open data folder"
 msgstr ""
 
@@ -4682,7 +4682,7 @@ msgstr ""
 msgid "Quick-use numbers"
 msgstr ""
 
-#: ui/menu_texts.slint:207 ui/startup_failure.slint:244 ui/tray_texts.slint:18
+#: ui/menu_texts.slint:207 ui/startup_failure.slint:256 ui/tray_texts.slint:18
 msgid "Quit"
 msgstr ""
 
@@ -5416,7 +5416,7 @@ msgstr ""
 msgid "Set a Paste next shortcut…"
 msgstr ""
 
-#: ui/startup_failure.slint:244
+#: ui/startup_failure.slint:256
 msgid "Set library aside and start"
 msgstr ""
 
@@ -5656,7 +5656,7 @@ msgstr ""
 msgid "Snipdeck can’t watch the clipboard, so Recent stays empty. Restart Snipdeck to try again."
 msgstr ""
 
-#: ui/startup_failure.slint:137
+#: ui/startup_failure.slint:100
 msgid "Snipdeck couldn’t move your library aside, so it is still where it was."
 msgstr ""
 
@@ -5676,7 +5676,7 @@ msgstr ""
 msgid "Snipdeck couldn’t open the key to your sensitive items, so they would be left out. Nothing was done."
 msgstr ""
 
-#: ui/startup_failure.slint:126
+#: ui/startup_failure.slint:99
 msgid "Snipdeck couldn’t open your library"
 msgstr ""
 
@@ -5700,7 +5700,7 @@ msgstr ""
 msgid "Snipdeck couldn’t save this item. Nothing was changed."
 msgstr ""
 
-#: ui/startup_failure.slint:54 ui/startup_failure.slint:124
+#: ui/startup_failure.slint:54 ui/startup_failure.slint:137
 msgid "Snipdeck couldn’t start"
 msgstr ""
 
@@ -5720,7 +5720,7 @@ msgstr ""
 msgid "Snipdeck found a problem in your library. Export a copy to be safe."
 msgstr ""
 
-#: ui/startup_failure.slint:212
+#: ui/startup_failure.slint:104
 msgid "Snipdeck found no backup in your backups folder."
 msgstr ""
 
@@ -5788,7 +5788,7 @@ msgstr ""
 msgid "Snipdeck waits in the tray so the shortcuts work after you sign in."
 msgstr ""
 
-#: ui/startup_failure.slint:202
+#: ui/startup_failure.slint:101
 msgid "Snipdeck will move your library into a new folder inside your Snipdeck folder and start with an empty one. Nothing is deleted."
 msgstr ""
 
@@ -5852,7 +5852,7 @@ msgstr ""
 msgid "Star"
 msgstr ""
 
-#: ui/startup_failure.slint:226
+#: ui/startup_failure.slint:238
 msgid "Start a new library…"
 msgstr ""
 
@@ -5880,7 +5880,7 @@ msgstr ""
 msgid "Start with Windows"
 msgstr ""
 
-#: ui/startup_failure.slint:126
+#: ui/startup_failure.slint:99
 msgid "Start with a new library?"
 msgstr ""
 
@@ -6674,7 +6674,7 @@ msgstr ""
 msgid "Titles, text and labels all count."
 msgstr ""
 
-#: ui/startup_failure.slint:211
+#: ui/startup_failure.slint:103
 msgid "To bring a backup back afterwards, use Settings > Backups and your data > Restore."
 msgstr ""
 
@@ -6994,7 +6994,7 @@ msgstr ""
 msgid "Up or Down"
 msgstr ""
 
-#: ui/startup_failure.slint:263 ui/startup_failure.slint:279
+#: ui/startup_failure.slint:275 ui/startup_failure.slint:291
 msgid "Updating your library…"
 msgstr ""
 
@@ -7354,7 +7354,7 @@ msgstr ""
 msgid "Your Snipdeck data folder is on a network drive. A share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups there instead."
 msgstr ""
 
-#: ui/startup_failure.slint:157 ui/startup_failure.slint:166
+#: ui/startup_failure.slint:171 ui/startup_failure.slint:180
 msgid "Your Snipdeck folder"
 msgstr ""
 
