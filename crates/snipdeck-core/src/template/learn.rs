@@ -259,14 +259,14 @@ fn day_at(text: &str, locale: Locale) -> Option<(usize, Kind)> {
 
 /// For each token of `a`, the token of `b` it is matched with: the heaviest run of equal tokens in
 /// the same order. Takes the cells it needs from `room`; `None` when they are not there.
-fn align(a: &Source<'_>, b: &Source<'_>, room: &mut usize) -> Option<Vec<Option<usize>>> {
-    let (n, m) = (a.tokens.len(), b.tokens.len());
-    let same = |i: usize, j: usize| a.word(i) == b.word(j);
-    let head = (0..n.min(m)).take_while(|&i| same(i, i)).count();
-    let tail = (0..n.min(m) - head)
-        .take_while(|&i| same(n - 1 - i, m - 1 - i))
+fn align(first: &Source<'_>, other: &Source<'_>, room: &mut usize) -> Option<Vec<Option<usize>>> {
+    let (firsts, others) = (first.tokens.len(), other.tokens.len());
+    let same = |i: usize, j: usize| first.word(i) == other.word(j);
+    let head = (0..firsts.min(others)).take_while(|&i| same(i, i)).count();
+    let tail = (0..firsts.min(others) - head)
+        .take_while(|&i| same(firsts - 1 - i, others - 1 - i))
         .count();
-    let (rows, cols) = (n - head - tail, m - head - tail);
+    let (rows, cols) = (firsts - head - tail, others - head - tail);
     let cells = (rows + 1).checked_mul(cols + 1)?;
     *room = room.checked_sub(cells)?;
     let mut table = vec![0_u32; cells];
@@ -275,23 +275,23 @@ fn align(a: &Source<'_>, b: &Source<'_>, room: &mut usize) -> Option<Vec<Option<
         for j in (0..cols).rev() {
             let skip = table[cell(i + 1, j)].max(table[cell(i, j + 1)]);
             table[cell(i, j)] = if same(head + i, head + j) {
-                skip.max(table[cell(i + 1, j + 1)] + a.weight(head + i))
+                skip.max(table[cell(i + 1, j + 1)] + first.weight(head + i))
             } else {
                 skip
             };
         }
     }
-    let mut pairs = vec![None; n];
+    let mut pairs = vec![None; firsts];
     for (i, pair) in pairs.iter_mut().enumerate().take(head) {
         *pair = Some(i);
     }
     for i in 0..tail {
-        pairs[n - 1 - i] = Some(m - 1 - i);
+        pairs[firsts - 1 - i] = Some(others - 1 - i);
     }
     let (mut i, mut j) = (0, 0);
     while i < rows && j < cols {
         let here = table[cell(i, j)];
-        if same(head + i, head + j) && here == table[cell(i + 1, j + 1)] + a.weight(head + i) {
+        if same(head + i, head + j) && here == table[cell(i + 1, j + 1)] + first.weight(head + i) {
             pairs[head + i] = Some(head + j);
             i += 1;
             j += 1;
@@ -693,7 +693,8 @@ fn unique(name: &str, blanks: &[Blank<'_>]) -> String {
     if !taken(name) {
         return name.to_owned();
     }
-    (2..)
+    // One of these is free: there is one more number than there are blanks.
+    (2..=blanks.len() + 2)
         .map(|n| format!("{name} {n}"))
         .find(|n| !taken(n))
         .unwrap_or_default()

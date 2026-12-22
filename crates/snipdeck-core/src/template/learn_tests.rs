@@ -275,13 +275,24 @@ fn texts_that_are_not_versions_of_one_are_refused() {
     let many = |c: char| {
         (0..=MAX_BLANKS)
             .map(|i| format!("row{i} label {c}{i} "))
-            .collect::<String>()
+            .collect::<Vec<_>>()
+            .concat()
     };
     assert_eq!(refused(&[&many('a'), &many('b')]), Refusal::TooDifferent);
-    let long = |c: char| (0..3000).map(|i| format!("{c}{i} ")).collect::<String>();
+    let long = |c: char| {
+        (0..3000)
+            .map(|i| format!("{c}{i} "))
+            .collect::<Vec<_>>()
+            .concat()
+    };
     assert_eq!(refused(&[&long('a'), &long('b')]), Refusal::TooLong);
     // Many texts count together, so a whole list selected by mistake does not hold the window up.
-    let some = |n: usize| (0..500).map(|i| format!("w{n}x{i} ")).collect::<String>();
+    let some = |n: usize| {
+        (0..500)
+            .map(|i| format!("w{n}x{i} "))
+            .collect::<Vec<_>>()
+            .concat()
+    };
     let texts: Vec<String> = (0..60).map(some).collect();
     let texts: Vec<&str> = texts.iter().map(String::as_str).collect();
     assert_eq!(refused(&texts), Refusal::TooLong);
@@ -310,7 +321,7 @@ proptest! {
         let examples: Vec<&str> = texts.iter().map(String::as_str).collect();
         if learn(&examples, &WORDS, Locale::default()).is_ok() {
             // Answers are trimmed of nothing, but the wording of shared spaces is the first text's.
-            let squeeze = |s: &str| s.split_whitespace().collect::<String>();
+            let squeeze = |s: &str| s.split_whitespace().collect::<Vec<_>>().concat();
             let kept: Vec<&str> = examples.iter().copied().filter(|t| !t.trim().is_empty()).collect();
             for (k, example) in kept.iter().enumerate() {
                 prop_assert_eq!(squeeze(&filled(&kept, k)), squeeze(example));
