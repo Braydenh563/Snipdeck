@@ -7,23 +7,26 @@ use snipdeck_core::{
     template::{FormatProblem, Template, transform::Transform},
 };
 use snipdeck_platform::{
-    pipeline::{Clipboard, Env, Keyboard, Timing},
-    route::Route,
+    payload::Payload,
+    pipeline::{self, Clipboard, Env, Go, Keyboard, Timing},
+    route::{CopyReason, Front, Route, Target},
 };
 
 use super::{
-    CLIPBOARD_CLEAR_ATTEMPTS, CLIPBOARD_CLEAR_RETRY, ClipboardDigest, Controller, FillSubmission,
-    Library, PendingClear, REFOCUS_WAIT, StackView, UseResult, failed, neutral,
+    CLIPBOARD_CLEAR_ATTEMPTS, CLIPBOARD_CLEAR_RETRY, ClipboardDigest, Controller, FRONT_LOOK,
+    FRONT_WAIT, FillSubmission, Library, PendingClear, REFOCUS_WAIT, StackView, UseResult, failed,
+    neutral,
     views::{FillErase, PICKER_DETAIL_CHARS, PickerDetail, PickerView},
 };
 use crate::{
     capture::{self, Captured},
     fill::FillModel,
-    host::ClipboardText,
+    host::{ClipboardText, TargetSource},
     hotkey_health::HotkeyHealth,
     moment_format::{self, MomentChoice, MomentFormat, MomentKind},
     paste_next::{self},
     picker::{PickerModel, Scope},
+    selection::{self, Grab},
     settings::HotkeyAction,
     toast::{self, Toast, ToastKind, ToastMessage},
     usecase::{self, Retype, UseError, UseRequest},
@@ -50,6 +53,8 @@ pub(super) struct QueuedUse {
     item: ItemId,
     mode: UseMode,
     transform: Option<Transform>,
+    /// The Target when the user asked for it: the use goes there or nowhere.
+    target: Option<Target>,
 }
 
 /// A paste whose key is out and that waits for its target (see [`Controller::paste_tick`]).
@@ -58,9 +63,9 @@ pub(super) struct PendingPaste<C: Clipboard> {
     route: Route,
     pasted_into: Option<String>,
     sequence_before: Option<u32>,
-    /// The window a template was aimed at (see [`Controller::aimed_window`]): its `{cursor}` keys
-    /// only go while that one is still in front.
-    aimed: Option<(String, usize)>,
+    /// The Target the paste went to (see [`Controller::aim`]): a template's `{cursor}` keys only
+    /// go while it is still in front.
+    aimed: Option<Target>,
     /// The "Pasted" toast went up when the keys went out (blind test 3 H1), so the end of the
     /// paste does not show it a second time.
     toasted: bool,
@@ -990,7 +995,18 @@ where
 
     /// The paste-next hotkey: pastes the next item of the pinned strip (when the board has
     /// pinned items) or of the list the Panel shows. See [`paste_next`].
+    ///
+    /// An open fill form comes to the front instead, with what was typed in it: another item now
+    /// would close it, and the item the form belongs to is not pasted yet.
     pub fn paste_next(&mut self) -> Option<UseResult> {
+        if self.fill.is_some() {
+            self.fill_raised += 1;
+            return None;
+        }
+        // The press before this one still waits: it goes first, or this one would offer its item.
+        if self.next_use.is_some() {
+            self.drain_paste();
+        }
         self.on_target_changed();
         // An item purged since the last refresh must not hold the run's end back.
         self.prune_stack();
@@ -1036,11 +1052,8 @@ where
         }
         match next {
             paste_next::Next::Item(item) => {
+                // The run walks on when the paste starts (`start_waiting_paste`), not before.
                 let used = self.use_item(item, UseMode::Paste);
-                if matches!(used, UseResult::Queued(_)) {
-                    // The run walks on now: a second press must offer the item after this one.
-                    self.queue.used(item);
-                }
                 crate::trace!("paste next: {item:?} -> {used:?}");
                 Some(used)
             }
@@ -1056,30 +1069,93 @@ where
         }
     }
 
-    /// Brings the Target forward for a paste and, only when that switched windows, waits for its
-    /// focused control to come back ([`REFOCUS_WAIT`]); a Target already in front needs no wait.
-    pub(super) fn refocus_for_paste(&mut self, mode: UseMode, route: &Route) {
-        if mode != UseMode::Copy
-            && matches!(route, Route::Paste { .. })
-            && self.target.refocus().must_wait()
-        {
-            self.services.timing.sleep(REFOCUS_WAIT);
-        }
-    }
-
-    /// The window a template's keys are aimed at, read once the Target is back in front: the app
-    /// and the window handle. `None` for anything that sends once (a plain item, a copy), which
-    /// needs no second look, and when no Target can be read.
-    fn aimed_window(
-        &self,
-        template: bool,
+    /// Aims a use that would paste: brings the Target the model holds to the front and returns it.
+    /// Every key sent for the use then asks [`in_front`] about it first. When it cannot be
+    /// brought there, `route` becomes a copy, reported as [`CopyReason::TargetGone`]: keys sent
+    /// blindly would land in whatever window is in front.
+    ///
+    /// `erase` is a typed code to erase: it stands in the window it was typed into, so a user who
+    /// has been in another one since gets a copy and no Backspaces.
+    fn aim(
+        &mut self,
         mode: UseMode,
-        route: &Route,
-    ) -> Option<(String, usize)> {
-        if !template || mode == UseMode::Copy || !matches!(route, Route::Paste { .. }) {
+        route: &mut Route,
+        erase: Option<&Erasing<'_>>,
+    ) -> Option<Target> {
+        if mode == UseMode::Copy || !matches!(route, Route::Paste { .. }) {
             return None;
         }
-        self.target.current().map(|t| (t.app, t.window))
+        let same_place = erase.is_none_or(|e| {
+            self.target
+                .current()
+                .is_some_and(|t| Some(t.app) == e.app && t.window == e.window)
+        });
+        let aimed = self
+            .model
+            .target()
+            .cloned()
+            .filter(|t| same_place && self.bring_to_front(t));
+        if aimed.is_none() {
+            *route = Route::Copy(CopyReason::TargetGone);
+        }
+        aimed
+    }
+
+    /// Makes `target` the window in front and says whether it is. A switch waits for the focused
+    /// control to come back ([`REFOCUS_WAIT`]); a Target already in front needs no wait. Windows
+    /// answers a switch before it has happened, so a Target not there yet is given up to
+    /// [`FRONT_WAIT`] to arrive.
+    fn bring_to_front(&mut self, target: &Target) -> bool {
+        let brought = self.target.refocus_to(target);
+        if brought.must_wait() {
+            self.services.timing.sleep(REFOCUS_WAIT);
+        }
+        let mut waited = Duration::ZERO;
+        loop {
+            match self.target.front(target) {
+                Front::Aimed => break,
+                // Refused, and another window is there to stay.
+                Front::Own | Front::Other if !brought.ok() => return false,
+                _ if waited >= FRONT_WAIT => return false,
+                _ => {}
+            }
+            self.services.timing.sleep(FRONT_LOOK);
+            waited += FRONT_LOOK;
+        }
+        if !waited.is_zero() {
+            // It has only just arrived.
+            self.services.timing.sleep(REFOCUS_WAIT);
+        }
+        true
+    }
+
+    /// Pastes (or copies) `payload`, which belongs to no item: a symbol, a colour, a recent copy.
+    /// Returns the outcome with the route it took and the app it was meant for, for the toast.
+    pub(super) fn use_loose(
+        &mut self,
+        payload: &Payload,
+        mode: UseMode,
+    ) -> (Result<UseOutcome, pipeline::Error>, Route, Option<String>) {
+        // A paste still putting the user's clipboard back would be snapshotted as theirs.
+        self.begin_use();
+        self.target_for_use(mode, false);
+        let (mut route, pasted_into) = self.route_now();
+        let aimed = self.aim(mode, &mut route, None);
+        let target = &self.target;
+        let proceed = || {
+            if in_front(target.as_ref(), aimed.as_ref()) {
+                Go::Send
+            } else {
+                Go::CopyInstead
+            }
+        };
+        let mut env = Env {
+            clipboard: &mut self.services.clipboard,
+            keyboard: &mut self.services.keyboard,
+            timing: &mut self.services.timing,
+        };
+        let used = pipeline::use_item_erasing(&mut env, payload, mode, &route, 0, &proceed);
+        (used, route, pasted_into)
     }
 
     /// Whether a paste is still waiting for its target (the host runs
@@ -1132,7 +1208,7 @@ where
             &mut self.services.clipboard,
             &mut self.services.keyboard,
             &mut self.services.timing,
-            &|| still_in_front(target.as_ref(), aimed),
+            &|| in_front(target.as_ref(), aimed),
         );
         match polled {
             Some(used) => {
@@ -1151,8 +1227,9 @@ where
         }
     }
 
-    /// Runs the use that waited for the paste that just ended. It pastes (or copies) as it would
-    /// have then; a use that cannot start says so with a toast, as ever.
+    /// Runs the use that waited for the paste that just ended, into the Target it was asked for
+    /// over. When another window has come to the front since, the user is told and nothing else
+    /// happens: they have moved on, and neither window may be typed into or taken away from them.
     fn start_queued_use(&mut self) {
         let Some(queued) = self.next_use.take() else {
             return;
@@ -1161,8 +1238,29 @@ where
         if self.item_is_gone(queued.item) {
             return;
         }
-        let result = self.run_use(queued.item, queued.mode, BTreeMap::new(), queued.transform);
-        crate::trace!("queued use of {:?} -> {result:?}", queued.item);
+        if queued.mode == UseMode::Copy {
+            self.run_use(queued.item, queued.mode, BTreeMap::new(), queued.transform);
+            return;
+        }
+        let now = self.model.target().cloned();
+        self.model.set_target(queued.target.clone());
+        if matches!(self.model.route(), Route::Paste { .. })
+            && queued
+                .target
+                .is_some_and(|t| self.target.front(&t) == Front::Other)
+        {
+            crate::trace!(
+                "queued use of {:?}: another window is in front",
+                queued.item
+            );
+            self.show_toast(neutral(ToastMessage::NotPastedWindowChanged));
+        } else {
+            self.target_held = true;
+            let result = self.run_use(queued.item, queued.mode, BTreeMap::new(), queued.transform);
+            crate::trace!("queued use of {:?} -> {result:?}", queued.item);
+        }
+        // The Picker may have opened meanwhile, over another Target.
+        self.model.set_target(now);
     }
 
     /// Holds a use of `item` until the paste in flight ends (see [`Self::can_queue_use`]).
@@ -1172,10 +1270,12 @@ where
         mode: UseMode,
         transform: Option<Transform>,
     ) -> UseResult {
+        self.target_for_use(mode, false);
         self.next_use = Some(QueuedUse {
             item,
             mode,
             transform,
+            target: self.model.target().cloned(),
         });
         UseResult::Queued(mode)
     }
@@ -1220,7 +1320,7 @@ where
         route: Route,
         pasted_into: Option<String>,
         sequence_before: Option<u32>,
-        aimed: Option<(String, usize)>,
+        aimed: Option<Target>,
     ) -> UseResult {
         // "Paste next" walks on as soon as the key is out, not when the tail ends.
         self.queue.used(item);
@@ -1307,6 +1407,7 @@ where
         mode: UseMode,
         route: &Route,
         pasted_into: Option<&str>,
+        aimed: Option<&Target>,
         first_pass: bool,
     ) -> (Option<String>, Option<String>, Vec<String>) {
         let mut selection = self.selection_for_use.take();
@@ -1314,7 +1415,7 @@ where
             && first_pass
             && mode != UseMode::Copy
             && template.is_some_and(Template::uses_selection)
-            && crate::selection::copy_is_safe(route, pasted_into)
+            && selection::copy_is_safe(route, pasted_into)
         {
             let mut env = Env {
                 clipboard: &mut self.services.clipboard,
@@ -1325,8 +1426,17 @@ where
             if let Some(gate) = &self.recent_gate {
                 gate.set(false);
             }
-            selection = crate::selection::capture(&mut env);
+            let target = &self.target;
+            let grab = selection::capture(&mut env, &|| in_front(target.as_ref(), aimed));
             self.sync_recent_gate();
+            selection = match grab {
+                Grab::Selection(clip) => clip.text.filter(|t| !t.is_empty()),
+                Grab::NotPutBack => {
+                    self.queue_toast(neutral(ToastMessage::ClipboardNotPutBack));
+                    None
+                }
+                Grab::Excluded | Grab::NoAnswer | Grab::Unavailable => None,
+            };
         }
         let clipboard_text = if template.is_some_and(Template::uses_clipboard) {
             self.services.clipboard.read_text()
@@ -1385,8 +1495,13 @@ where
         let chars = erase.as_ref().map_or(0, |e| e.chars);
         // A typed trigger read the Target when it matched; the keys it erases go to that one.
         self.target_for_use(mode, erase.is_some());
-        let (route, pasted_into) = self.route_now();
-        self.refocus_for_paste(mode, &route);
+        let (mut route, pasted_into) = self.route_now();
+        let aimed = self.aim(mode, &mut route, erase.as_ref());
+        // Nobody asked for a copy by typing a code: it stays as typed.
+        let typed = erase.as_ref().is_some_and(|e| e.fresh.is_some());
+        if typed && route == Route::Copy(CopyReason::TargetGone) {
+            return UseResult::Cancelled;
+        }
         let template = usecase::template_source(&self.store, item)
             .ok()
             .flatten()
@@ -1396,6 +1511,7 @@ where
             mode,
             &route,
             pasted_into.as_deref(),
+            aimed.as_ref(),
             answers.is_empty(),
         );
         let request = UseRequest {
@@ -1415,17 +1531,21 @@ where
             locale: usecase::template_locale(&self.settings.language),
             formats: usecase::template_formats(&self.settings),
         };
-        let aimed = self.aimed_window(template.is_some(), mode, &route);
         let mut env = Env {
             clipboard: &mut self.services.clipboard,
             keyboard: &mut self.services.keyboard,
             timing: &mut self.services.timing,
         };
-        // Asked right before the keys go out: no key typed since the trigger, same app in front.
+        // Asked right before every send (audit A2-14): the Target in front, and for the first keys
+        // of a typed trigger no key typed since.
         let target = &self.target;
-        // Asked before every later send of a template (audit A2-14): the same window in front.
-        let in_front = || still_in_front(target.as_ref(), aimed.as_ref());
-        let proceed = || still_aimed(target.as_ref(), erase.as_ref());
+        let in_front = || in_front(target.as_ref(), aimed.as_ref());
+        let fresh = erase.as_ref().and_then(|e| e.fresh);
+        let proceed = || match fresh {
+            Some(fresh) => Go::from(fresh() && in_front()),
+            None if in_front() => Go::Send,
+            None => Go::CopyInstead,
+        };
         // Where the clipboard stood before the use: a paste puts the user's earlier clipboard
         // back, which can be the sensitive content a pending clear is waiting for.
         let sequence_before = env.clipboard.sequence_number();
@@ -1435,7 +1555,9 @@ where
         };
         match usecase::begin_use_watched(&mut self.store, &mut env, &request, watch) {
             Ok(usecase::Started::Done(used)) => {
-                self.queue.used(item);
+                if walk_moves_on(used.outcome, &route) {
+                    self.queue.used(item);
+                }
                 self.last_use_chars = used.inserted_chars;
                 self.finish_use(
                     item,
@@ -1704,22 +1826,21 @@ fn selection_range(text: &str, a: i32, b: i32) -> Option<std::ops::Range<usize>>
         .then_some(range)
 }
 
-/// Whether a typed trigger may still erase its code: no key typed since, same window in front.
-fn still_aimed(target: &dyn crate::host::TargetSource, erase: Option<&Erasing<'_>>) -> bool {
-    erase.is_none_or(|e| {
-        e.fresh.is_none_or(|fresh| fresh())
-            && target
-                .current()
-                .is_some_and(|t| Some(t.app) == e.app && t.window == e.window)
-    })
+/// Whether the window in front is the one a use is `aimed` at: the one question asked before any
+/// key is sent. A use aimed at nothing has no window to send keys to.
+pub(super) fn in_front(target: &dyn TargetSource, aimed: Option<&Target>) -> bool {
+    aimed.is_some_and(|t| target.front(t) == Front::Aimed)
 }
 
-/// Whether the window in front is still `aimed` (always, when nothing was aimed at): the same
-/// app and the same window, as a typed trigger asks before its first keys.
-fn still_in_front(target: &dyn crate::host::TargetSource, aimed: Option<&(String, usize)>) -> bool {
-    aimed.is_none_or(|(app, window)| {
-        target
-            .current()
-            .is_some_and(|t| t.app == *app && t.window == *window)
-    })
+/// Whether "Paste next" goes on to the next item after a use that ended `outcome`: the paste went
+/// out, or the Target takes no paste at all (the copy is then what each step gives). Any other
+/// copy is a paste that did not happen, and the same item is offered again.
+fn walk_moves_on(outcome: UseOutcome, route: &Route) -> bool {
+    match outcome {
+        UseOutcome::Pasted | UseOutcome::PastedNotRestored => true,
+        UseOutcome::Copied => false,
+        UseOutcome::CopiedInstead(_) => {
+            matches!(route, Route::Copy(reason) if reason.is_final())
+        }
+    }
 }

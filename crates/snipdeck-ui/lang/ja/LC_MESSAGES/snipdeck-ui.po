@@ -344,6 +344,9 @@ msgstr "画像のスニペットには PNG 画像が入ります。PNG ファイ
 msgid "An answer again, with a transform"
 msgstr "入力した値をもう一度（変換付き）"
 
+msgid "An import, a backup or an export is still running. Try again when it has finished."
+msgstr "取り込み、バックアップ、または書き出しがまだ実行中です。終わってから、もう一度お試しください。"
+
 msgid "An item is open in the editor, so the pasted text was not added. Close it, then paste again."
 msgstr "エディターでスニペットを開いているため、貼り付けたテキストは追加されませんでした。閉じてからもう一度貼り付けてください。"
 
@@ -361,9 +364,6 @@ msgstr "別のアプリが {} を使用しています。それらはマウス�
 
 msgid "Another app uses this shortcut. Choose another in Settings."
 msgstr "別のアプリがこのショートカットを使っています。設定で別のものを選んでください。"
-
-msgid "Another backup or export is still running. Try again when it has finished."
-msgstr "別のバックアップまたはエクスポートがまだ実行中です。完了してからもう一度お試しください。"
 
 msgid "Another board already has this name."
 msgstr "別のボードがすでにこの名前を使っています。"
@@ -1099,6 +1099,9 @@ msgstr "このスニペットを開けませんでした"
 
 msgid "Couldn’t pick a colour from the screen"
 msgstr "画面から色を選べませんでした"
+
+msgid "Couldn’t put back what you had copied: another program kept the clipboard busy."
+msgstr "コピーしてあった内容を元に戻せませんでした。別のプログラムがクリップボードを使用し続けていました。"
 
 msgid "Couldn’t reach the clipboard. Another app may be using it."
 msgstr "クリップボードにアクセスできませんでした。別のアプリが使用中の可能性があります。"
@@ -2858,6 +2861,9 @@ msgstr "まだ使ったスニペットはありません"
 
 msgid "Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped."
 msgstr "何も追加されませんでした。フォルダー、および空・大きすぎる・読み取れないファイルや画像はスキップされます。"
+
+msgid "Nothing was pasted: another window came to the front. Go back to the first one and try again."
+msgstr "何も貼り付けていません。別のウィンドウが前面に来ました。元のウィンドウに戻って、もう一度お試しください。"
 
 msgid "Nothing with this tag matches “{}”."
 msgstr "このタグの項目に「{}」に一致するものはありません。"

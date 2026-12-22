@@ -18,7 +18,8 @@ use snipdeck_platform::{
 };
 
 use super::{
-    Controller, Library, OwnFocus, Toast, ToastKind, ToastMessage, UseResult, use_ctl::Erasing,
+    Controller, Library, OwnFocus, Toast, ToastKind, ToastMessage, UseResult,
+    use_ctl::{Erasing, in_front},
 };
 use crate::{
     host::{ClipboardText, TypingControl},
@@ -352,6 +353,7 @@ where
                 CopyReason::NothingFocused { .. } | CopyReason::NoTarget => {
                     SkipReason::NothingFocused
                 }
+                CopyReason::TargetGone => SkipReason::FocusMoved,
             }),
         };
         if let Some(reason) = reason {
@@ -429,21 +431,13 @@ where
         // The expansion's own paste may still be putting the user's clipboard back: this one
         // would snapshot the expansion text as theirs and leave it there.
         self.begin_use();
-        let (app, window) = self
-            .model
-            .target()
-            .map_or((None, 0), |t| (Some(t.app.clone()), t.window));
+        let aimed = self.model.target();
         let Some(payload) = Payload::new(vec![Data::Text(fired.trigger.as_str().to_owned())])
         else {
             return false;
         };
         let target = &self.target;
-        let proceed = || {
-            typed.still_current()
-                && target
-                    .current()
-                    .is_some_and(|t| Some(t.app) == app && t.window == window)
-        };
+        let proceed = || typed.still_current() && in_front(target.as_ref(), aimed);
         let mut env = Env {
             clipboard: &mut self.services.clipboard,
             keyboard: &mut self.services.keyboard,

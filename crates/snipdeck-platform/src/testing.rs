@@ -206,7 +206,7 @@ impl Clipboard for FakeClipboard {
         }
         result
     }
-    fn restore_forced(&mut self, (): ()) -> Result<(), Error> {
+    fn restore_forced(&mut self, (): &()) -> Result<(), Error> {
         self.log.push("restore_forced".into());
         let result = self.restore_forced_result.clone().unwrap_or(Ok(()));
         if result.is_ok() {

@@ -450,7 +450,7 @@ export global ToastTexts {
         return @tr("Snipdeck ran into a problem. Open the log?");
     }
     pure public function archive-busy() -> string {
-        return @tr("Another backup or export is still running. Try again when it has finished.");
+        return @tr("An import, a backup or an export is still running. Try again when it has finished.");
     }
     pure public function backup-made() -> string {
         return @tr("Backed up");
@@ -685,6 +685,12 @@ export global ToastTexts {
     }
     pure public function draft-not-saved() -> string {
         return @tr("Couldn’t save a draft of what you typed");
+    }
+    pure public function not-pasted-window-changed() -> string {
+        return @tr("Nothing was pasted: another window came to the front. Go back to the first one and try again.");
+    }
+    pure public function clipboard-not-put-back() -> string {
+        return @tr("Couldn’t put back what you had copied: another program kept the clipboard busy.");
     }
     pure public function screenshot-failed() -> string {
         return @tr("Couldn’t start the screenshot tool");

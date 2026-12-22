@@ -105,6 +105,11 @@ use crate::{
 /// How long the Target gets to take the focus back before keys are injected (the M2 spike's
 /// 50 ms; Windows restores the focused control asynchronously).
 pub const REFOCUS_WAIT: Duration = Duration::from_millis(50);
+/// How long a Target that was brought forward gets to arrive, past [`REFOCUS_WAIT`]: Windows
+/// answers the switch before it has happened. A window not in front by then gets no keys.
+pub const FRONT_WAIT: Duration = Duration::from_millis(250);
+/// How often the foreground is looked at meanwhile.
+const FRONT_LOOK: Duration = Duration::from_millis(10);
 /// How often [`Controller::paste_tick`] looks at a paste that is waiting for its target.
 pub const PASTE_TICK: Duration = snipdeck_platform::pipeline::POLL_INTERVAL;
 /// A foreground change this soon after the Panel was shown does not hide it: showing the Panel
@@ -321,6 +326,8 @@ pub struct Controller<S, C: Clipboard, K, T> {
     /// The template fill form, while it is open.
     fill: Option<FillModel>,
     fill_seq: u64,
+    /// Counts the times the open form was asked for again (see [`FillView::raised`]).
+    fill_raised: u64,
     /// A typed trigger to erase once the fill form is confirmed.
     fill_erase: Option<views::FillErase>,
     /// The text selected in the Target, read before a fill form took the focus, for the use
@@ -702,6 +709,7 @@ where
             fill_erase: None,
             selection_for_use: None,
             fill_seq: 0,
+            fill_raised: 0,
             queue: PasteQueue::default(),
             stack: Vec::new(),
             hints: crate::hints::Hints::default(),
@@ -837,6 +845,7 @@ where
             let masked = self.store.item(f.item()).is_ok_and(|i| i.sensitive);
             FillView {
                 seq: self.fill_seq,
+                raised: self.fill_raised,
                 title: f.title().to_owned(),
                 fields: f.fields().to_vec(),
                 date_hint: f.date_hint(),

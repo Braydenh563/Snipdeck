@@ -8,7 +8,7 @@ use snipdeck_colour::{
 };
 use snipdeck_core::{
     Content, Format as ItemFormat, Formats, Inline, Item, ItemId, ItemKind, List, ListId, ListView,
-    Name, Placement, UseMode,
+    Name, Placement, UseMode, UseOutcome,
 };
 use snipdeck_platform::{
     payload::{Data, Payload},
@@ -842,7 +842,12 @@ where
             } else {
                 self.index_cache.note_use(id);
             }
-            self.queue.used(id);
+            if matches!(
+                result,
+                UseResult::Done(UseOutcome::Pasted | UseOutcome::PastedNotRestored)
+            ) {
+                self.queue.used(id);
+            }
             self.refresh_logged("a paste");
         }
         result

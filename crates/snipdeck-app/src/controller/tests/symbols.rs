@@ -12,7 +12,7 @@ use crate::controller::{
     symbol_ctl::{IconExport, SaveOutcome},
 };
 
-fn emoji() -> SymbolId {
+pub(super) fn emoji() -> SymbolId {
     SymbolId::Emoji("1f600".into())
 }
 

@@ -7,7 +7,7 @@
 use snipdeck_core::{ListId, UseMode};
 use snipdeck_platform::{
     payload::{Data, FilePayload, Payload},
-    pipeline::{self, Clipboard, Env, Keyboard, Timing},
+    pipeline::{Clipboard, Keyboard, Timing},
 };
 use snipdeck_store::{RecentEntry, RecentKind, RecentPayload};
 
@@ -295,17 +295,8 @@ where
                 return UseResult::Failed;
             }
         };
-        // A paste still putting the user's clipboard back would be snapshotted as theirs.
-        self.begin_use();
-        self.target_for_use(mode, false);
-        let (route, pasted_into) = self.route_now();
-        self.refocus_for_paste(mode, &route);
-        let mut env = Env {
-            clipboard: &mut self.services.clipboard,
-            keyboard: &mut self.services.keyboard,
-            timing: &mut self.services.timing,
-        };
-        let (toast, result) = match pipeline::use_item(&mut env, &payload, mode, &route) {
+        let (used, route, pasted_into) = self.use_loose(&payload, mode);
+        let (toast, result) = match used {
             Ok(outcome) => {
                 self.note_activity();
                 (

@@ -58,6 +58,21 @@ impl Refocus {
     }
 }
 
+/// Where the foreground is, seen from one Target. A Target is one window of one program: its
+/// handle and its executable. The title may change under it (a document gets saved, a browser
+/// moves on); another window of the same program is another Target.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Front {
+    /// The Target itself is in front: keys sent now reach it.
+    Aimed,
+    /// One of Snipdeck's own windows is in front.
+    Own,
+    /// Another window is in front.
+    Other,
+    /// No window is in front: the foreground is changing hands.
+    Nothing,
+}
+
 /// The window that had focus before the user clicked Snipdeck.
 #[derive(Clone, PartialEq, Eq)]
 pub struct Target {
@@ -113,6 +128,8 @@ pub enum CopyReason {
         /// The Target's executable name, for the toast.
         app: String,
     },
+    /// The Target could take a paste but is not in front and could not be brought there.
+    TargetGone,
 }
 
 /// What a use does with the current Target.
@@ -128,13 +145,20 @@ pub enum Route {
 }
 
 impl CopyReason {
+    /// Whether this Target takes no paste at all, however often it is tried: the copy is then all
+    /// the use can do, and "Paste next" moves on after it.
+    #[must_use]
+    pub fn is_final(&self) -> bool {
+        matches!(self, Self::Elevated { .. } | Self::Excluded { .. })
+    }
+
     /// The failure this reason reports when a paste was asked for, or `None` when copying is
     /// the expected result (no Target, SPEC §5.1a).
     pub fn failure(&self) -> Option<PasteFailure> {
         match self {
             Self::NoTarget => None,
             Self::Elevated { .. } => Some(PasteFailure::TargetElevated),
-            Self::NothingFocused { .. } | Self::Excluded { .. } => {
+            Self::NothingFocused { .. } | Self::Excluded { .. } | Self::TargetGone => {
                 Some(PasteFailure::TargetUnavailable)
             }
         }

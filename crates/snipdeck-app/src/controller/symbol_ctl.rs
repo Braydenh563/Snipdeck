@@ -17,7 +17,7 @@ use snipdeck_core::{ItemKind, UseMode};
 use snipdeck_platform::{
     file_dialog::{FilePicker, SaveKind},
     payload::{Data, Payload},
-    pipeline::{self, Clipboard, Env, Keyboard, Timing},
+    pipeline::{Clipboard, Keyboard, Timing},
 };
 use snipdeck_symbols::{Catalog, Kind, Recents, SymbolId};
 
@@ -191,17 +191,8 @@ where
 
     /// Writes `payload` for a paste or a copy, with the toast and the paste-key steps of [`use_text`](Self::use_text).
     fn use_payload(&mut self, payload: &Payload, mode: UseMode, name: &str) -> UseResult {
-        // A paste still putting the user's clipboard back would be snapshotted as theirs.
-        self.begin_use();
-        self.target_for_use(mode, false);
-        let (route, pasted_into) = self.route_now();
-        self.refocus_for_paste(mode, &route);
-        let mut env = Env {
-            clipboard: &mut self.services.clipboard,
-            keyboard: &mut self.services.keyboard,
-            timing: &mut self.services.timing,
-        };
-        match pipeline::use_item(&mut env, payload, mode, &route) {
+        let (used, route, pasted_into) = self.use_loose(payload, mode);
+        match used {
             Ok(outcome) => {
                 self.note_activity();
                 let mut shown = toast::after_use(outcome, &route, pasted_into.as_deref());

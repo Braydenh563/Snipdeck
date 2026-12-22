@@ -345,6 +345,9 @@ msgstr "Un fragmento de imagen contiene una imagen PNG. Elige un archivo PNG o a
 msgid "An answer again, with a transform"
 msgstr "Una respuesta otra vez, con una transformación"
 
+msgid "An import, a backup or an export is still running. Try again when it has finished."
+msgstr "Todavía se está haciendo una importación, una copia de seguridad o una exportación. Inténtalo de nuevo cuando termine."
+
 msgid "An item is open in the editor, so the pasted text was not added. Close it, then paste again."
 msgstr "Hay un fragmento abierto en el editor, así que el texto pegado no se añadió. Ciérralo y vuelve a pegar."
 
@@ -362,9 +365,6 @@ msgstr "Otra app usa {}: usa el ratón para esas"
 
 msgid "Another app uses this shortcut. Choose another in Settings."
 msgstr "Otra app usa este atajo. Elige otro en Configuración."
-
-msgid "Another backup or export is still running. Try again when it has finished."
-msgstr "Otra copia de seguridad o exportación sigue en curso. Inténtalo de nuevo cuando termine."
 
 msgid "Another board already has this name."
 msgstr "Otro tablero ya tiene este nombre."
@@ -1103,6 +1103,9 @@ msgstr "No se pudo abrir este fragmento"
 
 msgid "Couldn’t pick a colour from the screen"
 msgstr "No se pudo tomar un color de la pantalla"
+
+msgid "Couldn’t put back what you had copied: another program kept the clipboard busy."
+msgstr "No se pudo restaurar lo que habías copiado: otro programa mantuvo ocupado el portapapeles."
 
 msgid "Couldn’t reach the clipboard. Another app may be using it."
 msgstr "No se pudo acceder al portapapeles. Puede que otra aplicación lo esté usando."
@@ -2875,6 +2878,9 @@ msgstr "Nada usado todavía"
 
 msgid "Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped."
 msgstr "No se añadió nada. Se omiten las carpetas y los archivos o imágenes vacíos, demasiado grandes o ilegibles."
+
+msgid "Nothing was pasted: another window came to the front. Go back to the first one and try again."
+msgstr "No se pegó nada: otra ventana pasó al frente. Vuelve a la primera e inténtalo de nuevo."
 
 msgid "Nothing with this tag matches “{}”."
 msgstr "Nada con esta etiqueta coincide con “{}”."

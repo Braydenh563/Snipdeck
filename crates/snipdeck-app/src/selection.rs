@@ -27,6 +27,10 @@ const PROBE: &str = "\u{200b}snipdeck-selection-probe";
 const POLL: Duration = Duration::from_millis(25);
 /// How many looks (so the Target has 400 ms to copy).
 const POLLS: u32 = 16;
+/// How long between two tries to put the user's clipboard back while another program holds it.
+const RESTORE_RETRY: Duration = Duration::from_millis(100);
+/// How many tries (so another program may hold the clipboard for about two seconds).
+const RESTORE_TRIES: u32 = 20;
 /// Consoles, where `Ctrl+C` interrupts the running program when nothing is selected.
 const CONSOLES: &[&str] = &[
     "cmd.exe",
@@ -62,23 +66,27 @@ pub enum Grab {
     /// slow. A late copy may still land on the clipboard.
     NoAnswer,
     /// The copy could not be asked for (the key did not go out, or the clipboard would not take
-    /// the probe), or the clipboard could not be put back whole: nothing is used.
+    /// the probe): nothing is used.
     Unavailable,
+    /// The user's clipboard could not be put back, however often it was tried: nothing is used,
+    /// and the user must hear that what they had copied is gone.
+    NotPutBack,
 }
 
 /// A selection grab in progress: the probe is on the clipboard and the Target is being asked to
 /// copy. It never sleeps: [`poll`](Self::poll) is called about every
 /// [`POLL_INTERVAL`] and answers `None` until the
-/// grab is over, with the user's clipboard put back whatever happened.
+/// grab is over, with the user's clipboard put back whatever happened. Another program that
+/// holds the clipboard just then only delays that: the snapshot is kept and tried again.
 pub struct PendingCapture<C: Clipboard> {
-    snapshot: Option<C::Snapshot>,
+    snapshot: C::Snapshot,
     written: C::Written,
     stage: Stage,
     next_look: Duration,
 }
 
 /// Where a grab is.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 enum Stage {
     /// Waiting for the probe to be the clipboard's content (this many looks so far).
     Confirming(u32),
@@ -86,6 +94,13 @@ enum Stage {
     Releasing(Duration),
     /// `Ctrl+C` is out; waiting for the clipboard to stop being the probe (looks so far).
     Answering(u32),
+    /// The grab is over, but the user's clipboard is not back yet (tries so far): the last try
+    /// failed and left the clipboard at `sequence`.
+    Restoring {
+        grab: Grab,
+        tries: u32,
+        sequence: Option<u32>,
+    },
 }
 
 impl<C: Clipboard + ClipboardText> PendingCapture<C> {
@@ -99,7 +114,7 @@ impl<C: Clipboard + ClipboardText> PendingCapture<C> {
         let probe = Payload::new(vec![Data::Text(PROBE.to_owned())])?;
         let written = env.clipboard.write_transient(&probe).ok()?;
         Some(Self {
-            snapshot: Some(snapshot),
+            snapshot,
             written,
             stage: Stage::Confirming(0),
             next_look: env.timing.now(),
@@ -107,38 +122,57 @@ impl<C: Clipboard + ClipboardText> PendingCapture<C> {
     }
 
     /// One look, without waiting: `None` while the grab goes on, the answer when it is over.
-    pub fn poll<K: Keyboard, T: Timing>(&mut self, env: &mut Env<'_, C, K, T>) -> Option<Grab> {
+    /// `in_front` is asked right before `Ctrl+C` goes out: whether the window the selection is
+    /// read from is still in front. In another window the key is not sent.
+    pub fn poll<K: Keyboard, T: Timing>(
+        &mut self,
+        env: &mut Env<'_, C, K, T>,
+        in_front: &dyn Fn() -> bool,
+    ) -> Option<Grab> {
         let now = env.timing.now();
         if now < self.next_look {
             return None;
         }
         loop {
-            match self.stage {
-                Stage::Confirming(looks) => {
+            match &self.stage {
+                &Stage::Confirming(looks) => {
                     if env.clipboard.write_confirmed(&self.written) {
                         self.stage = Stage::Releasing(now);
                     } else if looks + 1 >= POLLS {
-                        return Some(self.finish(env, Grab::Unavailable));
+                        return self.restore(env, Grab::Unavailable, 0);
                     } else {
                         self.stage = Stage::Confirming(looks + 1);
                         self.next_look = now + POLL;
                         return None;
                     }
                 }
-                Stage::Releasing(since) => {
+                &Stage::Releasing(since) => {
                     let held = env.keyboard.held_modifiers();
                     if (held.alt || held.win) && now.saturating_sub(since) < RELEASE_WAIT_CAP {
                         self.next_look = now + POLL_INTERVAL;
                         return None;
                     }
-                    if env.keyboard.send(&copy_sequence(held)).is_err() {
-                        return Some(self.finish(env, Grab::Unavailable));
+                    if !in_front() || env.keyboard.send(&copy_sequence(held)).is_err() {
+                        return self.restore(env, Grab::Unavailable, 0);
                     }
                     self.stage = Stage::Answering(0);
                     self.next_look = now + POLL;
                     return None;
                 }
-                Stage::Answering(looks) => {
+                Stage::Restoring {
+                    grab,
+                    tries,
+                    sequence,
+                } => {
+                    let (grab, tries) = (grab.clone(), *tries);
+                    // Something new since the last try: the user copied it, and it stays. A Target
+                    // that never answered may be the one that wrote, late: that copy goes.
+                    if grab != Grab::NoAnswer && env.clipboard.sequence_number() != *sequence {
+                        return Some(grab);
+                    }
+                    return self.restore(env, grab, tries);
+                }
+                &Stage::Answering(looks) => {
                     if let Some(text) = env.clipboard.read_text()
                         && text != PROBE
                     {
@@ -155,10 +189,10 @@ impl<C: Clipboard + ClipboardText> PendingCapture<C> {
                                 ..rich
                             })
                         };
-                        return Some(self.finish(env, grab));
+                        return self.restore(env, grab, 0);
                     }
                     if looks + 1 >= POLLS {
-                        return Some(self.finish(env, Grab::NoAnswer));
+                        return self.restore(env, Grab::NoAnswer, 0);
                     }
                     self.stage = Stage::Answering(looks + 1);
                     self.next_look = now + POLL;
@@ -168,36 +202,46 @@ impl<C: Clipboard + ClipboardText> PendingCapture<C> {
         }
     }
 
-    /// Puts the user's clipboard back whatever happened. A failure to put it back is the
-    /// clipboard's own error: there is nothing better to do than not use the text.
-    fn finish<K: Keyboard, T: Timing>(&mut self, env: &mut Env<'_, C, K, T>, grab: Grab) -> Grab {
-        let Some(snapshot) = self.snapshot.take() else {
-            return Grab::Unavailable;
-        };
-        if env.clipboard.restore_forced(snapshot).is_err() {
-            return Grab::Unavailable;
+    /// Puts the user's clipboard back whatever happened and answers `grab`. When that fails
+    /// (another program holds the clipboard) the snapshot stays for the next try.
+    fn restore<K: Keyboard, T: Timing>(
+        &mut self,
+        env: &mut Env<'_, C, K, T>,
+        grab: Grab,
+        tries: u32,
+    ) -> Option<Grab> {
+        if env.clipboard.restore_forced(&self.snapshot).is_ok() {
+            return Some(grab);
         }
-        grab
+        let tries = tries + 1;
+        if tries >= RESTORE_TRIES {
+            return Some(Grab::NotPutBack);
+        }
+        self.stage = Stage::Restoring {
+            grab,
+            tries,
+            sequence: env.clipboard.sequence_number(),
+        };
+        self.next_look = env.timing.now() + RESTORE_RETRY;
+        None
     }
 }
 
-/// The text selected in the Target, or `None` when nothing is selected, the Target does not
-/// answer, or the clipboard could not be kept whole (then nothing is touched). Waits for the
-/// answer: for a caller that needs the text before it goes on (`{selection}`); the capture
-/// hotkey polls a [`PendingCapture`] instead.
-pub fn capture<C, K, T>(env: &mut Env<'_, C, K, T>) -> Option<String>
+/// The text selected in the Target. [`Grab::Unavailable`] with nothing touched when the clipboard
+/// could not be kept whole. Waits for the answer: for a caller that needs the text before it goes on
+/// (`{selection}`); the capture hotkey polls a [`PendingCapture`] instead.
+pub fn capture<C, K, T>(env: &mut Env<'_, C, K, T>, in_front: &dyn Fn() -> bool) -> Grab
 where
     C: Clipboard + ClipboardText,
     K: Keyboard,
     T: Timing,
 {
-    let mut pending = PendingCapture::begin(env)?;
+    let Some(mut pending) = PendingCapture::begin(env) else {
+        return Grab::Unavailable;
+    };
     loop {
-        if let Some(grab) = pending.poll(env) {
-            return match grab {
-                Grab::Selection(clip) => clip.text.filter(|t| !t.is_empty()),
-                _ => None,
-            };
+        if let Some(grab) = pending.poll(env, in_front) {
+            return grab;
         }
         env.timing.sleep(POLL_INTERVAL);
     }
@@ -228,11 +272,18 @@ mod tests {
             }
         }
         fn capture(&mut self) -> Option<String> {
-            capture(&mut Env {
-                clipboard: &mut self.clipboard,
-                keyboard: &mut self.keyboard,
-                timing: &mut self.timing,
-            })
+            let grab = capture(
+                &mut Env {
+                    clipboard: &mut self.clipboard,
+                    keyboard: &mut self.keyboard,
+                    timing: &mut self.timing,
+                },
+                &|| true,
+            );
+            match grab {
+                Grab::Selection(clip) => clip.text,
+                _ => None,
+            }
         }
     }
 
@@ -312,11 +363,14 @@ mod tests {
 
     /// One poll of a grab at the fake clock's current time.
     fn poll(w: &mut World, grab: &mut PendingCapture<FakeClipboard>) -> Option<Grab> {
-        grab.poll(&mut Env {
-            clipboard: &mut w.clipboard,
-            keyboard: &mut w.keyboard,
-            timing: &mut w.timing,
-        })
+        grab.poll(
+            &mut Env {
+                clipboard: &mut w.clipboard,
+                keyboard: &mut w.keyboard,
+                timing: &mut w.timing,
+            },
+            &|| true,
+        )
     }
 
     #[test]
@@ -387,5 +441,88 @@ mod tests {
             w.clipboard.log.last().map(String::as_str),
             Some("restore_forced")
         );
+    }
+
+    /// A grab whose selection was read while another program holds the clipboard: the first try
+    /// to put the user's own back has failed.
+    fn held_up(w: &mut World) -> PendingCapture<FakeClipboard> {
+        w.clipboard.written = vec![Payload::new(vec![Data::Text("mine".into())]).expect("text")];
+        w.clipboard.copy_arrives = Some((0, "chosen words".into()));
+        w.clipboard.restore_forced_result = Some(Err(Error::Clipboard("busy".into())));
+        let mut grab = PendingCapture::begin(&mut Env {
+            clipboard: &mut w.clipboard,
+            keyboard: &mut w.keyboard,
+            timing: &mut w.timing,
+        })
+        .expect("begun");
+        while tries(w) == 0 {
+            assert_eq!(poll(w, &mut grab), None);
+            w.timing.now += Duration::from_millis(10);
+        }
+        grab
+    }
+
+    fn tries(w: &World) -> usize {
+        let log = &w.clipboard.log;
+        log.iter().filter(|l| *l == "restore_forced").count()
+    }
+
+    fn finish(w: &mut World, grab: &mut PendingCapture<FakeClipboard>) -> Grab {
+        for _ in 0..1_000 {
+            if let Some(answer) = poll(w, grab) {
+                return answer;
+            }
+            w.timing.now += Duration::from_millis(10);
+        }
+        panic!("the grab never ends");
+    }
+
+    #[test]
+    fn a_busy_clipboard_is_put_back_once_it_is_free() {
+        let mut w = World::new();
+        let mut grab = held_up(&mut w);
+        for _ in 0..50 {
+            assert_eq!(poll(&mut w, &mut grab), None, "still held, not given up");
+            w.timing.now += Duration::from_millis(10);
+        }
+        assert!(tries(&w) > 2, "tried again meanwhile");
+        w.clipboard.restore_forced_result = None;
+        assert!(matches!(finish(&mut w, &mut grab), Grab::Selection(_)));
+        let now = w.clipboard.current().map(|p| p.data()[0].clone());
+        assert_eq!(now, Some(Data::Text("mine".into())));
+    }
+
+    #[test]
+    fn a_newer_copy_of_the_users_is_not_replaced_by_the_old_one() {
+        let mut w = World::new();
+        let mut grab = held_up(&mut w);
+        let before = tries(&w);
+        w.clipboard.restore_forced_result = None;
+        w.clipboard.sequence += 1;
+        assert!(matches!(finish(&mut w, &mut grab), Grab::Selection(_)));
+        assert_eq!(tries(&w), before, "the newer copy stays");
+    }
+
+    #[test]
+    fn a_clipboard_that_never_comes_free_ends_the_grab_and_is_reported() {
+        let mut w = World::new();
+        let mut grab = held_up(&mut w);
+        let since = w.timing.now;
+        assert_eq!(finish(&mut w, &mut grab), Grab::NotPutBack);
+        assert!(w.timing.now - since < Duration::from_secs(3));
+    }
+
+    #[test]
+    fn the_copy_key_goes_to_no_other_window() {
+        let mut w = World::new();
+        w.clipboard.copy_arrives = Some((0, "not this".into()));
+        let mut env = Env {
+            clipboard: &mut w.clipboard,
+            keyboard: &mut w.keyboard,
+            timing: &mut w.timing,
+        };
+        assert_eq!(capture(&mut env, &|| false), Grab::Unavailable);
+        assert!(w.keyboard.sent.is_empty());
+        assert_eq!(tries(&w), 1, "and the clipboard is back");
     }
 }

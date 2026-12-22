@@ -9,7 +9,7 @@ use snipdeck_core::Timestamp;
 use snipdeck_platform::win_formats::ClipFiles;
 use snipdeck_platform::{
     chord::Chord,
-    route::{Refocus, ScreenRect, Target},
+    route::{Front, Refocus, ScreenRect, Target},
 };
 
 use crate::settings::HotkeyAction;
@@ -281,6 +281,14 @@ pub trait TargetSource {
     /// have activated itself for text entry). [`Refocus::None`] if there is no Target or Windows
     /// refused; [`Refocus::InFront`] when it needed nothing, so no wait before the keys.
     fn refocus(&self) -> Refocus;
+    /// Makes `target` the foreground window, as [`refocus`](Self::refocus) does for the current
+    /// Target: a use goes to the window it was aimed at, whichever was in front since.
+    /// [`Refocus::None`] when that window is gone, its handle now belongs to another program, or
+    /// Windows refused. Windows may take a moment longer than this call: ask
+    /// [`front`](Self::front) before sending keys.
+    fn refocus_to(&self, target: &Target) -> Refocus;
+    /// Where the foreground is right now, seen from `target`. Cheap: it never probes the app.
+    fn front(&self, target: &Target) -> Front;
     /// Whether one of Snipdeck's own windows holds the foreground right now, so a key sent to
     /// "the app" would reach Snipdeck itself. `false` (the default) where the host cannot tell.
     fn own_foreground(&self) -> bool {
@@ -470,6 +478,12 @@ pub struct FakeTargets {
     /// [`switch_after_reads`](Self::switch_after_reads)).
     later: Rc<RefCell<Switch>>,
     own_foreground: Rc<Cell<bool>>,
+    /// Windows refuses to bring a Target forward (see [`refuse_refocus`](Self::refuse_refocus)).
+    refuses: Rc<Cell<bool>>,
+    /// How many looks a window brought forward still takes to get there
+    /// (see [`slow_refocus`](Self::slow_refocus)).
+    slow: Rc<Cell<u32>>,
+    arriving: Rc<Cell<u32>>,
 }
 
 impl FakeTargets {
@@ -489,6 +503,43 @@ impl FakeTargets {
             switch: Rc::default(),
             later: Rc::default(),
             own_foreground: Rc::default(),
+            refuses: Rc::default(),
+            slow: Rc::default(),
+            arriving: Rc::default(),
+        }
+    }
+
+    /// Makes Windows refuse to bring any window forward from now on (or allow it again): the
+    /// one in front stays there.
+    pub fn refuse_refocus(&self, refuses: bool) {
+        self.refuses.set(refuses);
+    }
+
+    /// Makes a window that is brought forward arrive only after `looks` looks at the foreground,
+    /// with no window in front meanwhile.
+    pub fn slow_refocus(&self, looks: u32) {
+        self.slow.set(looks);
+    }
+
+    /// Carries out a scripted switch that is due, before the foreground is read.
+    fn advance(&self) {
+        let raised = self
+            .switch
+            .borrow()
+            .as_ref()
+            .is_some_and(|(flag, _)| flag.load(std::sync::atomic::Ordering::SeqCst));
+        if raised && let Some((_, target)) = self.switch.borrow_mut().take() {
+            *self.current.borrow_mut() = target;
+        }
+        let mut later = self.later.borrow_mut();
+        match later.as_mut() {
+            Some((0, _)) => {
+                if let Some((_, target)) = later.take() {
+                    *self.current.borrow_mut() = target;
+                }
+            }
+            Some((left, _)) => *left -= 1,
+            None => {}
         }
     }
 
@@ -565,25 +616,7 @@ impl FakeTargets {
 impl TargetSource for FakeTargets {
     fn current(&self) -> Option<Target> {
         self.probes.set(self.probes.get() + 1);
-        let raised = self
-            .switch
-            .borrow()
-            .as_ref()
-            .is_some_and(|(flag, _)| flag.load(std::sync::atomic::Ordering::SeqCst));
-        if raised && let Some((_, target)) = self.switch.borrow_mut().take() {
-            *self.current.borrow_mut() = target;
-        }
-        let mut later = self.later.borrow_mut();
-        match later.as_mut() {
-            Some((0, _)) => {
-                if let Some((_, target)) = later.take() {
-                    *self.current.borrow_mut() = target;
-                }
-            }
-            Some((left, _)) => *left -= 1,
-            None => {}
-        }
-        drop(later);
+        self.advance();
         self.current.borrow().clone()
     }
 
@@ -593,6 +626,33 @@ impl TargetSource for FakeTargets {
             Refocus::Switched
         } else {
             Refocus::None
+        }
+    }
+
+    fn refocus_to(&self, target: &Target) -> Refocus {
+        self.refocused.set(self.refocused.get() + 1);
+        if self.refuses.get() {
+            return Refocus::None;
+        }
+        self.own_foreground.set(false);
+        self.arriving.set(self.slow.get());
+        *self.current.borrow_mut() = Some(target.clone());
+        Refocus::Switched
+    }
+
+    fn front(&self, target: &Target) -> Front {
+        self.advance();
+        if self.own_foreground.get() {
+            return Front::Own;
+        }
+        if self.arriving.get() > 0 {
+            self.arriving.set(self.arriving.get() - 1);
+            return Front::Nothing;
+        }
+        match self.current.borrow().as_ref() {
+            None => Front::Nothing,
+            Some(now) if now.app == target.app && now.window == target.window => Front::Aimed,
+            Some(_) => Front::Other,
         }
     }
 

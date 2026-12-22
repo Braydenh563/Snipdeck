@@ -45,6 +45,8 @@ struct Shown {
     reduced_motion: bool,
     /// The form on screen (`seq`) and its preview.
     seq: u64,
+    /// The last request to bring it forward that was carried out ([`FillView::raised`]).
+    raised: u64,
     preview: String,
     masked: bool,
     copies: bool,
@@ -111,6 +113,11 @@ where
             .borrow()
             .as_ref()
             .is_none_or(|s| s.seq != fill.seq);
+        let raise = self
+            .shown
+            .borrow()
+            .as_ref()
+            .is_some_and(|s| s.raised != fill.raised);
         render(&window, self.shown.borrow().as_ref(), view, fill, copies);
         *self.shown.borrow_mut() = Some(Shown {
             dark: view.dark,
@@ -118,6 +125,7 @@ where
             accent: view.accent,
             reduced_motion: view.reduced_motion,
             seq: fill.seq,
+            raised: fill.raised,
             preview: fill.preview.clone(),
             masked: fill.masked,
             copies,
@@ -131,6 +139,11 @@ where
             self.place(&window, size);
             if new_form {
                 window.invoke_focus_field(0);
+            } else if raise {
+                // Where it is; the field that had the keyboard gets it back with the window.
+                if let Err(e) = self.shell.show(&window, self.shell.frame(), size) {
+                    crate::trace!("cannot raise the fill form: {e}");
+                }
             }
         } else {
             // The caret of the Target if it can still be read, else where the Picker was, else

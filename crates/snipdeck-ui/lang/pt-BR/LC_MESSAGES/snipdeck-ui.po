@@ -345,6 +345,9 @@ msgstr "Um trecho de imagem guarda uma imagem PNG. Escolha um arquivo PNG ou adi
 msgid "An answer again, with a transform"
 msgstr "Uma resposta novamente, com uma transformação"
 
+msgid "An import, a backup or an export is still running. Try again when it has finished."
+msgstr "Uma importação, um backup ou uma exportação ainda está em andamento. Tente de novo quando terminar."
+
 msgid "An item is open in the editor, so the pasted text was not added. Close it, then paste again."
 msgstr "Há um trecho aberto no editor, então o texto colado não foi adicionado. Feche-o e cole novamente."
 
@@ -362,9 +365,6 @@ msgstr "Outro app usa {}: use o mouse para essas"
 
 msgid "Another app uses this shortcut. Choose another in Settings."
 msgstr "Outro app usa este atalho. Escolha outro em Configurações."
-
-msgid "Another backup or export is still running. Try again when it has finished."
-msgstr "Outro backup ou exportação ainda está em andamento. Tente novamente quando terminar."
 
 msgid "Another board already has this name."
 msgstr "Outro quadro já tem este nome."
@@ -1103,6 +1103,9 @@ msgstr "Não foi possível abrir este trecho"
 
 msgid "Couldn’t pick a colour from the screen"
 msgstr "Não foi possível escolher uma cor da tela"
+
+msgid "Couldn’t put back what you had copied: another program kept the clipboard busy."
+msgstr "Não foi possível restaurar o que você tinha copiado: outro programa manteve a área de transferência ocupada."
 
 msgid "Couldn’t reach the clipboard. Another app may be using it."
 msgstr "Não foi possível acessar a área de transferência. Outro aplicativo pode estar usando-a."
@@ -2875,6 +2878,9 @@ msgstr "Nada usado ainda"
 
 msgid "Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped."
 msgstr "Nada foi adicionado. Pastas e arquivos ou imagens vazios, grandes demais ou ilegíveis são ignorados."
+
+msgid "Nothing was pasted: another window came to the front. Go back to the first one and try again."
+msgstr "Nada foi colado: outra janela veio para a frente. Volte para a primeira e tente de novo."
 
 msgid "Nothing with this tag matches “{}”."
 msgstr "Nada com esta etiqueta corresponde a “{}”."
