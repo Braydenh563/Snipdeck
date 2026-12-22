@@ -1614,10 +1614,14 @@ where
     /// the user's own clipboard is back by then: a clear that waits for that one stays as it is.
     fn use_cut_off(&mut self, item: ItemId, sequence_before: Option<u32>) -> UseResult {
         self.queue.used(item);
-        let now = self.services.clipboard.sequence_number();
-        let left = now.is_some()
-            && now != sequence_before
-            && now == self.services.clipboard.written_sequence();
+        let written = self.services.clipboard.written_sequence();
+        // A number that cannot be read: a new clear is safe (it asks for the exact number of our
+        // write), but not in the place of one that waits.
+        let left = written != sequence_before
+            && match self.services.clipboard.sequence_number() {
+                None => self.clipboard_clear.is_none(),
+                now => now == written,
+            };
         let outcome = if left {
             UseOutcome::PastedNotRestored
         } else {

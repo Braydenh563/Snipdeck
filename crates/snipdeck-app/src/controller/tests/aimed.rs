@@ -300,8 +300,8 @@ fn a_template_the_clipboard_stopped_part_way_is_not_sent_again_either() {
 #[test]
 fn a_template_cut_off_part_way_leaves_no_secret_on_the_clipboard() {
     // The part's restore worked: the secret the user had copied is back, its clear still waits.
-    // It failed: the sensitive part itself is still there.
-    for restored in [true, false] {
+    // It failed: the sensitive part itself is still there, also when the clipboard is stuck.
+    for (restored, stuck) in [(true, false), (false, false), (false, true)] {
         let mut w = world();
         let (secret, cut) = (w.ids[0], template(&mut w, "Ann{key:enter}Lee"));
         make_sensitive(&mut w, secret);
@@ -311,14 +311,17 @@ fn a_template_cut_off_part_way_leaves_no_secret_on_the_clipboard() {
         } else {
             w.ctl.services.clipboard.restore_result = Some(Err(Error::Clipboard("busy".into())));
         }
+        w.ctl.services.clipboard.stuck = stuck;
         w.ctl.services.clipboard.writes_left = Some(1);
         assert_eq!(w.ctl.use_item(cut, UseMode::Paste), UseResult::Failed);
         assert_eq!(message(&w), Some(ToastMessage::PastedPartly));
+        w.ctl.services.clipboard.stuck = false;
         w.ctl.services.clipboard.writes_left = None;
         assert!(w.ctl.services.clipboard.read_text().is_some());
         w.clock.set(at("2026-10-17T10:30:31Z"));
         w.ctl.clear_clipboard_if_due();
-        assert_eq!(w.ctl.services.clipboard.read_text(), None, "{restored}");
+        let left = w.ctl.services.clipboard.read_text();
+        assert_eq!(left, None, "{restored} {stuck}");
     }
 }
 

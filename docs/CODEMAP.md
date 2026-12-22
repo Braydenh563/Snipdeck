@@ -2005,20 +2005,20 @@ route_now | crates/snipdeck-app/src/controller/use_ctl.rs:1479
 run_use_erasing | crates/snipdeck-app/src/controller/use_ctl.rs:1489
 run_use_now | crates/snipdeck-app/src/controller/use_ctl.rs:1504
 use_cut_off | crates/snipdeck-app/src/controller/use_ctl.rs:1615
-use_stopped | crates/snipdeck-app/src/controller/use_ctl.rs:1632
-schedule_clipboard_clear | crates/snipdeck-app/src/controller/use_ctl.rs:1682
-arm_clipboard_clear | crates/snipdeck-app/src/controller/use_ctl.rs:1708
-copy_private_selection | crates/snipdeck-app/src/controller/use_ctl.rs:1739
-cut_private_selection | crates/snipdeck-app/src/controller/use_ctl.rs:1766
-follow_restored_clipboard | crates/snipdeck-app/src/controller/use_ctl.rs:1781
-clipboard_clear_wait | crates/snipdeck-app/src/controller/use_ctl.rs:1795
-clear_clipboard_if_due | crates/snipdeck-app/src/controller/use_ctl.rs:1807
-clear_pending_clipboard_now | crates/snipdeck-app/src/controller/use_ctl.rs:1820
-forget_secret_files | crates/snipdeck-app/src/controller/use_ctl.rs:1838
-clear_clipboard | crates/snipdeck-app/src/controller/use_ctl.rs:1846
-selection_range | crates/snipdeck-app/src/controller/use_ctl.rs:1886
-in_front | crates/snipdeck-app/src/controller/use_ctl.rs:1895
-walk_moves_on | crates/snipdeck-app/src/controller/use_ctl.rs:1902
+use_stopped | crates/snipdeck-app/src/controller/use_ctl.rs:1636
+schedule_clipboard_clear | crates/snipdeck-app/src/controller/use_ctl.rs:1686
+arm_clipboard_clear | crates/snipdeck-app/src/controller/use_ctl.rs:1712
+copy_private_selection | crates/snipdeck-app/src/controller/use_ctl.rs:1743
+cut_private_selection | crates/snipdeck-app/src/controller/use_ctl.rs:1770
+follow_restored_clipboard | crates/snipdeck-app/src/controller/use_ctl.rs:1785
+clipboard_clear_wait | crates/snipdeck-app/src/controller/use_ctl.rs:1799
+clear_clipboard_if_due | crates/snipdeck-app/src/controller/use_ctl.rs:1811
+clear_pending_clipboard_now | crates/snipdeck-app/src/controller/use_ctl.rs:1824
+forget_secret_files | crates/snipdeck-app/src/controller/use_ctl.rs:1842
+clear_clipboard | crates/snipdeck-app/src/controller/use_ctl.rs:1850
+selection_range | crates/snipdeck-app/src/controller/use_ctl.rs:1890
+in_front | crates/snipdeck-app/src/controller/use_ctl.rs:1899
+walk_moves_on | crates/snipdeck-app/src/controller/use_ctl.rs:1906
 
 ### crates/snipdeck-app/src/controller/views.rs
 
@@ -8657,104 +8657,104 @@ index | crates/snipdeck-platform/src/testing.rs:116
 current | crates/snipdeck-platform/src/testing.rs:127
 note_written | crates/snipdeck-platform/src/testing.rs:132
 put_back | crates/snipdeck-platform/src/testing.rs:139
-may_write | crates/snipdeck-platform/src/testing.rs:146
-busy_for_clear | crates/snipdeck-platform/src/testing.rs:158
-impl Clipboard for FakeClipboard | crates/snipdeck-platform/src/testing.rs:167
-snapshot | crates/snipdeck-platform/src/testing.rs:170
-write_transient | crates/snipdeck-platform/src/testing.rs:181
-write_persistent | crates/snipdeck-platform/src/testing.rs:192
-write_confirmed | crates/snipdeck-platform/src/testing.rs:204
-is_complete | crates/snipdeck-platform/src/testing.rs:214
-restore | crates/snipdeck-platform/src/testing.rs:217
-restore_forced | crates/snipdeck-platform/src/testing.rs:225
-FakeKeyboard | crates/snipdeck-platform/src/testing.rs:238
-impl Keyboard for FakeKeyboard | crates/snipdeck-platform/src/testing.rs:251
-held_modifiers | crates/snipdeck-platform/src/testing.rs:252
-send | crates/snipdeck-platform/src/testing.rs:259
-FakeTiming | crates/snipdeck-platform/src/testing.rs:276
-impl Timing for FakeTiming | crates/snipdeck-platform/src/testing.rs:283
-now | crates/snipdeck-platform/src/testing.rs:284
-sleep | crates/snipdeck-platform/src/testing.rs:287
-lock | crates/snipdeck-platform/src/testing.rs:294
-TrayState | crates/snipdeck-platform/src/testing.rs:300
-EventSink | crates/snipdeck-platform/src/testing.rs:309
-FakeTray | crates/snipdeck-platform/src/testing.rs:314
-impl std::fmt::Debug for FakeTray | crates/snipdeck-platform/src/testing.rs:319
-fmt | crates/snipdeck-platform/src/testing.rs:320
-impl FakeTray | crates/snipdeck-platform/src/testing.rs:325
-new | crates/snipdeck-platform/src/testing.rs:327
-set_fail_show | crates/snipdeck-platform/src/testing.rs:343
-visible | crates/snipdeck-platform/src/testing.rs:349
-tooltip | crates/snipdeck-platform/src/testing.rs:355
-hotkeys_paused | crates/snipdeck-platform/src/testing.rs:361
-menus | crates/snipdeck-platform/src/testing.rs:367
-log | crates/snipdeck-platform/src/testing.rs:374
-emit | crates/snipdeck-platform/src/testing.rs:378
-set_on_screen | crates/snipdeck-platform/src/testing.rs:384
-left_click | crates/snipdeck-platform/src/testing.rs:392
-double_click | crates/snipdeck-platform/src/testing.rs:397
-right_click | crates/snipdeck-platform/src/testing.rs:404
-gesture | crates/snipdeck-platform/src/testing.rs:408
-pick | crates/snipdeck-platform/src/testing.rs:431
-taskbar_created | crates/snipdeck-platform/src/testing.rs:441
-impl Tray for FakeTray | crates/snipdeck-platform/src/testing.rs:457
-show | crates/snipdeck-platform/src/testing.rs:458
-hide | crates/snipdeck-platform/src/testing.rs:471
-set_tooltip | crates/snipdeck-platform/src/testing.rs:481
-set_hotkeys_paused | crates/snipdeck-platform/src/testing.rs:488
-set_history | crates/snipdeck-platform/src/testing.rs:495
-set_lock_available | crates/snipdeck-platform/src/testing.rs:502
-set_labels | crates/snipdeck-platform/src/testing.rs:509
-set_double_click_opens | crates/snipdeck-platform/src/testing.rs:516
-FakeSystemLook | crates/snipdeck-platform/src/testing.rs:526
-impl FakeSystemLook | crates/snipdeck-platform/src/testing.rs:528
-new | crates/snipdeck-platform/src/testing.rs:531
-set_text_scale_percent | crates/snipdeck-platform/src/testing.rs:536
-set | crates/snipdeck-platform/src/testing.rs:541
-impl SystemLookSource for FakeSystemLook | crates/snipdeck-platform/src/testing.rs:546
-read | crates/snipdeck-platform/src/testing.rs:547
-text_scale | crates/snipdeck-platform/src/testing.rs:551
-tests | crates/snipdeck-platform/src/testing.rs:557
-tray | crates/snipdeck-platform/src/testing.rs:562
-a_hidden_tray_hears_nothing | crates/snipdeck-platform/src/testing.rs:572
-clicks_and_menu_picks_reach_the_app_as_events | crates/snipdeck-platform/src/testing.rs:580
-a_double_click_asks_for_the_main_window | crates/snipdeck-platform/src/testing.rs:597
-explorer_restarting_brings_back_a_wanted_icon_even_after_a_failed_show | crates/snipdeck-platform/src/testing.rs:606
-the_app_hears_when_the_icon_appears_and_goes_once_per_change | crates/snipdeck-platform/src/testing.rs:620
-a_failed_re_add_leaves_the_icon_gone | crates/snipdeck-platform/src/testing.rs:641
-the_fake_look_follows_what_the_test_sets | crates/snipdeck-platform/src/testing.rs:653
-the_fake_text_scale_follows_what_the_test_sets | crates/snipdeck-platform/src/testing.rs:668
-FakeHello | crates/snipdeck-platform/src/testing.rs:677
-FakeHelloState | crates/snipdeck-platform/src/testing.rs:681
-impl std::fmt::Debug for FakeHello | crates/snipdeck-platform/src/testing.rs:694
-fmt | crates/snipdeck-platform/src/testing.rs:695
-impl Default for FakeHello | crates/snipdeck-platform/src/testing.rs:702
-default | crates/snipdeck-platform/src/testing.rs:703
-impl FakeHello | crates/snipdeck-platform/src/testing.rs:708
-new | crates/snipdeck-platform/src/testing.rs:711
-with | crates/snipdeck-platform/src/testing.rs:727
-set_availability | crates/snipdeck-platform/src/testing.rs:735
-set_ensure | crates/snipdeck-platform/src/testing.rs:740
-set_sign | crates/snipdeck-platform/src/testing.rs:745
-replace_credential | crates/snipdeck-platform/src/testing.rs:750
-set_non_deterministic | crates/snipdeck-platform/src/testing.rs:755
-deletions | crates/snipdeck-platform/src/testing.rs:761
-creates | crates/snipdeck-platform/src/testing.rs:768
-credential_exists | crates/snipdeck-platform/src/testing.rs:774
-os_prompts | crates/snipdeck-platform/src/testing.rs:780
-prompts | crates/snipdeck-platform/src/testing.rs:786
-impl HelloAuthenticator for FakeHello | crates/snipdeck-platform/src/testing.rs:791
-availability | crates/snipdeck-platform/src/testing.rs:792
-ensure_credential | crates/snipdeck-platform/src/testing.rs:796
-delete_credential | crates/snipdeck-platform/src/testing.rs:805
-sign_challenge | crates/snipdeck-platform/src/testing.rs:813
-hello_tests | crates/snipdeck-platform/src/testing.rs:832
-signatures_are_repeatable_until_the_credential_changes | crates/snipdeck-platform/src/testing.rs:836
-non_deterministic_mode_differs_each_time | crates/snipdeck-platform/src/testing.rs:847
-cancel_and_removed_map_to_errors | crates/snipdeck-platform/src/testing.rs:858
-availability_and_ensure_follow_the_fake | crates/snipdeck-platform/src/testing.rs:868
-a_missing_credential_is_removed_without_a_prompt | crates/snipdeck-platform/src/testing.rs:878
-debug_hides_the_secret | crates/snipdeck-platform/src/testing.rs:892
+may_write | crates/snipdeck-platform/src/testing.rs:148
+busy_for_clear | crates/snipdeck-platform/src/testing.rs:160
+impl Clipboard for FakeClipboard | crates/snipdeck-platform/src/testing.rs:169
+snapshot | crates/snipdeck-platform/src/testing.rs:172
+write_transient | crates/snipdeck-platform/src/testing.rs:183
+write_persistent | crates/snipdeck-platform/src/testing.rs:194
+write_confirmed | crates/snipdeck-platform/src/testing.rs:206
+is_complete | crates/snipdeck-platform/src/testing.rs:216
+restore | crates/snipdeck-platform/src/testing.rs:219
+restore_forced | crates/snipdeck-platform/src/testing.rs:227
+FakeKeyboard | crates/snipdeck-platform/src/testing.rs:240
+impl Keyboard for FakeKeyboard | crates/snipdeck-platform/src/testing.rs:253
+held_modifiers | crates/snipdeck-platform/src/testing.rs:254
+send | crates/snipdeck-platform/src/testing.rs:261
+FakeTiming | crates/snipdeck-platform/src/testing.rs:278
+impl Timing for FakeTiming | crates/snipdeck-platform/src/testing.rs:285
+now | crates/snipdeck-platform/src/testing.rs:286
+sleep | crates/snipdeck-platform/src/testing.rs:289
+lock | crates/snipdeck-platform/src/testing.rs:296
+TrayState | crates/snipdeck-platform/src/testing.rs:302
+EventSink | crates/snipdeck-platform/src/testing.rs:311
+FakeTray | crates/snipdeck-platform/src/testing.rs:316
+impl std::fmt::Debug for FakeTray | crates/snipdeck-platform/src/testing.rs:321
+fmt | crates/snipdeck-platform/src/testing.rs:322
+impl FakeTray | crates/snipdeck-platform/src/testing.rs:327
+new | crates/snipdeck-platform/src/testing.rs:329
+set_fail_show | crates/snipdeck-platform/src/testing.rs:345
+visible | crates/snipdeck-platform/src/testing.rs:351
+tooltip | crates/snipdeck-platform/src/testing.rs:357
+hotkeys_paused | crates/snipdeck-platform/src/testing.rs:363
+menus | crates/snipdeck-platform/src/testing.rs:369
+log | crates/snipdeck-platform/src/testing.rs:376
+emit | crates/snipdeck-platform/src/testing.rs:380
+set_on_screen | crates/snipdeck-platform/src/testing.rs:386
+left_click | crates/snipdeck-platform/src/testing.rs:394
+double_click | crates/snipdeck-platform/src/testing.rs:399
+right_click | crates/snipdeck-platform/src/testing.rs:406
+gesture | crates/snipdeck-platform/src/testing.rs:410
+pick | crates/snipdeck-platform/src/testing.rs:433
+taskbar_created | crates/snipdeck-platform/src/testing.rs:443
+impl Tray for FakeTray | crates/snipdeck-platform/src/testing.rs:459
+show | crates/snipdeck-platform/src/testing.rs:460
+hide | crates/snipdeck-platform/src/testing.rs:473
+set_tooltip | crates/snipdeck-platform/src/testing.rs:483
+set_hotkeys_paused | crates/snipdeck-platform/src/testing.rs:490
+set_history | crates/snipdeck-platform/src/testing.rs:497
+set_lock_available | crates/snipdeck-platform/src/testing.rs:504
+set_labels | crates/snipdeck-platform/src/testing.rs:511
+set_double_click_opens | crates/snipdeck-platform/src/testing.rs:518
+FakeSystemLook | crates/snipdeck-platform/src/testing.rs:528
+impl FakeSystemLook | crates/snipdeck-platform/src/testing.rs:530
+new | crates/snipdeck-platform/src/testing.rs:533
+set_text_scale_percent | crates/snipdeck-platform/src/testing.rs:538
+set | crates/snipdeck-platform/src/testing.rs:543
+impl SystemLookSource for FakeSystemLook | crates/snipdeck-platform/src/testing.rs:548
+read | crates/snipdeck-platform/src/testing.rs:549
+text_scale | crates/snipdeck-platform/src/testing.rs:553
+tests | crates/snipdeck-platform/src/testing.rs:559
+tray | crates/snipdeck-platform/src/testing.rs:564
+a_hidden_tray_hears_nothing | crates/snipdeck-platform/src/testing.rs:574
+clicks_and_menu_picks_reach_the_app_as_events | crates/snipdeck-platform/src/testing.rs:582
+a_double_click_asks_for_the_main_window | crates/snipdeck-platform/src/testing.rs:599
+explorer_restarting_brings_back_a_wanted_icon_even_after_a_failed_show | crates/snipdeck-platform/src/testing.rs:608
+the_app_hears_when_the_icon_appears_and_goes_once_per_change | crates/snipdeck-platform/src/testing.rs:622
+a_failed_re_add_leaves_the_icon_gone | crates/snipdeck-platform/src/testing.rs:643
+the_fake_look_follows_what_the_test_sets | crates/snipdeck-platform/src/testing.rs:655
+the_fake_text_scale_follows_what_the_test_sets | crates/snipdeck-platform/src/testing.rs:670
+FakeHello | crates/snipdeck-platform/src/testing.rs:679
+FakeHelloState | crates/snipdeck-platform/src/testing.rs:683
+impl std::fmt::Debug for FakeHello | crates/snipdeck-platform/src/testing.rs:696
+fmt | crates/snipdeck-platform/src/testing.rs:697
+impl Default for FakeHello | crates/snipdeck-platform/src/testing.rs:704
+default | crates/snipdeck-platform/src/testing.rs:705
+impl FakeHello | crates/snipdeck-platform/src/testing.rs:710
+new | crates/snipdeck-platform/src/testing.rs:713
+with | crates/snipdeck-platform/src/testing.rs:729
+set_availability | crates/snipdeck-platform/src/testing.rs:737
+set_ensure | crates/snipdeck-platform/src/testing.rs:742
+set_sign | crates/snipdeck-platform/src/testing.rs:747
+replace_credential | crates/snipdeck-platform/src/testing.rs:752
+set_non_deterministic | crates/snipdeck-platform/src/testing.rs:757
+deletions | crates/snipdeck-platform/src/testing.rs:763
+creates | crates/snipdeck-platform/src/testing.rs:770
+credential_exists | crates/snipdeck-platform/src/testing.rs:776
+os_prompts | crates/snipdeck-platform/src/testing.rs:782
+prompts | crates/snipdeck-platform/src/testing.rs:788
+impl HelloAuthenticator for FakeHello | crates/snipdeck-platform/src/testing.rs:793
+availability | crates/snipdeck-platform/src/testing.rs:794
+ensure_credential | crates/snipdeck-platform/src/testing.rs:798
+delete_credential | crates/snipdeck-platform/src/testing.rs:807
+sign_challenge | crates/snipdeck-platform/src/testing.rs:815
+hello_tests | crates/snipdeck-platform/src/testing.rs:834
+signatures_are_repeatable_until_the_credential_changes | crates/snipdeck-platform/src/testing.rs:838
+non_deterministic_mode_differs_each_time | crates/snipdeck-platform/src/testing.rs:849
+cancel_and_removed_map_to_errors | crates/snipdeck-platform/src/testing.rs:860
+availability_and_ensure_follow_the_fake | crates/snipdeck-platform/src/testing.rs:870
+a_missing_credential_is_removed_without_a_prompt | crates/snipdeck-platform/src/testing.rs:880
+debug_hides_the_secret | crates/snipdeck-platform/src/testing.rs:894
 
 ### crates/snipdeck-platform/src/tray.rs
 
