@@ -626,7 +626,7 @@ fn help_and_boards_hand_the_keyboard_on_when_a_control_goes_with_its_press() {
             &ui,
             "Dismiss",
             Key::Return,
-            "Boards",
+            "Manage boards",
         );
 
         assert!(bad.is_empty(), "{bad:#?}");
