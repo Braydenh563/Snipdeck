@@ -9,5 +9,6 @@ pure-Rust `rten` runtime in a short-lived second process. No download, no Window
 Plan and measurements: `docs/design/ocr.md`. A Windows spike (slice 0) must confirm it before the build starts.
 
 ## Consequences
-The installer grows by about 21 MB (budget 15 MB to 36 MB). Every app language works offline on every PC. The models are
+The installer grows by about 21 MB (budget 15 MB to 36 MB). Every app language works offline, with one known gap: `¡` is not in the
+model's character set. The models are
 kept in the repository and checked by hash. Idle memory does not change, because the engine runs only while it reads.

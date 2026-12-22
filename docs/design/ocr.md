@@ -53,8 +53,10 @@ Throwaway test program, Linux cloud VM, 4 virtual CPUs, text drawn by us at 14 a
 1. **Copy text from a picture** (first slice). An Image item gets "Copy text" in its menus; the result opens in a small
    review box, editable, with **Copy** and **Save as snippet**. Nothing is stored until Save.
 2. **Copy text from the screen.** A shortcut and a "Copy text from screen" action start Windows' own region picker through
-   the existing `ScreenClipFlow` (`crates/snipdeck-app/src/screen_clip.rs`), then open the same review box. The picture
-   itself is not saved. No overlay of our own is needed.
+   the existing `ScreenClipFlow` (`crates/snipdeck-app/src/screen_clip.rs`), then open the same review box. No overlay of
+   our own is needed. Windows puts the picture on the clipboard: Snipdeck keeps this one out of its Recent list and saves
+   nothing, but Windows' clipboard history and the Snipping Tool's own auto-save may keep a copy (to check in slice 0;
+   the Help text says so).
 3. **Find pictures by their text** (later, off by default). Snipdeck reads saved pictures in the background and search
    matches the text.
 
@@ -70,9 +72,12 @@ The shortcut starts unset; Settings > Shortcuts shows it.
   also cannot take the app down. The app ends the process on Cancel, on a 30 s timeout and on exit.
 - Models live in the repository (`assets/ocr/`, about 23 MB), checked against a SHA-256 in the build and in the installer
   check. One commit, changed only when the model changes. The Apache-2.0 notice goes in the third-party notices.
-- Pixels go to the child only through the pipe: no temporary file. Text read from a Sensitive picture stays Sensitive, is
-  never logged, and is not indexed.
-- Input limits: the same decoded-size cap as Image items; wide pictures are cut into tiles, never shrunk until unreadable.
+- Pixels go to the child only through the pipe: no temporary file. Text read from a Sensitive picture stays Sensitive: masked
+  in the review box until revealed, **Copy** uses the Sensitive clipboard write (kept out of history, cleared after the
+  usual time), **Save** makes a Sensitive item, locking closes the box, and it is never logged or indexed.
+- Input limits: OCR gets its own pixel cap, set in slice 0 and large enough for a two-monitor 4K capture (16.6 million
+  pixels; the editor's 16 Mpx cap is for previews only). Large pictures are cut into tiles both ways, never shrunk until
+  unreadable.
 
 ## Slices (one PR each)
 
@@ -82,7 +87,7 @@ The shortcut starts unset; Settings > Shortcuts shows it.
 | 1 | `snipdeck-ocr` crate: detect, order lines, rebuild indentation, read, tile, cancel | golden pictures in seven languages stay under a fixed error rate on CI |
 | 2 | Second process, limits, timeout, model hashes, installer and notices | killed, hung and corrupt-input tests pass; idle memory unchanged |
 | 3 | "Copy text" on Image items, review box | keyboard and screen-reader audit; goldens, light and dark |
-| 4 | Copy text from the screen, shortcut, Help and tips in seven languages | playtest step passed by the owner |
+| 4 | Copy text from the screen, shortcut, Help and tips in seven languages. `ScreenClipFlow` changes: arrival and timeout become different steps, the picture is read and passed on, the Panel does not reopen, and that clipboard change is skipped by Recent | flow tests with a fixed clock; playtest step passed by the owner |
 | 5 | Search inside pictures, opt-in | own design first: storage, re-index, Sensitive items |
 
 ## Owner's choice
