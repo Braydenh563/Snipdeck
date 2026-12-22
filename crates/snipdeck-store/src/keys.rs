@@ -13,7 +13,7 @@ use crate::codec::{id_bytes, id_from};
 use crate::crypto::{DataKey, KeyRecord, KeyRing, Rotation, open_history, seal_history};
 use crate::items::{Written, load_formats, write_formats};
 use crate::store::begin;
-use crate::{Error, Result, Store};
+use crate::{Error, Result, Store, UnreadableItem, UnreadablePlace, UnreadableWhy};
 
 /// Whether a key record is stored.
 pub(crate) fn ring_exists(conn: &Connection) -> Result<bool> {
@@ -53,30 +53,56 @@ fn older_keys(conn: &Connection, current: &DataKey) -> Result<Vec<DataKey>> {
 }
 
 /// Encrypts every sensitive item whose content is still plain text (made sensitive before
-/// encryption was set up), trashed ones included. Returns how many, and the blobs
-/// that held their plaintext (to release and scrub after the commit).
+/// encryption was set up), trashed ones included.
+///
+/// An item whose content cannot be read (a lost attachment file, a damaged row) must not keep the
+/// library shut: it is left exactly as it is, still marked as not encrypted, and named. The next
+/// call tries it again. A failure to write, or of the database, is no item's fault and fails.
 fn encrypt_plain_sensitive(
     conn: &Connection,
     blobs: &mut crate::blobs::Blobs,
     key: &DataKey,
-) -> Result<(usize, Vec<BlobRef>)> {
+) -> Result<Encrypted> {
     let ids: Vec<Vec<u8>> = conn
         .prepare("SELECT id FROM items WHERE sensitive = 1 AND encrypted = 0")?
         .query_map([], |r| r.get(0))?
         .collect::<rusqlite::Result<_>>()?;
-    let mut old = Vec::new();
-    let count = ids.len();
+    let mut done = Encrypted::default();
     for raw in ids {
         let id: ItemId = id_from(&raw)?;
         let bytes = id_bytes(id);
-        let plain = load_formats(conn, bytes)?;
-        old.extend(blob_refs(&plain));
+        // Everything is read before anything is written, so what fails here is the item's own.
+        let plain = match load_formats(conn, bytes)
+            .and_then(|plain| crate::items::check_readable(blobs, &plain).map(|()| plain))
+        {
+            Ok(plain) => plain,
+            Err(e) => {
+                let Some(why) = e.of_unreadable_item() else {
+                    return Err(e);
+                };
+                done.left.push(unreadable_item(conn, id, why)?);
+                continue;
+            }
+        };
+        done.items += 1;
+        done.old.extend(blob_refs(&plain));
         // The stored blobs it consumes are already in `old`; none came from a `put`.
         write_formats(conn, blobs, id, &plain, Some(key))?;
         conn.execute("UPDATE items SET encrypted = 1 WHERE id = ?1", [bytes])?;
         // Sensitive items are indexed by title only already; nothing to change there.
     }
-    Ok((count, old))
+    Ok(done)
+}
+
+/// What [`encrypt_plain_sensitive`] did.
+#[derive(Default)]
+struct Encrypted {
+    /// How many items it encrypted.
+    items: usize,
+    /// The blobs that held their plaintext, to release and scrub after the commit.
+    old: Vec<BlobRef>,
+    /// The items still in plain text, because their content cannot be read.
+    left: Vec<UnreadableItem>,
 }
 
 /// A key ring to store together with the sealing: its record and the key history that goes with it.
@@ -94,7 +120,7 @@ fn seal_in_transaction(
     key: &DataKey,
     new_ring: Option<&NewRing<'_>>,
     paused: bool,
-) -> Result<(usize, Vec<BlobRef>, usize)> {
+) -> Result<(Encrypted, usize)> {
     let tx = begin(conn, paused)?;
     if let Some(ring) = new_ring {
         tx.execute(
@@ -105,10 +131,10 @@ fn seal_in_transaction(
     if !key.is_from(&stored_record(&tx)?) {
         return Err(foreign_key());
     }
-    let (encrypted, old) = encrypt_plain_sensitive(&tx, blobs, key)?;
+    let encrypted = encrypt_plain_sensitive(&tx, blobs, key)?;
     let recent = crate::recent::encrypt_plain(&tx, key)?;
     tx.commit()?;
-    Ok((encrypted, old, recent))
+    Ok((encrypted, recent))
 }
 
 fn foreign_key() -> Error {
@@ -117,7 +143,12 @@ fn foreign_key() -> Error {
 
 /// One transaction: re-seals every encrypted item and Recent entry from `old` to `new` and
 /// replaces the key record. `old` joins the key history, re-sealed under `new`, so a backup made
-/// before the change still restores. Returns the blobs that held old envelopes.
+/// before the change still restores. What was still in plain text is encrypted under `new`
+/// ([`encrypt_plain_sensitive`]). Returns the blobs that held old envelopes or plaintext, and the
+/// items left in plain text.
+///
+/// An item that `old` does not open stops the change: everything rolls back, and
+/// [`Error::Unreadable`] names every such item. None is skipped or deleted.
 fn reseal_in_transaction(
     conn: &mut Connection,
     blobs: &mut crate::blobs::Blobs,
@@ -125,20 +156,38 @@ fn reseal_in_transaction(
     new: &DataKey,
     record: &KeyRecord,
     paused: bool,
-) -> Result<Vec<BlobRef>> {
+) -> Result<(Vec<BlobRef>, Vec<UnreadableItem>)> {
     let tx = begin(conn, paused)?;
     let ids: Vec<Vec<u8>> = tx
         .prepare("SELECT id FROM items WHERE encrypted = 1")?
         .query_map([], |r| r.get(0))?
         .collect::<rusqlite::Result<_>>()?;
     let mut stale = Vec::new();
+    let mut unreadable = Vec::new();
     for raw in ids {
         let id: ItemId = id_from(&raw)?;
-        let stored = load_formats(&tx, id_bytes(id))?;
-        stale.extend(blob_refs(&stored));
-        let plain = crate::items::decrypt_formats(blobs, old, id, &stored)?;
-        write_formats(&tx, blobs, id, &plain, Some(new))?;
+        let opened = load_formats(&tx, id_bytes(id)).and_then(|stored| {
+            let plain = crate::items::decrypt_formats(blobs, old, id, &stored)?;
+            Ok((stored, plain))
+        });
+        match opened {
+            // Once one is known to stop the change, the others are only looked at.
+            Ok(_) if !unreadable.is_empty() => {}
+            Ok((stored, plain)) => {
+                stale.extend(blob_refs(&stored));
+                write_formats(&tx, blobs, id, &plain, Some(new))?;
+            }
+            Err(e) => match e.of_unreadable_item() {
+                Some(why) => unreadable.push(unreadable_item(&tx, id, why)?),
+                None => return Err(e),
+            },
+        }
     }
+    if !unreadable.is_empty() {
+        return Err(Error::Unreadable(unreadable));
+    }
+    let encrypted = encrypt_plain_sensitive(&tx, blobs, new)?;
+    stale.extend(encrypted.old);
     stale.extend(crate::recent::reseal(&tx, blobs, old, new)?);
     let mut history = older_keys(&tx, old)?;
     let retired = old.duplicate().ok_or_else(|| {
@@ -150,7 +199,50 @@ fn reseal_in_transaction(
         rusqlite::params![record.as_bytes(), seal_history(new, &history)?],
     )?;
     tx.commit()?;
-    Ok(stale)
+    Ok((stale, encrypted.left))
+}
+
+/// What a person needs to find the item `id`: its title and, for one in the Trash, the entry
+/// it is under there (the rule of `crate::trash`: what was trashed on its own has its own entry).
+fn unreadable_item(conn: &Connection, id: ItemId, why: UnreadableWhy) -> Result<UnreadableItem> {
+    let (title, entry, name) = conn.query_row(
+        "SELECT i.title,
+                CASE WHEN i.deleted_at < min(coalesce(l.deleted_at, i.deleted_at + 1),
+                                             coalesce(b.deleted_at, i.deleted_at + 1)) THEN 'item'
+                     WHEN l.deleted_at < coalesce(b.deleted_at, l.deleted_at + 1) THEN 'list'
+                     WHEN b.deleted_at IS NOT NULL THEN 'board'
+                     ELSE '' END,
+                CASE WHEN l.deleted_at < coalesce(b.deleted_at, l.deleted_at + 1) THEN l.name
+                     WHEN b.deleted_at IS NOT NULL THEN b.name
+                     ELSE l.name END
+           FROM items i LEFT JOIN lists l ON l.id = i.list_id
+                        LEFT JOIN boards b ON b.id = l.board_id
+          WHERE i.id = ?1",
+        [id_bytes(id)],
+        // The row may be the damaged part: a name that is no text, a list that is gone.
+        |r| Ok((lossy(r, 0)?, lossy(r, 1)?, lossy(r, 2)?)),
+    )?;
+    Ok(UnreadableItem {
+        id,
+        title,
+        place: match entry.as_str() {
+            "" => UnreadablePlace::List(name),
+            "item" => UnreadablePlace::Trash,
+            _ => UnreadablePlace::TrashedWith(name),
+        },
+        why,
+    })
+}
+
+/// The text of a column, with a mark for each part that is no text; empty when there is none.
+fn lossy(row: &rusqlite::Row<'_>, column: usize) -> rusqlite::Result<String> {
+    use rusqlite::types::ValueRef;
+    Ok(match row.get_ref(column)? {
+        ValueRef::Text(bytes) | ValueRef::Blob(bytes) => {
+            String::from_utf8_lossy(bytes).into_owned()
+        }
+        _ => String::new(),
+    })
 }
 
 fn blob_refs(formats: &snipdeck_core::Formats) -> Vec<BlobRef> {
@@ -182,18 +274,27 @@ impl Store {
         ring_exists(&self.conn)
     }
 
+    /// The sensitive items that the last opening, making or changing of the key left in plain text
+    /// because their content could not be read; empties the list. Nothing of them was changed, and
+    /// the next opening tries again, so the person has to be told.
+    pub fn take_left_plain(&mut self) -> Vec<UnreadableItem> {
+        core::mem::take(&mut self.left_plain)
+    }
+
     /// Whether any sensitive item, a trashed one included, is still stored as plain text
     /// (made sensitive before encryption was set up). Creating the key ring encrypts them.
     pub fn has_plain_sensitive(&self) -> Result<bool> {
-        Ok(self
-            .conn
-            .query_row(
-                "SELECT 1 FROM items WHERE sensitive = 1 AND encrypted = 0 LIMIT 1",
-                [],
-                |_| Ok(()),
-            )
-            .optional()?
-            .is_some())
+        Ok(self.count_plain_sensitive()? > 0)
+    }
+
+    /// How many sensitive items, trashed ones included, are still stored as plain text.
+    pub fn count_plain_sensitive(&self) -> Result<usize> {
+        let n: i64 = self.conn.query_row(
+            "SELECT COUNT(*) FROM items WHERE sensitive = 1 AND encrypted = 0",
+            [],
+            |r| r.get(0),
+        )?;
+        Ok(usize::try_from(n).unwrap_or(0))
     }
 
     /// Whether any Recent inbox entry is still stored as plain text (no key was available when
@@ -385,7 +486,8 @@ impl Store {
     /// written. Fails with [`Error::NotFound`] if there is none and
     /// [`Error::Crypto`] for a wrong or missing password or a record this OS user cannot open.
     ///
-    /// Any sensitive item still in plain text is encrypted on the way.
+    /// Any sensitive item still in plain text is encrypted on the way; one whose content cannot be
+    /// read stays as it is and never keeps the library shut ([`take_left_plain`](Self::take_left_plain)).
     pub fn unlock_key_ring(&mut self, ring: &KeyRing<'_>, password: Option<&str>) -> Result<()> {
         let record = stored_record(&self.conn)?;
         let key = ring.unlock(&record, password)?;
@@ -424,7 +526,9 @@ impl Store {
     ///
     /// `rotation.old` must be the key the library is sealed under: the one held while unlocked
     /// or, while locked, the one its record protects. Otherwise [`Error::Invalid`] and
-    /// nothing changes. Fails with [`Error::NotFound`] if there is no key ring.
+    /// nothing changes. Fails with [`Error::NotFound`] if there is no key ring, and with
+    /// [`Error::Unreadable`] if some encrypted items cannot be opened: it names them all, and
+    /// the library stays as it was.
     pub fn rotate_key_ring(&mut self, rotation: Rotation) -> Result<()> {
         let Rotation { old, new, record } = rotation;
         let stored = stored_record(&self.conn)?;
@@ -444,10 +548,10 @@ impl Store {
             &record,
             self.paused,
         );
-        let stale = match resealed {
-            Ok(stale) => {
+        let (stale, left) = match resealed {
+            Ok(done) => {
                 self.blobs.end_log();
-                stale
+                done
             }
             Err(e) => {
                 self.blobs.rewind(mark);
@@ -457,6 +561,7 @@ impl Store {
         };
         self.blobs.clear_transient();
         self.key = Some(new);
+        self.left_plain = left;
         let mut post = Post::default();
         post.written(Written::default(), stale, true);
         self.finish(post);
@@ -468,6 +573,7 @@ impl Store {
     /// SPEC §5.7).
     pub fn lock_key_ring(&mut self) {
         self.key = None;
+        self.left_plain.clear();
         self.blobs.clear_transient();
     }
 
@@ -503,7 +609,7 @@ impl Store {
         let mark = self.blobs.mark();
         let sealed =
             seal_in_transaction(&mut self.conn, &mut self.blobs, &key, new_ring, self.paused);
-        let (encrypted, old, recent) = match sealed {
+        let (encrypted, recent) = match sealed {
             Ok(done) => {
                 self.blobs.end_log();
                 done
@@ -515,9 +621,10 @@ impl Store {
             }
         };
         self.key = Some(key);
-        if encrypted > 0 || recent > 0 {
+        self.left_plain = encrypted.left;
+        if encrypted.items > 0 || recent > 0 {
             let mut post = Post::default();
-            post.written(Written::default(), old, true);
+            post.written(Written::default(), encrypted.old, true);
             self.finish(post);
         }
         Ok(())

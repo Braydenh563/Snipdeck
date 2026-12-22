@@ -181,6 +181,7 @@ component HelpLine inherits HorizontalLayout {
         size: ButtonSize.sm;
         text: @tr("Insert");
         a11y-label: @tr("Insert {}", root.code);
+        a11y-description: root.text;
         clicked => { root.insert(); }
     }
 }
@@ -195,6 +196,8 @@ struct PlaceholderHelp {
 // the rows line up).
 component PlaceholderChip inherits Rectangle {
     in property <string> token;
+    // What it fills in: the words beside the chip, for a reader that goes from button to button.
+    in property <string> help;
     in property <bool> chip-enabled;
     in property <length> cell-w;
     callback chosen();
@@ -209,6 +212,7 @@ component PlaceholderChip inherits Rectangle {
             size: ButtonSize.sm;
             text: root.token;
             a11y-label: @tr("Insert {}", root.token);
+            a11y-description: root.help;
             enabled: root.chip-enabled;
             clicked => { root.chosen(); }
             changed has-focus => {
@@ -247,7 +251,7 @@ component PlaceholderRow inherits VerticalLayout {
     if !root.stacked: HorizontalLayout {
         spacing: Space.s2;
         PlaceholderChip {
-            token: root.token; chip-enabled: root.chip-enabled; cell-w: root.chip-w;
+            token: root.token; help: root.help; chip-enabled: root.chip-enabled; cell-w: root.chip-w;
             chosen => { root.chosen(); }
             chip-focused(y, h) => { root.chip-focused(y, h); }
         }
@@ -260,7 +264,7 @@ component PlaceholderRow inherits VerticalLayout {
         HorizontalLayout {
             alignment: start;
             PlaceholderChip {
-                token: root.token; chip-enabled: root.chip-enabled; cell-w: 0px;
+                token: root.token; help: root.help; chip-enabled: root.chip-enabled; cell-w: 0px;
                 chosen => { root.chosen(); }
                 chip-focused(y, h) => { root.chip-focused(y, h); }
             }
@@ -969,7 +973,7 @@ export component ItemEditor inherits Window {
         root.ask-open = false;
         root.asked-from-kind = -1;
     }
-    // A placeholder chip changed the text: Undo now brings back the text before the chip, not an earlier question's.
+    // A placeholder (from a chip or the suggestions) or Tab changed the text: Undo now brings back the text before it, not an earlier question's.
     public function chip-ran() {
         root.has-backup = true;
         root.asked-from-kind = -1;
@@ -992,6 +996,11 @@ export component ItemEditor inherits Window {
     public function open-find() {
         root.find-open = true;
         root.find-focus-request += 1;
+    }
+    // The bar may hold the keyboard, and goes: the text takes it.
+    function close-find() {
+        root.find-open = false;
+        content-field.focus();
     }
     property <int> found: root.find-text == "" ? 0 : root.match-count(root.content, root.find-text, root.find-flags, root.part-index, root.parts-rev);
     property <bool> find-invalid: root.find-text != "" && root.invalid-pattern(root.find-text, root.find-flags);
@@ -1019,7 +1028,6 @@ export component ItemEditor inherits Window {
         root.autocomplete-chosen(root.content, content-field.caret, root.ac-rows[i]);
         root.ac-rows = [];
         root.content-changed = true;
-        root.has-backup = false;
         root.touch();
         root.content-edited();
     }
@@ -1140,7 +1148,7 @@ export component ItemEditor inherits Window {
         { token: "{cursor}", help: @tr("Where the text cursor lands after pasting") },
         { token: "{key:tab}", help: @tr("Presses Tab here, to move between the fields of a form") },
         { token: "{key:enter}", help: @tr("Presses Enter here") },
-        { token: "{calc:Qty*Price|2}", help: @tr("A sum of numbers and number names, with 2 decimals") },
+        { token: "{calc:Qty*Price|2}", help: @tr("A sum of numbers and number names, rounded to 2 decimals (0.125 becomes 0.13)") },
         { token: "{snippet:Title}", help: @tr("The text of another item") },
     ];
 
@@ -1284,6 +1292,8 @@ export component ItemEditor inherits Window {
                     root.tags-open = false;
                 } else if (root.ask-open) {
                     root.close-ask();
+                } else if (root.find-open && root.text-kind && root.kind-index != 2 && !root.preview-on) {
+                    root.close-find();
                 } else {
                     root.request-cancel();
                 }
@@ -1418,7 +1428,7 @@ export component ItemEditor inherits Window {
                             replace-all() => {
                                 root.tool-ran(root.replace-all-requested(root.find-text, root.replace-text, root.find-flags));
                             }
-                            close() => { root.find-open = false; }
+                            close() => { root.close-find(); }
                             field-focused(y, h) => { root.reveal-field(y, h); }
                         }
 
@@ -1486,11 +1496,11 @@ export component ItemEditor inherits Window {
                                         root.step(!event.modifiers.shift);
                                         return true;
                                     }
-                                    if (event.modifiers.control && !event.modifiers.alt && !event.modifiers.meta && event.text == "f" && root.kind-index != 2) {
+                                    if (event.modifiers.control && !event.modifiers.alt && !event.modifiers.meta && (event.text == "f" || event.text == "F") && root.kind-index != 2) {
                                         root.open-find();
                                         return true;
                                     }
-                                    // Right after a tool, a chip or "Ask each time", Ctrl+Z takes it back: the field's own undo
+                                    // Right after a tool, a chip, Tab or "Ask each time", Ctrl+Z takes it back: the field's own undo
                                     // does not know about text the host changed. After any typing it is the field's again.
                                     if (event.modifiers.control && !event.modifiers.shift && !event.modifiers.alt && !event.modifiers.meta && (event.text == "z" || event.text == "Z") && root.has-backup) {
                                         root.undo-tool();
@@ -1539,7 +1549,6 @@ export component ItemEditor inherits Window {
                                         root.tab-hinted = true;
                                         root.indent-requested(root.content, content-field.anchor, content-field.caret, event.modifiers.shift || event.text == Key.Backtab);
                                         root.content-changed = true;
-                                        root.has-backup = false;
                                         root.touch();
                                         root.content-edited();
                                         return true;
@@ -1591,7 +1600,7 @@ export component ItemEditor inherits Window {
                                 }
                             }
                             if root.learned && root.kind-index == 3: Text {
-                                text: @tr("Made from the items you selected, which stay as they are. Each part in curly brackets is a place where they differ.");
+                                text: @tr("Made from the items you selected, which stay as they are. Where they differ, the template has a part in curly brackets.");
                                 color: Theme.text-secondary;
                                 font-family: Fonts.sans;
                                 font-size: Type.sm;
@@ -1778,6 +1787,9 @@ export component ItemEditor inherits Window {
                     // Placeholder help for templates.
                     if root.kind-index == 3: VerticalLayout {
                         spacing: Space.s1;
+                        accessible-role: groupbox;
+                        accessible-label: @tr("Placeholders");
+                        accessible-description: chip-hint.text;
                         Text {
                             text: @tr("Placeholders");
                             color: Theme.text-primary;
@@ -1786,7 +1798,7 @@ export component ItemEditor inherits Window {
                             font-weight: Type.medium;
                             accessible-role: none;
                         }
-                        Text {
+                        chip-hint := Text {
                             text: @tr("Choose one to add it at the cursor, or select text first to turn it into one.");
                             color: Theme.text-secondary;
                             font-family: Fonts.sans;

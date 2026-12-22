@@ -118,8 +118,8 @@ msgstr "Al pegar se omite el formato y solo se envía el texto. Alt+Enter o Alt+
 msgid "A placeholder like {} asks for a value each time the item is used."
 msgstr "Un marcador de posición como {} pide un valor cada vez que se usa el fragmento."
 
-msgid "A rebuild of your library was interrupted, and Snipdeck couldn’t undo it on its own. Nothing was deleted. Your library is in a folder whose name starts with “snipdeck.damaged” inside your Snipdeck folder. The details below say which files to put back."
-msgstr "Se interrumpió una reconstrucción de tu biblioteca y Snipdeck no pudo deshacerla por sí solo. No se borró nada. Tu biblioteca está en una carpeta cuyo nombre empieza por “snipdeck.damaged” dentro de tu carpeta de Snipdeck. Los detalles de abajo indican qué archivos hay que devolver a su sitio."
+msgid "A rebuild of your library was interrupted, and Snipdeck couldn’t undo it on its own. Nothing was deleted. Your library is in a folder whose name starts with “snipdeck.damaged” inside your data folder. The details below say which files to put back."
+msgstr "Se interrumpió una reconstrucción de tu biblioteca y Snipdeck no pudo deshacerla por sí solo. No se borró nada. Tu biblioteca está en una carpeta cuyo nombre empieza por “snipdeck.damaged” dentro de tu carpeta de datos. Los detalles de abajo indican qué archivos hay que devolver a su sitio."
 
 msgid "A small window you can drag anywhere."
 msgstr "Una ventana pequeña que puedes arrastrar a cualquier lugar."
@@ -133,8 +133,8 @@ msgstr "Hay una pila en marcha. Termínala antes de marcar más fragmentos."
 msgid "A strip of your items beside the app you are working in. Click one to paste it there."
 msgstr "Una tira con tus fragmentos junto a la aplicación en la que trabajas. Haz clic en uno para pegarlo allí."
 
-msgid "A sum of numbers and number names, with 2 decimals"
-msgstr "Una suma de números y nombres de números, con 2 decimales"
+msgid "A sum of numbers and number names, rounded to 2 decimals (0.125 becomes 0.13)"
+msgstr "Una suma de números y nombres de números, redondeada a 2 decimales (0,125 pasa a ser 0,13)"
 
 msgid "A tag with that name already exists."
 msgstr "Ya existe una etiqueta con ese nombre."
@@ -1064,8 +1064,8 @@ msgstr "No se pudo hacer una copia de seguridad: Snipdeck no tiene permiso para 
 msgid "Couldn’t make a backup: an attachment, or your attachments together, are too big for a backup (64 MB for one file, 8 GB in all). Remove or shrink the biggest files, then use Back up now in Settings."
 msgstr "No se pudo hacer la copia de seguridad: un adjunto, o todos tus adjuntos juntos, son demasiado grandes para una copia (64 MB por archivo, 8 GB en total). Quita o reduce los archivos más grandes y usa Copiar ahora en Configuración."
 
-msgid "Couldn’t make a backup: the backup file is in use or can’t be written. Close other programs using your Snipdeck folder, then use Back up now in Settings."
-msgstr "No se pudo hacer la copia de seguridad: el archivo está en uso o no se puede escribir. Cierra otros programas que usen tu carpeta de Snipdeck y usa Hacer copia ahora en Configuración."
+msgid "Couldn’t make a backup: the backup file is in use or can’t be written. Close other programs using your data folder, then use Back up now in Settings."
+msgstr "No se pudo hacer la copia de seguridad: el archivo está en uso o no se puede escribir. Cierra otros programas que usen tu carpeta de datos y usa Hacer copia ahora en Configuración."
 
 msgid "Couldn’t make a backup: the disk is full. Free up some space, then use Back up now in Settings."
 msgstr "No se pudo hacer la copia de seguridad: el disco está lleno. Libera espacio y usa Hacer copia ahora en Configuración."
@@ -1097,8 +1097,8 @@ msgstr "No se pudo hacer la copia de seguridad de hoy: Snipdeck no tiene permiso
 msgid "Couldn’t make today’s backup: an attachment, or your attachments together, are too big for a backup (64 MB for one file, 8 GB in all). Remove or shrink the biggest files, then use Back up now in Settings."
 msgstr "No se pudo hacer la copia de seguridad de hoy: un adjunto, o todos tus adjuntos juntos, son demasiado grandes para una copia (64 MB por archivo, 8 GB en total). Quita o reduce los archivos más grandes y usa Copiar ahora en Configuración."
 
-msgid "Couldn’t make today’s backup: the backup file is in use or can’t be written. Close other programs using your Snipdeck folder, then use Back up now in Settings."
-msgstr "No se pudo hacer la copia de seguridad de hoy: el archivo está en uso o no se puede escribir. Cierra otros programas que usen tu carpeta de Snipdeck y usa Hacer copia ahora en Configuración."
+msgid "Couldn’t make today’s backup: the backup file is in use or can’t be written. Close other programs using your data folder, then use Back up now in Settings."
+msgstr "No se pudo hacer la copia de seguridad de hoy: el archivo está en uso o no se puede escribir. Cierra otros programas que usen tu carpeta de datos y usa Hacer copia ahora en Configuración."
 
 msgid "Couldn’t make today’s backup: the disk is full. Free up some space, then use Back up now in Settings."
 msgstr "No se pudo hacer la copia de seguridad de hoy: el disco está lleno. Libera espacio y usa Hacer copia ahora en Configuración."
@@ -2336,8 +2336,8 @@ msgstr "Largo: {}"
 msgid "Lowest: {}"
 msgstr "Mínimo: {}"
 
-msgid "Made from the items you selected, which stay as they are. Each part in curly brackets is a place where they differ."
-msgstr "Creada a partir de los fragmentos seleccionados, que no cambian. Cada parte entre llaves es un lugar en el que difieren."
+msgid "Made from the items you selected, which stay as they are. Where they differ, the template has a part in curly brackets."
+msgstr "Creada a partir de los fragmentos seleccionados, que no cambian. Donde difieren, la plantilla tiene una parte entre llaves."
 
 msgid "Main list"
 msgstr "Lista principal"
@@ -2756,6 +2756,9 @@ msgstr "No hay ningún color en el portapapeles"
 msgid "No commands match “{}”"
 msgstr "Ningún comando coincide con «{}»"
 
+msgid "No content was changed. Snipdeck tries again the next time your library is opened. If your Snipdeck folder is synced or on another drive, bring its files back."
+msgstr "No se ha cambiado nada en su contenido. Snipdeck lo intentará de nuevo la próxima vez que se abra tu biblioteca. Si tu carpeta de Snipdeck está sincronizada o en otra unidad, recupera sus archivos."
+
 msgid "No crash report."
 msgstr "Sin informes de fallos."
 
@@ -2941,6 +2944,16 @@ msgstr "Nada usado todavía"
 msgid "Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped."
 msgstr "No se añadió nada. Se omiten las carpetas y los archivos o imágenes vacíos, demasiado grandes o ilegibles."
 
+msgid "Nothing was changed: {} sensitive item can’t be opened because a file is missing, damaged or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. If the file is lost, a backup may still have a good copy; to go on without the item, delete it, then delete it for good in the Trash."
+msgid_plural "Nothing was changed: {} sensitive items can’t be opened because files are missing, damaged or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. If the files are lost, a backup may still have good copies; to go on without the items, delete them, then delete them for good in the Trash."
+msgstr[0] "No se cambió nada: {} fragmento sensible no se puede abrir porque falta un archivo, está dañado o no se puede leer. Si tu carpeta de Snipdeck está sincronizada o en otra unidad, recupera sus archivos e inténtalo de nuevo. Si el archivo se ha perdido, puede que una copia de seguridad aún tenga una copia en buen estado; para seguir sin el fragmento, elimínalo y después elimínalo definitivamente en la papelera."
+msgstr[1] "No se cambió nada: {} fragmentos sensibles no se pueden abrir porque faltan archivos, están dañados o no se pueden leer. Si tu carpeta de Snipdeck está sincronizada o en otra unidad, recupera sus archivos e inténtalo de nuevo. Si los archivos se han perdido, puede que una copia de seguridad aún tenga copias en buen estado; para seguir sin los fragmentos, elimínalos y después elimínalos definitivamente en la papelera."
+
+msgid "Nothing was changed: {} sensitive item is damaged and can’t be opened. A backup may still have a good copy. To go on without it, delete it, then delete it for good in the Trash, and try again."
+msgid_plural "Nothing was changed: {} sensitive items are damaged and can’t be opened. A backup may still have good copies. To go on without them, delete them, then delete them for good in the Trash, and try again."
+msgstr[0] "No se cambió nada: {} fragmento sensible está dañado y no se puede abrir. Puede que una copia de seguridad aún tenga una copia en buen estado. Para seguir sin él, elimínalo, elimínalo después definitivamente en la papelera e inténtalo de nuevo."
+msgstr[1] "No se cambió nada: {} fragmentos sensibles están dañados y no se pueden abrir. Puede que una copia de seguridad aún tenga copias en buen estado. Para seguir sin ellos, elimínalos, elimínalos después definitivamente en la papelera e inténtalo de nuevo."
+
 msgid "Nothing was pasted: another window came to the front. Go back to the first one and try again."
 msgstr "No se pegó nada: otra ventana pasó al frente. Vuelve a la primera e inténtalo de nuevo."
 
@@ -2949,6 +2962,9 @@ msgstr "No se eliminó nada."
 
 msgid "Nothing was restored. Restore or rebuild again to go on without the sensitive items."
 msgstr "No se restauró nada. Vuelve a restaurar o reconstruir para continuar sin los fragmentos sensibles."
+
+msgid "Nothing was undone: what that step added is already in the Trash"
+msgstr "No se deshizo nada: lo que añadió ese paso ya está en la Papelera"
 
 msgid "Nothing with this tag matches “{}”."
 msgstr "Nada con esta etiqueta coincide con “{}”."
@@ -3024,6 +3040,9 @@ msgstr "Abrir el panel de Snipdeck"
 
 msgid "Open a docked Panel by"
 msgstr "Abrir un panel acoplado con"
+
+msgid "Open a file from {}?"
+msgstr "¿Abrir un archivo de {}?"
 
 msgid "Open a list to group its items"
 msgstr "Abre una lista para agrupar sus fragmentos"
@@ -3138,6 +3157,9 @@ msgstr "Naranja"
 
 msgid "Other colour"
 msgstr "Otro color"
+
+msgid "Other items may have the same name. Unlock and open an item before you delete it: one that opens is fine."
+msgstr "Puede haber otros fragmentos con el mismo nombre. Desbloquea y abre un fragmento antes de eliminarlo: si se abre, está bien."
 
 msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on), the clipboard when you use an item, and, when you paste a File item, copies of its files in %TEMP%\\Snipdeck or %USERPROFILE%\\Snipdeck paste files, removed by a later paste, a cleared clipboard or the next start."
 msgstr "Fuera de esa carpeta, Snipdeck solo escribe el inicio automático de Windows (si lo activas), las opciones del menú contextual del Explorador (si las dejas activadas), el portapapeles cuando usas un fragmento y, al pegar un fragmento de tipo Archivo, copias de sus archivos en %TEMP%\\Snipdeck o %USERPROFILE%\\Snipdeck paste files, que se eliminan con un pegado posterior, al vaciar el portapapeles o en el siguiente inicio."
@@ -3434,6 +3456,9 @@ msgstr "Posición del selector"
 
 msgid "Picker style"
 msgstr "Estilo del selector"
+
+msgid "Picker: what you last used in each program comes first"
+msgstr "Selector: primero lo último que usaste en cada programa"
 
 msgid "Picture"
 msgstr "Imagen"
@@ -3777,6 +3802,9 @@ msgstr "Reiniciar la pila de pegado"
 msgid "Restore"
 msgstr "Restaurar"
 
+msgid "Restore a trashed list or board before you delete an item in it: deleting the list or board for good deletes everything inside."
+msgstr "Restaura una lista o un tablero de la papelera antes de eliminar un fragmento que contenga: al eliminar definitivamente la lista o el tablero se elimina todo su contenido."
+
 msgid "Restore selected item"
 msgstr "Restaurar el fragmento seleccionado"
 
@@ -3902,6 +3930,12 @@ msgstr "Guardar contenido en Snipdeck"
 
 msgid "Save from clipboard"
 msgstr "Guardar desde el portapapeles"
+
+msgid "Save or close it before you edit “{}”."
+msgstr "Guárdalo o ciérralo antes de editar “{}”."
+
+msgid "Save or close it before you open another item."
+msgstr "Guárdalo o ciérralo antes de abrir otro fragmento."
 
 msgid "Save path to Snipdeck"
 msgstr "Guardar ruta en Snipdeck"
@@ -4357,8 +4391,8 @@ msgstr "Snipdeck no pudo guardar este fragmento. No se cambió nada."
 msgid "Snipdeck couldn’t start"
 msgstr "Snipdeck no pudo iniciarse"
 
-msgid "Snipdeck couldn’t start.\n\n{}\n\nNothing was deleted. Close any program that may be using your Snipdeck folder, make sure the folder is not read-only, then start Snipdeck again. If you went back to an older version, install the newer one. Your backups are in the backups folder inside your Snipdeck folder."
-msgstr "Snipdeck no pudo iniciarse.\n\n{}\n\nNo se eliminó nada. Cierra cualquier programa que pueda estar usando tu carpeta de Snipdeck, comprueba que la carpeta no sea de solo lectura y vuelve a iniciar Snipdeck. Si volviste a una versión anterior, instala la más reciente. Tus copias de seguridad están en la carpeta backups dentro de tu carpeta de Snipdeck."
+msgid "Snipdeck couldn’t start.\n\n{}\n\nNothing was deleted. Close any program that may be using your data folder, make sure the folder is not read-only, then start Snipdeck again. If you went back to an older version, install the newer one. Your backups are in the backups folder inside your data folder."
+msgstr "Snipdeck no pudo iniciarse.\n\n{}\n\nNo se eliminó nada. Cierra cualquier programa que pueda estar usando tu carpeta de datos, comprueba que la carpeta no sea de solo lectura y vuelve a iniciar Snipdeck. Si volviste a una versión anterior, instala la más reciente. Tus copias de seguridad están en la carpeta backups dentro de tu carpeta de datos."
 
 msgid "Snipdeck couldn’t update your library for this version. Your library was left as it was. Start Snipdeck again. If this keeps happening, restore from a backup, or go back to the version you used before."
 msgstr "Snipdeck no pudo actualizar tu biblioteca a esta versión. Tu biblioteca quedó como estaba. Vuelve a iniciar Snipdeck. Si sigue ocurriendo, restaura una copia de seguridad o vuelve a la versión que usabas antes."
@@ -4380,6 +4414,9 @@ msgstr "Snipdeck ya se está ejecutando, pero no respondió.\n\nSi está bloquea
 
 msgid "Snipdeck is checking your library. Try again when the check has finished."
 msgstr "Snipdeck está comprobando tu biblioteca. Vuelve a intentarlo cuando termine la comprobación."
+
+msgid "Snipdeck is running as administrator, so it did not open that. Close Snipdeck, then start it normally."
+msgstr "Snipdeck se está ejecutando como administrador, así que no lo ha abierto. Cierre Snipdeck y vuelva a iniciarlo de forma normal."
 
 msgid "Snipdeck is running. Press {} or use the tray icon."
 msgstr "Snipdeck se está ejecutando. Pulsa {} o usa el icono de la bandeja."
@@ -4417,8 +4454,8 @@ msgstr "Snipdeck guarda una copia de tu biblioteca una vez al día y conserva la
 msgid "Snipdeck waits in the tray so the shortcuts work after you sign in."
 msgstr "Snipdeck espera en la bandeja para que los atajos funcionen tras iniciar sesión."
 
-msgid "Snipdeck will move your library into a new folder inside your Snipdeck folder and start with an empty one. Nothing is deleted."
-msgstr "Snipdeck moverá tu biblioteca a una carpeta nueva dentro de tu carpeta de Snipdeck e iniciará con una vacía. No se borra nada."
+msgid "Snipdeck will move your library into a new folder inside your data folder and start with an empty one. Nothing is deleted."
+msgstr "Snipdeck moverá tu biblioteca a una carpeta nueva dentro de tu carpeta de datos e iniciará con una vacía. No se borra nada."
 
 msgid "Snipdeck: search items"
 msgstr "Snipdeck: buscar fragmentos"
@@ -4542,6 +4579,9 @@ msgstr "¿Cambiar esta lista al orden manual?"
 
 msgid "Switch to the app you want to paste into first"
 msgstr "Cambia primero a la aplicación en la que quieres pegar"
+
+msgid "Symbol groups"
+msgstr "Grupos de símbolos"
 
 msgid "Symbols"
 msgstr "Símbolos"
@@ -4734,6 +4774,9 @@ msgstr "El panel"
 msgid "The Picker"
 msgstr "El selector"
 
+msgid "The Picker lists what you last used in the program you are typing in, then everything else. Snipdeck remembers program file names and which items you used there, never their text, only on this computer. Switching this off forgets them."
+msgstr "El selector muestra primero lo último que usaste en el programa en el que escribes y después todo lo demás. Snipdeck recuerda los nombres de archivo de los programas y qué fragmentos usaste en ellos, nunca su texto, solo en este equipo. Al desactivarlo se olvida."
+
 msgid "The Store version keeps your library inside the app, so uninstalling removes it. Back up now also saves a copy in Documents > Snipdeck backups."
 msgstr "La versión de la Store guarda tu biblioteca dentro de la app, así que al desinstalar se elimina. «Copia de seguridad ahora» también guarda una copia en Documentos > Snipdeck backups."
 
@@ -4782,6 +4825,9 @@ msgstr "El disco está lleno, así que Snipdeck no puede abrir tu biblioteca. Tu
 
 msgid "The file dialog couldn’t open. Type the path instead."
 msgstr "No se pudo abrir el diálogo de archivos. Escribe la ruta en su lugar."
+
+msgid "The file is on another computer. Opening it may send that computer your Windows sign-in details, so open it only if you trust it."
+msgstr "El archivo está en otro equipo. Al abrirlo, ese equipo puede recibir sus datos de inicio de sesión de Windows; ábralo solo si confía en él."
 
 msgid "The first {} of {} colours."
 msgstr "Los primeros {} de {} colores."
@@ -4968,6 +5014,9 @@ msgstr "Este tablero"
 msgid "This copy"
 msgstr "Esta copia"
 
+msgid "This copy uses another library. These Windows entries are shared and always open your usual library; this copy changes them only when you switch one here."
+msgstr "Esta copia usa otra biblioteca. Estas entradas de Windows son compartidas y siempre abren tu biblioteca habitual; esta copia solo las cambia cuando activas o desactivas una aquí."
+
 msgid "This demo keeps nothing on disk, so there are no backups."
 msgstr "Esta demo no guarda nada en el disco, así que no hay copias de seguridad."
 
@@ -4996,6 +5045,9 @@ msgstr "Este es tu tablero predeterminado, así que no se puede eliminar. Crea o
 
 msgid "This is your only board. Add another before deleting it."
 msgstr "Este es tu único tablero. Añade otro antes de eliminarlo."
+
+msgid "This item is still open."
+msgstr "Este fragmento sigue abierto."
 
 msgid "This item was deleted, so nothing was saved."
 msgstr "Este fragmento se eliminó, así que no se guardó nada."
@@ -5095,6 +5147,9 @@ msgstr "Cuentan los títulos, el texto y las etiquetas."
 
 msgid "To bring a backup back afterwards, use Settings > Backups and your data > Restore."
 msgstr "Para recuperar después una copia de seguridad, usa Configuración > Copias de seguridad y tus datos > Restaurar."
+
+msgid "To get your library back from a backup, choose Start a new library…, then use Settings > Backups and your data > Restore."
+msgstr "Para recuperar tu biblioteca desde una copia de seguridad, elige Iniciar una biblioteca nueva… y luego usa Configuración > Copias de seguridad y tus datos > Restaurar."
 
 msgid "To paste several items in order, open an item’s menu and choose Add to paste stack."
 msgstr "Para pegar varios fragmentos en orden, abre el menú de un fragmento y elige Añadir a la pila de pegado."
@@ -5308,6 +5363,9 @@ msgstr "Desbloquea tu biblioteca para usar este fragmento"
 
 msgid "Unlock your sensitive items"
 msgstr "Desbloquea tus fragmentos sensibles"
+
+msgid "Unlocked. What you were typing in the sensitive item comes back when you close this editor."
+msgstr "Desbloqueada. Lo que escribías en el fragmento sensible vuelve al cerrar este editor."
 
 msgid "Unlocking…"
 msgstr "Desbloqueando…"
@@ -5603,14 +5661,14 @@ msgstr "La carpeta de datos de Snipdeck está dentro de una carpeta que sincroni
 msgid "Your Snipdeck data folder is on a network drive. A share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups there instead."
 msgstr "La carpeta de datos de Snipdeck está en una unidad de red. Un recurso compartido puede copiar la biblioteca a medias o abrirla en dos equipos a la vez, lo que puede dañarla. Mantén la biblioteca en un disco local y guarda ahí las copias de seguridad."
 
-msgid "Your Snipdeck folder"
-msgstr "Tu carpeta de Snipdeck"
-
 msgid "Your Windows Hello PIN, face or fingerprint changed. Unlock with your password once to set Windows Hello up again."
 msgstr "Tu PIN, rostro o huella de Windows Hello ha cambiado. Desbloquea una vez con tu contraseña para volver a configurar Windows Hello."
 
 msgid "Your current library is set aside, not deleted. Items added after this backup are recovered where they can be read."
 msgstr "Tu biblioteca actual se aparta, no se borra. Los fragmentos añadidos después de esta copia se recuperan donde se pueden leer."
+
+msgid "Your data folder"
+msgstr "Tu carpeta de datos"
 
 msgid "Your first item"
 msgstr "Tu primer fragmento"
@@ -6461,6 +6519,16 @@ msgid_plural "{} sensitive items are encrypted with a key this library does not 
 msgstr[0] "{} fragmento sensible está cifrado con una clave que esta biblioteca no tiene y se omitió."
 msgstr[1] "{} fragmentos sensibles están cifrados con una clave que esta biblioteca no tiene y se omitieron."
 
+msgid "{} sensitive item is not encrypted, because some of its data is missing, damaged or can’t be read:"
+msgid_plural "{} sensitive items are not encrypted, because some of their data is missing, damaged or can’t be read:"
+msgstr[0] "{} fragmento sensible no está cifrado porque parte de sus datos falta, está dañada o no se puede leer:"
+msgstr[1] "{} fragmentos sensibles no están cifrados porque parte de sus datos falta, está dañada o no se puede leer:"
+
+msgid "{} sensitive item is not encrypted: part of its data is missing, damaged or can’t be read."
+msgid_plural "{} sensitive items are not encrypted: part of their data is missing, damaged or can’t be read."
+msgstr[0] "{} fragmento sensible no está cifrado: parte de sus datos falta, está dañada o no se puede leer."
+msgstr[1] "{} fragmentos sensibles no están cifrados: parte de sus datos falta, está dañada o no se puede leer."
+
 msgid "{} sensitive item is stored as plain text (no encryption key yet): masked and readable, but not encrypted."
 msgid_plural "{} sensitive items are stored as plain text (no encryption key yet): masked and readable, but not encrypted."
 msgstr[0] "{} fragmento sensible se guarda como texto sin cifrar (aún no hay clave de cifrado): enmascarado y legible, pero no cifrado."
@@ -6507,6 +6575,9 @@ msgid_plural "{} triggers will be restored: {}"
 msgstr[0] "Se restaurará {} activador: {}"
 msgstr[1] "Se restaurarán {} activadores: {}"
 
+msgid "{} {}"
+msgstr "{} {}"
+
 msgid "{} · {}"
 msgstr "{} · {}"
 
@@ -6516,11 +6587,17 @@ msgstr "{}, color {}"
 msgid "{}, empty for today"
 msgstr "{}, vacío para hoy"
 
+msgid "{}, folded"
+msgstr "{}, plegado"
+
 msgid "{}, match {}"
 msgstr "{}, coincidencia {}"
 
 msgid "{}, under {}"
 msgstr "{}, bajo {}"
+
+msgid "{}, unfolded"
+msgstr "{}, desplegado"
 
 msgid "{}, {}"
 msgstr "{}, {}"
@@ -6651,16 +6728,24 @@ msgstr "“w” para semanas"
 msgid "“y” for years"
 msgstr "“y” para años"
 
+msgid "“{}” is still open."
+msgstr "“{}” sigue abierto."
+
+msgid "“{}”, in the Trash"
+msgstr "«{}», en la papelera"
+
+msgid "“{}”, in the list “{}”"
+msgstr "«{}», en la lista «{}»"
+
+msgid "“{}”, inside “{}” in the Trash"
+msgstr "«{}», dentro de «{}» en la papelera"
+
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}, no es un nombre de color exacto. No se copió nada. Haz clic en la fila Nombre para cambiar a {}."
 
 msgctxt "Language tag"
 msgid "en"
 msgstr "es"
-
-msgctxt "Two sentences"
-msgid "{}. {}"
-msgstr "{}. {}"
 
 msgctxt "decimal mark"
 msgid "1.5"

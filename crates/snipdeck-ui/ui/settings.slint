@@ -18,9 +18,10 @@ import { TextField, SearchField } from "components/text_field.slint";
 import { Toggle } from "components/choice.slint";
 import { HotkeyRecorder } from "components/hotkey_recorder.slint";
 import { HotkeyHealthLine } from "components/hotkey_health.slint";
-import { Dialog } from "components/dialog.slint";
+import { Dialog, DialogVariant } from "components/dialog.slint";
 import { ImportTexts } from "import_texts.slint";
 import { LeftOutTexts } from "left_out_texts.slint";
+import { SentenceTexts } from "sentence_texts.slint";
 import { MasterPasswordForm, MasterMode, MasterProblem } from "master_password.slint";
 import { OverlayScrollbar } from "components/scrollbar.slint";
 import { FormField, FormScroll, FormSection, SectionHelp, SettingRow, SettingsFilter, HelpReveal, FittedChoice, Segmented, SelectField, NumberStepper } from "components/form.slint";
@@ -335,6 +336,7 @@ export component SettingsPage inherits Window {
     in property <int> row-density-index: 0;
     // 0 below, 1 above, 2 right, 3 left (the order of the Picker position segments).
     in property <int> picker-side-index: 0;
+    in-out property <bool> picker-app-first: true;
     // The default {date}, {time} and {datetime} formats, in that order: the chosen row, the custom pattern, why it was
     // refused, and today written each way (the drop-down's rows, last one the custom pattern).
     in property <[int]> moment-index: [0, 0, 0];
@@ -374,6 +376,9 @@ export component SettingsPage inherits Window {
     in-out property <bool> autostart: false;
     // The entry exists but Windows has it switched off (Task Manager, Settings > Apps > Startup).
     in property <bool> autostart-off-in-windows: false;
+    // This copy runs on a library that is not the usual one: it changes Windows only when told to here.
+    in property <bool> other-library: false;
+    property <string> other-library-note: @tr("This copy uses another library. These Windows entries are shared and always open your usual library; this copy changes them only when you switch one here.");
     in-out property <bool> close-to-tray: true;
     in-out property <bool> explorer-menu: true;
     in-out property <bool> panel-in-taskbar: false;
@@ -501,6 +506,7 @@ export component SettingsPage inherits Window {
     in property <int> master-min-length: 8;
     // What the host found wrong with the last attempt; the host clears it when the form closes.
     in-out property <MasterProblem> master-problem: MasterProblem.none;
+    in property <string> master-unreadable;
     // The host is working out the key for the submitted form; the form waits.
     in property <bool> master-busy: false;
     // A backup or an export is being written on a worker; both buttons wait for it.
@@ -520,6 +526,8 @@ export component SettingsPage inherits Window {
 
     // `index` is the position in `hotkeys`.
     callback hotkey-recorded(index: int, combo: string);
+    // A shortcut field started (true) or stopped listening.
+    callback hotkey-recording(on: bool);
     callback hotkey-cleared(index: int);
     // "Test": the next press of shortcut `index` is only listened for (a second click cancels).
     callback hotkey-test-requested(index: int);
@@ -528,6 +536,7 @@ export component SettingsPage inherits Window {
     callback moment-chosen(kind: int, index: int);
     callback moment-custom-edited(kind: int, text: string);
     callback picker-side-chosen(index: int);
+    callback picker-app-first-toggled(on: bool);
     callback accent-chosen(index: int);
     callback text-size-chosen(index: int);
     callback language-chosen(index: int);
@@ -628,6 +637,12 @@ export component SettingsPage inherits Window {
     callback import-source-chosen(kind: int);
     callback import-confirmed();
     callback import-cancelled();
+    // A .snipdeck file on a network share was opened from outside: the computer's name while the
+    // question is open, "" otherwise. Nothing has touched the file yet.
+    in property <string> network-file-server: "";
+    in property <string> network-file-path: "";
+    callback network-file-open();
+    callback network-file-cancel();
     // The host checks `typed` again: only the exact word erases.
     callback erase-confirmed(typed: string, forget-key: bool);
     callback close-requested();
@@ -662,7 +677,7 @@ export component SettingsPage inherits Window {
     // Titles of section 2 (Panel layout), for the search. A test checks that every row title is in here.
     property <string> keys-2: @tr("Panel layout") + " " + @tr("Panel width") + " " + @tr("Layout") + " " + @tr("Search field") + " " + @tr("Lists") + " " + @tr("Quick-use numbers") + " " + @tr("Show Symbols tab") + " " + @tr("Show Colours tab") + " " + @tr("Copy a colour picked from the screen");
     // Titles of section 3 (Opening the Panel), for the search. A test checks that every row title is in here.
-    property <string> keys-3: @tr("Opening the Panel") + " " + @tr("Tray icon click opens") + " " + @tr("Double-click opens the Main window") + " " + @tr("Panel opens") + " " + @tr("After a paste or copy") + " " + @tr("Clicking an item") + " " + @tr("Middle-click") + " " + @tr("Enter") + " " + @tr("Hide the Panel when I click away") + " " + @tr("Show the Panel in the taskbar and Alt+Tab") + " " + @tr("Keep Panel visible during screenshots") + " " + @tr("Dock to") + " " + @tr("Docked Panel uses the full edge") + " " + @tr("Open a docked Panel by") + " " + @tr("Hover delay") + " " + @tr("Leave delay") + " " + @tr("Picker position") + " " + @tr("Show Snipdeck in the Explorer right-click menu") + " " + @tr("Start with Windows") + " " + @tr("When Windows starts") + " " + @tr("Keep running in the tray when the window closes");
+    property <string> keys-3: @tr("Opening the Panel") + " " + @tr("Tray icon click opens") + " " + @tr("Double-click opens the Main window") + " " + @tr("Panel opens") + " " + @tr("After a paste or copy") + " " + @tr("Clicking an item") + " " + @tr("Middle-click") + " " + @tr("Enter") + " " + @tr("Hide the Panel when I click away") + " " + @tr("Show the Panel in the taskbar and Alt+Tab") + " " + @tr("Keep Panel visible during screenshots") + " " + @tr("Dock to") + " " + @tr("Docked Panel uses the full edge") + " " + @tr("Open a docked Panel by") + " " + @tr("Hover delay") + " " + @tr("Leave delay") + " " + @tr("Picker position") + " " + @tr("Picker: what you last used in each program comes first") + " " + @tr("Show Snipdeck in the Explorer right-click menu") + " " + @tr("Start with Windows") + " " + @tr("When Windows starts") + " " + @tr("Keep running in the tray when the window closes");
     // Titles of section 4 (Privacy), for the search. A test checks that every row title is in here.
     property <string> keys-4: @tr("Privacy") + " " + @tr("fingerprint face PIN biometric lock") + " " + @tr("Keep what you copy in Recent") + " " + @tr("Clear Recent") + " " + @tr("Clear recent emoji and colours") + " " + @tr("Clear the clipboard after copying a sensitive item") + " " + @tr("Master password") + " " + @tr("Unlock with Windows Hello") + " " + @tr("Recent: most copies kept") + " " + @tr("Recent: days kept") + " " + @tr("Keep copies from unknown sources") + " " + @tr("Lock after");
     // Titles of section 5 (Programs), for the search. A test checks that every row title is in here.
@@ -941,6 +956,7 @@ export component SettingsPage inherits Window {
                                 recording-text: @tr("Press the new shortcut");
                                 clear-label: @tr("Clear the shortcut for {}", root.hotkey-names[i]);
                                 recorded(combo) => { root.hotkey-recorded(i, combo); }
+                                listening(on) => { root.hotkey-recording(on); }
                                 cleared => { root.hotkey-cleared(i); }
                                 changed has-focus => {
                                     if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
@@ -1437,8 +1453,22 @@ export component SettingsPage inherits Window {
                             }
                         }
                         SettingRow {
+                            title: @tr("Picker: what you last used in each program comes first");
+                            description: @tr("The Picker lists what you last used in the program you are typing in, then everything else. Snipdeck remembers program file names and which items you used there, never their text, only on this computer. Switching this off forgets them.");
+                            Toggle {
+                                a11y-label: @tr("Picker: what you last used in each program comes first");
+                                checked <=> root.picker-app-first;
+                                toggled(on) => { root.picker-app-first-toggled(on); }
+                                changed has-focus => {
+                                    if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                                }
+                            }
+                        }
+                        SettingRow {
                             title: @tr("Show Snipdeck in the Explorer right-click menu");
-                            description: @tr("Adds Save contents to Snipdeck and Save path to Snipdeck when you right-click a file: the text inside a text file, or a PNG picture, is saved as an item (up to 2 MB each, 20 files at once), and the path saves a file's location. The file itself is not kept: for that, make a File item. On Windows 11 the Microsoft Store version shows them in the main menu; other versions show them under Show more options.");
+                            keep-visible: root.other-library;
+                            property <string> what: @tr("Adds Save contents to Snipdeck and Save path to Snipdeck when you right-click a file: the text inside a text file, or a PNG picture, is saved as an item (up to 2 MB each, 20 files at once), and the path saves a file's location. The file itself is not kept: for that, make a File item. On Windows 11 the Microsoft Store version shows them in the main menu; other versions show them under Show more options.");
+                            description: root.other-library ? SentenceTexts.join(root.other-library-note, self.what) : self.what;
                             Toggle {
                                 a11y-label: @tr("Show Snipdeck in the Explorer right-click menu");
                                 checked <=> root.explorer-menu;
@@ -1450,9 +1480,10 @@ export component SettingsPage inherits Window {
                         }
                         SettingRow {
                             title: @tr("Start with Windows");
-                            keep-visible: root.autostart-off-in-windows;
+                            keep-visible: root.autostart-off-in-windows || root.other-library;
                             description: root.autostart-off-in-windows
                                 ? @tr("Windows has Snipdeck switched off under Settings > Apps > Startup. Switch it on there.")
+                                : root.other-library ? root.other-library-note
                                 : @tr("Snipdeck waits in the tray so the shortcuts work after you sign in.");
                             Toggle {
                                 a11y-label: @tr("Start with Windows");
@@ -1835,6 +1866,7 @@ export component SettingsPage inherits Window {
                         if root.master-mode != MasterMode.closed: MasterPasswordForm {
                             mode: root.master-mode;
                             problem: root.master-problem;
+                            unreadable: root.master-unreadable;
                             busy: root.master-busy;
                             min-length: root.master-min-length;
                             focus-request: root.master-form-focus;
@@ -2324,7 +2356,7 @@ export component SettingsPage inherits Window {
                                 accessible-label: root.import-problem;
                             }
                             if root.import-problem == "" && root.import-items > 0: Text {
-                                text: @tr("{n} item will be added." | "{n} items will be added." % root.import-items) + " " + @tr("{n} list is affected." | "{n} lists are affected." % root.import-lists);
+                                text: SentenceTexts.join(@tr("{n} item will be added." | "{n} items will be added." % root.import-items), @tr("{n} list is affected." | "{n} lists are affected." % root.import-lists));
                                 color: Theme.text-primary;
                                 font-family: Fonts.sans;
                                 font-size: Type.base;
@@ -2615,6 +2647,25 @@ export component SettingsPage inherits Window {
         y: root.height - self.height - Space.s4;
     }
 
+    network-ask := Dialog {
+        title: @tr("Open a file from {}?", root.network-file-server);
+        body: root.network-file-path + "\n\n" + @tr("The file is on another computer. Opening it may send that computer your Windows sign-in details, so open it only if you trust it.");
+        // Cancel has the focus: Enter never opens.
+        variant: DialogVariant.destructive;
+        open: root.network-file-server != "";
+        dismissed => { root.network-file-cancel(); }
+        closed => { root.return-seq += 1; }
+        Button {
+            focus-request: network-ask.cancel-focus;
+            text: @tr("Cancel");
+            clicked => { root.network-file-cancel(); }
+        }
+        Button {
+            text: @tr("Open");
+            clicked => { root.network-file-open(); }
+        }
+    }
+
     // The window's tooltip layer: last, so no sibling paints over a tooltip and no container clips it.
-    TipLayer { suppressed: root.erase-open || root.import-open; }
+    TipLayer { suppressed: root.erase-open || root.import-open || root.network-file-server != ""; }
 }

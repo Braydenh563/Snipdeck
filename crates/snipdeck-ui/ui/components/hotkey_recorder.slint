@@ -120,6 +120,9 @@ export component HotkeyRecorder inherits VerticalLayout {
 
     // A new combination, e.g. "Ctrl+Alt+V". Recording has stopped; the caller validates and stores it.
     callback recorded(combo: string);
+    // Recording started (true) or stopped, before `recorded` or `cancelled`: the host releases its global shortcuts in
+    // between, so that a chord one of them holds arrives here instead of running it.
+    callback listening(on: bool);
     // The clear button (or Delete or Backspace) was used.
     callback cleared();
     // Recording was abandoned with Esc or by leaving the control; nothing changed.
@@ -129,6 +132,7 @@ export component HotkeyRecorder inherits VerticalLayout {
         if (root.enabled && !root.recording) {
             root.recording = true;
             root.reject-reason = "";
+            root.listening(true);
             scope.focus();
         }
     }
@@ -136,6 +140,7 @@ export component HotkeyRecorder inherits VerticalLayout {
         if (root.recording) {
             root.recording = false;
             root.reject-reason = "";
+            root.listening(false);
             root.cancelled();
         }
     }
@@ -294,6 +299,7 @@ export component HotkeyRecorder inherits VerticalLayout {
                 }
                 root.recording = false;
                 root.reject-reason = "";
+                root.listening(false);
                 root.recorded((event.modifiers.control ? "Ctrl+" : "") + (event.modifiers.alt ? "Alt+" : "")
                     + (event.modifiers.shift ? "Shift+" : "") + (event.modifiers.meta ? "Win+" : "") + Combo.key-name(event.text));
                 return accept;
