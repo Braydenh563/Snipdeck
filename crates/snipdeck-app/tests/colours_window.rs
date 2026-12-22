@@ -1845,3 +1845,60 @@ fn the_chooser_keeps_the_keyboard_when_it_has_nothing_else_left_to_offer() {
         "gone once the keyboard has moved on"
     );
 }
+
+/// The chooser kept only for the keyboard (the home list alone is left), with the keyboard in it.
+fn retained_chooser() -> Rig {
+    let r = rig(false, (320, 640));
+    r.state().invoke_input_edited("#3a7bd5".into());
+    r.state().invoke_save(0);
+    r.settle();
+    r.tab_to("Show colours from");
+    r.press(&key(Key::Return));
+    r.press(&key(Key::DownArrow));
+    r.press(&key(Key::Return));
+    r.state().invoke_saved_cleared();
+    r.settle();
+    r.tab_to("Show colours from");
+    r.press(&key(Key::Return));
+    r.press(&key(Key::UpArrow));
+    r.press(&key(Key::Return));
+    assert_eq!(r.state().get_lists().row_count(), 1);
+    r
+}
+
+#[test]
+fn the_retained_chooser_opens_and_closes_like_any_other() {
+    let r = retained_chooser();
+    for close in [Key::Escape, Key::Return] {
+        r.press(&key(Key::Return));
+        assert!(r.state().get_dropdown_open(), "open");
+        r.press(&key(close));
+        assert!(!r.state().get_dropdown_open(), "closed");
+        assert_eq!(r.focus_label().as_deref(), Some("Show colours from"));
+    }
+    r.press(&key(Key::Tab));
+    assert!(!r.state().get_dropdown_open());
+}
+
+#[test]
+fn escape_after_the_save_to_menu_returns_the_keyboard_to_the_chooser() {
+    let r = rig(false, (320, 640));
+    let _ = save_to_new_palette(&r);
+    r.press(&key(Key::Escape));
+    r.tab_to("Show colours from");
+    r.chord(&[Key::Control, Key::Shift], "S");
+    r.press(&key(Key::Escape));
+    assert_eq!(r.focus_label().as_deref(), Some("Show colours from"));
+}
+
+#[test]
+fn the_chooser_has_a_caption_in_view() {
+    let r = rig(false, (320, 640));
+    let caption =
+        || ElementHandle::find_by_element_id(&r.h.component, "ColoursView::list-caption").next();
+    assert!(caption().is_none(), "no chooser, no caption");
+    let _ = save_to_new_palette(&r);
+    r.press(&key(Key::Escape));
+    let c = caption().expect("the caption beside the chooser");
+    assert!(c.size().height > 0.0 && c.size().width > 0.0);
+}
