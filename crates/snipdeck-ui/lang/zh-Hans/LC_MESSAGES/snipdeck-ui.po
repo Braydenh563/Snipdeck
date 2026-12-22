@@ -2737,7 +2737,7 @@ msgid "No commands match “{}”"
 msgstr "没有与“{}”匹配的命令"
 
 msgid "No content was changed. Snipdeck tries again the next time your library is opened. If your Snipdeck folder is synced or on another drive, bring its files back."
-msgstr "其内容没有任何更改。下次打开你的库时 Snipdeck 会再次尝试。如果你的 Snipdeck 文件夹是同步的或位于其他驱动器上，请恢复其中的文件。"
+msgstr "其内容没有任何更改。下次打开你的资料库时 Snipdeck 会再次尝试。如果你的 Snipdeck 文件夹是同步的或位于其他驱动器上，请恢复其中的文件。"
 
 msgid "No crash report."
 msgstr "没有崩溃报告。"
