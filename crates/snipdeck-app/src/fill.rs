@@ -7,8 +7,8 @@ use std::collections::BTreeMap;
 use snipdeck_core::{
     ItemId, Timestamp, UseMode,
     template::{
-        DateStyle, Locale, MomentFormats, Prompt, PromptKind, RenderContext, TOGGLE_ON, Template,
-        TimeZone, parse_number, parse_pick_date, transform::Transform,
+        DateStyle, Locale, MomentFormats, NumberError, Prompt, PromptKind, RenderContext,
+        TOGGLE_ON, Template, TimeZone, parse_pick_date, read_number, transform::Transform,
     },
 };
 
@@ -21,7 +21,7 @@ pub enum FieldKind {
     Choice,
     /// Free text over several lines (`{multiline:Name|default}`).
     Multiline,
-    /// A number (`{number:Name|default}`), typed with `.` or `,` as the decimal mark.
+    /// A number (`{number:Name|default}`), read by the user's number format.
     Number,
     /// A day typed in the locale's order or as `YYYY-MM-DD` (`{pickdate:Name|FORMAT}`); left
     /// empty it is today.
@@ -39,6 +39,8 @@ pub enum Missing {
     BadDate,
     /// A number field holds something that is not a number.
     BadNumber,
+    /// A number field holds digits that can be read more than one way.
+    UnclearNumber,
 }
 
 /// One field of the form.
@@ -267,9 +269,12 @@ impl FillModel {
                     Missing::BadDate
                 } else if f.kind == FieldKind::Number
                     && !value.is_empty()
-                    && parse_number(value).is_none()
+                    && let Err(why) = read_number(value, &self.locale)
                 {
-                    Missing::BadNumber
+                    match why {
+                        NumberError::NotANumber => Missing::BadNumber,
+                        NumberError::Unclear => Missing::UnclearNumber,
+                    }
                 } else {
                     return None;
                 };
@@ -674,6 +679,17 @@ mod tests {
         assert_eq!(m.first_missing(), None);
         m.set_value(1, "three");
         assert_eq!(m.first_missing(), Some((1, Missing::BadNumber)));
+    }
+
+    #[test]
+    fn a_number_the_users_format_cannot_read_for_sure_stops_the_form() {
+        let mut m = form_in("{number:Qty} = {calc:Qty*2}", "fr");
+        m.set_value(0, "1.000");
+        assert_eq!(m.first_missing(), Some((0, Missing::UnclearNumber)));
+        assert_eq!(preview(&m), "1.000 = #NUM!");
+        m.set_value(0, "1 000");
+        assert_eq!(m.first_missing(), None);
+        assert_eq!(preview(&m), "1 000 = 2000");
     }
 
     #[test]

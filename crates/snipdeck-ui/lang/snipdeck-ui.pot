@@ -14,11 +14,11 @@ msgstr ""
 msgid "#ffffff"
 msgstr ""
 
-#: ui/form_texts.slint:249
+#: ui/form_texts.slint:253
 msgid "%{} is not a date or time code."
 msgstr ""
 
-#: ui/editors.slint:821 ui/form_texts.slint:55
+#: ui/editors.slint:821 ui/form_texts.slint:59
 msgid "(new ID)"
 msgstr ""
 
@@ -62,7 +62,7 @@ msgstr ""
 msgid "225 %"
 msgstr ""
 
-#: ui/form_texts.slint:246
+#: ui/form_texts.slint:250
 msgid "A % needs a letter after it. Type %% for a % sign."
 msgstr ""
 
@@ -102,11 +102,11 @@ msgstr ""
 msgid "A double click on the tray icon opens the Main window. Turn this off and a single click acts at once, with no wait for a second click."
 msgstr ""
 
-#: ui/form_texts.slint:127
+#: ui/form_texts.slint:131
 msgid "A link can’t contain spaces or line breaks."
 msgstr ""
 
-#: ui/form_texts.slint:124
+#: ui/form_texts.slint:128
 msgid "A link needs a scheme such as https://"
 msgstr ""
 
@@ -130,7 +130,7 @@ msgstr ""
 msgid "A new random ID each time"
 msgstr ""
 
-#: ui/form_texts.slint:103
+#: ui/form_texts.slint:107
 msgid "A one-character trigger fires every time you type it, even inside words. Two or more characters are safer."
 msgstr ""
 
@@ -186,19 +186,19 @@ msgstr ""
 msgid "A tick box; the text inside is pasted only when ticked"
 msgstr ""
 
-#: ui/form_texts.slint:88
+#: ui/form_texts.slint:92
 msgid "A title can have at most {} characters."
 msgstr ""
 
-#: ui/form_texts.slint:91
+#: ui/form_texts.slint:95
 msgid "A title can’t contain line breaks or control characters."
 msgstr ""
 
-#: ui/form_texts.slint:94
+#: ui/form_texts.slint:98
 msgid "A trigger is 1 to 32 characters with no spaces."
 msgstr ""
 
-#: ui/form_texts.slint:100
+#: ui/form_texts.slint:104
 msgid "A trigger of fewer than 3 letters or digits would fire inside words. Add a symbol such as ;, make it longer, or have it fire at a space or punctuation."
 msgstr ""
 
@@ -298,7 +298,7 @@ msgstr ""
 msgid "Add selected item to paste stack"
 msgstr ""
 
-#: ui/editors.slint:1050 ui/form_texts.slint:118
+#: ui/editors.slint:1050 ui/form_texts.slint:122
 msgid "Add some text, or cancel."
 msgstr ""
 
@@ -400,7 +400,7 @@ msgstr ""
 msgid "Already at the first item"
 msgstr ""
 
-#: ui/editors.slint:2120 ui/form_texts.slint:112
+#: ui/editors.slint:2120 ui/form_texts.slint:116
 msgid "Already saved"
 msgstr ""
 
@@ -452,7 +452,7 @@ msgstr ""
 msgid "Amber"
 msgstr ""
 
-#: ui/form_texts.slint:154
+#: ui/form_texts.slint:158
 msgid "An Image item holds a PNG picture. Choose a PNG file, or add this one as a File."
 msgstr ""
 
@@ -472,7 +472,7 @@ msgstr ""
 msgid "Animals & Nature"
 msgstr ""
 
-#: ui/form_texts.slint:219
+#: ui/form_texts.slint:223
 msgid "Another Snipdeck shortcut already uses {}."
 msgstr ""
 
@@ -488,7 +488,7 @@ msgstr ""
 msgid "Another board already has this name."
 msgstr ""
 
-#: ui/form_texts.slint:97
+#: ui/form_texts.slint:101
 msgid "Another item already uses this trigger."
 msgstr ""
 
@@ -500,7 +500,7 @@ msgstr ""
 msgid "Another list on this board already has this name."
 msgstr ""
 
-#: ui/form_texts.slint:210
+#: ui/form_texts.slint:214
 msgid "Another program already uses {}."
 msgstr ""
 
@@ -770,7 +770,7 @@ msgstr ""
 msgid "Camera"
 msgstr ""
 
-#: ui/board_manager.slint:416 ui/components/hotkey_health.slint:39 ui/components/quick-add.slint:265 ui/editors.slint:2086 ui/editors.slint:2552 ui/editors.slint:3166 ui/editors.slint:3185 ui/help.slint:559 ui/list_manager.slint:379 ui/main_window.slint:4272 ui/master_password.slint:361 ui/master_password.slint:511 ui/settings.slint:1609 ui/settings.slint:1643 ui/settings.slint:2111 ui/settings.slint:2411 ui/settings.slint:2491 ui/template_fill.slint:373
+#: ui/board_manager.slint:416 ui/components/hotkey_health.slint:39 ui/components/quick-add.slint:265 ui/editors.slint:2086 ui/editors.slint:2552 ui/editors.slint:3166 ui/editors.slint:3185 ui/help.slint:559 ui/list_manager.slint:379 ui/main_window.slint:4272 ui/master_password.slint:361 ui/master_password.slint:511 ui/settings.slint:1609 ui/settings.slint:1643 ui/settings.slint:2111 ui/settings.slint:2411 ui/settings.slint:2491 ui/template_fill.slint:368
 msgid "Cancel"
 msgstr ""
 
@@ -854,7 +854,7 @@ msgstr ""
 msgid "Choose a change"
 msgstr ""
 
-#: ui/editors.slint:1052 ui/form_texts.slint:136
+#: ui/editors.slint:1052 ui/form_texts.slint:140
 msgid "Choose a file, or cancel."
 msgstr ""
 
@@ -1028,7 +1028,7 @@ msgstr ""
 msgid "Clipboard clear time"
 msgstr ""
 
-#: ui/board_manager.slint:391 ui/components/item-viewer.slint:157 ui/editors.slint:3058 ui/list_manager.slint:344 ui/main_window.slint:4224 ui/panel.slint:2404 ui/panel.slint:4190 ui/picker.slint:825 ui/settings.slint:2411 ui/shortcut_texts.slint:123 ui/shortcut_texts.slint:128 ui/template_fill.slint:223
+#: ui/board_manager.slint:391 ui/components/item-viewer.slint:157 ui/editors.slint:3058 ui/list_manager.slint:344 ui/main_window.slint:4224 ui/panel.slint:2404 ui/panel.slint:4190 ui/picker.slint:825 ui/settings.slint:2411 ui/shortcut_texts.slint:123 ui/shortcut_texts.slint:128 ui/template_fill.slint:218
 msgid "Close"
 msgstr ""
 
@@ -1156,7 +1156,7 @@ msgstr ""
 msgid "Control"
 msgstr ""
 
-#: ui/template_fill.slint:359
+#: ui/template_fill.slint:354
 msgid "Control Enter"
 msgstr ""
 
@@ -1342,7 +1342,7 @@ msgstr ""
 msgid "Couldn’t export your library: the folder can’t be written to. Check it isn’t read-only or in use, then try again."
 msgstr ""
 
-#: ui/import_texts.slint:176
+#: ui/import_texts.slint:197
 msgid "Couldn’t import that."
 msgstr ""
 
@@ -1366,7 +1366,7 @@ msgstr ""
 msgid "Couldn’t import that: the disk is full. Free up some space, then try again."
 msgstr ""
 
-#: ui/import_texts.slint:173 ui/toast_texts.slint:578
+#: ui/import_texts.slint:194 ui/toast_texts.slint:578
 msgid "Couldn’t import that: the file is in use by another program or can’t be read. Close the program using it, then try again."
 msgstr ""
 
@@ -2132,7 +2132,7 @@ msgstr ""
 msgid "F3"
 msgstr ""
 
-#: ui/template_fill.slint:251
+#: ui/template_fill.slint:246
 msgid "Fields"
 msgstr ""
 
@@ -2148,7 +2148,7 @@ msgstr ""
 msgid "Files"
 msgstr ""
 
-#: ui/template_fill.slint:56 ui/template_fill.slint:204
+#: ui/template_fill.slint:56 ui/template_fill.slint:199
 msgid "Fill in template"
 msgstr ""
 
@@ -4024,7 +4024,7 @@ msgstr ""
 msgid "Open the Panel from anywhere"
 msgstr ""
 
-#: ui/form_texts.slint:189 ui/onboarding.slint:300 ui/settings.slint:625 ui/toast_texts.slint:247
+#: ui/form_texts.slint:193 ui/onboarding.slint:300 ui/settings.slint:625 ui/toast_texts.slint:247
 msgid "Open the Picker"
 msgstr ""
 
@@ -4105,7 +4105,7 @@ msgid "Other colour"
 msgstr ""
 
 #: ui/settings.slint:1803
-msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on) and the clipboard when you use an item."
+msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on), the clipboard when you use an item, and, when you paste a File item, copies of its files in %TEMP%\\Snipdeck or %USERPROFILE%\\Snipdeck paste files, removed by a later paste, a cleared clipboard or the next start."
 msgstr ""
 
 #: ui/menu_texts.slint:240
@@ -4120,11 +4120,11 @@ msgstr ""
 msgid "PNG size: {} px (click for the next)"
 msgstr ""
 
-#: ui/form_texts.slint:80
+#: ui/form_texts.slint:84
 msgid "PNG, {}"
 msgstr ""
 
-#: ui/form_texts.slint:77
+#: ui/form_texts.slint:81
 msgid "PNG, {} × {}, {}"
 msgstr ""
 
@@ -4226,7 +4226,7 @@ msgstr ""
 msgid "Paste as…"
 msgstr ""
 
-#: ui/form_texts.slint:201 ui/settings.slint:629 ui/toast_texts.slint:251
+#: ui/form_texts.slint:205 ui/settings.slint:629 ui/toast_texts.slint:251
 msgid "Paste from the first"
 msgstr ""
 
@@ -4238,7 +4238,7 @@ msgstr ""
 msgid "Paste key for {}"
 msgstr ""
 
-#: ui/form_texts.slint:195 ui/onboarding.slint:302 ui/panel.slint:3397 ui/settings.slint:627 ui/toast_texts.slint:249
+#: ui/form_texts.slint:199 ui/onboarding.slint:302 ui/panel.slint:3397 ui/settings.slint:627 ui/toast_texts.slint:249
 msgid "Paste next"
 msgstr ""
 
@@ -4250,7 +4250,7 @@ msgstr ""
 msgid "Paste next pastes the next item each time you press it."
 msgstr ""
 
-#: ui/form_texts.slint:198 ui/settings.slint:628 ui/toast_texts.slint:250
+#: ui/form_texts.slint:202 ui/settings.slint:628 ui/toast_texts.slint:250
 msgid "Paste previous"
 msgstr ""
 
@@ -4498,7 +4498,7 @@ msgstr ""
 msgid "Picker style"
 msgstr ""
 
-#: ui/components/detail-pane.slint:227 ui/components/item-viewer.slint:236 ui/form_texts.slint:71
+#: ui/components/detail-pane.slint:227 ui/components/item-viewer.slint:236 ui/form_texts.slint:75
 msgid "Picture"
 msgstr ""
 
@@ -4606,7 +4606,7 @@ msgstr ""
 msgid "Presses Tab here, to move between the fields of a form"
 msgstr ""
 
-#: ui/components/detail-pane.slint:226 ui/editors.slint:579 ui/editors.slint:1229 ui/editors.slint:1236 ui/editors.slint:2448 ui/picker.slint:768 ui/picker.slint:815 ui/shortcut_texts.slint:126 ui/template_fill.slint:308 ui/template_fill.slint:325
+#: ui/components/detail-pane.slint:226 ui/editors.slint:579 ui/editors.slint:1229 ui/editors.slint:1236 ui/editors.slint:2448 ui/picker.slint:768 ui/picker.slint:815 ui/shortcut_texts.slint:126 ui/template_fill.slint:303 ui/template_fill.slint:320
 msgid "Preview"
 msgstr ""
 
@@ -4642,7 +4642,7 @@ msgstr ""
 msgid "Problem"
 msgstr ""
 
-#: ui/form_texts.slint:258
+#: ui/form_texts.slint:262
 msgid "Program names are at most {} characters."
 msgstr ""
 
@@ -4666,7 +4666,7 @@ msgstr ""
 msgid "Puts the Panel at one edge of the screen, on the monitor it is on. Dragging it to an edge and holding it there does the same. Floating lets it sit anywhere."
 msgstr ""
 
-#: ui/command_texts.slint:25 ui/form_texts.slint:192 ui/onboarding.slint:301 ui/settings.slint:626 ui/shortcut_texts.slint:23 ui/toast_texts.slint:248
+#: ui/command_texts.slint:25 ui/form_texts.slint:196 ui/onboarding.slint:301 ui/settings.slint:626 ui/shortcut_texts.slint:23 ui/toast_texts.slint:248
 msgid "Quick capture"
 msgstr ""
 
@@ -4904,7 +4904,7 @@ msgstr ""
 msgid "Replace with"
 msgstr ""
 
-#: ui/template_fill.slint:257
+#: ui/template_fill.slint:252
 msgid "Required"
 msgstr ""
 
@@ -5484,7 +5484,7 @@ msgstr ""
 msgid "Shortcuts"
 msgstr ""
 
-#: ui/form_texts.slint:216
+#: ui/form_texts.slint:220
 msgid "Shortcuts are not available right now. Try again in a moment."
 msgstr ""
 
@@ -5552,7 +5552,7 @@ msgstr ""
 msgid "Show or hide sidebar"
 msgstr ""
 
-#: ui/form_texts.slint:186 ui/onboarding.slint:299 ui/settings.slint:624 ui/shortcut_texts.slint:21 ui/toast_texts.slint:246
+#: ui/form_texts.slint:190 ui/onboarding.slint:299 ui/settings.slint:624 ui/shortcut_texts.slint:21 ui/toast_texts.slint:246
 msgid "Show or hide the Panel"
 msgstr ""
 
@@ -5636,7 +5636,7 @@ msgstr ""
 msgid "Snipdeck cannot write to its data folder: {}"
 msgstr ""
 
-#: ui/form_texts.slint:157
+#: ui/form_texts.slint:161
 msgid "Snipdeck can’t keep a file with that name. Rename the file and try again."
 msgstr ""
 
@@ -5644,7 +5644,7 @@ msgstr ""
 msgid "Snipdeck can’t protect a key on this PC, so a master password is not available."
 msgstr ""
 
-#: ui/form_texts.slint:145
+#: ui/form_texts.slint:149
 msgid "Snipdeck can’t read that file. It may be in use or protected."
 msgstr ""
 
@@ -5656,11 +5656,11 @@ msgstr ""
 msgid "Snipdeck couldn’t move your library aside, so it is still where it was."
 msgstr ""
 
-#: ui/import_texts.slint:143
+#: ui/import_texts.slint:164
 msgid "Snipdeck couldn’t open that. Check that it still exists."
 msgstr ""
 
-#: ui/form_texts.slint:163
+#: ui/form_texts.slint:167
 msgid "Snipdeck couldn’t open the encryption key, so nothing was saved."
 msgstr ""
 
@@ -5676,7 +5676,7 @@ msgstr ""
 msgid "Snipdeck couldn’t open your library"
 msgstr ""
 
-#: ui/import_texts.slint:155
+#: ui/import_texts.slint:176
 msgid "Snipdeck couldn’t read that folder."
 msgstr ""
 
@@ -5688,11 +5688,11 @@ msgstr ""
 msgid "Snipdeck couldn’t read your library. Start Snipdeck again. If this keeps happening, restart your computer, then restore from a backup."
 msgstr ""
 
-#: ui/form_texts.slint:178
+#: ui/form_texts.slint:182
 msgid "Snipdeck couldn’t save a draft of what you typed."
 msgstr ""
 
-#: ui/form_texts.slint:175
+#: ui/form_texts.slint:179
 msgid "Snipdeck couldn’t save this item. Nothing was changed."
 msgstr ""
 
@@ -5708,7 +5708,7 @@ msgstr ""
 msgid "Snipdeck couldn’t update your library for this version. Your library was left as it was. Start Snipdeck again. If this keeps happening, restore from a backup, or go back to the version you used before."
 msgstr ""
 
-#: ui/form_texts.slint:172
+#: ui/form_texts.slint:176
 msgid "Snipdeck couldn’t write to your library. Check that the disk has room."
 msgstr ""
 
@@ -6112,7 +6112,7 @@ msgstr ""
 msgid "That app"
 msgstr ""
 
-#: ui/form_texts.slint:204
+#: ui/form_texts.slint:208
 msgid "That combination can’t be used as a shortcut."
 msgstr ""
 
@@ -6120,15 +6120,15 @@ msgstr ""
 msgid "That edit of a sensitive item cannot be undone: its text is not kept"
 msgstr ""
 
-#: ui/form_texts.slint:151
+#: ui/form_texts.slint:155
 msgid "That file is empty."
 msgstr ""
 
-#: ui/import_texts.slint:170
+#: ui/import_texts.slint:191
 msgid "That file is from a newer Snipdeck. Update Snipdeck to import it."
 msgstr ""
 
-#: ui/form_texts.slint:148
+#: ui/form_texts.slint:152
 msgid "That file is over {} MB, the most an item can hold."
 msgstr ""
 
@@ -6136,35 +6136,35 @@ msgstr ""
 msgid "That is too many files to add at once"
 msgstr ""
 
-#: ui/import_texts.slint:161
+#: ui/import_texts.slint:182
 msgid "That isn’t a Beeftext export."
 msgstr ""
 
-#: ui/import_texts.slint:152
+#: ui/import_texts.slint:173
 msgid "That isn’t a CopyQ export."
 msgstr ""
 
-#: ui/import_texts.slint:149
+#: ui/import_texts.slint:170
 msgid "That isn’t a Ditto file."
 msgstr ""
 
-#: ui/import_texts.slint:167
+#: ui/import_texts.slint:188
 msgid "That isn’t a PhraseExpress CSV export."
 msgstr ""
 
-#: ui/import_texts.slint:146
+#: ui/import_texts.slint:167
 msgid "That isn’t a Snipdeck file, or it is damaged."
 msgstr ""
 
-#: ui/import_texts.slint:164
+#: ui/import_texts.slint:185
 msgid "That isn’t a TextExpander CSV export."
 msgstr ""
 
-#: ui/import_texts.slint:158
+#: ui/import_texts.slint:179
 msgid "That isn’t an Espanso configuration."
 msgstr ""
 
-#: ui/form_texts.slint:169 ui/toast_texts.slint:689
+#: ui/form_texts.slint:173 ui/toast_texts.slint:689
 msgid "That list was deleted. Choose another list."
 msgstr ""
 
@@ -6172,7 +6172,7 @@ msgstr ""
 msgid "That password is not right. Try again."
 msgstr ""
 
-#: ui/form_texts.slint:142
+#: ui/form_texts.slint:146
 msgid "That path is a folder, not a file."
 msgstr ""
 
@@ -6204,7 +6204,7 @@ msgstr ""
 msgid "The Trash is empty"
 msgstr ""
 
-#: ui/import_texts.slint:185
+#: ui/import_texts.slint:206
 msgid "The Windows clipboard history has no text in it yet. Copy some text, then try again."
 msgstr ""
 
@@ -6244,7 +6244,7 @@ msgstr[1] ""
 msgid "The disk is full, so Snipdeck can’t open your library. Your library was left as it was. Free up some space, then start Snipdeck again."
 msgstr ""
 
-#: ui/form_texts.slint:181
+#: ui/form_texts.slint:185
 msgid "The file dialog couldn’t open. Type the path instead."
 msgstr ""
 
@@ -6260,7 +6260,7 @@ msgstr ""
 msgid "The icon is in the notification area."
 msgstr ""
 
-#: ui/import_texts.slint:56
+#: ui/import_texts.slint:59
 msgid "The import stopped early because the source is bigger than Snipdeck reads in one go."
 msgstr ""
 
@@ -6306,7 +6306,7 @@ msgstr ""
 msgid "The licences of the libraries Snipdeck is built from. Emoji art: Microsoft Fluent Emoji (MIT). Icons: Phosphor (MIT). Emoji names and keywords: Unicode CLDR (Unicode-3.0)."
 msgstr ""
 
-#: ui/form_texts.slint:261
+#: ui/form_texts.slint:265
 msgid "The list holds at most {} programs."
 msgstr ""
 
@@ -6344,7 +6344,7 @@ msgid_plural "The selected items are deleted for good. This can’t be undone."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/import_texts.slint:23
+#: ui/import_texts.slint:26
 msgid "The sensitive item “{}” cannot be unlocked with this computer’s key and was skipped."
 msgstr ""
 
@@ -6368,7 +6368,7 @@ msgstr ""
 msgid "The time now, written as set in Settings"
 msgstr ""
 
-#: ui/form_texts.slint:109
+#: ui/form_texts.slint:113
 msgid "The trigger of {} starts like this one, so this one would never fire."
 msgstr ""
 
@@ -6410,7 +6410,7 @@ msgstr ""
 msgid "There is no data folder in this session"
 msgstr ""
 
-#: ui/form_texts.slint:139
+#: ui/form_texts.slint:143
 msgid "There is no file at that path."
 msgstr ""
 
@@ -6448,7 +6448,7 @@ msgstr ""
 msgid "This demo keeps nothing on disk, so there are no backups."
 msgstr ""
 
-#: ui/form_texts.slint:50 ui/template_fill.slint:266
+#: ui/form_texts.slint:54 ui/template_fill.slint:261
 msgid "This field is required"
 msgstr ""
 
@@ -6482,7 +6482,7 @@ msgstr ""
 msgid "This is your only board. Add another before deleting it."
 msgstr ""
 
-#: ui/form_texts.slint:166
+#: ui/form_texts.slint:170
 msgid "This item was deleted, so nothing was saved."
 msgstr ""
 
@@ -6506,6 +6506,10 @@ msgstr ""
 msgid "This looks like a password or key, so it was not saved. Check it, then save."
 msgstr ""
 
+#: ui/form_texts.slint:49
+msgid "This number can be read two ways. Type it without thousands separators, such as {}."
+msgstr ""
+
 #: ui/colours.slint:119
 msgid "This screen could not be captured"
 msgstr ""
@@ -6514,7 +6518,7 @@ msgstr ""
 msgid "This shortcut is not working. Settings > Shortcuts says why."
 msgstr ""
 
-#: ui/form_texts.slint:133
+#: ui/form_texts.slint:137
 msgid "This template can’t be read (line {}): {}."
 msgstr ""
 
@@ -6522,15 +6526,15 @@ msgstr ""
 msgid "This template can’t be read. Open it to fix it."
 msgstr ""
 
-#: ui/form_texts.slint:130
+#: ui/form_texts.slint:134
 msgid "This template can’t be read: {}."
 msgstr ""
 
-#: ui/form_texts.slint:115
+#: ui/form_texts.slint:119
 msgid "This text is already saved as {} in {}."
 msgstr ""
 
-#: ui/form_texts.slint:121
+#: ui/form_texts.slint:125
 msgid "This text is over {} KB, the most that can be edited here. Shorten it, or keep it in a file."
 msgstr ""
 
@@ -6542,7 +6546,7 @@ msgstr ""
 msgid "This text was pasted by clicking its card. Click a card in the Panel and Snipdeck pastes it into the app you were typing in."
 msgstr ""
 
-#: ui/form_texts.slint:106
+#: ui/form_texts.slint:110
 msgid "This trigger starts the trigger of {}, which would then never fire."
 msgstr ""
 
@@ -6615,7 +6619,7 @@ msgid "To paste several items in order, open an item’s menu and choose Add to 
 msgstr ""
 
 #: ui/settings.slint:1804
-msgid "To remove everything, use Erase library under Backups and your data, then delete the folder."
+msgid "To remove everything, use Erase library under Backups and your data, then delete that folder and, if it is still there, the folder of pasted files."
 msgstr ""
 
 #: ui/starter_texts.slint:24
@@ -6750,7 +6754,7 @@ msgstr ""
 msgid "Type a command"
 msgstr ""
 
-#: ui/form_texts.slint:240
+#: ui/form_texts.slint:244
 msgid "Type a pattern, like %Y-%m-%d."
 msgstr ""
 
@@ -6878,7 +6882,7 @@ msgstr ""
 msgid "Unlock your library first, so your sensitive items are included. Nothing was done."
 msgstr ""
 
-#: ui/form_texts.slint:160
+#: ui/form_texts.slint:164
 msgid "Unlock your library to save this item."
 msgstr ""
 
@@ -6938,11 +6942,11 @@ msgstr ""
 msgid "Use at least {} characters."
 msgstr ""
 
-#: ui/form_texts.slint:243
+#: ui/form_texts.slint:247
 msgid "Use at most {} characters."
 msgstr ""
 
-#: ui/form_texts.slint:252
+#: ui/form_texts.slint:256
 msgid "Use just the program’s file name, like notepad.exe."
 msgstr ""
 
@@ -7186,11 +7190,11 @@ msgstr ""
 msgid "Windows accent follows your Windows personalisation."
 msgstr ""
 
-#: ui/import_texts.slint:189
+#: ui/import_texts.slint:210
 msgid "Windows clipboard history"
 msgstr ""
 
-#: ui/import_texts.slint:179
+#: ui/import_texts.slint:200
 msgid "Windows clipboard history is turned off. Turn it on in Windows Settings > System > Clipboard, copy some text, then try again."
 msgstr ""
 
@@ -7198,11 +7202,11 @@ msgstr ""
 msgid "Windows couldn’t open this backup’s key"
 msgstr ""
 
-#: ui/import_texts.slint:182
+#: ui/import_texts.slint:203
 msgid "Windows did not let Snipdeck read Windows clipboard history on this PC."
 msgstr ""
 
-#: ui/form_texts.slint:213
+#: ui/form_texts.slint:217
 msgid "Windows doesn’t allow {} as a shortcut."
 msgstr ""
 
@@ -7218,7 +7222,7 @@ msgstr ""
 msgid "Windows has Snipdeck switched off under Settings > Apps > Startup. Switch it on there."
 msgstr ""
 
-#: ui/form_texts.slint:234
+#: ui/form_texts.slint:238
 msgid "Windows keeps {} for itself. Choose another."
 msgstr ""
 
@@ -7226,7 +7230,7 @@ msgstr ""
 msgid "Windows no longer opens this library’s key, so the password can’t unlock it. This happens on another PC or account, or after a Windows password reset."
 msgstr ""
 
-#: ui/form_texts.slint:222
+#: ui/form_texts.slint:226
 msgid "Windows refused {} (Windows error {})."
 msgstr ""
 
@@ -8062,7 +8066,7 @@ msgstr ""
 msgid "{} Default: {}"
 msgstr ""
 
-#: ui/form_texts.slint:63
+#: ui/form_texts.slint:67
 msgid "{} KB"
 msgstr ""
 
@@ -8072,11 +8076,11 @@ msgid_plural "{} already in your library, skipped"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/form_texts.slint:74
+#: ui/form_texts.slint:78
 msgid "{} and {} more"
 msgstr ""
 
-#: ui/form_texts.slint:60
+#: ui/form_texts.slint:64
 msgid "{} byte"
 msgid_plural "{} bytes"
 msgstr[0] ""
@@ -8090,7 +8094,7 @@ msgstr ""
 msgid "{} can’t be used as a shortcut. Choose another in Settings."
 msgstr ""
 
-#: ui/import_texts.slint:132
+#: ui/import_texts.slint:150
 msgid "{} clip could not be read and was skipped."
 msgid_plural "{} clips could not be read and were skipped."
 msgstr[0] ""
@@ -8112,7 +8116,7 @@ msgstr ""
 msgid "{} copy"
 msgstr ""
 
-#: ui/import_texts.slint:44
+#: ui/import_texts.slint:47
 msgid "{} could not be read and was skipped."
 msgstr ""
 
@@ -8124,7 +8128,7 @@ msgstr ""
 msgid "{} degrees"
 msgstr ""
 
-#: ui/import_texts.slint:135
+#: ui/import_texts.slint:153
 msgid "{} entry looks like a password or key and was not imported."
 msgid_plural "{} entries look like passwords or keys and were not imported."
 msgstr[0] ""
@@ -8136,13 +8140,19 @@ msgid_plural "{} files in this archive are not known to this version and were le
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/form_texts.slint:83
+#: ui/import_texts.slint:17
+msgid "{} file was not imported: only .txt and .md files are."
+msgid_plural "{} files were not imported: only .txt and .md files are."
+msgstr[0] ""
+msgstr[1] ""
+
+#: ui/form_texts.slint:87
 msgid "{} file, {} in all"
 msgid_plural "{} files, {} in all"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/import_texts.slint:53
+#: ui/import_texts.slint:56
 msgid "{} folder inside a subfolder was not read; Snipdeck reads one level of subfolders."
 msgid_plural "{} folders inside subfolders were not read; Snipdeck reads one level of subfolders."
 msgstr[0] ""
@@ -8152,7 +8162,7 @@ msgstr[1] ""
 msgid "{} found"
 msgstr ""
 
-#: ui/import_texts.slint:126
+#: ui/import_texts.slint:144
 msgid "{} group did not get its own list because of the limit on lists, so its items are in “{}”."
 msgid_plural "{} groups did not get their own list because of the limit on lists, so their items are in “{}”."
 msgstr[0] ""
@@ -8166,11 +8176,11 @@ msgstr ""
 msgid "{} has no text a template can use (a picture, files or a sensitive item)"
 msgstr ""
 
-#: ui/form_texts.slint:225
+#: ui/form_texts.slint:229
 msgid "{} is a copy or paste shortcut that every program uses. Choose another."
 msgstr ""
 
-#: ui/import_texts.slint:47
+#: ui/import_texts.slint:50
 msgid "{} is a link to somewhere else and was not followed."
 msgstr ""
 
@@ -8178,7 +8188,7 @@ msgstr ""
 msgid "{} is a sum of numbers and number names; the part after the bar is the decimals, 0 to 10"
 msgstr ""
 
-#: ui/form_texts.slint:255
+#: ui/form_texts.slint:259
 msgid "{} is already in the list."
 msgstr ""
 
@@ -8186,11 +8196,11 @@ msgstr ""
 msgid "{} is already used by another Snipdeck shortcut. Choose another in Settings."
 msgstr ""
 
-#: ui/form_texts.slint:207
+#: ui/form_texts.slint:211
 msgid "{} is already used for “{}”."
 msgstr ""
 
-#: ui/import_texts.slint:41
+#: ui/import_texts.slint:44
 msgid "{} is empty and was skipped."
 msgstr ""
 
@@ -8202,7 +8212,7 @@ msgstr ""
 msgid "{} is never closed; write {} for a literal {}"
 msgstr ""
 
-#: ui/import_texts.slint:32
+#: ui/import_texts.slint:35
 msgid "{} is not valid UTF-8, so characters that could not be read were replaced."
 msgstr ""
 
@@ -8218,7 +8228,7 @@ msgstr ""
 msgid "{} is used for two different prompts; use the same kind and options each time, or pick another name"
 msgstr ""
 
-#: ui/import_texts.slint:38
+#: ui/import_texts.slint:41
 msgid "{} is {}, over the 5 MB limit for text, and was skipped."
 msgstr ""
 
@@ -8236,7 +8246,7 @@ msgid_plural "{} items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/import_texts.slint:138
+#: ui/import_texts.slint:159
 msgid "{} item had a title or source app longer than {} or {} characters, and it was cut."
 msgid_plural "{} items had a title or source app longer than {} or {} characters, and it was cut."
 msgstr[0] ""
@@ -8248,7 +8258,7 @@ msgid_plural "{} items pinned"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/import_texts.slint:50
+#: ui/import_texts.slint:53
 msgid "{} item that is not text (a picture or file) was skipped."
 msgid_plural "{} items that are not text (pictures or files) were skipped."
 msgstr[0] ""
@@ -8260,9 +8270,15 @@ msgid_plural "{} items unpinned"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/import_texts.slint:29
+#: ui/import_texts.slint:32
 msgid "{} item with an attachment that could not be read was left out when this file was made."
 msgid_plural "{} items with an attachment that could not be read were left out when this file was made."
+msgstr[0] ""
+msgstr[1] ""
+
+#: ui/import_texts.slint:156
+msgid "{} list name, with its board’s name in front, was too long and was cut."
+msgid_plural "{} list names, with their board’s name in front, were too long and were cut."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -8272,7 +8288,7 @@ msgid_plural "{} matches in all boards"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/import_texts.slint:35
+#: ui/import_texts.slint:38
 msgid "{} may have been saved in an older format. After importing, check that accented letters look right."
 msgstr ""
 
@@ -8322,7 +8338,7 @@ msgid_plural "{} older backups were deleted."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/form_texts.slint:228
+#: ui/form_texts.slint:232
 msgid "{} on its own is used by every program. Add Ctrl, Alt or Win."
 msgstr ""
 
@@ -8342,7 +8358,7 @@ msgstr ""
 msgid "{} on {}: {} to 1, passes for large text only"
 msgstr ""
 
-#: ui/form_texts.slint:231
+#: ui/form_texts.slint:235
 msgid "{} opens menus and moves windows in other programs. Choose another."
 msgstr ""
 
@@ -8354,7 +8370,7 @@ msgstr ""
 msgid "{} percent"
 msgstr ""
 
-#: ui/import_texts.slint:17
+#: ui/import_texts.slint:20
 msgid "{} picture or file that no item uses was left out."
 msgid_plural "{} pictures or files that no item uses were left out."
 msgstr[0] ""
@@ -8374,7 +8390,7 @@ msgid_plural "{} sensitive items can’t be checked while your library is locked
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/import_texts.slint:20
+#: ui/import_texts.slint:23
 msgid "{} sensitive item is encrypted with a key this library does not have and was skipped."
 msgid_plural "{} sensitive items are encrypted with a key this library does not have and were skipped."
 msgstr[0] ""
@@ -8398,7 +8414,7 @@ msgid_plural "{} sensitive items need this backup’s master password. Restore a
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/import_texts.slint:26
+#: ui/import_texts.slint:29
 msgid "{} sensitive item was left out when this file was made."
 msgid_plural "{} sensitive items were left out when this file was made."
 msgstr[0] ""
@@ -8448,7 +8464,7 @@ msgstr ""
 msgid "{}, empty for today"
 msgstr ""
 
-#: ui/import_texts.slint:63
+#: ui/import_texts.slint:66
 msgid "{}, match {}"
 msgstr ""
 
@@ -8472,7 +8488,7 @@ msgstr ""
 msgid "{}. {}"
 msgstr ""
 
-#: ui/form_texts.slint:66
+#: ui/form_texts.slint:70
 msgid "{}.{} MB"
 msgstr ""
 
@@ -8480,11 +8496,19 @@ msgstr ""
 msgid "{}/{}"
 msgstr ""
 
+#: ui/import_texts.slint:117
+msgid "{}: Beeftext's loose matching was not carried over. Check when it fires."
+msgstr ""
+
+#: ui/import_texts.slint:120
+msgid "{}: Espanso's capitalize_words style was not carried over."
+msgstr ""
+
 #: ui/import_texts.slint:102
 msgid "{}: Snipdeck does not know the date format {}, so it was left as written."
 msgstr ""
 
-#: ui/import_texts.slint:129
+#: ui/import_texts.slint:147
 msgid "{}: a sensitive item cannot have a trigger, so it was imported without the trigger {}."
 msgstr ""
 
@@ -8500,15 +8524,27 @@ msgstr ""
 msgid "{}: it has no trigger and was skipped."
 msgstr ""
 
+#: ui/import_texts.slint:114
+msgid "{}: it was only for some apps ({}), but here it works in every app."
+msgstr ""
+
+#: ui/import_texts.slint:105
+msgid "{}: it was switched off, so it came in without its trigger."
+msgstr ""
+
 #: ui/import_texts.slint:96
 msgid "{}: its Markdown or HTML text is kept as written."
+msgstr ""
+
+#: ui/import_texts.slint:108
+msgid "{}: its date has an offset or a time zone Snipdeck cannot use, so it was left as written."
 msgstr ""
 
 #: ui/import_texts.slint:90
 msgid "{}: its only trigger is a regular expression, which Snipdeck cannot use, so it was skipped."
 msgstr ""
 
-#: ui/import_texts.slint:72
+#: ui/import_texts.slint:75
 msgid "{}: its variables cannot be one Snipdeck template together (for example two cursor marks), so it was kept as plain text."
 msgstr ""
 
@@ -8516,31 +8552,35 @@ msgstr ""
 msgid "{}: press Tab to insert"
 msgstr ""
 
-#: ui/import_texts.slint:108
+#: ui/import_texts.slint:126
 msgid "{}: some rows have more than 256 columns, and the extra columns were ignored."
 msgstr ""
 
-#: ui/import_texts.slint:120
+#: ui/import_texts.slint:111
+msgid "{}: the date's own language ({}) was not kept; dates follow your language."
+msgstr ""
+
+#: ui/import_texts.slint:138
 msgid "{}: the first row is not a heading Snipdeck knows, so it was imported as an item."
 msgstr ""
 
-#: ui/import_texts.slint:105
+#: ui/import_texts.slint:123
 msgid "{}: the form field {} has no Snipdeck equivalent and was left as written."
 msgstr ""
 
-#: ui/import_texts.slint:123
+#: ui/import_texts.slint:141
 msgid "{}: the quotation mark opened in row {} is never closed, so everything after it went into one item. Correct that row in the file and import it again."
 msgstr ""
 
-#: ui/import_texts.slint:117
+#: ui/import_texts.slint:135
 msgid "{}: the trigger {} and {} start alike, so the shorter one fires first."
 msgstr ""
 
-#: ui/import_texts.slint:114
+#: ui/import_texts.slint:132
 msgid "{}: the trigger {} is already used by another item, so it was imported without it."
 msgstr ""
 
-#: ui/import_texts.slint:111
+#: ui/import_texts.slint:129
 msgid "{}: the trigger {} is too short (a trigger needs at least two characters), so it was imported without it."
 msgstr ""
 
@@ -8552,11 +8592,11 @@ msgstr ""
 msgid "{}: {}"
 msgstr ""
 
-#: ui/import_texts.slint:69
+#: ui/import_texts.slint:72
 msgid "{}: {} (a shell, script or random variable, or one Snipdeck does not know) has no Snipdeck equivalent and was left as written."
 msgstr ""
 
-#: ui/import_texts.slint:66
+#: ui/import_texts.slint:69
 msgid "{}: {} has no Snipdeck equivalent and was left as written."
 msgstr ""
 
@@ -8568,12 +8608,8 @@ msgstr ""
 msgid "{}: {} was not kept as a trigger, because a trigger has no spaces and at most 32 characters."
 msgstr ""
 
-#: ui/import_texts.slint:75
-msgid "{}: {} was not kept as a trigger, because an item has one trigger."
-msgstr ""
-
 #: ui/import_texts.slint:78
-msgid "{}: {} was not kept as a trigger, because it fires after a separator and a Snipdeck trigger does not wait for one."
+msgid "{}: {} was not kept as a trigger, because an item has one trigger."
 msgstr ""
 
 #: ui/toast_texts.slint:527

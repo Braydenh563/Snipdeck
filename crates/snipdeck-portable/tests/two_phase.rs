@@ -237,3 +237,24 @@ fn a_preview_of_an_archive_with_pictures_writes_no_file_and_no_row() {
         "the apply stores the picture once"
     );
 }
+
+/// Audit round 6, B L7: a list whose every item was a duplicate came in empty.
+#[test]
+fn skipping_duplicates_leaves_no_list_emptied_by_it() {
+    let mut src = store();
+    let b = board(&mut src, "Src");
+    let held = list(&mut src, b.id, "Held");
+    text_item(&mut src, held.id, "a", "alpha");
+    let new = list(&mut src, b.id, "New");
+    text_item(&mut src, new.id, "b", "beta");
+    let bytes = export_bytes(&src, &ExportOptions::default());
+    let mut s = store();
+    let b = board(&mut s, "Mine");
+    let l = list(&mut s, b.id, "Mine");
+    text_item(&mut s, l.id, "mine", "alpha");
+
+    let decoded = decode_archive(Cursor::new(bytes), "x", at(9), &skip()).unwrap();
+    assert_eq!(decoded.preview(&s, None).unwrap().lists_added, 1);
+    assert_eq!(decoded.apply(&mut s, None).unwrap().lists_added, 1);
+    assert_eq!(snapshot(&s), (2, 2, 2, 0));
+}

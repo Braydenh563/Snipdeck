@@ -2181,6 +2181,7 @@ fn every_warning() -> Vec<snipdeck_portable::Warning> {
             found: "1.9".into(),
         },
         W::UnknownEntries { count: 2 },
+        W::OtherFiles { count: 2 },
         W::UnreferencedAssets { count: 1 },
         W::SensitiveNeedKey { count: 3 },
         W::CannotDecrypt {
@@ -2214,6 +2215,7 @@ fn every_warning() -> Vec<snipdeck_portable::Warning> {
         match w {
             W::NewerMinorVersion { .. }
             | W::UnknownEntries { .. }
+            | W::OtherFiles { .. }
             | W::UnreferencedAssets { .. }
             | W::SensitiveNeedKey { .. }
             | W::CannotDecrypt { .. }
@@ -2253,10 +2255,18 @@ fn every_note() -> Vec<snipdeck_portable::Note> {
             label: s("Alpha"),
             triggers: s("b, c"),
         },
-        N::TriggerNeedsSeparator {
-            label: s("Alpha"),
-            triggers: s("b"),
+        N::SwitchedOff { label: s("Alpha") },
+        N::DateShift { what: s("Beta8") },
+        N::DateLanguage {
+            what: s("Beta9"),
+            locale: s("ja-JP"),
         },
+        N::AppFilter {
+            what: s("Beta0"),
+            apps: s("slack.exe"),
+        },
+        N::LooseMatching { label: s("Beta0") },
+        N::CaseStyle { what: s("Beta0") },
         N::TriggerBadShape {
             label: s("Alpha"),
             triggers: s("b c"),
@@ -2289,6 +2299,7 @@ fn every_note() -> Vec<snipdeck_portable::Note> {
             trigger: s(";s"),
             others: s(";sig"),
         },
+        N::ListNamesCut { count: 2 },
         N::TitleCut {
             count: 2,
             title_chars: 200,
@@ -2316,7 +2327,12 @@ fn every_note() -> Vec<snipdeck_portable::Note> {
             | N::UnmappedEspansoVariables { .. }
             | N::VariablesDoNotFit { .. }
             | N::TriggerOnlyOne { .. }
-            | N::TriggerNeedsSeparator { .. }
+            | N::SwitchedOff { .. }
+            | N::DateShift { .. }
+            | N::DateLanguage { .. }
+            | N::AppFilter { .. }
+            | N::LooseMatching { .. }
+            | N::CaseStyle { .. }
             | N::TriggerBadShape { .. }
             | N::DisabledFile { .. }
             | N::NotAMatch { .. }
@@ -2331,6 +2347,7 @@ fn every_note() -> Vec<snipdeck_portable::Note> {
             | N::TriggerTaken { .. }
             | N::TriggerOverlap { .. }
             | N::TitleCut { .. }
+            | N::ListNamesCut { .. }
             | N::FirstRowImported { .. }
             | N::UnclosedQuote { .. }
             | N::GroupsFolded { .. }
@@ -2350,23 +2367,31 @@ fn note_args(n: &snipdeck_portable::Note) -> Vec<String> {
         N::UnmappedVariables { label, tokens } | N::UnmappedEspansoVariables { label, tokens } => {
             v(&[label, tokens])
         }
-        N::VariablesDoNotFit { label } => v(&[label]),
-        N::TriggerOnlyOne { label, triggers }
-        | N::TriggerNeedsSeparator { label, triggers }
-        | N::TriggerBadShape { label, triggers } => v(&[label, triggers]),
+        N::VariablesDoNotFit { label } | N::SwitchedOff { label } | N::LooseMatching { label } => {
+            v(&[label])
+        }
+        N::DateLanguage { what, locale } => v(&[what, locale]),
+        N::AppFilter { what, apps } => v(&[what, apps]),
+        N::TriggerOnlyOne { label, triggers } | N::TriggerBadShape { label, triggers } => {
+            v(&[label, triggers])
+        }
         N::DisabledFile { name } => v(&[name]),
         N::NotAMatch { what }
         | N::RegexTriggerOnly { what }
         | N::NoTrigger { what }
         | N::MarkupKept { what }
-        | N::NoText { what } => v(&[what]),
+        | N::NoText { what }
+        | N::DateShift { what }
+        | N::CaseStyle { what } => v(&[what]),
         N::DateFormat { what, format } => v(&[what, format]),
         N::FormField { what, name } => v(&[what, name]),
         N::ColumnsCut { file } | N::FirstRowImported { file } => v(&[file]),
         N::UnclosedQuote { file, row } => vec![file.clone(), row.to_string()],
         N::GroupsFolded { count, list } => vec![count.to_string(), list.clone()],
         N::TriggerOnSensitive { item, trigger } => v(&[item, trigger]),
-        N::ClipsUnreadable { count } | N::SecretsLeftOut { count } => vec![count.to_string()],
+        N::ClipsUnreadable { count } | N::SecretsLeftOut { count } | N::ListNamesCut { count } => {
+            vec![count.to_string()]
+        }
         N::TriggerTooShort { title, trigger } | N::TriggerTaken { title, trigger } => {
             v(&[title, trigger])
         }

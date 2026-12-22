@@ -228,12 +228,14 @@ where
     /// so the model says what is wrong: every such field gets its message (never colour alone)
     /// and the first takes the focus.
     fn flag_missing(&self, window: &ui::TemplateFillWindow) {
-        let (missing, hint) = {
+        let (missing, hint, example) = {
             let controller = self.controller.borrow();
             let Some(fill) = controller.fill() else {
                 return;
             };
-            (fill.missing(), fill.date_hint())
+            // A number with no thousands separators, with the user's decimal mark.
+            let example = format!("1000{}5", fill.locale().decimal);
+            (fill.missing(), fill.date_hint(), example)
         };
         let Some(&(first, _)) = missing.first() else {
             return;
@@ -245,6 +247,7 @@ where
                 field.error = match why {
                     Missing::BadDate => texts.invoke_bad_date(hint.as_str().into()),
                     Missing::BadNumber => texts.invoke_bad_number(),
+                    Missing::UnclearNumber => texts.invoke_unclear_number(example.as_str().into()),
                     Missing::Empty => texts.invoke_field_required(),
                 };
                 fields.set_row_data(at, field);
@@ -293,6 +296,7 @@ where
             }
         });
         wire!(on_resized, |core| core.refit());
+        ui::fill_form::wire_enter(window);
         wire!(on_submitted, |core, fields| {
             let values: Vec<String> = fields.iter().map(|f| f.value.to_string()).collect();
             core.submit(&values);

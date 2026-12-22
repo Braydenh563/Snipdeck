@@ -1800,8 +1800,8 @@ export component SettingsPage inherits Window {
                         PrivacyNote { text: @tr("Your library lives in one folder (by default %LOCALAPPDATA%\\Snipdeck, or the folder you chose): snipdeck.db (boards, lists, items, tags and the Trash), blobs (images, files and long text), settings.json, backups (as many as you choose to keep) and logs."); }
                         PrivacyNote { text: @tr("Logs are written when Snipdeck crashes, or when you turn on diagnostics yourself. They hold no item content and are never sent anywhere."); }
                         PrivacyNote { text: @tr("Snipdeck never connects to the internet: every icon and font it shows is packaged with it."); }
-                        PrivacyNote { text: @tr("Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on) and the clipboard when you use an item."); }
-                        PrivacyNote { text: @tr("To remove everything, use Erase library under Backups and your data, then delete the folder."); }
+                        PrivacyNote { text: @tr("Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on), the clipboard when you use an item, and, when you paste a File item, copies of its files in %TEMP%\\Snipdeck or %USERPROFILE%\\Snipdeck paste files, removed by a later paste, a cleared clipboard or the next start."); }
+                        PrivacyNote { text: @tr("To remove everything, use Erase library under Backups and your data, then delete that folder and, if it is still there, the folder of pasted files."); }
                     }
                 }
 

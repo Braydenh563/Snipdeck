@@ -746,15 +746,14 @@ fn write(
             }
             // Only a list that was there before this restore can hold a group to join.
             let reuse = have.live_lists.contains(&list_id);
-            make_groups(lib, list_id, &plan_list.groups, &members, reuse, &mut joins)?;
+            make_groups(lib, list_id, &plan_list.groups, members, reuse, &mut joins)?;
         }
     }
     Ok(())
 }
 
-/// Makes a list's groups, the deepest first so that a parent can take the groups nested in it
-/// where they stand. Items skipped as duplicates leave their group short; a group left with
-/// nothing in it (and nothing nested in it) is not made.
+/// Makes a list's groups. Items skipped as duplicates leave their group short; a group left
+/// with nothing in it (and nothing nested in it) is not made.
 ///
 /// With `reuse` (a restore into a list the library already had), a group the list still has is
 /// the archived one ([`Joins::pair`]): the items join it, and a group that is gone is made
@@ -763,7 +762,7 @@ fn make_groups(
     lib: &mut Batch<'_>,
     list: ListId,
     groups: &[PlanGroup],
-    members: &[Vec<ItemId>],
+    members: Vec<Vec<ItemId>>,
     reuse: bool,
     joins: &mut Joins,
 ) -> Result<()> {
@@ -776,7 +775,19 @@ fn make_groups(
     } else {
         (LiveGroups::default(), vec![None; groups.len()])
     };
-    for (id, items) in found.iter().zip(members) {
+    // Nothing to join: every group is made in one pass.
+    if found.iter().all(Option::is_none) {
+        // A parent comes before the groups nested in it.
+        let mut made: Vec<(Group, Vec<ItemId>)> = Vec::with_capacity(groups.len());
+        for (plan, ids) in groups.iter().zip(members) {
+            let mut group = new_group(list, plan);
+            group.parent = plan.parent.map(|p| made[p].0.id);
+            made.push((group, ids));
+        }
+        lib.import_groups(list, &made)?;
+        return Ok(());
+    }
+    for (id, items) in found.iter().zip(&members) {
         if let Some(id) = *id {
             for item in items {
                 lib.join_group(*item, id, GroupEnd::Last)?;
@@ -786,7 +797,8 @@ fn make_groups(
     let mut made: Vec<Option<Group>> = vec![None; groups.len()];
     // How many levels each group made here holds, itself included.
     let mut height = vec![0_usize; groups.len()];
-    // A parent comes before the groups nested in it, so going backwards finds children first.
+    // The deepest first, so that a parent can take the groups nested in it where they stand: a
+    // parent comes before them, so going backwards finds children first.
     for index in (0..groups.len()).rev() {
         let plan = &groups[index];
         let inner: Vec<usize> = (index + 1..groups.len())
@@ -800,9 +812,7 @@ fn make_groups(
         if found[index].is_some() || (ids.is_empty() && children.is_empty()) {
             continue;
         }
-        let mut group = Group::new(list, plan.name.clone());
-        group.collapsed = plan.collapsed;
-        group.colour = plan.colour;
+        let group = new_group(list, plan);
         if children.is_empty() {
             lib.create_group(&group, ids)?;
         } else {
@@ -845,6 +855,13 @@ fn make_groups(
         }
     }
     Ok(())
+}
+
+fn new_group(list: ListId, plan: &PlanGroup) -> Group {
+    let mut group = Group::new(list, plan.name.clone());
+    group.collapsed = plan.collapsed;
+    group.colour = plan.colour;
+    group
 }
 
 /// What a restore knows about the groups it may join, over all its lists: two archived lists

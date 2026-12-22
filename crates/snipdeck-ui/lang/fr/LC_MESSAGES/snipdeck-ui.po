@@ -3089,8 +3089,8 @@ msgstr "Orange"
 msgid "Other colour"
 msgstr "Autre couleur"
 
-msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on) and the clipboard when you use an item."
-msgstr "En dehors de ce dossier, Snipdeck n’écrit que l’entrée de démarrage de Windows (si vous l’activez), les entrées du menu contextuel de l’Explorateur (si vous les laissez activées) et le presse-papiers quand vous utilisez un extrait."
+msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on), the clipboard when you use an item, and, when you paste a File item, copies of its files in %TEMP%\\Snipdeck or %USERPROFILE%\\Snipdeck paste files, removed by a later paste, a cleared clipboard or the next start."
+msgstr "En dehors de ce dossier, Snipdeck n’écrit que le lancement au démarrage de Windows (si vous l’activez), les commandes du menu contextuel de l’Explorateur (si vous les laissez activées), le presse-papiers quand vous utilisez un extrait et, quand vous collez un extrait Fichier, des copies de ses fichiers dans %TEMP%\\Snipdeck ou %USERPROFILE%\\Snipdeck paste files, supprimées par un collage ultérieur, un presse-papiers vidé ou le prochain démarrage."
 
 msgid "PNG ink: dark (click for theme colour)"
 msgstr "Encre du PNG : sombre (cliquer pour la couleur du thème)"
@@ -4902,6 +4902,9 @@ msgstr "Cette liste est vide"
 msgid "This looks like a password or key, so it was not saved. Check it, then save."
 msgstr "Cela ressemble à un mot de passe ou à une clé, donc rien n’a été enregistré. Vérifiez-le, puis enregistrez."
 
+msgid "This number can be read two ways. Type it without thousands separators, such as {}."
+msgstr "Ce nombre peut se lire de deux façons. Saisissez-le sans séparateurs de milliers, par exemple {}."
+
 msgid "This screen could not be captured"
 msgstr "Cet écran n’a pas pu être capturé"
 
@@ -4983,8 +4986,8 @@ msgstr "Pour récupérer ensuite une sauvegarde, utilisez Paramètres > Sauvegar
 msgid "To paste several items in order, open an item’s menu and choose Add to paste stack."
 msgstr "Pour coller plusieurs extraits dans l’ordre, ouvrez le menu d’un extrait et choisissez Ajouter à la pile à coller."
 
-msgid "To remove everything, use Erase library under Backups and your data, then delete the folder."
-msgstr "Pour tout supprimer, utilisez Effacer la bibliothèque sous Sauvegardes et vos données, puis supprimez le dossier."
+msgid "To remove everything, use Erase library under Backups and your data, then delete that folder and, if it is still there, the folder of pasted files."
+msgstr "Pour tout supprimer, utilisez Effacer la bibliothèque sous Sauvegardes et vos données, puis supprimez ce dossier et, s’il existe encore, le dossier des fichiers collés."
 
 msgid "Today is {} and it is {}. Placeholders in braces fill in when you use the card."
 msgstr "Nous sommes le {} et il est {}. Les repères entre accolades sont remplis quand vous utilisez la carte."
@@ -6133,6 +6136,11 @@ msgid_plural "{} files in this archive are not known to this version and were le
 msgstr[0] "{} fichier de cette archive n’est pas connu de cette version et a été laissé de côté."
 msgstr[1] "{} fichiers de cette archive ne sont pas connus de cette version et ont été laissés de côté."
 
+msgid "{} file was not imported: only .txt and .md files are."
+msgid_plural "{} files were not imported: only .txt and .md files are."
+msgstr[0] "{} fichier n’a pas été importé : seuls les fichiers .txt et .md le sont."
+msgstr[1] "{} fichiers n’ont pas été importés : seuls les fichiers .txt et .md le sont."
+
 msgid "{} file, {} in all"
 msgid_plural "{} files, {} in all"
 msgstr[0] "{} fichier, {} au total"
@@ -6234,6 +6242,11 @@ msgid "{} item with an attachment that could not be read was left out when this 
 msgid_plural "{} items with an attachment that could not be read were left out when this file was made."
 msgstr[0] "{} extrait avec une pièce jointe illisible a été laissé de côté à la création de ce fichier."
 msgstr[1] "{} extraits avec une pièce jointe illisible ont été laissés de côté à la création de ce fichier."
+
+msgid "{} list name, with its board’s name in front, was too long and was cut."
+msgid_plural "{} list names, with their board’s name in front, were too long and were cut."
+msgstr[0] "{} nom de liste, précédé du nom du tableau, était trop long et a été coupé."
+msgstr[1] "{} noms de liste, précédés du nom du tableau, étaient trop longs et ont été coupés."
 
 msgid "{} match in all boards"
 msgid_plural "{} matches in all boards"
@@ -6403,6 +6416,12 @@ msgstr "{},{} Mo"
 msgid "{}/{}"
 msgstr "{}/{}"
 
+msgid "{}: Beeftext's loose matching was not carried over. Check when it fires."
+msgstr "{} : la correspondance souple de Beeftext n'a pas été reprise. Vérifiez quand il se déclenche."
+
+msgid "{}: Espanso's capitalize_words style was not carried over."
+msgstr "{} : le style capitalize_words d'Espanso n'a pas été repris."
+
 msgid "{}: Snipdeck does not know the date format {}, so it was left as written."
 msgstr "{} : Snipdeck ne connaît pas le format de date {} ; il a été laissé tel quel."
 
@@ -6418,8 +6437,17 @@ msgstr "{} : il n’a pas de texte (une image ou un autre contenu) et a été ig
 msgid "{}: it has no trigger and was skipped."
 msgstr "{} : il n’a pas de déclencheur et a été ignoré."
 
+msgid "{}: it was only for some apps ({}), but here it works in every app."
+msgstr "{} : il était réservé à certaines applications ({}), mais ici il fonctionne partout."
+
+msgid "{}: it was switched off, so it came in without its trigger."
+msgstr "{} : il était désactivé, il est donc arrivé sans son déclencheur."
+
 msgid "{}: its Markdown or HTML text is kept as written."
 msgstr "{} : son texte Markdown ou HTML est conservé tel quel."
+
+msgid "{}: its date has an offset or a time zone Snipdeck cannot use, so it was left as written."
+msgstr "{} : sa date a un décalage ou un fuseau horaire que Snipdeck ne peut pas utiliser ; elle a été laissée telle quelle."
 
 msgid "{}: its only trigger is a regular expression, which Snipdeck cannot use, so it was skipped."
 msgstr "{} : son seul déclencheur est une expression régulière, que Snipdeck ne peut pas utiliser ; il a été ignoré."
@@ -6432,6 +6460,9 @@ msgstr "{} : appuyez sur Tab pour insérer"
 
 msgid "{}: some rows have more than 256 columns, and the extra columns were ignored."
 msgstr "{} : certaines lignes ont plus de 256 colonnes, et les colonnes en trop ont été ignorées."
+
+msgid "{}: the date's own language ({}) was not kept; dates follow your language."
+msgstr "{} : la langue propre à la date ({}) n’a pas été conservée ; les dates suivent votre langue."
 
 msgid "{}: the first row is not a heading Snipdeck knows, so it was imported as an item."
 msgstr "{} : la première ligne n’est pas un en-tête que Snipdeck connaît ; elle a été importée comme un extrait."
@@ -6471,9 +6502,6 @@ msgstr "{} : {} n’a pas été conservé comme déclencheur, car un déclencheu
 
 msgid "{}: {} was not kept as a trigger, because an item has one trigger."
 msgstr "{} : {} n’a pas été conservé comme déclencheur, car un extrait n’a qu’un déclencheur."
-
-msgid "{}: {} was not kept as a trigger, because it fires after a separator and a Snipdeck trigger does not wait for one."
-msgstr "{} : {} n’a pas été conservé comme déclencheur, car il se déclenche après un séparateur et un déclencheur Snipdeck n’en attend pas."
 
 msgid "{}; {}"
 msgstr "{} ; {}"

@@ -29,6 +29,24 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 - A program that does not respond no longer holds up Snipdeck's clipboard, a big picture no longer keeps the clipboard from other programs while it is converted, and a bitmap with an empty transparency channel is kept as a visible picture. Unverified on Windows.
 - A second Snipdeck on another data folder no longer deletes the files the first one pasted. Unverified on Windows.
 - The tray icon is drawn again at the new size after a change of scale. Unverified on Windows.
+- **Replace changes the match you found.** In the item editor, find a word, type the replacement and press **Replace**: it skipped
+  the match that was selected and changed the next one. The selected match now stays highlighted while you type, and is the one replaced.
+- In the Fill in template form, a day picked in the month grid after you had typed a date went into the pasted text, but the box went on showing the date you typed. The box now shows the day you picked. With a short date format that writes the year in two digits, picking a day of 1985 pasted 2085; such a day is now written as 1985-03-04 (the format is read from Windows: unverified there).
+- **A template no longer pastes a wrong number without a word.** `{number}` and `{calc}` read what you
+  type by your number format, Windows regional settings included: "1,000" is no longer 1. A number that
+  can be read two ways keeps the form open and asks for it without thousands separators, and a sum over an
+  unreadable number pastes `#NUM!`. (Windows regional settings: unverified.)
+- **Imports say more about what other apps had.** Espanso date offsets and trigger options are kept or
+  named; switched-off Beeftext combos come in without a trigger,
+  case-insensitive ones stay so and loose matching is named; Ditto picture and file clips are counted,
+  not imported as their description; a folder import says how many files were not text; "skip duplicates"
+  leaves no empty lists; a cut list name is said.
+- In the fill form, Enter no longer lands on Cancel when the last field is switched off; it pastes.
+- UPPER, lower and Title case leave a template's placeholders as written.
+- Cells copied from a spreadsheet keep their table (unverified on Windows).
+- A crafted `.snipdeck` file with long chains of tags or groups, or thousands of groups, no longer keeps the
+  import busy.
+- Settings, Privacy now says that pasting a file writes temporary copies.
 - Deleting for good, marking an item Sensitive or removing a Recent entry no longer freezes the window for 5 seconds while a backup or the weekly check is reading the library. The database's log file is emptied when that job finishes, or the next time Snipdeck starts. **Erase everything** is refused while a check is running, and says so; the check does not start while an import or a rebuild is running.
 - Recent: after the computer's clock is set back, a new copy stays at the top and is no longer the first one dropped when the list is full.
 - Recent: deleting, clearing or pruning entries saved before the library had a key also removes them from the database's log file.
@@ -63,9 +81,6 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 - **The clipboard history import leaves out entries that look like passwords or keys**, and says how many.
 - Saving text files from Explorer still says they were saved as text when some files were skipped.
 - A board, list or tag name made only of invisible characters is refused.
-- **Replace changes the match you found.** In the item editor, find a word, type the replacement and press **Replace**: it skipped
-  the match that was selected and changed the next one. The selected match now stays highlighted while you type, and is the one replaced.
-- In the Fill in template form, a day picked in the month grid after you had typed a date went into the pasted text, but the box went on showing the date you typed. The box now shows the day you picked. With a short date format that writes the year in two digits, picking a day of 1985 pasted 2085; such a day is now written as 1985-03-04 (the format is read from Windows: unverified there).
 - **The saved colours list has one name.** The list the Colours tab saves to is called **Saved colours**; a library whose list is still called **Colours** has it renamed once, automatically, the first time this version opens it (a list you renamed is left alone). **Remove all** beside Saved now says how many it removes ("Remove all (37)") and so does the message that offers Undo.
 - When your library cannot be opened at the start, Snipdeck now says why in plain words and in your language (another program is using it, it is from a newer version, an update of the library failed, the disk is full, the folder is read-only, a rebuild was interrupted, or it could not be read), shows where your data is, and offers Open data folder and Quit. For a failed update or a failed read it also offers Start a new library: your library is moved into a new folder (nothing is deleted), Snipdeck starts with an empty one and points you to Settings > Backups and your data > Restore. If the move fails, the window says your library could not be moved. Before, it showed the raw error in English and quit (Windows: unverified).
 - **A backup whose password is forgotten still restores.** Close the password window, restore again, and everything but the sensitive items comes back; the notice says how many sensitive items were left out. Any restore that leaves sensitive items out now says so.

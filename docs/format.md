@@ -214,7 +214,7 @@ changing anything**, and a failure leaves the library exactly as it was:
    compression ratio of large entries are checked against limits *before* decompression, and the
    bytes actually produced are checked again while decompressing, because headers can lie.
    The reference reader's defaults: 200 000 entries, 64 MiB per entry, 8 GiB in total, ratio
-   500:1 for entries over 5 MiB, 64 MiB for `items.json`, 1 MiB for `manifest.json`, 100 000
+   500:1 for entries over 5 MiB, 256 MiB for `items.json`, 1 MiB for `manifest.json`, 100 000
    items. The reference writer deflates a large entry that would exceed the ratio at the
    fastest level, or stores it, so what it writes passes this check.
 3. **Manifest.** `format` and `format_version` first; then the counts against the data.

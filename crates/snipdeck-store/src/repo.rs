@@ -80,6 +80,11 @@ pub trait GroupRepo {
     /// Members of other groups leave them. Fails if `members` is empty.
     fn create_group(&mut self, group: &Group, members: &[ItemId]) -> Result<()>;
 
+    /// Makes all the groups of an imported list at once: a parent comes before the groups
+    /// nested in it, each with its own members, which gather where the group's first row
+    /// stands. A group with nothing in it or under it is not made.
+    fn import_groups(&mut self, list: ListId, groups: &[(Group, Vec<ItemId>)]) -> Result<()>;
+
     /// Makes the group again where it was (for undo): `members` become its own members and
     /// `children` are nested in it again, without moving any row. It may have no member of its
     /// own. Fails if the result would split a run.

@@ -631,6 +631,21 @@ fn a_required_field_with_only_spaces_is_flagged_and_focused_and_nothing_is_paste
     });
 }
 
+/// Audit round 6, B F5: Enter on the field before a switched-off last one walked to Cancel.
+#[test]
+fn enter_passes_a_switched_off_last_field_and_pastes() {
+    on_ui_thread(|| {
+        let r = rig_asking("Hi {field:Name}{optional:Why}, because {field:Reason}{/optional}.");
+        let (_p, form) = r.open_form(false);
+        type_text(form.window(), "Alice");
+        press(form.window(), &key(Key::Return));
+        // The option stays off, so Reason is switched off and there is nowhere left to go.
+        press(form.window(), &key(Key::Return));
+        assert!(!form.window().is_visible(), "submitted");
+        assert_eq!(r.ctl.borrow().services().keyboard.sent.len(), 1, "pasted");
+    });
+}
+
 #[test]
 fn enter_on_a_toggle_moves_on_without_flipping_it() {
     on_ui_thread(|| {
