@@ -363,8 +363,8 @@ msgstr "Une autre application utilise {} : utilisez la souris pour ceux-là"
 msgid "Another app uses this shortcut. Choose another in Settings."
 msgstr "Une autre application utilise ce raccourci. Choisissez-en un autre dans Paramètres."
 
-msgid "Another backup or export is still running. Try again when it has finished."
-msgstr "Une autre sauvegarde ou un autre export est encore en cours. Réessayez une fois terminé."
+msgid "Another backup, export, import or rebuild is still running. Try again when it has finished."
+msgstr "Une autre sauvegarde, un export, un import ou une reconstruction est encore en cours. Réessayez une fois l’opération terminée."
 
 msgid "Another board already has this name."
 msgstr "Un autre tableau porte déjà ce nom."
@@ -985,7 +985,7 @@ msgid "Couldn’t change the Windows startup entry"
 msgstr "Impossible de modifier l’entrée de démarrage de Windows"
 
 msgid "Couldn’t clear old items out of the Trash, so nothing was removed. Restart Snipdeck to try again; if it keeps failing, check that the data folder can be written to."
-msgstr "Impossible de vider les anciens éléments de la Corbeille ; rien n’a donc été supprimé. Redémarrez Snipdeck pour réessayer ; si l’échec persiste, vérifiez que le dossier de données est accessible en écriture."
+msgstr "Impossible de vider les anciens extraits de la Corbeille ; rien n’a donc été supprimé. Redémarrez Snipdeck pour réessayer ; si l’échec persiste, vérifiez que le dossier de données est accessible en écriture."
 
 msgid "Couldn’t erase everything. Quit Snipdeck and try again."
 msgstr "Impossible de tout effacer. Quittez Snipdeck et réessayez."
@@ -4703,9 +4703,6 @@ msgstr "La clé ouvre les extraits chiffrés des exports enregistrés plus tôt.
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "La bibliothèque n’a pas pu être déverrouillée ni modifiée. Rien n’a été modifié."
 
-msgid "The library could not be unlocked or changed. Nothing was changed. If changing the password keeps failing, clear Recent and try again."
-msgstr "La bibliothèque n’a pas pu être déverrouillée ou modifiée. Rien n’a été changé. Si le changement de mot de passe échoue à chaque fois, videz Récents et réessayez."
-
 msgid "The licences of the libraries Snipdeck is built from. Emoji art: Microsoft Fluent Emoji (MIT). Icons: Phosphor (MIT). Emoji names and keywords: Unicode CLDR (Unicode-3.0)."
 msgstr "Les licences des bibliothèques avec lesquelles Snipdeck est construit. Illustrations des emoji : Microsoft Fluent Emoji (MIT). Icônes : Phosphor (MIT). Noms et mots-clés des emoji : Unicode CLDR (Unicode-3.0)."
 
@@ -4714,6 +4711,9 @@ msgstr "La liste contient au maximum {} programmes."
 
 msgid "The list “{}” is deleted for good, with {}. This can’t be undone."
 msgstr "La liste « {} » est supprimée définitivement, avec {}. Cette action est irréversible."
+
+msgid "The master password could not be changed. Nothing was changed. If this keeps failing, clear Recent and try again."
+msgstr "Le mot de passe principal n’a pas pu être modifié. Rien n’a été modifié. Si l’échec se répète, videz Récents et réessayez."
 
 msgid "The newest backup is from {}, {} days ago ({} kept)."
 msgstr "La dernière sauvegarde date du {}, il y a {} jours ({} conservées)."

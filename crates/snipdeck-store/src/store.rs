@@ -623,7 +623,7 @@ impl Store {
     /// blob that [`BlobStore::put`](crate::BlobStore::put) has written but the caller has not
     /// yet attached to an item (`put` refreshes the age of a blob it finds already stored).
     pub fn gc_blobs(&mut self, grace: Duration) -> Result<GcReport> {
-        if self.hold.on || self.paused {
+        if self.blob_sweep_held() {
             // (Paused: a second writer's files are not attached until it commits.)
             // A worker's snapshot may still name files the sweep would remove: the next sweep
             // (or the end of the hold) collects them.
@@ -684,6 +684,13 @@ impl Store {
     #[must_use]
     pub fn search_lookups(&self) -> u64 {
         self.terms.lookups()
+    }
+
+    /// Whether [`Store::gc_blobs`] would delete nothing now: a hold is on, or writes are
+    /// paused.
+    #[must_use]
+    pub fn blob_sweep_held(&self) -> bool {
+        self.hold.on || self.paused
     }
 
     /// Starts or ends a hold on deleting blob files. While held, files that edits orphan stay on

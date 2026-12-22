@@ -201,6 +201,12 @@ pub trait Jobs {
     /// A message for the log.
     fn gc_blobs(&mut self) -> Result<usize, String>;
 
+    /// Whether a sweep now would delete nothing because a worker reads the files (today's
+    /// backup, started by the same tick): it then stays due.
+    fn gc_held(&self) -> bool {
+        false
+    }
+
     /// Checks the library, here or on a worker.
     ///
     /// # Errors
@@ -478,7 +484,7 @@ impl Maintenance {
             }
         }
 
-        if is_due(self.state.last_gc, seconds, GC_INTERVAL) {
+        if is_due(self.state.last_gc, seconds, GC_INTERVAL) && !jobs.gc_held() {
             match jobs.gc_blobs() {
                 Ok(count) => {
                     self.state.last_gc = Some(seconds);
@@ -661,6 +667,10 @@ where
         self.controller
             .sweep_blobs(GC_GRACE)
             .map_err(|e| e.to_string())
+    }
+
+    fn gc_held(&self) -> bool {
+        self.controller.store().blob_sweep_held()
     }
 
     fn check_integrity(&mut self) -> Result<CheckResult, String> {

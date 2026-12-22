@@ -3,7 +3,7 @@ Project state: docs/HANDOVER.md. This file holds only the Inbox and Decisions.
 
 ## Decisions
 
-- 2026-12-22 (package 4, A3-4): search indexes only the first 256 KiB of an item's text (title whole). Reason: indexing runs on every save on the UI thread (about 50 ms per MiB) and grows the database about three times the text. Cost: words past 256 KiB are not found, and `-word` does not exclude on them. Existing index rows stay whole until the item is saved again; no migration.
+- 2026-12-22 (package 4, A3-4): search indexes only the first 256 KiB of an item's text (title whole). Reason: indexing runs on every save on the UI thread (about 50 ms per MiB) and grows the database about three times the text. Cost: words past 256 KiB are not found, and `-word` does not exclude on them. Existing index rows stay whole until the item is saved again (an upgrade from below schema 11 or a rebuild from a backup also cuts them); no migration.
 - 2026-12-22 owner: OCR is wanted, and the user must never download an engine or a language pack. The engine ships in the installer (ADR-0009, `docs/design/ocr.md`); after 1.0; replaces ADR-0004.
 - 2026-12-22 owner: one more round of deep Fable audits (round 6). Fable is allowed for that round only; the rest of the run stays on Opus and Sonnet.
 - 2026-12-22 owner: work to finish everything with no stop on usage (double usage this week); every Opus task on Opus 5.6 (`claude-opus-5-6`), Sonnet tasks on Sonnet 5.6 (`claude-sonnet-5-6`), so both get a real trial. The lean-workflow stop and budget lines do not apply to this run. No Fable. Plan: `docs/plans/finish-2026-12-22.md`.

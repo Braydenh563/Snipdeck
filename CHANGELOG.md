@@ -25,10 +25,11 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 - **Undo keeps the place.** Undoing a move puts the item back next to the item that was above it, even after the list was renumbered; undoing a tag delete finds the tag by the same name rule the library uses.
 - When Undo of a text edit can no longer bring back the dropped formatting, the notice says that only the plain text came back.
 - Changing the encryption key no longer removes a Recent entry because of a passing disk or database error; the change stops and nothing is altered. If it fails every time, clearing Recent gets past a picture there that cannot be read, and the message says so.
-- A failed **Delete forever**, **Empty Trash** or automatic Trash clear-out says that nothing was removed, and why where it is known.
-- Saving a very long text no longer stalls the window: search reads the first 256 KiB of a text (words further on are not found; the text is stored whole). A text saved before this change stays searchable in full until it is saved again.
-- Undo history is held in memory up to 64 MiB; past that the oldest of the large steps are forgotten; small ones are kept.
-- The toast's **Undo** of a move is withdrawn once a later move may have taken the row the item sat under.
+- A failed **Delete forever** or **Empty Trash** says that nothing was removed, and why where it is known; a failed automatic Trash clear-out says that nothing was removed.
+- Saving a very long text no longer stalls the window: search reads the first 256 KiB of a text (words further on are not found; the text is stored whole). A text saved before this change stays searchable in full until it is saved again, unless an upgrade from an older library (below schema 11) rebuilds the search index or the library is rebuilt from a backup.
+- Undo history is held in memory up to 64 MiB; past that the oldest of the large steps are forgotten, together with the steps on the same items that cannot be taken back without them; other small ones are kept.
+- The toast's **Undo** of a move is withdrawn once a group has since been moved in the list the item came from (the group may sit where the item was).
+- The daily clean-up of unused attachment files is no longer noted as done when the backup running beside it kept it from deleting anything; it runs at a later check.
 - **The saved colours list has one name.** The list the Colours tab saves to is called **Saved colours**; a library whose list is still called **Colours** has it renamed once, automatically, the first time this version opens it (a list you renamed is left alone). **Remove all** beside Saved now says how many it removes ("Remove all (37)") and so does the message that offers Undo.
 - When your library cannot be opened at the start, Snipdeck now says why in plain words and in your language (another program is using it, it is from a newer version, an update of the library failed, the disk is full, the folder is read-only, a rebuild was interrupted, or it could not be read), shows where your data is, and offers Open data folder and Quit. For a failed update or a failed read it also offers Start a new library: your library is moved into a new folder (nothing is deleted), Snipdeck starts with an empty one and points you to Settings > Backups and your data > Restore. If the move fails, the window says your library could not be moved. Before, it showed the raw error in English and quit (Windows: unverified).
 - **A backup whose password is forgotten still restores.** Close the password window, restore again, and everything but the sensitive items comes back; the notice says how many sensitive items were left out. Any restore that leaves sensitive items out now says so.
@@ -249,7 +250,7 @@ Help > Troubleshoot keeps a gap between **Open logs folder** and its caption. Th
 - Pasting files into the Panel or Main window reads them in the background, like dropping them, so a big
   file no longer freezes the window.
 - Items left in Recent past their days are removed at the next maintenance tick, not only at the next copy.
-- Undo of an edit to a formatted item (HTML, RTF) brings small formatting back with the text; a format over 64 KiB is not restored.
+- Undo of an edit to a formatted item (HTML, RTF) brings small formatting back with the text; if any format of the item is over 64 KiB, none of its formats is restored.
 - The "too big" message for one big file names the same size in the editor wherever it was refused.
 - Quitting Snipdeck clears a sensitive copy that was still waiting for its timer, if the clipboard still holds it.
 - The idle lock closes the fill form of a sensitive template, and says so.

@@ -794,6 +794,23 @@ fn the_check_on_a_worker_still_reports_a_damaged_search_index() {
     assert_eq!(toast(&ctl.borrow()), Some(ToastMessage::LibraryProblem));
 }
 
+/// The backup of the same tick holds blob release, so a sweep then would delete nothing: it
+/// stays due instead of being noted as done.
+#[test]
+fn a_blob_sweep_held_by_the_backup_stays_due() {
+    let dir = tempfile::tempdir().expect("dir");
+    let ctl = Rc::new(RefCell::new(start(dir.path())));
+    let m = scheduler(dir.path());
+
+    let jobs = tick(&m, &ctl).expect("the backup");
+    assert_eq!(m.borrow().state().last_gc, None, "nothing was swept");
+    snipdeck_app::maintenance::spawn_backup(jobs, &m, &ctl);
+    if let Some(check) = tick(&m, &ctl) {
+        snipdeck_app::maintenance::spawn_backup(check, &m, &ctl);
+    }
+    assert_eq!(m.borrow().state().last_gc, Some(now().as_second()));
+}
+
 /// The check must not start beside an import (or a rebuild) that is being read or written: it
 /// stays due and runs at a later tick.
 #[test]

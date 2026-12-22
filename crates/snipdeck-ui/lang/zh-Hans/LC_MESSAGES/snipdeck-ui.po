@@ -362,8 +362,8 @@ msgstr "其他应用占用了 {}：请改用鼠标操作"
 msgid "Another app uses this shortcut. Choose another in Settings."
 msgstr "其他应用正在使用此快捷键。请在设置中选择其他快捷键。"
 
-msgid "Another backup or export is still running. Try again when it has finished."
-msgstr "另一个备份或导出仍在进行。请在完成后再试。"
+msgid "Another backup, export, import or rebuild is still running. Try again when it has finished."
+msgstr "另一个备份、导出、导入或重建仍在进行。请在完成后再试。"
 
 msgid "Another board already has this name."
 msgstr "已有另一个看板使用此名称。"
@@ -4246,7 +4246,7 @@ msgid "Snipdeck is already running, but it did not answer.\n\nIf it is stuck, en
 msgstr "Snipdeck 已在运行，但没有响应。\n\n如果它卡住了，请在任务管理器中结束 Snipdeck，然后重新启动。如果它以管理员身份运行，请从托盘图标关闭它，然后重新启动。"
 
 msgid "Snipdeck is checking your library. Try again when the check has finished."
-msgstr "Snipdeck 正在检查您的库。请在检查完成后重试。"
+msgstr "Snipdeck 正在检查你的资料库。请在检查完成后重试。"
 
 msgid "Snipdeck is running. Press {} or use the tray icon."
 msgstr "Snipdeck 正在运行。按 {} 或使用托盘图标。"
@@ -4668,9 +4668,6 @@ msgstr "该密钥用于打开你之前保存的导出文件中的加密片段。
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "无法解锁或更改资料库。未做任何更改。"
 
-msgid "The library could not be unlocked or changed. Nothing was changed. If changing the password keeps failing, clear Recent and try again."
-msgstr "无法解锁或更改库。未做任何更改。如果更改密码一直失败，请清除“最近”后重试。"
-
 msgid "The licences of the libraries Snipdeck is built from. Emoji art: Microsoft Fluent Emoji (MIT). Icons: Phosphor (MIT). Emoji names and keywords: Unicode CLDR (Unicode-3.0)."
 msgstr "构成 Snipdeck 的库的许可证。表情符号图片：Microsoft Fluent Emoji (MIT)。图标：Phosphor (MIT)。表情符号名称和关键词：Unicode CLDR (Unicode-3.0)。"
 
@@ -4679,6 +4676,9 @@ msgstr "列表最多可包含 {} 个程序。"
 
 msgid "The list “{}” is deleted for good, with {}. This can’t be undone."
 msgstr "列表“{}”将被永久删除，包括 {}。此操作无法撤销。"
+
+msgid "The master password could not be changed. Nothing was changed. If this keeps failing, clear Recent and try again."
+msgstr "无法更改主密码。未做任何更改。如果一直失败，请清除“最近”后重试。"
 
 msgid "The newest backup is from {}, {} days ago ({} kept)."
 msgstr "最新备份是 {} 的，{} 天前（保留 {} 份）。"

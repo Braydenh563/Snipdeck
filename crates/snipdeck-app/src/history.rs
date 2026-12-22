@@ -829,11 +829,7 @@ fn oldest_heavy<'a>(stack: impl ExactSizeIterator<Item = &'a Step>) -> Option<us
 /// The places of step `at` and of the steps below it in its stack that cannot be applied
 /// without it or one already listed, last place first, so they can be removed in turn. Below
 /// are the older actions in the undo stack and the newer ones in the redo stack (`redo`).
-fn with_dependants<'a>(
-    stack: impl Iterator<Item = &'a Step>,
-    at: usize,
-    redo: bool,
-) -> Vec<usize> {
+fn with_dependants<'a>(stack: impl Iterator<Item = &'a Step>, at: usize, redo: bool) -> Vec<usize> {
     let below: Vec<&Step> = stack.take(at + 1).collect();
     let mut gone = vec![at];
     for i in (0..at).rev() {
@@ -1316,7 +1312,9 @@ mod tests {
     fn a_step_that_moves_no_row_of_the_list_keeps_undo() {
         let (list, above) = (ListId::generate(), ItemId::generate());
         let mut h = History::new();
-        let moved = h.record(Action::Move, item_move(list, Some(above))).unwrap();
+        let moved = h
+            .record(Action::Move, item_move(list, Some(above)))
+            .unwrap();
         h.record(Action::Reorder, group_move(ListId::generate()));
         assert!(h.can_undo(moved), "a group moved in another list");
         h.record(

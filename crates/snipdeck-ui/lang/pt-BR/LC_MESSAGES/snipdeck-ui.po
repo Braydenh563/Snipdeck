@@ -363,8 +363,8 @@ msgstr "Outro app usa {}: use o mouse para essas"
 msgid "Another app uses this shortcut. Choose another in Settings."
 msgstr "Outro app usa este atalho. Escolha outro em Configurações."
 
-msgid "Another backup or export is still running. Try again when it has finished."
-msgstr "Outro backup ou exportação ainda está em andamento. Tente novamente quando terminar."
+msgid "Another backup, export, import or rebuild is still running. Try again when it has finished."
+msgstr "Outro backup, exportação, importação ou reconstrução ainda está em andamento. Tente novamente quando terminar."
 
 msgid "Another board already has this name."
 msgstr "Outro quadro já tem este nome."
@@ -985,7 +985,7 @@ msgid "Couldn’t change the Windows startup entry"
 msgstr "Não foi possível alterar a entrada de inicialização do Windows"
 
 msgid "Couldn’t clear old items out of the Trash, so nothing was removed. Restart Snipdeck to try again; if it keeps failing, check that the data folder can be written to."
-msgstr "Não foi possível remover itens antigos da Lixeira, então nada foi excluído. Reinicie o Snipdeck para tentar de novo; se continuar falhando, verifique se é possível gravar na pasta de dados."
+msgstr "Não foi possível remover trechos antigos da Lixeira, então nada foi excluído. Reinicie o Snipdeck para tentar de novo; se continuar falhando, verifique se é possível gravar na pasta de dados."
 
 msgid "Couldn’t erase everything. Quit Snipdeck and try again."
 msgstr "Não foi possível apagar tudo. Feche o Snipdeck e tente de novo."
@@ -4703,9 +4703,6 @@ msgstr "A chave abre os trechos criptografados em exportações que você salvou
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "A biblioteca não pôde ser desbloqueada nem alterada. Nada foi alterado."
 
-msgid "The library could not be unlocked or changed. Nothing was changed. If changing the password keeps failing, clear Recent and try again."
-msgstr "Não foi possível desbloquear ou alterar a biblioteca. Nada foi alterado. Se a troca de senha continuar falhando, limpe Recentes e tente de novo."
-
 msgid "The licences of the libraries Snipdeck is built from. Emoji art: Microsoft Fluent Emoji (MIT). Icons: Phosphor (MIT). Emoji names and keywords: Unicode CLDR (Unicode-3.0)."
 msgstr "As licenças das bibliotecas com as quais o Snipdeck é feito. Arte dos emoji: Microsoft Fluent Emoji (MIT). Ícones: Phosphor (MIT). Nomes e palavras-chave dos emoji: Unicode CLDR (Unicode-3.0)."
 
@@ -4714,6 +4711,9 @@ msgstr "A lista comporta no máximo {} programas."
 
 msgid "The list “{}” is deleted for good, with {}. This can’t be undone."
 msgstr "A lista “{}” é excluída de vez, com {}. Isso não pode ser desfeito."
+
+msgid "The master password could not be changed. Nothing was changed. If this keeps failing, clear Recent and try again."
+msgstr "Não foi possível alterar a senha mestra. Nada foi alterado. Se continuar falhando, limpe Recentes e tente de novo."
 
 msgid "The newest backup is from {}, {} days ago ({} kept)."
 msgstr "O backup mais recente é de {}, há {} dias ({} guardados)."
