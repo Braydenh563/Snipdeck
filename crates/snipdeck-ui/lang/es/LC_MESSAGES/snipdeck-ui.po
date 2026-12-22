@@ -2947,6 +2947,9 @@ msgstr "No se eliminó nada."
 msgid "Nothing was restored. Restore or rebuild again to go on without the sensitive items."
 msgstr "No se restauró nada. Vuelve a restaurar o reconstruir para continuar sin los fragmentos sensibles."
 
+msgid "Nothing was undone: what that step added is already in the Trash"
+msgstr "No se deshizo nada: lo que añadió ese paso ya está en la Papelera"
+
 msgid "Nothing with this tag matches “{}”."
 msgstr "Nada con esta etiqueta coincide con “{}”."
 
@@ -5305,6 +5308,9 @@ msgstr "Desbloquea tu biblioteca para usar este fragmento"
 
 msgid "Unlock your sensitive items"
 msgstr "Desbloquea tus fragmentos sensibles"
+
+msgid "Unlocked. What you were typing in the sensitive item comes back when you close this editor."
+msgstr "Desbloqueada. Lo que escribías en el fragmento sensible vuelve al cerrar este editor."
 
 msgid "Unlocking…"
 msgstr "Desbloqueando…"

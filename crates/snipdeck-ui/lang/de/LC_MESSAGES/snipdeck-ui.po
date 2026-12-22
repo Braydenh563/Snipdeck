@@ -2947,6 +2947,9 @@ msgstr "Es wurde nichts gelöscht."
 msgid "Nothing was restored. Restore or rebuild again to go on without the sensitive items."
 msgstr "Es wurde nichts wiederhergestellt. Starte die Wiederherstellung oder den Neuaufbau erneut, um ohne die vertraulichen Textbausteine fortzufahren."
 
+msgid "Nothing was undone: what that step added is already in the Trash"
+msgstr "Nichts wurde rückgängig gemacht: Was dieser Schritt hinzugefügt hat, liegt schon im Papierkorb"
+
 msgid "Nothing with this tag matches “{}”."
 msgstr "Nichts mit diesem Tag passt zu “{}”."
 
@@ -5305,6 +5308,9 @@ msgstr "Entsperre deine Bibliothek, um diesen Textbaustein zu verwenden"
 
 msgid "Unlock your sensitive items"
 msgstr "Vertrauliche Textbausteine entsperren"
+
+msgid "Unlocked. What you were typing in the sensitive item comes back when you close this editor."
+msgstr "Entsperrt. Was du im vertraulichen Textbaustein getippt hast, kommt zurück, wenn du diesen Editor schließt."
 
 msgid "Unlocking…"
 msgstr "Wird entsperrt…"

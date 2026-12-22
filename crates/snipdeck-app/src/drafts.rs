@@ -59,8 +59,8 @@ impl DraftKey {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Draft {
     version: u32,
-    /// For an existing item: its `updated_at` when the editor opened. A draft whose item has
-    /// changed since is stale and is dropped by the caller.
+    /// For an existing item: its `updated_at` when the editor opened. A draft without
+    /// [`opened`](Self::opened) (an older version wrote it) is stale once this differs.
     pub base: Option<String>,
     /// The kind (`ItemKind::key`).
     pub kind: String,
@@ -79,6 +79,34 @@ pub struct Draft {
     /// The colour label (`ItemLabel::key`); drafts written before labels existed have none.
     #[serde(default)]
     pub label: Option<String>,
+    /// For an existing item: what the editor opened with, so that only what was typed is put
+    /// back over an item that changed since (a pin, a tag, an Undo).
+    #[serde(default)]
+    pub opened: Option<DraftBase>,
+}
+
+/// The fields of an item when its editor opened: a draft field equal to its one here was not
+/// touched, and follows the item.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DraftBase {
+    /// The kind (`ItemKind::key`).
+    pub kind: String,
+    /// The title.
+    pub title: String,
+    /// [`text_digest`] of the text.
+    pub content: String,
+    /// The list's id.
+    pub list: String,
+    /// The ids of its tags.
+    pub tags: Vec<String>,
+    /// The colour label (`ItemLabel::key`).
+    pub label: Option<String>,
+}
+
+/// A digest that says whether two texts are the same.
+#[must_use]
+pub fn text_digest(text: &str) -> String {
+    blake3::hash(text.as_bytes()).to_hex().to_string()
 }
 
 impl Draft {
@@ -109,6 +137,27 @@ impl Draft {
             new_tags,
             source_path,
             label: None,
+            opened: None,
+        }
+    }
+
+    /// The same draft of an item that was `opened` when its editor opened.
+    #[must_use]
+    pub fn with_opened(mut self, opened: Option<DraftBase>) -> Self {
+        self.opened = opened;
+        self
+    }
+
+    /// The fields as an editor opens with them.
+    #[must_use]
+    pub fn as_base(&self) -> DraftBase {
+        DraftBase {
+            kind: self.kind.clone(),
+            title: self.title.clone(),
+            content: text_digest(&self.content),
+            list: self.list.clone(),
+            tags: self.tags.clone(),
+            label: self.label.clone(),
         }
     }
 

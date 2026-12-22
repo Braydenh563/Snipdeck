@@ -80,6 +80,9 @@ export global ToastTexts {
     pure public function locked-editor-kept() -> string {
         return @tr("Your library locked. What you were typing in the sensitive item is kept, and comes back when you unlock.");
     }
+    pure public function unlocked-editor-waits() -> string {
+        return @tr("Unlocked. What you were typing in the sensitive item comes back when you close this editor.");
+    }
     pure public function locked-fill-closed() -> string {
         return @tr("Your library locked after a while. The form for the sensitive template you were filling in was closed.");
     }
@@ -425,6 +428,9 @@ export global ToastTexts {
     }
     pure public function history-step-lost() -> string {
         return @tr("That step cannot be undone any more: what it changed was deleted for good");
+    }
+    pure public function add-already-trashed() -> string {
+        return @tr("Nothing was undone: what that step added is already in the Trash");
     }
     pure public function redone(action: string) -> string {
         return @tr("Redid {}", action);

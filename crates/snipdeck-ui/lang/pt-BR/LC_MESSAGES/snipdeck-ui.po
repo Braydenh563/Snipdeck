@@ -2947,6 +2947,9 @@ msgstr "Nada foi excluído."
 msgid "Nothing was restored. Restore or rebuild again to go on without the sensitive items."
 msgstr "Nada foi restaurado. Restaure ou reconstrua novamente para continuar sem os trechos sensíveis."
 
+msgid "Nothing was undone: what that step added is already in the Trash"
+msgstr "Nada foi desfeito: o que essa etapa adicionou já está na Lixeira"
+
 msgid "Nothing with this tag matches “{}”."
 msgstr "Nada com esta etiqueta corresponde a “{}”."
 
@@ -5305,6 +5308,9 @@ msgstr "Desbloqueie sua biblioteca para usar este trecho"
 
 msgid "Unlock your sensitive items"
 msgstr "Desbloqueie seus trechos sensíveis"
+
+msgid "Unlocked. What you were typing in the sensitive item comes back when you close this editor."
+msgstr "Desbloqueada. O que você digitava no trecho sensível volta ao fechar este editor."
 
 msgid "Unlocking…"
 msgstr "Desbloqueando…"

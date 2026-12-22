@@ -2947,6 +2947,9 @@ msgstr "Rien n’a été supprimé."
 msgid "Nothing was restored. Restore or rebuild again to go on without the sensitive items."
 msgstr "Rien n’a été restauré. Relancez la restauration ou la reconstruction pour continuer sans les extraits sensibles."
 
+msgid "Nothing was undone: what that step added is already in the Trash"
+msgstr "Rien n’a été annulé : ce que cette étape a ajouté est déjà dans la corbeille"
+
 msgid "Nothing with this tag matches “{}”."
 msgstr "Aucun extrait de cette étiquette ne correspond à « {} »."
 
@@ -5305,6 +5308,9 @@ msgstr "Déverrouillez votre bibliothèque pour utiliser cet extrait"
 
 msgid "Unlock your sensitive items"
 msgstr "Déverrouiller vos extraits sensibles"
+
+msgid "Unlocked. What you were typing in the sensitive item comes back when you close this editor."
+msgstr "Déverrouillée. Ce que vous saisissiez dans l’extrait sensible revient à la fermeture de cet éditeur."
 
 msgid "Unlocking…"
 msgstr "Déverrouillage…"
