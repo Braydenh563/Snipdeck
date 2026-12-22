@@ -4226,8 +4226,8 @@ fn frame(r: &Rig) {
 
 /// One key as the Panel gets it from winit: the hook first (`keep_panel_keyboard` in `main.rs`), then Slint unless
 /// the hook swallowed it.
-fn hooked(r: &Rig, named: slint::winit_030::winit::keyboard::Key, text: &str) {
-    let goes_on = snipdeck_app::repaint::keep_for_pressed(r.window(), &named, || {
+fn hooked(r: &Rig, named: &slint::winit_030::winit::keyboard::Key, text: &str) {
+    let goes_on = snipdeck_app::repaint::keep_for_pressed(r.window(), named, || {
         if !r.ui.invoke_resume_rename() {
             r.ui.invoke_focus_search();
         }
@@ -4282,7 +4282,7 @@ fn focus_walk_delete_in_a_rename_scrolled_out_of_view_stays_in_the_field() {
             group_first_two(&r);
             frame(&r);
             for c in ["a", "b"] {
-                hooked(&r, Winit::Character(c.into()), c);
+                hooked(&r, &Winit::Character(c.into()), c);
             }
             assert_eq!(rename_text(&r).as_deref(), Some("ab"), "control: typed");
             let items = r.ctl.borrow().store().all_items().expect("items").len();
@@ -4306,7 +4306,7 @@ fn focus_walk_delete_in_a_rename_scrolled_out_of_view_stays_in_the_field() {
                 frame(&r);
             }
             for _ in 0..2 {
-                hooked(&r, Winit::Named(NamedKey::Delete), &key(Key::Delete));
+                hooked(&r, &Winit::Named(NamedKey::Delete), &key(Key::Delete));
             }
             let left = r.ctl.borrow().store().all_items().expect("items").len();
             let trashed = r.ctl.borrow().store().trashed().expect("trash").len();
@@ -4317,7 +4317,7 @@ fn focus_walk_delete_in_a_rename_scrolled_out_of_view_stays_in_the_field() {
                 "{delta}: the edit is kept"
             );
             wheel(delta);
-            hooked(&r, Winit::Character("c".into()), "c");
+            hooked(&r, &Winit::Character("c".into()), "c");
             assert_eq!(
                 rename_text(&r).as_deref(),
                 Some("abc"),
