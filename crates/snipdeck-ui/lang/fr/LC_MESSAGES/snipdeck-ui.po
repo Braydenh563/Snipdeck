@@ -911,6 +911,21 @@ msgstr[1] "{} couleurs copiées en {}"
 msgid "Copied {}. HDR is on for this screen, so it is approximate."
 msgstr "{} copié. HDR est actif sur cet écran, la valeur est donc approximative."
 
+msgid "Copied, without {} item that has no text"
+msgid_plural "Copied, without {} items that have no text"
+msgstr[0] "Copié, sans {} extrait qui n’a pas de texte"
+msgstr[1] "Copié, sans {} extraits qui n’ont pas de texte"
+
+msgid "Copied, without {} item that is sensitive or has no text"
+msgid_plural "Copied, without {} items that are sensitive or have no text"
+msgstr[0] "Copié, sans {} extrait sensible ou sans texte"
+msgstr[1] "Copié, sans {} extraits sensibles ou sans texte"
+
+msgid "Copied, without {} sensitive item. Copy it on its own."
+msgid_plural "Copied, without {} sensitive items. Copy them one at a time."
+msgstr[0] "Copié, sans {} extrait sensible. Copiez-le séparément."
+msgstr[1] "Copié, sans {} extraits sensibles. Copiez-les un par un."
+
 msgid "Copied. Nothing in {} can take text right now."
 msgstr "Copié. Rien dans {} ne peut recevoir de texte pour l’instant."
 
@@ -2881,6 +2896,15 @@ msgstr "Ne fonctionne pas : {}."
 
 msgid "Nothing copied yet"
 msgstr "Rien n’a encore été copié"
+
+msgid "Nothing copied. Copy sensitive items one at a time."
+msgstr "Rien n’a été copié. Copiez les extraits sensibles un par un."
+
+msgid "Nothing copied. These items are sensitive or have no text."
+msgstr "Rien n’a été copié. Ces extraits sont sensibles ou n’ont pas de texte."
+
+msgid "Nothing copied. These items have no text."
+msgstr "Rien n’a été copié. Ces extraits n’ont pas de texte."
 
 msgid "Nothing has this label"
 msgstr "Rien n’a cette étiquette"
@@ -5151,6 +5175,9 @@ msgstr "Pour récupérer ensuite une sauvegarde, utilisez Paramètres > Sauvegar
 msgid "To get your library back from a backup, choose Start a new library…, then use Settings > Backups and your data > Restore."
 msgstr "Pour récupérer votre bibliothèque depuis une sauvegarde, choisissez Démarrer une nouvelle bibliothèque…, puis utilisez Paramètres > Sauvegardes et vos données > Restaurer."
 
+msgid "To open an item that is in the Trash, restore it first."
+msgstr "Pour ouvrir un extrait qui est dans la corbeille, restaurez-le d’abord."
+
 msgid "To paste several items in order, open an item’s menu and choose Add to paste stack."
 msgstr "Pour coller plusieurs extraits dans l’ordre, ouvrez le menu d’un extrait et choisissez Ajouter à la pile à coller."
 
@@ -5516,6 +5543,9 @@ msgstr "Sur quoi une couleur translucide est jugée"
 
 msgid "What is on the clipboard"
 msgstr "Ce qui se trouve dans le presse-papiers"
+
+msgid "What was deleted from Recent cannot be brought back. Nothing else was undone."
+msgstr "Ce qui a été supprimé de Récents ne peut pas être récupéré. Rien d’autre n’a été annulé."
 
 msgid "What you changed has not been saved."
 msgstr "Les modifications n’ont pas été enregistrées."

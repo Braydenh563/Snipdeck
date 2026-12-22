@@ -291,6 +291,11 @@ where
     push_names(&t, &mut text, items, shown);
     text.push('\n');
     text.push_str(&t.invoke_check_first());
+    // A trashed item cannot be opened, so the line above needs it restored first.
+    if items.iter().any(|i| i.place == UnreadablePlace::Trash) {
+        text.push('\n');
+        text.push_str(&t.invoke_restore_item_first());
+    }
     if items
         .iter()
         .any(|i| matches!(i.place, UnreadablePlace::TrashedWith(_)))
@@ -465,6 +470,12 @@ where
         ToastMessage::Pasted { item, app } => t.invoke_pasted(item.into(), app.into()),
         ToastMessage::PastedNotRestored { app } => t.invoke_pasted_not_restored(app.into()),
         ToastMessage::Copied => t.invoke_copied(),
+        ToastMessage::CopiedWithout(gaps) => {
+            t.invoke_copied_without(count(gaps.sensitive), count(gaps.without_text))
+        }
+        ToastMessage::NothingCopied(gaps) => {
+            t.invoke_nothing_copied(gaps.sensitive > 0, gaps.without_text > 0)
+        }
         ToastMessage::CopiedElevated { app } => t.invoke_copied_elevated(app.into()),
         ToastMessage::CopiedNothingFocused { app } => t.invoke_copied_nothing_focused(app.into()),
         ToastMessage::CopiedExcluded { app } => t.invoke_copied_excluded(app.into()),
@@ -627,6 +638,7 @@ where
         ToastMessage::TagDeleted { name } => t.invoke_tag_deleted(name.into()),
         ToastMessage::TagMerged { from, into } => t.invoke_tag_merged(from.into(), into.into()),
         ToastMessage::UndoStopped => t.invoke_undo_stopped(),
+        ToastMessage::RecentDeleteKept => t.invoke_recent_delete_kept(),
         ToastMessage::UndoneAsText { action } => t.invoke_undone_as_text(action_word(&t, *action)),
         ToastMessage::HistoryStepLost => t.invoke_history_step_lost(),
         ToastMessage::AddAlreadyTrashed => t.invoke_add_already_trashed(),

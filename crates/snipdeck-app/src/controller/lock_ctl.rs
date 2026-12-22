@@ -30,7 +30,10 @@ mod hello_ctl;
 pub(super) use backup_key::BackupKey;
 pub use backup_key::{LeftOut, LeftOutWhy};
 
-use super::{Controller, Effect, Library, Toast, ToastKind, ToastMessage, editor_ctl::Unparked};
+use super::{
+    Controller, Effect, Library, Toast, ToastKind, ToastMessage, editor_ctl::Unparked,
+    use_ctl::QueuedUse,
+};
 use crate::{
     host::ClipboardText,
     master_job::{MasterDone, MasterJob, MasterOp},
@@ -110,7 +113,7 @@ impl From<NewProblem> for MasterProblem {
 }
 
 /// The unlock window.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug)]
 enum Prompt {
     Closed,
     /// Open. `panel_returns`: the Panel was on screen when it was asked for, so it comes back,
@@ -118,8 +121,15 @@ enum Prompt {
     /// it), unless the user puts the Panel away in the meantime.
     Open {
         panel_returns: bool,
+        /// The use that found its item locked and asked for this prompt, and when. The unlock
+        /// finishes it; the prompt closing any other way, or asked for again, forgets it.
+        wanted: Option<(QueuedUse, Duration)>,
     },
 }
+
+/// A use is finished by an unlock that comes within this time: later the user no longer expects
+/// a paste.
+const WANTED_FOR: Duration = Duration::from_mins(2);
 
 /// What the controller knows about the master password. No secret is in it.
 #[derive(Debug)]
@@ -165,7 +175,8 @@ impl LockState {
         matches!(
             self.prompt,
             Prompt::Open {
-                panel_returns: true
+                panel_returns: true,
+                ..
             }
         )
     }
@@ -173,7 +184,7 @@ impl LockState {
     /// The Panel was put away: on purpose (`false`: the unlock no longer brings it back), or by
     /// the focus going to the unlock window (the value it had, kept).
     pub(super) const fn set_panel_returns(&mut self, returns: bool) {
-        if let Prompt::Open { panel_returns } = &mut self.prompt {
+        if let Prompt::Open { panel_returns, .. } = &mut self.prompt {
             *panel_returns = returns;
         }
     }
@@ -317,7 +328,7 @@ where
     /// Whether the unlock window should be open.
     #[must_use]
     pub fn unlock_prompt_open(&self) -> bool {
-        self.lock.prompt != Prompt::Closed
+        matches!(self.lock.prompt, Prompt::Open { .. })
     }
 
     /// Marks the user as active now, which restarts the idle count.
@@ -362,8 +373,22 @@ where
         if self.library_locked() {
             // A second ask while the window is open keeps what the first one saw.
             let panel_returns = self.visible || self.lock.panel_returns();
-            self.lock.prompt = Prompt::Open { panel_returns };
+            self.lock.prompt = Prompt::Open {
+                panel_returns,
+                wanted: None,
+            };
             self.pending.push(Effect::OpenUnlock);
+        }
+    }
+
+    /// `stopped` found its item locked and its toast asked for the unlock: that unlock finishes it.
+    pub(super) fn finish_after_unlock(&mut self, stopped: QueuedUse) {
+        let now = self.clock.elapsed();
+        if self.library_locked()
+            && !self.unlock_is_for_backup()
+            && let Prompt::Open { wanted, .. } = &mut self.lock.prompt
+        {
+            *wanted = Some((stopped, now));
         }
     }
 
@@ -705,7 +730,14 @@ where
     /// The library is open after an unlock (password or Hello).
     fn complete_unlock(&mut self) {
         let panel_returns = self.lock.panel_returns();
-        self.lock.prompt = Prompt::Closed;
+        let now = self.clock.elapsed();
+        let wanted = match std::mem::replace(&mut self.lock.prompt, Prompt::Closed) {
+            Prompt::Open {
+                wanted: Some((wanted, since)),
+                ..
+            } if now.saturating_sub(since) <= WANTED_FOR => Some(wanted),
+            _ => None,
+        };
         self.note_activity();
         // Entries that aged out while locked go now, not at the next maintenance round.
         self.prune_recent();
@@ -714,9 +746,25 @@ where
         // Unlocking answers the "locked" error on screen, so it replaces it.
         self.show_unparked(editor, ToastMessage::Unlocked);
         self.refresh_or_notice("unlocking");
+        let pastes = wanted.as_ref().is_some_and(QueuedUse::pastes);
+        if pastes && editor == Unparked::Back {
+            // The editor that comes back takes the front, so the paste could end up in it.
+            self.queue_toast(neutral(ToastMessage::NotPastedWindowChanged));
+        } else if let Some(wanted) = wanted {
+            // The Panel may be off screen, put away by the focus going to the unlock window.
+            self.with_outside(!self.visible, |ctl| ctl.run_queued(wanted));
+            // The use's toast took the place of what was said about the editor.
+            if matches!(editor, Unparked::Waits | Unparked::Lost) {
+                self.queue_toast(neutral(match editor {
+                    Unparked::Lost => ToastMessage::LockedEditorClosed,
+                    _ => ToastMessage::UnlockedEditorWaits,
+                }));
+            }
+        }
         // The unlock window had the foreground; the Panel that asked for it is where the user
         // goes on, so it is shown again and takes the keyboard.
-        if panel_returns {
+        // After a paste they go on in the other app, and its keys must not end up in the Panel.
+        if panel_returns && !pastes {
             let back = self.reveal_panel();
             self.pending.extend(back);
         }
@@ -849,6 +897,10 @@ where
     pub fn lock_now(&mut self) {
         if !self.lock.set {
             return;
+        }
+        // A use that waits for an unlock is not one the user still wants.
+        if let Prompt::Open { wanted, .. } = &mut self.lock.prompt {
+            *wanted = None;
         }
         // A paste still waiting for its target ends first: its restore needs the store and its
         // clipboard bookkeeping must see the item before the key goes.

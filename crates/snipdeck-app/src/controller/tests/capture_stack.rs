@@ -926,6 +926,63 @@ fn quick_capture_of_a_secret_with_no_key_to_seal_it_saves_nothing_and_says_why()
     );
 }
 
+/// One way to save a text.
+type Save = fn(&mut World, &str);
+
+#[test]
+fn every_capture_that_asks_nothing_seals_a_secret_or_saves_nothing() {
+    let token = format!("ghp_{}", "a1B2c3D4e5".repeat(4));
+    let ways: [(&str, Save); 3] = [
+        ("Main's Save from clipboard", |w, text| {
+            w.ctl.services.clipboard.copy_arrives = Some((0, text.to_owned()));
+            w.ctl.quick_capture_main();
+        }),
+        ("a drop on the Panel", |w, text| w.ctl.panel_drop_text(text)),
+        ("Save to… in Recent", |w, text| {
+            w.ctl.on_clipboard_change(&super::recent::copied(text));
+            let id = w.ctl.recent_entries()[0].id;
+            w.ctl.recent_promote(id, w.links_list);
+        }),
+    ];
+    let all = |w: &World| -> Vec<Item> {
+        let store = w.ctl.store();
+        let boards = store.boards().expect("boards");
+        let lists = boards
+            .iter()
+            .flat_map(|b| store.lists(b.id).expect("lists"));
+        lists
+            .flat_map(|l| store.items(l.id).expect("items"))
+            .collect()
+    };
+    for (way, save) in ways {
+        let mut w = super::recent::recent_world();
+        let before = all(&w);
+        save(&mut w, &token);
+        let made: Vec<_> = all(&w)
+            .into_iter()
+            .filter(|i| before.iter().all(|b| b.id != i.id))
+            .collect();
+        assert_eq!(made.len(), 1, "{way}");
+        assert!(made[0].sensitive, "{way}: sealed");
+        assert!(!made[0].title.as_str().contains("ghp_"), "{way}: no title");
+
+        // Nothing can seal it: it is not saved, and the toast says why. (Recent keeps nothing
+        // without a key, so there is nothing to save from it.)
+        let mut w = world();
+        if way.contains("Recent") {
+            continue;
+        }
+        let before = all(&w).len();
+        save(&mut w, &token);
+        assert_eq!(all(&w).len(), before, "{way}: never in the clear");
+        assert_eq!(
+            w.ctl.view().toast.expect("toast").message,
+            ToastMessage::LooksSecret,
+            "{way}"
+        );
+    }
+}
+
 /// Whether the clipboard log shows the first write's restore before the second write: a use that
 /// starts while a paste is still restoring waits for it (audit 5 M10).
 pub(super) fn restore_came_between_two_writes(w: &World) -> bool {

@@ -16,7 +16,7 @@ use super::{Controller, Library, neutral, use_ctl::in_front};
 use crate::{
     paste_create::looks_secret,
     selection::{self, Grab, PendingCapture},
-    toast::{Toast, ToastKind, ToastMessage},
+    toast::ToastMessage,
 };
 
 /// How long the Recent gate stays shut after a grab that got no answer: a Target that is slow to
@@ -185,18 +185,29 @@ where
             self.show_toast(neutral(ToastMessage::NothingToCapture));
             return false;
         }
-        if looks_secret(text).is_some() {
-            if self.ensure_key(true).is_err() {
-                self.show_toast(Toast {
-                    kind: ToastKind::Neutral,
-                    message: ToastMessage::LooksSecret,
-                });
-                return false;
-            }
-            self.save_shaped(Some(text), None, None, true);
-            return true;
-        }
-        self.save_rich(Some(text), clip.html.as_deref(), clip.rtf.as_deref());
+        let Some(sensitive) = self.sealed_as_secret(text) else {
+            return false;
+        };
+        self.save_shaped(
+            Some(text),
+            clip.html.as_deref(),
+            clip.rtf.as_deref(),
+            sensitive,
+        );
         true
+    }
+
+    /// Whether a capture of `text` is stored Sensitive because it looks like a password or a key.
+    /// `None`, with the reason on screen, when it does and the library key cannot be opened: then
+    /// it is not saved at all. Every capture that asks nothing first goes through this.
+    pub(super) fn sealed_as_secret(&mut self, text: &str) -> Option<bool> {
+        if looks_secret(text).is_none() {
+            return Some(false);
+        }
+        if self.ensure_key(true).is_err() {
+            self.show_toast(neutral(ToastMessage::LooksSecret));
+            return None;
+        }
+        Some(true)
     }
 }

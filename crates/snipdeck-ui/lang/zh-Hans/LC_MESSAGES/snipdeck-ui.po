@@ -906,6 +906,18 @@ msgstr[0] "已将 {} 种颜色复制为{}"
 msgid "Copied {}. HDR is on for this screen, so it is approximate."
 msgstr "已复制 {}。此屏幕启用了 HDR，因此数值为近似值。"
 
+msgid "Copied, without {} item that has no text"
+msgid_plural "Copied, without {} items that have no text"
+msgstr[0] "已复制，但不含 {} 个没有文本的片段"
+
+msgid "Copied, without {} item that is sensitive or has no text"
+msgid_plural "Copied, without {} items that are sensitive or have no text"
+msgstr[0] "已复制，但不含 {} 个敏感或没有文本的片段"
+
+msgid "Copied, without {} sensitive item. Copy it on its own."
+msgid_plural "Copied, without {} sensitive items. Copy them one at a time."
+msgstr[0] "已复制，但不含 {} 个敏感片段。请逐个复制敏感片段。"
+
 msgid "Copied. Nothing in {} can take text right now."
 msgstr "已复制。{} 当前无法接收文本。"
 
@@ -2864,6 +2876,15 @@ msgstr "无法使用：{}。"
 
 msgid "Nothing copied yet"
 msgstr "尚未复制任何内容"
+
+msgid "Nothing copied. Copy sensitive items one at a time."
+msgstr "未复制任何内容。请逐个复制敏感片段。"
+
+msgid "Nothing copied. These items are sensitive or have no text."
+msgstr "未复制任何内容。这些片段是敏感片段或没有文本。"
+
+msgid "Nothing copied. These items have no text."
+msgstr "未复制任何内容。这些片段没有文本。"
 
 msgid "Nothing has this label"
 msgstr "没有项目带此标签"
@@ -5108,6 +5129,9 @@ msgstr "之后要找回备份，请使用 设置 > 备份与你的数据 > 恢�
 msgid "To get your library back from a backup, choose Start a new library…, then use Settings > Backups and your data > Restore."
 msgstr "要从备份找回资料库，请选择“开始新资料库…”，然后使用 设置 > 备份与你的数据 > 恢复。"
 
+msgid "To open an item that is in the Trash, restore it first."
+msgstr "要打开回收站中的片段，请先将其还原。"
+
 msgid "To paste several items in order, open an item’s menu and choose Add to paste stack."
 msgstr "要按顺序粘贴多个片段，请打开片段的菜单并选择“添加到粘贴堆栈”。"
 
@@ -5473,6 +5497,9 @@ msgstr "半透明颜色的判断底色"
 
 msgid "What is on the clipboard"
 msgstr "剪贴板中的内容"
+
+msgid "What was deleted from Recent cannot be brought back. Nothing else was undone."
+msgstr "从“最近”中删除的内容无法恢复。其他操作也没有被撤销。"
 
 msgid "What you changed has not been saved."
 msgstr "更改尚未保存。"

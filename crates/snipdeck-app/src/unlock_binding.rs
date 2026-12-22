@@ -312,6 +312,8 @@ where
     }
 
     fn seal_after_unlock(&self) {
+        // A paste the unlock finished ends first: the Hello prompt takes the foreground.
+        self.controller.borrow_mut().drain_paste();
         seal_open_key(&self.controller);
     }
 

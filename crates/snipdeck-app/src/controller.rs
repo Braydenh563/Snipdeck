@@ -70,9 +70,9 @@ pub use settings_ctl::{ImportKind, ImportPreview, ImportProblem, ImportSource};
 pub use symbol_ctl::{IconExport, IconSave, SaveOutcome, SymbolChoice, SymbolMenuEntry};
 pub use trigger_ctl::{HintOutcome, SkipReason, TypedOutcome};
 pub use views::{
-    CalendarView, ChooseEntry, ChooseLabel, ChooseMenu, Effect, FillSubmission, FillView, OwnFocus,
-    PaletteSwatchView, PickerDetail, PickerView, SettingsAction, SideView, StackView, ToastPhase,
-    ToastView, UseResult, View,
+    CalendarView, ChooseEntry, ChooseLabel, ChooseMenu, Closing, Effect, FillSubmission, FillView,
+    OwnFocus, PaletteSwatchView, PickerDetail, PickerView, SettingsAction, SideView, StackView,
+    ToastPhase, ToastView, UseResult, View,
 };
 
 /// The board and list the Panel opens on: the list saved in the settings (`saved`, an id text)
@@ -524,6 +524,10 @@ pub struct Controller<S, C: Clipboard, K, T> {
     backup_copy_to: Option<std::path::PathBuf>,
     /// Switches the clipboard listener of the Recent inbox (see `recent_ctl.rs`).
     recent_gate: Option<snipdeck_platform::clipboard_watch::WatchGate>,
+    /// Whether the Main window is on screen, asked of the window itself.
+    main_up: Option<Box<dyn Fn() -> bool>>,
+    /// Something was deleted in Recent after the latest step of the history.
+    recent_deleted: bool,
     /// The typed-trigger service (keyboard hook), once the host hands it over.
     typing: Option<Box<dyn crate::host::TypingControl>>,
     /// The trigger list last sent to the typing service, so an unchanged list is not sent again.
@@ -811,6 +815,8 @@ where
             archive: archive_ctl::ArchiveState::default(),
             backup_copy_to: None,
             recent_gate: None,
+            main_up: None,
+            recent_deleted: false,
             typing: None,
             typing_sent: Vec::new(),
             typing_suggest: false,
@@ -1513,17 +1519,43 @@ where
         });
     }
 
-    /// The close button or Esc on an empty search. With `close_to_tray` on and a tray icon to
-    /// get it back from, the Panel hides; otherwise closing it quits the app.
+    /// How the controller sees whether the Main window is on screen.
+    pub fn set_main_up(&mut self, main_up: impl Fn() -> bool + 'static) {
+        self.main_up = Some(Box::new(main_up));
+    }
+
+    /// What closing the Panel or the Main window does, the same rule for both. `other_up`: the
+    /// other of the two is on screen. It only hides when "Keep running in the tray" is on and
+    /// there is an icon to get it back from, or when the other window goes on. Otherwise it ends
+    /// the app, but never over an open editor: that comes to the front instead.
+    fn closing(&mut self, other_up: bool) -> Closing {
+        if other_up || (self.settings.close_to_tray && self.session.tray_available) {
+            Closing::Hide
+        } else if self.raise_item_editor() || self.raise_main_editor() {
+            Closing::Stay
+        } else {
+            Closing::Quit
+        }
+    }
+
+    /// The Main window's close button. A window that hides keeps the Panel as it is.
+    pub fn close_main(&mut self) -> Closing {
+        self.closing(self.visible)
+    }
+
+    /// The close button or Esc on an empty search (see `closing`).
     pub fn close(&mut self) -> Vec<Effect> {
         if self.dock_live() {
             // A docked Panel that tucks is never in the way: closing it tucks it.
             return self.dock_tuck();
         }
-        if self.settings.close_to_tray && self.session.tray_available {
-            self.hide_with_hint()
-        } else {
-            vec![Effect::Quit]
+        let main_up = self.main_up.as_ref().is_some_and(|up| up());
+        match self.closing(main_up) {
+            // The hint is about the tray, so it is not for a Panel that Main brings back.
+            Closing::Hide if main_up => self.hide(),
+            Closing::Hide => self.hide_with_hint(),
+            Closing::Stay => Vec::new(),
+            Closing::Quit => vec![Effect::Quit],
         }
     }
 

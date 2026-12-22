@@ -618,11 +618,11 @@ fn needing_a_locked_item_opens_the_prompt_and_the_right_password_unlocks() {
     assert!(!r.ctl.library_locked());
     assert!(!r.ctl.unlock_prompt_open());
     assert_eq!(r.secret().as_deref(), Some(SECRET));
-    // The refusal of the wrong tries is guarded; the success message takes over when the guard ends.
+    // The refusal of the wrong tries is guarded; the copy that asked for the unlock takes over when the guard ends.
     let error = r.ctl.view().toast.expect("the refusal").seq;
     r.ctl.toast_tick(error);
     r.ctl.toast_tick(error);
-    assert_eq!(r.toast(), Some(ToastMessage::Unlocked));
+    assert_eq!(r.toast(), Some(ToastMessage::Copied));
 }
 
 #[test]
