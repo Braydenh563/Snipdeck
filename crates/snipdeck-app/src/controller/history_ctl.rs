@@ -439,6 +439,9 @@ fn put_back(b: &mut Batch<'_>, after: &Snap, plain: &mut bool) -> snipdeck_store
     let live: std::collections::BTreeSet<_> = b.tags()?.into_iter().map(|t| t.id).collect();
     item.tags.retain(|t| live.contains(t));
     item.preview = preview_after(b, after)?;
+    // An edit that moved the item has a place change of its own. Else the item stays in the list it
+    // is in now: a later move may be forgotten, and undoing a pin is no move.
+    item.list_id = b.item(item.id)?.list_id;
     // The files the edit left without an owner were deleted with it: put back first.
     if after.formats.is_some() {
         let text = after.text.as_ref().map(|t| t.as_bytes().to_vec());
@@ -538,21 +541,19 @@ fn make_tag(b: &mut Batch<'_>, tag: &Tag, items: &[ItemId]) -> snipdeck_store::R
 }
 
 /// Whether a store error will repeat however often the step is tried again (the thing it names is
-/// gone), as opposed to a busy or full disk that may clear, or a content file that may be back in a
-/// moment (a synced folder, an unplugged drive).
+/// gone), as opposed to a busy or full disk that may clear.
 fn permanent(error: &snipdeck_store::Error) -> bool {
     use snipdeck_store::Error as E;
     matches!(
         error,
-        E::NotFound { entity, .. } if *entity != "blob"
-    ) || matches!(
-        error,
-        E::AlreadyExists { .. }
+        E::NotFound { .. }
+            | E::AlreadyExists { .. }
             | E::TagExists(_)
             | E::TagParent
             | E::GroupParent
             | E::Invalid(_)
             | E::Core(_)
+            | E::BlobCorrupt { .. }
             // The store will refuse the same board every time (M4): the step can never be undone.
             | E::HomeBoard
             | E::LastBoard
@@ -1019,16 +1020,6 @@ mod tests {
         assert!(permanent(&E::HomeBoard));
         assert!(permanent(&E::LastBoard));
         assert!(!permanent(&E::Corrupt("busy".to_owned())));
-        let missing = |entity| E::NotFound {
-            entity,
-            id: String::new(),
-        };
-        assert!(permanent(&missing("item")));
-        assert!(!permanent(&missing("blob")), "the file may come back");
-        assert!(!permanent(&E::BlobCorrupt {
-            blob: String::new(),
-            reason: "0 of 9 bytes".to_owned(),
-        }));
     }
 
     #[test]

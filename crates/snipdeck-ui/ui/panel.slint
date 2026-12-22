@@ -2959,7 +2959,7 @@ export component PanelWindow inherits Window {
                                     Rectangle {
                                         visible: row-drop.has-drag;
                                         x: root.cols > 1 ? (lands-after ? parent.width - 1px : -1px) : 0px;
-                                        y: root.cols > 1 ? 0px : lands-after ? card.y + card.height - 1px : 0px;
+                                        y: root.cols > 1 ? 0px : lands-after ? (item.is-header ? parent.height - 1px : card.y + card.height - 1px) : 0px;
                                         width: root.cols > 1 ? 2px : parent.width;
                                         height: root.cols > 1 ? parent.height : 2px;
                                         background: Theme.accent;

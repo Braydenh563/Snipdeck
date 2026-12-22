@@ -837,3 +837,30 @@ fn cards_dropped_on_the_header_they_are_first_under_make_no_step() {
         assert_eq!(w.ctl.history.undo_len(), steps, "{marks:?}");
     }
 }
+
+#[test]
+fn an_older_drag_s_undo_never_splits_the_group_a_card_joined_in_place() {
+    let mut w = open_replies();
+    // One, Two, Three and the group with Greeting alone.
+    w.ctl.main_select(3, SelectMode::Replace);
+    w.ctl.main_group_marked(3);
+    w.ctl.main_group_rename_ended();
+    w.ctl.main_clear_selection();
+    w.ctl.main_drop_on_list(2, 1);
+    // Two is right above the header already: it joins without moving.
+    w.ctl.main_drop_row_below(1, 2);
+    let joined = shape(&mut w);
+    let want = [
+        row("One", false),
+        header("Group"),
+        row("Two", true),
+        row("Greeting", true),
+    ];
+    assert_eq!(joined, want);
+    w.ctl.main_undo();
+    assert_eq!(shape(&mut w), joined, "the drag's Undo is withdrawn");
+    w.ctl.undo();
+    w.ctl.undo();
+    let all: Vec<_> = titles(&mut w);
+    assert_eq!(all, ["One", "Two", "Three", "Group", "Greeting"]);
+}

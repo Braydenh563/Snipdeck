@@ -902,6 +902,23 @@ impl Step {
         !self.changes.is_empty() && !self.needs().into_iter().any(gone)
     }
 
+    /// Takes `items` out of what the step did to tags. `false` when that leaves nothing of it: a
+    /// deleted tag comes back for the other items, a link of only these does not.
+    fn leave_tags_of(&mut self, items: &[ItemId]) -> bool {
+        self.changes.retain_mut(|change| match change {
+            Change::DropTag { items: on, .. } | Change::MakeTag { items: on, .. } => {
+                on.retain(|i| !items.contains(i));
+                true
+            }
+            Change::LinkTag { items: on, .. } | Change::UnlinkTag { items: on, .. } => {
+                on.retain(|i| !items.contains(i));
+                !on.is_empty()
+            }
+            _ => true,
+        });
+        !self.changes.is_empty()
+    }
+
     /// Whether undoing this step can make the ungrouped group `id` again. It must be in the
     /// membership chain an item ends up with (the first recorded for it, as Undo runs backwards),
     /// either innermost or above a group that was already gone: one in `children` was still
@@ -1264,9 +1281,11 @@ impl History {
         };
         let named = barrier.items();
         let keep = |s: &mut Step| {
-            !s.overlaps(&barrier)
-                || (s.forget_gone(&mut |t| matches!(t, Trashable::Item(id) if named.contains(&id)))
-                    && !s.overlaps(&barrier))
+            s.leave_tags_of(&named)
+                && (!s.overlaps(&barrier)
+                    || s.forget_gone(
+                        &mut |t| matches!(t, Trashable::Item(id) if named.contains(&id)),
+                    ) && !s.overlaps(&barrier))
         };
         let lost = self
             .undo

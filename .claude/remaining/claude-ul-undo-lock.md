@@ -56,3 +56,9 @@ The P2 session takes M9 and M12, with small changes in history_ctl.rs.
 - Low, old (review of 4db62078): a failed read taken for "gone" at history_ctl.rs `undo_targets` filter,
   `group_exists` and the `lists()` read in the Undo of an import; a group header dragged onto a sidebar
   list, tag or the Trash does nothing and says nothing.
+
+## Rows shared out by the hub (14:27 UTC), in this order, on top of `claude/hub3-train-2`
+- 25 and 18 with 59 (one sha), then 74, 75, 76, 44, then 47 and 52. Not mine any more: 79, 48, 60, 58, 77.
+- The first draft of all rows is the local branch `ul-batch-2` (never compiled, not pushed).
+- Audit 7 B second pass: U1 to U4 covered in `undo_forgotten.rs`. U5 is a known limit.
+- `permanent()` keeps today's behaviour (hub): a step whose content file is missing is dropped.

@@ -1093,7 +1093,12 @@ where
                     };
                     let group = member(b, now)?;
                     changes.push(Change::Regroup { item: *id, group });
+                    let from = b.seat(*id)?;
                     b.set_item_group(*id, want)?;
+                    // Names the list, also for a card that only changes groups: an older step that
+                    // seats rows in it cannot be undone under this one.
+                    let to = b.seat(*id)?;
+                    changes.push(Change::Place { id: *id, from, to });
                     let group = member(b, want)?;
                     changes.push(Change::Regroup { item: *id, group });
                 }
