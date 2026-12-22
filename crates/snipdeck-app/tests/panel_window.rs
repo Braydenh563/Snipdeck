@@ -35,7 +35,7 @@ use snipdeck_platform::{
     testing::{FakeClipboard, FakeKeyboard, FakeTiming},
     tray::TrayEvent,
 };
-use snipdeck_store::{ItemRepo, Store};
+use snipdeck_store::{BoardRepo, ItemRepo, ListRepo, Store, TrashRepo};
 use snipdeck_ui::PanelWindow;
 
 #[path = "support/mod.rs"]
@@ -3302,7 +3302,6 @@ fn the_list_keeps_its_scroll_offset_after_a_save_and_after_a_move() {
 const AUDIT_LISTS: [&str; 3] = ["Getting started", "Snippets", "Customer replies"];
 
 fn audit_rig() -> Rig {
-    use snipdeck_store::{BoardRepo, ListRepo};
     let mut store = demo::store(now()).expect("demo store");
     let board = store.boards().expect("boards").remove(0);
     for (mut list, name) in store
@@ -4322,5 +4321,119 @@ fn focus_walk_the_strip_buttons_clicked_from_another_program_take_no_foreground(
             }
         }
         assert_eq!(took, [""; 0], "took the foreground");
+    });
+}
+
+/// Lays the rows out, as painting would: rows that were made anew replace the old ones now.
+fn frame(r: &Rig) {
+    slint::platform::update_timers_and_animations();
+    i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(900));
+    slint::platform::update_timers_and_animations();
+    let _ = ElementQuery::from_root(&r.ui)
+        .match_descendants()
+        .find_all();
+    slint::platform::update_timers_and_animations();
+}
+
+/// One key as the Panel gets it from winit: the hook first (`keep_panel_keyboard` in `main.rs`), then Slint unless
+/// the hook swallowed it.
+fn hooked(r: &Rig, named: slint::winit_030::winit::keyboard::Key, text: &str) {
+    let goes_on = snipdeck_app::repaint::keep_for_pressed(r.window(), &named, || {
+        if !r.ui.invoke_resume_rename() {
+            r.ui.invoke_focus_search();
+        }
+    });
+    if matches!(goes_on, slint::winit_030::EventResult::Propagate) {
+        let text: slint::SharedString = text.into();
+        r.window()
+            .dispatch_event(slint::platform::WindowEvent::KeyPressed { text: text.clone() });
+        r.window()
+            .dispatch_event(slint::platform::WindowEvent::KeyReleased { text });
+    }
+    frame(r);
+}
+
+/// What the header's name field holds, while it is on screen.
+fn rename_text(r: &Rig) -> Option<String> {
+    ElementHandle::find_by_accessible_label(&r.ui, "Group name")
+        .next()
+        .and_then(|e| e.accessible_value())
+        .map(|v| v.to_string())
+}
+
+/// Re-review of P9b: a rename field wheeled out of view is still where the keys go, in the Panel too.
+#[test]
+fn focus_walk_delete_in_a_rename_scrolled_out_of_view_stays_in_the_field() {
+    on_ui_thread(|| {
+        use slint::winit_030::winit::keyboard::{Key as Winit, NamedKey};
+        for (delta, redraw) in [(-200.0, false), (-4000.0, false), (-200.0, true)] {
+            let mut store = demo::store(now()).expect("demo store");
+            let board = store.boards().expect("boards")[0].id;
+            let list = store.lists(board).expect("lists")[0].id;
+            for n in 0..40 {
+                let mut item = snipdeck_core::Item::new(
+                    list,
+                    format!("Filler {n:02}"),
+                    snipdeck_core::ItemKind::Text,
+                    now(),
+                );
+                item.preview = "filler".into();
+                let content = snipdeck_core::Content::Inline(
+                    snipdeck_core::Inline::new(b"filler".to_vec()).expect("inline"),
+                );
+                let formats =
+                    snipdeck_core::Formats::new(vec![snipdeck_core::Format::Text(content)])
+                        .expect("formats");
+                store
+                    .insert_item(&item, &formats, snipdeck_core::Placement::Last)
+                    .expect("insert");
+            }
+            let r = rig_on(store, true, Vec::new());
+            frame(&r);
+            group_first_two(&r);
+            frame(&r);
+            for c in ["a", "b"] {
+                hooked(&r, Winit::Character(c.into()), c);
+            }
+            assert_eq!(rename_text(&r).as_deref(), Some("ab"), "control: typed");
+            let items = r.ctl.borrow().store().all_items().expect("items").len();
+            let wheel = |delta_y: f32| {
+                r.window()
+                    .dispatch_event(slint::platform::WindowEvent::PointerScrolled {
+                        position: slint::LogicalPosition::new(160.0, 250.0),
+                        delta_x: 0.0,
+                        delta_y,
+                    });
+                frame(&r);
+            };
+            wheel(delta);
+            assert_ne!(
+                rename_text(&r).as_deref(),
+                Some("ab"),
+                "control: {delta} takes the field out of view"
+            );
+            if redraw {
+                settle(&r);
+                frame(&r);
+            }
+            for _ in 0..2 {
+                hooked(&r, Winit::Named(NamedKey::Delete), &key(Key::Delete));
+            }
+            let left = r.ctl.borrow().store().all_items().expect("items").len();
+            let trashed = r.ctl.borrow().store().trashed().expect("trash").len();
+            assert_eq!((trashed, left), (0, items), "{delta}: nothing was deleted");
+            assert_eq!(
+                rename_text(&r).as_deref(),
+                Some("ab"),
+                "{delta}: the edit is kept"
+            );
+            wheel(delta);
+            hooked(&r, Winit::Character("c".into()), "c");
+            assert_eq!(
+                rename_text(&r).as_deref(),
+                Some("abc"),
+                "{delta}: the first letter"
+            );
+        }
     });
 }

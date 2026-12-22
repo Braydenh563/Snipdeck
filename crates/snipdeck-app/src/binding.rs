@@ -908,7 +908,7 @@ where
         // a redraw must never take it from the app the user is typing in.
         snipdeck_ui::layout::keep_keyboard_soon(&window, |panel: &ui::PanelWindow| {
             if snipdeck_ui::layout::has_keyboard(panel.window()) {
-                panel.invoke_focus_search();
+                panel.invoke_take_keyboard_back();
             }
         });
         // The eyedropper's result first: its toast is part of the view built below, so it shows

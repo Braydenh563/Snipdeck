@@ -241,6 +241,9 @@ export component PanelWindow inherits Window {
     // The row whose group header is being renamed (-1: none). Only that header clears it, so a rename that hands
     // over to another header keeps the keys with the new one.
     property <int> header-renaming-row: -1;
+    // What has been typed there, and the name the group had: a header built again takes both up (`resume-rename`).
+    property <string> rename-draft;
+    property <string> rename-of;
     // Ctrl+G, or the item menu: group the marked rows (else row `i`). A header: fold or unfold (`group-toggled`), set
     // folded or unfolded (`group-collapsed-set`), rename (`group-renamed`).
     callback group-requested(int);
@@ -682,6 +685,29 @@ export component PanelWindow inherits Window {
     }
     public function focus-search() {
         root.focus-typing();
+    }
+    // A name is being typed in a header: the row is still that group's and the list shows.
+    pure function rename-pending() -> bool {
+        return root.header-renaming-row >= 0 && root.header-renaming-row < root.rows.length && !root.list-hidden && !root.viewer.open
+            && root.rows[root.header-renaming-row].is-header && root.rows[root.header-renaming-row].title == root.rename-of;
+    }
+    // As the Main window's: a key while the list has dropped the header being renamed brings the list back to that row,
+    // whose header then takes the keyboard with what had been typed. False when no name is being typed.
+    public function resume-rename() -> bool {
+        if (!root.rename-pending()) {
+            return false;
+        }
+        rest.focus();
+        root.follow-sel = root.sel == root.header-renaming-row;
+        let centred = root.header-renaming-row * root.avg-row-h - (list.height - root.avg-row-h) / 2;
+        list.content-y = min(0px, max(list.height - list.content-height, -centred));
+        return true;
+    }
+    // The redraw's net: a dropped header waits for the next key (`resume-rename`), anything else gets the typing place.
+    public function take-keyboard-back() {
+        if (!root.rename-pending()) {
+            root.focus-typing();
+        }
     }
     // A tooltip on screen goes when the Panel hides: its 2 Hz liveness timer would otherwise run on in the hidden window.
     public function dismiss-tip() {
@@ -2786,6 +2812,9 @@ export component PanelWindow inherits Window {
                                                 selected: i == root.sel;
                                                 rename-request: root.rename-row == i ? root.rename-seq : 0;
                                                 toggled => { root.point(i); root.group-toggled(i); }
+                                                resume: i == root.header-renaming-row && item.title == root.rename-of;
+                                                draft: root.rename-draft;
+                                                drafted(text) => { root.rename-draft = text; root.rename-of = item.title; }
                                                 rename-started => {
                                                     root.header-renaming-row = i;
                                                     root.keyboard-requested();

@@ -1329,7 +1329,12 @@ fn keep_panel_keyboard(
 ) -> bool {
     panel.upgrade().is_some_and(|panel| {
         matches!(
-            snipdeck_app::repaint::keep_for_key(window, event, || panel.invoke_focus_search()),
+            snipdeck_app::repaint::keep_for_key(window, event, || {
+                // A name being typed goes on first; anything else gets the usual place.
+                if !panel.invoke_resume_rename() {
+                    panel.invoke_focus_search();
+                }
+            }),
             slint::winit_030::EventResult::PreventDefault
         )
     })

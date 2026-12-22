@@ -18,7 +18,8 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 [Known limits](README.md#known-limits).
 
 ### Fixed
-- **A key aimed at a control that is gone does nothing else.** Delete, Backspace, Enter or Space pressed just after the focused control went away only gives the keyboard back. A field that is merely scrolled out of view is left alone. Unverified on Windows.
+- **A key aimed at a control that is gone does nothing else.** Delete, Backspace, Enter or Space pressed just after the focused control went away only gives the keyboard back. A field that was scrolled out of view is scrolled back before the key reaches it.
+  A group name being typed comes back with what was typed, although the list had dropped its row; a held Enter after it does not fold the group. Unverified on Windows.
 - **One empty list per press.** Holding Delete in Manage lists no longer deletes empty lists one after another.
 - **The Panel's strip buttons take nothing from other programs.** Clicking Select items, Done, Move to Trash or Clear selection while you type elsewhere no longer brings the Panel to the foreground. Unverified on Windows.
 - **A merging import accepts a board colour or icon from a newer version** and uses the default instead of refusing the file.

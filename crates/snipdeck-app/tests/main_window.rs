@@ -3201,3 +3201,236 @@ fn the_menu_of_several_marked_cards_copies_them_and_a_grey_entry_does_nothing() 
         assert_eq!(r.ui.get_toast_text(), "Copied");
     });
 }
+
+/// One key as the Main window gets it from winit: the hook first (`main_binding::watch_place`), then Slint unless
+/// the hook swallowed it.
+fn hooked(r: &Rig, named: slint::winit_030::winit::keyboard::Key, text: &str, repeat: bool) {
+    let goes_on = snipdeck_app::repaint::keep_for_pressed(r.window(), &named, || {
+        if !r.ui.invoke_resume_rename() {
+            r.ui.invoke_take_keyboard_back();
+        }
+    });
+    if matches!(goes_on, slint::winit_030::EventResult::Propagate) {
+        let text: slint::SharedString = text.into();
+        r.window().dispatch_event(if repeat {
+            slint::platform::WindowEvent::KeyPressRepeated { text: text.clone() }
+        } else {
+            slint::platform::WindowEvent::KeyPressed { text: text.clone() }
+        });
+        r.window()
+            .dispatch_event(slint::platform::WindowEvent::KeyReleased { text });
+    }
+    frame(r);
+}
+
+/// A list of forty more items with a group, its header at row `at`, whose name is being typed (F2 on the header).
+fn renaming_a_header_in_a_long_list(at: i32) -> Rig {
+    let mut store = demo::store(now()).expect("demo store");
+    let list = store.boards().expect("boards")[0].id;
+    let list = store.lists(list).expect("lists")[0].id;
+    for n in 0..40 {
+        let mut item = snipdeck_core::Item::new(
+            list,
+            format!("Filler {n:02}"),
+            snipdeck_core::ItemKind::Text,
+            now(),
+        );
+        item.preview = "filler".into();
+        let content = snipdeck_core::Content::Inline(
+            snipdeck_core::Inline::new(b"filler".to_vec()).expect("inline"),
+        );
+        let formats = snipdeck_core::Formats::new(vec![snipdeck_core::Format::Text(content)])
+            .expect("formats");
+        store
+            .insert_item(&item, &formats, snipdeck_core::Placement::Last)
+            .expect("insert");
+    }
+    let r = rig_with(controller_on(store));
+    r.open_list(0);
+    r.settle();
+    r.pick_row(at);
+    r.ui.invoke_select_requested(at + 1, SelectMode::Toggle);
+    r.ctl
+        .borrow_mut()
+        .main_group_marked(usize::try_from(at).unwrap());
+    r.ctl.borrow_mut().main_group_rename_ended();
+    r.settle();
+    assert!(
+        r.ui.get_rows()
+            .row_data(usize::try_from(at).unwrap())
+            .unwrap()
+            .is_header,
+        "the header"
+    );
+    r.pick_row(at);
+    r.ui.invoke_select_requested(at, SelectMode::Toggle);
+    r.settle();
+    r.ui.invoke_focus_items();
+    frame(&r);
+    use slint::winit_030::winit::keyboard::{Key as Winit, NamedKey};
+    hooked(&r, Winit::Named(NamedKey::F2), &key(Key::F2), false);
+    assert_eq!(
+        rename_text(&r).as_deref(),
+        Some(HEADER),
+        "control: renaming"
+    );
+    for c in ["a", "b"] {
+        hooked(&r, Winit::Character(c.into()), c, false);
+    }
+    assert_eq!(rename_text(&r).as_deref(), Some("ab"), "control: typed");
+    r
+}
+
+/// The name a new group is given.
+const HEADER: &str = "Group";
+
+/// What the header's name field holds, while it is on screen.
+fn rename_text(r: &Rig) -> Option<String> {
+    ElementHandle::find_by_accessible_label(&r.ui, "Group name")
+        .next()
+        .and_then(|e| e.accessible_value())
+        .map(|v| v.to_string())
+}
+
+fn wheel(r: &Rig, delta_y: f32) {
+    r.window()
+        .dispatch_event(slint::platform::WindowEvent::PointerScrolled {
+            position: slint::LogicalPosition::new(600.0, 400.0),
+            delta_x: 0.0,
+            delta_y,
+        });
+    frame(r);
+}
+
+/// Re-review of P9b: a rename field wheeled out of view is still where the keys go.
+#[test]
+fn focus_walk_delete_in_a_rename_scrolled_out_of_view_stays_in_the_field() {
+    on_ui_thread(|| {
+        use slint::winit_030::winit::keyboard::{Key as Winit, NamedKey};
+        // With a redraw in between (a message that ends, say), its net must not hand the keyboard to the list.
+        // The last one is a header far down the list, wheeled out below the view.
+        for (at, delta, redraw) in [
+            (0, -200.0, false),
+            (0, -4000.0, false),
+            (0, -200.0, true),
+            (30, 4000.0, false),
+        ] {
+            let r = renaming_a_header_in_a_long_list(at);
+            let items = r.ctl.borrow().store().all_items().expect("items").len();
+            wheel(&r, delta);
+            assert_ne!(
+                rename_text(&r).as_deref(),
+                Some("ab"),
+                "control: {delta} takes the field out of view"
+            );
+            if redraw {
+                r.settle();
+                frame(&r);
+            }
+            for _ in 0..2 {
+                hooked(&r, Winit::Named(NamedKey::Delete), &key(Key::Delete), false);
+            }
+            let left = r.ctl.borrow().store().all_items().expect("items").len();
+            assert_eq!(
+                (r.trashed(), left),
+                (0, items),
+                "{delta}: nothing was deleted"
+            );
+            assert_eq!(
+                rename_text(&r).as_deref(),
+                Some("ab"),
+                "{delta}: the edit is kept"
+            );
+            wheel(&r, delta);
+            hooked(&r, Winit::Character("c".into()), "c", false);
+            assert_eq!(
+                rename_text(&r).as_deref(),
+                Some("abc"),
+                "{delta}: the first letter"
+            );
+        }
+    });
+}
+
+/// Re-review of P9b: Enter held past the end of a rename does not go on to fold the group.
+#[test]
+fn focus_walk_a_held_enter_after_a_rename_does_not_fold_the_group() {
+    on_ui_thread(|| {
+        use slint::winit_030::winit::keyboard::{Key as Winit, NamedKey};
+        let r = renaming_a_header_in_a_long_list(0);
+        let rows = r.ui.get_rows().row_count();
+        hooked(&r, Winit::Named(NamedKey::Enter), &key(Key::Return), false);
+        assert_eq!(
+            r.ui.get_rows().row_data(0).unwrap().title,
+            "ab",
+            "control: named"
+        );
+        r.ui.invoke_focus_items();
+        r.ui.set_cursor(0);
+        frame(&r);
+        for _ in 0..3 {
+            hooked(&r, Winit::Named(NamedKey::Enter), &key(Key::Return), true);
+        }
+        assert_eq!(r.ui.get_rows().row_count(), rows, "the group is still open");
+    });
+}
+
+/// Blind round 7, P1 (seen twice): a message that ends while "Delete for good?" is open leaves the keyboard in the
+/// question.
+#[test]
+#[ignore = "reproduced, not fixed: see .claude/remaining/claude-p9b-focus.md"]
+fn focus_walk_a_message_that_ends_under_delete_for_good_leaves_the_keyboard_there() {
+    on_ui_thread(|| {
+        // The keyboard on the list when the question opens, or on the message's button just before (F6).
+        for from_the_message in [false, true] {
+            let r = rig();
+            r.ui.invoke_select_requested(0, SelectMode::Replace);
+            r.ui.invoke_select_requested(3, SelectMode::Extend);
+            r.ui.invoke_item_action(ItemAction::Delete, 0);
+            r.open(MainSection::Trash);
+            r.ui.invoke_focus_items();
+            frame(&r);
+            press(r.window(), &key(Key::DownArrow));
+            press(r.window(), &key(Key::Menu));
+            frame(&r);
+            press(r.window(), &key(Key::Return));
+            frame(&r);
+            assert!(
+                !r.ui.get_toast_text().is_empty(),
+                "control: a message is up"
+            );
+            press(r.window(), &key(Key::DownArrow));
+            if from_the_message {
+                press(r.window(), &key(Key::F6));
+                frame(&r);
+                r.ui.invoke_command_requested(Command::DeleteForever.id());
+            } else {
+                press(r.window(), &key(Key::Delete));
+            }
+            frame(&r);
+            assert!(r.ui.get_confirm_open(), "control: the question");
+            assert_eq!(
+                focus_label(r.window()).as_deref(),
+                Some("Cancel"),
+                "control, from the message: {from_the_message}"
+            );
+            for _ in 0..200 {
+                i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(100));
+                slint::platform::update_timers_and_animations();
+            }
+            frame(&r);
+            assert_eq!(r.ui.get_toast_text(), "", "control: the message ended");
+            assert_eq!(
+                focus_label(r.window()).as_deref(),
+                Some("Cancel"),
+                "from the message: {from_the_message}"
+            );
+            for _ in 0..3 {
+                press(r.window(), &key(Key::Tab));
+                assert!(r.ui.get_confirm_open(), "Tab stays in the question");
+            }
+            press(r.window(), &key(Key::Escape));
+            assert!(!r.ui.get_confirm_open(), "Escape closes it");
+        }
+    });
+}

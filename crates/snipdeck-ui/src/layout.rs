@@ -28,8 +28,55 @@ pub fn keep_keyboard(window: &slint::Window, give_back: impl FnOnce()) -> bool {
     let lost = !held.is_some_and(|item| item.is_visible() || scrolled_away(&item));
     if lost {
         give_back();
+        // What takes the keyboard may be built only now (a row the list had dropped), and the key comes next.
+        inner.ensure_tree_instantiated();
     }
     lost
+}
+
+/// Ahead of a key: a focus item that a scroll has out of view is scrolled back into it. Slint takes the focus from an
+/// item it cannot see and the key goes to nothing, which ends a half-typed name and leaves the next key to the list.
+pub fn reveal_focus(window: &slint::Window) {
+    use i_slint_core::{item_tree::ParentItemTraversalMode, items::Flickable};
+    let inner = WindowInner::from_pub(window);
+    inner.ensure_tree_instantiated();
+    let Some(item) = inner.focus_item.borrow().upgrade() else {
+        return;
+    };
+    if item.is_visible() || !scrolled_away(&item) {
+        return;
+    }
+    let mut cur = item.parent_item(ParentItemTraversalMode::StopAtPopups);
+    while let Some(i) = cur {
+        if let Some(scroll) = i.downcast::<Flickable>() {
+            let (at, size) = (
+                item.map_to_window(item.geometry().origin),
+                item.geometry().size,
+            );
+            let (view_at, view) = (i.map_to_window(i.geometry().origin), i.geometry().size);
+            let dx = least_move(at.x, size.width, view_at.x, view.width);
+            let dy = least_move(at.y, size.height, view_at.y, view.height);
+            let scroll = scroll.as_pin_ref();
+            let (x, y) = (
+                Flickable::FIELD_OFFSETS.content_x(),
+                Flickable::FIELD_OFFSETS.content_y(),
+            );
+            for (content, by) in [(x, dx), (y, dy)] {
+                if by.abs() > 0.0 {
+                    let content = content.apply_pin(scroll);
+                    let mut to = content.get();
+                    to.0 += by;
+                    content.set(to);
+                }
+            }
+        }
+        cur = i.parent_item(ParentItemTraversalMode::StopAtPopups);
+    }
+}
+
+/// How far a span has to move to lie inside the view's, along one axis; its start wins when it is the longer one.
+fn least_move(at: f32, len: f32, view_at: f32, view_len: f32) -> f32 {
+    (view_at + view_len - at - len).min(0.0).max(view_at - at)
 }
 
 /// Out of view only because of a scroll: inside a `Flickable`, and not hidden (`visible: false`) or collapsed.

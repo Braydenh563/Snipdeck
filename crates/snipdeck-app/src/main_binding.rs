@@ -1698,7 +1698,10 @@ fn watch_place<S, C, K, T>(
             if let Some(window) = weak.upgrade()
                 && matches!(
                     crate::repaint::keep_for_key(slint_window, event, || {
-                        window.invoke_take_keyboard_back();
+                        // A name being typed goes on first; anything else gets the usual place.
+                        if !window.invoke_resume_rename() {
+                            window.invoke_take_keyboard_back();
+                        }
                     }),
                     EventResult::PreventDefault
                 )
