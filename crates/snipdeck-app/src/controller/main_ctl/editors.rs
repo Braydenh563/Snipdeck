@@ -83,6 +83,7 @@ where
                 delete_hint: None,
                 name_error: None,
                 restored: false,
+                raise: 0,
             },
         );
     }
@@ -122,6 +123,17 @@ where
         self.editor.is_some()
     }
 
+    /// Brings an open list or board editor to the front. True when there was one.
+    pub(in super::super) fn raise_main_editor(&mut self) -> bool {
+        match self.editor.as_mut() {
+            Some(slot) => {
+                slot.view.raise += 1;
+                true
+            }
+            None => false,
+        }
+    }
+
     pub(super) fn open_list_editor(&mut self, list: &snipdeck_core::List) {
         let view = EditorView {
             seq: 0,
@@ -141,6 +153,7 @@ where
             delete_hint: None,
             name_error: None,
             restored: false,
+            raise: 0,
         };
         self.open_editor(EditorTarget::List(list.id), view);
     }
@@ -179,6 +192,7 @@ where
             },
             name_error: None,
             restored: false,
+            raise: 0,
         };
         self.open_editor(EditorTarget::Board(id), view);
     }
@@ -210,6 +224,7 @@ where
                 delete_hint: None,
                 name_error: None,
                 restored: false,
+                raise: 0,
             },
         );
     }

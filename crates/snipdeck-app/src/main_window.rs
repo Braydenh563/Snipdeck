@@ -413,6 +413,8 @@ pub struct EditorView {
     pub name_error: Option<NameError>,
     /// Fields the owner typed before the window closed came back.
     pub restored: bool,
+    /// Grows each time the open editor has to come to the front.
+    pub raise: u64,
 }
 
 /// The Main window's state.
