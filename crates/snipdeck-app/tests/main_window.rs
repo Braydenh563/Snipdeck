@@ -2506,25 +2506,39 @@ fn the_highlighted_row_is_the_one_details_shows_and_delete_takes() {
     });
 }
 
+/// The first list with four items or more.
+fn rig_in_list() -> Rig {
+    let r = rig();
+    for list in 0..i32::try_from(r.list_names().len()).unwrap() {
+        r.open_list(list);
+        r.settle();
+        if r.titles().len() >= 4 {
+            return r;
+        }
+    }
+    panic!("no list with four items");
+}
+
+/// A group in the middle of that list: rows 1 and 2 in it, its header at row 1.
+fn rig_grouped() -> Rig {
+    let r = rig_in_list();
+    r.pick_row(1);
+    r.ui.invoke_select_requested(2, SelectMode::Toggle);
+    r.ctl.borrow_mut().main_group_marked(1);
+    // The new group asks for its name: keep the one it has.
+    r.ctl.borrow_mut().main_group_rename_ended();
+    r.settle();
+    assert!(r.ui.get_rows().row_data(1).unwrap().is_header, "the header");
+    r
+}
+
 /// The same after a drag, and after Ctrl+click takes the highlight off the row the cursor is on.
 #[test]
 fn a_drag_or_a_toggle_leaves_the_highlight_and_delete_on_one_row() {
     on_ui_thread(|| {
         let mut bad = Vec::new();
-        // The first list with four items or more.
-        let in_list = || {
-            let r = rig();
-            for list in 0..i32::try_from(r.list_names().len()).unwrap() {
-                r.open_list(list);
-                r.settle();
-                if r.titles().len() >= 4 {
-                    return r;
-                }
-            }
-            panic!("no list with four items");
-        };
         for (name, onto_list) in [("within the list", false), ("onto a list", true)] {
-            let r = in_list();
+            let r = rig_in_list();
             r.pick_row(0);
             let titles = r.titles();
             let target = if onto_list {
@@ -2540,7 +2554,7 @@ fn a_drag_or_a_toggle_leaves_the_highlight_and_delete_on_one_row() {
             drag_between(&r, &element_titled(&r.ui, &titles[2]), &target);
             bad.extend(r.split(&format!("drag {name}")));
         }
-        let r = in_list();
+        let r = rig_in_list();
         r.pick_row(0);
         r.ui.set_cursor(1);
         r.ui.invoke_select_requested(1, SelectMode::Toggle);
@@ -2548,7 +2562,7 @@ fn a_drag_or_a_toggle_leaves_the_highlight_and_delete_on_one_row() {
         bad.extend(r.split("Ctrl+click twice on a second row"));
 
         // A group above the highlighted row is folded.
-        let r = in_list();
+        let r = rig_in_list();
         r.pick_row(0);
         r.ui.invoke_select_requested(1, SelectMode::Toggle);
         r.ctl.borrow_mut().main_group_marked(1);
@@ -2566,20 +2580,16 @@ fn a_drag_or_a_toggle_leaves_the_highlight_and_delete_on_one_row() {
             "folding a group above leaves the highlight"
         );
         bad.extend(r.split("a group folded above the row"));
+        assert!(bad.is_empty(), "{bad:#?}");
+    });
+}
 
-        // A group in the middle of the list: rows 1 and 2 in it, its header at row 1.
-        let grouped = || {
-            let r = in_list();
-            r.pick_row(1);
-            r.ui.invoke_select_requested(2, SelectMode::Toggle);
-            r.ctl.borrow_mut().main_group_marked(1);
-            // The new group asks for its name: keep the one it has.
-            r.ctl.borrow_mut().main_group_rename_ended();
-            r.settle();
-            assert!(r.ui.get_rows().row_data(1).unwrap().is_header, "the header");
-            r
-        };
-        let r = grouped();
+/// The same with a group header in the list: keyboard, mouse and a delete from the Panel.
+#[test]
+fn a_group_header_never_splits_the_highlight_from_delete() {
+    on_ui_thread(|| {
+        let mut bad = Vec::new();
+        let r = rig_grouped();
         r.pick_row(0);
         r.ui.invoke_focus_items();
         chord(r.window(), &[Key::Shift], &key(Key::DownArrow));
@@ -2587,7 +2597,7 @@ fn a_drag_or_a_toggle_leaves_the_highlight_and_delete_on_one_row() {
         assert_eq!(r.ui.get_cursor(), 1, "on the header");
         bad.extend(r.split("Shift+Down onto a header"));
 
-        let r = grouped();
+        let r = rig_grouped();
         r.pick_row(1);
         r.ui.invoke_focus_items();
         chord(r.window(), &[Key::Control], "a");
@@ -2595,14 +2605,14 @@ fn a_drag_or_a_toggle_leaves_the_highlight_and_delete_on_one_row() {
         bad.extend(r.split("Ctrl+A from a header"));
 
         // Delete twice from the row above a header: the second takes an item too, not the group.
-        let r = grouped();
+        let r = rig_grouped();
         r.pick_row(0);
         r.ui.invoke_focus_items();
         press(r.window(), &key(Key::Delete));
         r.settle();
         bad.extend(r.split("delete again above a header"));
 
-        let r = grouped();
+        let r = rig_grouped();
         r.pick_row(i32::try_from(r.titles().len()).unwrap() - 1);
         let kept = r.highlighted();
         r.ui.invoke_row_dropped(1, 0);
@@ -2611,7 +2621,7 @@ fn a_drag_or_a_toggle_leaves_the_highlight_and_delete_on_one_row() {
         bad.extend(r.split("a header dragged"));
 
         // The row above a header, highlighted with another, goes from the Panel.
-        let r = grouped();
+        let r = rig_grouped();
         let last = i32::try_from(r.titles().len()).unwrap() - 1;
         let top = r.titles()[0].clone();
         r.pick_row(last);
@@ -2629,7 +2639,7 @@ fn a_drag_or_a_toggle_leaves_the_highlight_and_delete_on_one_row() {
         }
         bad.extend(r.split("deleted elsewhere above a header"));
 
-        let r = in_list();
+        let r = rig_in_list();
         r.pick_row(1);
         let next = r.titles()[2].clone();
         r.ui.invoke_focus_items();
