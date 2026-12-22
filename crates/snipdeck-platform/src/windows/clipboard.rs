@@ -349,11 +349,14 @@ impl WinClipboard {
     /// effort: a file another app still has open stays until the next start). Folders of
     /// ordinary file items stay: the clipboard may still point to them. Called when the
     /// clipboard clear is due, on lock and on quit.
-    pub fn forget_pasted_files(&mut self) {
+    ///
+    /// Only the folders up to number `up_to` ([`pasted_files_made`](Self::pasted_files_made)) go:
+    /// a later one may be on the clipboard still.
+    pub fn forget_pasted_files(&mut self, up_to: u64) {
         // Deleting folders can take a while (a big file, a busy disk): not on the UI thread.
         match std::thread::Builder::new()
             .name("forget-paste-files".into())
-            .spawn(forget_sensitive_paste_files)
+            .spawn(move || forget_sensitive_paste_files(up_to))
         {
             // Kept so the quit can wait for it: the process would end under the deletion.
             Ok(handle) => {
@@ -361,17 +364,23 @@ impl WinClipboard {
                     let _ = earlier.join();
                 }
             }
-            Err(_) => forget_sensitive_paste_files(),
+            Err(_) => forget_sensitive_paste_files(up_to),
         }
     }
 
-    /// [`forget_pasted_files`](Self::forget_pasted_files), returning once the files are gone (the
-    /// quit calls it, as the process would end under a background deletion).
+    /// The number of the latest folder made for a sensitive file paste (0 before the first).
+    #[must_use]
+    pub fn pasted_files_made(&self) -> u64 {
+        SENSITIVE_PASTE_DIRS.lock().map_or(0, |dirs| dirs.made())
+    }
+
+    /// Deletes every one of those folders, returning once the files are gone (the quit calls it,
+    /// as the process would end under a background deletion).
     pub fn forget_pasted_files_waiting(&mut self) {
         if let Some(handle) = self.forgetting.take() {
             let _ = handle.join();
         }
-        forget_sensitive_paste_files();
+        forget_sensitive_paste_files(u64::MAX);
     }
 
     /// The sequence number the content written at `sequence` has now (see
@@ -439,10 +448,11 @@ impl WinClipboard {
     }
 
     fn write(&mut self, payload: &Payload, mode: WriteMode) -> Result<u64, Error> {
-        let entries = prepare(payload, &self.formats, &self.paste_root)?;
+        let held = self.latest_snapshot.upgrade();
+        let entries = prepare(payload, &self.formats, &self.paste_root, held.as_deref())?;
         let formats = self.formats;
         // Only a paste has a snapshot taken just before its write.
-        let fallback = mode.paste.then(|| self.latest_snapshot.upgrade()).flatten();
+        let fallback = held.filter(|_| mode.paste);
         let (generation, sequence) = self.call(move || {
             write_job(entries, mode, formats, fallback).map(|generation| {
                 // SAFETY: no preconditions. Read here, on the clipboard thread and straight
@@ -669,7 +679,12 @@ fn add(entries: &mut Vec<Entry>, format: u32, source: Source) {
 }
 
 /// The clipboard formats for `payload`, primary first. Writes pasted files to disk.
-fn prepare(payload: &Payload, formats: &Formats, paste_root: &Path) -> Result<Vec<Entry>, Error> {
+fn prepare(
+    payload: &Payload,
+    formats: &Formats,
+    paste_root: &Path,
+    held: Option<&SnapshotData>,
+) -> Result<Vec<Entry>, Error> {
     let mut entries = Vec::new();
     for data in payload.data() {
         match data {
@@ -693,7 +708,7 @@ fn prepare(payload: &Payload, formats: &Formats, paste_root: &Path) -> Result<Ve
                 );
             }
             Data::Files(files) if !files.is_empty() => {
-                let paths = write_paste_files(paste_root, files, payload.is_private())?;
+                let paths = write_paste_files(paste_root, files, payload.is_private(), held)?;
                 let hdrop = win_formats::drop_files(&paths)
                     .ok_or_else(|| Error::Clipboard("a pasted file path is invalid".into()))?;
                 add(&mut entries, u32::from(CF_HDROP.0), Source::Bytes(hdrop));
@@ -738,13 +753,15 @@ fn paste_base_for(packaged: bool, profile: Option<std::ffi::OsString>) -> PathBu
 }
 
 /// Writes `files` into a fresh, randomly named `<root>\paste-<random>\` and returns
-/// their UTF-16 paths. The previous folder is kept, because the clipboard (or a snapshot about to
-/// be restored) may still point into it; every older one is removed first (best effort: a file
-/// still open stays until a later paste or the next start, see [`remove_paste_files`]).
+/// their UTF-16 paths. The previous folder is kept (the program it was pasted into may still read
+/// it), and so are the ones `held` names, the clipboard about to be put back. Every other one is
+/// removed first (best effort: a file still open stays until a later paste or the next start, see
+/// [`remove_paste_files`]).
 fn write_paste_files(
     root: &Path,
     files: &[FilePayload],
     sensitive: bool,
+    held: Option<&SnapshotData>,
 ) -> Result<Vec<Vec<u16>>, Error> {
     let io = |error: std::io::Error| {
         Error::Clipboard(format!(
@@ -759,11 +776,15 @@ fn write_paste_files(
         return Err(Error::Clipboard("a pasted file name is invalid".into()));
     }
     fs::create_dir_all(root).map_err(io)?;
-    let previous = win_formats::newest_paste_dir(root);
-    win_formats::remove_paste_dirs(root, previous.as_deref());
+    let dropped = held.and_then(|held| {
+        let format = u32::from(CF_HDROP.0);
+        let (_, bytes) = held.formats.iter().find(|(f, _)| *f == format)?;
+        Some(bytes.as_slice())
+    });
+    win_formats::remove_paste_dirs(root, &win_formats::paste_dirs_in_use(root, dropped));
     let dir = win_formats::claim_paste_dir(root, win_formats::os_random).map_err(io)?;
-    if sensitive && let Ok(mut list) = SENSITIVE_PASTE_DIRS.lock() {
-        list.push((root.to_path_buf(), dir.clone()));
+    if sensitive && let Ok(mut dirs) = SENSITIVE_PASTE_DIRS.lock() {
+        dirs.add(root, &dir);
     }
     let mut paths = Vec::with_capacity(files.len());
     // Two files of the same name (from different folders) must both paste.
@@ -784,15 +805,19 @@ fn write_paste_files(
 
 /// The paste folders that hold a sensitive item's decrypted files; only these are deleted when
 /// the clipboard clear is due, so a plain file item the clipboard still points to keeps its files.
-static SENSITIVE_PASTE_DIRS: std::sync::Mutex<Vec<win_formats::ListedPasteDir>> =
-    std::sync::Mutex::new(Vec::new());
+static SENSITIVE_PASTE_DIRS: std::sync::Mutex<win_formats::ListedPasteDirs> =
+    std::sync::Mutex::new(win_formats::ListedPasteDirs::new());
 
-/// Deletes the folders of sensitive pastes (see [`SENSITIVE_PASTE_DIRS`]).
-fn forget_sensitive_paste_files() {
-    let Ok(mut list) = SENSITIVE_PASTE_DIRS.lock() else {
-        return;
-    };
-    win_formats::remove_listed_paste_dirs(&mut list);
+/// Deletes the folders of sensitive pastes up to number `up_to` (see [`SENSITIVE_PASTE_DIRS`]).
+fn forget_sensitive_paste_files(up_to: u64) {
+    // Not under the lock: a use asks for it on the UI thread.
+    let due = SENSITIVE_PASTE_DIRS
+        .lock()
+        .map_or_else(|_| Vec::new(), |mut dirs| dirs.take(up_to));
+    let in_use = win_formats::remove_listed_paste_dirs(due);
+    if let Ok(mut dirs) = SENSITIVE_PASTE_DIRS.lock() {
+        dirs.put_back(in_use);
+    }
 }
 
 /// Removes every pasted-file folder at the next start (not on exit: a persistent `CF_HDROP` may
@@ -1845,6 +1870,29 @@ mod tests {
         drop(clipboard);
         let mut reader = WinClipboard::new(TEST_INSTANCE).unwrap();
         assert_eq!(reader.read_text().as_deref(), Some("kept"));
+    }
+
+    #[test]
+    #[ignore = "uses the real Windows clipboard"]
+    fn two_later_file_pastes_leave_the_files_of_the_copy_that_is_put_back() {
+        let _lock = CLIPBOARD.lock().unwrap_or_else(PoisonError::into_inner);
+        let mut clipboard = WinClipboard::new(TEST_INSTANCE).unwrap();
+        let files = |name: &str| {
+            Payload::new(vec![Data::Files(vec![FilePayload {
+                name: name.into(),
+                bytes: b"x".to_vec(),
+            }])])
+            .unwrap()
+        };
+        clipboard.write_persistent(&files("a.txt")).unwrap();
+        let root = win_formats::instance_paste_root(&paste_base(), TEST_INSTANCE);
+        let copied = win_formats::newest_paste_dir(&root).unwrap();
+        for name in ["b.txt", "c.txt", "d.txt"] {
+            let snapshot = clipboard.snapshot().unwrap();
+            let written = clipboard.write_transient(&files(name)).unwrap();
+            assert!(clipboard.restore(snapshot, written).unwrap());
+            assert!(copied.join("a.txt").is_file(), "after {name}");
+        }
     }
 
     #[test]
