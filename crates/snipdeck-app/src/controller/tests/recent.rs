@@ -894,7 +894,10 @@ fn a_picture_copied_after_a_rebuild_does_not_show_the_damaged_librarys() {
     };
     // An erase leaves the test's library on disk, where it can be backed up and rebuilt.
     assert!(w.ctl.erase_library(dir.path(), true));
-    assert!(w.ctl.backup_now(dir.path()));
+    let Begun::Job(job) = w.ctl.begin_backup_now(dir.path()) else {
+        panic!("a backup of a library on disk");
+    };
+    let _ = w.ctl.finish_archive(job.run());
     let backups = snipdeck_portable::backup::backups_dir(dir.path());
     let backup = snipdeck_portable::backup::list_backups(&backups).expect("list")[0]
         .path
