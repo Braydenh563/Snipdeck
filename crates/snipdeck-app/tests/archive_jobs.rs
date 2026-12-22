@@ -827,7 +827,7 @@ fn a_rebuild_waits_while_the_library_is_being_checked() {
         ctl.begin_rebuild_from_backup(dir.path(), &dir.path().join("none.snipdeck")),
         Begun::Refused
     ));
-    assert_eq!(toast(&ctl), Some(ToastMessage::ArchiveBusy));
+    assert_eq!(toast(&ctl), Some(ToastMessage::LibraryBeingChecked));
     assert_eq!(ctl.finish_integrity_check(check.run()), Ok(Vec::new()));
 }
 
@@ -840,6 +840,19 @@ fn a_library_being_checked_is_not_erased() {
     // Nothing was touched, so it must not read as a half-done erase.
     assert_eq!(toast(&ctl), Some(ToastMessage::LibraryBeingChecked));
     assert_eq!(ctl.finish_integrity_check(check.run()), Ok(Vec::new()));
+}
+
+#[test]
+fn a_library_is_not_erased_while_an_import_runs() {
+    let dir = tempfile::tempdir().expect("dir");
+    let mut ctl = start(dir.path());
+    let src = tempfile::tempdir().expect("src");
+    let read = job(ctl.begin_apply_import(&notes(src.path(), &["alpha text"])));
+    let before = item_count(&ctl);
+    assert!(!ctl.erase_library(dir.path(), true));
+    assert_eq!(toast(&ctl), Some(ToastMessage::ArchiveBusy));
+    assert_eq!(item_count(&ctl), before, "nothing was touched");
+    assert!(matches!(finish(&mut ctl, read), ArchiveEnd::Imported(true)));
 }
 
 #[test]

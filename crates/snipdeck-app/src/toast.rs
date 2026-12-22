@@ -180,6 +180,8 @@ pub enum ToastMessage {
     /// "The library could not be unlocked or changed. Nothing was changed." (a master password step
     /// failed after Settings was closed, so the form could not say so)
     MasterNotChanged,
+    /// Sealing the library under a new key failed with Settings closed; nothing changed.
+    MasterReSealFailed,
     /// "Copied {count} colours as {how}" (a palette copied whole from its menu)
     PaletteCopied {
         /// How many colours went out.
@@ -442,7 +444,8 @@ pub enum ToastMessage {
         /// Items in this one.
         now: usize,
     },
-    /// "Another backup or export is still running. Try again when it has finished."
+    /// "Another backup, export, import or rebuild is still running. Try again when it has
+    /// finished."
     ArchiveBusy,
     /// "The Store version keeps your library inside the app, so uninstalling removes it. Back up
     /// now also saves a copy in Documents > Snipdeck backups." Shown once (`store_data`).

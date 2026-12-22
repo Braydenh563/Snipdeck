@@ -161,6 +161,9 @@ export global ToastTexts {
     pure public function master-not-changed() -> string {
         return @tr("The library could not be unlocked or changed. Nothing was changed.");
     }
+    pure public function master-re-seal-failed() -> string {
+        return @tr("The master password could not be changed. Nothing was changed. If this keeps failing, clear Recent and try again.");
+    }
     // A palette copied whole: how many colours, and the way (by position in the palette menu's "Copy all as" rows).
     pure public function palette-copied(count: int, how: int) -> string {
         return @tr("Copied {} colour as {}" | "Copied {} colours as {}" % count, count,
@@ -459,7 +462,7 @@ export global ToastTexts {
         return root.change-failed(cause) + " " + @tr("Nothing was removed.");
     }
     pure public function archive-busy() -> string {
-        return @tr("Another backup or export is still running. Try again when it has finished.");
+        return @tr("Another backup, export, import or rebuild is still running. Try again when it has finished.");
     }
     pure public function backup-made() -> string {
         return @tr("Backed up");

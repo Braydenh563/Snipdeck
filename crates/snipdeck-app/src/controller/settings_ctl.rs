@@ -443,7 +443,7 @@ where
         if self.archive.is_checking() {
             self.show_toast(Toast {
                 kind: ToastKind::Neutral,
-                message: ToastMessage::ArchiveBusy,
+                message: ToastMessage::LibraryBeingChecked,
             });
             return Begun::Refused;
         }
