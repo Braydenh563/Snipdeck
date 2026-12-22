@@ -552,6 +552,7 @@ mod tests {
     /// The open behind that window, timed (`docs/PERF.md`).
     #[test]
     #[ignore = "a measurement"]
+    #[expect(clippy::print_stderr, reason = "the measurement is read off the run")]
     fn time_the_search_rebuild() {
         let dir = tempfile::tempdir().unwrap();
         write_version_10(dir.path());
