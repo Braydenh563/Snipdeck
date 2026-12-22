@@ -412,7 +412,10 @@ fn argument_rules_are_enforced() {
         }
     );
     assert_eq!(parse_err("{field: |x}").kind, TemplateErrorKind::EmptyName);
-    assert_eq!(parse_err("{choice:T}").kind, TemplateErrorKind::NoOptions);
+    assert_eq!(
+        parse_err("{choice:T}").kind,
+        TemplateErrorKind::NoOptions { choose: false }
+    );
     assert_eq!(
         parse_err("{choice:T|a||}").kind,
         TemplateErrorKind::EmptyOption,
@@ -1476,4 +1479,15 @@ fn a_choose_starts_with_nothing_chosen() {
         kind_of("{choose:Day|Friday|b} {choice:Day|Friday|b}"),
         choice(Some(0))
     );
+}
+
+#[test]
+fn a_placeholder_with_no_options_is_told_of_its_own_form() {
+    for (source, form) in [
+        ("{choose:Day}", "{choose:Name|a|b}"),
+        ("{choice:Day}", "{choice:Name|a|b}"),
+    ] {
+        let words = parse_err(source).kind.to_string();
+        assert!(words.contains(form), "{source}: {words}");
+    }
 }

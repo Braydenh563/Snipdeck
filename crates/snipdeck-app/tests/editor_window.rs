@@ -2363,6 +2363,61 @@ fn save_does_not_move_the_typed_question_to_other_words() {
     });
 }
 
+/// A refused Save must be seen: at large text the Ask bar's line about it lies below the text, out of view.
+#[test]
+fn a_refused_save_scrolls_the_ask_bars_line_into_view() {
+    on_ui_thread(|| {
+        let no_words = "Not saved: select the words to ask for, or close this question.";
+        let moved =
+            "Not saved: the selected words changed. Press Add question, or close this question.";
+        // From the text, and from the name field: there the text takes the focus and asks to be seen too.
+        for (refusal, from_name) in [
+            (no_words, false),
+            (no_words, true),
+            (moved, false),
+            (moved, true),
+        ] {
+            let r = rig();
+            let ed = asking_for_priya(&r);
+            type_text(ed.window(), "Customer");
+            if !from_name {
+                click(
+                    ed.window(),
+                    &find(&ed, "Content", AccessibleRole::TextInput),
+                );
+            }
+            match (refusal == moved, from_name) {
+                (true, false) => chord(ed.window(), &[Key::Control], "a"),
+                (true, true) => ed.invoke_place_selection(0, 8),
+                (false, _) => ed.invoke_place_selection(0, 0),
+            }
+            // The window's least size at 225% text.
+            ed.global::<SystemLook<'_>>().set_text_scale(2.25);
+            ed.window().set_size(slint::LogicalSize::new(608.0, 540.0));
+            settle();
+            chord(ed.window(), &[Key::Control], "s");
+            settle();
+            // A line scrolled out of the form is not found.
+            assert!(
+                !missing(&ed, refusal, AccessibleRole::Text),
+                "{refusal} (from the name: {from_name}): the line is out of view"
+            );
+            let line = find(&ed, refusal, AccessibleRole::Text);
+            let footer = find(&ed, "Save", AccessibleRole::Button)
+                .absolute_position()
+                .y;
+            let (top, bottom) = (
+                line.absolute_position().y,
+                line.absolute_position().y + line.size().height,
+            );
+            assert!(
+                top >= 0.0 && bottom <= footer,
+                "{refusal} (from the name: {from_name}): at {top}..{bottom}, the footer at {footer}"
+            );
+        }
+    });
+}
+
 #[test]
 fn save_is_not_held_up_by_an_ask_bar_with_nothing_in_it() {
     on_ui_thread(|| {

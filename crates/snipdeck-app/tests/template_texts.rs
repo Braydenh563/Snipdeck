@@ -35,7 +35,8 @@ fn samples() -> Vec<K> {
         K::NestedSection,
         K::UnmatchedSectionEnd,
         K::EmptyName,
-        K::NoOptions,
+        K::NoOptions { choose: false },
+        K::NoOptions { choose: true },
         K::EmptyOption,
         K::DuplicateOption { option: "a".into() },
         K::TooManyParts,
@@ -122,7 +123,7 @@ fn samples() -> Vec<K> {
             | K::NestedSection
             | K::UnmatchedSectionEnd
             | K::EmptyName
-            | K::NoOptions
+            | K::NoOptions { .. }
             | K::EmptyOption
             | K::DuplicateOption { .. }
             | K::TooManyParts

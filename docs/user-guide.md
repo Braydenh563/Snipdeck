@@ -93,7 +93,7 @@ To turn something you have already written into a blank, select it and choose a 
 | `{key:tab}`, `{key:enter}` | Presses Tab or Enter at that point, to fill a form: the text before it is pasted, the key is pressed, then the text after it. A copy keeps the text whole and presses nothing. |
 | `{field:Name}` or `{field:Name\|default}` | Asks you for a value each time. `{field:Name\|}` may be left empty. |
 | `{choice:Name\|a\|b}` | Asks you to pick one of the options. Put `*` before the option to start on, such as `{choice:Size\|S\|*M\|L}`; an empty option (`{choice:Size\|\|S\|M}`) is "(none)". |
-| `{choose:Name\|a\|b}` | The same, with nothing chosen: you pick one each time. |
+| `{choose:Name\|a\|b}` | The same, with nothing chosen: you pick one before it is sent. With an empty option (`{choose:Title\|\|Dr}`) you may send it with nothing picked. |
 | `{multiline:Name}` or `{multiline:Name\|default}` | Asks for text over several lines |
 | `{number:Name}` or `{number:Name\|default}` | Asks for a number, read the way your PC writes numbers: `1,000` is a thousand on an English PC and `1,5` is one and a half. A number that could be read two ways is refused |
 | `{calc:Qty*Price\|2}` | A sum with `+ - * /` and parentheses over your `{number}` prompts, with 2 decimals (the part after the bar is optional) |

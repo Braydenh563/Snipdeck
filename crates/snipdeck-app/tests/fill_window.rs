@@ -13,7 +13,7 @@
 use std::{cell::RefCell, rc::Rc};
 
 use i_slint_backend_testing::{AccessibleRole, ElementHandle};
-use slint::{ComponentHandle, Global, Model, platform::Key};
+use slint::{ComponentHandle, Global, Model, platform::Key, platform::WindowEvent};
 use snipdeck_app::{
     binding::Binding,
     controller::{Controller, Effect, HelpTopic, Services},
@@ -814,6 +814,64 @@ fn error_of(form: &TemplateFillWindow, at: usize) -> String {
 fn submit_by_keys(form: &TemplateFillWindow) {
     chord(form.window(), &[Key::Control], &key(Key::Return));
     slint::platform::update_timers_and_animations();
+}
+
+/// Presses Enter (with `modifiers`) and holds it until the system has repeated the key twice.
+fn hold_enter(form: &TemplateFillWindow, modifiers: &[Key]) {
+    let window = form.window();
+    let send = |event| {
+        window.dispatch_event(event);
+        slint::platform::update_timers_and_animations();
+    };
+    for m in modifiers {
+        send(WindowEvent::KeyPressed {
+            text: key(*m).into(),
+        });
+    }
+    let enter: slint::SharedString = key(Key::Return).into();
+    send(WindowEvent::KeyPressed {
+        text: enter.clone(),
+    });
+    for _ in 0..2 {
+        send(WindowEvent::KeyPressRepeated {
+            text: enter.clone(),
+        });
+    }
+    send(WindowEvent::KeyReleased { text: enter });
+    for m in modifiers {
+        send(WindowEvent::KeyReleased {
+            text: key(*m).into(),
+        });
+    }
+}
+
+/// Review of M22: the first press marked the box and its own key repeat sent it.
+#[test]
+fn a_held_enter_marks_an_emptied_field_and_does_not_send_it() {
+    for modifiers in [&[Key::Control][..], &[]] {
+        on_ui_thread(move || {
+            let r = rig_asking("Ship to {field:City|Leeds}");
+            let (_picker, form) = r.open_form(false);
+            press(form.window(), &key(Key::Delete));
+            slint::platform::update_timers_and_animations();
+            hold_enter(&form, modifiers);
+            assert!(
+                form.window().is_visible(),
+                "{modifiers:?}: marked, not sent"
+            );
+            assert_eq!(
+                r.ctl.borrow().services().clipboard.log,
+                Vec::<String>::new()
+            );
+            let marked = FormTexts::get(&form).invoke_field_emptied();
+            assert_eq!(error_of(&form, 0), marked.as_str());
+            // Let go and pressed again, it sends.
+            press(form.window(), &key(Key::Return));
+            slint::platform::update_timers_and_animations();
+            assert!(!form.window().is_visible(), "{modifiers:?}");
+            assert_eq!(used_text(&r), "Ship to ");
+        });
+    }
 }
 
 /// Blind round 7, M22: `{field:City|Leeds}`, the box cleared, Ctrl+Enter pasted "Ship to " with no word.

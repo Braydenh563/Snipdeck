@@ -750,7 +750,7 @@ pub enum TemplateErrorKind {
     /// A `field`, `choice`, `multiline`, `number`, `pickdate`, `optional` or `value` without a name.
     EmptyName,
     /// A `choice` with no options.
-    NoOptions,
+    NoOptions { choose: bool },
     /// A `choice` option that is empty, other than a trailing one that stands for "none":
     /// kept for an empty option that appears twice.
     EmptyOption,
@@ -924,7 +924,11 @@ impl fmt::Display for TemplateErrorKind {
             }
             Self::NestedSection => f.write_str("optional sections cannot be nested"),
             Self::UnmatchedSectionEnd => f.write_str("`{/optional}` closes nothing"),
-            Self::NoOptions => f.write_str("a choice needs options, e.g. `{choice:Name|a|b}`"),
+            Self::NoOptions { choose } => write!(
+                f,
+                "a choice needs options, e.g. `{{{}:Name|a|b}}`",
+                if *choose { "choose" } else { "choice" }
+            ),
             Self::EmptyOption => {
                 f.write_str("a choice needs an option with text, and at most one empty option")
             }
@@ -2008,7 +2012,8 @@ impl Parser<'_> {
                 options.push(unescape(raw));
             }
             if options.is_empty() {
-                return err(span, TemplateErrorKind::NoOptions);
+                let choose = key == "choose";
+                return err(span, TemplateErrorKind::NoOptions { choose });
             }
             if options.iter().all(String::is_empty)
                 || options.iter().filter(|o| o.is_empty()).count() > 1

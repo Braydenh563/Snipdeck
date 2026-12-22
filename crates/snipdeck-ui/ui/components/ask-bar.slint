@@ -39,6 +39,9 @@ export component AskBar inherits VerticalLayout {
         : "";
     // Bump to take the keyboard to the name field.
     in property <int> focus-request;
+    // Bump when Save is held back: the bar's top, with the line that says why, asks to be scrolled into view.
+    in property <int> show-request;
+    changed show-request => { root.control-focused(root.absolute-position.y, top.preferred-height); }
     callback ask();
     callback name-edited();
     callback close();
@@ -46,44 +49,47 @@ export component AskBar inherits VerticalLayout {
     callback control-focused(y: length, h: length);
     spacing: Space.s2;
 
-    HorizontalLayout {
+    top := VerticalLayout {
         spacing: Space.s2;
-        Text {
-            horizontal-stretch: 1;
-            min-width: 0px;
-            text: root.in-placeholder ? @tr("Select plain text only, not part of a placeholder.")
-                : root.word == "" ? @tr("Select the part of the text that changes, such as a name.")
-                : @tr("Ask for “{}” each time you use this item", root.word);
-            color: Theme.text-primary;
+        HorizontalLayout {
+            spacing: Space.s2;
+            Text {
+                horizontal-stretch: 1;
+                min-width: 0px;
+                text: root.in-placeholder ? @tr("Select plain text only, not part of a placeholder.")
+                    : root.word == "" ? @tr("Select the part of the text that changes, such as a name.")
+                    : @tr("Ask for “{}” each time you use this item", root.word);
+                color: Theme.text-primary;
+                font-family: Fonts.sans;
+                font-size: Type.sm;
+                wrap: word-wrap;
+                // Said outright: left to the layout, the editor's form counts a wrapped line as one and stops short.
+                min-height: self.preferred-height;
+                vertical-alignment: center;
+                accessible-role: AccessibleRole.text;
+                accessible-live-region: polite;
+            }
+            Rectangle {
+                width: Space.hit-min;
+                IconButton {
+                    icon: Icons.x;
+                    tooltip: @tr("Cancel");
+                    size: IconButtonSize.sm;
+                    y: (Type.line-sm - self.height) / 2;
+                    clicked => { root.close(); }
+                }
+            }
+        }
+        if root.refusal != "": Text {
+            text: root.refusal;
+            color: Theme.danger-fg;
             font-family: Fonts.sans;
             font-size: Type.sm;
             wrap: word-wrap;
-            // Said outright: left to the layout, the editor's form counts a wrapped line as one and stops short.
             min-height: self.preferred-height;
-            vertical-alignment: center;
             accessible-role: AccessibleRole.text;
             accessible-live-region: polite;
         }
-        Rectangle {
-            width: Space.hit-min;
-            IconButton {
-                icon: Icons.x;
-                tooltip: @tr("Cancel");
-                size: IconButtonSize.sm;
-                y: (Type.line-sm - self.height) / 2;
-                clicked => { root.close(); }
-            }
-        }
-    }
-    if root.refusal != "": Text {
-        text: root.refusal;
-        color: Theme.danger-fg;
-        font-family: Fonts.sans;
-        font-size: Type.sm;
-        wrap: word-wrap;
-        min-height: self.preferred-height;
-        accessible-role: AccessibleRole.text;
-        accessible-live-region: polite;
     }
     HorizontalLayout {
         spacing: Space.s2;

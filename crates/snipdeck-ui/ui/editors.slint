@@ -881,6 +881,7 @@ export component ItemEditor inherits Window {
     // Off unless ticked: the words are often one person's, and a filled-in blank goes out with one Enter.
     in-out property <bool> ask-fill-in: false;
     in-out property <int> ask-focus-request: 0;
+    property <int> ask-refused: 0;
     pure callback ask-word(text: string, template: bool, from: int, to: int) -> string;
     pure callback ask-places(text: string, template: bool, from: int, to: int) -> int;
     callback ask-requested(template: bool, from: int, to: int, name: string, everywhere: bool, fill-in: bool) -> int;
@@ -1238,6 +1239,9 @@ export component ItemEditor inherits Window {
             return true;
         }
         root.leave-preview();
+        if (root.ask-problem >= 3) {
+            root.ask-refused += 1;
+        }
         if (root.ask-problem == 3) {
             content-field.focus();
         } else if (root.ask-problem != 4) {
@@ -1607,6 +1611,7 @@ export component ItemEditor inherits Window {
                                 needs-words: root.ask-problem == 3;
                                 moved: root.ask-problem == 4 && root.ask-moved;
                                 focus-request: root.ask-focus-request;
+                                show-request: root.ask-refused;
                                 ask() => { root.ask(); }
                                 name-edited() => {
                                     root.ask-problem = 0;
