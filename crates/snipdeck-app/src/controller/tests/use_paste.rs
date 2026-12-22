@@ -728,7 +728,7 @@ fn a_template_with_prompts_opens_the_fill_form_then_pastes_with_the_answers() {
     assert_eq!(form.fields.len(), 1);
     assert_eq!(form.fields[0].label, "Name");
     assert!(form.fields[0].required);
-    assert_eq!(form.preview, "Hi ");
+    assert_eq!(form.preview, "Hi \u{2039}Name\u{203a}");
     assert_eq!(view.toast, None, "the form is the answer, not a toast");
     assert_eq!(uses(&w, greeting), 0);
     assert!(

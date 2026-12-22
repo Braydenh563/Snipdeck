@@ -97,7 +97,7 @@
 
 use core::cell::Cell;
 use core::fmt::{self, Write as _};
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::ops::Range;
 
 use jiff::Zoned;
@@ -531,6 +531,9 @@ pub struct RenderContext<'a> {
     /// [`Template::uuid_count`]); a missing entry renders as all-zero bytes. The caller draws
     /// them, so rendering stays a pure function.
     pub uuids: &'a [[u8; 16]],
+    /// Prompts still to be answered, by name: each shows as `‹name›` wherever its answer would
+    /// go, untransformed. For a preview; `None` in anything that is pasted or kept.
+    pub gaps: Option<&'a BTreeSet<String>>,
 }
 
 impl<'a> RenderContext<'a> {
@@ -546,7 +549,15 @@ impl<'a> RenderContext<'a> {
             selection: None,
             answers,
             uuids: &[],
+            gaps: None,
         }
+    }
+
+    /// Marks the prompts that are still to be answered, for a preview.
+    #[must_use]
+    pub fn with_gaps(mut self, gaps: &'a BTreeSet<String>) -> Self {
+        self.gaps = Some(gaps);
+        self
     }
 
     /// Supplies the random bytes for `{uuid}`, one `[u8; 16]` per occurrence.
@@ -1394,12 +1405,14 @@ impl Template {
                 }),
                 Part::Prompt(index) => {
                     if let Some(prompt) = self.prompts.get(*index) {
-                        out.push_str(&answer_text(prompt, ctx));
+                        out.push_str(&gap(prompt, ctx).unwrap_or_else(|| answer_text(prompt, ctx)));
                     }
                 }
                 Part::Value(ValueRef::Index(index), shape) => {
                     if let Some(prompt) = self.prompts.get(*index) {
-                        out.push_str(&transform::apply(*shape, &answer_text(prompt, ctx)));
+                        let text = gap(prompt, ctx)
+                            .unwrap_or_else(|| transform::apply(*shape, &answer_text(prompt, ctx)));
+                        out.push_str(&text);
                     }
                 }
                 Part::Value(ValueRef::Name(..), _) => {}
@@ -1566,6 +1579,13 @@ fn answer<'a>(prompt: &'a Prompt, answers: &'a BTreeMap<String, String>) -> &'a 
         PromptKind::Choice { options, default } => options.get(*default).map_or("", String::as_str),
         PromptKind::Date | PromptKind::Toggle => "",
     }
+}
+
+/// The marker for a prompt the context says is still to be answered.
+fn gap(prompt: &Prompt, ctx: &RenderContext<'_>) -> Option<String> {
+    ctx.gaps?
+        .contains(&prompt.name)
+        .then(|| format!("\u{2039}{}\u{203a}", prompt.name))
 }
 
 /// What a prompt shows where it is used: its answer, and for a number the typed digits with

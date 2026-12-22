@@ -418,18 +418,32 @@ impl FillModel {
             .collect()
     }
 
-    /// The template as it would be pasted with the answers so far (a field not answered yet
-    /// is empty in it). Each `{uuid}` shows as [`preview_uuid`], which the window replaces with
-    /// a translated "(new ID)": the real one is drawn when the paste happens.
+    /// The template as it would be pasted with the answers so far, except that a blank still to
+    /// be filled shows as `‹name›`, so the gap is seen before the text is sent; the paste takes
+    /// [`FillModel::answers`] and never has it. Each `{uuid}` shows as [`preview_uuid`], which the
+    /// window replaces with a translated "(new ID)": the real one is drawn when the paste happens.
     #[must_use]
     pub fn preview(&self, now: Timestamp, tz: &TimeZone) -> String {
         let answers = self.answers();
+        let gaps: BTreeSet<String> = self
+            .fields
+            .iter()
+            .filter(|f| {
+                let typed = matches!(
+                    f.kind,
+                    FieldKind::Text | FieldKind::Multiline | FieldKind::Number
+                );
+                typed && f.required && f.enabled && f.value.trim().is_empty()
+            })
+            .map(|f| f.label.clone())
+            .collect();
         let uuids = vec![PREVIEW_UUID_BYTES; self.template.uuid_count()];
         let mut ctx = RenderContext::new(now, &answers)
             .with_tz(tz.clone())
             .with_locale(self.locale)
             .with_moment_formats(self.formats.clone())
-            .with_uuids(&uuids);
+            .with_uuids(&uuids)
+            .with_gaps(&gaps);
         if let Some(selection) = &self.selection {
             ctx = ctx.with_selection(selection);
         }
@@ -537,7 +551,7 @@ mod tests {
             .with_formats(MomentFormats::new(Some("%-d %B %Y"), None, Some("%F %R")));
         assert_eq!(
             preview(&m),
-            " 18 October 2026 2026-10-18 09:00 19 October 2026 Sunday"
+            "‹Who› 18 October 2026 2026-10-18 09:00 19 October 2026 Sunday"
         );
         // No setting: the locale writes it, as before.
         assert_eq!(preview(&form("{date}")), "10/18/2026");
@@ -576,9 +590,31 @@ mod tests {
     }
 
     #[test]
+    fn an_unfilled_blank_shows_its_name_in_the_preview_and_is_never_pasted_that_way() {
+        let mut m = form(
+            "{field:Who}|{number:Qty} at {calc:Qty*2}|{multiline:Note}|{field:Opt|}|{pickdate:On}",
+        );
+        assert_eq!(preview(&m), "‹Who›|‹Qty› at 0|‹Note›||10/18/2026");
+        // Only spaces is still unfilled.
+        m.set_value(0, "  ");
+        assert!(preview(&m).starts_with("‹Who›|"));
+        assert_eq!(m.answers()["Qty"], "", "the marker is the preview's alone");
+        // An unticked section asks nothing, so it shows no marker either.
+        let m = form("a{optional:PS} {field:Why}{/optional}b");
+        assert_eq!(preview(&m), "ab");
+        // A transformed repeat of an unfilled blank shows the same marker: a slug or an
+        // encoding of it would look like something that had been filled in.
+        let mut m =
+            form("{field:Client Name} {value:Client Name|slug}|{value:Client Name|urlencode}");
+        assert_eq!(preview(&m), "‹Client Name› ‹Client Name›|‹Client Name›");
+        m.set_value(0, "Ada Lee");
+        assert_eq!(preview(&m), "Ada Lee ada-lee|Ada%20Lee");
+    }
+
+    #[test]
     fn typing_fills_the_answers_and_the_preview_follows() {
         let mut m = form("Hi {field:Name}, see you {choice:When|today|tomorrow}.");
-        assert_eq!(preview(&m), "Hi , see you today.");
+        assert_eq!(preview(&m), "Hi ‹Name›, see you today.");
         m.set_value(0, "Ada");
         m.set_value(1, "tomorrow");
         assert_eq!(preview(&m), "Hi Ada, see you tomorrow.");

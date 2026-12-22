@@ -247,7 +247,7 @@ fn typing_the_answers_updates_the_preview_and_enter_in_the_last_field_pastes() {
         type_text(form.window(), "Alice");
         assert!(
             form.get_preview()
-                .contains("Hi Alice, a gentle reminder that invoice  is due"),
+                .contains("Hi Alice, a gentle reminder that invoice ‹Number› is due"),
             "the preview follows what is typed: {}",
             form.get_preview()
         );
