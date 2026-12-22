@@ -825,6 +825,38 @@ fn a_lock_during_a_restores_write_holds() {
     assert_eq!(vault_code(&own).as_deref(), Some(SECRET));
 }
 
+/// The same for a plain Import, whose sensitive items the library's own key opens.
+#[test]
+fn a_lock_during_an_imports_write_holds() {
+    let mut r = with_password();
+    let (file, _kept) = backup_of(&mut r);
+    on_database(r.data.path(), "DELETE FROM items WHERE sensitive = 1");
+    assert_eq!(vault_code(&r.ctl), None);
+    let Begun::Job(job) = r.ctl.begin_apply_import(&ImportSource::Snipdeck(file)) else {
+        panic!("a job");
+    };
+    let ArchiveEnd::Again(write) = r.ctl.finish_archive(job.run()) else {
+        panic!("the write");
+    };
+    r.ctl.lock_now();
+    let end = r.ctl.finish_archive(write.run());
+    assert!(matches!(end, ArchiveEnd::Imported(true)), "{end:?}");
+    assert!(r.ctl.library_locked() && !r.ctl.store().is_unlocked());
+    let (back, unsealed): (i64, i64) =
+        rusqlite::Connection::open(r.data.path().join("snipdeck.db"))
+            .expect("open")
+            .query_row(
+                "SELECT count(*), coalesce(sum(encrypted = 0), 0) FROM items WHERE sensitive = 1",
+                [],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .expect("count");
+    assert!(back > 0);
+    assert_eq!(unsealed, 0);
+    r.ctl.unlock_with_password(password()).expect("unlock");
+    assert_eq!(vault_code(&r.ctl).as_deref(), Some(SECRET));
+}
+
 /// An item of the backup that the user has deleted since does not stand in for one that is lost.
 #[test]
 fn a_deleted_item_that_comes_back_does_not_hide_a_lost_one() {
