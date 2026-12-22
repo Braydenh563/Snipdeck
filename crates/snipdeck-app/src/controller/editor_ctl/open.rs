@@ -112,13 +112,26 @@ where
         &mut self,
         list: ListId,
         text: &str,
+        title: &str,
         sensitive: bool,
     ) {
         if self.raise_item_editor() {
             return;
         }
         let after = self.cursor_anchor(Origin::Main);
-        self.open_text_in(list, after, text, "", Some(ItemKind::Template), sensitive);
+        // A title is never encrypted: a sensitive one is left for the user to give.
+        let title = if sensitive { "" } else { title };
+        self.open_text_in(
+            list,
+            after,
+            text,
+            title,
+            Some(ItemKind::Template),
+            sensitive,
+        );
+        if let Some(slot) = &mut self.item_editor {
+            slot.learned = true;
+        }
     }
 
     /// Opens the editor on a new item in `list`, after `after`, that holds what the caller gives.
@@ -370,6 +383,8 @@ where
             drop_formats: false,
             opened: None,
             insert_after: None,
+            learned: false,
+            made: None,
             stamp: None,
             attachment: None,
             restored: false,
@@ -467,6 +482,8 @@ where
             drop_formats: false,
             opened: Some(item.clone()),
             insert_after: None,
+            learned: false,
+            made: None,
             stamp: Some(item.updated_at.to_string()),
             attachment,
             restored: false,

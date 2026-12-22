@@ -293,6 +293,8 @@ pub struct ItemEditorView {
     pub reduced_motion: bool,
     /// The starting values.
     pub fields: EditorInput,
+    /// The text is a template worked out from the items the user selected; a line says so.
+    pub learned: bool,
     /// The names of the lists to choose from.
     pub list_names: Vec<String>,
     /// Every tag with whether this item has it.

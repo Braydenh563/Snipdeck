@@ -247,7 +247,7 @@ where
                 };
                 let locale = crate::usecase::template_locale(&self.settings.language);
                 learn(&texts, &words, locale)
-                    .map(|learned| (learned.text, sensitive, list))
+                    .map(|learned| (learned, sensitive, list))
                     .map_err(|why| {
                         refuse(match why {
                             Refusal::TooFew => NoTemplate::NotText,
@@ -260,8 +260,8 @@ where
             Err(toast) => Err(toast),
         };
         match made {
-            Ok((text, sensitive, list)) => {
-                self.open_learned_template(list, &text, sensitive);
+            Ok((made, sensitive, list)) => {
+                self.open_learned_template(list, &made.text, &made.title, sensitive);
             }
             Err(toast) => self.show_toast(toast),
         }

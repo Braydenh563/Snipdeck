@@ -2298,6 +2298,9 @@ msgstr "Largo: {}"
 msgid "Lowest: {}"
 msgstr "Mínimo: {}"
 
+msgid "Made from the items you selected, which stay as they are. Each part in curly brackets is a place where they differ."
+msgstr "Creada a partir de los fragmentos seleccionados, que no cambian. Cada parte entre llaves es un lugar en el que difieren."
+
 msgid "Main list"
 msgstr "Lista principal"
 
@@ -3996,8 +3999,8 @@ msgstr "Selecciona todos los fragmentos"
 msgid "Select items"
 msgstr "Seleccionar fragmentos"
 
-msgid "Select only items with text. Pictures, files and templates can’t be used."
-msgstr "Selecciona solo fragmentos con texto. No se pueden usar imágenes, archivos ni plantillas."
+msgid "Select only text, code or link items. Pictures, files and templates can’t be used."
+msgstr "Selecciona solo fragmentos de texto, código o enlace. No se pueden usar imágenes, archivos ni plantillas."
 
 msgid "Select or unselect the row"
 msgstr "Seleccionar o deseleccionar la fila"

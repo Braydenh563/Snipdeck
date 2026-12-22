@@ -411,3 +411,26 @@ proptest! {
         }
     }
 }
+
+#[test]
+fn the_title_is_what_the_first_telling_line_starts_with() {
+    for (text, title) in [
+        (
+            "Hi {field:Name},\n\nThank you for your order {field:Order}. It left.",
+            "Thank you for your order",
+        ),
+        ("Re: your lease, {field:Name}", "Re: your lease"),
+        ("Hi {field:Name},", ""),
+        ("{field:Name} is here", ""),
+        ("Order {field:Order}", ""),
+        (
+            "ご注文ありがとうございます。{field:Name}",
+            "ご注文ありがとうございます",
+        ),
+        ("", ""),
+    ] {
+        assert_eq!(super::title_of(text), title, "{text}");
+    }
+    let long = super::title_of(&"word ".repeat(40));
+    assert!(long.chars().count() <= super::MAX_TITLE, "{long}");
+}

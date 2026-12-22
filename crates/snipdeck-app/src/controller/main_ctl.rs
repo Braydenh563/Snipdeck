@@ -440,9 +440,7 @@ where
             self.main.open(Section::List(found.list_id));
             self.revealed = None;
         }
-        if let Some(at) = self.main.keys().iter().position(|k| *k == Key::Item(item)) {
-            self.main.select(at, SelectMode::Replace);
-        }
+        self.main.select_item(item);
     }
 
     pub(super) fn main_fresh(&mut self) {

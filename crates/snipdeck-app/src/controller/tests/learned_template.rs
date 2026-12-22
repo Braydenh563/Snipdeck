@@ -197,9 +197,39 @@ fn the_palette_offers_it_for_several_items_and_undo_has_nothing_to_take_back() {
     let (mut w, rows) = with(&[(ItemKind::Text, ANA, false), (ItemKind::Text, BEN, false)]);
     w.ctl.main_select(rows[0], SelectMode::Replace);
     w.ctl.main_select(rows[1], SelectMode::Toggle);
+    let before = w.ctl.history_view();
     w.ctl
         .run_command(crate::commands::Command::MakeTemplate, rows[1]);
     let fields = w.ctl.item_editor_view().expect("the editor is open").fields;
     assert_eq!(fields.kind, ItemKind::Template);
-    assert_eq!(w.ctl.history_view().undo, None);
+    assert_eq!(w.ctl.history_view(), before);
+}
+
+#[test]
+fn the_editor_has_a_title_and_says_where_the_text_came_from_and_saving_selects_the_template() {
+    let (mut w, rows) = with(&[(ItemKind::Text, ANA, false), (ItemKind::Text, BEN, false)]);
+    make(&mut w, &rows);
+    let editor = w.ctl.item_editor_view().expect("editor");
+    assert!(editor.learned);
+    assert!(!editor.fields.title.is_empty());
+    assert!(
+        !editor.fields.title.contains('{'),
+        "{}",
+        editor.fields.title
+    );
+    w.ctl.item_editor_save(&editor.fields);
+    assert!(!w.ctl.item_editor_open());
+    let screen = w.ctl.main_screen();
+    let selected: Vec<_> = screen.rows.iter().filter(|r| r.selected).collect();
+    assert_eq!(selected.len(), 1);
+    assert_eq!(selected[0].title, editor.fields.title);
+}
+
+#[test]
+fn a_sensitive_template_gets_no_title_for_a_title_is_not_encrypted() {
+    let (mut w, rows) = with(&[(ItemKind::Text, ANA, true), (ItemKind::Text, BEN, false)]);
+    make(&mut w, &rows);
+    let editor = w.ctl.item_editor_view().expect("editor");
+    assert!(editor.fields.sensitive);
+    assert_eq!(editor.fields.title, "");
 }

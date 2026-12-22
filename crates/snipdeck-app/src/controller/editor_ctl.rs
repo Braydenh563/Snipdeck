@@ -139,6 +139,11 @@ pub(super) struct ItemEditorSlot {
     /// A new item goes after this one (the row the cursor was on) and joins its group, when the
     /// list is in manual order and the item is saved to that same list.
     insert_after: Option<ItemId>,
+    /// "Make a template from these…" wrote the text: the editor says so, and the Main window goes
+    /// to the new template once it is saved.
+    learned: bool,
+    /// The new item this editor saved.
+    made: Option<ItemId>,
     /// `updated_at` of the item when it was opened, as text: a draft of an older state is stale.
     stamp: Option<String>,
     attachment: Option<AttachmentView>,
@@ -337,6 +342,7 @@ where
             accent: self.accent(),
             reduced_motion: look.reduce_motion,
             fields: slot.fields.clone(),
+            learned: slot.learned,
             list_names: slot.lists.iter().map(|(_, n)| n.clone()).collect(),
             tags: slot
                 .tags

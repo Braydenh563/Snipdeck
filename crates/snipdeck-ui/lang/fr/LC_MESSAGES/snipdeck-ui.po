@@ -2298,6 +2298,9 @@ msgstr "Long : {}"
 msgid "Lowest: {}"
 msgstr "Minimum : {}"
 
+msgid "Made from the items you selected, which stay as they are. Each part in curly brackets is a place where they differ."
+msgstr "Créé à partir des extraits sélectionnés, qui restent inchangés. Chaque partie entre accolades est un endroit où ils diffèrent."
+
 msgid "Main list"
 msgstr "Liste principale"
 
@@ -3996,8 +3999,8 @@ msgstr "Sélectionner tous les extraits"
 msgid "Select items"
 msgstr "Sélectionner des extraits"
 
-msgid "Select only items with text. Pictures, files and templates can’t be used."
-msgstr "Sélectionnez uniquement des extraits avec du texte. Les images, les fichiers et les modèles ne conviennent pas."
+msgid "Select only text, code or link items. Pictures, files and templates can’t be used."
+msgstr "Sélectionnez uniquement des extraits de type texte, code ou lien. Les images, les fichiers et les modèles ne conviennent pas."
 
 msgid "Select or unselect the row"
 msgstr "Sélectionner ou désélectionner la ligne"

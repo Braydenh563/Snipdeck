@@ -2298,6 +2298,9 @@ msgstr "Ausgeschrieben: {}"
 msgid "Lowest: {}"
 msgstr "Mindestwert: {}"
 
+msgid "Made from the items you selected, which stay as they are. Each part in curly brackets is a place where they differ."
+msgstr "Aus den ausgewählten Textbausteinen erstellt, die unverändert bleiben. Jeder Teil in geschweiften Klammern ist eine Stelle, an der sie sich unterscheiden."
+
 msgid "Main list"
 msgstr "Hauptliste"
 
@@ -3996,8 +3999,8 @@ msgstr "Alle Textbausteine auswählen"
 msgid "Select items"
 msgstr "Textbausteine auswählen"
 
-msgid "Select only items with text. Pictures, files and templates can’t be used."
-msgstr "Wähle nur Textbausteine mit Text aus. Bilder, Dateien und Vorlagen gehen nicht."
+msgid "Select only text, code or link items. Pictures, files and templates can’t be used."
+msgstr "Wähle nur Textbausteine der Art Text, Code oder Link aus. Bilder, Dateien und Vorlagen gehen nicht."
 
 msgid "Select or unselect the row"
 msgstr "Zeile auswählen oder abwählen"

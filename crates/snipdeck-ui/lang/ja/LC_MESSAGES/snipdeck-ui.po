@@ -2285,6 +2285,9 @@ msgstr "長い形式：{}"
 msgid "Lowest: {}"
 msgstr "最小：{}"
 
+msgid "Made from the items you selected, which stay as they are. Each part in curly brackets is a place where they differ."
+msgstr "選択したスニペットから作成しました。元のスニペットは変わりません。波かっこの部分は、内容が異なる箇所です。"
+
 msgid "Main list"
 msgstr "メインリスト"
 
@@ -3968,8 +3971,8 @@ msgstr "すべてのスニペットを選択"
 msgid "Select items"
 msgstr "スニペットを選択"
 
-msgid "Select only items with text. Pictures, files and templates can’t be used."
-msgstr "テキストのあるスニペットだけを選択してください。画像、ファイル、テンプレートは使えません。"
+msgid "Select only text, code or link items. Pictures, files and templates can’t be used."
+msgstr "テキスト、コード、リンクのスニペットだけを選択してください。画像、ファイル、テンプレートは使えません。"
 
 msgid "Select or unselect the row"
 msgstr "行の選択を切り替える"

@@ -1041,6 +1041,7 @@ fn fill(w: &ui::ItemEditor, view: &ItemEditorView) {
     // Before the values that make or drop the path field.
     w.invoke_clear_focus_requests();
     w.set_is_new(view.is_new);
+    w.set_learned(view.learned);
     w.set_more_open(view.more_open);
     w.set_kind_index(to_i32(kind_index(fields.kind)));
     w.set_item_title(fields.title.as_str().into());

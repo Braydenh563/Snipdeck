@@ -56,6 +56,11 @@ where
                     }
                 });
                 self.library_changed();
+                if let Some(id) = slot.made.filter(|_| slot.learned) {
+                    // The items it was made from give up the selection, so the next key uses it.
+                    self.main_fresh();
+                    self.main.select_item(id);
+                }
             }
             Err(()) => self.item_editor = Some(slot),
         }
@@ -234,6 +239,7 @@ where
                     Ok(())
                 });
                 if done.is_ok() {
+                    slot.made = Some(item.id);
                     recorded = Some((
                         Action::Add,
                         vec![Change::Create(vec![Trashable::Item(item.id)])],

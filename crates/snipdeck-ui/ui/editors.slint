@@ -740,6 +740,8 @@ export component ItemEditor inherits Window {
     // The longest title, in characters (one limit everywhere a title is made); the host sets it.
     in property <int> title-max: 200;
     out property <string> title-count: @tr("{} of {} characters", root.item-title.character-count, root.title-max);
+    // The template was worked out from the items the user selected: a line under the text says so.
+    in property <bool> learned: false;
     in property <string> content-error;
     // The text is over one part (16 KB, SPEC §5.4): the field shows `parts[part-index]` and the host keeps the rest, so a
     // keystroke never re-shapes more than a part. `content-size` is the whole text's size ("2.4 MB"). The host puts the
@@ -1445,6 +1447,13 @@ export component ItemEditor inherits Window {
                                     if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
                                     if (!self.has-focus) { root.ac-rows = []; root.tab-leaves = false; }
                                 }
+                            }
+                            if root.learned && root.kind-index == 3: Text {
+                                text: @tr("Made from the items you selected, which stay as they are. Each part in curly brackets is a place where they differ.");
+                                color: Theme.text-secondary;
+                                font-family: Fonts.sans;
+                                font-size: Type.sm;
+                                wrap: word-wrap;
                             }
                             if root.tab-hinted && content-field.has-focus && (root.kind-index == 1 || root.kind-index == 3): Text {
                                 text: @tr("Tab indents. Press Esc, then Tab, to leave the field.");

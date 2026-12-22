@@ -26,6 +26,8 @@ use super::{
 
 /// The most blanks a learned template has. Texts that need more are not versions of one text.
 pub const MAX_BLANKS: usize = 20;
+/// The longest title, in characters.
+const MAX_TITLE: usize = 60;
 /// The most table cells one template's texts are compared with, all together (4 bytes each).
 const MAX_CELLS: usize = 6_000_000;
 /// The most text one template is learned from, all examples together, in bytes. Snippets are far
@@ -52,6 +54,8 @@ pub struct Words<'a> {
 pub struct Learned {
     /// The template's text. It parses.
     pub text: String,
+    /// A name for it, from the words the texts share; empty when there is none to tell it by.
+    pub title: String,
     /// How many different answers it asks for.
     pub blanks: usize,
 }
@@ -435,9 +439,37 @@ struct Blank<'a> {
 pub fn learn(examples: &[&str], words: &Words<'_>, locale: Locale) -> Result<Learned, Refusal> {
     let (text, blanks) = work_out(examples, words, locale)?;
     Ok(Learned {
+        title: title_of(&text),
         text,
         blanks: blanks.len(),
     })
+}
+
+/// A name for the template `text`: the words its first telling line starts with, up to the first
+/// blank ("Thank you for your order"). Empty when they are too few to tell it by.
+fn title_of(text: &str) -> String {
+    let line = text
+        .lines()
+        .nth(crate::card_title::title_line_index(text))
+        .unwrap_or_default();
+    let said = line.split(['{', '}']).next().unwrap_or_default();
+    let mut title = String::new();
+    for word in said.split_whitespace() {
+        if title.chars().count() + word.chars().count() >= MAX_TITLE {
+            break;
+        }
+        if !title.is_empty() {
+            title.push(' ');
+        }
+        title.push_str(word);
+    }
+    let title = title.trim_end_matches(|c: char| !c.is_alphanumeric());
+    // Two words, or as much in a script that puts no spaces between them.
+    if title.contains(' ') || title.chars().filter(|c| !c.is_ascii()).count() >= 4 {
+        title.to_owned()
+    } else {
+        String::new()
+    }
 }
 
 /// [`learn`]'s template, with its blanks and what each example has in them.

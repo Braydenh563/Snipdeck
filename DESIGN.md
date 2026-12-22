@@ -350,7 +350,7 @@ The Panel's keep-on-top pin has no chord: use the header button or the palette.
 ### Item menu (one definition)
 
 Main and the Panel offer one item menu: Use, Copy, Paste as, Open in Colours, Edit, Duplicate, Move to list, Pin, Move up, Move down, Group, Move to Trash, in that order and with the same words (`controller/item_menu.rs`; `item_menu_parity.rs` checks both). Window-only entries, with the reason:
-- Main only: **Tags...** (the tag chooser lives in Main).
+- Main only: **Tags...** (the tag chooser lives in Main); **Make a template from these…**, after Duplicate and only while two or more items are selected (the Panel uses items one at a time).
 - Panel only: **Colour** and **Sensitive** (Main sets them in the editor), **Stack** (the paste stack is a Panel feature).
 
 ### Hotkey recorder

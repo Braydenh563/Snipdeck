@@ -2285,6 +2285,9 @@ msgstr "长格式：{}"
 msgid "Lowest: {}"
 msgstr "最小值：{}"
 
+msgid "Made from the items you selected, which stay as they are. Each part in curly brackets is a place where they differ."
+msgstr "根据所选片段生成，原片段保持不变。花括号中的每个部分都是它们的不同之处。"
+
 msgid "Main list"
 msgstr "主列表"
 
@@ -3968,8 +3971,8 @@ msgstr "选择所有片段"
 msgid "Select items"
 msgstr "选择片段"
 
-msgid "Select only items with text. Pictures, files and templates can’t be used."
-msgstr "请只选择含有文字的片段。图片、文件和模板不能使用。"
+msgid "Select only text, code or link items. Pictures, files and templates can’t be used."
+msgstr "请只选择文本、代码或链接片段。图片、文件和模板不能使用。"
 
 msgid "Select or unselect the row"
 msgstr "选中或取消选中该行"
