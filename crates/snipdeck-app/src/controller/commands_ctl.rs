@@ -21,6 +21,7 @@ const fn item_action(command: Command) -> Option<MainAction> {
         Command::UsePlain => MainAction::UsePlain,
         Command::CopyItem => MainAction::Copy,
         Command::DuplicateItem => MainAction::Duplicate,
+        Command::MakeTemplate => MainAction::MakeTemplate,
         Command::EditItem => MainAction::Edit,
         Command::PinItem | Command::UnpinItem => MainAction::Pin,
         Command::AddToStack => MainAction::Stack,
@@ -86,8 +87,9 @@ where
             MainAction::Duplicate => self.duplicate(&[id]),
             MainAction::Delete => self.trash_items(&[id]),
             MainAction::Stack => self.add_to_stack(&[id]),
-            // The Panel has no Trash and no choosers.
+            // The Panel has no Trash and no choosers, and a template is made from several rows.
             MainAction::Restore
+            | MainAction::MakeTemplate
             | MainAction::DeleteForever
             | MainAction::Move
             | MainAction::Tag
@@ -198,6 +200,7 @@ where
             | Command::UseItem
             | Command::CopyItem
             | Command::DuplicateItem
+            | Command::MakeTemplate
             | Command::EditItem
             | Command::PinItem
             | Command::UnpinItem

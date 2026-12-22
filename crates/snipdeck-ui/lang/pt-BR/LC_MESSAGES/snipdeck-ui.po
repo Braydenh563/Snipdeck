@@ -359,6 +359,9 @@ msgstr "Uma resposta novamente, com uma transformação"
 msgid "An item is open in the editor, so the pasted text was not added. Close it, then paste again."
 msgstr "Há um trecho aberto no editor, então o texto colado não foi adicionado. Feche-o e cole novamente."
 
+msgid "An item is open in the editor. Close it, then make the template again."
+msgstr "Há um trecho aberto no editor. Feche-o e crie o modelo novamente."
+
 msgid "Analogous"
 msgstr "Análogas"
 
@@ -504,6 +507,9 @@ msgstr "Antes de uma opção, marca a que começa selecionada. Uma opção vazia
 
 msgid "Below"
 msgstr "Abaixo"
+
+msgid "Blank"
+msgstr "Lacuna"
 
 msgid "Blue"
 msgstr "Azul"
@@ -1249,6 +1255,9 @@ msgstr "Escuro"
 
 msgid "Data folder"
 msgstr "Pasta de dados"
+
+msgid "Date"
+msgstr "Data"
 
 msgid "Date and time format"
 msgstr "Formato de data e hora"
@@ -2318,6 +2327,9 @@ msgstr "Por extenso: {}"
 msgid "Lowest: {}"
 msgstr "Mínimo: {}"
 
+msgid "Made from the items you selected, which stay as they are. Each part in curly brackets is a place where they differ."
+msgstr "Criado a partir dos trechos selecionados, que não mudam. Cada parte entre chaves é um ponto em que eles diferem."
+
 msgid "Main list"
 msgstr "Lista principal"
 
@@ -2332,6 +2344,9 @@ msgstr "Densidade das listas principais: compacta"
 
 msgid "Main window"
 msgstr "Janela principal"
+
+msgid "Make a template from these…"
+msgstr "Criar um modelo com estes…"
 
 msgid "Make current"
 msgstr "Tornar atual"
@@ -4034,6 +4049,9 @@ msgstr "Selecionar todos os trechos"
 msgid "Select items"
 msgstr "Selecionar trechos"
 
+msgid "Select only text, code or link items. Pictures, files and templates can’t be used."
+msgstr "Selecione apenas trechos de texto, código ou link. Imagens, arquivos e modelos não podem ser usados."
+
 msgid "Select or unselect the row"
 msgstr "Selecionar ou desmarcar a linha"
 
@@ -4638,6 +4656,9 @@ msgstr "Esse arquivo tem mais de {} MB, o máximo que um trecho pode guardar."
 msgid "That is too many files to add at once"
 msgstr "São arquivos demais para adicionar de uma vez"
 
+msgid "That is too much text to compare. Select fewer or shorter items."
+msgstr "É texto demais para comparar. Selecione menos trechos ou trechos mais curtos."
+
 msgid "That isn’t a Beeftext export."
 msgstr "Isso não é uma exportação do Beeftext."
 
@@ -4852,6 +4873,12 @@ msgstr "Não há lista para salvar. Adicione uma lista primeiro."
 
 msgid "These shortcuts are not working: {}. Settings > Shortcuts says why."
 msgstr "Estes atalhos não estão funcionando: {}. Configurações > Atalhos mostra o motivo."
+
+msgid "These texts are the same, so there is nothing to fill in"
+msgstr "Estes textos são iguais, então não há nada a preencher"
+
+msgid "These texts have too little in common for one template"
+msgstr "Estes textos têm muito pouco em comum para um só modelo"
 
 msgid "Third-party notices"
 msgstr "Avisos de terceiros"
@@ -5888,6 +5915,9 @@ msgstr "fixar"
 msgid "pin always on top stay hide click away blur"
 msgstr "fixar sempre no topo permanecer ocultar clicar fora"
 
+msgid "placeholders blanks fill in form examples combine merge similar"
+msgstr "espaços reservados lacunas preencher formulário exemplos combinar mesclar parecidos"
+
 msgid "preferences options configure hotkeys theme backup"
 msgstr "preferências opções configurar atalhos tema backup"
 
@@ -6512,6 +6542,10 @@ msgstr "Espaço"
 msgctxt "key"
 msgid "Up"
 msgstr "Cima"
+
+msgctxt "person"
+msgid "Name"
+msgstr "Nome"
 
 msgctxt "shortcut row"
 msgid "Hello"

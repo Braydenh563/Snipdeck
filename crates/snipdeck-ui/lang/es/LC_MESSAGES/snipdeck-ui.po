@@ -359,6 +359,9 @@ msgstr "Una respuesta otra vez, con una transformación"
 msgid "An item is open in the editor, so the pasted text was not added. Close it, then paste again."
 msgstr "Hay un fragmento abierto en el editor, así que el texto pegado no se añadió. Ciérralo y vuelve a pegar."
 
+msgid "An item is open in the editor. Close it, then make the template again."
+msgstr "Hay un fragmento abierto en el editor. Ciérralo y vuelve a crear la plantilla."
+
 msgid "Analogous"
 msgstr "Análogos"
 
@@ -504,6 +507,9 @@ msgstr "Antes de una opción, marca la que aparece seleccionada al empezar. Una 
 
 msgid "Below"
 msgstr "Abajo"
+
+msgid "Blank"
+msgstr "Hueco"
 
 msgid "Blue"
 msgstr "Azul"
@@ -1249,6 +1255,9 @@ msgstr "Oscuro"
 
 msgid "Data folder"
 msgstr "Carpeta de datos"
+
+msgid "Date"
+msgstr "Fecha"
 
 msgid "Date and time format"
 msgstr "Formato de fecha y hora"
@@ -2318,6 +2327,9 @@ msgstr "Largo: {}"
 msgid "Lowest: {}"
 msgstr "Mínimo: {}"
 
+msgid "Made from the items you selected, which stay as they are. Each part in curly brackets is a place where they differ."
+msgstr "Creada a partir de los fragmentos seleccionados, que no cambian. Cada parte entre llaves es un lugar en el que difieren."
+
 msgid "Main list"
 msgstr "Lista principal"
 
@@ -2332,6 +2344,9 @@ msgstr "Densidad de las listas principales: compacta"
 
 msgid "Main window"
 msgstr "Ventana principal"
+
+msgid "Make a template from these…"
+msgstr "Crear una plantilla con estos…"
 
 msgid "Make current"
 msgstr "Establecer como actual"
@@ -4034,6 +4049,9 @@ msgstr "Selecciona todos los fragmentos"
 msgid "Select items"
 msgstr "Seleccionar fragmentos"
 
+msgid "Select only text, code or link items. Pictures, files and templates can’t be used."
+msgstr "Selecciona solo fragmentos de texto, código o enlace. No se pueden usar imágenes, archivos ni plantillas."
+
 msgid "Select or unselect the row"
 msgstr "Seleccionar o deseleccionar la fila"
 
@@ -4638,6 +4656,9 @@ msgstr "Ese archivo supera los {} MB, el máximo que puede contener un fragmento
 msgid "That is too many files to add at once"
 msgstr "Son demasiados archivos para añadir a la vez"
 
+msgid "That is too much text to compare. Select fewer or shorter items."
+msgstr "Es demasiado texto para comparar. Selecciona menos fragmentos o más cortos."
+
 msgid "That isn’t a Beeftext export."
 msgstr "Eso no es una exportación de Beeftext."
 
@@ -4852,6 +4873,12 @@ msgstr "No hay ninguna lista donde guardar. Añade primero una lista."
 
 msgid "These shortcuts are not working: {}. Settings > Shortcuts says why."
 msgstr "Estos atajos no funcionan: {}. Configuración > Atajos indica por qué."
+
+msgid "These texts are the same, so there is nothing to fill in"
+msgstr "Estos textos son iguales, así que no hay nada que rellenar"
+
+msgid "These texts have too little in common for one template"
+msgstr "Estos textos tienen muy poco en común para una sola plantilla"
 
 msgid "Third-party notices"
 msgstr "Avisos de terceros"
@@ -5888,6 +5915,9 @@ msgstr "fijar"
 msgid "pin always on top stay hide click away blur"
 msgstr "fijar siempre encima permanecer ocultar clic fuera"
 
+msgid "placeholders blanks fill in form examples combine merge similar"
+msgstr "marcadores huecos rellenar formulario ejemplos combinar unir parecidos"
+
 msgid "preferences options configure hotkeys theme backup"
 msgstr "preferencias opciones configurar atajos tema copia de seguridad"
 
@@ -6512,6 +6542,10 @@ msgstr "Espacio"
 msgctxt "key"
 msgid "Up"
 msgstr "Arriba"
+
+msgctxt "person"
+msgid "Name"
+msgstr "Nombre"
 
 msgctxt "shortcut row"
 msgid "Hello"

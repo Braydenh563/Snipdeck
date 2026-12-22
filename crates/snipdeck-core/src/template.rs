@@ -107,6 +107,7 @@ use crate::Timestamp;
 
 mod ask;
 mod calc;
+pub mod learn;
 mod locale;
 pub mod transform;
 
