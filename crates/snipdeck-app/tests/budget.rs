@@ -302,6 +302,7 @@ fn measure_picker_and_palette_budgets() {
         can_undo: true,
         can_redo: true,
         lock_set: true,
+        locked: false,
         trash_full: true,
         stack: true,
     };
