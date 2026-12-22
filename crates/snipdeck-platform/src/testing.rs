@@ -39,6 +39,8 @@ pub struct FakeClipboard {
     pub fail_snapshot: bool,
     /// Make writes fail.
     pub fail_write: bool,
+    /// The clipboard thread is stuck: its sequence number cannot be read.
+    pub stuck: bool,
     /// How many writes still succeed before they fail (`None`: no limit).
     pub writes_left: Option<u32>,
     /// The snapshot left a format out (`is_complete` is false).

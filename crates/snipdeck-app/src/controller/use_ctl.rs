@@ -1604,13 +1604,18 @@ where
             Ok(usecase::Started::Waiting(pending)) => {
                 self.start_waiting_paste(item, pending, route, pasted_into, sequence_before, aimed)
             }
-            Err(error) => {
-                if part_sent.get() {
-                    self.queue.used(item);
-                }
-                self.use_stopped(&request, selection, erase, error)
-            }
+            Err(_) if part_sent.get() => self.use_cut_off(item),
+            Err(error) => self.use_stopped(&request, selection, erase, error),
         }
+    }
+
+    /// The clipboard failed after part of template `item` was sent. It is not offered again (its
+    /// start would be sent twice), and a sensitive part left on the clipboard is cleared.
+    fn use_cut_off(&mut self, item: ItemId) -> UseResult {
+        self.queue.used(item);
+        self.schedule_clipboard_clear(item, UseOutcome::PastedNotRestored);
+        self.show_toast(neutral(ToastMessage::PastedPartly));
+        UseResult::Failed
     }
 
     /// The use of `request` ended in `error`: called off, waiting for a form's answers, or failed.

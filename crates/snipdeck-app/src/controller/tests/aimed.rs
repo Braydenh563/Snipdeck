@@ -286,6 +286,12 @@ fn a_template_the_clipboard_stopped_part_way_is_not_sent_again_either() {
         w.ctl.services.clipboard.writes_left = Some(writes);
         assert_eq!(w.ctl.paste_next(), Some(UseResult::Failed));
         assert_eq!(keys_sent(&w) > 0, writes > 0);
+        let said = if writes > 0 {
+            ToastMessage::PastedPartly
+        } else {
+            ToastMessage::ClipboardBusy
+        };
+        assert_eq!(message(&w), Some(said));
         w.ctl.services.clipboard.writes_left = None;
         assert_eq!(next_title(&w).as_deref(), Some(title), "{writes}");
     }
@@ -298,6 +304,7 @@ fn what_became_of_a_paste_is_said_over_the_other_app() {
         ToastMessage::CopiedTargetGone,
         ToastMessage::CopiedPartlySent,
         ToastMessage::ClipboardNotPutBack,
+        ToastMessage::PastedPartly,
     ] {
         assert!(message.lands_elsewhere(), "{message:?}");
     }

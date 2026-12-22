@@ -572,6 +572,8 @@ pub enum ToastMessage {
     /// "Nothing was pasted: another window came to the front. ...": a use that waited for the
     /// paste before it found the user in another window.
     NotPastedWindowChanged,
+    /// "Only part of the template was pasted: ...": the clipboard failed between two pieces.
+    PastedPartly,
     /// "Couldn’t put back what you had copied. ...": another program held the clipboard all the
     /// while after a selection was read.
     ClipboardNotPutBack,
@@ -680,6 +682,7 @@ impl ToastMessage {
                 | Self::CopiedPartlySent
                 | Self::NotPastedWindowChanged
                 | Self::ClipboardNotPutBack
+                | Self::PastedPartly
         )
     }
 }

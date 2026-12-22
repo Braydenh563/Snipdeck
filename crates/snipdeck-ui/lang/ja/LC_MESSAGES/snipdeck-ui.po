@@ -2907,6 +2907,9 @@ msgstr "この色の上"
 msgid "On white"
 msgstr "白の上"
 
+msgid "Only part of the template was pasted: another program kept the clipboard busy"
+msgstr "テンプレートの一部だけが貼り付けられました。別のプログラムがクリップボードを使用し続けていました"
+
 msgid "Only text that has been typed counts: while an input method (Japanese, Chinese) is still composing, nothing expands until you commit the text."
 msgstr "入力済みのテキストだけが対象です。入力方式(日本語、中国語)で変換中のあいだは、テキストを確定するまで何も展開されません。"
 
