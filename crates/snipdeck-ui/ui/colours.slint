@@ -556,7 +556,7 @@ component FormatList inherits Rectangle {
     callback focus-text(string);
     callback reveal(length, length);
 
-    property <length> row-h: Space.hit;
+    property <length> row-h: max(Space.hit, Type.line-sm + Space.s2);
     // The label column is as wide as the widest label ("Name" translates to something longer in some languages).
     property <length> label-w: label-measure.preferred-width;
     property <length> default-w: default-measure.preferred-width;
@@ -990,7 +990,10 @@ component ContrastLine inherits Rectangle {
     property <length> left: Space.s2;
     property <length> limit: root.width - Space.s2;
     property <length> gap: Space.s2;
-    property <length> top: Space.s6 + Space.s1 + Space.s5;
+    // At a large text size the name wraps beside its ratio, and everything under the two moves down.
+    property <length> name-extra: name.height - Space.s6;
+    property <length> apca-h: max(Space.s5, Type.line-xs);
+    property <length> top: Space.s6 + Space.s1 + root.name-extra + root.apca-h;
     callback fix();
     height: m5.y + m5.height + Space.s0-5 + (root.data.fix-text != "" ? fix-btn.height + Space.s0-5 : 0px);
     accessible-role: list-item;
@@ -1013,20 +1016,22 @@ component ContrastLine inherits Rectangle {
             height: parent.height;
         }
     }
-    Text {
+    name := Text {
         x: Space.s12 + Space.s2;
         y: Space.s1;
-        height: Space.s6;
+        width: max(0px, root.width - Space.s2 - ratio.preferred-width - Space.s1 - self.x);
+        height: max(Space.s6, self.preferred-height);
+        wrap: word-wrap;
         text: root.data.name;
         font-family: Fonts.sans;
         font-size: Type.sm;
         color: Theme.text-primary;
         vertical-alignment: center;
     }
-    Text {
+    ratio := Text {
         x: parent.width - Space.s2 - self.preferred-width;
         y: Space.s1;
-        height: Space.s6;
+        height: name.height;
         text: root.data.ratio + ":1";
         font-family: Fonts.mono;
         font-size: Type.sm;
@@ -1063,9 +1068,9 @@ component ContrastLine inherits Rectangle {
     }
     Text {
         x: root.left;
-        y: Space.s6 + Space.s1;
+        y: Space.s6 + Space.s1 + root.name-extra;
         width: root.width - 2 * Space.s2;
-        height: Space.s5;
+        height: root.apca-h;
         text: root.data.over != "" ? root.data.apca + " · " + root.data.over : root.data.apca;
         font-family: Fonts.sans;
         font-size: Type.xs;

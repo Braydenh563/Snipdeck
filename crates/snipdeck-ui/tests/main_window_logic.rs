@@ -2543,6 +2543,24 @@ ui_tests! {
         }
     }
 
+    fn enter_on_the_sensitive_switch_flips_it_and_does_not_save() {
+        let (ui, log) = start();
+        ui.set_section(MainSection::List);
+        ui.set_section_index(0);
+        settle();
+        chord(ui.window(), &[Key::Control], "n");
+        settle();
+        type_text(ui.window(), "PIN 4711");
+        for _ in 0..3 {
+            press(ui.window(), &key(Key::Tab));
+        }
+        take(&log);
+        press(ui.window(), &key(Key::Return));
+        assert_eq!(take(&log), Vec::<String>::new(), "nothing is saved from the switch");
+        let switch = find(&ui, "Sensitive", AccessibleRole::Switch);
+        assert_eq!(switch.accessible_checked(), Some(true), "Enter turned the switch on");
+    }
+
     fn ctrl_n_in_an_open_list_focuses_the_quick_add_box_and_saves_with_enter() {
         let (ui, log) = start();
         assert!(missing(&ui, "New item in All items", AccessibleRole::Button), "no box outside a list");
@@ -3302,6 +3320,56 @@ ui_tests! {
         press_key(&ui, Key::F6);
         press_key(&ui, Key::Escape);
         assert!(take(&log).contains(&"toast-dismissed".to_string()));
+    }
+
+    fn the_toast_dismiss_button_says_what_it_dismisses() {
+        let (ui, _log) = start();
+        ui.set_toast_text("Copied".into());
+        settle();
+        let close = find(&ui, "Dismiss", AccessibleRole::Button);
+        assert_eq!(close.accessible_description().as_deref(), Some("Copied"));
+    }
+
+    fn type_to_search_after_japanese_text_puts_the_caret_at_its_end() {
+        let (ui, _log) = start();
+        ui.set_query("会议".into());
+        let caret = Rc::new(std::cell::Cell::new(-1));
+        let seen = caret.clone();
+        ui.on_suggest_requested(move |_, at| seen.set(at));
+        ui.invoke_focus_items();
+        settle();
+        press(ui.window(), "a");
+        assert_eq!(usize::try_from(caret.get()), Ok("会议a".len()), "a byte offset");
+    }
+
+    // Round 7, L1: the Recent page counts what it lists.
+    fn the_recent_page_counts_its_rows() {
+        let (ui, _log) = start();
+        let entry = |id: i32| snipdeck_ui::RecentRow { id, preview: "x".into(), app: "".into(), age_minutes: 1, kind: snipdeck_ui::ItemKind::Text, image: slint::Image::default() };
+        ui.set_recent_on(true);
+        ui.set_recent_rows(ModelRc::new(VecModel::from(vec![entry(1), entry(2), entry(3)])));
+        ui.set_section(MainSection::Recent);
+        settle();
+        assert!(!missing(&ui, "3 items", AccessibleRole::Text));
+        // Searching there, the line still counts the entries the page shows.
+        ui.set_query("x".into());
+        settle();
+        assert!(!missing(&ui, "3 items", AccessibleRole::Text));
+    }
+
+    // Round 7, M10: a search that finds nothing says hidden text was not searched.
+    fn an_empty_search_says_sensitive_text_is_not_searched() {
+        let (ui, _log) = start();
+        ui.set_secrets_exist(true);
+        ui.set_rows(ModelRc::new(VecModel::<snipdeck_ui::MainRow>::default()));
+        ui.set_query("yakdoor".into());
+        settle();
+        find(&ui, "No matches", AccessibleRole::Text);
+        assert!(
+            by_role(&ui, AccessibleRole::Text)
+                .iter()
+                .any(|t| t.accessible_label().is_some_and(|l| l.contains("Sensitive items is not searched"))),
+        );
     }
 
     fn the_toast_has_a_close_button() {

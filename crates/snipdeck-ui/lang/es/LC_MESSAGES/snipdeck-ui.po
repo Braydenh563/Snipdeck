@@ -2408,6 +2408,9 @@ msgstr "Hacer el panel más estrecho"
 msgid "Make the Panel wider"
 msgstr "Hacer el panel más ancho"
 
+msgid "Make the window wider to see the detail pane"
+msgstr "Ensancha la ventana para ver el panel de detalles"
+
 msgid "Make {} the start board"
 msgstr "Usar {} como tablero de inicio"
 
@@ -2840,6 +2843,9 @@ msgstr "Sin coincidencias"
 msgid "No matches in all boards"
 msgstr "Sin coincidencias en todos los tableros"
 
+msgid "No matches in the Trash"
+msgstr "Sin coincidencias en la papelera"
+
 msgid "No messages yet."
 msgstr "Aún no hay mensajes."
 
@@ -2932,6 +2938,12 @@ msgstr "No se copió nada. Estos fragmentos no tienen texto."
 
 msgid "Nothing has this label"
 msgstr "Nada tiene esta etiqueta"
+
+msgid "Nothing in the Trash matches “{}”."
+msgstr "Nada en la papelera coincide con “{}”."
+
+msgid "Nothing in this list matches “{}”."
+msgstr "Nada en esta lista coincide con “{}”."
 
 msgid "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} day, whichever comes first. Passwords from password managers and sensitive items are never kept."
 msgid_plural "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and sensitive items are never kept."
@@ -3716,6 +3728,9 @@ msgstr "Recientes: días conservados"
 msgid "Recent: most copies kept"
 msgstr "Recientes: máximo de copias"
 
+msgid "Recent: what you copied, newest first"
+msgstr "Recientes: lo que has copiado, lo más nuevo primero"
+
 msgid "Recently used"
 msgstr "Usados recientemente"
 
@@ -4103,6 +4118,9 @@ msgstr "Buscar emoji, kaomoji, iconos, caracteres"
 
 msgid "Search every board and paste without opening the window."
 msgstr "Busca en todos los tableros y pega sin abrir la ventana."
+
+msgid "Search everything"
+msgstr "Buscar en todo"
 
 msgid "Search field"
 msgstr "Campo de búsqueda"
@@ -5010,6 +5028,9 @@ msgstr "El atajo de cada una aparece a su lado."
 msgid "The taskbar is on that edge. Pick another edge, or move the taskbar."
 msgstr "La barra de tareas está en ese borde. Elige otro borde o mueve la barra de tareas."
 
+msgid "The text of Sensitive items is not searched."
+msgstr "No se busca en el texto de los fragmentos sensibles."
+
 msgid "The text of another item"
 msgstr "El texto de otro fragmento"
 
@@ -5154,8 +5175,8 @@ msgstr "No se puede leer esta plantilla. Ábrela para corregirla."
 msgid "This template can’t be read: {}."
 msgstr "No se puede leer esta plantilla: {}."
 
-msgid "This text is already saved as {} in {}."
-msgstr "Este texto ya está guardado como {} en {}."
+msgid "This text is already saved as “{}” in {}."
+msgstr "Este texto ya está guardado como “{}” en {}."
 
 msgid "This text is over {} KB, the most that can be edited here. Shorten it, or keep it in a file."
 msgstr "Este texto supera los {} KB, el máximo que se puede editar aquí. Acórtalo o guárdalo en un archivo."
@@ -5597,6 +5618,9 @@ msgstr "Los cambios no se han guardado."
 
 msgid "What you changed in this item has not been saved."
 msgstr "Los cambios en este fragmento no se han guardado."
+
+msgid "What you copied, newest first."
+msgstr "Lo que has copiado, lo más nuevo primero."
 
 msgid "Wheel"
 msgstr "Rueda"
@@ -6510,6 +6534,11 @@ msgid_plural "{} matches in all boards"
 msgstr[0] "{} coincidencia en todos los tableros"
 msgstr[1] "{} coincidencias en todos los tableros"
 
+msgid "{} match in the Trash"
+msgid_plural "{} matches in the Trash"
+msgstr[0] "{} coincidencia en la papelera"
+msgstr[1] "{} coincidencias en la papelera"
+
 msgid "{} may have been saved in an older format. After importing, check that accented letters look right."
 msgstr "Puede que {} se haya guardado en un formato antiguo. Después de importar, comprueba que las letras acentuadas se vean bien."
 
@@ -6655,9 +6684,6 @@ msgstr "{} {}"
 
 msgid "{} · {}"
 msgstr "{} · {}"
-
-msgid "{}, colour {}"
-msgstr "{}, color {}"
 
 msgid "{}, empty for today"
 msgstr "{}, vacío para hoy"

@@ -32,6 +32,10 @@ export component QuickAdd inherits Rectangle {
     // The host puts this up (before the callback returns) when it did not take the text: a failed save, or an item
     // editor that was already open and only came to the front. The box then keeps its text and stays open.
     in property <int> keep-ticks: 0;
+    // The room the list leaves the box. At a large text size in a small window the whole box does not fit (round 7,
+    // M18): then it is the text and its buttons, and the title, kind and Sensitive are in "More options".
+    in property <length> max-h: 100000px;
+    property <bool> tight: SystemLook.text-scale > 1 && root.max-h < 260px * SystemLook.text-scale;
     // Shows a "More options" button (the full editor) beside Cancel, (Ctrl+Shift+N is New list in both windows).
     in property <bool> show-more: false;
 
@@ -165,7 +169,8 @@ export component QuickAdd inherits Rectangle {
             }
             // Enter on a focused button presses that button (blind test 1, M1); anywhere else it saves, unless the text
             // already has several lines, or is Code: then Enter is a new line and Ctrl+Enter saves (as in the full editor).
-            if (event.text == Key.Return && !event.modifiers.shift && !root.button-focused
+            // On the Sensitive switch, Enter is the switch's: saving there stored the text unprotected (round 7, M4).
+            if (event.text == Key.Return && !event.modifiers.shift && !root.button-focused && !sensitive-switch.has-focus
                 && (event.modifiers.control || root.enter-saves)) {
                 root.submit();
                 return accept;
@@ -177,12 +182,14 @@ export component QuickAdd inherits Rectangle {
             padding: Space.s1;
             field := TextField {
                 single-line: false;
-                min-lines: 3;
-                max-lines: 6;
+                min-lines: root.tight ? 1 : 3;
+                max-lines: root.tight ? 2 : 6;
                 monospace: root.kind == 3;
                 placeholder: root.kind == 3 ? @tr("Add code… (Ctrl+Enter saves)") : @tr("Add an item… (Shift+Enter: new line)");
                 label: @tr("New item");
                 focus-request: root.open-request + root.local-n;
+                // New item pressed again comes back to the draft: selected, the next key would replace it.
+                focus-selects: false;
                 release-on-blur: root.release-on-blur;
             }
             // The name the card shows and the search finds (blind test 3, H7); left empty it comes from the text.
@@ -191,6 +198,8 @@ export component QuickAdd inherits Rectangle {
                 placeholder: @tr("Title (optional)");
                 label: @tr("Title (optional)");
                 release-on-blur: root.release-on-blur;
+                visible: !root.tight;
+                height: root.tight ? 0px : self.preferred-height;
             }
             if !root.enter-saves: Text {
                 text: @tr("Enter adds a line. Ctrl+Enter saves.");
@@ -236,6 +245,8 @@ export component QuickAdd inherits Rectangle {
             // The kinds get the full width and Sensitive sits under them: side by side the row was cut
             // ("Sensitive" 16 px past the Panel's edge, kind names elided; blind test 3 H8).
             VerticalLayout {
+                visible: !root.tight;
+                height: root.tight ? 0px : self.preferred-height;
                 spacing: Space.s2;
                 Segmented {
                     options: [@tr("Text"), @tr("Link"), @tr("Template"), @tr("Code")];
@@ -248,16 +259,26 @@ export component QuickAdd inherits Rectangle {
                 }
                 HorizontalLayout {
                     alignment: start;
-                    Toggle {
+                    sensitive-switch := Toggle {
                         text: @tr("Sensitive");
                         checked <=> root.sensitive;
                     }
                 }
             }
+            if root.show-more && root.tight: HorizontalLayout {
+                alignment: end;
+                if root.show-more && root.tight: Button {
+                    changed has-focus => { root.more-focused = self.has-focus; }
+                    text: @tr("More options");
+                    variant: ButtonVariant.ghost;
+                    a11y-label: @tr("More options: open the full editor");
+                    clicked => { root.more(); }
+                }
+            }
             HorizontalLayout {
                 spacing: Space.s2;
                 alignment: end;
-                if root.show-more: Button {
+                if root.show-more && !root.tight: Button {
                     changed has-focus => { root.more-focused = self.has-focus; }
                     text: @tr("More options");
                     variant: ButtonVariant.ghost;

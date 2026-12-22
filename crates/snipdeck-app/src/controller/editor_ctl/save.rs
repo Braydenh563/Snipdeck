@@ -212,6 +212,12 @@ where
             return self.save_failed(slot, SaveFailure::of(&e));
         }
 
+        // A saved colour's automatic name follows its value; a name the person gave stays. Never for a
+        // sensitive item: a title is not encrypted.
+        let title = renamed_colour(slot, input, text.as_deref())
+            .filter(|_| !sensitive && !slot.original_sensitive)
+            .unwrap_or(title);
+
         let tags = match self.resolve_tags(slot) {
             Ok(t) => t,
             Err(e) => return self.save_failed(slot, SaveFailure::of(&e)),
@@ -721,6 +727,21 @@ fn overlap_title<B: TriggerRepo + ItemRepo>(
         Some(id) => Some(b.item(id)?.title),
         None => Some(String::new()),
     })
+}
+
+/// The new automatic title of a saved colour whose text this edit changes, while its title is still the
+/// automatic one and the person did not touch it.
+fn renamed_colour(
+    slot: &ItemEditorSlot,
+    input: &EditorInput,
+    text: Option<&str>,
+) -> Option<String> {
+    let colour = |t: &str| snipdeck_colour::parse(t.trim()).ok();
+    let old = colour(slot.original_text.as_deref()?)?;
+    let new = colour(text?)?;
+    let title = &slot.opened.as_ref()?.title;
+    (*title == input.title && *title == snipdeck_colour::title_for(old))
+        .then(|| snipdeck_colour::title_for(new))
 }
 
 #[cfg(test)]

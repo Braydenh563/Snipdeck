@@ -921,6 +921,9 @@ where
             self.controller.borrow_mut().hide_panel_hint();
         }
         let view = self.controller.borrow().view();
+        if visible {
+            window.set_secrets_exist(self.controller.borrow().has_sensitive());
+        }
         // The text size is not part of the view: a size chosen in Settings reaches the Panel with the next redraw, not
         // with its next change of view (blind test 2, H3: it waited for a restart).
         if visible {

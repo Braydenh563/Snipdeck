@@ -30,6 +30,7 @@ export component HotkeyHealthLine inherits VerticalLayout {
             font-family: Fonts.sans;
             font-size: Type.sm;
             wrap: word-wrap;
+            min-height: self.preferred-height;
             vertical-alignment: center;
             accessible-role: text;
             accessible-label: root.name + ": " + self.text;

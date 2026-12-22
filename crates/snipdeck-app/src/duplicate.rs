@@ -28,6 +28,23 @@ fn squash(text: &str) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
+/// The most characters of a text that stand in for a missing title.
+const SHORT: usize = 40;
+
+/// `text` as it stands, or cut after its last whole word with an ellipsis (never in the middle of a word).
+fn short(text: &str) -> String {
+    let Some((end, _)) = text.char_indices().nth(SHORT) else {
+        return text.to_owned();
+    };
+    let head = &text[..end];
+    let cut = if text[end..].starts_with(' ') {
+        head
+    } else {
+        head.rsplit_once(' ').map_or(head, |(words, _)| words)
+    };
+    format!("{}…", cut.trim_end())
+}
+
 /// The live, non-sensitive text item that holds `text` (ends trimmed), if any.
 ///
 /// A store that cannot be read finds none: a missed duplicate costs a copy, a failed Save costs
@@ -55,10 +72,10 @@ pub fn find_text<S: ItemRepo + BlobStore + ListRepo>(store: &S, text: &str) -> O
     let list = store.list(found.list_id).ok()?;
     // A title is optional: the card shows the start of the text instead.
     let title = if found.title.trim().is_empty() {
-        crate::panel::untitled_name(found.kind, &squash(&found.preview))
-            .chars()
-            .take(40)
-            .collect()
+        short(&crate::panel::untitled_name(
+            found.kind,
+            &squash(&found.preview),
+        ))
     } else {
         found.title
     };
@@ -68,4 +85,19 @@ pub fn find_text<S: ItemRepo + BlobStore + ListRepo>(store: &S, text: &str) -> O
         list: found.list_id,
         list_name: list.name.as_str().to_owned(),
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::short;
+
+    #[test]
+    fn a_long_start_of_the_text_is_cut_between_words_and_marked() {
+        assert_eq!(short("Buy milk"), "Buy milk");
+        assert_eq!(
+            short("Thanks for your message, we will reply within two days."),
+            "Thanks for your message, we will reply…"
+        );
+        assert_eq!(short(&"é".repeat(50)), format!("{}…", "é".repeat(40)));
+    }
 }

@@ -3,7 +3,7 @@
 
 use slint::ComponentHandle;
 use snipdeck_ui::testing::{Harness, assert_golden};
-use snipdeck_ui::{MainSection, MainWindow, PanelWindow, SettingsPage, SystemLook};
+use snipdeck_ui::{MainSection, MainWindow, PanelLayout, PanelWindow, SettingsPage, SystemLook};
 
 #[path = "support/editor_fixture.rs"]
 mod editor;
@@ -300,4 +300,74 @@ fn the_main_minimum_never_exceeds_the_room_the_screen_gives() {
             );
         }
     }
+}
+
+/// Blind 7 H3: at 225 % text the smallest Panel, with the pinned strip and a one-time hint to show, still has three
+/// whole rows in its list (one row of tiles in Cards): the hint and the strip give way.
+#[test]
+fn the_smallest_panel_keeps_three_rows_at_225() {
+    for (layout, search_always, need) in [
+        (PanelLayout::List, false, 3),
+        (PanelLayout::List, true, 3),
+        (PanelLayout::Compact, false, 3),
+        (PanelLayout::Cards, false, 2),
+    ] {
+        let probe = Harness::new(PanelWindow::new, 361, 700);
+        let set = |ui: &PanelWindow| {
+            ui.global::<SystemLook<'_>>().set_text_scale(2.25);
+            ui.set_layout(layout);
+            ui.set_search_always(search_always);
+            panel::populate(ui);
+            ui.set_hint(0);
+        };
+        set(&probe.component);
+        let _ = probe.render_settled();
+        #[allow(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            reason = "a small positive pixel height"
+        )]
+        let height = probe.component.get_min_h().ceil() as u32;
+        drop(probe);
+        let h = Harness::new(PanelWindow::new, 361, height);
+        set(&h.component);
+        let _ = h.render_settled();
+        let list = rect(&named(&h.component, Role::List, "Items"));
+        let whole = ElementQuery::from_root(&h.component)
+            .match_descendants()
+            .match_accessible_role(Role::ListItem)
+            .find_all()
+            .into_iter()
+            .map(|e| rect(&e))
+            .filter(|r| {
+                r.1 >= list.1 - 0.5 && r.1 + r.3 <= list.1 + list.3 + 0.5 && r.2 > list.2 / 3.0
+            })
+            .count();
+        assert!(
+            whole >= need,
+            "{layout:?}, search always {search_always}: {whole} whole rows in a list {} px high ({height} px window)",
+            list.3
+        );
+    }
+}
+
+/// Blind 7 M18: at 225 % the open add box fits the smallest Panel: the text field and Add are on screen, Add in full.
+#[test]
+fn the_panels_add_box_shows_its_field_and_add_button_at_225() {
+    let h = Harness::new(PanelWindow::new, 369, 500);
+    h.component.global::<SystemLook<'_>>().set_text_scale(2.25);
+    panel::populate(&h.component);
+    let _ = h.render_settled();
+    h.component.set_quick_add_request(1);
+    let _ = h.render_settled();
+    let field = rect(&named(&h.component, Role::TextInput, "New item"));
+    let add = rect(&named(&h.component, Role::Button, "Add item"));
+    for (what, r) in [("the field", field), ("Add", add)] {
+        assert!(
+            r.1 >= 0.0 && r.1 + r.3 <= 500.5,
+            "{what} {r:?} leaves the window"
+        );
+    }
+    // "…" instead of "Add" is a button narrower than its word.
+    assert!(add.2 >= 70.0, "Add is {} px wide", add.2);
 }

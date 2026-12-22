@@ -447,6 +447,7 @@ where
             *self.shown.borrow_mut() = None;
         }
         let screen = self.controller.borrow_mut().main_screen();
+        window.set_secrets_exist(self.controller.borrow().has_sensitive());
         render(
             &window,
             self.shown.borrow().as_ref(),

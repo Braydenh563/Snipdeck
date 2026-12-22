@@ -2255,6 +2255,34 @@ fn the_recent_empty_states_link_opens_settings_at_the_privacy_section() {
     });
 }
 
+/// Round 7, M7: the section's switch is on screen once the page has settled, not scrolled past.
+#[test]
+fn the_recent_empty_states_link_shows_the_switch_it_names() {
+    on_ui_thread(|| {
+        let clock = FixedClock::new(now());
+        let ctl = controller_on(demo::store(now()).unwrap(), &clock);
+        let host: Rc<dyn SettingsHost> = Rc::new(FakeHost::default());
+        let settings_ui = SettingsUi::new(&ctl, None, host);
+        let main_ui = MainUi::new(&ctl);
+        main_ui.open().unwrap();
+        main_ui
+            .window()
+            .unwrap()
+            .invoke_privacy_settings_requested();
+        let page = settings_ui.window().expect("created");
+        page.window()
+            .set_size(slint::LogicalSize::new(640.0, 600.0));
+        for _ in 0..20 {
+            i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(50));
+        }
+        let switch = ElementHandle::find_by_accessible_label(&page, "Keep what you copy in Recent")
+            .find(|e| e.accessible_role() == Some(AccessibleRole::Switch))
+            .expect("the switch");
+        let y = switch.absolute_position().y;
+        assert!(y >= 0.0 && y + switch.size().height <= 600.0, "at {y}");
+    });
+}
+
 // ---- Import ---------------------------------------------------------------------------------
 
 #[test]
@@ -4331,6 +4359,80 @@ fn restore_cancel_and_backup_delete_hand_the_keyboard_on() {
         slint::platform::update_timers_and_animations();
         assert_eq!(r.ui.get_backups().row_count(), 0, "the backup went");
         assert_eq!(held(&r, "deleting a backup"), "Back up now");
+    });
+}
+
+/// Blind round 7, L6: after restoring by keyboard the focus stays with the backup list, not on "Open data folder".
+#[test]
+fn a_finished_restore_keeps_the_keyboard_in_the_backup_list() {
+    on_ui_thread(|| {
+        // The library has lost an item since the backup, so there is something to restore.
+        let a = rig_on(
+            demo::store(now()).unwrap(),
+            tempfile::tempdir().unwrap(),
+            true,
+        );
+        a.ui.invoke_backup_now_requested();
+        let mut store = demo::store(now()).unwrap();
+        let gone = store
+            .all_items()
+            .unwrap()
+            .into_iter()
+            .find(|i| !i.sensitive);
+        store
+            .trash(Trashable::Item(gone.unwrap().id), now())
+            .unwrap();
+        let r = rig_on(store, a.dir, true);
+        slint::platform::update_timers_and_animations();
+        button_starting(&r, "Restore the backup of").invoke_accessible_default_action();
+        std::thread::sleep(std::time::Duration::from_millis(5));
+        slint::platform::update_timers_and_animations();
+        assert!(r.ui.get_import_open());
+        i_slint_backend_testing::ElementQuery::from_root(&r.ui)
+            .match_descendants()
+            .find_all()
+            .into_iter()
+            .find(|e| {
+                e.accessible_role() == Some(AccessibleRole::Button)
+                    && e.accessible_label().as_deref() == Some("Restore")
+            })
+            .expect("the preview's Restore")
+            .invoke_accessible_default_action();
+        for _ in 0..5 {
+            std::thread::sleep(std::time::Duration::from_millis(5));
+            slint::platform::update_timers_and_animations();
+        }
+        assert!(!r.ui.get_import_open());
+        let now = held(&r, "restoring a backup");
+        assert!(
+            now.starts_with("Restore the backup of"),
+            "the keyboard went to {now:?}"
+        );
+    });
+}
+
+/// Blind round 7, L14: the palette's "Import items" shows the sources to import from, not the top of Settings.
+#[test]
+fn the_import_command_shows_the_import_row() {
+    on_ui_thread(|| {
+        let r = rig();
+        let height = 600.0_f32;
+        r.ui.window()
+            .set_size(slint::LogicalSize::new(640.0, height));
+        r.ui.invoke_run_action(0);
+        for _ in 0..20 {
+            i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(50));
+        }
+        let first = button_starting(&r, "Import from: ");
+        let last = button_starting(&r, "Import from: PhraseExpress");
+        let (top, bottom) = (
+            first.absolute_position().y,
+            last.absolute_position().y + last.size().height,
+        );
+        assert!(
+            top >= 0.0 && bottom <= height,
+            "the sources are at {top}..{bottom}"
+        );
     });
 }
 

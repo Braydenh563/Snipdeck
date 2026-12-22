@@ -31,9 +31,6 @@ use crate::{
     toast::{Toast, ToastKind, ToastMessage},
 };
 
-/// The Picker's width in logical pixels (the window's `preferred-width`).
-pub const PICKER_WIDTH: f32 = 560.0;
-
 /// Where the last popup opened, shared by the Picker and the fill form: a template chosen in
 /// the Picker opens its form at the same place, once the Target's caret is no longer readable
 /// (the Picker has the keyboard by then).
@@ -118,7 +115,12 @@ where
             reduced_motion: view.reduced_motion,
             picker: picker.clone(),
         });
-        let size = (PICKER_WIDTH, window.get_content_height());
+        window.set_secrets_exist(self.controller.borrow().has_sensitive());
+        let mut size = (window.get_fit_width(), window.get_content_height());
+        if self.shell.is_open() {
+            // The width is chosen on opening: a longer tag or count must not move the window mid-use.
+            size.0 = self.size.get().0;
+        }
         let pick = self.controller.borrow().settings().picker_side;
         if self.shell.is_open() {
             // The list grew or shrank: keep the window where it is relative to the caret.

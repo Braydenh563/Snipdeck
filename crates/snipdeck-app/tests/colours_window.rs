@@ -1561,12 +1561,22 @@ fn a_colour_card_paints_its_colour_and_a_checker_for_a_clear_one_and_names_its_k
     r.h.component.invoke_close_colours();
     r.binding.redraw();
     r.settle();
+    // The tile says its kind; the value is the row's, read once (round 7, L11).
     let tile = |hex: &str| {
+        let row = r
+            .rows(AccessibleRole::ListItem)
+            .into_iter()
+            .find(|e| e.accessible_label().is_some_and(|l| l.contains(hex)))
+            .unwrap_or_else(|| panic!("a row for {hex}"));
+        let (top, bottom) = (
+            row.absolute_position().y,
+            row.absolute_position().y + row.size().height,
+        );
         r.rows(AccessibleRole::Image)
             .into_iter()
             .find(|e| {
-                e.accessible_label()
-                    .is_some_and(|l| l.ends_with(&format!(", colour {hex}")))
+                e.accessible_label().as_deref() == Some("Colour")
+                    && (top..bottom).contains(&e.absolute_position().y)
             })
             .unwrap_or_else(|| panic!("a colour tile for {hex}"))
     };
@@ -1592,10 +1602,12 @@ fn a_colour_card_paints_its_colour_and_a_checker_for_a_clear_one_and_names_its_k
         seen
     };
     let opaque = tile("#3a7bd5");
+    // The row's name says the value (`tile` found the row by it); no picture says it a second time.
     assert!(
-        !opaque.accessible_label().unwrap().starts_with("Colour"),
-        "the kind name leads the label: {:?}",
-        opaque.accessible_label()
+        !r.rows(AccessibleRole::Image)
+            .iter()
+            .any(|e| e.accessible_label().is_some_and(|l| l.contains("#3a7bd5"))),
+        "a tile repeats the value"
     );
     assert_eq!(
         pixels(&opaque, 0.0),
@@ -1698,7 +1710,8 @@ fn more_formats_lists_every_code_format_and_the_note_names_a_colour_without_hue(
 fn the_more_formats_button_fits_and_opens_its_menu_at_every_text_size() {
     for hint_up in [false, true] {
         for (width, scale) in [(260_u32, 1.0_f32), (260, 1.5), (320, 2.25), (480, 1.0)] {
-            let height = if hint_up { 1800 } else { 1400 };
+            // Tall enough for the whole tab: what is scrolled away is not in the tree.
+            let height = if hint_up { 2600 } else { 2200 };
             let r = rig_with_hints(false, (width, height), !hint_up);
             r.set_text_scale(scale);
             let at = format!("{width}px, text x{scale}, hint {hint_up}");
@@ -1777,4 +1790,45 @@ fn the_colours_hint_wraps_at_a_large_text_size_instead_of_being_cut() {
         large >= 2.0 * plain,
         "at 225 % the hint is {large} tall, at 100 % {plain}: it is cut to one line"
     );
+}
+
+#[test]
+fn i7_the_contrast_name_and_its_ratio_do_not_run_into_each_other() {
+    let mut bad = Vec::new();
+    for scale in [1.0_f32, 1.5, 2.25] {
+        let r = rig(false, (320, 2600));
+        r.state().invoke_input_edited("#3a7bd5".into());
+        r.set_text_scale(scale);
+        shot(
+            &format!("i7-contrast-{}", (scale * 100.0) as u32),
+            &r.frame(),
+        );
+        let texts = r.rows(AccessibleRole::Text);
+        for name in ["On white", "On black", "On this colour"] {
+            let Some(n) = texts
+                .iter()
+                .find(|e| e.accessible_label().as_deref() == Some(name))
+            else {
+                panic!("no {name}");
+            };
+            let y = n.absolute_position().y;
+            let ratio = texts
+                .iter()
+                .find(|e| {
+                    (e.absolute_position().y - y).abs() < 1.0
+                        && e.accessible_label().is_some_and(|l| l.ends_with(":1"))
+                })
+                .expect("the ratio on the same line");
+            let (end, start) = (
+                n.absolute_position().x + n.size().width,
+                ratio.absolute_position().x,
+            );
+            if end > start {
+                bad.push(format!(
+                    "{scale}: {name} ends at {end}, its ratio starts at {start}"
+                ));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "I7 {bad:?}");
 }

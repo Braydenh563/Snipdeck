@@ -365,6 +365,84 @@ fn a_suggestion_completes_the_word_in_the_main_search() {
     });
 }
 
+// ---- Blind round 7 -----------------------------------------------------------------------------
+
+/// L1: Down, Enter on a word suggestion goes on into the results; a typed letter adds to the search.
+#[test]
+fn a_chosen_word_suggestion_hands_the_keyboard_to_the_results() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.invoke_focus_search();
+        type_text(r.window(), "shop");
+        press(r.window(), &key(Key::DownArrow));
+        press(r.window(), &key(Key::Return));
+        slint::platform::update_timers_and_animations();
+        assert!(r.ui.get_items_focused(), "the keyboard is on the results");
+        type_text(r.window(), " l");
+        assert!(
+            r.ui.get_query().starts_with("shopping"),
+            "typing went on to replace the search: {:?}",
+            r.ui.get_query()
+        );
+    });
+}
+
+/// L4: a deleted list has no text, so its Trash row offers no Copy.
+#[test]
+fn a_deleted_list_in_the_trash_offers_no_copy() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.invoke_list_delete_confirmed(0, true);
+        r.open(MainSection::Trash);
+        r.ui.invoke_select_requested(0, SelectMode::Replace);
+        slint::platform::update_timers_and_animations();
+        assert_eq!(r.titles(), ["Email replies"]);
+        let copies = ElementHandle::find_by_accessible_label(&r.ui, "Copy")
+            .filter(|e| e.accessible_role() == Some(AccessibleRole::Button))
+            .count();
+        assert_eq!(copies, 0);
+    });
+}
+
+/// M9: New item pressed again comes back to the draft, it does not select it.
+#[test]
+fn new_item_again_keeps_the_quick_add_draft() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.open_list(0);
+        r.ui.invoke_focus_items();
+        chord(r.window(), &[Key::Control], "n");
+        slint::platform::update_timers_and_animations();
+        type_text(r.window(), "Buy milk");
+        chord(r.window(), &[Key::Control], "n");
+        slint::platform::update_timers_and_animations();
+        type_text(r.window(), "X");
+        let draft = element(&r.ui, "New item", AccessibleRole::TextInput)
+            .accessible_value()
+            .unwrap_or_default();
+        assert_eq!(draft.as_str(), "Buy milkX");
+    });
+}
+
+/// M10: a search in the Trash says so, and offers to search everything.
+#[test]
+fn an_empty_trash_search_says_trash_and_offers_everything() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.open(MainSection::Trash);
+        r.ui.invoke_focus_search();
+        type_text(r.window(), "milk");
+        slint::platform::update_timers_and_animations();
+        element(&r.ui, "No matches in the Trash", AccessibleRole::Text);
+        r.button("Search everything")
+            .invoke_accessible_default_action();
+        slint::platform::update_timers_and_animations();
+        assert_eq!(r.ui.get_section(), MainSection::All);
+        assert_eq!(r.ui.get_query(), "milk");
+        assert_eq!(r.titles(), ["Shopping list"]);
+    });
+}
+
 #[test]
 fn typing_in_the_search_box_searches_every_board() {
     on_ui_thread(|| {
@@ -2628,6 +2706,10 @@ fn rig_grouped() -> Rig {
     reason = "one scenario over one window: each step starts where the last one left it"
 )]
 #[test]
+#[allow(
+    clippy::too_many_lines,
+    reason = "one row of cases per way to move the cursor"
+)]
 fn a_drag_or_a_toggle_leaves_the_highlight_and_delete_on_one_row() {
     on_ui_thread(|| {
         let mut bad = Vec::new();

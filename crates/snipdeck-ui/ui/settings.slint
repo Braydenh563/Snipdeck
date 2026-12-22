@@ -615,6 +615,19 @@ export component SettingsPage inherits Window {
     property <int> opener: -2;
     property <int> return-seq: 0;
     property <int> anchor-seq: 0;
+    // The same return once more, later: after a restore (it disables, then replaces the backup rows), and to bring
+    // "Import…" into view for the palette's command, whose row may not be built yet.
+    property <bool> return-later: false;
+    // The palette's command also scrolls on to the sources it opened, once they are built.
+    property <bool> show-chooser: false;
+    Timer {
+        interval: 1ms;
+        running: root.return-later && !root.import-open && !root.backup-busy;
+        triggered => {
+            root.return-later = false;
+            root.return-seq += 1;
+        }
+    }
     changed import-open => {
         if (!root.import-open) { root.return-seq += 1; }
     }
@@ -722,8 +735,11 @@ export component SettingsPage inherits Window {
     // The palette's Import / Export / Back up commands: 0 shows the import sources, 1 exports, 2 backs up.
     public function run-action(action: int) {
         if (action == 0) {
+            root.sections-built = root.section-count;
             root.opener = -1;
             root.import-choosing = true;
+            root.return-later = true;
+            root.show-chooser = true;
         } else if (action == 1) {
             root.export-requested();
         } else {
@@ -2233,7 +2249,15 @@ export component SettingsPage inherits Window {
                                 }
                             }
                         }
-                        if root.import-choosing && !root.import-open: VerticalLayout {
+                        if root.import-choosing && !root.import-open: chooser := VerticalLayout {
+                            Timer {
+                                interval: 2ms;
+                                running: root.show-chooser;
+                                triggered => {
+                                    root.show-chooser = false;
+                                    root.reveal-field(chooser.absolute-position.y, chooser.height);
+                                }
+                            }
                             spacing: Space.s2;
                             accessible-role: groupbox;
                             accessible-label: @tr("Choose what to import");
@@ -2461,7 +2485,10 @@ export component SettingsPage inherits Window {
                                     text: root.import-confirm-label;
                                     variant: ButtonVariant.primary;
                                     enabled: root.import-items > 0 || root.import-boards > 0 || root.import-left-out-open;
-                                    clicked => { root.import-confirmed(); }
+                                    clicked => {
+                                        root.return-later = root.import-restore && root.opener >= 0;
+                                        root.import-confirmed();
+                                    }
                                     changed has-focus => {
                                         if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
                                     }

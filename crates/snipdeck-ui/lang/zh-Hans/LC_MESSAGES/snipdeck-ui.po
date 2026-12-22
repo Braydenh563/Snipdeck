@@ -2391,6 +2391,9 @@ msgstr "缩窄面板"
 msgid "Make the Panel wider"
 msgstr "加宽面板"
 
+msgid "Make the window wider to see the detail pane"
+msgstr "加宽窗口即可看到详情窗格"
+
 msgid "Make {} the start board"
 msgstr "将 {} 设为起始看板"
 
@@ -2820,6 +2823,9 @@ msgstr "没有匹配项"
 msgid "No matches in all boards"
 msgstr "所有看板中均无匹配项"
 
+msgid "No matches in the Trash"
+msgstr "回收站中没有匹配项"
+
 msgid "No messages yet."
 msgstr "还没有消息。"
 
@@ -2912,6 +2918,12 @@ msgstr "未复制任何内容。这些片段没有文本。"
 
 msgid "Nothing has this label"
 msgstr "没有项目带此标签"
+
+msgid "Nothing in the Trash matches “{}”."
+msgstr "回收站中没有与“{}”匹配的内容。"
+
+msgid "Nothing in this list matches “{}”."
+msgstr "此列表中没有与“{}”匹配的内容。"
 
 msgid "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} day, whichever comes first. Passwords from password managers and sensitive items are never kept."
 msgid_plural "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and sensitive items are never kept."
@@ -3690,6 +3702,9 @@ msgstr "最近：保留天数"
 msgid "Recent: most copies kept"
 msgstr "最近：最大保留副本数"
 
+msgid "Recent: what you copied, newest first"
+msgstr "最近：你复制的内容，最新的在前"
+
 msgid "Recently used"
 msgstr "最近使用"
 
@@ -4069,6 +4084,9 @@ msgstr "搜索表情、颜文字、图标、字符"
 
 msgid "Search every board and paste without opening the window."
 msgstr "搜索所有看板，无需打开窗口即可粘贴。"
+
+msgid "Search everything"
+msgstr "搜索全部"
 
 msgid "Search field"
 msgstr "搜索框"
@@ -4967,6 +4985,9 @@ msgstr "每个操作的快捷键显示在旁边。"
 msgid "The taskbar is on that edge. Pick another edge, or move the taskbar."
 msgstr "任务栏位于该边缘。请选择其他边缘，或移动任务栏。"
 
+msgid "The text of Sensitive items is not searched."
+msgstr "不会搜索敏感片段的文本。"
+
 msgid "The text of another item"
 msgstr "另一个片段的文本"
 
@@ -5108,8 +5129,8 @@ msgstr "无法读取此模板。请打开它进行修复。"
 msgid "This template can’t be read: {}."
 msgstr "无法读取此模板：{}。"
 
-msgid "This text is already saved as {} in {}."
-msgstr "这段文字已作为 {} 保存在 {} 中。"
+msgid "This text is already saved as “{}” in {}."
+msgstr "这段文字已作为“{}”保存在 {} 中。"
 
 msgid "This text is over {} KB, the most that can be edited here. Shorten it, or keep it in a file."
 msgstr "此文本超过 {} KB，这是此处可编辑的上限。请缩短它，或将其保存在文件中。"
@@ -5551,6 +5572,9 @@ msgstr "更改尚未保存。"
 
 msgid "What you changed in this item has not been saved."
 msgstr "此片段的更改尚未保存。"
+
+msgid "What you copied, newest first."
+msgstr "你复制的内容，最新的在前。"
 
 msgid "Wheel"
 msgstr "色轮"
@@ -6434,6 +6458,10 @@ msgid "{} match in all boards"
 msgid_plural "{} matches in all boards"
 msgstr[0] "所有看板中有 {} 个匹配项"
 
+msgid "{} match in the Trash"
+msgid_plural "{} matches in the Trash"
+msgstr[0] "回收站中有 {} 个匹配项"
+
 msgid "{} may have been saved in an older format. After importing, check that accented letters look right."
 msgstr "{} 可能是用旧格式保存的。导入后，请检查带重音符号的字母是否显示正确。"
 
@@ -6563,9 +6591,6 @@ msgstr "{}{}"
 
 msgid "{} · {}"
 msgstr "{} · {}"
-
-msgid "{}, colour {}"
-msgstr "{}，颜色 {}"
 
 msgid "{}, empty for today"
 msgstr "{}，留空表示今天"

@@ -65,6 +65,9 @@ component ToastButton inherits Rectangle {
 
 // The toast's × (always there): dismisses it early. A 28px square, a 2px ring while it has the keyboard focus.
 component ToastClose inherits Rectangle {
+    // The message it dismisses, read after the button's name ("Dismiss" alone does not say what, blind round 7, L14).
+    in property <string> message;
+    accessible-description: root.message;
     in property <int> focus-request: 0;
     changed focus-request => { close-scope.focus(); }
     out property <bool> focused: close-scope.has-focus;
@@ -268,6 +271,7 @@ export component Toast inherits Rectangle {
             changed focused => { root.edit-focus = self.focused; }
         }
         ToastClose {
+            message: root.text;
             x: root.width - Space.s1 - Space.hit;
             y: (root.row-height - self.height) / 2;
             focus-request: root.has-actions ? 0 : root.focus-request;

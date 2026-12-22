@@ -388,6 +388,7 @@ export component MainWindow inherits Window {
     in property <int> count-recent: -1;
     // Clipboard history is on: the Recent section lists the entries (the Panel's clock tab lists the same ones).
     in property <bool> recent-on: false;
+    in property <bool> secrets-exist;
     // The library is locked behind a master password: Recent shows nothing (and collects nothing) until it is unlocked.
     in property <bool> recent-locked: false;
     // The longest the entries are kept, in days (the empty state names it).
@@ -858,6 +859,8 @@ export component MainWindow inherits Window {
     // Every section that lists items can be narrowed (the Recent inbox lists clipboard entries and the Trash deleted records).
     property <bool> filterable: root.section != MainSection.recent && root.section != MainSection.trash;
     property <bool> searching: root.query != "";
+    // The words "Search everything" takes along from the Trash.
+    property <string> carried-words;
     property <bool> multi: root.selected-count > 1;
     property <int> nav-cursor: 0;
     property <bool> item-menu-open: false;
@@ -1058,14 +1061,15 @@ export component MainWindow inherits Window {
         : "";
 
     function open-section(flat: int) {
-        root.nav-cursor = flat;
-        root.section = root.nav-section(flat);
-        root.section-index = root.nav-index(flat);
-        root.cursor = 0;
+        // The search goes first: its redraw puts the old section back.
         if (root.query != "") {
             root.query = "";
             root.query-changed("");
         }
+        root.nav-cursor = flat;
+        root.section = root.nav-section(flat);
+        root.section-index = root.nav-index(flat);
+        root.cursor = 0;
         root.section-selected(root.section, root.section-index);
         // Choosing in the drawer closes it and the keys go to the list that was chosen.
         if (root.drawer-open) {
@@ -1264,6 +1268,10 @@ export component MainWindow inherits Window {
 
     // Runs an action on the selection (or on `index` when it is the only one).
     function act(action: ItemAction, index: int) {
+        // A deleted list or board (`trash-note`) has no text of its own to copy.
+        if (action == ItemAction.copy && root.in-trash && root.rows[index].trash-note != 0) {
+            return;
+        }
         if (action == ItemAction.use || action == ItemAction.copy || action == ItemAction.use-plain) {
             root.mark-used(index);
         }
@@ -1756,8 +1764,17 @@ export component MainWindow inherits Window {
                 }
                 return reject;
             }
-            if (search.has-focus && suggest.handle-key(event)) {
-                return accept;
+            if (search.has-focus) {
+                let word = event.text == Key.Return && suggest.current >= 0 && suggest.current < root.suggestions.length
+                    && root.suggestions[suggest.current].kind == 2;
+                if (suggest.handle-key(event)) {
+                    // A word of a title often leaves the results as they were: the keyboard goes to them (MAIN-3).
+                    if (word && !root.recent-shown && root.rows.length > 0) {
+                        root.cursor = 0;
+                        root.focus-items();
+                    }
+                    return accept;
+                }
             }
             // From the search field: Down moves into the results, Enter uses the first hit (MAIN-3).
             if (search.has-focus && !root.recent-shown && root.rows.length > 0 && !event.modifiers.control && !event.modifiers.alt && !event.modifiers.meta) {
@@ -2544,12 +2561,17 @@ export component MainWindow inherits Window {
                                     scaled: true;
                                     side-override: root.ctl-h;
                                     icon: Icons.sidebar-simple;
-                                    tooltip: root.detail-open ? @tr("Hide detail pane (Ctrl+Shift+B)") : @tr("Show detail pane (Ctrl+Shift+B)");
+                                    // On, yet no room: the button is not shown as on, and says why.
+                                    property <bool> no-room: root.detail-open && !root.detail-shown;
+                                    tooltip: self.no-room ? @tr("Make the window wider to see the detail pane")
+                                        : root.detail-open ? @tr("Hide detail pane (Ctrl+Shift+B)") : @tr("Show detail pane (Ctrl+Shift+B)");
                                     a11y-name: @tr("Detail pane");
                                     own-tooltip: true;
-                                    active: root.detail-open;
+                                    active: root.detail-shown;
                                     toggle: true;
-                                    clicked => { root.toggle-detail(); }
+                                    clicked => {
+                                        if (!self.no-room) { root.toggle-detail(); }
+                                    }
                                 }
                             }
                         }
@@ -2853,11 +2875,13 @@ export component MainWindow inherits Window {
                             if (!ctrl && !event.modifiers.alt && !root.in-trash && event.text.character-count == 1
                                 && (event.text.to-lowercase() != event.text.to-uppercase() || (event.text.is-float() && event.text != "." && event.text != "-"))) {
                                 root.cursor = 0;
-                                root.query = event.text;
-                                root.query-changed(event.text);
-                                root.suggest-requested(event.text, event.text.character-count);
+                                // Onto a search that is already there, not over it.
+                                root.query = root.query + event.text;
+                                root.query-changed(root.query);
                                 search.focus();
-                                search.set-cursor(event.text.character-count);
+                                search.set-cursor(1000000000);
+                                // The caret is a byte offset, which only the field can tell.
+                                root.suggest-requested(root.query, search.caret);
                                 return accept;
                             }
                             if (event.modifiers.alt || root.rows.length == 0) {
@@ -3104,7 +3128,7 @@ export component MainWindow inherits Window {
                                             use-action: true;
                                             use-glyph: root.in-trash ? Icons.arrow-counter-clockwise : Icons.arrow-bend-down-left;
                                             use-tip: root.in-trash ? @tr("Restore") : @tr("{} (Enter)", root.use-label);
-                                            copy-action: !(root.use-copies && !root.in-trash);
+                                            copy-action: !(root.use-copies && !root.in-trash) && row.trash-note == 0;
                                             edit-action: !root.in-trash;
                                             show-actions: row.selected;
                                             actions-hidden: root.selected-count > 1;
@@ -3269,7 +3293,7 @@ export component MainWindow inherits Window {
                                         use-action: true;
                                         use-glyph: root.in-trash ? Icons.arrow-counter-clockwise : Icons.arrow-bend-down-left;
                                         use-tip: root.in-trash ? @tr("Restore") : @tr("{} (Enter)", root.use-label);
-                                        copy-action: !(root.use-copies && !root.in-trash);
+                                        copy-action: !(root.use-copies && !root.in-trash) && root.rows[root.tile-index(r, c)].trash-note == 0;
                                         edit-action: !root.in-trash;
                                         show-actions: root.rows[root.tile-index(r, c)].selected;
                                         actions-hidden: root.selected-count > 1;
@@ -3352,7 +3376,16 @@ export component MainWindow inherits Window {
                         height: parent.height;
                         spacing: Space.s2;
                         HorizontalLayout {
-                            alignment: end;
+                            spacing: Space.s2;
+                            Text {
+                                horizontal-stretch: 1;
+                                text: @tr("What you copied, newest first.");
+                                color: Theme.text-secondary;
+                                font-family: Fonts.sans;
+                                font-size: Type.sm;
+                                wrap: word-wrap;
+                                vertical-alignment: center;
+                            }
                             Button {
                                 variant: ButtonVariant.ghost;
                                 icon: Icons.trash;
@@ -3470,7 +3503,7 @@ export component MainWindow inherits Window {
                         kind: root.searching ? EmptyStateKind.search
                             : root.section == MainSection.recent || root.in-trash || root.section == MainSection.tag ? EmptyStateKind.inbox
                             : EmptyStateKind.list;
-                        heading: root.searching ? @tr("No matches")
+                        heading: root.searching ? (root.in-trash ? @tr("No matches in the Trash") : @tr("No matches"))
                             : root.filter-chips.length > 0 ? @tr("Nothing matches the filter")
                             : root.label-filter >= 0 ? @tr("Nothing has this label")
                             : root.section == MainSection.all ? @tr("No items yet")
@@ -3479,7 +3512,9 @@ export component MainWindow inherits Window {
                             : root.in-trash ? @tr("The Trash is empty")
                             : root.section == MainSection.list ? @tr("This list is empty")
                             : @tr("No items with this tag");
-                        body: root.searching ? @tr("Nothing matches “{}”.", root.query)
+                        // Hidden text is not searched: say so when there is some, without saying which item.
+                        body: root.searching ? (root.in-trash ? @tr("Nothing in the Trash matches “{}”.", root.query) : @tr("Nothing matches “{}”.", root.query))
+                                + (root.secrets-exist ? "\n" + @tr("The text of Sensitive items is not searched.") : "")
                             : root.filter-chips.length > 0 ? @tr("No item in this view matches what the Filter menu asks for.")
                             : root.label-filter >= 0 ? @tr("No item in this view carries the chosen colour label.")
                             : root.section == MainSection.all ? @tr("Save what you paste often.")
@@ -3490,19 +3525,36 @@ export component MainWindow inherits Window {
                             : @tr("Add this tag to an item and it appears here.");
                         hint-keys: !root.searching && root.filter-count() == 0 && (root.section == MainSection.all || root.section == MainSection.list) ? ["Ctrl", "N"] : [];
                         hint-label: @tr("Control N");
-                        action-text: root.searching ? @tr("Clear search")
+                        action-text: root.searching ? (root.in-trash ? @tr("Search everything") : @tr("Clear search"))
                             : root.filter-count() > 0 ? @tr("Clear filter")
                             : root.section == MainSection.all || root.section == MainSection.list ? @tr("New item")
                             : root.section == MainSection.recent && root.recent-locked ? @tr("Unlock")
                             : root.section == MainSection.recent && !root.recent-on ? @tr("Open Settings")
                             : root.section == MainSection.pinned || root.section == MainSection.tag ? @tr("Show all items") : "";
                         action-add: !root.searching && root.filter-count() == 0 && (root.section == MainSection.all || root.section == MainSection.list);
-                        secondary-text: !root.searching && root.filter-count() == 0 && root.section == MainSection.all ? @tr("Save from clipboard") : "";
+                        secondary-text: root.searching ? (root.in-trash ? @tr("Clear search") : "")
+                            : root.filter-count() == 0 && root.section == MainSection.all ? @tr("Save from clipboard") : "";
                         tertiary-text: !root.searching && root.filter-count() == 0 && root.section == MainSection.all ? @tr("Import…") : "";
-                        secondary => { root.add-from-clipboard(); }
+                        secondary => {
+                            if (root.searching) {
+                                root.cursor = 0;
+                                root.query = "";
+                                root.query-changed("");
+                                root.focus-search();
+                            } else {
+                                root.add-from-clipboard();
+                            }
+                        }
                         tertiary => { root.import-requested(); }
                         action => {
-                            if (root.searching) {
+                            if (root.searching && root.in-trash) {
+                                // The same words, in All items.
+                                root.carried-words = root.query;
+                                root.open-section(0);
+                                root.query = root.carried-words;
+                                root.query-changed(root.carried-words);
+                                root.focus-search();
+                            } else if (root.searching) {
                                 root.cursor = 0;
                                 root.query = "";
                                 root.query-changed("");
@@ -3896,11 +3948,14 @@ export component MainWindow inherits Window {
     }
 
     // The items the list holds: a group header is no item, and its folded members still are (the host sets `list-total`).
-    property <int> item-total: root.list-total >= 0 ? root.list-total : root.rows.length;
+    property <int> item-total: root.section == MainSection.recent ? root.recent-rows.length
+        : root.list-total >= 0 ? root.list-total : root.rows.length;
     // The bulk bar already says how many are selected; the line shows the count of items and announces the selection.
     // While searching it counts the matches; a search covers every board, as the Panel says (MAIN-1).
-    property <string> status-text: root.searching
-        ? (root.rows.length == 0 ? @tr("No matches in all boards")
+    property <string> status-text: root.searching && !root.recent-shown
+        ? (root.in-trash ? (root.rows.length == 0 ? @tr("No matches in the Trash")
+                : @tr("{} match in the Trash" | "{} matches in the Trash" % root.rows.length, root.rows.length))
+            : root.rows.length == 0 ? @tr("No matches in all boards")
             : root.search-capped ? @tr("First {} matches in all boards", root.rows.length)
             : @tr("{} match in all boards" | "{} matches in all boards" % root.rows.length, root.rows.length))
         : @tr("{n} item" | "{n} items" % root.item-total);

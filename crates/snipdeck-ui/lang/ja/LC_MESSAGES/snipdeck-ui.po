@@ -2391,6 +2391,9 @@ msgstr "パネルを狭くする"
 msgid "Make the Panel wider"
 msgstr "パネルを広くする"
 
+msgid "Make the window wider to see the detail pane"
+msgstr "詳細ペインを表示するにはウィンドウを広げてください"
+
 msgid "Make {} the start board"
 msgstr "{} を開始ボードにする"
 
@@ -2820,6 +2823,9 @@ msgstr "一致する項目がありません"
 msgid "No matches in all boards"
 msgstr "すべてのボードに一致する項目はありません"
 
+msgid "No matches in the Trash"
+msgstr "ごみ箱に一致する項目はありません"
+
 msgid "No messages yet."
 msgstr "メッセージはまだありません。"
 
@@ -2912,6 +2918,12 @@ msgstr "何もコピーしていません。これらのスニペットにはテ
 
 msgid "Nothing has this label"
 msgstr "このラベルのものはありません"
+
+msgid "Nothing in the Trash matches “{}”."
+msgstr "ごみ箱に「{}」に一致するものはありません。"
+
+msgid "Nothing in this list matches “{}”."
+msgstr "このリストに「{}」に一致するものはありません。"
 
 msgid "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} day, whichever comes first. Passwords from password managers and sensitive items are never kept."
 msgid_plural "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and sensitive items are never kept."
@@ -3690,6 +3702,9 @@ msgstr "最近：保持する日数"
 msgid "Recent: most copies kept"
 msgstr "最近：保持するコピーの最大数"
 
+msgid "Recent: what you copied, newest first"
+msgstr "最近：コピーした内容（新しい順）"
+
 msgid "Recently used"
 msgstr "最近使ったもの"
 
@@ -4069,6 +4084,9 @@ msgstr "絵文字、顔文字、アイコン、文字を検索"
 
 msgid "Search every board and paste without opening the window."
 msgstr "すべてのボードを検索し、ウィンドウを開かずに貼り付けます。"
+
+msgid "Search everything"
+msgstr "すべてを検索"
 
 msgid "Search field"
 msgstr "検索ボックス"
@@ -4967,6 +4985,9 @@ msgstr "それぞれのショートカットが横に表示されます。"
 msgid "The taskbar is on that edge. Pick another edge, or move the taskbar."
 msgstr "その端にはタスクバーがあります。別の端を選ぶか、タスクバーを移動してください。"
 
+msgid "The text of Sensitive items is not searched."
+msgstr "機密スニペットの本文は検索されません。"
+
 msgid "The text of another item"
 msgstr "別のスニペットのテキスト"
 
@@ -5108,8 +5129,8 @@ msgstr "このテンプレートを読み込めません。開いて修正して
 msgid "This template can’t be read: {}."
 msgstr "このテンプレートを読めません：{}。"
 
-msgid "This text is already saved as {} in {}."
-msgstr "このテキストは、{}として{}にすでに保存されています。"
+msgid "This text is already saved as “{}” in {}."
+msgstr "このテキストは、「{}」として{}にすでに保存されています。"
 
 msgid "This text is over {} KB, the most that can be edited here. Shorten it, or keep it in a file."
 msgstr "このテキストは {} KB を超えています。ここで編集できる上限です。短くするか、ファイルに保存してください。"
@@ -5551,6 +5572,9 @@ msgstr "変更は保存されていません。"
 
 msgid "What you changed in this item has not been saved."
 msgstr "このスニペットの変更は保存されていません。"
+
+msgid "What you copied, newest first."
+msgstr "コピーした内容（新しい順）。"
 
 msgid "Wheel"
 msgstr "ホイール"
@@ -6434,6 +6458,10 @@ msgid "{} match in all boards"
 msgid_plural "{} matches in all boards"
 msgstr[0] "すべてのボードに {} 件一致"
 
+msgid "{} match in the Trash"
+msgid_plural "{} matches in the Trash"
+msgstr[0] "ごみ箱で{}件一致"
+
 msgid "{} may have been saved in an older format. After importing, check that accented letters look right."
 msgstr "{} は古い形式で保存された可能性があります。インポート後、アクセント付きの文字が正しく表示されるか確認してください。"
 
@@ -6563,9 +6591,6 @@ msgstr "{}{}"
 
 msgid "{} · {}"
 msgstr "{} · {}"
-
-msgid "{}, colour {}"
-msgstr "{}、色 {}"
 
 msgid "{}, empty for today"
 msgstr "{}（空のままにすると今日）"

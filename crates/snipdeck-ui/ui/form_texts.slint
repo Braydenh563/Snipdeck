@@ -122,7 +122,7 @@ export global FormTexts {
         return @tr("Already saved");
     }
     pure public function duplicate-body(title: string, list: string) -> string {
-        return @tr("This text is already saved as {} in {}.", title, list);
+        return @tr("This text is already saved as “{}” in {}.", title, list);
     }
     pure public function content-empty() -> string {
         return @tr("Add some text, or cancel.");

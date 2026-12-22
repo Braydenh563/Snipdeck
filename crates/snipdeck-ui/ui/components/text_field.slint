@@ -508,7 +508,8 @@ export component TextField inherits VerticalLayout {
                         width: parent.width;
                         height: parent.height;
                         text: (input.text == "" && input.preedit-text == "") ? root.placeholder : "";
-                        color: Theme.text-secondary;
+                        // In high contrast the grey of the system, so example text does not look typed (round 7, L11).
+                        color: SystemLook.high-contrast ? SystemLook.hc-gray-text : Theme.text-secondary;
                         font-family: root.monospace ? Fonts.mono : Fonts.sans;
                         font-size: Type.base;
                         font-weight: Type.regular;
