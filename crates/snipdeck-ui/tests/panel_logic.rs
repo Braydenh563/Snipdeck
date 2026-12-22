@@ -3389,8 +3389,7 @@ ui_tests! {
             delta_y: 200.0,
         });
         wait(1000);
-        let gone = find(&ui, "New list", AccessibleRole::ListItem);
-        assert!(gone.absolute_position().y > at.y + size.height, "the wheel scrolled the menu");
+        assert!(all(&ui, "New list", AccessibleRole::ListItem).is_empty(), "the wheel scrolled it out of the menu");
         press(ui.window(), &key(Key::End));
         settle();
         inside("New list");
