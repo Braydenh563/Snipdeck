@@ -24,6 +24,7 @@ use snipdeck_core::{
 
 use crate::{
     commands::{KeyWords, PHRASES},
+    controller::LeftOutWhy,
     item_editor::{AttachmentView, EditorProblem, SaveFailure, TemplateProblem},
     settings::{DockEdge, HotkeyAction, Theme},
     starter::StarterWords,
@@ -213,6 +214,20 @@ where
     }
 }
 
+/// The number `LeftOutTexts` knows a reason by.
+#[must_use]
+pub const fn left_out_code(why: LeftOutWhy) -> i32 {
+    match why {
+        LeftOutWhy::AsksPassword => 0,
+        LeftOutWhy::NoPassword => 1,
+        LeftOutWhy::OtherAccount => 2,
+        LeftOutWhy::KeyStore => 3,
+        LeftOutWhy::NoKey => 4,
+        LeftOutWhy::Damaged => 5,
+        LeftOutWhy::LibraryLocked => 6,
+    }
+}
+
 /// The sentence for an import warning, in the language selected for the UI: the Settings import
 /// preview lists these under "Will not be imported". The wording lives in the UI crate's
 /// `ImportTexts` global (Rust cannot reach the translation catalogs); `window` is the Settings
@@ -373,7 +388,9 @@ where
         ToastMessage::LockedEditorKept => t.invoke_locked_editor_kept(),
         ToastMessage::LockedFillClosed => t.invoke_locked_fill_closed(),
         ToastMessage::UnlockFirst => t.invoke_unlock_first(),
-        ToastMessage::BackupNeedsPassword => t.invoke_backup_needs_password(),
+        ToastMessage::BackupNeedsPassword { count: n } => t.invoke_backup_needs_password(count(*n)),
+        ToastMessage::BackupPasswordAccepted => t.invoke_backup_password_accepted(),
+        ToastMessage::BackupPasswordLeft => t.invoke_backup_password_left(),
         ToastMessage::Saved { list } => t.invoke_saved(list.into()),
         ToastMessage::SavedFromClipboard { list } => t.invoke_saved_from_clipboard(list.into()),
         ToastMessage::NoColourOnClipboard => t.invoke_no_colour_on_clipboard(),
@@ -527,8 +544,13 @@ where
         ToastMessage::BackupRestored {
             items,
             in_trash,
-            locked,
-        } => t.invoke_backup_restored(count(*items), count(*in_trash), count(*locked)),
+            left_out,
+        } => t.invoke_backup_restored(
+            count(*items),
+            count(*in_trash),
+            left_out.map_or(0, |left| count(left.count)),
+            left_out.map_or(0, |left| left_out_code(left.why)),
+        ),
         ToastMessage::RestoreFailed(cause) => t.invoke_restore_failed(cause.code()),
         ToastMessage::DatabaseRebuilt {
             restored,
@@ -536,12 +558,15 @@ where
             kept,
             unreadable,
             missing_sensitive,
+            left_out,
         } => t.invoke_database_rebuilt(
             count(*restored),
             count(*recovered),
             kept.into(),
             *unreadable,
             count(*missing_sensitive),
+            left_out.map_or(0, |left| count(left.count)),
+            left_out.map_or(0, |left| left_out_code(left.why)),
         ),
         ToastMessage::RebuildNeedsRestart => t.invoke_rebuild_needs_restart(),
         ToastMessage::RebuildUnfinished => t.invoke_rebuild_unfinished(),
@@ -564,6 +589,8 @@ where
         ToastMessage::TypingUnavailable => t.invoke_typing_unavailable(),
         ToastMessage::TriggerOverlaps { other } => t.invoke_trigger_overlaps(other.into()),
         ToastMessage::KeyUnavailable => t.invoke_key_unavailable(),
+        ToastMessage::LibraryKeyNotOpened => t.invoke_library_key_not_opened(),
+        ToastMessage::CopyKeyUnavailable => t.invoke_copy_key_unavailable(),
         ToastMessage::ItemGone => t.invoke_item_gone(),
         ToastMessage::ListGone => t.invoke_list_gone(),
         ToastMessage::StorageFailed => t.invoke_storage_failed(),

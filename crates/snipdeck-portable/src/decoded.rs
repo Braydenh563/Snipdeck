@@ -151,6 +151,54 @@ impl<'a> Decoded<'a> {
         decoded
     }
 
+    /// What the source holds and what had to be left out, before any library is looked at.
+    pub fn report(&self) -> &ImportReport {
+        &self.report
+    }
+
+    /// The ids, in the library the source was made from, of the sensitive items it had to leave
+    /// out because no key opened them.
+    pub fn left_out_ids(&self) -> impl Iterator<Item = snipdeck_core::ItemId> {
+        self.plan.left_out.iter().filter_map(|item| item.origin)
+    }
+
+    /// How many of the sensitive items this source had to leave out (no key opened them) are
+    /// not in `other` either: a rebuild brings back from the damaged library what the backup
+    /// keeps sealed. An item is recognised by its id, or by its place and title (a restore gives
+    /// items new ids).
+    pub fn left_out_beside<'b>(&'b self, other: &'b Self) -> usize {
+        let mut ids = HashSet::new();
+        let mut places: HashMap<_, usize> = HashMap::new();
+        for board in &other.plan.boards {
+            for list in &board.lists {
+                for item in list.items.iter().filter(|i| i.sensitive) {
+                    ids.extend(item.origin);
+                    *places
+                        .entry((board.name.as_str(), list.name.as_str(), item.title.as_str()))
+                        .or_insert(0) += 1;
+                }
+            }
+        }
+        let mut take = |item: &'b crate::plan::LeftOutItem| {
+            let place = (item.board.as_str(), item.list.as_str(), item.title.as_str());
+            places.get_mut(&place).is_some_and(|left| {
+                let found = *left > 0;
+                *left = left.saturating_sub(1);
+                found
+            })
+        };
+        // The certain matches first, so that a twin of the same name is not taken for one.
+        let (by_id, others): (Vec<_>, Vec<_>) = self
+            .plan
+            .left_out
+            .iter()
+            .partition(|item| item.origin.is_some_and(|id| ids.contains(&id)));
+        for item in by_id {
+            take(item);
+        }
+        others.into_iter().filter(|item| !take(item)).count()
+    }
+
     /// Drops triggers too short to type safely (a one-character trigger fires inside ordinary
     /// words), noting each.
     fn vet_triggers(&mut self) {

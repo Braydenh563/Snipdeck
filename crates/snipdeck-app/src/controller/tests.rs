@@ -63,6 +63,7 @@ mod toggle_spam;
 mod tray;
 mod undo_order;
 mod use_paste;
+mod viewer_lock;
 
 type Ctl = Controller<Store, FakeClipboard, FakeKeyboard, FakeTiming>;
 

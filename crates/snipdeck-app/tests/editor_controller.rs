@@ -1108,13 +1108,13 @@ fn a_key_that_will_not_open_is_a_toast_at_start_and_when_opening() {
     let stranger = SharedProvider::new();
     let mut ctl = on_disk(&stranger, true, data.path());
     ctl.unlock_library();
-    assert_eq!(toast(&ctl), ToastMessage::KeyUnavailable);
+    assert_eq!(toast(&ctl), ToastMessage::LibraryKeyNotOpened);
     ctl.open_item_editor(id);
     assert!(
         !ctl.item_editor_open(),
         "no editor over text that cannot be read"
     );
-    assert_eq!(toast(&ctl), ToastMessage::KeyUnavailable);
+    assert_eq!(toast(&ctl), ToastMessage::LibraryKeyNotOpened);
 }
 
 /// A library as an earlier version left it: a sensitive item stored as plain text, no key ring.

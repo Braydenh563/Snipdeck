@@ -1500,6 +1500,9 @@ msgstr "Enter で「{}」を {} に作成"
 msgid "Enter keeps the name, Esc keeps the default"
 msgstr "Enter で名前を確定、Esc で初期名のまま"
 
+msgid "Enter the master password you had when this backup was made. Without it, its sensitive items can’t be restored."
+msgstr "このバックアップを作成したときのマスターパスワードを入力してください。入力しないと、バックアップ内の機密スニペットは復元できません。"
+
 msgid "Enter your master password to use the sensitive items in your library. Your other items are always available."
 msgstr "ライブラリの機密スニペットを使うには、マスターパスワードを入力してください。それ以外のスニペットは常に使えます。"
 
@@ -2708,6 +2711,9 @@ msgstr "機密に設定されたスニペットはありません。"
 msgid "No item uses this tag."
 msgstr "このタグを使っているスニペットはありません。"
 
+msgid "No items were restored"
+msgstr "復元されたスニペットはありません"
+
 msgid "No items with this tag"
 msgstr "このタグのスニペットはありません"
 
@@ -2858,6 +2864,9 @@ msgstr "まだ使ったスニペットはありません"
 
 msgid "Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped."
 msgstr "何も追加されませんでした。フォルダー、および空・大きすぎる・読み取れないファイルや画像はスキップされます。"
+
+msgid "Nothing was restored. Restore or rebuild again to go on without the sensitive items."
+msgstr "何も復元されていません。機密スニペットなしで続けるには、もう一度復元または再構築してください。"
 
 msgid "Nothing with this tag matches “{}”."
 msgstr "このタグの項目に「{}」に一致するものはありません。"
@@ -3117,6 +3126,9 @@ msgstr "パネルの幅"
 
 msgid "Part {} of {}"
 msgstr "パート {} / {}"
+
+msgid "Password accepted. Restore or rebuild again to bring back the sensitive items."
+msgstr "パスワードを確認しました。機密スニペットを戻すには、もう一度復元または再構築してください。"
 
 msgid "Paste"
 msgstr "貼り付け"
@@ -4200,6 +4212,12 @@ msgstr "Snipdeck でそのファイルを開けませんでした。まだ存在
 msgid "Snipdeck couldn’t open the encryption key, so nothing was saved."
 msgstr "Snipdeck は暗号化キーを開けなかったため、何も保存されませんでした。"
 
+msgid "Snipdeck couldn’t open the key to your sensitive items, so they stay locked. Your other items work as usual."
+msgstr "Snipdeck は機密スニペットのキーを開けなかったため、機密スニペットはロックされたままです。それ以外のスニペットは通常どおり使えます。"
+
+msgid "Snipdeck couldn’t open the key to your sensitive items, so they would be left out. Nothing was done."
+msgstr "Snipdeck は機密スニペットのキーを開けなかったため、このままでは機密スニペットが含まれません。何も実行されていません。"
+
 msgid "Snipdeck couldn’t open your library"
 msgstr "Snipdeck でライブラリを開けませんでした"
 
@@ -4761,9 +4779,6 @@ msgstr[0] "このバックアップのスニペットは {} 個、前回のバ�
 msgid "This backup is from another library."
 msgstr "このバックアップは別のライブラリのものです。"
 
-msgid "This backup is protected by a master password. Enter it, then restore again. Or close the window and restore again without its sensitive items."
-msgstr "このバックアップはマスターパスワードで保護されています。パスワードを入力してから、もう一度復元してください。または、ウィンドウを閉じて、機密スニペットを除いてもう一度復元してください。"
-
 msgid "This board"
 msgstr "このボード"
 
@@ -5074,6 +5089,9 @@ msgstr "ロック解除"
 msgid "Unlock Snipdeck"
 msgstr "Snipdeck のロックを解除"
 
+msgid "Unlock this backup’s sensitive items"
+msgstr "このバックアップの機密スニペットのロックを解除"
+
 msgid "Unlock window"
 msgstr "ロック解除ウィンドウ"
 
@@ -5323,6 +5341,9 @@ msgstr "クリップボードの履歴"
 msgid "Windows clipboard history is turned off. Turn it on in Windows Settings > System > Clipboard, copy some text, then try again."
 msgstr "クリップボードの履歴はオフになっています。Windows の設定 > システム > クリップボード でオンにして、テキストをコピーしてから、もう一度お試しください。"
 
+msgid "Windows couldn’t open this backup’s key"
+msgstr "Windows がこのバックアップのキーを開けませんでした"
+
 msgid "Windows did not let Snipdeck read Windows clipboard history on this PC."
 msgstr "Windows により、この PC で Snipdeck がクリップボードの履歴を読み取ることが許可されていません。"
 
@@ -5340,6 +5361,9 @@ msgstr "Windows の [設定] > [アプリ] > [スタートアップ] で Snipdec
 
 msgid "Windows keeps {} for itself. Choose another."
 msgstr "{} は Windows が予約しています。別のものを選んでください。"
+
+msgid "Windows no longer opens this library’s key, so the password can’t unlock it. This happens on another PC or account, or after a Windows password reset."
+msgstr "Windows がこのライブラリのキーを開けなくなったため、パスワードではロックを解除できません。別の PC やアカウントを使っている場合や、Windows のパスワードをリセットした後に起こります。"
 
 msgid "Windows refused {} (Windows error {})."
 msgstr "Windows が {} を受け付けませんでした (Windows エラー {})。"
@@ -5738,6 +5762,9 @@ msgstr "選択肢の中で {} で始められるスニペットは1つだけで�
 msgid "only one {} is allowed"
 msgstr "{} は 1 つだけ使えます"
 
+msgid "only the Windows account and PC that made this backup have its key"
+msgstr "このバックアップのキーは、作成した Windows アカウントと PC にしかありません"
+
 msgid "open toggle deck hide"
 msgstr "開く 切り替え デッキ 隠す"
 
@@ -5849,8 +5876,14 @@ msgstr "タグ：{}"
 msgid "the choice option {} is listed twice"
 msgstr "選択肢 {} が 2 回書かれています"
 
+msgid "the data in this backup is damaged"
+msgstr "このバックアップ内のデータが壊れています"
+
 msgid "the prompt needs a name, e.g. {}"
 msgstr "プロンプトには名前が必要です(例：{})"
+
+msgid "this backup’s master password wasn’t entered"
+msgstr "このバックアップのマスターパスワードが入力されませんでした"
 
 msgid "to insert"
 msgstr "で挿入"
@@ -5896,6 +5929,9 @@ msgstr "表示 モード レイアウト リスト 密 行 高さ 間隔 切り�
 
 msgid "window geometry default restore move resize cut off"
 msgstr "ウィンドウ ジオメトリ 既定 復元 移動 サイズ 切れる"
+
+msgid "your library doesn’t have this backup’s key"
+msgstr "ライブラリにこのバックアップのキーがありません"
 
 msgid "{n} board is in use."
 msgid_plural "{n} boards are in use."
@@ -6152,6 +6188,10 @@ msgstr "{} は入力値を繰り返しますが、{} を求めるスニペット
 msgid "{} selected"
 msgstr "{} 件選択中"
 
+msgid "{} sensitive item can’t be checked while your library is locked. Unlock it, then restore."
+msgid_plural "{} sensitive items can’t be checked while your library is locked. Unlock it, then restore."
+msgstr[0] "ライブラリがロックされているため、機密スニペット {} 件を確認できません。ロックを解除してから復元してください。"
+
 msgid "{} sensitive item is encrypted with a key this library does not have and was skipped."
 msgid_plural "{} sensitive items are encrypted with a key this library does not have and were skipped."
 msgstr[0] "このライブラリにないキーで暗号化された機密スニペット {} 件は、スキップされました。"
@@ -6160,17 +6200,29 @@ msgid "{} sensitive item is stored as plain text (no encryption key yet): masked
 msgid_plural "{} sensitive items are stored as plain text (no encryption key yet): masked and readable, but not encrypted."
 msgstr[0] "機密スニペット {} 件が平文で保存されています（暗号化キーがまだありません）：マスクされ読み取れますが、暗号化はされていません。"
 
+msgid "{} sensitive item needs this backup’s master password. Enter it, then restore or rebuild again. To go on without it, close the password window and start again."
+msgid_plural "{} sensitive items need this backup’s master password. Enter it, then restore or rebuild again. To go on without them, close the password window and start again."
+msgstr[0] "機密スニペット {} 件には、このバックアップのマスターパスワードが必要です。入力してから、もう一度復元または再構築してください。機密スニペットなしで続けるには、パスワードのウィンドウを閉じてやり直してください。"
+
+msgid "{} sensitive item needs this backup’s master password. Restore asks for it."
+msgid_plural "{} sensitive items need this backup’s master password. Restore asks for it."
+msgstr[0] "機密スニペット {} 件には、このバックアップのマスターパスワードが必要です。復元時に入力を求められます。"
+
 msgid "{} sensitive item was left out when this file was made."
 msgid_plural "{} sensitive items were left out when this file was made."
 msgstr[0] "このファイルの作成時に、機密スニペット {} 件は除外されました。"
 
-msgid "{} sensitive item was left out: it could not be unlocked."
-msgid_plural "{} sensitive items were left out: they could not be unlocked."
-msgstr[0] "機密スニペット {} 件を除外しました。ロックを解除できませんでした。"
+msgid "{} sensitive item was left out: {}."
+msgid_plural "{} sensitive items were left out: {}."
+msgstr[0] "機密スニペット {} 件は含まれませんでした：{}。"
 
 msgid "{} sensitive item was not in the backup."
 msgid_plural "{} sensitive items were not in the backup."
 msgstr[0] "機密スニペット {} 件がバックアップに含まれていませんでした。"
+
+msgid "{} sensitive item will be left out: {}."
+msgid_plural "{} sensitive items will be left out: {}."
+msgstr[0] "機密スニペット {} 件は含まれません：{}。"
 
 msgid "{} sensitive item, the key is present."
 msgid_plural "{} sensitive items, the key is present."

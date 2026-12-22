@@ -1340,7 +1340,7 @@ fn a_key_record_that_cannot_be_read_is_not_offered_a_password() {
     let r = with_password();
     r.provider.fail_unwraps_after(Some(0));
     let mut r = r.restart();
-    assert_eq!(r.toast(), Some(ToastMessage::KeyUnavailable));
+    assert_eq!(r.toast(), Some(ToastMessage::LibraryKeyNotOpened));
     assert_eq!(r.ctl.master_password_state(), MasterState::KeyUnavailable);
     assert_eq!(
         r.ctl.set_master_password(password(), password()),
@@ -1471,7 +1471,16 @@ fn a_backup_restores_into_a_fresh_library_with_the_password_and_not_without() {
     assert!(!fresh.restore_backup(&file), "not before the password");
     assert_eq!(
         fresh.view().toast.map(|t| t.message),
-        Some(ToastMessage::BackupNeedsPassword)
+        Some(ToastMessage::BackupNeedsPassword {
+            count: r
+                .ctl
+                .store()
+                .all_items()
+                .expect("items")
+                .iter()
+                .filter(|i| i.sensitive)
+                .count()
+        })
     );
     assert!(fresh.unlock_prompt_open(), "asks for the backup's password");
     assert_eq!(vault_code(&fresh), None);
@@ -1534,7 +1543,8 @@ fn a_backup_whose_password_is_forgotten_still_restores_the_rest() {
     assert!(!fresh.store().key_ring_exists().expect("read"));
     assert!(matches!(
         fresh.view().toast.map(|t| t.message),
-        Some(ToastMessage::BackupRestored { items, locked, .. }) if items > 0 && locked == sensitive
+        Some(ToastMessage::BackupRestored { items, left_out: Some(left), .. })
+            if items > 0 && left.count == sensitive
     ));
 
     assert!(!fresh.restore_backup(&file), "the next restore asks again");
@@ -1660,30 +1670,6 @@ fn a_library_with_its_own_key_restores_a_backup_of_the_same_account() {
 
     assert!(own.restore_backup(&file));
     assert_eq!(vault_code(&own).as_deref(), Some(SECRET));
-}
-
-/// Review of #228, the open follow-up pinned: a library with a key ring of its own restores a
-/// backup whose record is sealed with a master password without asking for it. The rest comes
-/// in, the backup's sensitive items are left out, and the library's own key ring is untouched.
-#[test]
-fn a_library_with_its_own_key_leaves_out_the_sensitive_items_of_a_password_backup() {
-    let mut r = with_password();
-    assert!(r.ctl.backup_now(r.data.path()));
-    let file = backup_files(r.data.path()).remove(0).0;
-    let data = tempfile::tempdir().expect("dir");
-    let mut own = start(&r.provider, data.path(), &r.clock);
-    let record = own.store().key_record().expect("read").expect("own key");
-    let items = own.store().all_items().expect("items").len();
-
-    assert!(own.restore_backup(&file), "the rest is restored");
-    assert!(!own.unlock_prompt_open(), "not asked (follow-up)");
-    assert_eq!(vault_code(&own), None);
-    assert!(own.store().all_items().expect("items").len() >= items);
-    let after = own.store().key_record().expect("read").expect("own key");
-    assert_eq!(after.as_bytes(), record.as_bytes());
-    assert!(own.store().key_history().expect("read").is_none());
-    assert_eq!(own.master_password_state(), MasterState::NotSet);
-    assert!(!own.library_locked());
 }
 
 /// Audit A2-1: a backup made before the password was changed still gives its sensitive items
@@ -1970,6 +1956,9 @@ fn a_password_step_is_refused_while_a_rebuild_is_salvaging() {
         .change_master_password(password(), second, second)
         .expect("changed once the rebuild is over");
 }
+
+#[path = "master_password/backup_key.rs"]
+mod backup_key;
 
 mod hello {
     use std::sync::Arc;

@@ -451,6 +451,156 @@ fn provider_key(p: &MemoryKeyProvider) -> snipdeck_store::crypto::DataKey {
     ring(p).create(None).unwrap().0
 }
 
+/// Audit A2-6: a key that is not the one the library's record protects is refused before
+/// anything is sealed under it, whether the library holds sealed items or none yet.
+#[test]
+fn a_key_from_another_ring_never_opens_the_library_or_seals_anything() {
+    let p = provider();
+    for sealed_items in [false, true] {
+        let (dir, mut s, l) = on_disk();
+        s.create_key_ring(&ring(&p), None).unwrap();
+        let kept = secret_item(l.id, "kept");
+        if sealed_items {
+            s.insert_item(&kept, &text_formats("kept"), Placement::Last)
+                .unwrap();
+        }
+        // An item left plain by an older version: opening the library seals it.
+        let plain = secret_item(l.id, "plain");
+        s.insert_item(&plain, &text_formats("plain"), Placement::Last)
+            .unwrap();
+        s.lock_key_ring();
+        raw(&dir)
+            .execute(
+                "UPDATE item_formats SET inline_bytes = ?2 WHERE item_id = ?1",
+                rusqlite::params![plain.id.as_uuid().as_bytes(), b"plain".as_slice()],
+            )
+            .unwrap();
+        raw(&dir)
+            .execute(
+                "UPDATE items SET encrypted = 0 WHERE id = ?1",
+                [plain.id.as_uuid().as_bytes()],
+            )
+            .unwrap();
+
+        assert!(matches!(
+            s.open_with_key(provider_key(&p)),
+            Err(Error::Invalid(_))
+        ));
+        assert!(!s.is_unlocked());
+        assert_eq!(encrypted_flag(&raw(&dir), &plain), 0, "nothing was sealed");
+
+        s.unlock_key_ring(&ring(&p), None).unwrap();
+        assert_eq!(encrypted_flag(&raw(&dir), &plain), 1);
+        assert_eq!(s.formats(plain.id).unwrap(), text_formats("plain"));
+        if sealed_items {
+            assert_eq!(s.formats(kept.id).unwrap(), text_formats("kept"));
+        }
+    }
+}
+
+/// Audit A2-6, the other side: damaged payloads must not lock the owner of the right key out.
+#[test]
+fn a_damaged_payload_does_not_lock_the_right_key_out() {
+    let p = provider();
+    let (dir, mut s, l) = on_disk();
+    s.create_key_ring(&ring(&p), Some(common::pw("pw")))
+        .unwrap();
+    let bad = secret_item(l.id, "bad");
+    let good = secret_item(l.id, "good");
+    for item in [&bad, &good] {
+        s.insert_item(item, &text_formats("kept"), Placement::Last)
+            .unwrap();
+    }
+    s.lock_key_ring();
+    let damage = |item: &Item| {
+        raw(&dir)
+            .execute(
+                "UPDATE item_formats SET inline_bytes = zeroblob(length(inline_bytes))
+                 WHERE item_id = ?1",
+                [item.id.as_uuid().as_bytes()],
+            )
+            .unwrap();
+    };
+    damage(&bad);
+    s.unlock_key_ring(&ring(&p), Some(common::pw("pw")))
+        .unwrap();
+    assert!(s.formats(bad.id).is_err());
+    assert_eq!(s.formats(good.id).unwrap(), text_formats("kept"));
+    // Even with every payload damaged the key still opens the library for new items.
+    s.lock_key_ring();
+    damage(&good);
+    let key = ring(&p)
+        .unlock(&s.key_record().unwrap().unwrap(), Some(common::pw("pw")))
+        .unwrap();
+    s.open_with_key(key).unwrap();
+    assert!(s.is_unlocked());
+}
+
+/// A record is only installed with the key it protects.
+#[test]
+fn a_record_is_not_installed_with_the_key_of_another() {
+    let p = provider();
+    let (_dir, mut s, _l) = on_disk();
+    let (_, record) = ring(&p).create(None).unwrap();
+    assert!(matches!(
+        s.install_key_ring(provider_key(&p), &record),
+        Err(Error::Invalid(_))
+    ));
+    assert!(matches!(
+        s.adopt_key_ring(provider_key(&p), &record, None),
+        Err(Error::Invalid(_))
+    ));
+    assert!(!s.key_ring_exists().unwrap());
+    assert!(!s.is_unlocked());
+}
+
+/// Taking over a backup's key ring is one step: record, history and the sealing of what was plain
+/// land together or not at all.
+#[test]
+fn a_key_ring_is_taken_over_whole_or_not_at_all() {
+    let p = provider();
+    let (_dir, mut s, _l) = on_disk();
+    s.create_key_ring(&ring(&p), None).unwrap();
+    s.change_master_password(&ring(&p), None, Some(common::pw("pw")))
+        .unwrap();
+    let record = s.key_record().unwrap().unwrap();
+    let history = s.key_history().unwrap().unwrap();
+    let theirs = || ring(&p).unlock(&record, Some(common::pw("pw"))).unwrap();
+
+    let (dir, mut fresh, l) = on_disk();
+    let plain = secret_item(l.id, "plain");
+    fresh
+        .insert_item(&plain, &text_formats("plain"), Placement::Last)
+        .unwrap();
+    // The sealing fails half way: neither the record nor a key is left behind.
+    raw(&dir)
+        .execute_batch(
+            "CREATE TRIGGER stop BEFORE UPDATE OF encrypted ON items
+             BEGIN SELECT RAISE(ABORT, 'stop'); END",
+        )
+        .unwrap();
+    assert!(
+        fresh
+            .adopt_key_ring(theirs(), &record, Some(&history))
+            .is_err()
+    );
+    assert!(!fresh.key_ring_exists().unwrap() && !fresh.is_unlocked());
+    assert_eq!(fresh.formats(plain.id).unwrap(), text_formats("plain"));
+    raw(&dir).execute_batch("DROP TRIGGER stop").unwrap();
+
+    fresh
+        .adopt_key_ring(theirs(), &record, Some(&history))
+        .unwrap();
+    assert!(fresh.is_unlocked());
+    assert_eq!(fresh.older_keys().unwrap().len(), 1);
+    assert_eq!(encrypted_flag(&raw(&dir), &plain), 1);
+    assert_eq!(fresh.formats(plain.id).unwrap(), text_formats("plain"));
+    assert!(matches!(
+        fresh.adopt_key_ring(theirs(), &record, None),
+        Err(Error::AlreadyExists { .. })
+    ));
+}
+
 #[test]
 fn rotating_a_key_needs_a_key_ring() {
     let p = provider();

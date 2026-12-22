@@ -286,11 +286,14 @@ where
                     .and_then(|png| crate::item_editor::decode_preview(&png))
                     .and_then(|p| thumbnail_within(p.width, p.height, &p.rgba, VIEWER_SIDE))
                     .map(Thumb::new);
-                // One picture for the Main viewer and one for the Panel's.
-                if pics.len() >= 2 {
-                    pics.remove(0);
+                // One picture for the Main viewer and one for the Panel's; never a sensitive
+                // one, which is decoded again each time rather than kept.
+                if !item.sensitive {
+                    if pics.len() >= 2 {
+                        pics.remove(0);
+                    }
+                    pics.push((id, item.updated_at, view.image.clone()));
                 }
-                pics.push((id, item.updated_at, view.image.clone()));
             }
         } else if let Ok(formats) = self.store.formats(id)
             && let Some(Format::Files(files)) = formats.get(FormatKind::Files)

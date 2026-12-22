@@ -25,7 +25,7 @@ use zeroize::Zeroizing;
 use super::CryptoError;
 use super::aead;
 use super::key::{DataKey, KEY_LEN};
-use super::keyring::KeyRecord;
+use super::keyring::{KeyRecord, record_mark};
 
 /// Length of the random challenge drawn for each seal.
 const CHALLENGE_LEN: usize = 32;
@@ -37,7 +37,6 @@ const AAD_DOMAIN: &[u8] = b"snipdeck-hello-seal-v2";
 /// The first field of the stored text; a new layout gets a new tag.
 const STORED_TAG: &str = "sdh1";
 const MARK_LEN: usize = 32;
-const STORED_DOMAIN: &[u8] = b"snipdeck-hello-record-v1";
 
 /// The associated data of a seal: the domain, the mark of the key record the copy is for and the
 /// time of the password unlock (whole seconds). Neither can be changed in a stored copy without
@@ -47,15 +46,6 @@ fn aad(mark: &[u8; MARK_LEN], password_unlock_at: Duration) -> Vec<u8> {
     out.extend_from_slice(mark);
     out.extend_from_slice(&password_unlock_at.as_secs().to_le_bytes());
     out
-}
-
-/// Which key record a stored copy is for: `SHA-256(domain || record)`. The record holds no
-/// plaintext key, and neither does this.
-fn record_mark(record: &KeyRecord) -> [u8; MARK_LEN] {
-    let mut hasher = Sha256::new();
-    hasher.update(STORED_DOMAIN);
-    hasher.update(record.as_bytes());
-    hasher.finalize().into()
 }
 
 fn to_hex(bytes: &[u8]) -> String {
@@ -211,7 +201,10 @@ impl SealedKey {
         let kek = kek(&signature);
         let plain = aead::open(&kek, &aad(&self.mark, self.password_unlock_at), &self.blob)
             .map_err(|_| HelloSealError::Failed)?;
-        DataKey::from_slice(&plain).ok_or(HelloSealError::Failed)
+        // The mark is part of the associated data, so it is the one the key was sealed for.
+        DataKey::from_slice(&plain)
+            .map(|key| key.marked(self.mark))
+            .ok_or(HelloSealError::Failed)
     }
 
     /// Whether the copy was sealed for `record`. A copy opens only while the library's key record

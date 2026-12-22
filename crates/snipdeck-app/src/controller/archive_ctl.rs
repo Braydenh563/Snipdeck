@@ -29,6 +29,7 @@ use snipdeck_store::Store;
 
 use super::{
     Controller, Toast, ToastKind, ToastMessage,
+    lock_ctl::{BackupKey, LeftOut},
     settings_ctl::{Carry, danger, export_path},
 };
 use crate::{
@@ -77,6 +78,8 @@ pub(super) struct Rebuild {
     pub(super) backup_file: PathBuf,
     pub(super) salvage: PathBuf,
     pub(super) carry: Option<Carry>,
+    /// How the backup's own key opens.
+    pub(super) key: BackupKey,
     /// The library's change counter when the worker's snapshot was taken: if it has moved by the
     /// time the swap runs, the salvage lacks what was written since.
     pub(super) counter: u64,
@@ -103,6 +106,8 @@ pub(super) enum Applied {
     Import {
         /// "Restore" (its own toast) rather than "Import…".
         restoring: bool,
+        /// The backup's sensitive items that stay out (a restore).
+        left_out: Option<LeftOut>,
     },
     /// The restore half of a rebuild: the fresh database is open and the damaged library set
     /// aside; a failure puts the original back.
@@ -124,6 +129,8 @@ pub(super) enum ImportPurpose {
 pub(super) struct ImportRun {
     pub(super) source: super::ImportSource,
     pub(super) purpose: ImportPurpose,
+    /// How the backup's own key opens (a restore or its preview; an import has none).
+    pub(super) key: Option<BackupKey>,
     /// The library's change counter when the snapshot was taken (see [`Rebuild::counter`]).
     pub(super) counter: u64,
 }
@@ -217,11 +224,12 @@ where
                     .map(snipdeck_store::FolderLock::folder),
                 self.store.duplicate_data_key(),
             ),
+            backup_keys: Vec::new(),
         }
     }
 
     /// Marks `job` as the running step; run in place when it has no folder to open.
-    pub(super) fn begin_running(&mut self, job: ArchiveJob, context: Context) -> Begun {
+    pub(super) fn begin_running(&mut self, mut job: ArchiveJob, context: Context) -> Begun {
         if !matches!(job.source, Source::InPlace) {
             // The worker's snapshot must still find the files that edits meanwhile orphan.
             self.store.hold_blob_release(true);
@@ -273,6 +281,7 @@ where
                 extra,
                 track,
             })),
+            backup_keys: Vec::new(),
         };
         self.store.pause_writes(true);
         self.archive.running = Some((ArchiveOp::Apply, Context::Apply(Box::new(then))));

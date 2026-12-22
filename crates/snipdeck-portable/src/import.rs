@@ -37,8 +37,8 @@ use crate::error::{Error, Result};
 use crate::importers::truncate_chars;
 use crate::limits::{Limits, TEXT_LIMIT};
 use crate::plan::{
-    AssetRef, ContentHasher, Library, Plan, PlanBoard, PlanFile, PlanFormat, PlanGroup, PlanItem,
-    PlanList, Source,
+    AssetRef, ContentHasher, LeftOutItem, Library, Plan, PlanBoard, PlanFile, PlanFormat,
+    PlanGroup, PlanItem, PlanList, Source,
 };
 use crate::report::{ImportReport, Note, Warning};
 
@@ -500,6 +500,7 @@ fn build_plan<R: Read + Seek>(
         tag_parents,
         boards: Vec::new(),
         reuse_existing: false,
+        left_out: Vec::new(),
     };
 
     let keep_boards = options.layout == BoardLayout::KeepBoards;
@@ -1116,28 +1117,49 @@ fn verify<R: Read + Seek>(
         read_budget_limit: read_limit,
     };
     let mut needs_key = 0_usize;
-    for list in plan.boards.iter_mut().flat_map(|b| &mut b.lists) {
-        let items = std::mem::take(&mut list.items);
-        for mut item in items {
-            match verify_item(archive, &mut item, keys, &mut verified)? {
-                Verdict::Keep => list.items.push(item),
-                Verdict::NeedsKey => {
-                    needs_key += 1;
-                    report.items_skipped += 1;
-                    report.sensitive_skipped += 1;
+    let mut left_out = Vec::new();
+    for board in &mut plan.boards {
+        for list in &mut board.lists {
+            let items = std::mem::take(&mut list.items);
+            for mut item in items {
+                let sealed = is_sealed(&item);
+                let verdict = verify_item(archive, &mut item, keys, &mut verified)?;
+                if matches!(verdict, Verdict::Keep) {
+                    report.sensitive_opened += usize::from(sealed);
+                    list.items.push(item);
+                    continue;
                 }
-                Verdict::CannotDecrypt => {
-                    report.items_skipped += 1;
-                    report.sensitive_skipped += 1;
+                report.items_skipped += 1;
+                report.sensitive_skipped += 1;
+                left_out.push(LeftOutItem {
+                    origin: item.origin,
+                    board: board.name.clone(),
+                    list: list.name.clone(),
+                    title: item.title.clone(),
+                });
+                if matches!(verdict, Verdict::NeedsKey) {
+                    needs_key += 1;
+                } else {
                     report.warn(Warning::CannotDecrypt { title: item.title });
                 }
             }
         }
     }
+    plan.left_out = left_out;
     if needs_key > 0 {
         report.warn(Warning::SensitiveNeedKey { count: needs_key });
     }
     Ok(())
+}
+
+/// Whether any payload of `item` is encrypted in its archive.
+fn is_sealed(item: &PlanItem) -> bool {
+    let sealed =
+        |source: &Source| matches!(source, Source::Asset(asset) if asset.encrypted_for.is_some());
+    item.formats.iter().any(|format| match format {
+        PlanFormat::Single { source, .. } => sealed(source),
+        PlanFormat::Files(files) => files.iter().any(|file| sealed(&file.source)),
+    })
 }
 
 fn verify_item<R: Read + Seek>(

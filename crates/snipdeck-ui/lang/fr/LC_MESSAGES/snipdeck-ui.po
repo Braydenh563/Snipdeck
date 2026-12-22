@@ -1505,6 +1505,9 @@ msgstr "Enter crée « {} » dans {}"
 msgid "Enter keeps the name, Esc keeps the default"
 msgstr "Enter garde le nom, Esc garde le nom par défaut"
 
+msgid "Enter the master password you had when this backup was made. Without it, its sensitive items can’t be restored."
+msgstr "Saisissez le mot de passe principal que vous aviez lors de la création de cette sauvegarde. Sans lui, ses extraits sensibles ne peuvent pas être restaurés."
+
 msgid "Enter your master password to use the sensitive items in your library. Your other items are always available."
 msgstr "Saisissez votre mot de passe principal pour utiliser les extraits sensibles de votre bibliothèque. Vos autres extraits restent toujours disponibles."
 
@@ -2724,6 +2727,9 @@ msgstr "Aucun extrait n’est marqué comme sensible."
 msgid "No item uses this tag."
 msgstr "Aucun extrait n'utilise cette étiquette."
 
+msgid "No items were restored"
+msgstr "Aucun extrait n’a été restauré"
+
 msgid "No items with this tag"
 msgstr "Aucun extrait avec cette étiquette"
 
@@ -2875,6 +2881,9 @@ msgstr "Rien d’utilisé pour l’instant"
 
 msgid "Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped."
 msgstr "Rien n’a été ajouté. Les dossiers, et les fichiers ou images vides, trop volumineux ou illisibles, sont ignorés."
+
+msgid "Nothing was restored. Restore or rebuild again to go on without the sensitive items."
+msgstr "Rien n’a été restauré. Relancez la restauration ou la reconstruction pour continuer sans les extraits sensibles."
 
 msgid "Nothing with this tag matches “{}”."
 msgstr "Aucun extrait de cette étiquette ne correspond à « {} »."
@@ -3135,6 +3144,9 @@ msgstr "Largeur du panneau"
 
 msgid "Part {} of {}"
 msgstr "Partie {} sur {}"
+
+msgid "Password accepted. Restore or rebuild again to bring back the sensitive items."
+msgstr "Mot de passe accepté. Relancez la restauration ou la reconstruction pour récupérer les extraits sensibles."
 
 msgid "Paste"
 msgstr "Coller"
@@ -4229,6 +4241,12 @@ msgstr "Snipdeck n’a pas pu ouvrir ce fichier. Vérifiez qu’il existe toujou
 msgid "Snipdeck couldn’t open the encryption key, so nothing was saved."
 msgstr "Snipdeck n’a pas pu ouvrir la clé de chiffrement, rien n’a donc été enregistré."
 
+msgid "Snipdeck couldn’t open the key to your sensitive items, so they stay locked. Your other items work as usual."
+msgstr "Snipdeck n’a pas pu ouvrir la clé de vos extraits sensibles, ils restent donc verrouillés. Vos autres extraits fonctionnent comme d’habitude."
+
+msgid "Snipdeck couldn’t open the key to your sensitive items, so they would be left out. Nothing was done."
+msgstr "Snipdeck n’a pas pu ouvrir la clé de vos extraits sensibles, ils seraient donc laissés de côté. Rien n’a été fait."
+
 msgid "Snipdeck couldn’t open your library"
 msgstr "Snipdeck n’a pas pu ouvrir votre bibliothèque"
 
@@ -4799,9 +4817,6 @@ msgstr[1] "Cette sauvegarde contient {} extraits ; la précédente en contenait 
 msgid "This backup is from another library."
 msgstr "Cette sauvegarde provient d’une autre bibliothèque."
 
-msgid "This backup is protected by a master password. Enter it, then restore again. Or close the window and restore again without its sensitive items."
-msgstr "Cette sauvegarde est protégée par un mot de passe principal. Saisissez-le, puis restaurez de nouveau. Ou fermez la fenêtre et restaurez de nouveau sans ses extraits sensibles."
-
 msgid "This board"
 msgstr "Ce tableau"
 
@@ -5113,6 +5128,9 @@ msgstr "Déverrouiller"
 msgid "Unlock Snipdeck"
 msgstr "Déverrouiller Snipdeck"
 
+msgid "Unlock this backup’s sensitive items"
+msgstr "Déverrouiller les extraits sensibles de cette sauvegarde"
+
 msgid "Unlock window"
 msgstr "Fenêtre de déverrouillage"
 
@@ -5362,6 +5380,9 @@ msgstr "Historique du Presse-papiers"
 msgid "Windows clipboard history is turned off. Turn it on in Windows Settings > System > Clipboard, copy some text, then try again."
 msgstr "L’Historique du Presse-papiers est désactivé. Activez-le dans Paramètres Windows > Système > Presse-papiers, copiez du texte, puis réessayez."
 
+msgid "Windows couldn’t open this backup’s key"
+msgstr "Windows n’a pas pu ouvrir la clé de cette sauvegarde"
+
 msgid "Windows did not let Snipdeck read Windows clipboard history on this PC."
 msgstr "Windows n'a pas permis à Snipdeck de lire l'Historique du Presse-papiers sur ce PC."
 
@@ -5379,6 +5400,9 @@ msgstr "Windows a désactivé Snipdeck dans Paramètres > Applications > Démarr
 
 msgid "Windows keeps {} for itself. Choose another."
 msgstr "Windows se réserve {}. Choisissez-en un autre."
+
+msgid "Windows no longer opens this library’s key, so the password can’t unlock it. This happens on another PC or account, or after a Windows password reset."
+msgstr "Windows n’ouvre plus la clé de cette bibliothèque, le mot de passe ne peut donc pas la déverrouiller. Cela arrive sur un autre PC ou un autre compte, ou après une réinitialisation du mot de passe Windows."
 
 msgid "Windows refused {} (Windows error {})."
 msgstr "Windows a refusé {} (erreur Windows {})."
@@ -5781,6 +5805,9 @@ msgstr "une seule option du choix peut commencer par {}"
 msgid "only one {} is allowed"
 msgstr "un seul {} est autorisé"
 
+msgid "only the Windows account and PC that made this backup have its key"
+msgstr "seuls le compte Windows et le PC qui ont créé cette sauvegarde ont sa clé"
+
 msgid "open toggle deck hide"
 msgstr "ouvrir basculer deck masquer"
 
@@ -5892,8 +5919,14 @@ msgstr "étiquettes : {}"
 msgid "the choice option {} is listed twice"
 msgstr "l’option de choix {} figure deux fois"
 
+msgid "the data in this backup is damaged"
+msgstr "les données de cette sauvegarde sont endommagées"
+
 msgid "the prompt needs a name, e.g. {}"
 msgstr "l’invite a besoin d’un nom, p. ex. {}"
+
+msgid "this backup’s master password wasn’t entered"
+msgstr "le mot de passe principal de cette sauvegarde n’a pas été saisi"
 
 msgid "to insert"
 msgstr "pour insérer"
@@ -5939,6 +5972,9 @@ msgstr "affichage mode disposition liste dense lignes hauteur espacement bascule
 
 msgid "window geometry default restore move resize cut off"
 msgstr "fenêtre géométrie défaut restaurer déplacer taille coupé"
+
+msgid "your library doesn’t have this backup’s key"
+msgstr "votre bibliothèque n’a pas la clé de cette sauvegarde"
 
 msgid "{n} board is in use."
 msgid_plural "{n} boards are in use."
@@ -6219,6 +6255,11 @@ msgstr "{} reprend une réponse, mais rien ne demande {}"
 msgid "{} selected"
 msgstr "{} sélectionné(s)"
 
+msgid "{} sensitive item can’t be checked while your library is locked. Unlock it, then restore."
+msgid_plural "{} sensitive items can’t be checked while your library is locked. Unlock it, then restore."
+msgstr[0] "{} extrait sensible ne peut pas être vérifié tant que votre bibliothèque est verrouillée. Déverrouillez-la, puis restaurez."
+msgstr[1] "{} extraits sensibles ne peuvent pas être vérifiés tant que votre bibliothèque est verrouillée. Déverrouillez-la, puis restaurez."
+
 msgid "{} sensitive item is encrypted with a key this library does not have and was skipped."
 msgid_plural "{} sensitive items are encrypted with a key this library does not have and were skipped."
 msgstr[0] "{} extrait sensible est chiffré avec une clé que cette bibliothèque ne possède pas et a été ignoré."
@@ -6229,20 +6270,35 @@ msgid_plural "{} sensitive items are stored as plain text (no encryption key yet
 msgstr[0] "{} extrait sensible est stocké en clair (pas encore de clé de chiffrement) : masqué et lisible, mais non chiffré."
 msgstr[1] "{} extraits sensibles sont stockés en clair (pas encore de clé de chiffrement) : masqués et lisibles, mais non chiffrés."
 
+msgid "{} sensitive item needs this backup’s master password. Enter it, then restore or rebuild again. To go on without it, close the password window and start again."
+msgid_plural "{} sensitive items need this backup’s master password. Enter it, then restore or rebuild again. To go on without them, close the password window and start again."
+msgstr[0] "{} extrait sensible nécessite le mot de passe principal de cette sauvegarde. Saisissez-le, puis relancez la restauration ou la reconstruction. Pour continuer sans lui, fermez la fenêtre du mot de passe et recommencez."
+msgstr[1] "{} extraits sensibles nécessitent le mot de passe principal de cette sauvegarde. Saisissez-le, puis relancez la restauration ou la reconstruction. Pour continuer sans eux, fermez la fenêtre du mot de passe et recommencez."
+
+msgid "{} sensitive item needs this backup’s master password. Restore asks for it."
+msgid_plural "{} sensitive items need this backup’s master password. Restore asks for it."
+msgstr[0] "{} extrait sensible nécessite le mot de passe principal de cette sauvegarde. Il sera demandé lors de la restauration."
+msgstr[1] "{} extraits sensibles nécessitent le mot de passe principal de cette sauvegarde. Il sera demandé lors de la restauration."
+
 msgid "{} sensitive item was left out when this file was made."
 msgid_plural "{} sensitive items were left out when this file was made."
 msgstr[0] "{} extrait sensible a été laissé de côté à la création de ce fichier."
 msgstr[1] "{} extraits sensibles ont été laissés de côté à la création de ce fichier."
 
-msgid "{} sensitive item was left out: it could not be unlocked."
-msgid_plural "{} sensitive items were left out: they could not be unlocked."
-msgstr[0] "{} extrait sensible a été laissé de côté : il n’a pas pu être déverrouillé."
-msgstr[1] "{} extraits sensibles ont été laissés de côté : ils n’ont pas pu être déverrouillés."
+msgid "{} sensitive item was left out: {}."
+msgid_plural "{} sensitive items were left out: {}."
+msgstr[0] "{} extrait sensible a été laissé de côté : {}."
+msgstr[1] "{} extraits sensibles ont été laissés de côté : {}."
 
 msgid "{} sensitive item was not in the backup."
 msgid_plural "{} sensitive items were not in the backup."
 msgstr[0] "{} extrait sensible ne figurait pas dans la sauvegarde."
 msgstr[1] "{} extraits sensibles ne figuraient pas dans la sauvegarde."
+
+msgid "{} sensitive item will be left out: {}."
+msgid_plural "{} sensitive items will be left out: {}."
+msgstr[0] "{} extrait sensible sera laissé de côté : {}."
+msgstr[1] "{} extraits sensibles seront laissés de côté : {}."
 
 msgid "{} sensitive item, the key is present."
 msgid_plural "{} sensitive items, the key is present."

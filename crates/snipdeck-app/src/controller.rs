@@ -54,7 +54,7 @@ pub use colour_main::{ColourBlock, colour_formats};
 pub use create_ctl::DropRun;
 pub use history_ctl::HistoryView;
 pub use library::Library;
-pub use lock_ctl::{MasterProblem, MasterState};
+pub use lock_ctl::{LeftOut, LeftOutWhy, MasterProblem, MasterState};
 pub use main_ctl::boards::{BoardRow, ListContents};
 pub use main_ctl::detail::ViewerView;
 pub use main_ctl::list_manager::ListRow;

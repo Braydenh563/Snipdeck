@@ -229,6 +229,59 @@ fn an_archive_without_a_key_record_has_no_key_material() {
     assert!(need_key(&restore(&mut fresh, &old_style)));
 }
 
+/// The report tells a key that opens nothing (ask for another) from a payload that does not open
+/// (no other key would help), and a rebuild counts as left out only what its salvage lacks too.
+#[test]
+fn a_source_says_what_it_opened_and_what_it_left_out_that_another_source_has() {
+    let p = MemoryKeyProvider::new().unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let (mut s, secret) = vault(&p);
+    let mut twin = secret.clone();
+    twin.id = snipdeck_core::ItemId::generate();
+    let formats = Formats::new(vec![Format::Text(inline("the twin"))]).unwrap();
+    s.insert_item(&twin, &formats, Placement::Last).unwrap();
+    let both = backup(&s, dir.path(), 1);
+    let read = |file: &Path, key: Option<&snipdeck_store::crypto::DataKey>| {
+        let options = ImportOptions {
+            layout: BoardLayout::KeepBoards,
+            merge: MergeStrategy::Restore,
+            key: key.map_or(KeySource::None, KeySource::Given),
+            ..ImportOptions::default()
+        };
+        snipdeck_portable::decode_archive_path(file, at(50), &options).unwrap()
+    };
+    let opened = read(&both, s.data_key());
+    assert_eq!(
+        (
+            opened.report().sensitive_opened,
+            opened.report().sensitive_skipped
+        ),
+        (2, 0)
+    );
+    let sealed = read(&both, None);
+    assert_eq!(
+        (
+            sealed.report().sensitive_opened,
+            sealed.report().sensitive_skipped
+        ),
+        (0, 2)
+    );
+    assert_eq!(sealed.left_out_beside(&sealed), 2, "sealed in both");
+    assert_eq!(sealed.left_out_beside(&opened), 0, "the other has them");
+
+    // Only one of the two twins is left: one is missing, whichever id it has.
+    purge(&mut s, &secret);
+    let one = read(&backup(&s, dir.path(), 2), s.data_key());
+    assert_eq!(sealed.left_out_beside(&one), 1);
+
+    // Restored elsewhere the items have new ids: they are known by their place and title.
+    let mut again = store();
+    again.create_key_ring(&ring(&p), None).unwrap();
+    opened.apply(&mut again, None).unwrap();
+    let renumbered = read(&backup(&again, dir.path(), 3), again.data_key());
+    assert_eq!(sealed.left_out_beside(&renumbered), 0);
+}
+
 /// Audit A1-1: a locked library is backed up all the same, its sensitive items as the stored
 /// envelopes, and that backup restores them once the library is open.
 #[test]

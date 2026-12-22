@@ -6,13 +6,11 @@
 //! [`KeyRing`] brings a [`KeyProvider`](crate::crypto::KeyProvider) (DPAPI in milestone 2).
 
 use rusqlite::{Connection, OptionalExtension};
-use snipdeck_core::{BlobRef, Content, FormatKind, ItemId};
+use snipdeck_core::{BlobRef, Content, ItemId};
 
 use crate::batch::Post;
 use crate::codec::{id_bytes, id_from};
-use crate::crypto::{
-    DataKey, KeyRecord, KeyRing, Rotation, Slot, decrypt_payload, open_history, seal_history,
-};
+use crate::crypto::{DataKey, KeyRecord, KeyRing, Rotation, open_history, seal_history};
 use crate::items::{Written, load_formats, write_formats};
 use crate::store::begin;
 use crate::{Error, Result, Store};
@@ -81,25 +79,40 @@ fn encrypt_plain_sensitive(
     Ok((count, old))
 }
 
-/// One transaction: stores the key record if given and encrypts what is still plain.
+/// A key ring to store together with the sealing: its record and the key history that goes with it.
+struct NewRing<'a> {
+    record: &'a KeyRecord,
+    history: Option<&'a [u8]>,
+}
+
+/// One transaction: stores the key ring if given and encrypts what is still plain. Without a new
+/// ring the record already stored must be the one `key` was opened from, and with one it must be
+/// the new record: a key nothing stored can bring back never seals anything ([`Error::Invalid`]).
 fn seal_in_transaction(
     conn: &mut Connection,
     blobs: &mut crate::blobs::Blobs,
     key: &DataKey,
-    new_record: Option<&KeyRecord>,
+    new_ring: Option<&NewRing<'_>>,
     paused: bool,
 ) -> Result<(usize, Vec<BlobRef>, usize)> {
     let tx = begin(conn, paused)?;
-    if let Some(record) = new_record {
+    if let Some(ring) = new_ring {
         tx.execute(
-            "INSERT INTO key_ring (id, record) VALUES (1, ?1)",
-            [record.as_bytes()],
+            "INSERT INTO key_ring (id, record, history) VALUES (1, ?1, ?2)",
+            rusqlite::params![ring.record.as_bytes(), ring.history],
         )?;
+    }
+    if !key.is_from(&stored_record(&tx)?) {
+        return Err(foreign_key());
     }
     let (encrypted, old) = encrypt_plain_sensitive(&tx, blobs, key)?;
     let recent = crate::recent::encrypt_plain(&tx, key)?;
     tx.commit()?;
     Ok((encrypted, old, recent))
+}
+
+fn foreign_key() -> Error {
+    Error::Invalid("the key does not belong to this library".to_owned())
 }
 
 /// One transaction: re-seals every encrypted item and Recent entry from `old` to `new` and
@@ -324,20 +337,42 @@ impl Store {
     /// (by [`KeyRing::create`], possibly on another thread): stores `record`, unlocks with `key`
     /// and encrypts every sensitive item still in plain text.
     ///
-    /// Fails with [`Error::AlreadyExists`] if a key ring exists; nothing changes on error.
+    /// Fails with [`Error::AlreadyExists`] if a key ring exists and with [`Error::Invalid`] if
+    /// `key` is not the one `record` protects; nothing changes on error.
     pub fn install_key_ring(&mut self, key: DataKey, record: &KeyRecord) -> Result<()> {
+        self.adopt_key_ring(key, record, None)
+    }
+
+    /// [`adopt_key_record`](Self::adopt_key_record) and
+    /// [`open_with_key`](Self::open_with_key) in one transaction: takes over the key ring a
+    /// backup carries, with `key` opened from its `record`, and leaves the library open. An
+    /// interruption leaves the library either without a key ring or with all of it.
+    ///
+    /// Fails with [`Error::AlreadyExists`] if a key ring exists and with [`Error::Invalid`] if
+    /// `key` is not the one `record` protects; nothing changes on error.
+    pub fn adopt_key_ring(
+        &mut self,
+        key: DataKey,
+        record: &KeyRecord,
+        history: Option<&[u8]>,
+    ) -> Result<()> {
         if self.key_ring_exists()? {
             return Err(Error::AlreadyExists {
                 entity: "key ring",
                 id: "1".to_owned(),
             });
         }
-        self.seal_and_unlock(key, Some(record))
+        let history = history.filter(|h| crate::crypto::is_history(h));
+        self.seal_and_unlock(key, Some(&NewRing { record, history }))
     }
 
     /// Finishes [`unlock_key_ring`](Self::unlock_key_ring) for a key opened elsewhere (by
     /// [`KeyRing::unlock`]): unlocks with `key` and encrypts any sensitive item still in plain
     /// text. Does nothing when the library is already open.
+    ///
+    /// Fails with [`Error::Invalid`] if `key` was not opened from the record this library
+    /// stores, and with [`Error::NotFound`] without a key ring; nothing changes then. The stored
+    /// payloads are not asked: a damaged one says nothing about the key.
     pub fn open_with_key(&mut self, key: DataKey) -> Result<()> {
         if self.is_unlocked() {
             return Ok(());
@@ -387,19 +422,17 @@ impl Store {
     /// blobs that held old envelopes are scrubbed.
     ///
     /// `rotation.old` must be the key the library is sealed under: the one held while unlocked
-    /// or, while locked, one that opens an encrypted payload. Otherwise [`Error::Invalid`] and
+    /// or, while locked, the one its record protects. Otherwise [`Error::Invalid`] and
     /// nothing changes. Fails with [`Error::NotFound`] if there is no key ring.
     pub fn rotate_key_ring(&mut self, rotation: Rotation) -> Result<()> {
         let Rotation { old, new, record } = rotation;
-        stored_record(&self.conn)?;
+        let stored = stored_record(&self.conn)?;
         let matches = match &self.key {
             Some(held) => held.same_as(&old),
-            None => self.opens_a_payload(&old)?,
+            None => old.is_from(&stored),
         };
-        if !matches {
-            return Err(Error::Invalid(
-                "the old key does not belong to this library".to_owned(),
-            ));
+        if !matches || !new.is_from(&record) {
+            return Err(foreign_key());
         }
         let mark = self.blobs.mark();
         let resealed = reseal_in_transaction(
@@ -427,28 +460,6 @@ impl Store {
         post.written(Written::default(), stale, true);
         self.finish(post);
         Ok(())
-    }
-
-    /// Whether `key` opens one inline payload of an encrypted item; `true` when there is none
-    /// to try (nothing is at risk then).
-    fn opens_a_payload(&self, key: &DataKey) -> Result<bool> {
-        let probe: Option<(Vec<u8>, Vec<u8>, String)> = self
-            .conn
-            .query_row(
-                "SELECT i.id, f.inline_bytes, f.kind FROM items i
-                 JOIN item_formats f ON f.item_id = i.id
-                 WHERE i.encrypted = 1 AND f.kind <> 'files' AND f.inline_bytes IS NOT NULL
-                 LIMIT 1",
-                [],
-                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
-            )
-            .optional()?;
-        let Some((id, bytes, kind)) = probe else {
-            return Ok(true);
-        };
-        let kind: FormatKind = kind.parse()?;
-        let id: ItemId = id_from(&id)?;
-        Ok(decrypt_payload(key, &id, Slot::Format(kind), &bytes).is_ok())
     }
 
     /// Forgets the data key and every decrypted payload held in memory. Encrypted content
@@ -485,17 +496,12 @@ impl Store {
         self.blobs.put_transient(bytes)
     }
 
-    fn seal_and_unlock(&mut self, key: DataKey, new_record: Option<&KeyRecord>) -> Result<()> {
+    fn seal_and_unlock(&mut self, key: DataKey, new_ring: Option<&NewRing<'_>>) -> Result<()> {
         // The envelope blobs are files: when the transaction fails they must go with it, as in
         // `Store::transaction`.
         let mark = self.blobs.mark();
-        let sealed = seal_in_transaction(
-            &mut self.conn,
-            &mut self.blobs,
-            &key,
-            new_record,
-            self.paused,
-        );
+        let sealed =
+            seal_in_transaction(&mut self.conn, &mut self.blobs, &key, new_ring, self.paused);
         let (encrypted, old, recent) = match sealed {
             Ok(done) => {
                 self.blobs.end_log();

@@ -862,7 +862,7 @@ fn save_failed_message(failure: SaveFailure) -> ToastMessage {
 fn open_failed(error: &snipdeck_store::Error) -> Toast {
     let message = match SaveFailure::of(error) {
         SaveFailure::Locked => ToastMessage::Locked,
-        SaveFailure::KeyUnavailable => ToastMessage::KeyUnavailable,
+        SaveFailure::KeyUnavailable => ToastMessage::LibraryKeyNotOpened,
         SaveFailure::ItemGone | SaveFailure::ListGone => ToastMessage::ItemGone,
         SaveFailure::Storage | SaveFailure::Other => ToastMessage::NotOpened,
     };

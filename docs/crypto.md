@@ -51,16 +51,34 @@ held any more, and the key record lived only in `snipdeck.db`. Decision (2026-12
 * **Each backup with encrypted payloads carries the key record and history of its time**
   (`key_record`, `key_history` in the manifest, format 1.4). Both are useless without the OS
   binding (DPAPI) and, when one is set, the master password; no key leaves that protection, so a
-  backup never becomes readable without the password. A library with no key ring adopts them on
-  restore (`Store::adopt_key_record`): an OS-only record is stored once the account opened
-  it; a password one is stored only after the password it was made under opened it (the unlock
-  window asks, the user then restores again), so a forgotten password changes nothing. When the
-  user closes that window without the password (forgotten, say), the next restore of that backup
-  goes ahead without its key: the plain items come back, the sensitive ones are left out and the
-  notice says how many; the restore after that asks again (owner's call, review of #228). Erase
-  (key kept) and Rebuild carry the history with the record. Chosen over a
-  portable password-wrapped key (new key format; makes offline guessing possible on a stolen
-  backup).
+  backup never becomes readable without the password. Erase (key kept) and Rebuild carry the
+  history with the record. Chosen over a portable password-wrapped key (new key format; makes
+  offline guessing possible on a stolen backup).
+* **One path to a backup's key** (`lock_ctl/backup_key.rs`), shared by Restore, Rebuild from
+  backup and the restore preview. One data key seals a whole backup, so the record it carries
+  decides:
+  - *The library's own record, or a key in its history:* nothing to do.
+  - *The Windows account alone opens it:* a library with no key ring takes it as its own
+    (`Store::adopt_key_ring`, record and open key in one transaction); a library with one adds
+    the key to its history (`Store::remember_key`). Its own ring is never replaced. The preview
+    opens the record in memory only and writes nothing.
+  - *It needs a password:* the backup is read first, and only when items stay sealed is the
+    password asked for, before anything is written. The unlock window says it is the backup's
+    password; the right one adds the key as above, and the user starts the restore again. The
+    record is kept in memory until then, so a wrong or forgotten password changes nothing. When
+    the user closes that window, the next restore or rebuild from that backup goes ahead without
+    its key and says how many sensitive items it left out; the one after asks again (owner's
+    call, review of #228).
+  - *Another Windows account or PC sealed it:* it cannot be opened here (see Limits). The
+    preview, the restore message and the rebuild message say so, with the count.
+
+  An ordinary Import of a `.snipdeck` file does not do this, by design: it reads what the
+  library's own keys open, never takes a key over from a file, and reports the skipped count.
+* **A supplied key is checked before it seals anything** (audit A2-6). An opened `DataKey` carries
+  a mark of the record it was opened from. The store takes a key (`open_with_key`,
+  `adopt_key_ring`, `install_key_ring`) only when that is the record it stores or is given, and
+  refuses any other with `Error::Invalid`, changing nothing. The stored payloads are not asked: a
+  damaged one says nothing about the key and must not lock the user out.
 * **Cost of the history, accepted.** Whoever holds the current DEK can read older backups. After
   "Remove password" that is the OS session alone, also for backups made while a password was
   set; the same session reads the live library, which holds those items re-sealed.
@@ -72,11 +90,7 @@ held any more, and the key record lived only in `snipdeck.db`. Decision (2026-12
 * **Not solved.** Backups made before this version carry no record: they restore only while
   the library still holds their key (live or in the history), and a rotation done before this
   version already lost the older ones. A rotation past the 32 kept keys drops the oldest, and
-  the backups under it. A library that already has a key ring of its own takes
-  the key of a backup from another ring into its history only when the Windows account opens
-  that backup's record alone (`Store::remember_key`); for a record sealed with a password it
-  does not ask, so restore such a backup before the new library makes a key (before the first
-  sensitive item or master password). Another PC or Windows account: unchanged, see Limits.
+  the backups under it. Another PC or Windows account: unchanged, see Limits.
 * **Backups while locked.** Stored envelopes are bound to item id and slot, the same binding an
   archive uses, so a backup of a locked library copies them as they are (no key needed). The
   daily backup is no longer deferred while locked, and "Back up now" works locked. Export,
@@ -278,7 +292,8 @@ not write row content to a temp file.
   of its time, which DPAPI opens only for the same Windows account. On another PC or profile
   every sensitive item is skipped on import. A portable record (password-sealed key without
   the OS wrapper, or a recovery key) is still left as a feature. Settings says so before any
-  backup or export, and the import and restore preview names the skipped count.
+  backup or export. The import preview names the skipped count; the restore preview, the restore
+  message and the rebuild message name the count and the reason.
 * Encrypts item content only. Titles, tags and search text are not covered; the FTS index
   never receives the content of sensitive items (title-only indexing, architecture.md).
 * Process memory can still hold plaintext while an item is shown.

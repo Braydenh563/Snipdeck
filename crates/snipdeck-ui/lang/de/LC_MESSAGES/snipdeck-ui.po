@@ -1505,6 +1505,9 @@ msgstr "Enter erstellt „{}“ in {}"
 msgid "Enter keeps the name, Esc keeps the default"
 msgstr "Enter übernimmt den Namen, Esc behält den Standardnamen"
 
+msgid "Enter the master password you had when this backup was made. Without it, its sensitive items can’t be restored."
+msgstr "Gib das Hauptpasswort ein, das du beim Erstellen dieser Sicherung hattest. Ohne es lassen sich ihre vertraulichen Textbausteine nicht wiederherstellen."
+
 msgid "Enter your master password to use the sensitive items in your library. Your other items are always available."
 msgstr "Gib dein Hauptpasswort ein, um die vertraulichen Textbausteine in deiner Bibliothek zu verwenden. Deine übrigen Textbausteine sind immer verfügbar."
 
@@ -2724,6 +2727,9 @@ msgstr "Kein Textbaustein ist als vertraulich markiert."
 msgid "No item uses this tag."
 msgstr "Kein Textbaustein verwendet dieses Schlagwort."
 
+msgid "No items were restored"
+msgstr "Es wurden keine Textbausteine wiederhergestellt"
+
 msgid "No items with this tag"
 msgstr "Keine Textbausteine mit diesem Schlagwort"
 
@@ -2875,6 +2881,9 @@ msgstr "Noch nichts verwendet"
 
 msgid "Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped."
 msgstr "Nichts wurde hinzugefügt. Ordner sowie leere, zu große oder nicht lesbare Dateien und Bilder werden übersprungen."
+
+msgid "Nothing was restored. Restore or rebuild again to go on without the sensitive items."
+msgstr "Es wurde nichts wiederhergestellt. Starte die Wiederherstellung oder den Neuaufbau erneut, um ohne die vertraulichen Textbausteine fortzufahren."
 
 msgid "Nothing with this tag matches “{}”."
 msgstr "Nichts mit diesem Tag passt zu “{}”."
@@ -3135,6 +3144,9 @@ msgstr "Panelbreite"
 
 msgid "Part {} of {}"
 msgstr "Teil {} von {}"
+
+msgid "Password accepted. Restore or rebuild again to bring back the sensitive items."
+msgstr "Passwort akzeptiert. Starte die Wiederherstellung oder den Neuaufbau erneut, um die vertraulichen Textbausteine zurückzuholen."
 
 msgid "Paste"
 msgstr "Einfügen"
@@ -4229,6 +4241,12 @@ msgstr "Snipdeck konnte das nicht öffnen. Prüfe, ob es noch vorhanden ist."
 msgid "Snipdeck couldn’t open the encryption key, so nothing was saved."
 msgstr "Snipdeck konnte den Verschlüsselungsschlüssel nicht öffnen, daher wurde nichts gespeichert."
 
+msgid "Snipdeck couldn’t open the key to your sensitive items, so they stay locked. Your other items work as usual."
+msgstr "Snipdeck konnte den Schlüssel zu deinen vertraulichen Textbausteinen nicht öffnen, daher bleiben sie gesperrt. Deine übrigen Textbausteine funktionieren wie gewohnt."
+
+msgid "Snipdeck couldn’t open the key to your sensitive items, so they would be left out. Nothing was done."
+msgstr "Snipdeck konnte den Schlüssel zu deinen vertraulichen Textbausteinen nicht öffnen, daher würden sie fehlen. Es wurde nichts ausgeführt."
+
 msgid "Snipdeck couldn’t open your library"
 msgstr "Snipdeck konnte deine Bibliothek nicht öffnen"
 
@@ -4799,9 +4817,6 @@ msgstr[1] "Diese Sicherung enthält {} Textbausteine, die vorherige enthielt {}.
 msgid "This backup is from another library."
 msgstr "Diese Sicherung stammt aus einer anderen Bibliothek."
 
-msgid "This backup is protected by a master password. Enter it, then restore again. Or close the window and restore again without its sensitive items."
-msgstr "Diese Sicherung ist durch ein Hauptpasswort geschützt. Gib es ein und stelle sie dann erneut wieder her. Oder schließe das Fenster und stelle sie ohne ihre vertraulichen Textbausteine wieder her."
-
 msgid "This board"
 msgstr "Dieses Board"
 
@@ -5113,6 +5128,9 @@ msgstr "Entsperren"
 msgid "Unlock Snipdeck"
 msgstr "Snipdeck entsperren"
 
+msgid "Unlock this backup’s sensitive items"
+msgstr "Vertrauliche Textbausteine dieser Sicherung entsperren"
+
 msgid "Unlock window"
 msgstr "Entsperrfenster"
 
@@ -5362,6 +5380,9 @@ msgstr "Zwischenablageverlauf"
 msgid "Windows clipboard history is turned off. Turn it on in Windows Settings > System > Clipboard, copy some text, then try again."
 msgstr "Der Zwischenablageverlauf ist ausgeschaltet. Schalte ihn unter Windows-Einstellungen > System > Zwischenablage ein, kopiere etwas Text und versuche es dann erneut."
 
+msgid "Windows couldn’t open this backup’s key"
+msgstr "Windows konnte den Schlüssel dieser Sicherung nicht öffnen"
+
 msgid "Windows did not let Snipdeck read Windows clipboard history on this PC."
 msgstr "Windows hat Snipdeck nicht erlaubt, den Zwischenablageverlauf auf diesem PC zu lesen."
 
@@ -5379,6 +5400,9 @@ msgstr "Windows hat Snipdeck unter Einstellungen > Apps > Autostart ausgeschalte
 
 msgid "Windows keeps {} for itself. Choose another."
 msgstr "Windows behält {} für sich. Wähle ein anderes."
+
+msgid "Windows no longer opens this library’s key, so the password can’t unlock it. This happens on another PC or account, or after a Windows password reset."
+msgstr "Windows öffnet den Schlüssel dieser Bibliothek nicht mehr, daher kann das Passwort sie nicht entsperren. Das passiert auf einem anderen PC oder Konto oder nach dem Zurücksetzen des Windows-Passworts."
 
 msgid "Windows refused {} (Windows error {})."
 msgstr "Windows hat {} abgelehnt (Windows-Fehler {})."
@@ -5781,6 +5805,9 @@ msgstr "nur eine Option der Auswahl darf mit {} beginnen"
 msgid "only one {} is allowed"
 msgstr "nur ein {} ist erlaubt"
 
+msgid "only the Windows account and PC that made this backup have its key"
+msgstr "nur das Windows-Konto und der PC, die diese Sicherung erstellt haben, besitzen ihren Schlüssel"
+
 msgid "open toggle deck hide"
 msgstr "öffnen umschalten Deck ausblenden"
 
@@ -5892,8 +5919,14 @@ msgstr "Schlagwörter: {}"
 msgid "the choice option {} is listed twice"
 msgstr "die Auswahloption {} ist doppelt aufgeführt"
 
+msgid "the data in this backup is damaged"
+msgstr "die Daten in dieser Sicherung sind beschädigt"
+
 msgid "the prompt needs a name, e.g. {}"
 msgstr "die Abfrage braucht einen Namen, z. B. {}"
+
+msgid "this backup’s master password wasn’t entered"
+msgstr "das Hauptpasswort dieser Sicherung wurde nicht eingegeben"
 
 msgid "to insert"
 msgstr "einfügen"
@@ -5939,6 +5972,9 @@ msgstr "ansicht modus layout liste dicht zeilen höhe abstand wechseln"
 
 msgid "window geometry default restore move resize cut off"
 msgstr "Fenster Geometrie Standard wiederherstellen verschieben Größe abgeschnitten"
+
+msgid "your library doesn’t have this backup’s key"
+msgstr "deine Bibliothek hat den Schlüssel dieser Sicherung nicht"
 
 msgid "{n} board is in use."
 msgid_plural "{n} boards are in use."
@@ -6219,6 +6255,11 @@ msgstr "{} wiederholt eine Antwort, aber nichts fragt nach {}"
 msgid "{} selected"
 msgstr "{} ausgewählt"
 
+msgid "{} sensitive item can’t be checked while your library is locked. Unlock it, then restore."
+msgid_plural "{} sensitive items can’t be checked while your library is locked. Unlock it, then restore."
+msgstr[0] "{} vertraulicher Textbaustein kann nicht geprüft werden, solange deine Bibliothek gesperrt ist. Entsperre sie und stelle dann wieder her."
+msgstr[1] "{} vertrauliche Textbausteine können nicht geprüft werden, solange deine Bibliothek gesperrt ist. Entsperre sie und stelle dann wieder her."
+
 msgid "{} sensitive item is encrypted with a key this library does not have and was skipped."
 msgid_plural "{} sensitive items are encrypted with a key this library does not have and were skipped."
 msgstr[0] "{} vertraulicher Textbaustein ist mit einem Schlüssel verschlüsselt, den diese Bibliothek nicht hat, und wurde übersprungen."
@@ -6229,20 +6270,35 @@ msgid_plural "{} sensitive items are stored as plain text (no encryption key yet
 msgstr[0] "{} vertraulicher Textbaustein liegt als Klartext vor (noch kein Verschlüsselungsschlüssel): maskiert und lesbar, aber nicht verschlüsselt."
 msgstr[1] "{} vertrauliche Textbausteine liegen als Klartext vor (noch kein Verschlüsselungsschlüssel): maskiert und lesbar, aber nicht verschlüsselt."
 
+msgid "{} sensitive item needs this backup’s master password. Enter it, then restore or rebuild again. To go on without it, close the password window and start again."
+msgid_plural "{} sensitive items need this backup’s master password. Enter it, then restore or rebuild again. To go on without them, close the password window and start again."
+msgstr[0] "{} vertraulicher Textbaustein braucht das Hauptpasswort dieser Sicherung. Gib es ein und starte die Wiederherstellung oder den Neuaufbau erneut. Um ohne ihn fortzufahren, schließe das Passwortfenster und starte erneut."
+msgstr[1] "{} vertrauliche Textbausteine brauchen das Hauptpasswort dieser Sicherung. Gib es ein und starte die Wiederherstellung oder den Neuaufbau erneut. Um ohne sie fortzufahren, schließe das Passwortfenster und starte erneut."
+
+msgid "{} sensitive item needs this backup’s master password. Restore asks for it."
+msgid_plural "{} sensitive items need this backup’s master password. Restore asks for it."
+msgstr[0] "{} vertraulicher Textbaustein braucht das Hauptpasswort dieser Sicherung. Beim Wiederherstellen wird danach gefragt."
+msgstr[1] "{} vertrauliche Textbausteine brauchen das Hauptpasswort dieser Sicherung. Beim Wiederherstellen wird danach gefragt."
+
 msgid "{} sensitive item was left out when this file was made."
 msgid_plural "{} sensitive items were left out when this file was made."
 msgstr[0] "{} vertraulicher Textbaustein wurde beim Erstellen dieser Datei weggelassen."
 msgstr[1] "{} vertrauliche Textbausteine wurden beim Erstellen dieser Datei weggelassen."
 
-msgid "{} sensitive item was left out: it could not be unlocked."
-msgid_plural "{} sensitive items were left out: they could not be unlocked."
-msgstr[0] "{} vertraulicher Textbaustein wurde ausgelassen: Er konnte nicht entsperrt werden."
-msgstr[1] "{} vertrauliche Textbausteine wurden ausgelassen: Sie konnten nicht entsperrt werden."
+msgid "{} sensitive item was left out: {}."
+msgid_plural "{} sensitive items were left out: {}."
+msgstr[0] "{} vertraulicher Textbaustein wurde ausgelassen: {}."
+msgstr[1] "{} vertrauliche Textbausteine wurden ausgelassen: {}."
 
 msgid "{} sensitive item was not in the backup."
 msgid_plural "{} sensitive items were not in the backup."
 msgstr[0] "{} vertraulicher Textbaustein war nicht in der Sicherung."
 msgstr[1] "{} vertrauliche Textbausteine waren nicht in der Sicherung."
+
+msgid "{} sensitive item will be left out: {}."
+msgid_plural "{} sensitive items will be left out: {}."
+msgstr[0] "{} vertraulicher Textbaustein wird ausgelassen: {}."
+msgstr[1] "{} vertrauliche Textbausteine werden ausgelassen: {}."
 
 msgid "{} sensitive item, the key is present."
 msgid_plural "{} sensitive items, the key is present."

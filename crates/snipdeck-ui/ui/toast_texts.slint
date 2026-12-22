@@ -2,6 +2,8 @@
 // ToastMessage`), and Rust cannot reach the translation catalogs, so it calls these functions
 // (`snipdeck_app::wording::toast_text`) and gets the sentence in the language selected for the UI.
 // One function per message; a name, a chord or a count is an argument. Rust keeps no English.
+import { LeftOutTexts } from "left_out_texts.slint";
+
 export global ToastTexts {
     // The name of an app the toast could not name.
     pure function app-name(app: string) -> string {
@@ -84,8 +86,14 @@ export global ToastTexts {
     pure public function unlock-first() -> string {
         return @tr("Unlock your library first, so your sensitive items are included. Nothing was done.");
     }
-    pure public function backup-needs-password() -> string {
-        return @tr("This backup is protected by a master password. Enter it, then restore again. Or close the window and restore again without its sensitive items.");
+    pure public function backup-needs-password(count: int) -> string {
+        return @tr("{} sensitive item needs this backup’s master password. Enter it, then restore or rebuild again. To go on without it, close the password window and start again." | "{} sensitive items need this backup’s master password. Enter it, then restore or rebuild again. To go on without them, close the password window and start again." % count, count);
+    }
+    pure public function backup-password-accepted() -> string {
+        return @tr("Password accepted. Restore or rebuild again to bring back the sensitive items.");
+    }
+    pure public function backup-password-left() -> string {
+        return @tr("Nothing was restored. Restore or rebuild again to go on without the sensitive items.");
     }
     pure public function no-colour-on-clipboard() -> string {
         return @tr("No colour in the clipboard");
@@ -503,14 +511,15 @@ export global ToastTexts {
             : in-trash == 0 ? @tr("Restored {} item from the backup" | "Restored {} items from the backup" % items, items)
             : @tr("{}; {}", @tr("Restored {} item from the backup" | "Restored {} items from the backup" % items, items), @tr("{} of them is also in the Trash" | "{} of them are also in the Trash" % in-trash, in-trash));
     }
-    // `locked`: sensitive items no key opened (the backup's password was not entered).
-    pure public function backup-restored(items: int, in-trash: int, locked: int) -> string {
-        return locked == 0 ? restored-count(items, in-trash)
-            : @tr("{}. {}", restored-count(items, in-trash), @tr("{} sensitive item was left out: it could not be unlocked." | "{} sensitive items were left out: they could not be unlocked." % locked, locked));
+    // `left-out`: sensitive items no key opened; `why` as in `LeftOutTexts`.
+    pure public function backup-restored(items: int, in-trash: int, left-out: int, why: int) -> string {
+        return left-out == 0 ? restored-count(items, in-trash)
+            : @tr("{}. {}", items == 0 ? @tr("No items were restored") : restored-count(items, in-trash), LeftOutTexts.left-out(left-out, why));
     }
-    pure public function database-rebuilt(restored: int, recovered: int, kept: string, unreadable: bool, missing-sensitive: int) -> string {
+    pure public function database-rebuilt(restored: int, recovered: int, kept: string, unreadable: bool, missing-sensitive: int, left-out: int, why: int) -> string {
         return (unreadable ? @tr("Library rebuilt: {} item restored. Newer items could not be read." | "Library rebuilt: {} items restored. Newer items could not be read." % restored, restored) : @tr("Library rebuilt: {} item restored, {} recovered." | "Library rebuilt: {} items restored, {} recovered." % restored, restored, recovered))
             + " " + @tr("Your old library is kept in the folder {}.", kept)
+            + (left-out == 0 ? "" : " " + LeftOutTexts.left-out(left-out, why))
             + (missing-sensitive == 0 ? "" : " " + @tr("{} sensitive item was not in the backup." | "{} sensitive items were not in the backup." % missing-sensitive, missing-sensitive));
     }
     pure public function image-not-pasteable() -> string {
@@ -651,6 +660,12 @@ export global ToastTexts {
     }
     pure public function key-unavailable() -> string {
         return @tr("Couldn’t open the encryption key. Nothing was saved.");
+    }
+    pure public function library-key-not-opened() -> string {
+        return @tr("Snipdeck couldn’t open the key to your sensitive items, so they stay locked. Your other items work as usual.");
+    }
+    pure public function copy-key-unavailable() -> string {
+        return @tr("Snipdeck couldn’t open the key to your sensitive items, so they would be left out. Nothing was done.");
     }
     pure public function item-gone() -> string {
         return @tr("This item was deleted. Nothing was saved.");

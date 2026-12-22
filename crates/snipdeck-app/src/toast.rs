@@ -5,6 +5,7 @@ use snipdeck_core::UseOutcome;
 use snipdeck_platform::route::{CopyReason, Route};
 
 use crate::{
+    controller::LeftOut,
     failure::Cause,
     panel::friendly_app_name,
     settings::{DockEdge, Theme},
@@ -98,8 +99,17 @@ pub enum ToastMessage {
     HelloEnrolFailed,
     /// "Unlock your library first, so a copy includes your sensitive items."
     UnlockFirst,
-    /// "This backup is protected by a master password. Enter it, then restore again."
-    BackupNeedsPassword,
+    /// "2 sensitive items in this backup need its master password. Enter it, then restore or
+    /// rebuild again. ..." Nothing was written.
+    BackupNeedsPassword {
+        /// The items that wait for it.
+        count: usize,
+    },
+    /// "Password accepted. Restore or rebuild again to bring back the sensitive items."
+    BackupPasswordAccepted,
+    /// "Nothing was restored. Restore or rebuild again to go on without the sensitive items."
+    /// (the user closed the prompt)
+    BackupPasswordLeft,
     /// "Your library locked. The sensitive item you were editing was closed without saving."
     LockedEditorClosed,
     /// "Your library locked. What you were typing in the sensitive item is kept, and comes back
@@ -455,9 +465,8 @@ pub enum ToastMessage {
         items: usize,
         /// How many of them have a twin in the Trash (said after the count when not zero).
         in_trash: usize,
-        /// Sensitive items left out because no key opened them (the backup's password was not
-        /// entered, or the backup is another account's), said last when not zero.
-        locked: usize,
+        /// Sensitive items left out because no key opened them, and why; said last.
+        left_out: Option<LeftOut>,
     },
     /// "Couldn’t restore that backup: ..."
     RestoreFailed(Cause),
@@ -471,8 +480,12 @@ pub enum ToastMessage {
         kept: String,
         /// The damaged database could not be read at all, so newer items were not recovered.
         unreadable: bool,
-        /// Sensitive items the old library held that the new one does not.
+        /// Sensitive items the old library held that were not in the backup and did not come
+        /// back.
         missing_sensitive: usize,
+        /// The backup's sensitive items the new library lacks because no key opened them, and
+        /// why.
+        left_out: Option<LeftOut>,
     },
     /// "Couldn’t reopen your library. Restart Snipdeck; your files are untouched."
     RebuildNeedsRestart,
@@ -547,8 +560,14 @@ pub enum ToastMessage {
     },
     /// "Couldn’t start typing triggers. Nothing will be expanded or suggested."
     TypingUnavailable,
-    /// "Couldn’t unlock the encryption key. Nothing was saved."
+    /// "Couldn’t open the encryption key. Nothing was saved." (a save in the item editor)
     KeyUnavailable,
+    /// "Snipdeck couldn’t open the key to your sensitive items, so they stay locked. ..." (at
+    /// start-up)
+    LibraryKeyNotOpened,
+    /// "Snipdeck couldn’t open the key to your sensitive items, so the copy would lack them.
+    /// Nothing was done." (a backup, export or restore refused)
+    CopyKeyUnavailable,
     /// "This item was deleted. Nothing was saved."
     ItemGone,
     /// "That list was deleted. Choose another list."

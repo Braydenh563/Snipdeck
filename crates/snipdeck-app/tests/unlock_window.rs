@@ -868,3 +868,25 @@ fn a_closed_unlock_prompt_is_dropped_and_made_again_on_the_next_open() {
         assert!(unlock.window().is_none(), "the X lets go of it too");
     });
 }
+
+/// The same window asks for two passwords: the library's own, and that of a backup being restored.
+/// Its group's name, the one a screen reader gets, says which.
+#[test]
+fn the_window_says_whether_it_asks_for_a_backups_password() {
+    on_ui_thread(|| {
+        let r = rig();
+        let named = |label: &str| {
+            ElementHandle::find_by_accessible_label(&r.ui, label)
+                .any(|e| e.accessible_role() == Some(AccessibleRole::Groupbox))
+        };
+        let own = "Unlock Snipdeck";
+        let backup = "Unlock this backup’s sensitive items";
+        assert!(named(own) && !named(backup));
+        r.ui.set_for_backup(true);
+        settle();
+        assert!(named(backup) && !named(own));
+        r.binding.prepare();
+        settle();
+        assert!(named(own), "no backup waits: the library's own password");
+    });
+}

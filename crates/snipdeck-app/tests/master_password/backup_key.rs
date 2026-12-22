@@ -1,0 +1,566 @@
+//! Where the key of a backup's sensitive items comes from: Restore, Rebuild and the restore
+//! preview either ask for the backup's password or say how many items stay out and why (package 1
+//! of `docs/plans/finish-2026-12-22.md`, the owner's "Foreign backup fix").
+
+use snipdeck_app::controller::{ArchiveEnd, Begun, ImportPreview, LeftOut, LeftOutWhy};
+use snipdeck_app::master_job::MasterJob;
+
+use super::*;
+
+/// A backup of the library of `r`, copied out of its folder.
+fn backup_of(r: &mut Rig) -> (std::path::PathBuf, tempfile::TempDir) {
+    assert!(r.ctl.backup_now(r.data.path()));
+    let kept = tempfile::tempdir().expect("dir");
+    let file = kept.path().join("backup.snipdeck");
+    std::fs::copy(backup_files(r.data.path()).remove(0).0, &file).expect("copy");
+    (file, kept)
+}
+
+/// A library with a key ring of its own (the demo's sensitive item made it), not the backup's.
+fn own_library(provider: &SharedProvider, clock: &FixedClock) -> (Ctl, tempfile::TempDir) {
+    let data = tempfile::tempdir().expect("dir");
+    let ctl = start(provider, data.path(), clock);
+    assert!(ctl.store().key_ring_exists().expect("read"));
+    (ctl, data)
+}
+
+fn toast(ctl: &Ctl) -> ToastMessage {
+    ctl.view().toast.expect("a toast").message
+}
+
+fn restored_left_out(ctl: &Ctl) -> Option<LeftOut> {
+    match toast(ctl) {
+        ToastMessage::BackupRestored { left_out, .. } => left_out,
+        other => panic!("not a restore's toast: {other:?}"),
+    }
+}
+
+/// `(left_out, missing_sensitive)` of the notice after a rebuild.
+fn rebuilt_left_out(ctl: &Ctl) -> (Option<LeftOut>, usize) {
+    match toast(ctl) {
+        ToastMessage::DatabaseRebuilt {
+            left_out,
+            missing_sensitive,
+            ..
+        } => (left_out, missing_sensitive),
+        other => panic!("not a rebuild's toast: {other:?}"),
+    }
+}
+
+fn sensitive(ctl: &Ctl) -> usize {
+    let items = ctl.store().all_items().expect("items");
+    items.iter().filter(|i| i.sensitive).count()
+}
+
+const fn out(count: usize, why: LeftOutWhy) -> Option<LeftOut> {
+    Some(LeftOut { count, why })
+}
+
+/// What must not change while nothing was agreed to: the items and the key material.
+fn state(ctl: &Ctl) -> (usize, Option<Vec<u8>>, Option<Vec<u8>>) {
+    let store = ctl.store();
+    (
+        store.all_items().expect("items").len(),
+        store
+            .key_record()
+            .expect("read")
+            .map(|r| r.as_bytes().to_vec()),
+        store.key_history().expect("read"),
+    )
+}
+
+fn preview(ctl: &mut Ctl, file: &Path) -> ImportPreview {
+    let before = state(ctl);
+    let preview = ctl.preview_restore(file).expect("a preview");
+    assert_eq!(state(ctl), before, "a preview writes nothing");
+    preview
+}
+
+/// Changes the last byte of every sealed payload of the item `id` in the database in `data`.
+fn damage(data: &Path, id: ItemId) {
+    let db = rusqlite::Connection::open(data.join("snipdeck.db")).expect("open");
+    let id = id.as_uuid().as_bytes().to_vec();
+    let mut sealed: Vec<u8> = db
+        .query_row(
+            "SELECT inline_bytes FROM item_formats WHERE item_id = ?1",
+            [&id],
+            |row| row.get(0),
+        )
+        .expect("one inline payload");
+    *sealed.last_mut().expect("not empty") ^= 1;
+    db.execute(
+        "UPDATE item_formats SET inline_bytes = ?2 WHERE item_id = ?1",
+        rusqlite::params![id, sealed],
+    )
+    .expect("damage");
+}
+
+fn unlock_job(ctl: &mut Ctl, password: &str) -> MasterJob {
+    ctl.begin_unlock_with_password(password)
+        .expect("checked")
+        .expect("a derivation")
+}
+
+/// The row: a library with a key ring of its own is asked for the backup's password, gets the
+/// items with it, and keeps its own key ring as it was.
+#[test]
+fn a_library_with_its_own_key_is_asked_for_the_password_of_a_backup() {
+    let mut r = with_password();
+    let (file, _kept) = backup_of(&mut r);
+    let (mut own, _dir) = own_library(&r.provider, &r.clock);
+    let count = sensitive(&r.ctl);
+    let before = state(&own);
+
+    assert_eq!(
+        preview(&mut own, &file).left_out,
+        out(count, LeftOutWhy::AsksPassword)
+    );
+    assert!(!own.restore_backup(&file), "the password first");
+    assert_eq!(toast(&own), ToastMessage::BackupNeedsPassword { count });
+    assert!(own.unlock_prompt_open() && own.unlock_is_for_backup());
+    assert_eq!(state(&own), before, "nothing was written");
+
+    assert_eq!(
+        own.unlock_with_password(support::pw("wrong")),
+        Err(MasterProblem::WrongPassword)
+    );
+    assert!(own.unlock_prompt_open(), "another try");
+    assert_eq!(state(&own), before);
+
+    own.unlock_with_password(password()).expect("the password");
+    assert_eq!(toast(&own), ToastMessage::BackupPasswordAccepted);
+    assert!(!own.unlock_prompt_open() && !own.unlock_is_for_backup());
+    assert_eq!(own.master_password_state(), MasterState::NotSet);
+    assert_eq!(state(&own).1, before.1, "its own key record");
+
+    assert_eq!(preview(&mut own, &file).left_out, None);
+    assert!(own.restore_backup(&file));
+    assert_eq!(restored_left_out(&own), None);
+    assert_eq!(vault_code(&own).as_deref(), Some(SECRET));
+    assert_eq!(state(&own).1, before.1);
+    assert!(!own.library_locked());
+}
+
+/// The restored items are sealed under the library's own key: they open after a restart, with no
+/// password.
+#[test]
+fn items_restored_with_a_backup_password_open_after_a_restart() {
+    let mut r = with_password();
+    let (file, _kept) = backup_of(&mut r);
+    let (mut own, dir) = own_library(&r.provider, &r.clock);
+    assert!(!own.restore_backup(&file));
+    own.unlock_with_password(password()).expect("the password");
+    assert!(own.restore_backup(&file));
+    drop(own);
+    let own = start(&r.provider, dir.path(), &r.clock);
+    assert!(!own.library_locked());
+    assert_eq!(vault_code(&own).as_deref(), Some(SECRET));
+    assert_no_plaintext(dir.path(), &[SECRET.as_bytes(), password().as_bytes()]);
+}
+
+#[test]
+fn leaving_the_prompt_restores_the_rest_once_and_then_asks_again() {
+    let mut r = with_password();
+    let (file, _kept) = backup_of(&mut r);
+    let (mut own, _dir) = own_library(&r.provider, &r.clock);
+    let count = sensitive(&r.ctl);
+    let before = state(&own);
+
+    assert!(!own.restore_backup(&file));
+    own.cancel_unlock();
+    assert_eq!(toast(&own), ToastMessage::BackupPasswordLeft);
+    assert_eq!(state(&own), before, "cancelled: nothing changed");
+    assert_eq!(
+        preview(&mut own, &file).left_out,
+        out(count, LeftOutWhy::NoPassword),
+        "the preview says what the next restore does"
+    );
+    assert!(own.restore_backup(&file), "the rest");
+    assert_eq!(restored_left_out(&own), out(count, LeftOutWhy::NoPassword));
+    assert_eq!(vault_code(&own), None);
+    assert_eq!((state(&own).1, state(&own).2), (before.1, before.2));
+    assert!(!own.restore_backup(&file), "asks again");
+    assert!(own.unlock_prompt_open());
+}
+
+/// The library locks (or is locked) while a backup's password is asked for or checked: the offer
+/// is gone, and the late answer opens nothing.
+#[test]
+fn locking_takes_a_backup_password_prompt_back() {
+    let mut other = with_password();
+    let (file, _kept) = backup_of(&mut other);
+    let (mut own, _dir) = own_library(&other.provider, &other.clock);
+    let mine = support::pw("marble");
+    own.set_master_password(mine, mine).expect("set");
+    let before = state(&own);
+
+    assert!(!own.restore_backup(&file));
+    let job = unlock_job(&mut own, password());
+    own.lock_now();
+    assert!(!own.unlock_is_for_backup());
+    assert!(own.finish_master(run_elsewhere(job)).is_err());
+    assert!(own.library_locked(), "a backup's password opens no library");
+    assert_eq!(state(&own), before);
+
+    assert!(!own.restore_backup(&file), "its own password first");
+    assert_eq!(toast(&own), ToastMessage::UnlockFirst);
+    assert!(!own.unlock_is_for_backup());
+    assert_eq!(
+        own.unlock_with_password(password()),
+        Err(MasterProblem::WrongPassword)
+    );
+    own.unlock_with_password(mine).expect("its own");
+    assert!(!own.restore_backup(&file), "then the backup's");
+    own.unlock_with_password(password()).expect("the backup's");
+    assert!(own.restore_backup(&file));
+    assert_eq!(vault_code(&own).as_deref(), Some(SECRET));
+    own.lock_now();
+    own.unlock_with_password(mine)
+        .expect("its password is unchanged");
+}
+
+/// The password of backup A is being checked when backup B takes its place in the prompt. A's
+/// key must not be taken for B's.
+#[test]
+fn the_answer_for_one_backup_is_not_taken_for_another() {
+    let mut a = with_password();
+    let (file_a, _ka) = backup_of(&mut a);
+    let b_password = support::pw("marble");
+    let b_data = tempfile::tempdir().expect("dir");
+    let mut b = start(&a.provider, b_data.path(), &a.clock);
+    b.set_master_password(b_password, b_password).expect("set");
+    assert!(b.backup_now(b_data.path()));
+    let file_b = backup_files(b_data.path()).remove(0).0;
+
+    for own_ring in [false, true] {
+        let (mut ctl, _dir) = if own_ring {
+            own_library(&a.provider, &a.clock)
+        } else {
+            fresh_library(&a)
+        };
+        let before = state(&ctl);
+        assert!(!ctl.restore_backup(&file_a));
+        let late = unlock_job(&mut ctl, password());
+        assert!(!ctl.restore_backup(&file_b));
+        assert!(ctl.finish_master(run_elsewhere(late)).is_err());
+        assert_eq!(state(&ctl), before);
+        assert!(ctl.unlock_is_for_backup(), "B's prompt stands");
+        assert_eq!(
+            ctl.unlock_with_password(password()),
+            Err(MasterProblem::WrongPassword)
+        );
+        ctl.unlock_with_password(b_password).expect("B's");
+        assert!(ctl.restore_backup(&file_b));
+        assert_eq!(restored_left_out(&ctl), None);
+    }
+}
+
+/// The library's own backup from before its password changed: the key history opens it, so
+/// nothing is asked and nothing stays out.
+#[test]
+fn a_password_changed_since_the_backup_asks_for_nothing() {
+    let mut r = with_password();
+    let (file, _kept) = backup_of(&mut r);
+    let new = support::pw("marble");
+    r.ctl
+        .change_master_password(password(), new, new)
+        .expect("change");
+    assert_eq!(preview(&mut r.ctl, &file).left_out, None);
+    assert!(r.ctl.restore_backup(&file));
+    assert!(!r.ctl.unlock_prompt_open());
+    assert_eq!(restored_left_out(&r.ctl), None);
+}
+
+/// A backup of another Windows account or PC: nothing here opens it. The preview, the toast and
+/// the rebuild notice say how many items stay out, and why; no password is asked for.
+#[test]
+fn a_backup_of_another_account_says_how_many_stay_out_and_why() {
+    for password_set in [false, true] {
+        let mut r = if password_set { with_password() } else { rig() };
+        let (file, _kept) = backup_of(&mut r);
+        let count = sensitive(&r.ctl);
+        let left = out(count, LeftOutWhy::OtherAccount);
+
+        let empty = tempfile::tempdir().expect("dir");
+        let mut other = start_on(&SharedProvider::new(), empty.path(), &r.clock, false);
+        assert_eq!(preview(&mut other, &file).left_out, left);
+        assert!(other.restore_backup(&file), "the rest is restored");
+        assert_eq!(restored_left_out(&other), left);
+        assert!(!other.unlock_prompt_open());
+        assert!(!other.store().key_ring_exists().expect("read"));
+
+        let empty = tempfile::tempdir().expect("dir");
+        let mut other = start_on(&SharedProvider::new(), empty.path(), &r.clock, false);
+        assert!(other.rebuild_from_backup(empty.path(), &file));
+        assert_eq!(rebuilt_left_out(&other), (left, 0));
+        assert!(!other.store().key_ring_exists().expect("read"));
+    }
+}
+
+/// The preview of a backup only this Windows account opens counts what the restore brings back,
+/// into a library with no key and into one with its own, and keeps nothing of the key.
+#[test]
+fn a_preview_counts_what_the_restore_brings_back() {
+    let mut r = rig();
+    let (file, _kept) = backup_of(&mut r);
+    for own_ring in [false, true] {
+        let (mut ctl, _dir) = if own_ring {
+            own_library(&r.provider, &r.clock)
+        } else {
+            fresh_library(&r)
+        };
+        let shown = preview(&mut ctl, &file);
+        assert_eq!(shown.left_out, None);
+        assert!(shown.warnings.is_empty(), "{:?}", shown.warnings);
+        assert!(ctl.restore_backup(&file));
+        let ToastMessage::BackupRestored {
+            items, left_out, ..
+        } = toast(&ctl)
+        else {
+            panic!("restored");
+        };
+        assert_eq!((items, left_out), (shown.items, None));
+        assert_eq!(vault_code(&ctl).as_deref(), Some(SECRET));
+    }
+}
+
+/// The items no key opens are said once, with the reason, and not again in the warnings.
+#[test]
+fn a_restore_preview_names_the_items_left_out_once() {
+    let mut r = with_password();
+    let (file, _kept) = backup_of(&mut r);
+    let (mut own, _dir) = own_library(&r.provider, &r.clock);
+    let shown = preview(&mut own, &file);
+    assert!(shown.left_out.is_some());
+    assert!(shown.warnings.is_empty(), "{:?}", shown.warnings);
+    // An import does not take over a backup's key, by design: it lists them as before.
+    let import = own
+        .preview_import(&ImportSource::Snipdeck(file))
+        .expect("a preview");
+    assert_eq!(import.left_out, None);
+    assert!(!import.warnings.is_empty());
+}
+
+#[test]
+fn an_import_never_asks_for_or_keeps_a_backups_key() {
+    for password_set in [false, true] {
+        let mut r = if password_set { with_password() } else { rig() };
+        let (file, _kept) = backup_of(&mut r);
+        let (mut own, _dir) = own_library(&r.provider, &r.clock);
+        let (_, record, history) = state(&own);
+        assert!(own.apply_import(&ImportSource::Snipdeck(file)));
+        assert!(!own.unlock_prompt_open());
+        assert_eq!(vault_code(&own), None);
+        assert_eq!((state(&own).1, state(&own).2), (record, history));
+    }
+}
+
+/// A locked library cannot tell yet; its preview says so instead of naming a wrong reason.
+#[test]
+fn a_locked_librarys_preview_says_to_unlock_first() {
+    let mut r = with_password();
+    let (file, _kept) = backup_of(&mut r);
+    let count = sensitive(&r.ctl);
+    let mut r = r.restart();
+    assert!(r.ctl.library_locked());
+    assert_eq!(
+        preview(&mut r.ctl, &file).left_out,
+        out(count, LeftOutWhy::LibraryLocked)
+    );
+}
+
+/// Rebuild: the password is asked for before anything is touched; with it everything is back.
+#[test]
+fn a_rebuild_asks_for_the_backups_password_before_it_touches_anything() {
+    let mut r = with_password();
+    let (file, _kept) = backup_of(&mut r);
+    let count = sensitive(&r.ctl);
+    for own_ring in [false, true] {
+        let (mut ctl, dir) = if own_ring {
+            own_library(&r.provider, &r.clock)
+        } else {
+            fresh_library(&r)
+        };
+        let before = state(&ctl);
+        assert!(!ctl.rebuild_from_backup(dir.path(), &file));
+        assert_eq!(toast(&ctl), ToastMessage::BackupNeedsPassword { count });
+        assert!(ctl.unlock_prompt_open());
+        assert_eq!(state(&ctl), before);
+        let left: Vec<String> = std::fs::read_dir(dir.path())
+            .expect("dir")
+            .flatten()
+            .map(|e| e.file_name().to_string_lossy().into_owned())
+            .filter(|n| n.contains("damaged") || n.contains("salvage"))
+            .collect();
+        assert!(left.is_empty(), "{left:?}");
+
+        ctl.unlock_with_password(password()).expect("the password");
+        assert!(ctl.rebuild_from_backup(dir.path(), &file));
+        assert_eq!(rebuilt_left_out(&ctl), (None, 0));
+        assert_eq!(vault_code(&ctl).as_deref(), Some(SECRET));
+        drop(ctl);
+        // The key it holds is the key it can open again.
+        let mut ctl = start(&r.provider, dir.path(), &r.clock);
+        if !own_ring {
+            assert!(ctl.library_locked(), "the backup's key and password");
+            ctl.unlock_with_password(password()).expect("unlock");
+        }
+        assert_eq!(vault_code(&ctl).as_deref(), Some(SECRET));
+    }
+}
+
+/// The row: the notice after a rebuild names the sensitive items it left out, and does not count
+/// those the old library still had.
+#[test]
+fn a_rebuild_without_the_password_says_what_it_left_out() {
+    let mut r = with_password();
+    let (file, _kept) = backup_of(&mut r);
+    let count = sensitive(&r.ctl);
+
+    let (mut fresh, dir) = fresh_library(&r);
+    assert!(!fresh.rebuild_from_backup(dir.path(), &file));
+    fresh.cancel_unlock();
+    assert!(fresh.rebuild_from_backup(dir.path(), &file));
+    assert_eq!(
+        rebuilt_left_out(&fresh),
+        (out(count, LeftOutWhy::NoPassword), 0)
+    );
+    assert!(!fresh.rebuild_from_backup(dir.path(), &file), "asks again");
+
+    // This library has the demo's sensitive item too, and its salvage brings that one back.
+    let (mut own, dir) = own_library(&r.provider, &r.clock);
+    let had = sensitive(&own);
+    assert!(had > 0 && had < count);
+    assert!(!own.rebuild_from_backup(dir.path(), &file));
+    own.cancel_unlock();
+    assert!(own.rebuild_from_backup(dir.path(), &file));
+    assert_eq!(sensitive(&own), had);
+    assert_eq!(
+        rebuilt_left_out(&own),
+        (out(count - had, LeftOutWhy::NoPassword), 0)
+    );
+}
+
+/// The library locks between a rebuild's two steps: nothing is written, nothing is lost.
+#[test]
+fn a_rebuild_interrupted_by_the_lock_changes_nothing() {
+    let mut r = with_password();
+    let (file, _kept) = backup_of(&mut r);
+    let before = state(&r.ctl);
+    let Begun::Job(job) = r.ctl.begin_rebuild_from_backup(r.data.path(), &file) else {
+        panic!("a job");
+    };
+    let done = job.run();
+    r.ctl.lock_now();
+    let end = r.ctl.finish_archive(done);
+    assert!(!matches!(end, ArchiveEnd::Rebuilt(true)), "{end:?}");
+    assert_eq!(state(&r.ctl), before);
+    r.ctl.unlock_with_password(password()).expect("unlock");
+    assert_eq!(r.secret().as_deref(), Some(SECRET));
+}
+
+/// The key store goes away between the prompt and the answer: nothing changes, and it works once
+/// it is back.
+#[test]
+fn a_key_store_that_goes_away_at_the_prompt_changes_nothing() {
+    let mut r = with_password();
+    let (file, _kept) = backup_of(&mut r);
+    let count = sensitive(&r.ctl);
+    let (mut own, _dir) = own_library(&r.provider, &r.clock);
+    let before = state(&own);
+    assert!(!own.restore_backup(&file));
+    r.provider.fail_unwraps_after(Some(0));
+    assert!(own.unlock_with_password(password()).is_err());
+    assert_eq!(state(&own), before);
+    assert_eq!(
+        preview(&mut own, &file).left_out,
+        out(count, LeftOutWhy::KeyStore)
+    );
+    r.provider.fail_unwraps_after(None);
+    own.unlock_with_password(password()).expect("the password");
+    assert!(own.restore_backup(&file));
+    assert_eq!(vault_code(&own).as_deref(), Some(SECRET));
+}
+
+/// A damaged item: the rest comes back, it is named as damaged, and the password that was right
+/// is not asked for over and over.
+#[test]
+fn a_damaged_item_is_said_to_be_damaged_and_does_not_ask_forever() {
+    let mut r = with_password();
+    let count = sensitive(&r.ctl);
+    let ids: Vec<ItemId> = r
+        .ctl
+        .store()
+        .all_items()
+        .expect("items")
+        .iter()
+        .filter(|i| i.sensitive)
+        .map(|i| i.id)
+        .collect();
+    // Backed up locked: the envelopes go in as they are stored.
+    r.ctl.lock_now();
+    damage(r.data.path(), r.id);
+    let (one, _k1) = backup_of(&mut r);
+    for id in ids.iter().filter(|id| **id != r.id) {
+        damage(r.data.path(), *id);
+    }
+    r.advance(Duration::from_secs(60));
+    assert!(r.ctl.backup_now(r.data.path()));
+    let all = snipdeck_portable::backup::list_backups(&snipdeck_portable::backup::backups_dir(
+        r.data.path(),
+    ))
+    .expect("list")
+    .first()
+    .expect("a backup")
+    .path
+    .clone();
+
+    for (file, damaged) in [(&one, 1), (&all, count)] {
+        let (mut own, _dir) = own_library(&r.provider, &r.clock);
+        assert!(!own.restore_backup(file), "sealed: the password");
+        own.unlock_with_password(password()).expect("it is right");
+        assert_eq!(
+            preview(&mut own, file).left_out,
+            out(damaged, LeftOutWhy::Damaged)
+        );
+        assert!(own.restore_backup(file), "not asked again");
+        assert_eq!(restored_left_out(&own), out(damaged, LeftOutWhy::Damaged));
+        assert!(!own.unlock_prompt_open());
+    }
+    // The owner is not locked out by it either.
+    r.ctl.unlock_with_password(password()).expect("unlock");
+}
+
+/// Erasing the library forgets the prompt and what was answered.
+#[test]
+fn erasing_the_library_forgets_a_backup_password_prompt() {
+    let mut r = with_password();
+    let (file, _kept) = backup_of(&mut r);
+    let (mut own, dir) = own_library(&r.provider, &r.clock);
+    assert!(!own.restore_backup(&file));
+    let late = unlock_job(&mut own, password());
+    assert!(own.erase_library(dir.path(), true));
+    assert!(!own.unlock_prompt_open());
+    assert!(own.finish_master(run_elsewhere(late)).is_err());
+    assert!(!own.store().is_unlocked());
+}
+
+/// A key Windows no longer opens is told from a wrong password.
+#[test]
+fn a_key_windows_rejects_is_not_called_a_wrong_password() {
+    let r = with_password().restart();
+    let Rig {
+        ctl, data, clock, ..
+    } = r;
+    drop(ctl);
+    // The same library under another account: Windows refuses the key record itself.
+    let mut moved = start(&SharedProvider::new(), data.path(), &clock);
+    assert_eq!(toast(&moved), ToastMessage::LibraryKeyNotOpened);
+    let out = tempfile::tempdir().expect("dir");
+    assert_eq!(moved.export_library(out.path()), None);
+    assert_eq!(toast(&moved), ToastMessage::CopyKeyUnavailable);
+    assert_eq!(
+        moved.change_master_password(password(), support::pw("marble"), support::pw("marble")),
+        Err(MasterProblem::KeyRejected)
+    );
+}

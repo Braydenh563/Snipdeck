@@ -1,0 +1,21 @@
+// The sensitive items of a backup that stay out of the library, and why: the same words in the restore preview, in the
+// toast after a restore and in the notice after a rebuild. `why` is `snipdeck_app::wording::left_out_code`.
+export global LeftOutTexts {
+    pure function reason(why: int) -> string {
+        return why == 1 ? @tr("this backup’s master password wasn’t entered")
+            : why == 2 ? @tr("only the Windows account and PC that made this backup have its key")
+            : why == 3 ? @tr("Windows couldn’t open this backup’s key")
+            : why == 4 ? @tr("your library doesn’t have this backup’s key")
+            : @tr("the data in this backup is damaged");
+    }
+    // Said after the fact.
+    pure public function left-out(count: int, why: int) -> string {
+        return @tr("{} sensitive item was left out: {}." | "{} sensitive items were left out: {}." % count, count, reason(why));
+    }
+    // Said in the preview.
+    pure public function will-be-left-out(count: int, why: int) -> string {
+        return why == 0 ? @tr("{} sensitive item needs this backup’s master password. Restore asks for it." | "{} sensitive items need this backup’s master password. Restore asks for it." % count, count)
+            : why == 6 ? @tr("{} sensitive item can’t be checked while your library is locked. Unlock it, then restore." | "{} sensitive items can’t be checked while your library is locked. Unlock it, then restore." % count, count)
+            : @tr("{} sensitive item will be left out: {}." | "{} sensitive items will be left out: {}." % count, count, reason(why));
+    }
+}

@@ -20,6 +20,7 @@ import { HotkeyRecorder } from "components/hotkey_recorder.slint";
 import { HotkeyHealthLine } from "components/hotkey_health.slint";
 import { Dialog } from "components/dialog.slint";
 import { ImportTexts } from "import_texts.slint";
+import { LeftOutTexts } from "left_out_texts.slint";
 import { MasterPasswordForm, MasterMode, MasterProblem } from "master_password.slint";
 import { OverlayScrollbar } from "components/scrollbar.slint";
 import { FormField, FormScroll, FormSection, SectionHelp, SettingRow, SettingsFilter, HelpReveal, Segmented, SelectField, NumberStepper } from "components/form.slint";
@@ -470,6 +471,11 @@ export component SettingsPage inherits Window {
     // What will not be imported, already worded, and how many more there were.
     in property <[string]> import-warnings;
     in property <int> import-warnings-more: 0;
+    // A restore: how many sensitive items of the backup no key opens yet, and why (`LeftOutTexts`; 0 asks for the
+    // backup's password, 6 the library is locked: both are answered by going on).
+    in property <int> import-left-out: 0;
+    in property <int> import-left-out-why: 0;
+    property <bool> import-left-out-open: root.import-left-out > 0 && (root.import-left-out-why == 0 || root.import-left-out-why == 6);
     // What is typed in the erase confirmation, and its key switch.
     in-out property <string> erase-text;
     in-out property <bool> forget-key: false;
@@ -2314,7 +2320,16 @@ export component SettingsPage inherits Window {
                                     }
                                 }
                             }
-                            if root.import-problem == "" && root.import-items == 0 && root.import-boards == 0: Text {
+                            if root.import-problem == "" && root.import-left-out > 0: Text {
+                                text: LeftOutTexts.will-be-left-out(root.import-left-out, root.import-left-out-why);
+                                color: Theme.text-primary;
+                                font-family: Fonts.sans;
+                                font-size: Type.base;
+                                wrap: word-wrap;
+                                accessible-role: text;
+                                accessible-label: self.text;
+                            }
+                            if root.import-problem == "" && root.import-items == 0 && root.import-boards == 0 && root.import-left-out == 0: Text {
                                 // A restore says so in its own words: the toast after it says the same.
                                 text: root.import-restore ? @tr("Nothing to restore: your library already has everything in that backup") : @tr("Nothing new to import");
                                 color: Theme.text-secondary;
@@ -2366,7 +2381,7 @@ export component SettingsPage inherits Window {
                                 if root.import-problem == "": Button {
                                     text: root.import-confirm-label;
                                     variant: ButtonVariant.primary;
-                                    enabled: root.import-items > 0 || root.import-boards > 0;
+                                    enabled: root.import-items > 0 || root.import-boards > 0 || root.import-left-out-open;
                                     clicked => { root.import-confirmed(); }
                                     changed has-focus => {
                                         if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }

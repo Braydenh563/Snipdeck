@@ -4073,3 +4073,50 @@ fn restoring_a_backup_that_adds_nothing_says_why_in_the_preview() {
         );
     });
 }
+
+/// A backup whose sensitive items no key opens yet: the preview says how many and why, and Restore stays
+/// open when going on is what asks for the password (also with nothing else in the backup to add).
+#[test]
+fn the_restore_preview_says_how_many_sensitive_items_stay_out_and_why() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.set_import_open(true);
+        r.ui.set_import_restore(true);
+        r.ui.set_import_left_out(2);
+        for (why, line, open) in [
+            (
+                0,
+                "2 sensitive items need this backup’s master password. Restore asks for it.",
+                true,
+            ),
+            (
+                2,
+                "2 sensitive items will be left out: only the Windows account and PC that made this backup have its key.",
+                false,
+            ),
+            (
+                6,
+                "2 sensitive items can’t be checked while your library is locked. Unlock it, then restore.",
+                true,
+            ),
+        ] {
+            r.ui.set_import_left_out_why(why);
+            slint::platform::update_timers_and_animations();
+            let row = element(&r.ui, line, AccessibleRole::Text);
+            assert!(row.size().height > 0.0, "{line}: drawn");
+            assert_eq!(
+                element(&r.ui, "Restore", AccessibleRole::Button).accessible_enabled(),
+                Some(open),
+                "{line}"
+            );
+            assert!(
+                !ElementHandle::find_by_accessible_label(
+                    &r.ui,
+                    "Nothing to restore: your library already has everything in that backup"
+                )
+                .any(|_| true),
+                "{line}: that would be untrue"
+            );
+        }
+    });
+}

@@ -23,7 +23,7 @@
 use zeroize::Zeroizing;
 
 use super::aead::{NONCE_LEN, TAG_LEN, open, seal};
-use super::key::{DataKey, KEY_LEN, random};
+use super::key::{DataKey, KEY_LEN, RecordMark, random};
 use super::{CryptoError, KeyProvider};
 
 const MAGIC: &[u8; 6] = b"SNKEY1";
@@ -194,6 +194,17 @@ impl KeyRecord {
     }
 }
 
+/// Names a key record without holding it: `SHA-256(domain || record)`. The record holds no
+/// plaintext key, and neither does this. Stored Windows Hello copies carry it, so the domain
+/// must not change.
+pub(super) fn record_mark(record: &KeyRecord) -> RecordMark {
+    use sha2::{Digest as _, Sha256};
+    let mut hasher = Sha256::new();
+    hasher.update(b"snipdeck-hello-record-v1");
+    hasher.update(&record.0);
+    hasher.finalize().into()
+}
+
 impl core::fmt::Debug for KeyRecord {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         write!(f, "KeyRecord({} bytes)", self.0.len())
@@ -256,7 +267,7 @@ impl<'p> KeyRing<'p> {
     pub fn create(&self, password: Option<&str>) -> Result<(DataKey, KeyRecord), CryptoError> {
         let key = DataKey::generate()?;
         let record = self.protect(&key, password)?;
-        Ok((key, record))
+        Ok((key.marked(record_mark(&record)), record))
     }
 
     /// Recovers the data key from `record`.
@@ -276,7 +287,7 @@ impl<'p> KeyRing<'p> {
             .unwrap_key(&record.0[MAGIC.len()..])
             .map_err(CryptoError::Provider)?;
         // Shape first, so a damaged record is never mistaken for a password problem.
-        match (inner.first().copied(), inner.len(), password) {
+        let key = match (inner.first().copied(), inner.len(), password) {
             (Some(MODE_OS_ONLY), OS_ONLY_INNER_LEN, None) => {
                 DataKey::from_slice(&inner[1..]).ok_or(CryptoError::InvalidKeyRecord)
             }
@@ -286,7 +297,8 @@ impl<'p> KeyRing<'p> {
                 unseal_with_password(&inner, password)
             }
             _ => Err(CryptoError::InvalidKeyRecord),
-        }
+        }?;
+        Ok(key.marked(record_mark(record)))
     }
 
     /// Whether `record` needs a master password to open (the mode byte inside the OS-wrapped

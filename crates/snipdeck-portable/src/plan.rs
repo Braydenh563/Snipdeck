@@ -264,6 +264,18 @@ pub(crate) struct Plan {
     pub boards: Vec<PlanBoard>,
     /// A restore: boards and lists the library already has (by name) are reused, not added.
     pub reuse_existing: bool,
+    /// The sensitive items taken out of `boards` because no key opened them.
+    pub left_out: Vec<LeftOutItem>,
+}
+
+/// A sensitive item no key opened: what is known of it without its content.
+#[derive(Debug)]
+pub(crate) struct LeftOutItem {
+    /// See [`PlanItem::origin`].
+    pub origin: Option<ItemId>,
+    pub board: Name,
+    pub list: Name,
+    pub title: String,
 }
 
 impl Plan {
@@ -853,6 +865,7 @@ mod tests {
             tags: vec![name("existing"), name("fresh")],
             boards: vec![board("First", vec![list_a]), board("Second", vec![list_b])],
             reuse_existing: false,
+            left_out: Vec::new(),
         }
     }
 
@@ -979,6 +992,7 @@ mod tests {
                 lists: vec![list],
             }],
             reuse_existing: false,
+            left_out: Vec::new(),
         };
         let mut fetch = |_: &AssetRef| Ok(Vec::new());
         let report = apply(&mut s, &mut plan, &mut fetch, ImportReport::default()).unwrap();
