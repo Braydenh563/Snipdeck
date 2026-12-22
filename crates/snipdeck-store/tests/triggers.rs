@@ -143,6 +143,27 @@ fn a_code_taken_while_the_item_was_in_the_trash_is_not_given_back() {
 }
 
 #[test]
+fn a_trashed_code_gives_way_by_its_own_case_rule() {
+    for case in [CaseMode::Ignore, CaseMode::Adapt] {
+        let mut s = store();
+        let (_, a, c) = two(&mut s);
+        let loose = trig(";sig").with_options(TriggerOptions {
+            case,
+            ..TriggerOptions::default()
+        });
+        s.set_trigger(a, Some(&loose)).unwrap();
+        s.trash(Trashable::Item(a), at(10)).unwrap();
+        s.set_trigger(c, Some(&trig(";SIG"))).unwrap();
+        s.restore(Trashable::Item(a)).unwrap();
+        assert_eq!(s.trigger_of(a).unwrap(), None, "{case:?}: dropped");
+        // The editor sets an item's trigger again on every save.
+        s.set_trigger(c, Some(&trig(";SIG")))
+            .unwrap_or_else(|e| panic!("{case:?}: {e}"));
+        assert_healthy(&s);
+    }
+}
+
+#[test]
 fn a_run_of_codes_set_through_one_book_keeps_the_book_true() {
     let mut s = store();
     let (_, a, c) = two(&mut s);
