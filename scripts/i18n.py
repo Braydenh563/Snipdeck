@@ -226,7 +226,10 @@ def same_placeholders(translation, source):
 
 
 def load_glossary():
-    """The terminology rules from scripts/glossary.json: [{"id", "pattern", "stems": {locale: [stem...]}}]."""
+    """The terminology rules from scripts/glossary.json. A term applies where `pattern` matches the source
+    (unless a part of the msgid is in its `allow`): the translation holds one of `stems`, none of the
+    `avoid` words (substring, any case) and no match of the `avoid_re` regex (for words a substring
+    cannot tell apart, such as de "Tag")."""
     if not GLOSSARY.exists():
         return []
     return json.loads(GLOSSARY.read_text(encoding="utf-8"))["terms"]
@@ -288,7 +291,7 @@ def style_problems(lang, source, form, glossary=(), register=None):
         out.append("is identical to its source")
     for term in glossary:
         flags = 0 if term.get("case_sensitive") else re.I
-        if not re.search(term["pattern"], src, flags):
+        if not re.search(term["pattern"], src, flags) or any(part in src for part in term.get("allow", [])):
             continue
         stems = term.get("stems", {}).get(lang)
         if stems and not any(s.lower() in tr.lower() for s in stems):
@@ -296,6 +299,10 @@ def style_problems(lang, source, form, glossary=(), register=None):
         for word in term.get("avoid", {}).get(lang, []):
             if word.lower() in tr.lower():
                 out.append(f'term "{term["id"]}" should not use "{word}"')
+        forbidden = term.get("avoid_re", {}).get(lang)
+        hit = forbidden and re.search(forbidden, tr)
+        if hit:
+            out.append(f'term "{term["id"]}" should not use "{hit.group(0)}"')
     out += register_problems(lang, src, tr, register or {})
     return out
 

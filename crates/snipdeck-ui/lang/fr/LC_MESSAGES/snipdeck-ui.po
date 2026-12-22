@@ -291,9 +291,6 @@ msgstr "Tous les extraits"
 msgid "All lists"
 msgstr "Toutes les listes"
 
-msgid "All {} pasted"
-msgstr "Les {} collés"
-
 msgid "Alpha"
 msgstr "Alpha"
 
@@ -1564,6 +1561,9 @@ msgstr "Tout votre contenu disparaît : tableaux, listes, extraits, images, brou
 
 msgid "Everything lives in your library. You can add a first item in a minute:"
 msgstr "Tout vit dans votre bibliothèque. Vous pouvez ajouter un premier extrait en une minute :"
+
+msgid "Example: {}"
+msgstr "Exemple : {}"
 
 msgid "Examples"
 msgstr "Exemples"
@@ -3182,16 +3182,16 @@ msgid "Paste several in order"
 msgstr "Collez-en plusieurs dans l’ordre"
 
 msgid "Paste stack (mark items)"
-msgstr "Coller la pile (marquez des extraits)"
+msgstr "Pile à coller (marquez des extraits)"
 
 msgid "Paste stack cleared"
 msgstr "Pile à coller vidée"
 
 msgid "Paste stack, item {} of {}, next: {}"
-msgstr "Coller la pile, extrait {} sur {}, suivant : {}"
+msgstr "Pile à coller, extrait {} sur {}, suivant : {}"
 
 msgid "Paste stack, item {} of {}, next: {}, into {}"
-msgstr "Pile de collage, extrait {} sur {}, suivant : {}, dans {}"
+msgstr "Pile à coller, extrait {} sur {}, suivant : {}, dans {}"
 
 msgid "Paste the Nth result"
 msgstr "Coller le n-ième résultat"
@@ -3278,7 +3278,7 @@ msgid "Pastes the next item of the list in order."
 msgstr "Colle l’extrait suivant de la liste, dans l’ordre."
 
 msgid "Pastes the next item of the paste stack into the app you are in."
-msgstr "Colle l’extrait suivant de la pile de collage dans l’appli active."
+msgstr "Colle l’extrait suivant de la pile à coller dans l’application active."
 
 msgid "Pasting"
 msgstr "Collage"
@@ -5809,7 +5809,7 @@ msgid "paste insert send"
 msgstr "coller insérer envoyer"
 
 msgid "paste stack, number {}"
-msgstr "coller pile, numéro {}"
+msgstr "pile à coller, numéro {}"
 
 msgid "pin"
 msgstr "épinglage"
@@ -5954,6 +5954,11 @@ msgid "{n} item"
 msgid_plural "{n} items"
 msgstr[0] "{n} extrait"
 msgstr[1] "{n} extraits"
+
+msgid "{n} item pasted"
+msgid_plural "All {n} pasted"
+msgstr[0] "{n} extrait collé"
+msgstr[1] "Les {n} sont collés"
 
 msgid "{n} item will be added."
 msgid_plural "{n} items will be added."
@@ -6382,6 +6387,10 @@ msgstr "“y” pour les années"
 
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}, pas un nom de couleur exact. Rien n’a été copié. Cliquez sur la ligne Nom pour passer à {}."
+
+msgctxt "Two sentences"
+msgid "{}. {}"
+msgstr "{}. {}"
 
 msgctxt "decimal mark"
 msgid "1.5"

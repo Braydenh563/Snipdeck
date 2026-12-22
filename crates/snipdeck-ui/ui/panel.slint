@@ -730,9 +730,13 @@ export component PanelWindow inherits Window {
         }
     }
     // A menu, the shortcut sheet or a viewer is open: it keeps the focus it took.
-    property <bool> overlay-open: root.board-menu-open || root.app-menu-open || root.item-menu-open || root.list-menu-open || root.new-menu-open || root.pinned-menu-open || root.lists-menu-open || root.recent-menu-open || root.shortcuts-open || root.viewer.open;
+    property <bool> overlay-open: root.board-menu-open || root.app-menu-open || root.item-menu-open || root.list-menu-open || root.new-menu-open || root.pinned-menu-open || root.lists-menu-open || root.recent-menu-open || root.shortcuts-open || root.viewer.open
+        // The Colours tab's drop-downs, its rename field and its popups: taking the focus would close them.
+        || (root.colours-open && (ColourState.dropdown-open || ColourState.rename-open || ColourState.popup != 0));
     // The focus waits in `parked` (below) between a press on a Panel without the keyboard and the keyboard arriving.
     out property <bool> focus-parked: parked.has-focus;
+    // The keyboard is on the hint's close button: Esc is then the hint's.
+    property <bool> hint-focused: false;
     // The host says: a press is about to land on a Panel that has not the keyboard. The control that held the
     // focus when the window lost the keyboard is still the window's focus item (without the focus), so a click
     // back into the same field, or `focus-typing` choosing the same holder, would change nothing and never ask
@@ -1489,6 +1493,12 @@ export component PanelWindow inherits Window {
             capture-key-pressed(event) => {
                 // Esc first closes a tooltip on screen, and does nothing else on that press.
                 if (event.text == Key.Escape && TipHost.dismiss()) {
+                    return accept;
+                }
+                if (event.text == Key.Escape && root.hint >= 0 && root.hint-focused && !root.overlay-open) {
+                    root.hint-focused = false;
+                    root.focus-typing();
+                    root.hint-dismissed();
                     return accept;
                 }
                 // The quick shortcut sheet owns the keyboard while it is open: Esc (or ? again) closes it.
@@ -2593,7 +2603,13 @@ export component PanelWindow inherits Window {
                     cap: 3 * Space.hit * SystemLook.text-scale;
                     text: HintTexts.text(root.hint);
                     dismiss-label: HintTexts.dismiss;
-                    dismissed => { root.hint-dismissed(); }
+                    focus-changed(on) => { root.hint-focused = on; }
+                    dismissed(had-focus) => {
+                        // The bar is about to go, and says nothing about its focus then.
+                        root.hint-focused = false;
+                        if (had-focus) { root.focus-typing(); }
+                        root.hint-dismissed();
+                    }
                 }
 
                 // ---- The deck ---------------------------------------------------------------------------
@@ -3301,12 +3317,13 @@ export component PanelWindow inherits Window {
                     background: Theme.accent-subtle;
                     // A group of controls (Paste next, End), not one text: a screen reader must reach the buttons.
                     accessible-role: AccessibleRole.groupbox;
-                    accessible-label: (root.stack-position >= root.stack-count ? @tr("All {} pasted", root.stack-count) : root.pastes ? @tr("Paste stack, item {} of {}, next: {}, into {}", root.stack-position + 1, root.stack-count, root.stack-next-title, root.target-name) : @tr("Paste stack, item {} of {}, next: {}", root.stack-position + 1, root.stack-count, root.stack-next-title))
-                        + ". "
-                        + (root.stack-chord == ""
+                    // Each language ends a sentence its own way, so the join is a translated pattern.
+                    property <string> where-words: root.stack-position >= root.stack-count ? @tr("{n} item pasted" | "All {n} pasted" % root.stack-count) : root.pastes ? @tr("Paste stack, item {} of {}, next: {}, into {}", root.stack-position + 1, root.stack-count, root.stack-next-title, root.target-name) : @tr("Paste stack, item {} of {}, next: {}", root.stack-position + 1, root.stack-count, root.stack-next-title);
+                    property <string> chord-words: root.stack-chord == ""
                             ? @tr("Set a Paste next shortcut in Settings")
-                            : (root.stack-chord-failed ? @tr("{} isn't available. Pick another Paste next shortcut in Settings", root.stack-chord) : @tr("Press {} in your app to paste the next item", root.stack-chord)))
-                        + (root.pastes ? "" : ". " + @tr("Switch to the app you want to paste into first"));
+                            : (root.stack-chord-failed ? @tr("{} isn't available. Pick another Paste next shortcut in Settings", root.stack-chord) : @tr("Press {} in your app to paste the next item", root.stack-chord));
+                    property <string> both-words: @tr("Two sentences" => "{}. {}", self.where-words, self.chord-words);
+                    accessible-label: root.pastes ? self.both-words : @tr("Two sentences" => "{}. {}", self.both-words, @tr("Switch to the app you want to paste into first"));
                     stack-col := VerticalLayout {
                     HorizontalLayout {
                         padding-left: Space.s3;
@@ -3318,7 +3335,7 @@ export component PanelWindow inherits Window {
                             alignment: center;
                             Text {
                                 // The Target stays on the bar: during a stack it matters most where the next paste goes.
-                                text: root.stack-position >= root.stack-count ? @tr("All {} pasted", root.stack-count) : root.pastes ? @tr("{} of {} · next: {} · into {}", root.stack-position + 1, root.stack-count, root.stack-next-title, root.target-name) : @tr("{} of {} · next: {}", root.stack-position + 1, root.stack-count, root.stack-next-title);
+                                text: root.stack-position >= root.stack-count ? @tr("{n} item pasted" | "All {n} pasted" % root.stack-count) : root.pastes ? @tr("{} of {} · next: {} · into {}", root.stack-position + 1, root.stack-count, root.stack-next-title, root.target-name) : @tr("{} of {} · next: {}", root.stack-position + 1, root.stack-count, root.stack-next-title);
                                 font-family: Fonts.sans;
                                 font-size: Type.sm;
                                 color: Theme.accent-text;
@@ -3327,27 +3344,25 @@ export component PanelWindow inherits Window {
                             }
                             // What makes the stack paste: the global Paste next chord as it really stands (SPEC 5.1): the
                             // chord, or, when there is none or it did not register, the way to fix it: it opens Settings.
-                            Rectangle {
+                            if root.stack-chord != "" && !root.stack-chord-failed: Text {
                                 height: Type.line-sm;
-                                Text {
-                                    width: 100%;
-                                    height: 100%;
-                                    text: root.stack-chord == ""
-                                        ? @tr("Set a Paste next shortcut…")
-                                        : (root.stack-chord-failed ? @tr("{} isn't available…", root.stack-chord) : @tr("{} pastes next", root.stack-chord));
-                                    font-family: Fonts.sans;
-                                    font-size: Type.sm;
-                                    font-weight: root.stack-chord == "" || root.stack-chord-failed ? Type.medium : Type.regular;
-                                    color: Theme.accent-text;
-                                    vertical-alignment: center;
-                                    overflow: elide;
-                                    accessible-role: AccessibleRole.none;
-                                }
-                                if root.stack-chord == "" || root.stack-chord-failed: TouchArea {
-                                    mouse-cursor: MouseCursor.pointer;
-                                    accessible-role: AccessibleRole.button;
-                                    accessible-label: root.stack-chord == "" ? @tr("Set a Paste next shortcut in Settings") : @tr("{} isn't available. Pick another Paste next shortcut in Settings", root.stack-chord);
-                                    accessible-action-default => { root.settings-requested(); }
+                                text: @tr("{} pastes next", root.stack-chord);
+                                font-family: Fonts.sans;
+                                font-size: Type.sm;
+                                color: Theme.accent-text;
+                                vertical-alignment: center;
+                                overflow: elide;
+                                accessible-role: AccessibleRole.none;
+                            }
+                            if root.stack-chord == "" || root.stack-chord-failed: HorizontalLayout {
+                                alignment: start;
+                                // The ghost button's own padding, taken back so its words line up with the line above.
+                                padding-left: -Space.s2;
+                                Button {
+                                    text: root.stack-chord == "" ? @tr("Set a Paste next shortcut…") : @tr("{} isn't available…", root.stack-chord);
+                                    a11y-label: root.stack-chord == "" ? @tr("Set a Paste next shortcut in Settings") : @tr("{} isn't available. Pick another Paste next shortcut in Settings", root.stack-chord);
+                                    variant: ButtonVariant.ghost;
+                                    size: ButtonSize.sm;
                                     clicked => { root.settings-requested(); }
                                 }
                             }
@@ -3551,9 +3566,16 @@ export component PanelWindow inherits Window {
                             border-radius: Radius.md;
                             background: self.unlocked && lock-touch.pressed ? Theme.bg-sunken
                                 : self.unlocked && lock-touch.has-hover ? Theme.bg-hover : transparent;
-                            accessible-role: AccessibleRole.button;
-                            accessible-label: self.words;
-                            accessible-action-default => { if (self.unlocked) { root.lock-requested(); } }
+                            // A button only while there is something to do (a role cannot change, so there are two nodes).
+                            if self.unlocked: Rectangle {
+                                accessible-role: AccessibleRole.button;
+                                accessible-label: lock-mark.words;
+                                accessible-action-default => { root.lock-requested(); }
+                            }
+                            if !self.unlocked: Rectangle {
+                                accessible-role: AccessibleRole.text;
+                                accessible-label: lock-mark.words;
+                            }
                             // A tip shown under the pointer follows the state (a click locks, the words change).
                             changed words => {
                                 if (lock-touch.has-hover) {

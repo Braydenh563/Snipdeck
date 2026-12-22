@@ -10,7 +10,11 @@ export component HintBar inherits Rectangle {
     in property <string> text;
     // The close button's name and tooltip ("Dismiss this hint").
     in property <string> dismiss-label;
-    callback dismissed();
+    // `had-focus`: the keyboard was on the bar (its close button, or Esc there), so the host must put it somewhere:
+    // the button is about to go. A click with the pointer leaves the focus where it was.
+    callback dismissed(had-focus: bool);
+    // The close button got or lost the keyboard: a host that takes Esc before its children need to know.
+    callback focus-changed(on: bool);
     // The most the bar may take: a hint is a side note, so at a large text size it is cut short (with an ellipsis, the whole
     // text still in the accessible name) rather than push the list out of the window (blind test 5, H2).
     in property <length> cap: 100000px;
@@ -23,40 +27,54 @@ export component HintBar inherits Rectangle {
     accessible-live-region: AccessibleLiveness.polite;
     height: min(row.preferred-height, root.cap);
 
-    row := HorizontalLayout {
-        padding-left: Space.s3;
-        padding-right: Space.s1;
-        padding-top: Space.s1;
-        padding-bottom: Space.s1;
-        spacing: Space.s2;
-        VerticalLayout {
-            alignment: center;
-            Icon {
-                source: Icons.lightbulb;
-                size: Space.s4;
-                tint: Theme.accent-text;
+    // Only for Esc on the close button: not a Tab stop, and it takes no focus of its own.
+    FocusScope {
+        focus-on-click: false;
+        focus-on-tab-navigation: false;
+        key-pressed(event) => {
+            if (event.text == Key.Escape) {
+                root.dismissed(true);
+                return accept;
             }
+            return reject;
         }
-        Text {
-            horizontal-stretch: 1;
-            text: root.text;
-            color: Theme.text-primary;
-            font-family: Fonts.sans;
-            font-size: Type.sm;
-            vertical-alignment: center;
-            wrap: word-wrap;
-            overflow: elide;
-            accessible-role: none;
-        }
-        VerticalLayout {
-            alignment: center;
-            IconButton {
-                icon: Icons.x;
-                size: IconButtonSize.sm;
-                scaled: true;
-                tooltip: root.dismiss-label;
-                own-tooltip: true;
-                clicked => { root.dismissed(); }
+
+        row := HorizontalLayout {
+            padding-left: Space.s3;
+            padding-right: Space.s1;
+            padding-top: Space.s1;
+            padding-bottom: Space.s1;
+            spacing: Space.s2;
+            VerticalLayout {
+                alignment: center;
+                Icon {
+                    source: Icons.lightbulb;
+                    size: Space.s4;
+                    tint: Theme.accent-text;
+                }
+            }
+            Text {
+                horizontal-stretch: 1;
+                text: root.text;
+                color: Theme.text-primary;
+                font-family: Fonts.sans;
+                font-size: Type.sm;
+                vertical-alignment: center;
+                wrap: word-wrap;
+                overflow: elide;
+                accessible-role: none;
+            }
+            VerticalLayout {
+                alignment: center;
+                close := IconButton {
+                    icon: Icons.x;
+                    size: IconButtonSize.sm;
+                    scaled: true;
+                    tooltip: root.dismiss-label;
+                    own-tooltip: true;
+                    clicked => { root.dismissed(close.has-focus); }
+                    changed has-focus => { root.focus-changed(self.has-focus); }
+                }
             }
         }
     }

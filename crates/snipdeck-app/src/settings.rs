@@ -3083,10 +3083,12 @@ mod tests {
             time_format: MomentFormat::default().choose(
                 MomentKind::Time,
                 crate::moment_format::MomentChoice::TwelveHour,
+                snipdeck_core::template::Lang::En,
             ),
             datetime_format: MomentFormat::default().choose(
                 MomentKind::DateTime,
                 crate::moment_format::MomentChoice::Long,
+                snipdeck_core::template::Lang::En,
             ),
             ..Settings::default()
         };

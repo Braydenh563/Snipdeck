@@ -17,7 +17,7 @@ use std::{
 };
 
 use slint::{ComponentHandle, Global, SharedString};
-use snipdeck_core::template::{FormatProblem, MAX_FORMAT_CHARS};
+use snipdeck_core::template::{FormatProblem, Lang, MAX_FORMAT_CHARS};
 use snipdeck_platform::{
     chord::{Chord, ChordError, Reserved},
     clipboard_history::{self, ClipboardHistoryEntry, HistoryRead},
@@ -1376,7 +1376,7 @@ where
                 .iter()
                 .map(|&choice| {
                     let shown = if choice == MomentChoice::Custom {
-                        format.choose(kind, choice)
+                        format.choose(kind, choice, Lang::of_tag(&settings.language))
                     } else {
                         MomentFormat {
                             choice,

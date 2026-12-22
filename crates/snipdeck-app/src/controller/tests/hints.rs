@@ -163,6 +163,31 @@ fn a_hint_goes_when_the_panel_hides_and_the_main_window_may_then_show_one() {
 }
 
 #[test]
+fn a_main_window_nobody_can_see_does_not_use_up_a_hint() {
+    let mut w = world();
+    w.ctl.set_main_on_screen(false);
+    let screen = w.ctl.main_screen();
+    assert_eq!(screen.hint, None);
+    assert!(w.ctl.settings().hints_seen.is_empty(), "none was spent");
+    w.ctl.set_main_on_screen(true);
+    assert!(
+        w.ctl.main_screen().hint.is_some(),
+        "it shows with the window"
+    );
+}
+
+#[test]
+fn a_hint_left_in_a_closed_main_window_does_not_hold_back_the_panel() {
+    let mut w = world();
+    w.ctl.set_main_on_screen(true);
+    assert!(w.ctl.main_screen().hint.is_some());
+    w.ctl.set_main_on_screen(false);
+    assert_eq!(showing(&w), None);
+    w.ctl.offer_panel_hints(false);
+    assert!(w.ctl.hint(HintWindow::Panel).is_some());
+}
+
+#[test]
 fn the_boards_hint_stays_after_the_board_menu_closes_until_dismissed() {
     let mut w = world_with(Some(outlook()), seen(&[]));
     w.ctl.open_board_menu();

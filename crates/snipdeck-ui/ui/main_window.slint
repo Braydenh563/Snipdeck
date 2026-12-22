@@ -1534,6 +1534,8 @@ export component MainWindow inherits Window {
     property <length> avg-grid-row-h: root.grid-row-count == 0 ? 96px : max(96px, grid.content-height / root.grid-row-count);
     property <int> page-rows: root.tile ? max(1, floor(grid.height / root.avg-grid-row-h) - 1) : max(1, floor(list.height / root.avg-row-h) - 1);
     property <int> last-cur: 0;
+    // One Page Down in Recent: a screen of its own rows (the Recent list sets it from its height).
+    property <int> recent-page: 1;
     // Whether the lists keep the cursor row in view. A cursor move sets it; the wheel or the scrollbar clears it, so
     // that scrolling away from the cursor and back never makes the cursor row snap itself into view (a row the
     // ListView re-creates, or re-positions after a height re-estimate, would otherwise jump the list).
@@ -2575,7 +2577,10 @@ export component MainWindow inherits Window {
                 if root.hint >= 0: HintBar {
                     text: HintTexts.text(root.hint);
                     dismiss-label: HintTexts.dismiss;
-                    dismissed => { root.hint-dismissed(); }
+                    dismissed(had-focus) => {
+                        if (had-focus) { root.focus-items(); }
+                        root.hint-dismissed();
+                    }
                 }
 
                 // ---- Colour-label filter ----------------------------------------------------------
@@ -2725,8 +2730,8 @@ export component MainWindow inherits Window {
                                 let last = root.recent-rows.length - 1;
                                 if (event.text == Key.DownArrow) { root.move-recent(root.rcur + 1); return accept; }
                                 if (event.text == Key.UpArrow) { root.move-recent(root.rcur - 1); return accept; }
-                                if (event.text == Key.PageDown) { root.move-recent(root.rcur + root.page-rows); return accept; }
-                                if (event.text == Key.PageUp) { root.move-recent(root.rcur - root.page-rows); return accept; }
+                                if (event.text == Key.PageDown) { root.move-recent(root.rcur + root.recent-page); return accept; }
+                                if (event.text == Key.PageUp) { root.move-recent(root.rcur - root.recent-page); return accept; }
                                 if (event.text == Key.Home) { root.move-recent(0); return accept; }
                                 if (event.text == Key.End) { root.move-recent(last); return accept; }
                                 if (event.text == Key.Return || event.text == " ") {
@@ -3269,6 +3274,9 @@ export component MainWindow inherits Window {
                             // `changed cur` does for the items).
                             property <int> cursor-row: root.rcur;
                             property <int> last-rcur: 0;
+                            property <int> screen-rows: max(1, floor(rlist.height / max(Space.hit, rlist.content-height / max(1, root.recent-rows.length))) - 1);
+                            changed screen-rows => { root.recent-page = self.screen-rows; }
+                            init => { root.recent-page = self.screen-rows; }
                             changed cursor-row => {
                                 let avg = max(Space.hit, rlist.content-height / max(1, root.recent-rows.length));
                                 let jump = abs(root.rcur - self.last-rcur) > 1;

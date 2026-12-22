@@ -291,9 +291,6 @@ msgstr "Todos los fragmentos"
 msgid "All lists"
 msgstr "Todas las listas"
 
-msgid "All {} pasted"
-msgstr "Los {} pegados"
-
 msgid "Alpha"
 msgstr "Alfa"
 
@@ -1564,6 +1561,9 @@ msgstr "Se va todo lo de tu biblioteca: tableros, listas, fragmentos, imágenes,
 
 msgid "Everything lives in your library. You can add a first item in a minute:"
 msgstr "Todo vive en tu biblioteca. Puedes añadir tu primer fragmento en un minuto:"
+
+msgid "Example: {}"
+msgstr "Ejemplo: {}"
 
 msgid "Examples"
 msgstr "Ejemplos"
@@ -5955,6 +5955,11 @@ msgid_plural "{n} items"
 msgstr[0] "{n} fragmento"
 msgstr[1] "{n} fragmentos"
 
+msgid "{n} item pasted"
+msgid_plural "All {n} pasted"
+msgstr[0] "{n} fragmento pegado"
+msgstr[1] "Los {n} pegados"
+
 msgid "{n} item will be added."
 msgid_plural "{n} items will be added."
 msgstr[0] "Se añadirá {n} fragmento."
@@ -6382,6 +6387,10 @@ msgstr "“y” para años"
 
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}, no es un nombre de color exacto. No se copió nada. Haz clic en la fila Nombre para cambiar a {}."
+
+msgctxt "Two sentences"
+msgid "{}. {}"
+msgstr "{}. {}"
 
 msgctxt "decimal mark"
 msgid "1.5"

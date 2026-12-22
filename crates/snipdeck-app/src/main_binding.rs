@@ -90,15 +90,18 @@ impl Drop for RegularWindow {
     }
 }
 
-/// Tells the Main window how much of its screen it has (the work area under the pointer, less the title bar), so its
-/// minimum size never exceeds it: at a large text size the full minimum is taller than a small screen, and a window
-/// that cannot be made smaller cannot be resized. Without a screen to ask, the window keeps its own minimum.
-fn give_room(window: &ui::MainWindow) {
-    let (w, h) = fit_logical((100_000.0, 100_000.0));
-    if w < 100_000.0 {
+/// A size no screen has: cut to a screen, it is the room that screen gives a window.
+const ANY_SIZE: (f32, f32) = (100_000.0, 100_000.0);
+
+/// Tells the Main window how much of its screen it has (a work area less the title bar), so its minimum size never
+/// exceeds it: at a large text size the full minimum is taller than a small screen, and a window that cannot be made
+/// smaller cannot be resized. Given before the window exists (the screen under the pointer) and again whenever it
+/// moves, resizes or changes scale (the screen it is on). Without a screen to ask, the window keeps what it had.
+fn give_room(window: &ui::MainWindow, (w, h): (f32, f32)) {
+    if w < ANY_SIZE.0 {
         window.set_room_w(w);
     }
-    if h < 100_000.0 {
+    if h < ANY_SIZE.1 {
         window.set_room_h(h);
     }
 }
@@ -406,6 +409,9 @@ where
         let Some(window) = self.window.upgrade() else {
             return;
         };
+        self.controller
+            .borrow_mut()
+            .set_main_on_screen(window.window().is_visible());
         // Nothing is drawn for a window nobody can see: the show path draws once it is visible.
         if !self.anything_visible(&window) {
             return;
@@ -1580,6 +1586,8 @@ where
                     core.controller.borrow_mut().main_board_menu_close();
                     crate::ownership::owner_closed(crate::ownership::Win::Main);
                     redraw_all();
+                    // The window is hidden only after this returns: then its hint goes, for the Panel's to show.
+                    slint::Timer::single_shot(std::time::Duration::ZERO, redraw_all);
                 }
                 CloseRequestResponse::HideWindow
             });
@@ -1628,6 +1636,7 @@ fn watch_place<S, C, K, T>(
     let mut watch = crate::repaint::Watch::new();
     let batch = crate::drop_batch::DropBatch::default();
     let for_drops = controller.clone();
+    let weak = window.as_weak();
     window
         .window()
         .on_winit_window_event(move |slint_window, event| {
@@ -1685,6 +1694,18 @@ fn watch_place<S, C, K, T>(
                 _ => {}
             }
             crate::repaint::follow(&mut watch, slint_window, event);
+            if matches!(
+                event,
+                WindowEvent::Moved(_)
+                    | WindowEvent::Resized(_)
+                    | WindowEvent::ScaleFactorChanged { .. }
+            ) && let Some(window) = weak.upgrade()
+                && let Some(monitor) = slint_window
+                    .with_winit_window(crate::native_window::monitor_of)
+                    .flatten()
+            {
+                give_room(&window, crate::frame::open_size(ANY_SIZE, &monitor));
+            }
             if matches!(event, WindowEvent::Moved(_) | WindowEvent::Resized(_))
                 && let Some(controller) = controller.upgrade()
                 && let Ok(mut controller) = controller.try_borrow_mut()
@@ -1759,7 +1780,7 @@ impl MainUi {
                 let mut slot = slot.borrow_mut();
                 if slot.is_none() {
                     let window = create_window(ui::MainWindow::new)?;
-                    give_room(&window);
+                    give_room(&window, fit_logical(ANY_SIZE));
                     size_before_show(
                         window.window(),
                         (window.get_wanted_width(), window.get_wanted_height()),
@@ -1800,7 +1821,7 @@ impl MainUi {
                     return Ok(());
                 };
                 // Reading the library again: it may have changed while the window was closed.
-                give_room(window);
+                give_room(window, fit_logical(ANY_SIZE));
                 window.show()?;
                 binding.redraw();
                 if !placed.replace(true) {

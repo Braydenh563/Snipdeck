@@ -7,7 +7,7 @@ use snipdeck_core::{
     CaseShape, Format, Formats, Item, ItemId, ItemKind, PasteFailure, Timestamp, UseMode,
     UseOutcome,
     template::{
-        KeyStop, Locale, MomentFormats, Prompt, RenderContext, RenderError, SnippetLookup,
+        KeyStop, Lang, Locale, MomentFormats, Prompt, RenderContext, RenderError, SnippetLookup,
         SnippetSource, Template, TemplateError, TemplateKey, TimeZone,
         transform::{self, Transform},
     },
@@ -778,6 +778,7 @@ pub fn template_formats(settings: &crate::settings::Settings) -> MomentFormats {
         &settings.date_format,
         &settings.time_format,
         &settings.datetime_format,
+        Lang::of_tag(&settings.language),
     )
 }
 
@@ -1294,8 +1295,16 @@ mod tests {
     fn the_formats_come_from_the_settings() {
         use crate::moment_format::{MomentChoice, MomentFormat, MomentKind};
         let settings = crate::settings::Settings {
-            date_format: MomentFormat::default().choose(MomentKind::Date, MomentChoice::Long),
-            time_format: MomentFormat::default().choose(MomentKind::Time, MomentChoice::Iso),
+            date_format: MomentFormat::default().choose(
+                MomentKind::Date,
+                MomentChoice::Long,
+                Lang::En,
+            ),
+            time_format: MomentFormat::default().choose(
+                MomentKind::Time,
+                MomentChoice::Iso,
+                Lang::En,
+            ),
             ..crate::settings::Settings::default()
         };
         let mut w = World::new();

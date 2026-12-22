@@ -332,6 +332,8 @@ pub struct Controller<S, C: Clipboard, K, T> {
     stack: Vec<ItemId>,
     /// The one-time hint on screen, if any.
     hints: crate::hints::Hints,
+    /// Whether the Main window can be seen: a hint is offered to it only then (see `set_main_on_screen`).
+    main_on_screen: bool,
     /// The arrow keys move or size the floating Panel (the Window menu's Move and Size).
     frame_keys: Option<panel::FrameKeys>,
     /// Which of the Panel's two menus is open (never both).
@@ -705,6 +707,7 @@ where
             queue: PasteQueue::default(),
             stack: Vec::new(),
             hints: crate::hints::Hints::default(),
+            main_on_screen: true,
             frame_keys: None,
             menu: PanelMenu::None,
             symbol_menu: None,

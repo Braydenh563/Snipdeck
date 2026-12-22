@@ -291,9 +291,6 @@ msgstr "Todos os trechos"
 msgid "All lists"
 msgstr "Todas as listas"
 
-msgid "All {} pasted"
-msgstr "Todos os {} colados"
-
 msgid "Alpha"
 msgstr "Alfa"
 
@@ -1335,7 +1332,7 @@ msgid "Deleted list “{}”"
 msgstr "Lista “{}” excluída"
 
 msgid "Deleted the tag “{}”"
-msgstr "Tag “{}” excluída"
+msgstr "Etiqueta “{}” excluída"
 
 msgid "Deletes every board, list, item and backup on this PC. This cannot be undone."
 msgstr "Apaga todos os quadros, listas, trechos e backups deste PC. Isso não pode ser desfeito."
@@ -1564,6 +1561,9 @@ msgstr "Tudo na sua biblioteca será apagado: quadros, listas, trechos, imagens,
 
 msgid "Everything lives in your library. You can add a first item in a minute:"
 msgstr "Tudo fica na sua biblioteca. Você pode adicionar o primeiro trecho em um minuto:"
+
+msgid "Example: {}"
+msgstr "Exemplo: {}"
 
 msgid "Examples"
 msgstr "Exemplos"
@@ -2407,7 +2407,7 @@ msgid "Merge into “{}”?"
 msgstr "Mesclar em “{}”?"
 
 msgid "Merged the tag “{}” into “{}”"
-msgstr "Tag “{}” mesclada em “{}”"
+msgstr "Etiqueta “{}” mesclada em “{}”"
 
 msgid "Middle-click"
 msgstr "Clique do meio"
@@ -3761,7 +3761,7 @@ msgid "Right edge"
 msgstr "Borda direita"
 
 msgid "Right-click a card, or press the Menu key, to edit it, pin it to the strip above the list, move it, tag it or delete it. Delete this list when you no longer need it."
-msgstr "Clique com o botão direito em um cartão, ou pressione a tecla Menu, para editá-lo, fixá-lo na faixa acima da lista, movê-lo, marcá-lo ou excluí-lo. Exclua esta lista quando não precisar mais dela."
+msgstr "Clique com o botão direito em um cartão, ou pressione a tecla Menu, para editá-lo, fixá-lo na faixa acima da lista, movê-lo, etiquetá-lo ou excluí-lo. Exclua esta lista quando não precisar mais dela."
 
 msgid "Right-click for more"
 msgstr "Clique direito para mais"
@@ -4462,8 +4462,8 @@ msgstr "Etiqueta"
 
 msgid "Tag added to {} item"
 msgid_plural "Tag added to {} items"
-msgstr[0] "Tag adicionada a {} trecho"
-msgstr[1] "Tag adicionada a {} trechos"
+msgstr[0] "Etiqueta adicionada a {} trecho"
+msgstr[1] "Etiqueta adicionada a {} trechos"
 
 msgid "Tag an item to find it from any list. Manage tags in the Main window."
 msgstr "Marque um trecho com uma etiqueta para achá-lo em qualquer lista. Gerencie as etiquetas na janela principal."
@@ -4473,8 +4473,8 @@ msgstr "Cor da etiqueta"
 
 msgid "Tag removed from {} item"
 msgid_plural "Tag removed from {} items"
-msgstr[0] "Tag removida de {} trecho"
-msgstr[1] "Tag removida de {} trechos"
+msgstr[0] "Etiqueta removida de {} trecho"
+msgstr[1] "Etiqueta removida de {} trechos"
 
 msgid "Tag selected item…"
 msgstr "Etiquetar trecho selecionado…"
@@ -4922,7 +4922,7 @@ msgid "Title Case"
 msgstr "Iniciais Maiúsculas"
 
 msgid "Title, colour, tags, trigger, privacy"
-msgstr "Título, cor, tags, gatilho, privacidade"
+msgstr "Título, cor, etiquetas, gatilho, privacidade"
 
 msgid "Title: {}"
 msgstr "Título: {}"
@@ -5441,7 +5441,7 @@ msgid "Your library couldn’t be opened, so it was moved aside to {} in your Sn
 msgstr "Não foi possível abrir sua biblioteca, então ela foi movida para {} na sua pasta de dados do Snipdeck. Ainda não há um backup para restaurar."
 
 msgid "Your library lives in one folder (by default %LOCALAPPDATA%\\Snipdeck, or the folder you chose): snipdeck.db (boards, lists, items, tags and the Trash), blobs (images, files and long text), settings.json, backups (as many as you choose to keep) and logs."
-msgstr "Sua biblioteca fica em uma única pasta (por padrão %LOCALAPPDATA%\\Snipdeck, ou a que você escolher): snipdeck.db (quadros, listas, trechos, tags e a Lixeira), blobs (imagens, arquivos e textos longos), settings.json, backups (quantos você quiser manter) e logs."
+msgstr "Sua biblioteca fica em uma única pasta (por padrão %LOCALAPPDATA%\\Snipdeck, ou a que você escolher): snipdeck.db (quadros, listas, trechos, etiquetas e a Lixeira), blobs (imagens, arquivos e textos longos), settings.json, backups (quantos você quiser manter) e logs."
 
 msgid "Your library locked after a while. The form for the sensitive template you were filling in was closed."
 msgstr "Sua biblioteca foi bloqueada depois de um tempo. O formulário do modelo sensível que você estava preenchendo foi fechado."
@@ -5955,6 +5955,11 @@ msgid_plural "{n} items"
 msgstr[0] "{n} trecho"
 msgstr[1] "{n} trechos"
 
+msgid "{n} item pasted"
+msgid_plural "All {n} pasted"
+msgstr[0] "{n} trecho colado"
+msgstr[1] "Todos os {n} colados"
+
 msgid "{n} item will be added."
 msgid_plural "{n} items will be added."
 msgstr[0] "{n} trecho será adicionado."
@@ -6382,6 +6387,10 @@ msgstr "“y” para anos"
 
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}, não é um nome de cor exato. Nada foi copiado. Clique na linha Nome para mudar para {}."
+
+msgctxt "Two sentences"
+msgid "{}. {}"
+msgstr "{}. {}"
 
 msgctxt "decimal mark"
 msgid "1.5"

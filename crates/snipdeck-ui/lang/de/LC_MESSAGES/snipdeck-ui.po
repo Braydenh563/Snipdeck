@@ -206,7 +206,7 @@ msgid "Add Ctrl, Alt or Win to this key."
 msgstr "Füge dieser Taste Ctrl, Alt oder Win hinzu."
 
 msgid "Add a tag to an item to find it here."
-msgstr "Gib einem Textbaustein ein Tag, um ihn hier zu finden."
+msgstr "Gib einem Textbaustein ein Schlagwort, um ihn hier zu finden."
 
 msgid "Add an item, or move items here from another list."
 msgstr "Füge einen Textbaustein hinzu oder verschiebe Textbausteine aus einer anderen Liste hierher."
@@ -230,7 +230,7 @@ msgid "Add some text, or cancel."
 msgstr "Füge Text hinzu oder brich ab."
 
 msgid "Add tag"
-msgstr "Tag hinzufügen"
+msgstr "Schlagwort hinzufügen"
 
 msgid "Add this tag to an item and it appears here."
 msgstr "Gib einem Textbaustein dieses Schlagwort, dann erscheint er hier."
@@ -248,7 +248,7 @@ msgid "Add {} or {} to an item."
 msgstr "Füge {} oder {} zu einem Textbaustein hinzu."
 
 msgid "Add, rename, nest, merge or delete tags. Renaming to a name another tag has offers to merge the two. Deleting a tag removes it from its items; the items stay, and the tags nested under it move up a level."
-msgstr "Markierungen hinzufügen, umbenennen, verschachteln, zusammenführen oder löschen. Wer eine Markierung auf einen Namen umbenennt, den es schon gibt, kann beide zusammenführen. Beim Löschen verschwindet die Markierung von ihren Textbausteinen; die Textbausteine bleiben, und die darin verschachtelten Markierungen rücken eine Ebene nach oben."
+msgstr "Schlagwörter hinzufügen, umbenennen, verschachteln, zusammenführen oder löschen. Wer ein Schlagwort auf einen Namen umbenennt, den es schon gibt, kann beide zusammenführen. Beim Löschen verschwindet das Schlagwort von seinen Textbausteinen; die Textbausteine bleiben, und die darin verschachtelten Schlagwörter rücken eine Ebene nach oben."
 
 msgid "Added to {}"
 msgstr "Zu {} hinzugefügt"
@@ -290,9 +290,6 @@ msgstr "Alle Textbausteine"
 
 msgid "All lists"
 msgstr "Alle Listen"
-
-msgid "All {} pasted"
-msgstr "Alle {} eingefügt"
 
 msgid "Alpha"
 msgstr "Alpha"
@@ -806,7 +803,7 @@ msgid "Colour"
 msgstr "Farbe"
 
 msgid "Colour and place of the new tag"
-msgstr "Farbe und Platz des neuen Tags"
+msgstr "Farbe und Platz des neuen Schlagworts"
 
 msgid "Colour and place…"
 msgstr "Farbe und Platz …"
@@ -818,10 +815,10 @@ msgid "Colour of group “{}”"
 msgstr "Farbe der Gruppe „{}“"
 
 msgid "Colour of tag {}"
-msgstr "Farbe der Markierung {}"
+msgstr "Farbe des Schlagworts {}"
 
 msgid "Colour of the new tag"
-msgstr "Farbe des neuen Tags"
+msgstr "Farbe des neuen Schlagworts"
 
 msgid "Colours"
 msgstr "Farben"
@@ -1335,7 +1332,7 @@ msgid "Deleted list “{}”"
 msgstr "Liste „{}“ gelöscht"
 
 msgid "Deleted the tag “{}”"
-msgstr "Tag „{}“ gelöscht"
+msgstr "Schlagwort „{}“ gelöscht"
 
 msgid "Deletes every board, list, item and backup on this PC. This cannot be undone."
 msgstr "Löscht alle Boards, Listen, Textbausteine und Sicherungen auf diesem PC. Das lässt sich nicht rückgängig machen."
@@ -1565,6 +1562,9 @@ msgstr "Alles in deiner Bibliothek wird gelöscht: Boards, Listen, Textbausteine
 msgid "Everything lives in your library. You can add a first item in a minute:"
 msgstr "Alles liegt in deiner Bibliothek. Einen ersten Textbaustein legst du in einer Minute an:"
 
+msgid "Example: {}"
+msgstr "Beispiel: {}"
+
 msgid "Examples"
 msgstr "Beispiele"
 
@@ -1626,7 +1626,7 @@ msgid "Filter by colour label"
 msgstr "Nach Farbmarkierung filtern"
 
 msgid "Filter by tags"
-msgstr "Nach Markierungen filtern"
+msgstr "Nach Schlagwörtern filtern"
 
 msgid "Filter the items"
 msgstr "Textbausteine filtern"
@@ -2045,7 +2045,7 @@ msgstr[0] "Textbausteine werden nach {} Tag entfernt."
 msgstr[1] "Textbausteine werden nach {} Tagen entfernt."
 
 msgid "Items need every chosen tag"
-msgstr "Textbausteine brauchen alle gewählten Markierungen"
+msgstr "Textbausteine brauchen alle gewählten Schlagwörter"
 
 msgid "Items you paste show up here."
 msgstr "Textbausteine, die du einfügst, erscheinen hier."
@@ -2407,7 +2407,7 @@ msgid "Merge into “{}”?"
 msgstr "In „{}“ zusammenführen?"
 
 msgid "Merged the tag “{}” into “{}”"
-msgstr "Tag „{}“ in „{}“ zusammengeführt"
+msgstr "Schlagwort „{}“ in „{}“ zusammengeführt"
 
 msgid "Middle-click"
 msgstr "Mittelklick"
@@ -2590,10 +2590,10 @@ msgid "Navigation"
 msgstr "Navigation"
 
 msgid "Nest tag {} under"
-msgstr "Tag {} einordnen unter"
+msgstr "Schlagwort {} einordnen unter"
 
 msgid "Nest tag {} under another"
-msgstr "Tag {} unter einen anderen einordnen"
+msgstr "Schlagwort {} unter ein anderes einordnen"
 
 msgid "Nest under"
 msgstr "Einordnen unter"
@@ -2770,7 +2770,7 @@ msgid "No symbols match “{}”"
 msgstr "Keine Symbole passen zu „{}“"
 
 msgid "No tagged items"
-msgstr "Keine Textbausteine mit Tag"
+msgstr "Keine Textbausteine mit Schlagwort"
 
 msgid "No tags"
 msgstr "Keine Schlagwörter"
@@ -2877,7 +2877,7 @@ msgid "Nothing was added. Folders, and files or pictures that are empty, too lar
 msgstr "Nichts wurde hinzugefügt. Ordner sowie leere, zu große oder nicht lesbare Dateien und Bilder werden übersprungen."
 
 msgid "Nothing with this tag matches “{}”."
-msgstr "Nichts mit diesem Tag passt zu “{}”."
+msgstr "Nichts mit diesem Schlagwort passt zu “{}”."
 
 msgid "Nothing you copy in these programs is kept in Recent. Use the program’s file name, for example keepass.exe."
 msgstr "Was du in diesen Programmen kopierst, wird nicht in „Zuletzt verwendet“ aufbewahrt. Verwende den Dateinamen des Programms, zum Beispiel keepass.exe."
@@ -3191,7 +3191,7 @@ msgid "Paste stack, item {} of {}, next: {}"
 msgstr "Einfügestapel, Textbaustein {} von {}, als Nächstes: {}"
 
 msgid "Paste stack, item {} of {}, next: {}, into {}"
-msgstr "Einfüge-Stapel, Textbaustein {} von {}, als Nächstes: {}, in {}"
+msgstr "Einfügestapel, Textbaustein {} von {}, als Nächstes: {}, in {}"
 
 msgid "Paste the Nth result"
 msgstr "Das n-te Ergebnis einfügen"
@@ -3314,7 +3314,7 @@ msgid "Pick"
 msgstr "Wählen"
 
 msgid "Pick a colour and the tag it goes under. Esc closes."
-msgstr "Wähle eine Farbe und den Tag, unter den der neue Tag kommt. Esc schließt."
+msgstr "Wähle eine Farbe und das Schlagwort, unter das das neue Schlagwort kommt. Esc schließt."
 
 msgid "Pick a colour from the screen"
 msgstr "Farbe vom Bildschirm wählen"
@@ -3329,7 +3329,7 @@ msgid "Pick a colour: it shows as a dot beside the group name. Esc closes."
 msgstr "Wähle eine Farbe: Sie erscheint als Punkt neben dem Gruppennamen. Esc schließt."
 
 msgid "Pick a colour: it shows as a dot beside the tag. Esc closes."
-msgstr "Wähle eine Farbe: Sie erscheint als Punkt neben der Markierung. Esc schließt."
+msgstr "Wähle eine Farbe: Sie erscheint als Punkt neben dem Schlagwort. Esc schließt."
 
 msgid "Pick a date"
 msgstr "Datum wählen"
@@ -3344,7 +3344,7 @@ msgid "Pick the other colour from the screen"
 msgstr "Die andere Farbe vom Bildschirm wählen"
 
 msgid "Pick the tag it goes under. Its own nested tags go with it. Esc closes."
-msgstr "Wähle den Tag, unter den er kommt. Seine eingeordneten Tags wandern mit. Esc schließt."
+msgstr "Wähle das Schlagwort, unter das es kommt. Seine eingeordneten Schlagwörter wandern mit. Esc schließt."
 
 msgid "Picker"
 msgstr "Auswahl"
@@ -3761,7 +3761,7 @@ msgid "Right edge"
 msgstr "Rechter Rand"
 
 msgid "Right-click a card, or press the Menu key, to edit it, pin it to the strip above the list, move it, tag it or delete it. Delete this list when you no longer need it."
-msgstr "Klicke eine Karte mit der rechten Maustaste an oder drücke die Menütaste, um sie zu bearbeiten, über der Liste anzuheften, zu verschieben, zu markieren oder zu löschen. Lösche diese Liste, wenn du sie nicht mehr brauchst."
+msgstr "Klicke eine Karte mit der rechten Maustaste an oder drücke die Menütaste, um sie zu bearbeiten, über der Liste anzuheften, zu verschieben, zu verschlagworten oder zu löschen. Lösche diese Liste, wenn du sie nicht mehr brauchst."
 
 msgid "Right-click for more"
 msgstr "Rechtsklick für mehr"
@@ -4302,7 +4302,7 @@ msgid "Snipdeck ran into a problem. Open the log?"
 msgstr "Snipdeck hat ein Problem festgestellt. Protokoll öffnen?"
 
 msgid "Snipdeck saves a copy of your library once a day and keeps the newest {}, plus the last copy of each of the past four weeks and six months. A backup holds every board, list, item and tag; the Trash is not in it. Restoring adds back what is missing and never removes anything."
-msgstr "Snipdeck speichert einmal täglich eine Kopie deiner Bibliothek und behält die neuesten {}, dazu die letzte Kopie jeder der vergangenen vier Wochen und sechs Monate. Eine Sicherung enthält alle Boards, Listen, Textbausteine und Tags; der Papierkorb ist nicht enthalten. Beim Wiederherstellen wird Fehlendes hinzugefügt und nie etwas entfernt."
+msgstr "Snipdeck speichert einmal täglich eine Kopie deiner Bibliothek und behält die neuesten {}, dazu die letzte Kopie jeder der vergangenen vier Wochen und sechs Monate. Eine Sicherung enthält alle Boards, Listen, Textbausteine und Schlagwörter; der Papierkorb ist nicht enthalten. Beim Wiederherstellen wird Fehlendes hinzugefügt und nie etwas entfernt."
 
 msgid "Snipdeck waits in the tray so the shortcuts work after you sign in."
 msgstr "Snipdeck wartet im Infobereich, damit die Tastenkürzel nach der Anmeldung funktionieren."
@@ -4462,25 +4462,25 @@ msgstr "Schlagwort"
 
 msgid "Tag added to {} item"
 msgid_plural "Tag added to {} items"
-msgstr[0] "Tag zu {} Textbaustein hinzugefügt"
-msgstr[1] "Tag zu {} Textbausteinen hinzugefügt"
+msgstr[0] "Schlagwort zu {} Textbaustein hinzugefügt"
+msgstr[1] "Schlagwort zu {} Textbausteinen hinzugefügt"
 
 msgid "Tag an item to find it from any list. Manage tags in the Main window."
-msgstr "Versieh einen Textbaustein mit einem Tag, um ihn aus jeder Liste zu finden. Tags verwaltest du im Hauptfenster."
+msgstr "Versieh einen Textbaustein mit einem Schlagwort, um ihn aus jeder Liste zu finden. Schlagwörter verwaltest du im Hauptfenster."
 
 msgid "Tag colour"
-msgstr "Farbe der Markierung"
+msgstr "Farbe des Schlagworts"
 
 msgid "Tag removed from {} item"
 msgid_plural "Tag removed from {} items"
-msgstr[0] "Tag von {} Textbaustein entfernt"
-msgstr[1] "Tag von {} Textbausteinen entfernt"
+msgstr[0] "Schlagwort von {} Textbaustein entfernt"
+msgstr[1] "Schlagwort von {} Textbausteinen entfernt"
 
 msgid "Tag selected item…"
 msgstr "Ausgewählten Textbaustein verschlagworten…"
 
 msgid "Tag: {}"
-msgstr "Markierung: {}"
+msgstr "Schlagwort: {}"
 
 msgid "Tags"
 msgstr "Schlagwörter"
@@ -4922,7 +4922,7 @@ msgid "Title Case"
 msgstr "Erste Buchstaben Groß"
 
 msgid "Title, colour, tags, trigger, privacy"
-msgstr "Titel, Farbe, Tags, Kürzel, Datenschutz"
+msgstr "Titel, Farbe, Schlagwörter, Kürzel, Datenschutz"
 
 msgid "Title: {}"
 msgstr "Titel: {}"
@@ -5156,7 +5156,7 @@ msgid "Unsaved: this is how the item will look once you save it."
 msgstr "Nicht gespeichert: So sieht der Textbaustein nach dem Speichern aus."
 
 msgid "Untagged"
-msgstr "Ohne Markierung"
+msgstr "Ohne Schlagwort"
 
 msgid "Up or Down"
 msgstr "Auf oder Ab"
@@ -5441,7 +5441,7 @@ msgid "Your library couldn’t be opened, so it was moved aside to {} in your Sn
 msgstr "Deine Bibliothek konnte nicht geöffnet werden und wurde nach {} in deinem Snipdeck-Datenordner verschoben. Es gibt noch keine Sicherung zum Wiederherstellen."
 
 msgid "Your library lives in one folder (by default %LOCALAPPDATA%\\Snipdeck, or the folder you chose): snipdeck.db (boards, lists, items, tags and the Trash), blobs (images, files and long text), settings.json, backups (as many as you choose to keep) and logs."
-msgstr "Deine Bibliothek liegt in einem Ordner (standardmäßig %LOCALAPPDATA%\\Snipdeck oder der von dir gewählte): snipdeck.db (Boards, Listen, Textbausteine, Tags und der Papierkorb), blobs (Bilder, Dateien und langer Text), settings.json, backups (so viele, wie du behalten möchtest) und logs."
+msgstr "Deine Bibliothek liegt in einem Ordner (standardmäßig %LOCALAPPDATA%\\Snipdeck oder der von dir gewählte): snipdeck.db (Boards, Listen, Textbausteine, Schlagwörter und der Papierkorb), blobs (Bilder, Dateien und langer Text), settings.json, backups (so viele, wie du behalten möchtest) und logs."
 
 msgid "Your library locked after a while. The form for the sensitive template you were filling in was closed."
 msgstr "Deine Bibliothek wurde nach einiger Zeit gesperrt. Das Formular der vertraulichen Vorlage, die du ausgefüllt hast, wurde geschlossen."
@@ -5875,7 +5875,7 @@ msgid "start over again first reset"
 msgstr "neu beginnen nochmal erste zurücksetzen"
 
 msgid "tag change"
-msgstr "Tag-Änderung"
+msgstr "Schlagwortänderung"
 
 msgid "tag: {}"
 msgstr "Schlagwort: {}"
@@ -5954,6 +5954,11 @@ msgid "{n} item"
 msgid_plural "{n} items"
 msgstr[0] "{n} Textbaustein"
 msgstr[1] "{n} Textbausteine"
+
+msgid "{n} item pasted"
+msgid_plural "All {n} pasted"
+msgstr[0] "{n} Textbaustein eingefügt"
+msgstr[1] "Alle {n} eingefügt"
 
 msgid "{n} item will be added."
 msgid_plural "{n} items will be added."
@@ -6382,6 +6387,10 @@ msgstr "“y” für Jahre"
 
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}, kein exakter Farbname. Nichts kopiert. Klicke auf die Zeile „Name“, um zu {} zu wechseln."
+
+msgctxt "Two sentences"
+msgid "{}. {}"
+msgstr "{}. {}"
 
 msgctxt "decimal mark"
 msgid "1.5"

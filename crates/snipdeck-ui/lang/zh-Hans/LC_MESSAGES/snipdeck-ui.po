@@ -128,7 +128,7 @@ msgid "A smiley tab next to Recent with emoji, kaomoji and icons to paste. Turn 
 msgstr "“最近”旁边的笑脸标签页，提供可粘贴的表情符号、颜文字和图标。关闭后将隐藏该标签页及其 Ctrl+K 命令。"
 
 msgid "A stack is running. End it before you mark more items."
-msgstr "正在运行一个堆叠。请先结束它，再标记更多片段。"
+msgstr "正在运行一个堆栈。请先结束它，再标记更多片段。"
 
 msgid "A strip of your items beside the app you are working in. Click one to paste it there."
 msgstr "在你正在使用的应用旁边显示的片段栏。点击其中一条，即可粘贴到该应用。"
@@ -289,9 +289,6 @@ msgstr "所有片段"
 
 msgid "All lists"
 msgstr "所有列表"
-
-msgid "All {} pasted"
-msgstr "已粘贴全部 {} 项"
 
 msgid "Alpha"
 msgstr "透明度"
@@ -1559,6 +1556,9 @@ msgstr "库中的所有内容都会被删除：看板、列表、片段、图片
 
 msgid "Everything lives in your library. You can add a first item in a minute:"
 msgstr "一切都保存在你的资料库中。一分钟就能添加第一个片段："
+
+msgid "Example: {}"
+msgstr "示例：{}"
 
 msgid "Examples"
 msgstr "示例"
@@ -3173,7 +3173,7 @@ msgid "Paste stack, item {} of {}, next: {}"
 msgstr "粘贴堆栈，第 {} 个片段（共 {} 个），下一个：{}"
 
 msgid "Paste stack, item {} of {}, next: {}, into {}"
-msgstr "粘贴栈，第 {} / {} 个片段，下一个：{}，目标：{}"
+msgstr "粘贴堆栈，第 {} / {} 个片段，下一个：{}，目标：{}"
 
 msgid "Paste the Nth result"
 msgstr "粘贴第 N 个结果"
@@ -3260,7 +3260,7 @@ msgid "Pastes the next item of the list in order."
 msgstr "按顺序粘贴列表中的下一个片段。"
 
 msgid "Pastes the next item of the paste stack into the app you are in."
-msgstr "把粘贴栈的下一个片段粘贴到当前应用。"
+msgstr "把粘贴堆栈的下一个片段粘贴到当前应用。"
 
 msgid "Pasting"
 msgstr "正在粘贴"
@@ -5909,6 +5909,10 @@ msgid "{n} item"
 msgid_plural "{n} items"
 msgstr[0] "{n} 个片段"
 
+msgid "{n} item pasted"
+msgid_plural "All {n} pasted"
+msgstr[0] "已粘贴 {n} 个"
+
 msgid "{n} item will be added."
 msgid_plural "{n} items will be added."
 msgstr[0] "将添加 {n} 个片段。"
@@ -6308,6 +6312,10 @@ msgstr "“y” 表示年"
 
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}，不是精确的颜色名称。未复制任何内容。点击“名称”行可切换为 {}。"
+
+msgctxt "Two sentences"
+msgid "{}. {}"
+msgstr "{}。{}"
 
 msgctxt "decimal mark"
 msgid "1.5"

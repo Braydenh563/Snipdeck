@@ -230,3 +230,41 @@ fn a_welcome_help_button_shows_its_tip() {
     assert!(tried > 0, "no Help button found on any step");
     assert_eq!(tried, shown, "a Help button showed no tip");
 }
+
+/// Blind test 5, L5 and L15: at 225 % the question "Also keep what I copy?" sat below the fold of the first step, and
+/// the 4 px focus ring of its Yes / No control was cut at the sides by the scrolled area.
+#[test]
+fn the_recent_question_is_on_screen_with_room_for_its_focus_ring() {
+    let mut problems = Vec::new();
+    for scale in [1.0_f32, 1.5, 2.25] {
+        let probe = window((560, 540), scale, 0);
+        let want = (
+            probe.component.get_wanted_width().ceil() as u32,
+            probe.component.get_wanted_height().ceil() as u32,
+        );
+        drop(probe);
+        let h = window(want, scale, 0);
+        let find = |id: &str| {
+            ElementQuery::from_root(&h.component)
+                .match_id(id)
+                .find_first()
+                .unwrap_or_else(|| panic!("{id}"))
+        };
+        let view = find("OnboardingWindow::steps-scroll");
+        let question = find("OnboardingWindow::keep-recent");
+        let (v, vs) = (view.absolute_position(), view.size());
+        let (q, qs) = (question.absolute_position(), question.size());
+        // The ring is drawn 4 px outside the control.
+        for (what, short) in [
+            ("left", (q.x - 4.0) - v.x),
+            ("top", (q.y - 4.0) - v.y),
+            ("right", (v.x + vs.width) - (q.x + qs.width + 4.0)),
+            ("bottom", (v.y + vs.height) - (q.y + qs.height + 4.0)),
+        ] {
+            if short < -0.5 {
+                problems.push(format!("scale {scale}: {what} cut by {}", -short));
+            }
+        }
+    }
+    assert!(problems.is_empty(), "{problems:?}");
+}

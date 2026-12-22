@@ -150,7 +150,8 @@ fn escape(name: &str, quote: char) -> String {
 
 /// A file name (without extension) to suggest for the palette named `name`: the characters
 /// Windows refuses in a file name (`<>:"/\\|?*`, controls) become `-`, trailing dots and spaces go,
-/// and nothing left gives `palette`.
+/// and nothing left gives `palette`. A device name (`CON`, `COM1`…) gets a `-` after it, and the
+/// name is cut to [`FILE_STEM_CHARS`] characters.
 #[must_use]
 pub fn file_stem(name: &str) -> String {
     let cleaned: String = name
@@ -163,12 +164,43 @@ pub fn file_stem(name: &str) -> String {
             }
         })
         .collect();
-    let trimmed = cleaned.trim_matches(|c: char| c == '.' || c.is_whitespace());
+    let edge = |c: char| c == '.' || c.is_whitespace();
+    let capped: String = cleaned
+        .trim_matches(edge)
+        .chars()
+        .take(FILE_STEM_CHARS)
+        .collect();
+    let trimmed = capped.trim_end_matches(edge);
     if trimmed.chars().all(|c| c == '-') {
-        "palette".to_owned()
+        return "palette".to_owned();
+    }
+    let device = trimmed.split('.').next().unwrap_or_default();
+    if is_device_name(device.trim_end_matches(' ')) {
+        let (head, tail) = trimmed.split_at(device.len());
+        format!("{head}-{tail}")
     } else {
         trimmed.to_owned()
     }
+}
+
+/// The longest file name (without extension) suggested: room for the folder and `.tailwind.js`.
+const FILE_STEM_CHARS: usize = 100;
+
+/// Whether Windows takes `stem` for a device rather than a file.
+fn is_device_name(stem: &str) -> bool {
+    let upper = stem.to_uppercase();
+    matches!(
+        upper.as_str(),
+        "CON" | "PRN" | "AUX" | "NUL" | "CONIN$" | "CONOUT$"
+    ) || upper
+        .strip_prefix("COM")
+        .or_else(|| upper.strip_prefix("LPT"))
+        .is_some_and(|n| {
+            matches!(
+                n,
+                "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "¹" | "²" | "³"
+            )
+        })
 }
 
 /// A file the palette can be exported as.
@@ -622,5 +654,15 @@ mod tests {
         assert_eq!(file_stem("   "), "palette");
         assert_eq!(file_stem("///"), "palette");
         assert_eq!(file_stem(""), "palette");
+        // Windows reads these as devices, with or without an extension, in any letter case.
+        assert_eq!(file_stem("CON"), "CON-");
+        assert_eq!(file_stem("nul"), "nul-");
+        assert_eq!(file_stem("Com1"), "Com1-");
+        assert_eq!(file_stem("LPT9.old"), "LPT9-.old");
+        assert_eq!(file_stem("AUX .x"), "AUX -.x");
+        assert_eq!(file_stem("Console"), "Console");
+        // A name of any length is cut to 100 characters, and what the cut leaves at the end is trimmed.
+        assert_eq!(file_stem(&"é".repeat(300)), "é".repeat(100));
+        assert_eq!(file_stem(&format!("{} b", "a".repeat(99))), "a".repeat(99));
     }
 }

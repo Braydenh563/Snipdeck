@@ -4,7 +4,7 @@ use std::{collections::BTreeMap, time::Duration};
 
 use snipdeck_core::{
     ItemId, UseMode, UseOutcome,
-    template::{FormatProblem, Template, transform::Transform},
+    template::{FormatProblem, Lang, Template, transform::Transform},
 };
 use snipdeck_platform::{
     pipeline::{Clipboard, Env, Keyboard, Timing},
@@ -389,7 +389,7 @@ where
         moment_format::preview(
             kind,
             format,
-            self.clock.now(),
+            moment_format::sample(&self.tz),
             &self.tz,
             usecase::template_locale(&self.settings.language),
         )
@@ -397,7 +397,8 @@ where
 
     /// The user picked `choice` for the bare placeholder `kind` (Settings > Typing).
     pub fn set_moment_choice(&mut self, kind: MomentKind, choice: MomentChoice) {
-        let next = self.settings.moment_format(kind).choose(kind, choice);
+        let lang = Lang::of_tag(&self.settings.language);
+        let next = self.settings.moment_format(kind).choose(kind, choice, lang);
         self.update_settings(|s| *s.moment_format_mut(kind) = next);
     }
 

@@ -228,10 +228,16 @@ export component BoardManager inherits Window {
                     for board[i] in root.boards: Rectangle {
                         height: root.row-h;
                         background: root.cursor == i ? Theme.bg-hover : transparent;
+                        // In a contrast theme the hover fill is the plain window colour: the current row is ringed.
+                        border-width: SystemLook.high-contrast && root.cursor == i ? 2px : 0px;
+                        border-color: Theme.focus-ring;
                         accessible-role: list-item;
                         accessible-label: board.home ? @tr("{} (default)", board.name) : board.name;
                         // The reason a board cannot be deleted is read with the row: a disabled button is skipped by Tab.
-                        accessible-description: @tr("{n} list" | "{n} lists" % board.lists) + ", " + @tr("{n} item" | "{n} items" % board.items) + (root.boards.length < 2 ? ". " + @tr("The only board can’t be deleted") : board.home ? ". " + @tr("Snipdeck always keeps the default board") : "");
+                        property <string> counts: @tr("{n} list" | "{n} lists" % board.lists) + ", " + @tr("{n} item" | "{n} items" % board.items);
+                        accessible-description: root.boards.length < 2 ? @tr("Two sentences" => "{}. {}", self.counts, @tr("The only board can’t be deleted"))
+                            : board.home ? @tr("Two sentences" => "{}. {}", self.counts, @tr("Snipdeck always keeps the default board"))
+                            : self.counts;
 
                         // Dragging the row moves it by the rows the pointer passes (the buttons and keys do the same one step at a time).
                         property <int> drop-to: i;
