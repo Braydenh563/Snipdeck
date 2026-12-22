@@ -789,7 +789,8 @@ To hide the tab and its commands, turn off **Show Colours tab** in Settings ▸ 
 
 ## Drag and drop
 
-Every drag has a keyboard or menu way to do the same thing.
+Every drag has a keyboard or menu way to do the same thing. A line shows where the snippet lands, also while the list
+scrolls at its edge; below the last snippet means "at the end". `Esc` cancels a drag and nothing moves.
 
 - **Reorder snippets:** drag a snippet onto another one, in the Panel or in the Main window (list or tile
   view), in a list that is in manual order and with no search running. Drop it in the gap above the first
