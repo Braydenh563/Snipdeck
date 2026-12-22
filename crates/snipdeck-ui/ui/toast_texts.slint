@@ -111,6 +111,9 @@ export global ToastTexts {
     pure public function added-file-text(list: string) -> string {
         return @tr("Added to {} as text. The file itself is not kept.", list);
     }
+    pure public function added-some-files-text(list: string) -> string {
+        return @tr("Added to {} as text only. Some were skipped: folders, and empty, too large or unreadable files.", list);
+    }
     pure public function added-some-files(list: string) -> string {
         return @tr("Added to {}. Some were skipped: folders, and files that are empty, too large or unreadable.", list);
     }
@@ -697,6 +700,12 @@ export global ToastTexts {
     }
     pure public function draft-not-saved() -> string {
         return @tr("Couldn’t save a draft of what you typed");
+    }
+    pure public function not-pasted-window-changed() -> string {
+        return @tr("Nothing was pasted: another window came to the front. Go back to the first one and try again.");
+    }
+    pure public function clipboard-not-put-back() -> string {
+        return @tr("Couldn’t put back what you had copied: another program kept the clipboard busy");
     }
     pure public function screenshot-failed() -> string {
         return @tr("Couldn’t start the screenshot tool");

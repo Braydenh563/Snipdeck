@@ -101,6 +101,8 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::TrashPurgeFailed => 70,
         ToastMessage::ChangeFailed(_) => 71,
         ToastMessage::ScreenshotFailed => 72,
+        ToastMessage::NotPastedWindowChanged => 164,
+        ToastMessage::ClipboardNotPutBack => 165,
         ToastMessage::Undone { .. } => 73,
         ToastMessage::Redone { .. } => 74,
         ToastMessage::DatabaseRebuilt { .. } => 75,
@@ -191,14 +193,15 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::ColourRecentsCleared => 160,
         ToastMessage::BackupNeedsPassword => 161,
         ToastMessage::SavedColoursTrashed { .. } => 162,
-        ToastMessage::UndoneAsText { .. } => 163,
-        ToastMessage::LibraryBeingChecked => 164,
-        ToastMessage::DeleteFailed(_) => 165,
-        ToastMessage::MasterReSealFailed => 166,
+        ToastMessage::AddedSomeFilesText { .. } => 163,
+        ToastMessage::UndoneAsText { .. } => 166,
+        ToastMessage::LibraryBeingChecked => 167,
+        ToastMessage::DeleteFailed(_) => 168,
+        ToastMessage::MasterReSealFailed => 169,
     }
 }
 
-const VARIANTS: usize = 167;
+const VARIANTS: usize = 170;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -429,6 +432,8 @@ fn samples() -> Vec<ToastMessage> {
         M::Imported { items: 1 },
         M::TaskbarEdge,
         M::ScreenshotFailed,
+        M::NotPastedWindowChanged,
+        M::ClipboardNotPutBack,
         M::ThemeSet(Theme::System),
         M::ThemeSet(Theme::Light),
         M::ThemeSet(Theme::Dark),
@@ -499,6 +504,7 @@ fn samples() -> Vec<ToastMessage> {
         M::LooksSecret,
         M::PasteNotAddedEditorOpen,
         M::AddedSomeFiles { list: s("Notes") },
+        M::AddedSomeFilesText { list: s("Notes") },
         M::AddedFileText { list: s("Notes") },
         M::FilesNotAdded,
         M::DropTo { list: s("Notes") },

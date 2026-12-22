@@ -435,6 +435,7 @@ pub enum Change {
 impl Change {
     /// The change that undoes this one.
     #[must_use]
+    #[allow(clippy::too_many_lines, reason = "one arm per kind of change")]
     pub fn inverse(&self) -> Self {
         match self {
             Self::Trash(t) => Self::Restore(t.clone()),

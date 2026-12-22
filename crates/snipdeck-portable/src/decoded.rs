@@ -15,7 +15,10 @@ use snipdeck_store::name_key;
 use crate::{
     error::{Error, Result},
     import::{ImportOptions, MergeStrategy, Triggers},
-    plan::{AssetRef, Library, Plan, apply, existing_hashes, hash_formats, note_trigger},
+    plan::{
+        AssetRef, Library, Plan, apply, existing_hashes, hash_formats, note_sensitive_trigger,
+        note_trigger,
+    },
     report::{ImportReport, MAX_TRIGGERS_LISTED, Note, Warning},
 };
 
@@ -189,8 +192,9 @@ impl<'a> Decoded<'a> {
         }
     }
 
-    /// For each item in write order, whether it is kept (not a duplicate of `known` or of an
-    /// earlier item of this import).
+    /// For each item in write order, whether it is kept (not a duplicate of `known`). Items of
+    /// this import that share their content are all kept: each has its own title, trigger and
+    /// place.
     fn keep_flags(&self, known: &Known) -> Vec<bool> {
         match self.merge {
             MergeStrategy::ImportAsNew => self
@@ -201,16 +205,14 @@ impl<'a> Decoded<'a> {
                 .flat_map(|l| &l.items)
                 .map(|_| true)
                 .collect(),
-            MergeStrategy::SkipDuplicates => {
-                let mut seen = known.hashes.clone();
-                self.plan
-                    .boards
-                    .iter()
-                    .flat_map(|b| &b.lists)
-                    .flat_map(|l| &l.items)
-                    .map(|i| seen.insert(i.content_hash))
-                    .collect()
-            }
+            MergeStrategy::SkipDuplicates => self
+                .plan
+                .boards
+                .iter()
+                .flat_map(|b| &b.lists)
+                .flat_map(|l| &l.items)
+                .map(|i| !known.hashes.contains(&i.content_hash))
+                .collect(),
             MergeStrategy::Restore => {
                 let mut left = known.placed.clone();
                 let mut flags = Vec::new();
@@ -350,9 +352,13 @@ impl<'a> Decoded<'a> {
             .collect();
         let first = codes.len();
         for (nth, item) in wanted.into_iter().enumerate() {
-            let Some(trigger) = item.trigger.as_ref().filter(|_| !item.sensitive) else {
+            let Some(trigger) = item.trigger.as_ref() else {
                 continue;
             };
+            if item.sensitive {
+                note_sensitive_trigger(&mut report, &item.title, trigger);
+                continue;
+            }
             let claim = codes.claim(first + nth, trigger).ok();
             // Only the preview lists the codes: it is what the person is asked about.
             if note_trigger(&mut report, &item.title, trigger, claim) {
