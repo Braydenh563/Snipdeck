@@ -314,20 +314,17 @@ pub(crate) fn decode_csv(
         }));
     }
     let mut rows = table.rows.into_iter().peekable();
-    let columns = match rows
+    let header = rows
         .peek()
-        .and_then(|h| Columns::from_header(h, &spec.names))
-    {
-        Some(columns) => {
-            rows.next();
-            columns
+        .and_then(|h| Columns::from_header(h, &spec.names));
+    let columns = if let Some(columns) = header {
+        rows.next();
+        columns
+    } else {
+        if rows.peek().is_some() {
+            report.warn(Warning::Note(Note::FirstRowImported { file }));
         }
-        None => {
-            if rows.peek().is_some() {
-                report.warn(Warning::Note(Note::FirstRowImported { file }));
-            }
-            Columns { ..spec.positional }
-        }
+        Columns { ..spec.positional }
     };
     let mut snips = Vec::new();
     for (index, row) in rows.enumerate() {

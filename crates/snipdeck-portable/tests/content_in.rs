@@ -8,6 +8,7 @@
 
 mod common;
 
+use std::fmt::Write as _;
 use std::fs;
 use std::path::Path;
 
@@ -201,7 +202,7 @@ fn an_unterminated_quote_is_named_with_its_row() {
 fn groups_folded_into_the_default_list_are_counted() {
     let mut csv = String::from("Abbreviation,Content,Label,Group\n");
     for n in 0..1003 {
-        csv.push_str(&format!(",text {n},name {n},group {n}\n"));
+        writeln!(csv, ",text {n},name {n},group {n}").unwrap();
     }
     // A second item of a folded group does not count it twice.
     csv.push_str(",more,more,group 1002\n");
@@ -399,7 +400,7 @@ fn values_that_look_like_numbers_or_booleans_keep_the_text_as_written() {
     ];
     let mut yaml = String::from("matches:\n");
     for (i, value) in written.iter().enumerate() {
-        yaml.push_str(&format!("  - trigger: \":t{i}\"\n    replace: {value}\n"));
+        writeln!(yaml, "  - trigger: \":t{i}\"\n    replace: {value}").unwrap();
     }
     // In a flow list and behind an anchor too, with a comment after it.
     yaml.push_str("  - {trigger: \":flow\", replace: 2.50}\n");

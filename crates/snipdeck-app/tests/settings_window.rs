@@ -2235,6 +2235,7 @@ fn every_warning() -> Vec<snipdeck_portable::Warning> {
 }
 
 /// Every importer note, one of each variant (the `match` makes a new one a compile error here).
+#[expect(clippy::too_many_lines, reason = "one value for each note")]
 fn every_note() -> Vec<snipdeck_portable::Note> {
     use snipdeck_portable::Note as N;
     let s = |t: &str| t.to_owned();
