@@ -206,9 +206,9 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::MasterItemsUnreadable { .. } => 178,
         ToastMessage::RecentDeleteKept => 183,
         ToastMessage::ItemsNotEncrypted { .. } => 180,
-        ToastMessage::TypedTextLost { .. } => 181,
-        ToastMessage::ItemFileMissing => 182,
-        ToastMessage::SavedWithoutTags { .. } => 183,
+        ToastMessage::TypedTextLost { .. } => 184,
+        ToastMessage::ItemFileMissing => 185,
+        ToastMessage::SavedWithoutTags { .. } => 186,
         ToastMessage::BackupPasswordAccepted => 171,
         ToastMessage::BackupPasswordLeft => 172,
         ToastMessage::LibraryKeyNotOpened => 173,
@@ -220,7 +220,7 @@ const fn position(message: &ToastMessage) -> usize {
     }
 }
 
-const VARIANTS: usize = 184;
+const VARIANTS: usize = 187;
 
 fn s(text: &str) -> String {
     text.to_owned()
