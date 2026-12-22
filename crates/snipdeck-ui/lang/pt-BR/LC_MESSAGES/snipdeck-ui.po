@@ -3976,6 +3976,11 @@ msgstr "Salvo em {}"
 msgid "Saved to {}. The same text was already in {}."
 msgstr "Salvo em {}. O mesmo texto já estava em {}."
 
+msgid "Saved to {}. The tag {} was deleted meanwhile, so it was left out."
+msgid_plural "Saved to {}. The tags {} were deleted meanwhile, so they were left out."
+msgstr[0] "Salvo em {}. A etiqueta {} foi excluída nesse meio-tempo, então ficou de fora."
+msgstr[1] "Salvo em {}. As etiquetas {} foram excluídas nesse meio-tempo, então ficaram de fora."
+
 msgid "Saved {}"
 msgstr "Salvo {}"
 
@@ -4348,6 +4353,9 @@ msgstr "O Snipdeck não consegue proteger uma chave neste PC, então a senha mes
 
 msgid "Snipdeck can’t read that file. It may be in use or protected."
 msgstr "O Snipdeck não consegue ler esse arquivo. Ele pode estar em uso ou protegido."
+
+msgid "Snipdeck can’t read the text this item had before. What you typed is here: Save puts it in its place."
+msgstr "O Snipdeck não consegue ler o texto que este trecho tinha. O que você digitou está aqui: Salvar coloca isso no lugar dele."
 
 msgid "Snipdeck can’t watch the clipboard, so Recent stays empty. Restart Snipdeck to try again."
 msgstr "O Snipdeck não consegue monitorar a área de transferência, então Recentes continuará vazio. Reinicie o Snipdeck para tentar de novo."
@@ -4822,6 +4830,12 @@ msgstr "A caixa de diálogo de arquivos não pôde ser aberta. Digite o caminho.
 
 msgid "The file is on another computer. Opening it may send that computer your Windows sign-in details, so open it only if you trust it."
 msgstr "O arquivo está em outro computador. Abri-lo pode enviar a esse computador seus dados de entrada do Windows; abra-o somente se confiar nele."
+
+msgid "The file with this item’s content is missing, so nothing was opened or saved. If your Snipdeck folder is synced or on another drive, bring its files back and try again."
+msgstr "O arquivo com o conteúdo deste trecho está faltando, então nada foi aberto nem salvo. Se a sua pasta do Snipdeck é sincronizada ou está em outra unidade, traga os arquivos de volta e tente novamente."
+
+msgid "The file with this item’s content is missing, so nothing was saved."
+msgstr "O arquivo com o conteúdo deste trecho está faltando, então nada foi salvo."
 
 msgid "The first {} of {} colours."
 msgstr "As primeiras {} de {} cores."

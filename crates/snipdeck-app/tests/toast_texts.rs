@@ -203,6 +203,9 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::MasterReSealFailed => 170,
         ToastMessage::MasterItemsUnreadable { .. } => 178,
         ToastMessage::ItemsNotEncrypted { .. } => 180,
+        ToastMessage::LockedEditorClosedAfter { .. } => 181,
+        ToastMessage::ItemFileMissing => 182,
+        ToastMessage::SavedWithoutTags { .. } => 183,
         ToastMessage::BackupPasswordAccepted => 171,
         ToastMessage::BackupPasswordLeft => 172,
         ToastMessage::LibraryKeyNotOpened => 173,
@@ -214,7 +217,7 @@ const fn position(message: &ToastMessage) -> usize {
     }
 }
 
-const VARIANTS: usize = 181;
+const VARIANTS: usize = 184;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -267,6 +270,14 @@ fn samples() -> Vec<ToastMessage> {
         M::LibraryKeyNotOpened,
         M::CopyKeyUnavailable,
         M::LockedEditorClosed,
+        M::LockedEditorClosedAfter {
+            done: Box::new(M::MasterPasswordRemoved),
+        },
+        M::ItemFileMissing,
+        M::SavedWithoutTags {
+            list: s("Work"),
+            tags: vec![s("urgent"), s("home")],
+        },
         M::LockedEditorKept,
         M::UnlockedEditorWaits,
         M::LockedFillClosed,
@@ -1381,6 +1392,28 @@ fn items_left_in_plain_text_are_named_after_the_unlock() {
         assert_eq!(
             said(Some(Box::new(ToastMessage::Unlocked))),
             format!("{unlocked}\n{alone}")
+        );
+    });
+}
+
+/// A password step that also lost what was typed says both.
+#[test]
+fn a_lost_editor_is_named_after_the_password_step() {
+    on_ui_thread(|| {
+        let ui = ui();
+        let done = ToastMessage::MasterPasswordRemoved;
+        assert_eq!(
+            toast_text(
+                &ui,
+                &ToastMessage::LockedEditorClosedAfter {
+                    done: Box::new(done.clone())
+                }
+            ),
+            format!(
+                "{}\n{}",
+                toast_text(&ui, &done),
+                toast_text(&ui, &ToastMessage::LockedEditorClosed)
+            )
         );
     });
 }

@@ -3946,6 +3946,10 @@ msgstr "{} に保存しました"
 msgid "Saved to {}. The same text was already in {}."
 msgstr "{} に保存しました。同じテキストはすでに {} にありました。"
 
+msgid "Saved to {}. The tag {} was deleted meanwhile, so it was left out."
+msgid_plural "Saved to {}. The tags {} were deleted meanwhile, so they were left out."
+msgstr[0] "{} に保存しました。タグ {} はその間に削除されたため、付けられませんでした。"
+
 msgid "Saved {}"
 msgstr "{} を保存しました"
 
@@ -4316,6 +4320,9 @@ msgstr "Snipdeck はこの PC でキーを保護できないため、マスタ�
 
 msgid "Snipdeck can’t read that file. It may be in use or protected."
 msgstr "Snipdeck はそのファイルを読めません。使用中か、保護されている可能性があります。"
+
+msgid "Snipdeck can’t read the text this item had before. What you typed is here: Save puts it in its place."
+msgstr "このスニペットの元のテキストを読み取れません。入力した内容はここにあります。「保存」を押すと、元のテキストと置き換わります。"
 
 msgid "Snipdeck can’t watch the clipboard, so Recent stays empty. Restart Snipdeck to try again."
 msgstr "Snipdeck はクリップボードを監視できないため、最近の項目は空のままです。Snipdeck を再起動してもう一度お試しください。"
@@ -4784,6 +4791,12 @@ msgstr "ファイルダイアログを開けませんでした。代わりにパ
 
 msgid "The file is on another computer. Opening it may send that computer your Windows sign-in details, so open it only if you trust it."
 msgstr "このファイルは別のコンピューターにあります。開くと Windows のサインイン情報がそのコンピューターに送られる場合があります。信頼できる場合にのみ開いてください。"
+
+msgid "The file with this item’s content is missing, so nothing was opened or saved. If your Snipdeck folder is synced or on another drive, bring its files back and try again."
+msgstr "このスニペットの内容のファイルが見つからないため、何も開かれず、保存もされませんでした。Snipdeck のフォルダーを同期している場合や別のドライブに置いている場合は、ファイルを元に戻してからもう一度お試しください。"
+
+msgid "The file with this item’s content is missing, so nothing was saved."
+msgstr "このスニペットの内容のファイルが見つからないため、何も保存されませんでした。"
 
 msgid "The first {} of {} colours."
 msgstr "{}色目まで（全{}色）。"

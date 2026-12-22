@@ -462,7 +462,7 @@ where
                     self.lock.hello.drop_copy();
                     return Err(HelloFailure::Failed);
                 }
-                self.complete_unlock();
+                self.complete_unlock(ToastMessage::Unlocked);
                 Ok(())
             }
             Err(failure) => {

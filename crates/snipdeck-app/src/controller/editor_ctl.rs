@@ -172,16 +172,12 @@ pub(super) struct ItemEditorSlot {
 }
 
 /// What became of the sensitive editors that wait for an unlock.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum Unparked {
-    /// None was waiting, or the library could not be read: then it is tried again later.
-    None,
-    /// One is open again with what was typed.
-    Back,
-    /// Another editor is open: it comes back when that one closes.
-    Waits,
-    /// Its text does not open any more: it is gone.
-    Lost,
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub(super) struct Unparked {
+    /// Another editor is open: the one that waits comes back when that one closes.
+    pub(super) waits: bool,
+    /// The sealed text of one does not open any more: it is gone.
+    pub(super) lost: bool,
 }
 
 /// What the lock did to a sensitive editor that was open.
@@ -201,7 +197,7 @@ pub(super) struct ParkedEditor {
     /// The id the envelope is bound to.
     seal_id: ItemId,
     /// Title and text, sealed.
-    sealed: Vec<u8>,
+    pub(super) sealed: Vec<u8>,
 }
 
 /// Title and text as one sealed message: the title's length, the title, the text.
@@ -700,31 +696,42 @@ where
     /// brings it back when that one closes. An item deleted meanwhile comes back as a new one.
     pub(super) fn restore_parked_editor(&mut self) -> Unparked {
         if self.parked_sensitive.is_empty() {
-            return Unparked::None;
+            return Unparked::default();
         }
         if self.item_editor.is_some() {
-            return Unparked::Waits;
+            return Unparked {
+                waits: true,
+                lost: false,
+            };
         }
-        let Some(ParkedEditor {
+        let mut lost = false;
+        while let Some(parked) = self.parked_sensitive.pop() {
+            if let Some(slot) = self.unpark(parked) {
+                self.item_editor = Some(slot);
+                break;
+            }
+            // The ones below it may still open.
+            lost = true;
+        }
+        Unparked { waits: false, lost }
+    }
+
+    /// The editor of `parked` with what was typed in it. `None`: its sealed text does not open.
+    fn unpark(&mut self, parked: ParkedEditor) -> Option<ItemEditorSlot> {
+        let ParkedEditor {
             mut slot,
             seal_id,
             sealed,
-        }) = self.parked_sensitive.pop()
-        else {
-            return Unparked::None;
-        };
+        } = parked;
         // Sealed under the key of the moment it was parked: after a password change from the
         // locked library that is the newest of the older keys.
-        let texts = self
+        let (title, content) = self
             .store
             .duplicate_data_key()
             .into_iter()
             .chain(self.store.older_data_keys())
             .find_map(|key| snipdeck_store::crypto::decrypt_item(&key, &seal_id, &sealed).ok())
-            .and_then(|bytes| unpack_texts(bytes.as_slice()));
-        let Some((title, content)) = texts else {
-            return Unparked::Lost;
-        };
+            .and_then(|bytes| unpack_texts(bytes.as_slice()))?;
         if let ItemTarget::Item(id) = slot.target {
             // What "changed" is measured against comes from the stored item again.
             match self.existing_slot(id) {
@@ -737,17 +744,14 @@ where
                     slot.baseline = fresh.baseline;
                 }
                 // The item is in the Trash, or gone: what was typed is a new item's.
-                Err(snipdeck_store::Error::NotFound { .. }) => {
+                Err(snipdeck_store::Error::NotFound { entity: "item", .. }) => {
                     self.becomes_new(&mut slot);
                 }
-                Err(_) => {
-                    self.parked_sensitive.push(ParkedEditor {
-                        slot,
-                        seal_id,
-                        sealed,
-                    });
-                    // No editor is open to close first: nothing to say but that it is unlocked.
-                    return Unparked::None;
+                // The item is there and cannot be read: a file of it is missing, damaged or in
+                // use. The editor stays the item's own, and Save writes the whole text.
+                Err(e) => {
+                    crate::trace!("the item of a waiting editor could not be read: {e}");
+                    slot.problems.banner = Some(EditorProblem::SavedTextUnreadable);
                 }
             }
         }
@@ -760,13 +764,12 @@ where
         slot.no_draft |= self.has_draft(slot.draft_key());
         self.item_editor_seq += 1;
         slot.seq = self.item_editor_seq;
-        self.item_editor = Some(slot);
-        Unparked::Back
+        Some(slot)
     }
 
     /// An editor closed: a sensitive one that waited behind it since an unlock opens again.
     pub(super) fn parked_editor_next(&mut self) {
-        if self.store.is_unlocked() && self.restore_parked_editor() == Unparked::Lost {
+        if self.store.is_unlocked() && self.restore_parked_editor().lost {
             self.show_toast(Toast {
                 kind: ToastKind::Neutral,
                 message: ToastMessage::LockedEditorClosed,
@@ -957,6 +960,18 @@ where
 struct ResolvedTags {
     ticked: BTreeSet<TagId>,
     created: Vec<Tag>,
+    /// The names of ticked tags that were deleted since the editor opened.
+    dead: Vec<String>,
+}
+
+/// What a finished save says.
+struct Saved {
+    /// The name of the list the item is in.
+    list: String,
+    /// The item whose trigger the new one overlaps.
+    overlaps: Option<String>,
+    /// The ticked tags left out because they are deleted.
+    dead_tags: Vec<String>,
 }
 
 fn preview_of(is_text: bool, text: Option<&str>, sensitive: bool) -> String {
@@ -1005,6 +1020,7 @@ fn save_failed_message(failure: SaveFailure) -> ToastMessage {
         SaveFailure::Locked => ToastMessage::Locked,
         SaveFailure::KeyUnavailable => ToastMessage::KeyUnavailable,
         SaveFailure::ItemGone => ToastMessage::ItemGone,
+        SaveFailure::FileMissing => ToastMessage::ItemFileMissing,
         SaveFailure::ListGone => ToastMessage::ListGone,
         SaveFailure::Storage => ToastMessage::StorageFailed,
         SaveFailure::Other => ToastMessage::NotSaved,
@@ -1017,6 +1033,7 @@ pub(in crate::controller) fn open_failed(error: &snipdeck_store::Error) -> Toast
         SaveFailure::Locked => ToastMessage::Locked,
         SaveFailure::KeyUnavailable => ToastMessage::LibraryKeyNotOpened,
         SaveFailure::ItemGone | SaveFailure::ListGone => ToastMessage::ItemGone,
+        SaveFailure::FileMissing => ToastMessage::ItemFileMissing,
         SaveFailure::Storage | SaveFailure::Other => ToastMessage::NotOpened,
     };
     Toast {

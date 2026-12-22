@@ -655,13 +655,16 @@ where
         }
     }
 
-    /// What the library's opening says: `done`, or what became of the sensitive editor the lock
+    /// What the library's opening says: `done`, and what became of the sensitive editor the lock
     /// had closed when it is not simply back.
     fn show_unparked(&mut self, editor: Unparked, done: ToastMessage) {
-        self.show_key_toast(match editor {
-            Unparked::Waits if done == ToastMessage::Unlocked => ToastMessage::UnlockedEditorWaits,
-            Unparked::None | Unparked::Back | Unparked::Waits => done,
-            Unparked::Lost => ToastMessage::LockedEditorClosed,
+        self.show_key_toast(match (editor.lost, done) {
+            (true, ToastMessage::Unlocked) => ToastMessage::LockedEditorClosed,
+            (true, done) => ToastMessage::LockedEditorClosedAfter {
+                done: Box::new(done),
+            },
+            (false, ToastMessage::Unlocked) if editor.waits => ToastMessage::UnlockedEditorWaits,
+            (false, done) => done,
         });
     }
 
@@ -674,15 +677,14 @@ where
         }
         if self.unlock_is_for_backup() {
             let opened = self.take_offered_key(key);
-            let left = self.store.take_left_plain();
             if opened {
                 self.note_password_unlock();
-                self.complete_unlock();
+                self.complete_unlock(ToastMessage::BackupPasswordAccepted);
             } else {
                 self.lock.prompt = Prompt::Closed;
                 self.note_activity();
+                self.show_key_toast(ToastMessage::BackupPasswordAccepted);
             }
-            self.show_toast(key_toast(ToastMessage::BackupPasswordAccepted, left));
             return Ok(());
         }
         // The store takes the key of its own record only: any other, or a key for a
@@ -691,7 +693,7 @@ where
             .open_with_key(key)
             .map_err(|_| MasterProblem::Failed)?;
         self.note_password_unlock();
-        self.complete_unlock();
+        self.complete_unlock(ToastMessage::Unlocked);
         Ok(())
     }
 
@@ -702,8 +704,8 @@ where
         self.show_toast(key_toast(done, left));
     }
 
-    /// The library is open after an unlock (password or Hello).
-    fn complete_unlock(&mut self) {
+    /// The library is open after an unlock (password or Hello), which says `done`.
+    fn complete_unlock(&mut self, done: ToastMessage) {
         let panel_returns = self.lock.panel_returns();
         self.lock.prompt = Prompt::Closed;
         self.note_activity();
@@ -712,7 +714,7 @@ where
         let editor = self.restore_parked_editor();
         self.sync_recent_gate();
         // Unlocking answers the "locked" error on screen, so it replaces it.
-        self.show_unparked(editor, ToastMessage::Unlocked);
+        self.show_unparked(editor, done);
         self.refresh_or_notice("unlocking");
         // The unlock window had the foreground; the Panel that asked for it is where the user
         // goes on, so it is shown again and takes the keyboard.

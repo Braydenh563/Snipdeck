@@ -3976,6 +3976,11 @@ msgstr "Enregistré dans {}"
 msgid "Saved to {}. The same text was already in {}."
 msgstr "Enregistré dans {}. Le même texte était déjà dans {}."
 
+msgid "Saved to {}. The tag {} was deleted meanwhile, so it was left out."
+msgid_plural "Saved to {}. The tags {} were deleted meanwhile, so they were left out."
+msgstr[0] "Enregistré dans {}. L’étiquette {} a été supprimée entre-temps, elle n’a donc pas été ajoutée."
+msgstr[1] "Enregistré dans {}. Les étiquettes {} ont été supprimées entre-temps, elles n’ont donc pas été ajoutées."
+
 msgid "Saved {}"
 msgstr "Enregistré {}"
 
@@ -4348,6 +4353,9 @@ msgstr "Snipdeck ne peut pas protéger une clé sur ce PC : un mot de passe prin
 
 msgid "Snipdeck can’t read that file. It may be in use or protected."
 msgstr "Snipdeck ne peut pas lire ce fichier. Il est peut-être utilisé ou protégé."
+
+msgid "Snipdeck can’t read the text this item had before. What you typed is here: Save puts it in its place."
+msgstr "Snipdeck ne peut pas lire l’ancien texte de cet extrait. Ce que vous avez tapé est ici : Enregistrer le met à sa place."
 
 msgid "Snipdeck can’t watch the clipboard, so Recent stays empty. Restart Snipdeck to try again."
 msgstr "Snipdeck ne peut pas surveiller le presse-papiers, donc Récents reste vide. Redémarrez Snipdeck pour réessayer."
@@ -4822,6 +4830,12 @@ msgstr "La boîte de dialogue de fichiers n’a pas pu s’ouvrir. Saisissez plu
 
 msgid "The file is on another computer. Opening it may send that computer your Windows sign-in details, so open it only if you trust it."
 msgstr "Le fichier se trouve sur un autre ordinateur. En l’ouvrant, vos informations de connexion Windows peuvent être envoyées à cet ordinateur : ne l’ouvrez que si vous lui faites confiance."
+
+msgid "The file with this item’s content is missing, so nothing was opened or saved. If your Snipdeck folder is synced or on another drive, bring its files back and try again."
+msgstr "Le fichier contenant cet extrait est introuvable, rien n’a donc été ouvert ni enregistré. Si votre dossier Snipdeck est synchronisé ou se trouve sur un autre lecteur, rétablissez ses fichiers et réessayez."
+
+msgid "The file with this item’s content is missing, so nothing was saved."
+msgstr "Le fichier contenant cet extrait est introuvable, rien n’a donc été enregistré."
 
 msgid "The first {} of {} colours."
 msgstr "Les {} premières couleurs sur {}."

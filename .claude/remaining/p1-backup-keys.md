@@ -10,8 +10,10 @@ Branch `claude/p1-backup-keys`, PR base `claude/compassionate-pascal-pod8ux`. Pa
 - claude/hub3-train-2 merged in.
 - A plain-text sensitive item with a lost file no longer stops the key from being made, opened or changed; it is named.
 - One Windows Hello key per library, with an independent security read and one re-check.
+- Part 4: an unreadable item keeps its editor (join review findings of trains 1 and 2).
 
 ## Next
+- Rows 58 (a shorter "Lock after") and 77 (a second Recent entry after a password change).
 - Owner: the Windows Hello playtest in the PR.
 - CI on the PR. The full gate runs on the hub's combined branch.
 

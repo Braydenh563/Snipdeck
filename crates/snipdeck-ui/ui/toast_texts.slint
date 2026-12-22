@@ -111,6 +111,10 @@ export global ToastTexts {
     pure public function saved(list: string) -> string {
         return @tr("Saved to {}", list);
     }
+    // The tags are named, in one string with commas between them.
+    pure public function saved-without-tags(list: string, tags: string, count: int) -> string {
+        return @tr("Saved to {}. The tag {} was deleted meanwhile, so it was left out." | "Saved to {}. The tags {} were deleted meanwhile, so they were left out." % count, list, tags);
+    }
     pure public function saved-from-clipboard(list: string) -> string {
         return @tr("Saved from clipboard to {}", list);
     }
@@ -699,6 +703,9 @@ export global ToastTexts {
     }
     pure public function item-gone() -> string {
         return @tr("This item was deleted. Nothing was saved.");
+    }
+    pure public function item-file-missing() -> string {
+        return @tr("The file with this item’s content is missing, so nothing was opened or saved. If your Snipdeck folder is synced or on another drive, bring its files back and try again.");
     }
     pure public function list-gone() -> string {
         return @tr("That list was deleted. Choose another list.");

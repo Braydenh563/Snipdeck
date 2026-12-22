@@ -14,7 +14,7 @@ use snipdeck_store::{
 
 use super::super::{Controller, Library, Toast, ToastKind, ToastMessage, history_ctl::snap};
 use super::{
-    ItemEditorSlot, ItemTarget, Problems, ResolvedTags, build_formats, preview_of,
+    ItemEditorSlot, ItemTarget, Problems, ResolvedTags, Saved, build_formats, preview_of,
     save_failed_message,
 };
 use crate::{
@@ -42,7 +42,12 @@ where
             return;
         };
         slot.problems = Problems::default();
-        if let Ok((list, overlaps)) = self.save_item(&mut slot, input) {
+        if let Ok(Saved {
+            list,
+            overlaps,
+            dead_tags,
+        }) = self.save_item(&mut slot, input)
+        {
             self.clear_draft(&slot);
             self.show_toast(if let Some(other) = overlaps {
                 Toast {
@@ -52,7 +57,14 @@ where
             } else {
                 Toast {
                     kind: ToastKind::Success,
-                    message: ToastMessage::Saved { list },
+                    message: if dead_tags.is_empty() {
+                        ToastMessage::Saved { list }
+                    } else {
+                        ToastMessage::SavedWithoutTags {
+                            list,
+                            tags: dead_tags,
+                        }
+                    },
                 }
             });
             // After the toast: a waiting editor that cannot be brought back says so over it.
@@ -83,8 +95,8 @@ where
     }
 
     /// The checks and the write of [`item_editor_save`](Self::item_editor_save). On `Err` the
-    /// reasons are in `slot.problems` and a toast is up where the user needs one. `Ok` carries
-    /// the name of the list the item is in.
+    /// reasons are in `slot.problems` and a toast is up where the user needs one. `Ok` says
+    /// what the toast needs.
     #[allow(
         clippy::too_many_lines,
         reason = "one straight path: check each field, provision the key, write"
@@ -93,7 +105,7 @@ where
         &mut self,
         slot: &mut ItemEditorSlot,
         input: &EditorInput,
-    ) -> Result<(String, Option<String>), ()> {
+    ) -> Result<Saved, ()> {
         let now = self.clock.now();
         let mut overlaps: Option<String> = None;
         let new = slot.is_new();
@@ -289,13 +301,9 @@ where
                         && text.is_some()
                         && slot.original_text.is_some()
                     {
-                        match usecase::item_text(&self.store, id) {
-                            Ok(t) => t,
-                            Err(usecase::UseError::Store(e)) => {
-                                return self.save_failed(slot, SaveFailure::of(&e));
-                            }
-                            Err(_) => None,
-                        }
+                        // One that cannot be read (its file is missing or damaged) does not keep
+                        // the typed text off the item: Undo then stops at this save.
+                        usecase::item_text(&self.store, id).unwrap_or_default()
                     } else {
                         None
                     };
@@ -412,7 +420,11 @@ where
                 if let Some((action, changes)) = recorded {
                     self.record_step(action, changes);
                 }
-                Ok((list_name, overlaps))
+                Ok(Saved {
+                    list: list_name,
+                    overlaps,
+                    dead_tags: tags.dead,
+                })
             }
             Err(e) => self.save_failed(slot, SaveFailure::of(&e)),
         }
@@ -423,7 +435,7 @@ where
         &mut self,
         slot: &mut ItemEditorSlot,
         failure: SaveFailure,
-    ) -> Result<(String, Option<String>), ()> {
+    ) -> Result<Saved, ()> {
         slot.problems.banner = Some(EditorProblem::Save(failure));
         self.show_toast(Toast {
             kind: ToastKind::Danger,
@@ -433,7 +445,8 @@ where
     }
 
     /// The ids of the ticked tags, and the pending ones that must be made. A pending tag whose
-    /// name exists by now (made elsewhere meanwhile) uses the existing tag.
+    /// name exists by now (made elsewhere meanwhile) uses the existing tag. A ticked tag that was
+    /// deleted meanwhile is left out.
     pub(super) fn resolve_tags(
         &self,
         slot: &ItemEditorSlot,
@@ -442,7 +455,16 @@ where
         let mut out = ResolvedTags::default();
         for entry in slot.tags.iter().filter(|t| t.checked) {
             if !entry.pending {
-                out.ticked.insert(entry.id);
+                if existing.iter().any(|t| t.id == entry.id) {
+                    out.ticked.insert(entry.id);
+                } else if !slot
+                    .opened
+                    .as_ref()
+                    .is_some_and(|i| i.tags.contains(&entry.id))
+                {
+                    // One the item had is gone from it with the tag: only a new tick is lost.
+                    out.dead.push(entry.name.clone());
+                }
                 continue;
             }
             let key = name_key(&entry.name);

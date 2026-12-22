@@ -2057,6 +2057,9 @@ mod backup_key;
 #[path = "master_password/hello_keys.rs"]
 mod hello_keys;
 
+#[path = "master_password/waiting_editor.rs"]
+mod waiting_editor;
+
 mod hello {
     use std::sync::Arc;
 

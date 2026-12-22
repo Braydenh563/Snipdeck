@@ -474,6 +474,18 @@ where
         ToastMessage::HelloEnrolFailed => t.invoke_hello_enrol_failed(),
         ToastMessage::MasterPasswordRemovedNotOpen => t.invoke_master_password_removed_not_open(),
         ToastMessage::LockedEditorClosed => t.invoke_locked_editor_closed(),
+        ToastMessage::LockedEditorClosedAfter { done } => format!(
+            "{}\n{}",
+            toast_text(window, done),
+            t.invoke_locked_editor_closed()
+        )
+        .into(),
+        ToastMessage::ItemFileMissing => t.invoke_item_file_missing(),
+        ToastMessage::SavedWithoutTags { list, tags } => t.invoke_saved_without_tags(
+            list.into(),
+            tags.join(", ").into(),
+            i32::try_from(tags.len()).unwrap_or(i32::MAX),
+        ),
         ToastMessage::LockedEditorKept => t.invoke_locked_editor_kept(),
         ToastMessage::UnlockedEditorWaits => t.invoke_unlocked_editor_waits(),
         ToastMessage::LockedFillClosed => t.invoke_locked_fill_closed(),
@@ -1565,6 +1577,7 @@ where
             SaveFailure::Locked => t.invoke_save_locked(),
             SaveFailure::KeyUnavailable => t.invoke_save_key_unavailable(),
             SaveFailure::ItemGone => t.invoke_save_item_gone(),
+            SaveFailure::FileMissing => t.invoke_save_file_missing(),
             SaveFailure::ListGone => t.invoke_save_list_gone(),
             SaveFailure::Storage => t.invoke_save_storage(),
             SaveFailure::Other => t.invoke_save_other(),
@@ -1572,6 +1585,7 @@ where
         EditorProblem::AnotherOpen { open, asked } => {
             t.invoke_another_open(open.as_str().into(), asked.as_str().into())
         }
+        EditorProblem::SavedTextUnreadable => t.invoke_saved_text_unreadable(),
         EditorProblem::DraftNotSaved => t.invoke_draft_not_saved(),
         EditorProblem::BrowseFailed => t.invoke_browse_failed(),
     }
