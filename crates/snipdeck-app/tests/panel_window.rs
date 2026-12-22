@@ -4171,10 +4171,16 @@ fn a_list_that_was_empty_keeps_undoing_with_the_keyboard() {
         for back in 1..=all.len() {
             // The empty space over the footer, while there is some.
             let at = slint::LogicalPosition::new(160.0, 400.0);
+            // The box for a new item, under the rows, takes a click for itself.
             let covered = ElementQuery::from_root(&r.ui)
-                .match_accessible_role(AccessibleRole::ListItem)
+                .match_descendants()
                 .find_all()
                 .iter()
+                .filter(|e| {
+                    e.accessible_role() == Some(AccessibleRole::ListItem)
+                        || e.accessible_label()
+                            .is_some_and(|l| l.starts_with("New item"))
+                })
                 .any(|e| {
                     e.absolute_position().y <= at.y
                         && at.y <= e.absolute_position().y + e.size().height

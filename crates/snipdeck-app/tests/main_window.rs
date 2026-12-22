@@ -2726,7 +2726,8 @@ fn a_list_that_was_empty_keeps_undoing_with_the_keyboard() {
                 // A click on the empty space below the rows takes nothing from the list, however often.
                 let list = element(&r.ui, "Item list", AccessibleRole::List);
                 let at_corner = slint::LogicalPosition::new(
-                    list.absolute_position().x + 6.0,
+                    // Clear of the splitter at the sidebar's edge.
+                    list.absolute_position().x + 40.0,
                     list.absolute_position().y + list.size().height - 6.0,
                 );
                 for nth in 0..2 * usize::from(by_mouse) {
