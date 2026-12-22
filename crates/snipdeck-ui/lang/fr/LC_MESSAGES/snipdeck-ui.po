@@ -508,8 +508,8 @@ msgstr "Devant une option, il marque celle qui est choisie au départ. Une optio
 msgid "Below"
 msgstr "En dessous"
 
-msgid "Blank"
-msgstr "Champ"
+msgid "Blank {}"
+msgstr "Champ {}"
 
 msgid "Blue"
 msgstr "Bleu"
@@ -2064,6 +2064,9 @@ msgstr[1] "{} extraits importés"
 msgid "Import…"
 msgstr "Importer…"
 
+msgid "In your items: {}"
+msgstr "Dans vos extraits : {}"
+
 msgid "Include"
 msgstr "Inclure"
 
@@ -2656,6 +2659,9 @@ msgstr "Nom"
 
 msgid "Name for the new tag"
 msgstr "Nom de la nouvelle étiquette"
+
+msgid "Name of question {}"
+msgstr "Nom de la question {}"
 
 msgid "Name of the question"
 msgstr "Nom de la question"
@@ -3628,6 +3634,9 @@ msgstr "Éloignez-le du bord pour le rendre flottant."
 msgid "Puts the Panel at one edge of the screen, on the monitor it is on. Dragging it to an edge and holding it there does the same. Floating lets it sit anywhere."
 msgstr "Place le panneau contre un bord de l'écran, sur le moniteur où il se trouve. Le faire glisser vers un bord et l’y maintenir fait la même chose. Flottant permet de le placer n’importe où."
 
+msgid "Questions"
+msgstr "Questions posées"
+
 msgid "Quick capture"
 msgstr "Capture rapide"
 
@@ -4390,6 +4399,9 @@ msgstr "Snipdeck demande « {0} » à chaque utilisation de cet extrait et propo
 
 msgid "Snipdeck asks for “{0}” each time you use this item."
 msgstr "Snipdeck demande « {0} » à chaque utilisation de cet extrait."
+
+msgid "Snipdeck asks these each time you use the template. Give each one a name you will recognise."
+msgstr "Snipdeck les pose chaque fois que vous utilisez le modèle. Donnez à chacune un nom que vous reconnaîtrez."
 
 msgid "Snipdeck cannot write to its data folder: {}"
 msgstr "Snipdeck ne peut pas écrire dans son dossier de données : {}"
@@ -6667,6 +6679,9 @@ msgstr "{}, {}"
 
 msgid "{}, {} of {}"
 msgstr "{}, {} sur {}"
+
+msgid "{}, {} selected"
+msgstr "{}, {} sélectionné(s)"
 
 msgid "{}. Press Delete to clear it."
 msgstr "{}. Appuyez sur Suppr pour l’effacer."

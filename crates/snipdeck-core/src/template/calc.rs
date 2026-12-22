@@ -231,6 +231,43 @@ pub(super) fn parse(src: &str) -> Option<Expr> {
     reader.chars.peek().is_none().then_some(expr)
 }
 
+/// `src` with every name whose [`super::prompt_key`] is `old` written as `new`. `None` when it has
+/// none, or when `new` has a mark no sum can hold.
+pub(super) fn rename(src: &str, old: &str, new: &str) -> Option<String> {
+    let bare = new.starts_with(|c: char| c.is_alphabetic() || c == '_')
+        && new.chars().all(|c| c.is_alphanumeric() || c == '_');
+    if new.contains(['"', '|', '{', '}', '\\']) {
+        return None;
+    }
+    let mut out = String::with_capacity(src.len() + new.len());
+    let mut found = false;
+    let mut rest = src;
+    while let Some(first) = rest.chars().next() {
+        let quoted = first == '"';
+        let len = if quoted {
+            rest[1..].find('"').map_or(rest.len(), |end| end + 2)
+        } else if first.is_alphabetic() || first == '_' {
+            rest.find(|c: char| !(c.is_alphanumeric() || c == '_'))
+                .unwrap_or(rest.len())
+        } else {
+            first.len_utf8()
+        };
+        let (token, after) = rest.split_at(len);
+        if super::prompt_key(token.trim_matches('"')) == old {
+            found = true;
+            if bare {
+                out.push_str(new);
+            } else {
+                out.extend(["\"", new, "\""]);
+            }
+        } else {
+            out.push_str(token);
+        }
+        rest = after;
+    }
+    found.then_some(out)
+}
+
 impl Reader<'_> {
     fn skip_space(&mut self) {
         while self.chars.peek().is_some_and(|c| c.is_whitespace()) {

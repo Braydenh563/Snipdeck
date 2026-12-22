@@ -49,6 +49,23 @@ export component ListsMenu inherits Rectangle {
     public function focus-menu() {
         scope.focus();
     }
+    // The menu opens on the current list, which may be far down. Where that is can be told only once the rows are made,
+    // which is after `init`: right after it, once.
+    property <bool> opened: false;
+    Timer {
+        interval: 0ms;
+        running: !root.opened;
+        triggered => {
+            root.opened = true;
+            // Counted from the end, where only "New list" and the line above it follow the lists.
+            let after = root.r + root.b + root.l - root.current;
+            if (after > 0 && after <= root.l) {
+                // An item may be taller than its place, which it sits in the middle of.
+                let h = new-row.height;
+                root.reveal(lay.preferred-height - Space.s1 - h - root.sep-h - after * root.row-h + (root.row-h - h) / 2, h);
+            }
+        }
+    }
 
     // The leading rows (Recent, Symbols, Colours, each only when the tab row would have it).
     property <int> rs: root.recent-available ? 1 : 0;
@@ -98,8 +115,30 @@ export component ListsMenu inherits Rectangle {
         let ahead = root.find(root.current, dir);
         let wrapped = root.find(dir > 0 ? -1 : root.total, dir);
         let target = ahead >= 0 ? ahead : wrapped;
-        if (target >= 0) {
-            root.current = target;
+        root.go(target);
+    }
+    // A key puts the highlight on row `i`: it comes into view also when it was there already and the wheel took it away.
+    function go(i: int) {
+        if (i >= 0 && i == root.current) {
+            root.reveal(root.shown-y, root.shown-h);
+        } else if (i >= 0) {
+            root.current = i;
+        }
+    }
+    // Where the row last brought into view is.
+    property <length> shown-y;
+    property <length> shown-h;
+    // Keyboard moves keep the highlighted row inside a scrolled menu.
+    function reveal(y: length, h: length) {
+        root.shown-y = y;
+        root.shown-h = h;
+        if (root.current == root.find(-1, 1)) {
+            // The first row, with the group name above it.
+            flick.content-y = 0px;
+        } else if (y + flick.content-y < 0px) {
+            flick.content-y = -y;
+        } else if (y + h + flick.content-y > flick.height) {
+            flick.content-y = flick.height - y - h;
         }
     }
     function activate(i: int) {
@@ -145,11 +184,11 @@ export component ListsMenu inherits Rectangle {
                 return accept;
             }
             if (event.text == Key.Home) {
-                root.current = root.find(-1, 1);
+                root.go(root.find(-1, 1));
                 return accept;
             }
             if (event.text == Key.End) {
-                root.current = root.find(root.total, -1);
+                root.go(root.find(root.total, -1));
                 return accept;
             }
             if (event.text == Key.Return || event.text == " ") {
@@ -165,7 +204,7 @@ export component ListsMenu inherits Rectangle {
         }
     }
 
-    Flickable {
+    flick := Flickable {
         content-height: lay.preferred-height;
         interactive: false;
         lay := VerticalLayout {
@@ -178,6 +217,7 @@ export component ListsMenu inherits Rectangle {
                 index: 0;
                 count: root.spoken-total;
                 pointer-entered => { root.current = 0; }
+                changed current => { if (self.current) { root.reveal(self.y, self.height); } }
                 activated => { root.activate(0); }
             }
             if root.symbols-available: MenuItem {
@@ -187,6 +227,7 @@ export component ListsMenu inherits Rectangle {
                 index: root.rs;
                 count: root.spoken-total;
                 pointer-entered => { root.current = root.rs; }
+                changed current => { if (self.current) { root.reveal(self.y, self.height); } }
                 activated => { root.activate(root.rs); }
             }
             if root.colours-available: MenuItem {
@@ -196,6 +237,7 @@ export component ListsMenu inherits Rectangle {
                 index: root.ss;
                 count: root.spoken-total;
                 pointer-entered => { root.current = root.ss; }
+                changed current => { if (self.current) { root.reveal(self.y, self.height); } }
                 activated => { root.activate(root.ss); }
             }
             if root.r > 0: Rectangle {
@@ -242,6 +284,7 @@ export component ListsMenu inherits Rectangle {
                     index: root.r + i - root.separators-before(i);
                     count: root.spoken-total;
                     pointer-entered => { root.current = root.r + i; }
+                    changed current => { if (self.current) { root.reveal(parent.y + self.y, self.height); } }
                     activated => { root.activate(root.r + i); }
                 }
                 // The board on show is ticked, like the current list.
@@ -287,6 +330,7 @@ export component ListsMenu inherits Rectangle {
                     index: root.r + root.b + i - root.separators-before(root.b);
                     count: root.spoken-total;
                     pointer-entered => { root.current = root.r + root.b + i; }
+                    changed current => { if (self.current) { root.reveal(parent.y + self.y, self.height); } }
                     activated => { root.activate(root.r + root.b + i); }
                 }
                 // The list's colour mark in the icon column (colour is on the mark only, never behind text).
@@ -313,13 +357,14 @@ export component ListsMenu inherits Rectangle {
                     background: Theme.border-subtle;
                 }
             }
-            MenuItem {
+            new-row := MenuItem {
                 text: root.new-list-label;
                 icon: Icons.plus;
                 current: root.current == root.total - 1;
                 index: root.spoken-total - 1;
                 count: root.spoken-total;
                 pointer-entered => { root.current = root.total - 1; }
+                changed current => { if (self.current) { root.reveal(self.y, self.height); } }
                 activated => { root.activate(root.total - 1); }
             }
         }

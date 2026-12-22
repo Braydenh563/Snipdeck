@@ -26,6 +26,7 @@ import { IconButton, IconButtonSize } from "components/icon-button.slint";
 import { TextField, FieldError } from "components/text_field.slint";
 import { FindBar } from "components/find-bar.slint";
 import { AskBar, AskButton } from "components/ask-bar.slint";
+import { LearnedQuestion, LearnedQuestions } from "components/learned-questions.slint";
 import { Toggle, Radio } from "components/choice.slint";
 import { Tag } from "components/tag.slint";
 import { Swatch } from "components/swatch.slint";
@@ -747,6 +748,25 @@ export component ItemEditor inherits Window {
     out property <string> title-count: @tr("{} of {} characters", root.item-title.character-count, root.title-max);
     // The template was worked out from the items the user selected: a line under the text says so.
     in property <bool> learned: false;
+    // Its questions, for as long as this editor is open. `question-renamed`: the host changes the row and the text, and
+    // answers whether the text changed. `questions-check`: the text changed, a question may have gone or come back.
+    // `question-refused`: the first row whose name cannot be used, or -1. `question-after`: the next row, or -1.
+    in property <[LearnedQuestion]> learned-questions;
+    callback question-renamed(index: int, name: string) -> bool;
+    callback questions-check();
+    callback question-refused() -> int;
+    callback question-after(index: int) -> int;
+    property <bool> has-questions: root.learned && root.kind-index == 3 && root.learned-questions.length > 0;
+    property <int> questions-focus-request: 0;
+    property <int> questions-focus-row: 0;
+    public function focus-questions() { root.focus-question(0); }
+    function focus-question(row: int) {
+        root.questions-focus-row = row;
+        root.questions-focus-request += 1;
+    }
+    changed content => { if (root.has-questions) { root.questions-check(); } }
+    changed parts-rev => { if (root.has-questions) { root.questions-check(); } }
+    changed has-questions => { if (root.has-questions) { root.questions-check(); } }
     in property <string> content-error;
     // The text is over one part (16 KB, SPEC §5.4): the field shows `parts[part-index]` and the host keeps the rest, so a
     // keystroke never re-shapes more than a part. `content-size` is the whole text's size ("2.4 MB"). The host puts the
@@ -1106,7 +1126,7 @@ export component ItemEditor inherits Window {
     changed kind-index => { root.source-focus-request = 0; }
     // The host starts filling the window for another item: a request left from the last one must not reach a path
     // field that the new values make (its init would take the focus from the title).
-    public function clear-focus-requests() { root.source-focus-request = 0; }
+    public function clear-focus-requests() { root.source-focus-request = 0; root.questions-focus-request = 0; }
     function back-to-form() {
         root.preview-on = false;
         // The first error in reading order: the text or path, then the title.
@@ -1262,6 +1282,15 @@ export component ItemEditor inherits Window {
             return;
         }
         root.show-errors = true;
+        // Saved now, the template would have a name the user has typed over.
+        if (root.has-questions) {
+            root.questions-focus-row = root.question-refused();
+            if (root.questions-focus-row >= 0) {
+                root.leave-preview();
+                root.questions-focus-request += 1;
+                return;
+            }
+        }
         if (root.content-missing || root.source-missing || root.content-error != "" || root.title-error != "" || root.source-error != "") {
             root.leave-preview();
             // The first refusal in reading order: the text sits above the title.
@@ -1450,6 +1479,34 @@ export component ItemEditor inherits Window {
                         text-col := VerticalLayout {
                             width: parent.width;
                             spacing: Space.s2;
+                        if root.has-questions: LearnedQuestions {
+                            width: parent.width;
+                            padding-bottom: Space.s2;
+                            questions: root.learned-questions;
+                            focus-request: root.questions-focus-request;
+                            focus-row: root.questions-focus-row;
+                            renamed(i, name) => {
+                                if (root.question-renamed(i, name)) {
+                                    // The text Undo would bring back has the old names.
+                                    root.has-backup = false;
+                                    root.asked-from-kind = -1;
+                                    root.content-changed = true;
+                                    root.touch();
+                                }
+                            }
+                            // On to the next name; from the last one Enter saves, as in the title.
+                            accepted(i) => {
+                                if (root.question-after(i) >= 0) {
+                                    root.focus-question(root.question-after(i));
+                                } else {
+                                    root.try-save();
+                                }
+                            }
+                            control-focused(y, h) => {
+                                root.questions-focus-request = 0;
+                                root.reveal-field(y, h);
+                            }
+                        }
                         if root.text-kind && root.kind-index != 2 && root.find-open: FindBar {
                             width: parent.width;
                             find-text <=> root.find-text;

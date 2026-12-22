@@ -505,8 +505,8 @@ msgstr "放在选项前，表示默认选中它。空选项即“无”。"
 msgid "Below"
 msgstr "下方"
 
-msgid "Blank"
-msgstr "空白"
+msgid "Blank {}"
+msgstr "空白 {}"
 
 msgid "Blue"
 msgstr "蓝色"
@@ -2054,6 +2054,9 @@ msgstr[0] "已导入 {} 个片段"
 msgid "Import…"
 msgstr "导入…"
 
+msgid "In your items: {}"
+msgstr "你的片段中：{}"
+
 msgid "Include"
 msgstr "包含"
 
@@ -2636,6 +2639,9 @@ msgstr "名称"
 
 msgid "Name for the new tag"
 msgstr "新标签的名称"
+
+msgid "Name of question {}"
+msgstr "问题 {} 的名称"
 
 msgid "Name of the question"
 msgstr "问题名称"
@@ -3604,6 +3610,9 @@ msgstr "拖离边缘可变为浮动。"
 msgid "Puts the Panel at one edge of the screen, on the monitor it is on. Dragging it to an edge and holding it there does the same. Floating lets it sit anywhere."
 msgstr "把面板放到它所在显示器的屏幕一侧边缘。把它拖到边缘并停住也一样。浮动则可放在任意位置。"
 
+msgid "Questions"
+msgstr "问题"
+
 msgid "Quick capture"
 msgstr "快速捕获"
 
@@ -4355,6 +4364,9 @@ msgstr "每次使用此片段时，Snipdeck 都会询问“{0}”，并建议“
 
 msgid "Snipdeck asks for “{0}” each time you use this item."
 msgstr "每次使用此片段时，Snipdeck 都会询问“{0}”。"
+
+msgid "Snipdeck asks these each time you use the template. Give each one a name you will recognise."
+msgstr "每次使用模板时，Snipdeck 都会询问这些问题。请为每个问题起一个容易辨认的名称。"
 
 msgid "Snipdeck cannot write to its data folder: {}"
 msgstr "Snipdeck 无法写入其数据文件夹：{}"
@@ -6575,6 +6587,9 @@ msgstr "{}，{}"
 
 msgid "{}, {} of {}"
 msgstr "{}，第 {} 项（共 {} 项）"
+
+msgid "{}, {} selected"
+msgstr "{}，已选择 {} 项"
 
 msgid "{}. Press Delete to clear it."
 msgstr "{}。按 Delete 清除。"

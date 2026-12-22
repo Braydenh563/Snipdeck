@@ -5,7 +5,7 @@ use std::ops::Range;
 
 use unicode_segmentation::UnicodeSegmentation as _;
 
-use super::{escape, escape_arg, prompt_key, split_unescaped, unescape};
+use super::{calc, escape, escape_arg, prompt_key, split_unescaped, unescape};
 
 /// The placeholders that ask something and so own a name.
 const ASKING: [&str; 7] = [
@@ -41,23 +41,27 @@ pub enum AskError {
 }
 
 /// The text cut into plain stretches and placeholder bodies.
-struct Cut<'a> {
+struct Cut {
     plain: Vec<Range<usize>>,
-    bodies: Vec<&'a str>,
+    bodies: Vec<Range<usize>>,
+    /// A brace has no partner. What follows one that is never closed is in neither list.
+    broken: bool,
 }
 
 /// Cuts `text` as [`super::Template::parse`] does. Text that is not a template yet is plain from
 /// end to end; so is nothing after a brace that is never closed.
-fn cut(text: &str, is_template: bool) -> Cut<'_> {
+fn cut(text: &str, is_template: bool) -> Cut {
     if !is_template {
         return Cut {
             plain: core::iter::once(0..text.len()).collect(),
             bodies: Vec::new(),
+            broken: false,
         };
     }
     let bytes = text.as_bytes();
     let (mut plain, mut bodies) = (Vec::new(), Vec::new());
     let (mut from, mut i) = (0, 0);
+    let mut broken = false;
     while let Some(&b) = bytes.get(i) {
         if !matches!(b, b'{' | b'}') {
             i += 1;
@@ -74,21 +78,31 @@ fn cut(text: &str, is_template: bool) -> Cut<'_> {
                             i += 2;
                         }
                         b'}' => break,
-                        b'{' => return Cut { plain, bodies },
+                        b'{' => i = bytes.len(),
                         _ => i += 1,
                     }
                 }
                 if i >= bytes.len() {
-                    return Cut { plain, bodies };
+                    return Cut {
+                        plain,
+                        bodies,
+                        broken: true,
+                    };
                 }
-                bodies.push(&text[open + 1..i]);
+                bodies.push(open + 1..i);
                 i += 1;
+            } else {
+                broken = true;
             }
             from = i;
         }
     }
     plain.push(from..bytes.len());
-    Cut { plain, bodies }
+    Cut {
+        plain,
+        bodies,
+        broken,
+    }
 }
 
 /// Whether `at` splits a `{{` or `}}` of the plain stretch that starts at `from`.
@@ -110,7 +124,7 @@ fn target(
     text: &str,
     is_template: bool,
     selection: Range<usize>,
-    cut: &Cut<'_>,
+    cut: &Cut,
 ) -> Result<Range<usize>, AskError> {
     let picked = text.get(selection.clone()).ok_or(AskError::Nothing)?;
     let trimmed = picked.trim();
@@ -152,7 +166,7 @@ fn is_one_cjk_sign(s: &str) -> bool {
 
 /// `sel` and every other place of the plain text that holds the same whole words, in order. A
 /// selection that starts or ends inside a word stands alone: "an" must not find "Dan".
-fn places(text: &str, sel: &Range<usize>, cut: &Cut<'_>) -> Vec<Range<usize>> {
+fn places(text: &str, sel: &Range<usize>, cut: &Cut) -> Vec<Range<usize>> {
     let edges: Vec<usize> = text
         .split_word_bound_indices()
         .map(|(i, _)| i)
@@ -185,6 +199,98 @@ fn places(text: &str, sel: &Range<usize>, cut: &Cut<'_>) -> Vec<Range<usize>> {
     out.push(sel.clone());
     out.sort_by_key(|r| r.start);
     out
+}
+
+/// The keyword of every placeholder that starts with a name, and where that name is in `text`.
+fn names<'a>(text: &'a str, cut: &'a Cut) -> impl Iterator<Item = (&'a str, Range<usize>)> {
+    cut.bodies.iter().filter_map(|body| {
+        let (key, arg) = text[body.clone()].split_once(':')?;
+        let key = key.trim();
+        if key != "value" && !ASKING.contains(&key) {
+            return None;
+        }
+        let name = split_unescaped(arg).first().copied().unwrap_or_default();
+        let from = body.end - arg.len();
+        Some((key, from..from + name.len()))
+    })
+}
+
+/// [`prompt_key`] of a name as it is written in a placeholder.
+fn name_key(written: &str) -> String {
+    prompt_key(&unescape(written.trim()))
+}
+
+/// Whether `text`, cut as `cut`, asks a question with this [`prompt_key`].
+fn asks(text: &str, cut: &Cut, key: &str) -> bool {
+    names(text, cut).any(|(kind, at)| ASKING.contains(&kind) && name_key(&text[at]) == key)
+}
+
+/// For each of `questions`, whether the template `text` asks it. `None` while a brace of `text`
+/// has no partner, as in the middle of typing a placeholder: what is around it cannot be told.
+#[must_use]
+pub fn asked_among(text: &str, questions: &[String]) -> Option<Vec<bool>> {
+    let cut = cut(text, true);
+    let ask = |name: &String| asks(text, &cut, &prompt_key(name));
+    (!cut.broken).then(|| questions.iter().map(ask).collect())
+}
+
+/// The template `text` with its question `old` called `new`, wherever it is asked or shown again.
+/// The tick box "Old?" that [`super::learn`] puts around a question some texts leave out goes with
+/// it, and so do sums (`{calc:…}`); a name with a mark that a sum cannot hold leaves the sum as it is.
+///
+/// # Errors
+///
+/// [`AskError::NoName`] or [`AskError::NameTaken`] for a `new` that cannot be used, and
+/// [`AskError::Nothing`] when `text` asks no `old`.
+pub fn rename_question(text: &str, old: &str, new: &str) -> Result<String, AskError> {
+    let cut = cut(text, true);
+    let (old, new) = (prompt_key(old), new.trim());
+    if !asks(text, &cut, &old) {
+        return Err(AskError::Nothing);
+    }
+    if new.is_empty() {
+        return Err(AskError::NoName);
+    }
+    let (old_box, new_box) = (format!("{old}?"), format!("{new}?"));
+    let boxed =
+        names(text, &cut).any(|(key, at)| key == "optional" && name_key(&text[at]) == old_box);
+    let mut edits: Vec<(Range<usize>, String)> = Vec::new();
+    for (key, at) in names(text, &cut) {
+        let here = name_key(&text[at.clone()]);
+        let name = if here == old {
+            new
+        } else if here == old_box && matches!(key, "optional" | "value") {
+            &new_box
+        } else if ASKING.contains(&key)
+            && (here == prompt_key(new) || boxed && here == prompt_key(&new_box))
+        {
+            return Err(AskError::NameTaken);
+        } else {
+            continue;
+        };
+        edits.push((at, escape_arg(name)));
+    }
+    for body in &cut.bodies {
+        if let Some((key, arg)) = text[body.clone()].split_once(':')
+            && key.trim() == "calc"
+        {
+            let sum = split_unescaped(arg).first().copied().unwrap_or_default();
+            let from = body.end - arg.len();
+            if let Some(renamed) = calc::rename(sum, &old, new) {
+                edits.push((from..from + sum.len(), renamed));
+            }
+        }
+    }
+    edits.sort_by_key(|(at, _)| at.start);
+    let mut out = String::with_capacity(text.len() + new.len());
+    let mut done = 0;
+    for (at, written) in edits {
+        out.push_str(&text[done..at.start]);
+        out.push_str(&written);
+        done = at.end;
+    }
+    out.push_str(&text[done..]);
+    Ok(out)
 }
 
 /// How many places of `text` hold the same words as `selection`, itself included.
@@ -224,14 +330,7 @@ pub fn ask_for(
     if name.is_empty() {
         return Err(AskError::NoName);
     }
-    let taken = cut.bodies.iter().any(|body| {
-        body.split_once(':').is_some_and(|(key, arg)| {
-            ASKING.contains(&key.trim())
-                && split_unescaped(arg)
-                    .first()
-                    .is_some_and(|n| prompt_key(&unescape(n.trim())) == prompt_key(name))
-        })
-    });
+    let taken = asks(text, &cut, &prompt_key(name));
     if taken {
         return Err(AskError::NameTaken);
     }
@@ -308,6 +407,86 @@ mod tests {
         assert_eq!(
             made("To:\nA St\nB Town", "A St\nB Town"),
             "To:\n{multiline:Name}"
+        );
+    }
+
+    #[test]
+    fn a_question_is_renamed_wherever_its_answer_is_used() {
+        let text = "Hi {field:Name}, {{Name}} {value:name|upper} {choice: Plan |a|Name} Name";
+        assert_eq!(
+            rename_question(text, "Name", " Customer ").unwrap(),
+            "Hi {field:Customer}, {{Name}} {value:Customer|upper} {choice: Plan |a|Name} Name"
+        );
+        // Its own name in other letters is no clash; a bar or a brace in it is kept as text.
+        assert_eq!(
+            rename_question("{field:Name}", "Name", "NAME").unwrap(),
+            "{field:NAME}"
+        );
+        let odd = rename_question("{field:Name}", "Name", "a|b}").unwrap();
+        assert_eq!(Template::parse(&odd).unwrap().prompts()[0].name, "a|b}");
+        assert_eq!(
+            rename_question(&odd, "a|b}", "Name").unwrap(),
+            "{field:Name}"
+        );
+    }
+
+    #[test]
+    fn the_tick_box_of_a_question_is_renamed_with_it() {
+        assert_eq!(
+            rename_question(
+                "Hi{optional:Name?} {field:Name}{/optional}, bye.",
+                "Name",
+                "Customer"
+            )
+            .unwrap(),
+            "Hi{optional:Customer?} {field:Customer}{/optional}, bye."
+        );
+    }
+
+    #[test]
+    fn a_sum_reads_the_renamed_question() {
+        let text = "{number:Order} {calc:2*Order + \"order\" - Orders|2} {calc:Order*}";
+        assert_eq!(
+            rename_question(text, "Order", "Parcel").unwrap(),
+            "{number:Parcel} {calc:2*Parcel + Parcel - Orders|2} {calc:Parcel*}"
+        );
+        let spaced = rename_question("{number:Order}{calc:Order*2}", "Order", "Order no.").unwrap();
+        assert_eq!(spaced, "{number:Order no.}{calc:\"Order no.\"*2}");
+        Template::parse(&spaced).unwrap();
+        // No quoting can hold this one.
+        assert_eq!(
+            rename_question("{number:A}{calc:A*2}", "A", "5\"").unwrap(),
+            "{number:5\"}{calc:A*2}"
+        );
+    }
+
+    #[test]
+    fn a_text_in_the_middle_of_typing_a_placeholder_does_not_tell_what_it_asks() {
+        let names = ["order".to_owned(), "Town".to_owned()];
+        let asked = |text| asked_among(text, &names);
+        assert_eq!(asked("{field:Order}"), Some(vec![true, false]));
+        assert_eq!(asked("{{ {number:Order} }}"), Some(vec![true, false]));
+        // A "{" typed right before a placeholder reads as "{{" until its "}" is there.
+        assert_eq!(asked("{{field:Order}"), None);
+        assert_eq!(asked("Hi { {field:Order}"), None);
+        assert_eq!(asked("{field:Order}, {da"), None);
+    }
+
+    #[test]
+    fn a_question_cannot_take_no_name_or_the_name_of_another() {
+        let text = "{field:Name} {number:Order}";
+        assert_eq!(rename_question(text, "Name", "  "), Err(AskError::NoName));
+        assert_eq!(
+            rename_question(text, "Name", "order"),
+            Err(AskError::NameTaken)
+        );
+        assert_eq!(
+            rename_question(text, "Town", "City"),
+            Err(AskError::Nothing)
+        );
+        assert_eq!(
+            rename_question("{optional:A?}{field:A}{/optional}{field:B?}", "A", "B"),
+            Err(AskError::NameTaken)
         );
     }
 

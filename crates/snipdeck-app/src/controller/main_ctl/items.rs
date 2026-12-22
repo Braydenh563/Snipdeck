@@ -294,7 +294,7 @@ where
         };
         match made {
             Ok((made, sensitive, list)) => {
-                self.open_learned_template(list, &made.text, &made.title, sensitive);
+                self.open_learned_template(list, made, sensitive);
             }
             Err(toast) => self.show_toast(toast),
         }
