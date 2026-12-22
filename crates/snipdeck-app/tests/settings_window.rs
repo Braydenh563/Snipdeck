@@ -4162,6 +4162,7 @@ fn the_restore_preview_says_how_many_sensitive_items_stay_out_and_why() {
         }
     });
 }
+
 /// Puts the keyboard in "Daily backups to keep" (the step leaves it at 8) and types `digits`.
 fn type_backups_to_keep(page: &SettingsPage, digits: &str) {
     element(page, "Keep more backups", AccessibleRole::Button).invoke_accessible_default_action();

@@ -373,7 +373,7 @@ msgid "Another item already uses this trigger."
 msgstr "Un autre extrait utilise déjà ce déclencheur."
 
 msgid "Another job on your library is still running. Try again when it has finished."
-msgstr "ne autre opération sur votre bibliothèque est encore en cours. Réessayez une fois qu’elle est terminée."
+msgstr "Une autre opération sur votre bibliothèque est encore en cours. Réessayez une fois qu’elle est terminée."
 
 msgid "Another list on this board already has this name."
 msgstr "Une autre liste de ce tableau porte déjà ce nom."
@@ -4756,9 +4756,6 @@ msgstr "La liste contient au maximum {} programmes."
 msgid "The list “{}” is deleted for good, with {}. This can’t be undone."
 msgstr "La liste « {} » est supprimée définitivement, avec {}. Cette action est irréversible."
 
-msgid "The master password could not be changed. Nothing was changed. If this keeps failing, clear Recent and try again."
-msgstr "Le mot de passe principal n’a pas pu être modifié. Rien n’a été modifié. Si l’échec se répète, videz Récents et réessayez."
-
 msgid "The newest backup is from {}, {} days ago ({} kept)."
 msgstr "La dernière sauvegarde date du {}, il y a {} jours ({} conservées)."
 
@@ -5498,6 +5495,9 @@ msgstr "Votre bibliothèque actuelle est mise de côté, pas supprimée. Les ext
 
 msgid "Your first item"
 msgstr "Votre premier extrait"
+
+msgid "Your library couldn’t be encrypted again, so nothing was changed. If this keeps failing, clear Recent and try again."
+msgstr "Votre bibliothèque n’a pas pu être rechiffrée, rien n’a donc été modifié. Si l’échec se répète, videz Récents et réessayez."
 
 msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. Settings > Backups and your data > Restore brings back a backup."
 msgstr "Votre bibliothèque n’a pas pu être ouverte ; elle a été déplacée vers {} dans votre dossier de données Snipdeck. Paramètres > Sauvegardes et vos données > Restaurer ramène une sauvegarde."

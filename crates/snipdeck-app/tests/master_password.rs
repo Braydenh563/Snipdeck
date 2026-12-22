@@ -2854,3 +2854,25 @@ fn only_a_failed_re_seal_says_to_clear_recent() {
     );
     assert_eq!(r.ctl.master_password_state(), MasterState::Set);
 }
+
+/// Setting a password over a key that is already there re-seals the library too.
+#[test]
+fn a_failed_re_seal_while_setting_a_password_is_named_as_one() {
+    let mut r = rig();
+    rusqlite::Connection::open(r.data.path().join("snipdeck.db"))
+        .expect("database")
+        .execute_batch(
+            "CREATE TRIGGER stop BEFORE UPDATE ON key_ring BEGIN SELECT RAISE(ABORT, 'no'); END",
+        )
+        .expect("trigger");
+    let job = r
+        .ctl
+        .begin_set_master_password(password(), password())
+        .expect("checked");
+    assert_eq!(job.op(), MasterOp::Set { exists: true });
+    assert_eq!(
+        r.ctl.finish_master(run_elsewhere(job)),
+        Err(MasterProblem::ReSealFailed)
+    );
+    assert_eq!(r.ctl.master_password_state(), MasterState::NotSet);
+}

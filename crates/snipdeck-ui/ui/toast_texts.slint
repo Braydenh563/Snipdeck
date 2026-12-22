@@ -173,7 +173,7 @@ export global ToastTexts {
         return @tr("The library could not be unlocked or changed. Nothing was changed.");
     }
     pure public function master-re-seal-failed() -> string {
-        return @tr("The master password could not be changed. Nothing was changed. If this keeps failing, clear Recent and try again.");
+        return @tr("Your library couldn’t be encrypted again, so nothing was changed. If this keeps failing, clear Recent and try again.");
     }
     // A palette copied whole: how many colours, and the way (by position in the palette menu's "Copy all as" rows).
     pure public function palette-copied(count: int, how: int) -> string {
