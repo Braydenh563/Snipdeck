@@ -178,9 +178,9 @@ pub trait ItemRepo {
     /// Every live item, without content, for the picker's in-memory search index.
     fn all_items(&self) -> Result<Vec<Item>>;
 
-    /// How many live items are marked sensitive; their text is hidden from search.
-    fn count_sensitive(&self) -> Result<usize> {
-        Ok(self.all_items()?.iter().filter(|i| i.sensitive).count())
+    /// Whether any item, in the Trash too, is marked sensitive: its text is hidden from search.
+    fn any_sensitive(&self) -> Result<bool> {
+        Ok(self.all_items()?.iter().any(|i| i.sensitive))
     }
 
     /// A number that grows whenever anything is written to the library, so a cache of what

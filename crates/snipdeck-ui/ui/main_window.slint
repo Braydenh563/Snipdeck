@@ -3923,7 +3923,7 @@ export component MainWindow inherits Window {
         : root.list-total >= 0 ? root.list-total : root.rows.length;
     // The bulk bar already says how many are selected; the line shows the count of items and announces the selection.
     // While searching it counts the matches; a search covers every board, as the Panel says (MAIN-1).
-    property <string> status-text: root.searching
+    property <string> status-text: root.searching && !root.recent-shown
         ? (root.in-trash ? (root.rows.length == 0 ? @tr("No matches in the Trash")
                 : @tr("{} match in the Trash" | "{} matches in the Trash" % root.rows.length, root.rows.length))
             : root.rows.length == 0 ? @tr("No matches in all boards")

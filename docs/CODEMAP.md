@@ -12261,18 +12261,19 @@ load_files | crates/snipdeck-store/src/items.rs:427
 items | crates/snipdeck-store/src/items.rs:441
 all_items | crates/snipdeck-store/src/items.rs:447
 count_sensitive | crates/snipdeck-store/src/items.rs:452
-plain_formats | crates/snipdeck-store/src/items.rs:462
-item | crates/snipdeck-store/src/items.rs:518
-formats | crates/snipdeck-store/src/items.rs:524
-insert_item | crates/snipdeck-store/src/items.rs:543
-impl Before | crates/snipdeck-store/src/items.rs:599
-of | crates/snipdeck-store/src/items.rs:600
-update_item | crates/snipdeck-store/src/items.rs:617
-move_item | crates/snipdeck-store/src/items.rs:723
-seat | crates/snipdeck-store/src/items.rs:752
-seat_item | crates/snipdeck-store/src/items.rs:789
-record_use | crates/snipdeck-store/src/items.rs:853
-rich_item_ids | crates/snipdeck-store/src/items.rs:866
+any_sensitive | crates/snipdeck-store/src/items.rs:462
+plain_formats | crates/snipdeck-store/src/items.rs:471
+item | crates/snipdeck-store/src/items.rs:527
+formats | crates/snipdeck-store/src/items.rs:533
+insert_item | crates/snipdeck-store/src/items.rs:552
+impl Before | crates/snipdeck-store/src/items.rs:608
+of | crates/snipdeck-store/src/items.rs:609
+update_item | crates/snipdeck-store/src/items.rs:626
+move_item | crates/snipdeck-store/src/items.rs:732
+seat | crates/snipdeck-store/src/items.rs:761
+seat_item | crates/snipdeck-store/src/items.rs:798
+record_use | crates/snipdeck-store/src/items.rs:862
+rich_item_ids | crates/snipdeck-store/src/items.rs:875
 
 ### crates/snipdeck-store/src/keys.rs
 
@@ -12542,7 +12543,7 @@ Seat | crates/snipdeck-store/src/repo.rs:160
 ItemRepo | crates/snipdeck-store/src/repo.rs:174
 items | crates/snipdeck-store/src/repo.rs:176
 all_items | crates/snipdeck-store/src/repo.rs:179
-count_sensitive | crates/snipdeck-store/src/repo.rs:182
+any_sensitive | crates/snipdeck-store/src/repo.rs:182
 change_counter | crates/snipdeck-store/src/repo.rs:198
 usage_counter | crates/snipdeck-store/src/repo.rs:203
 item | crates/snipdeck-store/src/repo.rs:206

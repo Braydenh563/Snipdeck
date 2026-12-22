@@ -471,8 +471,8 @@ macro_rules! repo_impls {
                 items::all_items(self.reader().conn)
             }
 
-            fn count_sensitive(&self) -> Result<usize> {
-                items::count_sensitive(self.reader().conn)
+            fn any_sensitive(&self) -> Result<bool> {
+                items::any_sensitive(self.reader().conn)
             }
 
             fn plain_formats(&self) -> Result<Vec<(ItemId, Formats)>> {

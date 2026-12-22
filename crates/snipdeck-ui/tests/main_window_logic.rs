@@ -3348,6 +3348,10 @@ ui_tests! {
         ui.set_section(MainSection::Recent);
         settle();
         assert!(!missing(&ui, "3 items", AccessibleRole::Text));
+        // Searching there, the line still counts the entries the page shows.
+        ui.set_query("x".into());
+        settle();
+        assert!(!missing(&ui, "3 items", AccessibleRole::Text));
     }
 
     // Round 7, M10: a search that finds nothing says hidden text was not searched.

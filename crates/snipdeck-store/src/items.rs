@@ -458,6 +458,15 @@ pub(crate) fn count_sensitive(conn: &Connection) -> Result<usize> {
     Ok(usize::try_from(n).unwrap_or(0))
 }
 
+/// [`ItemRepo::any_sensitive`](crate::ItemRepo::any_sensitive).
+pub(crate) fn any_sensitive(conn: &Connection) -> Result<bool> {
+    Ok(conn.query_row(
+        "SELECT EXISTS(SELECT 1 FROM items WHERE sensitive = 1)",
+        [],
+        |r| r.get(0),
+    )?)
+}
+
 /// [`ItemRepo::plain_formats`](crate::ItemRepo::plain_formats): two queries for all items.
 pub(crate) fn plain_formats(conn: &Connection) -> Result<Vec<(ItemId, Formats)>> {
     type Part = (Vec<u8>, Option<Vec<u8>>, Option<Vec<u8>>, Option<i64>);
