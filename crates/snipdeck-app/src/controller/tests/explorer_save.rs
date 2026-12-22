@@ -268,7 +268,7 @@ fn a_secret_is_skipped_and_counted_when_the_machine_has_no_key_protection() {
     assert_eq!(w.ctl.view().rows.len(), 5, "only the plain file");
     assert_eq!(
         w.ctl.view().toast.expect("toast").message,
-        ToastMessage::AddedSomeFiles {
+        ToastMessage::AddedSomeFilesText {
             list: "Replies".into()
         }
     );
@@ -307,7 +307,7 @@ fn a_locked_library_saves_the_plain_files_with_undo_and_counts_the_secrets() {
     let toast = w.ctl.view().toast.expect("toast");
     assert_eq!(
         toast.message,
-        ToastMessage::AddedSomeFiles {
+        ToastMessage::AddedSomeFilesText {
             list: "Replies".into()
         }
     );
