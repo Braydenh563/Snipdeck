@@ -9,9 +9,9 @@ new file mode 100644
 +use std::io::Cursor;
 +
 +use common::*;
-+use snipdeck_core::{List, Placement, Trashable};
++use snipdeck_core::{List, Placement};
 +use snipdeck_portable::{BoardLayout, ExportOptions, ImportOptions, MergeStrategy, import_archive};
-+use snipdeck_store::{BoardRepo, ItemRepo, ListRepo, Store, TrashRepo};
++use snipdeck_store::{BoardRepo, ItemRepo, ListRepo, Store, TrashRepo, Trashable};
 +
 +fn lists(s: &Store) -> Vec<(String, String, Vec<String>)> {
 +    let mut out = Vec::new();

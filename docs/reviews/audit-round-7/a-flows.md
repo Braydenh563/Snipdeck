@@ -163,7 +163,7 @@
 
 ### F7-9 "Reset" does not put "When Windows starts" back in the start-up entry
 
-- Severity: low. Effort: S. Proof: run with a fake host. It fails with `assertion left == right failed: the entry`, left `Some(false)`, right `Some(true)` (`settings_window.rs:4295`). The real entry needs Windows.
+- Severity: low. Effort: S. Proof: run with a fake host. It fails with `assertion left == right failed: the entry`, left `Some(false)`, right `Some(true)` (`settings_window.rs:4268`). The real entry needs Windows.
 - Where: `src/settings_binding.rs:1931` on (`apply_section_to_host`, section 3), against `:2092` (`panel_start_visible_chosen`), which rewrites the entry.
 - User steps: "Start with Windows" on, "When Windows starts" set to Show the Panel. Reset that section and restart Windows.
 - What happens: Settings says "Stay in the tray", but the Panel opens, once: that start writes the entry anew (`main.rs:435`). The reset's Undo is wrong the other way round. The Store build is not hit, since it reads the setting.

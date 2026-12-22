@@ -1,8 +1,8 @@
 diff --git a/crates/snipdeck-app/tests/panel_window.rs b/crates/snipdeck-app/tests/panel_window.rs
-index bab432c..a6aa207 100644
+index bab432c..eb54819 100644
 --- a/crates/snipdeck-app/tests/panel_window.rs
 +++ b/crates/snipdeck-app/tests/panel_window.rs
-@@ -3943,3 +3943,57 @@ fn a_one_character_cjk_search_waits_for_the_next_key_and_any_act_runs_it_first()
+@@ -3943,3 +3943,58 @@ fn a_one_character_cjk_search_waits_for_the_next_key_and_any_act_runs_it_first()
          );
      });
  }
@@ -12,6 +12,7 @@ index bab432c..a6aa207 100644
 +        if focus_label(r.window()).is_some_and(|l| l.starts_with(label)) {
 +            press(r.window(), &key(Key::Return));
 +            slint::platform::update_timers_and_animations();
++            i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(900));
 +            r.binding.redraw();
 +            slint::platform::update_timers_and_animations();
 +            return focus_label(r.window()).unwrap_or_default();
