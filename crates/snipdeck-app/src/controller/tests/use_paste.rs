@@ -413,6 +413,8 @@ fn a_sensitive_copy_is_still_cleared_after_another_item_was_pasted_over_it() {
         w.ctl.use_item(other, UseMode::Paste),
         UseResult::Done(UseOutcome::Pasted)
     );
+    // The paste is over: until then the clipboard is borrowed, and a clear waits.
+    w.ctl.drain_paste();
     // The restore is Windows-only; model its effect: the secret is back under a new sequence.
     let held = w.ctl.services.clipboard.written[0].clone();
     w.ctl.services.clipboard.written.clear();

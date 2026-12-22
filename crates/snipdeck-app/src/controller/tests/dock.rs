@@ -2178,8 +2178,8 @@ fn the_first_show_after_a_hidden_start_asks_again_where_the_monitors_are() {
         "where it was left on the monitor that is still there"
     );
 
-    // No monitor it was ever on is left: it opens on the one the pointer is on, at the size
-    // it had, inside that monitor.
+    // No monitor it was ever on is left: it opens on the one the pointer is on, inside that
+    // monitor, at the size it had (stored at 150 %, shown at 100 %).
     let mut settings = before.ctl.settings().clone();
     settings
         .panel_geometry
@@ -2192,7 +2192,14 @@ fn the_first_show_after_a_hidden_start_asks_again_where_the_monitors_are() {
     w.ctl.show();
     assert_eq!(
         w.ctl.restore_anchor(),
-        place(frame::clamp(there, &display()))
+        place(frame::clamp(
+            Rect {
+                w: 320,
+                h: 500,
+                ..there
+            },
+            &display()
+        ))
     );
     assert!(
         display().holds(1440, 200),
