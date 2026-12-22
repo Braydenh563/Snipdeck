@@ -297,5 +297,5 @@ fn the_examples_of_sensitive_items_are_dropped_when_the_library_locks() {
     assert!(w.ctl.restore_parked_editor());
     let editor = w.ctl.item_editor_view().expect("the editor is back");
     assert!(editor.fields.content.contains("{field:Order}"));
-    assert!(editor.questions.is_empty());
+    assert_eq!(editor.questions.len(), 0);
 }
