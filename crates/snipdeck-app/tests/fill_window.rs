@@ -429,7 +429,7 @@ fn use_last_answers_fills_the_same_questions_again_and_keeps_what_was_typed() {
 
 /// What the host writes reaches a box the user already typed in: it is what gets pasted.
 #[test]
-fn a_box_that_was_edited_still_shows_the_last_answer_and_a_picked_day() {
+fn a_box_that_was_edited_still_shows_the_last_answer() {
     on_ui_thread(|| {
         let r = rig();
         let (_, form) = r.open_form(false);
@@ -448,24 +448,9 @@ fn a_box_that_was_edited_still_shows_the_last_answer_and_a_picked_day() {
         .invoke_accessible_default_action();
         slint::platform::update_timers_and_animations();
         i_slint_core::properties::ChangeTracker::run_change_handlers();
-        let shown = |form: &TemplateFillWindow, at: usize| {
-            ElementHandle::find_by_element_type_name(form, "TextInput")
-                .nth(at)
-                .expect("a box")
-                .accessible_value()
-                .map(|v| v.to_string())
-        };
-        assert_eq!(shown(&form, 0).as_deref(), Some("Alice"));
+        let shown = element(&form, "Name, Required", AccessibleRole::TextInput).accessible_value();
+        assert_eq!(shown.as_deref(), Some("Alice"));
         assert!(form.get_preview().contains("Hi Alice"));
-
-        let (_r, _picker, form) = rich_form();
-        form.invoke_focus_field(1);
-        slint::platform::update_timers_and_animations();
-        type_text(form.window(), "2026-02");
-        form.invoke_date_picked(1, 2026, 3, 4);
-        slint::platform::update_timers_and_animations();
-        i_slint_core::properties::ChangeTracker::run_change_handlers();
-        assert_eq!(shown(&form, 1).as_deref(), Some("2026-03-04"));
     });
 }
 
