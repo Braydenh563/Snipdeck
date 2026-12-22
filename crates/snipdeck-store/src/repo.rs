@@ -387,6 +387,10 @@ pub trait TrashRepo {
     /// Whether `target` is still in the library, live or in the Trash (it is not once purged).
     fn is_stored(&self, target: Trashable) -> Result<bool>;
 
+    /// Whether a list or board holds something that is in the Trash on its own (`false` for an
+    /// item): removing `target` for good would take that with it.
+    fn holds_trashed(&self, target: Trashable) -> Result<bool>;
+
     /// Records that `items` (in list order) went to list `kept_in` when list `list` was deleted
     /// without them, replacing any earlier record for `list`. A restore from the Trash reads it
     /// with [`list_kept_items`](Self::list_kept_items) to bring them back.

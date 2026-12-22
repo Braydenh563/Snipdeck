@@ -256,6 +256,24 @@ pub(crate) fn is_stored(conn: &rusqlite::Connection, target: Trashable) -> Resul
     }
 }
 
+/// [`TrashRepo::holds_trashed`](crate::TrashRepo::holds_trashed).
+pub(crate) fn holds_trashed(conn: &rusqlite::Connection, target: Trashable) -> Result<bool> {
+    let (sql, id) = match target {
+        Trashable::Item(_) => return Ok(false),
+        Trashable::List(id) => (
+            "SELECT EXISTS (SELECT 1 FROM items WHERE list_id = ?1 AND deleted_at IS NOT NULL)",
+            id_bytes(id),
+        ),
+        Trashable::Board(id) => (
+            "SELECT EXISTS (SELECT 1 FROM lists WHERE board_id = ?1 AND deleted_at IS NOT NULL)
+                 OR EXISTS (SELECT 1 FROM items i JOIN lists l ON l.id = i.list_id
+                             WHERE l.board_id = ?1 AND i.deleted_at IS NOT NULL)",
+            id_bytes(id),
+        ),
+    };
+    Ok(conn.query_row(sql, [id], |r| r.get(0))?)
+}
+
 /// [`TrashRepo::keep_list_items`](crate::TrashRepo::keep_list_items).
 pub(crate) fn keep_list_items(
     cx: &mut Ctx<'_>,

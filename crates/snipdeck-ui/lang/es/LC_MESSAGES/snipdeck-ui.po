@@ -2876,6 +2876,9 @@ msgstr "Nada usado todavía"
 msgid "Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped."
 msgstr "No se añadió nada. Se omiten las carpetas y los archivos o imágenes vacíos, demasiado grandes o ilegibles."
 
+msgid "Nothing was undone: what that step added is already in the Trash"
+msgstr "No se deshizo nada: lo que añadió ese paso ya está en la Papelera"
+
 msgid "Nothing with this tag matches “{}”."
 msgstr "Nada con esta etiqueta coincide con “{}”."
 
@@ -5139,6 +5142,9 @@ msgstr "Desbloquea tu biblioteca para usar este fragmento"
 
 msgid "Unlock your sensitive items"
 msgstr "Desbloquea tus fragmentos sensibles"
+
+msgid "Unlocked. What you were typing in the sensitive item comes back when you close this editor."
+msgstr "Desbloqueada. Lo que escribías en el fragmento sensible vuelve al cerrar este editor."
 
 msgid "Unlocking…"
 msgstr "Desbloqueando…"

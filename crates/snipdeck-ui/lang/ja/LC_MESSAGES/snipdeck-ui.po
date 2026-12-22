@@ -2859,6 +2859,9 @@ msgstr "まだ使ったスニペットはありません"
 msgid "Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped."
 msgstr "何も追加されませんでした。フォルダー、および空・大きすぎる・読み取れないファイルや画像はスキップされます。"
 
+msgid "Nothing was undone: what that step added is already in the Trash"
+msgstr "何も元に戻していません。この操作で追加した内容はすでにごみ箱にあります"
+
 msgid "Nothing with this tag matches “{}”."
 msgstr "このタグの項目に「{}」に一致するものはありません。"
 
@@ -5100,6 +5103,9 @@ msgstr "このスニペットを使うには、ライブラリのロックを解
 
 msgid "Unlock your sensitive items"
 msgstr "機密スニペットのロックを解除"
+
+msgid "Unlocked. What you were typing in the sensitive item comes back when you close this editor."
+msgstr "ロックを解除しました。機密スニペットに入力していた内容は、このエディターを閉じると戻ります。"
 
 msgid "Unlocking…"
 msgstr "ロック解除中…"

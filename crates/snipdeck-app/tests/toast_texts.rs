@@ -192,10 +192,12 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::BackupNeedsPassword => 161,
         ToastMessage::SavedColoursTrashed { .. } => 162,
         ToastMessage::UndoneAsText { .. } => 163,
+        ToastMessage::AddAlreadyTrashed => 164,
+        ToastMessage::UnlockedEditorWaits => 165,
     }
 }
 
-const VARIANTS: usize = 164;
+const VARIANTS: usize = 166;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -231,6 +233,7 @@ fn samples() -> Vec<ToastMessage> {
         M::BackupNeedsPassword,
         M::LockedEditorClosed,
         M::LockedEditorKept,
+        M::UnlockedEditorWaits,
         M::LockedFillClosed,
         M::Saved { list: s("Notes") },
         M::SavedAgain {
@@ -474,6 +477,7 @@ fn samples() -> Vec<ToastMessage> {
             action: snipdeck_app::history::Action::Edit,
         },
         M::HistoryStepLost,
+        M::AddAlreadyTrashed,
         M::DockSet(None),
         M::DockSet(Some(DockEdge::Left)),
         M::DockSet(Some(DockEdge::Right)),
@@ -961,6 +965,10 @@ fn what_a_toast_carries_reaches_its_sentence() {
         assert_eq!(
             said(ToastMessage::HistoryStepLost),
             "That step cannot be undone any more: what it changed was deleted for good"
+        );
+        assert_eq!(
+            said(ToastMessage::AddAlreadyTrashed),
+            "Nothing was undone: what that step added is already in the Trash"
         );
         assert_eq!(said(ToastMessage::FileMoved), "File moved or deleted");
         assert_eq!(

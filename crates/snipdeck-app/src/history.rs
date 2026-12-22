@@ -8,9 +8,10 @@
 //!
 //! Recorded: add, paste, drop, edit, delete, restore, move, reorder, colour, pin, tag and
 //! duplicate of items; group changes and folds; the rename and delete of a tag; and the creation,
-//! edit, move and delete of lists and boards. The text of a sensitive item is never copied here,
-//! so an edit that changes it is recorded as a [`Change::Barrier`]: Undo takes the marker off
-//! the list and says why nothing changed; the steps before it are the next Undo.
+//! edit, move and delete of lists and boards. The text of a sensitive item is never kept here:
+//! an edit that changes it is recorded as a [`Change::Barrier`] (Undo takes the marker off the
+//! list and says why nothing changed; the steps before it are the next Undo), and when an item
+//! becomes sensitive the text its older steps held is wiped and they become barriers too.
 //!
 //! The history lives in memory: it holds up to [`HISTORY_LIMIT`] steps, ends with the app (it is
 //! not written to disk, because a step holds the text an edit replaced, and that text must go
@@ -95,15 +96,34 @@ impl Action {
 /// touched the content.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Snap {
-    /// The item's fields.
+    /// The item's fields. The preview is left blank (it is the item's text): whoever applies the
+    /// snapshot makes it again.
     pub item: Item,
     /// The text content to write back; `None` leaves the content alone.
     pub text: Option<String>,
     /// The item's formats as they were before a text edit dropped some (HTML, RTF), to write
     /// back instead of `text` when their blobs are still there; `None` writes `text` alone.
     pub formats: Option<snipdeck_core::Formats>,
+    /// The bytes of every blob in `formats` that the edit left without an owner: the store
+    /// deletes such a file at once, so Undo needs its own copy. The text's bytes are in `text`.
+    pub blobs: Vec<Vec<u8>>,
     /// The trigger to write back (`Some(None)` clears it); `None` leaves it alone.
     pub trigger: Option<Option<Trigger>>,
+}
+
+impl Snap {
+    /// Whether this holds any of the item's content.
+    const fn holds_content(&self) -> bool {
+        self.text.is_some() || self.formats.is_some() || !self.blobs.is_empty()
+    }
+
+    /// Overwrites the content this holds before its memory is given back.
+    fn wipe(&mut self) {
+        use zeroize::Zeroize as _;
+        self.text.zeroize();
+        self.blobs.zeroize();
+        self.formats = None;
+    }
 }
 
 /// Where an item sits: its list and its place in it.
@@ -222,8 +242,8 @@ impl Made {
 }
 
 /// The [`Change::Create`] steps that stand for `Recreate` changes once they are redone: what was
-/// made, then every item in it.
-fn created_again(changes: &[Change]) -> Vec<Change> {
+/// made, then (with `parts`) every item in it.
+fn created_again(changes: &[Change], parts: bool) -> Vec<Change> {
     let mut tops = Vec::new();
     let mut items = Vec::new();
     let list_items = |l: &MadeList, items: &mut Vec<Trashable>| {
@@ -246,7 +266,7 @@ fn created_again(changes: &[Change]) -> Vec<Change> {
         }
     }
     let mut out = vec![Change::Create(tops)];
-    if !items.is_empty() {
+    if parts && !items.is_empty() {
         out.push(Change::Create(items));
     }
     out
@@ -655,7 +675,7 @@ impl Step {
     #[must_use]
     pub fn bytes(&self) -> usize {
         fn snap(s: &Snap) -> usize {
-            s.text.as_ref().map_or(0, String::len)
+            s.text.as_ref().map_or(0, String::len) + s.blobs.iter().map(Vec::len).sum::<usize>()
         }
         fn item(m: &MadeItem) -> usize {
             m.blobs.iter().map(Vec::len).sum()
@@ -692,6 +712,56 @@ impl Step {
         !self.changes.is_empty() && self.changes.iter().all(|c| matches!(c, Change::Create(_)))
     }
 
+    /// The items this step made sensitive, or whose sensitive text it changed: no other step may
+    /// hold their text from now on.
+    fn made_secret(&self) -> Vec<ItemId> {
+        self.changes
+            .iter()
+            .filter_map(|c| match c {
+                Change::Barrier(id) => Some(*id),
+                Change::Update { after, .. } if after.item.sensitive => Some(after.item.id),
+                _ => None,
+            })
+            .collect()
+    }
+
+    /// Whether the step holds content of item `id`.
+    fn holds_content_of(&self, id: ItemId) -> bool {
+        let made = |m: &MadeItem| m.item.id == id;
+        self.changes.iter().any(|c| match c {
+            Change::Update { before, after } => {
+                after.item.id == id && (before.holds_content() || after.holds_content())
+            }
+            Change::Recreate(all) => all.iter().any(|m| match m {
+                Made::Item(i) => made(i),
+                Made::List(l) => l.items.iter().any(made),
+                Made::Board { lists, .. } => lists.iter().flat_map(|l| &l.items).any(made),
+            }),
+            _ => false,
+        })
+    }
+
+    /// Wipes the content of item `id` from the step. What the step did to the item can no longer
+    /// be taken back, so its changes become one [`Change::Barrier`]; what it did to others stays.
+    fn forget_content_of(&mut self, id: ItemId) {
+        for change in &mut self.changes {
+            if let Change::Update { before, after } = change
+                && after.item.id == id
+            {
+                before.wipe();
+                after.wipe();
+            }
+        }
+        self.changes.retain(|c| {
+            !matches!(c, Change::Update { after, .. } if after.item.id == id)
+                && !matches!(c, Change::Place { id: item, .. } | Change::Regroup { item, .. }
+                    if *item == id)
+        });
+        if self.changes.is_empty() {
+            self.changes.push(Change::Barrier(id));
+        }
+    }
+
     fn names(&self) -> Names {
         let mut names = Names::default();
         for change in &self.changes {
@@ -717,6 +787,28 @@ impl Step {
             || mine.stored.iter().any(|t| {
                 matches!(t, Trashable::List(_) | Trashable::Board(_)) && theirs.stored.contains(t)
             })
+    }
+
+    /// Takes the parts about what `gone` accepts out of the step. `false` when what is left
+    /// cannot be applied (nothing is left, or a list or a neighbour it needs is gone).
+    fn forget_gone(&mut self, gone: &mut impl FnMut(Trashable) -> bool) -> bool {
+        if !self.needs().into_iter().any(&mut *gone) {
+            return true;
+        }
+        self.changes.retain_mut(|change| match change {
+            Change::Trash(t) | Change::Restore(t) | Change::Create(t) | Change::Erase(t) => {
+                t.retain(|target| !gone(*target));
+                !t.is_empty()
+            }
+            Change::Update { after, .. } => !gone(Trashable::Item(after.item.id)),
+            Change::Place { id: item, .. }
+            | Change::Regroup { item, .. }
+            | Change::Join { item, .. }
+            | Change::Leave { item, .. }
+            | Change::Barrier(item) => !gone(Trashable::Item(*item)),
+            _ => true,
+        });
+        !self.changes.is_empty() && !self.needs().into_iter().any(gone)
     }
 
     /// Every item, list and board the step needs to still be in the library.
@@ -760,8 +852,36 @@ impl History {
             action,
             changes,
         });
+        self.forget_secrets(id);
         self.trim();
         Some(id)
+    }
+
+    /// After step `id` ran (or was taken back): the content of every item it left sensitive is
+    /// wiped from the history. Steps waiting for Redo that held it are forgotten.
+    fn forget_secrets(&mut self, id: u64) {
+        let secret = self
+            .undo
+            .iter()
+            .find(|s| s.id == id)
+            .map(Step::made_secret)
+            .unwrap_or_default();
+        self.forget_content(&secret);
+    }
+
+    fn forget_content(&mut self, items: &[ItemId]) {
+        for id in items {
+            for step in self.undo.iter_mut().filter(|s| s.holds_content_of(*id)) {
+                step.forget_content_of(*id);
+            }
+            self.redo.retain_mut(|s| {
+                let held = s.holds_content_of(*id);
+                if held {
+                    s.forget_content_of(*id);
+                }
+                !held
+            });
+        }
     }
 
     /// The list that took the items of list `id` when it was deleted without them: the target of
@@ -841,7 +961,17 @@ impl History {
                 };
                 step.changes = vec![Change::Recreate(made)];
             }
+            // Undoing "not sensitive any more" makes the item sensitive again.
+            let secret: Vec<ItemId> = step
+                .changes
+                .iter()
+                .filter_map(|c| match c {
+                    Change::Update { before, .. } if before.item.sensitive => Some(before.item.id),
+                    _ => None,
+                })
+                .collect();
             self.redo.push(step);
+            self.forget_content(&secret);
             self.trim();
         }
     }
@@ -914,18 +1044,20 @@ impl History {
     /// The step on top of the redo stack was redone: Undo can take it back again.
     pub fn redone(&mut self) {
         if let Some(mut step) = self.redo.pop() {
-            // An import is a creation again, naming its items, so a second Undo still leaves
+            // A creation is a creation again, so a second Undo is as careful as the first with
+            // what is in the Trash by then. An import names its items too, so it still leaves
             // what the person added to its lists afterwards (audit 4 M4).
-            if step.action == Action::Restore
-                && !step.changes.is_empty()
+            if !step.changes.is_empty()
                 && step
                     .changes
                     .iter()
                     .all(|c| matches!(c, Change::Recreate(_)))
             {
-                step.changes = created_again(&step.changes);
+                step.changes = created_again(&step.changes, step.action == Action::Restore);
             }
+            let id = step.id;
             self.undo.push_back(step);
+            self.forget_secrets(id);
             self.trim();
         }
     }
@@ -935,10 +1067,12 @@ impl History {
         self.redo.pop();
     }
 
-    /// Keeps the steps `keep` accepts, in both stacks (a purge forgets the ones it broke).
-    pub fn retain(&mut self, mut keep: impl FnMut(&Step) -> bool) {
-        self.undo.retain(&mut keep);
-        self.redo.retain(keep);
+    /// A purge removed what `gone` accepts: each step loses the parts that were about it, so a
+    /// bulk delete still brings back the items that are left; a step that cannot be applied
+    /// without it is forgotten, in both stacks.
+    pub fn forget_gone(&mut self, mut gone: impl FnMut(Trashable) -> bool) {
+        self.undo.retain_mut(|s| s.forget_gone(&mut gone));
+        self.redo.retain_mut(|s| s.forget_gone(&mut gone));
     }
 
     /// Forgets everything (the library changed under it: a restore from a backup).
@@ -974,6 +1108,7 @@ mod tests {
                 item: item.clone(),
                 text: Some("x".repeat(len)),
                 formats: None,
+                blobs: Vec::new(),
                 trigger: None,
             })
         };

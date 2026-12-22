@@ -3,7 +3,8 @@
 use std::collections::BTreeSet;
 
 use snipdeck_core::{
-    Format, Formats, Item, ItemKind, ItemLabel, ListId, Name, Placement, Tag, TagId, Trigger,
+    Content, Format, Formats, Item, ItemKind, ItemLabel, ListId, Name, Placement, Tag, TagId,
+    Trigger,
 };
 use snipdeck_store::{
     GroupRepo, ItemRepo, Seat, TagRepo, Trashable, TriggerRepo,
@@ -11,7 +12,7 @@ use snipdeck_store::{
     name_key,
 };
 
-use super::super::{Controller, Library, Toast, ToastKind, ToastMessage};
+use super::super::{Controller, Library, Toast, ToastKind, ToastMessage, history_ctl::snap};
 use super::{
     ItemEditorSlot, ItemTarget, Problems, ResolvedTags, build_formats, preview_of,
     save_failed_message,
@@ -44,6 +45,7 @@ where
         match self.save_item(&mut slot, input) {
             Ok((list, overlaps)) => {
                 self.clear_draft(&slot);
+                self.parked_editor_next();
                 self.show_toast(if let Some(other) = overlaps {
                     Toast {
                         kind: ToastKind::Danger,
@@ -143,15 +145,14 @@ where
         let mut trigger: Option<Trigger> = None;
         if !sensitive && !slot.trigger.is_empty() {
             if let Some(t) = slot.trigger_code() {
-                let taken =
-                    self.store
-                        .triggers()
-                        .unwrap_or_default()
-                        .into_iter()
-                        .any(|(other, holder)| {
+                let unchanged = slot.original_code().as_ref() == Some(&t);
+                let taken = !unchanged
+                    && self.store.triggers().unwrap_or_default().into_iter().any(
+                        |(other, holder)| {
                             other.same_code(&t) && slot.target != ItemTarget::Item(holder)
-                        });
-                if t.fires_in_words() && slot.original_code().as_ref() != Some(&t) {
+                        },
+                    );
+                if t.fires_in_words() && !unchanged {
                     slot.problems.trigger = Some(EditorProblem::TriggerTooShort);
                     refused = true;
                 } else if taken {
@@ -260,12 +261,52 @@ where
                     // What is stored decides how the text is written.
                     let sensitive = item.sensitive;
                     item.updated_at = now;
-                    // The preview follows the text on screen when the text itself is unchanged.
-                    let shown = text.as_deref().unwrap_or(&input.content);
-                    item.preview = if is_text {
-                        preview_of(true, Some(shown), sensitive)
+                    // What is stored now, not what the editor opened with: the text may have
+                    // changed since (a tray capture, an Undo), and Undo of this save brings back
+                    // what it really replaced. A sensitive text is never read for that.
+                    let stored_text = if is_text
+                        && !before.sensitive
+                        && text.is_some()
+                        && slot.original_text.is_some()
+                    {
+                        match usecase::item_text(&self.store, id) {
+                            Ok(t) => t,
+                            Err(usecase::UseError::Store(e)) => {
+                                return self.save_failed(slot, SaveFailure::of(&e));
+                            }
+                            Err(_) => None,
+                        }
                     } else {
-                        String::new()
+                        None
+                    };
+                    // The preview is of the text the item ends up with: untouched with the text,
+                    // read again when the item stops being sensitive.
+                    if !is_text || sensitive {
+                        item.preview = String::new();
+                    } else if let Some(t) = text.as_deref() {
+                        item.preview = preview_of(true, Some(t), false);
+                    } else if before.sensitive {
+                        item.preview = match usecase::item_text(&self.store, id) {
+                            Ok(t) => preview_of(true, t.as_deref(), false),
+                            Err(usecase::UseError::Store(e)) => {
+                                return self.save_failed(slot, SaveFailure::of(&e));
+                            }
+                            Err(_) => String::new(),
+                        };
+                    }
+                    // The same for the trigger: one the person did not touch stays as it is now.
+                    let stored_trigger = if before.sensitive {
+                        None
+                    } else {
+                        match self.store.trigger_of(id) {
+                            Ok(t) => t,
+                            Err(e) => return self.save_failed(slot, SaveFailure::of(&e)),
+                        }
+                    };
+                    let trigger = if !sensitive && trigger == slot.original_code() {
+                        stored_trigger.clone()
+                    } else {
+                        trigger.clone()
                     };
                     // "Remove formatting" was pressed (and the text is not being rewritten, which
                     // drops them anyway).
@@ -281,6 +322,12 @@ where
                         },
                         None => None,
                     };
+                    // The files of that formatting go with the edit (nothing names them any more),
+                    // so Undo keeps their bytes.
+                    let old_blobs = old_formats
+                        .as_ref()
+                        .map(|old| dropped_blobs(&self.store, old, kept.as_ref()))
+                        .unwrap_or_default();
                     // A change of list takes the item out of its place and group: both are kept
                     // for Undo (audit A1-7).
                     let left = if item.list_id == before.list_id {
@@ -301,7 +348,7 @@ where
                                 None => kept.clone(),
                             };
                             b.update_item(&item, formats.as_ref())?;
-                            if trigger.is_some() || !slot.original_trigger.is_empty() {
+                            if trigger.is_some() || stored_trigger.is_some() {
                                 let codes = b.set_trigger(id, trigger.as_ref())?;
                                 overlaps = overlap_title(b, &codes)?;
                             }
@@ -312,11 +359,15 @@ where
                         let (action, changes) = edit_step(
                             &before,
                             &item,
-                            (slot.original_text.as_deref(), old_formats),
+                            Replaced {
+                                text: stored_text.as_deref(),
+                                formats: old_formats,
+                                blobs: old_blobs,
+                            },
                             text.as_deref(),
                             kept.as_ref(),
-                            (slot.original_code() != trigger)
-                                .then(|| (slot.original_code(), trigger.clone())),
+                            (stored_trigger != trigger)
+                                .then(|| (stored_trigger.clone(), trigger.clone())),
                         );
                         // The seat the edit gave it: the end of the new list.
                         let to = left.as_ref().and_then(|_| self.store.seat(id).ok());
@@ -424,7 +475,7 @@ where
 fn edit_step(
     before: &Item,
     after: &Item,
-    (old_text, old_formats): (Option<&str>, Option<Formats>),
+    replaced: Replaced<'_>,
     new_text: Option<&str>,
     kept: Option<&Formats>,
     triggers: Option<(Option<Trigger>, Option<Trigger>)>,
@@ -434,6 +485,10 @@ fn edit_step(
         None => (None, None),
     };
     let (old, new) = match new_text {
+        // "Remove formatting" on an item that becomes sensitive: the formatting is its text.
+        None if after.sensitive && kept.is_some() => {
+            return (Action::Edit, vec![Change::Barrier(after.id)]);
+        }
         None => (None, None),
         Some(new) => {
             if before.sensitive || after.sensitive {
@@ -441,7 +496,7 @@ fn edit_step(
                 // the edit, so Undo says why it stops instead of undoing something older.
                 return (Action::Edit, vec![Change::Barrier(after.id)]);
             }
-            let Some(old) = old_text else {
+            let Some(old) = replaced.text else {
                 return (Action::Edit, vec![Change::Barrier(after.id)]);
             };
             (Some(old.to_owned()), Some(new.to_owned()))
@@ -462,22 +517,58 @@ fn edit_step(
         action,
         vec![Change::Update {
             before: Box::new(Snap {
-                item: before.clone(),
                 // The formats the edit drops come back with it.
-                formats: (old.is_some() || kept.is_some())
-                    .then_some(old_formats)
-                    .flatten(),
+                formats: replaced.formats,
+                blobs: replaced.blobs,
                 text: old,
                 trigger: old_trigger,
+                ..snap(before)
             }),
             after: Box::new(Snap {
-                item: after.clone(),
                 formats: kept.cloned(),
                 text: new,
                 trigger: new_trigger,
+                ..snap(after)
             }),
         }],
     )
+}
+
+/// What an edit replaced, for its Undo.
+struct Replaced<'a> {
+    /// The text it wrote over (`None`: the editor never read it).
+    text: Option<&'a str>,
+    /// The formats it dropped some of.
+    formats: Option<Formats>,
+    /// The bytes of the dropped formats that were stored as files.
+    blobs: Vec<Vec<u8>>,
+}
+
+/// The bytes of the HTML and RTF files of `old` that `kept` no longer names. None when they are
+/// more than the whole history may hold: Undo then brings the text back alone, and says so. (The
+/// text's own bytes are kept as the step's text.)
+fn dropped_blobs<S: Library>(store: &S, old: &Formats, kept: Option<&Formats>) -> Vec<Vec<u8>> {
+    let mut left = crate::history::HISTORY_BYTE_BUDGET;
+    let mut out = Vec::new();
+    for format in old.iter() {
+        let (Format::Html(content) | Format::Rtf(content)) = format else {
+            continue;
+        };
+        if !matches!(content, Content::Blob { .. })
+            || kept.is_some_and(|k| k.iter().any(|f| f == format))
+        {
+            continue;
+        }
+        let Ok(bytes) = snipdeck_store::BlobStore::read(store, content) else {
+            continue;
+        };
+        let Some(rest) = left.checked_sub(bytes.len()) else {
+            return Vec::new();
+        };
+        left = rest;
+        out.push(bytes.into_owned());
+    }
+    out
 }
 
 /// Where `item` sits and the group it is in, read before an edit moves it to another list.
@@ -619,12 +710,20 @@ mod tests {
         )
     }
 
+    fn replaced(text: Option<&str>) -> Replaced<'_> {
+        Replaced {
+            text,
+            formats: None,
+            blobs: Vec::new(),
+        }
+    }
+
     #[test]
     fn a_label_only_change_is_a_colour_step() {
         let before = item();
         let mut after = before.clone();
         after.label = Some(ItemLabel::Blue);
-        let (action, changes) = edit_step(&before, &after, (Some("hi"), None), None, None, None);
+        let (action, changes) = edit_step(&before, &after, replaced(Some("hi")), None, None, None);
         assert_eq!(action, Action::Colour);
         assert_eq!(changes.len(), 1);
     }
@@ -636,7 +735,7 @@ mod tests {
         let (action, changes) = edit_step(
             &before,
             &after,
-            (Some("old"), None),
+            replaced(Some("old")),
             Some("new"),
             None,
             None,
@@ -665,7 +764,7 @@ mod tests {
             (&secret, &before, Some("old")),
             (&before, &before, None),
         ] {
-            let (action, changes) = edit_step(b, a, (old, None), Some("new"), None, None);
+            let (action, changes) = edit_step(b, a, replaced(old), Some("new"), None, None);
             assert_eq!(action, Action::Edit);
             assert_eq!(changes, vec![Change::Barrier(a.id)]);
         }

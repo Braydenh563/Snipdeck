@@ -9,7 +9,7 @@ use super::super::{Controller, Library, Toast, ToastKind, ToastMessage};
 use super::{ItemEditorSlot, ItemTarget, Problems, TagEntry, open_failed};
 use crate::{
     capture,
-    drafts::Draft,
+    drafts::{Draft, DraftBase, text_digest},
     host::ClipboardText,
     item_editor::{self, AttachmentView, EditorInput, EditorProblem, Origin},
     usecase,
@@ -179,7 +179,8 @@ where
 
     /// "Sensitive" in an item's menu: the item with the flag flipped, saved through the editor's own
     /// path (the content is encrypted or decrypted there). A refusal leaves the editor open with its
-    /// reason.
+    /// reason. So does an item with unsaved changes from an earlier editor: they are shown with the
+    /// flag flipped, for the person to save or discard.
     pub fn toggle_item_sensitive(&mut self, id: ItemId) {
         if self.raise_item_editor() {
             return;
@@ -189,7 +190,13 @@ where
                 let mut input = slot.fields.clone();
                 input.sensitive = !input.sensitive;
                 self.install_item_editor(slot);
-                self.item_editor_save(&input);
+                match self.item_editor.as_mut().filter(|s| s.restored) {
+                    Some(slot) => {
+                        slot.fields.sensitive = input.sensitive;
+                        slot.live_sensitive = input.sensitive;
+                    }
+                    None => self.item_editor_save(&input),
+                }
             }
             Err(e) => self.show_toast(open_failed(&e)),
         }
@@ -337,6 +344,7 @@ where
             opened: None,
             insert_after: None,
             stamp: None,
+            draft_base: None,
             attachment: None,
             restored: false,
             baseline: Draft::new(
@@ -434,6 +442,7 @@ where
             opened: Some(item.clone()),
             insert_after: None,
             stamp: Some(item.updated_at.to_string()),
+            draft_base: None,
             attachment,
             restored: false,
             baseline: Draft::new(
@@ -453,6 +462,9 @@ where
             live_sensitive: false,
             latest: None,
         };
+        if !item.sensitive {
+            slot.draft_base = Some(slot.draft_of(&fields).as_base());
+        }
         slot.baseline = slot.draft_of(&fields);
         Ok(slot)
     }
@@ -503,9 +515,10 @@ where
         self.item_editor = Some(slot);
     }
 
-    /// Puts the draft of this editor, if there is a usable one, into the fields. A draft of an
-    /// item that changed since is stale and is removed. A sensitive item never has a draft
-    /// (see [`crate::drafts`]).
+    /// Puts the draft of this editor, if there is a usable one, into the fields. Over an item that
+    /// changed since, only what was typed is put back: a field left alone follows the item. A draft
+    /// that does not say what it left alone (an older version wrote it) is stale then, and is
+    /// removed. A sensitive item never has a draft (see [`crate::drafts`]).
     pub(super) fn restore_draft(&self, slot: &mut ItemEditorSlot) {
         let Some(drafts) = self.editor_env.drafts.as_ref() else {
             return;
@@ -516,7 +529,7 @@ where
         };
         let fresh = match slot.target {
             ItemTarget::New => true,
-            ItemTarget::Item(_) => draft.base == slot.stamp,
+            ItemTarget::Item(_) => draft.opened.is_some() || draft.base == slot.stamp,
         };
         if !fresh || slot.original_sensitive {
             if let Err(e) = drafts.clear(key) {
@@ -524,8 +537,13 @@ where
             }
             return;
         }
+        // Whether a field was changed in the editor that left the draft.
+        let base = draft.opened.as_ref();
+        let typed = |field: fn(&DraftBase) -> &str, now: &str| base.is_none_or(|b| field(b) != now);
         let existing_text = !slot.is_new() && item_editor::is_text_kind(slot.original_kind);
-        if let Some(kind) = draft.item_kind() {
+        if let Some(kind) = draft.item_kind()
+            && typed(|b| &b.kind, &draft.kind)
+        {
             let allowed = match slot.target {
                 ItemTarget::New => true,
                 ItemTarget::Item(_) => existing_text && item_editor::is_text_kind(kind),
@@ -534,15 +552,22 @@ where
                 slot.fields.kind = kind;
             }
         }
-        slot.fields.title.clone_from(&draft.title);
-        slot.fields.label = draft.item_label();
-        if item_editor::is_text_kind(slot.fields.kind) {
+        if typed(|b| &b.title, &draft.title) {
+            slot.fields.title.clone_from(&draft.title);
+        }
+        if base.is_none_or(|b| b.label != draft.label) {
+            slot.fields.label = draft.item_label();
+        }
+        if item_editor::is_text_kind(slot.fields.kind)
+            && typed(|b| &b.content, &text_digest(&draft.content))
+        {
             slot.fields.content.clone_from(&draft.content);
         }
         if let Some(at) = slot
             .lists
             .iter()
             .position(|(id, _)| id.to_string() == draft.list)
+            && typed(|b| &b.list, &draft.list)
         {
             slot.fields.list_index = at;
         }
@@ -550,7 +575,11 @@ where
             slot.fields.source_path.clone_from(&draft.source_path);
         }
         for tag in &mut slot.tags {
-            tag.checked = draft.tags.contains(&tag.id.to_string());
+            let id = tag.id.to_string();
+            let ticked = draft.tags.contains(&id);
+            if base.is_none_or(|b| b.tags.contains(&id) != ticked) {
+                tag.checked = ticked;
+            }
         }
         for name in &draft.new_tags {
             // A name that is refused now (it was fine when typed) is simply not restored.

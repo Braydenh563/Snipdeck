@@ -306,27 +306,13 @@ where
         if moved.is_empty() {
             return;
         }
-        let mut changes = Vec::new();
-        let mut done = Ok(());
-        for id in &moved {
-            done = super::history_ctl::move_recorded(
-                &mut self.store,
-                *id,
-                target.id,
-                Placement::Last,
-                &mut changes,
-            );
-            if done.is_err() {
-                break;
-            }
-        }
-        let step = if changes.is_empty() {
-            None
-        } else {
-            self.record_step(crate::history::Action::Move, changes)
-        };
-        match done {
-            Ok(()) => {
+        let moves: Vec<_> = moved
+            .iter()
+            .map(|id| (*id, target.id, Placement::Last))
+            .collect();
+        match self.move_items(&moves) {
+            Ok(changes) => {
+                let step = self.record_step(crate::history::Action::Move, changes);
                 self.show_undo_toast(
                     neutral(ToastMessage::ItemsMoved {
                         count: moved.len(),
@@ -390,25 +376,13 @@ where
         let Some(placements) = reorder_many(&order, &self.drag_targets(from), target) else {
             return;
         };
-        let mut changes = Vec::new();
-        let mut done = Ok(());
-        for (id, placement) in placements {
-            done = super::history_ctl::move_recorded(
-                &mut self.store,
-                id,
-                list,
-                placement,
-                &mut changes,
-            );
-            if done.is_err() {
-                break;
-            }
-        }
-        if !changes.is_empty() {
-            self.record_step(crate::history::Action::Reorder, changes);
-        }
-        match done {
-            Ok(()) => {
+        let moves: Vec<_> = placements
+            .into_iter()
+            .map(|(id, at)| (id, list, at))
+            .collect();
+        match self.move_items(&moves) {
+            Ok(changes) => {
+                self.record_step(crate::history::Action::Reorder, changes);
                 if !self.library_changed() {
                     return;
                 }
@@ -474,15 +448,8 @@ where
         let Some((to, placement)) = reorder(&order, a, delta) else {
             return;
         };
-        let mut changes = Vec::new();
-        match super::history_ctl::move_recorded(
-            &mut self.store,
-            moved,
-            list,
-            placement,
-            &mut changes,
-        ) {
-            Ok(()) => {
+        match self.move_items(&[(moved, list, placement)]) {
+            Ok(changes) => {
                 self.record_step(crate::history::Action::Reorder, changes);
                 if !self.library_changed() {
                     return;

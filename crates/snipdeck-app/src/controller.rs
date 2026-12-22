@@ -395,7 +395,7 @@ pub struct Controller<S, C: Clipboard, K, T> {
     /// The item editor, while one is open.
     item_editor: Option<editor_ctl::ItemEditorSlot>,
     /// A sensitive editor the lock took off the screen, sealed, until the unlock.
-    parked_editor: Option<editor_ctl::ParkedEditor>,
+    parked_sensitive: Vec<editor_ctl::ParkedEditor>,
     item_editor_seq: u64,
     /// What the item editor needs from the machine (drafts folder, key protection, file dialog).
     editor_env: editor_ctl::EditorEnv,
@@ -734,7 +734,7 @@ where
             panel_grid: false,
             viewer_pics: std::cell::RefCell::new(Vec::new()),
             item_editor: None,
-            parked_editor: None,
+            parked_sensitive: Vec::new(),
             item_editor_seq: 0,
             editor_env: editor_ctl::EditorEnv::default(),
             log_opener: None,

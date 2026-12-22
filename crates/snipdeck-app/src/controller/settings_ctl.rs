@@ -1079,7 +1079,7 @@ where
         self.editor = None;
         self.undo = None;
         self.item_editor_cancel();
-        self.parked_editor = None;
+        self.parked_sensitive.clear();
         self.end_stack();
         self.index_cache.reset();
         self.clear_history();

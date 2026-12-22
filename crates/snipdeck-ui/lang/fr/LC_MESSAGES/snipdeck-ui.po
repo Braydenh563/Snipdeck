@@ -2876,6 +2876,9 @@ msgstr "Rien d’utilisé pour l’instant"
 msgid "Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped."
 msgstr "Rien n’a été ajouté. Les dossiers, et les fichiers ou images vides, trop volumineux ou illisibles, sont ignorés."
 
+msgid "Nothing was undone: what that step added is already in the Trash"
+msgstr "Rien n’a été annulé : ce que cette étape a ajouté est déjà dans la corbeille"
+
 msgid "Nothing with this tag matches “{}”."
 msgstr "Aucun extrait de cette étiquette ne correspond à « {} »."
 
@@ -5139,6 +5142,9 @@ msgstr "Déverrouillez votre bibliothèque pour utiliser cet extrait"
 
 msgid "Unlock your sensitive items"
 msgstr "Déverrouiller vos extraits sensibles"
+
+msgid "Unlocked. What you were typing in the sensitive item comes back when you close this editor."
+msgstr "Déverrouillée. Ce que vous saisissiez dans l’extrait sensible revient à la fermeture de cet éditeur."
 
 msgid "Unlocking…"
 msgstr "Déverrouillage…"

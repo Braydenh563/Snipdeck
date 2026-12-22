@@ -320,20 +320,15 @@ where
         let Some(placements) = reorder_many(&order, &moved, target) else {
             return;
         };
-        let mut changes = Vec::new();
-        let mut done = Ok(());
-        for (id, placement) in placements {
-            done = move_recorded(&mut self.store, id, list, placement, &mut changes);
-            if done.is_err() {
-                break;
-            }
-        }
-        let any = !changes.is_empty();
-        if any {
+        let moves: Vec<_> = placements
+            .into_iter()
+            .map(|(id, at)| (id, list, at))
+            .collect();
+        let done = self.move_items(&moves).map(|changes| {
             self.record_step(crate::history::Action::Reorder, changes);
-        }
+        });
         self.finish(&done, None);
-        if any && done.is_ok() {
+        if done.is_ok() {
             self.main_fresh();
             self.follow_moved_row(first);
             self.announce_placed(self.main.cursor() + 1, self.main.keys().len());
@@ -358,21 +353,13 @@ where
         if moved.is_empty() {
             return;
         }
-        let mut changes = Vec::new();
-        let mut done = Ok(());
-        for id in &moved {
-            done = move_recorded(&mut self.store, *id, target, Placement::Last, &mut changes);
-            if done.is_err() {
-                break;
-            }
-        }
-        let step = if changes.is_empty() {
-            None
-        } else {
-            self.record_step(crate::history::Action::Move, changes)
-        };
-        match done {
-            Ok(()) => {
+        let moves: Vec<_> = moved
+            .iter()
+            .map(|id| (*id, target, Placement::Last))
+            .collect();
+        match self.move_items(&moves) {
+            Ok(changes) => {
+                let step = self.record_step(crate::history::Action::Move, changes);
                 self.show_undo_toast(
                     neutral_toast(ToastMessage::ItemsMoved {
                         count: moved.len(),

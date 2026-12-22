@@ -24,13 +24,18 @@ pub struct HistoryView {
     pub redo: Option<Action>,
 }
 
-/// An item's fields as a history snapshot (the content is left alone).
+/// An item's fields as a history snapshot (the content is left alone, and its preview, which is
+/// content too, is not copied).
 #[must_use]
 pub(super) fn snap(item: &Item) -> Snap {
     Snap {
-        item: item.clone(),
+        item: Item {
+            preview: String::new(),
+            ..item.clone()
+        },
         text: None,
         formats: None,
+        blobs: Vec::new(),
         trigger: None,
     }
 }
@@ -62,14 +67,15 @@ pub(super) fn spot_of<R: ItemRepo>(repo: &R, id: ItemId) -> snipdeck_store::Resu
     Ok((list, placement))
 }
 
-/// Moves `id` to `to` and records the change that goes with it: the exact seats before and
+/// Moves `id` to `to` and records the changes that go with it: the exact seats before and
 /// after, so Undo and Redo put the row back at its rank, not next to a neighbour that may have
-/// a trashed row between.
+/// a trashed row between; and, when it leaves its group, that group whole, because the last
+/// member to leave takes the group with it.
 ///
 /// # Errors
 ///
 /// The move failed (nothing is recorded).
-pub(super) fn move_recorded<R: ItemRepo>(
+pub(super) fn move_recorded<R: ItemRepo + GroupRepo>(
     repo: &mut R,
     id: ItemId,
     list: ListId,
@@ -77,10 +83,42 @@ pub(super) fn move_recorded<R: ItemRepo>(
     changes: &mut Vec<Change>,
 ) -> snipdeck_store::Result<()> {
     let from = repo.seat(id)?;
+    let was = match from.group {
+        Some(group) => membership(repo, from.list, group, changes)?,
+        None => None,
+    };
     repo.move_item(id, list, at)?;
     let to = repo.seat(id)?;
+    // Before the move, so Undo (which runs the changes backwards) puts the group back last.
+    if was.is_some() && to.group != from.group {
+        changes.push(Change::Regroup {
+            item: id,
+            group: was,
+        });
+    }
     changes.push(Change::Place { id, from, to });
     Ok(())
+}
+
+/// Group `id` of `list` with the groups it is nested in: from an earlier change of the same step
+/// (which read it before the moves emptied it), else from the library.
+fn membership<R: GroupRepo>(
+    repo: &R,
+    list: ListId,
+    id: snipdeck_core::GroupId,
+    changes: &[Change],
+) -> snipdeck_store::Result<Option<Membership>> {
+    let read = changes.iter().rev().find_map(|c| match c {
+        Change::Regroup {
+            group: Some(member),
+            ..
+        } if member.group.id == id => Some(member.clone()),
+        _ => None,
+    });
+    match read {
+        Some(member) => Ok(Some(member)),
+        None => Ok(Membership::of(&repo.groups_of(list)?, id)),
+    }
 }
 
 /// Writes `after` over the stored item (with `item` as it was) and records the change, when
@@ -103,21 +141,17 @@ pub(super) fn update_recorded<R: ItemRepo>(
     Ok(())
 }
 
-/// Removes `target` for good, whether it is live or already in the Trash. Already gone is fine.
+/// Removes the live `target` for good. One that is in the Trash stays there: the person put it
+/// there, and only they delete it for good. Already gone is fine.
 pub(super) fn erase(
     b: &mut Batch<'_>,
     target: Trashable,
     now: Timestamp,
 ) -> snipdeck_store::Result<()> {
     let not_found = |e: &snipdeck_store::Error| matches!(e, snipdeck_store::Error::NotFound { .. });
-    match b.purge_entry(target) {
-        Ok(()) => Ok(()),
-        // Live: it goes to the Trash, then out of it.
-        Err(e) if not_found(&e) => match b.trash(target, now) {
-            Ok(()) => b.purge_entry(target),
-            Err(e) if not_found(&e) => Ok(()),
-            Err(e) => Err(e),
-        },
+    match b.trash(target, now) {
+        Ok(()) => b.purge_entry(target),
+        Err(e) if not_found(&e) => Ok(()),
         Err(e) => Err(e),
     }
 }
@@ -354,6 +388,14 @@ fn apply(
             let mut item = after.item.clone();
             let live: std::collections::BTreeSet<_> = b.tags()?.into_iter().map(|t| t.id).collect();
             item.tags.retain(|t| live.contains(t));
+            item.preview = preview_after(b, after)?;
+            // The files the edit left without an owner were deleted with it: put back first.
+            if after.formats.is_some() {
+                let text = after.text.as_ref().map(|t| t.as_bytes().to_vec());
+                for bytes in after.blobs.iter().cloned().chain(text) {
+                    snipdeck_store::BlobStore::put(b, bytes)?;
+                }
+            }
             let formats = match (after.formats.as_ref(), after.text.as_deref()) {
                 // The formats the edit dropped, while all their bytes are still stored.
                 (Some(kept), _) if readable(b, kept) => Some(kept.clone()),
@@ -439,6 +481,28 @@ fn apply(
         Change::Barrier(_) => {}
     }
     Ok(())
+}
+
+/// The preview of the item `after` puts back: of the text it writes, else the one the library
+/// has, unless the item goes from sensitive (which keeps none) to not sensitive.
+fn preview_after(b: &Batch<'_>, after: &Snap) -> snipdeck_store::Result<String> {
+    let item = &after.item;
+    if item.sensitive {
+        return Ok(String::new());
+    }
+    if let Some(text) = &after.text {
+        return Ok(Item::preview_of(text, false));
+    }
+    let stored = b.item(item.id)?;
+    if !stored.sensitive {
+        return Ok(stored.preview);
+    }
+    Ok(match crate::usecase::item_text(b, item.id) {
+        Ok(Some(text)) => Item::preview_of(&text, false),
+        Ok(None) => String::new(),
+        Err(crate::usecase::UseError::Store(e)) => return Err(e),
+        Err(_) => String::new(),
+    })
 }
 
 /// Whether group `id` exists in `list` now.
@@ -562,6 +626,26 @@ where
         id
     }
 
+    /// Makes `moves` in one transaction (all of them or none). Returns the changes to record.
+    ///
+    /// # Errors
+    ///
+    /// A move failed; nothing moved.
+    pub(super) fn move_items(
+        &mut self,
+        moves: &[(ItemId, ListId, Placement<ItemId>)],
+    ) -> snipdeck_store::Result<Vec<Change>> {
+        let mut changes = Vec::new();
+        self.store.atomically(|b| {
+            changes.clear();
+            for (id, list, at) in moves {
+                move_recorded(b, *id, *list, *at, &mut changes)?;
+            }
+            Ok(())
+        })?;
+        Ok(changes)
+    }
+
     /// Forgets the whole history (the library changed in a way steps cannot follow).
     pub(super) fn clear_history(&mut self) {
         self.history.clear();
@@ -657,33 +741,40 @@ where
             return;
         }
         let now = self.clock.now();
-        // A creation is kept whole before it is erased, so that Redo can make it again.
-        let targets = undo_targets(&self.store, &step);
-        let made = step
-            .is_creation()
-            .then(|| keep_made(&self.store, &targets))
-            .flatten();
-        // One that cannot be kept (a secret, or too many bytes) is not erased for good with no
-        // Redo and no word: it goes to the Trash, and the toast says so (audit 4 M5).
-        // Only live targets can be trashed; with none left, Erase handles what is gone.
-        let live: Vec<Trashable> = targets
-            .iter()
-            .copied()
+        // What a creation made and is still live: what the person put in the Trash stays there.
+        let targets: Vec<Trashable> = undo_targets(&self.store, &step)
+            .into_iter()
             .filter(|t| match *t {
                 Trashable::Item(id) => self.store.item(id).is_ok(),
                 Trashable::List(id) => self.store.list(id).is_ok(),
                 Trashable::Board(id) => self.store.board(id).is_ok(),
             })
             .collect();
-        let to_trash = step.is_creation() && made.is_none() && !live.is_empty();
+        if step.is_creation() && targets.is_empty() {
+            self.history.drop_undo(step.id);
+            self.show_toast(Toast {
+                kind: ToastKind::Neutral,
+                message: ToastMessage::AddAlreadyTrashed,
+            });
+            return;
+        }
+        // A creation is kept whole before it is erased, so that Redo can make it again. One that
+        // cannot be kept (a secret, too many bytes, or a list with something of its own in the
+        // Trash) is not erased for good with no Redo and no word: it goes to the Trash, and the
+        // toast says so (audit 4 M5).
+        let holds_trashed = |t: &Trashable| self.store.holds_trashed(*t).unwrap_or(true);
+        let made = (step.is_creation() && !targets.iter().any(holds_trashed))
+            .then(|| keep_made(&self.store, &targets))
+            .flatten();
+        let to_trash = step.is_creation() && made.is_none();
         let changes = if to_trash {
-            vec![Change::Trash(live.clone())]
+            vec![Change::Trash(targets.clone())]
         } else {
             undo_changes_for(&step, &targets)
         };
         // Counted before the trash: a trashed list or board no longer answers for its items.
         let trashed_items = if to_trash {
-            item_count(&self.store, &live)
+            item_count(&self.store, &targets)
         } else {
             0
         };
@@ -733,17 +824,14 @@ where
         }
     }
 
-    /// Forgets the steps that need something a purge removed (an item, a list or a board), in
-    /// both stacks; the rest of the history stays.
+    /// Forgets what the history says about anything a purge removed (an item, a list or a
+    /// board), in both stacks; the rest of the history stays.
     pub(super) fn prune_history(&mut self) {
         let store = &self.store;
         // What Redo will make again is not stored until then, and steps after it need it.
         let to_make = self.history.made_by_redo();
-        self.history.retain(|step| {
-            step.needs().iter().all(|t| {
-                to_make.contains(t)
-                    || snipdeck_store::TrashRepo::is_stored(store, *t).unwrap_or(true)
-            })
+        self.history.forget_gone(|t| {
+            !to_make.contains(&t) && !snipdeck_store::TrashRepo::is_stored(store, t).unwrap_or(true)
         });
     }
 }

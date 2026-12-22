@@ -2859,6 +2859,9 @@ msgstr "尚未使用过任何片段"
 msgid "Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped."
 msgstr "未添加任何内容。文件夹，以及为空、太大或无法读取的文件或图片会被跳过。"
 
+msgid "Nothing was undone: what that step added is already in the Trash"
+msgstr "未撤销任何内容：这一步添加的内容已在回收站中"
+
 msgid "Nothing with this tag matches “{}”."
 msgstr "带此标签的内容中没有与“{}”匹配的项。"
 
@@ -5100,6 +5103,9 @@ msgstr "请先解锁资料库，才能使用此片段"
 
 msgid "Unlock your sensitive items"
 msgstr "解锁你的敏感片段"
+
+msgid "Unlocked. What you were typing in the sensitive item comes back when you close this editor."
+msgstr "已解锁。你在敏感片段中输入的内容会在关闭此编辑器后恢复。"
 
 msgid "Unlocking…"
 msgstr "正在解锁…"
