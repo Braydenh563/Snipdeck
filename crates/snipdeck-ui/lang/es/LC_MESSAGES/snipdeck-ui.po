@@ -118,8 +118,8 @@ msgstr "Al pegar se omite el formato y solo se envía el texto. Alt+Enter o Alt+
 msgid "A placeholder like {} asks for a value each time the item is used."
 msgstr "Un marcador de posición como {} pide un valor cada vez que se usa el fragmento."
 
-msgid "A rebuild of your library was interrupted, and Snipdeck couldn’t undo it on its own. Nothing was deleted. Your library is in a folder whose name starts with “snipdeck.damaged” inside your Snipdeck folder. The details below say which files to put back."
-msgstr "Se interrumpió una reconstrucción de tu biblioteca y Snipdeck no pudo deshacerla por sí solo. No se borró nada. Tu biblioteca está en una carpeta cuyo nombre empieza por “snipdeck.damaged” dentro de tu carpeta de Snipdeck. Los detalles de abajo indican qué archivos hay que devolver a su sitio."
+msgid "A rebuild of your library was interrupted, and Snipdeck couldn’t undo it on its own. Nothing was deleted. Your library is in a folder whose name starts with “snipdeck.damaged” inside your data folder. The details below say which files to put back."
+msgstr "Se interrumpió una reconstrucción de tu biblioteca y Snipdeck no pudo deshacerla por sí solo. No se borró nada. Tu biblioteca está en una carpeta cuyo nombre empieza por “snipdeck.damaged” dentro de tu carpeta de datos. Los detalles de abajo indican qué archivos hay que devolver a su sitio."
 
 msgid "A small window you can drag anywhere."
 msgstr "Una ventana pequeña que puedes arrastrar a cualquier lugar."
@@ -1044,8 +1044,8 @@ msgstr "No se pudo hacer una copia de seguridad: Snipdeck no tiene permiso para 
 msgid "Couldn’t make a backup: an attachment, or your attachments together, are too big for a backup (64 MB for one file, 8 GB in all). Remove or shrink the biggest files, then use Back up now in Settings."
 msgstr "No se pudo hacer la copia de seguridad: un adjunto, o todos tus adjuntos juntos, son demasiado grandes para una copia (64 MB por archivo, 8 GB en total). Quita o reduce los archivos más grandes y usa Copiar ahora en Configuración."
 
-msgid "Couldn’t make a backup: the backup file is in use or can’t be written. Close other programs using your Snipdeck folder, then use Back up now in Settings."
-msgstr "No se pudo hacer la copia de seguridad: el archivo está en uso o no se puede escribir. Cierra otros programas que usen tu carpeta de Snipdeck y usa Hacer copia ahora en Configuración."
+msgid "Couldn’t make a backup: the backup file is in use or can’t be written. Close other programs using your data folder, then use Back up now in Settings."
+msgstr "No se pudo hacer la copia de seguridad: el archivo está en uso o no se puede escribir. Cierra otros programas que usen tu carpeta de datos y usa Hacer copia ahora en Configuración."
 
 msgid "Couldn’t make a backup: the disk is full. Free up some space, then use Back up now in Settings."
 msgstr "No se pudo hacer la copia de seguridad: el disco está lleno. Libera espacio y usa Hacer copia ahora en Configuración."
@@ -1077,8 +1077,8 @@ msgstr "No se pudo hacer la copia de seguridad de hoy: Snipdeck no tiene permiso
 msgid "Couldn’t make today’s backup: an attachment, or your attachments together, are too big for a backup (64 MB for one file, 8 GB in all). Remove or shrink the biggest files, then use Back up now in Settings."
 msgstr "No se pudo hacer la copia de seguridad de hoy: un adjunto, o todos tus adjuntos juntos, son demasiado grandes para una copia (64 MB por archivo, 8 GB en total). Quita o reduce los archivos más grandes y usa Copiar ahora en Configuración."
 
-msgid "Couldn’t make today’s backup: the backup file is in use or can’t be written. Close other programs using your Snipdeck folder, then use Back up now in Settings."
-msgstr "No se pudo hacer la copia de seguridad de hoy: el archivo está en uso o no se puede escribir. Cierra otros programas que usen tu carpeta de Snipdeck y usa Hacer copia ahora en Configuración."
+msgid "Couldn’t make today’s backup: the backup file is in use or can’t be written. Close other programs using your data folder, then use Back up now in Settings."
+msgstr "No se pudo hacer la copia de seguridad de hoy: el archivo está en uso o no se puede escribir. Cierra otros programas que usen tu carpeta de datos y usa Hacer copia ahora en Configuración."
 
 msgid "Couldn’t make today’s backup: the disk is full. Free up some space, then use Back up now in Settings."
 msgstr "No se pudo hacer la copia de seguridad de hoy: el disco está lleno. Libera espacio y usa Hacer copia ahora en Configuración."
@@ -4295,8 +4295,8 @@ msgstr "Snipdeck no pudo guardar este fragmento. No se cambió nada."
 msgid "Snipdeck couldn’t start"
 msgstr "Snipdeck no pudo iniciarse"
 
-msgid "Snipdeck couldn’t start.\n\n{}\n\nNothing was deleted. Close any program that may be using your Snipdeck folder, make sure the folder is not read-only, then start Snipdeck again. If you went back to an older version, install the newer one. Your backups are in the backups folder inside your Snipdeck folder."
-msgstr "Snipdeck no pudo iniciarse.\n\n{}\n\nNo se eliminó nada. Cierra cualquier programa que pueda estar usando tu carpeta de Snipdeck, comprueba que la carpeta no sea de solo lectura y vuelve a iniciar Snipdeck. Si volviste a una versión anterior, instala la más reciente. Tus copias de seguridad están en la carpeta backups dentro de tu carpeta de Snipdeck."
+msgid "Snipdeck couldn’t start.\n\n{}\n\nNothing was deleted. Close any program that may be using your data folder, make sure the folder is not read-only, then start Snipdeck again. If you went back to an older version, install the newer one. Your backups are in the backups folder inside your data folder."
+msgstr "Snipdeck no pudo iniciarse.\n\n{}\n\nNo se eliminó nada. Cierra cualquier programa que pueda estar usando tu carpeta de datos, comprueba que la carpeta no sea de solo lectura y vuelve a iniciar Snipdeck. Si volviste a una versión anterior, instala la más reciente. Tus copias de seguridad están en la carpeta backups dentro de tu carpeta de datos."
 
 msgid "Snipdeck couldn’t update your library for this version. Your library was left as it was. Start Snipdeck again. If this keeps happening, restore from a backup, or go back to the version you used before."
 msgstr "Snipdeck no pudo actualizar tu biblioteca a esta versión. Tu biblioteca quedó como estaba. Vuelve a iniciar Snipdeck. Si sigue ocurriendo, restaura una copia de seguridad o vuelve a la versión que usabas antes."
@@ -4358,8 +4358,8 @@ msgstr "Snipdeck guarda una copia de tu biblioteca una vez al día y conserva la
 msgid "Snipdeck waits in the tray so the shortcuts work after you sign in."
 msgstr "Snipdeck espera en la bandeja para que los atajos funcionen tras iniciar sesión."
 
-msgid "Snipdeck will move your library into a new folder inside your Snipdeck folder and start with an empty one. Nothing is deleted."
-msgstr "Snipdeck moverá tu biblioteca a una carpeta nueva dentro de tu carpeta de Snipdeck e iniciará con una vacía. No se borra nada."
+msgid "Snipdeck will move your library into a new folder inside your data folder and start with an empty one. Nothing is deleted."
+msgstr "Snipdeck moverá tu biblioteca a una carpeta nueva dentro de tu carpeta de datos e iniciará con una vacía. No se borra nada."
 
 msgid "Snipdeck: search items"
 msgstr "Snipdeck: buscar fragmentos"
@@ -5031,6 +5031,9 @@ msgstr "Cuentan los títulos, el texto y las etiquetas."
 msgid "To bring a backup back afterwards, use Settings > Backups and your data > Restore."
 msgstr "Para recuperar después una copia de seguridad, usa Configuración > Copias de seguridad y tus datos > Restaurar."
 
+msgid "To get your library back from a backup, choose Start a new library…, then use Settings > Backups and your data > Restore."
+msgstr "Para recuperar tu biblioteca desde una copia de seguridad, elige Iniciar una biblioteca nueva… y luego usa Configuración > Copias de seguridad y tus datos > Restaurar."
+
 msgid "To paste several items in order, open an item’s menu and choose Add to paste stack."
 msgstr "Para pegar varios fragmentos en orden, abre el menú de un fragmento y elige Añadir a la pila de pegado."
 
@@ -5538,14 +5541,14 @@ msgstr "La carpeta de datos de Snipdeck está dentro de una carpeta que sincroni
 msgid "Your Snipdeck data folder is on a network drive. A share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups there instead."
 msgstr "La carpeta de datos de Snipdeck está en una unidad de red. Un recurso compartido puede copiar la biblioteca a medias o abrirla en dos equipos a la vez, lo que puede dañarla. Mantén la biblioteca en un disco local y guarda ahí las copias de seguridad."
 
-msgid "Your Snipdeck folder"
-msgstr "Tu carpeta de Snipdeck"
-
 msgid "Your Windows Hello PIN, face or fingerprint changed. Unlock with your password once to set Windows Hello up again."
 msgstr "Tu PIN, rostro o huella de Windows Hello ha cambiado. Desbloquea una vez con tu contraseña para volver a configurar Windows Hello."
 
 msgid "Your current library is set aside, not deleted. Items added after this backup are recovered where they can be read."
 msgstr "Tu biblioteca actual se aparta, no se borra. Los fragmentos añadidos después de esta copia se recuperan donde se pueden leer."
+
+msgid "Your data folder"
+msgstr "Tu carpeta de datos"
 
 msgid "Your first item"
 msgstr "Tu primer fragmento"

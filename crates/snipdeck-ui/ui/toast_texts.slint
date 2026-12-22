@@ -292,7 +292,7 @@ export global ToastTexts {
     // The message box shown when Snipdeck cannot start (no window exists yet); `details` is the
     // reason, with the data folder in it.
     pure public function startup-failed(details: string) -> string {
-        return @tr("Snipdeck couldn’t start.\n\n{}\n\nNothing was deleted. Close any program that may be using your Snipdeck folder, make sure the folder is not read-only, then start Snipdeck again. If you went back to an older version, install the newer one. Your backups are in the backups folder inside your Snipdeck folder.", details);
+        return @tr("Snipdeck couldn’t start.\n\n{}\n\nNothing was deleted. Close any program that may be using your data folder, make sure the folder is not read-only, then start Snipdeck again. If you went back to an older version, install the newer one. Your backups are in the backups folder inside your data folder.", details);
     }
     // The start-up failure window, when the library cannot be opened: one plain sentence per cause.
     // The causes are `open_failure::OpenCause` in the app: 1 in use, 2 newer version, 3 update
@@ -314,7 +314,7 @@ export global ToastTexts {
             return @tr("Snipdeck isn’t allowed to write to its folder, so it can’t open your library. Check that the folder isn’t read-only and that your account may change it, then start Snipdeck again.");
         }
         if (cause == 6) {
-            return @tr("A rebuild of your library was interrupted, and Snipdeck couldn’t undo it on its own. Nothing was deleted. Your library is in a folder whose name starts with “snipdeck.damaged” inside your Snipdeck folder. The details below say which files to put back.");
+            return @tr("A rebuild of your library was interrupted, and Snipdeck couldn’t undo it on its own. Nothing was deleted. Your library is in a folder whose name starts with “snipdeck.damaged” inside your data folder. The details below say which files to put back.");
         }
         return @tr("Snipdeck couldn’t read your library. Start Snipdeck again. If this keeps happening, restart your computer, then restore from a backup.");
     }
@@ -492,7 +492,7 @@ export global ToastTexts {
             return @tr("Couldn’t make a backup: the disk is full. Free up some space, then use Back up now in Settings.");
         }
         if (cause == 2) {
-            return @tr("Couldn’t make a backup: the backup file is in use or can’t be written. Close other programs using your Snipdeck folder, then use Back up now in Settings.");
+            return @tr("Couldn’t make a backup: the backup file is in use or can’t be written. Close other programs using your data folder, then use Back up now in Settings.");
         }
         if (cause == 8) {
             return @tr("Couldn’t make a backup: Snipdeck isn’t allowed to write there. Check that the folder isn’t read-only and that your account may change it, then use Back up now in Settings.");
@@ -511,7 +511,7 @@ export global ToastTexts {
             return @tr("Couldn’t make today’s backup: the disk is full. Free up some space, then use Back up now in Settings.");
         }
         if (cause == 2) {
-            return @tr("Couldn’t make today’s backup: the backup file is in use or can’t be written. Close other programs using your Snipdeck folder, then use Back up now in Settings.");
+            return @tr("Couldn’t make today’s backup: the backup file is in use or can’t be written. Close other programs using your data folder, then use Back up now in Settings.");
         }
         if (cause == 8) {
             return @tr("Couldn’t make today’s backup: Snipdeck isn’t allowed to write there. Check that the folder isn’t read-only and that your account may change it, then use Back up now in Settings.");

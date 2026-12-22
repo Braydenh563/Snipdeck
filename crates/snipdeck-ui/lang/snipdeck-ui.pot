@@ -155,7 +155,7 @@ msgid "A placeholder like {} asks for a value each time the item is used."
 msgstr ""
 
 #: ui/toast_texts.slint:317
-msgid "A rebuild of your library was interrupted, and Snipdeck couldn’t undo it on its own. Nothing was deleted. Your library is in a folder whose name starts with “snipdeck.damaged” inside your Snipdeck folder. The details below say which files to put back."
+msgid "A rebuild of your library was interrupted, and Snipdeck couldn’t undo it on its own. Nothing was deleted. Your library is in a folder whose name starts with “snipdeck.damaged” inside your data folder. The details below say which files to put back."
 msgstr ""
 
 #: ui/onboarding.slint:211
@@ -584,7 +584,7 @@ msgstr ""
 msgid "At the text cursor"
 msgstr ""
 
-#: ui/onboarding.slint:554 ui/panel.slint:3383 ui/startup_failure.slint:245
+#: ui/onboarding.slint:554 ui/panel.slint:3383 ui/startup_failure.slint:257
 msgid "Back"
 msgstr ""
 
@@ -1387,7 +1387,7 @@ msgid "Couldn’t make a backup: an attachment, or your attachments together, ar
 msgstr ""
 
 #: ui/toast_texts.slint:495
-msgid "Couldn’t make a backup: the backup file is in use or can’t be written. Close other programs using your Snipdeck folder, then use Back up now in Settings."
+msgid "Couldn’t make a backup: the backup file is in use or can’t be written. Close other programs using your data folder, then use Back up now in Settings."
 msgstr ""
 
 #: ui/toast_texts.slint:492
@@ -1431,7 +1431,7 @@ msgid "Couldn’t make today’s backup: an attachment, or your attachments toge
 msgstr ""
 
 #: ui/toast_texts.slint:514
-msgid "Couldn’t make today’s backup: the backup file is in use or can’t be written. Close other programs using your Snipdeck folder, then use Back up now in Settings."
+msgid "Couldn’t make today’s backup: the backup file is in use or can’t be written. Close other programs using your data folder, then use Back up now in Settings."
 msgstr ""
 
 #: ui/toast_texts.slint:511
@@ -1450,7 +1450,7 @@ msgstr ""
 msgid "Couldn’t open the folder"
 msgstr ""
 
-#: ui/startup_failure.slint:186
+#: ui/startup_failure.slint:198
 msgid "Couldn’t open the folder. Open it yourself in your file manager."
 msgstr ""
 
@@ -1796,7 +1796,7 @@ msgstr ""
 msgid "Detail pane"
 msgstr ""
 
-#: ui/components/detail-pane.slint:92 ui/components/detail-pane.slint:135 ui/startup_failure.slint:198 ui/startup_failure.slint:207
+#: ui/components/detail-pane.slint:92 ui/components/detail-pane.slint:135 ui/startup_failure.slint:210 ui/startup_failure.slint:219
 msgid "Details"
 msgstr ""
 
@@ -3968,7 +3968,7 @@ msgstr ""
 msgid "Open backups folder"
 msgstr ""
 
-#: ui/help.slint:132 ui/help.slint:282 ui/settings.slint:2127 ui/startup_failure.slint:245
+#: ui/help.slint:132 ui/help.slint:282 ui/settings.slint:2127 ui/startup_failure.slint:257
 msgid "Open data folder"
 msgstr ""
 
@@ -4682,7 +4682,7 @@ msgstr ""
 msgid "Quick-use numbers"
 msgstr ""
 
-#: ui/menu_texts.slint:207 ui/startup_failure.slint:256 ui/tray_texts.slint:18
+#: ui/menu_texts.slint:207 ui/startup_failure.slint:268 ui/tray_texts.slint:18
 msgid "Quit"
 msgstr ""
 
@@ -5416,7 +5416,7 @@ msgstr ""
 msgid "Set a Paste next shortcut…"
 msgstr ""
 
-#: ui/startup_failure.slint:256
+#: ui/startup_failure.slint:268
 msgid "Set library aside and start"
 msgstr ""
 
@@ -5700,12 +5700,12 @@ msgstr ""
 msgid "Snipdeck couldn’t save this item. Nothing was changed."
 msgstr ""
 
-#: ui/startup_failure.slint:54 ui/startup_failure.slint:137
+#: ui/startup_failure.slint:54 ui/startup_failure.slint:141
 msgid "Snipdeck couldn’t start"
 msgstr ""
 
 #: ui/toast_texts.slint:295
-msgid "Snipdeck couldn’t start.\n\n{}\n\nNothing was deleted. Close any program that may be using your Snipdeck folder, make sure the folder is not read-only, then start Snipdeck again. If you went back to an older version, install the newer one. Your backups are in the backups folder inside your Snipdeck folder."
+msgid "Snipdeck couldn’t start.\n\n{}\n\nNothing was deleted. Close any program that may be using your data folder, make sure the folder is not read-only, then start Snipdeck again. If you went back to an older version, install the newer one. Your backups are in the backups folder inside your data folder."
 msgstr ""
 
 #: ui/toast_texts.slint:308
@@ -5789,7 +5789,7 @@ msgid "Snipdeck waits in the tray so the shortcuts work after you sign in."
 msgstr ""
 
 #: ui/startup_failure.slint:101
-msgid "Snipdeck will move your library into a new folder inside your Snipdeck folder and start with an empty one. Nothing is deleted."
+msgid "Snipdeck will move your library into a new folder inside your data folder and start with an empty one. Nothing is deleted."
 msgstr ""
 
 #: ui/picker.slint:87
@@ -5852,7 +5852,7 @@ msgstr ""
 msgid "Star"
 msgstr ""
 
-#: ui/startup_failure.slint:238
+#: ui/startup_failure.slint:250
 msgid "Start a new library…"
 msgstr ""
 
@@ -6678,6 +6678,10 @@ msgstr ""
 msgid "To bring a backup back afterwards, use Settings > Backups and your data > Restore."
 msgstr ""
 
+#: ui/startup_failure.slint:107
+msgid "To get your library back from a backup, choose Start a new library…, then use Settings > Backups and your data > Restore."
+msgstr ""
+
 #: ui/hint_texts.slint:9
 msgid "To paste several items in order, open an item’s menu and choose Add to paste stack."
 msgstr ""
@@ -6994,7 +6998,7 @@ msgstr ""
 msgid "Up or Down"
 msgstr ""
 
-#: ui/startup_failure.slint:275 ui/startup_failure.slint:291
+#: ui/startup_failure.slint:287 ui/startup_failure.slint:303
 msgid "Updating your library…"
 msgstr ""
 
@@ -7354,16 +7358,16 @@ msgstr ""
 msgid "Your Snipdeck data folder is on a network drive. A share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups there instead."
 msgstr ""
 
-#: ui/startup_failure.slint:171 ui/startup_failure.slint:180
-msgid "Your Snipdeck folder"
-msgstr ""
-
 #: ui/master_password.slint:125
 msgid "Your Windows Hello PIN, face or fingerprint changed. Unlock with your password once to set Windows Hello up again."
 msgstr ""
 
 #: ui/help.slint:554
 msgid "Your current library is set aside, not deleted. Items added after this backup are recovered where they can be read."
+msgstr ""
+
+#: ui/startup_failure.slint:183 ui/startup_failure.slint:192
+msgid "Your data folder"
 msgstr ""
 
 #: ui/onboarding.slint:361 ui/onboarding.slint:525

@@ -213,6 +213,17 @@ impl Error {
             _ => Trouble::Other,
         }
     }
+
+    /// SQLite could not open a file. It does not say why: on Windows a file that another program
+    /// holds gives this too.
+    #[must_use]
+    pub fn is_cannot_open(&self) -> bool {
+        matches!(
+            self,
+            Self::Sqlite(e) | Self::Migration { source: Some(e), .. }
+                if e.sqlite_error_code() == Some(rusqlite::ErrorCode::CannotOpen)
+        )
+    }
 }
 
 #[cfg(test)]

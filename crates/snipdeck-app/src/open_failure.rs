@@ -91,6 +91,27 @@ impl OpenCause {
         }
     }
 
+    /// [`Self::of`], with a look at the library file when SQLite only says that it cannot open it.
+    /// On Windows that is also what a file held by another program gives, and the system's own
+    /// error says which; anything else is not blamed on another program.
+    #[must_use]
+    pub fn at(error: &Error, folder: &Path) -> Self {
+        if !error.is_cannot_open() {
+            return Self::of(error);
+        }
+        let probe = std::fs::File::open(folder.join("snipdeck.db")).map(drop);
+        Self::of_probe(probe.err().as_ref())
+    }
+
+    /// What opening the library file says about why SQLite could not.
+    fn of_probe(refused: Option<&std::io::Error>) -> Self {
+        match refused.map(Trouble::of_io) {
+            Some(Trouble::InUse) => Self::InUse,
+            Some(Trouble::NotAllowed) => Self::NotAllowed,
+            _ => Self::Other,
+        }
+    }
+
     /// The number `ToastTexts.open-failed` knows this cause by.
     #[must_use]
     pub const fn code(self) -> i32 {
@@ -128,7 +149,7 @@ impl OpenCause {
 /// Puts the failure into the window: the sentence for its cause, the data folder, the store's
 /// report as the details, and whether a restore is offered (and has a backup to bring back).
 pub fn fill(window: &StartupFailureWindow, error: &Error, folder: &Path, has_backup: bool) {
-    let cause = OpenCause::of(error);
+    let cause = OpenCause::at(error, folder);
     window.set_message(crate::wording::open_failure_text(window, cause).into());
     window.set_folder(folder.display().to_string().into());
     window.set_details(error.to_string().into());
@@ -305,4 +326,20 @@ pub fn ask(
     let _ = window.hide();
     ran.ok()?;
     Some(choice.get())
+}
+
+#[cfg(test)]
+mod tests {
+    use std::io::{Error, ErrorKind};
+
+    use super::OpenCause;
+
+    #[test]
+    fn a_held_or_forbidden_file_is_named_and_anything_else_is_not() {
+        let of = |kind| OpenCause::of_probe(Some(&Error::from(kind)));
+        assert_eq!(of(ErrorKind::ResourceBusy), OpenCause::InUse);
+        assert_eq!(of(ErrorKind::PermissionDenied), OpenCause::NotAllowed);
+        assert_eq!(of(ErrorKind::NotFound), OpenCause::Other);
+        assert_eq!(OpenCause::of_probe(None), OpenCause::Other);
+    }
 }

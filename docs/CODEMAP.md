@@ -4407,16 +4407,20 @@ OpenAction | crates/snipdeck-app/src/open_failure.rs:44
 Choice | crates/snipdeck-app/src/open_failure.rs:55
 impl OpenCause | crates/snipdeck-app/src/open_failure.rs:62
 of | crates/snipdeck-app/src/open_failure.rs:78
-code | crates/snipdeck-app/src/open_failure.rs:96
-actions | crates/snipdeck-app/src/open_failure.rs:112
-fill | crates/snipdeck-app/src/open_failure.rs:130
-wire | crates/snipdeck-app/src/open_failure.rs:144
-GaveUp | crates/snipdeck-app/src/open_failure.rs:171
-reopen_or_quit | crates/snipdeck-app/src/open_failure.rs:186
-catching | crates/snipdeck-app/src/open_failure.rs:219
-watch | crates/snipdeck-app/src/open_failure.rs:231
-quit_if_asking | crates/snipdeck-app/src/open_failure.rs:237
-ask | crates/snipdeck-app/src/open_failure.rs:252
+at | crates/snipdeck-app/src/open_failure.rs:98
+of_probe | crates/snipdeck-app/src/open_failure.rs:107
+code | crates/snipdeck-app/src/open_failure.rs:117
+actions | crates/snipdeck-app/src/open_failure.rs:133
+fill | crates/snipdeck-app/src/open_failure.rs:151
+wire | crates/snipdeck-app/src/open_failure.rs:165
+GaveUp | crates/snipdeck-app/src/open_failure.rs:192
+reopen_or_quit | crates/snipdeck-app/src/open_failure.rs:207
+catching | crates/snipdeck-app/src/open_failure.rs:240
+watch | crates/snipdeck-app/src/open_failure.rs:252
+quit_if_asking | crates/snipdeck-app/src/open_failure.rs:258
+ask | crates/snipdeck-app/src/open_failure.rs:273
+tests | crates/snipdeck-app/src/open_failure.rs:332
+a_held_or_forbidden_file_is_named_and_anything_else_is_not | crates/snipdeck-app/src/open_failure.rs:338
 
 ### crates/snipdeck-app/src/ownership.rs
 
@@ -11475,9 +11479,10 @@ of_io | crates/snipdeck-store/src/error.rs:171
 of_sqlite | crates/snipdeck-store/src/error.rs:188
 impl Error | crates/snipdeck-store/src/error.rs:201
 trouble | crates/snipdeck-store/src/error.rs:205
-tests | crates/snipdeck-store/src/error.rs:219
-a_full_disk_and_a_file_in_use_are_told_apart | crates/snipdeck-store/src/error.rs:225
-sqlite_codes_map_to_the_same_troubles | crates/snipdeck-store/src/error.rs:245
+is_cannot_open | crates/snipdeck-store/src/error.rs:220
+tests | crates/snipdeck-store/src/error.rs:230
+a_full_disk_and_a_file_in_use_are_told_apart | crates/snipdeck-store/src/error.rs:236
+sqlite_codes_map_to_the_same_troubles | crates/snipdeck-store/src/error.rs:256
 
 ### crates/snipdeck-store/src/fts.rs
 
@@ -13198,6 +13203,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/src/moment_format.rs` (inline) | 14 |
 | `crates/snipdeck-app/src/native_window.rs` (inline) | 7 |
 | `crates/snipdeck-app/src/notices.rs` (inline) | 2 |
+| `crates/snipdeck-app/src/open_failure.rs` (inline) | 1 |
 | `crates/snipdeck-app/src/ownership.rs` (inline) | 8 |
 | `crates/snipdeck-app/src/palette.rs` (inline) | 15 |
 | `crates/snipdeck-app/src/panel.rs` (inline) | 31 |
@@ -13266,7 +13272,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/tests/master_password/backup_key.rs` | 31 |
 | `crates/snipdeck-app/tests/menu_form_texts.rs` | 3 |
 | `crates/snipdeck-app/tests/name_texts.rs` | 4 |
-| `crates/snipdeck-app/tests/open_failure.rs` | 10 |
+| `crates/snipdeck-app/tests/open_failure.rs` | 11 |
 | `crates/snipdeck-app/tests/panel_window.rs` | 122 |
 | `crates/snipdeck-app/tests/perf_apply.rs` | 1 |
 | `crates/snipdeck-app/tests/picker_window.rs` | 24 |
@@ -13535,7 +13541,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-ui/tests/stack_bar.rs` | 11 |
 | `crates/snipdeck-ui/tests/stand_in_title_logic.rs` | 1 |
 | `crates/snipdeck-ui/tests/startup_failure.rs` | 13 |
-| `crates/snipdeck-ui/tests/startup_failure_logic.rs` | 11 |
+| `crates/snipdeck-ui/tests/startup_failure_logic.rs` | 12 |
 | `crates/snipdeck-ui/tests/suggest_hint.rs` | 6 |
 | `crates/snipdeck-ui/tests/support/editor_fixture.rs` | 0 |
 | `crates/snipdeck-ui/tests/support/fill_fixture.rs` | 0 |

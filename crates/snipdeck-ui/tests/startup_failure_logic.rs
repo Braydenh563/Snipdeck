@@ -183,7 +183,7 @@ fn tab_reaches_every_button_and_open_folder_keeps_the_window() {
                 "Open data folder",
                 "Quit",
                 "Start a new library…",
-                "Your Snipdeck folder"
+                "Your data folder"
             ]
         );
         while focus_name(&ui) != button("Open data folder") {
@@ -353,5 +353,35 @@ fn a_screen_reader_is_given_what_happened_and_what_is_asked() {
             said(&ui)
         );
         assert!(said(&ui).contains("Nothing is deleted"), "{}", said(&ui));
+    });
+}
+
+/// The first view says how to get the library back, when a backup can do that.
+#[test]
+fn the_first_view_says_how_to_get_the_library_back() {
+    on_ui_thread(|| {
+        const HOW: &str = "To get your library back from a backup, choose Start a new library…";
+        let (ui, _) = open(true, 1.0);
+        let shown = |ui: &StartupFailureWindow| {
+            ElementQuery::from_root(ui)
+                .match_predicate(|e| {
+                    e.accessible_label()
+                        .is_some_and(|label| label.starts_with(HOW))
+                })
+                .find_first()
+                .is_some()
+        };
+        let spoken = |ui: &StartupFailureWindow| {
+            ElementHandle::find_by_accessible_label(ui, "Snipdeck couldn’t start")
+                .find(|e| e.accessible_role() == Some(AccessibleRole::Groupbox))
+                .and_then(|e| e.accessible_description())
+                .is_some_and(|text| text.contains(HOW))
+        };
+        assert!(shown(&ui) && spoken(&ui));
+        ui.set_has_backup(false);
+        assert!(!shown(&ui) && !spoken(&ui));
+        ui.set_has_backup(true);
+        ui.set_can_restore(false);
+        assert!(!shown(&ui) && !spoken(&ui));
     });
 }

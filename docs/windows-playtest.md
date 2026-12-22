@@ -179,7 +179,7 @@ Anything that differs from "Expect" is a real finding. Steps 52 to 55 use test l
 - Make `C:\SnipD`: run `snipdeck.exe --data-dir C:\SnipD`, then quit it from its tray icon.
 - Open PowerShell and run `$f = [IO.File]::Open('C:\SnipD\snipdeck.db','Open','ReadWrite','None')`. Leave the window open. This holds the library file the way another program would.
 - In Command Prompt run `snipdeck.exe --data-dir C:\SnipD`.
-- Expect: a window headed "Snipdeck couldn’t open your library" with a sentence that another program is using the library. It shows "Your Snipdeck folder" with `C:\SnipD`, and a "Details" line.
+- Expect: a window headed "Snipdeck couldn’t open your library" with a sentence that another program is using the library. It shows "Your data folder" with `C:\SnipD`, and a "Details" line.
 - Expect: the buttons are **Open data folder** and **Quit**. There is no "Start a new library…" button (it only shows for a failed update or a failed read).
 - Press **Open data folder**. Expect: Explorer opens `C:\SnipD`, and the window stays.
 - Press **Quit**. Expect: Snipdeck exits and no tray icon remains. Run it again and press Esc in the window. Expect: the same.
