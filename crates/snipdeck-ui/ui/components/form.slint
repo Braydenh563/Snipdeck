@@ -828,7 +828,8 @@ export component NumberStepper inherits Rectangle {
     // cannot be undone (the backups to keep), where one key must not jump to the end of the range.
     in property <bool> single-steps: false;
     // Typed digits wait until the number is finished (Enter, or focus leaves the field; Esc drops them), for a number
-    // that deletes something as soon as it is lowered: the "1" on the way to "10" must not count.
+    // that deletes something when it is lowered: the "1" on the way to "10" must not count, and a number under the
+    // minimum is refused rather than raised to it.
     in property <bool> apply-when-finished: false;
     out property <bool> has-focus: scope.has-focus;
     callback stepped(value: int);
@@ -838,6 +839,8 @@ export component NumberStepper inherits Rectangle {
     property <string> notice;
     // The number the field shows: the typed one while it waits.
     property <int> shown: root.apply-when-finished && root.typed >= 0 ? root.typed : root.value;
+    // What a step counts from: the number on show, unless that is not yet one the field takes.
+    property <int> base: root.shown >= root.min ? root.shown : root.value;
 
     // What was typed but is outside the limits becomes the nearest limit, and the field says so.
     function finish-typing() {
@@ -847,7 +850,9 @@ export component NumberStepper inherits Rectangle {
             } else if (root.typed < root.min) {
                 root.notice = @tr("Lowest: {}", root.min);
             }
-            root.set(root.typed);
+            if (!root.apply-when-finished || root.typed >= root.min) {
+                root.set(root.typed);
+            }
             root.typed = -1;
         }
     }
@@ -864,7 +869,7 @@ export component NumberStepper inherits Rectangle {
     // A step from the number on show, which ends any typing that was waiting.
     function step-by(by: int) {
         if (root.apply-when-finished) {
-            let from = root.shown;
+            let from = root.base;
             root.typed = -1;
             root.notice = "";
             root.set(from + by);
@@ -896,7 +901,13 @@ export component NumberStepper inherits Rectangle {
     // A reader or voice control that sets the number itself.
     accessible-action-set-value(text) => {
         if (text.is-float()) {
-            root.jump(Math.round(text.to-float()));
+            let to = Math.round(text.to-float());
+            if (root.apply-when-finished && to < root.min) {
+                root.typed = -1;
+                root.notice = @tr("Lowest: {}", root.min);
+            } else {
+                root.jump(to);
+            }
         }
     }
 
@@ -918,7 +929,7 @@ export component NumberStepper inherits Rectangle {
         StepButton {
             icon: Icons.minus;
             label: root.decrease-label;
-            enabled: root.enabled && root.shown > root.min;
+            enabled: root.enabled && root.base > root.min;
             clicked => { scope.focus(); root.step-by(-root.step); }
         }
         Text {
@@ -934,7 +945,7 @@ export component NumberStepper inherits Rectangle {
         StepButton {
             icon: Icons.plus;
             label: root.increase-label;
-            enabled: root.enabled && root.shown < root.max;
+            enabled: root.enabled && root.base < root.max;
             clicked => { scope.focus(); root.step-by(root.step); }
         }
     }

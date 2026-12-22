@@ -2947,6 +2947,7 @@ where
                 // A test that was still waiting for its press ends with the page.
                 core.act(Controller::stop_hotkey_test);
                 if let Some(window) = weak.upgrade() {
+                    window.invoke_finish_typing();
                     window.invoke_reset_asks();
                     crate::closed_window::hide(&window);
                 }
@@ -2959,6 +2960,7 @@ where
             window.window().on_close_requested(move || {
                 core.act(Controller::stop_hotkey_test);
                 if let Some(window) = weak.upgrade() {
+                    window.invoke_finish_typing();
                     window.invoke_reset_asks();
                     crate::closed_window::hide(&window);
                 }
@@ -3399,12 +3401,18 @@ impl SettingsUi {
                     let owned = Rc::downgrade(&controller);
                     crate::ownership::register_closer(crate::ownership::Win::Settings, move || {
                         // Closed with its owner: a test still waiting for its press ends too.
+                        let mut free = false;
                         if let Some(ctl) = owned.upgrade()
                             && let Ok(mut ctl) = ctl.try_borrow_mut()
                         {
                             ctl.stop_hotkey_test();
+                            free = true;
                         }
                         if let Some(w) = weak.upgrade() {
+                            // Finishing a typed number calls the controller: only when it is free.
+                            if free {
+                                w.invoke_finish_typing();
+                            }
                             w.invoke_reset_asks();
                             crate::closed_window::hide(&w);
                         }

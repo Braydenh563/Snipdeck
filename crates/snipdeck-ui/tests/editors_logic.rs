@@ -217,6 +217,9 @@ fn settings() -> (SettingsPage, Log) {
     hook!(on_panel_hide_on_blur_toggled, |on| format!("blur:{on}"));
     hook!(on_panel_width_chosen, |w| format!("width:{w}"));
     hook!(on_backups_keep_chosen, |n| format!("keep:{n}"));
+    hook!(on_trash_days_chosen, |n| format!("trash:{n}"));
+    hook!(on_recent_max_entries_chosen, |n| format!("copies:{n}"));
+    hook!(on_recent_max_days_chosen, |n| format!("days:{n}"));
     hook!(on_paste_rule_added, |n| format!("app+:{n}"));
     hook!(on_paste_rule_removed, |i| format!("app-:{i}"));
     hook!(on_paste_rule_chosen, |i, c| format!("paste:{i}:{c}"));
@@ -304,7 +307,7 @@ ui_tests! {
         ui.set_content("".into());
         settle();
         chord(ui.window(), &[Key::Control], "\n");
-        assert!(take(&log).is_empty(), "no save without content");
+        assert_eq!(take(&log), [""; 0], "no save without content");
         assert_eq!(
             find(&ui, "Content", AccessibleRole::TextInput).accessible_description().as_deref(),
             Some("Add some text, or cancel.")
@@ -1445,7 +1448,7 @@ ui_tests! {
         ui.set_name_error("A list named Notes already exists.".into());
         settle();
         chord(ui.window(), &[Key::Control], "\n");
-        assert!(take(&log).is_empty(), "a refused name blocks the next save");
+        assert_eq!(take(&log), [""; 0], "a refused name blocks the next save");
         assert_eq!(
             find(&ui, "List name", AccessibleRole::TextInput).accessible_description().as_deref(),
             Some("A list named Notes already exists.")
@@ -1904,7 +1907,7 @@ ui_tests! {
         }
         press_key(&ui, Key::Delete);
         assert_eq!(ui.get_delete_index(), 0, "an empty board asks first, like the others");
-        assert!(take(&log).is_empty(), "nothing is deleted before the answer");
+        assert_eq!(take(&log), [""; 0], "nothing is deleted before the answer");
         find(&ui, "Delete board", AccessibleRole::Button).invoke_accessible_default_action();
         settle();
         assert_eq!(take(&log), ["delete:0"]);
@@ -1943,7 +1946,7 @@ ui_tests! {
         assert_eq!(start.accessible_checked(), Some(true));
         start.invoke_accessible_default_action();
         settle();
-        assert!(take(&log).is_empty(), "already the start board");
+        assert_eq!(take(&log), [""; 0], "already the start board");
         let other = find(&ui, "Make Personal the start board", AccessibleRole::Button);
         assert_eq!(other.accessible_checked(), Some(false));
         other.invoke_accessible_default_action();
@@ -2359,7 +2362,7 @@ ui_tests! {
         let (ui, log) = settings();
         find(&ui, "Open the Picker", AccessibleRole::Button).invoke_accessible_default_action();
         press_key(&ui, Key::Escape);
-        assert!(take(&log).is_empty(), "Esc only cancelled the recording");
+        assert_eq!(take(&log), [""; 0], "Esc only cancelled the recording");
         press_key(&ui, Key::Escape);
         assert_eq!(take(&log), ["close"]);
     }
@@ -2421,7 +2424,7 @@ ui_tests! {
         ui.set_panel_width(480);
         settle();
         spin.invoke_accessible_increment_action();
-        assert!(take(&log).is_empty(), "no step past the maximum");
+        assert_eq!(take(&log), [""; 0], "no step past the maximum");
         assert_eq!(find(&ui, "Make the Panel wider", AccessibleRole::Button).accessible_enabled(), Some(false));
         ui.set_panel_width(284);
         settle();
@@ -2477,7 +2480,7 @@ ui_tests! {
         ui.set_backups_keep(1);
         settle();
         spin.invoke_accessible_decrement_action();
-        assert!(take(&log).is_empty(), "no step below one");
+        assert_eq!(take(&log), [""; 0], "no step below one");
         // The sentence above says the number in force.
         ui.set_backups_keep(12);
         settle();
@@ -2496,7 +2499,7 @@ ui_tests! {
             settle();
         }
         // Lowering the number deletes backups, so nothing is applied until it is finished.
-        assert!(take(&log).is_empty(), "a number still being typed is not applied");
+        assert_eq!(take(&log), [""; 0], "a number still being typed is not applied");
         let spin = find(&ui, "Daily backups to keep", AccessibleRole::Spinbox);
         assert_eq!(spin.accessible_description().as_deref(), Some("Highest: 60"));
         press(ui.window(), "\n");
@@ -2516,10 +2519,10 @@ ui_tests! {
         assert_eq!(take(&log), ["keep:8"]);
 
         typed("1");
-        assert!(take(&log).is_empty(), "the first digit of 10 is not the number");
+        assert_eq!(take(&log), [""; 0], "the first digit of 10 is not the number");
         assert_eq!(spin().accessible_value().as_deref(), Some("1"), "what is typed shows");
         typed("0");
-        assert!(take(&log).is_empty());
+        assert_eq!(take(&log), [""; 0]);
         assert_eq!(spin().accessible_value().as_deref(), Some("10"));
         typed("\n");
         assert_eq!(take(&log), ["keep:10"]);
@@ -2529,7 +2532,7 @@ ui_tests! {
         // Esc drops what was typed, and does not close Settings.
         typed("3");
         press_key(&ui, Key::Escape);
-        assert!(take(&log).is_empty(), "nothing applied, nothing closed");
+        assert_eq!(take(&log), [""; 0], "nothing applied, nothing closed");
         assert_eq!(spin().accessible_value().as_deref(), Some("10"));
 
         // Backspace takes a digit back.
@@ -2546,7 +2549,7 @@ ui_tests! {
         ui.window()
             .dispatch_event(WindowEvent::WindowActiveChanged(true));
         settle();
-        assert!(take(&log).is_empty(), "switching windows applies nothing");
+        assert_eq!(take(&log), [""; 0], "switching windows applies nothing");
 
         // Leaving the field is.
         press_key(&ui, Key::Tab);
@@ -2575,7 +2578,63 @@ ui_tests! {
         find(&ui, "Keep more backups", AccessibleRole::Button).invoke_accessible_default_action();
         assert_eq!(take(&log), ["keep:31"]);
         press_key(&ui, Key::Tab);
-        assert!(take(&log).is_empty(), "the typed number was used up by the step");
+        assert_eq!(take(&log), [""; 0], "the typed number was used up by the step");
+    }
+
+    fn a_number_of_backups_under_the_minimum_is_refused_not_raised_to_it() {
+        let (ui, log) = settings();
+        let spin = || find(&ui, "Daily backups to keep", AccessibleRole::Spinbox);
+        find(&ui, "Keep more backups", AccessibleRole::Button).invoke_accessible_default_action();
+        assert_eq!(take(&log), ["keep:8"]);
+        ui.set_backups_keep(8);
+        settle();
+        press(ui.window(), "0");
+        press_key(&ui, Key::Return);
+        assert_eq!(take(&log), [""; 0], "0 is not 1: 1 would delete every daily copy but one");
+        assert_eq!(spin().accessible_value().as_deref(), Some("8"));
+        assert_eq!(spin().accessible_description().as_deref(), Some("Lowest: 1"));
+        // A step from a number that is not one counts from the number in force.
+        press(ui.window(), "0");
+        press_key(&ui, Key::UpArrow);
+        assert_eq!(take(&log), ["keep:9"]);
+        // A screen reader setting the number itself is held to the same rule.
+        spin().set_accessible_value("0");
+        settle();
+        assert_eq!(take(&log), [""; 0]);
+        assert_eq!(spin().accessible_description().as_deref(), Some("Lowest: 1"));
+        spin().set_accessible_value("12");
+        settle();
+        assert_eq!(take(&log), ["keep:12"]);
+    }
+
+    fn a_click_elsewhere_finishes_a_typed_number_of_backups() {
+        let (ui, log) = settings();
+        find(&ui, "Keep more backups", AccessibleRole::Button).invoke_accessible_default_action();
+        assert_eq!(take(&log), ["keep:8"]);
+        press(ui.window(), "1");
+        press(ui.window(), "2");
+        settle();
+        click(&find(&ui, "Search settings", AccessibleRole::TextInput));
+        assert_eq!(take(&log), ["keep:12"]);
+    }
+
+    fn the_trash_days_and_the_recent_limits_wait_for_the_whole_number_too() {
+        let (ui, log) = settings();
+        for (more, digits, said) in [
+            ("Keep deleted items for more days", "45", "trash:45"),
+            ("Keep more copies", "150", "copies:150"),
+            ("Keep copies for more days", "14", "days:14"),
+        ] {
+            find(&ui, more, AccessibleRole::Button).invoke_accessible_default_action();
+            take(&log);
+            for digit in digits.chars() {
+                press(ui.window(), &digit.to_string());
+                settle();
+            }
+            assert_eq!(take(&log), [""; 0], "{said}: nothing before the number is finished");
+            press_key(&ui, Key::Return);
+            assert_eq!(take(&log), [said]);
+        }
     }
 
     fn home_and_page_keys_do_not_change_the_daily_backups_to_keep() {
@@ -2587,7 +2646,7 @@ ui_tests! {
         assert_eq!(take(&log), ["keep:31"]);
         for key in [Key::Home, Key::PageDown, Key::End, Key::PageUp] {
             press_key(&ui, key);
-            assert!(take(&log).is_empty(), "this key leaves the number alone");
+            assert_eq!(take(&log), [""; 0], "this key leaves the number alone");
         }
         press_key(&ui, Key::DownArrow);
         assert_eq!(take(&log), ["keep:29"], "the arrow keys still step by one from the value the host holds");
@@ -2605,7 +2664,7 @@ ui_tests! {
         // 3, 5 are under the 284 minimum and wait; the third digit makes 350.
         typed("3");
         typed("5");
-        assert!(take(&log).is_empty(), "a number below the minimum is not applied yet");
+        assert_eq!(take(&log), [""; 0], "a number below the minimum is not applied yet");
         typed("0");
         assert_eq!(take(&log), ["width:350"]);
         // Past the maximum the number becomes the maximum (not the last digit), and the field says so.
@@ -2982,7 +3041,7 @@ ui_tests! {
         find(&ui, "Erase library\u{2026}", AccessibleRole::Button).invoke_accessible_default_action();
         settle();
         assert!(ui.get_erase_open());
-        assert!(take(&log).is_empty(), "opening the question erases nothing");
+        assert_eq!(take(&log), [""; 0], "opening the question erases nothing");
         let erase = find(&ui, "Erase everything", AccessibleRole::Button);
         assert_eq!(erase.accessible_enabled(), Some(false));
         find(&ui, "Type DELETE to confirm", AccessibleRole::TextInput).set_accessible_value("DELET");
