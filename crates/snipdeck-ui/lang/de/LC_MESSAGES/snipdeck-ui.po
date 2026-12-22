@@ -5043,6 +5043,9 @@ msgstr "Dies ist dein einziges Board. Füge ein weiteres hinzu, bevor du es lös
 msgid "This item is still open."
 msgstr "Dieser Textbaustein ist noch geöffnet."
 
+msgid "This item stays sensitive. The switch works only for text, code, link and template items."
+msgstr "Dieser Textbaustein bleibt vertraulich. Der Schalter gilt nur für Text-, Code-, Link- und Vorlagen-Textbausteine."
+
 msgid "This item was deleted, so nothing was saved."
 msgstr "Dieser Textbaustein wurde gelöscht, daher wurde nichts gespeichert."
 

@@ -3669,10 +3669,11 @@ an_image_or_file_has_no_text_card_fields | crates/snipdeck-app/src/item_preview.
 secret_tests | crates/snipdeck-app/src/item_preview.rs:348
 sensitive | crates/snipdeck-app/src/item_preview.rs:352
 assert_no_secret | crates/snipdeck-app/src/item_preview.rs:375
-an_untitled_sensitive_text_has_no_title_from_its_secret | crates/snipdeck-app/src/item_preview.rs:381
-a_sensitive_template_shows_no_expansion | crates/snipdeck-app/src/item_preview.rs:389
-a_sensitive_link_shows_no_host | crates/snipdeck-app/src/item_preview.rs:396
-a_sensitive_template_that_does_not_parse_quotes_nothing | crates/snipdeck-app/src/item_preview.rs:403
+a_sensitive_picture_or_file_is_a_masked_card | crates/snipdeck-app/src/item_preview.rs:381
+an_untitled_sensitive_text_has_no_title_from_its_secret | crates/snipdeck-app/src/item_preview.rs:388
+a_sensitive_template_shows_no_expansion | crates/snipdeck-app/src/item_preview.rs:396
+a_sensitive_link_shows_no_host | crates/snipdeck-app/src/item_preview.rs:403
+a_sensitive_template_that_does_not_parse_quotes_nothing | crates/snipdeck-app/src/item_preview.rs:410
 
 ### crates/snipdeck-app/src/key_provider.rs
 
@@ -13809,7 +13810,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/src/hotkey_health.rs` (inline) | 3 |
 | `crates/snipdeck-app/src/index_cache.rs` (inline) | 14 |
 | `crates/snipdeck-app/src/item_editor.rs` (inline) | 36 |
-| `crates/snipdeck-app/src/item_preview.rs` (inline) | 15 |
+| `crates/snipdeck-app/src/item_preview.rs` (inline) | 16 |
 | `crates/snipdeck-app/src/key_provider.rs` (inline) | 2 |
 | `crates/snipdeck-app/src/language.rs` (inline) | 1 |
 | `crates/snipdeck-app/src/last_answers.rs` (inline) | 16 |
@@ -14112,7 +14113,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-ui/tests/colours_scroll_logic.rs` | 2 |
 | `crates/snipdeck-ui/tests/deck.rs` | 12 |
 | `crates/snipdeck-ui/tests/deck_logic.rs` | 1 |
-| `crates/snipdeck-ui/tests/editors.rs` | 41 |
+| `crates/snipdeck-ui/tests/editors.rs` | 42 |
 | `crates/snipdeck-ui/tests/editors_logic.rs` | 1 |
 | `crates/snipdeck-ui/tests/fill.rs` | 16 |
 | `crates/snipdeck-ui/tests/fill_logic.rs` | 1 |

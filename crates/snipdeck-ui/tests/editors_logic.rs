@@ -1091,6 +1091,11 @@ ui_tests! {
         ui.set_kind_index(4);
         settle();
         assert_eq!(toggle.accessible_enabled(), Some(false));
+        // One that is sensitive all the same (it came from an archive) stays so, and it says that.
+        assert_eq!(toggle.accessible_checked(), Some(true));
+        assert!(toggle.accessible_description().unwrap().starts_with("This item stays sensitive."));
+        ui.set_sensitive(false);
+        settle();
         assert!(toggle.accessible_description().unwrap().starts_with("Only text, code, link"));
     }
 

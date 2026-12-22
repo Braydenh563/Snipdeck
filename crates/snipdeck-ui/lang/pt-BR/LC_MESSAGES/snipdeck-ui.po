@@ -5043,6 +5043,9 @@ msgstr "Este é o seu único quadro. Adicione outro antes de excluí-lo."
 msgid "This item is still open."
 msgstr "Este trecho ainda está aberto."
 
+msgid "This item stays sensitive. The switch works only for text, code, link and template items."
+msgstr "Este trecho continua sensível. Esta opção só vale para trechos de texto, código, link e modelo."
+
 msgid "This item was deleted, so nothing was saved."
 msgstr "Este trecho foi excluído, então nada foi salvo."
 

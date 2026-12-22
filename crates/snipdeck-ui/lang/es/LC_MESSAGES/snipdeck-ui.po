@@ -5043,6 +5043,9 @@ msgstr "Este es tu único tablero. Añade otro antes de eliminarlo."
 msgid "This item is still open."
 msgstr "Este fragmento sigue abierto."
 
+msgid "This item stays sensitive. The switch works only for text, code, link and template items."
+msgstr "Este fragmento sigue siendo sensible. El interruptor solo funciona con fragmentos de texto, código, enlace y plantilla."
+
 msgid "This item was deleted, so nothing was saved."
 msgstr "Este fragmento se eliminó, así que no se guardó nada."
 
