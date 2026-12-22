@@ -725,10 +725,6 @@ impl BlobStore for Store {
     fn is_stored(&self, content: &Content) -> bool {
         self.blobs.has_content(content)
     }
-
-    fn is_missing(&self, content: &Content) -> Result<bool> {
-        self.blobs.is_missing(content)
-    }
 }
 
 impl BlobStore for Batch<'_> {
@@ -742,9 +738,5 @@ impl BlobStore for Batch<'_> {
 
     fn is_stored(&self, content: &Content) -> bool {
         self.guard.blobs.has_content(content)
-    }
-
-    fn is_missing(&self, content: &Content) -> Result<bool> {
-        self.guard.blobs.is_missing(content)
     }
 }

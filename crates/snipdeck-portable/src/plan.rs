@@ -392,14 +392,14 @@ fn content_parts(content: &Content) -> ([u8; 32], u64) {
 
 /// The content hash of every live item in `lib`, for skipping duplicates: `None` for an
 /// encrypted item while the library is locked. An item that is lost (damaged, or a file of it
-/// is not there) is left out, so a backup's copy of it comes back. A file that is there and
-/// cannot be read just now is an error: taking its item for lost would leave a second copy for
-/// good.
+/// is gone, cut short or holds other bytes) is left out, so a backup's copy of it comes back. A
+/// failure that may go away by itself (no access, a failed read) is an error: taking its item
+/// for lost would leave a second copy for good.
 ///
 /// Items stored in plain text are hashed from one pass over the tables
-/// ([`ItemRepo::plain_formats`]), and of their files only the existence is asked. Encrypted
-/// items are read one by one, as they need the data key, and so is every item when a bad row
-/// stops that pass.
+/// ([`ItemRepo::plain_formats`]), and their files are read one at a time, to see that they are
+/// whole. Encrypted items are read one by one, as they need the data key, and so is every item
+/// when a bad row stops that pass.
 pub(crate) fn existing_hashes<L: ItemRepo + BlobStore>(
     lib: &L,
 ) -> Result<HashMap<ItemId, Option<[u8; 32]>>> {
@@ -412,7 +412,7 @@ pub(crate) fn existing_hashes<L: ItemRepo + BlobStore>(
     };
     for (id, formats) in plain {
         seen.insert(id);
-        if !a_file_is_missing(lib, &formats)? {
+        if files_are_whole(lib, &formats)? {
             known.insert(id, Some(hash_formats(&formats)));
         }
     }
@@ -422,7 +422,8 @@ pub(crate) fn existing_hashes<L: ItemRepo + BlobStore>(
         }
         match lib.formats(item.id) {
             Ok(formats) => {
-                if !a_file_is_missing(lib, &formats)? {
+                // An encrypted item's files have been read to open it.
+                if item.sensitive || files_are_whole(lib, &formats)? {
                     known.insert(item.id, Some(hash_formats(&formats)));
                 }
             }
@@ -431,32 +432,37 @@ pub(crate) fn existing_hashes<L: ItemRepo + BlobStore>(
             Err(snipdeck_store::Error::EncryptionLocked) => {
                 known.insert(item.id, None);
             }
-            Err(snipdeck_store::Error::NotFound { .. }) => {}
-            Err(e) if e.of_unreadable_item() == Some(UnreadableWhy::Damaged) => {}
+            Err(e) if is_lost(&e) => {}
             Err(e) => return Err(e.into()),
         }
     }
     Ok(known)
 }
 
-fn a_file_is_missing<L: BlobStore>(lib: &L, formats: &Formats) -> snipdeck_store::Result<bool> {
+/// Whether `e` says that something stored is gone or damaged for good, as against a failure
+/// that may go away by itself.
+fn is_lost(e: &snipdeck_store::Error) -> bool {
+    use snipdeck_store::Error as E;
+    matches!(e, E::NotFound { .. } | E::BlobCorrupt { .. })
+        || e.of_unreadable_item() == Some(UnreadableWhy::Damaged)
+}
+
+/// Whether every file of `formats` can be read back as it was stored.
+fn files_are_whole<L: BlobStore>(lib: &L, formats: &Formats) -> snipdeck_store::Result<bool> {
     for format in formats {
-        match format {
-            Format::Text(c) | Format::Html(c) | Format::Rtf(c) | Format::Png(c) => {
-                if lib.is_missing(c)? {
-                    return Ok(true);
-                }
-            }
-            Format::Files(files) => {
-                for file in files {
-                    if lib.is_missing(file.content())? {
-                        return Ok(true);
-                    }
-                }
+        let contents: Vec<&Content> = match format {
+            Format::Text(c) | Format::Html(c) | Format::Rtf(c) | Format::Png(c) => vec![c],
+            Format::Files(files) => files.iter().map(FileEntry::content).collect(),
+        };
+        for content in contents {
+            match lib.read(content) {
+                Ok(_) => {}
+                Err(e) if is_lost(&e) => return Ok(false),
+                Err(e) => return Err(e),
             }
         }
     }
-    Ok(false)
+    Ok(true)
 }
 
 pub(crate) fn hash_formats(formats: &Formats) -> [u8; 32] {

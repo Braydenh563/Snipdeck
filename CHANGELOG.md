@@ -19,7 +19,7 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 
 ### Fixed
 - **A restore copes with what the library can no longer read.** A damaged item, and one whose attached file is gone,
-  no longer stops the restore preview or counts as present: the backup's copy comes back beside it, and the preview and
+  cut short or changed, no longer stops the restore preview or counts as present: the backup's copy comes back beside it, and the preview and
   the message say how many. A file that is there and cannot be read just now (in use, no permission) stops the preview
   and says so, so nothing is added twice. Of two equal items, the restore brings back the one that is lost, with its
   trigger, tags and label. For a damaged item in the Trash, the advice now says to restore it first.

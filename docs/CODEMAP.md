@@ -11480,55 +11480,56 @@ files | crates/snipdeck-portable/src/plan.rs:366
 finish | crates/snipdeck-portable/src/plan.rs:378
 content_parts | crates/snipdeck-portable/src/plan.rs:383
 existing_hashes | crates/snipdeck-portable/src/plan.rs:403
-a_file_is_missing | crates/snipdeck-portable/src/plan.rs:442
-hash_formats | crates/snipdeck-portable/src/plan.rs:462
-preview_text | crates/snipdeck-portable/src/plan.rs:486
-apply | crates/snipdeck-portable/src/plan.rs:500
-tags_in_use | crates/snipdeck-portable/src/plan.rs:512
-write_tags | crates/snipdeck-portable/src/plan.rs:553
-after_home | crates/snipdeck-portable/src/plan.rs:587
-Existing | crates/snipdeck-portable/src/plan.rs:598
-impl Existing | crates/snipdeck-portable/src/plan.rs:609
-read | crates/snipdeck-portable/src/plan.rs:610
-add_board | crates/snipdeck-portable/src/plan.rs:622
-add_list | crates/snipdeck-portable/src/plan.rs:629
-board | crates/snipdeck-portable/src/plan.rs:637
-list | crates/snipdeck-portable/src/plan.rs:645
-note_sensitive_trigger | crates/snipdeck-portable/src/plan.rs:654
-note_trigger | crates/snipdeck-portable/src/plan.rs:667
-write | crates/snipdeck-portable/src/plan.rs:691
-archived_groups | crates/snipdeck-portable/src/plan.rs:800
-ListGroups | crates/snipdeck-portable/src/plan.rs:809
-impl ListGroups | crates/snipdeck-portable/src/plan.rs:816
-add | crates/snipdeck-portable/src/plan.rs:817
-make_groups | crates/snipdeck-portable/src/plan.rs:850
-new_group | crates/snipdeck-portable/src/plan.rs:950
-LiveGroups | crates/snipdeck-portable/src/plan.rs:959
-impl LiveGroups | crates/snipdeck-portable/src/plan.rs:961
-read | crates/snipdeck-portable/src/plan.rs:962
-parent | crates/snipdeck-portable/src/plan.rs:967
-depth | crates/snipdeck-portable/src/plan.rs:972
-pair | crates/snipdeck-portable/src/plan.rs:985
-build_item | crates/snipdeck-portable/src/plan.rs:1037
-put | crates/snipdeck-portable/src/plan.rs:1114
-resolve | crates/snipdeck-portable/src/plan.rs:1122
-tests | crates/snipdeck-portable/src/plan.rs:1133
-at | crates/snipdeck-portable/src/plan.rs:1141
-name | crates/snipdeck-portable/src/plan.rs:1145
-asset | crates/snipdeck-portable/src/plan.rs:1149
-item | crates/snipdeck-portable/src/plan.rs:1156
-two_boards | crates/snipdeck-portable/src/plan.rs:1167
-a_sensitive_item_is_known_by_id_and_version_or_by_place_and_time | crates/snipdeck-portable/src/plan.rs:1195
-library | crates/snipdeck-portable/src/plan.rs:1225
-state | crates/snipdeck-portable/src/plan.rs:1252
-apply_writes_everything_and_reuses_existing_tags | crates/snipdeck-portable/src/plan.rs:1271
-a_failure_at_any_point_leaves_the_library_as_it_was | crates/snipdeck-portable/src/plan.rs:1296
-tags_clash_by_the_stores_key_not_by_lower_casing | crates/snipdeck-portable/src/plan.rs:1329
-rolling_back_never_touches_what_the_user_trashed | crates/snipdeck-portable/src/plan.rs:1358
-what_the_library_has_is_dropped_by_content_and_empty_boards_vanish | crates/snipdeck-portable/src/plan.rs:1374
-content_hash_ignores_titles_and_distinguishes_format_and_order | crates/snipdeck-portable/src/plan.rs:1414
-the_stored_hash_of_an_existing_item_matches_the_plan_hash | crates/snipdeck-portable/src/plan.rs:1433
-hashing_plain_items_makes_no_per_item_formats_call | crates/snipdeck-portable/src/plan.rs:1536
+is_lost | crates/snipdeck-portable/src/plan.rs:444
+files_are_whole | crates/snipdeck-portable/src/plan.rs:451
+hash_formats | crates/snipdeck-portable/src/plan.rs:468
+preview_text | crates/snipdeck-portable/src/plan.rs:492
+apply | crates/snipdeck-portable/src/plan.rs:506
+tags_in_use | crates/snipdeck-portable/src/plan.rs:518
+write_tags | crates/snipdeck-portable/src/plan.rs:559
+after_home | crates/snipdeck-portable/src/plan.rs:593
+Existing | crates/snipdeck-portable/src/plan.rs:604
+impl Existing | crates/snipdeck-portable/src/plan.rs:615
+read | crates/snipdeck-portable/src/plan.rs:616
+add_board | crates/snipdeck-portable/src/plan.rs:628
+add_list | crates/snipdeck-portable/src/plan.rs:635
+board | crates/snipdeck-portable/src/plan.rs:643
+list | crates/snipdeck-portable/src/plan.rs:651
+note_sensitive_trigger | crates/snipdeck-portable/src/plan.rs:660
+note_trigger | crates/snipdeck-portable/src/plan.rs:673
+write | crates/snipdeck-portable/src/plan.rs:697
+archived_groups | crates/snipdeck-portable/src/plan.rs:806
+ListGroups | crates/snipdeck-portable/src/plan.rs:815
+impl ListGroups | crates/snipdeck-portable/src/plan.rs:822
+add | crates/snipdeck-portable/src/plan.rs:823
+make_groups | crates/snipdeck-portable/src/plan.rs:856
+new_group | crates/snipdeck-portable/src/plan.rs:956
+LiveGroups | crates/snipdeck-portable/src/plan.rs:965
+impl LiveGroups | crates/snipdeck-portable/src/plan.rs:967
+read | crates/snipdeck-portable/src/plan.rs:968
+parent | crates/snipdeck-portable/src/plan.rs:973
+depth | crates/snipdeck-portable/src/plan.rs:978
+pair | crates/snipdeck-portable/src/plan.rs:991
+build_item | crates/snipdeck-portable/src/plan.rs:1043
+put | crates/snipdeck-portable/src/plan.rs:1120
+resolve | crates/snipdeck-portable/src/plan.rs:1128
+tests | crates/snipdeck-portable/src/plan.rs:1139
+at | crates/snipdeck-portable/src/plan.rs:1147
+name | crates/snipdeck-portable/src/plan.rs:1151
+asset | crates/snipdeck-portable/src/plan.rs:1155
+item | crates/snipdeck-portable/src/plan.rs:1162
+two_boards | crates/snipdeck-portable/src/plan.rs:1173
+a_sensitive_item_is_known_by_id_and_version_or_by_place_and_time | crates/snipdeck-portable/src/plan.rs:1201
+library | crates/snipdeck-portable/src/plan.rs:1231
+state | crates/snipdeck-portable/src/plan.rs:1258
+apply_writes_everything_and_reuses_existing_tags | crates/snipdeck-portable/src/plan.rs:1277
+a_failure_at_any_point_leaves_the_library_as_it_was | crates/snipdeck-portable/src/plan.rs:1302
+tags_clash_by_the_stores_key_not_by_lower_casing | crates/snipdeck-portable/src/plan.rs:1335
+rolling_back_never_touches_what_the_user_trashed | crates/snipdeck-portable/src/plan.rs:1364
+what_the_library_has_is_dropped_by_content_and_empty_boards_vanish | crates/snipdeck-portable/src/plan.rs:1380
+content_hash_ignores_titles_and_distinguishes_format_and_order | crates/snipdeck-portable/src/plan.rs:1420
+the_stored_hash_of_an_existing_item_matches_the_plan_hash | crates/snipdeck-portable/src/plan.rs:1439
+hashing_plain_items_makes_no_per_item_formats_call | crates/snipdeck-portable/src/plan.rs:1542
 
 ### crates/snipdeck-portable/src/report.rs
 
@@ -11690,12 +11691,10 @@ impl BlobStore for Store | crates/snipdeck-store/src/batch.rs:715
 put | crates/snipdeck-store/src/batch.rs:716
 read | crates/snipdeck-store/src/batch.rs:720
 is_stored | crates/snipdeck-store/src/batch.rs:725
-is_missing | crates/snipdeck-store/src/batch.rs:729
-impl BlobStore for Batch<'_> | crates/snipdeck-store/src/batch.rs:734
-put | crates/snipdeck-store/src/batch.rs:735
-read | crates/snipdeck-store/src/batch.rs:739
-is_stored | crates/snipdeck-store/src/batch.rs:743
-is_missing | crates/snipdeck-store/src/batch.rs:747
+impl BlobStore for Batch<'_> | crates/snipdeck-store/src/batch.rs:730
+put | crates/snipdeck-store/src/batch.rs:731
+read | crates/snipdeck-store/src/batch.rs:735
+is_stored | crates/snipdeck-store/src/batch.rs:739
 
 ### crates/snipdeck-store/src/blobs.rs
 
@@ -11703,79 +11702,77 @@ BlobStore | crates/snipdeck-store/src/blobs.rs:27
 put | crates/snipdeck-store/src/blobs.rs:31
 read | crates/snipdeck-store/src/blobs.rs:36
 is_stored | crates/snipdeck-store/src/blobs.rs:41
-is_missing | crates/snipdeck-store/src/blobs.rs:48
-StoredBlob | crates/snipdeck-store/src/blobs.rs:59
-Leftover | crates/snipdeck-store/src/blobs.rs:68
-Blobs | crates/snipdeck-store/src/blobs.rs:83
-BlobMark | crates/snipdeck-store/src/blobs.rs:98
-Backing | crates/snipdeck-store/src/blobs.rs:106
-impl fmt::Debug for Blobs | crates/snipdeck-store/src/blobs.rs:113
-fmt | crates/snipdeck-store/src/blobs.rs:115
-TEMP_PREFIX | crates/snipdeck-store/src/blobs.rs:130
-impl Blobs | crates/snipdeck-store/src/blobs.rs:138
-on_disk | crates/snipdeck-store/src/blobs.rs:139
-in_memory | crates/snipdeck-store/src/blobs.rs:143
-with | crates/snipdeck-store/src/blobs.rs:147
-mark | crates/snipdeck-store/src/blobs.rs:158
-rewind | crates/snipdeck-store/src/blobs.rs:173
-end_log | crates/snipdeck-store/src/blobs.rs:195
-take_transient | crates/snipdeck-store/src/blobs.rs:206
-put | crates/snipdeck-store/src/blobs.rs:216
-store | crates/snipdeck-store/src/blobs.rs:226
-note_created | crates/snipdeck-store/src/blobs.rs:257
-put_transient | crates/snipdeck-store/src/blobs.rs:265
-is_transient | crates/snipdeck-store/src/blobs.rs:276
-clear_transient | crates/snipdeck-store/src/blobs.rs:281
-attached | crates/snipdeck-store/src/blobs.rs:286
-is_pending | crates/snipdeck-store/src/blobs.rs:298
-read | crates/snipdeck-store/src/blobs.rs:304
-read_any | crates/snipdeck-store/src/blobs.rs:338
-has_content | crates/snipdeck-store/src/blobs.rs:349
-is_missing | crates/snipdeck-store/src/blobs.rs:363
-has | crates/snipdeck-store/src/blobs.rs:382
-holds_exactly | crates/snipdeck-store/src/blobs.rs:398
-starts_with | crates/snipdeck-store/src/blobs.rs:417
-remove | crates/snipdeck-store/src/blobs.rs:436
-remove_leftover | crates/snipdeck-store/src/blobs.rs:461
-list | crates/snipdeck-store/src/blobs.rs:471
-path_of | crates/snipdeck-store/src/blobs.rs:542
-file_path | crates/snipdeck-store/src/blobs.rs:549
-touch | crates/snipdeck-store/src/blobs.rs:557
-write_atomically | crates/snipdeck-store/src/blobs.rs:569
-create_temp | crates/snipdeck-store/src/blobs.rs:595
-overwrite_with_zeros | crates/snipdeck-store/src/blobs.rs:612
-sync_folder | crates/snipdeck-store/src/blobs.rs:633
-not_found | crates/snipdeck-store/src/blobs.rs:642
-io_or_missing | crates/snipdeck-store/src/blobs.rs:649
-damaged | crates/snipdeck-store/src/blobs.rs:657
-tests | crates/snipdeck-store/src/blobs.rs:670
-blobs | crates/snipdeck-store/src/blobs.rs:675
-big | crates/snipdeck-store/src/blobs.rs:681
-files_under | crates/snipdeck-store/src/blobs.rs:685
-payloads_up_to_the_limit_stay_inline_and_touch_no_file | crates/snipdeck-store/src/blobs.rs:705
-the_threshold_is_exactly_the_core_inline_limit | crates/snipdeck-store/src/blobs.rs:715
-larger_payloads_are_named_by_their_blake3_hash_under_a_two_digit_folder | crates/snipdeck-store/src/blobs.rs:728
-identical_bytes_share_one_file | crates/snipdeck-store/src/blobs.rs:744
-putting_again_repairs_a_truncated_file | crates/snipdeck-store/src/blobs.rs:755
-putting_again_repairs_a_file_damaged_without_changing_length | crates/snipdeck-store/src/blobs.rs:768
-putting_again_repairs_damage_in_a_later_chunk | crates/snipdeck-store/src/blobs.rs:788
-debug_shows_counts_not_bytes | crates/snipdeck-store/src/blobs.rs:806
-a_blob_is_pending_from_put_until_attached_once_per_put | crates/snipdeck-store/src/blobs.rs:814
-transient_payloads_stay_in_memory_and_are_not_stored_blobs | crates/snipdeck-store/src/blobs.rs:828
-a_scrubbed_remove_deletes_the_file | crates/snipdeck-store/src/blobs.rs:850
-writes_leave_no_temporary_files | crates/snipdeck-store/src/blobs.rs:861
-reads_return_the_bytes_and_borrow_inline_ones | crates/snipdeck-store/src/blobs.rs:878
-reading_a_missing_blob_is_not_found | crates/snipdeck-store/src/blobs.rs:890
-has_content_checks_the_length_without_reading | crates/snipdeck-store/src/blobs.rs:904
-reading_verifies_length_and_content | crates/snipdeck-store/src/blobs.rs:925
-has_checks_presence_and_length_only | crates/snipdeck-store/src/blobs.rs:951
-remove_deletes_the_file_and_tolerates_a_missing_one | crates/snipdeck-store/src/blobs.rs:962
-rewind_scrubs_the_files_it_deletes | crates/snipdeck-store/src/blobs.rs:976
-list_finds_blobs_and_interrupted_writes | crates/snipdeck-store/src/blobs.rs:995
-a_planted_temp_name_is_skipped_not_written_through | crates/snipdeck-store/src/blobs.rs:1018
-an_unreadable_shard_is_skipped_and_counted | crates/snipdeck-store/src/blobs.rs:1037
-listing_a_store_that_never_wrote_a_blob_is_empty | crates/snipdeck-store/src/blobs.rs:1063
-the_in_memory_store_behaves_the_same | crates/snipdeck-store/src/blobs.rs:1071
+StoredBlob | crates/snipdeck-store/src/blobs.rs:48
+Leftover | crates/snipdeck-store/src/blobs.rs:57
+Blobs | crates/snipdeck-store/src/blobs.rs:72
+BlobMark | crates/snipdeck-store/src/blobs.rs:87
+Backing | crates/snipdeck-store/src/blobs.rs:95
+impl fmt::Debug for Blobs | crates/snipdeck-store/src/blobs.rs:102
+fmt | crates/snipdeck-store/src/blobs.rs:104
+TEMP_PREFIX | crates/snipdeck-store/src/blobs.rs:119
+impl Blobs | crates/snipdeck-store/src/blobs.rs:127
+on_disk | crates/snipdeck-store/src/blobs.rs:128
+in_memory | crates/snipdeck-store/src/blobs.rs:132
+with | crates/snipdeck-store/src/blobs.rs:136
+mark | crates/snipdeck-store/src/blobs.rs:147
+rewind | crates/snipdeck-store/src/blobs.rs:162
+end_log | crates/snipdeck-store/src/blobs.rs:184
+take_transient | crates/snipdeck-store/src/blobs.rs:195
+put | crates/snipdeck-store/src/blobs.rs:205
+store | crates/snipdeck-store/src/blobs.rs:215
+note_created | crates/snipdeck-store/src/blobs.rs:246
+put_transient | crates/snipdeck-store/src/blobs.rs:254
+is_transient | crates/snipdeck-store/src/blobs.rs:265
+clear_transient | crates/snipdeck-store/src/blobs.rs:270
+attached | crates/snipdeck-store/src/blobs.rs:275
+is_pending | crates/snipdeck-store/src/blobs.rs:287
+read | crates/snipdeck-store/src/blobs.rs:293
+read_any | crates/snipdeck-store/src/blobs.rs:327
+has_content | crates/snipdeck-store/src/blobs.rs:338
+has | crates/snipdeck-store/src/blobs.rs:353
+holds_exactly | crates/snipdeck-store/src/blobs.rs:369
+starts_with | crates/snipdeck-store/src/blobs.rs:388
+remove | crates/snipdeck-store/src/blobs.rs:407
+remove_leftover | crates/snipdeck-store/src/blobs.rs:432
+list | crates/snipdeck-store/src/blobs.rs:442
+path_of | crates/snipdeck-store/src/blobs.rs:513
+file_path | crates/snipdeck-store/src/blobs.rs:520
+touch | crates/snipdeck-store/src/blobs.rs:528
+write_atomically | crates/snipdeck-store/src/blobs.rs:540
+create_temp | crates/snipdeck-store/src/blobs.rs:566
+overwrite_with_zeros | crates/snipdeck-store/src/blobs.rs:583
+sync_folder | crates/snipdeck-store/src/blobs.rs:604
+not_found | crates/snipdeck-store/src/blobs.rs:613
+io_or_missing | crates/snipdeck-store/src/blobs.rs:620
+damaged | crates/snipdeck-store/src/blobs.rs:628
+tests | crates/snipdeck-store/src/blobs.rs:641
+blobs | crates/snipdeck-store/src/blobs.rs:646
+big | crates/snipdeck-store/src/blobs.rs:652
+files_under | crates/snipdeck-store/src/blobs.rs:656
+payloads_up_to_the_limit_stay_inline_and_touch_no_file | crates/snipdeck-store/src/blobs.rs:676
+the_threshold_is_exactly_the_core_inline_limit | crates/snipdeck-store/src/blobs.rs:686
+larger_payloads_are_named_by_their_blake3_hash_under_a_two_digit_folder | crates/snipdeck-store/src/blobs.rs:699
+identical_bytes_share_one_file | crates/snipdeck-store/src/blobs.rs:715
+putting_again_repairs_a_truncated_file | crates/snipdeck-store/src/blobs.rs:726
+putting_again_repairs_a_file_damaged_without_changing_length | crates/snipdeck-store/src/blobs.rs:739
+putting_again_repairs_damage_in_a_later_chunk | crates/snipdeck-store/src/blobs.rs:759
+debug_shows_counts_not_bytes | crates/snipdeck-store/src/blobs.rs:777
+a_blob_is_pending_from_put_until_attached_once_per_put | crates/snipdeck-store/src/blobs.rs:785
+transient_payloads_stay_in_memory_and_are_not_stored_blobs | crates/snipdeck-store/src/blobs.rs:799
+a_scrubbed_remove_deletes_the_file | crates/snipdeck-store/src/blobs.rs:821
+writes_leave_no_temporary_files | crates/snipdeck-store/src/blobs.rs:832
+reads_return_the_bytes_and_borrow_inline_ones | crates/snipdeck-store/src/blobs.rs:849
+reading_a_missing_blob_is_not_found | crates/snipdeck-store/src/blobs.rs:861
+has_content_checks_the_length_without_reading | crates/snipdeck-store/src/blobs.rs:875
+reading_verifies_length_and_content | crates/snipdeck-store/src/blobs.rs:896
+has_checks_presence_and_length_only | crates/snipdeck-store/src/blobs.rs:922
+remove_deletes_the_file_and_tolerates_a_missing_one | crates/snipdeck-store/src/blobs.rs:933
+rewind_scrubs_the_files_it_deletes | crates/snipdeck-store/src/blobs.rs:947
+list_finds_blobs_and_interrupted_writes | crates/snipdeck-store/src/blobs.rs:966
+a_planted_temp_name_is_skipped_not_written_through | crates/snipdeck-store/src/blobs.rs:989
+an_unreadable_shard_is_skipped_and_counted | crates/snipdeck-store/src/blobs.rs:1008
+listing_a_store_that_never_wrote_a_blob_is_empty | crates/snipdeck-store/src/blobs.rs:1034
+the_in_memory_store_behaves_the_same | crates/snipdeck-store/src/blobs.rs:1042
 
 ### crates/snipdeck-store/src/boards.rs
 
@@ -14036,7 +14033,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-portable/tests/perf_large.rs` | 1 |
 | `crates/snipdeck-portable/tests/properties.rs` | 3 |
 | `crates/snipdeck-portable/tests/restore_identity.rs` | 17 |
-| `crates/snipdeck-portable/tests/restore_lost.rs` | 3 |
+| `crates/snipdeck-portable/tests/restore_lost.rs` | 4 |
 | `crates/snipdeck-portable/tests/sensitive.rs` | 22 |
 | `crates/snipdeck-portable/tests/triggers.rs` | 4 |
 | `crates/snipdeck-portable/tests/two_phase.rs` | 7 |
