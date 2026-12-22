@@ -1419,6 +1419,20 @@ export component ItemEditor inherits Window {
                                 }
                             }
                         }
+                        Rectangle {
+                        width: parent.width;
+                        height: content-form.preferred-height;
+                        // On the label's line where both fit (then it takes no room of its own), else on the line above.
+                        // Before the field, as it is seen: Shift+Tab from selected words reaches it.
+                        if root.can-ask && !root.ask-open && root.ask-beside: AskButton {
+                            x: parent.width - self.width;
+                            y: (Type.line-sm - self.height) / 2;
+                            width: self.preferred-width;
+                            clicked => { root.open-ask(); }
+                            changed has-focus => {
+                                if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                            }
+                        }
                         content-form := FormField {
                             width: parent.width;
                             label: root.kind-index == 2 ? @tr("Link") : root.kind-index == 3 ? @tr("Template text") : @tr("Content");
@@ -1651,7 +1665,8 @@ export component ItemEditor inherits Window {
                             }
                         }
                         }
-                        // On the label's line where both fit (then it takes no room of its own), else on a line above it.
+                        }
+                        // What the label and the button need side by side (ask-beside).
                         ask-label := Text {
                             visible: false;
                             text: content-form.label;
@@ -1663,15 +1678,6 @@ export component ItemEditor inherits Window {
                             visible: false;
                             enabled: false;
                             width: self.preferred-width;
-                        }
-                        if root.can-ask && !root.ask-open && root.ask-beside: AskButton {
-                            x: parent.width - self.width;
-                            y: text-col.y + content-form.y + (Type.line-sm - self.height) / 2;
-                            width: self.preferred-width;
-                            clicked => { root.open-ask(); }
-                            changed has-focus => {
-                                if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
-                            }
                         }
                         attachment := VerticalLayout {
                             width: parent.width;

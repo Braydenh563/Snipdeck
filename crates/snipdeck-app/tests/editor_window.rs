@@ -777,6 +777,42 @@ fn shift_tab_from_the_ask_bar_keeps_the_words_that_were_selected() {
 }
 
 #[test]
+fn the_ask_button_is_one_shift_tab_from_the_selected_words() {
+    on_ui_thread(|| {
+        // Beside the label, and on its own line above it.
+        for narrow in [false, true] {
+            let r = rig();
+            let ed = new_text(&r, "Hi Sarah, bye Sarah");
+            if narrow {
+                ed.global::<SystemLook<'_>>().set_text_scale(2.25);
+                ed.window().set_size(slint::LogicalSize::new(320.0, 3000.0));
+            }
+            settle();
+            for _ in 0..5 {
+                chord(ed.window(), &[Key::Shift], &key(Key::LeftArrow));
+            }
+            // There and back: the words are still selected.
+            chord(ed.window(), &[Key::Shift], &key(Key::Tab));
+            settle();
+            press(ed.window(), &key(Key::Tab));
+            settle();
+            type_text(ed.window(), "Sara");
+            assert_eq!(ed.get_content(), "Hi Sarah, bye Sara", "narrow: {narrow}");
+            for _ in 0..4 {
+                chord(ed.window(), &[Key::Shift], &key(Key::LeftArrow));
+            }
+            chord(ed.window(), &[Key::Shift], &key(Key::Tab));
+            settle();
+            assert!(!ed.get_ask_open(), "narrow: {narrow}");
+            press(ed.window(), &key(Key::Return));
+            settle();
+            assert!(ed.get_ask_open(), "narrow: {narrow}: Enter on the button");
+            assert_eq!(ed.get_content(), "Hi Sarah, bye Sara", "narrow: {narrow}");
+        }
+    });
+}
+
+#[test]
 fn code_stays_monospace_when_a_question_makes_it_a_template() {
     on_ui_thread(|| {
         let r = rig();
