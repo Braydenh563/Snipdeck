@@ -320,39 +320,11 @@ impl Glue {
             state.set_previous_label(t.invoke_previous_colour(p.to_hex().into()));
         }
         state.set_has_saved_list(view.has_saved_list);
-        state.set_lists(model(
-            view.lists
-                .iter()
-                .map(|l| {
-                    if l.several_boards {
-                        t.invoke_list_in_board(l.board.as_str().into(), l.name.as_str().into())
-                    } else {
-                        l.name.as_str().into()
-                    }
-                })
-                .collect(),
-        ));
-        state.set_shown_list(i32::try_from(view.shown_list).unwrap_or(0));
+        saved_lists(&state, &t, view);
         state.set_saved_count(i32::try_from(view.saved_total).unwrap_or(i32::MAX));
         state.set_eyedropper_available(eyedropper.0);
         state.set_eyedropper_running(eyedropper.1);
-        // "Save to…": every list of every board, then "New list…" and "New palette…".
-        let mut targets: Vec<ui::MenuEntry> = names
-            .iter()
-            .map(|n| ui::MenuEntry {
-                text: n.as_str().into(),
-                ..Default::default()
-            })
-            .collect();
-        targets.push(ui::MenuEntry {
-            text: t.invoke_new_list_entry(),
-            ..Default::default()
-        });
-        targets.push(ui::MenuEntry {
-            text: t.invoke_new_palette_entry(),
-            ..Default::default()
-        });
-        state.set_save_targets(model(targets));
+        save_targets(&state, &t, &names);
         state.set_extras(model(
             snipdeck_colour::ExtraFormat::ALL
                 .iter()
@@ -377,6 +349,43 @@ impl Glue {
         ));
         s.drawn = Some(key);
     }
+}
+
+/// The lists the Saved section can show, and the one it shows.
+fn saved_lists(state: &ui::ColourState<'_>, t: &ui::ColourTexts<'_>, view: &ColourView) {
+    state.set_lists(model(
+        view.lists
+            .iter()
+            .map(|l| {
+                if l.several_boards {
+                    t.invoke_list_in_board(l.board.as_str().into(), l.name.as_str().into())
+                } else {
+                    l.name.as_str().into()
+                }
+            })
+            .collect(),
+    ));
+    state.set_shown_list(i32::try_from(view.shown_list).unwrap_or(0));
+}
+
+/// "Save to…": every list of every board, then "New list…" and "New palette…".
+fn save_targets(state: &ui::ColourState<'_>, t: &ui::ColourTexts<'_>, names: &[String]) {
+    let mut targets: Vec<ui::MenuEntry> = names
+        .iter()
+        .map(|n| ui::MenuEntry {
+            text: n.as_str().into(),
+            ..Default::default()
+        })
+        .collect();
+    targets.push(ui::MenuEntry {
+        text: t.invoke_new_list_entry(),
+        ..Default::default()
+    });
+    targets.push(ui::MenuEntry {
+        text: t.invoke_new_palette_entry(),
+        ..Default::default()
+    });
+    state.set_save_targets(model(targets));
 }
 
 /// The chips, the format rows and the contrast lines. Returns the three chip groups.

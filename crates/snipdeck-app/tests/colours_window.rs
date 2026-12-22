@@ -1781,6 +1781,7 @@ fn the_colours_hint_wraps_at_a_large_text_size_instead_of_being_cut() {
 
 #[test]
 fn the_saved_section_shows_saves_to_and_empties_the_list_chosen_by_keyboard() {
+    use snipdeck_store::ItemRepo as _;
     let r = rig(false, (320, 640));
     let chooser =
         || ElementHandle::find_by_accessible_label(&r.h.component, "Show colours from").count();
@@ -1804,14 +1805,13 @@ fn the_saved_section_shows_saves_to_and_empties_the_list_chosen_by_keyboard() {
     r.state().invoke_input_edited("#c80000".into());
     r.settle();
     r.chord(&[Key::Control], "s");
-    use snipdeck_store::ItemRepo as _;
     let items = r.ctl.borrow().store().items(palette).unwrap().len();
     assert_eq!(items, 2, "Ctrl+S saves to the list shown");
     assert_eq!(r.state().get_saved().row_count(), 2);
 
     r.state().invoke_saved_cleared();
     r.settle();
-    assert!(r.ctl.borrow().store().items(palette).unwrap().is_empty());
+    assert_eq!(r.ctl.borrow().store().items(palette).unwrap(), []);
     assert_eq!(r.state().get_shown_list(), 1, "still the chosen list");
 }
 
