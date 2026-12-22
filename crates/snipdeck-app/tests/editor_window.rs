@@ -708,6 +708,38 @@ fn the_ask_bar_follows_the_selection_and_escape_closes_only_the_bar() {
         assert!(!ed.get_ask_open());
         assert!(r.editor_shown(), "Esc closed the bar, not the editor");
         assert_eq!(ed.get_content(), "Order 1234");
+        // From another control of the bar too.
+        click(
+            ed.window(),
+            &find(&ed, "Ask each time…", AccessibleRole::Button),
+        );
+        press(ed.window(), &key(Key::Tab));
+        press(ed.window(), &key(Key::Escape));
+        settle();
+        assert!(!ed.get_ask_open());
+        assert!(r.editor_shown());
+    });
+}
+
+#[test]
+fn undo_goes_away_when_a_placeholder_is_added_after_the_question() {
+    on_ui_thread(|| {
+        let r = rig();
+        let ed = new_text(&r, "Hi Sarah");
+        ed.invoke_open_ask();
+        ed.invoke_place_selection(3, 8);
+        ed.set_ask_name("Name".into());
+        ed.invoke_ask();
+        settle();
+        assert_eq!(ed.get_content(), "Hi {field:Name|Sarah}");
+        find(&ed, "Undo", AccessibleRole::Button);
+        ed.invoke_help_insert("{date}".into());
+        settle();
+        assert!(ed.get_content().contains("{date}"));
+        assert!(
+            missing(&ed, "Undo", AccessibleRole::Button),
+            "it would take the date away too"
+        );
     });
 }
 

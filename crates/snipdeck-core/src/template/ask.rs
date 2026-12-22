@@ -131,6 +131,24 @@ fn target(
     Ok(sel)
 }
 
+/// Whether `s` is one Han or kana sign. Chinese and Japanese put no space between words, so every
+/// sign has word edges around it and one alone is mostly a part of a longer word.
+fn is_one_cjk_sign(s: &str) -> bool {
+    let mut chars = s.chars();
+    matches!(
+        (chars.next(), chars.next()),
+        (
+            Some(
+                '\u{3041}'..='\u{30ff}'
+                | '\u{3400}'..='\u{9fff}'
+                | '\u{f900}'..='\u{faff}'
+                | '\u{20000}'..='\u{3ffff}',
+            ),
+            None,
+        )
+    )
+}
+
 /// `sel` and every other place of the plain text that holds the same whole words, in order. A
 /// selection that starts or ends inside a word stands alone: "an" must not find "Dan".
 fn places(text: &str, sel: &Range<usize>, cut: &Cut<'_>) -> Vec<Range<usize>> {
@@ -142,10 +160,10 @@ fn places(text: &str, sel: &Range<usize>, cut: &Cut<'_>) -> Vec<Range<usize>> {
     let whole = |r: &Range<usize>| {
         edges.binary_search(&r.start).is_ok() && edges.binary_search(&r.end).is_ok()
     };
-    if !whole(sel) {
+    let needle = &text[sel.clone()];
+    if !whole(sel) || is_one_cjk_sign(needle) {
         return vec![sel.clone()];
     }
-    let needle = &text[sel.clone()];
     let mut out = Vec::new();
     for p in &cut.plain {
         // Around the selection, so an overlapping match never takes its place.
@@ -368,6 +386,8 @@ mod tests {
     fn japanese_finds_the_same_word_with_no_spaces_round_it() {
         let text = "田中様、田中です";
         assert_eq!(ask_places(text, false, 0.."田中".len()), Ok(2));
+        // One sign alone is mostly a part of other words.
+        assert_eq!(ask_places("中様と中心", false, 0.."中".len()), Ok(1));
     }
 
     proptest! {

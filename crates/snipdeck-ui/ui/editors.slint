@@ -843,9 +843,10 @@ export component ItemEditor inherits Window {
     // A placeholder chip was chosen: the host inserts `token` into `content` at the caret (a UTF-8 byte
     // offset) and calls `place-caret` with the offset after it.
     callback placeholder-chosen(token: string, caret: int);
-    // An example's Insert button adds its template at the caret, as a placeholder chip does.
-    function help-insert(token: string) {
+    // A placeholder chip, and an example's Insert button: the token goes in at the caret. As typing does, it ends Undo.
+    public function help-insert(token: string) {
         root.placeholder-chosen(token, content-field.caret);
+        root.has-backup = false;
         root.touch();
     }
     // Autocomplete for a template: the placeholders (indexes into `placeholders`) that fit the `{word` before the
@@ -895,6 +896,10 @@ export component ItemEditor inherits Window {
         root.ask-everywhere = true;
         root.ask-open = true;
         root.ask-focus-request += 1;
+    }
+    function close-ask() {
+        root.ask-open = false;
+        content-field.focus();
     }
     public function ask() {
         root.ask-problem = root.ask-requested(root.kind-index == 3, root.sel-from, root.sel-to, root.ask-name, root.ask-everywhere);
@@ -1255,6 +1260,8 @@ export component ItemEditor inherits Window {
             if (event.text == Key.Escape && !root.discard-open) {
                 if (root.tags-open) {
                     root.tags-open = false;
+                } else if (root.ask-open) {
+                    root.close-ask();
                 } else {
                     root.request-cancel();
                 }
@@ -1383,10 +1390,7 @@ export component ItemEditor inherits Window {
                             focus-request: root.ask-focus-request;
                             ask() => { root.ask(); }
                             name-edited() => { root.ask-problem = 0; }
-                            close() => {
-                                root.ask-open = false;
-                                content-field.focus();
-                            }
+                            close() => { root.close-ask(); }
                             control-focused(y, h) => { root.reveal-field(y, h); }
                         }
                         if root.asked-from-kind >= 0 && root.has-backup && root.kind-index == 3: HorizontalLayout {
@@ -1400,7 +1404,10 @@ export component ItemEditor inherits Window {
                                 undo-ask := Button {
                                     y: (parent.height - self.height) / 2;
                                     text: @tr("Undo");
-                                    clicked => { root.undo-tool(); }
+                                    clicked => {
+                                        root.undo-tool();
+                                        content-field.focus();
+                                    }
                                 }
                             }
                         }
@@ -1763,8 +1770,7 @@ export component ItemEditor inherits Window {
                             // The form's width less its side padding.
                             avail: flick.viewport-width - Space.s4 * 2;
                             chosen => {
-                                root.placeholder-chosen(ph.token, content-field.caret);
-                                root.touch();
+                                root.help-insert(ph.token);
                             }
                             chip-focused(y, h) => { root.reveal-field(y, h); }
                         }

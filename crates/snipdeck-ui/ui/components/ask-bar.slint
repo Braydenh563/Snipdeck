@@ -58,7 +58,7 @@ export component AskBar inherits VerticalLayout {
                 icon: Icons.x;
                 tooltip: @tr("Cancel");
                 size: IconButtonSize.sm;
-                y: 0px;
+                y: (Type.line-sm - self.height) / 2;
                 clicked => { root.close(); }
             }
         }
@@ -74,13 +74,6 @@ export component AskBar inherits VerticalLayout {
             focus-request: root.focus-request;
             edited(t) => { root.name-edited(); }
             accepted(t) => { root.ask(); }
-            key-intercept(event) => {
-                if (event.text == Key.Escape) {
-                    root.close();
-                    return true;
-                }
-                return false;
-            }
             changed has-focus => {
                 if (self.has-focus) { root.control-focused(self.absolute-position.y, self.height); }
             }
