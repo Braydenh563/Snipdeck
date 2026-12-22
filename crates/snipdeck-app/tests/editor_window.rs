@@ -2373,3 +2373,21 @@ fn rename_opens_more_options_and_focuses_the_title() {
         );
     });
 }
+
+#[test]
+fn ctrl_z_after_a_chosen_suggestion_brings_back_what_was_typed() {
+    on_ui_thread(|| {
+        let r = rig();
+        let ed = new_text(&r, "Hi ");
+        ed.set_kind_index(3);
+        settle();
+        type_text(ed.window(), "{dat");
+        settle();
+        press(ed.window(), &key(Key::Return));
+        settle();
+        assert_ne!(ed.get_content(), "Hi {dat", "a suggestion was taken");
+        chord(ed.window(), &[Key::Control], "z");
+        settle();
+        assert_eq!(ed.get_content(), "Hi {dat");
+    });
+}

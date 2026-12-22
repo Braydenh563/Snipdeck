@@ -970,7 +970,7 @@ export component ItemEditor inherits Window {
         root.ask-open = false;
         root.asked-from-kind = -1;
     }
-    // A placeholder chip or Tab changed the text: Undo now brings back the text before it, not an earlier question's.
+    // A placeholder (from a chip or the suggestions) or Tab changed the text: Undo now brings back the text before it, not an earlier question's.
     public function chip-ran() {
         root.has-backup = true;
         root.asked-from-kind = -1;
@@ -1025,7 +1025,6 @@ export component ItemEditor inherits Window {
         root.autocomplete-chosen(root.content, content-field.caret, root.ac-rows[i]);
         root.ac-rows = [];
         root.content-changed = true;
-        root.has-backup = false;
         root.touch();
         root.content-edited();
     }

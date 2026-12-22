@@ -9,7 +9,7 @@ use super::super::{Controller, Library, Toast, ToastKind, ToastMessage};
 use super::{ItemEditorSlot, ItemTarget, Problems, TagEntry, open_failed};
 use crate::{
     capture,
-    drafts::{Draft, DraftBase, text_digest},
+    drafts::{Draft, DraftBase, DraftKey, text_digest},
     host::ClipboardText,
     item_editor::{self, AttachmentView, EditorInput, EditorProblem, Origin},
     usecase,
@@ -170,8 +170,14 @@ where
                     self.item_editor_seq += 1;
                     slot.seq = self.item_editor_seq;
                     // The kept draft of a half-typed new item stays as it is: this editor neither saves over it nor clears it
-                    // (library 3), as the secret-paste path does.
-                    slot.no_draft = true;
+                    // (library 3), and keeps its own beside it.
+                    match [DraftKey::New, DraftKey::NewWithText]
+                        .into_iter()
+                        .find(|key| !self.has_draft(*key))
+                    {
+                        Some(key) => slot.new_key = key,
+                        None => slot.no_draft = true,
+                    }
                     self.item_editor = Some(slot);
                 }
             }
@@ -408,6 +414,7 @@ where
                 String::new(),
             ),
             last_draft: None,
+            new_key: DraftKey::New,
             draft_cleared: false,
             no_draft: false,
             keep_draft: false,
@@ -509,6 +516,7 @@ where
                 String::new(),
             ),
             last_draft: None,
+            new_key: DraftKey::New,
             draft_cleared: false,
             no_draft: false,
             keep_draft: false,
@@ -578,8 +586,13 @@ where
         let Some(drafts) = self.editor_env.drafts.as_ref() else {
             return;
         };
+        // The half-typed new item first; once that one is saved or discarded, the one kept beside it.
+        if slot.is_new() && !self.has_draft(slot.new_key) {
+            slot.new_key = DraftKey::NewWithText;
+        }
         let key = slot.draft_key();
         let Some(draft) = drafts.load(key) else {
+            slot.new_key = DraftKey::New;
             return;
         };
         let fresh = match slot.target {
@@ -627,6 +640,17 @@ where
             && typed(|b| &b.list, &draft.list)
         {
             slot.fields.list_index = at;
+        }
+        if let Some(trigger) = &draft.trigger
+            && base.is_none_or(|b| b.trigger != draft.trigger)
+        {
+            slot.trigger.clone_from(&trigger.text);
+            slot.trigger_options = trigger.options();
+        }
+        if let Some(always_plain) = draft.always_plain
+            && base.is_none_or(|b| b.always_plain != draft.always_plain)
+        {
+            slot.fields.always_plain = always_plain;
         }
         if slot.is_new() {
             slot.fields.source_path.clone_from(&draft.source_path);

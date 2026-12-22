@@ -29,7 +29,7 @@ use snipdeck_store::{
 
 use super::{Controller, Library, Toast, ToastKind, ToastMessage};
 use crate::{
-    drafts::{Draft, DraftBase, DraftKey, Drafts},
+    drafts::{Draft, DraftBase, DraftKey, DraftTrigger, Drafts},
     duplicate::Duplicate,
     host::ClipboardText,
     item_editor::{
@@ -154,6 +154,8 @@ pub(super) struct ItemEditorSlot {
     /// What the editor starts as: a draft equal to it is no draft.
     baseline: Draft,
     last_draft: Option<Draft>,
+    /// Where the draft of a new item goes: beside the one that is there, never over it.
+    new_key: DraftKey,
     draft_cleared: bool,
     /// This editor neither reads nor writes a draft, and leaves the draft of the same key alone
     /// (a pasted secret opens beside a half-typed new item's draft).
@@ -244,7 +246,7 @@ impl ItemEditorSlot {
 
     fn draft_key(&self) -> DraftKey {
         match self.target {
-            ItemTarget::New => DraftKey::New,
+            ItemTarget::New => self.new_key,
             ItemTarget::Item(id) => DraftKey::Item(id),
         }
     }
@@ -276,6 +278,10 @@ impl ItemEditorSlot {
             input.source_path.clone(),
         )
         .with_label(input.label)
+        .with_use(
+            DraftTrigger::new(&self.trigger, self.trigger_options),
+            input.always_plain,
+        )
         .with_opened(self.draft_base.clone())
     }
 
@@ -670,7 +676,7 @@ where
         self.parked_editor_next();
     }
 
-    fn has_draft(&self, key: DraftKey) -> bool {
+    pub(super) fn has_draft(&self, key: DraftKey) -> bool {
         self.editor_env
             .drafts
             .as_ref()

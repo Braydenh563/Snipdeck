@@ -324,7 +324,6 @@ where
         // The window's preferred size (editors.slint), cut to the screen before the first show.
         crate::native_window::size_before_show(w.window(), (EDITOR_WIDTH, 700.0));
         self.wire(&w);
-        bind_typing(&w);
         // Closes with the window it was opened from, keeping what was typed as its draft.
         let (core, weak) = (Rc::downgrade(self), w.as_weak());
         crate::ownership::register_closer(crate::ownership::Win::ItemEditor, move || {
@@ -780,6 +779,7 @@ fn wire_text_tools(w: &ui::ItemEditor) {
     wire_ask(w, &backup);
     wire_placeholder_chips(w, Rc::clone(&backup));
     wire_indent(w, Rc::clone(&backup));
+    bind_typing(w, Rc::clone(&backup));
     let weak = w.as_weak();
     w.on_undo_requested(move || {
         if let (Some(w), Some(before)) = (weak.upgrade(), backup.borrow_mut().take()) {
@@ -839,12 +839,12 @@ fn wire_ask(w: &ui::ItemEditor, backup: &Backup) {
     });
 }
 
-/// The text before the last tool, chip or run of Tabs.
+/// The text before the last tool, chip, chosen suggestion or run of Tabs.
 struct Before {
     parts: Vec<String>,
     /// The part that was shown.
     at: usize,
-    /// For a chip or a Tab, the selection (anchor and caret) it was pressed over.
+    /// For a chip, a suggestion or a Tab, the selection (anchor and caret) it was pressed over.
     selected: Option<(i32, i32)>,
     /// For a run of Tabs, the text it left in the field: a Tab pressed there goes on with the run.
     tabbed: Option<String>,
@@ -986,7 +986,7 @@ fn set_template_help(window: &ui::ItemEditor) {
 }
 
 /// Autocomplete and Tab: the placeholder popup's suggestions and choice, and indenting.
-fn bind_typing(w: &ui::ItemEditor) {
+fn bind_typing(w: &ui::ItemEditor, backup: Backup) {
     w.on_popup_flips(crate::item_editor::popup_flips);
     w.on_autocomplete_query(|text, caret| {
         let found = crate::item_editor::placeholder_matches(
@@ -1005,12 +1005,22 @@ fn bind_typing(w: &ui::ItemEditor) {
         let Some(w) = weak.upgrade() else {
             return;
         };
-        if let Some((text, after)) = crate::item_editor::complete_placeholder(
+        if let Some((after_text, after)) = crate::item_editor::complete_placeholder(
             text.as_str(),
             usize::try_from(caret).unwrap_or(0),
             usize::try_from(index).unwrap_or(usize::MAX),
         ) {
-            w.set_content(text.into());
+            // The field's own undo does not know about text set from here.
+            let (parts, at) = current_parts(&w);
+            let selected = (parts[at] == text.as_str()).then_some((caret, caret));
+            *backup.borrow_mut() = Some(Before {
+                parts,
+                at,
+                selected,
+                tabbed: None,
+            });
+            w.invoke_chip_ran();
+            w.set_content(after_text.into());
             w.invoke_place_caret(i32::try_from(after).unwrap_or(i32::MAX));
         }
     });

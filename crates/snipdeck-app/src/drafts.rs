@@ -1,7 +1,8 @@
 //! Drafts of the item editor: what was typed and not yet saved, kept in `drafts/` under the data
 //! folder so a crash, a power cut or a closed window does not lose it.
 //!
-//! One file per editor: `new.json` for the New item editor, `<item id>.json` for an item being
+//! One file per editor: `new.json` for the New item editor (`new-text.json` for one that was opened with
+//! text while another half-typed item was kept), `<item id>.json` for an item being
 //! edited. The editor writes it every [`AUTOSAVE_EVERY`] while something changed (the clock and
 //! the timer belong to the caller, so tests run on a frozen one), and removes it when the item
 //! is saved or the changes are discarded.
@@ -21,7 +22,7 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-use snipdeck_core::{ItemId, ItemKind, ItemLabel};
+use snipdeck_core::{CaseMode, ItemId, ItemKind, ItemLabel, TriggerEnd, TriggerOptions};
 
 /// How often the open editor saves its draft.
 pub const AUTOSAVE_EVERY: Duration = Duration::from_secs(2);
@@ -42,6 +43,8 @@ const MAX_FILE_BYTES: u64 = 2 * crate::item_editor::MAX_TEXT_BYTES as u64 + 256 
 pub enum DraftKey {
     /// The New item editor.
     New,
+    /// A New item editor opened with text while [`New`](Self::New) held another half-typed item.
+    NewWithText,
     /// The editor of this item.
     Item(ItemId),
 }
@@ -50,7 +53,40 @@ impl DraftKey {
     fn file_name(self) -> String {
         match self {
             Self::New => "new.json".to_owned(),
+            Self::NewWithText => "new-text.json".to_owned(),
             Self::Item(id) => format!("{id}.json"),
+        }
+    }
+}
+
+/// The Trigger field of a draft: the code as typed (empty: none), when it fires and how it reads case.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DraftTrigger {
+    /// The code.
+    pub text: String,
+    /// `TriggerEnd::key`.
+    pub end: String,
+    /// `CaseMode::key`.
+    pub case: String,
+}
+
+impl DraftTrigger {
+    /// The field as it stands.
+    #[must_use]
+    pub fn new(text: &str, options: TriggerOptions) -> Self {
+        Self {
+            text: text.to_owned(),
+            end: options.end.key().to_owned(),
+            case: options.case.key().to_owned(),
+        }
+    }
+
+    /// Its options; one this version does not know is the default.
+    #[must_use]
+    pub fn options(&self) -> TriggerOptions {
+        TriggerOptions {
+            end: TriggerEnd::from_key(&self.end).unwrap_or_default(),
+            case: CaseMode::from_key(&self.case).unwrap_or_default(),
         }
     }
 }
@@ -79,6 +115,12 @@ pub struct Draft {
     /// The colour label (`ItemLabel::key`); drafts written before labels existed have none.
     #[serde(default)]
     pub label: Option<String>,
+    /// The Trigger field (`None` in a draft an older version wrote).
+    #[serde(default)]
+    pub trigger: Option<DraftTrigger>,
+    /// "Always paste as plain text" (`None` in a draft an older version wrote).
+    #[serde(default)]
+    pub always_plain: Option<bool>,
     /// For an existing item: what the editor opened with, so that only what was typed is put
     /// back over an item that changed since (a pin, a tag, an Undo).
     #[serde(default)]
@@ -101,6 +143,12 @@ pub struct DraftBase {
     pub tags: Vec<String>,
     /// The colour label (`ItemLabel::key`).
     pub label: Option<String>,
+    /// Its trigger.
+    #[serde(default)]
+    pub trigger: Option<DraftTrigger>,
+    /// "Always paste as plain text".
+    #[serde(default)]
+    pub always_plain: Option<bool>,
 }
 
 /// A digest that says whether two texts are the same.
@@ -137,6 +185,8 @@ impl Draft {
             new_tags,
             source_path,
             label: None,
+            trigger: None,
+            always_plain: None,
             opened: None,
         }
     }
@@ -158,6 +208,8 @@ impl Draft {
             list: self.list.clone(),
             tags: self.tags.clone(),
             label: self.label.clone(),
+            trigger: self.trigger.clone(),
+            always_plain: self.always_plain,
         }
     }
 
@@ -165,6 +217,14 @@ impl Draft {
     #[must_use]
     pub fn with_label(mut self, label: Option<ItemLabel>) -> Self {
         self.label = label.map(|l| l.key().to_owned());
+        self
+    }
+
+    /// The same draft with how the item is used: its trigger and "Always paste as plain text".
+    #[must_use]
+    pub fn with_use(mut self, trigger: DraftTrigger, always_plain: bool) -> Self {
+        self.trigger = Some(trigger);
+        self.always_plain = Some(always_plain);
         self
     }
 
