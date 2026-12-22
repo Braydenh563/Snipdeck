@@ -4,8 +4,10 @@
 
 use super::*;
 use crate::history::{Action, Change, HISTORY_BYTE_BUDGET};
+use crate::item_editor::Origin;
+use crate::main_window::{Section, SelectMode};
 use snipdeck_core::FormatKind;
-use snipdeck_store::Trashable;
+use snipdeck_store::{GroupRepo as _, Trashable};
 
 fn pasting(text: &'static str) -> World {
     build(Opts {
@@ -124,7 +126,7 @@ fn undoing_two_adds_when_one_is_in_the_trash_takes_only_the_live_one() {
         .map(|n| {
             let path = dir.path().join(n);
             std::fs::write(&path, n).expect("write");
-            path
+            path.display().to_string()
         })
         .collect();
     w.ctl.services.clipboard.held_files = files;
@@ -372,11 +374,16 @@ fn undo_passes_the_steps_of_a_now_sensitive_item_and_says_why() {
     edit_text(&mut w, other, "other new");
     edit_text(&mut w, id, "one new");
     w.ctl.toggle_item_sensitive(id);
-    for _ in 0..2 {
-        w.ctl.undo();
-        assert_eq!(text_of(&w, id), "one new", "the text is left as it is");
-        assert!(w.ctl.store.item(id).expect("item").sensitive);
-    }
+    w.ctl.undo();
+    let item = w.ctl.store.item(id).expect("item");
+    assert!(!item.sensitive, "the mark itself can be undone");
+    assert_eq!(item.preview, "one new", "and the card shows its text again");
+    w.ctl.redo();
+    assert!(w.ctl.store.item(id).expect("item").sensitive);
+    w.ctl.undo();
+    w.ctl.undo();
+    assert_eq!(text_of(&w, id), "one new", "the text edit is passed");
+    assert_eq!(message(&w), ToastMessage::UndoStopped);
     w.ctl.undo();
     assert_eq!(text_of(&w, other), "second", "the older step is reached");
 }
