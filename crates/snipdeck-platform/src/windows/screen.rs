@@ -6,9 +6,10 @@
 //!
 //! **Unverified on Windows** (`tools/windows-test/`).
 
-use windows::Win32::Foundation::{POINT, RECT};
+use windows::Win32::Foundation::{LPARAM, POINT, RECT};
 use windows::Win32::Graphics::Gdi::{
-    GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITORINFO, MONITORINFOEXW, MonitorFromPoint,
+    EnumDisplayMonitors, GetMonitorInfoW, HDC, HMONITOR, MONITOR_DEFAULTTONEAREST, MONITORINFO,
+    MONITORINFOEXW, MonitorFromPoint,
 };
 use windows::Win32::System::DataExchange::{
     GetClipboardSequenceNumber, IsClipboardFormatAvailable,
@@ -21,6 +22,9 @@ use windows::Win32::UI::WindowsAndMessaging::{
     GUI_INMOVESIZE, GUITHREADINFO, GetCursorPos, GetGUIThreadInfo, GetSystemMetrics, SM_SWAPBUTTON,
 };
 
+use windows::core::BOOL;
+
+use crate::eyedrop::guarded;
 use crate::route::ScreenRect;
 use crate::win_logic;
 
@@ -102,7 +106,45 @@ pub fn clipboard_picture_state() -> (u32, bool) {
 #[must_use]
 pub fn monitor_at(x: i32, y: i32) -> Option<MonitorFacts> {
     // SAFETY: plain call; `MONITOR_DEFAULTTONEAREST` never returns a null handle.
-    let monitor = unsafe { MonitorFromPoint(POINT { x, y }, MONITOR_DEFAULTTONEAREST) };
+    facts_of(unsafe { MonitorFromPoint(POINT { x, y }, MONITOR_DEFAULTTONEAREST) })
+}
+
+/// Every monitor of the desktop as it is now. Empty when Windows will not say.
+#[must_use]
+pub fn monitors() -> Vec<MonitorFacts> {
+    let mut list: Vec<MonitorFacts> = Vec::new();
+    // SAFETY: the callback only runs during this call, on this thread, and only touches the
+    // vector whose address is passed as `data`.
+    let _ = unsafe {
+        EnumDisplayMonitors(
+            None,
+            None,
+            Some(collect_monitor),
+            LPARAM((&raw mut list) as isize),
+        )
+    };
+    list
+}
+
+unsafe extern "system" fn collect_monitor(
+    monitor: HMONITOR,
+    _dc: HDC,
+    _rect: *mut RECT,
+    data: LPARAM,
+) -> BOOL {
+    // A panic must not unwind into Windows: a monitor that panics is skipped, the walk goes on.
+    guarded(BOOL::from(true), || {
+        // SAFETY: `data` is the `&mut Vec<MonitorFacts>` that `monitors` passed to
+        // `EnumDisplayMonitors`, which calls this on the same thread while that borrow is alive.
+        let list = unsafe { &mut *(data.0 as *mut Vec<MonitorFacts>) };
+        if let Some(facts) = facts_of(monitor) {
+            list.push(facts);
+        }
+        BOOL::from(true)
+    })
+}
+
+fn facts_of(monitor: HMONITOR) -> Option<MonitorFacts> {
     let mut info = MONITORINFOEXW {
         monitorInfo: MONITORINFO {
             cbSize: u32::try_from(size_of::<MONITORINFOEXW>()).ok()?,

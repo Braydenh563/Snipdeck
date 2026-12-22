@@ -14,7 +14,7 @@ use std::time::Duration;
 
 use snipdeck_core::{PasteFailure, UseMode, UseOutcome};
 
-use crate::keys::{KeyEvent, Modifiers, PasteKey, paste_sequence};
+use crate::keys::{KeyEvent, Modifiers, PasteKey, erase_and_paste};
 use crate::payload::Payload;
 use crate::route::{CopyReason, Route};
 
@@ -208,11 +208,38 @@ pub fn use_item_erasing<C: Clipboard, K: Keyboard, T: Timing, G: Into<Go>>(
     erase: usize,
     proceed: &dyn Fn() -> G,
 ) -> Result<UseOutcome, Error> {
-    match begin_item_erasing(env, payload, mode, route, erase, proceed)? {
-        Began::Done(outcome) => Ok(outcome),
+    let began = begin_item_erasing(env, payload, mode, route, erase, proceed)?;
+    Ok(wait_out(env, began))
+}
+
+/// Pastes `payload` with `key` like [`use_item_erasing`], but leaves it on the clipboard: for the
+/// rest of an item whose first part had to stay there. That part is the item's own text, not the
+/// user's clipboard, and putting it back would bring a sensitive text back under a number nobody
+/// waits for.
+///
+/// # Errors
+///
+/// As [`use_item_erasing`].
+pub fn paste_and_leave<C: Clipboard, K: Keyboard, T: Timing, G: Into<Go>>(
+    env: &mut Env<'_, C, K, T>,
+    payload: &Payload,
+    key: PasteKey,
+    proceed: &dyn Fn() -> G,
+) -> Result<UseOutcome, Error> {
+    let began = paste_over(env, payload, key, 0, proceed, None)?;
+    Ok(wait_out(env, began))
+}
+
+/// Waits for the end of a use that has begun.
+fn wait_out<C: Clipboard, K: Keyboard, T: Timing>(
+    env: &mut Env<'_, C, K, T>,
+    began: Began<C>,
+) -> UseOutcome {
+    match began {
+        Began::Done(outcome) => outcome,
         Began::Waiting(mut waiting) => loop {
             if let Some(outcome) = waiting.poll(env.clipboard, env.timing) {
-                return Ok(outcome);
+                return outcome;
             }
             env.timing.sleep(POLL_INTERVAL);
         },
@@ -347,6 +374,18 @@ fn paste_begin<C: Clipboard, K: Keyboard, T: Timing, G: Into<Go>>(
     // A failed snapshot only costs the restore; the paste itself still works, but the outcome says
     // the item was left on the clipboard so a sensitive item can still be cleared later.
     let snapshot = env.clipboard.snapshot().ok();
+    paste_over(env, payload, key, erase, proceed, snapshot)
+}
+
+/// Pastes `payload` over the clipboard `snapshot` holds aside (`None`: nothing to put back).
+fn paste_over<C: Clipboard, K: Keyboard, T: Timing, G: Into<Go>>(
+    env: &mut Env<'_, C, K, T>,
+    payload: &Payload,
+    key: PasteKey,
+    erase: usize,
+    proceed: &dyn Fn() -> G,
+    snapshot: Option<C::Snapshot>,
+) -> Result<Began<C>, Error> {
     let written = env.clipboard.write_transient(payload)?;
     // No paste key until our write is confirmed to be the clipboard's content: a Ctrl+V that
     // lands first would paste whatever was copied before (the item on top of the history).
@@ -366,7 +405,7 @@ fn paste_begin<C: Clipboard, K: Keyboard, T: Timing, G: Into<Go>>(
 
     // Before the last look at the window in front: this may wait for the user to let go of Alt or
     // Win, and Alt+Tab is how the window in front changes.
-    let held = held_after_release(env.keyboard, env.timing);
+    held_after_release(env.keyboard, env.timing);
     let go = proceed().into();
     if go == Go::CopyInstead {
         put_uncut_back(env.clipboard, payload, written);
@@ -391,8 +430,8 @@ fn paste_begin<C: Clipboard, K: Keyboard, T: Timing, G: Into<Go>>(
             Error::SupersededLeft
         });
     }
-    let mut events = crate::keys::backspaces(erase);
-    events.extend(paste_sequence(held, key));
+    // Read again: the look above takes a moment, and the user may just be letting go of a hotkey.
+    let events = erase_and_paste(env.keyboard.held_modifiers(), erase, key);
     if let Err(error) = env.keyboard.send(&events) {
         // The item is still on the clipboard from the transient write. Writing it again would
         // overwrite anything the user copied meanwhile, so it is only done for a cut text, over
@@ -635,6 +674,25 @@ mod tests {
             Ok(Began::Waiting(waiting)) => waiting,
             _ => panic!("the paste key should be out and the paste still waiting"),
         }
+    }
+
+    #[test]
+    fn a_ctrl_let_go_during_the_last_look_is_pressed_again_for_the_paste() {
+        let mut w = World::new();
+        let ctrl = Modifiers {
+            ctrl: true,
+            ..Modifiers::default()
+        };
+        w.keyboard.held_script = vec![ctrl];
+        let _ = waiting(&mut w);
+        assert_eq!(
+            w.keyboard.sent,
+            [crate::keys::paste_sequence(
+                Modifiers::default(),
+                PasteKey::CtrlV
+            )],
+            "never a bare V"
+        );
     }
 
     #[test]

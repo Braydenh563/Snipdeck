@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 
 use snipdeck_core::{Candidate, Matcher, UseMode, UseOutcome};
 use snipdeck_platform::{
-    keys::{Key, KeyEvent},
+    keys::{Key, KeyEvent, unmodified},
     payload::{Data, Payload},
     pipeline::{self, Clipboard, Env, Keyboard, Timing},
     route::{CopyReason, Route, ScreenRect},
@@ -74,7 +74,26 @@ pub enum SkipReason {
 }
 
 impl SkipReason {
-    /// The sentence Troubleshoot shows (literal English, like the other checks).
+    /// Every reason, in the order of [`code`](Self::code).
+    pub const ALL: [Self; 9] = [
+        Self::PasswordField,
+        Self::FocusMoved,
+        Self::SnipdeckWindow,
+        Self::SnipdeckDialog,
+        Self::ItemChanged,
+        Self::ExcludedApp,
+        Self::ElevatedApp,
+        Self::NothingFocused,
+        Self::KeyTyped,
+    ];
+
+    /// The number `DoctorTexts` knows this reason by.
+    #[must_use]
+    pub const fn code(self) -> i32 {
+        self as i32
+    }
+
+    /// The English sentence for the copied report; the window's is in `DoctorTexts`.
     #[must_use]
     pub const fn sentence(self) -> &'static str {
         match self {
@@ -168,6 +187,13 @@ where
         self.sync_typing(true);
     }
 
+    /// Windows woke up, was unlocked or connected to: the typing hook may be gone.
+    pub fn session_resumed(&mut self) {
+        if let Some(typing) = &mut self.typing {
+            typing.rearm();
+        }
+    }
+
     /// Whether any typing feature is on (so the keyboard hook is wanted).
     #[must_use]
     pub fn typing_wanted(&self) -> bool {
@@ -215,7 +241,14 @@ where
                 key: Key::Tab,
                 down,
             };
-            let _ = self.services.keyboard.send(&[tab(true), tab(false)]);
+            // It was typed on its own: a Ctrl or Alt pressed since must not make it Ctrl+Tab.
+            let held = self.services.keyboard.held_modifiers();
+            if held.alt || held.win {
+                // Alt+Tab is under way: letting go of Alt here would end it.
+                return outcome;
+            }
+            let events = unmodified(held, [tab(true), tab(false)]);
+            let _ = self.services.keyboard.send(&events);
         }
         outcome
     }

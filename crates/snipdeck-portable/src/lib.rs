@@ -67,5 +67,5 @@ pub use importers::{
     import_folder, import_phraseexpress_csv, import_textexpander_csv,
 };
 pub use limits::{ENVELOPE_OVERHEAD_BYTES, Limits, TEXT_LIMIT};
-pub use plan::Library;
+pub use plan::{Library, SensitiveItem, sensitive_not_among};
 pub use report::{ImportReport, MAX_TRIGGERS_LISTED, MAX_WARNINGS, Note, Warning};

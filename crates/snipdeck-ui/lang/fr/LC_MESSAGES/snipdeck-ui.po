@@ -223,6 +223,9 @@ msgstr "Ajouter l’extrait"
 msgid "Add list"
 msgstr "Ajouter une liste"
 
+msgid "Add question"
+msgstr "Ajouter la question"
+
 msgid "Add selected item to paste stack"
 msgstr "Ajouter l’extrait sélectionné à la pile à coller"
 
@@ -315,6 +318,11 @@ msgstr "Supprimer aussi ses extraits"
 msgid "Also forget the encryption key"
 msgstr "Oublier aussi la clé de chiffrement"
 
+msgid "Also in {n} other place"
+msgid_plural "Also in {n} other places"
+msgstr[0] "Aussi à {n} autre endroit"
+msgstr[1] "Aussi à {n} autres endroits"
+
 msgid "Also keep what I copy?"
 msgstr "Conserver aussi ce que je copie ?"
 
@@ -351,6 +359,9 @@ msgstr "Une réponse reprise, avec une transformation"
 msgid "An item is open in the editor, so the pasted text was not added. Close it, then paste again."
 msgstr "Un extrait est ouvert dans l’éditeur, donc le texte collé n’a pas été ajouté. Fermez-le, puis collez à nouveau."
 
+msgid "An item is open in the editor. Close it, then make the template again."
+msgstr "Un extrait est ouvert dans l’éditeur. Fermez-le, puis créez de nouveau le modèle."
+
 msgid "Analogous"
 msgstr "Analogues"
 
@@ -373,7 +384,7 @@ msgid "Another item already uses this trigger."
 msgstr "Un autre extrait utilise déjà ce déclencheur."
 
 msgid "Another job on your library is still running. Try again when it has finished."
-msgstr "ne autre opération sur votre bibliothèque est encore en cours. Réessayez une fois qu’elle est terminée."
+msgstr "Une autre opération sur votre bibliothèque est encore en cours. Réessayez une fois qu’elle est terminée."
 
 msgid "Another list on this board already has this name."
 msgstr "Une autre liste de ce tableau porte déjà ce nom."
@@ -383,6 +394,9 @@ msgstr "Un autre programme utilise déjà {}."
 
 msgid "Another program is using your Snipdeck library, so Snipdeck can’t open it. Close any other Snipdeck and any program that has the folder open, then start Snipdeck again."
 msgstr "Un autre programme utilise votre bibliothèque Snipdeck, Snipdeck ne peut donc pas l’ouvrir. Fermez tout autre Snipdeck et tout programme qui a le dossier ouvert, puis relancez Snipdeck."
+
+msgid "Another question already has this name. Choose a different one."
+msgstr "Une autre question porte déjà ce nom. Choisissez-en un différent."
 
 msgid "Anywhere in Windows"
 msgstr "Partout dans Windows"
@@ -410,6 +424,12 @@ msgstr "Les flèches redimensionnent le panneau"
 
 msgid "As soon as it is typed"
 msgstr "Dès qu'il est tapé"
+
+msgid "Ask each time…"
+msgstr "Demander à chaque fois…"
+
+msgid "Ask for “{}” each time you use this item"
+msgstr "Demander « {} » à chaque utilisation de cet extrait"
 
 msgid "Asks for a date, today if left empty"
 msgstr "Demande une date, aujourd’hui si elle est vide"
@@ -487,6 +507,9 @@ msgstr "Devant une option, il marque celle qui est choisie au départ. Une optio
 
 msgid "Below"
 msgstr "En dessous"
+
+msgid "Blank"
+msgstr "Champ"
 
 msgid "Blue"
 msgstr "Bleu"
@@ -653,8 +676,8 @@ msgstr "Choisissez des lignes confortables, compactes ou des tuiles."
 msgid "Choose folder…"
 msgstr "Choisir un dossier…"
 
-msgid "Choose one to add it where the cursor is. It is filled in when you use the item."
-msgstr "Choisissez-en un pour l’ajouter à l’emplacement du curseur. Il est rempli quand vous utilisez l’extrait."
+msgid "Choose one to add it at the cursor, or select text first to turn it into one."
+msgstr "Choisissez-en un pour l’ajouter au curseur, ou sélectionnez d’abord du texte à transformer."
 
 msgid "Choose tags"
 msgstr "Choisir des étiquettes"
@@ -1233,6 +1256,9 @@ msgstr "Sombre"
 msgid "Data folder"
 msgstr "Dossier de données"
 
+msgid "Date"
+msgstr "Date"
+
 msgid "Date and time format"
 msgstr "Format de date et d’heure"
 
@@ -1511,6 +1537,9 @@ msgstr "Enter crée « {} » dans {}"
 msgid "Enter keeps the name, Esc keeps the default"
 msgstr "Enter garde le nom, Esc garde le nom par défaut"
 
+msgid "Enter the master password you had when this backup was made. Without it, its sensitive items can’t be restored."
+msgstr "Saisissez le mot de passe principal que vous aviez lors de la création de cette sauvegarde. Sans lui, ses extraits sensibles ne peuvent pas être restaurés."
+
 msgid "Enter your master password to use the sensitive items in your library. Your other items are always available."
 msgstr "Saisissez votre mot de passe principal pour utiliser les extraits sensibles de votre bibliothèque. Vos autres extraits restent toujours disponibles."
 
@@ -1727,6 +1756,9 @@ msgstr "Mis en forme (garde la police de l’appli) : vraie mise en forme pour W
 msgid "Fraktur"
 msgstr "Gothique"
 
+msgid "From an earlier form. Fills in only what you have not answered yet."
+msgstr "Depuis un formulaire précédent. Ne remplit que ce à quoi vous n’avez pas encore répondu."
+
 msgid "From another library"
 msgstr "D'une autre bibliothèque"
 
@@ -1756,6 +1788,9 @@ msgstr "Donnez un nom au tableau."
 
 msgid "Give the list a name."
 msgstr "Donnez un nom à la liste."
+
+msgid "Give the question a name."
+msgstr "Donnez un nom à la question."
 
 msgid "Gives the Panel a taskbar button and an Alt+Tab entry while it is on screen. Pasting still goes to the app you were in before. Off keeps it out of both; the tray icon and the Panel shortcut still bring it back."
 msgstr "Donne au Panneau un bouton dans la barre des tâches et une entrée dans Alt+Tab tant qu’il est affiché. Le collage va toujours dans l’application où vous étiez avant. Désactivé, il reste absent des deux ; l’icône de la zone de notification et le raccourci du Panneau le ramènent quand même."
@@ -1960,6 +1995,9 @@ msgstr "Icônes"
 
 msgid "Icons can’t be added to a list yet"
 msgstr "Les icônes ne peuvent pas encore être ajoutées à une liste"
+
+msgid "If you can, restore this backup in the Windows account that made it."
+msgstr "Si possible, restaurez cette sauvegarde dans le compte Windows qui l’a créée."
 
 msgid "If you forget this password, your sensitive items can never be opened again. Snipdeck cannot reset it and keeps no recovery key. Your other items are not affected."
 msgstr "Si vous oubliez ce mot de passe, vos extraits sensibles ne pourront plus jamais être ouverts. Snipdeck ne peut pas le réinitialiser et ne conserve aucune clé de récupération. Vos autres extraits ne sont pas affectés."
@@ -2295,6 +2333,9 @@ msgstr "Long : {}"
 msgid "Lowest: {}"
 msgstr "Minimum : {}"
 
+msgid "Made from the items you selected, which stay as they are. Each part in curly brackets is a place where they differ."
+msgstr "Créé à partir des extraits sélectionnés, qui restent inchangés. Chaque partie entre accolades est un endroit où ils diffèrent."
+
 msgid "Main list"
 msgstr "Liste principale"
 
@@ -2309,6 +2350,9 @@ msgstr "Densité des listes principales : compacte"
 
 msgid "Main window"
 msgstr "Fenêtre principale"
+
+msgid "Make a template from these…"
+msgstr "Créer un modèle à partir de ceux-ci…"
 
 msgid "Make current"
 msgstr "Définir comme actuelle"
@@ -2583,6 +2627,12 @@ msgstr "Nom"
 msgid "Name for the new tag"
 msgstr "Nom de la nouvelle étiquette"
 
+msgid "Name of the question"
+msgstr "Nom de la question"
+
+msgid "Name of the question, such as Customer"
+msgstr "Nom de la question, par exemple Client"
+
 msgid "Names can have at most {} characters"
 msgstr "Les noms peuvent comporter au maximum {} caractères"
 
@@ -2730,6 +2780,9 @@ msgstr "Aucun extrait n’est marqué comme sensible."
 msgid "No item uses this tag."
 msgstr "Aucun extrait n'utilise cette étiquette."
 
+msgid "No items were restored"
+msgstr "Aucun extrait n’a été restauré"
+
 msgid "No items with this tag"
 msgstr "Aucun extrait avec cette étiquette"
 
@@ -2831,6 +2884,9 @@ msgid_plural "Nothing is kept unless you say Yes, and you can change this any ti
 msgstr[0] "Rien n’est conservé tant que vous ne répondez pas Oui, et vous pouvez le modifier à tout moment dans les Paramètres. Récent conserve le texte que vous copiez, uniquement sur cet ordinateur, pour les {} dernières copies ou {} jour, selon la première limite atteinte. Les mots de passe des gestionnaires de mots de passe et les extraits Sensibles ne sont jamais conservés."
 msgstr[1] "Rien n’est conservé tant que vous ne répondez pas Oui, et vous pouvez le modifier à tout moment dans les Paramètres. Récent conserve le texte que vous copiez, uniquement sur cet ordinateur, pour les {} dernières copies ou les {} derniers jours, selon la première limite atteinte. Les mots de passe des gestionnaires de mots de passe et les extraits Sensibles ne sont jamais conservés."
 
+msgid "Nothing left to fill in"
+msgstr "Plus rien à remplir"
+
 msgid "Nothing matches the filter"
 msgstr "Rien ne correspond au filtre"
 
@@ -2887,6 +2943,9 @@ msgstr "Rien n’a été collé : une autre fenêtre est passée au premier plan
 
 msgid "Nothing was removed."
 msgstr "Rien n’a été supprimé."
+
+msgid "Nothing was restored. Restore or rebuild again to go on without the sensitive items."
+msgstr "Rien n’a été restauré. Relancez la restauration ou la reconstruction pour continuer sans les extraits sensibles."
 
 msgid "Nothing with this tag matches “{}”."
 msgstr "Aucun extrait de cette étiquette ne correspond à « {} »."
@@ -3077,8 +3136,8 @@ msgstr "Orange"
 msgid "Other colour"
 msgstr "Autre couleur"
 
-msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on) and the clipboard when you use an item."
-msgstr "En dehors de ce dossier, Snipdeck n’écrit que l’entrée de démarrage de Windows (si vous l’activez), les entrées du menu contextuel de l’Explorateur (si vous les laissez activées) et le presse-papiers quand vous utilisez un extrait."
+msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on), the clipboard when you use an item, and, when you paste a File item, copies of its files in %TEMP%\\Snipdeck or %USERPROFILE%\\Snipdeck paste files, removed by a later paste, a cleared clipboard or the next start."
+msgstr "En dehors de ce dossier, Snipdeck n’écrit que le lancement au démarrage de Windows (si vous l’activez), les commandes du menu contextuel de l’Explorateur (si vous les laissez activées), le presse-papiers quand vous utilisez un extrait et, quand vous collez un extrait Fichier, des copies de ses fichiers dans %TEMP%\\Snipdeck ou %USERPROFILE%\\Snipdeck paste files, supprimées par un collage ultérieur, un presse-papiers vidé ou le prochain démarrage."
 
 msgid "PNG ink: dark (click for theme colour)"
 msgstr "Encre du PNG : sombre (cliquer pour la couleur du thème)"
@@ -3150,6 +3209,9 @@ msgstr "Largeur du panneau"
 
 msgid "Part {} of {}"
 msgstr "Partie {} sur {}"
+
+msgid "Password accepted. Restore or rebuild again to bring back the sensitive items."
+msgstr "Mot de passe accepté. Relancez la restauration ou la reconstruction pour récupérer les extraits sensibles."
 
 msgid "Paste"
 msgstr "Coller"
@@ -3706,6 +3768,9 @@ msgstr "Redimensionner le volet de détails"
 msgid "Restart"
 msgstr "Recommencer"
 
+msgid "Restart Windows, then try again."
+msgstr "Redémarrez Windows, puis réessayez."
+
 msgid "Restart paste stack"
 msgstr "Recommencer la pile à coller"
 
@@ -3717,6 +3782,9 @@ msgstr "Restaurer l’extrait sélectionné"
 
 msgid "Restore the backup of {}"
 msgstr "Restaurer la sauvegarde du {}"
+
+msgid "Restore this backup again to enter it."
+msgstr "Restaurez à nouveau cette sauvegarde pour le saisir."
 
 msgid "Restored board “{}”"
 msgstr "Tableau « {} » restauré"
@@ -3987,6 +4055,9 @@ msgstr "Voir les astuces"
 msgid "Select"
 msgstr "Sélectionner"
 
+msgid "Select a part of the text that changes, such as a name. Snipdeck asks for it when you use the item."
+msgstr "Sélectionnez une partie du texte qui change, comme un nom. Snipdeck la demande quand vous utilisez l’extrait."
+
 msgid "Select all"
 msgstr "Tout sélectionner"
 
@@ -4002,17 +4073,26 @@ msgstr "Sélectionner tous les extraits"
 msgid "Select items"
 msgstr "Sélectionner des extraits"
 
+msgid "Select only text, code or link items. Pictures, files and templates can’t be used."
+msgstr "Sélectionnez uniquement des extraits de type texte, code ou lien. Les images, les fichiers et les modèles ne conviennent pas."
+
 msgid "Select or unselect the row"
 msgstr "Sélectionner ou désélectionner la ligne"
 
 msgid "Select part of it, then click a style to rewrite that part."
 msgstr "Sélectionnez une partie, puis cliquez sur un style pour la réécrire."
 
+msgid "Select plain text only, not part of a placeholder."
+msgstr "Sélectionnez uniquement du texte simple, pas une partie d’un espace réservé."
+
 msgid "Select several items"
 msgstr "Sélectionner plusieurs extraits"
 
 msgid "Select the items to group first"
 msgstr "Sélectionnez d'abord les extraits à regrouper"
+
+msgid "Select the part of the text that changes, such as a name."
+msgstr "Sélectionnez la partie du texte qui change, comme un nom."
 
 msgid "Selected symbol"
 msgstr "Symbole sélectionné"
@@ -4223,6 +4303,9 @@ msgstr "Snipdeck (raccourcis en pause)"
 msgid "Snipdeck always keeps the default board"
 msgstr "Snipdeck conserve toujours le tableau par défaut"
 
+msgid "Snipdeck asks for “{0}” each time you use this item, and suggests “{1}”."
+msgstr "Snipdeck demande « {0} » à chaque utilisation de cet extrait et propose « {1} »."
+
 msgid "Snipdeck cannot write to its data folder: {}"
 msgstr "Snipdeck ne peut pas écrire dans son dossier de données : {}"
 
@@ -4246,6 +4329,12 @@ msgstr "Snipdeck n’a pas pu ouvrir ce fichier. Vérifiez qu’il existe toujou
 
 msgid "Snipdeck couldn’t open the encryption key, so nothing was saved."
 msgstr "Snipdeck n’a pas pu ouvrir la clé de chiffrement, rien n’a donc été enregistré."
+
+msgid "Snipdeck couldn’t open the key to your sensitive items, so they stay locked. Your other items work as usual."
+msgstr "Snipdeck n’a pas pu ouvrir la clé de vos extraits sensibles, ils restent donc verrouillés. Vos autres extraits fonctionnent comme d’habitude."
+
+msgid "Snipdeck couldn’t open the key to your sensitive items, so they would be left out. Nothing was done."
+msgstr "Snipdeck n’a pas pu ouvrir la clé de vos extraits sensibles, ils seraient donc laissés de côté. Rien n’a été fait."
 
 msgid "Snipdeck couldn’t open your library"
 msgstr "Snipdeck n’a pas pu ouvrir votre bibliothèque"
@@ -4597,6 +4686,9 @@ msgstr "Ce fichier dépasse {} Mo, la taille maximale d’un extrait."
 msgid "That is too many files to add at once"
 msgstr "Il y a trop de fichiers à ajouter en une fois"
 
+msgid "That is too much text to compare. Select fewer or shorter items."
+msgstr "Il y a trop de texte à comparer. Sélectionnez moins d’extraits ou des extraits plus courts."
+
 msgid "That isn’t a Beeftext export."
 msgstr "Ce n’est pas un export Beeftext."
 
@@ -4654,6 +4746,9 @@ msgstr "La corbeille est vide"
 msgid "The Windows clipboard history has no text in it yet. Copy some text, then try again."
 msgstr "L’Historique du Presse-papiers ne contient encore aucun texte. Copiez du texte, puis réessayez."
 
+msgid "The attachments take {} MB; a backup holds at most {} MB in all. Past that, backups stop. Delete the largest pictures and files you no longer need."
+msgstr "Les pièces jointes occupent {} Mo ; une sauvegarde en contient au plus {} Mo en tout. Au-delà, les sauvegardes s’arrêtent. Supprimez les plus grosses images et les plus gros fichiers devenus inutiles."
+
 msgid "The backups cannot be read: {}"
 msgstr "Les sauvegardes ne peuvent pas être lues : {}"
 
@@ -4673,6 +4768,17 @@ msgstr "Le presse-papiers avant la dernière copie (2 à 25)"
 
 msgid "The colour pick timed out"
 msgstr "La sélection de couleur a expiré"
+
+msgid "The current version of {} sensitive item was not in the backup."
+msgid_plural "The current versions of {} sensitive items were not in the backup."
+msgstr[0] "La version actuelle de {} extrait sensible ne figurait pas dans la sauvegarde."
+msgstr[1] "Les versions actuelles de {} extraits sensibles ne figuraient pas dans la sauvegarde."
+
+msgid "The data folder is in a folder {} syncs. A sync client or a share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups in the synced folder instead."
+msgstr "Le dossier de données se trouve dans un dossier que {} synchronise. Un client de synchronisation ou un partage peut copier la bibliothèque à moitié ou l’ouvrir sur deux ordinateurs à la fois, ce qui peut l’endommager. Gardez la bibliothèque sur un disque local et placez plutôt les sauvegardes dans le dossier synchronisé."
+
+msgid "The data folder is in a network location. A sync client or a share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups in the synced folder instead."
+msgstr "Le dossier de données se trouve sur un emplacement réseau. Un client de synchronisation ou un partage peut copier la bibliothèque à moitié ou l’ouvrir sur deux ordinateurs à la fois, ce qui peut l’endommager. Gardez la bibliothèque sur un disque local et placez plutôt les sauvegardes dans le dossier synchronisé."
 
 msgid "The disk is full, so Snipdeck can’t open your library. Your library was left as it was. Free up some space, then start Snipdeck again."
 msgstr "Le disque est plein, Snipdeck ne peut donc pas ouvrir votre bibliothèque. Votre bibliothèque est restée telle quelle. Libérez de l’espace, puis relancez Snipdeck."
@@ -4718,8 +4824,38 @@ msgstr "La clé ne peut pas être vérifiée : {}"
 msgid "The key opens the encrypted items in exports you saved earlier. If you forget it, those items can never be opened again."
 msgstr "La clé ouvre les extraits chiffrés des exports enregistrés plus tôt. Si vous l’oubliez, ces extraits ne pourront plus jamais être ouverts."
 
+msgid "The last trigger was not expanded: a Snipdeck window was in front."
+msgstr "Le dernier déclencheur n’a pas été développé : une fenêtre Snipdeck était au premier plan."
+
+msgid "The last trigger was not expanded: another key was typed before it went out."
+msgstr "Le dernier déclencheur n’a pas été développé : une autre touche a été saisie avant son envoi."
+
+msgid "The last trigger was not expanded: its item changed (now Sensitive, or the code was reassigned)."
+msgstr "Le dernier déclencheur n’a pas été développé : son extrait a changé (désormais Sensible, ou le code a été réattribué)."
+
+msgid "The last trigger was not expanded: no text field had the focus."
+msgstr "Le dernier déclencheur n’a pas été développé : aucun champ de texte n’avait le focus."
+
+msgid "The last trigger was not expanded: the Picker or a fill form was open."
+msgstr "Le dernier déclencheur n’a pas été développé : le sélecteur ou un formulaire à remplir était ouvert."
+
+msgid "The last trigger was not expanded: the field is a password box (or could not be checked in time)."
+msgstr "Le dernier déclencheur n’a pas été développé : le champ est un champ de mot de passe (ou n’a pas pu être vérifié à temps)."
+
+msgid "The last trigger was not expanded: the focus moved to another window or field."
+msgstr "Le dernier déclencheur n’a pas été développé : le focus est passé à une autre fenêtre ou un autre champ."
+
+msgid "The last trigger was not expanded: the program is on the \"never paste\" list."
+msgstr "Le dernier déclencheur n’a pas été développé : le programme figure dans la liste « ne jamais coller »."
+
+msgid "The last trigger was not expanded: the program runs as administrator."
+msgstr "Le dernier déclencheur n’a pas été développé : le programme s’exécute en tant qu’administrateur."
+
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "La bibliothèque n’a pas pu être déverrouillée ni modifiée. Rien n’a été modifié."
+
+msgid "The library holds {} items; a backup holds at most {}. Past that, backups stop. Delete what you no longer need or export a part and remove it."
+msgstr "La bibliothèque contient {} extraits ; une sauvegarde en contient au plus {}. Au-delà, les sauvegardes s’arrêtent. Supprimez ce qui ne sert plus, ou exportez-en une partie puis retirez-la."
 
 msgid "The licences of the libraries Snipdeck is built from. Emoji art: Microsoft Fluent Emoji (MIT). Icons: Phosphor (MIT). Emoji names and keywords: Unicode CLDR (Unicode-3.0)."
 msgstr "Les licences des bibliothèques avec lesquelles Snipdeck est construit. Illustrations des emoji : Microsoft Fluent Emoji (MIT). Icônes : Phosphor (MIT). Noms et mots-clés des emoji : Unicode CLDR (Unicode-3.0)."
@@ -4729,9 +4865,6 @@ msgstr "La liste contient au maximum {} programmes."
 
 msgid "The list “{}” is deleted for good, with {}. This can’t be undone."
 msgstr "La liste « {} » est supprimée définitivement, avec {}. Cette action est irréversible."
-
-msgid "The master password could not be changed. Nothing was changed. If this keeps failing, clear Recent and try again."
-msgstr "Le mot de passe principal n’a pas pu être modifié. Rien n’a été modifié. Si l’échec se répète, videz Récents et réessayez."
 
 msgid "The newest backup is from {}, {} days ago ({} kept)."
 msgstr "La dernière sauvegarde date du {}, il y a {} jours ({} conservées)."
@@ -4815,6 +4948,12 @@ msgstr "Il n’existe aucune liste où enregistrer. Ajoutez d’abord une liste.
 msgid "These shortcuts are not working: {}. Settings > Shortcuts says why."
 msgstr "Ces raccourcis ne fonctionnent pas : {}. Paramètres > Raccourcis indique pourquoi."
 
+msgid "These texts are the same, so there is nothing to fill in"
+msgstr "Ces textes sont identiques, il n’y a donc rien à remplir"
+
+msgid "These texts have too little in common for one template"
+msgstr "Ces textes ont trop peu en commun pour un seul modèle"
+
 msgid "Third-party notices"
 msgstr "Mentions des tiers"
 
@@ -4825,9 +4964,6 @@ msgstr[1] "Cette sauvegarde contient {} extraits ; la précédente en contenait 
 
 msgid "This backup is from another library."
 msgstr "Cette sauvegarde provient d’une autre bibliothèque."
-
-msgid "This backup is protected by a master password. Enter it, then restore again. Or close the window and restore again without its sensitive items."
-msgstr "Cette sauvegarde est protégée par un mot de passe principal. Saisissez-le, puis restaurez de nouveau. Ou fermez la fenêtre et restaurez de nouveau sans ses extraits sensibles."
 
 msgid "This board"
 msgstr "Ce tableau"
@@ -4881,6 +5017,9 @@ msgstr "Cette liste est vide"
 
 msgid "This looks like a password or key, so it was not saved. Check it, then save."
 msgstr "Cela ressemble à un mot de passe ou à une clé, donc rien n’a été enregistré. Vérifiez-le, puis enregistrez."
+
+msgid "This number can be read two ways. Type it without thousands separators, such as {}."
+msgstr "Ce nombre peut se lire de deux façons. Saisissez-le sans séparateurs de milliers, par exemple {}."
 
 msgid "This screen could not be captured"
 msgstr "Cet écran n’a pas pu être capturé"
@@ -4963,8 +5102,8 @@ msgstr "Pour récupérer ensuite une sauvegarde, utilisez Paramètres > Sauvegar
 msgid "To paste several items in order, open an item’s menu and choose Add to paste stack."
 msgstr "Pour coller plusieurs extraits dans l’ordre, ouvrez le menu d’un extrait et choisissez Ajouter à la pile à coller."
 
-msgid "To remove everything, use Erase library under Backups and your data, then delete the folder."
-msgstr "Pour tout supprimer, utilisez Effacer la bibliothèque sous Sauvegardes et vos données, puis supprimez le dossier."
+msgid "To remove everything, use Erase library under Backups and your data, then delete that folder and, if it is still there, the folder of pasted files."
+msgstr "Pour tout supprimer, utilisez Effacer la bibliothèque sous Sauvegardes et vos données, puis supprimez ce dossier et, s’il existe encore, le dossier des fichiers collés."
 
 msgid "Today is {} and it is {}. Placeholders in braces fill in when you use the card."
 msgstr "Nous sommes le {} et il est {}. Les repères entre accolades sont remplis quand vous utilisez la carte."
@@ -5028,6 +5167,9 @@ msgstr "Dépannage…"
 
 msgid "Try a template"
 msgstr "Essayer un modèle"
+
+msgid "Try another backup."
+msgstr "Essayez une autre sauvegarde."
 
 msgid "Try another word, or a different kind."
 msgstr "Essayez un autre mot, ou un autre type."
@@ -5143,6 +5285,9 @@ msgstr "Déverrouiller"
 msgid "Unlock Snipdeck"
 msgstr "Déverrouiller Snipdeck"
 
+msgid "Unlock this backup’s sensitive items"
+msgstr "Déverrouiller les extraits sensibles de cette sauvegarde"
+
 msgid "Unlock window"
 msgstr "Fenêtre de déverrouillage"
 
@@ -5191,6 +5336,9 @@ msgstr "Sans étiquette"
 msgid "Up or Down"
 msgstr "Haut ou Bas"
 
+msgid "Updating your library…"
+msgstr "Mise à jour de votre bibliothèque…"
+
 msgid "Use"
 msgstr "Utiliser"
 
@@ -5205,6 +5353,9 @@ msgstr "{} caractères au maximum."
 
 msgid "Use just the program’s file name, like notepad.exe."
 msgstr "Utilisez uniquement le nom de fichier du programme, par exemple notepad.exe."
+
+msgid "Use last answers"
+msgstr "Utiliser les dernières réponses"
 
 msgid "Use result N"
 msgstr "Utiliser le résultat N"
@@ -5392,6 +5543,9 @@ msgstr "Historique du Presse-papiers"
 msgid "Windows clipboard history is turned off. Turn it on in Windows Settings > System > Clipboard, copy some text, then try again."
 msgstr "L’Historique du Presse-papiers est désactivé. Activez-le dans Paramètres Windows > Système > Presse-papiers, copiez du texte, puis réessayez."
 
+msgid "Windows couldn’t open this backup’s key"
+msgstr "Windows n’a pas pu ouvrir la clé de cette sauvegarde"
+
 msgid "Windows did not let Snipdeck read Windows clipboard history on this PC."
 msgstr "Windows n'a pas permis à Snipdeck de lire l'Historique du Presse-papiers sur ce PC."
 
@@ -5409,6 +5563,9 @@ msgstr "Windows a désactivé Snipdeck dans Paramètres > Applications > Démarr
 
 msgid "Windows keeps {} for itself. Choose another."
 msgstr "Windows se réserve {}. Choisissez-en un autre."
+
+msgid "Windows no longer opens this library’s key, so the password can’t unlock it. This happens on another PC or account, or after a Windows password reset."
+msgstr "Windows n’ouvre plus la clé de cette bibliothèque, le mot de passe ne peut donc pas la déverrouiller. Cela arrive sur un autre PC ou un autre compte, ou après une réinitialisation du mot de passe Windows."
 
 msgid "Windows refused {} (Windows error {})."
 msgstr "Windows a refusé {} (erreur Windows {})."
@@ -5463,6 +5620,9 @@ msgstr "Votre bibliothèque actuelle est mise de côté, pas supprimée. Les ext
 
 msgid "Your first item"
 msgstr "Votre premier extrait"
+
+msgid "Your library couldn’t be encrypted again, so nothing was changed. If this keeps failing, clear Recent and try again."
+msgstr "Votre bibliothèque n’a pas pu être rechiffrée, rien n’a donc été modifié. Si l’échec se répète, videz Récents et réessayez."
 
 msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. Settings > Backups and your data > Restore brings back a backup."
 msgstr "Votre bibliothèque n’a pas pu être ouverte ; elle a été déplacée vers {} dans votre dossier de données Snipdeck. Paramètres > Sauvegardes et vos données > Restaurer ramène une sauvegarde."
@@ -5847,6 +6007,9 @@ msgstr "épinglage"
 msgid "pin always on top stay hide click away blur"
 msgstr "épingler toujours au premier plan rester masquer clic ailleurs"
 
+msgid "placeholders blanks fill in form examples combine merge similar"
+msgstr "espaces réservés champs remplir formulaire exemples combiner fusionner semblables"
+
 msgid "preferences options configure hotkeys theme backup"
 msgstr "préférences options configurer raccourcis thème sauvegarde"
 
@@ -5922,8 +6085,17 @@ msgstr "étiquettes : {}"
 msgid "the choice option {} is listed twice"
 msgstr "l’option de choix {} figure deux fois"
 
+msgid "the data in this backup is damaged"
+msgstr "les données de cette sauvegarde sont endommagées"
+
 msgid "the prompt needs a name, e.g. {}"
 msgstr "l’invite a besoin d’un nom, p. ex. {}"
+
+msgid "this backup’s key belongs to another Windows account or PC, or a Windows password reset locked it"
+msgstr "la clé de cette sauvegarde appartient à un autre compte Windows ou à un autre PC, ou une réinitialisation du mot de passe Windows l’a verrouillée"
+
+msgid "this backup’s master password wasn’t entered"
+msgstr "le mot de passe principal de cette sauvegarde n’a pas été saisi"
 
 msgid "to insert"
 msgstr "pour insérer"
@@ -5969,6 +6141,9 @@ msgstr "affichage mode disposition liste dense lignes hauteur espacement bascule
 
 msgid "window geometry default restore move resize cut off"
 msgstr "fenêtre géométrie défaut restaurer déplacer taille coupé"
+
+msgid "your library doesn’t have this backup’s key"
+msgstr "votre bibliothèque n’a pas la clé de cette sauvegarde"
 
 msgid "{n} board is in use."
 msgid_plural "{n} boards are in use."
@@ -6086,6 +6261,11 @@ msgid_plural "{} files in this archive are not known to this version and were le
 msgstr[0] "{} fichier de cette archive n’est pas connu de cette version et a été laissé de côté."
 msgstr[1] "{} fichiers de cette archive ne sont pas connus de cette version et ont été laissés de côté."
 
+msgid "{} file was not imported: only .txt and .md files are."
+msgid_plural "{} files were not imported: only .txt and .md files are."
+msgstr[0] "{} fichier n’a pas été importé : seuls les fichiers .txt et .md le sont."
+msgstr[1] "{} fichiers n’ont pas été importés : seuls les fichiers .txt et .md le sont."
+
 msgid "{} file, {} in all"
 msgid_plural "{} files, {} in all"
 msgstr[0] "{} fichier, {} au total"
@@ -6188,6 +6368,11 @@ msgid_plural "{} items with an attachment that could not be read were left out w
 msgstr[0] "{} extrait avec une pièce jointe illisible a été laissé de côté à la création de ce fichier."
 msgstr[1] "{} extraits avec une pièce jointe illisible ont été laissés de côté à la création de ce fichier."
 
+msgid "{} list name, with its board’s name in front, was too long and was cut."
+msgid_plural "{} list names, with their board’s name in front, were too long and were cut."
+msgstr[0] "{} nom de liste, précédé du nom du tableau, était trop long et a été coupé."
+msgstr[1] "{} noms de liste, précédés du nom du tableau, étaient trop longs et ont été coupés."
+
 msgid "{} match in all boards"
 msgid_plural "{} matches in all boards"
 msgstr[0] "{} résultat dans tous les tableaux"
@@ -6267,6 +6452,11 @@ msgstr "{} reprend une réponse, mais rien ne demande {}"
 msgid "{} selected"
 msgstr "{} sélectionné(s)"
 
+msgid "{} sensitive item can’t be checked while your library is locked. Unlock it, then restore."
+msgid_plural "{} sensitive items can’t be checked while your library is locked. Unlock it, then restore."
+msgstr[0] "{} extrait sensible ne peut pas être vérifié tant que votre bibliothèque est verrouillée. Déverrouillez-la, puis restaurez."
+msgstr[1] "{} extraits sensibles ne peuvent pas être vérifiés tant que votre bibliothèque est verrouillée. Déverrouillez-la, puis restaurez."
+
 msgid "{} sensitive item is encrypted with a key this library does not have and was skipped."
 msgid_plural "{} sensitive items are encrypted with a key this library does not have and were skipped."
 msgstr[0] "{} extrait sensible est chiffré avec une clé que cette bibliothèque ne possède pas et a été ignoré."
@@ -6277,20 +6467,30 @@ msgid_plural "{} sensitive items are stored as plain text (no encryption key yet
 msgstr[0] "{} extrait sensible est stocké en clair (pas encore de clé de chiffrement) : masqué et lisible, mais non chiffré."
 msgstr[1] "{} extraits sensibles sont stockés en clair (pas encore de clé de chiffrement) : masqués et lisibles, mais non chiffrés."
 
+msgid "{} sensitive item needs this backup’s master password. Enter it, then restore or rebuild again. To go on without it, choose Cancel there and start again."
+msgid_plural "{} sensitive items need this backup’s master password. Enter it, then restore or rebuild again. To go on without them, choose Cancel there and start again."
+msgstr[0] "{} extrait sensible nécessite le mot de passe principal de cette sauvegarde. Saisissez-le, puis relancez la restauration ou la reconstruction. Pour continuer sans lui, choisissez Annuler dans cette fenêtre et recommencez."
+msgstr[1] "{} extraits sensibles nécessitent le mot de passe principal de cette sauvegarde. Saisissez-le, puis relancez la restauration ou la reconstruction. Pour continuer sans eux, choisissez Annuler dans cette fenêtre et recommencez."
+
+msgid "{} sensitive item needs this backup’s master password. Restore asks for it."
+msgid_plural "{} sensitive items need this backup’s master password. Restore asks for it."
+msgstr[0] "{} extrait sensible nécessite le mot de passe principal de cette sauvegarde. Il sera demandé lors de la restauration."
+msgstr[1] "{} extraits sensibles nécessitent le mot de passe principal de cette sauvegarde. Il sera demandé lors de la restauration."
+
 msgid "{} sensitive item was left out when this file was made."
 msgid_plural "{} sensitive items were left out when this file was made."
 msgstr[0] "{} extrait sensible a été laissé de côté à la création de ce fichier."
 msgstr[1] "{} extraits sensibles ont été laissés de côté à la création de ce fichier."
 
-msgid "{} sensitive item was left out: it could not be unlocked."
-msgid_plural "{} sensitive items were left out: they could not be unlocked."
-msgstr[0] "{} extrait sensible a été laissé de côté : il n’a pas pu être déverrouillé."
-msgstr[1] "{} extraits sensibles ont été laissés de côté : ils n’ont pas pu être déverrouillés."
+msgid "{} sensitive item was left out: {}."
+msgid_plural "{} sensitive items were left out: {}."
+msgstr[0] "{} extrait sensible a été laissé de côté : {}."
+msgstr[1] "{} extraits sensibles ont été laissés de côté : {}."
 
-msgid "{} sensitive item was not in the backup."
-msgid_plural "{} sensitive items were not in the backup."
-msgstr[0] "{} extrait sensible ne figurait pas dans la sauvegarde."
-msgstr[1] "{} extraits sensibles ne figuraient pas dans la sauvegarde."
+msgid "{} sensitive item will be left out: {}."
+msgid_plural "{} sensitive items will be left out: {}."
+msgstr[0] "{} extrait sensible sera laissé de côté : {}."
+msgstr[1] "{} extraits sensibles seront laissés de côté : {}."
 
 msgid "{} sensitive item, the key is present."
 msgid_plural "{} sensitive items, the key is present."
@@ -6341,6 +6541,12 @@ msgstr "{},{} Mo"
 msgid "{}/{}"
 msgstr "{}/{}"
 
+msgid "{}: Beeftext's loose matching was not carried over. Check when it fires."
+msgstr "{} : la correspondance souple de Beeftext n'a pas été reprise. Vérifiez quand il se déclenche."
+
+msgid "{}: Espanso's capitalize_words style was not carried over."
+msgstr "{} : le style capitalize_words d'Espanso n'a pas été repris."
+
 msgid "{}: Snipdeck does not know the date format {}, so it was left as written."
 msgstr "{} : Snipdeck ne connaît pas le format de date {} ; il a été laissé tel quel."
 
@@ -6356,8 +6562,17 @@ msgstr "{} : il n’a pas de texte (une image ou un autre contenu) et a été ig
 msgid "{}: it has no trigger and was skipped."
 msgstr "{} : il n’a pas de déclencheur et a été ignoré."
 
+msgid "{}: it was only for some apps ({}), but here it works in every app."
+msgstr "{} : il était réservé à certaines applications ({}), mais ici il fonctionne partout."
+
+msgid "{}: it was switched off, so it came in without its trigger."
+msgstr "{} : il était désactivé, il est donc arrivé sans son déclencheur."
+
 msgid "{}: its Markdown or HTML text is kept as written."
 msgstr "{} : son texte Markdown ou HTML est conservé tel quel."
+
+msgid "{}: its date has an offset or a time zone Snipdeck cannot use, so it was left as written."
+msgstr "{} : sa date a un décalage ou un fuseau horaire que Snipdeck ne peut pas utiliser ; elle a été laissée telle quelle."
 
 msgid "{}: its only trigger is a regular expression, which Snipdeck cannot use, so it was skipped."
 msgstr "{} : son seul déclencheur est une expression régulière, que Snipdeck ne peut pas utiliser ; il a été ignoré."
@@ -6370,6 +6585,9 @@ msgstr "{} : appuyez sur Tab pour insérer"
 
 msgid "{}: some rows have more than 256 columns, and the extra columns were ignored."
 msgstr "{} : certaines lignes ont plus de 256 colonnes, et les colonnes en trop ont été ignorées."
+
+msgid "{}: the date's own language ({}) was not kept; dates follow your language."
+msgstr "{} : la langue propre à la date ({}) n’a pas été conservée ; les dates suivent votre langue."
 
 msgid "{}: the first row is not a heading Snipdeck knows, so it was imported as an item."
 msgstr "{} : la première ligne n’est pas un en-tête que Snipdeck connaît ; elle a été importée comme un extrait."
@@ -6409,9 +6627,6 @@ msgstr "{} : {} n’a pas été conservé comme déclencheur, car un déclencheu
 
 msgid "{}: {} was not kept as a trigger, because an item has one trigger."
 msgstr "{} : {} n’a pas été conservé comme déclencheur, car un extrait n’a qu’un déclencheur."
-
-msgid "{}: {} was not kept as a trigger, because it fires after a separator and a Snipdeck trigger does not wait for one."
-msgstr "{} : {} n’a pas été conservé comme déclencheur, car il se déclenche après un séparateur et un déclencheur Snipdeck n’en attend pas."
 
 msgid "{}; {}"
 msgstr "{} ; {}"
@@ -6471,6 +6686,10 @@ msgstr "Espace"
 msgctxt "key"
 msgid "Up"
 msgstr "Haut"
+
+msgctxt "person"
+msgid "Name"
+msgstr "Nom"
 
 msgctxt "shortcut row"
 msgid "Hello"

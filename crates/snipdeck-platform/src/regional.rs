@@ -1,5 +1,6 @@
-//! The user's regional format: how this PC writes a short date and a short time (Settings,
-//! Time & language, Region). Templates take the numeric order and the clock style from it
+//! The user's regional format: how this PC writes a short date, a short time and a number
+//! (Settings, Time & language, Region). Templates take the numeric order, the clock style and
+//! the number marks from it
 //! instead of from the interface language (a German Windows with English (UK) formats writes
 //! `17/10/2026`, not `17.10.2026`).
 //!
@@ -19,6 +20,12 @@ pub struct RegionalPatterns {
     pub short_date: Option<String>,
     /// `LOCALE_SSHORTTIME`, such as `HH:mm` or `h:mm tt`.
     pub short_time: Option<String>,
+    /// `LOCALE_SDECIMAL`, the decimal mark.
+    pub decimal: Option<String>,
+    /// `LOCALE_STHOUSAND`, the thousands separator: often a no-break space.
+    pub thousands: Option<String>,
+    /// `LOCALE_SGROUPING`, the group sizes: `3;0`, or `3;2;0` for lakhs.
+    pub grouping: Option<String>,
 }
 
 impl RegionalPatterns {
@@ -26,6 +33,9 @@ impl RegionalPatterns {
     pub const NONE: Self = Self {
         short_date: None,
         short_time: None,
+        decimal: None,
+        thousands: None,
+        grouping: None,
     };
 }
 
@@ -33,15 +43,20 @@ impl RegionalPatterns {
 /// terminating zero, or 0 for a failure). `None` for a failure or an empty answer.
 #[must_use]
 pub fn pattern_from_utf16(buffer: &[u16], written: i32) -> Option<String> {
-    let len = usize::try_from(written).ok().filter(|n| *n > 1)?;
-    let units = buffer.get(..len)?;
-    let units = units.strip_suffix(&[0]).unwrap_or(units);
-    let text = String::from_utf16(units).ok()?;
-    let text = text.trim().to_owned();
+    let text = mark_from_utf16(buffer, written)?.trim().to_owned();
     (!text.is_empty()).then_some(text)
 }
 
-/// The user's regional short date and time patterns.
+/// Like [`pattern_from_utf16`], but untrimmed: a thousands separator is often a space.
+#[must_use]
+pub fn mark_from_utf16(buffer: &[u16], written: i32) -> Option<String> {
+    let len = usize::try_from(written).ok().filter(|n| *n > 1)?;
+    let units = buffer.get(..len)?;
+    let units = units.strip_suffix(&[0]).unwrap_or(units);
+    String::from_utf16(units).ok().filter(|t| !t.is_empty())
+}
+
+/// The user's regional date, time and number patterns.
 #[must_use]
 pub fn read() -> RegionalPatterns {
     #[cfg(windows)]
@@ -89,6 +104,13 @@ mod tests {
             None,
             "a broken surrogate"
         );
+    }
+
+    #[test]
+    fn a_thousands_separator_that_is_a_space_is_kept() {
+        let buffer = utf16("\u{a0}");
+        assert_eq!(mark_from_utf16(&buffer, 2).as_deref(), Some("\u{a0}"));
+        assert_eq!(mark_from_utf16(&utf16(""), 1), None);
     }
 
     #[test]

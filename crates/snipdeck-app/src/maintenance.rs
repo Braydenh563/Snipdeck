@@ -189,6 +189,12 @@ pub trait Jobs {
     /// A message for the log.
     fn purge_trash(&mut self) -> Result<usize, String>;
 
+    /// Whether a purge now would be refused because an import or a restore is being written:
+    /// it then stays due.
+    fn purge_held(&self) -> bool {
+        false
+    }
+
     /// The "Days in the Trash" setting: a forward clock jump longer than this would expire the
     /// whole Trash at once, so the purge waits a day (audit A2-8).
     fn trash_days(&self) -> u32;
@@ -473,7 +479,7 @@ impl Maintenance {
             // Saved with the next save; a write on every tick would be churn.
             self.state.last_seen = Some(seconds);
         }
-        if !held && is_due(self.state.last_purge, seconds, INTERVAL) {
+        if !held && is_due(self.state.last_purge, seconds, INTERVAL) && !jobs.purge_held() {
             match jobs.purge_trash() {
                 Ok(count) => {
                     self.state.last_purge = Some(seconds);
@@ -484,16 +490,7 @@ impl Maintenance {
             }
         }
 
-        if is_due(self.state.last_gc, seconds, GC_INTERVAL) && !jobs.gc_held() {
-            match jobs.gc_blobs() {
-                Ok(count) => {
-                    self.state.last_gc = Some(seconds);
-                    changed = true;
-                    outcomes.push(MaintenanceOutcome::BlobsSwept { count });
-                }
-                Err(e) => outcomes.push(MaintenanceOutcome::BlobSweepFailed(e)),
-            }
-        }
+        changed |= self.sweep(seconds, jobs, &mut outcomes);
 
         if !self.integrity_running && is_due(self.state.last_integrity, seconds, INTEGRITY_INTERVAL)
         {
@@ -508,6 +505,40 @@ impl Maintenance {
         }
 
         if changed {
+            self.save();
+        }
+        outcomes
+    }
+
+    /// Sweeps unused blob files when that is due and no worker holds them. Whether the state
+    /// changed.
+    fn sweep(
+        &mut self,
+        seconds: i64,
+        jobs: &mut dyn Jobs,
+        outcomes: &mut Vec<MaintenanceOutcome>,
+    ) -> bool {
+        if !is_due(self.state.last_gc, seconds, GC_INTERVAL) || jobs.gc_held() {
+            return false;
+        }
+        match jobs.gc_blobs() {
+            Ok(count) => {
+                self.state.last_gc = Some(seconds);
+                outcomes.push(MaintenanceOutcome::BlobsSwept { count });
+                true
+            }
+            Err(e) => {
+                outcomes.push(MaintenanceOutcome::BlobSweepFailed(e));
+                false
+            }
+        }
+    }
+
+    /// The due sweep, for when a worker that held it is done: the backup is due at the same
+    /// ticks as the sweep, so waiting for a later tick could mean never.
+    pub fn sweep_if_due(&mut self, jobs: &mut dyn Jobs) -> Vec<MaintenanceOutcome> {
+        let mut outcomes = Vec::new();
+        if self.sweep(self.clock.now().as_second(), jobs, &mut outcomes) {
             self.save();
         }
         outcomes
@@ -659,6 +690,10 @@ where
             .map_err(|e| e.to_string())
     }
 
+    fn purge_held(&self) -> bool {
+        self.controller.store().writes_paused()
+    }
+
     fn trash_days(&self) -> u32 {
         self.controller.settings().trash_days
     }
@@ -753,6 +788,7 @@ pub fn spawn_backup<C, K, T>(
         spawn_backup(*also, maintenance, controller);
     }
     let maintenance = Rc::clone(maintenance);
+    let data_dir = maintenance.borrow().data_dir.clone();
     let controller = Rc::downgrade(controller);
     archive_job::offload().run(
         job,
@@ -775,6 +811,13 @@ pub fn spawn_backup<C, K, T>(
                     Vec::new()
                 };
                 for outcome in outcomes {
+                    controller.report_maintenance(outcome);
+                }
+                // The worker's hold is over: a sweep its tick had to leave runs now.
+                let swept = maintenance
+                    .borrow_mut()
+                    .sweep_if_due(&mut ControllerJobs::new(&mut controller, &data_dir));
+                for outcome in swept {
                     controller.report_maintenance(outcome);
                 }
             }

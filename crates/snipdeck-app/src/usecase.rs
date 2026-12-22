@@ -13,7 +13,7 @@ use snipdeck_core::{
     },
 };
 use snipdeck_platform::{
-    keys::{Key, KeyEvent},
+    keys::{Key, KeyEvent, unmodified},
     payload::{Data, FilePayload, Payload},
     pipeline::{self, Clipboard, Env, Go, Keyboard, Timing},
     route::{CopyReason, Route},
@@ -448,7 +448,9 @@ fn finish<S: ItemRepo, K: Keyboard>(
         let presses: Vec<KeyEvent> = (0..n.min(MAX_CURSOR_PRESSES))
             .flat_map(|_| [left(true), left(false)])
             .collect();
-        let _ = keyboard.send(&presses);
+        // With Ctrl or Shift still down from the hotkey they would jump words or select.
+        let held = keyboard.held_modifiers();
+        let _ = keyboard.send(&unmodified(held, presses));
     }
     // The paste or copy has happened: counting it is best-effort and never an error.
     let count_failed = store.record_use(item, now).err().map(|e| e.to_string());
@@ -538,8 +540,14 @@ fn paste_in_pieces<C: Clipboard, K: Keyboard, T: Timing>(
                     }
                 };
                 let asked: &dyn Fn() -> Go = if first { proceed } else { &still_there };
-                let outcome =
-                    pipeline::use_item_erasing(env, &one, mode, &request.route, erase, asked)?;
+                let outcome = match request.route {
+                    // The sensitive piece before this one is still on the clipboard. (Another
+                    // item's piece may come back: what the user copied since does then too.)
+                    Route::Paste { key } if private && worst == UseOutcome::PastedNotRestored => {
+                        pipeline::paste_and_leave(env, &one, key, asked)?
+                    }
+                    _ => pipeline::use_item_erasing(env, &one, mode, &request.route, erase, asked)?,
+                };
                 erase = 0;
                 first = false;
                 match outcome {
@@ -553,6 +561,8 @@ fn paste_in_pieces<C: Clipboard, K: Keyboard, T: Timing>(
         }
         start = end;
         if let Some(stop) = keys.get(i) {
+            // Before the look at the window in front, as in a paste: this may wait.
+            let held = pipeline::held_after_release(env.keyboard, env.timing);
             if first {
                 // A template that starts with a key: its Backspaces and the key are the first
                 // send, and nothing is on the clipboard to put back.
@@ -570,7 +580,7 @@ fn paste_in_pieces<C: Clipboard, K: Keyboard, T: Timing>(
             let mut events = snipdeck_platform::keys::backspaces(erase);
             erase = 0;
             events.extend(key_events(stop.key));
-            if env.keyboard.send(&events).is_err() {
+            if env.keyboard.send(&unmodified(held, events)).is_err() {
                 return copy_rest(env, start, PasteFailure::TargetUnavailable);
             }
         }
@@ -806,15 +816,22 @@ fn render_template<S: ItemRepo + TriggerRepo + BlobStore>(
     Ok(template.try_render(&ctx)?)
 }
 
-/// How this user writes dates and times in a template: the language's names, with the numeric
-/// order and the clock taken from the PC's regional format when Windows tells it (SPEC §5.4).
+/// How this user writes dates, times and numbers in a template: the language's names, with the
+/// numeric order, the clock and the number marks taken from the PC's regional format when
+/// Windows tells it (SPEC §5.4).
 #[must_use]
 pub fn template_locale(language: &str) -> Locale {
     let regional = snipdeck_platform::regional::read();
-    Locale::for_tag(language).with_regional(
-        regional.short_date.as_deref(),
-        regional.short_time.as_deref(),
-    )
+    Locale::for_tag(language)
+        .with_regional(
+            regional.short_date.as_deref(),
+            regional.short_time.as_deref(),
+        )
+        .with_number_format(
+            regional.decimal.as_deref(),
+            regional.thousands.as_deref(),
+            regional.grouping.as_deref(),
+        )
 }
 
 /// The user's default format for a bare `{date}`, `{time}` and `{datetime}` (Settings > Typing,
@@ -906,7 +923,7 @@ mod tests {
     use super::*;
     use snipdeck_core::{Board, Content, Inline, List, Name, Placement};
     use snipdeck_platform::{
-        keys::PasteKey,
+        keys::{Modifier, Modifiers, PasteKey},
         route::{CopyReason, Route},
         testing::{FakeClipboard, FakeKeyboard, FakeTiming},
     };
@@ -1675,6 +1692,69 @@ mod tests {
         w.run(&request).expect("used");
         assert_eq!(written_text(&w), ["Lee"]);
         assert_eq!(edit_keys(&w), [Key::Backspace, Key::Tab]);
+    }
+
+    /// The first press of `key` in `sent`, and whether every held modifier was let go before it.
+    fn bare(sent: &[Vec<KeyEvent>], key: Key, held: &[Modifier]) -> bool {
+        let batch = sent
+            .iter()
+            .find(|b| b.iter().any(|e| e.key == key))
+            .expect("the key was sent");
+        let at = batch.iter().position(|e| e.key == key).expect("position");
+        held.iter().all(|&m| {
+            batch[..at].contains(&KeyEvent {
+                key: Key::Modifier(m),
+                down: false,
+            })
+        })
+    }
+
+    #[test]
+    fn held_ctrl_and_shift_are_let_go_before_the_keys_of_a_template() {
+        let mut w = World::new();
+        w.keyboard.held = Modifiers {
+            ctrl: true,
+            shift: true,
+            ..Modifiers::default()
+        };
+        let both = [Modifier::Ctrl, Modifier::Shift];
+        let id = w.add(ItemKind::Template, false, "Hi {cursor} there");
+        w.run(&World::request(id, UseMode::Paste, PASTE))
+            .expect("used");
+        assert!(bare(&w.keyboard.sent, Key::Left, &both), "caret keys");
+
+        w.keyboard.sent.clear();
+        let id = w.add(ItemKind::Template, false, "{key:tab}Lee{key:enter}Done");
+        let mut request = World::request(id, UseMode::Paste, PASTE);
+        request.erase = 2;
+        w.run(&request).expect("used");
+        assert!(bare(&w.keyboard.sent, Key::Backspace, &both), "erase");
+        assert!(bare(&w.keyboard.sent, Key::Enter, &both), "enter");
+    }
+
+    #[test]
+    fn a_held_alt_is_waited_for_before_the_window_in_front_is_asked() {
+        // Alt+Tab under way as the Tab stop is due: the wait comes first, then the question.
+        let mut w = World::new();
+        let id = w.add(ItemKind::Template, false, "{key:tab}Lee");
+        let alt = Modifiers {
+            alt: true,
+            ..Modifiers::default()
+        };
+        w.keyboard.held_script = vec![alt, alt, alt];
+        let err = w
+            .run_watched(
+                &World::request(id, UseMode::Paste, PASTE),
+                false,
+                usize::MAX,
+            )
+            .expect_err("off");
+        assert!(matches!(
+            err,
+            UseError::Platform(pipeline::Error::Superseded)
+        ));
+        assert_eq!(w.keyboard.held_script.len(), 0, "waited first");
+        assert_eq!(w.keyboard.sent.len(), 0);
     }
 
     #[test]

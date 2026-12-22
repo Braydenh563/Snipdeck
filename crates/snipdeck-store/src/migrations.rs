@@ -520,6 +520,47 @@ mod tests {
         assert_eq!(tag, ("work".to_string(), None));
     }
 
+    /// A version-10 library in `dir`, with 10,000 indexed texts of 2,000 characters.
+    fn write_version_10(dir: &Path) {
+        let path = dir.join("snipdeck.db");
+        assert!(!path.exists(), "{} already holds a library", path.display());
+        std::fs::create_dir_all(dir).unwrap();
+        let mut conn = Connection::open(&path).unwrap();
+        migrate(&mut conn, &MIGRATIONS[..10], &path, false).unwrap();
+        let body = "the quick brown fox jumps over the lazy dog ".repeat(46);
+        let tx = conn.transaction().unwrap();
+        for n in 1..=10_000 {
+            tx.execute(
+                "INSERT INTO item_fts (rowid, title, body) VALUES (?1, ?2, ?3)",
+                params![n, format!("Snippet {n}"), format!("{n} {body}")],
+            )
+            .unwrap();
+        }
+        tx.commit().unwrap();
+    }
+
+    /// Writes one into the folder `SNIPDECK_OLD_LIBRARY` names, to see the "Updating your
+    /// library..." window.
+    #[test]
+    #[ignore = "writes a library for a person to open"]
+    fn write_a_version_10_library() {
+        if let Some(dir) = std::env::var_os("SNIPDECK_OLD_LIBRARY") {
+            write_version_10(Path::new(&dir));
+        }
+    }
+
+    /// The open behind that window, timed (`docs/PERF.md`).
+    #[test]
+    #[ignore = "a measurement"]
+    #[expect(clippy::print_stderr, reason = "the measurement is read off the run")]
+    fn time_the_search_rebuild() {
+        let dir = tempfile::tempdir().unwrap();
+        write_version_10(dir.path());
+        let start = std::time::Instant::now();
+        drop(crate::Store::open(dir.path()).unwrap());
+        eprintln!("open with the search rebuild: {:?}", start.elapsed());
+    }
+
     /// Version 11 on an existing version-10 index: the rows are kept, folded, and found by any
     /// three characters (the trigram tokenizer); secure delete stays on.
     #[test]

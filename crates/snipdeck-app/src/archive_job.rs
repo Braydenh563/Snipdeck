@@ -119,8 +119,9 @@ pub enum Made {
 pub struct Wrote {
     /// The report of the main source.
     pub report: snipdeck_portable::ImportReport,
-    /// How many items the extra source (a rebuild's salvage) added.
-    pub recovered: usize,
+    /// How many items the extra source (a rebuild's salvage) added; `None`: there was none, or
+    /// it could not be written.
+    pub recovered: Option<usize>,
     /// What the main source added, for its undo step (asked for, and something was added).
     pub made: Option<WroteThings>,
 }
@@ -235,7 +236,7 @@ pub(crate) fn apply_to<L: Library>(
     });
     let recovered = extra
         .and_then(|decoded| decoded.apply(lib, None).ok())
-        .map_or(0, |r| r.items_added);
+        .map(|r| r.items_added);
     Ok(Made::Applied(Box::new(Wrote {
         report,
         recovered,
@@ -346,6 +347,8 @@ pub struct ArchiveJob {
     /// [`crate::maintenance::spawn_backup`] starts both.
     pub(crate) also: Option<Box<ArchiveJob>>,
     pub(crate) source: Source,
+    /// Keys to read a backup with beside the library's own (`Controller::backup_keys`).
+    pub(crate) backup_keys: Vec<DataKey>,
 }
 
 /// What a job came to. `Send`.
@@ -424,7 +427,7 @@ impl ArchiveJob {
 
     /// Does the work reading from `lib`: the store the controller holds, for a library with no
     /// folder.
-    pub(crate) fn run_on<L: Library>(&self, lib: &L) -> Result<Made, JobError> {
+    pub(crate) fn run_on<L: Library>(&mut self, lib: &L) -> Result<Made, JobError> {
         let options = ExportOptions {
             sensitive: lib
                 .data_key()
@@ -433,7 +436,8 @@ impl ArchiveJob {
             every_tag: true,
             ..ExportOptions::default()
         };
-        let older = lib.older_keys();
+        let mut older = lib.older_keys();
+        older.append(&mut self.backup_keys);
         match &self.work {
             Work::Decode {
                 source,

@@ -10,6 +10,8 @@
 
 use jiff::civil::Date;
 
+use super::calc::is_group_only;
+
 /// The language of month and weekday names.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Lang {
@@ -568,8 +570,12 @@ pub struct Locale {
     pub clock: ClockStyle,
     /// The language of month and weekday names.
     pub lang: Lang,
-    /// The decimal mark of a `{calc}` result.
+    /// The decimal mark of a `{calc}` result and of a typed number.
     pub decimal: char,
+    /// The thousands separator of a typed number.
+    pub group: char,
+    /// Digits before the last three group in pairs (`12,34,567`).
+    pub indian_groups: bool,
     /// The week of a calendar starts on Sunday rather than Monday.
     pub week_starts_sunday: bool,
 }
@@ -581,6 +587,8 @@ impl Default for Locale {
             clock: ClockStyle::H24,
             lang: Lang::En,
             decimal: '.',
+            group: ',',
+            indian_groups: false,
             week_starts_sunday: false,
         }
     }
@@ -611,6 +619,11 @@ impl Locale {
         } else {
             '.'
         };
+        let group = match lang {
+            Lang::Es | Lang::De | Lang::Pt => '.',
+            Lang::Fr => '\u{202f}',
+            Lang::En | Lang::Ja | Lang::Zh => ',',
+        };
         let week_starts_sunday =
             matches!(lang, Lang::Ja) || (lang == Lang::En && date == DateStyle::MONTH_DAY_YEAR);
         Self {
@@ -618,6 +631,8 @@ impl Locale {
             clock,
             lang,
             decimal,
+            group,
+            indian_groups: tag == "en-in",
             week_starts_sunday,
         }
     }
@@ -632,6 +647,32 @@ impl Locale {
         }
         if let Some(clock) = short_time.and_then(ClockStyle::from_pattern) {
             self.clock = clock;
+        }
+        self
+    }
+
+    /// This locale with the user's regional number format (Windows `LOCALE_SDECIMAL`,
+    /// `LOCALE_STHOUSAND` and `LOCALE_SGROUPING`). What is missing, or is a mark no number is
+    /// typed with, keeps the language table's.
+    #[must_use]
+    pub fn with_number_format(
+        mut self,
+        decimal: Option<&str>,
+        group: Option<&str>,
+        grouping: Option<&str>,
+    ) -> Self {
+        let mark = |text: Option<&str>| text.and_then(|t| t.chars().next());
+        if let Some(c @ ('.' | ',')) = mark(decimal) {
+            self.decimal = c;
+        }
+        if let Some(c) = mark(group).filter(|&c| matches!(c, '.' | ',') || is_group_only(c)) {
+            self.group = c;
+        }
+        if self.group == self.decimal {
+            self.group = if self.decimal == '.' { ',' } else { '.' };
+        }
+        if let Some(grouping) = grouping {
+            self.indian_groups = grouping.starts_with("3;2");
         }
         self
     }

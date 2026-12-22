@@ -27,8 +27,8 @@ use std::path::Path;
 
 use snipdeck_core::ItemKind;
 use snipdeck_core::Timestamp;
-use snipdeck_core::Trigger;
 use snipdeck_core::template::{Template, escape};
+use snipdeck_core::{Trigger, TriggerOptions};
 use snipdeck_store::name_key;
 
 use crate::decoded::Decoded;
@@ -69,9 +69,8 @@ pub(crate) struct Snip {
     pub name: Option<String>,
     /// What the source calls the typed shortcuts, in its order.
     pub abbreviations: Vec<String>,
-    /// Whether the source fires them the way Snipdeck does, on the last typed character. False
-    /// for Espanso `word` and `right_word` matches, which wait for a separator.
-    pub typed: bool,
+    /// How the trigger fires; `None` where the source had it switched off, so none is made.
+    pub fires: Option<TriggerOptions>,
     pub body: Body,
 }
 
@@ -177,8 +176,10 @@ fn trigger_of(snip: &Snip, label: &str, report: &mut ImportReport) -> Option<Tri
             continue;
         }
         // Taken as written: a space around it is part of the source's trigger, so it is not one.
-        match Trigger::new(raw) {
-            Ok(t) if chosen.is_none() && snip.typed => chosen = Some(t),
+        match (Trigger::new(raw), snip.fires) {
+            // Switched off at the source: the importer says so itself.
+            (_, None) => {}
+            (Ok(t), Some(options)) if chosen.is_none() => chosen = Some(t.with_options(options)),
             _ => unused.push(clean_label(raw, 40)),
         }
     }
@@ -186,8 +187,6 @@ fn trigger_of(snip: &Snip, label: &str, report: &mut ImportReport) -> Option<Tri
         let (label, triggers) = (label.to_string(), unused.join(", "));
         report.warn(Warning::Note(if chosen.is_some() {
             Note::TriggerOnlyOne { label, triggers }
-        } else if !snip.typed {
-            Note::TriggerNeedsSeparator { label, triggers }
         } else {
             Note::TriggerBadShape { label, triggers }
         }));

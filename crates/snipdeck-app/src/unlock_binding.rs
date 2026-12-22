@@ -36,8 +36,10 @@ pub fn slint_problem(problem: MasterProblem) -> ui::MasterProblem {
         MasterProblem::TooShort => ui::MasterProblem::TooShort,
         MasterProblem::Mismatch => ui::MasterProblem::Mismatch,
         MasterProblem::Unavailable => ui::MasterProblem::Unavailable,
+        MasterProblem::KeyRejected => ui::MasterProblem::KeyRejected,
         MasterProblem::Failed => ui::MasterProblem::Failed,
         MasterProblem::ReSealFailed => ui::MasterProblem::ReSealFailed,
+        MasterProblem::DiskFull => ui::MasterProblem::DiskFull,
         MasterProblem::Wait => ui::MasterProblem::Wait,
         MasterProblem::HelloFailed => ui::MasterProblem::HelloFailed,
         MasterProblem::HelloCancelled => ui::MasterProblem::HelloCancelled,
@@ -183,6 +185,7 @@ where
             },
         );
         window.set_hello_available(self.core.controller.borrow().hello_button_shown());
+        window.set_for_backup(self.core.controller.borrow().unlock_is_for_backup());
         window.set_focus_request(window.get_focus_request() + 1);
     }
 }
@@ -287,6 +290,7 @@ where
             }
             return;
         }
+        let was_locked = !self.controller.borrow().store().is_unlocked();
         let result = self.controller.borrow_mut().finish_master(done);
         let Some(window) = self.window.upgrade() else {
             redraw_all();
@@ -296,8 +300,11 @@ where
         match result {
             Ok(()) => {
                 Self::opened(&window);
-                // The password just unlocked: Hello is asked once to seal the copy.
-                self.seal_after_unlock();
+                // The password just unlocked: Hello is asked once to seal the copy. The password of
+                // a backup unlocks nothing here, and is no proof of this library's.
+                if was_locked {
+                    self.seal_after_unlock();
+                }
             }
             Err(problem) => Self::refused(&window, problem),
         }
