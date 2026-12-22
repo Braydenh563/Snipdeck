@@ -5,12 +5,12 @@ Skip a step you cannot do and say which. Take a screenshot when something looks 
 
 ## How long, and in what order
 
-**108 steps. About 6 hours in all.** Nobody has timed it, so treat the times as estimates.
+**109 steps. About 6 hours in all.** Nobody has timed it, so treat the times as estimates.
 Use as many sittings as you like. Go from the top. Stop whenever you want: the most important parts come first.
 
 - **Part 1: your data (backup, restore, password, lock)**: 20 steps, about 1 hour 30 minutes.
 - **Part 2: typed triggers**: 4 steps, about 20 minutes.
-- **Part 3: pasting**: 15 steps, about 45 minutes.
+- **Part 3: pasting**: 16 steps, about 45 minutes.
 - **Part 4: other fixes for things you reported**: 14 steps, about 45 minutes.
 - **Part 5: new or never run on Windows**: 46 steps, about 2 hours 30 minutes.
 - **Part 6: the rest of the first checklist**: 9 steps, about 20 minutes.
@@ -349,6 +349,12 @@ The thing you do all day.
 - Copy ORIGINAL, select other text in a browser, press the Quick capture shortcut, then Ctrl+V in Notepad. Expect: ORIGINAL.
 - Repeat with nothing selected, with an image copied first, and with Ditto running if you use it.
 - If "Couldn't put back what you had copied: another program kept the clipboard busy" shows, the copied text must be in the library as an item.
+
+### Step 113 · Capture and paste with other clipboard tools (#277)
+- Give Quick capture a shortcut with Alt. Copy OLD, select a word, press the shortcut and keep **Alt** held.
+- Within a second, copy NEWER with the mouse in another program (right-click > Copy). Let go of Alt, then Ctrl+V in Notepad. Expect: NEWER.
+- Only if you use a password manager: copy OLD, select a password there and capture it. Expect: "Nothing to capture", no new item, and OLD still pastes.
+- Only if you use a clipboard manager (Ditto, for example): use **Paste next** on three items in a row. Expect: each is pasted once.
 
 ### Step 47 · Paste stack (never run)
 - In the Panel open the menu of three items and choose **Add to paste stack** on each, in a chosen order.
