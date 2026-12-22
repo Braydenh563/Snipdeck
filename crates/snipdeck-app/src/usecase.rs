@@ -1181,6 +1181,9 @@ mod tests {
     struct NoCount<'a>(&'a mut Store);
 
     impl ItemRepo for NoCount<'_> {
+        fn sensitive_items(&self) -> snipdeck_store::Result<Vec<ItemId>> {
+            self.0.sensitive_items()
+        }
         fn items(&self, list: snipdeck_core::ListId) -> snipdeck_store::Result<Vec<Item>> {
             self.0.items(list)
         }

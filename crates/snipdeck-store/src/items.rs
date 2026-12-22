@@ -515,6 +515,12 @@ pub(crate) fn plain_formats(conn: &Connection) -> Result<Vec<(ItemId, Formats)>>
         .collect()
 }
 
+pub(crate) fn sensitive_items(conn: &Connection) -> Result<Vec<ItemId>> {
+    let mut stmt = conn.prepare_cached("SELECT id FROM items WHERE sensitive = 1 ORDER BY id")?;
+    let ids = stmt.query_map([], |r| r.get::<_, Vec<u8>>(0))?;
+    ids.map(|id| id_from::<ItemId>(&id?)).collect()
+}
+
 pub(crate) fn item(conn: &Connection, id: ItemId) -> Result<Item> {
     fetch(conn, "AND i.id = ?1", &[&id_bytes(id)], "i.rank")?
         .pop()

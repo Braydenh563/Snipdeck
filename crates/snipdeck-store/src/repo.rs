@@ -200,6 +200,10 @@ pub trait ItemRepo {
     /// One live item, without content.
     fn item(&self, id: ItemId) -> Result<Item>;
 
+    /// Every item marked sensitive, live or in the Trash, by id. No content is read, so it
+    /// answers while the library is locked too.
+    fn sensitive_items(&self) -> Result<Vec<ItemId>>;
+
     /// The stored content of every live item that is not stored encrypted, as
     /// `(item, formats)`, read in one pass over the tables instead of one
     /// [`formats`](Self::formats) call per item. Encrypted items are left out, so nothing is

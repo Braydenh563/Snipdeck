@@ -445,9 +445,9 @@ impl ArchiveJob {
                 now,
             } => {
                 let options = read_options(lib, &older, *layout);
-                let ready = source
-                    .decode(*now, &options)
-                    .and_then(|decoded| Known::of(lib).map(|known| Ready { decoded, known }));
+                let ready = source.decode(*now, &options).and_then(|decoded| {
+                    decoded.known_of(lib).map(|known| Ready { decoded, known })
+                });
                 return Ok(Made::Decoded(Box::new(ready)));
             }
             Work::Rebuild {
