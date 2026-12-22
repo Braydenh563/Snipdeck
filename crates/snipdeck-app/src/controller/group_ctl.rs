@@ -4,7 +4,7 @@
 
 use snipdeck_core::{Group, GroupId, GroupTree, ItemId, ListId, MAX_GROUP_DEPTH, Name, Placement};
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
-use snipdeck_store::{GroupDelete, GroupRepo, GroupRun, HiddenParts};
+use snipdeck_store::{GroupDelete, GroupRepo, GroupRun};
 
 use super::{Controller, Library, failed, neutral};
 use crate::main_window::{Key as MainKey, NameError};
@@ -178,7 +178,6 @@ where
                 group: group.clone(),
                 members: ordered,
                 children: Vec::new(),
-                hidden: HiddenParts::default(),
             });
             Ok(())
         });
@@ -287,6 +286,15 @@ where
             Surface::Panel => self.model.groups().to_vec(),
             Surface::Main => self.main.all_groups().cloned().collect(),
         }
+    }
+
+    /// The groups nested directly in `id`.
+    fn group_children(&self, s: Surface, id: GroupId) -> Vec<GroupId> {
+        self.group_runs(s)
+            .into_iter()
+            .filter(|r| r.group.parent == Some(id))
+            .map(|r| r.group.id)
+            .collect()
     }
 
     /// The list the rows belong to (the Main window: the open list; other sections have no groups).
@@ -649,26 +657,22 @@ where
             return;
         };
         // The groups nested in it go up to its parent, as do its own members.
-        let gone = self.store.atomically(|b| {
-            let hidden = b.hidden_parts(run.group.id)?;
-            let children: Vec<_> = (b.groups_of(run.group.list_id)?.into_iter())
-                .filter(|r| r.group.parent == Some(run.group.id))
-                .map(|r| r.group.id)
-                .collect();
-            b.delete_group(run.group.id, GroupDelete::Keep)?;
-            Ok((hidden, children))
-        });
-        let Ok((hidden, children)) = gone else {
+        let children = self.group_children(s, run.group.id);
+        let gone = self
+            .store
+            .atomically(|b| b.delete_group(run.group.id, GroupDelete::Keep));
+        if gone.is_err() {
             self.show_toast(failed());
             return;
-        };
-        let change = Change::Ungroup {
-            group: run.group,
-            members: run.items,
-            children,
-            hidden,
-        };
-        self.record_step(Action::Group, vec![change]);
+        }
+        self.record_step(
+            Action::Group,
+            vec![Change::Ungroup {
+                group: run.group,
+                members: run.items,
+                children,
+            }],
+        );
         self.group_refresh(s);
     }
 
@@ -770,23 +774,17 @@ where
                 .unwrap_or(back),
             _ => back,
         };
-        let list = run.group.list_id;
-        let from = run.group.parent.and_then(|p| Membership::of(&runs, p));
-        let nested = self.store.atomically(|b| {
-            super::history_ctl::run_recorded(b, id, |b| b.reparent_group(id, parent, to))
-        });
-        let Ok(place) = nested else {
+        if self.store.reparent_group(id, parent, to).is_err() {
             self.show_toast(failed());
             return;
-        };
+        }
         self.record_step(
             Action::Group,
             vec![Change::Reparent {
                 group: id,
-                list,
-                from,
-                to: parent.and_then(|p| Membership::of(&runs, p)),
-                place,
+                list: run.group.list_id,
+                from: (run.group.parent, back),
+                to: (parent, to),
             }],
         );
         if !self.group_refresh(s) {
@@ -938,17 +936,22 @@ where
                     };
                     to
                 };
-                let (group, list) = (run.group.id, run.group.list_id);
-                self.store
-                    .atomically(|b| {
-                        super::history_ctl::run_recorded(b, group, |b| b.move_run(group, to))
-                    })
-                    .map(|place| {
-                        self.record_step(
-                            Action::Reorder,
-                            vec![Change::MoveRun { group, list, place }],
-                        );
-                    })
+                let Some(back) = place_before(&order, run.run[0], &run.run) else {
+                    return true;
+                };
+                let moved = self.store.move_run(run.group.id, to);
+                if moved.is_ok() {
+                    self.record_step(
+                        Action::Reorder,
+                        vec![Change::MoveRun {
+                            group: run.group.id,
+                            list: run.group.list_id,
+                            from: back,
+                            to,
+                        }],
+                    );
+                }
+                moved
             }
             (None, Some(t)) => match a {
                 DragRow::Item { id, real: true } => self.join_dropped(s, id, &t),

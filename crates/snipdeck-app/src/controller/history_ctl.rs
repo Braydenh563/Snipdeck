@@ -2,13 +2,11 @@
 //! forward. The Main window and the Panel share one history (Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z and
 //! the two header buttons); the toast's Undo button takes back the step it was shown for.
 
-use snipdeck_core::{
-    BoardId, Group, GroupId, Item, ItemId, List, ListId, Placement, Tag, Timestamp,
-};
+use snipdeck_core::{BoardId, Group, Item, ItemId, List, ListId, Placement, Tag, Timestamp};
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
 use snipdeck_store::{
-    Batch, BoardRepo, GroupDelete, GroupEnd, GroupRepo, ItemRepo, ListRepo, RunPlace, TagRepo,
-    TrashRepo, Trashable, TriggerRepo,
+    Batch, BoardRepo, GroupDelete, GroupEnd, GroupRepo, ItemRepo, ListRepo, TagRepo, TrashRepo,
+    Trashable, TriggerRepo,
 };
 
 use super::{Controller, Library, Toast, ToastKind, ToastMessage, failed};
@@ -88,7 +86,7 @@ pub(super) fn move_recorded<R: ItemRepo + GroupRepo>(
 ) -> snipdeck_store::Result<()> {
     let from = repo.seat(id)?;
     let was = match from.group {
-        Some(group) => Some(membership(repo, group, changes)?),
+        Some(group) => membership(repo, from.list, group, changes)?,
         None => None,
     };
     repo.move_item(id, list, at)?;
@@ -104,28 +102,14 @@ pub(super) fn move_recorded<R: ItemRepo + GroupRepo>(
     Ok(())
 }
 
-/// Moves group `id` with `go`, and returns where its run was and where it is.
-///
-/// # Errors
-///
-/// The move failed (nothing is recorded).
-pub(super) fn run_recorded<R: GroupRepo>(
-    repo: &mut R,
-    id: GroupId,
-    go: impl FnOnce(&mut R) -> snipdeck_store::Result<()>,
-) -> snipdeck_store::Result<(RunPlace, RunPlace)> {
-    let from = repo.run_place(id)?;
-    go(repo)?;
-    Ok((from, repo.run_place(id)?))
-}
-
-/// Group `id` with the groups it is nested in: from an earlier change of the same step
+/// Group `id` of `list` with the groups it is nested in: from an earlier change of the same step
 /// (which read it before the moves emptied it), else from the library.
-pub(super) fn membership<R: GroupRepo>(
+fn membership<R: GroupRepo>(
     repo: &R,
+    list: ListId,
     id: snipdeck_core::GroupId,
     changes: &[Change],
-) -> snipdeck_store::Result<Membership> {
+) -> snipdeck_store::Result<Option<Membership>> {
     let read = changes.iter().rev().find_map(|c| match c {
         Change::Regroup {
             group: Some(member),
@@ -134,13 +118,8 @@ pub(super) fn membership<R: GroupRepo>(
         _ => None,
     });
     match read {
-        Some(member) => Ok(member),
-        None => {
-            let mut up = repo.group_path(id)?;
-            let group = up.pop().ok_or(snipdeck_store::Error::GroupParent)?;
-            up.reverse();
-            Ok(Membership { group, up })
-        }
+        Some(member) => Ok(Some(member)),
+        None => Ok(Membership::of(&repo.groups_of(list)?, id)),
     }
 }
 
@@ -371,31 +350,6 @@ fn or_first(
     }
 }
 
-/// Applies a step's changes inside one transaction. The items it moved one by one may not split a
-/// group: the history may have dropped the step that moved the group they were in (a sensitive
-/// edit does), or a later one stays (an older toast's Undo).
-fn apply_all(
-    b: &mut Batch<'_>,
-    changes: &[Change],
-    now: Timestamp,
-    plain: &mut bool,
-) -> snipdeck_store::Result<()> {
-    for change in changes {
-        apply(b, change, now, plain)?;
-    }
-    let moved: Vec<ItemId> = changes
-        .iter()
-        .filter_map(|c| match c {
-            Change::Place { id: item, .. }
-            | Change::Regroup { item, .. }
-            | Change::Join { item, .. }
-            | Change::Leave { item, .. } => Some(*item),
-            _ => None,
-        })
-        .collect();
-    b.settle(&moved)
-}
-
 /// Applies one change inside a transaction. `plain` is set when the formats a change had to put
 /// back were gone, so only the text could be written.
 fn apply(
@@ -427,15 +381,11 @@ fn apply(
             group,
             members,
             children,
-            hidden,
         } => {
             // A plain top-level group is made as in the first place (its members gather); one
-            // with a parent or nested groups is made again where it was, without moving a row.
-            // A row restored between the members since belongs to it, as it does on a restore.
-            let members = &with_rows_between(b, group, members)?;
-            if group.parent.is_none() && children.is_empty() && hidden.groups.is_empty() {
+            // with a parent or children is made again exactly where it was, without moving a row.
+            if group.parent.is_none() && children.is_empty() {
                 b.create_group(group, members)?;
-                b.rejoin(group.id, hidden)?;
             } else {
                 let mut group = group.clone();
                 // The group it was nested under may be gone since: it comes back at the top.
@@ -445,18 +395,13 @@ fn apply(
                 {
                     group.parent = None;
                 }
-                b.restore_group(&group, members, children, hidden)?;
+                b.restore_group(&group, members, children)?;
             }
         }
         Change::Ungroup { group, .. } => b.delete_group(group.id, GroupDelete::Keep)?,
-        Change::Reparent {
-            group, to, place, ..
-        } => {
-            let up = to.as_ref().map(Membership::outermost_first);
-            b.renest(*group, &up.unwrap_or_default(), &place.1)?;
-        }
+        Change::Reparent { group, to, .. } => b.reparent_group(*group, to.0, to.1)?,
         Change::Rename { after, .. } => b.update_group(after)?,
-        Change::MoveRun { group, place, .. } => b.put_run(*group, &place.1)?,
+        Change::MoveRun { group, to, .. } => b.move_run(*group, *to)?,
         Change::Join { item, group, .. } => b.join_group(*item, *group, GroupEnd::First)?,
         Change::Leave {
             item,
@@ -489,38 +434,6 @@ fn apply(
         Change::Barrier(_) => {}
     }
     Ok(())
-}
-
-/// `members` and the live rows between them that are in no other group (only in the one `group` is
-/// nested in, if any), top to bottom.
-fn with_rows_between<B: ItemRepo + GroupRepo>(
-    b: &B,
-    group: &Group,
-    members: &[ItemId],
-) -> snipdeck_store::Result<Vec<ItemId>> {
-    let items = b.items(group.list_id)?;
-    let first = items.iter().position(|i| members.contains(&i.id));
-    let last = items.iter().rposition(|i| members.contains(&i.id));
-    let (Some(first), Some(last)) = (first, last) else {
-        return Ok(members.to_vec());
-    };
-    let runs = b.groups_of(group.list_id)?;
-    let free = |id: ItemId| {
-        let own = runs.iter().find(|r| r.items.contains(&id));
-        own.map(|r| r.group.id) == group.parent
-    };
-    let mut all: Vec<ItemId> = items[first..=last]
-        .iter()
-        .map(|i| i.id)
-        .filter(|id| members.contains(id) || free(*id))
-        .collect();
-    // One that is not live in the list any more fails the step, as before.
-    all.extend(
-        members
-            .iter()
-            .filter(|m| !items.iter().any(|i| i.id == **m)),
-    );
-    Ok(all)
 }
 
 /// Puts the item of an edit back as `after` has it (see [`apply`] for `plain`).
@@ -661,8 +574,25 @@ fn regroup<B: GroupRepo>(
     if b.set_item_group(item, Some(member.group.id)).is_ok() {
         return Ok(());
     }
-    // The group is gone: it is made again, with the ones it was nested in that are gone too.
-    b.rejoin_made(item, &member.outermost_first())
+    // The group is gone: make it again, outermost missing group first, each one around the item
+    // alone (a group it was nested in that is gone too is made again as well).
+    let list = member.group.list_id;
+    let live = |b: &B, id| {
+        b.groups_of(list)
+            .is_ok_and(|runs| runs.iter().any(|r| r.group.id == id))
+    };
+    let chain: Vec<&Group> = std::iter::once(&member.group).chain(&member.up).collect();
+    for group in chain.into_iter().rev() {
+        if live(b, group.id) {
+            continue;
+        }
+        let mut group = group.clone();
+        // One that was nested in a group that cannot be made again goes to the top level.
+        group.parent = group.parent.filter(|p| live(b, *p));
+        b.set_item_group(item, group.parent)?;
+        b.create_group(&group, &[item])?;
+    }
+    Ok(())
 }
 
 impl<S, C, K, T> Controller<S, C, K, T>
@@ -731,9 +661,12 @@ where
             return;
         };
         let now = self.clock.now();
-        let done = self
-            .store
-            .atomically(|b| apply_all(b, &step.changes, now, &mut false));
+        let done = self.store.atomically(|b| {
+            for change in &step.changes {
+                apply(b, change, now, &mut false)?;
+            }
+            Ok(())
+        });
         self.library_changed();
         let action = step.action;
         match done {
@@ -845,9 +778,12 @@ where
             0
         };
         let mut plain = false;
-        let done = self
-            .store
-            .atomically(|b| apply_all(b, &changes, now, &mut plain));
+        let done = self.store.atomically(|b| {
+            for change in &changes {
+                apply(b, change, now, &mut plain)?;
+            }
+            Ok(())
+        });
         match done {
             Ok(()) => {
                 let message = if to_trash {

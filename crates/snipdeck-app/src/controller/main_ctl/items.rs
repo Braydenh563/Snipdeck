@@ -1,12 +1,12 @@
 //! Item actions and the Trash with its Undo.
 
-use crate::history::{Action, Change, Membership, Record};
+use crate::history::{Action, Change, Record};
 use snipdeck_core::template::transform::Transform;
 use snipdeck_core::{Item, ItemId, Name, Placement, Tag};
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
 use snipdeck_store::{GroupRepo, ItemRepo, TagRepo, TrashRepo, Trashable};
 
-use super::super::history_ctl::{erase, item_targets, membership, move_recorded, update_recorded};
+use super::super::history_ctl::{erase, item_targets, move_recorded, update_recorded};
 use super::super::{
     Controller, Library, Toast, ToastKind, ToastMessage, UseResult, change_failed, delete_failed,
     failed, success,
@@ -271,19 +271,7 @@ where
         // Everything that came back: a picked item inside a trashed list or board brings the
         // parents with it, and Undo has to put those back too (M3).
         let mut revived: Vec<Trashable> = Vec::new();
-        // The rows a restore takes into another group or out of theirs, with the one before.
-        let mut regrouped: Vec<Change> = Vec::new();
         let done = self.store.atomically(|b| {
-            let mut before: Vec<(ItemId, Option<Membership>)> = Vec::new();
-            for entry in &entries {
-                if let Trashable::Item(id) = entry {
-                    let group = match b.seat(*id)?.group {
-                        Some(group) => Some(membership(b, group, &[])?),
-                        None => None,
-                    };
-                    before.push((*id, group));
-                }
-            }
             for entry in &entries {
                 for record in b.restore_reporting(*entry)? {
                     if !revived.contains(&record) {
@@ -302,11 +290,6 @@ where
                     kept.push((back, record.len()));
                     // Spent: a later delete writes its own, never this one again.
                     b.keep_list_items(*list, *list, &[])?;
-                }
-            }
-            for (item, group) in before {
-                if b.seat(item)?.group != group.as_ref().map(|m| m.group.id) {
-                    regrouped.push(Change::Regroup { item, group });
                 }
             }
             Ok(())
@@ -346,9 +329,7 @@ where
                 Trashable::List(_) => 1,
                 Trashable::Board(_) => 2,
             });
-            // The groups come first: Undo runs backwards, so the rows are in the Trash again by then.
-            regrouped.push(Change::Restore(revived));
-            changes.splice(0..0, regrouped);
+            changes.insert(0, Change::Restore(revived));
             let step = self.record_step(Action::Restore, changes);
             self.show_undo_toast(
                 Toast {
@@ -511,7 +492,6 @@ where
                     group,
                     members,
                     children: Vec::new(),
-                    hidden: snipdeck_store::HiddenParts::default(),
                 });
             }
             Ok(())

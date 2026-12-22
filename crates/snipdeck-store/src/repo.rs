@@ -28,7 +28,7 @@ use snipdeck_core::{
 };
 
 use crate::Result;
-use crate::groups::{GroupDelete, GroupEnd, GroupRun, HiddenParts, RunPlace};
+use crate::groups::{GroupDelete, GroupEnd, GroupRun};
 
 /// Boards.
 pub trait BoardRepo {
@@ -82,14 +82,12 @@ pub trait GroupRepo {
 
     /// Makes the group again where it was (for undo): `members` become its own members and
     /// `children` are nested in it again, without moving any row. It may have no member of its
-    /// own. `hidden` goes back in as [`GroupRepo::rejoin`] has it. Fails if the result would split
-    /// a run or hold a row of another list, or if nothing is left of the group.
+    /// own. Fails if the result would split a run.
     fn restore_group(
         &mut self,
         group: &Group,
         members: &[ItemId],
         children: &[GroupId],
-        hidden: &HiddenParts,
     ) -> Result<()>;
 
     /// Nests the group in `parent` (`None`: at the top level) and moves its whole run to `at`,
@@ -101,39 +99,6 @@ pub trait GroupRepo {
         parent: Option<GroupId>,
         at: Placement<ItemId>,
     ) -> Result<()>;
-
-    /// Where the group's run lies now, for [`GroupRepo::put_run`].
-    fn run_place(&self, id: GroupId) -> Result<RunPlace>;
-
-    /// Puts the group's run back where it was, as one block, for undo. The rows it lay between
-    /// need not all be there still: the nearest that is decides. A live row that lies between two
-    /// of the run joins it. Fails if any group of the list would end up split, or with a row of
-    /// another list.
-    fn put_run(&mut self, id: GroupId, place: &RunPlace) -> Result<()>;
-
-    /// Nests the group in the last of `up` (outermost first; the ones that are gone are made again)
-    /// or takes it out to the top level, and puts its run back ([`GroupRepo::put_run`]), for undo.
-    fn renest(&mut self, id: GroupId, up: &[Group], place: &RunPlace) -> Result<()>;
-
-    /// Puts the item, where it lies, in the last of `groups` (outermost first); the ones that are
-    /// gone are made again. For undo.
-    fn rejoin_made(&mut self, item: ItemId, groups: &[Group]) -> Result<()>;
-
-    /// After undo put `items` back one by one: one that would split a group's run leaves that
-    /// group, and one that lies between two rows of a group joins it, as on a restore. Changes
-    /// nothing in a list whose groups are all whole. Fails if no such arrangement is found.
-    fn settle(&mut self, items: &[ItemId]) -> Result<()>;
-
-    /// The group with the ones it is nested in, the outermost first and the group itself last,
-    /// also when all its rows are in the Trash.
-    fn group_path(&self, id: GroupId) -> Result<Vec<Group>>;
-
-    /// What dissolving the group changes that [`GroupRepo::groups_of`] does not show.
-    fn hidden_parts(&self, id: GroupId) -> Result<HiddenParts>;
-
-    /// Makes `parts`, which the group had when it was dissolved, its own again: the ones in the
-    /// Trash, and the ones restored since that lie in or next to its run. The others are left alone.
-    fn rejoin(&mut self, id: GroupId, parts: &HiddenParts) -> Result<()>;
 
     /// Overwrites the group's name, collapsed flag and colour (not its place in the nesting).
     fn update_group(&mut self, group: &Group) -> Result<()>;
@@ -148,8 +113,8 @@ pub trait GroupRepo {
     /// member (`First` is what undoing the move of a group's first item needs).
     fn join_group(&mut self, item: ItemId, group: GroupId, end: GroupEnd) -> Result<()>;
 
-    /// Sets the group of the item, live or trashed, to exactly `group` (`None` leaves its group)
-    /// and leaves its position alone. The group must be one of the item's list. For undo, which must restore a
+    /// Sets the item's group to exactly `group` (`None` leaves its group) and leaves its position
+    /// alone. The group must be one of the item's list. For undo, which must restore a
     /// membership that a move would otherwise re-derive from the neighbour above.
     fn set_item_group(&mut self, item: ItemId, group: Option<GroupId>) -> Result<()>;
 }
@@ -184,8 +149,8 @@ pub trait TriggerRepo {
 /// The rank is absolute, and a renumber of the list (a long run of inserts into one gap)
 /// changes every rank, so a stored rank can later name another place. The seat therefore also
 /// names the row just above (`prev`): [`ItemRepo::seat_item`] goes right after it while it is
-/// still in the list. The first row has none, and that row may be gone since: then it goes right
-/// above the one that was below it (`next`). The stored rank decides only without either.
+/// still in the list. The first row has none, so it goes right above the one that was below it
+/// (`next`). The stored rank decides only when there is no such row.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Seat {
     /// Its list.

@@ -214,66 +214,6 @@ pub(crate) fn place_at(
     rank.ok_or_else(|| Error::Corrupt(format!("no room for a {} after renumbering", scope.entity)))
 }
 
-/// Gives the rows of `list` the order `rows`, all of the list's (the ones in the Trash too), top to
-/// bottom, each with its rank; one with none gets a rank in the gap it lies in. The others keep
-/// theirs, unless a gap is full: then the whole list is numbered again.
-pub(crate) fn write(
-    conn: &Connection,
-    list: [u8; 16],
-    rows: &[([u8; 16], Option<i64>)],
-) -> Result<()> {
-    let ranks = fit(&rows.iter().map(|(_, rank)| *rank).collect::<Vec<_>>());
-    let mut set: Vec<([u8; 16], i64)> = Vec::new();
-    for (n, (id, had)) in rows.iter().enumerate() {
-        match &ranks {
-            Some(ranks) if had.is_none() => set.push((*id, ranks[n])),
-            Some(_) => {}
-            None => set.push((*id, (i64::try_from(n).unwrap_or(LIMIT / STEP) + 1) * STEP)),
-        }
-    }
-    // Two passes, because the ranks of a list are unique: out of the way first.
-    let mut park = conn.prepare_cached("UPDATE items SET rank = ?2 - rank WHERE id = ?1")?;
-    for (id, _) in &set {
-        park.execute(rusqlite::params![id, PARK])?;
-    }
-    let mut put =
-        conn.prepare_cached("UPDATE items SET rank = ?3 WHERE id = ?1 AND list_id = ?2")?;
-    for (id, rank) in &set {
-        put.execute(rusqlite::params![id, list, rank])?;
-    }
-    Ok(())
-}
-
-/// Fills in the missing ranks, spread evenly between their neighbours; `None` when a gap is full.
-fn fit(ranks: &[Option<i64>]) -> Option<Vec<i64>> {
-    let mut out: Vec<i64> = Vec::with_capacity(ranks.len());
-    let mut n = 0;
-    while n < ranks.len() {
-        if let Some(rank) = ranks[n] {
-            out.push(rank);
-            n += 1;
-            continue;
-        }
-        let run = ranks[n..].iter().take_while(|r| r.is_none()).count();
-        let count = i64::try_from(run).ok()?;
-        let above = out.last().copied();
-        let below = ranks.get(n + run).copied().flatten();
-        let (start, step) = match (above, below) {
-            (None, None) => (0, STEP),
-            (Some(above), None) => (above, STEP),
-            (None, Some(below)) => (below.checked_sub(STEP.checked_mul(count + 1)?)?, STEP),
-            (Some(above), Some(below)) => (above, (below - above) / (count + 1)),
-        };
-        let end = start.checked_add(step.checked_mul(count)?)?;
-        if step == 0 || start < -LIMIT || end > LIMIT {
-            return None;
-        }
-        out.extend((1..=count).map(|k| start + step * k));
-        n += run;
-    }
-    Some(out)
-}
-
 /// Renumbers every child of `parent` to `STEP`, `2 * STEP`, ... in the current order.
 fn renumber(conn: &Connection, scope: Scope, parent: Option<[u8; 16]>) -> Result<()> {
     let (table, filter) = (scope.table, scope.filter());

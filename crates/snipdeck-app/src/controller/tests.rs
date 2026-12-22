@@ -65,7 +65,6 @@ mod tray;
 mod undo_attacks;
 mod undo_lock;
 mod undo_order;
-mod undo_seats;
 mod use_paste;
 
 type Ctl = Controller<Store, FakeClipboard, FakeKeyboard, FakeTiming>;

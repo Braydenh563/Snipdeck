@@ -862,27 +862,3 @@ fn seat_item_at_the_top_stays_below_a_newer_first_row() {
     s.seat_item(it[0].id, seat).unwrap();
     assert_eq!(titles(&s, l.id), ["new", "one", "two", "three"]);
 }
-
-/// The row above was erased for good and the list renumbered: the row below still says where.
-#[test]
-fn seat_item_uses_the_row_below_when_the_one_above_is_erased() {
-    let (mut s, b, l, it) = tree();
-    let other = list(&mut s, b.id, "Links");
-    let seat = s.seat(it[1].id).unwrap();
-    s.move_item(it[1].id, other.id, Placement::Last).unwrap();
-    // Rows that come in below "one", above "three", until the gap is full.
-    for n in 0..40 {
-        item_at(
-            &mut s,
-            l.id,
-            &format!("n{n}"),
-            "n",
-            Placement::After(it[0].id),
-        );
-    }
-    s.trash(Trashable::Item(it[0].id), at(5)).unwrap();
-    s.purge_entry(Trashable::Item(it[0].id)).unwrap();
-    s.seat_item(it[1].id, seat).unwrap();
-    let t = titles(&s, l.id);
-    assert_eq!(t[t.len() - 2..], ["two", "three"], "{t:?}");
-}

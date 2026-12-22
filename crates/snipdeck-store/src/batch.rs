@@ -21,9 +21,9 @@ use crate::items::Written;
 use crate::store::{Quiet, begin};
 use crate::triggers::TriggerBook;
 use crate::{
-    BlobStore, BoardRepo, Error, GroupDelete, GroupEnd, GroupRepo, GroupRun, HiddenParts, ItemRepo,
-    ListRepo, Result, RunPlace, Seat, Store, TagRepo, TrashEntry, TrashRepo, Trashable,
-    TriggerRepo, boards, groups, items, tags, trash, triggers,
+    BlobStore, BoardRepo, Error, GroupDelete, GroupEnd, GroupRepo, GroupRun, ItemRepo, ListRepo,
+    Result, Seat, Store, TagRepo, TrashEntry, TrashRepo, Trashable, TriggerRepo, boards, groups,
+    items, tags, trash, triggers,
 };
 
 /// Everything a write needs, inside an open transaction.
@@ -553,9 +553,8 @@ macro_rules! repo_impls {
                 group: &Group,
                 members: &[ItemId],
                 children: &[GroupId],
-                hidden: &HiddenParts,
             ) -> Result<()> {
-                self.writer(|cx| groups::restore_group(cx, group, members, children, hidden))
+                self.writer(|cx| groups::restore_group(cx, group, members, children))
             }
 
             fn reparent_group(
@@ -565,38 +564,6 @@ macro_rules! repo_impls {
                 at: Placement<ItemId>,
             ) -> Result<()> {
                 self.writer(|cx| groups::reparent_group(cx, id, parent, at))
-            }
-
-            fn run_place(&self, id: GroupId) -> Result<RunPlace> {
-                groups::run_place(self.reader().conn, id)
-            }
-
-            fn put_run(&mut self, id: GroupId, place: &RunPlace) -> Result<()> {
-                self.writer(|cx| groups::put_run(cx, id, place))
-            }
-
-            fn renest(&mut self, id: GroupId, up: &[Group], place: &RunPlace) -> Result<()> {
-                self.writer(|cx| groups::renest(cx, id, up, place))
-            }
-
-            fn rejoin_made(&mut self, item: ItemId, groups: &[Group]) -> Result<()> {
-                self.writer(|cx| groups::rejoin_made(cx, item, groups))
-            }
-
-            fn settle(&mut self, items: &[ItemId]) -> Result<()> {
-                self.writer(|cx| groups::settle(cx, items))
-            }
-
-            fn group_path(&self, id: GroupId) -> Result<Vec<Group>> {
-                groups::group_path(self.reader().conn, id)
-            }
-
-            fn hidden_parts(&self, id: GroupId) -> Result<HiddenParts> {
-                groups::hidden_parts(self.reader().conn, id)
-            }
-
-            fn rejoin(&mut self, id: GroupId, parts: &HiddenParts) -> Result<()> {
-                self.writer(|cx| groups::rejoin(cx, id, parts))
             }
 
             fn update_group(&mut self, group: &Group) -> Result<()> {

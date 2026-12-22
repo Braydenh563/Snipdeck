@@ -750,21 +750,20 @@ pub(crate) fn seat_item(cx: &mut Ctx<'_>, id: ItemId, seat: Seat) -> Result<()> 
     // another place. While the row above it is still in this list, go right after that row
     // (placing "at" its rank puts the item just after the holder).
     let mut want = seat.rank;
-    let above: Option<i64> = match seat.prev.filter(|p| *p != id) {
-        Some(prev) => conn
+    if let Some(prev) = seat.prev.filter(|p| *p != id) {
+        let now: Option<i64> = conn
             .query_row(
                 "SELECT rank FROM items WHERE id = ?1 AND list_id = ?2",
                 params![id_bytes(prev), list_bytes],
                 |r| r.get(0),
             )
-            .optional()?,
-        None => None,
-    };
-    want = above.unwrap_or(want);
-    // No row above (it was the first, or that row is gone since): right above the row that was
-    // below it, while that one is still in this list.
+            .optional()?;
+        want = now.unwrap_or(want);
+    }
+    // At the top there was no row above: it goes right above the row that was below it, while
+    // that one is still in this list.
     let mut top = false;
-    if let (None, Some(next)) = (above, seat.next.filter(|n| *n != id)) {
+    if let (None, Some(next)) = (seat.prev, seat.next.filter(|n| *n != id)) {
         let below: Option<(i64, Option<i64>)> = conn
             .query_row(
                 "SELECT rank, (SELECT MAX(a.rank) FROM items a
