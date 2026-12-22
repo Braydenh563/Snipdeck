@@ -14,10 +14,11 @@ use std::path::Path;
 use common::*;
 use rusqlite::Connection;
 use snipdeck_portable::{
-    Error, HistoryEntry, ImportOptions, ImportReport, MAX_WARNINGS, Note, Warning, decode_entries,
-    import_ditto, import_folder, import_phraseexpress_csv, import_textexpander_csv,
+    Error, HistoryEntry, ImportOptions, ImportReport, MAX_WARNINGS, MergeStrategy, Note, Warning,
+    decode_entries, import_ditto, import_espanso, import_folder, import_phraseexpress_csv,
+    import_textexpander_csv,
 };
-use snipdeck_store::{BoardRepo, ItemRepo, ListRepo, Store};
+use snipdeck_store::{BoardRepo, ItemRepo, ListRepo, Store, TriggerRepo};
 
 /// (list, title, text) of every item.
 fn items(store: &Store) -> Vec<(String, String, String)> {
@@ -346,4 +347,76 @@ fn an_archive_with_an_invisible_board_name_still_imports() {
     .unwrap();
     assert_eq!(s.boards().unwrap()[0].name.as_str(), "Unnamed");
     assert_eq!(texts(&s), ["body"]);
+}
+
+// Added by the hub: repeats inside one file, and YAML values that look like numbers.
+
+fn skip_duplicates() -> ImportOptions<'static> {
+    ImportOptions {
+        merge: MergeStrategy::SkipDuplicates,
+        ..ImportOptions::default()
+    }
+}
+
+fn espanso(store: &mut Store, yaml: &str) -> ImportReport {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("base.yml");
+    fs::write(&path, yaml).unwrap();
+    import_espanso(store, &path, at(1), &skip_duplicates()).unwrap()
+}
+
+#[test]
+fn two_items_with_the_same_text_in_one_file_both_arrive_and_a_second_import_adds_nothing() {
+    let yaml = "matches:\n  - trigger: \":one\"\n    replace: \"same\"\n  - trigger: \":two\"\n    replace: \"same\"\n";
+    let mut s = store();
+    let first = espanso(&mut s, yaml);
+    assert_eq!(texts(&s), ["same", "same"]);
+    assert_eq!((first.items_added, first.duplicates_skipped), (2, 0));
+    assert_eq!(s.triggers().unwrap().len(), 2);
+
+    let again = espanso(&mut s, yaml);
+    assert_eq!((again.items_added, again.duplicates_skipped), (0, 2));
+    assert_eq!(texts(&s), ["same", "same"]);
+}
+
+#[test]
+fn values_that_look_like_numbers_or_booleans_keep_the_text_as_written() {
+    let written = [
+        "+4915112345678",
+        "1.50",
+        "0xFF8800",
+        "0o17",
+        "True",
+        "FALSE",
+        "-0",
+        "1e3",
+        "+.5",
+        ".inf",
+        "-.Inf",
+        ".NaN",
+        "18446744073709551616",
+        "007",
+    ];
+    let mut yaml = String::from("matches:\n");
+    for (i, value) in written.iter().enumerate() {
+        yaml.push_str(&format!("  - trigger: \":t{i}\"\n    replace: {value}\n"));
+    }
+    // In a flow list and behind an anchor too, with a comment after it.
+    yaml.push_str("  - {trigger: \":flow\", replace: 2.50}\n");
+    yaml.push_str("  - trigger: \":anchored\"\n    replace: &n 3.10 # a note\n");
+    yaml.push_str("  - trigger: \":alias\"\n    label: again\n    replace: *n\n");
+    let mut s = store();
+    let report = espanso(&mut s, &yaml);
+    let mut expected: Vec<&str> = written.to_vec();
+    expected.extend(["2.50", "3.10", "3.10"]);
+    assert_eq!(texts(&s), expected, "{:?}", report.warnings);
+}
+
+#[test]
+fn merge_keys_and_nulls_still_work_after_the_text_is_kept() {
+    let yaml = "defaults: &d\n  word: true\nmatches:\n  - <<: *d\n    trigger: \":a\"\n    replace: 12\n  - trigger: \":b\"\n    replace: ~\n";
+    let mut s = store();
+    let report = espanso(&mut s, yaml);
+    assert_eq!(texts(&s), ["12"], "{:?}", report.warnings);
+    assert_eq!(report.items_skipped, 1);
 }

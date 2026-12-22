@@ -958,14 +958,14 @@ fn copyq_cpq_files_are_not_parsed() {
 }
 
 #[test]
-fn copyq_skip_duplicates_applies() {
+fn copyq_skip_duplicates_keeps_repeats_inside_the_file() {
     let json = br#"["same", "same", "different"]"#;
     let opts = ImportOptions {
         merge: MergeStrategy::SkipDuplicates,
         ..ImportOptions::default()
     };
     let (_, report) = copyq(json, &opts);
-    assert_eq!((report.items_added, report.items_skipped), (2, 1));
+    assert_eq!((report.items_added, report.items_skipped), (3, 0));
 }
 
 // ---------------------------------------------------------------- dry run

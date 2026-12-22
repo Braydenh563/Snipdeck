@@ -18,6 +18,10 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 [Known limits](README.md#known-limits).
 
 ### Fixed
+- Import: items that share their text (two Espanso triggers, one colour in two palettes) are all
+  brought in; only what the library already has is skipped.
+- Espanso import: unquoted numbers and true/false keep the text as written (`+49…`, `1.50`,
+  `0xFF8800`), and `.inf` no longer makes the whole file unreadable.
 - **Imports keep more, and name what they could not keep.** A CSV or text file saved by Excel or old Notepad in
   Windows Western encoding keeps its accents instead of showing �, and the preview says how it was read. CSV
   headings in any of the app's languages are recognised. The preview now says when the first row was imported as an

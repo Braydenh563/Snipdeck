@@ -1017,7 +1017,7 @@ mod tests {
     }
 
     #[test]
-    fn duplicates_are_dropped_by_content_and_empty_boards_vanish() {
+    fn what_the_library_has_is_dropped_by_content_and_empty_boards_vanish() {
         use crate::decoded::{Decoded, Known};
         use crate::import::{ImportOptions, MergeStrategy};
         let options = ImportOptions {
@@ -1032,8 +1032,8 @@ mod tests {
         let report = Decoded::new(plan, ImportReport::default(), &options)
             .preview(&s, Some(&Known::default()))
             .unwrap();
-        assert_eq!(report.duplicates_skipped, 1, "b1 repeats a1");
-        assert_eq!(report.items_added, items - 1);
+        assert_eq!(report.duplicates_skipped, 0, "b1 repeats a1: both are kept");
+        assert_eq!(report.items_added, items);
 
         // Everything already there: nothing is created, not even a board.
         let again = two_boards();

@@ -192,8 +192,9 @@ impl<'a> Decoded<'a> {
         }
     }
 
-    /// For each item in write order, whether it is kept (not a duplicate of `known` or of an
-    /// earlier item of this import).
+    /// For each item in write order, whether it is kept (not a duplicate of `known`). Items of
+    /// this import that share their content are all kept: each has its own title, trigger and
+    /// place.
     fn keep_flags(&self, known: &Known) -> Vec<bool> {
         match self.merge {
             MergeStrategy::ImportAsNew => self
@@ -204,16 +205,14 @@ impl<'a> Decoded<'a> {
                 .flat_map(|l| &l.items)
                 .map(|_| true)
                 .collect(),
-            MergeStrategy::SkipDuplicates => {
-                let mut seen = known.hashes.clone();
-                self.plan
-                    .boards
-                    .iter()
-                    .flat_map(|b| &b.lists)
-                    .flat_map(|l| &l.items)
-                    .map(|i| seen.insert(i.content_hash))
-                    .collect()
-            }
+            MergeStrategy::SkipDuplicates => self
+                .plan
+                .boards
+                .iter()
+                .flat_map(|b| &b.lists)
+                .flat_map(|l| &l.items)
+                .map(|i| !known.hashes.contains(&i.content_hash))
+                .collect(),
             MergeStrategy::Restore => {
                 let mut left = known.placed.clone();
                 let mut flags = Vec::new();

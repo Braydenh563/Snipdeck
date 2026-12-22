@@ -247,7 +247,7 @@ fn skip_duplicates_skips_by_content_not_by_title() {
 }
 
 #[test]
-fn skip_duplicates_also_drops_repeats_inside_the_archive() {
+fn skip_duplicates_keeps_repeats_inside_the_archive_and_adds_nothing_twice() {
     let mut s = store();
     let b = board(&mut s, "B");
     let l = list(&mut s, b.id, "L");
@@ -261,7 +261,9 @@ fn skip_duplicates_also_drops_repeats_inside_the_archive() {
         ..ImportOptions::default()
     };
     let report = import(&mut fresh, &bytes, &opts);
-    assert_eq!((report.items_added, report.items_skipped), (2, 1));
+    assert_eq!((report.items_added, report.items_skipped), (3, 0));
+    let again = import(&mut fresh, &bytes, &opts);
+    assert_eq!((again.items_added, again.items_skipped), (0, 3));
 }
 
 /// There is no board cap: an import adds its boards to any number already there.
