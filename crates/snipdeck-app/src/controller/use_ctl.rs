@@ -66,9 +66,23 @@ pub(super) struct PendingPaste<C: Clipboard> {
     toasted: bool,
 }
 
+/// `payload` as it goes out: a paste into a terminal loses its final line breaks.
+pub(super) fn fit_for(
+    payload: Payload,
+    mode: UseMode,
+    route: &Route,
+    app: Option<&str>,
+) -> Payload {
+    if mode != UseMode::Copy && into_terminal(route, app) {
+        payload.without_final_breaks(0)
+    } else {
+        payload
+    }
+}
+
 /// Whether a paste on `route` into `app` goes to a terminal
 /// ([`snipdeck_platform::keys::is_terminal`]).
-pub(super) fn into_terminal(route: &Route, app: Option<&str>) -> bool {
+fn into_terminal(route: &Route, app: Option<&str>) -> bool {
     match (route, app) {
         (Route::Paste { key }, Some(app)) => snipdeck_platform::keys::is_terminal(app, *key),
         _ => false,

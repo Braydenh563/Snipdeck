@@ -157,7 +157,8 @@ fn a_recent_copy_pasted_into_a_terminal_drops_the_line_break() {
 #[test]
 fn styled_text_pasted_into_a_terminal_drops_the_line_break() {
     let mut w = at_app("cmd.exe");
-    w.ctl.use_styled_text("one\ntwo\n".to_owned(), UseMode::Paste);
+    w.ctl
+        .use_styled_text("one\ntwo\n".to_owned(), UseMode::Paste);
     w.ctl.use_styled_text("one\n".to_owned(), UseMode::Copy);
     assert_eq!(written(&mut w), ["one\ntwo", "one\n"]);
 }

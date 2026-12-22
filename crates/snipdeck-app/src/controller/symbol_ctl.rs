@@ -196,6 +196,8 @@ where
         self.target_for_use(mode, false);
         let (route, pasted_into) = self.route_now();
         self.refocus_for_paste(mode, &route);
+        let app = pasted_into.as_deref();
+        let payload = &super::use_ctl::fit_for(payload.clone(), mode, &route, app);
         let mut env = Env {
             clipboard: &mut self.services.clipboard,
             keyboard: &mut self.services.keyboard,

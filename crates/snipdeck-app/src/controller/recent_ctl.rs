@@ -300,12 +300,7 @@ where
         self.target_for_use(mode, false);
         let (route, pasted_into) = self.route_now();
         self.refocus_for_paste(mode, &route);
-        let terminal = super::use_ctl::into_terminal(&route, pasted_into.as_deref());
-        let payload = if terminal && mode != UseMode::Copy {
-            payload.without_final_breaks()
-        } else {
-            payload
-        };
+        let payload = super::use_ctl::fit_for(payload, mode, &route, pasted_into.as_deref());
         let mut env = Env {
             clipboard: &mut self.services.clipboard,
             keyboard: &mut self.services.keyboard,

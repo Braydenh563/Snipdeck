@@ -337,10 +337,11 @@ where
     let mode = item.effective_mode(request.mode);
     let drops_breaks =
         request.terminal && mode != UseMode::Copy && matches!(request.route, Route::Paste { .. });
-    // A text with key presses is trimmed where its last piece is cut (`paste_in_pieces`).
-    if drops_breaks && keys.is_empty() {
+    if drops_breaks {
+        // A line break before a key press is not at the very end.
+        let keep = keys.last().map_or(0, |k| k.at);
         let before = text_graphemes(&payload);
-        payload = payload.without_final_breaks();
+        payload = payload.without_final_breaks(keep);
         let dropped = before.saturating_sub(text_graphemes(&payload));
         cursor_from_end = cursor_from_end.map(|n| n.saturating_sub(dropped));
     }
@@ -512,11 +513,7 @@ fn paste_in_pieces<C: Clipboard, K: Keyboard, T: Timing>(
         Ok(UseOutcome::CopiedInstead(PasteFailure::TargetUnavailable))
     };
     for (i, end) in keys.iter().map(|k| k.at).chain([text.len()]).enumerate() {
-        let mut piece = &text[start..end];
-        // The last piece ends the text: no key follows it.
-        if request.terminal && mode != UseMode::Copy && i == keys.len() {
-            piece = piece.trim_end_matches(['\r', '\n']);
-        }
+        let piece = &text[start..end];
         if !piece.is_empty() {
             let one = Payload::new(vec![Data::Text(piece.to_owned())]);
             let one = one.map(|p| if private { p.private() } else { p });
