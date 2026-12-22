@@ -9,7 +9,7 @@ use crate::main_window::{Section, SelectMode};
 use snipdeck_core::FormatKind;
 use snipdeck_store::{GroupRepo as _, Trashable};
 
-fn pasting(text: &'static str) -> World {
+pub(super) fn pasting(text: &'static str) -> World {
     build(Opts {
         clipboard: Some(text),
         ..Opts::default()
@@ -17,7 +17,7 @@ fn pasting(text: &'static str) -> World {
 }
 
 /// Pastes the clipboard into the shown list; the item it made.
-fn paste(w: &mut World) -> ItemId {
+pub(super) fn paste(w: &mut World) -> ItemId {
     w.ctl.paste_create(Origin::Panel);
     w.ctl.view().rows[0].id
 }
@@ -40,15 +40,15 @@ fn stored(w: &World, id: ItemId) -> bool {
         .expect("is stored")
 }
 
-fn live(w: &World, id: ItemId) -> bool {
+pub(super) fn live(w: &World, id: ItemId) -> bool {
     w.ctl.store.item(id).is_ok()
 }
 
-fn message(w: &World) -> ToastMessage {
+pub(super) fn message(w: &World) -> ToastMessage {
     w.ctl.toast.as_ref().expect("a toast").toast.message.clone()
 }
 
-fn text_of(w: &World, id: ItemId) -> String {
+pub(super) fn text_of(w: &World, id: ItemId) -> String {
     crate::usecase::item_text(&w.ctl.store, id)
         .expect("read")
         .expect("text")
@@ -60,7 +60,7 @@ fn kinds(w: &World, id: ItemId) -> Vec<FormatKind> {
 }
 
 /// Changes only the text of `id` in the editor.
-fn edit_text(w: &mut World, id: ItemId, text: &str) {
+pub(super) fn edit_text(w: &mut World, id: ItemId, text: &str) {
     w.ctl.open_item_editor(id);
     let mut input = w.ctl.item_editor_view().expect("editor").fields;
     input.content = text.to_owned();
@@ -290,7 +290,7 @@ fn undoing_a_list_delete_that_moved_its_items_brings_the_group_back() {
 const MARKER: &str = "PLAINTEXT-MARKER-73";
 const PASSWORD: &str = "seven grey boats at noon";
 
-fn with_keys(mut w: World) -> World {
+pub(super) fn with_keys(mut w: World) -> World {
     w.ctl.set_key_provider(Box::new(
         snipdeck_store::crypto::MemoryKeyProvider::new().expect("provider"),
     ));
@@ -314,7 +314,7 @@ fn assert_marker_gone(w: &World, when: &str) {
 }
 
 /// A master password, set as the settings page does.
-fn set_password(w: &mut World) {
+pub(super) fn set_password(w: &mut World) {
     let job = w
         .ctl
         .begin_set_master_password(PASSWORD, PASSWORD)
@@ -322,7 +322,7 @@ fn set_password(w: &mut World) {
     assert_eq!(w.ctl.finish_master(job.run()), Ok(()));
 }
 
-fn unlock(w: &mut World) {
+pub(super) fn unlock(w: &mut World) {
     let job = w
         .ctl
         .begin_unlock_with_password(PASSWORD)
@@ -427,7 +427,7 @@ fn type_into(w: &mut World, id: ItemId, typed: &str) {
     w.ctl.item_editor_autosave(&input);
 }
 
-fn editor_text(w: &World) -> Option<String> {
+pub(super) fn editor_text(w: &World) -> Option<String> {
     w.ctl.item_editor_view().map(|v| v.fields.content)
 }
 
