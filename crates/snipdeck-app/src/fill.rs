@@ -2,7 +2,7 @@
 //! a template, the answers typed so far, and the live preview. Pure data; the binding copies it
 //! into the `TemplateFillWindow` and the controller re-runs the use with [`FillModel::answers`].
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use snipdeck_core::{
     ItemId, Timestamp, UseMode,
@@ -299,22 +299,26 @@ impl FillModel {
     /// window replaces with a translated "(new ID)": the real one is drawn when the paste happens.
     #[must_use]
     pub fn preview(&self, now: Timestamp, tz: &TimeZone) -> String {
-        let mut answers = self.answers();
-        for f in &self.fields {
-            let typed = matches!(
-                f.kind,
-                FieldKind::Text | FieldKind::Multiline | FieldKind::Number
-            );
-            if typed && f.required && f.enabled && f.value.trim().is_empty() {
-                answers.insert(f.label.clone(), format!("\u{2039}{}\u{203a}", f.label));
-            }
-        }
+        let answers = self.answers();
+        let gaps: BTreeSet<String> = self
+            .fields
+            .iter()
+            .filter(|f| {
+                let typed = matches!(
+                    f.kind,
+                    FieldKind::Text | FieldKind::Multiline | FieldKind::Number
+                );
+                typed && f.required && f.enabled && f.value.trim().is_empty()
+            })
+            .map(|f| f.label.clone())
+            .collect();
         let uuids = vec![PREVIEW_UUID_BYTES; self.template.uuid_count()];
         let mut ctx = RenderContext::new(now, &answers)
             .with_tz(tz.clone())
             .with_locale(self.locale)
             .with_moment_formats(self.formats.clone())
-            .with_uuids(&uuids);
+            .with_uuids(&uuids)
+            .with_gaps(&gaps);
         if let Some(selection) = &self.selection {
             ctx = ctx.with_selection(selection);
         }
@@ -465,7 +469,7 @@ mod tests {
         let mut m = form(
             "{field:Who}|{number:Qty} at {calc:Qty*2}|{multiline:Note}|{field:Opt|}|{pickdate:On}",
         );
-        assert_eq!(preview(&m), "‹Who›|‹Qty› at 0|‹Note›||2026-10-18");
+        assert_eq!(preview(&m), "‹Who›|‹Qty› at 0|‹Note›||10/18/2026");
         // Only spaces is still unfilled.
         m.set_value(0, "  ");
         assert!(preview(&m).starts_with("‹Who›|"));
@@ -473,6 +477,13 @@ mod tests {
         // An unticked section asks nothing, so it shows no marker either.
         let m = form("a{optional:PS} {field:Why}{/optional}b");
         assert_eq!(preview(&m), "ab");
+        // A transformed repeat of an unfilled blank shows the same marker: a slug or an
+        // encoding of it would look like something that had been filled in.
+        let mut m =
+            form("{field:Client Name} {value:Client Name|slug}|{value:Client Name|urlencode}");
+        assert_eq!(preview(&m), "‹Client Name› ‹Client Name›|‹Client Name›");
+        m.set_value(0, "Ada Lee");
+        assert_eq!(preview(&m), "Ada Lee ada-lee|Ada%20Lee");
     }
 
     #[test]
