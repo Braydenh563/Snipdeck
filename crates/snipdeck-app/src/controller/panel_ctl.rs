@@ -39,7 +39,8 @@ where
         let before = self.settings.clone();
         self.update_settings(|s| s.reset_section(section));
         if self.settings != before {
-            self.show_toast(Toast {
+            // At once: parked behind an error its Undo would be dead.
+            self.show_toast_now(Toast {
                 kind: ToastKind::Neutral,
                 message: ToastMessage::SettingsReset,
             });
@@ -62,7 +63,11 @@ where
         }
         let (section, before) = self.settings_reset_undo.take()?;
         let restore = before.clone();
+        let visible = self.settings.panel_start_visible;
         self.update_settings(|s| s.restore_section(section, restore));
+        if self.settings.panel_start_visible != visible {
+            self.start_up.entry_visible.get_or_insert(visible);
+        }
         self.clear_toast();
         Some((section, before))
     }

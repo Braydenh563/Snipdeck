@@ -1418,6 +1418,9 @@ msgstr "Fermer"
 msgid "Dismiss this hint"
 msgstr "Fermer cette astuce"
 
+msgid "Dismiss this notice"
+msgstr "Fermer cet avis"
+
 msgid "Ditto"
 msgstr "Ditto"
 
@@ -3099,6 +3102,9 @@ msgstr "Ouvrir le dossier de données"
 msgid "Open donation page"
 msgstr "Ouvrir la page de dons"
 
+msgid "Open folder"
+msgstr "Ouvrir le dossier"
+
 msgid "Open guide"
 msgstr "Ouvrir le guide"
 
@@ -3844,6 +3850,9 @@ msgstr "Restaurer"
 
 msgid "Restore a trashed list or board before you delete an item in it: deleting the list or board for good deletes everything inside."
 msgstr "Restaurez une liste ou un tableau de la corbeille avant de supprimer un extrait qui s’y trouve : supprimer définitivement la liste ou le tableau supprime tout son contenu."
+
+msgid "Restore from a backup…"
+msgstr "Restaurer depuis une sauvegarde…"
 
 msgid "Restore selected item"
 msgstr "Restaurer l’extrait sélectionné"
@@ -5068,8 +5077,8 @@ msgstr "Ce tableau"
 msgid "This copy"
 msgstr "Cet exemplaire"
 
-msgid "This copy uses another library. These Windows entries are shared and always open your usual library; this copy changes them only when you switch one here."
-msgstr "Cette copie utilise une autre bibliothèque. Ces entrées de Windows sont partagées et ouvrent toujours votre bibliothèque habituelle ; cette copie ne les modifie que si vous en activez ou désactivez une ici."
+msgid "This copy uses another library. These Windows entries are shared and always open your usual library. The switches here show only what you set in this copy."
+msgstr "Cette copie utilise une autre bibliothèque. Ces entrées Windows sont partagées et ouvrent toujours votre bibliothèque habituelle. Les interrupteurs ici montrent seulement ce que vous avez activé dans cette copie."
 
 msgid "This demo keeps nothing on disk, so there are no backups."
 msgstr "Cette démo n’enregistre rien sur le disque, il n’y a donc pas de sauvegarde."
@@ -5279,6 +5288,9 @@ msgstr "Dépannage…"
 
 msgid "Try a template"
 msgstr "Essayer un modèle"
+
+msgid "Try again"
+msgstr "Réessayer"
 
 msgid "Try another backup."
 msgstr "Essayez une autre sauvegarde."
@@ -6157,6 +6169,9 @@ msgstr "réordonner plus tard descendre section"
 
 msgid "restore"
 msgstr "restauration"
+
+msgid "restore backup damaged recover"
+msgstr "restaurer sauvegarde endommagé récupérer"
 
 msgid "s"
 msgstr "s"

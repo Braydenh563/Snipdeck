@@ -369,7 +369,7 @@ export component SettingsPage inherits Window {
     in property <bool> autostart-off-in-windows: false;
     // This copy runs on a library that is not the usual one: it changes Windows only when told to here.
     in property <bool> other-library: false;
-    property <string> other-library-note: @tr("This copy uses another library. These Windows entries are shared and always open your usual library; this copy changes them only when you switch one here.");
+    property <string> other-library-note: @tr("This copy uses another library. These Windows entries are shared and always open your usual library. The switches here show only what you set in this copy.");
     in-out property <bool> close-to-tray: true;
     in-out property <bool> explorer-menu: true;
     in-out property <bool> panel-in-taskbar: false;
@@ -671,7 +671,7 @@ export component SettingsPage inherits Window {
     // Titles of section 6 (Typing), for the search. A test checks that every row title is in here.
     property <string> keys-6: @tr("Typing") + " " + @tr("Expand triggers as I type") + " " + @tr("Suggest items as I type") + " " + @tr("Date format") + " " + @tr("Time format") + " " + @tr("Date and time format") + " " + @tr("date time format pattern locale regional ISO") + " " + @tr("trigger triggers text expansion autocomplete shortcode abbreviation");
     // Titles of section 7 (Backups and your data), for the search. A test checks that every row title is in here.
-    property <string> keys-7: @tr("Backups and your data") + " " + @tr("Daily backups to keep") + " " + @tr("Days in the Trash") + " " + @tr("Backup folder") + " " + @tr("Export library") + " " + @tr("Import") + " " + @tr("Erase library") + " " + @tr("Also forget the encryption key");
+    property <string> keys-7: @tr("Backups and your data") + " " + @tr("Daily backups to keep") + " " + @tr("Days in the Trash") + " " + @tr("Backup folder") + " " + @tr("Export library") + " " + @tr("Import") + " " + @tr("Erase library") + " " + @tr("Also forget the encryption key") + " " + @tr("restore backup damaged recover");
     // Titles of section 8 (Support), for the search. A test checks that every row title is in here.
     property <string> keys-8: @tr("Support") + " " + @tr("Support Snipdeck") + " " + @tr("donate donation coffee tip");
     property <string> keys-all: root.keys-0 + " " + root.keys-1 + " " + root.keys-2 + " " + root.keys-3 + " " + root.keys-4 + " " + root.keys-5 + " " + root.keys-6 + " " + root.keys-7 + " " + root.keys-8;
@@ -1452,7 +1452,7 @@ export component SettingsPage inherits Window {
                             title: @tr("Show Snipdeck in the Explorer right-click menu");
                             keep-visible: root.other-library;
                             property <string> what: @tr("Adds Save contents to Snipdeck and Save path to Snipdeck when you right-click a file: the text inside a text file, or a PNG picture, is saved as an item (up to 2 MB each, 20 files at once), and the path saves a file's location. The file itself is not kept: for that, make a File item. On Windows 11 the Microsoft Store version shows them in the main menu; other versions show them under Show more options.");
-                            description: root.other-library ? root.other-library-note + " " + self.what : self.what;
+                            description: root.other-library ? root.other-library-note + "\n\n" + self.what : self.what;
                             Toggle {
                                 a11y-label: @tr("Show Snipdeck in the Explorer right-click menu");
                                 checked <=> root.explorer-menu;
@@ -1467,6 +1467,7 @@ export component SettingsPage inherits Window {
                             keep-visible: root.autostart-off-in-windows || root.other-library;
                             description: root.autostart-off-in-windows
                                 ? @tr("Windows has Snipdeck switched off under Settings > Apps > Startup. Switch it on there.")
+                                    + (root.other-library ? "\n\n" + root.other-library-note : "")
                                 : root.other-library ? root.other-library-note
                                 : @tr("Snipdeck waits in the tray so the shortcuts work after you sign in.");
                             Toggle {
@@ -1997,6 +1998,7 @@ export component SettingsPage inherits Window {
                         }
                         SettingRow {
                             title: @tr("Backup folder");
+                            search-also: @tr("restore backup damaged recover");
                             description: root.backup-folder;
                             Button {
                                 text: @tr("Choose folder…");
@@ -2606,14 +2608,17 @@ export component SettingsPage inherits Window {
         y: root.height - self.height - Space.s4;
     }
 
+    changed network-file-path => { network-ask.focus-cancel(); }
     network-ask := Dialog {
         title: @tr("Open a file from {}?", root.network-file-server);
-        body: root.network-file-path + "\n\n" + @tr("The file is on another computer. Opening it may send that computer your Windows sign-in details, so open it only if you trust it.");
+        // The warning first: a long path must not push it below the fold.
+        body: @tr("The file is on another computer. Opening it may send that computer your Windows sign-in details, so open it only if you trust it.") + "\n\n" + root.network-file-path;
         // Cancel has the focus: Enter never opens.
         variant: DialogVariant.destructive;
         open: root.network-file-server != "";
         dismissed => { root.network-file-cancel(); }
-        closed => { root.return-seq += 1; }
+        // Nothing opened this question, so the focus goes to the search box; an opened preview keeps its own.
+        closed => { if (!root.import-open) { settings-search.focus(); } }
         Button {
             focus-request: network-ask.cancel-focus;
             text: @tr("Cancel");

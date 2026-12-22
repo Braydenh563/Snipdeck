@@ -826,7 +826,7 @@ selected. Files on a network share are saved only through a mapped drive letter;
 
 A copy started with `--data-dir` on another library leaves these entries and **Start with Windows** as they are. Both
 are shared by every copy and always open your usual library; that copy changes them only when you switch one in its
-own Settings.
+own Settings, and its switches show only what was set there.
 
 ## Command line
 

@@ -53,6 +53,10 @@ use crate::{
     wording::{self, LANGUAGE_NAMES, LANGUAGE_TAGS},
 };
 
+pub(crate) mod start_up;
+
+pub use start_up::apply_restored_section;
+
 // ---- What the machine is asked to do -----------------------------------------------------------
 
 /// Why "Start with Windows" could not be changed.
@@ -1592,12 +1596,6 @@ struct SettingsCore<C: Clipboard, K, T> {
     toast_redraw: Rc<dyn Fn()>,
     /// A timer is waiting to write changed settings.
     save_timer: Rc<Cell<bool>>,
-    /// Whether Windows holds the start-up entry, read when the page opens and after the toggle
-    /// changes it (the read can be a blocking call), not on each redraw.
-    autostart_status: Cell<AutostartStatus>,
-    /// A change to "Start with Windows" is waiting for Windows' answer (the packaged build can
-    /// wait for the user's consent): a second flip is ignored until it is answered.
-    autostart_pending: Cell<bool>,
 }
 
 /// A bound Settings page. Dropping it does not unbind the window; the window's callbacks keep the
@@ -1636,9 +1634,9 @@ where
     /// picked under "Import...". Nothing is written until the user confirms there. A file on a
     /// network share is not touched before the user says to open it.
     pub fn import_file(&self, path: PathBuf) {
-        match path.to_str().and_then(unc_server).map(SharedString::from) {
+        match path.to_str().and_then(unc_server).map(in_reading_order) {
             Some(server) => {
-                let shown = SharedString::from(path.to_string_lossy().as_ref());
+                let shown = in_reading_order(&path.to_string_lossy());
                 self.core.state.borrow_mut().network_file = Some(path);
                 if let Some(window) = self.core.window.upgrade() {
                     window.set_network_file_path(shown);
@@ -1701,7 +1699,8 @@ where
     }
 
     fn refresh_autostart(&self) {
-        self.autostart_status.set(self.host.autostart_status());
+        let status = self.host.autostart_status();
+        self.controller.borrow_mut().start_up.status = Some(status);
     }
 
     /// Where backups go: the chosen folder, or the default one inside the data folder (empty in
@@ -1803,8 +1802,15 @@ where
         // The switch shows what Windows will do, not only what was chosen here: an entry removed
         // outside Snipdeck reads as off, and one Windows switched off (Task Manager, Settings >
         // Apps > Startup) reads as off with its own explanation.
-        let status = self.autostart_status.get();
-        view.autostart = view.autostart && status == AutostartStatus::On;
+        let (status, asked) = {
+            let start_up = &self.controller.borrow().start_up;
+            (
+                start_up.status.unwrap_or(AutostartStatus::On),
+                start_up.flip_was.is_some(),
+            )
+        };
+        // While Windows has not answered a flip, the switch shows what was asked.
+        view.autostart = view.autostart && (asked || status == AutostartStatus::On);
         view.autostart_off_in_windows = status == AutostartStatus::SwitchedOffInWindows;
         render(&window, self.shown.borrow().as_ref(), &view);
         if let Some(toast) = &view.toast
@@ -1963,20 +1969,17 @@ where
             state.moment_error = Default::default();
             state.moment_draft = Default::default();
         }
-        let reset = move |core: &Rc<Self>| {
-            core.apply_section_to_host(section, &Settings::new_install());
-            core.act(|ctl| ctl.reset_settings_section(section));
-        };
-        let visible = Settings::new_install().panel_start_visible;
-        if section == 3 && visible != self.controller.borrow().settings().panel_start_visible {
-            // First the part that can be refused, as for the choice itself: then nothing changes.
-            self.rewrite_start_up_entry(visible, move |core, written| {
-                if written {
-                    reset(core);
-                }
-            });
-        } else {
-            reset(self);
+        let visible = self.controller.borrow().settings().panel_start_visible;
+        self.apply_section_to_host(section, &Settings::new_install());
+        self.act(|ctl| ctl.reset_settings_section(section));
+        if section == 3 {
+            {
+                // A refusal of this reset's own write takes the whole reset back.
+                let mut ctl = self.controller.borrow_mut();
+                let own = !ctl.start_up.writing && ctl.settings().panel_start_visible != visible;
+                ctl.start_up.reset = own.then(|| ctl.settings().clone());
+            }
+            self.start_choice_replaced(visible);
         }
     }
 
@@ -1996,18 +1999,11 @@ where
     /// Applies what section `section` of `values` needs from the host (shortcuts, the text size, the
     /// taskbar button); the stored settings are set by the caller.
     fn apply_section_to_host(self: &Rc<Self>, section: i32, values: &Settings) {
-        if section == 0 && !self.controller.borrow().hotkeys_paused() {
-            let problems = self.host.apply_hotkeys(&values.hotkeys);
+        if let Some(problems) =
+            start_up::apply_section(&self.controller, &*self.host, section, values)
+        {
             self.show_hotkey_problems(&problems);
             self.act(|ctl| ctl.set_hotkey_problems(&problems));
-        }
-        if section == 1 {
-            crate::text_scale::configure(values.text_size);
-        }
-        if section == 3 {
-            self.host.set_panel_in_taskbar(values.panel_in_taskbar);
-            self.host
-                .set_tray_double_click_opens(values.tray_double_click_opens);
         }
     }
 
@@ -2148,111 +2144,46 @@ where
 
     /// "When Windows starts": Stay in the tray (0) or Show the Panel (1). The entry in the
     /// registry carries `--hidden` for the first, so with "Start with Windows" on it is
-    /// rewritten, unless the user deleted it outside Snipdeck (then the choice is only stored, so
-    /// it is not brought back); if the rewrite fails nothing changes.
+    /// rewritten, unless the user deleted it outside Snipdeck; if the rewrite fails the choice
+    /// goes back.
     fn panel_start_visible_chosen(self: &Rc<Self>, index: i32) {
         let visible = index == 1;
-        self.rewrite_start_up_entry(visible, move |core, written| {
-            if written {
-                core.act(|ctl| ctl.update_settings(|s| s.panel_start_visible = visible));
-            }
-        });
+        let before = self.controller.borrow().settings().panel_start_visible;
+        self.act(|ctl| ctl.update_settings(|s| s.panel_start_visible = visible));
+        self.start_choice_replaced(before);
     }
 
-    /// A reset's Undo stored another "When Windows starts" than `before`: the entry follows, and
-    /// where it cannot be written the choice goes back to what the entry says.
+    /// "When Windows starts" was stored over `before`: the start-up entry follows.
     fn start_choice_replaced(self: &Rc<Self>, before: bool) {
-        let visible = self.controller.borrow().settings().panel_start_visible;
-        if visible == before {
-            return;
-        }
-        self.rewrite_start_up_entry(visible, move |core, written| {
-            if !written {
-                core.act(|ctl| ctl.update_settings(|s| s.panel_start_visible = before));
+        {
+            let mut ctl = self.controller.borrow_mut();
+            if ctl.settings().panel_start_visible == before {
+                return;
             }
-        });
+            ctl.start_up.entry_visible.get_or_insert(before);
+        }
+        self.write_start_up();
     }
 
-    /// Writes the start-up entry again for `visible` when there is one, and tells `done` whether
-    /// the choice may stand (a refusal has its toast; while an earlier write runs it is just no).
-    fn rewrite_start_up_entry(
-        self: &Rc<Self>,
-        visible: bool,
-        done: impl FnOnce(&Rc<Self>, bool) + 'static,
-    ) {
-        self.refresh_autostart();
-        let rewrite = self.keeps_autostart() && self.autostart_status.get() == AutostartStatus::On;
-        if !rewrite {
-            done(self, true);
-            return;
-        }
-        if self.autostart_pending.replace(true) {
-            done(self, false);
-            self.force_redraw();
-            return;
-        }
+    /// Writes what the start-up entry still lacks (see [`start_up::write`]).
+    fn write_start_up(self: &Rc<Self>) {
+        start_up::write(&self.controller, &self.host, &self.after_start_up());
+    }
+
+    /// Redraws this window too: a switch the user flipped goes back with the stored value.
+    fn after_start_up(self: &Rc<Self>) -> Rc<dyn Fn()> {
         let core = Rc::clone(self);
-        self.host.set_autostart(
-            true,
-            !visible,
-            Box::new(move |result| {
-                core.autostart_pending.set(false);
-                match result {
-                    Ok(()) => done(&core, true),
-                    Err(error) => {
-                        crate::trace!("autostart rewrite: {error}");
-                        done(&core, false);
-                        core.toast(ToastKind::Danger, error.toast());
-                        core.force_redraw();
-                    }
-                }
-            }),
-        );
+        Rc::new(move || core.force_redraw())
     }
 
-    /// Whether "Start with Windows" is this copy's to rewrite.
-    fn keeps_autostart(&self) -> bool {
-        let other = self.host.other_library();
-        let controller = self.controller.borrow();
-        let settings = controller.settings();
-        crate::paths::windows_entry(
-            settings.autostart,
-            other.as_deref(),
-            &settings.autostart_here,
-        ) == Some(true)
-    }
-
+    /// "Start with Windows".
     fn autostart_toggled(self: &Rc<Self>, on: bool) {
-        if self.autostart_pending.replace(true) {
-            self.force_redraw();
-            return;
-        }
-        let hidden = !self.controller.borrow().settings().panel_start_visible;
-        let core = Rc::clone(self);
-        self.host.set_autostart(
+        start_up::toggle(
+            &self.controller,
+            &self.host,
             on,
-            hidden,
-            Box::new(move |result| {
-                core.autostart_pending.set(false);
-                match result {
-                    Ok(()) => {
-                        core.refresh_autostart();
-                        let here = core.host.other_library().unwrap_or_default();
-                        core.act(|ctl| {
-                            ctl.update_settings(|s| {
-                                s.autostart = on;
-                                s.autostart_here = here;
-                            });
-                        });
-                    }
-                    Err(error) => {
-                        crate::trace!("autostart {on}: {error}");
-                        core.refresh_autostart();
-                        core.toast(ToastKind::Danger, error.toast());
-                        core.force_redraw();
-                    }
-                }
-            }),
+            false,
+            &self.after_start_up(),
         );
     }
 
@@ -2743,8 +2674,6 @@ where
                     }
                 }),
                 save_timer: Rc::default(),
-                autostart_status: Cell::new(AutostartStatus::On),
-                autostart_pending: Cell::new(false),
             }
         });
         register_redraw(&core.redraw);
@@ -3511,6 +3440,8 @@ thread_local! {
 
 /// The page's section links, by index: the Privacy section holds the Recent switch.
 pub const SECTION_PRIVACY: i32 = 4;
+/// "Backups and your data", which lists the backups with their Restore buttons.
+pub const SECTION_BACKUPS: i32 = 7;
 
 /// Opens the Settings page scrolled to the section with this index (see the page's "Jump to a
 /// section" list), for a link such as the Recent empty state's "Open Settings". UI thread only.
@@ -3524,12 +3455,23 @@ pub fn request_open_section(section: i32) {
 pub struct SettingsUi {
     open: Box<dyn Fn() -> Result<(), slint::PlatformError>>,
     window: Rc<dyn Fn() -> Option<ui::SettingsPage>>,
+    restored: Box<dyn Fn(i32)>,
 }
 
 impl std::fmt::Debug for SettingsUi {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("SettingsUi").finish_non_exhaustive()
     }
+}
+
+/// `name` with the characters that reorder text replaced, so that a file or computer name cannot
+/// read as another one.
+fn in_reading_order(name: &str) -> SharedString {
+    name.replace(
+        |c| matches!(c, '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}'),
+        "\u{fffd}",
+    )
+    .into()
 }
 
 /// How `window` closes with its owner.
@@ -3576,6 +3518,7 @@ impl SettingsUi {
         T: Timing + 'static,
     {
         type Slot<C, K, T> = Rc<RefCell<Option<(ui::SettingsPage, SettingsBinding<C, K, T>)>>>;
+        let machine = Rc::clone(&host);
         let slot: Slot<C, K, T> = Rc::default();
         let open = {
             let slot_handle = Rc::clone(&slot);
@@ -3663,9 +3606,13 @@ impl SettingsUi {
                 }
             }));
         });
+        let controller = Rc::clone(controller);
         Self {
             open: Box::new(move || open()),
             window,
+            restored: Box::new(move |section| {
+                apply_restored_section(&controller, &machine, section);
+            }),
         }
     }
 
@@ -3676,6 +3623,11 @@ impl SettingsUi {
     /// The windowing system failed to create or show it.
     pub fn open(&self) -> Result<(), slint::PlatformError> {
         (self.open)()
+    }
+
+    /// [`apply_restored_section`] on this copy's machine.
+    pub fn restored(&self, section: i32) {
+        (self.restored)(section);
     }
 
     /// The page, once it has been created.

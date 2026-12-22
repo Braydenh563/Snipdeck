@@ -1407,6 +1407,9 @@ msgstr "閉じる"
 msgid "Dismiss this hint"
 msgstr "このヒントを閉じる"
 
+msgid "Dismiss this notice"
+msgstr "このお知らせを閉じる"
+
 msgid "Ditto"
 msgstr "Ditto"
 
@@ -3074,6 +3077,9 @@ msgstr "データフォルダーを開く"
 msgid "Open donation page"
 msgstr "寄付ページを開く"
 
+msgid "Open folder"
+msgstr "フォルダーを開く"
+
 msgid "Open guide"
 msgstr "ガイドを開く"
 
@@ -3815,6 +3821,9 @@ msgstr "復元"
 
 msgid "Restore a trashed list or board before you delete an item in it: deleting the list or board for good deletes everything inside."
 msgstr "ごみ箱にあるリストやボードの中のスニペットを削除する前に、そのリストやボードを復元してください。リストやボードを完全に削除すると、中身もすべて削除されます。"
+
+msgid "Restore from a backup…"
+msgstr "バックアップから復元…"
 
 msgid "Restore selected item"
 msgstr "選択したスニペットを元に戻す"
@@ -5020,8 +5029,8 @@ msgstr "このボード"
 msgid "This copy"
 msgstr "このコピー"
 
-msgid "This copy uses another library. These Windows entries are shared and always open your usual library; this copy changes them only when you switch one here."
-msgstr "このコピーは別のライブラリを使っています。これらの Windows の項目は共有で、常にいつものライブラリを開きます。このコピーが変更するのは、ここで切り替えたときだけです。"
+msgid "This copy uses another library. These Windows entries are shared and always open your usual library. The switches here show only what you set in this copy."
+msgstr "このコピーは別のライブラリを使っています。これらの Windows の項目は共有され、常にいつものライブラリを開きます。ここのスイッチは、このコピーで設定した内容だけを表示します。"
 
 msgid "This demo keeps nothing on disk, so there are no backups."
 msgstr "このデモはディスクに何も保存しないため、バックアップはありません。"
@@ -5230,6 +5239,9 @@ msgstr "トラブルシューティング…"
 
 msgid "Try a template"
 msgstr "テンプレートを試す"
+
+msgid "Try again"
+msgstr "再試行"
 
 msgid "Try another backup."
 msgstr "別のバックアップをお試しください。"
@@ -6104,6 +6116,9 @@ msgstr "並べ替え 後ろへ 下げる セクション"
 
 msgid "restore"
 msgstr "復元"
+
+msgid "restore backup damaged recover"
+msgstr "復元 バックアップ 破損 回復"
 
 msgid "s"
 msgstr "秒"

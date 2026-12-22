@@ -1407,6 +1407,9 @@ msgstr "关闭"
 msgid "Dismiss this hint"
 msgstr "关闭此提示"
 
+msgid "Dismiss this notice"
+msgstr "关闭此通知"
+
 msgid "Ditto"
 msgstr "Ditto"
 
@@ -3074,6 +3077,9 @@ msgstr "打开数据文件夹"
 msgid "Open donation page"
 msgstr "打开捐赠页面"
 
+msgid "Open folder"
+msgstr "打开文件夹"
+
 msgid "Open guide"
 msgstr "打开指南"
 
@@ -3815,6 +3821,9 @@ msgstr "还原"
 
 msgid "Restore a trashed list or board before you delete an item in it: deleting the list or board for good deletes everything inside."
 msgstr "要删除回收站中某个列表或看板里的片段，请先还原该列表或看板：永久删除列表或看板会删除其中的所有内容。"
+
+msgid "Restore from a backup…"
+msgstr "从备份还原…"
 
 msgid "Restore selected item"
 msgstr "恢复所选片段"
@@ -5020,8 +5029,8 @@ msgstr "此看板"
 msgid "This copy"
 msgstr "此副本"
 
-msgid "This copy uses another library. These Windows entries are shared and always open your usual library; this copy changes them only when you switch one here."
-msgstr "此副本使用另一个资料库。这些 Windows 项目是共用的，始终打开你常用的资料库；只有在这里开关时，此副本才会更改它们。"
+msgid "This copy uses another library. These Windows entries are shared and always open your usual library. The switches here show only what you set in this copy."
+msgstr "此副本使用另一个资料库。这些 Windows 条目是共享的，始终打开你常用的资料库。这里的开关只显示你在此副本中所做的设置。"
 
 msgid "This demo keeps nothing on disk, so there are no backups."
 msgstr "此演示不会在磁盘上保存任何内容，因此没有备份。"
@@ -5230,6 +5239,9 @@ msgstr "故障排除…"
 
 msgid "Try a template"
 msgstr "试试模板"
+
+msgid "Try again"
+msgstr "重试"
 
 msgid "Try another backup."
 msgstr "请尝试其他备份。"
@@ -6104,6 +6116,9 @@ msgstr "重新排序 延后 下移 区段"
 
 msgid "restore"
 msgstr "恢复"
+
+msgid "restore backup damaged recover"
+msgstr "还原 恢复 备份 损坏"
 
 msgid "s"
 msgstr "秒"

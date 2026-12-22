@@ -291,6 +291,8 @@ pub struct Controller<S, C: Clipboard, K, T> {
     settings: Settings,
     /// The section and the settings a Reset replaced, for the toast's Undo (audit 4 M7).
     settings_reset_undo: Option<(i32, Settings)>,
+    /// The start-up entry's writes (see [`StartUpWrite`](settings_ctl::StartUpWrite)).
+    pub(crate) start_up: settings_ctl::StartUpWrite,
     /// The marks and the place in the walk a Clear dropped, for the toast's Undo (audit 5 M11).
     stack_undo: Option<(Vec<ItemId>, usize)>,
     /// The recently used colours a Clear dropped, for the toast's Undo (owner playtest 2026-12-20, #17).
@@ -695,6 +697,7 @@ where
             index_cache,
             settings,
             settings_reset_undo: None,
+            start_up: settings_ctl::StartUpWrite::default(),
             stack_undo: None,
             colour_recents_undo: None,
             visible: true,
