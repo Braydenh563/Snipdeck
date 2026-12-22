@@ -684,7 +684,7 @@ fn a_placeholder_chip_over_selected_words_makes_them_the_blank() {
         );
         assert_eq!(
             ed.get_content(),
-            "{optional:Name 2}Yo{/optional} {field:Customer}"
+            "{optional:Name}Yo{/optional} {field:Customer}"
         );
     });
 }

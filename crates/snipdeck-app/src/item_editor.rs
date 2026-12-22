@@ -1219,8 +1219,8 @@ mod tests {
     #[test]
     fn a_paragraph_or_a_first_option_keeps_the_selected_words() {
         assert_eq!(
-            choose("Note: [see a|b {x}]", "{multiline:Name|default}"),
-            "Note: {multiline:[Name]|see a\\|b \\{x\\}}"
+            choose("Note: [see a|b]", "{multiline:Name|default}"),
+            "Note: {multiline:[Name]|see a\\|b}"
         );
         assert_eq!(
             choose("on [Friday]", "{choice:Name|a|b}"),
