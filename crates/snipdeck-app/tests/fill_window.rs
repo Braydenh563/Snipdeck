@@ -582,6 +582,22 @@ fn a_bad_date_is_flagged_on_its_field_and_keeps_the_form_open() {
     });
 }
 
+/// The box kept the typed day while the picked one was pasted.
+#[test]
+fn a_day_picked_after_typing_one_shows_in_the_box() {
+    on_ui_thread(|| {
+        let (_r, _picker, form) = rich_form();
+        form.invoke_focus_field(1);
+        slint::platform::update_timers_and_animations();
+        type_text(form.window(), "2026-02-01");
+        form.invoke_date_picked(1, 2026, 3, 4);
+        slint::platform::update_timers_and_animations();
+        i_slint_core::properties::ChangeTracker::run_change_handlers();
+        let shown = element(&form, "Due", AccessibleRole::TextInput).accessible_value();
+        assert_eq!(shown.as_deref(), Some("2026-03-04"), "what is pasted");
+    });
+}
+
 /// Blind test 2, M16: a closed form stayed in the accessibility tree with its last preview. Closed (Esc or a paste),
 /// the window is let go of and made again on the next open; the answers are not kept.
 #[test]

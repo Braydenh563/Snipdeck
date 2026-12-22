@@ -260,6 +260,9 @@ export component TemplateFillWindow inherits Window {
                         choices: field.options;
                         choice-index: field.choice-index;
                         value: field.value;
+                        // An edit ends the binding above; what the host writes later (a picked day) still has to reach the box.
+                        property <string> row-value: field.value;
+                        changed row-value => { self.value = self.row-value; }
                         error: field.error != "" ? field.error
                             : root.show-errors && root.bad(i) ? @tr("This field is required") : "";
                         focus-request: i == root.focus-target ? root.focus-seq : 0;
