@@ -4,9 +4,10 @@ pr-leftovers-settings-nested-unknown-fields, code-doctor-untranslated-sentences,
 tray-screenshot-shows-capture-shortcut.
 Then: claude/p5-windows-hardening, claude/p5-docs-state.
 ## Done
-All six rows implemented with tests; CHANGELOG, playtest steps 65-66, plan ticks, translations.
+All six rows with tests, reviewer's findings fixed, clippy and app tests pass, base merged, PR open.
 ## Next
-Targeted tests; Xvfb look + rebuild time in docs/PERF.md; reviewer + ux-auditor; gate.sh --full; PR.
+Xvfb look at the Updating window + rebuild time in docs/PERF.md; ux-auditor; gate.sh --full;
+cargo +1.100.0; CI green on head; then PR 2 and PR 3.
 ## Blocked
 ## For PR 3 (docs): playtest steps the hub asked for, each marked with its package
 Typing hook back after Windows drops it; held Ctrl/Shift/Alt during a typed trigger; Caps Lock on the
