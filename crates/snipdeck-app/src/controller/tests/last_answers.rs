@@ -1,5 +1,6 @@
 //! "Use last answers": a template's form offers what the form before it was given.
 
+use super::use_paste::{make_sensitive, passer_by};
 use super::*;
 use snipdeck_core::{ItemKind, UseMode};
 

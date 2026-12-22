@@ -71,7 +71,7 @@ fn a_click_copies_when_the_focus_has_left_the_text_since_the_target_was_last_tol
 }
 
 /// The window that came to the front while one of ours closed: not where the user was.
-fn passer_by() -> Target {
+pub(super) fn passer_by() -> Target {
     Target {
         app: "explorer.exe".into(),
         focus: Focus::None,
