@@ -2506,32 +2506,6 @@ fn the_highlighted_row_is_the_one_details_shows_and_delete_takes() {
     });
 }
 
-/// A real pointer drag from one element to another.
-fn drag(window: &slint::Window, from: &ElementHandle, to: &ElementHandle) {
-    let (start, end) = (centre(from), centre(to));
-    let button = slint::platform::PointerEventButton::Left;
-    window.dispatch_event(slint::platform::WindowEvent::PointerMoved { position: start });
-    window.dispatch_event(slint::platform::WindowEvent::PointerPressed {
-        position: start,
-        button,
-    });
-    for step in 1..=10_u8 {
-        let t = f32::from(step) / 10.0;
-        let position = slint::LogicalPosition::new(
-            start.x + (end.x - start.x) * t,
-            start.y + (end.y - start.y) * t,
-        );
-        window.dispatch_event(slint::platform::WindowEvent::PointerMoved { position });
-        i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(30));
-    }
-    window.dispatch_event(slint::platform::WindowEvent::PointerReleased {
-        position: end,
-        button,
-    });
-    i_slint_backend_testing::mock_elapsed_time(Duration::from_secs(1));
-    slint::platform::update_timers_and_animations();
-}
-
 /// The same after a drag, and after Ctrl+click takes the highlight off the row the cursor is on.
 #[test]
 fn a_drag_or_a_toggle_leaves_the_highlight_and_delete_on_one_row() {
@@ -2563,7 +2537,7 @@ fn a_drag_or_a_toggle_leaves_the_highlight_and_delete_on_one_row() {
             } else {
                 element_titled(&r.ui, &titles[1])
             };
-            drag(r.window(), &element_titled(&r.ui, &titles[2]), &target);
+            drag_between(&r, &element_titled(&r.ui, &titles[2]), &target);
             bad.extend(r.split(&format!("drag {name}")));
         }
         let r = in_list();
