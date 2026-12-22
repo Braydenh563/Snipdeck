@@ -1968,11 +1968,10 @@ where
         self.act(|ctl| ctl.reset_settings_section(section));
         if section == 3 {
             {
+                // A refusal of this reset's own write takes the whole reset back.
                 let mut ctl = self.controller.borrow_mut();
-                let after = ctl.settings().clone();
-                if !ctl.start_up.writing && after.panel_start_visible != visible {
-                    ctl.start_up.reset = Some(after);
-                }
+                let own = !ctl.start_up.writing && ctl.settings().panel_start_visible != visible;
+                ctl.start_up.reset = own.then(|| ctl.settings().clone());
             }
             self.start_choice_replaced(visible);
         }

@@ -4613,7 +4613,7 @@ fn the_network_question_does_not_let_a_name_reorder_itself() {
 /// Windows may take a while to answer (the Store version asks the user): what is done meanwhile
 /// waits for it, and is not dropped or taken back.
 #[test]
-fn a_reset_during_a_start_up_write_is_done_after_it() {
+fn a_reset_during_a_start_up_write_is_written_after_it() {
     on_ui_thread(|| {
         let r = rig();
         r.ui.invoke_autostart_toggled(true);
@@ -4627,7 +4627,7 @@ fn a_reset_during_a_start_up_write_is_done_after_it() {
 }
 
 #[test]
-fn an_undo_during_a_start_up_write_is_done_after_it() {
+fn an_undo_during_a_start_up_write_is_written_after_it() {
     on_ui_thread(|| {
         let r = rig();
         r.ui.invoke_autostart_toggled(true);
@@ -4700,9 +4700,10 @@ fn several_wishes_during_one_write_end_at_the_last_of_each() {
         r.ui.invoke_autostart_toggled(false);
         r.ui.invoke_panel_start_visible_chosen(1);
         r.ui.invoke_autostart_toggled(true);
+        r.ui.invoke_autostart_toggled(false);
         r.host.answer();
-        assert_eq!(r.host.autostart.get(), Some(true));
-        assert_eq!(r.host.autostart_hidden.get(), Some(false));
+        assert_eq!(r.host.autostart.get(), Some(false));
+        assert!(!r.ctl.borrow().settings().autostart);
         assert!(r.ctl.borrow().settings().panel_start_visible);
     });
 }
@@ -4748,5 +4749,37 @@ fn the_set_aside_notice_is_written_with_the_settings() {
         r.ctl.borrow_mut().flush_settings().expect("write");
         let written = std::fs::read_to_string(r.settings_file()).expect("settings file");
         assert!(written.contains("snipdeck.damaged-1"), "{written}");
+    });
+}
+
+/// The Undo on screen is for what that toast says, write or no write.
+#[test]
+fn an_undo_of_a_delete_does_not_wait_for_a_start_up_write() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.host.autostart_hold.set(true);
+        r.ui.invoke_autostart_toggled(true);
+        let before = r.ctl.borrow().model().rows().len();
+        r.ctl.borrow_mut().delete_row(0);
+        assert_eq!(r.ctl.borrow().model().rows().len(), before - 1);
+        r.ui.invoke_toast_undo();
+        assert_eq!(r.ctl.borrow().model().rows().len(), before, "at once");
+        r.host.answer();
+    });
+}
+
+/// A second reset leaves no whole reset to take back: a refusal takes back the choice alone.
+#[test]
+fn a_second_reset_during_a_refused_write_still_leaves_the_choice_and_the_entry_alike() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.invoke_autostart_toggled(true);
+        r.ui.invoke_panel_start_visible_chosen(1);
+        r.host.autostart_hold.set(true);
+        r.ui.invoke_section_reset_requested(3);
+        r.ui.invoke_section_reset_requested(3);
+        r.host.refuse();
+        assert!(r.ctl.borrow().settings().panel_start_visible);
+        assert_eq!(r.host.autostart_hidden.get(), Some(false));
     });
 }
