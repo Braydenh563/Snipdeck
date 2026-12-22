@@ -2588,45 +2588,177 @@ fields | crates/snipdeck-app/src/fill.rs:182
 set_value | crates/snipdeck-app/src/fill.rs:188
 date_parts | crates/snipdeck-app/src/fill.rs:214
 pick_date | crates/snipdeck-app/src/fill.rs:230
-set_values | crates/snipdeck-app/src/fill.rs:250
-missing | crates/snipdeck-app/src/fill.rs:259
-first_missing | crates/snipdeck-app/src/fill.rs:291
-answers | crates/snipdeck-app/src/fill.rs:297
-preview | crates/snipdeck-app/src/fill.rs:308
-PREVIEW_UUID_BYTES | crates/snipdeck-app/src/fill.rs:323
-preview_uuid | crates/snipdeck-app/src/fill.rs:327
-field_of | crates/snipdeck-app/src/fill.rs:333
-blank | crates/snipdeck-app/src/fill.rs:362
-tests | crates/snipdeck-app/src/fill.rs:375
-now | crates/snipdeck-app/src/fill.rs:378
-form | crates/snipdeck-app/src/fill.rs:382
-form_in | crates/snipdeck-app/src/fill.rs:392
-preview | crates/snipdeck-app/src/fill.rs:402
-the_preview_writes_a_bare_date_by_the_chosen_format_and_an_explicit_one_wins | crates/snipdeck-app/src/fill.rs:407
-every_uuid_in_the_preview_is_the_marker_not_a_nil_id | crates/snipdeck-app/src/fill.rs:419
-each_prompt_becomes_a_field_with_its_default | crates/snipdeck-app/src/fill.rs:427
-a_template_without_prompts_has_no_fields | crates/snipdeck-app/src/fill.rs:446
-typing_fills_the_answers_and_the_preview_follows | crates/snipdeck-app/src/fill.rs:451
-a_choice_takes_only_its_options_and_a_bad_index_is_ignored | crates/snipdeck-app/src/fill.rs:464
-submit_values_set_every_field_in_order | crates/snipdeck-app/src/fill.rs:473
-a_required_field_left_blank_is_missing | crates/snipdeck-app/src/fill.rs:484
-a_whitespace_only_answer_in_the_last_of_sixteen_fields_is_missing | crates/snipdeck-app/src/fill.rs:502
-multiline_answers_keep_their_newlines | crates/snipdeck-app/src/fill.rs:517
-a_multiline_default_fills_the_box_and_is_not_required | crates/snipdeck-app/src/fill.rs:527
-an_empty_date_is_today_and_not_missing | crates/snipdeck-app/src/fill.rs:536
-a_bad_date_is_missing_with_a_reason | crates/snipdeck-app/src/fill.rs:544
-a_toggle_takes_only_ticked_or_empty_and_drives_its_section | crates/snipdeck-app/src/fill.rs:554
-library_13_an_empty_default_makes_any_text_field_optional | crates/snipdeck-app/src/fill.rs:567
-library_14_a_required_field_in_an_unticked_section_does_not_stop_the_form | crates/snipdeck-app/src/fill.rs:578
-library_14_every_missing_field_is_listed_not_only_the_first | crates/snipdeck-app/src/fill.rs:602
-library_18_a_date_is_typed_in_the_locales_order_with_its_hint | crates/snipdeck-app/src/fill.rs:608
-library_20_prompt_names_that_differ_in_case_or_spaces_are_one_field | crates/snipdeck-app/src/fill.rs:629
-library_21_sixty_four_prompts_make_sixty_four_fields | crates/snipdeck-app/src/fill.rs:637
-library_22_a_starred_choice_starts_there_and_none_is_selectable | crates/snipdeck-app/src/fill.rs:651
-library_23_a_number_field_accepts_either_decimal_mark_and_rejects_text | crates/snipdeck-app/src/fill.rs:665
-a_number_the_users_format_cannot_read_for_sure_stops_the_form | crates/snipdeck-app/src/fill.rs:677
-library_23_the_selection_shows_in_the_preview | crates/snipdeck-app/src/fill.rs:688
-library_18_a_picked_day_is_written_in_the_locales_order_and_marked_again | crates/snipdeck-app/src/fill.rs:695
+set_values | crates/snipdeck-app/src/fill.rs:247
+missing | crates/snipdeck-app/src/fill.rs:256
+first_missing | crates/snipdeck-app/src/fill.rs:288
+answers | crates/snipdeck-app/src/fill.rs:294
+preview | crates/snipdeck-app/src/fill.rs:305
+PREVIEW_UUID_BYTES | crates/snipdeck-app/src/fill.rs:320
+preview_uuid | crates/snipdeck-app/src/fill.rs:324
+write_day | crates/snipdeck-app/src/fill.rs:332
+field_of | crates/snipdeck-app/src/fill.rs:341
+blank | crates/snipdeck-app/src/fill.rs:370
+tests | crates/snipdeck-app/src/fill.rs:383
+now | crates/snipdeck-app/src/fill.rs:386
+form | crates/snipdeck-app/src/fill.rs:390
+form_in | crates/snipdeck-app/src/fill.rs:400
+preview | crates/snipdeck-app/src/fill.rs:410
+the_preview_writes_a_bare_date_by_the_chosen_format_and_an_explicit_one_wins | crates/snipdeck-app/src/fill.rs:415
+every_uuid_in_the_preview_is_the_marker_not_a_nil_id | crates/snipdeck-app/src/fill.rs:427
+each_prompt_becomes_a_field_with_its_default | crates/snipdeck-app/src/fill.rs:435
+a_template_without_prompts_has_no_fields | crates/snipdeck-app/src/fill.rs:454
+typing_fills_the_answers_and_the_preview_follows | crates/snipdeck-app/src/fill.rs:459
+a_choice_takes_only_its_options_and_a_bad_index_is_ignored | crates/snipdeck-app/src/fill.rs:472
+submit_values_set_every_field_in_order | crates/snipdeck-app/src/fill.rs:481
+a_required_field_left_blank_is_missing | crates/snipdeck-app/src/fill.rs:492
+a_whitespace_only_answer_in_the_last_of_sixteen_fields_is_missing | crates/snipdeck-app/src/fill.rs:510
+multiline_answers_keep_their_newlines | crates/snipdeck-app/src/fill.rs:525
+a_multiline_default_fills_the_box_and_is_not_required | crates/snipdeck-app/src/fill.rs:535
+an_empty_date_is_today_and_not_missing | crates/snipdeck-app/src/fill.rs:544
+a_bad_date_is_missing_with_a_reason | crates/snipdeck-app/src/fill.rs:552
+a_toggle_takes_only_ticked_or_empty_and_drives_its_section | crates/snipdeck-app/src/fill.rs:562
+library_13_an_empty_default_makes_any_text_field_optional | crates/snipdeck-app/src/fill.rs:575
+library_14_a_required_field_in_an_unticked_section_does_not_stop_the_form | crates/snipdeck-app/src/fill.rs:586
+library_14_every_missing_field_is_listed_not_only_the_first | crates/snipdeck-app/src/fill.rs:610
+library_18_a_date_is_typed_in_the_locales_order_with_its_hint | crates/snipdeck-app/src/fill.rs:616
+library_20_prompt_names_that_differ_in_case_or_spaces_are_one_field | crates/snipdeck-app/src/fill.rs:637
+library_21_sixty_four_prompts_make_sixty_four_fields | crates/snipdeck-app/src/fill.rs:645
+library_22_a_starred_choice_starts_there_and_none_is_selectable | crates/snipdeck-app/src/fill.rs:659
+library_23_a_number_field_accepts_either_decimal_mark_and_rejects_text | crates/snipdeck-app/src/fill.rs:673
+a_number_the_users_format_cannot_read_for_sure_stops_the_form | crates/snipdeck-app/src/fill.rs:685
+library_23_the_selection_shows_in_the_preview | crates/snipdeck-app/src/fill.rs:696
+a_picked_day_keeps_its_century | crates/snipdeck-app/src/fill.rs:704
+library_18_a_picked_day_is_written_in_the_locales_order_and_marked_again | crates/snipdeck-app/src/fill.rs:714
+
+### crates/snipdeck-app/src/fill.rs
+
+FieldKind | crates/snipdeck-app/src/fill.rs:17
+Missing | crates/snipdeck-app/src/fill.rs:35
+Field | crates/snipdeck-app/src/fill.rs:48
+FillModel | crates/snipdeck-app/src/fill.rs:68
+impl FillModel | crates/snipdeck-app/src/fill.rs:80
+new | crates/snipdeck-app/src/fill.rs:84
+with_formats | crates/snipdeck-app/src/fill.rs:110
+with_selection | crates/snipdeck-app/src/fill.rs:118
+selection | crates/snipdeck-app/src/fill.rs:125
+locale | crates/snipdeck-app/src/fill.rs:131
+date_hint | crates/snipdeck-app/src/fill.rs:137
+refresh_enabled | crates/snipdeck-app/src/fill.rs:142
+with_transform | crates/snipdeck-app/src/fill.rs:151
+transform | crates/snipdeck-app/src/fill.rs:158
+item | crates/snipdeck-app/src/fill.rs:164
+mode | crates/snipdeck-app/src/fill.rs:170
+title | crates/snipdeck-app/src/fill.rs:176
+fields | crates/snipdeck-app/src/fill.rs:182
+set_value | crates/snipdeck-app/src/fill.rs:188
+date_parts | crates/snipdeck-app/src/fill.rs:214
+pick_date | crates/snipdeck-app/src/fill.rs:230
+set_values | crates/snipdeck-app/src/fill.rs:247
+missing | crates/snipdeck-app/src/fill.rs:256
+first_missing | crates/snipdeck-app/src/fill.rs:288
+answers | crates/snipdeck-app/src/fill.rs:294
+preview | crates/snipdeck-app/src/fill.rs:305
+PREVIEW_UUID_BYTES | crates/snipdeck-app/src/fill.rs:320
+preview_uuid | crates/snipdeck-app/src/fill.rs:324
+write_day | crates/snipdeck-app/src/fill.rs:332
+field_of | crates/snipdeck-app/src/fill.rs:341
+blank | crates/snipdeck-app/src/fill.rs:370
+tests | crates/snipdeck-app/src/fill.rs:383
+now | crates/snipdeck-app/src/fill.rs:386
+form | crates/snipdeck-app/src/fill.rs:390
+form_in | crates/snipdeck-app/src/fill.rs:400
+preview | crates/snipdeck-app/src/fill.rs:410
+the_preview_writes_a_bare_date_by_the_chosen_format_and_an_explicit_one_wins | crates/snipdeck-app/src/fill.rs:415
+every_uuid_in_the_preview_is_the_marker_not_a_nil_id | crates/snipdeck-app/src/fill.rs:427
+each_prompt_becomes_a_field_with_its_default | crates/snipdeck-app/src/fill.rs:435
+a_template_without_prompts_has_no_fields | crates/snipdeck-app/src/fill.rs:454
+typing_fills_the_answers_and_the_preview_follows | crates/snipdeck-app/src/fill.rs:459
+a_choice_takes_only_its_options_and_a_bad_index_is_ignored | crates/snipdeck-app/src/fill.rs:472
+submit_values_set_every_field_in_order | crates/snipdeck-app/src/fill.rs:481
+a_required_field_left_blank_is_missing | crates/snipdeck-app/src/fill.rs:492
+a_whitespace_only_answer_in_the_last_of_sixteen_fields_is_missing | crates/snipdeck-app/src/fill.rs:510
+multiline_answers_keep_their_newlines | crates/snipdeck-app/src/fill.rs:525
+a_multiline_default_fills_the_box_and_is_not_required | crates/snipdeck-app/src/fill.rs:535
+an_empty_date_is_today_and_not_missing | crates/snipdeck-app/src/fill.rs:544
+a_bad_date_is_missing_with_a_reason | crates/snipdeck-app/src/fill.rs:552
+a_toggle_takes_only_ticked_or_empty_and_drives_its_section | crates/snipdeck-app/src/fill.rs:562
+library_13_an_empty_default_makes_any_text_field_optional | crates/snipdeck-app/src/fill.rs:575
+library_14_a_required_field_in_an_unticked_section_does_not_stop_the_form | crates/snipdeck-app/src/fill.rs:586
+library_14_every_missing_field_is_listed_not_only_the_first | crates/snipdeck-app/src/fill.rs:610
+library_18_a_date_is_typed_in_the_locales_order_with_its_hint | crates/snipdeck-app/src/fill.rs:616
+library_20_prompt_names_that_differ_in_case_or_spaces_are_one_field | crates/snipdeck-app/src/fill.rs:637
+library_21_sixty_four_prompts_make_sixty_four_fields | crates/snipdeck-app/src/fill.rs:645
+library_22_a_starred_choice_starts_there_and_none_is_selectable | crates/snipdeck-app/src/fill.rs:659
+library_23_a_number_field_accepts_either_decimal_mark_and_rejects_text | crates/snipdeck-app/src/fill.rs:673
+a_number_the_users_format_cannot_read_for_sure_stops_the_form | crates/snipdeck-app/src/fill.rs:685
+library_23_the_selection_shows_in_the_preview | crates/snipdeck-app/src/fill.rs:696
+a_picked_day_keeps_its_century | crates/snipdeck-app/src/fill.rs:704
+library_18_a_picked_day_is_written_in_the_locales_order_and_marked_again | crates/snipdeck-app/src/fill.rs:714
+
+### crates/snipdeck-app/src/fill.rs
+
+FieldKind | crates/snipdeck-app/src/fill.rs:17
+Missing | crates/snipdeck-app/src/fill.rs:35
+Field | crates/snipdeck-app/src/fill.rs:48
+FillModel | crates/snipdeck-app/src/fill.rs:68
+impl FillModel | crates/snipdeck-app/src/fill.rs:80
+new | crates/snipdeck-app/src/fill.rs:84
+with_formats | crates/snipdeck-app/src/fill.rs:110
+with_selection | crates/snipdeck-app/src/fill.rs:118
+selection | crates/snipdeck-app/src/fill.rs:125
+locale | crates/snipdeck-app/src/fill.rs:131
+date_hint | crates/snipdeck-app/src/fill.rs:137
+refresh_enabled | crates/snipdeck-app/src/fill.rs:142
+with_transform | crates/snipdeck-app/src/fill.rs:151
+transform | crates/snipdeck-app/src/fill.rs:158
+item | crates/snipdeck-app/src/fill.rs:164
+mode | crates/snipdeck-app/src/fill.rs:170
+title | crates/snipdeck-app/src/fill.rs:176
+fields | crates/snipdeck-app/src/fill.rs:182
+set_value | crates/snipdeck-app/src/fill.rs:188
+date_parts | crates/snipdeck-app/src/fill.rs:214
+pick_date | crates/snipdeck-app/src/fill.rs:230
+set_values | crates/snipdeck-app/src/fill.rs:247
+missing | crates/snipdeck-app/src/fill.rs:256
+first_missing | crates/snipdeck-app/src/fill.rs:288
+answers | crates/snipdeck-app/src/fill.rs:294
+preview | crates/snipdeck-app/src/fill.rs:305
+PREVIEW_UUID_BYTES | crates/snipdeck-app/src/fill.rs:320
+preview_uuid | crates/snipdeck-app/src/fill.rs:324
+write_day | crates/snipdeck-app/src/fill.rs:332
+field_of | crates/snipdeck-app/src/fill.rs:341
+blank | crates/snipdeck-app/src/fill.rs:370
+tests | crates/snipdeck-app/src/fill.rs:383
+now | crates/snipdeck-app/src/fill.rs:386
+form | crates/snipdeck-app/src/fill.rs:390
+form_in | crates/snipdeck-app/src/fill.rs:400
+preview | crates/snipdeck-app/src/fill.rs:410
+the_preview_writes_a_bare_date_by_the_chosen_format_and_an_explicit_one_wins | crates/snipdeck-app/src/fill.rs:415
+every_uuid_in_the_preview_is_the_marker_not_a_nil_id | crates/snipdeck-app/src/fill.rs:427
+each_prompt_becomes_a_field_with_its_default | crates/snipdeck-app/src/fill.rs:435
+a_template_without_prompts_has_no_fields | crates/snipdeck-app/src/fill.rs:454
+typing_fills_the_answers_and_the_preview_follows | crates/snipdeck-app/src/fill.rs:459
+a_choice_takes_only_its_options_and_a_bad_index_is_ignored | crates/snipdeck-app/src/fill.rs:472
+submit_values_set_every_field_in_order | crates/snipdeck-app/src/fill.rs:481
+a_required_field_left_blank_is_missing | crates/snipdeck-app/src/fill.rs:492
+a_whitespace_only_answer_in_the_last_of_sixteen_fields_is_missing | crates/snipdeck-app/src/fill.rs:510
+multiline_answers_keep_their_newlines | crates/snipdeck-app/src/fill.rs:525
+a_multiline_default_fills_the_box_and_is_not_required | crates/snipdeck-app/src/fill.rs:535
+an_empty_date_is_today_and_not_missing | crates/snipdeck-app/src/fill.rs:544
+a_bad_date_is_missing_with_a_reason | crates/snipdeck-app/src/fill.rs:552
+a_toggle_takes_only_ticked_or_empty_and_drives_its_section | crates/snipdeck-app/src/fill.rs:562
+library_13_an_empty_default_makes_any_text_field_optional | crates/snipdeck-app/src/fill.rs:575
+library_14_a_required_field_in_an_unticked_section_does_not_stop_the_form | crates/snipdeck-app/src/fill.rs:586
+library_14_every_missing_field_is_listed_not_only_the_first | crates/snipdeck-app/src/fill.rs:610
+library_18_a_date_is_typed_in_the_locales_order_with_its_hint | crates/snipdeck-app/src/fill.rs:616
+library_20_prompt_names_that_differ_in_case_or_spaces_are_one_field | crates/snipdeck-app/src/fill.rs:637
+library_21_sixty_four_prompts_make_sixty_four_fields | crates/snipdeck-app/src/fill.rs:645
+library_22_a_starred_choice_starts_there_and_none_is_selectable | crates/snipdeck-app/src/fill.rs:659
+library_23_a_number_field_accepts_either_decimal_mark_and_rejects_text | crates/snipdeck-app/src/fill.rs:673
+a_number_the_users_format_cannot_read_for_sure_stops_the_form | crates/snipdeck-app/src/fill.rs:685
+library_23_the_selection_shows_in_the_preview | crates/snipdeck-app/src/fill.rs:696
+a_picked_day_keeps_its_century | crates/snipdeck-app/src/fill.rs:704
+library_18_a_picked_day_is_written_in_the_locales_order_and_marked_again | crates/snipdeck-app/src/fill.rs:714
 
 ### crates/snipdeck-app/src/fill_binding.rs
 
@@ -12993,7 +13125,9 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/src/editor_binding.rs` (inline) | 1 |
 | `crates/snipdeck-app/src/explorer_save.rs` (inline) | 12 |
 | `crates/snipdeck-app/src/failure.rs` (inline) | 4 |
-| `crates/snipdeck-app/src/fill.rs` (inline) | 25 |
+| `crates/snipdeck-app/src/fill.rs` (inline) | 26 |
+| `crates/snipdeck-app/src/fill.rs` (inline) | 26 |
+| `crates/snipdeck-app/src/fill.rs` (inline) | 26 |
 | `crates/snipdeck-app/src/frame.rs` (inline) | 61 |
 | `crates/snipdeck-app/src/headless.rs` (inline) | 9 |
 | `crates/snipdeck-app/src/help_binding.rs` (inline) | 2 |
@@ -13071,7 +13205,9 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/tests/editor_controller.rs` | 67 |
 | `crates/snipdeck-app/tests/editor_window.rs` | 42 |
 | `crates/snipdeck-app/tests/everything_free.rs` | 4 |
-| `crates/snipdeck-app/tests/fill_window.rs` | 19 |
+| `crates/snipdeck-app/tests/fill_window.rs` | 21 |
+| `crates/snipdeck-app/tests/fill_window.rs` | 21 |
+| `crates/snipdeck-app/tests/fill_window.rs` | 21 |
 | `crates/snipdeck-app/tests/help_window.rs` | 17 |
 | `crates/snipdeck-app/tests/history.rs` | 17 |
 | `crates/snipdeck-app/tests/history_bypass.rs` | 1 |

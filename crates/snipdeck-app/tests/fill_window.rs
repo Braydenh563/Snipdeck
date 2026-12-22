@@ -416,11 +416,11 @@ fn the_form_exposes_roles_and_labels_to_assistive_technology() {
 /// The invoice template, rewritten to ask for one of each richer kind: a multi-line body, a
 /// date and a tick box.
 fn rich_rig() -> Rig {
-    template_rig("{multiline:Body}\nDue {pickdate:Due|%F}{optional:PS}\nP.S. thanks{/optional}")
+    rig_asking("{multiline:Body}\nDue {pickdate:Due|%F}{optional:PS}\nP.S. thanks{/optional}")
 }
 
-/// The invoice template rewritten to `text`.
-fn template_rig(text: &str) -> Rig {
+/// The invoice template with `text` in its place.
+fn rig_asking(text: &str) -> Rig {
     let mut store = demo::store(now()).expect("demo store");
     let mut template = store
         .all_items()
@@ -527,6 +527,63 @@ fn toggle_field_shows_a_check_box() {
     });
 }
 
+/// A day picked after another was typed went into the pasted text while the box went on showing the typed one.
+#[test]
+fn a_picked_day_replaces_the_typed_one_in_the_box_too() {
+    on_ui_thread(|| {
+        let (_r, _p, form) = rich_form();
+        form.invoke_focus_field(1);
+        slint::platform::update_timers_and_animations();
+        type_text(form.window(), "2026-12-01");
+        let shown = || element(&form, "Due", AccessibleRole::TextInput).accessible_value();
+        assert_eq!(shown().as_deref(), Some("2026-12-01"));
+        form.invoke_date_picked(1, 2026, 12, 3);
+        let answer = form.get_fields().row_data(1).expect("field").value;
+        assert!(form.get_preview().contains("Due 2026-12-03"));
+        assert_eq!(shown(), Some(answer.clone()), "the box shows the answer");
+        assert_ne!(answer, "2026-12-01");
+        // Typing still goes the other way (the focus selects what is there).
+        form.invoke_focus_field(1);
+        slint::platform::update_timers_and_animations();
+        type_text(form.window(), "2026-12-09");
+        assert_eq!(shown().as_deref(), Some("2026-12-09"));
+        assert!(form.get_preview().contains("Due 2026-12-09"));
+    });
+}
+
+/// The same for a tick box and a choice: what is drawn is the row's answer, also after the user has changed it.
+#[test]
+fn a_changed_tick_or_choice_still_follows_its_row() {
+    on_ui_thread(|| {
+        let r = rig_asking("{choice:Size|S|M|L}{optional:PS} thanks{/optional}");
+        let (_picker, form) = r.open_form(false);
+        press(form.window(), &key(Key::DownArrow));
+        form.invoke_focus_field(1);
+        slint::platform::update_timers_and_animations();
+        press(form.window(), " ");
+        i_slint_core::properties::ChangeTracker::run_change_handlers();
+        press(form.window(), " ");
+        i_slint_core::properties::ChangeTracker::run_change_handlers();
+        let checked = |label: &str, role| element(&form, label, role).accessible_checked();
+        assert_eq!(checked("M", AccessibleRole::RadioButton), Some(true));
+        assert_eq!(checked("PS", AccessibleRole::Checkbox), Some(false));
+        let rows = form.get_fields();
+        let mut size = rows.row_data(0).expect("size");
+        assert_eq!((size.choice_index, size.value.as_str()), (1, "M"));
+        size.choice_index = 2;
+        size.value = "L".into();
+        rows.set_row_data(0, size);
+        let mut tick = rows.row_data(1).expect("tick");
+        tick.value = "true".into();
+        rows.set_row_data(1, tick);
+        // Slint runs `changed` handlers with a frame, and no frame is drawn here.
+        i_slint_core::properties::ChangeTracker::run_change_handlers();
+        assert_eq!(checked("L", AccessibleRole::RadioButton), Some(true));
+        assert_eq!(checked("M", AccessibleRole::RadioButton), Some(false));
+        assert_eq!(checked("PS", AccessibleRole::Checkbox), Some(true));
+    });
+}
+
 #[test]
 fn a_required_field_with_only_spaces_is_flagged_and_focused_and_nothing_is_pasted() {
     on_ui_thread(|| {
@@ -550,7 +607,7 @@ fn a_required_field_with_only_spaces_is_flagged_and_focused_and_nothing_is_paste
 #[test]
 fn enter_passes_a_switched_off_last_field_and_pastes() {
     on_ui_thread(|| {
-        let r = template_rig("Hi {field:Name}{optional:Why}, because {field:Reason}{/optional}.");
+        let r = rig_asking("Hi {field:Name}{optional:Why}, because {field:Reason}{/optional}.");
         let (_p, form) = r.open_form(false);
         type_text(form.window(), "Alice");
         press(form.window(), &key(Key::Return));
