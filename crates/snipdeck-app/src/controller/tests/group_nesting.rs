@@ -380,3 +380,17 @@ fn a_row_dropped_on_a_list_can_still_be_undone_after_its_group_is_ungrouped() {
         "back in its place, in no group"
     );
 }
+
+#[test]
+fn ungrouping_around_the_group_a_row_left_keeps_the_move_s_undo() {
+    let mut w = open_replies();
+    nested(&mut w);
+    // One leaves Inner, which keeps Two.
+    w.ctl.main_action(MainAction::Move, 2);
+    w.ctl.main_move_to(1);
+    w.ctl.main_group_ungroup(0);
+    assert!(offers_undo(&mut w), "Inner is still there to take One back");
+    w.ctl.toast_action();
+    assert_eq!(titles(&mut w), ["Inner", "One", "Two", "Three", "Greeting"]);
+    assert_eq!(depths(&mut w), [0, 1, 1, 0, 0], "and Outer stays ungrouped");
+}

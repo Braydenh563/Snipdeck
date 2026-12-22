@@ -785,11 +785,13 @@ impl Step {
                 .iter()
                 .any(|c| matches!(c, Change::Place { from, .. } if from.list == list))
         });
-        // Undo of an older step makes an ungrouped group again when its rows belonged to it, or
-        // to one nested in it: with those rows alone in it. A Redo makes no group that stays.
+        // Undo of an older step makes an ungrouped group again, with its rows alone in it, when
+        // they belonged to it or to a pruned group nested in it. A Redo makes no group that stays.
         let group_it_left = !redo
             && self.changes.iter().any(|change| match change {
-                Change::Ungroup { group, .. } => other.undo_may_make(group.id),
+                Change::Ungroup {
+                    group, children, ..
+                } => other.undo_may_make(group.id, children),
                 _ => false,
             });
         let inside: &[Trashable] = if redo { &mine.inside } else { &[] };
@@ -802,10 +804,12 @@ impl Step {
             })
     }
 
-    /// Whether undoing this step can make group `id` again: it is in the membership chain an
-    /// item ends up with, which is the first one recorded for it, as Undo runs backwards. A move
-    /// that records only seats never makes a group.
-    fn undo_may_make(&self, id: GroupId) -> bool {
+    /// Whether undoing this step can make the ungrouped group `id` again. It must be in the
+    /// membership chain an item ends up with (the first recorded for it, as Undo runs backwards),
+    /// either innermost or above a group that was already gone: one in `children` was still
+    /// there, so Undo only puts the item back into it. A move recording only seats makes none.
+    // A later move that empties such a child is not tracked: its own toast replaces this one.
+    fn undo_may_make(&self, id: GroupId, children: &[GroupId]) -> bool {
         let mut seen = Vec::new();
         self.changes.iter().any(|change| {
             let (item, member) = match change {
@@ -819,9 +823,13 @@ impl Step {
                 return false;
             }
             seen.push(item);
-            member
-                .as_ref()
-                .is_some_and(|m| std::iter::once(&m.group).chain(&m.up).any(|g| g.id == id))
+            member.as_ref().is_some_and(|m| {
+                let mut below = None;
+                std::iter::once(&m.group).chain(&m.up).any(|g| {
+                    let child = below.replace(g.id);
+                    g.id == id && child.is_none_or(|c| !children.contains(&c))
+                })
+            })
         })
     }
 
@@ -1509,9 +1517,32 @@ mod tests {
     }
 
     #[test]
+    fn ungrouping_around_a_group_that_is_still_there_keeps_the_move_s_button() {
+        let (list, m, n) = (ListId::generate(), ItemId::generate(), ItemId::generate());
+        let (parent, sub) = (group_in(list), group_in(list));
+        let mut h = History::new();
+        let moved = h
+            .record(Action::Move, chooser_move(m, &sub, &[&parent]))
+            .unwrap();
+        h.record(
+            Action::Group,
+            vec![Change::Ungroup {
+                group: parent,
+                members: vec![n],
+                children: vec![sub.id],
+            }],
+        );
+        assert!(
+            h.can_undo(moved),
+            "M goes back into it, and nothing is made"
+        );
+    }
+
+    #[test]
     fn ungrouping_a_group_undo_would_make_again_takes_the_move_s_button_away() {
         let (list, m, n) = (ListId::generate(), ItemId::generate(), ItemId::generate());
         let (parent, sub, other) = (group_in(list), group_in(list), group_in(list));
+        // The move emptied `sub`, so the Ungroup of `parent` records no nested group.
         for gone in [&sub, &parent] {
             let mut h = History::new();
             let moved = h
