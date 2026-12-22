@@ -42,6 +42,25 @@ pub fn data_dir(env: &dyn Fn(&str) -> Option<String>, windows: bool) -> Option<P
         .or_else(|| non_empty("HOME").map(|home| Path::new(&home).join(".local/share/snipdeck")))
 }
 
+/// `folder` when it is not `usual`, the folder a start without `--data-dir` uses: such a library
+/// leaves the Explorer entries and "Start with Windows" alone.
+#[must_use]
+pub fn other_library(folder: &Path, usual: Option<&Path>) -> Option<String> {
+    let real = |path: &Path| std::fs::canonicalize(path).unwrap_or_else(|_| path.to_owned());
+    let folder = real(folder);
+    (usual.map(real).as_ref() != Some(&folder)).then(|| folder.display().to_string())
+}
+
+/// What a Windows entry should be: `None` leaves it, `Some(on)` sets it. The usual
+/// library follows its setting; another one only keeps up an entry switched on in it.
+#[must_use]
+pub fn windows_entry(setting_on: bool, other: Option<&str>, chosen_here: &str) -> Option<bool> {
+    match other {
+        None => Some(setting_on),
+        Some(folder) => (setting_on && folder == chosen_here).then_some(true),
+    }
+}
+
 /// The file whose presence next to the program makes it portable.
 pub const PORTABLE_MARKER: &str = "portable";
 
@@ -340,6 +359,32 @@ mod tests {
                 service: "Dropbox".to_owned()
             })
         );
+    }
+
+    #[test]
+    fn only_a_folder_other_than_the_usual_one_is_another_library() {
+        let (usual, other) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+        assert_eq!(other_library(usual.path(), Some(usual.path())), None);
+        assert_eq!(
+            other_library(&usual.path().join("."), Some(usual.path())),
+            None
+        );
+        assert!(other_library(other.path(), Some(usual.path())).is_some());
+        assert!(other_library(other.path(), None).is_some());
+    }
+
+    #[test]
+    fn another_library_leaves_windows_alone_until_an_entry_is_switched_on_in_it() {
+        assert_eq!(windows_entry(true, None, ""), Some(true));
+        assert_eq!(windows_entry(false, None, ""), Some(false));
+        assert_eq!(windows_entry(true, Some("B"), ""), None);
+        assert_eq!(
+            windows_entry(true, Some("B"), "A"),
+            None,
+            "a copied settings file"
+        );
+        assert_eq!(windows_entry(false, Some("B"), "B"), None);
+        assert_eq!(windows_entry(true, Some("B"), "B"), Some(true));
     }
 
     #[test]

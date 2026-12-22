@@ -850,3 +850,70 @@ fn a_recent_paste_waits_for_the_paste_still_restoring_the_clipboard() {
         w.ctl.services().clipboard.log
     );
 }
+
+/// A picture copied after "Erase library" is shown as itself, not as the erased library's picture
+/// that had the same entry number.
+#[test]
+fn a_picture_copied_after_an_erase_does_not_show_the_erased_one() {
+    let dir = tempfile::tempdir().expect("dir");
+    let mut w = recent_world();
+    let copy = |width, height| ClipboardObservation {
+        image: Some(png_of(width, height)),
+        source_app: Some("snippingtool.exe".to_owned()),
+        ..ClipboardObservation::default()
+    };
+    let shown = |w: &World| {
+        let entries = w.ctl.recent_entries();
+        assert_eq!(entries.len(), 1, "one entry");
+        let size = crate::binding::recent_thumb(entries[0].id, entries[0].thumb.as_deref()).size();
+        (size.width, size.height)
+    };
+    w.ctl.on_clipboard_change(&copy(12, 8));
+    assert_eq!(shown(&w), (12, 8));
+    assert!(w.ctl.erase_library(dir.path(), true));
+    w.ctl.on_clipboard_change(&copy(5, 9));
+    assert_eq!(shown(&w), (5, 9), "the new picture's own thumbnail");
+}
+
+/// The same after "Rebuild from backup", which opens a fresh library too.
+#[test]
+fn a_picture_copied_after_a_rebuild_does_not_show_the_damaged_librarys() {
+    use crate::controller::{ArchiveEnd, Begun};
+    let dir = tempfile::tempdir().expect("dir");
+    let mut w = recent_world();
+    let copy = |width, height| ClipboardObservation {
+        image: Some(png_of(width, height)),
+        source_app: Some("snippingtool.exe".to_owned()),
+        ..ClipboardObservation::default()
+    };
+    let shown = |w: &World| {
+        let entries = w.ctl.recent_entries();
+        assert_eq!(entries.len(), 1, "one entry");
+        let size = crate::binding::recent_thumb(entries[0].id, entries[0].thumb.as_deref()).size();
+        (size.width, size.height)
+    };
+    // An erase leaves the test's library on disk, where it can be backed up and rebuilt.
+    assert!(w.ctl.erase_library(dir.path(), true));
+    let Begun::Job(job) = w.ctl.begin_backup_now(dir.path()) else {
+        panic!("a backup of a library on disk");
+    };
+    let _ = w.ctl.finish_archive(job.run());
+    let backups = snipdeck_portable::backup::backups_dir(dir.path());
+    let backup = snipdeck_portable::backup::list_backups(&backups).expect("list")[0]
+        .path
+        .clone();
+    w.ctl.on_clipboard_change(&copy(12, 8));
+    assert_eq!(shown(&w), (12, 8));
+    let Begun::Job(mut job) = w.ctl.begin_rebuild_from_backup(dir.path(), &backup) else {
+        panic!("a rebuild of a library on disk");
+    };
+    loop {
+        match w.ctl.finish_archive(job.run()) {
+            ArchiveEnd::Again(next) => job = next,
+            ArchiveEnd::Rebuilt(done) => break assert!(done),
+            _ => panic!("another end"),
+        }
+    }
+    w.ctl.on_clipboard_change(&copy(5, 9));
+    assert_eq!(shown(&w), (5, 9), "the new picture's own thumbnail");
+}

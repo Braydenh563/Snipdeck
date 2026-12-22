@@ -55,7 +55,10 @@ pub fn find_text<S: ItemRepo + BlobStore + ListRepo>(store: &S, text: &str) -> O
     let list = store.list(found.list_id).ok()?;
     // A title is optional: the card shows the start of the text instead.
     let title = if found.title.trim().is_empty() {
-        squash(&found.preview).chars().take(40).collect()
+        crate::panel::untitled_name(found.kind, &squash(&found.preview))
+            .chars()
+            .take(40)
+            .collect()
     } else {
         found.title
     };

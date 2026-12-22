@@ -187,6 +187,12 @@ export global FormTexts {
     pure public function save-other() -> string {
         return @tr("Snipdeck couldn’t save this item. Nothing was changed.");
     }
+    // Another item was asked for while the editor is open: `open` is the one in it, `asked` the other one. Each may be empty.
+    pure public function another-open(open: string, asked: string) -> string {
+        let first = open == "" ? @tr("This item is still open.") : @tr("“{}” is still open.", open);
+        let then = asked == "" ? @tr("Save or close it before you open another item.") : @tr("Save or close it before you edit “{}”.", asked);
+        return first + " " + then;
+    }
     pure public function draft-not-saved() -> string {
         return @tr("Snipdeck couldn’t save a draft of what you typed.");
     }

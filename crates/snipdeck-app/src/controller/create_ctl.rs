@@ -356,6 +356,13 @@ where
         self.off_ui(Job::Explorer(batch.clone()));
     }
 
+    /// Says that a later launch's file or save was refused because this copy runs elevated.
+    pub fn refuse_elevated(&mut self) {
+        self.with_outside(true, |ctl| {
+            ctl.show_toast(neutral(ToastMessage::RefusedElevated));
+        });
+    }
+
     /// The files of an Explorer request have been read: save them.
     pub(super) fn explorer_loaded(&mut self, mode: SaveMode, loaded: &[Loaded], skipped: usize) {
         self.with_outside(true, |ctl| ctl.explorer_save_now(mode, loaded, skipped));

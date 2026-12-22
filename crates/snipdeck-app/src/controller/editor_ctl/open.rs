@@ -9,7 +9,7 @@ use super::super::{Controller, Library, Toast, ToastKind, ToastMessage};
 use super::{ItemEditorSlot, ItemTarget, Problems, TagEntry, open_failed};
 use crate::{
     capture,
-    drafts::{Draft, DraftBase, text_digest},
+    drafts::{Draft, DraftBase, DraftKey, text_digest},
     host::ClipboardText,
     item_editor::{self, AttachmentView, EditorInput, EditorProblem, Origin},
     usecase,
@@ -34,7 +34,7 @@ where
     /// Opens the editor on a new item in the list `origin` is showing. With no list at all a
     /// toast says to add one.
     pub fn open_new_item(&mut self, origin: Origin) {
-        if self.raise_item_editor() {
+        if self.editor_in_the_way(Some(ItemTarget::New)) {
             return;
         }
         self.main_fresh();
@@ -86,7 +86,7 @@ where
         kind: Option<ItemKind>,
         sensitive: bool,
     ) {
-        if self.raise_item_editor() {
+        if self.editor_in_the_way(None) {
             return;
         }
         self.main_fresh();
@@ -164,15 +164,19 @@ where
                 }
                 // Text the caller supplied is the point of this editor: an old draft of a New
                 // item neither replaces it nor is cleared by it.
-                if text.trim().is_empty() {
+                let empty = text.trim().is_empty() && slot.fields.title.is_empty();
+                if empty && !sensitive {
                     self.install_item_editor(slot);
                 } else {
                     self.item_editor_seq += 1;
                     slot.seq = self.item_editor_seq;
                     // The kept draft of a half-typed new item stays as it is: this editor neither saves over it nor clears it
-                    // (library 3), as the secret-paste path does.
-                    slot.no_draft = true;
+                    // (library 3), and keeps its own beside it.
+                    self.take_new_key(&mut slot);
+                    let fields = slot.fields.clone();
                     self.item_editor = Some(slot);
+                    // The box the text came from is empty now: from here on this is the only copy.
+                    self.item_editor_autosave(&fields);
                 }
             }
             Err(e) => self.show_toast(open_failed(&e)),
@@ -229,7 +233,7 @@ where
     /// reason. So does an item with unsaved changes from an earlier editor: they are shown with the
     /// flag flipped, for the person to save or discard.
     pub fn toggle_item_sensitive(&mut self, id: ItemId) {
-        if self.raise_item_editor() {
+        if self.editor_in_the_way(Some(ItemTarget::Item(id))) {
             return;
         }
         match self.existing_slot(id) {
@@ -253,7 +257,7 @@ where
     /// Opens the editor on item `id` (Ctrl+E, a double-click, Edit in a menu). A sensitive item
     /// needs the library key: it is opened first, and a key that cannot be opened is a toast.
     pub fn open_item_editor(&mut self, id: ItemId) {
-        if self.raise_item_editor() {
+        if self.editor_in_the_way(Some(ItemTarget::Item(id))) {
             return;
         }
         match self.existing_slot(id) {
@@ -291,6 +295,41 @@ where
         };
         self.picker = None;
         self.open_item_editor(id);
+    }
+
+    /// Brings an open editor to the front, as [`raise_item_editor`](Self::raise_item_editor) does. One that
+    /// holds something other than `asked` (`None`: a new item with a text of its own) also says so, with both
+    /// names: only one item is edited at a time.
+    fn editor_in_the_way(&mut self, asked: Option<ItemTarget>) -> bool {
+        if !self.raise_item_editor() {
+            return false;
+        }
+        let name = |target: Option<ItemTarget>| match target {
+            None | Some(ItemTarget::New) => String::new(),
+            Some(ItemTarget::Item(id)) => self
+                .store
+                .item(id)
+                .map(|i| crate::toast::item_name(&i.title, &i.preview))
+                .unwrap_or_default(),
+        };
+        let line = self
+            .item_editor
+            .as_ref()
+            .filter(|slot| Some(slot.target) != asked)
+            .map(|slot| EditorProblem::AnotherOpen {
+                open: name(Some(slot.target)),
+                asked: name(asked),
+            });
+        if let Some(slot) = self.item_editor.as_mut()
+            && matches!(
+                slot.problems.banner,
+                None | Some(EditorProblem::AnotherOpen { .. })
+            )
+        {
+            // A failure that is shown stays: it matters more.
+            slot.problems.banner = line;
+        }
+        true
     }
 
     /// Brings an open editor to the front. True when there was one.
@@ -408,6 +447,7 @@ where
                 String::new(),
             ),
             last_draft: None,
+            new_key: DraftKey::New,
             draft_cleared: false,
             no_draft: false,
             keep_draft: false,
@@ -509,6 +549,7 @@ where
                 String::new(),
             ),
             last_draft: None,
+            new_key: DraftKey::New,
             draft_cleared: false,
             no_draft: false,
             keep_draft: false,
@@ -578,6 +619,12 @@ where
         let Some(drafts) = self.editor_env.drafts.as_ref() else {
             return;
         };
+        // The half-typed new item first; once that one is saved or discarded, the one kept beside it.
+        if slot.is_new()
+            && let Some(key) = DraftKey::new_items().find(|key| self.has_draft(*key))
+        {
+            slot.new_key = key;
+        }
         let key = slot.draft_key();
         let Some(draft) = drafts.load(key) else {
             return;
@@ -628,6 +675,17 @@ where
         {
             slot.fields.list_index = at;
         }
+        if let Some(trigger) = &draft.trigger
+            && base.is_none_or(|b| b.trigger != draft.trigger)
+        {
+            slot.trigger.clone_from(&trigger.text);
+            slot.trigger_options = trigger.options();
+        }
+        if let Some(always_plain) = draft.always_plain
+            && base.is_none_or(|b| b.always_plain != draft.always_plain)
+        {
+            slot.fields.always_plain = always_plain;
+        }
         // The file of a new item, or the one chosen to replace what an item holds.
         if slot.is_new() || !item_editor::is_text_kind(slot.original_kind) {
             slot.fields.source_path.clone_from(&draft.source_path);
@@ -644,6 +702,18 @@ where
             let _ = Self::add_pending_tag(&mut slot.tags, name);
         }
         slot.restored = true;
+        if !slot.original_sensitive {
+            // It is on the disk: emptying the editor removes it there too.
+            slot.last_draft = Some(draft);
+        }
+    }
+
+    /// Gives a new item's editor a draft of its own, beside those that are there.
+    pub(super) fn take_new_key(&self, slot: &mut ItemEditorSlot) {
+        match DraftKey::new_items().find(|key| !self.has_draft(*key)) {
+            Some(key) => slot.new_key = key,
+            None => slot.no_draft = true,
+        }
     }
 
     /// Ticks the tag called `name`, making a pending one if none has that name. Returns the

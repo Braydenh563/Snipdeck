@@ -192,6 +192,49 @@ fn a_second_request_brings_the_open_editor_forward_and_keeps_it() {
 }
 
 #[test]
+fn asking_for_another_item_says_which_one_is_open() {
+    let another = |open: &str, asked: &str| {
+        Some(EditorProblem::AnotherOpen {
+            open: open.to_owned(),
+            asked: asked.to_owned(),
+        })
+    };
+    let mut r = rig();
+    let office = id_of(&r.ctl, "Office");
+    r.ctl.open_new_item(Origin::Main);
+    let other = {
+        let v = view(&r.ctl);
+        r.ctl.item_editor_save(&typed(&v, "Second", "text"));
+        id_of(&r.ctl, "Second")
+    };
+    r.ctl.open_item_editor(office);
+    r.ctl.open_item_editor(office);
+    assert_eq!(view(&r.ctl).banner, None, "the same item: nothing to say");
+    r.ctl.open_item_editor(other);
+    assert_eq!(view(&r.ctl).fields.title, "Office");
+    assert_eq!(view(&r.ctl).banner, another("Office", "Second"));
+    r.ctl.open_new_item(Origin::Main);
+    assert_eq!(view(&r.ctl).banner, another("Office", ""));
+    // Asked for the open one again: the line has done its work.
+    r.ctl.open_item_editor(office);
+    assert_eq!(view(&r.ctl).banner, None);
+    r.ctl.item_editor_cancel();
+
+    r.ctl.open_new_item(Origin::Main);
+    r.ctl.open_new_item(Origin::Main);
+    assert_eq!(view(&r.ctl).banner, None);
+    r.ctl
+        .open_new_item_with(Origin::Main, "more", "", None, false);
+    assert_eq!(
+        view(&r.ctl).banner,
+        another("", ""),
+        "its text was not taken"
+    );
+    r.ctl.toggle_item_sensitive(other);
+    assert_eq!(view(&r.ctl).banner, another("", "Second"));
+}
+
+#[test]
 fn a_library_with_no_list_says_so_instead_of_opening() {
     let dir = tempfile::tempdir().expect("dir");
     let provider = SharedProvider::new();
@@ -2016,8 +2059,8 @@ fn the_preview_shows_the_unsaved_fields_without_saving_or_needing_a_save() {
     let card = r.ctl.item_editor_preview(&input, WORDS).expect("a card");
     assert_eq!(card.kind, ItemKind::Template);
     assert_eq!(
-        card.title, "Dear {field:Who}, today is {date}",
-        "first line"
+        card.title, "Dear …, today is …",
+        "the first line, without the placeholder syntax"
     );
     assert_eq!(card.label, Some(ItemLabel::Teal));
     // The clock is the controller's fixed one (2026-10-17 10:30Z): any time zone puts the day
@@ -2669,4 +2712,207 @@ fn undoing_a_list_change_makes_the_items_emptied_group_again() {
     assert!(layout(&ctl, list).1.is_empty(), "the emptied group went");
     ctl.undo();
     assert_eq!(layout(&ctl, list), before);
+}
+
+#[test]
+fn a_parked_new_item_keeps_its_trigger_and_plain_paste_choice() {
+    let mut r = rig();
+    r.ctl.open_new_item(Origin::Main);
+    let v = view(&r.ctl);
+    r.ctl.item_editor_set_trigger(";sig");
+    r.ctl.item_editor_set_trigger_end(TriggerEnd::Delimiter);
+    r.ctl.item_editor_set_trigger_case(CaseMode::Adapt);
+    r.ctl.item_editor_park(&EditorInput {
+        always_plain: true,
+        ..typed(&v, "Unsaved", "text")
+    });
+    r.ctl.open_new_item(Origin::Main);
+    let v = view(&r.ctl);
+    assert!(v.restored);
+    assert_eq!(v.trigger, ";sig");
+    assert_eq!(v.trigger_options.end, TriggerEnd::Delimiter);
+    assert_eq!(v.trigger_options.case, CaseMode::Adapt);
+    assert!(v.fields.always_plain);
+}
+
+#[test]
+fn a_changed_trigger_alone_is_drafted() {
+    let mut r = rig();
+    let id = id_of(&r.ctl, "Office");
+    r.ctl.open_item_editor(id);
+    let v = view(&r.ctl);
+    r.ctl.item_editor_set_trigger(";office");
+    r.ctl.item_editor_park(&v.fields);
+    assert_eq!(draft_files(r.dir.path()).len(), 1);
+    r.ctl.open_item_editor(id);
+    assert_eq!(view(&r.ctl).trigger, ";office");
+}
+
+#[test]
+fn a_trigger_and_plain_paste_left_alone_in_a_draft_follow_the_item() {
+    let data = tempfile::tempdir().expect("dir");
+    let provider = SharedProvider::new();
+    let mut ctl = on_disk(&provider, true, data.path());
+    let id = id_of(&ctl, "Office");
+    ctl.open_item_editor(id);
+    let v = view(&ctl);
+    let text = v.fields.content.clone();
+    ctl.item_editor_park(&typed(&v, "Office 2", &text));
+    drop(ctl);
+    // Changed elsewhere meanwhile.
+    let mut store = Store::open(data.path()).expect("store");
+    let mut item = store.item(id).expect("item");
+    item.always_plain = true;
+    store.update_item(&item, None).expect("update");
+    let code = snipdeck_core::Trigger::new(";off").expect("trigger");
+    store.set_trigger(id, Some(&code)).expect("set");
+    drop(store);
+
+    let mut ctl = on_disk(&provider, true, data.path());
+    ctl.open_item_editor(id);
+    let v = view(&ctl);
+    assert_eq!(v.fields.title, "Office 2", "typed, so it comes back");
+    assert!(v.fields.always_plain);
+    assert_eq!(v.trigger, ";off");
+}
+
+#[test]
+fn a_draft_from_before_triggers_were_kept_still_loads() {
+    let mut r = rig();
+    let folder = r.dir.path().join("drafts");
+    fs::create_dir_all(&folder).expect("folder");
+    fs::write(
+        folder.join("new.json"),
+        r#"{"version":1,"base":null,"kind":"text","title":"Old","content":"words","list":"",
+            "tags":[],"new_tags":[],"source_path":""}"#,
+    )
+    .expect("write");
+    r.ctl.open_new_item(Origin::Main);
+    let v = view(&r.ctl);
+    assert!(v.restored);
+    assert_eq!(v.fields.content, "words");
+    assert_eq!(v.trigger, "");
+    assert!(!v.fields.always_plain);
+}
+
+#[test]
+fn text_typed_in_a_prefilled_new_item_survives_its_window_closing() {
+    let mut r = rig();
+    // Quick add > More options: the editor on a new item that holds what was typed so far.
+    r.ctl
+        .open_new_item_with(Origin::Main, "Dear", "", None, false);
+    let v = view(&r.ctl);
+    r.ctl
+        .item_editor_park(&typed(&v, "Letter", "Dear Ada, a long letter"));
+    r.ctl.open_new_item(Origin::Main);
+    assert_eq!(view(&r.ctl).fields.content, "Dear Ada, a long letter");
+    r.ctl.item_editor_cancel();
+    assert_eq!(draft_files(r.dir.path()), Vec::<String>::new());
+}
+
+#[test]
+fn a_prefilled_new_item_and_an_older_half_typed_one_are_both_kept() {
+    let mut r = rig();
+    r.ctl.open_new_item(Origin::Main);
+    let v = view(&r.ctl);
+    r.ctl.item_editor_park(&typed(&v, "", "half a thought"));
+    r.ctl
+        .open_new_item_with(Origin::Main, "Dear", "", None, false);
+    let v = view(&r.ctl);
+    assert_eq!(v.fields.content, "Dear", "the older draft is not mixed in");
+    r.ctl.item_editor_park(&typed(&v, "", "Dear Ada"));
+    // Each New item brings one back; discarding it leaves the other.
+    for text in ["half a thought", "Dear Ada"] {
+        r.ctl.open_new_item(Origin::Main);
+        assert_eq!(view(&r.ctl).fields.content, text);
+        r.ctl.item_editor_cancel();
+    }
+    r.ctl.open_new_item(Origin::Main);
+    assert_eq!(view(&r.ctl).fields.content, "");
+}
+
+#[test]
+fn a_prefilled_sensitive_item_leaves_no_draft() {
+    let mut r = rig();
+    r.ctl
+        .open_new_item_with(Origin::Main, SECRET, "", None, true);
+    let v = view(&r.ctl);
+    r.ctl.item_editor_set_trigger(";secret");
+    r.ctl.item_editor_autosave(&v.fields);
+    r.ctl.item_editor_park(&v.fields);
+    assert_eq!(draft_files(r.dir.path()), Vec::<String>::new());
+}
+
+#[test]
+fn several_prefilled_new_items_each_keep_a_draft_from_the_moment_they_open() {
+    let mut r = rig();
+    for text in ["one", "two", "three"] {
+        r.ctl
+            .open_new_item_with(Origin::Main, text, "", None, false);
+        // Nothing typed yet, and the app may end here.
+        let v = view(&r.ctl);
+        r.ctl.item_editor_park(&v.fields);
+    }
+    assert_eq!(
+        draft_files(r.dir.path()),
+        ["new-2.json", "new-3.json", "new.json"]
+    );
+    for text in ["one", "two", "three"] {
+        r.ctl.open_new_item(Origin::Main);
+        assert_eq!(view(&r.ctl).fields.content, text);
+        r.ctl.item_editor_cancel();
+    }
+    assert_eq!(draft_files(r.dir.path()), Vec::<String>::new());
+
+    r.ctl
+        .open_new_item_with(Origin::Main, "four", "", None, false);
+    assert_eq!(draft_files(r.dir.path()), ["new.json"], "before any typing");
+}
+
+#[test]
+fn a_title_or_the_sensitive_switch_alone_does_not_pull_in_an_older_draft() {
+    let mut r = rig();
+    r.ctl.open_new_item(Origin::Main);
+    let v = view(&r.ctl);
+    r.ctl
+        .item_editor_park(&typed(&v, "Older", "half a thought"));
+    for (title, sensitive) in [("Named", false), ("", true)] {
+        r.ctl
+            .open_new_item_with(Origin::Main, "", title, None, sensitive);
+        let v = view(&r.ctl);
+        assert_eq!(v.fields.title, title);
+        assert_eq!(v.fields.content, "");
+        r.ctl.item_editor_autosave(&v.fields);
+        r.ctl.item_editor_cancel();
+        assert_eq!(draft_files(r.dir.path()), ["new.json"]);
+    }
+    r.ctl.open_new_item(Origin::Main);
+    assert_eq!(view(&r.ctl).fields.content, "half a thought");
+}
+
+#[test]
+fn turning_sensitive_on_removes_the_draft_of_a_text_too_long_for_one() {
+    let mut r = rig();
+    r.ctl.open_new_item(Origin::Main);
+    let v = view(&r.ctl);
+    r.ctl.item_editor_autosave(&typed(&v, "", SECRET));
+    assert_eq!(draft_files(r.dir.path()), ["new.json"]);
+    let long = format!("{SECRET}{}", "x".repeat(DRAFT_TEXT_MAX_BYTES));
+    r.ctl.item_editor_autosave(&EditorInput {
+        sensitive: true,
+        ..typed(&v, "", &long)
+    });
+    assert_eq!(draft_files(r.dir.path()), Vec::<String>::new());
+}
+
+#[test]
+fn a_restored_draft_that_is_emptied_does_not_come_back() {
+    let mut r = rig();
+    r.ctl.open_new_item(Origin::Main);
+    let v = view(&r.ctl);
+    r.ctl.item_editor_park(&typed(&v, "", "half a thought"));
+    r.ctl.open_new_item(Origin::Main);
+    let v = view(&r.ctl);
+    r.ctl.item_editor_park(&typed(&v, "", ""));
+    assert_eq!(draft_files(r.dir.path()), Vec::<String>::new());
 }
