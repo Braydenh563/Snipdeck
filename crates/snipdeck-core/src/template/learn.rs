@@ -472,6 +472,27 @@ fn title_of(text: &str) -> String {
     }
 }
 
+/// The words all of `sources` share, when they are enough to call the texts alike.
+fn shared_words(sources: &[Source<'_>]) -> Result<Shared, Refusal> {
+    let mut shared = Shared::of(sources).ok_or(Refusal::TooLong)?;
+    shared.drop_strays(sources);
+    let first = &sources[0];
+    let kept: usize = shared
+        .0
+        .iter()
+        .map(|row| alphanumerics(first.word(row[0])))
+        .sum();
+    let shortest = sources
+        .iter()
+        .map(|s| alphanumerics(s.text))
+        .min()
+        .unwrap_or(0);
+    if kept == 0 || kept * 100 < shortest * MIN_SHARED_PERCENT {
+        return Err(Refusal::TooDifferent);
+    }
+    Ok(shared)
+}
+
 /// [`learn`]'s template, with its blanks and what each example has in them.
 fn work_out<'a>(
     examples: &[&'a str],
@@ -489,22 +510,8 @@ fn work_out<'a>(
     if sources.len() < 2 {
         return Err(Refusal::TooFew);
     }
-    let mut shared = Shared::of(&sources).ok_or(Refusal::TooLong)?;
-    shared.drop_strays(&sources);
+    let shared = shared_words(&sources)?;
     let first = &sources[0];
-    let kept: usize = shared
-        .0
-        .iter()
-        .map(|row| alphanumerics(first.word(row[0])))
-        .sum();
-    let shortest = sources
-        .iter()
-        .map(|s| alphanumerics(s.text))
-        .min()
-        .unwrap_or(0);
-    if kept == 0 || kept * 100 < shortest * MIN_SHARED_PERCENT {
-        return Err(Refusal::TooDifferent);
-    }
 
     let mut text = String::new();
     let mut blanks: Vec<Blank<'a>> = Vec::new();
@@ -524,60 +531,23 @@ fn work_out<'a>(
                 };
                 let values: Vec<&str> = gap.iter().zip(&sources).map(|(r, s)| s.slice(r)).collect();
                 if let Some(passage) = passage_of(&values) {
-                    let name = unique(&passage_name(passage), &blanks);
-                    let head = if at == 0 { "" } else { before };
-                    // At the very start the space after the passage goes with it.
-                    let foot = if at == 0 { after } else { "" };
-                    let placeholder = format!(
-                        "{{optional:{}}}{}{{/optional}}",
-                        escape_arg(&name),
-                        escape(&format!("{head}{passage}{foot}")),
-                    );
-                    text.push_str(&placeholder);
-                    blanks.push(Blank {
-                        name,
-                        text: false,
-                        skip: None,
-                        placeholder,
+                    write_passage(
+                        &mut text,
+                        &mut blanks,
+                        passage,
                         values,
-                    });
-                    if at != 0 {
-                        text.push_str(after);
-                    }
+                        [before, after],
+                        at == 0,
+                    );
                 } else {
                     let known = blanks
                         .iter()
                         .find_map(|b| again(b, &values).map(|p| (p, b.skip.clone())));
-                    let (shown, skip) = if let Some(known) = known {
-                        known
-                    } else {
+                    let (shown, skip) = known.unwrap_or_else(|| {
                         let day = day_of(&gap, &sources);
                         let name = name_of(&shared, at, &sources, &values, day.is_some(), words);
-                        let name = unique(&name, &blanks);
-                        let (placeholder, plain) = placeholder(&name, &values, day);
-                        // What some texts leave out goes with the space beside it, so that "Hi Ana,"
-                        // without the name is "Hi," and not "Hi ,": in a tick box of its own.
-                        let skip = values
-                            .contains(&"")
-                            .then(|| unique(&format!("{name}?"), &blanks));
-                        if let Some(skip) = &skip {
-                            blanks.push(Blank {
-                                name: skip.clone(),
-                                text: false,
-                                skip: None,
-                                placeholder: format!("{{optional:{}}}", escape_arg(skip)),
-                                values: values.clone(),
-                            });
-                        }
-                        blanks.push(Blank {
-                            name,
-                            text: plain,
-                            skip: skip.clone(),
-                            placeholder: placeholder.clone(),
-                            values,
-                        });
-                        (placeholder, skip)
-                    };
+                        new_blank(&mut blanks, &name, values, day)
+                    });
                     match skip {
                         Some(skip) => {
                             // At the very start the space after it goes with it.
@@ -607,6 +577,70 @@ fn work_out<'a>(
         return Err(Refusal::TooDifferent);
     }
     Ok((text, blanks))
+}
+
+/// Writes a `passage` only some texts have as a tick box, with the space that goes with it.
+fn write_passage<'a>(
+    text: &mut String,
+    blanks: &mut Vec<Blank<'a>>,
+    passage: &str,
+    values: Vec<&'a str>,
+    [before, after]: [&str; 2],
+    at_start: bool,
+) {
+    let name = unique(&passage_name(passage), blanks);
+    // At the very start the space after the passage goes with it.
+    let (head, foot, rest) = if at_start {
+        ("", after, "")
+    } else {
+        (before, "", after)
+    };
+    let placeholder = format!(
+        "{{optional:{}}}{}{{/optional}}",
+        escape_arg(&name),
+        escape(&format!("{head}{passage}{foot}")),
+    );
+    text.extend([&placeholder, rest]);
+    blanks.push(Blank {
+        name,
+        text: false,
+        skip: None,
+        placeholder,
+        values,
+    });
+}
+
+/// Adds a blank called `name` that holds `values`; its placeholder, and its tick box's name if it has one.
+fn new_blank<'a>(
+    blanks: &mut Vec<Blank<'a>>,
+    name: &str,
+    values: Vec<&'a str>,
+    day: Option<&'static str>,
+) -> (String, Option<String>) {
+    let name = unique(name, blanks);
+    let (placeholder, text) = placeholder(&name, &values, day);
+    // What some texts leave out goes with the space beside it, so that "Hi Ana," without the name is "Hi,"
+    // and not "Hi ,": in a tick box of its own.
+    let skip = values
+        .contains(&"")
+        .then(|| unique(&format!("{name}?"), blanks));
+    if let Some(skip) = &skip {
+        blanks.push(Blank {
+            name: skip.clone(),
+            text: false,
+            skip: None,
+            placeholder: format!("{{optional:{}}}", escape_arg(skip)),
+            values: values.clone(),
+        });
+    }
+    blanks.push(Blank {
+        name,
+        text,
+        skip: skip.clone(),
+        placeholder: placeholder.clone(),
+        values,
+    });
+    (placeholder, skip)
 }
 
 /// `gap`, or its two halves when some texts only add whole lines after (or before) a value that is

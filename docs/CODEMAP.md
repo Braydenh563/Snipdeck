@@ -7165,19 +7165,22 @@ drop_strays | crates/snipdeck-core/src/template/learn.rs:360
 Blank | crates/snipdeck-core/src/template/learn.rs:423
 learn | crates/snipdeck-core/src/template/learn.rs:439
 title_of | crates/snipdeck-core/src/template/learn.rs:450
-work_out | crates/snipdeck-core/src/template/learn.rs:476
-split_lines | crates/snipdeck-core/src/template/learn.rs:615
-passage_of | crates/snipdeck-core/src/template/learn.rs:666
-passage_name | crates/snipdeck-core/src/template/learn.rs:678
-again | crates/snipdeck-core/src/template/learn.rs:701
-day_of | crates/snipdeck-core/src/template/learn.rs:727
-placeholder | crates/snipdeck-core/src/template/learn.rs:744
-unique | crates/snipdeck-core/src/template/learn.rs:774
-GREETINGS | crates/snipdeck-core/src/template/learn.rs:787
-EMPTY_WORDS | crates/snipdeck-core/src/template/learn.rs:817
-name_of | crates/snipdeck-core/src/template/learn.rs:826
-capital | crates/snipdeck-core/src/template/learn.rs:934
-tests | crates/snipdeck-core/src/template/learn.rs:946
+shared_words | crates/snipdeck-core/src/template/learn.rs:476
+work_out | crates/snipdeck-core/src/template/learn.rs:497
+write_passage | crates/snipdeck-core/src/template/learn.rs:583
+new_blank | crates/snipdeck-core/src/template/learn.rs:614
+split_lines | crates/snipdeck-core/src/template/learn.rs:649
+passage_of | crates/snipdeck-core/src/template/learn.rs:700
+passage_name | crates/snipdeck-core/src/template/learn.rs:712
+again | crates/snipdeck-core/src/template/learn.rs:735
+day_of | crates/snipdeck-core/src/template/learn.rs:761
+placeholder | crates/snipdeck-core/src/template/learn.rs:778
+unique | crates/snipdeck-core/src/template/learn.rs:808
+GREETINGS | crates/snipdeck-core/src/template/learn.rs:821
+EMPTY_WORDS | crates/snipdeck-core/src/template/learn.rs:851
+name_of | crates/snipdeck-core/src/template/learn.rs:860
+capital | crates/snipdeck-core/src/template/learn.rs:968
+tests | crates/snipdeck-core/src/template/learn.rs:980
 
 ### crates/snipdeck-core/src/template/learn_tests.rs
 
