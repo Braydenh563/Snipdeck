@@ -340,7 +340,9 @@ fn a_sensitive_created_item_is_not_kept_in_redo() {
     w.ctl.undo();
     let kept = format!("{:?}", w.ctl.history);
     assert!(!kept.contains(MARKER));
-    w.ctl.redo();
+    // Its text is not kept for Redo: it went to the Trash instead, and comes back from there.
+    assert_eq!(message(&w), ToastMessage::ItemsTrashed { count: 1 });
+    w.ctl.store.restore(Trashable::Item(id)).expect("restore");
     assert!(live(&w, id));
     // Unmark, edit, undo all, mark.
     w.ctl.toggle_item_sensitive(id);
@@ -450,7 +452,30 @@ fn snapshot(w: &World) -> Vec<String> {
         .collect();
     gone.sort();
     out.extend(gone);
+    out.extend(seats(w));
     out
+}
+
+/// Every row in its order with its group, the trashed ones too: a row Undo puts on the wrong side
+/// of a trashed one shows only when that one is restored.
+fn seats(w: &World) -> Vec<String> {
+    let s = &w.ctl.store;
+    let mut rows: Vec<_> = Vec::new();
+    for b in s.boards().expect("boards") {
+        for l in s.lists(b.id).expect("lists") {
+            rows.extend(s.items(l.id).expect("items").iter().map(|i| i.id));
+        }
+    }
+    rows.extend(s.trashed_items().expect("trash"));
+    let mut rows: Vec<_> = rows
+        .into_iter()
+        .map(|i| (s.seat(i).expect("seat"), i))
+        .collect();
+    rows.sort_by_key(|(seat, _)| (seat.list, seat.rank));
+    rows.iter()
+        .enumerate()
+        .map(|(n, (seat, i))| format!("seat {n} {i} in {:?}", seat.group))
+        .collect()
 }
 
 fn differ(a: &[String], b: &[String]) -> String {
@@ -512,7 +537,7 @@ fn step(w: &mut World, r: &mut Rng, n: usize) -> String {
                 .nth(at)
             {
                 let t = text_of(w, i.id);
-                edit_text(w, i.id, &format!("{t} {n}"));
+                edit_text(w, i.id, &format!("{t}/{n}"));
             }
         }
         2 => {

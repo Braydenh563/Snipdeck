@@ -102,6 +102,34 @@ pub(super) fn move_recorded<R: ItemRepo + GroupRepo>(
     Ok(())
 }
 
+/// Moves the rows `run` of a group with `go`, and returns `change` (that move) with the exact seat
+/// of each row before and after, so Undo puts them back at their ranks: `change` alone knows only
+/// the live row above, not a trashed one between. The first row comes last: Undo runs the changes
+/// backwards, and each row's seat is the one below the row before it.
+///
+/// # Errors
+///
+/// The move failed (nothing is recorded).
+pub(super) fn run_recorded<R: ItemRepo>(
+    repo: &mut R,
+    run: &[ItemId],
+    change: Change,
+    go: impl FnOnce(&mut R) -> snipdeck_store::Result<()>,
+) -> snipdeck_store::Result<Vec<Change>> {
+    let seats = |repo: &R| {
+        run.iter()
+            .map(|id| repo.seat(*id))
+            .collect::<snipdeck_store::Result<Vec<_>>>()
+    };
+    let before = seats(repo)?;
+    go(repo)?;
+    let after = seats(repo)?;
+    let rows = run.iter().zip(before.into_iter().zip(after)).rev();
+    Ok(std::iter::once(change)
+        .chain(rows.map(|(id, (from, to))| Change::Place { id: *id, from, to }))
+        .collect())
+}
+
 /// Group `id` of `list` with the groups it is nested in: from an earlier change of the same step
 /// (which read it before the moves emptied it), else from the library.
 fn membership<R: GroupRepo>(
@@ -409,7 +437,7 @@ fn apply(
             from_group,
             ..
         } => {
-            b.move_item(*item, from.0, from.1)?;
+            b.seat_item(*item, *from)?;
             regroup(b, *item, from_group.as_ref())?;
         }
         Change::Regroup { item, group } => regroup(b, *item, group.as_ref())?,

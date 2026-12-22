@@ -420,7 +420,9 @@ pub(crate) fn create_group(cx: &mut Ctx<'_>, group: &Group, members: &[ItemId]) 
     prune(conn)
 }
 
-/// Makes `ordered` (in list order) members of `group` and stacks them below the first.
+/// Makes `ordered` (in list order) members of `group` and stacks them below the first. A row that
+/// is already the next live one keeps its rank: moving it would put it on the other side of a
+/// trashed row between the two, which is then restored to the wrong place.
 fn gather(conn: &Connection, list: [u8; 16], group: [u8; 16], ordered: &[[u8; 16]]) -> Result<()> {
     let mut prev: Option<[u8; 16]> = None;
     for id in ordered {
@@ -428,7 +430,21 @@ fn gather(conn: &Connection, list: [u8; 16], group: [u8; 16], ordered: &[[u8; 16
             "UPDATE items SET group_id = ?2 WHERE id = ?1",
             params![id, group],
         )?;
-        if let Some(prev) = prev {
+        let next: Option<[u8; 16]> = match prev {
+            Some(prev) => conn
+                .query_row(
+                    "SELECT id FROM items WHERE list_id = ?1 AND deleted_at IS NULL
+                       AND rank > (SELECT rank FROM items WHERE id = ?2)
+                     ORDER BY rank LIMIT 1",
+                    params![list, prev],
+                    |r| r.get(0),
+                )
+                .optional()?,
+            None => None,
+        };
+        if let Some(prev) = prev
+            && next != Some(*id)
+        {
             let at = Placement::After(Uuid::from_bytes(prev));
             let rank = rank::place(conn, ITEMS, Some(list), at, Some(*id))?;
             conn.execute(
@@ -635,6 +651,10 @@ fn place_run(conn: &Connection, id: GroupId, list: Raw, slot: Slot) -> Result<()
         .max_by_key(|(lo, hi)| hi - lo)
     {
         at = hi + 1;
+    }
+    // Already there: the rows keep their ranks, so none crosses a trashed row next to it.
+    if at == now && layout.contiguous(raw) {
+        return Ok(());
     }
     let to = match at.checked_sub(1).and_then(|i| others.get(i)) {
         Some((anchor, _)) => Placement::After(Uuid::from_bytes(*anchor)),

@@ -65,7 +65,12 @@ pub(super) fn edit_text(w: &mut World, id: ItemId, text: &str) {
     let mut input = w.ctl.item_editor_view().expect("editor").fields;
     input.content = text.to_owned();
     w.ctl.item_editor_save(&input);
-    assert!(w.ctl.item_editor_view().is_none(), "saved");
+    assert!(
+        w.ctl.item_editor_view().is_none(),
+        "saved: {:?} {:?}",
+        w.ctl.item_editor_view(),
+        w.ctl.toast.as_ref().map(|t| &t.toast.message)
+    );
 }
 
 // ---- Row 29: Undo of an Add must not erase what sits in the Trash --------------------------------

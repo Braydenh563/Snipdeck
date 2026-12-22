@@ -357,7 +357,7 @@ pub enum Change {
         /// The group it joined.
         group: GroupId,
         /// Where it was before.
-        from: Spot,
+        from: Seat,
         /// The group it was in before, if any: Undo restores exactly this membership.
         from_group: Option<Membership>,
     },
@@ -368,7 +368,7 @@ pub enum Change {
         /// The group it leaves.
         group: GroupId,
         /// Where it goes back to.
-        from: Spot,
+        from: Seat,
         /// The group it goes back into, if any (`None`: it ends up in no group).
         from_group: Option<Membership>,
     },
@@ -574,12 +574,6 @@ impl Change {
     /// a later step must not touch for this one to be taken back alone, and what a purge must
     /// not have removed for it to be applied.
     fn names(&self, out: &mut Names) {
-        let spot = |out: &mut Names, (list, at): &Spot| {
-            out.stored.push(Trashable::List(*list));
-            if let Placement::After(id) = at {
-                out.items.push(*id);
-            }
-        };
         let after = |out: &mut Names, at: &Placement<ItemId>| {
             if let Placement::After(id) = at {
                 out.items.push(*id);
@@ -623,7 +617,7 @@ impl Change {
             }
             Self::Join { item, from, .. } | Self::Leave { item, from, .. } => {
                 out.items.push(*item);
-                spot(out, from);
+                out.stored.push(Trashable::List(from.list));
             }
             Self::Regroup { item, .. } | Self::Barrier(item) => out.items.push(*item),
             Self::Rename { .. }
@@ -803,7 +797,7 @@ impl Step {
             .changes
             .iter()
             .filter_map(|c| match c {
-                Change::Place { from, .. } => from.prev,
+                Change::Place { from, .. } | Change::Join { from, .. } => from.prev,
                 _ => None,
             })
             .collect();
@@ -1344,6 +1338,7 @@ mod tests {
             group: None,
             rank: 5,
             prev,
+            next: None,
         };
         let (from, to) = (ListId::generate(), ListId::generate());
         let mut h = History::new();
@@ -1561,6 +1556,7 @@ mod tests {
             group: None,
             rank,
             prev: None,
+            next: None,
         };
         let change = Change::Place {
             id,

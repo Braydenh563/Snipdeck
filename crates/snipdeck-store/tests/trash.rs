@@ -824,3 +824,41 @@ fn a_list_or_board_knows_whether_something_in_it_is_in_the_trash() {
     s.purge_entry(Trashable::Item(it[0].id)).unwrap();
     assert!(!s.holds_trashed(in_list).unwrap());
 }
+
+/// Nothing stood above the row, so only the one below it says where it was once a renumber has
+/// changed every rank.
+#[test]
+fn seat_item_goes_back_to_the_top_when_a_renumber_changed_every_rank() {
+    let (mut s, b, l, it) = tree();
+    let other = list(&mut s, b.id, "Links");
+    // A row far down the ranks: the old rank of "one" is above that of "two" after the renumber.
+    for _ in 0..3 {
+        s.move_item(it[0].id, l.id, Placement::Last).unwrap();
+        s.move_item(it[1].id, l.id, Placement::Last).unwrap();
+        s.move_item(it[2].id, l.id, Placement::Last).unwrap();
+    }
+    let seat = s.seat(it[0].id).unwrap();
+    s.move_item(it[0].id, other.id, Placement::Last).unwrap();
+    for n in 0..17 {
+        item_at(
+            &mut s,
+            l.id,
+            &format!("n{n}"),
+            "n",
+            Placement::After(it[1].id),
+        );
+    }
+    s.seat_item(it[0].id, seat).unwrap();
+    assert_eq!(titles(&s, l.id)[..2], ["one", "two"]);
+}
+
+/// A row that has come in at the top since stays there.
+#[test]
+fn seat_item_at_the_top_stays_below_a_newer_first_row() {
+    let (mut s, _b, l, it) = tree();
+    let seat = s.seat(it[0].id).unwrap();
+    s.move_item(it[0].id, l.id, Placement::Last).unwrap();
+    item_at(&mut s, l.id, "new", "n", Placement::First);
+    s.seat_item(it[0].id, seat).unwrap();
+    assert_eq!(titles(&s, l.id), ["new", "one", "two", "three"]);
+}

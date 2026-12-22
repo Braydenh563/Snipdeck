@@ -149,7 +149,8 @@ pub trait TriggerRepo {
 /// The rank is absolute, and a renumber of the list (a long run of inserts into one gap)
 /// changes every rank, so a stored rank can later name another place. The seat therefore also
 /// names the row just above (`prev`): [`ItemRepo::seat_item`] goes right after it while it is
-/// still in the list, and uses the stored rank only when there is no such row.
+/// still in the list. The first row has none, so it goes right above the one that was below it
+/// (`next`). The stored rank decides only when there is no such row.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Seat {
     /// Its list.
@@ -160,6 +161,8 @@ pub struct Seat {
     pub rank: i64,
     /// The row just above it in the list (trashed ones included); `None` for the first row.
     pub prev: Option<ItemId>,
+    /// The row just below it (trashed ones included); `None` for the last row.
+    pub next: Option<ItemId>,
 }
 
 /// Items and their content.

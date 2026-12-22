@@ -774,18 +774,21 @@ where
                 .unwrap_or(back),
             _ => back,
         };
-        if self.store.reparent_group(id, parent, to).is_err() {
+        let change = Change::Reparent {
+            group: id,
+            from: (run.group.parent, back),
+            to: (parent, to),
+        };
+        let nested = self.store.atomically(|b| {
+            super::history_ctl::run_recorded(b, &run.run, change, |b| {
+                b.reparent_group(id, parent, to)
+            })
+        });
+        let Ok(changes) = nested else {
             self.show_toast(failed());
             return;
-        }
-        self.record_step(
-            Action::Group,
-            vec![Change::Reparent {
-                group: id,
-                from: (run.group.parent, back),
-                to: (parent, to),
-            }],
-        );
+        };
+        self.record_step(Action::Group, changes);
         if !self.group_refresh(s) {
             return;
         }
@@ -938,18 +941,21 @@ where
                 let Some(back) = place_before(&order, run.run[0], &run.run) else {
                     return true;
                 };
-                let moved = self.store.move_run(run.group.id, to);
-                if moved.is_ok() {
-                    self.record_step(
-                        Action::Reorder,
-                        vec![Change::MoveRun {
-                            group: run.group.id,
-                            from: back,
-                            to,
-                        }],
-                    );
-                }
-                moved
+                let group = run.group.id;
+                let change = Change::MoveRun {
+                    group,
+                    from: back,
+                    to,
+                };
+                self.store
+                    .atomically(|b| {
+                        super::history_ctl::run_recorded(b, &run.run, change, |b| {
+                            b.move_run(group, to)
+                        })
+                    })
+                    .map(|changes| {
+                        self.record_step(Action::Reorder, changes);
+                    })
             }
             (None, Some(t)) => match a {
                 DragRow::Item { id, real: true } => self.join_dropped(s, id, &t),
@@ -1134,7 +1140,7 @@ where
         id: ItemId,
         target: &snipdeck_store::GroupRun,
     ) -> snipdeck_store::Result<()> {
-        let from = super::history_ctl::spot_of(&self.store, id)?;
+        let from = self.store.seat(id)?;
         let old = self.group_of_item(s, id);
         let runs = self.group_runs(s);
         self.store
