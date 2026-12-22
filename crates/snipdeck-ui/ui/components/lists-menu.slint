@@ -79,7 +79,7 @@ export component ListsMenu inherits Rectangle {
             : root.current == root.total - 1 ? lay.preferred-height - Space.s1 - root.item-h
             : lay.preferred-height - Space.s1 - root.item-h - root.sep-h - (root.l - (k - root.b)) * root.row-h;
         if (top - Space.s1 + flick.content-y < 0px) {
-            flick.content-y = Space.s1 - top;
+            flick.content-y = min(0px, Space.s1 - top);
         }
         if (top + h + Space.s1 + flick.content-y > root.height) {
             flick.content-y = root.height - top - h - Space.s1;
@@ -87,6 +87,9 @@ export component ListsMenu inherits Rectangle {
     }
     changed current => { root.reveal(); }
     changed height => { root.reveal(); }
+    // The rows are made at the first frame: only then is the height they need known.
+    property <length> full-height: lay.preferred-height;
+    changed full-height => { root.reveal(); }
 
     pure function selectable(i: int) -> bool {
         if (i < 0 || i >= root.total) {

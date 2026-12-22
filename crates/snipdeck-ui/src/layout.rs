@@ -9,6 +9,37 @@ use std::ops::ControlFlow;
 
 use i_slint_core::{item_tree::ItemRc, window::WindowInner};
 
+/// Whether the window has the keyboard (is the active one).
+#[must_use]
+pub fn has_keyboard(window: &slint::Window) -> bool {
+    WindowInner::from_pub(window).active()
+}
+
+/// The safety net (blind test 7): a list or a control that is made anew takes the keyboard with it, and then no key
+/// reaches the window, so its shortcuts are dead until Tab. When nothing on screen has the keyboard, this calls
+/// `give_back`. Call it after the host redraws and before the window takes a key press.
+pub fn keep_keyboard(window: &slint::Window, give_back: impl FnOnce()) {
+    let inner = WindowInner::from_pub(window);
+    inner.ensure_tree_instantiated();
+    let held = inner.focus_item.borrow().upgrade();
+    if !held.is_some_and(|item| item.is_visible()) {
+        give_back();
+    }
+}
+
+/// [`keep_keyboard`] after the event being handled: what a redraw takes away is gone by then. A hidden window is left
+/// alone (it takes the keyboard when it is shown).
+pub fn keep_keyboard_soon<C: slint::ComponentHandle + 'static>(ui: &C, give_back: fn(&C)) {
+    let weak = ui.as_weak();
+    slint::Timer::single_shot(std::time::Duration::ZERO, move || {
+        if let Some(ui) = weak.upgrade()
+            && ui.window().is_visible()
+        {
+            keep_keyboard(ui.window(), || give_back(&ui));
+        }
+    });
+}
+
 /// Brings the rows of `window` (the `if` and `for` instances) up to date with its properties.
 ///
 /// Reading `wanted-height` afterwards gives the height of the window as it would be drawn now.

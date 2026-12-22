@@ -269,14 +269,31 @@ fn tell_observer(window: &slint::Window, event: &slint::winit_030::winit::event:
     }
 }
 
+/// Whether `event` is a key going down.
+pub fn is_key_press(event: &slint::winit_030::winit::event::WindowEvent) -> bool {
+    matches!(
+        event,
+        slint::winit_030::winit::event::WindowEvent::KeyboardInput { event, .. }
+            if event.state.is_pressed()
+    )
+}
+
 /// Gives `window` a hook that only [`follow`]s its events: for the popup windows (the Picker, a
 /// toast, the suggestion hint), which have no hook of their own. A window has one hook, so a
 /// window that has its own calls [`follow`] from it instead.
 pub fn watch(window: &slint::Window) {
+    watch_keys(window, |_| {});
+}
+
+/// [`watch`], and `before_key` runs ahead of every key that goes down (it replaces the hook `watch` set).
+pub fn watch_keys(window: &slint::Window, mut before_key: impl FnMut(&slint::Window) + 'static) {
     use slint::winit_030::WinitWindowAccessor;
     let mut watch = Watch::new();
     window.on_winit_window_event(move |slint_window, event| {
         follow(&mut watch, slint_window, event);
+        if is_key_press(event) {
+            before_key(slint_window);
+        }
         slint::winit_030::EventResult::Propagate
     });
 }

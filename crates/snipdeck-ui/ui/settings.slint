@@ -1786,15 +1786,6 @@ export component SettingsPage inherits Window {
                                 : @tr("Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minute without use. On Windows, you can then also unlock with Windows Hello." | "Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minutes without use. On Windows, you can then also unlock with Windows Hello." % root.master-idle-minutes, root.master-idle-minutes);
                             HorizontalLayout {
                                 spacing: Space.s2;
-                                if root.master-state != 2: Button {
-                                    text: @tr("Set password…");
-                                    focus-request: root.master-focus;
-                                    enabled: root.master-state == 1 && root.master-mode == MasterMode.closed;
-                                    clicked => { root.open-master(MasterMode.set); }
-                                    changed has-focus => {
-                                        if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
-                                    }
-                                }
                                 if root.master-state == 2 && !root.master-locked: Button {
                                     text: @tr("Lock now");
                                     enabled: root.master-mode == MasterMode.closed;
@@ -1810,11 +1801,13 @@ export component SettingsPage inherits Window {
                                         if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
                                     }
                                 }
-                                if root.master-state == 2: Button {
-                                    text: @tr("Change…");
+                                // One button for both: it stays when the password is set or removed, so the form can hand
+                                // it the keyboard again.
+                                Button {
+                                    text: root.master-state == 2 ? @tr("Change…") : @tr("Set password…");
                                     focus-request: root.master-focus;
-                                    enabled: root.master-mode == MasterMode.closed;
-                                    clicked => { root.open-master(MasterMode.change); }
+                                    enabled: (root.master-state == 1 || root.master-state == 2) && root.master-mode == MasterMode.closed;
+                                    clicked => { root.open-master(root.master-state == 2 ? MasterMode.change : MasterMode.set); }
                                     changed has-focus => {
                                         if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
                                     }

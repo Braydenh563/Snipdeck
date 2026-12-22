@@ -244,10 +244,18 @@ fn holding_delete_on_a_swatch_removes_one_colour() {
     click_swatch(&h, "#1450c8");
     let delete: slint::SharedString = char::from(slint::platform::Key::Delete).to_string().into();
     for event in [
-        WindowEvent::KeyPressed { text: delete.clone() },
-        WindowEvent::KeyPressRepeated { text: delete.clone() },
-        WindowEvent::KeyPressRepeated { text: delete.clone() },
-        WindowEvent::KeyReleased { text: delete.clone() },
+        WindowEvent::KeyPressed {
+            text: delete.clone(),
+        },
+        WindowEvent::KeyPressRepeated {
+            text: delete.clone(),
+        },
+        WindowEvent::KeyPressRepeated {
+            text: delete.clone(),
+        },
+        WindowEvent::KeyReleased {
+            text: delete.clone(),
+        },
     ] {
         h.component.window().dispatch_event(event);
     }

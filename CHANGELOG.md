@@ -19,6 +19,10 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 
 ### Fixed
 - **A held Delete deletes once.** Holding Delete to clear a search no longer goes on to delete items once the box is empty, in the Panel, the Picker and the Main window; a held Delete on a Recent entry or a saved colour removes one. Unverified on Windows.
+- **Shortcuts no longer go dead.** When a list, a strip or a button that had the keyboard is made anew or goes away, the Main window, the Panel and the Picker give the keyboard back, so their shortcuts keep working without pressing Tab first. The same holds after Clear filter, removing a filter, the selection bar's buttons, the Panel's Done, and Edit in Manage boards and Manage lists. Tab no longer stops on nothing in the editors, the fill-in form and Help. Unverified on Windows.
+- **A list that comes back no longer takes the keyboard out of sight.** Once Ctrl+N had been used, clearing a search or going back to a list from the sidebar left the keyboard in the folded New item box, so no shortcut worked until Tab.
+- **Master password.** After the password is set the keyboard is on **Change…**, so Esc closes Settings; a refused password puts the keyboard in the field that carries the message.
+- **The Ask each time bar stays closed** after the kind changes to one without it, so it no longer takes the keyboard when the kind changes back. Ctrl+Z also takes a tool back with Caps Lock on.
 - **The keyboard stays where it was.** It is no longer lost after Clear Recent and its questions, after a tag rename, after "Keep editing" in the item editor, after a row button in Manage lists, or after the last saved colour goes. The **All lists** menu scrolls to the highlighted list.
 - **Undo where it is promised.** Ctrl+Z and Ctrl+Y work in the Manage lists and Tags windows.
 - **Help by keyboard.** The Shortcuts list scrolls with the arrow and Page keys (also from its search box) and with Home and End, and Ctrl+F reaches the search box when the tab is already open.

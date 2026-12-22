@@ -3943,3 +3943,105 @@ fn a_one_character_cjk_search_waits_for_the_next_key_and_any_act_runs_it_first()
         );
     });
 }
+
+fn enter_on(r: &Rig, label: &str) -> String {
+    for _ in 0..120 {
+        if focus_label(r.window()).is_some_and(|l| l.starts_with(label)) {
+            press(r.window(), &key(Key::Return));
+            slint::platform::update_timers_and_animations();
+            i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(900));
+            r.binding.redraw();
+            slint::platform::update_timers_and_animations();
+            return focus_label(r.window()).unwrap_or_default();
+        }
+        press(r.window(), &key(Key::Tab));
+        slint::platform::update_timers_and_animations();
+    }
+    "NOT REACHED".into()
+}
+
+#[test]
+fn panel_strips_hand_the_keyboard_on_when_they_go() {
+    on_ui_thread(|| {
+        let mut seen: Vec<(&str, String, String)> = Vec::new();
+        let mut note = |at: &'static str, r: &Rig, now: String| {
+            // The Panel's resting place has no spoken name: tell it from nothing by a key that only the Panel takes.
+            chord(r.window(), &[Key::Control], "f");
+            slint::platform::update_timers_and_animations();
+            seen.push((at, now, focus_label(r.window()).unwrap_or_default()));
+        };
+        let strip = |delete: bool| {
+            let r = rig();
+            if delete {
+                r.ctl.borrow_mut().panel_delete_mode(true);
+            } else {
+                r.ui.invoke_select_mode_changed(true);
+            }
+            r.binding.redraw();
+            slint::platform::update_timers_and_animations();
+            r
+        };
+        let r = strip(false);
+        let now = enter_on(&r, "Done");
+        note("Panel, select strip: Done", &r, now);
+        let r = strip(true);
+        let now = enter_on(&r, "Done");
+        note("Panel, delete strip: Done", &r, now);
+        let r = strip(true);
+        let now = enter_on(&r, "Select items");
+        note("Panel, delete strip: Select", &r, now);
+        let r = rig();
+        r.ui.invoke_select_mode_changed(true);
+        r.ui.invoke_select_all_requested();
+        r.binding.redraw();
+        slint::platform::update_timers_and_animations();
+        let now = enter_on(&r, "Clear selection");
+        note("Panel, selection bar: Clear selection", &r, now);
+        let lost: Vec<_> = seen
+            .iter()
+            .filter(|(_, now, find)| now.is_empty() && find.is_empty())
+            .map(|s| s.0)
+            .collect();
+        let skipped = seen.iter().any(|s| s.1 == "NOT REACHED");
+        assert!(
+            lost.is_empty() && !skipped,
+            "nothing has the keyboard after: {lost:?}; [place, now, after Ctrl+F] {seen:#?}"
+        );
+    });
+}
+
+/// The safety net in the Panel: a strip that goes with the focused button gives the keyboard back.
+#[test]
+fn focus_walk_a_redraw_that_takes_the_focused_control_gives_the_keyboard_back() {
+    on_ui_thread(|| {
+        let r = rig();
+        // The Panel has the keyboard.
+        r.window()
+            .dispatch_event(slint::platform::WindowEvent::WindowActiveChanged(true));
+        r.ui.invoke_select_mode_changed(true);
+        r.binding.redraw();
+        slint::platform::update_timers_and_animations();
+        for _ in 0..120 {
+            if focus_label(r.window()).as_deref() == Some("Done") {
+                break;
+            }
+            press(r.window(), &key(Key::Tab));
+            slint::platform::update_timers_and_animations();
+        }
+        assert_eq!(focus_label(r.window()).as_deref(), Some("Done"), "control");
+        // Not through the button: the host's redraw alone takes the strip away.
+        r.ui.invoke_modes_ended();
+        for _ in 0..2 {
+            i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(900));
+            r.binding.redraw();
+            let _ = ElementHandle::find_by_accessible_label(&r.ui, "Done").count();
+            slint::platform::update_timers_and_animations();
+        }
+        chord(r.window(), &[Key::Control], "f");
+        slint::platform::update_timers_and_animations();
+        assert!(
+            focus_label(r.window()).is_some(),
+            "Ctrl+F is dead after the strip went"
+        );
+    });
+}

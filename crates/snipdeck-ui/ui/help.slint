@@ -156,6 +156,8 @@ export component HelpWindow inherits Window {
     changed dark => { Palette.dark = root.dark; }
 
     scope := FocusScope {
+        // The window's key scope is not a Tab stop: nothing is drawn or read there (blind test 7, M2).
+        focus-on-tab-navigation: false;
         key-pressed(event) => {
             if (event.text == Key.Escape || ((event.text == "w" || event.text == "W" || event.text == "\u{17}") && event.modifiers.control && !event.modifiers.alt)) {
                 root.close-requested();

@@ -179,7 +179,8 @@ export component QuickAdd inherits Rectangle {
                 monospace: root.kind == 3;
                 placeholder: root.kind == 3 ? @tr("Add code… (Ctrl+Enter saves)") : @tr("Add an item… (Shift+Enter: new line)");
                 label: @tr("New item");
-                focus-request: root.open-request + root.local-n;
+                // Only for the open box: a folded one made anew (the list came back) would take the keyboard unseen.
+                focus-request: root.expanded ? root.open-request + root.local-n : 0;
                 release-on-blur: root.release-on-blur;
             }
             // The name the card shows and the search finds (blind test 3, H7); left empty it comes from the text.

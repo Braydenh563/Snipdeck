@@ -431,6 +431,7 @@ where
         let Some(window) = self.window.upgrade() else {
             return;
         };
+        snipdeck_ui::layout::keep_keyboard_soon(&window, ui::MainWindow::invoke_take_keyboard_back);
         self.controller
             .borrow_mut()
             .set_main_on_screen(window.window().is_visible());
@@ -1688,6 +1689,14 @@ fn watch_place<S, C, K, T>(
                 slint_window,
                 event,
             );
+            // A key finds a control to go to, whatever took the last one away.
+            if crate::repaint::is_key_press(event)
+                && let Some(window) = weak.upgrade()
+            {
+                snipdeck_ui::layout::keep_keyboard(slint_window, || {
+                    window.invoke_take_keyboard_back()
+                });
+            }
             // The native window exists by its first size; installing again only refreshes it.
             if matches!(event, winit::event::WindowEvent::Resized(_)) {
                 crate::native_window::reset_width_on_border_double_click(

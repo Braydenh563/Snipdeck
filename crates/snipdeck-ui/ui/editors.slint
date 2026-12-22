@@ -887,6 +887,7 @@ export component ItemEditor inherits Window {
     property <int> asked-from-kind: -1;
     // Not for a link (it opens), nor for a text of several parts.
     property <bool> can-ask: root.text-kind && root.kind-index != 2 && !root.content-large;
+    changed can-ask => { if (!root.can-ask) { root.ask-open = false; } }
     property <bool> ask-beside: ask-label.preferred-width + Space.s2 + ask-size.preferred-width <= text-col.width;
     property <int> sel-from: min(content-field.anchor, content-field.caret);
     property <int> sel-to: max(content-field.anchor, content-field.caret);
@@ -1265,6 +1266,8 @@ export component ItemEditor inherits Window {
     }
 
     scope := FocusScope {
+        // The window's key scope is not a Tab stop: nothing is drawn or read there (blind test 7, M2).
+        focus-on-tab-navigation: false;
         capture-key-pressed(event) => {
             if (root.window-chord(event)) {
                 return accept;
@@ -1489,7 +1492,7 @@ export component ItemEditor inherits Window {
                                     }
                                     // Right after a tool, a chip or "Ask each time", Ctrl+Z takes it back: the field's own undo
                                     // does not know about text the host changed. After any typing it is the field's again.
-                                    if (event.modifiers.control && !event.modifiers.shift && !event.modifiers.alt && !event.modifiers.meta && event.text == "z" && root.has-backup) {
+                                    if (event.modifiers.control && !event.modifiers.shift && !event.modifiers.alt && !event.modifiers.meta && (event.text == "z" || event.text == "Z") && root.has-backup) {
                                         root.undo-tool();
                                         return true;
                                     }
@@ -2543,6 +2546,7 @@ component EntityEditorBody inherits Rectangle {
     }
 
     scope := FocusScope {
+        focus-on-tab-navigation: false;
         capture-key-pressed(event) => {
             // Esc first closes a tooltip on screen, and does nothing else on that press.
             if (event.text == Key.Escape && TipHost.dismiss()) {

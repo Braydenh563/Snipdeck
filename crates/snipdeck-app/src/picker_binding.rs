@@ -102,7 +102,14 @@ where
         };
         if created {
             self.wire(&window);
+            let weak = window.as_weak();
+            crate::repaint::watch_keys(window.window(), move |slint_window| {
+                if let Some(picker) = weak.upgrade() {
+                    ui::layout::keep_keyboard(slint_window, || picker.invoke_focus_search());
+                }
+            });
         }
+        ui::layout::keep_keyboard_soon(&window, ui::PickerWindow::invoke_focus_search);
         let can_open = self.controller.borrow().settings().show_colours_tab;
         render(
             &window,

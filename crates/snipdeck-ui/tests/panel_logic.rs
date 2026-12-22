@@ -4135,6 +4135,10 @@ ui_tests! {
             let (y, h) = (row.absolute_position().y, row.size().height);
             assert!(y >= top - 0.5 && y + h <= bottom + 0.5, "{label}: {y}+{h} outside {top}..{bottom}");
         };
+        // A frame: the rows are made, and the menu learns how tall they are.
+        let _ = find(&ui, "All lists", AccessibleRole::List);
+        let _ = all(&ui, "New list", AccessibleRole::ListItem);
+        settle();
         inside(&names[30]);
         press(ui.window(), &key(Key::End));
         settle();

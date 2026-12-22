@@ -2132,3 +2132,282 @@ fn a_one_character_cjk_search_waits_for_the_next_key_and_any_act_runs_it_first()
         assert_eq!(r.ctl.borrow_mut().main_screen().query, "月");
     });
 }
+
+/// Filters Main by two kinds and walks the keyboard to the control called `label`.
+fn filtered_with_the_keyboard_on(label: &str) -> Rig {
+    let r = rig();
+    r.ui.invoke_filter_toggled(0);
+    r.ui.invoke_filter_toggled(1);
+    slint::platform::update_timers_and_animations();
+    // Control: with the filter on, Ctrl+F gives the keyboard to a named control.
+    press(r.window(), &key(Key::Tab));
+    chord(r.window(), &[Key::Control], "f");
+    slint::platform::update_timers_and_animations();
+    assert!(
+        focus_label(r.window()).is_some(),
+        "control: Ctrl+F works before"
+    );
+    let mut seen = Vec::new();
+    for _ in 0..80 {
+        let at = focus_label(r.window());
+        if at.as_deref() == Some(label) {
+            return r;
+        }
+        seen.push(at);
+        press(r.window(), &key(Key::Tab));
+        slint::platform::update_timers_and_animations();
+    }
+    panic!("control: Tab never reached {label}: {seen:?}");
+}
+
+/// What has the keyboard now, then after Tab, then after Ctrl+F.
+fn focus_now_and_later(r: &Rig) -> [Option<String>; 3] {
+    let now = focus_label(r.window()).map(|l| l.to_string());
+    press(r.window(), &key(Key::Tab));
+    slint::platform::update_timers_and_animations();
+    let tab = focus_label(r.window()).map(|l| l.to_string());
+    chord(r.window(), &[Key::Control], "f");
+    slint::platform::update_timers_and_animations();
+    [now, tab, focus_label(r.window()).map(|l| l.to_string())]
+}
+
+#[test]
+fn clear_filter_keeps_the_keyboard_somewhere() {
+    on_ui_thread(|| {
+        let r = filtered_with_the_keyboard_on("Clear filter");
+        press(r.window(), &key(Key::Return));
+        slint::platform::update_timers_and_animations();
+        assert_eq!(r.ui.get_filter_chips().row_count(), 0, "the filter is gone");
+        let at = focus_now_and_later(&r);
+        assert!(
+            at[0].is_some(),
+            "no keyboard after Clear filter [now, Tab, Ctrl+F]: {at:?}"
+        );
+    });
+}
+
+#[test]
+fn removing_one_filter_chip_keeps_the_keyboard_somewhere() {
+    on_ui_thread(|| {
+        let r = filtered_with_the_keyboard_on("Clear filter");
+        // The chip before "Clear filter" in the tab order.
+        chord(r.window(), &[Key::Shift], &key(Key::Tab));
+        slint::platform::update_timers_and_animations();
+        let chip = focus_label(r.window());
+        press(r.window(), &key(Key::Return));
+        slint::platform::update_timers_and_animations();
+        assert_eq!(
+            r.ui.get_filter_chips().row_count(),
+            1,
+            "one chip is left ({chip:?})"
+        );
+        let at = focus_now_and_later(&r);
+        assert!(
+            at[0].is_some(),
+            "no keyboard after chip {chip:?} goes [now, Tab, Ctrl+F]: {at:?}"
+        );
+    });
+}
+
+#[test]
+fn the_selection_bar_and_a_label_chip_hand_the_keyboard_on() {
+    on_ui_thread(|| {
+        let mut seen: Vec<(&str, [Option<String>; 3])> = Vec::new();
+        let walk = |r: &Rig, label: &str| {
+            for _ in 0..120 {
+                if focus_label(r.window()).is_some_and(|l| l.starts_with(label)) {
+                    press(r.window(), &key(Key::Return));
+                    slint::platform::update_timers_and_animations();
+                    return;
+                }
+                press(r.window(), &key(Key::Tab));
+                slint::platform::update_timers_and_animations();
+            }
+            panic!("control: {label} not reached");
+        };
+        for button in ["Clear selection", "Move to Trash"] {
+            let r = rig();
+            r.ui.invoke_select_all_requested();
+            slint::platform::update_timers_and_animations();
+            walk(&r, button);
+            seen.push((button, focus_now_and_later(&r)));
+        }
+        let lost: Vec<_> = seen.iter().filter(|(_, at)| at[0].is_none()).collect();
+        assert!(
+            lost.is_empty(),
+            "no keyboard [now, Tab, Ctrl+F]: {lost:?}; all {seen:?}"
+        );
+    });
+}
+
+// ---- The focus walk's routes through the app: something keeps the keyboard ---------------------
+
+/// One frame: queued change handlers and timers run, and the host draws what a tick would.
+fn frame(r: &Rig) {
+    slint::platform::update_timers_and_animations();
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(900));
+    slint::platform::update_timers_and_animations();
+    // Lays the rows out, as painting would: rows that were made anew replace the old ones now.
+    let _ = ElementQuery::from_root(&r.ui)
+        .match_descendants()
+        .find_all();
+    slint::platform::update_timers_and_animations();
+}
+
+fn tap(r: &Rig, k: Key) {
+    press(r.window(), &key(k));
+    frame(r);
+}
+
+/// Blind 7A, H4: it takes the inline form having been used once.
+fn add_an_item_inline(r: &Rig) {
+    chord(r.window(), &[Key::Control], "n");
+    frame(r);
+    type_text(r.window(), "one more");
+    tap(r, Key::Return);
+}
+
+/// The window's own shortcuts answer: Ctrl+F reaches the search from wherever the keyboard is.
+fn assert_shortcuts_work(r: &Rig, after: &str) {
+    assert!(
+        focus_label(r.window()).is_some(),
+        "{after}: no element has the keyboard"
+    );
+    chord(r.window(), &[Key::Control], "f");
+    frame(r);
+    assert!(r.ui.get_search_focused(), "{after}: Ctrl+F is dead");
+}
+
+#[test]
+fn focus_walk_escape_from_a_search_without_a_match_in_a_list() {
+    on_ui_thread(|| {
+        for text in ["zzqx", "q"] {
+            let r = rig();
+            frame(&r);
+            click(
+                r.window(),
+                &element(&r.ui, "Email replies", AccessibleRole::ListItem),
+            );
+            frame(&r);
+            add_an_item_inline(&r);
+            chord(r.window(), &[Key::Control], "f");
+            frame(&r);
+            type_text(r.window(), text);
+            frame(&r);
+            tap(&r, Key::Escape);
+            assert_shortcuts_work(&r, "Esc from the search");
+        }
+    });
+}
+
+#[test]
+fn focus_walk_from_recent_to_a_list_with_the_sidebar_keys() {
+    on_ui_thread(|| {
+        let ctl = controller();
+        ctl.borrow_mut()
+            .update_settings(|s| s.recent_history = true);
+        let r = rig_with(ctl);
+        frame(&r);
+        click(
+            r.window(),
+            &element(&r.ui, "Email replies", AccessibleRole::ListItem),
+        );
+        frame(&r);
+        add_an_item_inline(&r);
+        for _ in 0..12 {
+            if r.ui.get_sidebar_focused() {
+                break;
+            }
+            tap(&r, Key::Tab);
+        }
+        assert!(r.ui.get_sidebar_focused(), "control: the sidebar");
+        let cursor = |r: &Rig| {
+            element(&r.ui, "Navigation", AccessibleRole::List)
+                .accessible_value()
+                .unwrap_or_default()
+                .to_string()
+        };
+        let go_to = |r: &Rig, name: &str| {
+            tap(r, Key::Home);
+            for _ in 0..30 {
+                if cursor(r).starts_with(name) {
+                    tap(r, Key::Return);
+                    return;
+                }
+                tap(r, Key::DownArrow);
+            }
+            panic!("{name} is not in the sidebar");
+        };
+        go_to(&r, "Recent");
+        assert!(
+            focus_label(r.window()).is_some(),
+            "on Recent: no element has the keyboard"
+        );
+        // Back on the sidebar, if opening the view took the keyboard elsewhere.
+        for _ in 0..30 {
+            if r.ui.get_sidebar_focused() {
+                break;
+            }
+            chord(r.window(), &[Key::Shift], &key(Key::Tab));
+            frame(&r);
+        }
+        assert!(r.ui.get_sidebar_focused(), "control: back on the sidebar");
+        go_to(&r, "Email replies");
+        assert_shortcuts_work(&r, "Recent, then a list");
+    });
+}
+
+/// The safety net: whatever takes the focused control away, the next frame gives the keyboard back.
+#[test]
+fn focus_walk_a_redraw_that_takes_the_focused_control_gives_the_keyboard_back() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.invoke_filter_toggled(0);
+        frame(&r);
+        for _ in 0..80 {
+            if focus_label(r.window()).as_deref() == Some("Clear filter") {
+                break;
+            }
+            tap(&r, Key::Tab);
+        }
+        assert_eq!(focus_label(r.window()).as_deref(), Some("Clear filter"));
+        // Not through the button (which hands the keyboard on by itself): the host's redraw alone.
+        r.ui.invoke_filter_cleared();
+        frame(&r);
+        assert_eq!(
+            r.ui.get_filter_chips().row_count(),
+            0,
+            "control: the button is gone"
+        );
+        assert_shortcuts_work(&r, "the filter strip went");
+    });
+}
+
+// Blind 7A, H4 step C: Recent turned on in Settings takes "Open Settings", which had the keyboard, away.
+#[test]
+fn focus_walk_turning_recent_on_while_open_settings_has_the_keyboard() {
+    on_ui_thread(|| {
+        let ctl = controller();
+        let r = rig_with(Rc::clone(&ctl));
+        frame(&r);
+        r.ui.invoke_section_selected(MainSection::Recent, 0);
+        frame(&r);
+        for _ in 0..30 {
+            if focus_label(r.window()).as_deref() == Some("Open Settings") {
+                break;
+            }
+            tap(&r, Key::Tab);
+        }
+        assert_eq!(
+            focus_label(r.window()).as_deref(),
+            Some("Open Settings"),
+            "control"
+        );
+        tap(&r, Key::Return);
+        ctl.borrow_mut()
+            .update_settings(|s| s.recent_history = true);
+        r.binding.redraw();
+        frame(&r);
+        assert_shortcuts_work(&r, "Recent turned on in Settings");
+    });
+}

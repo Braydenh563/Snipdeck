@@ -3810,3 +3810,64 @@ ui_tests! {
         assert!(ui.get_item_title().ends_with('x'), "the title did");
     }
 }
+
+ui_tests! {
+    // Audit 7 A: dead keys after the Ask each time bar, and with Caps Lock on.
+    fn esc_leaves_a_clean_editor_whose_ask_bar_is_hidden() {
+        let (ui, log) = item_editor();
+        ui.invoke_open_ask();
+        settle();
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(600));
+        settle();
+        settle();
+        assert_eq!(focused_name(&ui), "Name of the question");
+        ui.set_kind_index(2);
+        settle();
+        assert!(missing(&ui, "Add question", AccessibleRole::Button), "a link has no ask bar");
+        ui.invoke_focus_title();
+        settle();
+        take(&log);
+        press_key(&ui, Key::Escape);
+        assert_eq!(take(&log), ["cancel"], "the Esc went to a bar nobody can see");
+    }
+
+    fn ctrl_z_with_caps_lock_takes_a_tool_back() {
+        for z in ["z", "Z"] {
+            let (ui, log) = item_editor();
+            ui.on_undo_requested(log_hook(&log, "undo"));
+            ui.set_has_backup(true);
+            ui.invoke_place_selection(0, 0);
+            settle();
+            take(&log);
+            chord(ui.window(), &[Key::Control], z);
+            settle();
+            assert!(take(&log).contains(&"undo".to_string()), "Ctrl+{z} did not take the tool back");
+        }
+    }
+}
+
+ui_tests! {
+    // Audit 7 B I2: the Ask each time bar is made again when Kind returns to one that has it, and took the keyboard.
+    fn the_ask_bar_does_not_come_back_with_the_keyboard_when_kind_returns() {
+        let (ui, _log) = item_editor();
+        ui.invoke_open_ask();
+        settle();
+        for _ in 0..60 {
+            if focused_name(&ui) == "Kind" {
+                break;
+            }
+            chord(ui.window(), &[Key::Shift], &key(Key::Tab));
+            settle();
+        }
+        assert_eq!(focused_name(&ui), "Kind", "control: the Kind chips have the keyboard");
+        press_key(&ui, Key::RightArrow);
+        press_key(&ui, Key::RightArrow);
+        assert_eq!(ui.get_kind_index(), 2, "control: Link");
+        press_key(&ui, Key::LeftArrow);
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(600));
+        settle();
+        settle();
+        assert_eq!(ui.get_kind_index(), 1, "control: Code");
+        assert_eq!(focused_name(&ui), "Kind", "the keyboard stays on Kind");
+    }
+}

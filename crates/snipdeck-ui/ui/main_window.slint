@@ -765,6 +765,15 @@ export component MainWindow inherits Window {
     public function focus-items() {
         items-scope.focus();
     }
+    // The safety net's place (see `keep_keyboard`): the items, or the window itself while something lies over them, so
+    // that no key meant for the thing on top reaches the items behind it.
+    public function take-keyboard-back() {
+        if (root.overlay-open) {
+            root-scope.focus();
+        } else {
+            items-scope.focus();
+        }
+    }
     out property <bool> items-focused: items-scope.has-focus;
     out property <bool> sidebar-focused: nav-scope.has-focus;
     out property <bool> search-focused: search.has-focus;
@@ -2667,7 +2676,7 @@ export component MainWindow inherits Window {
                                         hue: [ListHue.blue, ListHue.teal, ListHue.green, ListHue.amber, ListHue.orange, ListHue.red, ListHue.violet, ListHue.slate][chip.label];
                                         count: chip.count;
                                         selected: chip.label == root.label-filter;
-                                        clicked => { root.label-filter-requested(chip.label == root.label-filter ? -1 : chip.label); }
+                                        clicked => { root.focus-items(); root.label-filter-requested(chip.label == root.label-filter ? -1 : chip.label); }
                                         changed has-focus => { if (self.has-focus) { chip-scroll.reveal(parent.x, self.width); } }
                                     }
                                 }
@@ -2678,7 +2687,7 @@ export component MainWindow inherits Window {
                                         hue: ListHue.slate;
                                         selected: true;
                                         accessible-description: @tr("Remove this filter");
-                                        clicked => { root.filter-chip-removed(i); }
+                                        clicked => { root.focus-items(); root.filter-chip-removed(i); }
                                         changed has-focus => { if (self.has-focus) { chip-scroll.reveal(parent.x, self.width); } }
                                     }
                                 }
@@ -2689,7 +2698,7 @@ export component MainWindow inherits Window {
                             Button {
                                 variant: ButtonVariant.ghost;
                                 text: @tr("Clear filter");
-                                clicked => { root.filter-cleared(); }
+                                clicked => { root.focus-items(); root.filter-cleared(); }
                             }
                         }
                         if root.filter-count() > 0 && !root.heading-compact: Text {
@@ -3653,7 +3662,7 @@ export component MainWindow inherits Window {
                             icon-only: bulk.compact;
                             tooltip: bulk.compact ? self.text : "";
                             y: (parent.height - self.height) / 2;
-                            clicked => { root.act(ItemAction.delete, root.cur); }
+                            clicked => { root.focus-items(); root.act(ItemAction.delete, root.cur); }
                         }
                         if root.in-trash: Button {
                             horizontal-stretch: 0;
@@ -3662,7 +3671,7 @@ export component MainWindow inherits Window {
                             icon-only: bulk.compact;
                             tooltip: bulk.compact ? self.text : "";
                             y: (parent.height - self.height) / 2;
-                            clicked => { root.act(ItemAction.restore, root.cur); }
+                            clicked => { root.focus-items(); root.act(ItemAction.restore, root.cur); }
                         }
                         if root.in-trash: Button {
                             horizontal-stretch: 0;
@@ -3681,7 +3690,7 @@ export component MainWindow inherits Window {
                             tooltip: @tr("Clear selection");
                             own-tooltip: true;
                             y: (parent.height - self.height) / 2;
-                            clicked => { root.clear-selection-requested(); }
+                            clicked => { root.focus-items(); root.clear-selection-requested(); }
                         }
                     }
                 }

@@ -321,7 +321,7 @@ export component BoardManager inherits Window {
                                     own-tooltip: true;
                                     toggle: true;
                                     active: board.start;
-                                    clicked => { if (!board.start) { root.start-requested(i); } }
+                                    clicked => { scope.focus(); if (!board.start) { root.start-requested(i); } }
                                 }
                             }
                             VerticalLayout {
@@ -330,7 +330,7 @@ export component BoardManager inherits Window {
                                     icon: Icons.pencil-simple;
                                     tooltip: @tr("Edit board {}", board.name);
                                     own-tooltip: true;
-                                    clicked => { root.edit-requested(i); }
+                                    clicked => { scope.focus(); root.cursor = i; root.edit-requested(i); }
                                 }
                             }
                             VerticalLayout {
@@ -340,7 +340,7 @@ export component BoardManager inherits Window {
                                     tooltip: @tr("Move board {} up", board.name);
                                     own-tooltip: true;
                                     enabled: i > 0;
-                                    clicked => { root.cursor = i - 1; root.move-requested(i, -1); }
+                                    clicked => { scope.focus(); root.cursor = i - 1; root.move-requested(i, -1); }
                                 }
                             }
                             VerticalLayout {
@@ -350,7 +350,7 @@ export component BoardManager inherits Window {
                                     tooltip: @tr("Move board {} down", board.name);
                                     own-tooltip: true;
                                     enabled: i + 1 < root.boards.length;
-                                    clicked => { root.cursor = i + 1; root.move-requested(i, 1); }
+                                    clicked => { scope.focus(); root.cursor = i + 1; root.move-requested(i, 1); }
                                 }
                             }
                             VerticalLayout {
@@ -362,7 +362,7 @@ export component BoardManager inherits Window {
                                     a11y-description: board.items == 0 ? @tr("The board has no items") : "";
                                     own-tooltip: true;
                                     enabled: board.items > 0;
-                                    clicked => { root.clear-requested(i); }
+                                    clicked => { scope.focus(); root.clear-requested(i); }
                                 }
                             }
                             VerticalLayout {

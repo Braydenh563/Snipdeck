@@ -896,6 +896,13 @@ where
         let Some(window) = self.window.upgrade() else {
             return;
         };
+        // Only a Panel that has the keyboard: a focused field asks the host for the foreground, and
+        // a redraw must never take it from the app the user is typing in.
+        snipdeck_ui::layout::keep_keyboard_soon(&window, |panel: &ui::PanelWindow| {
+            if snipdeck_ui::layout::has_keyboard(panel.window()) {
+                panel.invoke_focus_search();
+            }
+        });
         // The eyedropper's result first: its toast is part of the view built below, so it shows
         // with this frame and not with the next unrelated redraw.
         let picked = self.controller.borrow_mut().poll_eyedropper();

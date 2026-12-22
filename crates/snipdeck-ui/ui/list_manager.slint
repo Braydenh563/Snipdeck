@@ -220,7 +220,7 @@ export component ListManager inherits Window {
                         property <bool> dragging: false;
                         TouchArea {
                             clicked => { if (!dragging) { root.cursor = i; scope.focus(); } }
-                            double-clicked => { root.edit-requested(i); }
+                            double-clicked => { scope.focus(); root.cursor = i; root.edit-requested(i); }
                             pointer-event(e) => {
                                 if (e.button == PointerEventButton.left && e.kind == PointerEventKind.down) {
                                     dragging = false;
@@ -308,7 +308,7 @@ export component ListManager inherits Window {
                                     icon: Icons.pencil-simple;
                                     tooltip: @tr("Edit list {}", list.name);
                                     own-tooltip: true;
-                                    clicked => { root.edit-requested(i); }
+                                    clicked => { scope.focus(); root.cursor = i; root.edit-requested(i); }
                                 }
                             }
                             VerticalLayout {

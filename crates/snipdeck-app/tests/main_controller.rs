@@ -3114,7 +3114,11 @@ fn a_parked_list_editor_keeps_its_board_when_the_boards_are_reordered() {
         let index = list_index(&ctl.main_screen(), "Code");
         ctl.main_edit_list(index);
         let editor = ctl.main_screen().editor.expect("editor");
-        let at = if pick_other { 1 - editor.board_index } else { editor.board_index };
+        let at = if pick_other {
+            1 - editor.board_index
+        } else {
+            editor.board_index
+        };
         let wanted = editor.boards[at].0;
         ctl.main_editor_park("Code (typed)", None, None, Sort::MANUAL, at);
         let first = editor.boards[0].0;
@@ -3122,7 +3126,10 @@ fn a_parked_list_editor_keeps_its_board_when_the_boards_are_reordered() {
         ctl.main_edit_list(index);
         let back = ctl.main_screen().editor.expect("editor again");
         assert_eq!(back.boards[1].0, first, "the boards swapped");
-        assert_eq!(back.boards[back.board_index].0, wanted, "picked: {pick_other}");
+        assert_eq!(
+            back.boards[back.board_index].0, wanted,
+            "picked: {pick_other}"
+        );
     }
 }
 
