@@ -6,7 +6,7 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 use snipdeck_core::{
     ItemId,
-    template::{parse_number, parse_pick_date, prompt_key},
+    template::{parse_pick_date, prompt_key, read_number},
 };
 
 use crate::fill::{Field, FieldKind, FillModel, write_day};
@@ -125,7 +125,7 @@ fn value_for(field: &Field, answer: &str, form: &FillModel) -> Option<String> {
         }
         FieldKind::Text => !answer.contains(['\n', '\r']),
         FieldKind::Multiline | FieldKind::Toggle => true,
-        FieldKind::Number => parse_number(answer.trim()).is_some(),
+        FieldKind::Number => read_number(answer, &form.locale()).is_ok(),
         FieldKind::Choice => field.options.iter().any(|o| o == answer),
     };
     fits.then(|| answer.to_owned())
