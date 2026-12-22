@@ -119,6 +119,12 @@ impl FakeHost {
         self.autostart_hidden.set(Some(hidden));
         done(Ok(()));
     }
+
+    /// Windows refuses it instead.
+    fn refuse(&self) {
+        let (_, _, done) = self.held.borrow_mut().take().expect("a write is waiting");
+        done(Err(AutostartError::Other("the registry said no".into())));
+    }
 }
 
 impl SettingsHost for FakeHost {
@@ -4633,5 +4639,114 @@ fn an_undo_during_a_start_up_write_is_done_after_it() {
         r.host.answer();
         assert!(r.ctl.borrow().settings().panel_start_visible);
         assert_eq!(r.host.autostart_hidden.get(), Some(false), "the entry");
+    });
+}
+
+/// The Store build asks the user and may take a while: a second flip is the newer wish.
+#[test]
+fn a_flip_during_a_start_up_write_is_the_one_that_stands() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.host.autostart_hold.set(true);
+        r.ui.invoke_autostart_toggled(true);
+        r.ui.invoke_autostart_toggled(false);
+        r.host.answer();
+        assert_eq!(r.host.autostart.get(), Some(false));
+        assert!(!r.ctl.borrow().settings().autostart);
+        assert!(!r.ui.get_autostart());
+    });
+}
+
+#[test]
+fn a_refused_write_takes_back_its_own_wish_and_what_waited_is_still_done() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.invoke_autostart_toggled(true);
+        r.host.autostart_hold.set(true);
+        r.ui.invoke_panel_start_visible_chosen(1);
+        r.ui.invoke_autostart_toggled(false);
+        r.host.refuse();
+        assert!(!r.ctl.borrow().settings().panel_start_visible, "refused");
+        assert_eq!(r.host.autostart.get(), Some(false), "what waited");
+        assert!(!r.ctl.borrow().settings().autostart);
+    });
+}
+
+#[test]
+fn a_refused_write_does_not_take_away_the_undo_of_a_reset_made_meanwhile() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.invoke_autostart_toggled(true);
+        r.host.autostart_hold.set(true);
+        r.ui.invoke_panel_start_visible_chosen(1);
+        r.ui.invoke_section_reset_requested(3);
+        r.host.refuse();
+        assert_eq!(
+            r.ui.get_toast_undo_label(),
+            "Undo",
+            "the reset's Undo stays"
+        );
+    });
+}
+
+#[test]
+fn several_wishes_during_one_write_end_at_the_last_of_each() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.invoke_autostart_toggled(true);
+        r.host.autostart_hold.set(true);
+        r.ui.invoke_panel_start_visible_chosen(1);
+        r.ui.invoke_panel_start_visible_chosen(0);
+        r.ui.invoke_autostart_toggled(false);
+        r.ui.invoke_panel_start_visible_chosen(1);
+        r.ui.invoke_autostart_toggled(true);
+        r.host.answer();
+        assert_eq!(r.host.autostart.get(), Some(true));
+        assert_eq!(r.host.autostart_hidden.get(), Some(false));
+        assert!(r.ctl.borrow().settings().panel_start_visible);
+    });
+}
+
+/// The write and what was asked meanwhile belong to the app, not to one Settings window.
+#[test]
+fn settings_opened_again_during_a_write_does_not_overtake_it() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.invoke_autostart_toggled(true);
+        r.host.autostart_hold.set(true);
+        r.ui.invoke_panel_start_visible_chosen(1);
+        r.ui.hide().expect("hide");
+        let again = SettingsPage::new().expect("settings page");
+        let host: Rc<dyn SettingsHost> = Rc::clone(&r.host) as Rc<dyn SettingsHost>;
+        let _bound = Controller::bind_settings(&r.ctl, &again, None, host);
+        again.show().expect("show");
+        for _ in 0..SECTIONS {
+            i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(1));
+            slint::platform::update_timers_and_animations();
+        }
+        again.invoke_panel_start_visible_chosen(0);
+        assert!(r.host.held.borrow().is_some(), "one write at a time");
+        assert_eq!(r.host.autostart_hidden.get(), Some(true), "not written yet");
+        r.host.answer();
+        assert_eq!(r.host.autostart_hidden.get(), Some(true));
+        assert!(!r.ctl.borrow().settings().panel_start_visible);
+    });
+}
+
+/// The notice is there after a restart, until it is dismissed.
+#[test]
+fn the_set_aside_notice_is_written_with_the_settings() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ctl.borrow_mut().keep_set_aside_notice(
+            &snipdeck_app::toast::ToastMessage::LibrarySetAside {
+                folder: "snipdeck.damaged-1".into(),
+                has_backup: true,
+            },
+        );
+        r.advance(10_000);
+        r.ctl.borrow_mut().flush_settings().expect("write");
+        let written = std::fs::read_to_string(r.settings_file()).expect("settings file");
+        assert!(written.contains("snipdeck.damaged-1"), "{written}");
     });
 }

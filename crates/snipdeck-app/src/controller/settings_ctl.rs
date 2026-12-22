@@ -5,6 +5,7 @@
 //! These work on the real [`Store`] (the backup and the erase need the folder it lives in), so
 //! they are written for `Controller<Store, ..>` rather than for any [`Library`](super::Library).
 
+use crate::settings::Settings;
 use std::{
     collections::{HashMap, HashSet},
     fs, io,
@@ -1443,4 +1444,23 @@ mod erase_tests {
         );
         assert!(d.join("Photos").join("a.jpg").exists());
     }
+}
+
+/// The Windows start-up entry as Settings writes it. One write at a time: what is wanted is in the
+/// settings (and `flip`), and when a write ends whatever still differs is written. It belongs to
+/// the app, so closing and opening Settings during a write changes nothing.
+#[derive(Default)]
+pub struct StartUpWrite {
+    /// A write is with Windows (the Store build may wait for the user's consent).
+    pub writing: bool,
+    /// The last flip of "Start with Windows" not yet handed to Windows.
+    pub flip: Option<bool>,
+    /// `autostart` and `autostart_here` as the entry has them, while a flip is unanswered.
+    pub flip_was: Option<(bool, String)>,
+    /// "When Windows starts" as the entry has it, while the setting may differ.
+    pub entry_visible: Option<bool>,
+    /// The settings a reset left, when its own write is the next one: refused, the reset is undone.
+    pub reset: Option<Settings>,
+    /// Whether Windows last said that the entry is there.
+    pub status: Option<snipdeck_platform::command_line::AutostartStatus>,
 }

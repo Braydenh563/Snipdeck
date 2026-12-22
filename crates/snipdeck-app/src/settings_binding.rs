@@ -12,7 +12,6 @@
 
 use std::{
     cell::{Cell, RefCell},
-    collections::VecDeque,
     path::{Path, PathBuf},
     rc::{Rc, Weak},
 };
@@ -1591,14 +1590,6 @@ struct SettingsCore<C: Clipboard, K, T> {
     toast_redraw: Rc<dyn Fn()>,
     /// A timer is waiting to write changed settings.
     save_timer: Rc<Cell<bool>>,
-    /// Whether Windows holds the start-up entry, read when the page opens and after the toggle
-    /// changes it (the read can be a blocking call), not on each redraw.
-    autostart_status: Cell<AutostartStatus>,
-    /// A change to "Start with Windows" is waiting for Windows' answer (the packaged build can
-    /// wait for the user's consent): a second flip is ignored until it is answered.
-    autostart_pending: Cell<bool>,
-    /// What was asked while a start-up write was under way, done in order when it has ended.
-    autostart_waiting: RefCell<VecDeque<StartUpAction<C, K, T>>>,
 }
 
 /// A bound Settings page. Dropping it does not unbind the window; the window's callbacks keep the
@@ -1702,7 +1693,8 @@ where
     }
 
     fn refresh_autostart(&self) {
-        self.autostart_status.set(self.host.autostart_status());
+        let status = self.host.autostart_status();
+        self.controller.borrow_mut().start_up.status = Some(status);
     }
 
     /// Where backups go: the chosen folder, or the default one inside the data folder (empty in
@@ -1804,8 +1796,15 @@ where
         // The switch shows what Windows will do, not only what was chosen here: an entry removed
         // outside Snipdeck reads as off, and one Windows switched off (Task Manager, Settings >
         // Apps > Startup) reads as off with its own explanation.
-        let status = self.autostart_status.get();
-        view.autostart = view.autostart && status == AutostartStatus::On;
+        let (status, asked) = {
+            let start_up = &self.controller.borrow().start_up;
+            (
+                start_up.status.unwrap_or(AutostartStatus::On),
+                start_up.flip_was.is_some(),
+            )
+        };
+        // While Windows has not answered a flip, the switch shows what was asked.
+        view.autostart = view.autostart && (asked || status == AutostartStatus::On);
         view.autostart_off_in_windows = status == AutostartStatus::SwitchedOffInWindows;
         render(&window, self.shown.borrow().as_ref(), &view);
         if let Some(toast) = &view.toast
@@ -1959,39 +1958,29 @@ where
     /// "Reset" on a section: stores the defaults and also applies the ones that need the host
     /// (shortcuts, the taskbar button, the text size).
     fn section_reset(self: &Rc<Self>, section: i32) {
-        if section == 3 && self.autostart_pending.get() {
-            self.after_start_up_write(move |core| core.section_reset(section));
-            return;
-        }
         if section == 6 {
             let mut state = self.state.borrow_mut();
             state.moment_error = Default::default();
             state.moment_draft = Default::default();
         }
-        let reset = move |core: &Rc<Self>| {
-            core.apply_section_to_host(section, &Settings::new_install());
-            core.act(|ctl| ctl.reset_settings_section(section));
-        };
-        let visible = Settings::new_install().panel_start_visible;
-        if section == 3 && visible != self.controller.borrow().settings().panel_start_visible {
-            // First the part that can be refused, as for the choice itself: then nothing changes.
-            self.rewrite_start_up_entry(visible, move |core, written| {
-                if written {
-                    reset(core);
+        let visible = self.controller.borrow().settings().panel_start_visible;
+        self.apply_section_to_host(section, &Settings::new_install());
+        self.act(|ctl| ctl.reset_settings_section(section));
+        if section == 3 {
+            {
+                let mut ctl = self.controller.borrow_mut();
+                let after = ctl.settings().clone();
+                if !ctl.start_up.writing && after.panel_start_visible != visible {
+                    ctl.start_up.reset = Some(after);
                 }
-            });
-        } else {
-            reset(self);
+            }
+            self.start_choice_replaced(visible);
         }
     }
 
     /// The toast's Undo: a reset's Undo restores the section and re-applies what needs the host;
     /// any other toast keeps its usual action.
     fn toast_undo(self: &Rc<Self>) {
-        if self.autostart_pending.get() {
-            self.after_start_up_write(Self::toast_undo);
-            return;
-        }
         let visible = self.controller.borrow().settings().panel_start_visible;
         match self.act(Controller::undo_settings_reset) {
             Some((section, before)) => {
@@ -2157,87 +2146,135 @@ where
 
     /// "When Windows starts": Stay in the tray (0) or Show the Panel (1). The entry in the
     /// registry carries `--hidden` for the first, so with "Start with Windows" on it is
-    /// rewritten, unless the user deleted it outside Snipdeck (then the choice is only stored, so
-    /// it is not brought back); if the rewrite fails nothing changes.
+    /// rewritten, unless the user deleted it outside Snipdeck; if the rewrite fails the choice
+    /// goes back.
     fn panel_start_visible_chosen(self: &Rc<Self>, index: i32) {
-        if self.autostart_pending.get() {
-            self.after_start_up_write(move |core| core.panel_start_visible_chosen(index));
-            return;
-        }
         let visible = index == 1;
-        self.rewrite_start_up_entry(visible, move |core, written| {
-            if written {
-                core.act(|ctl| ctl.update_settings(|s| s.panel_start_visible = visible));
-            }
-        });
+        let before = self.controller.borrow().settings().panel_start_visible;
+        self.act(|ctl| ctl.update_settings(|s| s.panel_start_visible = visible));
+        self.start_choice_replaced(before);
     }
 
-    /// A reset's Undo stored another "When Windows starts" than `before`: the entry follows, and
-    /// where it cannot be written the choice goes back to what the entry says.
+    /// "When Windows starts" was stored over `before`: the start-up entry follows.
     fn start_choice_replaced(self: &Rc<Self>, before: bool) {
-        let visible = self.controller.borrow().settings().panel_start_visible;
-        if visible == before {
-            return;
-        }
-        self.rewrite_start_up_entry(visible, move |core, written| {
-            if !written {
-                core.act(|ctl| ctl.update_settings(|s| s.panel_start_visible = before));
+        {
+            let mut ctl = self.controller.borrow_mut();
+            if ctl.settings().panel_start_visible == before {
+                return;
             }
-        });
-    }
-
-    /// Keeps `action` for when the start-up write under way has ended, so that a choice, a reset
-    /// or an Undo made meanwhile is done rather than dropped.
-    fn after_start_up_write(&self, action: impl FnOnce(&Rc<Self>) + 'static) {
-        self.autostart_waiting
-            .borrow_mut()
-            .push_back(Box::new(action));
-    }
-
-    /// Does what waited, until one of them starts the next write.
-    fn run_waiting(self: &Rc<Self>) {
-        while !self.autostart_pending.get() {
-            let next = self.autostart_waiting.borrow_mut().pop_front();
-            let Some(next) = next else { break };
-            next(self);
+            ctl.start_up.entry_visible.get_or_insert(before);
         }
+        self.write_start_up();
     }
 
-    /// Writes the start-up entry again for `visible` when there is one, and tells `done` whether
-    /// the choice may stand (a refusal has its toast). Not called while another write runs.
-    fn rewrite_start_up_entry(
-        self: &Rc<Self>,
-        visible: bool,
-        done: impl FnOnce(&Rc<Self>, bool) + 'static,
-    ) {
-        self.refresh_autostart();
-        let rewrite = self.keeps_autostart() && self.autostart_status.get() == AutostartStatus::On;
-        if !rewrite {
-            done(self, true);
-            return;
-        }
-        self.autostart_pending.set(true);
+    /// Writes what the start-up entry still lacks. While a write runs this does nothing: it runs
+    /// again when that one ends.
+    fn write_start_up(self: &Rc<Self>) {
+        let (flip, visible, entry) = {
+            let mut ctl = self.controller.borrow_mut();
+            if ctl.start_up.writing {
+                return;
+            }
+            let visible = ctl.settings().panel_start_visible;
+            (
+                ctl.start_up.flip.take(),
+                visible,
+                ctl.start_up.entry_visible,
+            )
+        };
+        let on = if let Some(on) = flip {
+            on
+        } else {
+            // The entry is rewritten only when it is there: one deleted outside Snipdeck is not
+            // brought back.
+            let differs = entry.is_some_and(|e| e != visible);
+            if differs {
+                self.refresh_autostart();
+            }
+            let there = self.controller.borrow().start_up.status == Some(AutostartStatus::On);
+            if !(differs && there && self.keeps_autostart()) {
+                let mut ctl = self.controller.borrow_mut();
+                ctl.start_up.entry_visible = None;
+                ctl.start_up.reset = None;
+                return;
+            }
+            true
+        };
+        self.controller.borrow_mut().start_up.writing = true;
         let core = Rc::clone(self);
         self.host.set_autostart(
-            true,
+            on,
             !visible,
             Box::new(move |result| {
-                core.autostart_pending.set(false);
+                core.controller.borrow_mut().start_up.writing = false;
                 match result {
-                    Ok(()) => {
-                        done(&core, true);
-                        core.run_waiting();
-                    }
-                    Err(error) => {
-                        crate::trace!("autostart rewrite: {error}");
-                        done(&core, false);
-                        core.run_waiting();
-                        core.toast(ToastKind::Danger, error.toast());
-                        core.force_redraw();
-                    }
+                    Ok(()) => core.start_up_written(flip, visible),
+                    Err(error) => core.start_up_refused(flip, &error),
                 }
+                core.write_start_up();
             }),
         );
+    }
+
+    /// Windows took the write of `flip` (none: of the choice alone) with `visible`.
+    fn start_up_written(self: &Rc<Self>, flip: Option<bool>, visible: bool) {
+        {
+            let mut ctl = self.controller.borrow_mut();
+            ctl.start_up.entry_visible = Some(visible);
+            ctl.start_up.reset = None;
+        }
+        if let Some(on) = flip {
+            self.refresh_autostart();
+            let here = self.host.other_library().unwrap_or_default();
+            let mut ctl = self.controller.borrow_mut();
+            ctl.start_up.flip_was = ctl.start_up.flip.is_some().then_some((on, here));
+        }
+        self.force_redraw();
+    }
+
+    /// Windows refused it: the settings go back to what the entry has, unless a newer flip is
+    /// waiting to be written.
+    fn start_up_refused(self: &Rc<Self>, flip: Option<bool>, error: &AutostartError) {
+        crate::trace!("autostart write: {error}");
+        if flip.is_some() {
+            self.refresh_autostart();
+            let was = {
+                let mut ctl = self.controller.borrow_mut();
+                if ctl.start_up.flip.is_none() {
+                    ctl.start_up.flip_was.take()
+                } else {
+                    None
+                }
+            };
+            if let Some((on, here)) = was {
+                self.act(|ctl| {
+                    ctl.update_settings(|s| {
+                        s.autostart = on;
+                        s.autostart_here = here;
+                    });
+                });
+            }
+        } else {
+            let (reset, entry) = {
+                let mut ctl = self.controller.borrow_mut();
+                let reset = ctl.start_up.reset.take();
+                let untouched = reset.is_some_and(|after| *ctl.settings() == after);
+                (untouched, ctl.start_up.entry_visible.take())
+            };
+            // A refused reset changes nothing.
+            let undone = reset.then(|| self.act(Controller::undo_settings_reset));
+            if let Some((section, before)) = undone.flatten() {
+                self.apply_section_to_host(section, &before);
+            } else if let Some(entry) = entry {
+                self.act(|ctl| ctl.update_settings(|s| s.panel_start_visible = entry));
+            }
+        }
+        let toast = Toast {
+            kind: ToastKind::Danger,
+            message: error.toast(),
+        };
+        self.act(|ctl| ctl.show_toast_keeping_reset(toast));
+        self.force_redraw();
     }
 
     /// Whether "Start with Windows" is this copy's to rewrite.
@@ -2252,39 +2289,26 @@ where
         ) == Some(true)
     }
 
+    /// "Start with Windows": the wish is stored at once (a quit before Windows answers keeps it)
+    /// and written; the last flip is the one that stands.
     fn autostart_toggled(self: &Rc<Self>, on: bool) {
-        if self.autostart_pending.replace(true) {
-            self.force_redraw();
-            return;
+        let here = self.host.other_library().unwrap_or_default();
+        {
+            let mut ctl = self.controller.borrow_mut();
+            let was = (
+                ctl.settings().autostart,
+                ctl.settings().autostart_here.clone(),
+            );
+            ctl.start_up.flip_was.get_or_insert(was);
+            ctl.start_up.flip = Some(on);
         }
-        let hidden = !self.controller.borrow().settings().panel_start_visible;
-        let core = Rc::clone(self);
-        self.host.set_autostart(
-            on,
-            hidden,
-            Box::new(move |result| {
-                core.autostart_pending.set(false);
-                match result {
-                    Ok(()) => {
-                        core.refresh_autostart();
-                        let here = core.host.other_library().unwrap_or_default();
-                        core.act(|ctl| {
-                            ctl.update_settings(|s| {
-                                s.autostart = on;
-                                s.autostart_here = here;
-                            });
-                        });
-                    }
-                    Err(error) => {
-                        crate::trace!("autostart {on}: {error}");
-                        core.refresh_autostart();
-                        core.toast(ToastKind::Danger, error.toast());
-                        core.force_redraw();
-                    }
-                }
-                core.run_waiting();
-            }),
-        );
+        self.act(|ctl| {
+            ctl.update_settings(|s| {
+                s.autostart = on;
+                s.autostart_here = here;
+            });
+        });
+        self.write_start_up();
     }
 
     /// The Explorer right-click switch. The setting is kept only when the registry took the change;
@@ -2774,9 +2798,6 @@ where
                     }
                 }),
                 save_timer: Rc::default(),
-                autostart_status: Cell::new(AutostartStatus::On),
-                autostart_pending: Cell::new(false),
-                autostart_waiting: RefCell::default(),
             }
         });
         register_redraw(&core.redraw);
@@ -3564,9 +3585,6 @@ impl std::fmt::Debug for SettingsUi {
         f.debug_struct("SettingsUi").finish_non_exhaustive()
     }
 }
-
-/// Something asked of the page that waits for a start-up write to end.
-type StartUpAction<C, K, T> = Box<dyn FnOnce(&Rc<SettingsCore<C, K, T>>)>;
 
 /// `name` with the characters that reorder text replaced, so that a file or computer name cannot
 /// read as another one.

@@ -2360,3 +2360,38 @@ fn a_set_aside_library_leaves_a_notice_until_it_is_dismissed() {
         assert_eq!(r.ui.get_set_aside_text(), "");
     });
 }
+
+/// "Open folder" on the notice is reached with Tab and pressed with Space.
+#[test]
+fn the_set_aside_notice_works_from_the_keyboard() {
+    use slint::platform::WindowEvent;
+    on_ui_thread(|| {
+        let tap = |r: &Rig, text: slint::SharedString| {
+            let w = r.ui.window();
+            w.dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
+            w.dispatch_event(WindowEvent::KeyReleased { text });
+            slint::platform::update_timers_and_animations();
+        };
+        let reached = (1..30).any(|tabs| {
+            let r = rig();
+            r.ctl.borrow_mut().keep_set_aside_notice(
+                &snipdeck_app::toast::ToastMessage::LibrarySetAside {
+                    folder: "snipdeck.damaged-1".into(),
+                    has_backup: true,
+                },
+            );
+            r.binding.redraw();
+            slint::platform::update_timers_and_animations();
+            for _ in 0..tabs {
+                tap(&r, slint::platform::Key::Tab.into());
+            }
+            r.ctl.borrow_mut().take_pending();
+            tap(&r, " ".into());
+            r.ctl
+                .borrow_mut()
+                .take_pending()
+                .contains(&snipdeck_app::controller::Effect::OpenDataFolder)
+        });
+        assert!(reached, "Open folder is not reached by Tab");
+    });
+}

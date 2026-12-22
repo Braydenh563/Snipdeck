@@ -499,6 +499,10 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
             snipdeck_app::paths::documents_folder().as_deref(),
         ));
         controller.prune_recent();
+        // Before the notices: what they put in the settings is written.
+        if let Some(saver) = saver {
+            controller.set_settings_saver(saver);
+        }
         // The notices from opening the library, one after the other.
         for toast in settings_toast {
             controller.keep_set_aside_notice(&toast.message);
@@ -509,9 +513,6 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
                 kind: snipdeck_app::toast::ToastKind::Danger,
                 message: snipdeck_app::toast::ToastMessage::ClipboardWatchFailed,
             });
-        }
-        if let Some(saver) = saver {
-            controller.set_settings_saver(saver);
         }
         // The item editor: drafts live in the data folder (the demo has none), the library key
         // is wrapped by DPAPI, Browse opens the Windows file dialog, and the crash toast's
@@ -1151,6 +1152,7 @@ fn effect_handler(
                 && let Err(e) = SystemHelpHost.open_folder(folder)
             {
                 snipdeck_app::warn!("cannot open the data folder: {e}");
+                window_failed(snipdeck_app::toast::ToastMessage::FolderNotOpened);
             }
         }
         // The optional support page, in the browser: the same opener as Help's links.
@@ -1539,16 +1541,32 @@ fn reopen_or_quit(
                 snipdeck_app::paths::open_library_folder_aside(folder, backups, Timestamp::now())
             })
         },
-        || {
-            open_failure::catching(|| {
-                snipdeck_app::paths::open_library_folder(folder, backups, Timestamp::now())
-            })
-        },
+        || open_showing_update(folder, backups, settings),
     )
     .map_err(|gave_up| {
         FAILURE_SHOWN.store(gave_up.shown, std::sync::atomic::Ordering::Relaxed);
         gave_up.message
     })
+}
+
+/// Opens the library. The update that rebuilds the search index takes a moment: say so while it
+/// runs.
+fn open_showing_update(
+    folder: &std::path::Path,
+    backups: &std::path::Path,
+    settings: &Settings,
+) -> Result<(Store, Option<Toast>), snipdeck_store::Error> {
+    let open = || {
+        snipdeck_app::open_failure::catching(|| {
+            snipdeck_app::paths::open_library_folder(folder, backups, Timestamp::now())
+        })
+    };
+    if snipdeck_store::needs_search_rebuild(folder) {
+        let look = platform::system_look().read();
+        snipdeck_app::updating::show_while(settings.theme, &look, &settings.language, open)
+    } else {
+        open()
+    }
 }
 
 /// The library and the settings.
@@ -1613,18 +1631,7 @@ fn open_library(args: &Args) -> Result<Library, String> {
     // The text size, before the start-up windows draw: the setting over Windows' own.
     snipdeck_app::text_scale::configure(settings.text_size);
     snipdeck_app::text_scale::set_system(platform::system_look().text_scale());
-    let open = || {
-        snipdeck_app::open_failure::catching(|| {
-            snipdeck_app::paths::open_library_folder(&folder, &backups, Timestamp::now())
-        })
-    };
-    // The update that rebuilds the search index takes a moment: say so while it runs.
-    let opened = if snipdeck_store::needs_search_rebuild(&folder) {
-        let look = platform::system_look().read();
-        snipdeck_app::updating::show_while(settings.theme, &look, &settings.language, open)
-    } else {
-        open()
-    };
+    let opened = open_showing_update(&folder, &backups, &settings);
     let (store, set_aside_toast) = match opened {
         Ok(opened) => opened,
         // Anything else (a failed update, a full disk, a folder in use): say which, in a
