@@ -750,20 +750,21 @@ pub(crate) fn seat_item(cx: &mut Ctx<'_>, id: ItemId, seat: Seat) -> Result<()> 
     // another place. While the row above it is still in this list, go right after that row
     // (placing "at" its rank puts the item just after the holder).
     let mut want = seat.rank;
-    if let Some(prev) = seat.prev.filter(|p| *p != id) {
-        let now: Option<i64> = conn
+    let above: Option<i64> = match seat.prev.filter(|p| *p != id) {
+        Some(prev) => conn
             .query_row(
                 "SELECT rank FROM items WHERE id = ?1 AND list_id = ?2",
                 params![id_bytes(prev), list_bytes],
                 |r| r.get(0),
             )
-            .optional()?;
-        want = now.unwrap_or(want);
-    }
-    // At the top there was no row above: it goes right above the row that was below it, while
-    // that one is still in this list.
+            .optional()?,
+        None => None,
+    };
+    want = above.unwrap_or(want);
+    // No row above (it was the first, or that row is gone since): right above the row that was
+    // below it, while that one is still in this list.
     let mut top = false;
-    if let (None, Some(next)) = (seat.prev, seat.next.filter(|n| *n != id)) {
+    if let (None, Some(next)) = (above, seat.next.filter(|n| *n != id)) {
         let below: Option<(i64, Option<i64>)> = conn
             .query_row(
                 "SELECT rank, (SELECT MAX(a.rank) FROM items a
@@ -814,6 +815,53 @@ pub(crate) fn record_use(cx: &mut Ctx<'_>, id: ItemId, at: Timestamp) -> Result<
          WHERE id = ?1",
         params![id_bytes(id), at],
     )?;
+    Ok(())
+}
+
+/// Gives `rows` (top to bottom) their places in `list` and new ranks there, as one block: the places
+/// are worked out in the list without them, so none is measured from a row that is still away.
+pub(crate) fn seat_rows(conn: &Connection, list: [u8; 16], rows: &[(ItemId, Seat)]) -> Result<()> {
+    let moved: std::collections::HashSet<[u8; 16]> =
+        rows.iter().map(|(id, _)| id_bytes(*id)).collect();
+    // Each row with its rank, or the rank it would like when it is one of `rows`.
+    let mut order: Vec<([u8; 16], i64)> = conn
+        .prepare_cached("SELECT id, rank FROM items WHERE list_id = ?1 ORDER BY rank")?
+        .query_map([list], |r| Ok((r.get(0)?, r.get(1)?)))?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    order.retain(|(id, _)| !moved.contains(id));
+    let mut last: Option<[u8; 16]> = None;
+    for (n, (id, seat)) in rows.iter().enumerate() {
+        let find = |row: ItemId| order.iter().position(|(o, _)| *o == id_bytes(row));
+        let at = seat
+            .prev
+            .and_then(find)
+            .map(|p| p + 1)
+            .or_else(|| seat.next.and_then(find))
+            // Its neighbours are gone, or rows of this block: below the one before it.
+            .or_else(|| {
+                let last = last?;
+                order.iter().position(|(o, _)| *o == last).map(|p| p + 1)
+            })
+            // The first of the block: above the first row that was below the block.
+            .or_else(|| rows[n..].iter().find_map(|(_, s)| s.next.and_then(find)))
+            .unwrap_or_else(|| order.partition_point(|(_, rank)| *rank < seat.rank));
+        order.insert(at, (id_bytes(*id), seat.rank));
+        last = Some(id_bytes(*id));
+    }
+    let ranks = rank::fit(&order, |id| moved.contains(id));
+    let changed = |id: &[u8; 16]| ranks.is_none() || moved.contains(id);
+    // Two passes, because the ranks of a list are unique: out of the way first.
+    for (id, _) in order.iter().filter(|(id, _)| changed(id)) {
+        rank::park(conn, *id)?;
+    }
+    let mut set = conn.prepare_cached("UPDATE items SET list_id = ?2, rank = ?3 WHERE id = ?1")?;
+    for (n, (id, _)) in order.iter().enumerate().filter(|(_, (id, _))| changed(id)) {
+        let rank = match &ranks {
+            Some(ranks) => ranks[n],
+            None => rank::numbered(n),
+        };
+        set.execute(params![id, list, rank])?;
+    }
     Ok(())
 }
 

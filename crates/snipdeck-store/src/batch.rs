@@ -566,6 +566,19 @@ macro_rules! repo_impls {
                 self.writer(|cx| groups::reparent_group(cx, id, parent, at))
             }
 
+            fn seat_run(
+                &mut self,
+                groups: &[Group],
+                nest: Option<(GroupId, Option<GroupId>)>,
+                rows: &[(ItemId, Seat)],
+            ) -> Result<()> {
+                self.writer(|cx| groups::seat_run(cx, groups, nest, rows))
+            }
+
+            fn trashed_members(&self, id: GroupId) -> Result<Vec<ItemId>> {
+                groups::trashed_members(self.reader().conn, id)
+            }
+
             fn update_group(&mut self, group: &Group) -> Result<()> {
                 self.writer(|cx| groups::update_group(cx, group))
             }

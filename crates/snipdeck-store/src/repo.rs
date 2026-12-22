@@ -100,6 +100,20 @@ pub trait GroupRepo {
         at: Placement<ItemId>,
     ) -> Result<()>;
 
+    /// Puts the rows of a run back exactly, as one block, for undo: each in its seat (all of one
+    /// list, top to bottom), as [`ItemRepo::seat_item`] does for one, but the rows still away from
+    /// their seats do not count as neighbours. First makes the ones of `groups` that are gone
+    /// again (outermost first), and nests the group `nest` names in the parent given.
+    fn seat_run(
+        &mut self,
+        groups: &[Group],
+        nest: Option<(GroupId, Option<GroupId>)>,
+        rows: &[(ItemId, Seat)],
+    ) -> Result<()>;
+
+    /// The group's own members in the Trash, top to bottom.
+    fn trashed_members(&self, id: GroupId) -> Result<Vec<ItemId>>;
+
     /// Overwrites the group's name, collapsed flag and colour (not its place in the nesting).
     fn update_group(&mut self, group: &Group) -> Result<()>;
 
@@ -149,8 +163,8 @@ pub trait TriggerRepo {
 /// The rank is absolute, and a renumber of the list (a long run of inserts into one gap)
 /// changes every rank, so a stored rank can later name another place. The seat therefore also
 /// names the row just above (`prev`): [`ItemRepo::seat_item`] goes right after it while it is
-/// still in the list. The first row has none, so it goes right above the one that was below it
-/// (`next`). The stored rank decides only when there is no such row.
+/// still in the list. The first row has none, and that row may be gone since: then it goes right
+/// above the one that was below it (`next`). The stored rank decides only without either.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Seat {
     /// Its list.

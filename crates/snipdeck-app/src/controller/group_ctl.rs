@@ -658,21 +658,28 @@ where
         };
         // The groups nested in it go up to its parent, as do its own members.
         let children = self.group_children(s, run.group.id);
-        let gone = self
-            .store
-            .atomically(|b| b.delete_group(run.group.id, GroupDelete::Keep));
-        if gone.is_err() {
+        let gone = self.store.atomically(|b| {
+            let trashed = b.trashed_members(run.group.id)?;
+            b.delete_group(run.group.id, GroupDelete::Keep)?;
+            Ok(trashed)
+        });
+        let Ok(trashed) = gone else {
             self.show_toast(failed());
             return;
+        };
+        let mut changes = Vec::new();
+        if !trashed.is_empty() {
+            changes.push(Change::Rejoin {
+                group: run.group.id,
+                items: trashed,
+            });
         }
-        self.record_step(
-            Action::Group,
-            vec![Change::Ungroup {
-                group: run.group,
-                members: run.items,
-                children,
-            }],
-        );
+        changes.push(Change::Ungroup {
+            group: run.group,
+            members: run.items,
+            children,
+        });
+        self.record_step(Action::Group, changes);
         self.group_refresh(s);
     }
 
@@ -774,22 +781,25 @@ where
                 .unwrap_or(back),
             _ => back,
         };
-        let change = Change::Reparent {
-            group: id,
-            list: run.group.list_id,
-            from: (run.group.parent, back),
-            to: (parent, to),
-        };
+        let list = run.group.list_id;
+        let from = run.group.parent.and_then(|p| Membership::of(&runs, p));
         let nested = self.store.atomically(|b| {
-            super::history_ctl::run_recorded(b, &run.run, change, |b| {
-                b.reparent_group(id, parent, to)
-            })
+            super::history_ctl::run_recorded(b, &run.run, |b| b.reparent_group(id, parent, to))
         });
-        let Ok(changes) = nested else {
+        let Ok(rows) = nested else {
             self.show_toast(failed());
             return;
         };
-        self.record_step(Action::Group, changes);
+        self.record_step(
+            Action::Group,
+            vec![Change::Reparent {
+                group: id,
+                list,
+                from,
+                to: parent.and_then(|p| Membership::of(&runs, p)),
+                rows,
+            }],
+        );
         if !self.group_refresh(s) {
             return;
         }
@@ -939,24 +949,16 @@ where
                     };
                     to
                 };
-                let Some(back) = place_before(&order, run.run[0], &run.run) else {
-                    return true;
-                };
-                let group = run.group.id;
-                let change = Change::MoveRun {
-                    group,
-                    list: run.group.list_id,
-                    from: back,
-                    to,
-                };
+                let (group, list) = (run.group.id, run.group.list_id);
                 self.store
                     .atomically(|b| {
-                        super::history_ctl::run_recorded(b, &run.run, change, |b| {
-                            b.move_run(group, to)
-                        })
+                        super::history_ctl::run_recorded(b, &run.run, |b| b.move_run(group, to))
                     })
-                    .map(|changes| {
-                        self.record_step(Action::Reorder, changes);
+                    .map(|rows| {
+                        self.record_step(
+                            Action::Reorder,
+                            vec![Change::MoveRun { group, list, rows }],
+                        );
                     })
             }
             (None, Some(t)) => match a {

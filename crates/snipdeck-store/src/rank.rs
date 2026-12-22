@@ -214,6 +214,57 @@ pub(crate) fn place_at(
     rank.ok_or_else(|| Error::Corrupt(format!("no room for a {} after renumbering", scope.entity)))
 }
 
+/// Ranks for the rows of `order` (top to bottom, each with the rank it has or, for one that is
+/// `free`, would like), in which only the free ones change: the wanted rank where it fits between
+/// the neighbours, else one in the gap. `None` when a gap has no integer left (number them all).
+pub(crate) fn fit(order: &[([u8; 16], i64)], free: impl Fn(&[u8; 16]) -> bool) -> Option<Vec<i64>> {
+    let mut out: Vec<i64> = Vec::with_capacity(order.len());
+    for (n, (id, want)) in order.iter().enumerate() {
+        if !free(id) {
+            out.push(*want);
+            continue;
+        }
+        let run = order[n..].iter().take_while(|(id, _)| free(id)).count();
+        let left = i64::try_from(run).ok()?;
+        let below = out.last().copied();
+        let above = order.get(n + run).map(|(_, rank)| *rank);
+        let fits = below.is_none_or(|b| b < *want) && above.is_none_or(|a| *want <= a - left);
+        let rank = match (below, above) {
+            _ if fits => *want,
+            (None, None) => STEP,
+            (None, Some(above)) => above.checked_sub(STEP.checked_mul(left)?)?,
+            (Some(below), None) => below.checked_add(STEP)?,
+            (Some(below), Some(above)) => {
+                let step = (above - below) / (left + 1);
+                if step == 0 {
+                    return None;
+                }
+                below + step
+            }
+        };
+        if !(-LIMIT..=LIMIT).contains(&rank) {
+            return None;
+        }
+        out.push(rank);
+    }
+    Some(out)
+}
+
+/// The rank of row `n` (from 0) when a whole list is numbered again.
+pub(crate) fn numbered(n: usize) -> i64 {
+    i64::try_from(n)
+        .unwrap_or(LIMIT / STEP - 1)
+        .saturating_add(1)
+        * STEP
+}
+
+/// Takes the item out of the way (see [`PARK`]) until it gets its new rank.
+pub(crate) fn park(conn: &Connection, item: [u8; 16]) -> Result<()> {
+    conn.prepare_cached("UPDATE items SET rank = ?2 - rank WHERE id = ?1")?
+        .execute(rusqlite::params![item, PARK])?;
+    Ok(())
+}
+
 /// Renumbers every child of `parent` to `STEP`, `2 * STEP`, ... in the current order.
 fn renumber(conn: &Connection, scope: Scope, parent: Option<[u8; 16]>) -> Result<()> {
     let (table, filter) = (scope.table, scope.filter());

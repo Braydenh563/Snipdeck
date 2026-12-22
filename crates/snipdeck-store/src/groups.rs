@@ -33,7 +33,7 @@ use crate::codec::{
     stored_name,
 };
 use crate::rank::{self, ITEMS};
-use crate::{Error, Result};
+use crate::{Error, Result, Seat};
 
 /// What deleting a group does to its items.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -402,22 +402,91 @@ pub(crate) fn create_group(cx: &mut Ctx<'_>, group: &Group, members: &[ItemId]) 
         .filter(|(id, _)| ordered.contains(id))
         .filter_map(|(_, g)| *g)
         .collect();
+    insert_group(conn, group, parent)?;
+    gather(conn, list, id_bytes(group.id), &ordered)?;
+    touched.push(id_bytes(group.id));
+    require_runs(conn, list, &touched)?;
+    prune(conn)
+}
+
+fn insert_group(conn: &Connection, group: &Group, parent: Option<Raw>) -> Result<()> {
     conn.execute(
         "INSERT INTO item_groups (id, list_id, name, collapsed, colour, parent)
          VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
         params![
             id_bytes(group.id),
-            list,
+            id_bytes(group.list_id),
             group.name.as_str(),
             group.collapsed,
             group.colour.map(ListAccent::key),
             parent
         ],
     )?;
-    gather(conn, list, id_bytes(group.id), &ordered)?;
-    touched.push(id_bytes(group.id));
-    require_runs(conn, list, &touched)?;
+    Ok(())
+}
+
+/// [`GroupRepo::seat_run`](crate::GroupRepo::seat_run).
+pub(crate) fn seat_run(
+    cx: &mut Ctx<'_>,
+    groups: &[Group],
+    nest: Option<(GroupId, Option<GroupId>)>,
+    rows: &[(ItemId, Seat)],
+) -> Result<()> {
+    let conn = cx.conn;
+    let Some(list) = rows.first().map(|(_, seat)| seat.list) else {
+        return Ok(());
+    };
+    require_list(conn, list)?;
+    let list = id_bytes(list);
+    for (id, seat) in rows {
+        require_item(conn, *id)?;
+        if id_bytes(seat.list) != list {
+            return Err(Error::Invalid("the rows go to two lists".to_owned()));
+        }
+    }
+    let known = |id: GroupId| group_list(conn, id).is_ok_and(|l| l == list);
+    for group in groups {
+        if !known(group.id) {
+            // One that was nested in a group that cannot be made again goes to the top level.
+            insert_group(
+                conn,
+                group,
+                group.parent.filter(|p| known(*p)).map(id_bytes),
+            )?;
+        }
+    }
+    if let Some((id, parent)) = nest {
+        if let Some(parent) = parent {
+            if !known(parent) {
+                return Err(Error::GroupParent);
+            }
+            let layout = Layout::load(conn, list)?;
+            let height = layout.height(id_bytes(id));
+            require_parent_room(&layout, Some(id_bytes(id)), id_bytes(parent), height)?;
+        }
+        conn.execute(
+            "UPDATE item_groups SET parent = ?2 WHERE id = ?1",
+            params![id_bytes(id), parent.map(id_bytes)],
+        )?;
+    }
+    crate::items::seat_rows(conn, list, rows)?;
+    for (id, seat) in rows {
+        let group = seat.group.filter(|g| known(*g)).map(id_bytes);
+        conn.execute(
+            "UPDATE items SET group_id = ?2 WHERE id = ?1",
+            params![id_bytes(*id), group],
+        )?;
+    }
     prune(conn)
+}
+
+/// [`GroupRepo::trashed_members`](crate::GroupRepo::trashed_members).
+pub(crate) fn trashed_members(conn: &Connection, id: GroupId) -> Result<Vec<ItemId>> {
+    let mut stmt = conn.prepare_cached(
+        "SELECT id FROM items WHERE group_id = ?1 AND deleted_at IS NOT NULL ORDER BY rank",
+    )?;
+    let ids = stmt.query_map([id_bytes(id)], |r| r.get::<_, Vec<u8>>(0))?;
+    ids.map(|id| id_from(&id?)).collect()
 }
 
 /// Makes `ordered` (in list order) members of `group` and stacks them below the first. A row that
@@ -483,18 +552,7 @@ pub(crate) fn restore_group(
     for member in members {
         require_item(conn, *member)?;
     }
-    conn.execute(
-        "INSERT INTO item_groups (id, list_id, name, collapsed, colour, parent)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
-        params![
-            id_bytes(group.id),
-            list,
-            group.name.as_str(),
-            group.collapsed,
-            group.colour.map(ListAccent::key),
-            parent
-        ],
-    )?;
+    insert_group(conn, group, parent)?;
     for member in members {
         conn.execute(
             "UPDATE items SET group_id = ?2 WHERE id = ?1",

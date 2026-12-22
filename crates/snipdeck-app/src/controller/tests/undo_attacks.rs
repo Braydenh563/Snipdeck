@@ -757,6 +757,7 @@ fn random_steps_undo_and_redo_exactly() {
             Err(_) => bad.push(format!("seed {seed}: panicked")),
         }
     }
+    assert!(n > 0, "no step was compared");
     bad.sort_by_key(String::len);
     assert!(
         bad.is_empty(),

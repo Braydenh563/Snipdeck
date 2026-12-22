@@ -5,14 +5,15 @@
 use snipdeck_core::{BoardId, Group, Item, ItemId, List, ListId, Placement, Tag, Timestamp};
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
 use snipdeck_store::{
-    Batch, BoardRepo, GroupDelete, GroupEnd, GroupRepo, ItemRepo, ListRepo, TagRepo, TrashRepo,
-    Trashable, TriggerRepo,
+    Batch, BoardRepo, GroupDelete, GroupEnd, GroupRepo, ItemRepo, ListRepo, Seat, TagRepo,
+    TrashRepo, Trashable, TriggerRepo,
 };
 
 use super::{Controller, Library, Toast, ToastKind, ToastMessage, failed};
 use crate::{
     history::{
-        Action, Change, Made, MadeItem, MadeList, Membership, Record, Snap, Spot, Step, contents,
+        Action, Change, Made, MadeItem, MadeList, Membership, Record, RowMove, Snap, Spot, Step,
+        contents,
     },
     host::ClipboardText,
 };
@@ -102,10 +103,8 @@ pub(super) fn move_recorded<R: ItemRepo + GroupRepo>(
     Ok(())
 }
 
-/// Moves the rows `run` of a group with `go`, and returns `change` (that move) with the exact seat
-/// of each row before and after, so Undo puts them back at their ranks: `change` alone knows only
-/// the live row above, not a trashed one between. The first row comes last: Undo runs the changes
-/// backwards, and each row's seat is the one below the row before it.
+/// Moves the rows `run` of a group with `go`, and returns each with its exact seat before and
+/// after.
 ///
 /// # Errors
 ///
@@ -113,9 +112,8 @@ pub(super) fn move_recorded<R: ItemRepo + GroupRepo>(
 pub(super) fn run_recorded<R: ItemRepo>(
     repo: &mut R,
     run: &[ItemId],
-    change: Change,
     go: impl FnOnce(&mut R) -> snipdeck_store::Result<()>,
-) -> snipdeck_store::Result<Vec<Change>> {
+) -> snipdeck_store::Result<Vec<RowMove>> {
     let seats = |repo: &R| {
         run.iter()
             .map(|id| repo.seat(*id))
@@ -124,9 +122,9 @@ pub(super) fn run_recorded<R: ItemRepo>(
     let before = seats(repo)?;
     go(repo)?;
     let after = seats(repo)?;
-    let rows = run.iter().zip(before.into_iter().zip(after)).rev();
-    Ok(std::iter::once(change)
-        .chain(rows.map(|(id, (from, to))| Change::Place { id: *id, from, to }))
+    let rows = run.iter().zip(before.into_iter().zip(after));
+    Ok(rows
+        .map(|(id, (from, to))| RowMove { id: *id, from, to })
         .collect())
 }
 
@@ -412,6 +410,8 @@ fn apply(
         } => {
             // A plain top-level group is made as in the first place (its members gather); one
             // with a parent or children is made again exactly where it was, without moving a row.
+            // A row restored between the members since belongs to it, as it does on a restore.
+            let members = &with_rows_between(b, group, members)?;
             if group.parent.is_none() && children.is_empty() {
                 b.create_group(group, members)?;
             } else {
@@ -427,9 +427,24 @@ fn apply(
             }
         }
         Change::Ungroup { group, .. } => b.delete_group(group.id, GroupDelete::Keep)?,
-        Change::Reparent { group, to, .. } => b.reparent_group(*group, to.0, to.1)?,
+        Change::Reparent {
+            group, to, rows, ..
+        } => {
+            let parent = to.as_ref().map(|m| m.group.id);
+            let missing = to
+                .as_ref()
+                .map(Membership::outermost_first)
+                .unwrap_or_default();
+            b.seat_run(&missing, Some((*group, parent)), &seats_of(rows))?;
+        }
+        Change::Rejoin { group, items } => {
+            let trashed = b.trashed_items()?;
+            for item in items.iter().filter(|i| trashed.contains(i)) {
+                b.set_item_group(*item, Some(*group))?;
+            }
+        }
         Change::Rename { after, .. } => b.update_group(after)?,
-        Change::MoveRun { group, to, .. } => b.move_run(*group, *to)?,
+        Change::MoveRun { rows, .. } => b.seat_run(&[], None, &seats_of(rows))?,
         Change::Join { item, group, .. } => b.join_group(*item, *group, GroupEnd::First)?,
         Change::Leave {
             item,
@@ -462,6 +477,43 @@ fn apply(
         Change::Barrier(_) => {}
     }
     Ok(())
+}
+
+/// The rows with the seats they go to.
+fn seats_of(rows: &[RowMove]) -> Vec<(ItemId, Seat)> {
+    rows.iter().map(|r| (r.id, r.to)).collect()
+}
+
+/// `members` and the live rows between them that are in no other group (only in the one `group` is
+/// nested in, if any), top to bottom.
+fn with_rows_between<B: ItemRepo + GroupRepo>(
+    b: &B,
+    group: &Group,
+    members: &[ItemId],
+) -> snipdeck_store::Result<Vec<ItemId>> {
+    let items = b.items(group.list_id)?;
+    let first = items.iter().position(|i| members.contains(&i.id));
+    let last = items.iter().rposition(|i| members.contains(&i.id));
+    let (Some(first), Some(last)) = (first, last) else {
+        return Ok(members.to_vec());
+    };
+    let runs = b.groups_of(group.list_id)?;
+    let free = |id: ItemId| {
+        let own = runs.iter().find(|r| r.items.contains(&id));
+        own.map(|r| r.group.id) == group.parent
+    };
+    let mut all: Vec<ItemId> = items[first..=last]
+        .iter()
+        .map(|i| i.id)
+        .filter(|id| members.contains(id) || free(*id))
+        .collect();
+    // One that is not live in the list any more fails the step, as before.
+    all.extend(
+        members
+            .iter()
+            .filter(|m| !items.iter().any(|i| i.id == **m)),
+    );
+    Ok(all)
 }
 
 /// Puts the item of an edit back as `after` has it (see [`apply`] for `plain`).
@@ -591,7 +643,7 @@ fn permanent(error: &snipdeck_store::Error) -> bool {
 
 /// Puts `item` in exactly `member.group` (made again, with the item alone, if it was emptied and
 /// pruned since, and the groups it was nested in with it) or in none, leaving its position alone.
-fn regroup<B: GroupRepo>(
+fn regroup<B: ItemRepo + GroupRepo>(
     b: &mut B,
     item: ItemId,
     member: Option<&Membership>,
@@ -602,25 +654,12 @@ fn regroup<B: GroupRepo>(
     if b.set_item_group(item, Some(member.group.id)).is_ok() {
         return Ok(());
     }
-    // The group is gone: make it again, outermost missing group first, each one around the item
-    // alone (a group it was nested in that is gone too is made again as well).
-    let list = member.group.list_id;
-    let live = |b: &B, id| {
-        b.groups_of(list)
-            .is_ok_and(|runs| runs.iter().any(|r| r.group.id == id))
+    // The group is gone: it is made again, with the ones it was nested in that are gone too.
+    let seat = Seat {
+        group: Some(member.group.id),
+        ..b.seat(item)?
     };
-    let chain: Vec<&Group> = std::iter::once(&member.group).chain(&member.up).collect();
-    for group in chain.into_iter().rev() {
-        if live(b, group.id) {
-            continue;
-        }
-        let mut group = group.clone();
-        // One that was nested in a group that cannot be made again goes to the top level.
-        group.parent = group.parent.filter(|p| live(b, *p));
-        b.set_item_group(item, group.parent)?;
-        b.create_group(&group, &[item])?;
-    }
-    Ok(())
+    b.seat_run(&member.outermost_first(), None, &[(item, seat)])
 }
 
 impl<S, C, K, T> Controller<S, C, K, T>
