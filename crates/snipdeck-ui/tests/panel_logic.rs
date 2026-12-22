@@ -3348,6 +3348,39 @@ ui_tests! {
         );
     }
 
+    // A menu taller than the Panel scrolls with the highlight, from the row it opens on to both ends.
+    fn the_highlight_of_a_tall_all_lists_menu_stays_in_view() {
+        let (ui, _log) = start();
+        let tab = ui.get_tabs().row_data(0).expect("a tab");
+        let names: Vec<String> = (0..30).map(|i| format!("A long list name {i:02}")).collect();
+        ui.set_tabs(ModelRc::new(VecModel::from(
+            names
+                .iter()
+                .map(|name| snipdeck_ui::TabItem { text: name.as_str().into(), ..tab.clone() })
+                .collect::<Vec<_>>(),
+        )));
+        ui.set_current_tab(25);
+        settle();
+        let bottom = ui.window().size().to_logical(ui.window().scale_factor()).height;
+        let inside = |name: &str| {
+            let row = find(&ui, name, AccessibleRole::ListItem);
+            let (y, h) = (row.absolute_position().y, row.size().height);
+            assert!(y >= 0.0 && y + h <= bottom, "{name} is at {y} to {}, the Panel ends at {bottom}", y + h);
+            y
+        };
+        find(&ui, "All lists", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        inside(&names[25]);
+        press(ui.window(), &key(Key::End));
+        settle();
+        inside("New list");
+        press(ui.window(), &key(Key::Home));
+        settle();
+        let top = inside(&names[0]);
+        let button = find(&ui, "All lists", AccessibleRole::Button);
+        assert!(top >= button.absolute_position().y, "the first row is not above the menu");
+    }
+
     // Blind 4, H3: a list picked from "All lists" brings its own tab into view, clear of the scroll buttons.
     fn a_list_picked_from_all_lists_has_its_tab_fully_inside_the_strip() {
         let (ui, log) = start();

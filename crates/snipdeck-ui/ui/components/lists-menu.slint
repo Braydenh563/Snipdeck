@@ -102,6 +102,17 @@ export component ListsMenu inherits Rectangle {
             root.current = target;
         }
     }
+    // Keyboard moves keep the highlighted row inside a scrolled menu.
+    function reveal(y: length, h: length) {
+        if (root.current == root.find(-1, 1)) {
+            // The first row, with the group name above it.
+            flick.content-y = 0px;
+        } else if (y + flick.content-y < 0px) {
+            flick.content-y = -y;
+        } else if (y + h + flick.content-y > flick.height) {
+            flick.content-y = flick.height - y - h;
+        }
+    }
     function activate(i: int) {
         if (!root.selectable(i)) {
             return;
@@ -165,7 +176,7 @@ export component ListsMenu inherits Rectangle {
         }
     }
 
-    Flickable {
+    flick := Flickable {
         content-height: lay.preferred-height;
         interactive: false;
         lay := VerticalLayout {
@@ -178,6 +189,7 @@ export component ListsMenu inherits Rectangle {
                 index: 0;
                 count: root.spoken-total;
                 pointer-entered => { root.current = 0; }
+                changed current => { if (self.current) { root.reveal(self.y, self.height); } }
                 activated => { root.activate(0); }
             }
             if root.symbols-available: MenuItem {
@@ -187,6 +199,7 @@ export component ListsMenu inherits Rectangle {
                 index: root.rs;
                 count: root.spoken-total;
                 pointer-entered => { root.current = root.rs; }
+                changed current => { if (self.current) { root.reveal(self.y, self.height); } }
                 activated => { root.activate(root.rs); }
             }
             if root.colours-available: MenuItem {
@@ -196,6 +209,7 @@ export component ListsMenu inherits Rectangle {
                 index: root.ss;
                 count: root.spoken-total;
                 pointer-entered => { root.current = root.ss; }
+                changed current => { if (self.current) { root.reveal(self.y, self.height); } }
                 activated => { root.activate(root.ss); }
             }
             if root.r > 0: Rectangle {
@@ -242,6 +256,7 @@ export component ListsMenu inherits Rectangle {
                     index: root.r + i - root.separators-before(i);
                     count: root.spoken-total;
                     pointer-entered => { root.current = root.r + i; }
+                    changed current => { if (self.current) { root.reveal(parent.y, self.height); } }
                     activated => { root.activate(root.r + i); }
                 }
                 // The board on show is ticked, like the current list.
@@ -287,6 +302,7 @@ export component ListsMenu inherits Rectangle {
                     index: root.r + root.b + i - root.separators-before(root.b);
                     count: root.spoken-total;
                     pointer-entered => { root.current = root.r + root.b + i; }
+                    changed current => { if (self.current) { root.reveal(parent.y, self.height); } }
                     activated => { root.activate(root.r + root.b + i); }
                 }
                 // The list's colour mark in the icon column (colour is on the mark only, never behind text).
@@ -320,6 +336,7 @@ export component ListsMenu inherits Rectangle {
                 index: root.spoken-total - 1;
                 count: root.spoken-total;
                 pointer-entered => { root.current = root.total - 1; }
+                changed current => { if (self.current) { root.reveal(self.y, self.height); } }
                 activated => { root.activate(root.total - 1); }
             }
         }
