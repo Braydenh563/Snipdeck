@@ -23,7 +23,7 @@ use std::collections::VecDeque;
 use snipdeck_core::{
     Board, BoardId, Group, GroupId, Item, ItemId, List, ListId, Placement, Tag, TagId, Trigger,
 };
-use snipdeck_store::{Seat, Trashable};
+use snipdeck_store::{RunPlace, Seat, Trashable};
 
 /// How many steps are kept; the oldest goes first.
 pub const HISTORY_LIMIT: usize = 100;
@@ -171,28 +171,6 @@ impl Membership {
             .rev()
             .cloned()
             .collect()
-    }
-}
-
-/// One row of a group that moved: its exact seats, so Undo and Redo put it back where it was, on the
-/// right side of a trashed neighbour too.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct RowMove {
-    /// The item.
-    pub id: ItemId,
-    /// Where undo puts it.
-    pub from: Seat,
-    /// Where redo puts it.
-    pub to: Seat,
-}
-
-impl RowMove {
-    fn inverse(&self) -> Self {
-        Self {
-            id: self.id,
-            from: self.to,
-            to: self.from,
-        }
     }
 }
 
@@ -373,8 +351,8 @@ pub enum Change {
         from: Option<Membership>,
         /// The group redo puts it in.
         to: Option<Membership>,
-        /// Its live rows, top to bottom.
-        rows: Vec<RowMove>,
+        /// Where its rows were, and where they went.
+        place: (RunPlace, RunPlace),
     },
     /// A whole group went from one place in its list to another (members stay together).
     MoveRun {
@@ -382,8 +360,8 @@ pub enum Change {
         group: GroupId,
         /// The list it is in.
         list: ListId,
-        /// Its live rows, top to bottom.
-        rows: Vec<RowMove>,
+        /// Where its rows were, and where they went.
+        place: (RunPlace, RunPlace),
     },
     /// These items were in the Trash when their group was dissolved ([`Change::Ungroup`], next in
     /// the step): Undo, which has made the group again by then, puts those still there back in
@@ -536,18 +514,18 @@ impl Change {
                 list,
                 from,
                 to,
-                rows,
+                place,
             } => Self::Reparent {
                 group: *group,
                 list: *list,
                 from: to.clone(),
                 to: from.clone(),
-                rows: rows.iter().map(RowMove::inverse).collect(),
+                place: (place.1.clone(), place.0.clone()),
             },
-            Self::MoveRun { group, list, rows } => Self::MoveRun {
+            Self::MoveRun { group, list, place } => Self::MoveRun {
                 group: *group,
                 list: *list,
-                rows: rows.iter().map(RowMove::inverse).collect(),
+                place: (place.1.clone(), place.0.clone()),
             },
             Self::Rejoin { group, items } => Self::Rejoin {
                 group: *group,
@@ -628,6 +606,30 @@ impl Change {
         }
     }
 
+    /// The list and the rows a group's move is about.
+    fn moved_run(&self) -> Vec<Trashable> {
+        match self {
+            Self::MoveRun { list, place, .. } | Self::Reparent { list, place, .. } => {
+                let rows = place.0.rows.iter().map(|r| Trashable::Item(*r));
+                rows.chain([Trashable::List(*list)]).collect()
+            }
+            _ => Vec::new(),
+        }
+    }
+
+    /// Whether the change is only about how groups and their rows lie, and holds nothing of what
+    /// is in an item.
+    fn is_layout(&self) -> bool {
+        matches!(
+            self,
+            Self::MoveRun { .. }
+                | Self::Reparent { .. }
+                | Self::Group { .. }
+                | Self::Ungroup { .. }
+                | Self::Rejoin { .. }
+        )
+    }
+
     /// The items, lists and boards this change names (and the siblings it places next to): what
     /// a later step must not touch for this one to be taken back alone, and what a purge must
     /// not have removed for it to be applied.
@@ -670,15 +672,16 @@ impl Change {
             Self::Group { members, .. } | Self::Ungroup { members, .. } => {
                 out.items.extend(members);
             }
-            Self::MoveRun { rows, .. } | Self::Reparent { rows, .. } => {
-                out.items.extend(rows.iter().map(|r| r.id));
-            }
             Self::Join { item, from, .. } | Self::Leave { item, from, .. } => {
                 out.items.push(*item);
                 out.stored.push(Trashable::List(from.list));
             }
             Self::Regroup { item, .. } | Self::Barrier(item) => out.items.push(*item),
-            Self::Rename { .. }
+            // A group's move needs none of the rows by name (see `needs`): it is put back by the
+            // ones that are left.
+            Self::MoveRun { .. }
+            | Self::Reparent { .. }
+            | Self::Rename { .. }
             | Self::Rejoin { .. }
             | Self::DropTag { .. }
             | Self::MakeTag { .. }
@@ -910,9 +913,20 @@ impl Step {
                 !t.is_empty()
             }
             Change::Update { after, .. } => !gone(Trashable::Item(after.item.id)),
-            Change::MoveRun { rows, .. } | Change::Reparent { rows, .. } => {
-                rows.retain(|r| !gone(Trashable::Item(r.id)));
-                !rows.is_empty()
+            Change::MoveRun { place, .. } | Change::Reparent { place, .. } => {
+                for side in [&mut place.0, &mut place.1] {
+                    side.rows.retain(|r| !gone(Trashable::Item(*r)));
+                }
+                !place.0.rows.is_empty()
+            }
+            Change::Group {
+                members, children, ..
+            }
+            | Change::Ungroup {
+                members, children, ..
+            } => {
+                members.retain(|m| !gone(Trashable::Item(*m)));
+                !(members.is_empty() && children.is_empty())
             }
             Change::Place { id: item, .. }
             | Change::Regroup { item, .. }
@@ -932,6 +946,7 @@ impl Step {
             .stored
             .into_iter()
             .chain(names.items.into_iter().map(Trashable::Item))
+            .chain(self.changes.iter().flat_map(Change::moved_run))
             .collect()
     }
 }
@@ -1215,7 +1230,9 @@ impl History {
         };
         let named = barrier.items();
         let keep = |s: &mut Step| {
-            !s.overlaps(&barrier)
+            // Where a group lies tells nothing of the text, and half a group's move splits it.
+            s.changes.iter().all(Change::is_layout)
+                || !s.overlaps(&barrier)
                 || (s.forget_gone(&mut |t| matches!(t, Trashable::Item(id) if named.contains(&id)))
                     && !s.overlaps(&barrier))
         };
@@ -1463,7 +1480,7 @@ mod tests {
             vec![Change::MoveRun {
                 group: snipdeck_core::GroupId::generate(),
                 list: from,
-                rows: vec![row(from)],
+                place: (place(), place()),
             }],
         );
         assert!(!h.can_undo(moved));
@@ -1479,11 +1496,11 @@ mod tests {
         }
     }
 
-    fn row(list: ListId) -> RowMove {
-        RowMove {
-            id: ItemId::generate(),
-            from: seat(list, None),
-            to: seat(list, Some(ItemId::generate())),
+    fn place() -> RunPlace {
+        let rows = vec![ItemId::generate()];
+        RunPlace {
+            around: rows.clone(),
+            rows,
         }
     }
 
@@ -1500,7 +1517,7 @@ mod tests {
         vec![Change::MoveRun {
             group: GroupId::generate(),
             list,
-            rows: vec![row(list)],
+            place: (place(), place()),
         }]
     }
 
@@ -1932,13 +1949,13 @@ mod tests {
             group: Group::new(list, snipdeck_core::Name::new("P").unwrap()),
             up: Vec::new(),
         });
-        let moved = row(list);
+        let (was, is) = (place(), place());
         let nest = Change::Reparent {
             group,
             list,
             from: None,
             to: parent.clone(),
-            rows: vec![moved],
+            place: (was.clone(), is.clone()),
         };
         assert_eq!(
             nest.inverse(),
@@ -1947,11 +1964,7 @@ mod tests {
                 list,
                 from: parent,
                 to: None,
-                rows: vec![RowMove {
-                    id: moved.id,
-                    from: moved.to,
-                    to: moved.from,
-                }],
+                place: (is, was),
             },
             "undo takes it out to where it was"
         );
@@ -1969,5 +1982,35 @@ mod tests {
         };
         assert_eq!((children, members), (vec![child], vec![item]));
         assert_eq!(made.inverse().inverse(), made);
+    }
+
+    #[test]
+    fn a_group_move_goes_with_its_list_or_its_last_row_and_not_with_one_of_them() {
+        let list = ListId::generate();
+        let rows = [ItemId::generate(), ItemId::generate()];
+        let run = RunPlace {
+            rows: rows.to_vec(),
+            around: rows.to_vec(),
+        };
+        let moved = || {
+            let mut h = History::new();
+            h.record(
+                Action::Reorder,
+                vec![Change::MoveRun {
+                    group: GroupId::generate(),
+                    list,
+                    place: (run.clone(), run.clone()),
+                }],
+            );
+            h
+        };
+        let mut h = moved();
+        h.forget_gone(|t| t == Trashable::Item(rows[0]));
+        assert_eq!(h.undo_len(), 1, "the other row is still there");
+        h.forget_gone(|t| t == Trashable::Item(rows[1]));
+        assert_eq!(h.undo_len(), 0, "no row is left");
+        let mut h = moved();
+        h.forget_gone(|t| t == Trashable::List(list));
+        assert_eq!(h.undo_len(), 0, "the list is gone");
     }
 }

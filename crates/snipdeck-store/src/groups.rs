@@ -19,7 +19,7 @@
 //! - a group with no member row and no group nested in it is deleted; a group with no *live*
 //!   member is simply not listed, and comes back when a trashed member is restored.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use rusqlite::{Connection, OptionalExtension, params};
 use snipdeck_core::{
@@ -33,7 +33,7 @@ use crate::codec::{
     stored_name,
 };
 use crate::rank::{self, ITEMS};
-use crate::{Error, Result, Seat};
+use crate::{Error, Result};
 
 /// What deleting a group does to its items.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -425,25 +425,51 @@ fn insert_group(conn: &Connection, group: &Group, parent: Option<Raw>) -> Result
     Ok(())
 }
 
-/// [`GroupRepo::seat_run`](crate::GroupRepo::seat_run).
-pub(crate) fn seat_run(
-    cx: &mut Ctx<'_>,
-    groups: &[Group],
-    nest: Option<(GroupId, Option<GroupId>)>,
-    rows: &[(ItemId, Seat)],
-) -> Result<()> {
-    let conn = cx.conn;
-    let Some(list) = rows.first().map(|(_, seat)| seat.list) else {
-        return Ok(());
-    };
-    require_list(conn, list)?;
-    let list = id_bytes(list);
-    for (id, seat) in rows {
-        require_item(conn, *id)?;
-        if id_bytes(seat.list) != list {
-            return Err(Error::Invalid("the rows go to two lists".to_owned()));
+/// How many rows on each side of a run its [`RunPlace`] keeps: more than one, because any of them
+/// can be gone by the time the run comes back.
+const AROUND: usize = 16;
+
+/// Where a group's run lies in its list, for undo.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RunPlace {
+    /// The live rows of the run, top to bottom.
+    pub rows: Vec<ItemId>,
+    /// The stretch of the list from some rows above the run to some rows below it, top to bottom:
+    /// the rows of the run too, and the ones in the Trash.
+    pub around: Vec<ItemId>,
+}
+
+/// Every row of `list` with its rank, the ones in the Trash too, top to bottom.
+fn ranked(conn: &Connection, list: Raw) -> Result<Vec<(Raw, i64)>> {
+    Ok(conn
+        .prepare_cached("SELECT id, rank FROM items WHERE list_id = ?1 ORDER BY rank")?
+        .query_map([list], |r| Ok((r.get(0)?, r.get(1)?)))?
+        .collect::<rusqlite::Result<_>>()?)
+}
+
+/// [`GroupRepo::run_place`](crate::GroupRepo::run_place).
+pub(crate) fn run_place(conn: &Connection, id: GroupId) -> Result<RunPlace> {
+    let list = group_list(conn, id)?;
+    let run = Layout::load(conn, list)?.run(id_bytes(id));
+    let order = ranked(conn, list)?;
+    let find = |row: Option<&Raw>| order.iter().position(|(o, _)| Some(o) == row);
+    let around = match (find(run.first()), find(run.last())) {
+        (Some(first), Some(last)) => {
+            &order[first.saturating_sub(AROUND)..order.len().min(last + 1 + AROUND)]
         }
-    }
+        _ => &[],
+    };
+    Ok(RunPlace {
+        rows: run.iter().map(|r| id_from(r)).collect::<Result<_>>()?,
+        around: around
+            .iter()
+            .map(|(r, _)| id_from(r))
+            .collect::<Result<_>>()?,
+    })
+}
+
+/// Makes the ones of `groups` (outermost first) that `list` does not have.
+fn make_missing(conn: &Connection, list: Raw, groups: &[Group]) -> Result<()> {
     let known = |id: GroupId| group_list(conn, id).is_ok_and(|l| l == list);
     for group in groups {
         if !known(group.id) {
@@ -455,49 +481,144 @@ pub(crate) fn seat_run(
             )?;
         }
     }
-    if let Some((id, parent)) = nest {
-        if let Some(parent) = parent {
-            if !known(parent) {
-                return Err(Error::GroupParent);
-            }
-            let layout = Layout::load(conn, list)?;
-            let height = layout.height(id_bytes(id));
-            require_parent_room(&layout, Some(id_bytes(id)), id_bytes(parent), height)?;
+    Ok(())
+}
+
+/// [`GroupRepo::put_run`](crate::GroupRepo::put_run).
+pub(crate) fn put_run(cx: &mut Ctx<'_>, id: GroupId, place: &RunPlace) -> Result<()> {
+    let conn = cx.conn;
+    let list = group_list(conn, id)?;
+    let own = id_bytes(id);
+    let mut order = ranked(conn, list)?;
+    let here: HashSet<Raw> = order.iter().map(|(row, _)| *row).collect();
+    // A row that was erased, or is in another list by now, is not the run's any more.
+    let moved: HashSet<Raw> = place
+        .rows
+        .iter()
+        .map(|r| id_bytes(*r))
+        .filter(|r| here.contains(r))
+        .collect();
+    order.retain(|(row, _)| !moved.contains(row));
+    let at: HashMap<Raw, usize> = order
+        .iter()
+        .enumerate()
+        .map(|(n, (row, _))| (*row, n))
+        .collect();
+    let around: Vec<Raw> = place.around.iter().map(|r| id_bytes(*r)).collect();
+    let first = around.iter().position(|r| moved.contains(r));
+    let (above, below) = around.split_at(first.unwrap_or(around.len()));
+    // Below the nearest row that was above it, else above the nearest that was below.
+    let start = (above.iter().rev().find_map(|r| at.get(r)).map(|n| n + 1))
+        .or_else(|| below.iter().find_map(|r| at.get(r)).copied())
+        .unwrap_or(order.len());
+    let mut out: Vec<(Raw, Option<i64>)> = Vec::with_capacity(here.len());
+    let mut rest = order
+        .iter()
+        .map(|(row, rank)| (*row, Some(*rank)))
+        .peekable();
+    out.extend(rest.by_ref().take(start));
+    // The rows of the run follow each other; between two of them only a row that was there, while
+    // it still is.
+    let mut between: HashSet<Raw> = HashSet::new();
+    let mut inside: Vec<Raw> = Vec::new();
+    for row in below {
+        if !moved.contains(row) {
+            between.insert(*row);
+            continue;
         }
-        conn.execute(
-            "UPDATE item_groups SET parent = ?2 WHERE id = ?1",
-            params![id_bytes(id), parent.map(id_bytes)],
-        )?;
+        while let Some(kept) = rest.next_if(|(r, _)| between.contains(r)) {
+            inside.push(kept.0);
+            out.push(kept);
+        }
+        between.clear();
+        out.push((*row, None));
     }
-    crate::items::seat_rows(conn, list, rows)?;
-    for (id, seat) in rows {
-        let group = seat.group.filter(|g| known(*g)).map(id_bytes);
-        conn.execute(
-            "UPDATE items SET group_id = ?2 WHERE id = ?1",
-            params![id_bytes(*id), group],
+    out.extend(rest);
+    rank::write(conn, list, &out)?;
+    // A row that came back from the Trash between two of the run belongs to it, as on a restore.
+    for row in inside {
+        let live: bool = conn.query_row(
+            "SELECT deleted_at IS NULL FROM items WHERE id = ?1",
+            [row],
+            |r| r.get(0),
         )?;
+        if live {
+            heal_restored(conn, row)?;
+        }
     }
+    require_runs(conn, list, &[own])
+}
+
+/// [`GroupRepo::renest`](crate::GroupRepo::renest).
+pub(crate) fn renest(cx: &mut Ctx<'_>, id: GroupId, up: &[Group], place: &RunPlace) -> Result<()> {
+    let conn = cx.conn;
+    let list = group_list(conn, id)?;
+    make_missing(conn, list, up)?;
+    let parent = up.last().map(|g| id_bytes(g.id));
+    if let Some(parent) = parent {
+        let layout = Layout::load(conn, list)?;
+        let height = layout.height(id_bytes(id));
+        require_parent_room(&layout, Some(id_bytes(id)), parent, height)?;
+    }
+    conn.execute(
+        "UPDATE item_groups SET parent = ?2 WHERE id = ?1",
+        params![id_bytes(id), parent],
+    )?;
+    put_run(cx, id, place)?;
     prune(conn)
 }
 
-/// [`GroupRepo::trashed_members`](crate::GroupRepo::trashed_members).
-pub(crate) fn trashed_members(conn: &Connection, id: GroupId) -> Result<Vec<ItemId>> {
+/// [`GroupRepo::rejoin_made`](crate::GroupRepo::rejoin_made).
+pub(crate) fn rejoin_made(cx: &mut Ctx<'_>, item: ItemId, groups: &[Group]) -> Result<()> {
+    let list: Raw = cx.conn.query_row(
+        "SELECT list_id FROM items WHERE id = ?1",
+        [id_bytes(item)],
+        |r| r.get(0),
+    )?;
+    make_missing(cx.conn, list, groups)?;
+    set_item_group(cx, item, groups.last().map(|g| g.id))
+}
+
+/// [`GroupRepo::hidden_parts`](crate::GroupRepo::hidden_parts).
+pub(crate) fn hidden_parts(conn: &Connection, id: GroupId) -> Result<(Vec<ItemId>, Vec<GroupId>)> {
     let mut stmt = conn.prepare_cached(
         "SELECT id FROM items WHERE group_id = ?1 AND deleted_at IS NOT NULL ORDER BY rank",
     )?;
-    let ids = stmt.query_map([id_bytes(id)], |r| r.get::<_, Vec<u8>>(0))?;
-    ids.map(|id| id_from(&id?)).collect()
+    let items = stmt
+        .query_map([id_bytes(id)], |r| r.get::<_, Vec<u8>>(0))?
+        .map(|row| id_from(&row?))
+        .collect::<Result<_>>()?;
+    let mut stmt = conn.prepare_cached("SELECT id FROM item_groups WHERE parent = ?1")?;
+    let groups = stmt
+        .query_map([id_bytes(id)], |r| r.get::<_, Vec<u8>>(0))?
+        .map(|row| id_from(&row?))
+        .collect::<Result<_>>()?;
+    Ok((items, groups))
 }
 
-/// [`GroupRepo::rejoin_trashed`](crate::GroupRepo::rejoin_trashed).
-pub(crate) fn rejoin_trashed(cx: &mut Ctx<'_>, id: GroupId, items: &[ItemId]) -> Result<()> {
-    let list = group_list(cx.conn, id)?;
-    let mut set = cx.conn.prepare_cached(
-        "UPDATE items SET group_id = ?2
-         WHERE id = ?1 AND list_id = ?3 AND deleted_at IS NOT NULL",
-    )?;
-    for item in items {
-        set.execute(params![id_bytes(*item), id_bytes(id), list])?;
+/// [`GroupRepo::rejoin`](crate::GroupRepo::rejoin).
+pub(crate) fn rejoin(cx: &mut Ctx<'_>, id: GroupId, items: &[ItemId]) -> Result<()> {
+    let conn = cx.conn;
+    let list = group_list(conn, id)?;
+    let own = id_bytes(id);
+    let mut set = conn.prepare_cached("UPDATE items SET group_id = ?2 WHERE id = ?1")?;
+    // Both ways, because a row can lie next to the run only once the one between has joined.
+    for item in items.iter().chain(items.iter().rev()) {
+        // Only one that is where the ungrouping left it.
+        let found: Option<(bool, Option<Raw>)> = conn
+            .query_row(
+                "SELECT deleted_at IS NULL, group_id FROM items
+                 WHERE id = ?1 AND list_id = ?2 AND group_id IS
+                   (SELECT parent FROM item_groups WHERE id = ?3)",
+                params![id_bytes(*item), list, own],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .optional()?;
+        let Some((live, was)) = found else { continue };
+        set.execute(params![id_bytes(*item), own])?;
+        if live && require_runs(conn, list, &[own]).is_err() {
+            set.execute(params![id_bytes(*item), was])?;
+        }
     }
     Ok(())
 }
@@ -557,11 +678,10 @@ pub(crate) fn restore_group(
         .parent
         .map(id_bytes)
         .filter(|p| layout.parent.contains_key(p));
-    for child in children {
-        if group_list(conn, *child)? != list {
-            return Err(not_found(*child));
-        }
-    }
+    // One that emptied since is gone, and there is nothing of it to nest.
+    let children: Vec<Raw> = (children.iter().map(|c| id_bytes(*c)))
+        .filter(|c| layout.parent.contains_key(c))
+        .collect();
     for member in members {
         require_item(conn, *member)?;
     }
@@ -575,7 +695,7 @@ pub(crate) fn restore_group(
     for child in children {
         conn.execute(
             "UPDATE item_groups SET parent = ?2 WHERE id = ?1",
-            params![id_bytes(*child), id_bytes(group.id)],
+            params![child, id_bytes(group.id)],
         )?;
     }
     let layout = Layout::load(conn, list)?;

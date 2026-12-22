@@ -288,15 +288,6 @@ where
         }
     }
 
-    /// The groups nested directly in `id`.
-    fn group_children(&self, s: Surface, id: GroupId) -> Vec<GroupId> {
-        self.group_runs(s)
-            .into_iter()
-            .filter(|r| r.group.parent == Some(id))
-            .map(|r| r.group.id)
-            .collect()
-    }
-
     /// The list the rows belong to (the Main window: the open list; other sections have no groups).
     fn group_list(&self, s: Surface) -> Option<ListId> {
         match s {
@@ -657,13 +648,12 @@ where
             return;
         };
         // The groups nested in it go up to its parent, as do its own members.
-        let children = self.group_children(s, run.group.id);
         let gone = self.store.atomically(|b| {
-            let trashed = b.trashed_members(run.group.id)?;
+            let parts = b.hidden_parts(run.group.id)?;
             b.delete_group(run.group.id, GroupDelete::Keep)?;
-            Ok(trashed)
+            Ok(parts)
         });
-        let Ok(trashed) = gone else {
+        let Ok((trashed, children)) = gone else {
             self.show_toast(failed());
             return;
         };
@@ -784,9 +774,9 @@ where
         let list = run.group.list_id;
         let from = run.group.parent.and_then(|p| Membership::of(&runs, p));
         let nested = self.store.atomically(|b| {
-            super::history_ctl::run_recorded(b, &run.run, |b| b.reparent_group(id, parent, to))
+            super::history_ctl::run_recorded(b, id, |b| b.reparent_group(id, parent, to))
         });
-        let Ok(rows) = nested else {
+        let Ok(place) = nested else {
             self.show_toast(failed());
             return;
         };
@@ -797,7 +787,7 @@ where
                 list,
                 from,
                 to: parent.and_then(|p| Membership::of(&runs, p)),
-                rows,
+                place,
             }],
         );
         if !self.group_refresh(s) {
@@ -952,12 +942,12 @@ where
                 let (group, list) = (run.group.id, run.group.list_id);
                 self.store
                     .atomically(|b| {
-                        super::history_ctl::run_recorded(b, &run.run, |b| b.move_run(group, to))
+                        super::history_ctl::run_recorded(b, group, |b| b.move_run(group, to))
                     })
-                    .map(|rows| {
+                    .map(|place| {
                         self.record_step(
                             Action::Reorder,
-                            vec![Change::MoveRun { group, list, rows }],
+                            vec![Change::MoveRun { group, list, place }],
                         );
                     })
             }

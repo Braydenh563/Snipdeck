@@ -173,3 +173,106 @@ fn undo_of_a_group_move_after_a_member_was_erased() {
         ["One", "Two", "Three", "Five", "Six", "Seven"]
     );
 }
+
+/// A member restored from its toast while the group was elsewhere is a member again.
+#[test]
+fn undo_of_a_group_move_takes_a_restored_member_back_in() {
+    let (mut w, list) = open();
+    group(&mut w, &[0, 1, 2]);
+    w.ctl.main_action(MainAction::Delete, 2);
+    // Rows: [Group] One Three Greeting Five.
+    w.ctl.main_drop_row(0, 4);
+    assert!(w.ctl.undo.is_some(), "the delete's toast still offers Undo");
+    w.ctl.main_undo();
+    w.ctl.undo();
+    assert_eq!(titles(&w, list), ALL);
+    assert_eq!(runs(&w, list), [3], "one block, with Two in it");
+}
+
+/// Undo stops at an edit of a sensitive member; the move of its group is still taken back whole.
+#[test]
+fn undo_past_a_sensitive_edit_moves_the_whole_group() {
+    let (mut w, list) = open();
+    use_paste::make_sensitive(&mut w, w.ids[1]);
+    w.ctl.library_changed();
+    w.ctl.main_open(Section::List(list));
+    group(&mut w, &[0, 1, 2]);
+    w.ctl.main_drop_row(0, 5);
+    assert_eq!(
+        titles(&w, list),
+        ["Greeting", "Five", "One", "Two", "Three"]
+    );
+    undo_lock::edit_text(&mut w, w.ids[1], "another secret");
+    w.ctl.undo();
+    let said = w.ctl.toast.as_ref().map(|t| &t.toast.message);
+    assert_eq!(said, Some(&ToastMessage::UndoStopped));
+    w.ctl.undo();
+    assert_eq!(titles(&w, list), ALL);
+    assert_eq!(runs(&w, list), [3]);
+}
+
+/// Erasing a member does not take the Undo of the ungrouping with it, so the move before it still
+/// finds its group.
+#[test]
+fn undo_of_a_move_and_an_ungroup_after_a_member_was_erased() {
+    let (mut w, list) = open();
+    group(&mut w, &[0, 1, 2]);
+    w.ctl.main_drop_row(0, 5);
+    w.ctl.main_group_ungroup(2);
+    assert_eq!(runs(&w, list), [] as [usize; 0]);
+    let gone = Trashable::Item(w.ids[1]);
+    let now = w.clock.now();
+    w.ctl.store.trash(gone, now).expect("trash");
+    w.ctl.purge_entries(&[gone]);
+    w.ctl.undo();
+    assert_eq!(runs(&w, list), [2], "the group is back");
+    w.ctl.undo();
+    assert_eq!(titles(&w, list), ["One", "Three", "Greeting", "Five"]);
+    assert_eq!(runs(&w, list), [2]);
+}
+
+/// A nested group with only trash in it goes back into the group that was dissolved.
+#[test]
+fn undo_of_ungroup_keeps_a_nested_group_that_holds_only_trash() {
+    let (mut w, list) = open();
+    group(&mut w, &[0, 1]);
+    group(&mut w, &[2]);
+    assert_eq!(runs(&w, list), [2, 1]);
+    // Rows: [Outer] One [Inner] Two ...
+    w.ctl.main_action(MainAction::Delete, 3);
+    w.ctl.main_group_ungroup(0);
+    w.ctl.undo();
+    w.ctl.undo();
+    assert_eq!(titles(&w, list), ALL);
+    assert_eq!(runs(&w, list), [2, 1]);
+}
+
+/// The same when the toast restored that row first: it lies between two members.
+#[test]
+fn undo_of_ungroup_around_a_restored_nested_row_moves_nothing() {
+    let (mut w, list) = open();
+    group(&mut w, &[0, 1, 2]);
+    group(&mut w, &[2]);
+    assert_eq!(runs(&w, list), [3, 1]);
+    w.ctl.main_action(MainAction::Delete, 3);
+    w.ctl.main_group_ungroup(0);
+    assert!(w.ctl.undo.is_some(), "the delete's toast still offers Undo");
+    w.ctl.main_undo();
+    w.ctl.undo();
+    assert_eq!(titles(&w, list), ALL);
+    assert_eq!(runs(&w, list), [3, 1]);
+}
+
+/// A first member restored after the group was dissolved is in it again too.
+#[test]
+fn undo_of_ungroup_takes_back_a_member_restored_at_the_edge() {
+    let (mut w, list) = open();
+    group(&mut w, &[0, 1, 2]);
+    w.ctl.main_action(MainAction::Delete, 1);
+    w.ctl.main_group_ungroup(0);
+    assert!(w.ctl.undo.is_some(), "the delete's toast still offers Undo");
+    w.ctl.main_undo();
+    w.ctl.undo();
+    assert_eq!(titles(&w, list), ALL);
+    assert_eq!(runs(&w, list), [3]);
+}

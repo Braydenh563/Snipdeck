@@ -22,8 +22,8 @@ use crate::store::{Quiet, begin};
 use crate::triggers::TriggerBook;
 use crate::{
     BlobStore, BoardRepo, Error, GroupDelete, GroupEnd, GroupRepo, GroupRun, ItemRepo, ListRepo,
-    Result, Seat, Store, TagRepo, TrashEntry, TrashRepo, Trashable, TriggerRepo, boards, groups,
-    items, tags, trash, triggers,
+    Result, RunPlace, Seat, Store, TagRepo, TrashEntry, TrashRepo, Trashable, TriggerRepo, boards,
+    groups, items, tags, trash, triggers,
 };
 
 /// Everything a write needs, inside an open transaction.
@@ -566,21 +566,28 @@ macro_rules! repo_impls {
                 self.writer(|cx| groups::reparent_group(cx, id, parent, at))
             }
 
-            fn seat_run(
-                &mut self,
-                groups: &[Group],
-                nest: Option<(GroupId, Option<GroupId>)>,
-                rows: &[(ItemId, Seat)],
-            ) -> Result<()> {
-                self.writer(|cx| groups::seat_run(cx, groups, nest, rows))
+            fn run_place(&self, id: GroupId) -> Result<RunPlace> {
+                groups::run_place(self.reader().conn, id)
             }
 
-            fn trashed_members(&self, id: GroupId) -> Result<Vec<ItemId>> {
-                groups::trashed_members(self.reader().conn, id)
+            fn put_run(&mut self, id: GroupId, place: &RunPlace) -> Result<()> {
+                self.writer(|cx| groups::put_run(cx, id, place))
             }
 
-            fn rejoin_trashed(&mut self, id: GroupId, items: &[ItemId]) -> Result<()> {
-                self.writer(|cx| groups::rejoin_trashed(cx, id, items))
+            fn renest(&mut self, id: GroupId, up: &[Group], place: &RunPlace) -> Result<()> {
+                self.writer(|cx| groups::renest(cx, id, up, place))
+            }
+
+            fn rejoin_made(&mut self, item: ItemId, groups: &[Group]) -> Result<()> {
+                self.writer(|cx| groups::rejoin_made(cx, item, groups))
+            }
+
+            fn hidden_parts(&self, id: GroupId) -> Result<(Vec<ItemId>, Vec<GroupId>)> {
+                groups::hidden_parts(self.reader().conn, id)
+            }
+
+            fn rejoin(&mut self, id: GroupId, items: &[ItemId]) -> Result<()> {
+                self.writer(|cx| groups::rejoin(cx, id, items))
             }
 
             fn update_group(&mut self, group: &Group) -> Result<()> {

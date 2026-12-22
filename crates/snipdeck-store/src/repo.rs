@@ -28,7 +28,7 @@ use snipdeck_core::{
 };
 
 use crate::Result;
-use crate::groups::{GroupDelete, GroupEnd, GroupRun};
+use crate::groups::{GroupDelete, GroupEnd, GroupRun, RunPlace};
 
 /// Boards.
 pub trait BoardRepo {
@@ -100,23 +100,29 @@ pub trait GroupRepo {
         at: Placement<ItemId>,
     ) -> Result<()>;
 
-    /// Puts the rows of a run back exactly, as one block, for undo: each in its seat (all of one
-    /// list, top to bottom), as [`ItemRepo::seat_item`] does for one, but the rows still away from
-    /// their seats do not count as neighbours. First makes the ones of `groups` that are gone
-    /// again (outermost first), and nests the group `nest` names in the parent given.
-    fn seat_run(
-        &mut self,
-        groups: &[Group],
-        nest: Option<(GroupId, Option<GroupId>)>,
-        rows: &[(ItemId, Seat)],
-    ) -> Result<()>;
+    /// Where the group's run lies now, for [`GroupRepo::put_run`].
+    fn run_place(&self, id: GroupId) -> Result<RunPlace>;
 
-    /// The group's own members in the Trash, top to bottom.
-    fn trashed_members(&self, id: GroupId) -> Result<Vec<ItemId>>;
+    /// Puts the group's run back where it was, as one block, for undo. The rows it lay between
+    /// need not all be there still: the nearest that is decides. A live row that lies between two
+    /// of the run joins it.
+    fn put_run(&mut self, id: GroupId, place: &RunPlace) -> Result<()>;
 
-    /// Makes those of `items` that are in the Trash, and were in the group's list, its members
-    /// again; the others are left as they are.
-    fn rejoin_trashed(&mut self, id: GroupId, items: &[ItemId]) -> Result<()>;
+    /// Nests the group in the last of `up` (outermost first; the ones that are gone are made again)
+    /// or takes it out to the top level, and puts its run back ([`GroupRepo::put_run`]), for undo.
+    fn renest(&mut self, id: GroupId, up: &[Group], place: &RunPlace) -> Result<()>;
+
+    /// Puts the item, where it lies, in the last of `groups` (outermost first); the ones that are
+    /// gone are made again. For undo.
+    fn rejoin_made(&mut self, item: ItemId, groups: &[Group]) -> Result<()>;
+
+    /// What dissolving the group changes that [`GroupRepo::groups_of`] does not show: its own
+    /// members in the Trash, top to bottom, and every group nested directly in it.
+    fn hidden_parts(&self, id: GroupId) -> Result<(Vec<ItemId>, Vec<GroupId>)>;
+
+    /// Makes `items`, which were in the group when it was dissolved, its members again: the ones in
+    /// the Trash, and the ones restored since that lie next to its run. The others are left alone.
+    fn rejoin(&mut self, id: GroupId, items: &[ItemId]) -> Result<()>;
 
     /// Overwrites the group's name, collapsed flag and colour (not its place in the nesting).
     fn update_group(&mut self, group: &Group) -> Result<()>;

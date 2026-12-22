@@ -2,18 +2,19 @@
 //! forward. The Main window and the Panel share one history (Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z and
 //! the two header buttons); the toast's Undo button takes back the step it was shown for.
 
-use snipdeck_core::{BoardId, Group, Item, ItemId, List, ListId, Placement, Tag, Timestamp};
+use snipdeck_core::{
+    BoardId, Group, GroupId, Item, ItemId, List, ListId, Placement, Tag, Timestamp,
+};
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
 use snipdeck_store::{
-    Batch, BoardRepo, GroupDelete, GroupEnd, GroupRepo, ItemRepo, ListRepo, Seat, TagRepo,
+    Batch, BoardRepo, GroupDelete, GroupEnd, GroupRepo, ItemRepo, ListRepo, RunPlace, TagRepo,
     TrashRepo, Trashable, TriggerRepo,
 };
 
 use super::{Controller, Library, Toast, ToastKind, ToastMessage, failed};
 use crate::{
     history::{
-        Action, Change, Made, MadeItem, MadeList, Membership, Record, RowMove, Snap, Spot, Step,
-        contents,
+        Action, Change, Made, MadeItem, MadeList, Membership, Record, Snap, Spot, Step, contents,
     },
     host::ClipboardText,
 };
@@ -103,29 +104,19 @@ pub(super) fn move_recorded<R: ItemRepo + GroupRepo>(
     Ok(())
 }
 
-/// Moves the rows `run` of a group with `go`, and returns each with its exact seat before and
-/// after.
+/// Moves group `id` with `go`, and returns where its run was and where it is.
 ///
 /// # Errors
 ///
 /// The move failed (nothing is recorded).
-pub(super) fn run_recorded<R: ItemRepo>(
+pub(super) fn run_recorded<R: GroupRepo>(
     repo: &mut R,
-    run: &[ItemId],
+    id: GroupId,
     go: impl FnOnce(&mut R) -> snipdeck_store::Result<()>,
-) -> snipdeck_store::Result<Vec<RowMove>> {
-    let seats = |repo: &R| {
-        run.iter()
-            .map(|id| repo.seat(*id))
-            .collect::<snipdeck_store::Result<Vec<_>>>()
-    };
-    let before = seats(repo)?;
+) -> snipdeck_store::Result<(RunPlace, RunPlace)> {
+    let from = repo.run_place(id)?;
     go(repo)?;
-    let after = seats(repo)?;
-    let rows = run.iter().zip(before.into_iter().zip(after));
-    Ok(rows
-        .map(|(id, (from, to))| RowMove { id: *id, from, to })
-        .collect())
+    Ok((from, repo.run_place(id)?))
 }
 
 /// Group `id` of `list` with the groups it is nested in: from an earlier change of the same step
@@ -428,18 +419,14 @@ fn apply(
         }
         Change::Ungroup { group, .. } => b.delete_group(group.id, GroupDelete::Keep)?,
         Change::Reparent {
-            group, to, rows, ..
+            group, to, place, ..
         } => {
-            let parent = to.as_ref().map(|m| m.group.id);
-            let missing = to
-                .as_ref()
-                .map(Membership::outermost_first)
-                .unwrap_or_default();
-            b.seat_run(&missing, Some((*group, parent)), &seats_of(rows))?;
+            let up = to.as_ref().map(Membership::outermost_first);
+            b.renest(*group, &up.unwrap_or_default(), &place.1)?;
         }
-        Change::Rejoin { group, items } => b.rejoin_trashed(*group, items)?,
+        Change::Rejoin { group, items } => b.rejoin(*group, items)?,
         Change::Rename { after, .. } => b.update_group(after)?,
-        Change::MoveRun { rows, .. } => b.seat_run(&[], None, &seats_of(rows))?,
+        Change::MoveRun { group, place, .. } => b.put_run(*group, &place.1)?,
         Change::Join { item, group, .. } => b.join_group(*item, *group, GroupEnd::First)?,
         Change::Leave {
             item,
@@ -472,11 +459,6 @@ fn apply(
         Change::Barrier(_) => {}
     }
     Ok(())
-}
-
-/// The rows with the seats they go to.
-fn seats_of(rows: &[RowMove]) -> Vec<(ItemId, Seat)> {
-    rows.iter().map(|r| (r.id, r.to)).collect()
 }
 
 /// `members` and the live rows between them that are in no other group (only in the one `group` is
@@ -638,7 +620,7 @@ fn permanent(error: &snipdeck_store::Error) -> bool {
 
 /// Puts `item` in exactly `member.group` (made again, with the item alone, if it was emptied and
 /// pruned since, and the groups it was nested in with it) or in none, leaving its position alone.
-fn regroup<B: ItemRepo + GroupRepo>(
+fn regroup<B: GroupRepo>(
     b: &mut B,
     item: ItemId,
     member: Option<&Membership>,
@@ -650,11 +632,7 @@ fn regroup<B: ItemRepo + GroupRepo>(
         return Ok(());
     }
     // The group is gone: it is made again, with the ones it was nested in that are gone too.
-    let seat = Seat {
-        group: Some(member.group.id),
-        ..b.seat(item)?
-    };
-    b.seat_run(&member.outermost_first(), None, &[(item, seat)])
+    b.rejoin_made(item, &member.outermost_first())
 }
 
 impl<S, C, K, T> Controller<S, C, K, T>

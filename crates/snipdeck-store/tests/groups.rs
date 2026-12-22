@@ -383,3 +383,149 @@ fn grouping_two_rows_leaves_the_trashed_one_between_them_in_its_place() {
     s.restore(Trashable::Item(id[1])).unwrap();
     assert_eq!(titles(&s, l), ["A", "B", "C", "D", "E"]);
 }
+
+/// A list with one item per letter of `names`, and a group of those in `grouped`.
+fn lettered(s: &mut Store, names: &str, grouped: &str) -> (ListId, Vec<ItemId>, Group) {
+    let b = board(s, "Work");
+    let l = list(s, b.id, "Replies").id;
+    let ids: Vec<ItemId> = names
+        .chars()
+        .map(|c| item(s, l, &c.to_string(), "x").id)
+        .collect();
+    let members: Vec<ItemId> = names
+        .chars()
+        .zip(&ids)
+        .filter(|(c, _)| grouped.contains(*c))
+        .map(|(_, id)| *id)
+        .collect();
+    let group = Group::new(l, name("G"));
+    s.create_group(&group, &members).unwrap();
+    (l, ids, group)
+}
+
+fn erase(s: &mut Store, id: ItemId) {
+    s.trash(Trashable::Item(id), at(5)).unwrap();
+    s.purge_entry(Trashable::Item(id)).unwrap();
+}
+
+#[test]
+fn a_run_goes_back_in_order_after_one_of_its_rows_was_erased() {
+    let mut s = store();
+    let (l, ids, g) = lettered(&mut s, "ABTCY", "ABTC");
+    s.trash(Trashable::Item(ids[2]), at(1)).unwrap();
+    let was = s.run_place(g.id).unwrap();
+    s.move_run(g.id, Placement::Last).unwrap();
+    erase(&mut s, ids[1]);
+    s.put_run(g.id, &was).unwrap();
+    assert_eq!(titles(&s, l), ["A", "C", "Y"]);
+    s.restore(Trashable::Item(ids[2])).unwrap();
+    assert_eq!(titles(&s, l), ["A", "T", "C", "Y"]);
+    assert_eq!(runs(&s, l)[0].1, [ids[0], ids[2], ids[3]]);
+}
+
+#[test]
+fn a_run_goes_back_after_a_renumber_and_the_loss_of_the_row_above() {
+    let mut s = store();
+    let (l, ids, g) = lettered(&mut s, "PQA", "A");
+    // Fill the gap between P and Q, so moving the group there numbers the list again.
+    for n in 0..20 {
+        let at = Placement::After(ids[0]);
+        item_at(&mut s, l, &format!("n{n}"), "x", at);
+    }
+    let was = s.run_place(g.id).unwrap();
+    s.move_run(g.id, Placement::After(ids[0])).unwrap();
+    erase(&mut s, ids[1]);
+    s.put_run(g.id, &was).unwrap();
+    assert_eq!(titles(&s, l).last().unwrap(), "A");
+    assert_healthy(&s);
+}
+
+#[test]
+fn a_run_needs_its_group() {
+    let mut s = store();
+    let (l, _, g) = lettered(&mut s, "ABC", "AB");
+    let was = s.run_place(g.id).unwrap();
+    s.move_run(g.id, Placement::Last).unwrap();
+    s.delete_group(g.id, GroupDelete::Keep).unwrap();
+    assert!(s.put_run(g.id, &was).is_err(), "nothing to put back");
+    assert_eq!(titles(&s, l), ["C", "A", "B"]);
+}
+
+/// Random lists with trashed rows and full gaps: a run that moved goes back exactly, and when rows
+/// were erased or restored in between, the rows left keep their order and the run stays whole.
+#[test]
+fn a_run_goes_back_whatever_happened_to_its_neighbours() {
+    for seed in 1..=150_u64 {
+        let mut x = seed;
+        let mut pick = |n: usize| {
+            x = x
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1_442_695_040_888_963_407);
+            usize::try_from((x >> 33) % u64::try_from(n).unwrap()).unwrap()
+        };
+        let mut s = store();
+        let first = 1 + pick(4);
+        let last = first + 1 + pick(4);
+        let (l, mut ids, g) = {
+            let names = "ABCDEFGHIJKL";
+            lettered(&mut s, names, &names[first..=last])
+        };
+        if pick(2) == 0 {
+            // Halve one gap until it is full.
+            let anchor = pick(12);
+            for _ in 0..17 {
+                let new = item_at(&mut s, l, "n", "x", Placement::After(ids[anchor])).id;
+                let below = ids.iter().position(|i| *i == ids[anchor]).unwrap() + 1;
+                ids.insert(below, new);
+            }
+        }
+        let whole = s.items(l).unwrap();
+        let order: Vec<ItemId> = whole.iter().map(|i| i.id).collect();
+        let mut hidden = Vec::new();
+        for _ in 0..pick(4) {
+            let id = order[pick(order.len())];
+            if !hidden.contains(&id) && s.run_place(g.id).unwrap().rows != [id] {
+                s.trash(Trashable::Item(id), at(1)).unwrap();
+                hidden.push(id);
+            }
+        }
+        let was = s.run_place(g.id).unwrap();
+        let live = s.items(l).unwrap();
+        let outside: Vec<ItemId> = live
+            .iter()
+            .map(|i| i.id)
+            .filter(|i| !was.rows.contains(i))
+            .collect();
+        let to = match pick(outside.len() + 1) {
+            0 => Placement::First,
+            n => Placement::After(outside[n - 1]),
+        };
+        s.move_run(g.id, to).unwrap();
+        let mut erased = Vec::new();
+        for _ in 0..pick(3) {
+            let id = order[pick(order.len())];
+            let only = s.run_place(g.id).unwrap().rows == [id];
+            if !hidden.contains(&id) && !erased.contains(&id) && !only {
+                erase(&mut s, id);
+                erased.push(id);
+            }
+        }
+        let restored = hidden.pop().filter(|_| pick(2) == 0);
+        if let Some(id) = restored {
+            s.restore(Trashable::Item(id)).unwrap();
+        }
+        s.put_run(g.id, &was).unwrap();
+        let expected: Vec<ItemId> = order
+            .iter()
+            .copied()
+            .filter(|i| live.iter().any(|l| l.id == *i) || restored == Some(*i))
+            .filter(|i| !erased.contains(i))
+            .collect();
+        let got: Vec<ItemId> = s.items(l).unwrap().iter().map(|i| i.id).collect();
+        assert_eq!(got, expected, "seed {seed}");
+        let run = s.groups_of(l).unwrap().remove(0).run;
+        let start = got.iter().position(|i| *i == run[0]).unwrap();
+        assert_eq!(got[start..start + run.len()], run, "seed {seed}: one block");
+        assert_healthy(&s);
+    }
+}
