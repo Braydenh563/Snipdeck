@@ -2054,6 +2054,9 @@ fn a_password_step_is_refused_while_a_rebuild_is_salvaging() {
 #[path = "master_password/backup_key.rs"]
 mod backup_key;
 
+#[path = "master_password/hello_keys.rs"]
+mod hello_keys;
+
 mod hello {
     use std::sync::Arc;
 
@@ -2615,7 +2618,8 @@ mod hello {
         r.ctl
             .set_master_password(support::pw("again"), support::pw("again"))
             .expect("set again");
-        assert_eq!(hello.deletions(), 2, "setting a password");
+        assert_eq!(hello.deletions(), 1, "nothing is left to delete");
+        assert!(!hello.credential_exists());
     }
 
     #[test]
@@ -2846,7 +2850,7 @@ mod hello {
         let job = r.ctl.set_hello_unlock(true).expect("step");
         r.ctl.finish_hello(job.run()).expect("sealed");
         // Windows dropped the credential behind the app's back (a PIN reset, for example).
-        snipdeck_platform::hello::HelloAuthenticator::delete_credential(&*hello).expect("deleted");
+        hello.lose_keys();
         r.ctl.lock_now();
         r.ctl.unlock_with_password(password()).expect("password");
         let job = r.ctl.begin_hello_seal().expect("re-seal");

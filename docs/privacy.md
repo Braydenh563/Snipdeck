@@ -66,9 +66,9 @@ folder you choose.
 
 **Windows Hello (optional, with a master password).** If you turn it on, Snipdeck asks Windows Hello (your
 face, fingerprint or PIN) to unlock instead of typing the master password. Windows does the check; Snipdeck
-never sees your face, fingerprint or PIN and stores nothing from Hello on disk. It keeps an unlock key in memory
-only, sealed with a signature from a Hello key Windows holds for your account on this PC, and forgets it when
-Snipdeck quits ([`crypto.md`](crypto.md)).
+never sees your face, fingerprint or PIN. It keeps a sealed copy of the library's key in `settings.json`, which only
+a signature from a Hello key that Windows holds for this library on this PC can open, for at most 7 days after you last
+typed the master password. Turning the option off removes the copy ([`crypto.md`](crypto.md)).
 
 ## Typing features (off unless you turn them on)
 

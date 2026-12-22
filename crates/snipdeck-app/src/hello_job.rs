@@ -18,7 +18,9 @@ use std::{
     time::Duration,
 };
 
-use snipdeck_platform::hello::{HelloAuthenticator, HelloAvailability, HelloError};
+use snipdeck_platform::hello::{
+    HelloAuthenticator, HelloAvailability, HelloError, HelloKey, HelloKeyId,
+};
 use snipdeck_store::crypto::{DataKey, HelloSealError, KeyRecord, SealedKey};
 
 /// What a job does.
@@ -31,13 +33,15 @@ enum Work {
         key: DataKey,
         /// The key record `key` belongs to: the copy is sealed for it and opens no other.
         record: KeyRecord,
+        /// The library's own Hello key, made when Windows does not have it.
+        id: HelloKeyId,
         enrol: bool,
         recheck: bool,
     },
     /// Asks Hello whether it can be used.
     Availability,
-    /// Opens `sealed` with Hello.
-    Open { sealed: SealedKey },
+    /// Opens `sealed` with the Hello key it was sealed under.
+    Open { sealed: SealedKey, with: HelloKey },
 }
 
 /// One Hello step. `Send`: hand it to a worker and its [`HelloDone`] back.
@@ -88,7 +92,7 @@ fn failure(error: HelloSealError<HelloError>) -> HelloFailure {
 /// is left to a copy that later fails to open: the unlock then reports a change and the next seal
 /// rechecks). A later seal signs once; only when Windows lost the credential is it made again.
 fn seal(
-    hello: &dyn HelloAuthenticator,
+    (hello, id): (&dyn HelloAuthenticator, &HelloKeyId),
     cancel: &AtomicBool,
     (key, record): (&DataKey, &KeyRecord),
     now: Duration,
@@ -101,7 +105,7 @@ fn seal(
             Err(failure(HelloSealError::Sign(HelloError::Cancelled)))
         } else {
             hello
-                .ensure_credential()
+                .ensure_credential(id)
                 .map_err(|e| failure(HelloSealError::Sign(e)))
         }
     };
@@ -162,7 +166,7 @@ impl HelloDone {
 
 impl HelloJob {
     pub(crate) fn seal(
-        hello: Arc<dyn HelloAuthenticator>,
+        (hello, id): (Arc<dyn HelloAuthenticator>, HelloKeyId),
         (key, record): (DataKey, KeyRecord),
         (enrol, recheck): (bool, bool),
         now: Duration,
@@ -174,6 +178,7 @@ impl HelloJob {
             work: Work::Seal {
                 key,
                 record,
+                id,
                 enrol,
                 recheck,
             },
@@ -194,14 +199,14 @@ impl HelloJob {
 
     pub(crate) fn open(
         hello: Arc<dyn HelloAuthenticator>,
-        sealed: SealedKey,
+        (sealed, with): (SealedKey, HelloKey),
         now: Duration,
         (generation, cancel): (u64, Arc<AtomicBool>),
     ) -> Self {
         Self {
             hello,
             now,
-            work: Work::Open { sealed },
+            work: Work::Open { sealed, with },
             generation,
             cancel,
         }
@@ -214,11 +219,11 @@ impl HelloJob {
         let cancel = self.cancel;
         let availability = matches!(self.work, Work::Availability);
         // Asked at each prompt: a locked library or a given-up step does not wait for a person.
-        let sign = |challenge: &[u8]| {
+        let sign = |with: &HelloKey, challenge: &[u8]| {
             if cancel.load(Ordering::SeqCst) {
                 Err(HelloError::Cancelled)
             } else {
-                hello.sign_challenge(challenge)
+                hello.sign_challenge(with, challenge)
             }
         };
         let outcome = match self.work {
@@ -226,25 +231,27 @@ impl HelloJob {
             Work::Seal {
                 key,
                 record,
+                id,
                 enrol,
                 recheck,
-            } => seal(
-                &*hello,
-                &cancel,
-                (&key, &record),
-                self.now,
-                (enrol, recheck),
-                sign,
-            ),
-            Work::Open { sealed } => {
-                sealed
-                    .open(self.now, sign)
-                    .map(Product::Opened)
-                    .map_err(|e| match e {
-                        HelloSealError::Failed => HelloFailure::Mismatch,
-                        other => failure(other),
-                    })
+            } => {
+                let own = HelloKey::Own(id.clone());
+                seal(
+                    (&*hello, &id),
+                    &cancel,
+                    (&key, &record),
+                    self.now,
+                    (enrol, recheck),
+                    |challenge| sign(&own, challenge),
+                )
             }
+            Work::Open { sealed, with } => sealed
+                .open(self.now, |challenge| sign(&with, challenge))
+                .map(Product::Opened)
+                .map_err(|e| match e {
+                    HelloSealError::Failed => HelloFailure::Mismatch,
+                    other => failure(other),
+                }),
         };
         HelloDone {
             generation: self.generation,
