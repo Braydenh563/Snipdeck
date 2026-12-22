@@ -20,6 +20,7 @@ use snipdeck_app::{
     failure::Cause,
     host::{FakeTargets, FixedClock},
     item_editor::{EditorInput, Origin},
+    main_window::Section,
     maintenance::{BackupResult, Maintenance},
     settings::Settings,
     toast::ToastMessage,
@@ -480,6 +481,69 @@ fn write_job(ctl: &mut Ctl, read: archive_job::ArchiveJob) -> archive_job::Archi
         ArchiveEnd::Again(write) => write,
         other => panic!("an on-disk library hands the write to a worker, got {other:?}"),
     }
+}
+
+/// Moves the first item of the deck to the Trash and opens the Trash.
+fn trash_one(ctl: &mut Ctl) {
+    ctl.main_action(MainAction::Delete, 0);
+    ctl.main_open(Section::Trash);
+    assert_eq!(ctl.main_screen().counts.trash, 1);
+}
+
+/// A permanent delete during an import's write is not a failure to restart over, which would
+/// abandon the import: it says the library is busy.
+#[test]
+fn deleting_for_good_during_an_import_says_the_library_is_busy() {
+    let dir = tempfile::tempdir().expect("dir");
+    let mut ctl = start(dir.path());
+    let src = tempfile::tempdir().expect("src");
+    let source = notes(src.path(), &["alpha text"]);
+    trash_one(&mut ctl);
+    let read = job(ctl.begin_apply_import(&source));
+    let write = write_job(&mut ctl, read);
+
+    ctl.main_action(MainAction::DeleteForever, 0);
+    assert_eq!(
+        toast(&ctl),
+        Some(ToastMessage::ArchiveBusy),
+        "delete forever"
+    );
+    ctl.main_empty_trash();
+    assert_eq!(toast(&ctl), Some(ToastMessage::ArchiveBusy), "empty trash");
+    finish(&mut ctl, write);
+    assert_eq!(ctl.main_screen().counts.trash, 1, "nothing was removed");
+}
+
+/// The automatic clear-out waits for the write to be over, and stays due.
+#[test]
+fn the_trash_clear_out_waits_while_an_import_is_written() {
+    let dir = tempfile::tempdir().expect("dir");
+    let clock = FixedClock::new(now());
+    let ctl = Rc::new(RefCell::new(start_at(dir.path(), &clock)));
+    let src = tempfile::tempdir().expect("src");
+    let source = notes(src.path(), &["alpha text"]);
+    let m = Rc::new(RefCell::new(Maintenance::new(
+        dir.path(),
+        Box::new(clock.clone()),
+    )));
+    trash_one(&mut ctl.borrow_mut());
+    // Past the entry's days in the Trash.
+    let later = now().as_second() + 31 * 86_400;
+    clock.set(Timestamp::from_second(later).expect("a time"));
+    let read = job(ctl.borrow_mut().begin_apply_import(&source));
+    let write = write_job(&mut ctl.borrow_mut(), read);
+
+    let said = toast(&ctl.borrow());
+    assert!(tick(&m, &ctl).is_none());
+    assert_eq!(m.borrow().state().last_purge, None, "stays due");
+    assert_eq!(toast(&ctl.borrow()), said, "nothing failed");
+
+    finish(&mut ctl.borrow_mut(), write);
+    if let Some(job) = tick(&m, &ctl) {
+        snipdeck_app::maintenance::spawn_backup(job, &m, &ctl);
+    }
+    assert_eq!(m.borrow().state().last_purge, Some(later));
+    assert_eq!(ctl.borrow_mut().main_screen().counts.trash, 0);
 }
 
 /// Makes the database refuse the insert that would bring it to `at` items: a write that fails

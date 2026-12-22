@@ -33,7 +33,7 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 - **A paste goes to the window you aimed at, or nowhere.** When Windows will not bring that window forward, or another one comes to the front, Snipdeck sends no keys: it copies the item and says so. This now covers templates from their first piece, symbols, colours and recent copies, and a paste that waited for the one before it. Unverified on Windows.
 - The paste stack stays on an item whose paste did not happen, and **Paste next** with a template's form open brings the form forward with your answers in it. When a busy clipboard cuts a template off part-way, a message says only part was pasted.
 - A quick capture keeps what you had copied until it is back on the clipboard: when another program holds the clipboard it tries again for two seconds, and says so if it never could. Unverified on Windows.
-- An edit made while an import or a restore is being written says that, and no longer blames another program.
+- An edit or a permanent delete made while an import or a restore is being written says that, and no longer blames another program or suggests a restart; the automatic Trash clear-out waits until the write is over.
 - Import: items that share their text (two Espanso triggers, one colour in two palettes) are all
   brought in; only what the library already has is skipped.
 - Espanso import: unquoted numbers and true/false keep the text as written (`+49…`, `1.50`,

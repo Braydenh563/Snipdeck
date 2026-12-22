@@ -189,6 +189,12 @@ pub trait Jobs {
     /// A message for the log.
     fn purge_trash(&mut self) -> Result<usize, String>;
 
+    /// Whether a purge now would be refused because an import or a restore is being written:
+    /// it then stays due.
+    fn purge_held(&self) -> bool {
+        false
+    }
+
     /// The "Days in the Trash" setting: a forward clock jump longer than this would expire the
     /// whole Trash at once, so the purge waits a day (audit A2-8).
     fn trash_days(&self) -> u32;
@@ -473,7 +479,7 @@ impl Maintenance {
             // Saved with the next save; a write on every tick would be churn.
             self.state.last_seen = Some(seconds);
         }
-        if !held && is_due(self.state.last_purge, seconds, INTERVAL) {
+        if !held && is_due(self.state.last_purge, seconds, INTERVAL) && !jobs.purge_held() {
             match jobs.purge_trash() {
                 Ok(count) => {
                     self.state.last_purge = Some(seconds);
@@ -682,6 +688,10 @@ where
         self.controller
             .purge_expired_trash()
             .map_err(|e| e.to_string())
+    }
+
+    fn purge_held(&self) -> bool {
+        self.controller.store().writes_paused()
     }
 
     fn trash_days(&self) -> u32 {
