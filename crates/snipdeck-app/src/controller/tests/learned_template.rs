@@ -293,6 +293,9 @@ fn the_examples_of_sensitive_items_are_dropped_when_the_library_locks() {
     assert_eq!(w.ctl.item_editor_view().expect("editor").questions.len(), 2);
     w.ctl.park_sensitive_item_editor().expect("parked");
     assert!(w.ctl.item_editor_view().is_none(), "the window goes");
-    let parked = w.ctl.parked_editor.as_ref().expect("kept for the unlock");
-    assert!(parked.slot.questions.is_empty());
+    // Back after the unlock: the text as it was, without the words of the other items.
+    assert!(w.ctl.restore_parked_editor());
+    let editor = w.ctl.item_editor_view().expect("the editor is back");
+    assert!(editor.fields.content.contains("{field:Order}"));
+    assert!(editor.questions.is_empty());
 }
