@@ -366,14 +366,14 @@ msgstr "Otra app usa {}: usa el ratón para esas"
 msgid "Another app uses this shortcut. Choose another in Settings."
 msgstr "Otra app usa este atajo. Elige otro en Configuración."
 
-msgid "Another backup, export, import or rebuild is still running. Try again when it has finished."
-msgstr "Todavía hay en curso otra copia de seguridad, exportación, importación o reconstrucción. Inténtalo de nuevo cuando termine."
-
 msgid "Another board already has this name."
 msgstr "Otro tablero ya tiene este nombre."
 
 msgid "Another item already uses this trigger."
 msgstr "Otro fragmento ya usa este activador."
+
+msgid "Another job on your library is still running. Try again when it has finished."
+msgstr "odavía hay en curso otra tarea en tu biblioteca. Inténtalo de nuevo cuando termine."
 
 msgid "Another list on this board already has this name."
 msgstr "Otra lista de este tablero ya tiene este nombre."

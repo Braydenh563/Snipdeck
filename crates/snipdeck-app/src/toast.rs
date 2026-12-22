@@ -449,8 +449,8 @@ pub enum ToastMessage {
         /// Items in this one.
         now: usize,
     },
-    /// "Another backup, export, import or rebuild is still running. Try again when it has
-    /// finished."
+    /// "Another job on your library is still running. Try again when it has finished." A
+    /// backup, export, import, rebuild or restore.
     ArchiveBusy,
     /// "The Store version keeps your library inside the app, so uninstalling removes it. Back up
     /// now also saves a copy in Documents > Snipdeck backups." Shown once (`store_data`).

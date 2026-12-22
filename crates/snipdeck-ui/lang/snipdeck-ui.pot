@@ -484,16 +484,16 @@ msgstr ""
 msgid "Another app uses this shortcut. Choose another in Settings."
 msgstr ""
 
-#: ui/toast_texts.slint:468
-msgid "Another backup, export, import or rebuild is still running. Try again when it has finished."
-msgstr ""
-
 #: ui/form_texts.slint:17
 msgid "Another board already has this name."
 msgstr ""
 
 #: ui/form_texts.slint:97
 msgid "Another item already uses this trigger."
+msgstr ""
+
+#: ui/toast_texts.slint:468
+msgid "Another job on your library is still running. Try again when it has finished."
 msgstr ""
 
 #: ui/form_texts.slint:20

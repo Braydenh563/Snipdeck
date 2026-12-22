@@ -760,23 +760,35 @@ impl Step {
 
     /// Whether `other` names an item this step names (or sits beside): then the two cannot be
     /// taken back in either order without one undoing part of the other. Also whether this step,
-    /// the later one, moved a group in the list `other` takes an item out of.
+    /// the later one, moved or made a group in the list `other` takes an item out of.
     #[must_use]
     pub fn overlaps(&self, other: &Self) -> bool {
+        self.depends(other, false)
+    }
+
+    /// [`Step::overlaps`]; with `redo`, both steps wait to be redone, where an item made again
+    /// also needs the list it goes into (in the undo stack it is simply there).
+    fn depends(&self, other: &Self, redo: bool) -> bool {
         let (mine, theirs) = (self.names(), other.names());
         let theirs_all = theirs.all_items();
-        // Moving a group or a nest names only where it lands, not the rows it carries, and Undo
-        // puts an item back by its place in the old list: the group may sit there now.
-        let run_moved_where_it_was = self.changes.iter().any(|run| match run {
-            Change::MoveRun { list, .. } | Change::Reparent { list, .. } => other
+        // Moving a group or a nest names only where it lands, not the rows it carries, and a
+        // new group may take in the neighbours without moving one. Undo puts an item back by
+        // its place in the old list, which the group may cover now.
+        let group_where_it_was = self.changes.iter().any(|change| {
+            let list = match change {
+                Change::MoveRun { list, .. } | Change::Reparent { list, .. } => *list,
+                Change::Group { group, .. } => group.list_id,
+                _ => return false,
+            };
+            other
                 .changes
                 .iter()
-                .any(|c| matches!(c, Change::Place { from, .. } if from.list == *list)),
-            _ => false,
+                .any(|c| matches!(c, Change::Place { from, .. } if from.list == list))
         });
-        run_moved_where_it_was
+        let inside: &[Trashable] = if redo { &mine.inside } else { &[] };
+        group_where_it_was
             || mine.all_items().iter().any(|id| theirs_all.contains(id))
-            || mine.stored.iter().chain(&mine.inside).any(|t| {
+            || mine.stored.iter().chain(inside).any(|t| {
                 matches!(t, Trashable::List(_) | Trashable::Board(_))
                     && (theirs.stored.contains(t) || theirs.made.contains(t))
             })
@@ -834,10 +846,10 @@ fn with_dependants<'a>(stack: impl Iterator<Item = &'a Step>, at: usize, redo: b
     let below: Vec<&Step> = stack.take(at + 1).collect();
     let mut gone = vec![at];
     for i in (0..at).rev() {
-        // `overlaps` is asked of the later action about the earlier one.
+        // The later action is asked about the earlier one.
         if gone.iter().any(|&g| {
             if redo {
-                below[i].overlaps(below[g])
+                below[i].depends(below[g], true)
             } else {
                 below[g].overlaps(below[i])
             }
@@ -969,8 +981,8 @@ impl History {
         self.undo.iter().chain(&self.redo).map(Step::bytes).sum()
     }
 
-    /// Enforces the step count and the byte budget. Over the budget, the stack that holds more
-    /// bytes gives up its oldest step that holds real memory (undo on a tie), with the steps of
+    /// Enforces the step count and the byte budget. Over the budget, the stack that could free
+    /// more bytes gives up its oldest step that holds real memory (undo on a tie), with the steps of
     /// that stack that could not be applied without it: those can be light ones on the same
     /// items. No other light step is dropped for room, and the newest step of a stack stays.
     fn trim(&mut self) {
@@ -979,8 +991,11 @@ impl History {
         }
         let mut total = self.bytes();
         while total > HISTORY_BYTE_BUDGET {
+            // What each stack could give up: all but its newest step, which stays.
             let redo_bytes: usize = self.redo.iter().map(Step::bytes).sum();
-            let undo_first = redo_bytes <= total - redo_bytes;
+            let undo_free = total - redo_bytes - self.undo.back().map_or(0, Step::bytes);
+            let redo_free = redo_bytes - self.redo.last().map_or(0, Step::bytes);
+            let undo_first = redo_free <= undo_free;
             let undo = oldest_heavy(self.undo.iter());
             let redo = oldest_heavy(self.redo.iter());
             match (undo, redo) {
@@ -1326,6 +1341,93 @@ mod tests {
             }],
         );
         assert!(h.can_undo(moved), "an edit of the row above moves nothing");
+    }
+
+    #[test]
+    fn grouping_the_neighbours_takes_the_move_s_button_away() {
+        let (list, p, q) = (ListId::generate(), ItemId::generate(), ItemId::generate());
+        let mut h = History::new();
+        let moved = h.record(Action::Move, item_move(list, Some(p))).unwrap();
+        // P and Q sit side by side once the row between them left: grouping moves nothing.
+        h.record(
+            Action::Group,
+            vec![Change::Group {
+                group: Group::new(list, snipdeck_core::Name::new("g").unwrap()),
+                members: vec![p, q],
+                children: Vec::new(),
+            }],
+        );
+        assert!(!h.can_undo(moved), "the row would land inside the group");
+    }
+
+    /// A paste of one image into `list`, `bytes` big, as its step stands after Undo and Redo.
+    fn redone_paste(h: &mut History, list: ListId, bytes: usize) {
+        use snipdeck_core::{Item, ItemKind, Placement, Timestamp};
+        let now: Timestamp = "2026-10-17T10:30:00Z".parse().unwrap();
+        let item = Item::new(list, "p".to_owned(), ItemKind::Image, now);
+        let id = h
+            .record(
+                Action::Add,
+                vec![Change::Create(vec![Trashable::Item(item.id)])],
+            )
+            .unwrap();
+        h.undone(
+            id,
+            Some(vec![Made::Item(Box::new(MadeItem {
+                item,
+                formats: text_formats(1),
+                blobs: vec![vec![0; bytes]],
+                trigger: None,
+                at: Placement::Last,
+                group: None,
+            }))]),
+        );
+        h.redone();
+    }
+
+    #[test]
+    fn evicting_a_redone_paste_keeps_the_older_moves_in_its_list() {
+        let list = ListId::generate();
+        let mut h = History::new();
+        let moved = h.record(Action::Move, item_move(list, None)).unwrap();
+        redone_paste(&mut h, list, 2 << 20);
+        h.record(Action::Edit, edit_of(63 << 20));
+        assert_eq!(h.undo_len(), 2, "only the paste went");
+        assert!(h.undo.iter().any(|s| s.id == moved));
+    }
+
+    #[test]
+    fn bytes_that_cannot_be_evicted_do_not_pick_the_stack() {
+        let (x, y) = (ItemId::generate(), ItemId::generate());
+        let mut h = History::new();
+        for _ in 0..40 {
+            h.record(Action::Edit, edit_item(x, 100));
+        }
+        h.record(Action::Edit, edit_item(x, 400 << 10));
+        h.record(Action::Edit, edit_item(y, 34 << 20));
+        for _ in 0..2 {
+            let id = ItemId::generate();
+            h.record(Action::Add, vec![Change::Create(vec![Trashable::Item(id)])]);
+        }
+        undo_a_paste(&mut h, 15 << 20);
+        undo_a_paste(&mut h, 16 << 20);
+        assert!(h.bytes() <= HISTORY_BYTE_BUDGET, "{} bytes", h.bytes());
+        assert_eq!(h.undo_len(), 42, "a redo step frees the room");
+    }
+
+    #[test]
+    fn an_evicted_group_move_keeps_the_older_move_it_never_needed() {
+        let (list, big) = (ListId::generate(), ItemId::generate());
+        let mut h = History::new();
+        // A group move withdraws an earlier item move's Undo, not the other way round: here
+        // the item move is the later one, so evicting it needs nothing of the group move.
+        let group = h.record(Action::Reorder, group_move(list)).unwrap();
+        let mut heavy = item_move(list, None);
+        heavy.extend(edit_item(big, 40 << 20));
+        h.record(Action::Move, heavy);
+        h.record(Action::Edit, edit_of(40 << 20));
+        assert_eq!(h.undo_len(), 2, "only the heavy step went");
+        assert!(h.undo.iter().any(|s| s.id == group));
     }
 
     fn snap_of(id: ItemId, len: usize) -> Box<Snap> {

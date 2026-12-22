@@ -3036,66 +3036,72 @@ is_barrier | crates/snipdeck-app/src/history.rs:743
 is_creation | crates/snipdeck-app/src/history.rs:749
 names | crates/snipdeck-app/src/history.rs:753
 overlaps | crates/snipdeck-app/src/history.rs:765
-needs | crates/snipdeck-app/src/history.rs:787
-inline_bytes | crates/snipdeck-app/src/history.rs:798
-contents | crates/snipdeck-app/src/history.rs:809
-oldest_heavy | crates/snipdeck-app/src/history.rs:825
-with_dependants | crates/snipdeck-app/src/history.rs:833
-History | crates/snipdeck-app/src/history.rs:853
-impl History | crates/snipdeck-app/src/history.rs:859
-new | crates/snipdeck-app/src/history.rs:862
-record | crates/snipdeck-app/src/history.rs:868
-list_kept_by | crates/snipdeck-app/src/history.rs:888
-next_undo | crates/snipdeck-app/src/history.rs:902
-next_redo | crates/snipdeck-app/src/history.rs:908
-peek_undo | crates/snipdeck-app/src/history.rs:918
-can_undo | crates/snipdeck-app/src/history.rs:936
-peek_redo | crates/snipdeck-app/src/history.rs:943
-undone | crates/snipdeck-app/src/history.rs:950
-bytes | crates/snipdeck-app/src/history.rs:968
-trim | crates/snipdeck-app/src/history.rs:976
-made_by_redo | crates/snipdeck-app/src/history.rs:1004
-drop_undo | crates/snipdeck-app/src/history.rs:1017
-forget_barrier | crates/snipdeck-app/src/history.rs:1025
-redone | crates/snipdeck-app/src/history.rs:1042
-drop_redo | crates/snipdeck-app/src/history.rs:1061
-retain | crates/snipdeck-app/src/history.rs:1066
-clear | crates/snipdeck-app/src/history.rs:1072
-undo_len | crates/snipdeck-app/src/history.rs:1079
-tests | crates/snipdeck-app/src/history.rs:1085
-trash | crates/snipdeck-app/src/history.rs:1088
-edit_of | crates/snipdeck-app/src/history.rs:1095
-the_history_forgets_the_oldest_steps_past_its_byte_budget | crates/snipdeck-app/src/history.rs:1114
-undone_and_redone_steps_count_toward_the_same_budget | crates/snipdeck-app/src/history.rs:1130
-one_step_bigger_than_the_budget_is_still_kept | crates/snipdeck-app/src/history.rs:1146
-undo_a_paste | crates/snipdeck-app/src/history.rs:1154
-text_formats | crates/snipdeck-app/src/history.rs:1172
-small_steps_are_not_dropped_when_redo_holds_the_bytes | crates/snipdeck-app/src/history.rs:1180
-a_big_old_step_goes_without_the_small_ones_around_it | crates/snipdeck-app/src/history.rs:1197
-inline_contents_count_toward_the_budget | crates/snipdeck-app/src/history.rs:1208
-a_run_moved_since_takes_the_older_move_s_button_away | crates/snipdeck-app/src/history.rs:1241
-seat | crates/snipdeck-app/src/history.rs:1276
-item_move | crates/snipdeck-app/src/history.rs:1286
-group_move | crates/snipdeck-app/src/history.rs:1294
-a_group_moved_to_the_top_takes_the_first_row_s_undo_away | crates/snipdeck-app/src/history.rs:1304
-a_step_that_moves_no_row_of_the_list_keeps_undo | crates/snipdeck-app/src/history.rs:1313
-snap_of | crates/snipdeck-app/src/history.rs:1331
-edit_item | crates/snipdeck-app/src/history.rs:1345
-an_evicted_step_takes_the_older_steps_it_overlaps | crates/snipdeck-app/src/history.rs:1353
-redo_goes_first_when_it_holds_most_of_the_bytes | crates/snipdeck-app/src/history.rs:1365
-a_recreated_list_takes_the_redo_steps_that_need_it | crates/snipdeck-app/src/history.rs:1388
-the_latest_step_is_the_first_undone_and_redo_returns_it | crates/snipdeck-app/src/history.rs:1441
-a_redone_import_is_a_creation_naming_its_items_again | crates/snipdeck-app/src/history.rs:1458
-a_new_action_clears_redo | crates/snipdeck-app/src/history.rs:1504
-a_step_without_changes_is_not_recorded | crates/snipdeck-app/src/history.rs:1515
-a_bulk_step_is_one_step_and_undoes_in_reverse_order | crates/snipdeck-app/src/history.rs:1522
-the_history_keeps_the_newest_steps_up_to_its_limit | crates/snipdeck-app/src/history.rs:1544
-a_step_can_be_taken_by_id_from_the_middle | crates/snipdeck-app/src/history.rs:1554
-a_step_a_later_step_overlaps_cannot_be_taken_alone | crates/snipdeck-app/src/history.rs:1567
-a_barrier_leaves_the_undo_list_without_reaching_redo | crates/snipdeck-app/src/history.rs:1589
-forgetting_a_barrier_also_forgets_older_steps_of_the_same_item | crates/snipdeck-app/src/history.rs:1602
-inverting_twice_gives_the_change_back | crates/snipdeck-app/src/history.rs:1622
-a_nest_swaps_its_two_places_and_a_group_with_children_becomes_an_ungroup_with_them | crates/snipdeck-app/src/history.rs:1640
+depends | crates/snipdeck-app/src/history.rs:771
+needs | crates/snipdeck-app/src/history.rs:799
+inline_bytes | crates/snipdeck-app/src/history.rs:810
+contents | crates/snipdeck-app/src/history.rs:821
+oldest_heavy | crates/snipdeck-app/src/history.rs:837
+with_dependants | crates/snipdeck-app/src/history.rs:845
+History | crates/snipdeck-app/src/history.rs:865
+impl History | crates/snipdeck-app/src/history.rs:871
+new | crates/snipdeck-app/src/history.rs:874
+record | crates/snipdeck-app/src/history.rs:880
+list_kept_by | crates/snipdeck-app/src/history.rs:900
+next_undo | crates/snipdeck-app/src/history.rs:914
+next_redo | crates/snipdeck-app/src/history.rs:920
+peek_undo | crates/snipdeck-app/src/history.rs:930
+can_undo | crates/snipdeck-app/src/history.rs:948
+peek_redo | crates/snipdeck-app/src/history.rs:955
+undone | crates/snipdeck-app/src/history.rs:962
+bytes | crates/snipdeck-app/src/history.rs:980
+trim | crates/snipdeck-app/src/history.rs:988
+made_by_redo | crates/snipdeck-app/src/history.rs:1019
+drop_undo | crates/snipdeck-app/src/history.rs:1032
+forget_barrier | crates/snipdeck-app/src/history.rs:1040
+redone | crates/snipdeck-app/src/history.rs:1057
+drop_redo | crates/snipdeck-app/src/history.rs:1076
+retain | crates/snipdeck-app/src/history.rs:1081
+clear | crates/snipdeck-app/src/history.rs:1087
+undo_len | crates/snipdeck-app/src/history.rs:1094
+tests | crates/snipdeck-app/src/history.rs:1100
+trash | crates/snipdeck-app/src/history.rs:1103
+edit_of | crates/snipdeck-app/src/history.rs:1110
+the_history_forgets_the_oldest_steps_past_its_byte_budget | crates/snipdeck-app/src/history.rs:1129
+undone_and_redone_steps_count_toward_the_same_budget | crates/snipdeck-app/src/history.rs:1145
+one_step_bigger_than_the_budget_is_still_kept | crates/snipdeck-app/src/history.rs:1161
+undo_a_paste | crates/snipdeck-app/src/history.rs:1169
+text_formats | crates/snipdeck-app/src/history.rs:1187
+small_steps_are_not_dropped_when_redo_holds_the_bytes | crates/snipdeck-app/src/history.rs:1195
+a_big_old_step_goes_without_the_small_ones_around_it | crates/snipdeck-app/src/history.rs:1212
+inline_contents_count_toward_the_budget | crates/snipdeck-app/src/history.rs:1223
+a_run_moved_since_takes_the_older_move_s_button_away | crates/snipdeck-app/src/history.rs:1256
+seat | crates/snipdeck-app/src/history.rs:1291
+item_move | crates/snipdeck-app/src/history.rs:1301
+group_move | crates/snipdeck-app/src/history.rs:1309
+a_group_moved_to_the_top_takes_the_first_row_s_undo_away | crates/snipdeck-app/src/history.rs:1319
+a_step_that_moves_no_row_of_the_list_keeps_undo | crates/snipdeck-app/src/history.rs:1328
+grouping_the_neighbours_takes_the_move_s_button_away | crates/snipdeck-app/src/history.rs:1347
+redone_paste | crates/snipdeck-app/src/history.rs:1364
+evicting_a_redone_paste_keeps_the_older_moves_in_its_list | crates/snipdeck-app/src/history.rs:1389
+bytes_that_cannot_be_evicted_do_not_pick_the_stack | crates/snipdeck-app/src/history.rs:1400
+an_evicted_group_move_keeps_the_older_move_it_never_needed | crates/snipdeck-app/src/history.rs:1419
+snap_of | crates/snipdeck-app/src/history.rs:1433
+edit_item | crates/snipdeck-app/src/history.rs:1447
+an_evicted_step_takes_the_older_steps_it_overlaps | crates/snipdeck-app/src/history.rs:1455
+redo_goes_first_when_it_holds_most_of_the_bytes | crates/snipdeck-app/src/history.rs:1467
+a_recreated_list_takes_the_redo_steps_that_need_it | crates/snipdeck-app/src/history.rs:1490
+the_latest_step_is_the_first_undone_and_redo_returns_it | crates/snipdeck-app/src/history.rs:1543
+a_redone_import_is_a_creation_naming_its_items_again | crates/snipdeck-app/src/history.rs:1560
+a_new_action_clears_redo | crates/snipdeck-app/src/history.rs:1606
+a_step_without_changes_is_not_recorded | crates/snipdeck-app/src/history.rs:1617
+a_bulk_step_is_one_step_and_undoes_in_reverse_order | crates/snipdeck-app/src/history.rs:1624
+the_history_keeps_the_newest_steps_up_to_its_limit | crates/snipdeck-app/src/history.rs:1646
+a_step_can_be_taken_by_id_from_the_middle | crates/snipdeck-app/src/history.rs:1656
+a_step_a_later_step_overlaps_cannot_be_taken_alone | crates/snipdeck-app/src/history.rs:1669
+a_barrier_leaves_the_undo_list_without_reaching_redo | crates/snipdeck-app/src/history.rs:1691
+forgetting_a_barrier_also_forgets_older_steps_of_the_same_item | crates/snipdeck-app/src/history.rs:1704
+inverting_twice_gives_the_change_back | crates/snipdeck-app/src/history.rs:1724
+a_nest_swaps_its_two_places_and_a_group_with_children_becomes_an_ungroup_with_them | crates/snipdeck-app/src/history.rs:1742
 
 ### crates/snipdeck-app/src/host.rs
 
@@ -13037,7 +13043,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/src/headless.rs` (inline) | 9 |
 | `crates/snipdeck-app/src/help_binding.rs` (inline) | 2 |
 | `crates/snipdeck-app/src/hints.rs` (inline) | 6 |
-| `crates/snipdeck-app/src/history.rs` (inline) | 24 |
+| `crates/snipdeck-app/src/history.rs` (inline) | 28 |
 | `crates/snipdeck-app/src/host.rs` (inline) | 12 |
 | `crates/snipdeck-app/src/hotkey_health.rs` (inline) | 3 |
 | `crates/snipdeck-app/src/index_cache.rs` (inline) | 14 |
