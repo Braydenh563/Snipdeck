@@ -79,3 +79,12 @@ fn locking_forgets_the_answers_even_in_an_open_form() {
     w.ctl.use_item(late, UseMode::Copy);
     assert!(offered(&w).is_empty());
 }
+
+#[test]
+fn a_form_that_another_takes_the_place_of_offers_what_was_typed() {
+    let (mut w, sent, late) = two_templates();
+    w.ctl.use_item(sent, UseMode::Copy);
+    w.ctl.fill_changed(0, "Ana");
+    w.ctl.use_item(late, UseMode::Copy);
+    assert_eq!(offered(&w), ["Ana"]);
+}

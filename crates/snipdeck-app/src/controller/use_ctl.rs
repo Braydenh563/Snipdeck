@@ -371,6 +371,8 @@ where
             usecase::template_source(&self.store, item)?.ok_or(UseError::NotText)?;
         let template = usecase::parse_template(&self.store, &source)?;
         let locale = usecase::template_locale(&self.settings.language);
+        // A form this one takes the place of.
+        self.remember_fill();
         self.fill_erase = None;
         self.fill_seq += 1;
         self.fill = Some(
