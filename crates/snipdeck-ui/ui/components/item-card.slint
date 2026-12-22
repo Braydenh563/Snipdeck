@@ -493,7 +493,7 @@ export component ItemCard inherits Rectangle {
     // The right end of the action group: left of the eye.
     property <length> act-right: root.qr-right - root.qr-eye-w;
     // The glyph and two digits; it grows with the text size.
-    property <length> stack-w: max(36px, 22px + 1.3 * Type.xs);
+    property <length> stack-w: max(36px, 20px + 1.3 * Type.xs);
     property <length> qr-stack-w: root.stack-position > 0 ? root.stack-w + Space.s1 : 0px;
     property <length> qr-fmt-w: root.formatted && !root.tile && !root.sensitive ? m-fmt.preferred-width + 2 * Space.s1 + Space.s1 : 0px;
     // The tags, in a quiet chip left of the Formatted one (blind test 3 M1): at most 96px of text, elided.

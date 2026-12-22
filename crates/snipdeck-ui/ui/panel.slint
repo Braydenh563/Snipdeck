@@ -909,7 +909,8 @@ export component PanelWindow inherits Window {
     // two rows where it planned for three).
     pure function row-h-of(l: PanelLayout) -> length {
         return l == PanelLayout.compact ? max(Space.s8 + Space.s1, Type.line-base + 2 * Space.s2)
-            : l == PanelLayout.cards ? max(96px, Space.s2 + Space.s6 + 2 * Type.line-base + Type.line-sm + Space.s2)
+            // A large text wraps a tile's preview onto a second line.
+            : l == PanelLayout.cards ? max(96px, Space.s2 + Space.s6 + 2 * Type.line-base + (SystemLook.text-scale > 1 ? 2 : 1) * Type.line-sm + Space.s2)
             : max(56px, Space.s1 + Type.line-base + max(Space.s8, Type.line-sm + Space.s2));
     }
     property <length> layout-row-h: root.row-h-of(root.eff-layout);

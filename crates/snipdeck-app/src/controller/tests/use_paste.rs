@@ -2507,6 +2507,7 @@ fn details_counts_a_paste_at_once() {
     let before = w.ctl.main_screen().detail.expect("details");
     assert_eq!((before.use_count, before.last_used.as_str()), (0, ""));
     let _ = w.ctl.main_action(crate::controller::MainAction::Use, 0);
+    w.ctl.drain_paste();
     let after = w.ctl.main_screen().detail.expect("details");
     assert_eq!(after.use_count, 1);
     assert!(!after.last_used.is_empty(), "Used: Never");

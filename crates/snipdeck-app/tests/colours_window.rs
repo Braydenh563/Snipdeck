@@ -1561,12 +1561,22 @@ fn a_colour_card_paints_its_colour_and_a_checker_for_a_clear_one_and_names_its_k
     r.h.component.invoke_close_colours();
     r.binding.redraw();
     r.settle();
+    // The tile says its kind; the value is the row's, read once (round 7, L11).
     let tile = |hex: &str| {
+        let row = r
+            .rows(AccessibleRole::ListItem)
+            .into_iter()
+            .find(|e| e.accessible_label().is_some_and(|l| l.contains(hex)))
+            .unwrap_or_else(|| panic!("a row for {hex}"));
+        let (top, bottom) = (
+            row.absolute_position().y,
+            row.absolute_position().y + row.size().height,
+        );
         r.rows(AccessibleRole::Image)
             .into_iter()
             .find(|e| {
-                e.accessible_label()
-                    .is_some_and(|l| l.ends_with(&format!(", colour {hex}")))
+                e.accessible_label().as_deref() == Some("Colour")
+                    && (top..bottom).contains(&e.absolute_position().y)
             })
             .unwrap_or_else(|| panic!("a colour tile for {hex}"))
     };

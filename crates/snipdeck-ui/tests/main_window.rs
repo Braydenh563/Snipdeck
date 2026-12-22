@@ -1513,5 +1513,6 @@ fn hc_example_text_is_grey_text() {
         .global::<SystemLook<'_>>()
         .set_high_contrast(true);
     let f = render(&h);
-    assert!(ink_box(&f, HC_GREY).is_some());
+    // Inside the search field, right of its glyph.
+    assert!((278..460).any(|x| (8..36).any(|y| f.pixel(x, y) == HC_GREY)));
 }

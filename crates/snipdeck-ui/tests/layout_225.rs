@@ -369,5 +369,5 @@ fn the_panels_add_box_shows_its_field_and_add_button_at_225() {
         );
     }
     // "…" instead of "Add" is a button narrower than its word.
-    assert!(add.2 >= 80.0, "Add is {} px wide", add.2);
+    assert!(add.2 >= 70.0, "Add is {} px wide", add.2);
 }

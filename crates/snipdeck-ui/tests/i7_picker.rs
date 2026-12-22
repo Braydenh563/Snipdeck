@@ -43,7 +43,8 @@ fn i7_every_scope_chip_is_inside_the_window() {
             h.component
                 .window()
                 .set_size(slint::LogicalSize::new(width, 1400.0));
-            let _ = h.render_settled();
+            // Not `render_settled`: at 560 the size does not change, and there is nothing new to draw.
+            h.settle();
             for e in ElementQuery::from_root(&h.component)
                 .match_descendants()
                 .find_all()
