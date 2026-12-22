@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 
 use snipdeck_core::{Candidate, Matcher, UseMode, UseOutcome};
 use snipdeck_platform::{
-    keys::{Key, KeyEvent},
+    keys::{Key, KeyEvent, unmodified},
     payload::{Data, Payload},
     pipeline::{self, Clipboard, Env, Keyboard, Timing},
     route::{CopyReason, Route, ScreenRect},
@@ -187,6 +187,13 @@ where
         self.sync_typing(true);
     }
 
+    /// Windows woke up, was unlocked or connected to: the typing hook may be gone.
+    pub fn session_resumed(&mut self) {
+        if let Some(typing) = &mut self.typing {
+            typing.rearm();
+        }
+    }
+
     /// Whether any typing feature is on (so the keyboard hook is wanted).
     #[must_use]
     pub fn typing_wanted(&self) -> bool {
@@ -234,7 +241,14 @@ where
                 key: Key::Tab,
                 down,
             };
-            let _ = self.services.keyboard.send(&[tab(true), tab(false)]);
+            // It was typed on its own: a Ctrl or Alt pressed since must not make it Ctrl+Tab.
+            let held = self.services.keyboard.held_modifiers();
+            if held.alt || held.win {
+                // Alt+Tab is under way: letting go of Alt here would end it.
+                return outcome;
+            }
+            let events = unmodified(held, [tab(true), tab(false)]);
+            let _ = self.services.keyboard.send(&events);
         }
         outcome
     }

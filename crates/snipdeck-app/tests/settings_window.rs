@@ -2199,6 +2199,7 @@ fn every_warning() -> Vec<snipdeck_portable::Warning> {
             found: "1.9".into(),
         },
         W::UnknownEntries { count: 2 },
+        W::OtherFiles { count: 2 },
         W::UnreferencedAssets { count: 1 },
         W::SensitiveNeedKey { count: 3 },
         W::CannotDecrypt {
@@ -2232,6 +2233,7 @@ fn every_warning() -> Vec<snipdeck_portable::Warning> {
         match w {
             W::NewerMinorVersion { .. }
             | W::UnknownEntries { .. }
+            | W::OtherFiles { .. }
             | W::UnreferencedAssets { .. }
             | W::SensitiveNeedKey { .. }
             | W::CannotDecrypt { .. }
@@ -2271,10 +2273,18 @@ fn every_note() -> Vec<snipdeck_portable::Note> {
             label: s("Alpha"),
             triggers: s("b, c"),
         },
-        N::TriggerNeedsSeparator {
-            label: s("Alpha"),
-            triggers: s("b"),
+        N::SwitchedOff { label: s("Alpha") },
+        N::DateShift { what: s("Beta8") },
+        N::DateLanguage {
+            what: s("Beta9"),
+            locale: s("ja-JP"),
         },
+        N::AppFilter {
+            what: s("Beta0"),
+            apps: s("slack.exe"),
+        },
+        N::LooseMatching { label: s("Beta0") },
+        N::CaseStyle { what: s("Beta0") },
         N::TriggerBadShape {
             label: s("Alpha"),
             triggers: s("b c"),
@@ -2307,6 +2317,7 @@ fn every_note() -> Vec<snipdeck_portable::Note> {
             trigger: s(";s"),
             others: s(";sig"),
         },
+        N::ListNamesCut { count: 2 },
         N::TitleCut {
             count: 2,
             title_chars: 200,
@@ -2334,7 +2345,12 @@ fn every_note() -> Vec<snipdeck_portable::Note> {
             | N::UnmappedEspansoVariables { .. }
             | N::VariablesDoNotFit { .. }
             | N::TriggerOnlyOne { .. }
-            | N::TriggerNeedsSeparator { .. }
+            | N::SwitchedOff { .. }
+            | N::DateShift { .. }
+            | N::DateLanguage { .. }
+            | N::AppFilter { .. }
+            | N::LooseMatching { .. }
+            | N::CaseStyle { .. }
             | N::TriggerBadShape { .. }
             | N::DisabledFile { .. }
             | N::NotAMatch { .. }
@@ -2349,6 +2365,7 @@ fn every_note() -> Vec<snipdeck_portable::Note> {
             | N::TriggerTaken { .. }
             | N::TriggerOverlap { .. }
             | N::TitleCut { .. }
+            | N::ListNamesCut { .. }
             | N::FirstRowImported { .. }
             | N::UnclosedQuote { .. }
             | N::GroupsFolded { .. }
@@ -2368,23 +2385,31 @@ fn note_args(n: &snipdeck_portable::Note) -> Vec<String> {
         N::UnmappedVariables { label, tokens } | N::UnmappedEspansoVariables { label, tokens } => {
             v(&[label, tokens])
         }
-        N::VariablesDoNotFit { label } => v(&[label]),
-        N::TriggerOnlyOne { label, triggers }
-        | N::TriggerNeedsSeparator { label, triggers }
-        | N::TriggerBadShape { label, triggers } => v(&[label, triggers]),
+        N::VariablesDoNotFit { label } | N::SwitchedOff { label } | N::LooseMatching { label } => {
+            v(&[label])
+        }
+        N::DateLanguage { what, locale } => v(&[what, locale]),
+        N::AppFilter { what, apps } => v(&[what, apps]),
+        N::TriggerOnlyOne { label, triggers } | N::TriggerBadShape { label, triggers } => {
+            v(&[label, triggers])
+        }
         N::DisabledFile { name } => v(&[name]),
         N::NotAMatch { what }
         | N::RegexTriggerOnly { what }
         | N::NoTrigger { what }
         | N::MarkupKept { what }
-        | N::NoText { what } => v(&[what]),
+        | N::NoText { what }
+        | N::DateShift { what }
+        | N::CaseStyle { what } => v(&[what]),
         N::DateFormat { what, format } => v(&[what, format]),
         N::FormField { what, name } => v(&[what, name]),
         N::ColumnsCut { file } | N::FirstRowImported { file } => v(&[file]),
         N::UnclosedQuote { file, row } => vec![file.clone(), row.to_string()],
         N::GroupsFolded { count, list } => vec![count.to_string(), list.clone()],
         N::TriggerOnSensitive { item, trigger } => v(&[item, trigger]),
-        N::ClipsUnreadable { count } | N::SecretsLeftOut { count } => vec![count.to_string()],
+        N::ClipsUnreadable { count } | N::SecretsLeftOut { count } | N::ListNamesCut { count } => {
+            vec![count.to_string()]
+        }
         N::TriggerTooShort { title, trigger } | N::TriggerTaken { title, trigger } => {
             v(&[title, trigger])
         }
@@ -4237,5 +4262,70 @@ fn a_copy_on_another_library_changes_windows_only_when_switched_on_there() {
         r.ui.invoke_autostart_toggled(true);
         assert!(r.ui.get_autostart());
         assert_eq!(r.ctl.borrow().settings().autostart_here, "D:\\Other");
+    });
+}
+
+/// Puts the keyboard in "Daily backups to keep" (the step leaves it at 8) and types `digits`.
+fn type_backups_to_keep(page: &SettingsPage, digits: &str) {
+    element(page, "Keep more backups", AccessibleRole::Button).invoke_accessible_default_action();
+    for digit in digits.chars() {
+        press(page.window(), &digit.to_string());
+    }
+    slint::platform::update_timers_and_animations();
+}
+
+/// A number typed and not yet entered is finished by closing Settings, on every way out.
+#[test]
+fn a_number_still_being_typed_is_kept_when_settings_closes() {
+    use slint::platform::WindowEvent;
+    on_ui_thread(|| {
+        type Close = fn(&SettingsPage);
+        let ways: [(&str, Close); 3] = [
+            ("the page's own close (Esc, Ctrl+W)", |page| {
+                page.invoke_close_requested();
+            }),
+            ("the title bar's X", |page| {
+                page.window().dispatch_event(WindowEvent::CloseRequested);
+            }),
+            ("the X of a window that is not in front", |page| {
+                page.window()
+                    .dispatch_event(WindowEvent::WindowActiveChanged(false));
+                slint::platform::update_timers_and_animations();
+                page.window().dispatch_event(WindowEvent::CloseRequested);
+            }),
+        ];
+        for (way, close) in ways {
+            let r = rig();
+            type_backups_to_keep(&r.ui, "12");
+            assert_eq!(r.ctl.borrow().settings().backups_keep, 8, "{way}");
+            close(&r.ui);
+            assert!(!r.ui.window().is_visible(), "{way}");
+            assert_eq!(r.ctl.borrow().settings().backups_keep, 12, "{way}");
+        }
+    });
+}
+
+#[test]
+fn a_number_dropped_with_esc_stays_dropped_when_settings_closes() {
+    on_ui_thread(|| {
+        let r = rig();
+        type_backups_to_keep(&r.ui, "12");
+        press(r.ui.window(), &key(Key::Escape));
+        assert!(r.ui.window().is_visible(), "the first Esc only drops it");
+        press(r.ui.window(), &key(Key::Escape));
+        slint::platform::update_timers_and_animations();
+        assert!(!r.ui.window().is_visible(), "the next closes the page");
+        assert_eq!(r.ctl.borrow().settings().backups_keep, 8);
+    });
+}
+
+#[test]
+fn a_number_under_the_minimum_is_not_applied_by_closing_settings() {
+    on_ui_thread(|| {
+        let r = rig();
+        type_backups_to_keep(&r.ui, "0");
+        r.ui.invoke_close_requested();
+        assert!(!r.ui.window().is_visible());
+        assert_eq!(r.ctl.borrow().settings().backups_keep, 8);
     });
 }

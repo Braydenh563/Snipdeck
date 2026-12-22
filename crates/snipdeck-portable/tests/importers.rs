@@ -108,10 +108,14 @@ fn folder_imports_txt_and_md_one_item_each() {
         (1, 2, 4)
     );
     assert_eq!(report.items_skipped, 0);
-    // DATA-31: the folder below `sub` is not read, and the import says so once.
+    // DATA-31: the folder below `sub` is not read, and the import says so once; nor are the
+    // three files that are not text (audit round 6, B L8).
     assert_eq!(
         report.warnings,
-        [snipdeck_portable::Warning::DeeperFoldersSkipped { count: 1 }]
+        [
+            snipdeck_portable::Warning::DeeperFoldersSkipped { count: 1 },
+            snipdeck_portable::Warning::OtherFiles { count: 3 },
+        ]
     );
 }
 
@@ -1224,4 +1228,44 @@ fn ditto_reads_at_most_a_capped_number_of_groups() {
         "{:?}",
         report.warnings
     );
+}
+
+/// Row 39: Ditto never leaves `mText` empty; a picture or file clip says its format or path
+/// there, and that is not the clip's text.
+#[test]
+fn ditto_picture_and_file_clips_are_counted_not_imported_as_their_description() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("Data.db");
+    let d = Ditto::new(&path);
+    d.clip(1, 1_700_000_000, Some("CF_DIB"), false, -1);
+    d.data(1, "CF_DIB", &[1, 2, 3, 4]);
+    d.clip(
+        2,
+        1_700_000_100,
+        Some("Copied File - a.pdf - C:\\a.pdf"),
+        false,
+        -1,
+    );
+    d.data(2, "CF_HDROP", &[5, 6]);
+    d.clip(3, 1_700_000_200, Some("PNG"), false, -1);
+    d.data(3, "PNG", &[7]);
+    d.data(3, "HTML Format", b"<img>");
+    d.clip(4, 1_700_000_300, Some("real"), false, -1);
+    d.data(4, "CF_DIB", &[1]);
+    d.data(4, "CF_UNICODETEXT", &utf16z("real text"));
+    d.clip(5, 1_700_000_400, Some("description only"), false, -1);
+    drop(d);
+
+    let mut s = store();
+    let report = import_ditto(&mut s, &path, at(9), &ImportOptions::default()).unwrap();
+    let texts: Vec<_> = contents(&s)[0].2.iter().map(|(_, t)| t.clone()).collect();
+    assert_eq!(texts, ["description only", "real text"]);
+    assert!(
+        report
+            .warnings
+            .contains(&Warning::NonTextSkipped { count: 3 }),
+        "{:?}",
+        report.warnings
+    );
+    assert_eq!(report.items_skipped, 3);
 }

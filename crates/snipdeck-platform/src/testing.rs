@@ -45,6 +45,10 @@ pub struct FakeClipboard {
     pub writes_left: Option<u32>,
     /// The snapshot left a format out (`is_complete` is false).
     pub incomplete_snapshot: bool,
+    /// How many of the next snapshots leave a format out, before `incomplete_snapshot` counts.
+    pub partial_snapshots: u32,
+    /// The last snapshot was one of `partial_snapshots`.
+    pub snapshot_partial: bool,
     /// What `restore` returns.
     pub restore_result: Option<Result<bool, Error>>,
     /// What `restore_forced` returns.
@@ -82,6 +86,10 @@ pub struct FakeClipboard {
     pub held_files: Vec<String>,
     /// The Explorer copy holds more files than a paste takes (`ClipFiles::TooMany`).
     pub files_too_many: bool,
+    /// The sequence number at the last `snapshot`.
+    pub snapshot_sequence: u32,
+    /// The numbers the content on the clipboard had before it was put back.
+    pub same_content: crate::win_formats::SameContent,
     /// The sequence number right after the latest write.
     pub write_sequence: Option<u32>,
     /// How many clears fail with "busy" before one works (the clipboard is open elsewhere).
@@ -142,6 +150,8 @@ impl FakeClipboard {
         self.current_idx = self.snapshot_idx;
         self.known_len = self.written.len();
         self.restored = Some(self.snapshot_excluded);
+        self.same_content
+            .put_back(self.snapshot_sequence, self.sequence);
     }
 
     /// Whether this write may go through (uses up one of `writes_left`).
@@ -171,11 +181,14 @@ impl Clipboard for FakeClipboard {
     type Written = ();
     fn snapshot(&mut self) -> Result<(), Error> {
         self.log.push("snapshot".into());
+        self.snapshot_partial = self.partial_snapshots > 0;
+        self.partial_snapshots = self.partial_snapshots.saturating_sub(1);
         if self.fail_snapshot {
             Err(Error::Clipboard("busy".into()))
         } else {
             self.snapshot_len = self.written.len();
             self.snapshot_idx = self.index();
+            self.snapshot_sequence = self.sequence;
             self.snapshot_excluded = self.content_excluded();
             Ok(())
         }
@@ -214,7 +227,7 @@ impl Clipboard for FakeClipboard {
         true
     }
     fn is_complete(&self, (): &()) -> bool {
-        !self.incomplete_snapshot
+        !self.incomplete_snapshot && !self.snapshot_partial
     }
     fn restore(&mut self, (): (), (): ()) -> Result<bool, Error> {
         self.log.push("restore".into());

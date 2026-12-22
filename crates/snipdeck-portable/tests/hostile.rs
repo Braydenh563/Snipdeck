@@ -17,7 +17,9 @@ mod common;
 use std::io::{Cursor, Write};
 
 use common::*;
-use snipdeck_portable::{BoardLayout, Error, ExportOptions, ImportOptions, Limits, import_archive};
+use snipdeck_portable::{
+    BoardLayout, Error, ExportOptions, ImportOptions, Limits, decode_archive, import_archive,
+};
 use snipdeck_store::Store;
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipWriter};
@@ -631,4 +633,41 @@ fn a_failed_import_leaves_no_blobs_or_tags_behind() {
     let r = import_archive(&mut s, Cursor::new(broken), "x", at(1), &opts());
     assert!(r.is_err());
     assert_eq!(counts(&s), (0, 0, 0, 0));
+}
+
+// ---- work ----
+
+/// Audit round 6, B L2 / C A5: parent chains were walked once per entry, so a small crafted file
+/// kept the import busy. The bound is generous: walked once it takes seconds in a debug build,
+/// walked per entry many minutes.
+#[test]
+fn long_parent_chains_cost_in_proportion() {
+    const N: usize = 200_000;
+    let id = |kind: u8, n: usize| format!("00000000-0000-7000-80{kind:02x}-{n:012x}");
+    let tags = edit_json(&valid(), "items.json", |doc| {
+        doc["tags"] = (0..N)
+            .map(|n| {
+                let parent = (n > 0).then(|| id(1, n - 1));
+                serde_json::json!({"id": id(1, n), "name": format!("t{n}"), "parent": parent})
+            })
+            .collect();
+    });
+    let tags = edit_json(&tags, "manifest.json", |m| m["counts"]["tags"] = N.into());
+    let groups = edit_json(&valid(), "items.json", |doc| {
+        doc["boards"][0]["lists"][0]["groups"] = (0..N)
+            .map(|n| {
+                let parent = (n > 0).then(|| id(2, n - 1));
+                serde_json::json!({"id": id(2, n), "name": format!("g{n}"), "parent": parent})
+            })
+            .collect();
+    });
+    let started = std::time::Instant::now();
+    decode_archive(Cursor::new(tags), "x", at(1), &opts()).unwrap();
+    let deep = decode_archive(Cursor::new(groups), "x", at(1), &opts());
+    assert!(matches!(deep, Err(Error::Malformed { .. })));
+    assert!(
+        started.elapsed() < std::time::Duration::from_mins(1),
+        "{:?}",
+        started.elapsed()
+    );
 }

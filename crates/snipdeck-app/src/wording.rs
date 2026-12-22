@@ -28,7 +28,7 @@ use crate::{
     item_editor::{AttachmentView, EditorProblem, SaveFailure, TemplateProblem},
     settings::{DockEdge, HotkeyAction, Theme},
     starter::StarterWords,
-    toast::ToastMessage,
+    toast::{NoTemplate, ToastMessage},
 };
 
 /// The text of the message box shown when the app cannot start, in the language selected now.
@@ -184,6 +184,9 @@ where
         new_list: texts.get_new_list().into(),
         new_palette: texts.get_new_palette().into(),
         new_board: texts.get_new_board().into(),
+        blank_name: texts.get_blank_name().into(),
+        blank_date: texts.get_blank_date().into(),
+        blank: texts.get_blank().into(),
     }
 }
 
@@ -243,6 +246,7 @@ pub fn import_warning_text(window: &SettingsPage, warning: &Warning) -> String {
     let text = match warning {
         Warning::NewerMinorVersion { found } => texts.invoke_newer_minor_version(found.into()),
         Warning::UnknownEntries { count: n } => texts.invoke_unknown_entries(count(*n)),
+        Warning::OtherFiles { count: n } => texts.invoke_other_files(count(*n)),
         Warning::UnreferencedAssets { count: n } => texts.invoke_unreferenced_assets(count(*n)),
         Warning::SensitiveNeedKey { count: n } => texts.invoke_sensitive_need_key(count(*n)),
         Warning::CannotDecrypt { title } => texts.invoke_cannot_decrypt(title.into()),
@@ -287,9 +291,18 @@ fn note_text(
         Note::TriggerOnlyOne { label, triggers } => {
             texts.invoke_note_trigger_only_one(entry_label(texts, label), triggers.into())
         }
-        Note::TriggerNeedsSeparator { label, triggers } => {
-            texts.invoke_note_trigger_needs_separator(entry_label(texts, label), triggers.into())
+        Note::SwitchedOff { label } => texts.invoke_note_switched_off(entry_label(texts, label)),
+        Note::DateShift { what } => texts.invoke_note_date_shift(entry_label(texts, what)),
+        Note::DateLanguage { what, locale } => {
+            texts.invoke_note_date_language(entry_label(texts, what), locale.into())
         }
+        Note::AppFilter { what, apps } => {
+            texts.invoke_note_app_filter(entry_label(texts, what), apps.into())
+        }
+        Note::LooseMatching { label } => {
+            texts.invoke_note_loose_matching(entry_label(texts, label))
+        }
+        Note::CaseStyle { what } => texts.invoke_note_case_style(entry_label(texts, what)),
         Note::TriggerBadShape { label, triggers } => {
             texts.invoke_note_trigger_bad_shape(entry_label(texts, label), triggers.into())
         }
@@ -331,6 +344,7 @@ fn note_text(
         }
         Note::ClipsUnreadable { count: n } => texts.invoke_note_clips_unreadable(count(*n)),
         Note::SecretsLeftOut { count: n } => texts.invoke_note_secrets_left_out(count(*n)),
+        Note::ListNamesCut { count: n } => texts.invoke_note_list_names_cut(count(*n)),
         Note::TitleCut {
             count: n,
             title_chars,
@@ -630,6 +644,13 @@ where
             t.invoke_pinned(*on, i32::try_from(*count).unwrap_or(i32::MAX))
         }
         ToastMessage::Duplicated => t.invoke_duplicated(),
+        ToastMessage::NoTemplate(why) => t.invoke_no_template(match why {
+            NoTemplate::NotText => 0,
+            NoTemplate::Same => 1,
+            NoTemplate::TooDifferent => 2,
+            NoTemplate::TooLong => 3,
+            NoTemplate::EditorOpen => 4,
+        }),
         ToastMessage::ListAdded => t.invoke_list_added(),
         ToastMessage::ListSaved => t.invoke_list_saved(),
         ToastMessage::SwitchToManual { .. } => t.invoke_switch_to_manual(),

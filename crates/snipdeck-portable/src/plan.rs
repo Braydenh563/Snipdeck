@@ -18,13 +18,13 @@ use std::collections::{BTreeSet, HashMap, HashSet};
 
 use snipdeck_core::{
     BlobRef, Board, BoardId, Content, FileEntry, Format, FormatKind, Formats, Group, GroupId, Item,
-    ItemId, ItemKind, ItemLabel, List, ListAccent, ListIcon, ListId, ListView, Name, Placement,
-    Sort, Tag, TagId, Timestamp, Trigger,
+    ItemId, ItemKind, ItemLabel, List, ListAccent, ListIcon, ListId, ListView, MAX_GROUP_DEPTH,
+    Name, Placement, Sort, Tag, TagId, Timestamp, Trigger,
 };
 use snipdeck_store::crypto::{DataKey, Slot};
 use snipdeck_store::{
-    Batch, BlobStore, BoardRepo, GroupRepo, ItemRepo, ListRepo, TagRepo, TrashRepo, TriggerRepo,
-    name_key,
+    Batch, BlobStore, BoardRepo, GroupEnd, GroupRepo, ItemRepo, ListRepo, TagRepo, TrashRepo,
+    TriggerRepo, name_key,
 };
 
 use crate::error::{Error, Result};
@@ -202,6 +202,8 @@ impl PlanItem {
 /// A group of a list in a plan.
 #[derive(Debug)]
 pub(crate) struct PlanGroup {
+    /// The group's id in the archive it came from (see [`PlanItem::origin`]).
+    pub origin: Option<GroupId>,
     pub name: Name,
     pub collapsed: bool,
     pub colour: Option<ListAccent>,
@@ -560,6 +562,8 @@ struct Existing {
     /// The first board of each name, in the library's order.
     board_names: HashMap<String, BoardId>,
     list_ids: HashSet<ListId>,
+    /// The lists the library had before the restore began.
+    live_lists: HashSet<ListId>,
     /// The first list of each name in each board.
     list_names: HashMap<(BoardId, String), ListId>,
 }
@@ -570,6 +574,7 @@ impl Existing {
         for board in boards {
             have.add_board(board);
             for list in lib.lists(board.id)? {
+                have.live_lists.insert(list.id);
                 have.add_list(&list);
             }
         }
@@ -667,6 +672,10 @@ fn write(
     };
     // The same for the codes in use (A3-1).
     let mut book = lib.trigger_book()?;
+    // Groups are made once every list is in: two archived lists can land in one live list, and
+    // a join by name has to know all the groups of that name that do.
+    let archived = archived_groups(plan);
+    let mut grouped: Vec<ListGroups> = Vec::new();
 
     for plan_board in &mut plan.boards {
         let existing_board = if plan.reuse_existing {
@@ -738,44 +747,253 @@ fn write(
                 }
                 report.items_added += 1;
             }
-            make_groups(lib, list_id, &plan_list.groups, &members)?;
+            ListGroups::add(&mut grouped, list_id, &mut plan_list.groups, members);
         }
+    }
+    for list in grouped {
+        // Only a list that was there before this restore can hold a group to join.
+        let reuse = have.live_lists.contains(&list.id);
+        make_groups(lib, list.id, &list.groups, list.members, reuse, &archived)?;
     }
     Ok(())
 }
 
-/// Makes a list's groups, the deepest first so that a parent can take the groups nested in it
-/// where they stand. Items skipped as duplicates leave their group short; a group left with
-/// nothing in it (and nothing nested in it) is not made.
+/// Every group id the plan archives.
+fn archived_groups(plan: &Plan) -> HashSet<GroupId> {
+    let lists = plan.boards.iter().flat_map(|board| &board.lists);
+    lists
+        .flat_map(|list| &list.groups)
+        .filter_map(|group| group.origin)
+        .collect()
+}
+
+/// The groups to make in one list, from every archived list that landed in it.
+struct ListGroups {
+    id: ListId,
+    groups: Vec<PlanGroup>,
+    /// The new items of each group, by the group's index.
+    members: Vec<Vec<ItemId>>,
+}
+
+impl ListGroups {
+    fn add(
+        all: &mut Vec<Self>,
+        id: ListId,
+        groups: &mut Vec<PlanGroup>,
+        members: Vec<Vec<ItemId>>,
+    ) {
+        let index = all
+            .iter()
+            .position(|list| list.id == id)
+            .unwrap_or_else(|| {
+                all.push(Self {
+                    id,
+                    groups: Vec::new(),
+                    members: Vec::new(),
+                });
+                all.len() - 1
+            });
+        let list = &mut all[index];
+        let base = list.groups.len();
+        list.groups.extend(groups.drain(..).map(|mut group| {
+            group.parent = group.parent.map(|parent| parent + base);
+            group
+        }));
+        list.members.extend(members);
+    }
+}
+
+/// Makes a list's groups. Items skipped as duplicates leave their group short; a group left
+/// with nothing in it (and nothing nested in it) is not made.
+///
+/// With `reuse` (a restore into a list the library already had), a group the list still has is
+/// the archived one ([`LiveGroups::pair`]): the items join it, and a group that is gone is made
+/// again inside it, where there is room.
 fn make_groups(
     lib: &mut Batch<'_>,
     list: ListId,
     groups: &[PlanGroup],
-    members: &[Vec<ItemId>],
+    members: Vec<Vec<ItemId>>,
+    reuse: bool,
+    archived: &HashSet<GroupId>,
 ) -> Result<()> {
+    // Nothing came in that belongs to a group: the common case of a restore, and free.
+    if members.iter().all(Vec::is_empty) {
+        return Ok(());
+    }
+    let live = if reuse {
+        LiveGroups::read(lib, list)?
+    } else {
+        LiveGroups::default()
+    };
+    let found = live.pair(groups, archived);
+    // Nothing to join: every group is made in one pass.
+    if found.iter().all(Option::is_none) {
+        // A parent comes before the groups nested in it.
+        let mut made: Vec<(Group, Vec<ItemId>)> = Vec::with_capacity(groups.len());
+        for (plan, ids) in groups.iter().zip(members) {
+            let mut group = new_group(list, plan);
+            group.parent = plan.parent.map(|p| made[p].0.id);
+            made.push((group, ids));
+        }
+        lib.import_groups(list, &made)?;
+        return Ok(());
+    }
+    for (id, items) in found.iter().zip(&members) {
+        if let Some(id) = *id {
+            for item in items {
+                lib.join_group(*item, id, GroupEnd::Last)?;
+            }
+        }
+    }
     let mut made: Vec<Option<Group>> = vec![None; groups.len()];
-    // A parent comes before the groups nested in it, so going backwards finds children first.
+    // How many levels each group made here holds, itself included.
+    let mut height = vec![0_usize; groups.len()];
+    // The deepest first, so that a parent can take the groups nested in it where they stand: a
+    // parent comes before them, so going backwards finds children first.
     for index in (0..groups.len()).rev() {
         let plan = &groups[index];
-        let children: Vec<GroupId> = (index + 1..groups.len())
-            .filter(|c| groups[*c].parent == Some(index))
-            .filter_map(|c| made[c].as_ref().map(|g| g.id))
+        let inner: Vec<usize> = (index + 1..groups.len())
+            .filter(|c| groups[*c].parent == Some(index) && made[*c].is_some())
+            .collect();
+        let children: Vec<GroupId> = inner
+            .iter()
+            .filter_map(|c| made[*c].as_ref().map(|g| g.id))
             .collect();
         let ids = &members[index];
-        if ids.is_empty() && children.is_empty() {
+        if found[index].is_some() || (ids.is_empty() && children.is_empty()) {
             continue;
         }
-        let mut group = Group::new(list, plan.name.clone());
-        group.collapsed = plan.collapsed;
-        group.colour = plan.colour;
+        let group = new_group(list, plan);
         if children.is_empty() {
             lib.create_group(&group, ids)?;
         } else {
             lib.restore_group(&group, ids, &children)?;
         }
+        height[index] = 1 + inner.iter().map(|c| height[*c]).max().unwrap_or(0);
         made[index] = Some(group);
     }
+    // A group made again under one that was still there goes to the end of it. One that has
+    // since been moved too deep to hold it leaves the new group on its own.
+    let roots: Vec<(GroupId, GroupId)> = (0..groups.len())
+        .filter_map(|i| {
+            let parent = found[groups[i].parent?]?;
+            let group = made[i].as_ref()?.id;
+            (live.depth(parent) + 1 + height[i] <= MAX_GROUP_DEPTH).then_some((group, parent))
+        })
+        .collect();
+    if roots.is_empty() {
+        return Ok(());
+    }
+    // Where each group's run ends, kept up to date as runs are moved.
+    let mut tails: HashMap<GroupId, ItemId> = lib
+        .groups_of(list)?
+        .into_iter()
+        .filter_map(|run| Some((run.group.id, *run.run.last()?)))
+        .collect();
+    for (group, parent) in roots {
+        let (Some(end), Some(new_end)) = (tails.get(&parent).copied(), tails.get(&group).copied())
+        else {
+            continue;
+        };
+        lib.reparent_group(group, Some(parent), Placement::After(end))?;
+        // The groups around the parent that ended where it did now end here too.
+        let mut at = Some(parent);
+        while let Some(id) = at {
+            if tails.get(&id) == Some(&end) {
+                tails.insert(id, new_end);
+            }
+            at = live.parent(id);
+        }
+    }
     Ok(())
+}
+
+fn new_group(list: ListId, plan: &PlanGroup) -> Group {
+    let mut group = Group::new(list, plan.name.clone());
+    group.collapsed = plan.collapsed;
+    group.colour = plan.colour;
+    group
+}
+
+/// The groups a list had before a restore added to it, top to bottom.
+#[derive(Default)]
+struct LiveGroups(Vec<Group>);
+
+impl LiveGroups {
+    fn read(lib: &Batch<'_>, list: ListId) -> Result<Self> {
+        let runs = lib.groups_of(list)?;
+        Ok(Self(runs.into_iter().map(|run| run.group).collect()))
+    }
+
+    fn parent(&self, id: GroupId) -> Option<GroupId> {
+        self.0.iter().find(|g| g.id == id).and_then(|g| g.parent)
+    }
+
+    /// How many groups are around `id`.
+    fn depth(&self, id: GroupId) -> usize {
+        std::iter::successors(self.parent(id), |p| self.parent(*p))
+            .take(MAX_GROUP_DEPTH)
+            .count()
+    }
+
+    /// For each archived group, the live group that it is, if any. First by id, wherever it
+    /// has been moved or whatever it is called now. Then, outermost first, by name (ignoring
+    /// case) under the same parent, and only when that is certain: one archived group of the
+    /// list has that parent and name, and one live group does. Ids are new after a restore, so
+    /// a name is often all there is; a second group of a name is better than a wrong merge.
+    /// `archived` is every id the plan holds: a live group with one of them is that group and
+    /// is never taken for another.
+    fn pair(&self, groups: &[PlanGroup], archived: &HashSet<GroupId>) -> Vec<Option<GroupId>> {
+        let mut found: Vec<Option<GroupId>> = vec![None; groups.len()];
+        if self.0.is_empty() {
+            return found;
+        }
+        let mut taken: HashSet<GroupId> = HashSet::new();
+        for (slot, plan) in found.iter_mut().zip(groups) {
+            *slot = plan
+                .origin
+                .filter(|id| self.0.iter().any(|g| g.id == *id) && taken.insert(*id));
+        }
+        let keys: Vec<String> = groups.iter().map(|g| name_key(g.name.as_str())).collect();
+        let live_keys: Vec<String> = self.0.iter().map(|g| name_key(g.name.as_str())).collect();
+        // A parent comes before the groups nested in it, so it is matched before they are.
+        for index in 0..groups.len() {
+            if found[index].is_some() {
+                continue;
+            }
+            let parent = match groups[index].parent {
+                None => None,
+                Some(p) => match found.get(p).copied().flatten() {
+                    Some(id) => Some(id),
+                    None => continue,
+                },
+            };
+            let key = &keys[index];
+            let twins = groups
+                .iter()
+                .zip(&keys)
+                .filter(|(other, other_key)| {
+                    let around = other.parent.map(|p| found.get(p).copied().flatten());
+                    around == parent.map(Some) && *other_key == key
+                })
+                .count();
+            let mut same = self
+                .0
+                .iter()
+                .zip(&live_keys)
+                .filter(|(g, live_key)| g.parent == parent && *live_key == key)
+                .map(|(g, _)| g);
+            if twins == 1
+                && let (Some(live), None) = (same.next(), same.next())
+                && !archived.contains(&live.id)
+                && taken.insert(live.id)
+            {
+                found[index] = Some(live.id);
+            }
+        }
+        found
+    }
 }
 
 fn build_item(

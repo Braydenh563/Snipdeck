@@ -59,7 +59,7 @@ msgid "A Panel that a shortcut or the tray showed hides after a paste or copy. A
 msgstr "通过快捷键或托盘显示的面板会在粘贴或复制后隐藏。保持打开的面板会保持显示，已停靠的面板会在粘贴后收回成标签。"
 
 msgid "A backup does not hold the Trash, so the rebuilt library starts with an empty Trash."
-msgstr "备份不包含回收站，因此重建后的库回收站为空。"
+msgstr "备份不包含回收站，因此重建后的资料库回收站为空。"
 
 msgid "A backup does not hold the Trash: what was in the Trash is not restored."
 msgstr "备份不包含回收站：回收站中的内容不会还原。"
@@ -223,6 +223,9 @@ msgstr "添加片段"
 msgid "Add list"
 msgstr "添加列表"
 
+msgid "Add question"
+msgstr "添加问题"
+
 msgid "Add selected item to paste stack"
 msgstr "将所选片段添加到粘贴堆栈"
 
@@ -314,6 +317,10 @@ msgstr "同时删除其片段"
 msgid "Also forget the encryption key"
 msgstr "同时忘记加密密钥"
 
+msgid "Also in {n} other place"
+msgid_plural "Also in {n} other places"
+msgstr[0] "同时用于其他 {n} 处"
+
 msgid "Also keep what I copy?"
 msgstr "同时保留我复制的内容？"
 
@@ -350,6 +357,9 @@ msgstr "再次使用某个答案，并进行转换"
 msgid "An item is open in the editor, so the pasted text was not added. Close it, then paste again."
 msgstr "编辑器中已打开一个片段，所以粘贴的文本没有添加。请先关闭它，再重新粘贴。"
 
+msgid "An item is open in the editor. Close it, then make the template again."
+msgstr "编辑器中已打开一个片段。请先关闭它，再重新创建模板。"
+
 msgid "Analogous"
 msgstr "邻近色"
 
@@ -372,7 +382,7 @@ msgid "Another item already uses this trigger."
 msgstr "另一个片段已使用此触发词。"
 
 msgid "Another job on your library is still running. Try again when it has finished."
-msgstr "的资料库上还有另一项操作正在进行。请在完成后再试。"
+msgstr "你的资料库上还有另一项操作正在进行。请在完成后再试。"
 
 msgid "Another list on this board already has this name."
 msgstr "此看板的另一个列表已使用这个名称。"
@@ -382,6 +392,9 @@ msgstr "其他程序已在使用 {}。"
 
 msgid "Another program is using your Snipdeck library, so Snipdeck can’t open it. Close any other Snipdeck and any program that has the folder open, then start Snipdeck again."
 msgstr "另一个程序正在使用你的 Snipdeck 资料库，所以 Snipdeck 无法打开它。请关闭其他所有 Snipdeck 和打开了该文件夹的程序，然后重新启动 Snipdeck。"
+
+msgid "Another question already has this name. Choose a different one."
+msgstr "另一个问题已使用此名称。请选择其他名称。"
 
 msgid "Anywhere in Windows"
 msgstr "Windows 中的任何位置"
@@ -409,6 +422,12 @@ msgstr "方向键调整面板大小"
 
 msgid "As soon as it is typed"
 msgstr "输入后立即触发"
+
+msgid "Ask each time…"
+msgstr "每次询问…"
+
+msgid "Ask for “{}” each time you use this item"
+msgstr "每次使用此片段时询问“{}”"
 
 msgid "Asks for a date, today if left empty"
 msgstr "询问日期，留空则为今天"
@@ -485,6 +504,9 @@ msgstr "放在选项前，表示默认选中它。空选项即“无”。"
 
 msgid "Below"
 msgstr "下方"
+
+msgid "Blank"
+msgstr "空白"
 
 msgid "Blue"
 msgstr "蓝色"
@@ -651,8 +673,8 @@ msgstr "可选择舒适行、紧凑行或磁贴。"
 msgid "Choose folder…"
 msgstr "选择文件夹…"
 
-msgid "Choose one to add it where the cursor is. It is filled in when you use the item."
-msgstr "选择一项，将其添加到光标所在位置。使用该片段时会填入内容。"
+msgid "Choose one to add it at the cursor, or select text first to turn it into one."
+msgstr "选择一项添加到光标处；先选中文字，则将其变成占位符。"
 
 msgid "Choose tags"
 msgstr "选择标签"
@@ -990,13 +1012,13 @@ msgid "Couldn’t erase everything. Quit Snipdeck and try again."
 msgstr "无法全部删除。请退出 Snipdeck 后重试。"
 
 msgid "Couldn’t export your library. Try again, or pick another folder."
-msgstr "无法导出你的库。请重试，或选择其他文件夹。"
+msgstr "无法导出你的资料库。请重试，或选择其他文件夹。"
 
 msgid "Couldn’t export your library: Snipdeck isn’t allowed to write there. Check that the folder isn’t read-only and that your account may change it, then try again."
 msgstr "无法导出你的资料库：Snipdeck 没有写入该位置的权限。请检查文件夹是否为只读，以及你的账户是否可以修改它，然后重试。"
 
 msgid "Couldn’t export your library: an attachment, or your attachments together, are too big for a .snipdeck file (64 MB for one file, 8 GB in all). Remove or shrink the biggest files, then try again."
-msgstr "无法导出你的库：某个附件或所有附件的总大小超出 .snipdeck 文件的上限(单个文件 64 MB,总计 8 GB)。请删除或压缩最大的文件，然后重试。"
+msgstr "无法导出你的资料库：某个附件或所有附件的总大小超出 .snipdeck 文件的上限(单个文件 64 MB,总计 8 GB)。请删除或压缩最大的文件，然后重试。"
 
 msgid "Couldn’t export your library: it is locked. Unlock it, then try again."
 msgstr "无法导出你的资料库：资料库已锁定。请先解锁，然后重试。"
@@ -1104,7 +1126,7 @@ msgid "Couldn’t pick a colour from the screen"
 msgstr "无法从屏幕上取色"
 
 msgid "Couldn’t put back what you had copied: another program kept the clipboard busy"
-msgstr "无法恢复您之前复制的内容：另一个程序一直占用剪贴板"
+msgstr "无法恢复你之前复制的内容：另一个程序一直占用剪贴板"
 
 msgid "Couldn’t reach the clipboard. Another app may be using it."
 msgstr "无法访问剪贴板。可能有其他应用正在使用它。"
@@ -1119,7 +1141,7 @@ msgid "Couldn’t rename the tag."
 msgstr "无法重命名标签。"
 
 msgid "Couldn’t reopen your library. Restart Snipdeck. Your files have not been changed."
-msgstr "无法重新打开你的库。请重启 Snipdeck。你的文件没有被改动。"
+msgstr "无法重新打开你的资料库。请重启 Snipdeck。你的文件没有被改动。"
 
 msgid "Couldn’t restore that backup. Choose another backup, or try again."
 msgstr "无法还原该备份。请选择其他备份，或重试。"
@@ -1228,6 +1250,9 @@ msgstr "深色"
 
 msgid "Data folder"
 msgstr "数据文件夹"
+
+msgid "Date"
+msgstr "日期"
 
 msgid "Date and time format"
 msgstr "日期和时间格式"
@@ -1564,7 +1589,7 @@ msgid "Everything in the Trash is deleted for good. This can’t be undone."
 msgstr "回收站中的所有内容都将被永久删除，此操作无法撤销。"
 
 msgid "Everything in your library goes: boards, lists, items, images, drafts and backups. Export first if you want a copy. Your settings stay. Deleted files may still be recoverable with disk tools unless your disk is encrypted."
-msgstr "库中的所有内容都会被删除：看板、列表、片段、图片、草稿和备份。如需副本，请先导出。你的设置会保留。如果磁盘未加密，已删除的文件仍可能被磁盘工具恢复。"
+msgstr "资料库中的所有内容都会被删除：看板、列表、片段、图片、草稿和备份。如需副本，请先导出。你的设置会保留。如果磁盘未加密，已删除的文件仍可能被磁盘工具恢复。"
 
 msgid "Everything lives in your library. You can add a first item in a minute:"
 msgstr "一切都保存在你的资料库中。一分钟就能添加第一个片段："
@@ -1725,6 +1750,9 @@ msgstr "带格式（保留应用的字体）：在 Word、OneNote 和 Outlook �
 msgid "Fraktur"
 msgstr "哥特体"
 
+msgid "From an earlier form. Fills in only what you have not answered yet."
+msgstr "来自之前的表单。只填写你尚未回答的内容。"
+
 msgid "From another library"
 msgstr "来自其他资料库"
 
@@ -1754,6 +1782,9 @@ msgstr "请为看板命名。"
 
 msgid "Give the list a name."
 msgstr "请为列表命名。"
+
+msgid "Give the question a name."
+msgstr "请为问题命名。"
 
 msgid "Gives the Panel a taskbar button and an Alt+Tab entry while it is on screen. Pasting still goes to the app you were in before. Off keeps it out of both; the tray icon and the Panel shortcut still bring it back."
 msgstr "面板在屏幕上时，为它显示任务栏按钮和 Alt+Tab 条目。粘贴仍会进入你之前所在的应用。关闭后两处都不显示；仍可通过托盘图标和面板快捷键调出。"
@@ -2288,6 +2319,9 @@ msgstr "长格式：{}"
 msgid "Lowest: {}"
 msgstr "最小值：{}"
 
+msgid "Made from the items you selected, which stay as they are. Each part in curly brackets is a place where they differ."
+msgstr "根据所选片段生成，原片段保持不变。花括号中的每个部分都是它们的不同之处。"
+
 msgid "Main list"
 msgstr "主列表"
 
@@ -2302,6 +2336,9 @@ msgstr "主列表密度：紧凑"
 
 msgid "Main window"
 msgstr "主窗口"
+
+msgid "Make a template from these…"
+msgstr "用这些片段制作模板…"
 
 msgid "Make current"
 msgstr "设为当前颜色"
@@ -2573,6 +2610,12 @@ msgstr "名称"
 msgid "Name for the new tag"
 msgstr "新标签的名称"
 
+msgid "Name of the question"
+msgstr "问题名称"
+
+msgid "Name of the question, such as Customer"
+msgstr "问题名称，例如客户"
+
 msgid "Names can have at most {} characters"
 msgstr "名称最多 {} 个字符"
 
@@ -2822,6 +2865,9 @@ msgstr "没有项目带此标签"
 msgid "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} day, whichever comes first. Passwords from password managers and sensitive items are never kept."
 msgid_plural "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and sensitive items are never kept."
 msgstr[0] "除非你选择“是”，否则不会保存任何内容，你也可以随时在设置中更改。“最近”只在此电脑上保存你复制的文本，保留最近 {} 次复制或 {} 天，以先到者为准。密码管理器中的密码和敏感片段绝不会保存。"
+
+msgid "Nothing left to fill in"
+msgstr "没有需要填写的内容了"
 
 msgid "Nothing matches the filter"
 msgstr "没有与筛选条件匹配的内容"
@@ -3075,8 +3121,8 @@ msgstr "橙色"
 msgid "Other colour"
 msgstr "其他颜色"
 
-msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on) and the clipboard when you use an item."
-msgstr "在该文件夹之外，Snipdeck 只会写入 Windows 开机启动项（如果你开启了它）、资源管理器右键菜单项（如果你保持开启），以及在你使用片段时写入剪贴板。"
+msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on), the clipboard when you use an item, and, when you paste a File item, copies of its files in %TEMP%\\Snipdeck or %USERPROFILE%\\Snipdeck paste files, removed by a later paste, a cleared clipboard or the next start."
+msgstr "在该文件夹之外，Snipdeck 只写入 Windows 开机启动设置（如果你开启）、资源管理器右键菜单（如果你保持开启）、使用片段时的剪贴板，以及粘贴文件片段时这些文件的副本。副本位于 %TEMP%\\Snipdeck 或 %USERPROFILE%\\Snipdeck paste files，会在之后的粘贴、清空剪贴板或下次启动时删除。"
 
 msgid "PNG ink: dark (click for theme colour)"
 msgstr "PNG 颜色：深色（点击改为主题色）"
@@ -3980,6 +4026,9 @@ msgstr "查看提示"
 msgid "Select"
 msgstr "选择"
 
+msgid "Select a part of the text that changes, such as a name. Snipdeck asks for it when you use the item."
+msgstr "选择文本中会变化的部分，例如姓名。使用该片段时，Snipdeck 会询问。"
+
 msgid "Select all"
 msgstr "全选"
 
@@ -3995,17 +4044,26 @@ msgstr "选择所有片段"
 msgid "Select items"
 msgstr "选择片段"
 
+msgid "Select only text, code or link items. Pictures, files and templates can’t be used."
+msgstr "请只选择文本、代码或链接片段。图片、文件和模板不能使用。"
+
 msgid "Select or unselect the row"
 msgstr "选中或取消选中该行"
 
 msgid "Select part of it, then click a style to rewrite that part."
 msgstr "选中一部分，再点击样式即可改写。"
 
+msgid "Select plain text only, not part of a placeholder."
+msgstr "请只选择普通文本，不要选择占位符的一部分。"
+
 msgid "Select several items"
 msgstr "选择多个片段"
 
 msgid "Select the items to group first"
 msgstr "请先选择要分组的片段"
+
+msgid "Select the part of the text that changes, such as a name."
+msgstr "选择文本中会变化的部分，例如姓名。"
 
 msgid "Selected symbol"
 msgstr "所选符号"
@@ -4214,6 +4272,9 @@ msgstr "Snipdeck（快捷键已暂停）"
 
 msgid "Snipdeck always keeps the default board"
 msgstr "Snipdeck 始终保留默认看板"
+
+msgid "Snipdeck asks for “{0}” each time you use this item, and suggests “{1}”."
+msgstr "每次使用此片段时，Snipdeck 都会询问“{0}”，并建议“{1}”。"
 
 msgid "Snipdeck cannot write to its data folder: {}"
 msgstr "Snipdeck 无法写入其数据文件夹：{}"
@@ -4594,6 +4655,9 @@ msgstr "该文件超过 {} MB，即单个片段可容纳的上限。"
 msgid "That is too many files to add at once"
 msgstr "一次添加的文件太多"
 
+msgid "That is too much text to compare. Select fewer or shorter items."
+msgstr "要比较的文字太多。请选择更少或更短的片段。"
+
 msgid "That isn’t a Beeftext export."
 msgstr "这不是 Beeftext 导出文件。"
 
@@ -4640,7 +4704,7 @@ msgid "The Picker"
 msgstr "选择器"
 
 msgid "The Store version keeps your library inside the app, so uninstalling removes it. Back up now also saves a copy in Documents > Snipdeck backups."
-msgstr "应用商店版将资源库保存在应用内，卸载时会一并删除。“立即备份”还会在 文档 > Snipdeck backups 中保存一份副本。"
+msgstr "应用商店版将资料库保存在应用内，卸载时会一并删除。“立即备份”还会在 文档 > Snipdeck backups 中保存一份副本。"
 
 msgid "The Trash is empty"
 msgstr "回收站为空"
@@ -4768,9 +4832,6 @@ msgstr "列表最多可包含 {} 个程序。"
 msgid "The list “{}” is deleted for good, with {}. This can’t be undone."
 msgstr "列表“{}”将被永久删除，包括 {}。此操作无法撤销。"
 
-msgid "The master password could not be changed. Nothing was changed. If this keeps failing, clear Recent and try again."
-msgstr "无法更改主密码。未做任何更改。如果一直失败，请清除“最近”后重试。"
-
 msgid "The newest backup is from {}, {} days ago ({} kept)."
 msgstr "最新备份是 {} 的，{} 天前（保留 {} 份）。"
 
@@ -4851,6 +4912,12 @@ msgstr "没有可保存到的列表。请先添加列表。"
 msgid "These shortcuts are not working: {}. Settings > Shortcuts says why."
 msgstr "以下快捷键无法使用：{}。原因见 设置 > 快捷键。"
 
+msgid "These texts are the same, so there is nothing to fill in"
+msgstr "这些文字相同，没有需要填写的地方"
+
+msgid "These texts have too little in common for one template"
+msgstr "这些文字的共同之处太少，无法做成一个模板"
+
 msgid "Third-party notices"
 msgstr "第三方声明"
 
@@ -4859,7 +4926,7 @@ msgid_plural "This backup holds {} items; the one before held {}. The older back
 msgstr[0] "此备份包含 {} 个片段，上一次备份包含 {} 个。较旧的备份已保留。请检查是否误删了内容。"
 
 msgid "This backup is from another library."
-msgstr "此备份来自另一个库。"
+msgstr "此备份来自另一个资料库。"
 
 msgid "This board"
 msgstr "此看板"
@@ -4915,6 +4982,9 @@ msgstr "此列表为空"
 
 msgid "This looks like a password or key, so it was not saved. Check it, then save."
 msgstr "这看起来像密码或密钥，所以没有保存。请检查后再保存。"
+
+msgid "This number can be read two ways. Type it without thousands separators, such as {}."
+msgstr "这个数字可以有两种读法。请不带千位分隔符输入，例如 {}。"
 
 msgid "This screen could not be captured"
 msgstr "无法捕获此屏幕"
@@ -5000,8 +5070,8 @@ msgstr "要从备份找回资料库，请选择“开始新资料库…”，然
 msgid "To paste several items in order, open an item’s menu and choose Add to paste stack."
 msgstr "要按顺序粘贴多个片段，请打开片段的菜单并选择“添加到粘贴堆栈”。"
 
-msgid "To remove everything, use Erase library under Backups and your data, then delete the folder."
-msgstr "要删除全部内容，请使用“备份与你的数据”下的“删除资料库”，然后删除该文件夹。"
+msgid "To remove everything, use Erase library under Backups and your data, then delete that folder and, if it is still there, the folder of pasted files."
+msgstr "要全部移除，请使用“备份与你的数据”下的“删除资料库”，然后删除该文件夹；如果粘贴文件的文件夹还在，也一并删除。"
 
 msgid "Today is {} and it is {}. Placeholders in braces fill in when you use the card."
 msgstr "今天是 {}，现在是 {}。大括号中的占位符会在你使用卡片时填入。"
@@ -5252,6 +5322,9 @@ msgstr "最多 {} 个字符。"
 msgid "Use just the program’s file name, like notepad.exe."
 msgstr "只需填写程序的文件名，例如 notepad.exe。"
 
+msgid "Use last answers"
+msgstr "使用上次的回答"
+
 msgid "Use result N"
 msgstr "使用结果 N"
 
@@ -5418,7 +5491,7 @@ msgid "Windows Hello didn’t work, so it was not turned on"
 msgstr "Windows Hello 无法使用，因此未开启"
 
 msgid "Windows Hello didn’t work, so it was turned off. You can turn it on again in Settings."
-msgstr "Windows Hello 无法使用，已将其关闭。您可以在“设置”中重新开启。"
+msgstr "Windows Hello 无法使用，已将其关闭。你可以在“设置”中重新开启。"
 
 msgid "Windows Hello was cancelled. Use your master password."
 msgstr "Windows Hello 已取消。请使用主密码。"
@@ -5516,6 +5589,9 @@ msgstr "你的数据文件夹"
 msgid "Your first item"
 msgstr "你的第一个片段"
 
+msgid "Your library couldn’t be encrypted again, so nothing was changed. If this keeps failing, clear Recent and try again."
+msgstr "无法重新加密你的资料库，因此未做任何更改。如果一直失败，请清除“最近”后重试。"
+
 msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. Settings > Backups and your data > Restore brings back a backup."
 msgstr "无法打开你的资料库，已将其移至 Snipdeck 数据文件夹中的 {}。在 设置 > 备份与你的数据 > 还原 中可恢复备份。"
 
@@ -5526,7 +5602,7 @@ msgid "Your library lives in one folder (by default %LOCALAPPDATA%\\Snipdeck, or
 msgstr "你的资料库位于一个文件夹（默认是 %LOCALAPPDATA%\\Snipdeck，也可能是你选定的文件夹）中：snipdeck.db（看板、列表、片段、标签和回收站）、blobs（图片、文件和长文本）、settings.json、backups（保留你选定的份数）和 logs。"
 
 msgid "Your library locked after a while. The form for the sensitive template you were filling in was closed."
-msgstr "你的库在一段时间后已锁定。你正在填写的敏感模板表单已关闭。"
+msgstr "你的资料库在一段时间后已锁定。你正在填写的敏感模板表单已关闭。"
 
 msgid "Your library locked after a while. The sensitive item you were editing was closed without saving."
 msgstr "资料库在一段时间后自动锁定。你正在编辑的敏感片段已关闭，未保存。"
@@ -5538,7 +5614,7 @@ msgid "Your library was erased"
 msgstr "资料库已删除"
 
 msgid "Your library was rebuilt, but the cleanup failed. Snipdeck will finish it the next time it starts."
-msgstr "库已重建，但清理失败。Snipdeck 会在下次启动时完成。"
+msgstr "资料库已重建，但清理失败。Snipdeck 会在下次启动时完成。"
 
 msgid "Your library was saved by a newer version of Snipdeck, and this version can’t read it. Nothing was changed. Install the newest Snipdeck, then start it again."
 msgstr "你的资料库由较新版本的 Snipdeck 保存，此版本无法读取。没有更改任何内容。请安装最新的 Snipdeck，然后重新启动。"
@@ -5895,6 +5971,9 @@ msgstr "置顶"
 msgid "pin always on top stay hide click away blur"
 msgstr "置顶 保持 隐藏 点击别处 总在最前"
 
+msgid "placeholders blanks fill in form examples combine merge similar"
+msgstr "占位符 空白 填写 表单 示例 合并 相似"
+
 msgid "preferences options configure hotkeys theme backup"
 msgstr "偏好设置 选项 配置 快捷键 主题 备份"
 
@@ -6133,6 +6212,10 @@ msgid "{} file in this archive is not known to this version and was left out."
 msgid_plural "{} files in this archive are not known to this version and were left out."
 msgstr[0] "此压缩包中有 {} 个文件本版本无法识别，已省略。"
 
+msgid "{} file was not imported: only .txt and .md files are."
+msgid_plural "{} files were not imported: only .txt and .md files are."
+msgstr[0] "有 {} 个文件未导入：只导入 .txt 和 .md 文件。"
+
 msgid "{} file, {} in all"
 msgid_plural "{} files, {} in all"
 msgstr[0] "{} 个文件，共 {} 个"
@@ -6225,6 +6308,10 @@ msgstr[0] "已取消置顶 {} 个片段"
 msgid "{} item with an attachment that could not be read was left out when this file was made."
 msgid_plural "{} items with an attachment that could not be read were left out when this file was made."
 msgstr[0] "创建此文件时，有 {} 个带有无法读取的附件的片段被排除在外。"
+
+msgid "{} list name, with its board’s name in front, was too long and was cut."
+msgid_plural "{} list names, with their board’s name in front, were too long and were cut."
+msgstr[0] "有 {} 个列表名称在加上看板名称后过长，已截断。"
 
 msgid "{} match in all boards"
 msgid_plural "{} matches in all boards"
@@ -6379,6 +6466,12 @@ msgstr "{}.{} MB"
 msgid "{}/{}"
 msgstr "{}/{}"
 
+msgid "{}: Beeftext's loose matching was not carried over. Check when it fires."
+msgstr "{}：未保留 Beeftext 的宽松匹配。请检查它何时触发。"
+
+msgid "{}: Espanso's capitalize_words style was not carried over."
+msgstr "{}：未保留 Espanso 的 capitalize_words 样式。"
+
 msgid "{}: Snipdeck does not know the date format {}, so it was left as written."
 msgstr "{}：Snipdeck 不认识日期格式 {}，已保持原样。"
 
@@ -6394,8 +6487,17 @@ msgstr "{}：没有文本（图片或其他内容），已跳过。"
 msgid "{}: it has no trigger and was skipped."
 msgstr "{}：没有触发词，已跳过。"
 
+msgid "{}: it was only for some apps ({}), but here it works in every app."
+msgstr "{}：原来只用于部分应用（{}），在这里则在所有应用中生效。"
+
+msgid "{}: it was switched off, so it came in without its trigger."
+msgstr "{}：原来处于停用状态，因此导入时未带触发词。"
+
 msgid "{}: its Markdown or HTML text is kept as written."
 msgstr "{}：其 Markdown 或 HTML 文本保持原样。"
+
+msgid "{}: its date has an offset or a time zone Snipdeck cannot use, so it was left as written."
+msgstr "{}：其日期带有 Snipdeck 无法使用的偏移或时区，已保持原样。"
 
 msgid "{}: its only trigger is a regular expression, which Snipdeck cannot use, so it was skipped."
 msgstr "{}：唯一的触发词是正则表达式，Snipdeck 无法使用，已跳过。"
@@ -6408,6 +6510,9 @@ msgstr "{}: 按 Tab 插入"
 
 msgid "{}: some rows have more than 256 columns, and the extra columns were ignored."
 msgstr "{}：有些行超过 256 列，多余的列已忽略。"
+
+msgid "{}: the date's own language ({}) was not kept; dates follow your language."
+msgstr "{}：日期自带的语言（{}）未保留；日期按你的语言显示。"
 
 msgid "{}: the first row is not a heading Snipdeck knows, so it was imported as an item."
 msgstr "{}：第一行不是 Snipdeck 认识的表头，因此作为片段导入。"
@@ -6447,9 +6552,6 @@ msgstr "{}：{} 未保留为触发词，因为触发词不能含空格，且最�
 
 msgid "{}: {} was not kept as a trigger, because an item has one trigger."
 msgstr "{}：{} 未保留为触发词，因为一个片段只有一个触发词。"
-
-msgid "{}: {} was not kept as a trigger, because it fires after a separator and a Snipdeck trigger does not wait for one."
-msgstr "{}：{} 未保留为触发词，因为它在分隔符之后触发，而 Snipdeck 的触发词不会等待分隔符。"
 
 msgid "{}; {}"
 msgstr "{}；{}"
@@ -6509,6 +6611,10 @@ msgstr "空格"
 msgctxt "key"
 msgid "Up"
 msgstr "↑"
+
+msgctxt "person"
+msgid "Name"
+msgstr "姓名"
 
 msgctxt "shortcut row"
 msgid "Hello"

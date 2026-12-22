@@ -66,11 +66,39 @@ pub fn parse(data: &[u8]) -> Option<String> {
         && start <= end
         && end <= data.len()
     {
-        return Some(String::from_utf8_lossy(&data[start..end]).into_owned());
+        return Some(in_its_table(&data[..start], &data[start..end]));
     }
     let start = find(data, START_MARKER.as_bytes())? + START_MARKER.len();
     let end = start + find(&data[start..], END_MARKER.as_bytes())?;
-    Some(String::from_utf8_lossy(&data[start..end]).into_owned())
+    Some(in_its_table(&data[..start], &data[start..end]))
+}
+
+/// The fragment as HTML that stands alone. A range of cells copies as rows with their `<table>`
+/// left outside the fragment, so it gets the table back (with its attributes, from `before`).
+fn in_its_table(before: &[u8], fragment: &[u8]) -> String {
+    let fragment = String::from_utf8_lossy(fragment);
+    let tag: String = fragment
+        .trim_start()
+        .strip_prefix('<')
+        .unwrap_or_default()
+        .chars()
+        .take_while(char::is_ascii_alphabetic)
+        .collect();
+    let (row, row_end) = match tag.to_ascii_lowercase().as_str() {
+        "td" | "th" => ("<tr>", "</tr>"),
+        "tr" | "col" | "colgroup" | "thead" | "tbody" | "tfoot" => ("", ""),
+        _ => return fragment.into_owned(),
+    };
+    let lower = before.to_ascii_lowercase();
+    let table = lower
+        .windows(6)
+        .rposition(|w| w == b"<table")
+        .and_then(|at| {
+            let end = at + before[at..].iter().position(|&b| b == b'>')?;
+            Some(String::from_utf8_lossy(&before[at..=end]).into_owned())
+        });
+    let table = table.as_deref().unwrap_or("<table>");
+    format!("{table}{row}{fragment}{row_end}</table>")
 }
 
 /// The non-negative decimal value of header field `key` (e.g. `b"StartFragment:"`).
@@ -162,6 +190,34 @@ mod tests {
     fn bad_offsets_fall_back_to_the_comments() {
         let data = "Version:0.9\r\nStartHTML:-1\r\nEndHTML:-1\r\nStartFragment:0000009999\r\nEndFragment:0000000001\r\n<html><body><!--StartFragment-->ok<!--EndFragment--></body></html>";
         assert_eq!(parse(data.as_bytes()).as_deref(), Some("ok"));
+    }
+
+    /// "Scenario 2 - Fragment of a table in HTML" on Microsoft Learn (audit round 6, B F13): a
+    /// spreadsheet range marks only its rows, and rows without a table paste as loose text.
+    #[test]
+    fn rows_copied_out_of_a_table_get_their_table_back() {
+        let parsed = |doc: &str| parse(doc.as_bytes()).unwrap();
+        let rows = "<TR><TD>A</TD></TR>";
+        assert_eq!(
+            parsed(&format!(
+                "<HTML><BODY><TABLE border=1><!--StartFragment-->{rows}\
+                 <!--EndFragment--></TABLE></BODY></HTML>"
+            )),
+            format!("<TABLE border=1>{rows}</table>")
+        );
+        assert_eq!(
+            parsed("<table><tr><!--StartFragment--> <td>A</td><!--EndFragment--></tr></table>"),
+            "<table><tr> <td>A</td></tr></table>"
+        );
+        assert_eq!(
+            parsed("<!--StartFragment--><tbody></tbody><!--EndFragment-->"),
+            "<table><tbody></tbody></table>"
+        );
+        // A whole table, or text that only looks like a row, is left as it is.
+        for whole in ["<table><tr><td>A</td></tr></table>", "<track>x", "tr"] {
+            let doc = format!("<!--StartFragment-->{whole}<!--EndFragment-->");
+            assert_eq!(parsed(&doc), whole);
+        }
     }
 
     #[test]
