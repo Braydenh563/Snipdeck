@@ -255,6 +255,30 @@ pub(crate) fn listen_for_hotkey<C, K, T>(
     }
 }
 
+/// The page closes with its owner: a waiting shortcut test ends, and the shortcuts a listening field released come back
+/// as soon as the controller is free. True when it is free now.
+fn end_shortcut_work<C, K, T>(
+    controller: &Weak<RefCell<Controller<Store, C, K, T>>>,
+    host: &Rc<dyn SettingsHost>,
+) -> bool
+where
+    C: Clipboard + ClipboardText + 'static,
+    K: Keyboard + 'static,
+    T: Timing + 'static,
+{
+    let free = controller
+        .upgrade()
+        .and_then(|c| c.try_borrow_mut().ok().map(|mut c| c.stop_hotkey_test()))
+        .is_some();
+    let (controller, host) = (controller.clone(), Rc::clone(host));
+    slint::Timer::single_shot(std::time::Duration::ZERO, move || {
+        if let Some(ctl) = controller.upgrade() {
+            listen_for_hotkey(&ctl, host.as_ref(), false);
+        }
+    });
+    free
+}
+
 /// `hotkeys` with every shortcut off.
 pub(crate) fn no_hotkeys(hotkeys: &Hotkeys) -> Hotkeys {
     HotkeyAction::ALL
@@ -3464,19 +3488,7 @@ impl SettingsUi {
                     let shortcuts = Rc::clone(&host);
                     crate::ownership::register_closer(crate::ownership::Win::Settings, move || {
                         // Closed with its owner: end a waiting test; a typed number needs a free controller.
-                        let ctl = owned.upgrade();
-                        let free = ctl
-                            .as_ref()
-                            .and_then(|c| c.try_borrow_mut().ok())
-                            .map(|mut c| c.stop_hotkey_test())
-                            .is_some();
-                        // The shortcuts a field released while listening come back as soon as the controller is free.
-                        let (ctl, shortcuts) = (owned.clone(), Rc::clone(&shortcuts));
-                        slint::Timer::single_shot(std::time::Duration::ZERO, move || {
-                            if let Some(ctl) = ctl.upgrade() {
-                                listen_for_hotkey(&ctl, shortcuts.as_ref(), false);
-                            }
-                        });
+                        let free = end_shortcut_work(&owned, &shortcuts);
                         if let Some(w) = weak.upgrade() {
                             if free {
                                 w.invoke_finish_typing();

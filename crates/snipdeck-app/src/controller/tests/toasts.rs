@@ -1210,7 +1210,7 @@ fn no_shortcut_is_due_for_registration_while_a_field_listens() {
     let chords = w.ctl.settings().hotkeys.clone();
     // As the end of a recording and the tour report it.
     w.ctl.set_hotkey_problems(std::slice::from_ref(&problem));
-    assert_eq!(w.ctl.hotkeys_to_retry(), [problem.clone()]);
+    assert_eq!(w.ctl.hotkeys_to_retry(), std::slice::from_ref(&problem));
     assert_eq!(w.ctl.hotkeys_in_force(), chords);
 
     w.ctl.set_hotkey_recording(true);

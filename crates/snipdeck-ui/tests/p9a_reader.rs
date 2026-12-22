@@ -23,13 +23,10 @@ use support::{key, on_ui_thread, press, type_text};
 mod reader;
 use reader::{focus_holder, live_texts, nodes, reader_focus};
 #[path = "support/editor_fixture.rs"]
-#[allow(dead_code, reason = "shared with other tests")]
 mod editor;
 #[path = "support/panel_fixture.rs"]
-#[allow(dead_code, reason = "shared with other tests")]
 mod panel_fx;
 #[path = "support/picker_fixture.rs"]
-#[allow(dead_code, reason = "shared with other tests")]
 mod picker_fx;
 
 fn settle() {
@@ -238,7 +235,7 @@ fn arrowing_in_the_calendar_speaks_the_whole_date() {
         // Opens on today.
         assert_eq!(spoken(ui.window()), "October 17, 2026");
         // The day says its month: the heading does not say it as well.
-        assert!(live_texts(ui.window()).is_empty());
+        assert_eq!(live_texts(ui.window()), Vec::<String>::new());
         press(ui.window(), &key(Key::RightArrow));
         settle();
         assert_eq!(spoken(ui.window()), "October 18, 2026");
