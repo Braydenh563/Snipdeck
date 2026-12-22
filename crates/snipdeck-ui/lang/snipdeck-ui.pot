@@ -14,11 +14,11 @@ msgstr ""
 msgid "#ffffff"
 msgstr ""
 
-#: ui/form_texts.slint:259
+#: ui/form_texts.slint:261
 msgid "%{} is not a date or time code."
 msgstr ""
 
-#: ui/editors.slint:826 ui/form_texts.slint:59
+#: ui/editors.slint:826 ui/form_texts.slint:61
 msgid "(new ID)"
 msgstr ""
 
@@ -62,7 +62,7 @@ msgstr ""
 msgid "225 %"
 msgstr ""
 
-#: ui/form_texts.slint:256
+#: ui/form_texts.slint:258
 msgid "A % needs a letter after it. Type %% for a % sign."
 msgstr ""
 
@@ -102,11 +102,11 @@ msgstr ""
 msgid "A double click on the tray icon opens the Main window. Turn this off and a single click acts at once, with no wait for a second click."
 msgstr ""
 
-#: ui/form_texts.slint:131
+#: ui/form_texts.slint:133
 msgid "A link can’t contain spaces or line breaks."
 msgstr ""
 
-#: ui/form_texts.slint:128
+#: ui/form_texts.slint:130
 msgid "A link needs a scheme such as https://"
 msgstr ""
 
@@ -130,7 +130,7 @@ msgstr ""
 msgid "A new random ID each time"
 msgstr ""
 
-#: ui/form_texts.slint:107
+#: ui/form_texts.slint:109
 msgid "A one-character trigger fires every time you type it, even inside words. Two or more characters are safer."
 msgstr ""
 
@@ -178,7 +178,7 @@ msgstr ""
 msgid "A sum of numbers and number names, rounded to 2 decimals (0.125 becomes 0.13)"
 msgstr ""
 
-#: ui/form_texts.slint:23
+#: ui/form_texts.slint:25
 msgid "A tag with that name already exists."
 msgstr ""
 
@@ -186,19 +186,19 @@ msgstr ""
 msgid "A tick box; the text inside is pasted only when ticked"
 msgstr ""
 
-#: ui/form_texts.slint:92
+#: ui/form_texts.slint:94
 msgid "A title can have at most {} characters."
 msgstr ""
 
-#: ui/form_texts.slint:95
+#: ui/form_texts.slint:97
 msgid "A title can’t contain line breaks or control characters."
 msgstr ""
 
-#: ui/form_texts.slint:98
+#: ui/form_texts.slint:100
 msgid "A trigger is 1 to 32 characters with no spaces."
 msgstr ""
 
-#: ui/form_texts.slint:104
+#: ui/form_texts.slint:106
 msgid "A trigger of fewer than 3 letters or digits would fire inside words. Add a symbol such as ;, make it longer, or have it fire at a space or punctuation."
 msgstr ""
 
@@ -302,7 +302,7 @@ msgstr ""
 msgid "Add selected item to paste stack"
 msgstr ""
 
-#: ui/editors.slint:1129 ui/form_texts.slint:122
+#: ui/editors.slint:1129 ui/form_texts.slint:124
 msgid "Add some text, or cancel."
 msgstr ""
 
@@ -400,7 +400,7 @@ msgstr ""
 msgid "Already at the first item"
 msgstr ""
 
-#: ui/editors.slint:2289 ui/form_texts.slint:116
+#: ui/editors.slint:2289 ui/form_texts.slint:118
 msgid "Already saved"
 msgstr ""
 
@@ -458,7 +458,7 @@ msgstr ""
 msgid "Amber"
 msgstr ""
 
-#: ui/form_texts.slint:158
+#: ui/form_texts.slint:160
 msgid "An Image item holds a PNG picture. Choose a PNG file, or add this one as a File."
 msgstr ""
 
@@ -482,7 +482,7 @@ msgstr ""
 msgid "Animals & Nature"
 msgstr ""
 
-#: ui/form_texts.slint:229
+#: ui/form_texts.slint:231
 msgid "Another Snipdeck shortcut already uses {}."
 msgstr ""
 
@@ -494,11 +494,11 @@ msgstr ""
 msgid "Another app uses this shortcut. Choose another in Settings."
 msgstr ""
 
-#: ui/form_texts.slint:17
+#: ui/form_texts.slint:19
 msgid "Another board already has this name."
 msgstr ""
 
-#: ui/form_texts.slint:101
+#: ui/form_texts.slint:103
 msgid "Another item already uses this trigger."
 msgstr ""
 
@@ -506,11 +506,11 @@ msgstr ""
 msgid "Another job on your library is still running. Try again when it has finished."
 msgstr ""
 
-#: ui/form_texts.slint:20
+#: ui/form_texts.slint:22
 msgid "Another list on this board already has this name."
 msgstr ""
 
-#: ui/form_texts.slint:220
+#: ui/form_texts.slint:222
 msgid "Another program already uses {}."
 msgstr ""
 
@@ -880,7 +880,7 @@ msgstr ""
 msgid "Choose a change"
 msgstr ""
 
-#: ui/editors.slint:1131 ui/form_texts.slint:140
+#: ui/editors.slint:1131 ui/form_texts.slint:142
 msgid "Choose a file, or cancel."
 msgstr ""
 
@@ -1512,7 +1512,7 @@ msgstr ""
 msgid "Couldn’t refresh the list on screen. Close and reopen the window to see the change."
 msgstr ""
 
-#: ui/form_texts.slint:26
+#: ui/form_texts.slint:28
 msgid "Couldn’t rename the tag."
 msgstr ""
 
@@ -2018,11 +2018,11 @@ msgstr ""
 msgid "Enter"
 msgstr ""
 
-#: ui/form_texts.slint:45
+#: ui/form_texts.slint:47
 msgid "Enter a number, such as 12 or 3.5."
 msgstr ""
 
-#: ui/form_texts.slint:37
+#: ui/form_texts.slint:39
 msgid "Enter a real date as {}, or leave it empty for today."
 msgstr ""
 
@@ -2366,7 +2366,7 @@ msgstr ""
 msgid "Give an item a trigger, such as ;sig, under More options in its editor."
 msgstr ""
 
-#: ui/form_texts.slint:8
+#: ui/form_texts.slint:10
 msgid "Give it a name."
 msgstr ""
 
@@ -3504,11 +3504,11 @@ msgstr ""
 msgid "Names can have at most {} characters"
 msgstr ""
 
-#: ui/form_texts.slint:11
+#: ui/form_texts.slint:13
 msgid "Names can have at most {} characters."
 msgstr ""
 
-#: ui/form_texts.slint:14
+#: ui/form_texts.slint:16
 msgid "Names can’t contain line breaks or control characters."
 msgstr ""
 
@@ -4114,7 +4114,7 @@ msgstr ""
 msgid "Open the Panel from anywhere"
 msgstr ""
 
-#: ui/form_texts.slint:199 ui/onboarding.slint:302 ui/settings.slint:649 ui/toast_texts.slint:254
+#: ui/form_texts.slint:201 ui/onboarding.slint:302 ui/settings.slint:649 ui/toast_texts.slint:254
 msgid "Open the Picker"
 msgstr ""
 
@@ -4214,11 +4214,11 @@ msgstr ""
 msgid "PNG size: {} px (click for the next)"
 msgstr ""
 
-#: ui/form_texts.slint:84
+#: ui/form_texts.slint:86
 msgid "PNG, {}"
 msgstr ""
 
-#: ui/form_texts.slint:81
+#: ui/form_texts.slint:83
 msgid "PNG, {} × {}, {}"
 msgstr ""
 
@@ -4320,7 +4320,7 @@ msgstr ""
 msgid "Paste as…"
 msgstr ""
 
-#: ui/form_texts.slint:211 ui/settings.slint:653 ui/toast_texts.slint:258
+#: ui/form_texts.slint:213 ui/settings.slint:653 ui/toast_texts.slint:258
 msgid "Paste from the first"
 msgstr ""
 
@@ -4332,7 +4332,7 @@ msgstr ""
 msgid "Paste key for {}"
 msgstr ""
 
-#: ui/form_texts.slint:205 ui/onboarding.slint:304 ui/panel.slint:3424 ui/settings.slint:651 ui/toast_texts.slint:256
+#: ui/form_texts.slint:207 ui/onboarding.slint:304 ui/panel.slint:3424 ui/settings.slint:651 ui/toast_texts.slint:256
 msgid "Paste next"
 msgstr ""
 
@@ -4344,7 +4344,7 @@ msgstr ""
 msgid "Paste next pastes the next item each time you press it."
 msgstr ""
 
-#: ui/form_texts.slint:208 ui/settings.slint:652 ui/toast_texts.slint:257
+#: ui/form_texts.slint:210 ui/settings.slint:652 ui/toast_texts.slint:257
 msgid "Paste previous"
 msgstr ""
 
@@ -4596,7 +4596,7 @@ msgstr ""
 msgid "Picker: what you last used in each program comes first"
 msgstr ""
 
-#: ui/components/detail-pane.slint:227 ui/components/item-viewer.slint:236 ui/form_texts.slint:75
+#: ui/components/detail-pane.slint:227 ui/components/item-viewer.slint:236 ui/form_texts.slint:77
 msgid "Picture"
 msgstr ""
 
@@ -4740,7 +4740,7 @@ msgstr ""
 msgid "Problem"
 msgstr ""
 
-#: ui/form_texts.slint:268
+#: ui/form_texts.slint:270
 msgid "Program names are at most {} characters."
 msgstr ""
 
@@ -4764,7 +4764,7 @@ msgstr ""
 msgid "Puts the Panel at one edge of the screen, on the monitor it is on. Dragging it to an edge and holding it there does the same. Floating lets it sit anywhere."
 msgstr ""
 
-#: ui/command_texts.slint:25 ui/form_texts.slint:202 ui/onboarding.slint:303 ui/settings.slint:650 ui/shortcut_texts.slint:23 ui/toast_texts.slint:255
+#: ui/command_texts.slint:25 ui/form_texts.slint:204 ui/onboarding.slint:303 ui/settings.slint:650 ui/shortcut_texts.slint:23 ui/toast_texts.slint:255
 msgid "Quick capture"
 msgstr ""
 
@@ -5218,11 +5218,11 @@ msgstr ""
 msgid "Save from clipboard"
 msgstr ""
 
-#: ui/form_texts.slint:184
+#: ui/form_texts.slint:186
 msgid "Save or close it before you edit “{}”."
 msgstr ""
 
-#: ui/form_texts.slint:184
+#: ui/form_texts.slint:186
 msgid "Save or close it before you open another item."
 msgstr ""
 
@@ -5610,7 +5610,7 @@ msgstr ""
 msgid "Shortcuts"
 msgstr ""
 
-#: ui/form_texts.slint:226
+#: ui/form_texts.slint:228
 msgid "Shortcuts are not available right now. Try again in a moment."
 msgstr ""
 
@@ -5678,7 +5678,7 @@ msgstr ""
 msgid "Show or hide sidebar"
 msgstr ""
 
-#: ui/form_texts.slint:196 ui/onboarding.slint:301 ui/settings.slint:648 ui/shortcut_texts.slint:21 ui/toast_texts.slint:253
+#: ui/form_texts.slint:198 ui/onboarding.slint:301 ui/settings.slint:648 ui/shortcut_texts.slint:21 ui/toast_texts.slint:253
 msgid "Show or hide the Panel"
 msgstr ""
 
@@ -5766,7 +5766,7 @@ msgstr ""
 msgid "Snipdeck cannot write to its data folder: {}"
 msgstr ""
 
-#: ui/form_texts.slint:161
+#: ui/form_texts.slint:163
 msgid "Snipdeck can’t keep a file with that name. Rename the file and try again."
 msgstr ""
 
@@ -5774,7 +5774,7 @@ msgstr ""
 msgid "Snipdeck can’t protect a key on this PC, so a master password is not available."
 msgstr ""
 
-#: ui/form_texts.slint:149
+#: ui/form_texts.slint:151
 msgid "Snipdeck can’t read that file. It may be in use or protected."
 msgstr ""
 
@@ -5790,7 +5790,7 @@ msgstr ""
 msgid "Snipdeck couldn’t open that. Check that it still exists."
 msgstr ""
 
-#: ui/form_texts.slint:167
+#: ui/form_texts.slint:169
 msgid "Snipdeck couldn’t open the encryption key, so nothing was saved."
 msgstr ""
 
@@ -5818,11 +5818,11 @@ msgstr ""
 msgid "Snipdeck couldn’t read your library. Start Snipdeck again. If this keeps happening, restart your computer, then restore from a backup."
 msgstr ""
 
-#: ui/form_texts.slint:188
+#: ui/form_texts.slint:190
 msgid "Snipdeck couldn’t save a draft of what you typed."
 msgstr ""
 
-#: ui/form_texts.slint:179
+#: ui/form_texts.slint:181
 msgid "Snipdeck couldn’t save this item. Nothing was changed."
 msgstr ""
 
@@ -5838,7 +5838,7 @@ msgstr ""
 msgid "Snipdeck couldn’t update your library for this version. Your library was left as it was. Start Snipdeck again. If this keeps happening, restore from a backup, or go back to the version you used before."
 msgstr ""
 
-#: ui/form_texts.slint:176
+#: ui/form_texts.slint:178
 msgid "Snipdeck couldn’t write to your library. Check that the disk has room."
 msgstr ""
 
@@ -6250,7 +6250,7 @@ msgstr ""
 msgid "That app"
 msgstr ""
 
-#: ui/form_texts.slint:214
+#: ui/form_texts.slint:216
 msgid "That combination can’t be used as a shortcut."
 msgstr ""
 
@@ -6258,7 +6258,7 @@ msgstr ""
 msgid "That edit of a sensitive item cannot be undone: its text is not kept"
 msgstr ""
 
-#: ui/form_texts.slint:155
+#: ui/form_texts.slint:157
 msgid "That file is empty."
 msgstr ""
 
@@ -6266,7 +6266,7 @@ msgstr ""
 msgid "That file is from a newer Snipdeck. Update Snipdeck to import it."
 msgstr ""
 
-#: ui/form_texts.slint:152
+#: ui/form_texts.slint:154
 msgid "That file is over {} MB, the most an item can hold."
 msgstr ""
 
@@ -6306,7 +6306,7 @@ msgstr ""
 msgid "That isn’t an Espanso configuration."
 msgstr ""
 
-#: ui/form_texts.slint:173 ui/toast_texts.slint:704
+#: ui/form_texts.slint:175 ui/toast_texts.slint:704
 msgid "That list was deleted. Choose another list."
 msgstr ""
 
@@ -6314,7 +6314,7 @@ msgstr ""
 msgid "That password is not right. Try again."
 msgstr ""
 
-#: ui/form_texts.slint:146
+#: ui/form_texts.slint:148
 msgid "That path is a folder, not a file."
 msgstr ""
 
@@ -6402,7 +6402,7 @@ msgstr ""
 msgid "The disk is full, so Snipdeck can’t open your library. Your library was left as it was. Free up some space, then start Snipdeck again."
 msgstr ""
 
-#: ui/form_texts.slint:191
+#: ui/form_texts.slint:193
 msgid "The file dialog couldn’t open. Type the path instead."
 msgstr ""
 
@@ -6508,7 +6508,7 @@ msgstr ""
 msgid "The licences of the libraries Snipdeck is built from. Emoji art: Microsoft Fluent Emoji (MIT). Icons: Phosphor (MIT). Emoji names and keywords: Unicode CLDR (Unicode-3.0)."
 msgstr ""
 
-#: ui/form_texts.slint:271
+#: ui/form_texts.slint:273
 msgid "The list holds at most {} programs."
 msgstr ""
 
@@ -6570,7 +6570,7 @@ msgstr ""
 msgid "The time now, written as set in Settings"
 msgstr ""
 
-#: ui/form_texts.slint:113
+#: ui/form_texts.slint:115
 msgid "The trigger of {} starts like this one, so this one would never fire."
 msgstr ""
 
@@ -6612,7 +6612,7 @@ msgstr ""
 msgid "There is no data folder in this session"
 msgstr ""
 
-#: ui/form_texts.slint:143
+#: ui/form_texts.slint:145
 msgid "There is no file at that path."
 msgstr ""
 
@@ -6662,7 +6662,7 @@ msgstr ""
 msgid "This demo keeps nothing on disk, so there are no backups."
 msgstr ""
 
-#: ui/form_texts.slint:54 ui/template_fill.slint:308
+#: ui/form_texts.slint:56 ui/template_fill.slint:308
 msgid "This field is required"
 msgstr ""
 
@@ -6688,19 +6688,19 @@ msgstr ""
 msgid "This has a blank to fill in."
 msgstr ""
 
-#: ui/form_texts.slint:32
+#: ui/form_texts.slint:34
 msgid "This is your default board, so it can’t be deleted. Make other boards to group things."
 msgstr ""
 
-#: ui/form_texts.slint:29
+#: ui/form_texts.slint:31
 msgid "This is your only board. Add another before deleting it."
 msgstr ""
 
-#: ui/form_texts.slint:183
+#: ui/form_texts.slint:185
 msgid "This item is still open."
 msgstr ""
 
-#: ui/form_texts.slint:170
+#: ui/form_texts.slint:172
 msgid "This item was deleted, so nothing was saved."
 msgstr ""
 
@@ -6724,7 +6724,7 @@ msgstr ""
 msgid "This looks like a password or key, so it was not saved. Check it, then save."
 msgstr ""
 
-#: ui/form_texts.slint:49
+#: ui/form_texts.slint:51
 msgid "This number can be read two ways. Type it without thousands separators, such as {}."
 msgstr ""
 
@@ -6736,7 +6736,7 @@ msgstr ""
 msgid "This shortcut is not working. Settings > Shortcuts says why."
 msgstr ""
 
-#: ui/form_texts.slint:137
+#: ui/form_texts.slint:139
 msgid "This template can’t be read (line {}): {}."
 msgstr ""
 
@@ -6744,15 +6744,15 @@ msgstr ""
 msgid "This template can’t be read. Open it to fix it."
 msgstr ""
 
-#: ui/form_texts.slint:134
+#: ui/form_texts.slint:136
 msgid "This template can’t be read: {}."
 msgstr ""
 
-#: ui/form_texts.slint:119
+#: ui/form_texts.slint:121
 msgid "This text is already saved as {} in {}."
 msgstr ""
 
-#: ui/form_texts.slint:125
+#: ui/form_texts.slint:127
 msgid "This text is over {} KB, the most that can be edited here. Shorten it, or keep it in a file."
 msgstr ""
 
@@ -6764,7 +6764,7 @@ msgstr ""
 msgid "This text was pasted by clicking its card. Click a card in the Panel and Snipdeck pastes it into the app you were typing in."
 msgstr ""
 
-#: ui/form_texts.slint:110
+#: ui/form_texts.slint:112
 msgid "This trigger starts the trigger of {}, which would then never fire."
 msgstr ""
 
@@ -6976,7 +6976,7 @@ msgstr ""
 msgid "Type a command"
 msgstr ""
 
-#: ui/form_texts.slint:250
+#: ui/form_texts.slint:252
 msgid "Type a pattern, like %Y-%m-%d."
 msgstr ""
 
@@ -7104,7 +7104,7 @@ msgstr ""
 msgid "Unlock your library first, so your sensitive items are included. Nothing was done."
 msgstr ""
 
-#: ui/form_texts.slint:164
+#: ui/form_texts.slint:166
 msgid "Unlock your library to save this item."
 msgstr ""
 
@@ -7172,11 +7172,11 @@ msgstr ""
 msgid "Use at least {} characters."
 msgstr ""
 
-#: ui/form_texts.slint:253
+#: ui/form_texts.slint:255
 msgid "Use at most {} characters."
 msgstr ""
 
-#: ui/form_texts.slint:262
+#: ui/form_texts.slint:264
 msgid "Use just the program’s file name, like notepad.exe."
 msgstr ""
 
@@ -7436,7 +7436,7 @@ msgstr ""
 msgid "Windows did not let Snipdeck read Windows clipboard history on this PC."
 msgstr ""
 
-#: ui/form_texts.slint:223
+#: ui/form_texts.slint:225
 msgid "Windows doesn’t allow {} as a shortcut."
 msgstr ""
 
@@ -7452,7 +7452,7 @@ msgstr ""
 msgid "Windows has Snipdeck switched off under Settings > Apps > Startup. Switch it on there."
 msgstr ""
 
-#: ui/form_texts.slint:244
+#: ui/form_texts.slint:246
 msgid "Windows keeps {} for itself. Choose another."
 msgstr ""
 
@@ -7460,7 +7460,7 @@ msgstr ""
 msgid "Windows no longer opens this library’s key, so the password can’t unlock it. This happens on another PC or account, or after a Windows password reset."
 msgstr ""
 
-#: ui/form_texts.slint:232
+#: ui/form_texts.slint:234
 msgid "Windows refused {} (Windows error {})."
 msgstr ""
 
@@ -8306,7 +8306,7 @@ msgstr ""
 msgid "{} Default: {}"
 msgstr ""
 
-#: ui/form_texts.slint:67
+#: ui/form_texts.slint:69
 msgid "{} KB"
 msgstr ""
 
@@ -8316,11 +8316,11 @@ msgid_plural "{} already in your library, skipped"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/form_texts.slint:78
+#: ui/form_texts.slint:80
 msgid "{} and {} more"
 msgstr ""
 
-#: ui/form_texts.slint:64
+#: ui/form_texts.slint:66
 msgid "{} byte"
 msgid_plural "{} bytes"
 msgstr[0] ""
@@ -8386,7 +8386,7 @@ msgid_plural "{} files were not imported: only .txt and .md files are."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/form_texts.slint:87
+#: ui/form_texts.slint:89
 msgid "{} file, {} in all"
 msgid_plural "{} files, {} in all"
 msgstr[0] ""
@@ -8416,7 +8416,7 @@ msgstr ""
 msgid "{} has no text a template can use (a picture, files or a sensitive item)"
 msgstr ""
 
-#: ui/form_texts.slint:235
+#: ui/form_texts.slint:237
 msgid "{} is a copy or paste shortcut that every program uses. Choose another."
 msgstr ""
 
@@ -8428,7 +8428,7 @@ msgstr ""
 msgid "{} is a sum of numbers and number names; the part after the bar is the decimals, 0 to 10"
 msgstr ""
 
-#: ui/form_texts.slint:265
+#: ui/form_texts.slint:267
 msgid "{} is already in the list."
 msgstr ""
 
@@ -8436,7 +8436,7 @@ msgstr ""
 msgid "{} is already used by another Snipdeck shortcut. Choose another in Settings."
 msgstr ""
 
-#: ui/form_texts.slint:217
+#: ui/form_texts.slint:219
 msgid "{} is already used for “{}”."
 msgstr ""
 
@@ -8578,7 +8578,7 @@ msgid_plural "{} older backups were deleted."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/form_texts.slint:238
+#: ui/form_texts.slint:240
 msgid "{} on its own is used by every program. Add Ctrl, Alt or Win."
 msgstr ""
 
@@ -8598,7 +8598,7 @@ msgstr ""
 msgid "{} on {}: {} to 1, passes for large text only"
 msgstr ""
 
-#: ui/form_texts.slint:241
+#: ui/form_texts.slint:243
 msgid "{} opens menus and moves windows in other programs. Choose another."
 msgstr ""
 
@@ -8716,7 +8716,7 @@ msgstr ""
 msgid "{}, colour {}"
 msgstr ""
 
-#: ui/form_texts.slint:41
+#: ui/form_texts.slint:43
 msgid "{}, empty for today"
 msgstr ""
 
@@ -8752,7 +8752,7 @@ msgstr ""
 msgid "{}. {}"
 msgstr ""
 
-#: ui/form_texts.slint:70
+#: ui/form_texts.slint:72
 msgid "{}.{} MB"
 msgstr ""
 
@@ -8908,7 +8908,7 @@ msgstr ""
 msgid "“y” for years"
 msgstr ""
 
-#: ui/form_texts.slint:183
+#: ui/form_texts.slint:185
 msgid "“{}” is still open."
 msgstr ""
 

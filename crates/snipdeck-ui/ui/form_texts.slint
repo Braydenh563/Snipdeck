@@ -1,3 +1,5 @@
+import { SentenceTexts } from "sentence_texts.slint";
+
 // The sentences the editors, the tag manager and the Settings page show about a refusal, a size or
 // an attachment. Rust decides which refusal it is and calls these functions
 // (`snipdeck_app::wording`, `snipdeck_app::settings_binding`); a name, a limit or a count is an
@@ -182,7 +184,7 @@ export global FormTexts {
     pure public function another-open(open: string, asked: string) -> string {
         let first = open == "" ? @tr("This item is still open.") : @tr("“{}” is still open.", open);
         let then = asked == "" ? @tr("Save or close it before you open another item.") : @tr("Save or close it before you edit “{}”.", asked);
-        return first + " " + then;
+        return SentenceTexts.join(first, then);
     }
     pure public function draft-not-saved() -> string {
         return @tr("Snipdeck couldn’t save a draft of what you typed.");
