@@ -88,6 +88,9 @@ export component TemplateFillWindow inherits Window {
     // the field's `value`.
     callback date-picked(index: int, year: int, month: int, day: int);
     // Every required field is filled and the user asked to insert: the fields with their answers.
+    // Enter in field `i`: the host moves to the next field that is switched on, or submits when
+    // there is none (Slint cannot search the list itself).
+    callback accepted(int);
     callback submitted(fields: [FormField]);
     callback cancelled();
     // The form's natural height changed (a month grid opened or closed): the host resizes the window to it (blind test 2, H11).
@@ -147,17 +150,6 @@ export component TemplateFillWindow inherits Window {
         root.answer-changed(i, value);
     }
 
-    // Enter in field `i`: the next field that is switched on, or submit when there is none.
-    callback accepted(int);
-    accepted(i) => {
-        if (i + 1 >= root.fields.length) {
-            root.submit();
-        } else if (root.fields[i + 1].enabled) {
-            root.focus-field(i + 1);
-        } else {
-            root.accepted(i + 1);
-        }
-    }
 
     scope-keys := FocusScope {
         capture-key-pressed(event) => {

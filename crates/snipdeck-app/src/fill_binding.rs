@@ -283,6 +283,19 @@ where
             }
         });
         wire!(on_resized, |core| core.refit());
+        let weak = window.as_weak();
+        window.on_accepted(move |at| {
+            let Some(window) = weak.upgrade() else {
+                return;
+            };
+            let fields = window.get_fields();
+            let next = (index(at) + 1..fields.row_count())
+                .find(|&n| fields.row_data(n).is_some_and(|f| f.enabled));
+            match next {
+                Some(n) => window.invoke_focus_field(crate::binding::to_i32(n)),
+                None => window.invoke_submit(),
+            }
+        });
         wire!(on_submitted, |core, fields| {
             let values: Vec<String> = fields.iter().map(|f| f.value.to_string()).collect();
             core.submit(&values);

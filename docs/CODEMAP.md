@@ -2644,16 +2644,16 @@ submit | crates/snipdeck-app/src/fill_binding.rs:201
 flag_missing | crates/snipdeck-app/src/fill_binding.rs:217
 place | crates/snipdeck-app/src/fill_binding.rs:248
 wire | crates/snipdeck-app/src/fill_binding.rs:261
-FillUi | crates/snipdeck-app/src/fill_binding.rs:312
-impl std::fmt::Debug for FillUi | crates/snipdeck-app/src/fill_binding.rs:319
-fmt | crates/snipdeck-app/src/fill_binding.rs:320
-impl FillUi | crates/snipdeck-app/src/fill_binding.rs:325
-new | crates/snipdeck-app/src/fill_binding.rs:328
-window | crates/snipdeck-app/src/fill_binding.rs:370
-placed | crates/snipdeck-app/src/fill_binding.rs:377
-form_field | crates/snipdeck-app/src/fill_binding.rs:384
-set_calendar | crates/snipdeck-app/src/fill_binding.rs:413
-render | crates/snipdeck-app/src/fill_binding.rs:424
+FillUi | crates/snipdeck-app/src/fill_binding.rs:325
+impl std::fmt::Debug for FillUi | crates/snipdeck-app/src/fill_binding.rs:332
+fmt | crates/snipdeck-app/src/fill_binding.rs:333
+impl FillUi | crates/snipdeck-app/src/fill_binding.rs:338
+new | crates/snipdeck-app/src/fill_binding.rs:341
+window | crates/snipdeck-app/src/fill_binding.rs:383
+placed | crates/snipdeck-app/src/fill_binding.rs:390
+form_field | crates/snipdeck-app/src/fill_binding.rs:397
+set_calendar | crates/snipdeck-app/src/fill_binding.rs:426
+render | crates/snipdeck-app/src/fill_binding.rs:437
 
 ### crates/snipdeck-app/src/frame.rs
 
@@ -7006,41 +7006,42 @@ has_keys | crates/snipdeck-core/src/template.rs:1263
 uuid_count | crates/snipdeck-core/src/template.rs:1269
 render | crates/snipdeck-core/src/template.rs:1284
 try_render | crates/snipdeck-core/src/template.rs:1293
-render_parts | crates/snipdeck-core/src/template.rs:1302
-render_bounded | crates/snipdeck-core/src/template.rs:1419
-uuids_in | crates/snipdeck-core/src/template.rs:1445
-RenderState | crates/snipdeck-core/src/template.rs:1456
-write_parts | crates/snipdeck-core/src/template.rs:1463
-parse_pick_date | crates/snipdeck-core/src/template.rs:1478
-today_text | crates/snipdeck-core/src/template.rs:1486
-render_pick_date | crates/snipdeck-core/src/template.rs:1491
-BoundedString | crates/snipdeck-core/src/template.rs:1522
-impl BoundedString | crates/snipdeck-core/src/template.rs:1527
-push_str | crates/snipdeck-core/src/template.rs:1529
-answer | crates/snipdeck-core/src/template.rs:1547
-answer_text | crates/snipdeck-core/src/template.rs:1562
-graphemes_after | crates/snipdeck-core/src/template.rs:1573
-ValueRef | crates/snipdeck-core/src/template.rs:1580
-impl Parser<'_> | crates/snipdeck-core/src/template.rs:1585
-scan | crates/snipdeck-core/src/template.rs:1587
-resolve | crates/snipdeck-core/src/template.rs:1634
-resolve_in | crates/snipdeck-core/src/template.rs:1641
-placeholder | crates/snipdeck-core/src/template.rs:1680
-snippet | crates/snipdeck-core/src/template.rs:1869
-prompt_placeholder | crates/snipdeck-core/src/template.rs:1934
-pickdate | crates/snipdeck-core/src/template.rs:2030
-add_prompt | crates/snipdeck-core/src/template.rs:2057
-split_offsets | crates/snipdeck-core/src/template.rs:2102
-parse_offsets | crates/snipdeck-core/src/template.rs:2116
-unit_hint | crates/snipdeck-core/src/template.rs:2200
-suggest | crates/snipdeck-core/src/template.rs:2214
-edit_distance | crates/snipdeck-core/src/template.rs:2224
-parse_format | crates/snipdeck-core/src/template.rs:2246
-date_string | crates/snipdeck-core/src/template.rs:2317
-time_string | crates/snipdeck-core/src/template.rs:2322
-write_number | crates/snipdeck-core/src/template.rs:2327
-write_spec | crates/snipdeck-core/src/template.rs:2336
-hour12 | crates/snipdeck-core/src/template.rs:2415
+write_calc | crates/snipdeck-core/src/template.rs:1304
+render_parts | crates/snipdeck-core/src/template.rs:1334
+render_bounded | crates/snipdeck-core/src/template.rs:1426
+uuids_in | crates/snipdeck-core/src/template.rs:1452
+RenderState | crates/snipdeck-core/src/template.rs:1463
+write_parts | crates/snipdeck-core/src/template.rs:1470
+parse_pick_date | crates/snipdeck-core/src/template.rs:1485
+today_text | crates/snipdeck-core/src/template.rs:1493
+render_pick_date | crates/snipdeck-core/src/template.rs:1498
+BoundedString | crates/snipdeck-core/src/template.rs:1529
+impl BoundedString | crates/snipdeck-core/src/template.rs:1534
+push_str | crates/snipdeck-core/src/template.rs:1536
+answer | crates/snipdeck-core/src/template.rs:1554
+answer_text | crates/snipdeck-core/src/template.rs:1569
+graphemes_after | crates/snipdeck-core/src/template.rs:1580
+ValueRef | crates/snipdeck-core/src/template.rs:1587
+impl Parser<'_> | crates/snipdeck-core/src/template.rs:1592
+scan | crates/snipdeck-core/src/template.rs:1594
+resolve | crates/snipdeck-core/src/template.rs:1641
+resolve_in | crates/snipdeck-core/src/template.rs:1648
+placeholder | crates/snipdeck-core/src/template.rs:1687
+snippet | crates/snipdeck-core/src/template.rs:1876
+prompt_placeholder | crates/snipdeck-core/src/template.rs:1941
+pickdate | crates/snipdeck-core/src/template.rs:2037
+add_prompt | crates/snipdeck-core/src/template.rs:2064
+split_offsets | crates/snipdeck-core/src/template.rs:2109
+parse_offsets | crates/snipdeck-core/src/template.rs:2123
+unit_hint | crates/snipdeck-core/src/template.rs:2207
+suggest | crates/snipdeck-core/src/template.rs:2221
+edit_distance | crates/snipdeck-core/src/template.rs:2231
+parse_format | crates/snipdeck-core/src/template.rs:2253
+date_string | crates/snipdeck-core/src/template.rs:2324
+time_string | crates/snipdeck-core/src/template.rs:2329
+write_number | crates/snipdeck-core/src/template.rs:2334
+write_spec | crates/snipdeck-core/src/template.rs:2343
+hour12 | crates/snipdeck-core/src/template.rs:2422
 
 ### crates/snipdeck-core/src/template/calc.rs
 

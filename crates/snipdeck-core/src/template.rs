@@ -1299,6 +1299,38 @@ impl Template {
         }
     }
 
+    /// Writes what a `{calc:…}` comes to. An empty answer counts as 0; one that cannot be
+    /// read stops the sum.
+    fn write_calc(
+        &self,
+        out: &mut BoundedString,
+        expr: &calc::Expr,
+        decimals: Option<usize>,
+        ctx: &RenderContext<'_>,
+    ) {
+        let unread = Cell::new(false);
+        let number = |i: usize| {
+            let given = self.prompts.get(i).map(|p| answer(p, ctx.answers));
+            let given = given.unwrap_or_default().trim();
+            if given.is_empty() {
+                return 0.0;
+            }
+            read_number(given, &ctx.locale).map_or_else(
+                |_| {
+                    unread.set(true);
+                    0.0
+                },
+                |n| n.value,
+            )
+        };
+        let sum = expr.eval(&number);
+        match sum {
+            _ if unread.get() => out.push_str(BAD_SUM),
+            Some(value) => out.push_str(&format_number(value, decimals, ctx.locale.decimal)),
+            None => out.push_str(DIV_ZERO),
+        }
+    }
+
     fn render_parts(
         &self,
         parts: &[Part],
@@ -1367,32 +1399,7 @@ impl Template {
                     }
                 }
                 Part::Value(ValueRef::Name(..), _) => {}
-                Part::Calc(expr, decimals, _) => {
-                    // An empty answer counts as 0; one that cannot be read stops the sum.
-                    let unread = Cell::new(false);
-                    let number = |i: usize| {
-                        let given = self.prompts.get(i).map(|p| answer(p, ctx.answers));
-                        let given = given.unwrap_or_default().trim();
-                        if given.is_empty() {
-                            return 0.0;
-                        }
-                        read_number(given, &ctx.locale).map_or_else(
-                            |_| {
-                                unread.set(true);
-                                0.0
-                            },
-                            |n| n.value,
-                        )
-                    };
-                    let sum = expr.eval(&number);
-                    match sum {
-                        _ if unread.get() => out.push_str(BAD_SUM),
-                        Some(value) => {
-                            out.push_str(&format_number(value, *decimals, ctx.locale.decimal));
-                        }
-                        None => out.push_str(DIV_ZERO),
-                    }
-                }
+                Part::Calc(expr, decimals, _) => self.write_calc(out, expr, *decimals, ctx),
                 Part::PickDate(index, format) => {
                     if let Some(prompt) = self.prompts.get(*index) {
                         render_pick_date(out, prompt, format.as_deref(), ctx, when);
