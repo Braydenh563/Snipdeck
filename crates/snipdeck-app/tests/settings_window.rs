@@ -1243,10 +1243,10 @@ fn record_first<C: ComponentHandle>(ui: &C) {
     );
 }
 
-/// Presses the default shortcut of "Paste the next", Ctrl+Alt+V.
+/// Presses the shortcut of "Paste the next" in this rig, Ctrl+Shift+U.
 fn press_paste_next_chord(window: &slint::Window) {
     use slint::platform::Key;
-    support::chord(window, &[Key::Control, Key::Alt], "v");
+    support::chord(window, &[Key::Control, Key::Shift], "U");
     slint::platform::update_timers_and_animations();
 }
 
@@ -1256,7 +1256,7 @@ fn recording_a_shortcut_that_is_in_use_names_its_owner_instead_of_running_it() {
         let r = rig();
         let chords = r.ctl.borrow().settings().hotkeys.clone();
         assert_eq!(
-            chords.paste_next, "Ctrl+Alt+V",
+            chords.paste_next, "Ctrl+Shift+U",
             "the chord this test presses"
         );
         let _ = r.host.apply_hotkeys(&chords);

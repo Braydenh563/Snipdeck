@@ -840,12 +840,12 @@ fn ctrl_z_in_the_picker_brings_a_deleted_result_back_when_the_search_is_empty() 
         assert_eq!(titles(&w), before[1..], "the first result went");
         // With a search typed the chord belongs to the text.
         type_text(w.window(), "a");
-        let found = titles(&w);
         chord(w.window(), &[Key::Control], "z");
-        assert!(!titles(&w).contains(&before[0]) || found.contains(&before[0]));
         w.invoke_reset();
         r.ctl.borrow_mut().picker_query("");
         r.binding.redraw();
+        slint::platform::update_timers_and_animations();
+        assert_eq!(titles(&w), before[1..], "still gone");
         chord(w.window(), &[Key::Control], "z");
         slint::platform::update_timers_and_animations();
         assert_eq!(titles(&w), before, "and is back in its place");
