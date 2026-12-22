@@ -1,12 +1,12 @@
-# claude/p2-paste-target: plan package 2
+# claude/p2-paste-target: package P10, clipboard edges
 
 ## Done
-- One check for the Target (`Controller::aim`, `in_front`) under every paste path; queued use, stack advance, form raise, capture restore retries, paused edits; SPEC, CHANGELOG, six locales
-- Tests: `controller/tests/aimed.rs`, `selection.rs`, `fill_window.rs`
-- Independent review, findings fixed: stopped templates, toasts over the other app, restore bounded by time, colours in a stack, the swallowed `Tab`
+- A capture replaces only the probe or the Target's own copy (`selection.rs`, `Over`); the number is checked with the clipboard open
+- A partly accepted paste or first key counts as sent once its last plain key went down (`Error::keys_acted`)
+- An unconfirmed write puts the earlier clipboard back
 
 ## Next
-- `scripts/gate.sh --full`, clippy on 1.100.0, PR, CI
+- Targeted tests, clippy on 1.100.0, one independent review, PR
 
 ## Blocked
 - Windows behaviour needs the owner's playtest
