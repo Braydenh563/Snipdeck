@@ -10,7 +10,7 @@ makes a network request; every icon and font it shows is packaged with it.
 | Your library (boards, lists, items, tags, use counts) | `%LOCALAPPDATA%\Snipdeck\snipdeck.db` | SQLite, write-ahead log, `secure_delete` on so deleted rows are overwritten |
 | Large item content (images, files, long text) | `%LOCALAPPDATA%\Snipdeck\blobs\` | Content-addressed files, written atomically |
 | Recent inbox (only after you say Yes; off if you turn it off) | inside `snipdeck.db` | Up to 200 copies and 7 days of copied text, encrypted like Sensitive items (needs Windows key protection). Backups and exports leave it out |
-| Settings | `%LOCALAPPDATA%\Snipdeck\settings.json` | Plain JSON you can read and edit. It also remembers which items you last used in which program (program file names and item ids, no text), so the Picker can list them first; Settings, Panel switches that off and forgets them |
+| Settings | `%LOCALAPPDATA%\Snipdeck\settings.json` | Plain JSON you can read and edit. It also remembers which items you last used in which program (program file names and item ids, no text), so the Picker can list them first. On by default; Settings, Panel switches it off and forgets them, and so does erasing all data. Like every setting, it is not in backups or exports |
 | Nothing else | | Snipdeck has no licence key and no account. A `licence.key` file left by an older build is ignored; you can delete it |
 | Daily backups | `%LOCALAPPDATA%\Snipdeck\backups\` | Zipped `.snipdeck` exports. The newest 7 are kept; you can choose 1 to 60 |
 | Exports and list text files (only when you ask) | Your Documents folder | A `.snipdeck` library export, or a `.txt` file from **Export as text** (no sensitive items) |
