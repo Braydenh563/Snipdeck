@@ -288,6 +288,14 @@ where
         ArchiveEnd::Again(job)
     }
 
+    /// Whether an import, a restore or a rebuild is being read or written.
+    pub(crate) fn archive_writing(&self) -> bool {
+        matches!(
+            self.archive.running,
+            Some((ArchiveOp::Salvage | ArchiveOp::Decode | ArchiveOp::Apply, _))
+        )
+    }
+
     /// The weekly integrity check as a job for a worker, with its own read connection, so a
     /// large library does not freeze the windows. `None` for a library with no folder, which
     /// the caller checks in place. Its outcome goes to [`Self::finish_integrity_check`].

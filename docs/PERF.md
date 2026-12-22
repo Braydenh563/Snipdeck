@@ -181,7 +181,16 @@ items in a 511 MiB database (Linux container, store crate built at `opt-level=3`
 | Held on the UI thread | 7.0 to 7.2 s | under 0.5 ms (opening the reader) |
 | The check itself | on the UI thread | 7.0 to 7.2 s on the worker |
 
-SQLite's check of the search index (FTS5 `integrity-check`) takes the write lock. A change saved
-while it runs waits for it: the longest measured wait was 3.0 s on that database. The wait is
-inside the connection's 5 s busy timeout; a library whose index takes longer than that to check
-would report the save as failed.
+The check only reads: `PRAGMA integrity_check` covers the search index too (FTS5's
+`xIntegrity`, SQLite 3.44 on; the bundled one is 3.54.1), so a save made meanwhile does not wait.
+The separate FTS5 `integrity-check` command it used to run is an `INSERT` and holds the write
+lock. Measured with saves every 100 ms beside each, on 10,000 items in an 813 MiB database
+(Linux container, store crate built at `opt-level=3`, three runs each):
+
+| | Old `INSERT` check of the index | New whole check |
+|---|---|---|
+| Time taken | 8.1 to 9.0 s (the index alone) | 8.9 to 9.0 s |
+| Longest save meanwhile | 5.0 s, and it failed, in every run | 3 to 56 ms, none failed |
+
+Every open also tries to fold the write-ahead log (a quit while a worker was reading can leave
+removed text in it). With nothing to fold, opening that library took 0.4 to 1.5 ms.

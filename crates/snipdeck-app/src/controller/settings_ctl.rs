@@ -1024,9 +1024,14 @@ where
     ///
     /// The caller has already asked the user to type DELETE; nothing here asks again.
     pub fn erase_library(&mut self, data_dir: &Path, forget_key: bool) -> bool {
-        // The library's files are being read by a worker: wait for it to end.
-        if self.archive_busy() || self.archive.is_checking() {
-            self.show_toast(danger(ToastMessage::EraseFailed));
+        // The library's files are being read by a worker: wait for it to end. Nothing has been
+        // touched yet, and the toast must not suggest otherwise.
+        if self.archive.is_checking() {
+            self.show_toast(danger(ToastMessage::LibraryBeingChecked));
+            return false;
+        }
+        if self.archive_busy() {
+            self.show_toast(danger(ToastMessage::ArchiveBusy));
             return false;
         }
         self.forget_backup_key_offer();

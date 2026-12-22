@@ -493,7 +493,7 @@ fn a_refused_delete_for_good_names_the_change_that_failed() {
     let failed = |ctl: &Ctl| {
         matches!(
             ctl.view().toast.expect("a toast").message,
-            ToastMessage::ChangeFailed(_)
+            ToastMessage::DeleteFailed(_)
         )
     };
     ctl.main_open(Section::Trash);

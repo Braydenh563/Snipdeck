@@ -168,6 +168,8 @@ pub enum CheckResult {
     Done(Vec<String>),
     /// A worker is checking; the outcome comes to [`Maintenance::integrity_finished`].
     Started,
+    /// Not now (an import or a rebuild is running): it stays due for a later tick.
+    Deferred,
 }
 
 /// The three jobs, as the scheduler needs them. The app's implementation is [`ControllerJobs`];
@@ -491,6 +493,7 @@ impl Maintenance {
         {
             match jobs.check_integrity() {
                 Ok(CheckResult::Started) => self.integrity_running = true,
+                Ok(CheckResult::Deferred) => {}
                 Ok(CheckResult::Done(problems)) => {
                     changed |= self.take_check(seconds, Ok(problems), &mut outcomes);
                 }
@@ -661,6 +664,9 @@ where
     }
 
     fn check_integrity(&mut self) -> Result<CheckResult, String> {
+        if self.controller.archive_writing() {
+            return Ok(CheckResult::Deferred);
+        }
         if let Some(job) = self.controller.begin_integrity_check() {
             self.check = Some(job);
             return Ok(CheckResult::Started);

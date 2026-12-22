@@ -678,11 +678,10 @@ pub(crate) fn reseal(
 /// file or database error) and must roll the whole change back.
 fn row_is_lost(error: &Error) -> bool {
     match error {
-        Error::Crypto(_)
-        | Error::Corrupt(_)
-        | Error::Core(_)
-        | Error::BlobCorrupt { .. }
-        | Error::NotFound { .. } => true,
+        Error::Crypto(e) => !matches!(e, crate::crypto::CryptoError::Random),
+        Error::Corrupt(_) | Error::Core(_) | Error::BlobCorrupt { .. } | Error::NotFound { .. } => {
+            true
+        }
         Error::Sqlite(e) => e.sqlite_error_code() == Some(rusqlite::ErrorCode::ConstraintViolation),
         _ => false,
     }
@@ -1087,5 +1086,20 @@ impl Store {
         }
         self.release_blobs(&blobs, false);
         Ok(old + extra)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Error, row_is_lost};
+    use crate::crypto::CryptoError;
+
+    /// No random bytes is the system's trouble for the moment, not the row's.
+    #[test]
+    fn a_failure_to_get_random_bytes_does_not_lose_the_row() {
+        assert!(!row_is_lost(&Error::Crypto(CryptoError::Random)));
+        assert!(row_is_lost(&Error::Crypto(
+            CryptoError::AuthenticationFailed
+        )));
     }
 }

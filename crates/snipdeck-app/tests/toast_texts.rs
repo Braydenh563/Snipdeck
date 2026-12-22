@@ -192,10 +192,12 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::BackupNeedsPassword => 161,
         ToastMessage::SavedColoursTrashed { .. } => 162,
         ToastMessage::UndoneAsText { .. } => 163,
+        ToastMessage::LibraryBeingChecked => 164,
+        ToastMessage::DeleteFailed(_) => 165,
     }
 }
 
-const VARIANTS: usize = 164;
+const VARIANTS: usize = 166;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -408,6 +410,8 @@ fn samples() -> Vec<ToastMessage> {
         M::UseFailed(Cause::DiskFull),
         M::DailyBackupFailed(Cause::InUse),
         M::TrashPurgeFailed,
+        M::LibraryBeingChecked,
+        M::DeleteFailed(Cause::Other),
         M::ChangeFailed(Cause::Other),
         M::BackupRestored {
             items: 0,

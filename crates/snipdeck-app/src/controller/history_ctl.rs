@@ -11,7 +11,9 @@ use snipdeck_store::{
 
 use super::{Controller, Library, Toast, ToastKind, ToastMessage, failed};
 use crate::{
-    history::{Action, Change, Made, MadeItem, MadeList, Membership, Record, Snap, Spot, Step},
+    history::{
+        Action, Change, Made, MadeItem, MadeList, Membership, Record, Snap, Spot, Step, contents,
+    },
     host::ClipboardText,
 };
 
@@ -122,7 +124,7 @@ pub(super) fn erase(
     }
 }
 
-/// The most bytes of blobs one creation step keeps for Redo; a bigger one cannot be redone.
+/// The most bytes of contents one creation step keeps for Redo; a bigger one cannot be redone.
 const KEEP_LIMIT: usize = 16 << 20;
 
 /// Keeps the items `only` names, or every item, of `list` whole (`None`: one is a secret or the
@@ -146,10 +148,15 @@ fn keep_items<S: Library>(
         let formats = store.formats(item.id).ok()?;
         let mut blobs = Vec::new();
         for content in contents(&formats) {
-            if matches!(content, snipdeck_core::Content::Blob { .. }) {
-                let bytes = snipdeck_store::BlobStore::read(store, content).ok()?;
-                *budget = budget.checked_sub(bytes.len())?;
-                blobs.push(bytes.into_owned());
+            match content {
+                snipdeck_core::Content::Inline(inline) => {
+                    *budget = budget.checked_sub(inline.as_bytes().len())?;
+                }
+                snipdeck_core::Content::Blob { .. } => {
+                    let bytes = snipdeck_store::BlobStore::read(store, content).ok()?;
+                    *budget = budget.checked_sub(bytes.len())?;
+                    blobs.push(bytes.into_owned());
+                }
             }
         }
         let at = n
@@ -173,21 +180,6 @@ fn keep_items<S: Library>(
         ));
     }
     Some(kept)
-}
-
-/// Every content of `formats`.
-fn contents(formats: &snipdeck_core::Formats) -> Vec<&snipdeck_core::Content> {
-    use snipdeck_core::Format;
-    formats
-        .iter()
-        .flat_map(|format| match format {
-            Format::Text(c) | Format::Html(c) | Format::Rtf(c) | Format::Png(c) => vec![c],
-            Format::Files(files) => files
-                .iter()
-                .map(snipdeck_core::FileEntry::content)
-                .collect(),
-        })
-        .collect()
 }
 
 /// List `id` whole, with its items.
@@ -1004,7 +996,7 @@ mod tests {
     }
 
     #[test]
-    fn keeping_many_items_reads_each_list_once_and_keeps_their_order() {
+    fn keeping_many_items_from_several_lists_keeps_each_list_s_order() {
         use snipdeck_core::{Board, Item, ItemKind, List, Name, Placement, Timestamp};
         use snipdeck_store::{BoardRepo, ItemRepo, ListRepo, Store};
         let now: Timestamp = "2026-10-17T10:30:00Z".parse().unwrap();
@@ -1050,6 +1042,29 @@ mod tests {
                     .collect::<Vec<_>>()
             );
         }
+    }
+
+    #[test]
+    fn inline_contents_count_toward_the_redo_limit() {
+        use snipdeck_core::{Board, Item, ItemKind, List, Name, Placement, Timestamp};
+        use snipdeck_store::{BoardRepo, ItemRepo, ListRepo, Store};
+        let now: Timestamp = "2026-10-17T10:30:00Z".parse().unwrap();
+        let name = |s: &str| Name::new(s).unwrap();
+        let mut store = Store::open_in_memory().unwrap();
+        let board = Board::new(name("B"), now);
+        store.insert_board(&board, Placement::Last).unwrap();
+        let list = List::new(board.id, name("L"), now);
+        store.insert_list(&list, Placement::Last).unwrap();
+        let text = snipdeck_core::Inline::new(vec![b'x'; 64 << 10]).unwrap();
+        let formats = snipdeck_core::Formats::new(vec![snipdeck_core::Format::Text(
+            snipdeck_core::Content::Inline(text),
+        )])
+        .unwrap();
+        for n in 0..=KEEP_LIMIT / (64 << 10) {
+            let item = Item::new(list.id, n.to_string(), ItemKind::Text, now);
+            store.insert_item(&item, &formats, Placement::Last).unwrap();
+        }
+        assert_eq!(keep_made(&store, &[Trashable::List(list.id)]), None);
     }
 
     /// Audit 4 M4: an import's undo removes a list it made only when nothing else is in it; what

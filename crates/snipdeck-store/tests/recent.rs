@@ -662,6 +662,28 @@ mod at_rest {
         found.remove(0)
     }
 
+    /// What the failure message promises: clearing Recent gets past a picture that never reads.
+    #[cfg(unix)]
+    #[test]
+    fn clearing_recent_gets_past_a_picture_that_blocks_a_key_change() {
+        let dir = tempfile::tempdir().unwrap();
+        let p = provider();
+        let mut s = Store::open(dir.path()).unwrap();
+        s.create_key_ring(&ring(&p), None).unwrap();
+        let png = picture(&marker("stuck"));
+        s.add_recent(image(&png, &thumb(), 9), None, at(1)).unwrap();
+        let file = the_blob(dir.path());
+        std::fs::remove_file(&file).unwrap();
+        std::os::unix::fs::symlink(&file, &file).unwrap();
+        let record = s.key_record().unwrap().unwrap();
+        let rotation = ring(&p).rotate(&record, None, None).unwrap();
+        assert!(s.rotate_key_ring(rotation).is_err());
+
+        s.clear_recent().unwrap();
+        let rotation = ring(&p).rotate(&record, None, None).unwrap();
+        s.rotate_key_ring(rotation).unwrap();
+    }
+
     #[cfg(unix)]
     #[test]
     fn a_passing_read_error_during_a_key_change_keeps_the_entry() {

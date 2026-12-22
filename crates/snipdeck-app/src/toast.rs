@@ -387,6 +387,11 @@ pub enum ToastMessage {
         /// What was taken back.
         action: crate::history::Action,
     },
+    /// "Snipdeck is checking your library. Try again when the check has finished."
+    LibraryBeingChecked,
+    /// [`ChangeFailed`](Self::ChangeFailed), then "Nothing was removed." (Delete forever, Empty
+    /// Trash)
+    DeleteFailed(Cause),
     /// "That step cannot be undone any more: what it changed is gone for good."
     HistoryStepLost,
     /// "Redid delete": the history brought a step back.

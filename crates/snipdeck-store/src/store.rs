@@ -400,17 +400,14 @@ impl Store {
         secure_delete(&conn)?;
         let outcome = migrations::migrate(&mut conn, MIGRATIONS, &db_path, true)?;
         configure(&conn)?;
-        let mut owed = false;
-        if outcome.from != outcome.to {
-            // Pages of a dropped table (the plain Recent inbox, version 5) may sit in the log.
-            owed = !checkpoint(&conn);
-        }
         if outcome.from == 1 {
             // Version 1 ran without `secure_delete`, so freed pages may still hold old
             // content: rewrite the file once. Best effort, the migration itself has committed.
             let _ = conn.execute_batch("VACUUM;");
-            owed = !checkpoint(&conn);
         }
+        // Every open, not only after a migration: a quit while a worker was reading leaves
+        // removed text in the log, and a migration's dropped pages sit there too.
+        let owed = !checkpoint(&conn);
         Ok(Self {
             conn,
             blobs: Blobs::on_disk(folder.join(BLOB_DIR)),
@@ -753,14 +750,19 @@ impl Store {
     /// secure delete being on (database and index), encrypted items holding only envelopes,
     /// valid board, list and tag names, and tag keys that do not clash.
     pub fn check_integrity(&self) -> Result<Vec<String>> {
-        const FTS_CHECK: &str = "INSERT INTO item_fts (item_fts) VALUES ('integrity-check')";
         let mut problems = Vec::new();
         let conn = &self.conn;
 
+        // It checks the search index too (FTS5's `xIntegrity`, SQLite 3.44 on), and only reads:
+        // it neither needs the write lock nor makes a save wait. A busy database is an error,
+        // never a healthy result.
         let mut stmt = conn.prepare("PRAGMA integrity_check")?;
         for line in stmt.query_map([], |r| r.get::<_, String>(0))? {
             let line = line?;
-            if line != "ok" {
+            // FTS5 words its own reports in two ways; only the index has "fts" in it.
+            if line.to_ascii_lowercase().contains("fts") {
+                problems.push(format!("full-text index is damaged: {line}"));
+            } else if line != "ok" {
                 problems.push(format!("sqlite integrity_check: {line}"));
             }
         }
@@ -770,37 +772,6 @@ impl Store {
             problems.push(format!("dangling reference from table `{}`", row?));
         }
         drop(stmt);
-        // FTS5 runs its check as an INSERT, which a read-only handle (the Help window's) cannot
-        // do. The check changes nothing, so run it on a short-lived writable connection instead,
-        // rather than call a damaged index healthy. Only a corruption error means damage: a busy
-        // database or a connection that will not open means the index was not checked.
-        let result = match conn.execute(FTS_CHECK, []) {
-            Err(rusqlite::Error::SqliteFailure(f, _))
-                if f.code == rusqlite::ErrorCode::ReadOnly =>
-            {
-                conn.path().map(|path| {
-                    Connection::open_with_flags(
-                        path,
-                        rusqlite::OpenFlags::SQLITE_OPEN_READ_WRITE
-                            | rusqlite::OpenFlags::SQLITE_OPEN_NO_MUTEX,
-                    )
-                    .and_then(|c| {
-                        c.busy_timeout(Duration::from_secs(1))?;
-                        c.execute(FTS_CHECK, []).map(|_| ())
-                    })
-                })
-            }
-            other => Some(other.map(|_| ())),
-        };
-        if let Some(Err(e)) = result
-            && matches!(
-                &e,
-                rusqlite::Error::SqliteFailure(f, _) if f.code == rusqlite::ErrorCode::DatabaseCorrupt
-            )
-        {
-            problems.push(format!("full-text index is damaged: {e}"));
-        }
-
         let counts: [(&str, &str); 6] = [
             (
                 "items missing from the search index",

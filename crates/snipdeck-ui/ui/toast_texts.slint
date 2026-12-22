@@ -452,6 +452,12 @@ export global ToastTexts {
     pure public function crashed-last-time() -> string {
         return @tr("Snipdeck ran into a problem. Open the log?");
     }
+    pure public function library-being-checked() -> string {
+        return @tr("Snipdeck is checking your library. Try again when the check has finished.");
+    }
+    pure public function delete-failed(cause: int) -> string {
+        return root.change-failed(cause) + " " + @tr("Nothing was removed.");
+    }
     pure public function archive-busy() -> string {
         return @tr("Another backup or export is still running. Try again when it has finished.");
     }
@@ -499,7 +505,7 @@ export global ToastTexts {
         return @tr("Couldn’t make today’s backup. Use Back up now in Settings to try again; if it keeps failing, open the data folder from Settings and check that it can be written to.");
     }
     pure public function trash-purge-failed() -> string {
-        return @tr("Couldn’t clear old items out of the Trash. Restart Snipdeck to try again; if it keeps failing, check that the data folder can be written to.");
+        return @tr("Couldn’t clear old items out of the Trash, so nothing was removed. Restart Snipdeck to try again; if it keeps failing, check that the data folder can be written to.");
     }
     pure function restored-count(items: int, in-trash: int) -> string {
         return items == 0 ? @tr("Nothing to restore: your library already has everything in that backup")
