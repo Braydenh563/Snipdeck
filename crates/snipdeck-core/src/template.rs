@@ -750,7 +750,10 @@ pub enum TemplateErrorKind {
     /// A `field`, `choice`, `multiline`, `number`, `pickdate`, `optional` or `value` without a name.
     EmptyName,
     /// A `choice` with no options.
-    NoOptions { choose: bool },
+    NoOptions {
+        /// The placeholder is a `{choose:…}`, so the example shows that form.
+        choose: bool,
+    },
     /// A `choice` option that is empty, other than a trailing one that stands for "none":
     /// kept for an empty option that appears twice.
     EmptyOption,

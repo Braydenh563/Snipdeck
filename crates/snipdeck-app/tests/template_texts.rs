@@ -36,7 +36,6 @@ fn samples() -> Vec<K> {
         K::UnmatchedSectionEnd,
         K::EmptyName,
         K::NoOptions { choose: false },
-        K::NoOptions { choose: true },
         K::EmptyOption,
         K::DuplicateOption { option: "a".into() },
         K::TooManyParts,
@@ -113,6 +112,8 @@ fn samples() -> Vec<K> {
             name: "Sig".into(),
             error: Box::new(K::BadCalc),
         },
+        // Last: the checks below find samples by their place.
+        K::NoOptions { choose: true },
     ];
     for kind in &all {
         match kind {
