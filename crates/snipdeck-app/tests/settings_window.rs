@@ -4783,3 +4783,94 @@ fn a_second_reset_during_a_refused_write_still_leaves_the_choice_and_the_entry_a
         assert_eq!(r.host.autostart_hidden.get(), Some(false));
     });
 }
+
+/// The toast "Settings reset" also shows in the Panel, Main and the small toast window: its Undo
+/// there puts the machine back too, not only the file.
+#[test]
+fn an_undo_in_another_window_puts_the_old_shortcuts_and_start_up_entry_into_force() {
+    on_ui_thread(|| {
+        let r = rig();
+        let host: Rc<dyn SettingsHost> = Rc::clone(&r.host) as Rc<dyn SettingsHost>;
+        r.ui.invoke_hotkey_recorded(2, "Ctrl+Alt+J".into());
+        r.ui.invoke_autostart_toggled(true);
+        r.ui.invoke_panel_start_visible_chosen(1);
+        for section in [0, 3] {
+            r.ui.invoke_section_reset_requested(section);
+            r.ctl.borrow_mut().take_pending();
+            r.ctl.borrow_mut().toast_action();
+            let pending = r.ctl.borrow_mut().take_pending();
+            assert!(
+                pending.contains(&Effect::SettingsRestored(section)),
+                "{pending:?}"
+            );
+            settings_binding::apply_restored_section(&r.ctl, &host, section);
+        }
+        assert!(
+            r.host
+                .hotkeys
+                .borrow()
+                .registered
+                .iter()
+                .any(|(_, chord)| chord.to_string() == "Ctrl+Alt+J")
+        );
+        assert_eq!(r.host.autostart_hidden.get(), Some(false), "the entry");
+    });
+}
+
+/// Reset just after an error: its Undo is there at once, not parked until it is dead.
+#[test]
+fn a_reset_right_after_an_error_keeps_its_undo() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.invoke_panel_start_visible_chosen(1);
+        r.ctl.borrow_mut().show_toast(snipdeck_app::toast::Toast {
+            kind: snipdeck_app::toast::ToastKind::Danger,
+            message: snipdeck_app::toast::ToastMessage::CannotOpenLog,
+        });
+        r.ui.invoke_section_reset_requested(3);
+        assert!(r.ctl.borrow_mut().undo_settings_reset().is_some());
+    });
+}
+
+/// Windows says no: the switch goes back, unless a newer flip is still to be written.
+#[test]
+fn a_refused_flip_goes_back_unless_a_newer_one_waits() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.host.autostart_hold.set(true);
+        r.ui.invoke_autostart_toggled(true);
+        assert!(r.ui.get_autostart(), "as asked while Windows is asking");
+        r.host.refuse();
+        assert!(!r.ui.get_autostart());
+        assert!(!r.ctl.borrow().settings().autostart);
+        r.host.autostart_hold.set(true);
+        r.ui.invoke_autostart_toggled(true);
+        r.ui.invoke_autostart_toggled(true);
+        r.host.autostart_hold.set(true);
+        r.host.refuse();
+        assert!(r.ui.get_autostart(), "the newer flip waits for its answer");
+        r.host.answer();
+        assert!(r.ctl.borrow().settings().autostart);
+        assert_eq!(r.host.autostart.get(), Some(true));
+    });
+}
+
+/// The welcome tour's switch takes its turn behind a write of Settings'.
+#[test]
+fn the_welcome_tour_does_not_overtake_a_start_up_write() {
+    on_ui_thread(|| {
+        let r = rig();
+        let tour = snipdeck_ui::OnboardingWindow::new().expect("tour window");
+        let host: Rc<dyn SettingsHost> = Rc::clone(&r.host) as Rc<dyn SettingsHost>;
+        let _binding = Controller::bind_onboarding(&r.ctl, &tour, host);
+        r.host.autostart_hold.set(true);
+        r.ui.invoke_autostart_toggled(true);
+        tour.invoke_autostart_toggled(false);
+        assert_eq!(r.host.held.borrow().as_ref().map(|h| h.0), Some(true));
+        r.host.autostart_hold.set(true);
+        r.host.answer();
+        r.host.answer();
+        assert_eq!(r.host.autostart.get(), Some(false));
+        assert!(!r.ctl.borrow().settings().autostart);
+    });
+}

@@ -53,6 +53,10 @@ use crate::{
     wording::{self, LANGUAGE_NAMES, LANGUAGE_TAGS},
 };
 
+pub(crate) mod start_up;
+
+pub use start_up::apply_restored_section;
+
 // ---- What the machine is asked to do -----------------------------------------------------------
 
 /// Why "Start with Windows" could not be changed.
@@ -1993,18 +1997,11 @@ where
     /// Applies what section `section` of `values` needs from the host (shortcuts, the text size, the
     /// taskbar button); the stored settings are set by the caller.
     fn apply_section_to_host(self: &Rc<Self>, section: i32, values: &Settings) {
-        if section == 0 && !self.controller.borrow().hotkeys_paused() {
-            let problems = self.host.apply_hotkeys(&values.hotkeys);
+        if let Some(problems) =
+            start_up::apply_section(&self.controller, &*self.host, section, values)
+        {
             self.show_hotkey_problems(&problems);
             self.act(|ctl| ctl.set_hotkey_problems(&problems));
-        }
-        if section == 1 {
-            crate::text_scale::configure(values.text_size);
-        }
-        if section == 3 {
-            self.host.set_panel_in_taskbar(values.panel_in_taskbar);
-            self.host
-                .set_tray_double_click_opens(values.tray_double_click_opens);
         }
     }
 
@@ -2166,148 +2163,20 @@ where
         self.write_start_up();
     }
 
-    /// Writes what the start-up entry still lacks. While a write runs this does nothing: it runs
-    /// again when that one ends.
+    /// Writes what the start-up entry still lacks (see [`start_up::write`]).
     fn write_start_up(self: &Rc<Self>) {
-        let (flip, visible, entry) = {
-            let mut ctl = self.controller.borrow_mut();
-            if ctl.start_up.writing {
-                return;
-            }
-            let visible = ctl.settings().panel_start_visible;
-            (
-                ctl.start_up.flip.take(),
-                visible,
-                ctl.start_up.entry_visible,
-            )
-        };
-        let on = if let Some(on) = flip {
-            on
-        } else {
-            // The entry is rewritten only when it is there: one deleted outside Snipdeck is not
-            // brought back.
-            let differs = entry.is_some_and(|e| e != visible);
-            if differs {
-                self.refresh_autostart();
-            }
-            let there = self.controller.borrow().start_up.status == Some(AutostartStatus::On);
-            if !(differs && there && self.keeps_autostart()) {
-                let mut ctl = self.controller.borrow_mut();
-                ctl.start_up.entry_visible = None;
-                ctl.start_up.reset = None;
-                return;
-            }
-            true
-        };
-        self.controller.borrow_mut().start_up.writing = true;
+        start_up::write(&self.controller, &self.host, &self.after_start_up());
+    }
+
+    /// Redraws this window too: a switch the user flipped goes back with the stored value.
+    fn after_start_up(self: &Rc<Self>) -> Rc<dyn Fn()> {
         let core = Rc::clone(self);
-        self.host.set_autostart(
-            on,
-            !visible,
-            Box::new(move |result| {
-                core.controller.borrow_mut().start_up.writing = false;
-                match result {
-                    Ok(()) => core.start_up_written(flip, visible),
-                    Err(error) => core.start_up_refused(flip, &error),
-                }
-                core.write_start_up();
-            }),
-        );
+        Rc::new(move || core.force_redraw())
     }
 
-    /// Windows took the write of `flip` (none: of the choice alone) with `visible`.
-    fn start_up_written(self: &Rc<Self>, flip: Option<bool>, visible: bool) {
-        {
-            let mut ctl = self.controller.borrow_mut();
-            ctl.start_up.entry_visible = Some(visible);
-            ctl.start_up.reset = None;
-        }
-        if let Some(on) = flip {
-            self.refresh_autostart();
-            let here = self.host.other_library().unwrap_or_default();
-            let mut ctl = self.controller.borrow_mut();
-            ctl.start_up.flip_was = ctl.start_up.flip.is_some().then_some((on, here));
-        }
-        self.force_redraw();
-    }
-
-    /// Windows refused it: the settings go back to what the entry has, unless a newer flip is
-    /// waiting to be written.
-    fn start_up_refused(self: &Rc<Self>, flip: Option<bool>, error: &AutostartError) {
-        crate::trace!("autostart write: {error}");
-        if flip.is_some() {
-            self.refresh_autostart();
-            let was = {
-                let mut ctl = self.controller.borrow_mut();
-                if ctl.start_up.flip.is_none() {
-                    ctl.start_up.flip_was.take()
-                } else {
-                    None
-                }
-            };
-            if let Some((on, here)) = was {
-                self.act(|ctl| {
-                    ctl.update_settings(|s| {
-                        s.autostart = on;
-                        s.autostart_here = here;
-                    });
-                });
-            }
-        } else {
-            let (reset, entry) = {
-                let mut ctl = self.controller.borrow_mut();
-                let reset = ctl.start_up.reset.take();
-                let untouched = reset.is_some_and(|after| *ctl.settings() == after);
-                (untouched, ctl.start_up.entry_visible.take())
-            };
-            // A refused reset changes nothing.
-            let undone = reset.then(|| self.act(Controller::undo_settings_reset));
-            if let Some((section, before)) = undone.flatten() {
-                self.apply_section_to_host(section, &before);
-            } else if let Some(entry) = entry {
-                self.act(|ctl| ctl.update_settings(|s| s.panel_start_visible = entry));
-            }
-        }
-        let toast = Toast {
-            kind: ToastKind::Danger,
-            message: error.toast(),
-        };
-        self.act(|ctl| ctl.show_toast_keeping_reset(toast));
-        self.force_redraw();
-    }
-
-    /// Whether "Start with Windows" is this copy's to rewrite.
-    fn keeps_autostart(&self) -> bool {
-        let other = self.host.other_library();
-        let controller = self.controller.borrow();
-        let settings = controller.settings();
-        crate::paths::windows_entry(
-            settings.autostart,
-            other.as_deref(),
-            &settings.autostart_here,
-        ) == Some(true)
-    }
-
-    /// "Start with Windows": the wish is stored at once (a quit before Windows answers keeps it)
-    /// and written; the last flip is the one that stands.
+    /// "Start with Windows".
     fn autostart_toggled(self: &Rc<Self>, on: bool) {
-        let here = self.host.other_library().unwrap_or_default();
-        {
-            let mut ctl = self.controller.borrow_mut();
-            let was = (
-                ctl.settings().autostart,
-                ctl.settings().autostart_here.clone(),
-            );
-            ctl.start_up.flip_was.get_or_insert(was);
-            ctl.start_up.flip = Some(on);
-        }
-        self.act(|ctl| {
-            ctl.update_settings(|s| {
-                s.autostart = on;
-                s.autostart_here = here;
-            });
-        });
-        self.write_start_up();
+        start_up::toggle(&self.controller, &self.host, on, &self.after_start_up());
     }
 
     /// The Explorer right-click switch. The setting is kept only when the registry took the change;
@@ -3577,6 +3446,7 @@ pub fn request_open_section(section: i32) {
 pub struct SettingsUi {
     open: Box<dyn Fn() -> Result<(), slint::PlatformError>>,
     window: Rc<dyn Fn() -> Option<ui::SettingsPage>>,
+    restored: Box<dyn Fn(i32)>,
 }
 
 impl std::fmt::Debug for SettingsUi {
@@ -3639,6 +3509,7 @@ impl SettingsUi {
         T: Timing + 'static,
     {
         type Slot<C, K, T> = Rc<RefCell<Option<(ui::SettingsPage, SettingsBinding<C, K, T>)>>>;
+        let machine = Rc::clone(&host);
         let slot: Slot<C, K, T> = Rc::default();
         let open = {
             let slot_handle = Rc::clone(&slot);
@@ -3726,9 +3597,13 @@ impl SettingsUi {
                 }
             }));
         });
+        let controller = Rc::clone(controller);
         Self {
             open: Box::new(move || open()),
             window,
+            restored: Box::new(move |section| {
+                apply_restored_section(&controller, &machine, section);
+            }),
         }
     }
 
@@ -3739,6 +3614,11 @@ impl SettingsUi {
     /// The windowing system failed to create or show it.
     pub fn open(&self) -> Result<(), slint::PlatformError> {
         (self.open)()
+    }
+
+    /// [`apply_restored_section`] on this copy's machine.
+    pub fn restored(&self, section: i32) {
+        (self.restored)(section);
     }
 
     /// The page, once it has been created.

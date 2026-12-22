@@ -370,9 +370,11 @@ where
             .as_ref()
             .is_some_and(|t| t.toast.message == ToastMessage::SettingsReset)
         {
-            // The Settings window also re-applies what needs the host; any other window just
-            // restores the stored settings, which Settings reads when it opens.
-            self.undo_settings_reset();
+            // Outside Settings: the host re-applies what the machine needs.
+            if let Some((section, _)) = self.undo_settings_reset() {
+                self.pending
+                    .push(crate::controller::Effect::SettingsRestored(section));
+            }
             return;
         }
         if self

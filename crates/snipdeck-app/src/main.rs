@@ -1143,6 +1143,13 @@ fn effect_handler(
             retry_hotkeys(true);
             open_settings(&settings_ui, Some(*action), &*window_failed);
         }
+        Effect::SettingsRestored(section) => {
+            let (settings_ui, section) = (Rc::clone(&settings_ui), *section);
+            // Later: the effect can run while a window is being redrawn.
+            slint::Timer::single_shot(std::time::Duration::ZERO, move || {
+                settings_ui.restored(section);
+            });
+        }
         Effect::OpenBackups => snipdeck_app::settings_binding::request_open_section(
             snipdeck_app::settings_binding::SECTION_BACKUPS,
         ),
