@@ -78,9 +78,12 @@ export component ListsMenu inherits Rectangle {
     pure function sep16(at: int, i: int) -> int {
         return at >= i ? 0 : root.sep4(at, i) + root.sep4(at + 4, i) + root.sep4(at + 8, i) + root.sep4(at + 12, i);
     }
+    pure function sep64(at: int, i: int) -> int {
+        return at >= i ? 0 : root.sep16(at, i) + root.sep16(at + 16, i) + root.sep16(at + 32, i) + root.sep16(at + 48, i);
+    }
     pure function separators-before(i: int) -> int {
         let n = min(i, root.boards.length);
-        return root.sep16(0, n) + root.sep16(16, n) + root.sep16(32, n) + root.sep16(48, n);
+        return root.sep64(0, n) + root.sep64(64, n) + root.sep64(128, n) + root.sep64(192, n);
     }
     // The rows a screen reader counts: the separators are none.
     property <int> spoken-total: root.total - root.separators-before(root.b);

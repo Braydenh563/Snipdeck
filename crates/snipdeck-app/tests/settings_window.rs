@@ -1293,9 +1293,13 @@ fn recording_a_shortcut_that_is_in_use_names_its_owner_instead_of_running_it() {
 fn every_way_out_of_a_recording_brings_the_shortcuts_back() {
     on_ui_thread(|| {
         type Leave = (&'static str, fn(&Rig));
-        let ways: [Leave; 3] = [
+        let ways: [Leave; 4] = [
             ("Esc", |r| {
                 support::press(r.ui.window(), &support::key(slint::platform::Key::Escape));
+            }),
+            ("another window", |r| {
+                r.ui.window()
+                    .dispatch_event(slint::platform::WindowEvent::WindowActiveChanged(false));
             }),
             ("the page's Close", |r| r.ui.invoke_close_requested()),
             ("the title bar's X", |r| {
@@ -1308,6 +1312,8 @@ fn every_way_out_of_a_recording_brings_the_shortcuts_back() {
             let chords = r.ctl.borrow().settings().hotkeys.clone();
             let _ = r.host.apply_hotkeys(&chords);
             let all = r.host.hotkeys.borrow().registered.len();
+            r.ui.window()
+                .dispatch_event(slint::platform::WindowEvent::WindowActiveChanged(true));
             record_first(&r.ui);
             assert_eq!(r.host.hotkeys.borrow().registered.len(), 0, "{name}");
             leave(&r);
@@ -1322,10 +1328,7 @@ fn every_way_out_of_a_recording_brings_the_shortcuts_back() {
 fn a_recording_leaves_paused_shortcuts_paused() {
     on_ui_thread(|| {
         let r = rig();
-        let _ = r
-            .ctl
-            .borrow_mut()
-            .on_tray(snipdeck_platform::tray::TrayEvent::HotkeysPaused(true));
+        let _ = r.ctl.borrow_mut().on_tray(TrayEvent::HotkeysPaused(true));
         record_first(&r.ui);
         support::press(r.ui.window(), &support::key(slint::platform::Key::Escape));
         slint::platform::update_timers_and_animations();

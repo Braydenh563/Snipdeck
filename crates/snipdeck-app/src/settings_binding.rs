@@ -256,7 +256,7 @@ pub(crate) fn listen_for_hotkey<C, K, T>(
 }
 
 /// `hotkeys` with every shortcut off.
-fn no_hotkeys(hotkeys: &Hotkeys) -> Hotkeys {
+pub(crate) fn no_hotkeys(hotkeys: &Hotkeys) -> Hotkeys {
     HotkeyAction::ALL
         .into_iter()
         .fold(hotkeys.clone(), |h, action| without_hotkey(&h, action))

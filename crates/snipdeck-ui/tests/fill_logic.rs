@@ -237,6 +237,22 @@ ui_tests! {
         assert_eq!(value(&ui, 4), "xyzx", "what was typed stays");
     }
 
+    fn a_paragraph_that_opened_with_the_focus_keeps_its_text_when_tab_comes_back() {
+        let (ui, _) = start_with(vec![
+            fixture::multiline("Message"),
+            fixture::text("Company", "", false),
+        ]);
+        settle();
+        type_text(ui.window(), "abc");
+        assert_eq!(value(&ui, 0), "abc", "the form opens in its first field");
+        press(ui.window(), &key(Key::Tab));
+        settle();
+        chord(ui.window(), &[Key::Shift], &key(Key::Tab));
+        settle();
+        type_text(ui.window(), "d");
+        assert_eq!(value(&ui, 0), "abcd");
+    }
+
     fn ctrl_enter_submits_from_any_field() {
         let (ui, log) = start();
         chord(ui.window(), &[Key::Control], &key(Key::Return));

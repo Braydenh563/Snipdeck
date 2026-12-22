@@ -189,6 +189,8 @@ export component TextField inherits VerticalLayout {
             root.host-selected = false;
             root.focused-anchor = input.anchor-position-byte-offset;
         } else {
+            // A field made with the focus never runs the branch above for it (Slint watches changes from then on).
+            root.host-selected = false;
             root.kept-anchor = root.focused-anchor;
             root.kept-caret = input.cursor-position-byte-offset;
         }

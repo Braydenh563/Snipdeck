@@ -334,6 +334,20 @@ fn the_symbols_group_strip_is_named_and_speaks_each_group() {
             press(ui.window(), &key(Key::RightArrow));
             settle();
         }
+        // A search leaves fewer groups than the one the keyboard was on.
+        ui.set_symbol_groups(ModelRc::new(VecModel::from(vec![
+            SymbolGroup {
+                label: "Joy".into(),
+                group: 0,
+            },
+            SymbolGroup {
+                label: "Love".into(),
+                group: 1,
+            },
+        ])));
+        assert_eq!(spoken(ui.window()), "Love");
+        press(ui.window(), &key(Key::LeftArrow));
+        assert_eq!(spoken(ui.window()), "Joy");
     });
 }
 

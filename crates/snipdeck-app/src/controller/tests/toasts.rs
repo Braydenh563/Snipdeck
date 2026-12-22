@@ -1196,3 +1196,32 @@ fn a_shortcut_does_nothing_while_a_field_listens_for_a_new_one() {
         [Effect::HidePanel]
     );
 }
+
+// Nothing registers a shortcut behind the listening field's back: not the slow retry, not "Resume shortcuts".
+#[test]
+fn no_shortcut_is_due_for_registration_while_a_field_listens() {
+    use crate::host::{HotkeyFailure, HotkeyProblem};
+    let mut w = world();
+    let problem = HotkeyProblem {
+        action: HotkeyAction::Picker,
+        chord: "Ctrl+Shift+Space".into(),
+        failure: HotkeyFailure::InUse,
+    };
+    let chords = w.ctl.settings().hotkeys.clone();
+    // As the end of a recording and the tour report it.
+    w.ctl.set_hotkey_problems(std::slice::from_ref(&problem));
+    assert_eq!(w.ctl.hotkeys_to_retry(), [problem.clone()]);
+    assert_eq!(w.ctl.hotkeys_in_force(), chords);
+
+    w.ctl.set_hotkey_recording(true);
+    assert_eq!(w.ctl.hotkeys_to_retry(), []);
+    for action in HotkeyAction::ALL {
+        assert!(
+            w.ctl.hotkeys_in_force().chord(action).is_none(),
+            "{action:?}"
+        );
+    }
+    w.ctl.set_hotkey_recording(false);
+    assert_eq!(w.ctl.hotkeys_to_retry(), [problem]);
+    assert_eq!(w.ctl.hotkeys_in_force(), chords);
+}

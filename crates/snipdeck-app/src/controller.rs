@@ -1163,6 +1163,28 @@ where
         self.session.hotkey_recording
     }
 
+    /// The shortcuts to register now: none while a field listens for a new one (they come back when it stops).
+    #[must_use]
+    pub fn hotkeys_in_force(&self) -> crate::settings::Hotkeys {
+        let hotkeys = &self.settings().hotkeys;
+        if self.session.hotkey_recording {
+            crate::settings_binding::no_hotkeys(hotkeys)
+        } else {
+            hotkeys.clone()
+        }
+    }
+
+    /// The shortcuts whose last registration failed and that are worth another try now: none while they are paused
+    /// or a field listens.
+    #[must_use]
+    pub fn hotkeys_to_retry(&self) -> Vec<crate::host::HotkeyProblem> {
+        if self.session.hotkeys_paused || self.session.hotkey_recording {
+            Vec::new()
+        } else {
+            self.hotkey_problems.clone()
+        }
+    }
+
     /// Switches "Pause shortcuts". A test still waiting for its press ends: its press would
     /// arrive after the resume with nobody looking, and be swallowed.
     pub(crate) fn set_hotkeys_paused(&mut self, paused: bool) {
