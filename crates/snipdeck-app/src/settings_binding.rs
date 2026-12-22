@@ -36,7 +36,7 @@ use crate::{
     binding::{Loggable, Shown, arm_toast, model, redraw_all, register_redraw, to_i32},
     controller::{
         ArchiveEnd, Begun, Controller, HelpTopic, ImportKind, ImportPreview, ImportProblem,
-        ImportSource, MasterState, ToastPhase, ToastView, spawn_archive,
+        ImportSource, LeftOut, MasterState, ToastPhase, ToastView, spawn_archive,
     },
     host::{self, ClipboardText, HotkeyBackend, HotkeyFailure, HotkeyProblem},
     hotkey_health::{self, HotkeyHealth},
@@ -474,6 +474,9 @@ fn history_entries(entries: Vec<ClipboardHistoryEntry>) -> Vec<HistoryEntry> {
     entries
         .into_iter()
         .map(|e| HistoryEntry {
+            // Windows keeps marked passwords out of the history; an unmarked one must not
+            // become an ordinary item.
+            looks_secret: crate::paste_create::looks_secret(&e.text).is_some(),
             text: e.text,
             timestamp: e.timestamp,
         })
@@ -909,6 +912,7 @@ struct ImportLines {
     trigger_list: String,
     warnings: Vec<snipdeck_portable::Warning>,
     more: i32,
+    left_out: Option<LeftOut>,
 }
 
 /// The first triggers, as one line; `, ...` when there are more.
@@ -946,6 +950,7 @@ impl ImportLines {
                 lines.triggers = to_i32(p.triggers_total);
                 lines.trigger_list = trigger_line(&p.triggers, p.triggers_total);
                 lines.warnings = p.warnings.iter().take(WARNINGS_SHOWN).cloned().collect();
+                lines.left_out = p.left_out;
                 lines.more =
                     to_i32(p.warnings.len().saturating_sub(WARNINGS_SHOWN) + p.warnings_dropped);
             }
@@ -1209,6 +1214,7 @@ pub fn with_rule(rules: &[ProgramRule], typed: &str) -> Result<Vec<ProgramRule>,
         next.push(ProgramRule {
             exe,
             paste: NEW_PROGRAM_PASTE,
+            later: crate::settings::Later::new(),
         });
     }
     Ok(next)
@@ -2229,8 +2235,9 @@ where
         }
         let Some(window) = self.window.upgrade() else {
             // Closed while the key was derived: a failure has no form to show it on.
-            if result.is_err() {
-                self.act(Controller::report_master_not_changed);
+            match result {
+                Ok(()) => {}
+                Err(problem) => self.act(|ctl| ctl.report_master_failed(problem)),
             }
             return;
         };
@@ -2951,6 +2958,7 @@ where
                 // A test that was still waiting for its press ends with the page.
                 core.act(Controller::stop_hotkey_test);
                 if let Some(window) = weak.upgrade() {
+                    window.invoke_finish_typing();
                     window.invoke_reset_asks();
                     crate::closed_window::hide(&window);
                 }
@@ -2963,6 +2971,7 @@ where
             window.window().on_close_requested(move || {
                 core.act(Controller::stop_hotkey_test);
                 if let Some(window) = weak.upgrade() {
+                    window.invoke_finish_typing();
                     window.invoke_reset_asks();
                     crate::closed_window::hide(&window);
                 }
@@ -3005,6 +3014,11 @@ fn render_import(window: &ui::SettingsPage, i: &ImportLines) {
             .map(|w| SharedString::from(wording::import_warning_text(window, w))),
     ));
     window.set_import_warnings_more(i.more);
+    window.set_import_left_out(i.left_out.map_or(0, |left| to_i32(left.count)));
+    window.set_import_left_out_why(
+        i.left_out
+            .map_or(0, |left| wording::left_out_code(left.why)),
+    );
 }
 
 /// Updates the hotkey rows in place: a new model would rebuild every recorder and drop the focus
@@ -3402,13 +3416,17 @@ impl SettingsUi {
                     let weak = window.as_weak();
                     let owned = Rc::downgrade(&controller);
                     crate::ownership::register_closer(crate::ownership::Win::Settings, move || {
-                        // Closed with its owner: a test still waiting for its press ends too.
-                        if let Some(ctl) = owned.upgrade()
-                            && let Ok(mut ctl) = ctl.try_borrow_mut()
-                        {
-                            ctl.stop_hotkey_test();
-                        }
+                        // Closed with its owner: end a waiting test; a typed number needs a free controller.
+                        let ctl = owned.upgrade();
+                        let free = ctl
+                            .as_ref()
+                            .and_then(|c| c.try_borrow_mut().ok())
+                            .map(|mut c| c.stop_hotkey_test())
+                            .is_some();
                         if let Some(w) = weak.upgrade() {
+                            if free {
+                                w.invoke_finish_typing();
+                            }
                             w.invoke_reset_asks();
                             crate::closed_window::hide(&w);
                         }
@@ -3676,6 +3694,7 @@ mod tests {
             paste_next: String::new(),
             paste_back: String::new(),
             paste_restart: String::new(),
+            later: std::collections::BTreeMap::default(),
         };
         let problems = apply_hotkeys(&mut backend, &clash);
         assert_eq!(problems.len(), 1);
@@ -3692,6 +3711,7 @@ mod tests {
             paste_next: String::new(),
             paste_back: String::new(),
             paste_restart: String::new(),
+            later: std::collections::BTreeMap::default(),
         };
         assert_eq!(apply_hotkeys(&mut backend, &before), Vec::new());
         let swapped = Hotkeys {

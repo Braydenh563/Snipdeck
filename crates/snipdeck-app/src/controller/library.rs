@@ -104,6 +104,20 @@ pub trait Library:
         history: Option<&[u8]>,
     ) -> snipdeck_store::Result<()>;
 
+    /// Takes over a key record and key history opened elsewhere as this library's key ring, and
+    /// leaves the library open ([`Store::adopt_key_ring`]).
+    ///
+    /// # Errors
+    ///
+    /// The library already has a key ring, the key is not the record's, or the store failed.
+    /// Nothing changes on error.
+    fn adopt_key_ring(
+        &mut self,
+        key: DataKey,
+        record: &KeyRecord,
+        history: Option<&[u8]>,
+    ) -> snipdeck_store::Result<()>;
+
     /// Adds a backup's data key (and that backup's older keys) to the key history
     /// ([`Store::remember_key`]).
     ///
@@ -208,6 +222,15 @@ impl Library for Store {
         history: Option<&[u8]>,
     ) -> snipdeck_store::Result<()> {
         Store::adopt_key_record(self, record, history)
+    }
+
+    fn adopt_key_ring(
+        &mut self,
+        key: DataKey,
+        record: &KeyRecord,
+        history: Option<&[u8]>,
+    ) -> snipdeck_store::Result<()> {
+        Store::adopt_key_ring(self, key, record, history)
     }
 
     fn remember_key(

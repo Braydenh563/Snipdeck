@@ -10,10 +10,11 @@
 )]
 
 use snipdeck_app::{
+    controller::{LeftOut, LeftOutWhy},
     failure::Cause,
     history::Action,
     settings::{DockEdge, HotkeyAction, Theme},
-    toast::{ShortcutState, ToastMessage},
+    toast::{NoTemplate, ShortcutState, ToastMessage},
     wording::toast_text,
 };
 use snipdeck_platform::eyedrop::KeyName;
@@ -101,6 +102,9 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::TrashPurgeFailed => 70,
         ToastMessage::ChangeFailed(_) => 71,
         ToastMessage::ScreenshotFailed => 72,
+        ToastMessage::NotPastedWindowChanged => 164,
+        ToastMessage::ClipboardNotPutBack => 165,
+        ToastMessage::PastedPartly => 166,
         ToastMessage::Undone { .. } => 73,
         ToastMessage::Redone { .. } => 74,
         ToastMessage::DatabaseRebuilt { .. } => 75,
@@ -189,15 +193,29 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::PaletteCopied { .. } => 158,
         ToastMessage::AddedFileText { .. } => 159,
         ToastMessage::ColourRecentsCleared => 160,
-        ToastMessage::BackupNeedsPassword => 161,
+        ToastMessage::BackupNeedsPassword { .. } => 161,
         ToastMessage::SavedColoursTrashed { .. } => 162,
+        ToastMessage::AddedSomeFilesText { .. } => 163,
+        ToastMessage::UndoneAsText { .. } => 167,
+        ToastMessage::LibraryBeingChecked => 168,
+        ToastMessage::DeleteFailed(_) => 169,
+        ToastMessage::MasterReSealFailed => 170,
+        ToastMessage::BackupPasswordAccepted => 171,
+        ToastMessage::BackupPasswordLeft => 172,
+        ToastMessage::LibraryKeyNotOpened => 173,
+        ToastMessage::CopyKeyUnavailable => 174,
+        ToastMessage::NoTemplate(_) => 175,
     }
 }
 
-const VARIANTS: usize = 163;
+const VARIANTS: usize = 176;
 
 fn s(text: &str) -> String {
     text.to_owned()
+}
+
+const fn left_out(count: usize, why: LeftOutWhy) -> LeftOut {
+    LeftOut { count, why }
 }
 
 /// One message per variant, with the awkward arguments (no app name, a count of one, a count of
@@ -227,7 +245,12 @@ fn samples() -> Vec<ToastMessage> {
         M::MasterPasswordChangedNotOpen,
         M::MasterPasswordRemovedNotOpen,
         M::UnlockFirst,
-        M::BackupNeedsPassword,
+        M::BackupNeedsPassword { count: 2 },
+        M::BackupNeedsPassword { count: 1 },
+        M::BackupPasswordAccepted,
+        M::BackupPasswordLeft,
+        M::LibraryKeyNotOpened,
+        M::CopyKeyUnavailable,
         M::LockedEditorClosed,
         M::LockedEditorKept,
         M::LockedFillClosed,
@@ -309,7 +332,7 @@ fn samples() -> Vec<ToastMessage> {
         M::BackupRestored {
             items: 5,
             in_trash: 2,
-            locked: 3,
+            left_out: Some(left_out(3, LeftOutWhy::NoPassword)),
         },
         M::RestoreFailed(Cause::NotArchive),
         M::DatabaseRebuilt {
@@ -318,6 +341,7 @@ fn samples() -> Vec<ToastMessage> {
             kept: s("snipdeck.damaged-20261017-1030"),
             unreadable: false,
             missing_sensitive: 1,
+            left_out: Some(left_out(2, LeftOutWhy::Damaged)),
         },
         M::RebuildNeedsRestart,
         M::RebuildUnfinished,
@@ -407,21 +431,27 @@ fn samples() -> Vec<ToastMessage> {
         M::UseFailed(Cause::DiskFull),
         M::DailyBackupFailed(Cause::InUse),
         M::TrashPurgeFailed,
+        M::LibraryBeingChecked,
+        M::DeleteFailed(Cause::Other),
+        M::MasterReSealFailed,
         M::ChangeFailed(Cause::Other),
         M::BackupRestored {
             items: 0,
             in_trash: 0,
-            locked: 0,
+            left_out: None,
         },
         M::BackupRestored {
             items: 1,
             in_trash: 1,
-            locked: 1,
+            left_out: Some(left_out(1, LeftOutWhy::OtherAccount)),
         },
         M::Imported { items: 0 },
         M::Imported { items: 1 },
         M::TaskbarEdge,
         M::ScreenshotFailed,
+        M::NotPastedWindowChanged,
+        M::ClipboardNotPutBack,
+        M::PastedPartly,
         M::ThemeSet(Theme::System),
         M::ThemeSet(Theme::Light),
         M::ThemeSet(Theme::Dark),
@@ -433,6 +463,11 @@ fn samples() -> Vec<ToastMessage> {
             count: 1,
         },
         M::Duplicated,
+        M::NoTemplate(NoTemplate::NotText),
+        M::NoTemplate(NoTemplate::Same),
+        M::NoTemplate(NoTemplate::TooDifferent),
+        M::NoTemplate(NoTemplate::TooLong),
+        M::NoTemplate(NoTemplate::EditorOpen),
         M::ListAdded,
         M::ListSaved,
         M::BoardSaved,
@@ -469,6 +504,9 @@ fn samples() -> Vec<ToastMessage> {
             into: s("Work"),
         },
         M::UndoStopped,
+        M::UndoneAsText {
+            action: snipdeck_app::history::Action::Edit,
+        },
         M::HistoryStepLost,
         M::DockSet(None),
         M::DockSet(Some(DockEdge::Left)),
@@ -489,6 +527,7 @@ fn samples() -> Vec<ToastMessage> {
         M::LooksSecret,
         M::PasteNotAddedEditorOpen,
         M::AddedSomeFiles { list: s("Notes") },
+        M::AddedSomeFilesText { list: s("Notes") },
         M::AddedFileText { list: s("Notes") },
         M::FilesNotAdded,
         M::DropTo { list: s("Notes") },
@@ -709,6 +748,7 @@ fn what_a_toast_carries_reaches_its_sentence() {
             kept: s("old"),
             unreadable,
             missing_sensitive,
+            left_out: None,
         };
         assert_eq!(
             said(rebuilt(2, false, 0)),
@@ -716,7 +756,7 @@ fn what_a_toast_carries_reaches_its_sentence() {
         );
         assert_eq!(
             said(rebuilt(0, true, 1)),
-            "Library rebuilt: 5 items restored. Newer items could not be read. Your old library is kept in the folder old. 1 sensitive item was not in the backup."
+            "Library rebuilt: 5 items restored. Newer items could not be read. Your old library is kept in the folder old. The current version of 1 sensitive item was not in the backup."
         );
         assert_eq!(
             said(ToastMessage::Undone {
@@ -809,7 +849,7 @@ fn what_a_toast_carries_reaches_its_sentence() {
             said(ToastMessage::BackupRestored {
                 items: 0,
                 in_trash: 0,
-                locked: 0
+                left_out: None
             }),
             "Nothing to restore: your library already has everything in that backup"
         );
@@ -830,35 +870,59 @@ fn what_a_toast_carries_reaches_its_sentence() {
                 said(ToastMessage::BackupRestored {
                     items,
                     in_trash,
-                    locked: 0
+                    left_out: None
                 }),
                 text
             );
         }
-        // Review of #228: a restore that left sensitive items out says how many.
-        for (items, in_trash, locked, text) in [
+        // A restore that left sensitive items out says how many, and why.
+        for (items, in_trash, left, text) in [
             (
                 5,
                 0,
-                1,
-                "Restored 5 items from the backup. 1 sensitive item was left out: it could not be unlocked.",
+                Some(left_out(1, LeftOutWhy::NoPassword)),
+                "Restored 5 items from the backup. 1 sensitive item was left out: this backup\u{2019}s master password wasn\u{2019}t entered. Restore this backup again to enter it.",
             ),
             (
                 5,
                 2,
-                3,
-                "Restored 5 items from the backup; 2 of them are also in the Trash. 3 sensitive items were left out: they could not be unlocked.",
+                Some(left_out(3, LeftOutWhy::OtherAccount)),
+                "Restored 5 items from the backup; 2 of them are also in the Trash. 3 sensitive items were left out: this backup\u{2019}s key belongs to another Windows account or PC, or a Windows password reset locked it. If you can, restore this backup in the Windows account that made it.",
+            ),
+            // Not "your library already has everything in that backup".
+            (
+                0,
+                0,
+                Some(left_out(2, LeftOutWhy::KeyStore)),
+                "No items were restored. 2 sensitive items were left out: Windows couldn\u{2019}t open this backup\u{2019}s key. Restart Windows, then try again.",
+            ),
+            (
+                0,
+                0,
+                Some(left_out(2, LeftOutWhy::NoKey)),
+                "No items were restored. 2 sensitive items were left out: your library doesn\u{2019}t have this backup\u{2019}s key. Try another backup.",
             ),
         ] {
             assert_eq!(
                 said(ToastMessage::BackupRestored {
                     items,
                     in_trash,
-                    locked
+                    left_out: left,
                 }),
                 text
             );
         }
+        assert_eq!(
+            said(ToastMessage::DatabaseRebuilt {
+                restored: 5,
+                recovered: 2,
+                kept: s("old"),
+                unreadable: false,
+                missing_sensitive: 0,
+                left_out: Some(left_out(3, LeftOutWhy::Damaged)),
+            }),
+            "Library rebuilt: 5 items restored, 2 recovered. Your old library is kept in the folder old. 3 sensitive items were left out: the data in this backup is damaged."
+        );
         assert_eq!(said(ToastMessage::Imported { items: 1 }), "Imported 1 item");
         assert_eq!(said(ToastMessage::ThemeSet(Theme::System)), "Theme: System");
         assert_eq!(said(ToastMessage::ThemeSet(Theme::Light)), "Theme: Light");

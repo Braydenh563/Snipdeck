@@ -7,9 +7,12 @@
 #![allow(clippy::expect_used, reason = "test code: a failure is a failed test")]
 
 use i_slint_backend_testing::ElementHandle;
-use slint::{ComponentHandle, LogicalSize};
+use slint::{
+    ComponentHandle, LogicalSize,
+    platform::{Key, WindowEvent},
+};
 use snipdeck_ui::{
-    StartupFailureWindow, SystemLook, ToastTexts,
+    StartupFailureWindow, SystemLook, ToastTexts, UpdatingWindow,
     testing::{Frame, Harness, assert_golden},
 };
 
@@ -106,4 +109,81 @@ fn update_failed_at_225_percent_text() {
         "startup-failure-update-225",
         &render(&window(3, true, false, 2.25)),
     );
+}
+
+#[test]
+fn a_bug_report_can_copy_the_folder_and_the_details() {
+    let h = window(3, true, false, 1.0);
+    let _ = h.render_settled();
+    for (label, value) in [
+        ("Your Snipdeck folder", FOLDER),
+        (
+            "Details",
+            "migration to database format 19 (boards) failed: no such table: boards",
+        ),
+    ] {
+        let field = ElementHandle::find_by_accessible_label(&h.component, label)
+            .find(|e| e.accessible_value().is_some())
+            .unwrap_or_else(|| panic!("a field called {label}"));
+        assert_eq!(field.accessible_value().as_deref(), Some(value));
+        assert_eq!(field.accessible_read_only(), Some(true), "{label}");
+    }
+}
+
+/// Tab reaches both fields, so they can be copied without a mouse, and Quit still comes first.
+#[test]
+fn tab_reaches_the_copy_fields() {
+    let h = window(3, true, false, 1.0);
+    let _ = h.render_settled();
+    let mut frames = Vec::new();
+    for _ in 0..6 {
+        h.component
+            .window()
+            .dispatch_event(WindowEvent::KeyPressed {
+                text: Key::Tab.into(),
+            });
+        h.component
+            .window()
+            .dispatch_event(WindowEvent::KeyReleased {
+                text: Key::Tab.into(),
+            });
+        frames.push(h.render_settled());
+    }
+    assert_golden("startup-failure-folder-focus-light", &frames[0]);
+    // Two fields and three buttons: the sixth Tab is back on the folder.
+    assert_golden("startup-failure-folder-focus-light", &frames[5]);
+}
+
+#[test]
+fn confirm_at_225_percent() {
+    let h = window(3, true, false, 2.25);
+    ask_to_start_new(&h, "Start a new library…");
+    assert_golden("startup-failure-confirm-225", &render(&h));
+}
+
+fn updating(dark: bool, scale: f32) -> Frame {
+    let h = Harness::new(UpdatingWindow::new, 360, 100);
+    let c = &h.component;
+    c.set_dark(dark);
+    c.global::<SystemLook<'_>>().set_text_scale(scale);
+    let _ = h.render_settled();
+    let (width, height) = snipdeck_ui::layout::updating_size(c);
+    c.window().set_size(LogicalSize::new(width, height));
+    c.window().request_redraw();
+    h.render_settled()
+}
+
+#[test]
+fn updating_light() {
+    assert_golden("updating-light", &updating(false, 1.0));
+}
+
+#[test]
+fn updating_dark() {
+    assert_golden("updating-dark", &updating(true, 1.0));
+}
+
+#[test]
+fn updating_225() {
+    assert_golden("updating-225", &updating(false, 2.25));
 }

@@ -20,7 +20,7 @@ use crate::{
     accent::Accent,
     binding::{index, model, redraw_all, register_redraw},
     controller::{Controller, FillView, HelpTopic, Library, SideView},
-    fill::{Field, FieldKind, Missing},
+    fill::{Field, FieldKind, FillModel, Missing},
     frame::Rect,
     host::ClipboardText,
     panel::Footer,
@@ -45,6 +45,8 @@ struct Shown {
     reduced_motion: bool,
     /// The form on screen (`seq`) and its preview.
     seq: u64,
+    /// The last request to bring it forward that was carried out ([`FillView::raised`]).
+    raised: u64,
     preview: String,
     masked: bool,
     copies: bool,
@@ -111,6 +113,11 @@ where
             .borrow()
             .as_ref()
             .is_none_or(|s| s.seq != fill.seq);
+        let raise = self
+            .shown
+            .borrow()
+            .as_ref()
+            .is_some_and(|s| s.raised != fill.raised);
         render(&window, self.shown.borrow().as_ref(), view, fill, copies);
         *self.shown.borrow_mut() = Some(Shown {
             dark: view.dark,
@@ -118,6 +125,7 @@ where
             accent: view.accent,
             reduced_motion: view.reduced_motion,
             seq: fill.seq,
+            raised: fill.raised,
             preview: fill.preview.clone(),
             masked: fill.masked,
             copies,
@@ -131,6 +139,11 @@ where
             self.place(&window, size);
             if new_form {
                 window.invoke_focus_field(0);
+            } else if raise {
+                // Where it is; the field that had the keyboard gets it back with the window.
+                if let Err(e) = self.shell.show(&window, self.shell.frame(), size) {
+                    crate::trace!("cannot raise the fill form: {e}");
+                }
             }
         } else {
             // The caret of the Target if it can still be read, else where the Picker was, else
@@ -215,12 +228,14 @@ where
     /// so the model says what is wrong: every such field gets its message (never colour alone)
     /// and the first takes the focus.
     fn flag_missing(&self, window: &ui::TemplateFillWindow) {
-        let (missing, hint) = {
+        let (missing, hint, example) = {
             let controller = self.controller.borrow();
             let Some(fill) = controller.fill() else {
                 return;
             };
-            (fill.missing(), fill.date_hint())
+            // A number with no thousands separators, with the user's decimal mark.
+            let example = format!("1000{}5", fill.locale().decimal);
+            (fill.missing(), fill.date_hint(), example)
         };
         let Some(&(first, _)) = missing.first() else {
             return;
@@ -232,6 +247,7 @@ where
                 field.error = match why {
                     Missing::BadDate => texts.invoke_bad_date(hint.as_str().into()),
                     Missing::BadNumber => texts.invoke_bad_number(),
+                    Missing::UnclearNumber => texts.invoke_unclear_number(example.as_str().into()),
                     Missing::Empty => texts.invoke_field_required(),
                 };
                 fields.set_row_data(at, field);
@@ -279,7 +295,30 @@ where
                 }
             }
         });
+        wire!(on_last_answers_requested, |core| {
+            let (answers, next) = core.act(|ctl| {
+                let answers = ctl.use_last_answers();
+                (answers, ctl.fill().and_then(FillModel::next_open))
+            });
+            if let Some(window) = core.shell.window() {
+                let rows = window.get_fields();
+                for (i, value) in answers {
+                    if let Some(mut row) = rows.row_data(i) {
+                        if let Some(at) = row.options.iter().position(|o| o == value.as_str()) {
+                            row.choice_index = crate::binding::to_i32(at);
+                        }
+                        row.value = value.into();
+                        row.error = slint::SharedString::new();
+                        rows.set_row_data(i, row);
+                    }
+                }
+                if let Some(next) = next {
+                    window.invoke_focus_after_answers(crate::binding::to_i32(next));
+                }
+            }
+        });
         wire!(on_resized, |core| core.refit());
+        ui::fill_form::wire_enter(window);
         wire!(on_submitted, |core, fields| {
             let values: Vec<String> = fields.iter().map(|f| f.value.to_string()).collect();
             core.submit(&values);
@@ -406,6 +445,32 @@ pub fn form_field(field: &Field, date_hint: &str) -> ui::FormField {
     }
 }
 
+/// What "Use last answers" would fill in: each question with at most `chars` characters of its answer, a tick
+/// box by its name.
+fn last_answers_text(
+    fields: &[Field],
+    answers: &[(usize, String)],
+    chars: usize,
+    between: &str,
+) -> String {
+    answers
+        .iter()
+        .filter_map(|(i, value)| {
+            let field = fields.get(*i)?;
+            if field.kind == FieldKind::Toggle {
+                return Some(field.label.clone());
+            }
+            let mut line = value.split_whitespace().collect::<Vec<_>>().join(" ");
+            if line.chars().count() > chars {
+                line = line.chars().take(chars - 1).collect();
+                line = format!("{}…", line.trim_end());
+            }
+            Some(format!("{}: {line}", field.label))
+        })
+        .collect::<Vec<_>>()
+        .join(between)
+}
+
 /// The month grid's words and today, set when a form opens.
 fn set_calendar(words: &ui::CalendarWords<'_>, calendar: &crate::controller::CalendarView) {
     let strings = |list: &[String]| model(list.iter().map(|s| s.as_str().into()));
@@ -444,6 +509,7 @@ fn render(
     }
     // The fields are set once per form: afterwards the window holds what is typed.
     if differs(&|p| p.seq == fill.seq) {
+        window.invoke_start_form();
         window.set_template_title(fill.title.as_str().into());
         let hint = window
             .global::<ui::FormTexts<'_>>()
@@ -451,6 +517,15 @@ fn render(
         window.set_fields(model(fill.fields.iter().map(|f| form_field(f, &hint))));
         set_calendar(&window.global::<ui::CalendarWords<'_>>(), &fill.calendar);
     }
+    // Once there was something to offer the row stays for as long as the form is open, so the fields never
+    // move under the pointer.
+    let last = &fill.last_answers;
+    if !last.is_empty() || differs(&|p| p.seq == fill.seq) {
+        window.set_offers_last(!last.is_empty());
+    }
+    window.set_can_fill_last(!last.is_empty());
+    window.set_last_answers(last_answers_text(&fill.fields, last, 24, " · ").into());
+    window.set_last_answers_lines(last_answers_text(&fill.fields, last, 100, "\n").into());
     // Ticking a box switches the fields of its section on or off: the window keeps the answers, the
     // host says which fields count.
     let rows = window.get_fields();

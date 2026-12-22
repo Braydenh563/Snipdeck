@@ -219,6 +219,9 @@ pub struct FillView {
     /// Changes with every form that opens, so the window resets its fields for a new one and
     /// keeps what the user typed while the same form stays up.
     pub seq: u64,
+    /// Changes when the form is asked for again while it is open: the window comes to the front
+    /// as it is.
+    pub raised: u64,
     /// The template item's name.
     pub title: String,
     /// One per prompt.
@@ -229,6 +232,8 @@ pub struct FillView {
     pub calendar: CalendarView,
     /// Per field: the day it holds, for a date field with a real day typed in.
     pub dates: Vec<Option<(i32, i32, i32)>>,
+    /// The fields "Use last answers" would fill, with the answers.
+    pub last_answers: Vec<(usize, String)>,
     /// The text as it would be pasted now; empty while `masked`.
     pub preview: String,
     /// The template item is sensitive: the preview would show its secret text, so it is left

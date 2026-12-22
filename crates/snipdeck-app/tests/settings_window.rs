@@ -1397,6 +1397,7 @@ fn a_reset_can_be_undone_from_its_toast() {
             s.programs.push(snipdeck_app::settings::ProgramRule {
                 exe: "x.exe".into(),
                 paste: snipdeck_app::settings::ProgramPaste::Never,
+                later: std::collections::BTreeMap::default(),
             });
             s.theme = snipdeck_app::settings::Theme::Dark;
         });
@@ -2183,6 +2184,7 @@ fn every_warning() -> Vec<snipdeck_portable::Warning> {
             found: "1.9".into(),
         },
         W::UnknownEntries { count: 2 },
+        W::OtherFiles { count: 2 },
         W::UnreferencedAssets { count: 1 },
         W::SensitiveNeedKey { count: 3 },
         W::CannotDecrypt {
@@ -2191,6 +2193,7 @@ fn every_warning() -> Vec<snipdeck_portable::Warning> {
         W::SensitiveOmittedByExport { count: 4 },
         W::SkippedByExport { count: 2 },
         W::LossyText { name: name() },
+        W::WindowsText { name: name() },
         W::TooLarge {
             name: name(),
             size: 6_000_000,
@@ -2215,12 +2218,14 @@ fn every_warning() -> Vec<snipdeck_portable::Warning> {
         match w {
             W::NewerMinorVersion { .. }
             | W::UnknownEntries { .. }
+            | W::OtherFiles { .. }
             | W::UnreferencedAssets { .. }
             | W::SensitiveNeedKey { .. }
             | W::CannotDecrypt { .. }
             | W::SensitiveOmittedByExport { .. }
             | W::SkippedByExport { .. }
             | W::LossyText { .. }
+            | W::WindowsText { .. }
             | W::TooLarge { .. }
             | W::Empty { .. }
             | W::Unreadable { .. }
@@ -2235,6 +2240,7 @@ fn every_warning() -> Vec<snipdeck_portable::Warning> {
 }
 
 /// Every importer note, one of each variant (the `match` makes a new one a compile error here).
+#[expect(clippy::too_many_lines, reason = "one value for each note")]
 fn every_note() -> Vec<snipdeck_portable::Note> {
     use snipdeck_portable::Note as N;
     let s = |t: &str| t.to_owned();
@@ -2252,10 +2258,18 @@ fn every_note() -> Vec<snipdeck_portable::Note> {
             label: s("Alpha"),
             triggers: s("b, c"),
         },
-        N::TriggerNeedsSeparator {
-            label: s("Alpha"),
-            triggers: s("b"),
+        N::SwitchedOff { label: s("Alpha") },
+        N::DateShift { what: s("Beta8") },
+        N::DateLanguage {
+            what: s("Beta9"),
+            locale: s("ja-JP"),
         },
+        N::AppFilter {
+            what: s("Beta0"),
+            apps: s("slack.exe"),
+        },
+        N::LooseMatching { label: s("Beta0") },
+        N::CaseStyle { what: s("Beta0") },
         N::TriggerBadShape {
             label: s("Alpha"),
             triggers: s("b c"),
@@ -2288,11 +2302,27 @@ fn every_note() -> Vec<snipdeck_portable::Note> {
             trigger: s(";s"),
             others: s(";sig"),
         },
+        N::ListNamesCut { count: 2 },
         N::TitleCut {
             count: 2,
             title_chars: 200,
             source_chars: 100,
         },
+        N::FirstRowImported { file: s("a.csv") },
+        N::UnclosedQuote {
+            file: s("a.csv"),
+            row: 3,
+        },
+        N::GroupsFolded {
+            count: 2,
+            list: s("Imported"),
+        },
+        N::TriggerOnSensitive {
+            item: s("Bank PIN"),
+            trigger: s(";pin"),
+        },
+        N::ClipsUnreadable { count: 4 },
+        N::SecretsLeftOut { count: 5 },
     ];
     for n in &all {
         match n {
@@ -2300,7 +2330,12 @@ fn every_note() -> Vec<snipdeck_portable::Note> {
             | N::UnmappedEspansoVariables { .. }
             | N::VariablesDoNotFit { .. }
             | N::TriggerOnlyOne { .. }
-            | N::TriggerNeedsSeparator { .. }
+            | N::SwitchedOff { .. }
+            | N::DateShift { .. }
+            | N::DateLanguage { .. }
+            | N::AppFilter { .. }
+            | N::LooseMatching { .. }
+            | N::CaseStyle { .. }
             | N::TriggerBadShape { .. }
             | N::DisabledFile { .. }
             | N::NotAMatch { .. }
@@ -2314,7 +2349,14 @@ fn every_note() -> Vec<snipdeck_portable::Note> {
             | N::TriggerTooShort { .. }
             | N::TriggerTaken { .. }
             | N::TriggerOverlap { .. }
-            | N::TitleCut { .. } => {}
+            | N::TitleCut { .. }
+            | N::ListNamesCut { .. }
+            | N::FirstRowImported { .. }
+            | N::UnclosedQuote { .. }
+            | N::GroupsFolded { .. }
+            | N::TriggerOnSensitive { .. }
+            | N::ClipsUnreadable { .. }
+            | N::SecretsLeftOut { .. } => {}
         }
     }
     all
@@ -2328,19 +2370,31 @@ fn note_args(n: &snipdeck_portable::Note) -> Vec<String> {
         N::UnmappedVariables { label, tokens } | N::UnmappedEspansoVariables { label, tokens } => {
             v(&[label, tokens])
         }
-        N::VariablesDoNotFit { label } => v(&[label]),
-        N::TriggerOnlyOne { label, triggers }
-        | N::TriggerNeedsSeparator { label, triggers }
-        | N::TriggerBadShape { label, triggers } => v(&[label, triggers]),
+        N::VariablesDoNotFit { label } | N::SwitchedOff { label } | N::LooseMatching { label } => {
+            v(&[label])
+        }
+        N::DateLanguage { what, locale } => v(&[what, locale]),
+        N::AppFilter { what, apps } => v(&[what, apps]),
+        N::TriggerOnlyOne { label, triggers } | N::TriggerBadShape { label, triggers } => {
+            v(&[label, triggers])
+        }
         N::DisabledFile { name } => v(&[name]),
         N::NotAMatch { what }
         | N::RegexTriggerOnly { what }
         | N::NoTrigger { what }
         | N::MarkupKept { what }
-        | N::NoText { what } => v(&[what]),
+        | N::NoText { what }
+        | N::DateShift { what }
+        | N::CaseStyle { what } => v(&[what]),
         N::DateFormat { what, format } => v(&[what, format]),
         N::FormField { what, name } => v(&[what, name]),
-        N::ColumnsCut { file } => v(&[file]),
+        N::ColumnsCut { file } | N::FirstRowImported { file } => v(&[file]),
+        N::UnclosedQuote { file, row } => vec![file.clone(), row.to_string()],
+        N::GroupsFolded { count, list } => vec![count.to_string(), list.clone()],
+        N::TriggerOnSensitive { item, trigger } => v(&[item, trigger]),
+        N::ClipsUnreadable { count } | N::SecretsLeftOut { count } | N::ListNamesCut { count } => {
+            vec![count.to_string()]
+        }
         N::TriggerTooShort { title, trigger } | N::TriggerTaken { title, trigger } => {
             v(&[title, trigger])
         }
@@ -3154,7 +3208,12 @@ fn the_clipboard_history_is_offered_and_imported_through_the_same_preview() {
             true,
         );
         assert!(r.ui.get_import_history_available());
-        *r.host.history.borrow_mut() = Some(history_entries(&["from Win+V", "and another", "   "]));
+        *r.host.history.borrow_mut() = Some(history_entries(&[
+            "from Win+V",
+            "password: hunter2",
+            "and another",
+            "   ",
+        ]));
 
         r.ui.invoke_import_source_chosen(4);
         assert!(r.ui.get_import_open());
@@ -3167,8 +3226,12 @@ fn the_clipboard_history_is_offered_and_imported_through_the_same_preview() {
         assert_eq!(r.ui.get_import_problem(), "");
         assert_eq!(
             r.ui.get_import_warnings().row_count(),
-            1,
-            "the blank entry is listed as left out"
+            2,
+            "the password and the blank entry are listed as left out"
+        );
+        assert_eq!(
+            r.ui.get_import_warnings().row_data(0).unwrap(),
+            "1 entry looks like a password or key and was not imported."
         );
         assert_eq!(r.ctl.borrow().store().all_items().unwrap().len(), 0);
 
@@ -4073,5 +4136,122 @@ fn restoring_a_backup_that_adds_nothing_says_why_in_the_preview() {
             Some(false),
             "there is nothing for the button to do"
         );
+    });
+}
+
+/// A backup whose sensitive items no key opens yet: the preview says how many and why, and Restore stays
+/// open when going on is what asks for the password (also with nothing else in the backup to add).
+#[test]
+fn the_restore_preview_says_how_many_sensitive_items_stay_out_and_why() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.set_import_open(true);
+        r.ui.set_import_restore(true);
+        r.ui.set_import_left_out(2);
+        for (why, line, open) in [
+            (
+                0,
+                "2 sensitive items need this backup’s master password. Restore asks for it.",
+                true,
+            ),
+            (
+                1,
+                "2 sensitive items will be left out: this backup’s master password wasn’t entered.",
+                true,
+            ),
+            (
+                2,
+                "2 sensitive items will be left out: this backup’s key belongs to another Windows account or PC, or a Windows password reset locked it. If you can, restore this backup in the Windows account that made it.",
+                false,
+            ),
+            (
+                6,
+                "2 sensitive items can’t be checked while your library is locked. Unlock it, then restore.",
+                true,
+            ),
+        ] {
+            r.ui.set_import_left_out_why(why);
+            slint::platform::update_timers_and_animations();
+            let row = element(&r.ui, line, AccessibleRole::Text);
+            assert!(row.size().height > 0.0, "{line}: drawn");
+            assert_eq!(
+                element(&r.ui, "Restore", AccessibleRole::Button).accessible_enabled(),
+                Some(open),
+                "{line}"
+            );
+            assert!(
+                !ElementHandle::find_by_accessible_label(
+                    &r.ui,
+                    "Nothing to restore: your library already has everything in that backup"
+                )
+                .any(|_| true),
+                "{line}: that would be untrue"
+            );
+        }
+    });
+}
+
+/// Puts the keyboard in "Daily backups to keep" (the step leaves it at 8) and types `digits`.
+fn type_backups_to_keep(page: &SettingsPage, digits: &str) {
+    element(page, "Keep more backups", AccessibleRole::Button).invoke_accessible_default_action();
+    for digit in digits.chars() {
+        press(page.window(), &digit.to_string());
+    }
+    slint::platform::update_timers_and_animations();
+}
+
+/// A number typed and not yet entered is finished by closing Settings, on every way out.
+#[test]
+fn a_number_still_being_typed_is_kept_when_settings_closes() {
+    use slint::platform::WindowEvent;
+    on_ui_thread(|| {
+        type Close = fn(&SettingsPage);
+        let ways: [(&str, Close); 3] = [
+            ("the page's own close (Esc, Ctrl+W)", |page| {
+                page.invoke_close_requested();
+            }),
+            ("the title bar's X", |page| {
+                page.window().dispatch_event(WindowEvent::CloseRequested);
+            }),
+            ("the X of a window that is not in front", |page| {
+                page.window()
+                    .dispatch_event(WindowEvent::WindowActiveChanged(false));
+                slint::platform::update_timers_and_animations();
+                page.window().dispatch_event(WindowEvent::CloseRequested);
+            }),
+        ];
+        for (way, close) in ways {
+            let r = rig();
+            type_backups_to_keep(&r.ui, "12");
+            assert_eq!(r.ctl.borrow().settings().backups_keep, 8, "{way}");
+            close(&r.ui);
+            assert!(!r.ui.window().is_visible(), "{way}");
+            assert_eq!(r.ctl.borrow().settings().backups_keep, 12, "{way}");
+        }
+    });
+}
+
+#[test]
+fn a_number_dropped_with_esc_stays_dropped_when_settings_closes() {
+    on_ui_thread(|| {
+        let r = rig();
+        type_backups_to_keep(&r.ui, "12");
+        press(r.ui.window(), &key(Key::Escape));
+        assert!(r.ui.window().is_visible(), "the first Esc only drops it");
+        press(r.ui.window(), &key(Key::Escape));
+        slint::platform::update_timers_and_animations();
+        assert!(!r.ui.window().is_visible(), "the next closes the page");
+        assert_eq!(r.ctl.borrow().settings().backups_keep, 8);
+    });
+}
+
+#[test]
+fn a_number_under_the_minimum_is_not_applied_by_closing_settings() {
+    on_ui_thread(|| {
+        let r = rig();
+        type_backups_to_keep(&r.ui, "0");
+        r.ui.invoke_close_requested();
+        assert!(!r.ui.window().is_visible());
+        assert_eq!(r.ctl.borrow().settings().backups_keep, 8);
     });
 }

@@ -54,7 +54,7 @@ pub use colour_main::{ColourBlock, colour_formats};
 pub use create_ctl::DropRun;
 pub use history_ctl::HistoryView;
 pub use library::Library;
-pub use lock_ctl::{MasterProblem, MasterState};
+pub use lock_ctl::{LeftOut, LeftOutWhy, MasterProblem, MasterState};
 pub use main_ctl::boards::{BoardRow, ListContents};
 pub use main_ctl::detail::ViewerView;
 pub use main_ctl::list_manager::ListRow;
@@ -107,6 +107,11 @@ use crate::{
 /// How long the Target gets to take the focus back before keys are injected (the M2 spike's
 /// 50 ms; Windows restores the focused control asynchronously).
 pub const REFOCUS_WAIT: Duration = Duration::from_millis(50);
+/// How long a Target that was brought forward gets to arrive, past [`REFOCUS_WAIT`]: Windows
+/// answers the switch before it has happened. A window not in front by then gets no keys.
+pub const FRONT_WAIT: Duration = Duration::from_millis(250);
+/// How often the foreground is looked at meanwhile.
+const FRONT_LOOK: Duration = Duration::from_millis(10);
 /// How often [`Controller::paste_tick`] looks at a paste that is waiting for its target.
 pub const PASTE_TICK: Duration = snipdeck_platform::pipeline::POLL_INTERVAL;
 /// A foreground change this soon after the Panel was shown does not hide it: showing the Panel
@@ -252,7 +257,9 @@ pub struct Controller<S, C: Clipboard, K, T> {
     /// A sensitive item's text left on the clipboard by a copy, and when to take it off again
     /// (if the clipboard still holds exactly that text). Only a keyed hash of the text is kept,
     /// so the secret does not sit in memory for the wait.
-    clipboard_clear: Option<PendingClear>,
+    /// Mostly one: a second only while the clipboard cannot be read, and which of the two copies
+    /// is on it is not known.
+    clipboard_clears: Vec<PendingClear>,
     /// A paste whose key is out and whose tail (the target asking for the clipboard, the settle
     /// time, the restore) is polled by [`Controller::paste_tick`], never slept through on the UI
     /// thread (PANEL-13).
@@ -323,8 +330,15 @@ pub struct Controller<S, C: Clipboard, K, T> {
     /// The template fill form, while it is open.
     fill: Option<FillModel>,
     fill_seq: u64,
+    /// Counts the times the open form was asked for again (see [`FillView::raised`]).
+    fill_raised: u64,
+    /// Reading `{selection}` could not put the user's clipboard back: said after the use's own
+    /// toast.
+    clipboard_lost: bool,
     /// A typed trigger to erase once the fill form is confirmed.
     fill_erase: Option<views::FillErase>,
+    /// The answers of the last few forms, for "Use last answers".
+    last_answers: crate::last_answers::LastAnswers,
     /// The text selected in the Target, read before a fill form took the focus, for the use
     /// that follows the form (`{selection}`).
     selection_for_use: Option<String>,
@@ -672,7 +686,7 @@ where
             target,
             clock,
             tz: TimeZone::system(),
-            clipboard_clear: None,
+            clipboard_clears: Vec::new(),
             paste: None,
             paste_timer: false,
             grab: None,
@@ -706,8 +720,11 @@ where
             picker_tag: None,
             fill: None,
             fill_erase: None,
+            last_answers: crate::last_answers::LastAnswers::default(),
             selection_for_use: None,
             fill_seq: 0,
+            fill_raised: 0,
+            clipboard_lost: false,
             queue: PasteQueue::default(),
             stack: Vec::new(),
             hints: crate::hints::Hints::default(),
@@ -845,6 +862,7 @@ where
             let masked = self.store.item(f.item()).is_ok_and(|i| i.sensitive);
             FillView {
                 seq: self.fill_seq,
+                raised: self.fill_raised,
                 title: f.title().to_owned(),
                 fields: f.fields().to_vec(),
                 date_hint: f.date_hint(),
@@ -862,6 +880,7 @@ where
                         ),
                     }
                 },
+                last_answers: self.offered_answers(f),
                 dates: (0..f.fields().len()).map(|i| f.date_parts(i)).collect(),
                 preview: if masked {
                     String::new()
@@ -1567,6 +1586,8 @@ where
                 .is_some_and(|now| self.model.target() != Some(now))
         {
             self.picker = None;
+            // Often to look an answer up: what was typed so far is offered when a form opens again.
+            self.remember_fill();
             self.fill = None;
             self.fill_erase = None;
         }
@@ -1625,6 +1646,14 @@ fn change_failed(error: &snipdeck_store::Error) -> Toast {
     Toast {
         kind: ToastKind::Danger,
         message: ToastMessage::ChangeFailed(crate::failure::Cause::of_store(error)),
+    }
+}
+
+/// A permanent delete that failed: it is one transaction, so nothing was removed.
+fn delete_failed(error: &snipdeck_store::Error) -> Toast {
+    Toast {
+        kind: ToastKind::Danger,
+        message: ToastMessage::DeleteFailed(crate::failure::Cause::of_store(error)),
     }
 }
 

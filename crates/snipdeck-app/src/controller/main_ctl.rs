@@ -80,6 +80,8 @@ pub enum MainAction {
     Stack,
     /// Copy each item, directly after it in its list.
     Duplicate,
+    /// Work out one template from the texts of the targets and open it in the editor.
+    MakeTemplate,
     /// Open the *Move to list* chooser for the targets.
     Move,
     /// Open the *Tags* chooser for the targets.
@@ -456,9 +458,7 @@ where
             self.main.open(Section::List(found.list_id));
             self.revealed = None;
         }
-        if let Some(at) = self.main.keys().iter().position(|k| *k == Key::Item(item)) {
-            self.main.select(at, SelectMode::Replace);
-        }
+        self.main.select_item(item);
     }
 
     pub(super) fn main_fresh(&mut self) {

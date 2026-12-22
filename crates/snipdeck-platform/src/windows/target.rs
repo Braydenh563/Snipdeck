@@ -62,7 +62,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 use windows::core::{BOOL, Owned, PWSTR};
 
-use crate::route::{Focus, Refocus, ScreenRect, Target};
+use crate::route::{Focus, Front, Refocus, ScreenRect, Target};
 use crate::win_logic::{self, ElementFacts, ForegroundKind};
 
 /// How long UI Automation may take to connect to the Target's process, in milliseconds.
@@ -401,20 +401,41 @@ impl TargetTracker {
     /// brought forward restores its focused control asynchronously (the spike used 50 ms).
     /// Unverified on Windows until the owner runs it.
     pub fn refocus_target(&self) -> Refocus {
-        let target = self.inner.target_hwnd();
-        // SAFETY: `IsWindow` accepts any handle value.
-        if target.is_invalid() || !unsafe { IsWindow(Some(target)) }.as_bool() {
+        bring_forward(self.inner.target_hwnd())
+    }
+
+    /// [`refocus_target`](Self::refocus_target) for the window `target` was read from, whichever
+    /// window was in front since. Windows gives the handle of a closed window to a new one
+    /// (`IsWindow` remarks), so the handle must still belong to the same program.
+    /// `SetForegroundWindow` answers before the window is in front, and may refuse: ask
+    /// [`front`](Self::front) before sending keys.
+    #[must_use]
+    pub fn refocus_to(&self, target: &Target) -> Refocus {
+        let hwnd = hwnd_from(target.window.cast_signed());
+        if exe_or_unknown(hwnd).as_ref() != Some(&target.app) {
             return Refocus::None;
         }
+        bring_forward(hwnd)
+    }
+
+    /// Where the foreground is now, seen from the window `target` was read from. Reads the
+    /// foreground window and the program it belongs to, never UI Automation, so it may be asked
+    /// right before keys go out.
+    #[must_use]
+    pub fn front(&self, target: &Target) -> Front {
         // SAFETY: no arguments, no preconditions.
-        if unsafe { GetForegroundWindow() } == target {
-            return Refocus::InFront;
-        }
-        // SAFETY: `target` is a window handle; a stale one makes the call fail.
-        if unsafe { SetForegroundWindow(target) }.as_bool() {
-            Refocus::Switched
+        let foreground = unsafe { GetForegroundWindow() };
+        // NULL "in certain circumstances, such as when a window is losing activation".
+        if foreground.is_invalid() {
+            Front::Nothing
+        } else if self.inner.is_own(foreground) {
+            Front::Own
+        } else if foreground.0 as usize == target.window
+            && exe_or_unknown(foreground).as_ref() == Some(&target.app)
+        {
+            Front::Aimed
         } else {
-            Refocus::None
+            Front::Other
         }
     }
 
@@ -798,6 +819,35 @@ fn window_title(hwnd: HWND) -> String {
 fn process_exe_name(pid: u32) -> Option<String> {
     let path = process_exe_path(pid)?;
     win_logic::exe_file_name(&path).map(str::to_owned)
+}
+
+/// Makes `target` the foreground window; see [`TargetTracker::refocus_target`].
+fn bring_forward(target: HWND) -> Refocus {
+    // SAFETY: `IsWindow` accepts any handle value.
+    if target.is_invalid() || !unsafe { IsWindow(Some(target)) }.as_bool() {
+        return Refocus::None;
+    }
+    // SAFETY: no arguments, no preconditions.
+    if unsafe { GetForegroundWindow() } == target {
+        return Refocus::InFront;
+    }
+    // SAFETY: `target` is a window handle; a stale one makes the call fail.
+    if unsafe { SetForegroundWindow(target) }.as_bool() {
+        Refocus::Switched
+    } else {
+        Refocus::None
+    }
+}
+
+/// The executable name a probe gives window `hwnd` ([`UNKNOWN_APP`] when it cannot be read), or
+/// `None` when there is no such window.
+fn exe_or_unknown(hwnd: HWND) -> Option<String> {
+    let mut pid = 0u32;
+    // SAFETY: `pid` outlives the call; a dead window makes the call return 0.
+    if unsafe { GetWindowThreadProcessId(hwnd, Some(&raw mut pid)) } == 0 || pid == 0 {
+        return None;
+    }
+    Some(process_exe_name(pid).unwrap_or_else(|| UNKNOWN_APP.to_owned()))
 }
 
 /// The full path of the executable of process `pid`.

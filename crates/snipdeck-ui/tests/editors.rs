@@ -352,6 +352,37 @@ fn item_editor_text_tools_open_with_line_numbers() {
     assert_golden("item-editor-text-tools-light", &render(&h));
 }
 
+/// "Ask each time" with a word selected that is in the text twice, and its notice after the change.
+#[test]
+fn item_editor_ask_each_time_bar_and_notice() {
+    let asking = |dark| {
+        let h = item(ITEM, dark);
+        let e = &h.component;
+        e.set_content("Hi Sarah,\nyour order is on its way.\nBye Sarah".into());
+        e.on_ask_word(|_, _, _, _| "Sarah".into());
+        e.on_ask_places(|_, _, _, _| 2);
+        e.on_ask_requested(|_, _, _, _, _| 0);
+        e.invoke_mark_clean();
+        e.invoke_open_ask();
+        h.settle();
+        e.invoke_place_selection(3, 8);
+        h.settle();
+        e.set_ask_name("Customer".into());
+        h
+    };
+    assert_golden("item-editor-ask-dark", &render(&asking(true)));
+    let h = asking(false);
+    assert_golden("item-editor-ask-light", &render(&h));
+    let e = &h.component;
+    let asked = "Hi {field:Customer|Sarah},\nyour order is on its way.\nBye {field:Customer}";
+    e.set_content(asked.into());
+    e.invoke_place_selection(0, 0);
+    e.invoke_ask();
+    h.settle();
+    h.advance(std::time::Duration::from_secs(1));
+    assert_golden("item-editor-asked-light", &render(&h));
+}
+
 #[test]
 fn item_editor_at_225_percent_text_size() {
     let h = item((1100, 1500), false);
@@ -690,6 +721,65 @@ fn a_long_item_text_in_the_editor_shows_a_scrollbar_and_scrolls_by_key() {
     );
     let (home, _) = key_then(Key::Home, true);
     assert_eq!(home, top0, "Ctrl+Home returns to the first line");
+}
+
+/// The Content field keeps its selection when the keyboard moves to another control, and the text stays where the user
+/// scrolled it (selecting scrolls to the caret).
+#[allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "pixel arithmetic: positions are small and non-negative"
+)]
+#[test]
+fn leaving_a_scrolled_text_with_a_selection_does_not_scroll_it_back() {
+    use i_slint_backend_testing::{AccessibleRole, ElementHandle};
+    use slint::platform::WindowEvent;
+    use std::fmt::Write as _;
+    let mut lines = String::new();
+    for n in 0..200 {
+        writeln!(lines, "Line number {n}").expect("a string takes it");
+    }
+    let h = item(ITEM, false);
+    h.component.set_content(lines.trim_end().into());
+    // Open from the start, so moving the keyboard to it changes no layout.
+    h.component.invoke_open_find();
+    h.settle();
+    h.component.invoke_place_selection(0, 4);
+    let field = ElementHandle::find_by_accessible_label(&h.component, "Content")
+        .find(|e| e.accessible_role() == Some(AccessibleRole::TextInput))
+        .expect("the content field");
+    let (p, s) = (field.absolute_position(), field.size());
+    // The text's own pixels: inside the border and the focus ring, left of the scrollbar.
+    let text = |f: &Frame| -> Vec<_> {
+        (p.y as u32 + 8..(p.y + s.height) as u32 - 8)
+            .flat_map(|y| (p.x as u32 + 8..p.x as u32 + 160).map(move |x| (x, y)))
+            .map(|(x, y)| f.pixel(x, y))
+            .collect()
+    };
+    let top = text(&render(&h));
+    let position = slint::LogicalPosition::new(p.x + 40.0, p.y + 40.0);
+    let wheel = |delta_y: f32| {
+        h.component
+            .window()
+            .dispatch_event(WindowEvent::PointerScrolled {
+                position,
+                delta_x: 0.0,
+                delta_y,
+            });
+    };
+    wheel(-400.0);
+    let scrolled = text(&render(&h));
+    assert!(top != scrolled, "the wheel scrolled the text");
+    h.component.invoke_open_find();
+    assert!(
+        text(&render(&h)) == scrolled,
+        "the text stayed where it was"
+    );
+    wheel(4000.0);
+    assert!(
+        text(&render(&h)) == top,
+        "and the selection is still drawn at the top"
+    );
 }
 
 #[test]
