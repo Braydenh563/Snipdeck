@@ -1875,38 +1875,38 @@ begin_restore_backup | crates/snipdeck-app/src/controller/settings_ctl.rs:450
 begin_rebuild_from_backup | crates/snipdeck-app/src/controller/settings_ctl.rs:464
 begin_rebuild_pass | crates/snipdeck-app/src/controller/settings_ctl.rs:534
 finish_rebuild | crates/snipdeck-app/src/controller/settings_ctl.rs:551
-finish_apply | crates/snipdeck-app/src/controller/settings_ctl.rs:661
-finish_swap | crates/snipdeck-app/src/controller/settings_ctl.rs:688
-rebuild_end | crates/snipdeck-app/src/controller/settings_ctl.rs:737
-sensitive_items | crates/snipdeck-app/src/controller/settings_ctl.rs:794
-swap_in_fresh | crates/snipdeck-app/src/controller/settings_ctl.rs:829
-run_on | crates/snipdeck-app/src/controller/settings_ctl.rs:894
-roll_back | crates/snipdeck-app/src/controller/settings_ctl.rs:901
-reopen_original | crates/snipdeck-app/src/controller/settings_ctl.rs:914
-begin_import | crates/snipdeck-app/src/controller/settings_ctl.rs:946
-begin_import_preview | crates/snipdeck-app/src/controller/settings_ctl.rs:997
-begin_restore_preview | crates/snipdeck-app/src/controller/settings_ctl.rs:1007
-set_install_triggers | crates/snipdeck-app/src/controller/settings_ctl.rs:1016
-begin_apply_import | crates/snipdeck-app/src/controller/settings_ctl.rs:1021
-finish_import | crates/snipdeck-app/src/controller/settings_ctl.rs:1032
-import_failed | crates/snipdeck-app/src/controller/settings_ctl.rs:1119
-finish_import_write | crates/snipdeck-app/src/controller/settings_ctl.rs:1130
-erase_library | crates/snipdeck-app/src/controller/settings_ctl.rs:1175
-Carry | crates/snipdeck-app/src/controller/settings_ctl.rs:1264
-MAX_REBUILD_PASSES | crates/snipdeck-app/src/controller/settings_ctl.rs:1274
-Swapping | crates/snipdeck-app/src/controller/settings_ctl.rs:1278
-SensitiveBefore | crates/snipdeck-app/src/controller/settings_ctl.rs:1290
-Accounted | crates/snipdeck-app/src/controller/settings_ctl.rs:1300
-impl SensitiveBefore | crates/snipdeck-app/src/controller/settings_ctl.rs:1307
-of | crates/snipdeck-app/src/controller/settings_ctl.rs:1308
-previewed | crates/snipdeck-app/src/controller/settings_ctl.rs:1352
-Swap | crates/snipdeck-app/src/controller/settings_ctl.rs:1386
-StartUpWrite | crates/snipdeck-app/src/controller/settings_ctl.rs:1399
-erase_tests | crates/snipdeck-app/src/controller/settings_ctl.rs:1419
-erase_removes_this_librarys_backups_in_a_chosen_folder_only | crates/snipdeck-app/src/controller/settings_ctl.rs:1423
-erase_deletes_the_library_and_leaves_what_is_not_ours | crates/snipdeck-app/src/controller/settings_ctl.rs:1453
-problem_tests | crates/snipdeck-app/src/controller/settings_ctl.rs:1507
-a_library_file_that_cannot_be_read_just_now_is_said_to_be_that | crates/snipdeck-app/src/controller/settings_ctl.rs:1513
+finish_apply | crates/snipdeck-app/src/controller/settings_ctl.rs:667
+finish_swap | crates/snipdeck-app/src/controller/settings_ctl.rs:694
+rebuild_end | crates/snipdeck-app/src/controller/settings_ctl.rs:743
+sensitive_items | crates/snipdeck-app/src/controller/settings_ctl.rs:800
+swap_in_fresh | crates/snipdeck-app/src/controller/settings_ctl.rs:835
+run_on | crates/snipdeck-app/src/controller/settings_ctl.rs:900
+roll_back | crates/snipdeck-app/src/controller/settings_ctl.rs:907
+reopen_original | crates/snipdeck-app/src/controller/settings_ctl.rs:920
+begin_import | crates/snipdeck-app/src/controller/settings_ctl.rs:952
+begin_import_preview | crates/snipdeck-app/src/controller/settings_ctl.rs:1003
+begin_restore_preview | crates/snipdeck-app/src/controller/settings_ctl.rs:1013
+set_install_triggers | crates/snipdeck-app/src/controller/settings_ctl.rs:1022
+begin_apply_import | crates/snipdeck-app/src/controller/settings_ctl.rs:1027
+finish_import | crates/snipdeck-app/src/controller/settings_ctl.rs:1038
+import_failed | crates/snipdeck-app/src/controller/settings_ctl.rs:1125
+finish_import_write | crates/snipdeck-app/src/controller/settings_ctl.rs:1136
+erase_library | crates/snipdeck-app/src/controller/settings_ctl.rs:1181
+Carry | crates/snipdeck-app/src/controller/settings_ctl.rs:1270
+MAX_REBUILD_PASSES | crates/snipdeck-app/src/controller/settings_ctl.rs:1280
+Swapping | crates/snipdeck-app/src/controller/settings_ctl.rs:1284
+SensitiveBefore | crates/snipdeck-app/src/controller/settings_ctl.rs:1296
+Accounted | crates/snipdeck-app/src/controller/settings_ctl.rs:1306
+impl SensitiveBefore | crates/snipdeck-app/src/controller/settings_ctl.rs:1313
+of | crates/snipdeck-app/src/controller/settings_ctl.rs:1314
+previewed | crates/snipdeck-app/src/controller/settings_ctl.rs:1358
+Swap | crates/snipdeck-app/src/controller/settings_ctl.rs:1392
+StartUpWrite | crates/snipdeck-app/src/controller/settings_ctl.rs:1405
+erase_tests | crates/snipdeck-app/src/controller/settings_ctl.rs:1425
+erase_removes_this_librarys_backups_in_a_chosen_folder_only | crates/snipdeck-app/src/controller/settings_ctl.rs:1429
+erase_deletes_the_library_and_leaves_what_is_not_ours | crates/snipdeck-app/src/controller/settings_ctl.rs:1459
+problem_tests | crates/snipdeck-app/src/controller/settings_ctl.rs:1513
+a_library_file_that_cannot_be_read_just_now_is_said_to_be_that | crates/snipdeck-app/src/controller/settings_ctl.rs:1519
 
 ### crates/snipdeck-app/src/controller/symbol_ctl.rs
 
@@ -11010,19 +11010,20 @@ impl Decoded<'a> | crates/snipdeck-portable/src/decoded.rs:152
 new | crates/snipdeck-portable/src/decoded.rs:154
 with_assets | crates/snipdeck-portable/src/decoded.rs:164
 report | crates/snipdeck-portable/src/decoded.rs:184
-left_out | crates/snipdeck-portable/src/decoded.rs:189
-sensitive | crates/snipdeck-portable/src/decoded.rs:194
-vet_triggers | crates/snipdeck-portable/src/decoded.rs:217
-leave_triggers | crates/snipdeck-portable/src/decoded.rs:241
-keep_flags | crates/snipdeck-portable/src/decoded.rs:256
-restore_flags | crates/snipdeck-portable/src/decoded.rs:281
-twins_in_trash | crates/snipdeck-portable/src/decoded.rs:351
-brought_back | crates/snipdeck-portable/src/decoded.rs:366
-mended | crates/snipdeck-portable/src/decoded.rs:386
-known_of | crates/snipdeck-portable/src/decoded.rs:407
-known_for | crates/snipdeck-portable/src/decoded.rs:411
-preview | crates/snipdeck-portable/src/decoded.rs:425
-apply | crates/snipdeck-portable/src/decoded.rs:536
+keep_secret | crates/snipdeck-portable/src/decoded.rs:190
+left_out | crates/snipdeck-portable/src/decoded.rs:199
+sensitive | crates/snipdeck-portable/src/decoded.rs:204
+vet_triggers | crates/snipdeck-portable/src/decoded.rs:227
+leave_triggers | crates/snipdeck-portable/src/decoded.rs:251
+keep_flags | crates/snipdeck-portable/src/decoded.rs:266
+restore_flags | crates/snipdeck-portable/src/decoded.rs:291
+twins_in_trash | crates/snipdeck-portable/src/decoded.rs:361
+brought_back | crates/snipdeck-portable/src/decoded.rs:376
+mended | crates/snipdeck-portable/src/decoded.rs:396
+known_of | crates/snipdeck-portable/src/decoded.rs:417
+known_for | crates/snipdeck-portable/src/decoded.rs:421
+preview | crates/snipdeck-portable/src/decoded.rs:435
+apply | crates/snipdeck-portable/src/decoded.rs:546
 
 ### crates/snipdeck-portable/src/dto.rs
 
@@ -12270,17 +12271,17 @@ all_items | crates/snipdeck-store/src/items.rs:447
 count_sensitive | crates/snipdeck-store/src/items.rs:452
 plain_formats | crates/snipdeck-store/src/items.rs:462
 sensitive_items | crates/snipdeck-store/src/items.rs:518
-item | crates/snipdeck-store/src/items.rs:524
-formats | crates/snipdeck-store/src/items.rs:530
-insert_item | crates/snipdeck-store/src/items.rs:549
-impl Before | crates/snipdeck-store/src/items.rs:605
-of | crates/snipdeck-store/src/items.rs:606
-update_item | crates/snipdeck-store/src/items.rs:623
-move_item | crates/snipdeck-store/src/items.rs:729
-seat | crates/snipdeck-store/src/items.rs:758
-seat_item | crates/snipdeck-store/src/items.rs:795
-record_use | crates/snipdeck-store/src/items.rs:859
-rich_item_ids | crates/snipdeck-store/src/items.rs:872
+item | crates/snipdeck-store/src/items.rs:531
+formats | crates/snipdeck-store/src/items.rs:537
+insert_item | crates/snipdeck-store/src/items.rs:556
+impl Before | crates/snipdeck-store/src/items.rs:612
+of | crates/snipdeck-store/src/items.rs:613
+update_item | crates/snipdeck-store/src/items.rs:630
+move_item | crates/snipdeck-store/src/items.rs:736
+seat | crates/snipdeck-store/src/items.rs:765
+seat_item | crates/snipdeck-store/src/items.rs:802
+record_use | crates/snipdeck-store/src/items.rs:866
+rich_item_ids | crates/snipdeck-store/src/items.rs:879
 
 ### crates/snipdeck-store/src/keys.rs
 
@@ -14129,7 +14130,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-portable/tests/perf_large.rs` | 1 |
 | `crates/snipdeck-portable/tests/properties.rs` | 3 |
 | `crates/snipdeck-portable/tests/restore_identity.rs` | 17 |
-| `crates/snipdeck-portable/tests/restore_lost.rs` | 11 |
+| `crates/snipdeck-portable/tests/restore_lost.rs` | 13 |
 | `crates/snipdeck-portable/tests/sensitive.rs` | 22 |
 | `crates/snipdeck-portable/tests/triggers.rs` | 4 |
 | `crates/snipdeck-portable/tests/two_phase.rs` | 7 |

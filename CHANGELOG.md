@@ -31,7 +31,7 @@ colour tool, imports from other tools, daily backups, seven languages and no net
   and label, and a copy it brought back before is not added again after it was renamed or moved. For a damaged item
   in the Trash, the advice now says to restore it first.
 - **What you marked Sensitive stays Sensitive.** A backup taken before you marked an item brought it back in plain
-  view, with its trigger. The copy is now Sensitive, without a trigger.
+  view, with its trigger. The copy is now Sensitive, without a trigger. "Rebuild from backup" keeps the mark too.
 - **Undo of an add no longer erases what is in the Trash.** When what a step added has been deleted since, Undo leaves it in the Trash and says so; adding to a list that has deleted items in it is undone by moving the list to the Trash.
 - **Undo of a text edit brings large formatting back.** Formatting over 64 KiB (a web page, a Word table) used to be lost at once. It counts towards the 64 MiB the Undo history may hold; past that the notice says that only the plain text came back.
 - **Undo of a move brings the group back** with its name, colour and nesting, when a drag, Alt+Up or Alt+Down, or a deleted list had emptied it.
