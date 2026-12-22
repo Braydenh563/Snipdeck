@@ -4492,6 +4492,9 @@ msgstr "Snipdeck : rechercher des extraits"
 msgid "Snippets"
 msgstr "Éléments"
 
+msgid "Some files in your library can’t be read right now. Try again."
+msgstr "Certains fichiers de votre bibliothèque sont illisibles pour le moment. Réessayez."
+
 msgid "Some files were left out: together they are over 64 MB"
 msgstr "Certains fichiers ont été ignorés : ensemble, ils dépassent 64 Mo"
 
@@ -6434,6 +6437,16 @@ msgid "{} item had a title or source app longer than {} or {} characters, and it
 msgid_plural "{} items had a title or source app longer than {} or {} characters, and it was cut."
 msgstr[0] "{} extrait avait un titre ou une application source de plus de {} ou {} caractères, et il a été tronqué."
 msgstr[1] "{} extraits avaient un titre ou une application source de plus de {} ou {} caractères, et ils ont été tronqués."
+
+msgid "{} item in this library can’t be read and will be brought back as a new item; the old one stays where it is."
+msgid_plural "{} items in this library can’t be read and will be brought back as new items; the old ones stay where they are."
+msgstr[0] "{} extrait de cette bibliothèque est illisible et reviendra sous forme de nouvel extrait ; l’ancien reste à sa place."
+msgstr[1] "{} extraits de cette bibliothèque sont illisibles et reviendront sous forme de nouveaux extraits ; les anciens restent à leur place."
+
+msgid "{} item in this library could not be read and was brought back as a new item; the old one stays where it is."
+msgid_plural "{} items in this library could not be read and were brought back as new items; the old ones stay where they are."
+msgstr[0] "{} extrait de cette bibliothèque n’a pas pu être lu et est revenu sous forme de nouvel extrait ; l’ancien reste à sa place."
+msgstr[1] "{} extraits de cette bibliothèque n’ont pas pu être lus et sont revenus sous forme de nouveaux extraits ; les anciens restent à leur place."
 
 msgid "{} item pinned"
 msgid_plural "{} items pinned"

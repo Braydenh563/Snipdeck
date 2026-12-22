@@ -539,6 +539,8 @@ pub enum ToastMessage {
         items: usize,
         /// How many of them have a twin in the Trash (said after the count when not zero).
         in_trash: usize,
+        /// How many of them are items the library had and could not read.
+        brought_back: usize,
         /// Sensitive items left out because no key opened them, and why; said last.
         left_out: Option<LeftOut>,
     },

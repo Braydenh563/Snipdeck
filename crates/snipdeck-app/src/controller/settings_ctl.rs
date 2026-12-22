@@ -21,7 +21,7 @@ use snipdeck_portable::{
     sensitive_not_among,
 };
 use snipdeck_store::{
-    BoardRepo, ItemRepo, ListRepo, Store,
+    BoardRepo, ItemRepo, ListRepo, Store, UnreadableWhy,
     crypto::{DataKey, KeyRecord},
 };
 
@@ -134,6 +134,8 @@ pub struct ImportPreview {
     pub duplicates: usize,
     /// How many of `items` also have a twin in the Trash (a duplicate check ignores it).
     pub in_trash: usize,
+    /// A restore: how many of the items are ones the library has and can no longer read.
+    pub brought_back: usize,
     /// Tags that would be created.
     pub tags: usize,
     /// What will not be imported or needs a look (worded by `wording::import_warning_text`).
@@ -174,6 +176,8 @@ pub enum ImportProblem {
     HistoryEmpty,
     /// Another program holds the file, or it may not be read.
     InUse,
+    /// A file of the library itself is there and cannot be read just now.
+    LibraryFiles,
     /// Anything else (the library could not be written, the file is over the safety limits).
     Failed,
 }
@@ -235,6 +239,10 @@ impl ImportSource {
 fn problem_of(source: &ImportSource, error: &snipdeck_portable::Error) -> ImportProblem {
     use snipdeck_portable::Error as E;
     match error {
+        // Met while asking what the library already has, not in the source.
+        E::Store(e) if e.of_unreadable_item() == Some(UnreadableWhy::File) => {
+            ImportProblem::LibraryFiles
+        }
         E::File { .. } | E::Io(_) => ImportProblem::Unreadable,
         E::FormatTooNew { .. } => ImportProblem::TooNew,
         // The Ditto reader passes a database error on only when the file is busy or closed to it.
@@ -1120,6 +1128,7 @@ where
                 ToastMessage::BackupRestored {
                     items: report.items_added,
                     in_trash: report.in_trash,
+                    brought_back: report.brought_back,
                     left_out,
                 }
             } else {
@@ -1339,6 +1348,7 @@ fn previewed(mut report: ImportReport, left_out: Option<LeftOut>) -> ImportPrevi
         items: report.items_added,
         duplicates: report.duplicates_skipped,
         in_trash: report.in_trash,
+        brought_back: report.brought_back,
         tags: report.tags_added,
         warnings: report.warnings,
         warnings_dropped: report.warnings_dropped,
@@ -1442,5 +1452,21 @@ mod erase_tests {
             ]
         );
         assert!(d.join("Photos").join("a.jpg").exists());
+    }
+}
+
+#[cfg(test)]
+mod problem_tests {
+    use super::*;
+
+    /// A file of the library that cannot be read just now is named as that, not as a fault of
+    /// the backup that was chosen.
+    #[test]
+    fn a_library_file_that_cannot_be_read_just_now_is_said_to_be_that() {
+        let source = ImportSource::Snipdeck(PathBuf::from("backup.snipdeck"));
+        let error = snipdeck_portable::Error::Store(snipdeck_store::Error::Io(
+            std::io::Error::from(std::io::ErrorKind::PermissionDenied),
+        ));
+        assert_eq!(problem_of(&source, &error), ImportProblem::LibraryFiles);
     }
 }

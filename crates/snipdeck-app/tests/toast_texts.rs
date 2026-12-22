@@ -367,6 +367,7 @@ fn samples() -> Vec<ToastMessage> {
         M::BackupRestored {
             items: 5,
             in_trash: 2,
+            brought_back: 0,
             left_out: Some(left_out(3, LeftOutWhy::NoPassword)),
         },
         M::RestoreFailed(Cause::NotArchive),
@@ -480,11 +481,13 @@ fn samples() -> Vec<ToastMessage> {
         M::BackupRestored {
             items: 0,
             in_trash: 0,
+            brought_back: 0,
             left_out: None,
         },
         M::BackupRestored {
             items: 1,
             in_trash: 1,
+            brought_back: 0,
             left_out: Some(left_out(1, LeftOutWhy::OtherAccount)),
         },
         M::Imported { items: 0 },
@@ -941,9 +944,30 @@ fn what_a_toast_carries_reaches_its_sentence() {
             said(ToastMessage::BackupRestored {
                 items: 0,
                 in_trash: 0,
+                brought_back: 0,
                 left_out: None
             }),
             "Nothing to restore: your library already has everything in that backup"
+        );
+        assert_eq!(
+            said(ToastMessage::BackupRestored {
+                items: 3,
+                in_trash: 0,
+                brought_back: 1,
+                left_out: None
+            }),
+            "Restored 3 items from the backup. 1 item in this library could not be read and was \
+             brought back as a new item; the old one stays where it is."
+        );
+        assert_eq!(
+            said(ToastMessage::BackupRestored {
+                items: 3,
+                in_trash: 0,
+                brought_back: 2,
+                left_out: None
+            }),
+            "Restored 3 items from the backup. 2 items in this library could not be read and were \
+             brought back as new items; the old ones stay where they are."
         );
         for (items, in_trash, text) in [
             (5, 0, "Restored 5 items from the backup"),
@@ -962,6 +986,7 @@ fn what_a_toast_carries_reaches_its_sentence() {
                 said(ToastMessage::BackupRestored {
                     items,
                     in_trash,
+                    brought_back: 0,
                     left_out: None
                 }),
                 text
@@ -999,6 +1024,7 @@ fn what_a_toast_carries_reaches_its_sentence() {
                 said(ToastMessage::BackupRestored {
                     items,
                     in_trash,
+                    brought_back: 0,
                     left_out: left,
                 }),
                 text
@@ -1478,6 +1504,7 @@ fn joined_sentences_are_spaced_as_the_language_does() {
             ToastMessage::BackupRestored {
                 items: 3,
                 in_trash: 0,
+                brought_back: 0,
                 left_out: Some(left_out(3, LeftOutWhy::NoPassword)),
             },
         ];

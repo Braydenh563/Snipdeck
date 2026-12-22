@@ -23,6 +23,11 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 - **A copy or paste of a locked item is finished by its unlock.** You no longer have to ask for it again after typing the password. A paste goes only to the window it was meant for; if another one is in front by then, Snipdeck says so and pastes nothing. (Windows: unverified.)
 - **Undo does not touch a change you did not see.** Ctrl+Z right after a delete in Recent, which cannot be undone, no longer undoes an older change elsewhere, and the Undo button no longer offers an edit of a Sensitive item that it cannot undo.
 - **Copy of several items says what it left out.** Sensitive items are still copied one at a time only; the notice now says how many were left out, and whether they are sensitive, have no text or could not be read. Before, it said just "Copied".
+- **A restore copes with what the library can no longer read.** A damaged item, and one whose attached file is gone,
+  no longer stops the restore preview or counts as present: the backup's copy comes back beside it, and the preview and
+  the message say how many. A file that is there and cannot be read just now (in use, no permission) stops the preview
+  and says so, so nothing is added twice. Of two equal items, the restore brings back the one that is lost, with its
+  trigger, tags and label. For a damaged item in the Trash, the advice now says to restore it first.
 - **Undo of an add no longer erases what is in the Trash.** When what a step added has been deleted since, Undo leaves it in the Trash and says so; adding to a list that has deleted items in it is undone by moving the list to the Trash.
 - **Undo of a text edit brings large formatting back.** Formatting over 64 KiB (a web page, a Word table) used to be lost at once. It counts towards the 64 MiB the Undo history may hold; past that the notice says that only the plain text came back.
 - **Undo of a move brings the group back** with its name, colour and nesting, when a drag, Alt+Up or Alt+Down, or a deleted list had emptied it.

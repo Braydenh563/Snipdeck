@@ -45,6 +45,9 @@ pub struct Known {
     /// library is locked): an id match counts only while the content is the same, so an item
     /// overwritten since the backup comes back as a copy.
     item_ids: HashMap<ItemId, Option<Placed>>,
+    /// The ids of items the library has and can no longer read: none of them stands for an item
+    /// of a backup.
+    unreadable: HashSet<ItemId>,
 }
 
 impl Known {
@@ -76,6 +79,7 @@ impl Known {
                 for item in lib.items(list.id)? {
                     // Absent: the item cannot be read, so nothing of a backup is taken for it.
                     let Some(hash) = by_item.get(&item.id) else {
+                        known.unreadable.insert(item.id);
                         continue;
                     };
                     let place =
@@ -315,6 +319,23 @@ impl<'a> Decoded<'a> {
             .count()
     }
 
+    /// How many of the items that a restore's `flags` keep the library has and cannot read.
+    fn brought_back(&self, known: &Known, flags: &[bool]) -> usize {
+        if self.merge != MergeStrategy::Restore || known.unreadable.is_empty() {
+            return 0;
+        }
+        self.plan
+            .boards
+            .iter()
+            .flat_map(|b| &b.lists)
+            .flat_map(|l| &l.items)
+            .zip(flags)
+            .filter(|(item, kept)| {
+                **kept && item.origin.is_some_and(|id| known.unreadable.contains(&id))
+            })
+            .count()
+    }
+
     fn known_for<L: Library>(&self, lib: &L, known: Option<&Known>) -> Result<Known> {
         match known {
             Some(k) => Ok(k.clone()),
@@ -334,6 +355,7 @@ impl<'a> Decoded<'a> {
         let flags = self.keep_flags(&known_set);
         let mut report = self.report.clone();
         report.in_trash = self.twins_in_trash(&known_set, &flags);
+        report.brought_back = self.brought_back(&known_set, &flags);
         let mut kept = flags.iter().copied();
         let mut dropped = 0;
 
@@ -442,6 +464,7 @@ impl<'a> Decoded<'a> {
         let known_set = self.known_for(lib, known)?;
         let flag_list = self.keep_flags(&known_set);
         self.report.in_trash = self.twins_in_trash(&known_set, &flag_list);
+        self.report.brought_back = self.brought_back(&known_set, &flag_list);
         let mut flags = flag_list.into_iter();
         let mut dropped = 0;
         let skipping = self.merge == MergeStrategy::SkipDuplicates;

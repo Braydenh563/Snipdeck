@@ -561,7 +561,16 @@ export global ToastTexts {
             : @tr("{}; {}", @tr("Restored {} item from the backup" | "Restored {} items from the backup" % items, items), @tr("{} of them is also in the Trash" | "{} of them are also in the Trash" % in-trash, in-trash));
     }
     // `left-out`: sensitive items no key opened; `why` as in `LeftOutTexts`.
-    pure public function backup-restored(items: int, in-trash: int, left-out: int, why: int) -> string {
+    // `brought-back`: items the library had and could not read, among `items`.
+    pure public function backup-restored(items: int, in-trash: int, left-out: int, why: int, brought-back: int) -> string {
+        return brought-back == 0 ? restored-with-left-out(items, in-trash, left-out, why)
+            : left-out == 0 ? SentenceTexts.join-stopped(restored-count(items, in-trash), restored-unread(brought-back))
+            : SentenceTexts.join(restored-with-left-out(items, in-trash, left-out, why), restored-unread(brought-back));
+    }
+    pure function restored-unread(count: int) -> string {
+        return @tr("{} item in this library could not be read and was brought back as a new item; the old one stays where it is." | "{} items in this library could not be read and were brought back as new items; the old ones stay where they are." % count, count);
+    }
+    pure function restored-with-left-out(items: int, in-trash: int, left-out: int, why: int) -> string {
         return left-out == 0 ? restored-count(items, in-trash)
             : @tr("{}. {}", items == 0 ? @tr("No items were restored") : restored-count(items, in-trash), LeftOutTexts.left-out-next(left-out, why));
     }

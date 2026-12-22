@@ -4492,6 +4492,9 @@ msgstr "Snipdeck: Textbausteine suchen"
 msgid "Snippets"
 msgstr "Textbausteine"
 
+msgid "Some files in your library can’t be read right now. Try again."
+msgstr "Einige Dateien in deiner Bibliothek können gerade nicht gelesen werden. Versuche es noch einmal."
+
 msgid "Some files were left out: together they are over 64 MB"
 msgstr "Einige Dateien wurden ausgelassen: Zusammen sind sie größer als 64 MB"
 
@@ -6434,6 +6437,16 @@ msgid "{} item had a title or source app longer than {} or {} characters, and it
 msgid_plural "{} items had a title or source app longer than {} or {} characters, and it was cut."
 msgstr[0] "{} Textbaustein hatte einen Titel oder eine Quell-App mit mehr als {} bzw. {} Zeichen, und der Text wurde gekürzt."
 msgstr[1] "{} Textbausteine hatten einen Titel oder eine Quell-App mit mehr als {} bzw. {} Zeichen, und der Text wurde gekürzt."
+
+msgid "{} item in this library can’t be read and will be brought back as a new item; the old one stays where it is."
+msgid_plural "{} items in this library can’t be read and will be brought back as new items; the old ones stay where they are."
+msgstr[0] "{} Textbaustein in dieser Bibliothek kann nicht gelesen werden und kommt als neuer Textbaustein zurück; der alte bleibt, wo er ist."
+msgstr[1] "{} Textbausteine in dieser Bibliothek können nicht gelesen werden und kommen als neue Textbausteine zurück; die alten bleiben, wo sie sind."
+
+msgid "{} item in this library could not be read and was brought back as a new item; the old one stays where it is."
+msgid_plural "{} items in this library could not be read and were brought back as new items; the old ones stay where they are."
+msgstr[0] "{} Textbaustein in dieser Bibliothek konnte nicht gelesen werden und wurde als neuer Textbaustein zurückgeholt; der alte bleibt, wo er ist."
+msgstr[1] "{} Textbausteine in dieser Bibliothek konnten nicht gelesen werden und wurden als neue Textbausteine zurückgeholt; die alten bleiben, wo sie sind."
 
 msgid "{} item pinned"
 msgid_plural "{} items pinned"
