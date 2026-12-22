@@ -670,7 +670,8 @@ mod tests {
         assert!(declared(eocd(2, 10, b"short")).is_err());
     }
 
-    const FLOOR: usize = Limits::RATIO_FLOOR as usize;
+    const FLOOR: usize = 5 * 1024 * 1024;
+    const _: () = assert!(FLOOR as u64 == Limits::RATIO_FLOOR);
 
     /// What the writer made of one asset of `bytes` under `limits`: the method and the
     /// compressed size. The reader must open it under the same limits.

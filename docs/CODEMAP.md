@@ -5463,30 +5463,30 @@ impl std::fmt::Debug for SettingsUi | crates/snipdeck-app/src/settings_binding.r
 fmt | crates/snipdeck-app/src/settings_binding.rs:3361
 impl SettingsUi | crates/snipdeck-app/src/settings_binding.rs:3366
 new | crates/snipdeck-app/src/settings_binding.rs:3369
-open | crates/snipdeck-app/src/settings_binding.rs:3497
-window | crates/snipdeck-app/src/settings_binding.rs:3503
-tests | crates/snipdeck-app/src/settings_binding.rs:3509
-autostart_errors_pick_their_toast | crates/snipdeck-app/src/settings_binding.rs:3511
-a_backup_row_names_its_time_when_it_has_one | crates/snipdeck-app/src/settings_binding.rs:3523
-a_hotkey_change_updates_the_rows_in_place | crates/snipdeck-app/src/settings_binding.rs:3538
-the_refusal_sentences_read_in_english | crates/snipdeck-app/src/settings_binding.rs:3559
-only_the_exact_word_confirms_the_erase | crates/snipdeck-app/src/settings_binding.rs:3581
-the_settings_search_ignores_case_and_wants_every_word | crates/snipdeck-app/src/settings_binding.rs:3599
-a_new_shortcut_replaces_only_its_own_action | crates/snipdeck-app/src/settings_binding.rs:3607
-a_shortcut_another_action_has_is_refused_and_names_that_action | crates/snipdeck-app/src/settings_binding.rs:3616
-text_that_is_not_a_shortcut_is_refused | crates/snipdeck-app/src/settings_binding.rs:3628
-applying_the_hotkeys_removes_the_ones_that_are_off | crates/snipdeck-app/src/settings_binding.rs:3639
-a_reserved_chord_is_refused_with_its_reason_not_as_nonsense | crates/snipdeck-app/src/settings_binding.rs:3657
-a_failed_hotkey_with_a_windows_code_or_an_own_conflict_is_kept_for_its_row | crates/snipdeck-app/src/settings_binding.rs:3674
-two_shortcuts_can_swap_chords_in_one_apply | crates/snipdeck-app/src/settings_binding.rs:3690
-a_shortcut_another_program_owns_is_reported_for_its_action | crates/snipdeck-app/src/settings_binding.rs:3722
-program_names_are_trimmed_lower_cased_and_not_repeated | crates/snipdeck-app/src/settings_binding.rs:3736
-a_program_list_has_a_sane_name_length_and_count | crates/snipdeck-app/src/settings_binding.rs:3756
-sizes_read_in_the_unit_a_person_would_use | crates/snipdeck-app/src/settings_binding.rs:3777
-the_dock_to_choice_maps_to_an_edge_and_back | crates/snipdeck-app/src/settings_binding.rs:3788
-the_trigger_segments_map_to_a_trigger_and_back | crates/snipdeck-app/src/settings_binding.rs:3801
-a_shortcut_splits_into_one_chip_per_key | crates/snipdeck-app/src/settings_binding.rs:3811
-every_language_has_a_name_and_a_tag | crates/snipdeck-app/src/settings_binding.rs:3818
+open | crates/snipdeck-app/src/settings_binding.rs:3495
+window | crates/snipdeck-app/src/settings_binding.rs:3501
+tests | crates/snipdeck-app/src/settings_binding.rs:3507
+autostart_errors_pick_their_toast | crates/snipdeck-app/src/settings_binding.rs:3509
+a_backup_row_names_its_time_when_it_has_one | crates/snipdeck-app/src/settings_binding.rs:3521
+a_hotkey_change_updates_the_rows_in_place | crates/snipdeck-app/src/settings_binding.rs:3536
+the_refusal_sentences_read_in_english | crates/snipdeck-app/src/settings_binding.rs:3557
+only_the_exact_word_confirms_the_erase | crates/snipdeck-app/src/settings_binding.rs:3579
+the_settings_search_ignores_case_and_wants_every_word | crates/snipdeck-app/src/settings_binding.rs:3597
+a_new_shortcut_replaces_only_its_own_action | crates/snipdeck-app/src/settings_binding.rs:3605
+a_shortcut_another_action_has_is_refused_and_names_that_action | crates/snipdeck-app/src/settings_binding.rs:3614
+text_that_is_not_a_shortcut_is_refused | crates/snipdeck-app/src/settings_binding.rs:3626
+applying_the_hotkeys_removes_the_ones_that_are_off | crates/snipdeck-app/src/settings_binding.rs:3637
+a_reserved_chord_is_refused_with_its_reason_not_as_nonsense | crates/snipdeck-app/src/settings_binding.rs:3655
+a_failed_hotkey_with_a_windows_code_or_an_own_conflict_is_kept_for_its_row | crates/snipdeck-app/src/settings_binding.rs:3672
+two_shortcuts_can_swap_chords_in_one_apply | crates/snipdeck-app/src/settings_binding.rs:3688
+a_shortcut_another_program_owns_is_reported_for_its_action | crates/snipdeck-app/src/settings_binding.rs:3720
+program_names_are_trimmed_lower_cased_and_not_repeated | crates/snipdeck-app/src/settings_binding.rs:3734
+a_program_list_has_a_sane_name_length_and_count | crates/snipdeck-app/src/settings_binding.rs:3754
+sizes_read_in_the_unit_a_person_would_use | crates/snipdeck-app/src/settings_binding.rs:3775
+the_dock_to_choice_maps_to_an_edge_and_back | crates/snipdeck-app/src/settings_binding.rs:3786
+the_trigger_segments_map_to_a_trigger_and_back | crates/snipdeck-app/src/settings_binding.rs:3799
+a_shortcut_splits_into_one_chip_per_key | crates/snipdeck-app/src/settings_binding.rs:3809
+every_language_has_a_name_and_a_tag | crates/snipdeck-app/src/settings_binding.rs:3816
 
 ### crates/snipdeck-app/src/settings_store.rs
 
@@ -10110,15 +10110,15 @@ a_plain_record_is_read | crates/snipdeck-portable/src/archive.rs:639
 no_record_is_left_to_the_zip_library | crates/snipdeck-portable/src/archive.rs:647
 a_decoy_record_in_the_comment_is_refused | crates/snipdeck-portable/src/archive.rs:653
 a_record_that_does_not_end_the_file_is_refused | crates/snipdeck-portable/src/archive.rs:665
-written | crates/snipdeck-portable/src/archive.rs:677
-sparse | crates/snipdeck-portable/src/archive.rs:689
-ratio | crates/snipdeck-portable/src/archive.rs:705
-a_large_entry_under_the_ratio_is_deflated | crates/snipdeck-portable/src/archive.rs:713
-the_ratio_limit_is_kept_just_above_and_just_below_it | crates/snipdeck-portable/src/archive.rs:721
-an_entry_of_exactly_the_floor_is_deflated_however_well_it_shrinks | crates/snipdeck-portable/src/archive.rs:739
-a_very_compressible_entry_is_still_compressed_at_the_fastest_level | crates/snipdeck-portable/src/archive.rs:748
-data_that_hardly_shrinks_is_not_deflated_twice_in_full | crates/snipdeck-portable/src/archive.rs:755
-a_signature_inside_stored_data_is_not_a_record | crates/snipdeck-portable/src/archive.rs:763
+written | crates/snipdeck-portable/src/archive.rs:678
+sparse | crates/snipdeck-portable/src/archive.rs:690
+ratio | crates/snipdeck-portable/src/archive.rs:706
+a_large_entry_under_the_ratio_is_deflated | crates/snipdeck-portable/src/archive.rs:714
+the_ratio_limit_is_kept_just_above_and_just_below_it | crates/snipdeck-portable/src/archive.rs:722
+an_entry_of_exactly_the_floor_is_deflated_however_well_it_shrinks | crates/snipdeck-portable/src/archive.rs:740
+a_very_compressible_entry_is_still_compressed_at_the_fastest_level | crates/snipdeck-portable/src/archive.rs:749
+data_that_hardly_shrinks_is_not_deflated_twice_in_full | crates/snipdeck-portable/src/archive.rs:756
+a_signature_inside_stored_data_is_not_a_record | crates/snipdeck-portable/src/archive.rs:764
 
 ### crates/snipdeck-portable/src/backup.rs
 

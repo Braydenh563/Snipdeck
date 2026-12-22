@@ -3400,16 +3400,14 @@ impl SettingsUi {
                     let weak = window.as_weak();
                     let owned = Rc::downgrade(&controller);
                     crate::ownership::register_closer(crate::ownership::Win::Settings, move || {
-                        // Closed with its owner: a test still waiting for its press ends too.
-                        let mut free = false;
-                        if let Some(ctl) = owned.upgrade()
-                            && let Ok(mut ctl) = ctl.try_borrow_mut()
-                        {
-                            ctl.stop_hotkey_test();
-                            free = true;
-                        }
+                        // Closed with its owner: end a waiting test; a typed number needs a free controller.
+                        let ctl = owned.upgrade();
+                        let free = ctl
+                            .as_ref()
+                            .and_then(|c| c.try_borrow_mut().ok())
+                            .map(|mut c| c.stop_hotkey_test())
+                            .is_some();
                         if let Some(w) = weak.upgrade() {
-                            // Finishing a typed number calls the controller: only when it is free.
                             if free {
                                 w.invoke_finish_typing();
                             }
