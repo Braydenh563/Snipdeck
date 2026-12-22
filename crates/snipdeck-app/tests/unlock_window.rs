@@ -879,12 +879,21 @@ fn the_window_says_whether_it_asks_for_a_backups_password() {
             ElementHandle::find_by_accessible_label(&r.ui, label)
                 .any(|e| e.accessible_role() == Some(AccessibleRole::Groupbox))
         };
+        // The line under the title is no element of its own: a screen reader hears it as the group's description.
+        let explained = |label: &str, words: &str| {
+            ElementHandle::find_by_accessible_label(&r.ui, label).any(|e| {
+                e.accessible_description()
+                    .is_some_and(|said| said.contains(words))
+            })
+        };
         let own = "Unlock Snipdeck";
         let backup = "Unlock this backup’s sensitive items";
         assert!(named(own) && !named(backup));
+        assert!(explained(own, "Enter your master password"));
         r.ui.set_for_backup(true);
         settle();
         assert!(named(backup) && !named(own));
+        assert!(explained(backup, "you had when this backup was made"));
         r.binding.prepare();
         settle();
         assert!(named(own), "no backup waits: the library's own password");

@@ -857,26 +857,26 @@ fn what_a_toast_carries_reaches_its_sentence() {
                 5,
                 0,
                 Some(left_out(1, LeftOutWhy::NoPassword)),
-                "Restored 5 items from the backup. 1 sensitive item was left out: this backup\u{2019}s master password wasn\u{2019}t entered.",
+                "Restored 5 items from the backup. 1 sensitive item was left out: this backup\u{2019}s master password wasn\u{2019}t entered. Restore this backup again to enter it.",
             ),
             (
                 5,
                 2,
                 Some(left_out(3, LeftOutWhy::OtherAccount)),
-                "Restored 5 items from the backup; 2 of them are also in the Trash. 3 sensitive items were left out: its key belongs to another Windows account or PC, or a Windows password reset locked it.",
+                "Restored 5 items from the backup; 2 of them are also in the Trash. 3 sensitive items were left out: this backup\u{2019}s key belongs to another Windows account or PC, or a Windows password reset locked it. If you can, restore this backup in the Windows account that made it.",
             ),
             // Not "your library already has everything in that backup".
             (
                 0,
                 0,
                 Some(left_out(2, LeftOutWhy::KeyStore)),
-                "No items were restored. 2 sensitive items were left out: Windows couldn\u{2019}t open this backup\u{2019}s key.",
+                "No items were restored. 2 sensitive items were left out: Windows couldn\u{2019}t open this backup\u{2019}s key. Restart Windows, then try again.",
             ),
             (
                 0,
                 0,
                 Some(left_out(2, LeftOutWhy::NoKey)),
-                "No items were restored. 2 sensitive items were left out: your library doesn\u{2019}t have this backup\u{2019}s key.",
+                "No items were restored. 2 sensitive items were left out: your library doesn\u{2019}t have this backup\u{2019}s key. Try another backup.",
             ),
         ] {
             assert_eq!(

@@ -87,7 +87,7 @@ export global ToastTexts {
         return @tr("Unlock your library first, so your sensitive items are included. Nothing was done.");
     }
     pure public function backup-needs-password(count: int) -> string {
-        return @tr("{} sensitive item needs this backup’s master password. Enter it, then restore or rebuild again. To go on without it, close the password window and start again." | "{} sensitive items need this backup’s master password. Enter it, then restore or rebuild again. To go on without them, close the password window and start again." % count, count);
+        return @tr("{} sensitive item needs this backup’s master password. Enter it, then restore or rebuild again. To go on without it, choose Cancel there and start again." | "{} sensitive items need this backup’s master password. Enter it, then restore or rebuild again. To go on without them, choose Cancel there and start again." % count, count);
     }
     pure public function backup-password-accepted() -> string {
         return @tr("Password accepted. Restore or rebuild again to bring back the sensitive items.");
@@ -514,13 +514,13 @@ export global ToastTexts {
     // `left-out`: sensitive items no key opened; `why` as in `LeftOutTexts`.
     pure public function backup-restored(items: int, in-trash: int, left-out: int, why: int) -> string {
         return left-out == 0 ? restored-count(items, in-trash)
-            : @tr("{}. {}", items == 0 ? @tr("No items were restored") : restored-count(items, in-trash), LeftOutTexts.left-out(left-out, why));
+            : @tr("{}. {}", items == 0 ? @tr("No items were restored") : restored-count(items, in-trash), LeftOutTexts.left-out-next(left-out, why));
     }
     pure public function database-rebuilt(restored: int, recovered: int, kept: string, unreadable: bool, missing-sensitive: int, left-out: int, why: int) -> string {
         return (unreadable ? @tr("Library rebuilt: {} item restored. Newer items could not be read." | "Library rebuilt: {} items restored. Newer items could not be read." % restored, restored) : @tr("Library rebuilt: {} item restored, {} recovered." | "Library rebuilt: {} items restored, {} recovered." % restored, restored, recovered))
             + " " + @tr("Your old library is kept in the folder {}.", kept)
             + (left-out == 0 ? "" : " " + LeftOutTexts.left-out(left-out, why))
-            + (missing-sensitive == 0 ? "" : " " + @tr("The current version of {} sensitive item was not in the backup." | "The current version of {} sensitive items was not in the backup." % missing-sensitive, missing-sensitive));
+            + (missing-sensitive == 0 ? "" : " " + @tr("The current version of {} sensitive item was not in the backup." | "The current versions of {} sensitive items were not in the backup." % missing-sensitive, missing-sensitive));
     }
     pure public function image-not-pasteable() -> string {
         return @tr("Images can’t be pasted here. Save the picture as a PNG and add it as an Image item.");

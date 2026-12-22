@@ -13259,7 +13259,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-ui/tests/audit_final1_keys.rs` | 9 |
 | `crates/snipdeck-ui/tests/audit_final1_tree.rs` | 1 |
 | `crates/snipdeck-ui/tests/blind1_a11y.rs` | 17 |
-| `crates/snipdeck-ui/tests/blind1_pixels.rs` | 8 |
+| `crates/snipdeck-ui/tests/blind1_pixels.rs` | 9 |
 | `crates/snipdeck-ui/tests/blind2_a11y.rs` | 9 |
 | `crates/snipdeck-ui/tests/blind2_bulk_bar.rs` | 4 |
 | `crates/snipdeck-ui/tests/blind2_capture.rs` | 6 |

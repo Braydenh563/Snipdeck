@@ -2236,6 +2236,8 @@ export component SettingsPage inherits Window {
                                 font-size: Type.base;
                                 font-weight: Type.semibold;
                                 wrap: word-wrap;
+                                // Every wrapped line here says its height outright, as in the erase question below.
+                                min-height: self.preferred-height;
                                 accessible-role: none;
                             }
                             if root.import-problem != "": Text {
@@ -2244,6 +2246,7 @@ export component SettingsPage inherits Window {
                                 font-family: Fonts.sans;
                                 font-size: Type.base;
                                 wrap: word-wrap;
+                                min-height: self.preferred-height;
                                 accessible-role: text;
                                 accessible-label: root.import-problem;
                             }
@@ -2253,6 +2256,7 @@ export component SettingsPage inherits Window {
                                 font-family: Fonts.sans;
                                 font-size: Type.base;
                                 wrap: word-wrap;
+                                min-height: self.preferred-height;
                                 accessible-role: text;
                                 accessible-label: self.text;
                             }
@@ -2262,6 +2266,7 @@ export component SettingsPage inherits Window {
                                 font-family: Fonts.sans;
                                 font-size: Type.sm;
                                 wrap: word-wrap;
+                                min-height: self.preferred-height;
                                 accessible-role: text;
                                 accessible-label: self.text;
                             }
@@ -2271,6 +2276,7 @@ export component SettingsPage inherits Window {
                                 font-family: Fonts.sans;
                                 font-size: Type.sm;
                                 wrap: word-wrap;
+                                min-height: self.preferred-height;
                                 accessible-role: text;
                                 accessible-label: self.text;
                             }
@@ -2280,6 +2286,7 @@ export component SettingsPage inherits Window {
                                 font-family: Fonts.sans;
                                 font-size: Type.sm;
                                 wrap: word-wrap;
+                                min-height: self.preferred-height;
                                 accessible-role: text;
                                 accessible-label: self.text;
                             }
@@ -2289,6 +2296,7 @@ export component SettingsPage inherits Window {
                                 font-family: Fonts.sans;
                                 font-size: Type.sm;
                                 wrap: word-wrap;
+                                min-height: self.preferred-height;
                                 accessible-role: text;
                                 accessible-label: self.text;
                             }
@@ -2300,6 +2308,7 @@ export component SettingsPage inherits Window {
                                 font-family: Fonts.sans;
                                 font-size: Type.sm;
                                 wrap: word-wrap;
+                                min-height: self.preferred-height;
                                 accessible-role: text;
                                 accessible-label: self.text;
                             }
@@ -2327,6 +2336,7 @@ export component SettingsPage inherits Window {
                                 font-family: Fonts.sans;
                                 font-size: Type.base;
                                 wrap: word-wrap;
+                                min-height: self.preferred-height;
                                 accessible-role: text;
                                 accessible-label: self.text;
                             }
@@ -2337,6 +2347,7 @@ export component SettingsPage inherits Window {
                                 font-family: Fonts.sans;
                                 font-size: Type.base;
                                 wrap: word-wrap;
+                                min-height: self.preferred-height;
                                 accessible-role: text;
                                 accessible-label: self.text;
                             }
@@ -2358,6 +2369,7 @@ export component SettingsPage inherits Window {
                                     font-family: Fonts.sans;
                                     font-size: Type.sm;
                                     wrap: word-wrap;
+                                    min-height: self.preferred-height;
                                     accessible-role: text;
                                     accessible-label: line;
                                 }

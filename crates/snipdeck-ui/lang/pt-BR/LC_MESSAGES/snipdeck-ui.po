@@ -1958,6 +1958,9 @@ msgstr "Ícones"
 msgid "Icons can’t be added to a list yet"
 msgstr "Ainda não é possível adicionar ícones a uma lista"
 
+msgid "If you can, restore this backup in the Windows account that made it."
+msgstr "Se puder, restaure este backup na conta do Windows que o criou."
+
 msgid "If you forget this password, your sensitive items can never be opened again. Snipdeck cannot reset it and keeps no recovery key. Your other items are not affected."
 msgstr "Se você esquecer esta senha, seus trechos sensíveis nunca mais poderão ser abertos. O Snipdeck não pode redefini-la e não guarda chave de recuperação. Seus outros trechos não são afetados."
 
@@ -3700,6 +3703,9 @@ msgstr "Redimensionar o painel de detalhes"
 msgid "Restart"
 msgstr "Reiniciar"
 
+msgid "Restart Windows, then try again."
+msgstr "Reinicie o Windows e tente novamente."
+
 msgid "Restart paste stack"
 msgstr "Reiniciar a pilha de colagem"
 
@@ -3711,6 +3717,9 @@ msgstr "Restaurar o trecho selecionado"
 
 msgid "Restore the backup of {}"
 msgstr "Restaurar o backup de {}"
+
+msgid "Restore this backup again to enter it."
+msgstr "Restaure este backup novamente para digitá-la."
 
 msgid "Restored board “{}”"
 msgstr "Quadro “{}” restaurado"
@@ -4669,9 +4678,9 @@ msgid "The colour pick timed out"
 msgstr "A seleção de cor expirou"
 
 msgid "The current version of {} sensitive item was not in the backup."
-msgid_plural "The current version of {} sensitive items was not in the backup."
+msgid_plural "The current versions of {} sensitive items were not in the backup."
 msgstr[0] "A versão atual de {} trecho sensível não estava no backup."
-msgstr[1] "A versão atual de {} trechos sensíveis não estava no backup."
+msgstr[1] "As versões atuais de {} trechos sensíveis não estavam no backup."
 
 msgid "The disk is full, so Snipdeck can’t open your library. Your library was left as it was. Free up some space, then start Snipdeck again."
 msgstr "O disco está cheio, então o Snipdeck não consegue abrir a sua biblioteca. Sua biblioteca ficou como estava. Libere espaço e inicie o Snipdeck de novo."
@@ -5021,6 +5030,9 @@ msgstr "Solução de problemas…"
 
 msgid "Try a template"
 msgstr "Experimente um modelo"
+
+msgid "Try another backup."
+msgstr "Tente outro backup."
 
 msgid "Try another word, or a different kind."
 msgstr "Tente outra palavra ou outro tipo."
@@ -5747,9 +5759,6 @@ msgstr "no trecho {}: {}"
 msgid "items can be nested {} deep and used {} times in one template"
 msgstr "os trechos podem ser aninhados em até {} níveis e usados {} vezes em um modelo"
 
-msgid "its key belongs to another Windows account or PC, or a Windows password reset locked it"
-msgstr "a chave dele pertence a outra conta do Windows ou a outro PC, ou uma redefinição da senha do Windows a bloqueou"
-
 msgid "keep open pin always on top stay hide blur"
 msgstr "manter aberto fixar sempre visível permanecer ocultar foco"
 
@@ -5929,6 +5938,9 @@ msgstr "os dados deste backup estão danificados"
 
 msgid "the prompt needs a name, e.g. {}"
 msgstr "o prompt precisa de um nome, p. ex. {}"
+
+msgid "this backup’s key belongs to another Windows account or PC, or a Windows password reset locked it"
+msgstr "a chave deste backup pertence a outra conta do Windows ou a outro PC, ou uma redefinição da senha do Windows a bloqueou"
 
 msgid "this backup’s master password wasn’t entered"
 msgstr "a senha mestra deste backup não foi digitada"
@@ -6275,10 +6287,10 @@ msgid_plural "{} sensitive items are stored as plain text (no encryption key yet
 msgstr[0] "{} trecho sensível está guardado como texto simples (ainda sem chave de criptografia): mascarado e legível, mas não criptografado."
 msgstr[1] "{} trechos sensíveis estão guardados como texto simples (ainda sem chave de criptografia): mascarados e legíveis, mas não criptografados."
 
-msgid "{} sensitive item needs this backup’s master password. Enter it, then restore or rebuild again. To go on without it, close the password window and start again."
-msgid_plural "{} sensitive items need this backup’s master password. Enter it, then restore or rebuild again. To go on without them, close the password window and start again."
-msgstr[0] "{} trecho sensível precisa da senha mestra deste backup. Digite-a e restaure ou reconstrua novamente. Para continuar sem ele, feche a janela da senha e comece de novo."
-msgstr[1] "{} trechos sensíveis precisam da senha mestra deste backup. Digite-a e restaure ou reconstrua novamente. Para continuar sem eles, feche a janela da senha e comece de novo."
+msgid "{} sensitive item needs this backup’s master password. Enter it, then restore or rebuild again. To go on without it, choose Cancel there and start again."
+msgid_plural "{} sensitive items need this backup’s master password. Enter it, then restore or rebuild again. To go on without them, choose Cancel there and start again."
+msgstr[0] "{} trecho sensível precisa da senha mestra deste backup. Digite-a e restaure ou reconstrua novamente. Para continuar sem ele, escolha Cancelar nessa janela e comece de novo."
+msgstr[1] "{} trechos sensíveis precisam da senha mestra deste backup. Digite-a e restaure ou reconstrua novamente. Para continuar sem eles, escolha Cancelar nessa janela e comece de novo."
 
 msgid "{} sensitive item needs this backup’s master password. Restore asks for it."
 msgid_plural "{} sensitive items need this backup’s master password. Restore asks for it."

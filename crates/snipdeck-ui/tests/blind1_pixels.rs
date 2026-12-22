@@ -230,6 +230,46 @@ fn settings_help_stays_below_the_erase_confirmation() {
     assert_eq!(problems.len(), 0, "{}", problems.join("\n"));
 }
 
+/// At 225 % text size a restore preview with long lines ends above what follows it: the section used to count each
+/// wrapped line as one, and drew the next rows over the preview's buttons.
+#[test]
+fn the_restore_preview_pushes_down_what_follows_it() {
+    use snipdeck_ui::SettingsPage;
+    let find = |ui: &SettingsPage, label: &'static str| {
+        let hits = i_slint_backend_testing::ElementQuery::from_root(ui)
+            .match_descendants()
+            .match_predicate(move |e| e.accessible_label().is_some_and(|l| l == label))
+            .find_all();
+        assert_ne!(hits.len(), 0, "{label} is on the page");
+        let (at, size) = (hits[0].absolute_position(), hits[0].size());
+        (at.y, at.y + size.height)
+    };
+    let mut problems = Vec::new();
+    for (width, left_out) in [(1200, 0), (1200, 3), (640, 0), (640, 3)] {
+        let h = Harness::new(SettingsPage::new, width, 14000);
+        h.component.global::<SystemLook<'_>>().set_text_scale(2.25);
+        h.component.set_sections_built(9);
+        h.component.set_has_data_folder(true);
+        h.component.set_import_open(true);
+        h.component.set_import_restore(true);
+        h.component.set_import_items(5);
+        h.component.set_import_confirm_label("Go on".into());
+        h.component.set_import_left_out(left_out);
+        h.component.set_import_left_out_why(2);
+        h.advance(Duration::from_millis(300));
+        let _ = h.render_settled();
+        let (_, preview_bottom) = find(&h.component, "Go on");
+        let (erase_top, erase_bottom) = find(&h.component, "Erase library…");
+        let (help_top, _) = find(&h.component, "Open the user guide (F1)");
+        if erase_top < preview_bottom || help_top < erase_bottom {
+            problems.push(format!(
+                "{left_out} left out at {width}: preview ends at {preview_bottom}, Erase is {erase_top} to {erase_bottom}, Help starts at {help_top}"
+            ));
+        }
+    }
+    assert_eq!(problems.len(), 0, "{}", problems.join("\n"));
+}
+
 /// L3: the Panel's board button showed "My sni…" with free room beside it. When the name is cut, the button reaches
 /// the next control; with room to spare the whole name shows.
 #[test]

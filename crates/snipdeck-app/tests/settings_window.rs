@@ -4096,7 +4096,7 @@ fn the_restore_preview_says_how_many_sensitive_items_stay_out_and_why() {
             ),
             (
                 2,
-                "2 sensitive items will be left out: its key belongs to another Windows account or PC, or a Windows password reset locked it.",
+                "2 sensitive items will be left out: this backup’s key belongs to another Windows account or PC, or a Windows password reset locked it. If you can, restore this backup in the Windows account that made it.",
                 false,
             ),
             (

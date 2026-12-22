@@ -78,7 +78,7 @@ msgstr ""
 msgid "A backup does not hold the Trash, so the rebuilt library starts with an empty Trash."
 msgstr ""
 
-#: ui/settings.slint:2269
+#: ui/settings.slint:2274
 msgid "A backup does not hold the Trash: what was in the Trash is not restored."
 msgstr ""
 
@@ -408,7 +408,7 @@ msgstr ""
 msgid "Also delete its items"
 msgstr ""
 
-#: ui/settings.slint:659 ui/settings.slint:2424 ui/settings.slint:2431
+#: ui/settings.slint:659 ui/settings.slint:2436 ui/settings.slint:2443
 msgid "Also forget the encryption key"
 msgstr ""
 
@@ -766,7 +766,7 @@ msgstr ""
 msgid "Camera"
 msgstr ""
 
-#: ui/board_manager.slint:416 ui/components/hotkey_health.slint:39 ui/components/quick-add.slint:265 ui/editors.slint:2084 ui/editors.slint:2550 ui/editors.slint:3164 ui/editors.slint:3183 ui/help.slint:559 ui/list_manager.slint:379 ui/main_window.slint:4272 ui/master_password.slint:350 ui/master_password.slint:498 ui/settings.slint:1592 ui/settings.slint:1626 ui/settings.slint:2092 ui/settings.slint:2376 ui/settings.slint:2456 ui/template_fill.slint:373
+#: ui/board_manager.slint:416 ui/components/hotkey_health.slint:39 ui/components/quick-add.slint:265 ui/editors.slint:2084 ui/editors.slint:2550 ui/editors.slint:3164 ui/editors.slint:3183 ui/help.slint:559 ui/list_manager.slint:379 ui/main_window.slint:4272 ui/master_password.slint:350 ui/master_password.slint:500 ui/settings.slint:1592 ui/settings.slint:1626 ui/settings.slint:2092 ui/settings.slint:2388 ui/settings.slint:2468 ui/template_fill.slint:373
 msgid "Cancel"
 msgstr ""
 
@@ -1024,7 +1024,7 @@ msgstr ""
 msgid "Clipboard clear time"
 msgstr ""
 
-#: ui/board_manager.slint:391 ui/components/item-viewer.slint:157 ui/editors.slint:3056 ui/list_manager.slint:344 ui/main_window.slint:4224 ui/panel.slint:2404 ui/panel.slint:4190 ui/picker.slint:825 ui/settings.slint:2376 ui/shortcut_texts.slint:123 ui/shortcut_texts.slint:128 ui/template_fill.slint:223
+#: ui/board_manager.slint:391 ui/components/item-viewer.slint:157 ui/editors.slint:3056 ui/list_manager.slint:344 ui/main_window.slint:4224 ui/panel.slint:2404 ui/panel.slint:4190 ui/picker.slint:825 ui/settings.slint:2388 ui/shortcut_texts.slint:123 ui/shortcut_texts.slint:128 ui/template_fill.slint:223
 msgid "Close"
 msgstr ""
 
@@ -1776,7 +1776,7 @@ msgstr ""
 msgid "Deleted the tag “{}”"
 msgstr ""
 
-#: ui/settings.slint:2395
+#: ui/settings.slint:2407
 msgid "Deletes every board, list, item and backup on this PC. This cannot be undone."
 msgstr ""
 
@@ -2000,11 +2000,11 @@ msgstr ""
 msgid "Enter keeps the name, Esc keeps the default"
 msgstr ""
 
-#: ui/master_password.slint:455
+#: ui/master_password.slint:391
 msgid "Enter the master password you had when this backup was made. Without it, its sensitive items can’t be restored."
 msgstr ""
 
-#: ui/master_password.slint:455
+#: ui/master_password.slint:391
 msgid "Enter your master password to use the sensitive items in your library. Your other items are always available."
 msgstr ""
 
@@ -2016,15 +2016,15 @@ msgstr ""
 msgid "Envelope"
 msgstr ""
 
-#: ui/settings.slint:2463
+#: ui/settings.slint:2475
 msgid "Erase everything"
 msgstr ""
 
-#: ui/settings.slint:659 ui/settings.slint:2394 ui/settings.slint:2411 ui/settings.slint:2427
+#: ui/settings.slint:659 ui/settings.slint:2406 ui/settings.slint:2423 ui/settings.slint:2439
 msgid "Erase library"
 msgstr ""
 
-#: ui/settings.slint:2397
+#: ui/settings.slint:2409
 msgid "Erase library…"
 msgstr ""
 
@@ -2076,7 +2076,7 @@ msgstr ""
 msgid "Everything in the Trash is deleted for good. This can’t be undone."
 msgstr ""
 
-#: ui/settings.slint:2413
+#: ui/settings.slint:2425
 msgid "Everything in your library goes: boards, lists, items, images, drafts and backups. Export first if you want a copy. Your settings stay. Deleted files may still be recoverable with disk tools unless your disk is encrypted."
 msgstr ""
 
@@ -2448,7 +2448,7 @@ msgstr ""
 msgid "Heart"
 msgstr ""
 
-#: ui/help.slint:42 ui/main_window.slint:2134 ui/main_window.slint:2155 ui/main_window.slint:2180 ui/main_window.slint:3984 ui/menu_texts.slint:204 ui/settings.slint:2506
+#: ui/help.slint:42 ui/main_window.slint:2134 ui/main_window.slint:2155 ui/main_window.slint:2180 ui/main_window.slint:3984 ui/menu_texts.slint:204 ui/settings.slint:2518
 msgid "Help"
 msgstr ""
 
@@ -2604,6 +2604,10 @@ msgstr ""
 msgid "Icons can’t be added to a list yet"
 msgstr ""
 
+#: ui/left_out_texts.slint:14
+msgid "If you can, restore this backup in the Windows account that made it."
+msgstr ""
+
 #: ui/master_password.slint:160
 msgid "If you forget this password, your sensitive items can never be opened again. Snipdeck cannot reset it and keeps no recovery key. Your other items are not affected."
 msgstr ""
@@ -2674,7 +2678,7 @@ msgstr ""
 msgid "Insert {}"
 msgstr ""
 
-#: ui/settings.slint:2309 ui/settings.slint:2316
+#: ui/settings.slint:2318 ui/settings.slint:2325
 msgid "Install these triggers"
 msgstr ""
 
@@ -3156,7 +3160,7 @@ msgstr ""
 msgid "Marked for the paste stack. Set a Paste next shortcut in Settings to paste the next item."
 msgstr ""
 
-#: ui/master_password.slint:467 ui/master_password.slint:468 ui/settings.slint:653 ui/settings.slint:1702
+#: ui/master_password.slint:469 ui/master_password.slint:470 ui/settings.slint:653 ui/settings.slint:1702
 msgid "Master password"
 msgstr ""
 
@@ -3768,7 +3772,7 @@ msgstr ""
 msgid "Nothing matches “{}”."
 msgstr ""
 
-#: ui/settings.slint:2335 ui/toast_texts.slint:556
+#: ui/settings.slint:2345 ui/toast_texts.slint:556
 msgid "Nothing new to import"
 msgstr ""
 
@@ -3804,7 +3808,7 @@ msgstr ""
 msgid "Nothing to redo"
 msgstr ""
 
-#: ui/settings.slint:2335 ui/toast_texts.slint:510
+#: ui/settings.slint:2345 ui/toast_texts.slint:510
 msgid "Nothing to restore: your library already has everything in that backup"
 msgstr ""
 
@@ -3944,7 +3948,7 @@ msgstr ""
 msgid "Open data folder"
 msgstr ""
 
-#: ui/help.slint:528 ui/settings.slint:2493
+#: ui/help.slint:528 ui/settings.slint:2505
 msgid "Open donation page"
 msgstr ""
 
@@ -4012,7 +4016,7 @@ msgstr ""
 msgid "Open the Saved colours list"
 msgstr ""
 
-#: ui/help.slint:529 ui/settings.slint:2494
+#: ui/help.slint:529 ui/settings.slint:2506
 msgid "Open the Support Snipdeck page in your browser"
 msgstr ""
 
@@ -4044,7 +4048,7 @@ msgstr ""
 msgid "Open the user guide"
 msgstr ""
 
-#: ui/settings.slint:2508
+#: ui/settings.slint:2520
 msgid "Open the user guide (F1)"
 msgstr ""
 
@@ -4064,7 +4068,7 @@ msgstr ""
 msgid "Opens in your browser."
 msgstr ""
 
-#: ui/help.slint:525 ui/settings.slint:2491
+#: ui/help.slint:525 ui/settings.slint:2503
 msgid "Optional. Snipdeck is free and stays free. This opens a donation page in your browser and unlocks nothing."
 msgstr ""
 
@@ -4916,6 +4920,10 @@ msgstr ""
 msgid "Restart"
 msgstr ""
 
+#: ui/left_out_texts.slint:15
+msgid "Restart Windows, then try again."
+msgstr ""
+
 #: ui/command_texts.slint:89
 msgid "Restart paste stack"
 msgstr ""
@@ -4930,6 +4938,10 @@ msgstr ""
 
 #: ui/settings.slint:453 ui/settings.slint:2057
 msgid "Restore the backup of {}"
+msgstr ""
+
+#: ui/left_out_texts.slint:13
+msgid "Restore this backup again to enter it."
 msgstr ""
 
 #: ui/toast_texts.slint:348
@@ -5888,11 +5900,11 @@ msgstr ""
 msgid "Suggest items as I type"
 msgstr ""
 
-#: ui/settings.slint:661 ui/settings.slint:848 ui/settings.slint:2481
+#: ui/settings.slint:661 ui/settings.slint:848 ui/settings.slint:2493
 msgid "Support"
 msgstr ""
 
-#: ui/command_texts.slint:35 ui/help.slint:524 ui/settings.slint:661 ui/settings.slint:2489
+#: ui/command_texts.slint:35 ui/help.slint:524 ui/settings.slint:661 ui/settings.slint:2501
 msgid "Support Snipdeck"
 msgstr ""
 
@@ -6200,7 +6212,7 @@ msgstr ""
 
 #: ui/toast_texts.slint:523
 msgid "The current version of {} sensitive item was not in the backup."
-msgid_plural "The current version of {} sensitive items was not in the backup."
+msgid_plural "The current versions of {} sensitive items were not in the backup."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -6258,7 +6270,7 @@ msgstr ""
 msgid "The key cannot be checked: {}"
 msgstr ""
 
-#: ui/settings.slint:2428
+#: ui/settings.slint:2440
 msgid "The key opens the encrypted items in exports you saved earlier. If you forget it, those items can never be opened again."
 msgstr ""
 
@@ -6416,7 +6428,7 @@ msgstr ""
 msgid "This field is required"
 msgstr ""
 
-#: ui/settings.slint:2298
+#: ui/settings.slint:2306
 msgid "This file has {} trigger, which types text into other programs: {}"
 msgid_plural "This file has {} triggers, which type text into other programs: {}"
 msgstr[0] ""
@@ -6666,6 +6678,10 @@ msgstr ""
 msgid "Try a template"
 msgstr ""
 
+#: ui/left_out_texts.slint:16
+msgid "Try another backup."
+msgstr ""
+
 #: ui/symbols.slint:144
 msgid "Try another word, or a different kind."
 msgstr ""
@@ -6730,7 +6746,7 @@ msgstr ""
 msgid "Type this in any app to insert the item. Turn it on in Settings, under Typing."
 msgstr ""
 
-#: ui/settings.slint:2440
+#: ui/settings.slint:2452
 msgid "Type {} to confirm"
 msgstr ""
 
@@ -6806,15 +6822,15 @@ msgstr ""
 msgid "Unicode letters: they paste into any app, but apps do not see them as formatted. Click rewrites the text above."
 msgstr ""
 
-#: ui/main_window.slint:3394 ui/master_password.slint:503 ui/panel.slint:3113
+#: ui/main_window.slint:3394 ui/master_password.slint:505 ui/panel.slint:3113
 msgid "Unlock"
 msgstr ""
 
-#: ui/master_password.slint:375 ui/master_password.slint:444
+#: ui/master_password.slint:375 ui/master_password.slint:445
 msgid "Unlock Snipdeck"
 msgstr ""
 
-#: ui/master_password.slint:444 ui/master_password.slint:446
+#: ui/master_password.slint:375 ui/master_password.slint:445 ui/master_password.slint:448
 msgid "Unlock this backup’s sensitive items"
 msgstr ""
 
@@ -6822,7 +6838,7 @@ msgstr ""
 msgid "Unlock window"
 msgstr ""
 
-#: ui/master_password.slint:480 ui/name_texts.slint:76 ui/settings.slint:653 ui/settings.slint:1703 ui/settings.slint:1760 ui/settings.slint:1763
+#: ui/master_password.slint:482 ui/name_texts.slint:76 ui/settings.slint:653 ui/settings.slint:1703 ui/settings.slint:1760 ui/settings.slint:1763
 msgid "Unlock with Windows Hello"
 msgstr ""
 
@@ -6846,7 +6862,7 @@ msgstr ""
 msgid "Unlock your library to use this item"
 msgstr ""
 
-#: ui/master_password.slint:446
+#: ui/master_password.slint:448
 msgid "Unlock your sensitive items"
 msgstr ""
 
@@ -7098,7 +7114,7 @@ msgstr ""
 msgid "Whole word"
 msgstr ""
 
-#: ui/settings.slint:2346 ui/settings.slint:2348
+#: ui/settings.slint:2357 ui/settings.slint:2359
 msgid "Will not be imported"
 msgstr ""
 
@@ -7370,7 +7386,7 @@ msgstr ""
 msgid "an offset is a sign, a number and a unit, like {} or {}"
 msgstr ""
 
-#: ui/settings.slint:2365
+#: ui/settings.slint:2377
 msgid "and {} more"
 msgid_plural "and {} more"
 msgstr[0] ""
@@ -7522,7 +7538,7 @@ msgstr ""
 msgid "ditto copyq espanso restore bring in file"
 msgstr ""
 
-#: ui/command_texts.slint:35 ui/settings.slint:661 ui/settings.slint:2490
+#: ui/command_texts.slint:35 ui/settings.slint:661 ui/settings.slint:2502
 msgid "donate donation coffee tip"
 msgstr ""
 
@@ -7628,10 +7644,6 @@ msgstr ""
 
 #: ui/template_texts.slint:147
 msgid "items can be nested {} deep and used {} times in one template"
-msgstr ""
-
-#: ui/left_out_texts.slint:6
-msgid "its key belongs to another Windows account or PC, or a Windows password reset locked it"
 msgstr ""
 
 #: ui/command_texts.slint:67
@@ -7874,6 +7886,10 @@ msgstr ""
 msgid "the prompt needs a name, e.g. {}"
 msgstr ""
 
+#: ui/left_out_texts.slint:6
+msgid "this backup’s key belongs to another Windows account or PC, or a Windows password reset locked it"
+msgstr ""
+
 #: ui/left_out_texts.slint:5
 msgid "this backup’s master password wasn’t entered"
 msgstr ""
@@ -7960,7 +7976,7 @@ msgid_plural "{n} items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/settings.slint:2251
+#: ui/settings.slint:2254
 msgid "{n} item will be added."
 msgid_plural "{n} items will be added."
 msgstr[0] ""
@@ -7972,7 +7988,7 @@ msgid_plural "{n} lists"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/settings.slint:2251
+#: ui/settings.slint:2254
 msgid "{n} list is affected."
 msgid_plural "{n} lists are affected."
 msgstr[0] ""
@@ -8018,7 +8034,7 @@ msgstr ""
 msgid "{} KB"
 msgstr ""
 
-#: ui/settings.slint:2287
+#: ui/settings.slint:2294
 msgid "{} already in your library, skipped"
 msgid_plural "{} already in your library, skipped"
 msgstr[0] ""
@@ -8222,13 +8238,13 @@ msgstr ""
 msgid "{} needs an argument: {}"
 msgstr ""
 
-#: ui/settings.slint:2278
+#: ui/settings.slint:2284
 msgid "{} new board will be made"
 msgid_plural "{} new boards will be made"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/settings.slint:2260 ui/toast_texts.slint:512
+#: ui/settings.slint:2264 ui/toast_texts.slint:512
 msgid "{} of them is also in the Trash"
 msgid_plural "{} of them are also in the Trash"
 msgstr[0] ""
@@ -8298,7 +8314,7 @@ msgstr ""
 msgid "{} selected"
 msgstr ""
 
-#: ui/left_out_texts.slint:18
+#: ui/left_out_texts.slint:29
 msgid "{} sensitive item can’t be checked while your library is locked. Unlock it, then restore."
 msgid_plural "{} sensitive items can’t be checked while your library is locked. Unlock it, then restore."
 msgstr[0] ""
@@ -8317,12 +8333,12 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: ui/toast_texts.slint:90
-msgid "{} sensitive item needs this backup’s master password. Enter it, then restore or rebuild again. To go on without it, close the password window and start again."
-msgid_plural "{} sensitive items need this backup’s master password. Enter it, then restore or rebuild again. To go on without them, close the password window and start again."
+msgid "{} sensitive item needs this backup’s master password. Enter it, then restore or rebuild again. To go on without it, choose Cancel there and start again."
+msgid_plural "{} sensitive items need this backup’s master password. Enter it, then restore or rebuild again. To go on without them, choose Cancel there and start again."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/left_out_texts.slint:17
+#: ui/left_out_texts.slint:28
 msgid "{} sensitive item needs this backup’s master password. Restore asks for it."
 msgid_plural "{} sensitive items need this backup’s master password. Restore asks for it."
 msgstr[0] ""
@@ -8334,13 +8350,13 @@ msgid_plural "{} sensitive items were left out when this file was made."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/left_out_texts.slint:13
+#: ui/left_out_texts.slint:24
 msgid "{} sensitive item was left out: {}."
 msgid_plural "{} sensitive items were left out: {}."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/left_out_texts.slint:19
+#: ui/left_out_texts.slint:30
 msgid "{} sensitive item will be left out: {}."
 msgid_plural "{} sensitive items will be left out: {}."
 msgstr[0] ""
@@ -8360,7 +8376,7 @@ msgstr ""
 msgid "{} takes no argument"
 msgstr ""
 
-#: ui/settings.slint:2297
+#: ui/settings.slint:2305
 msgid "{} trigger will be restored: {}"
 msgid_plural "{} triggers will be restored: {}"
 msgstr[0] ""

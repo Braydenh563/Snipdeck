@@ -1958,6 +1958,9 @@ msgstr "Symbole"
 msgid "Icons can’t be added to a list yet"
 msgstr "Symbole können noch nicht zu einer Liste hinzugefügt werden"
 
+msgid "If you can, restore this backup in the Windows account that made it."
+msgstr "Stelle diese Sicherung nach Möglichkeit in dem Windows-Konto wieder her, in dem sie erstellt wurde."
+
 msgid "If you forget this password, your sensitive items can never be opened again. Snipdeck cannot reset it and keeps no recovery key. Your other items are not affected."
 msgstr "Wenn du dieses Passwort vergisst, lassen sich deine vertraulichen Textbausteine nie wieder öffnen. Snipdeck kann es nicht zurücksetzen und bewahrt keinen Wiederherstellungsschlüssel auf. Deine übrigen Textbausteine sind nicht betroffen."
 
@@ -3700,6 +3703,9 @@ msgstr "Größe des Detailbereichs ändern"
 msgid "Restart"
 msgstr "Von vorn"
 
+msgid "Restart Windows, then try again."
+msgstr "Starte Windows neu und versuche es dann erneut."
+
 msgid "Restart paste stack"
 msgstr "Einfügestapel von vorn beginnen"
 
@@ -3711,6 +3717,9 @@ msgstr "Ausgewählten Textbaustein wiederherstellen"
 
 msgid "Restore the backup of {}"
 msgstr "Sicherung vom {} wiederherstellen"
+
+msgid "Restore this backup again to enter it."
+msgstr "Stelle diese Sicherung erneut wieder her, um es einzugeben."
 
 msgid "Restored board “{}”"
 msgstr "Board „{}“ wiederhergestellt"
@@ -4669,9 +4678,9 @@ msgid "The colour pick timed out"
 msgstr "Die Farbauswahl hat das Zeitlimit überschritten"
 
 msgid "The current version of {} sensitive item was not in the backup."
-msgid_plural "The current version of {} sensitive items was not in the backup."
-msgstr[0] "Die aktuelle Fassung von {} vertraulichen Textbaustein war nicht in der Sicherung."
-msgstr[1] "Die aktuelle Fassung von {} vertraulichen Textbausteinen war nicht in der Sicherung."
+msgid_plural "The current versions of {} sensitive items were not in the backup."
+msgstr[0] "Die aktuelle Fassung von {} vertraulichem Textbaustein war nicht in der Sicherung."
+msgstr[1] "Die aktuellen Fassungen von {} vertraulichen Textbausteinen waren nicht in der Sicherung."
 
 msgid "The disk is full, so Snipdeck can’t open your library. Your library was left as it was. Free up some space, then start Snipdeck again."
 msgstr "Die Festplatte ist voll, deshalb kann Snipdeck deine Bibliothek nicht öffnen. Deine Bibliothek blieb unverändert. Schaffe etwas Platz und starte Snipdeck dann erneut."
@@ -5021,6 +5030,9 @@ msgstr "Fehlerbehebung…"
 
 msgid "Try a template"
 msgstr "Vorlage ausprobieren"
+
+msgid "Try another backup."
+msgstr "Versuche es mit einer anderen Sicherung."
 
 msgid "Try another word, or a different kind."
 msgstr "Versuche ein anderes Wort oder eine andere Art."
@@ -5747,9 +5759,6 @@ msgstr "im Textbaustein {}: {}"
 msgid "items can be nested {} deep and used {} times in one template"
 msgstr "Textbausteine lassen sich bis zu {} Ebenen tief verschachteln und {}-mal in einer Vorlage verwenden"
 
-msgid "its key belongs to another Windows account or PC, or a Windows password reset locked it"
-msgstr "der Schlüssel gehört zu einem anderen Windows-Konto oder PC, oder das Zurücksetzen des Windows-Passworts hat ihn gesperrt"
-
 msgid "keep open pin always on top stay hide blur"
 msgstr "offen halten anheften immer im vordergrund bleiben ausblenden fokus"
 
@@ -5929,6 +5938,9 @@ msgstr "die Daten in dieser Sicherung sind beschädigt"
 
 msgid "the prompt needs a name, e.g. {}"
 msgstr "die Abfrage braucht einen Namen, z. B. {}"
+
+msgid "this backup’s key belongs to another Windows account or PC, or a Windows password reset locked it"
+msgstr "der Schlüssel dieser Sicherung gehört zu einem anderen Windows-Konto oder PC, oder das Zurücksetzen des Windows-Passworts hat ihn gesperrt"
 
 msgid "this backup’s master password wasn’t entered"
 msgstr "das Hauptpasswort dieser Sicherung wurde nicht eingegeben"
@@ -6275,10 +6287,10 @@ msgid_plural "{} sensitive items are stored as plain text (no encryption key yet
 msgstr[0] "{} vertraulicher Textbaustein liegt als Klartext vor (noch kein Verschlüsselungsschlüssel): maskiert und lesbar, aber nicht verschlüsselt."
 msgstr[1] "{} vertrauliche Textbausteine liegen als Klartext vor (noch kein Verschlüsselungsschlüssel): maskiert und lesbar, aber nicht verschlüsselt."
 
-msgid "{} sensitive item needs this backup’s master password. Enter it, then restore or rebuild again. To go on without it, close the password window and start again."
-msgid_plural "{} sensitive items need this backup’s master password. Enter it, then restore or rebuild again. To go on without them, close the password window and start again."
-msgstr[0] "{} vertraulicher Textbaustein braucht das Hauptpasswort dieser Sicherung. Gib es ein und starte die Wiederherstellung oder den Neuaufbau erneut. Um ohne ihn fortzufahren, schließe das Passwortfenster und starte erneut."
-msgstr[1] "{} vertrauliche Textbausteine brauchen das Hauptpasswort dieser Sicherung. Gib es ein und starte die Wiederherstellung oder den Neuaufbau erneut. Um ohne sie fortzufahren, schließe das Passwortfenster und starte erneut."
+msgid "{} sensitive item needs this backup’s master password. Enter it, then restore or rebuild again. To go on without it, choose Cancel there and start again."
+msgid_plural "{} sensitive items need this backup’s master password. Enter it, then restore or rebuild again. To go on without them, choose Cancel there and start again."
+msgstr[0] "{} vertraulicher Textbaustein braucht das Hauptpasswort dieser Sicherung. Gib es ein und starte die Wiederherstellung oder den Neuaufbau erneut. Um ohne ihn fortzufahren, wähle dort „Abbrechen“ und starte erneut."
+msgstr[1] "{} vertrauliche Textbausteine brauchen das Hauptpasswort dieser Sicherung. Gib es ein und starte die Wiederherstellung oder den Neuaufbau erneut. Um ohne sie fortzufahren, wähle dort „Abbrechen“ und starte erneut."
 
 msgid "{} sensitive item needs this backup’s master password. Restore asks for it."
 msgid_plural "{} sensitive items need this backup’s master password. Restore asks for it."

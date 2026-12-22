@@ -1958,6 +1958,9 @@ msgstr "Iconos"
 msgid "Icons can’t be added to a list yet"
 msgstr "Aún no se pueden añadir iconos a una lista"
 
+msgid "If you can, restore this backup in the Windows account that made it."
+msgstr "Si puedes, restaura esta copia de seguridad en la cuenta de Windows que la creó."
+
 msgid "If you forget this password, your sensitive items can never be opened again. Snipdeck cannot reset it and keeps no recovery key. Your other items are not affected."
 msgstr "Si olvidas esta contraseña, tus fragmentos sensibles no se podrán abrir nunca más. Snipdeck no puede restablecerla y no guarda ninguna clave de recuperación. Tus demás fragmentos no se ven afectados."
 
@@ -3700,6 +3703,9 @@ msgstr "Cambiar el tamaño del panel de detalles"
 msgid "Restart"
 msgstr "Reiniciar"
 
+msgid "Restart Windows, then try again."
+msgstr "Reinicia Windows y vuelve a intentarlo."
+
 msgid "Restart paste stack"
 msgstr "Reiniciar la pila de pegado"
 
@@ -3711,6 +3717,9 @@ msgstr "Restaurar el fragmento seleccionado"
 
 msgid "Restore the backup of {}"
 msgstr "Restaurar la copia del {}"
+
+msgid "Restore this backup again to enter it."
+msgstr "Vuelve a restaurar esta copia de seguridad para introducirla."
 
 msgid "Restored board “{}”"
 msgstr "Tablero «{}» restaurado"
@@ -4669,9 +4678,9 @@ msgid "The colour pick timed out"
 msgstr "Se agotó el tiempo de la selección de color"
 
 msgid "The current version of {} sensitive item was not in the backup."
-msgid_plural "The current version of {} sensitive items was not in the backup."
+msgid_plural "The current versions of {} sensitive items were not in the backup."
 msgstr[0] "La versión actual de {} fragmento sensible no estaba en la copia de seguridad."
-msgstr[1] "La versión actual de {} fragmentos sensibles no estaba en la copia de seguridad."
+msgstr[1] "Las versiones actuales de {} fragmentos sensibles no estaban en la copia de seguridad."
 
 msgid "The disk is full, so Snipdeck can’t open your library. Your library was left as it was. Free up some space, then start Snipdeck again."
 msgstr "El disco está lleno, así que Snipdeck no puede abrir tu biblioteca. Tu biblioteca quedó como estaba. Libera algo de espacio y vuelve a iniciar Snipdeck."
@@ -5021,6 +5030,9 @@ msgstr "Solucionar problemas…"
 
 msgid "Try a template"
 msgstr "Prueba una plantilla"
+
+msgid "Try another backup."
+msgstr "Prueba con otra copia de seguridad."
 
 msgid "Try another word, or a different kind."
 msgstr "Prueba con otra palabra o con otro tipo."
@@ -5747,9 +5759,6 @@ msgstr "en el fragmento {}: {}"
 msgid "items can be nested {} deep and used {} times in one template"
 msgstr "los fragmentos se pueden anidar hasta {} niveles y usar {} veces en una plantilla"
 
-msgid "its key belongs to another Windows account or PC, or a Windows password reset locked it"
-msgstr "su clave pertenece a otra cuenta de Windows u otro PC, o un restablecimiento de la contraseña de Windows la bloqueó"
-
 msgid "keep open pin always on top stay hide blur"
 msgstr "mantener abierto fijar siempre visible permanecer ocultar desenfocar"
 
@@ -5929,6 +5938,9 @@ msgstr "los datos de esta copia de seguridad están dañados"
 
 msgid "the prompt needs a name, e.g. {}"
 msgstr "el aviso necesita un nombre, p. ej. {}"
+
+msgid "this backup’s key belongs to another Windows account or PC, or a Windows password reset locked it"
+msgstr "la clave de esta copia de seguridad pertenece a otra cuenta de Windows u otro PC, o un restablecimiento de la contraseña de Windows la bloqueó"
 
 msgid "this backup’s master password wasn’t entered"
 msgstr "no se introdujo la contraseña maestra de esta copia de seguridad"
@@ -6275,10 +6287,10 @@ msgid_plural "{} sensitive items are stored as plain text (no encryption key yet
 msgstr[0] "{} fragmento sensible se guarda como texto sin cifrar (aún no hay clave de cifrado): enmascarado y legible, pero no cifrado."
 msgstr[1] "{} fragmentos sensibles se guardan como texto sin cifrar (aún no hay clave de cifrado): enmascarados y legibles, pero no cifrados."
 
-msgid "{} sensitive item needs this backup’s master password. Enter it, then restore or rebuild again. To go on without it, close the password window and start again."
-msgid_plural "{} sensitive items need this backup’s master password. Enter it, then restore or rebuild again. To go on without them, close the password window and start again."
-msgstr[0] "{} fragmento sensible necesita la contraseña maestra de esta copia de seguridad. Introdúcela y vuelve a restaurar o reconstruir. Para continuar sin él, cierra la ventana de la contraseña y empieza de nuevo."
-msgstr[1] "{} fragmentos sensibles necesitan la contraseña maestra de esta copia de seguridad. Introdúcela y vuelve a restaurar o reconstruir. Para continuar sin ellos, cierra la ventana de la contraseña y empieza de nuevo."
+msgid "{} sensitive item needs this backup’s master password. Enter it, then restore or rebuild again. To go on without it, choose Cancel there and start again."
+msgid_plural "{} sensitive items need this backup’s master password. Enter it, then restore or rebuild again. To go on without them, choose Cancel there and start again."
+msgstr[0] "{} fragmento sensible necesita la contraseña maestra de esta copia de seguridad. Introdúcela y vuelve a restaurar o reconstruir. Para continuar sin él, elige Cancelar en esa ventana y empieza de nuevo."
+msgstr[1] "{} fragmentos sensibles necesitan la contraseña maestra de esta copia de seguridad. Introdúcela y vuelve a restaurar o reconstruir. Para continuar sin ellos, elige Cancelar en esa ventana y empieza de nuevo."
 
 msgid "{} sensitive item needs this backup’s master password. Restore asks for it."
 msgid_plural "{} sensitive items need this backup’s master password. Restore asks for it."
