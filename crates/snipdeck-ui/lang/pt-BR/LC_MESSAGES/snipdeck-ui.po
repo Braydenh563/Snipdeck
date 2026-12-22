@@ -223,6 +223,9 @@ msgstr "Adicionar trecho"
 msgid "Add list"
 msgstr "Adicionar lista"
 
+msgid "Add question"
+msgstr "Adicionar pergunta"
+
 msgid "Add selected item to paste stack"
 msgstr "Adicionar o trecho selecionado à pilha de colagem"
 
@@ -312,6 +315,11 @@ msgstr "Excluir também os trechos"
 msgid "Also forget the encryption key"
 msgstr "Esquecer também a chave de criptografia"
 
+msgid "Also in {n} other place"
+msgid_plural "Also in {n} other places"
+msgstr[0] "Também em mais {n} lugar"
+msgstr[1] "Também em mais {n} lugares"
+
 msgid "Also keep what I copy?"
 msgstr "Guardar também o que eu copio?"
 
@@ -381,6 +389,9 @@ msgstr "Outro programa já usa {}."
 msgid "Another program is using your Snipdeck library, so Snipdeck can’t open it. Close any other Snipdeck and any program that has the folder open, then start Snipdeck again."
 msgstr "Outro programa está usando a sua biblioteca do Snipdeck, então o Snipdeck não consegue abri-la. Feche qualquer outro Snipdeck e qualquer programa que esteja com a pasta aberta, e inicie o Snipdeck de novo."
 
+msgid "Another question has this name."
+msgstr "Outra pergunta tem este nome."
+
 msgid "Anywhere in Windows"
 msgstr "Em qualquer lugar do Windows"
 
@@ -407,6 +418,12 @@ msgstr "As setas redimensionam o painel"
 
 msgid "As soon as it is typed"
 msgstr "Assim que for digitado"
+
+msgid "Ask each time…"
+msgstr "Perguntar sempre…"
+
+msgid "Ask for “{}” each time you use this item"
+msgstr "Perguntar por “{}” sempre que você usar este trecho"
 
 msgid "Asks for a date, today if left empty"
 msgstr "Pede uma data; hoje se ficar vazia"
@@ -1751,6 +1768,9 @@ msgstr "Dê um nome ao quadro."
 msgid "Give the list a name."
 msgstr "Dê um nome à lista."
 
+msgid "Give the question a name."
+msgstr "Dê um nome à pergunta."
+
 msgid "Gives the Panel a taskbar button and an Alt+Tab entry while it is on screen. Pasting still goes to the app you were in before. Off keeps it out of both; the tray icon and the Panel shortcut still bring it back."
 msgstr "Dá ao Painel um botão na barra de tarefas e uma entrada no Alt+Tab enquanto ele estiver na tela. Colar continua indo para o app em que você estava antes. Desligado, ele fica fora dos dois; o ícone da bandeja e o atalho do Painel ainda o trazem de volta."
 
@@ -2576,6 +2596,12 @@ msgstr "Nome"
 
 msgid "Name for the new tag"
 msgstr "Nome da nova etiqueta"
+
+msgid "Name of the question"
+msgstr "Nome da pergunta"
+
+msgid "Name of the question, such as Customer"
+msgstr "Nome da pergunta, como Cliente"
 
 msgid "Names can have at most {} characters"
 msgstr "Nomes podem ter no máximo {} caracteres"
@@ -3969,6 +3995,9 @@ msgstr "Ver as dicas"
 msgid "Select"
 msgstr "Selecionar"
 
+msgid "Select a part of the text that changes, such as a name. Snipdeck asks for it when you use the item."
+msgstr "Selecione uma parte do texto que muda, como um nome. O Snipdeck pergunta por ela quando você usa o trecho."
+
 msgid "Select all"
 msgstr "Selecionar tudo"
 
@@ -3990,11 +4019,17 @@ msgstr "Selecionar ou desmarcar a linha"
 msgid "Select part of it, then click a style to rewrite that part."
 msgstr "Selecione uma parte e clique em um estilo para reescrevê-la."
 
+msgid "Select plain text only, not part of a placeholder."
+msgstr "Selecione apenas texto simples, não parte de um espaço reservado."
+
 msgid "Select several items"
 msgstr "Selecionar vários trechos"
 
 msgid "Select the items to group first"
 msgstr "Selecione primeiro os trechos a agrupar"
+
+msgid "Select the part of the text that changes, such as a name."
+msgstr "Selecione a parte do texto que muda, como um nome."
 
 msgid "Selected symbol"
 msgstr "Símbolo selecionado"
@@ -4204,6 +4239,9 @@ msgstr "Snipdeck (atalhos pausados)"
 
 msgid "Snipdeck always keeps the default board"
 msgstr "O Snipdeck sempre mantém o quadro padrão"
+
+msgid "Snipdeck asks for “{}” each time you use this item."
+msgstr "O Snipdeck pergunta por “{}” sempre que você usa este trecho."
 
 msgid "Snipdeck cannot write to its data folder: {}"
 msgstr "O Snipdeck não consegue gravar na pasta de dados: {}"

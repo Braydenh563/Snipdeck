@@ -223,6 +223,9 @@ msgstr "Textbaustein hinzufügen"
 msgid "Add list"
 msgstr "Liste hinzufügen"
 
+msgid "Add question"
+msgstr "Frage hinzufügen"
+
 msgid "Add selected item to paste stack"
 msgstr "Ausgewählten Textbaustein zum Einfügestapel hinzufügen"
 
@@ -312,6 +315,11 @@ msgstr "Auch die Textbausteine löschen"
 msgid "Also forget the encryption key"
 msgstr "Auch den Verschlüsselungsschlüssel vergessen"
 
+msgid "Also in {n} other place"
+msgid_plural "Also in {n} other places"
+msgstr[0] "Auch an {n} weiteren Stelle"
+msgstr[1] "Auch an {n} weiteren Stellen"
+
 msgid "Also keep what I copy?"
 msgstr "Auch Kopiertes behalten?"
 
@@ -381,6 +389,9 @@ msgstr "Ein anderes Programm verwendet {} bereits."
 msgid "Another program is using your Snipdeck library, so Snipdeck can’t open it. Close any other Snipdeck and any program that has the folder open, then start Snipdeck again."
 msgstr "Ein anderes Programm verwendet deine Snipdeck-Bibliothek, deshalb kann Snipdeck sie nicht öffnen. Schließe jedes andere Snipdeck und jedes Programm, das den Ordner geöffnet hat, und starte Snipdeck dann erneut."
 
+msgid "Another question has this name."
+msgstr "Eine andere Frage hat diesen Namen."
+
 msgid "Anywhere in Windows"
 msgstr "Überall in Windows"
 
@@ -407,6 +418,12 @@ msgstr "Pfeiltasten ändern die Fenstergröße"
 
 msgid "As soon as it is typed"
 msgstr "Sobald es getippt ist"
+
+msgid "Ask each time…"
+msgstr "Jedes Mal fragen…"
+
+msgid "Ask for “{}” each time you use this item"
+msgstr "Bei jeder Verwendung dieses Textbausteins nach „{}“ fragen"
 
 msgid "Asks for a date, today if left empty"
 msgstr "Fragt nach einem Datum, heute wenn leer"
@@ -1751,6 +1768,9 @@ msgstr "Gib dem Board einen Namen."
 msgid "Give the list a name."
 msgstr "Gib der Liste einen Namen."
 
+msgid "Give the question a name."
+msgstr "Gib der Frage einen Namen."
+
 msgid "Gives the Panel a taskbar button and an Alt+Tab entry while it is on screen. Pasting still goes to the app you were in before. Off keeps it out of both; the tray icon and the Panel shortcut still bring it back."
 msgstr "Gibt dem Panel eine Schaltfläche in der Taskleiste und einen Alt+Tab-Eintrag, solange es sichtbar ist. Eingefügt wird weiterhin in die App, in der du vorher warst. Ausgeschaltet bleibt es aus beiden heraus; das Tray-Symbol und das Panel-Kürzel holen es trotzdem zurück."
 
@@ -2576,6 +2596,12 @@ msgstr "Name"
 
 msgid "Name for the new tag"
 msgstr "Name des neuen Schlagworts"
+
+msgid "Name of the question"
+msgstr "Name der Frage"
+
+msgid "Name of the question, such as Customer"
+msgstr "Name der Frage, etwa Kunde"
 
 msgid "Names can have at most {} characters"
 msgstr "Namen dürfen höchstens {} Zeichen haben"
@@ -3969,6 +3995,9 @@ msgstr "Tipps ansehen"
 msgid "Select"
 msgstr "Auswählen"
 
+msgid "Select a part of the text that changes, such as a name. Snipdeck asks for it when you use the item."
+msgstr "Markiere einen Teil des Textes, der sich ändert, etwa einen Namen. Snipdeck fragt danach, wenn du den Textbaustein verwendest."
+
 msgid "Select all"
 msgstr "Alles auswählen"
 
@@ -3990,11 +4019,17 @@ msgstr "Zeile auswählen oder abwählen"
 msgid "Select part of it, then click a style to rewrite that part."
 msgstr "Teil markieren, dann auf einen Stil klicken, um ihn umzuschreiben."
 
+msgid "Select plain text only, not part of a placeholder."
+msgstr "Markiere nur normalen Text, keinen Teil eines Platzhalters."
+
 msgid "Select several items"
 msgstr "Mehrere Textbausteine auswählen"
 
 msgid "Select the items to group first"
 msgstr "Wähle zuerst die Textbausteine zum Gruppieren aus"
+
+msgid "Select the part of the text that changes, such as a name."
+msgstr "Markiere den Teil des Textes, der sich ändert, etwa einen Namen."
 
 msgid "Selected symbol"
 msgstr "Ausgewähltes Symbol"
@@ -4204,6 +4239,9 @@ msgstr "Snipdeck (Tastenkürzel pausiert)"
 
 msgid "Snipdeck always keeps the default board"
 msgstr "Snipdeck behält das Standard-Board immer"
+
+msgid "Snipdeck asks for “{}” each time you use this item."
+msgstr "Snipdeck fragt bei jeder Verwendung dieses Textbausteins nach „{}“."
 
 msgid "Snipdeck cannot write to its data folder: {}"
 msgstr "Snipdeck kann nicht in den Datenordner schreiben: {}"

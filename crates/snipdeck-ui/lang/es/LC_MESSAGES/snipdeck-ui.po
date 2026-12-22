@@ -223,6 +223,9 @@ msgstr "Añadir fragmento"
 msgid "Add list"
 msgstr "Añadir lista"
 
+msgid "Add question"
+msgstr "Añadir pregunta"
+
 msgid "Add selected item to paste stack"
 msgstr "Añadir el fragmento seleccionado a la pila de pegado"
 
@@ -312,6 +315,11 @@ msgstr "También eliminar sus fragmentos"
 msgid "Also forget the encryption key"
 msgstr "Olvidar también la clave de cifrado"
 
+msgid "Also in {n} other place"
+msgid_plural "Also in {n} other places"
+msgstr[0] "También en {n} lugar más"
+msgstr[1] "También en {n} lugares más"
+
 msgid "Also keep what I copy?"
 msgstr "¿Guardar también lo que copio?"
 
@@ -381,6 +389,9 @@ msgstr "Otro programa ya usa {}."
 msgid "Another program is using your Snipdeck library, so Snipdeck can’t open it. Close any other Snipdeck and any program that has the folder open, then start Snipdeck again."
 msgstr "Otro programa está usando tu biblioteca de Snipdeck, así que Snipdeck no puede abrirla. Cierra cualquier otro Snipdeck y cualquier programa que tenga la carpeta abierta, y vuelve a iniciar Snipdeck."
 
+msgid "Another question has this name."
+msgstr "Otra pregunta tiene este nombre."
+
 msgid "Anywhere in Windows"
 msgstr "En cualquier parte de Windows"
 
@@ -407,6 +418,12 @@ msgstr "Las flechas cambian el tamaño del panel"
 
 msgid "As soon as it is typed"
 msgstr "En cuanto se escribe"
+
+msgid "Ask each time…"
+msgstr "Preguntar cada vez…"
+
+msgid "Ask for “{}” each time you use this item"
+msgstr "Preguntar por «{}» cada vez que uses este fragmento"
 
 msgid "Asks for a date, today if left empty"
 msgstr "Pide una fecha; hoy si se deja vacía"
@@ -1751,6 +1768,9 @@ msgstr "Ponle un nombre al tablero."
 msgid "Give the list a name."
 msgstr "Ponle un nombre a la lista."
 
+msgid "Give the question a name."
+msgstr "Ponle un nombre a la pregunta."
+
 msgid "Gives the Panel a taskbar button and an Alt+Tab entry while it is on screen. Pasting still goes to the app you were in before. Off keeps it out of both; the tray icon and the Panel shortcut still bring it back."
 msgstr "Da al Panel un botón en la barra de tareas y una entrada en Alt+Tab mientras está en pantalla. Pegar sigue yendo a la aplicación en la que estabas antes. Desactivado, queda fuera de ambos; el icono de la bandeja y el atajo del Panel siguen trayéndolo de vuelta."
 
@@ -2576,6 +2596,12 @@ msgstr "Nombre"
 
 msgid "Name for the new tag"
 msgstr "Nombre de la nueva etiqueta"
+
+msgid "Name of the question"
+msgstr "Nombre de la pregunta"
+
+msgid "Name of the question, such as Customer"
+msgstr "Nombre de la pregunta, como Cliente"
 
 msgid "Names can have at most {} characters"
 msgstr "Los nombres pueden tener como máximo {} caracteres"
@@ -3969,6 +3995,9 @@ msgstr "Ver los consejos"
 msgid "Select"
 msgstr "Seleccionar"
 
+msgid "Select a part of the text that changes, such as a name. Snipdeck asks for it when you use the item."
+msgstr "Selecciona una parte del texto que cambie, como un nombre. Snipdeck te la pide cuando usas el fragmento."
+
 msgid "Select all"
 msgstr "Seleccionar todo"
 
@@ -3990,11 +4019,17 @@ msgstr "Seleccionar o deseleccionar la fila"
 msgid "Select part of it, then click a style to rewrite that part."
 msgstr "Selecciona una parte y haz clic en un estilo para reescribirla."
 
+msgid "Select plain text only, not part of a placeholder."
+msgstr "Selecciona solo texto normal, no parte de un marcador de posición."
+
 msgid "Select several items"
 msgstr "Seleccionar varios fragmentos"
 
 msgid "Select the items to group first"
 msgstr "Selecciona primero los fragmentos que quieres agrupar"
+
+msgid "Select the part of the text that changes, such as a name."
+msgstr "Selecciona la parte del texto que cambia, como un nombre."
 
 msgid "Selected symbol"
 msgstr "Símbolo seleccionado"
@@ -4204,6 +4239,9 @@ msgstr "Snipdeck (atajos en pausa)"
 
 msgid "Snipdeck always keeps the default board"
 msgstr "Snipdeck siempre conserva el tablero predeterminado"
+
+msgid "Snipdeck asks for “{}” each time you use this item."
+msgstr "Snipdeck pregunta por «{}» cada vez que usas este fragmento."
 
 msgid "Snipdeck cannot write to its data folder: {}"
 msgstr "Snipdeck no puede escribir en su carpeta de datos: {}"

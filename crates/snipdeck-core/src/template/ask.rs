@@ -1,0 +1,397 @@
+//! Turns part of an item's text into a question asked at each use: "Hi Sarah" with "Sarah"
+//! selected becomes `Hi {field:Name|Sarah}`, so nobody has to know the placeholder syntax.
+
+use std::ops::Range;
+
+use unicode_segmentation::UnicodeSegmentation as _;
+
+use super::{escape, escape_arg, prompt_key, split_unescaped, unescape};
+
+/// The placeholders that ask something and so own a name.
+const ASKING: [&str; 6] = [
+    "field",
+    "multiline",
+    "number",
+    "choice",
+    "pickdate",
+    "optional",
+];
+
+/// The text after a part of it became a question.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Asked {
+    /// The template.
+    pub text: String,
+    /// Where the question written for the selection is, in bytes of `text`.
+    pub at: Range<usize>,
+}
+
+/// Why a part of the text cannot become a question.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AskError {
+    /// Nothing is selected, or only blank space.
+    Nothing,
+    /// The selection touches a `{placeholder}`, or one half of a doubled brace.
+    InPlaceholder,
+    /// The question has no name.
+    NoName,
+    /// Another question of the template has this name.
+    NameTaken,
+}
+
+/// The text cut into plain stretches and placeholder bodies.
+struct Cut<'a> {
+    plain: Vec<Range<usize>>,
+    bodies: Vec<&'a str>,
+}
+
+/// Cuts `text` as [`super::Template::parse`] does. Text that is not a template yet is plain from
+/// end to end; so is nothing after a brace that is never closed.
+fn cut(text: &str, is_template: bool) -> Cut<'_> {
+    if !is_template {
+        return Cut {
+            plain: core::iter::once(0..text.len()).collect(),
+            bodies: Vec::new(),
+        };
+    }
+    let bytes = text.as_bytes();
+    let (mut plain, mut bodies) = (Vec::new(), Vec::new());
+    let (mut from, mut i) = (0, 0);
+    while let Some(&b) = bytes.get(i) {
+        if !matches!(b, b'{' | b'}') {
+            i += 1;
+        } else if bytes.get(i + 1) == Some(&b) {
+            i += 2;
+        } else {
+            plain.push(from..i);
+            let open = i;
+            i += 1;
+            if b == b'{' {
+                while let Some(&c) = bytes.get(i) {
+                    match c {
+                        b'\\' if bytes.get(i + 1).is_some_and(|n| b"\\|{}*".contains(n)) => {
+                            i += 2;
+                        }
+                        b'}' => break,
+                        b'{' => return Cut { plain, bodies },
+                        _ => i += 1,
+                    }
+                }
+                if i >= bytes.len() {
+                    return Cut { plain, bodies };
+                }
+                bodies.push(&text[open + 1..i]);
+                i += 1;
+            }
+            from = i;
+        }
+    }
+    plain.push(from..bytes.len());
+    Cut { plain, bodies }
+}
+
+/// Whether `at` splits a `{{` or `}}` of the plain stretch that starts at `from`.
+fn splits_a_pair(text: &str, from: usize, at: usize) -> bool {
+    let bytes = text.as_bytes();
+    let mut i = from;
+    while i < at {
+        i += if matches!(bytes.get(i), Some(b'{' | b'}')) {
+            2
+        } else {
+            1
+        };
+    }
+    i != at
+}
+
+/// `selection` without the blank space at its ends, if it is plain text of `text`.
+fn target(
+    text: &str,
+    is_template: bool,
+    selection: Range<usize>,
+    cut: &Cut<'_>,
+) -> Result<Range<usize>, AskError> {
+    let picked = text.get(selection.clone()).ok_or(AskError::Nothing)?;
+    let trimmed = picked.trim();
+    if trimmed.is_empty() {
+        return Err(AskError::Nothing);
+    }
+    let start = selection.start + (picked.len() - picked.trim_start().len());
+    let sel = start..start + trimmed.len();
+    let home = cut
+        .plain
+        .iter()
+        .find(|p| p.start <= sel.start && sel.end <= p.end)
+        .ok_or(AskError::InPlaceholder)?;
+    if is_template
+        && (splits_a_pair(text, home.start, sel.start) || splits_a_pair(text, home.start, sel.end))
+    {
+        return Err(AskError::InPlaceholder);
+    }
+    Ok(sel)
+}
+
+/// `sel` and every other place of the plain text that holds the same whole words, in order. A
+/// selection that starts or ends inside a word stands alone: "an" must not find "Dan".
+fn places(text: &str, sel: &Range<usize>, cut: &Cut<'_>) -> Vec<Range<usize>> {
+    let edges: Vec<usize> = text
+        .split_word_bound_indices()
+        .map(|(i, _)| i)
+        .chain([text.len()])
+        .collect();
+    let whole = |r: &Range<usize>| {
+        edges.binary_search(&r.start).is_ok() && edges.binary_search(&r.end).is_ok()
+    };
+    if !whole(sel) {
+        return vec![sel.clone()];
+    }
+    let needle = &text[sel.clone()];
+    let mut out = Vec::new();
+    for p in &cut.plain {
+        // Around the selection, so an overlapping match never takes its place.
+        let stretches = if p.start <= sel.start && sel.end <= p.end {
+            [p.start..sel.start, sel.end..p.end]
+        } else {
+            [p.clone(), p.end..p.end]
+        };
+        for s in stretches {
+            out.extend(
+                text[s.clone()]
+                    .match_indices(needle)
+                    .map(|(i, m)| s.start + i..s.start + i + m.len())
+                    .filter(|r| whole(r)),
+            );
+        }
+    }
+    out.push(sel.clone());
+    out.sort_by_key(|r| r.start);
+    out
+}
+
+/// How many places of `text` hold the same words as `selection`, itself included.
+///
+/// # Errors
+///
+/// [`AskError::Nothing`] or [`AskError::InPlaceholder`]: `selection` cannot become a question.
+pub fn ask_places(
+    text: &str,
+    is_template: bool,
+    selection: Range<usize>,
+) -> Result<usize, AskError> {
+    let cut = cut(text, is_template);
+    let sel = target(text, is_template, selection, &cut)?;
+    Ok(places(text, &sel, &cut).len())
+}
+
+/// Makes `selection` of `text` a question called `name` whose first answer is the selected text.
+/// With `everywhere` the other places that hold the same words take the answer too. Text that is
+/// not a template yet has its own braces doubled, so it still reads the same.
+///
+/// # Errors
+///
+/// See [`AskError`].
+pub fn ask_for(
+    text: &str,
+    is_template: bool,
+    selection: Range<usize>,
+    name: &str,
+    everywhere: bool,
+) -> Result<Asked, AskError> {
+    let cut = cut(text, is_template);
+    let sel = target(text, is_template, selection, &cut)?;
+    let name = name.trim();
+    if name.is_empty() {
+        return Err(AskError::NoName);
+    }
+    let taken = cut.bodies.iter().any(|body| {
+        body.split_once(':').is_some_and(|(key, arg)| {
+            ASKING.contains(&key.trim())
+                && split_unescaped(arg)
+                    .first()
+                    .is_some_and(|n| prompt_key(&unescape(n.trim())) == prompt_key(name))
+        })
+    });
+    if taken {
+        return Err(AskError::NameTaken);
+    }
+    let picked = &text[sel.clone()];
+    let answer = if is_template {
+        picked.replace("{{", "{").replace("}}", "}")
+    } else {
+        picked.to_owned()
+    };
+    let keyword = if answer.contains('\n') {
+        "multiline"
+    } else {
+        "field"
+    };
+    let name = escape_arg(name);
+    let first = format!("{{{keyword}:{name}|{}}}", escape_arg(&answer));
+    let later = format!("{{{keyword}:{name}}}");
+    let keep = |s: &str| if is_template { s.to_owned() } else { escape(s) };
+
+    let hits = if everywhere {
+        places(text, &sel, &cut)
+    } else {
+        vec![sel.clone()]
+    };
+    let mut out = String::with_capacity(text.len() + first.len());
+    let (mut done, mut at) = (0, 0..0);
+    for (n, hit) in hits.iter().enumerate() {
+        out.push_str(&keep(&text[done..hit.start]));
+        let start = out.len();
+        out.push_str(if n == 0 { &first } else { &later });
+        if *hit == sel {
+            at = start..out.len();
+        }
+        done = hit.end;
+    }
+    out.push_str(&keep(&text[done..]));
+    Ok(Asked { text: out, at })
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::BTreeMap;
+
+    use proptest::prelude::*;
+
+    use super::*;
+    use crate::Timestamp;
+    use crate::template::{RenderContext, Template};
+
+    fn sel(text: &str, part: &str) -> Range<usize> {
+        let at = text.find(part).unwrap();
+        at..at + part.len()
+    }
+
+    fn ask(text: &str, template: bool, part: &str, name: &str) -> Result<String, AskError> {
+        ask_for(text, template, sel(text, part), name, true).map(|a| a.text)
+    }
+
+    #[test]
+    fn the_selected_words_become_a_question_with_them_as_the_first_answer() {
+        assert_eq!(
+            ask("Hi Sarah, thanks.", false, "Sarah", "Name").unwrap(),
+            "Hi {field:Name|Sarah}, thanks."
+        );
+    }
+
+    #[test]
+    fn every_whole_word_match_takes_the_answer_and_a_part_of_a_word_does_not() {
+        let text = "Ann wrote to Anna. Ann, bye.";
+        assert_eq!(ask_places(text, false, 0..3), Ok(2));
+        assert_eq!(
+            ask(text, false, "Ann", "Who").unwrap(),
+            "{field:Who|Ann} wrote to Anna. {field:Who}, bye."
+        );
+        // Chosen inside a word: only that place.
+        assert_eq!(ask_places("an Dan an", false, 4..6), Ok(1));
+    }
+
+    #[test]
+    fn only_the_selected_place_changes_when_asked_so_and_it_is_the_one_reported() {
+        let text = "Ann and Ann";
+        let one = ask_for(text, false, 8..11, "Who", false).unwrap();
+        assert_eq!(one.text, "Ann and {field:Who|Ann}");
+        let all = ask_for(text, false, 8..11, "Who", true).unwrap();
+        assert_eq!(all.text, "{field:Who|Ann} and {field:Who}");
+        assert_eq!(&all.text[all.at], "{field:Who}");
+    }
+
+    #[test]
+    fn blank_space_at_the_ends_of_the_selection_stays_in_the_text() {
+        let text = "Hi Sarah and";
+        assert_eq!(
+            ask_for(text, false, 2..9, "Name", true).unwrap().text,
+            "Hi {field:Name|Sarah} and"
+        );
+        assert_eq!(
+            ask_for(text, false, 2..3, "Name", true),
+            Err(AskError::Nothing)
+        );
+        assert_eq!(
+            ask_for(text, false, 3..3, "Name", true),
+            Err(AskError::Nothing)
+        );
+    }
+
+    #[test]
+    fn several_lines_ask_for_several_lines() {
+        assert_eq!(
+            ask("To:\nA St\nB Town\nEnd", false, "A St\nB Town", "Address").unwrap(),
+            "To:\n{multiline:Address|A St\nB Town}\nEnd"
+        );
+    }
+
+    #[test]
+    fn a_template_keeps_its_placeholders_and_only_its_plain_text_can_be_asked_for() {
+        let text = "Hi {field:Name|Sarah}, Sarah on {date} {{x}}";
+        let plain = text.rfind("Sarah").unwrap();
+        assert_eq!(
+            ask_for(text, true, plain..plain + 5, "Other", true)
+                .unwrap()
+                .text,
+            "Hi {field:Name|Sarah}, {field:Other|Sarah} on {date} {{x}}"
+        );
+        assert_eq!(ask(text, true, "Name", "Q"), Err(AskError::InPlaceholder));
+        assert_eq!(
+            ask(text, true, "on {date}", "Q"),
+            Err(AskError::InPlaceholder)
+        );
+        // Half of a doubled brace is no text of its own.
+        assert_eq!(
+            ask(text, true, "{x", "Q").unwrap_err(),
+            AskError::InPlaceholder
+        );
+        assert_eq!(
+            ask(text, true, "{{x}}", "Q").unwrap(),
+            "Hi {field:Name|Sarah}, Sarah on {date} {field:Q|\\{x\\}}"
+        );
+        // After a brace that is never closed nothing is known to be plain.
+        assert_eq!(
+            ask("a {date b", true, "b", "Q"),
+            Err(AskError::InPlaceholder)
+        );
+    }
+
+    #[test]
+    fn a_name_is_needed_and_must_be_new() {
+        let text = "Hi {field: Name |x}, Bob";
+        assert_eq!(ask(text, true, "Bob", "NAME"), Err(AskError::NameTaken));
+        assert_eq!(ask(text, true, "Bob", "  "), Err(AskError::NoName));
+        // `{value:Name}` and `{snippet:Name}` own no name.
+        assert!(ask("{snippet:Sig} Bob", true, "Bob", "Sig").is_ok());
+    }
+
+    #[test]
+    fn japanese_finds_the_same_word_with_no_spaces_round_it() {
+        let text = "田中様、田中です";
+        assert_eq!(ask_places(text, false, 0.."田中".len()), Ok(2));
+    }
+
+    proptest! {
+        /// Whatever is selected, the template parses and, with its first answer, pastes exactly
+        /// the text it was made from.
+        #[test]
+        fn the_new_template_pastes_the_same_text(
+            text in "[a-c{}|\\\\* \n\u{e9}\u{7530}]{0,24}",
+            a in any::<prop::sample::Index>(),
+            b in any::<prop::sample::Index>(),
+            name in "[a-c{}|*\\\\:]{1,6}",
+            everywhere in any::<bool>(),
+        ) {
+            let ends: Vec<usize> = text.char_indices().map(|(i, _)| i).chain([text.len()]).collect();
+            let (a, b) = (ends[a.index(ends.len())], ends[b.index(ends.len())]);
+            let Ok(asked) = ask_for(&text, false, a.min(b)..a.max(b), &name, everywhere) else {
+                return Ok(());
+            };
+            let t = Template::parse(&asked.text).unwrap();
+            prop_assert_eq!(t.prompts().len(), 1);
+            let answers = BTreeMap::new();
+            let out = t.render(&RenderContext::new(Timestamp::UNIX_EPOCH, &answers));
+            prop_assert_eq!(out.text, text);
+            prop_assert_eq!(asked.text[asked.at].chars().next(), Some('{'));
+        }
+    }
+}

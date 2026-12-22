@@ -223,6 +223,9 @@ msgstr "スニペットを追加"
 msgid "Add list"
 msgstr "リストを追加"
 
+msgid "Add question"
+msgstr "質問を追加"
+
 msgid "Add selected item to paste stack"
 msgstr "選択したスニペットを貼り付けスタックに追加"
 
@@ -311,6 +314,10 @@ msgstr "スニペットも削除"
 msgid "Also forget the encryption key"
 msgstr "暗号化キーも削除する"
 
+msgid "Also in {n} other place"
+msgid_plural "Also in {n} other places"
+msgstr[0] "ほかの {n} か所にも適用"
+
 msgid "Also keep what I copy?"
 msgstr "コピーした内容も保存しますか？"
 
@@ -380,6 +387,9 @@ msgstr "別のプログラムが {} を既に使用しています。"
 msgid "Another program is using your Snipdeck library, so Snipdeck can’t open it. Close any other Snipdeck and any program that has the folder open, then start Snipdeck again."
 msgstr "別のプログラムが Snipdeck のライブラリを使用しているため、Snipdeck で開けません。ほかの Snipdeck とフォルダーを開いているプログラムをすべて閉じてから、Snipdeck をもう一度起動してください。"
 
+msgid "Another question has this name."
+msgstr "別の質問がこの名前を使っています。"
+
 msgid "Anywhere in Windows"
 msgstr "Windows のどこでも"
 
@@ -406,6 +416,12 @@ msgstr "矢印キーでパネルの大きさを変えます"
 
 msgid "As soon as it is typed"
 msgstr "入力するとすぐ"
+
+msgid "Ask each time…"
+msgstr "毎回尋ねる…"
+
+msgid "Ask for “{}” each time you use this item"
+msgstr "このスニペットを使うたびに「{}」を尋ねる"
 
 msgid "Asks for a date, today if left empty"
 msgstr "日付を尋ねます。空のままなら今日の日付です"
@@ -1746,6 +1762,9 @@ msgstr "ボードに名前を付けてください。"
 msgid "Give the list a name."
 msgstr "リストに名前を付けてください。"
 
+msgid "Give the question a name."
+msgstr "質問に名前を付けてください。"
+
 msgid "Gives the Panel a taskbar button and an Alt+Tab entry while it is on screen. Pasting still goes to the app you were in before. Off keeps it out of both; the tray icon and the Panel shortcut still bring it back."
 msgstr "パネルが表示されている間、タスクバーのボタンと Alt+Tab の項目を表示します。貼り付けは、直前に使っていたアプリに入ります。オフにすると両方に表示されません。トレイアイコンとパネルのショートカットからは引き続き表示できます。"
 
@@ -2560,6 +2579,12 @@ msgstr "名前"
 
 msgid "Name for the new tag"
 msgstr "新しいタグの名前"
+
+msgid "Name of the question"
+msgstr "質問の名前"
+
+msgid "Name of the question, such as Customer"
+msgstr "質問の名前（例：顧客）"
 
 msgid "Names can have at most {} characters"
 msgstr "名前は最大 {} 文字までです"
@@ -3941,6 +3966,9 @@ msgstr "ヒントを見る"
 msgid "Select"
 msgstr "選択"
 
+msgid "Select a part of the text that changes, such as a name. Snipdeck asks for it when you use the item."
+msgstr "名前など、変わる部分を選択してください。スニペットを使うときに Snipdeck が尋ねます。"
+
 msgid "Select all"
 msgstr "すべて選択"
 
@@ -3962,11 +3990,17 @@ msgstr "行の選択を切り替える"
 msgid "Select part of it, then click a style to rewrite that part."
 msgstr "一部を選択して、スタイルをクリックすると書き換えます。"
 
+msgid "Select plain text only, not part of a placeholder."
+msgstr "プレースホルダーの一部ではなく、通常のテキストだけを選択してください。"
+
 msgid "Select several items"
 msgstr "複数のスニペットを選択"
 
 msgid "Select the items to group first"
 msgstr "先にグループ化するスニペットを選択してください"
+
+msgid "Select the part of the text that changes, such as a name."
+msgstr "名前など、テキストの変わる部分を選択してください。"
 
 msgid "Selected symbol"
 msgstr "選択中の記号"
@@ -4175,6 +4209,9 @@ msgstr "Snipdeck（ショートカットは一時停止中）"
 
 msgid "Snipdeck always keeps the default board"
 msgstr "デフォルトのボードは常に残ります"
+
+msgid "Snipdeck asks for “{}” each time you use this item."
+msgstr "このスニペットを使うたびに、Snipdeck が「{}」を尋ねます。"
 
 msgid "Snipdeck cannot write to its data folder: {}"
 msgstr "Snipdeck はデータフォルダーに書き込めません：{}"

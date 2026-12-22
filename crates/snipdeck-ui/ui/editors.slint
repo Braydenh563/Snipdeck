@@ -26,6 +26,7 @@ import { Button, ButtonVariant, ButtonSize } from "components/button.slint";
 import { IconButton, IconButtonSize } from "components/icon-button.slint";
 import { TextField, FieldError } from "components/text_field.slint";
 import { FindBar } from "components/find-bar.slint";
+import { AskBar } from "components/ask-bar.slint";
 import { Toggle, Radio } from "components/choice.slint";
 import { Tag } from "components/tag.slint";
 import { Swatch } from "components/swatch.slint";
@@ -869,6 +870,48 @@ export component ItemEditor inherits Window {
     in-out property <bool> whole-word: false;
     in-out property <bool> use-regex: false;
     in-out property <int> find-focus-request: 0;
+    // Ask each time: the selected words become a question of a template (`AskBar`). The host answers for the shown text
+    // and the selection `from` to `to`: the words on one line; how many places hold them (-1: part of a placeholder);
+    // and, on `ask-requested`, changes `content` (0), or says why not (1 no name, 2 the name is taken, 3 nothing to ask).
+    in-out property <bool> ask-open: false;
+    in-out property <string> ask-name;
+    in-out property <bool> ask-everywhere: true;
+    in-out property <int> ask-focus-request: 0;
+    pure callback ask-word(text: string, template: bool, from: int, to: int) -> string;
+    pure callback ask-places(text: string, template: bool, from: int, to: int) -> int;
+    callback ask-requested(template: bool, from: int, to: int, name: string, everywhere: bool) -> int;
+    property <int> ask-problem: 0;
+    // The name of the question the last change made (its notice and Undo show until the next edit), and the kind before it.
+    property <string> asked-name;
+    property <int> asked-from-kind: -1;
+    // Not for a link (it opens), nor for a text of several parts.
+    property <bool> can-ask: root.text-kind && root.kind-index != 2 && !root.content-large;
+    property <int> sel-from: min(content-field.anchor, content-field.caret);
+    property <int> sel-to: max(content-field.anchor, content-field.caret);
+    public function open-ask() {
+        root.ask-problem = 0;
+        root.ask-name = "";
+        root.ask-everywhere = true;
+        root.ask-open = true;
+        root.ask-focus-request += 1;
+    }
+    function ask() {
+        root.ask-problem = root.ask-requested(root.kind-index == 3, root.sel-from, root.sel-to, root.ask-name, root.ask-everywhere);
+        if (root.ask-problem == 0) {
+            root.ask-open = false;
+            root.tool-ran(true);
+            root.asked-name = root.ask-name;
+            root.asked-from-kind = root.kind-index;
+            root.kind-index = 3;
+        }
+    }
+    function undo-tool() {
+        root.undo-requested();
+        root.has-backup = false;
+        if (root.asked-from-kind >= 0 && root.kind-index == 3) { root.kind-index = root.asked-from-kind; }
+        root.asked-from-kind = -1;
+        root.touch();
+    }
     // Line numbers, and the font toggle: a Code item starts monospace and the toggle turns that off.
     in-out property <bool> line-numbers: false;
     in-out property <bool> mono-flip: false;
@@ -907,10 +950,13 @@ export component ItemEditor inherits Window {
         root.line-numbers = false;
         root.mono-flip = false;
         root.has-backup = false;
+        root.ask-open = false;
+        root.asked-from-kind = -1;
     }
     // After a tool: count the form as edited, unless nothing changed.
     function tool-ran(changed: bool) {
         root.has-backup = changed;
+        root.asked-from-kind = -1;
         if (changed) {
             root.content-changed = true;
             root.touch();
@@ -1323,6 +1369,40 @@ export component ItemEditor inherits Window {
                         text-col := VerticalLayout {
                             width: parent.width;
                             spacing: Space.s2;
+                        if root.can-ask && root.ask-open: AskBar {
+                            width: parent.width;
+                            property <int> found: root.ask-places(root.content, root.kind-index == 3, root.sel-from, root.sel-to);
+                            word: root.ask-word(root.content, root.kind-index == 3, root.sel-from, root.sel-to);
+                            in-placeholder: self.found < 0;
+                            places: self.found;
+                            name <=> root.ask-name;
+                            everywhere <=> root.ask-everywhere;
+                            error: root.ask-problem == 1 ? @tr("Give the question a name.")
+                                : root.ask-problem == 2 ? @tr("Another question has this name.") : "";
+                            focus-request: root.ask-focus-request;
+                            ask() => { root.ask(); }
+                            name-edited() => { root.ask-problem = 0; }
+                            close() => {
+                                root.ask-open = false;
+                                content-field.focus();
+                            }
+                            control-focused(y, h) => { root.reveal-field(y, h); }
+                        }
+                        if root.asked-from-kind >= 0 && root.has-backup && root.kind-index == 3: HorizontalLayout {
+                            spacing: Space.s2;
+                            Notice {
+                                horizontal-stretch: 1;
+                                text: @tr("Snipdeck asks for “{}” each time you use this item.", root.asked-name);
+                            }
+                            Rectangle {
+                                width: undo-ask.preferred-width;
+                                undo-ask := Button {
+                                    y: (parent.height - self.height) / 2;
+                                    text: @tr("Undo");
+                                    clicked => { root.undo-tool(); }
+                                }
+                            }
+                        }
                         if root.text-kind && root.kind-index != 2 && root.find-open: FindBar {
                             width: parent.width;
                             find-text <=> root.find-text;
@@ -1526,9 +1606,7 @@ export component ItemEditor inherits Window {
                                             text: @tr("Undo last change");
                                             enabled: root.has-backup;
                                             clicked => {
-                                                root.undo-requested();
-                                                root.has-backup = false;
-                                                root.touch();
+                                                root.undo-tool();
                                             }
                                             changed has-focus => {
                                                 if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
@@ -1538,6 +1616,20 @@ export component ItemEditor inherits Window {
                                 }
                             }
                         }
+                        }
+                        // On the label's line, so it takes no room of its own.
+                        if root.can-ask && !root.ask-open: Button {
+                            x: parent.width - self.width;
+                            y: text-col.y + content-form.y + (Type.line-sm - self.height) / 2;
+                            width: self.preferred-width;
+                            text: @tr("Ask each time…");
+                            variant: ButtonVariant.ghost;
+                            size: ButtonSize.sm;
+                            tooltip: @tr("Select a part of the text that changes, such as a name. Snipdeck asks for it when you use the item.");
+                            clicked => { root.open-ask(); }
+                            changed has-focus => {
+                                if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                            }
                         }
                         attachment := VerticalLayout {
                             width: parent.width;

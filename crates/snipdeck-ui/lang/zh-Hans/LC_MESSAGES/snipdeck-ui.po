@@ -223,6 +223,9 @@ msgstr "添加片段"
 msgid "Add list"
 msgstr "添加列表"
 
+msgid "Add question"
+msgstr "添加问题"
+
 msgid "Add selected item to paste stack"
 msgstr "将所选片段添加到粘贴堆栈"
 
@@ -311,6 +314,10 @@ msgstr "同时删除其片段"
 msgid "Also forget the encryption key"
 msgstr "同时忘记加密密钥"
 
+msgid "Also in {n} other place"
+msgid_plural "Also in {n} other places"
+msgstr[0] "同时用于其他 {n} 处"
+
 msgid "Also keep what I copy?"
 msgstr "同时保留我复制的内容？"
 
@@ -380,6 +387,9 @@ msgstr "其他程序已在使用 {}。"
 msgid "Another program is using your Snipdeck library, so Snipdeck can’t open it. Close any other Snipdeck and any program that has the folder open, then start Snipdeck again."
 msgstr "另一个程序正在使用你的 Snipdeck 资料库，所以 Snipdeck 无法打开它。请关闭其他所有 Snipdeck 和打开了该文件夹的程序，然后重新启动 Snipdeck。"
 
+msgid "Another question has this name."
+msgstr "另一个问题已使用此名称。"
+
 msgid "Anywhere in Windows"
 msgstr "Windows 中的任何位置"
 
@@ -406,6 +416,12 @@ msgstr "方向键调整面板大小"
 
 msgid "As soon as it is typed"
 msgstr "输入后立即触发"
+
+msgid "Ask each time…"
+msgstr "每次询问…"
+
+msgid "Ask for “{}” each time you use this item"
+msgstr "每次使用此片段时询问“{}”"
 
 msgid "Asks for a date, today if left empty"
 msgstr "询问日期，留空则为今天"
@@ -1746,6 +1762,9 @@ msgstr "请为看板命名。"
 msgid "Give the list a name."
 msgstr "请为列表命名。"
 
+msgid "Give the question a name."
+msgstr "请为问题命名。"
+
 msgid "Gives the Panel a taskbar button and an Alt+Tab entry while it is on screen. Pasting still goes to the app you were in before. Off keeps it out of both; the tray icon and the Panel shortcut still bring it back."
 msgstr "面板在屏幕上时，为它显示任务栏按钮和 Alt+Tab 条目。粘贴仍会进入你之前所在的应用。关闭后两处都不显示；仍可通过托盘图标和面板快捷键调出。"
 
@@ -2560,6 +2579,12 @@ msgstr "名称"
 
 msgid "Name for the new tag"
 msgstr "新标签的名称"
+
+msgid "Name of the question"
+msgstr "问题名称"
+
+msgid "Name of the question, such as Customer"
+msgstr "问题名称，例如客户"
 
 msgid "Names can have at most {} characters"
 msgstr "名称最多 {} 个字符"
@@ -3941,6 +3966,9 @@ msgstr "查看提示"
 msgid "Select"
 msgstr "选择"
 
+msgid "Select a part of the text that changes, such as a name. Snipdeck asks for it when you use the item."
+msgstr "选择文本中会变化的部分，例如姓名。使用该片段时，Snipdeck 会询问。"
+
 msgid "Select all"
 msgstr "全选"
 
@@ -3962,11 +3990,17 @@ msgstr "选中或取消选中该行"
 msgid "Select part of it, then click a style to rewrite that part."
 msgstr "选中一部分，再点击样式即可改写。"
 
+msgid "Select plain text only, not part of a placeholder."
+msgstr "请只选择普通文本，不要选择占位符的一部分。"
+
 msgid "Select several items"
 msgstr "选择多个片段"
 
 msgid "Select the items to group first"
 msgstr "请先选择要分组的片段"
+
+msgid "Select the part of the text that changes, such as a name."
+msgstr "选择文本中会变化的部分，例如姓名。"
 
 msgid "Selected symbol"
 msgstr "所选符号"
@@ -4175,6 +4209,9 @@ msgstr "Snipdeck（快捷键已暂停）"
 
 msgid "Snipdeck always keeps the default board"
 msgstr "Snipdeck 始终保留默认看板"
+
+msgid "Snipdeck asks for “{}” each time you use this item."
+msgstr "每次使用此片段时，Snipdeck 都会询问“{}”。"
 
 msgid "Snipdeck cannot write to its data folder: {}"
 msgstr "Snipdeck 无法写入其数据文件夹：{}"

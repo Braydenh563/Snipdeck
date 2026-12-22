@@ -1,0 +1,97 @@
+// "Ask each time" in the item editor: the selected words become a question of a template, so nobody has to type
+// `{field:Name|Sarah}`. The bar follows the selection while it is open. It changes nothing by itself: the host form
+// answers `ask`.
+import { Theme, Type, Space, Fonts } from "../theme.slint";
+import { Icons } from "../icons.slint";
+import { Button, ButtonVariant } from "button.slint";
+import { IconButton, IconButtonSize } from "icon-button.slint";
+import { Checkbox } from "choice.slint";
+import { TextField } from "text_field.slint";
+
+export component AskBar inherits VerticalLayout {
+    // The selected words on one line; empty: nothing that can be asked for is selected.
+    in property <string> word;
+    // The selection touches a `{placeholder}`.
+    in property <bool> in-placeholder: false;
+    // How many places hold these words, the selected one included.
+    in property <int> places: 0;
+    in-out property <string> name;
+    in-out property <bool> everywhere;
+    // Why the last try failed (no name, or a name another question has).
+    in property <string> error;
+    // Bump to take the keyboard to the name field.
+    in property <int> focus-request;
+    callback ask();
+    callback name-edited();
+    callback close();
+    // A control of the bar took the focus: the host may scroll it into view.
+    callback control-focused(y: length, h: length);
+    spacing: Space.s2;
+
+    HorizontalLayout {
+        spacing: Space.s2;
+        Text {
+            horizontal-stretch: 1;
+            min-width: 0px;
+            text: root.in-placeholder ? @tr("Select plain text only, not part of a placeholder.")
+                : root.word == "" ? @tr("Select the part of the text that changes, such as a name.")
+                : @tr("Ask for “{}” each time you use this item", root.word);
+            color: Theme.text-primary;
+            font-family: Fonts.sans;
+            font-size: Type.sm;
+            wrap: word-wrap;
+            vertical-alignment: center;
+            accessible-role: AccessibleRole.text;
+            accessible-live-region: polite;
+        }
+        Rectangle {
+            width: Space.hit-min;
+            IconButton {
+                icon: Icons.x;
+                tooltip: @tr("Cancel");
+                size: IconButtonSize.sm;
+                y: 0px;
+                clicked => { root.close(); }
+            }
+        }
+    }
+    HorizontalLayout {
+        spacing: Space.s2;
+        name-field := TextField {
+            horizontal-stretch: 1;
+            label: @tr("Name of the question");
+            placeholder: @tr("Name of the question, such as Customer");
+            error: root.error;
+            text <=> root.name;
+            focus-request: root.focus-request;
+            edited(t) => { root.name-edited(); }
+            accepted(t) => { root.ask(); }
+            key-intercept(event) => {
+                if (event.text == Key.Escape) {
+                    root.close();
+                    return true;
+                }
+                return false;
+            }
+            changed has-focus => {
+                if (self.has-focus) { root.control-focused(self.absolute-position.y, self.height); }
+            }
+        }
+        VerticalLayout {
+            alignment: start;
+            Button {
+                text: @tr("Add question");
+                variant: ButtonVariant.primary;
+                enabled: root.word != "";
+                clicked => { root.ask(); }
+                changed has-focus => {
+                    if (self.has-focus) { root.control-focused(self.absolute-position.y, self.height); }
+                }
+            }
+        }
+    }
+    if root.places > 1: Checkbox {
+        text: @tr("Also in {n} other place" | "Also in {n} other places" % (root.places - 1));
+        checked <=> root.everywhere;
+    }
+}

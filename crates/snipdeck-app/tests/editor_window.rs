@@ -631,6 +631,86 @@ fn a_placeholder_chip_inserts_at_the_caret_not_at_the_end() {
     });
 }
 
+/// Types `text` into the Content field of a new Text item and leaves the caret at its end.
+fn new_text(r: &Rig, text: &str) -> ItemEditor {
+    menu(r, "New item");
+    let ed = r.ed();
+    click(
+        ed.window(),
+        &find(&ed, "Content", AccessibleRole::TextInput),
+    );
+    type_text(ed.window(), text);
+    ed
+}
+
+#[test]
+fn selected_words_become_a_question_and_the_item_a_template() {
+    on_ui_thread(|| {
+        let r = rig();
+        let before = r.item_count();
+        let ed = new_text(&r, "Hi Sarah, bye Sarah");
+        // Select the last word from the keyboard.
+        for _ in 0..5 {
+            chord(ed.window(), &[Key::Shift], &key(Key::LeftArrow));
+        }
+        click(
+            ed.window(),
+            &find(&ed, "Ask each time…", AccessibleRole::Button),
+        );
+        // The name field has the keyboard; without a name nothing changes.
+        press(ed.window(), &key(Key::Return));
+        assert_eq!(ed.get_content(), "Hi Sarah, bye Sarah");
+        assert!(ed.get_ask_open(), "the bar stays to say what is missing");
+        type_text(ed.window(), "Customer");
+        press(ed.window(), &key(Key::Return));
+        settle();
+        assert_eq!(
+            ed.get_content(),
+            "Hi {field:Customer|Sarah}, bye {field:Customer}"
+        );
+        assert_eq!(ed.get_kind_index(), 3, "a template now");
+        assert!(!ed.get_ask_open());
+        assert!(ed.get_dirty());
+        // One press of Undo brings back the words and the kind.
+        click(ed.window(), &find(&ed, "Undo", AccessibleRole::Button));
+        assert_eq!(ed.get_content(), "Hi Sarah, bye Sarah");
+        assert_eq!(ed.get_kind_index(), 0);
+        assert!(missing(&ed, "Undo", AccessibleRole::Button));
+        save(&ed);
+        assert_eq!(r.item_count(), before + 1);
+    });
+}
+
+#[test]
+fn the_ask_bar_follows_the_selection_and_escape_closes_only_the_bar() {
+    on_ui_thread(|| {
+        let r = rig();
+        let ed = new_text(&r, "Order 1234");
+        click(
+            ed.window(),
+            &find(&ed, "Ask each time…", AccessibleRole::Button),
+        );
+        let add = |ed: &ItemEditor| find(ed, "Add question", AccessibleRole::Button);
+        assert_eq!(
+            add(&ed).accessible_enabled(),
+            Some(false),
+            "nothing is selected"
+        );
+        ed.invoke_place_selection(6, 10);
+        settle();
+        assert_eq!(add(&ed).accessible_enabled(), Some(true));
+        click(
+            ed.window(),
+            &find(&ed, "Name of the question", AccessibleRole::TextInput),
+        );
+        press(ed.window(), &key(Key::Escape));
+        settle();
+        assert!(!ed.get_ask_open());
+        assert!(r.editor_shown(), "Esc closed the bar, not the editor");
+        assert_eq!(ed.get_content(), "Order 1234");
+    });
+}
+
 #[test]
 fn ctrl_enter_saves_a_template_after_picking_the_kind_and_clicking_the_uuid_chip() {
     on_ui_thread(|| {
