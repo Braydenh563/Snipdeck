@@ -84,6 +84,7 @@
 - Tried to disprove: the undo-and-lock branch has the same lines; the store has no path that lets a member skip a level; nothing in the plan or the round-6 list names it. The library is unchanged after the failure (one transaction).
 - Smallest fix: give a nested group its whole run (its own items and those nested in it), in place of `old.items`.
 - Failing test: `a-proofs/flows-group-three-levels-move.patch`.
+- Same mistake elsewhere: looked for it in round two and found none. This move is the only caller that makes a nested group again with `create_group` and its direct members alone. Undo of an ungroup and Redo of a group go through `restore_group` or work outermost first; an import makes each parent whole; Restore from the Trash and a list moved to another board never touch the groups. There is no copy of a list, a group or a board. Three levels were run through ungroup, delete, duplicate, nesting in and out, a member's Restore, a list's Restore, a board move, and Undo and Redo of these: all hold.
 
 ### F7-3 The Panel's command palette offers "Group", which groups the Main window's rows
 
@@ -109,6 +110,69 @@
 - Smallest fix: use `targets` for Pin and Stack; switch Sensitive off with several rows marked, as Edit is in Main.
 - Failing test: `a-proofs/flows-panel-menu-pin-marked.patch` (Pin only).
 
+### F7-5 A sum with decimals can be a cent too low
+
+- Severity: medium. Effort: S. Proof: run. It fails with `assertion left == right failed: rounded to the cent`, left `["5 % of 2.50: 0.12, not 0.13", "10 % of 1.05: 0.10, not 0.11", "19 % of 1.50: 0.28, not 0.29"]`, right `[]` (`template/tests.rs:1475`).
+- Where: `crates/snipdeck-core/src/template/calc.rs`, `format_number` (`write!(text, "{value:.places$}")`).
+- User steps: a template with `{number:Price}` and `{calc:Price*10/100|2}`. Type 1.05.
+- What happens: 0.10 is pasted. A half goes to the even digit, and sums that are not exact in binary (0.285 is held as 0.28499…) go down. Counted outside the app with the same arithmetic, over all prices from 0.01 to 100.00: 500 of 10,000 are a cent off at 10 %, 250 at 5 %, 50 at 19 %, none at 20 %. Whole numbers do it too: 2.5 with `|0` gives 2.
+- What should happen: 0.11, as a spreadsheet and an invoice have it.
+- Why no test catches it: the tests of `format_number` and of sums use values that are not halves.
+- Tried to disprove: SPEC 5.4a and the user guide promise "with 2 decimals" and name no other rounding; no decision or earlier review speaks of it; the open branches do not touch the file.
+- Smallest fix: before writing, round half away from zero on the value's 15 significant digits.
+- Failing test: `a-proofs/flows-sum-rounding.patch`.
+
+### F7-6 A placeholder chip pressed after typing a blank's name goes inside that blank
+
+- Severity: medium. Effort: S. Proof: run. It fails with `assertion left == right failed`, left `"{field:Customer{number:Name}}"`, right `"{field:Customer}{number:Name}"` (`item_editor.rs:1701`). That the caret stands there after typing is read.
+- Where: `src/item_editor.rs:384-387` (`choose_placeholder`, the branch with no words selected).
+- User steps: in a template select a word and press the Field chip. The name of the blank is now selected; type "Customer" over it. Press another chip.
+- What happens: the caret is still before the closing brace, so the second placeholder lands inside the first. The template no longer parses.
+- What should happen: it goes in after the first, as it does when the name is still selected. The function's own words say "no token goes inside another one".
+- The editor's Undo takes it back, so nothing is lost.
+- Why no test catches it: `a_placeholder_never_goes_inside_another_one` tries only selections.
+- Tried to disprove: the window passes its anchor and caret on unchanged (`editor_binding.rs:877-903`); no earlier review names it. May be covered by an unseen branch (editor-edges).
+- Also there: the Optional chip pressed inside an optional section puts a section in a section when nothing is selected, or when a selection starts in the opening tag and ends in the section. The guard against it counts only what stands before the selection, and runs only when words are selected.
+- Smallest fix: use `past_placeholder` for the caret in that branch, and test for an open section at the place where the token goes in.
+- Failing test: `a-proofs/flows-chip-inside-chip.patch`.
+
+### F7-7 An open form shows a Sensitive template's text once the template is deleted
+
+- Severity: low. Effort: S. Proof: run. It fails with `shown: Some("secret ‹Name›")` (`learned_template.rs:291`).
+- Where: `src/controller.rs:849` (`fill_view`: `is_ok_and(|i| i.sensitive)`).
+- User steps: use a Sensitive template, so its form opens with the preview masked. Leave it open and delete the template in Main.
+- What happens: the form stays, and its preview now shows the text unmasked. `store.item` finds no live item, and that counts as not Sensitive.
+- What should happen: it stays masked. The comment above the line says "an unreadable item masks too".
+- Low, because it takes two windows and a delete by the same person. It matters on a shared screen.
+- Why no test catches it: the masking tests keep the item.
+- Tried to disprove: nothing closes the form on a delete; locking closes it correctly (`close_sensitive_fill` treats an unreadable item as Sensitive); no open branch changes the line.
+- Smallest fix: `map_or(true, |i| i.sensitive)`, or close the form.
+- Failing test: `a-proofs/flows-deleted-sensitive-form.patch`.
+
+### F7-8 After "Reset" of the shortcuts, one that Windows refused is shown as ready
+
+- Severity: low. Effort: S. Proof: run. It fails with `Ctrl+Shift+Space belongs to another program, the row says Ready` (`settings_window.rs:4277`).
+- Where: `src/settings_binding.rs:1931-1942` (`apply_section_to_host`). It clears the problems that are gone, but never tells the controller the new ones, as `settled_hotkeys` does.
+- User steps: another program owns the Picker's default shortcut, so the user chose another. Press Reset on the Shortcuts section. Close Settings and open it again.
+- What happens: at the reset the row says why it fails. After reopening, the row looks fine while the shortcut does nothing. The reset's Undo goes the same way.
+- What should happen: the row keeps saying that the shortcut does not work. It does after the next start, which registers them all again.
+- Why no test catches it: no reset test has a shortcut in use elsewhere.
+- Tried to disprove: `hotkey_health` reads only the controller's list; the open branches have the same lines. The known fault of round 6 (Undo from the Panel or Main does not register again) is another one.
+- Smallest fix: `ctl.set_hotkey_problems(&problems)` in place of the loop.
+- Failing test: `a-proofs/flows-reset-shortcut-refused.patch`.
+
+### F7-9 "Reset" does not put "When Windows starts" back in the start-up entry
+
+- Severity: low. Effort: S. Proof: run with a fake host. It fails with `assertion left == right failed: the entry`, left `Some(false)`, right `Some(true)` (`settings_window.rs:4295`). The real entry needs Windows.
+- Where: `src/settings_binding.rs:1931` on (`apply_section_to_host`, section 3), against `:2092` (`panel_start_visible_chosen`), which rewrites the entry.
+- User steps: "Start with Windows" on, "When Windows starts" set to Show the Panel. Reset that section and restart Windows.
+- What happens: Settings says "Stay in the tray", but the Panel opens, once: that start writes the entry anew (`main.rs:435`). The reset's Undo is wrong the other way round. The Store build is not hit, since it reads the setting.
+- What should happen: the entry changes with the setting.
+- Why no test catches it: the reset tests do not look at the start-up entry.
+- Tried to disprove: no other code writes the entry after a reset; nothing in the plans or reviews names it.
+- Smallest fix: in section 3, rewrite the entry the way the choice itself does.
+- Failing test: `a-proofs/flows-reset-start-up-entry.patch`.
+
 ## 3. Checked and dropped
 
 - A tick box and a text question of one name: the parser refuses it (`ConflictingPrompt`).
@@ -125,6 +189,18 @@
 - The Detail pane showing an item's old text after it became Sensitive: its key holds the change time, which that edit writes.
 - Move, Tags and Make template from the Panel's palette acting on Main's rows: not offered (`main_item`).
 - A colour save that fails after making its list: the list goes back to the Trash and the setting is cleared.
+
+Round two, by run unless it says read:
+
+- Last answers across a nested snippet with the same name, a field of another kind, a choice without that option, and a template edited since: only answers that fit are offered. There is no switch to stop remembering answers, so that crossing does not exist.
+- Learned templates from emoji, combining marks, flags, CRLF, literal braces, existing placeholders, backslashes, percent signs, three examples and long text: they parse and give each example back. White space at the very end is dropped, and with mixed line ends the first example's are used. The Sensitive source stays Sensitive.
+- Chips over every selection of five awkward texts: no character is cut, and apart from F7-6 what parsed still parses.
+- Sums: negatives, German and French numbers, an empty number, division by zero. An overflow shows `#DIV/0!`, as `calc.rs` documents. `%` and a decimal comma in the sum itself are refused.
+- Repeated fields, defaults, an empty option and a section that is off: right.
+- Marks after a filter change in the Panel: rows out of view are not marked, so no action reaches them.
+- Undo after the last member is dragged out of a group (the group is not brought back): known, in the undo-and-lock branch.
+- A member in the Trash, its group ungrouped, then Undo twice: the member comes back one level too high. The undo-and-lock branch covers it (`HiddenParts`; read).
+- A click within 120 ms of typing one Chinese, Japanese or Korean letter in the search may act on the row that stood there before (`binding.rs:609-616`; read). Too rare to report.
 
 ## 4. Do the round-6 fixes hold
 

@@ -1,0 +1,150 @@
+diff --git a/crates/snipdeck-ui/tests/editors_logic.rs b/crates/snipdeck-ui/tests/editors_logic.rs
+index 5288737..dd26cc2 100644
+--- a/crates/snipdeck-ui/tests/editors_logic.rs
++++ b/crates/snipdeck-ui/tests/editors_logic.rs
+@@ -3669,3 +3669,145 @@ ui_tests! {
+         assert!(ui.get_item_title().ends_with('x'), "the title did");
+     }
+ }
++
++/// Walks the keyboard with Tab to the control whose spoken name starts with `label` and presses Enter.
++/// Returns what has the keyboard afterwards ("" for nothing), or "NOT REACHED".
++fn i7_enter(ui: &impl ComponentHandle, label: &str) -> String {
++    for _ in 0..260 {
++        if focused_name(ui).starts_with(label) {
++            press_key(ui, Key::Return);
++            i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
++            settle();
++            return focused_name(ui);
++        }
++        press_key(ui, Key::Tab);
++    }
++    "NOT REACHED".into()
++}
++
++fn i7_strings(items: &[&str]) -> ModelRc<slint::SharedString> {
++    ModelRc::new(VecModel::from(items.iter().map(|t| (*t).into()).collect::<Vec<_>>()))
++}
++
++ui_tests! {
++    fn i7_a_control_that_goes_with_its_own_press_hands_the_keyboard_on() {
++        let mut seen: Vec<(&str, String)> = Vec::new();
++        // Each host reaction below is what the app's binding does.
++        let (ui, _l) = settings();
++        let w = ui.as_weak();
++        ui.on_paste_rule_removed(move |_| w.unwrap().set_paste_rules(ModelRc::new(VecModel::from(vec![
++            snipdeck_ui::PasteRuleRow { exe: "1password.exe".into(), choice: 3 }]))));
++        seen.push(("Settings, paste key: remove a program", i7_enter(&ui, "Remove keepass.exe")));
++
++        let (ui, _l) = settings();
++        let w = ui.as_weak();
++        let fired = Rc::new(std::cell::Cell::new(false));
++        let f = fired.clone();
++        ui.on_paste_rule_chosen(move |_, c| {
++            f.set(true);
++            w.unwrap().set_paste_rules(ModelRc::new(VecModel::from(vec![
++                snipdeck_ui::PasteRuleRow { exe: "keepass.exe".into(), choice: c }])));
++        });
++        for _ in 0..260 {
++            if focused_name(&ui).starts_with("Paste key for keepass.exe") { break; }
++            press_key(&ui, Key::Tab);
++        }
++        press_key(&ui, Key::UpArrow);
++        seen.push(("Settings, paste key: choose with an arrow", if fired.get() { focused_name(&ui) } else { "NOT FIRED".into() }));
++
++        let (ui, _l) = settings();
++        ui.set_no_history_apps(i7_strings(&["a.exe", "b.exe"]));
++        let w = ui.as_weak();
++        ui.on_no_history_app_removed(move |_| w.unwrap().set_no_history_apps(i7_strings(&["b.exe"])));
++        settle();
++        seen.push(("Settings, Recent: remove a program", i7_enter(&ui, "Remove a.exe")));
++
++        let (ui, _l) = settings();
++        ui.set_backup_folder_default(false);
++        let w = ui.as_weak();
++        ui.on_backup_folder_reset_requested(move || w.unwrap().set_backup_folder_default(true));
++        settle();
++        seen.push(("Settings, backup folder: Use the default", i7_enter(&ui, "Use the default")));
++
++        let (ui, _l) = settings();
++        i7_enter(&ui, "Delete the newest backup");
++        seen.push(("Settings, backup row: Cancel", i7_enter(&ui, "Cancel deleting")));
++
++        let (ui, _l) = settings();
++        ui.set_master_state(2);
++        let w = ui.as_weak();
++        ui.on_master_lock_requested(move || w.unwrap().set_master_locked(true));
++        settle();
++        seen.push(("Settings, master password: Lock now", i7_enter(&ui, "Lock now")));
++
++        let (ui, _l) = settings();
++        i7_enter(&ui, "Import…");
++        seen.push(("Settings, import: a source, then the file dialog is cancelled", i7_enter(&ui, "Import from:")));
++
++        let (ui, _l) = settings();
++        let mut hk = fixture::hotkeys();
++        hk[0].state = 1;
++        hk[0].conflict = "taken".into();
++        hk[0].alternatives = i7_strings(&["Ctrl+Alt+J"]);
++        let rows = Rc::new(VecModel::from(hk));
++        ui.set_hotkeys(rows.clone().into());
++        ui.on_hotkey_recorded(move |i, chord| {
++            let i = usize::try_from(i).unwrap();
++            let mut row = rows.row_data(i).unwrap();
++            row.state = 3; row.conflict = "".into(); row.value = chord; row.alternatives = i7_strings(&[]);
++            rows.set_row_data(i, row);
++        });
++        settle();
++        seen.push(("Settings, shortcut: Use the offered one", i7_enter(&ui, "Use Ctrl+Alt+J")));
++
++        let (ui, _l) = settings();
++        ui.set_toast_text("Done".into());
++        let w = ui.as_weak();
++        ui.on_toast_dismissed(move || w.unwrap().set_toast_text("".into()));
++        settle();
++        seen.push(("Settings, message: Dismiss", i7_enter(&ui, "Dismiss")));
++
++        let ui = HelpWindow::new().expect("help");
++        fixture::help(&ui);
++        ui.window().set_size(slint::LogicalSize::new(640.0, 1400.0));
++        ui.show().expect("show");
++        settle();
++        let w = ui.as_weak();
++        ui.on_fix_requested(move |_| w.unwrap().set_checks(ModelRc::new(VecModel::from(vec![
++            snipdeck_ui::HelpCheck { label: "Backups".into(), detail: "ok".into(), status: 0, fix: 0 }]))));
++        seen.push(("Help, a check's fix button", i7_enter(&ui, "Back up now")));
++
++        let ui = HelpWindow::new().expect("help");
++        fixture::help(&ui);
++        ui.window().set_size(slint::LogicalSize::new(640.0, 1400.0));
++        ui.set_toast_text("Done".into());
++        ui.show().expect("show");
++        settle();
++        let w = ui.as_weak();
++        ui.on_toast_dismissed(move || w.unwrap().set_toast_text("".into()));
++        seen.push(("Help, message: Dismiss", i7_enter(&ui, "Dismiss")));
++
++        let (ui, _l) = onboarding(1);
++        let w = ui.as_weak();
++        ui.on_back_requested(move || w.unwrap().set_step(0));
++        seen.push(("Welcome, step 2: Back", i7_enter(&ui, "Back")));
++
++        let (ui, _l) = item_editor();
++        ui.set_formatted(true);
++        let w = ui.as_weak();
++        ui.on_remove_formatting_requested(move || w.unwrap().set_formatted(false));
++        settle();
++        seen.push(("Item editor: Remove formatting", i7_enter(&ui, "Remove formatting")));
++
++        // Controls of the probe: one place that hands on, one known not to (round 6, 11).
++        let (ui, _l) = settings();
++        i7_enter(&ui, "Delete the newest backup");
++        let handed = i7_enter(&ui, "Press again to delete");
++        println!("CONTROL handed on: {handed:?}");
++        assert!(!handed.is_empty() && handed != "NOT REACHED", "control: {handed:?}");
++
++        for (at, now) in &seen { println!("PLACE {at} => {now:?}"); }
++        let lost: Vec<_> = seen.iter().filter(|(_, now)| now.is_empty()).map(|(at, _)| *at).collect();
++        assert!(lost.is_empty(), "I7 nothing has the keyboard after: {lost:#?}\nall: {seen:#?}");
++    }
++}
