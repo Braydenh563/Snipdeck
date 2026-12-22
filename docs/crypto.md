@@ -87,6 +87,12 @@ held any more, and the key record lived only in `snipdeck.db`. Decision (2026-12
   library cannot say what it held, the message says that newer items could not be read; the old
   library stays in its folder either way.
 
+  *A lock while one runs* always holds. Before the write (also while a rebuild cuts its copy again)
+  a rebuild or restore stops, having changed nothing. During the write the worker finishes with the
+  key it was given, sealing what it writes, or undoes all of it; the library is locked afterwards
+  either way, also when a failed rebuild puts the old library back. The worker's own copy of the
+  key goes when it ends.
+
   An ordinary Import of a `.snipdeck` file does not do this, by design: it reads what the
   library's own keys open, never takes a key over from a file, and reports the skipped count.
 * **A supplied key is checked before it seals anything** (audit A2-6). An opened `DataKey` carries
