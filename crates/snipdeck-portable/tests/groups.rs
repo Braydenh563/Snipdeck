@@ -12,9 +12,11 @@ use std::io::Cursor;
 
 use common::*;
 use serde_json::json;
-use snipdeck_core::{Group, ListAccent};
+use snipdeck_core::{Group, ListAccent, Placement};
 use snipdeck_portable::{BoardLayout, ExportOptions, ImportOptions, MergeStrategy, import_archive};
-use snipdeck_store::{BoardRepo, GroupRepo, ItemRepo, ListRepo, Store, TrashRepo, Trashable};
+use snipdeck_store::{
+    BoardRepo, GroupEnd, GroupRepo, ItemRepo, ListRepo, Store, TrashRepo, Trashable,
+};
 
 fn keep_boards() -> ImportOptions<'static> {
     ImportOptions {
@@ -504,7 +506,10 @@ fn delete_for_good(s: &mut Store, titles: &[&str]) {
 
 /// (depth, group name, titles of its own members, sorted) of the first list, top to bottom.
 fn tree(s: &Store) -> Vec<(usize, String, Vec<String>)> {
-    let list = first_list(s);
+    tree_of(s, first_list(s))
+}
+
+fn tree_of(s: &Store, list: snipdeck_core::ListId) -> Vec<(usize, String, Vec<String>)> {
     let items = s.items(list).unwrap();
     s.groups_of(list)
         .unwrap()
@@ -664,4 +669,189 @@ fn a_plain_import_still_makes_its_own_groups() {
     // A plain import does not reuse lists: its board and groups are its own, and the library's
     // group is left as it was.
     assert_eq!(tree(&s), [row(0, "Pair", &["B"]), row(0, "Solo", &["E"])]);
+    let boards = s.boards().unwrap();
+    assert_eq!(boards.len(), 2);
+    let imported = s.lists(boards[1].id).unwrap()[0].id;
+    // Only C was missing, so it is all the import brings, in its own "Pair".
+    assert_eq!(tree_of(&s, imported), [row(0, "Pair", &["C"])]);
+}
+
+/// Work / Replies holding A B C D, the first two and the last two in a group each.
+fn two_groups(first: &str, second: &str) -> Store {
+    let mut s = store();
+    let b = board(&mut s, "Work");
+    let l = list(&mut s, b.id, "Replies");
+    let ids: Vec<_> = ["A", "B", "C", "D"]
+        .iter()
+        .map(|t| text_item(&mut s, l.id, t, t).id)
+        .collect();
+    s.create_group(&Group::new(l.id, name(first)), &ids[..2])
+        .unwrap();
+    s.create_group(&Group::new(l.id, name(second)), &ids[2..])
+        .unwrap();
+    s
+}
+
+/// The first list's group called `called`.
+fn group_called(s: &Store, called: &str) -> Group {
+    s.groups_of(first_list(s))
+        .unwrap()
+        .into_iter()
+        .map(|run| run.group)
+        .find(|g| g.name.as_str() == called)
+        .unwrap()
+}
+
+/// [`tree`] in name order, for when only who is where matters.
+fn sorted_tree(s: &Store) -> Vec<(usize, String, Vec<String>)> {
+    let mut rows = tree(s);
+    rows.sort();
+    rows
+}
+
+#[test]
+fn a_restore_does_not_give_a_gone_groups_items_to_another_of_its_name() {
+    for (first, second) in [("Twin", "Twin"), ("Work", "WORK")] {
+        let mut s = two_groups(first, second);
+        let bytes = export_bytes(&s, &ExportOptions::default());
+        delete_for_good(&mut s, &["A", "B"]);
+        import_again(&mut s, &bytes, &restoring());
+        let mut want = vec![row(0, first, &["A", "B"]), row(0, second, &["C", "D"])];
+        want.sort();
+        assert_eq!(sorted_tree(&s), want);
+        assert_healthy(&s);
+    }
+}
+
+#[test]
+fn a_restore_finds_a_group_that_was_renamed_since_the_backup() {
+    let mut s = grouped();
+    let bytes = export_bytes(&s, &ExportOptions::default());
+    let mut pair = group_called(&s, "Pair");
+    pair.name = name("Couple");
+    s.update_group(&pair).unwrap();
+    delete_for_good(&mut s, &["C"]);
+    import_again(&mut s, &bytes, &restoring());
+    assert_eq!(
+        tree(&s),
+        [row(0, "Couple", &["B", "C"]), row(0, "Solo", &["E"])]
+    );
+}
+
+#[test]
+fn a_restore_finds_a_group_that_was_moved_under_another_since_the_backup() {
+    let mut s = two_groups("Mail", "Home");
+    let bytes = export_bytes(&s, &ExportOptions::default());
+    let home = group_called(&s, "Home");
+    let d = s.items(first_list(&s)).unwrap()[3].id;
+    s.reparent_group(
+        group_called(&s, "Mail").id,
+        Some(home.id),
+        Placement::After(d),
+    )
+    .unwrap();
+    delete_for_good(&mut s, &["A"]);
+    import_again(&mut s, &bytes, &restoring());
+    assert_eq!(
+        tree(&s),
+        [row(0, "Home", &["C", "D"]), row(1, "Mail", &["A", "B"])]
+    );
+    assert_healthy(&s);
+}
+
+#[test]
+fn a_group_made_again_where_there_is_no_room_for_it_stands_on_its_own() {
+    // Outer / Inner / Core in the backup. Inner and Core are then lost, and Outer is put two
+    // levels down, where nothing fits inside it.
+    let mut s = nested();
+    let bytes = export_bytes(&s, &ExportOptions::default());
+    delete_for_good(&mut s, &["B", "C", "D"]);
+    let l = first_list(&s);
+    let items = s.items(l).unwrap();
+    let e = items.iter().find(|i| i.title == "E").unwrap().id;
+    let top = Group::new(l, name("Top"));
+    s.create_group(&top, &[e]).unwrap();
+    let extra = text_item(&mut s, l, "F", "F").id;
+    s.join_group(extra, top.id, GroupEnd::Last).unwrap();
+    let middle = Group {
+        parent: Some(top.id),
+        ..Group::new(l, name("Middle"))
+    };
+    s.create_group(&middle, &[extra]).unwrap();
+    s.reparent_group(
+        group_called(&s, "Outer").id,
+        Some(middle.id),
+        Placement::After(extra),
+    )
+    .unwrap();
+    import_again(&mut s, &bytes, &restoring());
+    assert!(
+        tree(&s).contains(&row(2, "Outer", &["A"])),
+        "{:?}",
+        tree(&s)
+    );
+    assert!(
+        tree(&s).contains(&row(0, "Inner", &["B", "C"])),
+        "{:?}",
+        tree(&s)
+    );
+    assert!(tree(&s).contains(&row(1, "Core", &["D"])), "{:?}", tree(&s));
+    assert_healthy(&s);
+}
+
+#[test]
+fn a_restore_keeps_the_same_named_groups_of_two_lists_apart() {
+    let mut s = store();
+    let b = board(&mut s, "Work");
+    for label in ["One", "Two"] {
+        let l = list(&mut s, b.id, label);
+        let ids: Vec<_> = ["x", "y"]
+            .iter()
+            .map(|t| text_item(&mut s, l.id, &format!("{label} {t}"), t).id)
+            .collect();
+        s.create_group(&Group::new(l.id, name("Pair")), &ids)
+            .unwrap();
+    }
+    let lists: Vec<_> = s.lists(b.id).unwrap().iter().map(|l| l.id).collect();
+    let before: Vec<_> = lists.iter().map(|l| tree_of(&s, *l)).collect();
+    let bytes = export_bytes(&s, &ExportOptions::default());
+    for l in &lists {
+        let y = s.items(*l).unwrap()[1].id;
+        s.trash(Trashable::Item(y), at(150)).unwrap();
+    }
+    s.purge(at(160)).unwrap();
+    import_again(&mut s, &bytes, &restoring());
+    let after: Vec<_> = lists.iter().map(|l| tree_of(&s, *l)).collect();
+    assert_eq!(after, before);
+}
+
+#[test]
+fn a_restore_does_not_join_the_groups_it_has_just_made() {
+    // Two lists of one name, each with a "Pair": the restore makes one list for both (as it
+    // always has), and each keeps its own group.
+    let mut s = store();
+    let b = board(&mut s, "Work");
+    for t in ["x", "y"] {
+        let l = list(&mut s, b.id, "Replies");
+        let id = text_item(&mut s, l.id, t, t).id;
+        s.create_group(&Group::new(l.id, name("Pair")), &[id])
+            .unwrap();
+    }
+    let bytes = export_bytes(&s, &ExportOptions::default());
+    let mut fresh = store();
+    import_again(&mut fresh, &bytes, &restoring());
+    assert_eq!(
+        tree(&fresh),
+        [row(0, "Pair", &["x"]), row(0, "Pair", &["y"])]
+    );
+}
+
+#[test]
+fn a_restore_of_several_missing_items_and_subgroups_keeps_each_run_whole() {
+    let mut s = nested();
+    let bytes = export_bytes(&s, &ExportOptions::default());
+    delete_for_good(&mut s, &["A", "C", "D"]);
+    import_again(&mut s, &bytes, &restoring());
+    assert_eq!(tree(&s), whole_tree());
+    assert_healthy(&s);
 }

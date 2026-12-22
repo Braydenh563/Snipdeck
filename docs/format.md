@@ -266,5 +266,7 @@ day, newest 7 kept, written to `<name>.part` and renamed when complete. Only fil
 match that pattern exactly (a real date) are ever pruned. Sensitive items are encrypted with the
 library key or left out. Restoring is an import (`backup::restore`): boards come back under
 their own names, items already in the library are skipped, and in a list the library still has
-a group with the same name and parent takes its missing items (groups of one name under one
-parent are paired top to bottom).
+a group takes its missing items: the group with the archived id, wherever it is now and whatever
+it is called; else one under the same parent with the same name, or with a name differing only
+in case, that no other archived group has by id. A group that is gone is made again inside its
+parent where three levels leave room.
