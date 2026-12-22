@@ -5,8 +5,8 @@
 use snipdeck_core::{BoardId, Group, Item, ItemId, List, ListId, Placement, Tag, Timestamp};
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
 use snipdeck_store::{
-    Batch, BoardRepo, GroupDelete, GroupEnd, GroupRepo, ItemRepo, ListRepo, TagRepo, TrashRepo,
-    Trashable, TriggerRepo,
+    Batch, BoardRepo, GroupDelete, GroupRepo, ItemRepo, ListRepo, TagRepo, TrashRepo, Trashable,
+    TriggerRepo,
 };
 
 use super::{Controller, Library, Toast, ToastKind, ToastMessage, failed};
@@ -408,16 +408,6 @@ fn apply(
         Change::Reparent { group, to, .. } => b.reparent_group(*group, to.0, to.1)?,
         Change::Rename { after, .. } => b.update_group(after)?,
         Change::MoveRun { group, to, .. } => b.move_run(*group, *to)?,
-        Change::Join { item, group, .. } => b.join_group(*item, *group, GroupEnd::First)?,
-        Change::Leave {
-            item,
-            from,
-            from_group,
-            ..
-        } => {
-            b.seat_item(*item, *from)?;
-            regroup(b, *item, from_group.as_ref())?;
-        }
         Change::Regroup { item, group } => regroup(b, *item, group.as_ref())?,
         Change::Rewrite { after, .. } => match after {
             Record::Tag(tag) => b.update_tag(tag)?,
@@ -548,19 +538,21 @@ fn make_tag(b: &mut Batch<'_>, tag: &Tag, items: &[ItemId]) -> snipdeck_store::R
 }
 
 /// Whether a store error will repeat however often the step is tried again (the thing it names is
-/// gone), as opposed to a busy or full disk that may clear.
+/// gone), as opposed to a busy or full disk that may clear, or a content file that may be back in a
+/// moment (a synced folder, an unplugged drive).
 fn permanent(error: &snipdeck_store::Error) -> bool {
     use snipdeck_store::Error as E;
     matches!(
         error,
-        E::NotFound { .. }
-            | E::AlreadyExists { .. }
+        E::NotFound { entity, .. } if *entity != "blob"
+    ) || matches!(
+        error,
+        E::AlreadyExists { .. }
             | E::TagExists(_)
             | E::TagParent
             | E::GroupParent
             | E::Invalid(_)
             | E::Core(_)
-            | E::BlobCorrupt { .. }
             // The store will refuse the same board every time (M4): the step can never be undone.
             | E::HomeBoard
             | E::LastBoard
@@ -1027,6 +1019,16 @@ mod tests {
         assert!(permanent(&E::HomeBoard));
         assert!(permanent(&E::LastBoard));
         assert!(!permanent(&E::Corrupt("busy".to_owned())));
+        let missing = |entity| E::NotFound {
+            entity,
+            id: String::new(),
+        };
+        assert!(permanent(&missing("item")));
+        assert!(!permanent(&missing("blob")), "the file may come back");
+        assert!(!permanent(&E::BlobCorrupt {
+            blob: String::new(),
+            reason: "0 of 9 bytes".to_owned(),
+        }));
     }
 
     #[test]

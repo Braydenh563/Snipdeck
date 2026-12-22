@@ -1912,9 +1912,14 @@ fn drag(r: &Rig, from: &str, onto: &str) {
 }
 
 fn drag_between(r: &Rig, from: &ElementHandle, to: &ElementHandle) {
+    drag_onto(r, from, to, 0.25);
+}
+
+/// `down`: how far below the middle of `to` the drag ends, in parts of its height.
+fn drag_onto(r: &Rig, from: &ElementHandle, to: &ElementHandle, down: f32) {
     let start = centre(from);
     let mut end = centre(to);
-    end.y += to.size().height / 4.0;
+    end.y += to.size().height * down;
     let win = r.window();
     let button = slint::platform::PointerEventButton::Left;
     win.dispatch_event(slint::platform::WindowEvent::PointerMoved { position: start });
@@ -1937,6 +1942,47 @@ fn drag_between(r: &Rig, from: &ElementHandle, to: &ElementHandle) {
     });
     i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(100));
     slint::platform::update_timers_and_animations();
+}
+
+/// The half of a group's first card says on which side of it the dragged card lands; it joins the
+/// group either way, never the group above.
+#[test]
+fn a_drop_on_the_first_card_of_a_group_lands_on_the_side_of_the_pointer() {
+    on_ui_thread(|| {
+        for (from, down, want) in [
+            (
+                "GGG",
+                -0.25,
+                ["AAA", "BBB", "GGG", "CCC", "DDD", "EEE", "FFF"],
+            ),
+            (
+                "GGG",
+                0.25,
+                ["AAA", "BBB", "CCC", "GGG", "DDD", "EEE", "FFF"],
+            ),
+            (
+                "AAA",
+                -0.25,
+                ["BBB", "AAA", "CCC", "DDD", "EEE", "FFF", "GGG"],
+            ),
+            (
+                "AAA",
+                0.25,
+                ["BBB", "CCC", "AAA", "DDD", "EEE", "FFF", "GGG"],
+            ),
+        ] {
+            let r = rig_with_two_groups_and(["EEE", "FFF", "GGG"]);
+            let (card, first) = (element_titled(&r.ui, from), element_titled(&r.ui, "CCC"));
+            drag_onto(&r, &card, &first, down);
+            let rows: Vec<_> = r.ui.get_rows().iter().collect();
+            let cards: Vec<_> = rows.iter().filter(|c| !c.is_header).collect();
+            let titles: Vec<_> = cards.iter().map(|c| c.title.to_string()).collect();
+            assert_eq!(titles, want, "{from} {down}");
+            let two = rows.iter().position(|c| c.title == "Two").unwrap();
+            let at = rows.iter().position(|c| c.title == from).unwrap();
+            assert!(two < at && rows[at].depth == 1, "{from} {down}: in Two");
+        }
+    });
 }
 
 /// Moves the pointer over every card, as a hand on its way to one does.

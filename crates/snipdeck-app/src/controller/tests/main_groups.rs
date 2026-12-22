@@ -594,3 +594,246 @@ fn duplicating_titles_the_copy_and_puts_the_cursor_on_it() {
     assert_eq!(screen.rows[2].title, "Two (kopie)");
     assert_eq!(screen.cursor, 2, "the cursor follows the copy");
 }
+
+/// Marks rows `rows`; the last one has the cursor.
+fn mark(w: &mut World, rows: &[usize]) {
+    for (n, row) in rows.iter().enumerate() {
+        let mode = if n == 0 {
+            SelectMode::Replace
+        } else {
+            SelectMode::Toggle
+        };
+        w.ctl.main_select(*row, mode);
+    }
+}
+
+/// The rows after `act`, and that one Undo and one Redo give the rows before and after it.
+fn act_undo_redo(w: &mut World, act: impl FnOnce(&mut World)) -> Vec<(String, bool, bool)> {
+    let before = shape(w);
+    act(w);
+    let after = shape(w);
+    assert_ne!(after, before, "something moved");
+    w.ctl.undo();
+    assert_eq!(shape(w), before, "one Undo takes all of it back");
+    w.ctl.redo();
+    assert_eq!(shape(w), after, "Redo repeats it");
+    after
+}
+
+fn row(title: &str, grouped: bool) -> (String, bool, bool) {
+    (title.to_owned(), false, grouped)
+}
+
+fn header(title: &str) -> (String, bool, bool) {
+    (title.to_owned(), true, false)
+}
+
+#[test]
+fn marked_rows_dropped_on_a_header_all_join_in_order() {
+    let mut w = open_replies();
+    group_first_two(&mut w);
+    mark(&mut w, &[3, 4]);
+    let after = act_undo_redo(&mut w, |w| w.ctl.main_drop_row(3, 0));
+    let want = [
+        header("Group"),
+        row("Three", true),
+        row("Greeting", true),
+        row("One", true),
+        row("Two", true),
+    ];
+    assert_eq!(after, want);
+}
+
+#[test]
+fn marked_rows_with_the_only_member_dropped_on_its_header_all_join() {
+    let mut w = open_replies();
+    w.ctl.main_group_marked(1); // One [Group] Two Three Greeting
+    mark(&mut w, &[0, 2]);
+    let after = act_undo_redo(&mut w, |w| w.ctl.main_drop_row(0, 1));
+    let want = [
+        header("Group"),
+        row("One", true),
+        row("Two", true),
+        row("Three", false),
+        row("Greeting", false),
+    ];
+    assert_eq!(after, want);
+}
+
+#[test]
+fn marked_rows_dropped_on_the_top_half_of_a_header_all_land_above_the_group() {
+    let mut w = open_replies();
+    group_first_two(&mut w);
+    mark(&mut w, &[3, 4]);
+    let after = act_undo_redo(&mut w, |w| w.ctl.main_drop_row_above(3, 0));
+    let want = [
+        row("Three", false),
+        row("Greeting", false),
+        header("Group"),
+        row("One", true),
+        row("Two", true),
+    ];
+    assert_eq!(after, want);
+}
+
+#[test]
+fn alt_arrows_move_marked_rows_past_a_folded_group_whole() {
+    let mut w = open_replies();
+    group_first_two(&mut w);
+    w.ctl.main_group_collapse(0, Some(true)); // [Group*] Three Greeting
+    mark(&mut w, &[1, 2]);
+    let after = act_undo_redo(&mut w, |w| w.ctl.main_reorder_items(-1));
+    let want = [row("Three", false), row("Greeting", false), header("Group")];
+    assert_eq!(after, want);
+    mark(&mut w, &[0, 1]);
+    w.ctl.main_reorder_items(1);
+    let want = [header("Group"), row("Three", false), row("Greeting", false)];
+    assert_eq!(shape(&mut w), want);
+}
+
+#[test]
+fn alt_up_on_the_marked_first_members_keeps_their_order() {
+    let mut w = open_replies();
+    group_first_two(&mut w);
+    w.ctl.main_drop_row(3, 0); // [Group] Three One Two Greeting
+    mark(&mut w, &[1, 2]);
+    let after = act_undo_redo(&mut w, |w| w.ctl.main_reorder_items(-1));
+    let want = [
+        row("Three", false),
+        row("One", false),
+        header("Group"),
+        row("Two", true),
+        row("Greeting", false),
+    ];
+    assert_eq!(after, want);
+}
+
+/// `[Group] One Two [Second] Three Greeting`: a drop on Three, the first card of the second group.
+#[test]
+fn a_drop_on_the_first_card_of_a_group_goes_into_that_group() {
+    type Drop = fn(&mut World, usize, usize);
+    let above: Drop = |w, a, b| w.ctl.main_drop_row_above(a, b);
+    let below: Drop = |w, a, b| w.ctl.main_drop_row_below(a, b);
+    let plain: Drop = |w, a, b| w.ctl.main_drop_row(a, b);
+    for (name, drop, from, want) in [
+        (
+            "above, from below",
+            above,
+            5,
+            ["One", "Two", "Greeting", "Three"],
+        ),
+        (
+            "tile, from below",
+            plain,
+            5,
+            ["One", "Two", "Greeting", "Three"],
+        ),
+        (
+            "above, from above",
+            above,
+            1,
+            ["Two", "One", "Three", "Greeting"],
+        ),
+        (
+            "below, from above",
+            below,
+            1,
+            ["Two", "Three", "One", "Greeting"],
+        ),
+        (
+            "tile, from above",
+            plain,
+            1,
+            ["Two", "Three", "One", "Greeting"],
+        ),
+    ] {
+        let mut w = open_replies();
+        two_groups(&mut w);
+        let after = act_undo_redo(&mut w, |w| drop(w, from, 4));
+        let items: Vec<_> = after.iter().filter(|r| !r.1).map(|r| r.0.clone()).collect();
+        assert_eq!(items, want, "{name}");
+        assert!(after.iter().all(|r| r.1 || r.2), "{name}: {after:?}");
+        let second = after.iter().position(|r| r.0 == "Second").expect("Second");
+        assert_eq!(second, if from == 5 { 3 } else { 2 }, "{name}: {after:?}");
+    }
+    // The lower half from below: Greeting is already there, so there is nothing to undo.
+    let mut w = open_replies();
+    two_groups(&mut w);
+    let before = shape(&mut w);
+    let step = w.ctl.history.undo_len();
+    w.ctl.main_drop_row_below(5, 4);
+    assert_eq!(shape(&mut w), before);
+    assert_eq!(w.ctl.history.undo_len(), step);
+}
+
+#[test]
+fn a_drop_past_a_group_onto_a_loose_row_stays_outside_the_group() {
+    let mut w = open_replies();
+    group_first_two(&mut w); // [Group] One Two Three Greeting
+    let after = act_undo_redo(&mut w, |w| w.ctl.main_drop_row(4, 3));
+    let want = [
+        header("Group"),
+        row("One", true),
+        row("Two", true),
+        row("Greeting", false),
+        row("Three", false),
+    ];
+    assert_eq!(after, want);
+}
+
+#[test]
+fn a_drop_under_a_filter_goes_into_the_group_of_the_card_it_lands_on() {
+    use snipdeck_core::ItemLabel;
+    let mut w = open_replies();
+    let ids = w.ids.clone();
+    w.ctl.label_items(&[ids[1], ids[2]], Some(ItemLabel::Red));
+    group_first_two(&mut w); // [Group] One Two Three Greeting; Two and Three are red
+    w.ctl.main_set_label_filter(Some(ItemLabel::Red));
+    assert_eq!(shape(&mut w).len(), 2, "Two and Three, no header");
+    w.ctl.main_drop_row(1, 0);
+    w.ctl.main_set_label_filter(None);
+    let want = [
+        header("Group"),
+        row("One", true),
+        row("Three", true),
+        row("Two", true),
+        row("Greeting", false),
+    ];
+    assert_eq!(shape(&mut w), want);
+}
+
+#[test]
+fn alt_arrows_in_a_sorted_list_offer_manual_order_and_move_nothing() {
+    for marks in [&[3][..], &[3, 4]] {
+        let mut w = open_replies();
+        group_first_two(&mut w);
+        let before = shape(&mut w);
+        w.ctl.main_set_sort(snipdeck_core::Sort::MOST_USED);
+        let steps = w.ctl.history.undo_len();
+        mark(&mut w, marks);
+        w.ctl.main_reorder_items(-1);
+        assert_eq!(w.ctl.history.undo_len(), steps, "{marks:?}: no step");
+        let toast = w.ctl.main_screen().toast.expect("an offer");
+        assert!(
+            !matches!(toast.message, ToastMessage::ItemPlaced { .. }),
+            "{:?}",
+            toast.message
+        );
+        w.ctl.main_set_sort(snipdeck_core::Sort::MANUAL);
+        assert_eq!(shape(&mut w), before, "{marks:?}");
+    }
+}
+
+#[test]
+fn cards_dropped_on_the_header_they_are_first_under_make_no_step() {
+    for marks in [&[1][..], &[1, 2]] {
+        let mut w = open_replies();
+        group_first_two(&mut w);
+        let before = shape(&mut w);
+        let steps = w.ctl.history.undo_len();
+        mark(&mut w, marks);
+        w.ctl.main_drop_row(1, 0);
+        assert_eq!(shape(&mut w), before);
+        assert_eq!(w.ctl.history.undo_len(), steps, "{marks:?}");
+    }
+}

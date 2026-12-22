@@ -50,9 +50,9 @@ First item of your batch 2, HIGH, from round 7 blind A (3 of 3 on a966f04e): Mai
 The P2 session takes M9 and M12, with small changes in history_ctl.rs.
 
 ## State at 14:40 UTC
-- Delete list: Undo and Redo bring the groups back (test pushed). Restore from the Trash loses them: asked
-  the hub whether to add migration 20 (`list_kept_items.group_id`). Its red test is not pushed; it deletes
-  `list_with_groups` with `ListContents::Keep`, calls `restore(&[Key::List(list)])` and compares `list_shape`.
+- Items 1 and 2 are done; Restore from the Trash without the groups is a known limit by the hub's decision.
+  After 1.0: migration 20, `list_kept_items.group_id`, and `prune` keeps the groups named there.
+- Items 3 and 4 are done, with the fixes from their review. Item 5 and the coverage left in item 1 are next.
 - Low, old (review of 4db62078): a failed read taken for "gone" at history_ctl.rs `undo_targets` filter,
   `group_exists` and the `lists()` read in the Undo of an import; a group header dragged onto a sidebar
   list, tag or the Trash does nothing and says nothing.

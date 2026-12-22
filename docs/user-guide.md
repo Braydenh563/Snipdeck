@@ -265,6 +265,9 @@ the right of the sidebar header (or `Ctrl+B`) folds the sidebar to a narrow rail
   - **Ungroup or delete.** **Ungroup** dissolves the group and keeps its items. **Delete group** (or `Delete`
     on the header) moves the group and its items to the Trash, and `Ctrl+Z` brings them all back in one step. It
     deletes at once, with an Undo button in the toast, and does not ask first.
+  - **Drag onto a group.** Drop a card, or several marked ones, on the lower half of a header to put them first in that
+    group, or on the upper half to put them above the group. On the first card of a group, the upper half puts them
+    before it and the lower half after it, in the group both times. A line shows where they land.
   - **Move to another list.** **Move group to list…** in the header's menu takes the header and all its items.
   - **Other sorts.** Under any sort except Manual the headers stay and the items sort inside each group.
   - **Groups inside groups (Main window).** Select rows that are all in one group and press `Ctrl+G` to make a
@@ -343,6 +346,8 @@ Deleting an item, list or board moves it to the **Trash**. A message with an **U
 things are removed from the Trash after 30 days, and **Empty Trash** removes them at once. A board comes back
 like anything else.
 
+- **A list deleted without its items.** **Undo** brings its groups back. Restoring the list from the Trash later brings
+  its items back without the groups.
 - **Restoring an item from a deleted board or list** brings that board or list back too, and the message names it.
   **Undo** puts everything back into the Trash.
 - **Delete for good on a board or list** removes it with every list and item inside it, and the confirmation says how

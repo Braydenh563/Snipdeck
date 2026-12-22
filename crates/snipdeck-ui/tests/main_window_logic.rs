@@ -240,6 +240,9 @@ fn start() -> (MainWindow, Log) {
     hook!(on_row_dropped_above, |from, onto| format!(
         "row-dropped-above:{from}:{onto}"
     ));
+    hook!(on_row_dropped_below, |from, onto| format!(
+        "row-dropped-below:{from}:{onto}"
+    ));
     hook!(on_row_dropped_on_list, |row, list| format!(
         "row-on-list:{row}:{list}"
     ));
