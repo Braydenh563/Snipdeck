@@ -4689,9 +4689,6 @@ msgstr "列表最多可包含 {} 个程序。"
 msgid "The list “{}” is deleted for good, with {}. This can’t be undone."
 msgstr "列表“{}”将被永久删除，包括 {}。此操作无法撤销。"
 
-msgid "The master password could not be changed. Nothing was changed. If this keeps failing, clear Recent and try again."
-msgstr "无法更改主密码。未做任何更改。如果一直失败，请清除“最近”后重试。"
-
 msgid "The newest backup is from {}, {} days ago ({} kept)."
 msgstr "最新备份是 {} 的，{} 天前（保留 {} 份）。"
 
@@ -5418,6 +5415,9 @@ msgstr "你当前的资料库会被放在一旁，不会删除。此备份之后
 
 msgid "Your first item"
 msgstr "你的第一个片段"
+
+msgid "Your library couldn’t be encrypted again, so nothing was changed. If this keeps failing, clear Recent and try again."
+msgstr "法重新加密你的资料库，因此未做任何更改。如果一直失败，请清除“最近”后重试。"
 
 msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. Settings > Backups and your data > Restore brings back a backup."
 msgstr "无法打开你的资料库，已将其移至 Snipdeck 数据文件夹中的 {}。在 设置 > 备份与你的数据 > 还原 中可恢复备份。"

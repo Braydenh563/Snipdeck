@@ -4724,9 +4724,6 @@ msgstr "A lista comporta no máximo {} programas."
 msgid "The list “{}” is deleted for good, with {}. This can’t be undone."
 msgstr "A lista “{}” é excluída de vez, com {}. Isso não pode ser desfeito."
 
-msgid "The master password could not be changed. Nothing was changed. If this keeps failing, clear Recent and try again."
-msgstr "Não foi possível alterar a senha mestra. Nada foi alterado. Se continuar falhando, limpe Recentes e tente de novo."
-
 msgid "The newest backup is from {}, {} days ago ({} kept)."
 msgstr "O backup mais recente é de {}, há {} dias ({} guardados)."
 
@@ -5457,6 +5454,9 @@ msgstr "Sua biblioteca atual é posta de lado, não excluída. Trechos adicionad
 
 msgid "Your first item"
 msgstr "Seu primeiro trecho"
+
+msgid "Your library couldn’t be encrypted again, so nothing was changed. If this keeps failing, clear Recent and try again."
+msgstr "ão foi possível criptografar sua biblioteca novamente, então nada foi alterado. Se continuar falhando, limpe Recentes e tente de novo."
 
 msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. Settings > Backups and your data > Restore brings back a backup."
 msgstr "Não foi possível abrir sua biblioteca, então ela foi movida para {} na sua pasta de dados do Snipdeck. Configurações > Backups e seus dados > Restaurar traz um backup de volta."

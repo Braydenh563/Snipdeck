@@ -36,7 +36,7 @@ use crate::{
     binding::{Loggable, Shown, arm_toast, model, redraw_all, register_redraw, to_i32},
     controller::{
         ArchiveEnd, Begun, Controller, HelpTopic, ImportKind, ImportPreview, ImportProblem,
-        ImportSource, MasterProblem, MasterState, ToastPhase, ToastView, spawn_archive,
+        ImportSource, MasterState, ToastPhase, ToastView, spawn_archive,
     },
     host::{self, ClipboardText, HotkeyBackend, HotkeyFailure, HotkeyProblem},
     hotkey_health::{self, HotkeyHealth},
@@ -2230,10 +2230,7 @@ where
             // Closed while the key was derived: a failure has no form to show it on.
             match result {
                 Ok(()) => {}
-                Err(MasterProblem::ReSealFailed) => {
-                    self.act(Controller::report_master_not_resealed);
-                }
-                Err(_) => self.act(Controller::report_master_not_changed),
+                Err(problem) => self.act(|ctl| ctl.report_master_failed(problem)),
             }
             return;
         };
