@@ -12,7 +12,7 @@
 use std::{cell::RefCell, rc::Rc};
 
 use i_slint_backend_testing::{AccessibleRole, ElementHandle, ElementQuery, ElementRoot};
-use slint::{ComponentHandle, Global, Model, ModelRc, VecModel, platform::Key};
+use slint::{ComponentHandle, Global, Model, ModelRc, VecModel, platform::{Key, WindowEvent}};
 use snipdeck_ui::{
     BackupRow, BoardEditor, BoardManager, Dropdown, FormControlsGallery, HelpRow, HelpWindow,
     ItemEditor, ListEditor, ListManager, OnboardingWindow, SegmentedFitGallery, SettingsFilter,
@@ -2492,9 +2492,87 @@ ui_tests! {
             press(ui.window(), digit);
             settle();
         }
-        assert_eq!(take(&log), ["keep:9", "keep:60"]);
+        // Lowering the number deletes backups, so nothing is applied until it is finished.
+        assert!(take(&log).is_empty(), "a number still being typed is not applied");
         let spin = find(&ui, "Daily backups to keep", AccessibleRole::Spinbox);
         assert_eq!(spin.accessible_description().as_deref(), Some("Highest: 60"));
+        press(ui.window(), "\n");
+        settle();
+        assert_eq!(take(&log), ["keep:60"]);
+    }
+
+    fn a_typed_number_of_backups_to_keep_is_applied_once_when_it_is_finished() {
+        let (ui, log) = settings();
+        let typed = |text: &str| {
+            press(ui.window(), text);
+            settle();
+        };
+        let spin = || find(&ui, "Daily backups to keep", AccessibleRole::Spinbox);
+        // Clicking a step button leaves the number focused.
+        find(&ui, "Keep more backups", AccessibleRole::Button).invoke_accessible_default_action();
+        assert_eq!(take(&log), ["keep:8"]);
+
+        typed("1");
+        assert!(take(&log).is_empty(), "the first digit of 10 is not the number");
+        assert_eq!(spin().accessible_value().as_deref(), Some("1"), "what is typed shows");
+        typed("0");
+        assert!(take(&log).is_empty());
+        assert_eq!(spin().accessible_value().as_deref(), Some("10"));
+        typed("\n");
+        assert_eq!(take(&log), ["keep:10"]);
+        ui.set_backups_keep(10);
+        settle();
+
+        // Esc drops what was typed, and does not close Settings.
+        typed("3");
+        press_key(&ui, Key::Escape);
+        assert!(take(&log).is_empty(), "nothing applied, nothing closed");
+        assert_eq!(spin().accessible_value().as_deref(), Some("10"));
+
+        // Backspace takes a digit back.
+        typed("2");
+        typed("5");
+        press_key(&ui, Key::Backspace);
+        assert_eq!(spin().accessible_value().as_deref(), Some("2"));
+        typed("0");
+
+        // Another window coming to the front is not the end of the number.
+        ui.window()
+            .dispatch_event(WindowEvent::WindowActiveChanged(false));
+        settle();
+        ui.window()
+            .dispatch_event(WindowEvent::WindowActiveChanged(true));
+        settle();
+        assert!(take(&log).is_empty(), "switching windows applies nothing");
+
+        // Leaving the field is.
+        press_key(&ui, Key::Tab);
+        assert_eq!(take(&log), ["keep:20"]);
+    }
+
+    fn a_step_after_typed_digits_counts_from_the_number_on_show() {
+        let (ui, log) = settings();
+        find(&ui, "Keep more backups", AccessibleRole::Button).invoke_accessible_default_action();
+        assert_eq!(take(&log), ["keep:8"]);
+        for (digits, step, said) in [
+            (["1", "0"], Key::UpArrow, "keep:11"),
+            (["2", "0"], Key::DownArrow, "keep:19"),
+        ] {
+            for digit in digits {
+                press(ui.window(), digit);
+                settle();
+            }
+            press_key(&ui, step);
+            assert_eq!(take(&log), [said]);
+        }
+        for digit in ["3", "0"] {
+            press(ui.window(), digit);
+            settle();
+        }
+        find(&ui, "Keep more backups", AccessibleRole::Button).invoke_accessible_default_action();
+        assert_eq!(take(&log), ["keep:31"]);
+        press_key(&ui, Key::Tab);
+        assert!(take(&log).is_empty(), "the typed number was used up by the step");
     }
 
     fn home_and_page_keys_do_not_change_the_daily_backups_to_keep() {

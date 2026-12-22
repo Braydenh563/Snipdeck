@@ -827,12 +827,17 @@ export component NumberStepper inherits Rectangle {
     // Only the arrow keys step: Home, End, PageUp and PageDown go on to scroll the page. For a number whose change
     // cannot be undone (the backups to keep), where one key must not jump to the end of the range.
     in property <bool> single-steps: false;
+    // Typed digits wait until the number is finished (Enter, or focus leaves the field; Esc drops them), for a number
+    // that deletes something as soon as it is lowered: the "1" on the way to "10" must not count.
+    in property <bool> apply-when-finished: false;
     out property <bool> has-focus: scope.has-focus;
     callback stepped(value: int);
     // The number typed since it took focus (-1: nothing typed).
     property <int> typed: -1;
     // Says why a typed number was not taken as typed; empty when there is nothing to say.
     property <string> notice;
+    // The number the field shows: the typed one while it waits.
+    property <int> shown: root.apply-when-finished && root.typed >= 0 ? root.typed : root.value;
 
     // What was typed but is outside the limits becomes the nearest limit, and the field says so.
     function finish-typing() {
@@ -856,23 +861,42 @@ export component NumberStepper inherits Rectangle {
         }
     }
 
+    // A step from the number on show, which ends any typing that was waiting.
+    function step-by(by: int) {
+        if (root.apply-when-finished) {
+            let from = root.shown;
+            root.typed = -1;
+            root.notice = "";
+            root.set(from + by);
+        } else {
+            root.set(root.value + by);
+        }
+    }
+
+    // To one end of the range.
+    function jump(to: int) {
+        root.typed = -1;
+        root.notice = "";
+        root.set(to);
+    }
+
     height: Space.hit * SystemLook.text-scale;
     min-width: (3 * Space.hit + Space.s4) * SystemLook.text-scale;
     forward-focus: scope;
     accessible-role: spinbox;
     accessible-label: root.label;
-    accessible-value: "\{root.value}";
+    accessible-value: "\{root.shown}";
     accessible-description: root.notice != "" ? root.notice : @tr("From {} to {}", root.min, root.max);
     accessible-value-minimum: root.min;
     accessible-value-maximum: root.max;
     accessible-value-step: root.step;
     accessible-enabled: root.enabled;
-    accessible-action-increment => { root.set(root.value + root.step); }
-    accessible-action-decrement => { root.set(root.value - root.step); }
+    accessible-action-increment => { root.step-by(root.step); }
+    accessible-action-decrement => { root.step-by(-root.step); }
     // A reader or voice control that sets the number itself.
     accessible-action-set-value(text) => {
         if (text.is-float()) {
-            root.set(Math.round(text.to-float()));
+            root.jump(Math.round(text.to-float()));
         }
     }
 
@@ -894,12 +918,12 @@ export component NumberStepper inherits Rectangle {
         StepButton {
             icon: Icons.minus;
             label: root.decrease-label;
-            enabled: root.enabled && root.value > root.min;
-            clicked => { scope.focus(); root.set(root.value - root.step); }
+            enabled: root.enabled && root.shown > root.min;
+            clicked => { scope.focus(); root.step-by(-root.step); }
         }
         Text {
             horizontal-stretch: 1;
-            text: root.notice != "" ? root.notice : root.unit == "" ? "\{root.value}" : "\{root.value} \{root.unit}";
+            text: root.notice != "" ? root.notice : root.unit == "" ? "\{root.shown}" : "\{root.shown} \{root.unit}";
             color: root.notice != "" ? Theme.warning-fg : Theme.text-primary;
             font-family: Fonts.sans;
             font-size: Type.base;
@@ -910,8 +934,8 @@ export component NumberStepper inherits Rectangle {
         StepButton {
             icon: Icons.plus;
             label: root.increase-label;
-            enabled: root.enabled && root.value < root.max;
-            clicked => { scope.focus(); root.set(root.value + root.step); }
+            enabled: root.enabled && root.shown < root.max;
+            clicked => { scope.focus(); root.step-by(root.step); }
         }
     }
 
@@ -930,58 +954,77 @@ export component NumberStepper inherits Rectangle {
         enabled: root.enabled;
         focus-on-click: false;
         changed has-focus => {
-            if (!self.has-focus) {
+            if (!self.has-focus && !root.apply-when-finished) {
+                root.finish-typing();
+                root.notice = "";
+            }
+        }
+        focus-lost(reason) => {
+            // Another window or a popup in front is not the end of the number: the field keeps the focus.
+            if (root.apply-when-finished && reason != FocusReason.window-activation && reason != FocusReason.popup-activation) {
                 root.finish-typing();
                 root.notice = "";
             }
         }
         key-pressed(event) => {
             if (event.text.character-count == 1 && event.text != " " && event.text.is-float()) {
-                // Digits build the number; it is applied as soon as it is inside the limits.
+                // Digits build the number; it is applied as soon as it is inside the limits, or, with
+                // `apply-when-finished`, only when it is finished.
                 // A number past the limit becomes the limit and the field says so ("99" is not "9"; blind test 5, L10).
                 let next = Math.max(root.typed, 0) * 10 + Math.round(event.text.to-float());
                 root.notice = next > root.max ? @tr("Highest: {}", root.max) : "";
                 root.typed = next > root.max ? root.max : next;
-                if (root.typed >= root.min) {
+                if (!root.apply-when-finished && root.typed >= root.min) {
                     root.set(root.typed);
                 }
                 return accept;
             }
             if (event.text == Key.Backspace && root.typed >= 0) {
                 root.typed = root.typed < 10 ? -1 : Math.floor(root.typed / 10);
+                if (root.apply-when-finished) {
+                    root.notice = "";
+                }
                 return accept;
             }
             if (event.text == "\n" && root.typed >= 0) {
                 root.finish-typing();
                 return accept;
             }
-            root.typed = -1;
-            root.notice = "";
+            if (event.text == Key.Escape && root.apply-when-finished && root.typed >= 0) {
+                root.typed = -1;
+                root.notice = "";
+                return accept;
+            }
+            // Where typing waits, other keys leave it waiting: Tab (and Shift on the way to it) must not drop it.
+            if (!root.apply-when-finished) {
+                root.typed = -1;
+                root.notice = "";
+            }
             if (event.text == Key.UpArrow || event.text == Key.RightArrow) {
-                root.set(root.value + root.step);
+                root.step-by(root.step);
                 return accept;
             }
             if (event.text == Key.DownArrow || event.text == Key.LeftArrow) {
-                root.set(root.value - root.step);
+                root.step-by(-root.step);
                 return accept;
             }
             if (root.single-steps && (event.text == Key.PageUp || event.text == Key.PageDown || event.text == Key.Home || event.text == Key.End)) {
                 return reject;
             }
             if (event.text == Key.PageUp) {
-                root.set(root.value + 10 * root.step);
+                root.step-by(10 * root.step);
                 return accept;
             }
             if (event.text == Key.PageDown) {
-                root.set(root.value - 10 * root.step);
+                root.step-by(-10 * root.step);
                 return accept;
             }
             if (event.text == Key.Home) {
-                root.set(root.min);
+                root.jump(root.min);
                 return accept;
             }
             if (event.text == Key.End) {
-                root.set(root.max);
+                root.jump(root.max);
                 return accept;
             }
             return reject;
