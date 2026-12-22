@@ -96,6 +96,7 @@ export component HelpWindow inherits Window {
     callback fix-requested(fix: int);
     // "Rebuild from backup…": the host opens the confirmation with the newest backup's facts and acts on the answer.
     in property <bool> rebuild-open: false;
+    property <int> rebuild-closed: 0;
     in property <string> rebuild-date;
     in property <int> rebuild-items;
     in property <int> rebuild-boards;
@@ -227,7 +228,7 @@ export component HelpWindow inherits Window {
 
                     FormSection {
                         title: @tr("Checks");
-                        for c[i] in root.checks: Rectangle {
+                        for c in root.checks: Rectangle {
                             min-height: max(Space.hit * SystemLook.text-scale + 2 * Space.s2, row.preferred-height);
                             accessible-role: groupbox;
                             accessible-label: c.label + ": " + root.status-word(c.status);
@@ -270,6 +271,9 @@ export component HelpWindow inherits Window {
                                     horizontal-stretch: 0;
                                     alignment: center;
                                     Button {
+                                        // The question goes back to the button that asked it.
+                                        property <int> asked: root.rebuild-closed;
+                                        changed asked => { if (c.fix == 4) { self.focus(); } }
                                         text: root.fix-text(c.fix);
                                         enabled: !root.archive-busy || (c.fix != 1 && c.fix != 4) || root.mine(c.fix);
                                         loading: root.archive-busy && root.mine(c.fix);
@@ -605,7 +609,10 @@ export component HelpWindow inherits Window {
         body: SentenceTexts.join(root.rebuild-from, root.rebuild-then);
         dismissed => { root.rebuild-dismissed(); }
         // The dialog took the focus when it opened: give it back so Esc and F1 keep working after Cancel.
-        closed => { scope.focus(); }
+        closed => {
+            scope.focus();
+            root.rebuild-closed += 1;
+        }
         Button {
             text: @tr("Cancel");
             clicked => { root.rebuild-dismissed(); }

@@ -4028,6 +4028,39 @@ fn enter_on(r: &Rig, label: &str) -> String {
     "NOT REACHED".into()
 }
 
+/// Enter or Space held on "Done" is not meant for the row the keyboard goes back to.
+#[test]
+fn a_key_held_on_done_does_not_use_the_selected_row() {
+    on_ui_thread(|| {
+        for k in [Key::Return, Key::Space] {
+            let r = rig();
+            r.ui.invoke_select_mode_changed(true);
+            r.binding.redraw();
+            slint::platform::update_timers_and_animations();
+            for _ in 0..120 {
+                if focus_label(r.window()).as_deref() == Some("Done") {
+                    break;
+                }
+                press(r.window(), &key(Key::Tab));
+                slint::platform::update_timers_and_animations();
+            }
+            assert_eq!(focus_label(r.window()).as_deref(), Some("Done"), "control");
+            support::hold(r.window(), &key(k));
+            slint::platform::update_timers_and_animations();
+            assert!(!r.ui.get_select_mode(), "control: Done was pressed");
+            assert_eq!(r.ctl.borrow().services().keyboard.sent.len(), 0);
+            assert_eq!(r.ctl.borrow().services().clipboard.written.len(), 0);
+            assert_eq!(*r.effects.borrow(), [], "nothing pasted or opened");
+            press(r.window(), &key(Key::Return));
+            assert_eq!(
+                r.ctl.borrow().services().keyboard.sent.len(),
+                1,
+                "control: a fresh Enter pastes"
+            );
+        }
+    });
+}
+
 #[test]
 fn panel_strips_hand_the_keyboard_on_when_they_go() {
     on_ui_thread(|| {

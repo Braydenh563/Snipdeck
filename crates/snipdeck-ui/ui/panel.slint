@@ -1864,6 +1864,7 @@ export component PanelWindow inherits Window {
                 }
                 if (root.recent-open && root.search-focused && root.rsel >= 0) {
                     if (event.text == Key.Return) {
+                        if (event.repeat) { return accept; }
                         if (event.modifiers.shift) {
                             root.recent-copied(root.recent-rows[root.rsel].id);
                         } else {
@@ -1915,7 +1916,7 @@ export component PanelWindow inherits Window {
                     && root.rows[root.sel].is-header && !event.modifiers.control && !event.modifiers.alt && !event.modifiers.shift) {
                     if (event.text == Key.LeftArrow) { root.group-collapsed-set(root.sel, true); return accept; }
                     if (event.text == Key.RightArrow) { root.group-collapsed-set(root.sel, false); return accept; }
-                    if (event.text == Key.Return || event.text == Key.Space) { root.group-toggled(root.sel); return accept; }
+                    if (event.text == Key.Return || event.text == Key.Space) { if (!event.repeat) { root.group-toggled(root.sel); } return accept; }
                 }
                 // Cards, search empty: Left and Right step one tile (Up and Down a whole row of tiles).
                 if (root.eff-layout == PanelLayout.cards && root.search-focused && !root.searching && !root.list-hidden
@@ -1959,6 +1960,8 @@ export component PanelWindow inherits Window {
                 }
                 if (root.search-focused && !root.list-hidden) {
                     if (event.text == Key.Return) {
+                        // Held down on a button that handed the keyboard over, it is not meant for the item.
+                        if (event.repeat) { return accept; }
                         if (root.sel < 0 && root.searching) {
                             root.create-from-query();
                         } else {
@@ -1977,14 +1980,14 @@ export component PanelWindow inherits Window {
                 // focusable, so their own Space handling never sees the key). With a query,
                 // Space is a text key of the search field.
                 if (root.search-focused && event.text == " " && !root.searching && root.sel >= 0 && root.sel < root.rows.length && root.rows[root.sel].kind == ItemKind.sensitive && !root.list-hidden) {
-                    if (!root.held-reveal) {
+                    if (!root.held-reveal && !event.repeat) {
                         root.held-reveal = true;
                         root.reveal-requested(root.sel, true);
                     }
                     return accept;
                 }
                 if (root.search-focused && event.text == " " && !root.searching && root.sel >= 0 && root.sel < root.rows.length && root.rows[root.sel].kind != ItemKind.sensitive && !root.rows[root.sel].is-header && !root.list-hidden) {
-                    root.viewer-requested(root.sel);
+                    if (!event.repeat) { root.viewer-requested(root.sel); }
                     return accept;
                 }
                 if (root.symbols-open && !root.symbol-search-focused && !root.symbol-find-focused && !switcher.has-focus && !kebab.has-focus && event.text != " " && root.printable(event.text)) {

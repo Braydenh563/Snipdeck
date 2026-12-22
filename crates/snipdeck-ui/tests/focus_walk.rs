@@ -13,9 +13,9 @@ use std::{cell::Cell, rc::Rc};
 use i_slint_backend_testing::{AccessibleRole, ElementHandle};
 use slint::{ComponentHandle, Model, ModelRc, VecModel, platform::Key};
 use snipdeck_ui::{
-    BoardEditor, BoardManager, ColourContrastRow, ColourFormatRow, ColourState, HelpWindow,
-    ItemEditor, ListEditor, ListManager, MainSection, MainWindow, MasterProblem, OnboardingWindow,
-    PanelWindow, PasteRuleRow, SettingsPage, TagManager, TemplateFillWindow,
+    BoardEditor, BoardManager, ColourContrastRow, ColourFormatRow, ColourState, HelpCheck,
+    HelpWindow, ItemEditor, ListEditor, ListManager, MainSection, MainWindow, MasterProblem,
+    OnboardingWindow, PanelWindow, PasteRuleRow, SettingsPage, TagManager, TemplateFillWindow,
     layout::{focus_label, keep_keyboard},
 };
 
@@ -567,6 +567,32 @@ fn settings_and_help_hand_the_keyboard_on_when_a_control_goes_with_its_press() {
             hands_on(&mut bad, "Help, message", &ui, label, Key::Return, "");
         }
 
+        // "Cancel" in the rebuild question goes back to the button that asked it.
+        let ui = HelpWindow::new().expect("help");
+        editor_fixture::help(&ui);
+        ui.set_checks(ModelRc::new(VecModel::from(vec![HelpCheck {
+            label: "Library".into(),
+            detail: "Damaged".into(),
+            status: 2,
+            fix: 4,
+        }])));
+        let ui = shown(ui, 640.0, 1400.0);
+        let weak = ui.as_weak();
+        ui.on_fix_requested(move |_| weak.unwrap().set_rebuild_open(true));
+        let weak = ui.as_weak();
+        ui.on_rebuild_dismissed(move || weak.unwrap().set_rebuild_open(false));
+        tab_to(&ui, "Rebuild from backup…");
+        tap(&ui, Key::Return);
+        settle();
+        hands_on(
+            &mut bad,
+            "Help, rebuild question",
+            &ui,
+            "Cancel",
+            Key::Return,
+            "Rebuild from backup…",
+        );
+
         let ui = BoardManager::new().expect("board manager");
         editor_fixture::board_manager(&ui);
         ui.set_toast_text("Done".into());
@@ -612,6 +638,31 @@ fn the_item_editor_hands_the_keyboard_on_when_a_control_goes_with_its_press() {
             Key::Return,
             "Content",
         );
+
+        // Enter held on it is not typed into the text it goes to; the next press is.
+        let ui = editor();
+        ui.set_formatted(true);
+        let weak = ui.as_weak();
+        ui.on_remove_formatting_requested(move || weak.unwrap().set_formatted(false));
+        let before = ui.get_content();
+        tab_to(&ui, "Remove formatting, keep the text");
+        let enter = key(Key::Return);
+        ui.window()
+            .dispatch_event(slint::platform::WindowEvent::KeyPressed {
+                text: enter.as_str().into(),
+            });
+        for _ in 0..3 {
+            settle();
+            ui.window()
+                .dispatch_event(slint::platform::WindowEvent::KeyPressRepeated {
+                    text: enter.as_str().into(),
+                });
+        }
+        settle();
+        assert_eq!(focus_label(ui.window()), "Content", "control");
+        assert_eq!(ui.get_content(), before, "a held Enter typed blank lines");
+        tap(&ui, Key::Return);
+        assert_ne!(ui.get_content(), before, "control: Enter is typing again");
 
         let ui = editor();
         ui.invoke_open_find();

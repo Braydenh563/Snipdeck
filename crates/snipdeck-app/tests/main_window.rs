@@ -2413,6 +2413,52 @@ fn clear_filter_keeps_the_keyboard_somewhere() {
     });
 }
 
+/// Enter or Space held on a button that hands the keyboard to the items is not meant for the item under the cursor.
+#[test]
+fn a_key_held_on_clear_filter_does_not_use_the_item_it_hands_over_to() {
+    on_ui_thread(|| {
+        for k in [Key::Return, Key::Space] {
+            let r = filtered_with_the_keyboard_on("Clear filter");
+            support::hold(r.window(), &key(k));
+            frame(&r);
+            assert_eq!(r.ui.get_filter_chips().row_count(), 0, "the filter is gone");
+            assert!(r.ui.get_items_focused(), "control: the items took over");
+            {
+                let ctl = r.ctl.borrow();
+                assert_eq!(ctl.services().clipboard.written.len(), 0, "nothing used");
+            }
+            assert!(!r.ui.get_viewer().open, "nothing opened");
+            // A fresh press is the item's again.
+            tap(&r, Key::Return);
+            let used = r.ctl.borrow().services().clipboard.written.len();
+            assert_eq!(used, 1, "control: Enter uses the item");
+        }
+    });
+}
+
+/// The new-item box open, then a search: the box goes and every letter lands in the search.
+#[test]
+fn typing_a_search_with_the_box_open_keeps_the_keyboard_in_the_search() {
+    on_ui_thread(|| {
+        let r = rig();
+        click(
+            r.window(),
+            &element(&r.ui, "Email replies", AccessibleRole::ListItem),
+        );
+        frame(&r);
+        chord(r.window(), &[Key::Control], "n");
+        frame(&r);
+        assert_eq!(focus_label(r.window()).as_deref(), Some("New item"));
+        chord(r.window(), &[Key::Control], "f");
+        for letter in ["z", "z", "z"] {
+            type_text(r.window(), letter);
+            frame(&r);
+        }
+        assert_eq!(r.ui.get_query(), "zzz");
+        assert_eq!(focus_label(r.window()).as_deref(), Some("Search items"));
+    });
+}
+
 #[test]
 fn removing_one_filter_chip_keeps_the_keyboard_somewhere() {
     on_ui_thread(|| {

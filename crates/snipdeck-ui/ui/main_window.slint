@@ -492,8 +492,9 @@ export component MainWindow inherits Window {
     changed quick-add-shown => {
         if (!root.quick-add-shown && root.quick-open) {
             // The box's field had the focus and is gone with it: the items take it, so the window's keys keep working.
+            // Not when the search has it: typing there is what put the box away.
             root.quick-open = false;
-            root.focus-items();
+            if (!search.has-focus) { root.focus-items(); }
         }
     }
     function new-item() {
@@ -1767,6 +1768,7 @@ export component MainWindow inherits Window {
                     return accept;
                 }
                 if (event.text == Key.Return && root.searching && !root.in-trash) {
+                    if (event.repeat) { return accept; }
                     root.cursor = 0;
                     root.act(event.modifiers.shift ? ItemAction.copy : ItemAction.use, 0);
                     return accept;
@@ -2804,6 +2806,7 @@ export component MainWindow inherits Window {
                                 if (event.text == Key.Home) { root.move-recent(0); return accept; }
                                 if (event.text == Key.End) { root.move-recent(last); return accept; }
                                 if (event.text == Key.Return || event.text == " ") {
+                                    if (event.repeat) { return accept; }
                                     root.recent-copied(root.recent-rows[root.rcur].id);
                                     return accept;
                                 }
@@ -2868,7 +2871,7 @@ export component MainWindow inherits Window {
                             if (!ctrl && !shift && root.cur >= 0 && root.rows[root.cur].is-header) {
                                 if (event.text == Key.LeftArrow) { root.group-collapsed-set(root.cur, true); return accept; }
                                 if (event.text == Key.RightArrow) { root.group-collapsed-set(root.cur, false); return accept; }
-                                if (event.text == Key.Return) { root.group-toggled(root.cur); return accept; }
+                                if (event.text == Key.Return) { if (!event.repeat) { root.group-toggled(root.cur); } return accept; }
                                 if (event.text == Key.F2) { root.group-rename-requested(root.cur); return accept; }
                                 // With rows highlighted, Delete is theirs (below).
                                 if (event.text == Key.Delete && root.selected-count == 0) { if (!event.repeat) { root.group-delete-requested(root.cur); } return accept; }
@@ -2933,6 +2936,8 @@ export component MainWindow inherits Window {
                                 return accept;
                             }
                             if (event.text == Key.Return) {
+                                // Held down on a button that handed the keyboard over, it is not meant for the item.
+                                if (event.repeat) { return accept; }
                                 if (root.in-trash) {
                                     root.act(ItemAction.restore, root.cur);
                                 } else {
@@ -2962,7 +2967,7 @@ export component MainWindow inherits Window {
                                 return accept;
                             }
                             // Space: hold to reveal a sensitive item; on any other item it opens the viewer.
-                            if (event.text == " " && self.held-reveal >= 0) {
+                            if (event.text == " " && (self.held-reveal >= 0 || event.repeat)) {
                                 return accept;
                             }
                             if (event.text == " " && root.cur >= 0 && root.rows[root.cur].kind == ItemKind.sensitive) {

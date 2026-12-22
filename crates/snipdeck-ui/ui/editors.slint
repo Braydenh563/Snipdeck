@@ -862,6 +862,9 @@ export component ItemEditor inherits Window {
     // `content` and calls `place-selection`.
     callback indent-requested(text: string, anchor: int, caret: int, outdent: bool);
 
+    // A button gave the Content field the keyboard while its key was down: the repeats of that key are not typing.
+    property <bool> key-handed-over: false;
+
     // Text tools (the Content field's disclosure): they change `content` as a whole, by what the host answers.
     in-out property <bool> tools-open: false;
     in-out property <string> find-text;
@@ -1492,6 +1495,10 @@ export component ItemEditor inherits Window {
                                     if (root.ac-rows.length > 0) { root.ac-refresh(); }
                                 }
                                 key-intercept(event) => {
+                                    if (root.key-handed-over) {
+                                        if (event.repeat) { return true; }
+                                        root.key-handed-over = false;
+                                    }
                                     if (event.text == Key.Return && !event.modifiers.control && !event.modifiers.alt && !event.modifiers.meta && root.find-armed) {
                                         root.step(!event.modifiers.shift);
                                         return true;
@@ -1622,7 +1629,10 @@ export component ItemEditor inherits Window {
                                 a11y-label: @tr("Remove formatting, keep the text");
                                 clicked => {
                                     // This button goes with the formatting.
-                                    if (self.has-focus) { content-field.focus(); }
+                                    if (self.has-focus) {
+                                        root.key-handed-over = true;
+                                        content-field.focus();
+                                    }
                                     root.remove-formatting-requested();
                                 }
                                 changed has-focus => {
