@@ -771,7 +771,7 @@ mod tests {
     fn a_copy_made_before_the_target_is_asked_stays_and_no_key_goes_out() {
         let (w, end) = copied_during_the_wait("newer");
         assert_eq!(end, Grab::Unavailable);
-        assert!(w.keyboard.sent.is_empty());
+        assert_eq!(w.keyboard.sent.len(), 0);
         assert_eq!(held(&w), Some(Data::Text("newer".into())));
     }
 

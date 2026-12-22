@@ -6,7 +6,7 @@
 - An unconfirmed write puts the earlier clipboard back
 
 ## Next
-- Targeted tests, clippy on 1.100.0, one independent review, PR
+- Drive the PR; the hub merges
 
 ## Blocked
 - Windows behaviour needs the owner's playtest
