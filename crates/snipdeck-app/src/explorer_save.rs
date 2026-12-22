@@ -59,16 +59,18 @@ impl Loaded {
 /// within [`READ_WAIT`]).
 #[must_use]
 pub fn load(batch: &SaveBatch) -> (Vec<Loaded>, usize) {
-    load_within(batch, READ_WAIT, load_one)
+    load_within(batch, READ_WAIT, load_one, make)
 }
 
-/// [`load`] with the reader and the time limit given. The files are read one after another on a
-/// worker; the caller waits for each until `limit` has passed since the start, then counts the rest
-/// as skipped (the worker is left to finish on its own, reading at most one more file).
+/// [`load`] with the reader, the time limit and the maker given. The files are read one after
+/// another on a worker; the caller waits for each until `limit` has passed since the start, then
+/// counts the rest as skipped (the worker is left to finish on its own, reading at most one more
+/// file). What was read is then made into items.
 fn load_within(
     batch: &SaveBatch,
     limit: Duration,
-    read: impl Fn(SaveMode, &Path) -> Option<Loaded> + Send + 'static,
+    read: impl Fn(SaveMode, &Path) -> Option<Gathered> + Send + 'static,
+    make: impl Fn(Gathered) -> Option<Loaded>,
 ) -> (Vec<Loaded>, usize) {
     let (mode, paths): (SaveMode, Vec<PathBuf>) = (batch.mode, batch.paths.clone());
     let wanted = paths.len();
@@ -82,25 +84,42 @@ fn load_within(
         }
     });
     let deadline = Instant::now() + limit;
-    let mut loaded = Vec::new();
+    let mut read = Vec::new();
     let mut skipped = 0;
     let mut answered = 0;
     while answered < wanted {
         let wait = deadline.saturating_duration_since(Instant::now());
         match rx.recv_timeout(wait) {
-            Ok(Some(one)) => loaded.push(one),
+            Ok(Some(one)) => read.push(one),
             Ok(None) => skipped += 1,
             Err(_) => break,
         }
         answered += 1;
     }
+    // Decoding is not reading: it starts once the files are in and cannot drop one for being slow.
+    let mut loaded = Vec::new();
+    for one in read {
+        match make(one) {
+            Some(one) => loaded.push(one),
+            None => skipped += 1,
+        }
+    }
     (loaded, skipped + wanted - answered)
 }
 
-fn load_one(mode: SaveMode, path: &Path) -> Option<Loaded> {
+/// What was read of one file, before any picture is decoded.
+#[derive(Debug)]
+enum Gathered {
+    /// Nothing more to do.
+    Ready(Loaded),
+    /// A file's content.
+    Content { title: String, bytes: Vec<u8> },
+}
+
+fn load_one(mode: SaveMode, path: &Path) -> Option<Gathered> {
     match mode {
         SaveMode::Files => load_file(path),
-        SaveMode::Paths => load_path(path),
+        SaveMode::Paths => load_path(path).map(Gathered::Ready),
     }
 }
 
@@ -143,8 +162,8 @@ fn load_path(path: &Path) -> Option<Loaded> {
     })
 }
 
-/// "Save": the file's content as text or a picture.
-fn load_file(path: &Path) -> Option<Loaded> {
+/// "Save": the file's content.
+fn load_file(path: &Path) -> Option<Gathered> {
     // Look before opening: opening a device or pipe name can block.
     let meta = std::fs::metadata(path).ok()?;
     if !meta.is_file() || meta.len() == 0 || meta.len() > MAX_FILE_BYTES || content_is_remote(&meta)
@@ -158,11 +177,23 @@ fn load_file(path: &Path) -> Option<Loaded> {
     if u64::try_from(bytes.len()).ok()? > MAX_FILE_BYTES {
         return None;
     }
-    let title = title_of(path);
-    // A picture that does not decode is left to the text checks, which refuse binary files.
-    let bytes = match crate::picture::into_png(bytes) {
+    Some(Gathered::Content {
+        title: title_of(path),
+        bytes,
+    })
+}
+
+/// The item a file's content gives: a picture or text.
+fn make(read: Gathered) -> Option<Loaded> {
+    let (title, bytes) = match read {
+        Gathered::Ready(loaded) => return Some(loaded),
+        Gathered::Content { title, bytes } => (title, bytes),
+    };
+    // A picture that does not decode, or an animation (a PNG would stop it), is left to the text
+    // checks, which refuse binary files.
+    let bytes = match crate::picture::still_png(bytes) {
         Ok(png) => return Some(Loaded::Image { title, png }),
-        Err((_, bytes)) => bytes,
+        Err(bytes) => bytes,
     };
     let text = String::from_utf8(bytes).ok()?;
     let text = text.strip_prefix('\u{feff}').unwrap_or(&text);
@@ -210,11 +241,44 @@ mod tests {
     }
 
     #[test]
+    fn time_spent_turning_pictures_into_png_does_not_drop_files() {
+        let (loaded, skipped) = load_within(
+            &paths(&["a", "b", "c"]),
+            Duration::from_millis(300),
+            |_, p| Some(Gathered::Ready(one_text(&p.to_string_lossy()))),
+            |read| {
+                std::thread::sleep(Duration::from_millis(250));
+                make(read)
+            },
+        );
+        assert_eq!((loaded.len(), skipped), (3, 0));
+    }
+
+    #[test]
+    fn an_animated_picture_is_skipped_rather_than_flattened() {
+        use crate::picture::samples::{two_frame_gif, two_frame_webp};
+        let dir = tempfile::tempdir().expect("dir");
+        let gif = two_frame_gif([255, 0, 0, 255], [0, 0, 255, 255]);
+        for (name, bytes) in [("spin.gif", gif), ("wave.webp", two_frame_webp())] {
+            let path = dir.path().join(name);
+            std::fs::write(&path, bytes).expect("write");
+            let batch = SaveBatch {
+                mode: SaveMode::Files,
+                paths: vec![path],
+                left_out: 0,
+            };
+            assert_eq!(load(&batch), (Vec::new(), 1), "{name}");
+        }
+    }
+
+    #[test]
     fn files_that_answer_in_time_load_in_order() {
-        let (loaded, skipped) =
-            load_within(&paths(&["a", "b", "c"]), Duration::from_secs(30), |_, p| {
-                (p != Path::new("b")).then(|| one_text(&p.to_string_lossy()))
-            });
+        let (loaded, skipped) = load_within(
+            &paths(&["a", "b", "c"]),
+            Duration::from_secs(30),
+            |_, p| (p != Path::new("b")).then(|| Gathered::Ready(one_text(&p.to_string_lossy()))),
+            make,
+        );
         assert_eq!(loaded, [one_text("a"), one_text("c")]);
         assert_eq!(skipped, 1);
     }
@@ -231,8 +295,9 @@ mod tests {
                     // A dead mapped drive: blocks until the test lets go.
                     let _ = wait.lock().expect("lock").recv();
                 }
-                Some(one_text(&p.to_string_lossy()))
+                Some(Gathered::Ready(one_text(&p.to_string_lossy())))
             },
+            make,
         );
         assert_eq!(loaded, [one_text("a")]);
         assert_eq!(skipped, 3, "the stuck file and the two after it");

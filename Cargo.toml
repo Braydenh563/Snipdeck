@@ -27,6 +27,8 @@ image = { version = "0.25.10", default-features = false, features = ["bmp", "gif
 jiff = { version = "0.2.38", default-features = false, features = ["std", "tz-system", "tzdb-bundle-platform"] }
 miniz_oxide = "0.8.9"
 # Pure-Rust PNG decode: the Windows clipboard backend synthesizes CF_DIB from an item's PNG.
+zune-core = "0.5.3"
+zune-jpeg = "0.5.15"
 png = { version = "0.18.1", default-features = false }
 proptest = "1.12.0"
 # Pinned to the version Slint already pulls (Cargo.lock): the symbols crate renders Phosphor icons to PNG.

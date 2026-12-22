@@ -52,8 +52,8 @@ msgstr "225 %"
 msgid "A % needs a letter after it. Type %% for a % sign."
 msgstr "Um % precisa de uma letra depois. Digite %% para um sinal %."
 
-msgid "A PNG, JPEG, WebP, GIF or BMP picture. Snipdeck keeps its own copy as PNG."
-msgstr "Uma imagem PNG, JPEG, WebP, GIF ou BMP. O Snipdeck guarda a própria cópia como PNG."
+msgid "A PNG, JPEG, WebP, GIF or BMP picture. Snipdeck keeps its own copy as PNG; of an animated one, only the first frame."
+msgstr "Uma imagem PNG, JPEG, WebP, GIF ou BMP. O Snipdeck guarda a própria cópia como PNG; de uma animada, só o primeiro quadro."
 
 msgid "A Panel that a shortcut or the tray showed hides after a paste or copy. A Panel kept open stays, and a docked one tucks back into its tab after a paste."
 msgstr "Um Painel exibido por um atalho ou pela bandeja é ocultado depois de colar ou copiar. Um Painel mantido aberto permanece, e um acoplado se recolhe de volta à sua aba depois de colar."
@@ -2186,11 +2186,11 @@ msgstr "Layout"
 msgid "Leave delay"
 msgstr "Atraso ao sair"
 
-msgid "Leave empty to keep this picture. A new one can be PNG, JPEG, WebP, GIF or BMP."
-msgstr "Deixe vazio para manter esta imagem. A nova pode ser PNG, JPEG, WebP, GIF ou BMP."
+msgid "Leave empty to keep this file."
+msgstr "Deixe vazio para manter este arquivo."
 
-msgid "Leave empty to keep what is there now."
-msgstr "Deixe vazio para manter o que está aqui agora."
+msgid "Leave empty to keep this picture. A new one can be PNG, JPEG, WebP, GIF or BMP; of an animated one, only the first frame is kept."
+msgstr "Deixe vazio para manter esta imagem. A nova pode ser PNG, JPEG, WebP, GIF ou BMP; de uma animada, só o primeiro quadro é mantido."
 
 msgid "Left"
 msgstr "Esquerda"
@@ -3917,6 +3917,12 @@ msgstr "Salva o texto selecionado, ou então o que você copiou por último, com
 
 msgid "Saving changed text removes the formatting."
 msgstr "Salvar o texto alterado remove a formatação."
+
+msgid "Saving replaces the picture with this file. Of an animated one, only the first frame is kept."
+msgstr "Ao salvar, este arquivo substitui a imagem. De uma animada, só o primeiro quadro é mantido."
+
+msgid "Saving replaces the stored file with this one."
+msgstr "Ao salvar, este arquivo substitui o que está guardado."
 
 msgid "Saving…"
 msgstr "Salvando…"

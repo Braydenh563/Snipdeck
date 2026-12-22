@@ -52,8 +52,8 @@ msgstr "225 %"
 msgid "A % needs a letter after it. Type %% for a % sign."
 msgstr "% 后面需要一个字母。输入 %% 表示一个 % 符号。"
 
-msgid "A PNG, JPEG, WebP, GIF or BMP picture. Snipdeck keeps its own copy as PNG."
-msgstr "PNG、JPEG、WebP、GIF 或 BMP 图片。Snipdeck 会以 PNG 格式保存自己的副本。"
+msgid "A PNG, JPEG, WebP, GIF or BMP picture. Snipdeck keeps its own copy as PNG; of an animated one, only the first frame."
+msgstr "PNG、JPEG、WebP、GIF 或 BMP 图片。Snipdeck 会以 PNG 格式保存一份副本；动图只保留第一帧。"
 
 msgid "A Panel that a shortcut or the tray showed hides after a paste or copy. A Panel kept open stays, and a docked one tucks back into its tab after a paste."
 msgstr "通过快捷键或托盘显示的面板会在粘贴或复制后隐藏。保持打开的面板会保持显示，已停靠的面板会在粘贴后收回成标签。"
@@ -2175,11 +2175,11 @@ msgstr "布局"
 msgid "Leave delay"
 msgstr "离开延迟"
 
-msgid "Leave empty to keep this picture. A new one can be PNG, JPEG, WebP, GIF or BMP."
-msgstr "留空则保留此图片。新图片可以是 PNG、JPEG、WebP、GIF 或 BMP。"
+msgid "Leave empty to keep this file."
+msgstr "留空则保留此文件。"
 
-msgid "Leave empty to keep what is there now."
-msgstr "留空则保留现有内容。"
+msgid "Leave empty to keep this picture. A new one can be PNG, JPEG, WebP, GIF or BMP; of an animated one, only the first frame is kept."
+msgstr "留空则保留此图片。新图片可以是 PNG、JPEG、WebP、GIF 或 BMP；动图只保留第一帧。"
 
 msgid "Left"
 msgstr "左侧"
@@ -3889,6 +3889,12 @@ msgstr "将选中的文本（没有则用最近复制的内容）保存为新片
 
 msgid "Saving changed text removes the formatting."
 msgstr "保存修改后的文本会清除格式。"
+
+msgid "Saving replaces the picture with this file. Of an animated one, only the first frame is kept."
+msgstr "保存后，图片将替换为此文件。动图只保留第一帧。"
+
+msgid "Saving replaces the stored file with this one."
+msgstr "保存后，已存的文件将替换为此文件。"
 
 msgid "Saving…"
 msgstr "正在保存…"

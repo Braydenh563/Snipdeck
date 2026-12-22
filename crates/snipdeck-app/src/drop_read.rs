@@ -19,6 +19,8 @@ use std::{
     time::Duration,
 };
 
+use snipdeck_core::ItemKind;
+
 use crate::{controller::DropRun, item_editor::Source};
 
 /// About how many bytes one job reads before it hands them over (it always reads at least one
@@ -35,13 +37,38 @@ pub struct ReadJob {
     budget: u64,
 }
 
+/// A file read for a drop or a paste: what its item will hold.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ReadFile {
+    /// The file's name.
+    pub name: String,
+    /// The PNG of a still picture, else the file's bytes.
+    pub bytes: Vec<u8>,
+    /// Image for a picture turned into its PNG, else File.
+    pub kind: ItemKind,
+}
+
+impl From<Source> for ReadFile {
+    fn from(source: Source) -> Self {
+        let (bytes, kind) = match crate::picture::still_png(source.bytes) {
+            Ok(png) => (png, ItemKind::Image),
+            Err(bytes) => (bytes, ItemKind::File),
+        };
+        Self {
+            name: source.name,
+            bytes,
+            kind,
+        }
+    }
+}
+
 /// What a [`ReadJob`] read: one entry per file it got to, in order (`None` for a file that
 /// cannot be used: missing, a folder, empty, too large, unreadable), and the files it left for
 /// the next job.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct ReadDone {
     /// The files read, in drop order.
-    pub read: Vec<Option<Source>>,
+    pub read: Vec<Option<ReadFile>>,
     /// The files not yet read, in drop order.
     pub rest: Vec<PathBuf>,
 }
@@ -66,17 +93,10 @@ impl ReadJob {
         let mut used = 0_u64;
         let mut paths = self.paths.into_iter();
         for path in paths.by_ref() {
-            let source = crate::item_editor::read_source(
-                snipdeck_core::ItemKind::File,
-                &path.to_string_lossy(),
-            )
-            .ok()
-            // Converted here, off the UI thread: the item is made from the PNG.
-            .map(|mut source| {
-                source.bytes =
-                    crate::picture::into_png(source.bytes).unwrap_or_else(|(_, bytes)| bytes);
-                source
-            });
+            let source = crate::item_editor::read_source(ItemKind::File, &path.to_string_lossy())
+                .ok()
+                // Converted here, off the UI thread: the item is made from what comes out.
+                .map(ReadFile::from);
             used = used.saturating_add(
                 source
                     .as_ref()
@@ -194,6 +214,22 @@ mod tests {
                 path
             })
             .collect()
+    }
+
+    #[test]
+    fn a_job_hands_over_pictures_as_png_and_an_animation_as_it_is() {
+        use crate::picture::samples::{picture, two_frame_gif};
+        let dir = tempfile::tempdir().expect("dir");
+        let jpeg = dir.path().join("p.jpg");
+        std::fs::write(&jpeg, picture(image::ImageFormat::Jpeg, 5, 3)).expect("write");
+        let gif = two_frame_gif([255, 0, 0, 255], [0, 0, 255, 255]);
+        let spin = dir.path().join("spin.gif");
+        std::fs::write(&spin, &gif).expect("write");
+        let read = ReadJob::new(vec![jpeg, spin]).run().read;
+        let read: Vec<ReadFile> = read.into_iter().map(|r| r.expect("read")).collect();
+        assert_eq!(read[0].kind, ItemKind::Image);
+        assert!(read[0].bytes.starts_with(b"\x89PNG"));
+        assert_eq!((read[1].kind, &read[1].bytes), (ItemKind::File, &gif));
     }
 
     #[test]

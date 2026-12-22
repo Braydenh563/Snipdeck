@@ -345,9 +345,9 @@ pub fn capture_files<L: Library>(
     library.atomically(|batch| {
         // Last first, so the first file ends up on top.
         for (name, bytes) in files.into_iter().rev() {
-            let (bytes, png) = match crate::picture::into_png(bytes) {
+            let (bytes, png) = match crate::picture::still_png(bytes) {
                 Ok(png) => (png, true),
-                Err((_, bytes)) => (bytes, false),
+                Err(bytes) => (bytes, false),
             };
             let kind = if png { ItemKind::Image } else { ItemKind::File };
             let item = Item::new(list.id, name.clone(), kind, now);
@@ -589,6 +589,33 @@ mod tests {
         first.view = snipdeck_core::ListView::Palette;
         store.update_list(&first).expect("update");
         assert_eq!(name(&store, Some(swatches.id)), "Swatches");
+    }
+
+    #[test]
+    fn an_animated_picture_is_kept_as_the_file_it_is() {
+        use crate::picture::samples::{two_frame_gif, two_frame_webp};
+        let (mut store, notes, _) = library();
+        let list = dest(&store, notes);
+        let gif = two_frame_gif([255, 0, 0, 255], [0, 0, 255, 255]);
+        for (name, bytes) in [("spin.gif", gif), ("wave.webp", two_frame_webp())] {
+            let saved = capture_files(
+                &mut store,
+                &list,
+                vec![(name.to_owned(), bytes.clone())],
+                now(),
+            )
+            .expect("saved");
+            let Captured::Saved { item, .. } = saved else {
+                panic!("{saved:?}");
+            };
+            assert_eq!(store.item(item).expect("item").kind, ItemKind::File);
+            let formats = store.formats(item).expect("formats");
+            let Some(Format::Files(files)) = formats.iter().next() else {
+                panic!("{formats:?}");
+            };
+            let held = store.read(files[0].content()).expect("read");
+            assert_eq!(held.as_ref(), bytes.as_slice(), "{name}: every frame");
+        }
     }
 
     #[test]

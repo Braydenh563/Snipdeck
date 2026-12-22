@@ -735,6 +735,79 @@ fn a_chosen_replacement_is_kept_in_the_draft() {
     assert_eq!(v.fields.source_path, new);
 }
 
+#[test]
+fn replacing_the_picture_of_a_sensitive_item_keeps_it_sensitive() {
+    let data = tempfile::tempdir().expect("dir");
+    let provider = SharedProvider::new();
+    let files = tempfile::tempdir().expect("dir");
+    // Only an older library or an import holds one: the editor cannot make it.
+    let id = {
+        let mut store = Store::open(data.path()).expect("store");
+        demo::seed(&mut store, now()).expect("seed");
+        let list = store.all_items().expect("items")[0].list_id;
+        let mut item = Item::new(list, "Card scan".into(), ItemKind::Image, now());
+        item.sensitive = true;
+        let png = Content::Inline(Inline::new(tiny_png()).expect("inline"));
+        let formats = Formats::new(vec![Format::Png(png)]).expect("formats");
+        store
+            .insert_item(&item, &formats, Placement::Last)
+            .expect("item");
+        item.id
+    };
+    let mut ctl = on_disk(&provider, true, data.path());
+    ctl.unlock_library();
+    let new = noise_png(5);
+    replace(&mut ctl, id, &write(files.path(), "new.png", &new));
+    assert!(!ctl.item_editor_open(), "saved");
+    assert_eq!(held(&ctl, id), new);
+    assert!(ctl.store().item(id).expect("item").sensitive);
+    assert_no_plaintext(data.path(), &[&new[new.len() - 64..]]);
+}
+
+/// Removes every file under `dir` whose content is `bytes`, and says how many there were.
+fn remove_files_holding(dir: &Path, bytes: &[u8]) -> usize {
+    let mut removed = 0;
+    for entry in std::fs::read_dir(dir)
+        .expect("dir")
+        .map(|e| e.expect("entry"))
+    {
+        let path = entry.path();
+        if path.is_dir() {
+            removed += remove_files_holding(&path, bytes);
+        } else if std::fs::read(&path).is_ok_and(|b| b == bytes) {
+            std::fs::remove_file(&path).expect("removed");
+            removed += 1;
+        }
+    }
+    removed
+}
+
+#[test]
+fn undo_says_so_when_the_replaced_picture_could_not_be_kept() {
+    let data = tempfile::tempdir().expect("dir");
+    let provider = SharedProvider::new();
+    let files = tempfile::tempdir().expect("dir");
+    let mut ctl = on_disk(&provider, true, data.path());
+    let (old, new) = (noise_png(6), noise_png(7));
+    let id = save_attachment(
+        &mut ctl,
+        ItemKind::Image,
+        "Logo",
+        &write(files.path(), "old.png", &old),
+    );
+    ctl.open_item_editor(id);
+    let v = view(&ctl);
+    assert_eq!(remove_files_holding(data.path(), &old), 1, "the blob file");
+    ctl.item_editor_save(&EditorInput {
+        source_path: write(files.path(), "new.png", &new),
+        ..v.fields
+    });
+    assert!(!ctl.item_editor_open(), "saved");
+    ctl.undo();
+    assert_eq!(toast(&ctl), ToastMessage::UndoStopped);
+    assert_eq!(held(&ctl, id), new);
+}
+
 // ---- Checks ------------------------------------------------------------------------------------
 
 #[test]

@@ -1053,6 +1053,18 @@ export component ItemEditor inherits Window {
         : (root.show-errors && root.content-missing) ? @tr("Add some text, or cancel.") : "";
     property <string> source-shown-error: root.source-error != "" ? root.source-error
         : (root.show-errors && root.source-missing) ? @tr("Choose a file, or cancel.") : "";
+    // Under the path field, and read out with it.
+    property <string> source-help: root.is-new
+        ? (root.kind-index == 4
+            ? @tr("A PNG, JPEG, WebP, GIF or BMP picture. Snipdeck keeps its own copy as PNG; of an animated one, only the first frame.")
+            : @tr("Snipdeck keeps its own copy of the file."))
+        : root.source-path != ""
+            ? (root.kind-index == 4
+                ? @tr("Saving replaces the picture with this file. Of an animated one, only the first frame is kept.")
+                : @tr("Saving replaces the stored file with this one."))
+            : (root.kind-index == 4
+                ? @tr("Leave empty to keep this picture. A new one can be PNG, JPEG, WebP, GIF or BMP; of an animated one, only the first frame is kept.")
+                : @tr("Leave empty to keep this file."));
     property <[PlaceholderHelp]> placeholders: [
         { token: "{field:Name}", help: @tr("Asks for a value each time") },
         { token: "{choice:Name|a|b}", help: @tr("Asks you to pick one of the options") },
@@ -1110,11 +1122,16 @@ export component ItemEditor inherits Window {
         title-field.focus();
         root.reveal-field(title-field.absolute-position.y, title-field.height);
     }
+    // The path field may already hold the cursor and be scrolled away, so it is asked for again each time.
+    function show-source-error() {
+        root.preview-on = false;
+        root.source-focus-request += 1;
+    }
     changed content-error => { if (root.content-error != "") { root.show-content-error(); } }
     // The text comes first in reading order: with both refused, the cursor goes to the text.
-    changed title-error => { if (root.title-error != "") { if (root.content-error != "") { root.leave-preview(); } else { root.show-title-error(); } } }
+    changed title-error => { if (root.title-error != "") { if (root.content-error != "" || root.source-error != "") { root.leave-preview(); } else { root.show-title-error(); } } }
     changed privacy-error => { if (root.privacy-error != "") { root.leave-preview(); } }
-    changed source-error => { if (root.source-error != "") { root.leave-preview(); } }
+    changed source-error => { if (root.source-error != "") { root.show-source-error(); } }
     // A name typed in "New tag" becomes a tag (Enter, the Add button, or Save with the name still in the field).
     function commit-new-tag() -> bool {
         if (new-tag.text != "") {
@@ -1147,6 +1164,8 @@ export component ItemEditor inherits Window {
             // The first refusal in reading order: the text sits above the title.
             if (root.content-missing || root.content-error != "") {
                 root.show-content-error();
+            } else if (root.source-missing || root.source-error != "") {
+                root.show-source-error();
             } else if (root.title-error != "") {
                 root.show-title-error();
             }
@@ -1584,13 +1603,9 @@ export component ItemEditor inherits Window {
                             }
                             if !root.text-kind: FormField {
                                 label: root.source-label;
-                                helper: root.is-new
-                                    ? (root.kind-index == 4
-                                        ? @tr("A PNG, JPEG, WebP, GIF or BMP picture. Snipdeck keeps its own copy as PNG.")
-                                        : @tr("Snipdeck keeps its own copy of the file."))
-                                    : (root.kind-index == 4
-                                        ? @tr("Leave empty to keep this picture. A new one can be PNG, JPEG, WebP, GIF or BMP.")
-                                        : @tr("Leave empty to keep what is there now."));
+                                helper: root.source-help;
+                                property <int> asked-for: root.source-focus-request;
+                                changed asked-for => { root.reveal-field(self.absolute-position.y, self.height); }
                                 HorizontalLayout {
                                     spacing: Space.s2;
                                     source-field := TextField {
@@ -1598,6 +1613,7 @@ export component ItemEditor inherits Window {
                                         label: root.source-label;
                                         placeholder: @tr("Path to the file");
                                         error: root.source-shown-error;
+                                        description: root.source-help;
                                         text <=> root.source-path;
                                         focus-request: root.source-focus-request;
                                         edited(t) => { root.touch(); }

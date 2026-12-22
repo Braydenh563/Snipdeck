@@ -52,8 +52,8 @@ msgstr "225 %"
 msgid "A % needs a letter after it. Type %% for a % sign."
 msgstr "% の後ろには文字が必要です。% 記号は %% と入力してください。"
 
-msgid "A PNG, JPEG, WebP, GIF or BMP picture. Snipdeck keeps its own copy as PNG."
-msgstr "PNG、JPEG、WebP、GIF、BMP の画像。Snipdeck が PNG として独自のコピーを保存します。"
+msgid "A PNG, JPEG, WebP, GIF or BMP picture. Snipdeck keeps its own copy as PNG; of an animated one, only the first frame."
+msgstr "PNG、JPEG、WebP、GIF、BMP の画像。Snipdeck は PNG にしたコピーを保存します。アニメーションは最初のコマだけになります。"
 
 msgid "A Panel that a shortcut or the tray showed hides after a paste or copy. A Panel kept open stays, and a docked one tucks back into its tab after a paste."
 msgstr "ショートカットまたはトレイから表示したパネルは、貼り付けやコピーの後に隠れます。開いたままにしたパネルはそのまま残り、固定したパネルは貼り付けの後にタブへ収まります。"
@@ -2175,11 +2175,11 @@ msgstr "レイアウト"
 msgid "Leave delay"
 msgstr "離れたときの待ち時間"
 
-msgid "Leave empty to keep this picture. A new one can be PNG, JPEG, WebP, GIF or BMP."
-msgstr "空欄のままにすると、この画像が残ります。新しい画像は PNG、JPEG、WebP、GIF、BMP が使えます。"
+msgid "Leave empty to keep this file."
+msgstr "空欄のままにすると、このファイルが残ります。"
 
-msgid "Leave empty to keep what is there now."
-msgstr "空欄のままにすると、今の内容が残ります。"
+msgid "Leave empty to keep this picture. A new one can be PNG, JPEG, WebP, GIF or BMP; of an animated one, only the first frame is kept."
+msgstr "空欄のままにすると、この画像が残ります。新しい画像は PNG、JPEG、WebP、GIF、BMP が使えます。アニメーションは最初のコマだけが残ります。"
 
 msgid "Left"
 msgstr "左"
@@ -3889,6 +3889,12 @@ msgstr "選択中のテキスト、なければ最後にコピーした内容を
 
 msgid "Saving changed text removes the formatting."
 msgstr "テキストを変更して保存すると、書式は削除されます。"
+
+msgid "Saving replaces the picture with this file. Of an animated one, only the first frame is kept."
+msgstr "保存すると、画像がこのファイルに置き換わります。アニメーションは最初のコマだけが残ります。"
+
+msgid "Saving replaces the stored file with this one."
+msgstr "保存すると、保存されているファイルがこのファイルに置き換わります。"
 
 msgid "Saving…"
 msgstr "保存中…"

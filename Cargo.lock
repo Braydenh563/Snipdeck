@@ -4548,6 +4548,8 @@ dependencies = [
  "uuid",
  "winresource",
  "zeroize",
+ "zune-core",
+ "zune-jpeg",
 ]
 
 [[package]]

@@ -898,15 +898,24 @@ fn an_existing_image_item_takes_a_replacement_picture() {
         let ed = r.ed();
         assert_eq!(ed.get_source_path(), "");
         let field = find(&ed, "Replace picture", AccessibleRole::TextInput);
-        assert_eq!(
+        let said = || {
             field
                 .accessible_description()
-                .as_deref()
-                .unwrap_or_default(),
-            ""
+                .unwrap_or_default()
+                .to_string()
+        };
+        assert!(
+            said().starts_with("Leave empty to keep this picture."),
+            "{}",
+            said()
         );
         ed.set_source_path(bmp(7).into());
         settle();
+        assert!(
+            said().starts_with("Saving replaces the picture"),
+            "{}",
+            said()
+        );
         save(&ed);
         assert!(!r.editor_shown());
         r.ctl.borrow_mut().open_item_editor(id);

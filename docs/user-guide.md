@@ -42,10 +42,10 @@ goes into the list you were looking at.
 | **Code** | Code, pasted as plain text. |
 | **Link** | The address, such as `https://example.com`. |
 | **Template** | Text with placeholders (see below). |
-| **Image** | A PNG, JPEG, WebP, GIF or BMP picture. Press **Browse** and choose the file. Snipdeck keeps it as a PNG (of an animated GIF, the first frame). Up to 50 megapixels. |
+| **Image** | A PNG, JPEG, WebP, GIF or BMP picture. Press **Browse** and choose the file. Snipdeck keeps it as a PNG (of an animated GIF or WebP, the first frame only). Up to 50 megapixels. An animated one that you copy or drop in stays a File item, so that it keeps moving. |
 | **File** | Any file. Press **Browse** and choose it. Snipdeck keeps its own copy. |
 
-To change the picture or file of an item you already have, open it in the editor, type a path under **Replace picture** or **Replace file** (or press **Browse**) and save. Leave it empty to keep what is there. **Undo** brings the old one back.
+To change the picture or file of an item you already have, open it in the editor, type a path under **Replace picture** or **Replace file** (or press **Browse**) and save. Leave it empty to keep the file the item has. **Undo** brings the old one back.
 
 The editor shows a banner if it restored changes you had not saved. A text over 16 KB opens in full and you can edit it, one part at a time: **Previous part** and **Next part** move between parts ("Part 2 of 5"). Parts break at line ends. Tags, template chips, Save and the Text tools work on the whole text. A text over 16 KB keeps no draft. The limit is 5 MB.
 

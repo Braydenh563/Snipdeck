@@ -52,8 +52,8 @@ msgstr "225 %"
 msgid "A % needs a letter after it. Type %% for a % sign."
 msgstr "Auf ein % muss ein Buchstabe folgen. Tippe %% für ein %-Zeichen."
 
-msgid "A PNG, JPEG, WebP, GIF or BMP picture. Snipdeck keeps its own copy as PNG."
-msgstr "Ein PNG-, JPEG-, WebP-, GIF- oder BMP-Bild. Snipdeck behält eine eigene Kopie als PNG."
+msgid "A PNG, JPEG, WebP, GIF or BMP picture. Snipdeck keeps its own copy as PNG; of an animated one, only the first frame."
+msgstr "Ein PNG-, JPEG-, WebP-, GIF- oder BMP-Bild. Snipdeck behält eine eigene Kopie als PNG; von einem animierten nur das erste Einzelbild."
 
 msgid "A Panel that a shortcut or the tray showed hides after a paste or copy. A Panel kept open stays, and a docked one tucks back into its tab after a paste."
 msgstr "Ein Panel, das ein Tastenkürzel oder das Tray-Symbol angezeigt hat, wird nach dem Einfügen oder Kopieren ausgeblendet. Ein offen gehaltenes Panel bleibt sichtbar, ein angedocktes zieht sich nach dem Einfügen zu seinem Reiter zurück."
@@ -2186,11 +2186,11 @@ msgstr "Layout"
 msgid "Leave delay"
 msgstr "Verzögerung beim Verlassen"
 
-msgid "Leave empty to keep this picture. A new one can be PNG, JPEG, WebP, GIF or BMP."
-msgstr "Leer lassen, um dieses Bild zu behalten. Ein neues kann PNG, JPEG, WebP, GIF oder BMP sein."
+msgid "Leave empty to keep this file."
+msgstr "Leer lassen, um diese Datei zu behalten."
 
-msgid "Leave empty to keep what is there now."
-msgstr "Leer lassen, um den jetzigen Inhalt zu behalten."
+msgid "Leave empty to keep this picture. A new one can be PNG, JPEG, WebP, GIF or BMP; of an animated one, only the first frame is kept."
+msgstr "Leer lassen, um dieses Bild zu behalten. Ein neues kann PNG, JPEG, WebP, GIF oder BMP sein; von einem animierten wird nur das erste Einzelbild behalten."
 
 msgid "Left"
 msgstr "Links"
@@ -3917,6 +3917,12 @@ msgstr "Speichert den markierten Text, sonst das zuletzt Kopierte, als neuen Tex
 
 msgid "Saving changed text removes the formatting."
 msgstr "Beim Speichern geänderten Texts wird die Formatierung entfernt."
+
+msgid "Saving replaces the picture with this file. Of an animated one, only the first frame is kept."
+msgstr "Beim Speichern ersetzt diese Datei das Bild. Von einem animierten Bild wird nur das erste Einzelbild behalten."
+
+msgid "Saving replaces the stored file with this one."
+msgstr "Beim Speichern ersetzt diese Datei die gespeicherte."
 
 msgid "Saving…"
 msgstr "Wird gespeichert…"

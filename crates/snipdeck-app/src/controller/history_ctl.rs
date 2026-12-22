@@ -317,6 +317,32 @@ fn or_first(
     }
 }
 
+/// The formats an update writes back with `snap`; `None` leaves the item's as they are.
+fn formats_back(
+    b: &mut Batch<'_>,
+    snap: &Snap,
+    plain: &mut bool,
+) -> snipdeck_store::Result<Option<snipdeck_core::Formats>> {
+    // A replaced picture or file: its blob went with the edit and is stored again.
+    for bytes in &snap.blobs {
+        snipdeck_store::BlobStore::put(b, bytes.clone())?;
+    }
+    Ok(match (snap.formats.as_ref(), snap.text.as_deref()) {
+        // The formats the edit dropped or replaced, while all their bytes are stored.
+        (Some(kept), _) if readable(b, kept) => Some(kept.clone()),
+        (kept, Some(text)) => {
+            *plain |= kept.is_some();
+            Some(snipdeck_core::Formats::new(vec![
+                snipdeck_core::Format::Text(snipdeck_store::BlobStore::put(
+                    b,
+                    text.as_bytes().to_vec(),
+                )?),
+            ])?)
+        }
+        (_, None) => None,
+    })
+}
+
 /// Applies one change inside a transaction. `plain` is set when the formats a change had to put
 /// back were gone, so only the text could be written.
 fn apply(
@@ -347,24 +373,7 @@ fn apply(
             let mut item = after.item.clone();
             let live: std::collections::BTreeSet<_> = b.tags()?.into_iter().map(|t| t.id).collect();
             item.tags.retain(|t| live.contains(t));
-            // A replaced picture or file: its blob went with the edit and is stored again.
-            for bytes in &after.blobs {
-                snipdeck_store::BlobStore::put(b, bytes.clone())?;
-            }
-            let formats = match (after.formats.as_ref(), after.text.as_deref()) {
-                // The formats the edit dropped or replaced, while all their bytes are stored.
-                (Some(kept), _) if readable(b, kept) => Some(kept.clone()),
-                (kept, Some(text)) => {
-                    *plain |= kept.is_some();
-                    Some(snipdeck_core::Formats::new(vec![
-                        snipdeck_core::Format::Text(snipdeck_store::BlobStore::put(
-                            b,
-                            text.as_bytes().to_vec(),
-                        )?),
-                    ])?)
-                }
-                (_, None) => None,
-            };
+            let formats = formats_back(b, after, plain)?;
             b.update_item(&item, formats.as_ref())?;
             if let Some(trigger) = &after.trigger {
                 // A code another item took in the meantime stays with that item.

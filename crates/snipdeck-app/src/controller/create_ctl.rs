@@ -19,7 +19,7 @@ use super::history_ctl::item_targets;
 use super::{Controller, Library, Toast, ToastKind, ToastMessage, Undo, failed, neutral};
 use crate::{
     capture::{self, Captured},
-    drop_read::{ReadDone, ReadJob},
+    drop_read::{ReadDone, ReadFile, ReadJob},
     explorer_save::{self, Loaded},
     history::{Action, Change},
     host::ClipboardText,
@@ -176,7 +176,7 @@ where
                 run.skipped += 1;
                 continue;
             };
-            let Ok(made) = self.made_from_source(source, run.list, run.now) else {
+            let Ok(made) = self.made_from_file(source, run.list, run.now) else {
                 self.show_toast(failed());
                 return None;
             };
@@ -501,7 +501,7 @@ where
                 else {
                     return Ok(None);
                 };
-                return self.made_from_source(source, list, now).map(Some);
+                return self.made_from_file(source.into(), list, now).map(Some);
             }
         };
         Ok(Some(Made {
@@ -510,24 +510,21 @@ where
         }))
     }
 
-    /// Stores the bytes of a file that was read and makes its item: a picture becomes an Image
-    /// item holding its PNG, any other file a File item.
-    fn made_from_source(
+    /// Stores the bytes of a file that was read and makes its item: an Image item holding the PNG
+    /// of a picture, else a File item. Nothing is decoded here: the reader did that.
+    fn made_from_file(
         &mut self,
-        source: item_editor::Source,
+        source: ReadFile,
         list: ListId,
         now: snipdeck_core::Timestamp,
     ) -> snipdeck_store::Result<Made> {
-        let (bytes, kind) = match picture::into_png(source.bytes) {
-            Ok(png) => (png, ItemKind::Image),
-            Err((_, bytes)) => (bytes, ItemKind::File),
-        };
-        let item = Item::new(list, source.name.clone(), kind, now);
+        let ReadFile { name, bytes, kind } = source;
+        let item = Item::new(list, name.clone(), kind, now);
         let content = self.store.put(bytes)?;
         let format = if kind == ItemKind::Image {
             Format::Png(content)
         } else {
-            Format::Files(vec![FileEntry::new(&source.name, content)?])
+            Format::Files(vec![FileEntry::new(&name, content)?])
         };
         Ok(Made {
             item,

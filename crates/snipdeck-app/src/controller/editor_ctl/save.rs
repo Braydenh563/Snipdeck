@@ -87,7 +87,8 @@ where
             slot.original_kind
         };
         let is_text = item_editor::is_text_kind(kind);
-        let sensitive = is_text && input.sensitive;
+        // A picture or file cannot be made Sensitive here; one that already is stays so.
+        let sensitive = input.sensitive && (is_text || slot.original_sensitive);
         let mut refused = false;
 
         let title = match item_editor::check_title(&input.title) {
@@ -518,8 +519,8 @@ fn blobs_of(store: &impl BlobStore, formats: &Formats) -> Option<Vec<Vec<u8>>> {
 }
 
 /// The step of an edit that replaced an item's picture or file: the other fields as [`edit_step`]
-/// records them, with the old and the new formats and their bytes. An old picture or file that
-/// could not be read is not brought back by Undo; a sensitive item's is never copied here.
+/// records them, with the old and the new formats and their bytes. Undo stops, and says so, at a
+/// content that could not be read and at a sensitive item's, which is never copied here.
 fn replace_step(
     before: &Item,
     after: &Item,
@@ -530,10 +531,12 @@ fn replace_step(
     if before.sensitive || after.sensitive {
         return (Action::Edit, vec![Change::Barrier(after.id)]);
     }
+    // An Undo that could not put the old content back says so instead of keeping the new one.
+    let (Some(old), Some(new)) = (old, new) else {
+        return (Action::Edit, vec![Change::Barrier(after.id)]);
+    };
     let (_, mut changes) = edit_step(before, after, (None, None), None, None, triggers);
-    if let ([Change::Update { before, after }], Some(old), Some(new)) =
-        (changes.as_mut_slice(), old, new)
-    {
+    if let [Change::Update { before, after }] = changes.as_mut_slice() {
         (before.formats, before.blobs) = (Some(old.0), old.1);
         (after.formats, after.blobs) = (Some(new.0), new.1);
     }
