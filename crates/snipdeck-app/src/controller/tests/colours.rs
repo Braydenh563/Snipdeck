@@ -5,6 +5,7 @@ use snipdeck_colour::{Format as Fmt, Rgba8};
 
 use super::*;
 use crate::controller::colour_ctl::SaveTarget;
+use crate::controller::main_ctl::boards::ListContents;
 
 const BLUE: Rgba8 = Rgba8::rgb(58, 123, 213);
 
@@ -335,7 +336,7 @@ fn a_deleted_home_list_is_made_again_on_the_next_save() {
     let mut w = world();
     w.ctl.save_colour(BLUE, SaveTarget::Home);
     let first = colours_list(&w).unwrap();
-    w.ctl.trash_list(first, "Saved colours".to_owned());
+    w.ctl.main_delete_list(first, ListContents::Delete);
     assert!(w.ctl.save_colour(BLUE, SaveTarget::Home));
     let second = colours_list(&w).unwrap();
     assert_ne!(first, second);

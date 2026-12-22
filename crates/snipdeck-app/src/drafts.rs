@@ -267,6 +267,51 @@ impl Drafts {
         self.dir.join(key.file_name())
     }
 
+    /// The items with a draft file here. Files that are not named like an item's draft are not
+    /// listed; an unreadable folder lists nothing.
+    #[must_use]
+    pub fn items(&self) -> Vec<ItemId> {
+        let files = fs::read_dir(&self.dir).into_iter().flatten().flatten();
+        files
+            .filter_map(|file| {
+                let name = file.file_name();
+                let name = name.to_str()?;
+                // A side file a crash left behind holds a whole draft too.
+                name.strip_suffix(".json")
+                    .or_else(|| name.strip_suffix(".json.tmp"))?
+                    .parse()
+                    .ok()
+            })
+            .collect()
+    }
+
+    /// Where it is noted since when no item answers for the draft of `id`.
+    fn missing_path(&self, id: ItemId) -> PathBuf {
+        self.dir.join(format!("{id}.missing"))
+    }
+
+    /// Since when (Unix seconds) the library has had no item for the draft of `id`, as noted by
+    /// [`note_missing`](Self::note_missing).
+    #[must_use]
+    pub fn missing_since(&self, id: ItemId) -> Option<i64> {
+        let noted = fs::read_to_string(self.missing_path(id)).ok()?;
+        noted.trim().parse().ok()
+    }
+
+    /// Notes that the library has no item for the draft of `id` at `now` (Unix seconds).
+    ///
+    /// # Errors
+    ///
+    /// The note could not be written.
+    pub fn note_missing(&self, id: ItemId, now: i64) -> io::Result<()> {
+        fs::write(self.missing_path(id), now.to_string())
+    }
+
+    /// The item of the draft of `id` is there (again): takes the note away.
+    pub fn forget_missing(&self, id: ItemId) {
+        let _ = fs::remove_file(self.missing_path(id));
+    }
+
     /// The draft of `key`, if there is one this version can read. A damaged, oversized or
     /// foreign file reads as "no draft" (and stays for the user to look at). When the draft is
     /// unreadable but a finished side file is there, a crash fell between zeroing the old draft
@@ -338,6 +383,9 @@ impl Drafts {
     ///
     /// The file exists and could not be removed.
     pub fn clear(&self, key: DraftKey) -> io::Result<()> {
+        if let DraftKey::Item(id) = key {
+            self.forget_missing(id);
+        }
         let path = self.path(key);
         // A side file a crash left behind holds a whole draft too.
         let side = path.with_extension("json.tmp");

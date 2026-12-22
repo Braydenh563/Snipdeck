@@ -3,7 +3,6 @@
 use super::super::group_ctl::Surface;
 use snipdeck_core::{BoardId, ItemId, ListId, Placement, Sort};
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
-use snipdeck_store::Trashable;
 
 use super::super::{
     Controller, Effect, HelpTopic, Library, Toast, ToastKind, ToastMessage, failed,
@@ -110,21 +109,6 @@ where
             });
         }
         written.ok().map(|(path, _)| path)
-    }
-
-    pub(in crate::controller) fn trash_list(&mut self, id: ListId, name: String) {
-        let now = self.clock.now();
-        match self.store.trash(Trashable::List(id), now) {
-            Ok(()) => {
-                let step = self.record_step(
-                    Action::Delete,
-                    vec![Change::Trash(vec![Trashable::List(id)])],
-                );
-                self.show_undo_toast(neutral_toast(ToastMessage::ListTrashed { name }), step);
-                self.library_changed();
-            }
-            Err(_) => self.show_toast(failed()),
-        }
     }
 
     /// Alt+Up / Alt+Down on list `index` of the sidebar.
