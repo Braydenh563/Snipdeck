@@ -60,7 +60,8 @@ pub enum Grab {
     /// The Target copied its selection: the clipboard as the copy left it (text, and the
     /// formatted flavours that came with it).
     Selection(RichClip),
-    /// The Target's copy carries a "keep me out" mark (a password manager): nothing is read.
+    /// The Target's copy carries a "keep me out" mark (a password manager), or whether it does
+    /// could not be seen: nothing is used.
     Excluded,
     /// The Target was asked to copy and did not answer in time: nothing was selected, or it is
     /// slow. A late copy may still land on the clipboard.
@@ -94,7 +95,8 @@ enum Stage {
     /// Waiting for the user to let go of `Alt` or `Win` (since when), as a paste does.
     Releasing(Duration),
     /// `Ctrl+C` is out; waiting for the clipboard to stop being the probe (looks so far).
-    Answering(u32),
+    /// With what the Target answered once its text was read but not yet its marks.
+    Answering(u32, Option<Over>),
     /// The grab is over, but the user's clipboard is not back yet (tried since).
     Restoring {
         grab: Grab,
@@ -121,6 +123,13 @@ enum Over {
     /// Whatever is there: a Target that never answered may copy late, and that cannot be told
     /// from a copy of the user's.
     Anything,
+}
+
+impl Over {
+    /// Whether `text` is the Target's copy.
+    fn is_answer(&self, text: &str) -> bool {
+        matches!(self, Self::Answer { text: answer, .. } if answer.matches(text))
+    }
 }
 
 /// Whether the clipboard may be replaced now.
@@ -191,7 +200,7 @@ impl<C: Clipboard + ClipboardText> PendingCapture<C> {
                     if !asked {
                         return self.restore(env, Grab::Unavailable, Over::Probe, None);
                     }
-                    self.stage = Stage::Answering(0);
+                    self.stage = Stage::Answering(0, None);
                     self.next_look = now + POLL;
                     return None;
                 }
@@ -199,37 +208,47 @@ impl<C: Clipboard + ClipboardText> PendingCapture<C> {
                     let (grab, since, over) = (grab.clone(), *since, over.clone());
                     return self.restore(env, grab, over, Some(since));
                 }
-                &Stage::Answering(looks) => {
+                Stage::Answering(looks, first) => {
+                    let looks = *looks;
+                    let mut first = first.clone();
                     // Before the reads: a copy the user makes during them has another number.
                     // No number: the clipboard is stuck, and a read would only block again.
                     if let Some(sequence) = env.clipboard.sequence_number()
                         && let Some(text) = env.clipboard.read_text()
                         && text != PROBE
-                        && let rich = env.clipboard.read_rich()
-                        // Without it, whether the copy asks to be kept out is not known: again.
-                        && (rich.excluded || rich.text.is_some())
                     {
-                        let over = Over::Answer {
+                        let over = first.take().unwrap_or_else(|| Over::Answer {
                             sequence,
                             text: ClipboardDigest::of(&text),
-                        };
-                        let grab = if rich.excluded {
-                            Grab::Excluded
-                        } else if text.trim().is_empty() {
-                            Grab::NoAnswer
-                        } else if rich.text.as_ref() == Some(&text) {
-                            Grab::Selection(rich)
-                        } else {
-                            // The second read found a newer copy: whether the Target's asked to be
-                            // kept out was never seen, and the newer one is not the selection.
-                            Grab::Unavailable
+                        });
+                        let rich = env.clipboard.read_rich();
+                        // Something newer took the answer's place before its marks were seen:
+                        // whether it asked to be kept out is not known, and the newer one is not
+                        // the selection.
+                        let newer = !over.is_answer(&text)
+                            || rich.text.as_ref().is_some_and(|t| !over.is_answer(t));
+                        if newer || rich.excluded {
+                            return self.restore(env, Grab::Excluded, over, None);
+                        }
+                        if rich.text.is_some() {
+                            let grab = if text.trim().is_empty() {
+                                Grab::NoAnswer
+                            } else {
+                                Grab::Selection(rich)
+                            };
+                            return self.restore(env, grab, over, None);
+                        }
+                        // Busy just then: its marks are looked for again.
+                        first = Some(over);
+                    }
+                    if looks + 1 >= POLLS {
+                        let (grab, over) = match first {
+                            Some(over) => (Grab::Excluded, over),
+                            None => (Grab::NoAnswer, Over::Anything),
                         };
                         return self.restore(env, grab, over, None);
                     }
-                    if looks + 1 >= POLLS {
-                        return self.restore(env, Grab::NoAnswer, Over::Anything, None);
-                    }
-                    self.stage = Stage::Answering(looks + 1);
+                    self.stage = Stage::Answering(looks + 1, first);
                     self.next_look = now + POLL;
                     return None;
                 }
@@ -255,7 +274,7 @@ impl<C: Clipboard + ClipboardText> PendingCapture<C> {
             return Replace::Yes;
         }
         let same = match (clipboard.read_text(), over) {
-            (Some(text), Over::Answer { text: answer, .. }) => answer.matches(&text),
+            (Some(text), Over::Answer { .. }) => over.is_answer(&text),
             (Some(text), _) => text == PROBE,
             (None, _) => match clipboard.holds() {
                 Holds::Text => return Replace::Unknown,
@@ -676,6 +695,38 @@ mod tests {
         w.clipboard.rich_busy = 2;
         assert_eq!(w.capture().as_deref(), Some("chosen words"));
         assert_eq!(held(&w), Some(Data::Text("mine".into())));
+    }
+
+    #[test]
+    fn an_answer_whose_marks_stay_unread_is_not_used_and_a_newer_copy_stays() {
+        // Never readable: ends without the text, and not as if nothing had been answered.
+        let mut w = answered();
+        w.clipboard.rich_busy = u32::MAX;
+        w.clipboard.copied_before_restore = Some(text("newer"));
+        let mut grab = PendingCapture::begin(&mut Env {
+            clipboard: &mut w.clipboard,
+            keyboard: &mut w.keyboard,
+            timing: &mut w.timing,
+        })
+        .expect("begun");
+        assert_eq!(finish(&mut w, &mut grab), Grab::Excluded);
+        assert_eq!(held(&w), Some(Data::Text("newer".into())));
+        // Replaced before the next look: the newer copy is not the selection.
+        let mut w = answered();
+        w.clipboard.rich_busy = 1;
+        let mut grab = PendingCapture::begin(&mut Env {
+            clipboard: &mut w.clipboard,
+            keyboard: &mut w.keyboard,
+            timing: &mut w.timing,
+        })
+        .expect("begun");
+        while w.clipboard.rich_busy > 0 {
+            assert_eq!(poll(&mut w, &mut grab), None);
+            w.timing.now += Duration::from_millis(10);
+        }
+        w.clipboard.user_copies(text("newer"));
+        assert_eq!(finish(&mut w, &mut grab), Grab::Excluded);
+        assert_eq!(held(&w), Some(Data::Text("newer".into())));
     }
 
     #[test]

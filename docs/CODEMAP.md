@@ -5264,55 +5264,58 @@ RESTORE_FOR | crates/snipdeck-app/src/selection.rs:33
 CONSOLES | crates/snipdeck-app/src/selection.rs:35
 copy_is_safe | crates/snipdeck-app/src/selection.rs:48
 Grab | crates/snipdeck-app/src/selection.rs:59
-PendingCapture | crates/snipdeck-app/src/selection.rs:82
-Stage | crates/snipdeck-app/src/selection.rs:91
-Over | crates/snipdeck-app/src/selection.rs:109
-Replace | crates/snipdeck-app/src/selection.rs:127
-impl PendingCapture<C> | crates/snipdeck-app/src/selection.rs:134
-begin | crates/snipdeck-app/src/selection.rs:137
-poll | crates/snipdeck-app/src/selection.rs:155
-holds_probe | crates/snipdeck-app/src/selection.rs:241
-may_replace | crates/snipdeck-app/src/selection.rs:246
-restore | crates/snipdeck-app/src/selection.rs:273
-capture | crates/snipdeck-app/src/selection.rs:310
-tests | crates/snipdeck-app/src/selection.rs:328
-library_23_the_selection_is_copied_read_and_the_clipboard_put_back | crates/snipdeck-app/src/selection.rs:368
-library_23_nothing_selected_gives_nothing_and_still_restores | crates/snipdeck-app/src/selection.rs:389
-library_23_a_clipboard_that_cannot_be_kept_is_not_touched | crates/snipdeck-app/src/selection.rs:400
-library_23_consoles_and_other_paste_keys_are_never_asked_to_copy | crates/snipdeck-app/src/selection.rs:425
-poll | crates/snipdeck-app/src/selection.rs:442
-a_polled_grab_never_sleeps_and_answers_when_the_target_has | crates/snipdeck-app/src/selection.rs:454
-a_polled_grab_before_its_next_look_does_nothing | crates/snipdeck-app/src/selection.rs:484
-a_polled_grab_with_no_answer_ends_as_no_answer_and_puts_the_clipboard_back | crates/snipdeck-app/src/selection.rs:500
-held_up | crates/snipdeck-app/src/selection.rs:525
-begun_held_up | crates/snipdeck-app/src/selection.rs:534
-tries | crates/snipdeck-app/src/selection.rs:546
-finish | crates/snipdeck-app/src/selection.rs:551
-a_busy_clipboard_is_put_back_once_it_is_free | crates/snipdeck-app/src/selection.rs:562
-a_newer_copy_of_the_users_is_not_replaced_by_the_old_one | crates/snipdeck-app/src/selection.rs:577
-text | crates/snipdeck-app/src/selection.rs:588
-held | crates/snipdeck-app/src/selection.rs:592
-answered | crates/snipdeck-app/src/selection.rs:597
-a_copy_the_user_makes_before_the_first_try_stays | crates/snipdeck-app/src/selection.rs:605
-a_new_number_with_the_same_text_is_still_the_targets_copy | crates/snipdeck-app/src/selection.rs:618
-a_part_that_was_put_back_is_completed | crates/snipdeck-app/src/selection.rs:627
-an_emptied_clipboard_gets_the_users_own_back | crates/snipdeck-app/src/selection.rs:640
-a_new_text_that_cannot_be_read_yet_is_neither_replaced_nor_given_up | crates/snipdeck-app/src/selection.rs:650
-a_text_whose_marks_could_not_be_read_is_read_again | crates/snipdeck-app/src/selection.rs:670
-a_copy_made_between_the_two_reads_is_not_the_selection_and_stays | crates/snipdeck-app/src/selection.rs:682
-a_copy_made_after_a_part_was_put_back_stays | crates/snipdeck-app/src/selection.rs:690
-copied_during_the_wait | crates/snipdeck-app/src/selection.rs:703
-a_copy_made_before_the_target_is_asked_stays_and_no_key_goes_out | crates/snipdeck-app/src/selection.rs:721
-a_probe_written_anew_by_a_clipboard_manager_does_not_stop_the_grab | crates/snipdeck-app/src/selection.rs:729
-a_probe_that_is_never_confirmed_is_not_left_on_the_clipboard | crates/snipdeck-app/src/selection.rs:737
-a_copy_key_that_went_down_counts_although_its_releases_did_not_go_out | crates/snipdeck-app/src/selection.rs:746
-a_clipboard_that_never_comes_free_ends_the_grab_and_is_reported | crates/snipdeck-app/src/selection.rs:754
-a_stuck_clipboard_is_reported_and_not_taken_for_a_newer_copy | crates/snipdeck-app/src/selection.rs:763
-first_try | crates/snipdeck-app/src/selection.rs:794
-slow_reads_do_not_use_up_the_time_to_put_the_clipboard_back | crates/snipdeck-app/src/selection.rs:816
-a_first_try_that_takes_too_long_is_the_last | crates/snipdeck-app/src/selection.rs:821
-slow_tries_to_put_the_clipboard_back_do_not_add_up | crates/snipdeck-app/src/selection.rs:826
-the_copy_key_goes_to_no_other_window | crates/snipdeck-app/src/selection.rs:847
+PendingCapture | crates/snipdeck-app/src/selection.rs:83
+Stage | crates/snipdeck-app/src/selection.rs:92
+Over | crates/snipdeck-app/src/selection.rs:111
+impl Over | crates/snipdeck-app/src/selection.rs:128
+is_answer | crates/snipdeck-app/src/selection.rs:130
+Replace | crates/snipdeck-app/src/selection.rs:136
+impl PendingCapture<C> | crates/snipdeck-app/src/selection.rs:143
+begin | crates/snipdeck-app/src/selection.rs:146
+poll | crates/snipdeck-app/src/selection.rs:164
+holds_probe | crates/snipdeck-app/src/selection.rs:260
+may_replace | crates/snipdeck-app/src/selection.rs:265
+restore | crates/snipdeck-app/src/selection.rs:292
+capture | crates/snipdeck-app/src/selection.rs:329
+tests | crates/snipdeck-app/src/selection.rs:347
+library_23_the_selection_is_copied_read_and_the_clipboard_put_back | crates/snipdeck-app/src/selection.rs:387
+library_23_nothing_selected_gives_nothing_and_still_restores | crates/snipdeck-app/src/selection.rs:408
+library_23_a_clipboard_that_cannot_be_kept_is_not_touched | crates/snipdeck-app/src/selection.rs:419
+library_23_consoles_and_other_paste_keys_are_never_asked_to_copy | crates/snipdeck-app/src/selection.rs:444
+poll | crates/snipdeck-app/src/selection.rs:461
+a_polled_grab_never_sleeps_and_answers_when_the_target_has | crates/snipdeck-app/src/selection.rs:473
+a_polled_grab_before_its_next_look_does_nothing | crates/snipdeck-app/src/selection.rs:503
+a_polled_grab_with_no_answer_ends_as_no_answer_and_puts_the_clipboard_back | crates/snipdeck-app/src/selection.rs:519
+held_up | crates/snipdeck-app/src/selection.rs:544
+begun_held_up | crates/snipdeck-app/src/selection.rs:553
+tries | crates/snipdeck-app/src/selection.rs:565
+finish | crates/snipdeck-app/src/selection.rs:570
+a_busy_clipboard_is_put_back_once_it_is_free | crates/snipdeck-app/src/selection.rs:581
+a_newer_copy_of_the_users_is_not_replaced_by_the_old_one | crates/snipdeck-app/src/selection.rs:596
+text | crates/snipdeck-app/src/selection.rs:607
+held | crates/snipdeck-app/src/selection.rs:611
+answered | crates/snipdeck-app/src/selection.rs:616
+a_copy_the_user_makes_before_the_first_try_stays | crates/snipdeck-app/src/selection.rs:624
+a_new_number_with_the_same_text_is_still_the_targets_copy | crates/snipdeck-app/src/selection.rs:637
+a_part_that_was_put_back_is_completed | crates/snipdeck-app/src/selection.rs:646
+an_emptied_clipboard_gets_the_users_own_back | crates/snipdeck-app/src/selection.rs:659
+a_new_text_that_cannot_be_read_yet_is_neither_replaced_nor_given_up | crates/snipdeck-app/src/selection.rs:669
+a_text_whose_marks_could_not_be_read_is_read_again | crates/snipdeck-app/src/selection.rs:689
+an_answer_whose_marks_stay_unread_is_not_used_and_a_newer_copy_stays | crates/snipdeck-app/src/selection.rs:701
+a_copy_made_between_the_two_reads_is_not_the_selection_and_stays | crates/snipdeck-app/src/selection.rs:733
+a_copy_made_after_a_part_was_put_back_stays | crates/snipdeck-app/src/selection.rs:741
+copied_during_the_wait | crates/snipdeck-app/src/selection.rs:754
+a_copy_made_before_the_target_is_asked_stays_and_no_key_goes_out | crates/snipdeck-app/src/selection.rs:772
+a_probe_written_anew_by_a_clipboard_manager_does_not_stop_the_grab | crates/snipdeck-app/src/selection.rs:780
+a_probe_that_is_never_confirmed_is_not_left_on_the_clipboard | crates/snipdeck-app/src/selection.rs:788
+a_copy_key_that_went_down_counts_although_its_releases_did_not_go_out | crates/snipdeck-app/src/selection.rs:797
+a_clipboard_that_never_comes_free_ends_the_grab_and_is_reported | crates/snipdeck-app/src/selection.rs:805
+a_stuck_clipboard_is_reported_and_not_taken_for_a_newer_copy | crates/snipdeck-app/src/selection.rs:814
+first_try | crates/snipdeck-app/src/selection.rs:845
+slow_reads_do_not_use_up_the_time_to_put_the_clipboard_back | crates/snipdeck-app/src/selection.rs:867
+a_first_try_that_takes_too_long_is_the_last | crates/snipdeck-app/src/selection.rs:872
+slow_tries_to_put_the_clipboard_back_do_not_add_up | crates/snipdeck-app/src/selection.rs:877
+the_copy_key_goes_to_no_other_window | crates/snipdeck-app/src/selection.rs:898
 
 ### crates/snipdeck-app/src/session_end.rs
 
@@ -8858,73 +8861,73 @@ is_complete | crates/snipdeck-platform/src/pipeline.rs:72
 restore | crates/snipdeck-platform/src/pipeline.rs:78
 restore_forced | crates/snipdeck-platform/src/pipeline.rs:88
 PutBack | crates/snipdeck-platform/src/pipeline.rs:97
-Keyboard | crates/snipdeck-platform/src/pipeline.rs:107
-held_modifiers | crates/snipdeck-platform/src/pipeline.rs:109
-send | crates/snipdeck-platform/src/pipeline.rs:115
-Timing | crates/snipdeck-platform/src/pipeline.rs:119
-now | crates/snipdeck-platform/src/pipeline.rs:121
-sleep | crates/snipdeck-platform/src/pipeline.rs:123
-SystemTiming | crates/snipdeck-platform/src/pipeline.rs:128
-impl SystemTiming | crates/snipdeck-platform/src/pipeline.rs:130
-new | crates/snipdeck-platform/src/pipeline.rs:133
-impl Default for SystemTiming | crates/snipdeck-platform/src/pipeline.rs:138
-default | crates/snipdeck-platform/src/pipeline.rs:139
-impl Timing for SystemTiming | crates/snipdeck-platform/src/pipeline.rs:144
-now | crates/snipdeck-platform/src/pipeline.rs:145
-sleep | crates/snipdeck-platform/src/pipeline.rs:148
-Error | crates/snipdeck-platform/src/pipeline.rs:155
-impl Error | crates/snipdeck-platform/src/pipeline.rs:183
-keys_acted | crates/snipdeck-platform/src/pipeline.rs:186
-Env | crates/snipdeck-platform/src/pipeline.rs:192
-use_item | crates/snipdeck-platform/src/pipeline.rs:209
-use_item_erasing | crates/snipdeck-platform/src/pipeline.rs:230
-paste_and_leave | crates/snipdeck-platform/src/pipeline.rs:250
-wait_out | crates/snipdeck-platform/src/pipeline.rs:261
-Go | crates/snipdeck-platform/src/pipeline.rs:278
-impl From<bool> for Go | crates/snipdeck-platform/src/pipeline.rs:289
-from | crates/snipdeck-platform/src/pipeline.rs:290
-Began | crates/snipdeck-platform/src/pipeline.rs:297
-Waiting | crates/snipdeck-platform/src/pipeline.rs:308
-impl Waiting<C> | crates/snipdeck-platform/src/pipeline.rs:314
-poll | crates/snipdeck-platform/src/pipeline.rs:317
-begin_item_erasing | crates/snipdeck-platform/src/pipeline.rs:346
-copy_outcome | crates/snipdeck-platform/src/pipeline.rs:372
-paste_begin | crates/snipdeck-platform/src/pipeline.rs:378
-paste_over | crates/snipdeck-platform/src/pipeline.rs:392
-held_after_release | crates/snipdeck-platform/src/pipeline.rs:471
-tests | crates/snipdeck-platform/src/pipeline.rs:486
-text_and_html | crates/snipdeck-platform/src/pipeline.rs:493
-erased_characters_go_out_with_the_paste_key_once_the_write_is_confirmed | crates/snipdeck-platform/src/pipeline.rs:538
-a_use_called_off_before_the_keys_go_out_sends_nothing_and_restores_the_clipboard | crates/snipdeck-platform/src/pipeline.rs:551
-called_off | crates/snipdeck-platform/src/pipeline.rs:571
-a_use_called_off_with_the_item_left_on_the_clipboard_says_so | crates/snipdeck-platform/src/pipeline.rs:588
-a_use_that_fails_before_the_paste_erases_nothing | crates/snipdeck-platform/src/pipeline.rs:608
-paste_snapshots_writes_sends_waits_and_restores_in_order | crates/snipdeck-platform/src/pipeline.rs:623
-waiting | crates/snipdeck-platform/src/pipeline.rs:636
-a_ctrl_let_go_during_the_last_look_is_pressed_again_for_the_paste | crates/snipdeck-platform/src/pipeline.rs:656
-beginning_a_paste_sends_the_key_and_never_sleeps_through_the_wait | crates/snipdeck-platform/src/pipeline.rs:675
-polling_restores_only_once_the_restore_delay_has_passed_since_the_key | crates/snipdeck-platform/src/pipeline.rs:692
-the_clipboard_does_not_change_between_the_key_and_the_restore | crates/snipdeck-platform/src/pipeline.rs:715
-no_paste_key_goes_out_until_our_write_is_confirmed | crates/snipdeck-platform/src/pipeline.rs:727
-a_failed_snapshot_still_pastes_but_does_not_restore_and_says_so | crates/snipdeck-platform/src/pipeline.rs:756
-a_snapshot_that_left_a_format_out_is_not_put_back_and_says_so | crates/snipdeck-platform/src/pipeline.rs:767
-a_failed_restore_is_reported_as_not_restored | crates/snipdeck-platform/src/pipeline.rs:781
-a_restore_that_finds_newer_content_is_a_plain_paste | crates/snipdeck-platform/src/pipeline.rs:791
-blocked_input_copies_instead | crates/snipdeck-platform/src/pipeline.rs:798
-part_of_an_erase_reaching_the_target_is_reported_as_partly_sent | crates/snipdeck-platform/src/pipeline.rs:809
-a_paste_key_that_went_down_is_a_paste_although_its_releases_did_not_go_out | crates/snipdeck-platform/src/pipeline.rs:825
-a_write_that_is_never_confirmed_puts_the_whole_clipboard_back | crates/snipdeck-platform/src/pipeline.rs:841
-a_refused_or_failed_restore_does_not_fail_the_paste | crates/snipdeck-platform/src/pipeline.rs:855
-a_failed_transient_write_is_an_error_and_sends_no_keys | crates/snipdeck-platform/src/pipeline.rs:872
-copy_mode_never_injects_keys | crates/snipdeck-platform/src/pipeline.rs:880
-copy_routes_report_why | crates/snipdeck-platform/src/pipeline.rs:888
-plain_paste_writes_only_the_text_format | crates/snipdeck-platform/src/pipeline.rs:903
-held_alt_is_masked_in_the_injected_sequence | crates/snipdeck-platform/src/pipeline.rs:910
-a_held_alt_let_go_of_soon_is_waited_for_and_never_released_by_us | crates/snipdeck-platform/src/pipeline.rs:929
-a_held_win_is_waited_for_too | crates/snipdeck-platform/src/pipeline.rs:947
-an_alt_held_past_the_cap_is_masked_after_waiting_the_cap | crates/snipdeck-platform/src/pipeline.rs:959
-a_held_ctrl_or_shift_alone_is_not_waited_for | crates/snipdeck-platform/src/pipeline.rs:976
-an_unwritable_clipboard_is_an_error | crates/snipdeck-platform/src/pipeline.rs:988
+Keyboard | crates/snipdeck-platform/src/pipeline.rs:108
+held_modifiers | crates/snipdeck-platform/src/pipeline.rs:110
+send | crates/snipdeck-platform/src/pipeline.rs:116
+Timing | crates/snipdeck-platform/src/pipeline.rs:120
+now | crates/snipdeck-platform/src/pipeline.rs:122
+sleep | crates/snipdeck-platform/src/pipeline.rs:124
+SystemTiming | crates/snipdeck-platform/src/pipeline.rs:129
+impl SystemTiming | crates/snipdeck-platform/src/pipeline.rs:131
+new | crates/snipdeck-platform/src/pipeline.rs:134
+impl Default for SystemTiming | crates/snipdeck-platform/src/pipeline.rs:139
+default | crates/snipdeck-platform/src/pipeline.rs:140
+impl Timing for SystemTiming | crates/snipdeck-platform/src/pipeline.rs:145
+now | crates/snipdeck-platform/src/pipeline.rs:146
+sleep | crates/snipdeck-platform/src/pipeline.rs:149
+Error | crates/snipdeck-platform/src/pipeline.rs:156
+impl Error | crates/snipdeck-platform/src/pipeline.rs:184
+keys_acted | crates/snipdeck-platform/src/pipeline.rs:187
+Env | crates/snipdeck-platform/src/pipeline.rs:193
+use_item | crates/snipdeck-platform/src/pipeline.rs:210
+use_item_erasing | crates/snipdeck-platform/src/pipeline.rs:231
+paste_and_leave | crates/snipdeck-platform/src/pipeline.rs:251
+wait_out | crates/snipdeck-platform/src/pipeline.rs:262
+Go | crates/snipdeck-platform/src/pipeline.rs:279
+impl From<bool> for Go | crates/snipdeck-platform/src/pipeline.rs:290
+from | crates/snipdeck-platform/src/pipeline.rs:291
+Began | crates/snipdeck-platform/src/pipeline.rs:298
+Waiting | crates/snipdeck-platform/src/pipeline.rs:309
+impl Waiting<C> | crates/snipdeck-platform/src/pipeline.rs:315
+poll | crates/snipdeck-platform/src/pipeline.rs:318
+begin_item_erasing | crates/snipdeck-platform/src/pipeline.rs:347
+copy_outcome | crates/snipdeck-platform/src/pipeline.rs:373
+paste_begin | crates/snipdeck-platform/src/pipeline.rs:379
+paste_over | crates/snipdeck-platform/src/pipeline.rs:393
+held_after_release | crates/snipdeck-platform/src/pipeline.rs:472
+tests | crates/snipdeck-platform/src/pipeline.rs:487
+text_and_html | crates/snipdeck-platform/src/pipeline.rs:494
+erased_characters_go_out_with_the_paste_key_once_the_write_is_confirmed | crates/snipdeck-platform/src/pipeline.rs:539
+a_use_called_off_before_the_keys_go_out_sends_nothing_and_restores_the_clipboard | crates/snipdeck-platform/src/pipeline.rs:552
+called_off | crates/snipdeck-platform/src/pipeline.rs:572
+a_use_called_off_with_the_item_left_on_the_clipboard_says_so | crates/snipdeck-platform/src/pipeline.rs:589
+a_use_that_fails_before_the_paste_erases_nothing | crates/snipdeck-platform/src/pipeline.rs:609
+paste_snapshots_writes_sends_waits_and_restores_in_order | crates/snipdeck-platform/src/pipeline.rs:624
+waiting | crates/snipdeck-platform/src/pipeline.rs:637
+a_ctrl_let_go_during_the_last_look_is_pressed_again_for_the_paste | crates/snipdeck-platform/src/pipeline.rs:657
+beginning_a_paste_sends_the_key_and_never_sleeps_through_the_wait | crates/snipdeck-platform/src/pipeline.rs:676
+polling_restores_only_once_the_restore_delay_has_passed_since_the_key | crates/snipdeck-platform/src/pipeline.rs:693
+the_clipboard_does_not_change_between_the_key_and_the_restore | crates/snipdeck-platform/src/pipeline.rs:716
+no_paste_key_goes_out_until_our_write_is_confirmed | crates/snipdeck-platform/src/pipeline.rs:728
+a_failed_snapshot_still_pastes_but_does_not_restore_and_says_so | crates/snipdeck-platform/src/pipeline.rs:757
+a_snapshot_that_left_a_format_out_is_not_put_back_and_says_so | crates/snipdeck-platform/src/pipeline.rs:768
+a_failed_restore_is_reported_as_not_restored | crates/snipdeck-platform/src/pipeline.rs:782
+a_restore_that_finds_newer_content_is_a_plain_paste | crates/snipdeck-platform/src/pipeline.rs:792
+blocked_input_copies_instead | crates/snipdeck-platform/src/pipeline.rs:799
+part_of_an_erase_reaching_the_target_is_reported_as_partly_sent | crates/snipdeck-platform/src/pipeline.rs:810
+a_paste_key_that_went_down_is_a_paste_although_its_releases_did_not_go_out | crates/snipdeck-platform/src/pipeline.rs:826
+a_write_that_is_never_confirmed_puts_the_whole_clipboard_back | crates/snipdeck-platform/src/pipeline.rs:842
+a_refused_or_failed_restore_does_not_fail_the_paste | crates/snipdeck-platform/src/pipeline.rs:856
+a_failed_transient_write_is_an_error_and_sends_no_keys | crates/snipdeck-platform/src/pipeline.rs:873
+copy_mode_never_injects_keys | crates/snipdeck-platform/src/pipeline.rs:881
+copy_routes_report_why | crates/snipdeck-platform/src/pipeline.rs:889
+plain_paste_writes_only_the_text_format | crates/snipdeck-platform/src/pipeline.rs:904
+held_alt_is_masked_in_the_injected_sequence | crates/snipdeck-platform/src/pipeline.rs:911
+a_held_alt_let_go_of_soon_is_waited_for_and_never_released_by_us | crates/snipdeck-platform/src/pipeline.rs:930
+a_held_win_is_waited_for_too | crates/snipdeck-platform/src/pipeline.rs:948
+an_alt_held_past_the_cap_is_masked_after_waiting_the_cap | crates/snipdeck-platform/src/pipeline.rs:960
+a_held_ctrl_or_shift_alone_is_not_waited_for | crates/snipdeck-platform/src/pipeline.rs:977
+an_unwritable_clipboard_is_an_error | crates/snipdeck-platform/src/pipeline.rs:989
 
 ### crates/snipdeck-platform/src/regional.rs
 
@@ -13603,7 +13606,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/src/screen_clip.rs` (inline) | 15 |
 | `crates/snipdeck-app/src/search_mark.rs` (inline) | 9 |
 | `crates/snipdeck-app/src/search_suggest.rs` (inline) | 10 |
-| `crates/snipdeck-app/src/selection.rs` (inline) | 27 |
+| `crates/snipdeck-app/src/selection.rs` (inline) | 28 |
 | `crates/snipdeck-app/src/session_end.rs` (inline) | 6 |
 | `crates/snipdeck-app/src/settings.rs` (inline) | 78 |
 | `crates/snipdeck-app/src/settings_binding.rs` (inline) | 21 |

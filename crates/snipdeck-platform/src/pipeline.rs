@@ -99,7 +99,8 @@ pub enum PutBack {
     Whole,
     /// Only some of its formats are; the clipboard has this sequence number now.
     Partly(u32),
-    /// Nothing was touched: the clipboard changed before it could be opened.
+    /// The clipboard changed before it could be opened, or right after a part was back: what is
+    /// there now is somebody else's.
     Changed,
 }
 
