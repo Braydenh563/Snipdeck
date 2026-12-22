@@ -3065,8 +3065,8 @@ msgstr "Laranja"
 msgid "Other colour"
 msgstr "Outra cor"
 
-msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on) and the clipboard when you use an item."
-msgstr "Fora dessa pasta, o Snipdeck só grava a entrada de inicialização do Windows (se você ativá-la), as entradas do menu de clique direito do Explorador de Arquivos (se você as deixar ativadas) e a área de transferência quando você usa um trecho."
+msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on), the clipboard when you use an item, and, when you paste a File item, copies of its files in %TEMP%\\Snipdeck or %USERPROFILE%\\Snipdeck paste files, removed by a later paste, a cleared clipboard or the next start."
+msgstr "Fora dessa pasta, o Snipdeck grava apenas a inicialização com o Windows (se você ativá-la), as opções do menu de contexto do Explorador (se você as deixar ativadas), a área de transferência quando você usa um trecho e, ao colar um trecho de Arquivo, cópias dos arquivos em %TEMP%\\Snipdeck ou %USERPROFILE%\\Snipdeck paste files, removidas por uma colagem posterior, pela limpeza da área de transferência ou na próxima inicialização."
 
 msgid "PNG ink: dark (click for theme colour)"
 msgstr "Tinta do PNG: escura (clique para a cor do tema)"
@@ -4942,8 +4942,8 @@ msgstr "Para trazer um backup de volta depois, use Configurações > Backups e s
 msgid "To paste several items in order, open an item’s menu and choose Add to paste stack."
 msgstr "Para colar vários trechos em ordem, abra o menu de um trecho e escolha Adicionar à pilha de colagem."
 
-msgid "To remove everything, use Erase library under Backups and your data, then delete the folder."
-msgstr "Para remover tudo, use Apagar a biblioteca em Backups e seus dados e depois exclua a pasta."
+msgid "To remove everything, use Erase library under Backups and your data, then delete that folder and, if it is still there, the folder of pasted files."
+msgstr "Para remover tudo, use Apagar a biblioteca em Backups e seus dados e depois exclua essa pasta e, se ainda existir, a pasta dos arquivos colados."
 
 msgid "Today is {} and it is {}. Placeholders in braces fill in when you use the card."
 msgstr "Hoje é {} e são {}. Os marcadores entre chaves são preenchidos quando você usa o cartão."

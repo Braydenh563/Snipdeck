@@ -4073,7 +4073,7 @@ msgid "Other colour"
 msgstr ""
 
 #: ui/settings.slint:1779
-msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on) and the clipboard when you use an item."
+msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on), the clipboard when you use an item, and, when you paste a File item, copies of its files in %TEMP%\\Snipdeck or %USERPROFILE%\\Snipdeck paste files, removed by a later paste, a cleared clipboard or the next start."
 msgstr ""
 
 #: ui/menu_texts.slint:240
@@ -6561,7 +6561,7 @@ msgid "To paste several items in order, open an item’s menu and choose Add to 
 msgstr ""
 
 #: ui/settings.slint:1780
-msgid "To remove everything, use Erase library under Backups and your data, then delete the folder."
+msgid "To remove everything, use Erase library under Backups and your data, then delete that folder and, if it is still there, the folder of pasted files."
 msgstr ""
 
 #: ui/starter_texts.slint:24

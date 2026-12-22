@@ -3065,8 +3065,8 @@ msgstr "Orange"
 msgid "Other colour"
 msgstr "Andere Farbe"
 
-msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on) and the clipboard when you use an item."
-msgstr "Außerhalb dieses Ordners schreibt Snipdeck nur den Windows-Autostart (wenn du ihn einschaltest), die Befehle im Explorer-Kontextmenü (wenn du sie eingeschaltet lässt) und die Zwischenablage, wenn du einen Textbaustein verwendest."
+msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on), the clipboard when you use an item, and, when you paste a File item, copies of its files in %TEMP%\\Snipdeck or %USERPROFILE%\\Snipdeck paste files, removed by a later paste, a cleared clipboard or the next start."
+msgstr "Außerhalb dieses Ordners schreibt Snipdeck nur den Autostart mit Windows (wenn du ihn einschaltest), die Befehle im Explorer-Kontextmenü (wenn du sie eingeschaltet lässt), die Zwischenablage, wenn du einen Textbaustein verwendest, und beim Einfügen eines Datei-Textbausteins Kopien seiner Dateien in %TEMP%\\Snipdeck oder %USERPROFILE%\\Snipdeck paste files; sie werden durch ein späteres Einfügen, eine geleerte Zwischenablage oder den nächsten Start entfernt."
 
 msgid "PNG ink: dark (click for theme colour)"
 msgstr "PNG-Farbe: dunkel (Klick für Themenfarbe)"
@@ -4942,8 +4942,8 @@ msgstr "Um danach eine Sicherung zurückzuholen, nutze Einstellungen > Sicherung
 msgid "To paste several items in order, open an item’s menu and choose Add to paste stack."
 msgstr "Um mehrere Textbausteine der Reihe nach einzufügen, öffne das Menü eines Textbausteins und wähle Zum Einfügestapel hinzufügen."
 
-msgid "To remove everything, use Erase library under Backups and your data, then delete the folder."
-msgstr "Zum Entfernen von allem nutze Bibliothek löschen unter Sicherungen und deine Daten und lösche dann den Ordner."
+msgid "To remove everything, use Erase library under Backups and your data, then delete that folder and, if it is still there, the folder of pasted files."
+msgstr "Um alles zu entfernen, nutze „Bibliothek löschen“ unter „Sicherungen und deine Daten“ und lösche dann diesen Ordner und, falls noch vorhanden, den Ordner mit den eingefügten Dateien."
 
 msgid "Today is {} and it is {}. Placeholders in braces fill in when you use the card."
 msgstr "Heute ist {} und es ist {}. Platzhalter in geschweiften Klammern werden beim Verwenden der Karte ausgefüllt."

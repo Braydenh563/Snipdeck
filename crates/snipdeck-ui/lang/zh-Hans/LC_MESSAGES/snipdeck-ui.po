@@ -3048,8 +3048,8 @@ msgstr "橙色"
 msgid "Other colour"
 msgstr "其他颜色"
 
-msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on) and the clipboard when you use an item."
-msgstr "在该文件夹之外，Snipdeck 只会写入 Windows 开机启动项（如果你开启了它）、资源管理器右键菜单项（如果你保持开启），以及在你使用片段时写入剪贴板。"
+msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on), the clipboard when you use an item, and, when you paste a File item, copies of its files in %TEMP%\\Snipdeck or %USERPROFILE%\\Snipdeck paste files, removed by a later paste, a cleared clipboard or the next start."
+msgstr "在该文件夹之外，Snipdeck 只写入 Windows 开机启动设置（如果你开启）、资源管理器右键菜单（如果你保持开启）、使用片段时的剪贴板，以及粘贴文件片段时这些文件的副本。副本位于 %TEMP%\\Snipdeck 或 %USERPROFILE%\\Snipdeck paste files，会在之后的粘贴、清空剪贴板或下次启动时删除。"
 
 msgid "PNG ink: dark (click for theme colour)"
 msgstr "PNG 颜色：深色（点击改为主题色）"
@@ -4903,8 +4903,8 @@ msgstr "之后要找回备份，请使用 设置 > 备份与你的数据 > 恢�
 msgid "To paste several items in order, open an item’s menu and choose Add to paste stack."
 msgstr "要按顺序粘贴多个片段，请打开片段的菜单并选择“添加到粘贴堆栈”。"
 
-msgid "To remove everything, use Erase library under Backups and your data, then delete the folder."
-msgstr "要删除全部内容，请使用“备份与你的数据”下的“删除资料库”，然后删除该文件夹。"
+msgid "To remove everything, use Erase library under Backups and your data, then delete that folder and, if it is still there, the folder of pasted files."
+msgstr "要全部移除，请使用“备份与你的数据”下的“删除资料库”，然后删除该文件夹；如果粘贴文件的文件夹还在，也一并删除。"
 
 msgid "Today is {} and it is {}. Placeholders in braces fill in when you use the card."
 msgstr "今天是 {}，现在是 {}。大括号中的占位符会在你使用卡片时填入。"
