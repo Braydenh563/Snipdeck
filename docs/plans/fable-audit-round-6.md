@@ -1,5 +1,7 @@
 # Snipdeck deep audit, 2026-12-22 (round 6): brief
 
+Three suites used this brief on the same snapshot. Result: `docs/reviews/audit-round-6-compared.md`.
+
 Read-only source snapshot: a `git archive` snapshot (commit e370ee295664d64d5448fcc95fad09b9c8a2cb06). Do not touch /home/user/snipdeck, do not edit product code,
 do not run cargo, do not push, comment or message anyone. Write only your report file, given in your task.
 
