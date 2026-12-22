@@ -1135,10 +1135,11 @@ fn what_a_drop_job_decided_is_stored_without_being_decoded_again() {
     let dir = tempfile::tempdir().expect("dir");
     let mut w = world();
     let paths = files_in(&dir, &[("p.jpg", b"1")]);
-    let run = w
+    let mut run = w
         .ctl
         .drop_begin(&paths, Origin::Panel, None)
         .expect("a drop to read");
+    drop(run.next_job());
     // Bytes that would decode as a picture, handed over as a file: they are taken at their word.
     let jpeg = crate::picture::samples::picture(image::ImageFormat::Jpeg, 5, 3);
     let done = ReadDone {

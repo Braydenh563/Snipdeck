@@ -166,6 +166,7 @@ fn decode(
         // The orientation is read from the bytes here: the decoder's own reader makes a buffer of
         // whatever length the chunk claims.
         let chunks = webp_chunks(bytes).ok_or(PictureError::Damaged)?;
+        check_lossy_frames(&chunks, max_pixels)?;
         orientation = chunks
             .iter()
             .find(|(name, _)| name == b"EXIF")
@@ -342,6 +343,59 @@ fn after_sub_blocks(bytes: &[u8], mut at: usize) -> Option<usize> {
             return Some(at);
         }
     }
+}
+
+/// The lossy frames of a WebP give their own size, and are made before the decoder holds it
+/// against the canvas (inside an animation, not always even then): each is checked here first.
+fn check_lossy_frames(chunks: &[([u8; 4], &[u8])], max_pixels: u64) -> Result<(), PictureError> {
+    // After a frame tag and a start code, 14 bits each.
+    let size = |frame: &[u8]| {
+        let side = |at: usize| {
+            let two = frame.get(at..at + 2)?;
+            Some(u64::from(u16::from_le_bytes([two[0], two[1]]) & 0x3FFF))
+        };
+        Some((side(6)?, side(8)?))
+    };
+    for &(name, data) in chunks {
+        // An animation's frame says its size less one, then holds chunks of its own.
+        let (frames, said) = match &name {
+            b"VP8 " => (vec![data], None),
+            b"ANMF" => {
+                let three = |at: usize| {
+                    let n = data.get(at..at + 3)?;
+                    Some(u64::from(u32::from_le_bytes([n[0], n[1], n[2], 0])) + 1)
+                };
+                let said = three(6).zip(three(9)).ok_or(PictureError::Damaged)?;
+                (sub_chunks(data, 16, "VP8 "), Some(said))
+            }
+            _ => continue,
+        };
+        for (width, height) in frames.into_iter().filter_map(size) {
+            if width * height > max_pixels {
+                return Err(PictureError::TooManyPixels);
+            }
+            if said.is_some_and(|said| said != (width, height)) {
+                return Err(PictureError::Damaged);
+            }
+        }
+    }
+    Ok(())
+}
+
+/// The contents of the chunks called `name` from `at` on, as far as they can be followed.
+fn sub_chunks<'a>(data: &'a [u8], mut at: usize, name: &str) -> Vec<&'a [u8]> {
+    let mut found = Vec::new();
+    while let Some(header) = data.get(at..at + 8) {
+        let size = u32::from_le_bytes([header[4], header[5], header[6], header[7]]);
+        let size = usize::try_from(size).unwrap_or(usize::MAX);
+        let rest = &data[at + 8..];
+        if header[..4] == *name.as_bytes() {
+            // A frame cut short still says its size.
+            found.push(&rest[..size.min(rest.len())]);
+        }
+        at = at.saturating_add(8 + size.min(rest.len()) + (size & 1));
+    }
+    found
 }
 
 /// The chunks of a WebP its decoder can come to, by name and content. `None` when one claims more
@@ -828,6 +882,36 @@ mod tests {
         gif.extend_from_slice(&11_000_u16.to_le_bytes());
         gif.extend_from_slice(b"\0\x02\x02\x44\x01\0;");
         assert_eq!(refusal(&gif), Some(PictureError::TooManyPixels));
+    }
+
+    #[test]
+    fn a_webp_frame_far_larger_than_its_canvas_is_refused_before_it_is_made() {
+        // A lossy frame has a size of its own: a key frame header saying 16383 by 16383.
+        let frame = [0x10, 0, 0, 0x9D, 0x01, 0x2A, 0xFF, 0x3F, 0xFF, 0x3F];
+        let still = extended_webp(0, 1, 1, &chunk(b"VP8 ", &frame));
+        let mut anmf = vec![0; 16];
+        anmf.extend(chunk(b"VP8 ", &frame));
+        let chunks = [chunk(b"ANIM", &[0; 6]), chunk(b"ANMF", &anmf)].concat();
+        let animated = extended_webp(2, 1, 1, &chunks);
+        for bytes in [still, animated] {
+            let refused = into_png(bytes).map_err(|(why, _)| why);
+            assert_eq!(refused, Err(PictureError::TooManyPixels));
+        }
+    }
+
+    #[test]
+    fn a_webp_animation_frame_of_another_size_than_it_says_is_refused() {
+        // A 16 by 16 lossy frame, with an alpha plane, inside an animation frame that says 4 by 4.
+        let lossy = &include_bytes!("../tests/fixtures/pictures/lossy-16.webp")[12..];
+        let mut anmf = vec![0; 16];
+        anmf[6] = 3;
+        anmf[9] = 3;
+        anmf.extend(chunk(b"ALPH", &[0; 17]));
+        anmf.extend_from_slice(lossy);
+        let chunks = [chunk(b"ANIM", &[0; 6]), chunk(b"ANMF", &anmf)].concat();
+        let bytes = extended_webp(0x12, 4, 4, &chunks);
+        let refused = into_png(bytes).map_err(|(why, _)| why);
+        assert_eq!(refused, Err(PictureError::Damaged));
     }
 
     #[test]

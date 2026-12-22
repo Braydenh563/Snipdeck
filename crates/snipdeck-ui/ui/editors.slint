@@ -1160,7 +1160,6 @@ export component ItemEditor inherits Window {
         }
         root.show-errors = true;
         if (root.content-missing || root.source-missing || root.content-error != "" || root.title-error != "" || root.source-error != "") {
-            root.leave-preview();
             // The first refusal in reading order: the text sits above the title.
             if (root.content-missing || root.content-error != "") {
                 root.show-content-error();
