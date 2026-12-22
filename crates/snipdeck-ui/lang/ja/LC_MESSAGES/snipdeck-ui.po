@@ -4008,9 +4008,6 @@ msgstr "文の先頭を大文字"
 msgid "Set a Paste next shortcut in Settings"
 msgstr "設定で「次を貼り付け」のショートカットを割り当てる"
 
-msgid "Set a Paste next shortcut…"
-msgstr "次を貼り付けのショートカットを設定…"
-
 msgid "Set library aside and start"
 msgstr "ライブラリを退避して開始"
 
@@ -4022,6 +4019,9 @@ msgstr "パスワードを設定"
 
 msgid "Set password…"
 msgstr "パスワードを設定…"
+
+msgid "Set shortcut…"
+msgstr "ショートカット設定…"
 
 msgid "Settings"
 msgstr "設定"

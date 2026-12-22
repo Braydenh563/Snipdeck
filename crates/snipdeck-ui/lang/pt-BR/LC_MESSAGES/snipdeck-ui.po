@@ -4037,9 +4037,6 @@ msgstr "Maiúscula de frase"
 msgid "Set a Paste next shortcut in Settings"
 msgstr "Defina um atalho de Colar o próximo em Configurações"
 
-msgid "Set a Paste next shortcut…"
-msgstr "Definir um atalho de Colar o próximo…"
-
 msgid "Set library aside and start"
 msgstr "Separar a biblioteca e iniciar"
 
@@ -4051,6 +4048,9 @@ msgstr "Definir senha"
 
 msgid "Set password…"
 msgstr "Definir senha…"
+
+msgid "Set shortcut…"
+msgstr "Definir atalho…"
 
 msgid "Settings"
 msgstr "Configurações"

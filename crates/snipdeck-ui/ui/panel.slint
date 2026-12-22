@@ -3367,7 +3367,7 @@ export component PanelWindow inherits Window {
                                 // The ghost button's own padding, taken back so its words line up with the line above.
                                 padding-left: -Space.s2;
                                 Button {
-                                    text: root.stack-chord == "" ? @tr("Set a Paste next shortcut…") : @tr("{} isn't available…", root.stack-chord);
+                                    text: root.stack-chord == "" ? @tr("Set shortcut…") : @tr("{} isn't available…", root.stack-chord);
                                     a11y-label: root.stack-chord == "" ? @tr("Set a Paste next shortcut in Settings") : @tr("{} isn't available. Pick another Paste next shortcut in Settings", root.stack-chord);
                                     variant: ButtonVariant.ghost;
                                     size: ButtonSize.sm;

@@ -364,7 +364,7 @@ fn the_tag_colour_dialog_keeps_all_nine_choices_inside_its_card() {
                     problems.push(format!("{at}: {} choices instead of 9", swatches.len()));
                     continue;
                 }
-                let card = f32::min(384.0, width as f32 - 32.0);
+                let card = f32::min(384.0 * scale, width as f32 - 32.0);
                 let card_right = f32::midpoint(width as f32, card);
                 let card_left = (width as f32 - card) / 2.0;
                 for s in &swatches {
@@ -597,22 +597,43 @@ fn the_nest_dialog_lists_its_places_inside_its_card_and_reports_the_pick() {
                 h.component.set_nest_index(1);
                 let frame = settle_quietly(&h);
                 let at = format!("{width}px, scale {scale}, {name}");
-                let card = f32::min(384.0, width as f32 - 32.0);
+                let card = f32::min(384.0 * scale, width as f32 - 32.0);
                 let (left, right) = (
                     (width as f32 - card) / 2.0,
                     f32::midpoint(width as f32, card),
                 );
                 let want = ["Top level (not nested)", "billing", "unused"];
-                let rows: Vec<Boxed> = want
-                    .iter()
-                    .filter_map(|w| {
-                        all(&h)
-                            .into_iter()
-                            .find(|b| b.role == Role::Button && b.label == *w)
-                    })
-                    .collect();
+                // A short window shows fewer at once: every place must then come into view by Tab.
+                let mut rows: Vec<Boxed> = Vec::new();
+                let mut first_view = 0;
+                for turn in 0..8 {
+                    for w in want {
+                        if rows.iter().any(|r| r.label == w) {
+                            continue;
+                        }
+                        rows.extend(
+                            all(&h)
+                                .into_iter()
+                                .find(|b| b.role == Role::Button && b.label == w),
+                        );
+                    }
+                    if turn == 0 {
+                        first_view = rows.len();
+                    }
+                    if rows.len() == 3 {
+                        break;
+                    }
+                    support::press(
+                        h.component.window(),
+                        &support::key(slint::platform::Key::Tab),
+                    );
+                    let _ = settle_quietly(&h);
+                }
                 if rows.len() != 3 {
-                    problems.push(format!("{at}: {} of the 3 places are drawn", rows.len()));
+                    problems.push(format!(
+                        "{at}: {} of the 3 places are reachable",
+                        rows.len()
+                    ));
                     continue;
                 }
                 for r in &rows {
@@ -623,7 +644,27 @@ fn the_nest_dialog_lists_its_places_inside_its_card_and_reports_the_pick() {
                         ));
                     }
                 }
-                for pair in rows.windows(2) {
+                // Inside the scrolled area, with room at the sides for the focus ring it would otherwise cut.
+                let list = ElementQuery::from_root(&h.component)
+                    .match_id("TagManager::nest-list")
+                    .find_first()
+                    .expect("the list");
+                let (from, to) = (
+                    list.absolute_position().x,
+                    list.absolute_position().x + list.size().width - 12.0,
+                );
+                for r in &rows {
+                    if r.x - 4.0 < from - 0.5 || r.x + r.w + 4.0 > to + 0.5 {
+                        problems.push(format!(
+                            "{at}: {:?} at x {:.0}..{:.0} has no ring room in {from:.0}..{to:.0}",
+                            r.label,
+                            r.x,
+                            r.x + r.w
+                        ));
+                    }
+                }
+                // Only places seen at the same scroll position can be compared.
+                for pair in rows[..first_view].windows(2) {
                     if pair[0].y + pair[0].h > pair[1].y + 0.5 {
                         problems.push(format!(
                             "{at}: {:?} overlaps {:?}",
@@ -858,7 +899,7 @@ fn the_group_menu_opens_a_colour_dialog_that_offers_ten_choices_inside_its_card_
             ));
             continue;
         }
-        let card = f32::min(384.0, width as f32 - 32.0);
+        let card = f32::min(384.0 * scale, width as f32 - 32.0);
         let (left, right) = (
             (width as f32 - card) / 2.0,
             f32::midpoint(width as f32, card),

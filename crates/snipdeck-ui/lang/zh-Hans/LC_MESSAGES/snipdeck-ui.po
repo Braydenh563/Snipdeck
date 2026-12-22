@@ -4008,9 +4008,6 @@ msgstr "句首大写"
 msgid "Set a Paste next shortcut in Settings"
 msgstr "在设置中指定“粘贴下一个”快捷键"
 
-msgid "Set a Paste next shortcut…"
-msgstr "指定“粘贴下一个”快捷键…"
-
 msgid "Set library aside and start"
 msgstr "搁置资料库并开始"
 
@@ -4022,6 +4019,9 @@ msgstr "设置密码"
 
 msgid "Set password…"
 msgstr "设置密码…"
+
+msgid "Set shortcut…"
+msgstr "设置快捷键…"
 
 msgid "Settings"
 msgstr "设置"

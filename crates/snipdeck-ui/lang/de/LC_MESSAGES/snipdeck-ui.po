@@ -4037,9 +4037,6 @@ msgstr "Satzanfang groß"
 msgid "Set a Paste next shortcut in Settings"
 msgstr "Lege in den Einstellungen ein Tastenkürzel für Nächsten einfügen fest"
 
-msgid "Set a Paste next shortcut…"
-msgstr "Tastenkürzel für Nächsten einfügen festlegen…"
-
 msgid "Set library aside and start"
 msgstr "Bibliothek beiseitelegen und starten"
 
@@ -4051,6 +4048,9 @@ msgstr "Passwort festlegen"
 
 msgid "Set password…"
 msgstr "Passwort festlegen…"
+
+msgid "Set shortcut…"
+msgstr "Kürzel festlegen…"
 
 msgid "Settings"
 msgstr "Einstellungen"

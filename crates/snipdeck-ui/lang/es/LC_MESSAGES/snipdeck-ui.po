@@ -4037,9 +4037,6 @@ msgstr "Tipo oración"
 msgid "Set a Paste next shortcut in Settings"
 msgstr "Define un atajo de Pegar el siguiente en Configuración"
 
-msgid "Set a Paste next shortcut…"
-msgstr "Define un atajo de Pegar el siguiente…"
-
 msgid "Set library aside and start"
 msgstr "Apartar la biblioteca e iniciar"
 
@@ -4051,6 +4048,9 @@ msgstr "Establecer contraseña"
 
 msgid "Set password…"
 msgstr "Establecer contraseña…"
+
+msgid "Set shortcut…"
+msgstr "Definir atajo…"
 
 msgid "Settings"
 msgstr "Configuración"
