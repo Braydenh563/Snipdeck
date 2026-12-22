@@ -2256,7 +2256,8 @@ export component ItemEditor inherits Window {
         title: @tr("Discard your changes?");
         body: @tr("What you changed in this item has not been saved.");
         dismissed => { root.discard-open = false; }
-        closed => { scope.focus(); }
+        // "Keep editing" goes back to a field, so typing goes on.
+        closed => { scope.focus(); root.focus-title(); }
         Button {
             focus-request: cancel-dlg-1.cancel-focus;
             text: @tr("Keep editing");
@@ -2277,7 +2278,7 @@ export component ItemEditor inherits Window {
         title: @tr("Already saved");
         body: root.duplicate-body;
         dismissed => { root.edited(); }
-        closed => { scope.focus(); }
+        closed => { scope.focus(); root.focus-title(); }
         Button {
             text: @tr("Keep editing");
             clicked => { root.edited(); }
@@ -2969,6 +2970,8 @@ export component TagManager inherits Window {
     callback close-requested();
 
     public function finish-rename() {
+        // The rename field goes: the window takes the keyboard, or Esc and Ctrl+W would reach nothing.
+        if (root.editing >= 0) { scope.focus(); }
         root.editing = -1;
         root.merge-into = "";
     }
@@ -3043,6 +3046,16 @@ export component TagManager inherits Window {
             }
             if ((event.text == "w" || event.text == "W" || event.text == "\u{17}") && event.modifiers.control && !event.modifiers.alt && root.delete-index < 0 && root.editing < 0 && root.colour-index < 0 && root.nest-index < 0 && !root.options-open && root.merge-into == "") {
                 root.close-requested();
+                return accept;
+            }
+            if ((event.text == "z" || event.text == "Z" || event.text == "\u{1a}") && event.modifiers.control && !event.modifiers.alt
+                && root.delete-index < 0 && root.editing < 0 && root.colour-index < 0 && root.nest-index < 0 && !root.options-open && root.merge-into == "") {
+                if (event.modifiers.shift) { root.redo-requested(); } else { root.undo-requested(); }
+                return accept;
+            }
+            if ((event.text == "y" || event.text == "Y" || event.text == "\u{19}") && event.modifiers.control && !event.modifiers.alt
+                && root.delete-index < 0 && root.editing < 0 && root.colour-index < 0 && root.nest-index < 0 && !root.options-open && root.merge-into == "") {
+                root.redo-requested();
                 return accept;
             }
             if (event.text == Key.Escape && root.delete-index < 0 && root.colour-index < 0 && root.nest-index < 0 && !root.options-open && root.merge-into == "") {

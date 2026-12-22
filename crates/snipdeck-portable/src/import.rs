@@ -544,17 +544,17 @@ fn build_plan<R: Read + Seek>(
         for list in &board.lists {
             lists.push(builder.list(list, prefix)?);
         }
+        let accent = board
+            .accent
+            .as_deref()
+            .map(|a| parse_key::<ListAccent>(a, "board accent"))
+            .transpose()?;
+        let icon = board
+            .icon
+            .as_deref()
+            .map(|i| parse_key::<ListIcon>(i, "board icon"))
+            .transpose()?;
         if keep_boards {
-            let accent = board
-                .accent
-                .as_deref()
-                .map(|a| parse_key::<ListAccent>(a, "board accent"))
-                .transpose()?;
-            let icon = board
-                .icon
-                .as_deref()
-                .map(|i| parse_key::<ListIcon>(i, "board icon"))
-                .transpose()?;
             plan.boards.push(PlanBoard {
                 origin: Some(board_id),
                 name,
@@ -565,6 +565,17 @@ fn build_plan<R: Read + Seek>(
                 lists,
             });
         } else if let Some(target) = plan.boards.first_mut() {
+            // Merged boards keep their colour and icon: on the new board when there is one of them,
+            // else on their lists that have none of their own.
+            if multi {
+                for list in &mut lists {
+                    list.accent = list.accent.or(accent);
+                    list.icon = list.icon.or(icon);
+                }
+            } else {
+                target.accent = accent;
+                target.icon = icon;
+            }
             target.lists.extend(lists);
         }
     }

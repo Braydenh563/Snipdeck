@@ -2098,6 +2098,31 @@ ui_tests! {
         }
     }
 
+    // Audit 6 row 22 (B F12): a row button makes the rows again, so the list takes the keyboard before it goes.
+    fn a_row_button_in_manage_lists_leaves_the_keyboard_on_the_list() {
+        let lists = ListManager::new().expect("list manager");
+        fixture::list_manager(&lists);
+        lists.show().expect("show");
+        settle();
+        for _ in 0..12 {
+            press(lists.window(), &key(Key::Tab));
+            settle();
+            if focused_name(&lists) == "Move list Work \u{b7} Links down" {
+                break;
+            }
+        }
+        assert_eq!(focused_name(&lists), "Move list Work \u{b7} Links down");
+        press(lists.window(), " ");
+        settle();
+        // The host answers the move with rows of its own.
+        fixture::list_manager(&lists);
+        settle();
+        assert_eq!(lists.get_cursor(), 1);
+        press(lists.window(), &key(Key::DownArrow));
+        settle();
+        assert_eq!(lists.get_cursor(), 2, "the arrows still reach the list");
+    }
+
     // ---- Tag management ----------------------------------------------------------------------
 
     fn the_tag_manager_asks_for_the_height_of_its_content_up_to_520() {
@@ -3700,32 +3725,30 @@ ui_tests! {
         ui.window().set_size(slint::LogicalSize::new(600.0, 400.0));
         ui.show().expect("show");
         settle();
-        let at = || {
-            ElementHandle::find_by_accessible_label(&ui, "Change these in Settings.")
+        // Rows out of view are not in the element tree, so a note that is gone has scrolled away.
+        let y_of = |note: &str| {
+            ElementHandle::find_by_accessible_label(&ui, note)
                 .next()
-                .expect("the note under the first group")
-                .absolute_position()
-                .y
+                .map(|e| e.absolute_position().y)
         };
-        let start = at();
+        let first = "Change these in Settings.";
+        let last = "The end of the list.";
+        let start = y_of(first).expect("the note under the first group");
         press_key(&ui, Key::DownArrow);
-        let line = at();
+        let line = y_of(first).expect("one line down it still shows");
         assert!(line < start, "Down scrolls: {start} -> {line}");
         press_key(&ui, Key::UpArrow);
-        assert!((at() - start).abs() < 0.5, "Up scrolls back");
+        assert_eq!(y_of(first), Some(start), "Up scrolls back");
         press_key(&ui, Key::PageDown);
-        let page = at();
-        assert!(page < line, "Page Down goes further than Down: {line} -> {page}");
+        assert_eq!(y_of(first), None, "Page Down goes further than Down");
         press_key(&ui, Key::PageUp);
-        assert!((at() - start).abs() < 0.5, "Page Up scrolls back");
-        // From the tab strip (not the search box), End and Home go to the ends.
-        chord(ui.window(), &[Key::Shift], &key(Key::Tab));
-        settle();
+        assert_eq!(y_of(first), Some(start), "Page Up scrolls back");
+        // With the search box empty, End and Home go to the ends.
+        assert_eq!(y_of(last), None);
         press_key(&ui, Key::End);
-        let end = at();
-        assert!(end < page, "End goes to the bottom: {page} -> {end}");
+        assert!(y_of(last).is_some(), "End goes to the bottom");
         press_key(&ui, Key::Home);
-        assert!((at() - start).abs() < 0.5, "Home goes to the top");
+        assert_eq!(y_of(first), Some(start), "Home goes to the top");
     }
 
     // Audit 6 row 73: Ctrl+F reaches the search box also when the tab is already open.

@@ -687,6 +687,10 @@ where
         let help = Rc::clone(self);
         w.on_help_requested(move || help.act(|ctl| ctl.main_open_help(HelpTopic::Guide)));
         let core = Rc::clone(self);
+        w.on_undo_requested(move || core.act(Controller::undo));
+        let core = Rc::clone(self);
+        w.on_redo_requested(move || core.act(Controller::redo));
+        let core = Rc::clone(self);
         w.on_delete_confirmed(move |i| {
             crate::trace!("callback tags delete_confirmed ({i})");
             core.act(|ctl| ctl.main_delete_tag(index(i)));

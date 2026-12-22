@@ -466,7 +466,8 @@ component ChipGrid inherits Rectangle {
                 return accept;
             }
             if (event.text == Key.Delete && root.can-remove && root.ok()) {
-                root.removed(root.selected);
+                // A held Delete removes one colour.
+                if (!event.repeat) { root.removed(root.selected); }
                 return accept;
             }
             return reject;
@@ -1253,9 +1254,9 @@ export component ColoursView inherits Rectangle {
     function reveal(top: length, h: length) {
         scroll.reveal(top - scroll.absolute-position.y, h);
     }
-    // The last recent went: its grid (and the keyboard in it) is gone, so the next stop takes the keyboard and the
-    // footer forgets the removed colour.
-    function recents-gone() {
+    // The last recent or saved colour went: its grid (and the keyboard in it) is gone, so the next stop takes the
+    // keyboard and the footer forgets the removed colour.
+    function swatches-gone() {
         root.focus-text = "";
         root.hover-text = "";
         if (ColourState.saved.length > 0) {
@@ -1270,10 +1271,15 @@ export component ColoursView inherits Rectangle {
             if (ColourState.recents.length > 0) {
                 root.recents-focus += 1;
             } else {
-                root.recents-gone();
+                root.swatches-gone();
             }
-        } else if (stop == 2 && ColourState.saved.length > 0) {
-            root.saved-focus += 1;
+        } else if (stop == 2) {
+            // With no saved colour left (removed from its menu), the format rows are next.
+            if (ColourState.saved.length > 0) {
+                root.saved-focus += 1;
+            } else {
+                root.swatches-gone();
+            }
         } else if (stop == 3) {
             root.scheme-focus += 1;
         } else if (stop == 4) {
@@ -1603,7 +1609,7 @@ export component ColoursView inherits Rectangle {
                     action-tip: @tr("Clear the recently used colours");
                     acted => {
                         ColourState.recents-cleared();
-                        root.recents-gone();
+                        root.swatches-gone();
                     }
                 }
                 if ColourState.recents.length > 0: ChipGrid {
@@ -1618,7 +1624,7 @@ export component ColoursView inherits Rectangle {
                     removed(i) => {
                         ColourState.swatch-removed(0, i);
                         if (ColourState.recents.length == 0) {
-                            root.recents-gone();
+                            root.swatches-gone();
                         }
                     }
                     menu(i, x, y) => {
@@ -1719,7 +1725,10 @@ export component ColoursView inherits Rectangle {
                     changed has-focus => { if (self.has-focus) { root.last-stop = 2; } }
                     used(i) => { ColourState.swatch-used(1, i); }
                     copied(i) => { ColourState.swatch-copied(1, i); }
-                    removed(i) => { ColourState.swatch-removed(1, i); }
+                    removed(i) => {
+                        ColourState.swatch-removed(1, i);
+                        if (ColourState.saved.length == 0) { root.swatches-gone(); }
+                    }
                     menu(i, x, y) => {
                         root.popup-group = 1;
                         root.popup-index = i;

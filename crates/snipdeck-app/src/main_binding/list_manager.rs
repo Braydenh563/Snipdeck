@@ -191,6 +191,10 @@ where
         let help = Rc::clone(self);
         w.on_help_requested(move || help.act(|ctl| ctl.main_open_help(HelpTopic::Guide)));
         let core = Rc::clone(self);
+        w.on_undo_requested(move || core.act(Controller::undo));
+        let core = Rc::clone(self);
+        w.on_redo_requested(move || core.act(Controller::redo));
+        let core = Rc::clone(self);
         w.on_close_requested(move || core.act(Controller::main_manage_lists_close));
         let core = Rc::clone(self);
         w.window().on_close_requested(move || {

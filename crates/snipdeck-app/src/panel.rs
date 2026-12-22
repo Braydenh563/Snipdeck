@@ -396,14 +396,17 @@ impl PanelModel {
                 next.body = store.search(&Query::parse(&next.query))?;
             }
             next.selected = self.selected;
-            // A refresh (an item added, moved, trashed) keeps the marks of items still shown here.
+            // A refresh (an item added, moved, trashed) keeps the marks of items still shown here:
+            // in a search, those of every list.
             let here: HashSet<ItemId> = next.items.iter().map(|i| i.id).collect();
-            next.marked = self
+            let searching = next.searching();
+            let marked = self
                 .marked
                 .iter()
                 .copied()
-                .filter(|i| here.contains(i))
+                .filter(|i| here.contains(i) || (searching && next.all.item(*i).is_some()))
                 .collect();
+            next.marked = marked;
             next.anchor = self.anchor.filter(|a| next.marked.contains(a));
         }
         if keep_search && next.list == self.list {

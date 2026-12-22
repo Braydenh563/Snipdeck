@@ -557,6 +557,11 @@ export component SettingsPage inherits Window {
     // "Clear recent history" asked once more (Cancel / Clear history) before it acts.
     property <bool> clear-recent-ask: false;
     property <bool> recent-off-ask: false;
+    // A question takes the focused control's place, or comes below it: its safe answer takes the keyboard, and
+    // every answer (Esc included) gives it back.
+    property <bool> clear-recent-return: false;
+    property <bool> picker-recents-return: false;
+    property <int> recent-toggle-return: 0;
     callback recent-history-cleared();
     // "Turn off, keep what is there": the switch-off that does not clear (clearing is the default).
     callback recent-history-off-kept();
@@ -813,6 +818,9 @@ export component SettingsPage inherits Window {
                     // A step is running: closing now would hide its failure. Esc waits for it.
                 } else if (root.clear-recent-ask || root.picker-recents-asking || root.recent-off-ask) {
                     // Esc on "Delete what Recent has kept?" is "Keep Recent on".
+                    if (root.clear-recent-ask) { root.clear-recent-return = true; }
+                    if (root.picker-recents-asking) { root.picker-recents-return = true; }
+                    if (root.recent-off-ask) { root.recent-toggle-return += 1; }
                     root.clear-recent-ask = false;
                     root.picker-recents-asking = false;
                     root.recent-off-ask = false;
@@ -1504,6 +1512,8 @@ export component SettingsPage inherits Window {
                             title: @tr("Keep what you copy in Recent");
                             description: @tr("Keeps the text you copy, for the last {} copies or {} day, whichever comes first, so you can find it again or save it to a list. Sensitive items, password managers and the apps you exclude are never kept." | "Keeps the text you copy, for the last {} copies or {} days, whichever comes first, so you can find it again or save it to a list. Sensitive items, password managers and the apps you exclude are never kept." % root.recent-max-days, root.recent-max-entries, root.recent-max-days);
                             Toggle {
+                                property <int> return-seq: root.recent-toggle-return;
+                                changed return-seq => { self.focus(); }
                                 a11y-label: @tr("Keep what you copy in Recent");
                                 checked <=> root.recent-history;
                                 toggled(on) => {
@@ -1522,6 +1532,16 @@ export component SettingsPage inherits Window {
                             }
                         }
                         if root.recent-off-ask: SettingRow {
+                            // The question opens under the switch, maybe below the fold, where a button takes no focus:
+                            // a tick later, once it is laid out, it is shown and the safe answer gets the keyboard.
+                            Timer {
+                                interval: 1ms;
+                                triggered => {
+                                    self.running = false;
+                                    root.reveal-field(keep-on.absolute-position.y, keep-on.height);
+                                    keep-on.focus();
+                                }
+                            }
                             title: @tr("Delete what Recent has kept?");
                             description: @tr("Recent holds {n} copy. Turning it off deletes it, unless you choose to keep it hidden; a kept copy shows again if you turn Recent back on." | "Recent holds {n} copies. Turning it off deletes them, unless you choose to keep them hidden; kept copies show again if you turn Recent back on." % root.recent-count);
                             HorizontalLayout {
@@ -1532,6 +1552,7 @@ export component SettingsPage inherits Window {
                                     variant: ButtonVariant.danger;
                                     clicked => {
                                         root.recent-off-ask = false;
+                                        root.recent-toggle-return += 1;
                                         root.recent-history = false;
                                         root.recent-history-toggled(false);
                                     }
@@ -1540,13 +1561,17 @@ export component SettingsPage inherits Window {
                                     text: @tr("Turn off, keep them");
                                     clicked => {
                                         root.recent-off-ask = false;
+                                        root.recent-toggle-return += 1;
                                         root.recent-history = false;
                                         root.recent-history-off-kept();
                                     }
                                 }
-                                Button {
+                                keep-on := Button {
                                     text: @tr("Keep Recent on");
-                                    clicked => { root.recent-off-ask = false; }
+                                    clicked => {
+                                        root.recent-off-ask = false;
+                                        root.recent-toggle-return += 1;
+                                    }
                                 }
                             }
                         }
@@ -1607,6 +1632,12 @@ export component SettingsPage inherits Window {
                             if !root.clear-recent-ask: Button {
                                 text: @tr("Clear Recent");
                                 variant: ButtonVariant.ghost;
+                                init => {
+                                    if (root.clear-recent-return) {
+                                        root.clear-recent-return = false;
+                                        self.focus();
+                                    }
+                                }
                                 clicked => { root.clear-recent-ask = true; }
                                 changed has-focus => {
                                     if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
@@ -1616,7 +1647,11 @@ export component SettingsPage inherits Window {
                                 spacing: Space.s2;
                                 Button {
                                     text: @tr("Cancel");
-                                    clicked => { root.clear-recent-ask = false; }
+                                    init => { self.focus(); }
+                                    clicked => {
+                                        root.clear-recent-return = true;
+                                        root.clear-recent-ask = false;
+                                    }
                                     changed has-focus => {
                                         if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
                                     }
@@ -1625,6 +1660,7 @@ export component SettingsPage inherits Window {
                                     text: @tr("Clear Recent");
                                     variant: ButtonVariant.danger;
                                     clicked => {
+                                        root.clear-recent-return = true;
                                         root.clear-recent-ask = false;
                                         root.recent-history-cleared();
                                     }
@@ -1643,6 +1679,12 @@ export component SettingsPage inherits Window {
                                 if !root.picker-recents-asking: Button {
                                     text: @tr("Clear recent emoji and colours");
                                     variant: ButtonVariant.ghost;
+                                    init => {
+                                        if (root.picker-recents-return) {
+                                            root.picker-recents-return = false;
+                                            self.focus();
+                                        }
+                                    }
                                     clicked => { root.picker-recents-asking = true; }
                                     changed has-focus => {
                                         if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
@@ -1650,12 +1692,17 @@ export component SettingsPage inherits Window {
                                 }
                                 if root.picker-recents-asking: Button {
                                     text: @tr("Cancel");
-                                    clicked => { root.picker-recents-asking = false; }
+                                    init => { self.focus(); }
+                                    clicked => {
+                                        root.picker-recents-return = true;
+                                        root.picker-recents-asking = false;
+                                    }
                                 }
                                 if root.picker-recents-asking: Button {
                                     text: @tr("Clear emoji and colours");
                                     variant: ButtonVariant.danger;
                                     clicked => {
+                                        root.picker-recents-return = true;
                                         root.picker-recents-asking = false;
                                         root.picker-recents-cleared();
                                     }

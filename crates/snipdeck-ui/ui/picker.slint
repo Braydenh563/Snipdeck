@@ -494,8 +494,9 @@ export component PickerWindow inherits Window {
                 return accept;
             }
             // Delete trashes the selected row only while the search holds nothing: otherwise it edits the text.
+            // Only a fresh press trashes: a key held to clear the query does not go on to the rows.
             if (event.text == Key.Delete && root.query == "" && root.sel >= 0) {
-                root.trash-requested(root.sel);
+                if (!event.repeat) { root.trash-requested(root.sel); }
                 return accept;
             }
             if (event.text == Key.F1) {

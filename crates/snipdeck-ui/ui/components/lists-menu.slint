@@ -46,8 +46,10 @@ export component ListsMenu inherits Rectangle {
     // Escape closed the menu (`dismissed` follows): its opener takes the focus back.
     callback escaped();
 
+    // The hosts set `current` and then call this from `init`, before any `changed` handler is watching.
     public function focus-menu() {
         scope.focus();
+        root.reveal();
     }
 
     // The leading rows (Recent, Symbols, Colours, each only when the tab row would have it).
@@ -59,6 +61,32 @@ export component ListsMenu inherits Rectangle {
     property <int> total: root.r + root.b + root.l + 1;
     property <length> row-h: max(Space.hit, Type.line-base + Space.s2);
     property <length> sep-h: Space.s2 + 1px;
+    property <length> head-h: Type.line-xs + Space.s1;
+    // A `MenuItem` that sizes itself (the leading rows and "New list").
+    property <length> item-h: max(Space.s8, Type.line-base + Space.s2);
+
+    // Keeps the highlighted row inside the clipped menu: with many lists the rows go on past its bottom edge. The
+    // board rows are counted from the top and the list rows from the bottom; every row has a fixed height.
+    function reveal() {
+        if (root.current < 0 || root.current >= root.total) {
+            return;
+        }
+        let k = root.current - root.r;
+        let h = root.current < root.r || root.current == root.total - 1 ? root.item-h : root.row-h;
+        let top = root.current < root.r ? Space.s1 + root.current * root.item-h
+            : k < root.b ? Space.s1 + root.r * root.item-h + (root.r > 0 ? root.sep-h : 0px)
+                + (root.boards-label != "" ? root.head-h : 0px) + k * root.row-h
+            : root.current == root.total - 1 ? lay.preferred-height - Space.s1 - root.item-h
+            : lay.preferred-height - Space.s1 - root.item-h - root.sep-h - (root.l - (k - root.b)) * root.row-h;
+        if (top - Space.s1 + flick.content-y < 0px) {
+            flick.content-y = Space.s1 - top;
+        }
+        if (top + h + Space.s1 + flick.content-y > root.height) {
+            flick.content-y = root.height - top - h - Space.s1;
+        }
+    }
+    changed current => { root.reveal(); }
+    changed height => { root.reveal(); }
 
     pure function selectable(i: int) -> bool {
         if (i < 0 || i >= root.total) {
@@ -145,7 +173,7 @@ export component ListsMenu inherits Rectangle {
         }
     }
 
-    Flickable {
+    flick := Flickable {
         content-height: lay.preferred-height;
         interactive: false;
         lay := VerticalLayout {
@@ -187,7 +215,7 @@ export component ListsMenu inherits Rectangle {
                 }
             }
             if root.boards-label != "": Rectangle {
-                height: Type.line-xs + Space.s1;
+                height: root.head-h;
                 Text {
                     x: Space.s2;
                     width: parent.width - 2 * Space.s2;
@@ -239,7 +267,7 @@ export component ListsMenu inherits Rectangle {
                 }
             }
             if root.lists-label != "": Rectangle {
-                height: Type.line-xs + Space.s1;
+                height: root.head-h;
                 Text {
                     x: Space.s2;
                     width: parent.width - 2 * Space.s2;

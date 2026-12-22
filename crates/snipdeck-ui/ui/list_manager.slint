@@ -79,6 +79,7 @@ export component ListManager inherits Window {
 
     function ask-delete(i: int) {
         if (root.lists[i].items == 0) {
+            scope.focus();
             root.delete-requested(i, -1);
             return;
         }
@@ -129,6 +130,14 @@ export component ListManager inherits Window {
             }
             if (event.text == Key.F1) {
                 root.help-requested();
+                return accept;
+            }
+            if ((event.text == "z" || event.text == "Z" || event.text == "\u{1a}") && event.modifiers.control && !event.modifiers.alt) {
+                if (event.modifiers.shift) { root.redo-requested(); } else { root.undo-requested(); }
+                return accept;
+            }
+            if ((event.text == "y" || event.text == "Y" || event.text == "\u{19}") && event.modifiers.control && !event.modifiers.alt) {
+                root.redo-requested();
                 return accept;
             }
             if ((event.text == "w" || event.text == "W" || event.text == "\u{17}") && event.modifiers.control && !event.modifiers.alt) {
@@ -309,7 +318,8 @@ export component ListManager inherits Window {
                                     tooltip: @tr("Move list {} up", list.name);
                                     own-tooltip: true;
                                     enabled: list.can-up;
-                                    clicked => { root.cursor = i - 1; root.move-requested(i, -1); }
+                                    // A move makes the rows again: the list takes the keyboard before the button goes.
+                                    clicked => { root.cursor = i - 1; scope.focus(); root.move-requested(i, -1); }
                                 }
                             }
                             VerticalLayout {
@@ -319,7 +329,7 @@ export component ListManager inherits Window {
                                     tooltip: @tr("Move list {} down", list.name);
                                     own-tooltip: true;
                                     enabled: list.can-down;
-                                    clicked => { root.cursor = i + 1; root.move-requested(i, 1); }
+                                    clicked => { root.cursor = i + 1; scope.focus(); root.move-requested(i, 1); }
                                 }
                             }
                             VerticalLayout {

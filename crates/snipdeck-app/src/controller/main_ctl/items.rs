@@ -92,16 +92,9 @@ where
             }
             // Every selected row, joined as `copy_items` does for Ctrl+C and the Panel's bulk bar.
             MainAction::Copy => return self.copy_items(&items),
-            MainAction::Edit => {
-                if let Some(id) = items.first() {
-                    self.open_item_editor(*id);
-                }
-            }
-            MainAction::OpenLink => {
-                if let Some(id) = items.first() {
-                    self.open_link(*id);
-                }
-            }
+            // One item is edited or opened: the cursor row, as for Use.
+            MainAction::Edit => self.open_item_editor(one?),
+            MainAction::OpenLink => self.open_link(one?),
             MainAction::Pin => self.pin(&items),
             MainAction::Stack => self.add_to_stack(&items),
             MainAction::Duplicate => self.duplicate(&items),

@@ -132,6 +132,22 @@ export component HelpWindow inherits Window {
             : (fix == 4 ? @tr("Rebuild from backup…") : (fix == 5 ? @tr("Open data folder") : @tr("Open logs folder"))));
     }
 
+    // The Shortcuts list has nothing to focus, so the window's keys scroll it: the key scope and the search box pass
+    // them on, and the list (made only with its tab) moves. `search-asks` sends the keyboard to the search box.
+    property <string> sheet-key;
+    property <int> sheet-presses: 0;
+    property <int> search-asks: 0;
+    function scroll-sheet(event: KeyEvent, to-ends: bool) -> bool {
+        if (root.tab != 2 || event.modifiers.control || event.modifiers.alt
+            || !(event.text == Key.UpArrow || event.text == Key.DownArrow || event.text == Key.PageUp || event.text == Key.PageDown
+                || (to-ends && (event.text == Key.Home || event.text == Key.End)))) {
+            return false;
+        }
+        root.sheet-key = event.text;
+        root.sheet-presses += 1;
+        return true;
+    }
+
     // The window opens with the focus on its key scope, so Esc closes it before any Tab.
     init => {
         Palette.dark = root.dark;
@@ -145,9 +161,13 @@ export component HelpWindow inherits Window {
                 root.close-requested();
                 return accept;
             }
-            // Ctrl+F: the Shortcuts tab, whose search box takes the focus when it appears.
+            // Ctrl+F: the Shortcuts tab's search box, also when the tab is open and the keyboard is elsewhere.
             if ((event.text == "f" || event.text == "F" || event.text == "\u{6}") && event.modifiers.control && !event.modifiers.alt) {
                 root.tab = 2;
+                root.search-asks += 1;
+                return accept;
+            }
+            if (root.scroll-sheet(event, true)) {
                 return accept;
             }
             return reject;
@@ -313,6 +333,10 @@ export component HelpWindow inherits Window {
                 label: ShortcutTexts.search-label;
                 clear-label: @tr("Clear search");
                 init => { self.focus(); }
+                property <int> asked: root.search-asks;
+                changed asked => { self.focus(); }
+                // Home and End are the box's own while it holds text to move in.
+                key-intercept(event) => { return root.scroll-sheet(event, root.shortcut-query == ""); }
                 edited(text) => { root.shortcut-query-changed(text); }
             }
 
@@ -320,6 +344,17 @@ export component HelpWindow inherits Window {
                 gutter: Space.scroll-gutter;
                 content-height: sheet.preferred-height;
                 content-width: self.viewport-width;
+                property <int> presses: root.sheet-presses;
+                changed presses => {
+                    if (root.sheet-key == Key.Home) {
+                        self.scroll-to(0px);
+                    } else if (root.sheet-key == Key.End) {
+                        self.scroll-to-end();
+                    } else {
+                        let step = root.sheet-key == Key.UpArrow || root.sheet-key == Key.DownArrow ? Space.s8 : self.height - Space.s8;
+                        self.scroll-by(root.sheet-key == Key.UpArrow || root.sheet-key == Key.PageUp ? -step : step);
+                    }
+                }
 
                 sheet := ShortcutsSheet {
                     x: 0px;

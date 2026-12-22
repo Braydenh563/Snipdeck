@@ -224,7 +224,11 @@ where
             view.accent = typed.accent;
             view.icon = typed.icon;
             view.sort = typed.sort;
-            view.board_index = typed.board_index.min(view.boards.len().saturating_sub(1));
+            // The board itself, not its place: boards can be reordered in between.
+            let wanted = typed.boards.get(typed.board_index).map(|b| b.0);
+            if let Some(at) = view.boards.iter().position(|b| Some(b.0) == wanted) {
+                view.board_index = at;
+            }
             view.restored = true;
         }
         self.editor = Some(EditorSlot { view, target });

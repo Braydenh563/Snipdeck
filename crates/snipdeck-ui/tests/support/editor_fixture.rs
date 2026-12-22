@@ -266,6 +266,11 @@ pub fn many_shortcuts(ui: &HelpWindow) {
             &[("New item", &["Ctrl", "N"]), ("Search", &["Ctrl", "F"])],
         )
     }));
+    groups.push(shortcut_group(
+        "Last",
+        "The end of the list.",
+        &[("Close", &["Esc"])],
+    ));
     ui.set_shortcut_groups(ModelRc::new(VecModel::from(groups)));
 }
 
