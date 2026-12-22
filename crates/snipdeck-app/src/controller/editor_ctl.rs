@@ -18,12 +18,12 @@ use crate::item_editor;
 
 use crate::usecase;
 use snipdeck_core::{
-    CaseMode, Format, Formats, Item, ItemId, ItemKind, ListId, Tag, TagId, Trigger, TriggerEnd,
-    TriggerOptions,
+    CaseMode, Format, Formats, Item, ItemId, ItemKind, ListId, Tag, TagId, Timestamp, Trigger,
+    TriggerEnd, TriggerOptions,
 };
 use snipdeck_platform::file_dialog::FilePicker;
 use snipdeck_store::{
-    BlobStore,
+    BlobStore, Trashable,
     crypto::{CryptoError, KeyProvider},
 };
 
@@ -177,6 +177,8 @@ pub(super) struct ItemEditorSlot {
 /// What became of the sensitive editors that wait for an unlock.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub(super) struct Unparked {
+    /// One is on screen again, and has the keyboard.
+    pub(super) back: bool,
     /// Another editor is open: the one that waits comes back when that one closes.
     pub(super) waits: bool,
     /// The sealed text of one does not open any more: it is gone.
@@ -679,6 +681,62 @@ where
         self.parked_editor_next();
     }
 
+    /// The items of this library that have a draft now, for
+    /// [`drop_gone_drafts`](Self::drop_gone_drafts) after something is deleted for good.
+    pub(super) fn item_drafts(&self) -> Vec<ItemId> {
+        let drafts = self.editor_env.drafts.iter().flat_map(Drafts::items);
+        drafts
+            .map(|(id, _)| id)
+            .filter(|id| {
+                matches!(
+                    snipdeck_store::TrashRepo::is_stored(&self.store, Trashable::Item(*id)),
+                    Ok(true)
+                )
+            })
+            .collect()
+    }
+
+    /// Removes the draft of each of `before` that is no longer in the library: what was typed for
+    /// an item goes with it. The open editor keeps its own; it is a new item's text now.
+    pub(super) fn drop_gone_drafts(&self, before: &[ItemId]) {
+        for id in before {
+            self.drop_draft_if_gone(*id);
+        }
+    }
+
+    /// Removes the drafts no item of the library answers for that were last written before
+    /// `cutoff` (or say not when). A newer one stays: a library that was lost may be about to
+    /// come back from a backup.
+    pub(super) fn drop_stray_drafts(&self, cutoff: Timestamp) {
+        let cutoff = std::time::SystemTime::from(cutoff);
+        for (id, written) in self.editor_env.drafts.iter().flat_map(Drafts::items) {
+            if written.is_none_or(|at| at < cutoff) {
+                self.drop_draft_if_gone(id);
+            }
+        }
+    }
+
+    fn drop_draft_if_gone(&self, id: ItemId) {
+        let open = self
+            .item_editor
+            .as_ref()
+            .is_some_and(|slot| slot.target == ItemTarget::Item(id));
+        // A library that cannot answer removes nothing.
+        if open
+            || !matches!(
+                snipdeck_store::TrashRepo::is_stored(&self.store, Trashable::Item(id)),
+                Ok(false)
+            )
+        {
+            return;
+        }
+        if let Some(drafts) = self.editor_env.drafts.as_ref()
+            && let Err(e) = drafts.clear(DraftKey::Item(id))
+        {
+            crate::trace!("the draft of a deleted item was not removed: {e}");
+        }
+    }
+
     pub(super) fn has_draft(&self, key: DraftKey) -> bool {
         self.editor_env
             .drafts
@@ -709,7 +767,7 @@ where
         if self.item_editor.is_some() {
             return Unparked {
                 waits: true,
-                lost: false,
+                ..Unparked::default()
             };
         }
         // Sealed under the key of the moment it was parked: after a password change from the
@@ -741,7 +799,11 @@ where
             }
         }
         self.parked_sensitive.extend(kept.into_iter().rev());
-        Unparked { waits: false, lost }
+        Unparked {
+            back: self.item_editor.is_some(),
+            waits: false,
+            lost,
+        }
     }
 
     /// The editor `slot` with what was typed in it.

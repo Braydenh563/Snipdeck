@@ -749,18 +749,17 @@ where
         self.show_unparked(editor, done);
         self.refresh_or_notice("unlocking");
         let pastes = wanted.as_ref().is_some_and(QueuedUse::pastes);
-        if pastes && editor == Unparked::Back {
+        if pastes && editor.back {
             // The editor that comes back takes the front, so the paste could end up in it.
             self.queue_toast(neutral(ToastMessage::NotPastedWindowChanged));
         } else if let Some(wanted) = wanted {
             // The Panel may be off screen, put away by the focus going to the unlock window.
             self.with_outside(!self.visible, |ctl| ctl.run_queued(wanted));
             // The use's toast took the place of what was said about the editor.
-            if matches!(editor, Unparked::Waits | Unparked::Lost) {
-                self.queue_toast(neutral(match editor {
-                    Unparked::Lost => ToastMessage::LockedEditorClosed,
-                    _ => ToastMessage::UnlockedEditorWaits,
-                }));
+            if editor.lost {
+                self.queue_toast(neutral(ToastMessage::TypedTextLost { done: None }));
+            } else if editor.waits {
+                self.queue_toast(neutral(ToastMessage::UnlockedEditorWaits));
             }
         }
         // The unlock window had the foreground; the Panel that asked for it is where the user

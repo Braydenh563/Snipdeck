@@ -18,7 +18,7 @@ use std::{
     fs,
     io::{self, Write as _},
     path::{Path, PathBuf},
-    time::Duration,
+    time::{Duration, SystemTime},
 };
 
 use serde::{Deserialize, Serialize};
@@ -265,6 +265,25 @@ impl Drafts {
 
     fn path(&self, key: DraftKey) -> PathBuf {
         self.dir.join(key.file_name())
+    }
+
+    /// The items with a draft file here, and when each file was last written. Files that are not
+    /// named like an item's draft are not listed; an unreadable folder lists nothing.
+    #[must_use]
+    pub fn items(&self) -> Vec<(ItemId, Option<SystemTime>)> {
+        let files = fs::read_dir(&self.dir).into_iter().flatten().flatten();
+        files
+            .filter_map(|file| {
+                let name = file.file_name();
+                let name = name.to_str()?;
+                // A side file a crash left behind holds a whole draft too.
+                let stem = name
+                    .strip_suffix(".json")
+                    .or_else(|| name.strip_suffix(".json.tmp"))?;
+                let written = file.metadata().and_then(|m| m.modified()).ok();
+                Some((stem.parse().ok()?, written))
+            })
+            .collect()
     }
 
     /// The draft of `key`, if there is one this version can read. A damaged, oversized or

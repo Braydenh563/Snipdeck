@@ -323,3 +323,42 @@ fn a_delimiter_code_is_not_reported_as_hiding_a_longer_one() {
     let clash = s.set_trigger(c, Some(&trig(";sig"))).unwrap();
     assert_eq!(clash, [trig(";signature")]);
 }
+
+/// Undo hands a code back to the trashed item it was taken from, unless something has it.
+#[test]
+fn a_code_taken_from_a_trashed_item_can_be_given_back() {
+    let mut s = store();
+    let (_, a, b) = two(&mut s);
+    let loose = with(";Sig", TriggerEnd::Immediate, CaseMode::Ignore);
+    s.set_trigger(a, Some(&loose)).unwrap();
+    s.trash(Trashable::Item(a), at(9)).unwrap();
+    let taken = s
+        .transaction(|t| {
+            let taken = t.trashed_trigger_holders(&trig(";sig"))?;
+            t.set_trigger(b, Some(&trig(";sig")))?;
+            // Still in use: nothing changes.
+            t.give_trigger_back(a, &loose)?;
+            Ok::<_, Error>(taken)
+        })
+        .unwrap();
+    assert_eq!(taken, [(a, loose.clone())], "by the case rule of the two");
+    assert_eq!(s.trigger_holder(&trig(";sig")).unwrap(), Some(b));
+
+    s.transaction(|t| {
+        assert_eq!(t.trashed_trigger_holders(&trig(";sig"))?, []);
+        t.set_trigger(b, None)?;
+        t.give_trigger_back(a, &loose)?;
+        // It has one now, and an item that does not exist takes none.
+        t.give_trigger_back(a, &trig(";other"))?;
+        t.give_trigger_back(ItemId::generate(), &trig(";other"))?;
+        Ok::<_, Error>(())
+    })
+    .unwrap();
+    assert_eq!(
+        s.trigger_holder(&trig(";sig")).unwrap(),
+        None,
+        "in the Trash"
+    );
+    s.restore(Trashable::Item(a)).unwrap();
+    assert_eq!(s.trigger_of(a).unwrap(), Some(loose));
+}

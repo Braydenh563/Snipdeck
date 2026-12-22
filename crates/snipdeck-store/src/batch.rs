@@ -376,6 +376,27 @@ impl Batch<'_> {
         self.writer(|cx| book.set(cx, item, trigger))
     }
 
+    /// The items in the Trash that hold this code, with it: giving the code to a live item
+    /// ([`TriggerRepo::set_trigger`]) takes it from them. Read before that, for Undo to hand
+    /// back with [`give_trigger_back`](Self::give_trigger_back).
+    ///
+    /// # Errors
+    ///
+    /// A storage error.
+    pub fn trashed_trigger_holders(&self, trigger: &Trigger) -> Result<Vec<(ItemId, Trigger)>> {
+        triggers::trashed_claims(&self.tx, trigger)
+    }
+
+    /// Gives an item, in the Trash or not, the code it had before another item took it. Does
+    /// nothing when the code is in use again, or the item is gone, sensitive or has a code.
+    ///
+    /// # Errors
+    ///
+    /// A storage error.
+    pub fn give_trigger_back(&mut self, item: ItemId, trigger: &Trigger) -> Result<()> {
+        self.writer(|cx| triggers::give_back(cx, item, trigger))
+    }
+
     /// A transaction inside this one, as a savepoint: if `f` returns `Err` (or panics) only
     /// its own work is undone, and the caller may handle the error and carry on; if it
     /// returns `Ok`, its work stays pending on the outer transaction.
