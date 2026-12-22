@@ -361,6 +361,7 @@ where
                 })
             });
         if done.is_ok() {
+            let highlighted = self.main.highlights(items);
             let step = self.record_step(Action::Delete, vec![Change::Trash(item_targets(items))]);
             self.show_undo_toast(
                 Toast {
@@ -370,6 +371,10 @@ where
                 step,
             );
             self.library_changed();
+            if highlighted {
+                self.main_fresh();
+                self.main.highlight_cursor();
+            }
         } else {
             self.show_toast(failed());
         }

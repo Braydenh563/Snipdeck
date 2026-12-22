@@ -23,16 +23,12 @@ use snipdeck_ui::{
 mod support;
 use support::{chord, key, on_ui_thread, press};
 #[path = "support/editor_fixture.rs"]
-#[allow(dead_code)]
 mod editor_fixture;
 #[path = "support/fill_fixture.rs"]
-#[allow(dead_code)]
 mod fill_fixture;
 #[path = "support/main_fixture.rs"]
-#[allow(dead_code)]
 mod main_fixture;
 #[path = "support/panel_fixture.rs"]
-#[allow(dead_code)]
 mod panel_fixture;
 
 fn settle() {

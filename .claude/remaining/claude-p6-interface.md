@@ -4,9 +4,8 @@
 - Hub audit items 1-6, UX audit fit fixes, two #255 findings (toast, import heading), reviewer of 0d2437b..a3152d7.
 - Release branch e48eb780 merged (36ccda5); code map fixed (47fa547).
 ## Next
-- goldens on the merged tree (view light and dark), tests of snipdeck-ui and snipdeck-app
-- tour step 3 goldens de/es/fr 420x238 + a test that the clip boundary in ux_fit_c.rs still fails past it
-- reviewer of bf17e1b3..head (running), PR body, send the sha to the hub. No full gate (hub runs it).
+- wrong-item Delete (hub): fixed in c25e4ed2; full ui+app run and Opus review of 18183c28..c25e4ed2 running
+- goldens viewed light and dark, clippy 1.100, PR body, send the sha and the before/after cases to the hub. No full gate (hub runs it).
 - then, own PR: Colours "Saved" chooser on claude/p6-colours-chooser
 ## Not done
 - notes-menus-clip-at-window-edge: owner's Windows check

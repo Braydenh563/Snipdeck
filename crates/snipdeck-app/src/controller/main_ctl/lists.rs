@@ -231,7 +231,6 @@ where
         } else if let Some(key) = MainModel::sort_key(self.main.section()) {
             self.update_settings(|s| s.set_section_sort(&key, sort));
             self.main.set_section_sorts(self.settings.section_sorts());
-            self.main.set_cursor(0);
         }
     }
 

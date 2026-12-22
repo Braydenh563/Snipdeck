@@ -1694,7 +1694,7 @@ fn watch_place<S, C, K, T>(
                 && let Some(window) = weak.upgrade()
             {
                 snipdeck_ui::layout::keep_keyboard(slint_window, || {
-                    window.invoke_take_keyboard_back()
+                    window.invoke_take_keyboard_back();
                 });
             }
             // The native window exists by its first size; installing again only refreshes it.

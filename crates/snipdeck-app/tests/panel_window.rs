@@ -4083,3 +4083,86 @@ fn a_list_that_was_empty_keeps_undoing_with_the_keyboard() {
         assert_eq!(r.titles(), rest, "the arrows and Delete");
     });
 }
+
+/// The same redraw while another program has the keyboard: giving a field the focus would ask for the foreground, so
+/// the net does nothing.
+#[test]
+fn focus_walk_a_redraw_never_takes_the_foreground_from_another_program() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.window()
+            .dispatch_event(slint::platform::WindowEvent::WindowActiveChanged(true));
+        r.ui.invoke_select_mode_changed(true);
+        r.binding.redraw();
+        slint::platform::update_timers_and_animations();
+        for _ in 0..120 {
+            if focus_label(r.window()).as_deref() == Some("Done") {
+                break;
+            }
+            press(r.window(), &key(Key::Tab));
+            slint::platform::update_timers_and_animations();
+        }
+        assert_eq!(focus_label(r.window()).as_deref(), Some("Done"), "control");
+        r.window()
+            .dispatch_event(slint::platform::WindowEvent::WindowActiveChanged(false));
+        asked(&r);
+        r.host.calls.borrow_mut().clear();
+        r.ui.invoke_modes_ended();
+        for _ in 0..2 {
+            i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(900));
+            r.binding.redraw();
+            let _ = ElementHandle::find_by_accessible_label(&r.ui, "Done").count();
+            slint::platform::update_timers_and_animations();
+        }
+        assert!(
+            !asked(&r).contains(&"activate"),
+            "a redraw took the foreground"
+        );
+    });
+}
+
+/// The Panel has one current row: the highlighted one is what Delete takes, after the rows change under it.
+#[test]
+fn the_highlighted_row_is_the_one_delete_takes() {
+    on_ui_thread(|| {
+        let mut bad = Vec::new();
+        for case in ["search cleared", "delete, undo", "deleted elsewhere"] {
+            let r = rig();
+            let down = || press(r.window(), &key(Key::DownArrow));
+            down();
+            down();
+            match case {
+                "search cleared" => {
+                    r.ui.invoke_query_changed("e".into());
+                    down();
+                    r.ui.invoke_query_changed("".into());
+                }
+                "delete, undo" => {
+                    press(r.window(), &key(Key::Delete));
+                    r.ctl.borrow_mut().undo();
+                    r.binding.redraw();
+                }
+                _ => {
+                    let mut ctl = r.ctl.borrow_mut();
+                    ctl.panel_delete_mode(true);
+                    ctl.panel_delete_row(0);
+                    ctl.panel_delete_mode(false);
+                    drop(ctl);
+                    r.binding.redraw();
+                }
+            }
+            let at = usize::try_from(r.ui.get_selected_index()).expect("a highlighted row");
+            let shown = r.titles()[at].clone();
+            let before = r.titles();
+            press(r.window(), &key(Key::Delete));
+            let after = r.titles();
+            let gone: Vec<String> = before.into_iter().filter(|t| !after.contains(t)).collect();
+            if gone != [shown.clone()] {
+                bad.push(format!(
+                    "{case}: highlighted {shown:?}, Delete took {gone:?}"
+                ));
+            }
+        }
+        assert!(bad.is_empty(), "{bad:#?}");
+    });
+}

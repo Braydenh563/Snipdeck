@@ -354,6 +354,8 @@ where
     fn group_cursor(&mut self, s: Surface, at: usize) {
         match s {
             Surface::Panel => self.model.select_row(at),
+            // A highlight elsewhere keeps the cursor: folding a group above leaves the current item current.
+            Surface::Main if self.main.selected_count() > 0 => {}
             Surface::Main => self.main.set_cursor(at),
         }
     }
