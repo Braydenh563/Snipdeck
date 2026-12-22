@@ -4045,3 +4045,41 @@ fn focus_walk_a_redraw_that_takes_the_focused_control_gives_the_keyboard_back() 
         );
     });
 }
+
+/// Audit 7, blind test: a list that has been empty keeps its keys (the same as in Main).
+#[test]
+fn a_list_that_was_empty_keeps_undoing_with_the_keyboard() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.window().set_size(slint::LogicalSize::new(320.0, 480.0));
+        let settle = || {
+            slint::platform::update_timers_and_animations();
+            i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(900));
+            let _ = ElementQuery::from_root(&r.ui)
+                .match_descendants()
+                .find_all();
+            slint::platform::update_timers_and_animations();
+        };
+        settle();
+        let all = r.titles();
+        assert!(all.len() > 2, "control: {all:?}");
+        for left in (0..all.len()).rev() {
+            press(r.window(), &key(Key::Delete));
+            settle();
+            assert_eq!(r.titles().len(), left, "one Delete, one item");
+        }
+        for back in 1..=all.len() {
+            chord(r.window(), &[Key::Control], "z");
+            settle();
+            assert_eq!(r.titles().len(), back, "Ctrl+Z number {back}");
+        }
+        assert_eq!(r.titles(), all, "all of them, in their places");
+        press(r.window(), &key(Key::Home));
+        press(r.window(), &key(Key::DownArrow));
+        press(r.window(), &key(Key::Delete));
+        settle();
+        let mut rest = all.clone();
+        rest.remove(1);
+        assert_eq!(r.titles(), rest, "the arrows and Delete");
+    });
+}

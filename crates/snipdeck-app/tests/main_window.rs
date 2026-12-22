@@ -2411,3 +2411,62 @@ fn focus_walk_turning_recent_on_while_open_settings_has_the_keyboard() {
         assert_shortcuts_work(&r, "Recent turned on in Settings");
     });
 }
+
+/// Audit 7, blind test: a list that has been empty keeps its keys. Every Ctrl+Z brings one more item back, and the
+/// arrows and Delete work on what came back.
+#[test]
+fn a_list_that_was_empty_keeps_undoing_with_the_keyboard() {
+    on_ui_thread(|| {
+        for (view, by_mouse) in [
+            (MainView::Comfortable, false),
+            (MainView::Comfortable, true),
+            (MainView::Tile, false),
+            (MainView::Tile, true),
+        ] {
+            let at = format!("{view:?}, mouse {by_mouse}");
+            let r = rig();
+            r.ui.set_view(view);
+            r.ui.invoke_view_changed(view);
+            frame(&r);
+            click(
+                r.window(),
+                &element(&r.ui, "Email replies", AccessibleRole::ListItem),
+            );
+            frame(&r);
+            let all = r.titles();
+            assert!(all.len() > 2, "{at}: control: {all:?}");
+            if !by_mouse {
+                r.ui.invoke_focus_items();
+                frame(&r);
+            }
+            for left in (0..all.len()).rev() {
+                if by_mouse {
+                    let title = r.titles()[0].clone();
+                    click(
+                        r.window(),
+                        &element(&r.ui, &title, AccessibleRole::ListItem),
+                    );
+                    frame(&r);
+                }
+                tap(&r, Key::Delete);
+                assert_eq!(r.titles().len(), left, "{at}: one Delete, one item");
+            }
+            for back in 1..=all.len() {
+                chord(r.window(), &[Key::Control], "z");
+                frame(&r);
+                assert_eq!(r.titles().len(), back, "{at}: Ctrl+Z number {back}");
+                assert!(
+                    r.ui.get_items_focused(),
+                    "{at}: the items have the keyboard"
+                );
+            }
+            assert_eq!(r.titles(), all, "{at}: all of them, in their places");
+            tap(&r, Key::Home);
+            tap(&r, Key::DownArrow);
+            tap(&r, Key::Delete);
+            let mut rest = all.clone();
+            rest.remove(1);
+            assert_eq!(r.titles(), rest, "{at}: the arrows and Delete");
+        }
+    });
+}
