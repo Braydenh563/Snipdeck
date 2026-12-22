@@ -6434,11 +6434,17 @@ msgstr "{}、色 {}"
 msgid "{}, empty for today"
 msgstr "{}（空のままにすると今日）"
 
+msgid "{}, folded"
+msgstr "{}、折りたたみ中"
+
 msgid "{}, match {}"
 msgstr "{}、{} 番目のエントリ"
 
 msgid "{}, under {}"
 msgstr "{}、{} の下"
+
+msgid "{}, unfolded"
+msgstr "{}、展開中"
 
 msgid "{}, {}"
 msgstr "{}、{}"

@@ -24,6 +24,8 @@ mod reader;
 use reader::{focus_holder, live_texts, nodes, reader_focus};
 #[path = "support/editor_fixture.rs"]
 mod editor;
+#[path = "support/main_fixture.rs"]
+mod main_fx;
 #[path = "support/panel_fixture.rs"]
 mod panel_fx;
 #[path = "support/picker_fixture.rs"]
@@ -439,5 +441,90 @@ fn the_wheel_does_not_take_the_keyboard_from_the_field() {
             let now = focus_holder(ui.window()).expect("still focused");
             assert_eq!(now.label, before.label, "after a scroll by {step}");
         }
+    });
+}
+
+// ---- Groups (blind round 7, M15 and L5) ---------------------------------------------------------------------------
+
+#[test]
+fn the_panel_list_says_whether_the_group_under_the_cursor_is_folded() {
+    on_ui_thread(|| {
+        let ui = PanelWindow::new().expect("panel");
+        panel_fx::populate(&ui);
+        ui.show().expect("show");
+        let with_header = |folded: bool| {
+            let mut rows = panel_fx::sample_rows();
+            rows.truncate(3);
+            rows.insert(
+                0,
+                snipdeck_ui::PanelRow {
+                    title: "Work".into(),
+                    is_header: true,
+                    group_count: 2,
+                    group_colour: -1,
+                    group_collapsed: folded,
+                    ..Default::default()
+                },
+            );
+            rows
+        };
+        panel_fx::set_rows(&ui, with_header(false));
+        ui.set_selected_index(0);
+        let says = |ui: &PanelWindow, text: &str| {
+            settle_tree(ui.window());
+            nodes(ui.window()).iter().any(|n| n.value == text)
+        };
+        assert!(says(&ui, "group Work, 2 items, unfolded"));
+        panel_fx::set_rows(&ui, with_header(true));
+        ui.set_selected_index(0);
+        assert!(says(&ui, "group Work, 2 items, folded"));
+        // An item is still said by its title alone.
+        ui.set_selected_index(1);
+        let title = panel_fx::sample_rows()[0].title.to_string();
+        assert!(says(&ui, &title));
+    });
+}
+
+#[test]
+fn the_main_list_says_whether_the_group_is_folded_and_has_a_new_group_at_once() {
+    on_ui_thread(|| {
+        let ui = snipdeck_ui::MainWindow::new().expect("main");
+        main_fx::populate(&ui);
+        ui.show().expect("show");
+        settle_tree(ui.window());
+        let mut rows = main_fx::sample_rows();
+        rows.truncate(3);
+        let model = std::rc::Rc::new(VecModel::from(rows));
+        ui.set_rows(ModelRc::from(model.clone()));
+        settle_tree(ui.window());
+        // The row becomes a header in place, as the host does it: no new list, no other list opened.
+        let header = |folded: bool| snipdeck_ui::MainRow {
+            title: "Work".into(),
+            is_header: true,
+            group_count: 2,
+            group_colour: -1,
+            group_collapsed: folded,
+            ..Default::default()
+        };
+        slint::Model::set_row_data(&*model, 0, header(false));
+        ui.set_has_groups(true);
+        settle_tree(ui.window());
+        let all = nodes(ui.window());
+        assert!(
+            all.iter()
+                .any(|n| n.role == "Button" && n.label == "group Work, 2 items"),
+            "the header is in the tree"
+        );
+        assert!(
+            all.iter()
+                .any(|n| n.value == "group Work, 2 items, unfolded")
+        );
+        slint::Model::set_row_data(&*model, 0, header(true));
+        settle_tree(ui.window());
+        assert!(
+            nodes(ui.window())
+                .iter()
+                .any(|n| n.value == "group Work, 2 items, folded")
+        );
     });
 }

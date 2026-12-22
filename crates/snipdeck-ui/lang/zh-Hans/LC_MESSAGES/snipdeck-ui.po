@@ -6434,11 +6434,17 @@ msgstr "{}，颜色 {}"
 msgid "{}, empty for today"
 msgstr "{}，留空表示今天"
 
+msgid "{}, folded"
+msgstr "{}，已折叠"
+
 msgid "{}, match {}"
 msgstr "{}，第 {} 项"
 
 msgid "{}, under {}"
 msgstr "{}，位于 {} 下"
+
+msgid "{}, unfolded"
+msgstr "{}，已展开"
 
 msgid "{}, {}"
 msgstr "{}，{}"

@@ -6519,11 +6519,17 @@ msgstr "{}, couleur {}"
 msgid "{}, empty for today"
 msgstr "{}, vide pour aujourd'hui"
 
+msgid "{}, folded"
+msgstr "{}, replié"
+
 msgid "{}, match {}"
 msgstr "{}, correspondance {}"
 
 msgid "{}, under {}"
 msgstr "{}, sous {}"
+
+msgid "{}, unfolded"
+msgstr "{}, déplié"
 
 msgid "{}, {}"
 msgstr "{}, {}"
