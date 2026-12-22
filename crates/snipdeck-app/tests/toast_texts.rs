@@ -209,10 +209,11 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::NoTemplate(_) => 175,
         ToastMessage::AddAlreadyTrashed => 176,
         ToastMessage::UnlockedEditorWaits => 177,
+        ToastMessage::RefusedElevated => 179,
     }
 }
 
-const VARIANTS: usize = 179;
+const VARIANTS: usize = 180;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -625,6 +626,7 @@ fn samples() -> Vec<ToastMessage> {
             total: 1,
         },
         M::ExplorerMenuFailed,
+        M::RefusedElevated,
     ]
 }
 

@@ -236,6 +236,7 @@ pub fn troubleshoot(folder: &Path, home: Option<&Path>, today: Date, os: &str) -
         version: env!("CARGO_PKG_VERSION").to_owned(),
         os: os.to_owned(),
         dpi: "n/a".to_owned(),
+        elevated: crate::platform::is_elevated(),
         flags: crate::help_binding::report_flags(&settings),
         data_dir: folder.display().to_string(),
         home_dir: home.map(|h| h.display().to_string()).unwrap_or_default(),

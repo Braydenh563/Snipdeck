@@ -650,6 +650,8 @@ pub struct ReportInfo {
     pub os: String,
     /// The display scale ("150%").
     pub dpi: String,
+    /// Whether this copy runs "as administrator".
+    pub elevated: bool,
     /// Setting flags as `(name, value)`: booleans and numbers only, never text the user typed.
     pub flags: Vec<(String, String)>,
     /// The data folder's path, replaced by `<data folder>` wherever it appears.
@@ -671,6 +673,11 @@ pub fn report(info: &ReportInfo, checks: &[Check]) -> String {
         "Version: {}\nSystem: {}\nDisplay scale: {}\n",
         info.version, info.os, info.dpi
     );
+    if info.elevated {
+        out.push_str(
+            "Running as administrator: files sent to this copy by a later launch are refused\n",
+        );
+    }
     out.push_str("\nSettings\n");
     for (name, value) in &info.flags {
         let _ = writeln!(out, "  {name}: {value}");
@@ -1280,6 +1287,7 @@ mod tests {
             version: "0.1.0".into(),
             os: "Windows 11 build 26100".into(),
             dpi: "150%".into(),
+            elevated: false,
             flags: vec![("close to tray".into(), "on".into())],
             data_dir: "C:\\Users\\ann\\AppData\\Snipdeck".into(),
             home_dir: "C:\\Users\\ann".into(),
@@ -1291,6 +1299,12 @@ mod tests {
         });
         let text = report(&info, &checks);
         assert!(text.contains("Version: 0.1.0") && text.contains("Display scale: 150%"));
+        assert!(!text.contains("administrator"));
+        let elevated = ReportInfo {
+            elevated: true,
+            ..info.clone()
+        };
+        assert!(report(&elevated, &checks).contains("Running as administrator"));
         assert!(text.contains("close to tray: on"));
         assert!(text.contains("Recent warnings\n  2026-10-19T10:00:00Z the hotkey"));
         assert!(text.contains("[Problem] Library"));

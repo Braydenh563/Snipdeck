@@ -91,6 +91,36 @@ impl OpenCause {
         }
     }
 
+    /// [`Self::of`], with a look at the library's files when SQLite only says that it cannot open
+    /// one. On Windows that is also what a file held by another program gives, and the system's
+    /// own error says which; anything else is not blamed on another program.
+    #[must_use]
+    pub fn at(error: &Error, folder: &Path) -> Self {
+        if !error.is_cannot_open() {
+            return Self::of(error);
+        }
+        Self::of_files(|name| {
+            let path = folder.join(name);
+            // A folder in a file's place cannot be opened either, and Windows calls that denied.
+            if path.is_dir() {
+                return Ok(());
+            }
+            std::fs::File::open(path).map(drop)
+        })
+    }
+
+    /// What opening each of the library's files says about why SQLite could not.
+    fn of_files(open: impl Fn(&str) -> std::io::Result<()>) -> Self {
+        ["snipdeck.db", "snipdeck.db-wal", "snipdeck.db-shm"]
+            .into_iter()
+            .find_map(|name| match Trouble::of_io(&open(name).err()?) {
+                Trouble::InUse => Some(Self::InUse),
+                Trouble::NotAllowed => Some(Self::NotAllowed),
+                _ => None,
+            })
+            .unwrap_or(Self::Other)
+    }
+
     /// The number `ToastTexts.open-failed` knows this cause by.
     #[must_use]
     pub const fn code(self) -> i32 {
@@ -128,7 +158,7 @@ impl OpenCause {
 /// Puts the failure into the window: the sentence for its cause, the data folder, the store's
 /// report as the details, and whether a restore is offered (and has a backup to bring back).
 pub fn fill(window: &StartupFailureWindow, error: &Error, folder: &Path, has_backup: bool) {
-    let cause = OpenCause::of(error);
+    let cause = OpenCause::at(error, folder);
     window.set_message(crate::wording::open_failure_text(window, cause).into());
     window.set_folder(folder.display().to_string().into());
     window.set_details(error.to_string().into());
@@ -305,4 +335,30 @@ pub fn ask(
     let _ = window.hide();
     ran.ok()?;
     Some(choice.get())
+}
+
+#[cfg(test)]
+mod tests {
+    use std::io::{Error, ErrorKind};
+
+    use super::OpenCause;
+
+    #[test]
+    fn a_held_or_forbidden_file_is_named_and_anything_else_is_not() {
+        let of = |refused: &str, kind: ErrorKind| {
+            OpenCause::of_files(|name| {
+                if name == refused {
+                    Err(Error::from(kind))
+                } else {
+                    Ok(())
+                }
+            })
+        };
+        for file in ["snipdeck.db", "snipdeck.db-wal", "snipdeck.db-shm"] {
+            assert_eq!(of(file, ErrorKind::ResourceBusy), OpenCause::InUse);
+            assert_eq!(of(file, ErrorKind::PermissionDenied), OpenCause::NotAllowed);
+            assert_eq!(of(file, ErrorKind::NotFound), OpenCause::Other);
+        }
+        assert_eq!(OpenCause::of_files(|_| Ok(())), OpenCause::Other);
+    }
 }

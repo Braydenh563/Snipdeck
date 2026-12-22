@@ -245,7 +245,7 @@ Do these first. They protect what you keep. Steps that name a test library do no
 - Make `C:\SnipD`: run `snipdeck.exe --data-dir C:\SnipD`, then quit it from its tray icon.
 - Open PowerShell and run `$f = [IO.File]::Open('C:\SnipD\snipdeck.db','Open','ReadWrite','None')`. Leave the window open. This holds the library file the way another program would.
 - In Command Prompt run `snipdeck.exe --data-dir C:\SnipD`.
-- Expect: a window headed "Snipdeck couldn’t open your library" with a sentence that another program is using the library. It shows "Your Snipdeck folder" with `C:\SnipD`, and a "Details" line.
+- Expect: a window headed "Snipdeck couldn’t open your library" with a sentence that another program is using the library. It shows "Your data folder" with `C:\SnipD`, and a "Details" line.
 - Expect: the buttons are **Open data folder** and **Quit**. There is no "Start a new library…" button (it only shows for a failed update or a failed read).
 - Press **Open data folder**. Expect: Explorer opens `C:\SnipD`, and the window stays.
 - Press **Quit**. Expect: Snipdeck exits and no tray icon remains. Run it again and press Esc in the window. Expect: the same.
@@ -771,6 +771,27 @@ cargo test -p snipdeck-store --lib write_a_version_10_library -- --ignored
 - Back in Notepad, open the Picker and type nothing. Expect: A is first.
 - Switch the setting off. Open the Picker over Notepad. Expect: the last used item, B, is first.
 - Shift+click copies and Microsoft Store apps are not remembered. That is expected.
+
+### Step 113 · A file on a network share asks first (#283)
+- You need a second PC or a NAS share with a `.snipdeck` file on it.
+- In Explorer, open `\\server\share` (not a mapped drive letter) and double-click the file.
+- Expect: Settings opens and asks "Open a file from server?" with **Cancel** focused. Enter cancels. **Open** shows the Import preview. Nothing is imported until you confirm there.
+- With Snipdeck closed, double-click the same file. Expect: the same question.
+
+### Step 114 · Snipdeck running as administrator (#283)
+- Quit Snipdeck. Start it with a right-click, **Run as administrator**. Double-click a `.snipdeck` file on your own disk, and use Explorer's **Save to Snipdeck** on a text file.
+- Expect: neither is opened, and a message says Snipdeck is running as administrator. Starting Snipdeck again still shows the Panel. Help, Troubleshoot, **Copy report** has a "Running as administrator" line.
+- Quit it and start it normally. Expect: both work again. On a PC with UAC switched off nothing is refused.
+
+### Step 115 · Double-click and Save still reach a running Snipdeck (#283)
+- With Snipdeck running normally, start it again from the Start menu. Open a `.snipdeck` file, and use **Save to Snipdeck** in Explorer.
+- Do it once more with a `--data-dir` copy running beside it.
+- Expect: the running Snipdeck takes each one at once, with no "did not answer" message.
+
+### Step 116 · A second library leaves Windows' entries alone (#283)
+- In your normal Snipdeck turn on **Start with Windows** and the right-click menu in Settings.
+- Run `snipdeck.exe --data-dir D:\Other` (any new folder). Expect: both switches read off there.
+- Quit that copy. Expect: in your normal Snipdeck both are still on, and the right-click entry in Explorer still works.
 
 ### Step 92 · The Picker with Narrator (optional)
 - Start Narrator (Win+Ctrl+Enter), open the Picker, type, arrow through the results. Expect: the search box and each result are read.

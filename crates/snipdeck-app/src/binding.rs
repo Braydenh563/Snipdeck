@@ -269,6 +269,7 @@ pub struct Binding {
     files_hover: Rc<dyn Fn(bool)>,
     file_dropped: Rc<dyn Fn(String)>,
     explorer_save: Rc<dyn Fn(&snipdeck_platform::handover::SaveBatch)>,
+    refuse_elevated: Rc<dyn Fn()>,
 }
 
 impl std::fmt::Debug for Binding {
@@ -399,6 +400,11 @@ impl Binding {
     /// become items in the list the Panel shows, with a toast. No window is shown.
     pub fn explorer_save(&self, batch: &snipdeck_platform::handover::SaveBatch) {
         (self.explorer_save)(batch);
+    }
+
+    /// This copy runs "as administrator" and a later launch asked it to read files: says why not.
+    pub fn refuse_elevated(&self) {
+        (self.refuse_elevated)();
     }
 
     /// The Panel is shown on `monitor`: put it where the user left it there, if they did.
@@ -2022,6 +2028,10 @@ where
             explorer_save: {
                 let core = Rc::clone(&core);
                 Rc::new(move |batch| core.act(|ctl| ctl.explorer_save(batch)))
+            },
+            refuse_elevated: {
+                let core = Rc::clone(&core);
+                Rc::new(move || core.act(Controller::refuse_elevated))
             },
         }
     }

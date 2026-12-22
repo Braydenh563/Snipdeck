@@ -73,6 +73,10 @@ fn now() -> Timestamp {
 /// A machine that records what it was asked and can refuse.
 #[derive(Default)]
 struct FakeHost {
+    /// Set when the copy under test runs on a library that is not the usual one.
+    other: RefCell<Option<String>>,
+    /// The last Explorer right-click state the page asked for.
+    explorer: Cell<Option<bool>>,
     hotkeys: RefCell<FakeHotkeys>,
     autostart: Cell<Option<bool>>,
     /// Whether the last autostart entry carries `--hidden`.
@@ -107,6 +111,19 @@ struct FakeHost {
 impl SettingsHost for FakeHost {
     fn apply_hotkeys(&self, hotkeys: &Hotkeys) -> Vec<HotkeyProblem> {
         settings_binding::apply_hotkeys(&mut *self.hotkeys.borrow_mut(), hotkeys)
+    }
+
+    fn other_library(&self) -> Option<String> {
+        self.other.borrow().clone()
+    }
+
+    fn set_explorer_menu(
+        &self,
+        on: bool,
+        _labels: &snipdeck_platform::explorer_menu::Labels,
+    ) -> bool {
+        self.explorer.set(Some(on));
+        true
     }
 
     fn set_autostart(&self, on: bool, hidden: bool, done: settings_binding::AutostartDone) {
@@ -4189,6 +4206,38 @@ fn restoring_a_backup_that_adds_nothing_says_why_in_the_preview() {
     });
 }
 
+#[test]
+fn a_file_on_a_network_share_is_not_touched_until_the_user_says_so() {
+    on_ui_thread(|| {
+        let rig = rig();
+        let file = PathBuf::from(r"\\nas\share\a.snipdeck");
+        rig.binding.import_file(file.clone());
+        assert_eq!(rig.ui.get_network_file_server(), "nas");
+        assert_eq!(rig.ui.get_network_file_path(), r"\\nas\share\a.snipdeck");
+        assert!(!rig.ui.get_import_open(), "nothing was read");
+
+        rig.ui.invoke_network_file_cancel();
+        assert_eq!(rig.ui.get_network_file_server(), "");
+        assert!(!rig.ui.get_import_open());
+        rig.ui.invoke_network_file_open();
+        assert!(!rig.ui.get_import_open(), "a cancelled file is forgotten");
+
+        rig.binding.import_file(file.clone());
+        element(&rig.ui, "Open", AccessibleRole::Button).invoke_accessible_default_action();
+        assert_eq!(rig.ui.get_network_file_server(), "");
+        assert!(rig.ui.get_import_open(), "the preview opened");
+        rig.ui.invoke_import_cancelled();
+        assert!(!rig.ui.get_import_open());
+
+        // Closing Settings drops the question.
+        rig.binding.import_file(file);
+        rig.ui.invoke_close_requested();
+        assert_eq!(rig.ui.get_network_file_server(), "");
+        rig.ui.invoke_network_file_open();
+        assert!(!rig.ui.get_import_open());
+    });
+}
+
 /// A backup whose sensitive items no key opens yet: the preview says how many and why, and Restore stays
 /// open when going on is what asks for the password (also with nothing else in the backup to add).
 #[test]
@@ -4238,6 +4287,33 @@ fn the_restore_preview_says_how_many_sensitive_items_stay_out_and_why() {
                 "{line}: that would be untrue"
             );
         }
+    });
+}
+
+/// A copy started on another library (`--data-dir`) shows its Windows switches off and changes
+/// nothing until they are turned on in it.
+#[test]
+fn a_copy_on_another_library_changes_windows_only_when_switched_on_there() {
+    on_ui_thread(|| {
+        let r = rig();
+        *r.host.other.borrow_mut() = Some("D:\\Other".into());
+        // A settings file copied from the usual library, with both on.
+        r.ctl.borrow_mut().update_settings(|s| {
+            s.autostart = true;
+            s.autostart_here = "C:\\Usual".into();
+        });
+        r.ui.invoke_close_to_tray_toggled(false);
+        assert!(!r.ui.get_explorer_menu() && !r.ui.get_autostart());
+        r.ui.invoke_language_chosen(1);
+        assert_eq!(r.host.explorer.get(), None, "new words write no entries");
+
+        r.ui.invoke_explorer_menu_toggled(true);
+        assert_eq!(r.host.explorer.get(), Some(true));
+        assert!(r.ui.get_explorer_menu());
+        assert_eq!(r.ctl.borrow().settings().explorer_menu_here, "D:\\Other");
+        r.ui.invoke_autostart_toggled(true);
+        assert!(r.ui.get_autostart());
+        assert_eq!(r.ctl.borrow().settings().autostart_here, "D:\\Other");
     });
 }
 
