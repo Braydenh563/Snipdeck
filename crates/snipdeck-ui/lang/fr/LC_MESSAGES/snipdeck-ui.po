@@ -389,8 +389,8 @@ msgstr "Un autre programme utilise déjà {}."
 msgid "Another program is using your Snipdeck library, so Snipdeck can’t open it. Close any other Snipdeck and any program that has the folder open, then start Snipdeck again."
 msgstr "Un autre programme utilise votre bibliothèque Snipdeck, Snipdeck ne peut donc pas l’ouvrir. Fermez tout autre Snipdeck et tout programme qui a le dossier ouvert, puis relancez Snipdeck."
 
-msgid "Another question has this name."
-msgstr "Une autre question porte ce nom."
+msgid "Another question already has this name. Choose a different one."
+msgstr "Une autre question porte déjà ce nom. Choisissez-en un différent."
 
 msgid "Anywhere in Windows"
 msgstr "Partout dans Windows"
@@ -4240,8 +4240,8 @@ msgstr "Snipdeck (raccourcis en pause)"
 msgid "Snipdeck always keeps the default board"
 msgstr "Snipdeck conserve toujours le tableau par défaut"
 
-msgid "Snipdeck asks for “{}” each time you use this item."
-msgstr "Snipdeck demande « {} » à chaque utilisation de cet extrait."
+msgid "Snipdeck asks for “{0}” each time you use this item, and suggests “{1}”."
+msgstr "Snipdeck demande « {0} » à chaque utilisation de cet extrait et propose « {1} »."
 
 msgid "Snipdeck cannot write to its data folder: {}"
 msgstr "Snipdeck ne peut pas écrire dans son dossier de données : {}"

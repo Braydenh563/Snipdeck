@@ -387,8 +387,8 @@ msgstr "別のプログラムが {} を既に使用しています。"
 msgid "Another program is using your Snipdeck library, so Snipdeck can’t open it. Close any other Snipdeck and any program that has the folder open, then start Snipdeck again."
 msgstr "別のプログラムが Snipdeck のライブラリを使用しているため、Snipdeck で開けません。ほかの Snipdeck とフォルダーを開いているプログラムをすべて閉じてから、Snipdeck をもう一度起動してください。"
 
-msgid "Another question has this name."
-msgstr "別の質問がこの名前を使っています。"
+msgid "Another question already has this name. Choose a different one."
+msgstr "別の質問がすでにこの名前を使っています。別の名前を選んでください。"
 
 msgid "Anywhere in Windows"
 msgstr "Windows のどこでも"
@@ -4210,8 +4210,8 @@ msgstr "Snipdeck（ショートカットは一時停止中）"
 msgid "Snipdeck always keeps the default board"
 msgstr "デフォルトのボードは常に残ります"
 
-msgid "Snipdeck asks for “{}” each time you use this item."
-msgstr "このスニペットを使うたびに、Snipdeck が「{}」を尋ねます。"
+msgid "Snipdeck asks for “{0}” each time you use this item, and suggests “{1}”."
+msgstr "このスニペットを使うたびに、Snipdeck が「{0}」を尋ね、「{1}」を候補として表示します。"
 
 msgid "Snipdeck cannot write to its data folder: {}"
 msgstr "Snipdeck はデータフォルダーに書き込めません：{}"

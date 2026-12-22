@@ -387,8 +387,8 @@ msgstr "其他程序已在使用 {}。"
 msgid "Another program is using your Snipdeck library, so Snipdeck can’t open it. Close any other Snipdeck and any program that has the folder open, then start Snipdeck again."
 msgstr "另一个程序正在使用你的 Snipdeck 资料库，所以 Snipdeck 无法打开它。请关闭其他所有 Snipdeck 和打开了该文件夹的程序，然后重新启动 Snipdeck。"
 
-msgid "Another question has this name."
-msgstr "另一个问题已使用此名称。"
+msgid "Another question already has this name. Choose a different one."
+msgstr "另一个问题已使用此名称。请选择其他名称。"
 
 msgid "Anywhere in Windows"
 msgstr "Windows 中的任何位置"
@@ -4210,8 +4210,8 @@ msgstr "Snipdeck（快捷键已暂停）"
 msgid "Snipdeck always keeps the default board"
 msgstr "Snipdeck 始终保留默认看板"
 
-msgid "Snipdeck asks for “{}” each time you use this item."
-msgstr "每次使用此片段时，Snipdeck 都会询问“{}”。"
+msgid "Snipdeck asks for “{0}” each time you use this item, and suggests “{1}”."
+msgstr "每次使用此片段时，Snipdeck 都会询问“{0}”，并建议“{1}”。"
 
 msgid "Snipdeck cannot write to its data folder: {}"
 msgstr "Snipdeck 无法写入其数据文件夹：{}"

@@ -721,6 +721,84 @@ fn the_ask_bar_follows_the_selection_and_escape_closes_only_the_bar() {
     });
 }
 
+/// The bar grew by a row when the words turned out to be in the text twice, so the text moved under a dragging pointer.
+#[test]
+fn the_text_stays_still_while_the_ask_bar_changes() {
+    on_ui_thread(|| {
+        let r = rig();
+        let ed = new_text(&r, "Hi Sarah, bye Sarah");
+        let top = || {
+            settle();
+            find(&ed, "Content", AccessibleRole::TextInput)
+                .absolute_position()
+                .y
+        };
+        let before = top();
+        ed.invoke_open_ask();
+        assert!((top() - before).abs() < 0.5, "nothing selected");
+        ed.invoke_place_selection(3, 8);
+        assert!((top() - before).abs() < 0.5, "two places");
+        find(&ed, "Also in 1 other place", AccessibleRole::Checkbox);
+    });
+}
+
+#[test]
+fn shift_tab_from_the_ask_bar_keeps_the_words_that_were_selected() {
+    on_ui_thread(|| {
+        let r = rig();
+        let ed = new_text(&r, "Hi Sarah, bye Sarah");
+        for _ in 0..5 {
+            chord(ed.window(), &[Key::Shift], &key(Key::LeftArrow));
+        }
+        click(
+            ed.window(),
+            &find(&ed, "Ask each time…", AccessibleRole::Button),
+        );
+        settle();
+        // Back over the controls of the bar until the text has the keyboard (it is the one that takes the letter).
+        for _ in 0..2 {
+            chord(ed.window(), &[Key::Shift], &key(Key::Tab));
+            settle();
+        }
+        type_text(ed.window(), "Bob");
+        assert_eq!(ed.get_content(), "Hi Sarah, bye Bob");
+    });
+}
+
+#[test]
+fn ctrl_z_after_a_question_brings_back_the_text_and_the_kind() {
+    on_ui_thread(|| {
+        let r = rig();
+        let ed = new_text(&r, "Hi Sarah");
+        ed.invoke_place_selection(3, 8);
+        click(
+            ed.window(),
+            &find(&ed, "Ask each time…", AccessibleRole::Button),
+        );
+        type_text(ed.window(), "Name");
+        press(ed.window(), &key(Key::Return));
+        settle();
+        assert_eq!(ed.get_content(), "Hi {field:Name|Sarah}");
+        find(
+            &ed,
+            "Snipdeck asks for “Name” each time you use this item, and suggests “Sarah”.",
+            AccessibleRole::Text,
+        );
+        // Another question: the notice of the last one makes way for the bar.
+        ed.invoke_open_ask();
+        settle();
+        assert!(missing(&ed, "Undo", AccessibleRole::Button));
+        press(ed.window(), &key(Key::Escape));
+        settle();
+        find(&ed, "Undo", AccessibleRole::Button);
+        chord(ed.window(), &[Key::Control], "z");
+        settle();
+        assert_eq!(ed.get_content(), "Hi Sarah");
+        assert_eq!(ed.get_kind_index(), 0);
+        assert!(r.editor_shown());
+    });
+}
+
 #[test]
 fn undo_goes_away_when_a_placeholder_is_added_after_the_question() {
     on_ui_thread(|| {
