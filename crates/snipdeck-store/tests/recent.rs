@@ -888,6 +888,7 @@ fn a_clock_set_back_does_not_evict_what_was_just_copied() {
 
 #[test]
 fn removing_a_plain_entry_leaves_none_of_it_in_the_database_files() {
+    type Remove = fn(&mut snipdeck_store::Store, i64);
     const SECRET: &str = "plain-recent-secret-7f3a";
     let gone = |dir: &std::path::Path| {
         ["snipdeck.db", "snipdeck.db-wal"].iter().all(|name| {
@@ -895,7 +896,6 @@ fn removing_a_plain_entry_leaves_none_of_it_in_the_database_files() {
             !bytes.windows(SECRET.len()).any(|w| w == SECRET.as_bytes())
         })
     };
-    type Remove = fn(&mut snipdeck_store::Store, i64);
     let ways: [(&str, Remove); 3] = [
         ("delete", |s, id| s.delete_recent(id).unwrap()),
         ("clear", |s, _| {

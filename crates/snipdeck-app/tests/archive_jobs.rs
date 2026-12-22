@@ -39,6 +39,10 @@ fn now() -> Timestamp {
 }
 
 fn start(dir: &std::path::Path) -> Ctl {
+    start_at(dir, &FixedClock::new(now()))
+}
+
+fn start_at(dir: &std::path::Path, clock: &FixedClock) -> Ctl {
     let mut store = Store::open(dir).expect("store");
     demo::seed(&mut store, now()).expect("seed");
     Controller::new(
@@ -49,7 +53,7 @@ fn start(dir: &std::path::Path) -> Ctl {
             timing: FakeTiming::default(),
         },
         Box::new(FakeTargets::new(Some(demo::target()))),
-        Box::new(FixedClock::new(now())),
+        Box::new(clock.clone()),
         Settings::default(),
     )
     .expect("controller")
@@ -803,4 +807,30 @@ fn a_rebuild_waits_while_the_library_is_being_checked() {
     ));
     assert_eq!(toast(&ctl), Some(ToastMessage::ArchiveBusy));
     assert_eq!(ctl.finish_integrity_check(check.run()), Ok(Vec::new()));
+}
+
+#[test]
+fn a_library_being_checked_is_not_erased() {
+    let dir = tempfile::tempdir().expect("dir");
+    let mut ctl = start(dir.path());
+    let check = ctl.begin_integrity_check().expect("an on-disk library");
+    assert!(!ctl.erase_library(dir.path(), true));
+    assert_eq!(toast(&ctl), Some(ToastMessage::EraseFailed));
+    assert_eq!(ctl.finish_integrity_check(check.run()), Ok(Vec::new()));
+}
+
+#[test]
+fn the_log_is_emptied_when_the_check_that_held_it_up_comes_back() {
+    let dir = tempfile::tempdir().expect("dir");
+    let clock = FixedClock::new(now());
+    let mut ctl = start_at(dir.path(), &clock);
+    let wal = || std::fs::metadata(dir.path().join("snipdeck.db-wal")).map_or(0, |m| m.len());
+    ctl.main_action(MainAction::Delete, 0);
+    let check = ctl.begin_integrity_check().expect("an on-disk library");
+    // Past the Trash's days: the purge removes plaintext while the check reads.
+    clock.set("2026-11-17T10:31:00Z".parse().expect("timestamp"));
+    assert_eq!(ctl.purge_expired_trash().expect("purge"), 1);
+    assert!(wal() > 0, "the check's snapshot still needs the log");
+    ctl.finish_integrity_check(check.run()).expect("checked");
+    assert_eq!(wal(), 0);
 }

@@ -18,6 +18,7 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 [Known limits](README.md#known-limits).
 
 ### Fixed
+- Deleting for good, marking an item Sensitive or removing a Recent entry no longer freezes the window for 5 seconds while a backup or the weekly check is reading the library. The database's log file is emptied when that job finishes. Erase everything also waits for a running check.
 - Recent: after the computer's clock is set back, a new copy stays at the top and is no longer the first one dropped when the list is full.
 - Recent: deleting, clearing or pruning entries saved before the library had a key also removes them from the database's log file.
 - The weekly library check no longer freezes the windows on a large library: it runs on a worker with its own read connection. A rebuild from a backup waits until it is done.

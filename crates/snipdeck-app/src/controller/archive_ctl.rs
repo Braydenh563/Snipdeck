@@ -302,6 +302,11 @@ where
         Some(job)
     }
 
+    /// Folds the write-ahead log if a reader held that up earlier. Never waits.
+    pub(crate) fn checkpoint_if_owed(&self) {
+        self.store.checkpoint_if_owed();
+    }
+
     /// Takes the outcome of [`Self::begin_integrity_check`]'s job: one line per problem.
     ///
     /// # Errors
@@ -310,6 +315,7 @@ where
     pub fn finish_integrity_check(&mut self, done: ArchiveDone) -> Result<Vec<String>, JobError> {
         self.archive.checking = false;
         self.store.hold_blob_release(self.archive.running.is_some());
+        self.store.checkpoint_if_owed();
         match done.made {
             Ok(Made::Checked(problems)) => Ok(problems),
             Ok(_) => Err(JobError::other("not an integrity check")),
@@ -407,6 +413,8 @@ where
         // The snapshot is closed: files orphaned meanwhile can go now, unless the integrity
         // check is still reading its own.
         self.store.hold_blob_release(self.archive.checking);
+        // Its snapshot is gone too, so a checkpoint it held up can run.
+        self.store.checkpoint_if_owed();
         match (op, done.made, context) {
             (ArchiveOp::DailyBackup, made, _) => ArchiveEnd::Daily(made.map(|made| match made {
                 Made::Backup(outcome) => outcome,
@@ -490,6 +498,7 @@ where
                 // its panic): this store writes again, and what it cached is stale.
                 self.store.pause_writes(false);
                 self.store.note_outside_write();
+                self.store.checkpoint_if_owed();
                 self.finish_apply(*then, made)
             }
             // A context that does not belong to its step cannot be built.

@@ -263,7 +263,7 @@ impl Store {
         self.release_blobs(&post.release_scrubbed, true);
         self.release_blobs(&post.release, false);
         if post.checkpoint {
-            crate::store::checkpoint(&self.conn);
+            self.fold_log();
         }
     }
 }

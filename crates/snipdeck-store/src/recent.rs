@@ -50,7 +50,7 @@ use uuid::Uuid;
 
 use crate::codec::{from_nanos, nanos};
 use crate::crypto::{DataKey, Slot, decrypt_payload, encrypt_payload};
-use crate::store::{begin, checkpoint};
+use crate::store::begin;
 use crate::{Error, Result, Store, keys};
 
 /// Version 3 of the schema. **Frozen** once released.
@@ -777,7 +777,7 @@ impl RecentRepo for Store {
             let scrub = plain_rows(&tx)? < plain;
             tx.commit()?;
             if scrub {
-                checkpoint(&s.conn);
+                s.fold_log();
             }
             s.release_blobs(&blobs, false);
             Ok(())
@@ -797,7 +797,7 @@ impl RecentRepo for Store {
             let scrub = plain_rows(&tx)? < plain;
             tx.commit()?;
             if scrub {
-                checkpoint(&s.conn);
+                s.fold_log();
             }
             s.release_blobs(&blobs, false);
             Ok(n)
@@ -1083,7 +1083,7 @@ impl Store {
         let scrub = plain_rows(&tx)? < plain;
         tx.commit()?;
         if scrub {
-            checkpoint(&self.conn);
+            self.fold_log();
         }
         self.release_blobs(&blobs, false);
         Ok(old + extra)

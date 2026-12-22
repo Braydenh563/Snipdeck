@@ -699,6 +699,8 @@ where
     T: Timing,
 {
     let data_dir = maintenance.data_dir.clone();
+    // Before the tick starts a reader of its own.
+    controller.checkpoint_if_owed();
     let mut jobs = ControllerJobs::new(controller, &data_dir);
     let outcomes = maintenance.tick(&mut jobs);
     let check = jobs.check.take();
