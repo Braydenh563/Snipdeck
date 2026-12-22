@@ -14,7 +14,7 @@ use snipdeck_app::{
     failure::Cause,
     history::Action,
     settings::{DockEdge, HotkeyAction, Theme},
-    toast::{NoTemplate, ShortcutState, ToastMessage},
+    toast::{CopyGaps, NoTemplate, ShortcutState, ToastMessage},
     wording::toast_text,
 };
 use snipdeck_platform::eyedrop::KeyName;
@@ -33,6 +33,8 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::Pasted { .. } => 0,
         ToastMessage::PastedNotRestored { .. } => 1,
         ToastMessage::Copied => 2,
+        ToastMessage::CopiedWithout(_) => 181,
+        ToastMessage::NothingCopied(_) => 182,
         ToastMessage::CopiedElevated { .. } => 3,
         ToastMessage::CopiedNothingFocused { .. } => 4,
         ToastMessage::CopiedExcluded { .. } => 5,
@@ -202,6 +204,7 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::DeleteFailed(_) => 169,
         ToastMessage::MasterReSealFailed => 170,
         ToastMessage::MasterItemsUnreadable { .. } => 178,
+        ToastMessage::RecentDeleteKept => 183,
         ToastMessage::ItemsNotEncrypted { .. } => 180,
         ToastMessage::BackupPasswordAccepted => 171,
         ToastMessage::BackupPasswordLeft => 172,
@@ -214,7 +217,7 @@ const fn position(message: &ToastMessage) -> usize {
     }
 }
 
-const VARIANTS: usize = 181;
+const VARIANTS: usize = 184;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -226,6 +229,13 @@ fn unreadable(title: &str, place: UnreadablePlace) -> UnreadableItem {
         title: s(title),
         place,
         why: UnreadableWhy::Damaged,
+    }
+}
+
+const fn gaps(sensitive: usize, without_text: usize) -> CopyGaps {
+    CopyGaps {
+        sensitive,
+        without_text,
     }
 }
 
@@ -245,6 +255,12 @@ fn samples() -> Vec<ToastMessage> {
         },
         M::PastedNotRestored { app: s("Outlook") },
         M::Copied,
+        M::CopiedWithout(gaps(1, 0)),
+        M::CopiedWithout(gaps(0, 2)),
+        M::CopiedWithout(gaps(1, 1)),
+        M::NothingCopied(gaps(2, 0)),
+        M::NothingCopied(gaps(0, 2)),
+        M::NothingCopied(gaps(1, 1)),
         M::CopiedElevated { app: s("Outlook") },
         M::CopiedNothingFocused { app: s("Outlook") },
         M::CopiedExcluded { app: s("Outlook") },
@@ -527,6 +543,7 @@ fn samples() -> Vec<ToastMessage> {
             into: s("Work"),
         },
         M::UndoStopped,
+        M::RecentDeleteKept,
         M::UndoneAsText {
             action: snipdeck_app::history::Action::Edit,
         },
@@ -655,6 +672,40 @@ fn every_toast_message_has_words() {
             );
         }
         assert!(seen.iter().all(|s| *s), "a message variant has no sample");
+    });
+}
+
+/// Copying several items says how many stayed behind and why (audit 7, F7-4).
+#[test]
+fn copying_several_items_says_what_was_left_out() {
+    on_ui_thread(|| {
+        let ui = ui();
+        let without =
+            |sensitive, text| toast_text(&ui, &ToastMessage::CopiedWithout(gaps(sensitive, text)));
+        let nothing =
+            |sensitive, text| toast_text(&ui, &ToastMessage::NothingCopied(gaps(sensitive, text)));
+        assert_eq!(
+            without(1, 0),
+            "Copied, without 1 sensitive item. Copy it on its own."
+        );
+        assert_eq!(
+            without(2, 0),
+            "Copied, without 2 sensitive items. Copy them one at a time."
+        );
+        assert_eq!(without(0, 1), "Copied, without 1 item that has no text");
+        assert_eq!(
+            without(1, 2),
+            "Copied, without 3 items that are sensitive or have no text"
+        );
+        assert_eq!(
+            nothing(2, 0),
+            "Nothing copied. Copy sensitive items one at a time."
+        );
+        assert_eq!(nothing(0, 2), "Nothing copied. These items have no text.");
+        assert_eq!(
+            nothing(1, 1),
+            "Nothing copied. These items are sensitive or have no text."
+        );
     });
 }
 
@@ -1044,6 +1095,10 @@ fn what_a_toast_carries_reaches_its_sentence() {
             "That edit of a sensitive item cannot be undone: its text is not kept"
         );
         assert_eq!(
+            said(ToastMessage::RecentDeleteKept),
+            "What was deleted from Recent cannot be brought back. Nothing else was undone."
+        );
+        assert_eq!(
             said(ToastMessage::HistoryStepLost),
             "That step cannot be undone any more: what it changed was deleted for good"
         );
@@ -1325,11 +1380,12 @@ fn unreadable_items_are_named_with_their_place() {
                      delete it: one that opens is fine.";
         let restore = "Restore a trashed list or board before you delete an item in it: \
                        deleting the list or board for good deletes everything inside.";
+        let trashed = "To open an item that is in the Trash, restore it first.";
         assert_eq!(
             said(&items, 3),
             format!(
                 "{intro}\n“Bank”, in the list “Work”\n“Sensitive item”, in the Trash\n“{}…”, \
-                 inside “Old list” in the Trash\nand 1 more\n{check}\n{restore}",
+                 inside “Old list” in the Trash\nand 1 more\n{check}\n{trashed}\n{restore}",
                 "x".repeat(40)
             )
         );
@@ -1340,7 +1396,9 @@ fn unreadable_items_are_named_with_their_place() {
                     items: items.to_vec()
                 }
             ),
-            format!("{intro}\n“Bank”, in the list “Work”\nand 3 more\n{check}\n{restore}")
+            format!(
+                "{intro}\n“Bank”, in the list “Work”\nand 3 more\n{check}\n{trashed}\n{restore}"
+            )
         );
         let one = said(&items[..1], 5);
         assert!(!one.contains("more") && !one.contains("Restore"), "{one}");

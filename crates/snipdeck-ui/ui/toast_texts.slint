@@ -24,6 +24,21 @@ export global ToastTexts {
     pure public function copied() -> string {
         return @tr("Copied");
     }
+    // Several items copied at once: how many were left out, and why.
+    pure public function copied-without(sensitive: int, without-text: int) -> string {
+        if (without-text == 0) {
+            return @tr("Copied, without {} sensitive item. Copy it on its own." | "Copied, without {} sensitive items. Copy them one at a time." % sensitive, sensitive);
+        }
+        if (sensitive == 0) {
+            return @tr("Copied, without {} item that has no text" | "Copied, without {} items that have no text" % without-text, without-text);
+        }
+        return @tr("Copied, without {} item that is sensitive or has no text" | "Copied, without {} items that are sensitive or have no text" % (sensitive + without-text), sensitive + without-text);
+    }
+    pure public function nothing-copied(sensitive: bool, without-text: bool) -> string {
+        return !without-text ? @tr("Nothing copied. Copy sensitive items one at a time.")
+            : !sensitive ? @tr("Nothing copied. These items have no text.")
+            : @tr("Nothing copied. These items are sensitive or have no text.");
+    }
     pure public function copied-elevated(app: string) -> string {
         return @tr("Copied. {} runs as administrator, so Snipdeck can’t paste into it.", app-name(app));
     }
@@ -429,6 +444,9 @@ export global ToastTexts {
     }
     pure public function undo-stopped() -> string {
         return @tr("That edit of a sensitive item cannot be undone: its text is not kept");
+    }
+    pure public function recent-delete-kept() -> string {
+        return @tr("What was deleted from Recent cannot be brought back. Nothing else was undone.");
     }
     pure public function history-step-lost() -> string {
         return @tr("That step cannot be undone any more: what it changed was deleted for good");

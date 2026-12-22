@@ -770,6 +770,16 @@ impl Step {
             .sum()
     }
 
+    /// Forgets what this step does to the items of `barrier`; `false` when nothing usable is left.
+    fn outlives(&mut self, barrier: &Self) -> bool {
+        if !self.overlaps(barrier) {
+            return true;
+        }
+        let named = barrier.items();
+        self.forget_gone(&mut |t| matches!(t, Trashable::Item(id) if named.contains(&id)))
+            && !self.overlaps(barrier)
+    }
+
     /// An edit that cannot be taken back (see [`Change::Barrier`]).
     #[must_use]
     pub fn is_barrier(&self) -> bool {
@@ -1144,10 +1154,25 @@ impl History {
         })
     }
 
-    /// The action Undo would take back.
+    /// The action the Undo button offers: the latest step that can be taken back, past every
+    /// barrier (an edit of a sensitive item). A step that [`forget_barrier`](Self::forget_barrier)
+    /// would forget with such a barrier is not offered either.
     #[must_use]
     pub fn next_undo(&self) -> Option<Action> {
-        self.undo.back().map(|s| s.action)
+        let mut barriers: Vec<&Step> = Vec::new();
+        for step in self.undo.iter().rev() {
+            if step.is_barrier() {
+                barriers.push(step);
+            } else if barriers.iter().all(|b| !step.overlaps(b)) {
+                return Some(step.action);
+            } else {
+                let mut left = step.clone();
+                if barriers.iter().all(|b| left.outlives(b)) {
+                    return Some(step.action);
+                }
+            }
+        }
+        None
     }
 
     /// The action Redo would bring back.
@@ -1301,12 +1326,7 @@ impl History {
         let Some(barrier) = self.undo.remove(at) else {
             return;
         };
-        let named = barrier.items();
-        let keep = |s: &mut Step| {
-            !s.overlaps(&barrier)
-                || (s.forget_gone(&mut |t| matches!(t, Trashable::Item(id) if named.contains(&id)))
-                    && !s.overlaps(&barrier))
-        };
+        let keep = |s: &mut Step| s.outlives(&barrier);
         let lost = self
             .undo
             .iter_mut()

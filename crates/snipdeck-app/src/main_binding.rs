@@ -33,7 +33,9 @@ use crate::{
         Loggable, Payload, Shown, arm_toast, index, item_kind_of, model, redraw_all,
         register_redraw, to_i32,
     },
-    controller::{Controller, Effect, HelpTopic, Library, MainAction, MainScreen, ToastPhase},
+    controller::{
+        Closing, Controller, Effect, HelpTopic, Library, MainAction, MainScreen, ToastPhase,
+    },
     host::ClipboardText,
     item_editor::Origin,
     main_window::{EditorKind, EditorView, FilterTerm, Key, Section, SelectMode, ViewMode},
@@ -136,6 +138,8 @@ struct Editors {
     board: Option<ui::BoardEditor>,
     /// The editor whose fields the windows hold.
     seq: u64,
+    /// The last [`EditorView::raise`] answered.
+    raise: u64,
 }
 
 struct MainCore<S, C: Clipboard, K, T> {
@@ -926,6 +930,7 @@ where
             return;
         };
         let fresh = self.editors.borrow().seq != view.seq;
+        let raised = !fresh && self.editors.borrow().raise != view.raise;
         match view.kind {
             EditorKind::List => {
                 let Some(window) = self.list_editor_window() else {
@@ -947,6 +952,8 @@ where
                     // window (it was created un-activated): bring it up.
                     crate::native_window::activate_regular(&window);
                     window.invoke_focus_name();
+                } else if raised {
+                    crate::native_window::activate_regular(&window);
                 }
             }
             EditorKind::Board => {
@@ -969,10 +976,14 @@ where
                     // window (it was created un-activated): bring it up.
                     crate::native_window::activate_regular(&window);
                     window.invoke_focus_name();
+                } else if raised {
+                    crate::native_window::activate_regular(&window);
                 }
             }
         }
-        self.editors.borrow_mut().seq = view.seq;
+        let mut editors = self.editors.borrow_mut();
+        editors.seq = view.seq;
+        editors.raise = view.raise;
     }
 
     /// The list editor window, made on first use (`None` if the windowing system cannot).
@@ -1154,6 +1165,9 @@ where
         // ADR-0008 exists, so the toolbar reserves nothing for them.
         window.global::<ui::SystemLook<'_>>().set_caption_inset(0.0);
         core.sync();
+        let main = window.as_weak();
+        this.borrow_mut()
+            .set_main_up(move || main.upgrade().is_some_and(|w| w.window().is_visible()));
 
         macro_rules! wire {
             ($on:ident, |$ctl:ident $(, $arg:ident)*| $body:expr) => {{
@@ -1371,7 +1385,8 @@ where
         }
         wire!(on_copy_selection_requested, |ctl, i| ctl
             .main_copy_selection(index(i)));
-        wire!(on_undo_requested, |ctl| ctl.undo());
+        wire!(on_undo_requested, |ctl| ctl.main_undo_key());
+        wire!(on_undo_named_requested, |ctl| ctl.undo_named());
         wire!(on_redo_requested, |ctl| ctl.redo());
         {
             let core = Rc::clone(&core);
@@ -1572,9 +1587,12 @@ where
             // "Keep running in the tray" is off, or there is no tray icon and the Panel is down).
             let core = Rc::clone(&core);
             window.window().on_close_requested(move || {
-                let quit = core.controller.borrow().main_window_closed();
-                crate::trace!("main window close requested: quit {quit}");
-                if quit {
+                let closing = core.act(Controller::close_main);
+                crate::trace!("main window close requested: {closing:?}");
+                if closing == Closing::Stay {
+                    return CloseRequestResponse::KeepWindowShown;
+                }
+                if closing == Closing::Quit {
                     let _ = slint::quit_event_loop();
                 } else {
                     // Closing Main closes what was opened from it (O53): its own menus and

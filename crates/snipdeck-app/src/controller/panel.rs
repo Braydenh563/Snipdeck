@@ -321,7 +321,7 @@ where
         self.menu = PanelMenu::None;
         match entry {
             AppMenuEntry::Undo => {
-                self.undo();
+                self.undo_named();
                 Vec::new()
             }
             AppMenuEntry::Redo => {
