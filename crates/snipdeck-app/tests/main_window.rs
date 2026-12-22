@@ -2664,15 +2664,13 @@ fn a_list_that_was_empty_keeps_undoing_with_the_keyboard() {
             assert!(all.len() > 2, "{at}: control: {all:?}");
             if !by_mouse {
                 r.ui.invoke_focus_items();
-                frame(&r);
+                // Delete acts on a highlighted row only.
+                tap(&r, Key::Home);
             }
             for left in (0..all.len()).rev() {
                 if by_mouse {
                     let title = r.titles()[0].clone();
-                    click(
-                        r.window(),
-                        &element(&r.ui, &title, AccessibleRole::ListItem),
-                    );
+                    click(r.window(), &element_titled(&r.ui, &title));
                     frame(&r);
                 }
                 tap(&r, Key::Delete);
@@ -3046,10 +3044,7 @@ fn a_list_emptied_after_one_click_comes_back_card_by_card() {
             );
             frame(&r);
             let all = r.titles();
-            click(
-                r.window(),
-                &element(&r.ui, &all[0], AccessibleRole::ListItem),
-            );
+            click(r.window(), &element_titled(&r.ui, &all[0]));
             let wait = || {
                 let _ = ElementQuery::from_root(&r.ui)
                     .match_descendants()

@@ -2403,6 +2403,7 @@ fn deleting_tag_chips_keeps_the_keyboard_on_the_tags_row() {
         let r = rig();
         let id = r.id("Thanks, received");
         r.ctl.borrow_mut().open_item_editor(id);
+        r.editor.redraw();
         let ed = r.ed();
         ed.set_more_open(true);
         let ticked = |ed: &ItemEditor| -> Vec<String> {

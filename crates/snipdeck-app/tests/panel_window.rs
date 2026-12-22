@@ -3885,7 +3885,24 @@ fn escape_from_the_more_and_board_menus_returns_to_their_buttons() {
 
         // A click outside still goes back to typing.
         open_menu(&r);
-        click_at(r.window(), centre(&r.window_element_for_row()));
+        let menu = ElementHandle::find_by_accessible_label(&r.ui, "Panel menu")
+            .next()
+            .expect("the menu");
+        let outside = slint::LogicalPosition::new(
+            menu.absolute_position().x / 2.0,
+            centre(&r.window_element_for_row()).y,
+        );
+        assert!(outside.x > 1.0, "control: room beside the menu");
+        // Its edge is still the menu, and so is a grey row: nothing behind it is clicked.
+        click_at(
+            r.window(),
+            slint::LogicalPosition::new(
+                menu.absolute_position().x + 2.0,
+                menu.absolute_position().y + 2.0,
+            ),
+        );
+        assert!(r.ui.get_app_menu_open(), "a click on the menu's edge");
+        click_at(r.window(), outside);
         assert!(!r.ui.get_app_menu_open());
         assert_ne!(assert_focus(&r, "a click outside the More menu"), "More");
     });
@@ -4120,9 +4137,21 @@ fn a_list_that_was_empty_keeps_undoing_with_the_keyboard() {
             assert_eq!(r.titles().len(), left, "one Delete, one item");
         }
         for back in 1..=all.len() {
-            // The empty space over the footer.
-            click_at(r.window(), slint::LogicalPosition::new(160.0, 400.0));
-            settle();
+            // The empty space over the footer, while there is some.
+            let at = slint::LogicalPosition::new(160.0, 400.0);
+            let covered = ElementQuery::from_root(&r.ui)
+                .match_accessible_role(AccessibleRole::ListItem)
+                .find_all()
+                .iter()
+                .any(|e| {
+                    e.absolute_position().y <= at.y
+                        && at.y <= e.absolute_position().y + e.size().height
+                });
+            assert!(back > 2 || !covered, "control: empty space at {back}");
+            if !covered {
+                click_at(r.window(), at);
+                settle();
+            }
             chord(r.window(), &[Key::Control], "z");
             settle();
             assert_eq!(r.titles().len(), back, "Ctrl+Z number {back}");
