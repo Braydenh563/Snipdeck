@@ -2458,7 +2458,7 @@ fn a_list_that_was_empty_keeps_undoing_with_the_keyboard() {
                     list.absolute_position().x + 6.0,
                     list.absolute_position().y + list.size().height - 6.0,
                 );
-                for _ in 0..usize::from(by_mouse) {
+                for _ in 0..2 * usize::from(by_mouse) {
                     let button = slint::platform::PointerEventButton::Left;
                     for event in [
                         slint::platform::WindowEvent::PointerMoved {
@@ -2793,6 +2793,59 @@ fn a_message_takes_the_keyboard_only_when_f6_asks() {
             slint::platform::update_timers_and_animations();
             assert_eq!(r.ui.get_toast_text(), "Restored 1 item");
             assert!(r.ui.get_items_focused(), "the message without a button");
+        }
+    });
+}
+
+/// The blind tester's steps, word for word: one click on a card, Delete until the list is empty, then Ctrl+Z again and
+/// again. At a hurried pace (a screen frame between keys) and at a slow one (each message has gone before the next key).
+#[test]
+fn a_list_emptied_after_one_click_comes_back_card_by_card() {
+    on_ui_thread(|| {
+        for (view, pause) in [
+            (MainView::Comfortable, 16),
+            (MainView::Comfortable, 12_000),
+            (MainView::Tile, 16),
+            (MainView::Tile, 12_000),
+        ] {
+            let at = format!("{view:?}, {pause} ms between keys");
+            let r = rig();
+            r.ui.set_view(view);
+            r.ui.invoke_view_changed(view);
+            frame(&r);
+            click(
+                r.window(),
+                &element(&r.ui, "Email replies", AccessibleRole::ListItem),
+            );
+            frame(&r);
+            let all = r.titles();
+            click(
+                r.window(),
+                &element(&r.ui, &all[0], AccessibleRole::ListItem),
+            );
+            let wait = || {
+                let _ = ElementQuery::from_root(&r.ui)
+                    .match_descendants()
+                    .find_all();
+                i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(pause));
+                slint::platform::update_timers_and_animations();
+            };
+            wait();
+            for left in (0..all.len()).rev() {
+                press(r.window(), &key(Key::Delete));
+                wait();
+                assert_eq!(r.titles().len(), left, "{at}: Delete");
+            }
+            for back in 1..=all.len() {
+                chord(r.window(), &[Key::Control], "z");
+                wait();
+                assert_eq!(r.titles().len(), back, "{at}: Ctrl+Z number {back}");
+            }
+            assert_eq!(r.titles(), all, "{at}");
+            assert!(
+                r.ui.get_items_focused(),
+                "{at}: the items have the keyboard"
+            );
         }
     });
 }
