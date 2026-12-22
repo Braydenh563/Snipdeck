@@ -271,6 +271,7 @@ export component Toast inherits Rectangle {
             changed focused => { root.edit-focus = self.focused; }
         }
         ToastClose {
+            message: root.text;
             x: root.width - Space.s1 - Space.hit;
             y: (root.row-height - self.height) / 2;
             focus-request: root.has-actions ? 0 : root.focus-request;

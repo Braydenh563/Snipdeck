@@ -960,6 +960,9 @@ export component PanelWindow inherits Window {
         // One line of the hint beside its close button.
         root.hint-fits = root.spare-h >= Space.hit * SystemLook.text-scale + Space.s2;
         root.hint-cap = min(full, root.spare-h);
+        if (!root.hint-fits) {
+            root.hint-focused = false;
+        }
         root.pins-fit = root.spare-h - (root.hint >= 0 && root.hint-fits ? root.hint-cap : 0px) >= root.pins-h;
     }
     changed height => { root.update-pins(); }

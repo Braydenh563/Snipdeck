@@ -2841,9 +2841,10 @@ export component MainWindow inherits Window {
                                 // Onto a search that is already there, not over it.
                                 root.query = root.query + event.text;
                                 root.query-changed(root.query);
-                                root.suggest-requested(root.query, root.query.character-count);
                                 search.focus();
                                 search.set-cursor(1000000000);
+                                // The caret is a byte offset, which only the field can tell.
+                                root.suggest-requested(root.query, search.caret);
                                 return accept;
                             }
                             if (event.modifiers.alt || root.rows.length == 0) {

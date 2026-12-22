@@ -115,7 +115,11 @@ where
             reduced_motion: view.reduced_motion,
             picker: picker.clone(),
         });
-        let size = (window.get_fit_width(), window.get_content_height());
+        let mut size = (window.get_fit_width(), window.get_content_height());
+        if self.shell.is_open() {
+            // The width is chosen on opening: a longer tag or count must not move the window mid-use.
+            size.0 = self.size.get().0;
+        }
         let pick = self.controller.borrow().settings().picker_side;
         if self.shell.is_open() {
             // The list grew or shrank: keep the window where it is relative to the caret.

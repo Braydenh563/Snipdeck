@@ -274,6 +274,9 @@ export component PickerWindow inherits Window {
         root.crowded = 0;
         root.narrow = root.width < 380px * root.text-scale;
         root.roomy = root.width >= 640px * root.text-scale;
+        // Twice: a footer as wide as last time reports no change.
+        root.update-crowded();
+        root.update-crowded();
     }
 
     init => {

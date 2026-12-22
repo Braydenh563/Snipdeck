@@ -3269,6 +3269,26 @@ ui_tests! {
         assert!(take(&log).contains(&"toast-dismissed".to_string()));
     }
 
+    fn the_toast_dismiss_button_says_what_it_dismisses() {
+        let (ui, _log) = start();
+        ui.set_toast_text("Copied".into());
+        settle();
+        let close = find(&ui, "Dismiss", AccessibleRole::Button);
+        assert_eq!(close.accessible_description().as_deref(), Some("Copied"));
+    }
+
+    fn type_to_search_after_japanese_text_puts_the_caret_at_its_end() {
+        let (ui, _log) = start();
+        ui.set_query("会议".into());
+        let caret = Rc::new(std::cell::Cell::new(-1));
+        let seen = caret.clone();
+        ui.on_suggest_requested(move |_, at| seen.set(at));
+        ui.invoke_focus_items();
+        settle();
+        press(ui.window(), "a");
+        assert_eq!(caret.get(), "会议a".len() as i32, "a byte offset");
+    }
+
     fn the_toast_has_a_close_button() {
         let (ui, log) = start();
         ui.set_toast_text("Copied".into());
