@@ -455,8 +455,8 @@ struct Core<S, C: Clipboard, K, T> {
     /// A timer is waiting to clear a copied sensitive item off the clipboard.
     /// When the timer that clears the clipboard fires.
     clipboard_timer: Cell<Option<std::time::Instant>>,
-    /// A timer is waiting for the idle lock of the master password.
-    idle_timer: Cell<bool>,
+    /// When the timer of the master password's idle lock fires.
+    idle_timer: Cell<Option<std::time::Instant>>,
     /// A single-shot that builds the search index after a frame, while the Panel waits.
     warm_timer: slint::Timer,
     /// Sends the dock its ticks while a hover or leave delay runs.
@@ -516,7 +516,7 @@ where
                 }),
                 settings_timer: Cell::new(false),
                 clipboard_timer: Cell::new(None),
-                idle_timer: Cell::new(false),
+                idle_timer: Cell::new(None),
                 warm_timer: slint::Timer::default(),
                 dock_timer: slint::Timer::default(),
                 dock_pace: Cell::new(crate::dock::TICK),
@@ -1174,19 +1174,32 @@ where
     /// controller's clock decides whether the idle time is up. Using the library moves the
     /// deadline, so the timer may fire early and then waits again for what is left.
     fn arm_idle_lock(self: &Rc<Self>) {
-        if self.idle_timer.get() {
-            return;
-        }
         let Some(wait) = self.controller.borrow().idle_lock_wait() else {
             return;
         };
-        self.idle_timer.set(true);
+        let least = std::time::Duration::from_millis(250);
+        let wait = wait.max(least);
+        let at = std::time::Instant::now() + wait;
+        // One that fires later than this does not do ("Lock after" was made shorter). The two
+        // clocks are not read at one instant: a hair's difference is the same deadline.
+        if self
+            .idle_timer
+            .get()
+            .is_some_and(|armed| armed <= at + least)
+        {
+            return;
+        }
+        self.idle_timer.set(Some(at));
         let core = Rc::downgrade(self);
-        slint::Timer::single_shot(wait.max(std::time::Duration::from_millis(250)), move || {
+        slint::Timer::single_shot(wait, move || {
             let Some(core) = core.upgrade() else {
                 return;
             };
-            core.idle_timer.set(false);
+            if core.idle_timer.get() != Some(at) {
+                // A shorter one took its place.
+                return;
+            }
+            core.idle_timer.set(None);
             let locked = core.controller.borrow_mut().lock_if_idle();
             core.sync();
             if locked {
