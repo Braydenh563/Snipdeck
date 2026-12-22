@@ -12,9 +12,9 @@ with a failing test run on Linux. Nothing was run on Windows.
 | medium | I1 | Clear filter or Clear selection by keyboard leaves focus nowhere; shortcuts are dead until Tab | `crates/snipdeck-ui/ui/main_window.slint:2586`, `:3610` | run | S |
 | low | F3 | A template ending in `{key:tab}` or `{key:enter}` can replace the clipboard with empty text | `crates/snipdeck-app/src/usecase.rs:482` | run | S |
 | low | P1 | A second copy of a sensitive Files item loses its files at the first copy's deadline | `crates/snipdeck-app/src/controller/use_ctl.rs:1742`, `:1889` | run | S |
-| low | D1 | A trashed case-option trigger is not freed for another casing; after Restore a save fails | `crates/snipdeck-store/src/triggers.rs` (`TriggerBook::read`) | run | S |
+| low | D1 | A trashed case-option trigger is not freed for another casing; after Restore a save fails. Fixed: `8e4384a1` | `crates/snipdeck-store/src/triggers.rs` (`TriggerBook::read`) | run | S |
 | low | P2 | Two later file pastes delete the folder of a file copy still on the clipboard | `crates/snipdeck-platform/src/windows/clipboard.rs:747` | read, needs Windows | S |
-| low | D2 | A blocked master password change advises clearing Recent, which cannot help | `crates/snipdeck-ui/ui/master_password.slint:124` | read | S to M |
+| low | D2 | A blocked master password change advises clearing Recent, which cannot help. Cured on `claude/p1-backup-keys` | `crates/snipdeck-ui/ui/master_password.slint:124` | read | S to M |
 | low | I2 | The Ask each time bar takes focus from Kind when Kind returns to Template | `crates/snipdeck-ui/ui/editors.slint:1558` | read | S |
 
 ## Coverage gaps

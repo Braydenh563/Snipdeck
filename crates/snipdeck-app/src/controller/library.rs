@@ -174,6 +174,9 @@ pub trait Library:
 
     /// A second copy of the open key (to seal under Windows Hello); `None` while locked.
     fn duplicate_data_key(&self) -> Option<DataKey>;
+
+    /// A mark of the folder the library is in ([`Store::folder_mark`]).
+    fn folder_mark(&self, salt: &str) -> String;
 }
 
 impl Library for Store {
@@ -279,5 +282,9 @@ impl Library for Store {
 
     fn duplicate_data_key(&self) -> Option<DataKey> {
         Store::duplicate_data_key(self)
+    }
+
+    fn folder_mark(&self, salt: &str) -> String {
+        Store::folder_mark(self, salt)
     }
 }

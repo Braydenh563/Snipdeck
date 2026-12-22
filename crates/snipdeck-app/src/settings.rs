@@ -965,6 +965,10 @@ pub struct Settings {
     /// can unlock after a restart. Empty: none. It opens nothing without a signature from the
     /// Hello credential; the controller writes and clears it, no setting screen shows it.
     pub hello_copy: String,
+    /// This library's own Windows Hello key: its id and a mark of the data folder it was made in
+    /// (`id:mark`). Empty: none yet, and a stored copy was then made with the key all libraries
+    /// shared. Not a secret; written by the controller, no setting screen shows it.
+    pub hello_key: String,
     /// "Save contents to Snipdeck" and "Save path to Snipdeck" in Explorer's right-click menu. On by
     /// default: an install that has never stored the choice gets them.
     pub explorer_menu: bool,
@@ -1224,6 +1228,7 @@ impl Default for Settings {
             close_to_tray: true,
             hello_unlock: false,
             hello_copy: String::new(),
+            hello_key: String::new(),
             explorer_menu: true,
             explorer_menu_here: String::new(),
             autostart_here: String::new(),
@@ -1549,6 +1554,7 @@ impl Settings {
         field!(close_to_tray);
         field!(hello_unlock);
         field!(hello_copy);
+        field!(hello_key);
         field!(explorer_menu);
         field!(explorer_menu_here);
         field!(autostart_here);
