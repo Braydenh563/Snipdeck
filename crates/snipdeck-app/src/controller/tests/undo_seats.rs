@@ -192,7 +192,8 @@ fn undo_of_a_group_move_takes_a_restored_member_back_in() {
 /// Undo stops at an edit of a sensitive member; the move of its group is still taken back whole.
 #[test]
 fn undo_past_a_sensitive_edit_moves_the_whole_group() {
-    let (mut w, list) = open();
+    let (w, list) = open();
+    let mut w = undo_lock::with_keys(w);
     let two = w.ids[1];
     use_paste::make_sensitive(&mut w, two);
     w.ctl.library_changed();
