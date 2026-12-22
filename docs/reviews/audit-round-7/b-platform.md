@@ -11,7 +11,8 @@ Snapshot 2375fcc. Area: Windows layer, paste, capture, clipboard, typed triggers
 - Should: the files on the clipboard last as long as the clipboard holds them.
 - Why no test: `a_later_use_does_not_postpone_the_temp_file_delete` asserts only that the delete time stays; the fake clipboard has no folders.
 - Smallest fix: give each listed sensitive paste folder its own due time (or keep the newest folder and re-arm the timer for it).
-- Test that fails today: `patches/b-platform-P1.patch`.
+- The kept time is deliberate ("a later use must not postpone the delete"); the harm is that the newer files go with the older ones.
+- Test that should fail today: `patches/b-platform-P1.patch`. Not run: `snipdeck-ui` was killed for memory in two builds, and a third try did not get the shared cargo lock.
 - Effort S. Proof: read.
 
 ### P2 (low): two later file pastes delete the folder of a file copy that is still on the clipboard
@@ -48,3 +49,4 @@ Snapshot 2375fcc. Area: Windows layer, paste, capture, clipboard, typed triggers
 | Pass B: `app_names.rs`, `associations.rs`, `payload.rs`, `native_crash.rs`, `paint_record.rs`, portable `clipboard_history.rs`, `system_look.rs`, `strip_region.rs`, `edge_reset.rs` | not read | time |
 | In-flight branches (p6-interface, ul-undo-lock, roam-d-picker-per-app) | skimmed | neither finding's lines are touched |
 | Anything that needs Windows to run | not run | |
+| Tests | none ran | see P1 |
