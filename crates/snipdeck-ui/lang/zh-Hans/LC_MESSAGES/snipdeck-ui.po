@@ -5063,6 +5063,9 @@ msgstr "这是你唯一的看板。请先添加另一个再删除它。"
 msgid "This item is still open."
 msgstr "此片段仍处于打开状态。"
 
+msgid "This item stays sensitive. The switch works only for text, code, link and template items."
+msgstr "此片段保持敏感。该开关仅适用于文本、代码、链接和模板类型的片段。"
+
 msgid "This item was deleted, so nothing was saved."
 msgstr "此片段已被删除，因此未保存任何内容。"
 

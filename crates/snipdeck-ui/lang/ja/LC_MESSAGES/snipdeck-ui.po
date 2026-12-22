@@ -5063,6 +5063,9 @@ msgstr "ボードはこれだけです。削除する前に別のボードを追
 msgid "This item is still open."
 msgstr "このスニペットはまだ開いています。"
 
+msgid "This item stays sensitive. The switch works only for text, code, link and template items."
+msgstr "このスニペットは機密のままです。スイッチを使えるのは、テキスト、コード、リンク、テンプレートのスニペットだけです。"
+
 msgid "This item was deleted, so nothing was saved."
 msgstr "このスニペットは削除されたため、何も保存されませんでした。"
 

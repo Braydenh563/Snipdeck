@@ -5112,6 +5112,9 @@ msgstr "C’est votre seul tableau. Ajoutez-en un autre avant de le supprimer."
 msgid "This item is still open."
 msgstr "Cet extrait est encore ouvert."
 
+msgid "This item stays sensitive. The switch works only for text, code, link and template items."
+msgstr "Cet extrait reste sensible. L’interrupteur ne concerne que les extraits de texte, de code, de lien et de modèle."
+
 msgid "This item was deleted, so nothing was saved."
 msgstr "Cet extrait a été supprimé, rien n’a donc été enregistré."
 

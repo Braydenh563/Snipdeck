@@ -1073,8 +1073,8 @@ export component ItemEditor inherits Window {
         HueNames.name(ListHue.violet), HueNames.name(ListHue.slate),
     ];
     property <[string]> kind-names: [@tr("Text"), @tr("Code"), @tr("Link"), @tr("Template"), @tr("Image"), @tr("File")];
-    // The kind index of this window mapped to the card's kinds (a sensitive text item draws as the masked card).
-    property <ItemKind> card-kind: root.sensitive && root.text-kind ? ItemKind.sensitive
+    // The kind index of this window mapped to the card's kinds (a sensitive item draws as the masked card).
+    property <ItemKind> card-kind: root.sensitive ? ItemKind.sensitive
         : root.kind-index == 0 ? ItemKind.text
         : root.kind-index == 1 ? ItemKind.code
         : root.kind-index == 2 ? ItemKind.link
@@ -1120,6 +1120,8 @@ export component ItemEditor inherits Window {
     property <string> sensitive-base: @tr("Hidden in lists until you hold Space, kept out of Recent, and cleared from the clipboard a little after you copy it (the time is in Settings).");
     property <string> sensitive-help: root.text-kind
         ? root.sensitive-base
+        // An Image or File from an archive.
+        : root.sensitive ? @tr("This item stays sensitive. The switch works only for text, code, link and template items.")
         : @tr("Only text, code, link and template items can be sensitive.");
     property <bool> show-errors: false;
     property <bool> content-missing: root.text-kind && root.content == "";
