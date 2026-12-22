@@ -286,6 +286,9 @@ impl HookHealth {
     /// The hooks never see some input (a window that runs as administrator, touch), so they are
     /// put back at most this often for missed input.
     const REST_MS: u32 = 60_000;
+    /// This long without input, the user may have been on a desktop the hooks do not see: the
+    /// lock screen, or the question whether a program may make changes.
+    const AWAY_MS: u32 = 2000;
 
     /// Hooks installed at `now`.
     #[must_use]
@@ -296,9 +299,15 @@ impl HookHealth {
         }
     }
 
-    /// A hook was called at `now`.
-    pub fn saw(&mut self, now: u32) {
+    /// A hook was called at `now`. Whether that ends a silence in which keys may have been
+    /// pressed unseen: Caps Lock is then read again, for what was counted may be stale. The answer
+    /// comes after this input, so a letter typed first thing still has the old state; the mouse
+    /// moving is enough to avoid it.
+    #[must_use]
+    pub fn saw(&mut self, now: u32) -> bool {
+        let silence = now.wrapping_sub(self.seen);
         self.seen = now;
+        silence >= Self::AWAY_MS
     }
 
     /// Whether the hooks must be put back: the session's last input, at `last_input`, never
@@ -712,14 +721,27 @@ mod tests {
         let start = u32::MAX - 5_000;
         let at = |ms: u32| start.wrapping_add(ms);
         let mut health = HookHealth::new(start);
-        health.saw(at(4_000));
+        let _ = health.saw(at(4_000));
         assert!(!health.missed(at(10_000), at(4_010)), "seen by the hooks");
         assert!(!health.missed(at(900_000), at(4_010)), "nobody typed since");
         assert!(health.missed(at(910_000), at(909_000)), "typed, not seen");
         assert!(!health.missed(at(915_000), at(914_000)), "just put back");
-        health.saw(at(916_000));
+        let _ = health.saw(at(916_000));
         assert!(!health.missed(at(990_000), at(916_000)), "they work again");
         assert!(health.missed(at(1_000_000), at(999_000)), "lost once more");
+    }
+
+    /// The window in front is the same one before and after the lock screen, so only the silence
+    /// tells that Caps Lock may have been pressed there.
+    #[test]
+    fn the_first_input_after_a_silence_asks_for_caps_lock_again() {
+        let start = u32::MAX - 1_000;
+        let at = |ms: u32| start.wrapping_add(ms);
+        let mut health = HookHealth::new(start);
+        assert!(!health.saw(at(100)), "typing on");
+        assert!(!health.saw(at(1_900)), "a short pause");
+        assert!(health.saw(at(9_000)), "back from the lock screen");
+        assert!(!health.saw(at(9_050)), "asked once");
     }
 
     #[test]

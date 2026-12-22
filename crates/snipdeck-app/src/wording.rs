@@ -231,17 +231,9 @@ pub const fn left_out_code(why: LeftOutWhy) -> i32 {
     }
 }
 
-/// Why the master password was not changed: which sensitive items cannot be opened, the first
-/// `shown` by name, each on a line of its own, and what to do about them.
-#[must_use]
-pub fn unreadable_items<'a, W>(window: &'a W, items: &[UnreadableItem], shown: usize) -> String
-where
-    UnreadableTexts<'a>: Global<'a, W>,
-{
-    let t = UnreadableTexts::get(window);
+/// Adds the first `shown` of `items`, each on a line of its own, and how many more there are.
+fn push_names(t: &UnreadableTexts<'_>, text: &mut String, items: &[UnreadableItem], shown: usize) {
     let count = |n: usize| i32::try_from(n).unwrap_or(i32::MAX);
-    let file = items.iter().any(|i| i.why == UnreadableWhy::File);
-    let mut text = t.invoke_message(count(items.len()), file).to_string();
     for item in items.iter().take(shown) {
         let (place, inside) = match &item.place {
             UnreadablePlace::List(name) => (0, crate::toast::cut_title(name)),
@@ -259,6 +251,35 @@ where
         text.push('\n');
         text.push_str(&t.invoke_more(count(items.len() - shown)));
     }
+}
+
+/// Which sensitive items are still plain text because their content cannot be read, the first
+/// `shown` by name.
+fn items_not_encrypted<'a, W>(window: &'a W, items: &[UnreadableItem], shown: usize) -> String
+where
+    UnreadableTexts<'a>: Global<'a, W>,
+{
+    let t = UnreadableTexts::get(window);
+    let count = i32::try_from(items.len()).unwrap_or(i32::MAX);
+    let mut text = t.invoke_not_encrypted(count).to_string();
+    push_names(&t, &mut text, items, shown);
+    text.push('\n');
+    text.push_str(&t.invoke_not_encrypted_next());
+    text
+}
+
+/// Why the master password was not changed: which sensitive items cannot be opened, the first
+/// `shown` by name, each on a line of its own, and what to do about them.
+#[must_use]
+pub fn unreadable_items<'a, W>(window: &'a W, items: &[UnreadableItem], shown: usize) -> String
+where
+    UnreadableTexts<'a>: Global<'a, W>,
+{
+    let t = UnreadableTexts::get(window);
+    let count = |n: usize| i32::try_from(n).unwrap_or(i32::MAX);
+    let file = items.iter().any(|i| i.why == UnreadableWhy::File);
+    let mut text = t.invoke_message(count(items.len()), file).to_string();
+    push_names(&t, &mut text, items, shown);
     text.push('\n');
     text.push_str(&t.invoke_check_first());
     if items
@@ -475,6 +496,7 @@ where
         ToastMessage::AddedSomeFiles { list } => t.invoke_added_some_files(list.into()),
         ToastMessage::AddedSomeFilesText { list } => t.invoke_added_some_files_text(list.into()),
         ToastMessage::FilesNotAdded => t.invoke_files_not_added(),
+        ToastMessage::RefusedElevated => t.invoke_refused_elevated(),
         ToastMessage::FileMoved => t.invoke_file_moved(),
         ToastMessage::FilesTooLarge => t.invoke_files_too_large(),
         ToastMessage::TooManyFiles => t.invoke_too_many_files(),
@@ -489,6 +511,13 @@ where
         ToastMessage::MasterNotChanged => t.invoke_master_not_changed(),
         ToastMessage::MasterReSealFailed => t.invoke_master_re_seal_failed(),
         ToastMessage::MasterItemsUnreadable { items } => unreadable_items(window, items, 1).into(),
+        ToastMessage::ItemsNotEncrypted { done, items } => {
+            let said = items_not_encrypted(window, items, 1);
+            match done {
+                Some(done) => format!("{}\n{said}", toast_text(window, done)).into(),
+                None => said.into(),
+            }
+        }
         ToastMessage::PaletteCopied { count, how } => {
             let how = snipdeck_colour::PaletteCopy::ALL
                 .iter()
@@ -1541,6 +1570,9 @@ where
             SaveFailure::Storage => t.invoke_save_storage(),
             SaveFailure::Other => t.invoke_save_other(),
         },
+        EditorProblem::AnotherOpen { open, asked } => {
+            t.invoke_another_open(open.as_str().into(), asked.as_str().into())
+        }
         EditorProblem::DraftNotSaved => t.invoke_draft_not_saved(),
         EditorProblem::BrowseFailed => t.invoke_browse_failed(),
     }

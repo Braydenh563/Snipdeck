@@ -1023,6 +1023,24 @@ impl SameContent {
 mod tests {
     use super::*;
 
+    /// Sets a folder's time, in seconds since 1970.
+    fn set_folder_time(dir: &std::path::Path, seconds: u64) {
+        // Windows opens a folder for writing only with backup semantics; Unix opens it read-only.
+        let mut options = std::fs::OpenOptions::new();
+        #[cfg(windows)]
+        {
+            use std::os::windows::fs::OpenOptionsExt;
+            options.write(true).custom_flags(0x0200_0000); // FILE_FLAG_BACKUP_SEMANTICS
+        }
+        #[cfg(not(windows))]
+        options.read(true);
+        options
+            .open(dir)
+            .unwrap()
+            .set_modified(std::time::UNIX_EPOCH + std::time::Duration::from_secs(seconds))
+            .unwrap();
+    }
+
     #[test]
     fn content_is_found_again_after_any_number_of_put_backs() {
         let mut same = SameContent::default();
@@ -1254,19 +1272,12 @@ mod tests {
     #[test]
     fn a_paste_leaves_the_folder_of_the_files_on_the_clipboard_it_puts_back() {
         let root = tempfile::tempdir().unwrap();
-        let age = |dir: &std::path::Path, seconds: u64| {
-            let time = std::time::UNIX_EPOCH + std::time::Duration::from_secs(seconds);
-            std::fs::File::open(dir)
-                .unwrap()
-                .set_modified(time)
-                .unwrap();
-        };
         let copied = claim_paste_dir(root.path(), || Ok([1; 16])).unwrap();
         let older = claim_paste_dir(root.path(), || Ok([2; 16])).unwrap();
         let newest = claim_paste_dir(root.path(), || Ok([3; 16])).unwrap();
-        age(&copied, 1_000);
-        age(&older, 2_000);
-        age(&newest, 3_000);
+        set_folder_time(&copied, 1_000);
+        set_folder_time(&older, 2_000);
+        set_folder_time(&newest, 3_000);
         let paths: Vec<Vec<u16>> = [
             copied.join("a.txt"),
             copied.join("b.txt"),
@@ -1369,27 +1380,10 @@ mod tests {
         let new = claim_paste_dir(root.path(), || Ok([2; 16])).unwrap();
         let other = root.path().join("newer-but-not-ours");
         std::fs::create_dir(&other).unwrap();
-        let t = std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_000_000);
-        let set = |dir: &std::path::Path, secs: u64| {
-            // Windows opens a directory for writing only with backup semantics; Unix opens it
-            // read-only.
-            let mut options = std::fs::OpenOptions::new();
-            #[cfg(windows)]
-            {
-                use std::os::windows::fs::OpenOptionsExt;
-                options.write(true).custom_flags(0x0200_0000); // FILE_FLAG_BACKUP_SEMANTICS
-            }
-            #[cfg(not(windows))]
-            options.read(true);
-            options
-                .open(dir)
-                .unwrap()
-                .set_modified(t + std::time::Duration::from_secs(secs))
-                .unwrap();
-        };
-        set(&old, 0);
-        set(&new, 10);
-        set(&other, 20);
+        let t = 1_000_000;
+        set_folder_time(&old, t);
+        set_folder_time(&new, t + 10);
+        set_folder_time(&other, t + 20);
         assert_eq!(newest_paste_dir(root.path()), Some(new.clone()));
         // The paste sequence: keep the newest, drop the rest, then claim a fresh one.
         let keep = paste_dirs_in_use(root.path(), None);

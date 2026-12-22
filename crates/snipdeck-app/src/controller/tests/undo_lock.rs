@@ -843,6 +843,138 @@ fn undo_after_a_sensitive_edit_dropped_the_groups_move_never_splits_the_group() 
     assert_groups_whole(&w, list);
 }
 
+/// Two alone is dragged out of the group of Two and Three, below Greeting; then the group goes below
+/// Five: One, Greeting, Two, Five, [Three]. Only the later step names Five.
+fn dragged_alone_out_of_a_group_that_moved(
+    w: &mut World,
+    sensitive: bool,
+) -> (snipdeck_core::ListId, ItemId) {
+    let list = w.ctl.store.item(w.ids[0]).expect("item").list_id;
+    let five = add(&mut w.ctl.store, list, ItemKind::Text, "Five", "fifth");
+    if sensitive {
+        use_paste::make_sensitive(w, five);
+    }
+    w.ctl.library_changed();
+    w.ctl.main_open(Section::List(list));
+    w.ctl.main_select(1, SelectMode::Replace);
+    w.ctl.main_select(2, SelectMode::Toggle);
+    w.ctl.main_group_marked(1);
+    w.ctl.main_group_rename_ended();
+    // Rows: One [Group] Two Three Greeting Five.
+    w.ctl.main_clear_selection();
+    w.ctl.main_drop_row(2, 4);
+    // Rows: One [Group] Three Greeting Two Five.
+    w.ctl.main_drop_row(1, 5);
+    assert_eq!(
+        titles(w, list),
+        ["One", "Greeting", "Two", "Five", "Three"],
+        "the setup"
+    );
+    assert_eq!(w.ctl.store.groups_of(list).expect("groups").len(), 1);
+    (list, five)
+}
+
+#[test]
+fn undo_after_a_purge_dropped_the_groups_move_passes_the_drag_before_it() {
+    let mut w = world();
+    let (list, five) = dragged_alone_out_of_a_group_that_moved(&mut w, false);
+    delete(&mut w, &[five]);
+    w.ctl.purge_entries(&[Trashable::Item(five)]);
+    w.ctl.undo();
+    assert_groups_whole(&w, list);
+}
+
+#[test]
+fn undo_after_a_sensitive_edit_dropped_the_groups_move_passes_the_drag_before_it() {
+    let mut w = with_keys(world());
+    let (list, five) = dragged_alone_out_of_a_group_that_moved(&mut w, true);
+    edit_text(&mut w, five, "another secret");
+    w.ctl.undo();
+    assert_eq!(message(&w), ToastMessage::UndoStopped);
+    w.ctl.undo();
+    assert_groups_whole(&w, list);
+}
+
+/// The step that moved Two and Five to another list went with Five. The older drag of Two would
+/// take it back out of that list while its toast speaks of a move within the first one.
+#[test]
+fn undo_after_a_purge_dropped_a_bulk_move_leaves_the_other_row_in_its_new_list() {
+    let mut w = world();
+    let list = w.ctl.store.item(w.ids[0]).expect("item").list_id;
+    let five = add(&mut w.ctl.store, list, ItemKind::Text, "Five", "fifth");
+    w.ctl.library_changed();
+    w.ctl.main_open(Section::List(list));
+    let two = w.ids[1];
+    w.ctl.main_drop_row(1, 2);
+    assert_eq!(
+        titles(&w, list),
+        ["One", "Three", "Two", "Greeting", "Five"]
+    );
+    let at = w
+        .ctl
+        .main_screen()
+        .lists
+        .iter()
+        .position(|l| l.id != list)
+        .expect("another list");
+    w.ctl.main_select(2, SelectMode::Replace);
+    w.ctl.main_select(4, SelectMode::Toggle);
+    w.ctl.main_drop_on_list(2, at);
+    let moved_to = w.ctl.store.item(two).expect("Two").list_id;
+    assert_ne!(moved_to, list, "the setup");
+    delete(&mut w, &[five]);
+    w.ctl.purge_entries(&[Trashable::Item(five)]);
+    w.ctl.undo();
+    assert_eq!(w.ctl.store.item(two).expect("Two").list_id, moved_to);
+}
+
+/// Two drags in one list that have nothing to do with each other.
+#[test]
+fn undo_after_a_purge_dropped_one_drag_still_takes_back_another() {
+    let mut w = world();
+    let list = w.ctl.store.item(w.ids[0]).expect("item").list_id;
+    let five = add(&mut w.ctl.store, list, ItemKind::Text, "Five", "fifth");
+    w.ctl.library_changed();
+    w.ctl.main_open(Section::List(list));
+    w.ctl.main_drop_row(0, 1);
+    w.ctl.main_drop_row(4, 3);
+    assert_eq!(
+        titles(&w, list),
+        ["Two", "One", "Three", "Five", "Greeting"]
+    );
+    delete(&mut w, &[five]);
+    w.ctl.purge_entries(&[Trashable::Item(five)]);
+    w.ctl.undo();
+    assert_eq!(titles(&w, list), ["One", "Two", "Three", "Greeting"]);
+}
+
+#[test]
+fn redo_of_a_copy_whose_original_is_gone_puts_it_with_its_group() {
+    let mut w = world();
+    let list = w.ctl.store.item(w.ids[0]).expect("item").list_id;
+    let two = w.ids[1];
+    w.ctl.main_open(Section::List(list));
+    w.ctl.main_select(1, SelectMode::Replace);
+    w.ctl.main_select(2, SelectMode::Toggle);
+    w.ctl.main_group_marked(1);
+    w.ctl.main_group_rename_ended();
+    w.ctl.duplicate(&[two]);
+    let copy = titles(&w, list).remove(2);
+    w.ctl.undo();
+    assert_eq!(titles(&w, list), ["One", "Two", "Three", "Greeting"]);
+    let now = w.clock.now();
+    w.ctl.store.trash(Trashable::Item(two), now).expect("trash");
+    w.ctl.purge_entries(&[Trashable::Item(two)]);
+    w.ctl.redo();
+    assert_eq!(
+        titles(&w, list),
+        ["One", "Three", copy.as_str(), "Greeting"]
+    );
+    let groups = w.ctl.store.groups_of(list).expect("groups");
+    assert_eq!(groups.len(), 1);
+    assert_eq!(groups[0].run.len(), 2, "Three and the copy");
+}
+
 /// The outer group of the one a drag empties is still there, but holds only a trashed row.
 #[test]
 fn undo_of_a_drag_out_of_a_group_whose_parent_holds_only_trash_brings_both_back() {
@@ -869,4 +1001,75 @@ fn undo_of_a_drag_out_of_a_group_whose_parent_holds_only_trash_brings_both_back(
     assert_eq!(nested(&w), [], "the drag empties both");
     w.ctl.undo();
     assert_eq!(nested(&w), [(0, vec![two]), (1, vec![two])]);
+}
+
+// ---- Delete list, keeping its items ---------------------------------------------------------------
+
+/// Every row of the open list with its title, depth and fold, header rows included, and what each
+/// group is coloured.
+type Shape = (
+    Vec<(String, bool, usize, bool)>,
+    Vec<Option<snipdeck_core::ListAccent>>,
+);
+
+fn list_shape(w: &mut World, list: snipdeck_core::ListId) -> Shape {
+    w.ctl.library_changed();
+    w.ctl.main_open(Section::List(list));
+    let rows = w.ctl.main_screen().rows;
+    let groups = w.ctl.store.groups_of(list).expect("groups");
+    (
+        rows.iter()
+            .map(|r| {
+                let folded = r.header.as_ref().is_some_and(|h| h.collapsed);
+                (r.title.clone(), r.header.is_some(), r.depth, folded)
+            })
+            .collect(),
+        groups.iter().map(|g| g.group.colour).collect(),
+    )
+}
+
+/// One, Outer[Inner[Two], Three], Greeting, Folded[Five, Six]: in an order made by hand.
+fn list_with_groups(w: &mut World) -> snipdeck_core::ListId {
+    let list = w.ctl.store.item(w.ids[0]).expect("item").list_id;
+    let five = add(&mut w.ctl.store, list, ItemKind::Text, "Five", "fifth");
+    let six = add(&mut w.ctl.store, list, ItemKind::Text, "Six", "sixth");
+    let mut group = |name: &str, parent, collapsed, members: &[ItemId]| {
+        let mut g = snipdeck_core::Group::new(list, snipdeck_core::Name::new(name).expect("name"));
+        g.parent = parent;
+        g.collapsed = collapsed;
+        g.colour = Some(snipdeck_core::ListAccent::Blue);
+        w.ctl.store.create_group(&g, members).expect("group");
+        g.id
+    };
+    let outer = group("Outer", None, false, &[w.ids[1], w.ids[2]]);
+    group("Inner", Some(outer), false, &[w.ids[1]]);
+    group("Folded", None, true, &[five, six]);
+    list
+}
+
+#[test]
+fn undo_of_delete_list_keeping_its_items_brings_its_groups_back() {
+    use crate::controller::main_ctl::boards::ListContents;
+    for contents in 0..2 {
+        let mut w = world();
+        let list = list_with_groups(&mut w);
+        let before = list_shape(&mut w, list);
+        let contents = if contents == 0 {
+            ListContents::Keep
+        } else {
+            ListContents::MoveTo(w.links_list)
+        };
+        w.ctl.main_delete_list(list, contents);
+        assert!(w.ctl.store.list(list).is_err(), "deleted");
+        for turn in 0..2 {
+            w.ctl.undo();
+            assert_eq!(
+                list_shape(&mut w, list),
+                before,
+                "{contents:?}, turn {turn}"
+            );
+            w.ctl.redo();
+            assert!(w.ctl.store.list(list).is_err(), "deleted again");
+        }
+    }
 }

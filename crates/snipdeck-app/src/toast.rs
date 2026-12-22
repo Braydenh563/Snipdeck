@@ -192,6 +192,9 @@ pub enum ToastMessage {
     /// "Nothing was added. Folders, and files or pictures that are empty, too large or
     /// unreadable, are skipped."
     FilesNotAdded,
+    /// "Snipdeck is running as administrator, so it did not open that. Close Snipdeck, then start
+    /// it normally." (a file or an Explorer save from a later launch)
+    RefusedElevated,
     /// "That is too many files to add at once"
     TooManyFiles,
     /// "Drop to add to {list}" (files dragged over a window).
@@ -217,6 +220,14 @@ pub enum ToastMessage {
     MasterReSealFailed,
     /// Some sensitive items cannot be opened, so the key was not changed (with Settings closed).
     MasterItemsUnreadable {
+        /// All of them.
+        items: Vec<snipdeck_store::UnreadableItem>,
+    },
+    /// The library is open and its key in use, and these sensitive items are still plain text:
+    /// their content cannot be read, so it cannot be encrypted.
+    ItemsNotEncrypted {
+        /// What else happened: unlocked, a password set. `None`: nothing worth a word.
+        done: Option<Box<ToastMessage>>,
         /// All of them.
         items: Vec<snipdeck_store::UnreadableItem>,
     },
@@ -779,7 +790,7 @@ pub fn item_name(title: &str, preview: &str) -> String {
 
 /// A template's first line without its raw `{placeholders}`: each becomes `…`, and `{{`/`}}`
 /// are the literal braces they stand for (blind test 3 Low).
-fn hide_placeholders(line: &str) -> String {
+pub(crate) fn hide_placeholders(line: &str) -> String {
     let mut out = String::new();
     let mut chars = line.chars().peekable();
     while let Some(c) = chars.next() {

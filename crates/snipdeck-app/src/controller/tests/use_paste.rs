@@ -1703,6 +1703,24 @@ fn the_hint_names_the_item_at_the_caret() {
 }
 
 #[test]
+fn the_hint_names_an_untitled_template_without_its_placeholder_syntax() {
+    let (mut w, _) = suggest_world(";two");
+    let mut item = w.ctl.store.item(w.ids[1]).expect("item");
+    item.kind = ItemKind::Template;
+    item.title.clear();
+    item.preview = "Hi {field:Name}".to_owned();
+    w.ctl.store.update_item(&item, None).expect("update");
+    let typed = suggestion(&w, ";two", 2, false);
+    assert_eq!(
+        w.ctl.suggest_typed(&typed),
+        HintOutcome::Show {
+            title: "Hi …".into(),
+            caret: CARET
+        }
+    );
+}
+
+#[test]
 fn no_caret_no_hint() {
     let (mut w, _) = suggest_world(";two");
     w.targets.set_caret(None);

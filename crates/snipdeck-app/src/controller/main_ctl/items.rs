@@ -560,7 +560,7 @@ where
             }
             // A moved group stays a group, with the groups nested in it: made again in the new
             // list with the same names, folds and colours. The outermost holds every item, each
-            // nested one its own.
+            // nested one its whole run: the groups inside it are made in it next.
             let mut made: Vec<(snipdeck_core::GroupId, snipdeck_core::GroupId)> = Vec::new();
             for old in &carried {
                 let mut group = snipdeck_core::Group::new(list, old.group.name.clone());
@@ -571,7 +571,7 @@ where
                     .parent
                     .and_then(|p| made.iter().find(|(o, _)| *o == p).map(|(_, n)| *n));
                 let members = if group.parent.is_some() {
-                    old.items.clone()
+                    old.run.clone()
                 } else {
                     items.clone()
                 };
