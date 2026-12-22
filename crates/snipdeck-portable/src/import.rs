@@ -516,6 +516,7 @@ fn build_plan<R: Read + Seek>(
         boards: Vec::new(),
         reuse_existing: false,
         left_out: Vec::new(),
+        mend: Vec::new(),
     };
 
     let keep_boards = options.layout == BoardLayout::KeepBoards;

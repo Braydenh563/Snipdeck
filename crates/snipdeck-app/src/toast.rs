@@ -562,6 +562,8 @@ pub enum ToastMessage {
         in_trash: usize,
         /// How many of them are items the library had and could not read.
         brought_back: usize,
+        /// Items of the library whose damaged files were written again (not among `items`).
+        mended: usize,
         /// Sensitive items left out because no key opened them, and why; said last.
         left_out: Option<LeftOut>,
     },

@@ -2625,6 +2625,24 @@ fn the_restore_preview_says_how_many_unreadable_items_come_back() {
     });
 }
 
+/// A restore that only repairs damaged files says so, and can be confirmed.
+#[test]
+fn the_restore_preview_says_how_many_damaged_files_it_repairs() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.set_import_open(true);
+        r.ui.set_import_restore(true);
+        r.ui.set_import_mended(2);
+        slint::platform::update_timers_and_animations();
+        let line = "The files of 2 items in this library are damaged or missing and will be \
+                    repaired from the backup.";
+        let row = element(&r.ui, line, AccessibleRole::Text);
+        assert!(row.size().height > 0.0, "drawn");
+        let confirm = element(&r.ui, "Restore", AccessibleRole::Button);
+        assert_eq!(confirm.accessible_enabled(), Some(true));
+    });
+}
+
 #[test]
 fn each_import_choice_asks_for_its_own_dialog() {
     use snipdeck_app::controller::ImportKind;

@@ -10,13 +10,18 @@
 use std::io::Cursor;
 use std::path::{Path, PathBuf};
 
-use snipdeck_core::{Board, FileEntry, Format, Formats, Item, ItemKind, List, Placement};
+use snipdeck_core::{
+    Board, FileEntry, Format, Formats, Item, ItemId, ItemKind, List, Placement, Trigger,
+};
 use snipdeck_portable::{
-    BoardLayout, Error, ExportOptions, ImportOptions, ImportReport, KeySource, MergeStrategy,
-    SensitivePolicy, decode_archive, import_archive,
+    BoardLayout, Error, ExportOptions, ImportOptions, ImportReport, KeySource, MergeStrategy, Note,
+    SensitivePolicy, Warning, decode_archive, import_archive,
 };
 use snipdeck_store::crypto::{KdfParams, KeyRing, MemoryKeyProvider};
-use snipdeck_store::{BlobStore, BoardRepo, ItemRepo, ListRepo, Store, UnreadableWhy};
+use snipdeck_store::{
+    BlobStore, BoardRepo, ItemRepo, ListRepo, Store, TrashRepo, Trashable, TriggerRepo,
+    UnreadableWhy,
+};
 
 mod common;
 use common::{at, export_bytes, name};
@@ -47,7 +52,7 @@ fn big(seed: char) -> String {
 }
 
 impl Library {
-    fn add(&mut self, title: &str, text: &str, sensitive: bool) -> snipdeck_core::ItemId {
+    fn add(&mut self, title: &str, text: &str, sensitive: bool) -> ItemId {
         let mut item = Item::new(self.list, title.to_owned(), ItemKind::Text, at(1));
         item.sensitive = sensitive;
         let content = if sensitive {
@@ -71,6 +76,13 @@ impl Library {
                 None,
             )
             .unwrap();
+    }
+
+    fn mark_sensitive(&mut self, id: ItemId) {
+        let mut item = self.store.item(id).unwrap();
+        item.sensitive = true;
+        item.preview.clear();
+        self.store.update_item(&item, None).unwrap();
     }
 
     fn backup(&self) -> Vec<u8> {
@@ -141,29 +153,241 @@ fn make_unreadable(path: &Path) {
     std::os::unix::fs::symlink(path, path).unwrap();
 }
 
+/// A plain item's rows still say what was in its file, so the backup's copy of those bytes is
+/// the file again. An encrypted file cannot be made again, so its item comes back as a new one.
 #[test]
-fn an_item_whose_file_is_gone_is_brought_back_and_counted() {
+fn an_item_whose_file_is_gone_is_mended_or_brought_back() {
     for sensitive in [false, true] {
         let mut lib = library();
         if sensitive {
             lib.encrypt_at_rest();
         }
-        lib.add("Big", &big('a'), sensitive);
+        let old = lib.add("Big", &big('a'), sensitive);
         lib.add("Small", "still here", false);
         let bytes = lib.backup();
         let files = blob_files(lib.dir.path());
         assert_eq!(files.len(), 1);
         std::fs::remove_file(&files[0]).unwrap();
 
-        let preview = lib.preview(&bytes).unwrap();
-        assert_eq!(preview.items_added, 1, "sensitive {sensitive}");
-        assert_eq!(preview.brought_back, 1, "sensitive {sensitive}");
-        let report = lib.restore(&bytes).unwrap();
-        assert_eq!(report.items_added, 1, "sensitive {sensitive}");
-        assert_eq!(report.brought_back, 1, "sensitive {sensitive}");
-        assert_eq!(lib.count(), 3);
-        assert_eq!(lib.restore(&bytes).unwrap().items_added, 0, "only once");
+        let (added, mended) = if sensitive { (1, 0) } else { (0, 1) };
+        for report in [lib.preview(&bytes).unwrap(), lib.restore(&bytes).unwrap()] {
+            assert_eq!(
+                (report.items_added, report.brought_back, report.mended),
+                (added, added, mended),
+                "sensitive {sensitive}"
+            );
+        }
+        assert_eq!(lib.count(), 2 + added);
+        if !sensitive {
+            assert_eq!(text_of(&lib.store, old), big('a'));
+        }
+        let again = lib.restore(&bytes).unwrap();
+        assert_eq!((again.items_added, again.mended), (0, 0), "only once");
     }
+}
+
+/// Items of the same bytes share one file: it is written again, and none is added.
+#[test]
+fn items_sharing_a_damaged_file_are_mended_and_not_doubled() {
+    let mut lib = library();
+    let ids = ["One", "Two", "Three"].map(|title| lib.add(title, &big('a'), false));
+    // And one item that attaches the same bytes under a file name.
+    let item = Item::new(lib.list, "Attached".to_owned(), ItemKind::File, at(1));
+    let content = lib.store.put(big('a').into_bytes()).unwrap();
+    let entry = FileEntry::new("a.txt", content).unwrap();
+    let formats = Formats::new(vec![Format::Files(vec![entry])]).unwrap();
+    lib.store
+        .insert_item(&item, &formats, Placement::Last)
+        .unwrap();
+    let bytes = lib.backup();
+    let file = blob_files(lib.dir.path()).remove(0);
+    std::fs::write(&file, b"short").unwrap();
+
+    for report in [lib.preview(&bytes).unwrap(), lib.restore(&bytes).unwrap()] {
+        assert_eq!(
+            (report.items_added, report.brought_back, report.mended),
+            (0, 0, 4)
+        );
+    }
+    assert_eq!(lib.count(), 4);
+    for id in ids {
+        assert_eq!(text_of(&lib.store, id), big('a'));
+    }
+}
+
+/// A write that fails part of the way through (a full disk) adds nothing.
+#[test]
+fn a_restore_that_cannot_write_a_file_adds_nothing() {
+    let mut from = library();
+    from.add("First", &big('a'), false);
+    from.add("Second", &big('b'), false);
+    let bytes = from.backup();
+    let second = blob_files(from.dir.path())
+        .into_iter()
+        .find(|f| std::fs::read(f).unwrap()[0] == b'b')
+        .unwrap();
+    let shard = second.parent().unwrap().file_name().unwrap();
+
+    let mut lib = library();
+    // A file where the second attachment's folder belongs.
+    let blobs = lib.dir.path().join("blobs");
+    std::fs::create_dir_all(&blobs).unwrap();
+    std::fs::write(blobs.join(shard), b"in the way").unwrap();
+    assert!(lib.restore(&bytes).is_err());
+    assert_eq!(lib.count(), 0);
+}
+
+/// Only a restore has to know whether the library's files are whole; an import does not stop on
+/// one it cannot read.
+#[cfg(unix)]
+#[test]
+fn an_import_is_not_stopped_by_a_library_file_that_cannot_be_read() {
+    let mut other = library();
+    other.add("New", "from elsewhere", false);
+    let bytes = other.backup();
+    for sensitive in [false, true] {
+        let mut lib = library();
+        if sensitive {
+            lib.encrypt_at_rest();
+        }
+        lib.add("Big", &big('a'), sensitive);
+        make_unreadable(&blob_files(lib.dir.path())[0]);
+        let report = import_archive(
+            &mut lib.store,
+            Cursor::new(&bytes),
+            "x",
+            at(2),
+            &ImportOptions {
+                merge: MergeStrategy::SkipDuplicates,
+                ..ImportOptions::default()
+            },
+        )
+        .expect("the import");
+        assert_eq!(report.items_added, 1, "sensitive {sensitive}");
+    }
+}
+
+/// The backup was taken before the item was marked Sensitive: what comes back from it is
+/// Sensitive too, with no trigger and no preview, however the old one was lost.
+#[test]
+fn a_copy_of_an_item_marked_sensitive_since_the_backup_is_sensitive() {
+    for lost in ["edited", "damaged", "trashed"] {
+        let mut lib = library();
+        lib.encrypt_at_rest();
+        let old = lib.add("Token", &big('a'), false);
+        let code = Trigger::new(";tk").unwrap();
+        lib.store.set_trigger(old, Some(&code)).unwrap();
+        let bytes = lib.backup();
+        lib.mark_sensitive(old);
+        match lost {
+            "edited" => {
+                let item = lib.store.item(old).unwrap();
+                let content = lib.store.put_sensitive(big('b').into_bytes()).unwrap();
+                let formats = Formats::new(vec![Format::Text(content)]).unwrap();
+                lib.store.update_item(&item, Some(&formats)).unwrap();
+            }
+            "damaged" => {
+                for file in blob_files(lib.dir.path()) {
+                    std::fs::write(file, b"short").unwrap();
+                }
+            }
+            _ => lib.store.trash(Trashable::Item(old), at(2)).unwrap(),
+        }
+
+        let preview = lib.preview(&bytes).unwrap();
+        assert_eq!(preview.items_added, 1, "{lost}");
+        assert!(
+            preview.triggers.is_empty(),
+            "{lost}: {:?}",
+            preview.triggers
+        );
+        assert!(
+            preview
+                .warnings
+                .iter()
+                .any(|w| matches!(w, Warning::Note(Note::TriggerOnSensitive { .. }))),
+            "{lost}: {:?}",
+            preview.warnings
+        );
+        assert_eq!(lib.restore(&bytes).unwrap().items_added, 1, "{lost}");
+        let new = lib
+            .store
+            .all_items()
+            .unwrap()
+            .into_iter()
+            .find(|i| i.id != old)
+            .unwrap();
+        assert!(new.sensitive, "{lost}");
+        assert!(new.preview.is_empty(), "{lost}: {}", new.preview);
+        assert_eq!(lib.store.trigger_of(new.id).unwrap(), None, "{lost}");
+        assert_eq!(text_of(&lib.store, new.id), big('a'), "{lost}");
+        // Nothing of it lies in the folder in plain text.
+        for file in blob_files(lib.dir.path()) {
+            assert!(
+                !std::fs::read(file).unwrap().starts_with(b"aaaa"),
+                "{lost}: stored plain"
+            );
+        }
+    }
+}
+
+/// A locked library cannot seal the copy, so it takes nothing rather than store it in plain.
+#[test]
+fn a_locked_library_never_takes_a_sensitive_item_back_in_plain() {
+    let mut lib = library();
+    lib.encrypt_at_rest();
+    let old = lib.add("Token", &big('a'), false);
+    let bytes = lib.backup();
+    lib.mark_sensitive(old);
+    lib.store.trash(Trashable::Item(old), at(2)).unwrap();
+    lib.store.lock_key_ring();
+
+    assert!(lib.restore(&bytes).is_err());
+    assert_eq!(lib.count(), 0);
+}
+
+/// A damaged item was brought back and the copy renamed since: a later restore of the same backup
+/// knows the copy by its content and does not add a third.
+#[test]
+fn a_copy_renamed_after_it_was_brought_back_is_not_added_again() {
+    let mut lib = library();
+    lib.encrypt_at_rest();
+    let old = lib.add("Token", &big('a'), true);
+    let bytes = lib.backup();
+    std::fs::write(&blob_files(lib.dir.path())[0], b"short").unwrap();
+    assert_eq!(lib.restore(&bytes).unwrap().items_added, 1);
+    let mut new = lib
+        .store
+        .all_items()
+        .unwrap()
+        .into_iter()
+        .find(|i| i.id != old)
+        .unwrap();
+    new.title = "Renamed".to_owned();
+    lib.store.update_item(&new, None).unwrap();
+
+    assert_eq!(lib.preview(&bytes).unwrap().items_added, 0);
+    assert_eq!(lib.restore(&bytes).unwrap().items_added, 0);
+    assert_eq!(lib.count(), 2);
+}
+
+/// Sensitive and still stored in plain text (no encryption set up): its file is checked like
+/// any other, also when a damaged row elsewhere makes every item be read by itself.
+#[test]
+fn a_lost_sensitive_item_in_plain_storage_is_brought_back() {
+    let mut lib = library();
+    let secret = lib.add("Token", &big('a'), false);
+    let other = lib.add("Other", "other", false);
+    let bytes = lib.backup();
+    lib.mark_sensitive(secret);
+    std::fs::remove_file(&blob_files(lib.dir.path())[0]).unwrap();
+    let hex = other.as_uuid().simple().to_string();
+    lib.sql(&format!(
+        "UPDATE item_formats SET kind = 'nonsense' WHERE item_id = x'{hex}'"
+    ));
+
+    let report = lib.restore(&bytes).unwrap();
+    assert_eq!((report.items_added, report.brought_back), (2, 2));
 }
 
 /// A file in use, without permission or behind a broken link may be back in a moment: taking its
@@ -233,9 +457,10 @@ fn a_damaged_plain_row_is_brought_back_instead_of_failing_the_restore() {
     }
 }
 
-/// A file that is cut short or holds other bytes will not mend by itself: its item is lost.
+/// A file that is cut short or holds other bytes will not mend by itself. A plain item's is
+/// written again from the backup; an encrypted one cannot be, so its item comes back, once.
 #[test]
-fn an_item_whose_file_is_damaged_is_brought_back_once() {
+fn an_item_whose_file_is_damaged_is_mended_or_brought_back_once() {
     type Damage = fn(&[u8]) -> Vec<u8>;
     let cut: Damage = |bytes| bytes[..bytes.len() / 2].to_vec();
     let other_bytes: Damage = |bytes| {
@@ -259,39 +484,39 @@ fn an_item_whose_file_is_damaged_is_brought_back_once() {
             let kept = lib.dir.path().join("kept");
             std::fs::hard_link(&file, &kept).unwrap();
 
+            let (added, mended) = if sensitive { (1, 0) } else { (0, 1) };
+            let counts = |r: &ImportReport| (r.items_added, r.brought_back, r.mended);
             let preview = lib.preview(&bytes).expect(&why);
-            assert_eq!((preview.items_added, preview.brought_back), (1, 1), "{why}");
+            assert_eq!(counts(&preview), (added, added, mended), "{why}");
             assert_eq!(std::fs::read(&file).unwrap(), damaged, "preview: {why}");
             let report = lib.restore(&bytes).expect(&why);
-            assert_eq!((report.items_added, report.brought_back), (1, 1), "{why}");
+            assert_eq!(counts(&report), (added, added, mended), "{why}");
             assert_eq!(
                 std::fs::read(&kept).unwrap(),
                 damaged,
                 "written into: {why}"
             );
-            // Encrypted again it is another file, and the old item's stays as it was. Stored
-            // plain it has the same name, so the good file takes its place and mends the old one.
             if sensitive {
                 assert_eq!(std::fs::read(&file).unwrap(), damaged, "{why}");
                 assert!(lib.store.formats(old).is_err(), "{why}");
+                let new = lib
+                    .store
+                    .all_items()
+                    .unwrap()
+                    .into_iter()
+                    .find(|i| i.id != old)
+                    .unwrap();
+                assert_eq!(text_of(&lib.store, new.id), big('a'), "{why}");
             } else {
                 assert_eq!(text_of(&lib.store, old), big('a'), "{why}");
             }
-            let new = lib
-                .store
-                .all_items()
-                .unwrap()
-                .into_iter()
-                .find(|i| i.id != old)
-                .unwrap();
-            assert_eq!(text_of(&lib.store, new.id), big('a'), "{why}");
             assert_eq!(lib.restore(&bytes).expect(&why).items_added, 0, "{why}");
-            assert_eq!(lib.count(), 2, "{why}");
+            assert_eq!(lib.count(), 1 + added, "{why}");
         }
     }
 }
 
-fn text_of(store: &Store, id: snipdeck_core::ItemId) -> String {
+fn text_of(store: &Store, id: ItemId) -> String {
     let formats = store.formats(id).unwrap();
     let Format::Text(content) = formats.primary() else {
         panic!("not text")

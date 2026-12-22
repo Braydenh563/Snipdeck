@@ -742,6 +742,39 @@ fn an_import_reads_on_a_worker_previews_the_same_as_it_adds_and_a_second_start_w
     assert!(!ctl.archive_busy());
 }
 
+/// A preview whose library changed while the file was read asks again, and again on a worker:
+/// reading what the library holds hashes its files, which would freeze the window.
+#[test]
+fn a_preview_of_a_library_edited_meanwhile_is_worked_out_again_on_a_worker() {
+    let dir = tempfile::tempdir().expect("dir");
+    let mut ctl = start(dir.path());
+    let src = tempfile::tempdir().expect("src");
+    let source = notes(src.path(), &["written after the export began", "beta text"]);
+
+    let preview = job(ctl.begin_import_preview(&source));
+    let done = preview.run();
+    add_item(&mut ctl, "typed meanwhile");
+    let ArchiveEnd::Again(again) = ctl.finish_archive(done) else {
+        panic!("read again on a worker");
+    };
+    assert!(ctl.archive_busy());
+    // Edited once more: the second answer is shown all the same, never a third read.
+    let done = again.run();
+    ctl.open_new_item(Origin::Panel);
+    let v = ctl.item_editor_view().expect("editor");
+    ctl.item_editor_save(&EditorInput {
+        title: "another".to_owned(),
+        content: "and one more".to_owned(),
+        ..v.fields.clone()
+    });
+    assert!(!ctl.item_editor_open());
+    let ArchiveEnd::ImportPreview(Ok(preview)) = ctl.finish_archive(done) else {
+        panic!("a preview");
+    };
+    assert_eq!((preview.items, preview.duplicates), (1, 1));
+    assert!(!ctl.archive_busy());
+}
+
 #[test]
 fn an_item_made_between_the_read_and_the_apply_is_still_skipped_as_a_duplicate() {
     let dir = tempfile::tempdir().expect("dir");

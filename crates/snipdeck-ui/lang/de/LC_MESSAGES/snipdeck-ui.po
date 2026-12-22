@@ -4886,6 +4886,11 @@ msgstr "Der Dateidialog konnte nicht geöffnet werden. Gib stattdessen den Pfad 
 msgid "The file is on another computer. Opening it may send that computer your Windows sign-in details, so open it only if you trust it."
 msgstr "Die Datei liegt auf einem anderen Computer. Beim Öffnen können deine Windows-Anmeldedaten an diesen Computer gesendet werden. Öffne sie nur, wenn du ihm vertraust."
 
+msgid "The file of {} item in this library is damaged or missing and will be repaired from the backup."
+msgid_plural "The files of {} items in this library are damaged or missing and will be repaired from the backup."
+msgstr[0] "Die Datei von {} Textbaustein in dieser Bibliothek ist beschädigt oder fehlt und wird aus der Sicherung repariert."
+msgstr[1] "Die Dateien von {} Textbausteinen in dieser Bibliothek sind beschädigt oder fehlen und werden aus der Sicherung repariert."
+
 msgid "The file with this item’s content is missing, so nothing was opened or saved. If your Snipdeck folder is synced or on another drive, bring its files back and try again."
 msgstr "Die Datei mit dem Inhalt dieses Textbausteins fehlt, daher wurde nichts geöffnet oder gespeichert. Wenn dein Snipdeck-Ordner synchronisiert wird oder auf einem anderen Laufwerk liegt, stelle die Dateien wieder bereit und versuche es erneut."
 
@@ -6511,6 +6516,11 @@ msgid "{} item unpinned"
 msgid_plural "{} items unpinned"
 msgstr[0] "{} Textbaustein nicht mehr angeheftet"
 msgstr[1] "{} Textbausteine nicht mehr angeheftet"
+
+msgid "{} item with a damaged or missing file was repaired."
+msgid_plural "{} items with damaged or missing files were repaired."
+msgstr[0] "{} Textbaustein mit beschädigter oder fehlender Datei wurde repariert."
+msgstr[1] "{} Textbausteine mit beschädigten oder fehlenden Dateien wurden repariert."
 
 msgid "{} item with an attachment that could not be read was left out when this file was made."
 msgid_plural "{} items with an attachment that could not be read were left out when this file was made."
