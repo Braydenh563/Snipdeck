@@ -1666,7 +1666,7 @@ fn preview_shows_the_unsaved_item_from_the_button_and_ctrl_p_and_loses_nothing()
             Some(true),
             "the toggle is spoken as checked while Preview is on"
         );
-        assert_eq!(ed.get_preview_title(), "Hi {field:Who}, on {date}");
+        assert_eq!(ed.get_preview_title(), "Hi …, on …");
         assert_eq!(ed.get_preview_excerpt(), "Hi {field:Who}, on {date}");
         assert!(
             ed.get_preview_expanded()

@@ -1718,8 +1718,8 @@ fn the_preview_shows_the_unsaved_fields_without_saving_or_needing_a_save() {
     let card = r.ctl.item_editor_preview(&input, WORDS).expect("a card");
     assert_eq!(card.kind, ItemKind::Template);
     assert_eq!(
-        card.title, "Dear {field:Who}, today is {date}",
-        "first line"
+        card.title, "Dear …, today is …",
+        "the first line, without the placeholder syntax"
     );
     assert_eq!(card.label, Some(ItemLabel::Teal));
     // The clock is the controller's fixed one (2026-10-17 10:30Z): any time zone puts the day
