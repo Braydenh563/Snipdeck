@@ -2040,6 +2040,39 @@ fn a_later_use_does_not_postpone_the_temp_file_delete() {
     assert_eq!(w.ctl.services.clipboard.pasted_files_forgotten, 1);
 }
 
+#[test]
+fn a_second_copy_of_a_sensitive_files_item_keeps_its_files_until_its_own_clear() {
+    let mut w = world();
+    make_sensitive_files(&mut w);
+    w.ctl.activate_row(0, UseMode::Copy);
+    w.clock.set(at("2026-10-17T10:30:29Z"));
+    w.ctl.activate_row(0, UseMode::Copy);
+    w.clock.set(at("2026-10-17T10:30:30Z"));
+    w.ctl.clear_clipboard_if_due();
+    let clipboard = &w.ctl.services.clipboard;
+    assert_eq!(clipboard.pasted_files_made, 2);
+    assert_eq!(
+        clipboard.pasted_files_gone, 1,
+        "the files of the second copy are still on the clipboard"
+    );
+    assert_eq!(w.ctl.clipboard_clear_wait(), Some(Duration::from_secs(29)));
+    w.clock.set(at("2026-10-17T10:30:59Z"));
+    w.ctl.clear_clipboard_if_due();
+    assert_eq!(w.ctl.services.clipboard.pasted_files_gone, 2);
+    assert_eq!(w.ctl.clipboard_clear_wait(), None);
+}
+
+#[test]
+fn the_lock_deletes_the_files_of_every_sensitive_copy_at_once() {
+    let mut w = world();
+    make_sensitive_files(&mut w);
+    w.ctl.activate_row(0, UseMode::Copy);
+    w.clock.set(at("2026-10-17T10:30:20Z"));
+    w.ctl.activate_row(0, UseMode::Copy);
+    w.ctl.forget_secret_files();
+    assert_eq!(w.ctl.services.clipboard.pasted_files_gone, 2);
+}
+
 /// A world where a sensitive item was copied at 10:30:00 (cleared at 10:30:30); `image` leaves
 /// an item with no text on the clipboard, which only the sequence number can find again.
 fn world_with_a_secret_copied(image: bool) -> World {

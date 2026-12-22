@@ -2,6 +2,7 @@
 
 use std::{cell::Cell, collections::BTreeMap, time::Duration};
 
+use jiff::Timestamp;
 use snipdeck_core::{
     ItemId, UseMode, UseOutcome,
     template::{FormatProblem, Template, transform::Transform},
@@ -55,6 +56,14 @@ pub(super) struct QueuedUse {
     transform: Option<Transform>,
     /// The Target when the user asked for it: the use goes there or nowhere.
     target: Option<Target>,
+}
+
+/// The decrypted files of one use of a sensitive Files item.
+pub(super) struct SecretFiles {
+    /// The number of their folder ([`crate::host::ClipboardText::pasted_files_made`]).
+    made: u64,
+    /// When they are deleted (the clipboard clear's timer).
+    due: Timestamp,
 }
 
 /// A paste whose key is out and that waits for its target (see [`Controller::paste_tick`]).
@@ -1735,21 +1744,21 @@ where
     /// clipboard leaves nothing to clear; one whose snapshot or restore failed
     /// ([`UseOutcome::PastedNotRestored`]) leaves the item there, so it is cleared like a copy.
     pub(super) fn schedule_clipboard_clear(&mut self, item: ItemId, outcome: UseOutcome) {
-        if self
-            .store
-            .item(item)
-            .is_ok_and(|i| i.sensitive && i.kind == snipdeck_core::ItemKind::File)
-        {
-            self.secret_files_pasted = true;
-        }
         let life = Duration::from_secs(u64::from(self.settings.clipboard_clear_secs));
         // The plaintext copies go on the same timer as the clipboard, with or without a master
         // password; the clipboard's own clear below may not apply (a paste that restored it).
-        if self.secret_files_pasted {
-            // Keep the earliest: a later use must not postpone the delete.
-            if self.secret_files_due.is_none() {
-                self.secret_files_due = self.clock.now().checked_add(life).ok();
-            }
+        // Each use has its own time: a later one neither postpones the delete of the files before
+        // it nor loses its own, which may be on the clipboard, to their time.
+        let made = self.services.clipboard.pasted_files_made();
+        if self.secret_files.last().is_none_or(|last| last.made < made)
+            && self
+                .store
+                .item(item)
+                .is_ok_and(|i| i.sensitive && i.kind == snipdeck_core::ItemKind::File)
+        {
+            let now = self.clock.now();
+            let due = now.checked_add(life).unwrap_or(now);
+            self.secret_files.push(SecretFiles { made, due });
         }
         if matches!(outcome, UseOutcome::Pasted)
             || !self.store.item(item).is_ok_and(|i| i.sensitive)
@@ -1854,18 +1863,19 @@ where
     #[must_use]
     pub fn clipboard_clear_wait(&self) -> Option<Duration> {
         let clears = self.clipboard_clears.iter().map(|p| p.due);
-        let due = clears.chain(self.secret_files_due).min()?;
+        let due = clears
+            .chain(self.secret_files.iter().map(|f| f.due))
+            .min()?;
         Some(Duration::try_from(due.duration_since(self.clock.now())).unwrap_or_default())
     }
 
     /// Clears the clipboard if the wait is over and it still holds the copied text.
     pub fn clear_clipboard_if_due(&mut self) {
         self.clear_clipboard(false);
-        if self
-            .secret_files_due
-            .is_some_and(|due| self.clock.now() >= due)
-        {
-            self.forget_secret_files();
+        let now = self.clock.now();
+        let due = self.secret_files.iter().filter(|f| now >= f.due);
+        if let Some(made) = due.map(|f| f.made).max() {
+            self.forget_secret_files_up_to(made);
         }
     }
 
@@ -1877,9 +1887,8 @@ where
         // is on it): it ends first, so the restore is not lost with the event loop.
         self.drain_paste();
         self.clear_clipboard(true);
-        self.secret_files_due = None;
         // One started by the lock may still be running (`secret_files_deleting`): wait for it too.
-        let pasted = std::mem::take(&mut self.secret_files_pasted);
+        let pasted = !std::mem::take(&mut self.secret_files).is_empty();
         if std::mem::take(&mut self.secret_files_deleting) || pasted {
             // The process ends right after: a background deletion would be cut short.
             self.services.clipboard.forget_pasted_files_waiting();
@@ -1891,11 +1900,16 @@ where
     /// the next start. Nothing to do when no such item was pasted. The deletion runs off the UI
     /// thread.
     pub(super) fn forget_secret_files(&mut self) {
-        self.secret_files_due = None;
-        if std::mem::take(&mut self.secret_files_pasted) {
-            self.secret_files_deleting = true;
-            self.services.clipboard.forget_pasted_files();
+        if let Some(made) = self.secret_files.last().map(|f| f.made) {
+            self.forget_secret_files_up_to(made);
         }
+    }
+
+    /// Deletes the folders of decrypted files up to number `made`.
+    fn forget_secret_files_up_to(&mut self, made: u64) {
+        self.secret_files.retain(|f| f.made > made);
+        self.secret_files_deleting = true;
+        self.services.clipboard.forget_pasted_files(made);
     }
 
     /// Whether a paste or a selection grab holds the user's clipboard aside right now.

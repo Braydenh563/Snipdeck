@@ -442,7 +442,9 @@ fn finish<S: ItemRepo, K: Keyboard>(
 /// later piece and key `watch.in_front`, a piece once more when its text is on the clipboard. When
 /// the window in front is no longer the one the use began in, nothing more is sent and the text not
 /// yet pasted is left on the clipboard (without the keys), so a Tab or an Enter never lands in
-/// another window. A piece whose keys could not be sent leaves the rest there the same way.
+/// another window. A piece whose keys could not be sent leaves the rest there the same way. With
+/// no text left (a key at the end) the clipboard stays as it is: the use counts as pasted when
+/// something was sent before that key, and ends in an error when nothing was.
 fn paste_in_pieces<C: Clipboard, K: Keyboard, T: Timing>(
     env: &mut Env<'_, C, K, T>,
     payload: &Payload,
@@ -487,6 +489,17 @@ fn paste_in_pieces<C: Clipboard, K: Keyboard, T: Timing>(
         }
         Ok(UseOutcome::CopiedInstead(why))
     };
+    // The same before a key, which may have no text after it. `sent`: what went out so far.
+    let stop_at_key = |env: &mut Env<'_, C, K, T>,
+                       from: usize,
+                       sent: Option<UseOutcome>,
+                       error: pipeline::Error| {
+        if from < text.len() {
+            copy_rest(env, from, PasteFailure::TargetUnavailable)
+        } else {
+            sent.ok_or(error)
+        }
+    };
     for (i, end) in keys.iter().map(|k| k.at).chain([text.len()]).enumerate() {
         let piece = &text[start..end];
         if !piece.is_empty() {
@@ -529,18 +542,18 @@ fn paste_in_pieces<C: Clipboard, K: Keyboard, T: Timing>(
         if let Some(stop) = keys.get(i) {
             // Before the look at the window in front, as in a paste: this may wait.
             let held = pipeline::held_after_release(env.keyboard, env.timing);
+            let sent = (!first).then_some(worst);
+            let gone = pipeline::Error::Superseded;
             if first {
                 // A template that starts with a key: its Backspaces and the key are the first
                 // send, and nothing is on the clipboard to put back.
                 match proceed() {
                     Go::Send => {}
-                    Go::CopyInstead => {
-                        return copy_rest(env, start, PasteFailure::TargetUnavailable);
-                    }
-                    Go::CallOff => return Err(pipeline::Error::Superseded),
+                    Go::CopyInstead => return stop_at_key(env, start, sent, gone),
+                    Go::CallOff => return Err(gone),
                 }
             } else if !(watch.in_front)() {
-                return copy_rest(env, start, PasteFailure::TargetUnavailable);
+                return stop_at_key(env, start, sent, gone);
             }
             first = false;
             let mut events = snipdeck_platform::keys::backspaces(erase);
@@ -549,7 +562,7 @@ fn paste_in_pieces<C: Clipboard, K: Keyboard, T: Timing>(
             if let Err(error) = env.keyboard.send(&unmodified(held, events))
                 && !error.keys_acted()
             {
-                return copy_rest(env, start, PasteFailure::TargetUnavailable);
+                return stop_at_key(env, start, sent, error);
             }
         }
     }
@@ -1569,6 +1582,47 @@ mod tests {
     }
 
     #[test]
+    fn a_last_key_that_cannot_go_out_leaves_the_clipboard_alone() {
+        // The window in front changed before the key, or Windows refused it.
+        for refused in [false, true] {
+            let mut w = World::new();
+            let id = w.add(ItemKind::Template, false, "On my way{key:enter}");
+            let request = World::request(id, UseMode::Paste, PASTE);
+            // One batch goes out: the paste.
+            w.keyboard.sends_left = refused.then_some(1);
+            let looks = if refused { usize::MAX } else { 0 };
+            let used = w.run_watched(&request, true, looks).expect("used");
+            assert_eq!(used.outcome, UseOutcome::Pasted, "all its text went in");
+            assert_eq!(edit_keys(&w).len(), 0);
+            assert_eq!(paste_keys(&w), 1);
+            assert_eq!(written_text(&w), ["On my way"], "no empty text after it");
+        }
+    }
+
+    #[test]
+    fn a_template_of_keys_alone_that_cannot_start_writes_nothing() {
+        let mut w = World::new();
+        let id = w.add(ItemKind::Template, false, "{key:enter}");
+        let request = World::request(id, UseMode::Paste, PASTE);
+        let mut env = Env {
+            clipboard: &mut w.clipboard,
+            keyboard: &mut w.keyboard,
+            timing: &mut w.timing,
+        };
+        let watch = Watch {
+            proceed: &|| Go::CopyInstead,
+            in_front: &|| false,
+        };
+        let begun = begin_use_watched(&mut w.store, &mut env, &request, watch);
+        assert!(matches!(
+            begun.err(),
+            Some(UseError::Platform(pipeline::Error::Superseded))
+        ));
+        assert_eq!(w.clipboard.written.len(), 0);
+        assert_eq!(w.keyboard.sent.len(), 0);
+    }
+
+    #[test]
     fn the_rest_of_a_sensitive_template_is_copied_as_private() {
         let mut w = World::new();
         let id = w.add(ItemKind::Template, true, "Ann{key:tab}Secret");
@@ -1724,20 +1778,21 @@ mod tests {
 
     #[test]
     fn a_first_key_that_went_down_counts_as_sent_although_its_release_did_not_go_out() {
-        for (accepted, outcome) in [
-            (1, UseOutcome::Pasted),
-            (
-                0,
-                UseOutcome::CopiedInstead(PasteFailure::TargetUnavailable),
-            ),
-        ] {
+        for accepted in [1, 0] {
             let mut w = World::new();
             let id = w.add(ItemKind::Template, false, "{key:tab}");
             w.keyboard.accept_only = Some(accepted);
-            let used = w
-                .run(&World::request(id, UseMode::Paste, PASTE))
-                .expect("used");
-            assert_eq!(used.outcome, outcome, "{accepted} accepted");
+            let used = w.run(&World::request(id, UseMode::Paste, PASTE));
+            if accepted == 1 {
+                assert_eq!(used.expect("used").outcome, UseOutcome::Pasted);
+            } else {
+                // Nothing went out and there is no text to copy: the use failed.
+                assert!(matches!(
+                    used,
+                    Err(UseError::Platform(pipeline::Error::PartialInput { .. }))
+                ));
+                assert_eq!(w.clipboard.written.len(), 0);
+            }
         }
     }
 

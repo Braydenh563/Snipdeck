@@ -416,10 +416,25 @@ pub fn scrub_dir(dir: &std::path::Path) {
     }
 }
 
-/// Removes every paste folder of ours under `root` except `keep` (best effort: a file still open
+/// The paste folders under `root` that a new paste must leave: the newest (the program it was
+/// pasted into may still read it), and those of the files in `dropped`, the `CF_HDROP` of the
+/// clipboard that is put back after the paste.
+pub fn paste_dirs_in_use(
+    root: &std::path::Path,
+    dropped: Option<&[u8]>,
+) -> Vec<std::path::PathBuf> {
+    let files = dropped.map(parse_drop_files).unwrap_or_default();
+    let named = files.iter().filter_map(|file| {
+        let dir = std::path::Path::new(file).parent()?;
+        (dir.parent() == Some(root)).then(|| dir.to_path_buf())
+    });
+    newest_paste_dir(root).into_iter().chain(named).collect()
+}
+
+/// Removes every paste folder of ours under `root` except those in `keep` (best effort: a file still open
 /// stays until a later call). The files are zeroed first ([`scrub_dir`]). Returns how many folders
 /// were removed. Other names are never touched.
-pub fn remove_paste_dirs(root: &std::path::Path, keep: Option<&std::path::Path>) -> usize {
+pub fn remove_paste_dirs(root: &std::path::Path, keep: &[std::path::PathBuf]) -> usize {
     let Ok(entries) = std::fs::read_dir(root) else {
         return 0;
     };
@@ -429,7 +444,7 @@ pub fn remove_paste_dirs(root: &std::path::Path, keep: Option<&std::path::Path>)
         let ours = entry.file_name().to_str().is_some_and(is_paste_dir_name);
         // `file_type` does not follow links: a link planted under our name is not entered.
         let is_dir = entry.file_type().is_ok_and(|kind| kind.is_dir());
-        if !(ours && is_dir && Some(path.as_path()) != keep) {
+        if !(ours && is_dir && !keep.contains(&path)) {
             continue;
         }
         scrub_dir(&path);
@@ -459,8 +474,8 @@ pub fn remove_left_paste_files(
     instance: &str,
     running: impl Fn(&str) -> bool,
 ) -> usize {
-    let mut removed = remove_paste_dirs(base, None);
-    removed += remove_paste_dirs(&instance_paste_root(base, instance), None);
+    let mut removed = remove_paste_dirs(base, &[]);
+    removed += remove_paste_dirs(&instance_paste_root(base, instance), &[]);
     let Ok(entries) = std::fs::read_dir(base) else {
         return removed;
     };
@@ -474,11 +489,78 @@ pub fn remove_left_paste_files(
         if !is_dir || name == instance || running(name) {
             continue;
         }
-        removed += remove_paste_dirs(&entry.path(), None);
+        removed += remove_paste_dirs(&entry.path(), &[]);
         // Only when it is empty now.
         let _ = std::fs::remove_dir(entry.path());
     }
     removed
+}
+
+/// The folders of sensitive pastes, numbered from 1 in the order they were made, so that each
+/// can go at its own time.
+#[derive(Debug, Default)]
+pub struct ListedPasteDirs {
+    made: u64,
+    dirs: Vec<(u64, ListedPasteDir)>,
+}
+
+impl ListedPasteDirs {
+    /// An empty list.
+    pub const fn new() -> Self {
+        Self {
+            made: 0,
+            dirs: Vec::new(),
+        }
+    }
+
+    /// The number of the latest folder listed, removed since or not (0 before the first).
+    pub const fn made(&self) -> u64 {
+        self.made
+    }
+
+    /// Lists `dir`, made under `root`.
+    pub fn add(&mut self, root: &std::path::Path, dir: &std::path::Path) {
+        self.made += 1;
+        self.dirs
+            .push((self.made, (root.to_path_buf(), dir.to_path_buf())));
+    }
+
+    /// Removes the folders up to number `up_to` and no others, zeroing their files first. A path
+    /// that is not a paste folder of ours directly under its root, or is a link, is skipped and
+    /// forgotten. A folder that could not be removed (a file is open) stays on the list for the
+    /// next attempt. Returns how many were removed.
+    pub fn remove(&mut self, up_to: u64) -> usize {
+        self.remove_with(up_to, |dir| {
+            scrub_dir(dir);
+            std::fs::remove_dir_all(dir).is_ok()
+        })
+    }
+
+    fn remove_with(
+        &mut self,
+        up_to: u64,
+        mut remove: impl FnMut(&std::path::Path) -> bool,
+    ) -> usize {
+        let mut removed = 0;
+        self.dirs.retain(|(number, (root, dir))| {
+            if *number > up_to {
+                return true;
+            }
+            let ours = dir.parent() == Some(root.as_path())
+                && dir
+                    .file_name()
+                    .and_then(|name| name.to_str())
+                    .is_some_and(is_paste_dir_name);
+            let is_dir = std::fs::symlink_metadata(dir).is_ok_and(|meta| meta.is_dir());
+            if !(ours && is_dir) {
+                return false;
+            }
+            let gone = remove(dir);
+            removed += usize::from(gone);
+            !gone
+        });
+        removed
+    }
 }
 
 /// A sensitive paste folder and the root it was made under (`paste_root` in the Windows
@@ -487,43 +569,6 @@ pub fn remove_left_paste_files(
 /// Keeping the root with the folder means the cleanup cannot look in the wrong place when the
 /// root depends on how the app runs.
 pub type ListedPasteDir = (std::path::PathBuf, std::path::PathBuf);
-
-/// Removes the paste folders in `dirs` and no others (the ones that held a sensitive item's
-/// files), zeroing their files first. A path that is not a paste folder of ours directly under
-/// its root, or is a link, is skipped and forgotten. A folder that could not be removed (a file
-/// is open) stays on the list for the next attempt. Returns how many were removed.
-pub fn remove_listed_paste_dirs(dirs: &mut Vec<ListedPasteDir>) -> usize {
-    remove_listed_paste_dirs_with(dirs, |dir| {
-        scrub_dir(dir);
-        std::fs::remove_dir_all(dir).is_ok()
-    })
-}
-
-fn remove_listed_paste_dirs_with(
-    dirs: &mut Vec<ListedPasteDir>,
-    mut remove: impl FnMut(&std::path::Path) -> bool,
-) -> usize {
-    let mut removed = 0;
-    let mut kept = Vec::new();
-    for (root, dir) in dirs.drain(..) {
-        let ours = dir.parent() == Some(root.as_path())
-            && dir
-                .file_name()
-                .and_then(|name| name.to_str())
-                .is_some_and(is_paste_dir_name);
-        let is_dir = std::fs::symlink_metadata(&dir).is_ok_and(|meta| meta.is_dir());
-        if !(ours && is_dir) {
-            continue;
-        }
-        if remove(&dir) {
-            removed += 1;
-        } else {
-            kept.push((root, dir));
-        }
-    }
-    *dirs = kept;
-    removed
-}
 
 /// The most memory one `CF_DIB` conversion may take for each of its two buffers (the decoded
 /// pixels and the DIB). Bigger images are offered as PNG only, so a huge screenshot, or a small
@@ -1128,17 +1173,20 @@ mod tests {
         let file = root.path().join("paste-file");
         std::fs::write(&file, b"not a folder").unwrap();
 
-        assert_eq!(remove_paste_dirs(root.path(), Some(&keep)), 2);
+        assert_eq!(
+            remove_paste_dirs(root.path(), std::slice::from_ref(&keep)),
+            2
+        );
         assert!(!old.exists() && !legacy.exists());
         assert!(keep.is_dir() && other.is_dir() && file.is_file());
 
         assert_eq!(
-            remove_paste_dirs(root.path(), None),
+            remove_paste_dirs(root.path(), &[]),
             1,
             "the next-start cleanup"
         );
         assert!(!keep.exists() && other.is_dir());
-        assert_eq!(remove_paste_dirs(&root.path().join("missing"), None), 0);
+        assert_eq!(remove_paste_dirs(&root.path().join("missing"), &[]), 0);
     }
 
     #[test]
@@ -1151,13 +1199,12 @@ mod tests {
         let other = root.path().join("keep-me");
         std::fs::create_dir(&other).unwrap();
         let r = root.path().to_path_buf();
-        let mut list = vec![
-            (r.clone(), secret.clone()),
-            (r.clone(), other.clone()),
-            (r.clone(), r.join("missing")),
-        ];
-        assert_eq!(remove_listed_paste_dirs(&mut list), 1);
-        assert_eq!(list.len(), 0, "{list:?}");
+        let mut list = ListedPasteDirs::new();
+        for dir in [&secret, &other, &r.join("missing")] {
+            list.add(&r, dir);
+        }
+        assert_eq!(list.remove(u64::MAX), 1);
+        assert_eq!(list.dirs.len(), 0, "{list:?}");
         assert!(!secret.exists());
         assert!(plain.is_dir() && other.is_dir(), "not on the list");
     }
@@ -1171,15 +1218,64 @@ mod tests {
         std::fs::create_dir(&root).unwrap();
         let secret = claim_paste_dir(&root, || Ok([3; 16])).unwrap();
         std::fs::write(secret.join("secret.txt"), b"x").unwrap();
-        let mut list = vec![(root.clone(), secret.clone())];
+        let mut list = ListedPasteDirs::new();
+        list.add(&root, &secret);
         assert_eq!(
-            remove_listed_paste_dirs_with(&mut list, |_| false),
+            list.remove_with(u64::MAX, |_| false),
             0,
             "a folder that is in use"
         );
-        assert_eq!(list.len(), 1, "stays listed for the next attempt");
-        assert_eq!(remove_listed_paste_dirs(&mut list), 1);
-        assert!(!secret.exists() && list.is_empty());
+        assert_eq!(list.dirs.len(), 1, "stays listed for the next attempt");
+        assert_eq!(list.remove(u64::MAX), 1);
+        assert!(!secret.exists() && list.dirs.is_empty());
+    }
+
+    #[test]
+    fn listed_cleanup_leaves_the_folders_made_later() {
+        let root = tempfile::tempdir().unwrap();
+        let first = claim_paste_dir(root.path(), || Ok([1; 16])).unwrap();
+        let second = claim_paste_dir(root.path(), || Ok([2; 16])).unwrap();
+        let mut list = ListedPasteDirs::new();
+        list.add(root.path(), &first);
+        let due = list.made();
+        list.add(root.path(), &second);
+        assert_eq!(list.remove(due), 1);
+        assert!(!first.exists() && second.is_dir());
+        assert_eq!(list.made(), 2, "a number is never given again");
+        assert_eq!(list.remove(list.made()), 1);
+        assert!(!second.exists());
+    }
+
+    /// The clipboard put back after a paste still names the files of an earlier copy.
+    #[test]
+    fn a_paste_leaves_the_folder_of_the_files_on_the_clipboard_it_puts_back() {
+        let root = tempfile::tempdir().unwrap();
+        let age = |dir: &std::path::Path, seconds: u64| {
+            let time = std::time::UNIX_EPOCH + std::time::Duration::from_secs(seconds);
+            std::fs::File::open(dir)
+                .unwrap()
+                .set_modified(time)
+                .unwrap();
+        };
+        let copied = claim_paste_dir(root.path(), || Ok([1; 16])).unwrap();
+        let older = claim_paste_dir(root.path(), || Ok([2; 16])).unwrap();
+        let newest = claim_paste_dir(root.path(), || Ok([3; 16])).unwrap();
+        age(&copied, 1_000);
+        age(&older, 2_000);
+        age(&newest, 3_000);
+        let paths: Vec<Vec<u16>> = [
+            copied.join("a.txt"),
+            copied.join("b.txt"),
+            // Not in a paste folder: the user's own file, copied along.
+            root.path().join("mine.txt"),
+        ]
+        .iter()
+        .map(|path| wide(path.to_str().unwrap()))
+        .collect();
+        let dropped = drop_files(&paths).unwrap();
+        let keep = paste_dirs_in_use(root.path(), Some(&dropped));
+        assert_eq!(remove_paste_dirs(root.path(), &keep), 1);
+        assert!(copied.is_dir() && newest.is_dir() && !older.exists());
     }
 
     #[test]
@@ -1193,7 +1289,7 @@ mod tests {
         let alias = root.path().join("alias");
         std::fs::hard_link(&file, &alias).unwrap();
 
-        assert_eq!(remove_paste_dirs(root.path(), None), 1);
+        assert_eq!(remove_paste_dirs(root.path(), &[]), 1);
         assert!(!dir.exists());
         assert_eq!(std::fs::read(&alias).unwrap(), vec![0_u8; 16]);
     }
@@ -1292,8 +1388,8 @@ mod tests {
         set(&other, 20);
         assert_eq!(newest_paste_dir(root.path()), Some(new.clone()));
         // The paste sequence: keep the newest, drop the rest, then claim a fresh one.
-        let keep = newest_paste_dir(root.path());
-        assert_eq!(remove_paste_dirs(root.path(), keep.as_deref()), 1);
+        let keep = paste_dirs_in_use(root.path(), None);
+        assert_eq!(remove_paste_dirs(root.path(), &keep), 1);
         assert!(new.is_dir() && !old.exists() && other.is_dir());
     }
 

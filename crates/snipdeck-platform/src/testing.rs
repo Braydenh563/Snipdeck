@@ -108,6 +108,10 @@ pub struct FakeClipboard {
     pub never_confirm: bool,
     /// How many times the app asked to delete the files that pastes left in the temp folder.
     pub pasted_files_forgotten: u32,
+    /// How many private payloads were written: each stands for one folder of decrypted files.
+    pub pasted_files_made: u64,
+    /// The folders up to this one are deleted.
+    pub pasted_files_gone: u64,
     /// How many of those asks waited for the deletion to finish (the quit's) instead of leaving
     /// it to a background thread.
     pub pasted_files_forgotten_waited: u32,
@@ -219,6 +223,7 @@ impl Clipboard for FakeClipboard {
         if self.fail_write || !self.may_write() {
             return Err(Error::Clipboard("busy".into()));
         }
+        self.pasted_files_made += u64::from(payload.is_private());
         self.written.push(payload.clone());
         self.note_written();
         self.sequence += 1;
@@ -230,6 +235,7 @@ impl Clipboard for FakeClipboard {
         if self.fail_write || !self.may_write() {
             return Err(Error::Clipboard("busy".into()));
         }
+        self.pasted_files_made += u64::from(payload.is_private());
         self.written.push(payload.clone());
         self.note_written();
         self.sequence += 1;
@@ -296,6 +302,8 @@ pub struct FakeKeyboard {
     pub fail: bool,
     /// Make `send` take only this many events, then fail like Windows does with a part.
     pub accept_only: Option<usize>,
+    /// How many more batches go out before `send` fails (`None`: no limit).
+    pub sends_left: Option<u32>,
 }
 
 impl Keyboard for FakeKeyboard {
@@ -309,6 +317,12 @@ impl Keyboard for FakeKeyboard {
     fn send(&mut self, events: &[KeyEvent]) -> Result<(), Error> {
         if self.fail {
             return Err(Error::Input("blocked".into()));
+        }
+        if let Some(left) = &mut self.sends_left {
+            if *left == 0 {
+                return Err(Error::Input("blocked".into()));
+            }
+            *left -= 1;
         }
         if let Some(sent) = self.accept_only {
             return Err(Error::PartialInput {
