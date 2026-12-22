@@ -29,8 +29,8 @@ use uuid::Uuid;
 
 use crate::batch::Ctx;
 use crate::codec::{
-    id_bytes, id_from, nanos, not_found, raw_placement, require_item, require_list, require_new,
-    stored_name,
+    exists, id_bytes, id_from, nanos, not_found, raw_placement, require_item, require_list,
+    require_new, stored_name,
 };
 use crate::rank::{self, ITEMS};
 use crate::{Error, Result};
@@ -263,8 +263,8 @@ pub(crate) fn inherited(conn: &Connection, at: Placement<Uuid>) -> Result<Option
 
 /// After a restore: an item whose group's live run it would split leaves that group (and
 /// the ones above that run it splits); one lying inside another group's run joins that group
-/// rather than cut it in two.
-pub(crate) fn heal_restored(conn: &Connection, item: Raw) -> Result<()> {
+/// rather than cut it in two. Whether its group changed.
+pub(crate) fn heal_restored(conn: &Connection, item: Raw) -> Result<bool> {
     let Some((list, mut group)) = conn
         .query_row(
             "SELECT list_id, group_id FROM items WHERE id = ?1",
@@ -273,7 +273,7 @@ pub(crate) fn heal_restored(conn: &Connection, item: Raw) -> Result<()> {
         )
         .optional()?
     else {
-        return Ok(());
+        return Ok(false);
     };
     let layout = Layout::load(conn, list)?;
     let before = group;
@@ -315,7 +315,75 @@ pub(crate) fn heal_restored(conn: &Connection, item: Raw) -> Result<()> {
             params![item, group],
         )?;
     }
-    prune(conn)
+    prune(conn)?;
+    Ok(group != before)
+}
+
+/// [`GroupRepo::settle`](crate::GroupRepo::settle).
+pub(crate) fn settle(cx: &mut Ctx<'_>, items: &[ItemId]) -> Result<()> {
+    let conn = cx.conn;
+    let mut lists: HashSet<Raw> = HashSet::new();
+    let mut live: Vec<Raw> = Vec::new();
+    for item in items {
+        let list: Option<Raw> = conn
+            .query_row(
+                "SELECT list_id FROM items WHERE id = ?1 AND deleted_at IS NULL",
+                [id_bytes(*item)],
+                |r| r.get(0),
+            )
+            .optional()?;
+        if let Some(list) = list {
+            lists.insert(list);
+            live.push(id_bytes(*item));
+        }
+    }
+    let mut split = false;
+    for list in lists {
+        let layout = Layout::load(conn, list)?;
+        split |= layout.parent.keys().any(|g| !layout.contiguous(*g));
+    }
+    // Again until nothing changes: where one of them belongs can depend on the next one.
+    let mut passes = 0;
+    while split {
+        split = false;
+        for item in &live {
+            split |= heal_restored(conn, *item)?;
+        }
+        passes += 1;
+        if split && passes > live.len() {
+            return Err(Error::Invalid(
+                "the rows would split a group's run".to_owned(),
+            ));
+        }
+    }
+    Ok(())
+}
+
+/// [`GroupRepo::group_path`](crate::GroupRepo::group_path).
+pub(crate) fn group_path(conn: &Connection, id: GroupId) -> Result<Vec<Group>> {
+    let list = group_list(conn, id)?;
+    let layout = Layout::load(conn, list)?;
+    let mut stmt =
+        conn.prepare_cached("SELECT name, collapsed, colour FROM item_groups WHERE id = ?1")?;
+    let mut path = Vec::new();
+    for raw in layout.chain(id_bytes(id)).into_iter().rev() {
+        let (name, collapsed, colour) = stmt.query_row([raw], |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, bool>(1)?,
+                r.get::<_, Option<String>>(2)?,
+            ))
+        })?;
+        path.push(Group {
+            id: id_from(&raw)?,
+            list_id: id_from(&list)?,
+            name: stored_name(&name)?,
+            collapsed,
+            colour: colour.as_deref().map(str::parse).transpose()?,
+            parent: path.last().map(|up: &Group| up.id),
+        });
+    }
+    Ok(path)
 }
 
 /// The group's list, or `NotFound`.
@@ -1070,8 +1138,10 @@ pub(crate) fn join_group(
 
 pub(crate) fn set_item_group(cx: &mut Ctx<'_>, item: ItemId, group: Option<GroupId>) -> Result<()> {
     let conn = cx.conn;
-    require_item(conn, item)?;
     let item_bytes = id_bytes(item);
+    if !exists(conn, "items", item_bytes)? {
+        return Err(not_found(item));
+    }
     if let Some(group) = group {
         let list = group_list(conn, group)?;
         let in_list: bool = conn.query_row(

@@ -119,6 +119,15 @@ pub trait GroupRepo {
     /// gone are made again. For undo.
     fn rejoin_made(&mut self, item: ItemId, groups: &[Group]) -> Result<()>;
 
+    /// After undo put `items` back one by one: one that would split a group's run leaves that
+    /// group, and one that lies between two rows of a group joins it, as on a restore. Changes
+    /// nothing in a list whose groups are all whole. Fails if no such arrangement is found.
+    fn settle(&mut self, items: &[ItemId]) -> Result<()>;
+
+    /// The group with the ones it is nested in, the outermost first and the group itself last,
+    /// also when all its rows are in the Trash.
+    fn group_path(&self, id: GroupId) -> Result<Vec<Group>>;
+
     /// What dissolving the group changes that [`GroupRepo::groups_of`] does not show.
     fn hidden_parts(&self, id: GroupId) -> Result<HiddenParts>;
 
@@ -139,8 +148,8 @@ pub trait GroupRepo {
     /// member (`First` is what undoing the move of a group's first item needs).
     fn join_group(&mut self, item: ItemId, group: GroupId, end: GroupEnd) -> Result<()>;
 
-    /// Sets the item's group to exactly `group` (`None` leaves its group) and leaves its position
-    /// alone. The group must be one of the item's list. For undo, which must restore a
+    /// Sets the group of the item, live or trashed, to exactly `group` (`None` leaves its group)
+    /// and leaves its position alone. The group must be one of the item's list. For undo, which must restore a
     /// membership that a move would otherwise re-derive from the neighbour above.
     fn set_item_group(&mut self, item: ItemId, group: Option<GroupId>) -> Result<()>;
 }

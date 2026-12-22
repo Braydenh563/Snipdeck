@@ -369,6 +369,40 @@ fn set_item_group_sets_the_exact_membership_without_moving_the_item() {
     assert_healthy(&s);
 }
 
+#[test]
+fn a_trashed_items_group_can_be_set_and_its_path_read() {
+    let mut s = store();
+    let (l, ids) = five(&mut s);
+    let a = Group::new(l, name("A"));
+    s.create_group(&a, &ids[0..1]).unwrap();
+    s.trash(Trashable::Item(ids[0]), at(1)).unwrap();
+    s.trash(Trashable::Item(ids[4]), at(1)).unwrap();
+    let path: Vec<_> = s.group_path(a.id).unwrap().iter().map(|g| g.id).collect();
+    assert_eq!(path, [a.id], "it holds only a row in the Trash");
+    s.set_item_group(ids[4], Some(a.id)).unwrap();
+    s.set_item_group(ids[0], None).unwrap();
+    assert_eq!(s.seat(ids[0]).unwrap().group, None);
+    s.restore(Trashable::Item(ids[4])).unwrap();
+    assert_eq!(runs(&s, l)[0].1, [ids[4]]);
+    assert_healthy(&s);
+}
+
+/// A row set into a group from past its end leaves it again, in place.
+#[test]
+fn settle_leaves_no_group_split_and_changes_nothing_when_none_is() {
+    let mut s = store();
+    let (l, ids) = five(&mut s);
+    let a = Group::new(l, name("A"));
+    s.create_group(&a, &ids[0..2]).unwrap(); // A B
+    s.settle(&ids).unwrap();
+    assert_eq!(runs(&s, l)[0].1, [ids[0], ids[1]]);
+    s.set_item_group(ids[4], Some(a.id)).unwrap();
+    s.settle(&[ids[3], ids[4]]).unwrap();
+    assert_eq!(runs(&s, l)[0].1, [ids[0], ids[1]], "E left the group");
+    assert_eq!(titles(&s, l), ["A", "B", "C", "D", "E"]);
+    assert_healthy(&s);
+}
+
 /// Rows that are together already keep their place when they become a group, also past a trashed
 /// row between them: that one goes back to where it was.
 #[test]

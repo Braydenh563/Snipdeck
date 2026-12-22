@@ -508,7 +508,7 @@ fn the_window_close_button_asks_when_something_changed_and_closes_when_not() {
 fn the_window_close_button_shows_the_editor_that_waited_since_the_lock() {
     on_ui_thread(|| {
         let r = rig();
-        let id = r.id("Sign-off");
+        let id = r.id("Out of office");
         {
             let mut ctl = r.ctl.borrow_mut();
             ctl.set_kdf_params(

@@ -583,6 +583,14 @@ macro_rules! repo_impls {
                 self.writer(|cx| groups::rejoin_made(cx, item, groups))
             }
 
+            fn settle(&mut self, items: &[ItemId]) -> Result<()> {
+                self.writer(|cx| groups::settle(cx, items))
+            }
+
+            fn group_path(&self, id: GroupId) -> Result<Vec<Group>> {
+                groups::group_path(self.reader().conn, id)
+            }
+
             fn hidden_parts(&self, id: GroupId) -> Result<HiddenParts> {
                 groups::hidden_parts(self.reader().conn, id)
             }

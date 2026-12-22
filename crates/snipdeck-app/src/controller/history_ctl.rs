@@ -88,7 +88,7 @@ pub(super) fn move_recorded<R: ItemRepo + GroupRepo>(
 ) -> snipdeck_store::Result<()> {
     let from = repo.seat(id)?;
     let was = match from.group {
-        Some(group) => membership(repo, from.list, group, changes)?,
+        Some(group) => Some(membership(repo, group, changes)?),
         None => None,
     };
     repo.move_item(id, list, at)?;
@@ -119,14 +119,13 @@ pub(super) fn run_recorded<R: GroupRepo>(
     Ok((from, repo.run_place(id)?))
 }
 
-/// Group `id` of `list` with the groups it is nested in: from an earlier change of the same step
+/// Group `id` with the groups it is nested in: from an earlier change of the same step
 /// (which read it before the moves emptied it), else from the library.
-fn membership<R: GroupRepo>(
+pub(super) fn membership<R: GroupRepo>(
     repo: &R,
-    list: ListId,
     id: snipdeck_core::GroupId,
     changes: &[Change],
-) -> snipdeck_store::Result<Option<Membership>> {
+) -> snipdeck_store::Result<Membership> {
     let read = changes.iter().rev().find_map(|c| match c {
         Change::Regroup {
             group: Some(member),
@@ -135,8 +134,13 @@ fn membership<R: GroupRepo>(
         _ => None,
     });
     match read {
-        Some(member) => Ok(Some(member)),
-        None => Ok(Membership::of(&repo.groups_of(list)?, id)),
+        Some(member) => Ok(member),
+        None => {
+            let mut up = repo.group_path(id)?;
+            let group = up.pop().ok_or(snipdeck_store::Error::GroupParent)?;
+            up.reverse();
+            Ok(Membership { group, up })
+        }
     }
 }
 
@@ -365,6 +369,31 @@ fn or_first(
         Err(snipdeck_store::Error::NotFound { .. }) => again(),
         other => other,
     }
+}
+
+/// Applies a step's changes inside one transaction. The items it moved one by one may not split a
+/// group: the history may have dropped the step that moved the group they were in (a sensitive
+/// edit does), or a later one stays (an older toast's Undo).
+fn apply_all(
+    b: &mut Batch<'_>,
+    changes: &[Change],
+    now: Timestamp,
+    plain: &mut bool,
+) -> snipdeck_store::Result<()> {
+    for change in changes {
+        apply(b, change, now, plain)?;
+    }
+    let moved: Vec<ItemId> = changes
+        .iter()
+        .filter_map(|c| match c {
+            Change::Place { id: item, .. }
+            | Change::Regroup { item, .. }
+            | Change::Join { item, .. }
+            | Change::Leave { item, .. } => Some(*item),
+            _ => None,
+        })
+        .collect();
+    b.settle(&moved)
 }
 
 /// Applies one change inside a transaction. `plain` is set when the formats a change had to put
@@ -702,12 +731,9 @@ where
             return;
         };
         let now = self.clock.now();
-        let done = self.store.atomically(|b| {
-            for change in &step.changes {
-                apply(b, change, now, &mut false)?;
-            }
-            Ok(())
-        });
+        let done = self
+            .store
+            .atomically(|b| apply_all(b, &step.changes, now, &mut false));
         self.library_changed();
         let action = step.action;
         match done {
@@ -819,12 +845,9 @@ where
             0
         };
         let mut plain = false;
-        let done = self.store.atomically(|b| {
-            for change in &changes {
-                apply(b, change, now, &mut plain)?;
-            }
-            Ok(())
-        });
+        let done = self
+            .store
+            .atomically(|b| apply_all(b, &changes, now, &mut plain));
         match done {
             Ok(()) => {
                 let message = if to_trash {

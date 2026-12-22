@@ -507,3 +507,87 @@ fn undo_of_ungroup_after_every_member_was_erased_claims_nothing() {
         "{said:?}"
     );
 }
+
+// ---- Found by the random tests with 1000 seeds ---------------------------------------------------
+
+/// A sensitive edit drops the group's move, and the older step then puts a member back where the
+/// group was: it may not go into the group from there.
+#[test]
+fn undo_of_a_member_that_left_a_group_that_moved_since_splits_nothing() {
+    let (mut w, list) = two_groups();
+    let greeting = w.ids[3];
+    use_paste::make_sensitive(&mut w, greeting);
+    // Rows: One [H] Two Three Greeting Five [K] Six Seven Eight.
+    w.ctl.main_drop_row(2, 9);
+    // Rows: One [H] Three Greeting Five [K] Six Seven Eight Two.
+    w.ctl.main_drop_row(1, 4);
+    let moved = [
+        "One", "Five", "Three", "Greeting", "Six", "Seven", "Eight", "Two",
+    ];
+    assert_eq!(titles(&w, list), moved);
+    undo_lock::edit_text(&mut w, greeting, "another secret");
+    w.ctl.undo();
+    w.ctl.undo();
+    assert_eq!(sound(&w), Ok(()));
+    assert_eq!(
+        titles(&w, list)[..4],
+        ["One", "Two", "Five", "Three"],
+        "Two is back in its place"
+    );
+    assert_eq!(runs(&w, list), [2, 2], "and in no group there");
+    undo_all(&mut w);
+}
+
+/// A restore takes a member out of a group that moved; Undo of the restore puts that back too, or
+/// the older steps bring the member back outside its group.
+#[test]
+fn undo_of_a_restore_remembers_the_group_the_row_was_in() {
+    let (mut w, list) = open();
+    group(&mut w, &[0, 1, 2]);
+    // Rows: [Group] One Two Three Greeting Five.
+    w.ctl.main_action(MainAction::Delete, 3);
+    w.ctl.main_drop_row(0, 4);
+    assert_eq!(titles(&w, list), ["Greeting", "Five", "One", "Two"]);
+    w.ctl.main_open(Section::Trash);
+    w.ctl.main_action(MainAction::Restore, 0);
+    w.ctl.main_open(Section::List(list));
+    assert_eq!(runs(&w, list), [2], "Three came back outside the group");
+    for _ in 0..3 {
+        w.ctl.undo();
+    }
+    assert_eq!(titles(&w, list), ALL);
+    assert_eq!(runs(&w, list), [3]);
+    for _ in 0..3 {
+        w.ctl.redo();
+    }
+    assert_eq!(runs(&w, list), [2]);
+    for _ in 0..3 {
+        w.ctl.undo();
+    }
+    assert_eq!(
+        (titles(&w, list), runs(&w, list)),
+        (ALL.map(String::from).to_vec(), vec![3])
+    );
+}
+
+/// The same when the group held nothing else and the row came back inside another one: its own group
+/// is gone then.
+#[test]
+fn undo_of_a_restore_makes_a_group_again_that_held_only_the_row() {
+    let (mut w, list) = open();
+    group(&mut w, &[1]);
+    let run = w.ctl.store.groups_of(list).expect("groups").remove(0);
+    // Rows: One [Group] Two Three Greeting Five.
+    w.ctl.main_action(MainAction::Delete, 2);
+    group(&mut w, &[0, 1]);
+    w.ctl.main_open(Section::Trash);
+    w.ctl.main_action(MainAction::Restore, 0);
+    w.ctl.main_open(Section::List(list));
+    assert_eq!(runs(&w, list), [3], "Two came back between One and Three");
+    for _ in 0..3 {
+        w.ctl.undo();
+    }
+    assert_eq!(titles(&w, list), ALL);
+    let back = w.ctl.store.groups_of(list).expect("groups").remove(0);
+    assert_eq!((back.group, back.run), (run.group, run.run));
+}
