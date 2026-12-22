@@ -9,7 +9,7 @@ use snipdeck_core::{
     template::{TOGGLE_ON, parse_number, parse_pick_date, prompt_key},
 };
 
-use crate::fill::{Field, FieldKind, FillModel};
+use crate::fill::{Field, FieldKind, FillModel, write_day};
 
 /// How many forms are remembered.
 const MAX_FORMS: usize = 10;
@@ -30,8 +30,32 @@ struct Answer {
 /// the order number of another never meet in one offer.
 #[derive(Default)]
 pub struct LastAnswers {
-    /// Each form's template and answers.
-    forms: VecDeque<(ItemId, Vec<Answer>)>,
+    forms: VecDeque<Form>,
+}
+
+/// One remembered form.
+struct Form {
+    /// Its template, and those its answers came from through an earlier "Use last answers".
+    sources: Vec<ItemId>,
+    answers: Vec<Answer>,
+}
+
+/// What an earlier form would put in another.
+#[derive(Clone, Default)]
+pub(crate) struct Offer {
+    /// The value for each field, in field order; empty when there is nothing to offer.
+    pub(crate) values: Vec<Option<String>>,
+    /// The templates it comes from.
+    pub(crate) sources: Vec<ItemId>,
+}
+
+/// No `Debug` of the values: what was typed must not reach a log.
+impl std::fmt::Debug for Offer {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Offer")
+            .field("sources", &self.sources)
+            .finish_non_exhaustive()
+    }
 }
 
 impl LastAnswers {
@@ -50,7 +74,10 @@ impl LastAnswers {
         if answers.is_empty() {
             return;
         }
-        self.forms.push_front((form.item(), answers));
+        self.forms.push_front(Form {
+            sources: form.sources(),
+            answers,
+        });
         self.forms.truncate(MAX_FORMS);
     }
 
@@ -59,36 +86,39 @@ impl LastAnswers {
         self.forms.clear();
     }
 
-    /// Keeps only the forms whose template passes `keep` (one marked sensitive since is dropped).
-    pub fn retain(&mut self, mut keep: impl FnMut(ItemId) -> bool) {
-        self.forms.retain(|(item, _)| keep(*item));
+    /// Keeps only the forms whose templates all pass `keep` (one marked sensitive since is dropped).
+    pub fn retain(&mut self, keep: impl Fn(ItemId) -> bool) {
+        self.forms.retain(|f| f.sources.iter().all(|s| keep(*s)));
     }
 
     /// What the latest form that can add something to `form` would put in each of its fields. A field that
     /// would still be switched off (inside an unticked section) counts for nothing.
     #[must_use]
-    pub fn offer(&self, form: &FillModel) -> Vec<Option<String>> {
+    pub(crate) fn offer(&self, form: &FillModel) -> Offer {
         self.forms
             .iter()
-            .map(|(_, answers)| {
-                let mut offer: Vec<Option<String>> = form
+            .map(|earlier| {
+                let mut values: Vec<Option<String>> = form
                     .fields()
                     .iter()
                     .map(|field| {
                         let name = prompt_key(&field.label);
-                        let answer = answers.iter().find(|a| a.name == name)?;
+                        let answer = earlier.answers.iter().find(|a| a.name == name)?;
                         value_for(field, answer, form).filter(|v| *v != field.value)
                     })
                     .collect();
-                let filled = form.filled_with(&offer);
-                for (value, field) in offer.iter_mut().zip(filled.fields()) {
+                let filled = form.filled_with(&values);
+                for (value, field) in values.iter_mut().zip(filled.fields()) {
                     if !field.enabled {
                         *value = None;
                     }
                 }
-                offer
+                Offer {
+                    values,
+                    sources: earlier.sources.clone(),
+                }
             })
-            .find(|offer| offer.iter().any(Option::is_some))
+            .find(|offer| offer.values.iter().any(Option::is_some))
             .unwrap_or_default()
     }
 }
@@ -118,12 +148,7 @@ fn value_for(field: &Field, answer: &Answer, form: &FillModel) -> Option<String>
         FieldKind::Date => {
             let order = form.locale().date;
             let day = parse_pick_date(value.trim(), order)?;
-            let written = order.write(day.year(), day.month(), day.day());
-            // A two-digit year can read back as another century.
-            Some(match parse_pick_date(&written, order) {
-                Some(read) if read == day => written,
-                _ => day.to_string(),
-            })
+            Some(write_day(order, day))
         }
         FieldKind::Choice => field.options.contains(value).then(|| value.clone()),
         FieldKind::Number => parse_number(value).map(|_| value.clone()),
@@ -323,6 +348,16 @@ mod tests {
             assert_eq!(form.date_parts(0), Some((1985, 3, 4)), "{tag}");
             assert_eq!(values(&form)[1], "", "{tag}");
         }
+        let mut form = FillModel::new(
+            ItemId::generate(),
+            UseMode::Paste,
+            "Reply".into(),
+            Template::parse("{pickdate:Day}").expect("template"),
+            Locale::for_tag("en").with_regional(Some("dd/MM/yy"), None),
+        )
+        .with_last(&last);
+        form.use_last();
+        assert_eq!(form.date_parts(0), Some((1985, 3, 4)), "a two-digit year");
     }
 
     #[test]

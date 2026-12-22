@@ -125,6 +125,25 @@ fn marking_the_template_sensitive_drops_what_its_form_was_given() {
     assert!(offered(&w).is_empty());
 }
 
+/// The answers went on into another template's form, and into the offer of one that is open.
+#[test]
+fn answers_of_a_template_marked_sensitive_are_dropped_wherever_they_went() {
+    let (mut w, sent, late) = two_templates();
+    w.ctl.use_item(sent, UseMode::Copy);
+    w.ctl.submit_fill(&answers(&["Ana", "5120"]));
+    w.ctl.use_item(late, UseMode::Copy);
+    w.ctl.fill_use_last();
+    w.ctl.submit_fill(&answers(&["Ana", "5120", "3"]));
+    w.ctl.use_item(late, UseMode::Copy);
+    assert_eq!(offered(&w), ["name: Ana", "Order: 5120", "Days: 3"]);
+    make_sensitive(&mut w, sent);
+    assert_eq!(w.ctl.fill_use_last(), None);
+    assert_eq!(w.ctl.fill().expect("open").fields()[0].value, "");
+    assert!(offered(&w).is_empty(), "the open form");
+    w.ctl.use_item(late, UseMode::Copy);
+    assert!(offered(&w).is_empty(), "the next one");
+}
+
 #[test]
 fn the_keyboard_never_goes_to_a_box_that_is_off() {
     let (mut w, sent, _) = two_templates();

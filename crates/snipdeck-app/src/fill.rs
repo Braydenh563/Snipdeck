@@ -7,12 +7,12 @@ use std::collections::BTreeMap;
 use snipdeck_core::{
     ItemId, Timestamp, UseMode,
     template::{
-        Locale, MomentFormats, Prompt, PromptKind, RenderContext, TOGGLE_ON, Template, TimeZone,
-        parse_number, parse_pick_date, transform::Transform,
+        DateStyle, Locale, MomentFormats, Prompt, PromptKind, RenderContext, TOGGLE_ON, Template,
+        TimeZone, parse_number, parse_pick_date, transform::Transform,
     },
 };
 
-use crate::last_answers::{LastAnswers, words_of};
+use crate::last_answers::{LastAnswers, Offer, words_of};
 
 /// How a field is answered.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -77,8 +77,10 @@ pub struct FillModel {
     selection: Option<String>,
     /// The value each field opened with.
     opened: Vec<String>,
-    /// What "Use last answers" puts in each field (empty: nothing to offer), and how it reads.
-    last: Vec<Option<String>>,
+    /// What "Use last answers" puts in each field, and how it reads.
+    last: Offer,
+    /// "Use last answers" was pressed.
+    used_last: bool,
     last_words: Vec<String>,
     /// The library locked while the form was open: its answers are not remembered.
     was_locked: bool,
@@ -98,7 +100,8 @@ impl FillModel {
         let fields: Vec<Field> = template.prompts().into_iter().map(field_of).collect();
         let mut model = Self {
             opened: fields.iter().map(|f| f.value.clone()).collect(),
-            last: Vec::new(),
+            last: Offer::default(),
+            used_last: false,
             last_words: Vec::new(),
             was_locked: false,
             item,
@@ -135,16 +138,16 @@ impl FillModel {
     #[must_use]
     pub fn with_last(mut self, last: &LastAnswers) -> Self {
         self.last = last.offer(&self);
-        let filled = self.filled_with(&self.last);
+        let filled = self.filled_with(&self.last.values);
         self.last_words = filled
             .fields
             .iter()
-            .zip(&self.last)
+            .zip(&self.last.values)
             .filter(|(field, offered)| field.enabled && offered.is_some())
             .filter_map(|(field, _)| words_of(field))
             .collect();
         if self.last_words.is_empty() {
-            self.last.clear();
+            self.last = Offer::default();
         }
         self
     }
@@ -153,7 +156,7 @@ impl FillModel {
     #[must_use]
     pub(crate) fn filled_with(&self, offer: &[Option<String>]) -> Self {
         let mut filled = self.clone();
-        filled.last = offer.to_vec();
+        filled.last.values = offer.to_vec();
         filled.use_last();
         filled
     }
@@ -173,6 +176,7 @@ impl FillModel {
 
     /// Puts the offered answers in the fields the user has not touched.
     pub fn use_last(&mut self) {
+        self.used_last |= self.can_use_last();
         for index in 0..self.fields.len() {
             if let Some(value) = self.last_for(index).map(str::to_owned) {
                 self.set_value(index, &value);
@@ -183,13 +187,34 @@ impl FillModel {
     /// The library locked: takes the offer away, and this form's own answers are not remembered.
     pub fn forget_last(&mut self) {
         self.was_locked = true;
-        self.last.clear();
+        self.drop_offer();
+    }
+
+    /// Takes the offer away.
+    pub fn drop_offer(&mut self) {
+        self.last = Offer::default();
         self.last_words.clear();
+    }
+
+    /// The templates the offer comes from.
+    #[must_use]
+    pub fn offered_from(&self) -> &[ItemId] {
+        &self.last.sources
+    }
+
+    /// The templates this form's answers belong to: its own, and those of the offer once that was used.
+    #[must_use]
+    pub fn sources(&self) -> Vec<ItemId> {
+        let offered = self.last.sources.iter().filter(|_| self.used_last);
+        std::iter::once(&self.item)
+            .chain(offered)
+            .copied()
+            .collect()
     }
 
     /// The offered answer for field `index`, while the field is as it opened.
     fn last_for(&self, index: usize) -> Option<&str> {
-        let offered = self.last.get(index)?.as_deref()?;
+        let offered = self.last.values.get(index)?.as_deref()?;
         (self.fields.get(index)?.value == *self.opened.get(index)?).then_some(offered)
     }
 
@@ -325,10 +350,7 @@ impl FillModel {
             i8::try_from(day).ok()?,
         )
         .ok()?;
-        let text = self
-            .locale
-            .date
-            .write(date.year(), date.month(), date.day());
+        let text = write_day(self.locale.date, date);
         self.set_value(index, &text);
         Some(text)
     }
@@ -413,6 +435,17 @@ pub fn preview_uuid() -> String {
     uuid::Builder::from_random_bytes(PREVIEW_UUID_BYTES)
         .into_uuid()
         .to_string()
+}
+
+/// `day` as a date field takes it: in the user's own order, or as `YYYY-MM-DD` when that would read back as another day
+/// (a two-digit year in another century).
+pub(crate) fn write_day(style: DateStyle, day: jiff::civil::Date) -> String {
+    let written = style.write(day.year(), day.month(), day.day());
+    if parse_pick_date(&written, style) == Some(day) {
+        written
+    } else {
+        day.to_string()
+    }
 }
 
 fn field_of(prompt: Prompt) -> Field {
@@ -763,6 +796,17 @@ mod tests {
         let m = form("Re: {selection|upper}").with_selection(Some("topic".into()));
         assert_eq!(preview(&m), "Re: TOPIC");
         assert_eq!(m.selection(), Some("topic"));
+    }
+
+    /// With a two-digit year ("dd/MM/yy" in Windows' regional settings), 1985 was written as 85 and read back as 2085.
+    #[test]
+    fn a_picked_day_keeps_its_century() {
+        let mut m = form("{pickdate:Born|%F}");
+        m.locale = m.locale.with_regional(Some("dd/MM/yy"), None);
+        assert_eq!(m.pick_date(0, 2026, 10, 7).as_deref(), Some("07/10/26"));
+        assert_eq!(m.pick_date(0, 1985, 3, 4).as_deref(), Some("1985-03-04"));
+        assert_eq!(m.date_parts(0), Some((1985, 3, 4)));
+        assert_eq!(preview(&m), "1985-03-04");
     }
 
     #[test]

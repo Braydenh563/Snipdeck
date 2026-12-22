@@ -375,8 +375,7 @@ where
         // A form this one takes the place of.
         self.remember_fill();
         // A template marked sensitive since its form was filled, or erased, leaves nothing to offer.
-        self.last_answers
-            .retain(|id| self.store.item(id).is_ok_and(|i| !i.sensitive));
+        self.last_answers.retain(|id| may_offer(&self.store, id));
         self.fill_erase = None;
         self.fill_seq += 1;
         self.fill = Some(
@@ -439,6 +438,12 @@ where
     /// stops the form, else the last one that is on.
     pub fn fill_use_last(&mut self) -> Option<usize> {
         let fill = self.fill.as_mut()?;
+        // Marked sensitive while the form was open.
+        let store = &self.store;
+        if !fill.offered_from().iter().all(|id| may_offer(store, *id)) {
+            fill.drop_offer();
+            return None;
+        }
         fill.use_last();
         let next = fill
             .first_missing()
@@ -451,7 +456,7 @@ where
     /// Remembers the open form's answers for the next form, never those of a sensitive template.
     pub(super) fn remember_fill(&mut self) {
         if let Some(fill) = &self.fill
-            && self.store.item(fill.item()).is_ok_and(|i| !i.sensitive)
+            && fill.sources().iter().all(|id| may_offer(&self.store, *id))
         {
             self.last_answers.remember(fill);
         }
@@ -1760,4 +1765,9 @@ fn still_in_front(target: &dyn crate::host::TargetSource, aimed: Option<&(String
             .current()
             .is_some_and(|t| t.app == *app && t.window == *window)
     })
+}
+
+/// Whether answers given to template `id` may be offered again: it is still there and not sensitive.
+fn may_offer(store: &impl snipdeck_store::ItemRepo, id: ItemId) -> bool {
+    store.item(id).is_ok_and(|i| !i.sensitive)
 }
