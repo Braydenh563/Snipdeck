@@ -165,3 +165,13 @@ An export of the second library is 45.6 MiB: it holds the items, not the index.
 There is no budget for the folder's size. Two ways to shrink it are known and not taken: index
 only the first part of a long text, or FTS5 `detail=none` (about half the index, at the cost of
 phrase checks). Both change what search finds, so they belong with the search work (A3-3, A3-4).
+
+## The search rebuild of an old library
+
+A library older than database format 11 has its search index rebuilt the first time it is opened, behind the
+"Updating your library…" window. 10,000 texts of 2,000 characters: **1.7 s** (2026-12-22, a Linux cloud
+container, unoptimised build with `CARGO_PROFILE_DEV_OPT_LEVEL=3`; not measured on Windows).
+
+```sh
+CARGO_PROFILE_DEV_OPT_LEVEL=3 cargo test -p snipdeck-store --lib time_the_search_rebuild -- --ignored --nocapture
+```

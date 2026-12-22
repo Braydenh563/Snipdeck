@@ -274,6 +274,7 @@ snipdeck.exe --data-dir $env:SNIPDECK_OLD_LIBRARY
 ```
 
 - Expect: a small window **Updating your library…**, then it closes and Snipdeck starts. It may only flash on a fast PC.
+- Expect: a notice that Snipdeck found a problem in the library. The test library has a search index with no items behind it.
 - Note: whether it showed, stayed responsive (no "Not responding") and left no extra taskbar entry. Delete `%TEMP%\snipdeck-old` afterwards.
 
 ### Step 26 · Start with Windows (never run)
