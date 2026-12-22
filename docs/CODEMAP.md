@@ -10055,60 +10055,70 @@ work_area_of | crates/snipdeck-platform/src/windows/window_style.rs:376
 
 ### crates/snipdeck-portable/src/archive.rs
 
-MANIFEST | crates/snipdeck-portable/src/archive.rs:25
-ITEMS | crates/snipdeck-portable/src/archive.rs:26
-ASSET_DIR | crates/snipdeck-portable/src/archive.rs:27
-MAX_NAME_LEN | crates/snipdeck-portable/src/archive.rs:30
-CHUNK | crates/snipdeck-portable/src/archive.rs:32
-S_IFMT | crates/snipdeck-portable/src/archive.rs:35
-S_IFREG | crates/snipdeck-portable/src/archive.rs:36
-S_IFDIR | crates/snipdeck-portable/src/archive.rs:37
-zip_error | crates/snipdeck-portable/src/archive.rs:39
-io_error | crates/snipdeck-portable/src/archive.rs:48
-check_name | crates/snipdeck-portable/src/archive.rs:58
-declared_entry_count | crates/snipdeck-portable/src/archive.rs:93
-asset_hash | crates/snipdeck-portable/src/archive.rs:159
-Entry | crates/snipdeck-portable/src/archive.rs:164
-SafeArchive | crates/snipdeck-portable/src/archive.rs:170
-impl SafeArchive<R> | crates/snipdeck-portable/src/archive.rs:179
-open | crates/snipdeck-portable/src/archive.rs:181
-unknown_entries | crates/snipdeck-portable/src/archive.rs:254
-asset_count | crates/snipdeck-portable/src/archive.rs:259
-asset_size | crates/snipdeck-portable/src/archive.rs:264
-asset_hashes | crates/snipdeck-portable/src/archive.rs:269
-read_manifest | crates/snipdeck-portable/src/archive.rs:274
-read_items | crates/snipdeck-portable/src/archive.rs:286
-read_asset | crates/snipdeck-portable/src/archive.rs:298
-hash_asset | crates/snipdeck-portable/src/archive.rs:304
-entry_of | crates/snipdeck-portable/src/archive.rs:313
-read_all | crates/snipdeck-portable/src/archive.rs:323
-pump | crates/snipdeck-portable/src/archive.rs:331
-Facts | crates/snipdeck-portable/src/archive.rs:360
-Scan | crates/snipdeck-portable/src/archive.rs:371
-impl Scan | crates/snipdeck-portable/src/archive.rs:380
-add | crates/snipdeck-portable/src/archive.rs:381
-ArchiveWriter | crates/snipdeck-portable/src/archive.rs:459
-impl ArchiveWriter<W> | crates/snipdeck-portable/src/archive.rs:466
-new | crates/snipdeck-portable/src/archive.rs:467
-add | crates/snipdeck-portable/src/archive.rs:477
-deflates_too_well | crates/snipdeck-portable/src/archive.rs:511
-total_bytes | crates/snipdeck-portable/src/archive.rs:530
-finish | crates/snipdeck-portable/src/archive.rs:534
-file_options | crates/snipdeck-portable/src/archive.rs:539
-Counter | crates/snipdeck-portable/src/archive.rs:552
-impl Write for Counter | crates/snipdeck-portable/src/archive.rs:557
-write | crates/snipdeck-portable/src/archive.rs:558
-flush | crates/snipdeck-portable/src/archive.rs:564
-impl Seek for Counter | crates/snipdeck-portable/src/archive.rs:569
-seek | crates/snipdeck-portable/src/archive.rs:570
-tests | crates/snipdeck-portable/src/archive.rs:582
-eocd | crates/snipdeck-portable/src/archive.rs:588
-declared | crates/snipdeck-portable/src/archive.rs:599
-a_plain_record_is_read | crates/snipdeck-portable/src/archive.rs:604
-no_record_is_left_to_the_zip_library | crates/snipdeck-portable/src/archive.rs:612
-a_decoy_record_in_the_comment_is_refused | crates/snipdeck-portable/src/archive.rs:618
-a_record_that_does_not_end_the_file_is_refused | crates/snipdeck-portable/src/archive.rs:630
-a_signature_inside_stored_data_is_not_a_record | crates/snipdeck-portable/src/archive.rs:639
+MANIFEST | crates/snipdeck-portable/src/archive.rs:26
+ITEMS | crates/snipdeck-portable/src/archive.rs:27
+ASSET_DIR | crates/snipdeck-portable/src/archive.rs:28
+MAX_NAME_LEN | crates/snipdeck-portable/src/archive.rs:31
+CHUNK | crates/snipdeck-portable/src/archive.rs:33
+S_IFMT | crates/snipdeck-portable/src/archive.rs:36
+S_IFREG | crates/snipdeck-portable/src/archive.rs:37
+S_IFDIR | crates/snipdeck-portable/src/archive.rs:38
+zip_error | crates/snipdeck-portable/src/archive.rs:40
+io_error | crates/snipdeck-portable/src/archive.rs:49
+check_name | crates/snipdeck-portable/src/archive.rs:59
+declared_entry_count | crates/snipdeck-portable/src/archive.rs:94
+asset_hash | crates/snipdeck-portable/src/archive.rs:160
+Entry | crates/snipdeck-portable/src/archive.rs:165
+SafeArchive | crates/snipdeck-portable/src/archive.rs:171
+impl SafeArchive<R> | crates/snipdeck-portable/src/archive.rs:180
+open | crates/snipdeck-portable/src/archive.rs:182
+unknown_entries | crates/snipdeck-portable/src/archive.rs:255
+asset_count | crates/snipdeck-portable/src/archive.rs:260
+asset_size | crates/snipdeck-portable/src/archive.rs:265
+asset_hashes | crates/snipdeck-portable/src/archive.rs:270
+read_manifest | crates/snipdeck-portable/src/archive.rs:275
+read_items | crates/snipdeck-portable/src/archive.rs:287
+read_asset | crates/snipdeck-portable/src/archive.rs:299
+hash_asset | crates/snipdeck-portable/src/archive.rs:305
+entry_of | crates/snipdeck-portable/src/archive.rs:314
+read_all | crates/snipdeck-portable/src/archive.rs:324
+pump | crates/snipdeck-portable/src/archive.rs:332
+Facts | crates/snipdeck-portable/src/archive.rs:361
+Scan | crates/snipdeck-portable/src/archive.rs:372
+impl Scan | crates/snipdeck-portable/src/archive.rs:381
+add | crates/snipdeck-portable/src/archive.rs:382
+ArchiveWriter | crates/snipdeck-portable/src/archive.rs:460
+impl ArchiveWriter<W> | crates/snipdeck-portable/src/archive.rs:467
+new | crates/snipdeck-portable/src/archive.rs:468
+add | crates/snipdeck-portable/src/archive.rs:478
+options_for | crates/snipdeck-portable/src/archive.rs:509
+total_bytes | crates/snipdeck-portable/src/archive.rs:526
+finish | crates/snipdeck-portable/src/archive.rs:530
+file_options | crates/snipdeck-portable/src/archive.rs:535
+Probe | crates/snipdeck-portable/src/archive.rs:547
+probe | crates/snipdeck-portable/src/archive.rs:557
+Counter | crates/snipdeck-portable/src/archive.rs:587
+impl Write for Counter<'_> | crates/snipdeck-portable/src/archive.rs:592
+write | crates/snipdeck-portable/src/archive.rs:593
+flush | crates/snipdeck-portable/src/archive.rs:599
+impl Seek for Counter<'_> | crates/snipdeck-portable/src/archive.rs:604
+seek | crates/snipdeck-portable/src/archive.rs:605
+tests | crates/snipdeck-portable/src/archive.rs:617
+eocd | crates/snipdeck-portable/src/archive.rs:623
+declared | crates/snipdeck-portable/src/archive.rs:634
+a_plain_record_is_read | crates/snipdeck-portable/src/archive.rs:639
+no_record_is_left_to_the_zip_library | crates/snipdeck-portable/src/archive.rs:647
+a_decoy_record_in_the_comment_is_refused | crates/snipdeck-portable/src/archive.rs:653
+a_record_that_does_not_end_the_file_is_refused | crates/snipdeck-portable/src/archive.rs:665
+written | crates/snipdeck-portable/src/archive.rs:677
+sparse | crates/snipdeck-portable/src/archive.rs:689
+ratio | crates/snipdeck-portable/src/archive.rs:705
+a_large_entry_under_the_ratio_is_deflated | crates/snipdeck-portable/src/archive.rs:713
+the_ratio_limit_is_kept_just_above_and_just_below_it | crates/snipdeck-portable/src/archive.rs:721
+an_entry_of_exactly_the_floor_is_deflated_however_well_it_shrinks | crates/snipdeck-portable/src/archive.rs:739
+a_very_compressible_entry_is_still_compressed_at_the_fastest_level | crates/snipdeck-portable/src/archive.rs:748
+data_that_hardly_shrinks_is_not_deflated_twice_in_full | crates/snipdeck-portable/src/archive.rs:755
+a_signature_inside_stored_data_is_not_a_record | crates/snipdeck-portable/src/archive.rs:763
 
 ### crates/snipdeck-portable/src/backup.rs
 
@@ -13134,7 +13144,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-platform/src/windows/keyboard.rs` (inline) | 1 |
 | `crates/snipdeck-platform/src/windows/system_look.rs` (inline) | 4 |
 | `crates/snipdeck-platform/src/windows/tray.rs` (inline) | 3 |
-| `crates/snipdeck-portable/src/archive.rs` (inline) | 5 |
+| `crates/snipdeck-portable/src/archive.rs` (inline) | 10 |
 | `crates/snipdeck-portable/src/dto.rs` (inline) | 4 |
 | `crates/snipdeck-portable/src/folder.rs` (inline) | 5 |
 | `crates/snipdeck-portable/src/importers.rs` (inline) | 3 |

@@ -215,8 +215,8 @@ changing anything**, and a failure leaves the library exactly as it was:
    bytes actually produced are checked again while decompressing, because headers can lie.
    The reference reader's defaults: 200 000 entries, 64 MiB per entry, 8 GiB in total, ratio
    500:1 for entries over 5 MiB, 64 MiB for `items.json`, 1 MiB for `manifest.json`, 100 000
-   items. The reference writer stores (does not deflate) a large entry that would exceed the
-   ratio, so what it writes passes this check.
+   items. The reference writer deflates a large entry that would exceed the ratio at the
+   fastest level, or stores it, so what it writes passes this check.
 3. **Manifest.** `format` and `format_version` first; then the counts against the data.
 4. **Document.** Every id parses and is unique; names, enum keys and timestamps are valid; every
    tag reference resolves; every item has at least one format, with unique kinds; file names are
