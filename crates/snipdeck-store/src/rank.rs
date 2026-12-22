@@ -222,7 +222,7 @@ pub(crate) fn write(
     list: [u8; 16],
     rows: &[([u8; 16], Option<i64>)],
 ) -> Result<()> {
-    let ranks = fit(rows.iter().map(|(_, rank)| *rank).collect());
+    let ranks = fit(&rows.iter().map(|(_, rank)| *rank).collect::<Vec<_>>());
     let mut set: Vec<([u8; 16], i64)> = Vec::new();
     for (n, (id, had)) in rows.iter().enumerate() {
         match &ranks {
@@ -245,7 +245,7 @@ pub(crate) fn write(
 }
 
 /// Fills in the missing ranks, spread evenly between their neighbours; `None` when a gap is full.
-fn fit(ranks: Vec<Option<i64>>) -> Option<Vec<i64>> {
+fn fit(ranks: &[Option<i64>]) -> Option<Vec<i64>> {
     let mut out: Vec<i64> = Vec::with_capacity(ranks.len());
     let mut n = 0;
     while n < ranks.len() {

@@ -454,8 +454,8 @@ pub(crate) fn run_place(conn: &Connection, id: GroupId) -> Result<RunPlace> {
     let order = ranked(conn, list)?;
     let find = |row: Option<&Raw>| order.iter().position(|(o, _)| Some(o) == row);
     let around = match (find(run.first()), find(run.last())) {
-        (Some(first), Some(last)) => {
-            &order[first.saturating_sub(AROUND)..order.len().min(last + 1 + AROUND)]
+        (Some(top), Some(bottom)) => {
+            &order[top.saturating_sub(AROUND)..order.len().min(bottom + 1 + AROUND)]
         }
         _ => &[],
     };

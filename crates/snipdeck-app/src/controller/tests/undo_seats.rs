@@ -278,3 +278,228 @@ fn undo_of_ungroup_takes_back_a_member_restored_at_the_edge() {
     assert_eq!(titles(&w, list), ALL);
     assert_eq!(runs(&w, list), [3]);
 }
+
+// ---- Found by the review of 22 December ----------------------------------------------------------
+
+/// What must hold after any step: no group is split by a row that is not in it, and every row of a
+/// group is in the group's own list.
+pub(super) fn sound(w: &World) -> Result<(), String> {
+    let s = &w.ctl.store;
+    let board = s.boards().expect("boards")[0].id;
+    for l in s.lists(board).expect("lists") {
+        let order: Vec<_> = s
+            .items(l.id)
+            .expect("items")
+            .iter()
+            .map(|i| (i.id, s.seat(i.id).expect("seat").group))
+            .collect();
+        let groups = s.groups_of(l.id).expect("groups");
+        for g in &groups {
+            let at: Vec<_> = g
+                .run
+                .iter()
+                .map(|i| order.iter().position(|(o, _)| o == i))
+                .collect();
+            if at.windows(2).any(|w| w[1] != w[0].map(|n| n + 1)) {
+                return Err(format!("{:?} is split: {at:?}", g.group.name));
+            }
+        }
+        for (row, group) in order {
+            if group.is_some_and(|id| groups.iter().all(|g| g.group.id != id)) {
+                return Err(format!("{row} is in a group of another list"));
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Presses Undo until nothing is left; the library must be sound after each.
+fn undo_all(w: &mut World) {
+    while w.ctl.history.undo_len() > 0 {
+        let left = w.ctl.history.undo_len();
+        w.ctl.undo();
+        let said = w.ctl.toast.as_ref().map(|t| &t.toast.message);
+        assert_eq!(sound(w), Ok(()), "{left} steps were left, toast {said:?}");
+        assert!(w.ctl.history.undo_len() < left, "Undo did nothing");
+    }
+}
+
+/// One, H(Two Three Greeting), Five, K(Six Seven), Eight.
+fn two_groups() -> (World, snipdeck_core::ListId) {
+    let (w, list) = open();
+    let mut w = undo_lock::with_keys(w);
+    for title in ["Six", "Seven", "Eight"] {
+        add(&mut w.ctl.store, list, ItemKind::Text, title, title);
+    }
+    w.ctl.library_changed();
+    w.ctl.main_open(Section::List(list));
+    group(&mut w, &[1, 2, 3]);
+    group(&mut w, &[6, 7]);
+    assert_eq!(runs(&w, list), [3, 2]);
+    (w, list)
+}
+
+/// A sensitive row left the group that had moved, and went between the rows of another.
+#[test]
+fn undo_past_a_sensitive_row_that_went_to_another_group_splits_nothing() {
+    let (mut w, list) = two_groups();
+    let greeting = w.ids[3];
+    use_paste::make_sensitive(&mut w, greeting);
+    // Rows: One [H] Two Three Greeting Five [K] Six Seven Eight.
+    w.ctl.main_drop_row(1, 5);
+    // Rows: One Five [H] Two Three Greeting [K] Six Seven Eight.
+    w.ctl.main_drop_row(5, 7);
+    assert_eq!(runs(&w, list), [2, 3], "Greeting is in the other group");
+    undo_lock::edit_text(&mut w, greeting, "another secret");
+    undo_all(&mut w);
+}
+
+/// The same with a row that only stood beside the group that moved.
+#[test]
+fn undo_past_a_sensitive_neighbour_that_went_to_another_group_splits_nothing() {
+    let (mut w, list) = two_groups();
+    let one = w.ids[0];
+    use_paste::make_sensitive(&mut w, one);
+    w.ctl.main_drop_row(1, 5);
+    // Rows: One Five [H] Two Three Greeting [K] Six Seven Eight.
+    w.ctl.main_drop_row(0, 7);
+    assert_eq!(runs(&w, list), [3, 3], "One is in the other group");
+    undo_lock::edit_text(&mut w, one, "another secret");
+    undo_all(&mut w);
+}
+
+/// A sensitive member went to another list after its group was dissolved.
+#[test]
+fn undo_of_ungroup_leaves_a_member_that_went_to_another_list() {
+    let (w, list) = open();
+    let mut w = undo_lock::with_keys(w);
+    let one = w.ids[0];
+    use_paste::make_sensitive(&mut w, one);
+    group(&mut w, &[0, 1, 2]);
+    group(&mut w, &[2]);
+    w.ctl.main_group_ungroup(0);
+    let board = w.ctl.store.list(list).expect("list").board_id;
+    let lists = w.ctl.store.lists(board).expect("lists");
+    let to = lists.iter().position(|l| l.id != list).expect("another");
+    w.ctl.main_drop_on_list(0, to);
+    assert_eq!(
+        w.ctl.store.item(one).expect("item").list_id,
+        lists[to].id,
+        "One moved"
+    );
+    undo_lock::edit_text(&mut w, one, "another secret");
+    undo_all(&mut w);
+}
+
+/// A nested group held only trash when its parent was dissolved, and the toast then restored it.
+#[test]
+fn undo_of_ungroup_and_a_move_after_the_toast_restored_the_nested_row() {
+    let (mut w, list) = open();
+    group(&mut w, &[0, 1, 2]);
+    group(&mut w, &[2]);
+    assert_eq!(runs(&w, list), [3, 1]);
+    // Rows: [Outer] One Two [Inner] Three Greeting Five.
+    w.ctl.main_action(MainAction::Delete, 4);
+    let end = w.ctl.main_screen().rows.len() - 1;
+    w.ctl.main_drop_row(0, end);
+    assert_eq!(titles(&w, list), ["Greeting", "Five", "One", "Two"]);
+    w.ctl.main_group_ungroup(2);
+    assert_eq!(runs(&w, list), [] as [usize; 0]);
+    assert!(w.ctl.undo.is_some(), "the delete's toast still offers Undo");
+    w.ctl.main_undo();
+    w.ctl.undo();
+    // Three is back at its old place, away from the group: it stays out of it.
+    assert_eq!(
+        titles(&w, list),
+        ["Three", "Greeting", "Five", "One", "Two"]
+    );
+    assert_eq!(runs(&w, list), [1, 2], "the ungrouping is undone");
+    w.ctl.undo();
+    assert_eq!(titles(&w, list), ALL, "and the move");
+}
+
+/// A member's move to another list is taken back from its toast after the group was dissolved.
+#[test]
+fn undo_of_ungroup_after_the_toast_brought_a_member_back_from_another_list() {
+    let (mut w, list) = open();
+    group(&mut w, &[0, 1, 2]);
+    let board = w.ctl.store.list(list).expect("list").board_id;
+    let lists = w.ctl.store.lists(board).expect("lists");
+    let to = lists.iter().position(|l| l.id != list).expect("another");
+    w.ctl.main_drop_on_list(2, to);
+    assert_eq!(runs(&w, list), [2]);
+    w.ctl.main_group_ungroup(0);
+    // Whether the toast still offers it or not, the group comes back whole.
+    w.ctl.main_undo();
+    while w.ctl.history.undo_len() > 1 {
+        w.ctl.undo();
+    }
+    assert_eq!(titles(&w, list), ALL);
+    assert_eq!(runs(&w, list), [3]);
+}
+
+/// Every row near the group was in the Trash when it moved, and the Trash was emptied.
+#[test]
+fn undo_of_a_group_move_among_many_trashed_rows_after_the_trash_was_emptied() {
+    let (mut w, list) = open();
+    let now = w.clock.now();
+    let mut gone = Vec::new();
+    // One, 20 rows, Six Seven, 20 rows, Eight Nine.
+    let mut fill = |w: &mut World| {
+        for _ in 0..20 {
+            let id = add(&mut w.ctl.store, list, ItemKind::Text, "gone", "gone");
+            gone.push(Trashable::Item(id));
+        }
+    };
+    fill(&mut w);
+    for title in ["Six", "Seven"] {
+        add(&mut w.ctl.store, list, ItemKind::Text, title, title);
+    }
+    fill(&mut w);
+    for title in ["Eight", "Nine"] {
+        add(&mut w.ctl.store, list, ItemKind::Text, title, title);
+    }
+    for id in &gone {
+        w.ctl.store.trash(*id, now).expect("trash");
+    }
+    w.ctl.library_changed();
+    w.ctl.main_open(Section::List(list));
+    let before = titles(&w, list);
+    group(&mut w, &[5, 6]);
+    // Rows: One Two Three Greeting Five [Group] Six Seven Eight Nine.
+    w.ctl.main_drop_row(5, 9);
+    assert_ne!(titles(&w, list), before);
+    w.ctl.purge_entries(&gone);
+    w.ctl.undo();
+    assert_eq!(titles(&w, list), before);
+}
+
+/// Nothing is left of the dissolved group, so no toast may say that Undo brought it back.
+#[test]
+fn undo_of_ungroup_after_every_member_was_erased_claims_nothing() {
+    let (mut w, list) = open();
+    group(&mut w, &[0, 1]);
+    group(&mut w, &[2]);
+    assert_eq!(runs(&w, list), [2, 1]);
+    w.ctl.main_group_ungroup(0);
+    let gone = [Trashable::Item(w.ids[0]), Trashable::Item(w.ids[1])];
+    let now = w.clock.now();
+    for g in gone {
+        w.ctl.store.trash(g, now).expect("trash");
+    }
+    w.ctl.purge_entries(&gone);
+    w.ctl.undo();
+    assert_eq!(titles(&w, list), ["Three", "Greeting", "Five"]);
+    assert_eq!(runs(&w, list), [] as [usize; 0]);
+    let said = w.ctl.toast.as_ref().map(|t| &t.toast.message);
+    assert!(
+        !matches!(
+            said,
+            Some(ToastMessage::Undone {
+                action: Action::Ungroup,
+                ..
+            })
+        ),
+        "{said:?}"
+    );
+}
