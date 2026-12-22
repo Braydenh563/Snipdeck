@@ -5,6 +5,7 @@ Snapshot 2375fcc1. No product code was changed. Nothing ran on Windows or with a
 **Critical 0, high 0, medium 7, low 19.**
 
 - Every medium finding was read again in the code by the coordinator, and its proving test was run again: each fails for the stated reason.
+- The proving tests of the low findings were run again from the final patches too, and fail as described.
 - "Run" means a small test asserts the right behaviour and fails today. The tests are patches in `a-proofs/`; each applies to the
   snapshot with `git apply`. "Read" means the code was read only.
 - Details, steps, fixes and tests: [data](a-data.md), [platform](a-platform.md), [flows](a-flows.md), [interface](a-interface.md).
