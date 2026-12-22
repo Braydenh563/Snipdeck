@@ -160,7 +160,7 @@ mod tests {
                 move || woke.send(()).expect("sent"),
             )
         });
-        let panic = caught.err().expect("passed on");
+        let panic = caught.expect_err("passed on");
         assert_eq!(panic.downcast_ref::<&str>(), Some(&"broken update"));
     }
 
