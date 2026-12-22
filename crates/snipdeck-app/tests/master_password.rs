@@ -118,6 +118,11 @@ impl Rig {
 
     /// Restarts with `settings` as the settings file the new run finds.
     fn restart_with(self, settings: Settings) -> Self {
+        self.closed(|_| ()).0.open(settings)
+    }
+
+    /// Closes the library, runs `f` on its folder, and hands back what is needed to open it again.
+    fn closed<T>(self, f: impl FnOnce(&Path) -> T) -> (ClosedRig, T) {
         let Self {
             ctl,
             clock,
@@ -126,14 +131,16 @@ impl Rig {
             id,
         } = self;
         drop(ctl);
-        let ctl = start_with(&provider, data.path(), &clock, settings, true);
-        Self {
-            ctl,
-            clock,
-            provider,
-            data,
-            id,
-        }
+        let out = f(data.path());
+        (
+            ClosedRig {
+                clock,
+                provider,
+                data,
+                id,
+            },
+            out,
+        )
     }
 
     fn advance(&self, by: Duration) {
@@ -153,6 +160,32 @@ impl Rig {
 
     fn toast(&self) -> Option<ToastMessage> {
         self.ctl.view().toast.map(|t| t.message)
+    }
+}
+
+/// A [`Rig`] whose app is not running.
+struct ClosedRig {
+    clock: FixedClock,
+    provider: SharedProvider,
+    data: tempfile::TempDir,
+    id: ItemId,
+}
+
+impl ClosedRig {
+    fn open(self, settings: Settings) -> Rig {
+        Rig {
+            ctl: start_with(
+                &self.provider,
+                self.data.path(),
+                &self.clock,
+                settings,
+                true,
+            ),
+            clock: self.clock,
+            provider: self.provider,
+            data: self.data,
+            id: self.id,
+        }
     }
 }
 
@@ -3033,4 +3066,103 @@ fn a_failed_re_seal_while_setting_a_password_is_named_as_one() {
         Err(MasterProblem::ReSealFailed)
     );
     assert_eq!(r.ctl.master_password_state(), MasterState::NotSet);
+}
+
+fn files_under(folder: &Path) -> Vec<std::path::PathBuf> {
+    let mut found = Vec::new();
+    let mut folders = vec![folder.to_owned()];
+    while let Some(folder) = folders.pop() {
+        // Not there before the first attachment.
+        let Ok(entries) = std::fs::read_dir(folder) else {
+            continue;
+        };
+        for entry in entries {
+            let path = entry.expect("entry").path();
+            if path.is_dir() {
+                folders.push(path);
+            } else {
+                found.push(path);
+            }
+        }
+    }
+    found
+}
+
+/// Adds a sensitive item in plain text whose attachment file is lost, as an older library
+/// could hold it. Returns where the file belongs and its bytes.
+fn plain_with_a_lost_file(data: &Path) -> (ItemId, std::path::PathBuf, Vec<u8>) {
+    use snipdeck_core::{FileEntry, Format, Formats, INLINE_LIMIT, Item, ItemKind};
+    use snipdeck_store::BlobStore as _;
+    let mut store = Store::open(data).expect("store");
+    let list = store.all_items().expect("items")[0].list_id;
+    let item = Item::new(list, "Old secret".into(), ItemKind::File, t0());
+    let before = files_under(&data.join("blobs"));
+    let bytes = vec![b'l'; INLINE_LIMIT + 1];
+    let entry = FileEntry::new("b.bin", store.put(bytes.clone()).expect("stored")).expect("entry");
+    let file = files_under(&data.join("blobs"))
+        .into_iter()
+        .find(|f| !before.contains(f))
+        .expect("its file");
+    let formats = Formats::new(vec![Format::Files(vec![entry])]).expect("formats");
+    store
+        .insert_item(&item, &formats, snipdeck_core::Placement::Last)
+        .expect("item");
+    drop(store);
+    // Straight into the table: the store itself never keeps new sensitive content in plain text.
+    let changed = rusqlite::Connection::open(data.join("snipdeck.db"))
+        .expect("db")
+        .execute(
+            "UPDATE items SET sensitive = 1 WHERE title = 'Old secret'",
+            [],
+        )
+        .expect("marked");
+    assert_eq!(changed, 1);
+    std::fs::remove_file(&file).expect("lost");
+    (item.id, file, bytes)
+}
+
+/// The library opens with the right password although one item can no longer be read, and says
+/// which one stays unencrypted; the same when a password is set, changed or removed.
+#[test]
+fn an_item_with_a_lost_file_never_keeps_the_library_shut() {
+    let r = with_password();
+    let settings = r.ctl.settings().clone();
+    let (closed, (id, file, bytes)) = r.closed(plain_with_a_lost_file);
+    let mut r = closed.open(settings);
+    let names_it = |r: &Rig, done: Option<ToastMessage>| {
+        assert!(r.ctl.store().is_unlocked());
+        let Some(ToastMessage::ItemsNotEncrypted { done: said, items }) = r.toast() else {
+            panic!("it must name the item: {:?}", r.toast());
+        };
+        assert_eq!(said.map(|m| *m), done);
+        assert_eq!(items.iter().map(|i| i.id).collect::<Vec<_>>(), [id]);
+        assert_eq!(
+            r.ctl.view().toast.map(|t| t.kind),
+            Some(snipdeck_app::toast::ToastKind::Danger)
+        );
+    };
+    r.ctl.unlock_with_password(password()).expect("opened");
+    names_it(&r, Some(ToastMessage::Unlocked));
+    assert!(r.secret().is_some(), "the other items are readable");
+    let next = support::pw("another");
+    r.ctl
+        .change_master_password(password(), next, next)
+        .expect("changed");
+    names_it(&r, Some(ToastMessage::MasterPasswordChanged));
+    r.ctl.remove_master_password(next).expect("removed");
+    names_it(&r, Some(ToastMessage::MasterPasswordRemoved));
+    // Without a password the library opens at the start.
+    let mut r = r.restart();
+    names_it(&r, None);
+    r.ctl
+        .set_master_password(password(), password())
+        .expect("set");
+    names_it(&r, Some(ToastMessage::MasterPasswordSet));
+    std::fs::write(file, bytes).expect("the file is back");
+    // The red toast stays in front of good news until it is closed.
+    r.ctl.toast_dismiss();
+    r.ctl.lock_now();
+    r.ctl.unlock_with_password(password()).expect("opened");
+    assert_eq!(r.toast(), Some(ToastMessage::Unlocked));
+    assert!(!r.ctl.store().has_plain_sensitive().expect("scan"));
 }

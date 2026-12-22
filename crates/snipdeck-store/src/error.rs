@@ -246,7 +246,14 @@ impl Error {
         match self {
             Self::Crypto(CryptoError::AuthenticationFailed | CryptoError::NotEncrypted)
             | Self::Corrupt(_)
-            | Self::Core(_) => Some(UnreadableWhy::Damaged),
+            | Self::Core(_)
+            // A stored value that is not what its column holds, such as a name that is no text.
+            | Self::Sqlite(
+                rusqlite::Error::FromSqlConversionFailure(..)
+                | rusqlite::Error::InvalidColumnType(..)
+                | rusqlite::Error::IntegralValueOutOfRange(..)
+                | rusqlite::Error::Utf8Error(..),
+            ) => Some(UnreadableWhy::Damaged),
             Self::NotFound { .. } | Self::BlobCorrupt { .. } | Self::Io(_) => {
                 Some(UnreadableWhy::File)
             }

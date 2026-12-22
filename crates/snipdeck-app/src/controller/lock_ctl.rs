@@ -225,6 +225,28 @@ fn problem_of_crypto(error: &CryptoError) -> MasterProblem {
     }
 }
 
+/// The toast for sensitive items that stay in plain text because their content cannot be read,
+/// after what else there was to say (`done`).
+pub(super) fn not_encrypted(done: Option<ToastMessage>, items: Vec<UnreadableItem>) -> Toast {
+    Toast {
+        kind: ToastKind::Danger,
+        message: ToastMessage::ItemsNotEncrypted {
+            done: done.map(Box::new),
+            items,
+        },
+    }
+}
+
+/// The toast for `done`, a step that opened or changed the key and left the items `left` in plain
+/// text.
+fn key_toast(done: ToastMessage, left: Vec<UnreadableItem>) -> Toast {
+    if left.is_empty() {
+        neutral(done)
+    } else {
+        not_encrypted(Some(done), left)
+    }
+}
+
 fn neutral(message: ToastMessage) -> Toast {
     Toast {
         kind: ToastKind::Success,
@@ -580,7 +602,7 @@ where
                 self.sync_recent_gate();
                 self.forget_hello();
                 self.note_activity();
-                self.show_toast(neutral(ToastMessage::MasterPasswordSet));
+                self.show_key_toast(ToastMessage::MasterPasswordSet);
                 self.refresh_or_notice("setting a master password");
                 Ok(())
             }
@@ -595,7 +617,7 @@ where
                 self.lock.prompt = Prompt::Closed;
                 self.forget_hello();
                 self.note_activity();
-                self.show_toast(neutral(ToastMessage::MasterPasswordSet));
+                self.show_key_toast(ToastMessage::MasterPasswordSet);
                 self.refresh_or_notice("setting a master password");
                 Ok(())
             }
@@ -610,7 +632,7 @@ where
                 self.note_activity();
                 // Changed from a locked library: what was being typed comes back (audit A2-3).
                 self.restore_parked_editor();
-                self.show_toast(neutral(ToastMessage::MasterPasswordChanged));
+                self.show_key_toast(ToastMessage::MasterPasswordChanged);
                 self.refresh_or_notice("changing the master password");
                 Ok(())
             }
@@ -625,7 +647,7 @@ where
                 self.forget_hello();
                 self.note_activity();
                 self.restore_parked_editor();
-                self.show_toast(neutral(ToastMessage::MasterPasswordRemoved));
+                self.show_key_toast(ToastMessage::MasterPasswordRemoved);
                 self.refresh_or_notice("removing the master password");
                 Ok(())
             }
@@ -641,14 +663,16 @@ where
             return Err(MasterProblem::Failed);
         }
         if self.unlock_is_for_backup() {
-            if self.take_offered_key(key) {
+            let opened = self.take_offered_key(key);
+            let left = self.store.take_left_plain();
+            if opened {
                 self.note_password_unlock();
                 self.complete_unlock();
             } else {
                 self.lock.prompt = Prompt::Closed;
                 self.note_activity();
             }
-            self.show_toast(neutral(ToastMessage::BackupPasswordAccepted));
+            self.show_toast(key_toast(ToastMessage::BackupPasswordAccepted, left));
             return Ok(());
         }
         // The store takes the key of its own record only: any other, or a key for a
@@ -659,6 +683,13 @@ where
         self.note_password_unlock();
         self.complete_unlock();
         Ok(())
+    }
+
+    /// Says `done`, a step that opened or changed the key, and names what the key could not
+    /// encrypt on the way.
+    fn show_key_toast(&mut self, done: ToastMessage) {
+        let left = self.store.take_left_plain();
+        self.show_toast(key_toast(done, left));
     }
 
     /// The library is open after an unlock (password or Hello).
@@ -673,9 +704,9 @@ where
         self.sync_recent_gate();
         // Unlocking answers the "locked" error on screen, so it replaces it.
         if had_parked_editor && !editor_back {
-            self.show_toast(neutral(ToastMessage::LockedEditorClosed));
+            self.show_key_toast(ToastMessage::LockedEditorClosed);
         } else {
-            self.show_toast(neutral(ToastMessage::Unlocked));
+            self.show_key_toast(ToastMessage::Unlocked);
         }
         self.refresh_or_notice("unlocking");
         // The unlock window had the foreground; the Panel that asked for it is where the user

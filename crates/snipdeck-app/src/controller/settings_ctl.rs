@@ -906,6 +906,8 @@ where
             .and_then(|mut original| {
                 if let Some(key) = key {
                     original.open_with_key(key).ok()?;
+                    // Said when this library was opened before; the failure is the news now.
+                    drop(original.take_left_plain());
                 }
                 Some(original)
             });

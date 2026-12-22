@@ -2753,6 +2753,9 @@ msgstr "Nenhuma cor na área de transferência"
 msgid "No commands match “{}”"
 msgstr "Nenhum comando corresponde a “{}”"
 
+msgid "No content was changed. Snipdeck tries again the next time your library is opened. If your Snipdeck folder is synced or on another drive, bring its files back."
+msgstr "Nada no conteúdo foi alterado. O Snipdeck tentará de novo na próxima vez que a sua biblioteca for aberta. Se a sua pasta do Snipdeck é sincronizada ou está em outra unidade, traga os arquivos de volta."
+
 msgid "No crash report."
 msgstr "Nenhum relatório de falha."
 
@@ -6471,6 +6474,16 @@ msgid "{} sensitive item is encrypted with a key this library does not have and 
 msgid_plural "{} sensitive items are encrypted with a key this library does not have and were skipped."
 msgstr[0] "{} trecho sensível está criptografado com uma chave que esta biblioteca não tem e foi ignorado."
 msgstr[1] "{} trechos sensíveis estão criptografados com uma chave que esta biblioteca não tem e foram ignorados."
+
+msgid "{} sensitive item is not encrypted, because some of its data is missing, damaged or can’t be read:"
+msgid_plural "{} sensitive items are not encrypted, because some of their data is missing, damaged or can’t be read:"
+msgstr[0] "{} trecho sensível não está criptografado porque parte dos dados dele está faltando, está danificada ou não pode ser lida:"
+msgstr[1] "{} trechos sensíveis não estão criptografados porque parte dos dados deles está faltando, está danificada ou não pode ser lida:"
+
+msgid "{} sensitive item is not encrypted: part of its data is missing, damaged or can’t be read."
+msgid_plural "{} sensitive items are not encrypted: part of their data is missing, damaged or can’t be read."
+msgstr[0] "{} trecho sensível não está criptografado: parte dos dados dele está faltando, está danificada ou não pode ser lida."
+msgstr[1] "{} trechos sensíveis não estão criptografados: parte dos dados deles está faltando, está danificada ou não pode ser lida."
 
 msgid "{} sensitive item is stored as plain text (no encryption key yet): masked and readable, but not encrypted."
 msgid_plural "{} sensitive items are stored as plain text (no encryption key yet): masked and readable, but not encrypted."

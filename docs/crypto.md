@@ -187,6 +187,17 @@ The store does the encryption; the app never handles envelopes.
   record is replaced and not kept; the old data key joins the key history) and `lock_key_ring` (drops the DEK and every decrypted payload held in
   memory) complete it. The DEK is held in the `Store` only while unlocked. `KeyRing` brings the
   `KeyProvider`, so DPAPI plugs in at milestone 2 without store changes.
+* **An item that cannot be read never keeps the library shut.** Making, opening or changing the key encrypts what
+  is still in plain text. An item of those whose content cannot be read (its attachment file is lost, its row is damaged)
+  is left exactly as it is, `encrypted = 0`, and every later opening or change tries it again. All its payloads are read
+  before any is written, so a failed write is never taken for the item's fault: that still rolls everything back.
+  `Store::take_left_plain` names these items and the app's toast lists them, after "unlocked" or "password set". A first
+  password goes on rather than refuses: refusing would leave every other sensitive item in plain text too, and
+  going on loses nothing.
+  Until then the item is behind the lock like the others (`formats` answers `EncryptionLocked`, and it cannot be made
+  not sensitive while locked), its name, tags and pin can change, an edit encrypts it once its content can be read, and
+  the health check warns about it. Its bytes on disk are plain text.
+  With a Windows key that is lost for good, such an item is therefore as shut in the app as the encrypted ones.
 * **Which items.** Without a key ring, sensitive items are kept in plain text (Free: masking
   only, SPEC §6). With one, every write of a sensitive item stores each payload as an
   `SNENC2` envelope bound to its slot, and sets `items.encrypted = 1`. That column, not the

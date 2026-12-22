@@ -190,6 +190,12 @@ pub trait DoctorHost {
     ///
     /// The library could not be read.
     fn key_ring_exists(&self) -> Result<bool, String>;
+    /// How many sensitive items, trashed ones included, are stored as plain text.
+    ///
+    /// # Errors
+    ///
+    /// Why the store cannot be read.
+    fn plain_sensitive(&self) -> Result<usize, String>;
     /// The global shortcuts the user left unset (on purpose: not a problem).
     fn shortcuts_unset(&self) -> Vec<HotkeyAction>;
     /// The global shortcuts that are set but did not register (another app or shortcut holds the
@@ -246,6 +252,8 @@ pub enum Detail {
     KeyPresent(usize),
     /// This many sensitive items are plain text (no key ring yet).
     PlainSensitive(usize),
+    /// There is a key, but this many sensitive items could not be encrypted with it.
+    NotEncrypted(usize),
     /// The key ring cannot be checked (why).
     KeyUnchecked(String),
     /// Every shortcut that is set is registered.
@@ -309,6 +317,7 @@ impl Detail {
             Self::DataFolderAtRisk(_) => 25,
             Self::LibraryNearItemLimit(..) => 26,
             Self::LibraryNearSizeLimit(..) => 27,
+            Self::NotEncrypted(_) => 28,
         }
     }
 
@@ -337,7 +346,9 @@ impl Detail {
             Self::LibraryNearItemLimit(n, max) => [n.to_string(), max.to_string(), none()],
             Self::LibraryNearSizeLimit(mb, max) => [mb.to_string(), max.to_string(), none()],
             Self::LowSpace(n) => [n.to_string(), none(), none()],
-            Self::KeyPresent(n) | Self::PlainSensitive(n) => [n.to_string(), none(), none()],
+            Self::KeyPresent(n) | Self::PlainSensitive(n) | Self::NotEncrypted(n) => {
+                [n.to_string(), none(), none()]
+            }
             Self::IntegrityProblems(n, first) => [n.to_string(), first.clone(), none()],
             Self::BackupStale(date, age, kept) => [date.clone(), age.to_string(), kept.to_string()],
             Self::BackupFresh(date, kept) => [date.clone(), kept.to_string(), none()],
@@ -392,6 +403,15 @@ impl std::fmt::Display for Detail {
                 f,
                 "{n} sensitive items are stored as plain text (no encryption key yet): \
                  masked and readable, but not encrypted."
+            ),
+            Self::NotEncrypted(1) => f.write_str(
+                "1 sensitive item is not encrypted: part of its data is missing, damaged or \
+                 can’t be read.",
+            ),
+            Self::NotEncrypted(n) => write!(
+                f,
+                "{n} sensitive items are not encrypted: part of their data is missing, damaged \
+                 or can’t be read."
             ),
             Self::KeyUnchecked(e) => write!(f, "The key cannot be checked: {e}"),
             Self::ShortcutsAllSet => f.write_str("Every shortcut you set is registered."),
@@ -584,10 +604,18 @@ fn encryption(host: &dyn DoctorHost) -> Check {
         Ok(n) => n,
         Err(e) => return check(label, Status::Warn, Detail::ItemsUnreadable(e), None),
     };
+    let key = host.key_ring_exists();
+    if matches!(key, Ok(true)) {
+        match host.plain_sensitive() {
+            Ok(0) => {}
+            Ok(n) => return check(label, Status::Warn, Detail::NotEncrypted(n), None),
+            Err(e) => return check(label, Status::Warn, Detail::ItemsUnreadable(e), None),
+        }
+    }
     if sensitive == 0 {
         return check(label, Status::Ok, Detail::NoSensitive, None);
     }
-    match host.key_ring_exists() {
+    match key {
         Ok(true) => check(label, Status::Ok, Detail::KeyPresent(sensitive), None),
         Ok(false) => check(label, Status::Warn, Detail::PlainSensitive(sensitive), None),
         Err(e) => check(label, Status::Warn, Detail::KeyUnchecked(e), None),
@@ -786,6 +814,7 @@ mod tests {
         backups: Result<Vec<Date>, String>,
         sensitive: Result<usize, String>,
         key: Result<bool, String>,
+        plain: usize,
         unset: Vec<HotkeyAction>,
         failed: Vec<HotkeyAction>,
         tray: bool,
@@ -808,6 +837,7 @@ mod tests {
                 ]),
                 sensitive: Ok(0),
                 key: Ok(true),
+                plain: 0,
                 unset: Vec::new(),
                 failed: Vec::new(),
                 tray: true,
@@ -850,6 +880,9 @@ mod tests {
         }
         fn key_ring_exists(&self) -> Result<bool, String> {
             self.key.clone()
+        }
+        fn plain_sensitive(&self) -> Result<usize, String> {
+            Ok(self.plain)
         }
         fn shortcuts_unset(&self) -> Vec<HotkeyAction> {
             self.unset.clone()
@@ -1156,6 +1189,20 @@ mod tests {
             "Encryption key",
         );
         assert_eq!(present.status, Status::Ok);
+        // One the key could not encrypt is said, also when it is in the Trash (not counted above).
+        for sensitive in [0, 3] {
+            let left = only(
+                &Fake {
+                    sensitive: Ok(sensitive),
+                    plain: 1,
+                    ..Fake::default()
+                },
+                "Encryption key",
+            );
+            assert_eq!(left.status, Status::Warn);
+            assert_eq!(left.detail, Detail::NotEncrypted(1));
+            assert!(left.detail.to_string().contains("is not encrypted"));
+        }
     }
 
     #[test]

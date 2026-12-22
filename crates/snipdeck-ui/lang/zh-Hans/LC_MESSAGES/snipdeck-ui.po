@@ -2736,6 +2736,9 @@ msgstr "剪贴板中没有颜色"
 msgid "No commands match “{}”"
 msgstr "没有与“{}”匹配的命令"
 
+msgid "No content was changed. Snipdeck tries again the next time your library is opened. If your Snipdeck folder is synced or on another drive, bring its files back."
+msgstr "其内容没有任何更改。下次打开你的库时 Snipdeck 会再次尝试。如果你的 Snipdeck 文件夹是同步的或位于其他驱动器上，请恢复其中的文件。"
+
 msgid "No crash report."
 msgstr "没有崩溃报告。"
 
@@ -6393,6 +6396,14 @@ msgstr[0] "资料库锁定时无法检查 {} 项敏感片段。请先解锁，�
 msgid "{} sensitive item is encrypted with a key this library does not have and was skipped."
 msgid_plural "{} sensitive items are encrypted with a key this library does not have and were skipped."
 msgstr[0] "{} 个敏感片段使用本资料库没有的密钥加密，已跳过。"
+
+msgid "{} sensitive item is not encrypted, because some of its data is missing, damaged or can’t be read:"
+msgid_plural "{} sensitive items are not encrypted, because some of their data is missing, damaged or can’t be read:"
+msgstr[0] "{} 项敏感片段未加密，因为其部分数据缺失、已损坏或无法读取："
+
+msgid "{} sensitive item is not encrypted: part of its data is missing, damaged or can’t be read."
+msgid_plural "{} sensitive items are not encrypted: part of their data is missing, damaged or can’t be read."
+msgstr[0] "{} 项敏感片段未加密：其部分数据缺失、已损坏或无法读取。"
 
 msgid "{} sensitive item is stored as plain text (no encryption key yet): masked and readable, but not encrypted."
 msgid_plural "{} sensitive items are stored as plain text (no encryption key yet): masked and readable, but not encrypted."

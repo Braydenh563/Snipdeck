@@ -2753,6 +2753,9 @@ msgstr "Keine Farbe in der Zwischenablage"
 msgid "No commands match “{}”"
 msgstr "Keine Befehle passen zu „{}“"
 
+msgid "No content was changed. Snipdeck tries again the next time your library is opened. If your Snipdeck folder is synced or on another drive, bring its files back."
+msgstr "Daran wurde nichts geändert. Snipdeck versucht es beim nächsten Öffnen deiner Bibliothek erneut. Wenn dein Snipdeck-Ordner synchronisiert wird oder auf einem anderen Laufwerk liegt, stelle die Dateien wieder bereit."
+
 msgid "No crash report."
 msgstr "Kein Absturzbericht."
 
@@ -6471,6 +6474,16 @@ msgid "{} sensitive item is encrypted with a key this library does not have and 
 msgid_plural "{} sensitive items are encrypted with a key this library does not have and were skipped."
 msgstr[0] "{} vertraulicher Textbaustein ist mit einem Schlüssel verschlüsselt, den diese Bibliothek nicht hat, und wurde übersprungen."
 msgstr[1] "{} vertrauliche Textbausteine sind mit einem Schlüssel verschlüsselt, den diese Bibliothek nicht hat, und wurden übersprungen."
+
+msgid "{} sensitive item is not encrypted, because some of its data is missing, damaged or can’t be read:"
+msgid_plural "{} sensitive items are not encrypted, because some of their data is missing, damaged or can’t be read:"
+msgstr[0] "{} vertraulicher Textbaustein ist nicht verschlüsselt, weil ein Teil seiner Daten fehlt, beschädigt ist oder nicht gelesen werden kann:"
+msgstr[1] "{} vertrauliche Textbausteine sind nicht verschlüsselt, weil ein Teil ihrer Daten fehlt, beschädigt ist oder nicht gelesen werden kann:"
+
+msgid "{} sensitive item is not encrypted: part of its data is missing, damaged or can’t be read."
+msgid_plural "{} sensitive items are not encrypted: part of their data is missing, damaged or can’t be read."
+msgstr[0] "{} vertraulicher Textbaustein ist nicht verschlüsselt: Ein Teil seiner Daten fehlt, ist beschädigt oder kann nicht gelesen werden."
+msgstr[1] "{} vertrauliche Textbausteine sind nicht verschlüsselt: Ein Teil ihrer Daten fehlt, ist beschädigt oder kann nicht gelesen werden."
 
 msgid "{} sensitive item is stored as plain text (no encryption key yet): masked and readable, but not encrypted."
 msgid_plural "{} sensitive items are stored as plain text (no encryption key yet): masked and readable, but not encrypted."

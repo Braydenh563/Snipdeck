@@ -1713,3 +1713,218 @@ fn a_full_history_still_remembers_a_backup_key() {
     assert_eq!(older.len(), HISTORY_MAX);
     assert!(older.iter().any(|k| opens(k, &it, &theirs)));
 }
+
+/// A library from before it had a key: "good" with an attachment, and "bad" with a note, the same
+/// attachment and a file whose bytes are lost.
+struct LostAttachment {
+    good: snipdeck_core::ItemId,
+    bad: snipdeck_core::ItemId,
+    /// Where the lost file belongs, and its bytes.
+    file: (std::path::PathBuf, Vec<u8>),
+}
+
+fn blob_files(dir: &std::path::Path) -> Vec<std::path::PathBuf> {
+    let mut found = Vec::new();
+    let mut folders = vec![dir.join("blobs")];
+    while let Some(folder) = folders.pop() {
+        for entry in std::fs::read_dir(folder).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                folders.push(path);
+            } else {
+                found.push(path);
+            }
+        }
+    }
+    found.sort();
+    found
+}
+
+fn lost_attachment(
+    dir: &std::path::Path,
+    s: &mut Store,
+    list: snipdeck_core::ListId,
+) -> LostAttachment {
+    let shared = s.put(vec![b's'; INLINE_LIMIT + 1]).unwrap();
+    let before = blob_files(dir);
+    let bytes = vec![b'l'; INLINE_LIMIT + 1];
+    let gone = s.put(bytes.clone()).unwrap();
+    let path = blob_files(dir)
+        .into_iter()
+        .find(|f| !before.contains(f))
+        .unwrap();
+    let bad = secret_item(list, "bad");
+    let good = secret_item(list, "good");
+    let note = text_formats("note in plain")
+        .into_iter()
+        .next()
+        .unwrap()
+        .clone();
+    let files = Format::Files(vec![
+        FileEntry::new("a.bin", shared.clone()).unwrap(),
+        FileEntry::new("b.bin", gone).unwrap(),
+    ]);
+    s.insert_item(
+        &bad,
+        &Formats::new(vec![note, files]).unwrap(),
+        Placement::Last,
+    )
+    .unwrap();
+    let files = Format::Files(vec![FileEntry::new("a.bin", shared).unwrap()]);
+    s.insert_item(&good, &Formats::new(vec![files]).unwrap(), Placement::Last)
+        .unwrap();
+    std::fs::remove_file(&path).unwrap();
+    LostAttachment {
+        good: good.id,
+        bad: bad.id,
+        file: (path, bytes),
+    }
+}
+
+/// Whether the row of `id` says it is encrypted.
+fn marked_encrypted(dir: &tempfile::TempDir, id: snipdeck_core::ItemId) -> bool {
+    raw(dir)
+        .query_row(
+            "SELECT encrypted FROM items WHERE id = ?1",
+            [id.as_uuid().as_bytes()],
+            |r| r.get(0),
+        )
+        .unwrap()
+}
+
+/// One item with a lost file must not keep a library shut: the key is made, opened and changed,
+/// everything else is encrypted, and that item stays as it is until its file is back.
+#[test]
+fn a_lost_attachment_file_never_keeps_the_library_shut() {
+    let p = provider();
+    let (dir, mut s, l) = on_disk();
+    let it = lost_attachment(dir.path(), &mut s, l.id);
+    let stored = s.formats(it.bad).unwrap();
+    let left_as_it_was = |s: &mut Store| {
+        let left = s.take_left_plain();
+        assert_eq!(
+            left,
+            [UnreadableItem {
+                id: it.bad,
+                title: "bad".into(),
+                place: UnreadablePlace::List(l.name.to_string()),
+                why: UnreadableWhy::File,
+            }]
+        );
+        assert!(s.take_left_plain().is_empty(), "said once");
+        assert!(s.is_unlocked());
+        assert_eq!(s.formats(it.bad).unwrap(), stored);
+        assert!(!marked_encrypted(&dir, it.bad) && marked_encrypted(&dir, it.good));
+        assert!(s.has_plain_sensitive().unwrap());
+        // The file both items have is still there for the one that needs it in plain, and next to
+        // it only the envelope of the good one.
+        assert_eq!(blob_files(dir.path()).len(), 2);
+        let formats = s.formats(it.good).unwrap();
+        let Some(Format::Files(files)) = formats.iter().next() else {
+            panic!("its file");
+        };
+        assert_eq!(
+            s.read(files[0].content()).unwrap().as_ref(),
+            vec![b's'; INLINE_LIMIT + 1]
+        );
+    };
+    s.create_key_ring(&ring(&p), Some(common::pw("pw")))
+        .unwrap();
+    left_as_it_was(&mut s);
+    s.lock_key_ring();
+    s.unlock_key_ring(&ring(&p), Some(common::pw("pw")))
+        .unwrap();
+    left_as_it_was(&mut s);
+    s.change_master_password(&ring(&p), Some(common::pw("pw")), Some(common::pw("next")))
+        .unwrap();
+    left_as_it_was(&mut s);
+
+    std::fs::write(&it.file.0, &it.file.1).unwrap();
+    s.lock_key_ring();
+    s.unlock_key_ring(&ring(&p), Some(common::pw("next")))
+        .unwrap();
+    assert!(s.take_left_plain().is_empty());
+    assert!(marked_encrypted(&dir, it.bad));
+    assert!(!s.has_plain_sensitive().unwrap());
+    drop(s);
+    assert_no_plaintext(dir.path(), &[b"note in plain", &[b'l'; 64], &[b's'; 64]]);
+}
+
+/// A database that refuses the write is no item's fault: nothing is named and nothing changes.
+#[test]
+fn a_database_error_while_encrypting_names_no_item() {
+    let p = provider();
+    let (dir, mut s, l) = on_disk();
+    let it = lost_attachment(dir.path(), &mut s, l.id);
+    let before = blob_files(dir.path());
+    raw(&dir)
+        .execute_batch(
+            "CREATE TRIGGER stop BEFORE INSERT ON item_formats
+             BEGIN SELECT RAISE(ABORT, 'no'); END",
+        )
+        .unwrap();
+    assert!(matches!(
+        s.create_key_ring(&ring(&p), None),
+        Err(Error::Sqlite(_))
+    ));
+    assert!(s.take_left_plain().is_empty());
+    assert!(!s.key_ring_exists().unwrap() && !s.is_unlocked());
+    assert!(!marked_encrypted(&dir, it.good));
+    assert_eq!(blob_files(dir.path()), before);
+}
+
+/// What cannot be encrypted yet can still be named, pinned and tagged, and the lock holds for it.
+#[test]
+fn an_item_left_in_plain_text_can_be_edited_and_is_locked_with_the_rest() {
+    let p = provider();
+    let (dir, mut s, l) = on_disk();
+    let it = lost_attachment(dir.path(), &mut s, l.id);
+    s.create_key_ring(&ring(&p), Some(common::pw("pw")))
+        .unwrap();
+    let mut item = s.item(it.bad).unwrap();
+    item.title = "renamed".into();
+    item.pinned = true;
+    s.update_item(&item, None).unwrap();
+    assert_eq!(s.item(it.bad).unwrap().title, "renamed");
+    assert!(!marked_encrypted(&dir, it.bad));
+
+    s.lock_key_ring();
+    assert!(matches!(s.formats(it.bad), Err(Error::EncryptionLocked)));
+    let mut open = item.clone();
+    open.sensitive = false;
+    assert!(matches!(
+        s.update_item(&open, None),
+        Err(Error::EncryptionLocked)
+    ));
+    item.title = "again".into();
+    s.update_item(&item, None).unwrap();
+
+    // With its file back, an edit encrypts it without waiting for the next opening.
+    s.unlock_key_ring(&ring(&p), Some(common::pw("pw")))
+        .unwrap();
+    assert!(!marked_encrypted(&dir, it.bad));
+    std::fs::write(&it.file.0, &it.file.1).unwrap();
+    s.update_item(&item, None).unwrap();
+    assert!(marked_encrypted(&dir, it.bad));
+}
+
+/// Damaged rows are the item's fault too: names that are no text do not keep the library shut.
+#[test]
+fn a_damaged_row_in_plain_text_never_keeps_the_library_shut() {
+    let p = provider();
+    let (dir, mut s, l) = on_disk();
+    let it = lost_attachment(dir.path(), &mut s, l.id);
+    std::fs::write(&it.file.0, &it.file.1).unwrap();
+    raw(&dir)
+        .execute_batch(
+            "UPDATE item_files SET name = CAST(x'ff' AS TEXT) WHERE name = 'b.bin';
+             UPDATE items SET title = CAST(x'62ff' AS TEXT) WHERE title = 'bad';",
+        )
+        .unwrap();
+    s.create_key_ring(&ring(&p), None).unwrap();
+    let left = s.take_left_plain();
+    assert_eq!(left.len(), 1);
+    assert_eq!((left[0].id, left[0].why), (it.bad, UnreadableWhy::Damaged));
+    assert_eq!(left[0].title, "b\u{fffd}");
+    assert!(marked_encrypted(&dir, it.good) && !marked_encrypted(&dir, it.bad));
+}
