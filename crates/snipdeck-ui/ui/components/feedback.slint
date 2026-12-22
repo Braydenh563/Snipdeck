@@ -17,7 +17,9 @@ component ToastButton inherits Rectangle {
     in property <string> label;
     // The host (F6) asks for the keyboard: the counter moves, the button takes the focus.
     in property <int> focus-request: 0;
-    changed focus-request => { ink-scope.focus(); }
+    // Whether the request is for this button. Only a new request moves the keyboard, not a change of who it is for.
+    in property <bool> asked: true;
+    changed focus-request => { if (root.asked) { ink-scope.focus(); } }
     out property <bool> focused: ink-scope.has-focus;
     callback activated();
     width: ink-action.preferred-width + 2 * Space.s2 + Space.s0-5;
@@ -54,6 +56,7 @@ component ToastButton inherits Rectangle {
             focus-on-click: false;
             key-pressed(event) => {
                 if (event.text == " " || event.text == "\n") {
+                    if (event.repeat) { return accept; }
                     root.activated();
                     return accept;
                 }
@@ -66,7 +69,8 @@ component ToastButton inherits Rectangle {
 // The toast's × (always there): dismisses it early. A 28px square, a 2px ring while it has the keyboard focus.
 component ToastClose inherits Rectangle {
     in property <int> focus-request: 0;
-    changed focus-request => { close-scope.focus(); }
+    in property <bool> asked: true;
+    changed focus-request => { if (root.asked) { close-scope.focus(); } }
     out property <bool> focused: close-scope.has-focus;
     callback activated();
     width: Space.hit;
@@ -95,6 +99,7 @@ component ToastClose inherits Rectangle {
         focus-on-click: false;
         key-pressed(event) => {
             if (event.text == " " || event.text == "\n" || event.text == Key.Escape) {
+                if (event.repeat) { return accept; }
                 root.activated();
                 return accept;
             }
@@ -263,14 +268,16 @@ export component Toast inherits Rectangle {
             y: root.stacked ? root.row-height + (root.column ? root.button-height + Space.s1 : 0px) : 0px;
             height: root.stacked ? root.button-height : root.row-height;
             label: root.edit-label;
-            focus-request: root.undo-label == "" ? root.focus-request : 0;
+            focus-request: root.focus-request;
+            asked: root.undo-label == "";
             activated => { root.edit(); }
             changed focused => { root.edit-focus = self.focused; }
         }
         ToastClose {
             x: root.width - Space.s1 - Space.hit;
             y: (root.row-height - self.height) / 2;
-            focus-request: root.has-actions ? 0 : root.focus-request;
+            focus-request: root.focus-request;
+            asked: !root.has-actions;
             activated => { root.dismissed(); }
             changed focused => { root.close-focus = self.focused; }
         }

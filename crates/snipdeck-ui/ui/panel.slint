@@ -2319,7 +2319,7 @@ export component PanelWindow inherits Window {
                             size: ButtonSize.sm;
                             variant: ButtonVariant.ghost;
                             text: @tr("Clear list");
-                            clicked => { root.focus-typing(); root.clear-list-requested(); }
+                            clicked => { if (self.has-focus) { root.focus-typing(); } root.clear-list-requested(); }
                         }
                         Rectangle { horizontal-stretch: 1; }
                         Button {
@@ -2962,7 +2962,7 @@ export component PanelWindow inherits Window {
                                                         text: @tr("Undo");
                                                         a11y-label: @tr("Undo delete of “{}”", item.title);
                                                         y: (parent.height - self.height) / 2;
-                                                        clicked => { root.focus-typing(); root.row-undo-requested(i); }
+                                                        clicked => { if (self.has-focus) { root.focus-typing(); } root.row-undo-requested(i); }
                                                     }
                                                 }
                                             }

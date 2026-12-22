@@ -504,7 +504,7 @@ where
                 controller.last_skipped_trigger(),
             )
         };
-        self.checks.borrow_mut().clear();
+        // The findings of the last run stay on screen until the new ones are in, so a Fix button keeps the keyboard.
         self.checking.set(true);
         let weak = Rc::downgrade(self);
         let offload = CHECK_OFFLOAD.with(|o| Rc::clone(&o.borrow()));
@@ -594,6 +594,7 @@ where
         if !window.window().is_visible() {
             return;
         }
+        ui::layout::keep_keyboard_if_gone(&window, ui::HelpWindow::invoke_take_keyboard_back);
         let (look, accent, toast, paste_next): (_, _, Option<ToastView>, String) = {
             let controller = self.controller.borrow();
             window.set_archive_busy(controller.archive_busy());

@@ -1749,6 +1749,7 @@ where
             self.arm_save();
             return;
         }
+        ui::layout::keep_keyboard_if_gone(&window, ui::SettingsPage::invoke_take_keyboard_back);
         let mut view = page_view(
             &self.controller.borrow(),
             &self.state.borrow(),

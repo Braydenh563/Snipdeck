@@ -86,6 +86,12 @@ export component HelpWindow inherits Window {
     in property <ToastPhase> toast-phase: ToastPhase.hold;
 
     callback check-again-requested();
+    // The safety net's place (see `keep_keyboard_if_gone`): the control that had the keyboard no longer exists.
+    property <int> keyboard-lost: 0;
+    public function take-keyboard-back() {
+        scope.focus();
+        root.keyboard-lost += 1;
+    }
     callback fix-requested(fix: int);
     // "Rebuild from backup…": the host opens the confirmation with the newest backup's facts and acts on the answer.
     in property <bool> rebuild-open: false;
@@ -192,8 +198,9 @@ export component HelpWindow inherits Window {
                 content-width: self.viewport-width;
 
                 shoot := VerticalLayout {
-                    // The check whose button has the keyboard.
-                    property <int> fix-row: -1;
+                    // A check that is put right loses its button: "Check again" takes the keyboard.
+                    property <int> lost: root.keyboard-lost;
+                    changed lost => { again.focus(); }
                     x: 0px;
                     width: parent.viewport-width;
                     spacing: Space.s4;
@@ -216,14 +223,6 @@ export component HelpWindow inherits Window {
                     FormSection {
                         title: @tr("Checks");
                         for c[i] in root.checks: Rectangle {
-                            // A check that is put right loses its button: "Check again" takes the keyboard.
-                            property <int> fix: c.fix;
-                            changed fix => {
-                                if (self.fix == 0 && shoot.fix-row == i) {
-                                    shoot.fix-row = -1;
-                                    again.focus();
-                                }
-                            }
                             min-height: max(Space.hit * SystemLook.text-scale + 2 * Space.s2, row.preferred-height);
                             accessible-role: groupbox;
                             accessible-label: c.label + ": " + root.status-word(c.status);
@@ -270,7 +269,6 @@ export component HelpWindow inherits Window {
                                         enabled: !root.archive-busy || (c.fix != 1 && c.fix != 4) || root.mine(c.fix);
                                         loading: root.archive-busy && root.mine(c.fix);
                                         clicked => { root.fix-requested(c.fix); }
-                                        changed has-focus => { shoot.fix-row = self.has-focus ? i : -1; }
                                     }
                                 }
                             }

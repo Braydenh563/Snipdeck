@@ -40,6 +40,24 @@ pub fn keep_keyboard_soon<C: slint::ComponentHandle + 'static>(ui: &C, give_back
     });
 }
 
+/// The net for a window that scrolls (Settings, Help), after the event being handled: calls `give_back` when the
+/// control that had the keyboard no longer exists. One that is only scrolled out of view keeps it, so nothing takes
+/// the keyboard from a field being typed in.
+pub fn keep_keyboard_if_gone<C: slint::ComponentHandle + 'static>(ui: &C, give_back: fn(&C)) {
+    let weak = ui.as_weak();
+    slint::Timer::single_shot(std::time::Duration::ZERO, move || {
+        let Some(ui) = weak.upgrade().filter(|ui| ui.window().is_visible()) else {
+            return;
+        };
+        let inner = WindowInner::from_pub(ui.window());
+        inner.ensure_tree_instantiated();
+        let gone = inner.focus_item.borrow().upgrade().is_none();
+        if gone {
+            give_back(&ui);
+        }
+    });
+}
+
 /// Brings the rows of `window` (the `if` and `for` instances) up to date with its properties.
 ///
 /// Reading `wanted-height` afterwards gives the height of the window as it would be drawn now.

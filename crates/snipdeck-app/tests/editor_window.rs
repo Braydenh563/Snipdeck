@@ -2226,7 +2226,8 @@ fn deleting_tag_chips_keeps_the_keyboard_on_the_tags_row() {
         assert!(tags.len() >= 3, "{tags:?}");
         support::tab_to(ed.window(), &tags[0]);
         for next in tags[1..].iter().map(String::as_str).chain(["Choose tags"]) {
-            press(ed.window(), &key(Key::Delete));
+            // Held a little too long: it still takes one chip.
+            support::hold(ed.window(), &key(Key::Delete));
             settle();
             assert_eq!(support::focus_label(ed.window()).as_deref(), Some(next));
         }

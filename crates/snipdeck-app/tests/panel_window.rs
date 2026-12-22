@@ -4069,6 +4069,9 @@ fn a_list_that_was_empty_keeps_undoing_with_the_keyboard() {
             assert_eq!(r.titles().len(), left, "one Delete, one item");
         }
         for back in 1..=all.len() {
+            // The empty space over the footer.
+            click_at(r.window(), slint::LogicalPosition::new(160.0, 400.0));
+            settle();
             chord(r.window(), &[Key::Control], "z");
             settle();
             assert_eq!(r.titles().len(), back, "Ctrl+Z number {back}");

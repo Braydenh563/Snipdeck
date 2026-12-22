@@ -761,6 +761,10 @@ export component SettingsPage inherits Window {
             root.backup-now-requested();
         }
     }
+    // The safety net's place (see `keep_keyboard_if_gone`): the control that had the keyboard no longer exists.
+    public function take-keyboard-back() {
+        scope.focus();
+    }
 
     // Rises with each "Reset" of the Privacy section: digits still waiting in its numbers are dropped.
     property <int> recent-resets;
@@ -992,9 +996,9 @@ export component SettingsPage inherits Window {
                                 state: hk.state;
                                 alternatives: hk.alternatives;
                                 test => { root.hotkey-test-requested(i); }
-                                use-chord(chord) => {
+                                use-chord(chord, by-key) => {
                                     // The offers go once one is taken: the shortcut's own field takes the keyboard.
-                                    recorder.focus();
+                                    if (by-key) { recorder.focus(); }
                                     root.hotkey-recorded(i, chord);
                                 }
                             }

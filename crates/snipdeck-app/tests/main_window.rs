@@ -2452,6 +2452,32 @@ fn a_list_that_was_empty_keeps_undoing_with_the_keyboard() {
                 assert_eq!(r.titles().len(), left, "{at}: one Delete, one item");
             }
             for back in 1..=all.len() {
+                // A click on the empty space below the rows takes nothing from the list, however often.
+                let list = element(&r.ui, "Item list", AccessibleRole::List);
+                let at_corner = slint::LogicalPosition::new(
+                    list.absolute_position().x + 6.0,
+                    list.absolute_position().y + list.size().height - 6.0,
+                );
+                for _ in 0..usize::from(by_mouse) {
+                    let button = slint::platform::PointerEventButton::Left;
+                    for event in [
+                        slint::platform::WindowEvent::PointerMoved {
+                            position: at_corner,
+                        },
+                        slint::platform::WindowEvent::PointerPressed {
+                            position: at_corner,
+                            button,
+                        },
+                        slint::platform::WindowEvent::PointerReleased {
+                            position: at_corner,
+                            button,
+                        },
+                    ] {
+                        r.window().dispatch_event(event);
+                    }
+                    frame(&r);
+                    assert!(r.ui.get_items_focused(), "{at}: a click on empty space");
+                }
                 chord(r.window(), &[Key::Control], "z");
                 frame(&r);
                 assert_eq!(r.titles().len(), back, "{at}: Ctrl+Z number {back}");
@@ -2744,5 +2770,29 @@ fn a_drag_or_a_toggle_leaves_the_highlight_and_delete_on_one_row() {
             ));
         }
         assert!(bad.is_empty(), "{bad:#?}");
+    });
+}
+
+/// Audit 7: once F6 has been pressed, a later message does not take the keyboard by itself.
+#[test]
+fn a_message_takes_the_keyboard_only_when_f6_asks() {
+    on_ui_thread(|| {
+        let r = rig();
+        frame(&r);
+        r.ui.invoke_select_requested(0, SelectMode::Replace);
+        r.ui.invoke_focus_items();
+        for _ in 0..2 {
+            press(r.window(), &key(Key::Delete));
+            slint::platform::update_timers_and_animations();
+            assert!(r.ui.get_items_focused(), "the delete message");
+            press(r.window(), &key(Key::F6));
+            slint::platform::update_timers_and_animations();
+            assert_eq!(focus_label(r.window()).as_deref(), Some("Undo"), "F6");
+            press(r.window(), &key(Key::Return));
+            slint::platform::update_timers_and_animations();
+            slint::platform::update_timers_and_animations();
+            assert_eq!(r.ui.get_toast_text(), "Restored 1 item");
+            assert!(r.ui.get_items_focused(), "the message without a button");
+        }
     });
 }

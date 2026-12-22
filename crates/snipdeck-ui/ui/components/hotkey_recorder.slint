@@ -261,6 +261,8 @@ export component HotkeyRecorder inherits VerticalLayout {
             key-pressed(event) => {
                 if (!root.recording) {
                     if (event.text == " " || event.text == "\n") {
+                        // Still held from the button that handed the keyboard here.
+                        if (event.repeat) { return accept; }
                         root.begin-recording();
                         return accept;
                     }

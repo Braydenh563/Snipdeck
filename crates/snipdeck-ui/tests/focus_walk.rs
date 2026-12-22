@@ -470,6 +470,34 @@ fn settings_and_help_hand_the_keyboard_on_when_a_control_goes_with_its_press() {
             "Delete the backup of 2026-10-17",
         );
 
+        // Enter held on "Cancel" goes to "Delete" and must not press it, let alone "Delete for good".
+        let ui = settings_page();
+        let deleted = std::rc::Rc::new(std::cell::Cell::new(0));
+        let log = std::rc::Rc::clone(&deleted);
+        ui.on_backup_delete_requested(move |_| log.set(log.get() + 1));
+        tab_to(&ui, "Delete the backup of 2026-10-17");
+        tap(&ui, Key::Return);
+        tab_to(&ui, "Cancel deleting the backup of 2026-10-17");
+        let enter = key(Key::Return);
+        ui.window()
+            .dispatch_event(slint::platform::WindowEvent::KeyPressed {
+                text: enter.as_str().into(),
+            });
+        for _ in 0..3 {
+            settle();
+            ui.window()
+                .dispatch_event(slint::platform::WindowEvent::KeyPressRepeated {
+                    text: enter.as_str().into(),
+                });
+        }
+        settle();
+        assert_eq!(deleted.get(), 0, "a held Enter deleted a backup");
+        assert_eq!(
+            focus_label(ui.window()),
+            "Delete the backup of 2026-10-17",
+            "a held Enter armed the button it was handed to"
+        );
+
         let ui = settings_page();
         ui.set_master_state(2);
         let weak = ui.as_weak();

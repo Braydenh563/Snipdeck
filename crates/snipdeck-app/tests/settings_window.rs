@@ -4273,14 +4273,20 @@ fn a_changed_or_removed_program_leaves_the_keyboard_on_its_list() {
         slint::platform::update_timers_and_animations();
         let after = |label: &str, with: Key| {
             support::tab_to(r.ui.window(), label);
-            press(r.ui.window(), &key(with));
+            // Held a little too long: it still takes one row.
+            support::hold(r.ui.window(), &key(with));
             slint::platform::update_timers_and_animations();
             held(&r, label)
         };
-        assert_eq!(
-            after("Paste key for one.exe", Key::DownArrow),
-            "Paste key for one.exe"
-        );
+        let choice = |r: &Rig| r.ui.get_paste_rules().row_data(0).expect("one.exe").choice;
+        let was = choice(&r);
+        support::tab_to(r.ui.window(), "Paste key for one.exe");
+        for step in [Key::Return, Key::DownArrow, Key::Return] {
+            press(r.ui.window(), &key(step));
+            slint::platform::update_timers_and_animations();
+        }
+        assert_ne!(choice(&r), was, "control: another key is chosen");
+        assert_eq!(held(&r, "another paste key"), "Paste key for one.exe");
         assert_eq!(
             after("Remove one.exe from the list", Key::Return),
             "Remove two.exe from the list"

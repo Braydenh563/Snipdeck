@@ -11,7 +11,8 @@ export component HotkeyHealthLine inherits VerticalLayout {
     // The shortcut's name, for the spoken labels.
     in property <string> name;
     callback test();
-    callback use-chord(chord: string);
+    // `by-key`: the offer had the keyboard, which goes with it.
+    callback use-chord(chord: string, by-key: bool);
 
     spacing: Space.s1;
 
@@ -47,7 +48,7 @@ export component HotkeyHealthLine inherits VerticalLayout {
             size: ButtonSize.sm;
             text: @tr("Use {}", chord);
             a11y-label: @tr("Use {} for {}", chord, root.name);
-            clicked => { root.use-chord(chord); }
+            clicked => { root.use-chord(chord, self.has-focus); }
         }
     }
 }

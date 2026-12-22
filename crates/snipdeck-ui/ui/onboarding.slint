@@ -476,9 +476,9 @@ export component OnboardingWindow inherits Window {
                                         state: hk.state;
                                         alternatives: hk.alternatives;
                                         test => { root.hotkey-test-requested(i); }
-                                        use-chord(chord) => {
+                                        use-chord(chord, by-key) => {
                                             // The offers go once one is taken: the shortcut's own field takes the keyboard.
-                                            recorder.focus();
+                                            if (by-key) { recorder.focus(); }
                                             root.hotkey-recorded(i, chord);
                                         }
                                     }

@@ -1702,8 +1702,15 @@ export component MainWindow inherits Window {
 
     root-scope := FocusScope {
         // Not a Tab stop of its own (MAIN-57): it only catches the window's keys; it has no name to read and nothing
-        // drawn as focused. A click or a call to `focus()` can still give it the focus.
+        // drawn as focused. A call to `focus()` gives it the focus (see `take-keyboard-back`); a click on an empty part of
+        // the window does too, and the items take it from there, or the arrows and Delete would be dead (audit 7).
         focus-on-tab-navigation: false;
+        changed has-focus => {
+            if (self.has-focus && !root.overlay-open) {
+                root.mouse-focus = true;
+                root.focus-items();
+            }
+        }
         capture-key-pressed(event) => {
             // An IME composition gets every key, Esc included (it cancels the composition).
             if (search.composing) {
