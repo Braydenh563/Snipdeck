@@ -8,3 +8,6 @@
 - One `undo-tool()` (B's, which also restores the kind); Ctrl+Z calls it.
 - `Backup` is a 3-tuple here (selection added): B's `wire_ask` passes `&Backup` to `apply_tool`.
 - Add a test: Ctrl+Z after "Ask each time" restores text and kind.
+
+Base merged (2026-12-22, includes roam-b's keep-selection, #259). For #268 also: one `'z'` UNLISTED entry in
+shortcut_coverage.rs, and the Ctrl+Z condition is `root.has-backup` (not `asked-from-kind >= 0 && has-backup`).
