@@ -223,6 +223,9 @@ msgstr "スニペットを追加"
 msgid "Add list"
 msgstr "リストを追加"
 
+msgid "Add question"
+msgstr "質問を追加"
+
 msgid "Add selected item to paste stack"
 msgstr "選択したスニペットを貼り付けスタックに追加"
 
@@ -314,6 +317,10 @@ msgstr "スニペットも削除"
 msgid "Also forget the encryption key"
 msgstr "暗号化キーも削除する"
 
+msgid "Also in {n} other place"
+msgid_plural "Also in {n} other places"
+msgstr[0] "ほかの {n} か所にも適用"
+
 msgid "Also keep what I copy?"
 msgstr "コピーした内容も保存しますか？"
 
@@ -350,6 +357,9 @@ msgstr "入力した値をもう一度（変換付き）"
 msgid "An item is open in the editor, so the pasted text was not added. Close it, then paste again."
 msgstr "エディターでスニペットを開いているため、貼り付けたテキストは追加されませんでした。閉じてからもう一度貼り付けてください。"
 
+msgid "An item is open in the editor. Close it, then make the template again."
+msgstr "エディターでスニペットが開いています。閉じてから、もう一度テンプレートを作成してください。"
+
 msgid "Analogous"
 msgstr "類似色"
 
@@ -372,7 +382,7 @@ msgid "Another item already uses this trigger."
 msgstr "このトリガーは別のスニペットですでに使われています。"
 
 msgid "Another job on your library is still running. Try again when it has finished."
-msgstr "イブラリの別の処理がまだ実行中です。完了してからもう一度お試しください。"
+msgstr "ライブラリの別の処理がまだ実行中です。完了してからもう一度お試しください。"
 
 msgid "Another list on this board already has this name."
 msgstr "このボードの別のリストがすでにこの名前を使っています。"
@@ -382,6 +392,9 @@ msgstr "別のプログラムが {} を既に使用しています。"
 
 msgid "Another program is using your Snipdeck library, so Snipdeck can’t open it. Close any other Snipdeck and any program that has the folder open, then start Snipdeck again."
 msgstr "別のプログラムが Snipdeck のライブラリを使用しているため、Snipdeck で開けません。ほかの Snipdeck とフォルダーを開いているプログラムをすべて閉じてから、Snipdeck をもう一度起動してください。"
+
+msgid "Another question already has this name. Choose a different one."
+msgstr "別の質問がすでにこの名前を使っています。別の名前を選んでください。"
 
 msgid "Anywhere in Windows"
 msgstr "Windows のどこでも"
@@ -409,6 +422,12 @@ msgstr "矢印キーでパネルの大きさを変えます"
 
 msgid "As soon as it is typed"
 msgstr "入力するとすぐ"
+
+msgid "Ask each time…"
+msgstr "毎回尋ねる…"
+
+msgid "Ask for “{}” each time you use this item"
+msgstr "このスニペットを使うたびに「{}」を尋ねる"
 
 msgid "Asks for a date, today if left empty"
 msgstr "日付を尋ねます。空のままなら今日の日付です"
@@ -485,6 +504,9 @@ msgstr "選択肢の前に付けると、最初に選ばれる選択肢になり
 
 msgid "Below"
 msgstr "下"
+
+msgid "Blank"
+msgstr "空欄"
 
 msgid "Blue"
 msgstr "青"
@@ -651,8 +673,8 @@ msgstr "ゆったり行、コンパクト行、タイルから選べます。"
 msgid "Choose folder…"
 msgstr "フォルダーを選択…"
 
-msgid "Choose one to add it where the cursor is. It is filled in when you use the item."
-msgstr "カーソルの位置に追加するものを選びます。スニペットを使うときに入力されます。"
+msgid "Choose one to add it at the cursor, or select text first to turn it into one."
+msgstr "選ぶとカーソル位置に追加します。先にテキストを選択すると、そのテキストを変換します。"
 
 msgid "Choose tags"
 msgstr "タグを選択"
@@ -1229,6 +1251,9 @@ msgstr "ダーク"
 msgid "Data folder"
 msgstr "データフォルダー"
 
+msgid "Date"
+msgstr "日付"
+
 msgid "Date and time format"
 msgstr "日付と時刻の形式"
 
@@ -1725,6 +1750,9 @@ msgstr "書式付き（アプリのフォントを維持）：Word、OneNote、O
 msgid "Fraktur"
 msgstr "フラクトゥール"
 
+msgid "From an earlier form. Fills in only what you have not answered yet."
+msgstr "以前のフォームから。まだ答えていない項目だけを入力します。"
+
 msgid "From another library"
 msgstr "別のライブラリから"
 
@@ -1754,6 +1782,9 @@ msgstr "ボードに名前を付けてください。"
 
 msgid "Give the list a name."
 msgstr "リストに名前を付けてください。"
+
+msgid "Give the question a name."
+msgstr "質問に名前を付けてください。"
 
 msgid "Gives the Panel a taskbar button and an Alt+Tab entry while it is on screen. Pasting still goes to the app you were in before. Off keeps it out of both; the tray icon and the Panel shortcut still bring it back."
 msgstr "パネルが表示されている間、タスクバーのボタンと Alt+Tab の項目を表示します。貼り付けは、直前に使っていたアプリに入ります。オフにすると両方に表示されません。トレイアイコンとパネルのショートカットからは引き続き表示できます。"
@@ -2288,6 +2319,9 @@ msgstr "長い形式：{}"
 msgid "Lowest: {}"
 msgstr "最小：{}"
 
+msgid "Made from the items you selected, which stay as they are. Each part in curly brackets is a place where they differ."
+msgstr "選択したスニペットから作成しました。元のスニペットは変わりません。波かっこの部分は、内容が異なる箇所です。"
+
 msgid "Main list"
 msgstr "メインリスト"
 
@@ -2302,6 +2336,9 @@ msgstr "メインリストの密度：コンパクト"
 
 msgid "Main window"
 msgstr "メインウィンドウ"
+
+msgid "Make a template from these…"
+msgstr "選択中のスニペットからテンプレートを作成…"
 
 msgid "Make current"
 msgstr "現在の色にする"
@@ -2573,6 +2610,12 @@ msgstr "名前"
 msgid "Name for the new tag"
 msgstr "新しいタグの名前"
 
+msgid "Name of the question"
+msgstr "質問の名前"
+
+msgid "Name of the question, such as Customer"
+msgstr "質問の名前（例：顧客）"
+
 msgid "Names can have at most {} characters"
 msgstr "名前は最大 {} 文字までです"
 
@@ -2822,6 +2865,9 @@ msgstr "このラベルのものはありません"
 msgid "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} day, whichever comes first. Passwords from password managers and sensitive items are never kept."
 msgid_plural "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and sensitive items are never kept."
 msgstr[0] "「はい」を選ぶまで何も保存されず、設定でいつでも変更できます。「最近」は、コピーしたテキストを、直近 {} 件または {} 日間のどちらか先に達した分だけ、このコンピューターにのみ保存します。パスワード管理ツールからのパスワードや機密スニペットは保存されません。"
+
+msgid "Nothing left to fill in"
+msgstr "入力する項目はもうありません"
 
 msgid "Nothing matches the filter"
 msgstr "絞り込みに一致するものはありません"
@@ -3083,8 +3129,8 @@ msgstr "別の色"
 msgid "Other items may have the same name. Unlock and open an item before you delete it: one that opens is fine."
 msgstr "同じ名前のスニペットがほかにもある可能性があります。削除する前に、ロックを解除してスニペットを開いてください。開けるものは正常です。"
 
-msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on) and the clipboard when you use an item."
-msgstr "このフォルダーの外にSnipdeckが書き込むのは、Windowsのスタートアップ登録（オンにした場合）、エクスプローラーの右クリックメニュー（オンのままの場合）、スニペットを使うときのクリップボードだけです。"
+msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on), the clipboard when you use an item, and, when you paste a File item, copies of its files in %TEMP%\\Snipdeck or %USERPROFILE%\\Snipdeck paste files, removed by a later paste, a cleared clipboard or the next start."
+msgstr "このフォルダー以外に Snipdeck が書き込むのは、Windows のスタートアップ登録（オンにした場合）、エクスプローラーの右クリックメニュー（オンのままにした場合）、スニペットを使うときのクリップボード、そしてファイルのスニペットを貼り付けるときのファイルのコピーだけです。コピーは %TEMP%\\Snipdeck または %USERPROFILE%\\Snipdeck paste files に置かれ、次の貼り付け、クリップボードの消去、次回の起動のいずれかで削除されます。"
 
 msgid "PNG ink: dark (click for theme colour)"
 msgstr "PNGの色：濃色（クリックでテーマ色）"
@@ -3991,6 +4037,9 @@ msgstr "ヒントを見る"
 msgid "Select"
 msgstr "選択"
 
+msgid "Select a part of the text that changes, such as a name. Snipdeck asks for it when you use the item."
+msgstr "名前など、変わる部分を選択してください。スニペットを使うときに Snipdeck が尋ねます。"
+
 msgid "Select all"
 msgstr "すべて選択"
 
@@ -4006,17 +4055,26 @@ msgstr "すべてのスニペットを選択"
 msgid "Select items"
 msgstr "スニペットを選択"
 
+msgid "Select only text, code or link items. Pictures, files and templates can’t be used."
+msgstr "テキスト、コード、リンクのスニペットだけを選択してください。画像、ファイル、テンプレートは使えません。"
+
 msgid "Select or unselect the row"
 msgstr "行の選択を切り替える"
 
 msgid "Select part of it, then click a style to rewrite that part."
 msgstr "一部を選択して、スタイルをクリックすると書き換えます。"
 
+msgid "Select plain text only, not part of a placeholder."
+msgstr "プレースホルダーの一部ではなく、通常のテキストだけを選択してください。"
+
 msgid "Select several items"
 msgstr "複数のスニペットを選択"
 
 msgid "Select the items to group first"
 msgstr "先にグループ化するスニペットを選択してください"
+
+msgid "Select the part of the text that changes, such as a name."
+msgstr "名前など、テキストの変わる部分を選択してください。"
 
 msgid "Selected symbol"
 msgstr "選択中の記号"
@@ -4225,6 +4283,9 @@ msgstr "Snipdeck（ショートカットは一時停止中）"
 
 msgid "Snipdeck always keeps the default board"
 msgstr "デフォルトのボードは常に残ります"
+
+msgid "Snipdeck asks for “{0}” each time you use this item, and suggests “{1}”."
+msgstr "このスニペットを使うたびに、Snipdeck が「{0}」を尋ね、「{1}」を候補として表示します。"
 
 msgid "Snipdeck cannot write to its data folder: {}"
 msgstr "Snipdeck はデータフォルダーに書き込めません：{}"
@@ -4602,6 +4663,9 @@ msgstr "そのファイルは {} MB を超えています。スニペットに�
 msgid "That is too many files to add at once"
 msgstr "一度に追加するファイルが多すぎます"
 
+msgid "That is too much text to compare. Select fewer or shorter items."
+msgstr "比較するテキストが多すぎます。スニペットの数を減らすか、短いものを選択してください。"
+
 msgid "That isn’t a Beeftext export."
 msgstr "これは Beeftext のエクスポートではありません。"
 
@@ -4656,6 +4720,9 @@ msgstr "ごみ箱は空です"
 msgid "The Windows clipboard history has no text in it yet. Copy some text, then try again."
 msgstr "クリップボードの履歴にはまだテキストがありません。テキストをコピーしてから、もう一度お試しください。"
 
+msgid "The attachments take {} MB; a backup holds at most {} MB in all. Past that, backups stop. Delete the largest pictures and files you no longer need."
+msgstr "添付ファイルは {} MB あります。バックアップに入るのは合計 {} MB までです。これを超えるとバックアップできなくなります。不要になった大きな画像やファイルを削除してください。"
+
 msgid "The backups cannot be read: {}"
 msgstr "バックアップを読み取れません：{}"
 
@@ -4678,6 +4745,12 @@ msgstr "色の選択がタイムアウトしました"
 msgid "The current version of {} sensitive item was not in the backup."
 msgid_plural "The current versions of {} sensitive items were not in the backup."
 msgstr[0] "機密スニペット {} 件の最新版がバックアップに含まれていませんでした。"
+
+msgid "The data folder is in a folder {} syncs. A sync client or a share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups in the synced folder instead."
+msgstr "データ フォルダーは {} が同期するフォルダー内にあります。同期ソフトや共有フォルダーは、ライブラリを途中までコピーしたり、2 台のコンピューターで同時に開いたりすることがあり、破損の原因になります。ライブラリはローカル ディスクに置き、代わりにバックアップを同期フォルダーに保存してください。"
+
+msgid "The data folder is in a network location. A sync client or a share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups in the synced folder instead."
+msgstr "データ フォルダーはネットワーク上の場所にあります。同期ソフトや共有フォルダーは、ライブラリを途中までコピーしたり、2 台のコンピューターで同時に開いたりすることがあり、破損の原因になります。ライブラリはローカル ディスクに置き、代わりにバックアップを同期フォルダーに保存してください。"
 
 msgid "The disk is full, so Snipdeck can’t open your library. Your library was left as it was. Free up some space, then start Snipdeck again."
 msgstr "ディスクがいっぱいのため、Snipdeck でライブラリを開けません。ライブラリは変更されていません。空き容量を増やしてから、Snipdeck をもう一度起動してください。"
@@ -4722,8 +4795,38 @@ msgstr "キーを確認できません：{}"
 msgid "The key opens the encrypted items in exports you saved earlier. If you forget it, those items can never be opened again."
 msgstr "このキーは、以前に保存したエクスポート内の暗号化されたスニペットを開くためのものです。削除すると、それらのスニペットは二度と開けません。"
 
+msgid "The last trigger was not expanded: a Snipdeck window was in front."
+msgstr "直前のトリガーは展開されませんでした：Snipdeck のウィンドウが手前にありました。"
+
+msgid "The last trigger was not expanded: another key was typed before it went out."
+msgstr "直前のトリガーは展開されませんでした：展開される前に別のキーが入力されました。"
+
+msgid "The last trigger was not expanded: its item changed (now Sensitive, or the code was reassigned)."
+msgstr "直前のトリガーは展開されませんでした：スニペットが変更されました （機密になったか、コードが割り当て直されました）。"
+
+msgid "The last trigger was not expanded: no text field had the focus."
+msgstr "直前のトリガーは展開されませんでした：どのテキスト欄にもフォーカスがありませんでした。"
+
+msgid "The last trigger was not expanded: the Picker or a fill form was open."
+msgstr "直前のトリガーは展開されませんでした：ピッカーか入力フォームが開いていました。"
+
+msgid "The last trigger was not expanded: the field is a password box (or could not be checked in time)."
+msgstr "直前のトリガーは展開されませんでした：入力欄がパスワード欄です （または時間内に確認できませんでした）。"
+
+msgid "The last trigger was not expanded: the focus moved to another window or field."
+msgstr "直前のトリガーは展開されませんでした：フォーカスが別のウィンドウまたは欄に移りました。"
+
+msgid "The last trigger was not expanded: the program is on the \"never paste\" list."
+msgstr "直前のトリガーは展開されませんでした：そのプログラムは「貼り付けない」リストに入っています。"
+
+msgid "The last trigger was not expanded: the program runs as administrator."
+msgstr "直前のトリガーは展開されませんでした：そのプログラムは管理者として実行されています。"
+
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "ライブラリのロックを解除または変更できませんでした。何も変更されていません。"
+
+msgid "The library holds {} items; a backup holds at most {}. Past that, backups stop. Delete what you no longer need or export a part and remove it."
+msgstr "ライブラリには {} 件のスニペットがあります。バックアップに入るのは {} 件までです。これを超えるとバックアップできなくなります。不要なものを削除するか、一部をエクスポートしてから取り除いてください。"
 
 msgid "The licences of the libraries Snipdeck is built from. Emoji art: Microsoft Fluent Emoji (MIT). Icons: Phosphor (MIT). Emoji names and keywords: Unicode CLDR (Unicode-3.0)."
 msgstr "Snipdeck のビルドに使われているライブラリのライセンスです。絵文字の画像：Microsoft Fluent Emoji (MIT)。アイコン：Phosphor (MIT)。絵文字の名前とキーワード：Unicode CLDR (Unicode-3.0)。"
@@ -4733,9 +4836,6 @@ msgstr "リストには最大 {} 個のプログラムを登録できます。"
 
 msgid "The list “{}” is deleted for good, with {}. This can’t be undone."
 msgstr "リスト「{}」を完全に削除します（{}を含む）。この操作は元に戻せません。"
-
-msgid "The master password could not be changed. Nothing was changed. If this keeps failing, clear Recent and try again."
-msgstr "マスターパスワードを変更できませんでした。何も変更されていません。失敗が繰り返される場合は、「最近」を消去してからもう一度お試しください。"
 
 msgid "The newest backup is from {}, {} days ago ({} kept)."
 msgstr "最新のバックアップは {}（{} 日前）です（{} 件を保管）。"
@@ -4817,6 +4917,12 @@ msgstr "保存先のリストがありません。先にリストを追加して
 msgid "These shortcuts are not working: {}. Settings > Shortcuts says why."
 msgstr "次のショートカットが動作していません：{}。理由は 設定 > ショートカット で確認できます。"
 
+msgid "These texts are the same, so there is nothing to fill in"
+msgstr "テキストが同じなので、入力する箇所がありません"
+
+msgid "These texts have too little in common for one template"
+msgstr "テキストの共通部分が少なすぎて、1つのテンプレートにできません"
+
 msgid "Third-party notices"
 msgstr "サードパーティの通知"
 
@@ -4878,6 +4984,9 @@ msgstr "このリストは空です"
 
 msgid "This looks like a password or key, so it was not saved. Check it, then save."
 msgstr "パスワードまたはキーのようなので保存しませんでした。確認してから保存してください。"
+
+msgid "This number can be read two ways. Type it without thousands separators, such as {}."
+msgstr "この数値は二通りに読めます。桁区切りを使わずに入力してください（例：{}）。"
 
 msgid "This screen could not be captured"
 msgstr "この画面はキャプチャできませんでした"
@@ -4960,8 +5069,8 @@ msgstr "あとでバックアップを戻すには、設定 > バックアップ
 msgid "To paste several items in order, open an item’s menu and choose Add to paste stack."
 msgstr "複数のスニペットを順番に貼り付けるには、スニペットのメニューを開いて「貼り付けスタックに追加」を選びます。"
 
-msgid "To remove everything, use Erase library under Backups and your data, then delete the folder."
-msgstr "すべて削除するには、「バックアップとデータ」の「ライブラリを削除」を使い、そのあとフォルダーを削除してください。"
+msgid "To remove everything, use Erase library under Backups and your data, then delete that folder and, if it is still there, the folder of pasted files."
+msgstr "すべて削除するには、「バックアップとデータ」の「ライブラリを削除」を使ってから、このフォルダーを削除し、貼り付けたファイルのフォルダーが残っていればそれも削除してください。"
 
 msgid "Today is {} and it is {}. Placeholders in braces fill in when you use the card."
 msgstr "今日は{}で、時刻は{}です。波かっこ内のプレースホルダーは、カードを使うときに入力されます。"
@@ -5194,6 +5303,9 @@ msgstr "タグなし"
 msgid "Up or Down"
 msgstr "↑または↓"
 
+msgid "Updating your library…"
+msgstr "ライブラリを更新しています…"
+
 msgid "Use"
 msgstr "使用"
 
@@ -5208,6 +5320,9 @@ msgstr "{} 文字までです。"
 
 msgid "Use just the program’s file name, like notepad.exe."
 msgstr "notepad.exe のように、プログラムのファイル名だけを入力してください。"
+
+msgid "Use last answers"
+msgstr "前回の回答を使う"
 
 msgid "Use result N"
 msgstr "結果 N を使用"
@@ -5472,6 +5587,9 @@ msgstr "現在のライブラリは削除されず、脇に置かれます。こ
 
 msgid "Your first item"
 msgstr "最初のスニペット"
+
+msgid "Your library couldn’t be encrypted again, so nothing was changed. If this keeps failing, clear Recent and try again."
+msgstr "ライブラリを再暗号化できなかったため、何も変更されていません。失敗が繰り返される場合は、「最近」を消去してからもう一度お試しください。"
 
 msgid "Your library couldn’t be opened, so it was moved aside to {} in your Snipdeck data folder. Settings > Backups and your data > Restore brings back a backup."
 msgstr "ライブラリを開けなかったため、Snipdeck のデータフォルダー内の {} に移動しました。設定 > バックアップとデータ > 復元 でバックアップを戻せます。"
@@ -5852,6 +5970,9 @@ msgstr "ピン留め"
 msgid "pin always on top stay hide click away blur"
 msgstr "ピン 常に手前 残す 隠す 外をクリック"
 
+msgid "placeholders blanks fill in form examples combine merge similar"
+msgstr "プレースホルダー 空欄 入力 フォーム 例 結合 まとめる 似た"
+
 msgid "preferences options configure hotkeys theme backup"
 msgstr "設定 オプション 構成 ホットキー テーマ バックアップ"
 
@@ -6090,6 +6211,10 @@ msgid "{} file in this archive is not known to this version and was left out."
 msgid_plural "{} files in this archive are not known to this version and were left out."
 msgstr[0] "このアーカイブ内の {} 件のファイルは、このバージョンでは対応していないため除外されました。"
 
+msgid "{} file was not imported: only .txt and .md files are."
+msgid_plural "{} files were not imported: only .txt and .md files are."
+msgstr[0] "{} 件のファイルは取り込まれませんでした。取り込めるのは .txt と .md のファイルだけです。"
+
 msgid "{} file, {} in all"
 msgid_plural "{} files, {} in all"
 msgstr[0] "{} 件、合計 {} 件"
@@ -6182,6 +6307,10 @@ msgstr[0] "{} 件のスニペットのピン留めを解除しました"
 msgid "{} item with an attachment that could not be read was left out when this file was made."
 msgid_plural "{} items with an attachment that could not be read were left out when this file was made."
 msgstr[0] "読み取れない添付ファイルがあるため、このファイルの作成時に {} 件のスニペットが除外されました。"
+
+msgid "{} list name, with its board’s name in front, was too long and was cut."
+msgid_plural "{} list names, with their board’s name in front, were too long and were cut."
+msgstr[0] "ボード名を前に付けたリスト名 {} 件が長すぎたため、切り詰められました。"
 
 msgid "{} match in all boards"
 msgid_plural "{} matches in all boards"
@@ -6339,6 +6468,12 @@ msgstr "{}.{} MB"
 msgid "{}/{}"
 msgstr "{}/{}"
 
+msgid "{}: Beeftext's loose matching was not carried over. Check when it fires."
+msgstr "{}: Beeftext の緩やかな一致は引き継がれませんでした。いつ発動するか確認してください。"
+
+msgid "{}: Espanso's capitalize_words style was not carried over."
+msgstr "{}: Espanso の capitalize_words スタイルは引き継がれませんでした。"
+
 msgid "{}: Snipdeck does not know the date format {}, so it was left as written."
 msgstr "{}：Snipdeck は日付の形式 {} を認識しないため、そのままにしました。"
 
@@ -6354,8 +6489,17 @@ msgstr "{}：テキストがない（画像などの内容）ため、スキッ�
 msgid "{}: it has no trigger and was skipped."
 msgstr "{}：トリガーがないため、スキップしました。"
 
+msgid "{}: it was only for some apps ({}), but here it works in every app."
+msgstr "{}：一部のアプリ（{}）専用でしたが、ここではすべてのアプリで働きます。"
+
+msgid "{}: it was switched off, so it came in without its trigger."
+msgstr "{}：オフになっていたため、トリガーなしで取り込みました。"
+
 msgid "{}: its Markdown or HTML text is kept as written."
 msgstr "{}：Markdown または HTML のテキストはそのまま残しました。"
+
+msgid "{}: its date has an offset or a time zone Snipdeck cannot use, so it was left as written."
+msgstr "{}：日付に Snipdeck で使えないオフセットかタイムゾーンがあるため、そのままにしました。"
 
 msgid "{}: its only trigger is a regular expression, which Snipdeck cannot use, so it was skipped."
 msgstr "{}：唯一のトリガーが正規表現で、Snipdeck では使えないため、スキップしました。"
@@ -6368,6 +6512,9 @@ msgstr "{}: Tab キーで挿入"
 
 msgid "{}: some rows have more than 256 columns, and the extra columns were ignored."
 msgstr "{}：256 列を超える行があり、超えた列は無視しました。"
+
+msgid "{}: the date's own language ({}) was not kept; dates follow your language."
+msgstr "{}：日付に指定された言語（{}）は引き継がれません。日付はお使いの言語で表示されます。"
 
 msgid "{}: the first row is not a heading Snipdeck knows, so it was imported as an item."
 msgstr "{}：1 行目は Snipdeck が認識できる見出しではないため、スニペットとして取り込みました。"
@@ -6407,9 +6554,6 @@ msgstr "{}：{} は、トリガーにスペースは使えず 32 文字までな
 
 msgid "{}: {} was not kept as a trigger, because an item has one trigger."
 msgstr "{}：{} は、1 つのスニペットにトリガーは 1 つだけなので、トリガーとして残しませんでした。"
-
-msgid "{}: {} was not kept as a trigger, because it fires after a separator and a Snipdeck trigger does not wait for one."
-msgstr "{}：{} は区切り文字の後で動作するもので、Snipdeck のトリガーは区切りを待たないため、トリガーとして残しませんでした。"
 
 msgid "{}; {}"
 msgstr "{}、{}"
@@ -6478,6 +6622,10 @@ msgstr "スペース"
 msgctxt "key"
 msgid "Up"
 msgstr "↑"
+
+msgctxt "person"
+msgid "Name"
+msgstr "名前"
 
 msgctxt "shortcut row"
 msgid "Hello"

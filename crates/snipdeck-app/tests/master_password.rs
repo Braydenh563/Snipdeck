@@ -980,6 +980,62 @@ fn typing_in_the_fill_form_of_a_sensitive_template_counts_as_activity() {
 }
 
 #[test]
+fn last_answers_are_never_kept_from_a_sensitive_template_and_a_lock_forgets_them() {
+    let mut r = with_password();
+    let make = |r: &mut Rig, title: &str, sensitive: bool| {
+        r.ctl.open_new_item(Origin::Main);
+        let v = r.ctl.item_editor_view().expect("editor");
+        r.ctl.item_editor_save(&EditorInput {
+            kind: snipdeck_core::ItemKind::Template,
+            sensitive,
+            title: title.into(),
+            // The editor stops at a second item with the same content.
+            content: format!("{title}: dear {{field:Name}}"),
+            ..v.fields
+        });
+        let items = r.ctl.store().all_items().expect("items");
+        items.into_iter().find(|i| i.title == title).expect("it").id
+    };
+    let (secret, open) = (
+        make(&mut r, "Secret letter", true),
+        make(&mut r, "Letter", false),
+    );
+    let offered = |r: &mut Rig, id| {
+        r.ctl.use_item(id, UseMode::Copy);
+        let offered = r.ctl.side_view().fill.expect("the form").last_answers;
+        r.ctl.cancel_fill();
+        offered
+    };
+    let answer = |r: &mut Rig, id, name: &str| {
+        r.ctl.use_item(id, UseMode::Copy);
+        let submission = r.ctl.take_fill(&[name.to_owned()]).expect("answered");
+        let _ = r.ctl.run_fill(submission);
+    };
+    answer(&mut r, secret, "Ada");
+    assert_eq!(offered(&mut r, open), [], "a sensitive answer stays put");
+    answer(&mut r, open, "Bob");
+    assert_eq!(offered(&mut r, open), [(0, "Bob".to_owned())]);
+    // The template became sensitive: its answers are no longer offered, there or anywhere.
+    let plain = make(&mut r, "Note", false);
+    assert_eq!(offered(&mut r, plain), [(0, "Bob".to_owned())]);
+    r.ctl.open_item_editor(open);
+    let v = r.ctl.item_editor_view().expect("editor");
+    r.ctl.item_editor_save(&EditorInput {
+        sensitive: true,
+        ..v.fields
+    });
+    assert_eq!(offered(&mut r, plain), []);
+    // A form that stays open over a lock keeps nothing of what was typed before it.
+    r.ctl.use_item(plain, UseMode::Copy);
+    r.ctl.lock_now();
+    let _ = r.ctl.take_fill(&["Eve".to_owned()]).expect("still open");
+    assert_eq!(offered(&mut r, plain), []);
+    answer(&mut r, plain, "Bob");
+    r.ctl.lock_now();
+    assert_eq!(offered(&mut r, plain), [], "the lock forgot it");
+}
+
+#[test]
 fn the_library_locks_after_the_idle_time_and_asks_again() {
     let mut r = with_password();
     assert_eq!(r.ctl.idle_lock_wait(), Some(IDLE_LOCK));
@@ -2954,5 +3010,27 @@ fn a_damaged_item_is_named_when_the_first_password_is_set() {
         panic!("it must name the item");
     };
     assert_eq!(items.iter().map(|i| i.id).collect::<Vec<_>>(), [r.id]);
+    assert_eq!(r.ctl.master_password_state(), MasterState::NotSet);
+}
+
+/// Setting a password over a key that is already there re-seals the library too.
+#[test]
+fn a_failed_re_seal_while_setting_a_password_is_named_as_one() {
+    let mut r = rig();
+    rusqlite::Connection::open(r.data.path().join("snipdeck.db"))
+        .expect("database")
+        .execute_batch(
+            "CREATE TRIGGER stop BEFORE UPDATE ON key_ring BEGIN SELECT RAISE(ABORT, 'no'); END",
+        )
+        .expect("trigger");
+    let job = r
+        .ctl
+        .begin_set_master_password(password(), password())
+        .expect("checked");
+    assert_eq!(job.op(), MasterOp::Set { exists: true });
+    assert_eq!(
+        r.ctl.finish_master(run_elsewhere(job)),
+        Err(MasterProblem::ReSealFailed)
+    );
     assert_eq!(r.ctl.master_password_state(), MasterState::NotSet);
 }

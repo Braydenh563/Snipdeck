@@ -1723,6 +1723,13 @@ impl MainModel {
         self.cursor = index.min(self.keys().len().saturating_sub(1));
     }
 
+    /// Makes item `id` the one selected row, when it is among the rows now shown.
+    pub fn select_item(&mut self, id: ItemId) {
+        if let Some(at) = self.keys().iter().position(|k| *k == Key::Item(id)) {
+            self.select(at, SelectMode::Replace);
+        }
+    }
+
     /// Applies a click or key on row `index`; an index past the end is ignored.
     pub fn select(&mut self, index: usize, mode: SelectMode) {
         let keys = self.keys();

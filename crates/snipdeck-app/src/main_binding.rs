@@ -1689,12 +1689,12 @@ fn watch_place<S, C, K, T>(
                 && let Some(controller) = controller.upgrade()
                 && let Ok(mut controller) = controller.try_borrow_mut()
             {
-                let previous = controller.settings().main_window;
+                let previous = controller.settings().main_window.clone();
                 let place = slint_window
                     .with_winit_window(|w| place_of(w, previous))
                     .flatten();
                 if let Some(place) = place {
-                    controller.remember_main_window(place);
+                    controller.remember_main_window(&place);
                 }
             }
             EventResult::Propagate
@@ -1806,7 +1806,7 @@ impl MainUi {
                 if !placed.replace(true) {
                     // Where the user left it (then cut to the screen below); only once, as a
                     // hidden window keeps its place.
-                    let saved = controller.borrow().settings().main_window;
+                    let saved = controller.borrow().settings().main_window.clone();
                     if let Some(place) = saved {
                         restore_place(window.window(), &place);
                     }
@@ -2753,6 +2753,7 @@ fn action_of(action: ui::ItemAction) -> MainAction {
         ui::ItemAction::Pin => MainAction::Pin,
         ui::ItemAction::Stack => MainAction::Stack,
         ui::ItemAction::Duplicate => MainAction::Duplicate,
+        ui::ItemAction::MakeTemplate => MainAction::MakeTemplate,
         ui::ItemAction::Move => MainAction::Move,
         ui::ItemAction::Tag => MainAction::Tag,
         ui::ItemAction::PasteAs => MainAction::PasteAs,

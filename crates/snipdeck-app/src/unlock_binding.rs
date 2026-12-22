@@ -40,6 +40,7 @@ pub fn slint_problem(problem: &MasterProblem) -> ui::MasterProblem {
         MasterProblem::Failed => ui::MasterProblem::Failed,
         MasterProblem::ReSealFailed => ui::MasterProblem::ReSealFailed,
         MasterProblem::Unreadable(_) => ui::MasterProblem::Unreadable,
+        MasterProblem::DiskFull => ui::MasterProblem::DiskFull,
         MasterProblem::Wait => ui::MasterProblem::Wait,
         MasterProblem::HelloFailed => ui::MasterProblem::HelloFailed,
         MasterProblem::HelloCancelled => ui::MasterProblem::HelloCancelled,

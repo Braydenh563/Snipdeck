@@ -64,7 +64,11 @@ where
     fn name_pause(&self, toast: Toast) -> Toast {
         let refused = matches!(
             toast.message,
-            ToastMessage::Failed | ToastMessage::ChangeFailed(_) | ToastMessage::NotSaved
+            ToastMessage::Failed
+                | ToastMessage::ChangeFailed(_)
+                | ToastMessage::NotSaved
+                | ToastMessage::DeleteFailed(_)
+                | ToastMessage::TrashPurgeFailed
         );
         if refused && self.store.writes_paused() {
             return Toast {

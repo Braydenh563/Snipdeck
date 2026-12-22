@@ -3,7 +3,7 @@
 
 use super::*;
 use crate::{controller::FRONT_WAIT, main_window::Section};
-use snipdeck_platform::pipeline::Error;
+use snipdeck_platform::{payload::Payload, pipeline::Error};
 use snipdeck_store::TagRepo;
 
 fn chat() -> Target {
@@ -323,6 +323,107 @@ fn a_template_cut_off_part_way_leaves_no_secret_on_the_clipboard() {
         let left = w.ctl.services.clipboard.read_text();
         assert_eq!(left, None, "{restored} {stuck}");
     }
+}
+
+#[test]
+fn a_secret_picture_a_cut_off_template_put_back_is_cleared() {
+    // No text to compare: only the number, which moved with the put-back, finds it again.
+    let mut w = world();
+    let (secret, cut) = (w.ids[0], template(&mut w, "Ann{key:enter}Lee"));
+    make_sensitive(&mut w, secret);
+    w.ctl.use_item(secret, UseMode::Copy);
+    w.ctl.services.clipboard.written =
+        vec![Payload::new(vec![Data::Png(vec![1, 2, 3])]).expect("picture")];
+    w.ctl.services.clipboard.writes_left = Some(1);
+    assert_eq!(w.ctl.use_item(cut, UseMode::Paste), UseResult::Failed);
+    w.ctl.services.clipboard.writes_left = None;
+    assert!(w.ctl.services.clipboard.current().is_some(), "it is back");
+    w.clock.set(at("2026-10-17T10:30:31Z"));
+    w.ctl.clear_clipboard_if_due();
+    assert!(w.ctl.services.clipboard.current().is_none());
+}
+
+/// Nothing is on the clipboard once the clear is due, and the clear did it.
+fn assert_cleared(w: &mut World, why: &str) {
+    assert!(
+        w.ctl.services.clipboard.read_text().is_some(),
+        "{why}: nothing to clear"
+    );
+    w.clock.set(at("2026-10-17T10:30:31Z"));
+    w.ctl.clear_clipboard_if_due();
+    assert_eq!(w.ctl.services.clipboard.read_text(), None, "{why}");
+}
+
+#[test]
+fn a_secret_part_that_could_not_make_way_is_not_brought_back_by_the_next_part() {
+    // The clipboard held something that cannot be kept whole; the first part stays on it.
+    let mut w = world();
+    let id = template(&mut w, "Ann{key:enter}Lee");
+    make_sensitive(&mut w, id);
+    w.ctl.services.clipboard.partial_snapshots = 1;
+    w.ctl.use_item(id, UseMode::Paste);
+    w.ctl.drain_paste();
+    assert_eq!(pasted(&w), ["Ann", "Lee"]);
+    assert_cleared(&mut w, "the second part");
+}
+
+#[test]
+fn only_a_sensitive_part_that_stays_keeps_the_next_part_from_putting_back() {
+    // After an ordinary one the user may have copied something meanwhile: that is kept aside.
+    for (sensitive, snapshots) in [(true, 1), (false, 2)] {
+        let mut w = world();
+        let id = template(&mut w, "Ann{key:enter}Lee");
+        if sensitive {
+            make_sensitive(&mut w, id);
+        }
+        w.ctl.services.clipboard.partial_snapshots = 1;
+        w.ctl.use_item(id, UseMode::Paste);
+        w.ctl.drain_paste();
+        let log = &w.ctl.services.clipboard.log;
+        let taken = log.iter().filter(|l| *l == "snapshot").count();
+        assert_eq!(taken, snapshots, "{sensitive}");
+    }
+}
+
+#[test]
+fn a_part_left_on_a_stuck_clipboard_is_cleared_beside_an_earlier_secret() {
+    let mut w = world();
+    let first = w.ids[0];
+    make_sensitive(&mut w, first);
+    w.ctl.use_item(first, UseMode::Copy);
+    let id = template(&mut w, "Ann{key:enter}Lee");
+    make_sensitive(&mut w, id);
+    // The first part cannot make way for the copy; the clipboard hangs at the second.
+    w.ctl.services.clipboard.partial_snapshots = 1;
+    w.ctl.services.clipboard.writes_left = Some(1);
+    w.ctl.services.clipboard.stuck = true;
+    assert_eq!(w.ctl.use_item(id, UseMode::Paste), UseResult::Failed);
+    // Which of the two is there cannot be told: both wait.
+    assert_eq!(w.ctl.clipboard_clears.len(), 2);
+    w.ctl.services.clipboard.stuck = false;
+    w.ctl.services.clipboard.writes_left = None;
+    assert_cleared(&mut w, "the part");
+}
+
+#[test]
+fn a_secret_whose_copy_failed_after_the_window_changed_is_cleared() {
+    let mut left = 0;
+    for reads in 1..24 {
+        let mut w = world();
+        let id = template(&mut w, "Ann{key:enter}Lee");
+        make_sensitive(&mut w, id);
+        w.targets.switch_after_reads(reads, Some(chat()));
+        // The first part is written; the copy of the rest finds the clipboard busy.
+        w.ctl.services.clipboard.writes_left = Some(1);
+        let used = w.ctl.use_item(id, UseMode::Paste);
+        if used != UseResult::Failed || w.ctl.services.clipboard.read_text().is_none() {
+            continue;
+        }
+        left += usize::from(keys_sent(&w) == 0);
+        w.ctl.services.clipboard.writes_left = None;
+        assert_cleared(&mut w, &format!("{reads}"));
+    }
+    assert!(left > 0, "no switch came before the first keys");
 }
 
 #[test]

@@ -1,20 +1,34 @@
 # Snipdeck Windows play test
 
-Report back by step number: "Step 52: the window came up, but the path was cut off". Every step has one number and
-uses it once. Skip a step you cannot do and say which. Take a screenshot when something looks wrong.
+Report back by step number: "Step 52: the window came up, but the path was cut off".
+Skip a step you cannot do and say which. Take a screenshot when something looks wrong.
 
-How long: about 90 minutes in one sitting. Parts 1 and 2 matter most (about an hour). Part 3 is the rest of the old
-checklist and can wait.
+## How long, and in what order
+
+**109 steps. About 6 hours in all.** Nobody has timed it, so treat the times as estimates.
+Use as many sittings as you like. Go from the top. Stop whenever you want: the most important parts come first.
+
+- **Part 1: your data (backup, restore, password, lock)**: 20 steps, about 1 hour 30 minutes.
+- **Part 2: typed triggers**: 4 steps, about 20 minutes.
+- **Part 3: pasting**: 16 steps, about 45 minutes.
+- **Part 4: other fixes for things you reported**: 14 steps, about 45 minutes.
+- **Part 5: new or never run on Windows**: 46 steps, about 2 hours 30 minutes.
+- **Part 6: the rest of the first checklist**: 9 steps, about 20 minutes.
+- **More checks, only if you have time**, at the end: short, not counted above.
+
+Steps marked **DONE** are not counted.
 
 **Before you start**
 
-- **Get the right version.** There is no published release yet, and `main` does not hold these fixes until you merge PR #5.
-  Until then, download the work branch as a zip:
-  `https://github.com/braydenh563/snipdeck/archive/refs/heads/claude/compassionate-pascal-pod8ux.zip`. Unzip it, open
-  Command Prompt in that folder and run `Snipdeck.bat build`. The first build is slow. It opens your real library.
-  A plain double-click on `Snipdeck.bat` does not work yet, because it looks for a published release.
+- **Get the newest version.** There is no published release yet.
+- Download this zip: `https://github.com/braydenh563/snipdeck/archive/refs/heads/claude/compassionate-pascal-pod8ux.zip`
+- Unzip it and open Command Prompt in that folder.
+- Run `Snipdeck.bat build`. The first build is slow. It opens your real library.
+- A plain double-click on `Snipdeck.bat` does not work yet, because it looks for a published release.
+- If something in a step is not there at all, tell me. It may not have reached your copy yet.
 - Where a step says `snipdeck.exe`, use `dist\snipdeck-app.exe` in that folder. With a version you built yourself, skip the
   steps that need the installer, the Store or a release: 41, 42, 43 and 51.
+- **Back up first.** Do step 48 before anything else.
 - Keep Notepad open beside Snipdeck.
 - The Panel hotkey is **Ctrl+Shift+Y** on a new install (older installs keep **Ctrl+Alt+Space**). Settings > Shortcuts shows yours.
   The Picker is **Ctrl+Shift+Space**.
@@ -25,16 +39,352 @@ checklist and can wait.
   Quit the normal Snipdeck first, or the two compete for the same shortcuts.
 - Steps that use your own library say so.
 
-**Numbers.** Steps 1 to 42 keep the numbers you already used, with two swaps (see the table at the end). The two lists
-that both used 43 to 48 are now one list: 43 to 45 are the Explorer steps, and 46 to 51 are capture, paste stack,
-backups, date format, crash report and portable update. New steps are 52 to 64. Steps 3 and 4 you already passed; they
-are marked **DONE** and you can skip them.
+**Numbers.** Each step has one number, used once. The number is its name, not its place, so they are not in order.
+Steps 1 to 42 keep the numbers you already used, with two swaps (see the table near the end).
+There are no steps 67 to 69, and step 87 was removed.
 
 ---
 
-# Part 1: fixes for things you reported (run these first)
+# Part 1: your data (backup, restore, password, lock)
 
-Each says which report it answers. A merged fix is not a fix that works on your PC until you run its step.
+Do these first. They protect what you keep. Steps that name a test library do not touch your real one.
+
+### Step 48 · Back up and restore on your own library (never run)
+- Use your normal Snipdeck.
+- Settings > Backups and your data: press **Back up now**.
+- Expect: the line above the list shows the time, and a new row appears.
+- Press **Open backups folder** and copy that file somewhere safe.
+- Add a test item "delete me". Press **Back up now** again.
+- Delete the item.
+- Press **Restore** on the newest row, then **Restore** in the preview.
+- Expect: "delete me" comes back and nothing is removed. The Trash is not in a backup.
+
+### Step 53 · Restore a password-protected backup (#228, #262)
+- Quit your normal Snipdeck from the tray.
+- Run `snipdeck.exe --data-dir C:\SnipA` (a test library).
+- Add an ordinary item "plain one".
+- Add an item "secret one" and mark it **Sensitive** in its editor.
+- Settings > Privacy > **Set password…**. Set `test-password-1`.
+- Settings > Backups and your data > **Back up now**. Expect: a new row, and the line above shows the time.
+- Press **Open backups folder** and keep that window open.
+- Quit this Snipdeck from its tray.
+- Run `snipdeck.exe --data-dir C:\SnipB` (a new, empty library).
+- Settings > Backups and your data > **Open backups folder**.
+- Copy the backup file from the first folder window into this one.
+- Close Settings and open it again, so the row shows.
+- Press **Restore** on that row. Expect: a preview that says "1 sensitive item needs this backup’s master password. Restore asks for it."
+- Press **Restore** in the preview.
+- Expect: a window titled "Unlock this backup’s sensitive items".
+- Expect: a message that starts "1 sensitive item needs this backup’s master password. Enter it, then restore or rebuild again."
+- Type a wrong password. Expect: an error, and nothing is restored.
+- Type `test-password-1`. Expect: "Password accepted. Restore or rebuild again to bring back the sensitive items."
+- Press **Restore** on the row again, then **Restore** in the preview.
+- Expect: "plain one" and "secret one" are both in the library.
+- Reveal "secret one". Expect: it opens.
+- Quit from the tray.
+
+### Step 54 · Close the backup’s password window without a password (#228, #262)
+- Needs the backup file made in step 53.
+- Run `snipdeck.exe --data-dir C:\SnipC` (a new, empty library).
+- Settings > Backups and your data > **Open backups folder**.
+- Copy the step 53 backup file into it. Close Settings and open it again.
+- Press **Restore** on that row, then **Restore** in the preview. The unlock window opens.
+- Press **Cancel** without typing anything.
+- Expect: "Nothing was restored. Restore or rebuild again to go on without the sensitive items."
+- Press **Restore** on the row again, then **Restore** in the preview.
+- Expect: "plain one" comes back.
+- Expect: the message says "Restored N items from the backup" and "1 sensitive item was left out: this backup’s master password wasn’t entered. Restore this backup again to enter it."
+- N also counts the starter items, so it is more than 1.
+- Restore a third time. Expect: it asks for the password again.
+- Quit from the tray.
+
+### Step 55 · Restore a backup made under another Windows account (#228, #262)
+- Needs a second Windows account on this PC (Windows Settings > Accounts > Other users > Add account; a local one is fine).
+- In your own account run `snipdeck.exe --data-dir C:\SnipE`.
+- Add an ordinary item.
+- Add another item and mark it **Sensitive**. Do not set a password.
+- Settings > Backups and your data > **Back up now**.
+- Press **Open backups folder** and copy the backup file to `C:\Users\Public`.
+- Quit Snipdeck.
+- Switch user (do not sign out) to the other account.
+- Run Snipdeck there with `--data-dir` and a new folder, for example `%USERPROFILE%\SnipE2`.
+- If that account cannot open Snipdeck, copy the Snipdeck folder to `C:\Users\Public` and run it from there.
+- Settings > Backups and your data > **Open backups folder**. Copy the file into it.
+- Close Settings and open it again, so the row shows.
+- Press **Restore** on that row.
+- Expect: the preview says "1 sensitive item will be left out: this backup’s key belongs to another Windows account or PC, or a Windows password reset locked it. If you can, restore this backup in the Windows account that made it."
+- Press **Restore** in the preview.
+- Expect: the ordinary item comes back. The message says 1 sensitive item was left out, for the same reason.
+- Expect: no crash and no password window.
+- Switch back to your account and delete the copied files.
+
+### Step 86 · A backup from another Windows account, the other way round: Preview and restore it (#262)
+- Needs the second account from step 55. Skip it if you have none.
+- In the **other** account, start Snipdeck on a new folder with `--data-dir`.
+- Add an item and mark it **Sensitive**. Do not set a password.
+- Press **Back up now** and copy that backup file to `C:\Users\Public`.
+- Back in your own account run `snipdeck.exe --data-dir C:\SnipJ`.
+- Copy the file into its backups folder (**Open backups folder**). Close Settings and open it again.
+- Press **Restore** on that row.
+- Expect: the preview says the key belongs to another Windows account or PC, and how many items.
+- Press **Restore** in the preview. Expect: the message gives the same reason and number.
+- Delete the copied file.
+
+### Step 85 · A backup made with an older password (#262)
+- Run `snipdeck.exe --data-dir C:\SnipH` (a test library).
+- Add an item and mark it **Sensitive**.
+- Settings > Privacy > **Set password…**. Set `old-password-1`.
+- Settings > Backups and your data > **Back up now**.
+- Press **Open backups folder**. Keep that window open. Quit from the tray.
+- Run `snipdeck.exe --data-dir C:\SnipI` (a new, empty library).
+- Set a different password there: `new-password-2`.
+- Settings > Backups and your data > **Open backups folder**.
+- Copy the backup file from the first folder window into this one. Close Settings and open it again.
+- Press **Restore** on that row, then **Restore** in the preview.
+- Expect: it asks for the **backup’s** password.
+- Press **Cancel**. Restore again the same way.
+- Expect: the message says 1 sensitive item was left out.
+- Restore a third time and type `old-password-1`, then restore once more.
+- Expect: the sensitive item is there.
+- Quit, start it again, unlock with `new-password-2` and reveal the item. Expect: it opens.
+
+### Step 108 · Windows Hello still works after a restore (#262)
+- Run `snipdeck.exe --data-dir C:\SnipL` (a test library).
+- Settings > Privacy > **Set password…**, then turn on **Unlock with Windows Hello**.
+- Add an item and mark it **Sensitive**.
+- Settings > Backups and your data > **Back up now**.
+- Delete the item.
+- Press **Restore** on the backup, then **Restore** in the preview.
+- Expect: the item comes back.
+- Tray menu > **Lock now**.
+- Reveal the item. Expect: Windows Hello is offered and opens it.
+
+### Step 102 · A number typed in Settings is not applied early (#266)
+- Use a test library: `snipdeck.exe --data-dir C:\SnipK`.
+- Settings > Backups and your data: press **Back up now**.
+- Note the number in **Daily backups to keep**.
+- Type `1` in that box, then press Esc.
+- Expect: the old number comes back, and no backup row is gone.
+- Type `30`, press Alt+Tab away and back. Expect: 30 is kept.
+- Type `25` and close Settings without pressing Enter. Open Settings again. Expect: 25.
+
+### Step 25 · Windows Hello is offered at the first unlock after a restart (your report: Hello only appeared after typing the password; fixed in #226)
+- Settings > Privacy: **Set password…**, then turn on **Unlock with Windows Hello**.
+- Quit Snipdeck from the tray and start it again.
+- Use a sensitive item (make one first if you have none: tick **Sensitive** in its editor).
+- Expect: the unlock window offers Windows Hello straight away, with the password as the other choice. Hello (face, fingerprint or PIN) unlocks it.
+
+### Step 31 · Hello asks twice, not three times (never run)
+- Needs a master password (set it as in step 25).
+- Settings > Privacy: if **Unlock with Windows Hello** is on, turn it off. Then turn on **Unlock with Windows Hello**.
+- Expect: Windows asks for Hello exactly twice (once to make the key, once to use it).
+
+### Step 32 · Hello asks once after a restart (never run)
+- Needs step 31 first (Hello on).
+- Quit and restart Snipdeck, then reveal a sensitive item.
+- Expect: Hello asks once and the item unlocks.
+
+### Step 33 · The lock icon and Lock now (never run)
+- Needs a master password (set it as in step 25).
+- While unlocked: the Panel footer shows an open lock and the Privacy row says "Sensitive items are unlocked now…".
+- Right-click the tray icon and choose **Lock now**. Expect: it locks and the footer lock closes.
+- Unlock again. Try the footer lock, the Panel's ⋯ menu > **Lock now** and Settings > **Lock now**. Expect: each locks.
+
+### Step 34 · Win+L locks (never run)
+- Needs a master password (set it as in step 25).
+- Unlock, then press Win+L and sign back in.
+- Expect: the footer lock is closed and using a sensitive item asks again.
+
+### Step 63 · The Panel comes back after unlocking (your report: it stayed hidden after unlock; fixed in #224)
+- Set a master password (Settings > Privacy > **Set password…**) if you have none.
+- Choose **Lock now** in the tray menu.
+- Open the Panel and use a sensitive item (or open Recent), so it asks you to unlock.
+- Unlock with the password.
+- Expect: the Panel is on screen again by itself and takes the keyboard.
+- Repeat, but press Esc to hide the Panel while the unlock window is open.
+- Expect: after you unlock, the Panel stays hidden.
+
+### Step 94 · A sensitive copy still clears after a paste (#260)
+- Settings > Privacy, "Clear the clipboard after copying a sensitive item": 30 seconds.
+- Make one item **Sensitive** and keep one ordinary item.
+- Shift+click the sensitive item (copy only).
+- Within 30 seconds, click the ordinary item to paste it into Notepad.
+- Wait 40 seconds, then press Ctrl+V in Notepad.
+- Expect: the sensitive text is not pasted.
+
+### Step 103 · A sensitive copy still clears after Quick capture (#271)
+- Settings > Privacy, "Clear the clipboard after copying a sensitive item": 30 seconds.
+- Shift+click a **Sensitive** item (copy only).
+- Within 30 seconds, select a few words in Notepad and press the Quick capture shortcut (Settings > Shortcuts shows it; set one if there is none).
+- Wait 40 seconds, then press Ctrl+V in Notepad.
+- Expect: the sensitive text is not pasted.
+
+### Step 13 · Edge password copies stay out of Recent (your report: an Edge password copy showed in Recent; fixed in #216)
+- Panel > Recent (the clock tab). If asked "Keep what you copy in Recent?", choose Yes.
+- In Edge open `edge://wallet/passwords` (in Chrome `chrome://password-manager/passwords` if you have it) and reveal a saved password.
+- Press its Copy button. Expect: nothing new in Recent.
+- Select the revealed text and press Ctrl+C. Expect: nothing new in Recent.
+- Copy text in an InPrivate window. Expect: nothing new in Recent.
+- If any of these shows in Recent, send me the address bar text of that page.
+- Optional: copy a password from a password manager. Expect: it does not show in Recent.
+
+### Step 110 · Unsaved text and Undo are kept safely (#270)
+- Use a test library with a master password: `snipdeck.exe --data-dir C:\SnipM`, then **Set password…**.
+- Make a **Sensitive** item and open its editor.
+- Type some new text. Do not save.
+- Press Win+L, then sign back in.
+- Unlock Snipdeck. Expect: your typed text is still there.
+- If a message says it comes back when you close this editor, close it and look.
+- Now copy a large table in Word.
+- Paste it into a new item and save.
+- Open that item, change some words and save.
+- In Main press Ctrl+Z.
+- Paste the item into Word. Expect: the table is back with its formatting.
+
+### Step 52 · The start-up failure window (#243)
+- Make `C:\SnipD`: run `snipdeck.exe --data-dir C:\SnipD`, then quit it from its tray icon.
+- Open PowerShell and run `$f = [IO.File]::Open('C:\SnipD\snipdeck.db','Open','ReadWrite','None')`. Leave the window open. This holds the library file the way another program would.
+- In Command Prompt run `snipdeck.exe --data-dir C:\SnipD`.
+- Expect: a window headed "Snipdeck couldn’t open your library" with a sentence that another program is using the library. It shows "Your Snipdeck folder" with `C:\SnipD`, and a "Details" line.
+- Expect: the buttons are **Open data folder** and **Quit**. There is no "Start a new library…" button (it only shows for a failed update or a failed read).
+- Press **Open data folder**. Expect: Explorer opens `C:\SnipD`, and the window stays.
+- Press **Quit**. Expect: Snipdeck exits and no tray icon remains. Run it again and press Esc in the window. Expect: the same.
+- In PowerShell run `$f.Close()`, then start it again. Expect: Snipdeck starts normally.
+- If Snipdeck instead sets the library aside or shows no window, send me what happened.
+- Not covered: the "Start a new library…" button. I found no safe way to make it appear on purpose.
+
+### Step 65 · The start-up failure window's text can be copied (never run)
+
+Needs the failure window from step 52 (do it before you close the PowerShell window there):
+- Press Tab. Expect: the folder path gets a focus ring and is selected. Ctrl+C, then paste into Notepad: the path.
+- Drag over the line under **Details**, Ctrl+C, paste: the error text.
+- Drag the window as narrow and short as it goes. Expect: the buttons stay visible.
+
+---
+
+# Part 2: typed triggers
+
+These watch your keyboard. A mistake here can change text in other programs.
+
+### Step 79 · Trigger hint and Tab (#260)
+- Settings > Typing: turn **Expand triggers as I type** on.
+- Turn **Suggest items as I type** on.
+- Give an item the trigger `;hello`.
+- In Notepad type the first two characters, `;h`.
+- Expect: a hint shows.
+- Press Tab while the hint shows. Expect: the item is inserted.
+- Type `;h` again, wait until the hint goes away, then press Tab. Expect: an ordinary Tab.
+
+### Step 88 · Typed triggers after sleep or a busy PC
+- Settings > Typing: turn **Expand triggers as I type** on.
+- Give an item the trigger `;a`.
+- Put the PC to sleep, wake it, type `;a` in Notepad. Expect: it expands.
+- Try again after a spell of heavy load (a large build or a game). Expect: the same, with no restart of Snipdeck.
+
+### Step 89 · Held keys and Caps Lock with a trigger
+- Settings > Typing: turn **Expand triggers as I type** on.
+- Give an item the trigger `;a`.
+- In Notepad type `;a` and hold Ctrl down straight after.
+- Expect: only `;a` is erased, not a whole word. No menu or shortcut fires.
+- Repeat with Shift, then with Alt. Expect: the same.
+- Turn Caps Lock on at the lock screen, sign in, type `;a`. Expect: it expands, or nothing happens. No garbled text.
+
+### Step 107 · Caps Lock held, and on the lock screen (#271)
+- Settings > Typing: turn **Expand triggers as I type** on and give an item the trigger `;a`.
+- Hold Caps Lock for 2 seconds, let go, then type `;a` in Notepad.
+- Expect: it expands, and the Caps Lock light matches what you type.
+- Press Win+L, press Caps Lock once, sign in, type `;a`. Expect: the same.
+
+---
+
+# Part 3: pasting
+
+The thing you do all day.
+
+### Step 9 · A click pastes into Notepad
+- In Notepad put the cursor on an empty line. Open the Panel and click an item once.
+- Expect: the text is typed into Notepad and the Panel hides.
+
+### Step 10 · Shift+click copies, plain click pastes (your report: Shift+click pasted, then plain clicks only copied; fixed in #221)
+- Put the cursor on an empty line in Notepad.
+- Open the Panel with the hotkey and Shift+click an item. Expect: nothing is typed. The text is only copied.
+- Press Ctrl+V in Notepad. Expect: it pastes.
+- Open the Panel again and plain-click a different item. Expect: it is typed into Notepad and the Panel hides.
+- Repeat the plain click three times in a row, with a Shift+click between them. Expect: every plain click pastes and every Shift+click only copies. You never have to close and reopen the Panel to fix it.
+
+### Step 11 · Paste into VS Code, Word, Chrome and Edge (your report: it worked only after the workaround; fixed in #221)
+- Paste an item by plain click into Word, VS Code, a Chrome or Edge text box, and Notepad, one after the other.
+- Expect: it pastes in each. After about half a second Ctrl+V gives back what you had copied before.
+- Undock the Panel, dock it again, then paste into VS Code. Expect: it pastes.
+
+### Step 70 · Ordinary pastes still paste (#260)
+- Paste an item from the Panel into Notepad, a browser text box, Word and a **Save As** name box. Expect: the text is typed there, with no "Copied" message.
+- In Notepad, save the file under a new name, then paste again. Expect: the same.
+
+### Step 71 · Pasting from the Main window (#260)
+- Click into Notepad, open Main from the tray, paste an item. Expect: Notepad comes forward and gets the text.
+
+### Step 72 · The target is gone (#260)
+- Click into Notepad, open the Panel, close Notepad from the taskbar, click an item.
+- Expect: nothing is typed, or the text goes to the window the Panel now names. If it was copied instead: "Copied. The window you were using went away." and Ctrl+V gives the item.
+
+### Step 73 · Alt+Tab during a template (#260)
+- Make a template `Ann{key:enter}{key:enter}Lee`. Paste it into Notepad and press Alt+Tab at once. Do this 5 times.
+- Expect: no text or Enter lands in the other window. If it stopped part-way, a "Copied" message shows and Ctrl+V gives the rest.
+
+### Step 74 · Two pastes close together (#260)
+- Click two Panel items quickly over Notepad. Expect: both, in order.
+- Click two quickly, then Alt+Tab. Do this 5 times. Expect: the second is not typed into the other window. "Nothing was pasted: another window came to the front. Go back to the first one and try again." may show.
+
+### Step 75 · Paste stack over an awkward target (#260)
+- Make a stack: on three items open the item menu and choose **Add to paste stack**.
+- Click into Notepad and press **Paste next** (`Ctrl+Shift+U`) three times. Expect: each once, in order.
+- After "Copied. The window you were using went away." the next **Paste next** offers the same item.
+- Run Notepad as administrator and paste next. Expect: "Copied. Notepad runs as administrator, so Snipdeck can't paste into it." and the stack moves on.
+
+### Step 76 · A half-filled template form (#260)
+- Start a template with a field from **Paste next**, type half an answer, click Notepad over the form, press **Paste next** again. Expect: the form comes forward with your half answer kept.
+
+### Step 77 · Quick capture gives your clipboard back (#260)
+- Copy ORIGINAL, select other text in a browser, press the Quick capture shortcut, then Ctrl+V in Notepad. Expect: ORIGINAL.
+- Repeat with nothing selected, with an image copied first, and with Ditto running if you use it.
+- If "Couldn't put back what you had copied: another program kept the clipboard busy" shows, the copied text must be in the library as an item.
+
+### Step 113 · Capture and paste with other clipboard tools (#277)
+- Give Quick capture a shortcut with Alt. Copy OLD, select a word, press the shortcut and keep **Alt** held.
+- Within a second, copy NEWER with the mouse in another program (right-click > Copy). Let go of Alt, then Ctrl+V in Notepad. Expect: NEWER.
+- Only if you use a password manager: copy OLD, select a password there and capture it. Expect: "Nothing to capture", no new item, and OLD still pastes.
+- Only if you use a clipboard manager (Ditto, for example): use **Paste next** on three items in a row. Expect: each is pasted once.
+
+### Step 47 · Paste stack (never run)
+- In the Panel open the menu of three items and choose **Add to paste stack** on each, in a chosen order.
+- In Notepad press the Paste next chord (`Ctrl+Shift+U`) three times. Expect: the items arrive in that order, the strip counts them, and the Panel stays shown.
+- Press it once more. Expect: a message says the stack is finished.
+- Try the strip's **Back** and **Restart** buttons, and give them shortcuts in Settings > Shortcuts.
+- Do it in Notepad and in a browser with three pinned items. Expect: each press pastes the next item, and the clipboard you had before comes back afterwards.
+
+### Step 90 · Paste with Word or Excel content copied
+- Copy a formatted table in Excel (then in Word). Paste a Snipdeck item into Notepad. Press Ctrl+V back in Excel or Word. Expect: your table, with its formatting.
+
+### Step 106 · Awkward things on the clipboard (#271)
+- Press PrtScn, then paste a Snipdeck item into Notepad.
+- Then paste in Paint. Expect: your screenshot, and no "clipboard busy" message.
+- Copy text in a second Notepad window, then suspend that program (Resource Monitor > CPU > right-click > Suspend Process).
+- Paste a Snipdeck item into Word. Expect: no freeze.
+- Resume the suspended program.
+
+### Step 109 · A command waits for Enter in a terminal (#267)
+- Make an item with the text `echo one` and an empty line after it.
+- Paste it into Command Prompt. Expect: it waits for you to press Enter.
+- Paste it into PowerShell. Expect: the same.
+- Paste it into Windows Terminal. Expect: the same.
+- Paste it into Notepad. Expect: the empty line is kept.
+
+---
+
+# Part 4: other fixes for things you reported
+
+A fix is not proven on your PC until you run its step.
 
 ### Step 5 · Alt+Tab closes a Panel drop-down (your report: Alt+Tab did not close it; fixed in #224)
 - Open the Panel, then open its **⋯** menu.
@@ -53,31 +403,10 @@ Each says which report it answers. A merged fix is not a fix that works on your 
 ### Step 8.2 · Finding the shortcuts, and the Picker (your report: you did not know Ctrl+Shift+Space existed; fixed in #229 and #238)
 - Rest the mouse on the tray icon. Expect: the hover text has a line like "Open Panel: Ctrl+Shift+Y" and one for the Picker.
 - Right-click the tray icon. Expect: Open Panel and Open Picker show their shortcut at the right of the entry.
-- Known bug, being fixed: **Take screenshot** may show `Ctrl+Alt+C` there. That shortcut is Quick capture (it saves text), not a screenshot.
+- Expect: **Take screenshot** shows no shortcut (it has none).
 - In Settings > Shortcuts change the Panel shortcut. Expect: the tray menu and hover text show the new one at once.
 - Click into Notepad and press Ctrl+Shift+Space. Expect: the Picker opens beside your text cursor.
 - Click each filter chip under the search box in turn. Then type a search with no results. Expect: the Picker window keeps the same height every time (room for 9 rows).
-
-### Step 10 · Shift+click copies, plain click pastes (your report: Shift+click pasted, then plain clicks only copied; fixed in #221)
-- Put the cursor on an empty line in Notepad.
-- Open the Panel with the hotkey and Shift+click an item. Expect: nothing is typed. The text is only copied.
-- Press Ctrl+V in Notepad. Expect: it pastes.
-- Open the Panel again and plain-click a different item. Expect: it is typed into Notepad and the Panel hides.
-- Repeat the plain click three times in a row, with a Shift+click between them. Expect: every plain click pastes and every Shift+click only copies. You never have to close and reopen the Panel to fix it.
-
-### Step 11 · Paste into VS Code, Word, Chrome and Edge (your report: it worked only after the workaround; fixed in #221)
-- Paste an item by plain click into Word, VS Code, a Chrome or Edge text box, and Notepad, one after the other.
-- Expect: it pastes in each. After about half a second Ctrl+V gives back what you had copied before.
-- Undock the Panel, dock it again, then paste into VS Code. Expect: it pastes.
-
-### Step 13 · Edge password copies stay out of Recent (your report: an Edge password copy showed in Recent; fixed in #216)
-- Panel > Recent (the clock tab). If asked "Keep what you copy in Recent?", choose Yes.
-- In Edge open `edge://wallet/passwords` (in Chrome `chrome://password-manager/passwords` if you have it) and reveal a saved password.
-- Press its Copy button. Expect: nothing new in Recent.
-- Select the revealed text and press Ctrl+C. Expect: nothing new in Recent.
-- Copy text in an InPrivate window. Expect: nothing new in Recent.
-- If any of these shows in Recent, send me the address bar text of that page.
-- Optional: copy a password from a password manager. Expect: it does not show in Recent.
 
 ### Step 14 · Styles: readable letters and Reset (your reports: no way to reset a style; fixed in #225)
 - Panel > Symbols > **Styles**. Type `Snipdeck` in the box (it says **Type text to restyle**).
@@ -117,12 +446,6 @@ Each says which report it answers. A merged fix is not a fix that works on your 
 - Collapse the Panel, open it again and press F1. Expect: the same.
 - Rest the pointer on a few buttons and help icons. Expect: tooltips show fully and in front, not cut off. (You already saw tooltips show.)
 
-### Step 25 · Windows Hello is offered at the first unlock after a restart (your report: Hello only appeared after typing the password; fixed in #226)
-- Settings > Privacy: set a master password, then turn on **Unlock with Windows Hello**.
-- Quit Snipdeck from the tray and start it again.
-- Use a sensitive item.
-- Expect: the unlock window offers Windows Hello straight away, with the password as the other choice. Hello (face, fingerprint or PIN) unlocks it.
-
 ### Step 27 · 225 % text size: Settings and Panel (your report: squished and overlapping Settings rows, a cut-off Panel footer; fixed in #248)
 - Settings > Appearance > **Text size** > 225 %.
 - Open Settings and go through every section. Expect: no label wraps word by word, the "?" help button is never behind a control, and the shortcut and Theme rows put their control under the title.
@@ -130,7 +453,7 @@ Each says which report it answers. A merged fix is not a fix that works on your 
 - Expect: the **Open Main window** button at the bottom is whole, not cut off at the right edge.
 - Open an item editor. Expect: nothing is cut off.
 - Make the Panel as narrow as it goes. Expect: it stops at a width where everything still fits (about 370 px was measured in tests).
-- Leave 225 % on for steps 56 and 57, then set it back.
+- Set the text size back to 100 % when you are done.
 
 ### Step 36 · Save a file from Explorer, with a toast you can see (your report: no notification, and not clear that only the text is saved; fixed in #215 and #217)
 - Make a text file with a few lines. Right-click it in Explorer. (Windows 11 Setup build: choose **Show more options**, or press `Shift+F10`.)
@@ -157,12 +480,6 @@ Each says which report it answers. A merged fix is not a fix that works on your 
 - Do it on the other edges, in light and dark theme. Tell me which edge or theme shows a box.
 - Expand the Panel again. Expect: it is whole, with no clipped corners.
 
-### Step 63 · The Panel comes back after unlocking (your report: it stayed hidden after unlock; fixed in #224)
-- Set a master password (Settings > Privacy). Choose **Lock now** in the tray menu.
-- Open the Panel and use a sensitive item (or open Recent), so it asks you to unlock.
-- Unlock with the password. Expect: the Panel is on screen again by itself and takes the keyboard.
-- Repeat, but press Esc to hide the Panel while the unlock window is open. Expect: after you unlock, the Panel stays hidden.
-
 ### Step 64 · Paste into the Styles Find and Replace boxes (your report: Ctrl+V pasted into the app behind the Panel; fixed in #230)
 - Copy a word in Notepad.
 - Panel > Symbols > Styles. Press **Find** (beside Copy all and Paste all). Find and Replace boxes show.
@@ -171,57 +488,12 @@ Each says which report it answers. A merged fix is not a fix that works on your 
 
 ---
 
-# Part 2: features never run on Windows
+# Part 5: new or never run on Windows
 
-Anything that differs from "Expect" is a real finding. Steps 52 to 55 use test libraries (see the top).
-
-### Step 52 · The start-up failure window (#243)
-- Make `C:\SnipD`: run `snipdeck.exe --data-dir C:\SnipD`, then quit it from its tray icon.
-- Open PowerShell and run `$f = [IO.File]::Open('C:\SnipD\snipdeck.db','Open','ReadWrite','None')`. Leave the window open. This holds the library file the way another program would.
-- In Command Prompt run `snipdeck.exe --data-dir C:\SnipD`.
-- Expect: a window headed "Snipdeck couldn’t open your library" with a sentence that another program is using the library. It shows "Your Snipdeck folder" with `C:\SnipD`, and a "Details" line.
-- Expect: the buttons are **Open data folder** and **Quit**. There is no "Start a new library…" button (it only shows for a failed update or a failed read).
-- Press **Open data folder**. Expect: Explorer opens `C:\SnipD`, and the window stays.
-- Press **Quit**. Expect: Snipdeck exits and no tray icon remains. Run it again and press Esc in the window. Expect: the same.
-- In PowerShell run `$f.Close()`, then start it again. Expect: Snipdeck starts normally.
-- If Snipdeck instead sets the library aside or shows no window, send me what happened.
-- Not covered: the "Start a new library…" button. I found no safe way to make it appear on purpose.
-
-### Step 53 · Restore a password-protected backup (#228)
-- Quit your normal Snipdeck. Run `snipdeck.exe --data-dir C:\SnipA`.
-- Add a normal item "plain one" and a **Sensitive** item "secret one" (item editor).
-- Settings > Privacy > **Set password…** and set `test-password-1`.
-- Settings > Backups and your data > **Back up now**. Expect: a new row, and the line above shows the time.
-- Press **Open backups folder** and keep that window. Quit this Snipdeck from its tray.
-- Run `snipdeck.exe --data-dir C:\SnipB` (a new, empty library). Settings > Backups and your data > **Open backups folder**.
-- Copy the backup file from `C:\SnipA`'s backups folder into this one. Close and reopen Settings so the row shows.
-- Press **Restore** on that row. A preview opens. Press **Restore** in the preview.
-- Expect: the preview closes, the unlock window opens, and a message says "This backup is protected by a master password. Enter it, then restore again. Or close the window and restore again without its sensitive items."
-- Type a wrong password. Expect: an error, and nothing is restored.
-- Type `test-password-1`. Then restore again: **Restore** on the row, **Restore** in the preview.
-- Expect: "plain one" and "secret one" are both in the library, and "secret one" can be revealed after you unlock.
-- Quit from the tray.
-
-### Step 54 · Close the backup's password window without a password (#228)
-- Start a new empty library with `snipdeck.exe --data-dir C:\SnipC`. Copy the backup file from step 53 into its backups folder (**Open backups folder** in Settings).
-- Press **Restore** on that row, then **Restore** in the preview. The unlock window opens.
-- Close the window without typing anything.
-- Restore again (row, then preview). Expect: "plain one" comes back, and the message reads "Restored N items from the backup. 1 sensitive item was left out: it could not be unlocked." N also counts the starter items, so it is more than 1.
-- Restore a third time (row, then preview). Expect: it asks for the password again.
-
-### Step 55 · Restore a backup made under another Windows account (#228, user guide)
-Needs a second Windows account on this PC (Windows Settings > Accounts > Other users > Add account; a local account is fine).
-- In your own account run `snipdeck.exe --data-dir C:\SnipE`. Add a normal item and a **Sensitive** item. Do not set a password.
-- Settings > Backups and your data > **Back up now**. Copy the backup file to `C:\Users\Public`. Quit Snipdeck.
-- Switch user (do not sign out) to the other account. Run Snipdeck there on a new library.
-- Settings > Backups and your data > **Open backups folder**. Copy the file into it. Close and reopen Settings so the row shows.
-- If that account cannot open Snipdeck, copy the Snipdeck folder to `C:\Users\Public` and run it from there.
-- Press **Restore** on that row. Expect: a preview that says 1 sensitive item was skipped. Press **Restore** in the preview.
-- Expect: the normal item comes back, and the message reads "Restored N items from the backup. 1 sensitive item was left out: it could not be unlocked." No crash, and no password window.
-- Switch back to your account and delete the copied files.
+Anything that differs from "Expect" is a real finding.
 
 ### Step 56 · Main window height at 225 %, and on a second monitor (#248)
-Run it with 225 % text size on (step 27). A second monitor, ideally with another display scale, is the best test.
+First set Settings > Appearance > **Text size** to 225 %. Do step 57 next, then set it back. A second monitor, ideally with another display scale, is the best test.
 - Put the mouse on the second monitor. Open Main by double-clicking the tray icon.
 - Expect: Main opens inside that monitor's work area. Its bottom edge is not under the taskbar.
 - Drag Main's bottom edge upward. Expect: it gets shorter, and you can resize it. It does not refuse at a minimum taller than the screen.
@@ -257,6 +529,20 @@ Use a test list with three items named P, D and X, in that order.
 - Press `Ctrl+Y` twice. Expect: D deleted and X moved again, no item lost or doubled.
 - Repeat, but press `Ctrl+Z` on a sensitive item you duplicated. Expect: the copy goes to the Trash.
 
+### Step 66 · "Updating your library…" (never run)
+
+Needs the Rust tools that `Snipdeck.bat build` uses. Quit Snipdeck (tray > Quit). In PowerShell, in the folder you unzipped:
+
+```powershell
+$env:SNIPDECK_OLD_LIBRARY = "$env:TEMP\snipdeck-old"
+cargo test -p snipdeck-store --lib write_a_version_10_library -- --ignored
+.\dist\snipdeck-app.exe --data-dir $env:SNIPDECK_OLD_LIBRARY
+```
+
+- Expect: a small window **Updating your library…**, then it closes and Snipdeck starts. It may only flash on a fast PC.
+- Expect: a notice that Snipdeck found a problem in the library. The test library has a search index with no items behind it.
+- Note: whether it showed, stayed responsive (no "Not responding") and left no extra taskbar entry. Delete `%TEMP%\snipdeck-old` afterwards.
+
 ### Step 26 · Start with Windows (never run)
 - Settings > Opening the Panel: turn on **Start with Windows**. The note says Snipdeck waits in the tray so the shortcuts work after you sign in.
 - Open Windows Settings > Apps > Startup. Expect: Snipdeck is listed and On.
@@ -271,15 +557,6 @@ Use a test list with three items named P, D and X, in that order.
 - Expect: the row says "Windows has Snipdeck switched off under Settings > Apps > Startup. Switch it on there."
 - Switch it back On in Windows and reopen Settings. Expect: the usual note returns.
 
-### Step 23 · Add a Japanese or Chinese keyboard (optional, never run)
-- Windows Settings > Time & language > Language & region > Add a language. Pick Japanese or Chinese.
-- Press Win+Space to switch to it.
-
-### Step 24 · Type with the IME (optional, never run)
-- Type in the Panel's search box, then in an item editor.
-- Expect: the candidate window shows beside the cursor, and the text you choose arrives. No letter is lost.
-- Switch back to the English keyboard and press the Panel hotkey. Expect: it still works.
-
 ### Step 29 · Paint after a show (never run on Windows)
 - Open the Main window and pick an item that is a colour. Use **Open in Colours** (item menu).
 - Try it with the Panel hidden, docked and tucked, and on a second monitor with another display scale.
@@ -289,23 +566,6 @@ Use a test list with three items named P, D and X, in that order.
 - Main > Trash with several items, one selected. Click, scroll and hover over rows.
 - Expect: each row shows its title above its preview, nothing drawn over anything.
 - Tell me the Windows display scale, and whether a bad frame fixes itself on hover or scroll.
-
-### Step 31 · Hello asks twice, not three times (never run)
-- Settings > Privacy with a master password set: turn on **Unlock with Windows Hello**.
-- Expect: Windows asks for Hello exactly twice (once to make the key, once to use it).
-
-### Step 32 · Hello asks once after a restart (never run)
-- Quit and restart Snipdeck, then reveal a sensitive item.
-- Expect: Hello asks once and the item unlocks.
-
-### Step 33 · The lock icon and Lock now (never run)
-- While unlocked: the Panel footer shows an open lock and the Privacy row says "Sensitive items are unlocked now…".
-- Right-click the tray icon and choose **Lock now**. Expect: it locks and the footer lock closes.
-- Unlock again. Try the footer lock, the Panel's ⋯ menu > **Lock now** and Settings > **Lock now**. Expect: each locks.
-
-### Step 34 · Win+L locks (never run)
-- Unlock, then press Win+L and sign back in.
-- Expect: the footer lock is closed and using a sensitive item asks again.
 
 ### Step 35 · The Explorer right-click entries show up (never run)
 - Install the **Setup** build, make a text file with a few lines and right-click it in Explorer.
@@ -360,18 +620,6 @@ Use a test list with three items named P, D and X, in that order.
 - Right-click a text file that contains a line like `password: hunter2-correct-horse` and choose **Save contents to Snipdeck**. Expect: the item is Sensitive.
 - Lock the library behind a master password first and save two files (one with that line). Expect: the plain file is saved, the other is counted as skipped, and Undo works.
 
-### Step 47 · Paste stack (never run)
-- In the Panel open the menu of three items and choose **Add to paste stack** on each, in a chosen order.
-- In Notepad press the Paste next chord (`Ctrl+Shift+U`) three times. Expect: the items arrive in that order, the strip counts them, and the Panel stays shown.
-- Press it once more. Expect: a message says the stack is finished.
-- Try the strip's **Back** and **Restart** buttons, and give them shortcuts in Settings > Shortcuts.
-- Do it in Notepad and in a browser with three pinned items. Expect: each press pastes the next item, and the clipboard you had before comes back afterwards.
-
-### Step 48 · Back up and restore on your own library (never run)
-- Settings > Backups and your data: press **Back up now**. Expect: the line above the list shows the time of the new backup and a new row appears.
-- Set **Daily backups to keep** to 1 and back up again. Expect: only the newest one is kept.
-- Delete an item, then press **Restore** on that backup. Expect: the missing item comes back and nothing is removed. The Trash is not in a backup.
-
 ### Step 49 · Date and time format (never run)
 - Settings > Typing > **Date and time format**: choose another format.
 - In the Panel use an item with `{date}` and `{time}`. Expect: the pasted text uses the chosen format. `{date:%d %B %Y}` still uses its own.
@@ -388,13 +636,145 @@ Use a test list with three items named P, D and X, in that order.
 - Run `Snipdeck.bat update`. Expect: it stops with "an earlier update left a portable library in ...app.old" and deletes nothing.
 - Delete `app.old` and run it again. Expect: the update finishes and the item is still there.
 
+### Step 78 · Pin during a large import (#260)
+- In a test library (`snipdeck.exe --data-dir C:\SnipN`) start a large import (**Import…**).
+- While it runs, open an item’s menu in Main and choose to pin it.
+- Expect: "Another job on your library is still running. Try again when it has finished."
+- If the import finishes too fast to try this, skip it.
+
+### Step 80 · Replace changes the match you found (#259)
+- Main > **New item**, kind Text, content `cat one cat two cat three`. Press Ctrl+F, type `cat`, press Enter. Expect: the first `cat` is highlighted.
+- Open Replace (the chevron, tooltip "Replace") and type `fox` in "Replace with". Expect: the first `cat` stays highlighted.
+- Press **Replace** (the button next to the "Replace with" box). Expect: `fox one cat two cat three` with the second `cat` highlighted. Press it again: `fox one fox two cat three`.
+- In a text of 30 or more lines, select a word near the top, scroll down, click the find box. Expect: the view does not jump back.
+
+### Step 81 · The picked day in a template (#257)
+- Use a template with `{pickdate:Due}`, type a date, open the month grid, pick another day. Expect: the box and the preview show the same day.
+
+### Step 82 · Clipboard history leaves out passwords (#255)
+- Windows clipboard history must be on (press Win+V and turn it on).
+- Copy `password: hunter2`, then copy a normal sentence.
+- Settings > Backups and your data > **Import…** > **Windows clipboard history**.
+- Expect: the sentence is imported.
+- Expect: "1 entry looks like a password or key and was not imported."
+
+### Step 83 · Explorer: several files with an empty one (#255)
+- In Explorer select a `.txt` file and an empty file and use **Save contents to Snipdeck**. Expect: a toast saying it was added as text only and some were skipped.
+
+### Step 84 · Importing from a running Ditto (#255)
+- With Ditto running and busy, import its database. Expect: the import works, or "in use by another program". Never "not a Ditto database".
+
+### Step 91 · Screen changes with a docked Panel
+- Dock the Panel to an edge, then change the resolution or scale in Windows Settings > Display. Expect: the Panel or its tab stays on screen, on that edge, and opens.
+
+### Step 93 · A shortcut Snipdeck already uses
+- In Settings > Shortcuts record, for one action, the shortcut another action has. Expect: "… is already used for “…”.", and both actions still work as before.
+
+### Step 95 · Two libraries side by side
+- With your normal Snipdeck running, run `snipdeck.exe --data-dir C:\SnipF`. Expect: a second Snipdeck starts on an empty library and your own stays as it was.
+- The second copy may say that shortcuts are already taken. That is expected.
+- Run the same command again. Expect: the second one comes to the front, and no third one starts.
+- Quit the second from its tray icon. Expect: your own keeps running and its shortcuts work.
+
+### Step 96 · A template from similar texts (#258)
+- Make a Text item: `Hello Anna, your order 1001 is ready.`
+- Make a second: `Hello Ben, your order 1002 is ready.`
+- In Main, Ctrl+click both.
+- Right-click and choose **Make a template from these…**.
+- Expect: an editor opens with blanks where the texts differ.
+- Save it and use it in Notepad. Expect: it asks for the blanks, then pastes the text.
+
+### Step 97 · Use last answers (#265)
+- Make two Template items, each with `{field:Customer}`.
+- Use the first one and answer `Anna`.
+- Use the second one.
+- Press **Use last answers** at the top of the form. Expect: `Anna` is filled in.
+- Tell me whether you could type in the form without clicking it first.
+
+### Step 98 · Ask each time (#268)
+- Make a Text item: `Hello Sam, your order is ready. Bye Sam`.
+- Open it, select the first `Sam`, choose **Ask each time…**.
+- Name it `Customer`.
+- Expect: **Also in 1 other place** is ticked.
+- Press **Add question** and save.
+- Use the item. Expect: one question, already filled with `Sam`.
+- Type `Kim`. Expect: `Kim` lands in both places.
+
+### Step 99 · A blank from selected words (#274, #276)
+- Open a Template item in the editor. Type `Hello Sam`.
+- Select `Sam` and click `{field:Name}`. Type a name for the blank.
+- Expect: the preview shows the name in angle marks, like `‹name›`.
+- Press Ctrl+Z. Expect: `Sam` is back.
+- Do it again using only the keyboard. Expect: you can reach the chip and use it.
+
+### Step 100 · Numbers in a template (#272)
+- Make a Template item: `{number:Qty} x 2 = {calc:Qty*2}`.
+- With an English (United States) regional format, use it and type `1,000`.
+- Expect: the result ends `= 2000`.
+- Windows Settings > Time & language > Language & region > Regional format: **French (France)**.
+- Quit Snipdeck and start it again.
+- Use the item and type `1.000`.
+- Expect: the form stays open and says "This number can be read two ways. Type it without thousands separators, such as …".
+- Set the regional format back.
+
+### Step 101 · Copied Excel cells keep their table (#272)
+- Copy a few cells in Excel.
+- Open the Panel on a list and press Ctrl+V. Expect: a new item.
+- Paste that item into Excel. Expect: cells and rows.
+- Paste it into an Outlook or Gmail message. Expect: a table.
+- Settings > Privacy: read the text about pasted files. Expect: it is not cut off.
+
+### Step 104 · An unplugged screen and the tray icon (#271)
+- Needs a second monitor.
+- Dock the Panel on the second monitor.
+- Unplug the monitor, or change its scale.
+- Expect: the Panel or its tab is on a screen you can see, and opens.
+- Expect: the tray icon is still there and looks sharp.
+
+### Step 105 · A second Snipdeck leaves pasted files alone (#271)
+- Make a File item from any small file.
+- In Notepad press Ctrl+O, then paste that item into the file name box.
+- Do not press Open yet.
+- Run `snipdeck.exe --data-dir C:\SnipG` in Command Prompt.
+- Press **Open**. Expect: the file opens.
+- Quit the second Snipdeck from its tray icon.
+
+### Step 111 · Contrast themes, screens and dates (#263)
+- Windows Settings > Accessibility > Contrast themes: turn one on.
+- Open **Manage lists** and press Tab. Expect: you can always see which row you are on.
+- Turn the contrast theme off.
+- Move Main to a monitor with another scale, close it and open it. Expect: it fits.
+- Settings > Typing > **Date and time format**: choose the custom pattern and type `%d %B`. Expect: an example shows as you type.
+
+### Step 112 · The Picker puts what you use in this program first (#254)
+- Settings > Opening the Panel: check that **Picker: what you last used in each program comes first** is on.
+- Click into Notepad, open the Picker (Ctrl+Shift+Space) and paste item A.
+- Click into another program (for example a text box in your browser), open the Picker and paste item B.
+- Back in Notepad, open the Picker and type nothing. Expect: A is first.
+- Switch the setting off. Open the Picker over Notepad. Expect: the last used item, B, is first.
+- Shift+click copies and Microsoft Store apps are not remembered. That is expected.
+
+### Step 92 · The Picker with Narrator (optional)
+- Start Narrator (Win+Ctrl+Enter), open the Picker, type, arrow through the results. Expect: the search box and each result are read.
+
 ### Step 28 · Narrator (optional, never run)
 - Press Win+Ctrl+Enter to start Narrator. Tab through the Panel.
 - Expect: it reads each button and item as you move. Press the same keys to stop it.
 
+### Step 23 · Add a Japanese or Chinese keyboard (optional, never run)
+- Windows Settings > Time & language > Language & region > Add a language. Pick Japanese or Chinese.
+- Press Win+Space to switch to it.
+
+### Step 24 · Type with the IME (optional, never run)
+- Type in the Panel's search box, then in an item editor.
+- Expect: the candidate window shows beside the cursor, and the text you choose arrives. No letter is lost.
+- Switch back to the English keyboard and press the Panel hotkey. Expect: it still works.
+
 ---
 
-# Part 3: the rest of the original checklist
+# Part 6: the rest of the first checklist
+
+Old basics. Stop whenever you like.
 
 ### Step 1 · Panel stays in front of Main
 - Press the Panel hotkey. Click your list items, then open the Main window (tray icon double-click).
@@ -418,10 +798,6 @@ Use a test list with three items named P, D and X, in that order.
 - Hold the hotkey down for 2 seconds, then let go.
 - Expect: the same. It settles and the next press works.
 
-### Step 9 · A click pastes into Notepad
-- In Notepad put the cursor on an empty line. Open the Panel and click an item once.
-- Expect: the text is typed into Notepad and the Panel hides.
-
 ### Step 12 · Recent keeps a copy
 - Panel > Recent (the clock tab). If asked "Keep what you copy in Recent?", choose Yes.
 - Copy some text in Notepad. Expect: the copy appears in Recent.
@@ -441,6 +817,84 @@ Use a test list with three items named P, D and X, in that order.
 ### Step 21 · Sidebar collapse button tooltip
 - In Main rest the pointer on the sidebar collapse button.
 - Expect: the tooltip is whole and in front of the toolbar.
+
+
+---
+
+# More checks, only if you have time
+
+One line each. Say P (fine) or F (wrong) and what you saw. Use a test library where you can.
+
+**Starting, closing and files**
+
+- Type in an item editor and sign out within a second. Sign in. Expect: the draft is kept.
+- Change a setting and sign out at once. Expect: the setting survived.
+- With Snipdeck hidden in the tray, start it from the Start menu, the taskbar and Win+R. Expect: the Panel appears with focus.
+- Quit and start again several times. Expect: only ever one Snipdeck.
+- Suspend Snipdeck (Resource Monitor) and start it again. Expect: a message box after a wait.
+- Run it as another user (`runas /user:NAME snipdeck.exe`). Expect: a separate Snipdeck.
+- Run one as administrator, then start a normal one. Expect: a message box, no crash.
+- With two libraries running, `snipdeck.exe --quit --data-dir C:\SnipF` ends only that one.
+- Double-click a `.snipdeck` file, with Snipdeck running and closed. Expect: an import preview.
+- Run `start snipdeck://settings`. Expect: Settings. `start snipdeck://x` is refused.
+- Run `snipdeck.exe snipdeck://open --data-dir C:\x`. Expect: it says these cannot be combined.
+- Run `start /wait snipdeck.exe --check-db`, then `echo %ERRORLEVEL%`. Expect: 0 for a healthy library.
+- Use `--data-dir` with a folder like `C:\Übung`. Expect: the library opens and files paste.
+- A debug build you make yourself opens no console window.
+
+**Tray and Windows start-up**
+
+- Restart `explorer.exe` 5 times. Expect: the tray icon comes back each time.
+- Change display scale from 100 % to 200 %. Expect: the tray icon stays sharp.
+- Press Win+B, then Enter on the icon. Expect: the Panel opens once.
+- Turn off Settings > Opening the Panel > **Double-click opens the Main window**. Expect: one click acts at once.
+- With Start with Windows on, sign in 10 times. Expect: Snipdeck is there every time.
+- Move the portable folder and start it. Expect: Start with Windows still works after sign-in.
+
+**Shortcuts**
+
+- Start Snipdeck while another program holds one of its shortcuts, then close that program. Expect: the warning clears within about a minute.
+- Try to record Ctrl+V, F5, Alt+F and Win+L. Expect: each is refused with a reason.
+- Swap two shortcuts. Expect: both work.
+- On a German layout record Ctrl+Alt+Ü. Expect: it shows as you typed it.
+- Type with dead keys and Caps Lock while triggers are on. Expect: nothing garbled.
+
+**Clipboard and privacy**
+
+- Copy a sensitive item, then press Win+V. Expect: it is not in the history.
+- Copy a sensitive item, then lock Snipdeck. Expect: Ctrl+V no longer gives it.
+- Turn **Unlock with Windows Hello** off and on again. Expect: it asks and then works.
+- Use `{selection}`, `{key:enter}` and an open-link item. Expect: each does what it says.
+- Copy several lines, save and paste them. Expect: the line breaks are right.
+
+**Looks**
+
+- Switch light and dark in Snipdeck against the opposite Windows theme. Expect: title bars follow Snipdeck.
+- Change the Windows accent colour and text size while Snipdeck runs. Expect: it follows.
+- Open a month calendar in a template form. Expect: the form grows, and shrinks again on Esc.
+- Fill a template from the Picker. Expect: the form opens beside your text, not in a screen corner.
+- At 225 % text size, open the Panel menu and the Main menus near a window edge. Tell me what is cut off.
+- Press Ctrl+K, choose Symbols while Main is in front. Expect: the Panel comes in front.
+- Dock the Panel, pick a colour with the eyedropper on two monitors. Expect: the right pixel.
+- Look at the Styles and Symbols tabs. Tell me which show empty boxes.
+
+**Narrator (optional)**
+
+- Move into the item list and a dialog. Expect: both are read by name.
+- Open Help > **Recent messages**. Expect: each message is read.
+- Close Settings and Help, then move with Narrator. Expect: closed windows are not read.
+
+**Setup, Store and updates (only with those builds)**
+
+- Turn start-up on, switch it off in Task Manager, uninstall. Expect: nothing of Snipdeck is left there.
+- After Setup, open a `.snipdeck` file and a `snipdeck:` link. Uninstall. Expect: both no longer open Snipdeck.
+- Run Setup in German, Spanish, French, Japanese or Portuguese. Expect: no English sentence.
+- Uninstall and answer Yes to erasing data. Expect: Snipdeck’s own files go, and any file you added stays.
+- Run an older Setup over a newer one. Expect: a warning.
+- Run Setup while Snipdeck runs as administrator. Expect: it asks you to close it.
+- Store build: the first Panel shows one notice about uninstalling, and **Back up now** also writes to `Documents\Snipdeck backups`.
+- Portable: run `Snipdeck.bat update` and `uninstall` with Snipdeck running. Expect: it closes it cleanly.
+- Put a dummy `version.dll` in the folder you start from. Expect: Snipdeck does not load it.
 
 ---
 
@@ -465,6 +919,7 @@ Use a test list with three items named P, D and X, in that order.
 | 48 (second list) | Portable update with app.old | **51** |
 | 27 | 225 % text size | **27** (Settings and Panel); Main's height is **56**, the New item button **57** |
 | 26 | Start with Windows | **26**; Windows' own Startup switch is **61** |
+| 87 | Lock during Rebuild from backup | removed: Rebuild only shows when the library is damaged |
 
 Any old note of yours that uses a number this table does not list kept its number.
 

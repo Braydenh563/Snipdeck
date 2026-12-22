@@ -172,19 +172,19 @@ enum HomeCache {
 /// A keyed hash of a clipboard text: enough to tell whether the clipboard still holds it,
 /// without keeping the text itself.
 #[derive(Debug, Clone)]
-struct ClipboardDigest {
+pub(crate) struct ClipboardDigest {
     state: std::hash::RandomState,
     hash: u64,
 }
 
 impl ClipboardDigest {
-    fn of(text: &str) -> Self {
+    pub(crate) fn of(text: &str) -> Self {
         let state = std::hash::RandomState::new();
         let hash = std::hash::BuildHasher::hash_one(&state, text);
         Self { state, hash }
     }
 
-    fn matches(&self, text: &str) -> bool {
+    pub(crate) fn matches(&self, text: &str) -> bool {
         std::hash::BuildHasher::hash_one(&self.state, text) == self.hash
     }
 }
@@ -255,7 +255,9 @@ pub struct Controller<S, C: Clipboard, K, T> {
     /// A sensitive item's text left on the clipboard by a copy, and when to take it off again
     /// (if the clipboard still holds exactly that text). Only a keyed hash of the text is kept,
     /// so the secret does not sit in memory for the wait.
-    clipboard_clear: Option<PendingClear>,
+    /// Mostly one: a second only while the clipboard cannot be read, and which of the two copies
+    /// is on it is not known.
+    clipboard_clears: Vec<PendingClear>,
     /// A paste whose key is out and whose tail (the target asking for the clipboard, the settle
     /// time, the restore) is polled by [`Controller::paste_tick`], never slept through on the UI
     /// thread (PANEL-13).
@@ -333,6 +335,8 @@ pub struct Controller<S, C: Clipboard, K, T> {
     clipboard_lost: bool,
     /// A typed trigger to erase once the fill form is confirmed.
     fill_erase: Option<views::FillErase>,
+    /// The answers of the last few forms, for "Use last answers".
+    last_answers: crate::last_answers::LastAnswers,
     /// The text selected in the Target, read before a fill form took the focus, for the use
     /// that follows the form (`{selection}`).
     selection_for_use: Option<String>,
@@ -676,7 +680,7 @@ where
             target,
             clock,
             tz: TimeZone::system(),
-            clipboard_clear: None,
+            clipboard_clears: Vec::new(),
             paste: None,
             paste_timer: false,
             grab: None,
@@ -710,6 +714,7 @@ where
             picker_tag: None,
             fill: None,
             fill_erase: None,
+            last_answers: crate::last_answers::LastAnswers::default(),
             selection_for_use: None,
             fill_seq: 0,
             fill_raised: 0,
@@ -867,6 +872,7 @@ where
                         ),
                     }
                 },
+                last_answers: self.offered_answers(f),
                 dates: (0..f.fields().len()).map(|i| f.date_parts(i)).collect(),
                 preview: if masked {
                     String::new()
@@ -1572,6 +1578,8 @@ where
                 .is_some_and(|now| self.model.target() != Some(now))
         {
             self.picker = None;
+            // Often to look an answer up: what was typed so far is offered when a form opens again.
+            self.remember_fill();
             self.fill = None;
             self.fill_erase = None;
         }

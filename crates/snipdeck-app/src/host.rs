@@ -81,6 +81,8 @@ pub trait ClipboardText {
     /// they are dropped). A copy that carries a "keep me out" marker is not read: `excluded`.
     /// Writes nothing.
     fn read_rich(&mut self) -> snipdeck_platform::clipboard_watch::RichClip;
+    /// What kind of content the clipboard holds, also when it cannot be read just now.
+    fn holds(&mut self) -> snipdeck_platform::clipboard_watch::Holds;
     /// Whether the clipboard holds a picture (a screenshot, say).
     fn has_image(&mut self) -> bool;
     /// The clipboard's picture as PNG bytes (a screenshot, a copied image), or `None`. Writes
@@ -98,6 +100,9 @@ pub trait ClipboardText {
     /// The sequence number read right after this clipboard's latest write (not now): the
     /// reference for "nothing has touched the clipboard since our write". `None` before a write.
     fn written_sequence(&mut self) -> Option<u32>;
+    /// The sequence number the content written at `sequence` has now: another one when a paste
+    /// or a selection grab borrowed the clipboard and put that content back.
+    fn sequence_now_of(&mut self, sequence: u32) -> u32;
     /// Empties the clipboard, whatever formats it holds, if its sequence number is still
     /// `sequence`. Whether it did.
     fn clear_if_sequence(&mut self, sequence: u32) -> bool;
@@ -125,6 +130,9 @@ impl ClipboardText for snipdeck_platform::windows::clipboard::WinClipboard {
     fn read_rich(&mut self) -> snipdeck_platform::clipboard_watch::RichClip {
         Self::read_rich(self)
     }
+    fn holds(&mut self) -> snipdeck_platform::clipboard_watch::Holds {
+        Self::holds(self)
+    }
     fn has_image(&mut self) -> bool {
         Self::has_image(self)
     }
@@ -142,6 +150,9 @@ impl ClipboardText for snipdeck_platform::windows::clipboard::WinClipboard {
     }
     fn written_sequence(&mut self) -> Option<u32> {
         Self::written_sequence(self)
+    }
+    fn sequence_now_of(&mut self, sequence: u32) -> u32 {
+        Self::sequence_now_of(self, sequence)
     }
     fn clear_if_sequence(&mut self, sequence: u32) -> bool {
         Self::clear_if_sequence(self, sequence)
@@ -188,6 +199,9 @@ impl ClipboardText for snipdeck_platform::testing::FakeClipboard {
                 *after -= 1;
             }
         }
+        if self.unreadable {
+            return None;
+        }
         self.current()?.data().iter().find_map(|d| match d {
             snipdeck_platform::payload::Data::Text(text) => Some(text.clone()),
             _ => None,
@@ -197,6 +211,13 @@ impl ClipboardText for snipdeck_platform::testing::FakeClipboard {
         self.held_history.clone()
     }
     fn read_rich(&mut self) -> snipdeck_platform::clipboard_watch::RichClip {
+        if self.rich_busy > 0 {
+            self.rich_busy -= 1;
+            return snipdeck_platform::clipboard_watch::RichClip::default();
+        }
+        if let Some(copied) = self.copied_before_rich.take() {
+            self.user_copies(copied);
+        }
         if self.content_excluded() {
             return snipdeck_platform::clipboard_watch::RichClip {
                 excluded: true,
@@ -214,6 +235,14 @@ impl ClipboardText for snipdeck_platform::testing::FakeClipboard {
             html,
             rtf,
             excluded: false,
+        }
+    }
+    fn holds(&mut self) -> snipdeck_platform::clipboard_watch::Holds {
+        use snipdeck_platform::{clipboard_watch::Holds, payload::Data};
+        match self.current() {
+            None => Holds::Nothing,
+            Some(p) if p.data().iter().any(|d| matches!(d, Data::Text(_))) => Holds::Text,
+            Some(_) => Holds::Other,
         }
     }
     fn has_image(&mut self) -> bool {
@@ -253,6 +282,9 @@ impl ClipboardText for snipdeck_platform::testing::FakeClipboard {
     }
     fn written_sequence(&mut self) -> Option<u32> {
         self.write_sequence
+    }
+    fn sequence_now_of(&mut self, sequence: u32) -> u32 {
+        self.same_content.now(sequence)
     }
     fn forget_pasted_files(&mut self) {
         self.pasted_files_forgotten += 1;
@@ -321,6 +353,11 @@ pub trait TargetSource {
     fn monitor_at(&self, _x: i32, _y: i32) -> Option<crate::frame::Monitor> {
         None
     }
+    /// The display that `id` names, as it is now: its resolution and place may be others than when
+    /// the id was made. `None` when it is gone, or where the host cannot tell.
+    fn display(&self, _id: &str) -> Option<crate::frame::Monitor> {
+        None
+    }
     /// Whether a full-screen app, game or presentation covers `monitor`. Only that monitor: one
     /// on another screen is not in the Panel's way. `false` (the default) where the host cannot
     /// tell.
@@ -337,6 +374,9 @@ pub trait TypingControl {
     /// Installs the hook (`true`) or removes it (`false`). Idempotent. Returns `false` only when
     /// the hook was wanted and could not be installed.
     fn set_enabled(&mut self, on: bool) -> bool;
+    /// Windows woke up or was unlocked: puts the running hook back (Windows may have removed it
+    /// without a word) and reads the keyboard's state again. Nothing while disabled.
+    fn rearm(&mut self);
     /// The triggers to watch for, as of now, and the candidates a typed prefix is matched
     /// against for suggestions (empty when suggestions are off).
     fn set_triggers(
@@ -368,12 +408,19 @@ pub struct FakeTyping {
     hint: Rc<RefCell<Vec<u64>>>,
     skipped: Rc<RefCell<Vec<snipdeck_core::Fired>>>,
     fail_start: Rc<Cell<bool>>,
+    rearmed: Rc<Cell<u32>>,
 }
 
 impl FakeTyping {
     /// Makes every later turn-on fail, as a hook Windows refuses to install does.
     pub fn fail_start(&self, fail: bool) {
         self.fail_start.set(fail);
+    }
+
+    /// How often the running hook was put back.
+    #[must_use]
+    pub fn rearmed(&self) -> u32 {
+        self.rearmed.get()
     }
 
     /// The candidates last handed over.
@@ -422,6 +469,12 @@ impl TypingControl for FakeTyping {
     fn set_enabled(&mut self, on: bool) -> bool {
         self.enabled.borrow_mut().push(on);
         !(on && self.fail_start.get())
+    }
+
+    fn rearm(&mut self) {
+        if self.enabled.borrow().last() == Some(&true) {
+            self.rearmed.set(self.rearmed.get() + 1);
+        }
     }
 
     fn set_triggers(
@@ -680,11 +733,28 @@ impl TargetSource for FakeTargets {
         self.fullscreen.borrow().as_ref() == Some(&monitor.id)
     }
 
-    fn monitor_at(&self, x: i32, y: i32) -> Option<crate::frame::Monitor> {
+    fn display(&self, id: &str) -> Option<crate::frame::Monitor> {
         self.monitors
             .borrow()
             .iter()
-            .find(|m| m.holds(x, y))
+            .find(|m| crate::frame::Monitor::same_display(&m.id, id))
+            .cloned()
+    }
+
+    fn monitor_at(&self, x: i32, y: i32) -> Option<crate::frame::Monitor> {
+        // The nearest one outside them all, as the real host answers.
+        let away = |start: i32, len: u32, at: i32| {
+            let (start, at) = (i64::from(start), i64::from(at));
+            (start - at).max(at - (start + i64::from(len) - 1)).max(0)
+        };
+        self.monitors
+            .borrow()
+            .iter()
+            .min_by_key(|m| {
+                let a = m.work_area;
+                let (dx, dy) = (away(a.x, a.w, x), away(a.y, a.h, y));
+                dx * dx + dy * dy
+            })
             .cloned()
     }
 }

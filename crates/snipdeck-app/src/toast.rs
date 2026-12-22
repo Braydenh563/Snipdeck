@@ -37,6 +37,21 @@ pub enum ShortcutState {
     NotWorking(String),
 }
 
+/// Why "Make a template from these…" made none.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NoTemplate {
+    /// An item holds no plain text (a picture, a file, a template already), or no text at all.
+    NotText,
+    /// The texts are the same.
+    Same,
+    /// The texts are not versions of one text.
+    TooDifferent,
+    /// Too much text to compare.
+    TooLong,
+    /// The editor holds another item, so the template has nowhere to open.
+    EditorOpen,
+}
+
 /// The message, before translation.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ToastMessage {
@@ -631,6 +646,8 @@ pub enum ToastMessage {
     },
     /// "Duplicated".
     Duplicated,
+    /// The selected items make no template, and why.
+    NoTemplate(NoTemplate),
     /// "List added": the Panel’s `+` tab.
     ListAdded,
     /// "List saved": the list editor.

@@ -19,15 +19,15 @@ use common::*;
 use jiff::Zoned;
 use jiff::civil::date;
 use jiff::tz::{Offset, TimeZone};
-use snipdeck_core::{Format, Formats, Item, ItemKind, Placement};
+use snipdeck_core::{FileEntry, Format, Formats, Item, ItemKind, Placement};
 use snipdeck_portable::backup::{
-    BackupOutcome, DEFAULT_KEEP, file_name, list_backups, parse_file_name, run_if_due,
+    BackupOutcome, DEFAULT_KEEP, file_name, list_backups, parse_file_name, run_if_due, run_manual,
 };
 use snipdeck_portable::{
     BoardLayout, ImportOptions, ImportReport, KeySource, MergeStrategy, import_archive_path,
 };
 use snipdeck_store::crypto::DataKey;
-use snipdeck_store::{BoardRepo, ItemRepo, Store};
+use snipdeck_store::{BlobStore, BoardRepo, ItemRepo, Store};
 
 /// A restore: the shared import path, keeping the backup's boards and skipping what exists.
 fn restore(
@@ -606,4 +606,28 @@ fn deleting_a_backup_removes_that_file_only_and_refuses_anything_that_is_not_one
     assert!(dir.path().join("precious.txt").exists());
     // Already gone is not an error the user needs to see twice.
     assert!(delete_backup(&backups, &found[0]).is_ok());
+}
+
+/// A library holding one File item of 8 MiB of zeros: it deflates about 1000 to 1, past the
+/// reader's zip-bomb ratio.
+fn with_a_blank_file() -> Store {
+    let mut lib = Store::open_in_memory().unwrap();
+    let work = board(&mut lib, "Work");
+    let files = list(&mut lib, work.id, "Files");
+    let item = Item::new(files.id, "Blank image".to_owned(), ItemKind::File, at(1));
+    let content = lib.put(vec![0_u8; 8 * 1024 * 1024]).unwrap();
+    let entry = FileEntry::new("blank.bmp", content).unwrap();
+    let formats = Formats::new(vec![Format::Files(vec![entry])]).unwrap();
+    lib.insert_item(&item, &formats, Placement::Last).unwrap();
+    lib
+}
+
+#[test]
+fn a_very_compressible_file_does_not_stop_the_backup() {
+    let dir = tempfile::tempdir().unwrap();
+    let lib = with_a_blank_file();
+    let folder = dir.path().join("backups");
+    let now = local(2026, 7, 5, 10, 0, 0);
+    let outcome = run_manual(&lib, &folder, &now, None).unwrap();
+    assert!(created(&outcome).exists());
 }

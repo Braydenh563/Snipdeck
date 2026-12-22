@@ -71,7 +71,7 @@ fn a_click_copies_when_the_focus_has_left_the_text_since_the_target_was_last_tol
 }
 
 /// The window that came to the front while one of ours closed: not where the user was.
-fn passer_by() -> Target {
+pub(super) fn passer_by() -> Target {
     Target {
         app: "explorer.exe".into(),
         focus: Focus::None,
@@ -413,6 +413,8 @@ fn a_sensitive_copy_is_still_cleared_after_another_item_was_pasted_over_it() {
         w.ctl.use_item(other, UseMode::Paste),
         UseResult::Done(UseOutcome::Pasted)
     );
+    // The paste is over: until then the clipboard is borrowed, and a clear waits.
+    w.ctl.drain_paste();
     // The restore is Windows-only; model its effect: the secret is back under a new sequence.
     let held = w.ctl.services.clipboard.written[0].clone();
     w.ctl.services.clipboard.written.clear();
@@ -580,7 +582,7 @@ fn the_timer_empties_a_clipboard_with_no_text_if_nothing_changed_since_our_write
         .written
         .push(Payload::new(vec![Data::Png(vec![1, 2, 3])]).expect("payload"));
     let sequence = w.ctl.services.clipboard.sequence;
-    w.ctl.clipboard_clear.as_mut().expect("armed").sequence = Some(sequence);
+    w.ctl.clipboard_clears.last_mut().expect("armed").sequence = Some(sequence);
     w.clock.set(at("2026-10-17T10:30:30Z"));
     w.ctl.clear_clipboard_if_due();
     assert!(w.ctl.services.clipboard.written.is_empty(), "cleared");
@@ -726,7 +728,7 @@ fn a_template_with_prompts_opens_the_fill_form_then_pastes_with_the_answers() {
     assert_eq!(form.fields.len(), 1);
     assert_eq!(form.fields[0].label, "Name");
     assert!(form.fields[0].required);
-    assert_eq!(form.preview, "Hi ");
+    assert_eq!(form.preview, "Hi \u{2039}Name\u{203a}");
     assert_eq!(view.toast, None, "the form is the answer, not a toast");
     assert_eq!(uses(&w, greeting), 0);
     assert!(
@@ -822,6 +824,7 @@ fn a_program_rule_in_settings_decides_the_paste_key() {
     let rule = || ProgramRule {
         exe: "wt.exe".into(),
         paste: ProgramPaste::CtrlShiftV,
+        later: std::collections::BTreeMap::default(),
     };
     let shift_down = KeyEvent {
         key: Key::Modifier(Modifier::Shift),
@@ -914,6 +917,39 @@ fn a_busy_clipboard_is_tried_again_until_the_secret_is_gone() {
 }
 
 #[test]
+fn a_clear_at_the_lock_that_finds_the_clipboard_busy_is_tried_again() {
+    let mut w = world();
+    let id = w.ids[0];
+    make_sensitive(&mut w, id);
+    w.ctl.activate_row(0, UseMode::Copy);
+    w.ctl.services.clipboard.clear_busy = 1;
+    // What the lock does.
+    w.ctl.clear_pending_clipboard_now();
+    assert_eq!(w.ctl.clipboard_clear_wait(), Some(CLIPBOARD_CLEAR_RETRY));
+    w.clock.set(at("2026-10-17T10:30:01Z"));
+    w.ctl.clear_clipboard_if_due();
+    assert!(w.ctl.services.clipboard.written.is_empty(), "cleared");
+}
+
+#[test]
+fn a_clear_that_cannot_read_the_clipboard_is_tried_again() {
+    let mut w = world();
+    let id = w.ids[0];
+    make_sensitive(&mut w, id);
+    w.ctl.activate_row(0, UseMode::Copy);
+    // A picture, so only the number can tell; and that cannot be read.
+    w.ctl.clipboard_clears.last_mut().expect("armed").digest = None;
+    w.ctl.services.clipboard.stuck = true;
+    w.clock.set(at("2026-10-17T10:30:30Z"));
+    w.ctl.clear_clipboard_if_due();
+    assert!(w.ctl.services.clipboard.read_text().is_some());
+    w.ctl.services.clipboard.stuck = false;
+    w.clock.set(at("2026-10-17T10:30:31Z"));
+    w.ctl.clear_clipboard_if_due();
+    assert!(w.ctl.services.clipboard.written.is_empty(), "cleared");
+}
+
+#[test]
 fn a_clipboard_that_stays_busy_is_given_up_on() {
     let mut w = world();
     let id = w.ids[0];
@@ -940,7 +976,7 @@ fn the_clear_compares_with_the_sequence_at_our_write_not_at_the_arming() {
     // Something else copied after our write and before the timer was armed would move the
     // current number; the pending clear keeps the number from our write.
     assert_eq!(
-        w.ctl.clipboard_clear.as_ref().expect("armed").sequence,
+        w.ctl.clipboard_clears.last().expect("armed").sequence,
         at_write
     );
     w.ctl.services.clipboard.written.clear();
@@ -1157,6 +1193,7 @@ fn never_paste_app_does_not_expand() {
         s.programs = vec![crate::settings::ProgramRule {
             exe: "outlook.exe".into(),
             paste: crate::settings::ProgramPaste::Never,
+            later: std::collections::BTreeMap::default(),
         }];
     });
     let fired = typed(&w, ";two");
@@ -1277,6 +1314,19 @@ fn off_by_default_installs_no_hook() {
     assert_eq!(typing.enabled_history().last(), Some(&true));
     w.ctl.update_settings(|s| s.expand_triggers = false);
     assert_eq!(typing.enabled_history().last(), Some(&false));
+}
+
+#[test]
+fn a_wake_or_an_unlock_puts_the_running_hook_back() {
+    let mut w = world();
+    w.ctl.session_resumed();
+    let typing = crate::host::FakeTyping::default();
+    w.ctl.set_typing(Box::new(typing.clone()));
+    w.ctl.session_resumed();
+    assert_eq!(typing.rearmed(), 0, "no hook while the feature is off");
+    w.ctl.update_settings(|s| s.expand_triggers = true);
+    w.ctl.session_resumed();
+    assert_eq!(typing.rearmed(), 1);
 }
 
 #[test]
@@ -1774,6 +1824,39 @@ fn a_swallowed_tab_that_cannot_insert_is_given_back_exactly_once() {
 }
 
 #[test]
+fn a_swallowed_tab_given_back_is_a_plain_tab_whatever_is_held() {
+    use snipdeck_platform::keys::{Modifier, Modifiers};
+    let (mut w, _typing) = suggest_world(";two");
+    let typed = suggestion(&w, ";two", 2, false);
+    // Ctrl went down between the Tab and its replay: Ctrl+Tab would switch the target's tab.
+    let held = Modifiers {
+        ctrl: true,
+        ..Modifiers::default()
+    };
+    w.ctl.services.keyboard.held = held;
+    assert_eq!(w.ctl.accept_hinted(&typed, false), TypedOutcome::Skipped);
+    let sent = backspaces_sent(&mut w);
+    assert_eq!(
+        sent,
+        vec![snipdeck_platform::keys::unmodified(held, tab_batch())]
+    );
+    assert!(sent[0].len() > 2, "Ctrl is let go first");
+}
+
+#[test]
+fn a_swallowed_tab_does_not_end_alt_tab() {
+    use snipdeck_platform::keys::Modifiers;
+    let (mut w, _typing) = suggest_world(";two");
+    let typed = suggestion(&w, ";two", 2, false);
+    w.ctl.services.keyboard.held = Modifiers {
+        alt: true,
+        ..Modifiers::default()
+    };
+    assert_eq!(w.ctl.accept_hinted(&typed, false), TypedOutcome::Skipped);
+    assert_eq!(backspaces_sent(&mut w), Vec::<Vec<KeyEvent>>::new());
+}
+
+#[test]
 fn a_swallowed_tab_is_not_given_to_another_window() {
     let (mut w, _typing) = suggest_world(";two");
     let typed = suggestion(&w, ";two", 2, false).in_window(5, std::sync::Arc::new(|| 6));
@@ -1928,6 +2011,17 @@ fn a_called_off_sensitive_files_paste_still_deletes_its_temp_files_on_the_timer(
 }
 
 #[test]
+fn a_sensitive_files_paste_that_is_not_confirmed_still_deletes_its_temp_files() {
+    let mut w = world();
+    make_sensitive_files(&mut w);
+    w.ctl.services.clipboard.never_confirm = true;
+    assert_eq!(w.ctl.activate_row(0, UseMode::Paste), UseResult::Failed);
+    w.clock.set(at("2026-10-17T10:30:30Z"));
+    w.ctl.clear_clipboard_if_due();
+    assert_eq!(w.ctl.services.clipboard.pasted_files_forgotten, 1);
+}
+
+#[test]
 fn a_later_use_does_not_postpone_the_temp_file_delete() {
     let mut w = world();
     make_sensitive_files(&mut w);
@@ -1946,30 +2040,116 @@ fn a_later_use_does_not_postpone_the_temp_file_delete() {
     assert_eq!(w.ctl.services.clipboard.pasted_files_forgotten, 1);
 }
 
-#[test]
-fn a_paste_that_restores_a_sensitive_clipboard_keeps_its_clear_armed() {
+/// A world where a sensitive item was copied at 10:30:00 (cleared at 10:30:30); `image` leaves
+/// an item with no text on the clipboard, which only the sequence number can find again.
+fn world_with_a_secret_copied(image: bool) -> World {
+    use snipdeck_platform::payload::{Data, Payload};
     let mut w = world();
-    let (secret, plain) = (w.ids[0], w.ids[1]);
+    let secret = w.ids[0];
     make_sensitive(&mut w, secret);
     w.ctl.activate_row(0, UseMode::Copy);
-    let armed = w.ctl.clipboard_clear.as_ref().expect("armed").sequence;
-    assert_eq!(armed, w.ctl.services.clipboard.written_sequence());
-    // A plain item is pasted: the paste writes and then restores the clipboard, which moves the
-    // sequence number; the pending clear follows it.
-    assert_eq!(
-        w.ctl.activate_row(1, UseMode::Paste),
-        UseResult::Done(UseOutcome::Pasted)
-    );
-    let _ = plain;
+    if image {
+        let clipboard = &mut w.ctl.services.clipboard;
+        clipboard.written = vec![Payload::new(vec![Data::Png(vec![1, 2, 3])]).expect("payload")];
+    }
+    w
+}
+
+/// The time the secret of [`world_with_a_secret_copied`] goes, and a little later.
+fn clear_after(w: &mut World, time: &str) {
+    w.clock.set(at(time));
+    w.ctl.clear_clipboard_if_due();
+}
+
+#[test]
+fn a_secret_a_paste_put_back_is_cleared_at_its_time() {
+    for image in [false, true] {
+        let mut w = world_with_a_secret_copied(image);
+        for _ in 0..2 {
+            w.ctl.activate_row(1, UseMode::Paste);
+            w.ctl.drain_paste();
+        }
+        assert!(w.ctl.services.clipboard.current().is_some(), "it is back");
+        clear_after(&mut w, "2026-10-17T10:30:30Z");
+        assert!(
+            w.ctl.services.clipboard.current().is_none(),
+            "image: {image}"
+        );
+        assert_eq!(w.ctl.clipboard_clear_wait(), None);
+    }
+}
+
+#[test]
+fn a_clear_that_falls_due_during_a_paste_waits_for_the_clipboard_to_come_back() {
+    for image in [false, true] {
+        let mut w = world_with_a_secret_copied(image);
+        w.ctl.activate_row(1, UseMode::Paste);
+        assert!(w.ctl.paste_pending());
+        // Longer than all the tries at a busy clipboard take: waiting uses up none of them.
+        for tenths in 0..=9 {
+            clear_after(&mut w, &format!("2026-10-17T10:30:3{tenths}Z"));
+        }
+        assert!(
+            w.ctl.clipboard_clear_wait().expect("still armed") > Duration::ZERO,
+            "the timer does not spin"
+        );
+        w.ctl.drain_paste();
+        clear_after(&mut w, "2026-10-17T10:30:40Z");
+        assert!(
+            w.ctl.services.clipboard.current().is_none(),
+            "image: {image}"
+        );
+        assert_eq!(w.ctl.clipboard_clear_wait(), None);
+    }
+}
+
+#[test]
+fn a_clear_that_falls_due_during_a_grab_waits_for_the_clipboard_to_come_back() {
+    for image in [false, true] {
+        let mut w = world_with_a_secret_copied(image);
+        w.ctl.services.clipboard.copy_arrives = Some((2, "chosen words".into()));
+        w.ctl.on_hotkey(HotkeyAction::Capture);
+        clear_after(&mut w, "2026-10-17T10:30:30Z");
+        w.ctl.drain_paste();
+        clear_after(&mut w, "2026-10-17T10:30:31Z");
+        assert!(
+            w.ctl.services.clipboard.current().is_none(),
+            "image: {image}"
+        );
+    }
+}
+
+#[test]
+fn what_the_user_copied_during_a_paste_is_not_cleared_for_the_secret_before_it() {
+    use snipdeck_platform::payload::{Data, Payload};
+    let mut w = world_with_a_secret_copied(true);
+    w.ctl.activate_row(1, UseMode::Paste);
+    // The user copies a picture before the restore, which then leaves the clipboard alone.
+    let clipboard = &mut w.ctl.services.clipboard;
+    clipboard
+        .written
+        .push(Payload::new(vec![Data::Png(vec![9])]).expect("payload"));
+    clipboard.sequence += 1;
+    clipboard.restore_result = Some(Ok(false));
     w.ctl.drain_paste();
-    let now = w.ctl.services.clipboard.sequence_number();
-    assert_ne!(now, armed, "the paste moved the number");
-    assert_ne!(
-        now,
-        w.ctl.services.clipboard.written_sequence(),
-        "so did the restore"
+    clear_after(&mut w, "2026-10-17T10:30:31Z");
+    assert!(
+        w.ctl.services.clipboard.current().is_some(),
+        "the user's picture stays"
     );
-    assert_eq!(w.ctl.clipboard_clear.as_ref().expect("armed").sequence, now);
+}
+
+#[test]
+fn quitting_during_a_paste_clears_the_secret_that_comes_back() {
+    for image in [false, true] {
+        let mut w = world_with_a_secret_copied(image);
+        w.ctl.activate_row(1, UseMode::Paste);
+        w.ctl.clear_pending_clipboard_now();
+        assert!(
+            w.ctl.services.clipboard.current().is_none(),
+            "image: {image}"
+        );
+    }
 }
 
 #[test]
