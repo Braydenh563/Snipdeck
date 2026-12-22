@@ -418,6 +418,29 @@ fn item_editor_scrolls_to_its_real_end_at_225() {
         h.component.set_more_open(more_open);
         h.component
             .set_content("Hello {field:Name}, due on {date}.".into());
+        // The help under the placeholders, as the host sets it: at this size its words wrap.
+        let rows = |list: &[(&str, &str)]| {
+            slint::ModelRc::new(slint::VecModel::from_iter(list.iter().map(
+                |(code, text)| snipdeck_ui::HelpRow {
+                    code: (*code).into(),
+                    text: (*text).into(),
+                },
+            )))
+        };
+        h.component.set_examples(rows(&[(
+            "{choice:Size|*Small|Large}",
+            "Small, or whichever of the two is picked when the item is used",
+        )]));
+        h.component.set_rules(rows(&[
+            (
+                "*",
+                "Before a choice option, it is the one to start on. An empty option is the none choice.",
+            ),
+            (
+                "",
+                "Up to 20 different questions in one template, and up to 4 offsets on one date.",
+            ),
+        ]));
         let w = h.component.window();
         let _ = h.render_settled();
         // Tab to the footer's first button, past every control of the form.

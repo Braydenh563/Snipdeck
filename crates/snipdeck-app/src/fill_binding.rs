@@ -430,7 +430,7 @@ pub fn form_field(field: &Field, date_hint: &str) -> ui::FormField {
         },
         value: field.value.as_str().into(),
         options: model(field.options.iter().map(|o| o.as_str().into())),
-        choice_index: crate::binding::to_i32(field.choice_index),
+        choice_index: field.choice_index.map_or(-1, crate::binding::to_i32),
         required: field.required,
         enabled: field.enabled,
         placeholder: if field.kind == FieldKind::Date {

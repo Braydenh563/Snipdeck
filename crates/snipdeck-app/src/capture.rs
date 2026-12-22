@@ -381,6 +381,7 @@ pub fn detect_kind(text: &str) -> ItemKind {
         "{uuid}",
         "{field:",
         "{choice:",
+        "{choose:",
     ]
     .iter()
     .any(|p| text.contains(p));
@@ -417,6 +418,11 @@ mod tests {
             ids.push(list.id);
         }
         (store, ids[0], ids[1])
+    }
+
+    #[test]
+    fn a_choice_with_nothing_chosen_is_a_template_too() {
+        assert_eq!(detect_kind("On {choose:Day|Mon|Tue}"), ItemKind::Template);
     }
 
     #[test]

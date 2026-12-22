@@ -1444,6 +1444,7 @@ where
     let t = TemplateTexts::get(window);
     vec![
         ("*".into(), t.invoke_choice_help().into()),
+        ("{choose:Name|a|b}".into(), t.invoke_choose_help().into()),
         ("{{  }}".into(), t.invoke_escapes_text_help().into()),
         (
             "\\|  \\{  \\}".into(),

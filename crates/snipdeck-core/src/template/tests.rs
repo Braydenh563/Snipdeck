@@ -243,7 +243,7 @@ fn prompts_are_deduplicated_in_first_use_order() {
                 name: "Tone".into(),
                 kind: PromptKind::Choice {
                     options: vec!["a".into(), "b".into()],
-                    default: 0
+                    default: Some(0)
                 }
             },
             Prompt {
@@ -287,7 +287,7 @@ fn names_and_options_are_trimmed() {
         p[1].kind,
         PromptKind::Choice {
             options: vec!["a".into(), "b".into()],
-            default: 0
+            default: Some(0)
         }
     );
 }
@@ -1451,4 +1451,29 @@ fn the_regional_number_format_overrides_the_language() {
     assert_eq!(sum_in(indian, "12,34,567").1, "2469134.00");
     let missing = Locale::for_tag("de").with_number_format(None, None, None);
     assert_eq!(missing, Locale::for_tag("de"));
+}
+
+#[test]
+fn a_choose_starts_with_nothing_chosen() {
+    let src = "Day: {choose:Day|Friday|b}.";
+    let choice = |default| PromptKind::Choice {
+        options: vec!["Friday".into(), "b".into()],
+        default,
+    };
+    assert_eq!(kind_of(src), choice(None));
+    assert_eq!(render(src), "Day: .");
+    assert_eq!(render_answered(src, &[("Day", "b")]).text, "Day: b.");
+    let gaps = std::collections::BTreeSet::from(["Day".to_owned()]);
+    let marked = Template::parse(src)
+        .unwrap()
+        .render(&RenderContext::new(now(), &NO_ANSWERS).with_gaps(&gaps));
+    assert_eq!(marked.text, "Day: \u{2039}Day\u{203a}.");
+    // A star still says where to start, and `choice` without one still starts on the first option.
+    assert_eq!(kind_of("{choose:Day|Friday|*b}"), choice(Some(1)));
+    assert_eq!(kind_of("{choice:Day|Friday|b}"), choice(Some(0)));
+    // One question written both ways starts where the `choice` says.
+    assert_eq!(
+        kind_of("{choose:Day|Friday|b} {choice:Day|Friday|b}"),
+        choice(Some(0))
+    );
 }

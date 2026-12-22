@@ -175,6 +175,8 @@ component HelpLine inherits HorizontalLayout {
         font-size: Type.sm;
         vertical-alignment: top;
         wrap: word-wrap;
+        // Said outright, as in `ItemEditor`'s form.
+        min-height: self.preferred-height;
         accessible-label: root.code != "" ? root.code + ": " + root.text : root.text;
     }
     if root.insertable: Button {
@@ -876,17 +878,24 @@ export component ItemEditor inherits Window {
     in-out property <bool> ask-open: false;
     in-out property <string> ask-name;
     in-out property <bool> ask-everywhere: true;
+    // Off unless ticked: the words are often one person's, and a filled-in blank goes out with one Enter.
+    in-out property <bool> ask-fill-in: false;
     in-out property <int> ask-focus-request: 0;
     pure callback ask-word(text: string, template: bool, from: int, to: int) -> string;
     pure callback ask-places(text: string, template: bool, from: int, to: int) -> int;
-    callback ask-requested(template: bool, from: int, to: int, name: string, everywhere: bool) -> int;
+    callback ask-requested(template: bool, from: int, to: int, name: string, everywhere: bool, fill-in: bool) -> int;
     property <int> ask-problem: 0;
-    // The question the last change made (its notice and Undo show until the next edit), the words it took, and the kind before it.
+    // The question the last change made (its notice and Undo show until the next edit), the words it filled in (none unless ticked),
+    // and the kind before it.
     property <string> asked-name;
     property <string> asked-word;
     property <int> asked-from-kind: -1;
     // Not for a link (it opens), nor for a text of several parts.
     property <bool> can-ask: root.text-kind && root.kind-index != 2 && !root.content-large;
+    // A bar nobody can see is closed, so that Esc is not spent on it and it does not come back by itself.
+    changed can-ask => {
+        if (!root.can-ask) { root.ask-open = false; }
+    }
     property <bool> ask-beside: ask-label.preferred-width + Space.s2 + ask-size.preferred-width <= text-col.width;
     property <int> sel-from: min(content-field.anchor, content-field.caret);
     property <int> sel-to: max(content-field.anchor, content-field.caret);
@@ -894,6 +903,7 @@ export component ItemEditor inherits Window {
         root.ask-problem = 0;
         root.ask-name = "";
         root.ask-everywhere = true;
+        root.ask-fill-in = false;
         root.ask-open = true;
         root.ask-focus-request += 1;
     }
@@ -903,12 +913,12 @@ export component ItemEditor inherits Window {
     }
     public function ask() {
         let word = root.ask-word(root.content, root.kind-index == 3, root.sel-from, root.sel-to);
-        root.ask-problem = root.ask-requested(root.kind-index == 3, root.sel-from, root.sel-to, root.ask-name, root.ask-everywhere);
+        root.ask-problem = root.ask-requested(root.kind-index == 3, root.sel-from, root.sel-to, root.ask-name, root.ask-everywhere, root.ask-fill-in);
         if (root.ask-problem == 0) {
             root.ask-open = false;
             root.tool-ran(true);
             root.asked-name = root.ask-name;
-            root.asked-word = word;
+            root.asked-word = root.ask-fill-in ? word : "";
             root.asked-from-kind = root.kind-index;
             // The text keeps the font it has: code stays monospace.
             if (root.kind-index == 1) { root.mono-flip = !root.mono-flip; }
@@ -1561,6 +1571,7 @@ export component ItemEditor inherits Window {
                                 places: self.found;
                                 name <=> root.ask-name;
                                 everywhere <=> root.ask-everywhere;
+                                fill-in <=> root.ask-fill-in;
                                 error: root.ask-problem == 1 ? @tr("Give the question a name.")
                                     : root.ask-problem == 2 ? @tr("Another question already has this name. Choose a different one.") : "";
                                 focus-request: root.ask-focus-request;
@@ -1573,7 +1584,8 @@ export component ItemEditor inherits Window {
                                 spacing: Space.s2;
                                 Notice {
                                     horizontal-stretch: 1;
-                                    text: @tr("Snipdeck asks for “{0}” each time you use this item, and suggests “{1}”.", root.asked-name, root.asked-word);
+                                    text: root.asked-word == "" ? @tr("Snipdeck asks for “{0}” each time you use this item.", root.asked-name)
+                                        : @tr("Snipdeck asks for “{0}” each time you use this item, and suggests “{1}”.", root.asked-name, root.asked-word);
                                 }
                                 Rectangle {
                                     width: undo-ask.preferred-width;

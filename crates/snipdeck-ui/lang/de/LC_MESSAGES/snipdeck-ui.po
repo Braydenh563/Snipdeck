@@ -67,6 +67,9 @@ msgstr "Eine Sicherung enthält den Papierkorb nicht: Was im Papierkorb lag, wir
 msgid "A board is a set of lists, one for each part of your work. A list holds your items."
 msgstr "Ein Board ist eine Gruppe von Listen, je eine für einen Teil deiner Arbeit. Eine Liste enthält deine Textbausteine."
 
+msgid "A choice with nothing chosen: you pick one each time the item is used."
+msgstr "Eine Auswahl, bei der nichts vorausgewählt ist: Bei jeder Verwendung des Textbausteins wählst du eine Option."
+
 msgid "A click on a Panel item pastes it into the app you were in, or copies it when there is none. Choose double click to select with one click and use with two, or paste only so a click with no app to paste into just selects. Shift+click always copies. In Recent, a click uses the copy and a double click saves it as an item."
 msgstr "Ein Klick auf einen Textbaustein im Panel fügt ihn in die zuvor genutzte App ein oder kopiert ihn, wenn es keine gibt. Mit Doppelklick wählt ein Klick nur aus und zwei Klicks verwenden ihn. Mit „nur einfügen“ wählt ein Klick ohne App zum Einfügen nur aus. Shift+Klick kopiert immer. In „Zuletzt verwendet“ nutzt ein Klick die Kopie, und ein Doppelklick speichert sie als Textbaustein."
 
@@ -1647,6 +1650,9 @@ msgstr "Vorlage ausfüllen"
 
 msgid "Fill in the blanks"
 msgstr "Lücken ausfüllen"
+
+msgid "Fill in “{}” to start with"
+msgstr "Zu Beginn „{}“ eintragen"
 
 msgid "Filter"
 msgstr "Filtern"
@@ -4305,6 +4311,9 @@ msgstr "Snipdeck behält das Standard-Board immer"
 
 msgid "Snipdeck asks for “{0}” each time you use this item, and suggests “{1}”."
 msgstr "Snipdeck fragt bei jeder Verwendung dieses Textbausteins nach „{0}“ und schlägt „{1}“ vor."
+
+msgid "Snipdeck asks for “{0}” each time you use this item."
+msgstr "Snipdeck fragt bei jeder Verwendung dieses Textbausteins nach „{0}“."
 
 msgid "Snipdeck cannot write to its data folder: {}"
 msgstr "Snipdeck kann nicht in den Datenordner schreiben: {}"

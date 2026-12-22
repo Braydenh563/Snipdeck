@@ -24,6 +24,8 @@ export component AskBar inherits VerticalLayout {
     // How many places hold these words, the selected one included.
     in property <int> places: 0;
     in-out property <string> name;
+    // Whether the selected words are the answer the question starts with.
+    in-out property <bool> fill-in;
     in-out property <bool> everywhere;
     // Why the last try failed (no name, or a name another question has).
     in property <string> error;
@@ -48,6 +50,8 @@ export component AskBar inherits VerticalLayout {
             font-family: Fonts.sans;
             font-size: Type.sm;
             wrap: word-wrap;
+            // Said outright: left to the layout, the editor's form counts a wrapped line as one and stops short.
+            min-height: self.preferred-height;
             vertical-alignment: center;
             accessible-role: AccessibleRole.text;
             accessible-live-region: polite;
@@ -88,6 +92,32 @@ export component AskBar inherits VerticalLayout {
                 changed has-focus => {
                     if (self.has-focus) { root.control-focused(self.absolute-position.y, self.height); }
                 }
+            }
+        }
+    }
+    // The box's words are a Text of their own, so a long word or a large text size wraps them.
+    if root.word != "": HorizontalLayout {
+        spacing: Space.s1;
+        fill-box := Checkbox {
+            a11y-label: @tr("Fill in “{}” to start with", root.word);
+            checked <=> root.fill-in;
+            changed has-focus => {
+                if (self.has-focus) { root.control-focused(self.absolute-position.y, self.height); }
+            }
+        }
+        Text {
+            horizontal-stretch: 1;
+            min-width: 0px;
+            text: @tr("Fill in “{}” to start with", root.word);
+            color: Theme.text-primary;
+            font-family: Fonts.sans;
+            font-size: Type.base;
+            wrap: word-wrap;
+            min-height: self.preferred-height;
+            vertical-alignment: center;
+            accessible-role: none;
+            TouchArea {
+                clicked => { root.fill-in = !root.fill-in; }
             }
         }
     }

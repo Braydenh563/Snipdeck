@@ -6,8 +6,8 @@
 
 ## Next
 - C: blind-7-b H2 (no pre-filled answer, tick in the Ask bar, `{choose:}`, preview marks every empty blank) and audit-7-a I7-4 (hidden Ask bar swallows Esc).
-  Tests written, behaviour not yet (working tree).
-- A's test run once on the fixed build; then fmt, clippy 1.100.0, scripts/checks.sh, codemap.
+  Behaviour written and tests seen failing without it; green run still to do.
+- Then fmt, clippy 1.100.0, scripts/checks.sh, codemap.
 
 ## Blocked
 - Nothing. snipdeck-ui builds only with the swapfile from docs/HANDOVER.md switched on.

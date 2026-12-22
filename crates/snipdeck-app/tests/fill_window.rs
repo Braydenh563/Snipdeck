@@ -751,6 +751,35 @@ fn a_changed_tick_or_choice_still_follows_its_row() {
 }
 
 #[test]
+fn a_choice_with_nothing_chosen_waits_for_a_pick_before_it_pastes() {
+    on_ui_thread(|| {
+        let r = rig_asking("See you {choose:Day|Friday|Monday}.");
+        let (_picker, form) = r.open_form(false);
+        let checked =
+            |label: &str| element(&form, label, AccessibleRole::RadioButton).accessible_checked();
+        assert_eq!(checked("Friday"), Some(false));
+        assert_eq!(checked("Monday"), Some(false));
+        assert_eq!(form.get_preview(), "See you \u{2039}Day\u{203a}.");
+        press(form.window(), &key(Key::Return));
+        slint::platform::update_timers_and_animations();
+        assert!(form.window().is_visible(), "nothing to paste yet");
+        assert!(form.get_showing_errors());
+        assert_eq!(r.ctl.borrow().services().keyboard.sent.len(), 0);
+        press(form.window(), &key(Key::DownArrow));
+        slint::platform::update_timers_and_animations();
+        assert_eq!(checked("Friday"), Some(true));
+        press(form.window(), &key(Key::Return));
+        slint::platform::update_timers_and_animations();
+        assert!(!form.window().is_visible());
+        let ctl = r.ctl.borrow();
+        let Data::Text(text) = &ctl.services().clipboard.written[0].data()[0] else {
+            panic!("text on the clipboard")
+        };
+        assert_eq!(text, "See you Friday.");
+    });
+}
+
+#[test]
 fn a_required_field_with_only_spaces_is_flagged_and_focused_and_nothing_is_pasted() {
     on_ui_thread(|| {
         let (_r, _p, form) = rich_form();

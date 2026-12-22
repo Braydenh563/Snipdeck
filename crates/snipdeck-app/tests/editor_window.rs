@@ -666,7 +666,7 @@ fn selected_words_become_a_question_and_the_item_a_template() {
         settle();
         assert_eq!(
             ed.get_content(),
-            "Hi {field:Customer|Sarah}, bye {field:Customer}"
+            "Hi {field:Customer}, bye {field:Customer}"
         );
         assert_eq!(ed.get_kind_index(), 3, "a template now");
         assert!(!ed.get_ask_open());
@@ -836,6 +836,51 @@ fn code_stays_monospace_when_a_question_makes_it_a_template() {
 }
 
 #[test]
+fn the_words_are_filled_in_to_start_with_only_when_ticked() {
+    on_ui_thread(|| {
+        let r = rig();
+        let ed = new_text(&r, "Hi Priya");
+        let open = |ed: &ItemEditor| {
+            ed.invoke_place_selection(3, 8);
+            click(
+                ed.window(),
+                &find(ed, "Ask each time…", AccessibleRole::Button),
+            );
+            settle();
+        };
+        let tick = |ed: &ItemEditor| {
+            find(
+                ed,
+                "Fill in “Priya” to start with",
+                AccessibleRole::Checkbox,
+            )
+        };
+        open(&ed);
+        assert_eq!(tick(&ed).accessible_checked(), Some(false), "off at first");
+        type_text(ed.window(), "Customer");
+        click(ed.window(), &tick(&ed));
+        settle();
+        assert_eq!(tick(&ed).accessible_checked(), Some(true));
+        click(
+            ed.window(),
+            &find(&ed, "Add question", AccessibleRole::Button),
+        );
+        settle();
+        assert_eq!(ed.get_content(), "Hi {field:Customer|Priya}");
+        find(
+            &ed,
+            "Snipdeck asks for “Customer” each time you use this item, and suggests “Priya”.",
+            AccessibleRole::Text,
+        );
+        // The next question starts unticked again.
+        click(ed.window(), &find(&ed, "Undo", AccessibleRole::Button));
+        settle();
+        open(&ed);
+        assert_eq!(tick(&ed).accessible_checked(), Some(false));
+    });
+}
+
+#[test]
 fn ctrl_z_after_a_question_brings_back_the_text_and_the_kind() {
     on_ui_thread(|| {
         let r = rig();
@@ -848,10 +893,10 @@ fn ctrl_z_after_a_question_brings_back_the_text_and_the_kind() {
         type_text(ed.window(), "Name");
         press(ed.window(), &key(Key::Return));
         settle();
-        assert_eq!(ed.get_content(), "Hi {field:Name|Sarah}");
+        assert_eq!(ed.get_content(), "Hi {field:Name}");
         find(
             &ed,
-            "Snipdeck asks for “Name” each time you use this item, and suggests “Sarah”.",
+            "Snipdeck asks for “Name” each time you use this item.",
             AccessibleRole::Text,
         );
         // Another question: the notice of the last one makes way for the bar.
@@ -879,7 +924,7 @@ fn ctrl_z_after_typing_undoes_the_typing_and_not_the_question() {
         ed.set_ask_name("Name".into());
         ed.invoke_ask();
         settle();
-        let asked = "Hi {field:Name|Sarah}";
+        let asked = "Hi {field:Name}";
         assert_eq!(ed.get_content(), asked);
         type_text(ed.window(), "x");
         settle();
@@ -901,7 +946,7 @@ fn undo_goes_away_when_a_placeholder_is_added_after_the_question() {
         ed.set_ask_name("Name".into());
         ed.invoke_ask();
         settle();
-        assert_eq!(ed.get_content(), "Hi {field:Name|Sarah}");
+        assert_eq!(ed.get_content(), "Hi {field:Name}");
         find(&ed, "Undo", AccessibleRole::Button);
         ed.invoke_help_insert("{date}".into());
         settle();

@@ -361,7 +361,7 @@ fn item_editor_ask_each_time_bar_and_notice() {
         e.set_content("Hi Sarah,\nyour order is on its way.\nBye Sarah".into());
         e.on_ask_word(|_, _, _, _| "Sarah".into());
         e.on_ask_places(|_, _, _, _| 2);
-        e.on_ask_requested(|_, _, _, _, _| 0);
+        e.on_ask_requested(|_, _, _, _, _, _| 0);
         e.invoke_mark_clean();
         e.invoke_open_ask();
         h.settle();

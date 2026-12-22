@@ -1,5 +1,5 @@
 //! Turns part of an item's text into a question asked at each use: "Hi Sarah" with "Sarah"
-//! selected becomes `Hi {field:Name|Sarah}`, so nobody has to know the placeholder syntax.
+//! selected becomes `Hi {field:Name}`, so nobody has to know the placeholder syntax.
 
 use std::ops::Range;
 
@@ -8,11 +8,12 @@ use unicode_segmentation::UnicodeSegmentation as _;
 use super::{escape, escape_arg, prompt_key, split_unescaped, unescape};
 
 /// The placeholders that ask something and so own a name.
-const ASKING: [&str; 6] = [
+const ASKING: [&str; 7] = [
     "field",
     "multiline",
     "number",
     "choice",
+    "choose",
     "pickdate",
     "optional",
 ];
@@ -201,9 +202,10 @@ pub fn ask_places(
     Ok(places(text, &sel, &cut).len())
 }
 
-/// Makes `selection` of `text` a question called `name` whose first answer is the selected text.
-/// With `everywhere` the other places that hold the same words take the answer too. Text that is
-/// not a template yet has its own braces doubled, so it still reads the same.
+/// Makes `selection` of `text` a question called `name`. It starts empty, so that one person's
+/// name is never sent to the next by a single Enter; with `fill_in` the selected text is its first
+/// answer. With `everywhere` the other places that hold the same words take the answer too. Text
+/// that is not a template yet has its own braces doubled, so it still reads the same.
 ///
 /// # Errors
 ///
@@ -214,6 +216,7 @@ pub fn ask_for(
     selection: Range<usize>,
     name: &str,
     everywhere: bool,
+    fill_in: bool,
 ) -> Result<Asked, AskError> {
     let cut = cut(text, is_template);
     let sel = target(text, is_template, selection, &cut)?;
@@ -244,8 +247,12 @@ pub fn ask_for(
         "field"
     };
     let name = escape_arg(name);
-    let first = format!("{{{keyword}:{name}|{}}}", escape_arg(&answer));
     let later = format!("{{{keyword}:{name}}}");
+    let first = if fill_in {
+        format!("{{{keyword}:{name}|{}}}", escape_arg(&answer))
+    } else {
+        later.clone()
+    };
     let keep = |s: &str| if is_template { s.to_owned() } else { escape(s) };
 
     let hits = if everywhere {
@@ -284,11 +291,28 @@ mod tests {
     }
 
     fn ask(text: &str, template: bool, part: &str, name: &str) -> Result<String, AskError> {
-        ask_for(text, template, sel(text, part), name, true).map(|a| a.text)
+        ask_for(text, template, sel(text, part), name, true, true).map(|a| a.text)
     }
 
     #[test]
-    fn the_selected_words_become_a_question_with_them_as_the_first_answer() {
+    fn a_blank_made_from_selected_words_gets_no_answer_of_its_own() {
+        let made = |text: &str, part: &str| {
+            ask_for(text, false, sel(text, part), "Name", true, false)
+                .unwrap()
+                .text
+        };
+        assert_eq!(
+            made("Hi Priya, Priya.", "Priya"),
+            "Hi {field:Name}, {field:Name}."
+        );
+        assert_eq!(
+            made("To:\nA St\nB Town", "A St\nB Town"),
+            "To:\n{multiline:Name}"
+        );
+    }
+
+    #[test]
+    fn filled_in_to_start_with_the_words_are_the_first_answer() {
         assert_eq!(
             ask("Hi Sarah, thanks.", false, "Sarah", "Name").unwrap(),
             "Hi {field:Name|Sarah}, thanks."
@@ -310,9 +334,9 @@ mod tests {
     #[test]
     fn only_the_selected_place_changes_when_asked_so_and_it_is_the_one_reported() {
         let text = "Ann and Ann";
-        let one = ask_for(text, false, 8..11, "Who", false).unwrap();
+        let one = ask_for(text, false, 8..11, "Who", false, true).unwrap();
         assert_eq!(one.text, "Ann and {field:Who|Ann}");
-        let all = ask_for(text, false, 8..11, "Who", true).unwrap();
+        let all = ask_for(text, false, 8..11, "Who", true, true).unwrap();
         assert_eq!(all.text, "{field:Who|Ann} and {field:Who}");
         assert_eq!(&all.text[all.at], "{field:Who}");
     }
@@ -321,15 +345,15 @@ mod tests {
     fn blank_space_at_the_ends_of_the_selection_stays_in_the_text() {
         let text = "Hi Sarah and";
         assert_eq!(
-            ask_for(text, false, 2..9, "Name", true).unwrap().text,
+            ask_for(text, false, 2..9, "Name", true, true).unwrap().text,
             "Hi {field:Name|Sarah} and"
         );
         assert_eq!(
-            ask_for(text, false, 2..3, "Name", true),
+            ask_for(text, false, 2..3, "Name", true, true),
             Err(AskError::Nothing)
         );
         assert_eq!(
-            ask_for(text, false, 3..3, "Name", true),
+            ask_for(text, false, 3..3, "Name", true, true),
             Err(AskError::Nothing)
         );
     }
@@ -347,7 +371,7 @@ mod tests {
         let text = "Hi {field:Name|Sarah}, Sarah on {date} {{x}}";
         let plain = text.rfind("Sarah").unwrap();
         assert_eq!(
-            ask_for(text, true, plain..plain + 5, "Other", true)
+            ask_for(text, true, plain..plain + 5, "Other", true, true)
                 .unwrap()
                 .text,
             "Hi {field:Name|Sarah}, {field:Other|Sarah} on {date} {{x}}"
@@ -400,15 +424,22 @@ mod tests {
             b in any::<prop::sample::Index>(),
             name in "[a-c{}|*\\\\:]{1,6}",
             everywhere in any::<bool>(),
+            fill_in in any::<bool>(),
         ) {
             let ends: Vec<usize> = text.char_indices().map(|(i, _)| i).chain([text.len()]).collect();
             let (a, b) = (ends[a.index(ends.len())], ends[b.index(ends.len())]);
-            let Ok(asked) = ask_for(&text, false, a.min(b)..a.max(b), &name, everywhere) else {
+            let picked = text[a.min(b)..a.max(b)].trim().to_owned();
+            let Ok(asked) = ask_for(&text, false, a.min(b)..a.max(b), &name, everywhere, fill_in)
+            else {
                 return Ok(());
             };
             let t = Template::parse(&asked.text).unwrap();
             prop_assert_eq!(t.prompts().len(), 1);
-            let answers = BTreeMap::new();
+            // Filled in to start with, it needs no answer; else the selected words are the answer.
+            let mut answers = BTreeMap::new();
+            if !fill_in {
+                answers.insert(t.prompts()[0].name.clone(), picked);
+            }
             let out = t.render(&RenderContext::new(Timestamp::UNIX_EPOCH, &answers));
             prop_assert_eq!(out.text, text);
             prop_assert_eq!(asked.text[asked.at].chars().next(), Some('{'));

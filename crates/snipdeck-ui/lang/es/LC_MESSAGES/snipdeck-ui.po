@@ -67,6 +67,9 @@ msgstr "Una copia de seguridad no incluye la papelera: lo que había en la papel
 msgid "A board is a set of lists, one for each part of your work. A list holds your items."
 msgstr "Un tablero es un conjunto de listas, una para cada parte de tu trabajo. Una lista guarda tus fragmentos."
 
+msgid "A choice with nothing chosen: you pick one each time the item is used."
+msgstr "Una elección sin nada marcado: eliges una cada vez que se usa el fragmento."
+
 msgid "A click on a Panel item pastes it into the app you were in, or copies it when there is none. Choose double click to select with one click and use with two, or paste only so a click with no app to paste into just selects. Shift+click always copies. In Recent, a click uses the copy and a double click saves it as an item."
 msgstr "Un clic en un fragmento del Panel lo pega en la aplicación donde estabas, o lo copia si no hay ninguna. Con doble clic, un clic solo selecciona y dos clics lo usan. Con «solo pegar», un clic sin aplicación donde pegar solo selecciona. Shift+clic siempre copia. En Recientes, un clic usa la copia y un doble clic la guarda como fragmento."
 
@@ -1647,6 +1650,9 @@ msgstr "Rellenar plantilla"
 
 msgid "Fill in the blanks"
 msgstr "Rellena los huecos"
+
+msgid "Fill in “{}” to start with"
+msgstr "Rellenar «{}» de entrada"
 
 msgid "Filter"
 msgstr "Filtrar"
@@ -4305,6 +4311,9 @@ msgstr "Snipdeck siempre conserva el tablero predeterminado"
 
 msgid "Snipdeck asks for “{0}” each time you use this item, and suggests “{1}”."
 msgstr "Snipdeck pregunta por «{0}» cada vez que usas este fragmento y sugiere «{1}»."
+
+msgid "Snipdeck asks for “{0}” each time you use this item."
+msgstr "Snipdeck pregunta por «{0}» cada vez que usas este fragmento."
 
 msgid "Snipdeck cannot write to its data folder: {}"
 msgstr "Snipdeck no puede escribir en su carpeta de datos: {}"
