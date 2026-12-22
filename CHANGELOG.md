@@ -24,7 +24,7 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 - **Undo does not touch a change you did not see.** Ctrl+Z right after a delete in Recent, which cannot be undone, no longer undoes an older change elsewhere, and the Undo button no longer offers an edit of a Sensitive item that it cannot undo.
 - **Copy of several items says what it left out.** Sensitive items are still copied one at a time only; the notice now says how many were left out, and whether they are sensitive, have no text or could not be read. Before, it said just "Copied".
 - **A restore copes with what the library can no longer read.** A damaged item, and one whose attached file is gone,
-  no longer stops the restore preview or counts as present: the backup's copy comes back beside it, and the preview and
+  cut short or changed, no longer stops the restore preview or counts as present: the backup's copy comes back beside it, and the preview and
   the message say how many. A file that is there and cannot be read just now (in use, no permission) stops the preview
   and says so, so nothing is added twice. Of two equal items, the restore brings back the one that is lost, with its
   trigger, tags and label. For a damaged item in the Trash, the advice now says to restore it first.
