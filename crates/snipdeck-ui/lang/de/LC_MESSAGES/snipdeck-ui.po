@@ -2944,6 +2944,16 @@ msgstr "Noch nichts verwendet"
 msgid "Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped."
 msgstr "Nichts wurde hinzugefügt. Ordner sowie leere, zu große oder nicht lesbare Dateien und Bilder werden übersprungen."
 
+msgid "Nothing was changed: {} sensitive item can’t be opened because a file is missing, damaged or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. If the file is lost, a backup may still have a good copy; to go on without the item, delete it, then delete it for good in the Trash."
+msgid_plural "Nothing was changed: {} sensitive items can’t be opened because files are missing, damaged or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. If the files are lost, a backup may still have good copies; to go on without the items, delete them, then delete them for good in the Trash."
+msgstr[0] "Nichts wurde geändert: {} vertraulicher Textbaustein lässt sich nicht öffnen, weil eine Datei fehlt, beschädigt ist oder nicht gelesen werden kann. Wenn dein Snipdeck-Ordner synchronisiert wird oder auf einem anderen Laufwerk liegt, stelle die Dateien wieder bereit und versuche es erneut. Wenn die Datei verloren ist, enthält eine Sicherung vielleicht noch eine intakte Kopie. Um ohne den Textbaustein weiterzumachen, lösche ihn und lösche ihn dann im Papierkorb endgültig."
+msgstr[1] "Nichts wurde geändert: {} vertrauliche Textbausteine lassen sich nicht öffnen, weil Dateien fehlen, beschädigt sind oder nicht gelesen werden können. Wenn dein Snipdeck-Ordner synchronisiert wird oder auf einem anderen Laufwerk liegt, stelle die Dateien wieder bereit und versuche es erneut. Wenn die Dateien verloren sind, enthält eine Sicherung vielleicht noch intakte Kopien. Um ohne die Textbausteine weiterzumachen, lösche sie und lösche sie dann im Papierkorb endgültig."
+
+msgid "Nothing was changed: {} sensitive item is damaged and can’t be opened. A backup may still have a good copy. To go on without it, delete it, then delete it for good in the Trash, and try again."
+msgid_plural "Nothing was changed: {} sensitive items are damaged and can’t be opened. A backup may still have good copies. To go on without them, delete them, then delete them for good in the Trash, and try again."
+msgstr[0] "Nichts wurde geändert: {} vertraulicher Textbaustein ist beschädigt und lässt sich nicht öffnen. Eine Sicherung enthält vielleicht noch eine intakte Kopie. Um ohne ihn weiterzumachen, lösche ihn, lösche ihn dann im Papierkorb endgültig und versuche es erneut."
+msgstr[1] "Nichts wurde geändert: {} vertrauliche Textbausteine sind beschädigt und lassen sich nicht öffnen. Eine Sicherung enthält vielleicht noch intakte Kopien. Um ohne sie weiterzumachen, lösche sie, lösche sie dann im Papierkorb endgültig und versuche es erneut."
+
 msgid "Nothing was pasted: another window came to the front. Go back to the first one and try again."
 msgstr "Nichts wurde eingefügt: Ein anderes Fenster kam in den Vordergrund. Geh zum ersten zurück und versuch es noch einmal."
 
@@ -2952,6 +2962,9 @@ msgstr "Es wurde nichts gelöscht."
 
 msgid "Nothing was restored. Restore or rebuild again to go on without the sensitive items."
 msgstr "Es wurde nichts wiederhergestellt. Starte die Wiederherstellung oder den Neuaufbau erneut, um ohne die vertraulichen Textbausteine fortzufahren."
+
+msgid "Nothing was undone: what that step added is already in the Trash"
+msgstr "Nichts wurde rückgängig gemacht: Was dieser Schritt hinzugefügt hat, liegt schon im Papierkorb"
 
 msgid "Nothing with this tag matches “{}”."
 msgstr "Nichts mit diesem Tag passt zu “{}”."
@@ -3141,6 +3154,9 @@ msgstr "Orange"
 
 msgid "Other colour"
 msgstr "Andere Farbe"
+
+msgid "Other items may have the same name. Unlock and open an item before you delete it: one that opens is fine."
+msgstr "Andere Textbausteine können denselben Namen haben. Entsperre und öffne einen Textbaustein, bevor du ihn löschst: Lässt er sich öffnen, ist er in Ordnung."
 
 msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on), the clipboard when you use an item, and, when you paste a File item, copies of its files in %TEMP%\\Snipdeck or %USERPROFILE%\\Snipdeck paste files, removed by a later paste, a cleared clipboard or the next start."
 msgstr "Außerhalb dieses Ordners schreibt Snipdeck nur den Autostart mit Windows (wenn du ihn einschaltest), die Befehle im Explorer-Kontextmenü (wenn du sie eingeschaltet lässt), die Zwischenablage, wenn du einen Textbaustein verwendest, und beim Einfügen eines Datei-Textbausteins Kopien seiner Dateien in %TEMP%\\Snipdeck oder %USERPROFILE%\\Snipdeck paste files; sie werden durch ein späteres Einfügen, eine geleerte Zwischenablage oder den nächsten Start entfernt."
@@ -3437,6 +3453,9 @@ msgstr "Position der Auswahl"
 
 msgid "Picker style"
 msgstr "Stil der Auswahl"
+
+msgid "Picker: what you last used in each program comes first"
+msgstr "Picker: in jedem Programm zuerst, was du dort zuletzt genutzt hast"
 
 msgid "Picture"
 msgstr "Bild"
@@ -3785,6 +3804,9 @@ msgstr "Einfügestapel von vorn beginnen"
 
 msgid "Restore"
 msgstr "Wiederherstellen"
+
+msgid "Restore a trashed list or board before you delete an item in it: deleting the list or board for good deletes everything inside."
+msgstr "Stelle eine Liste oder ein Board aus dem Papierkorb wieder her, bevor du einen Textbaustein darin löschst: Beim endgültigen Löschen der Liste oder des Boards wird der gesamte Inhalt gelöscht."
 
 msgid "Restore selected item"
 msgstr "Ausgewählten Textbaustein wiederherstellen"
@@ -4758,6 +4780,9 @@ msgstr "Das Panel"
 msgid "The Picker"
 msgstr "Die Auswahl"
 
+msgid "The Picker lists what you last used in the program you are typing in, then everything else. Snipdeck remembers program file names and which items you used there, never their text, only on this computer. Switching this off forgets them."
+msgstr "Der Picker zeigt zuerst, was du zuletzt in dem Programm verwendet hast, in dem du gerade schreibst, danach alles andere. Snipdeck merkt sich Programmdateinamen und welche Textbausteine du dort verwendet hast, nie ihren Inhalt, nur auf diesem Computer. Beim Ausschalten wird das vergessen."
+
 msgid "The Store version keeps your library inside the app, so uninstalling removes it. Back up now also saves a copy in Documents > Snipdeck backups."
 msgstr "Die Store-Version speichert deine Bibliothek in der App, deshalb löscht das Deinstallieren sie. „Jetzt sichern“ legt auch eine Kopie unter Dokumente > Snipdeck backups ab."
 
@@ -5332,6 +5357,9 @@ msgstr "Entsperre deine Bibliothek, um diesen Textbaustein zu verwenden"
 
 msgid "Unlock your sensitive items"
 msgstr "Vertrauliche Textbausteine entsperren"
+
+msgid "Unlocked. What you were typing in the sensitive item comes back when you close this editor."
+msgstr "Entsperrt. Was du im vertraulichen Textbaustein getippt hast, kommt zurück, wenn du diesen Editor schließt."
 
 msgid "Unlocking…"
 msgstr "Wird entsperrt…"
@@ -6529,6 +6557,9 @@ msgid_plural "{} triggers will be restored: {}"
 msgstr[0] "{} Kürzel wird wiederhergestellt: {}"
 msgstr[1] "{} Kürzel werden wiederhergestellt: {}"
 
+msgid "{} {}"
+msgstr "{} {}"
+
 msgid "{} · {}"
 msgstr "{} · {}"
 
@@ -6672,6 +6703,15 @@ msgstr "“w” für Wochen"
 
 msgid "“y” for years"
 msgstr "“y” für Jahre"
+
+msgid "“{}”, in the Trash"
+msgstr "„{}“, im Papierkorb"
+
+msgid "“{}”, in the list “{}”"
+msgstr "„{}“, in der Liste „{}“"
+
+msgid "“{}”, inside “{}” in the Trash"
+msgstr "„{}“, in „{}“ im Papierkorb"
 
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}, kein exakter Farbname. Nichts kopiert. Klicke auf die Zeile „Name“, um zu {} zu wechseln."

@@ -16,7 +16,10 @@ use common::*;
 use rusqlite::Connection;
 use snipdeck_core::{Content, FileEntry, Format, Formats, INLINE_LIMIT, Item, ItemKind, Placement};
 use snipdeck_store::crypto::{CryptoError, KdfParams, KeyRing, MemoryKeyProvider};
-use snipdeck_store::{BlobStore, Error, ItemRepo, RecentRepo, Store, TrashRepo, Trashable};
+use snipdeck_store::{
+    BlobStore, Error, ItemRepo, RecentRepo, Store, TrashRepo, Trashable, UnreadableItem,
+    UnreadablePlace, UnreadableWhy,
+};
 
 fn provider() -> MemoryKeyProvider {
     MemoryKeyProvider::new().unwrap()
@@ -534,6 +537,231 @@ fn a_damaged_payload_does_not_lock_the_right_key_out() {
         .unwrap();
     s.open_with_key(key).unwrap();
     assert!(s.is_unlocked());
+}
+
+/// A change of key stops at items it cannot open, says which they are and where, and leaves the
+/// library as it was; once they are gone it works.
+#[test]
+fn a_key_change_names_every_item_it_cannot_open() {
+    let p = provider();
+    let (dir, mut s, l) = on_disk();
+    let b = board(&mut s, "other board");
+    let [in_list, in_board] = ["old list", "inner"].map(|name| list(&mut s, b.id, name));
+    s.create_key_ring(&ring(&p), Some(common::pw("pw")))
+        .unwrap();
+    let mut add = |list, title: &str, formats: &Formats| {
+        let item = secret_item(list, title);
+        s.insert_item(&item, formats, Placement::Last).unwrap();
+        item
+    };
+    let text = text_formats("kept");
+    let good = add(l.id, "good", &text);
+    let live = add(l.id, "live", &text);
+    let untitled = add(l.id, "", &text);
+    let trashed = add(l.id, "trashed", &text);
+    let hidden = add(in_list.id, "in a trashed list", &text);
+    let own = add(in_list.id, "trashed before its list", &text);
+    let deep = add(in_board.id, "in a trashed board", &text);
+    let after = add(l.id, "also good", &text);
+    s.trash(Trashable::Item(trashed.id), at(1)).unwrap();
+    s.trash(Trashable::Item(own.id), at(1)).unwrap();
+    s.trash(Trashable::List(in_list.id), at(2)).unwrap();
+    s.trash(Trashable::Board(b.id), at(3)).unwrap();
+    let bad = [&live, &untitled, &trashed, &hidden, &own, &deep];
+    for item in bad {
+        raw(&dir)
+            .execute(
+                "UPDATE item_formats SET inline_bytes = zeroblob(length(inline_bytes))
+                 WHERE item_id = ?1",
+                [item.id.as_uuid().as_bytes()],
+            )
+            .unwrap();
+    }
+    let rows = |dir: &tempfile::TempDir| -> Vec<(Vec<u8>, Option<Vec<u8>>)> {
+        let conn = raw(dir);
+        let mut all = conn
+            .prepare(
+                "SELECT item_id, inline_bytes FROM item_formats
+                 UNION ALL SELECT record, history FROM key_ring ORDER BY 1",
+            )
+            .unwrap();
+        all.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))
+            .unwrap()
+            .collect::<rusqlite::Result<_>>()
+            .unwrap()
+    };
+    let before = rows(&dir);
+    let Err(Error::Unreadable(mut named)) =
+        s.change_master_password(&ring(&p), Some(common::pw("pw")), Some(common::pw("next")))
+    else {
+        panic!("it must name them");
+    };
+    let mut expected: Vec<_> = [
+        (&live, UnreadablePlace::List("l".to_owned())),
+        (&untitled, UnreadablePlace::List("l".to_owned())),
+        (&trashed, UnreadablePlace::Trash),
+        (&hidden, UnreadablePlace::TrashedWith("old list".to_owned())),
+        (&own, UnreadablePlace::Trash),
+        (
+            &deep,
+            UnreadablePlace::TrashedWith("other board".to_owned()),
+        ),
+    ]
+    .map(|(item, place)| UnreadableItem {
+        id: item.id,
+        title: item.title.clone(),
+        place,
+        why: UnreadableWhy::Damaged,
+    })
+    .into();
+    named.sort_by_key(|u| u.id);
+    expected.sort_by_key(|u| u.id);
+    assert_eq!(named, expected);
+    assert_eq!(
+        rows(&dir),
+        before,
+        "nothing was re-sealed, skipped or deleted"
+    );
+    for item in [&good, &after] {
+        assert_eq!(s.formats(item.id).unwrap(), text);
+    }
+
+    // Deleted for good by the person, the change goes through.
+    for item in [&live, &untitled] {
+        s.trash(Trashable::Item(item.id), at(4)).unwrap();
+    }
+    s.purge(at(9)).unwrap();
+    s.change_master_password(&ring(&p), Some(common::pw("pw")), Some(common::pw("next")))
+        .unwrap();
+    for item in [&good, &after] {
+        assert_eq!(s.formats(item.id).unwrap(), text);
+    }
+}
+
+/// An attachment file that is gone or cut short is that item's damage; the envelope files the
+/// stopped change had written are removed again.
+#[test]
+fn a_key_change_names_an_item_whose_attachment_file_is_lost() {
+    let p = provider();
+    let (dir, mut s, l) = on_disk();
+    s.create_key_ring(&ring(&p), Some(common::pw("pw")))
+        .unwrap();
+    let files = || -> Vec<std::path::PathBuf> {
+        let mut found = Vec::new();
+        let mut folders = vec![dir.path().join("blobs")];
+        while let Some(folder) = folders.pop() {
+            for entry in std::fs::read_dir(folder).unwrap() {
+                let path = entry.unwrap().path();
+                if path.is_dir() {
+                    folders.push(path);
+                } else {
+                    found.push(path);
+                }
+            }
+        }
+        found.sort();
+        found
+    };
+    let mut add = |title: &str, byte: u8| {
+        let item = secret_item(l.id, title);
+        let content = s.put_sensitive(vec![byte; INLINE_LIMIT + 1]).unwrap();
+        let formats = Formats::new(vec![Format::Text(content)]).unwrap();
+        s.insert_item(&item, &formats, Placement::Last).unwrap();
+        item
+    };
+    add("first", b'a');
+    let before = files();
+    let gone = add("gone", b'b');
+    let lost: Vec<_> = files()
+        .into_iter()
+        .filter(|f| !before.contains(f))
+        .collect();
+    std::fs::remove_file(&lost[0]).unwrap();
+    add("last", b'c');
+    let before = files();
+    let Err(Error::Unreadable(named)) =
+        s.change_master_password(&ring(&p), Some(common::pw("pw")), Some(common::pw("next")))
+    else {
+        panic!("it must name it");
+    };
+    let said = |named: &[UnreadableItem]| named.iter().map(|u| (u.id, u.why)).collect::<Vec<_>>();
+    assert_eq!(said(&named), [(gone.id, UnreadableWhy::File)]);
+    assert_eq!(files(), before);
+
+    // The whole folder away (a drive, a sync client): the items are not called damaged, and with
+    // the files back the change works.
+    let [folder, aside] = ["blobs", "aside"].map(|name| dir.path().join(name));
+    std::fs::rename(&folder, &aside).unwrap();
+    let Err(Error::Unreadable(named)) =
+        s.change_master_password(&ring(&p), Some(common::pw("pw")), Some(common::pw("next")))
+    else {
+        panic!("it must name them");
+    };
+    assert_eq!(named.len(), 3);
+    assert!(named.iter().all(|u| u.why == UnreadableWhy::File));
+    if folder.exists() {
+        std::fs::remove_dir_all(&folder).unwrap();
+    }
+    std::fs::rename(&aside, &folder).unwrap();
+    s.trash(Trashable::Item(gone.id), at(1)).unwrap();
+    s.purge(at(2)).unwrap();
+    s.change_master_password(&ring(&p), Some(common::pw("pw")), Some(common::pw("next")))
+        .unwrap();
+}
+
+/// A file that cannot be read just now is not damage either.
+#[cfg(unix)]
+#[test]
+fn a_key_change_does_not_call_an_item_damaged_when_its_file_cannot_be_read() {
+    let p = provider();
+    let (dir, mut s, l) = on_disk();
+    s.create_key_ring(&ring(&p), None).unwrap();
+    let item = secret_item(l.id, "busy");
+    let content = s.put_sensitive(vec![b'a'; INLINE_LIMIT + 1]).unwrap();
+    let formats = Formats::new(vec![Format::Text(content)]).unwrap();
+    s.insert_item(&item, &formats, Placement::Last).unwrap();
+    let mut file = dir.path().join("blobs");
+    while file.is_dir() {
+        file = std::fs::read_dir(&file)
+            .unwrap()
+            .next()
+            .unwrap()
+            .unwrap()
+            .path();
+    }
+    // A link to itself: reading it fails with an I/O error that is not "no such file".
+    std::fs::remove_file(&file).unwrap();
+    std::os::unix::fs::symlink(&file, &file).unwrap();
+    let Err(Error::Unreadable(named)) =
+        s.change_master_password(&ring(&p), None, Some(common::pw("next")))
+    else {
+        panic!("it must name it");
+    };
+    assert_eq!(named[0].why, UnreadableWhy::File);
+}
+
+/// A failure of the database is not an item's: no item is named, so nobody deletes a good one.
+#[test]
+fn a_database_error_during_a_key_change_names_no_item() {
+    let p = provider();
+    let (dir, mut s, l) = on_disk();
+    s.create_key_ring(&ring(&p), Some(common::pw("pw")))
+        .unwrap();
+    s.insert_item(
+        &secret_item(l.id, "good"),
+        &text_formats("kept"),
+        Placement::Last,
+    )
+    .unwrap();
+    raw(&dir)
+        .execute_batch(
+            "CREATE TRIGGER stop BEFORE INSERT ON item_formats
+             BEGIN SELECT RAISE(ABORT, 'no'); END",
+        )
+        .unwrap();
+    let failed =
+        s.change_master_password(&ring(&p), Some(common::pw("pw")), Some(common::pw("next")));
+    assert!(matches!(failed, Err(Error::Sqlite(_))), "{failed:?}");
 }
 
 /// A record is only installed with the key it protects.

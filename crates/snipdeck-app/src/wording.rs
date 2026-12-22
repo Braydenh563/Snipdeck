@@ -9,9 +9,10 @@
 use slint::Global;
 use snipdeck_platform::tray::TrayLabels;
 use snipdeck_portable::{Note, Warning};
+use snipdeck_store::{UnreadableItem, UnreadablePlace, UnreadableWhy};
 use snipdeck_ui::{
     FormTexts, ImportTexts, MenuTexts, NameTexts, PanelWindow, SettingsPage, StarterTexts,
-    TemplateTexts, ToastTexts, TrayTexts,
+    TemplateTexts, ToastTexts, TrayTexts, UnreadableTexts,
 };
 
 use snipdeck_core::{
@@ -230,6 +231,46 @@ pub const fn left_out_code(why: LeftOutWhy) -> i32 {
     }
 }
 
+/// Why the master password was not changed: which sensitive items cannot be opened, the first
+/// `shown` by name, each on a line of its own, and what to do about them.
+#[must_use]
+pub fn unreadable_items<'a, W>(window: &'a W, items: &[UnreadableItem], shown: usize) -> String
+where
+    UnreadableTexts<'a>: Global<'a, W>,
+{
+    let t = UnreadableTexts::get(window);
+    let count = |n: usize| i32::try_from(n).unwrap_or(i32::MAX);
+    let file = items.iter().any(|i| i.why == UnreadableWhy::File);
+    let mut text = t.invoke_message(count(items.len()), file).to_string();
+    for item in items.iter().take(shown) {
+        let (place, inside) = match &item.place {
+            UnreadablePlace::List(name) => (0, crate::toast::cut_title(name)),
+            UnreadablePlace::Trash => (1, String::new()),
+            UnreadablePlace::TrashedWith(name) => (2, crate::toast::cut_title(name)),
+        };
+        text.push('\n');
+        text.push_str(&t.invoke_name(
+            crate::toast::cut_title(&item.title).into(),
+            place,
+            inside.into(),
+        ));
+    }
+    if items.len() > shown {
+        text.push('\n');
+        text.push_str(&t.invoke_more(count(items.len() - shown)));
+    }
+    text.push('\n');
+    text.push_str(&t.invoke_check_first());
+    if items
+        .iter()
+        .any(|i| matches!(i.place, UnreadablePlace::TrashedWith(_)))
+    {
+        text.push('\n');
+        text.push_str(&t.invoke_restore_first());
+    }
+    text
+}
+
 /// The sentence for an import warning, in the language selected for the UI: the Settings import
 /// preview lists these under "Will not be imported". The wording lives in the UI crate's
 /// `ImportTexts` global (Rust cannot reach the translation catalogs); `window` is the Settings
@@ -386,6 +427,7 @@ pub fn toast_text<C>(window: &C, message: &ToastMessage) -> String
 where
     for<'a> ToastTexts<'a>: Global<'a, C>,
     for<'a> FormTexts<'a>: Global<'a, C>,
+    for<'a> UnreadableTexts<'a>: Global<'a, C>,
 {
     let t = ToastTexts::get(window);
     let count = |n: usize| i32::try_from(n).unwrap_or(i32::MAX);
@@ -412,6 +454,7 @@ where
         ToastMessage::MasterPasswordRemovedNotOpen => t.invoke_master_password_removed_not_open(),
         ToastMessage::LockedEditorClosed => t.invoke_locked_editor_closed(),
         ToastMessage::LockedEditorKept => t.invoke_locked_editor_kept(),
+        ToastMessage::UnlockedEditorWaits => t.invoke_unlocked_editor_waits(),
         ToastMessage::LockedFillClosed => t.invoke_locked_fill_closed(),
         ToastMessage::UnlockFirst => t.invoke_unlock_first(),
         ToastMessage::BackupNeedsPassword { count: n } => t.invoke_backup_needs_password(count(*n)),
@@ -445,6 +488,7 @@ where
         ToastMessage::NothingToCapture => t.invoke_nothing_to_capture(),
         ToastMessage::MasterNotChanged => t.invoke_master_not_changed(),
         ToastMessage::MasterReSealFailed => t.invoke_master_re_seal_failed(),
+        ToastMessage::MasterItemsUnreadable { items } => unreadable_items(window, items, 1).into(),
         ToastMessage::PaletteCopied { count, how } => {
             let how = snipdeck_colour::PaletteCopy::ALL
                 .iter()
@@ -547,6 +591,7 @@ where
         ToastMessage::UndoStopped => t.invoke_undo_stopped(),
         ToastMessage::UndoneAsText { action } => t.invoke_undone_as_text(action_word(&t, *action)),
         ToastMessage::HistoryStepLost => t.invoke_history_step_lost(),
+        ToastMessage::AddAlreadyTrashed => t.invoke_add_already_trashed(),
         ToastMessage::Redone { action } => t.invoke_redone(action_word(&t, *action)),
         ToastMessage::ItemsMoved { count: n, list } => t.invoke_items_moved(count(*n), list.into()),
         ToastMessage::ItemPlaced { position, total } => {

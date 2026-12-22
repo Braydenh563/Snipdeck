@@ -51,7 +51,7 @@ mod triggers;
 pub use aside::{finish_rebuild, set_aside, undo_set_aside};
 pub use batch::Batch;
 pub use blobs::BlobStore;
-pub use error::{Error, Result, Trouble};
+pub use error::{Error, Result, Trouble, UnreadableItem, UnreadablePlace, UnreadableWhy};
 pub use groups::{GroupDelete, GroupEnd, GroupRun};
 pub use migrations::SCHEMA_VERSION;
 pub use recent::{

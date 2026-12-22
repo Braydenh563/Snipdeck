@@ -1190,10 +1190,11 @@ where
         self.editor = None;
         self.undo = None;
         self.item_editor_cancel();
-        self.parked_editor = None;
+        self.parked_sensitive.clear();
         self.end_stack();
         self.index_cache.reset();
         self.clear_history();
+        self.update_settings(|s| s.picker_app_uses.clear());
         // The key record may have gone (forgotten) or stayed (with its password). A Hello copy
         // was sealed for the old key: it goes either way, and Hello is switched off.
         self.forget_hello();

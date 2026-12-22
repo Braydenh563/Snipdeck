@@ -2926,6 +2926,14 @@ msgstr "尚未使用过任何片段"
 msgid "Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped."
 msgstr "未添加任何内容。文件夹，以及为空、太大或无法读取的文件或图片会被跳过。"
 
+msgid "Nothing was changed: {} sensitive item can’t be opened because a file is missing, damaged or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. If the file is lost, a backup may still have a good copy; to go on without the item, delete it, then delete it for good in the Trash."
+msgid_plural "Nothing was changed: {} sensitive items can’t be opened because files are missing, damaged or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. If the files are lost, a backup may still have good copies; to go on without the items, delete them, then delete them for good in the Trash."
+msgstr[0] "未做任何更改：{} 项敏感片段无法打开，因为文件缺失、已损坏或无法读取。如果你的 Snipdeck 文件夹是同步的或位于其他驱动器上，请先恢复其中的文件，然后重试。如果文件已丢失，备份中可能仍有完好的副本；如果要放弃该片段并继续，请将其删除，再在回收站中永久删除。"
+
+msgid "Nothing was changed: {} sensitive item is damaged and can’t be opened. A backup may still have a good copy. To go on without it, delete it, then delete it for good in the Trash, and try again."
+msgid_plural "Nothing was changed: {} sensitive items are damaged and can’t be opened. A backup may still have good copies. To go on without them, delete them, then delete them for good in the Trash, and try again."
+msgstr[0] "未做任何更改：{} 项敏感片段已损坏，无法打开。备份中可能仍有完好的副本。如果不需要保留，请将其删除，再在回收站中永久删除，然后重试。"
+
 msgid "Nothing was pasted: another window came to the front. Go back to the first one and try again."
 msgstr "未粘贴任何内容：另一个窗口来到了前面。请回到原来的窗口再试一次。"
 
@@ -2934,6 +2942,9 @@ msgstr "没有删除任何内容。"
 
 msgid "Nothing was restored. Restore or rebuild again to go on without the sensitive items."
 msgstr "未恢复任何内容。若要在不含敏感片段的情况下继续，请再次恢复或重建。"
+
+msgid "Nothing was undone: what that step added is already in the Trash"
+msgstr "未撤销任何内容：这一步添加的内容已在回收站中"
 
 msgid "Nothing with this tag matches “{}”."
 msgstr "带此标签的内容中没有与“{}”匹配的项。"
@@ -3123,6 +3134,9 @@ msgstr "橙色"
 
 msgid "Other colour"
 msgstr "其他颜色"
+
+msgid "Other items may have the same name. Unlock and open an item before you delete it: one that opens is fine."
+msgstr "其他片段可能有相同的名称。删除片段前，请先解锁并打开它：能打开的就是完好的。"
 
 msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on), the clipboard when you use an item, and, when you paste a File item, copies of its files in %TEMP%\\Snipdeck or %USERPROFILE%\\Snipdeck paste files, removed by a later paste, a cleared clipboard or the next start."
 msgstr "在该文件夹之外，Snipdeck 只写入 Windows 开机启动设置（如果你开启）、资源管理器右键菜单（如果你保持开启）、使用片段时的剪贴板，以及粘贴文件片段时这些文件的副本。副本位于 %TEMP%\\Snipdeck 或 %USERPROFILE%\\Snipdeck paste files，会在之后的粘贴、清空剪贴板或下次启动时删除。"
@@ -3418,6 +3432,9 @@ msgstr "选择器位置"
 
 msgid "Picker style"
 msgstr "选择器样式"
+
+msgid "Picker: what you last used in each program comes first"
+msgstr "选取器：优先显示你在各程序中最近使用的内容"
 
 msgid "Picture"
 msgstr "图片"
@@ -3763,6 +3780,9 @@ msgstr "重新开始粘贴堆栈"
 
 msgid "Restore"
 msgstr "还原"
+
+msgid "Restore a trashed list or board before you delete an item in it: deleting the list or board for good deletes everything inside."
+msgstr "要删除回收站中某个列表或看板里的片段，请先还原该列表或看板：永久删除列表或看板会删除其中的所有内容。"
 
 msgid "Restore selected item"
 msgstr "恢复所选片段"
@@ -4724,6 +4744,9 @@ msgstr "面板"
 msgid "The Picker"
 msgstr "选择器"
 
+msgid "The Picker lists what you last used in the program you are typing in, then everything else. Snipdeck remembers program file names and which items you used there, never their text, only on this computer. Switching this off forgets them."
+msgstr "选取器会先列出你最近在正在输入的程序中使用过的内容，然后是其他所有内容。Snipdeck 只记住程序文件名以及你在其中使用过哪些片段，绝不记录片段文本，且仅保存在本机。关闭后会清除这些记录。"
+
 msgid "The Store version keeps your library inside the app, so uninstalling removes it. Back up now also saves a copy in Documents > Snipdeck backups."
 msgstr "应用商店版将资料库保存在应用内，卸载时会一并删除。“立即备份”还会在 文档 > Snipdeck backups 中保存一份副本。"
 
@@ -5291,6 +5314,9 @@ msgstr "请先解锁资料库，才能使用此片段"
 
 msgid "Unlock your sensitive items"
 msgstr "解锁你的敏感片段"
+
+msgid "Unlocked. What you were typing in the sensitive item comes back when you close this editor."
+msgstr "已解锁。你在敏感片段中输入的内容会在关闭此编辑器后恢复。"
 
 msgid "Unlocking…"
 msgstr "正在解锁…"
@@ -6445,6 +6471,9 @@ msgid "{} trigger will be restored: {}"
 msgid_plural "{} triggers will be restored: {}"
 msgstr[0] "将还原 {} 个触发词：{}"
 
+msgid "{} {}"
+msgstr "{}{}"
+
 msgid "{} · {}"
 msgstr "{} · {}"
 
@@ -6588,6 +6617,15 @@ msgstr "“w” 表示周"
 
 msgid "“y” for years"
 msgstr "“y” 表示年"
+
+msgid "“{}”, in the Trash"
+msgstr "“{}”（在回收站中）"
+
+msgid "“{}”, in the list “{}”"
+msgstr "“{}”（在列表“{}”中）"
+
+msgid "“{}”, inside “{}” in the Trash"
+msgstr "“{}”（在回收站的“{}”中）"
 
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}，不是精确的颜色名称。未复制任何内容。点击“名称”行可切换为 {}。"

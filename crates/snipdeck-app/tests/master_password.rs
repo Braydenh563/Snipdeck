@@ -14,11 +14,14 @@
 use std::{path::Path, time::Duration};
 
 use snipdeck_app::{
-    controller::{Controller, Effect, ImportSource, MasterProblem, MasterState, Services},
+    controller::{
+        Controller, Effect, ImportSource, MainAction, MasterProblem, MasterState, Services,
+    },
     demo,
     drafts::Drafts,
     host::{FakeTargets, FixedClock},
     item_editor::{EditorInput, Origin},
+    main_window::Section,
     master_job::{MasterDone, MasterOp},
     master_password::IDLE_LOCK,
     settings::Settings,
@@ -26,7 +29,9 @@ use snipdeck_app::{
 };
 use snipdeck_core::{ItemId, Timestamp, UseMode};
 use snipdeck_platform::testing::{FakeClipboard, FakeKeyboard, FakeTiming};
-use snipdeck_store::{ItemRepo, Store, crypto::KdfParams};
+use snipdeck_store::{
+    ItemRepo, Store, UnreadableItem, UnreadablePlace, UnreadableWhy, crypto::KdfParams,
+};
 
 #[path = "support/mod.rs"]
 mod support;
@@ -2909,6 +2914,103 @@ fn only_a_failed_re_seal_says_to_clear_recent() {
         Err(MasterProblem::ReSealFailed)
     );
     assert_eq!(r.ctl.master_password_state(), MasterState::Set);
+}
+
+/// Overwrites every sealed payload of `id`: a damaged item, which no key opens any more.
+fn damage(data: &Path, id: ItemId) {
+    let changed = rusqlite::Connection::open(data.join("snipdeck.db"))
+        .expect("database")
+        .execute(
+            "UPDATE item_formats SET inline_bytes = zeroblob(length(inline_bytes))
+             WHERE item_id = ?1",
+            [id.as_uuid().as_bytes()],
+        )
+        .expect("damage");
+    assert!(changed > 0);
+}
+
+/// One damaged item must not leave the user stuck: set, change and remove all name it, nothing
+/// is deleted for them, and once they deleted it for good the change works.
+#[test]
+fn a_damaged_item_is_named_and_the_password_can_change_once_it_is_deleted() {
+    let mut r = with_password();
+    damage(r.data.path(), r.id);
+    let named = |place| {
+        Err(MasterProblem::Unreadable(vec![UnreadableItem {
+            id: r.id,
+            title: "Vault code".into(),
+            place,
+            why: UnreadableWhy::Damaged,
+        }]))
+    };
+    let list = {
+        use snipdeck_store::ListRepo as _;
+        let item = r.ctl.store().item(r.id).expect("item");
+        r.ctl
+            .store()
+            .list(item.list_id)
+            .expect("list")
+            .name
+            .to_string()
+    };
+    let in_library = named(UnreadablePlace::List(list));
+    let in_trash = named(UnreadablePlace::Trash);
+    let id = r.id;
+    let next = support::pw("another");
+    assert_eq!(
+        r.ctl.change_master_password(password(), next, next),
+        in_library
+    );
+    assert_eq!(r.ctl.remove_master_password(password()), in_library);
+    assert_eq!(r.ctl.master_password_state(), MasterState::Set);
+    assert!(
+        r.ctl
+            .store()
+            .all_items()
+            .expect("items")
+            .iter()
+            .any(|i| i.id == id)
+    );
+    r.ctl.lock_now();
+    r.ctl
+        .unlock_with_password(password())
+        .expect("the old password still opens the library");
+
+    r.ctl.main_open(Section::All);
+    let at = r
+        .ctl
+        .main_screen()
+        .rows
+        .iter()
+        .position(|row| row.title == "Vault code")
+        .expect("its row");
+    r.ctl.main_action(MainAction::Delete, at);
+    assert_eq!(
+        r.ctl.change_master_password(password(), next, next),
+        in_trash,
+        "still there, in the Trash"
+    );
+    r.ctl.lock_now();
+    r.ctl.main_open(Section::Trash);
+    r.ctl.main_action(MainAction::DeleteForever, 0);
+    r.ctl
+        .change_master_password(password(), next, next)
+        .expect("nothing is in the way now");
+    r.ctl.lock_now();
+    r.ctl.unlock_with_password(next).expect("the new password");
+}
+
+/// The first master password re-seals a library that already has a key.
+#[test]
+fn a_damaged_item_is_named_when_the_first_password_is_set() {
+    let mut r = rig();
+    damage(r.data.path(), r.id);
+    let Err(MasterProblem::Unreadable(items)) = r.ctl.set_master_password(password(), password())
+    else {
+        panic!("it must name the item");
+    };
+    assert_eq!(items.iter().map(|i| i.id).collect::<Vec<_>>(), [r.id]);
+    assert_eq!(r.ctl.master_password_state(), MasterState::NotSet);
 }
 
 /// Setting a password over a key that is already there re-seals the library too.

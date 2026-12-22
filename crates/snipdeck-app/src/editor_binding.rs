@@ -570,6 +570,10 @@ where
                 return CloseRequestResponse::KeepWindowShown;
             }
             core.act(Controller::item_editor_cancel);
+            if core.controller.borrow().item_editor_open() {
+                // The sensitive editor that waited behind this one is in the window now.
+                return CloseRequestResponse::KeepWindowShown;
+            }
             CloseRequestResponse::HideWindow
         });
     }

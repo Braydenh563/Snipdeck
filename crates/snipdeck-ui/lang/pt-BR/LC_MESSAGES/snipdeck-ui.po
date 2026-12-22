@@ -2944,6 +2944,16 @@ msgstr "Nada usado ainda"
 msgid "Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped."
 msgstr "Nada foi adicionado. Pastas e arquivos ou imagens vazios, grandes demais ou ilegíveis são ignorados."
 
+msgid "Nothing was changed: {} sensitive item can’t be opened because a file is missing, damaged or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. If the file is lost, a backup may still have a good copy; to go on without the item, delete it, then delete it for good in the Trash."
+msgid_plural "Nothing was changed: {} sensitive items can’t be opened because files are missing, damaged or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. If the files are lost, a backup may still have good copies; to go on without the items, delete them, then delete them for good in the Trash."
+msgstr[0] "Nada foi alterado: {} trecho sensível não pode ser aberto porque um arquivo está faltando, está danificado ou não pode ser lido. Se a sua pasta do Snipdeck é sincronizada ou está em outra unidade, traga os arquivos de volta e tente de novo. Se o arquivo foi perdido, um backup talvez ainda tenha uma cópia intacta; para continuar sem o trecho, exclua-o e depois exclua-o definitivamente na lixeira."
+msgstr[1] "Nada foi alterado: {} trechos sensíveis não podem ser abertos porque arquivos estão faltando, estão danificados ou não podem ser lidos. Se a sua pasta do Snipdeck é sincronizada ou está em outra unidade, traga os arquivos de volta e tente de novo. Se os arquivos foram perdidos, um backup talvez ainda tenha cópias intactas; para continuar sem os trechos, exclua-os e depois exclua-os definitivamente na lixeira."
+
+msgid "Nothing was changed: {} sensitive item is damaged and can’t be opened. A backup may still have a good copy. To go on without it, delete it, then delete it for good in the Trash, and try again."
+msgid_plural "Nothing was changed: {} sensitive items are damaged and can’t be opened. A backup may still have good copies. To go on without them, delete them, then delete them for good in the Trash, and try again."
+msgstr[0] "Nada foi alterado: {} trecho sensível está danificado e não pode ser aberto. Um backup talvez ainda tenha uma cópia intacta. Para continuar sem ele, exclua-o, depois exclua-o definitivamente na lixeira e tente de novo."
+msgstr[1] "Nada foi alterado: {} trechos sensíveis estão danificados e não podem ser abertos. Um backup talvez ainda tenha cópias intactas. Para continuar sem eles, exclua-os, depois exclua-os definitivamente na lixeira e tente de novo."
+
 msgid "Nothing was pasted: another window came to the front. Go back to the first one and try again."
 msgstr "Nada foi colado: outra janela veio para a frente. Volte para a primeira e tente de novo."
 
@@ -2952,6 +2962,9 @@ msgstr "Nada foi excluído."
 
 msgid "Nothing was restored. Restore or rebuild again to go on without the sensitive items."
 msgstr "Nada foi restaurado. Restaure ou reconstrua novamente para continuar sem os trechos sensíveis."
+
+msgid "Nothing was undone: what that step added is already in the Trash"
+msgstr "Nada foi desfeito: o que essa etapa adicionou já está na Lixeira"
 
 msgid "Nothing with this tag matches “{}”."
 msgstr "Nada com esta etiqueta corresponde a “{}”."
@@ -3141,6 +3154,9 @@ msgstr "Laranja"
 
 msgid "Other colour"
 msgstr "Outra cor"
+
+msgid "Other items may have the same name. Unlock and open an item before you delete it: one that opens is fine."
+msgstr "Outros trechos podem ter o mesmo nome. Desbloqueie e abra um trecho antes de excluí-lo: se ele abrir, está intacto."
 
 msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on), the clipboard when you use an item, and, when you paste a File item, copies of its files in %TEMP%\\Snipdeck or %USERPROFILE%\\Snipdeck paste files, removed by a later paste, a cleared clipboard or the next start."
 msgstr "Fora dessa pasta, o Snipdeck grava apenas a inicialização com o Windows (se você ativá-la), as opções do menu de contexto do Explorador (se você as deixar ativadas), a área de transferência quando você usa um trecho e, ao colar um trecho de Arquivo, cópias dos arquivos em %TEMP%\\Snipdeck ou %USERPROFILE%\\Snipdeck paste files, removidas por uma colagem posterior, pela limpeza da área de transferência ou na próxima inicialização."
@@ -3437,6 +3453,9 @@ msgstr "Posição do seletor"
 
 msgid "Picker style"
 msgstr "Estilo do seletor"
+
+msgid "Picker: what you last used in each program comes first"
+msgstr "Seletor: o que você usou por último em cada programa vem primeiro"
 
 msgid "Picture"
 msgstr "Imagem"
@@ -3785,6 +3804,9 @@ msgstr "Reiniciar a pilha de colagem"
 
 msgid "Restore"
 msgstr "Restaurar"
+
+msgid "Restore a trashed list or board before you delete an item in it: deleting the list or board for good deletes everything inside."
+msgstr "Restaure uma lista ou um quadro da lixeira antes de excluir um trecho que esteja dentro: excluir definitivamente a lista ou o quadro exclui tudo o que há dentro."
 
 msgid "Restore selected item"
 msgstr "Restaurar o trecho selecionado"
@@ -4758,6 +4780,9 @@ msgstr "O painel"
 msgid "The Picker"
 msgstr "O seletor"
 
+msgid "The Picker lists what you last used in the program you are typing in, then everything else. Snipdeck remembers program file names and which items you used there, never their text, only on this computer. Switching this off forgets them."
+msgstr "O seletor lista primeiro o que você usou por último no programa em que está digitando e depois o restante. O Snipdeck lembra os nomes de arquivo dos programas e quais trechos você usou neles, nunca o texto, somente neste computador. Desativar esta opção apaga esses registros."
+
 msgid "The Store version keeps your library inside the app, so uninstalling removes it. Back up now also saves a copy in Documents > Snipdeck backups."
 msgstr "A versão da Store guarda sua biblioteca dentro do app, então desinstalar a remove. \"Fazer backup agora\" também salva uma cópia em Documentos > Snipdeck backups."
 
@@ -5333,6 +5358,9 @@ msgstr "Desbloqueie sua biblioteca para usar este trecho"
 msgid "Unlock your sensitive items"
 msgstr "Desbloqueie seus trechos sensíveis"
 
+msgid "Unlocked. What you were typing in the sensitive item comes back when you close this editor."
+msgstr "Desbloqueada. O que você digitava no trecho sensível volta ao fechar este editor."
+
 msgid "Unlocking…"
 msgstr "Desbloqueando…"
 
@@ -5673,7 +5701,7 @@ msgid "Your library was saved by a newer version of Snipdeck, and this version c
 msgstr "Sua biblioteca foi salva por uma versão mais nova do Snipdeck, e esta versão não consegue lê-la. Nada foi alterado. Instale o Snipdeck mais recente e inicie-o de novo."
 
 msgid "Your old library is kept in the folder {}."
-msgstr "Seu biblioteca antigo foi mantido na pasta {}."
+msgstr "Sua biblioteca antiga foi mantida na pasta {}."
 
 msgid "Your organisation’s policy keeps Snipdeck from starting with Windows"
 msgstr "A política da sua organização impede o Snipdeck de iniciar com o Windows"
@@ -6529,6 +6557,9 @@ msgid_plural "{} triggers will be restored: {}"
 msgstr[0] "{} gatilho será restaurado: {}"
 msgstr[1] "{} gatilhos serão restaurados: {}"
 
+msgid "{} {}"
+msgstr "{} {}"
+
 msgid "{} · {}"
 msgstr "{} · {}"
 
@@ -6672,6 +6703,15 @@ msgstr "“w” para semanas"
 
 msgid "“y” for years"
 msgstr "“y” para anos"
+
+msgid "“{}”, in the Trash"
+msgstr "“{}”, na lixeira"
+
+msgid "“{}”, in the list “{}”"
+msgstr "“{}”, na lista “{}”"
+
+msgid "“{}”, inside “{}” in the Trash"
+msgstr "“{}”, dentro de “{}” na lixeira"
 
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}, não é um nome de cor exato. Nada foi copiado. Clique na linha Nome para mudar para {}."

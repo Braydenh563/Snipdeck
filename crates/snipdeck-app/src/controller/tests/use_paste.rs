@@ -1931,8 +1931,11 @@ fn a_quit_after_the_timer_deleted_the_paste_files_waits_for_that_deletion() {
     item.preview.clear();
     w.ctl.store.update_item(&item, None).expect("update");
     w.ctl.activate_row(0, UseMode::Paste);
-    // The background deletion starts (the lock, or the timer) and clears the "pasted" flag.
-    w.ctl.forget_secret_files();
+    w.ctl.drain_paste();
+    // The timer starts the background deletion, and no files are listed any more.
+    w.clock.set(at("2026-10-17T10:30:30Z"));
+    w.ctl.clear_clipboard_if_due();
+    assert_eq!(w.ctl.services.clipboard.pasted_files_forgotten, 1);
     assert_eq!(w.ctl.services.clipboard.pasted_files_forgotten_waited, 0);
     // The quit still joins it: the process would end under a deletion in flight.
     w.ctl.clear_pending_clipboard_now();
@@ -2011,6 +2014,17 @@ fn a_called_off_sensitive_files_paste_still_deletes_its_temp_files_on_the_timer(
 }
 
 #[test]
+fn a_sensitive_files_paste_that_is_not_confirmed_still_deletes_its_temp_files() {
+    let mut w = world();
+    make_sensitive_files(&mut w);
+    w.ctl.services.clipboard.never_confirm = true;
+    assert_eq!(w.ctl.activate_row(0, UseMode::Paste), UseResult::Failed);
+    w.clock.set(at("2026-10-17T10:30:30Z"));
+    w.ctl.clear_clipboard_if_due();
+    assert_eq!(w.ctl.services.clipboard.pasted_files_forgotten, 1);
+}
+
+#[test]
 fn a_later_use_does_not_postpone_the_temp_file_delete() {
     let mut w = world();
     make_sensitive_files(&mut w);
@@ -2027,6 +2041,40 @@ fn a_later_use_does_not_postpone_the_temp_file_delete() {
     w.clock.set(at("2026-10-17T10:30:30Z"));
     w.ctl.clear_clipboard_if_due();
     assert_eq!(w.ctl.services.clipboard.pasted_files_forgotten, 1);
+}
+
+#[test]
+fn a_second_copy_of_a_sensitive_files_item_keeps_its_files_until_its_own_clear() {
+    let mut w = world();
+    make_sensitive_files(&mut w);
+    w.ctl.activate_row(0, UseMode::Copy);
+    w.clock.set(at("2026-10-17T10:30:29Z"));
+    w.ctl.activate_row(0, UseMode::Copy);
+    w.clock.set(at("2026-10-17T10:30:30Z"));
+    w.ctl.clear_clipboard_if_due();
+    let clipboard = &w.ctl.services.clipboard;
+    assert_eq!(clipboard.pasted_files_made, 2);
+    assert_eq!(
+        clipboard.pasted_files_gone, 1,
+        "the files of the second copy are still on the clipboard"
+    );
+    assert_eq!(w.ctl.clipboard_clear_wait(), Some(Duration::from_secs(29)));
+    w.clock.set(at("2026-10-17T10:30:59Z"));
+    w.ctl.clear_clipboard_if_due();
+    assert_eq!(w.ctl.services.clipboard.pasted_files_gone, 2);
+    assert_eq!(w.ctl.clipboard_clear_wait(), None);
+}
+
+#[test]
+fn the_lock_and_the_quit_delete_the_files_of_every_sensitive_copy() {
+    let mut w = world();
+    make_sensitive_files(&mut w);
+    w.ctl.activate_row(0, UseMode::Copy);
+    w.clock.set(at("2026-10-17T10:30:20Z"));
+    w.ctl.activate_row(0, UseMode::Copy);
+    w.ctl.clear_pending_clipboard_now();
+    assert_eq!(w.ctl.services.clipboard.pasted_files_gone, 2);
+    assert_eq!(w.ctl.clipboard_clear_wait(), None);
 }
 
 /// A world where a sensitive item was copied at 10:30:00 (cleared at 10:30:30); `image` leaves

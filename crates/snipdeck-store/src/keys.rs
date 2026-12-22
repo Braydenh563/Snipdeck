@@ -13,7 +13,7 @@ use crate::codec::{id_bytes, id_from};
 use crate::crypto::{DataKey, KeyRecord, KeyRing, Rotation, open_history, seal_history};
 use crate::items::{Written, load_formats, write_formats};
 use crate::store::begin;
-use crate::{Error, Result, Store};
+use crate::{Error, Result, Store, UnreadableItem, UnreadablePlace, UnreadableWhy};
 
 /// Whether a key record is stored.
 pub(crate) fn ring_exists(conn: &Connection) -> Result<bool> {
@@ -118,6 +118,9 @@ fn foreign_key() -> Error {
 /// One transaction: re-seals every encrypted item and Recent entry from `old` to `new` and
 /// replaces the key record. `old` joins the key history, re-sealed under `new`, so a backup made
 /// before the change still restores. Returns the blobs that held old envelopes.
+///
+/// An item that `old` does not open stops the change: everything rolls back, and
+/// [`Error::Unreadable`] names every such item. None is skipped or deleted.
 fn reseal_in_transaction(
     conn: &mut Connection,
     blobs: &mut crate::blobs::Blobs,
@@ -132,12 +135,28 @@ fn reseal_in_transaction(
         .query_map([], |r| r.get(0))?
         .collect::<rusqlite::Result<_>>()?;
     let mut stale = Vec::new();
+    let mut unreadable = Vec::new();
     for raw in ids {
         let id: ItemId = id_from(&raw)?;
-        let stored = load_formats(&tx, id_bytes(id))?;
-        stale.extend(blob_refs(&stored));
-        let plain = crate::items::decrypt_formats(blobs, old, id, &stored)?;
-        write_formats(&tx, blobs, id, &plain, Some(new))?;
+        let opened = load_formats(&tx, id_bytes(id)).and_then(|stored| {
+            let plain = crate::items::decrypt_formats(blobs, old, id, &stored)?;
+            Ok((stored, plain))
+        });
+        match opened {
+            // Once one is known to stop the change, the others are only looked at.
+            Ok(_) if !unreadable.is_empty() => {}
+            Ok((stored, plain)) => {
+                stale.extend(blob_refs(&stored));
+                write_formats(&tx, blobs, id, &plain, Some(new))?;
+            }
+            Err(e) => match e.of_unreadable_item() {
+                Some(why) => unreadable.push(unreadable_item(&tx, id, why)?),
+                None => return Err(e),
+            },
+        }
+    }
+    if !unreadable.is_empty() {
+        return Err(Error::Unreadable(unreadable));
     }
     stale.extend(crate::recent::reseal(&tx, blobs, old, new)?);
     let mut history = older_keys(&tx, old)?;
@@ -151,6 +170,36 @@ fn reseal_in_transaction(
     )?;
     tx.commit()?;
     Ok(stale)
+}
+
+/// What a person needs to find the item `id`: its title and, for one in the Trash, the entry
+/// it is under there (the rule of `crate::trash`: what was trashed on its own has its own entry).
+fn unreadable_item(conn: &Connection, id: ItemId, why: UnreadableWhy) -> Result<UnreadableItem> {
+    let (title, entry, name) = conn.query_row(
+        "SELECT i.title,
+                CASE WHEN i.deleted_at < min(coalesce(l.deleted_at, i.deleted_at + 1),
+                                             coalesce(b.deleted_at, i.deleted_at + 1)) THEN 'item'
+                     WHEN l.deleted_at < coalesce(b.deleted_at, l.deleted_at + 1) THEN 'list'
+                     WHEN b.deleted_at IS NOT NULL THEN 'board'
+                     ELSE '' END,
+                CASE WHEN l.deleted_at < coalesce(b.deleted_at, l.deleted_at + 1) THEN l.name
+                     WHEN b.deleted_at IS NOT NULL THEN b.name
+                     ELSE l.name END
+           FROM items i JOIN lists l ON l.id = i.list_id JOIN boards b ON b.id = l.board_id
+          WHERE i.id = ?1",
+        [id_bytes(id)],
+        |r| Ok((r.get(0)?, r.get::<_, String>(1)?, r.get::<_, String>(2)?)),
+    )?;
+    Ok(UnreadableItem {
+        id,
+        title,
+        place: match entry.as_str() {
+            "" => UnreadablePlace::List(name),
+            "item" => UnreadablePlace::Trash,
+            _ => UnreadablePlace::TrashedWith(name),
+        },
+        why,
+    })
 }
 
 fn blob_refs(formats: &snipdeck_core::Formats) -> Vec<BlobRef> {
@@ -424,7 +473,9 @@ impl Store {
     ///
     /// `rotation.old` must be the key the library is sealed under: the one held while unlocked
     /// or, while locked, the one its record protects. Otherwise [`Error::Invalid`] and
-    /// nothing changes. Fails with [`Error::NotFound`] if there is no key ring.
+    /// nothing changes. Fails with [`Error::NotFound`] if there is no key ring, and with
+    /// [`Error::Unreadable`] if some encrypted items cannot be opened: it names them all, and
+    /// the library stays as it was.
     pub fn rotate_key_ring(&mut self, rotation: Rotation) -> Result<()> {
         let Rotation { old, new, record } = rotation;
         let stored = stored_record(&self.conn)?;

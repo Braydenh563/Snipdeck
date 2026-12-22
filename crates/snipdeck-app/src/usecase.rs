@@ -28,6 +28,9 @@ pub struct UseRequest {
     pub mode: UseMode,
     /// Where the platform layer decided the item can go ([`snipdeck_platform::route::decide`]).
     pub route: Route,
+    /// The Target is a terminal ([`snipdeck_platform::keys::is_terminal`]): a paste goes without
+    /// the line breaks at the very end of the text.
+    pub terminal: bool,
     /// The moment of the use, for `{date}`, `{time}` and the usage count.
     pub now: Timestamp,
     /// The user's answers to a template's prompts, by name.
@@ -329,9 +332,19 @@ where
     let proceed = watch.proceed;
     let item = store.item(request.item)?;
     let formats = store.formats(request.item)?;
-    let (payload, cursor_from_end, keys) = build_payload(store, &item, &formats, request)?;
+    let (mut payload, mut cursor_from_end, keys) = build_payload(store, &item, &formats, request)?;
     // An item set to "always paste as plain text" pastes plain whatever the caller asked.
     let mode = item.effective_mode(request.mode);
+    let drops_breaks =
+        request.terminal && mode != UseMode::Copy && matches!(request.route, Route::Paste { .. });
+    if drops_breaks {
+        // A line break before a key press is not at the very end.
+        let keep = keys.last().map_or(0, |k| k.at);
+        let before = text_graphemes(&payload);
+        payload = payload.without_final_breaks(keep);
+        let dropped = before.saturating_sub(text_graphemes(&payload));
+        cursor_from_end = cursor_from_end.map(|n| n.saturating_sub(dropped));
+    }
     if !keys.is_empty() && mode != UseMode::Copy {
         // A template with key presses goes out piece by piece, waiting for each piece (the
         // typed-characters count of a trigger expansion does not cover the keys).
@@ -367,6 +380,21 @@ where
             inserted_chars,
         }),
     })
+}
+
+/// How many graphemes the plain text of `payload` has (the caret's unit).
+fn text_graphemes(payload: &Payload) -> usize {
+    payload
+        .data()
+        .iter()
+        .find_map(|d| match d {
+            Data::Text(t) => Some(unicode_segmentation::UnicodeSegmentation::graphemes(
+                t.as_str(),
+                true,
+            )),
+            _ => None,
+        })
+        .map_or(0, Iterator::count)
 }
 
 /// The characters `payload` puts into a Target: its text, a line break counted once; `None` when
@@ -442,7 +470,9 @@ fn finish<S: ItemRepo, K: Keyboard>(
 /// later piece and key `watch.in_front`, a piece once more when its text is on the clipboard. When
 /// the window in front is no longer the one the use began in, nothing more is sent and the text not
 /// yet pasted is left on the clipboard (without the keys), so a Tab or an Enter never lands in
-/// another window. A piece whose keys could not be sent leaves the rest there the same way.
+/// another window. A piece whose keys could not be sent leaves the rest there the same way. With
+/// no text left (a key at the end) the clipboard stays as it is: the use counts as pasted when
+/// something was sent before that key, and ends in an error when nothing was.
 fn paste_in_pieces<C: Clipboard, K: Keyboard, T: Timing>(
     env: &mut Env<'_, C, K, T>,
     payload: &Payload,
@@ -473,19 +503,27 @@ fn paste_in_pieces<C: Clipboard, K: Keyboard, T: Timing>(
         );
     }
     let private = payload.is_private();
+    // What is copied instead keeps the line breaks a terminal would not get.
+    let whole = payload.uncut();
+    let whole = match whole.as_ref().map(Payload::data) {
+        Some([Data::Text(whole), ..]) => whole,
+        _ => text,
+    };
     let mut start = 0;
     let mut erase = request.erase;
     let mut worst = UseOutcome::Pasted;
     // Nothing has been sent yet: the next send is the one `proceed` is asked about.
     let mut first = true;
-    // Nothing more can be sent: the text from `from` on is copied.
     let copy_rest = |env: &mut Env<'_, C, K, T>, from: usize, why: PasteFailure| {
-        if let Some(rest) = Payload::new(vec![Data::Text(text[from..].to_owned())]) {
-            let rest = if private { rest.private() } else { rest };
-            let copy = Route::Copy(CopyReason::NoTarget);
-            pipeline::use_item_erasing(env, &rest, UseMode::Copy, &copy, 0, &|| true)?;
+        copy_text_left(env, &whole[from..], private, why)
+    };
+    // The same before a key, which may have no text after it. `sent`: what went out so far.
+    let stop_at_key = |env: &mut Env<'_, C, K, T>, from, sent: Option<UseOutcome>, error| {
+        if from < text.len() {
+            copy_rest(env, from, PasteFailure::TargetUnavailable)
+        } else {
+            sent.ok_or(error)
         }
-        Ok(UseOutcome::CopiedInstead(why))
     };
     for (i, end) in keys.iter().map(|k| k.at).chain([text.len()]).enumerate() {
         let piece = &text[start..end];
@@ -529,29 +567,46 @@ fn paste_in_pieces<C: Clipboard, K: Keyboard, T: Timing>(
         if let Some(stop) = keys.get(i) {
             // Before the look at the window in front, as in a paste: this may wait.
             let held = pipeline::held_after_release(env.keyboard, env.timing);
+            let sent = (!first).then_some(worst);
+            let gone = pipeline::Error::Superseded;
             if first {
                 // A template that starts with a key: its Backspaces and the key are the first
                 // send, and nothing is on the clipboard to put back.
                 match proceed() {
                     Go::Send => {}
-                    Go::CopyInstead => {
-                        return copy_rest(env, start, PasteFailure::TargetUnavailable);
-                    }
-                    Go::CallOff => return Err(pipeline::Error::Superseded),
+                    Go::CopyInstead => return stop_at_key(env, start, sent, gone),
+                    Go::CallOff => return Err(gone),
                 }
             } else if !(watch.in_front)() {
-                return copy_rest(env, start, PasteFailure::TargetUnavailable);
+                return stop_at_key(env, start, sent, gone);
             }
             first = false;
             let mut events = snipdeck_platform::keys::backspaces(erase);
             erase = 0;
             events.extend(key_events(stop.key));
-            if env.keyboard.send(&unmodified(held, events)).is_err() {
-                return copy_rest(env, start, PasteFailure::TargetUnavailable);
+            if let Err(error) = env.keyboard.send(&unmodified(held, events))
+                && !error.keys_acted()
+            {
+                return stop_at_key(env, start, sent, error);
             }
         }
     }
     Ok(worst)
+}
+
+/// Nothing more of a template can be sent: copies the `text` left of it, because of `why`.
+fn copy_text_left<C: Clipboard, K: Keyboard, T: Timing>(
+    env: &mut Env<'_, C, K, T>,
+    text: &str,
+    private: bool,
+    why: PasteFailure,
+) -> Result<UseOutcome, pipeline::Error> {
+    if let Some(rest) = Payload::new(vec![Data::Text(text.to_owned())]) {
+        let rest = if private { rest.private() } else { rest };
+        let copy = Route::Copy(CopyReason::NoTarget);
+        pipeline::use_item_erasing(env, &rest, UseMode::Copy, &copy, 0, &|| true)?;
+    }
+    Ok(UseOutcome::CopiedInstead(why))
 }
 
 /// The press and release of a template's key.
@@ -952,6 +1007,7 @@ mod tests {
                 item,
                 mode,
                 route,
+                terminal: false,
                 now: at("2026-10-17T10:30:00Z"),
                 answers: BTreeMap::new(),
                 clipboard_text: None,
@@ -1480,6 +1536,41 @@ mod tests {
         assert!(w.keyboard.sent.is_empty(), "a copy sends no keys");
     }
 
+    #[test]
+    fn a_dropped_final_line_break_moves_the_caret_one_less() {
+        let mut w = World::new();
+        let id = w.add(ItemKind::Template, false, "echo {cursor}\"\r\n");
+        let mut request = World::request(id, UseMode::Paste, PASTE);
+        request.terminal = true;
+        w.run(&request).expect("used");
+        let lefts = w
+            .keyboard
+            .sent
+            .iter()
+            .flatten()
+            .filter(|e| e.key == Key::Left && e.down)
+            .count();
+        assert_eq!(lefts, 1, "past the quote only");
+    }
+
+    #[test]
+    fn a_dropped_final_line_break_after_a_key_moves_the_caret_one_less() {
+        let mut w = World::new();
+        let text = "cd x{key:tab}echo \"{cursor}\"\n";
+        let id = w.add(ItemKind::Template, false, text);
+        let mut request = World::request(id, UseMode::Paste, PASTE);
+        request.terminal = true;
+        w.run(&request).expect("used");
+        let lefts = w
+            .keyboard
+            .sent
+            .iter()
+            .flatten()
+            .filter(|e| e.key == Key::Left && e.down)
+            .count();
+        assert_eq!(lefts, 1, "past the quote only");
+    }
+
     /// The Backspace, Tab and Enter presses of every batch the keyboard was sent, in order.
     fn edit_keys(w: &World) -> Vec<Key> {
         w.keyboard
@@ -1564,6 +1655,47 @@ mod tests {
         assert_eq!(written_text(&w), ["Ann", "Lee", "Done"]);
         assert_eq!(edit_keys(&w), [Key::Tab]);
         assert_eq!(paste_keys(&w), 2);
+    }
+
+    #[test]
+    fn a_last_key_that_cannot_go_out_leaves_the_clipboard_alone() {
+        // The window in front changed before the key, or Windows refused it.
+        for refused in [false, true] {
+            let mut w = World::new();
+            let id = w.add(ItemKind::Template, false, "On my way{key:enter}");
+            let request = World::request(id, UseMode::Paste, PASTE);
+            // One batch goes out: the paste.
+            w.keyboard.sends_left = refused.then_some(1);
+            let looks = if refused { usize::MAX } else { 0 };
+            let used = w.run_watched(&request, true, looks).expect("used");
+            assert_eq!(used.outcome, UseOutcome::Pasted, "all its text went in");
+            assert_eq!(edit_keys(&w).len(), 0);
+            assert_eq!(paste_keys(&w), 1);
+            assert_eq!(written_text(&w), ["On my way"], "no empty text after it");
+        }
+    }
+
+    #[test]
+    fn a_template_of_keys_alone_that_cannot_start_writes_nothing() {
+        let mut w = World::new();
+        let id = w.add(ItemKind::Template, false, "{key:enter}");
+        let request = World::request(id, UseMode::Paste, PASTE);
+        let mut env = Env {
+            clipboard: &mut w.clipboard,
+            keyboard: &mut w.keyboard,
+            timing: &mut w.timing,
+        };
+        let watch = Watch {
+            proceed: &|| Go::CopyInstead,
+            in_front: &|| false,
+        };
+        let begun = begin_use_watched(&mut w.store, &mut env, &request, watch);
+        assert!(matches!(
+            begun.err(),
+            Some(UseError::Platform(pipeline::Error::Superseded))
+        ));
+        assert_eq!(w.clipboard.written.len(), 0);
+        assert_eq!(w.keyboard.sent.len(), 0);
     }
 
     #[test]
@@ -1718,6 +1850,26 @@ mod tests {
             used.outcome
         );
         assert_eq!(edit_keys(&w).len(), 0);
+    }
+
+    #[test]
+    fn a_first_key_that_went_down_counts_as_sent_although_its_release_did_not_go_out() {
+        for accepted in [1, 0] {
+            let mut w = World::new();
+            let id = w.add(ItemKind::Template, false, "{key:tab}");
+            w.keyboard.accept_only = Some(accepted);
+            let used = w.run(&World::request(id, UseMode::Paste, PASTE));
+            if accepted == 1 {
+                assert_eq!(used.expect("used").outcome, UseOutcome::Pasted);
+            } else {
+                // Nothing went out and there is no text to copy: the use failed.
+                assert!(matches!(
+                    used,
+                    Err(UseError::Platform(pipeline::Error::PartialInput { .. }))
+                ));
+                assert_eq!(w.clipboard.written.len(), 0);
+            }
+        }
     }
 
     #[test]
