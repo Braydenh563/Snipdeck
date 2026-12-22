@@ -371,14 +371,18 @@ where
                     let record = b.list_kept_items(*list)?;
                     let mut back = 0;
                     for (item, kept_in) in &record {
-                        if b.item(*item).is_ok_and(|i| i.list_id == *kept_in) {
+                        let Ok(at) = b.item(*item).map(|i| i.list_id) else {
+                            continue;
+                        };
+                        if at == *kept_in {
                             move_recorded(b, *item, *list, Placement::Last, &mut changes)?;
-                            back += 1;
                         }
+                        back += usize::from(at == *kept_in || at == *list);
                     }
+                    // The record stays: Undo puts the list back in the Trash and the items back
+                    // where they were kept, and the next restore needs it again. A later delete
+                    // of the list writes its own over it.
                     kept.push((back, record.len()));
-                    // Spent: a later delete writes its own, never this one again.
-                    b.keep_list_items(*list, *list, &[])?;
                 }
             }
             Ok(())
@@ -492,6 +496,7 @@ where
             Trashable::List(_) => 1,
             Trashable::Board(_) => 2,
         });
+        let drafts = self.item_drafts();
         let done = self.store.atomically(|b| {
             for entry in &ordered {
                 b.purge_entry(*entry)?;
@@ -501,6 +506,7 @@ where
         match done {
             Ok(()) => {
                 self.prune_history();
+                self.drop_gone_drafts(&drafts);
                 self.show_toast(neutral_toast(ToastMessage::DeletedForever {
                     count: entries.len(),
                 }));
@@ -1051,9 +1057,11 @@ where
         let Ok(cutoff) = snipdeck_core::Timestamp::from_second(i64::MAX / 1_000_000_000) else {
             return;
         };
+        let drafts = self.item_drafts();
         match self.store.purge(cutoff) {
             Ok(_) => {
                 self.prune_history();
+                self.drop_gone_drafts(&drafts);
                 self.show_toast(neutral_toast(ToastMessage::TrashEmptied));
                 self.library_changed();
             }
@@ -1062,7 +1070,7 @@ where
     }
 
     /// Deletes what has been in the Trash longer than the `trash_days` setting
-    /// (the maintenance run calls this). Returns how many entries went.
+    /// (the maintenance run calls this), and the drafts whose item has been missing for as long. Returns how many entries went.
     ///
     /// # Errors
     ///
@@ -1071,11 +1079,14 @@ where
         let Some(cutoff) = self.trash_cutoff(i64::from(self.settings.trash_days)) else {
             return Ok(0);
         };
+        let drafts = self.item_drafts();
         let purged = self.store.purge(cutoff)?;
         if purged > 0 {
             self.prune_history();
             self.library_changed();
         }
+        self.drop_gone_drafts(&drafts);
+        self.drop_stray_drafts(cutoff);
         Ok(purged)
     }
 

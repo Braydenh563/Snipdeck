@@ -234,6 +234,8 @@ where
             Err(e) => return self.save_failed(slot, SaveFailure::of(&e)),
         };
         let mut recorded: Option<(Action, Vec<Change>)> = None;
+        // The items in the Trash that held the code this one takes, for Undo.
+        let mut taken = Vec::new();
         let wrote = match slot.target {
             ItemTarget::New => {
                 let mut item = Item::new(list_id, title, kind, now);
@@ -264,7 +266,8 @@ where
                     {
                         b.set_item_group(item.id, Some(run.group.id))?;
                     }
-                    if trigger.is_some() {
+                    if let Some(code) = &trigger {
+                        taken = b.trashed_trigger_holders(code)?;
                         let codes = b.set_trigger(item.id, trigger.as_ref())?;
                         overlaps = overlap_title(b, &codes)?;
                     }
@@ -389,6 +392,9 @@ where
                                 None => kept.clone(),
                             };
                             b.update_item(&item, formats.as_ref())?;
+                            if let Some(code) = &trigger {
+                                taken = b.trashed_trigger_holders(code)?;
+                            }
                             if trigger.is_some() || stored_trigger.is_some() {
                                 let codes = b.set_trigger(id, trigger.as_ref())?;
                                 overlaps = overlap_title(b, &codes)?;
@@ -427,8 +433,10 @@ where
         };
         match wrote {
             Ok(()) => {
-                if let Some((action, changes)) = recorded {
-                    self.record_step(action, changes);
+                if let Some((action, changes)) = recorded
+                    && let Some(step) = self.record_step(action, changes)
+                {
+                    self.history.took_codes(step, taken);
                 }
                 Ok(Saved {
                     list: list_name,

@@ -842,6 +842,10 @@ where
             for change in &changes {
                 apply(b, change, now, &mut plain)?;
             }
+            // Redo takes them again by itself: giving a live item a code does that.
+            for (item, code) in self.history.codes_taken(step.id) {
+                b.give_trigger_back(*item, code)?;
+            }
             Ok(())
         });
         match done {

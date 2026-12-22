@@ -106,6 +106,74 @@ pub(crate) fn free_item(conn: &Connection, item: [u8; 16]) -> Result<()> {
     Ok(())
 }
 
+/// Every stored code of an item in the Trash (itself, its list or its board) that is the same
+/// code as `trigger` under the case rules of the two: the ones [`set_trigger`] deletes when a
+/// live item takes `trigger`.
+pub(crate) fn trashed_claims(
+    conn: &Connection,
+    trigger: &Trigger,
+) -> Result<Vec<(ItemId, Trigger)>> {
+    let mut stmt = conn.prepare_cached(&format!(
+        "SELECT item_id, trigger, fires, case_mode FROM triggers WHERE NOT ({LIVE})"
+    ))?;
+    let rows = stmt.query_map([], |r| {
+        Ok((
+            r.get::<_, Vec<u8>>(0)?,
+            r.get::<_, String>(1)?,
+            r.get::<_, String>(2)?,
+            r.get::<_, String>(3)?,
+        ))
+    })?;
+    let mut out = Vec::new();
+    for row in rows {
+        let (item, text, fires, case) = row?;
+        // A row that does not read back holds no code (see [`TriggerBook::read`]).
+        if let Ok(code) = stored(&text, &fires, &case)
+            && code.same_code(trigger)
+        {
+            out.push((id_from(&item)?, code));
+        }
+    }
+    Ok(out)
+}
+
+/// Gives `item`, wherever it is, the code it had before another item took it. Nothing happens
+/// when it is gone, sensitive or has a code, or when any item, live or not, holds this one.
+pub(crate) fn give_back(cx: &mut Ctx<'_>, item: ItemId, trigger: &Trigger) -> Result<()> {
+    let conn = cx.conn;
+    let id = id_bytes(item);
+    let free: Option<bool> = conn
+        .query_row(
+            "SELECT sensitive = 0 AND NOT EXISTS (SELECT 1 FROM triggers WHERE item_id = ?1)
+             FROM items WHERE id = ?1",
+            [id],
+            |r| r.get(0),
+        )
+        .optional()?;
+    let book = TriggerBook::read(conn)?;
+    if free != Some(true)
+        || book.live.holder(trigger, None).is_some()
+        || book.trashed.holder(trigger, None).is_some()
+    {
+        return Ok(());
+    }
+    insert(conn, id, trigger)
+}
+
+fn insert(conn: &Connection, item: [u8; 16], trigger: &Trigger) -> Result<()> {
+    let options = trigger.options();
+    conn.execute(
+        "INSERT INTO triggers (trigger, item_id, fires, case_mode) VALUES (?1, ?2, ?3, ?4)",
+        params![
+            trigger.as_str(),
+            item,
+            options.end.key(),
+            options.case.key()
+        ],
+    )?;
+    Ok(())
+}
+
 /// The codes in use, read once, for a run of [`Batch::set_trigger_in`](crate::Batch::set_trigger_in) calls that would otherwise
 /// each read every stored code again (audit 2026-12-20, A3-1: an import of n codes cost n²).
 ///
@@ -205,11 +273,7 @@ impl TriggerBook {
                 conn.execute("DELETE FROM triggers WHERE trigger = ?1", [text])?;
             }
         }
-        let options = trigger.options();
-        conn.execute(
-            "INSERT INTO triggers (trigger, item_id, fires, case_mode) VALUES (?1, ?2, ?3, ?4)",
-            params![trigger.as_str(), id, options.end.key(), options.case.key()],
-        )?;
+        insert(conn, id, trigger)?;
         let overlaps = self.live.overlaps(trigger, Some(item));
         self.live.insert(item, trigger.clone());
         Ok(overlaps)

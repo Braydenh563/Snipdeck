@@ -1105,6 +1105,8 @@ pub struct History {
     undo: VecDeque<Step>,
     redo: Vec<Step>,
     next_id: u64,
+    /// The codes a step took from items in the Trash, by its id: Undo hands them back.
+    taken: Vec<(u64, Vec<(ItemId, Trigger)>)>,
 }
 
 impl History {
@@ -1131,6 +1133,26 @@ impl History {
         self.forget_secrets(id);
         self.trim();
         Some(id)
+    }
+
+    /// Step `id` gave an item a code that these items in the Trash held.
+    pub fn took_codes(&mut self, id: u64, codes: Vec<(ItemId, Trigger)>) {
+        // Those of steps that are forgotten go with this one.
+        let (undo, redo) = (&self.undo, &self.redo);
+        self.taken
+            .retain(|(step, _)| undo.iter().chain(redo).any(|s| s.id == *step));
+        if !codes.is_empty() {
+            self.taken.push((id, codes));
+        }
+    }
+
+    /// The codes step `id` took from items in the Trash ([`took_codes`](Self::took_codes)).
+    #[must_use]
+    pub fn codes_taken(&self, id: u64) -> &[(ItemId, Trigger)] {
+        self.taken
+            .iter()
+            .find(|(step, _)| *step == id)
+            .map_or(&[], |(_, codes)| codes)
     }
 
     /// After step `id` ran (or was taken back): the content of every item it left sensitive is
@@ -1414,6 +1436,7 @@ impl History {
     pub fn clear(&mut self) {
         self.undo.clear();
         self.redo.clear();
+        self.taken.clear();
     }
 
     /// How many steps Undo can take back.
