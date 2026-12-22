@@ -453,6 +453,7 @@ where
             keep_draft: false,
             draft_failed_told: false,
             live_sensitive: false,
+            unreadable: None,
             latest: None,
         };
         slot.baseline = slot.draft_of(&fields);
@@ -555,6 +556,7 @@ where
             keep_draft: false,
             draft_failed_told: false,
             live_sensitive: false,
+            unreadable: None,
             latest: None,
         };
         if !item.sensitive {

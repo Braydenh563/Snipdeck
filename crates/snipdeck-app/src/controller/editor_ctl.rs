@@ -166,6 +166,9 @@ pub(super) struct ItemEditorSlot {
     /// The Sensitive switch as the window last reported it (the two-second tick): an editor of a
     /// plain item becomes sensitive when the user turns it on.
     live_sensitive: bool,
+    /// The editor came back after an unlock and what its item held cannot be read: the length of
+    /// the text that came back. The window says so until the save.
+    unreadable: Option<usize>,
     /// The fields of a sensitive editor as the last tick saw them, so a lock can keep them.
     /// Always `None` for an editor with nothing sensitive in it.
     latest: Option<EditorInput>,
@@ -405,7 +408,11 @@ where
                 .or_else(|| self.trigger_notes(slot).0),
             trigger_note: self.trigger_notes(slot).1,
             duplicate: slot.problems.duplicate.clone(),
-            banner: slot.problems.banner.clone(),
+            banner: slot
+                .problems
+                .banner
+                .clone()
+                .or_else(|| slot.unreadable.map(|_| EditorProblem::SavedTextUnreadable)),
             formatted: slot.formatted && !slot.drop_formats,
             saved_text: slot
                 .original_text
@@ -685,6 +692,7 @@ where
         slot.opened = None;
         slot.stamp = None;
         slot.draft_base = None;
+        slot.unreadable = None;
         slot.original_text = None;
         slot.original_trigger.clear();
         // The drafts of new items that are there now are those of other, half-typed ones.
@@ -704,34 +712,44 @@ where
                 lost: false,
             };
         }
-        let mut lost = false;
+        // Sealed under the key of the moment it was parked: after a password change from the
+        // locked library that is the newest of the older keys.
+        let mut keys: Vec<_> = self.store.duplicate_data_key().into_iter().collect();
+        let older = self.store.older_data_keys();
+        let all_keys = older.is_ok();
+        keys.extend(older.unwrap_or_default());
+        let (mut lost, mut kept) = (false, Vec::new());
         while let Some(parked) = self.parked_sensitive.pop() {
-            if let Some(slot) = self.unpark(parked) {
-                self.item_editor = Some(slot);
-                break;
+            let texts = keys
+                .iter()
+                .find_map(|key| {
+                    snipdeck_store::crypto::decrypt_item(key, &parked.seal_id, &parked.sealed).ok()
+                })
+                .and_then(|bytes| unpack_texts(bytes.as_slice()));
+            match texts {
+                Some(texts) => {
+                    self.item_editor = Some(self.unpark(parked.slot, texts));
+                    break;
+                }
+                // The ones below it may still open.
+                None if all_keys => lost = true,
+                // Its key may be one that could not be read now: it is tried again later.
+                None => {
+                    crate::warn!("a waiting editor stays sealed: the older keys were not read");
+                    kept.push(parked);
+                }
             }
-            // The ones below it may still open.
-            lost = true;
         }
+        self.parked_sensitive.extend(kept.into_iter().rev());
         Unparked { waits: false, lost }
     }
 
-    /// The editor of `parked` with what was typed in it. `None`: its sealed text does not open.
-    fn unpark(&mut self, parked: ParkedEditor) -> Option<ItemEditorSlot> {
-        let ParkedEditor {
-            mut slot,
-            seal_id,
-            sealed,
-        } = parked;
-        // Sealed under the key of the moment it was parked: after a password change from the
-        // locked library that is the newest of the older keys.
-        let (title, content) = self
-            .store
-            .duplicate_data_key()
-            .into_iter()
-            .chain(self.store.older_data_keys())
-            .find_map(|key| snipdeck_store::crypto::decrypt_item(&key, &seal_id, &sealed).ok())
-            .and_then(|bytes| unpack_texts(bytes.as_slice()))?;
+    /// The editor `slot` with what was typed in it.
+    fn unpark(
+        &mut self,
+        mut slot: ItemEditorSlot,
+        (title, content): (String, String),
+    ) -> ItemEditorSlot {
         if let ItemTarget::Item(id) = slot.target {
             // What "changed" is measured against comes from the stored item again.
             match self.existing_slot(id) {
@@ -742,6 +760,7 @@ where
                     slot.stamp = fresh.stamp;
                     slot.draft_base = fresh.draft_base;
                     slot.baseline = fresh.baseline;
+                    slot.unreadable = None;
                 }
                 // The item is in the Trash, or gone: what was typed is a new item's.
                 Err(snipdeck_store::Error::NotFound { entity: "item", .. }) => {
@@ -751,7 +770,7 @@ where
                 // use. The editor stays the item's own, and Save writes the whole text.
                 Err(e) => {
                     crate::trace!("the item of a waiting editor could not be read: {e}");
-                    slot.problems.banner = Some(EditorProblem::SavedTextUnreadable);
+                    slot.unreadable = Some(content.len());
                 }
             }
         }
@@ -764,7 +783,7 @@ where
         slot.no_draft |= self.has_draft(slot.draft_key());
         self.item_editor_seq += 1;
         slot.seq = self.item_editor_seq;
-        Some(slot)
+        slot
     }
 
     /// An editor closed: a sensitive one that waited behind it since an unlock opens again.
@@ -772,7 +791,7 @@ where
         if self.store.is_unlocked() && self.restore_parked_editor().lost {
             self.show_toast(Toast {
                 kind: ToastKind::Neutral,
-                message: ToastMessage::LockedEditorClosed,
+                message: ToastMessage::TypedTextLost { done: None },
             });
         }
     }

@@ -127,11 +127,11 @@ pub enum ToastMessage {
     BackupPasswordLeft,
     /// "Your library locked. The sensitive item you were editing was closed without saving."
     LockedEditorClosed,
-    /// The same after a step worth its own words (the password was changed or removed): `done`
-    /// on the first line, [`LockedEditorClosed`](Self::LockedEditorClosed) below it.
-    LockedEditorClosedAfter {
-        /// What else happened.
-        done: Box<ToastMessage>,
+    /// "What you were typing in a sensitive item could not be brought back. You have to type it again." (after an unlock: the
+    /// text sealed at the lock does not open)
+    TypedTextLost {
+        /// What else happened, said first: the password was changed or removed.
+        done: Option<Box<ToastMessage>>,
     },
     /// The item is there, and the file with its content is missing.
     ItemFileMissing,

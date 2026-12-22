@@ -78,6 +78,9 @@ export global ToastTexts {
     pure public function locked-editor-closed() -> string {
         return @tr("Your library locked after a while. The sensitive item you were editing was closed without saving.");
     }
+    pure public function typed-text-lost() -> string {
+        return @tr("What you were typing in a sensitive item could not be brought back. You have to type it again.");
+    }
     pure public function locked-editor-kept() -> string {
         return @tr("Your library locked. What you were typing in the sensitive item is kept, and comes back when you unlock.");
     }

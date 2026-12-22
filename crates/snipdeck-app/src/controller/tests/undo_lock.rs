@@ -520,8 +520,8 @@ fn a_lost_text_does_not_hide_the_password_change_or_an_older_editor() {
     assert_eq!(w.ctl.finish_master(job.run()), Ok(()));
     assert_eq!(
         message(&w),
-        ToastMessage::LockedEditorClosedAfter {
-            done: Box::new(ToastMessage::MasterPasswordChanged)
+        ToastMessage::TypedTextLost {
+            done: Some(Box::new(ToastMessage::MasterPasswordChanged))
         }
     );
     assert_eq!(editor_text(&w).as_deref(), Some("first secret"));

@@ -4354,8 +4354,8 @@ msgstr "Snipdeck kann auf diesem PC keinen Schlüssel schützen, daher ist kein 
 msgid "Snipdeck can’t read that file. It may be in use or protected."
 msgstr "Snipdeck kann diese Datei nicht lesen. Sie wird möglicherweise verwendet oder ist geschützt."
 
-msgid "Snipdeck can’t read the text this item had before. What you typed is here: Save puts it in its place."
-msgstr "Snipdeck kann den bisherigen Text dieses Textbausteins nicht lesen. Deine Eingabe steht hier: „Speichern“ setzt sie an seine Stelle."
+msgid "Snipdeck can’t read the text this item had before. What you typed is here. Saving replaces the old text, and this can’t be undone."
+msgstr "Snipdeck kann den bisherigen Text dieses Textbausteins nicht lesen. Deine Eingabe steht hier. Beim Speichern ersetzt sie den alten Text, und das lässt sich nicht rückgängig machen."
 
 msgid "Snipdeck can’t watch the clipboard, so Recent stays empty. Restart Snipdeck to try again."
 msgstr "Snipdeck kann die Zwischenablage nicht beobachten, daher bleibt „Zuletzt verwendet“ leer. Starte Snipdeck neu, um es erneut zu versuchen."
@@ -5530,6 +5530,9 @@ msgstr "Deine Änderungen wurden nicht gespeichert."
 
 msgid "What you changed in this item has not been saved."
 msgstr "Deine Änderungen an diesem Textbaustein wurden nicht gespeichert."
+
+msgid "What you were typing in a sensitive item could not be brought back. You have to type it again."
+msgstr "Was du in einem vertraulichen Textbaustein eingegeben hast, konnte nicht wiederhergestellt werden. Du musst es noch einmal eingeben."
 
 msgid "Wheel"
 msgstr "Farbkreis"

@@ -136,12 +136,11 @@ where
         let mut source: Option<Source> = None;
         if is_text {
             // A stored text over the usual cap may be kept or shortened, not grown.
-            let cap = slot
-                .original_text
-                .as_ref()
-                .map_or(item_editor::MAX_TEXT_BYTES, |t| {
-                    t.len().max(item_editor::MAX_TEXT_BYTES)
-                });
+            let stored = slot.original_text.as_ref().map(String::len);
+            let cap = stored
+                .or(slot.unreadable)
+                .unwrap_or_default()
+                .max(item_editor::MAX_TEXT_BYTES);
             let checked =
                 item_editor::check_text_within(&input.content, cap).and_then(|()| match kind {
                     ItemKind::Link => item_editor::check_link(&input.content),
@@ -301,9 +300,14 @@ where
                         && text.is_some()
                         && slot.original_text.is_some()
                     {
-                        // One that cannot be read (its file is missing or damaged) does not keep
-                        // the typed text off the item: Undo then stops at this save.
-                        usecase::item_text(&self.store, id).unwrap_or_default()
+                        // One that cannot be read now (its file is missing, damaged or in use)
+                        // does not keep the typed text off the item: Undo brings back the text
+                        // the editor opened with, unless the item was sensitive then.
+                        usecase::item_text(&self.store, id).unwrap_or_else(|_| {
+                            slot.original_text
+                                .clone()
+                                .filter(|_| !slot.original_sensitive)
+                        })
                     } else {
                         None
                     };

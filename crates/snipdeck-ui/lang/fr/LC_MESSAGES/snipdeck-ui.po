@@ -4354,8 +4354,8 @@ msgstr "Snipdeck ne peut pas protéger une clé sur ce PC : un mot de passe prin
 msgid "Snipdeck can’t read that file. It may be in use or protected."
 msgstr "Snipdeck ne peut pas lire ce fichier. Il est peut-être utilisé ou protégé."
 
-msgid "Snipdeck can’t read the text this item had before. What you typed is here: Save puts it in its place."
-msgstr "Snipdeck ne peut pas lire l’ancien texte de cet extrait. Ce que vous avez tapé est ici : Enregistrer le met à sa place."
+msgid "Snipdeck can’t read the text this item had before. What you typed is here. Saving replaces the old text, and this can’t be undone."
+msgstr "Snipdeck ne peut pas lire l’ancien texte de cet extrait. Ce que vous avez tapé est ici. L’enregistrement remplace l’ancien texte, et cela ne peut pas être annulé."
 
 msgid "Snipdeck can’t watch the clipboard, so Recent stays empty. Restart Snipdeck to try again."
 msgstr "Snipdeck ne peut pas surveiller le presse-papiers, donc Récents reste vide. Redémarrez Snipdeck pour réessayer."
@@ -5530,6 +5530,9 @@ msgstr "Les modifications n’ont pas été enregistrées."
 
 msgid "What you changed in this item has not been saved."
 msgstr "Les modifications de cet extrait n’ont pas été enregistrées."
+
+msgid "What you were typing in a sensitive item could not be brought back. You have to type it again."
+msgstr "Ce que vous tapiez dans un extrait sensible n’a pas pu être récupéré. Vous devez le saisir à nouveau."
 
 msgid "Wheel"
 msgstr "Roue"

@@ -203,7 +203,7 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::MasterReSealFailed => 170,
         ToastMessage::MasterItemsUnreadable { .. } => 178,
         ToastMessage::ItemsNotEncrypted { .. } => 180,
-        ToastMessage::LockedEditorClosedAfter { .. } => 181,
+        ToastMessage::TypedTextLost { .. } => 181,
         ToastMessage::ItemFileMissing => 182,
         ToastMessage::SavedWithoutTags { .. } => 183,
         ToastMessage::BackupPasswordAccepted => 171,
@@ -270,8 +270,8 @@ fn samples() -> Vec<ToastMessage> {
         M::LibraryKeyNotOpened,
         M::CopyKeyUnavailable,
         M::LockedEditorClosed,
-        M::LockedEditorClosedAfter {
-            done: Box::new(M::MasterPasswordRemoved),
+        M::TypedTextLost {
+            done: Some(Box::new(M::MasterPasswordRemoved)),
         },
         M::ItemFileMissing,
         M::SavedWithoutTags {
@@ -1405,14 +1405,14 @@ fn a_lost_editor_is_named_after_the_password_step() {
         assert_eq!(
             toast_text(
                 &ui,
-                &ToastMessage::LockedEditorClosedAfter {
-                    done: Box::new(done.clone())
+                &ToastMessage::TypedTextLost {
+                    done: Some(Box::new(done.clone()))
                 }
             ),
             format!(
                 "{}\n{}",
                 toast_text(&ui, &done),
-                toast_text(&ui, &ToastMessage::LockedEditorClosed)
+                toast_text(&ui, &ToastMessage::TypedTextLost { done: None })
             )
         );
     });

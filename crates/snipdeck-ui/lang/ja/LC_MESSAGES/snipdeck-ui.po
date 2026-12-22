@@ -4321,8 +4321,8 @@ msgstr "Snipdeck はこの PC でキーを保護できないため、マスタ�
 msgid "Snipdeck can’t read that file. It may be in use or protected."
 msgstr "Snipdeck はそのファイルを読めません。使用中か、保護されている可能性があります。"
 
-msgid "Snipdeck can’t read the text this item had before. What you typed is here: Save puts it in its place."
-msgstr "このスニペットの元のテキストを読み取れません。入力した内容はここにあります。「保存」を押すと、元のテキストと置き換わります。"
+msgid "Snipdeck can’t read the text this item had before. What you typed is here. Saving replaces the old text, and this can’t be undone."
+msgstr "このスニペットの元のテキストを読み取れません。入力した内容はここにあります。保存すると元のテキストが置き換えられ、元に戻すことはできません。"
 
 msgid "Snipdeck can’t watch the clipboard, so Recent stays empty. Restart Snipdeck to try again."
 msgstr "Snipdeck はクリップボードを監視できないため、最近の項目は空のままです。Snipdeck を再起動してもう一度お試しください。"
@@ -5486,6 +5486,9 @@ msgstr "変更は保存されていません。"
 
 msgid "What you changed in this item has not been saved."
 msgstr "このスニペットの変更は保存されていません。"
+
+msgid "What you were typing in a sensitive item could not be brought back. You have to type it again."
+msgstr "機密スニペットに入力していた内容を復元できませんでした。もう一度入力してください。"
 
 msgid "Wheel"
 msgstr "ホイール"

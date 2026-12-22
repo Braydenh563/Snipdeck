@@ -474,12 +474,13 @@ where
         ToastMessage::HelloEnrolFailed => t.invoke_hello_enrol_failed(),
         ToastMessage::MasterPasswordRemovedNotOpen => t.invoke_master_password_removed_not_open(),
         ToastMessage::LockedEditorClosed => t.invoke_locked_editor_closed(),
-        ToastMessage::LockedEditorClosedAfter { done } => format!(
-            "{}\n{}",
-            toast_text(window, done),
-            t.invoke_locked_editor_closed()
-        )
-        .into(),
+        ToastMessage::TypedTextLost { done } => {
+            let said = t.invoke_typed_text_lost();
+            match done {
+                Some(done) => format!("{}\n{said}", toast_text(window, done)).into(),
+                None => said,
+            }
+        }
         ToastMessage::ItemFileMissing => t.invoke_item_file_missing(),
         ToastMessage::SavedWithoutTags { list, tags } => t.invoke_saved_without_tags(
             list.into(),

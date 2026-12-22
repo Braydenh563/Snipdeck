@@ -659,9 +659,9 @@ where
     /// had closed when it is not simply back.
     fn show_unparked(&mut self, editor: Unparked, done: ToastMessage) {
         self.show_key_toast(match (editor.lost, done) {
-            (true, ToastMessage::Unlocked) => ToastMessage::LockedEditorClosed,
-            (true, done) => ToastMessage::LockedEditorClosedAfter {
-                done: Box::new(done),
+            (true, ToastMessage::Unlocked) => ToastMessage::TypedTextLost { done: None },
+            (true, done) => ToastMessage::TypedTextLost {
+                done: Some(Box::new(done)),
             },
             (false, ToastMessage::Unlocked) if editor.waits => ToastMessage::UnlockedEditorWaits,
             (false, done) => done,

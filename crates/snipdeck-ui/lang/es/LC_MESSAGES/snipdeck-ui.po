@@ -4354,8 +4354,8 @@ msgstr "Snipdeck no puede proteger una clave en este PC, así que no hay contras
 msgid "Snipdeck can’t read that file. It may be in use or protected."
 msgstr "Snipdeck no puede leer ese archivo. Puede que esté en uso o protegido."
 
-msgid "Snipdeck can’t read the text this item had before. What you typed is here: Save puts it in its place."
-msgstr "Snipdeck no puede leer el texto que tenía este fragmento. Lo que escribiste está aquí: Guardar lo pone en su lugar."
+msgid "Snipdeck can’t read the text this item had before. What you typed is here. Saving replaces the old text, and this can’t be undone."
+msgstr "Snipdeck no puede leer el texto que tenía este fragmento. Lo que escribiste está aquí. Al guardar se reemplaza el texto anterior, y esto no se puede deshacer."
 
 msgid "Snipdeck can’t watch the clipboard, so Recent stays empty. Restart Snipdeck to try again."
 msgstr "Snipdeck no puede vigilar el portapapeles, así que Recientes seguirá vacío. Reinicia Snipdeck para intentarlo de nuevo."
@@ -5530,6 +5530,9 @@ msgstr "Los cambios no se han guardado."
 
 msgid "What you changed in this item has not been saved."
 msgstr "Los cambios en este fragmento no se han guardado."
+
+msgid "What you were typing in a sensitive item could not be brought back. You have to type it again."
+msgstr "No se pudo recuperar lo que estabas escribiendo en un fragmento sensible. Tienes que volver a escribirlo."
 
 msgid "Wheel"
 msgstr "Rueda"

@@ -4321,8 +4321,8 @@ msgstr "Snipdeck 无法在此电脑上保护密钥，因此无法使用主密码
 msgid "Snipdeck can’t read that file. It may be in use or protected."
 msgstr "Snipdeck 无法读取该文件。它可能正在使用中或受保护。"
 
-msgid "Snipdeck can’t read the text this item had before. What you typed is here: Save puts it in its place."
-msgstr "Snipdeck 无法读取此片段原来的文本。你输入的内容在这里：点击“保存”即可用它替换原来的文本。"
+msgid "Snipdeck can’t read the text this item had before. What you typed is here. Saving replaces the old text, and this can’t be undone."
+msgstr "Snipdeck 无法读取此片段原来的文本。你输入的内容在这里。保存会替换原来的文本，且无法撤销。"
 
 msgid "Snipdeck can’t watch the clipboard, so Recent stays empty. Restart Snipdeck to try again."
 msgstr "Snipdeck 无法监视剪贴板，因此“最近”将保持为空。请重启 Snipdeck 后重试。"
@@ -5486,6 +5486,9 @@ msgstr "更改尚未保存。"
 
 msgid "What you changed in this item has not been saved."
 msgstr "此片段的更改尚未保存。"
+
+msgid "What you were typing in a sensitive item could not be brought back. You have to type it again."
+msgstr "无法恢复你在敏感片段中输入的内容。请重新输入。"
 
 msgid "Wheel"
 msgstr "色轮"

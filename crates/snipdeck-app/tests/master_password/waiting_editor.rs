@@ -25,6 +25,10 @@ fn break_file(file: &Path, how: Broken) {
         Broken::Damaged => std::fs::write(file, b"damaged").expect("written"),
         Broken::Busy => {
             std::fs::remove_file(file).expect("removed");
+            // A link to itself does not open, and is not "no such file".
+            #[cfg(unix)]
+            std::os::unix::fs::symlink(file, file).expect("link");
+            #[cfg(not(unix))]
             std::fs::create_dir(file).expect("folder");
         }
     }
@@ -108,11 +112,37 @@ fn typed_text_comes_back_for_its_item_when_the_items_file_cannot_be_read() {
             Some(EditorProblem::SavedTextUnreadable),
             "{how:?}"
         );
+        r.ctl.item_editor_edited();
+        assert_eq!(
+            r.ctl.item_editor_view().expect("editor").banner,
+            Some(EditorProblem::SavedTextUnreadable),
+            "{how:?}: typing on does not take the warning away"
+        );
         save(&mut r);
         assert!(!r.ctl.item_editor_open(), "{how:?}: {:?}", r.toast());
         assert_eq!(count(&r), items, "{how:?}: no second item");
         assert_eq!(text_of(&r, id), Some(typed), "{how:?}");
     }
+}
+
+/// The warning goes when the file can be read again at a later unlock.
+#[test]
+fn the_warning_goes_when_the_item_can_be_read_again() {
+    let mut r = with_password();
+    let (id, file) = add(&mut r, "Long secret", &long("old "), true);
+    r.ctl.open_item_editor(id);
+    type_text(&mut r, "typed");
+    r.ctl.lock_now();
+    let bytes = std::fs::read(&file).expect("read");
+    break_file(&file, Broken::Damaged);
+    r.ctl.unlock_with_password(password()).expect("opened");
+    let banner = |r: &Rig| r.ctl.item_editor_view().expect("editor").banner;
+    assert_eq!(banner(&r), Some(EditorProblem::SavedTextUnreadable));
+    r.ctl.lock_now();
+    std::fs::write(&file, bytes).expect("written");
+    r.ctl.unlock_with_password(password()).expect("opened");
+    assert_eq!(banner(&r), None);
+    assert_eq!(editor_text(&r).as_deref(), Some("typed"));
 }
 
 /// Two editors wait: `r.id` with "older text", and on top of it the item returned.
@@ -166,18 +196,28 @@ fn an_unreadable_item_does_not_hold_back_what_was_typed() {
     assert_eq!(editor_text(&r).as_deref(), Some("older text"));
 }
 
-/// A plain item whose file is lost takes the text typed for it.
+/// A plain item whose file cannot be read takes the text typed for it, and Undo brings back the
+/// text the editor opened with.
 #[test]
-fn a_plain_item_with_a_lost_file_takes_a_new_text() {
-    let mut r = with_password();
-    let (id, file) = add(&mut r, "Long", &long("old "), false);
-    let items = count(&r);
-    r.ctl.open_item_editor(id);
-    break_file(&file, Broken::Missing);
-    save_text(&mut r, "typed");
-    assert!(!r.ctl.item_editor_open(), "{:?}", r.toast());
-    assert_eq!(count(&r), items, "no second item");
-    assert_eq!(text_of(&r, id).as_deref(), Some("typed"));
+fn a_plain_item_with_an_unreadable_file_takes_a_new_text() {
+    for how in BROKEN {
+        let mut r = with_password();
+        let old = long("old ");
+        let (id, file) = add(&mut r, "Long", &old, false);
+        let items = count(&r);
+        r.ctl.open_item_editor(id);
+        break_file(&file, how);
+        save_text(&mut r, "typed");
+        assert!(!r.ctl.item_editor_open(), "{how:?}: {:?}", r.toast());
+        assert_eq!(count(&r), items, "{how:?}: no second item");
+        assert_eq!(text_of(&r, id).as_deref(), Some("typed"), "{how:?}");
+        if file.is_dir() || file.is_symlink() {
+            // The file is free again.
+            let _ = std::fs::remove_file(&file).or_else(|_| std::fs::remove_dir(&file));
+        }
+        r.ctl.undo();
+        assert_eq!(text_of(&r, id), Some(old), "{how:?}: {:?}", r.toast());
+    }
 }
 
 /// The message people see where the advice "open the item first" sends them.
