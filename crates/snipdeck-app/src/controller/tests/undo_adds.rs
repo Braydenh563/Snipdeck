@@ -201,7 +201,7 @@ fn a_save_from_clipboard_that_fails_leaves_no_new_list() {
     w.ctl.services.clipboard.copy_arrives = Some((0, huge));
     w.ctl.quick_capture_main();
     assert_eq!(message(&w), ToastMessage::TooLargeToSave);
-    assert!(w.ctl.store().lists(board.id).expect("lists").is_empty());
+    assert_eq!(w.ctl.store().lists(board.id).expect("lists"), []);
 }
 
 #[test]
@@ -260,12 +260,12 @@ fn undo_of_a_delete_puts_the_cards_back_into_the_paste_stack() {
     let (bbb, ccc) = (w.ids[1], w.ids[2]);
     w.ctl.add_to_stack(&[bbb, ccc]);
     w.ctl.trash_items(&[bbb, ccc]);
-    assert!(stack(&mut w).is_empty());
+    assert_eq!(stack(&mut w), []);
     w.ctl.undo();
     assert_eq!(stack(&mut w), [bbb, ccc]);
     // Redo takes them out again, and a second Undo puts them back again.
     w.ctl.redo();
-    assert!(stack(&mut w).is_empty());
+    assert_eq!(stack(&mut w), []);
     w.ctl.undo();
     assert_eq!(stack(&mut w), [bbb, ccc]);
     w.ctl.paste_next();
@@ -397,7 +397,7 @@ fn undo_of_a_deleted_list_puts_its_cards_back_into_the_stack() {
     }
     w.ctl.add_to_stack(&[two, one]);
     w.ctl.main_delete_list(work, ListContents::Delete);
-    assert!(stack(&mut w).is_empty());
+    assert_eq!(stack(&mut w), []);
     w.ctl.undo();
     assert_eq!(stack(&mut w), [two, one]);
 }
