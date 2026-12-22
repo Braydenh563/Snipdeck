@@ -172,19 +172,19 @@ enum HomeCache {
 /// A keyed hash of a clipboard text: enough to tell whether the clipboard still holds it,
 /// without keeping the text itself.
 #[derive(Debug, Clone)]
-struct ClipboardDigest {
+pub(crate) struct ClipboardDigest {
     state: std::hash::RandomState,
     hash: u64,
 }
 
 impl ClipboardDigest {
-    fn of(text: &str) -> Self {
+    pub(crate) fn of(text: &str) -> Self {
         let state = std::hash::RandomState::new();
         let hash = std::hash::BuildHasher::hash_one(&state, text);
         Self { state, hash }
     }
 
-    fn matches(&self, text: &str) -> bool {
+    pub(crate) fn matches(&self, text: &str) -> bool {
         std::hash::BuildHasher::hash_one(&self.state, text) == self.hash
     }
 }

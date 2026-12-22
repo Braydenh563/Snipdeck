@@ -2011,6 +2011,17 @@ fn a_called_off_sensitive_files_paste_still_deletes_its_temp_files_on_the_timer(
 }
 
 #[test]
+fn a_sensitive_files_paste_that_is_not_confirmed_still_deletes_its_temp_files() {
+    let mut w = world();
+    make_sensitive_files(&mut w);
+    w.ctl.services.clipboard.never_confirm = true;
+    assert_eq!(w.ctl.activate_row(0, UseMode::Paste), UseResult::Failed);
+    w.clock.set(at("2026-10-17T10:30:30Z"));
+    w.ctl.clear_clipboard_if_due();
+    assert_eq!(w.ctl.services.clipboard.pasted_files_forgotten, 1);
+}
+
+#[test]
 fn a_later_use_does_not_postpone_the_temp_file_delete() {
     let mut w = world();
     make_sensitive_files(&mut w);

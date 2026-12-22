@@ -6,9 +6,9 @@ use std::time::Duration;
 use crate::{
     error::Error as ServiceError,
     hello::{HelloAuthenticator, HelloAvailability, HelloError},
-    keys::{KeyEvent, Modifiers},
+    keys::{Key, KeyEvent, Modifiers},
     payload::Payload,
-    pipeline::{Clipboard, Error, Keyboard, Timing},
+    pipeline::{Clipboard, Error, Keyboard, PutBack, Timing},
     system_look::{SystemLook, SystemLookSource},
     tray::{Gesture, MenuLine, Reaction, Tray, TrayEntry, TrayEvent, TrayLabels, TrayModel},
 };
@@ -51,8 +51,16 @@ pub struct FakeClipboard {
     pub snapshot_partial: bool,
     /// What `restore` returns.
     pub restore_result: Option<Result<bool, Error>>,
-    /// What `restore_forced` returns.
-    pub restore_forced_result: Option<Result<(), Error>>,
+    /// What `restore_forced` returns (a `Partly` gets the number it left).
+    pub restore_forced_result: Option<Result<PutBack, Error>>,
+    /// The text on the clipboard cannot be read just now (another program holds it).
+    pub unreadable: bool,
+    /// How many `read_rich` calls find the clipboard busy.
+    pub rich_busy: u32,
+    /// The user copies this right before the next `read_rich`.
+    pub copied_before_rich: Option<Payload>,
+    /// The user copies this text while `restore_forced` waits for the clipboard.
+    pub copied_before_restore: Option<Payload>,
     /// Text a Target puts on the clipboard when sent Ctrl+C, once this many text reads have
     /// passed since the latest write (`ClipboardText::read_text`): the selection of the app.
     pub copy_arrives: Option<(u32, String)>,
@@ -143,6 +151,20 @@ impl FakeClipboard {
         self.restored = None;
     }
 
+    /// The user, or another program, copies `payload`.
+    pub fn user_copies(&mut self, payload: Payload) {
+        self.written.push(payload);
+        self.note_written();
+        self.sequence += 1;
+    }
+
+    /// Another program empties the clipboard.
+    pub fn is_emptied(&mut self) {
+        self.current_idx = None;
+        self.known_len = self.written.len();
+        self.sequence += 1;
+    }
+
     /// The clipboard is put back to what `snapshot` held.
     fn put_back(&mut self) {
         // Putting it back is a write too, though not one of an item (`write_sequence`).
@@ -224,7 +246,8 @@ impl Clipboard for FakeClipboard {
             self.unconfirmed_polls -= 1;
             return false;
         }
-        true
+        // Somebody else's content since: Windows says so by the owner.
+        self.write_sequence == Some(self.sequence)
     }
     fn is_complete(&self, (): &()) -> bool {
         !self.incomplete_snapshot && !self.snapshot_partial
@@ -237,14 +260,26 @@ impl Clipboard for FakeClipboard {
         }
         result
     }
-    fn restore_forced(&mut self, (): &()) -> Result<(), Error> {
+    fn restore_forced(&mut self, (): &(), sequence: u32) -> Result<PutBack, Error> {
         self.log.push("restore_forced".into());
-        let result = self.restore_forced_result.clone().unwrap_or(Ok(()));
-        if result.is_ok() {
-            self.written.truncate(self.snapshot_len);
-            self.put_back();
+        if let Some(copied) = self.copied_before_restore.take() {
+            self.user_copies(copied);
         }
-        result
+        let result = self
+            .restore_forced_result
+            .clone()
+            .unwrap_or(Ok(PutBack::Whole))?;
+        if self.sequence != sequence {
+            return Ok(PutBack::Changed);
+        }
+        if matches!(result, PutBack::Partly(_)) {
+            self.written.truncate(self.snapshot_len);
+            self.is_emptied();
+            return Ok(PutBack::Partly(self.sequence));
+        }
+        self.written.truncate(self.snapshot_len);
+        self.put_back();
+        Ok(result)
     }
 }
 
@@ -279,6 +314,10 @@ impl Keyboard for FakeKeyboard {
             return Err(Error::PartialInput {
                 sent,
                 of: events.len(),
+                acted: events
+                    .iter()
+                    .rposition(|e| e.down && !matches!(e.key, Key::Modifier(_)))
+                    .is_some_and(|last| last < sent),
             });
         }
         self.sent.push(events.to_vec());

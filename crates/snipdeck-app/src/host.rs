@@ -81,6 +81,8 @@ pub trait ClipboardText {
     /// they are dropped). A copy that carries a "keep me out" marker is not read: `excluded`.
     /// Writes nothing.
     fn read_rich(&mut self) -> snipdeck_platform::clipboard_watch::RichClip;
+    /// What kind of content the clipboard holds, also when it cannot be read just now.
+    fn holds(&mut self) -> snipdeck_platform::clipboard_watch::Holds;
     /// Whether the clipboard holds a picture (a screenshot, say).
     fn has_image(&mut self) -> bool;
     /// The clipboard's picture as PNG bytes (a screenshot, a copied image), or `None`. Writes
@@ -127,6 +129,9 @@ impl ClipboardText for snipdeck_platform::windows::clipboard::WinClipboard {
     }
     fn read_rich(&mut self) -> snipdeck_platform::clipboard_watch::RichClip {
         Self::read_rich(self)
+    }
+    fn holds(&mut self) -> snipdeck_platform::clipboard_watch::Holds {
+        Self::holds(self)
     }
     fn has_image(&mut self) -> bool {
         Self::has_image(self)
@@ -194,6 +199,9 @@ impl ClipboardText for snipdeck_platform::testing::FakeClipboard {
                 *after -= 1;
             }
         }
+        if self.unreadable {
+            return None;
+        }
         self.current()?.data().iter().find_map(|d| match d {
             snipdeck_platform::payload::Data::Text(text) => Some(text.clone()),
             _ => None,
@@ -203,6 +211,13 @@ impl ClipboardText for snipdeck_platform::testing::FakeClipboard {
         self.held_history.clone()
     }
     fn read_rich(&mut self) -> snipdeck_platform::clipboard_watch::RichClip {
+        if self.rich_busy > 0 {
+            self.rich_busy -= 1;
+            return snipdeck_platform::clipboard_watch::RichClip::default();
+        }
+        if let Some(copied) = self.copied_before_rich.take() {
+            self.user_copies(copied);
+        }
         if self.content_excluded() {
             return snipdeck_platform::clipboard_watch::RichClip {
                 excluded: true,
@@ -220,6 +235,14 @@ impl ClipboardText for snipdeck_platform::testing::FakeClipboard {
             html,
             rtf,
             excluded: false,
+        }
+    }
+    fn holds(&mut self) -> snipdeck_platform::clipboard_watch::Holds {
+        use snipdeck_platform::{clipboard_watch::Holds, payload::Data};
+        match self.current() {
+            None => Holds::Nothing,
+            Some(p) if p.data().iter().any(|d| matches!(d, Data::Text(_))) => Holds::Text,
+            Some(_) => Holds::Other,
         }
     }
     fn has_image(&mut self) -> bool {
