@@ -13793,7 +13793,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/tests/crash_hook.rs` | 1 |
 | `crates/snipdeck-app/tests/dropdown_window.rs` | 20 |
 | `crates/snipdeck-app/tests/editor_controller.rs` | 80 |
-| `crates/snipdeck-app/tests/editor_window.rs` | 64 |
+| `crates/snipdeck-app/tests/editor_window.rs` | 65 |
 | `crates/snipdeck-app/tests/everything_free.rs` | 4 |
 | `crates/snipdeck-app/tests/fill_window.rs` | 27 |
 | `crates/snipdeck-app/tests/help_window.rs` | 18 |

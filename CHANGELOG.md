@@ -56,6 +56,7 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 - An unsaved item comes back with its trigger, the trigger's options and "Always paste as plain text"; they were left out before.
 - A placeholder you choose right after naming a blank goes in after that blank, not inside it.
 - `Ctrl+Z` takes back a placeholder chosen from the suggestions.
+- After "Ask each time…" turns a text into a template, the line that says how Tab leaves the field shows right under it, before the first Tab.
 - **Replace changes the match you found.** In the item editor, find a word, type the replacement and press **Replace**: it skipped
   the match that was selected and changed the next one. The selected match now stays highlighted while you type, and is the one replaced.
 - In the Fill in template form, a day picked in the month grid after you had typed a date went into the pasted text, but the box went on showing the date you typed. The box now shows the day you picked. With a short date format that writes the year in two digits, picking a day of 1985 pasted 2085; such a day is now written as 1985-03-04 (the format is read from Windows: unverified there).

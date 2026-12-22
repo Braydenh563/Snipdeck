@@ -2413,3 +2413,53 @@ fn ctrl_z_after_a_chosen_suggestion_brings_back_what_was_typed() {
         assert_eq!(ed.get_content(), "Hi {dat");
     });
 }
+
+/// Where the line that says how Tab leaves the field ends, and where the buttons under the form start.
+fn tab_hint(ed: &ItemEditor) -> Option<(f32, f32, f32)> {
+    let field = find(ed, "Template text", AccessibleRole::TextInput);
+    let hint = ElementHandle::find_by_element_id(ed, "ItemEditor::tab-hint").next()?;
+    let top = hint.absolute_position().y;
+    assert!(
+        top >= field.absolute_position().y + field.size().height,
+        "under the field"
+    );
+    let footer = find(ed, "Save", AccessibleRole::Button);
+    Some((top, top + hint.size().height, footer.absolute_position().y))
+}
+
+#[test]
+fn after_a_question_is_made_the_line_about_tab_is_in_view() {
+    on_ui_thread(|| {
+        let r = rig();
+        let ed = new_text(&r, "Hi Sarah");
+        for _ in 0..5 {
+            chord(ed.window(), &[Key::Shift], &key(Key::LeftArrow));
+        }
+        click(
+            ed.window(),
+            &find(&ed, "Ask each time…", AccessibleRole::Button),
+        );
+        type_text(ed.window(), "Customer");
+        press(ed.window(), &key(Key::Return));
+        settle();
+        // The item is a template now, where Tab indents: said before the first Tab.
+        let asked = "Hi {field:Customer|Sarah}";
+        assert_eq!(ed.get_content(), asked);
+        for tabs in 0..3 {
+            let (top, bottom, footer) = tab_hint(&ed).expect("the line");
+            assert!(bottom > top && bottom <= footer, "in view after {tabs}");
+            press(ed.window(), &key(Key::Tab));
+            settle();
+        }
+        // Whatever was selected is still there, and one Undo takes the Tabs back.
+        assert_eq!(ed.get_content().replace("    ", ""), asked);
+        chord(ed.window(), &[Key::Control], "z");
+        settle();
+        assert_eq!(ed.get_content(), asked);
+        // The way out it names.
+        press(ed.window(), &key(Key::Escape));
+        press(ed.window(), &key(Key::Tab));
+        settle();
+        assert_eq!(ed.get_content(), asked);
+    });
+}
