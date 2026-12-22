@@ -394,16 +394,16 @@ fn item_editor_questions_of_a_template_made_from_items() {
             typed: typed.into(),
             examples: examples.into(),
             problem,
+            gone: false,
         };
         e.set_kind_index(3);
         e.set_learned(true);
         e.set_content("Hi {field:Name}, order {field:Order}. {field:Blank 1}".into());
         e.set_learned_questions(ModelRc::new(VecModel::from(vec![
-            question("Name", "Name", "Ana, Ben, Chloe", 0),
-            question("Order", "Order", "4417, 5120, 6033", 0),
-            question("Blank 1", "Order", "see you soon, until Monday then", 2),
+            question("Name", "Name", "Ana · Ben · Chloe", 0),
+            question("Order", "Order", "4417 · 5120 · 6033", 0),
+            question("Blank 1", "Order", "see you soon · until Monday, then", 2),
         ])));
-        e.on_question_asked(|text, name| text.contains(&format!("{{field:{name}}}")));
         e.invoke_focus_questions();
         h
     };

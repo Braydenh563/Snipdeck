@@ -21,7 +21,9 @@ use slint::{
     CloseRequestResponse, ComponentHandle, Model, SharedPixelBuffer, SharedString,
     winit_030::WinitWindowAccessor,
 };
-use snipdeck_core::template::{AskError, ask_for, ask_places, asks, rename_question};
+use snipdeck_core::template::{
+    AskError, ask_for, ask_places, asked_among, prompt_key, rename_question,
+};
 use snipdeck_core::{CaseMode, TriggerEnd, text_tools};
 use snipdeck_platform::{
     file_dialog::PickKind,
@@ -841,11 +843,10 @@ fn wire_ask(w: &ui::ItemEditor, backup: &Backup) {
 /// The questions of a template made from items: a name typed in a row is the question's name in the whole text at once.
 /// A name that cannot be used stays in its box with the reason, and the text keeps the last good one.
 fn wire_questions(w: &ui::ItemEditor) {
-    w.on_question_asked(|text, name| asks(text.as_str(), name.as_str()));
     let weak = w.as_weak();
     w.on_question_renamed(move |row, name| {
         let Some(w) = weak.upgrade() else {
-            return;
+            return false;
         };
         let rows = w.get_learned_questions();
         let row = index(row);
@@ -853,33 +854,107 @@ fn wire_questions(w: &ui::ItemEditor) {
             question.typed = name;
             rows.set_row_data(row, question);
         }
-        name_question(&w, row);
-        // The name this row gave up may be the one another row was refused.
-        for (other, question) in rows.iter().enumerate() {
-            if other != row && question.problem == NAME_TAKEN {
-                name_question(&w, other);
-            }
+        let changed = name_question(&w, row);
+        retry_taken_names(&w, Some(row)) || changed
+    });
+    let weak = w.as_weak();
+    w.on_questions_check(move || {
+        if let Some(w) = weak.upgrade() {
+            check_questions(&w);
         }
+    });
+    let weak = w.as_weak();
+    w.on_question_refused(move || {
+        weak.upgrade().map_or(-1, |w| {
+            check_questions(&w);
+            retry_taken_names(&w, None);
+            let refused = |q: &ui::LearnedQuestion| !q.gone && q.problem != 0;
+            let row = w.get_learned_questions().iter().position(|q| refused(&q));
+            row.map_or(-1, to_i32)
+        })
+    });
+    let weak = w.as_weak();
+    w.on_question_after(move |row| {
+        weak.upgrade().map_or(-1, |w| {
+            let rows = w.get_learned_questions();
+            let next = (index(row) + 1..rows.row_count())
+                .find(|&i| rows.row_data(i).is_some_and(|q| !q.gone));
+            next.map_or(-1, to_i32)
+        })
     });
 }
 
 /// `LearnedQuestion.problem`: another question has the name.
 const NAME_TAKEN: i32 = 2;
 
-/// Gives the question of `row` the name in its box, in the text too, or marks the row with why not.
-fn name_question(w: &ui::ItemEditor, row: usize) {
+/// Gives rows that were refused a taken name (all but `except`) that name if it is free by now. A
+/// name one of them gives up may free another's. Whether the text changed.
+fn retry_taken_names(w: &ui::ItemEditor, except: Option<usize>) -> bool {
     let rows = w.get_learned_questions();
-    let Some(mut question) = rows.row_data(row) else {
+    let mut changed = false;
+    // Each round names at least one row, so there are no more rounds than rows.
+    for _ in 0..rows.row_count() {
+        let mut named = false;
+        for row in (0..rows.row_count()).filter(|&row| Some(row) != except) {
+            let taken = |q: ui::LearnedQuestion| !q.gone && q.problem == NAME_TAKEN;
+            if rows.row_data(row).is_some_and(taken) {
+                named |= name_question(w, row);
+            }
+        }
+        if !named {
+            break;
+        }
+        changed = true;
+    }
+    changed
+}
+
+/// Takes the rows of questions the text no longer asks off the list, and brings one back when its
+/// question is back (after Ctrl+Z, say) and no other row has taken its name.
+fn check_questions(w: &ui::ItemEditor) {
+    let rows = w.get_learned_questions();
+    let names: Vec<String> = rows.iter().map(|q| q.name.to_string()).collect();
+    let Some(asked) = asked_among(&current_parts(w).0.concat(), &names) else {
         return;
     };
+    let mut shown: Vec<String> = rows
+        .iter()
+        .zip(&asked)
+        .filter(|(q, asked)| !q.gone && **asked)
+        .map(|(q, _)| prompt_key(q.name.as_str()))
+        .collect();
+    for (row, (mut question, asked)) in rows.iter().zip(asked).enumerate() {
+        let key = prompt_key(question.name.as_str());
+        let gone = !asked || question.gone && shown.contains(&key);
+        if gone != question.gone {
+            if !gone {
+                shown.push(key);
+            }
+            question.gone = gone;
+            rows.set_row_data(row, question);
+        }
+    }
+}
+
+/// Gives the question of `row` the name in its box, in the text too, or marks the row with why not.
+/// Whether the text changed.
+fn name_question(w: &ui::ItemEditor, row: usize) -> bool {
+    let rows = w.get_learned_questions();
+    // A row that is off the list keeps its old name, which this one may be about to take.
+    check_questions(w);
+    let Some(mut question) = rows.row_data(row) else {
+        return false;
+    };
     let (parts, at) = current_parts(w);
-    question.problem = match rename_question(
-        &parts.concat(),
-        question.name.as_str(),
-        question.typed.as_str(),
-    ) {
+    let before = parts.concat();
+    let renamed = rename_question(&before, question.name.as_str(), question.typed.as_str());
+    let mut changed = false;
+    question.problem = match renamed {
         Ok(text) => {
-            set_parts(w, &item_editor::split_parts(&text), at);
+            changed = text != before;
+            if changed {
+                set_parts(w, &item_editor::split_parts(&text), at);
+            }
             question.name = question.typed.trim().into();
             0
         }
@@ -889,6 +964,7 @@ fn name_question(w: &ui::ItemEditor, row: usize) {
         Err(AskError::Nothing | AskError::InPlaceholder) => 0,
     };
     rows.set_row_data(row, question);
+    changed
 }
 
 /// The text before the last tool or chip: its parts, the one shown and, for a chip, the selection
@@ -1176,8 +1252,9 @@ fn fill(w: &ui::ItemEditor, view: &ItemEditorView) {
     w.set_learned_questions(model(view.questions.iter().map(|q| ui::LearnedQuestion {
         name: q.name.as_str().into(),
         typed: q.name.as_str().into(),
-        examples: q.examples.join(", ").into(),
+        examples: q.examples.join(" · ").into(),
         problem: 0,
+        gone: false,
     })));
     w.set_more_open(view.more_open);
     w.set_kind_index(to_i32(kind_index(fields.kind)));

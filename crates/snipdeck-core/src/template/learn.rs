@@ -941,7 +941,8 @@ const EMPTY_WORDS: &[&str] = &[
     "e", "é", "do", "da", "dos", "at", "on", "in", "by", "for", "with", "until", "till", "since",
     "after", "before", "about", "around", "than", "not", "only", "um", "am", "im", "bis", "mit",
     "für", "vor", "seit", "ab", "en", "con", "por", "à", "au", "pour", "avec", "dans", "avant",
-    "após", "em", "no", "na", "com", "até",
+    "após", "em", "no", "na", "com", "até", "has", "have", "had", "costs", "got", "took", "paid",
+    "spent", "kostet", "hat", "cuesta", "tiene", "coûte", "custa", "tem",
 ];
 
 /// A name for gap `at`, from the words beside it in the first text that has something there. `None`
@@ -1008,6 +1009,9 @@ fn name_of(
             return Some(capital(first.slice(&(start..last + 1))));
         }
     }
+    let capitals = values
+        .iter()
+        .all(|v| v.chars().next().is_none_or(char::is_uppercase));
     let short_words = values
         .iter()
         .all(|v| v.split_whitespace().count() <= 4 && !v.chars().any(|c| c.is_ascii_digit()));
@@ -1015,11 +1019,7 @@ fn name_of(
         && short_words
         && {
             let word = first.word(i).to_lowercase();
-            let capitals = || {
-                let upper = |v: &&str| v.chars().next().is_none_or(char::is_uppercase);
-                values.iter().all(upper)
-            };
-            GREETINGS.contains(&word.as_str()) || THANKS.contains(&word.as_str()) && capitals()
+            GREETINGS.contains(&word.as_str()) || THANKS.contains(&word.as_str()) && capitals
         }
     {
         return Some(words.name.to_owned());
@@ -1054,7 +1054,7 @@ fn name_of(
     {
         return Some(capital(first.word(i)));
     }
-    // "order 4417", "ref KLM", "your plan Basic".
+    // "order 4417", "ref KLM", "your plan Basic"; "our team won" and "to pay" ask for no team and no "to".
     let code = |v: &&str| {
         v.chars().any(|c| c.is_ascii_digit())
             || v.chars().nth(1).is_some() && v.chars().all(char::is_uppercase)
@@ -1064,7 +1064,8 @@ fn name_of(
     let named = before
         .get(1)
         .is_some_and(|&i| DETERMINERS.contains(&first.word(i).to_lowercase().as_str()));
-    if let Some(i) = nearest.filter(|&i| tells(i) && (counted || named || directs(i))) {
+    if let Some(i) = nearest.filter(|&i| tells(i) && (counted || capitals && (named || directs(i))))
+    {
         return Some(capital(first.word(i)));
     }
     None

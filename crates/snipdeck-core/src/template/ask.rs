@@ -5,7 +5,7 @@ use std::ops::Range;
 
 use unicode_segmentation::UnicodeSegmentation as _;
 
-use super::{escape, escape_arg, prompt_key, split_unescaped, unescape};
+use super::{calc, escape, escape_arg, prompt_key, split_unescaped, unescape};
 
 /// The placeholders that ask something and so own a name.
 const ASKING: [&str; 6] = [
@@ -43,6 +43,8 @@ pub enum AskError {
 struct Cut {
     plain: Vec<Range<usize>>,
     bodies: Vec<Range<usize>>,
+    /// A brace is never closed: what follows it is in neither list.
+    broken: bool,
 }
 
 /// Cuts `text` as [`super::Template::parse`] does. Text that is not a template yet is plain from
@@ -52,6 +54,7 @@ fn cut(text: &str, is_template: bool) -> Cut {
         return Cut {
             plain: core::iter::once(0..text.len()).collect(),
             bodies: Vec::new(),
+            broken: false,
         };
     }
     let bytes = text.as_bytes();
@@ -73,12 +76,16 @@ fn cut(text: &str, is_template: bool) -> Cut {
                             i += 2;
                         }
                         b'}' => break,
-                        b'{' => return Cut { plain, bodies },
+                        b'{' => i = bytes.len(),
                         _ => i += 1,
                     }
                 }
                 if i >= bytes.len() {
-                    return Cut { plain, bodies };
+                    return Cut {
+                        plain,
+                        bodies,
+                        broken: true,
+                    };
                 }
                 bodies.push(open + 1..i);
                 i += 1;
@@ -87,7 +94,11 @@ fn cut(text: &str, is_template: bool) -> Cut {
         }
     }
     plain.push(from..bytes.len());
-    Cut { plain, bodies }
+    Cut {
+        plain,
+        bodies,
+        broken: false,
+    }
 }
 
 /// Whether `at` splits a `{{` or `}}` of the plain stretch that starts at `from`.
@@ -205,17 +216,23 @@ fn name_key(written: &str) -> String {
     prompt_key(&unescape(written.trim()))
 }
 
-/// Whether the template `text` asks a question called `name`.
+/// Whether `text`, cut as `cut`, asks a question with this [`prompt_key`].
+fn asks(text: &str, cut: &Cut, key: &str) -> bool {
+    names(text, cut).any(|(kind, at)| ASKING.contains(&kind) && name_key(&text[at]) == key)
+}
+
+/// For each of `questions`, whether the template `text` asks it. `None` while a brace of `text` is
+/// not closed, as in the middle of typing one: what follows it cannot be told.
 #[must_use]
-pub fn asks(text: &str, name: &str) -> bool {
+pub fn asked_among(text: &str, questions: &[String]) -> Option<Vec<bool>> {
     let cut = cut(text, true);
-    names(text, &cut)
-        .any(|(key, at)| ASKING.contains(&key) && name_key(&text[at]) == prompt_key(name))
+    let ask = |name: &String| asks(text, &cut, &prompt_key(name));
+    (!cut.broken).then(|| questions.iter().map(ask).collect())
 }
 
 /// The template `text` with its question `old` called `new`, wherever it is asked or shown again.
 /// The tick box "Old?" that [`super::learn`] puts around a question some texts leave out goes with
-/// it. A sum (`{calc:…}`) that reads the old name is not rewritten.
+/// it, and so do sums (`{calc:…}`); a name with a mark that a sum cannot hold leaves the sum as it is.
 ///
 /// # Errors
 ///
@@ -224,7 +241,7 @@ pub fn asks(text: &str, name: &str) -> bool {
 pub fn rename_question(text: &str, old: &str, new: &str) -> Result<String, AskError> {
     let cut = cut(text, true);
     let (old, new) = (prompt_key(old), new.trim());
-    if !asks(text, &old) {
+    if !asks(text, &cut, &old) {
         return Err(AskError::Nothing);
     }
     if new.is_empty() {
@@ -233,8 +250,7 @@ pub fn rename_question(text: &str, old: &str, new: &str) -> Result<String, AskEr
     let (old_box, new_box) = (format!("{old}?"), format!("{new}?"));
     let boxed =
         names(text, &cut).any(|(key, at)| key == "optional" && name_key(&text[at]) == old_box);
-    let mut out = String::with_capacity(text.len() + new.len());
-    let mut done = 0;
+    let mut edits: Vec<(Range<usize>, String)> = Vec::new();
     for (key, at) in names(text, &cut) {
         let here = name_key(&text[at.clone()]);
         let name = if here == old {
@@ -248,8 +264,25 @@ pub fn rename_question(text: &str, old: &str, new: &str) -> Result<String, AskEr
         } else {
             continue;
         };
+        edits.push((at, escape_arg(name)));
+    }
+    for body in &cut.bodies {
+        if let Some((key, arg)) = text[body.clone()].split_once(':')
+            && key.trim() == "calc"
+        {
+            let sum = split_unescaped(arg).first().copied().unwrap_or_default();
+            let from = body.end - arg.len();
+            if let Some(renamed) = calc::rename(sum, &old, new) {
+                edits.push((from..from + sum.len(), renamed));
+            }
+        }
+    }
+    edits.sort_by_key(|(at, _)| at.start);
+    let mut out = String::with_capacity(text.len() + new.len());
+    let mut done = 0;
+    for (at, written) in edits {
         out.push_str(&text[done..at.start]);
-        out.push_str(&escape_arg(name));
+        out.push_str(&written);
         done = at.end;
     }
     out.push_str(&text[done..]);
@@ -291,8 +324,7 @@ pub fn ask_for(
     if name.is_empty() {
         return Err(AskError::NoName);
     }
-    let taken = names(text, &cut)
-        .any(|(key, at)| ASKING.contains(&key) && name_key(&text[at]) == prompt_key(name));
+    let taken = asks(text, &cut, &prompt_key(name));
     if taken {
         return Err(AskError::NameTaken);
     }
@@ -385,9 +417,35 @@ mod tests {
     }
 
     #[test]
+    fn a_sum_reads_the_renamed_question() {
+        let text = "{number:Order} {calc:2*Order + \"order\" - Orders|2} {calc:Order*}";
+        assert_eq!(
+            rename_question(text, "Order", "Parcel").unwrap(),
+            "{number:Parcel} {calc:2*Parcel + Parcel - Orders|2} {calc:Parcel*}"
+        );
+        let spaced = rename_question("{number:Order}{calc:Order*2}", "Order", "Order no.").unwrap();
+        assert_eq!(spaced, "{number:Order no.}{calc:\"Order no.\"*2}");
+        Template::parse(&spaced).unwrap();
+        // No quoting can hold this one.
+        assert_eq!(
+            rename_question("{number:A}{calc:A*2}", "A", "5\"").unwrap(),
+            "{number:5\"}{calc:A*2}"
+        );
+    }
+
+    #[test]
+    fn a_text_in_the_middle_of_typing_a_placeholder_does_not_tell_what_it_asks() {
+        let names = ["order".to_owned(), "Town".to_owned()];
+        let asked = |text| asked_among(text, &names);
+        assert_eq!(asked("{field:Order}"), Some(vec![true, false]));
+        assert_eq!(asked("{{ {number:Order} }"), Some(vec![true, false]));
+        assert_eq!(asked("Hi { {field:Order}"), None);
+        assert_eq!(asked("{field:Order}, {da"), None);
+    }
+
+    #[test]
     fn a_question_cannot_take_no_name_or_the_name_of_another() {
         let text = "{field:Name} {number:Order}";
-        assert!(asks(text, "order") && !asks(text, "Town"));
         assert_eq!(rename_question(text, "Name", "  "), Err(AskError::NoName));
         assert_eq!(
             rename_question(text, "Name", "order"),

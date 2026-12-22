@@ -295,7 +295,7 @@ the right of the sidebar header (or `Ctrl+B`) folds the sidebar to a narrow rail
   the words they share and turns what differs into blanks: a name, an order number, a date to pick, a choice, or a
   tick box for a line only some of them have. The template opens in the editor with a title from the words they share. Above the text is a
   list of its questions, each with what your items have there. Type a name you will recognise for each one (the
-  template changes as you type), check the text and save. A question Snipdeck cannot name is called **Blank 1**,
+  template changes as you type; Enter goes to the next one), check the text and save. A question Snipdeck cannot name is called **Blank 1**,
   **Blank 2** and so on. Spaces and empty lines follow the first item. The items you selected stay as they are. Items that are too different, or that hold no plain
   text (pictures, files, templates), are refused with the reason.
 - **Export a list as text.** Right-click a list in the sidebar and choose **Export as text**. Snipdeck writes

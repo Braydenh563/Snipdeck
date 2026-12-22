@@ -475,7 +475,7 @@ fn a_template_made_from_items_opens_on_the_name_of_its_first_question() {
     with_learned(|r, ed| {
         assert_eq!(
             name_box(ed, 1).accessible_description().as_deref(),
-            Some("In your items: Ben, Ana")
+            Some("In your items: Ben · Ana")
         );
         // The keyboard is in the first name, with the name selected: typing replaces it everywhere.
         type_text(ed.window(), "Customer");
@@ -542,6 +542,153 @@ fn a_question_deleted_from_the_text_leaves_the_list() {
             AccessibleRole::TextInput
         ));
         assert!(missing(ed, "Name of question 2", AccessibleRole::TextInput));
+    });
+}
+
+/// Whether the row of question `number` is on the screen.
+fn listed(ed: &ItemEditor, number: usize) -> bool {
+    !missing(
+        ed,
+        &format!("Name of question {number}"),
+        AccessibleRole::TextInput,
+    )
+}
+
+/// The caret behind the first `len` bytes of the template text.
+fn caret_in_text(ed: &ItemEditor, len: usize) {
+    click(
+        ed.window(),
+        &find(ed, "Template text", AccessibleRole::TextInput),
+    );
+    chord(ed.window(), &[Key::Control], &key(Key::Home));
+    for _ in 0..len {
+        press(ed.window(), &key(Key::RightArrow));
+    }
+    settle();
+}
+
+#[test]
+fn typing_a_placeholder_in_the_text_keeps_the_keyboard_there_and_the_list_shown() {
+    with_learned(|_, ed| {
+        caret_in_text(ed, 3);
+        for typed in ["{", "date", "}", " "] {
+            type_text(ed.window(), typed);
+            settle();
+            assert!(listed(ed, 1) && listed(ed, 2), "after {typed:?}");
+        }
+        assert!(
+            ed.get_content().starts_with("Hi {date} {field:Name}, "),
+            "{}",
+            ed.get_content()
+        );
+        // The row goes with its question and comes back with it, and the keyboard stays in the text.
+        caret_in_text(ed, 11);
+        type_text(ed.window(), "x");
+        settle();
+        assert!(!listed(ed, 1));
+        press(ed.window(), &key(Key::Backspace));
+        settle();
+        assert!(listed(ed, 1));
+        type_text(ed.window(), "x");
+        settle();
+        assert!(
+            ed.get_content().contains("{xfield:Name}"),
+            "{}",
+            ed.get_content()
+        );
+    });
+}
+
+#[test]
+fn the_name_of_a_deleted_question_can_be_given_to_another() {
+    with_learned(|_, ed| {
+        click(
+            ed.window(),
+            &find(ed, "Template text", AccessibleRole::TextInput),
+        );
+        chord(ed.window(), &[Key::Control], "a");
+        type_text(ed.window(), "Order {field:Order}.");
+        settle();
+        assert!(!listed(ed, 1));
+        click(ed.window(), &name_box(ed, 2));
+        chord(ed.window(), &[Key::Control], "a");
+        type_text(ed.window(), "Names");
+        settle();
+        assert_eq!(ed.get_content(), "Order {field:Names}.");
+        assert!(!listed(ed, 1), "one question, one row");
+        assert!(listed(ed, 2));
+    });
+}
+
+#[test]
+fn save_goes_to_a_name_that_cannot_be_used() {
+    with_learned(|r, ed| {
+        let before = r.item_count();
+        type_text(ed.window(), "Order");
+        settle();
+        assert_eq!(problems(ed), [2, 0]);
+        let said = name_box(ed, 1).accessible_description().unwrap_or_default();
+        assert!(
+            said.contains("already has this name") && said.contains("Ben · Ana"),
+            "{said}"
+        );
+        press(ed.window(), &key(Key::Tab));
+        chord(ed.window(), &[Key::Control], &key(Key::Return));
+        settle();
+        assert_eq!(r.item_count(), before, "not saved");
+        assert!(r.ctl.borrow().item_editor_open());
+        // The keyboard is in the refused box, with the name selected.
+        type_text(ed.window(), "Client");
+        settle();
+        assert_eq!(problems(ed), [0, 0]);
+        assert!(ed.get_content().contains("{field:Client}"));
+        // Enter goes on to the next name; from the last one it saves.
+        press(ed.window(), &key(Key::Return));
+        settle();
+        type_text(ed.window(), "Parcel");
+        settle();
+        assert!(ed.get_content().contains("{field:Parcel}"));
+        press(ed.window(), &key(Key::Return));
+        settle();
+        assert_eq!(r.item_count(), before + 1);
+    });
+}
+
+#[test]
+fn a_freed_name_goes_round_all_rows_that_wait_for_one() {
+    with_learned(|_, ed| {
+        ed.set_content("{field:A} {field:B} {field:C}".into());
+        let row = |name: &str| snipdeck_ui::LearnedQuestion {
+            name: name.into(),
+            typed: name.into(),
+            ..Default::default()
+        };
+        ed.set_learned_questions(slint::ModelRc::new(slint::VecModel::from(vec![
+            row("A"),
+            row("B"),
+            row("C"),
+        ])));
+        settle();
+        assert!(!ed.invoke_question_renamed(0, "B".into()), "no change");
+        assert!(!ed.invoke_question_renamed(1, "C".into()), "no change");
+        assert_eq!(problems(ed), [2, 2, 0]);
+        assert!(ed.invoke_question_renamed(2, "D".into()));
+        assert_eq!(problems(ed), [0, 0, 0]);
+        assert_eq!(ed.get_content(), "{field:B} {field:C} {field:D}");
+    });
+}
+
+#[test]
+fn a_question_deleted_from_a_very_long_text_leaves_the_list() {
+    with_learned(|_, ed| {
+        ed.set_content("Hi {field:Name}.".into());
+        ed.set_parts(slint::ModelRc::new(slint::VecModel::from(vec![
+            "Hi {field:Name}.".into(),
+            "The end.".into(),
+        ])));
+        ed.set_content_large(true);
+        settle();
+        assert!(listed(ed, 1) && !listed(ed, 2));
     });
 }
 

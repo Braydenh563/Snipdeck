@@ -499,3 +499,18 @@ fn an_example_is_short_and_on_one_line() {
     assert!(long.chars().count() <= super::MAX_EXAMPLE_CHARS, "{long}");
     assert!(long.ends_with('…'), "{long}");
 }
+
+#[test]
+fn a_word_before_a_verb_is_no_name() {
+    for texts in [
+        [
+            "I would like to pay the invoice today.",
+            "I would like to cancel the invoice today.",
+        ],
+        ["Our team won the match.", "Our team lost the match."],
+        ["The repair costs 45.", "The repair costs 52."],
+    ] {
+        let text = made(&texts);
+        assert!(text.contains("{field:Blank 1}"), "{text}");
+    }
+}

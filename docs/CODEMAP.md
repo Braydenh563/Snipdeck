@@ -2549,57 +2549,59 @@ find_text | crates/snipdeck-app/src/duplicate.rs:36
 
 ### crates/snipdeck-app/src/editor_binding.rs
 
-EDITOR_WIDTH | crates/snipdeck-app/src/editor_binding.rs:44
-position | crates/snipdeck-app/src/editor_binding.rs:47
-more_changed | crates/snipdeck-app/src/editor_binding.rs:52
-refit | crates/snipdeck-app/src/editor_binding.rs:58
-EditorCore | crates/snipdeck-app/src/editor_binding.rs:63
-EditorBinding | crates/snipdeck-app/src/editor_binding.rs:85
-impl std::fmt::Debug for EditorBinding<S, C, K, T> | crates/snipdeck-app/src/editor_binding.rs:89
-fmt | crates/snipdeck-app/src/editor_binding.rs:90
-impl EditorBinding<S, C, K, T> | crates/snipdeck-app/src/editor_binding.rs:95
-window | crates/snipdeck-app/src/editor_binding.rs:104
-flush_draft | crates/snipdeck-app/src/editor_binding.rs:114
-redraw | crates/snipdeck-app/src/editor_binding.rs:119
-impl Controller<S, C, K, T> | crates/snipdeck-app/src/editor_binding.rs:124
-bind_item_editor | crates/snipdeck-app/src/editor_binding.rs:133
-impl EditorCore<S, C, K, T> | crates/snipdeck-app/src/editor_binding.rs:167
-act | crates/snipdeck-app/src/editor_binding.rs:175
-refit_toggled | crates/snipdeck-app/src/editor_binding.rs:182
-sync | crates/snipdeck-app/src/editor_binding.rs:188
-arm_autosave | crates/snipdeck-app/src/editor_binding.rs:285
-autosave_now | crates/snipdeck-app/src/editor_binding.rs:299
-window_for_use | crates/snipdeck-app/src/editor_binding.rs:320
-wire_content | crates/snipdeck-app/src/editor_binding.rs:343
-wire_trigger | crates/snipdeck-app/src/editor_binding.rs:431
-wire | crates/snipdeck-app/src/editor_binding.rs:485
-show_trigger_notes | crates/snipdeck-app/src/editor_binding.rs:582
-show_preview | crates/snipdeck-app/src/editor_binding.rs:594
-browse | crates/snipdeck-app/src/editor_binding.rs:618
-wire_find | crates/snipdeck-app/src/editor_binding.rs:645
-wire_text_tools | crates/snipdeck-app/src/editor_binding.rs:708
-wire_ask | crates/snipdeck-app/src/editor_binding.rs:795
-wire_questions | crates/snipdeck-app/src/editor_binding.rs:843
-NAME_TAKEN | crates/snipdeck-app/src/editor_binding.rs:867
-name_question | crates/snipdeck-app/src/editor_binding.rs:870
-Backup | crates/snipdeck-app/src/editor_binding.rs:896
-current_parts | crates/snipdeck-app/src/editor_binding.rs:900
-apply_tool | crates/snipdeck-app/src/editor_binding.rs:913
-wire_placeholder_chips | crates/snipdeck-app/src/editor_binding.rs:931
-set_template_help | crates/snipdeck-app/src/editor_binding.rs:965
-bind_typing | crates/snipdeck-app/src/editor_binding.rs:985
-read_input | crates/snipdeck-app/src/editor_binding.rs:1028
-whole_text | crates/snipdeck-app/src/editor_binding.rs:1042
-show_part | crates/snipdeck-app/src/editor_binding.rs:1064
-reword_size | crates/snipdeck-app/src/editor_binding.rs:1078
-set_parts | crates/snipdeck-app/src/editor_binding.rs:1084
-apply_state | crates/snipdeck-app/src/editor_binding.rs:1100
-set_preview | crates/snipdeck-app/src/editor_binding.rs:1131
-set_tags | crates/snipdeck-app/src/editor_binding.rs:1156
-fill | crates/snipdeck-app/src/editor_binding.rs:1170
-bring_to_front | crates/snipdeck-app/src/editor_binding.rs:1220
-tests | crates/snipdeck-app/src/editor_binding.rs:1228
-more_options_opened_by_a_refusal_counts_as_a_change_once | crates/snipdeck-app/src/editor_binding.rs:1232
+EDITOR_WIDTH | crates/snipdeck-app/src/editor_binding.rs:46
+position | crates/snipdeck-app/src/editor_binding.rs:49
+more_changed | crates/snipdeck-app/src/editor_binding.rs:54
+refit | crates/snipdeck-app/src/editor_binding.rs:60
+EditorCore | crates/snipdeck-app/src/editor_binding.rs:65
+EditorBinding | crates/snipdeck-app/src/editor_binding.rs:87
+impl std::fmt::Debug for EditorBinding<S, C, K, T> | crates/snipdeck-app/src/editor_binding.rs:91
+fmt | crates/snipdeck-app/src/editor_binding.rs:92
+impl EditorBinding<S, C, K, T> | crates/snipdeck-app/src/editor_binding.rs:97
+window | crates/snipdeck-app/src/editor_binding.rs:106
+flush_draft | crates/snipdeck-app/src/editor_binding.rs:116
+redraw | crates/snipdeck-app/src/editor_binding.rs:121
+impl Controller<S, C, K, T> | crates/snipdeck-app/src/editor_binding.rs:126
+bind_item_editor | crates/snipdeck-app/src/editor_binding.rs:135
+impl EditorCore<S, C, K, T> | crates/snipdeck-app/src/editor_binding.rs:169
+act | crates/snipdeck-app/src/editor_binding.rs:177
+refit_toggled | crates/snipdeck-app/src/editor_binding.rs:184
+sync | crates/snipdeck-app/src/editor_binding.rs:190
+arm_autosave | crates/snipdeck-app/src/editor_binding.rs:287
+autosave_now | crates/snipdeck-app/src/editor_binding.rs:301
+window_for_use | crates/snipdeck-app/src/editor_binding.rs:322
+wire_content | crates/snipdeck-app/src/editor_binding.rs:345
+wire_trigger | crates/snipdeck-app/src/editor_binding.rs:433
+wire | crates/snipdeck-app/src/editor_binding.rs:487
+show_trigger_notes | crates/snipdeck-app/src/editor_binding.rs:584
+show_preview | crates/snipdeck-app/src/editor_binding.rs:596
+browse | crates/snipdeck-app/src/editor_binding.rs:620
+wire_find | crates/snipdeck-app/src/editor_binding.rs:647
+wire_text_tools | crates/snipdeck-app/src/editor_binding.rs:710
+wire_ask | crates/snipdeck-app/src/editor_binding.rs:797
+wire_questions | crates/snipdeck-app/src/editor_binding.rs:845
+NAME_TAKEN | crates/snipdeck-app/src/editor_binding.rs:888
+retry_taken_names | crates/snipdeck-app/src/editor_binding.rs:892
+check_questions | crates/snipdeck-app/src/editor_binding.rs:914
+name_question | crates/snipdeck-app/src/editor_binding.rs:941
+Backup | crates/snipdeck-app/src/editor_binding.rs:972
+current_parts | crates/snipdeck-app/src/editor_binding.rs:976
+apply_tool | crates/snipdeck-app/src/editor_binding.rs:989
+wire_placeholder_chips | crates/snipdeck-app/src/editor_binding.rs:1007
+set_template_help | crates/snipdeck-app/src/editor_binding.rs:1041
+bind_typing | crates/snipdeck-app/src/editor_binding.rs:1061
+read_input | crates/snipdeck-app/src/editor_binding.rs:1104
+whole_text | crates/snipdeck-app/src/editor_binding.rs:1118
+show_part | crates/snipdeck-app/src/editor_binding.rs:1140
+reword_size | crates/snipdeck-app/src/editor_binding.rs:1154
+set_parts | crates/snipdeck-app/src/editor_binding.rs:1160
+apply_state | crates/snipdeck-app/src/editor_binding.rs:1176
+set_preview | crates/snipdeck-app/src/editor_binding.rs:1207
+set_tags | crates/snipdeck-app/src/editor_binding.rs:1232
+fill | crates/snipdeck-app/src/editor_binding.rs:1246
+bring_to_front | crates/snipdeck-app/src/editor_binding.rs:1297
+tests | crates/snipdeck-app/src/editor_binding.rs:1305
+more_options_opened_by_a_refusal_counts_as_a_change_once | crates/snipdeck-app/src/editor_binding.rs:1309
 
 ### crates/snipdeck-app/src/explorer_save.rs
 
@@ -7380,31 +7382,34 @@ ASKING | crates/snipdeck-core/src/template/ask.rs:11
 Asked | crates/snipdeck-core/src/template/ask.rs:22
 AskError | crates/snipdeck-core/src/template/ask.rs:31
 Cut | crates/snipdeck-core/src/template/ask.rs:43
-cut | crates/snipdeck-core/src/template/ask.rs:50
-splits_a_pair | crates/snipdeck-core/src/template/ask.rs:94
-target | crates/snipdeck-core/src/template/ask.rs:108
-is_one_cjk_sign | crates/snipdeck-core/src/template/ask.rs:136
-places | crates/snipdeck-core/src/template/ask.rs:154
-names | crates/snipdeck-core/src/template/ask.rs:190
-name_key | crates/snipdeck-core/src/template/ask.rs:204
-asks | crates/snipdeck-core/src/template/ask.rs:210
-rename_question | crates/snipdeck-core/src/template/ask.rs:224
-ask_places | crates/snipdeck-core/src/template/ask.rs:264
-ask_for | crates/snipdeck-core/src/template/ask.rs:281
-tests | crates/snipdeck-core/src/template/ask.rs:336
-sel | crates/snipdeck-core/src/template/ask.rs:345
-ask | crates/snipdeck-core/src/template/ask.rs:350
-a_question_is_renamed_wherever_its_answer_is_used | crates/snipdeck-core/src/template/ask.rs:355
-the_tick_box_of_a_question_is_renamed_with_it | crates/snipdeck-core/src/template/ask.rs:375
-a_question_cannot_take_no_name_or_the_name_of_another | crates/snipdeck-core/src/template/ask.rs:388
-the_selected_words_become_a_question_with_them_as_the_first_answer | crates/snipdeck-core/src/template/ask.rs:407
-every_whole_word_match_takes_the_answer_and_a_part_of_a_word_does_not | crates/snipdeck-core/src/template/ask.rs:415
-only_the_selected_place_changes_when_asked_so_and_it_is_the_one_reported | crates/snipdeck-core/src/template/ask.rs:427
-blank_space_at_the_ends_of_the_selection_stays_in_the_text | crates/snipdeck-core/src/template/ask.rs:437
-several_lines_ask_for_several_lines | crates/snipdeck-core/src/template/ask.rs:454
-a_template_keeps_its_placeholders_and_only_its_plain_text_can_be_asked_for | crates/snipdeck-core/src/template/ask.rs:462
-a_name_is_needed_and_must_be_new | crates/snipdeck-core/src/template/ask.rs:493
-japanese_finds_the_same_word_with_no_spaces_round_it | crates/snipdeck-core/src/template/ask.rs:502
+cut | crates/snipdeck-core/src/template/ask.rs:52
+splits_a_pair | crates/snipdeck-core/src/template/ask.rs:105
+target | crates/snipdeck-core/src/template/ask.rs:119
+is_one_cjk_sign | crates/snipdeck-core/src/template/ask.rs:147
+places | crates/snipdeck-core/src/template/ask.rs:165
+names | crates/snipdeck-core/src/template/ask.rs:201
+name_key | crates/snipdeck-core/src/template/ask.rs:215
+asks | crates/snipdeck-core/src/template/ask.rs:220
+asked_among | crates/snipdeck-core/src/template/ask.rs:227
+rename_question | crates/snipdeck-core/src/template/ask.rs:241
+ask_places | crates/snipdeck-core/src/template/ask.rs:297
+ask_for | crates/snipdeck-core/src/template/ask.rs:314
+tests | crates/snipdeck-core/src/template/ask.rs:368
+sel | crates/snipdeck-core/src/template/ask.rs:377
+ask | crates/snipdeck-core/src/template/ask.rs:382
+a_question_is_renamed_wherever_its_answer_is_used | crates/snipdeck-core/src/template/ask.rs:387
+the_tick_box_of_a_question_is_renamed_with_it | crates/snipdeck-core/src/template/ask.rs:407
+a_sum_reads_the_renamed_question | crates/snipdeck-core/src/template/ask.rs:420
+a_text_in_the_middle_of_typing_a_placeholder_does_not_tell_what_it_asks | crates/snipdeck-core/src/template/ask.rs:437
+a_question_cannot_take_no_name_or_the_name_of_another | crates/snipdeck-core/src/template/ask.rs:447
+the_selected_words_become_a_question_with_them_as_the_first_answer | crates/snipdeck-core/src/template/ask.rs:465
+every_whole_word_match_takes_the_answer_and_a_part_of_a_word_does_not | crates/snipdeck-core/src/template/ask.rs:473
+only_the_selected_place_changes_when_asked_so_and_it_is_the_one_reported | crates/snipdeck-core/src/template/ask.rs:485
+blank_space_at_the_ends_of_the_selection_stays_in_the_text | crates/snipdeck-core/src/template/ask.rs:495
+several_lines_ask_for_several_lines | crates/snipdeck-core/src/template/ask.rs:512
+a_template_keeps_its_placeholders_and_only_its_plain_text_can_be_asked_for | crates/snipdeck-core/src/template/ask.rs:520
+a_name_is_needed_and_must_be_new | crates/snipdeck-core/src/template/ask.rs:551
+japanese_finds_the_same_word_with_no_spaces_round_it | crates/snipdeck-core/src/template/ask.rs:560
 
 ### crates/snipdeck-core/src/template/calc.rs
 
@@ -7420,27 +7425,28 @@ resolve | crates/snipdeck-core/src/template/calc.rs:58
 eval | crates/snipdeck-core/src/template/calc.rs:79
 Reader | crates/snipdeck-core/src/template/calc.rs:100
 parse | crates/snipdeck-core/src/template/calc.rs:105
-impl Reader<'_> | crates/snipdeck-core/src/template/calc.rs:117
-skip_space | crates/snipdeck-core/src/template/calc.rs:118
-sum | crates/snipdeck-core/src/template/calc.rs:124
-product | crates/snipdeck-core/src/template/calc.rs:139
-unary | crates/snipdeck-core/src/template/calc.rs:154
-TypedNumber | crates/snipdeck-core/src/template/calc.rs:217
-NumberError | crates/snipdeck-core/src/template/calc.rs:226
-MAX_NUMBER_CHARS | crates/snipdeck-core/src/template/calc.rs:234
-is_group_only | crates/snipdeck-core/src/template/calc.rs:237
-read_number | crates/snipdeck-core/src/template/calc.rs:253
-decimal_at | crates/snipdeck-core/src/template/calc.rs:293
-check_groups | crates/snipdeck-core/src/template/calc.rs:340
-format_number | crates/snipdeck-core/src/template/calc.rs:373
-tests | crates/snipdeck-core/src/template/calc.rs:392
-run | crates/snipdeck-core/src/template/calc.rs:395
-arithmetic_follows_the_usual_precedence | crates/snipdeck-core/src/template/calc.rs:400
-a_division_by_zero_or_bad_syntax_is_not_a_number | crates/snipdeck-core/src/template/calc.rs:409
-read | crates/snipdeck-core/src/template/calc.rs:418
-typed_numbers_take_either_decimal_mark | crates/snipdeck-core/src/template/calc.rs:423
-a_mistyped_thousands_group_is_refused_not_read_as_a_decimal | crates/snipdeck-core/src/template/calc.rs:450
-numbers_are_written_with_the_asked_places_and_mark | crates/snipdeck-core/src/template/calc.rs:469
+rename | crates/snipdeck-core/src/template/calc.rs:119
+impl Reader<'_> | crates/snipdeck-core/src/template/calc.rs:154
+skip_space | crates/snipdeck-core/src/template/calc.rs:155
+sum | crates/snipdeck-core/src/template/calc.rs:161
+product | crates/snipdeck-core/src/template/calc.rs:176
+unary | crates/snipdeck-core/src/template/calc.rs:191
+TypedNumber | crates/snipdeck-core/src/template/calc.rs:254
+NumberError | crates/snipdeck-core/src/template/calc.rs:263
+MAX_NUMBER_CHARS | crates/snipdeck-core/src/template/calc.rs:271
+is_group_only | crates/snipdeck-core/src/template/calc.rs:274
+read_number | crates/snipdeck-core/src/template/calc.rs:290
+decimal_at | crates/snipdeck-core/src/template/calc.rs:330
+check_groups | crates/snipdeck-core/src/template/calc.rs:377
+format_number | crates/snipdeck-core/src/template/calc.rs:410
+tests | crates/snipdeck-core/src/template/calc.rs:429
+run | crates/snipdeck-core/src/template/calc.rs:432
+arithmetic_follows_the_usual_precedence | crates/snipdeck-core/src/template/calc.rs:437
+a_division_by_zero_or_bad_syntax_is_not_a_number | crates/snipdeck-core/src/template/calc.rs:446
+read | crates/snipdeck-core/src/template/calc.rs:455
+typed_numbers_take_either_decimal_mark | crates/snipdeck-core/src/template/calc.rs:460
+a_mistyped_thousands_group_is_refused_not_read_as_a_decimal | crates/snipdeck-core/src/template/calc.rs:487
+numbers_are_written_with_the_asked_places_and_mark | crates/snipdeck-core/src/template/calc.rs:506
 
 ### crates/snipdeck-core/src/template/findings.rs
 
@@ -7552,9 +7558,9 @@ THANKS | crates/snipdeck-core/src/template/learn.rs:921
 DETERMINERS | crates/snipdeck-core/src/template/learn.rs:925
 DIRECTIONS | crates/snipdeck-core/src/template/learn.rs:932
 EMPTY_WORDS | crates/snipdeck-core/src/template/learn.rs:936
-name_of | crates/snipdeck-core/src/template/learn.rs:949
-capital | crates/snipdeck-core/src/template/learn.rs:1074
-tests | crates/snipdeck-core/src/template/learn.rs:1086
+name_of | crates/snipdeck-core/src/template/learn.rs:950
+capital | crates/snipdeck-core/src/template/learn.rs:1075
+tests | crates/snipdeck-core/src/template/learn.rs:1087
 
 ### crates/snipdeck-core/src/template/learn_tests.rs
 
@@ -7585,6 +7591,7 @@ the_title_is_what_the_first_telling_line_starts_with | crates/snipdeck-core/src/
 a_word_that_is_no_question_gives_no_name | crates/snipdeck-core/src/template/learn_tests.rs:439
 the_questions_come_with_what_the_texts_have_there | crates/snipdeck-core/src/template/learn_tests.rs:465
 an_example_is_short_and_on_one_line | crates/snipdeck-core/src/template/learn_tests.rs:496
+a_word_before_a_verb_is_no_name | crates/snipdeck-core/src/template/learn_tests.rs:504
 
 ### crates/snipdeck-core/src/template/locale.rs
 
@@ -13678,7 +13685,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/tests/crash_hook.rs` | 1 |
 | `crates/snipdeck-app/tests/dropdown_window.rs` | 20 |
 | `crates/snipdeck-app/tests/editor_controller.rs` | 68 |
-| `crates/snipdeck-app/tests/editor_window.rs` | 60 |
+| `crates/snipdeck-app/tests/editor_window.rs` | 65 |
 | `crates/snipdeck-app/tests/everything_free.rs` | 4 |
 | `crates/snipdeck-app/tests/fill_window.rs` | 27 |
 | `crates/snipdeck-app/tests/help_window.rs` | 18 |
@@ -13743,10 +13750,10 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-core/src/search/tests.rs` (inline) | 33 |
 | `crates/snipdeck-core/src/sort.rs` (inline) | 6 |
 | `crates/snipdeck-core/src/tag.rs` (inline) | 5 |
-| `crates/snipdeck-core/src/template/ask.rs` (inline) | 12 |
+| `crates/snipdeck-core/src/template/ask.rs` (inline) | 14 |
 | `crates/snipdeck-core/src/template/calc.rs` (inline) | 5 |
 | `crates/snipdeck-core/src/template/findings.rs` (inline) | 40 |
-| `crates/snipdeck-core/src/template/learn_tests.rs` (inline) | 22 |
+| `crates/snipdeck-core/src/template/learn_tests.rs` (inline) | 23 |
 | `crates/snipdeck-core/src/template/moment_formats.rs` (inline) | 12 |
 | `crates/snipdeck-core/src/template/tests.rs` (inline) | 87 |
 | `crates/snipdeck-core/src/template/transform.rs` (inline) | 3 |
