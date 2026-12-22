@@ -551,7 +551,8 @@ fn a_failed_refresh_after_a_paste_keeps_the_success() {
 fn a_failed_refresh_after_a_quick_save_keeps_the_saved_toast() {
     let mut w = world();
     FAIL_REFRESH.set(true);
-    w.ctl.save_text(Some("something to keep"));
+    w.ctl
+        .save_shaped(Some("something to keep"), None, None, false);
     FAIL_REFRESH.set(false);
     assert!(matches!(shown(&w), Some(ToastMessage::Saved { .. })));
 }

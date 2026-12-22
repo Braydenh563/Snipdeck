@@ -653,6 +653,9 @@ where
             self.show_toast(neutral(ToastMessage::NothingToSave));
             return;
         };
+        let Some(sensitive) = self.sealed_as_secret(text) else {
+            return;
+        };
         self.main_fresh();
         let open = self.main.open_list().map(|l| l.id);
         let board = self.main.board();
@@ -679,8 +682,15 @@ where
             &mut self.store,
             &destination,
             Some(text),
-            (clip.html.as_deref(), clip.rtf.as_deref()),
-            capture::Shape::plain(kind),
+            if sensitive {
+                (None, None)
+            } else {
+                (clip.html.as_deref(), clip.rtf.as_deref())
+            },
+            capture::Shape {
+                sensitive,
+                ..capture::Shape::plain(kind)
+            },
             snipdeck_core::Placement::First,
             self.clock.now(),
         );
@@ -707,7 +717,9 @@ where
 
     /// Text dropped on the Panel: saved like a capture, at the top of the list the Panel shows.
     pub fn panel_drop_text(&mut self, text: &str) {
-        self.save_text(Some(text));
+        if let Some(sensitive) = self.sealed_as_secret(text) {
+            self.save_shaped(Some(text), None, None, sensitive);
+        }
     }
 
     /// [`Self::quick_add`], answering whether the box may let go of its text: the item was added,
@@ -828,17 +840,8 @@ where
         }
     }
 
-    pub(super) fn save_text(&mut self, text: Option<&str>) {
-        self.save_rich(text, None, None);
-    }
-
-    /// Saves `text` with the HTML and RTF flavours that came with it, as a capture.
-    pub(super) fn save_rich(&mut self, text: Option<&str>, html: Option<&str>, rtf: Option<&[u8]>) {
-        self.save_shaped(text, html, rtf, false);
-    }
-
-    /// [`save_rich`](Self::save_rich) that can seal the text: a Sensitive item is stored sealed,
-    /// with no preview and none of the formatted flavours.
+    /// Saves `text` with the HTML and RTF flavours that came with it, as a capture. A Sensitive
+    /// item is stored sealed, with no preview and none of the formatted flavours.
     pub(super) fn save_shaped(
         &mut self,
         text: Option<&str>,

@@ -432,6 +432,14 @@ where
             self.show_toast(failed());
             return;
         };
+        let sensitive = if entry.kind == RecentKind::Text && !sensitive {
+            let Some(sealed) = self.sealed_as_secret(&entry.text) else {
+                return;
+            };
+            sealed
+        } else {
+            sensitive
+        };
         let now = self.clock.now();
         let mut note = None;
         let saved = match entry.kind {
