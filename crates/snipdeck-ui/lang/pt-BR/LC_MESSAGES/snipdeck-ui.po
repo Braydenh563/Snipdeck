@@ -5145,6 +5145,9 @@ msgstr "Para trazer um backup de volta depois, use Configurações > Backups e s
 msgid "To get your library back from a backup, choose Start a new library…, then use Settings > Backups and your data > Restore."
 msgstr "Para trazer sua biblioteca de volta de um backup, escolha Iniciar uma nova biblioteca… e depois use Configurações > Backups e seus dados > Restaurar."
 
+msgid "To open an item that is in the Trash, restore it first."
+msgstr "Para abrir um trecho que está na lixeira, restaure-o primeiro."
+
 msgid "To paste several items in order, open an item’s menu and choose Add to paste stack."
 msgstr "Para colar vários trechos em ordem, abra o menu de um trecho e escolha Adicionar à pilha de colagem."
 

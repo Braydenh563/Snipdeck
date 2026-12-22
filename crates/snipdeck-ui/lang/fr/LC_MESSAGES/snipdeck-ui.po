@@ -5145,6 +5145,9 @@ msgstr "Pour récupérer ensuite une sauvegarde, utilisez Paramètres > Sauvegar
 msgid "To get your library back from a backup, choose Start a new library…, then use Settings > Backups and your data > Restore."
 msgstr "Pour récupérer votre bibliothèque depuis une sauvegarde, choisissez Démarrer une nouvelle bibliothèque…, puis utilisez Paramètres > Sauvegardes et vos données > Restaurer."
 
+msgid "To open an item that is in the Trash, restore it first."
+msgstr "Pour ouvrir un extrait qui est dans la corbeille, restaurez-le d’abord."
+
 msgid "To paste several items in order, open an item’s menu and choose Add to paste stack."
 msgstr "Pour coller plusieurs extraits dans l’ordre, ouvrez le menu d’un extrait et choisissez Ajouter à la pile à coller."
 

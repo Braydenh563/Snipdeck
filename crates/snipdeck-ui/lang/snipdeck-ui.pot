@@ -590,7 +590,7 @@ msgstr ""
 msgid "Asks you to pick one of the options"
 msgstr ""
 
-#: ui/master_password.slint:362
+#: ui/master_password.slint:366
 msgid "At least {} characters. A few unrelated words make a good password."
 msgstr ""
 
@@ -800,7 +800,7 @@ msgstr ""
 msgid "Camera"
 msgstr ""
 
-#: ui/board_manager.slint:416 ui/components/ask-bar.slint:59 ui/components/hotkey_health.slint:39 ui/components/quick-add.slint:265 ui/editors.slint:2250 ui/editors.slint:2716 ui/editors.slint:3330 ui/editors.slint:3349 ui/help.slint:564 ui/list_manager.slint:379 ui/main_window.slint:4275 ui/master_password.slint:405 ui/master_password.slint:555 ui/settings.slint:1637 ui/settings.slint:1671 ui/settings.slint:2140 ui/settings.slint:2440 ui/settings.slint:2520 ui/settings.slint:2607 ui/template_fill.slint:419
+#: ui/board_manager.slint:416 ui/components/ask-bar.slint:59 ui/components/hotkey_health.slint:39 ui/components/quick-add.slint:265 ui/editors.slint:2250 ui/editors.slint:2716 ui/editors.slint:3330 ui/editors.slint:3349 ui/help.slint:564 ui/list_manager.slint:379 ui/main_window.slint:4275 ui/master_password.slint:409 ui/master_password.slint:559 ui/settings.slint:1637 ui/settings.slint:1671 ui/settings.slint:2140 ui/settings.slint:2440 ui/settings.slint:2520 ui/settings.slint:2607 ui/template_fill.slint:419
 msgid "Cancel"
 msgstr ""
 
@@ -812,7 +812,7 @@ msgstr ""
 msgid "Cancel the test of {}"
 msgstr ""
 
-#: ui/master_password.slint:196
+#: ui/master_password.slint:200
 msgid "Caps Lock is on."
 msgstr ""
 
@@ -824,11 +824,11 @@ msgstr ""
 msgid "Cards"
 msgstr ""
 
-#: ui/master_password.slint:231
+#: ui/master_password.slint:235
 msgid "Change master password"
 msgstr ""
 
-#: ui/master_password.slint:241
+#: ui/master_password.slint:245
 msgid "Change password"
 msgstr ""
 
@@ -1636,7 +1636,7 @@ msgstr ""
 msgid "Ctrl+Y or Ctrl+Shift+Z"
 msgstr ""
 
-#: ui/master_password.slint:338 ui/master_password.slint:339
+#: ui/master_password.slint:342 ui/master_password.slint:343
 msgid "Current password"
 msgstr ""
 
@@ -2042,15 +2042,15 @@ msgstr ""
 msgid "Enter keeps the name, Esc keeps the default"
 msgstr ""
 
-#: ui/master_password.slint:446
+#: ui/master_password.slint:450
 msgid "Enter the master password you had when this backup was made. Without it, its sensitive items can’t be restored."
 msgstr ""
 
-#: ui/master_password.slint:446
+#: ui/master_password.slint:450
 msgid "Enter your master password to use the sensitive items in your library. Your other items are always available."
 msgstr ""
 
-#: ui/master_password.slint:145
+#: ui/master_password.slint:149
 msgid "Enter your password."
 msgstr ""
 
@@ -2542,7 +2542,7 @@ msgstr ""
 msgid "Hide detail pane (Ctrl+Shift+B)"
 msgstr ""
 
-#: ui/master_password.slint:192
+#: ui/master_password.slint:196
 msgid "Hide password"
 msgstr ""
 
@@ -2658,7 +2658,7 @@ msgstr ""
 msgid "If you can, restore this backup in the Windows account that made it."
 msgstr ""
 
-#: ui/master_password.slint:213
+#: ui/master_password.slint:217
 msgid "If you forget this password, your sensitive items can never be opened again. Snipdeck cannot reset it and keeps no recovery key. Your other items are not affected."
 msgstr ""
 
@@ -3218,7 +3218,7 @@ msgstr ""
 msgid "Marked for the paste stack. Set a Paste next shortcut in Settings to paste the next item."
 msgstr ""
 
-#: ui/master_password.slint:524 ui/master_password.slint:525 ui/settings.slint:666 ui/settings.slint:1747
+#: ui/master_password.slint:528 ui/master_password.slint:529 ui/settings.slint:666 ui/settings.slint:1747
 msgid "Master password"
 msgstr ""
 
@@ -3584,7 +3584,7 @@ msgstr ""
 msgid "New palette…"
 msgstr ""
 
-#: ui/master_password.slint:352 ui/master_password.slint:353
+#: ui/master_password.slint:356 ui/master_password.slint:357
 msgid "New password"
 msgstr ""
 
@@ -4920,11 +4920,11 @@ msgstr ""
 msgid "Remove from recents"
 msgstr ""
 
-#: ui/master_password.slint:234
+#: ui/master_password.slint:238
 msgid "Remove master password"
 msgstr ""
 
-#: ui/master_password.slint:244
+#: ui/master_password.slint:248
 msgid "Remove password"
 msgstr ""
 
@@ -4974,7 +4974,7 @@ msgstr ""
 msgid "Rename tag {}"
 msgstr ""
 
-#: ui/master_password.slint:375 ui/master_password.slint:376
+#: ui/master_password.slint:379 ui/master_password.slint:380
 msgid "Repeat the new password"
 msgstr ""
 
@@ -5046,7 +5046,7 @@ msgstr ""
 msgid "Restore"
 msgstr ""
 
-#: ui/master_password.slint:132
+#: ui/master_password.slint:136
 msgid "Restore a trashed list or board before you delete an item in it: deleting the list or board for good deletes everything inside."
 msgstr ""
 
@@ -5316,7 +5316,7 @@ msgstr ""
 msgid "Saving changed text removes the formatting."
 msgstr ""
 
-#: ui/master_password.slint:222
+#: ui/master_password.slint:226
 msgid "Saving…"
 msgstr ""
 
@@ -5484,7 +5484,7 @@ msgstr ""
 msgid "Sensitive"
 msgstr ""
 
-#: ui/components/item-card.slint:176 ui/editors.slint:2060 ui/master_password.slint:135
+#: ui/components/item-card.slint:176 ui/editors.slint:2060 ui/master_password.slint:139
 msgid "Sensitive item"
 msgstr ""
 
@@ -5538,11 +5538,11 @@ msgstr ""
 msgid "Set library aside and start"
 msgstr ""
 
-#: ui/master_password.slint:236
+#: ui/master_password.slint:240
 msgid "Set master password"
 msgstr ""
 
-#: ui/master_password.slint:246
+#: ui/master_password.slint:250
 msgid "Set password"
 msgstr ""
 
@@ -5686,7 +5686,7 @@ msgstr ""
 msgid "Show or hide the sidebar"
 msgstr ""
 
-#: ui/master_password.slint:192
+#: ui/master_password.slint:196
 msgid "Show password"
 msgstr ""
 
@@ -5766,7 +5766,7 @@ msgstr ""
 msgid "Snipdeck can’t keep a file with that name. Rename the file and try again."
 msgstr ""
 
-#: ui/master_password.slint:160 ui/settings.slint:1751
+#: ui/master_password.slint:164 ui/settings.slint:1751
 msgid "Snipdeck can’t protect a key on this PC, so a master password is not available."
 msgstr ""
 
@@ -6026,19 +6026,19 @@ msgstr ""
 msgid "Steps the paste stack back one item, so Paste next pastes it again. Off until you choose one."
 msgstr ""
 
-#: ui/master_password.slint:204
+#: ui/master_password.slint:208
 msgid "Strength: fair"
 msgstr ""
 
-#: ui/master_password.slint:207
+#: ui/master_password.slint:211
 msgid "Strength: good"
 msgstr ""
 
-#: ui/master_password.slint:209
+#: ui/master_password.slint:213
 msgid "Strength: strong"
 msgstr ""
 
-#: ui/master_password.slint:201
+#: ui/master_password.slint:205
 msgid "Strength: weak"
 msgstr ""
 
@@ -6302,7 +6302,7 @@ msgstr ""
 msgid "That list was deleted. Choose another list."
 msgstr ""
 
-#: ui/master_password.slint:148
+#: ui/master_password.slint:152
 msgid "That password is not right. Try again."
 msgstr ""
 
@@ -6488,7 +6488,7 @@ msgstr ""
 msgid "The last trigger was not expanded: the program runs as administrator."
 msgstr ""
 
-#: ui/master_password.slint:163 ui/toast_texts.slint:180
+#: ui/master_password.slint:167 ui/toast_texts.slint:180
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr ""
 
@@ -6566,7 +6566,7 @@ msgstr ""
 msgid "The trigger of {} starts like this one, so this one would never fire."
 msgstr ""
 
-#: ui/master_password.slint:157
+#: ui/master_password.slint:161
 msgid "The two passwords are not the same."
 msgstr ""
 
@@ -6828,6 +6828,10 @@ msgstr ""
 msgid "To get your library back from a backup, choose Start a new library…, then use Settings > Backups and your data > Restore."
 msgstr ""
 
+#: ui/master_password.slint:132
+msgid "To open an item that is in the Trash, restore it first."
+msgstr ""
+
 #: ui/hint_texts.slint:9
 msgid "To paste several items in order, open an item’s menu and choose Add to paste stack."
 msgstr ""
@@ -6844,7 +6848,7 @@ msgstr ""
 msgid "Today’s date, written as set in Settings"
 msgstr ""
 
-#: ui/master_password.slint:151
+#: ui/master_password.slint:155
 msgid "Too many wrong passwords. Wait a few seconds and try again."
 msgstr ""
 
@@ -7068,15 +7072,15 @@ msgstr ""
 msgid "Unicode letters: they paste into any app, but apps do not see them as formatted. Click rewrites the text above."
 msgstr ""
 
-#: ui/main_window.slint:3397 ui/master_password.slint:560 ui/panel.slint:3118
+#: ui/main_window.slint:3397 ui/master_password.slint:564 ui/panel.slint:3118
 msgid "Unlock"
 msgstr ""
 
-#: ui/master_password.slint:430 ui/master_password.slint:500
+#: ui/master_password.slint:434 ui/master_password.slint:504
 msgid "Unlock Snipdeck"
 msgstr ""
 
-#: ui/master_password.slint:430 ui/master_password.slint:500 ui/master_password.slint:503
+#: ui/master_password.slint:434 ui/master_password.slint:504 ui/master_password.slint:507
 msgid "Unlock this backup’s sensitive items"
 msgstr ""
 
@@ -7084,7 +7088,7 @@ msgstr ""
 msgid "Unlock window"
 msgstr ""
 
-#: ui/master_password.slint:537 ui/name_texts.slint:76 ui/settings.slint:666 ui/settings.slint:1748 ui/settings.slint:1805 ui/settings.slint:1808
+#: ui/master_password.slint:541 ui/name_texts.slint:76 ui/settings.slint:666 ui/settings.slint:1748 ui/settings.slint:1805 ui/settings.slint:1808
 msgid "Unlock with Windows Hello"
 msgstr ""
 
@@ -7108,7 +7112,7 @@ msgstr ""
 msgid "Unlock your library to use this item"
 msgstr ""
 
-#: ui/master_password.slint:503
+#: ui/master_password.slint:507
 msgid "Unlock your sensitive items"
 msgstr ""
 
@@ -7116,7 +7120,7 @@ msgstr ""
 msgid "Unlocked. What you were typing in the sensitive item comes back when you close this editor."
 msgstr ""
 
-#: ui/master_password.slint:226
+#: ui/master_password.slint:230
 msgid "Unlocking…"
 msgstr ""
 
@@ -7160,7 +7164,7 @@ msgstr ""
 msgid "Use as other colour"
 msgstr ""
 
-#: ui/master_password.slint:154
+#: ui/master_password.slint:158
 msgid "Use at least {} characters."
 msgstr ""
 
@@ -7388,7 +7392,7 @@ msgstr ""
 msgid "Windows"
 msgstr ""
 
-#: ui/master_password.slint:185
+#: ui/master_password.slint:189
 msgid "Windows Hello did not unlock Snipdeck. Use your master password."
 msgstr ""
 
@@ -7396,11 +7400,11 @@ msgstr ""
 msgid "Windows Hello didn’t work, so it was not turned on"
 msgstr ""
 
-#: ui/master_password.slint:179 ui/toast_texts.slint:70
+#: ui/master_password.slint:183 ui/toast_texts.slint:70
 msgid "Windows Hello didn’t work, so it was turned off. You can turn it on again in Settings."
 msgstr ""
 
-#: ui/master_password.slint:182
+#: ui/master_password.slint:186
 msgid "Windows Hello was cancelled. Use your master password."
 msgstr ""
 
@@ -7452,7 +7456,7 @@ msgstr ""
 msgid "Windows keeps {} for itself. Choose another."
 msgstr ""
 
-#: ui/master_password.slint:176
+#: ui/master_password.slint:180
 msgid "Windows no longer opens this library’s key, so the password can’t unlock it. This happens on another PC or account, or after a Windows password reset."
 msgstr ""
 
@@ -7512,7 +7516,7 @@ msgstr ""
 msgid "Your Snipdeck data folder is on a network drive. A share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups there instead."
 msgstr ""
 
-#: ui/master_password.slint:173
+#: ui/master_password.slint:177
 msgid "Your Windows Hello PIN, face or fingerprint changed. Unlock with your password once to set Windows Hello up again."
 msgstr ""
 
@@ -7528,7 +7532,7 @@ msgstr ""
 msgid "Your first item"
 msgstr ""
 
-#: ui/master_password.slint:166 ui/toast_texts.slint:183
+#: ui/master_password.slint:170 ui/toast_texts.slint:183
 msgid "Your library couldn’t be encrypted again, so nothing was changed. If this keeps failing, clear Recent and try again."
 msgstr ""
 
@@ -7576,7 +7580,7 @@ msgstr ""
 msgid "Your organisation’s policy keeps Snipdeck from starting with Windows"
 msgstr ""
 
-#: ui/master_password.slint:217
+#: ui/master_password.slint:221
 msgid "Your sensitive items will be protected by Windows alone."
 msgstr ""
 
@@ -7648,7 +7652,7 @@ msgstr ""
 msgid "an offset is a sign, a number and a unit, like {} or {}"
 msgstr ""
 
-#: ui/master_password.slint:138 ui/settings.slint:2429
+#: ui/master_password.slint:142 ui/settings.slint:2429
 msgid "and {} more"
 msgid_plural "and {} more"
 msgstr[0] ""

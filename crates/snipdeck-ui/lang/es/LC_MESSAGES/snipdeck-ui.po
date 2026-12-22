@@ -5145,6 +5145,9 @@ msgstr "Para recuperar después una copia de seguridad, usa Configuración > Cop
 msgid "To get your library back from a backup, choose Start a new library…, then use Settings > Backups and your data > Restore."
 msgstr "Para recuperar tu biblioteca desde una copia de seguridad, elige Iniciar una biblioteca nueva… y luego usa Configuración > Copias de seguridad y tus datos > Restaurar."
 
+msgid "To open an item that is in the Trash, restore it first."
+msgstr "Para abrir un fragmento que está en la papelera, restáuralo primero."
+
 msgid "To paste several items in order, open an item’s menu and choose Add to paste stack."
 msgstr "Para pegar varios fragmentos en orden, abre el menú de un fragmento y elige Añadir a la pila de pegado."
 

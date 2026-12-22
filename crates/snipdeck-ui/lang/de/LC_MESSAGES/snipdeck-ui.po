@@ -5145,6 +5145,9 @@ msgstr "Um danach eine Sicherung zurückzuholen, nutze Einstellungen > Sicherung
 msgid "To get your library back from a backup, choose Start a new library…, then use Settings > Backups and your data > Restore."
 msgstr "Um deine Bibliothek aus einer Sicherung zurückzuholen, wähle Neue Bibliothek starten… und nutze dann Einstellungen > Sicherungen und deine Daten > Wiederherstellen."
 
+msgid "To open an item that is in the Trash, restore it first."
+msgstr "Um einen Textbaustein im Papierkorb zu öffnen, stelle ihn zuerst wieder her."
+
 msgid "To paste several items in order, open an item’s menu and choose Add to paste stack."
 msgstr "Um mehrere Textbausteine der Reihe nach einzufügen, öffne das Menü eines Textbausteins und wähle Zum Einfügestapel hinzufügen."
 

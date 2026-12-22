@@ -5102,6 +5102,9 @@ msgstr "之后要找回备份，请使用 设置 > 备份与你的数据 > 恢�
 msgid "To get your library back from a backup, choose Start a new library…, then use Settings > Backups and your data > Restore."
 msgstr "要从备份找回资料库，请选择“开始新资料库…”，然后使用 设置 > 备份与你的数据 > 恢复。"
 
+msgid "To open an item that is in the Trash, restore it first."
+msgstr "要打开回收站中的片段，请先将其还原。"
+
 msgid "To paste several items in order, open an item’s menu and choose Add to paste stack."
 msgstr "要按顺序粘贴多个片段，请打开片段的菜单并选择“添加到粘贴堆栈”。"
 

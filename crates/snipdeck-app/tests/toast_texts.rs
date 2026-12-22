@@ -1325,11 +1325,12 @@ fn unreadable_items_are_named_with_their_place() {
                      delete it: one that opens is fine.";
         let restore = "Restore a trashed list or board before you delete an item in it: \
                        deleting the list or board for good deletes everything inside.";
+        let trashed = "To open an item that is in the Trash, restore it first.";
         assert_eq!(
             said(&items, 3),
             format!(
                 "{intro}\n“Bank”, in the list “Work”\n“Sensitive item”, in the Trash\n“{}…”, \
-                 inside “Old list” in the Trash\nand 1 more\n{check}\n{restore}",
+                 inside “Old list” in the Trash\nand 1 more\n{check}\n{trashed}\n{restore}",
                 "x".repeat(40)
             )
         );
@@ -1340,7 +1341,9 @@ fn unreadable_items_are_named_with_their_place() {
                     items: items.to_vec()
                 }
             ),
-            format!("{intro}\n“Bank”, in the list “Work”\nand 3 more\n{check}\n{restore}")
+            format!(
+                "{intro}\n“Bank”, in the list “Work”\nand 3 more\n{check}\n{trashed}\n{restore}"
+            )
         );
         let one = said(&items[..1], 5);
         assert!(!one.contains("more") && !one.contains("Restore"), "{one}");
