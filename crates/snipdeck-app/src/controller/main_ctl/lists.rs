@@ -320,11 +320,11 @@ where
         let Some(placements) = reorder_many(&order, &moved, target) else {
             return;
         };
-        let moves: Vec<_> = placements
+        let places: Vec<_> = placements
             .into_iter()
             .map(|(id, at)| (id, list, at))
             .collect();
-        let done = self.move_items(&moves).map(|changes| {
+        let done = self.move_items(&places).map(|changes| {
             self.record_step(crate::history::Action::Reorder, changes);
         });
         self.finish(&done, None);
@@ -353,11 +353,11 @@ where
         if moved.is_empty() {
             return;
         }
-        let moves: Vec<_> = moved
+        let places: Vec<_> = moved
             .iter()
             .map(|id| (*id, target, Placement::Last))
             .collect();
-        match self.move_items(&moves) {
+        match self.move_items(&places) {
             Ok(changes) => {
                 let step = self.record_step(crate::history::Action::Move, changes);
                 self.show_undo_toast(
