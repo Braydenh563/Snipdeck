@@ -114,6 +114,10 @@ pub trait GroupRepo {
     /// The group's own members in the Trash, top to bottom.
     fn trashed_members(&self, id: GroupId) -> Result<Vec<ItemId>>;
 
+    /// Makes those of `items` that are in the Trash, and were in the group's list, its members
+    /// again; the others are left as they are.
+    fn rejoin_trashed(&mut self, id: GroupId, items: &[ItemId]) -> Result<()>;
+
     /// Overwrites the group's name, collapsed flag and colour (not its place in the nesting).
     fn update_group(&mut self, group: &Group) -> Result<()>;
 

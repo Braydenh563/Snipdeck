@@ -1,6 +1,5 @@
-//! Review probes for ff23fe6c. Copy to crates/snipdeck-app/src/controller/tests/seat_review.rs and add
-//! `mod seat_review;` next to `mod undo_order;` in controller/tests.rs.
-//! Run: cargo test -p snipdeck-app --lib seat_review
+//! Undo and Redo put the rows of a group back in their exact places: next to trashed rows, after a
+//! row was restored from its toast, and after one was erased for good.
 
 use super::*;
 use crate::controller::MainAction;
@@ -38,9 +37,9 @@ fn group(w: &mut World, rows: &[usize]) {
 
 const ALL: [&str; 5] = ["One", "Two", "Three", "Greeting", "Five"];
 
-/// Finding 1 (new in ff23fe6c): only LIVE rows are compared after one Undo.
+/// Only live rows are compared after one Undo.
 #[test]
-fn f1_undo_of_a_group_move_from_the_top_keeps_the_members_order() {
+fn undo_of_a_group_move_from_the_top_keeps_the_members_order() {
     let (mut w, list) = open();
     group(&mut w, &[0, 1, 2, 3]);
     // Rows: [Group] One Two Three Greeting Five. Delete Three, drag the header below Five.
@@ -55,9 +54,9 @@ fn f1_undo_of_a_group_move_from_the_top_keeps_the_members_order() {
     assert_eq!(titles(&w, list), ALL, "both undone");
 }
 
-/// Finding 2: the delete is undone from its toast, then Ctrl+Z takes the group move back.
+/// The delete is undone from its toast, then Ctrl+Z takes the group move back.
 #[test]
-fn f2_undo_of_a_group_move_after_the_toast_restored_the_row_above() {
+fn undo_of_a_group_move_after_the_toast_restored_the_row_above() {
     let (mut w, list) = open();
     group(&mut w, &[2]);
     // Rows: One Two [Group] Three Greeting Five.
@@ -74,9 +73,9 @@ fn f2_undo_of_a_group_move_after_the_toast_restored_the_row_above() {
     assert_eq!(titles(&w, list), ALL);
 }
 
-/// Finding 3: the same with a new group, then Redo and Undo again.
+/// The same with a new group, then Redo and Undo again.
 #[test]
-fn f3_redo_of_a_group_made_around_a_row_the_toast_restored() {
+fn redo_of_a_group_made_around_a_row_the_toast_restored() {
     let (mut w, list) = open();
     w.ctl.main_action(MainAction::Delete, 1);
     group(&mut w, &[0, 1]);
@@ -91,9 +90,9 @@ fn f3_redo_of_a_group_made_around_a_row_the_toast_restored() {
     assert_eq!(titles(&w, list), ALL, "redone and undone again");
 }
 
-/// Finding 4 (older than ff23fe6c): the group taken out was all its parent held.
+/// The group taken out was all its parent held.
 #[test]
-fn f4_undo_of_an_unnest_that_empties_the_parent() {
+fn undo_of_an_unnest_that_empties_the_parent() {
     let (mut w, list) = open();
     group(&mut w, &[0, 1]);
     // Rows: [Outer] One Two ...: both make a group inside Outer.
@@ -111,9 +110,9 @@ fn f4_undo_of_an_unnest_that_empties_the_parent() {
     );
 }
 
-/// Finding 5 (older than ff23fe6c): the parent still exists but holds only a trashed row.
+/// The parent still exists but holds only a trashed row.
 #[test]
-fn f5_undo_of_a_move_out_of_a_nested_group_whose_parent_has_only_trash() {
+fn undo_of_a_move_out_of_a_nested_group_whose_parent_has_only_trash() {
     let (mut w, list) = open();
     group(&mut w, &[0, 1]);
     group(&mut w, &[2]);
@@ -132,9 +131,9 @@ fn f5_undo_of_a_move_out_of_a_nested_group_whose_parent_has_only_trash() {
     );
 }
 
-/// Finding 6 (older than ff23fe6c): Undo of Ungroup forgets the group's trashed member.
+/// The trashed member comes back into the group too.
 #[test]
-fn f6_undo_of_ungroup_keeps_a_trashed_member_in_the_group() {
+fn undo_of_ungroup_keeps_a_trashed_member_in_the_group() {
     let (mut w, list) = open();
     group(&mut w, &[0, 1, 2]);
     w.ctl.main_action(MainAction::Delete, 3);
@@ -149,9 +148,9 @@ fn f6_undo_of_ungroup_keeps_a_trashed_member_in_the_group() {
     );
 }
 
-/// Finding 1b (new in ff23fe6c): a member of the moved run is erased for good, no renumber.
+/// A member of the moved run was erased for good.
 #[test]
-fn f1b_undo_of_a_group_move_after_a_member_was_erased() {
+fn undo_of_a_group_move_after_a_member_was_erased() {
     let (mut w, list) = open();
     add(&mut w.ctl.store, list, ItemKind::Text, "Six", "sixth");
     add(&mut w.ctl.store, list, ItemKind::Text, "Seven", "seventh");

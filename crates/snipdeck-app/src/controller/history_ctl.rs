@@ -437,12 +437,7 @@ fn apply(
                 .unwrap_or_default();
             b.seat_run(&missing, Some((*group, parent)), &seats_of(rows))?;
         }
-        Change::Rejoin { group, items } => {
-            let trashed = b.trashed_items()?;
-            for item in items.iter().filter(|i| trashed.contains(i)) {
-                b.set_item_group(*item, Some(*group))?;
-            }
-        }
+        Change::Rejoin { group, items } => b.rejoin_trashed(*group, items)?,
         Change::Rename { after, .. } => b.update_group(after)?,
         Change::MoveRun { rows, .. } => b.seat_run(&[], None, &seats_of(rows))?,
         Change::Join { item, group, .. } => b.join_group(*item, *group, GroupEnd::First)?,

@@ -862,6 +862,7 @@ fn seat_item_at_the_top_stays_below_a_newer_first_row() {
     s.seat_item(it[0].id, seat).unwrap();
     assert_eq!(titles(&s, l.id), ["new", "one", "two", "three"]);
 }
+
 /// The row above was erased for good and the list renumbered: the row below still says where.
 #[test]
 fn seat_item_uses_the_row_below_when_the_one_above_is_erased() {

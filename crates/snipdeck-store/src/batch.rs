@@ -579,6 +579,10 @@ macro_rules! repo_impls {
                 groups::trashed_members(self.reader().conn, id)
             }
 
+            fn rejoin_trashed(&mut self, id: GroupId, items: &[ItemId]) -> Result<()> {
+                self.writer(|cx| groups::rejoin_trashed(cx, id, items))
+            }
+
             fn update_group(&mut self, group: &Group) -> Result<()> {
                 self.writer(|cx| groups::update_group(cx, group))
             }

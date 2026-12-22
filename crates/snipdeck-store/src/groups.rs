@@ -489,6 +489,19 @@ pub(crate) fn trashed_members(conn: &Connection, id: GroupId) -> Result<Vec<Item
     ids.map(|id| id_from(&id?)).collect()
 }
 
+/// [`GroupRepo::rejoin_trashed`](crate::GroupRepo::rejoin_trashed).
+pub(crate) fn rejoin_trashed(cx: &mut Ctx<'_>, id: GroupId, items: &[ItemId]) -> Result<()> {
+    let list = group_list(cx.conn, id)?;
+    let mut set = cx.conn.prepare_cached(
+        "UPDATE items SET group_id = ?2
+         WHERE id = ?1 AND list_id = ?3 AND deleted_at IS NOT NULL",
+    )?;
+    for item in items {
+        set.execute(params![id_bytes(*item), id_bytes(id), list])?;
+    }
+    Ok(())
+}
+
 /// Makes `ordered` (in list order) members of `group` and stacks them below the first. A row that
 /// is already the next live one keeps its rank: moving it would put it on the other side of a
 /// trashed row between the two, which is then restored to the wrong place.
