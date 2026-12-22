@@ -2113,3 +2113,23 @@ fn a_one_character_cjk_search_waits_for_the_next_key_and_any_act_runs_it_first()
         assert_eq!(r.ctl.borrow_mut().main_screen().query, "月");
     });
 }
+
+/// A library moved aside is said in Main until it is dismissed, not only in a toast.
+#[test]
+fn a_set_aside_library_leaves_a_notice_until_it_is_dismissed() {
+    on_ui_thread(|| {
+        let r = rig();
+        assert_eq!(r.ui.get_set_aside_text(), "");
+        r.ctl.borrow_mut().keep_set_aside_notice(
+            &snipdeck_app::toast::ToastMessage::LibrarySetAside {
+                folder: "snipdeck.damaged-1".into(),
+                has_backup: true,
+            },
+        );
+        r.binding.redraw();
+        assert!(r.ui.get_set_aside_text().contains("snipdeck.damaged-1"));
+        assert!(r.ui.get_set_aside_has_backup());
+        r.ui.invoke_set_aside_dismissed();
+        assert_eq!(r.ui.get_set_aside_text(), "");
+    });
+}

@@ -1387,6 +1387,9 @@ msgstr "閉じる"
 msgid "Dismiss this hint"
 msgstr "このヒントを閉じる"
 
+msgid "Dismiss this notice"
+msgstr "このお知らせを閉じる"
+
 msgid "Ditto"
 msgstr "Ditto"
 
@@ -3022,6 +3025,9 @@ msgstr "データフォルダーを開く"
 msgid "Open donation page"
 msgstr "寄付ページを開く"
 
+msgid "Open folder"
+msgstr "フォルダーを開く"
+
 msgid "Open guide"
 msgstr "ガイドを開く"
 
@@ -3754,6 +3760,9 @@ msgstr "貼り付けスタックを最初から"
 
 msgid "Restore"
 msgstr "復元"
+
+msgid "Restore from a backup…"
+msgstr "バックアップから復元…"
 
 msgid "Restore selected item"
 msgstr "選択したスニペットを元に戻す"
@@ -5136,6 +5145,9 @@ msgstr "トラブルシューティング…"
 msgid "Try a template"
 msgstr "テンプレートを試す"
 
+msgid "Try again"
+msgstr "再試行"
+
 msgid "Try another backup."
 msgstr "別のバックアップをお試しください。"
 
@@ -6000,6 +6012,9 @@ msgstr "並べ替え 後ろへ 下げる セクション"
 
 msgid "restore"
 msgstr "復元"
+
+msgid "restore backup damaged recover"
+msgstr "復元 バックアップ 破損 回復"
 
 msgid "s"
 msgstr "秒"

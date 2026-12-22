@@ -1393,6 +1393,9 @@ msgstr "Schließen"
 msgid "Dismiss this hint"
 msgstr "Diesen Hinweis schließen"
 
+msgid "Dismiss this notice"
+msgstr "Diesen Hinweis schließen"
+
 msgid "Ditto"
 msgstr "Ditto"
 
@@ -3040,6 +3043,9 @@ msgstr "Datenordner öffnen"
 msgid "Open donation page"
 msgstr "Spendenseite öffnen"
 
+msgid "Open folder"
+msgstr "Ordner öffnen"
+
 msgid "Open guide"
 msgstr "Anleitung öffnen"
 
@@ -3776,6 +3782,9 @@ msgstr "Einfügestapel von vorn beginnen"
 
 msgid "Restore"
 msgstr "Wiederherstellen"
+
+msgid "Restore from a backup…"
+msgstr "Aus einer Sicherung wiederherstellen…"
 
 msgid "Restore selected item"
 msgstr "Ausgewählten Textbaustein wiederherstellen"
@@ -5177,6 +5186,9 @@ msgstr "Fehlerbehebung…"
 msgid "Try a template"
 msgstr "Vorlage ausprobieren"
 
+msgid "Try again"
+msgstr "Erneut versuchen"
+
 msgid "Try another backup."
 msgstr "Versuche es mit einer anderen Sicherung."
 
@@ -6045,6 +6057,9 @@ msgstr "umsortieren später absenken Abschnitt"
 
 msgid "restore"
 msgstr "Wiederherstellen"
+
+msgid "restore backup damaged recover"
+msgstr "wiederherstellen Sicherung Backup beschädigt retten"
 
 msgid "s"
 msgstr "s"

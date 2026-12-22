@@ -501,6 +501,7 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
         controller.prune_recent();
         // The notices from opening the library, one after the other.
         for toast in settings_toast {
+            controller.keep_set_aside_notice(&toast.message);
             controller.queue_toast(toast);
         }
         if clipboard_watch_failed {
@@ -734,6 +735,7 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
         Rc::clone(&unlock_ui),
         Rc::clone(&attach_now),
         window_failed,
+        settings_folder.clone(),
     ));
     // The Picker, the fill form and the toast window (made when first needed).
     let _popups = {
@@ -1085,6 +1087,7 @@ fn effect_handler(
     unlock_ui: Rc<UnlockUi>,
     attach_panel: Rc<dyn Fn()>,
     window_failed: Rc<dyn Fn(snipdeck_app::toast::ToastMessage)>,
+    data_folder: Option<PathBuf>,
 ) -> impl Fn(&Effect) + 'static {
     move |effect| match effect {
         Effect::Quit => {
@@ -1138,6 +1141,17 @@ fn effect_handler(
         Effect::SettingsAction(action) => {
             retry_hotkeys(true);
             open_settings(&settings_ui, Some(*action), &*window_failed);
+        }
+        Effect::OpenBackups => snipdeck_app::settings_binding::request_open_section(
+            snipdeck_app::settings_binding::SECTION_BACKUPS,
+        ),
+        Effect::OpenDataFolder => {
+            use snipdeck_app::help_binding::{HelpHost, SystemHelpHost};
+            if let Some(folder) = &data_folder
+                && let Err(e) = SystemHelpHost.open_folder(folder)
+            {
+                snipdeck_app::warn!("cannot open the data folder: {e}");
+            }
         }
         // The optional support page, in the browser: the same opener as Help's links.
         Effect::OpenSupport => {
@@ -1523,6 +1537,11 @@ fn reopen_or_quit(
         || {
             open_failure::catching(|| {
                 snipdeck_app::paths::open_library_folder_aside(folder, backups, Timestamp::now())
+            })
+        },
+        || {
+            open_failure::catching(|| {
+                snipdeck_app::paths::open_library_folder(folder, backups, Timestamp::now())
             })
         },
     )

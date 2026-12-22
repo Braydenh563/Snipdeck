@@ -1393,6 +1393,9 @@ msgstr "Descartar"
 msgid "Dismiss this hint"
 msgstr "Descartar esta sugerencia"
 
+msgid "Dismiss this notice"
+msgstr "Descartar este aviso"
+
 msgid "Ditto"
 msgstr "Ditto"
 
@@ -3040,6 +3043,9 @@ msgstr "Abrir la carpeta de datos"
 msgid "Open donation page"
 msgstr "Abrir página de donaciones"
 
+msgid "Open folder"
+msgstr "Abrir carpeta"
+
 msgid "Open guide"
 msgstr "Abrir guía"
 
@@ -3776,6 +3782,9 @@ msgstr "Reiniciar la pila de pegado"
 
 msgid "Restore"
 msgstr "Restaurar"
+
+msgid "Restore from a backup…"
+msgstr "Restaurar desde una copia de seguridad…"
 
 msgid "Restore selected item"
 msgstr "Restaurar el fragmento seleccionado"
@@ -5177,6 +5186,9 @@ msgstr "Solucionar problemas…"
 msgid "Try a template"
 msgstr "Prueba una plantilla"
 
+msgid "Try again"
+msgstr "Reintentar"
+
 msgid "Try another backup."
 msgstr "Prueba con otra copia de seguridad."
 
@@ -6045,6 +6057,9 @@ msgstr "reordenar después bajar sección"
 
 msgid "restore"
 msgstr "restauración"
+
+msgid "restore backup damaged recover"
+msgstr "restaurar copia de seguridad dañada recuperar"
 
 msgid "s"
 msgstr "s"

@@ -665,7 +665,7 @@ export component SettingsPage inherits Window {
     // Titles of section 6 (Typing), for the search. A test checks that every row title is in here.
     property <string> keys-6: @tr("Typing") + " " + @tr("Expand triggers as I type") + " " + @tr("Suggest items as I type") + " " + @tr("Date format") + " " + @tr("Time format") + " " + @tr("Date and time format") + " " + @tr("date time format pattern locale regional ISO") + " " + @tr("trigger triggers text expansion autocomplete shortcode abbreviation");
     // Titles of section 7 (Backups and your data), for the search. A test checks that every row title is in here.
-    property <string> keys-7: @tr("Backups and your data") + " " + @tr("Daily backups to keep") + " " + @tr("Days in the Trash") + " " + @tr("Backup folder") + " " + @tr("Export library") + " " + @tr("Import") + " " + @tr("Erase library") + " " + @tr("Also forget the encryption key");
+    property <string> keys-7: @tr("Backups and your data") + " " + @tr("Daily backups to keep") + " " + @tr("Days in the Trash") + " " + @tr("Backup folder") + " " + @tr("Export library") + " " + @tr("Import") + " " + @tr("Erase library") + " " + @tr("Also forget the encryption key") + " " + @tr("restore backup damaged recover");
     // Titles of section 8 (Support), for the search. A test checks that every row title is in here.
     property <string> keys-8: @tr("Support") + " " + @tr("Support Snipdeck") + " " + @tr("donate donation coffee tip");
     property <string> keys-all: root.keys-0 + " " + root.keys-1 + " " + root.keys-2 + " " + root.keys-3 + " " + root.keys-4 + " " + root.keys-5 + " " + root.keys-6 + " " + root.keys-7 + " " + root.keys-8;
@@ -1978,6 +1978,7 @@ export component SettingsPage inherits Window {
                         }
                         SettingRow {
                             title: @tr("Backup folder");
+                            search-also: @tr("restore backup damaged recover");
                             description: root.backup-folder;
                             Button {
                                 text: @tr("Choose folder…");

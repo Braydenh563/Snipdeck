@@ -1348,6 +1348,9 @@ where
         wire!(on_toast_undo, |ctl| ctl.toast_action());
         wire!(on_toast_dismissed, |ctl| ctl.toast_dismiss());
         wire!(on_hint_dismissed, |ctl| ctl.dismiss_hint());
+        wire!(on_set_aside_dismissed, |ctl| ctl.dismiss_set_aside_notice());
+        wire!(on_set_aside_restore, |ctl| ctl.main_restore_backup());
+        wire!(on_set_aside_open_folder, |ctl| ctl.main_open_data_folder());
         wire!(on_toast_edit, |ctl| {
             for effect in ctl.toast_edit() {
                 if let Effect::EditItem(id) = effect {
@@ -2015,6 +2018,23 @@ fn render(
         apply_look(window, screen);
     }
     window.set_hint(screen.hint.map_or(-1, |h| to_i32(h.index())));
+    // Not behind `differs`: the sentence follows the interface language.
+    let notice =
+        screen
+            .set_aside
+            .as_ref()
+            .map_or_else(slint::SharedString::new, |(folder, backup)| {
+                crate::wording::toast_text(
+                    window,
+                    &crate::toast::ToastMessage::LibrarySetAside {
+                        folder: folder.clone(),
+                        has_backup: *backup,
+                    },
+                )
+                .into()
+            });
+    window.set_set_aside_text(notice);
+    window.set_set_aside_has_backup(screen.set_aside.as_ref().is_some_and(|(_, b)| *b));
     window.set_colour_can_open(screen.colours_tab);
     if differs(&|p| p.colour_block == screen.colour_block) {
         set_colour_block(window, screen.colour_block.as_ref());

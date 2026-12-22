@@ -1387,6 +1387,9 @@ msgstr "关闭"
 msgid "Dismiss this hint"
 msgstr "关闭此提示"
 
+msgid "Dismiss this notice"
+msgstr "关闭此通知"
+
 msgid "Ditto"
 msgstr "Ditto"
 
@@ -3022,6 +3025,9 @@ msgstr "打开数据文件夹"
 msgid "Open donation page"
 msgstr "打开捐赠页面"
 
+msgid "Open folder"
+msgstr "打开文件夹"
+
 msgid "Open guide"
 msgstr "打开指南"
 
@@ -3754,6 +3760,9 @@ msgstr "重新开始粘贴堆栈"
 
 msgid "Restore"
 msgstr "还原"
+
+msgid "Restore from a backup…"
+msgstr "从备份还原…"
 
 msgid "Restore selected item"
 msgstr "恢复所选片段"
@@ -5136,6 +5145,9 @@ msgstr "故障排除…"
 msgid "Try a template"
 msgstr "试试模板"
 
+msgid "Try again"
+msgstr "重试"
+
 msgid "Try another backup."
 msgstr "请尝试其他备份。"
 
@@ -6000,6 +6012,9 @@ msgstr "重新排序 延后 下移 区段"
 
 msgid "restore"
 msgstr "恢复"
+
+msgid "restore backup damaged recover"
+msgstr "还原 恢复 备份 损坏"
 
 msgid "s"
 msgstr "秒"

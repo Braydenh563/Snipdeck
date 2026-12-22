@@ -1393,6 +1393,9 @@ msgstr "Fermer"
 msgid "Dismiss this hint"
 msgstr "Fermer cette astuce"
 
+msgid "Dismiss this notice"
+msgstr "Fermer cet avis"
+
 msgid "Ditto"
 msgstr "Ditto"
 
@@ -3040,6 +3043,9 @@ msgstr "Ouvrir le dossier de données"
 msgid "Open donation page"
 msgstr "Ouvrir la page de dons"
 
+msgid "Open folder"
+msgstr "Ouvrir le dossier"
+
 msgid "Open guide"
 msgstr "Ouvrir le guide"
 
@@ -3776,6 +3782,9 @@ msgstr "Recommencer la pile à coller"
 
 msgid "Restore"
 msgstr "Restaurer"
+
+msgid "Restore from a backup…"
+msgstr "Restaurer depuis une sauvegarde…"
 
 msgid "Restore selected item"
 msgstr "Restaurer l’extrait sélectionné"
@@ -5177,6 +5186,9 @@ msgstr "Dépannage…"
 msgid "Try a template"
 msgstr "Essayer un modèle"
 
+msgid "Try again"
+msgstr "Réessayer"
+
 msgid "Try another backup."
 msgstr "Essayez une autre sauvegarde."
 
@@ -6045,6 +6057,9 @@ msgstr "réordonner plus tard descendre section"
 
 msgid "restore"
 msgstr "restauration"
+
+msgid "restore backup damaged recover"
+msgstr "restaurer sauvegarde endommagé récupérer"
 
 msgid "s"
 msgstr "s"

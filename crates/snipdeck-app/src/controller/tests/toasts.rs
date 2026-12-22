@@ -1179,3 +1179,26 @@ fn a_failed_re_seal_with_settings_closed_names_the_full_disk_and_else_recent() {
         assert_eq!((toast.kind, toast.message), (ToastKind::Danger, said));
     }
 }
+
+#[test]
+fn the_set_aside_notice_stays_until_dismissed() {
+    let mut w = world();
+    w.ctl.keep_set_aside_notice(&ToastMessage::LibrarySetAside {
+        folder: "snipdeck.damaged-1".into(),
+        has_backup: true,
+    });
+    w.ctl.keep_set_aside_notice(&ToastMessage::Copied);
+    assert_eq!(
+        w.ctl.main_screen().set_aside,
+        Some(("snipdeck.damaged-1".into(), true))
+    );
+    w.ctl.take_pending();
+    w.ctl.main_restore_backup();
+    w.ctl.main_open_data_folder();
+    assert_eq!(
+        w.ctl.take_pending(),
+        [Effect::OpenBackups, Effect::OpenDataFolder]
+    );
+    w.ctl.dismiss_set_aside_notice();
+    assert_eq!(w.ctl.main_screen().set_aside, None);
+}

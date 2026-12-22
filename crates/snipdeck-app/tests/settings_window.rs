@@ -4329,3 +4329,17 @@ fn a_number_under_the_minimum_is_not_applied_by_closing_settings() {
         assert_eq!(r.ctl.borrow().settings().backups_keep, 8);
     });
 }
+
+/// Someone whose library was lost searches for these words, not for a row's title.
+#[test]
+fn a_search_for_restore_or_damaged_finds_the_backups() {
+    on_ui_thread(|| {
+        let r = rig();
+        for word in ["restore", "damaged"] {
+            r.ui.global::<SettingsFilter<'_>>().set_query(word.into());
+            slint::platform::update_timers_and_animations();
+            let row = element(&r.ui, "Backup folder", AccessibleRole::Groupbox);
+            assert!(row.size().height > 0.0, "{word}");
+        }
+    });
+}

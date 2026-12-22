@@ -97,6 +97,10 @@ pub enum Effect {
     OpenUnlock,
     /// Open the optional Support Snipdeck page in the browser.
     OpenSupport,
+    /// Settings at "Backups and your data", where a backup is restored.
+    OpenBackups,
+    /// Show the data folder in the file manager.
+    OpenDataFolder,
     /// Open Settings and start one of its backup actions (the palette's Import, Export, Back up).
     SettingsAction(SettingsAction),
 }

@@ -32,6 +32,7 @@ import { SearchField } from "components/text_field.slint";
 import { Button, ButtonVariant, ButtonSize } from "components/button.slint";
 import { IconButton, IconButtonSize } from "components/icon-button.slint";
 import { HintBar } from "components/hint-bar.slint";
+import { NoticeBar } from "components/notice-bar.slint";
 import { HintTexts } from "hint_texts.slint";
 import { EmptyState, EmptyStateKind } from "components/empty_state.slint";
 import { Toast, ToastKind, ToastPhase, Skeleton, SkeletonKind } from "components/feedback.slint";
@@ -462,6 +463,12 @@ export component MainWindow inherits Window {
     // The one-time hint to show above the list (an index into HintTexts), or -1 for none.
     in property <int> hint: -1;
     callback hint-dismissed();
+    // A library that could not be opened was moved aside: said here until dismissed. Empty: no notice.
+    in property <string> set-aside-text;
+    in property <bool> set-aside-has-backup: false;
+    callback set-aside-restore();
+    callback set-aside-open-folder();
+    callback set-aside-dismissed();
     callback suggest-chosen(int);
     callback section-selected(MainSection, int);
     callback view-changed(MainView);
@@ -2573,6 +2580,14 @@ export component MainWindow inherits Window {
                             }
                         }
                     }
+                }
+
+                if root.set-aside-text != "": NoticeBar {
+                    text: root.set-aside-text;
+                    can-restore: root.set-aside-has-backup;
+                    restore => { root.set-aside-restore(); }
+                    open-folder => { root.set-aside-open-folder(); }
+                    dismissed => { root.set-aside-dismissed(); }
                 }
 
                 if root.hint >= 0: HintBar {

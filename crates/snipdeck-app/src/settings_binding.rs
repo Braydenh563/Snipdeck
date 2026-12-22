@@ -3454,6 +3454,8 @@ thread_local! {
 
 /// The page's section links, by index: the Privacy section holds the Recent switch.
 pub const SECTION_PRIVACY: i32 = 4;
+/// "Backups and your data", which lists the backups with their Restore buttons.
+pub const SECTION_BACKUPS: i32 = 7;
 
 /// Opens the Settings page scrolled to the section with this index (see the page's "Jump to a
 /// section" list), for a link such as the Recent empty state's "Open Settings". UI thread only.
