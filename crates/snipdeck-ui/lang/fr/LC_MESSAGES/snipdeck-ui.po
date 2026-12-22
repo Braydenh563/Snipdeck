@@ -2378,6 +2378,9 @@ msgstr "Rendre le panneau plus étroit"
 msgid "Make the Panel wider"
 msgstr "Élargir le panneau"
 
+msgid "Make the window wider to see the detail pane"
+msgstr "Élargissez la fenêtre pour voir le volet de détails"
+
 msgid "Make {} the start board"
 msgstr "Faire de {} le tableau de départ"
 
@@ -3643,6 +3646,9 @@ msgstr "Récent : jours conservés"
 msgid "Recent: most copies kept"
 msgstr "Récent : nombre maximal de copies"
 
+msgid "Recent: what you copied, newest first"
+msgstr "Récents : ce que vous avez copié, le plus récent d’abord"
+
 msgid "Recently used"
 msgstr "Utilisés récemment"
 
@@ -4907,6 +4913,9 @@ msgstr "Le raccourci de chacune s’affiche à côté."
 msgid "The taskbar is on that edge. Pick another edge, or move the taskbar."
 msgstr "La barre des tâches occupe ce bord. Choisissez un autre bord ou déplacez la barre des tâches."
 
+msgid "The text of Sensitive items is not searched."
+msgstr "Le texte des extraits sensibles n’est pas recherché."
+
 msgid "The text of another item"
 msgstr "Le texte d'un autre extrait"
 
@@ -5476,6 +5485,9 @@ msgstr "Les modifications n’ont pas été enregistrées."
 
 msgid "What you changed in this item has not been saved."
 msgstr "Les modifications de cet extrait n’ont pas été enregistrées."
+
+msgid "What you copied, newest first."
+msgstr "Ce que vous avez copié, le plus récent d’abord."
 
 msgid "Wheel"
 msgstr "Roue"

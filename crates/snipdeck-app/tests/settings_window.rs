@@ -2101,6 +2101,34 @@ fn the_recent_empty_states_link_opens_settings_at_the_privacy_section() {
     });
 }
 
+/// Round 7, M7: the section's switch is on screen once the page has settled, not scrolled past.
+#[test]
+fn the_recent_empty_states_link_shows_the_switch_it_names() {
+    on_ui_thread(|| {
+        let clock = FixedClock::new(now());
+        let ctl = controller_on(demo::store(now()).unwrap(), &clock);
+        let host: Rc<dyn SettingsHost> = Rc::new(FakeHost::default());
+        let settings_ui = SettingsUi::new(&ctl, None, host);
+        let main_ui = MainUi::new(&ctl);
+        main_ui.open().unwrap();
+        main_ui
+            .window()
+            .unwrap()
+            .invoke_privacy_settings_requested();
+        let page = settings_ui.window().expect("created");
+        page.window()
+            .set_size(slint::LogicalSize::new(640.0, 600.0));
+        for _ in 0..20 {
+            i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(50));
+        }
+        let switch = ElementHandle::find_by_accessible_label(&page, "Keep what you copy in Recent")
+            .find(|e| e.accessible_role() == Some(AccessibleRole::Switch))
+            .expect("the switch");
+        let y = switch.absolute_position().y;
+        assert!(y >= 0.0 && y + switch.size().height <= 600.0, "at {y}");
+    });
+}
+
 // ---- Import ---------------------------------------------------------------------------------
 
 #[test]

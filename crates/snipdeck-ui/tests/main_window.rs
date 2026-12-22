@@ -1503,3 +1503,15 @@ fn the_detail_pane_shows_a_ring_for_tab_focus_and_not_for_a_click() {
         "the pane's left edge shows a ring after Tab"
     );
 }
+
+/// Round 7, L11: in high contrast the example text of an empty field is the system's grey, not the colour of typed text.
+#[test]
+fn hc_example_text_is_grey_text() {
+    const HC_GREY: [u8; 3] = [0x3F, 0xF2, 0x3F];
+    let h = window(SIZE, true);
+    h.component
+        .global::<SystemLook<'_>>()
+        .set_high_contrast(true);
+    let f = render(&h);
+    assert!(ink_box(&f, HC_GREY).is_some());
+}

@@ -3463,6 +3463,20 @@ impl SettingsUi {
                     filter.set_query(SharedString::new());
                     filter.set_jump_target(section);
                     filter.set_jump_seq(filter.get_jump_seq() + 1);
+                    if !was_up {
+                        // A page only just opened is still building rows and taking its size, so the first
+                        // jump can miss its switch (round 7, M7): go again once it has settled.
+                        let weak = window.as_weak();
+                        slint::Timer::single_shot(
+                            std::time::Duration::from_millis(120),
+                            move || {
+                                if let Some(window) = weak.upgrade() {
+                                    let filter = ui::SettingsFilter::get(&window);
+                                    filter.set_jump_seq(filter.get_jump_seq() + 1);
+                                }
+                            },
+                        );
+                    }
                 }
                 crate::native_window::activate_regular(window);
                 Ok(())

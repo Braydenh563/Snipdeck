@@ -350,3 +350,24 @@ fn the_smallest_panel_keeps_three_rows_at_225() {
         );
     }
 }
+
+/// Blind 7 M18: at 225 % the open add box fits the smallest Panel: the text field and Add are on screen, Add in full.
+#[test]
+fn the_panels_add_box_shows_its_field_and_add_button_at_225() {
+    let h = Harness::new(PanelWindow::new, 369, 500);
+    h.component.global::<SystemLook<'_>>().set_text_scale(2.25);
+    panel::populate(&h.component);
+    let _ = h.render_settled();
+    h.component.set_quick_add_request(1);
+    let _ = h.render_settled();
+    let field = rect(&named(&h.component, Role::TextInput, "New item"));
+    let add = rect(&named(&h.component, Role::Button, "Add item"));
+    for (what, r) in [("the field", field), ("Add", add)] {
+        assert!(
+            r.1 >= 0.0 && r.1 + r.3 <= 500.5,
+            "{what} {r:?} leaves the window"
+        );
+    }
+    // "…" instead of "Add" is a button narrower than its word.
+    assert!(add.2 >= 80.0, "Add is {} px wide", add.2);
+}

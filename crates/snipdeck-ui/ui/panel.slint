@@ -554,6 +554,7 @@ export component PanelWindow inherits Window {
     callback bulk-copy-requested();
     // ---- Quick add (O45): the "+ New item" row under the items ----
     in property <string> add-list-name;
+    in property <bool> secrets-exist;
     in-out property <int> quick-add-request: 0;
     pure callback detect-kind(string) -> int;
     pure callback is-multi-line(string) -> bool;
@@ -2514,7 +2515,7 @@ export component PanelWindow inherits Window {
                     // The Recent inbox, at the far left, while history is on.
                     if root.recent-available: clock-tab := ClockTab {
                         label: @tr("Recent");
-                        tip(left, top, w, h, on) => { root.tip-set(self.label, left, top, w, h, on); }
+                        tip(left, top, w, h, on) => { root.tip-set(@tr("Recent: what you copied, newest first"), left, top, w, h, on); }
                         selected: root.recent-open;
                         focus-visible: tab-bar.has-focus && root.recent-open;
                         clicked => {
@@ -3032,6 +3033,7 @@ export component PanelWindow inherits Window {
                         y: min(parent.height - self.box-h - Space.s1, root.rows.length == 0 ? parent.height : list.content-height + Space.s1);
                         list-name: root.add-list-name;
                         show-more: true;
+                        max-h: parent.height;
                         tab-stop: false;
                         release-on-blur: true;
                         open-request: root.quick-add-request;
@@ -3072,6 +3074,19 @@ export component PanelWindow inherits Window {
                         // New copies arrive at the top. A list read from the top stays there to show them; a list the user
                         // scrolled down keeps its place.
                         property <[RecentRow]> rows: root.recent-rows;
+                        // What the page holds; at a large text size the rows keep the room.
+                        property <length> note-h: SystemLook.text-scale > 1 || root.recent-rows.length == 0 ? 0px : note.preferred-height + Space.s1;
+                        note := Text {
+                            x: Space.s2;
+                            y: 0px;
+                            width: parent.width - 2 * Space.s2;
+                            visible: parent.note-h > 0px;
+                            text: @tr("What you copied, newest first.");
+                            color: Theme.text-secondary;
+                            font-family: Fonts.sans;
+                            font-size: Type.sm;
+                            wrap: word-wrap;
+                        }
                         changed rows => {
                             if (recent-list.content-y > -Space.hit) {
                                 recent-list.content-y = 0px;
@@ -3079,9 +3094,9 @@ export component PanelWindow inherits Window {
                         }
                         recent-list := ListView {
                             x: Space.s2 - Space.s1;
-                            y: 0px;
+                            y: parent.note-h;
                             width: parent.width - 2 * Space.s2 + 2 * Space.s1;
-                            height: parent.height;
+                            height: parent.height - parent.note-h;
                             vertical-scrollbar-policy: ScrollBarPolicy.always-off;
                             horizontal-scrollbar-policy: ScrollBarPolicy.always-off;
                             accessible-label: @tr("Recent");
@@ -3255,7 +3270,9 @@ export component PanelWindow inherits Window {
                         height: parent.height;
                         kind: root.no-lists ? EmptyStateKind.board : root.searching ? EmptyStateKind.search : EmptyStateKind.list;
                         heading: root.no-lists ? @tr("No lists yet")
-                            : root.searching ? @tr("Nothing matches “{}”.", root.query) : @tr("This list is empty");
+                            : root.searching ? @tr("Nothing matches “{}”.", root.query)
+                                + (root.secrets-exist ? "\n" + @tr("The text of Sensitive items is not searched.") : "")
+                            : @tr("This list is empty");
                         body: root.no-lists ? @tr("Lists hold your items.")
                             : root.searching ? @tr("Searched every board and list.")
                             : @tr("Copy something, then save it here.");

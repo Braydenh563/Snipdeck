@@ -2502,7 +2502,8 @@ fn details_counts_a_paste_at_once() {
             ..Settings::default()
         },
     );
-    w.ctl.main_select(0, crate::main_window::SelectMode::Replace);
+    w.ctl
+        .main_select(0, crate::main_window::SelectMode::Replace);
     let before = w.ctl.main_screen().detail.expect("details");
     assert_eq!((before.use_count, before.last_used.as_str()), (0, ""));
     let _ = w.ctl.main_action(crate::controller::MainAction::Use, 0);

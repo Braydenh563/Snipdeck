@@ -434,7 +434,8 @@ fn an_empty_trash_search_says_trash_and_offers_everything() {
         type_text(r.window(), "milk");
         slint::platform::update_timers_and_animations();
         element(&r.ui, "No matches in the Trash", AccessibleRole::Text);
-        r.button("Search everything").invoke_accessible_default_action();
+        r.button("Search everything")
+            .invoke_accessible_default_action();
         slint::platform::update_timers_and_animations();
         assert_eq!(r.ui.get_section(), MainSection::All);
         assert_eq!(r.ui.get_query(), "milk");

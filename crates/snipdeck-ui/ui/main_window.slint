@@ -388,6 +388,7 @@ export component MainWindow inherits Window {
     in property <int> count-recent: -1;
     // Clipboard history is on: the Recent section lists the entries (the Panel's clock tab lists the same ones).
     in property <bool> recent-on: false;
+    in property <bool> secrets-exist;
     // The library is locked behind a master password: Recent shows nothing (and collects nothing) until it is unlocked.
     in property <bool> recent-locked: false;
     // The longest the entries are kept, in days (the empty state names it).
@@ -2534,12 +2535,17 @@ export component MainWindow inherits Window {
                                     scaled: true;
                                     side-override: root.ctl-h;
                                     icon: Icons.sidebar-simple;
-                                    tooltip: root.detail-open ? @tr("Hide detail pane (Ctrl+Shift+B)") : @tr("Show detail pane (Ctrl+Shift+B)");
+                                    // On, yet no room: the button is not shown as on, and says why.
+                                    property <bool> no-room: root.detail-open && !root.detail-shown;
+                                    tooltip: self.no-room ? @tr("Make the window wider to see the detail pane")
+                                        : root.detail-open ? @tr("Hide detail pane (Ctrl+Shift+B)") : @tr("Show detail pane (Ctrl+Shift+B)");
                                     a11y-name: @tr("Detail pane");
                                     own-tooltip: true;
-                                    active: root.detail-open;
+                                    active: root.detail-shown;
                                     toggle: true;
-                                    clicked => { root.toggle-detail(); }
+                                    clicked => {
+                                        if (!self.no-room) { root.toggle-detail(); }
+                                    }
                                 }
                             }
                         }
@@ -3330,7 +3336,16 @@ export component MainWindow inherits Window {
                         height: parent.height;
                         spacing: Space.s2;
                         HorizontalLayout {
-                            alignment: end;
+                            spacing: Space.s2;
+                            Text {
+                                horizontal-stretch: 1;
+                                text: @tr("What you copied, newest first.");
+                                color: Theme.text-secondary;
+                                font-family: Fonts.sans;
+                                font-size: Type.sm;
+                                wrap: word-wrap;
+                                vertical-alignment: center;
+                            }
                             Button {
                                 variant: ButtonVariant.ghost;
                                 icon: Icons.trash;
@@ -3457,7 +3472,9 @@ export component MainWindow inherits Window {
                             : root.in-trash ? @tr("The Trash is empty")
                             : root.section == MainSection.list ? @tr("This list is empty")
                             : @tr("No items with this tag");
+                        // Hidden text is not searched: say so when there is some, without saying which item.
                         body: root.searching ? (root.in-trash ? @tr("Nothing in the Trash matches “{}”.", root.query) : @tr("Nothing matches “{}”.", root.query))
+                                + (root.secrets-exist ? "\n" + @tr("The text of Sensitive items is not searched.") : "")
                             : root.filter-chips.length > 0 ? @tr("No item in this view matches what the Filter menu asks for.")
                             : root.label-filter >= 0 ? @tr("No item in this view carries the chosen colour label.")
                             : root.section == MainSection.all ? @tr("Save what you paste often.")
@@ -3891,7 +3908,8 @@ export component MainWindow inherits Window {
     }
 
     // The items the list holds: a group header is no item, and its folded members still are (the host sets `list-total`).
-    property <int> item-total: root.list-total >= 0 ? root.list-total : root.rows.length;
+    property <int> item-total: root.section == MainSection.recent ? root.recent-rows.length
+        : root.list-total >= 0 ? root.list-total : root.rows.length;
     // The bulk bar already says how many are selected; the line shows the count of items and announces the selection.
     // While searching it counts the matches; a search covers every board, as the Panel says (MAIN-1).
     property <string> status-text: root.searching

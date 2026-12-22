@@ -115,6 +115,7 @@ where
             reduced_motion: view.reduced_motion,
             picker: picker.clone(),
         });
+        window.set_secrets_exist(self.controller.borrow().has_sensitive());
         let mut size = (window.get_fit_width(), window.get_content_height());
         if self.shell.is_open() {
             // The width is chosen on opening: a longer tag or count must not move the window mid-use.

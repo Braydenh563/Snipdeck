@@ -2364,6 +2364,9 @@ msgstr "缩窄面板"
 msgid "Make the Panel wider"
 msgstr "加宽面板"
 
+msgid "Make the window wider to see the detail pane"
+msgstr "加宽窗口即可看到详情窗格"
+
 msgid "Make {} the start board"
 msgstr "将 {} 设为起始看板"
 
@@ -3622,6 +3625,9 @@ msgstr "最近：保留天数"
 msgid "Recent: most copies kept"
 msgstr "最近：最大保留副本数"
 
+msgid "Recent: what you copied, newest first"
+msgstr "最近：你复制的内容，最新的在前"
+
 msgid "Recently used"
 msgstr "最近使用"
 
@@ -4869,6 +4875,9 @@ msgstr "每个操作的快捷键显示在旁边。"
 msgid "The taskbar is on that edge. Pick another edge, or move the taskbar."
 msgstr "任务栏位于该边缘。请选择其他边缘，或移动任务栏。"
 
+msgid "The text of Sensitive items is not searched."
+msgstr "不会搜索敏感片段的文本。"
+
 msgid "The text of another item"
 msgstr "另一个片段的文本"
 
@@ -5435,6 +5444,9 @@ msgstr "更改尚未保存。"
 
 msgid "What you changed in this item has not been saved."
 msgstr "此片段的更改尚未保存。"
+
+msgid "What you copied, newest first."
+msgstr "你复制的内容，最新的在前。"
 
 msgid "Wheel"
 msgstr "色轮"

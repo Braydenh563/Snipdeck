@@ -268,6 +268,12 @@ where
             .collect()
     }
 
+    /// Whether any item's text is hidden from search, which a search that finds nothing has to say.
+    #[must_use]
+    pub fn has_sensitive(&self) -> bool {
+        self.store.count_sensitive().is_ok_and(|n| n > 0)
+    }
+
     /// Whether the Recent lists are hidden behind the master password.
     #[must_use]
     pub fn recent_locked(&self) -> bool {

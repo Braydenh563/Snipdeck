@@ -254,6 +254,7 @@ export component PickerWindow inherits Window {
     property <float> text-scale: SystemLook.text-scale;
     // The hints still do not fit (a long language): 1 drops those after Copy, 2 Copy too, so Close stays in the window.
     // Counted up from the footer's own width, started again when the width or the hints change.
+    in property <bool> secrets-exist;
     property <int> crowded: 0;
     property <length> foot-need: hints.preferred-width;
     function update-crowded() {
@@ -741,12 +742,14 @@ export component PickerWindow inherits Window {
                         : root.scope == PickerScope.recent ? @tr("Nothing used yet")
                         : root.scope == PickerScope.tag ? @tr("No tagged items") : @tr("No items yet");
                     body: root.searching
+                        // Hidden text is not searched: say so when there is some, without saying which item.
                         ? (root.scope == PickerScope.all ? @tr("Nothing matches “{}”.", root.query)
                             : root.scope == PickerScope.board ? @tr("Nothing on this board matches “{}”.", root.query)
                             : root.scope == PickerScope.list ? @tr("Nothing in this list matches “{}”.", root.query)
                             : root.scope == PickerScope.recent ? @tr("Nothing used recently matches “{}”.", root.query)
                             : root.scope == PickerScope.tag ? @tr("Nothing with this tag matches “{}”.", root.query)
                             : @tr("Nothing pinned matches “{}”.", root.query))
+                            + (root.secrets-exist ? "\n" + @tr("The text of Sensitive items is not searched.") : "")
                         : root.scope == PickerScope.pinned ? @tr("Pin an item from the Panel to find it here.")
                         : root.scope == PickerScope.recent ? @tr("Items you paste show up here.")
                         : root.scope == PickerScope.tag ? @tr("Add a tag to an item to find it here.")
