@@ -36,7 +36,7 @@ use crate::{
     binding::{Loggable, Shown, arm_toast, model, redraw_all, register_redraw, to_i32},
     controller::{
         ArchiveEnd, Begun, Controller, HelpTopic, ImportKind, ImportPreview, ImportProblem,
-        ImportSource, MasterState, ToastPhase, ToastView, spawn_archive,
+        ImportSource, MasterProblem, MasterState, ToastPhase, ToastView, spawn_archive,
     },
     host::{self, ClipboardText, HotkeyBackend, HotkeyFailure, HotkeyProblem},
     hotkey_health::{self, HotkeyHealth},
@@ -474,6 +474,9 @@ fn history_entries(entries: Vec<ClipboardHistoryEntry>) -> Vec<HistoryEntry> {
     entries
         .into_iter()
         .map(|e| HistoryEntry {
+            // Windows keeps marked passwords out of the history; an unmarked one must not
+            // become an ordinary item.
+            looks_secret: crate::paste_create::looks_secret(&e.text).is_some(),
             text: e.text,
             timestamp: e.timestamp,
         })
@@ -2227,8 +2230,12 @@ where
         }
         let Some(window) = self.window.upgrade() else {
             // Closed while the key was derived: a failure has no form to show it on.
-            if result.is_err() {
-                self.act(Controller::report_master_not_changed);
+            match result {
+                Ok(()) => {}
+                Err(MasterProblem::ReSealFailed) => {
+                    self.act(Controller::report_master_not_resealed);
+                }
+                Err(_) => self.act(Controller::report_master_not_changed),
             }
             return;
         };

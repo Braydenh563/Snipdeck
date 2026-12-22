@@ -503,7 +503,7 @@ fn rows(conn: &Connection, key: Option<&DataKey>) -> Result<Vec<RecentEntry>> {
     }
     let mut stmt = conn.prepare(
         "SELECT id, hash, text, source_app, copied_at, encrypted, kind, rich FROM recent_entries
-         ORDER BY copied_at DESC, id DESC",
+         ORDER BY id DESC",
     )?;
     let raw = stmt
         .query_map([], |r| {
@@ -662,12 +662,29 @@ pub(crate) fn reseal(
             )?;
             Ok::<_, Error>(())
         })();
-        if sealed.is_err() {
+        if let Err(e) = sealed {
+            if !row_is_lost(&e) {
+                return Err(e);
+            }
             conn.execute("DELETE FROM recent_entries WHERE id = ?1", params![id])?;
             stale.extend(blob.and_then(|b| b.parse::<BlobRef>().ok()));
         }
     }
     Ok(stale)
+}
+
+/// Whether an error while re-sealing a row means the row itself is unreadable (it cannot be
+/// opened, its blob is gone or damaged, or it clashes), rather than a failure that may pass (a
+/// file or database error) and must roll the whole change back.
+fn row_is_lost(error: &Error) -> bool {
+    match error {
+        Error::Crypto(e) => !matches!(e, crate::crypto::CryptoError::Random),
+        Error::Corrupt(_) | Error::Core(_) | Error::BlobCorrupt { .. } | Error::NotFound { .. } => {
+            true
+        }
+        Error::Sqlite(e) => e.sqlite_error_code() == Some(rusqlite::ErrorCode::ConstraintViolation),
+        _ => false,
+    }
 }
 
 /// Whether any row is still plain text.
@@ -680,7 +697,7 @@ pub(crate) fn has_plain(conn: &Connection) -> Result<bool> {
 }
 
 /// Seals every plain row with `key` (and re-keys its duplicate hash). Returns how many. A row
-/// that cannot be sealed is deleted (not counted).
+/// that cannot be sealed is deleted (not counted); a database error fails the whole call.
 /// Idempotent: sealed rows are not touched.
 pub(crate) fn encrypt_plain(conn: &Connection, key: &DataKey) -> Result<usize> {
     let plain: Vec<(i64, Vec<u8>, Option<Vec<u8>>)> = conn
@@ -703,12 +720,14 @@ pub(crate) fn encrypt_plain(conn: &Connection, key: &DataKey) -> Result<usize> {
             )?;
             Ok::<_, Error>(())
         })();
-        if sealed.is_ok() {
-            sealed_rows += 1;
-        } else {
+        match sealed {
+            Ok(()) => sealed_rows += 1,
             // A convenience row that cannot be sealed (damaged text, a clash) is deleted rather
             // than left plain or allowed to keep the library locked.
-            conn.execute("DELETE FROM recent_entries WHERE id = ?1", params![id])?;
+            Err(e) if row_is_lost(&e) => {
+                conn.execute("DELETE FROM recent_entries WHERE id = ?1", params![id])?;
+            }
+            Err(e) => return Err(e),
         }
     }
     Ok(sealed_rows)
@@ -747,13 +766,18 @@ impl RecentRepo for Store {
     fn delete_recent(&mut self, id: i64) -> Result<()> {
         self.quietly(|s| {
             let tx = begin(&mut s.conn, s.paused)?;
+            let plain = plain_rows(&tx)?;
             let blobs = blobs_of(
                 &tx,
                 "SELECT blob FROM recent_entries WHERE id = ?1 AND blob IS NOT NULL",
                 params![id],
             )?;
             tx.execute("DELETE FROM recent_entries WHERE id = ?1", params![id])?;
+            let scrub = plain_rows(&tx)? < plain;
             tx.commit()?;
+            if scrub {
+                s.fold_log();
+            }
             s.release_blobs(&blobs, false);
             Ok(())
         })
@@ -762,13 +786,18 @@ impl RecentRepo for Store {
     fn clear_recent(&mut self) -> Result<usize> {
         self.quietly(|s| {
             let tx = begin(&mut s.conn, s.paused)?;
+            let plain = plain_rows(&tx)?;
             let blobs = blobs_of(
                 &tx,
                 "SELECT blob FROM recent_entries WHERE blob IS NOT NULL",
                 [],
             )?;
             let n = tx.execute("DELETE FROM recent_entries", [])?;
+            let scrub = plain_rows(&tx)? < plain;
             tx.commit()?;
+            if scrub {
+                s.fold_log();
+            }
             s.release_blobs(&blobs, false);
             Ok(n)
         })
@@ -782,6 +811,16 @@ impl RecentRepo for Store {
     ) -> Result<usize> {
         self.quietly(|s| s.prune_recent_inner(now, max_entries, max_age))
     }
+}
+
+/// How many entries are stored as plain text (from before the library had a key). One being
+/// removed must not stay readable in the write-ahead log, so its removal checkpoints.
+fn plain_rows(conn: &Connection) -> Result<i64> {
+    Ok(conn.query_row(
+        "SELECT count(*) FROM recent_entries WHERE encrypted = 0",
+        [],
+        |r| r.get(0),
+    )?)
 }
 
 /// The blobs named by the rows a query selects (its one column is a `BlobRef` text).
@@ -990,7 +1029,7 @@ impl Store {
         let held: Vec<(i64, String, i64)> = tx
             .prepare(
                 "SELECT id, blob, blob_len FROM recent_entries WHERE blob IS NOT NULL
-                 ORDER BY copied_at ASC, id ASC",
+                 ORDER BY id ASC",
             )?
             .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?
             .collect::<rusqlite::Result<_>>()?;
@@ -1024,10 +1063,11 @@ impl Store {
         let cutoff = nanos(now)?.saturating_sub(age);
         let keep = i64::try_from(max_entries).unwrap_or(i64::MAX);
         let tx = begin(&mut self.conn, self.paused)?;
+        let plain = plain_rows(&tx)?;
         let blobs = blobs_of(
             &tx,
             "SELECT blob FROM recent_entries WHERE blob IS NOT NULL AND (copied_at < ?1 OR id NOT IN
-               (SELECT id FROM recent_entries ORDER BY copied_at DESC, id DESC LIMIT ?2))",
+               (SELECT id FROM recent_entries ORDER BY id DESC LIMIT ?2))",
             params![cutoff, keep],
         )?;
         let old = tx.execute(
@@ -1036,11 +1076,30 @@ impl Store {
         )?;
         let extra = tx.execute(
             "DELETE FROM recent_entries WHERE id NOT IN
-               (SELECT id FROM recent_entries ORDER BY copied_at DESC, id DESC LIMIT ?1)",
+               (SELECT id FROM recent_entries ORDER BY id DESC LIMIT ?1)",
             params![keep],
         )?;
+        let scrub = plain_rows(&tx)? < plain;
         tx.commit()?;
+        if scrub {
+            self.fold_log();
+        }
         self.release_blobs(&blobs, false);
         Ok(old + extra)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Error, row_is_lost};
+    use crate::crypto::CryptoError;
+
+    /// No random bytes is the system's trouble for the moment, not the row's.
+    #[test]
+    fn a_failure_to_get_random_bytes_does_not_lose_the_row() {
+        assert!(!row_is_lost(&Error::Crypto(CryptoError::Random)));
+        assert!(row_is_lost(&Error::Crypto(
+            CryptoError::AuthenticationFailed
+        )));
     }
 }

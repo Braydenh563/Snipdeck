@@ -1,5 +1,5 @@
-# roam-d (free-roam, Sonnet)
-Done: per-app Picker ordering (branch claude/roam-d-picker-per-app), code, tests, l10n, docs, pushed.
-Next: run its tests, screenshots (Picker before/after, Settings toggle), PR (stays open for owner).
-Then: idea 2, editor "make selection a blank" (claude/roam-d-make-blank); idea 3, trailing newline into consoles.
+# roam-d (free-roam)
+Done: #254 (per-program Picker order); #267 (no final line break into terminals); both merged here with claude/hub3-train-all for the hub's train.
+Dropped: make-blank (branch claude/roam-d-make-blank left unbuilt; Roam B has it), remembered fill answers, "used here" mark.
+Next: nothing; the hub lands this branch.
 Blocked: -

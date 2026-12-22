@@ -21,6 +21,38 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 - **The Picker puts what you use in this program first.** With nothing typed it lists what you last used in the program you are typing in, then everything else. Program file names only, kept on this computer; Settings > Panel switches it off and forgets them. Unverified on Windows.
 
 ### Fixed
+- Deleting for good, marking an item Sensitive or removing a Recent entry no longer freezes the window for 5 seconds while a backup or the weekly check is reading the library. The database's log file is emptied when that job finishes, or the next time Snipdeck starts. **Erase everything** is refused while a check is running, and says so; the check does not start while an import or a rebuild is running.
+- Recent: after the computer's clock is set back, a new copy stays at the top and is no longer the first one dropped when the list is full.
+- Recent: deleting, clearing or pruning entries saved before the library had a key also removes them from the database's log file.
+- The weekly library check no longer freezes the windows on a large library: it runs on a worker with its own read connection. A rebuild from a backup is refused until it is done, and saving carries on as usual meanwhile.
+- **Undo keeps the place.** Undoing a move puts the item back next to the item that was above it, even after the list was renumbered; undoing a tag delete finds the tag by the same name rule the library uses.
+- When Undo of a text edit can no longer bring back the dropped formatting, the notice says that only the plain text came back.
+- Changing the encryption key no longer removes a Recent entry because of a passing disk or database error; the change stops and nothing is altered. If it fails every time, clearing Recent gets past a picture there that cannot be read, and the message says so.
+- A failed **Delete forever** or **Empty Trash** says that nothing was removed, and why where it is known; a failed automatic Trash clear-out says that nothing was removed.
+- Saving a very long text no longer stalls the window: search reads the first 256 KiB of a text (words further on are not found; the text is stored whole). A text saved before this change stays searchable in full until it is saved again, unless an upgrade from an older library (below schema 11) rebuilds the search index or the library is rebuilt from a backup.
+- Undo history is held in memory up to 64 MiB; past that the oldest of the large steps are forgotten. The latest step is always kept, however large, and forgetting a large step can take earlier, related steps with it.
+- The toast's **Undo** of a move is withdrawn once a group has since been moved or made in the list the item came from (the group may cover the place where the item was).
+- The daily clean-up of unused attachment files is no longer noted as done when the backup running beside it kept it from deleting anything; it runs at a later check.
+- **A paste goes to the window you aimed at, or nowhere.** When Windows will not bring that window forward, or another one comes to the front, Snipdeck sends no keys: it copies the item and says so. This now covers templates from their first piece, symbols, colours and recent copies, and a paste that waited for the one before it. Unverified on Windows.
+- The paste stack stays on an item whose paste did not happen, and **Paste next** with a template's form open brings the form forward with your answers in it. When a busy clipboard cuts a template off part-way, a message says only part was pasted.
+- A quick capture keeps what you had copied until it is back on the clipboard: when another program holds the clipboard it tries again for two seconds, and says so if it never could. Unverified on Windows.
+- An edit made while an import or a restore is being written says that, and no longer blames another program.
+- Import: items that share their text (two Espanso triggers, one colour in two palettes) are all
+  brought in; only what the library already has is skipped.
+- Espanso import: unquoted numbers and true/false keep the text as written (`+49…`, `1.50`,
+  `0xFF8800`), and `.inf` no longer makes the whole file unreadable.
+- **Imports keep more, and name what they could not keep.** A CSV or text file saved by Excel or old Notepad in
+  Windows Western encoding keeps its accents instead of showing �, and the preview says how it was read. CSV
+  headings in any of the app's languages are recognised. The preview now says when the first row was imported as an
+  item, when a quotation mark is never closed, when groups were folded into one list, when a sensitive item lost
+  its trigger, and when Ditto rows could not be read; notices about a cut-off source come first. A Ditto database
+  that is in use is no longer called "not a Ditto file", and clips with no date are dated today.
+- **The clipboard history import leaves out entries that look like passwords or keys**, and says how many.
+- Saving text files from Explorer still says they were saved as text when some files were skipped.
+- A board, list or tag name made only of invisible characters is refused.
+- **Replace changes the match you found.** In the item editor, find a word, type the replacement and press **Replace**: it skipped
+  the match that was selected and changed the next one. The selected match now stays highlighted while you type, and is the one replaced.
+- In the Fill in template form, a day picked in the month grid after you had typed a date went into the pasted text, but the box went on showing the date you typed. The box now shows the day you picked. With a short date format that writes the year in two digits, picking a day of 1985 pasted 2085; such a day is now written as 1985-03-04 (the format is read from Windows: unverified there).
 - **The saved colours list has one name.** The list the Colours tab saves to is called **Saved colours**; a library whose list is still called **Colours** has it renamed once, automatically, the first time this version opens it (a list you renamed is left alone). **Remove all** beside Saved now says how many it removes ("Remove all (37)") and so does the message that offers Undo.
 - When your library cannot be opened at the start, Snipdeck now says why in plain words and in your language (another program is using it, it is from a newer version, an update of the library failed, the disk is full, the folder is read-only, a rebuild was interrupted, or it could not be read), shows where your data is, and offers Open data folder and Quit. For a failed update or a failed read it also offers Start a new library: your library is moved into a new folder (nothing is deleted), Snipdeck starts with an empty one and points you to Settings > Backups and your data > Restore. If the move fails, the window says your library could not be moved. Before, it showed the raw error in English and quit (Windows: unverified).
 - **A backup whose password is forgotten still restores.** Close the password window, restore again, and everything but the sensitive items comes back; the notice says how many sensitive items were left out. Any restore that leaves sensitive items out now says so.
@@ -44,6 +76,7 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 - Pasting into VS Code, Chrome, Edge and other apps built on Chromium or a web view gave nothing. Snipdeck now puts every format on the clipboard at once and restores your previous clipboard half a second after the paste. Unverified on Windows.
 
 ### Added
+- **No accidental Enter in a terminal.** Pasting into Command Prompt, PowerShell, Windows Terminal or another terminal leaves off the line breaks at the very end of the text, so a saved command waits for you to press Enter. `{key:enter}` still runs it on purpose. Unverified.
 - **Date and time format.** Settings > Typing sets how `{date}`, `{time}` and `{datetime}` are written (your computer's regional format until you change it).
 - **Explorer right-click menu.** Right-click a file in File Explorer: **Save contents to Snipdeck** saves the text inside a text file, or a PNG, as an item (the toast says the file itself is not kept) (up to 2 MB each, 20 files at a time), **Save path to Snipdeck** saves the file's path. Works whether or not Snipdeck is running, with a toast and Undo. The Microsoft Store version shows them in Windows 11's main menu; Setup and portable show them under Show more options. Text that looks like a secret is saved Sensitive (and skipped, with a count, when the library has no key protection or is locked). Files on a network share, in WSL, over-long paths and online-only cloud files are counted as not added, with a toast. On by default; Settings ▸ Opening the Panel turns it off. Unverified on Windows.
 - Symbols › Styles: a style now starts from the plain letters, so Bold on bold text stays bold and the other previews no longer change. New Format rows (bold, italic, bold italic, underline, strike) paste real formatting (HTML and RTF) that keeps the destination's font in Word, OneNote and Outlook. Unverified on Windows.
@@ -241,7 +274,7 @@ Help > Troubleshoot keeps a gap between **Open logs folder** and its caption. Th
 - Pasting files into the Panel or Main window reads them in the background, like dropping them, so a big
   file no longer freezes the window.
 - Items left in Recent past their days are removed at the next maintenance tick, not only at the next copy.
-- Undo of an edit to a formatted item (HTML, RTF) brings the formatting back with the text.
+- Undo of an edit to a formatted item (HTML, RTF) brings small formatting back with the text; if any format of the item is over 64 KiB, none of its formats is restored.
 - The "too big" message for one big file names the same size in the editor wherever it was refused.
 - Quitting Snipdeck clears a sensitive copy that was still waiting for its timer, if the clipboard still holds it.
 - The idle lock closes the fill form of a sensitive template, and says so.

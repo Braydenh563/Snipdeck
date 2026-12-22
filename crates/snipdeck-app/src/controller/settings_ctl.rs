@@ -165,6 +165,8 @@ pub enum ImportProblem {
     HistoryUnavailable,
     /// The clipboard history holds no text.
     HistoryEmpty,
+    /// Another program holds the file, or it may not be read.
+    InUse,
     /// Anything else (the library could not be written, the file is over the safety limits).
     Failed,
 }
@@ -228,6 +230,15 @@ fn problem_of(source: &ImportSource, error: &snipdeck_portable::Error) -> Import
     match error {
         E::File { .. } | E::Io(_) => ImportProblem::Unreadable,
         E::FormatTooNew { .. } => ImportProblem::TooNew,
+        // The Ditto reader passes a database error on only when the file is busy or closed to it.
+        E::Sqlite(e)
+            if matches!(
+                snipdeck_store::Trouble::of_sqlite(e),
+                snipdeck_store::Trouble::InUse | snipdeck_store::Trouble::NotAllowed
+            ) =>
+        {
+            ImportProblem::InUse
+        }
         E::NotAnArchive(_)
         | E::UnsafeEntry { .. }
         | E::MissingEntry(_)
@@ -437,6 +448,14 @@ where
             return Begun::Refused;
         }
         if self.refuse_archive() {
+            return Begun::Refused;
+        }
+        // A rebuild moves the database aside, which a checking worker holds open.
+        if self.archive.is_checking() {
+            self.show_toast(Toast {
+                kind: ToastKind::Neutral,
+                message: ToastMessage::LibraryBeingChecked,
+            });
             return Begun::Refused;
         }
         let failed = |ctl: &mut Self| {
@@ -1016,9 +1035,14 @@ where
     ///
     /// The caller has already asked the user to type DELETE; nothing here asks again.
     pub fn erase_library(&mut self, data_dir: &Path, forget_key: bool) -> bool {
-        // The library's files are being read by a worker: wait for it to end.
+        // The library's files are being read by a worker: wait for it to end. Nothing has been
+        // touched yet, and the toast must not suggest otherwise.
+        if self.archive.is_checking() {
+            self.show_toast(danger(ToastMessage::LibraryBeingChecked));
+            return false;
+        }
         if self.archive_busy() {
-            self.show_toast(danger(ToastMessage::EraseFailed));
+            self.show_toast(danger(ToastMessage::ArchiveBusy));
             return false;
         }
         self.forget_backup_key_offer();

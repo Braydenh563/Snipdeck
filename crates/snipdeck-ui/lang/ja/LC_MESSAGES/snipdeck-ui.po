@@ -253,6 +253,9 @@ msgstr "タグの追加、名前の変更、入れ子、統合、削除ができ
 msgid "Added to {}"
 msgstr "{} に追加しました"
 
+msgid "Added to {} as text only. Some were skipped: folders, and empty, too large or unreadable files."
+msgstr "{} にテキストのみ追加しました。一部はスキップしました：フォルダーと、空、大きすぎる、または読み取れないファイル。"
+
 msgid "Added to {} as text. The file itself is not kept."
 msgstr "{} にテキストとして追加しました。ファイルそのものは保存されません。"
 
@@ -362,14 +365,14 @@ msgstr "別のアプリが {} を使用しています。それらはマウス�
 msgid "Another app uses this shortcut. Choose another in Settings."
 msgstr "別のアプリがこのショートカットを使っています。設定で別のものを選んでください。"
 
-msgid "Another backup or export is still running. Try again when it has finished."
-msgstr "別のバックアップまたはエクスポートがまだ実行中です。完了してからもう一度お試しください。"
-
 msgid "Another board already has this name."
 msgstr "別のボードがすでにこの名前を使っています。"
 
 msgid "Another item already uses this trigger."
 msgstr "このトリガーは別のスニペットですでに使われています。"
+
+msgid "Another job on your library is still running. Try again when it has finished."
+msgstr "イブラリの別の処理がまだ実行中です。完了してからもう一度お試しください。"
 
 msgid "Another list on this board already has this name."
 msgstr "このボードの別のリストがすでにこの名前を使っています。"
@@ -980,8 +983,8 @@ msgstr "エクスプローラーの右クリックメニューを変更できま
 msgid "Couldn’t change the Windows startup entry"
 msgstr "Windows のスタートアップ項目を変更できませんでした"
 
-msgid "Couldn’t clear old items out of the Trash. Restart Snipdeck to try again; if it keeps failing, check that the data folder can be written to."
-msgstr "ごみ箱の古いスニペットを削除できませんでした。Snipdeck を再起動して再試行してください。失敗が続く場合は、データフォルダーに書き込めるか確認してください。"
+msgid "Couldn’t clear old items out of the Trash, so nothing was removed. Restart Snipdeck to try again; if it keeps failing, check that the data folder can be written to."
+msgstr "ごみ箱の古いスニペットを消去できなかったため、何も削除されていません。Snipdeck を再起動してもう一度お試しください。失敗が続く場合は、データフォルダーに書き込めるか確認してください。"
 
 msgid "Couldn’t erase everything. Quit Snipdeck and try again."
 msgstr "すべて削除できませんでした。Snipdeck を終了してから、もう一度お試しください。"
@@ -1099,6 +1102,9 @@ msgstr "このスニペットを開けませんでした"
 
 msgid "Couldn’t pick a colour from the screen"
 msgstr "画面から色を選べませんでした"
+
+msgid "Couldn’t put back what you had copied: another program kept the clipboard busy"
+msgstr "コピーしてあった内容を元に戻せませんでした。別のプログラムがクリップボードを使用し続けていました"
 
 msgid "Couldn’t reach the clipboard. Another app may be using it."
 msgstr "クリップボードにアクセスできませんでした。別のアプリが使用中の可能性があります。"
@@ -2859,6 +2865,12 @@ msgstr "まだ使ったスニペットはありません"
 msgid "Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped."
 msgstr "何も追加されませんでした。フォルダー、および空・大きすぎる・読み取れないファイルや画像はスキップされます。"
 
+msgid "Nothing was pasted: another window came to the front. Go back to the first one and try again."
+msgstr "何も貼り付けていません。別のウィンドウが前面に来ました。元のウィンドウに戻って、もう一度お試しください。"
+
+msgid "Nothing was removed."
+msgstr "何も削除されていません。"
+
 msgid "Nothing with this tag matches “{}”."
 msgstr "このタグの項目に「{}」に一致するものはありません。"
 
@@ -2897,6 +2909,9 @@ msgstr "この色の上"
 
 msgid "On white"
 msgstr "白の上"
+
+msgid "Only part of the template was pasted: another program kept the clipboard busy"
+msgstr "テンプレートの一部だけが貼り付けられました。別のプログラムがクリップボードを使用し続けていました"
 
 msgid "Only text that has been typed counts: while an input method (Japanese, Chinese) is still composing, nothing expands until you commit the text."
 msgstr "入力済みのテキストだけが対象です。入力方式(日本語、中国語)で変換中のあいだは、テキストを確定するまで何も展開されません。"
@@ -4245,6 +4260,9 @@ msgstr "Snipdeckにはアカウントもサーバーもテレメトリもなく�
 msgid "Snipdeck is already running, but it did not answer.\n\nIf it is stuck, end Snipdeck in Task Manager and start it again. If it runs as administrator, close it from its tray icon and start it again."
 msgstr "Snipdeck はすでに実行中ですが、応答しませんでした。\n\n応答がない場合は、タスク マネージャーで Snipdeck を終了してから、もう一度起動してください。管理者として実行している場合は、トレイのアイコンから閉じて、もう一度起動してください。"
 
+msgid "Snipdeck is checking your library. Try again when the check has finished."
+msgstr "Snipdeck がライブラリを確認しています。確認が終わってからもう一度お試しください。"
+
 msgid "Snipdeck is running. Press {} or use the tray icon."
 msgstr "Snipdeck は実行中です。{} を押すか、トレイのアイコンを使ってください。"
 
@@ -4677,6 +4695,9 @@ msgstr "リストには最大 {} 個のプログラムを登録できます。"
 msgid "The list “{}” is deleted for good, with {}. This can’t be undone."
 msgstr "リスト「{}」を完全に削除します（{}を含む）。この操作は元に戻せません。"
 
+msgid "The master password could not be changed. Nothing was changed. If this keeps failing, clear Recent and try again."
+msgstr "マスターパスワードを変更できませんでした。何も変更されていません。失敗が繰り返される場合は、「最近」を消去してからもう一度お試しください。"
+
 msgid "The newest backup is from {}, {} days ago ({} kept)."
 msgstr "最新のバックアップは {}（{} 日前）です（{} 件を保管）。"
 
@@ -5043,6 +5064,9 @@ msgstr "{} の下"
 
 msgid "Undid {}"
 msgstr "元に戻しました：{}"
+
+msgid "Undid {}, but only the plain text came back: the formatting was no longer kept"
+msgstr "元に戻しました：{}。ただし、戻ったのはテキストのみです：書式はもう保持されていませんでした"
 
 msgid "Undo"
 msgstr "元に戻す"
@@ -5973,6 +5997,10 @@ msgstr "{} はここでは参照できません"
 msgid "{} can’t be used as a shortcut. Choose another in Settings."
 msgstr "{} はショートカットに使用できません。設定で別のものを選んでください。"
 
+msgid "{} clip could not be read and was skipped."
+msgid_plural "{} clips could not be read and were skipped."
+msgstr[0] "{} 件のクリップは読み取れなかったためスキップしました。"
+
 msgid "{} closes nothing"
 msgstr "{} は何も閉じません"
 
@@ -5994,6 +6022,10 @@ msgstr "{}日前"
 msgid "{} degrees"
 msgstr "{} 度"
 
+msgid "{} entry looks like a password or key and was not imported."
+msgid_plural "{} entries look like passwords or keys and were not imported."
+msgstr[0] "{} 件の項目はパスワードやキーのように見えるため、取り込みませんでした。"
+
 msgid "{} file in this archive is not known to this version and was left out."
 msgid_plural "{} files in this archive are not known to this version and were left out."
 msgstr[0] "このアーカイブ内の {} 件のファイルは、このバージョンでは対応していないため除外されました。"
@@ -6008,6 +6040,10 @@ msgstr[0] "サブフォルダー内の {} 個のフォルダーは読み込ま�
 
 msgid "{} found"
 msgstr "{} 件見つかりました"
+
+msgid "{} group did not get its own list because of the limit on lists, so its items are in “{}”."
+msgid_plural "{} groups did not get their own list because of the limit on lists, so their items are in “{}”."
+msgstr[0] "リスト数の上限のため {} 個のグループは専用リストがありません。そのスニペットは「{}」にあります。"
 
 msgid "{} h ago"
 msgstr "{}時間前"
@@ -6090,6 +6126,9 @@ msgstr[0] "読み取れない添付ファイルがあるため、このファイ
 msgid "{} match in all boards"
 msgid_plural "{} matches in all boards"
 msgstr[0] "すべてのボードに {} 件一致"
+
+msgid "{} may have been saved in an older format. After importing, check that accented letters look right."
+msgstr "{} は古い形式で保存された可能性があります。インポート後、アクセント付きの文字が正しく表示されるか確認してください。"
 
 msgid "{} min ago"
 msgstr "{}分前"
@@ -6228,6 +6267,9 @@ msgstr "{}/{}"
 msgid "{}: Snipdeck does not know the date format {}, so it was left as written."
 msgstr "{}：Snipdeck は日付の形式 {} を認識しないため、そのままにしました。"
 
+msgid "{}: a sensitive item cannot have a trigger, so it was imported without the trigger {}."
+msgstr "{}: 機密スニペットにはトリガーを設定できないため、トリガー {} なしでインポートしました。"
+
 msgid "{}: contrast"
 msgstr "{}：コントラスト"
 
@@ -6252,8 +6294,14 @@ msgstr "{}: Tab キーで挿入"
 msgid "{}: some rows have more than 256 columns, and the extra columns were ignored."
 msgstr "{}：256 列を超える行があり、超えた列は無視しました。"
 
+msgid "{}: the first row is not a heading Snipdeck knows, so it was imported as an item."
+msgstr "{}：1 行目は Snipdeck が認識できる見出しではないため、スニペットとして取り込みました。"
+
 msgid "{}: the form field {} has no Snipdeck equivalent and was left as written."
 msgstr "{}：フォームフィールド {} に相当する Snipdeck の機能がないため、そのままにしました。"
+
+msgid "{}: the quotation mark opened in row {} is never closed, so everything after it went into one item. Correct that row in the file and import it again."
+msgstr "{}: {} 行目で開いた引用符が閉じられていないため、それ以降はすべて 1 つのスニペットになりました。ファイルのその行を修正して、もう一度インポートしてください。"
 
 msgid "{}: the trigger {} and {} start alike, so the shorter one fires first."
 msgstr "{}：トリガー {} と {} は先頭が同じなので、短い方が先に動作します。"

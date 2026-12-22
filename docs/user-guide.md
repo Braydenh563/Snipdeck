@@ -186,6 +186,12 @@ trigger or title before a word found deep in the content, and among equals the i
 | `kind:link` | one kind: `text`, `template`, `code`, `link`, `image` or `file` |
 | `is:pinned` | pinned items |
 
+In a very long text only the first 256 KiB (about a quarter of a million characters in English) is
+searched. A word further on is not found, and `-word` does not leave out an item that has it only there.
+The text itself is stored and pasted whole. A text saved before this limit came in is still searched
+to its end until you save it again, unless an upgrade from a much older version or a rebuild from a
+backup indexes it again.
+
 Only the first 32 words (256 characters) of a search count. The matched part of each row is highlighted;
 when only a tag matched, the row shows that tag.
 
@@ -455,6 +461,10 @@ Open Settings from the Panel menu or the Main window. Changes apply at once and 
   paste there: **Ctrl+V**, **Ctrl+Shift+V**, **Shift+Insert**, or **Never paste** (Snipdeck copies instead).
   Programs not listed get Ctrl+V. The list starts with the terminals known to need another key (PuTTY, mintty,
   KiTTY, Alacritty, WezTerm); type a file name and press **Add** to add a program, and the cross removes it.
+- **Pasting into a terminal.** In Command Prompt, PowerShell, Windows Terminal and the programs set above to
+  Ctrl+Shift+V or Shift+Insert, the line breaks at the very end of the text are left off, so the last line waits
+  for you to press Enter. Line breaks inside the text stay: a command of several lines can still run line by line.
+  To run a command on purpose, end a template with `{key:enter}`. **Copy** keeps the text as saved.
 - **Backups and your data.** Snipdeck backs up once a day and keeps the newest ones: set **Daily backups to keep** from
   1 to 60 (default 7). The line above the list says when the last backup was made. **Restore** adds back what is
   missing and never removes anything. **Back up now** makes one on demand. **Open data folder** and **Open backups
@@ -622,7 +632,10 @@ own name. A backup does not hold the Trash, so nothing comes back into the Trash
 
 **Windows clipboard history.** On Windows, **Windows clipboard history** is a fifth choice. It brings in the
 text that Windows still holds in its Win+V history for this sign-in (Windows clears it at sign-out), newest
-first, as one new board, after the same preview. Pictures are not imported. If clipboard history is off in
+first, as one new board, after the same preview. Pictures are not imported. Entries that look like a password or
+key are left out and counted. Otherwise the import takes every text Win+V still holds: Windows does not say
+which app an entry came from, so your excluded apps cannot be applied, and a password that does not look like
+one comes in as an ordinary item. Check the board after importing. If clipboard history is off in
 Windows, or holds no text, or Windows refuses access, the preview says so and offers nothing to import; turn
 the history on under Windows Settings ▸ System ▸ Clipboard. For what you copy from now on, turn on the
 [Recent inbox](#recent).
