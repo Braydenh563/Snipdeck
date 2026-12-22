@@ -495,7 +495,7 @@ mod last_answers_tests {
             UseMode::Paste,
             "T".to_owned(),
             Template::parse(src).expect("template"),
-            Locale::for_language("en"),
+            Locale::for_tag("en"),
         )
     }
 
