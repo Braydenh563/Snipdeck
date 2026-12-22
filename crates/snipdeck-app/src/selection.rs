@@ -264,9 +264,8 @@ impl<C: Clipboard + ClipboardText> PendingCapture<C> {
     /// Whether what the clipboard holds now, at number `now`, is what `over` allows to replace.
     fn may_replace(&self, clipboard: &mut C, over: &Over, now: u32) -> Replace {
         let known = match over {
-            Over::Anything => true,
             Over::Part(sequence) if *sequence != now => return Replace::No,
-            Over::Part(_) => true,
+            Over::Anything | Over::Part(_) => true,
             Over::Answer { sequence, .. } => *sequence == now,
             Over::Probe => clipboard.write_confirmed(&self.written),
         };
