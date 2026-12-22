@@ -450,54 +450,62 @@ fn work_out<'a>(
     for at in 0..=shared.0.len() {
         let gap = shared.gap(at, &sources);
         let next = shared.0.get(at);
-        let full = gap.iter().position(|r| !r.is_empty());
-        if let Some(full) = full {
-            used += 1;
-            if used > MAX_BLANKS {
-                return Err(Refusal::TooDifferent);
-            }
-            let before = sources[full].space_before(gap[full].start);
-            let after = next.map_or("", |row| sources[full].space_before(row[full]));
-            let values: Vec<&str> = gap.iter().zip(&sources).map(|(r, s)| s.slice(r)).collect();
-            if let Some(passage) = passage_of(&values) {
-                let name = unique(&passage_name(passage), &blanks);
-                let head = if at == 0 { "" } else { before };
-                // At the very start the space after the passage goes with it.
-                let foot = if at == 0 { after } else { "" };
-                let placeholder = format!(
-                    "{{optional:{}}}{}{{/optional}}",
-                    escape_arg(&name),
-                    escape(&format!("{head}{passage}{foot}")),
-                );
-                text.push_str(&placeholder);
-                blanks.push(Blank {
-                    name,
-                    text: false,
-                    placeholder,
-                    values,
-                });
-                if at != 0 {
-                    text.push_str(after);
+        if gap.iter().any(|r| !r.is_empty()) {
+            let pieces = split_lines(gap, &sources, &blanks, at == 0);
+            let last = pieces.len() - 1;
+            for (i, gap) in pieces.into_iter().enumerate() {
+                used += 1;
+                if used > MAX_BLANKS {
+                    return Err(Refusal::TooDifferent);
                 }
-            } else {
-                text.push_str(before);
-                let known = blanks.iter().find_map(|b| again(b, &values));
-                if let Some(known) = known {
-                    text.push_str(&known);
-                } else {
-                    let day = day_of(&gap, &sources);
-                    let name = name_of(&shared, at, &sources, &values, day.is_some(), words);
-                    let name = unique(&name, &blanks);
-                    let (placeholder, plain) = placeholder(&name, &values, day);
+                let full = gap.iter().position(|r| !r.is_empty()).unwrap_or(0);
+                let before = sources[full].space_before(gap[full].start);
+                // The next piece writes the space between them.
+                let after = match next {
+                    Some(row) if i == last => sources[full].space_before(row[full]),
+                    _ => "",
+                };
+                let values: Vec<&str> = gap.iter().zip(&sources).map(|(r, s)| s.slice(r)).collect();
+                if let Some(passage) = passage_of(&values) {
+                    let name = unique(&passage_name(passage), &blanks);
+                    let head = if at == 0 { "" } else { before };
+                    // At the very start the space after the passage goes with it.
+                    let foot = if at == 0 { after } else { "" };
+                    let placeholder = format!(
+                        "{{optional:{}}}{}{{/optional}}",
+                        escape_arg(&name),
+                        escape(&format!("{head}{passage}{foot}")),
+                    );
                     text.push_str(&placeholder);
                     blanks.push(Blank {
                         name,
-                        text: plain,
+                        text: false,
                         placeholder,
                         values,
                     });
+                    if at != 0 {
+                        text.push_str(after);
+                    }
+                } else {
+                    text.push_str(before);
+                    let known = blanks.iter().find_map(|b| again(b, &values));
+                    if let Some(known) = known {
+                        text.push_str(&known);
+                    } else {
+                        let day = day_of(&gap, &sources);
+                        let name = name_of(&shared, at, &sources, &values, day.is_some(), words);
+                        let name = unique(&name, &blanks);
+                        let (placeholder, plain) = placeholder(&name, &values, day);
+                        text.push_str(&placeholder);
+                        blanks.push(Blank {
+                            name,
+                            text: plain,
+                            placeholder,
+                            values,
+                        });
+                    }
+                    text.push_str(after);
                 }
-                text.push_str(after);
             }
         } else if let Some(row) = next {
             text.push_str(first.space_before(row[0]));
@@ -513,6 +521,59 @@ fn work_out<'a>(
         return Err(Refusal::TooDifferent);
     }
     Ok((text, blanks))
+}
+
+/// `gap`, or its two halves when some texts only add whole lines after (or before) a value that is
+/// asked for already: "4417" beside "5133", a line break and "Please sign for it" is the order
+/// number again and a passage. Without that value nothing says which line is which.
+fn split_lines(
+    gap: Vec<Range<usize>>,
+    sources: &[Source<'_>],
+    blanks: &[Blank<'_>],
+    at_start: bool,
+) -> Vec<Vec<Range<usize>>> {
+    if gap.iter().any(Range::is_empty) {
+        return vec![gap];
+    }
+    // The tokens of a text's part that start a line, its first one aside.
+    let lines = |range: &Range<usize>, s: &Source<'_>| -> Vec<usize> {
+        (range.start + 1..range.end)
+            .filter(|&i| s.space_before(i).contains('\n'))
+            .collect()
+    };
+    let starts: Vec<Vec<usize>> = gap.iter().zip(sources).map(|(r, s)| lines(r, s)).collect();
+    if starts.iter().all(Vec::is_empty) || starts.iter().all(|l| !l.is_empty()) {
+        return vec![gap];
+    }
+    let halves = |cuts: Vec<usize>| -> (Vec<Range<usize>>, Vec<Range<usize>>) {
+        gap.iter()
+            .zip(cuts)
+            .map(|(r, cut)| (r.start..cut, cut..r.end))
+            .unzip()
+    };
+    let texts = |half: &[Range<usize>]| -> Vec<&str> {
+        half.iter().zip(sources).map(|(r, s)| s.slice(r)).collect()
+    };
+    let fits = |value: &[Range<usize>], passage: &[Range<usize>]| {
+        let value = texts(value);
+        passage_of(&texts(passage)).is_some() && blanks.iter().any(|b| again(b, &value).is_some())
+    };
+    let cuts = |pick: fn(&Vec<usize>) -> Option<usize>, or: fn(&Range<usize>) -> usize| {
+        starts
+            .iter()
+            .zip(&gap)
+            .map(|(l, r)| pick(l).unwrap_or_else(|| or(r)))
+            .collect()
+    };
+    let (value, passage) = halves(cuts(|l| l.first().copied(), |r| r.end));
+    if fits(&value, &passage) {
+        return vec![value, passage];
+    }
+    let (passage, value) = halves(cuts(|l| l.last().copied(), |r| r.start));
+    if !at_start && fits(&value, &passage) {
+        return vec![passage, value];
+    }
+    vec![gap]
 }
 
 /// The one passage of `values` that some texts have and the others lack.

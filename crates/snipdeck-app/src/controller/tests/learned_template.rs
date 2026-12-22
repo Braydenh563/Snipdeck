@@ -34,17 +34,17 @@ fn with_in(at: usize, items: &[(ItemKind, &str, bool)]) -> (World, Vec<usize>) {
         }
         w.ctl.open_new_item(Origin::Main);
         let fields = w.ctl.item_editor_view().expect("editor").fields;
-        w.ctl.item_editor_save(&EditorInput {
+        let input = EditorInput {
             kind: *kind,
             title: format!("Mail {i}"),
             content: (*text).to_owned(),
             sensitive: *sensitive,
             ..fields
-        });
+        };
+        w.ctl.item_editor_save(&input);
         if w.ctl.item_editor_open() {
             // The text is in the library already: "Save anyway" keeps both.
-            let fields = w.ctl.item_editor_view().expect("editor").fields;
-            w.ctl.item_editor_save_anyway(&fields);
+            w.ctl.item_editor_save_anyway(&input);
         }
         assert!(!w.ctl.item_editor_open(), "saved");
         rows.push(end);

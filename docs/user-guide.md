@@ -110,6 +110,9 @@ how to fix it when you save. Names are compared without regard to case: `{field:
 
 In the Fill in template window, each `{uuid}` shows as "(new ID)" in the preview: the real ID is made when you insert.
 
+You do not have to write a template by hand: **Make a template from these…** (see [Organise](#organise)) works one out
+from a few texts you already have.
+
 When you use a template with `{field}`, `{choice}`, `{multiline}`, `{number}`, `{pickdate}` or `{optional}`, a **Fill in template** window
 opens. Fill the fields, check the preview and press `Ctrl+Enter` to insert. `Esc` cancels. In a multi-line box `Enter`
 adds a line; `Ctrl+Enter` still inserts. A date that is not a real day (such as 2026-02-30) is marked on its box and
@@ -266,6 +269,12 @@ the right of the sidebar header (or `Ctrl+B`) folds the sidebar to a narrow rail
   A template is filled in first. The result is always plain text, with the cursor at the end.
 - **Duplicate.** Choose **Duplicate** from the item menu in the Main window to make a copy of the item right
   after it.
+- **Make a template from these…** Select two or more text items that are versions of one text, such as the last
+  few replies you sent about an order, right-click and choose **Make a template from these…**. Snipdeck keeps
+  the words they share and turns what differs into blanks: a name, an order number, a date to pick, a choice, or a
+  tick box for a line only some of them have. The template opens in the editor. Check it, rename a blank if you
+  like, and save. The items you selected stay as they are. Items that are too different, or that hold no plain
+  text (pictures, files, templates), are refused with the reason.
 - **Export a list as text.** Right-click a list in the sidebar and choose **Export as text**. Snipdeck writes
   a `.txt` file in your Documents folder, such as `Code-20261019.txt`, and a message gives its name. The file
   starts with the list name. Each item follows, with its title when it has one, and a line of dashes between
@@ -289,7 +298,7 @@ the right of the sidebar header (or `Ctrl+B`) folds the sidebar to a narrow rail
 - **Open the item menu** with a right-click, the `Menu` key or `Shift+F10`. Or point at a row or card, or
   focus it, and press the **More** (⋯) button that appears. It opens the same menu, for a mouse or touch
   screen. In the Main window the menu offers Use or Paste, Copy, Paste as…, Edit, Duplicate, Pin or Unpin, Move to list,
-  Tags and Move to Trash. In the Panel it offers Use, Copy, Paste as…, Edit, Pin or Unpin, Add to paste stack and Move
+  Tags and Move to Trash, and Make a template from these… with several items selected. In the Panel it offers Use, Copy, Paste as…, Edit, Pin or Unpin, Add to paste stack and Move
   to Trash.
 - **Edit or delete a list in the Panel.** Right-click its tab, or press `Menu`, `Shift+F10` or `F2` on it.
   Double-click a tab to edit it.

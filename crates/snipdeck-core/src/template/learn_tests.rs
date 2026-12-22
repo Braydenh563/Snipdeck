@@ -60,6 +60,36 @@ fn two_replies_become_one_template_with_a_blank_where_they_differ() {
 }
 
 #[test]
+fn a_line_only_some_texts_have_is_a_tick_box_beside_a_blank_too() {
+    // The line comes straight after a value, with nothing shared between them: the
+    // number before it is known already.
+    let after = [
+        "Hi Ana, order 4417 is on its way.\nFollow it: https://example.com/4417\n\nBest, Sam",
+        "Hi Ben, order 5133 is on its way.\nFollow it: https://example.com/5133\nPlease sign at the door.\n\nBest, Sam",
+        "Hi Eve, order 6021 is on its way.\nFollow it: https://example.com/6021\n\nBest, Sam",
+    ];
+    assert_eq!(
+        made(&after),
+        "Hi {field:Name}, order {field:Order} is on its way.\nFollow it: https://example.com/{field:Order}{optional:Please sign at the}\nPlease sign at the door.{/optional}\n\nBest, Sam"
+    );
+    for (k, text) in after.iter().enumerate() {
+        assert_eq!(filled(&after, k), *text);
+    }
+    // And straight before one.
+    let before = [
+        "Parcel 4417 is here.\n4417 is its number, keep it safe.",
+        "Parcel 5133 is here.\nBring your passport!\n5133 is its number, keep it safe.",
+    ];
+    assert_eq!(
+        made(&before),
+        "Parcel {field:Parcel} is here.{optional:Bring your passport}\nBring your passport!{/optional}\n{field:Parcel} is its number, keep it safe."
+    );
+    for (k, text) in before.iter().enumerate() {
+        assert_eq!(filled(&before, k), *text);
+    }
+}
+
+#[test]
 fn a_value_that_comes_back_is_asked_for_once() {
     assert_eq!(
         made(&[
