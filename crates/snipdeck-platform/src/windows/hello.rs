@@ -21,10 +21,7 @@ use windows::core::HSTRING;
 
 use zeroize::Zeroizing;
 
-use crate::hello::{HelloAuthenticator, HelloAvailability, HelloError};
-
-/// The credential name Windows stores the key pair under.
-const CREDENTIAL_NAME: &str = "Snipdeck";
+use crate::hello::{HelloAuthenticator, HelloAvailability, HelloError, HelloKey, HelloKeyId};
 
 /// The real Hello.
 #[derive(Debug, Default, Clone, Copy)]
@@ -59,9 +56,8 @@ fn status_error(status: KeyCredentialStatus) -> HelloError {
     }
 }
 
-fn open_credential() -> Result<KeyCredential, HelloError> {
-    let name = HSTRING::from(CREDENTIAL_NAME);
-    let result = KeyCredentialManager::OpenAsync(&name)
+fn open_credential(name: &str) -> Result<KeyCredential, HelloError> {
+    let result = KeyCredentialManager::OpenAsync(&HSTRING::from(name))
         .and_then(|op| op.join())
         .map_err(|_| HelloError::Failed)?;
     match result.Status().map_err(|_| HelloError::Failed)? {
@@ -86,9 +82,10 @@ impl HelloAuthenticator for WindowsHello {
         }
     }
 
-    fn ensure_credential(&self) -> Result<(), HelloError> {
-        on_worker(|| {
-            let name = HSTRING::from(CREDENTIAL_NAME);
+    fn ensure_credential(&self, id: &HelloKeyId) -> Result<(), HelloError> {
+        let name = id.windows_name();
+        on_worker(move || {
+            let name = HSTRING::from(name);
             let result = KeyCredentialManager::RequestCreateAsync(
                 &name,
                 KeyCredentialCreationOption::FailIfExists,
@@ -104,21 +101,28 @@ impl HelloAuthenticator for WindowsHello {
         })
     }
 
-    /// UNVERIFIED on Windows: `KeyCredentialManager::DeleteAsync` on the "Snipdeck" credential.
-    fn delete_credential(&self) -> Result<(), HelloError> {
-        on_worker(|| {
-            let name = HSTRING::from(CREDENTIAL_NAME);
-            // A credential that does not exist is already what we want; any error is `Failed`.
+    /// UNVERIFIED on Windows: `KeyCredentialManager::DeleteAsync` on the library's own key.
+    fn delete_credential(&self, id: &HelloKeyId) -> Result<(), HelloError> {
+        let name = id.windows_name();
+        on_worker(move || {
+            let name = HSTRING::from(name);
+            // Windows does not document the answer for a credential that does not exist. If it is an
+            // error, the caller keeps the id and uses it again at the next set-up.
             KeyCredentialManager::DeleteAsync(&name)
                 .and_then(|op| op.join())
                 .map_err(|_| HelloError::Failed)
         })
     }
 
-    fn sign_challenge(&self, challenge: &[u8]) -> Result<Zeroizing<Vec<u8>>, HelloError> {
+    fn sign_challenge(
+        &self,
+        key: &HelloKey,
+        challenge: &[u8],
+    ) -> Result<Zeroizing<Vec<u8>>, HelloError> {
         let challenge = challenge.to_vec();
+        let name = key.windows_name();
         on_worker(move || {
-            let credential = open_credential()?;
+            let credential = open_credential(&name)?;
             let buffer = CryptographicBuffer::CreateFromByteArray(&challenge)
                 .map_err(|_| HelloError::Failed)?;
             let result = credential
