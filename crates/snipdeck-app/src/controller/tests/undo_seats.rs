@@ -193,7 +193,8 @@ fn undo_of_a_group_move_takes_a_restored_member_back_in() {
 #[test]
 fn undo_past_a_sensitive_edit_moves_the_whole_group() {
     let (mut w, list) = open();
-    use_paste::make_sensitive(&mut w, w.ids[1]);
+    let two = w.ids[1];
+    use_paste::make_sensitive(&mut w, two);
     w.ctl.library_changed();
     w.ctl.main_open(Section::List(list));
     group(&mut w, &[0, 1, 2]);
@@ -202,7 +203,7 @@ fn undo_past_a_sensitive_edit_moves_the_whole_group() {
         titles(&w, list),
         ["Greeting", "Five", "One", "Two", "Three"]
     );
-    undo_lock::edit_text(&mut w, w.ids[1], "another secret");
+    undo_lock::edit_text(&mut w, two, "another secret");
     w.ctl.undo();
     let said = w.ctl.toast.as_ref().map(|t| &t.toast.message);
     assert_eq!(said, Some(&ToastMessage::UndoStopped));
