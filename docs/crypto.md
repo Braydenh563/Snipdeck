@@ -77,7 +77,9 @@ held any more, and the key record lived only in `snipdeck.db`. Decision (2026-12
     preview, the restore message and the rebuild message say so, with the count.
 
   *A library that cannot store the key* (a damaged database) does not stop a rebuild: the
-  rebuilt library takes the key from memory, as its key ring if the old one had none. A restore
+  rebuilt library takes the key from memory, as its key ring if the old one had none; with a ring
+  of its own it re-seals the items and does not keep the backup's key, so that backup asks again
+  after a lock or a restart. A restore
   into a library with no key ring stops with an error instead, because it would have to store the
   sensitive items unsealed.
 
@@ -88,7 +90,7 @@ held any more, and the key record lived only in `snipdeck.db`. Decision (2026-12
   library stays in its folder either way.
 
   *A lock while one runs* always holds. Before the write (also while a rebuild cuts its copy again)
-  a rebuild or restore stops, having changed nothing. During the write the worker finishes with the
+  a rebuild or restore stops and no item has changed (a backup's key may already be kept). During the write the worker finishes with the
   key it was given, sealing what it writes, or undoes all of it; the library is locked afterwards
   either way, also when a failed rebuild puts the old library back. The worker's own copy of the
   key goes when it ends.

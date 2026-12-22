@@ -445,7 +445,8 @@ where
         }
         let key = self.prepare_backup_key(backup_file, true);
         // Into the library as it is, so that a salvage of it can seal its sensitive items. A
-        // damaged one may refuse: the rebuilt library then gets the key from here.
+        // damaged one may refuse: a rebuilt library with no ring of its own takes the key from
+        // here, and one with its own reads the backup with it this once.
         if let Err(e) = self.keep_backup_key(&key) {
             crate::trace!("backup key not taken over: {e}");
         }
