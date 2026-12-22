@@ -1,5 +1,5 @@
 # audit-b flows
 
-- done: pass A by reading: last answers, fill form and use flow, lock/rebuild/settings changes, Ask each time, template from examples, blank from a selection, group store import. Pass B: main_ctl boards and lists, group drag and drop.
-- next: proving test for multi-row drop on a group header; report.
-- blocked: nothing.
+- done: pass A and part of pass B by reading; report docs/reviews/audit-round-7/b-flows.md with one finding (F1, medium) and a test patch.
+- next: apply patches/b-flows-F1.patch on a machine that can build snipdeck-ui and confirm both tests fail; read the files listed as "not read" in the report.
+- blocked: test builds here (rustc for snipdeck-ui killed for memory).

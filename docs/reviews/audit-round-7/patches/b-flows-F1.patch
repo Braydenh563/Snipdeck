@@ -1,8 +1,6 @@
-diff --git a/crates/snipdeck-app/src/controller/tests/main_groups.rs b/crates/snipdeck-app/src/controller/tests/main_groups.rs
-index 0127a920..2479bd30 100644
 --- a/crates/snipdeck-app/src/controller/tests/main_groups.rs
 +++ b/crates/snipdeck-app/src/controller/tests/main_groups.rs
-@@ -594,3 +594,37 @@ fn duplicating_titles_the_copy_and_puts_the_cursor_on_it() {
+@@ -594,3 +594,32 @@
      assert_eq!(screen.rows[2].title, "Two (kopie)");
      assert_eq!(screen.cursor, 2, "the cursor follows the copy");
  }
@@ -16,27 +14,22 @@ index 0127a920..2479bd30 100644
 +    w.ctl.main_select(4, SelectMode::Toggle);
 +    w.ctl.main_drop_row(3, 0);
 +    let rows = shape(&mut w);
-+    println!("drop: {rows:?}");
 +    assert_eq!(rows.iter().filter(|r| r.2).count(), 4, "{rows:?}");
 +}
 +
 +#[test]
-+fn zz_bflows_alt_up_with_two_marked_rows_under_a_group() {
++fn zz_bflows_alt_up_with_two_marked_rows_does_not_put_one_into_a_folded_group() {
 +    let mut w = open_replies();
 +    group_first_two(&mut w);
-+    w.ctl.main_select(3, SelectMode::Replace);
-+    w.ctl.main_select(4, SelectMode::Toggle);
-+    w.ctl.main_reorder_items(-1);
-+    println!("alt-up below group: {:?}", shape(&mut w));
-+}
-+
-+#[test]
-+fn zz_bflows_alt_up_with_the_first_two_members_marked() {
-+    let mut w = open_replies();
-+    group_first_two(&mut w);
++    w.ctl.main_group_collapse(0, Some(true));
++    // [Group, folded] Three Greeting
 +    w.ctl.main_select(1, SelectMode::Replace);
 +    w.ctl.main_select(2, SelectMode::Toggle);
 +    w.ctl.main_reorder_items(-1);
 +    let rows = shape(&mut w);
-+    println!("alt-up on members: {rows:?}");
++    assert_eq!(
++        rows.len(),
++        3,
++        "one of the two went into the folded group: {rows:?}"
++    );
 +}
