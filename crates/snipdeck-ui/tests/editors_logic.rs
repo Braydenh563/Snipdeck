@@ -12,7 +12,10 @@
 use std::{cell::RefCell, rc::Rc};
 
 use i_slint_backend_testing::{AccessibleRole, ElementHandle, ElementQuery, ElementRoot};
-use slint::{ComponentHandle, Global, Model, ModelRc, VecModel, platform::{Key, WindowEvent}};
+use slint::{
+    ComponentHandle, Global, Model, ModelRc, VecModel,
+    platform::{Key, WindowEvent},
+};
 use snipdeck_ui::{
     BackupRow, BoardEditor, BoardManager, Dropdown, FormControlsGallery, HelpRow, HelpWindow,
     ItemEditor, ListEditor, ListManager, OnboardingWindow, SegmentedFitGallery, SettingsFilter,
