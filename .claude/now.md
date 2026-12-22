@@ -3,6 +3,10 @@ Project state: docs/HANDOVER.md. This file holds only the Inbox and Decisions.
 
 ## Decisions
 
+- 2026-12-22 hub, landing in two groups: #273 (ten PRs), then claude/hub3-train-2 (#254 with #267, picture formats, #270, #263, the Windows guide, follow-ups, P9a, P9b, round 7 fixes), each with one full gate.
+- 2026-12-22 hub, #270: moving and nesting groups keeps the base's Undo for 1.0. The rework failed its fourth review (Undo could say "Undid" and move nothing); it is kept on claude/group-undo-rework-after-1.0.
+- 2026-12-22 hub, floating lists (detach a list tab) are in SPEC but were never built: not in 1.0, the docs say so; the owner has been told.
+- 2026-12-22 hub, #275 changes CLAUDE.md, so only the owner's own yes merges it.
 - 2026-12-22 hub: reviewed PRs land together as one tested branch (#273), because CI is slow and every PR touches the changelog, the catalogue and the toast list. Each PR still has its own review and green CI; the joined branch gets one full gate and a review of what was settled by hand.
 - 2026-12-22 hub, restore: a backup's group joins a live group by name only when exactly one of each has that name and parent; else a new group is made. Reason: ids are new after a restore, and a second group of a name is better than items in the wrong one. Known: after a rename by hand the name can still mislead.
 - 2026-12-22 hub, undo (#270): a sensitive edit drops the older steps of its row, and the store refuses in the transaction any step that would split a group, cross lists or nest a group in itself. If the last review still finds a high, moved groups go back to the base's behaviour for 1.0.
@@ -199,6 +203,9 @@ Project state: docs/HANDOVER.md. This file holds only the Inbox and Decisions.
 
 ## Inbox
 - 2026-12-22 owner (verbatim): "put everything into the release branch. finish everything left" -> placed: #253, #254 (picker per app, on by default), #258, #265, #267, #268, the picture formats and the blank from a selection go into claude/compassionate-pascal-pod8ux once each has its review, green CI and a full gate; then #264, #263 and packages P9 and P10. PR #5 to main, the tag and the release stay with the owner; OCR stays after 1.0.
+- 2026-12-22 owner (verbatim): "keep going until everything is merged" -> the two landings above.
+- 2026-12-22 owner (verbatim): "do another full suite of app audits and blind user tests with both sonnet and opus 5.6 then fix and finish everything" -> round 7, briefs in docs/plans/round-7/, four sessions; findings are fixed before the release branch is called done.
+- 2026-12-22 owner (verbatim): "Im going to gym. keep going and impress me" -> finish the landings and round 7; at the end a short picture tour of what is new in 1.0, made from the real screenshots.
 - 2026-12-22 owner (verbatim): "also go a full audit suite with opus and one with sonnet as well the new 5.6 models. I wanna see what they find" -> placed: the same four areas, brief and snapshot (e370ee2) as Fable round 6, one Opus 5.6 and one Sonnet 5.6 suite, each blind to the others; one comparison report.
 - 2026-12-22 owner (verbatim): "Im going to play golf" -> away: keep working, decide by the repo's rules, no questions.
 - 2026-12-22 owner (verbatim): "also maybe run another round of deep fable audits" -> placed: four read-only audits (data and keys, Windows layer, app flows, interface and imports) on e370ee2; findings become rows in the finish plan.
