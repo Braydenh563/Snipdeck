@@ -85,6 +85,11 @@ export component TextField inherits VerticalLayout {
     // A popup this field controls (search suggestions) is showing: announced as expanded.
     in property <bool> expanded: false;
 
+    // Slint drops the selection when the focus moves to another control. A field with buttons that act on its selection
+    // (find and replace) keeps it, still drawn.
+    in property <bool> keep-selection: false;
+    property <int> focused-anchor;
+
     out property <bool> has-focus: input.has-focus;
     // The caret as a UTF-8 byte offset (it stays put while the field is not focused).
     out property <int> caret: input.cursor-position-byte-offset;
@@ -145,6 +150,16 @@ export component TextField inherits VerticalLayout {
     public function set-selection(from: int, to: int) { input.set-selection-offsets(from, to); }
 
     changed has-focus => {
+        if (input.has-focus) {
+            root.focused-anchor = input.anchor-position-byte-offset;
+        } else if (root.keep-selection && root.focused-anchor != input.anchor-position-byte-offset) {
+            // Selecting scrolls to the caret: the text stays where the user scrolled it.
+            let x = flick.content-x;
+            let y = flick.content-y;
+            input.set-selection-offsets(root.focused-anchor, input.cursor-position-byte-offset);
+            flick.content-x = x;
+            flick.content-y = y;
+        }
         if (root.release-on-blur && !input.has-focus) {
             input.clear-focus();
         }
@@ -159,6 +174,20 @@ export component TextField inherits VerticalLayout {
         if (root.focus-request > 0) {
             input.focus();
             input.select-all();
+        }
+    }
+
+    // The anchor as it was while the field had the focus (the caret stays by itself).
+    property <int> live-anchor: input.anchor-position-byte-offset;
+    changed live-anchor => {
+        if (input.has-focus) { root.focused-anchor = input.anchor-position-byte-offset; }
+    }
+
+    // Another text in the unfocused field (the next part of a long one): the selection belonged to the old text.
+    property <string> live-text: input.text;
+    changed live-text => {
+        if (root.keep-selection && !input.has-focus) {
+            input.set-selection-offsets(input.cursor-position-byte-offset, input.cursor-position-byte-offset);
         }
     }
 

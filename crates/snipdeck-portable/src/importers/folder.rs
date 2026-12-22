@@ -13,7 +13,7 @@ use crate::limits::TEXT_LIMIT;
 use crate::plan::{Plan, PlanBoard, PlanItem, PlanList};
 use crate::report::{ImportReport, Warning};
 
-use super::{MEMORY_BUDGET, clean_label, decode_text, note_lossy, title_from};
+use super::{MEMORY_BUDGET, clean_label, decode_text, note_decoding, title_from};
 
 /// Imports every `.txt` and `.md` file (any letter case) directly in `folder` as one item each,
 /// into a new board named after the folder.
@@ -342,7 +342,7 @@ fn read_file(
         report.warn(Warning::Empty { name });
         return None;
     }
-    note_lossy(how, &name, report);
+    note_decoding(how, &name, report);
 
     let stem = path
         .file_stem()

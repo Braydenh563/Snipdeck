@@ -59,6 +59,8 @@ impl Cause {
         match error {
             Store::EncryptionLocked | Store::Crypto(CryptoError::PasswordRequired) => Self::Locked,
             Store::SchemaTooNew { .. } => Self::TooNew,
+            // An import or a restore of ours is being written, not another program.
+            Store::Paused => Self::Busy,
             other => Self::of_trouble(other.trouble()),
         }
     }

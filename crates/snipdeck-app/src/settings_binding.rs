@@ -474,6 +474,9 @@ fn history_entries(entries: Vec<ClipboardHistoryEntry>) -> Vec<HistoryEntry> {
     entries
         .into_iter()
         .map(|e| HistoryEntry {
+            // Windows keeps marked passwords out of the history; an unmarked one must not
+            // become an ordinary item.
+            looks_secret: crate::paste_create::looks_secret(&e.text).is_some(),
             text: e.text,
             timestamp: e.timestamp,
         })
