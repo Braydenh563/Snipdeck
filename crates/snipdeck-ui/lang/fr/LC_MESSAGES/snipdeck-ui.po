@@ -6537,6 +6537,9 @@ msgstr "{}, {}"
 msgid "{}, {} of {}"
 msgstr "{}, {} sur {}"
 
+msgid "{}, {} selected"
+msgstr "{}, {} sélectionné(s)"
+
 msgid "{}. Press Delete to clear it."
 msgstr "{}. Appuyez sur Suppr pour l’effacer."
 
