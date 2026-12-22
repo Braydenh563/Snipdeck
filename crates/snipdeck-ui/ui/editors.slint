@@ -970,7 +970,7 @@ export component ItemEditor inherits Window {
         root.ask-open = false;
         root.asked-from-kind = -1;
     }
-    // A placeholder chip changed the text: Undo now brings back the text before the chip, not an earlier question's.
+    // A placeholder (from a chip or the suggestions) or Tab changed the text: Undo now brings back the text before it, not an earlier question's.
     public function chip-ran() {
         root.has-backup = true;
         root.asked-from-kind = -1;
@@ -993,6 +993,11 @@ export component ItemEditor inherits Window {
     public function open-find() {
         root.find-open = true;
         root.find-focus-request += 1;
+    }
+    // The bar may hold the keyboard, and goes: the text takes it.
+    function close-find() {
+        root.find-open = false;
+        content-field.focus();
     }
     property <int> found: root.find-text == "" ? 0 : root.match-count(root.content, root.find-text, root.find-flags, root.part-index, root.parts-rev);
     property <bool> find-invalid: root.find-text != "" && root.invalid-pattern(root.find-text, root.find-flags);
@@ -1020,7 +1025,6 @@ export component ItemEditor inherits Window {
         root.autocomplete-chosen(root.content, content-field.caret, root.ac-rows[i]);
         root.ac-rows = [];
         root.content-changed = true;
-        root.has-backup = false;
         root.touch();
         root.content-edited();
     }
@@ -1283,6 +1287,8 @@ export component ItemEditor inherits Window {
                     root.tags-open = false;
                 } else if (root.ask-open) {
                     root.close-ask();
+                } else if (root.find-open && root.text-kind && root.kind-index != 2 && !root.preview-on) {
+                    root.close-find();
                 } else {
                     root.request-cancel();
                 }
@@ -1417,7 +1423,7 @@ export component ItemEditor inherits Window {
                             replace-all() => {
                                 root.tool-ran(root.replace-all-requested(root.find-text, root.replace-text, root.find-flags));
                             }
-                            close() => { root.find-open = false; }
+                            close() => { root.close-find(); }
                             field-focused(y, h) => { root.reveal-field(y, h); }
                         }
 
@@ -1489,7 +1495,7 @@ export component ItemEditor inherits Window {
                                         root.open-find();
                                         return true;
                                     }
-                                    // Right after a tool, a chip or "Ask each time", Ctrl+Z takes it back: the field's own undo
+                                    // Right after a tool, a chip, Tab or "Ask each time", Ctrl+Z takes it back: the field's own undo
                                     // does not know about text the host changed. After any typing it is the field's again.
                                     if (event.modifiers.control && !event.modifiers.shift && !event.modifiers.alt && !event.modifiers.meta && event.text == "z" && root.has-backup) {
                                         root.undo-tool();
@@ -1538,7 +1544,6 @@ export component ItemEditor inherits Window {
                                         root.tab-hinted = true;
                                         root.indent-requested(root.content, content-field.anchor, content-field.caret, event.modifiers.shift || event.text == Key.Backtab);
                                         root.content-changed = true;
-                                        root.has-backup = false;
                                         root.touch();
                                         root.content-edited();
                                         return true;
@@ -1590,7 +1595,7 @@ export component ItemEditor inherits Window {
                                 }
                             }
                             if root.learned && root.kind-index == 3: Text {
-                                text: @tr("Made from the items you selected, which stay as they are. Each part in curly brackets is a place where they differ.");
+                                text: @tr("Made from the items you selected, which stay as they are. Where they differ, the template has a part in curly brackets.");
                                 color: Theme.text-secondary;
                                 font-family: Fonts.sans;
                                 font-size: Type.sm;

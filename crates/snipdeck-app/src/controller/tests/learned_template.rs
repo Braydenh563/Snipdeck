@@ -273,3 +273,20 @@ fn a_sensitive_template_gets_no_title_for_a_title_is_not_encrypted() {
     assert!(editor.fields.sensitive);
     assert_eq!(editor.fields.title, "");
 }
+
+/// Main closes (to the tray) while the editor of a learned template is open.
+#[test]
+fn a_learned_template_survives_the_window_it_was_made_from_closing() {
+    let (mut w, rows) = with(&[(ItemKind::Text, ANA, false), (ItemKind::Text, BEN, false)]);
+    let dir = tempfile::tempdir().expect("a folder");
+    w.ctl
+        .set_drafts(crate::drafts::Drafts::in_data_dir(dir.path()));
+    make(&mut w, &rows);
+    let mut typed = w.ctl.item_editor_view().expect("editor").fields;
+    typed.content = typed.content.replace("{field:Name}", "{field:Customer}");
+    w.ctl.item_editor_park(&typed);
+    assert!(!w.ctl.item_editor_open());
+    w.ctl.open_new_item(Origin::Main);
+    let back = w.ctl.item_editor_view().expect("editor").fields.content;
+    assert_eq!(back, typed.content, "the template is kept as a draft");
+}

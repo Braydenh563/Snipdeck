@@ -2333,8 +2333,8 @@ msgstr "Long : {}"
 msgid "Lowest: {}"
 msgstr "Minimum : {}"
 
-msgid "Made from the items you selected, which stay as they are. Each part in curly brackets is a place where they differ."
-msgstr "Créé à partir des extraits sélectionnés, qui restent inchangés. Chaque partie entre accolades est un endroit où ils diffèrent."
+msgid "Made from the items you selected, which stay as they are. Where they differ, the template has a part in curly brackets."
+msgstr "Créé à partir des extraits sélectionnés, qui restent inchangés. Là où ils diffèrent, le modèle a une partie entre accolades."
 
 msgid "Main list"
 msgstr "Liste principale"
@@ -3928,6 +3928,12 @@ msgstr "Enregistrer le contenu dans Snipdeck"
 msgid "Save from clipboard"
 msgstr "Enregistrer depuis le presse-papiers"
 
+msgid "Save or close it before you edit “{}”."
+msgstr "Enregistrez-le ou fermez-le avant de modifier « {} »."
+
+msgid "Save or close it before you open another item."
+msgstr "Enregistrez-le ou fermez-le avant d’ouvrir un autre extrait."
+
 msgid "Save path to Snipdeck"
 msgstr "Enregistrer le chemin dans Snipdeck"
 
@@ -5033,6 +5039,9 @@ msgstr "Voici votre tableau par défaut : il ne peut pas être supprimé. Créez
 
 msgid "This is your only board. Add another before deleting it."
 msgstr "C’est votre seul tableau. Ajoutez-en un autre avant de le supprimer."
+
+msgid "This item is still open."
+msgstr "Cet extrait est encore ouvert."
 
 msgid "This item was deleted, so nothing was saved."
 msgstr "Cet extrait a été supprimé, rien n’a donc été enregistré."
@@ -6704,6 +6713,9 @@ msgstr "“w” pour les semaines"
 
 msgid "“y” for years"
 msgstr "“y” pour les années"
+
+msgid "“{}” is still open."
+msgstr "« {} » est encore ouvert."
 
 msgid "“{}”, in the Trash"
 msgstr "« {} », dans la corbeille"

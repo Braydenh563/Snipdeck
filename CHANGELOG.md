@@ -48,6 +48,16 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 - A program that does not respond no longer holds up Snipdeck's clipboard, a big picture no longer keeps the clipboard from other programs while it is converted, and a bitmap with an empty transparency channel is kept as a visible picture. Unverified on Windows.
 - A second Snipdeck on another data folder no longer deletes the files the first one pasted. Unverified on Windows.
 - The tray icon is drawn again at the new size after a change of scale. Unverified on Windows.
+- **Tab no longer deletes the word you selected.** In Code and Template text, Tab with a word selected replaced it with spaces, and
+  Undo could not bring it back. It now indents the line and keeps the word selected, and `Ctrl+Z` takes the indent back.
+- In the item editor, Esc in the text closes the find bar first; it asked to discard your changes.
+- An untitled template is named without its placeholder syntax: "Your order … ships …", not "Your order {field:Order|42} ships {date}".
+- **A new item that opened with text is kept too.** Quick add's **More options** and a template made from examples lost everything you
+  had typed when the window they came from closed. **New item** now brings it back, and an older half-typed item is kept beside it.
+- Asking for another item while one is being edited now says so in the editor, with both names. Before, the open one just came to the front.
+- An unsaved item comes back with its trigger, the trigger's options and "Always paste as plain text"; they were left out before.
+- A placeholder you choose right after naming a blank goes in after that blank, not inside it.
+- `Ctrl+Z` takes back a placeholder chosen from the suggestions.
 - **Replace changes the match you found.** In the item editor, find a word, type the replacement and press **Replace**: it skipped
   the match that was selected and changed the next one. The selected match now stays highlighted while you type, and is the one replaced.
 - In the Fill in template form, a day picked in the month grid after you had typed a date went into the pasted text, but the box went on showing the date you typed. The box now shows the day you picked. With a short date format that writes the year in two digits, picking a day of 1985 pasted 2085; such a day is now written as 1985-03-04 (the format is read from Windows: unverified there).

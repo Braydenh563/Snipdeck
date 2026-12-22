@@ -2333,8 +2333,8 @@ msgstr "Ausgeschrieben: {}"
 msgid "Lowest: {}"
 msgstr "Mindestwert: {}"
 
-msgid "Made from the items you selected, which stay as they are. Each part in curly brackets is a place where they differ."
-msgstr "Aus den ausgewählten Textbausteinen erstellt, die unverändert bleiben. Jeder Teil in geschweiften Klammern ist eine Stelle, an der sie sich unterscheiden."
+msgid "Made from the items you selected, which stay as they are. Where they differ, the template has a part in curly brackets."
+msgstr "Aus den ausgewählten Textbausteinen erstellt, die unverändert bleiben. Wo sie sich unterscheiden, hat die Vorlage einen Teil in geschweiften Klammern."
 
 msgid "Main list"
 msgstr "Hauptliste"
@@ -3928,6 +3928,12 @@ msgstr "Inhalt in Snipdeck speichern"
 msgid "Save from clipboard"
 msgstr "Aus der Zwischenablage speichern"
 
+msgid "Save or close it before you edit “{}”."
+msgstr "Speichere oder schließe ihn, bevor du „{}“ bearbeitest."
+
+msgid "Save or close it before you open another item."
+msgstr "Speichere oder schließe ihn, bevor du einen anderen Textbaustein öffnest."
+
 msgid "Save path to Snipdeck"
 msgstr "Pfad in Snipdeck speichern"
 
@@ -5033,6 +5039,9 @@ msgstr "Das ist dein Standard-Board und kann nicht gelöscht werden. Lege weiter
 
 msgid "This is your only board. Add another before deleting it."
 msgstr "Dies ist dein einziges Board. Füge ein weiteres hinzu, bevor du es löschst."
+
+msgid "This item is still open."
+msgstr "Dieser Textbaustein ist noch geöffnet."
 
 msgid "This item was deleted, so nothing was saved."
 msgstr "Dieser Textbaustein wurde gelöscht, daher wurde nichts gespeichert."
@@ -6704,6 +6713,9 @@ msgstr "“w” für Wochen"
 
 msgid "“y” for years"
 msgstr "“y” für Jahre"
+
+msgid "“{}” is still open."
+msgstr "„{}“ ist noch geöffnet."
 
 msgid "“{}”, in the Trash"
 msgstr "„{}“, im Papierkorb"

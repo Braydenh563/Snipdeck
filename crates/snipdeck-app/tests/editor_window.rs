@@ -400,6 +400,28 @@ fn ctrl_n_and_edit_in_the_main_window_open_the_editor() {
         assert_eq!(r.ed().get_item_title(), "Out of office");
         assert!(!r.ed().get_is_new());
 
+        // Edit on a second item: the first stays, and a line in the window says why.
+        let (second, title) = main
+            .get_rows()
+            .iter()
+            .enumerate()
+            .find(|(_, row)| row.title != "Out of office" && !row.title.is_empty())
+            .map(|(i, row)| (i, row.title.to_string()))
+            .expect("a second row");
+        main.invoke_item_action(
+            snipdeck_ui::ItemAction::Edit,
+            i32::try_from(second).expect("row"),
+        );
+        settle();
+        let ed = r.ed();
+        assert_eq!(ed.get_item_title(), "Out of office");
+        let line =
+            format!("“Out of office” is still open. Save or close it before you edit “{title}”.");
+        let line = find(&ed, &line, AccessibleRole::Text);
+        let bottom = line.absolute_position().y + line.size().height;
+        let size = ed.window().size().to_logical(ed.window().scale_factor());
+        assert!(line.size().height > 0.0 && bottom <= size.height, "in view");
+
         // The toolbar's New item button is the same request.
         r.ed().invoke_cancel_requested();
         settle();
@@ -933,6 +955,135 @@ fn ctrl_z_after_typing_undoes_the_typing_and_not_the_question() {
         settle();
         assert_eq!(ed.get_content(), asked);
         assert_eq!(ed.get_kind_index(), 3, "still a template");
+    });
+}
+
+#[test]
+fn tab_with_a_word_selected_indents_the_line_and_ctrl_z_takes_it_back() {
+    on_ui_thread(|| {
+        for kind in [1, 3] {
+            let r = rig();
+            let ed = new_text(&r, "one two");
+            ed.set_kind_index(kind);
+            settle();
+            for _ in 0..3 {
+                chord(ed.window(), &[Key::Shift], &key(Key::LeftArrow));
+            }
+            press(ed.window(), &key(Key::Tab));
+            settle();
+            assert_eq!(ed.get_content(), "    one two", "kind {kind}");
+            press(ed.window(), &key(Key::Tab));
+            settle();
+            assert_eq!(ed.get_content(), "        one two", "kind {kind}");
+            // One Ctrl+Z takes the whole run of Tabs back, and the word is still selected.
+            chord(ed.window(), &[Key::Control], "z");
+            settle();
+            assert_eq!(ed.get_content(), "one two", "kind {kind}");
+            type_text(ed.window(), "x");
+            assert_eq!(ed.get_content(), "one x", "kind {kind}");
+        }
+    });
+}
+
+#[test]
+fn a_tab_after_a_tool_is_undone_to_the_text_the_tool_made() {
+    on_ui_thread(|| {
+        let r = rig();
+        let ed = new_text(&r, "foo");
+        ed.set_kind_index(1);
+        settle();
+        chord(ed.window(), &[Key::Shift], &key(Key::LeftArrow));
+        press(ed.window(), &key(Key::Tab));
+        settle();
+        assert_eq!(ed.get_content(), "    foo");
+        // Two tools that end at the text the Tab left: the next Tab is still a step of its own.
+        for (from, to) in [("foo", "bar"), ("bar", "foo")] {
+            ed.set_find_text(from.into());
+            ed.set_replace_text(to.into());
+            assert!(ed.invoke_replace_all_requested(from.into(), to.into(), 0));
+        }
+        ed.invoke_select_content(4, 7);
+        press(ed.window(), &key(Key::Tab));
+        settle();
+        assert_eq!(ed.get_content(), "        foo");
+        chord(ed.window(), &[Key::Control], "z");
+        settle();
+        assert_eq!(ed.get_content(), "    foo");
+    });
+}
+
+#[test]
+fn typing_between_two_tabs_makes_two_steps_of_them() {
+    on_ui_thread(|| {
+        let r = rig();
+        let ed = new_text(&r, "one");
+        ed.set_kind_index(1);
+        settle();
+        press(ed.window(), &key(Key::Tab));
+        settle();
+        type_text(ed.window(), "x");
+        press(ed.window(), &key(Key::Tab));
+        settle();
+        assert_eq!(ed.get_content(), "one    x    ");
+        chord(ed.window(), &[Key::Control], "z");
+        settle();
+        assert_eq!(ed.get_content(), "one    x");
+    });
+}
+
+#[test]
+fn escape_in_the_replace_field_gives_the_keyboard_back_to_the_text() {
+    on_ui_thread(|| {
+        let r = rig();
+        let ed = new_text(&r, "one two");
+        chord(ed.window(), &[Key::Control], "f");
+        settle();
+        ed.set_replace_open(true);
+        settle();
+        click(
+            ed.window(),
+            &find(&ed, "Replace with", AccessibleRole::TextInput),
+        );
+        press(ed.window(), &key(Key::Escape));
+        settle();
+        assert!(!ed.get_find_open());
+        assert!(!ed.get_discard_open());
+        type_text(ed.window(), "x");
+        assert!(ed.get_content().contains('x'));
+    });
+}
+
+#[test]
+fn escape_in_the_text_closes_the_find_bar_before_it_leaves_the_editor() {
+    on_ui_thread(|| {
+        // In Code the first Esc only frees the Tab key.
+        for (kind, first) in [(0, 0), (1, 1)] {
+            let r = rig();
+            let ed = new_text(&r, "one two");
+            ed.set_kind_index(kind);
+            settle();
+            chord(ed.window(), &[Key::Control], "f");
+            settle();
+            assert!(ed.get_find_open());
+            click(
+                ed.window(),
+                &find(&ed, "Content", AccessibleRole::TextInput),
+            );
+            for _ in 0..=first {
+                press(ed.window(), &key(Key::Escape));
+                settle();
+            }
+            assert!(!ed.get_find_open(), "kind {kind}");
+            assert!(!ed.get_discard_open(), "kind {kind}: nothing is discarded");
+            // The keyboard stays in the text, and the next Esc leaves as before.
+            type_text(ed.window(), "x");
+            assert!(ed.get_content().contains('x'), "kind {kind}");
+            for _ in 0..=first {
+                press(ed.window(), &key(Key::Escape));
+                settle();
+            }
+            assert!(ed.get_discard_open(), "kind {kind}");
+        }
     });
 }
 
@@ -1582,7 +1733,7 @@ fn preview_shows_the_unsaved_item_from_the_button_and_ctrl_p_and_loses_nothing()
             Some(true),
             "the toggle is spoken as checked while Preview is on"
         );
-        assert_eq!(ed.get_preview_title(), "Hi {field:Who}, on {date}");
+        assert_eq!(ed.get_preview_title(), "Hi …, on …");
         assert_eq!(ed.get_preview_excerpt(), "Hi {field:Who}, on {date}");
         assert!(
             ed.get_preview_expanded()
@@ -2242,5 +2393,23 @@ fn rename_opens_more_options_and_focuses_the_title() {
                 .is_some_and(|v| v.ends_with("zz")),
             "the typing went into the Title"
         );
+    });
+}
+
+#[test]
+fn ctrl_z_after_a_chosen_suggestion_brings_back_what_was_typed() {
+    on_ui_thread(|| {
+        let r = rig();
+        let ed = new_text(&r, "Hi ");
+        ed.set_kind_index(3);
+        settle();
+        type_text(ed.window(), "{dat");
+        settle();
+        press(ed.window(), &key(Key::Return));
+        settle();
+        assert_ne!(ed.get_content(), "Hi {dat", "a suggestion was taken");
+        chord(ed.window(), &[Key::Control], "z");
+        settle();
+        assert_eq!(ed.get_content(), "Hi {dat");
     });
 }

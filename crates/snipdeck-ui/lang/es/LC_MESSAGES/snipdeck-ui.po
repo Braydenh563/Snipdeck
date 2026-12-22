@@ -2333,8 +2333,8 @@ msgstr "Largo: {}"
 msgid "Lowest: {}"
 msgstr "Mínimo: {}"
 
-msgid "Made from the items you selected, which stay as they are. Each part in curly brackets is a place where they differ."
-msgstr "Creada a partir de los fragmentos seleccionados, que no cambian. Cada parte entre llaves es un lugar en el que difieren."
+msgid "Made from the items you selected, which stay as they are. Where they differ, the template has a part in curly brackets."
+msgstr "Creada a partir de los fragmentos seleccionados, que no cambian. Donde difieren, la plantilla tiene una parte entre llaves."
 
 msgid "Main list"
 msgstr "Lista principal"
@@ -3928,6 +3928,12 @@ msgstr "Guardar contenido en Snipdeck"
 msgid "Save from clipboard"
 msgstr "Guardar desde el portapapeles"
 
+msgid "Save or close it before you edit “{}”."
+msgstr "Guárdalo o ciérralo antes de editar “{}”."
+
+msgid "Save or close it before you open another item."
+msgstr "Guárdalo o ciérralo antes de abrir otro fragmento."
+
 msgid "Save path to Snipdeck"
 msgstr "Guardar ruta en Snipdeck"
 
@@ -5033,6 +5039,9 @@ msgstr "Este es tu tablero predeterminado, así que no se puede eliminar. Crea o
 
 msgid "This is your only board. Add another before deleting it."
 msgstr "Este es tu único tablero. Añade otro antes de eliminarlo."
+
+msgid "This item is still open."
+msgstr "Este fragmento sigue abierto."
 
 msgid "This item was deleted, so nothing was saved."
 msgstr "Este fragmento se eliminó, así que no se guardó nada."
@@ -6704,6 +6713,9 @@ msgstr "“w” para semanas"
 
 msgid "“y” for years"
 msgstr "“y” para años"
+
+msgid "“{}” is still open."
+msgstr "“{}” sigue abierto."
 
 msgid "“{}”, in the Trash"
 msgstr "«{}», en la papelera"
