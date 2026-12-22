@@ -294,6 +294,7 @@ fn undoing_a_list_delete_that_moved_its_items_brings_the_group_back() {
 
 const MARKER: &str = "PLAINTEXT-MARKER-73";
 const PASSWORD: &str = "seven grey boats at noon";
+const NEXT: &str = "eight green kites at dawn";
 
 pub(super) fn with_keys(mut w: World) -> World {
     w.ctl.set_key_provider(Box::new(
@@ -556,6 +557,33 @@ fn what_was_typed_outlives_the_item_deleted_while_locked() {
     w.ctl.item_editor_save(&input);
     assert!(w.ctl.item_editor_view().is_none(), "saved as a new item");
     assert!(stored(&w, id), "the deleted one is still in the Trash");
+}
+
+#[test]
+fn a_lost_text_does_not_hide_the_password_change_or_an_older_editor() {
+    let mut w = typing_a_secret("first secret");
+    w.ctl.lock_now();
+    w.ctl.open_new_item(Origin::Main);
+    unlock(&mut w);
+    let mut input = w.ctl.item_editor_view().expect("editor").fields;
+    input.sensitive = true;
+    input.content = "second secret".to_owned();
+    w.ctl.item_editor_autosave(&input);
+    w.ctl.lock_now();
+    let top = w.ctl.parked_sensitive.last_mut().expect("the second one");
+    top.spoil();
+    let job = w
+        .ctl
+        .begin_change_master_password(PASSWORD, NEXT, NEXT)
+        .expect("checked");
+    assert_eq!(w.ctl.finish_master(job.run()), Ok(()));
+    assert_eq!(
+        message(&w),
+        ToastMessage::TypedTextLost {
+            done: Some(Box::new(ToastMessage::MasterPasswordChanged))
+        }
+    );
+    assert_eq!(editor_text(&w).as_deref(), Some("first secret"));
 }
 
 // ---- Row 16: Save after an Undo behind the open editor -------------------------------------------
@@ -1116,4 +1144,28 @@ fn undo_of_delete_list_keeping_its_items_brings_its_groups_back() {
             assert!(w.ctl.store.list(list).is_err(), "deleted again");
         }
     }
+}
+
+/// The drag that is kept seats Two after One, and the lost one had moved One.
+#[test]
+fn a_drag_beside_a_card_that_a_lost_drag_moved_is_lost_too() {
+    let mut w = world();
+    let list = w.ctl.store.item(w.ids[0]).expect("item").list_id;
+    let five = add(&mut w.ctl.store, list, ItemKind::Text, "Five", "fifth");
+    w.ctl.library_changed();
+    w.ctl.main_open(Section::List(list)); // One Two Three Greeting Five
+    w.ctl.main_drop_row(1, 0); // Two One Three Greeting Five
+    w.ctl.main_select(1, SelectMode::Replace);
+    w.ctl.main_select(4, SelectMode::Toggle);
+    w.ctl.main_drop_row(1, 2); // One and Five after Three
+    let moved = ["Two", "Three", "One", "Greeting"];
+    delete(&mut w, &[five]);
+    w.ctl.purge_entries(&[Trashable::Item(five)]);
+    assert_eq!(titles(&w, list), moved);
+    w.ctl.undo();
+    assert_eq!(
+        titles(&w, list),
+        moved,
+        "Two never stood after One down here"
+    );
 }

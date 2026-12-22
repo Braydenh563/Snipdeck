@@ -209,23 +209,27 @@ impl<'a> RecentContent<'a> {
     fn label_and_identity(&self) -> (&str, Vec<u8>) {
         match self {
             Self::Text { text, .. } => (text, text.as_bytes().to_vec()),
-            Self::Image(i) => {
-                let mut id = b"image\0".to_vec();
-                id.extend_from_slice(&i.width.to_le_bytes());
-                id.extend_from_slice(&i.height.to_le_bytes());
-                id.extend_from_slice(&i.pixel_digest);
-                (i.label, id)
-            }
-            Self::Files { paths, label } => {
-                let mut folded: Vec<String> = paths.iter().map(|p| p.to_lowercase()).collect();
-                folded.sort();
-                (
-                    label,
-                    [b"files\0".as_slice(), folded.join("\0").as_bytes()].concat(),
-                )
-            }
+            Self::Image(i) => (
+                i.label,
+                image_identity((i.width, i.height), &i.pixel_digest),
+            ),
+            Self::Files { paths, label } => (label, files_identity(paths)),
         }
     }
+}
+
+fn image_identity((width, height): (u32, u32), pixel_digest: &[u8; 32]) -> Vec<u8> {
+    let mut id = b"image\0".to_vec();
+    id.extend_from_slice(&width.to_le_bytes());
+    id.extend_from_slice(&height.to_le_bytes());
+    id.extend_from_slice(pixel_digest);
+    id
+}
+
+fn files_identity(paths: &[String]) -> Vec<u8> {
+    let mut folded: Vec<String> = paths.iter().map(|p| p.to_lowercase()).collect();
+    folded.sort();
+    [b"files\0".as_slice(), folded.join("\0").as_bytes()].concat()
 }
 
 /// The extras of an entry, read when it is used or saved.
@@ -388,6 +392,9 @@ struct Rich {
     paths: Vec<String>,
     thumb: Option<RecentThumb>,
     size: Option<(u32, u32)>,
+    /// The digest of an image's pixels, which a key change needs for the new duplicate hash.
+    /// Rows of an older version have none.
+    pixel_digest: Option<[u8; 32]>,
     /// The sealed picture, when it was small enough to be inline instead of a blob.
     inline_image: Option<Vec<u8>>,
 }
@@ -398,6 +405,7 @@ const T_PATH: u8 = 3;
 const T_THUMB: u8 = 4;
 const T_SIZE: u8 = 5;
 const T_INLINE: u8 = 6;
+const T_DIGEST: u8 = 7;
 
 impl Rich {
     fn is_empty(&self) -> bool {
@@ -430,6 +438,9 @@ impl Rich {
             let mut body = w.to_le_bytes().to_vec();
             body.extend_from_slice(&h.to_le_bytes());
             section(&mut out, T_SIZE, &body);
+        }
+        if let Some(digest) = &self.pixel_digest {
+            section(&mut out, T_DIGEST, digest);
         }
         if let Some(inline) = &self.inline_image {
             section(&mut out, T_INLINE, inline);
@@ -474,6 +485,7 @@ impl Rich {
                         le(&body[4.min(body.len())..]).ok_or_else(bad)?,
                     ));
                 }
+                T_DIGEST => rich.pixel_digest = Some(body.try_into().map_err(|_| bad())?),
                 T_INLINE => rich.inline_image = Some(body.to_vec()),
                 _ => {}
             }
@@ -564,10 +576,37 @@ fn rows(conn: &Connection, key: Option<&DataKey>) -> Result<Vec<RecentEntry>> {
     Ok(entries)
 }
 
-/// Re-seals every sealed row from `old` to `new`, with a new duplicate hash derived from the
-/// old one (the identity of an image or file row is not kept). A row that cannot be opened
-/// with `old` is deleted rather than left sealed under a key that is going away. Returns the
-/// blobs that held old pictures.
+/// The duplicate hash under `new` of a row's content.
+fn resealed_hash(
+    kind: RecentKind,
+    text: &[u8],
+    extras: Option<&Rich>,
+    old_hash: &[u8],
+    new: &DataKey,
+) -> [u8; 32] {
+    let identity = match (kind, extras) {
+        (RecentKind::Text, _) => return hash(text, Some(new)),
+        (RecentKind::Files, Some(e)) if !e.paths.is_empty() => Some(files_identity(&e.paths)),
+        (RecentKind::Image, Some(e)) => e
+            .size
+            .zip(e.pixel_digest)
+            .map(|(size, digest)| image_identity(size, &digest)),
+        _ => None,
+    }
+    .map(zeroize::Zeroizing::new);
+    // A picture an older version kept: its digest is unknown, so a re-copy makes one more entry;
+    // the hash still has to be a new one.
+    hash(
+        identity.as_ref().map_or(old_hash, |i| i.as_slice()),
+        Some(new),
+    )
+}
+
+/// Re-seals every sealed row from `old` to `new`, with the duplicate hash its content has under
+/// `new`, so a re-copy still finds it. Newest first: of two rows with one content (an older
+/// version left them) the older is deleted. A row that cannot be opened with `old` is deleted
+/// rather than left sealed under a key that is going away. Returns the blobs that held old
+/// pictures.
 pub(crate) fn reseal(
     conn: &Connection,
     blobs: &mut crate::blobs::Blobs,
@@ -582,11 +621,12 @@ pub(crate) fn reseal(
         Option<Vec<u8>>,
         Option<String>,
         i64,
+        String,
     );
     let rows: Vec<Row> = conn
         .prepare(
-            "SELECT id, hash, text, source_app, rich, blob, blob_len FROM recent_entries
-             WHERE encrypted = 1",
+            "SELECT id, hash, text, source_app, rich, blob, blob_len, kind FROM recent_entries
+             WHERE encrypted = 1 ORDER BY id DESC",
         )?
         .query_map([], |r| {
             Ok((
@@ -597,20 +637,20 @@ pub(crate) fn reseal(
                 r.get(4)?,
                 r.get(5)?,
                 r.get(6)?,
+                r.get(7)?,
             ))
         })?
         .collect::<rusqlite::Result<_>>()?;
     let mut stale = Vec::new();
-    for (id, old_hash, text, app, rich, blob, blob_len) in rows {
+    for (id, old_hash, text, app, rich, blob, blob_len, kind) in rows {
         let sealed = (|| {
-            let new_hash: [u8; 32] =
-                *blake3::keyed_hash(&new.derive(HASH_CONTEXT), &old_hash).as_bytes();
-            let text = seal_bytes(
-                new,
-                &new_hash,
-                Slot::Detached,
-                &open_bytes(old, &old_hash, Slot::Detached, &text)?,
-            )?;
+            let text = open_bytes(old, &old_hash, Slot::Detached, &text)?;
+            let mut extras = rich
+                .map(|r| Rich::decode(&open_bytes(old, &old_hash, RICH_SLOT, &r)?))
+                .transpose()?;
+            let kind = RecentKind::from_column(&kind)?;
+            let new_hash = resealed_hash(kind, &text, extras.as_ref(), &old_hash, new);
+            let text = seal_bytes(new, &new_hash, Slot::Detached, &text)?;
             let app = app
                 .map(|a| {
                     seal_bytes(
@@ -620,9 +660,6 @@ pub(crate) fn reseal(
                         &open_bytes(old, &old_hash, APP_SLOT, &a)?,
                     )
                 })
-                .transpose()?;
-            let mut extras = rich
-                .map(|r| Rich::decode(&open_bytes(old, &old_hash, RICH_SLOT, &r)?))
                 .transpose()?;
             if let Some(inline) = extras.as_mut().and_then(|e| e.inline_image.as_mut()) {
                 let plain = open_bytes(old, &old_hash, IMAGE_SLOT, inline)?;
@@ -883,6 +920,7 @@ impl Store {
             }
             RecentContent::Image(image) => {
                 rich.size = Some((image.width, image.height));
+                rich.pixel_digest = Some(image.pixel_digest);
                 rich.thumb = image.thumb.cloned();
                 if let Some(key) = key {
                     let sealed = seal_bytes(key, &h, IMAGE_SLOT, image.png)?;

@@ -909,13 +909,21 @@ msgstr[0] "{} 色を {} としてコピーしました"
 msgid "Copied {}. HDR is on for this screen, so it is approximate."
 msgstr "{} をコピーしました。この画面は HDR のため、値は近似です。"
 
+msgid "Copied, without {} item that could not be read"
+msgid_plural "Copied, without {} items that could not be read"
+msgstr[0] "読み取れないスニペット {} 件を除いてコピーしました"
+
 msgid "Copied, without {} item that has no text"
 msgid_plural "Copied, without {} items that have no text"
 msgstr[0] "テキストのないスニペット {} 件を除いてコピーしました"
 
-msgid "Copied, without {} item that is sensitive or has no text"
-msgid_plural "Copied, without {} items that are sensitive or have no text"
-msgstr[0] "機密またはテキストのないスニペット {} 件を除いてコピーしました"
+msgid "Copied, without {} item that has no text or could not be read"
+msgid_plural "Copied, without {} items that have no text or could not be read"
+msgstr[0] "テキストがない、または読み取れないスニペット {} 件を除いてコピーしました"
+
+msgid "Copied, without {} item that is sensitive, has no text or could not be read"
+msgid_plural "Copied, without {} items that are sensitive, have no text or could not be read"
+msgstr[0] "機密、テキストなし、または読み取れないスニペット {} 件を除いてコピーしました"
 
 msgid "Copied, without {} sensitive item. Copy it on its own."
 msgid_plural "Copied, without {} sensitive items. Copy them one at a time."
@@ -1399,6 +1407,9 @@ msgstr "閉じる"
 msgid "Dismiss this hint"
 msgstr "このヒントを閉じる"
 
+msgid "Dismiss this notice"
+msgstr "このお知らせを閉じる"
+
 msgid "Ditto"
 msgstr "Ditto"
 
@@ -1803,6 +1814,9 @@ msgstr "パネルが表示されている間、タスクバーのボタンと Al
 
 msgid "Globe"
 msgstr "地球儀"
+
+msgid "Go back"
+msgstr "戻る"
 
 msgid "Go to All items"
 msgstr "すべてのスニペットへ移動"
@@ -2880,8 +2894,14 @@ msgstr "まだコピーされたものはありません"
 msgid "Nothing copied. Copy sensitive items one at a time."
 msgstr "何もコピーしていません。機密スニペットは 1 件ずつコピーしてください。"
 
-msgid "Nothing copied. These items are sensitive or have no text."
-msgstr "何もコピーしていません。これらのスニペットは機密か、テキストがありません。"
+msgid "Nothing copied. These items are sensitive, have no text or could not be read."
+msgstr "何もコピーしていません。これらのスニペットは機密か、テキストがないか、読み取れませんでした。"
+
+msgid "Nothing copied. These items could not be read."
+msgstr "何もコピーしていません。これらのスニペットは読み取れませんでした。"
+
+msgid "Nothing copied. These items have no text or could not be read."
+msgstr "何もコピーしていません。これらのスニペットはテキストがないか、読み取れませんでした。"
 
 msgid "Nothing copied. These items have no text."
 msgstr "何もコピーしていません。これらのスニペットにはテキストがありません。"
@@ -3059,6 +3079,9 @@ msgstr "データフォルダーを開く"
 
 msgid "Open donation page"
 msgstr "寄付ページを開く"
+
+msgid "Open folder"
+msgstr "フォルダーを開く"
 
 msgid "Open guide"
 msgstr "ガイドを開く"
@@ -3601,6 +3624,12 @@ msgstr "終了"
 msgid "Quit Snipdeck"
 msgstr "Snipdeck を終了"
 
+msgid "Quit and lose it"
+msgstr "終了して破棄"
+
+msgid "Quit and lose what you typed?"
+msgstr "終了して入力した内容を破棄しますか？"
+
 msgid "RGB"
 msgstr "RGB"
 
@@ -3802,6 +3831,9 @@ msgstr "復元"
 msgid "Restore a trashed list or board before you delete an item in it: deleting the list or board for good deletes everything inside."
 msgstr "ごみ箱にあるリストやボードの中のスニペットを削除する前に、そのリストやボードを復元してください。リストやボードを完全に削除すると、中身もすべて削除されます。"
 
+msgid "Restore from a backup…"
+msgstr "バックアップから復元…"
+
 msgid "Restore selected item"
 msgstr "選択したスニペットを元に戻す"
 
@@ -3969,6 +4001,10 @@ msgstr "{} に保存しました"
 
 msgid "Saved to {}. The same text was already in {}."
 msgstr "{} に保存しました。同じテキストはすでに {} にありました。"
+
+msgid "Saved to {}. The tag {} was deleted meanwhile, so it was left out."
+msgid_plural "Saved to {}. The tags {} were deleted meanwhile, so they were left out."
+msgstr[0] "{} に保存しました。タグ {} はその間に削除されたため、付けられませんでした。"
 
 msgid "Saved {}"
 msgstr "{} を保存しました"
@@ -4341,6 +4377,9 @@ msgstr "Snipdeck はこの PC でキーを保護できないため、マスタ�
 msgid "Snipdeck can’t read that file. It may be in use or protected."
 msgstr "Snipdeck はそのファイルを読めません。使用中か、保護されている可能性があります。"
 
+msgid "Snipdeck can’t read the text this item had before. What you typed is here. Saving replaces the old text, and this can’t be undone."
+msgstr "このスニペットの元のテキストを読み取れません。入力した内容はここにあります。保存すると元のテキストが置き換えられ、元に戻すことはできません。"
+
 msgid "Snipdeck can’t watch the clipboard, so Recent stays empty. Restart Snipdeck to try again."
 msgstr "Snipdeck はクリップボードを監視できないため、最近の項目は空のままです。Snipdeck を再起動してもう一度お試しください。"
 
@@ -4452,8 +4491,17 @@ msgstr "Snipdeck: スニペットを検索"
 msgid "Snippets"
 msgstr "スニペット"
 
+msgid "Some files in your library can’t be read right now. Try again."
+msgstr "ライブラリ内の一部のファイルを今は読み取れません。もう一度お試しください。"
+
 msgid "Some files were left out: together they are over 64 MB"
 msgstr "一部のファイルを除外しました。合計が 64 MB を超えています"
+
+msgid "Something you typed in a sensitive item is not saved yet. To get it back, close the editor that is open now."
+msgstr "機密スニペットに入力した内容がまだ保存されていません。元に戻すには、いま開いているエディターを閉じてください。"
+
+msgid "Something you typed in a sensitive item is not saved yet. Unlock to get it back, or quit and lose it."
+msgstr "機密スニペットに入力した内容がまだ保存されていません。ロックを解除すると元に戻ります。終了すると失われます。"
 
 msgid "Sort by"
 msgstr "並べ替え"
@@ -4809,6 +4857,16 @@ msgstr "ファイルダイアログを開けませんでした。代わりにパ
 msgid "The file is on another computer. Opening it may send that computer your Windows sign-in details, so open it only if you trust it."
 msgstr "このファイルは別のコンピューターにあります。開くと Windows のサインイン情報がそのコンピューターに送られる場合があります。信頼できる場合にのみ開いてください。"
 
+msgid "The file of {} item in this library is damaged or missing and will be repaired from the backup."
+msgid_plural "The files of {} items in this library are damaged or missing and will be repaired from the backup."
+msgstr[0] "このライブラリの {} 件のスニペットのファイルが破損しているか見つからないため、バックアップから修復します。"
+
+msgid "The file with this item’s content is missing, so nothing was opened or saved. If your Snipdeck folder is synced or on another drive, bring its files back and try again."
+msgstr "このスニペットの内容のファイルが見つからないため、何も開かれず、保存もされませんでした。Snipdeck のフォルダーを同期している場合や別のドライブに置いている場合は、ファイルを元に戻してからもう一度お試しください。"
+
+msgid "The file with this item’s content is missing, so nothing was saved."
+msgstr "このスニペットの内容のファイルが見つからないため、何も保存されませんでした。"
+
 msgid "The first {} of {} colours."
 msgstr "{}色目まで（全{}色）。"
 
@@ -4990,8 +5048,8 @@ msgstr "このボード"
 msgid "This copy"
 msgstr "このコピー"
 
-msgid "This copy uses another library. These Windows entries are shared and always open your usual library; this copy changes them only when you switch one here."
-msgstr "このコピーは別のライブラリを使っています。これらの Windows の項目は共有で、常にいつものライブラリを開きます。このコピーが変更するのは、ここで切り替えたときだけです。"
+msgid "This copy uses another library. These Windows entries are shared and always open your usual library. The switches here show only what you set in this copy."
+msgstr "このコピーは別のライブラリを使っています。これらの Windows の項目は共有され、常にいつものライブラリを開きます。ここのスイッチは、このコピーで設定した内容だけを表示します。"
 
 msgid "This demo keeps nothing on disk, so there are no backups."
 msgstr "このデモはディスクに何も保存しないため、バックアップはありません。"
@@ -5023,6 +5081,9 @@ msgstr "ボードはこれだけです。削除する前に別のボードを追
 
 msgid "This item is still open."
 msgstr "このスニペットはまだ開いています。"
+
+msgid "This item stays sensitive. The switch works only for text, code, link and template items."
+msgstr "このスニペットは機密のままです。スイッチを使えるのは、テキスト、コード、リンク、テンプレートのスニペットだけです。"
 
 msgid "This item was deleted, so nothing was saved."
 msgstr "このスニペットは削除されたため、何も保存されませんでした。"
@@ -5200,6 +5261,9 @@ msgstr "トラブルシューティング…"
 
 msgid "Try a template"
 msgstr "テンプレートを試す"
+
+msgid "Try again"
+msgstr "再試行"
 
 msgid "Try another backup."
 msgstr "別のバックアップをお試しください。"
@@ -5507,6 +5571,9 @@ msgstr "変更は保存されていません。"
 msgid "What you changed in this item has not been saved."
 msgstr "このスニペットの変更は保存されていません。"
 
+msgid "What you were typing in a sensitive item could not be brought back. You have to type it again."
+msgstr "機密スニペットに入力していた内容を復元できませんでした。もう一度入力してください。"
+
 msgid "Wheel"
 msgstr "ホイール"
 
@@ -5678,8 +5745,8 @@ msgstr "しばらくしてライブラリがロックされました。入力中
 msgid "Your library locked after a while. The sensitive item you were editing was closed without saving."
 msgstr "しばらくするとライブラリがロックされました。編集中の機密スニペットは保存されずに閉じられました。"
 
-msgid "Your library locked. What you were typing in the sensitive item is kept, and comes back when you unlock."
-msgstr "ライブラリがロックされました。機密スニペットに入力していた内容は保持され、ロック解除後に戻ります。"
+msgid "Your library locked. What you were typing comes back when you unlock, as long as Snipdeck stays open."
+msgstr "ライブラリがロックされました。入力していた内容は、Snipdeck を開いたままにしておけば、ロック解除後に戻ります。"
 
 msgid "Your library was erased"
 msgstr "ライブラリを削除しました"
@@ -6072,6 +6139,9 @@ msgstr "並べ替え 後ろへ 下げる セクション"
 msgid "restore"
 msgstr "復元"
 
+msgid "restore backup damaged recover"
+msgstr "復元 バックアップ 破損 回復"
+
 msgid "s"
 msgstr "秒"
 
@@ -6364,6 +6434,14 @@ msgid "{} item had a title or source app longer than {} or {} characters, and it
 msgid_plural "{} items had a title or source app longer than {} or {} characters, and it was cut."
 msgstr[0] "{} 件のスニペットで、タイトルまたは元のアプリ名が {} 文字または {} 文字を超えたため、切り詰めました。"
 
+msgid "{} item in this library can’t be read and will be brought back as a new item; the old one stays where it is."
+msgid_plural "{} items in this library can’t be read and will be brought back as new items; the old ones stay where they are."
+msgstr[0] "このライブラリの {} 件のスニペットは読み取れないため、新しいスニペットとして戻ります。元のものはそのまま残ります。"
+
+msgid "{} item in this library could not be read and was brought back as a new item; the old one stays where it is."
+msgid_plural "{} items in this library could not be read and were brought back as new items; the old ones stay where they are."
+msgstr[0] "このライブラリの {} 件のスニペットは読み取れなかったため、新しいスニペットとして戻しました。元のものはそのまま残っています。"
+
 msgid "{} item pinned"
 msgid_plural "{} items pinned"
 msgstr[0] "{} 件のスニペットをピン留めしました"
@@ -6375,6 +6453,10 @@ msgstr[0] "テキスト以外（画像やファイル）の {} 件のスニペ�
 msgid "{} item unpinned"
 msgid_plural "{} items unpinned"
 msgstr[0] "{} 件のスニペットのピン留めを解除しました"
+
+msgid "{} item with a damaged or missing file was repaired."
+msgid_plural "{} items with damaged or missing files were repaired."
+msgstr[0] "ファイルが破損または欠落していた {} 件のスニペットを修復しました。"
 
 msgid "{} item with an attachment that could not be read was left out when this file was made."
 msgid_plural "{} items with an attachment that could not be read were left out when this file was made."

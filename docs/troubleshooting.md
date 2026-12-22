@@ -151,6 +151,18 @@ locked. It locks when Snipdeck starts and after 15 minutes without use. Type you
 **"Your library locked after a while. The sensitive item you were editing was closed without saving."** The 15
 minutes ran out while the editor was open. Unlock, then open the item and type your change again.
 
+**"The file with this item’s content is missing, so nothing was opened or saved."** The item is still in your
+library, and the file that holds its text or picture is gone from the **blobs** folder. If your Snipdeck folder
+is synced or on another drive, bring its files back and try again. If the file is lost, look for the item in
+a backup.
+
+**"What you were typing in a sensitive item could not be brought back. You have to type it again."** The library was locked while you typed,
+and what Snipdeck kept did not open with your key. Open the item and type your change again.
+
+**"Snipdeck can’t read the text this item had before."** You were editing the item when the library locked, and
+its file went missing, was damaged or was in use meanwhile. What you typed is in the editor. **Save** writes it
+as the item's text; the text before it cannot be brought back with Undo.
+
 **"Unlock your library first, so your sensitive items are included. Nothing was done."** Export library,
 Restore and Rebuild do not run on a locked library: they need the key to your sensitive items. Unlock, then
 try again.

@@ -461,12 +461,16 @@ where
         ToastMessage::Pasted { item, app } => t.invoke_pasted(item.into(), app.into()),
         ToastMessage::PastedNotRestored { app } => t.invoke_pasted_not_restored(app.into()),
         ToastMessage::Copied => t.invoke_copied(),
-        ToastMessage::CopiedWithout(gaps) => {
-            t.invoke_copied_without(count(gaps.sensitive), count(gaps.without_text))
-        }
-        ToastMessage::NothingCopied(gaps) => {
-            t.invoke_nothing_copied(gaps.sensitive > 0, gaps.without_text > 0)
-        }
+        ToastMessage::CopiedWithout(gaps) => t.invoke_copied_without(
+            count(gaps.sensitive),
+            count(gaps.without_text),
+            count(gaps.unreadable),
+        ),
+        ToastMessage::NothingCopied(gaps) => t.invoke_nothing_copied(
+            count(gaps.sensitive),
+            count(gaps.without_text),
+            count(gaps.unreadable),
+        ),
         ToastMessage::CopiedElevated { app } => t.invoke_copied_elevated(app.into()),
         ToastMessage::CopiedNothingFocused { app } => t.invoke_copied_nothing_focused(app.into()),
         ToastMessage::CopiedExcluded { app } => t.invoke_copied_excluded(app.into()),
@@ -485,6 +489,19 @@ where
         ToastMessage::HelloEnrolFailed => t.invoke_hello_enrol_failed(),
         ToastMessage::MasterPasswordRemovedNotOpen => t.invoke_master_password_removed_not_open(),
         ToastMessage::LockedEditorClosed => t.invoke_locked_editor_closed(),
+        ToastMessage::TypedTextLost { done } => {
+            let said = t.invoke_typed_text_lost();
+            match done {
+                Some(done) => format!("{}\n{said}", toast_text(window, done)).into(),
+                None => said,
+            }
+        }
+        ToastMessage::ItemFileMissing => t.invoke_item_file_missing(),
+        ToastMessage::SavedWithoutTags { list, tags } => t.invoke_saved_without_tags(
+            list.into(),
+            tags.join(", ").into(),
+            i32::try_from(tags.len()).unwrap_or(i32::MAX),
+        ),
         ToastMessage::LockedEditorKept => t.invoke_locked_editor_kept(),
         ToastMessage::UnlockedEditorWaits => t.invoke_unlocked_editor_waits(),
         ToastMessage::UnlockedUseAgain => t.invoke_unlocked_use_again(),
@@ -661,12 +678,16 @@ where
         ToastMessage::BackupRestored {
             items,
             in_trash,
+            brought_back,
+            mended,
             left_out,
         } => t.invoke_backup_restored(
             count(*items),
             count(*in_trash),
             left_out.map_or(0, |left| count(left.count)),
             left_out.map_or(0, |left| left_out_code(left.why)),
+            count(*brought_back),
+            count(*mended),
         ),
         ToastMessage::RestoreFailed(cause) => t.invoke_restore_failed(cause.code()),
         ToastMessage::DatabaseRebuilt {
@@ -880,6 +901,7 @@ pub fn import_problem_text(
         ImportProblem::HistoryOff => texts.invoke_problem_history_off(),
         ImportProblem::HistoryUnavailable => texts.invoke_problem_history_unavailable(),
         ImportProblem::HistoryEmpty => texts.invoke_problem_history_empty(),
+        ImportProblem::LibraryFiles => texts.invoke_problem_library_files(),
         ImportProblem::Failed => texts.invoke_problem_failed(),
     }
     .into()
@@ -1579,6 +1601,7 @@ where
             SaveFailure::Locked => t.invoke_save_locked(),
             SaveFailure::KeyUnavailable => t.invoke_save_key_unavailable(),
             SaveFailure::ItemGone => t.invoke_save_item_gone(),
+            SaveFailure::FileMissing => t.invoke_save_file_missing(),
             SaveFailure::ListGone => t.invoke_save_list_gone(),
             SaveFailure::Storage => t.invoke_save_storage(),
             SaveFailure::Other => t.invoke_save_other(),
@@ -1586,6 +1609,7 @@ where
         EditorProblem::AnotherOpen { open, asked } => {
             t.invoke_another_open(open.as_str().into(), asked.as_str().into())
         }
+        EditorProblem::SavedTextUnreadable => t.invoke_saved_text_unreadable(),
         EditorProblem::DraftNotSaved => t.invoke_draft_not_saved(),
         EditorProblem::BrowseFailed => t.invoke_browse_failed(),
     }

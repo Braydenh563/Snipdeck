@@ -125,6 +125,15 @@ where
         });
     }
 
+    /// Shows `toast` without taking the Undo of a reset off the screen: then it waits its turn.
+    pub fn show_toast_keeping_reset(&mut self, toast: Toast) {
+        if self.settings_reset_undo.is_some() && self.toast.is_some() {
+            self.queue_toast(toast);
+        } else {
+            self.show_toast(toast);
+        }
+    }
+
     /// Shows `toast` once the one on screen is gone: at once when none shows, else it waits
     /// its turn behind the toasts already waiting. A message identical to the one before it (the
     /// last waiting, or the one on screen when none waits) is not queued again. Used for the
@@ -353,9 +362,11 @@ where
             .as_ref()
             .is_some_and(|t| t.toast.message == ToastMessage::SettingsReset)
         {
-            // The Settings window also re-applies what needs the host; any other window just
-            // restores the stored settings, which Settings reads when it opens.
-            self.undo_settings_reset();
+            // Outside Settings: the host re-applies what the machine needs.
+            if let Some((section, _)) = self.undo_settings_reset() {
+                self.pending
+                    .push(crate::controller::Effect::SettingsRestored(section));
+            }
             return;
         }
         if self

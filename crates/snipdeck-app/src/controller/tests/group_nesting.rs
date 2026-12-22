@@ -412,3 +412,73 @@ fn moving_a_group_three_levels_deep_to_another_list_works() {
     w.ctl.main_open(Section::List(target));
     assert!(titles(&mut w).contains(&"Deep".to_owned()));
 }
+
+#[test]
+fn moving_a_three_level_group_to_another_list_takes_every_level() {
+    let mut w = open_replies();
+    nested(&mut w);
+    w.ctl.main_select(2, SelectMode::Replace);
+    w.ctl.main_group_marked(2);
+    w.ctl.main_group_rename(2, "Core");
+    assert_eq!(depths(&mut w), [0, 1, 2, 3, 2, 1, 0]);
+    w.ctl.main_group_move_start(0);
+    w.ctl.main_move_to(1);
+    assert_eq!(titles(&mut w), ["Greeting"]);
+}
+
+#[test]
+fn alt_up_on_the_only_item_of_nested_groups_leaves_the_inner_one() {
+    let mut w = open_replies();
+    w.ctl.main_group_marked(0);
+    w.ctl.main_select(1, SelectMode::Replace);
+    w.ctl.main_group_marked(1); // Outer > Inner > One
+    assert_eq!(depths(&mut w)[..3], [0, 1, 2]);
+    w.ctl.main_select(2, SelectMode::Replace);
+    w.ctl.main_reorder_items(-1);
+    assert_eq!(depths(&mut w)[..3], [0, 1, 0], "One is in Outer alone");
+    w.ctl.undo();
+    assert_eq!(depths(&mut w)[..3], [0, 1, 2]);
+}
+
+#[test]
+fn the_only_card_of_nested_groups_dropped_on_the_outer_header_joins_the_outer_group() {
+    let mut w = open_replies();
+    w.ctl.main_group_marked(0);
+    w.ctl.main_select(1, SelectMode::Replace);
+    w.ctl.main_group_marked(1); // Outer > Inner > One
+    w.ctl.main_drop_row(2, 0);
+    assert_eq!(depths(&mut w), [0, 1, 0, 0, 0]);
+    w.ctl.undo();
+    assert_eq!(depths(&mut w), [0, 1, 2, 0, 0, 0]);
+    w.ctl.redo();
+    assert_eq!(depths(&mut w), [0, 1, 0, 0, 0]);
+}
+
+/// A trashed row between the cards is no neighbour, and Redo gives the outer group back.
+#[test]
+fn leaving_an_inner_group_that_also_holds_a_trashed_card_can_be_undone_and_redone() {
+    let mut w = open_replies();
+    w.ctl.main_select(0, SelectMode::Replace);
+    w.ctl.main_select(1, SelectMode::Toggle);
+    w.ctl.main_group_marked(0);
+    w.ctl.main_group_rename(0, "Outer");
+    w.ctl.main_select(1, SelectMode::Replace);
+    w.ctl.main_select(2, SelectMode::Toggle);
+    w.ctl.main_group_marked(1); // Outer > Group > One Two
+    let one = w.ids[0];
+    let now = w.clock.now();
+    w.ctl
+        .store
+        .trash(snipdeck_store::Trashable::Item(one), now)
+        .expect("trash");
+    w.ctl.library_changed();
+    assert_eq!(depths(&mut w), [0, 1, 2, 0, 0], "Outer > Group > Two");
+    w.ctl.main_select(2, SelectMode::Replace);
+    w.ctl.main_reorder_items(-1);
+    let after = depths(&mut w);
+    assert_eq!(after, [0, 1, 0, 0], "Two is in Outer alone");
+    w.ctl.undo();
+    assert_eq!(depths(&mut w), [0, 1, 2, 0, 0]);
+    w.ctl.redo();
+    assert_eq!(depths(&mut w), after);
+}

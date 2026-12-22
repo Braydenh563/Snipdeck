@@ -912,6 +912,7 @@ export component ItemEditor inherits Window {
             root.asked-name = root.ask-name;
             root.asked-word = word;
             root.asked-from-kind = root.kind-index;
+            root.tab-hinted = true;
             // The text keeps the font it has: code stays monospace.
             if (root.kind-index == 1) { root.mono-flip = !root.mono-flip; }
             root.kind-index = 3;
@@ -1010,7 +1011,7 @@ export component ItemEditor inherits Window {
     property <[int]> ac-rows: [];
     property <int> ac-current: 0;
     property <bool> tab-leaves: false;
-    // The Tab hint shows once Tab has indented, so the default window does not grow.
+    // The Tab hint shows once Tab has indented, or once a question made the text a template, where Tab starts to.
     property <bool> tab-hinted: false;
     property <bool> ac-open: root.ac-rows.length > 0 && content-field.has-focus;
     function ac-refresh() {
@@ -1072,8 +1073,8 @@ export component ItemEditor inherits Window {
         HueNames.name(ListHue.violet), HueNames.name(ListHue.slate),
     ];
     property <[string]> kind-names: [@tr("Text"), @tr("Code"), @tr("Link"), @tr("Template"), @tr("Image"), @tr("File")];
-    // The kind index of this window mapped to the card's kinds (a sensitive text item draws as the masked card).
-    property <ItemKind> card-kind: root.sensitive && root.text-kind ? ItemKind.sensitive
+    // The kind index of this window mapped to the card's kinds (a sensitive item draws as the masked card).
+    property <ItemKind> card-kind: root.sensitive ? ItemKind.sensitive
         : root.kind-index == 0 ? ItemKind.text
         : root.kind-index == 1 ? ItemKind.code
         : root.kind-index == 2 ? ItemKind.link
@@ -1119,6 +1120,8 @@ export component ItemEditor inherits Window {
     property <string> sensitive-base: @tr("Hidden in lists until you hold Space, kept out of Recent, and cleared from the clipboard a little after you copy it (the time is in Settings).");
     property <string> sensitive-help: root.text-kind
         ? root.sensitive-base
+        // An Image or File from an archive.
+        : root.sensitive ? @tr("This item stays sensitive. The switch works only for text, code, link and template items.")
         : @tr("Only text, code, link and template items can be sensitive.");
     property <bool> show-errors: false;
     property <bool> content-missing: root.text-kind && root.content == "";
@@ -1576,6 +1579,16 @@ export component ItemEditor inherits Window {
                                 close() => { root.close-ask(); }
                                 control-focused(y, h) => { root.reveal-field(y, h); }
                             }
+                            if root.tab-hinted && content-field.has-focus && (root.kind-index == 1 || root.kind-index == 3): tab-hint := Text {
+                                text: @tr("Tab indents. Press Esc, then Tab, to leave the field.");
+                                color: Theme.text-secondary;
+                                font-family: Fonts.sans;
+                                font-size: Type.sm;
+                                wrap: word-wrap;
+                                accessible-role: none;
+                                // It comes below the field, which may end at the edge of the view.
+                                changed height => { root.reveal-field(self.absolute-position.y, self.height); }
+                            }
                             if !root.ask-open && root.asked-from-kind >= 0 && root.has-backup && root.kind-index == 3: HorizontalLayout {
                                 spacing: Space.s2;
                                 Notice {
@@ -1600,14 +1613,6 @@ export component ItemEditor inherits Window {
                                 font-family: Fonts.sans;
                                 font-size: Type.sm;
                                 wrap: word-wrap;
-                            }
-                            if root.tab-hinted && content-field.has-focus && (root.kind-index == 1 || root.kind-index == 3): Text {
-                                text: @tr("Tab indents. Press Esc, then Tab, to leave the field.");
-                                color: Theme.text-secondary;
-                                font-family: Fonts.sans;
-                                font-size: Type.sm;
-                                wrap: word-wrap;
-                                accessible-role: none;
                             }
                             if root.formatted && (root.content-large ? root.content-changed : root.content != root.saved-content): Notice {
                                 text: @tr("Saving changed text removes the formatting.");

@@ -455,8 +455,8 @@ struct Core<S, C: Clipboard, K, T> {
     /// A timer is waiting to clear a copied sensitive item off the clipboard.
     /// When the timer that clears the clipboard fires.
     clipboard_timer: Cell<Option<std::time::Instant>>,
-    /// A timer is waiting for the idle lock of the master password.
-    idle_timer: Cell<bool>,
+    /// When the timer of the master password's idle lock fires.
+    idle_timer: Cell<Option<std::time::Instant>>,
     /// A single-shot that builds the search index after a frame, while the Panel waits.
     warm_timer: slint::Timer,
     /// Sends the dock its ticks while a hover or leave delay runs.
@@ -516,7 +516,7 @@ where
                 }),
                 settings_timer: Cell::new(false),
                 clipboard_timer: Cell::new(None),
-                idle_timer: Cell::new(false),
+                idle_timer: Cell::new(None),
                 warm_timer: slint::Timer::default(),
                 dock_timer: slint::Timer::default(),
                 dock_pace: Cell::new(crate::dock::TICK),
@@ -1174,19 +1174,32 @@ where
     /// controller's clock decides whether the idle time is up. Using the library moves the
     /// deadline, so the timer may fire early and then waits again for what is left.
     fn arm_idle_lock(self: &Rc<Self>) {
-        if self.idle_timer.get() {
-            return;
-        }
         let Some(wait) = self.controller.borrow().idle_lock_wait() else {
             return;
         };
-        self.idle_timer.set(true);
+        let least = std::time::Duration::from_millis(250);
+        let wait = wait.max(least);
+        let at = std::time::Instant::now() + wait;
+        // One that fires later than this does not do ("Lock after" was made shorter). The two
+        // clocks are not read at one instant: a hair's difference is the same deadline.
+        if self
+            .idle_timer
+            .get()
+            .is_some_and(|armed| armed <= at + least)
+        {
+            return;
+        }
+        self.idle_timer.set(Some(at));
         let core = Rc::downgrade(self);
-        slint::Timer::single_shot(wait.max(std::time::Duration::from_millis(250)), move || {
+        slint::Timer::single_shot(wait, move || {
             let Some(core) = core.upgrade() else {
                 return;
             };
-            core.idle_timer.set(false);
+            if core.idle_timer.get() != Some(at) {
+                // A shorter one took its place.
+                return;
+            }
+            core.idle_timer.set(None);
             let locked = core.controller.borrow_mut().lock_if_idle();
             core.sync();
             if locked {
@@ -1682,6 +1695,45 @@ where
                 }
             });
         }
+        {
+            // Read and emptied by the lock, which holds the controller: only the window is touched.
+            let weak = window.as_weak();
+            core.controller.borrow_mut().set_quick_box(
+                crate::item_editor::Origin::Panel,
+                Rc::new(move || {
+                    let w = weak.upgrade()?;
+                    let (text, title) = (w.get_quick_text(), w.get_quick_title());
+                    if !w.get_quick_sensitive() {
+                        return None;
+                    }
+                    let kind = if w.get_quick_kind_touched() {
+                        w.get_quick_chosen_kind()
+                    } else {
+                        detect_kind_index(&text)
+                    };
+                    empty_field(
+                        &w,
+                        ui::PanelWindow::get_quick_text,
+                        ui::PanelWindow::set_quick_text,
+                    );
+                    empty_field(
+                        &w,
+                        ui::PanelWindow::get_quick_title,
+                        ui::PanelWindow::set_quick_title,
+                    );
+                    w.set_quick_kind_touched(false);
+                    // Sensitive stays on: whoever types on is still typing a secret.
+                    if text.trim().is_empty() && title.trim().is_empty() {
+                        return None;
+                    }
+                    Some(crate::controller::QuickText {
+                        text: text.to_string(),
+                        title: title.to_string(),
+                        kind: kind_of_index(kind),
+                    })
+                }),
+            );
+        }
         window.on_detect_kind(|text| detect_kind_index(text.as_str()));
         window.on_is_multi_line(|text| text.contains('\n'));
         window.on_payload_text(|data| {
@@ -1718,6 +1770,8 @@ where
             .panel_drop_row(index(from), index(onto)));
         wire!(on_row_dropped_above, |ctl, from, onto| ctl
             .panel_drop_row_above(index(from), index(onto)));
+        wire!(on_row_dropped_below, |ctl, from, onto| ctl
+            .panel_drop_row_below(index(from), index(onto)));
         wire!(on_row_dropped_on_tab, |ctl, row, tab| ctl
             .panel_drop_on_tab(index(row), index(tab)));
         wire!(on_text_dropped, |ctl, text| ctl
@@ -2263,6 +2317,32 @@ mod recent_cursor_tests {
         assert_eq!(cursor_after(&[5, 4, 3], 2, &[6, 5, 4]), None);
         assert_eq!(cursor_after(&[], 3, &[1]), None);
     }
+}
+
+/// Empties a text field of `w`, its own undo history included. Slint forgets that history when the
+/// app gives the field another text than the one it has, one turn of the event loop later. So a
+/// field that is empty already, where Ctrl+Z would bring back what was deleted, gets a space first.
+pub(crate) fn empty_field<W: ComponentHandle + 'static>(
+    w: &W,
+    get: fn(&W) -> slint::SharedString,
+    set: fn(&W, slint::SharedString),
+) {
+    if !get(w).is_empty() {
+        set(w, slint::SharedString::new());
+        return;
+    }
+    set(w, " ".into());
+    let weak = w.as_weak();
+    // The first timer may fire in the turn that also tells the field; the second one is after it.
+    slint::Timer::single_shot(std::time::Duration::ZERO, move || {
+        slint::Timer::single_shot(std::time::Duration::ZERO, move || {
+            if let Some(w) = weak.upgrade()
+                && get(&w) == " "
+            {
+                set(&w, slint::SharedString::new());
+            }
+        });
+    });
 }
 
 /// What `text` looks like, as the quick-add box's kind chip (0 Text, 1 Link, 2 Template, 3 Code).

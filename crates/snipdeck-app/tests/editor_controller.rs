@@ -22,6 +22,7 @@ use snipdeck_app::{
         PART_BYTES, SaveFailure,
     },
     item_preview::PreviewWords,
+    moment_format::MomentFormat,
     settings::Settings,
     toast::{ToastKind, ToastMessage},
 };
@@ -69,7 +70,13 @@ fn controller(
         },
         Box::new(FakeTargets::new(Some(demo::target()))),
         Box::new(clock.clone()),
-        Settings::default(),
+        // One date format on every PC, not this one's regional format.
+        Settings {
+            date_format: MomentFormat::default()
+                .with_custom("%Y-%m-%d")
+                .expect("a format"),
+            ..Settings::default()
+        },
     )
     .expect("controller");
     ctl.set_drafts(Drafts::in_data_dir(dir));
@@ -1063,6 +1070,85 @@ fn the_first_sensitive_item_makes_the_key_silently_and_is_stored_encrypted() {
             list: "Email replies".into()
         }
     );
+}
+
+/// Runs an archive job and every job that follows it, as a worker would.
+fn finish_archive(ctl: &mut Ctl, job: snipdeck_app::archive_job::ArchiveJob) {
+    use snipdeck_app::controller::ArchiveEnd;
+    if let ArchiveEnd::Again(next) = ctl.finish_archive(job.run()) {
+        finish_archive(ctl, next);
+    }
+}
+
+/// A sensitive Image or File item comes from an archive: the editor offers the switch for text
+/// kinds only, so saving another field of one must leave the mark and the encryption alone.
+#[test]
+fn renaming_an_imported_sensitive_picture_or_file_keeps_it_sensitive_and_encrypted() {
+    use snipdeck_app::controller::{Begun, ImportSource};
+    let data = tempfile::tempdir().expect("dir");
+    let elsewhere = tempfile::tempdir().expect("dir");
+    let mut ctl = on_disk(&SharedProvider::new(), true, data.path());
+    save_sensitive(&mut ctl, "Vault code", SECRET);
+
+    // The archive: a picture and a file, both sensitive, sealed under this library's key.
+    let png = tiny_png();
+    let mut source = Store::open(elsewhere.path()).expect("store");
+    demo::seed(&mut source, now()).expect("seed");
+    let list = source.all_items().expect("items")[0].list_id;
+    let picture = Format::Png(source.put(png.clone()).expect("put"));
+    let paper = source.put(SECRET.as_bytes().to_vec()).expect("put");
+    let paper = snipdeck_core::FileEntry::new("scan.txt", paper).expect("entry");
+    for (title, kind, format) in [
+        ("Passport photo", ItemKind::Image, picture),
+        ("Passport scan", ItemKind::File, Format::Files(vec![paper])),
+    ] {
+        let mut item = Item::new(list, title.to_owned(), kind, now());
+        item.sensitive = true;
+        let formats = Formats::new(vec![format]).expect("formats");
+        source
+            .insert_item(&item, &formats, Placement::Last)
+            .expect("insert");
+    }
+    let archive = elsewhere.path().join("vault.snipdeck");
+    let key = ctl.store().duplicate_data_key().expect("key");
+    snipdeck_portable::export_to_writer(
+        &source,
+        now(),
+        &snipdeck_portable::ExportOptions {
+            sensitive: snipdeck_portable::SensitivePolicy::Encrypt(&key),
+            ..Default::default()
+        },
+        &mut fs::File::create(&archive).expect("archive"),
+    )
+    .expect("export");
+    match ctl.begin_apply_import(&ImportSource::Snipdeck(archive)) {
+        Begun::Job(job) => finish_archive(&mut ctl, job),
+        other => panic!("an on-disk library hands out a job, got {other:?}"),
+    }
+
+    for (title, renamed) in [
+        ("Passport photo", "Renamed photo"),
+        ("Passport scan", "Renamed scan"),
+    ] {
+        let id = id_of(&ctl, title);
+        assert!(ctl.store().item(id).expect("item").sensitive, "imported so");
+        ctl.open_item_editor(id);
+        let v = view(&ctl);
+        ctl.item_editor_save(&EditorInput {
+            title: renamed.into(),
+            ..v.fields
+        });
+        assert!(!ctl.item_editor_open(), "saved");
+        let item = ctl.store().item(id).expect("item");
+        assert_eq!(item.title, renamed);
+        assert!(item.sensitive, "{renamed} is still sensitive");
+        assert_eq!(item.preview, "");
+        ctl.undo();
+        let item = ctl.store().item(id).expect("item");
+        assert_eq!(item.title, title);
+        assert!(item.sensitive, "and after Undo");
+    }
+    assert_no_plaintext(data.path(), &[SECRET.as_bytes(), &png]);
 }
 
 #[test]
@@ -2536,6 +2622,60 @@ fn a_prefilled_new_item_and_an_older_half_typed_one_are_both_kept() {
     }
     r.ctl.open_new_item(Origin::Main);
     assert_eq!(view(&r.ctl).fields.content, "");
+}
+
+/// A draft this version cannot read (a newer one wrote it) is somebody's text too.
+#[test]
+fn a_prefilled_new_item_does_not_take_the_place_of_an_unreadable_draft() {
+    let mut r = rig();
+    let folder = r.dir.path().join(snipdeck_app::drafts::FOLDER);
+    fs::create_dir_all(&folder).expect("folder");
+    let newer = r#"{"version":99,"content":"from a newer version"}"#;
+    fs::write(folder.join("new.json"), newer).expect("draft");
+    for sensitive in [false, true] {
+        r.ctl
+            .open_new_item_with(Origin::Main, "Dear", "", None, sensitive);
+        let v = view(&r.ctl);
+        r.ctl.item_editor_autosave(&v.fields);
+        r.ctl.item_editor_cancel();
+        assert_eq!(
+            fs::read_to_string(folder.join("new.json")).expect("still there"),
+            newer
+        );
+    }
+}
+
+#[test]
+fn an_empty_new_item_leaves_an_unreadable_draft_alone() {
+    let mut r = rig();
+    let folder = r.dir.path().join(snipdeck_app::drafts::FOLDER);
+    fs::create_dir_all(&folder).expect("folder");
+    let newer = r#"{"version":99,"content":"from a newer version"}"#;
+    fs::write(folder.join("new.json"), newer).expect("draft");
+    r.ctl.open_new_item(Origin::Main);
+    r.ctl.item_editor_cancel();
+    r.ctl.open_new_item(Origin::Main);
+    let v = view(&r.ctl);
+    r.ctl.item_editor_park(&typed(&v, "", "half a thought"));
+    assert_eq!(
+        fs::read_to_string(folder.join("new.json")).expect("still there"),
+        newer
+    );
+    r.ctl.open_new_item(Origin::Main);
+    assert_eq!(view(&r.ctl).fields.content, "half a thought");
+}
+
+/// Where no draft can be written, the person is told, also in an editor opened with text.
+#[test]
+fn a_prefilled_new_item_says_when_no_draft_can_be_kept() {
+    let mut r = rig();
+    // A file where the folder should be.
+    fs::write(r.dir.path().join(snipdeck_app::drafts::FOLDER), "x").expect("file");
+    r.ctl
+        .open_new_item_with(Origin::Main, "Dear", "", None, false);
+    let v = view(&r.ctl);
+    r.ctl.item_editor_autosave(&typed(&v, "", "Dear Ada"));
+    assert_eq!(view(&r.ctl).banner, Some(EditorProblem::DraftNotSaved));
 }
 
 #[test]

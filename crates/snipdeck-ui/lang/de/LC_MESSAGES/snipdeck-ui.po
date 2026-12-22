@@ -914,15 +914,25 @@ msgstr[1] "{} Farben als {} kopiert"
 msgid "Copied {}. HDR is on for this screen, so it is approximate."
 msgstr "{} kopiert. HDR ist auf diesem Bildschirm aktiv, daher ist der Wert ungefähr."
 
+msgid "Copied, without {} item that could not be read"
+msgid_plural "Copied, without {} items that could not be read"
+msgstr[0] "Kopiert, ohne {} Textbaustein, der nicht gelesen werden konnte"
+msgstr[1] "Kopiert, ohne {} Textbausteine, die nicht gelesen werden konnten"
+
 msgid "Copied, without {} item that has no text"
 msgid_plural "Copied, without {} items that have no text"
 msgstr[0] "Kopiert, ohne {} Textbaustein, der keinen Text hat"
 msgstr[1] "Kopiert, ohne {} Textbausteine, die keinen Text haben"
 
-msgid "Copied, without {} item that is sensitive or has no text"
-msgid_plural "Copied, without {} items that are sensitive or have no text"
-msgstr[0] "Kopiert, ohne {} Textbaustein, der vertraulich ist oder keinen Text hat"
-msgstr[1] "Kopiert, ohne {} Textbausteine, die vertraulich sind oder keinen Text haben"
+msgid "Copied, without {} item that has no text or could not be read"
+msgid_plural "Copied, without {} items that have no text or could not be read"
+msgstr[0] "Kopiert, ohne {} Textbaustein, der keinen Text hat oder nicht gelesen werden konnte"
+msgstr[1] "Kopiert, ohne {} Textbausteine, die keinen Text haben oder nicht gelesen werden konnten"
+
+msgid "Copied, without {} item that is sensitive, has no text or could not be read"
+msgid_plural "Copied, without {} items that are sensitive, have no text or could not be read"
+msgstr[0] "Kopiert, ohne {} Textbaustein, der vertraulich ist, keinen Text hat oder nicht gelesen werden konnte"
+msgstr[1] "Kopiert, ohne {} Textbausteine, die vertraulich sind, keinen Text haben oder nicht gelesen werden konnten"
 
 msgid "Copied, without {} sensitive item. Copy it on its own."
 msgid_plural "Copied, without {} sensitive items. Copy them one at a time."
@@ -1408,6 +1418,9 @@ msgstr "Schließen"
 msgid "Dismiss this hint"
 msgstr "Diesen Hinweis schließen"
 
+msgid "Dismiss this notice"
+msgstr "Diesen Hinweis schließen"
+
 msgid "Ditto"
 msgstr "Ditto"
 
@@ -1812,6 +1825,9 @@ msgstr "Gibt dem Panel eine Schaltfläche in der Taskleiste und einen Alt+Tab-Ei
 
 msgid "Globe"
 msgstr "Globus"
+
+msgid "Go back"
+msgstr "Zurück"
 
 msgid "Go to All items"
 msgstr "Zu Alle Textbausteine wechseln"
@@ -2900,8 +2916,14 @@ msgstr "Noch nichts kopiert"
 msgid "Nothing copied. Copy sensitive items one at a time."
 msgstr "Nichts kopiert. Kopiere vertrauliche Textbausteine einzeln."
 
-msgid "Nothing copied. These items are sensitive or have no text."
-msgstr "Nichts kopiert. Diese Textbausteine sind vertraulich oder haben keinen Text."
+msgid "Nothing copied. These items are sensitive, have no text or could not be read."
+msgstr "Nichts kopiert. Diese Textbausteine sind vertraulich, haben keinen Text oder konnten nicht gelesen werden."
+
+msgid "Nothing copied. These items could not be read."
+msgstr "Nichts kopiert. Diese Textbausteine konnten nicht gelesen werden."
+
+msgid "Nothing copied. These items have no text or could not be read."
+msgstr "Nichts kopiert. Diese Textbausteine haben keinen Text oder konnten nicht gelesen werden."
 
 msgid "Nothing copied. These items have no text."
 msgstr "Nichts kopiert. Diese Textbausteine haben keinen Text."
@@ -3082,6 +3104,9 @@ msgstr "Datenordner öffnen"
 
 msgid "Open donation page"
 msgstr "Spendenseite öffnen"
+
+msgid "Open folder"
+msgstr "Ordner öffnen"
 
 msgid "Open guide"
 msgstr "Anleitung öffnen"
@@ -3625,6 +3650,12 @@ msgstr "Beenden"
 msgid "Quit Snipdeck"
 msgstr "Snipdeck beenden"
 
+msgid "Quit and lose it"
+msgstr "Beenden und verlieren"
+
+msgid "Quit and lose what you typed?"
+msgstr "Beenden und das Getippte verlieren?"
+
 msgid "RGB"
 msgstr "RGB"
 
@@ -3829,6 +3860,9 @@ msgstr "Wiederherstellen"
 msgid "Restore a trashed list or board before you delete an item in it: deleting the list or board for good deletes everything inside."
 msgstr "Stelle eine Liste oder ein Board aus dem Papierkorb wieder her, bevor du einen Textbaustein darin löschst: Beim endgültigen Löschen der Liste oder des Boards wird der gesamte Inhalt gelöscht."
 
+msgid "Restore from a backup…"
+msgstr "Aus einer Sicherung wiederherstellen…"
+
 msgid "Restore selected item"
 msgstr "Ausgewählten Textbaustein wiederherstellen"
 
@@ -4002,6 +4036,11 @@ msgstr "Gespeichert in {}"
 
 msgid "Saved to {}. The same text was already in {}."
 msgstr "In {} gespeichert. Derselbe Text war schon in {}."
+
+msgid "Saved to {}. The tag {} was deleted meanwhile, so it was left out."
+msgid_plural "Saved to {}. The tags {} were deleted meanwhile, so they were left out."
+msgstr[0] "In {} gespeichert. Das Tag {} wurde inzwischen gelöscht und daher weggelassen."
+msgstr[1] "In {} gespeichert. Die Tags {} wurden inzwischen gelöscht und daher weggelassen."
 
 msgid "Saved {}"
 msgstr "Gespeichert {}"
@@ -4376,6 +4415,9 @@ msgstr "Snipdeck kann auf diesem PC keinen Schlüssel schützen, daher ist kein 
 msgid "Snipdeck can’t read that file. It may be in use or protected."
 msgstr "Snipdeck kann diese Datei nicht lesen. Sie wird möglicherweise verwendet oder ist geschützt."
 
+msgid "Snipdeck can’t read the text this item had before. What you typed is here. Saving replaces the old text, and this can’t be undone."
+msgstr "Snipdeck kann den bisherigen Text dieses Textbausteins nicht lesen. Deine Eingabe steht hier. Beim Speichern ersetzt sie den alten Text, und das lässt sich nicht rückgängig machen."
+
 msgid "Snipdeck can’t watch the clipboard, so Recent stays empty. Restart Snipdeck to try again."
 msgstr "Snipdeck kann die Zwischenablage nicht beobachten, daher bleibt „Zuletzt verwendet“ leer. Starte Snipdeck neu, um es erneut zu versuchen."
 
@@ -4487,8 +4529,17 @@ msgstr "Snipdeck: Textbausteine suchen"
 msgid "Snippets"
 msgstr "Textbausteine"
 
+msgid "Some files in your library can’t be read right now. Try again."
+msgstr "Einige Dateien in deiner Bibliothek können gerade nicht gelesen werden. Versuche es noch einmal."
+
 msgid "Some files were left out: together they are over 64 MB"
 msgstr "Einige Dateien wurden ausgelassen: Zusammen sind sie größer als 64 MB"
+
+msgid "Something you typed in a sensitive item is not saved yet. To get it back, close the editor that is open now."
+msgstr "Etwas, das du in einem vertraulichen Textbaustein getippt hast, ist noch nicht gespeichert. Es kommt zurück, wenn du den gerade offenen Editor schließt."
+
+msgid "Something you typed in a sensitive item is not saved yet. Unlock to get it back, or quit and lose it."
+msgstr "Etwas, das du in einem vertraulichen Textbaustein getippt hast, ist noch nicht gespeichert. Entsperre, um es zurückzubekommen, oder beende Snipdeck und verliere es."
 
 msgid "Sort by"
 msgstr "Sortieren nach"
@@ -4850,6 +4901,17 @@ msgstr "Der Dateidialog konnte nicht geöffnet werden. Gib stattdessen den Pfad 
 msgid "The file is on another computer. Opening it may send that computer your Windows sign-in details, so open it only if you trust it."
 msgstr "Die Datei liegt auf einem anderen Computer. Beim Öffnen können deine Windows-Anmeldedaten an diesen Computer gesendet werden. Öffne sie nur, wenn du ihm vertraust."
 
+msgid "The file of {} item in this library is damaged or missing and will be repaired from the backup."
+msgid_plural "The files of {} items in this library are damaged or missing and will be repaired from the backup."
+msgstr[0] "Die Datei von {} Textbaustein in dieser Bibliothek ist beschädigt oder fehlt und wird aus der Sicherung repariert."
+msgstr[1] "Die Dateien von {} Textbausteinen in dieser Bibliothek sind beschädigt oder fehlen und werden aus der Sicherung repariert."
+
+msgid "The file with this item’s content is missing, so nothing was opened or saved. If your Snipdeck folder is synced or on another drive, bring its files back and try again."
+msgstr "Die Datei mit dem Inhalt dieses Textbausteins fehlt, daher wurde nichts geöffnet oder gespeichert. Wenn dein Snipdeck-Ordner synchronisiert wird oder auf einem anderen Laufwerk liegt, stelle die Dateien wieder bereit und versuche es erneut."
+
+msgid "The file with this item’s content is missing, so nothing was saved."
+msgstr "Die Datei mit dem Inhalt dieses Textbausteins fehlt, daher wurde nichts gespeichert."
+
 msgid "The first {} of {} colours."
 msgstr "Die ersten {} von {} Farben."
 
@@ -5035,8 +5097,8 @@ msgstr "Dieses Board"
 msgid "This copy"
 msgstr "Diese Kopie"
 
-msgid "This copy uses another library. These Windows entries are shared and always open your usual library; this copy changes them only when you switch one here."
-msgstr "Diese Kopie nutzt eine andere Bibliothek. Diese Windows-Einträge sind gemeinsam und öffnen immer deine gewohnte Bibliothek; diese Kopie ändert sie nur, wenn du hier einen umschaltest."
+msgid "This copy uses another library. These Windows entries are shared and always open your usual library. The switches here show only what you set in this copy."
+msgstr "Diese Kopie verwendet eine andere Bibliothek. Diese Windows-Einträge werden gemeinsam genutzt und öffnen immer deine übliche Bibliothek. Die Schalter hier zeigen nur, was du in dieser Kopie eingestellt hast."
 
 msgid "This demo keeps nothing on disk, so there are no backups."
 msgstr "Diese Demo speichert nichts auf dem Datenträger, deshalb gibt es keine Sicherungen."
@@ -5069,6 +5131,9 @@ msgstr "Dies ist dein einziges Board. Füge ein weiteres hinzu, bevor du es lös
 
 msgid "This item is still open."
 msgstr "Dieser Textbaustein ist noch geöffnet."
+
+msgid "This item stays sensitive. The switch works only for text, code, link and template items."
+msgstr "Dieser Textbaustein bleibt vertraulich. Der Schalter gilt nur für Text-, Code-, Link- und Vorlagen-Textbausteine."
 
 msgid "This item was deleted, so nothing was saved."
 msgstr "Dieser Textbaustein wurde gelöscht, daher wurde nichts gespeichert."
@@ -5246,6 +5311,9 @@ msgstr "Fehlerbehebung…"
 
 msgid "Try a template"
 msgstr "Vorlage ausprobieren"
+
+msgid "Try again"
+msgstr "Erneut versuchen"
 
 msgid "Try another backup."
 msgstr "Versuche es mit einer anderen Sicherung."
@@ -5553,6 +5621,9 @@ msgstr "Deine Änderungen wurden nicht gespeichert."
 msgid "What you changed in this item has not been saved."
 msgstr "Deine Änderungen an diesem Textbaustein wurden nicht gespeichert."
 
+msgid "What you were typing in a sensitive item could not be brought back. You have to type it again."
+msgstr "Was du in einem vertraulichen Textbaustein eingegeben hast, konnte nicht wiederhergestellt werden. Du musst es noch einmal eingeben."
+
 msgid "Wheel"
 msgstr "Farbkreis"
 
@@ -5724,8 +5795,8 @@ msgstr "Deine Bibliothek wurde nach einiger Zeit gesperrt. Das Formular der vert
 msgid "Your library locked after a while. The sensitive item you were editing was closed without saving."
 msgstr "Deine Bibliothek wurde nach einiger Zeit gesperrt. Der vertrauliche Textbaustein, den du bearbeitet hast, wurde ohne Speichern geschlossen."
 
-msgid "Your library locked. What you were typing in the sensitive item is kept, and comes back when you unlock."
-msgstr "Deine Bibliothek wurde gesperrt. Was du im vertraulichen Textbaustein getippt hast, bleibt erhalten und kommt nach dem Entsperren zurück."
+msgid "Your library locked. What you were typing comes back when you unlock, as long as Snipdeck stays open."
+msgstr "Deine Bibliothek wurde gesperrt. Was du getippt hast, kommt nach dem Entsperren zurück, solange Snipdeck geöffnet bleibt."
 
 msgid "Your library was erased"
 msgstr "Deine Bibliothek wurde gelöscht"
@@ -6122,6 +6193,9 @@ msgstr "umsortieren später absenken Abschnitt"
 msgid "restore"
 msgstr "Wiederherstellen"
 
+msgid "restore backup damaged recover"
+msgstr "wiederherstellen Sicherung Backup beschädigt retten"
+
 msgid "s"
 msgstr "s"
 
@@ -6433,6 +6507,16 @@ msgid_plural "{} items had a title or source app longer than {} or {} characters
 msgstr[0] "{} Textbaustein hatte einen Titel oder eine Quell-App mit mehr als {} bzw. {} Zeichen, und der Text wurde gekürzt."
 msgstr[1] "{} Textbausteine hatten einen Titel oder eine Quell-App mit mehr als {} bzw. {} Zeichen, und der Text wurde gekürzt."
 
+msgid "{} item in this library can’t be read and will be brought back as a new item; the old one stays where it is."
+msgid_plural "{} items in this library can’t be read and will be brought back as new items; the old ones stay where they are."
+msgstr[0] "{} Textbaustein in dieser Bibliothek kann nicht gelesen werden und kommt als neuer Textbaustein zurück; der alte bleibt, wo er ist."
+msgstr[1] "{} Textbausteine in dieser Bibliothek können nicht gelesen werden und kommen als neue Textbausteine zurück; die alten bleiben, wo sie sind."
+
+msgid "{} item in this library could not be read and was brought back as a new item; the old one stays where it is."
+msgid_plural "{} items in this library could not be read and were brought back as new items; the old ones stay where they are."
+msgstr[0] "{} Textbaustein in dieser Bibliothek konnte nicht gelesen werden und wurde als neuer Textbaustein zurückgeholt; der alte bleibt, wo er ist."
+msgstr[1] "{} Textbausteine in dieser Bibliothek konnten nicht gelesen werden und wurden als neue Textbausteine zurückgeholt; die alten bleiben, wo sie sind."
+
 msgid "{} item pinned"
 msgid_plural "{} items pinned"
 msgstr[0] "{} Textbaustein angeheftet"
@@ -6447,6 +6531,11 @@ msgid "{} item unpinned"
 msgid_plural "{} items unpinned"
 msgstr[0] "{} Textbaustein nicht mehr angeheftet"
 msgstr[1] "{} Textbausteine nicht mehr angeheftet"
+
+msgid "{} item with a damaged or missing file was repaired."
+msgid_plural "{} items with damaged or missing files were repaired."
+msgstr[0] "{} Textbaustein mit beschädigter oder fehlender Datei wurde repariert."
+msgstr[1] "{} Textbausteine mit beschädigten oder fehlenden Dateien wurden repariert."
 
 msgid "{} item with an attachment that could not be read was left out when this file was made."
 msgid_plural "{} items with an attachment that could not be read were left out when this file was made."

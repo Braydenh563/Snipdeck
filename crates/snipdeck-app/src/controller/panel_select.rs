@@ -284,7 +284,7 @@ where
 
     /// Copies `ids`. One item is copied the way its Copy button does (every format, and the
     /// Sensitive rules for clearing). Several are joined with a line between them, in order,
-    /// as text; Sensitive items and items without text are left out, and the toast says how many.
+    /// as text; Sensitive items and items whose text is missing or unreadable are left out, and the toast says how many.
     pub(super) fn copy_items(&mut self, ids: &[ItemId]) -> Option<UseResult> {
         if let [id] = ids {
             return Some(self.use_item(*id, snipdeck_core::UseMode::Copy));
@@ -304,19 +304,22 @@ where
             .map(|items| items.into_iter().map(|i| (i.id, i.sensitive)).collect())
             .unwrap_or_default();
         for id in ids.iter().copied() {
-            let sensitive = match shown.get(&id) {
-                Some(sensitive) => *sensitive,
-                None => match self.store.item(id) {
-                    Ok(item) => item.sensitive,
-                    Err(_) => continue,
-                },
+            let sensitive = shown
+                .get(&id)
+                .copied()
+                .or_else(|| self.store.item(id).ok().map(|item| item.sensitive));
+            let Some(sensitive) = sensitive else {
+                gaps.unreadable += 1;
+                continue;
             };
             if sensitive {
                 gaps.sensitive += 1;
-            } else if let Ok(Some(text)) = usecase::item_text(&self.store, id) {
-                parts.push(text);
-            } else {
-                gaps.without_text += 1;
+                continue;
+            }
+            match usecase::item_text(&self.store, id) {
+                Ok(Some(text)) => parts.push(text),
+                Ok(None) => gaps.without_text += 1,
+                Err(_) => gaps.unreadable += 1,
             }
         }
         if parts.is_empty() {

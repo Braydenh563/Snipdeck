@@ -72,7 +72,8 @@ The normal download for a home user is `Snipdeck-Setup-<version>.exe`, built wit
   whatever the install folder is.
 - **Upgrade.** Run a newer Setup over the old one. It asks a running Snipdeck to quit (`snipdeck.exe --quit`,
   the same as tray > Quit) and waits up to 15 seconds. If it is still running, Setup stops with a message
-  telling you to quit it from the tray icon. A silent upgrade (`/VERYSILENT`) starts Snipdeck again afterwards
+  telling you to quit it from the tray icon. That also happens while Snipdeck asks about an unsaved Sensitive
+  text. A silent upgrade (`/VERYSILENT`) starts Snipdeck again afterwards
   if it was running. An old version that does not know `--quit` just times out the same way. If it was running,
   the "Start Snipdeck" box at the end of the wizard starts it with `--hidden`, so it comes back in the tray.
 - **Older over newer.** A Setup whose version is lower than the installed one warns that the library may already
