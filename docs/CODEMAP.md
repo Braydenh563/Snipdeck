@@ -11477,29 +11477,31 @@ a_new_database_is_created_at_the_latest_version | crates/snipdeck-store/src/migr
 migrating_twice_does_nothing_the_second_time | crates/snipdeck-store/src/migrations.rs:463
 a_v1_database_is_migrated_forward_and_keeps_its_data | crates/snipdeck-store/src/migrations.rs:471
 a_version_10_database_migrates_to_the_latest_keeping_its_data | crates/snipdeck-store/src/migrations.rs:491
-write_a_version_10_library | crates/snipdeck-store/src/migrations.rs:528
-v11_rebuilds_the_search_index_over_folded_text | crates/snipdeck-store/src/migrations.rs:552
-a_failing_migration_rolls_back_completely | crates/snipdeck-store/src/migrations.rs:590
-a_migration_leaving_dangling_references_is_refused | crates/snipdeck-store/src/migrations.rs:632
-a_newer_database_is_refused_without_being_touched | crates/snipdeck-store/src/migrations.rs:657
-an_older_binary_refuses_a_newer_file | crates/snipdeck-store/src/migrations.rs:684
-v13_widens_the_list_sort_and_adds_tag_colour_and_board_accent_and_icon | crates/snipdeck-store/src/migrations.rs:707
-v15_and_v16_add_a_parent_to_tags_and_groups_that_starts_empty | crates/snipdeck-store/src/migrations.rs:778
-v14_adds_a_group_colour_that_starts_empty | crates/snipdeck-store/src/migrations.rs:813
-someone_elses_sqlite_file_is_refused | crates/snipdeck-store/src/migrations.rs:845
-v17_adds_the_kept_items_record_empty_for_lists_already_in_the_trash | crates/snipdeck-store/src/migrations.rs:865
-v18_lets_a_list_be_a_palette_and_keeps_the_lists_it_had | crates/snipdeck-store/src/migrations.rs:887
-v2_and_v3_databases_upgrade_through_recent_and_labels | crates/snipdeck-store/src/migrations.rs:919
-migrating_an_existing_file_leaves_a_backup_first | crates/snipdeck-store/src/migrations.rs:950
-the_pre_v10_backup_keeps_no_previous_key_record | crates/snipdeck-store/src/migrations.rs:975
-plain_copy_with_one_entry | crates/snipdeck-store/src/migrations.rs:1014
-entries | crates/snipdeck-store/src/migrations.rs:1023
-older_rollback_copies_lose_their_plain_recent_entries_and_a_broken_one_is_deleted | crates/snipdeck-store/src/migrations.rs:1031
-a_scrubbed_copy_uses_no_journal_file_and_a_failed_scrub_does_not_fail_the_open | crates/snipdeck-store/src/migrations.rs:1049
-a_failed_backup_keeps_the_previous_rollback_copy | crates/snipdeck-store/src/migrations.rs:1074
-the_v1_fixture_file_migrates_forward_keeping_every_row_and_leaving_a_backup | crates/snipdeck-store/src/migrations.rs:1097
-regenerate_the_v8_fixture | crates/snipdeck-store/src/migrations.rs:1157
-version_19_keeps_the_key_record_and_an_older_build_refuses_the_file | crates/snipdeck-store/src/migrations.rs:1182
+write_version_10 | crates/snipdeck-store/src/migrations.rs:524
+write_a_version_10_library | crates/snipdeck-store/src/migrations.rs:546
+time_the_search_rebuild | crates/snipdeck-store/src/migrations.rs:555
+v11_rebuilds_the_search_index_over_folded_text | crates/snipdeck-store/src/migrations.rs:566
+a_failing_migration_rolls_back_completely | crates/snipdeck-store/src/migrations.rs:604
+a_migration_leaving_dangling_references_is_refused | crates/snipdeck-store/src/migrations.rs:646
+a_newer_database_is_refused_without_being_touched | crates/snipdeck-store/src/migrations.rs:671
+an_older_binary_refuses_a_newer_file | crates/snipdeck-store/src/migrations.rs:698
+v13_widens_the_list_sort_and_adds_tag_colour_and_board_accent_and_icon | crates/snipdeck-store/src/migrations.rs:721
+v15_and_v16_add_a_parent_to_tags_and_groups_that_starts_empty | crates/snipdeck-store/src/migrations.rs:792
+v14_adds_a_group_colour_that_starts_empty | crates/snipdeck-store/src/migrations.rs:827
+someone_elses_sqlite_file_is_refused | crates/snipdeck-store/src/migrations.rs:859
+v17_adds_the_kept_items_record_empty_for_lists_already_in_the_trash | crates/snipdeck-store/src/migrations.rs:879
+v18_lets_a_list_be_a_palette_and_keeps_the_lists_it_had | crates/snipdeck-store/src/migrations.rs:901
+v2_and_v3_databases_upgrade_through_recent_and_labels | crates/snipdeck-store/src/migrations.rs:933
+migrating_an_existing_file_leaves_a_backup_first | crates/snipdeck-store/src/migrations.rs:964
+the_pre_v10_backup_keeps_no_previous_key_record | crates/snipdeck-store/src/migrations.rs:989
+plain_copy_with_one_entry | crates/snipdeck-store/src/migrations.rs:1028
+entries | crates/snipdeck-store/src/migrations.rs:1037
+older_rollback_copies_lose_their_plain_recent_entries_and_a_broken_one_is_deleted | crates/snipdeck-store/src/migrations.rs:1045
+a_scrubbed_copy_uses_no_journal_file_and_a_failed_scrub_does_not_fail_the_open | crates/snipdeck-store/src/migrations.rs:1063
+a_failed_backup_keeps_the_previous_rollback_copy | crates/snipdeck-store/src/migrations.rs:1088
+the_v1_fixture_file_migrates_forward_keeping_every_row_and_leaving_a_backup | crates/snipdeck-store/src/migrations.rs:1111
+regenerate_the_v8_fixture | crates/snipdeck-store/src/migrations.rs:1171
+version_19_keeps_the_key_record_and_an_older_build_refuses_the_file | crates/snipdeck-store/src/migrations.rs:1196
 
 ### crates/snipdeck-store/src/migrations/properties.rs
 
@@ -13197,7 +13199,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-store/src/crypto/provider.rs` (inline) | 5 |
 | `crates/snipdeck-store/src/error.rs` (inline) | 2 |
 | `crates/snipdeck-store/src/fts.rs` (inline) | 2 |
-| `crates/snipdeck-store/src/migrations.rs` (inline) | 26 |
+| `crates/snipdeck-store/src/migrations.rs` (inline) | 27 |
 | `crates/snipdeck-store/src/migrations/properties.rs` (inline) | 2 |
 | `crates/snipdeck-store/src/schema.rs` (inline) | 15 |
 | `crates/snipdeck-store/src/store.rs` (inline) | 17 |
