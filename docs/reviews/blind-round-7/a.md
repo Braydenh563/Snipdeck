@@ -5,7 +5,10 @@ The build carries an uncommitted test-only patch: high contrast and text size fr
 Raw reports: `a-p1.md` to `a-p5.md`. "Repeated" means the coordinator did the steps again in a fresh instance and measured the result; library state was read from `snipdeck.db`.
 
 Counts: 7 high, 23 medium, 13 low. No crash. Data loss: H3 (groups) and H6 (no backup of the first day). One blocked task: one list back out of a backup (P3), a known limit.
-Known or new: the audit comparison, the finish plan and `now.md` were searched by keyword. Known: M14 and M23 (named in `docs/SPEC.md` as not built), M1 (by design, wording open). Related: M12 (audit row 25, Recent without an undo step). No match for the rest, so they are taken as new.
+Known or new, against the rows of the audit comparison, the finish plan and `now.md` at a966f04e:
+- Known: H3 (audit row 12), M20 (row 40), M21 (row 65), M14 and M23 (named in `docs/SPEC.md` as not built), M1 (adding only is by design; the wording is open).
+- Related: H2 and H5 (row 13, the cursor stays at a row number), H7 (`critic-manager-row-invisible-high-contrast`, fixed for Manage lists and boards only), M12 (row 25).
+- No match found for the rest, so they are taken as new. P1's "Delete for good?" report may touch row 5, but it did not repeat.
 
 ## Tasks
 
