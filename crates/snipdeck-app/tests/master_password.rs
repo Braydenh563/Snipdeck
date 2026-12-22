@@ -984,7 +984,8 @@ fn last_answers_are_never_kept_from_a_sensitive_template_and_a_lock_forgets_them
             kind: snipdeck_core::ItemKind::Template,
             sensitive,
             title: title.into(),
-            content: "Dear {field:Name}".into(),
+            // The editor stops at a second item with the same content.
+            content: format!("{title}: dear {{field:Name}}"),
             ..v.fields
         });
         let items = r.ctl.store().all_items().expect("items");
