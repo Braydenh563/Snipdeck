@@ -11021,37 +11021,38 @@ list | crates/snipdeck-portable/src/plan.rs:607
 note_sensitive_trigger | crates/snipdeck-portable/src/plan.rs:616
 note_trigger | crates/snipdeck-portable/src/plan.rs:629
 write | crates/snipdeck-portable/src/plan.rs:653
-make_groups | crates/snipdeck-portable/src/plan.rs:761
-new_group | crates/snipdeck-portable/src/plan.rs:860
-Joins | crates/snipdeck-portable/src/plan.rs:869
-impl Joins | crates/snipdeck-portable/src/plan.rs:879
-of | crates/snipdeck-portable/src/plan.rs:880
-pair | crates/snipdeck-portable/src/plan.rs:896
-LiveGroups | crates/snipdeck-portable/src/plan.rs:917
-impl LiveGroups | crates/snipdeck-portable/src/plan.rs:919
-parent | crates/snipdeck-portable/src/plan.rs:920
-depth | crates/snipdeck-portable/src/plan.rs:925
-pair | crates/snipdeck-portable/src/plan.rs:932
-build_item | crates/snipdeck-portable/src/plan.rs:989
-put | crates/snipdeck-portable/src/plan.rs:1066
-resolve | crates/snipdeck-portable/src/plan.rs:1074
-tests | crates/snipdeck-portable/src/plan.rs:1085
-at | crates/snipdeck-portable/src/plan.rs:1093
-name | crates/snipdeck-portable/src/plan.rs:1097
-asset | crates/snipdeck-portable/src/plan.rs:1101
-item | crates/snipdeck-portable/src/plan.rs:1108
-two_boards | crates/snipdeck-portable/src/plan.rs:1119
-a_sensitive_item_is_known_by_id_and_version_or_by_place_and_time | crates/snipdeck-portable/src/plan.rs:1147
-library | crates/snipdeck-portable/src/plan.rs:1177
-state | crates/snipdeck-portable/src/plan.rs:1204
-apply_writes_everything_and_reuses_existing_tags | crates/snipdeck-portable/src/plan.rs:1223
-a_failure_at_any_point_leaves_the_library_as_it_was | crates/snipdeck-portable/src/plan.rs:1248
-tags_clash_by_the_stores_key_not_by_lower_casing | crates/snipdeck-portable/src/plan.rs:1281
-rolling_back_never_touches_what_the_user_trashed | crates/snipdeck-portable/src/plan.rs:1310
-what_the_library_has_is_dropped_by_content_and_empty_boards_vanish | crates/snipdeck-portable/src/plan.rs:1326
-content_hash_ignores_titles_and_distinguishes_format_and_order | crates/snipdeck-portable/src/plan.rs:1366
-the_stored_hash_of_an_existing_item_matches_the_plan_hash | crates/snipdeck-portable/src/plan.rs:1385
-hashing_plain_items_makes_no_per_item_formats_call | crates/snipdeck-portable/src/plan.rs:1476
+archived_groups | crates/snipdeck-portable/src/plan.rs:762
+ListGroups | crates/snipdeck-portable/src/plan.rs:771
+impl ListGroups | crates/snipdeck-portable/src/plan.rs:778
+add | crates/snipdeck-portable/src/plan.rs:779
+make_groups | crates/snipdeck-portable/src/plan.rs:812
+new_group | crates/snipdeck-portable/src/plan.rs:912
+LiveGroups | crates/snipdeck-portable/src/plan.rs:921
+impl LiveGroups | crates/snipdeck-portable/src/plan.rs:923
+read | crates/snipdeck-portable/src/plan.rs:924
+parent | crates/snipdeck-portable/src/plan.rs:929
+depth | crates/snipdeck-portable/src/plan.rs:934
+pair | crates/snipdeck-portable/src/plan.rs:947
+build_item | crates/snipdeck-portable/src/plan.rs:995
+put | crates/snipdeck-portable/src/plan.rs:1072
+resolve | crates/snipdeck-portable/src/plan.rs:1080
+tests | crates/snipdeck-portable/src/plan.rs:1091
+at | crates/snipdeck-portable/src/plan.rs:1099
+name | crates/snipdeck-portable/src/plan.rs:1103
+asset | crates/snipdeck-portable/src/plan.rs:1107
+item | crates/snipdeck-portable/src/plan.rs:1114
+two_boards | crates/snipdeck-portable/src/plan.rs:1125
+a_sensitive_item_is_known_by_id_and_version_or_by_place_and_time | crates/snipdeck-portable/src/plan.rs:1153
+library | crates/snipdeck-portable/src/plan.rs:1183
+state | crates/snipdeck-portable/src/plan.rs:1210
+apply_writes_everything_and_reuses_existing_tags | crates/snipdeck-portable/src/plan.rs:1229
+a_failure_at_any_point_leaves_the_library_as_it_was | crates/snipdeck-portable/src/plan.rs:1254
+tags_clash_by_the_stores_key_not_by_lower_casing | crates/snipdeck-portable/src/plan.rs:1287
+rolling_back_never_touches_what_the_user_trashed | crates/snipdeck-portable/src/plan.rs:1316
+what_the_library_has_is_dropped_by_content_and_empty_boards_vanish | crates/snipdeck-portable/src/plan.rs:1332
+content_hash_ignores_titles_and_distinguishes_format_and_order | crates/snipdeck-portable/src/plan.rs:1372
+the_stored_hash_of_an_existing_item_matches_the_plan_hash | crates/snipdeck-portable/src/plan.rs:1391
+hashing_plain_items_makes_no_per_item_formats_call | crates/snipdeck-portable/src/plan.rs:1482
 
 ### crates/snipdeck-portable/src/report.rs
 
@@ -13507,7 +13508,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-portable/tests/expanders.rs` | 41 |
 | `crates/snipdeck-portable/tests/foreign_files.rs` | 4 |
 | `crates/snipdeck-portable/tests/forged_preview.rs` | 1 |
-| `crates/snipdeck-portable/tests/groups.rs` | 26 |
+| `crates/snipdeck-portable/tests/groups.rs` | 30 |
 | `crates/snipdeck-portable/tests/hostile.rs` | 23 |
 | `crates/snipdeck-portable/tests/import_linear.rs` | 6 |
 | `crates/snipdeck-portable/tests/importers.rs` | 43 |

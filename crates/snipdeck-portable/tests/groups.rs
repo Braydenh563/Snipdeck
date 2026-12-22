@@ -952,3 +952,77 @@ fn a_restore_that_fails_while_joining_or_moving_groups_leaves_the_library_as_it_
         assert_healthy(&s);
     }
 }
+
+// ---- After one restore the groups have new ids: join by name only when it is certain ---------
+
+/// Every group of the first list as its members' titles, sorted, so only who is with whom counts.
+fn companies(s: &Store) -> Vec<Vec<String>> {
+    let mut all: Vec<Vec<String>> = tree(s).into_iter().map(|row| row.2).collect();
+    all.sort();
+    all
+}
+
+/// Restores `original`'s export into an empty library, deletes `gone` for good there, restores
+/// the same file again, and says who is with whom.
+fn restored_twice(original: &Store, gone: &[&str]) -> Vec<Vec<String>> {
+    let bytes = export_bytes(original, &ExportOptions::default());
+    let mut s = store();
+    import_again(&mut s, &bytes, &restoring());
+    delete_for_good(&mut s, gone);
+    import_again(&mut s, &bytes, &restoring());
+    assert_healthy(&s);
+    companies(&s)
+}
+
+/// Two lists both named "Replies", each with its own "Pair": x in one, y in the other.
+fn two_replies() -> Store {
+    let mut s = store();
+    let b = board(&mut s, "Work");
+    for title in ["x", "y"] {
+        let l = list(&mut s, b.id, "Replies");
+        let item = text_item(&mut s, l.id, title, title).id;
+        s.create_group(&Group::new(l.id, name("Pair")), &[item])
+            .unwrap();
+    }
+    s
+}
+
+#[test]
+fn a_second_restore_keeps_two_lists_groups_apart_when_the_second_ones_item_is_gone() {
+    assert_eq!(restored_twice(&two_replies(), &["y"]), [["x"], ["y"]]);
+}
+
+#[test]
+fn a_second_restore_keeps_two_lists_groups_apart_when_the_first_ones_item_is_gone() {
+    assert_eq!(restored_twice(&two_replies(), &["x"]), [["x"], ["y"]]);
+}
+
+#[test]
+fn a_second_restore_keeps_two_groups_of_one_name_apart() {
+    let mut s = store();
+    let b = board(&mut s, "Work");
+    let l = list(&mut s, b.id, "Replies");
+    let ids: Vec<_> = ["a", "b", "c", "d"]
+        .iter()
+        .map(|t| text_item(&mut s, l.id, t, t).id)
+        .collect();
+    for pair in ids.chunks(2) {
+        s.create_group(&Group::new(l.id, name("Twin")), pair)
+            .unwrap();
+    }
+    assert_eq!(restored_twice(&s, &["a", "b"]), [["a", "b"], ["c", "d"]]);
+}
+
+#[test]
+fn a_second_restore_still_joins_the_one_group_of_its_name() {
+    let mut s = store();
+    let b = board(&mut s, "Work");
+    let l = list(&mut s, b.id, "Replies");
+    let ids: Vec<_> = ["a", "b"]
+        .iter()
+        .map(|t| text_item(&mut s, l.id, t, t).id)
+        .collect();
+    s.create_group(&Group::new(l.id, name("Pair")), &ids)
+        .unwrap();
+    assert_eq!(restored_twice(&s, &["a"]), [["a", "b"]]);
+}

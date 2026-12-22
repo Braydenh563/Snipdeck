@@ -267,6 +267,6 @@ match that pattern exactly (a real date) are ever pruned. Sensitive items are en
 library key or left out. Restoring is an import (`backup::restore`): boards come back under
 their own names, items already in the library are skipped, and in a list the library still has
 a group takes its missing items: the group with the archived id, wherever it is now and whatever
-it is called; else one under the same parent with the same name, or with a name differing only
-in case, that no other archived group has by id. A group that is gone is made again inside its
-parent where three levels leave room.
+it is called; else one under the same parent with the same name (ignoring case), only if exactly
+one archived group landing in that list and exactly one of its groups have that parent and name.
+A group not matched is made again, inside its parent where three levels leave room.
