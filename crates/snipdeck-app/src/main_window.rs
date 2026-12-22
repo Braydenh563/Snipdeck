@@ -842,6 +842,7 @@ impl MainModel {
             self.anchor = None;
         }
         self.keep_cursor_on(under_cursor);
+        self.join_highlight();
         self.stale = false;
         Ok(())
     }
@@ -862,6 +863,23 @@ impl MainModel {
             .and_then(|k| keys.iter().position(|n| *n == k))
             .unwrap_or(self.cursor)
             .min(keys.len().saturating_sub(1));
+    }
+
+    /// One current item: while rows are highlighted the cursor is on one of them, so the Details pane, Enter and
+    /// Delete cannot name a row that is not. A group's header keeps the cursor: it is never highlighted itself, and
+    /// [`Self::targets`] acts on the highlight from there.
+    fn join_highlight(&mut self) {
+        let keys = self.keys();
+        if self.selected.is_empty()
+            || keys
+                .get(self.cursor)
+                .is_some_and(|k| matches!(k, Key::Group(_)) || self.selected.contains(k))
+        {
+            return;
+        }
+        if let Some(at) = keys.iter().position(|k| self.selected.contains(k)) {
+            self.cursor = at;
+        }
     }
 
     // ---- What is shown -------------------------------------------------------------------------
@@ -1438,8 +1456,11 @@ impl MainModel {
 
     /// Loads the sorts of All items, Pinned and the tag views (see [`sort_key`](Self::sort_key)).
     pub fn set_section_sorts(&mut self, sorts: BTreeMap<String, Sort>) {
+        let under_cursor = self.entry_under_cursor();
         self.sorts = sorts;
         self.generation += 1;
+        self.keep_cursor_on(under_cursor);
+        self.join_highlight();
     }
 
     /// The open section's sort (manual where it has none).
@@ -1737,9 +1758,48 @@ impl MainModel {
         self.view = view;
     }
 
-    /// Moves the keyboard cursor (clamped to the rows).
+    /// Moves the keyboard cursor (clamped to the rows). The highlight comes with it: a row that is not highlighted
+    /// becomes the only one that is.
     pub fn set_cursor(&mut self, index: usize) {
-        self.cursor = index.min(self.keys().len().saturating_sub(1));
+        let keys = self.keys();
+        let at = index.min(keys.len().saturating_sub(1));
+        match keys.get(at) {
+            Some(k) if !self.selected.contains(k) => self.select(at, SelectMode::Replace),
+            _ => self.cursor = at,
+        }
+    }
+
+    /// Whether any of `ids` is highlighted.
+    #[must_use]
+    pub fn highlights(&self, ids: &[ItemId]) -> bool {
+        ids.iter().any(|id| self.selected.contains(&Key::Item(*id)))
+    }
+
+    /// With nothing highlighted, highlights the item under the cursor: after a delete, the one that moved up.
+    pub fn highlight_cursor(&mut self) {
+        if self.selected.is_empty()
+            && let Some(Key::Item(id)) = self.keys().get(self.cursor)
+        {
+            self.selected.insert(Key::Item(*id));
+            self.anchor = Some(Key::Item(*id));
+        }
+    }
+
+    /// Highlights those of `ids` now shown, the cursor on the first.
+    pub fn select_items(&mut self, ids: &[ItemId]) {
+        let keys = self.keys();
+        let found: Vec<Key> = keys
+            .iter()
+            .copied()
+            .filter(|k| matches!(k, Key::Item(id) if ids.contains(id)))
+            .collect();
+        if found.is_empty() {
+            return;
+        }
+        self.anchor = found.first().copied();
+        self.selected = found.into_iter().collect();
+        self.cursor = 0;
+        self.join_highlight();
     }
 
     /// Makes item `id` the one selected row, when it is among the rows now shown.
@@ -1782,6 +1842,10 @@ impl MainModel {
             self.anchor = None;
         }
         self.cursor = index;
+        // Ctrl+click that takes the highlight off a row leaves the cursor on one still highlighted.
+        if mode == SelectMode::Toggle {
+            self.join_highlight();
+        }
     }
 
     /// Selects every row (headers aside).
@@ -1810,7 +1874,9 @@ impl MainModel {
             .copied()
             .filter(|k| self.selected.contains(k))
             .collect();
-        if selected.len() > 1 {
+        // With the cursor on a group's header (Shift+arrow passes through one) the highlight is what is acted on.
+        let header = matches!(keys.get(index), Some(Key::Group(_)));
+        if selected.len() > 1 || (header && !selected.is_empty()) {
             selected
         } else {
             keys.get(index)

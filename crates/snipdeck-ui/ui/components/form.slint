@@ -1072,3 +1072,52 @@ export component NumberStepper inherits Rectangle {
         }
     }
 }
+
+// A Segmented where its options fit side by side in `room`, else a SelectField with the same choices, so no label is
+// ever cut off (longer languages at large text). Up to four options.
+export component FittedChoice inherits Rectangle {
+    in property <[string]> options;
+    in property <int> current: 0;
+    in property <string> label;
+    // The width asked for, and the most there is.
+    in property <length> wanted;
+    in property <length> room;
+    callback chosen(index: int);
+    callback focused();
+
+    measure := Text {
+        visible: false;
+        text: root.options[0] + root.options[1] + root.options[2] + root.options[3];
+        font-family: Fonts.sans;
+        font-size: Type.base;
+        font-weight: Type.semibold;
+    }
+    // Each segment is its label and 12px either side, a step apart.
+    property <length> natural: measure.preferred-width + root.options.length * (2 * Space.s3 + Space.s1);
+    property <bool> fits: root.natural <= root.room;
+
+    width: min(max(root.wanted, root.fits ? root.natural : 0px), root.room);
+    min-height: body.preferred-height;
+    preferred-height: body.preferred-height;
+
+    body := VerticalLayout {
+        if root.fits: Segmented {
+            label: root.label;
+            options: root.options;
+            current: root.current;
+            chosen(i) => { root.chosen(i); }
+            changed has-focus => {
+                if (self.has-focus) { root.focused(); }
+            }
+        }
+        if !root.fits: SelectField {
+            label: root.label;
+            options: root.options;
+            current: root.current;
+            chosen(i) => { root.chosen(i); }
+            changed has-focus => {
+                if (self.has-focus) { root.focused(); }
+            }
+        }
+    }
+}

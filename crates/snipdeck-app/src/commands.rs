@@ -494,6 +494,8 @@ pub struct Context<'a> {
     pub hotkeys: &'a Hotkeys,
     /// There is an item under the cursor.
     pub has_item: bool,
+    /// The item the Delete commands would take is highlighted: with nothing highlighted they are not offered.
+    pub highlighted: bool,
     /// That item is a row of the Main window, not the Panel's: the Move and Tags choosers open
     /// over it.
     pub main_item: bool,
@@ -593,8 +595,8 @@ pub fn available(command: Command, ctx: &Context<'_>) -> bool {
         | Command::DuplicateItem
         | Command::EditItem
         | Command::UsePlain
-        | Command::TrashItem
         | Command::AddToStack => ctx.has_item && !ctx.in_trash,
+        Command::TrashItem => ctx.has_item && !ctx.in_trash && ctx.highlighted,
         Command::PinItem => ctx.has_item && !ctx.in_trash && !ctx.item_pinned,
         Command::UnpinItem => ctx.has_item && !ctx.in_trash && ctx.item_pinned,
         Command::MakeTemplate => ctx.main_item && ctx.several && !ctx.in_trash,
@@ -608,7 +610,8 @@ pub fn available(command: Command, ctx: &Context<'_>) -> bool {
         Command::Redo => ctx.can_redo,
         Command::Lock => ctx.lock_set,
         Command::EmptyTrash => ctx.trash_full,
-        Command::RestoreItem | Command::DeleteForever => ctx.has_item && ctx.in_trash,
+        Command::RestoreItem => ctx.has_item && ctx.in_trash,
+        Command::DeleteForever => ctx.has_item && ctx.in_trash && ctx.highlighted,
         Command::Symbols => ctx.symbols,
         Command::Colours => ctx.colours,
         Command::SavedColours => ctx.colours && ctx.saved_colours,
@@ -887,6 +890,7 @@ mod tests {
         Context {
             hotkeys,
             has_item: true,
+            highlighted: true,
             main_item: true,
             several: true,
             item_pinned: false,

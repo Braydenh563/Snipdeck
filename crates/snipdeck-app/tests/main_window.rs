@@ -2132,3 +2132,279 @@ fn a_one_character_cjk_search_waits_for_the_next_key_and_any_act_runs_it_first()
         assert_eq!(r.ctl.borrow_mut().main_screen().query, "月");
     });
 }
+
+// ---- One current item: the highlight, Details and Delete name one row -------------------------
+
+/// Every sort a list or a system view can have (0 is Manual).
+const SORTS: [i32; 6] = [0, 1, 2, 3, 4, 5];
+
+impl Rig {
+    fn highlighted(&self) -> Vec<String> {
+        self.ui
+            .get_rows()
+            .iter()
+            .filter(|r| r.selected)
+            .map(|r| r.title.to_string())
+            .collect()
+    }
+
+    fn settle(&self) {
+        self.binding.redraw();
+        slint::platform::update_timers_and_animations();
+    }
+
+    fn pick_row(&self, at: i32) {
+        self.ui.set_cursor(at);
+        self.ui.invoke_select_requested(at, SelectMode::Replace);
+        self.settle();
+    }
+
+    /// Saves a new text item through the editor, as Ctrl+N and Ctrl+Return do.
+    fn new_item(&self, title: &str) {
+        self.ui.invoke_new_item_requested();
+        {
+            let mut ctl = self.ctl.borrow_mut();
+            let view = ctl.item_editor_view().expect("the editor");
+            ctl.item_editor_save(&snipdeck_app::item_editor::EditorInput {
+                title: title.to_owned(),
+                content: "new".to_owned(),
+                ..view.fields.clone()
+            });
+            assert!(!ctl.item_editor_open(), "saved");
+        }
+        self.settle();
+    }
+
+    /// The rows that are items, not group headers.
+    fn item_titles(&self) -> Vec<String> {
+        self.ui
+            .get_rows()
+            .iter()
+            .filter(|r| !r.is_header)
+            .map(|r| r.title.to_string())
+            .collect()
+    }
+
+    /// What disagrees between the highlight, the Details pane and what the Delete key takes. With nothing
+    /// highlighted the key takes nothing. Deletes, so it ends a case.
+    fn split(&self, case: &str) -> Option<String> {
+        self.settle();
+        let shown = self.highlighted();
+        let detail = self.ui.get_detail();
+        let detail = detail.has_item.then(|| detail.title.to_string());
+        let before = self.item_titles();
+        self.ui.invoke_focus_items();
+        press(self.window(), &key(Key::Delete));
+        self.settle();
+        let after = self.item_titles();
+        let gone: Vec<String> = before.into_iter().filter(|t| !after.contains(t)).collect();
+        let agree = gone == shown
+            && detail
+                .as_ref()
+                .is_none_or(|d| shown.is_empty() || shown.contains(d));
+        (!agree).then(|| {
+            format!("{case}: highlighted {shown:?}, Details {detail:?}, Delete took {gone:?}")
+        })
+    }
+}
+
+/// The item cases of the report, under every sort.
+#[test]
+fn the_highlighted_row_is_the_one_details_shows_and_delete_takes() {
+    on_ui_thread(|| {
+        let mut bad = Vec::new();
+        for sort in SORTS {
+            let sorted = |row: i32| {
+                let r = rig();
+                r.pick_row(row);
+                r.ui.invoke_sort_chosen(sort, false);
+                r.settle();
+                r
+            };
+            let case = |name: &str| format!("sort {sort}, {name}");
+
+            bad.extend(sorted(3).split(&case("sort changed")));
+
+            let r = sorted(1);
+            r.new_item("Brand new");
+            bad.extend(r.split(&case("new item saved")));
+
+            let r = sorted(0);
+            r.pick_row(3);
+            r.ui.invoke_item_action(ItemAction::Use, 3);
+            r.settle();
+            bad.extend(r.split(&case("item used")));
+
+            let r = sorted(0);
+            r.pick_row(3);
+            {
+                let mut ctl = r.ctl.borrow_mut();
+                ctl.panel_delete_mode(true);
+                ctl.panel_delete_row(0);
+            }
+            bad.extend(r.split(&case("row deleted in another window")));
+
+            let r = rig_clipboard("captured text");
+            r.ui.invoke_sort_chosen(sort, false);
+            r.pick_row(2);
+            assert!(r.ctl.borrow_mut().capture_clipboard(), "saved");
+            bad.extend(r.split(&case("a capture arrived")));
+
+            let r = sorted(2);
+            r.ui.invoke_query_changed("e".into());
+            r.settle();
+            r.pick_row(1);
+            r.ui.invoke_query_changed("".into());
+            bad.extend(r.split(&case("search cleared")));
+
+            let r = sorted(1);
+            r.pick_row(2);
+            let title = r.highlighted();
+            r.ui.invoke_focus_items();
+            press(r.window(), &key(Key::Delete));
+            r.settle();
+            r.ui.invoke_undo_requested();
+            r.settle();
+            if r.highlighted() != title {
+                bad.push(case(&format!(
+                    "undo highlights {:?}, not {title:?}",
+                    r.highlighted()
+                )));
+            }
+            bad.extend(r.split(&case("delete, undo, delete")));
+        }
+        let r = rig();
+        bad.extend(r.split("nothing highlighted at open"));
+        assert!(bad.is_empty(), "{bad:#?}");
+    });
+}
+
+/// A real pointer drag from one element to another.
+fn drag(window: &slint::Window, from: &ElementHandle, to: &ElementHandle) {
+    let (start, end) = (centre(from), centre(to));
+    let button = slint::platform::PointerEventButton::Left;
+    window.dispatch_event(slint::platform::WindowEvent::PointerMoved { position: start });
+    window.dispatch_event(slint::platform::WindowEvent::PointerPressed {
+        position: start,
+        button,
+    });
+    for step in 1..=10_u8 {
+        let t = f32::from(step) / 10.0;
+        let position = slint::LogicalPosition::new(
+            start.x + (end.x - start.x) * t,
+            start.y + (end.y - start.y) * t,
+        );
+        window.dispatch_event(slint::platform::WindowEvent::PointerMoved { position });
+        i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(30));
+    }
+    window.dispatch_event(slint::platform::WindowEvent::PointerReleased {
+        position: end,
+        button,
+    });
+    i_slint_backend_testing::mock_elapsed_time(Duration::from_secs(1));
+    slint::platform::update_timers_and_animations();
+}
+
+/// The same after a drag, and after Ctrl+click takes the highlight off the row the cursor is on.
+#[test]
+fn a_drag_or_a_toggle_leaves_the_highlight_and_delete_on_one_row() {
+    on_ui_thread(|| {
+        let mut bad = Vec::new();
+        // The first list with four items or more.
+        let in_list = || {
+            let r = rig();
+            for list in 0..i32::try_from(r.list_names().len()).unwrap() {
+                r.open_list(list);
+                r.settle();
+                if r.titles().len() >= 4 {
+                    return r;
+                }
+            }
+            panic!("no list with four items");
+        };
+        for (name, onto_list) in [("within the list", false), ("onto a list", true)] {
+            let r = in_list();
+            r.pick_row(0);
+            let titles = r.titles();
+            let target = if onto_list {
+                let other = r
+                    .list_names()
+                    .into_iter()
+                    .nth(usize::from(r.ui.get_section_index() == 0))
+                    .unwrap();
+                element_titled(&r.ui, &other)
+            } else {
+                element_titled(&r.ui, &titles[1])
+            };
+            drag(r.window(), &element_titled(&r.ui, &titles[2]), &target);
+            bad.extend(r.split(&format!("drag {name}")));
+        }
+        let r = in_list();
+        r.pick_row(0);
+        r.ui.set_cursor(1);
+        r.ui.invoke_select_requested(1, SelectMode::Toggle);
+        r.ui.invoke_select_requested(1, SelectMode::Toggle);
+        bad.extend(r.split("Ctrl+click twice on a second row"));
+
+        // A group above the highlighted row is folded.
+        let r = in_list();
+        r.pick_row(0);
+        r.ui.invoke_select_requested(1, SelectMode::Toggle);
+        r.ctl.borrow_mut().main_group_marked(1);
+        r.ctl.borrow_mut().main_group_rename_ended();
+        r.settle();
+        let header = r.ui.get_rows().iter().position(|row| row.is_header);
+        let header = i32::try_from(header.expect("a group header")).unwrap();
+        r.pick_row(i32::try_from(r.titles().len()).unwrap() - 1);
+        let kept = r.highlighted();
+        r.ui.invoke_group_collapsed_set(header, true);
+        r.settle();
+        assert_eq!(
+            r.highlighted(),
+            kept,
+            "folding a group above leaves the highlight"
+        );
+        bad.extend(r.split("a group folded above the row"));
+
+        // A group in the middle of the list: rows 1 and 2 in it, its header at row 1.
+        let grouped = || {
+            let r = in_list();
+            r.pick_row(1);
+            r.ui.invoke_select_requested(2, SelectMode::Toggle);
+            r.ctl.borrow_mut().main_group_marked(1);
+            // The new group asks for its name: keep the one it has.
+            r.ctl.borrow_mut().main_group_rename_ended();
+            r.settle();
+            assert!(r.ui.get_rows().row_data(1).unwrap().is_header, "the header");
+            r
+        };
+        let r = grouped();
+        r.pick_row(0);
+        r.ui.invoke_focus_items();
+        chord(r.window(), &[Key::Shift], &key(Key::DownArrow));
+        r.settle();
+        assert_eq!(r.ui.get_cursor(), 1, "on the header");
+        bad.extend(r.split("Shift+Down onto a header"));
+
+        let r = grouped();
+        r.pick_row(1);
+        r.ui.invoke_focus_items();
+        chord(r.window(), &[Key::Control], "a");
+        r.settle();
+        bad.extend(r.split("Ctrl+A from a header"));
+
+        let r = in_list();
+        r.pick_row(1);
+        let next = r.titles()[2].clone();
+        r.ui.invoke_focus_items();
+        press(r.window(), &key(Key::Delete));
+        r.settle();
+        if r.highlighted() != [next.clone()] {
+            bad.push(format!(
+                "after a delete: highlighted {:?}, not {next:?}",
+                r.highlighted()
+            ));
+        }
+        assert!(bad.is_empty(), "{bad:#?}");
+    });
+}

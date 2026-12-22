@@ -321,7 +321,10 @@ export component OnboardingWindow inherits Window {
     }
     changed dark => { Palette.dark = root.dark; }
     // A step's own controls (Back included) leave with the step: the keys go to Next again, which every step keeps (ux 2).
-    changed step => { next-button.take-focus(); }
+    changed step => {
+        steps-scroll.scroll-to(0px);
+        next-button.take-focus();
+    }
 
     scope := FocusScope {
         // The key scope is not a Tab stop: it has no ring, so a Tab onto it would change nothing on screen.
@@ -333,6 +336,11 @@ export component OnboardingWindow inherits Window {
                 if (root.step == 0) {
                     root.skip-requested();
                 }
+                return accept;
+            }
+            // A step taller than the window scrolls: the keyboard reads it too.
+            if (event.text == Key.PageDown || event.text == Key.PageUp) {
+                steps-scroll.scroll-by((event.text == Key.PageDown ? 0.8 : -0.8) * steps-scroll.height);
                 return accept;
             }
             return reject;
