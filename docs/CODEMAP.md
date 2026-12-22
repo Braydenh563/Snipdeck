@@ -11570,25 +11570,26 @@ Stored | crates/snipdeck-store/src/recent.rs:486
 Raw | crates/snipdeck-store/src/recent.rs:488
 rows | crates/snipdeck-store/src/recent.rs:499
 reseal | crates/snipdeck-store/src/recent.rs:571
-has_plain | crates/snipdeck-store/src/recent.rs:674
-encrypt_plain | crates/snipdeck-store/src/recent.rs:685
-impl RecentRepo for Store | crates/snipdeck-store/src/recent.rs:717
-add_recent | crates/snipdeck-store/src/recent.rs:718
-recent_seals_rich | crates/snipdeck-store/src/recent.rs:727
-recent_payload | crates/snipdeck-store/src/recent.rs:731
-prune_recent_blobs | crates/snipdeck-store/src/recent.rs:735
-recent_revision | crates/snipdeck-store/src/recent.rs:739
-recent | crates/snipdeck-store/src/recent.rs:743
-delete_recent | crates/snipdeck-store/src/recent.rs:747
-clear_recent | crates/snipdeck-store/src/recent.rs:762
-prune_recent | crates/snipdeck-store/src/recent.rs:777
-blobs_of | crates/snipdeck-store/src/recent.rs:788
-impl Store | crates/snipdeck-store/src/recent.rs:806
-quietly | crates/snipdeck-store/src/recent.rs:808
-add_recent_inner | crates/snipdeck-store/src/recent.rs:816
-recent_payload_inner | crates/snipdeck-store/src/recent.rs:927
-prune_recent_blobs_inner | crates/snipdeck-store/src/recent.rs:988
-prune_recent_inner | crates/snipdeck-store/src/recent.rs:1017
+row_is_lost | crates/snipdeck-store/src/recent.rs:679
+has_plain | crates/snipdeck-store/src/recent.rs:692
+encrypt_plain | crates/snipdeck-store/src/recent.rs:703
+impl RecentRepo for Store | crates/snipdeck-store/src/recent.rs:737
+add_recent | crates/snipdeck-store/src/recent.rs:738
+recent_seals_rich | crates/snipdeck-store/src/recent.rs:747
+recent_payload | crates/snipdeck-store/src/recent.rs:751
+prune_recent_blobs | crates/snipdeck-store/src/recent.rs:755
+recent_revision | crates/snipdeck-store/src/recent.rs:759
+recent | crates/snipdeck-store/src/recent.rs:763
+delete_recent | crates/snipdeck-store/src/recent.rs:767
+clear_recent | crates/snipdeck-store/src/recent.rs:782
+prune_recent | crates/snipdeck-store/src/recent.rs:797
+blobs_of | crates/snipdeck-store/src/recent.rs:808
+impl Store | crates/snipdeck-store/src/recent.rs:826
+quietly | crates/snipdeck-store/src/recent.rs:828
+add_recent_inner | crates/snipdeck-store/src/recent.rs:836
+recent_payload_inner | crates/snipdeck-store/src/recent.rs:947
+prune_recent_blobs_inner | crates/snipdeck-store/src/recent.rs:1008
+prune_recent_inner | crates/snipdeck-store/src/recent.rs:1037
 
 ### crates/snipdeck-store/src/repo.rs
 
@@ -13191,7 +13192,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-store/tests/open.rs` | 26 |
 | `crates/snipdeck-store/tests/ordering.rs` | 19 |
 | `crates/snipdeck-store/tests/properties.rs` | 2 |
-| `crates/snipdeck-store/tests/recent.rs` | 28 |
+| `crates/snipdeck-store/tests/recent.rs` | 29 |
 | `crates/snipdeck-store/tests/release_guard.rs` | 3 |
 | `crates/snipdeck-store/tests/remanence.rs` | 5 |
 | `crates/snipdeck-store/tests/search.rs` | 19 |

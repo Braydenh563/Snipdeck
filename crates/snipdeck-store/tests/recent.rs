@@ -648,6 +648,55 @@ mod at_rest {
         );
     }
 
+    /// The one blob file under `dir`.
+    #[cfg(unix)]
+    fn the_blob(dir: &std::path::Path) -> std::path::PathBuf {
+        let mut found = Vec::new();
+        for sub in std::fs::read_dir(dir.join("blobs")).unwrap() {
+            let sub = sub.unwrap().path();
+            if sub.is_dir() {
+                found.extend(std::fs::read_dir(sub).unwrap().map(|f| f.unwrap().path()));
+            }
+        }
+        assert_eq!(found.len(), 1, "{found:?}");
+        found.remove(0)
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_passing_read_error_during_a_key_change_keeps_the_entry() {
+        let dir = tempfile::tempdir().unwrap();
+        let p = provider();
+        let mut s = Store::open(dir.path()).unwrap();
+        s.create_key_ring(&ring(&p), None).unwrap();
+        let png = picture(&marker("busy"));
+        let th = thumb();
+        let id = s.add_recent(image(&png, &th, 9), None, at(1)).unwrap();
+        let file = the_blob(dir.path());
+        let aside = dir.path().join("aside");
+        std::fs::rename(&file, &aside).unwrap();
+        // A link to itself: reading it fails with an I/O error that is not "no such file".
+        std::os::unix::fs::symlink(&file, &file).unwrap();
+        let record = s.key_record().unwrap().unwrap();
+        let rotation = ring(&p).rotate(&record, None, None).unwrap();
+        assert!(matches!(s.rotate_key_ring(rotation), Err(Error::Io(_))));
+
+        // The disk is fine again: nothing was removed and the key was not changed.
+        std::fs::remove_file(&file).unwrap();
+        std::fs::rename(&aside, &file).unwrap();
+        assert_eq!(s.recent().unwrap().len(), 1);
+        assert_eq!(
+            s.recent_payload(id).unwrap(),
+            Some(RecentPayload::Image(png.clone()))
+        );
+        let rotation = ring(&p).rotate(&record, None, None).unwrap();
+        s.rotate_key_ring(rotation).unwrap();
+        assert_eq!(
+            s.recent_payload(id).unwrap(),
+            Some(RecentPayload::Image(png))
+        );
+    }
+
     #[test]
     fn gc_keeps_recent_blobs() {
         let dir = tempfile::tempdir().unwrap();

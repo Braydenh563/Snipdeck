@@ -662,12 +662,30 @@ pub(crate) fn reseal(
             )?;
             Ok::<_, Error>(())
         })();
-        if sealed.is_err() {
+        if let Err(e) = sealed {
+            if !row_is_lost(&e) {
+                return Err(e);
+            }
             conn.execute("DELETE FROM recent_entries WHERE id = ?1", params![id])?;
             stale.extend(blob.and_then(|b| b.parse::<BlobRef>().ok()));
         }
     }
     Ok(stale)
+}
+
+/// Whether an error while re-sealing a row means the row itself is unreadable (it cannot be
+/// opened, its blob is gone or damaged, or it clashes), rather than a failure that may pass (a
+/// file or database error) and must roll the whole change back.
+fn row_is_lost(error: &Error) -> bool {
+    match error {
+        Error::Crypto(_)
+        | Error::Corrupt(_)
+        | Error::Core(_)
+        | Error::BlobCorrupt { .. }
+        | Error::NotFound { .. } => true,
+        Error::Sqlite(e) => e.sqlite_error_code() == Some(rusqlite::ErrorCode::ConstraintViolation),
+        _ => false,
+    }
 }
 
 /// Whether any row is still plain text.
@@ -680,7 +698,7 @@ pub(crate) fn has_plain(conn: &Connection) -> Result<bool> {
 }
 
 /// Seals every plain row with `key` (and re-keys its duplicate hash). Returns how many. A row
-/// that cannot be sealed is deleted (not counted).
+/// that cannot be sealed is deleted (not counted); a database error fails the whole call.
 /// Idempotent: sealed rows are not touched.
 pub(crate) fn encrypt_plain(conn: &Connection, key: &DataKey) -> Result<usize> {
     let plain: Vec<(i64, Vec<u8>, Option<Vec<u8>>)> = conn
@@ -703,12 +721,14 @@ pub(crate) fn encrypt_plain(conn: &Connection, key: &DataKey) -> Result<usize> {
             )?;
             Ok::<_, Error>(())
         })();
-        if sealed.is_ok() {
-            sealed_rows += 1;
-        } else {
+        match sealed {
+            Ok(()) => sealed_rows += 1,
             // A convenience row that cannot be sealed (damaged text, a clash) is deleted rather
             // than left plain or allowed to keep the library locked.
-            conn.execute("DELETE FROM recent_entries WHERE id = ?1", params![id])?;
+            Err(e) if row_is_lost(&e) => {
+                conn.execute("DELETE FROM recent_entries WHERE id = ?1", params![id])?;
+            }
+            Err(e) => return Err(e),
         }
     }
     Ok(sealed_rows)

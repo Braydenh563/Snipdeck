@@ -20,6 +20,7 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 ### Fixed
 - **Undo keeps the place.** Undoing a move puts the item back next to the item that was above it, even after the list was renumbered; undoing a tag delete finds the tag by the same name rule the library uses.
 - When Undo of a text edit can no longer bring back the dropped formatting, the notice says that only the plain text came back.
+- Changing the encryption key no longer removes a Recent entry because of a passing disk or database error; the change stops and nothing is altered.
 - A failed **Delete forever** or **Empty Trash** says why, and nothing is removed.
 - Undo history is held in memory up to 64 MiB; past that the oldest steps are forgotten.
 - **The saved colours list has one name.** The list the Colours tab saves to is called **Saved colours**; a library whose list is still called **Colours** has it renamed once, automatically, the first time this version opens it (a list you renamed is left alone). **Remove all** beside Saved now says how many it removes ("Remove all (37)") and so does the message that offers Undo.
