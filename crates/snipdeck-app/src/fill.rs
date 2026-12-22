@@ -79,6 +79,10 @@ pub struct FillModel {
     initial: Vec<String>,
     /// What "Use last answers" would put in each field: the answers of one earlier form, chosen when this one opened.
     offered: Vec<Option<String>>,
+    /// The template that earlier form was for.
+    offered_from: Option<ItemId>,
+    /// The fields the user set, also one set back to what the template put there.
+    touched: Vec<bool>,
     /// The library locked while the form was open: its answers are not kept.
     answers_not_kept: bool,
 }
@@ -108,6 +112,8 @@ impl FillModel {
             selection: None,
             initial,
             offered: Vec::new(),
+            offered_from: None,
+            touched: vec![false; fields.len()],
             answers_not_kept: false,
         };
         model.refresh_enabled();
@@ -199,6 +205,7 @@ impl FillModel {
         let Some(field) = self.fields.get_mut(index) else {
             return;
         };
+        self.touched[index] = true;
         match field.kind {
             FieldKind::Choice => {
                 let Some(chosen) = field.options.iter().position(|o| o == value) else {
@@ -221,7 +228,10 @@ impl FillModel {
     /// Offers the answers of the earlier form in `last` that fits best (see [`LastAnswers::offer`]).
     #[must_use]
     pub fn with_last(mut self, last: &LastAnswers) -> Self {
-        self.offered = last.offer(&self);
+        if let Some((from, answers)) = last.offer(&self) {
+            self.offered = answers;
+            self.offered_from = Some(from);
+        }
         self
     }
 
@@ -237,10 +247,21 @@ impl FillModel {
         !self.answers_not_kept
     }
 
-    /// Whether field `index` holds something else than when the form opened.
+    /// The template whose answers are offered.
+    #[must_use]
+    pub fn offered_from(&self) -> Option<ItemId> {
+        self.offered_from
+    }
+
+    /// Whether the user answered field `index`. Picking what was already there is an answer too; a
+    /// field emptied again is not.
     #[must_use]
     pub fn is_answered(&self, index: usize) -> bool {
-        self.fields.get(index).map(|f| &f.value) != self.initial.get(index)
+        self.fields.get(index).is_some_and(|field| {
+            self.initial.get(index) != Some(&field.value)
+                || self.touched[index]
+                    && (field.kind == FieldKind::Toggle || !field.value.trim().is_empty())
+        })
     }
 
     /// What "Use last answers" would fill in now, by field: never one the user answered, nor one in a
@@ -307,7 +328,9 @@ impl FillModel {
     /// Missing values leave their fields as they are.
     pub fn set_values(&mut self, values: &[String]) {
         for (index, value) in values.iter().enumerate() {
-            self.set_value(index, value);
+            if self.fields.get(index).is_some_and(|f| f.value != *value) {
+                self.set_value(index, value);
+            }
         }
     }
 

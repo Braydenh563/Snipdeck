@@ -112,6 +112,26 @@ fn a_template_made_sensitive_later_takes_its_answers_away() {
 }
 
 #[test]
+fn an_open_form_stops_offering_once_the_template_is_deleted_or_made_sensitive() {
+    for delete in [false, true] {
+        let (mut w, sent, late) = two_templates();
+        submit(&mut w, sent, &["Ana", "5120"]);
+        w.ctl.use_item(late, UseMode::Copy);
+        assert_eq!(offered(&w), ["Ana", "5120"]);
+        if delete {
+            w.ctl
+                .store
+                .trash(snipdeck_store::Trashable::Item(sent), w.clock.now())
+                .expect("trash");
+        } else {
+            make_sensitive(&mut w, sent);
+        }
+        assert!(offered(&w).is_empty(), "deleted: {delete}");
+        assert!(w.ctl.use_last_answers().is_empty());
+    }
+}
+
+#[test]
 fn a_lock_forgets_the_answers_also_those_of_a_form_open_over_it() {
     let (mut w, sent, late) = two_templates();
     submit(&mut w, sent, &["Ana", "5120"]);

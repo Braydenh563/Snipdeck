@@ -439,10 +439,13 @@ where
     /// "Use last answers": the fields not answered yet take the answers their questions were given last.
     /// Returns what changed, by field.
     pub fn use_last_answers(&mut self) -> Vec<(usize, String)> {
+        let answers = self
+            .fill
+            .as_ref()
+            .map_or_else(Vec::new, |fill| self.offered_answers(fill));
         let Some(fill) = &mut self.fill else {
-            return Vec::new();
+            return answers;
         };
-        let answers = fill.last_answers();
         for (index, value) in &answers {
             fill.set_value(*index, value);
         }
@@ -510,6 +513,19 @@ where
         self.remember_fill();
         self.fill = None;
         Some(submission)
+    }
+
+    /// What `fill` offers now: nothing once the template the answers were given to is deleted or made
+    /// sensitive, also while the form is open.
+    pub(super) fn offered_answers(&self, fill: &FillModel) -> Vec<(usize, String)> {
+        if fill
+            .offered_from()
+            .is_some_and(|item| self.store.item(item).is_ok_and(|i| !i.sensitive))
+        {
+            fill.last_answers()
+        } else {
+            Vec::new()
+        }
     }
 
     /// Keeps the open form's answers for "Use last answers", never those of a sensitive template (an item that

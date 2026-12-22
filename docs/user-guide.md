@@ -119,8 +119,8 @@ question has a default: the defaults are already filled in.
 
 **Use last answers.** Two templates often ask the same thing: the customer's name in the greeting, and again in the
 follow-up. When a question with the same name was answered before, in this or another template, the form offers
-**Use last answers** at the top and shows what it would fill in. Everything offered comes from one form, so one
-customer's name never meets another's order number. Nothing is filled in until you press it, and it leaves alone what
+**Use last answers** at the top and shows what it would fill in. What it offers always comes from one form, never
+pieced together from several. Nothing is filled in until you press it, and it leaves alone what
 you have typed. If you go to another app to look something up and the form closes, what you had typed is offered when
 you open it again. The answers are kept in memory only: they are gone when Snipdeck closes or the library locks, and
 answers to a sensitive template are never kept.

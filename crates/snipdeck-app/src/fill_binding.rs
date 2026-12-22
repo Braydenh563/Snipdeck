@@ -503,9 +503,10 @@ fn render(
         window.set_fields(model(fill.fields.iter().map(|f| form_field(f, &hint))));
         set_calendar(&window.global::<ui::CalendarWords<'_>>(), &fill.calendar);
     }
-    // The row stays for as long as the form is open once it was offered, so the fields never move under the pointer.
+    // Once there was something to offer the row stays for as long as the form is open, so the fields never
+    // move under the pointer.
     let last = &fill.last_answers;
-    if differs(&|p| p.seq == fill.seq) {
+    if !last.is_empty() || differs(&|p| p.seq == fill.seq) {
         window.set_offers_last(!last.is_empty());
     }
     window.set_can_fill_last(!last.is_empty());

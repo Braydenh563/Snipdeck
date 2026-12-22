@@ -74,23 +74,23 @@ impl LastAnswers {
         self.0.clear();
     }
 
-    /// What the latest form that can add something to `form` would put in each of its fields; empty when
-    /// there is none.
+    /// The latest form that can add something to `form`: its template, and what it would put in each field.
     #[must_use]
-    pub fn offer(&self, form: &FillModel) -> Vec<Option<String>> {
+    pub fn offer(&self, form: &FillModel) -> Option<(ItemId, Vec<Option<String>>)> {
         self.0
             .iter()
             .map(|last| {
-                form.fields()
+                let offer = form
+                    .fields()
                     .iter()
                     .map(|field| {
                         let answer = last.answers.get(&question_key(field))?;
                         value_for(field, answer, form).filter(|v| *v != field.value)
                     })
-                    .collect::<Vec<_>>()
+                    .collect::<Vec<_>>();
+                (last.item, offer)
             })
-            .find(|offer| offer.iter().any(Option::is_some))
-            .unwrap_or_default()
+            .find(|(_, offer)| offer.iter().any(Option::is_some))
     }
 }
 
@@ -208,6 +208,19 @@ mod tests {
         assert_eq!(next.last_answers(), found(&[(0, "one")]));
         next.set_value(0, "mine");
         assert_eq!(next.last_answers(), []);
+    }
+
+    #[test]
+    fn a_choice_the_user_made_is_kept_also_when_the_template_had_made_the_same() {
+        let src = "{choice:Size|S|M}{optional:Gift}g{/optional}{field:Name}";
+        let last = after(&[(src, &["M", TOGGLE_ON, "Ana"])]);
+        let mut form = form_in(src, "en").with_last(&last);
+        form.set_value(0, "S");
+        form.set_value(1, TOGGLE_ON);
+        form.set_value(1, "");
+        form.set_value(2, "B");
+        form.set_value(2, "");
+        assert_eq!(form.last_answers(), found(&[(2, "Ana")]), "emptied is open");
     }
 
     #[test]

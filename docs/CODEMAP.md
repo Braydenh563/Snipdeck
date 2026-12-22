@@ -1951,68 +1951,69 @@ set_moment_custom | crates/snipdeck-app/src/controller/use_ctl.rs:418
 fill | crates/snipdeck-app/src/controller/use_ctl.rs:426
 fill_changed | crates/snipdeck-app/src/controller/use_ctl.rs:431
 use_last_answers | crates/snipdeck-app/src/controller/use_ctl.rs:441
-fill_date_picked | crates/snipdeck-app/src/controller/use_ctl.rs:455
-close_sensitive_fill | crates/snipdeck-app/src/controller/use_ctl.rs:469
-cancel_fill | crates/snipdeck-app/src/controller/use_ctl.rs:483
-take_fill | crates/snipdeck-app/src/controller/use_ctl.rs:494
-remember_fill | crates/snipdeck-app/src/controller/use_ctl.rs:517
-run_fill | crates/snipdeck-app/src/controller/use_ctl.rs:526
-submit_fill | crates/snipdeck-app/src/controller/use_ctl.rs:548
-quick_capture_main | crates/snipdeck-app/src/controller/use_ctl.rs:560
-panel_drop_text | crates/snipdeck-app/src/controller/use_ctl.rs:625
-quick_add_taken | crates/snipdeck-app/src/controller/use_ctl.rs:632
-quick_add | crates/snipdeck-app/src/controller/use_ctl.rs:650
-save_text | crates/snipdeck-app/src/controller/use_ctl.rs:747
-save_rich | crates/snipdeck-app/src/controller/use_ctl.rs:752
-save_shaped | crates/snipdeck-app/src/controller/use_ctl.rs:758
-stack_walk_over | crates/snipdeck-app/src/controller/use_ctl.rs:824
-stack_view | crates/snipdeck-app/src/controller/use_ctl.rs:829
-toggle_stack_mark | crates/snipdeck-app/src/controller/use_ctl.rs:866
-stack_marked | crates/snipdeck-app/src/controller/use_ctl.rs:885
-show_stack_marked | crates/snipdeck-app/src/controller/use_ctl.rs:890
-add_to_stack | crates/snipdeck-app/src/controller/use_ctl.rs:899
-end_stack | crates/snipdeck-app/src/controller/use_ctl.rs:916
-clear_stack | crates/snipdeck-app/src/controller/use_ctl.rs:924
-undo_clear_stack | crates/snipdeck-app/src/controller/use_ctl.rs:940
-item_is_gone | crates/snipdeck-app/src/controller/use_ctl.rs:958
-prune_stack | crates/snipdeck-app/src/controller/use_ctl.rs:968
-paste_back | crates/snipdeck-app/src/controller/use_ctl.rs:990
-paste_restart | crates/snipdeck-app/src/controller/use_ctl.rs:1007
-paste_next | crates/snipdeck-app/src/controller/use_ctl.rs:1026
-refocus_for_paste | crates/snipdeck-app/src/controller/use_ctl.rs:1094
-aimed_window | crates/snipdeck-app/src/controller/use_ctl.rs:1106
-paste_pending | crates/snipdeck-app/src/controller/use_ctl.rs:1121
-set_on_paste_waiting | crates/snipdeck-app/src/controller/use_ctl.rs:1127
-claim_paste_timer | crates/snipdeck-app/src/controller/use_ctl.rs:1133
-paste_timer_next | crates/snipdeck-app/src/controller/use_ctl.rs:1142
-take_tick_changed | crates/snipdeck-app/src/controller/use_ctl.rs:1151
-paste_tick | crates/snipdeck-app/src/controller/use_ctl.rs:1157
-start_queued_use | crates/snipdeck-app/src/controller/use_ctl.rs:1189
-queue_use | crates/snipdeck-app/src/controller/use_ctl.rs:1202
-can_queue_use | crates/snipdeck-app/src/controller/use_ctl.rs:1219
-begin_use | crates/snipdeck-app/src/controller/use_ctl.rs:1230
-drain_paste | crates/snipdeck-app/src/controller/use_ctl.rs:1237
-start_waiting_paste | crates/snipdeck-app/src/controller/use_ctl.rs:1249
-paste_toast | crates/snipdeck-app/src/controller/use_ctl.rs:1279
-finish_use | crates/snipdeck-app/src/controller/use_ctl.rs:1296
-run_use | crates/snipdeck-app/src/controller/use_ctl.rs:1322
-read_use_inputs | crates/snipdeck-app/src/controller/use_ctl.rs:1337
-target_for_use | crates/snipdeck-app/src/controller/use_ctl.rs:1382
-route_now | crates/snipdeck-app/src/controller/use_ctl.rs:1395
-run_use_erasing | crates/snipdeck-app/src/controller/use_ctl.rs:1405
-schedule_clipboard_clear | crates/snipdeck-app/src/controller/use_ctl.rs:1529
-arm_clipboard_clear | crates/snipdeck-app/src/controller/use_ctl.rs:1555
-copy_private_selection | crates/snipdeck-app/src/controller/use_ctl.rs:1586
-cut_private_selection | crates/snipdeck-app/src/controller/use_ctl.rs:1613
-follow_restored_clipboard | crates/snipdeck-app/src/controller/use_ctl.rs:1628
-clipboard_clear_wait | crates/snipdeck-app/src/controller/use_ctl.rs:1642
-clear_clipboard_if_due | crates/snipdeck-app/src/controller/use_ctl.rs:1654
-clear_pending_clipboard_now | crates/snipdeck-app/src/controller/use_ctl.rs:1667
-forget_secret_files | crates/snipdeck-app/src/controller/use_ctl.rs:1685
-clear_clipboard | crates/snipdeck-app/src/controller/use_ctl.rs:1693
-selection_range | crates/snipdeck-app/src/controller/use_ctl.rs:1733
-still_aimed | crates/snipdeck-app/src/controller/use_ctl.rs:1741
-still_in_front | crates/snipdeck-app/src/controller/use_ctl.rs:1752
+fill_date_picked | crates/snipdeck-app/src/controller/use_ctl.rs:458
+close_sensitive_fill | crates/snipdeck-app/src/controller/use_ctl.rs:472
+cancel_fill | crates/snipdeck-app/src/controller/use_ctl.rs:486
+take_fill | crates/snipdeck-app/src/controller/use_ctl.rs:497
+offered_answers | crates/snipdeck-app/src/controller/use_ctl.rs:520
+remember_fill | crates/snipdeck-app/src/controller/use_ctl.rs:533
+run_fill | crates/snipdeck-app/src/controller/use_ctl.rs:542
+submit_fill | crates/snipdeck-app/src/controller/use_ctl.rs:564
+quick_capture_main | crates/snipdeck-app/src/controller/use_ctl.rs:576
+panel_drop_text | crates/snipdeck-app/src/controller/use_ctl.rs:641
+quick_add_taken | crates/snipdeck-app/src/controller/use_ctl.rs:648
+quick_add | crates/snipdeck-app/src/controller/use_ctl.rs:666
+save_text | crates/snipdeck-app/src/controller/use_ctl.rs:763
+save_rich | crates/snipdeck-app/src/controller/use_ctl.rs:768
+save_shaped | crates/snipdeck-app/src/controller/use_ctl.rs:774
+stack_walk_over | crates/snipdeck-app/src/controller/use_ctl.rs:840
+stack_view | crates/snipdeck-app/src/controller/use_ctl.rs:845
+toggle_stack_mark | crates/snipdeck-app/src/controller/use_ctl.rs:882
+stack_marked | crates/snipdeck-app/src/controller/use_ctl.rs:901
+show_stack_marked | crates/snipdeck-app/src/controller/use_ctl.rs:906
+add_to_stack | crates/snipdeck-app/src/controller/use_ctl.rs:915
+end_stack | crates/snipdeck-app/src/controller/use_ctl.rs:932
+clear_stack | crates/snipdeck-app/src/controller/use_ctl.rs:940
+undo_clear_stack | crates/snipdeck-app/src/controller/use_ctl.rs:956
+item_is_gone | crates/snipdeck-app/src/controller/use_ctl.rs:974
+prune_stack | crates/snipdeck-app/src/controller/use_ctl.rs:984
+paste_back | crates/snipdeck-app/src/controller/use_ctl.rs:1006
+paste_restart | crates/snipdeck-app/src/controller/use_ctl.rs:1023
+paste_next | crates/snipdeck-app/src/controller/use_ctl.rs:1042
+refocus_for_paste | crates/snipdeck-app/src/controller/use_ctl.rs:1110
+aimed_window | crates/snipdeck-app/src/controller/use_ctl.rs:1122
+paste_pending | crates/snipdeck-app/src/controller/use_ctl.rs:1137
+set_on_paste_waiting | crates/snipdeck-app/src/controller/use_ctl.rs:1143
+claim_paste_timer | crates/snipdeck-app/src/controller/use_ctl.rs:1149
+paste_timer_next | crates/snipdeck-app/src/controller/use_ctl.rs:1158
+take_tick_changed | crates/snipdeck-app/src/controller/use_ctl.rs:1167
+paste_tick | crates/snipdeck-app/src/controller/use_ctl.rs:1173
+start_queued_use | crates/snipdeck-app/src/controller/use_ctl.rs:1205
+queue_use | crates/snipdeck-app/src/controller/use_ctl.rs:1218
+can_queue_use | crates/snipdeck-app/src/controller/use_ctl.rs:1235
+begin_use | crates/snipdeck-app/src/controller/use_ctl.rs:1246
+drain_paste | crates/snipdeck-app/src/controller/use_ctl.rs:1253
+start_waiting_paste | crates/snipdeck-app/src/controller/use_ctl.rs:1265
+paste_toast | crates/snipdeck-app/src/controller/use_ctl.rs:1295
+finish_use | crates/snipdeck-app/src/controller/use_ctl.rs:1312
+run_use | crates/snipdeck-app/src/controller/use_ctl.rs:1338
+read_use_inputs | crates/snipdeck-app/src/controller/use_ctl.rs:1353
+target_for_use | crates/snipdeck-app/src/controller/use_ctl.rs:1398
+route_now | crates/snipdeck-app/src/controller/use_ctl.rs:1411
+run_use_erasing | crates/snipdeck-app/src/controller/use_ctl.rs:1421
+schedule_clipboard_clear | crates/snipdeck-app/src/controller/use_ctl.rs:1545
+arm_clipboard_clear | crates/snipdeck-app/src/controller/use_ctl.rs:1571
+copy_private_selection | crates/snipdeck-app/src/controller/use_ctl.rs:1602
+cut_private_selection | crates/snipdeck-app/src/controller/use_ctl.rs:1629
+follow_restored_clipboard | crates/snipdeck-app/src/controller/use_ctl.rs:1644
+clipboard_clear_wait | crates/snipdeck-app/src/controller/use_ctl.rs:1658
+clear_clipboard_if_due | crates/snipdeck-app/src/controller/use_ctl.rs:1670
+clear_pending_clipboard_now | crates/snipdeck-app/src/controller/use_ctl.rs:1683
+forget_secret_files | crates/snipdeck-app/src/controller/use_ctl.rs:1701
+clear_clipboard | crates/snipdeck-app/src/controller/use_ctl.rs:1709
+selection_range | crates/snipdeck-app/src/controller/use_ctl.rs:1749
+still_aimed | crates/snipdeck-app/src/controller/use_ctl.rs:1757
+still_in_front | crates/snipdeck-app/src/controller/use_ctl.rs:1768
 
 ### crates/snipdeck-app/src/controller/views.rs
 
@@ -2574,66 +2575,67 @@ FieldKind | crates/snipdeck-app/src/fill.rs:19
 Missing | crates/snipdeck-app/src/fill.rs:37
 Field | crates/snipdeck-app/src/fill.rs:48
 FillModel | crates/snipdeck-app/src/fill.rs:68
-impl FillModel | crates/snipdeck-app/src/fill.rs:86
-new | crates/snipdeck-app/src/fill.rs:90
-with_formats | crates/snipdeck-app/src/fill.rs:120
-with_selection | crates/snipdeck-app/src/fill.rs:128
-selection | crates/snipdeck-app/src/fill.rs:135
-locale | crates/snipdeck-app/src/fill.rs:141
-date_hint | crates/snipdeck-app/src/fill.rs:147
-refresh_enabled | crates/snipdeck-app/src/fill.rs:152
-with_transform | crates/snipdeck-app/src/fill.rs:161
-transform | crates/snipdeck-app/src/fill.rs:168
-item | crates/snipdeck-app/src/fill.rs:174
-mode | crates/snipdeck-app/src/fill.rs:180
-title | crates/snipdeck-app/src/fill.rs:186
-fields | crates/snipdeck-app/src/fill.rs:192
-set_value | crates/snipdeck-app/src/fill.rs:198
-with_last | crates/snipdeck-app/src/fill.rs:223
-forget_answers | crates/snipdeck-app/src/fill.rs:229
-keeps_answers | crates/snipdeck-app/src/fill.rs:236
-is_answered | crates/snipdeck-app/src/fill.rs:242
-last_answers | crates/snipdeck-app/src/fill.rs:249
-date_parts | crates/snipdeck-app/src/fill.rs:272
-pick_date | crates/snipdeck-app/src/fill.rs:288
-set_values | crates/snipdeck-app/src/fill.rs:308
-missing | crates/snipdeck-app/src/fill.rs:317
-first_missing | crates/snipdeck-app/src/fill.rs:346
-answers | crates/snipdeck-app/src/fill.rs:352
-preview | crates/snipdeck-app/src/fill.rs:363
-PREVIEW_UUID_BYTES | crates/snipdeck-app/src/fill.rs:378
-preview_uuid | crates/snipdeck-app/src/fill.rs:382
-field_of | crates/snipdeck-app/src/fill.rs:388
-blank | crates/snipdeck-app/src/fill.rs:417
-tests | crates/snipdeck-app/src/fill.rs:430
-now | crates/snipdeck-app/src/fill.rs:433
-form | crates/snipdeck-app/src/fill.rs:437
-form_in | crates/snipdeck-app/src/fill.rs:447
-preview | crates/snipdeck-app/src/fill.rs:457
-the_preview_writes_a_bare_date_by_the_chosen_format_and_an_explicit_one_wins | crates/snipdeck-app/src/fill.rs:462
-every_uuid_in_the_preview_is_the_marker_not_a_nil_id | crates/snipdeck-app/src/fill.rs:474
-each_prompt_becomes_a_field_with_its_default | crates/snipdeck-app/src/fill.rs:482
-a_template_without_prompts_has_no_fields | crates/snipdeck-app/src/fill.rs:501
-typing_fills_the_answers_and_the_preview_follows | crates/snipdeck-app/src/fill.rs:506
-a_choice_takes_only_its_options_and_a_bad_index_is_ignored | crates/snipdeck-app/src/fill.rs:519
-submit_values_set_every_field_in_order | crates/snipdeck-app/src/fill.rs:528
-a_required_field_left_blank_is_missing | crates/snipdeck-app/src/fill.rs:539
-a_whitespace_only_answer_in_the_last_of_sixteen_fields_is_missing | crates/snipdeck-app/src/fill.rs:557
-multiline_answers_keep_their_newlines | crates/snipdeck-app/src/fill.rs:572
-a_multiline_default_fills_the_box_and_is_not_required | crates/snipdeck-app/src/fill.rs:582
-an_empty_date_is_today_and_not_missing | crates/snipdeck-app/src/fill.rs:591
-a_bad_date_is_missing_with_a_reason | crates/snipdeck-app/src/fill.rs:599
-a_toggle_takes_only_ticked_or_empty_and_drives_its_section | crates/snipdeck-app/src/fill.rs:609
-library_13_an_empty_default_makes_any_text_field_optional | crates/snipdeck-app/src/fill.rs:622
-library_14_a_required_field_in_an_unticked_section_does_not_stop_the_form | crates/snipdeck-app/src/fill.rs:633
-library_14_every_missing_field_is_listed_not_only_the_first | crates/snipdeck-app/src/fill.rs:657
-library_18_a_date_is_typed_in_the_locales_order_with_its_hint | crates/snipdeck-app/src/fill.rs:663
-library_20_prompt_names_that_differ_in_case_or_spaces_are_one_field | crates/snipdeck-app/src/fill.rs:684
-library_21_sixty_four_prompts_make_sixty_four_fields | crates/snipdeck-app/src/fill.rs:692
-library_22_a_starred_choice_starts_there_and_none_is_selectable | crates/snipdeck-app/src/fill.rs:706
-library_23_a_number_field_accepts_either_decimal_mark_and_rejects_text | crates/snipdeck-app/src/fill.rs:720
-library_23_the_selection_shows_in_the_preview | crates/snipdeck-app/src/fill.rs:732
-library_18_a_picked_day_is_written_in_the_locales_order_and_marked_again | crates/snipdeck-app/src/fill.rs:739
+impl FillModel | crates/snipdeck-app/src/fill.rs:90
+new | crates/snipdeck-app/src/fill.rs:94
+with_formats | crates/snipdeck-app/src/fill.rs:126
+with_selection | crates/snipdeck-app/src/fill.rs:134
+selection | crates/snipdeck-app/src/fill.rs:141
+locale | crates/snipdeck-app/src/fill.rs:147
+date_hint | crates/snipdeck-app/src/fill.rs:153
+refresh_enabled | crates/snipdeck-app/src/fill.rs:158
+with_transform | crates/snipdeck-app/src/fill.rs:167
+transform | crates/snipdeck-app/src/fill.rs:174
+item | crates/snipdeck-app/src/fill.rs:180
+mode | crates/snipdeck-app/src/fill.rs:186
+title | crates/snipdeck-app/src/fill.rs:192
+fields | crates/snipdeck-app/src/fill.rs:198
+set_value | crates/snipdeck-app/src/fill.rs:204
+with_last | crates/snipdeck-app/src/fill.rs:230
+forget_answers | crates/snipdeck-app/src/fill.rs:239
+keeps_answers | crates/snipdeck-app/src/fill.rs:246
+offered_from | crates/snipdeck-app/src/fill.rs:252
+is_answered | crates/snipdeck-app/src/fill.rs:259
+last_answers | crates/snipdeck-app/src/fill.rs:270
+date_parts | crates/snipdeck-app/src/fill.rs:293
+pick_date | crates/snipdeck-app/src/fill.rs:309
+set_values | crates/snipdeck-app/src/fill.rs:329
+missing | crates/snipdeck-app/src/fill.rs:340
+first_missing | crates/snipdeck-app/src/fill.rs:369
+answers | crates/snipdeck-app/src/fill.rs:375
+preview | crates/snipdeck-app/src/fill.rs:386
+PREVIEW_UUID_BYTES | crates/snipdeck-app/src/fill.rs:401
+preview_uuid | crates/snipdeck-app/src/fill.rs:405
+field_of | crates/snipdeck-app/src/fill.rs:411
+blank | crates/snipdeck-app/src/fill.rs:440
+tests | crates/snipdeck-app/src/fill.rs:453
+now | crates/snipdeck-app/src/fill.rs:456
+form | crates/snipdeck-app/src/fill.rs:460
+form_in | crates/snipdeck-app/src/fill.rs:470
+preview | crates/snipdeck-app/src/fill.rs:480
+the_preview_writes_a_bare_date_by_the_chosen_format_and_an_explicit_one_wins | crates/snipdeck-app/src/fill.rs:485
+every_uuid_in_the_preview_is_the_marker_not_a_nil_id | crates/snipdeck-app/src/fill.rs:497
+each_prompt_becomes_a_field_with_its_default | crates/snipdeck-app/src/fill.rs:505
+a_template_without_prompts_has_no_fields | crates/snipdeck-app/src/fill.rs:524
+typing_fills_the_answers_and_the_preview_follows | crates/snipdeck-app/src/fill.rs:529
+a_choice_takes_only_its_options_and_a_bad_index_is_ignored | crates/snipdeck-app/src/fill.rs:542
+submit_values_set_every_field_in_order | crates/snipdeck-app/src/fill.rs:551
+a_required_field_left_blank_is_missing | crates/snipdeck-app/src/fill.rs:562
+a_whitespace_only_answer_in_the_last_of_sixteen_fields_is_missing | crates/snipdeck-app/src/fill.rs:580
+multiline_answers_keep_their_newlines | crates/snipdeck-app/src/fill.rs:595
+a_multiline_default_fills_the_box_and_is_not_required | crates/snipdeck-app/src/fill.rs:605
+an_empty_date_is_today_and_not_missing | crates/snipdeck-app/src/fill.rs:614
+a_bad_date_is_missing_with_a_reason | crates/snipdeck-app/src/fill.rs:622
+a_toggle_takes_only_ticked_or_empty_and_drives_its_section | crates/snipdeck-app/src/fill.rs:632
+library_13_an_empty_default_makes_any_text_field_optional | crates/snipdeck-app/src/fill.rs:645
+library_14_a_required_field_in_an_unticked_section_does_not_stop_the_form | crates/snipdeck-app/src/fill.rs:656
+library_14_every_missing_field_is_listed_not_only_the_first | crates/snipdeck-app/src/fill.rs:680
+library_18_a_date_is_typed_in_the_locales_order_with_its_hint | crates/snipdeck-app/src/fill.rs:686
+library_20_prompt_names_that_differ_in_case_or_spaces_are_one_field | crates/snipdeck-app/src/fill.rs:707
+library_21_sixty_four_prompts_make_sixty_four_fields | crates/snipdeck-app/src/fill.rs:715
+library_22_a_starred_choice_starts_there_and_none_is_selectable | crates/snipdeck-app/src/fill.rs:729
+library_23_a_number_field_accepts_either_decimal_mark_and_rejects_text | crates/snipdeck-app/src/fill.rs:743
+library_23_the_selection_shows_in_the_preview | crates/snipdeck-app/src/fill.rs:755
+library_18_a_picked_day_is_written_in_the_locales_order_and_marked_again | crates/snipdeck-app/src/fill.rs:762
 
 ### crates/snipdeck-app/src/fill_binding.rs
 
@@ -3433,7 +3435,7 @@ impl LastAnswers | crates/snipdeck-app/src/last_answers.rs:43
 remember | crates/snipdeck-app/src/last_answers.rs:46
 retain | crates/snipdeck-app/src/last_answers.rs:68
 clear | crates/snipdeck-app/src/last_answers.rs:73
-offer | crates/snipdeck-app/src/last_answers.rs:80
+offer | crates/snipdeck-app/src/last_answers.rs:79
 question_key | crates/snipdeck-app/src/last_answers.rs:98
 answer_of | crates/snipdeck-app/src/last_answers.rs:106
 value_for | crates/snipdeck-app/src/last_answers.rs:120
@@ -3447,12 +3449,13 @@ the_same_question_in_another_template_is_offered_its_last_answer_whatever_the_ca
 answers_of_two_forms_never_mix | crates/snipdeck-app/src/last_answers.rs:187
 an_older_form_is_offered_when_the_latest_has_none_of_the_names | crates/snipdeck-app/src/last_answers.rs:199
 what_the_user_typed_or_already_has_is_left_alone | crates/snipdeck-app/src/last_answers.rs:205
-an_answer_that_does_not_fit_is_not_offered | crates/snipdeck-app/src/last_answers.rs:214
-a_tick_box_brings_the_answers_inside_it_and_a_section_left_out_none | crates/snipdeck-app/src/last_answers.rs:236
-a_day_is_written_the_way_the_form_reads_it | crates/snipdeck-app/src/last_answers.rs:253
-a_default_left_alone_an_empty_answer_and_a_long_one_are_not_kept | crates/snipdeck-app/src/last_answers.rs:260
-only_the_last_few_forms_are_kept | crates/snipdeck-app/src/last_answers.rs:273
-a_refused_template_and_a_form_open_over_a_lock_leave_no_answers | crates/snipdeck-app/src/last_answers.rs:282
+a_choice_the_user_made_is_kept_also_when_the_template_had_made_the_same | crates/snipdeck-app/src/last_answers.rs:214
+an_answer_that_does_not_fit_is_not_offered | crates/snipdeck-app/src/last_answers.rs:227
+a_tick_box_brings_the_answers_inside_it_and_a_section_left_out_none | crates/snipdeck-app/src/last_answers.rs:249
+a_day_is_written_the_way_the_form_reads_it | crates/snipdeck-app/src/last_answers.rs:266
+a_default_left_alone_an_empty_answer_and_a_long_one_are_not_kept | crates/snipdeck-app/src/last_answers.rs:273
+only_the_last_few_forms_are_kept | crates/snipdeck-app/src/last_answers.rs:286
+a_refused_template_and_a_form_open_over_a_lock_leave_no_answers | crates/snipdeck-app/src/last_answers.rs:295
 
 ### crates/snipdeck-app/src/lib.rs
 
@@ -12940,7 +12943,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/src/controller/tests/group_nesting.rs` | 12 |
 | `crates/snipdeck-app/src/controller/tests/hints.rs` | 12 |
 | `crates/snipdeck-app/src/controller/tests/item_menu_parity.rs` | 2 |
-| `crates/snipdeck-app/src/controller/tests/last_answers.rs` | 7 |
+| `crates/snipdeck-app/src/controller/tests/last_answers.rs` | 8 |
 | `crates/snipdeck-app/src/controller/tests/look_settings.rs` | 19 |
 | `crates/snipdeck-app/src/controller/tests/main_groups.rs` | 28 |
 | `crates/snipdeck-app/src/controller/tests/menus_frame.rs` | 23 |
@@ -12985,7 +12988,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/src/item_preview.rs` (inline) | 15 |
 | `crates/snipdeck-app/src/key_provider.rs` (inline) | 2 |
 | `crates/snipdeck-app/src/language.rs` (inline) | 1 |
-| `crates/snipdeck-app/src/last_answers.rs` (inline) | 10 |
+| `crates/snipdeck-app/src/last_answers.rs` (inline) | 11 |
 | `crates/snipdeck-app/src/link_open.rs` (inline) | 3 |
 | `crates/snipdeck-app/src/list_text.rs` (inline) | 5 |
 | `crates/snipdeck-app/src/log.rs` (inline) | 6 |

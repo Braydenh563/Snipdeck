@@ -857,7 +857,7 @@ where
                         ),
                     }
                 },
-                last_answers: f.last_answers(),
+                last_answers: self.offered_answers(f),
                 dates: (0..f.fields().len()).map(|i| f.date_parts(i)).collect(),
                 preview: if masked {
                     String::new()
