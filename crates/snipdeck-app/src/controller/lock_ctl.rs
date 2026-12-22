@@ -751,7 +751,7 @@ where
         // The clipboard may hold the password just pasted from a password manager.
         let again = wanted.as_ref().is_some_and(|w| self.reads_clipboard(w));
         let pastes = !again && wanted.as_ref().is_some_and(QueuedUse::pastes);
-        if pastes && editor == Unparked::Back {
+        if pastes && editor.back {
             // The editor that comes back takes the front, so the paste could end up in it.
             self.queue_toast(neutral(ToastMessage::NotPastedWindowChanged));
         } else if let Some(wanted) = wanted {
@@ -764,11 +764,10 @@ where
                 }
             });
             // That toast took the place of what was said about the editor.
-            if matches!(editor, Unparked::Waits | Unparked::Lost) {
-                self.queue_toast(neutral(match editor {
-                    Unparked::Lost => ToastMessage::LockedEditorClosed,
-                    _ => ToastMessage::UnlockedEditorWaits,
-                }));
+            if editor.lost {
+                self.queue_toast(neutral(ToastMessage::TypedTextLost { done: None }));
+            } else if editor.waits {
+                self.queue_toast(neutral(ToastMessage::UnlockedEditorWaits));
             }
         }
         // The unlock window had the foreground; the Panel that asked for it is where the user

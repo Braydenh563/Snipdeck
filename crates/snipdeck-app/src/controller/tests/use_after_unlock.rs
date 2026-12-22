@@ -4,6 +4,7 @@
 use super::undo_lock::{set_password, unlock, with_keys};
 use super::use_paste::make_sensitive;
 use super::*;
+use crate::item_editor::Origin;
 use snipdeck_store::Trashable;
 
 const PASSWORD: &str = "seven grey boats at noon";
@@ -169,6 +170,60 @@ fn a_paste_does_not_race_the_editor_that_an_unlock_brings_back() {
     unlock(&mut w);
     assert!(w.ctl.item_editor_open(), "the editor is back");
     nothing_ran(&w, "the editor takes the front");
+}
+
+/// The use runs, and its own message does not swallow the news that typed text is gone.
+#[test]
+fn a_finished_copy_still_says_that_the_waiting_text_was_lost() {
+    let mut w = with_keys(world());
+    set_password(&mut w);
+    let id = w.ids[0];
+    make_sensitive(&mut w, id);
+    w.ctl.on_target_changed();
+    w.ctl.open_item_editor(id);
+    w.ctl.lock_now();
+    let waiting = w.ctl.parked_sensitive.last_mut().expect("it waits");
+    waiting.sealed.clear();
+    assert_eq!(w.ctl.use_item(id, UseMode::Copy), UseResult::Failed);
+    unlock(&mut w);
+    assert!(!w.ctl.item_editor_open(), "its text does not open");
+    assert_eq!(written(&w), 1, "the copy is finished");
+    let last = w.ctl.toast_queue.back().expect("a second message waits");
+    assert_eq!(last.message, ToastMessage::TypedTextLost { done: None });
+}
+
+/// One editor is lost and an older one comes back: it takes the front, so nothing is pasted.
+#[test]
+fn a_paste_does_not_race_the_editor_below_a_lost_one() {
+    let mut w = with_keys(world());
+    set_password(&mut w);
+    let id = w.ids[0];
+    make_sensitive(&mut w, id);
+    w.ctl.on_target_changed();
+    w.ctl.open_item_editor(id);
+    w.ctl.lock_now();
+    w.ctl.open_new_item(Origin::Main);
+    unlock(&mut w);
+    let mut input = w.ctl.item_editor_view().expect("the new one").fields;
+    input.sensitive = true;
+    input.content = "second secret".to_owned();
+    w.ctl.item_editor_autosave(&input);
+    w.ctl.lock_now();
+    assert_eq!(w.ctl.parked_sensitive.len(), 2);
+    let top = w.ctl.parked_sensitive.last_mut().expect("the second one");
+    top.sealed.clear();
+    assert_eq!(w.ctl.use_item(id, UseMode::Paste), UseResult::Failed);
+    unlock(&mut w);
+    assert!(w.ctl.item_editor_open(), "the first one is back");
+    nothing_ran(&w, "the editor takes the front");
+    let shown = &w.ctl.toast.as_ref().expect("a message").toast.message;
+    assert_eq!(*shown, ToastMessage::TypedTextLost { done: None });
+    let next = w
+        .ctl
+        .toast_queue
+        .back()
+        .expect("and why nothing was pasted");
+    assert_eq!(next.message, ToastMessage::NotPastedWindowChanged);
 }
 
 /// The password for the unlock often comes from a password manager, so it is on the clipboard

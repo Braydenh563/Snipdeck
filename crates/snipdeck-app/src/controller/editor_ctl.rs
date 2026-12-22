@@ -177,6 +177,8 @@ pub(super) struct ItemEditorSlot {
 /// What became of the sensitive editors that wait for an unlock.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub(super) struct Unparked {
+    /// One is open again with what was typed.
+    pub(super) back: bool,
     /// Another editor is open: the one that waits comes back when that one closes.
     pub(super) waits: bool,
     /// The sealed text of one does not open any more: it is gone.
@@ -709,7 +711,7 @@ where
         if self.item_editor.is_some() {
             return Unparked {
                 waits: true,
-                lost: false,
+                ..Unparked::default()
             };
         }
         // Sealed under the key of the moment it was parked: after a password change from the
@@ -718,7 +720,7 @@ where
         let older = self.store.older_data_keys();
         let all_keys = older.is_ok();
         keys.extend(older.unwrap_or_default());
-        let (mut lost, mut kept) = (false, Vec::new());
+        let (mut back, mut lost, mut kept) = (false, false, Vec::new());
         while let Some(parked) = self.parked_sensitive.pop() {
             let texts = keys
                 .iter()
@@ -729,6 +731,7 @@ where
             match texts {
                 Some(texts) => {
                     self.item_editor = Some(self.unpark(parked.slot, texts));
+                    back = true;
                     break;
                 }
                 // The ones below it may still open.
@@ -741,7 +744,11 @@ where
             }
         }
         self.parked_sensitive.extend(kept.into_iter().rev());
-        Unparked { waits: false, lost }
+        Unparked {
+            back,
+            waits: false,
+            lost,
+        }
     }
 
     /// The editor `slot` with what was typed in it.
