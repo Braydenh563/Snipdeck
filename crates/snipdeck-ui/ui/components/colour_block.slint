@@ -132,7 +132,7 @@ export component ColourBlock inherits Rectangle {
             Icon {
                 source: Icons.copy;
                 size: Space.s4 * SystemLook.text-scale;
-                tint: touch.has-hover || scope.has-focus ? Theme.text-primary : Theme.text-tertiary;
+                tint: touch.has-hover || scope.has-focus ? Theme.text-primary : Theme.text-secondary;
                 y: (parent.height - self.height) / 2;
             }
         }
