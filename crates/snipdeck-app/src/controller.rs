@@ -1633,6 +1633,14 @@ fn change_failed(error: &snipdeck_store::Error) -> Toast {
     }
 }
 
+/// A permanent delete that failed: it is one transaction, so nothing was removed.
+fn delete_failed(error: &snipdeck_store::Error) -> Toast {
+    Toast {
+        kind: ToastKind::Danger,
+        message: ToastMessage::DeleteFailed(crate::failure::Cause::of_store(error)),
+    }
+}
+
 fn failed() -> Toast {
     Toast {
         kind: ToastKind::Danger,

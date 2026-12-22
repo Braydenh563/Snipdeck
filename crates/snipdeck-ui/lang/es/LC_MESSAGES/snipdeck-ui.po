@@ -348,9 +348,6 @@ msgstr "Un fragmento de imagen contiene una imagen PNG. Elige un archivo PNG o a
 msgid "An answer again, with a transform"
 msgstr "Una respuesta otra vez, con una transformación"
 
-msgid "An import, a backup or an export is still running. Try again when it has finished."
-msgstr "Todavía se está haciendo una importación, una copia de seguridad o una exportación. Inténtalo de nuevo cuando termine."
-
 msgid "An item is open in the editor, so the pasted text was not added. Close it, then paste again."
 msgstr "Hay un fragmento abierto en el editor, así que el texto pegado no se añadió. Ciérralo y vuelve a pegar."
 
@@ -374,6 +371,9 @@ msgstr "Otro tablero ya tiene este nombre."
 
 msgid "Another item already uses this trigger."
 msgstr "Otro fragmento ya usa este activador."
+
+msgid "Another job on your library is still running. Try again when it has finished."
+msgstr "odavía hay en curso otra tarea en tu biblioteca. Inténtalo de nuevo cuando termine."
 
 msgid "Another list on this board already has this name."
 msgstr "Otra lista de este tablero ya tiene este nombre."
@@ -987,8 +987,8 @@ msgstr "No se pudo cambiar el menú contextual del Explorador"
 msgid "Couldn’t change the Windows startup entry"
 msgstr "No se pudo cambiar la entrada de inicio de Windows"
 
-msgid "Couldn’t clear old items out of the Trash. Restart Snipdeck to try again; if it keeps failing, check that the data folder can be written to."
-msgstr "No se pudo vaciar la Papelera de fragmentos antiguos. Reinicia Snipdeck para intentarlo de nuevo; si sigue fallando, comprueba que se pueda escribir en la carpeta de datos."
+msgid "Couldn’t clear old items out of the Trash, so nothing was removed. Restart Snipdeck to try again; if it keeps failing, check that the data folder can be written to."
+msgstr "No se pudieron quitar los fragmentos antiguos de la Papelera, así que no se eliminó nada. Reinicia Snipdeck para volver a intentarlo; si sigue fallando, comprueba que se pueda escribir en la carpeta de datos."
 
 msgid "Couldn’t erase everything. Quit Snipdeck and try again."
 msgstr "No se pudo borrar todo. Cierra Snipdeck e inténtalo de nuevo."
@@ -2885,6 +2885,9 @@ msgstr "No se añadió nada. Se omiten las carpetas y los archivos o imágenes v
 msgid "Nothing was pasted: another window came to the front. Go back to the first one and try again."
 msgstr "No se pegó nada: otra ventana pasó al frente. Vuelve a la primera e inténtalo de nuevo."
 
+msgid "Nothing was removed."
+msgstr "No se eliminó nada."
+
 msgid "Nothing with this tag matches “{}”."
 msgstr "Nada con esta etiqueta coincide con “{}”."
 
@@ -4283,6 +4286,9 @@ msgstr "Snipdeck no tiene cuenta, ni servidor, ni telemetría, y no abre ningún
 msgid "Snipdeck is already running, but it did not answer.\n\nIf it is stuck, end Snipdeck in Task Manager and start it again. If it runs as administrator, close it from its tray icon and start it again."
 msgstr "Snipdeck ya se está ejecutando, pero no respondió.\n\nSi está bloqueado, ciérralo desde el Administrador de tareas y vuelve a iniciar Snipdeck. Si se ejecuta como administrador, ciérralo desde el icono de la bandeja y vuelve a iniciarlo."
 
+msgid "Snipdeck is checking your library. Try again when the check has finished."
+msgstr "Snipdeck está comprobando tu biblioteca. Vuelve a intentarlo cuando termine la comprobación."
+
 msgid "Snipdeck is running. Press {} or use the tray icon."
 msgstr "Snipdeck se está ejecutando. Pulsa {} o usa el icono de la bandeja."
 
@@ -4718,6 +4724,9 @@ msgstr "La lista admite como máximo {} programas."
 msgid "The list “{}” is deleted for good, with {}. This can’t be undone."
 msgstr "La lista «{}» se elimina definitivamente, con {}. No se puede deshacer."
 
+msgid "The master password could not be changed. Nothing was changed. If this keeps failing, clear Recent and try again."
+msgstr "No se pudo cambiar la contraseña maestra. No se cambió nada. Si sigue fallando, vacía Recientes y vuelve a intentarlo."
+
 msgid "The newest backup is from {}, {} days ago ({} kept)."
 msgstr "La última copia de seguridad es del {}, hace {} días ({} guardadas)."
 
@@ -5088,6 +5097,9 @@ msgstr "Bajo {}"
 
 msgid "Undid {}"
 msgstr "Se deshizo: {}"
+
+msgid "Undid {}, but only the plain text came back: the formatting was no longer kept"
+msgstr "Se deshizo: {}, pero solo se recuperó el texto sin formato: el formato ya no estaba guardado"
 
 msgid "Undo"
 msgstr "Deshacer"

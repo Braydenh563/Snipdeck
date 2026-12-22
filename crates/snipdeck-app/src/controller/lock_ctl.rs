@@ -68,6 +68,8 @@ pub enum MasterProblem {
     HelloTurnedOff,
     /// The store refused, or the action does not fit the state. Nothing changed.
     Failed,
+    /// Sealing the library again under the new key failed. Nothing changed.
+    ReSealFailed,
 }
 
 impl From<NewProblem> for MasterProblem {
@@ -437,6 +439,14 @@ where
         });
     }
 
+    /// The same for a re-seal under the new key that failed: the toast says what to try.
+    pub fn report_master_not_resealed(&mut self) {
+        self.show_toast(Toast {
+            kind: ToastKind::Danger,
+            message: ToastMessage::MasterReSealFailed,
+        });
+    }
+
     /// Gives up on the running step: its outcome, when it comes, is dropped with its key.
     fn invalidate_master(&mut self) {
         self.lock.generation = self.lock.generation.wrapping_add(1);
@@ -655,7 +665,7 @@ where
                 // key record that opened without a password is gone with the old key.
                 self.store
                     .rotate_key_ring(rotation)
-                    .map_err(|_| MasterProblem::Failed)?;
+                    .map_err(|_| MasterProblem::ReSealFailed)?;
                 self.lock.set = true;
                 self.sync_recent_gate();
                 self.lock.prompt = Prompt::Closed;
@@ -668,7 +678,7 @@ where
             (MasterOp::Change, Opened::Rotated(rotation)) => {
                 self.store
                     .rotate_key_ring(rotation)
-                    .map_err(|_| MasterProblem::Failed)?;
+                    .map_err(|_| MasterProblem::ReSealFailed)?;
                 // The key changed, so a Hello copy no longer fits: the password just proved
                 // counts as a fresh unlock, and the host seals a new copy (one prompt).
                 self.lock.prompt = Prompt::Closed;
@@ -683,7 +693,7 @@ where
             (MasterOp::Remove, Opened::Rotated(rotation)) => {
                 self.store
                     .rotate_key_ring(rotation)
-                    .map_err(|_| MasterProblem::Failed)?;
+                    .map_err(|_| MasterProblem::ReSealFailed)?;
                 // The record is OS-only from here, so there is no password to ask for.
                 self.lock.set = false;
                 self.sync_recent_gate();

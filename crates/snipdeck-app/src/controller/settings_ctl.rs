@@ -450,6 +450,14 @@ where
         if self.refuse_archive() {
             return Begun::Refused;
         }
+        // A rebuild moves the database aside, which a checking worker holds open.
+        if self.archive.is_checking() {
+            self.show_toast(Toast {
+                kind: ToastKind::Neutral,
+                message: ToastMessage::LibraryBeingChecked,
+            });
+            return Begun::Refused;
+        }
         let failed = |ctl: &mut Self| {
             ctl.show_toast(danger(ToastMessage::RestoreFailed(Cause::Other)));
             Begun::Finished(ArchiveEnd::Rebuilt(false))
@@ -1027,9 +1035,14 @@ where
     ///
     /// The caller has already asked the user to type DELETE; nothing here asks again.
     pub fn erase_library(&mut self, data_dir: &Path, forget_key: bool) -> bool {
-        // The library's files are being read by a worker: wait for it to end.
+        // The library's files are being read by a worker: wait for it to end. Nothing has been
+        // touched yet, and the toast must not suggest otherwise.
+        if self.archive.is_checking() {
+            self.show_toast(danger(ToastMessage::LibraryBeingChecked));
+            return false;
+        }
         if self.archive_busy() {
-            self.show_toast(danger(ToastMessage::EraseFailed));
+            self.show_toast(danger(ToastMessage::ArchiveBusy));
             return false;
         }
         self.forget_backup_key_offer();

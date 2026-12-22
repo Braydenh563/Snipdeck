@@ -414,6 +414,7 @@ where
         ToastMessage::NothingToSave => t.invoke_nothing_to_save(),
         ToastMessage::NothingToCapture => t.invoke_nothing_to_capture(),
         ToastMessage::MasterNotChanged => t.invoke_master_not_changed(),
+        ToastMessage::MasterReSealFailed => t.invoke_master_re_seal_failed(),
         ToastMessage::PaletteCopied { count, how } => {
             let how = snipdeck_colour::PaletteCopy::ALL
                 .iter()
@@ -514,6 +515,7 @@ where
         ToastMessage::TagDeleted { name } => t.invoke_tag_deleted(name.into()),
         ToastMessage::TagMerged { from, into } => t.invoke_tag_merged(from.into(), into.into()),
         ToastMessage::UndoStopped => t.invoke_undo_stopped(),
+        ToastMessage::UndoneAsText { action } => t.invoke_undone_as_text(action_word(&t, *action)),
         ToastMessage::HistoryStepLost => t.invoke_history_step_lost(),
         ToastMessage::Redone { action } => t.invoke_redone(action_word(&t, *action)),
         ToastMessage::ItemsMoved { count: n, list } => t.invoke_items_moved(count(*n), list.into()),
@@ -585,6 +587,8 @@ where
         ToastMessage::NotOpened => t.invoke_not_opened(),
         ToastMessage::DraftNotSaved => t.invoke_draft_not_saved(),
         ToastMessage::ChangeFailed(cause) => t.invoke_change_failed(cause.code()),
+        ToastMessage::LibraryBeingChecked => t.invoke_library_being_checked(),
+        ToastMessage::DeleteFailed(cause) => t.invoke_delete_failed(cause.code()),
         ToastMessage::NotPastedWindowChanged => t.invoke_not_pasted_window_changed(),
         ToastMessage::PastedPartly => t.invoke_pasted_partly(),
         ToastMessage::ClipboardNotPutBack => t.invoke_clipboard_not_put_back(),

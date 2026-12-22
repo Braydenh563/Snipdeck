@@ -185,6 +185,8 @@ pub enum ToastMessage {
     /// "The library could not be unlocked or changed. Nothing was changed." (a master password step
     /// failed after Settings was closed, so the form could not say so)
     MasterNotChanged,
+    /// Sealing the library under a new key failed with Settings closed; nothing changed.
+    MasterReSealFailed,
     /// "Copied {count} colours as {how}" (a palette copied whole from its menu)
     PaletteCopied {
         /// How many colours went out.
@@ -386,6 +388,17 @@ pub enum ToastMessage {
     /// "That edit of a sensitive item cannot be undone": Undo stopped at an edit whose text is
     /// not kept.
     UndoStopped,
+    /// "Undid edit, but only the plain text came back": the formats an edit had dropped are no
+    /// longer stored, so Undo wrote the text alone.
+    UndoneAsText {
+        /// What was taken back.
+        action: crate::history::Action,
+    },
+    /// "Snipdeck is checking your library. Try again when the check has finished."
+    LibraryBeingChecked,
+    /// [`ChangeFailed`](Self::ChangeFailed), then "Nothing was removed." (Delete forever, Empty
+    /// Trash)
+    DeleteFailed(Cause),
     /// "That step cannot be undone any more: what it changed is gone for good."
     HistoryStepLost,
     /// "Redid delete": the history brought a step back.
@@ -436,7 +449,8 @@ pub enum ToastMessage {
         /// Items in this one.
         now: usize,
     },
-    /// "An import, a backup or an export is still running. Try again when it has finished."
+    /// "Another job on your library is still running. Try again when it has finished." A
+    /// backup, export, import, rebuild or restore.
     ArchiveBusy,
     /// "The Store version keeps your library inside the app, so uninstalling removes it. Back up
     /// now also saves a copy in Documents > Snipdeck backups." Shown once (`store_data`).
