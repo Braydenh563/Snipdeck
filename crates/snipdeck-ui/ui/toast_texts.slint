@@ -117,6 +117,9 @@ export global ToastTexts {
     pure public function files-not-added() -> string {
         return @tr("Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped.");
     }
+    pure public function refused-elevated() -> string {
+        return @tr("Snipdeck is running as administrator, so it did not open that. Close Snipdeck, then start it normally.");
+    }
     pure public function file-moved() -> string {
         return @tr("File moved or deleted");
     }

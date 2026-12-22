@@ -2948,6 +2948,9 @@ msgstr "Abrir o painel do Snipdeck"
 msgid "Open a docked Panel by"
 msgstr "Abrir um painel acoplado por"
 
+msgid "Open a file from {}?"
+msgstr "Abrir um arquivo de {}?"
+
 msgid "Open a list to group its items"
 msgstr "Abra uma lista para agrupar os trechos dela"
 
@@ -4271,6 +4274,9 @@ msgstr "O Snipdeck não tem conta, servidor nem telemetria e não abre nenhuma p
 msgid "Snipdeck is already running, but it did not answer.\n\nIf it is stuck, end Snipdeck in Task Manager and start it again. If it runs as administrator, close it from its tray icon and start it again."
 msgstr "O Snipdeck já está em execução, mas não respondeu.\n\nSe ele estiver travado, encerre o Snipdeck no Gerenciador de Tarefas e inicie-o novamente. Se ele estiver em execução como administrador, feche-o pelo ícone na bandeja e inicie-o novamente."
 
+msgid "Snipdeck is running as administrator, so it did not open that. Close Snipdeck, then start it normally."
+msgstr "O Snipdeck está sendo executado como administrador, por isso não abriu. Feche o Snipdeck e inicie-o normalmente."
+
 msgid "Snipdeck is running. Press {} or use the tray icon."
 msgstr "O Snipdeck está em execução. Pressione {} ou use o ícone da bandeja."
 
@@ -4655,6 +4661,9 @@ msgstr "O disco está cheio, então o Snipdeck não consegue abrir a sua bibliot
 
 msgid "The file dialog couldn’t open. Type the path instead."
 msgstr "A caixa de diálogo de arquivos não pôde ser aberta. Digite o caminho."
+
+msgid "The file is on another computer. Opening it may send that computer your Windows sign-in details, so open it only if you trust it."
+msgstr "O arquivo está em outro computador. Abri-lo pode enviar a esse computador seus dados de entrada do Windows; abra-o somente se confiar nele."
 
 msgid "The first {} of {} colours."
 msgstr "As primeiras {} de {} cores."

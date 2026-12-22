@@ -4073,3 +4073,23 @@ fn restoring_a_backup_that_adds_nothing_says_why_in_the_preview() {
         );
     });
 }
+
+#[test]
+fn a_file_on_a_network_share_is_not_touched_until_the_user_says_so() {
+    let rig = rig();
+    let file = PathBuf::from(r"\\nas\share\a.snipdeck");
+    rig.binding.import_file(file.clone());
+    assert_eq!(rig.ui.get_network_file_server(), "nas");
+    assert!(!rig.ui.get_import_open(), "nothing was read");
+
+    rig.ui.invoke_network_file_cancel();
+    assert_eq!(rig.ui.get_network_file_server(), "");
+    assert!(!rig.ui.get_import_open());
+    rig.ui.invoke_network_file_open();
+    assert!(!rig.ui.get_import_open(), "a cancelled file is forgotten");
+
+    rig.binding.import_file(file);
+    element(&rig.ui, "Open", AccessibleRole::Button).invoke_accessible_default_action();
+    assert_eq!(rig.ui.get_network_file_server(), "");
+    assert!(rig.ui.get_import_open(), "the preview opened");
+}

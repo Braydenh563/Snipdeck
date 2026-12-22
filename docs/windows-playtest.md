@@ -271,6 +271,28 @@ Use a test list with three items named P, D and X, in that order.
 - Expect: the row says "Windows has Snipdeck switched off under Settings > Apps > Startup. Switch it on there."
 - Switch it back On in Windows and reopen Settings. Expect: the usual note returns.
 
+### Step 67 · A file on a network share asks first (never run)
+
+- You need a second PC or a NAS share with a `.snipdeck` file on it.
+- Do: in Explorer, open `\\server\share` (not a mapped drive letter) and double-click the file.
+- Expect: Settings opens and asks "Open a file from server?" with Cancel focused. Enter cancels. **Open** shows the Import
+  preview. Nothing is imported until you confirm there.
+- Also: with Snipdeck closed, double-click the same file. Expect the same question.
+
+### Step 68 · Running as administrator (never run)
+
+- Do: quit Snipdeck, start it with right-click, **Run as administrator**. Then double-click a `.snipdeck` file on your
+  own disk, and use Explorer's **Save to Snipdeck** on a text file.
+- Expect: neither is opened; a message says Snipdeck is running as administrator. Starting Snipdeck again still shows
+  the Panel. Help, Troubleshoot, **Copy report** has a "Running as administrator" line.
+- Then quit it and start it normally: both work again. On a PC with UAC switched off nothing is refused.
+
+### Step 69 · Double-click and hand-over still work (never run; the check for someone else's objects)
+
+- Do: with Snipdeck running normally, start it again from the Start menu; then open a `.snipdeck` file and use
+  **Save to Snipdeck** in Explorer. Repeat with a `--data-dir` copy running beside it.
+- Expect: the running Snipdeck takes each one at once, with no "did not answer" message.
+
 ### Step 23 · Add a Japanese or Chinese keyboard (optional, never run)
 - Windows Settings > Time & language > Language & region > Add a language. Pick Japanese or Chinese.
 - Press Win+Space to switch to it.

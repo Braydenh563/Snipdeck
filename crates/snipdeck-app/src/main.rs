@@ -912,7 +912,13 @@ type EarlyRequest = (Request, platform::Ack);
 fn deliver_request(request: Request, ack: platform::Ack) {
     let bound = BINDING.with(|b| b.borrow().is_some());
     if bound {
-        with_binding(|b| apply_request(b, request));
+        with_binding(|b| {
+            if platform::is_elevated() && snipdeck_platform::handover::reads_files(&request) {
+                b.refuse_elevated();
+            } else {
+                apply_request(b, request);
+            }
+        });
         ack();
     } else {
         EARLY.with(|e| e.borrow_mut().push((request, ack)));

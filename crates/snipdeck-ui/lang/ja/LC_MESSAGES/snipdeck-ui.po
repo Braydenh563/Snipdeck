@@ -2931,6 +2931,9 @@ msgstr "Snipdeck パネルを開く"
 msgid "Open a docked Panel by"
 msgstr "固定したパネルを開く操作"
 
+msgid "Open a file from {}?"
+msgstr "{} のファイルを開きますか？"
+
 msgid "Open a list to group its items"
 msgstr "スニペットをグループ化するにはリストを開いてください"
 
@@ -4242,6 +4245,9 @@ msgstr "Snipdeckにはアカウントもサーバーもテレメトリもなく�
 msgid "Snipdeck is already running, but it did not answer.\n\nIf it is stuck, end Snipdeck in Task Manager and start it again. If it runs as administrator, close it from its tray icon and start it again."
 msgstr "Snipdeck はすでに実行中ですが、応答しませんでした。\n\n応答がない場合は、タスク マネージャーで Snipdeck を終了してから、もう一度起動してください。管理者として実行している場合は、トレイのアイコンから閉じて、もう一度起動してください。"
 
+msgid "Snipdeck is running as administrator, so it did not open that. Close Snipdeck, then start it normally."
+msgstr "Snipdeck は管理者として実行されているため、開きませんでした。Snipdeck を終了して、通常の方法で起動してください。"
+
 msgid "Snipdeck is running. Press {} or use the tray icon."
 msgstr "Snipdeck は実行中です。{} を押すか、トレイのアイコンを使ってください。"
 
@@ -4621,6 +4627,9 @@ msgstr "ディスクがいっぱいのため、Snipdeck でライブラリを開
 
 msgid "The file dialog couldn’t open. Type the path instead."
 msgstr "ファイルダイアログを開けませんでした。代わりにパスを入力してください。"
+
+msgid "The file is on another computer. Opening it may send that computer your Windows sign-in details, so open it only if you trust it."
+msgstr "このファイルは別のコンピューターにあります。開くと Windows のサインイン情報がそのコンピューターに送られる場合があります。信頼できる場合にのみ開いてください。"
 
 msgid "The first {} of {} colours."
 msgstr "{}色目まで（全{}色）。"

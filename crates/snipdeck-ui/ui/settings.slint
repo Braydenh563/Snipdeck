@@ -18,7 +18,7 @@ import { TextField, SearchField } from "components/text_field.slint";
 import { Toggle } from "components/choice.slint";
 import { HotkeyRecorder } from "components/hotkey_recorder.slint";
 import { HotkeyHealthLine } from "components/hotkey_health.slint";
-import { Dialog } from "components/dialog.slint";
+import { Dialog, DialogVariant } from "components/dialog.slint";
 import { ImportTexts } from "import_texts.slint";
 import { MasterPasswordForm, MasterMode, MasterProblem } from "master_password.slint";
 import { OverlayScrollbar } from "components/scrollbar.slint";
@@ -607,6 +607,11 @@ export component SettingsPage inherits Window {
     callback import-source-chosen(kind: int);
     callback import-confirmed();
     callback import-cancelled();
+    // A .snipdeck file on a network share was opened from outside: the computer's name while the
+    // question is open, "" otherwise. Nothing has touched the file yet.
+    in property <string> network-file-server: "";
+    callback network-file-open();
+    callback network-file-cancel();
     // The host checks `typed` again: only the exact word erases.
     callback erase-confirmed(typed: string, forget-key: bool);
     callback close-requested();
@@ -2514,6 +2519,25 @@ export component SettingsPage inherits Window {
         y: root.height - self.height - Space.s4;
     }
 
+    network-ask := Dialog {
+        title: @tr("Open a file from {}?", root.network-file-server);
+        body: @tr("The file is on another computer. Opening it may send that computer your Windows sign-in details, so open it only if you trust it.");
+        // Cancel has the focus: Enter never opens.
+        variant: DialogVariant.destructive;
+        open: root.network-file-server != "";
+        dismissed => { root.network-file-cancel(); }
+        closed => { root.return-seq += 1; }
+        Button {
+            focus-request: network-ask.cancel-focus;
+            text: @tr("Cancel");
+            clicked => { root.network-file-cancel(); }
+        }
+        Button {
+            text: @tr("Open");
+            clicked => { root.network-file-open(); }
+        }
+    }
+
     // The window's tooltip layer: last, so no sibling paints over a tooltip and no container clips it.
-    TipLayer { suppressed: root.erase-open || root.import-open; }
+    TipLayer { suppressed: root.erase-open || root.import-open || root.network-file-server != ""; }
 }

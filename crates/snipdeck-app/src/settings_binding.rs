@@ -22,6 +22,7 @@ use snipdeck_platform::{
     chord::{Chord, ChordError, Reserved},
     clipboard_history::{self, ClipboardHistoryEntry, HistoryRead},
     command_line::AutostartStatus,
+    handover::unc_server,
     pipeline::{Clipboard, Keyboard, Timing},
 };
 use snipdeck_portable::{
@@ -1157,6 +1158,8 @@ struct PageState {
     /// How many older backups the last change of "keep" deleted.
     backups_removed: usize,
     import: Option<PendingImport>,
+    /// A file on a network share that waits for the user's yes.
+    network_file: Option<PathBuf>,
 }
 
 fn accent_index(accent: AccentChoice) -> i32 {
@@ -1586,11 +1589,18 @@ where
     }
 
     /// A `.snipdeck` file was opened from the shell: shows its Import preview, as if it had been
-    /// picked under "Import...". Nothing is written until the user confirms there.
+    /// picked under "Import...". Nothing is written until the user confirms there. A file on a
+    /// network share is not touched before the user says to open it.
     pub fn import_file(&self, path: PathBuf) {
-        let source = ImportSource::of(ImportKind::Snipdeck, path);
-        let name = source.file_name();
-        self.core.preview(source, false, name);
+        match path.to_str().and_then(unc_server).map(SharedString::from) {
+            Some(server) => {
+                self.core.state.borrow_mut().network_file = Some(path);
+                if let Some(window) = self.core.window.upgrade() {
+                    window.set_network_file_server(server);
+                }
+            }
+            None => self.core.preview_opened_file(path),
+        }
     }
 }
 
@@ -2463,6 +2473,23 @@ where
         }
     }
 
+    fn preview_opened_file(self: &Rc<Self>, path: PathBuf) {
+        let source = ImportSource::of(ImportKind::Snipdeck, path);
+        let name = source.file_name();
+        self.preview(source, false, name);
+    }
+
+    /// The answer to "Open a file from <computer>?".
+    fn network_file_answered(self: &Rc<Self>, open: bool) {
+        let path = self.state.borrow_mut().network_file.take();
+        if let Some(window) = self.window.upgrade() {
+            window.set_network_file_server(SharedString::new());
+        }
+        if let Some(path) = path.filter(|_| open) {
+            self.preview_opened_file(path);
+        }
+    }
+
     fn import_cancelled(self: &Rc<Self>) {
         self.reset_install_triggers();
         self.state.borrow_mut().import = None;
@@ -2938,6 +2965,10 @@ where
         wire!(on_import_triggers_toggled, |core, on| core
             .import_triggers_toggled(on));
         wire!(on_import_cancelled, |core| core.import_cancelled());
+        wire!(on_network_file_open, |core| core
+            .network_file_answered(true));
+        wire!(on_network_file_cancel, |core| core
+            .network_file_answered(false));
         wire!(on_erase_confirmed, |core, typed, forget| core
             .erase(&typed, forget));
         {

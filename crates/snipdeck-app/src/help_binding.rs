@@ -823,6 +823,7 @@ where
                 version: env!("CARGO_PKG_VERSION").to_owned(),
                 os: self.host.os_summary(),
                 dpi: format!("{:.0}%", window.window().scale_factor() * 100.0),
+                elevated: crate::platform::is_elevated(),
                 flags: report_flags(controller.settings()),
                 data_dir: self
                     .data_dir

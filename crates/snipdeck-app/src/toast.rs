@@ -159,6 +159,9 @@ pub enum ToastMessage {
     /// "Nothing was added. Folders, and files or pictures that are empty, too large or
     /// unreadable, are skipped."
     FilesNotAdded,
+    /// "Snipdeck is running as administrator, so it did not open that. Close Snipdeck, then start
+    /// it normally." (a file or an Explorer save from a later launch)
+    RefusedElevated,
     /// "That is too many files to add at once"
     TooManyFiles,
     /// "Drop to add to {list}" (files dragged over a window).

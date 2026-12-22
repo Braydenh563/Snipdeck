@@ -582,6 +582,19 @@ pub fn harden_dll_search() {
     let _ = snipdeck_platform::windows::dll_search::restrict_dll_search();
 }
 
+/// Whether this copy runs "as administrator". Always `false` off Windows. Unverified on Windows.
+#[must_use]
+pub fn is_elevated() -> bool {
+    #[cfg(windows)]
+    {
+        snipdeck_platform::windows::single_instance::is_elevated()
+    }
+    #[cfg(not(windows))]
+    {
+        false
+    }
+}
+
 /// Shows a start-up failure in a native message box: the release Windows build has no console
 /// and no window yet, so this is the only way to tell the user. Nothing happens off Windows,
 /// where the failure is on stderr. Unverified on Windows.

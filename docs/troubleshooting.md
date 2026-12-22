@@ -82,6 +82,10 @@ Settings, **Shortcuts**: an empty field means the hotkey is off.
 target runs as administrator, or when the program is set to **Never paste** under Settings, **Programs**. The message says
 which. The Panel footer shows where a click will go.
 
+**Double-clicking a `.snipdeck` file does nothing but a message about administrator.** The running Snipdeck was started
+with **Run as administrator**, and it does not open files handed to it by a normal launch. Quit it from the tray and start
+it normally.
+
 **Paste next does nothing (or an old Ctrl+Alt+V pastes in Word's Paste Special).** The default for new installs is Ctrl+Shift+U; Help > Keyboard shortcuts lists the chord you have. Another program may already own the Paste next chord, or an install from before 1.1 may still
 have `Ctrl+Alt+V` (Word's Paste Special); change it in Settings, **Shortcuts**.
 
