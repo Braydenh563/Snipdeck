@@ -42,7 +42,7 @@ use snipdeck_ui::{ItemAction, MainSection, MainView, MainWindow, PanelWindow, Se
 
 #[path = "support/mod.rs"]
 mod support;
-use support::{chord, focus_label, key, on_ui_thread, press, type_text};
+use support::{MasterSteps as _, chord, focus_label, key, on_ui_thread, press, type_text};
 
 type Ctl = Controller<Store, FakeClipboard, FakeKeyboard, FakeTiming>;
 type Bound = MainBinding<Store, FakeClipboard, FakeKeyboard, FakeTiming>;

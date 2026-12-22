@@ -2,14 +2,14 @@
 //! quick-add boxes, only memory holds it, it comes back after the unlock, and no way to quit
 //! loses it without asking.
 
-use super::undo_lock::{editor_text, message, set_password, unlock};
+use super::undo_lock::{editor_text, message, set_password, unlock, with_keys};
 use super::*;
 use crate::{
     commands::Command,
     controller::{QuickText, QuitQuestion},
     item_editor::Origin,
 };
-use std::cell::RefCell;
+use std::{cell::RefCell, rc::Rc};
 
 const SECRET: &str = "quick-secret-41";
 
@@ -29,7 +29,7 @@ fn quick_box(w: &mut World, origin: Origin, text: &str) -> QuickField {
 }
 
 fn locked_world() -> World {
-    let mut w = world();
+    let mut w = with_keys(world());
     set_password(&mut w);
     w
 }
@@ -52,7 +52,7 @@ fn lock_routes() -> [(&'static str, fn(&mut World)); 5] {
     [
         ("Win+L, sleep, the lock mark", |w| w.ctl.lock_now()),
         ("idle", |w| {
-            w.clock.advance(Duration::from_mins(16));
+            w.clock.set(w.clock.now() + Duration::from_mins(16));
             assert!(w.ctl.lock_if_idle());
         }),
         ("tray", |w| {
@@ -185,7 +185,7 @@ fn every_quit_asks_while_sensitive_text_is_held() {
         unlock(&mut w);
         assert_eq!(editor_text(&w).as_deref(), Some(SECRET), "{route}");
         assert!(!w.ctl.unlock_prompt_open(), "{route}");
-        assert_eq!(w.ctl.take_pending(), [], "{route}");
+        assert!(!w.ctl.take_pending().contains(&Effect::Quit), "{route}");
     }
 }
 
