@@ -544,7 +544,10 @@ mod tests {
             timing: &mut w.timing,
         };
         assert_eq!(capture(&mut env, &|| false), Grab::Unavailable);
-        assert!(w.keyboard.sent.is_empty());
+        assert_eq!(
+            w.keyboard.sent,
+            [] as [Vec<snipdeck_platform::keys::KeyEvent>; 0]
+        );
         assert_eq!(tries(&w), 1, "and the clipboard is back");
     }
 }
