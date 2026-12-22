@@ -777,6 +777,29 @@ fn shift_tab_from_the_ask_bar_keeps_the_words_that_were_selected() {
 }
 
 #[test]
+fn code_stays_monospace_when_a_question_makes_it_a_template() {
+    on_ui_thread(|| {
+        let r = rig();
+        let ed = new_text(&r, "ssh sarah@host");
+        ed.set_kind_index(1);
+        settle();
+        let monospace = || (ed.get_kind_index() == 1) != ed.get_mono_flip();
+        assert!(monospace());
+        ed.invoke_place_selection(4, 9);
+        ed.invoke_open_ask();
+        ed.set_ask_name("User".into());
+        ed.invoke_ask();
+        settle();
+        assert_eq!(ed.get_kind_index(), 3);
+        assert!(monospace());
+        click(ed.window(), &find(&ed, "Undo", AccessibleRole::Button));
+        settle();
+        assert_eq!(ed.get_kind_index(), 1);
+        assert!(monospace());
+    });
+}
+
+#[test]
 fn ctrl_z_after_a_question_brings_back_the_text_and_the_kind() {
     on_ui_thread(|| {
         let r = rig();

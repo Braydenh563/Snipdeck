@@ -911,13 +911,18 @@ export component ItemEditor inherits Window {
             root.asked-name = root.ask-name;
             root.asked-word = word;
             root.asked-from-kind = root.kind-index;
+            // The text keeps the font it has: code stays monospace.
+            if (root.kind-index == 1) { root.mono-flip = !root.mono-flip; }
             root.kind-index = 3;
         }
     }
     function undo-tool() {
         root.undo-requested();
         root.has-backup = false;
-        if (root.asked-from-kind >= 0 && root.kind-index == 3) { root.kind-index = root.asked-from-kind; }
+        if (root.asked-from-kind >= 0 && root.kind-index == 3) {
+            if (root.asked-from-kind == 1) { root.mono-flip = !root.mono-flip; }
+            root.kind-index = root.asked-from-kind;
+        }
         root.asked-from-kind = -1;
         root.touch();
     }
