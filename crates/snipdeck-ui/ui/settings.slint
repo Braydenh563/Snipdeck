@@ -23,7 +23,7 @@ import { ImportTexts } from "import_texts.slint";
 import { LeftOutTexts } from "left_out_texts.slint";
 import { MasterPasswordForm, MasterMode, MasterProblem } from "master_password.slint";
 import { OverlayScrollbar } from "components/scrollbar.slint";
-import { FormField, FormScroll, FormSection, SectionHelp, SettingRow, SettingsFilter, HelpReveal, Segmented, SelectField, NumberStepper } from "components/form.slint";
+import { FormField, FormScroll, FormSection, SectionHelp, SettingRow, SettingsFilter, HelpReveal, FittedChoice, Segmented, SelectField, NumberStepper } from "components/form.slint";
 
 // One global shortcut as the page shows it. The order of `SettingsPage.hotkeys` is fixed: show or hide the panel,
 // open the picker, capture, paste next.
@@ -1111,18 +1111,17 @@ export component SettingsPage inherits Window {
                                 }
                             }
                         }
-                        SettingRow {
+                        search-row := SettingRow {
                             title: @tr("Search field");
                             description: @tr("Whether the search field takes a row at the top all the time, or appears when you start typing.");
-                            Segmented {
-                                width: min(360px * SystemLook.text-scale, parent.width);
+                            FittedChoice {
+                                wanted: 360px * SystemLook.text-scale;
+                                room: search-row.width;
                                 label: @tr("Search field");
                                 options: [@tr("Appears when you type"), @tr("Always shown")];
                                 current: root.panel-search-index;
                                 chosen(i) => { root.panel-search-chosen(i); }
-                                changed has-focus => {
-                                    if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
-                                }
+                                focused => { root.reveal-field(self.absolute-position.y, self.height); }
                             }
                         }
                         SettingRow {
@@ -1361,18 +1360,17 @@ export component SettingsPage inherits Window {
                                 }
                             }
                         }
-                        SettingRow {
+                        trigger-row := SettingRow {
                             title: @tr("Open a docked Panel by");
                             description: @tr("Off: a docked Panel does not tuck and hides like a floating one. Otherwise it tucks into a thin tab at its edge, and the Panel shortcut opens it too.");
-                            Segmented {
-                                width: min(360px * SystemLook.text-scale, parent.width);
+                            FittedChoice {
+                                wanted: 360px * SystemLook.text-scale;
+                                room: trigger-row.width;
                                 label: @tr("Open a docked Panel by");
                                 options: [@tr("Off"), @tr("Hover"), @tr("Click"), @tr("Hover and click")];
                                 current: root.dock-trigger-index;
                                 chosen(i) => { root.dock-trigger-chosen(i); }
-                                changed has-focus => {
-                                    if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
-                                }
+                                focused => { root.reveal-field(self.absolute-position.y, self.height); }
                             }
                         }
                         SettingRow {
