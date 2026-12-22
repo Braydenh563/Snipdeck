@@ -1,0 +1,45 @@
+name: Windows app tests
+
+# The app and window tests on real Windows. The "Windows (check)" job in ci.yml covers the other
+# crates; this one is long, so it runs only on a pull request that carries this file as new or
+# changed (the release pull request), on main, and by hand.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths: [.github/workflows/windows-app.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-app-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  CARGO_PROFILE_DEV_DEBUG: 0
+  CARGO_PROFILE_TEST_DEBUG: 0
+  # snipdeck-ui's test build needs 9-14 GB; two of them at once end the runner.
+  CARGO_BUILD_JOBS: 1
+
+jobs:
+  tests:
+    name: Windows (${{ matrix.crate }} tests)
+    runs-on: windows-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        crate: [snipdeck-app, snipdeck-ui]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+        with:
+          key: ${{ matrix.crate }}
+      - run: cargo test -p ${{ matrix.crate }} --locked --no-fail-fast

@@ -91,7 +91,10 @@ fn source(name: &str) -> String {
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("src")
         .join(name);
-    std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
+    std::fs::read_to_string(&path)
+        .unwrap_or_else(|e| panic!("{}: {e}", path.display()))
+        // A checkout on Windows may end its lines with \r\n.
+        .replace("\r\n", "\n")
 }
 
 /// A window has one hook. Every hook the app installs (the Panel, the Main window, every regular

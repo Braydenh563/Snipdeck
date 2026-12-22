@@ -249,7 +249,7 @@ class Style(unittest.TestCase):
         self.assertEqual(self.bad("de", "enter the name", "Namen eingeben", glossary), [], "case matters")
 
     def test_a_glossary_term_can_forbid_a_regex_and_allow_a_msgid(self):
-        glossary = [{"id": "tag", "pattern": r"\btags?\b", "avoid_re": {"de": r"\bTags?\b|(?i:markier)"},
+        glossary = [{"id": "tag", "pattern": r"\btags?\b", "avoid_pattern": {"de": r"\bTags?\b|(?i:markier)"},
                      "stems": {"de": ["Schlagwort"]}, "allow": ["create tags label"]}]
         self.assertTrue(self.bad("de", "Add tag", "Schlagwort als Tag hinzufügen", glossary))
         self.assertTrue(self.bad("de", "Tag colour", "Farbe der Markierung am Schlagwort", glossary))
@@ -344,8 +344,8 @@ class Wired(Base):
             if "stems" in term:
                 self.assertEqual(sorted(term["stems"]), sorted(i18n.LOCALES), term["id"])
             self.assertTrue(set(term.get("avoid", {})) <= set(i18n.LOCALES), term["id"])
-            self.assertTrue(set(term.get("avoid_re", {})) <= set(i18n.LOCALES), term["id"])
-            for wrong in term.get("avoid_re", {}).values():
+            self.assertTrue(set(term.get("avoid_pattern", {})) <= set(i18n.LOCALES), term["id"])
+            for wrong in term.get("avoid_pattern", {}).values():
                 re.compile(wrong)
 
 

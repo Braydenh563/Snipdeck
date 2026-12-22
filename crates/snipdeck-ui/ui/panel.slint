@@ -3358,7 +3358,9 @@ export component PanelWindow inherits Window {
                     background: Theme.accent-subtle;
                     // A group of controls (Paste next, End), not one text: a screen reader must reach the buttons.
                     accessible-role: AccessibleRole.groupbox;
-                    accessible-label: SentenceTexts.join-stopped((root.stack-position >= root.stack-count ? @tr("{n} item pasted" | "All {n} pasted" % root.stack-count) : root.pastes ? @tr("Paste stack, item {} of {}, next: {}, into {}", root.stack-position + 1, root.stack-count, root.stack-next-title, root.target-name) : @tr("Paste stack, item {} of {}, next: {}", root.stack-position + 1, root.stack-count, root.stack-next-title)),
+                    // Each language ends a sentence its own way, so the join is a translated pattern.
+                    property <string> where-words: root.stack-position >= root.stack-count ? @tr("{n} item pasted" | "All {n} pasted" % root.stack-count) : root.pastes ? @tr("Paste stack, item {} of {}, next: {}, into {}", root.stack-position + 1, root.stack-count, root.stack-next-title, root.target-name) : @tr("Paste stack, item {} of {}, next: {}", root.stack-position + 1, root.stack-count, root.stack-next-title);
+                    accessible-label: SentenceTexts.join-stopped(self.where-words,
                         root.pastes ? root.stack-press : SentenceTexts.join-stopped(root.stack-press, @tr("Switch to the app you want to paste into first")));
                     stack-col := VerticalLayout {
                     HorizontalLayout {

@@ -387,19 +387,22 @@ mod tests {
         assert!(parse_all(&["-h"]).expect("args").help);
     }
 
+    /// A full path on this system: Windows gives one without a drive the current drive's letter.
+    fn full(rest: &str) -> String {
+        format!("{}{rest}", if cfg!(windows) { "C:/" } else { "/" })
+    }
+
     #[test]
     fn save_flags_take_the_files_after_them() {
-        let args = parse_all(&["--save-files", "/a/one.txt", "/a/two.png"]).expect("args");
+        let (one, two) = (full("a/one.txt"), full("a/two.png"));
+        let args = parse_all(&["--save-files", &one, &two]).expect("args");
         let Some(Request::Save(batch)) = args.request else {
             panic!("a save request");
         };
         assert_eq!(batch.mode, SaveMode::Files);
-        assert_eq!(
-            batch.paths,
-            [PathBuf::from("/a/one.txt"), PathBuf::from("/a/two.png")]
-        );
+        assert_eq!(batch.paths, [PathBuf::from(&one), PathBuf::from(&two)]);
         assert_eq!(batch.left_out, 0);
-        let args = parse_all(&["--save-paths", "/a/one.txt"]).expect("args");
+        let args = parse_all(&["--save-paths", &one]).expect("args");
         assert!(matches!(
             args.request,
             Some(Request::Save(SaveBatch {
@@ -470,21 +473,22 @@ mod tests {
         // A share, a WSL path, a path over the cap, an empty word, a control character: the user
         // picked these in Explorer, so the running instance says "not added", not a usage box.
         let long = format!("C:\\{}", "a".repeat(2000));
+        let (good, bad) = (full("a/x.txt"), full("a/bad\u{7}.txt"));
         for mode in ["--save-files", "--save-paths"] {
             let args = parse_all(&[
                 mode,
-                "/a/x.txt",
+                good.as_str(),
                 r"\\srv\share\a.txt",
                 r"\\wsl.localhost\Ubuntu\a.txt",
                 long.as_str(),
                 "",
-                "/a/bad\u{7}.txt",
+                bad.as_str(),
             ])
             .expect("a request");
             let Some(Request::Save(batch)) = args.request else {
                 panic!("a save request");
             };
-            assert_eq!(batch.paths, [PathBuf::from("/a/x.txt")], "{mode}");
+            assert_eq!(batch.paths, [PathBuf::from(&good)], "{mode}");
             assert_eq!(batch.left_out, 5, "{mode}");
             let args = parse_all(&[mode, r"\\srv\share\a.txt"]).expect("a request");
             let Some(Request::Save(batch)) = args.request else {

@@ -30,6 +30,7 @@ colour tool, imports from other tools, daily backups, seven languages and no net
   its old list. After an edit of a Sensitive item, Undo of a deleted tag brings it back for the others.
 - **A drop or Alt+Up and Alt+Down with several marked cards moves them all.** Beside a group's header only one of them joined or left the group.
 - **A card dropped on the first card of a group goes into that group.** It used to go to the end of the group above. The half of the card under the pointer says whether it lands before or after.
+- **Delete takes the highlighted item.** In the Main window the highlight, Details and Delete could name different items after a sort, a new item, a drag, a folded group or an Undo. With nothing highlighted, Delete now does nothing.
 - **Undo never splits a group after a deletion for good.** When the step that moved a group is gone from the history, the older moves that counted on it go too, so Undo no longer puts a row inside the moved group or takes one out of its new list.
 - A group with groups three levels deep can be moved to another list, and the Panel's command palette no longer offers **Group**, which acted on the Main window's rows.
 - **Sensitive items and Undo.** When an item becomes Sensitive, the text its earlier Undo steps held is wiped from memory. Undo then passes those steps and says why.

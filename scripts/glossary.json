@@ -182,7 +182,7 @@
    "id": "library",
    "pattern": "\\blibrary\\b",
    "note": "the user's library, always the whole word in zh-Hans; the bare word is a software library (libraries)",
-   "avoid_re": {
+   "avoid_pattern": {
     "zh-Hans": "(?<!资料)(?<!数据)库"
    }
   },
@@ -235,7 +235,7 @@
      "标签"
     ]
    },
-   "avoid_re": {
+   "avoid_pattern": {
     "de": "\\bTag(?!(?:e|en|es)\\b)(?!:\\S)|(?i:markier)",
     "pt-BR": "(?i)\\btags?\\b(?!:\\S)"
    },
