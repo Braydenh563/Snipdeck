@@ -3,6 +3,7 @@ Project state: docs/HANDOVER.md. This file holds only the Inbox and Decisions.
 
 ## Decisions
 
+- 2026-12-22 hub, owner away. Queue: (1) three audit suites, then one merged report and new rows; (2) worker PRs one at a time at 8/8 green; (3) P5 and four free-roam sessions as slots free; (4) #252. More than four read-only audit agents run at once because the owner asked for the Opus and Sonnet suites "as well"; none runs cargo.
 - 2026-12-22 owner: OCR is wanted, and the user must never download an engine or a language pack. The engine ships in the installer (ADR-0009, `docs/design/ocr.md`); after 1.0; replaces ADR-0004.
 - 2026-12-22 owner: one more round of deep Fable audits (round 6). Fable is allowed for that round only; the rest of the run stays on Opus and Sonnet.
 - 2026-12-22 owner: work to finish everything with no stop on usage (double usage this week); every Opus task on Opus 5.6 (`claude-opus-5-6`), Sonnet tasks on Sonnet 5.6 (`claude-sonnet-5-6`), so both get a real trial. The lean-workflow stop and budget lines do not apply to this run. No Fable. Plan: `docs/plans/finish-2026-12-22.md`.
@@ -177,6 +178,8 @@ Project state: docs/HANDOVER.md. This file holds only the Inbox and Decisions.
 - 2026-12-20 (w1-panel-focus, owner playtest #5 and unlock): a drop-down that never had the keyboard closes on the system's word that another app's window is in front (`TargetTracker` `on_foreign`), not on focus loss it cannot have; a list's own hand-back of the foreground is ignored for 400 ms. The Panel returns after an unlock only if it was up when the unlock was asked for and the user did not put it away since (`lock_ctl::Prompt::Open { panel_returns }`)
 
 ## Inbox
+- 2026-12-22 owner (verbatim): "also go a full audit suite with opus and one with sonnet as well the new 5.6 models. I wanna see what they find" -> placed: the same four areas, brief and snapshot (e370ee2) as Fable round 6, one Opus 5.6 and one Sonnet 5.6 suite, each blind to the others; one comparison report.
+- 2026-12-22 owner (verbatim): "Im going to play golf" -> away: keep working, decide by the repo's rules, no questions.
 - 2026-12-22 owner (verbatim): "also maybe run another round of deep fable audits" -> placed: four read-only audits (data and keys, Windows layer, app flows, interface and imports) on e370ee2; findings become rows in the finish plan.
 - 2026-12-22 owner (verbatim): "plan ocr, I just dont want the user to have to download an ocr engine so it has to be vendored or something else" -> fixed now: `docs/design/ocr.md`, ADR-0009.
 - 2026-12-22 owner (verbatim): "I think sonnet5.6 is new too so I want ot test and make the most out of opus5.6 and sonnet5.6" -> placed: finish plan, model names pinned, comparison logged.
