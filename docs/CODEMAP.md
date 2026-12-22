@@ -7383,33 +7383,33 @@ Asked | crates/snipdeck-core/src/template/ask.rs:22
 AskError | crates/snipdeck-core/src/template/ask.rs:31
 Cut | crates/snipdeck-core/src/template/ask.rs:43
 cut | crates/snipdeck-core/src/template/ask.rs:52
-splits_a_pair | crates/snipdeck-core/src/template/ask.rs:105
-target | crates/snipdeck-core/src/template/ask.rs:119
-is_one_cjk_sign | crates/snipdeck-core/src/template/ask.rs:147
-places | crates/snipdeck-core/src/template/ask.rs:165
-names | crates/snipdeck-core/src/template/ask.rs:201
-name_key | crates/snipdeck-core/src/template/ask.rs:215
-asks | crates/snipdeck-core/src/template/ask.rs:220
-asked_among | crates/snipdeck-core/src/template/ask.rs:227
-rename_question | crates/snipdeck-core/src/template/ask.rs:241
-ask_places | crates/snipdeck-core/src/template/ask.rs:297
-ask_for | crates/snipdeck-core/src/template/ask.rs:314
-tests | crates/snipdeck-core/src/template/ask.rs:368
-sel | crates/snipdeck-core/src/template/ask.rs:377
-ask | crates/snipdeck-core/src/template/ask.rs:382
-a_question_is_renamed_wherever_its_answer_is_used | crates/snipdeck-core/src/template/ask.rs:387
-the_tick_box_of_a_question_is_renamed_with_it | crates/snipdeck-core/src/template/ask.rs:407
-a_sum_reads_the_renamed_question | crates/snipdeck-core/src/template/ask.rs:420
-a_text_in_the_middle_of_typing_a_placeholder_does_not_tell_what_it_asks | crates/snipdeck-core/src/template/ask.rs:437
-a_question_cannot_take_no_name_or_the_name_of_another | crates/snipdeck-core/src/template/ask.rs:447
-the_selected_words_become_a_question_with_them_as_the_first_answer | crates/snipdeck-core/src/template/ask.rs:465
-every_whole_word_match_takes_the_answer_and_a_part_of_a_word_does_not | crates/snipdeck-core/src/template/ask.rs:473
-only_the_selected_place_changes_when_asked_so_and_it_is_the_one_reported | crates/snipdeck-core/src/template/ask.rs:485
-blank_space_at_the_ends_of_the_selection_stays_in_the_text | crates/snipdeck-core/src/template/ask.rs:495
-several_lines_ask_for_several_lines | crates/snipdeck-core/src/template/ask.rs:512
-a_template_keeps_its_placeholders_and_only_its_plain_text_can_be_asked_for | crates/snipdeck-core/src/template/ask.rs:520
-a_name_is_needed_and_must_be_new | crates/snipdeck-core/src/template/ask.rs:551
-japanese_finds_the_same_word_with_no_spaces_round_it | crates/snipdeck-core/src/template/ask.rs:560
+splits_a_pair | crates/snipdeck-core/src/template/ask.rs:108
+target | crates/snipdeck-core/src/template/ask.rs:122
+is_one_cjk_sign | crates/snipdeck-core/src/template/ask.rs:150
+places | crates/snipdeck-core/src/template/ask.rs:168
+names | crates/snipdeck-core/src/template/ask.rs:204
+name_key | crates/snipdeck-core/src/template/ask.rs:218
+asks | crates/snipdeck-core/src/template/ask.rs:223
+asked_among | crates/snipdeck-core/src/template/ask.rs:230
+rename_question | crates/snipdeck-core/src/template/ask.rs:244
+ask_places | crates/snipdeck-core/src/template/ask.rs:300
+ask_for | crates/snipdeck-core/src/template/ask.rs:317
+tests | crates/snipdeck-core/src/template/ask.rs:371
+sel | crates/snipdeck-core/src/template/ask.rs:380
+ask | crates/snipdeck-core/src/template/ask.rs:385
+a_question_is_renamed_wherever_its_answer_is_used | crates/snipdeck-core/src/template/ask.rs:390
+the_tick_box_of_a_question_is_renamed_with_it | crates/snipdeck-core/src/template/ask.rs:410
+a_sum_reads_the_renamed_question | crates/snipdeck-core/src/template/ask.rs:423
+a_text_in_the_middle_of_typing_a_placeholder_does_not_tell_what_it_asks | crates/snipdeck-core/src/template/ask.rs:440
+a_question_cannot_take_no_name_or_the_name_of_another | crates/snipdeck-core/src/template/ask.rs:452
+the_selected_words_become_a_question_with_them_as_the_first_answer | crates/snipdeck-core/src/template/ask.rs:470
+every_whole_word_match_takes_the_answer_and_a_part_of_a_word_does_not | crates/snipdeck-core/src/template/ask.rs:478
+only_the_selected_place_changes_when_asked_so_and_it_is_the_one_reported | crates/snipdeck-core/src/template/ask.rs:490
+blank_space_at_the_ends_of_the_selection_stays_in_the_text | crates/snipdeck-core/src/template/ask.rs:500
+several_lines_ask_for_several_lines | crates/snipdeck-core/src/template/ask.rs:517
+a_template_keeps_its_placeholders_and_only_its_plain_text_can_be_asked_for | crates/snipdeck-core/src/template/ask.rs:525
+a_name_is_needed_and_must_be_new | crates/snipdeck-core/src/template/ask.rs:556
+japanese_finds_the_same_word_with_no_spaces_round_it | crates/snipdeck-core/src/template/ask.rs:565
 
 ### crates/snipdeck-core/src/template/calc.rs
 
@@ -7558,9 +7558,10 @@ THANKS | crates/snipdeck-core/src/template/learn.rs:921
 DETERMINERS | crates/snipdeck-core/src/template/learn.rs:925
 DIRECTIONS | crates/snipdeck-core/src/template/learn.rs:932
 EMPTY_WORDS | crates/snipdeck-core/src/template/learn.rs:936
-name_of | crates/snipdeck-core/src/template/learn.rs:950
-capital | crates/snipdeck-core/src/template/learn.rs:1075
-tests | crates/snipdeck-core/src/template/learn.rs:1087
+words_before | crates/snipdeck-core/src/template/learn.rs:950
+name_of | crates/snipdeck-core/src/template/learn.rs:984
+capital | crates/snipdeck-core/src/template/learn.rs:1087
+tests | crates/snipdeck-core/src/template/learn.rs:1099
 
 ### crates/snipdeck-core/src/template/learn_tests.rs
 

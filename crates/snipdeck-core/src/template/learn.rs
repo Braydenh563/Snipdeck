@@ -945,18 +945,15 @@ const EMPTY_WORDS: &[&str] = &[
     "spent", "kostet", "hat", "cuesta", "tiene", "coûte", "custa", "tem",
 ];
 
-/// A name for gap `at`, from the words beside it in the first text that has something there. `None`
-/// when they do not name what is asked for: a word that merely stands before it is no question.
-fn name_of(
+/// The shared words just before gap `at` on the same line, nearest first, and whether the line starts
+/// there.
+fn words_before(
     shared: &Shared,
     at: usize,
     sources: &[Source<'_>],
     values: &[&str],
-    day: bool,
-    words: &Words<'_>,
-) -> Option<String> {
+) -> (Vec<usize>, bool) {
     let first = &sources[0];
-    // The shared words just before the gap on the same line, nearest first.
     let mut line_start = at == 0;
     let mut before: Vec<usize> = Vec::new();
     let full = values.iter().position(|v| !v.is_empty()).unwrap_or(0);
@@ -979,6 +976,21 @@ fn name_of(
         space = first.space_before(token);
         row -= 1;
     }
+    (before, line_start)
+}
+
+/// A name for gap `at`, from the words beside it in the first text that has something there. `None`
+/// when they do not name what is asked for: a word that merely stands before it is no question.
+fn name_of(
+    shared: &Shared,
+    at: usize,
+    sources: &[Source<'_>],
+    values: &[&str],
+    day: bool,
+    words: &Words<'_>,
+) -> Option<String> {
+    let first = &sources[0];
+    let (mut before, line_start) = words_before(shared, at, sources, values);
     let is_word = |i: usize| {
         first.tokens[i].kind == Kind::Word && first.word(i).chars().any(char::is_alphabetic)
     };
