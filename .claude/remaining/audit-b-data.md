@@ -1,5 +1,5 @@
 # audit B, data
 
-done: pass A diffs read (store, portable, app data controllers); D1 (run), D2 (read) written
-next: a few more probes, coverage table
+done: D1 (run, patch saved), D2 (read), coverage table; report complete
+next: nothing (unread: see the coverage table)
 blocked: nothing

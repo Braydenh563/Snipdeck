@@ -26,3 +26,22 @@ Snapshot 2375fcc. Pass A: diff e370ee295664..HEAD. Pass B: what round 6 left unr
 - Smallest fix: drop the "clear Recent" sentence, or have `rotate_key_ring` report which table failed and word the two cases.
 - Failing test: store test with a sensitive blob item, delete its blob file, `clear_recent`, then rotate: still an error (expected: the error names the item).
 - Effort S (text) / M (name the item). Proof: read.
+
+## Checked and not reported
+
+Rebuild after a lock, weekly check against restore, rebuild and erase, blob release while two workers read, one export of a very compressible item, duplicates within one import, Undo seats after several moves, group pairing and `import_groups` with trashed members, backup password adoption in a library with no key ring (matches SPEC 5.7).
+
+## Coverage
+
+| Area | State |
+|---|---|
+| Pass A: store (crypto, keys, store, batch, fts, groups, items, rank, recent) | read; tests and migrations tests skimmed |
+| Pass A: portable archive, import, decoded, check, plan, report; csvtable, espanso | read |
+| Pass A: beeftext | skimmed |
+| Pass A: ditto, folder, expander, copyq, importers/history, importers.rs | not read |
+| Pass A: app settings_ctl, lock_ctl and backup_key, archive_ctl, archive_job, maintenance, history_ctl | read |
+| Pass A: app history.rs, editor_ctl open and save | skimmed (history.rs is being changed by ul-undo-lock) |
+| Pass B: store triggers.rs | read (D1) |
+| Pass B: groups.rs heal_restored, restore_group, place_run, reparent_group, join_group | read |
+| Pass B: migrations body, drafts and editor lifecycle, hello_ctl | not read |
+| Windows: DPAPI key store, Hello, file replacement during rebuild | not run |
