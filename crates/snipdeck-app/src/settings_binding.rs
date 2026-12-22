@@ -37,7 +37,7 @@ use crate::{
     binding::{Loggable, Shown, arm_toast, model, redraw_all, register_redraw, to_i32},
     controller::{
         ArchiveEnd, Begun, Controller, HelpTopic, ImportKind, ImportPreview, ImportProblem,
-        ImportSource, MasterState, ToastPhase, ToastView, spawn_archive,
+        ImportSource, LeftOut, MasterProblem, MasterState, ToastPhase, ToastView, spawn_archive,
     },
     host::{self, ClipboardText, HotkeyBackend, HotkeyFailure, HotkeyProblem},
     hotkey_health::{self, HotkeyHealth},
@@ -475,6 +475,9 @@ fn history_entries(entries: Vec<ClipboardHistoryEntry>) -> Vec<HistoryEntry> {
     entries
         .into_iter()
         .map(|e| HistoryEntry {
+            // Windows keeps marked passwords out of the history; an unmarked one must not
+            // become an ordinary item.
+            looks_secret: crate::paste_create::looks_secret(&e.text).is_some(),
             text: e.text,
             timestamp: e.timestamp,
         })
@@ -910,6 +913,7 @@ struct ImportLines {
     trigger_list: String,
     warnings: Vec<snipdeck_portable::Warning>,
     more: i32,
+    left_out: Option<LeftOut>,
 }
 
 /// The first triggers, as one line; `, ...` when there are more.
@@ -947,6 +951,7 @@ impl ImportLines {
                 lines.triggers = to_i32(p.triggers_total);
                 lines.trigger_list = trigger_line(&p.triggers, p.triggers_total);
                 lines.warnings = p.warnings.iter().take(WARNINGS_SHOWN).cloned().collect();
+                lines.left_out = p.left_out;
                 lines.more =
                     to_i32(p.warnings.len().saturating_sub(WARNINGS_SHOWN) + p.warnings_dropped);
             }
@@ -1212,6 +1217,7 @@ pub fn with_rule(rules: &[ProgramRule], typed: &str) -> Result<Vec<ProgramRule>,
         next.push(ProgramRule {
             exe,
             paste: NEW_PROGRAM_PASTE,
+            later: crate::settings::Later::new(),
         });
     }
     Ok(next)
@@ -2237,8 +2243,12 @@ where
         }
         let Some(window) = self.window.upgrade() else {
             // Closed while the key was derived: a failure has no form to show it on.
-            if result.is_err() {
-                self.act(Controller::report_master_not_changed);
+            match result {
+                Ok(()) => {}
+                Err(MasterProblem::ReSealFailed) => {
+                    self.act(Controller::report_master_not_resealed);
+                }
+                Err(_) => self.act(Controller::report_master_not_changed),
             }
             return;
         };
@@ -3036,6 +3046,11 @@ fn render_import(window: &ui::SettingsPage, i: &ImportLines) {
             .map(|w| SharedString::from(wording::import_warning_text(window, w))),
     ));
     window.set_import_warnings_more(i.more);
+    window.set_import_left_out(i.left_out.map_or(0, |left| to_i32(left.count)));
+    window.set_import_left_out_why(
+        i.left_out
+            .map_or(0, |left| wording::left_out_code(left.why)),
+    );
 }
 
 /// Updates the hotkey rows in place: a new model would rebuild every recorder and drop the focus
@@ -3707,6 +3722,7 @@ mod tests {
             paste_next: String::new(),
             paste_back: String::new(),
             paste_restart: String::new(),
+            later: std::collections::BTreeMap::default(),
         };
         let problems = apply_hotkeys(&mut backend, &clash);
         assert_eq!(problems.len(), 1);
@@ -3723,6 +3739,7 @@ mod tests {
             paste_next: String::new(),
             paste_back: String::new(),
             paste_restart: String::new(),
+            later: std::collections::BTreeMap::default(),
         };
         assert_eq!(apply_hotkeys(&mut backend, &before), Vec::new());
         let swapped = Hotkeys {

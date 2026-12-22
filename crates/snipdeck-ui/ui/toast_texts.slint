@@ -2,6 +2,8 @@
 // ToastMessage`), and Rust cannot reach the translation catalogs, so it calls these functions
 // (`snipdeck_app::wording::toast_text`) and gets the sentence in the language selected for the UI.
 // One function per message; a name, a chord or a count is an argument. Rust keeps no English.
+import { LeftOutTexts } from "left_out_texts.slint";
+
 export global ToastTexts {
     // The name of an app the toast could not name.
     pure function app-name(app: string) -> string {
@@ -84,8 +86,14 @@ export global ToastTexts {
     pure public function unlock-first() -> string {
         return @tr("Unlock your library first, so your sensitive items are included. Nothing was done.");
     }
-    pure public function backup-needs-password() -> string {
-        return @tr("This backup is protected by a master password. Enter it, then restore again. Or close the window and restore again without its sensitive items.");
+    pure public function backup-needs-password(count: int) -> string {
+        return @tr("{} sensitive item needs this backup’s master password. Enter it, then restore or rebuild again. To go on without it, choose Cancel there and start again." | "{} sensitive items need this backup’s master password. Enter it, then restore or rebuild again. To go on without them, choose Cancel there and start again." % count, count);
+    }
+    pure public function backup-password-accepted() -> string {
+        return @tr("Password accepted. Restore or rebuild again to bring back the sensitive items.");
+    }
+    pure public function backup-password-left() -> string {
+        return @tr("Nothing was restored. Restore or rebuild again to go on without the sensitive items.");
     }
     pure public function no-colour-on-clipboard() -> string {
         return @tr("No colour in the clipboard");
@@ -110,6 +118,9 @@ export global ToastTexts {
     }
     pure public function added-file-text(list: string) -> string {
         return @tr("Added to {} as text. The file itself is not kept.", list);
+    }
+    pure public function added-some-files-text(list: string) -> string {
+        return @tr("Added to {} as text only. Some were skipped: folders, and empty, too large or unreadable files.", list);
     }
     pure public function added-some-files(list: string) -> string {
         return @tr("Added to {}. Some were skipped: folders, and files that are empty, too large or unreadable.", list);
@@ -163,6 +174,9 @@ export global ToastTexts {
     }
     pure public function master-not-changed() -> string {
         return @tr("The library could not be unlocked or changed. Nothing was changed.");
+    }
+    pure public function master-re-seal-failed() -> string {
+        return @tr("The master password could not be changed. Nothing was changed. If this keeps failing, clear Recent and try again.");
     }
     // A palette copied whole: how many colours, and the way (by position in the palette menu's "Copy all as" rows).
     pure public function palette-copied(count: int, how: int) -> string {
@@ -394,6 +408,9 @@ export global ToastTexts {
     pure public function undone(action: string) -> string {
         return @tr("Undid {}", action);
     }
+    pure public function undone-as-text(action: string) -> string {
+        return @tr("Undid {}, but only the plain text came back: the formatting was no longer kept", action);
+    }
     pure public function group-needs-list() -> string {
         return @tr("Open a list to group its items");
     }
@@ -452,8 +469,14 @@ export global ToastTexts {
     pure public function crashed-last-time() -> string {
         return @tr("Snipdeck ran into a problem. Open the log?");
     }
+    pure public function library-being-checked() -> string {
+        return @tr("Snipdeck is checking your library. Try again when the check has finished.");
+    }
+    pure public function delete-failed(cause: int) -> string {
+        return root.change-failed(cause) + " " + @tr("Nothing was removed.");
+    }
     pure public function archive-busy() -> string {
-        return @tr("Another backup or export is still running. Try again when it has finished.");
+        return @tr("Another job on your library is still running. Try again when it has finished.");
     }
     pure public function backup-made() -> string {
         return @tr("Backed up");
@@ -499,22 +522,23 @@ export global ToastTexts {
         return @tr("Couldn’t make today’s backup. Use Back up now in Settings to try again; if it keeps failing, open the data folder from Settings and check that it can be written to.");
     }
     pure public function trash-purge-failed() -> string {
-        return @tr("Couldn’t clear old items out of the Trash. Restart Snipdeck to try again; if it keeps failing, check that the data folder can be written to.");
+        return @tr("Couldn’t clear old items out of the Trash, so nothing was removed. Restart Snipdeck to try again; if it keeps failing, check that the data folder can be written to.");
     }
     pure function restored-count(items: int, in-trash: int) -> string {
         return items == 0 ? @tr("Nothing to restore: your library already has everything in that backup")
             : in-trash == 0 ? @tr("Restored {} item from the backup" | "Restored {} items from the backup" % items, items)
             : @tr("{}; {}", @tr("Restored {} item from the backup" | "Restored {} items from the backup" % items, items), @tr("{} of them is also in the Trash" | "{} of them are also in the Trash" % in-trash, in-trash));
     }
-    // `locked`: sensitive items no key opened (the backup's password was not entered).
-    pure public function backup-restored(items: int, in-trash: int, locked: int) -> string {
-        return locked == 0 ? restored-count(items, in-trash)
-            : @tr("{}. {}", restored-count(items, in-trash), @tr("{} sensitive item was left out: it could not be unlocked." | "{} sensitive items were left out: they could not be unlocked." % locked, locked));
+    // `left-out`: sensitive items no key opened; `why` as in `LeftOutTexts`.
+    pure public function backup-restored(items: int, in-trash: int, left-out: int, why: int) -> string {
+        return left-out == 0 ? restored-count(items, in-trash)
+            : @tr("{}. {}", items == 0 ? @tr("No items were restored") : restored-count(items, in-trash), LeftOutTexts.left-out-next(left-out, why));
     }
-    pure public function database-rebuilt(restored: int, recovered: int, kept: string, unreadable: bool, missing-sensitive: int) -> string {
+    pure public function database-rebuilt(restored: int, recovered: int, kept: string, unreadable: bool, missing-sensitive: int, left-out: int, why: int) -> string {
         return (unreadable ? @tr("Library rebuilt: {} item restored. Newer items could not be read." | "Library rebuilt: {} items restored. Newer items could not be read." % restored, restored) : @tr("Library rebuilt: {} item restored, {} recovered." | "Library rebuilt: {} items restored, {} recovered." % restored, restored, recovered))
             + " " + @tr("Your old library is kept in the folder {}.", kept)
-            + (missing-sensitive == 0 ? "" : " " + @tr("{} sensitive item was not in the backup." | "{} sensitive items were not in the backup." % missing-sensitive, missing-sensitive));
+            + (left-out == 0 ? "" : " " + LeftOutTexts.left-out(left-out, why))
+            + (missing-sensitive == 0 ? "" : " " + @tr("The current version of {} sensitive item was not in the backup." | "The current versions of {} sensitive items were not in the backup." % missing-sensitive, missing-sensitive));
     }
     pure public function image-not-pasteable() -> string {
         return @tr("Images can’t be pasted here. Save the picture as a PNG and add it as an Image item.");
@@ -655,6 +679,12 @@ export global ToastTexts {
     pure public function key-unavailable() -> string {
         return @tr("Couldn’t open the encryption key. Nothing was saved.");
     }
+    pure public function library-key-not-opened() -> string {
+        return @tr("Snipdeck couldn’t open the key to your sensitive items, so they stay locked. Your other items work as usual.");
+    }
+    pure public function copy-key-unavailable() -> string {
+        return @tr("Snipdeck couldn’t open the key to your sensitive items, so they would be left out. Nothing was done.");
+    }
     pure public function item-gone() -> string {
         return @tr("This item was deleted. Nothing was saved.");
     }
@@ -688,6 +718,15 @@ export global ToastTexts {
     }
     pure public function draft-not-saved() -> string {
         return @tr("Couldn’t save a draft of what you typed");
+    }
+    pure public function not-pasted-window-changed() -> string {
+        return @tr("Nothing was pasted: another window came to the front. Go back to the first one and try again.");
+    }
+    pure public function pasted-partly() -> string {
+        return @tr("Only part of the template was pasted: another program kept the clipboard busy");
+    }
+    pure public function clipboard-not-put-back() -> string {
+        return @tr("Couldn’t put back what you had copied: another program kept the clipboard busy");
     }
     pure public function screenshot-failed() -> string {
         return @tr("Couldn’t start the screenshot tool");

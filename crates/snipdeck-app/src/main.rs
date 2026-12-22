@@ -38,7 +38,9 @@ use snipdeck_app::{
     crash, demo,
     drafts::Drafts,
     fill_binding::FillUi,
-    headless, hello_job,
+    headless,
+    held::UntilBound,
+    hello_job,
     help_binding::{HelpUi, SystemHelpHost},
     host, key_provider,
     main_binding::{self, MainUi},
@@ -78,8 +80,9 @@ const HOTKEY_RETRY_EVERY: std::time::Duration = std::time::Duration::from_mins(1
 thread_local! {
     /// The failed hotkeys and what retries them.
     static HOTKEY_RETRY: RefCell<Option<HotkeyRetry>> = const { RefCell::new(None) };
-    /// The binding, for events that arrive from other threads and are handed to this one.
-    static BINDING: RefCell<Option<Binding>> = const { RefCell::new(None) };
+    /// The binding, for events that arrive from other threads and are handed to this one, and
+    /// those that reached it before the binding existed (see [`when_bound`]).
+    static BINDING: UntilBound<Binding> = const { UntilBound::new() };
     /// Requests handed over before the binding existed.
     static EARLY: RefCell<Vec<EarlyRequest>> = const { RefCell::new(Vec::new()) };
     /// Saves everything that waits for a quiet moment (see [`flush_now`]).
@@ -308,9 +311,7 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
             }
         }),
         // The same path as the tray's Quit, so pending saves flush after the event loop ends.
-        on_quit: Box::new(|| {
-            on_ui_thread(|b| b.tray(snipdeck_platform::tray::TrayEvent::Quit));
-        }),
+        on_quit: Box::new(quit_from_outside),
         on_target_changed: Box::new(|| with_binding(Binding::target_changed)),
         // The user went to another app: a list still open over a window of ours closes (one
         // that never had the keyboard has no focus to lose, so nothing else tells it).
@@ -320,6 +321,8 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
                 // Windows ends the session: save on the UI thread now, and return only when that
                 // is done (or the limit passes), because the process ends right after.
                 flush_for_session_end();
+            } else if event == TrayEvent::Quit {
+                quit_from_outside();
             } else {
                 on_ui_thread(move |b| b.tray(event));
             }
@@ -737,13 +740,14 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
         let on_effect = Rc::clone(&on_effect);
         move |effect| on_effect(effect)
     });
-    BINDING.with(|b| *b.borrow_mut() = Some(binding.clone()));
+    BINDING.with(|b| b.bind(binding.clone()));
     // Requests that came in before the Panel was bound, and this launch's own file or address.
     let own_request = args.request.clone();
     if slint::invoke_from_event_loop(move || {
         if let Some(request) = own_request {
             with_binding(|b| apply_request(b, request));
         }
+        BINDING.with(UntilBound::run_kept);
         for (request, ack) in take_early_requests() {
             deliver_request(request, ack);
         }
@@ -910,7 +914,7 @@ type EarlyRequest = (Request, platform::Ack);
 /// Acts on `request` on the UI thread and acknowledges it; before the Panel is bound, keeps it
 /// until it is.
 fn deliver_request(request: Request, ack: platform::Ack) {
-    let bound = BINDING.with(|b| b.borrow().is_some());
+    let bound = BINDING.with(UntilBound::is_bound);
     if bound {
         with_binding(|b| {
             if platform::is_elevated() && snipdeck_platform::handover::reads_files(&request) {
@@ -1469,55 +1473,40 @@ fn data_folder(args: &Args) -> Result<PathBuf, String> {
     }
 }
 
-/// The library could not be opened: the start-up failure window says why and asks. A confirmed
-/// "Start a new library" sets the library aside (nothing is deleted) and opens a new one, with
-/// the notice that points at Settings > Restore; anything else ends the start. The error is
-/// marked as already shown, unless no window could be made.
+/// The library could not be opened: the start-up failure window says why and asks
+/// ([`snipdeck_app::open_failure::reopen_or_quit`]). The error is marked as already shown,
+/// unless no window could be made.
 fn reopen_or_quit(
     folder: &std::path::Path,
     backups: &std::path::Path,
     settings: &Settings,
     error: snipdeck_store::Error,
 ) -> Result<(Store, Option<Toast>), String> {
-    use snipdeck_app::open_failure::{self, Choice};
-    let mut error = error;
-    let mut aside_failed = false;
-    loop {
-        let message = format!("{}: {error}", folder.display());
-        let choice = open_failure::ask(
-            &error,
-            folder,
-            snipdeck_app::paths::has_backup(backups),
-            settings.theme,
-            &platform::system_look().read(),
-            &settings.language,
-            aside_failed,
-        );
-        // No window: the message box in `main` is what is left.
-        // No window (the first time, or again after a failed move): the message box in `main` is
-        // what is left, so the error counts as not shown.
-        let Some(choice) = choice else {
-            FAILURE_SHOWN.store(false, std::sync::atomic::Ordering::Relaxed);
-            return Err(message);
-        };
-        FAILURE_SHOWN.store(true, std::sync::atomic::Ordering::Relaxed);
-        if choice == Choice::Quit {
-            return Err(message);
-        }
-        match snipdeck_app::paths::open_library_folder_aside(folder, backups, Timestamp::now()) {
-            Ok(opened) => {
-                FAILURE_SHOWN.store(false, std::sync::atomic::Ordering::Relaxed);
-                return Ok(opened);
-            }
-            // The move did not work either (nothing moved, or it was undone): the window comes
-            // back with the new cause and says the library could not be moved.
-            Err(e) => {
-                snipdeck_app::warn!("{message}; setting it aside failed: {e}");
-                error = e;
-                aside_failed = true;
-            }
-        }
-    }
+    use snipdeck_app::open_failure;
+    open_failure::reopen_or_quit(
+        folder,
+        error,
+        |error, aside_failed| {
+            open_failure::ask(
+                error,
+                folder,
+                snipdeck_app::paths::has_backup(backups),
+                settings.theme,
+                &platform::system_look().read(),
+                &settings.language,
+                aside_failed,
+            )
+        },
+        || {
+            open_failure::catching(|| {
+                snipdeck_app::paths::open_library_folder_aside(folder, backups, Timestamp::now())
+            })
+        },
+    )
+    .map_err(|gave_up| {
+        FAILURE_SHOWN.store(gave_up.shown, std::sync::atomic::Ordering::Relaxed);
+        gave_up.message
+    })
 }
 
 /// The library and the settings.
@@ -1579,13 +1568,27 @@ fn open_library(args: &Args) -> Result<Library, String> {
     // A library that cannot be opened is kept aside and a fresh one opened (DATA-5): exiting
     // here would leave no way to reach Settings > Rebuild from backup.
     let backups = settings.backup_folder(&folder);
-    let (store, set_aside_toast) =
-        match snipdeck_app::paths::open_library_folder(&folder, &backups, Timestamp::now()) {
-            Ok(opened) => opened,
-            // Anything else (a failed update, a full disk, a folder in use): say which, in a
-            // window with what can help (audit A1-2).
-            Err(e) => reopen_or_quit(&folder, &backups, &settings, e)?,
-        };
+    // The text size, before the start-up windows draw: the setting over Windows' own.
+    snipdeck_app::text_scale::configure(settings.text_size);
+    snipdeck_app::text_scale::set_system(platform::system_look().text_scale());
+    let open = || {
+        snipdeck_app::open_failure::catching(|| {
+            snipdeck_app::paths::open_library_folder(&folder, &backups, Timestamp::now())
+        })
+    };
+    // The update that rebuilds the search index takes a moment: say so while it runs.
+    let opened = if snipdeck_store::needs_search_rebuild(&folder) {
+        let look = platform::system_look().read();
+        snipdeck_app::updating::show_while(settings.theme, &look, &settings.language, open)
+    } else {
+        open()
+    };
+    let (store, set_aside_toast) = match opened {
+        Ok(opened) => opened,
+        // Anything else (a failed update, a full disk, a folder in use): say which, in a
+        // window with what can help (audit A1-2).
+        Err(e) => reopen_or_quit(&folder, &backups, &settings, e)?,
+    };
     let risk_toast = snipdeck_app::paths::data_folder_risk_toast(&folder);
     Ok((
         store,
@@ -1672,20 +1675,35 @@ fn attach_when_created(window: &PanelWindow, attach: Box<dyn Fn(isize)>) {
 
 /// Runs `f` with the binding, if there is one yet. UI thread only.
 fn with_binding(f: impl FnOnce(&Binding)) {
-    BINDING.with(|b| {
-        if let Some(binding) = b.borrow().as_ref() {
-            f(binding);
-        } else {
-            snipdeck_app::trace!("event before the Panel was bound: dropped");
+    if !BINDING.with(|b| b.now(f)) {
+        snipdeck_app::trace!("event before the Panel was bound: dropped");
+    }
+}
+
+/// Runs `f` with the binding, or keeps it until there is one (`snipdeck_app::held`). UI thread
+/// only.
+fn when_bound(f: impl FnOnce(&Binding) + 'static) {
+    BINDING.with(|b| b.now_or_keep(f));
+}
+
+/// The tray's Quit and `--quit`: the start-up failure window takes it while it is up; otherwise
+/// it is the binding's, at once or once there is one.
+fn quit_from_outside() {
+    let posted = slint::invoke_from_event_loop(|| {
+        if !snipdeck_app::open_failure::quit_if_asking() {
+            when_bound(|b| b.tray(snipdeck_platform::tray::TrayEvent::Quit));
         }
     });
+    if posted.is_err() {
+        snipdeck_app::trace!("quit for the UI thread dropped");
+    }
 }
 
 /// Runs `f` with the binding on the UI thread, whichever thread asks.
 fn on_ui_thread(f: impl FnOnce(&Binding) + Send + 'static) {
     // Fails when the event loop has already ended (at shutdown: nothing to deliver to); the
     // backend is selected before the services start.
-    if let Err(e) = slint::invoke_from_event_loop(move || with_binding(f)) {
+    if let Err(e) = slint::invoke_from_event_loop(move || when_bound(f)) {
         snipdeck_app::trace!("event for the UI thread dropped: {e}");
     }
 }

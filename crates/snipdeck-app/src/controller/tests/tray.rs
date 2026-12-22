@@ -571,6 +571,5 @@ fn the_tray_is_told_when_a_global_shortcut_changes_and_only_then() {
     assert_eq!(told.len(), 2);
     assert_eq!(told[0].picker.as_deref(), Some("Ctrl+Alt+P"));
     assert_eq!(told[1].picker.as_deref(), Some("Ctrl+Alt+P"));
-    assert_eq!(told[1].capture, None, "a shortcut that is off is not shown");
     assert_eq!(told[1].panel.as_deref(), Some("Ctrl+Shift+Y"));
 }

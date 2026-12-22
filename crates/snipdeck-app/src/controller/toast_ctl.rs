@@ -50,11 +50,29 @@ where
     /// [`toast_tick`](Self::toast_tick) after [`TOAST_ENTER`](crate::controller::TOAST_ENTER)
     /// and follows the delays it returns.
     pub fn show_toast(&mut self, toast: Toast) {
+        let toast = self.name_pause(toast);
         if toast.kind != ToastKind::Danger && self.toast.as_ref().is_some_and(|t| t.guard) {
             self.pending_toast = Some((toast, self.outside));
             return;
         }
         self.show_toast_now(toast);
+    }
+
+    /// While an import or a restore is being written the library refuses every change. A change
+    /// that failed then says so, in place of the reason it would name otherwise ("in use by
+    /// another program"): nothing is wrong, it works again when the write is over.
+    fn name_pause(&self, toast: Toast) -> Toast {
+        let refused = matches!(
+            toast.message,
+            ToastMessage::Failed | ToastMessage::ChangeFailed(_) | ToastMessage::NotSaved
+        );
+        if refused && self.store.writes_paused() {
+            return Toast {
+                kind: ToastKind::Neutral,
+                message: ToastMessage::ArchiveBusy,
+            };
+        }
+        toast
     }
 
     /// [`show_toast`](Self::show_toast) without waiting behind an error.

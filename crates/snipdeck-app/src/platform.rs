@@ -78,6 +78,14 @@ mod imp {
             self.0.refocus_target()
         }
 
+        fn refocus_to(&self, target: &Target) -> snipdeck_platform::route::Refocus {
+            self.0.refocus_to(target)
+        }
+
+        fn front(&self, target: &Target) -> snipdeck_platform::route::Front {
+            self.0.front(target)
+        }
+
         fn own_foreground(&self) -> bool {
             self.0.own_foreground()
         }

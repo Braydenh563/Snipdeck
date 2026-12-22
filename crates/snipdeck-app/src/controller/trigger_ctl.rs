@@ -18,7 +18,8 @@ use snipdeck_platform::{
 };
 
 use super::{
-    Controller, Library, OwnFocus, Toast, ToastKind, ToastMessage, UseResult, use_ctl::Erasing,
+    Controller, Library, OwnFocus, Toast, ToastKind, ToastMessage, UseResult,
+    use_ctl::{Erasing, in_front},
 };
 use crate::{
     host::{ClipboardText, TypingControl},
@@ -73,7 +74,26 @@ pub enum SkipReason {
 }
 
 impl SkipReason {
-    /// The sentence Troubleshoot shows (literal English, like the other checks).
+    /// Every reason, in the order of [`code`](Self::code).
+    pub const ALL: [Self; 9] = [
+        Self::PasswordField,
+        Self::FocusMoved,
+        Self::SnipdeckWindow,
+        Self::SnipdeckDialog,
+        Self::ItemChanged,
+        Self::ExcludedApp,
+        Self::ElevatedApp,
+        Self::NothingFocused,
+        Self::KeyTyped,
+    ];
+
+    /// The number `DoctorTexts` knows this reason by.
+    #[must_use]
+    pub const fn code(self) -> i32 {
+        self as i32
+    }
+
+    /// The English sentence for the copied report; the window's is in `DoctorTexts`.
     #[must_use]
     pub const fn sentence(self) -> &'static str {
         match self {
@@ -202,14 +222,14 @@ where
 
     /// `Tab` was swallowed for hint `id`'s suggestion. Inserts it if the hint is `on_screen` and
     /// the insertion still goes out; otherwise the swallowed `Tab` is given back to the app (a
-    /// slightly late `Tab` beats a lost one).
+    /// slightly late `Tab` beats a lost one, but not one in another window).
     pub fn accept_hinted(&mut self, typed: &Typed, on_screen: bool) -> TypedOutcome {
         let outcome = if on_screen {
             self.accept_suggested(typed)
         } else {
             TypedOutcome::Skipped
         };
-        if outcome == TypedOutcome::Skipped {
+        if outcome == TypedOutcome::Skipped && typed.same_window() {
             let tab = |down| KeyEvent {
                 key: Key::Tab,
                 down,
@@ -352,6 +372,7 @@ where
                 CopyReason::NothingFocused { .. } | CopyReason::NoTarget => {
                     SkipReason::NothingFocused
                 }
+                CopyReason::TargetGone => SkipReason::FocusMoved,
             }),
         };
         if let Some(reason) = reason {
@@ -429,21 +450,13 @@ where
         // The expansion's own paste may still be putting the user's clipboard back: this one
         // would snapshot the expansion text as theirs and leave it there.
         self.begin_use();
-        let (app, window) = self
-            .model
-            .target()
-            .map_or((None, 0), |t| (Some(t.app.clone()), t.window));
+        let aimed = self.model.target();
         let Some(payload) = Payload::new(vec![Data::Text(fired.trigger.as_str().to_owned())])
         else {
             return false;
         };
         let target = &self.target;
-        let proceed = || {
-            typed.still_current()
-                && target
-                    .current()
-                    .is_some_and(|t| Some(t.app) == app && t.window == window)
-        };
+        let proceed = || typed.still_current() && in_front(target.as_ref(), aimed);
         let mut env = Env {
             clipboard: &mut self.services.clipboard,
             keyboard: &mut self.services.keyboard,

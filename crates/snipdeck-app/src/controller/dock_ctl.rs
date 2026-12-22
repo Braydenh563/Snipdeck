@@ -80,7 +80,7 @@ where
 
     /// The dock settings in force: a floating Panel has no handle, so for it the trigger is off.
     fn dock_config(&self) -> DockSettings {
-        let mut config = self.settings.dock;
+        let mut config = self.settings.dock.clone();
         if self.dock_edge().is_none() {
             config.trigger = DockTrigger::Off;
         }

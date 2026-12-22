@@ -253,6 +253,9 @@ msgstr "添加、重命名、嵌套、合并或删除标签。重命名为另一
 msgid "Added to {}"
 msgstr "已添加到 {}"
 
+msgid "Added to {} as text only. Some were skipped: folders, and empty, too large or unreadable files."
+msgstr "已仅作为文本添加到 {}。部分已跳过：文件夹，以及空白、过大或无法读取的文件。"
+
 msgid "Added to {} as text. The file itself is not kept."
 msgstr "已作为文本添加到 {}。不会保留文件本身。"
 
@@ -362,14 +365,14 @@ msgstr "其他应用占用了 {}：请改用鼠标操作"
 msgid "Another app uses this shortcut. Choose another in Settings."
 msgstr "其他应用正在使用此快捷键。请在设置中选择其他快捷键。"
 
-msgid "Another backup or export is still running. Try again when it has finished."
-msgstr "另一个备份或导出仍在进行。请在完成后再试。"
-
 msgid "Another board already has this name."
 msgstr "已有另一个看板使用此名称。"
 
 msgid "Another item already uses this trigger."
 msgstr "另一个片段已使用此触发词。"
+
+msgid "Another job on your library is still running. Try again when it has finished."
+msgstr "的资料库上还有另一项操作正在进行。请在完成后再试。"
 
 msgid "Another list on this board already has this name."
 msgstr "此看板的另一个列表已使用这个名称。"
@@ -980,8 +983,8 @@ msgstr "无法更改资源管理器右键菜单"
 msgid "Couldn’t change the Windows startup entry"
 msgstr "无法更改 Windows 开机启动项"
 
-msgid "Couldn’t clear old items out of the Trash. Restart Snipdeck to try again; if it keeps failing, check that the data folder can be written to."
-msgstr "无法清理回收站中的旧片段。请重启 Snipdeck 重试；如果仍然失败，请检查数据文件夹是否可写入。"
+msgid "Couldn’t clear old items out of the Trash, so nothing was removed. Restart Snipdeck to try again; if it keeps failing, check that the data folder can be written to."
+msgstr "无法清除回收站中的旧片段，因此没有删除任何内容。请重启 Snipdeck 后重试；如果仍然失败，请检查数据文件夹是否可写。"
 
 msgid "Couldn’t erase everything. Quit Snipdeck and try again."
 msgstr "无法全部删除。请退出 Snipdeck 后重试。"
@@ -1099,6 +1102,9 @@ msgstr "无法打开此片段"
 
 msgid "Couldn’t pick a colour from the screen"
 msgstr "无法从屏幕上取色"
+
+msgid "Couldn’t put back what you had copied: another program kept the clipboard busy"
+msgstr "无法恢复您之前复制的内容：另一个程序一直占用剪贴板"
 
 msgid "Couldn’t reach the clipboard. Another app may be using it."
 msgstr "无法访问剪贴板。可能有其他应用正在使用它。"
@@ -1499,6 +1505,9 @@ msgstr "按 Enter 创建“{}”（位于 {}）"
 
 msgid "Enter keeps the name, Esc keeps the default"
 msgstr "按 Enter 保留名称，按 Esc 保留默认名称"
+
+msgid "Enter the master password you had when this backup was made. Without it, its sensitive items can’t be restored."
+msgstr "请输入创建此备份时使用的主密码。没有它，就无法恢复备份中的敏感片段。"
 
 msgid "Enter your master password to use the sensitive items in your library. Your other items are always available."
 msgstr "输入主密码以使用资料库中的敏感片段。其他片段始终可用。"
@@ -1949,6 +1958,9 @@ msgstr "图标"
 
 msgid "Icons can’t be added to a list yet"
 msgstr "暂时无法将图标添加到列表"
+
+msgid "If you can, restore this backup in the Windows account that made it."
+msgstr "如果可以，请在创建此备份的 Windows 账户中恢复它。"
 
 msgid "If you forget this password, your sensitive items can never be opened again. Snipdeck cannot reset it and keeps no recovery key. Your other items are not affected."
 msgstr "如果忘记此密码，敏感片段将再也无法打开。Snipdeck 无法重置它，也不保存恢复密钥。你的其他片段不受影响。"
@@ -2708,6 +2720,9 @@ msgstr "没有标记为敏感的片段。"
 msgid "No item uses this tag."
 msgstr "没有片段使用此标签。"
 
+msgid "No items were restored"
+msgstr "未恢复任何片段"
+
 msgid "No items with this tag"
 msgstr "没有带此标签的片段"
 
@@ -2859,6 +2874,15 @@ msgstr "尚未使用过任何片段"
 msgid "Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped."
 msgstr "未添加任何内容。文件夹，以及为空、太大或无法读取的文件或图片会被跳过。"
 
+msgid "Nothing was pasted: another window came to the front. Go back to the first one and try again."
+msgstr "未粘贴任何内容：另一个窗口来到了前面。请回到原来的窗口再试一次。"
+
+msgid "Nothing was removed."
+msgstr "没有删除任何内容。"
+
+msgid "Nothing was restored. Restore or rebuild again to go on without the sensitive items."
+msgstr "未恢复任何内容。若要在不含敏感片段的情况下继续，请再次恢复或重建。"
+
 msgid "Nothing with this tag matches “{}”."
 msgstr "带此标签的内容中没有与“{}”匹配的项。"
 
@@ -2897,6 +2921,9 @@ msgstr "在此颜色上"
 
 msgid "On white"
 msgstr "在白色上"
+
+msgid "Only part of the template was pasted: another program kept the clipboard busy"
+msgstr "只粘贴了模板的一部分：另一个程序一直占用剪贴板"
 
 msgid "Only text that has been typed counts: while an input method (Japanese, Chinese) is still composing, nothing expands until you commit the text."
 msgstr "只有已输入的文字才会生效：输入法（日语、中文）还在组字时，需先确认文字，才会展开。"
@@ -3120,6 +3147,9 @@ msgstr "面板宽度"
 
 msgid "Part {} of {}"
 msgstr "第 {} 部分，共 {} 部分"
+
+msgid "Password accepted. Restore or rebuild again to bring back the sensitive items."
+msgstr "密码正确。请再次恢复或重建，以找回敏感片段。"
 
 msgid "Paste"
 msgstr "粘贴"
@@ -3670,6 +3700,9 @@ msgstr "调整详情窗格大小"
 msgid "Restart"
 msgstr "重新开始"
 
+msgid "Restart Windows, then try again."
+msgstr "请重启 Windows，然后重试。"
+
 msgid "Restart paste stack"
 msgstr "重新开始粘贴堆栈"
 
@@ -3681,6 +3714,9 @@ msgstr "恢复所选片段"
 
 msgid "Restore the backup of {}"
 msgstr "还原 {} 的备份"
+
+msgid "Restore this backup again to enter it."
+msgstr "若要输入，请再次恢复此备份。"
 
 msgid "Restored board “{}”"
 msgstr "已还原看板“{}”"
@@ -4203,6 +4239,12 @@ msgstr "Snipdeck 无法打开该文件。请检查它是否仍然存在。"
 msgid "Snipdeck couldn’t open the encryption key, so nothing was saved."
 msgstr "Snipdeck 无法打开加密密钥，因此未保存任何内容。"
 
+msgid "Snipdeck couldn’t open the key to your sensitive items, so they stay locked. Your other items work as usual."
+msgstr "Snipdeck 无法打开敏感片段的密钥，因此它们保持锁定。其他片段照常可用。"
+
+msgid "Snipdeck couldn’t open the key to your sensitive items, so they would be left out. Nothing was done."
+msgstr "Snipdeck 无法打开敏感片段的密钥，因此它们会被遗漏。未执行任何操作。"
+
 msgid "Snipdeck couldn’t open your library"
 msgstr "Snipdeck 无法打开你的资料库"
 
@@ -4244,6 +4286,9 @@ msgstr "Snipdeck 没有账户、没有服务器、没有遥测，也不开放任
 
 msgid "Snipdeck is already running, but it did not answer.\n\nIf it is stuck, end Snipdeck in Task Manager and start it again. If it runs as administrator, close it from its tray icon and start it again."
 msgstr "Snipdeck 已在运行，但没有响应。\n\n如果它卡住了，请在任务管理器中结束 Snipdeck，然后重新启动。如果它以管理员身份运行，请从托盘图标关闭它，然后重新启动。"
+
+msgid "Snipdeck is checking your library. Try again when the check has finished."
+msgstr "Snipdeck 正在检查你的资料库。请在检查完成后重试。"
 
 msgid "Snipdeck is running as administrator, so it did not open that. Close Snipdeck, then start it normally."
 msgstr "Snipdeck 正在以管理员身份运行，因此未打开。请关闭 Snipdeck，然后以普通方式启动。"
@@ -4603,6 +4648,9 @@ msgstr "回收站为空"
 msgid "The Windows clipboard history has no text in it yet. Copy some text, then try again."
 msgstr "剪贴板历史记录中还没有文本。请先复制一些文本，然后重试。"
 
+msgid "The attachments take {} MB; a backup holds at most {} MB in all. Past that, backups stop. Delete the largest pictures and files you no longer need."
+msgstr "附件占用 {} MB；一个备份总共最多容纳 {} MB。超过后将无法再备份。请删除不再需要的大图片和大文件。"
+
 msgid "The backups cannot be read: {}"
 msgstr "无法读取备份：{}"
 
@@ -4621,6 +4669,16 @@ msgstr "最近一次复制之前的剪贴板内容（2 到 25）"
 
 msgid "The colour pick timed out"
 msgstr "取色已超时"
+
+msgid "The current version of {} sensitive item was not in the backup."
+msgid_plural "The current versions of {} sensitive items were not in the backup."
+msgstr[0] "备份中不包含 {} 项敏感片段的最新版本。"
+
+msgid "The data folder is in a folder {} syncs. A sync client or a share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups in the synced folder instead."
+msgstr "数据文件夹位于由 {} 同步的文件夹中。同步软件或网络共享可能只复制一半库，或在两台电脑上同时打开它，从而造成损坏。请将库保存在本地磁盘上，并改为把备份放在同步文件夹中。"
+
+msgid "The data folder is in a network location. A sync client or a share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups in the synced folder instead."
+msgstr "数据文件夹位于网络位置。同步软件或网络共享可能只复制一半库，或在两台电脑上同时打开它，从而造成损坏。请将库保存在本地磁盘上，并改为把备份放在同步文件夹中。"
 
 msgid "The disk is full, so Snipdeck can’t open your library. Your library was left as it was. Free up some space, then start Snipdeck again."
 msgstr "磁盘已满，所以 Snipdeck 无法打开你的资料库。资料库保持原样。请腾出一些空间，然后重新启动 Snipdeck。"
@@ -4668,8 +4726,38 @@ msgstr "无法检查密钥：{}"
 msgid "The key opens the encrypted items in exports you saved earlier. If you forget it, those items can never be opened again."
 msgstr "该密钥用于打开你之前保存的导出文件中的加密片段。如果忘记它，这些片段将永远无法再打开。"
 
+msgid "The last trigger was not expanded: a Snipdeck window was in front."
+msgstr "上一个触发词未展开：Snipdeck 窗口位于最前面。"
+
+msgid "The last trigger was not expanded: another key was typed before it went out."
+msgstr "上一个触发词未展开：展开前又按了别的键。"
+
+msgid "The last trigger was not expanded: its item changed (now Sensitive, or the code was reassigned)."
+msgstr "上一个触发词未展开：对应的片段已更改（现为敏感内容，或代码已重新分配）。"
+
+msgid "The last trigger was not expanded: no text field had the focus."
+msgstr "上一个触发词未展开：没有文本框获得焦点。"
+
+msgid "The last trigger was not expanded: the Picker or a fill form was open."
+msgstr "上一个触发词未展开：快速选择器或填写表单处于打开状态。"
+
+msgid "The last trigger was not expanded: the field is a password box (or could not be checked in time)."
+msgstr "上一个触发词未展开：该输入框是密码框（或无法及时检查）。"
+
+msgid "The last trigger was not expanded: the focus moved to another window or field."
+msgstr "上一个触发词未展开：焦点移到了其他窗口或输入框。"
+
+msgid "The last trigger was not expanded: the program is on the \"never paste\" list."
+msgstr "上一个触发词未展开：该程序在“从不粘贴”列表中。"
+
+msgid "The last trigger was not expanded: the program runs as administrator."
+msgstr "上一个触发词未展开：该程序以管理员身份运行。"
+
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "无法解锁或更改资料库。未做任何更改。"
+
+msgid "The library holds {} items; a backup holds at most {}. Past that, backups stop. Delete what you no longer need or export a part and remove it."
+msgstr "库中有 {} 个片段；一个备份最多容纳 {} 个。超过后将无法再备份。请删除不再需要的内容，或导出一部分后移除。"
 
 msgid "The licences of the libraries Snipdeck is built from. Emoji art: Microsoft Fluent Emoji (MIT). Icons: Phosphor (MIT). Emoji names and keywords: Unicode CLDR (Unicode-3.0)."
 msgstr "构成 Snipdeck 的库的许可证。表情符号图片：Microsoft Fluent Emoji (MIT)。图标：Phosphor (MIT)。表情符号名称和关键词：Unicode CLDR (Unicode-3.0)。"
@@ -4679,6 +4767,9 @@ msgstr "列表最多可包含 {} 个程序。"
 
 msgid "The list “{}” is deleted for good, with {}. This can’t be undone."
 msgstr "列表“{}”将被永久删除，包括 {}。此操作无法撤销。"
+
+msgid "The master password could not be changed. Nothing was changed. If this keeps failing, clear Recent and try again."
+msgstr "无法更改主密码。未做任何更改。如果一直失败，请清除“最近”后重试。"
 
 msgid "The newest backup is from {}, {} days ago ({} kept)."
 msgstr "最新备份是 {} 的，{} 天前（保留 {} 份）。"
@@ -4769,9 +4860,6 @@ msgstr[0] "此备份包含 {} 个片段，上一次备份包含 {} 个。较旧�
 
 msgid "This backup is from another library."
 msgstr "此备份来自另一个库。"
-
-msgid "This backup is protected by a master password. Enter it, then restore again. Or close the window and restore again without its sensitive items."
-msgstr "此备份受主密码保护。请输入主密码，然后再次还原。或者关闭窗口，再次还原但不含其中的敏感片段。"
 
 msgid "This board"
 msgstr "此看板"
@@ -4972,6 +5060,9 @@ msgstr "故障排除…"
 msgid "Try a template"
 msgstr "试试模板"
 
+msgid "Try another backup."
+msgstr "请尝试其他备份。"
+
 msgid "Try another word, or a different kind."
 msgstr "试试其他词，或换一种类型。"
 
@@ -5047,6 +5138,9 @@ msgstr "位于 {} 下"
 msgid "Undid {}"
 msgstr "已撤销：{}"
 
+msgid "Undid {}, but only the plain text came back: the formatting was no longer kept"
+msgstr "已撤销：{}，但只恢复了纯文本：格式已不再保留"
+
 msgid "Undo"
 msgstr "撤销"
 
@@ -5082,6 +5176,9 @@ msgstr "解锁"
 
 msgid "Unlock Snipdeck"
 msgstr "解锁 Snipdeck"
+
+msgid "Unlock this backup’s sensitive items"
+msgstr "解锁此备份的敏感片段"
 
 msgid "Unlock window"
 msgstr "解锁窗口"
@@ -5130,6 +5227,9 @@ msgstr "无标签"
 
 msgid "Up or Down"
 msgstr "上或下"
+
+msgid "Updating your library…"
+msgstr "正在更新你的库…"
 
 msgid "Use"
 msgstr "使用"
@@ -5332,6 +5432,9 @@ msgstr "剪贴板历史记录"
 msgid "Windows clipboard history is turned off. Turn it on in Windows Settings > System > Clipboard, copy some text, then try again."
 msgstr "剪贴板历史记录已关闭。请在 Windows 设置 > 系统 > 剪贴板 中将其开启，复制一些文本，然后重试。"
 
+msgid "Windows couldn’t open this backup’s key"
+msgstr "Windows 无法打开此备份的密钥"
+
 msgid "Windows did not let Snipdeck read Windows clipboard history on this PC."
 msgstr "Windows 不允许 Snipdeck 读取这台电脑上的剪贴板历史记录。"
 
@@ -5349,6 +5452,9 @@ msgstr "Windows 已在“设置”>“应用”>“启动”中关闭了 Snipdec
 
 msgid "Windows keeps {} for itself. Choose another."
 msgstr "Windows 为自身保留了 {}。请另选一个。"
+
+msgid "Windows no longer opens this library’s key, so the password can’t unlock it. This happens on another PC or account, or after a Windows password reset."
+msgstr "Windows 已无法打开此资料库的密钥，因此密码无法将其解锁。换用其他电脑或帐户，或重置 Windows 密码后，会出现这种情况。"
 
 msgid "Windows refused {} (Windows error {})."
 msgstr "Windows 拒绝了 {}（Windows 错误 {}）。"
@@ -5858,8 +5964,17 @@ msgstr "标签：{}"
 msgid "the choice option {} is listed twice"
 msgstr "选择项 {} 重复出现"
 
+msgid "the data in this backup is damaged"
+msgstr "此备份中的数据已损坏"
+
 msgid "the prompt needs a name, e.g. {}"
 msgstr "提示项需要名称，例如 {}"
+
+msgid "this backup’s key belongs to another Windows account or PC, or a Windows password reset locked it"
+msgstr "此备份的密钥属于另一个 Windows 账户或另一台电脑，或因重置 Windows 密码而被锁定"
+
+msgid "this backup’s master password wasn’t entered"
+msgstr "未输入此备份的主密码"
 
 msgid "to insert"
 msgstr "插入"
@@ -5905,6 +6020,9 @@ msgstr "视图 模式 布局 列表 紧密 行 高度 间距 切换"
 
 msgid "window geometry default restore move resize cut off"
 msgstr "窗口 几何 默认 恢复 移动 大小 被截断"
+
+msgid "your library doesn’t have this backup’s key"
+msgstr "你的资料库没有此备份的密钥"
 
 msgid "{n} board is in use."
 msgid_plural "{n} boards are in use."
@@ -5976,6 +6094,10 @@ msgstr "此处无法查找 {}"
 msgid "{} can’t be used as a shortcut. Choose another in Settings."
 msgstr "{} 无法用作快捷键。请在设置中选择其他快捷键。"
 
+msgid "{} clip could not be read and was skipped."
+msgid_plural "{} clips could not be read and were skipped."
+msgstr[0] "{} 条剪贴内容无法读取，已跳过。"
+
 msgid "{} closes nothing"
 msgstr "{} 没有可关闭的内容"
 
@@ -5997,6 +6119,10 @@ msgstr "{} 天前"
 msgid "{} degrees"
 msgstr "{} 度"
 
+msgid "{} entry looks like a password or key and was not imported."
+msgid_plural "{} entries look like passwords or keys and were not imported."
+msgstr[0] "{} 条记录看起来像密码或密钥，未导入。"
+
 msgid "{} file in this archive is not known to this version and was left out."
 msgid_plural "{} files in this archive are not known to this version and were left out."
 msgstr[0] "此压缩包中有 {} 个文件本版本无法识别，已省略。"
@@ -6011,6 +6137,10 @@ msgstr[0] "子文件夹内的 {} 个文件夹未被读取；Snipdeck 只读取�
 
 msgid "{} found"
 msgstr "找到 {} 个"
+
+msgid "{} group did not get its own list because of the limit on lists, so its items are in “{}”."
+msgid_plural "{} groups did not get their own list because of the limit on lists, so their items are in “{}”."
+msgstr[0] "由于列表数量上限，{} 个分组没有单独的列表，其片段位于“{}”中。"
 
 msgid "{} h ago"
 msgstr "{} 小时前"
@@ -6094,6 +6224,9 @@ msgid "{} match in all boards"
 msgid_plural "{} matches in all boards"
 msgstr[0] "所有看板中有 {} 个匹配项"
 
+msgid "{} may have been saved in an older format. After importing, check that accented letters look right."
+msgstr "{} 可能是用旧格式保存的。导入后，请检查带重音符号的字母是否显示正确。"
+
 msgid "{} min ago"
 msgstr "{} 分钟前"
 
@@ -6161,6 +6294,10 @@ msgstr "{} 重复使用某个答案，但没有任何内容询问 {}"
 msgid "{} selected"
 msgstr "已选择 {} 项"
 
+msgid "{} sensitive item can’t be checked while your library is locked. Unlock it, then restore."
+msgid_plural "{} sensitive items can’t be checked while your library is locked. Unlock it, then restore."
+msgstr[0] "资料库锁定时无法检查 {} 项敏感片段。请先解锁，再恢复。"
+
 msgid "{} sensitive item is encrypted with a key this library does not have and was skipped."
 msgid_plural "{} sensitive items are encrypted with a key this library does not have and were skipped."
 msgstr[0] "{} 个敏感片段使用本资料库没有的密钥加密，已跳过。"
@@ -6169,17 +6306,25 @@ msgid "{} sensitive item is stored as plain text (no encryption key yet): masked
 msgid_plural "{} sensitive items are stored as plain text (no encryption key yet): masked and readable, but not encrypted."
 msgstr[0] "{} 个敏感片段以纯文本存储（尚无加密密钥）：已遮盖且可读，但未加密。"
 
+msgid "{} sensitive item needs this backup’s master password. Enter it, then restore or rebuild again. To go on without it, choose Cancel there and start again."
+msgid_plural "{} sensitive items need this backup’s master password. Enter it, then restore or rebuild again. To go on without them, choose Cancel there and start again."
+msgstr[0] "{} 项敏感片段需要此备份的主密码。请输入密码，然后再次恢复或重建。若要在不含它们的情况下继续，请在该窗口中选择“取消”并重新开始。"
+
+msgid "{} sensitive item needs this backup’s master password. Restore asks for it."
+msgid_plural "{} sensitive items need this backup’s master password. Restore asks for it."
+msgstr[0] "{} 项敏感片段需要此备份的主密码。恢复时会要求输入。"
+
 msgid "{} sensitive item was left out when this file was made."
 msgid_plural "{} sensitive items were left out when this file was made."
 msgstr[0] "创建此文件时，已省略 {} 个敏感片段。"
 
-msgid "{} sensitive item was left out: it could not be unlocked."
-msgid_plural "{} sensitive items were left out: they could not be unlocked."
-msgstr[0] "已略过 {} 项敏感片段：无法解锁。"
+msgid "{} sensitive item was left out: {}."
+msgid_plural "{} sensitive items were left out: {}."
+msgstr[0] "已略过 {} 项敏感片段：{}。"
 
-msgid "{} sensitive item was not in the backup."
-msgid_plural "{} sensitive items were not in the backup."
-msgstr[0] "备份中不包含 {} 项敏感片段。"
+msgid "{} sensitive item will be left out: {}."
+msgid_plural "{} sensitive items will be left out: {}."
+msgstr[0] "将略过 {} 项敏感片段：{}。"
 
 msgid "{} sensitive item, the key is present."
 msgid_plural "{} sensitive items, the key is present."
@@ -6231,6 +6376,9 @@ msgstr "{}/{}"
 msgid "{}: Snipdeck does not know the date format {}, so it was left as written."
 msgstr "{}：Snipdeck 不认识日期格式 {}，已保持原样。"
 
+msgid "{}: a sensitive item cannot have a trigger, so it was imported without the trigger {}."
+msgstr "{}：敏感片段不能设置触发词，因此导入时未带触发词 {}。"
+
 msgid "{}: contrast"
 msgstr "{}：对比度"
 
@@ -6255,8 +6403,14 @@ msgstr "{}: 按 Tab 插入"
 msgid "{}: some rows have more than 256 columns, and the extra columns were ignored."
 msgstr "{}：有些行超过 256 列，多余的列已忽略。"
 
+msgid "{}: the first row is not a heading Snipdeck knows, so it was imported as an item."
+msgstr "{}：第一行不是 Snipdeck 认识的表头，因此作为片段导入。"
+
 msgid "{}: the form field {} has no Snipdeck equivalent and was left as written."
 msgstr "{}：表单字段 {} 在 Snipdeck 中没有对应项，已保持原样。"
+
+msgid "{}: the quotation mark opened in row {} is never closed, so everything after it went into one item. Correct that row in the file and import it again."
+msgstr "{}：第 {} 行打开的引号一直没有闭合，因此之后的内容全部进入了同一个片段。请在文件中修正该行，然后重新导入。"
 
 msgid "{}: the trigger {} and {} start alike, so the shorter one fires first."
 msgstr "{}：触发词 {} 与 {} 开头相同，因此较短的会先触发。"

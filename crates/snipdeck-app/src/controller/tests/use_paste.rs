@@ -822,6 +822,7 @@ fn a_program_rule_in_settings_decides_the_paste_key() {
     let rule = || ProgramRule {
         exe: "wt.exe".into(),
         paste: ProgramPaste::CtrlShiftV,
+        later: std::collections::BTreeMap::default(),
     };
     let shift_down = KeyEvent {
         key: Key::Modifier(Modifier::Shift),
@@ -1157,6 +1158,7 @@ fn never_paste_app_does_not_expand() {
         s.programs = vec![crate::settings::ProgramRule {
             exe: "outlook.exe".into(),
             paste: crate::settings::ProgramPaste::Never,
+            later: std::collections::BTreeMap::default(),
         }];
     });
     let fired = typed(&w, ";two");
@@ -1461,8 +1463,20 @@ fn a_window_that_comes_forward_mid_template_gets_no_later_piece_or_key() {
         let before_tab = texts == ["Ann", "SecretDone"] && keys.is_empty();
         let before_secret = texts == ["Ann", "SecretDone"] && keys == [Key::Tab];
         let before_enter = texts == ["Ann", "Secret", "Done"] && keys == [Key::Tab];
+        // The window changed while a piece was being put on the clipboard: that piece and all
+        // after it are left there, and the keys after it are not sent.
+        let sent = |n: &[&str], k: &[Key]| texts == n && keys == k;
+        let mid_first = sent(&["AnnSecretDone"], &[]) || sent(&["Ann", "AnnSecretDone"], &[]);
+        let mid_secret = sent(&["Ann", "Secret", "SecretDone"], &[Key::Tab]);
+        let mid_done = sent(&["Ann", "Secret", "Done", "Done"], &[Key::Tab, Key::Enter]);
         assert!(
-            whole || before_tab || before_secret || before_enter,
+            whole
+                || before_tab
+                || before_secret
+                || before_enter
+                || mid_first
+                || mid_secret
+                || mid_done,
             "switch after {reads} reads: {texts:?} {keys:?}"
         );
         if before_tab {
@@ -1762,6 +1776,14 @@ fn a_swallowed_tab_that_cannot_insert_is_given_back_exactly_once() {
 }
 
 #[test]
+fn a_swallowed_tab_is_not_given_to_another_window() {
+    let (mut w, _typing) = suggest_world(";two");
+    let typed = suggestion(&w, ";two", 2, false).in_window(5, std::sync::Arc::new(|| 6));
+    assert_eq!(w.ctl.accept_hinted(&typed, false), TypedOutcome::Skipped);
+    assert_eq!(backspaces_sent(&mut w), Vec::<Vec<KeyEvent>>::new());
+}
+
+#[test]
 fn a_swallowed_tab_for_a_hint_not_on_screen_is_given_back_exactly_once() {
     let (mut w, _typing) = suggest_world(";two");
     let typed = suggestion(&w, ";two", 2, false);
@@ -1894,7 +1916,7 @@ fn a_called_off_sensitive_files_paste_still_deletes_its_temp_files_on_the_timer(
         None,
         Some(Erasing {
             chars: 2,
-            app: None,
+            app: Some("OUTLOOK.EXE".into()),
             window: 0,
             fresh: Some(&stale),
             retype: Retype::default(),
@@ -1941,9 +1963,14 @@ fn a_paste_that_restores_a_sensitive_clipboard_keeps_its_clear_armed() {
         UseResult::Done(UseOutcome::Pasted)
     );
     let _ = plain;
+    w.ctl.drain_paste();
     let now = w.ctl.services.clipboard.sequence_number();
     assert_ne!(now, armed, "the paste moved the number");
-    w.ctl.drain_paste();
+    assert_ne!(
+        now,
+        w.ctl.services.clipboard.written_sequence(),
+        "so did the restore"
+    );
     assert_eq!(w.ctl.clipboard_clear.as_ref().expect("armed").sequence, now);
 }
 

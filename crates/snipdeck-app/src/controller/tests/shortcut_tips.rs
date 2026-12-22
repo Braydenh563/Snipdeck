@@ -262,8 +262,10 @@ fn two_pasted(w: &mut World) {
     w.ctl.toggle_stack_mark(w.ids[1]);
     w.ctl.toggle_stack_mark(w.ids[2]);
     w.ctl.paste_next();
+    w.ctl.drain_paste();
     let_toast_end(w);
     w.ctl.paste_next();
+    w.ctl.drain_paste();
     let_toast_end(w);
 }
 
