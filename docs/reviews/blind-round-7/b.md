@@ -1,11 +1,130 @@
 # Blind user test B, round 7
 
-In progress. Base: `claude/hub3-train-all` at 2375fcc1.
+Build: `claude/hub3-train-all` at 2375fcc1 (testers). Findings re-run or read against
+`claude/p6-interface` at 6abc63cc; "p6" below says what that showed.
 
-Method: Linux dev build under Xvfb + openbox, AT-SPI tree, xdotool, ImageMagick (as
+Method: Linux dev build, Xvfb + openbox, AT-SPI, xdotool, ImageMagick (as
 `.claude/audit/blind5.md`). Uncommitted test-only patches: high contrast and text size from the
-environment; a zenity window stands in for the Windows file dialog. Five testers, at most two at
-once, each with its own data folder and display.
+environment; a zenity window stands in for the Windows file dialogs. The dialogs on the Settings
+page were enabled only after tester 5 had finished, so import and export were run by the
+coordinator. Five testers, at most two at once, each with its own data folder and display.
+
+Count: 3 high, 10 medium, 15 low. No crash. No saved item was lost for good; M9 loses an unsaved
+draft, M8 drops tags on import.
+
+## Task results
+
+| Tester | Done | Done with trouble | Not done |
+|---|---|---|---|
+| 1 keyboard only | 1, 2, 7 | 3, 4, 5, 6, 8 | - |
+| 2 screen reader (tree only, no speech) | 2, 3, 6, 7, 8, 9 | 1, 4, 5 | - |
+| 3 low vision | 3, 5, 7 | 1, 2, 4, 6, 8 | - |
+| 4 first-time, mouse | 1, 2, 3, 4, 8, 10, 11 | 5, 6, 7, 9 | - |
+| 5 power user | 2, 3, 4, 9 | 6, 8 | 1, 5 (test build, no dialog); 7 (no encryption key on Linux) |
+
+## High
+
+### H1. The highlighted row is not the item that Details, Delete and Enter act on
+- Steps (p6): `start fresh`; double-click "Shift+click to copy"; sort "Recently used"; New item,
+  type, Ctrl+Return. Tab into the list, Delete.
+- Measured: the tree has one row `selected` while Details reads `Title: Repro two`; Delete moved the
+  new, unhighlighted item to the Trash (read from the database). On 2375fcc1 the same happens in
+  Manual order too, and Enter pasted another row than the highlighted one.
+- p6: fixed in Manual order, **still there in sorted order**. Recoverable (undo, Trash).
+- Known family: round 6 #13. File: `crates/snipdeck-app/src/controller/main_ctl*`. Effort M.
+- ![](img/cursor-sorted-p6.png)
+
+### H2. "Ask each time" sends the last customer's value, or nothing, without warning
+- Steps: new item "Hi Priya, your order has shipped"; select "Priya"; Ask each time..., name it;
+  use it. Press Enter; or empty the box and press Enter.
+- Measured: the description says `suggests "Priya"`; the form opens filled with "Priya", so one
+  Enter sends it. Emptied: preview label `Order shipped for ` [514,1001 380x17], no gap mark, no
+  "Required"; toast `Pasted "Order shipped for ..." into Mail`. Removing the suggestion needs
+  hand-editing `{field:Customer|Priya}`.
+- p6: still there. Files: `crates/snipdeck-app/src/fill.rs` (`preview()` marks gaps only for
+  required fields), the editor's Ask-each-time code. Effort M.
+
+### H3. At Windows text size 225 % the Panel shows no items
+- Steps: `start sample --wintext 225`.
+- Measured: `list box "Items" [24,728 361x17]`, 17 px high; pinned row and tip fill the Panel.
+- p6: still there. Known: blind5 H2. File: `crates/snipdeck-ui/ui/panel.slint`. Effort M.
+- ![](img/text-225-panel.png)
+
+## Medium
+
+| # | Finding, steps | Measured | p6 / known | File | Effort |
+|---|---|---|---|---|---|
+| M1 | Keyboard focus lost after saving in Manage boards or Manage lists; Escape is dead. Commands > Manage boards, Tab to Edit, Enter, rename, Enter, Esc, Esc | `no focused element exposed`; window stays open. Tab brings focus back at the top | still / family of blind5 H1 | `ui/board_manager.slint`, `controller/main_ctl/boards.rs` | M |
+| M2 | A Tab stop with nothing focused: New item, Tab to Save, Tab (also in the fill form) | `no focused element exposed`, no ring; next Tab reaches Preview | still / - | editor and fill `.slint` | S |
+| M3 | Damaged library looks like total loss. `start fresh --damaged` after saving | starter items only; toast [658,864 476x63], gone by 40 s; no lasting notice, no Restore button | same code / - | `app/src/paths.rs`, `toast.rs` | M |
+| M4 | An edited saved colour keeps the old value as its title. Save #0f6e56, edit to #1D4ED8 | `list item "#0f6e56 ≈ darkolivegreen, #1D4ED8"` | still / - | `snipdeck-colour/src/saved.rs`, editor save | S |
+| M5 | "Make a template from these" names the questions "Blank" or "Thanks" and "Blank"; renaming needs raw syntax; the original values are not offered | `Thanks {field:Thanks}, see you {field:Blank}` | still / - | template-from-items code | M |
+| M6 | Restore puts a deleted section at the end of the list. Sections Alpha (top) and Charlie; back up; delete Alpha's items; restore | order before: Alpha, loose, Charlie; after: loose, Charlie, Alpha | same code / - | `snipdeck-portable` restore | M |
+| M7 | Restore adds the old version of an edited item as a second item with the same title; the preview does not name it | edit after backup, restore: both "CHANGED Today is..." and "Today is..." titled "Try a template"; preview only "3 items will be added. 0 lists are affected." | same code / merge is by design, the silence is not | same, restore preview | M |
+| M8 | CSV import drops a `tags` column and says nothing; there is no plain CSV choice | 320 rows, header `name,text,tags`, via TextExpander: 320 items, 0 tags; preview "320 items will be added. 1 list is affected." | same code / finish plan: name every loss | `portable/src/importers/textexpander.rs`, `csvtable` | S |
+| M9 | Pressing "New item" again in an empty list selects the whole quick-add draft; typing replaces it and Ctrl+Z does not bring it back | draft "Buy milk and bread" -> "X" -> Ctrl+Z x4: empty | still / - | `main_window.slint` quick add | S |
+| M10 | Searching while Trash is selected searches only the Trash but claims all boards. Click Trash, search an item that exists | "Nothing matches" and footer "No matches in all boards" | still / - | `controller/main_ctl*` | S |
+
+![](img/colour-old-title.png) ![](img/trash-search.png)
+
+## Low
+
+| # | Finding | p6 / known | Effort |
+|---|---|---|---|
+| L1 | Main search: Ctrl+F, "thank", Down, Enter do nothing; the result is 6 Tabs away | still / - | S |
+| L2 | First start: Welcome not the active window (3 of 5 starts, 2 of 3 on p6) under openbox; Windows not checked | blind5 first-run | S |
+| L3 | A library exported with two boards imports as one board named after the file, lists "Board / List", plus an empty "Default / Snippets" | by design (SPEC DATA-20) | M |
+| L4 | A deleted board in the Trash offers "Copy"; it says "Nothing to save. Copy some text first." | not re-run on p6 | S |
+| L5 | Details keeps "Used: Never" right after a paste | blind5 L17 | S |
+| L6 | After restoring a backup by keyboard, focus jumps to "Open data folder" | - | S |
+| L7 | A data file that cannot be opened (folder in its place) says "Another program is using your library"; contrived | - | S |
+| L8 | The "in use" start window has only Open data folder and Quit, no Try again | - | S |
+| L9 | "Already saved as Thanks for your message, we will reply w in ..." cuts mid-word, no quotes or ellipsis | still | S |
+| L10 | Template items are titled with raw `{field:Name\|Sam}` code in list, Details and fill form | still | M |
+| L11 | A colour item's description says "Text"; its value is read twice | still | S |
+| L12 | Help > Shortcuts: the Undo note is cut ("...forgotten when it closes o") | still | S |
+| L13 | Colour values in Main's colour panel are cut with "..." (HSL, HSB, CMYK, OKLCH) | still | S |
+| L14 | The damaged-library toast's button is named just "Dismiss"; Commands > "Import items" opens Settings at Shortcuts, not Import | still | S |
+| L15 | "Recent" reads as recently used; it is copied text. All five testers stumbled | wording | S |
+
+## Import and export (coordinator, p6 build)
+
+- 320-row CSV: preview, "Imported 320 items" toast, line breaks kept; the same file again: "320
+  already in your library, skipped. Nothing new to import."
+- Export library wrote one `.snipdeck` file with a toast; importing it into an empty library added
+  320, skipped the 5 starter items (see L3).
+
+## Worked well
+
+"Ask each time" from a selection, by keyboard or mouse; "Use last answers"; live preview; "Already
+saved"; "Make a template from these"; board delete dialog (focus on Cancel) and restore; restore
+preview; Trash restore; undo and redo exact over long runs; duplicate handling on re-import; colour
+formats; high-contrast focus and disabled text (disabled "New item" 14:1); in-use screen; damaged
+file set aside, not overwritten; control names.
+
+## Seen by a tester, not repeated
+
+| Report | Result |
+|---|---|
+| Section header has no menu (5) | not so: right-click gives rename, colour, ungroup, nest, move, delete |
+| Trash titles clipped (5) | titles complete in my run |
+| Escape did not close "Edit item" (3) | closed when opened by the card's pencil |
+| "Use last answers" skips an empty answer (3) | field came back as "DATE" (the H2 default); no such button seen |
+| "Set password..." does nothing (5) | Linux has no key store; not a finding |
+
+Not re-run (one tester's observation only): welcome Yes/No focus ring shows only its top edge (1,
+matches the finish plan's first-run note); two focus rings in the fill form (1); tooltip covers the
+selected word (1); Colours opened from Main takes no typing (1, maybe Linux); Panel over-scrolled
+after saves (4); Trash card buttons on the card border (3); Trash details say "Click one item" with
+one clicked (4); a renamed new list is not preselected (3); 225 % scale Panel header clipped (3).
+
+## Not tested
+
+Clipboard contents, pasting into another app, global hotkeys, tray, UIA and a real screen reader,
+DPI and high contrast on Windows: none can be tested here. Also: password, lock and private items
+(no key store), speed with 320 items, offline, images and files.
+
+Raw reports: `b-p1.md` to `b-p5.md`.
 
 ## Tasks given
 
