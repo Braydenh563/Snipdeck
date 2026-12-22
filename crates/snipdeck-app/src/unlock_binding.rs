@@ -20,7 +20,7 @@ use snipdeck_ui as ui;
 
 use crate::{
     binding::{redraw_all, register_redraw},
-    controller::{Controller, MasterProblem},
+    controller::{Controller, MasterProblem, QuitQuestion},
     hello_job::{HelloFailure, HelloJob},
     host::ClipboardText,
     main_binding::{create_window, set_look},
@@ -187,6 +187,7 @@ where
         );
         window.set_hello_available(self.core.controller.borrow().hello_button_shown());
         window.set_for_backup(self.core.controller.borrow().unlock_is_for_backup());
+        window.set_quit_question(quit_question(self.core.controller.borrow().quit_question()));
         window.set_focus_request(window.get_focus_request() + 1);
     }
 }
@@ -226,6 +227,13 @@ where
         {
             let core = Rc::clone(&core);
             window.on_cancelled(move || core.cancelled());
+        }
+        {
+            let core = Rc::clone(&core);
+            window.on_quit_anyway(move || {
+                core.controller.borrow_mut().quit_anyway();
+                redraw_all();
+            });
         }
         {
             // The title bar's close button is a cancel, so the controller knows the prompt is gone.
@@ -312,6 +320,8 @@ where
     }
 
     fn seal_after_unlock(&self) {
+        // A paste the unlock finished ends first: the Hello prompt takes the foreground.
+        self.controller.borrow_mut().drain_paste();
         seal_open_key(&self.controller);
     }
 
@@ -389,7 +399,18 @@ where
         } else if let Some(window) = self.window.upgrade() {
             // Every redraw: a button for a copy that is gone (expired, Hello turned off) is never left.
             window.set_hello_available(self.controller.borrow().hello_button_shown());
+            // The library may lock while the window asks about quitting.
+            window.set_quit_question(quit_question(self.controller.borrow().quit_question()));
         }
+    }
+}
+
+/// The window's number for what it asks about quitting.
+const fn quit_question(question: QuitQuestion) -> i32 {
+    match question {
+        QuitQuestion::None => 0,
+        QuitQuestion::Locked => 1,
+        QuitQuestion::Waiting => 2,
     }
 }
 

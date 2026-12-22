@@ -965,6 +965,10 @@ pub struct Settings {
     /// can unlock after a restart. Empty: none. It opens nothing without a signature from the
     /// Hello credential; the controller writes and clears it, no setting screen shows it.
     pub hello_copy: String,
+    /// This library's own Windows Hello key: its id and a mark of the data folder it was made in
+    /// (`id:mark`). Empty: none yet, and a stored copy was then made with the key all libraries
+    /// shared. Not a secret; written by the controller, no setting screen shows it.
+    pub hello_key: String,
     /// "Save contents to Snipdeck" and "Save path to Snipdeck" in Explorer's right-click menu. On by
     /// default: an install that has never stored the choice gets them.
     pub explorer_menu: bool,
@@ -973,6 +977,11 @@ pub struct Settings {
     pub explorer_menu_here: String,
     /// The same for "Start with Windows".
     pub autostart_here: String,
+    /// The folder a library that could not be opened was moved to, until the notice in Main is
+    /// dismissed; empty when there is none.
+    pub set_aside_notice: String,
+    /// Whether there was a backup to restore when it was moved.
+    pub set_aside_has_backup: bool,
     /// The Panel has a taskbar button (and an Alt+Tab entry). Off by default: the tray icon and
     /// the panel shortcut bring it back.
     pub panel_in_taskbar: bool,
@@ -1224,9 +1233,12 @@ impl Default for Settings {
             close_to_tray: true,
             hello_unlock: false,
             hello_copy: String::new(),
+            hello_key: String::new(),
             explorer_menu: true,
             explorer_menu_here: String::new(),
             autostart_here: String::new(),
+            set_aside_notice: String::new(),
+            set_aside_has_backup: false,
             panel_in_taskbar: false,
             panel_hide_on_blur: true,
             panel_pinned: true,
@@ -1549,9 +1561,12 @@ impl Settings {
         field!(close_to_tray);
         field!(hello_unlock);
         field!(hello_copy);
+        field!(hello_key);
         field!(explorer_menu);
         field!(explorer_menu_here);
         field!(autostart_here);
+        field!(set_aside_notice);
+        field!(set_aside_has_backup);
         field!(panel_in_taskbar);
         field!(panel_hide_on_blur);
         field!(panel_pinned);

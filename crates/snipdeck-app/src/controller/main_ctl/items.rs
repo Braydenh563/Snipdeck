@@ -687,14 +687,6 @@ where
         self.finish(&done, confirmation);
     }
 
-    /// The Main window's close button. Returns whether Snipdeck should quit with it: when
-    /// "Keep running in the tray" is off, or when nothing could bring a window back (no tray
-    /// icon and the Panel hidden). Otherwise the window just hides.
-    #[must_use]
-    pub fn main_window_closed(&self) -> bool {
-        !self.settings.close_to_tray || (!self.session.tray_available && !self.visible)
-    }
-
     /// Renames tag `index` (in the order of [`MainScreen::tags`](crate::controller::MainScreen::tags)) to `name`. A name another tag
     /// has is refused with [`TagRenameError::Exists`] and no toast: the Tag manager shows the
     /// reason beside the field and offers [`Self::main_merge_tag`]. A tag that is no longer there

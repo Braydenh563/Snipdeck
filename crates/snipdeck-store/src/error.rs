@@ -241,7 +241,8 @@ impl Trouble {
 impl Error {
     /// What this error, met while loading and opening one encrypted item, says about that item.
     /// `None`: it is about the database or this program, not about the item.
-    pub(crate) fn of_unreadable_item(&self) -> Option<UnreadableWhy> {
+    #[must_use]
+    pub fn of_unreadable_item(&self) -> Option<UnreadableWhy> {
         use crate::crypto::CryptoError;
         match self {
             Self::Crypto(CryptoError::AuthenticationFailed | CryptoError::NotEncrypted)

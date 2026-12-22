@@ -5,14 +5,14 @@ Skip a step you cannot do and say which. Take a screenshot when something looks 
 
 ## How long, and in what order
 
-**116 steps. About 6 hours 35 minutes in all.** Nobody has timed it, so treat the times as estimates.
+**127 steps. About 7 hours 20 minutes in all.** Nobody has timed it, so treat the times as estimates.
 Use as many sittings as you like. Go from the top. Stop whenever you want: the most important parts come first.
 
-- **Part 1: your data (backup, restore, password, lock)**: 22 steps, about 1 hour 40 minutes.
+- **Part 1: your data (backup, restore, password, lock)**: 27 steps, about 2 hours.
 - **Part 2: typed triggers**: 4 steps, about 20 minutes.
-- **Part 3: pasting**: 17 steps, about 50 minutes.
+- **Part 3: pasting**: 18 steps, about 55 minutes.
 - **Part 4: other fixes for things you reported**: 14 steps, about 45 minutes.
-- **Part 5: new or never run on Windows**: 50 steps, about 2 hours 50 minutes.
+- **Part 5: new or never run on Windows**: 55 steps, about 3 hours 10 minutes.
 - **Part 6: the rest of the first checklist**: 9 steps, about 20 minutes.
 - **More checks, only if you have time**, at the end: short, not counted above.
 
@@ -184,6 +184,13 @@ Do these first. They protect what you keep. Steps that name a test library do no
 - Quit and restart Snipdeck, then reveal a sensitive item.
 - Expect: Hello asks once and the item unlocks.
 
+### Step 121 · Two libraries, each with its own Windows Hello (#279)
+- Needs step 25 or 31 first: a master password, and Hello on in your normal library.
+- Run `snipdeck.exe --data-dir D:\Other` (an empty folder). Set a master password there and turn on **Unlock with Windows Hello**.
+- Turn Hello off again in that copy, then quit both.
+- Start your normal Snipdeck and reveal a sensitive item. Expect: Hello still opens it.
+- If Hello was already on before this version, the first unlock with your password may ask Hello twice, this once.
+
 ### Step 33 · The lock icon and Lock now (never run)
 - Needs a master password (set it as in step 25).
 - While unlocked: the Panel footer shows an open lock and the Privacy row says "Sensitive items are unlocked now…".
@@ -271,6 +278,24 @@ Needs the failure window from step 52 (do it before you close the PowerShell win
 - Open a sensitive item in the editor and type a word, without saving. Lock Snipdeck.
 - Unlock. Expect: the editor comes back with your word in it.
 - Do it again, but unlock while another item's editor is open, then close that editor. Expect: the first one comes back with your word.
+
+### Step 122 · A lock takes what you typed in the quick-add box too (#270)
+- Use a library with a master password. In the Main window type a word in the quick-add box and turn on its **Sensitive** switch.
+- Lock with the lock icon. Expect: the box is empty, and Ctrl+Z brings nothing back.
+- Unlock. Expect: an editor opens with your word in it.
+- Do the same in the Panel, and lock it with Win+L.
+
+### Step 123 · Quit asks before it loses such a text (#270)
+- Lock with a word typed as in step 122, then choose **Quit** from the tray icon. Expect: Snipdeck asks whether to unlock or to quit and lose the text.
+- Lock with a word typed again, then shut Windows down (only if you were going to anyway). Expect: Windows does not wait for Snipdeck.
+
+### Step 124 · A shorter "Lock after" counts at once (#279)
+- Settings > Privacy: set **Lock after** to 4 hours, unlock, then set it to 1 minute. Touch nothing for a little over a minute.
+- Expect: Snipdeck is locked. Try it once more with the PC asleep for that minute.
+
+### Step 125 · Restore keeps what you marked Sensitive
+- In a test library make a normal item, then a backup. Now mark the item Sensitive and change its text.
+- Restore that backup. Expect: the old text comes back as a Sensitive item too, and is shown nowhere in plain view.
 
 ---
 
@@ -397,6 +422,14 @@ The thing you do all day.
 - Paste it into Windows Terminal. Expect: the same.
 - Paste it into Notepad. Expect: the empty line is kept.
 - With typed triggers on in that terminal: give the item a trigger, type it and end it with Enter. Expect: the text appears and waits; press Enter yourself to run it.
+
+### Step 126 · An unlock finishes the paste you asked for (#277)
+- Lock Snipdeck. Put the cursor in Notepad, open the Panel and paste a sensitive item. Type your master password.
+- Expect: the text is pasted once. Do it again with Windows Hello. Expect: the same, with no message about another window.
+- Do it again, but click another app before you unlock. Expect: nothing is pasted, and a message says why.
+- Do it again, close the unlock window, then unlock from Settings. Expect: nothing is pasted.
+- Make a sensitive template with `{clipboard}` in it. Lock, paste it, and unlock with a password copied from your password manager.
+  Expect: nothing is pasted, and a message says the library is unlocked.
 
 ---
 
@@ -772,23 +805,23 @@ cargo test -p snipdeck-store --lib write_a_version_10_library -- --ignored
 - Switch the setting off. Open the Picker over Notepad. Expect: the last used item, B, is first.
 - Shift+click copies and Microsoft Store apps are not remembered. That is expected.
 
-### Step 113 · A file on a network share asks first (#283)
+### Step 117 · A file on a network share asks first (#283)
 - You need a second PC or a NAS share with a `.snipdeck` file on it.
 - In Explorer, open `\\server\share` (not a mapped drive letter) and double-click the file.
 - Expect: Settings opens and asks "Open a file from server?" with **Cancel** focused. Enter cancels. **Open** shows the Import preview. Nothing is imported until you confirm there.
 - With Snipdeck closed, double-click the same file. Expect: the same question.
 
-### Step 114 · Snipdeck running as administrator (#283)
+### Step 118 · Snipdeck running as administrator (#283)
 - Quit Snipdeck. Start it with a right-click, **Run as administrator**. Double-click a `.snipdeck` file on your own disk, and use Explorer's **Save to Snipdeck** on a text file.
 - Expect: neither is opened, and a message says Snipdeck is running as administrator. Starting Snipdeck again still shows the Panel. Help, Troubleshoot, **Copy report** has a "Running as administrator" line.
 - Quit it and start it normally. Expect: both work again. On a PC with UAC switched off nothing is refused.
 
-### Step 115 · Double-click and Save still reach a running Snipdeck (#283)
+### Step 119 · Double-click and Save still reach a running Snipdeck (#283)
 - With Snipdeck running normally, start it again from the Start menu. Open a `.snipdeck` file, and use **Save to Snipdeck** in Explorer.
 - Do it once more with a `--data-dir` copy running beside it.
 - Expect: the running Snipdeck takes each one at once, with no "did not answer" message.
 
-### Step 116 · A second library leaves Windows' entries alone (#283)
+### Step 120 · A second library leaves Windows' entries alone (#283)
 - In your normal Snipdeck turn on **Start with Windows** and the right-click menu in Settings.
 - Run `snipdeck.exe --data-dir D:\Other` (any new folder). Expect: both switches read off there.
 - Quit that copy. Expect: in your normal Snipdeck both are still on, and the right-click entry in Explorer still works.
@@ -808,6 +841,29 @@ cargo test -p snipdeck-store --lib write_a_version_10_library -- --ignored
 - Type in the Panel's search box, then in an item editor.
 - Expect: the candidate window shows beside the cursor, and the text you choose arrives. No letter is lost.
 - Switch back to the English keyboard and press the Panel hotkey. Expect: it still works.
+
+### Step 127 · Closing one window does not end the other (#277)
+- Settings: turn off **Keep running in the tray when the window closes**. Open the Panel and the Main window.
+- Press Esc in the Panel. Expect: the Main window stays. Open the Panel again and close the Main window. Expect: the Panel stays,
+  also when you click elsewhere or paste. Close it. Expect: Snipdeck quits.
+- Turn the setting on again afterwards.
+
+### Step 128 · Undo after a delete in Recent, and a token dragged in (#277)
+- Change an item, then delete an entry in **Recent** and press Ctrl+Z. Expect: a message, and the item keeps your change.
+- In Notepad type `ghp_` and 36 random letters. Select it and drag it onto the Panel. Expect: it is saved as Sensitive.
+
+### Step 129 · Recent after a password change (#279)
+- Copy a word in Notepad, change your master password, then copy the same word again. Expect: one entry in Recent, at the top.
+
+### Step 130 · Another library leaves your Windows entries alone (#283)
+- In your normal Snipdeck turn on **Start with Windows** and the Explorer right-click menu, then quit it.
+- Run `snipdeck.exe --data-dir D:\Other`. Expect: both switches read off there. Quit it.
+- Start your normal Snipdeck. Expect: both are still on, and the right-click menu still works.
+
+### Step 131 · Drag cards into a group (#270)
+- Make groups One and Two in a list, with two cards each. Drag a loose card onto the lower half of Two's first card.
+  Expect: it goes into Two, after that card. On the upper half: into Two, before it. Try it with One folded too.
+- Mark two cards and drop them on Two's header. Press Ctrl+Z once. Expect: both are back where they were.
 
 ---
 

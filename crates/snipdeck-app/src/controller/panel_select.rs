@@ -16,7 +16,7 @@ use crate::{
     history::Action,
     host::ClipboardText,
     main_window::SelectMode,
-    toast::{Toast, ToastKind, ToastMessage},
+    toast::{CopyGaps, Toast, ToastKind, ToastMessage},
     usecase,
 };
 
@@ -284,12 +284,17 @@ where
 
     /// Copies `ids`. One item is copied the way its Copy button does (every format, and the
     /// Sensitive rules for clearing). Several are joined with a line between them, in order,
-    /// as text; Sensitive items are left out (and said so by the count).
+    /// as text; Sensitive items and items whose text is missing or unreadable are left out, and the toast says how many.
     pub(super) fn copy_items(&mut self, ids: &[ItemId]) -> Option<UseResult> {
         if let [id] = ids {
             return Some(self.use_item(*id, snipdeck_core::UseMode::Copy));
         }
+        if ids.is_empty() {
+            self.show_toast(neutral(ToastMessage::NothingToSave));
+            return None;
+        }
         let mut parts = Vec::new();
+        let mut gaps = CopyGaps::default();
         // Sensitivity is read from the store, never the snapshot (a stale flag would copy a
         // secret): one query for the shown list covers the usual selection.
         let shown: std::collections::HashMap<ItemId, bool> = self
@@ -299,22 +304,26 @@ where
             .map(|items| items.into_iter().map(|i| (i.id, i.sensitive)).collect())
             .unwrap_or_default();
         for id in ids.iter().copied() {
-            let sensitive = match shown.get(&id) {
-                Some(sensitive) => *sensitive,
-                None => match self.store.item(id) {
-                    Ok(item) => item.sensitive,
-                    Err(_) => continue,
-                },
+            let sensitive = shown
+                .get(&id)
+                .copied()
+                .or_else(|| self.store.item(id).ok().map(|item| item.sensitive));
+            let Some(sensitive) = sensitive else {
+                gaps.unreadable += 1;
+                continue;
             };
             if sensitive {
+                gaps.sensitive += 1;
                 continue;
             }
-            if let Ok(Some(text)) = usecase::item_text(&self.store, id) {
-                parts.push(text);
+            match usecase::item_text(&self.store, id) {
+                Ok(Some(text)) => parts.push(text),
+                Ok(None) => gaps.without_text += 1,
+                Err(_) => gaps.unreadable += 1,
             }
         }
         if parts.is_empty() {
-            self.show_toast(neutral(ToastMessage::NothingToSave));
+            self.show_toast(neutral(ToastMessage::NothingCopied(gaps)));
             return None;
         }
         let copied = Payload::new(vec![Data::Text(parts.join("\n"))])
@@ -322,7 +331,11 @@ where
         self.show_toast(if copied {
             Toast {
                 kind: ToastKind::Success,
-                message: ToastMessage::Copied,
+                message: if gaps == CopyGaps::default() {
+                    ToastMessage::Copied
+                } else {
+                    ToastMessage::CopiedWithout(gaps)
+                },
             }
         } else {
             Toast {

@@ -14,7 +14,7 @@ use snipdeck_app::{
     failure::Cause,
     history::Action,
     settings::{DockEdge, HotkeyAction, Theme},
-    toast::{NoTemplate, ShortcutState, ToastMessage},
+    toast::{CopyGaps, NoTemplate, ShortcutState, ToastMessage},
     wording::toast_text,
 };
 use snipdeck_platform::eyedrop::KeyName;
@@ -33,6 +33,8 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::Pasted { .. } => 0,
         ToastMessage::PastedNotRestored { .. } => 1,
         ToastMessage::Copied => 2,
+        ToastMessage::CopiedWithout(_) => 181,
+        ToastMessage::NothingCopied(_) => 182,
         ToastMessage::CopiedElevated { .. } => 3,
         ToastMessage::CopiedNothingFocused { .. } => 4,
         ToastMessage::CopiedExcluded { .. } => 5,
@@ -202,7 +204,13 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::DeleteFailed(_) => 169,
         ToastMessage::MasterReSealFailed => 170,
         ToastMessage::MasterItemsUnreadable { .. } => 178,
+        ToastMessage::RecentDeleteKept => 183,
+        ToastMessage::UnlockedUseAgain => 187,
+        ToastMessage::LooksSecretLocked => 188,
         ToastMessage::ItemsNotEncrypted { .. } => 180,
+        ToastMessage::TypedTextLost { .. } => 184,
+        ToastMessage::ItemFileMissing => 185,
+        ToastMessage::SavedWithoutTags { .. } => 186,
         ToastMessage::BackupPasswordAccepted => 171,
         ToastMessage::BackupPasswordLeft => 172,
         ToastMessage::LibraryKeyNotOpened => 173,
@@ -214,7 +222,7 @@ const fn position(message: &ToastMessage) -> usize {
     }
 }
 
-const VARIANTS: usize = 181;
+const VARIANTS: usize = 189;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -226,6 +234,14 @@ fn unreadable(title: &str, place: UnreadablePlace) -> UnreadableItem {
         title: s(title),
         place,
         why: UnreadableWhy::Damaged,
+    }
+}
+
+const fn gaps(sensitive: usize, without_text: usize, unreadable: usize) -> CopyGaps {
+    CopyGaps {
+        sensitive,
+        without_text,
+        unreadable,
     }
 }
 
@@ -245,6 +261,16 @@ fn samples() -> Vec<ToastMessage> {
         },
         M::PastedNotRestored { app: s("Outlook") },
         M::Copied,
+        M::CopiedWithout(gaps(1, 0, 0)),
+        M::CopiedWithout(gaps(0, 2, 0)),
+        M::CopiedWithout(gaps(0, 0, 1)),
+        M::CopiedWithout(gaps(1, 1, 0)),
+        M::CopiedWithout(gaps(0, 1, 1)),
+        M::NothingCopied(gaps(2, 0, 0)),
+        M::NothingCopied(gaps(0, 2, 0)),
+        M::NothingCopied(gaps(0, 0, 2)),
+        M::NothingCopied(gaps(1, 1, 0)),
+        M::NothingCopied(gaps(0, 1, 1)),
         M::CopiedElevated { app: s("Outlook") },
         M::CopiedNothingFocused { app: s("Outlook") },
         M::CopiedExcluded { app: s("Outlook") },
@@ -267,8 +293,17 @@ fn samples() -> Vec<ToastMessage> {
         M::LibraryKeyNotOpened,
         M::CopyKeyUnavailable,
         M::LockedEditorClosed,
+        M::TypedTextLost {
+            done: Some(Box::new(M::MasterPasswordRemoved)),
+        },
+        M::ItemFileMissing,
+        M::SavedWithoutTags {
+            list: s("Work"),
+            tags: vec![s("urgent"), s("home")],
+        },
         M::LockedEditorKept,
         M::UnlockedEditorWaits,
+        M::UnlockedUseAgain,
         M::LockedFillClosed,
         M::Saved { list: s("Notes") },
         M::SavedAgain {
@@ -348,6 +383,8 @@ fn samples() -> Vec<ToastMessage> {
         M::BackupRestored {
             items: 5,
             in_trash: 2,
+            brought_back: 0,
+            mended: 0,
             left_out: Some(left_out(3, LeftOutWhy::NoPassword)),
         },
         M::RestoreFailed(Cause::NotArchive),
@@ -461,11 +498,15 @@ fn samples() -> Vec<ToastMessage> {
         M::BackupRestored {
             items: 0,
             in_trash: 0,
+            brought_back: 0,
+            mended: 0,
             left_out: None,
         },
         M::BackupRestored {
             items: 1,
             in_trash: 1,
+            brought_back: 0,
+            mended: 0,
             left_out: Some(left_out(1, LeftOutWhy::OtherAccount)),
         },
         M::Imported { items: 0 },
@@ -527,6 +568,7 @@ fn samples() -> Vec<ToastMessage> {
             into: s("Work"),
         },
         M::UndoStopped,
+        M::RecentDeleteKept,
         M::UndoneAsText {
             action: snipdeck_app::history::Action::Edit,
         },
@@ -549,6 +591,7 @@ fn samples() -> Vec<ToastMessage> {
             count: 1,
         },
         M::LooksSecret,
+        M::LooksSecretLocked,
         M::PasteNotAddedEditorOpen,
         M::AddedSomeFiles { list: s("Notes") },
         M::AddedSomeFilesText { list: s("Notes") },
@@ -655,6 +698,61 @@ fn every_toast_message_has_words() {
             );
         }
         assert!(seen.iter().all(|s| *s), "a message variant has no sample");
+    });
+}
+
+/// Copying several items says how many stayed behind and why (audit 7, F7-4).
+#[test]
+fn copying_several_items_says_what_was_left_out() {
+    on_ui_thread(|| {
+        let ui = ui();
+        let without = |s, t, u| toast_text(&ui, &ToastMessage::CopiedWithout(gaps(s, t, u)));
+        let nothing = |s, t, u| toast_text(&ui, &ToastMessage::NothingCopied(gaps(s, t, u)));
+        assert_eq!(
+            without(1, 0, 0),
+            "Copied, without 1 sensitive item. Copy it on its own."
+        );
+        assert_eq!(
+            without(2, 0, 0),
+            "Copied, without 2 sensitive items. Copy them one at a time."
+        );
+        assert_eq!(without(0, 1, 0), "Copied, without 1 item that has no text");
+        assert_eq!(
+            without(0, 0, 2),
+            "Copied, without 2 items that could not be read"
+        );
+        assert_eq!(
+            without(1, 2, 0),
+            "Copied, without 3 items that are sensitive, have no text or could not be read"
+        );
+        assert_eq!(
+            without(0, 1, 1),
+            "Copied, without 2 items that have no text or could not be read"
+        );
+        assert_eq!(
+            nothing(0, 1, 1),
+            "Nothing copied. These items have no text or could not be read."
+        );
+        assert_eq!(
+            nothing(2, 0, 0),
+            "Nothing copied. Copy sensitive items one at a time."
+        );
+        assert_eq!(
+            nothing(0, 2, 0),
+            "Nothing copied. These items have no text."
+        );
+        assert_eq!(
+            nothing(0, 0, 2),
+            "Nothing copied. These items could not be read."
+        );
+        assert_eq!(
+            nothing(1, 1, 0),
+            "Nothing copied. These items are sensitive, have no text or could not be read."
+        );
+        assert!(
+            !nothing(0, 0, 0).contains("sensitive"),
+            "no sensitive item, no word of one"
+        );
     });
 }
 
@@ -874,10 +972,54 @@ fn what_a_toast_carries_reaches_its_sentence() {
             said(ToastMessage::BackupRestored {
                 items: 0,
                 in_trash: 0,
+                brought_back: 0,
+                mended: 0,
                 left_out: None
             }),
             "Nothing to restore: your library already has everything in that backup"
         );
+        assert_eq!(
+            said(ToastMessage::BackupRestored {
+                items: 3,
+                in_trash: 0,
+                brought_back: 1,
+                mended: 0,
+                left_out: None
+            }),
+            "Restored 3 items from the backup. 1 item in this library could not be read and was \
+             brought back as a new item; the old one stays where it is."
+        );
+        assert_eq!(
+            said(ToastMessage::BackupRestored {
+                items: 3,
+                in_trash: 0,
+                brought_back: 2,
+                mended: 0,
+                left_out: None
+            }),
+            "Restored 3 items from the backup. 2 items in this library could not be read and were \
+             brought back as new items; the old ones stay where they are."
+        );
+        for (items, mended, text) in [
+            (0, 1, "1 item with a damaged or missing file was repaired."),
+            (
+                3,
+                2,
+                "Restored 3 items from the backup. 2 items with damaged or missing files were \
+                 repaired.",
+            ),
+        ] {
+            assert_eq!(
+                said(ToastMessage::BackupRestored {
+                    items,
+                    in_trash: 0,
+                    brought_back: 0,
+                    mended,
+                    left_out: None
+                }),
+                text
+            );
+        }
         for (items, in_trash, text) in [
             (5, 0, "Restored 5 items from the backup"),
             (
@@ -895,6 +1037,8 @@ fn what_a_toast_carries_reaches_its_sentence() {
                 said(ToastMessage::BackupRestored {
                     items,
                     in_trash,
+                    brought_back: 0,
+                    mended: 0,
                     left_out: None
                 }),
                 text
@@ -932,6 +1076,8 @@ fn what_a_toast_carries_reaches_its_sentence() {
                 said(ToastMessage::BackupRestored {
                     items,
                     in_trash,
+                    brought_back: 0,
+                    mended: 0,
                     left_out: left,
                 }),
                 text
@@ -1042,6 +1188,10 @@ fn what_a_toast_carries_reaches_its_sentence() {
         assert_eq!(
             said(ToastMessage::UndoStopped),
             "That edit of a sensitive item cannot be undone: its text is not kept"
+        );
+        assert_eq!(
+            said(ToastMessage::RecentDeleteKept),
+            "What was deleted from Recent cannot be brought back. Nothing else was undone."
         );
         assert_eq!(
             said(ToastMessage::HistoryStepLost),
@@ -1325,11 +1475,12 @@ fn unreadable_items_are_named_with_their_place() {
                      delete it: one that opens is fine.";
         let restore = "Restore a trashed list or board before you delete an item in it: \
                        deleting the list or board for good deletes everything inside.";
+        let trashed = "To open an item that is in the Trash, restore it first.";
         assert_eq!(
             said(&items, 3),
             format!(
                 "{intro}\n“Bank”, in the list “Work”\n“Sensitive item”, in the Trash\n“{}…”, \
-                 inside “Old list” in the Trash\nand 1 more\n{check}\n{restore}",
+                 inside “Old list” in the Trash\nand 1 more\n{check}\n{trashed}\n{restore}",
                 "x".repeat(40)
             )
         );
@@ -1340,7 +1491,9 @@ fn unreadable_items_are_named_with_their_place() {
                     items: items.to_vec()
                 }
             ),
-            format!("{intro}\n“Bank”, in the list “Work”\nand 3 more\n{check}\n{restore}")
+            format!(
+                "{intro}\n“Bank”, in the list “Work”\nand 3 more\n{check}\n{trashed}\n{restore}"
+            )
         );
         let one = said(&items[..1], 5);
         assert!(!one.contains("more") && !one.contains("Restore"), "{one}");
@@ -1385,6 +1538,28 @@ fn items_left_in_plain_text_are_named_after_the_unlock() {
     });
 }
 
+/// A password step that also lost what was typed says both.
+#[test]
+fn a_lost_editor_is_named_after_the_password_step() {
+    on_ui_thread(|| {
+        let ui = ui();
+        let done = ToastMessage::MasterPasswordRemoved;
+        assert_eq!(
+            toast_text(
+                &ui,
+                &ToastMessage::TypedTextLost {
+                    done: Some(Box::new(done.clone()))
+                }
+            ),
+            format!(
+                "{}\n{}",
+                toast_text(&ui, &done),
+                toast_text(&ui, &ToastMessage::TypedTextLost { done: None })
+            )
+        );
+    });
+}
+
 /// Japanese and Chinese put no space after "。": sentences that are put together from parts must
 /// not leave one, and the other languages keep theirs.
 #[test]
@@ -1404,6 +1579,8 @@ fn joined_sentences_are_spaced_as_the_language_does() {
             ToastMessage::BackupRestored {
                 items: 3,
                 in_trash: 0,
+                brought_back: 0,
+                mended: 0,
                 left_out: Some(left_out(3, LeftOutWhy::NoPassword)),
             },
         ];

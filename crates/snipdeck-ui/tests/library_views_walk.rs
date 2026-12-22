@@ -364,7 +364,7 @@ fn the_tag_colour_dialog_keeps_all_nine_choices_inside_its_card() {
                     problems.push(format!("{at}: {} choices instead of 9", swatches.len()));
                     continue;
                 }
-                let card = f32::min(384.0, width as f32 - 32.0);
+                let card = f32::min(384.0 * scale, width as f32 - 32.0);
                 let card_right = f32::midpoint(width as f32, card);
                 let card_left = (width as f32 - card) / 2.0;
                 for s in &swatches {
@@ -597,7 +597,7 @@ fn the_nest_dialog_lists_its_places_inside_its_card_and_reports_the_pick() {
                 h.component.set_nest_index(1);
                 let frame = settle_quietly(&h);
                 let at = format!("{width}px, scale {scale}, {name}");
-                let card = f32::min(384.0, width as f32 - 32.0);
+                let card = f32::min(384.0 * scale, width as f32 - 32.0);
                 let (left, right) = (
                     (width as f32 - card) / 2.0,
                     f32::midpoint(width as f32, card),
@@ -858,7 +858,7 @@ fn the_group_menu_opens_a_colour_dialog_that_offers_ten_choices_inside_its_card_
             ));
             continue;
         }
-        let card = f32::min(384.0, width as f32 - 32.0);
+        let card = f32::min(384.0 * scale, width as f32 - 32.0);
         let (left, right) = (
             (width as f32 - card) / 2.0,
             f32::midpoint(width as f32, card),

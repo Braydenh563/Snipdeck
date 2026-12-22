@@ -5,8 +5,8 @@
 use snipdeck_core::{BoardId, Group, Item, ItemId, List, ListId, Placement, Tag, Timestamp};
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
 use snipdeck_store::{
-    Batch, BoardRepo, GroupDelete, GroupEnd, GroupRepo, ItemRepo, ListRepo, TagRepo, TrashRepo,
-    Trashable, TriggerRepo,
+    Batch, BoardRepo, GroupDelete, GroupRepo, ItemRepo, ListRepo, TagRepo, TrashRepo, Trashable,
+    TriggerRepo,
 };
 
 use super::{Controller, Library, Toast, ToastKind, ToastMessage, failed};
@@ -408,16 +408,6 @@ fn apply(
         Change::Reparent { group, to, .. } => b.reparent_group(*group, to.0, to.1)?,
         Change::Rename { after, .. } => b.update_group(after)?,
         Change::MoveRun { group, to, .. } => b.move_run(*group, *to)?,
-        Change::Join { item, group, .. } => b.join_group(*item, *group, GroupEnd::First)?,
-        Change::Leave {
-            item,
-            from,
-            from_group,
-            ..
-        } => {
-            b.seat_item(*item, *from)?;
-            regroup(b, *item, from_group.as_ref())?;
-        }
         Change::Regroup { item, group } => regroup(b, *item, group.as_ref())?,
         Change::Rewrite { after, .. } => match after {
             Record::Tag(tag) => b.update_tag(tag)?,
@@ -449,6 +439,9 @@ fn put_back(b: &mut Batch<'_>, after: &Snap, plain: &mut bool) -> snipdeck_store
     let live: std::collections::BTreeSet<_> = b.tags()?.into_iter().map(|t| t.id).collect();
     item.tags.retain(|t| live.contains(t));
     item.preview = preview_after(b, after)?;
+    // An edit that moved the item has a place change of its own. Else the item stays in the list it
+    // is in now: a later move may be forgotten, and undoing a pin is no move.
+    item.list_id = b.item(item.id)?.list_id;
     // The files the edit left without an owner were deleted with it: put back first.
     if after.formats.is_some() {
         let text = after.text.as_ref().map(|t| t.as_bytes().to_vec());
@@ -617,13 +610,14 @@ where
     #[must_use]
     pub fn history_view(&self) -> HistoryView {
         HistoryView {
-            undo: self.history.next_undo(),
+            undo: self.history.next_undo().map(|(_, action)| action),
             redo: self.history.next_redo(),
         }
     }
 
     /// Records a finished action as one step. Returns the step's id.
     pub(super) fn record_step(&mut self, action: Action, changes: Vec<Change>) -> Option<u64> {
+        self.recent_deleted = false;
         let id = self.history.record(action, changes);
         // A toast's Undo for an older step goes once this one touches the same things: taking
         // the older step back alone would take part of this one back with it.
@@ -660,9 +654,44 @@ where
         self.history.clear();
     }
 
-    /// Ctrl+Z, or the Undo button: takes back the latest step.
+    /// Ctrl+Z: takes back the latest step. An edit that cannot be undone stops it once and says so.
     pub fn undo(&mut self) {
         self.undo_step(None);
+    }
+
+    /// Ctrl+Z in the Main window: see `undo_unless_recent`.
+    pub fn main_undo_key(&mut self) {
+        self.undo_unless_recent(self.main.section() == crate::main_window::Section::Recent);
+    }
+
+    /// Ctrl+Z in the Panel: see `undo_unless_recent`.
+    pub fn panel_undo_key(&mut self) {
+        self.undo_unless_recent(self.session.recent_open);
+    }
+
+    /// [`undo`](Self::undo), but not while Recent is on screen (`shown`) and a delete there was
+    /// the last thing done: that is what the user means, no copy of it is kept, and taking back
+    /// an older step instead would change something they are not looking at.
+    fn undo_unless_recent(&mut self, shown: bool) {
+        if shown && self.recent_deleted {
+            self.show_toast(Toast {
+                kind: ToastKind::Neutral,
+                message: ToastMessage::RecentDeleteKept,
+            });
+        } else {
+            self.undo();
+        }
+    }
+
+    /// The Undo button or menu row, which names the step it takes back ([`History::next_undo`]):
+    /// edits that cannot be undone are not named, so they are passed.
+    ///
+    /// [`History::next_undo`]: crate::history::History::next_undo
+    pub fn undo_named(&mut self) {
+        if let Some((id, _)) = self.history.next_undo() {
+            self.history.forget_top_barriers();
+            self.undo_step(Some(id));
+        }
     }
 
     /// Ctrl+Y or Ctrl+Shift+Z, or the Redo button: brings back the step Undo took back last.
@@ -683,6 +712,7 @@ where
         match done {
             Ok(()) => {
                 self.history.redone();
+                self.recent_deleted = false;
                 self.show_toast(Toast {
                     kind: ToastKind::Neutral,
                     message: ToastMessage::Redone { action },
@@ -735,6 +765,7 @@ where
     /// Takes back step `id` (the latest when `None`). The step leaves the stack only when it was
     /// taken back, or can never be (what it needs is gone); a failure that may pass keeps it.
     pub(super) fn undo_step(&mut self, id: Option<u64>) {
+        self.recent_deleted = false;
         self.main_fresh();
         let Some(step) = self.history.peek_undo(id).cloned() else {
             return;

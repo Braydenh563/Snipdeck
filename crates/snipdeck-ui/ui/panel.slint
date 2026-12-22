@@ -464,8 +464,11 @@ export component PanelWindow inherits Window {
     function drag-over(y: length) {
         root.edge-dir = y < list.absolute-position.y + root.edge-band ? -1 : (y > list.absolute-position.y + list.height - root.edge-band ? 1 : 0);
     }
-    // An item dropped on the top half of a group header: it lands above the group instead of joining it.
+    // An item dropped on the top half of a group header lands above the group instead of joining it; on the top half of
+    // the first card of a group it lands in the group, before that card.
     callback row-dropped-above(int, int);
+    // A card dropped on the lower half of the first card of a group: it lands after that card.
+    callback row-dropped-below(int, int);
     // Alt+Up / Alt+Down: move the selected row by -1 or +1.
     callback item-reorder-requested(int);
     in property <bool> rows-reorderable;
@@ -565,6 +568,12 @@ export component PanelWindow inherits Window {
     callback quick-add-full(string, string, int, bool);
     // Goes up when the host did not take what the quick box sent (see QuickAdd.keep-ticks).
     in-out property <int> quick-keep-ticks: 0;
+    // What the quick box holds (see QuickAdd.text): the lock takes it when Sensitive is on.
+    in-out property <string> quick-text;
+    in-out property <string> quick-title;
+    in-out property <bool> quick-kind-touched: false;
+    in-out property <int> quick-chosen-kind: 0;
+    in-out property <bool> quick-sensitive: false;
     callback pinned-used(int);
     callback pinned-copied(int);
     callback pinned-context-menu-requested(int, length, length);
@@ -2713,18 +2722,28 @@ export component PanelWindow inherits Window {
 
                                     // The row being dragged over this one: a drop lands after it when coming from above.
                                     property <int> row-from: -1;
+                                    // The first card of a group in a list of rows: the half under the pointer says on which side of
+                                    // it the row lands.
+                                    property <bool> group-first: root.cols == 1 && !item.is-header && i > 0 && root.rows[i - 1].is-header && item.depth > root.rows[i - 1].depth;
+                                    property <bool> upper: false;
+                                    // A header's halves count as well, for a card dragged onto it (a dragged group goes by its direction).
+                                    property <bool> by-half: (item.is-header || group-first) && !(row-from >= 0 && root.rows[row-from].is-header);
+                                    property <bool> lands-after: by-half ? !upper : row-from >= 0 && row-from < i;
 
                                     row-drop := DropArea {
                                         enabled: root.rows-reorderable || root.reorder-offer;
                                         can-drop(event) => {
                                             root.drag-over(self.absolute-position.y + event.position.y);
                                             row-from = root.payload-row(event.data);
+                                            upper = event.position.y < self.height / 2;
                                             row-from >= 0 && row-from != i ? DragAction.move : DragAction.none
                                         }
                                         dropped(event) => {
                                             root.edge-dir = 0;
-                                            if (item.is-header && event.position.y < self.height / 2) {
+                                            if ((item.is-header || group-first) && event.position.y < self.height / 2) {
                                                 root.row-dropped-above(root.payload-row(event.data), i);
+                                            } else if (group-first) {
+                                                root.row-dropped-below(root.payload-row(event.data), i);
                                             } else {
                                                 root.row-dropped(root.payload-row(event.data), i);
                                             }
@@ -2950,8 +2969,8 @@ export component PanelWindow inherits Window {
                                     // comes from above, above it otherwise (Cards: a vertical line at the tile's side).
                                     Rectangle {
                                         visible: row-drop.has-drag;
-                                        x: root.cols > 1 ? (row-from >= 0 && row-from < i ? parent.width - 1px : -1px) : 0px;
-                                        y: root.cols > 1 ? 0px : row-from >= 0 && row-from < i ? card.y + card.height - 1px : 0px;
+                                        x: root.cols > 1 ? (lands-after ? parent.width - 1px : -1px) : 0px;
+                                        y: root.cols > 1 ? 0px : lands-after ? (item.is-header ? parent.height - 1px : card.y + card.height - 1px) : 0px;
                                         width: root.cols > 1 ? 2px : parent.width;
                                         height: root.cols > 1 ? parent.height : 2px;
                                         background: Theme.accent;
@@ -2990,6 +3009,11 @@ export component PanelWindow inherits Window {
                         release-on-blur: true;
                         open-request: root.quick-add-request;
                         keep-ticks: root.quick-keep-ticks;
+                        text <=> root.quick-text;
+                        title <=> root.quick-title;
+                        kind-touched <=> root.quick-kind-touched;
+                        chosen-kind <=> root.quick-chosen-kind;
+                        sensitive <=> root.quick-sensitive;
                         detect-kind(t) => { root.detect-kind(t) }
                         is-multi-line(t) => { root.is-multi-line(t) }
                         create(t, n, k, s) => { root.quick-add-requested(t, n, k, s); }

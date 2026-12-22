@@ -2,7 +2,7 @@
 //! the quick-add box and its toast. Time is the fixed clock of the world.
 
 use super::*;
-use crate::{item_editor::Origin, main_window::SelectMode};
+use crate::{item_editor::Origin, main_window::SelectMode, toast::CopyGaps};
 
 fn marked(w: &World) -> Vec<usize> {
     w.ctl
@@ -771,6 +771,114 @@ fn a_sensitive_item_in_a_multi_selection_is_skipped() {
     assert_eq!(
         w.ctl.services.clipboard.written[0].data(),
         [Data::Text("first\nthird".into())]
+    );
+    let one = CopyGaps {
+        sensitive: 1,
+        without_text: 0,
+        unreadable: 0,
+    };
+    assert_eq!(
+        w.ctl.view().toast.expect("toast").message,
+        ToastMessage::CopiedWithout(one),
+        "the toast says one was left out"
+    );
+    w.ctl.bulk_copy();
+    assert_eq!(
+        w.ctl.view().toast.expect("toast").message,
+        ToastMessage::CopiedWithout(one),
+        "and so does the bulk bar's Copy"
+    );
+}
+
+#[test]
+fn copy_on_a_marked_sensitive_row_says_it_was_left_out() {
+    let mut w = world();
+    let id = w.ids[1];
+    super::use_paste::make_sensitive(&mut w, id);
+    let at = menu_of_two_marked(&mut w, |e| *e == ItemMenuEntry::Copy);
+    w.ctl.choose_item_menu(at);
+    assert_eq!(
+        w.ctl.view().toast.expect("toast").message,
+        ToastMessage::CopiedWithout(CopyGaps {
+            sensitive: 1,
+            without_text: 0,
+            unreadable: 0,
+        })
+    );
+}
+
+#[test]
+fn copying_only_sensitive_rows_copies_nothing_and_says_why() {
+    let mut w = world();
+    for id in [w.ids[0], w.ids[1]] {
+        super::use_paste::make_sensitive(&mut w, id);
+    }
+    w.ctl.panel_mark(0, SelectMode::Toggle);
+    w.ctl.panel_mark(1, SelectMode::Toggle);
+    w.ctl.services.clipboard.written.clear();
+    w.ctl.bulk_copy();
+    assert_eq!(w.ctl.services.clipboard.written, []);
+    assert_eq!(
+        w.ctl.view().toast.expect("toast").message,
+        ToastMessage::NothingCopied(CopyGaps {
+            sensitive: 2,
+            without_text: 0,
+            unreadable: 0,
+        })
+    );
+}
+
+#[test]
+fn a_copy_of_several_counts_pictures_and_unreadable_items_apart() {
+    let mut w = world();
+    let first = w.ids[0];
+    w.ctl.services.clipboard.held_png = Some(tiny_png());
+    w.ctl.paste_create(Origin::Panel);
+    let picture = w.ctl.view().rows[0].id;
+    let gone = ItemId::generate();
+    let toast = |w: &World| w.ctl.view().toast.expect("toast").message;
+    w.ctl.copy_items(&[first, picture, gone]);
+    assert_eq!(
+        toast(&w),
+        ToastMessage::CopiedWithout(CopyGaps {
+            sensitive: 0,
+            without_text: 1,
+            unreadable: 1
+        })
+    );
+    w.ctl.services.clipboard.written.clear();
+    w.ctl.copy_items(&[picture, gone]);
+    assert_eq!(
+        toast(&w),
+        ToastMessage::NothingCopied(CopyGaps {
+            sensitive: 0,
+            without_text: 1,
+            unreadable: 1
+        })
+    );
+    w.ctl.copy_items(&[picture, picture]);
+    assert_eq!(
+        toast(&w),
+        ToastMessage::NothingCopied(CopyGaps {
+            sensitive: 0,
+            without_text: 2,
+            unreadable: 0
+        })
+    );
+    w.ctl.copy_items(&[gone, ItemId::generate()]);
+    assert_eq!(
+        toast(&w),
+        ToastMessage::NothingCopied(CopyGaps {
+            sensitive: 0,
+            without_text: 0,
+            unreadable: 2
+        }),
+        "items that cannot be read are never called sensitive"
+    );
+    assert_eq!(
+        w.ctl.services.clipboard.written,
+        [],
+        "nothing copied: the clipboard keeps what it has"
     );
 }
 

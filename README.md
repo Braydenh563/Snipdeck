@@ -271,6 +271,9 @@ Have an idea? Open an issue.
 
 Snipdeck 1.0.0 is honest about what it does not do yet.
 
+- **Start with Windows and the right-click menu always open your usual library.** A copy started with `--data-dir`
+  shows both switches off until you switch them in its own Settings, even if an earlier version added the entries for
+  it: switch one on, then off, to remove its entry.
 - **Menus are clipped at the window edge.** A menu or popup cannot draw outside its own window (Slint 1.18.1),
   so one opened near the edge of the Panel or a dialog can be cut off. Move the window away from the screen edge or scroll the menu.
 - **Dropdown lists are clipped at the window edge, except on Windows.** Slint 1.18.1 draws a list inside its own

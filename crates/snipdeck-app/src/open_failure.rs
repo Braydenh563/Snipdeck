@@ -42,6 +42,8 @@ pub enum OpenCause {
 /// What the start-up failure window offers.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum OpenAction {
+    /// Open the same library again, once the other program has let it go.
+    TryAgain,
     /// Set the library aside, start on a new one and point at Settings > Restore.
     Restore,
     /// Show the data folder in the file manager.
@@ -53,6 +55,8 @@ pub enum OpenAction {
 /// What the person chose in the window.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Choice {
+    /// "Try again".
+    TryAgain,
     /// "Start a new library", confirmed.
     Restore,
     /// Quit (the button, Esc, or the window closed).
@@ -146,11 +150,14 @@ impl OpenCause {
                 OpenAction::OpenFolder,
                 OpenAction::Quit,
             ],
-            Self::InUse
-            | Self::NewerVersion
-            | Self::DiskFull
-            | Self::NotAllowed
-            | Self::RebuildInterrupted => &[OpenAction::OpenFolder, OpenAction::Quit],
+            Self::InUse => &[
+                OpenAction::TryAgain,
+                OpenAction::OpenFolder,
+                OpenAction::Quit,
+            ],
+            Self::NewerVersion | Self::DiskFull | Self::NotAllowed | Self::RebuildInterrupted => {
+                &[OpenAction::OpenFolder, OpenAction::Quit]
+            }
         }
     }
 }
@@ -163,6 +170,7 @@ pub fn fill(window: &StartupFailureWindow, error: &Error, folder: &Path, has_bac
     window.set_folder(folder.display().to_string().into());
     window.set_details(error.to_string().into());
     window.set_can_restore(cause.actions().contains(&OpenAction::Restore));
+    window.set_can_retry(cause.actions().contains(&OpenAction::TryAgain));
     window.set_has_backup(has_backup);
     window.set_open_folder_failed(false);
     window.set_aside_failed(false);
@@ -193,6 +201,10 @@ pub fn wire(
         let chosen = Rc::clone(&chosen);
         window.on_restore_confirmed(move || chosen(Choice::Restore));
     }
+    {
+        let chosen = Rc::clone(&chosen);
+        window.on_retry_requested(move || chosen(Choice::TryAgain));
+    }
     window.on_quit_requested(move || chosen(Choice::Quit));
 }
 
@@ -218,23 +230,28 @@ pub fn reopen_or_quit<T>(
     mut error: Error,
     mut ask: impl FnMut(&Error, bool) -> Option<Choice>,
     mut open_aside: impl FnMut() -> Result<T, Error>,
+    mut open_again: impl FnMut() -> Result<T, Error>,
 ) -> Result<T, GaveUp> {
     let mut aside_failed = false;
     loop {
         let message = format!("{}: {error}", folder.display());
         let choice = ask(&error, aside_failed);
-        if choice != Some(Choice::Restore) {
-            return Err(GaveUp {
-                message,
-                shown: choice.is_some(),
-            });
-        }
-        match open_aside() {
+        let (opened, aside) = match choice {
+            Some(Choice::Restore) => (open_aside(), true),
+            Some(Choice::TryAgain) => (open_again(), false),
+            Some(Choice::Quit) | None => {
+                return Err(GaveUp {
+                    message,
+                    shown: choice.is_some(),
+                });
+            }
+        };
+        match opened {
             Ok(opened) => return Ok(opened),
             Err(e) => {
-                crate::warn!("{message}; setting it aside failed: {e}");
+                crate::warn!("{message}; opening it again failed: {e}");
                 error = e;
-                aside_failed = true;
+                aside_failed = aside;
             }
         }
     }

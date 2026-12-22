@@ -30,7 +30,10 @@ mod hello_ctl;
 pub(super) use backup_key::BackupKey;
 pub use backup_key::{LeftOut, LeftOutWhy};
 
-use super::{Controller, Effect, Library, Toast, ToastKind, ToastMessage, editor_ctl::Unparked};
+use super::{
+    Controller, Effect, Library, Toast, ToastKind, ToastMessage, editor_ctl::Unparked,
+    use_ctl::QueuedUse,
+};
 use crate::{
     host::ClipboardText,
     master_job::{MasterDone, MasterJob, MasterOp},
@@ -110,7 +113,7 @@ impl From<NewProblem> for MasterProblem {
 }
 
 /// The unlock window.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug)]
 enum Prompt {
     Closed,
     /// Open. `panel_returns`: the Panel was on screen when it was asked for, so it comes back,
@@ -118,8 +121,28 @@ enum Prompt {
     /// it), unless the user puts the Panel away in the meantime.
     Open {
         panel_returns: bool,
+        /// The use that found its item locked and asked for this prompt, and when. The unlock
+        /// finishes it; the prompt closing any other way, or asked for again, forgets it.
+        wanted: Option<(QueuedUse, Duration)>,
+        /// Quit asked for it: it also offers to quit without what a lock holds.
+        quitting: bool,
     },
 }
+
+/// What the unlock window asks when Quit found sensitive text that only memory holds.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum QuitQuestion {
+    /// Nothing: Quit did not open it.
+    None,
+    /// The library is locked: unlock to get the text back, or quit and lose it.
+    Locked,
+    /// The library is open and the text waits behind an open editor.
+    Waiting,
+}
+
+/// A use is finished by an unlock that comes within this time: later the user no longer expects
+/// a paste.
+const WANTED_FOR: Duration = Duration::from_mins(2);
 
 /// What the controller knows about the master password. No secret is in it.
 #[derive(Debug)]
@@ -165,7 +188,8 @@ impl LockState {
         matches!(
             self.prompt,
             Prompt::Open {
-                panel_returns: true
+                panel_returns: true,
+                ..
             }
         )
     }
@@ -173,7 +197,7 @@ impl LockState {
     /// The Panel was put away: on purpose (`false`: the unlock no longer brings it back), or by
     /// the focus going to the unlock window (the value it had, kept).
     pub(super) const fn set_panel_returns(&mut self, returns: bool) {
-        if let Prompt::Open { panel_returns } = &mut self.prompt {
+        if let Prompt::Open { panel_returns, .. } = &mut self.prompt {
             *panel_returns = returns;
         }
     }
@@ -317,7 +341,12 @@ where
     /// Whether the unlock window should be open.
     #[must_use]
     pub fn unlock_prompt_open(&self) -> bool {
-        self.lock.prompt != Prompt::Closed
+        match self.lock.prompt {
+            Prompt::Closed => false,
+            // The text came back, so there is nothing left to ask.
+            Prompt::Open { quitting: true, .. } => self.holds_sensitive_text(),
+            Prompt::Open { .. } => true,
+        }
     }
 
     /// Marks the user as active now, which restarts the idle count.
@@ -362,8 +391,77 @@ where
         if self.library_locked() {
             // A second ask while the window is open keeps what the first one saw.
             let panel_returns = self.visible || self.lock.panel_returns();
-            self.lock.prompt = Prompt::Open { panel_returns };
+            self.lock.prompt = Prompt::Open {
+                panel_returns,
+                wanted: None,
+                quitting: false,
+            };
             self.pending.push(Effect::OpenUnlock);
+        }
+    }
+
+    /// Every way to quit that the user can still answer comes here (Windows ending the session
+    /// does not). Text a lock took off the screen is only in memory, so with some held it is not
+    /// lost without a question: the unlock window opens and offers both.
+    pub(super) fn quit(&mut self) -> Vec<Effect> {
+        if self.quit_waits_for_an_editor() {
+            return Vec::new();
+        }
+        if !self.holds_sensitive_text() {
+            return vec![Effect::Quit];
+        }
+        // The window asks one thing at a time.
+        self.withdraw_backup_key_offer();
+        self.lock.prompt = Prompt::Open {
+            panel_returns: self.visible || self.lock.panel_returns(),
+            wanted: None,
+            quitting: true,
+        };
+        vec![Effect::OpenUnlock]
+    }
+
+    /// Nothing is held any more: a question about quitting has nothing left to ask.
+    pub(super) fn quit_question_settled(&mut self) {
+        if !self.holds_sensitive_text() && self.quit_question() != QuitQuestion::None {
+            self.lock.prompt = Prompt::Closed;
+        }
+    }
+
+    /// What the unlock window says about quitting.
+    #[must_use]
+    pub fn quit_question(&self) -> QuitQuestion {
+        match self.lock.prompt {
+            Prompt::Open { quitting: true, .. } if self.library_locked() => QuitQuestion::Locked,
+            Prompt::Open { quitting: true, .. } => QuitQuestion::Waiting,
+            _ => QuitQuestion::None,
+        }
+    }
+
+    /// "Quit and lose it" in the unlock window: what is held is wiped and the app ends.
+    pub fn quit_anyway(&mut self) {
+        if self.quit_question() == QuitQuestion::None {
+            return;
+        }
+        self.cancel_unlock();
+        self.parked_sensitive.clear();
+        // Asked again only about a text that was typed since.
+        self.quit_later();
+    }
+
+    /// `quit`, for a caller that has no effects to hand back.
+    pub(super) fn quit_later(&mut self) {
+        let effects = self.quit();
+        self.pending.extend(effects);
+    }
+
+    /// `stopped` found its item locked and its toast asked for the unlock: that unlock finishes it.
+    pub(super) fn finish_after_unlock(&mut self, stopped: QueuedUse) {
+        let now = self.clock.elapsed();
+        if self.library_locked()
+            && !self.unlock_is_for_backup()
+            && let Prompt::Open { wanted, .. } = &mut self.lock.prompt
+        {
+            *wanted = Some((stopped, now));
         }
     }
 
@@ -655,13 +753,16 @@ where
         }
     }
 
-    /// What the library's opening says: `done`, or what became of the sensitive editor the lock
+    /// What the library's opening says: `done`, and what became of the sensitive editor the lock
     /// had closed when it is not simply back.
     fn show_unparked(&mut self, editor: Unparked, done: ToastMessage) {
-        self.show_key_toast(match editor {
-            Unparked::Waits if done == ToastMessage::Unlocked => ToastMessage::UnlockedEditorWaits,
-            Unparked::None | Unparked::Back | Unparked::Waits => done,
-            Unparked::Lost => ToastMessage::LockedEditorClosed,
+        self.show_key_toast(match (editor.lost, done) {
+            (true, ToastMessage::Unlocked) => ToastMessage::TypedTextLost { done: None },
+            (true, done) => ToastMessage::TypedTextLost {
+                done: Some(Box::new(done)),
+            },
+            (false, ToastMessage::Unlocked) if editor.waits => ToastMessage::UnlockedEditorWaits,
+            (false, done) => done,
         });
     }
 
@@ -674,15 +775,14 @@ where
         }
         if self.unlock_is_for_backup() {
             let opened = self.take_offered_key(key);
-            let left = self.store.take_left_plain();
             if opened {
                 self.note_password_unlock();
-                self.complete_unlock();
+                self.complete_unlock(ToastMessage::BackupPasswordAccepted);
             } else {
                 self.lock.prompt = Prompt::Closed;
                 self.note_activity();
+                self.show_key_toast(ToastMessage::BackupPasswordAccepted);
             }
-            self.show_toast(key_toast(ToastMessage::BackupPasswordAccepted, left));
             return Ok(());
         }
         // The store takes the key of its own record only: any other, or a key for a
@@ -691,7 +791,7 @@ where
             .open_with_key(key)
             .map_err(|_| MasterProblem::Failed)?;
         self.note_password_unlock();
-        self.complete_unlock();
+        self.complete_unlock(ToastMessage::Unlocked);
         Ok(())
     }
 
@@ -702,21 +802,51 @@ where
         self.show_toast(key_toast(done, left));
     }
 
-    /// The library is open after an unlock (password or Hello).
-    fn complete_unlock(&mut self) {
+    /// The library is open after an unlock (password or Hello), which says `done`.
+    fn complete_unlock(&mut self, done: ToastMessage) {
         let panel_returns = self.lock.panel_returns();
-        self.lock.prompt = Prompt::Closed;
+        let now = self.clock.elapsed();
+        let wanted = match std::mem::replace(&mut self.lock.prompt, Prompt::Closed) {
+            Prompt::Open {
+                wanted: Some((wanted, since)),
+                ..
+            } if now.saturating_sub(since) <= WANTED_FOR => Some(wanted),
+            _ => None,
+        };
         self.note_activity();
         // Entries that aged out while locked go now, not at the next maintenance round.
         self.prune_recent();
         let editor = self.restore_parked_editor();
         self.sync_recent_gate();
         // Unlocking answers the "locked" error on screen, so it replaces it.
-        self.show_unparked(editor, ToastMessage::Unlocked);
+        self.show_unparked(editor, done);
         self.refresh_or_notice("unlocking");
+        // The clipboard may hold the password just pasted from a password manager.
+        let again = wanted.as_ref().is_some_and(|w| self.reads_clipboard(w));
+        let pastes = !again && wanted.as_ref().is_some_and(QueuedUse::pastes);
+        if pastes && editor.back {
+            // The editor that comes back takes the front, so the paste could end up in it.
+            self.queue_toast(neutral(ToastMessage::NotPastedWindowChanged));
+        } else if let Some(wanted) = wanted {
+            // The Panel may be off screen, put away by the focus going to the unlock window.
+            self.with_outside(!self.visible, |ctl| {
+                if again {
+                    ctl.show_toast(neutral(ToastMessage::UnlockedUseAgain));
+                } else {
+                    ctl.run_queued(wanted);
+                }
+            });
+            // That toast took the place of what was said about the editor.
+            if editor.lost {
+                self.queue_toast(neutral(ToastMessage::TypedTextLost { done: None }));
+            } else if editor.waits {
+                self.queue_toast(neutral(ToastMessage::UnlockedEditorWaits));
+            }
+        }
         // The unlock window had the foreground; the Panel that asked for it is where the user
         // goes on, so it is shown again and takes the keyboard.
-        if panel_returns {
+        // After a paste they go on in the other app, and its keys must not end up in the Panel.
+        if panel_returns && !pastes {
             let back = self.reveal_panel();
             self.pending.extend(back);
         }
@@ -844,11 +974,16 @@ where
     }
 
     /// Locks the library now: the key and every decrypted payload held in memory are dropped, a
-    /// revealed row is hidden again, and an editor of a sensitive item is closed. Does nothing without a master password (the OS-only key
+    /// revealed row is hidden again, and what is typed in a sensitive editor or quick-add box is held
+    /// in memory until the unlock. Does nothing without a master password (the OS-only key
     /// opens at start-up and has nothing to ask for).
     pub fn lock_now(&mut self) {
         if !self.lock.set {
             return;
+        }
+        // A use that waits for an unlock is not one the user still wants.
+        if let Prompt::Open { wanted, .. } = &mut self.lock.prompt {
+            *wanted = None;
         }
         // A paste still waiting for its target ends first: its restore needs the store and its
         // clipboard bookkeeping must see the item before the key goes.
@@ -861,8 +996,8 @@ where
         // A Hello step under way is told to stop and its outcome is refused; the sealed copy stays
         // (it is what Hello unlocks with).
         self.give_up_hello_step(true);
-        // An open editor of a sensitive item is sealed under the key before it goes.
-        let parked = self.park_sensitive_item_editor();
+        // Sensitive text in an open editor or a quick-add box is sealed under the key before it goes.
+        let parked = self.park_sensitive_texts();
         self.store.lock_key_ring();
         self.index_cache.forget_recent();
         // A sensitive copy still on the clipboard does not outlive the lock.

@@ -93,6 +93,9 @@ export component StartupFailureWindow inherits Window {
     property <int> back-tick: 0;
     callback open-folder-requested();
     callback restore-confirmed();
+    // "Try again": offered while another program holds the library.
+    in property <bool> can-retry: false;
+    callback retry-requested();
     callback quit-requested();
 
     // The words of the two views, shown below and given to a screen reader with the group.
@@ -246,6 +249,10 @@ export component StartupFailureWindow inherits Window {
             actions := HorizontalLayout {
                 spacing: Space.s2;
                 alignment: end;
+                if root.can-retry: Button {
+                    text: @tr("Try again");
+                    clicked => { root.retry-requested(); }
+                }
                 if root.can-restore && !root.confirming: Button {
                     text: @tr("Start a new library…");
                     clicked => {

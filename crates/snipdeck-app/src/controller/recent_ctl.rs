@@ -384,7 +384,10 @@ where
     /// Deletes one entry.
     pub fn recent_delete(&mut self, id: i64) {
         match self.store.delete_recent(id) {
-            Ok(()) => self.show_toast(success(ToastMessage::RecentDeleted)),
+            Ok(()) => {
+                self.recent_deleted = true;
+                self.show_toast(success(ToastMessage::RecentDeleted));
+            }
             Err(_) => self.show_toast(failed()),
         }
     }
@@ -392,6 +395,7 @@ where
     /// Deletes every entry ("Clear recent history"); returns how many went.
     pub fn recent_clear(&mut self) -> usize {
         if let Ok(removed) = self.store.clear_recent() {
+            self.recent_deleted = true;
             self.show_toast(success(ToastMessage::RecentCleared));
             removed
         } else {
@@ -401,7 +405,8 @@ where
     }
 
     /// Saves the entry as a new item at the top of `list` ("Save to…"), and says so. The entry
-    /// stays in the inbox.
+    /// stays in the inbox. Text that looks like a secret is saved readable too: "Save as
+    /// Sensitive…" is the row beside this one, so the user chose.
     pub fn recent_promote(&mut self, id: i64, list: ListId) {
         self.promote_entry(id, list, false);
     }

@@ -551,7 +551,8 @@ fn a_failed_refresh_after_a_paste_keeps_the_success() {
 fn a_failed_refresh_after_a_quick_save_keeps_the_saved_toast() {
     let mut w = world();
     FAIL_REFRESH.set(true);
-    w.ctl.save_text(Some("something to keep"));
+    w.ctl
+        .save_shaped(Some("something to keep"), None, None, false);
     FAIL_REFRESH.set(false);
     assert!(matches!(shown(&w), Some(ToastMessage::Saved { .. })));
 }
@@ -1178,4 +1179,27 @@ fn a_failed_re_seal_with_settings_closed_names_the_full_disk_and_else_recent() {
         let toast = w.ctl.view().toast.expect("toast");
         assert_eq!((toast.kind, toast.message), (ToastKind::Danger, said));
     }
+}
+
+#[test]
+fn the_set_aside_notice_stays_until_dismissed() {
+    let mut w = world();
+    w.ctl.keep_set_aside_notice(&ToastMessage::LibrarySetAside {
+        folder: "snipdeck.damaged-1".into(),
+        has_backup: true,
+    });
+    w.ctl.keep_set_aside_notice(&ToastMessage::Copied);
+    assert_eq!(
+        w.ctl.main_screen().set_aside,
+        Some(("snipdeck.damaged-1".into(), true))
+    );
+    w.ctl.take_pending();
+    w.ctl.main_restore_backup();
+    w.ctl.main_open_data_folder();
+    assert_eq!(
+        w.ctl.take_pending(),
+        [Effect::OpenBackups, Effect::OpenDataFolder]
+    );
+    w.ctl.dismiss_set_aside_notice();
+    assert_eq!(w.ctl.main_screen().set_aside, None);
 }

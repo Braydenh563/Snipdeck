@@ -33,7 +33,9 @@ use crate::{
         Loggable, Payload, Shown, arm_toast, index, item_kind_of, model, redraw_all,
         register_redraw, to_i32,
     },
-    controller::{Controller, Effect, HelpTopic, Library, MainAction, MainScreen, ToastPhase},
+    controller::{
+        Closing, Controller, Effect, HelpTopic, Library, MainAction, MainScreen, ToastPhase,
+    },
     host::ClipboardText,
     item_editor::Origin,
     main_window::{EditorKind, EditorView, FilterTerm, Key, Section, SelectMode, ViewMode},
@@ -136,6 +138,8 @@ struct Editors {
     board: Option<ui::BoardEditor>,
     /// The editor whose fields the windows hold.
     seq: u64,
+    /// The last [`EditorView::raise`] answered.
+    raise: u64,
 }
 
 struct MainCore<S, C: Clipboard, K, T> {
@@ -926,6 +930,7 @@ where
             return;
         };
         let fresh = self.editors.borrow().seq != view.seq;
+        let raised = !fresh && self.editors.borrow().raise != view.raise;
         match view.kind {
             EditorKind::List => {
                 let Some(window) = self.list_editor_window() else {
@@ -947,6 +952,8 @@ where
                     // window (it was created un-activated): bring it up.
                     crate::native_window::activate_regular(&window);
                     window.invoke_focus_name();
+                } else if raised {
+                    crate::native_window::activate_regular(&window);
                 }
             }
             EditorKind::Board => {
@@ -969,10 +976,14 @@ where
                     // window (it was created un-activated): bring it up.
                     crate::native_window::activate_regular(&window);
                     window.invoke_focus_name();
+                } else if raised {
+                    crate::native_window::activate_regular(&window);
                 }
             }
         }
-        self.editors.borrow_mut().seq = view.seq;
+        let mut editors = self.editors.borrow_mut();
+        editors.seq = view.seq;
+        editors.raise = view.raise;
     }
 
     /// The list editor window, made on first use (`None` if the windowing system cannot).
@@ -1154,6 +1165,9 @@ where
         // ADR-0008 exists, so the toolbar reserves nothing for them.
         window.global::<ui::SystemLook<'_>>().set_caption_inset(0.0);
         core.sync();
+        let main = window.as_weak();
+        this.borrow_mut()
+            .set_main_up(move || main.upgrade().is_some_and(|w| w.window().is_visible()));
 
         macro_rules! wire {
             ($on:ident, |$ctl:ident $(, $arg:ident)*| $body:expr) => {{
@@ -1351,6 +1365,9 @@ where
         wire!(on_toast_undo, |ctl| ctl.toast_action());
         wire!(on_toast_dismissed, |ctl| ctl.toast_dismiss());
         wire!(on_hint_dismissed, |ctl| ctl.dismiss_hint());
+        wire!(on_set_aside_dismissed, |ctl| ctl.dismiss_set_aside_notice());
+        wire!(on_set_aside_restore, |ctl| ctl.main_restore_backup());
+        wire!(on_set_aside_open_folder, |ctl| ctl.main_open_data_folder());
         wire!(on_toast_edit, |ctl| {
             for effect in ctl.toast_edit() {
                 if let Effect::EditItem(id) = effect {
@@ -1371,7 +1388,8 @@ where
         }
         wire!(on_copy_selection_requested, |ctl, i| ctl
             .main_copy_selection(index(i)));
-        wire!(on_undo_requested, |ctl| ctl.undo());
+        wire!(on_undo_requested, |ctl| ctl.main_undo_key());
+        wire!(on_undo_named_requested, |ctl| ctl.undo_named());
         wire!(on_redo_requested, |ctl| ctl.redo());
         {
             let core = Rc::clone(&core);
@@ -1467,6 +1485,8 @@ where
             .main_drop_row(index(from), index(onto)));
         wire!(on_row_dropped_above, |ctl, from, onto| ctl
             .main_drop_row_above(index(from), index(onto)));
+        wire!(on_row_dropped_below, |ctl, from, onto| ctl
+            .main_drop_row_below(index(from), index(onto)));
         wire!(on_row_dropped_on_list, |ctl, row, list| ctl
             .main_drop_on_list(index(row), index(list)));
         wire!(on_row_dropped_on_trash, |ctl, row| ctl
@@ -1560,6 +1580,45 @@ where
                 }
             });
         }
+        {
+            // Read and emptied by the lock, which holds the controller: only the window is touched.
+            let weak = window.as_weak();
+            core.controller.borrow_mut().set_quick_box(
+                Origin::Main,
+                Rc::new(move || {
+                    let w = weak.upgrade()?;
+                    let (text, title) = (w.get_quick_text(), w.get_quick_title());
+                    if !w.get_quick_sensitive() {
+                        return None;
+                    }
+                    let kind = if w.get_quick_kind_touched() {
+                        w.get_quick_chosen_kind()
+                    } else {
+                        crate::binding::detect_kind_index(&text)
+                    };
+                    crate::binding::empty_field(
+                        &w,
+                        ui::MainWindow::get_quick_text,
+                        ui::MainWindow::set_quick_text,
+                    );
+                    crate::binding::empty_field(
+                        &w,
+                        ui::MainWindow::get_quick_title,
+                        ui::MainWindow::set_quick_title,
+                    );
+                    w.set_quick_kind_touched(false);
+                    // Sensitive stays on: whoever types on is still typing a secret.
+                    if text.trim().is_empty() && title.trim().is_empty() {
+                        return None;
+                    }
+                    Some(crate::controller::QuickText {
+                        text: text.to_string(),
+                        title: title.to_string(),
+                        kind: crate::binding::kind_of_index(kind),
+                    })
+                }),
+            );
+        }
         window.on_detect_kind(|text| crate::binding::detect_kind_index(text.as_str()));
         window.on_is_multi_line(|text| text.contains('\n'));
         wire!(on_add_from_clipboard, |ctl| ctl.quick_capture_main());
@@ -1572,9 +1631,12 @@ where
             // "Keep running in the tray" is off, or there is no tray icon and the Panel is down).
             let core = Rc::clone(&core);
             window.window().on_close_requested(move || {
-                let quit = core.controller.borrow().main_window_closed();
-                crate::trace!("main window close requested: quit {quit}");
-                if quit {
+                let closing = core.act(Controller::close_main);
+                crate::trace!("main window close requested: {closing:?}");
+                if closing == Closing::Stay {
+                    return CloseRequestResponse::KeepWindowShown;
+                }
+                if closing == Closing::Quit {
                     let _ = slint::quit_event_loop();
                 } else {
                     // Closing Main closes what was opened from it (O53): its own menus and
@@ -2020,6 +2082,23 @@ fn render(
         apply_look(window, screen);
     }
     window.set_hint(screen.hint.map_or(-1, |h| to_i32(h.index())));
+    // Not behind `differs`: the sentence follows the interface language.
+    let notice =
+        screen
+            .set_aside
+            .as_ref()
+            .map_or_else(slint::SharedString::new, |(folder, backup)| {
+                crate::wording::toast_text(
+                    window,
+                    &crate::toast::ToastMessage::LibrarySetAside {
+                        folder: folder.clone(),
+                        has_backup: *backup,
+                    },
+                )
+                .into()
+            });
+    window.set_set_aside_text(notice);
+    window.set_set_aside_has_backup(screen.set_aside.as_ref().is_some_and(|(_, b)| *b));
     window.set_colour_can_open(screen.colours_tab);
     if differs(&|p| p.colour_block == screen.colour_block) {
         set_colour_block(window, screen.colour_block.as_ref());

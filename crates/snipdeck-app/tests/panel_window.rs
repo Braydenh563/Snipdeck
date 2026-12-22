@@ -1360,6 +1360,97 @@ fn centre(element: &ElementHandle) -> slint::LogicalPosition {
     slint::LogicalPosition::new(at.x + size.width / 2.0, at.y + size.height / 2.0)
 }
 
+/// The element of row `n`: a card, or a group's header.
+fn row_element(r: &Rig, n: usize) -> ElementHandle {
+    let row = r.ui.get_rows().row_data(n).expect("a row");
+    let role = if row.is_header {
+        AccessibleRole::Button
+    } else {
+        AccessibleRole::ListItem
+    };
+    ElementQuery::from_root(&r.ui)
+        .match_accessible_role(role)
+        .find_all()
+        .into_iter()
+        .find(|e| {
+            e.accessible_label().is_some_and(|l| {
+                if row.is_header {
+                    e.accessible_expanded().is_some() && l.contains(row.title.as_str())
+                } else {
+                    l.starts_with(row.title.as_str())
+                }
+            })
+        })
+        .unwrap_or_else(|| panic!("no row {}", row.title))
+}
+
+/// A real drag of row `from` onto row `onto`; `down`: how far below its middle the drag ends, in
+/// parts of its height.
+fn drag_onto(r: &Rig, from: usize, onto: usize, down: f32) {
+    let to = row_element(r, onto);
+    let (start, mut end) = (centre(&row_element(r, from)), centre(&to));
+    end.y += to.size().height * down;
+    let button = slint::platform::PointerEventButton::Left;
+    let send = |e| r.window().dispatch_event(e);
+    send(slint::platform::WindowEvent::PointerMoved { position: start });
+    send(slint::platform::WindowEvent::PointerPressed {
+        position: start,
+        button,
+    });
+    for step in 1..=10_u8 {
+        let y = start.y + (end.y - start.y) * f32::from(step) / 10.0;
+        let position = slint::LogicalPosition::new(start.x, y);
+        send(slint::platform::WindowEvent::PointerMoved { position });
+        i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(30));
+    }
+    send(slint::platform::WindowEvent::PointerReleased {
+        position: end,
+        button,
+    });
+    i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(100));
+    slint::platform::update_timers_and_animations();
+}
+
+/// Blind round 7, R1: a card dragged up onto the first card of a group goes into that group, and
+/// onto the upper half of its header between the two groups; never to the end of the group above,
+/// also when that one is folded.
+#[test]
+fn a_card_dragged_up_to_a_group_never_lands_in_the_group_above() {
+    on_ui_thread(|| {
+        for folded in [false, true] {
+            // Onto (rows below "Second"'s header, part of the height), and where the card is then.
+            for (onto, down, below, depth) in [(1, -0.25, 1, 1), (1, 0.25, 2, 1), (0, -0.25, -1, 0)]
+            {
+                let r = rig();
+                r.window().set_size(slint::LogicalSize::new(320.0, 1000.0));
+                two_groups_in_window(&r);
+                if folded {
+                    r.ctl.borrow_mut().group_collapse(0, None);
+                    r.binding.redraw();
+                    slint::platform::update_timers_and_animations();
+                }
+                let find = |title: &str| {
+                    let at = row_titles(&r).iter().position(|t| t == title);
+                    at.unwrap_or_else(|| panic!("no row {title}"))
+                };
+                let second = find("Second");
+                assert_eq!(second, if folded { 1 } else { 3 });
+                let card = row_titles(&r)[second + 3].clone();
+                drag_onto(&r, second + 3, second + onto, down);
+                let at = i32::try_from(find(&card)).unwrap();
+                let header = i32::try_from(find("Second")).unwrap();
+                let row = r.ui.get_rows().row_data(find(&card)).unwrap();
+                assert_eq!(
+                    (at - header, row.depth),
+                    (below, depth),
+                    "folded {folded}, onto {onto} {down}: {:?}",
+                    row_titles(&r)
+                );
+            }
+        }
+    });
+}
+
 /// The row at a place is another card after a reorder, though the window keeps its element: a drag
 /// takes the card under the pointer, not the one that was there before.
 #[test]
@@ -1367,43 +1458,9 @@ fn a_drag_after_the_panels_rows_changed_places_moves_the_card_under_the_pointer(
     on_ui_thread(|| {
         let r = rig();
         let before = r.titles();
-        let drag = |from: usize, onto: usize| {
-            let titles = r.titles();
-            let row = |n: usize| {
-                ElementQuery::from_root(&r.ui)
-                    .match_accessible_role(AccessibleRole::ListItem)
-                    .find_all()
-                    .into_iter()
-                    .find(|e| {
-                        e.accessible_label()
-                            .is_some_and(|l| l.starts_with(titles[n].as_str()))
-                    })
-                    .unwrap_or_else(|| panic!("no row {}", titles[n]))
-            };
-            let (start, end) = (centre(&row(from)), centre(&row(onto)));
-            let button = slint::platform::PointerEventButton::Left;
-            let send = |e| r.window().dispatch_event(e);
-            send(slint::platform::WindowEvent::PointerMoved { position: start });
-            send(slint::platform::WindowEvent::PointerPressed {
-                position: start,
-                button,
-            });
-            for step in 1..=10_u8 {
-                let y = start.y + (end.y - start.y) * f32::from(step) / 10.0;
-                let position = slint::LogicalPosition::new(start.x, y);
-                send(slint::platform::WindowEvent::PointerMoved { position });
-                i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(30));
-            }
-            send(slint::platform::WindowEvent::PointerReleased {
-                position: end,
-                button,
-            });
-            i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(100));
-            slint::platform::update_timers_and_animations();
-        };
         let mut want = before;
         for (from, onto) in [(0, 1), (0, 1), (1, 2), (0, 2), (2, 0), (1, 2)] {
-            drag(from, onto);
+            drag_onto(&r, from, onto, 0.0);
             let card = want.remove(from);
             want.insert(onto, card);
             assert_eq!(r.titles(), want, "row {from} onto row {onto}");
@@ -3992,5 +4049,141 @@ fn a_one_character_cjk_search_waits_for_the_next_key_and_any_act_runs_it_first()
             "retry",
             "the held one was dropped"
         );
+    });
+}
+
+// ---- Sensitive text in the quick-add box and the lock ---------------------------------------------
+
+/// Whether an element of the window shows or reads out `text`.
+fn readable(r: &Rig, text: &str) -> bool {
+    ElementQuery::from_root(&r.ui).find_all().iter().any(|e| {
+        [
+            e.accessible_label(),
+            e.accessible_value(),
+            e.accessible_description(),
+        ]
+        .into_iter()
+        .flatten()
+        .any(|said| said.contains(text))
+    })
+}
+
+/// Opens the quick-add box, types `text` in it and sets Sensitive with the mouse.
+fn type_in_the_quick_box(r: &Rig, text: &str, sensitive: bool) {
+    r.ui.set_quick_add_request(r.ui.get_quick_add_request() + 1);
+    slint::platform::update_timers_and_animations();
+    type_text(r.window(), text);
+    if sensitive {
+        let toggle = ElementHandle::find_by_accessible_label(&r.ui, "Sensitive")
+            .find(|e| e.accessible_role() == Some(AccessibleRole::Switch))
+            .expect("the Sensitive switch");
+        click(r.window(), &toggle);
+    }
+    assert_eq!(r.ui.get_quick_text(), text);
+    assert_eq!(r.ui.get_quick_sensitive(), sensitive);
+    assert!(readable(r, text), "typed in the box");
+}
+
+#[test]
+fn a_lock_leaves_nothing_readable_of_a_sensitive_quick_box() {
+    on_ui_thread(|| {
+        let r = rig();
+        {
+            let mut ctl = r.ctl.borrow_mut();
+            ctl.set_key_provider(Box::new(
+                snipdeck_store::crypto::MemoryKeyProvider::new().expect("provider"),
+            ));
+            ctl.set_kdf_params(
+                snipdeck_store::crypto::KdfParams::insecure_for_tests(64, 1, 1).expect("params"),
+            );
+            ctl.set_master_password(support::pw("main"), support::pw("main"))
+                .expect("set");
+        }
+
+        type_in_the_quick_box(&r, "hunter2-quick", true);
+        r.ctl.borrow_mut().lock_now();
+        r.binding.redraw();
+        slint::platform::update_timers_and_animations();
+        assert!(r.ctl.borrow().library_locked());
+        assert_eq!(r.ui.get_quick_text(), "", "emptied");
+        assert!(
+            !readable(&r, "hunter2-quick"),
+            "nor in the accessibility tree"
+        );
+        assert!(
+            r.ui.get_quick_sensitive(),
+            "whoever types on is still typing a secret"
+        );
+        // The field's own Undo does not bring it back.
+        chord(r.window(), &[Key::Control], "z");
+        slint::platform::update_timers_and_animations();
+        assert_eq!(r.ui.get_quick_text(), "");
+        assert!(!readable(&r, "hunter2-quick"), "after Ctrl+Z");
+        r.ctl
+            .borrow_mut()
+            .unlock_with_password(support::pw("main"))
+            .expect("unlock");
+        let ctl = r.ctl.borrow();
+        let fields = ctl.item_editor_view().expect("the text is back").fields;
+        assert_eq!(fields.content, "hunter2-quick");
+        assert!(fields.sensitive);
+    });
+}
+
+/// Deleted before the lock: only the field's own Undo still has it.
+#[test]
+fn ctrl_z_after_a_lock_does_not_bring_back_what_was_deleted_from_the_quick_box() {
+    on_ui_thread(|| {
+        let r = rig();
+        {
+            let mut ctl = r.ctl.borrow_mut();
+            ctl.set_key_provider(Box::new(
+                snipdeck_store::crypto::MemoryKeyProvider::new().expect("provider"),
+            ));
+            ctl.set_kdf_params(
+                snipdeck_store::crypto::KdfParams::insecure_for_tests(64, 1, 1).expect("params"),
+            );
+            ctl.set_master_password(support::pw("main"), support::pw("main"))
+                .expect("set");
+        }
+
+        type_in_the_quick_box(&r, "hunter2-gone", true);
+        chord(r.window(), &[Key::Control], "a");
+        press(r.window(), &key(Key::Delete));
+        assert_eq!(r.ui.get_quick_text(), "");
+        r.ctl.borrow_mut().lock_now();
+        r.binding.redraw();
+        for _ in 0..3 {
+            i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(1));
+            slint::platform::update_timers_and_animations();
+        }
+        assert_eq!(r.ui.get_quick_text(), "", "nothing left over");
+        chord(r.window(), &[Key::Control], "z");
+        assert_eq!(r.ui.get_quick_text(), "");
+    });
+}
+
+#[test]
+fn a_lock_leaves_a_quick_box_that_is_not_sensitive_alone() {
+    on_ui_thread(|| {
+        let r = rig();
+        {
+            let mut ctl = r.ctl.borrow_mut();
+            ctl.set_key_provider(Box::new(
+                snipdeck_store::crypto::MemoryKeyProvider::new().expect("provider"),
+            ));
+            ctl.set_kdf_params(
+                snipdeck_store::crypto::KdfParams::insecure_for_tests(64, 1, 1).expect("params"),
+            );
+            ctl.set_master_password(support::pw("main"), support::pw("main"))
+                .expect("set");
+        }
+
+        type_in_the_quick_box(&r, "shopping list", false);
+        r.ctl.borrow_mut().lock_now();
+        r.binding.redraw();
+        slint::platform::update_timers_and_animations();
+        assert_eq!(r.ui.get_quick_text(), "shopping list");
+        assert!(readable(&r, "shopping list"));
     });
 }

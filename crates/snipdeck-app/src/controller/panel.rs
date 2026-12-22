@@ -321,7 +321,7 @@ where
         self.menu = PanelMenu::None;
         match entry {
             AppMenuEntry::Undo => {
-                self.undo();
+                self.undo_named();
                 Vec::new()
             }
             AppMenuEntry::Redo => {
@@ -365,7 +365,7 @@ where
             AppMenuEntry::Shortcuts => vec![Effect::ShowShortcutSheet],
             AppMenuEntry::Tips => vec![Effect::OpenHelp(HelpTopic::Tips)],
             AppMenuEntry::About => vec![Effect::OpenHelp(HelpTopic::About)],
-            AppMenuEntry::Quit => vec![Effect::Quit],
+            AppMenuEntry::Quit => self.quit(),
             AppMenuEntry::Separator | AppMenuEntry::Group(_) => Vec::new(),
         }
     }

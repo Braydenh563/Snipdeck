@@ -15,7 +15,7 @@ use crate::{
     history::{Action, Change, Record},
     host::ClipboardText,
     list_text,
-    main_window::{Key, Section, place_of, reorder, reorder_many},
+    main_window::{Key, Section, place_of, reorder},
     usecase,
 };
 
@@ -177,6 +177,9 @@ where
         self.main_fresh();
         let from = self.main.cursor();
         if self.main.selected_count() > 1 {
+            if self.main_move_item_on(from, delta) {
+                return;
+            }
             // The selection moves as one block, past the row beside its first or last row (MAIN-11).
             let moved = self.main.dragged_items(from);
             let keys = self.main.keys();
@@ -276,14 +279,25 @@ where
     pub fn main_drop_row_above(&mut self, from: usize, onto: usize) {
         self.main_fresh();
         if !self.drop_above_group(Surface::Main, from, onto) {
-            self.main_drop_row(from, onto);
+            self.main_drop(from, onto, Some(true));
         }
+    }
+
+    /// A drag of row `from` ended on the lower half of the first card of a group: it lands after that
+    /// card, whatever side it came from.
+    pub fn main_drop_row_below(&mut self, from: usize, onto: usize) {
+        self.main_drop(from, onto, Some(false));
     }
 
     /// A drag of row `from` ended on row `onto`: the item takes that row's place and a toast says
     /// which place that is. Like Alt+Up / Alt+Down, only a list in manual order can be arranged
     /// by hand; in a list that sorts itself a toast offers to switch it to manual order.
     pub fn main_drop_row(&mut self, from: usize, onto: usize) {
+        self.main_drop(from, onto, None);
+    }
+
+    /// `before`: which side of the card the pointer said, if any.
+    fn main_drop(&mut self, from: usize, onto: usize, before: Option<bool>) {
         self.main_fresh();
         // A header dragged (or an item dropped on one) is a group move or join.
         let dragged = self.main.group_at(from).map(|r| r.group.id);
@@ -306,27 +320,17 @@ where
             }
             return;
         }
-        let Some(list) = self.main.open_list().map(|l| l.id) else {
-            return;
-        };
         let keys = self.main.keys();
         let (Some(Key::Item(first)), Some(Key::Item(target))) =
             (keys.get(from).copied(), keys.get(onto).copied())
         else {
             return;
         };
-        let moved = self.main.dragged_items(from);
-        let order = self.main.manual_order(list);
-        let Some(placements) = reorder_many(&order, &moved, target) else {
+        let done = self.drop_on_card(Surface::Main, from, target, before);
+        if matches!(done, Ok(false)) {
             return;
-        };
-        let places: Vec<_> = placements
-            .into_iter()
-            .map(|(id, at)| (id, list, at))
-            .collect();
-        let done = self.move_items(&places).map(|changes| {
-            self.record_step(crate::history::Action::Reorder, changes);
-        });
+        }
+        let done = done.map(|_| ());
         self.finish(&done, None);
         if done.is_ok() {
             self.main_fresh();

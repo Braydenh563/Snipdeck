@@ -136,7 +136,10 @@ pub trait Library:
 
     /// The data keys the library was sealed under before the current one, newest first; empty
     /// while locked ([`Store::older_keys`]).
-    fn older_data_keys(&self) -> Vec<DataKey>;
+    ///
+    /// # Errors
+    /// The database could not be read.
+    fn older_data_keys(&self) -> snipdeck_store::Result<Vec<DataKey>>;
 
     /// Finishes setting up encryption with a key and record made elsewhere, and leaves the library
     /// unlocked.
@@ -174,6 +177,9 @@ pub trait Library:
 
     /// A second copy of the open key (to seal under Windows Hello); `None` while locked.
     fn duplicate_data_key(&self) -> Option<DataKey>;
+
+    /// A mark of the folder the library is in ([`Store::folder_mark`]).
+    fn folder_mark(&self, salt: &str) -> String;
 }
 
 impl Library for Store {
@@ -249,8 +255,8 @@ impl Library for Store {
         Store::remember_key(self, key, history)
     }
 
-    fn older_data_keys(&self) -> Vec<DataKey> {
-        Store::older_keys(self).unwrap_or_default()
+    fn older_data_keys(&self) -> snipdeck_store::Result<Vec<DataKey>> {
+        Store::older_keys(self)
     }
 
     fn install_key_ring(&mut self, key: DataKey, record: &KeyRecord) -> snipdeck_store::Result<()> {
@@ -279,5 +285,9 @@ impl Library for Store {
 
     fn duplicate_data_key(&self) -> Option<DataKey> {
         Store::duplicate_data_key(self)
+    }
+
+    fn folder_mark(&self, salt: &str) -> String {
+        Store::folder_mark(self, salt)
     }
 }

@@ -24,7 +24,7 @@ use snipdeck_core::{
 use snipdeck_store::crypto::{DataKey, Slot};
 use snipdeck_store::{
     Batch, BlobStore, BoardRepo, GroupEnd, GroupRepo, ItemRepo, ListRepo, TagRepo, TrashRepo,
-    TriggerRepo, name_key,
+    TriggerRepo, UnreadableWhy, name_key,
 };
 
 use crate::error::{Error, Result};
@@ -268,6 +268,8 @@ pub(crate) struct Plan {
     pub reuse_existing: bool,
     /// The sensitive items taken out of `boards` because no key opened them.
     pub left_out: Vec<SensitiveItem>,
+    /// A restore: files of items the library has whose bytes are gone or damaged, written again.
+    pub mend: Vec<PlanFormat>,
 }
 
 /// A sensitive item, known by what is readable without its key.
@@ -390,35 +392,102 @@ fn content_parts(content: &Content) -> ([u8; 32], u64) {
     }
 }
 
-/// The content hashes of every live item in `lib` that can be read, for skipping duplicates
-/// (encrypted items are left out while the library is locked).
+/// What [`existing_hashes`] found.
+#[derive(Default)]
+pub(crate) struct Hashes {
+    /// The content hash of every item that is there: `None` for an encrypted item while the
+    /// library is locked.
+    pub(crate) by_item: HashMap<ItemId, Option<[u8; 32]>>,
+    /// Plain items, not marked sensitive, whose rows are whole and a file of which is gone or
+    /// damaged, with the content the rows name: the same bytes written again mend them.
+    pub(crate) damaged: HashMap<ItemId, [u8; 32]>,
+}
+
+/// The content of every live item in `lib`, for skipping duplicates.
+///
+/// With `check_files` (a restore) every file is read: an item that is lost (damaged, or a file
+/// of it is gone, cut short or holds other bytes) is not counted as there, so a backup brings it
+/// back, and a failure that may go away by itself (no access, a failed read) is an error: taking
+/// its item for lost would leave a second copy for good. Without it (an import) a plain item's
+/// files are not looked at, and an item that cannot be read is left out.
 ///
 /// Items stored in plain text are hashed from one pass over the tables
-/// ([`ItemRepo::plain_formats`]); only encrypted items are read one by one, as they need the
-/// data key.
-pub(crate) fn existing_hashes<L: ItemRepo>(lib: &L) -> Result<HashMap<ItemId, [u8; 32]>> {
-    let mut known = HashMap::new();
+/// ([`ItemRepo::plain_formats`]), and their files are read one at a time. Encrypted items are
+/// read one by one, as they need the data key, and so is every item when a bad row stops that
+/// pass.
+pub(crate) fn existing_hashes<L: ItemRepo + BlobStore>(
+    lib: &L,
+    check_files: bool,
+) -> Result<Hashes> {
+    let whole =
+        |formats: &Formats| -> Result<bool> { Ok(!check_files || files_are_whole(lib, formats)?) };
+    let mut found = Hashes::default();
     let mut seen = HashSet::new();
-    for (id, formats) in lib.plain_formats()? {
+    let mut broken = HashMap::new();
+    let plain = match lib.plain_formats() {
+        Ok(plain) => plain,
+        Err(e) if e.of_unreadable_item() == Some(UnreadableWhy::Damaged) => Vec::new(),
+        Err(e) => return Err(e.into()),
+    };
+    for (id, formats) in plain {
         seen.insert(id);
-        known.insert(id, hash_formats(&formats));
+        if whole(&formats)? {
+            found.by_item.insert(id, Some(hash_formats(&formats)));
+        } else {
+            broken.insert(id, hash_formats(&formats));
+        }
     }
     for item in lib.all_items()? {
         if seen.contains(&item.id) {
+            if let Some(hash) = broken.get(&item.id).filter(|_| !item.sensitive) {
+                found.damaged.insert(item.id, *hash);
+            }
             continue;
         }
         match lib.formats(item.id) {
             Ok(formats) => {
-                known.insert(item.id, hash_formats(&formats));
+                if whole(&formats)? {
+                    found.by_item.insert(item.id, Some(hash_formats(&formats)));
+                } else if !item.sensitive {
+                    found.damaged.insert(item.id, hash_formats(&formats));
+                }
             }
-            // An encrypted item cannot be read while the library is locked. Skipping it only
-            // means a duplicate of it is not recognised; refusing would stop a restore of the
-            // public items into a locked library.
-            Err(snipdeck_store::Error::EncryptionLocked) => {}
+            // Locked: skipping the hash only means a duplicate of it is not recognised;
+            // refusing would stop a restore of the public items into a locked library.
+            Err(snipdeck_store::Error::EncryptionLocked) => {
+                found.by_item.insert(item.id, None);
+            }
+            Err(e) if is_lost(&e) || (!check_files && e.of_unreadable_item().is_some()) => {}
             Err(e) => return Err(e.into()),
         }
     }
-    Ok(known)
+    Ok(found)
+}
+
+/// Whether `e` says that something stored is gone or damaged for good, as against a failure
+/// that may go away by itself.
+fn is_lost(e: &snipdeck_store::Error) -> bool {
+    use snipdeck_store::Error as E;
+    matches!(e, E::NotFound { .. } | E::BlobCorrupt { .. })
+        || e.of_unreadable_item() == Some(UnreadableWhy::Damaged)
+}
+
+/// Whether every file of `formats` can be read back as it was stored.
+fn files_are_whole<L: BlobStore>(lib: &L, formats: &Formats) -> snipdeck_store::Result<bool> {
+    for format in formats {
+        let contents: Vec<&Content> = match format {
+            Format::Text(c) | Format::Html(c) | Format::Rtf(c) | Format::Png(c) => vec![c],
+            Format::Files(files) => files.iter().map(FileEntry::content).collect(),
+        };
+        for content in contents {
+            match lib.read(content) {
+                Ok(_) => {}
+                Err(e) if is_lost(&e) => return Ok(false),
+                Err(e) => return Err(e),
+            }
+        }
+    }
+    Ok(true)
 }
 
 pub(crate) fn hash_formats(formats: &Formats) -> [u8; 32] {
@@ -754,6 +823,26 @@ fn write(
         // Only a list that was there before this restore can hold a group to join.
         let reuse = have.live_lists.contains(&list.id);
         make_groups(lib, list.id, &list.groups, list.members, reuse, &archived)?;
+    }
+    mend(lib, &mut plan.mend, fetch)
+}
+
+/// Writes the bytes of `formats` into the attachment files again, for rows that name them: a
+/// file that is gone or holds something else is replaced, a whole one is left as it is.
+fn mend(
+    lib: &mut Batch<'_>,
+    formats: &mut [PlanFormat],
+    fetch: &mut dyn FnMut(&AssetRef) -> Result<Vec<u8>>,
+) -> Result<()> {
+    for format in formats {
+        match format {
+            PlanFormat::Single { source, .. } => lib.rewrite(resolve(source, fetch)?)?,
+            PlanFormat::Files(files) => {
+                for file in files {
+                    lib.rewrite(resolve(&mut file.source, fetch)?)?;
+                }
+            }
+        }
     }
     Ok(())
 }
@@ -1150,6 +1239,7 @@ mod tests {
             boards: vec![board("First", vec![list_a]), board("Second", vec![list_b])],
             reuse_existing: false,
             left_out: Vec::new(),
+            mend: Vec::new(),
         }
     }
 
@@ -1308,6 +1398,7 @@ mod tests {
             }],
             reuse_existing: false,
             left_out: Vec::new(),
+            mend: Vec::new(),
         };
         let mut fetch = |_: &AssetRef| Ok(Vec::new());
         let report = apply(&mut s, &mut plan, &mut fetch, ImportReport::default()).unwrap();
@@ -1409,11 +1500,11 @@ mod tests {
             )
             .unwrap();
         }
-        let known = existing_hashes(&s).unwrap();
+        let known = existing_hashes(&s, true).unwrap().by_item;
         for body in ["small", big.as_str()] {
             let plan = PlanItem::text("other title".to_owned(), body.to_owned(), at(1));
             assert!(
-                known.values().any(|h| *h == plan.content_hash),
+                known.values().any(|h| *h == Some(plan.content_hash)),
                 "{} bytes",
                 body.len()
             );
@@ -1423,7 +1514,22 @@ mod tests {
     /// Counts `formats` calls; forwards everything to a real store.
     struct Counting<'a>(&'a Store, std::cell::Cell<usize>);
 
+    impl BlobStore for Counting<'_> {
+        fn put(&mut self, _: Vec<u8>) -> snipdeck_store::Result<Content> {
+            unreachable!("hashing stores nothing")
+        }
+        fn read<'a>(
+            &self,
+            content: &'a Content,
+        ) -> snipdeck_store::Result<std::borrow::Cow<'a, [u8]>> {
+            self.0.read(content)
+        }
+    }
+
     impl ItemRepo for Counting<'_> {
+        fn sensitive_items(&self) -> snipdeck_store::Result<Vec<ItemId>> {
+            self.0.sensitive_items()
+        }
         fn items(&self, list: ListId) -> snipdeck_store::Result<Vec<Item>> {
             self.0.items(list)
         }
@@ -1501,12 +1607,12 @@ mod tests {
             .unwrap();
         }
         let counting = Counting(&s, std::cell::Cell::new(0));
-        let known = existing_hashes(&counting).unwrap();
+        let known = existing_hashes(&counting, true).unwrap().by_item;
         assert_eq!(counting.1.get(), 0);
         assert_eq!(known.len(), bodies.len());
         for body in &bodies {
             let plan = PlanItem::text("x".to_owned(), body.clone(), at(1));
-            assert!(known.values().any(|h| *h == plan.content_hash));
+            assert!(known.values().any(|h| *h == Some(plan.content_hash)));
         }
     }
 }

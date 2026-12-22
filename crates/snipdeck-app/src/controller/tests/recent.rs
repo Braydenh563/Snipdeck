@@ -268,6 +268,7 @@ fn using_an_entry_pastes_it_into_the_target_and_shift_only_copies() {
 fn a_recent_use_closes_the_panel_like_an_item_use_and_a_gone_entry_does_not() {
     let mut w = recent_world_at_outlook();
     w.ctl.update_settings(|s| s.panel_hide_after_use = true);
+    super::tray::with_tray(&mut w);
     w.ctl.set_on_top(false);
     w.ctl.on_hotkey(HotkeyAction::TogglePanel);
     w.ctl.on_hotkey(HotkeyAction::TogglePanel);
@@ -353,6 +354,59 @@ fn the_main_window_lists_the_entries_and_counts_them() {
         .map(|t| t.label.as_str())
         .collect();
     assert_eq!(targets, ["Replies", "Links"]);
+}
+
+#[test]
+fn ctrl_z_after_a_delete_in_recent_takes_back_no_older_change() {
+    use crate::main_window::Section;
+    let pinned = |w: &World| w.ctl.store().item(w.ids[0]).expect("item").pinned;
+    let toast = |w: &World| w.ctl.toast.as_ref().expect("toast").toast.message.clone();
+    let mut w = recent_world();
+    w.ctl.on_clipboard_change(&copied("alpha one"));
+    w.ctl.on_clipboard_change(&copied("beta two"));
+    w.ctl.pin(&[w.ids[0]]);
+    w.ctl.main_open(Section::Recent);
+    let id = w.ctl.recent_entries()[0].id;
+    w.ctl.recent_delete(id);
+    for _ in 0..2 {
+        w.ctl.main_undo_key();
+        assert!(pinned(&w), "nothing older is undone, however often");
+        assert_eq!(toast(&w), ToastMessage::RecentDeleteKept);
+    }
+    // Recent is not open in the Panel, and the Undo button names what it takes back.
+    w.ctl.panel_undo_key();
+    assert!(!pinned(&w));
+
+    // The same in the Panel, for "Clear".
+    let mut w = recent_world();
+    w.ctl.on_clipboard_change(&copied("alpha one"));
+    w.ctl.pin(&[w.ids[0]]);
+    w.ctl.set_recent_open(true);
+    w.ctl.recent_clear();
+    w.ctl.panel_undo_key();
+    assert!(pinned(&w));
+    w.ctl.undo_named();
+    assert!(!pinned(&w));
+}
+
+#[test]
+fn ctrl_z_in_recent_still_takes_back_a_step_made_after_the_delete() {
+    let pinned = |w: &World| w.ctl.store().item(w.ids[0]).expect("item").pinned;
+    let mut w = recent_world();
+    w.ctl.on_clipboard_change(&copied("alpha one"));
+    w.ctl.on_clipboard_change(&copied("beta two"));
+    w.ctl.main_open(crate::main_window::Section::Recent);
+    let ids: Vec<i64> = w.ctl.recent_entries().iter().map(|e| e.id).collect();
+    w.ctl.recent_delete(ids[0]);
+    w.ctl.pin(&[w.ids[0]]);
+    w.ctl.main_undo_key();
+    assert!(!pinned(&w), "the pin is the last thing done");
+    // So is a redo after another delete.
+    w.ctl.recent_delete(ids[1]);
+    w.ctl.redo();
+    assert!(pinned(&w));
+    w.ctl.main_undo_key();
+    assert!(!pinned(&w), "the redo is the last thing done");
 }
 
 #[test]

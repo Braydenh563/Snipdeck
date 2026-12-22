@@ -271,6 +271,9 @@ the right of the sidebar header (or `Ctrl+B`) folds the sidebar to a narrow rail
   - **Ungroup or delete.** **Ungroup** dissolves the group and keeps its items. **Delete group** (or `Delete`
     on the header) moves the group and its items to the Trash, and `Ctrl+Z` brings them all back in one step. It
     deletes at once, with an Undo button in the toast, and does not ask first.
+  - **Drag onto a group.** Drop a card, or several marked ones, on the lower half of a header to put them first in that
+    group, or on the upper half to put them above the group. On the first card of a group, the upper half puts them
+    before it and the lower half after it, in the group both times. A line shows where they land.
   - **Move to another list.** **Move group to list…** in the header's menu takes the header and all its items.
   - **Other sorts.** Under any sort except Manual the headers stay and the items sort inside each group.
   - **Groups inside groups (Main window).** Select rows that are all in one group and press `Ctrl+G` to make a
@@ -349,6 +352,8 @@ Deleting an item, list or board moves it to the **Trash**. A message with an **U
 things are removed from the Trash after 30 days, and **Empty Trash** removes them at once. A board comes back
 like anything else.
 
+- **A list deleted without its items.** **Undo** brings its groups back. Restoring the list from the Trash later brings
+  its items back without the groups.
 - **Restoring an item from a deleted board or list** brings that board or list back too, and the message names it.
   **Undo** puts everything back into the Trash.
 - **Delete for good on a board or list** removes it with every list and item inside it, and the confirmation says how
@@ -454,12 +459,12 @@ Open Settings from the Panel menu or the Main window. Changes apply at once and 
 - **Opening the Panel.** **Tray icon click opens** the Panel or the Main window. **Panel opens** where you left it,
   at the mouse or at the text cursor. **After a paste or copy** hides the Panel or keeps it open.
   **Hide the Panel when I click away** hides an unpinned Panel when you switch to another app (on by
-  default). **Show the Panel in the taskbar and Alt+Tab** gives the Panel a taskbar button and an Alt+Tab entry
+  default). The Panel stays, also after a paste, when it is the last window and nothing in the tray could bring it back. **Show the Panel in the taskbar and Alt+Tab** gives the Panel a taskbar button and an Alt+Tab entry
   while it is on screen (off by default); a paste from a Panel reached with Alt+Tab still goes to the app you
   were in before. **Keep Panel visible during screenshots** leaves it on screen for Take screenshot.
   **Picker position** is the side of your text cursor the Picker opens on. **Start with Windows** starts Snipdeck
   hidden in the tray when you sign in, and **When Windows starts** can open the Panel as well. **Keep running in
-  the tray when the window closes** is on by default. Turn it off and closing the Panel or the Main window quits
+  the tray when the window closes** is on by default. Turn it off and closing the last of the Panel and the Main window quits
   Snipdeck.
 - **Docking** is also in Opening the Panel. **Dock to** puts the Panel at the Left edge, Right edge, Top edge or
   Bottom edge of the monitor it is on, or leaves it Floating. The edge the taskbar is on is never used. You can
@@ -553,8 +558,8 @@ shows how strong it looks.
   Picker's preview only says it is hidden. Editing works while unlocked.
 - **Unlock when needed.** With a password set, the library starts locked, but Snipdeck does not ask at
   start-up. It asks the first time you need a sensitive item. Other items always work.
-- **Lock after 15 minutes.** After 15 minutes without use the library locks again. An open sensitive item
-  closes without saving, and a message says so.
+- **Lock after 15 minutes.** After 15 minutes without use the library locks again. What you were
+  typing in a sensitive item goes off the screen and comes back when you unlock, as long as Snipdeck stays open.
 - **While locked,** Snipdeck will not export or restore, because it needs the key to your sensitive items. It
   asks you to unlock first. Backups are still made: the sensitive items go in encrypted, as they are stored.
 - **Backups and the password.** A backup made before you set, changed or removed the password still restores
@@ -826,7 +831,7 @@ selected. Files on a network share are saved only through a mapped drive letter;
 
 A copy started with `--data-dir` on another library leaves these entries and **Start with Windows** as they are. Both
 are shared by every copy and always open your usual library; that copy changes them only when you switch one in its
-own Settings.
+own Settings, and its switches show only what was set there.
 
 ## Command line
 
@@ -891,8 +896,9 @@ This needs the tray icon's window, so it applies while Snipdeck is running with 
 - **Windows 10 is untested**, and on Windows 11 only parts were run: paste into other programs, hotkeys, the tray, IME
   input, DPI scaling, high contrast and Windows Hello may behave differently on your PC. Report what you see.
 - **Not code-signed.** SmartScreen asks you to confirm Setup (More info, then Run anyway).
-- **Locking the PC drops an unsaved Sensitive draft.** Win+L and sleep close a Sensitive editor without keeping
-  any plain text anywhere.
+- **An unsaved Sensitive draft lasts only while Snipdeck is open.** Any lock (also Win+L and sleep) takes what you
+  were typing off the screen, and it comes back when you unlock. It is never written to disk. Quit asks first while
+  such a text waits or is open unsaved; when Windows shuts down, it is lost.
 - **No recovery without your key.** If Windows loses the key for your Sensitive items, or you forget the master
   password, they cannot be read. Titles, tags and search text are not encrypted.
 - **Files added in an editor and then abandoned** use disk space until the next restart.

@@ -219,6 +219,7 @@ fn start() -> (MainWindow, Log) {
     ));
     hook!(on_sort_chosen, |i, reversed| format!("sort:{i}:{reversed}"));
     hook!(on_undo_requested, || "undo".to_string());
+    hook!(on_undo_named_requested, || "undo-named".to_string());
     hook!(on_help_requested, |page| format!("help:{page:?}"));
     hook!(on_panel_requested, || "panel".to_string());
     hook!(on_list_edit_requested, |i| format!("list-edit:{i}"));
@@ -239,6 +240,9 @@ fn start() -> (MainWindow, Log) {
     ));
     hook!(on_row_dropped_above, |from, onto| format!(
         "row-dropped-above:{from}:{onto}"
+    ));
+    hook!(on_row_dropped_below, |from, onto| format!(
+        "row-dropped-below:{from}:{onto}"
     ));
     hook!(on_row_dropped_on_list, |row, list| format!(
         "row-on-list:{row}:{list}"
@@ -2649,6 +2653,15 @@ ui_tests! {
         take(&log);
         chord(ui.window(), &[Key::Control], "z");
         assert_eq!(take(&log), Vec::<String>::new(), "the field undoes its own typing");
+    }
+
+    fn the_undo_button_asks_for_the_step_it_names() {
+        let (ui, log) = start();
+        ui.set_can_undo(true);
+        settle();
+        take(&log);
+        find(&ui, "Undo", AccessibleRole::Button).invoke_accessible_default_action();
+        assert_eq!(take(&log), ["undo-named"], "not what Ctrl+Z asks for");
     }
 
     fn the_board_button_names_the_board_and_asks_for_the_menu() {

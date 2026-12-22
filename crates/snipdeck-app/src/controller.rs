@@ -52,9 +52,10 @@ pub use archive_ctl::{ArchiveEnd, Begun, spawn as spawn_archive};
 pub use colour_ctl::{ColourView, SaveList, SaveTarget};
 pub use colour_main::{ColourBlock, colour_formats};
 pub use create_ctl::DropRun;
+pub use editor_ctl::{QuickTake, QuickText};
 pub use history_ctl::HistoryView;
 pub use library::Library;
-pub use lock_ctl::{LeftOut, LeftOutWhy, MasterProblem, MasterState};
+pub use lock_ctl::{LeftOut, LeftOutWhy, MasterProblem, MasterState, QuitQuestion};
 pub use main_ctl::boards::{BoardRow, ListContents};
 pub use main_ctl::detail::ViewerView;
 pub use main_ctl::list_manager::ListRow;
@@ -68,9 +69,9 @@ pub use settings_ctl::{ImportKind, ImportPreview, ImportProblem, ImportSource};
 pub use symbol_ctl::{IconExport, IconSave, SaveOutcome, SymbolChoice, SymbolMenuEntry};
 pub use trigger_ctl::{HintOutcome, SkipReason, TypedOutcome};
 pub use views::{
-    CalendarView, ChooseEntry, ChooseLabel, ChooseMenu, Effect, FillSubmission, FillView, OwnFocus,
-    PaletteSwatchView, PickerDetail, PickerView, SettingsAction, SideView, StackView, ToastPhase,
-    ToastView, UseResult, View,
+    CalendarView, ChooseEntry, ChooseLabel, ChooseMenu, Closing, Effect, FillSubmission, FillView,
+    OwnFocus, PaletteSwatchView, PickerDetail, PickerView, SettingsAction, SideView, StackView,
+    ToastPhase, ToastView, UseResult, View,
 };
 
 /// The board and list the Panel opens on: the list saved in the settings (`saved`, an id text)
@@ -291,6 +292,8 @@ pub struct Controller<S, C: Clipboard, K, T> {
     settings: Settings,
     /// The section and the settings a Reset replaced, for the toast's Undo (audit 4 M7).
     settings_reset_undo: Option<(i32, Settings)>,
+    /// The start-up entry's writes (see [`StartUpWrite`](settings_ctl::StartUpWrite)).
+    pub(crate) start_up: settings_ctl::StartUpWrite,
     /// The marks and the place in the walk a Clear dropped, for the toast's Undo (audit 5 M11).
     stack_undo: Option<(Vec<ItemId>, usize)>,
     /// The recently used colours a Clear dropped, for the toast's Undo (owner playtest 2026-12-20, #17).
@@ -516,6 +519,10 @@ pub struct Controller<S, C: Clipboard, K, T> {
     backup_copy_to: Option<std::path::PathBuf>,
     /// Switches the clipboard listener of the Recent inbox (see `recent_ctl.rs`).
     recent_gate: Option<snipdeck_platform::clipboard_watch::WatchGate>,
+    /// Whether the Main window is on screen, asked of the window itself.
+    main_up: Option<Box<dyn Fn() -> bool>>,
+    /// Something was deleted in Recent after the latest step of the history.
+    recent_deleted: bool,
     /// The typed-trigger service (keyboard hook), once the host hands it over.
     typing: Option<Box<dyn crate::host::TypingControl>>,
     /// The trigger list last sent to the typing service, so an unchanged list is not sent again.
@@ -691,6 +698,7 @@ where
             index_cache,
             settings,
             settings_reset_undo: None,
+            start_up: settings_ctl::StartUpWrite::default(),
             stack_undo: None,
             colour_recents_undo: None,
             visible: true,
@@ -797,6 +805,8 @@ where
             archive: archive_ctl::ArchiveState::default(),
             backup_copy_to: None,
             recent_gate: None,
+            main_up: None,
+            recent_deleted: false,
             typing: None,
             typing_sent: Vec::new(),
             typing_suggest: false,
@@ -1462,17 +1472,67 @@ where
         });
     }
 
-    /// The close button or Esc on an empty search. With `close_to_tray` on and a tray icon to
-    /// get it back from, the Panel hides; otherwise closing it quits the app.
+    /// How the controller sees whether the Main window is on screen.
+    pub fn set_main_up(&mut self, main_up: impl Fn() -> bool + 'static) {
+        self.main_up = Some(Box::new(main_up));
+    }
+
+    fn main_is_up(&self) -> bool {
+        self.main_up.as_ref().is_some_and(|up| up())
+    }
+
+    /// Whether Snipdeck goes on in the tray with no window open.
+    const fn tray_keeps(&self) -> bool {
+        self.settings.close_to_tray && self.session.tray_available
+    }
+
+    /// Whether the Panel may hide without the user putting it away (a click elsewhere, a paste).
+    /// Not when closing it would end the app: Snipdeck would run on with no window. An open editor
+    /// does not count, because it can close while the Panel is hidden.
+    pub(super) fn may_hide_by_itself(&self) -> bool {
+        self.tray_keeps() || self.main_is_up()
+    }
+
+    /// What closing the Panel or the Main window does, the same rule for both. `other_up`: the
+    /// other of the two is on screen. It only hides when "Keep running in the tray" is on and
+    /// there is an icon to get it back from, or when the other window goes on. Otherwise it ends
+    /// the app, but never over an open editor: that comes to the front instead.
+    fn closing(&mut self, other_up: bool) -> Closing {
+        if other_up || self.tray_keeps() {
+            Closing::Hide
+        } else if self.raise_item_editor() || self.raise_main_editor() {
+            Closing::Stay
+        } else {
+            Closing::Quit
+        }
+    }
+
+    /// The Main window's close button. A window that hides keeps the Panel as it is.
+    pub fn close_main(&mut self) -> Closing {
+        let closing = self.closing(self.visible);
+        if closing == Closing::Quit {
+            let effects = self.quit();
+            if effects != [Effect::Quit] {
+                self.pending.extend(effects);
+                return Closing::Stay;
+            }
+        }
+        closing
+    }
+
+    /// The close button or Esc on an empty search (see `closing`).
     pub fn close(&mut self) -> Vec<Effect> {
         if self.dock_live() {
             // A docked Panel that tucks is never in the way: closing it tucks it.
             return self.dock_tuck();
         }
-        if self.settings.close_to_tray && self.session.tray_available {
-            self.hide_with_hint()
-        } else {
-            vec![Effect::Quit]
+        let main_up = self.main_is_up();
+        match self.closing(main_up) {
+            // The hint is about the tray, so it is not for a Panel that Main brings back.
+            Closing::Hide if main_up => self.hide(),
+            Closing::Hide => self.hide_with_hint(),
+            Closing::Stay => Vec::new(),
+            Closing::Quit => self.quit(),
         }
     }
 
@@ -1517,7 +1577,7 @@ where
                 Vec::new()
             }
             TrayEvent::TakeScreenshot => self.take_screenshot(),
-            TrayEvent::Quit => vec![Effect::Quit],
+            TrayEvent::Quit => self.quit(),
             // Flushed by the host on the tray thread before an event could reach here
             // (`session_end`); the controller has nothing to add.
             TrayEvent::SessionEnding => Vec::new(),
@@ -1601,6 +1661,7 @@ where
             // A docked Panel tucks instead: its tab is how it comes back.
             && !self.dock_active()
             && self.settings.panel_hide_on_blur
+            && self.may_hide_by_itself()
             // The snipping overlay takes the foreground itself; a Panel kept on screen for it stays.
             && !self.screen_clip.waiting()
             // The Picker and the fill form take the foreground themselves.

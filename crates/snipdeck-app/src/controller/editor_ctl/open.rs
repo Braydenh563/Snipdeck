@@ -453,6 +453,7 @@ where
             keep_draft: false,
             draft_failed_told: false,
             live_sensitive: false,
+            unreadable: None,
             latest: None,
         };
         slot.baseline = slot.draft_of(&fields);
@@ -555,6 +556,7 @@ where
             keep_draft: false,
             draft_failed_told: false,
             live_sensitive: false,
+            unreadable: None,
             latest: None,
         };
         if !item.sensitive {
@@ -620,10 +622,11 @@ where
             return;
         };
         // The half-typed new item first; once that one is saved or discarded, the one kept beside it.
-        if slot.is_new()
-            && let Some(key) = DraftKey::new_items().find(|key| self.has_draft(*key))
-        {
-            slot.new_key = key;
+        if slot.is_new() {
+            match DraftKey::new_items().find(|key| self.has_draft(*key)) {
+                Some(key) => slot.new_key = key,
+                None => self.take_new_key(slot),
+            }
         }
         let key = slot.draft_key();
         let Some(draft) = drafts.load(key) else {
@@ -707,9 +710,11 @@ where
         }
     }
 
-    /// Gives a new item's editor a draft of its own, beside those that are there.
+    /// Gives a new item's editor a draft of its own, beside those that are there (also one that
+    /// cannot be read).
     pub(super) fn take_new_key(&self, slot: &mut ItemEditorSlot) {
-        match DraftKey::new_items().find(|key| !self.has_draft(*key)) {
+        let drafts = self.editor_env.drafts.as_ref();
+        match DraftKey::new_items().find(|key| drafts.is_none_or(|d| d.is_free(*key))) {
             Some(key) => slot.new_key = key,
             None => slot.no_draft = true,
         }

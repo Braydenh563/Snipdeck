@@ -395,6 +395,13 @@ impl Batch<'_> {
     pub fn put_sensitive(&mut self, bytes: Vec<u8>) -> Result<Content> {
         self.guard.blobs.put_transient(bytes)
     }
+
+    /// Writes `bytes` under their own hash again, for rows that already name them: a file that
+    /// is gone, cut short or holds other bytes is replaced (never written into), and a whole one
+    /// is left as it is.
+    pub fn rewrite(&mut self, bytes: Vec<u8>) -> Result<()> {
+        self.guard.blobs.store(bytes).map(|_| ())
+    }
 }
 
 impl Store {
@@ -469,6 +476,10 @@ macro_rules! repo_impls {
 
             fn all_items(&self) -> Result<Vec<Item>> {
                 items::all_items(self.reader().conn)
+            }
+
+            fn sensitive_items(&self) -> Result<Vec<ItemId>> {
+                items::sensitive_items(self.reader().conn)
             }
 
             fn plain_formats(&self) -> Result<Vec<(ItemId, Formats)>> {

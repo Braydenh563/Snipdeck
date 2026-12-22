@@ -294,6 +294,7 @@ fn undoing_a_list_delete_that_moved_its_items_brings_the_group_back() {
 
 const MARKER: &str = "PLAINTEXT-MARKER-73";
 const PASSWORD: &str = "seven grey boats at noon";
+const NEXT: &str = "eight green kites at dawn";
 
 pub(super) fn with_keys(mut w: World) -> World {
     w.ctl.set_key_provider(Box::new(
@@ -391,6 +392,65 @@ fn undo_passes_the_steps_of_a_now_sensitive_item_and_says_why() {
     assert_eq!(message(&w), ToastMessage::UndoStopped);
     w.ctl.undo();
     assert_eq!(text_of(&w, other), "second", "the older step is reached");
+}
+
+#[test]
+fn undo_does_not_offer_an_edit_of_a_sensitive_item() {
+    let mut w = with_keys(world());
+    let (id, other) = (w.ids[0], w.ids[1]);
+    w.ctl.toggle_item_sensitive(id);
+    w.ctl.clear_history();
+    edit_text(&mut w, id, "one new");
+    assert_eq!(w.ctl.history_view().undo, None, "nothing it could undo");
+    w.ctl.undo_named();
+    assert!(w.ctl.history.peek_undo(None).is_some(), "no row, no use");
+
+    // With an older step the button names that one, and takes back just that.
+    w.ctl.clear_history();
+    w.ctl.pin(&[other]);
+    let pin = w.ctl.history_view().undo;
+    assert!(pin.is_some() && pin != Some(crate::history::Action::Edit));
+    edit_text(&mut w, id, "one newer");
+    assert_eq!(w.ctl.history_view().undo, pin);
+    w.ctl.undo_named();
+    assert!(!w.ctl.store.item(other).expect("item").pinned);
+    assert_eq!(text_of(&w, id), "one newer");
+}
+
+#[test]
+fn ctrl_z_after_an_edit_of_a_sensitive_item_does_not_take_back_an_older_step() {
+    let mut w = with_keys(world());
+    let (id, other) = (w.ids[0], w.ids[1]);
+    w.ctl.pin(&[other]);
+    w.ctl.toggle_item_sensitive(id);
+    edit_text(&mut w, id, "one new");
+    w.ctl.undo();
+    assert_eq!(message(&w), ToastMessage::UndoStopped);
+    assert!(w.ctl.store.item(other).expect("item").pinned);
+}
+
+#[test]
+fn undo_offers_what_is_left_of_a_step_that_also_changed_the_sensitive_item() {
+    let mut w = with_keys(world());
+    let (a, b) = (w.ids[0], w.ids[1]);
+    w.ctl.toggle_item_sensitive(a);
+    w.ctl.clear_history();
+    w.ctl.pin(&[a]);
+    edit_text(&mut w, a, "one new");
+    assert_eq!(
+        w.ctl.history_view().undo,
+        None,
+        "the pin was of that item only"
+    );
+    w.ctl.clear_history();
+    w.ctl.pin(&[a]);
+    w.ctl.pin(&[a, b]);
+    let offered = w.ctl.history_view().undo;
+    edit_text(&mut w, a, "one newer");
+    assert_eq!(w.ctl.history_view().undo, offered);
+    let before = w.ctl.store.item(b).expect("item").pinned;
+    w.ctl.undo_named();
+    assert_ne!(w.ctl.store.item(b).expect("item").pinned, before);
 }
 
 #[test]
@@ -497,6 +557,33 @@ fn what_was_typed_outlives_the_item_deleted_while_locked() {
     w.ctl.item_editor_save(&input);
     assert!(w.ctl.item_editor_view().is_none(), "saved as a new item");
     assert!(stored(&w, id), "the deleted one is still in the Trash");
+}
+
+#[test]
+fn a_lost_text_does_not_hide_the_password_change_or_an_older_editor() {
+    let mut w = typing_a_secret("first secret");
+    w.ctl.lock_now();
+    w.ctl.open_new_item(Origin::Main);
+    unlock(&mut w);
+    let mut input = w.ctl.item_editor_view().expect("editor").fields;
+    input.sensitive = true;
+    input.content = "second secret".to_owned();
+    w.ctl.item_editor_autosave(&input);
+    w.ctl.lock_now();
+    let top = w.ctl.parked_sensitive.last_mut().expect("the second one");
+    top.spoil();
+    let job = w
+        .ctl
+        .begin_change_master_password(PASSWORD, NEXT, NEXT)
+        .expect("checked");
+    assert_eq!(w.ctl.finish_master(job.run()), Ok(()));
+    assert_eq!(
+        message(&w),
+        ToastMessage::TypedTextLost {
+            done: Some(Box::new(ToastMessage::MasterPasswordChanged))
+        }
+    );
+    assert_eq!(editor_text(&w).as_deref(), Some("first secret"));
 }
 
 // ---- Row 16: Save after an Undo behind the open editor -------------------------------------------
@@ -836,6 +923,50 @@ fn undo_after_a_sensitive_edit_dropped_the_groups_move_passes_the_drag_before_it
     assert_groups_whole(&w, list);
 }
 
+/// Three's pin is changed, Greeting is dragged to the top, the sensitive Five into the group of Two
+/// and Three, and then Five is edited. That edit takes the drag of Five out of the history, and
+/// with it the older drag of Greeting, which moved rows of the same list.
+#[test]
+fn the_undo_button_undoes_the_step_it_names_and_no_other() {
+    let mut w = with_keys(world());
+    let list = w.ctl.store.item(w.ids[0]).expect("item").list_id;
+    let five = add(&mut w.ctl.store, list, ItemKind::Text, "Five", "fifth");
+    use_paste::make_sensitive(&mut w, five);
+    w.ctl.library_changed();
+    w.ctl.main_open(Section::List(list));
+    w.ctl.main_select(1, SelectMode::Replace);
+    w.ctl.main_select(2, SelectMode::Toggle);
+    w.ctl.main_group_marked(1);
+    w.ctl.main_group_rename_ended();
+    // Rows: One [Group] Two Three Greeting Five.
+    let three = w.ids[2];
+    let pinned = |w: &World| w.ctl.store.item(three).expect("Three").pinned;
+    let before = pinned(&w);
+    w.ctl.main_select(3, SelectMode::Replace);
+    w.ctl.main_action(crate::controller::MainAction::Pin, 3);
+    assert_ne!(pinned(&w), before, "the setup");
+    w.ctl.main_clear_selection();
+    w.ctl.main_drop_row(4, 0);
+    // Rows: Greeting One [Group] Two Three Five.
+    w.ctl.main_drop_row(5, 4);
+    let order = titles(&w, list);
+    let group = w.ctl.store.groups_of(list).expect("groups");
+    assert!(group[0].run.contains(&five), "the setup: {order:?}");
+    assert_eq!(order[0], "Greeting", "the setup");
+    edit_text(&mut w, five, "another secret");
+
+    let offered = w.ctl.history_view().undo;
+    assert_eq!(offered, Some(Action::Pin));
+    w.ctl.undo_named();
+    assert_eq!(pinned(&w), before, "the step the button named");
+    assert_eq!(titles(&w, list), order, "and no other");
+    let said = message(&w);
+    assert!(
+        matches!(said, ToastMessage::Undone { action } if Some(action) == offered),
+        "{said:?}"
+    );
+}
+
 /// The step that moved Two and Five to another list went with Five. The older drag of Two would
 /// take it back out of that list while its toast speaks of a move within the first one.
 #[test]
@@ -1013,4 +1144,28 @@ fn undo_of_delete_list_keeping_its_items_brings_its_groups_back() {
             assert!(w.ctl.store.list(list).is_err(), "deleted again");
         }
     }
+}
+
+/// The drag that is kept seats Two after One, and the lost one had moved One.
+#[test]
+fn a_drag_beside_a_card_that_a_lost_drag_moved_is_lost_too() {
+    let mut w = world();
+    let list = w.ctl.store.item(w.ids[0]).expect("item").list_id;
+    let five = add(&mut w.ctl.store, list, ItemKind::Text, "Five", "fifth");
+    w.ctl.library_changed();
+    w.ctl.main_open(Section::List(list)); // One Two Three Greeting Five
+    w.ctl.main_drop_row(1, 0); // Two One Three Greeting Five
+    w.ctl.main_select(1, SelectMode::Replace);
+    w.ctl.main_select(4, SelectMode::Toggle);
+    w.ctl.main_drop_row(1, 2); // One and Five after Three
+    let moved = ["Two", "Three", "One", "Greeting"];
+    delete(&mut w, &[five]);
+    w.ctl.purge_entries(&[Trashable::Item(five)]);
+    assert_eq!(titles(&w, list), moved);
+    w.ctl.undo();
+    assert_eq!(
+        titles(&w, list),
+        moved,
+        "Two never stood after One down here"
+    );
 }

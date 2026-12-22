@@ -353,29 +353,6 @@ pub enum Change {
         /// Where redo puts it.
         to: Placement<ItemId>,
     },
-    /// An item joined a group at its top (dragged onto the header). Undoing it is
-    /// [`Change::Leave`].
-    Join {
-        /// The item.
-        item: ItemId,
-        /// The group it joined.
-        group: GroupId,
-        /// Where it was before.
-        from: Seat,
-        /// The group it was in before, if any: Undo restores exactly this membership.
-        from_group: Option<Membership>,
-    },
-    /// The inverse of [`Change::Join`]: the item goes back to where it was.
-    Leave {
-        /// The item.
-        item: ItemId,
-        /// The group it leaves.
-        group: GroupId,
-        /// Where it goes back to.
-        from: Seat,
-        /// The group it goes back into, if any (`None`: it ends up in no group).
-        from_group: Option<Membership>,
-    },
     /// An item's group is set to exactly this one (`None`: no group), wherever it sits. Recorded
     /// before moves that would otherwise re-derive the membership from the row above; it
     /// is its own inverse, because the state it restores is the state that preceded the step.
@@ -462,8 +439,6 @@ impl Change {
                 | Self::Ungroup { .. }
                 | Self::Reparent { .. }
                 | Self::MoveRun { .. }
-                | Self::Join { .. }
-                | Self::Leave { .. }
                 | Self::Regroup { .. }
         )
     }
@@ -526,28 +501,6 @@ impl Change {
                 list: *list,
                 from: *to,
                 to: *from,
-            },
-            Self::Join {
-                item,
-                group,
-                from,
-                from_group,
-            } => Self::Leave {
-                item: *item,
-                group: *group,
-                from: *from,
-                from_group: from_group.clone(),
-            },
-            Self::Leave {
-                item,
-                group,
-                from,
-                from_group,
-            } => Self::Join {
-                item: *item,
-                group: *group,
-                from: *from,
-                from_group: from_group.clone(),
             },
             Self::Regroup { item, group } => Self::Regroup {
                 item: *item,
@@ -657,10 +610,6 @@ impl Change {
                 after(out, &from.1);
                 after(out, &to.1);
             }
-            Self::Join { item, from, .. } | Self::Leave { item, from, .. } => {
-                out.items.push(*item);
-                out.stored.push(Trashable::List(from.list));
-            }
             Self::Regroup { item, .. } | Self::Barrier(item) => out.items.push(*item),
             Self::Rename { .. }
             | Self::DropTag { .. }
@@ -769,6 +718,43 @@ impl Step {
             .sum()
     }
 
+    /// Forgets what this step does to the items of `barrier`; `false` when nothing usable is left.
+    fn outlives(&mut self, barrier: &Self) -> bool {
+        let named = barrier.items();
+        if !self.leave_tags_of(&named) {
+            return false;
+        }
+        if !self.overlaps(barrier) {
+            return true;
+        }
+        self.forget_gone(&mut |t| matches!(t, Trashable::Item(id) if named.contains(&id)))
+            && !self.overlaps(barrier)
+    }
+
+    /// This step with only what tells which other steps it belongs with: its edits hold no text.
+    fn without_texts(&self) -> Self {
+        let bare = |snap: &Snap| {
+            Box::new(Snap {
+                item: snap.item.clone(),
+                text: None,
+                formats: None,
+                blobs: Vec::new(),
+                trigger: None,
+            })
+        };
+        let changes = self.changes.iter().map(|change| match change {
+            Change::Update { before, after } => Change::Update {
+                before: bare(before),
+                after: bare(after),
+            },
+            change => change.clone(),
+        });
+        Self {
+            changes: changes.collect(),
+            ..*self
+        }
+    }
+
     /// An edit that cannot be taken back (see [`Change::Barrier`]).
     #[must_use]
     pub fn is_barrier(&self) -> bool {
@@ -873,7 +859,23 @@ impl Step {
             Change::Place { from, to, .. } => from.group.is_some() || to.group.is_some(),
             change => change.places(),
         });
-        self.shares_rows(other, redo) || (groups && self.shares_lists(other, redo))
+        self.shares_rows(other, redo)
+            || self.beside(other)
+            || other.beside(self)
+            || (groups && self.shares_lists(other, redo))
+    }
+
+    /// Whether this step puts a row next to one that `other` moves: a seat is found again by its
+    /// neighbours.
+    fn beside(&self, other: &Self) -> bool {
+        let moved = other.names().all_items();
+        self.changes.iter().any(|change| match change {
+            Change::Place { from, to, .. } => [from.prev, from.next, to.prev, to.next]
+                .iter()
+                .flatten()
+                .any(|id| moved.contains(id)),
+            _ => false,
+        })
     }
 
     fn shares_lists(&self, other: &Self, redo: bool) -> bool {
@@ -899,7 +901,7 @@ impl Step {
             other
                 .changes
                 .iter()
-                .any(|c| matches!(c, Change::Place { from, .. } | Change::Join { from, .. } if from.list == list))
+                .any(|c| matches!(c, Change::Place { from, .. } if from.list == list))
         });
         // Undo of an older step makes an ungrouped group again, with its rows alone in it, when
         // they belonged to it or to a pruned group nested in it. A Redo makes no group that stays.
@@ -937,6 +939,23 @@ impl Step {
         !self.changes.is_empty() && !self.needs().into_iter().any(gone)
     }
 
+    /// Takes `items` out of what the step did to tags. `false` when that leaves nothing of it: a
+    /// deleted tag comes back for the other items, a link of only these does not.
+    fn leave_tags_of(&mut self, items: &[ItemId]) -> bool {
+        self.changes.retain_mut(|change| match change {
+            Change::DropTag { items: on, .. } | Change::MakeTag { items: on, .. } => {
+                on.retain(|i| !items.contains(i));
+                true
+            }
+            Change::LinkTag { items: on, .. } | Change::UnlinkTag { items: on, .. } => {
+                on.retain(|i| !items.contains(i));
+                !on.is_empty()
+            }
+            _ => true,
+        });
+        !self.changes.is_empty()
+    }
+
     /// Whether undoing this step can make the ungrouped group `id` again. It must be in the
     /// membership chain an item ends up with (the first recorded for it, as Undo runs backwards),
     /// either innermost or above a group that was already gone: one in `children` was still
@@ -947,9 +966,6 @@ impl Step {
         self.changes.iter().any(|change| {
             let (item, member) = match change {
                 Change::Regroup { item, group } => (*item, group),
-                Change::Join {
-                    item, from_group, ..
-                } => (*item, from_group),
                 _ => return false,
             };
             if seen.contains(&item) {
@@ -1143,10 +1159,31 @@ impl History {
         })
     }
 
-    /// The action Undo would take back.
+    /// The step the Undo button names: the one that would be on top once
+    /// [`forget_top_barriers`](Self::forget_top_barriers) has run, which is what a click does. It
+    /// runs on a copy here, because forgetting a barrier can take older steps along that do not
+    /// touch its item (see `with_older_places`).
     #[must_use]
-    pub fn next_undo(&self) -> Option<Action> {
-        self.undo.back().map(|s| s.action)
+    pub fn next_undo(&self) -> Option<(u64, Action)> {
+        let named = |step: &Step| (step.id, step.action);
+        let top = self.undo.back()?;
+        if !top.is_barrier() {
+            return Some(named(top));
+        }
+        let mut left = Self {
+            undo: self.undo.iter().map(Step::without_texts).collect(),
+            ..Self::default()
+        };
+        left.forget_top_barriers();
+        left.undo.back().map(named)
+    }
+
+    /// Forgets the edits on top that cannot be taken back (see
+    /// [`forget_barrier`](Self::forget_barrier)).
+    pub fn forget_top_barriers(&mut self) {
+        while let Some(id) = self.undo.back().filter(|s| s.is_barrier()).map(|s| s.id) {
+            self.forget_barrier(id);
+        }
     }
 
     /// The action Redo would bring back.
@@ -1300,12 +1337,7 @@ impl History {
         let Some(barrier) = self.undo.remove(at) else {
             return;
         };
-        let named = barrier.items();
-        let keep = |s: &mut Step| {
-            !s.overlaps(&barrier)
-                || (s.forget_gone(&mut |t| matches!(t, Trashable::Item(id) if named.contains(&id)))
-                    && !s.overlaps(&barrier))
-        };
+        let keep = |s: &mut Step| s.outlives(&barrier);
         let lost = self
             .undo
             .iter_mut()
@@ -1950,15 +1982,19 @@ mod tests {
         let mut h = History::new();
         h.record(Action::Add, trash(1));
         h.record(Action::Delete, trash(1));
-        assert_eq!(h.next_undo(), Some(Action::Delete));
+        assert_eq!(h.next_undo().map(|(_, a)| a), Some(Action::Delete));
         let step = h.peek_undo(None).unwrap().id;
-        assert_eq!(h.next_undo(), Some(Action::Delete), "peeking takes nothing");
+        assert_eq!(
+            h.next_undo().map(|(_, a)| a),
+            Some(Action::Delete),
+            "peeking takes nothing"
+        );
         h.undone(step, None);
-        assert_eq!(h.next_undo(), Some(Action::Add));
+        assert_eq!(h.next_undo().map(|(_, a)| a), Some(Action::Add));
         assert_eq!(h.next_redo(), Some(Action::Delete));
         assert!(h.peek_redo().is_some());
         h.redone();
-        assert_eq!(h.next_undo(), Some(Action::Delete));
+        assert_eq!(h.next_undo().map(|(_, a)| a), Some(Action::Delete));
         assert_eq!(h.next_redo(), None);
     }
 
@@ -2067,7 +2103,7 @@ mod tests {
         let step = h.peek_undo(Some(first)).unwrap();
         assert_eq!(step.action, Action::Delete);
         h.undone(first, None);
-        assert_eq!(h.next_undo(), Some(Action::Pin));
+        assert_eq!(h.next_undo().map(|(_, a)| a), Some(Action::Pin));
         assert!(h.peek_undo(Some(first)).is_none());
     }
 
@@ -2103,7 +2139,11 @@ mod tests {
         assert!(h.peek_undo(None).unwrap().is_barrier());
         h.undone(barrier, None);
         assert_eq!(h.next_redo(), None, "it cannot be redone");
-        assert_eq!(h.next_undo(), Some(Action::Pin), "the older step is next");
+        assert_eq!(
+            h.next_undo().map(|(_, a)| a),
+            Some(Action::Pin),
+            "the older step is next"
+        );
     }
 
     #[test]
@@ -2120,7 +2160,7 @@ mod tests {
         h.forget_barrier(barrier);
         assert_eq!(h.undo_len(), 1, "the older step of the secret is gone");
         assert_eq!(
-            h.next_undo(),
+            h.next_undo().map(|(_, a)| a),
             Some(Action::Pin),
             "another item's step stays"
         );

@@ -282,6 +282,11 @@ where
     push_names(&t, &mut text, items, shown);
     text.push('\n');
     text.push_str(&t.invoke_check_first());
+    // A trashed item cannot be opened, so the line above needs it restored first.
+    if items.iter().any(|i| i.place == UnreadablePlace::Trash) {
+        text.push('\n');
+        text.push_str(&t.invoke_restore_item_first());
+    }
     if items
         .iter()
         .any(|i| matches!(i.place, UnreadablePlace::TrashedWith(_)))
@@ -456,6 +461,16 @@ where
         ToastMessage::Pasted { item, app } => t.invoke_pasted(item.into(), app.into()),
         ToastMessage::PastedNotRestored { app } => t.invoke_pasted_not_restored(app.into()),
         ToastMessage::Copied => t.invoke_copied(),
+        ToastMessage::CopiedWithout(gaps) => t.invoke_copied_without(
+            count(gaps.sensitive),
+            count(gaps.without_text),
+            count(gaps.unreadable),
+        ),
+        ToastMessage::NothingCopied(gaps) => t.invoke_nothing_copied(
+            count(gaps.sensitive),
+            count(gaps.without_text),
+            count(gaps.unreadable),
+        ),
         ToastMessage::CopiedElevated { app } => t.invoke_copied_elevated(app.into()),
         ToastMessage::CopiedNothingFocused { app } => t.invoke_copied_nothing_focused(app.into()),
         ToastMessage::CopiedExcluded { app } => t.invoke_copied_excluded(app.into()),
@@ -474,8 +489,22 @@ where
         ToastMessage::HelloEnrolFailed => t.invoke_hello_enrol_failed(),
         ToastMessage::MasterPasswordRemovedNotOpen => t.invoke_master_password_removed_not_open(),
         ToastMessage::LockedEditorClosed => t.invoke_locked_editor_closed(),
+        ToastMessage::TypedTextLost { done } => {
+            let said = t.invoke_typed_text_lost();
+            match done {
+                Some(done) => format!("{}\n{said}", toast_text(window, done)).into(),
+                None => said,
+            }
+        }
+        ToastMessage::ItemFileMissing => t.invoke_item_file_missing(),
+        ToastMessage::SavedWithoutTags { list, tags } => t.invoke_saved_without_tags(
+            list.into(),
+            tags.join(", ").into(),
+            i32::try_from(tags.len()).unwrap_or(i32::MAX),
+        ),
         ToastMessage::LockedEditorKept => t.invoke_locked_editor_kept(),
         ToastMessage::UnlockedEditorWaits => t.invoke_unlocked_editor_waits(),
+        ToastMessage::UnlockedUseAgain => t.invoke_unlocked_use_again(),
         ToastMessage::LockedFillClosed => t.invoke_locked_fill_closed(),
         ToastMessage::UnlockFirst => t.invoke_unlock_first(),
         ToastMessage::BackupNeedsPassword { count: n } => t.invoke_backup_needs_password(count(*n)),
@@ -505,6 +534,7 @@ where
         }
         ToastMessage::DropTo { list } => t.invoke_drop_to(list.into()),
         ToastMessage::LooksSecret => t.invoke_looks_secret(),
+        ToastMessage::LooksSecretLocked => t.invoke_looks_secret_locked(),
         ToastMessage::PasteNotAddedEditorOpen => t.invoke_paste_not_added_editor_open(),
         ToastMessage::NothingToSave => t.invoke_nothing_to_save(),
         ToastMessage::NothingToCapture => t.invoke_nothing_to_capture(),
@@ -618,6 +648,7 @@ where
         ToastMessage::TagDeleted { name } => t.invoke_tag_deleted(name.into()),
         ToastMessage::TagMerged { from, into } => t.invoke_tag_merged(from.into(), into.into()),
         ToastMessage::UndoStopped => t.invoke_undo_stopped(),
+        ToastMessage::RecentDeleteKept => t.invoke_recent_delete_kept(),
         ToastMessage::UndoneAsText { action } => t.invoke_undone_as_text(action_word(&t, *action)),
         ToastMessage::HistoryStepLost => t.invoke_history_step_lost(),
         ToastMessage::AddAlreadyTrashed => t.invoke_add_already_trashed(),
@@ -647,12 +678,16 @@ where
         ToastMessage::BackupRestored {
             items,
             in_trash,
+            brought_back,
+            mended,
             left_out,
         } => t.invoke_backup_restored(
             count(*items),
             count(*in_trash),
             left_out.map_or(0, |left| count(left.count)),
             left_out.map_or(0, |left| left_out_code(left.why)),
+            count(*brought_back),
+            count(*mended),
         ),
         ToastMessage::RestoreFailed(cause) => t.invoke_restore_failed(cause.code()),
         ToastMessage::DatabaseRebuilt {
@@ -866,6 +901,7 @@ pub fn import_problem_text(
         ImportProblem::HistoryOff => texts.invoke_problem_history_off(),
         ImportProblem::HistoryUnavailable => texts.invoke_problem_history_unavailable(),
         ImportProblem::HistoryEmpty => texts.invoke_problem_history_empty(),
+        ImportProblem::LibraryFiles => texts.invoke_problem_library_files(),
         ImportProblem::Failed => texts.invoke_problem_failed(),
     }
     .into()
@@ -1565,6 +1601,7 @@ where
             SaveFailure::Locked => t.invoke_save_locked(),
             SaveFailure::KeyUnavailable => t.invoke_save_key_unavailable(),
             SaveFailure::ItemGone => t.invoke_save_item_gone(),
+            SaveFailure::FileMissing => t.invoke_save_file_missing(),
             SaveFailure::ListGone => t.invoke_save_list_gone(),
             SaveFailure::Storage => t.invoke_save_storage(),
             SaveFailure::Other => t.invoke_save_other(),
@@ -1572,6 +1609,7 @@ where
         EditorProblem::AnotherOpen { open, asked } => {
             t.invoke_another_open(open.as_str().into(), asked.as_str().into())
         }
+        EditorProblem::SavedTextUnreadable => t.invoke_saved_text_unreadable(),
         EditorProblem::DraftNotSaved => t.invoke_draft_not_saved(),
         EditorProblem::BrowseFailed => t.invoke_browse_failed(),
     }

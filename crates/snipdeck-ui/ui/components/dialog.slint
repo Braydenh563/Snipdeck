@@ -1,4 +1,4 @@
-import { Theme, Type, Radius, Space, Motion, Fonts } from "../theme.slint";
+import { Theme, Type, Radius, Space, Motion, Fonts, SystemLook } from "../theme.slint";
 import { Icons } from "../icons.slint";
 import { Icon } from "icon.slint";
 import { OverlayScrollbar } from "scrollbar.slint";
@@ -37,6 +37,8 @@ export component Dialog inherits Rectangle {
     callback closed();
     // Counts up each time a destructive dialog opens; bind the Cancel button's `focus-request` to it.
     out property <int> cancel-focus: 0;
+    // The question changed while it was open: the focus goes back to Cancel.
+    public function focus-cancel() { root.cancel-focus += 1; }
 
     // 40% scrim (DESIGN.md §6): dark in both themes; system window colour in high contrast.
     // The body's scroll position (0 or negative) and how far it can scroll, for the keyboard.
@@ -51,6 +53,7 @@ export component Dialog inherits Rectangle {
     visible: root.open;
     changed open => {
         if (root.open) {
+            root.body-y = 0px;
             scope.focus();
             if (root.variant == DialogVariant.destructive) { root.cancel-focus += 1; }
         } else {
@@ -101,7 +104,7 @@ export component Dialog inherits Rectangle {
             TouchArea { }
 
             card := Rectangle {
-                width: min(Space.s12 * 8, parent.width - 2 * Space.s4);
+                width: min(Space.s12 * 8 * SystemLook.text-scale, parent.width - 2 * Space.s4);
                 height: min(content.preferred-height, parent.height - 2 * Space.s4);
                 x: (parent.width - self.width) / 2;
                 y: (parent.height - self.height) / 2;
@@ -123,6 +126,7 @@ export component Dialog inherits Rectangle {
                         }
                         Text {
                             horizontal-stretch: 1;
+                            min-width: 0px; // a long name in the title breaks inside the word
                             text: root.title;
                             color: Theme.text-primary;
                             font-family: Fonts.sans;
