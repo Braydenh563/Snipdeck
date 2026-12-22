@@ -1,0 +1,51 @@
+diff --git a/crates/snipdeck-app/tests/main_window.rs b/crates/snipdeck-app/tests/main_window.rs
+index 99afbb5..7a72990 100644
+--- a/crates/snipdeck-app/tests/main_window.rs
++++ b/crates/snipdeck-app/tests/main_window.rs
+@@ -2113,3 +2113,46 @@ fn a_one_character_cjk_search_waits_for_the_next_key_and_any_act_runs_it_first()
+         assert_eq!(r.ctl.borrow_mut().main_screen().query, "月");
+     });
+ }
++
++/// Filters Main by two kinds and walks the keyboard to the control called `label`.
++fn i7_filtered_with_the_keyboard_on(label: &str) -> Rig {
++    let r = rig();
++    r.ui.invoke_filter_toggled(0);
++    r.ui.invoke_filter_toggled(1);
++    slint::platform::update_timers_and_animations();
++    for _ in 0..80 {
++        if focus_label(r.window()).is_some_and(|l| l.contains(label)) {
++            return r;
++        }
++        press(r.window(), &key(Key::Tab));
++        slint::platform::update_timers_and_animations();
++    }
++    panic!("Tab never reached {label}");
++}
++
++#[test]
++fn i7_clear_filter_keeps_the_keyboard_somewhere() {
++    on_ui_thread(|| {
++        let r = i7_filtered_with_the_keyboard_on("Clear filter");
++        press(r.window(), &key(Key::Return));
++        slint::platform::update_timers_and_animations();
++        assert_eq!(r.ui.get_filter_chips().row_count(), 0, "the filter is gone");
++        let at = focus_label(r.window());
++        press(r.window(), &key(Key::DownArrow));
++        chord(r.window(), &[Key::Control], "f");
++        slint::platform::update_timers_and_animations();
++        let after = focus_label(r.window());
++        assert!(at.is_some(), "I7 nothing has the keyboard after Clear filter; after Ctrl+F: {after:?}");
++    });
++}
++
++#[test]
++fn i7_removing_one_filter_chip_keeps_the_keyboard_somewhere() {
++    on_ui_thread(|| {
++        let r = i7_filtered_with_the_keyboard_on("Code");
++        press(r.window(), &key(Key::Return));
++        slint::platform::update_timers_and_animations();
++        assert_eq!(r.ui.get_filter_chips().row_count(), 1, "one chip is left");
++        assert!(focus_label(r.window()).is_some(), "I7 nothing has the keyboard after a chip goes");
++    });
++}

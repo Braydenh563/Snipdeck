@@ -1,0 +1,88 @@
+diff --git a/crates/snipdeck-ui/tests/editors_logic.rs b/crates/snipdeck-ui/tests/editors_logic.rs
+index 5288737..1e26402 100644
+--- a/crates/snipdeck-ui/tests/editors_logic.rs
++++ b/crates/snipdeck-ui/tests/editors_logic.rs
+@@ -3669,3 +3669,83 @@ ui_tests! {
+         assert!(ui.get_item_title().ends_with('x'), "the title did");
+     }
+ }
++
++ui_tests! {
++    fn i7_the_change_form_says_why_windows_refused_the_key() {
++        let (ui, _log) = settings();
++        ui.set_master_state(2);
++        ui.set_master_locked(false);
++        settle();
++        find(&ui, "Change…", AccessibleRole::Button).invoke_accessible_default_action();
++        settle();
++        let spoken = |ui: &SettingsPage| ElementQuery::from_root(ui).match_descendants().find_all().iter()
++            .filter_map(|e| e.accessible_label()).map(|l| l.to_string()).collect::<Vec<_>>();
++        let before = spoken(&ui);
++        ui.set_master_problem(snipdeck_ui::MasterProblem::Failed);
++        settle();
++        let failed = spoken(&ui);
++        assert!(failed.iter().any(|l| !before.contains(l)), "control: another problem is shown");
++        ui.set_master_problem(snipdeck_ui::MasterProblem::KeyRejected);
++        settle();
++        let rejected = spoken(&ui);
++        assert!(rejected.iter().any(|l| !before.contains(l)), "I7 the refused key is shown nowhere in the form");
++    }
++
++    fn i7_esc_leaves_a_clean_editor_whose_ask_bar_is_hidden() {
++        let (ui, log) = item_editor();
++        ui.invoke_open_ask();
++        settle();
++        assert_eq!(focused_name(&ui), "Name of the question");
++        ui.set_kind_index(2);
++        settle();
++        assert!(missing(&ui, "Add question", AccessibleRole::Button), "a link has no ask bar");
++        ui.invoke_focus_title();
++        settle();
++        take(&log);
++        press_key(&ui, Key::Escape);
++        assert_eq!(take(&log), ["cancel"], "I7 the Esc went to a bar nobody can see");
++    }
++
++    fn i7_ctrl_z_with_caps_lock_takes_a_tool_back() {
++        for z in ["z", "Z"] {
++            let (ui, log) = item_editor();
++            ui.on_undo_requested(log_hook(&log, "undo"));
++            ui.set_has_backup(true);
++            ui.invoke_place_selection(0, 0);
++            settle();
++            take(&log);
++            chord(ui.window(), &[Key::Control], z);
++            settle();
++            assert!(take(&log).contains(&"undo".to_string()), "I7 Ctrl+{z} did not take the tool back");
++        }
++    }
++
++    fn i7_the_ask_bar_keeps_every_control_in_view_at_225() {
++        let (ui, _log) = item_editor();
++        ui.global::<snipdeck_ui::SystemLook<'_>>().set_text_scale(2.25);
++        ui.on_ask_word(|_, _, _, _| "Wolfeschlegelsteinhausenbergerdorff ".repeat(4).into());
++        ui.on_ask_places(|_, _, _, _| 3);
++        ui.window().set_size(slint::LogicalSize::new(520.0, 620.0));
++        settle();
++        ui.invoke_open_ask();
++        settle();
++        let mut seen = Vec::new();
++        for back in [false, true] {
++            ui.invoke_open_ask();
++            settle();
++            for _ in 0..3 {
++                i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(600));
++                settle();
++                let at = WindowInner::from_pub(ui.window()).focus_item.borrow().upgrade().expect("focus");
++                let r = at.geometry();
++                let p = at.map_to_window(r.origin);
++                seen.push((focused_name(&ui), p.x, p.y, r.size.width, r.size.height));
++                if back { chord(ui.window(), &[Key::Shift], &key(Key::Tab)); } else { press_key(&ui, Key::Tab); }
++                settle();
++            }
++        }
++        let save = find(&ui, "Save", AccessibleRole::Button).absolute_position().y;
++        let hidden: Vec<_> = seen.iter().filter(|(_, x, y, w, h)| *x < 0.0 || x + w > 520.0 || *y < 0.0 || y + h > save).collect();
++        assert!(hidden.is_empty(), "I7 footer at {save}; out of view {hidden:?}; all {seen:?}");
++    }
++}
