@@ -1024,9 +1024,17 @@ where
         let Some(undo) = self.undo.take() else {
             return;
         };
-        if self.toast.as_ref().is_some_and(|t| t.seq == undo.seq) {
-            // The old toast goes, a new one replaces it.
-            self.undo_step(Some(undo.step));
+        if self.toast.as_ref().is_none_or(|t| t.seq != undo.seq) {
+            return;
+        }
+        // The old toast goes, a new one replaces it.
+        match undo.adds {
+            // The history has forgotten the add, or a later step stands on it: the new item goes to
+            // the Trash instead, which is a step of its own.
+            Some(id) if !self.history.can_undo(undo.step) && self.store.item(id).is_ok() => {
+                self.trash_items(&[id]);
+            }
+            _ => self.undo_step(Some(undo.step)),
         }
     }
 

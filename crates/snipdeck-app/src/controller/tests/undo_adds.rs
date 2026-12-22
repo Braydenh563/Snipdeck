@@ -206,7 +206,7 @@ fn a_save_from_clipboard_that_fails_leaves_no_new_list() {
 
 #[test]
 fn undo_of_a_sensitive_quick_add_moves_it_to_the_trash_with_its_text() {
-    let mut w = world();
+    let mut w = super::undo_lock::with_keys(world());
     let before = w.ctl.store().all_items().expect("items");
     assert!(w.ctl.quick_add_taken(SECRET, "", None, true, Origin::Panel));
     let id = new_item(&w, &before);
@@ -444,4 +444,58 @@ fn undo_of_a_cleared_stack_still_remembers_a_card_deleted_before() {
     assert_eq!(stack(&mut w), [all[0], all[2]]);
     w.ctl.undo();
     assert_eq!(stack(&mut w), all);
+}
+
+/// The one card of the list that its save made is edited as a sensitive one: that edit cannot be
+/// undone, so the save has nothing left to take back, and Undo does not offer it.
+#[test]
+fn a_save_whose_only_card_was_edited_since_is_not_offered_as_a_step_that_does_nothing() {
+    let mut w = super::undo_lock::with_keys(world());
+    let board = snipdeck_core::Board::new(Name::new("Fresh").expect("name"), w.clock.now());
+    w.ctl
+        .store
+        .insert_board(&board, snipdeck_core::Placement::Last)
+        .expect("board");
+    w.ctl.library_changed();
+    w.ctl.open_board(board.id);
+    let before = w.ctl.store().all_items().expect("items");
+    w.ctl.services.clipboard.copy_arrives = Some((0, "a note".to_owned()));
+    w.ctl.quick_capture_main();
+    let id = new_item(&w, &before);
+    assert_eq!(w.ctl.store().lists(board.id).expect("lists").len(), 1);
+    super::use_paste::make_sensitive(&mut w, id);
+    super::undo_lock::edit_text(&mut w, id, "another note");
+
+    assert_eq!(w.ctl.history_view().undo, None);
+    w.ctl.undo();
+    assert_eq!(message(&w), ToastMessage::UndoStopped);
+    assert!(live(&w, id));
+    assert_eq!(w.ctl.history_view().undo, None);
+}
+
+/// A form closed with Esc pastes nothing: its card is no longer on its way, so a card that comes
+/// back goes before it, where it was.
+#[test]
+fn a_card_comes_back_before_a_form_that_was_cancelled() {
+    let mut w = world();
+    let (first, form) = (w.ids[0], w.ids[3]);
+    w.ctl.add_to_stack(&[first, form]);
+    w.ctl.trash_items(&[first]);
+    assert_eq!(w.ctl.paste_next(), Some(UseResult::NeedsAnswers));
+    w.ctl.cancel_fill();
+    w.ctl.undo();
+    assert_eq!(stack(&mut w), [first, form]);
+}
+
+/// Unmarking the last card ends the stack, as Clear does.
+#[test]
+fn undo_puts_nothing_into_a_stack_whose_last_card_was_unmarked() {
+    let mut w = world();
+    let (one, two) = (w.ids[0], w.ids[1]);
+    w.ctl.add_to_stack(&[one, two]);
+    w.ctl.trash_items(&[one]);
+    w.ctl.toggle_stack_mark(two);
+    w.ctl.undo();
+    assert!(live(&w, one));
+    assert_eq!(stack(&mut w), []);
 }

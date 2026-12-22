@@ -1571,10 +1571,10 @@ main_merge_tag | crates/snipdeck-app/src/controller/main_ctl/items.rs:895
 main_delete_tag | crates/snipdeck-app/src/controller/main_ctl/items.rs:983
 stored_tag | crates/snipdeck-app/src/controller/main_ctl/items.rs:1016
 main_undo | crates/snipdeck-app/src/controller/main_ctl/items.rs:1023
-main_empty_trash | crates/snipdeck-app/src/controller/main_ctl/items.rs:1034
-purge_expired_trash | crates/snipdeck-app/src/controller/main_ctl/items.rs:1057
-trash_cutoff | crates/snipdeck-app/src/controller/main_ctl/items.rs:1069
-lift_children | crates/snipdeck-app/src/controller/main_ctl/items.rs:1077
+main_empty_trash | crates/snipdeck-app/src/controller/main_ctl/items.rs:1042
+purge_expired_trash | crates/snipdeck-app/src/controller/main_ctl/items.rs:1065
+trash_cutoff | crates/snipdeck-app/src/controller/main_ctl/items.rs:1077
+lift_children | crates/snipdeck-app/src/controller/main_ctl/items.rs:1085
 
 ### crates/snipdeck-app/src/controller/main_ctl/list_manager.rs
 
