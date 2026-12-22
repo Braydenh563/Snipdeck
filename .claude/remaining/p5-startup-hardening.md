@@ -8,3 +8,8 @@ All six rows implemented with tests; CHANGELOG, playtest steps 65-66, plan ticks
 ## Next
 Targeted tests; Xvfb look + rebuild time in docs/PERF.md; reviewer + ux-auditor; gate.sh --full; PR.
 ## Blocked
+## For PR 3 (docs): playtest steps the hub asked for, each marked with its package
+Typing hook back after Windows drops it; held Ctrl/Shift/Alt during a typed trigger; Caps Lock on the
+lock screen then a typed trigger; paste with Word/Excel content on the clipboard; resolution change with
+a docked Panel; Win+L during "Rebuild from backup"; Picker with Narrator; recording a shortcut Snipdeck
+already uses. Most of those fixes are not merged yet.
