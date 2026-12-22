@@ -52,6 +52,15 @@ pub enum NoTemplate {
     EditorOpen,
 }
 
+/// The items a copy of several left out, by reason.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct CopyGaps {
+    /// Sensitive ones: they are copied one at a time, under the rules a single one has.
+    pub sensitive: usize,
+    /// Ones with no text to join (a picture, files, text that cannot be read).
+    pub without_text: usize,
+}
+
 /// The message, before translation.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ToastMessage {
@@ -69,6 +78,11 @@ pub enum ToastMessage {
     },
     /// "Copied".
     Copied,
+    /// "Copied, without {count} sensitive items. Copy them one at a time.": several items copied at
+    /// once, some of them left out.
+    CopiedWithout(CopyGaps),
+    /// "Nothing copied. Copy sensitive items one at a time.": every one of several items was left out.
+    NothingCopied(CopyGaps),
     /// "Copied. {app} runs as administrator, so Snipdeck can’t paste into it."
     CopiedElevated {
         /// A readable app name.
@@ -447,6 +461,8 @@ pub enum ToastMessage {
     /// "That edit of a sensitive item cannot be undone": Undo stopped at an edit whose text is
     /// not kept.
     UndoStopped,
+    /// "A copy deleted from Recent cannot be brought back": Ctrl+Z in Recent right after deleting there.
+    RecentDeleteKept,
     /// "Undid edit, but only the plain text came back": the formats an edit had dropped are no
     /// longer stored, so Undo wrote the text alone.
     UndoneAsText {

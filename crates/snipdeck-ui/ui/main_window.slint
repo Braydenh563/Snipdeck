@@ -663,6 +663,8 @@ export component MainWindow inherits Window {
     callback toast-hover-changed(hovered: bool);
     // Ctrl+Z / the Undo button: take back the latest step of the app-wide history.
     callback undo-requested();
+    // The Undo button, which names the step it takes back (Ctrl+Z names none).
+    callback undo-named-requested();
     // Ctrl+Y, Ctrl+Shift+Z / the Redo button.
     callback redo-requested();
     // The history buttons: enabled while there is a step, named by what it would do ("Undo delete (Ctrl+Z)").
@@ -2339,7 +2341,7 @@ export component MainWindow inherits Window {
                                         a11y-description: root.undo-tip;
                                         own-tooltip: true;
                                         enabled: root.can-undo;
-                                        clicked => { root.undo-requested(); }
+                                        clicked => { root.undo-named-requested(); }
                                     }
                                     redo-button := IconButton {
                                         scaled: true;

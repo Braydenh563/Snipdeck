@@ -41,9 +41,10 @@ pub struct Known {
     /// before it looks at names, so a renamed or moved item is not added again.
     board_ids: HashSet<snipdeck_core::BoardId>,
     list_ids: HashSet<snipdeck_core::ListId>,
-    /// With each item's content hash (`None`: it has no text hash): an id match counts only while
-    /// the content is the same, so an item overwritten since the backup comes back as a copy.
-    item_ids: HashMap<ItemId, Option<[u8; 32]>>,
+    /// With where each item is now and what it is (`None`: its content cannot be read while the
+    /// library is locked): an id match counts only while the content is the same, so an item
+    /// overwritten since the backup comes back as a copy.
+    item_ids: HashMap<ItemId, Option<Placed>>,
 }
 
 impl Known {
@@ -60,7 +61,7 @@ impl Known {
     pub fn of<L: Library>(lib: &L) -> Result<Self> {
         let by_item = existing_hashes(lib)?;
         let mut known = Self {
-            hashes: by_item.values().copied().collect(),
+            hashes: by_item.values().copied().flatten().collect(),
             ..Self::default()
         };
         known.trashed = trashed_hashes(lib);
@@ -73,15 +74,16 @@ impl Known {
                 let list_key = name_key(list.name.as_str());
                 lists.insert(list_key.clone());
                 for item in lib.items(list.id)? {
-                    known
-                        .item_ids
-                        .insert(item.id, by_item.get(&item.id).copied());
-                    if let Some(hash) = by_item.get(&item.id) {
-                        *known
-                            .placed
-                            .entry((board_key.clone(), list_key.clone(), item.title, *hash))
-                            .or_insert(0) += 1;
+                    // Absent: the item cannot be read, so nothing of a backup is taken for it.
+                    let Some(hash) = by_item.get(&item.id) else {
+                        continue;
+                    };
+                    let place =
+                        hash.map(|hash| (board_key.clone(), list_key.clone(), item.title, hash));
+                    if let Some(place) = &place {
+                        *known.placed.entry(place.clone()).or_insert(0) += 1;
                     }
+                    known.item_ids.insert(item.id, place);
                 }
             }
         }
@@ -245,39 +247,57 @@ impl<'a> Decoded<'a> {
                 .flat_map(|l| &l.items)
                 .map(|i| !known.hashes.contains(&i.content_hash))
                 .collect(),
-            MergeStrategy::Restore => {
-                let mut left = known.placed.clone();
-                let mut flags = Vec::new();
-                for board in &self.plan.boards {
-                    let board_key = name_key(board.name.as_str());
-                    for list in &board.lists {
-                        let list_key = name_key(list.name.as_str());
-                        for item in &list.items {
-                            let key = (
-                                board_key.clone(),
-                                list_key.clone(),
-                                item.title.clone(),
-                                item.content_hash,
-                            );
-                            // Where it still sits, one slot is used up either way.
-                            let at_place = left.get_mut(&key).is_some_and(|n| {
-                                let found = *n > 0;
-                                *n = n.saturating_sub(1);
-                                found
-                            });
-                            let by_id =
-                                item.origin.is_some_and(|id| match known.item_ids.get(&id) {
-                                    Some(Some(hash)) => *hash == item.content_hash,
-                                    Some(None) => true,
-                                    None => false,
-                                });
-                            flags.push(!(at_place || by_id));
-                        }
-                    }
-                }
-                flags
-            }
+            MergeStrategy::Restore => self.restore_flags(known),
         }
+    }
+
+    /// [`Self::keep_flags`] for a restore: an item the library has by its id, or one in the same
+    /// place with the same title and content, is not added. Each item of the library stands for
+    /// one item of the backup only.
+    fn restore_flags(&self, known: &Known) -> Vec<bool> {
+        let items = || {
+            self.plan.boards.iter().flat_map(|board| {
+                board
+                    .lists
+                    .iter()
+                    .flat_map(move |list| list.items.iter().map(move |item| (board, list, item)))
+            })
+        };
+        let mut left = known.placed.clone();
+        let mut take = |place: &Placed| {
+            left.get_mut(place).is_some_and(|n| {
+                let found = *n > 0;
+                *n = n.saturating_sub(1);
+                found
+            })
+        };
+        // First every item known by its id. It is used up where it is now, so that an equal
+        // item that is gone is not taken for it (audit round 7, D7-3).
+        let by_id: Vec<bool> = items()
+            .map(
+                |(_, _, item)| match item.origin.and_then(|id| known.item_ids.get(&id)) {
+                    Some(Some(place)) if place.3 == item.content_hash => {
+                        take(place);
+                        true
+                    }
+                    Some(None) => true,
+                    _ => false,
+                },
+            )
+            .collect();
+        // Then the rest by where they are.
+        items()
+            .zip(by_id)
+            .map(|((board, list, item), by_id)| {
+                !by_id
+                    && !take(&(
+                        name_key(board.name.as_str()),
+                        name_key(list.name.as_str()),
+                        item.title.clone(),
+                        item.content_hash,
+                    ))
+            })
+            .collect()
     }
 
     /// How many of the items that `flags` keep have a twin in the Trash of `known`.

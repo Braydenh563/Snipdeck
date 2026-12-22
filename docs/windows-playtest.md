@@ -5,10 +5,10 @@ Skip a step you cannot do and say which. Take a screenshot when something looks 
 
 ## How long, and in what order
 
-**116 steps. About 6 hours 35 minutes in all.** Nobody has timed it, so treat the times as estimates.
+**117 steps. About 6 hours 40 minutes in all.** Nobody has timed it, so treat the times as estimates.
 Use as many sittings as you like. Go from the top. Stop whenever you want: the most important parts come first.
 
-- **Part 1: your data (backup, restore, password, lock)**: 22 steps, about 1 hour 40 minutes.
+- **Part 1: your data (backup, restore, password, lock)**: 23 steps, about 1 hour 45 minutes.
 - **Part 2: typed triggers**: 4 steps, about 20 minutes.
 - **Part 3: pasting**: 17 steps, about 50 minutes.
 - **Part 4: other fixes for things you reported**: 14 steps, about 45 minutes.
@@ -183,6 +183,13 @@ Do these first. They protect what you keep. Steps that name a test library do no
 - Needs step 31 first (Hello on).
 - Quit and restart Snipdeck, then reveal a sensitive item.
 - Expect: Hello asks once and the item unlocks.
+
+### Step 121 · Two libraries, each with its own Windows Hello (#279)
+- Needs step 25 or 31 first: a master password, and Hello on in your normal library.
+- Run `snipdeck.exe --data-dir D:\Other` (an empty folder). Set a master password there and turn on **Unlock with Windows Hello**.
+- Turn Hello off again in that copy, then quit both.
+- Start your normal Snipdeck and reveal a sensitive item. Expect: Hello still opens it.
+- If Hello was already on before this version, the first unlock with your password may ask Hello twice, this once.
 
 ### Step 33 · The lock icon and Lock now (never run)
 - Needs a master password (set it as in step 25).
@@ -772,23 +779,23 @@ cargo test -p snipdeck-store --lib write_a_version_10_library -- --ignored
 - Switch the setting off. Open the Picker over Notepad. Expect: the last used item, B, is first.
 - Shift+click copies and Microsoft Store apps are not remembered. That is expected.
 
-### Step 113 · A file on a network share asks first (#283)
+### Step 117 · A file on a network share asks first (#283)
 - You need a second PC or a NAS share with a `.snipdeck` file on it.
 - In Explorer, open `\\server\share` (not a mapped drive letter) and double-click the file.
 - Expect: Settings opens and asks "Open a file from server?" with **Cancel** focused. Enter cancels. **Open** shows the Import preview. Nothing is imported until you confirm there.
 - With Snipdeck closed, double-click the same file. Expect: the same question.
 
-### Step 114 · Snipdeck running as administrator (#283)
+### Step 118 · Snipdeck running as administrator (#283)
 - Quit Snipdeck. Start it with a right-click, **Run as administrator**. Double-click a `.snipdeck` file on your own disk, and use Explorer's **Save to Snipdeck** on a text file.
 - Expect: neither is opened, and a message says Snipdeck is running as administrator. Starting Snipdeck again still shows the Panel. Help, Troubleshoot, **Copy report** has a "Running as administrator" line.
 - Quit it and start it normally. Expect: both work again. On a PC with UAC switched off nothing is refused.
 
-### Step 115 · Double-click and Save still reach a running Snipdeck (#283)
+### Step 119 · Double-click and Save still reach a running Snipdeck (#283)
 - With Snipdeck running normally, start it again from the Start menu. Open a `.snipdeck` file, and use **Save to Snipdeck** in Explorer.
 - Do it once more with a `--data-dir` copy running beside it.
 - Expect: the running Snipdeck takes each one at once, with no "did not answer" message.
 
-### Step 116 · A second library leaves Windows' entries alone (#283)
+### Step 120 · A second library leaves Windows' entries alone (#283)
 - In your normal Snipdeck turn on **Start with Windows** and the right-click menu in Settings.
 - Run `snipdeck.exe --data-dir D:\Other` (any new folder). Expect: both switches read off there.
 - Quit that copy. Expect: in your normal Snipdeck both are still on, and the right-click entry in Explorer still works.

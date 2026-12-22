@@ -914,6 +914,21 @@ msgstr[1] "{} Farben als {} kopiert"
 msgid "Copied {}. HDR is on for this screen, so it is approximate."
 msgstr "{} kopiert. HDR ist auf diesem Bildschirm aktiv, daher ist der Wert ungefähr."
 
+msgid "Copied, without {} item that has no text"
+msgid_plural "Copied, without {} items that have no text"
+msgstr[0] "Kopiert, ohne {} Textbaustein, der keinen Text hat"
+msgstr[1] "Kopiert, ohne {} Textbausteine, die keinen Text haben"
+
+msgid "Copied, without {} item that is sensitive or has no text"
+msgid_plural "Copied, without {} items that are sensitive or have no text"
+msgstr[0] "Kopiert, ohne {} Textbaustein, der vertraulich ist oder keinen Text hat"
+msgstr[1] "Kopiert, ohne {} Textbausteine, die vertraulich sind oder keinen Text haben"
+
+msgid "Copied, without {} sensitive item. Copy it on its own."
+msgid_plural "Copied, without {} sensitive items. Copy them one at a time."
+msgstr[0] "Kopiert, ohne {} vertraulichen Textbaustein. Kopiere ihn einzeln."
+msgstr[1] "Kopiert, ohne {} vertrauliche Textbausteine. Kopiere sie einzeln."
+
 msgid "Copied. Nothing in {} can take text right now."
 msgstr "Kopiert. Derzeit kann nichts in {} Text aufnehmen."
 
@@ -2878,6 +2893,15 @@ msgstr "Funktioniert nicht: {}."
 
 msgid "Nothing copied yet"
 msgstr "Noch nichts kopiert"
+
+msgid "Nothing copied. Copy sensitive items one at a time."
+msgstr "Nichts kopiert. Kopiere vertrauliche Textbausteine einzeln."
+
+msgid "Nothing copied. These items are sensitive or have no text."
+msgstr "Nichts kopiert. Diese Textbausteine sind vertraulich oder haben keinen Text."
+
+msgid "Nothing copied. These items have no text."
+msgstr "Nichts kopiert. Diese Textbausteine haben keinen Text."
 
 msgid "Nothing has this label"
 msgstr "Nichts hat dieses Label"
@@ -5159,6 +5183,9 @@ msgstr "Um danach eine Sicherung zurückzuholen, nutze Einstellungen > Sicherung
 msgid "To get your library back from a backup, choose Start a new library…, then use Settings > Backups and your data > Restore."
 msgstr "Um deine Bibliothek aus einer Sicherung zurückzuholen, wähle Neue Bibliothek starten… und nutze dann Einstellungen > Sicherungen und deine Daten > Wiederherstellen."
 
+msgid "To open an item that is in the Trash, restore it first."
+msgstr "Um einen Textbaustein im Papierkorb zu öffnen, stelle ihn zuerst wieder her."
+
 msgid "To paste several items in order, open an item’s menu and choose Add to paste stack."
 msgstr "Um mehrere Textbausteine der Reihe nach einzufügen, öffne das Menü eines Textbausteins und wähle Zum Einfügestapel hinzufügen."
 
@@ -5524,6 +5551,9 @@ msgstr "Worauf eine transparente Farbe geprüft wird"
 
 msgid "What is on the clipboard"
 msgstr "Was in der Zwischenablage liegt"
+
+msgid "What was deleted from Recent cannot be brought back. Nothing else was undone."
+msgstr "Aus „Zuletzt verwendet“ Gelöschtes lässt sich nicht wiederherstellen. Es wurde auch nichts anderes rückgängig gemacht."
 
 msgid "What you changed has not been saved."
 msgstr "Deine Änderungen wurden nicht gespeichert."

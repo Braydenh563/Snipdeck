@@ -914,6 +914,21 @@ msgstr[1] "{} cores copiadas como {}"
 msgid "Copied {}. HDR is on for this screen, so it is approximate."
 msgstr "{} copiado. O HDR está ativo nesta tela, então o valor é aproximado."
 
+msgid "Copied, without {} item that has no text"
+msgid_plural "Copied, without {} items that have no text"
+msgstr[0] "Copiado, sem {} trecho que não tem texto"
+msgstr[1] "Copiado, sem {} trechos que não têm texto"
+
+msgid "Copied, without {} item that is sensitive or has no text"
+msgid_plural "Copied, without {} items that are sensitive or have no text"
+msgstr[0] "Copiado, sem {} trecho que é sensível ou não tem texto"
+msgstr[1] "Copiado, sem {} trechos que são sensíveis ou não têm texto"
+
+msgid "Copied, without {} sensitive item. Copy it on its own."
+msgid_plural "Copied, without {} sensitive items. Copy them one at a time."
+msgstr[0] "Copiado, sem {} trecho sensível. Copie-o separadamente."
+msgstr[1] "Copiado, sem {} trechos sensíveis. Copie-os um de cada vez."
+
 msgid "Copied. Nothing in {} can take text right now."
 msgstr "Copiado. Nada em {} pode receber texto agora."
 
@@ -2878,6 +2893,15 @@ msgstr "Não funciona: {}."
 
 msgid "Nothing copied yet"
 msgstr "Nada copiado ainda"
+
+msgid "Nothing copied. Copy sensitive items one at a time."
+msgstr "Nada foi copiado. Copie os trechos sensíveis um de cada vez."
+
+msgid "Nothing copied. These items are sensitive or have no text."
+msgstr "Nada foi copiado. Estes trechos são sensíveis ou não têm texto."
+
+msgid "Nothing copied. These items have no text."
+msgstr "Nada foi copiado. Estes trechos não têm texto."
 
 msgid "Nothing has this label"
 msgstr "Nada tem este rótulo"
@@ -5159,6 +5183,9 @@ msgstr "Para trazer um backup de volta depois, use Configurações > Backups e s
 msgid "To get your library back from a backup, choose Start a new library…, then use Settings > Backups and your data > Restore."
 msgstr "Para trazer sua biblioteca de volta de um backup, escolha Iniciar uma nova biblioteca… e depois use Configurações > Backups e seus dados > Restaurar."
 
+msgid "To open an item that is in the Trash, restore it first."
+msgstr "Para abrir um trecho que está na lixeira, restaure-o primeiro."
+
 msgid "To paste several items in order, open an item’s menu and choose Add to paste stack."
 msgstr "Para colar vários trechos em ordem, abra o menu de um trecho e escolha Adicionar à pilha de colagem."
 
@@ -5524,6 +5551,9 @@ msgstr "Sobre o que uma cor translúcida é avaliada"
 
 msgid "What is on the clipboard"
 msgstr "O que está na área de transferência"
+
+msgid "What was deleted from Recent cannot be brought back. Nothing else was undone."
+msgstr "O que foi excluído de Recentes não pode ser recuperado. Nada mais foi desfeito."
 
 msgid "What you changed has not been saved."
 msgstr "As alterações não foram salvas."

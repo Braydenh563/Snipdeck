@@ -909,6 +909,18 @@ msgstr[0] "{} 色を {} としてコピーしました"
 msgid "Copied {}. HDR is on for this screen, so it is approximate."
 msgstr "{} をコピーしました。この画面は HDR のため、値は近似です。"
 
+msgid "Copied, without {} item that has no text"
+msgid_plural "Copied, without {} items that have no text"
+msgstr[0] "テキストのないスニペット {} 件を除いてコピーしました"
+
+msgid "Copied, without {} item that is sensitive or has no text"
+msgid_plural "Copied, without {} items that are sensitive or have no text"
+msgstr[0] "機密またはテキストのないスニペット {} 件を除いてコピーしました"
+
+msgid "Copied, without {} sensitive item. Copy it on its own."
+msgid_plural "Copied, without {} sensitive items. Copy them one at a time."
+msgstr[0] "機密スニペット {} 件を除いてコピーしました。機密スニペットは 1 件ずつコピーしてください。"
+
 msgid "Copied. Nothing in {} can take text right now."
 msgstr "コピーしました。{}は今テキストを受け付けられません。"
 
@@ -2861,6 +2873,15 @@ msgstr "動作しません：{}。"
 
 msgid "Nothing copied yet"
 msgstr "まだコピーされたものはありません"
+
+msgid "Nothing copied. Copy sensitive items one at a time."
+msgstr "何もコピーしていません。機密スニペットは 1 件ずつコピーしてください。"
+
+msgid "Nothing copied. These items are sensitive or have no text."
+msgstr "何もコピーしていません。これらのスニペットは機密か、テキストがありません。"
+
+msgid "Nothing copied. These items have no text."
+msgstr "何もコピーしていません。これらのスニペットにはテキストがありません。"
 
 msgid "Nothing has this label"
 msgstr "このラベルのものはありません"
@@ -5115,6 +5136,9 @@ msgstr "あとでバックアップを戻すには、設定 > バックアップ
 msgid "To get your library back from a backup, choose Start a new library…, then use Settings > Backups and your data > Restore."
 msgstr "バックアップからライブラリを戻すには、「新しいライブラリを開始…」を選んでから、設定 > バックアップとデータ > 復元 を使います。"
 
+msgid "To open an item that is in the Trash, restore it first."
+msgstr "ごみ箱にあるスニペットを開くには、先に復元してください。"
+
 msgid "To paste several items in order, open an item’s menu and choose Add to paste stack."
 msgstr "複数のスニペットを順番に貼り付けるには、スニペットのメニューを開いて「貼り付けスタックに追加」を選びます。"
 
@@ -5480,6 +5504,9 @@ msgstr "半透明の色を判定する背景"
 
 msgid "What is on the clipboard"
 msgstr "クリップボードの内容"
+
+msgid "What was deleted from Recent cannot be brought back. Nothing else was undone."
+msgstr "「最近」から削除したものは元に戻せません。ほかの操作も取り消していません。"
 
 msgid "What you changed has not been saved."
 msgstr "変更は保存されていません。"

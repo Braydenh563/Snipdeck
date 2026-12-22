@@ -395,6 +395,65 @@ fn undo_passes_the_steps_of_a_now_sensitive_item_and_says_why() {
 }
 
 #[test]
+fn undo_does_not_offer_an_edit_of_a_sensitive_item() {
+    let mut w = with_keys(world());
+    let (id, other) = (w.ids[0], w.ids[1]);
+    w.ctl.toggle_item_sensitive(id);
+    w.ctl.clear_history();
+    edit_text(&mut w, id, "one new");
+    assert_eq!(w.ctl.history_view().undo, None, "nothing it could undo");
+    w.ctl.undo_named();
+    assert!(w.ctl.history.peek_undo(None).is_some(), "no row, no use");
+
+    // With an older step the button names that one, and takes back just that.
+    w.ctl.clear_history();
+    w.ctl.pin(&[other]);
+    let pin = w.ctl.history_view().undo;
+    assert!(pin.is_some() && pin != Some(crate::history::Action::Edit));
+    edit_text(&mut w, id, "one newer");
+    assert_eq!(w.ctl.history_view().undo, pin);
+    w.ctl.undo_named();
+    assert!(!w.ctl.store.item(other).expect("item").pinned);
+    assert_eq!(text_of(&w, id), "one newer");
+}
+
+#[test]
+fn ctrl_z_after_an_edit_of_a_sensitive_item_does_not_take_back_an_older_step() {
+    let mut w = with_keys(world());
+    let (id, other) = (w.ids[0], w.ids[1]);
+    w.ctl.pin(&[other]);
+    w.ctl.toggle_item_sensitive(id);
+    edit_text(&mut w, id, "one new");
+    w.ctl.undo();
+    assert_eq!(message(&w), ToastMessage::UndoStopped);
+    assert!(w.ctl.store.item(other).expect("item").pinned);
+}
+
+#[test]
+fn undo_offers_what_is_left_of_a_step_that_also_changed_the_sensitive_item() {
+    let mut w = with_keys(world());
+    let (a, b) = (w.ids[0], w.ids[1]);
+    w.ctl.toggle_item_sensitive(a);
+    w.ctl.clear_history();
+    w.ctl.pin(&[a]);
+    edit_text(&mut w, a, "one new");
+    assert_eq!(
+        w.ctl.history_view().undo,
+        None,
+        "the pin was of that item only"
+    );
+    w.ctl.clear_history();
+    w.ctl.pin(&[a]);
+    w.ctl.pin(&[a, b]);
+    let offered = w.ctl.history_view().undo;
+    edit_text(&mut w, a, "one newer");
+    assert_eq!(w.ctl.history_view().undo, offered);
+    let before = w.ctl.store.item(b).expect("item").pinned;
+    w.ctl.undo_named();
+    assert_ne!(w.ctl.store.item(b).expect("item").pinned, before);
+}
+
+#[test]
 fn undo_of_a_field_change_leaves_the_preview_of_the_text_alone() {
     let mut w = world();
     let id = w.ids[0];
