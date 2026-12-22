@@ -1099,9 +1099,10 @@ impl History {
     }
 
     /// Undo reached the barrier step `id` (an edit of a sensitive item whose text is not kept):
-    /// it is forgotten, and so is every older step that names the same item, in both stacks.
+    /// it is forgotten, and so is what every older step does to the same item, in both stacks.
     /// Such a step holds the item as it was before the edit (maybe not sensitive, maybe the old
-    /// secret), and taking it back would overwrite or expose what the edit protected.
+    /// secret), and taking it back would overwrite or expose what the edit protected. What the
+    /// step did to other items stays.
     pub fn forget_barrier(&mut self, id: u64) {
         let Some(at) = self.undo.iter().position(|s| s.id == id) else {
             return;
@@ -1109,13 +1110,19 @@ impl History {
         let Some(barrier) = self.undo.remove(at) else {
             return;
         };
+        let named = barrier.names().items;
+        let keep = |s: &mut Step| {
+            !s.overlaps(&barrier)
+                || (s.forget_gone(&mut |t| matches!(t, Trashable::Item(id) if named.contains(&id)))
+                    && !s.overlaps(&barrier))
+        };
         let mut index = 0;
-        self.undo.retain(|s| {
+        self.undo.retain_mut(|s| {
             let older = index < at;
             index += 1;
-            !(older && s.overlaps(&barrier))
+            !older || keep(s)
         });
-        self.redo.retain(|s| !s.overlaps(&barrier));
+        self.redo.retain_mut(keep);
     }
 
     /// The step on top of the redo stack was redone: Undo can take it back again.

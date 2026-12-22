@@ -400,7 +400,11 @@ fn apply(
                         )?),
                     ])?)
                 }
-                (_, None) => None,
+                (kept, None) => {
+                    // The formatting is gone from the disk and was too big to keep.
+                    *plain |= kept.is_some();
+                    None
+                }
             };
             b.update_item(&item, formats.as_ref())?;
             if let Some(trigger) = &after.trigger {

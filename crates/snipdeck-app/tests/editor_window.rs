@@ -32,7 +32,10 @@ use snipdeck_ui::{ItemEditor, MainWindow, PanelWindow};
 
 #[path = "support/mod.rs"]
 mod support;
-use support::{SharedProvider, assert_no_plaintext, chord, key, on_ui_thread, press, type_text};
+use support::{
+    MasterSteps as _, SharedProvider, assert_no_plaintext, chord, key, on_ui_thread, press,
+    type_text,
+};
 
 type Ctl = Controller<Store, FakeClipboard, FakeKeyboard, FakeTiming>;
 
@@ -496,6 +499,48 @@ fn the_window_close_button_asks_when_something_changed_and_closes_when_not() {
             !r.ctl.borrow().item_editor_open(),
             "nothing changed: it just closes"
         );
+    });
+}
+
+/// The sensitive editor a lock closed waits behind the one open at the unlock. Closing that one
+/// with the window's own button leaves the window up with the sensitive one in it.
+#[test]
+fn the_window_close_button_shows_the_editor_that_waited_since_the_lock() {
+    on_ui_thread(|| {
+        let r = rig();
+        let id = r.id("Sign-off");
+        {
+            let mut ctl = r.ctl.borrow_mut();
+            ctl.set_kdf_params(
+                snipdeck_store::crypto::KdfParams::insecure_for_tests(64, 1, 1).expect("params"),
+            );
+            ctl.toggle_item_sensitive(id);
+            let pw = support::pw("main");
+            assert_eq!(ctl.set_master_password(pw, pw), Ok(()));
+            ctl.open_item_editor(id);
+            let mut input = ctl.item_editor_view().expect("editor").fields;
+            input.content = "half typed".into();
+            ctl.item_editor_autosave(&input);
+            ctl.lock_now();
+        }
+        menu(&r, "New item");
+        assert_eq!(
+            r.ctl.borrow_mut().unlock_with_password(support::pw("main")),
+            Ok(())
+        );
+        r.ed()
+            .window()
+            .dispatch_event(slint::platform::WindowEvent::CloseRequested);
+        settle();
+        assert_eq!(
+            r.ctl
+                .borrow()
+                .item_editor_view()
+                .map(|v| v.fields.content)
+                .as_deref(),
+            Some("half typed")
+        );
+        assert!(r.editor_shown(), "the window holds it, so it stays up");
     });
 }
 

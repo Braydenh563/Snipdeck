@@ -579,3 +579,124 @@ fn marking_an_item_sensitive_keeps_its_draft_for_the_person_to_decide() {
     assert_eq!(text_of(&w, id), "half typed");
     assert!(w.ctl.store.item(id).expect("item").sensitive);
 }
+
+#[test]
+fn a_draft_outlives_marking_sensitive_until_the_save_or_the_discard() {
+    let (mut w, _dir) = drafted("half typed");
+    let id = w.ids[0];
+    w.ctl.toggle_item_sensitive(id);
+    let input = w.ctl.item_editor_view().expect("the draft is shown").fields;
+    w.ctl.item_editor_autosave(&input);
+    w.ctl.item_editor_park(&input);
+    assert!(w.ctl.item_editor_view().is_none(), "the window closed");
+    w.ctl.open_item_editor(id);
+    assert_eq!(editor_text(&w).as_deref(), Some("half typed"));
+    // Saved as Sensitive: no plain draft is left.
+    w.ctl.item_editor_cancel();
+    w.ctl.open_item_editor(id);
+    assert_eq!(editor_text(&w).as_deref(), Some("first"), "discarded");
+}
+
+#[test]
+fn saving_a_draft_as_sensitive_leaves_no_draft_file() {
+    let (mut w, dir) = drafted("half typed");
+    let id = w.ids[0];
+    w.ctl.toggle_item_sensitive(id);
+    let input = w.ctl.item_editor_view().expect("the draft is shown").fields;
+    w.ctl.item_editor_autosave(&input);
+    w.ctl.item_editor_save(&input);
+    assert!(w.ctl.store.item(id).expect("item").sensitive);
+    let left = std::fs::read_dir(dir.path().join("drafts")).map_or(0, Iterator::count);
+    assert_eq!(left, 0);
+}
+
+/// What was typed for an item deleted while locked comes back as a new item, beside the draft of
+/// another new item that was half typed.
+#[test]
+fn an_editor_back_as_a_new_item_leaves_the_draft_of_another_new_item_alone() {
+    let dir = tempfile::tempdir().expect("dir");
+    for untick in [false, true] {
+        let mut w = with_keys(world());
+        w.ctl
+            .set_drafts(crate::drafts::Drafts::in_data_dir(dir.path()));
+        w.ctl.open_new_item(Origin::Main);
+        let mut input = w.ctl.item_editor_view().expect("editor").fields;
+        input.content = "a new item".to_owned();
+        w.ctl.item_editor_park(&input);
+        let id = w.ids[0];
+        w.ctl.toggle_item_sensitive(id);
+        set_password(&mut w);
+        type_into(&mut w, id, "half typed");
+        if untick {
+            let mut input = w.ctl.item_editor_view().expect("editor").fields;
+            input.content = "half typed".to_owned();
+            input.sensitive = false;
+            w.ctl.item_editor_autosave(&input);
+        }
+        w.ctl.lock_now();
+        let now = w.clock.now();
+        w.ctl.store.trash(Trashable::Item(id), now).expect("trash");
+        unlock(&mut w);
+        let mut input = w.ctl.item_editor_view().expect("back").fields;
+        assert_eq!(input.content, "half typed");
+        input.content = "half typed more".to_owned();
+        w.ctl.item_editor_autosave(&input);
+        // A second lock seals it again, whatever the switch says.
+        w.ctl.lock_now();
+        assert_eq!(w.ctl.parked_sensitive.len(), 1);
+        unlock(&mut w);
+        assert_eq!(editor_text(&w).as_deref(), Some("half typed more"));
+        w.ctl.item_editor_cancel();
+        w.ctl.open_new_item(Origin::Main);
+        assert_eq!(editor_text(&w).as_deref(), Some("a new item"));
+    }
+}
+
+#[test]
+fn passing_a_sensitive_items_marker_keeps_what_the_steps_did_to_other_items() {
+    let mut w = with_keys(world());
+    let (a, b) = (w.ids[0], w.ids[1]);
+    w.ctl.pin(&[a, b]);
+    let pinned = |w: &World, id| w.ctl.store.item(id).expect("item").pinned;
+    assert!(pinned(&w, a) && pinned(&w, b));
+    edit_text(&mut w, a, "one new");
+    w.ctl.toggle_item_sensitive(a);
+    w.ctl.undo(); // the mark
+    w.ctl.undo(); // the edit, whose text was forgotten
+    assert_eq!(message(&w), ToastMessage::UndoStopped);
+    w.ctl.undo(); // the pin
+    assert!(!pinned(&w, b), "the other item's pin is taken back");
+    assert!(pinned(&w, a), "the item itself is left as it is");
+}
+
+#[test]
+fn undo_says_when_formatting_too_big_to_keep_did_not_come_back() {
+    let mut w = world();
+    let id = w.ids[0];
+    let formats = snipdeck_core::Formats::new(vec![
+        snipdeck_core::Format::Text(
+            snipdeck_store::BlobStore::put(&mut w.ctl.store, b"first".to_vec()).expect("text"),
+        ),
+        snipdeck_core::Format::Html(
+            snipdeck_store::BlobStore::put(&mut w.ctl.store, vec![b'x'; HISTORY_BYTE_BUDGET + 1])
+                .expect("html"),
+        ),
+    ])
+    .expect("formats");
+    let item = w.ctl.store.item(id).expect("item");
+    w.ctl
+        .store
+        .update_item(&item, Some(&formats))
+        .expect("update");
+    w.ctl.open_item_editor(id);
+    w.ctl.item_editor_remove_formatting();
+    let input = w.ctl.item_editor_view().expect("editor").fields;
+    w.ctl.item_editor_save(&input);
+    assert_eq!(kinds(&w, id), [FormatKind::Text]);
+    w.ctl.undo();
+    assert!(
+        matches!(message(&w), ToastMessage::UndoneAsText { .. }),
+        "{:?}",
+        message(&w)
+    );
+}

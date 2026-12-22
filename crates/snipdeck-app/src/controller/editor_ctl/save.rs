@@ -45,7 +45,6 @@ where
         match self.save_item(&mut slot, input) {
             Ok((list, overlaps)) => {
                 self.clear_draft(&slot);
-                self.parked_editor_next();
                 self.show_toast(if let Some(other) = overlaps {
                     Toast {
                         kind: ToastKind::Danger,
@@ -57,6 +56,8 @@ where
                         message: ToastMessage::Saved { list },
                     }
                 });
+                // After the toast: a waiting editor that cannot be brought back says so over it.
+                self.parked_editor_next();
                 self.library_changed();
             }
             Err(()) => self.item_editor = Some(slot),

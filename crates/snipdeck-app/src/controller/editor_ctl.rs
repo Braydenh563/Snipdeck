@@ -153,6 +153,8 @@ pub(super) struct ItemEditorSlot {
     /// This editor neither reads nor writes a draft, and leaves the draft of the same key alone
     /// (a pasted secret opens beside a half-typed new item's draft).
     no_draft: bool,
+    /// The item was marked Sensitive over a draft: the draft stays until the save or the discard.
+    keep_draft: bool,
     draft_failed_told: bool,
     /// The Sensitive switch as the window last reported it (the two-second tick): an editor of a
     /// plain item becomes sensitive when the user turns it on.
@@ -600,7 +602,9 @@ where
             .ok()
         });
         let Some(sealed) = sealed else {
-            self.clear_draft(&slot);
+            if !slot.keep_draft {
+                self.clear_draft(&slot);
+            }
             return Some(Parked::Dropped);
         };
         slot.blank(input);
@@ -659,8 +663,9 @@ where
                 Err(snipdeck_store::Error::NotFound { .. }) => {
                     slot.target = ItemTarget::New;
                     slot.opened = None;
-                    slot.original_sensitive = false;
                     slot.stamp = None;
+                    // The draft of a new item is that of another, half-typed one.
+                    slot.no_draft = true;
                 }
                 Err(_) => {
                     self.parked_sensitive.push(ParkedEditor {
@@ -777,7 +782,7 @@ where
         }
         let key = slot.draft_key();
         if input.sensitive || slot.original_sensitive {
-            if !slot.draft_cleared {
+            if !slot.draft_cleared && !slot.keep_draft {
                 slot.draft_cleared = true;
                 slot.last_draft = None;
                 if let Err(e) = drafts.clear(key) {
@@ -851,7 +856,7 @@ where
     pub fn item_editor_park(&mut self, input: &EditorInput) {
         self.item_editor_autosave(input);
         if let Some(slot) = self.item_editor.take() {
-            if slot.sensitive() {
+            if slot.sensitive() && !slot.keep_draft {
                 self.clear_draft(&slot);
             }
             self.parked_editor_next();

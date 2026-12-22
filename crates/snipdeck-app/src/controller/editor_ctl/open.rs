@@ -194,6 +194,7 @@ where
                     Some(slot) => {
                         slot.fields.sensitive = input.sensitive;
                         slot.live_sensitive = input.sensitive;
+                        slot.keep_draft = true;
                     }
                     None => self.item_editor_save(&input),
                 }
@@ -360,6 +361,7 @@ where
             last_draft: None,
             draft_cleared: false,
             no_draft: false,
+            keep_draft: false,
             draft_failed_told: false,
             live_sensitive: false,
             latest: None,
@@ -458,6 +460,7 @@ where
             last_draft: None,
             draft_cleared: false,
             no_draft: false,
+            keep_draft: false,
             draft_failed_told: false,
             live_sensitive: false,
             latest: None,
