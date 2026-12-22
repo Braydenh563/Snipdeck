@@ -52,8 +52,8 @@ fn sensitive(ctl: &Ctl) -> usize {
     items.iter().filter(|i| i.sensitive).count()
 }
 
-const fn out(count: usize, why: LeftOutWhy) -> Option<LeftOut> {
-    Some(LeftOut { count, why })
+const fn out(count: usize, why: LeftOutWhy) -> LeftOut {
+    LeftOut { count, why }
 }
 
 /// What must not change while nothing was agreed to: the items and the key material.
@@ -113,7 +113,7 @@ fn a_library_with_its_own_key_is_asked_for_the_password_of_a_backup() {
 
     assert_eq!(
         preview(&mut own, &file).left_out,
-        out(count, LeftOutWhy::AsksPassword)
+        Some(out(count, LeftOutWhy::AsksPassword))
     );
     assert!(!own.restore_backup(&file), "the password first");
     assert_eq!(toast(&own), ToastMessage::BackupNeedsPassword { count });
@@ -172,11 +172,14 @@ fn leaving_the_prompt_restores_the_rest_once_and_then_asks_again() {
     assert_eq!(state(&own), before, "cancelled: nothing changed");
     assert_eq!(
         preview(&mut own, &file).left_out,
-        out(count, LeftOutWhy::NoPassword),
+        Some(out(count, LeftOutWhy::NoPassword)),
         "the preview says what the next restore does"
     );
     assert!(own.restore_backup(&file), "the rest");
-    assert_eq!(restored_left_out(&own), out(count, LeftOutWhy::NoPassword));
+    assert_eq!(
+        restored_left_out(&own),
+        Some(out(count, LeftOutWhy::NoPassword))
+    );
     assert_eq!(vault_code(&own), None);
     assert_eq!((state(&own).1, state(&own).2), (before.1, before.2));
     assert!(!own.restore_backup(&file), "asks again");
@@ -279,7 +282,7 @@ fn a_backup_of_another_account_says_how_many_stay_out_and_why() {
         let mut r = if password_set { with_password() } else { rig() };
         let (file, _kept) = backup_of(&mut r);
         let count = sensitive(&r.ctl);
-        let left = out(count, LeftOutWhy::OtherAccount);
+        let left = Some(out(count, LeftOutWhy::OtherAccount));
 
         let empty = tempfile::tempdir().expect("dir");
         let mut other = start_on(&SharedProvider::new(), empty.path(), &r.clock, false);
@@ -338,7 +341,7 @@ fn a_restore_preview_names_the_items_left_out_once() {
         .preview_import(&ImportSource::Snipdeck(file))
         .expect("a preview");
     assert_eq!(import.left_out, None);
-    assert!(!import.warnings.is_empty());
+    assert_ne!(import.warnings, [] as [snipdeck_portable::Warning; 0]);
 }
 
 #[test]
@@ -365,7 +368,7 @@ fn a_locked_librarys_preview_says_to_unlock_first() {
     assert!(r.ctl.library_locked());
     assert_eq!(
         preview(&mut r.ctl, &file).left_out,
-        out(count, LeftOutWhy::LibraryLocked)
+        Some(out(count, LeftOutWhy::LibraryLocked))
     );
 }
 
@@ -423,7 +426,7 @@ fn a_rebuild_without_the_password_says_what_it_left_out() {
     assert!(fresh.rebuild_from_backup(dir.path(), &file));
     assert_eq!(
         rebuilt_left_out(&fresh),
-        (out(count, LeftOutWhy::NoPassword), 0)
+        (Some(out(count, LeftOutWhy::NoPassword)), 0)
     );
     assert!(!fresh.rebuild_from_backup(dir.path(), &file), "asks again");
 
@@ -437,7 +440,7 @@ fn a_rebuild_without_the_password_says_what_it_left_out() {
     assert_eq!(sensitive(&own), had);
     assert_eq!(
         rebuilt_left_out(&own),
-        (out(count - had, LeftOutWhy::NoPassword), 0)
+        (Some(out(count - had, LeftOutWhy::NoPassword)), 0)
     );
 }
 
@@ -558,7 +561,7 @@ fn a_key_store_that_goes_away_at_the_prompt_changes_nothing() {
     assert_eq!(state(&own), before);
     assert_eq!(
         preview(&mut own, &file).left_out,
-        out(count, LeftOutWhy::KeyStore)
+        Some(out(count, LeftOutWhy::KeyStore))
     );
     r.provider.fail_unwraps_after(None);
     own.unlock_with_password(password()).expect("the password");
@@ -588,7 +591,7 @@ fn a_damaged_item_is_said_to_be_damaged_and_does_not_ask_forever() {
     for id in ids.iter().filter(|id| **id != r.id) {
         damage(r.data.path(), *id);
     }
-    r.advance(Duration::from_secs(60));
+    r.advance(Duration::from_mins(1));
     assert!(r.ctl.backup_now(r.data.path()));
     let all = snipdeck_portable::backup::list_backups(&snipdeck_portable::backup::backups_dir(
         r.data.path(),
@@ -605,10 +608,13 @@ fn a_damaged_item_is_said_to_be_damaged_and_does_not_ask_forever() {
         own.unlock_with_password(password()).expect("it is right");
         assert_eq!(
             preview(&mut own, file).left_out,
-            out(damaged, LeftOutWhy::Damaged)
+            Some(out(damaged, LeftOutWhy::Damaged))
         );
         assert!(own.restore_backup(file), "not asked again");
-        assert_eq!(restored_left_out(&own), out(damaged, LeftOutWhy::Damaged));
+        assert_eq!(
+            restored_left_out(&own),
+            Some(out(damaged, LeftOutWhy::Damaged))
+        );
         assert!(!own.unlock_prompt_open());
     }
     // The owner is not locked out by it either.
@@ -919,8 +925,11 @@ fn after_leaving_the_prompt_the_preview_and_the_restore_agree() {
     own.cancel_unlock();
     assert_eq!(
         preview(&mut own, &file).left_out,
-        out(count, LeftOutWhy::NoPassword)
+        Some(out(count, LeftOutWhy::NoPassword))
     );
     assert!(own.restore_backup(&file));
-    assert_eq!(restored_left_out(&own), out(count, LeftOutWhy::NoPassword));
+    assert_eq!(
+        restored_left_out(&own),
+        Some(out(count, LeftOutWhy::NoPassword))
+    );
 }
