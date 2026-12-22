@@ -440,7 +440,7 @@ fn unused_name(base: &str, texts: &[&str]) -> String {
         })
         .collect();
     std::iter::once(base.to_owned())
-        .chain((2..).map(|n| format!("{base} {n}")))
+        .chain((2..=used.len() + 1).map(|n| format!("{base} {n}")))
         .find(|name| !used.contains(&name.to_lowercase()))
         .unwrap_or_else(|| base.to_owned())
 }
