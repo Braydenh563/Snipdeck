@@ -52,7 +52,7 @@
 | src/index_cache.rs, src/toast.rs | 1-560; 1-877 | tests |
 | src/main_window.rs, src/controller.rs | 900-1105; 520-1480 | |
 | src/controller/use_ctl.rs, item_editor.rs | 455-560; 300-563 | (round one read the rest) |
-| src/binding.rs | 60-2800 | 2800-3110: the end of the property copying |
+| src/binding.rs | 60-3150 | tests |
 | src/settings_binding.rs | all but its tests | the middle of `render` was only skimmed |
 | crates/snipdeck-store/src/groups.rs, items.rs | 1-760; 121-150, 488-507 | |
 | crates/snipdeck-portable/src/plan.rs | 800-910 (groups) | the rest: the data area |
@@ -84,7 +84,7 @@
 - Tried to disprove: the undo-and-lock branch has the same lines; the store has no path that lets a member skip a level; nothing in the plan or the round-6 list names it. The library is unchanged after the failure (one transaction).
 - Smallest fix: give a nested group its whole run (its own items and those nested in it), in place of `old.items`.
 - Failing test: `a-proofs/flows-group-three-levels-move.patch`.
-- Same mistake elsewhere: looked for it in round two and found none. This move is the only caller that makes a nested group again with `create_group` and its direct members alone. Undo of an ungroup and Redo of a group go through `restore_group` or work outermost first; an import makes each parent whole; Restore from the Trash and a list moved to another board never touch the groups. There is no copy of a list, a group or a board. Three levels were run through ungroup, delete, duplicate, nesting in and out, a member's Restore, a list's Restore, a board move, and Undo and Redo of these: all hold.
+- Same mistake elsewhere: looked for it in round two and found none. This move is the only caller that makes a nested group again with `create_group` and its direct members alone. Undo of an ungroup and Redo of a group go through `restore_group` or work outermost first; an import makes each parent whole; Restore from the Trash and a list moved to another board never touch the groups. There is no copy of a list, a group or a board. Three levels were run through ungroup, delete, duplicate, nesting in and out, a member's Restore, a list's Restore, a board's Restore, a board move, and Undo and Redo of these: all hold.
 
 ### F7-3 The Panel's command palette offers "Group", which groups the Main window's rows
 
@@ -172,6 +172,18 @@
 - Tried to disprove: no other code writes the entry after a reset; nothing in the plans or reviews names it.
 - Smallest fix: in section 3, rewrite the entry the way the choice itself does.
 - Failing test: `a-proofs/flows-reset-start-up-entry.patch`.
+
+### F7-10 After "Erase library", Recent can show a picture of the erased library
+
+- Severity: medium. Effort: S. Proof: run, with a fake clipboard and a real erase. It fails with `assertion left == right failed: the new picture's own thumbnail`, left `(12, 8)` (the erased picture's size), right `(5, 9)`.
+- Where: `src/binding.rs:3064` (`THUMBS`) and `:3086` (`recent_thumb`). Pictures are kept by entry number only, and nothing empties them. `src/controller/settings_ctl.rs:1132` (`erase_library`) makes a new database, where the numbers start at 1 again.
+- User steps: Recent on. Copy a picture and look at Recent. Erase the library. Copy another picture, and look at Recent again.
+- What happens: if the new entry gets the number of an old picture that was shown, its card shows the old, erased picture until Snipdeck restarts. Use pastes the right one.
+- What should happen: the card shows the new picture, and nothing of the erased library is left.
+- Why no test catches it: `a_recent_thumbnail_is_built_once_per_entry` tests one library only; the erase tests do not look at Recent.
+- Tried to disprove: the numbers are never reused within one library (AUTOINCREMENT), so only a new database does it; `erase_library` empties the search index and the Undo steps, but not this. Library repair also makes a new database (`settings_ctl.rs:872`), so it may do the same (read only). No earlier review names it.
+- Smallest fix: empty `THUMBS` when the store is replaced.
+- Failing test: `a-proofs/flows-erased-thumbnail.patch`.
 
 ## 3. Checked and dropped
 

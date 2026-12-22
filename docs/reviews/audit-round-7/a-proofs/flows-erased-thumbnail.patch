@@ -1,8 +1,8 @@
 diff --git a/crates/snipdeck-app/src/controller/tests/recent.rs b/crates/snipdeck-app/src/controller/tests/recent.rs
-index 1590498..f64c91f 100644
+index 1590498..1e4b885 100644
 --- a/crates/snipdeck-app/src/controller/tests/recent.rs
 +++ b/crates/snipdeck-app/src/controller/tests/recent.rs
-@@ -850,3 +850,26 @@ fn a_recent_paste_waits_for_the_paste_still_restoring_the_clipboard() {
+@@ -850,3 +850,27 @@ fn a_recent_paste_waits_for_the_paste_still_restoring_the_clipboard() {
          w.ctl.services().clipboard.log
      );
  }
@@ -15,6 +15,7 @@ index 1590498..f64c91f 100644
 +    let mut w = recent_world();
 +    let copy = |width, height| ClipboardObservation {
 +        image: Some(png_of(width, height)),
++        source_app: Some("snippingtool.exe".to_owned()),
 +        ..ClipboardObservation::default()
 +    };
 +    let shown = |w: &World| {
