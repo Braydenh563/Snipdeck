@@ -112,9 +112,56 @@ pub fn export_to_writer<L: Library, W: Write + Seek>(
         written: HashSet::new(),
         sensitive_bytes: 0,
         report: ExportReport::default(),
+        outline_only: false,
     };
     let doc = exporter.build_doc()?;
     exporter.finish(now, &doc)
+}
+
+/// What an export of every item would say, without reading an attachment: large payloads are
+/// named by their stored hash. Compare it with another through [`comparable`].
+/// What an export would leave out (a sensitive item with no key, a missing attachment) is left
+/// out here too.
+pub(crate) fn outline<L: Library>(lib: &L, sensitive: SensitivePolicy<'_>) -> Result<ItemsDoc> {
+    let options = ExportOptions {
+        sensitive,
+        every_tag: true,
+        ..ExportOptions::default()
+    };
+    let mut exporter = Exporter {
+        lib,
+        options: &options,
+        writer: ArchiveWriter::new(std::io::Cursor::new(Vec::new()), options.limits),
+        written: HashSet::new(),
+        sensitive_bytes: 0,
+        report: ExportReport::default(),
+        outline_only: true,
+    };
+    exporter.build_doc()
+}
+
+/// `doc` without what does not count as a change: how often an item was used, and how a sensitive
+/// payload is sealed (each sealing gives other bytes; an edit still shows in `updated_at`).
+pub(crate) fn comparable(mut doc: ItemsDoc) -> Result<String> {
+    let items = doc
+        .boards
+        .iter_mut()
+        .flat_map(|b| &mut b.lists)
+        .flat_map(|l| &mut l.items);
+    for item in items {
+        item.use_count = 0;
+        item.last_used_at = None;
+        if item.sensitive {
+            for format in &mut item.formats {
+                format.asset = None;
+                format.size = None;
+                format.encrypted = false;
+                format.files = None;
+            }
+        }
+    }
+    serde_json::to_string(&doc)
+        .map_err(|e| Error::malformed(ITEMS, format!("could not serialise: {e}")))
 }
 
 /// Writes the library to `path`, atomically: the archive is written to `<path>.part` and renamed
@@ -130,6 +177,25 @@ pub fn export_to_path<L: Library>(
     options: &ExportOptions<'_>,
     path: &Path,
 ) -> Result<ExportReport> {
+    let (part, report) = export_to_part(lib, now, options, path)?;
+    if let Err(source) = fs::rename(&part, path) {
+        let _ = fs::remove_file(&part);
+        return Err(Error::File {
+            path: path.to_owned(),
+            source,
+        });
+    }
+    Ok(report)
+}
+
+/// Writes the library to `<path>.part`, flushed to disk, and leaves the rename to the caller.
+/// A failure leaves no partial file.
+pub(crate) fn export_to_part<L: Library>(
+    lib: &L,
+    now: Timestamp,
+    options: &ExportOptions<'_>,
+    path: &Path,
+) -> Result<(PathBuf, ExportReport)> {
     let part = part_path(path);
     let _ = fs::remove_file(&part);
     let file = OpenOptions::new()
@@ -147,17 +213,15 @@ pub fn export_to_path<L: Library>(
             .into_inner()
             .map_err(std::io::IntoInnerError::into_error)?;
         file.sync_all()?;
-        drop(file);
-        fs::rename(&part, path).map_err(|source| Error::File {
-            path: path.to_owned(),
-            source,
-        })?;
         Ok(report)
     })();
-    if result.is_err() {
-        let _ = fs::remove_file(&part);
+    match result {
+        Ok(report) => Ok((part, report)),
+        Err(error) => {
+            let _ = fs::remove_file(&part);
+            Err(error)
+        }
     }
-    result
 }
 
 fn part_path(path: &Path) -> PathBuf {
@@ -208,6 +272,8 @@ struct Exporter<'a, L, W: Write + Seek> {
     /// Bytes of sensitive content written so far (against `Limits::max_sensitive_bytes`).
     sensitive_bytes: u64,
     report: ExportReport,
+    /// Build the document only: no payload is read from disk, sealed or written.
+    outline_only: bool,
 }
 
 /// An entry over the entry limit becomes an error that names the item that holds it. The total
@@ -284,6 +350,13 @@ impl<L: Library, W: Write + Seek> Exporter<'_, L, W> {
             (true, SensitivePolicy::Skip) => {
                 self.report.sensitive_omitted += 1;
                 return Ok(None);
+            }
+            // Only the kinds count: nothing is opened, so a locked library compares too.
+            (true, SensitivePolicy::Encrypt(_)) if self.outline_only => {
+                match self.lib.sealed_formats(item.id)? {
+                    Some(stored) => Seal::Stored(stored),
+                    None => Seal::Plain,
+                }
             }
             (true, SensitivePolicy::Encrypt(key)) => Seal::With(key),
             (true, SensitivePolicy::Sealed) => {
@@ -523,6 +596,18 @@ impl<L: Library, W: Write + Seek> Exporter<'_, L, W> {
         key: Payload<'_>,
         staged: &mut Vec<Staged>,
     ) -> Result<(String, u64, bool)> {
+        if self.outline_only {
+            if !snipdeck_store::BlobStore::is_stored(self.lib, content) {
+                self.lib.read(content)?;
+            }
+            let hash = match content {
+                Content::Inline(inline) => {
+                    BlobRef::from_bytes(*blake3::hash(inline.as_bytes()).as_bytes())
+                }
+                Content::Blob { blob, .. } => *blob,
+            };
+            return Ok((hash.to_string(), content.len(), false));
+        }
         let read = self.lib.read(content)?;
         let (bytes, encrypted) = match key {
             Payload::Encrypt(key) => (encrypt_payload(key, &item, slot, &read)?, true),

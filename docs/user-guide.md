@@ -494,7 +494,8 @@ Open Settings from the Panel menu or the Main window. Changes apply at once and 
   Ctrl+Shift+V or Shift+Insert, the line breaks at the very end of the text are left off, so the last line waits
   for you to press Enter. Line breaks inside the text stay: a command of several lines can still run line by line.
   To run a command on purpose, end a template with `{key:enter}`. **Copy** keeps the text as saved.
-- **Backups and your data.** Snipdeck backs up once a day and keeps the newest ones: set **Daily backups to keep** from
+- **Backups and your data.** Snipdeck keeps one backup file a day and brings today's up to date when your library changed (every six
+  hours; about half an hour after the first one in a new library). It keeps the newest ones: set **Daily backups to keep** from
   1 to 60 (default 7). The buttons and arrow keys step by one; a number you type takes effect when you press Enter,
   leave the field, press **Back up now** or close Settings, and Esc drops it; a number under the lowest one is not taken. The same holds for
   **Days in the Trash** and the two Recent limits. Older daily copies are removed as soon as the number is set. The line above the list says when the last backup was made. **Restore** adds back what is

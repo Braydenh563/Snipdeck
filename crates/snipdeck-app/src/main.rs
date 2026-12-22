@@ -882,7 +882,8 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
         platform::show_notice("Snipdeck", &text);
     }
     // The backup, the Trash purge (the "Days in the Trash" setting, SPEC 5.7a) and the weekly check
-    // start 2 s after the first show and repeat every 6 h. Not in the demo, which has no data folder.
+    // start 2 s after the first show and repeat every 6 h (the backup of a new library sooner). Not
+    // in the demo, which has no data folder.
     let _maintenance_timers = settings_folder.map(|folder| {
         start_maintenance(
             Maintenance::new(folder, Box::new(host::SystemClock)),
@@ -987,11 +988,12 @@ fn report_not_answering() {
 type SharedTray = Rc<RefCell<Option<Box<dyn snipdeck_platform::tray::Tray>>>>;
 
 /// Starts the timers that run `maintenance` on the event loop: once [`maintenance::FIRST_DELAY`]
-/// from now, then every [`maintenance::INTERVAL`]. The timers stop when the returned value drops.
+/// from now, then every [`maintenance::TICK_EVERY`], and every [`maintenance::BACKUP_POLL`] for the
+/// backup alone. The timers stop when the returned value drops.
 fn start_maintenance<C, K, T>(
     maintenance: Maintenance,
     controller: &Rc<RefCell<Controller<Store, C, K, T>>>,
-) -> (slint::Timer, slint::Timer)
+) -> [slint::Timer; 3]
 where
     C: snipdeck_platform::pipeline::Clipboard + host::ClipboardText + 'static,
     K: snipdeck_platform::pipeline::Keyboard + 'static,
@@ -999,11 +1001,26 @@ where
 {
     let maintenance = Rc::new(RefCell::new(maintenance));
     let controller = Rc::downgrade(controller);
-    let run: Rc<dyn Fn()> = Rc::new(move || {
+    // A full turn that found the controller busy: the next poll makes up for it.
+    let missed = std::cell::Cell::new(false);
+    let run: Rc<dyn Fn(bool)> = Rc::new(move |backup_only| {
         let Some(controller) = controller.upgrade() else {
             return;
         };
-        let ran = maintenance::run(&mut maintenance.borrow_mut(), &mut controller.borrow_mut());
+        let ran = {
+            // Busy in a handler (a dialog that runs its own event loop): the next poll does it.
+            let (Ok(mut jobs), Ok(mut controller)) =
+                (maintenance.try_borrow_mut(), controller.try_borrow_mut())
+            else {
+                missed.set(missed.get() || !backup_only);
+                return;
+            };
+            if backup_only && !missed.take() {
+                maintenance::run_backup(&mut jobs, &mut controller)
+            } else {
+                maintenance::run(&mut jobs, &mut controller)
+            }
+        };
         // The borrows are released: a daily backup goes to a worker now, and its toast is drawn
         // when it comes back.
         if let Some(job) = ran.backup {
@@ -1018,13 +1035,19 @@ where
     let every = slint::Timer::default();
     first.start(slint::TimerMode::SingleShot, maintenance::FIRST_DELAY, {
         let run = Rc::clone(&run);
-        move || run()
+        move || run(false)
     });
-    every.start(slint::TimerMode::Repeated, maintenance::INTERVAL, {
+    every.start(slint::TimerMode::Repeated, maintenance::TICK_EVERY, {
         let run = Rc::clone(&run);
-        move || run()
+        move || run(false)
     });
-    (first, every)
+    let backup = slint::Timer::default();
+    backup.start(
+        slint::TimerMode::Repeated,
+        maintenance::BACKUP_POLL,
+        move || run(true),
+    );
+    [first, every, backup]
 }
 
 /// Gives the tray its menu words (the language the UI is in) and puts the icon in the

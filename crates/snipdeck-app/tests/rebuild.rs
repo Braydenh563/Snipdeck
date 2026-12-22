@@ -83,7 +83,7 @@ fn add_item(ctl: &mut Ctl, title: &str) {
     let v = ctl.item_editor_view().expect("editor");
     let input = EditorInput {
         title: title.to_owned(),
-        content: "written after the backup".to_owned(),
+        content: format!("{title}, written after the backup"),
         ..v.fields.clone()
     };
     ctl.item_editor_save(&input);
@@ -497,4 +497,78 @@ fn a_library_that_cannot_be_opened_is_set_aside_and_rebuild_finds_the_backups() 
         "the first set-aside stays beside the new one"
     );
     assert_no_marker(dir.path());
+}
+
+/// Runs the backup the way the host's poll does, and says whether one was due.
+fn poll(m: &mut snipdeck_app::maintenance::Maintenance, ctl: &mut Ctl) -> bool {
+    let Some(job) = snipdeck_app::maintenance::run_backup(m, ctl).backup else {
+        return false;
+    };
+    let snipdeck_app::controller::ArchiveEnd::Daily(done) = ctl.finish_archive(job.run()) else {
+        panic!("a daily end");
+    };
+    m.backup_finished(done.map(Into::into));
+    true
+}
+
+#[test]
+fn what_was_added_on_the_first_day_survives_a_damaged_database() {
+    let dir = tempfile::tempdir().expect("dir");
+    let clock = FixedClock::new(now());
+    let later = |minutes: i64| {
+        clock.set(now() + jiff::SignedDuration::from_mins(minutes));
+    };
+    let maintenance =
+        || snipdeck_app::maintenance::Maintenance::new(dir.path(), Box::new(clock.clone()));
+    let backups = snipdeck_portable::backup::backups_dir(dir.path());
+
+    // The first backup comes seconds after the first start; then three items are added.
+    let mut ctl = start(dir.path());
+    let mut m = maintenance();
+    assert!(poll(&mut m, &mut ctl));
+    let mine = ["Bank details", "Reply to a customer", "Meeting notes"];
+    for title in mine {
+        add_item(&mut ctl, title);
+    }
+    later(25);
+    assert!(!poll(&mut m, &mut ctl), "not yet");
+    // A restart does not start the half hour again.
+    drop(ctl);
+    ctl = start_with(Store::open(dir.path()).expect("store"));
+    m = maintenance();
+    later(30);
+    assert!(poll(&mut m, &mut ctl));
+    drop(ctl);
+
+    let db = dir.path().join("snipdeck.db");
+    let mut bytes = fs::read(&db).expect("db");
+    bytes[..16].fill(0x42);
+    fs::write(&db, &bytes).expect("damage");
+    let (mut store, _) = snipdeck_app::paths::open_library_folder(dir.path(), &backups, now())
+        .expect("a fresh library");
+    let words = snipdeck_app::starter::StarterWords::english();
+    snipdeck_app::starter::ensure_first_run(&mut store, &words, now()).expect("starter");
+    ctl = start_with(store);
+    m = maintenance();
+    // The fresh library is backed up in turn, on the same day and under the same id.
+    add_item(&mut ctl, "Written in the fresh library");
+    later(60);
+    assert!(poll(&mut m, &mut ctl));
+
+    let id = ctl.library_id();
+    assert!(
+        snipdeck_portable::backup::list_backups(&backups)
+            .expect("list")
+            .iter()
+            .all(|f| f.owner.is_some() && f.owner == id),
+        "the worker's files carry the library's id"
+    );
+    let (file, _) = snipdeck_portable::backup::newest_readable_or_other(&backups, id.as_deref())
+        .expect("a backup");
+    assert!(ctl.rebuild_from_backup(dir.path(), &file.path));
+    let after = titles(&ctl);
+    for title in mine {
+        assert!(after.iter().any(|t| t == title), "{title}: {after:?}");
+    }
+    assert!(after.iter().any(|t| t == "Written in the fresh library"));
 }

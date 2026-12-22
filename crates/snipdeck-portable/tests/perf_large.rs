@@ -230,7 +230,10 @@ fn measure_a_large_library() {
         }
     }
 
-    if wants("read") || wants("search") || wants("export") || wants("restore") {
+    if ["read", "search", "export", "restore", "renew"]
+        .iter()
+        .any(|p| wants(p))
+    {
         let store = Store::open(&folder).unwrap();
         if wants("read") {
             for run in 0..3 {
@@ -289,6 +292,27 @@ fn measure_a_large_library() {
                 "A3 | export size | {:.1} MiB",
                 std::fs::metadata(&archive).unwrap().len() as f64 / MIB as f64
             );
+        }
+        if wants("renew") {
+            // The daily backup: the first of the day, a look that finds no change, a renewal.
+            let backups = scratch.join(format!("backups-{tag}"));
+            let _ = std::fs::remove_dir_all(&backups);
+            let mut store = store;
+            let run = |store: &Store, label: &str, hour: i8| {
+                let now = jiff::civil::date(2026, 11, 10)
+                    .at(hour, 0, 0, 0)
+                    .to_zoned(jiff::tz::TimeZone::UTC)
+                    .unwrap();
+                let start = Instant::now();
+                snipdeck_portable::backup::run_if_due(store, &backups, &now, 7, None).unwrap();
+                line(label, ms(start));
+            };
+            run(&store, "backup: first of the day", 8);
+            run(&store, "backup: nothing changed", 9);
+            let list = store.all_items().unwrap()[0].list_id;
+            common::text_item(&mut store, list, "New", "new");
+            run(&store, "backup: renewed", 10);
+            return;
         }
         drop(store);
         if wants("restore") {

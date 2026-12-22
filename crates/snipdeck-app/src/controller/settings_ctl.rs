@@ -333,8 +333,13 @@ fn erase_backup_files(folder: &Path, mine: Option<&str>) -> bool {
         return false;
     };
     let mut all = true;
-    for f in found.iter().filter(|f| !f.is_foreign_to(mine)) {
-        all &= snipdeck_portable::backup::delete_backup(folder, f).is_ok();
+    for f in &found {
+        if f.is_deletable_by(mine) {
+            all &= snipdeck_portable::backup::delete_backup(folder, f).is_ok();
+        } else {
+            // With its own id unknown, one that stays may be this library's.
+            all &= mine.is_some();
+        }
     }
     all
 }
@@ -1443,6 +1448,14 @@ mod erase_tests {
         fs::write(d.join("holiday.snipdeck"), b"mine").unwrap();
         fs::write(d.join("notes.txt"), b"mine").unwrap();
 
+        // Its own id could not be read: no library's files go, and it says so.
+        let owned = snipdeck_portable::backup::list_backups(d)
+            .unwrap()
+            .into_iter()
+            .filter(|f| f.owner.is_some())
+            .collect::<Vec<_>>();
+        assert!(!erase_backup_files(d, None));
+        assert!(owned.iter().all(|f| f.path.exists()));
         assert!(erase_backup_files(d, Some(mine)));
 
         let mut left: Vec<String> = fs::read_dir(d)

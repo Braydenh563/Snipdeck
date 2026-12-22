@@ -51,6 +51,11 @@ pub enum Depth {
 /// [`Error::File`] if it cannot be opened, [`Error::MissingEntry`] / [`Error::Malformed`] /
 /// [`Error::AssetMismatch`] if it is cut off, damaged or its counts disagree with its contents.
 pub fn check_archive_path(path: &Path, depth: Depth) -> Result<ArchiveSummary> {
+    read_checked(path, depth).map(|(summary, _)| summary)
+}
+
+/// [`check_archive_path`], and the document it read.
+pub(crate) fn read_checked(path: &Path, depth: Depth) -> Result<(ArchiveSummary, ItemsDoc)> {
     let file = File::open(path).map_err(|source| Error::File {
         path: path.to_owned(),
         source,
@@ -93,7 +98,7 @@ pub fn check_archive_path(path: &Path, depth: Depth) -> Result<ArchiveSummary> {
             }
         }
     }
-    Ok(ArchiveSummary {
+    let summary = ArchiveSummary {
         boards: doc.boards.len(),
         lists,
         items,
@@ -103,7 +108,8 @@ pub fn check_archive_path(path: &Path, depth: Depth) -> Result<ArchiveSummary> {
         skipped: manifest.skipped_unreadable,
         sensitive_omitted: manifest.sensitive_omitted,
         library_id: manifest.library_id,
-    })
+    };
+    Ok((summary, doc))
 }
 
 /// The bytes of a backup's `SNKEY1` key record and, if it has one, of its `SNKH1` history.
