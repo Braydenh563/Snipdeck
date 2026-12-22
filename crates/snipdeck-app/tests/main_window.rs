@@ -1852,28 +1852,8 @@ fn rig_with_two_groups() -> Rig {
 
 /// The same with cards of these titles below the groups.
 fn rig_with_two_groups_and(below: [&str; 3]) -> Rig {
-    use snipdeck_core::{Format, Formats, Item, ItemKind, List, Name, Placement};
-    use snipdeck_store::BlobStore;
-    let mut store = demo::store(now()).expect("demo store");
-    let board = store.boards().unwrap()[0].id;
-    let list = List::new(board, Name::new("Drag").unwrap(), now());
-    store.insert_list(&list, Placement::Last).unwrap();
-    for title in ["AAA", "BBB", "CCC", "DDD"].into_iter().chain(below) {
-        let mut item = Item::new(list.id, title.to_owned(), ItemKind::Text, now());
-        title.clone_into(&mut item.title);
-        let text = store.put(title.as_bytes().to_vec()).unwrap();
-        let formats = Formats::new(vec![Format::Text(text)]).unwrap();
-        store.insert_item(&item, &formats, Placement::Last).unwrap();
-    }
-    let r = rig_with(controller_on(store));
-    r.open_list(
-        r.list_names()
-            .iter()
-            .position(|n| n == "Drag")
-            .unwrap()
-            .try_into()
-            .unwrap(),
-    );
+    let [e, f, g] = below;
+    let r = rig_with_cards(&["AAA", "BBB", "CCC", "DDD", e, f, g]);
     // The cards are clicked before they are grouped, as a person does: CCC is then row 3, where DDD
     // is once One is folded.
     for (rows, titles, name) in [
@@ -1890,6 +1870,34 @@ fn rig_with_two_groups_and(below: [&str; 3]) -> Rig {
         r.ui.invoke_group_rename_ended();
         r.ctl.borrow_mut().main_clear_selection();
     }
+    slint::platform::update_timers_and_animations();
+    r
+}
+
+/// A new list with cards of these titles, open in the window.
+fn rig_with_cards(titles: &[&str]) -> Rig {
+    use snipdeck_core::{Format, Formats, Item, ItemKind, List, Name, Placement};
+    use snipdeck_store::BlobStore;
+    let mut store = demo::store(now()).expect("demo store");
+    let board = store.boards().unwrap()[0].id;
+    let list = List::new(board, Name::new("Drag").unwrap(), now());
+    store.insert_list(&list, Placement::Last).unwrap();
+    for title in titles {
+        let mut item = Item::new(list.id, (*title).to_owned(), ItemKind::Text, now());
+        (*title).clone_into(&mut item.title);
+        let text = store.put(title.as_bytes().to_vec()).unwrap();
+        let formats = Formats::new(vec![Format::Text(text)]).unwrap();
+        store.insert_item(&item, &formats, Placement::Last).unwrap();
+    }
+    let r = rig_with(controller_on(store));
+    r.open_list(
+        r.list_names()
+            .iter()
+            .position(|n| n == "Drag")
+            .unwrap()
+            .try_into()
+            .unwrap(),
+    );
     slint::platform::update_timers_and_animations();
     r
 }
@@ -1962,6 +1970,38 @@ fn a_drag_below_a_folded_group_moves_the_card_under_the_pointer() {
             r.titles(),
             ["One", "Two", "CCC", "EEE", "FFF", "GGG", "DDD"]
         );
+    });
+}
+
+/// Several drags in a row in a plain list, in every view: each moves its own card, to the place of
+/// the card it is dropped on.
+#[test]
+fn every_one_of_several_drags_moves_the_card_under_the_pointer() {
+    on_ui_thread(|| {
+        for view in [
+            Command::DensityComfortable,
+            Command::DensityCompact,
+            Command::ViewTile,
+        ] {
+            let r = rig_with_cards(&["AAA", "BBB", "CCC", "DDD", "EEE", "FFF"]);
+            r.ui.invoke_command_requested(view.id());
+            slint::platform::update_timers_and_animations();
+            let mut want = r.titles();
+            for (from, onto) in [
+                ("CCC", "EEE"),
+                ("DDD", "EEE"),
+                ("EEE", "FFF"),
+                ("FFF", "AAA"),
+                ("BBB", "DDD"),
+                ("AAA", "CCC"),
+            ] {
+                drag(&r, from, onto);
+                let at = want.iter().position(|t| t == onto).unwrap();
+                want.retain(|t| t != from);
+                want.insert(at, from.to_owned());
+                assert_eq!(r.titles(), want, "{view:?}: {from} onto {onto}");
+            }
+        }
     });
 }
 
