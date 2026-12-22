@@ -13002,7 +13002,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/tests/crash_hook.rs` | 1 |
 | `crates/snipdeck-app/tests/dropdown_window.rs` | 20 |
 | `crates/snipdeck-app/tests/editor_controller.rs` | 67 |
-| `crates/snipdeck-app/tests/editor_window.rs` | 42 |
+| `crates/snipdeck-app/tests/editor_window.rs` | 44 |
 | `crates/snipdeck-app/tests/everything_free.rs` | 4 |
 | `crates/snipdeck-app/tests/fill_window.rs` | 18 |
 | `crates/snipdeck-app/tests/help_window.rs` | 17 |
@@ -13230,7 +13230,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-ui/tests/colours_scroll_logic.rs` | 2 |
 | `crates/snipdeck-ui/tests/deck.rs` | 12 |
 | `crates/snipdeck-ui/tests/deck_logic.rs` | 1 |
-| `crates/snipdeck-ui/tests/editors.rs` | 39 |
+| `crates/snipdeck-ui/tests/editors.rs` | 40 |
 | `crates/snipdeck-ui/tests/editors_logic.rs` | 1 |
 | `crates/snipdeck-ui/tests/fill.rs` | 16 |
 | `crates/snipdeck-ui/tests/fill_logic.rs` | 1 |
