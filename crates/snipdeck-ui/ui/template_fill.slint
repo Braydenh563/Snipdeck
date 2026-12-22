@@ -342,6 +342,7 @@ export component TemplateFillWindow inherits Window {
                             root.fields[i].choice-index = index;
                             root.edited(i, field.options[index]);
                         }
+                        kept(index) => { root.answer-changed(i, field.options[index]); }
                         accepted(v) => { root.accepted(i); }
                     }
                 }

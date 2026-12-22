@@ -54,6 +54,8 @@ export component TemplateField inherits FocusScope {
     callback accepted(value: string);
     // choice: the user picked option `index`.
     callback chosen(index: int);
+    // choice: the user picked option `index`, which was chosen already. Nothing changed, but it is an answer.
+    callback kept(index: int);
     // date: the user picked a day in the month grid.
     callback date-picked(year: int, month: int, day: int);
     // date: the month grid opened or closed (the form uses this so Esc closes the grid before it cancels the form).
@@ -98,11 +100,14 @@ export component TemplateField inherits FocusScope {
     // scope would otherwise be an invisible stop in front of it that takes the typing and does nothing.
     focus-on-tab-navigation: false;
 
-    // Choosing the option that is already chosen is an answer too: the host hears of it.
     function choose(index: int) {
         if (root.enabled && index >= 0 && index < root.choices.length) {
-            root.choice-index = index;
-            root.chosen(index);
+            if (index == root.choice-index) {
+                root.kept(index);
+            } else {
+                root.choice-index = index;
+                root.chosen(index);
+            }
         }
     }
 

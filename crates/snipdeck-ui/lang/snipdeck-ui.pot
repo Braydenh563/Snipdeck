@@ -22,7 +22,7 @@ msgstr ""
 msgid "(new ID)"
 msgstr ""
 
-#: ui/components/template_field.slint:267 ui/components/template_field.slint:283
+#: ui/components/template_field.slint:272 ui/components/template_field.slint:288
 msgid "(none)"
 msgstr ""
 
@@ -766,7 +766,7 @@ msgstr ""
 msgid "Camera"
 msgstr ""
 
-#: ui/board_manager.slint:416 ui/components/hotkey_health.slint:39 ui/components/quick-add.slint:265 ui/editors.slint:2084 ui/editors.slint:2550 ui/editors.slint:3164 ui/editors.slint:3183 ui/help.slint:559 ui/list_manager.slint:379 ui/main_window.slint:4272 ui/master_password.slint:345 ui/master_password.slint:490 ui/settings.slint:1585 ui/settings.slint:1619 ui/settings.slint:2085 ui/settings.slint:2360 ui/settings.slint:2440 ui/template_fill.slint:421
+#: ui/board_manager.slint:416 ui/components/hotkey_health.slint:39 ui/components/quick-add.slint:265 ui/editors.slint:2084 ui/editors.slint:2550 ui/editors.slint:3164 ui/editors.slint:3183 ui/help.slint:559 ui/list_manager.slint:379 ui/main_window.slint:4272 ui/master_password.slint:345 ui/master_password.slint:490 ui/settings.slint:1585 ui/settings.slint:1619 ui/settings.slint:2085 ui/settings.slint:2360 ui/settings.slint:2440 ui/template_fill.slint:424
 msgid "Cancel"
 msgstr ""
 
@@ -1152,7 +1152,7 @@ msgstr ""
 msgid "Control"
 msgstr ""
 
-#: ui/template_fill.slint:407
+#: ui/template_fill.slint:410
 msgid "Control Enter"
 msgstr ""
 
@@ -2658,7 +2658,7 @@ msgstr[1] ""
 msgid "Import…"
 msgstr ""
 
-#: ui/components/template_field.slint:321
+#: ui/components/template_field.slint:326
 msgid "Include"
 msgstr ""
 
@@ -3550,7 +3550,7 @@ msgstr ""
 msgid "Next match"
 msgstr ""
 
-#: ui/components/template_field.slint:191
+#: ui/components/template_field.slint:196
 msgid "Next month"
 msgstr ""
 
@@ -4434,7 +4434,7 @@ msgstr ""
 msgid "Pick a colour: it shows as a dot beside the tag. Esc closes."
 msgstr ""
 
-#: ui/components/template_field.slint:166
+#: ui/components/template_field.slint:171
 msgid "Pick a date"
 msgstr ""
 
@@ -4574,7 +4574,7 @@ msgstr ""
 msgid "Presses Tab here, to move between the fields of a form"
 msgstr ""
 
-#: ui/components/detail-pane.slint:226 ui/editors.slint:579 ui/editors.slint:1229 ui/editors.slint:1236 ui/editors.slint:2446 ui/picker.slint:768 ui/picker.slint:815 ui/shortcut_texts.slint:126 ui/template_fill.slint:356 ui/template_fill.slint:373
+#: ui/components/detail-pane.slint:226 ui/editors.slint:579 ui/editors.slint:1229 ui/editors.slint:1236 ui/editors.slint:2446 ui/picker.slint:768 ui/picker.slint:815 ui/shortcut_texts.slint:126 ui/template_fill.slint:359 ui/template_fill.slint:376
 msgid "Preview"
 msgstr ""
 
@@ -4594,7 +4594,7 @@ msgstr ""
 msgid "Previous match"
 msgstr ""
 
-#: ui/components/template_field.slint:190
+#: ui/components/template_field.slint:195
 msgid "Previous month"
 msgstr ""
 
