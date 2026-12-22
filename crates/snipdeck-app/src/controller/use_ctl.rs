@@ -960,6 +960,7 @@ where
     /// Paste previous (the stack bar's Back, or its shortcut): the next Paste next pastes again
     /// the item pasted last. At the first item it says so.
     pub fn paste_back(&mut self) {
+        self.finish_waiting_use();
         let went = self.queue.back();
         crate::trace!(
             "paste back: {}",
@@ -977,6 +978,7 @@ where
     /// Paste from the first (the stack bar's Restart, or its shortcut): the run starts over, and
     /// a stack that was running can be marked again. At the first item it says so.
     pub fn paste_restart(&mut self) {
+        self.finish_waiting_use();
         let at_start = self.queue.position() == 0;
         crate::trace!(
             "paste restart: {}",
@@ -1003,10 +1005,7 @@ where
             self.fill_raised += 1;
             return None;
         }
-        // The press before this one still waits: it goes first, or this one would offer its item.
-        if self.next_use.is_some() {
-            self.drain_paste();
-        }
+        self.finish_waiting_use();
         self.on_target_changed();
         // An item purged since the last refresh must not hold the run's end back.
         self.prune_stack();
@@ -1227,6 +1226,14 @@ where
         }
     }
 
+    /// Lets a use that waits for the paste before it go first. The run ("Paste next", Back,
+    /// Restart) moves from where that use leaves it.
+    fn finish_waiting_use(&mut self) {
+        if self.next_use.is_some() {
+            self.drain_paste();
+        }
+    }
+
     /// Runs the use that waited for the paste that just ended, into the Target it was asked for
     /// over. When another window has come to the front since, the user is told and nothing else
     /// happens: they have moved on, and neither window may be typed into or taken away from them.
@@ -1432,7 +1439,7 @@ where
             selection = match grab {
                 Grab::Selection(clip) => clip.text.filter(|t| !t.is_empty()),
                 Grab::NotPutBack => {
-                    self.queue_toast(neutral(ToastMessage::ClipboardNotPutBack));
+                    self.clipboard_lost = true;
                     None
                 }
                 Grab::Excluded | Grab::NoAnswer | Grab::Unavailable => None,
@@ -1480,6 +1487,21 @@ where
     /// injection, and only if the user has not typed on or changed window by then. A template
     /// that needs answers erases nothing yet: the erase waits for the confirmed form.
     pub(super) fn run_use_erasing(
+        &mut self,
+        item: ItemId,
+        mode: UseMode,
+        answers: BTreeMap<String, String>,
+        transform: Option<Transform>,
+        erase: Option<Erasing<'_>>,
+    ) -> UseResult {
+        let result = self.run_use_now(item, mode, answers, transform, erase);
+        if std::mem::take(&mut self.clipboard_lost) {
+            self.queue_toast(neutral(ToastMessage::ClipboardNotPutBack));
+        }
+        result
+    }
+
+    fn run_use_now(
         &mut self,
         item: ItemId,
         mode: UseMode,
@@ -1833,12 +1855,11 @@ pub(super) fn in_front(target: &dyn TargetSource, aimed: Option<&Target>) -> boo
 }
 
 /// Whether "Paste next" goes on to the next item after a use that ended `outcome`: the paste went
-/// out, or the Target takes no paste at all (the copy is then what each step gives). Any other
-/// copy is a paste that did not happen, and the same item is offered again.
+/// out, or a copy is all there was to have (none was asked for, there is no Target, or it takes no
+/// paste). Any other copy is a paste that did not happen, and the same item is offered again.
 fn walk_moves_on(outcome: UseOutcome, route: &Route) -> bool {
     match outcome {
-        UseOutcome::Pasted | UseOutcome::PastedNotRestored => true,
-        UseOutcome::Copied => false,
+        UseOutcome::Pasted | UseOutcome::PastedNotRestored | UseOutcome::Copied => true,
         UseOutcome::CopiedInstead(_) => {
             matches!(route, Route::Copy(reason) if reason.is_final())
         }

@@ -1100,8 +1100,8 @@ msgstr "无法打开此片段"
 msgid "Couldn’t pick a colour from the screen"
 msgstr "无法从屏幕上取色"
 
-msgid "Couldn’t put back what you had copied: another program kept the clipboard busy."
-msgstr "无法恢复您之前复制的内容：另一个程序一直占用剪贴板。"
+msgid "Couldn’t put back what you had copied: another program kept the clipboard busy"
+msgstr "无法恢复您之前复制的内容：另一个程序一直占用剪贴板"
 
 msgid "Couldn’t reach the clipboard. Another app may be using it."
 msgstr "无法访问剪贴板。可能有其他应用正在使用它。"

@@ -1537,8 +1537,9 @@ mod tests {
         let mut w = World::new();
         let id = w.add(ItemKind::Template, false, "Ann{key:tab}Lee{key:enter}Done");
         let request = World::request(id, UseMode::Paste, PASTE);
-        // Tab and "Lee" go out; the window changes before Enter.
-        let used = w.run_watched(&request, true, 2).expect("used");
+        // Tab and "Lee" go out; the window changes before Enter (three looks: before the
+        // Tab, before "Lee" is written and before its paste key).
+        let used = w.run_watched(&request, true, 3).expect("used");
         assert_eq!(
             used.outcome,
             UseOutcome::CopiedInstead(PasteFailure::TargetUnavailable)

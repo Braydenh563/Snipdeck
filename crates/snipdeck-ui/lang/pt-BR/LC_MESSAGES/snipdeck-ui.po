@@ -1104,8 +1104,8 @@ msgstr "Não foi possível abrir este trecho"
 msgid "Couldn’t pick a colour from the screen"
 msgstr "Não foi possível escolher uma cor da tela"
 
-msgid "Couldn’t put back what you had copied: another program kept the clipboard busy."
-msgstr "Não foi possível restaurar o que você tinha copiado: outro programa manteve a área de transferência ocupada."
+msgid "Couldn’t put back what you had copied: another program kept the clipboard busy"
+msgstr "Não foi possível restaurar o que você tinha copiado: outro programa manteve a área de transferência ocupada"
 
 msgid "Couldn’t reach the clipboard. Another app may be using it."
 msgstr "Não foi possível acessar a área de transferência. Outro aplicativo pode estar usando-a."

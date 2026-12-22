@@ -1100,8 +1100,8 @@ msgstr "このスニペットを開けませんでした"
 msgid "Couldn’t pick a colour from the screen"
 msgstr "画面から色を選べませんでした"
 
-msgid "Couldn’t put back what you had copied: another program kept the clipboard busy."
-msgstr "コピーしてあった内容を元に戻せませんでした。別のプログラムがクリップボードを使用し続けていました。"
+msgid "Couldn’t put back what you had copied: another program kept the clipboard busy"
+msgstr "コピーしてあった内容を元に戻せませんでした。別のプログラムがクリップボードを使用し続けていました"
 
 msgid "Couldn’t reach the clipboard. Another app may be using it."
 msgstr "クリップボードにアクセスできませんでした。別のアプリが使用中の可能性があります。"

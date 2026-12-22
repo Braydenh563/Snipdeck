@@ -1104,8 +1104,8 @@ msgstr "No se pudo abrir este fragmento"
 msgid "Couldn’t pick a colour from the screen"
 msgstr "No se pudo tomar un color de la pantalla"
 
-msgid "Couldn’t put back what you had copied: another program kept the clipboard busy."
-msgstr "No se pudo restaurar lo que habías copiado: otro programa mantuvo ocupado el portapapeles."
+msgid "Couldn’t put back what you had copied: another program kept the clipboard busy"
+msgstr "No se pudo restaurar lo que habías copiado: otro programa mantuvo ocupado el portapapeles"
 
 msgid "Couldn’t reach the clipboard. Another app may be using it."
 msgstr "No se pudo acceder al portapapeles. Puede que otra aplicación lo esté usando."

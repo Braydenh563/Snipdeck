@@ -1104,8 +1104,8 @@ msgstr "Dieser Textbaustein konnte nicht geöffnet werden"
 msgid "Couldn’t pick a colour from the screen"
 msgstr "Vom Bildschirm konnte keine Farbe gewählt werden"
 
-msgid "Couldn’t put back what you had copied: another program kept the clipboard busy."
-msgstr "Was du kopiert hattest, konnte nicht wiederhergestellt werden: Ein anderes Programm hat die Zwischenablage blockiert."
+msgid "Couldn’t put back what you had copied: another program kept the clipboard busy"
+msgstr "Was du kopiert hattest, konnte nicht wiederhergestellt werden: Ein anderes Programm hat die Zwischenablage blockiert"
 
 msgid "Couldn’t reach the clipboard. Another app may be using it."
 msgstr "Auf die Zwischenablage kann nicht zugegriffen werden. Eine andere App verwendet sie vielleicht."

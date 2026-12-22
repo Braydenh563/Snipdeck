@@ -227,7 +227,9 @@ fn next_title(w: &World) -> Option<String> {
 fn a_stack_stays_on_the_item_that_was_not_pasted() {
     let mut w = world();
     stack(&mut w);
-    stuck_behind_chat(&mut w);
+    w.targets.refuse_refocus(true);
+    // Outlook when the key is pressed, the chat by the time it would be pasted into.
+    w.targets.switch_after_reads(2, Some(chat()));
     assert_eq!(w.ctl.paste_next(), Some(GONE));
     w.targets.refuse_refocus(false);
     w.targets.set(Some(outlook()));
@@ -280,7 +282,7 @@ fn a_stack_walks_on_through_an_elevated_target_that_only_takes_copies() {
 #[test]
 fn paste_next_with_a_form_open_brings_the_form_forward_as_it_is() {
     let mut w = world();
-    let id = template(&mut w, "Dear {prompt:Name}");
+    let id = template(&mut w, "Dear {field:Name}");
     w.ctl.toggle_stack_mark(id);
     w.ctl.toggle_stack_mark(w.ids[1]);
     assert_eq!(w.ctl.paste_next(), Some(UseResult::NeedsAnswers));
@@ -342,15 +344,13 @@ fn a_clipboard_that_never_comes_free_is_given_up_and_said() {
     w.ctl.services.clipboard.restore_forced_result = Some(Err(Error::Clipboard("busy".into())));
     w.ctl.on_hotkey(HotkeyAction::Capture);
     w.ctl.drain_paste();
-    let said = w.ctl.recent_toasts();
+    // It waits behind "Saved to Replies", the old text kept as an item.
+    assert_eq!(w.ctl.view().rows[0].title, "old clipboard");
     assert!(
-        said.contains(&ToastMessage::ClipboardNotPutBack)
-            || message(&w) == Some(ToastMessage::ClipboardNotPutBack)
-            || w.ctl
-                .pending_toast
-                .as_ref()
-                .is_some_and(|(t, _)| t.message == ToastMessage::ClipboardNotPutBack),
-        "{said:?}"
+        w.ctl
+            .toast_queue
+            .iter()
+            .any(|t| t.message == ToastMessage::ClipboardNotPutBack)
     );
 }
 

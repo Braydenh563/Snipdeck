@@ -842,10 +842,7 @@ where
             } else {
                 self.index_cache.note_use(id);
             }
-            if matches!(
-                result,
-                UseResult::Done(UseOutcome::Pasted | UseOutcome::PastedNotRestored)
-            ) {
+            if !matches!(result, UseResult::Done(UseOutcome::CopiedInstead(_))) {
                 self.queue.used(id);
             }
             self.refresh_logged("a paste");

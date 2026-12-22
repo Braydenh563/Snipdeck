@@ -328,6 +328,9 @@ pub struct Controller<S, C: Clipboard, K, T> {
     fill_seq: u64,
     /// Counts the times the open form was asked for again (see [`FillView::raised`]).
     fill_raised: u64,
+    /// Reading `{selection}` could not put the user's clipboard back: said after the use's own
+    /// toast.
+    clipboard_lost: bool,
     /// A typed trigger to erase once the fill form is confirmed.
     fill_erase: Option<views::FillErase>,
     /// The text selected in the Target, read before a fill form took the focus, for the use
@@ -710,6 +713,7 @@ where
             selection_for_use: None,
             fill_seq: 0,
             fill_raised: 0,
+            clipboard_lost: false,
             queue: PasteQueue::default(),
             stack: Vec::new(),
             hints: crate::hints::Hints::default(),

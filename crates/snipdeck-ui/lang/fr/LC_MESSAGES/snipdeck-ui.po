@@ -1104,8 +1104,8 @@ msgstr "Impossible d'ouvrir cet extrait"
 msgid "Couldn’t pick a colour from the screen"
 msgstr "Impossible de choisir une couleur à l'écran"
 
-msgid "Couldn’t put back what you had copied: another program kept the clipboard busy."
-msgstr "Impossible de rétablir ce que vous aviez copié : un autre programme occupait le presse-papiers."
+msgid "Couldn’t put back what you had copied: another program kept the clipboard busy"
+msgstr "Impossible de rétablir ce que vous aviez copié : un autre programme occupait le presse-papiers"
 
 msgid "Couldn’t reach the clipboard. Another app may be using it."
 msgstr "Impossible d’accéder au presse-papiers. Une autre application l’utilise peut-être."

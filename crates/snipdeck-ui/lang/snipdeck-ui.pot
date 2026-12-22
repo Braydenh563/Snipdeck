@@ -1467,7 +1467,7 @@ msgid "Couldn’t pick a colour from the screen"
 msgstr ""
 
 #: ui/toast_texts.slint:693
-msgid "Couldn’t put back what you had copied: another program kept the clipboard busy."
+msgid "Couldn’t put back what you had copied: another program kept the clipboard busy"
 msgstr ""
 
 #: ui/toast_texts.slint:40
