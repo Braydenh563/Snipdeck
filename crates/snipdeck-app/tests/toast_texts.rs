@@ -196,14 +196,18 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::BackupNeedsPassword { .. } => 161,
         ToastMessage::SavedColoursTrashed { .. } => 162,
         ToastMessage::AddedSomeFilesText { .. } => 163,
-        ToastMessage::BackupPasswordAccepted => 167,
-        ToastMessage::BackupPasswordLeft => 168,
-        ToastMessage::LibraryKeyNotOpened => 169,
-        ToastMessage::CopyKeyUnavailable => 170,
+        ToastMessage::UndoneAsText { .. } => 167,
+        ToastMessage::LibraryBeingChecked => 168,
+        ToastMessage::DeleteFailed(_) => 169,
+        ToastMessage::MasterReSealFailed => 170,
+        ToastMessage::BackupPasswordAccepted => 171,
+        ToastMessage::BackupPasswordLeft => 172,
+        ToastMessage::LibraryKeyNotOpened => 173,
+        ToastMessage::CopyKeyUnavailable => 174,
     }
 }
 
-const VARIANTS: usize = 171;
+const VARIANTS: usize = 175;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -426,6 +430,9 @@ fn samples() -> Vec<ToastMessage> {
         M::UseFailed(Cause::DiskFull),
         M::DailyBackupFailed(Cause::InUse),
         M::TrashPurgeFailed,
+        M::LibraryBeingChecked,
+        M::DeleteFailed(Cause::Other),
+        M::MasterReSealFailed,
         M::ChangeFailed(Cause::Other),
         M::BackupRestored {
             items: 0,
@@ -491,6 +498,9 @@ fn samples() -> Vec<ToastMessage> {
             into: s("Work"),
         },
         M::UndoStopped,
+        M::UndoneAsText {
+            action: snipdeck_app::history::Action::Edit,
+        },
         M::HistoryStepLost,
         M::DockSet(None),
         M::DockSet(Some(DockEdge::Left)),
