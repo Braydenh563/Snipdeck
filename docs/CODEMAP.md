@@ -10731,18 +10731,18 @@ MAX_TRIGGERS_LISTED | crates/snipdeck-portable/src/report.rs:12
 Warning | crates/snipdeck-portable/src/report.rs:17
 Note | crates/snipdeck-portable/src/report.rs:111
 impl fmt::Display for Note | crates/snipdeck-portable/src/report.rs:273
-fmt | crates/snipdeck-portable/src/report.rs:274
-plural | crates/snipdeck-portable/src/report.rs:390
-impl fmt::Display for Warning | crates/snipdeck-portable/src/report.rs:398
-fmt | crates/snipdeck-portable/src/report.rs:399
-impl Warning | crates/snipdeck-portable/src/report.rs:486
-is_about_the_whole | crates/snipdeck-portable/src/report.rs:489
-ImportReport | crates/snipdeck-portable/src/report.rs:510
-impl ImportReport | crates/snipdeck-portable/src/report.rs:543
-warn | crates/snipdeck-portable/src/report.rs:548
-has_warnings | crates/snipdeck-portable/src/report.rs:570
-tests | crates/snipdeck-portable/src/report.rs:576
-counts_read_as_one_item_was_and_two_items_were | crates/snipdeck-portable/src/report.rs:580
+fmt | crates/snipdeck-portable/src/report.rs:275
+plural | crates/snipdeck-portable/src/report.rs:391
+impl fmt::Display for Warning | crates/snipdeck-portable/src/report.rs:399
+fmt | crates/snipdeck-portable/src/report.rs:400
+impl Warning | crates/snipdeck-portable/src/report.rs:487
+is_about_the_whole | crates/snipdeck-portable/src/report.rs:490
+ImportReport | crates/snipdeck-portable/src/report.rs:511
+impl ImportReport | crates/snipdeck-portable/src/report.rs:544
+warn | crates/snipdeck-portable/src/report.rs:549
+has_warnings | crates/snipdeck-portable/src/report.rs:571
+tests | crates/snipdeck-portable/src/report.rs:577
+counts_read_as_one_item_was_and_two_items_were | crates/snipdeck-portable/src/report.rs:581
 
 ### crates/snipdeck-shell/src/command.rs
 

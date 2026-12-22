@@ -112,7 +112,7 @@ export global ToastTexts {
         return @tr("Added to {} as text. The file itself is not kept.", list);
     }
     pure public function added-some-files-text(list: string) -> string {
-        return @tr("Added to {} as text; the files themselves are not kept. Some were skipped: folders, and files that are empty, too large or unreadable.", list);
+        return @tr("Added to {} as text only. Some were skipped: folders, and empty, too large or unreadable files.", list);
     }
     pure public function added-some-files(list: string) -> string {
         return @tr("Added to {}. Some were skipped: folders, and files that are empty, too large or unreadable.", list);

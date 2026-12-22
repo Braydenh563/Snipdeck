@@ -253,11 +253,11 @@ msgstr "タグの追加、名前の変更、入れ子、統合、削除ができ
 msgid "Added to {}"
 msgstr "{} に追加しました"
 
+msgid "Added to {} as text only. Some were skipped: folders, and empty, too large or unreadable files."
+msgstr "{} にテキストのみ追加しました。一部はスキップしました：フォルダーと、空、大きすぎる、または読み取れないファイル。"
+
 msgid "Added to {} as text. The file itself is not kept."
 msgstr "{} にテキストとして追加しました。ファイルそのものは保存されません。"
-
-msgid "Added to {} as text; the files themselves are not kept. Some were skipped: folders, and files that are empty, too large or unreadable."
-msgstr "{} にテキストとして追加しました。ファイルそのものは保存されません。フォルダー、および空・大きすぎる・読み取れないファイルはスキップしました。"
 
 msgid "Added to {}. Some were skipped: folders, and files that are empty, too large or unreadable."
 msgstr "{} に追加しました。フォルダー、および空・大きすぎる・読み取れないファイルはスキップしました。"
@@ -6014,9 +6014,9 @@ msgstr[0] "サブフォルダー内の {} 個のフォルダーは読み込ま�
 msgid "{} found"
 msgstr "{} 件見つかりました"
 
-msgid "{} group is over the limit on lists, so its items are in “{}”."
-msgid_plural "{} groups are over the limit on lists, so their items are in “{}”."
-msgstr[0] "{} 個のグループはリスト数の上限を超えたため、そのスニペットは「{}」にあります。"
+msgid "{} group did not get its own list because of the limit on lists, so its items are in “{}”."
+msgid_plural "{} groups did not get their own list because of the limit on lists, so their items are in “{}”."
+msgstr[0] "リスト数の上限のため {} 個のグループは専用リストがありません。そのスニペットは「{}」にあります。"
 
 msgid "{} h ago"
 msgstr "{}時間前"
@@ -6050,9 +6050,6 @@ msgstr "{} が閉じられていません。その部分の後に {} を追加�
 
 msgid "{} is never closed; write {} for a literal {}"
 msgstr "{} が閉じられていません。{} と書くと文字としての {} になります"
-
-msgid "{} is not UTF-8, so it was read as Windows Western text. Check that it reads correctly, accented letters above all."
-msgstr "{} は UTF-8 ではないため、Windows の欧文テキストとして読み込みました。正しく読めるか、特にアクセント付き文字を確認してください。"
 
 msgid "{} is not valid UTF-8, so characters that could not be read were replaced."
 msgstr "{} は有効な UTF-8 ではないため、読めない文字は置き換えられました。"
@@ -6102,6 +6099,9 @@ msgstr[0] "読み取れない添付ファイルがあるため、このファイ
 msgid "{} match in all boards"
 msgid_plural "{} matches in all boards"
 msgstr[0] "すべてのボードに {} 件一致"
+
+msgid "{} may have been saved in an older format. After importing, check that accented letters look right."
+msgstr "{} は古い形式で保存された可能性があります。インポート後、アクセント付きの文字が正しく表示されるか確認してください。"
 
 msgid "{} min ago"
 msgstr "{}分前"
@@ -6240,8 +6240,8 @@ msgstr "{}/{}"
 msgid "{}: Snipdeck does not know the date format {}, so it was left as written."
 msgstr "{}：Snipdeck は日付の形式 {} を認識しないため、そのままにしました。"
 
-msgid "{}: a sensitive item cannot have a trigger, so it was imported without {}."
-msgstr "{}：機密スニペットにはトリガーを設定できないため、{} なしで取り込みました。"
+msgid "{}: a sensitive item cannot have a trigger, so it was imported without the trigger {}."
+msgstr "{}: 機密スニペットにはトリガーを設定できないため、トリガー {} なしでインポートしました。"
 
 msgid "{}: contrast"
 msgstr "{}：コントラスト"
@@ -6273,8 +6273,8 @@ msgstr "{}：1 行目は Snipdeck が認識できる見出しではないため�
 msgid "{}: the form field {} has no Snipdeck equivalent and was left as written."
 msgstr "{}：フォームフィールド {} に相当する Snipdeck の機能がないため、そのままにしました。"
 
-msgid "{}: the quotation mark opened in row {} is never closed, so everything after it went into one item."
-msgstr "{}：{} 行目で開いた引用符が閉じられていないため、それ以降はすべて 1 つのスニペットになりました。"
+msgid "{}: the quotation mark opened in row {} is never closed, so everything after it went into one item. Correct that row in the file and import it again."
+msgstr "{}: {} 行目で開いた引用符が閉じられていないため、それ以降はすべて 1 つのスニペットになりました。ファイルのその行を修正して、もう一度インポートしてください。"
 
 msgid "{}: the trigger {} and {} start alike, so the shorter one fires first."
 msgstr "{}：トリガー {} と {} は先頭が同じなので、短い方が先に動作します。"
