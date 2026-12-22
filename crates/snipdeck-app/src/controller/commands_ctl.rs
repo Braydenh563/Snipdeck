@@ -222,7 +222,7 @@ where
             Command::ManageBoards => self.main_manage_boards_open(),
             Command::ManageLists => self.main_manage_lists_open(),
             Command::Lock => self.lock_now(),
-            Command::Quit => self.pending.push(Effect::Quit),
+            Command::Quit => self.quit_later(),
             Command::Symbols | Command::Colours | Command::PickColour | Command::SavedColours => {
                 self.run_tab_command(command);
             }

@@ -1526,6 +1526,8 @@ where
             .main_drop_row(index(from), index(onto)));
         wire!(on_row_dropped_above, |ctl, from, onto| ctl
             .main_drop_row_above(index(from), index(onto)));
+        wire!(on_row_dropped_below, |ctl, from, onto| ctl
+            .main_drop_row_below(index(from), index(onto)));
         wire!(on_row_dropped_on_list, |ctl, row, list| ctl
             .main_drop_on_list(index(row), index(list)));
         wire!(on_row_dropped_on_trash, |ctl, row| ctl
@@ -1618,6 +1620,45 @@ where
                     w.set_quick_keep_ticks(w.get_quick_keep_ticks().wrapping_add(1));
                 }
             });
+        }
+        {
+            // Read and emptied by the lock, which holds the controller: only the window is touched.
+            let weak = window.as_weak();
+            core.controller.borrow_mut().set_quick_box(
+                Origin::Main,
+                Rc::new(move || {
+                    let w = weak.upgrade()?;
+                    let (text, title) = (w.get_quick_text(), w.get_quick_title());
+                    if !w.get_quick_sensitive() {
+                        return None;
+                    }
+                    let kind = if w.get_quick_kind_touched() {
+                        w.get_quick_chosen_kind()
+                    } else {
+                        crate::binding::detect_kind_index(&text)
+                    };
+                    crate::binding::empty_field(
+                        &w,
+                        ui::MainWindow::get_quick_text,
+                        ui::MainWindow::set_quick_text,
+                    );
+                    crate::binding::empty_field(
+                        &w,
+                        ui::MainWindow::get_quick_title,
+                        ui::MainWindow::set_quick_title,
+                    );
+                    w.set_quick_kind_touched(false);
+                    // Sensitive stays on: whoever types on is still typing a secret.
+                    if text.trim().is_empty() && title.trim().is_empty() {
+                        return None;
+                    }
+                    Some(crate::controller::QuickText {
+                        text: text.to_string(),
+                        title: title.to_string(),
+                        kind: crate::binding::kind_of_index(kind),
+                    })
+                }),
+            );
         }
         window.on_detect_kind(|text| crate::binding::detect_kind_index(text.as_str()));
         window.on_is_multi_line(|text| text.contains('\n'));

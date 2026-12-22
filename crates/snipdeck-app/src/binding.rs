@@ -1682,6 +1682,45 @@ where
                 }
             });
         }
+        {
+            // Read and emptied by the lock, which holds the controller: only the window is touched.
+            let weak = window.as_weak();
+            core.controller.borrow_mut().set_quick_box(
+                crate::item_editor::Origin::Panel,
+                Rc::new(move || {
+                    let w = weak.upgrade()?;
+                    let (text, title) = (w.get_quick_text(), w.get_quick_title());
+                    if !w.get_quick_sensitive() {
+                        return None;
+                    }
+                    let kind = if w.get_quick_kind_touched() {
+                        w.get_quick_chosen_kind()
+                    } else {
+                        detect_kind_index(&text)
+                    };
+                    empty_field(
+                        &w,
+                        ui::PanelWindow::get_quick_text,
+                        ui::PanelWindow::set_quick_text,
+                    );
+                    empty_field(
+                        &w,
+                        ui::PanelWindow::get_quick_title,
+                        ui::PanelWindow::set_quick_title,
+                    );
+                    w.set_quick_kind_touched(false);
+                    // Sensitive stays on: whoever types on is still typing a secret.
+                    if text.trim().is_empty() && title.trim().is_empty() {
+                        return None;
+                    }
+                    Some(crate::controller::QuickText {
+                        text: text.to_string(),
+                        title: title.to_string(),
+                        kind: kind_of_index(kind),
+                    })
+                }),
+            );
+        }
         window.on_detect_kind(|text| detect_kind_index(text.as_str()));
         window.on_is_multi_line(|text| text.contains('\n'));
         window.on_payload_text(|data| {
@@ -1718,6 +1757,8 @@ where
             .panel_drop_row(index(from), index(onto)));
         wire!(on_row_dropped_above, |ctl, from, onto| ctl
             .panel_drop_row_above(index(from), index(onto)));
+        wire!(on_row_dropped_below, |ctl, from, onto| ctl
+            .panel_drop_row_below(index(from), index(onto)));
         wire!(on_row_dropped_on_tab, |ctl, row, tab| ctl
             .panel_drop_on_tab(index(row), index(tab)));
         wire!(on_text_dropped, |ctl, text| ctl
@@ -2264,6 +2305,32 @@ mod recent_cursor_tests {
         assert_eq!(cursor_after(&[5, 4, 3], 2, &[6, 5, 4]), None);
         assert_eq!(cursor_after(&[], 3, &[1]), None);
     }
+}
+
+/// Empties a text field of `w`, its own undo history included. Slint forgets that history when the
+/// app gives the field another text than the one it has, one turn of the event loop later. So a
+/// field that is empty already, where Ctrl+Z would bring back what was deleted, gets a space first.
+pub(crate) fn empty_field<W: ComponentHandle + 'static>(
+    w: &W,
+    get: fn(&W) -> slint::SharedString,
+    set: fn(&W, slint::SharedString),
+) {
+    if !get(w).is_empty() {
+        set(w, slint::SharedString::new());
+        return;
+    }
+    set(w, " ".into());
+    let weak = w.as_weak();
+    // The first timer may fire in the turn that also tells the field; the second one is after it.
+    slint::Timer::single_shot(std::time::Duration::ZERO, move || {
+        slint::Timer::single_shot(std::time::Duration::ZERO, move || {
+            if let Some(w) = weak.upgrade()
+                && get(&w) == " "
+            {
+                set(&w, slint::SharedString::new());
+            }
+        });
+    });
 }
 
 /// What `text` looks like, as the quick-add box's kind chip (0 Text, 1 Link, 2 Template, 3 Code).

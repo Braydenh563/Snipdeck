@@ -5,8 +5,8 @@
 use snipdeck_core::{BoardId, Group, Item, ItemId, List, ListId, Placement, Tag, Timestamp};
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
 use snipdeck_store::{
-    Batch, BoardRepo, GroupDelete, GroupEnd, GroupRepo, ItemRepo, ListRepo, TagRepo, TrashRepo,
-    Trashable, TriggerRepo,
+    Batch, BoardRepo, GroupDelete, GroupRepo, ItemRepo, ListRepo, TagRepo, TrashRepo, Trashable,
+    TriggerRepo,
 };
 
 use super::{Controller, Library, Toast, ToastKind, ToastMessage, failed};
@@ -408,16 +408,6 @@ fn apply(
         Change::Reparent { group, to, .. } => b.reparent_group(*group, to.0, to.1)?,
         Change::Rename { after, .. } => b.update_group(after)?,
         Change::MoveRun { group, to, .. } => b.move_run(*group, *to)?,
-        Change::Join { item, group, .. } => b.join_group(*item, *group, GroupEnd::First)?,
-        Change::Leave {
-            item,
-            from,
-            from_group,
-            ..
-        } => {
-            b.seat_item(*item, *from)?;
-            regroup(b, *item, from_group.as_ref())?;
-        }
         Change::Regroup { item, group } => regroup(b, *item, group.as_ref())?,
         Change::Rewrite { after, .. } => match after {
             Record::Tag(tag) => b.update_tag(tag)?,
@@ -449,6 +439,9 @@ fn put_back(b: &mut Batch<'_>, after: &Snap, plain: &mut bool) -> snipdeck_store
     let live: std::collections::BTreeSet<_> = b.tags()?.into_iter().map(|t| t.id).collect();
     item.tags.retain(|t| live.contains(t));
     item.preview = preview_after(b, after)?;
+    // An edit that moved the item has a place change of its own. Else the item stays in the list it
+    // is in now: a later move may be forgotten, and undoing a pin is no move.
+    item.list_id = b.item(item.id)?.list_id;
     // The files the edit left without an owner were deleted with it: put back first.
     if after.formats.is_some() {
         let text = after.text.as_ref().map(|t| t.as_bytes().to_vec());

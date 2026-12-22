@@ -11,7 +11,7 @@ use super::{
 };
 use crate::{
     host::ClipboardText,
-    main_window::{reorder, reorder_many},
+    main_window::reorder,
     panel::UseLabel,
     settings::{PanelClick, PanelEnter, PanelMiddleClick, Settings, Theme},
     settings_store::{Poll, SettingsSaver},
@@ -328,7 +328,7 @@ where
 
     /// What a drag that starts on row `row` carries: the marked rows when `row` is one of them,
     /// else just that row; a row collapsed to "Deleted · Undo" never goes along.
-    fn drag_targets(&self, row: usize) -> Vec<ItemId> {
+    pub(super) fn drag_targets(&self, row: usize) -> Vec<ItemId> {
         let live: Vec<ItemId> = self
             .model
             .rows()
@@ -347,8 +347,14 @@ where
     /// header lands above the group instead of joining it; any other row takes it as a plain drop.
     pub fn panel_drop_row_above(&mut self, from: usize, onto: usize) {
         if !self.drop_above_group(super::group_ctl::Surface::Panel, from, onto) {
-            self.panel_drop_row(from, onto);
+            self.panel_drop(from, onto, Some(true));
         }
+    }
+
+    /// A drag of row `from` ended on the lower half of the first card of a group: it lands after that
+    /// card, whatever side it came from.
+    pub fn panel_drop_row_below(&mut self, from: usize, onto: usize) {
+        self.panel_drop(from, onto, Some(false));
     }
 
     /// A drag of Panel row `from` ended on row `onto`: the item takes that row's place; when `from`
@@ -356,6 +362,11 @@ where
     /// order, as one history step. Like the Main window, only a list in manual order, with no
     /// search running, can be arranged.
     pub fn panel_drop_row(&mut self, from: usize, onto: usize) {
+        self.panel_drop(from, onto, None);
+    }
+
+    /// `before`: which side of the card the pointer said, if any.
+    fn panel_drop(&mut self, from: usize, onto: usize, before: Option<bool>) {
         if self.group_drop(from, onto) {
             return;
         }
@@ -369,25 +380,15 @@ where
             self.offer_manual_for_panel();
             return;
         }
-        let Some(list) = self.model.list().map(|l| l.id) else {
-            return;
-        };
-        let order = self.model.manual_order();
-        let Some(placements) = reorder_many(&order, &self.drag_targets(from), target) else {
-            return;
-        };
-        let moves: Vec<_> = placements
-            .into_iter()
-            .map(|(id, at)| (id, list, at))
-            .collect();
-        match self.move_items(&moves) {
-            Ok(changes) => {
-                self.record_step(crate::history::Action::Reorder, changes);
+        match self.drop_on_card(super::group_ctl::Surface::Panel, from, target, before) {
+            Ok(false) => {}
+            Ok(true) => {
                 if !self.library_changed() {
                     return;
                 }
                 self.model.select_item(first);
-                let at = self.model.manual_order().iter().position(|i| *i == first);
+                let order = self.model.manual_order();
+                let at = order.iter().position(|i| *i == first);
                 self.announce_placed(at.map_or(1, |a| a + 1), order.len());
             }
             Err(_) => self.show_toast(failed()),

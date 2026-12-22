@@ -1819,6 +1819,9 @@ msgstr "Dá ao Painel um botão na barra de tarefas e uma entrada no Alt+Tab enq
 msgid "Globe"
 msgstr "Globo"
 
+msgid "Go back"
+msgstr "Voltar"
+
 msgid "Go to All items"
 msgstr "Ir para Todos os trechos"
 
@@ -3640,6 +3643,12 @@ msgstr "Sair"
 msgid "Quit Snipdeck"
 msgstr "Sair do Snipdeck"
 
+msgid "Quit and lose it"
+msgstr "Sair e perder"
+
+msgid "Quit and lose what you typed?"
+msgstr "Sair e perder o que você digitou?"
+
 msgid "RGB"
 msgstr "RGB"
 
@@ -4507,6 +4516,12 @@ msgstr "Itens"
 
 msgid "Some files were left out: together they are over 64 MB"
 msgstr "Alguns arquivos foram deixados de fora: juntos, passam de 64 MB"
+
+msgid "Something you typed in a sensitive item is not saved yet. To get it back, close the editor that is open now."
+msgstr "Algo que você digitou em um trecho sensível ainda não foi salvo. Para recuperar, feche o editor que está aberto agora."
+
+msgid "Something you typed in a sensitive item is not saved yet. Unlock to get it back, or quit and lose it."
+msgstr "Algo que você digitou em um trecho sensível ainda não foi salvo. Desbloqueie para recuperar, ou saia e perca."
 
 msgid "Sort by"
 msgstr "Ordenar por"
@@ -5739,8 +5754,8 @@ msgstr "Sua biblioteca foi bloqueada depois de um tempo. O formulário do modelo
 msgid "Your library locked after a while. The sensitive item you were editing was closed without saving."
 msgstr "Sua biblioteca foi bloqueada depois de um tempo. O trecho sensível que você editava foi fechado sem salvar."
 
-msgid "Your library locked. What you were typing in the sensitive item is kept, and comes back when you unlock."
-msgstr "Sua biblioteca bloqueou. O que você digitava no trecho sensível foi guardado e volta ao desbloquear."
+msgid "Your library locked. What you were typing comes back when you unlock, as long as Snipdeck stays open."
+msgstr "Sua biblioteca bloqueou. O que você digitava volta ao desbloquear, desde que o Snipdeck continue aberto."
 
 msgid "Your library was erased"
 msgstr "Sua biblioteca foi apagada"

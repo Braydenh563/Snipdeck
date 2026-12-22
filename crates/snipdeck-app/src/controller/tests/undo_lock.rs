@@ -1073,3 +1073,27 @@ fn undo_of_delete_list_keeping_its_items_brings_its_groups_back() {
         }
     }
 }
+
+/// The drag that is kept seats Two after One, and the lost one had moved One.
+#[test]
+fn a_drag_beside_a_card_that_a_lost_drag_moved_is_lost_too() {
+    let mut w = world();
+    let list = w.ctl.store.item(w.ids[0]).expect("item").list_id;
+    let five = add(&mut w.ctl.store, list, ItemKind::Text, "Five", "fifth");
+    w.ctl.library_changed();
+    w.ctl.main_open(Section::List(list)); // One Two Three Greeting Five
+    w.ctl.main_drop_row(1, 0); // Two One Three Greeting Five
+    w.ctl.main_select(1, SelectMode::Replace);
+    w.ctl.main_select(4, SelectMode::Toggle);
+    w.ctl.main_drop_row(1, 2); // One and Five after Three
+    let moved = ["Two", "Three", "One", "Greeting"];
+    delete(&mut w, &[five]);
+    w.ctl.purge_entries(&[Trashable::Item(five)]);
+    assert_eq!(titles(&w, list), moved);
+    w.ctl.undo();
+    assert_eq!(
+        titles(&w, list),
+        moved,
+        "Two never stood after One down here"
+    );
+}

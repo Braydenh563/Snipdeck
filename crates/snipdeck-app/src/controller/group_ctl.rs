@@ -4,7 +4,7 @@
 
 use snipdeck_core::{Group, GroupId, GroupTree, ItemId, ListId, MAX_GROUP_DEPTH, Name, Placement};
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
-use snipdeck_store::{GroupDelete, GroupRepo, GroupRun};
+use snipdeck_store::{Batch, GroupDelete, GroupRepo, GroupRun, ItemRepo};
 
 use super::{Controller, Library, failed, neutral};
 use crate::main_window::{Key as MainKey, NameError};
@@ -954,7 +954,10 @@ where
                 moved
             }
             (None, Some(t)) => match a {
-                DragRow::Item { id, real: true } => self.join_dropped(s, id, &t),
+                DragRow::Item { real: true, .. } => {
+                    let ids = self.dragged(s, from);
+                    self.join_dropped(s, &ids, &t).map(|_| ())
+                }
                 _ => return true,
             },
             _ => return true,
@@ -976,7 +979,11 @@ where
     /// a folded group is stepped over whole, an open group's header is joined at its top.
     /// One undo step, none when nothing changes. `false`: not a case for this path.
     pub(super) fn main_move_item_on(&mut self, from: usize, delta: isize) -> bool {
-        if !self.main.shows_groups() || self.main.open_groups().is_empty() {
+        // In a list that sorts itself the caller offers manual order.
+        if !self.main.shows_groups()
+            || !self.main.reorderable()
+            || self.main.open_groups().is_empty()
+        {
             return false;
         }
         let (Some(MainKey::Item(id)), Some(list)) = (
@@ -985,16 +992,28 @@ where
         ) else {
             return false;
         };
-        let Some(beside) = from.checked_add_signed(delta) else {
+        // Marked rows move as one block, past the row beside the first or last of them (MAIN-11).
+        let ids = self.dragged(Surface::Main, from);
+        let keys = self.main.keys();
+        let marked = |k: &MainKey| matches!(k, MainKey::Item(i) if ids.contains(i));
+        let edge = if delta < 0 {
+            keys.iter().position(marked)
+        } else {
+            keys.iter().rposition(marked)
+        };
+        let Some(beside) = edge.and_then(|at| at.checked_add_signed(delta)) else {
             return true;
         };
         let order = self.group_order(Surface::Main, list);
-        let old = self.group_of_item(Surface::Main, id);
-        let (to, want) = match self.main.keys().get(beside).copied() {
+        let old = edge.and_then(|at| keys.get(at)).and_then(|k| match k {
+            MainKey::Item(i) => self.group_of_item(Surface::Main, *i),
+            _ => None,
+        });
+        let (to, want) = match keys.get(beside).copied() {
             Some(MainKey::Item(n)) => {
                 let want = self.group_of_item(Surface::Main, n).map(|r| r.group.id);
                 let to = if delta < 0 {
-                    place_before(&order, n, &[id])
+                    place_before(&order, n, &ids)
                 } else {
                     Some(Placement::After(n))
                 };
@@ -1006,19 +1025,19 @@ where
                 };
                 if old.as_ref().is_some_and(|o| o.group.id == g) {
                     // Past its own header: out of the group (into the one it is nested in), above it.
-                    (place_before(&order, id, &[id]), run.group.parent)
+                    (place_before(&order, ids[0], &ids), run.group.parent)
                 } else if run.group.collapsed {
                     let to = if delta < 0 {
                         run.run
                             .first()
-                            .and_then(|first| place_before(&order, *first, &[id]))
+                            .and_then(|first| place_before(&order, *first, &ids))
                     } else {
                         run.run.last().map(|last| Placement::After(*last))
                     };
                     (to, run.group.parent)
                 } else {
                     // An open group's header below: the item joins it at its top.
-                    let joined = self.join_dropped(Surface::Main, id, &run);
+                    let joined = self.join_dropped(Surface::Main, &ids, &run);
                     self.finish_item_move(joined.is_ok(), id);
                     return true;
                 }
@@ -1028,62 +1047,127 @@ where
         let Some(to) = to else {
             return true;
         };
-        self.place_item_in(Surface::Main, id, list, to, want, old.as_ref());
+        let done = self.place_items_in(&order, &ids, list, to, want);
+        self.finish_item_move(done.is_ok(), id);
         true
     }
 
-    /// Item `id` of `list` goes to `to`, and into the group `want` (none: out of any group), as one
-    /// undo step (none when nothing changes), then the Main window follows it.
-    fn place_item_in(
+    /// The items `ids` of `list` go to `to` as one block, in this order, and into the group `want`
+    /// (none: out of any group), given the list's present `order`, as one undo step (none when nothing changes). Whether something changed.
+    fn place_items_in(
         &mut self,
-        s: Surface,
-        id: ItemId,
+        order: &[ItemId],
+        ids: &[ItemId],
         list: ListId,
         to: Placement<ItemId>,
-        want: Option<snipdeck_core::GroupId>,
-        old: Option<&GroupRun>,
-    ) {
-        let before = self.store.groups_of(list).unwrap_or_default();
-        let mut changes = vec![Change::Regroup {
-            item: id,
-            group: old.and_then(|r| Membership::of(&before, r.group.id)),
-        }];
-        let done = self.store.atomically(|b| {
-            let spot = super::history_ctl::spot_of(b, id)?;
-            super::history_ctl::move_recorded(b, id, list, to, &mut changes)?;
-            let now = b.groups_of(list)?;
-            let now = now
-                .iter()
-                .find(|r| r.items.contains(&id))
-                .map(|r| r.group.clone());
-            if now.as_ref().map(|g| g.id) != want {
-                b.set_item_group(id, want)?;
-                changes.push(Change::Regroup {
-                    item: id,
-                    group: want.and_then(|w| Membership::of(&b.groups_of(list).ok()?, w)),
-                });
+        want: Option<GroupId>,
+    ) -> snipdeck_store::Result<bool> {
+        let mut changes = Vec::new();
+        let moved = self.store.atomically(|b| {
+            changes.clear();
+            let mut spots = Vec::new();
+            for id in ids {
+                let seat = b.seat(*id)?;
+                spots.push((super::history_ctl::spot_of(b, *id)?, seat.group));
             }
-            let after = b.groups_of(list)?;
-            let group = after
-                .iter()
-                .find(|r| r.items.contains(&id))
-                .map(|r| r.group.id);
+            let mut to = to;
+            let mut order = order.to_vec();
+            for id in ids {
+                // Where it already is among the rows that can be seen: a move would take it out of its
+                // group, and end a group (and the group around it) that has nothing else.
+                if place_before(&order, *id, &[]) != Some(to) {
+                    super::history_ctl::move_recorded(b, *id, list, to, &mut changes)?;
+                    order.retain(|i| i != id);
+                    let at = match to {
+                        Placement::After(p) => order.iter().position(|i| *i == p).map(|p| p + 1),
+                        _ => Some(0),
+                    };
+                    order.insert(at.unwrap_or(order.len()), *id);
+                }
+                let now = b.seat(*id)?.group;
+                if now != want {
+                    // Each is read while the item is in it: a group with no live row is not listed.
+                    let member = |b: &Batch<'_>, g: Option<GroupId>| {
+                        b.groups_of(list)
+                            .map(|runs| g.and_then(|g| Membership::of(&runs, g)))
+                    };
+                    let group = member(b, now)?;
+                    changes.push(Change::Regroup { item: *id, group });
+                    let from = b.seat(*id)?;
+                    b.set_item_group(*id, want)?;
+                    // Names the list, also for a card that only changes groups: an older step that
+                    // seats rows in it cannot be undone under this one.
+                    let to = b.seat(*id)?;
+                    changes.push(Change::Place { id: *id, from, to });
+                    let group = member(b, want)?;
+                    changes.push(Change::Regroup { item: *id, group });
+                }
+                to = Placement::After(*id);
+            }
             // The step is the net change: nothing moved, nothing to undo.
-            Ok(spot != super::history_ctl::spot_of(b, id)? || group != old.map(|r| r.group.id))
-        });
-        if let Ok(true) = done {
+            for (id, (spot, group)) in ids.iter().zip(spots) {
+                if spot != super::history_ctl::spot_of(b, *id)? || b.seat(*id)?.group != group {
+                    return Ok(true);
+                }
+            }
+            Ok(false)
+        })?;
+        if moved {
             self.record_step(Action::Reorder, changes);
         }
-        if s == Surface::Main {
-            self.finish_item_move(done.is_ok(), id);
-        } else if done.is_ok() {
-            self.library_changed();
-        } else {
-            self.show_toast(failed());
+        Ok(moved)
+    }
+
+    /// The items a drag that starts on row `from` carries: every marked one when it is one of several.
+    fn dragged(&self, s: Surface, from: usize) -> Vec<ItemId> {
+        match s {
+            Surface::Panel => self.drag_targets(from),
+            Surface::Main => self.main.dragged_items(from),
         }
     }
 
-    /// An item dragged from Main row `from` onto the top half of the header at row `onto`: it lands
+    /// The items dragged from row `from` land beside the card `onto`, in the group that card is in:
+    /// before it (`Some(true)`), after it (`Some(false)`), or (`None`) in its place, so after it when
+    /// they come from above. Whether something changed.
+    pub(super) fn drop_on_card(
+        &mut self,
+        s: Surface,
+        from: usize,
+        onto: ItemId,
+        before: Option<bool>,
+    ) -> snipdeck_store::Result<bool> {
+        let Some(list) = self.group_list(s) else {
+            return Ok(false);
+        };
+        let order = self.group_order(s, list);
+        let dragged = self.dragged(s, from);
+        let ids: Vec<ItemId> = order
+            .iter()
+            .copied()
+            .filter(|i| dragged.contains(i))
+            .collect();
+        if ids.contains(&onto) {
+            return Ok(false);
+        }
+        let to = match before {
+            Some(true) => place_before(&order, onto, &ids),
+            Some(false) => Some(Placement::After(onto)),
+            None => crate::main_window::reorder_many(&order, &ids, onto)
+                .and_then(|p| p.first().map(|(_, at)| *at)),
+        };
+        let Some(to) = to else {
+            return Ok(false);
+        };
+        // From every group, not from those the rows show: a filter hides the headers, not the groups.
+        let runs = self.group_runs(s);
+        let want = runs
+            .iter()
+            .find(|r| r.items.contains(&onto))
+            .map(|r| r.group.id);
+        self.place_items_in(&order, &ids, list, to, want)
+    }
+
+    /// Items dragged from row `from` onto the top half of the header at row `onto`: they land
     /// directly above that group, outside it (a drop on the lower half joins the group instead).
     /// `false`: not that case, so the caller treats it as an ordinary drop.
     pub(super) fn drop_above_group(&mut self, s: Surface, from: usize, onto: usize) -> bool {
@@ -1101,18 +1185,25 @@ where
             return true;
         }
         let order = self.group_order(s, list);
-        let old = self.group_of_item(s, id);
+        let ids = self.dragged(s, from);
         // A run is built from live members only (`groups_of`), so it always has a first item; were that
         // ever not so, the ordinary drop is the fallback rather than a drop that silently does nothing.
         let Some(to) = run
             .run
             .first()
-            .and_then(|first| place_before(&order, *first, &[id]))
+            .and_then(|first| place_before(&order, *first, &ids))
         else {
             return false;
         };
         // Above the group, outside it: in the group it is nested in, if any.
-        self.place_item_in(s, id, list, to, run.group.parent, old.as_ref());
+        let done = self.place_items_in(&order, &ids, list, to, run.group.parent);
+        if s == Surface::Main {
+            self.finish_item_move(done.is_ok(), id);
+        } else if done.is_ok() {
+            self.library_changed();
+        } else {
+            self.show_toast(failed());
+        }
         true
     }
 
@@ -1129,28 +1220,24 @@ where
         self.announce_placed(at + 1, self.main.keys().len());
     }
 
-    /// Item `id` dropped on the header of `target`: it joins the group at its top (one step).
+    /// The items `ids` dropped on the header of `target`: they join the group at its top, in this
+    /// order (one step, none when they are there already).
     fn join_dropped(
         &mut self,
         s: Surface,
-        id: ItemId,
-        target: &snipdeck_store::GroupRun,
-    ) -> snipdeck_store::Result<()> {
-        let from = self.store.seat(id)?;
-        let old = self.group_of_item(s, id);
-        let runs = self.group_runs(s);
-        self.store
-            .join_group(id, target.group.id, snipdeck_store::GroupEnd::First)?;
-        self.record_step(
-            Action::Reorder,
-            vec![Change::Join {
-                item: id,
-                group: target.group.id,
-                from,
-                from_group: old.and_then(|r| Membership::of(&runs, r.group.id)),
-            }],
-        );
-        Ok(())
+        ids: &[ItemId],
+        target: &GroupRun,
+    ) -> snipdeck_store::Result<bool> {
+        let (group, list) = (&target.group, target.group.list_id);
+        let order = self.group_order(s, list);
+        let Some(to) = target
+            .run
+            .first()
+            .and_then(|first| place_before(&order, *first, ids))
+        else {
+            return Ok(false);
+        };
+        self.place_items_in(&order, ids, list, to, Some(group.id))
     }
 }
 

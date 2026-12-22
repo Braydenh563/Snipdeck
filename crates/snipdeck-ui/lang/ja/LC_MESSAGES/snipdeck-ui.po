@@ -1810,6 +1810,9 @@ msgstr "パネルが表示されている間、タスクバーのボタンと Al
 msgid "Globe"
 msgstr "地球儀"
 
+msgid "Go back"
+msgstr "戻る"
+
 msgid "Go to All items"
 msgstr "すべてのスニペットへ移動"
 
@@ -3616,6 +3619,12 @@ msgstr "終了"
 msgid "Quit Snipdeck"
 msgstr "Snipdeck を終了"
 
+msgid "Quit and lose it"
+msgstr "終了して破棄"
+
+msgid "Quit and lose what you typed?"
+msgstr "終了して入力した内容を破棄しますか？"
+
 msgid "RGB"
 msgstr "RGB"
 
@@ -4472,6 +4481,12 @@ msgstr "スニペット"
 
 msgid "Some files were left out: together they are over 64 MB"
 msgstr "一部のファイルを除外しました。合計が 64 MB を超えています"
+
+msgid "Something you typed in a sensitive item is not saved yet. To get it back, close the editor that is open now."
+msgstr "機密スニペットに入力した内容がまだ保存されていません。元に戻すには、いま開いているエディターを閉じてください。"
+
+msgid "Something you typed in a sensitive item is not saved yet. Unlock to get it back, or quit and lose it."
+msgstr "機密スニペットに入力した内容がまだ保存されていません。ロックを解除すると元に戻ります。終了すると失われます。"
 
 msgid "Sort by"
 msgstr "並べ替え"
@@ -5693,8 +5708,8 @@ msgstr "しばらくしてライブラリがロックされました。入力中
 msgid "Your library locked after a while. The sensitive item you were editing was closed without saving."
 msgstr "しばらくするとライブラリがロックされました。編集中の機密スニペットは保存されずに閉じられました。"
 
-msgid "Your library locked. What you were typing in the sensitive item is kept, and comes back when you unlock."
-msgstr "ライブラリがロックされました。機密スニペットに入力していた内容は保持され、ロック解除後に戻ります。"
+msgid "Your library locked. What you were typing comes back when you unlock, as long as Snipdeck stays open."
+msgstr "ライブラリがロックされました。入力していた内容は、Snipdeck を開いたままにしておけば、ロック解除後に戻ります。"
 
 msgid "Your library was erased"
 msgstr "ライブラリを削除しました"

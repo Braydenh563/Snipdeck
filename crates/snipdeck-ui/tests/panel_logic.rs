@@ -140,6 +140,9 @@ fn start() -> (PanelWindow, Log) {
     hook!(on_row_dropped_above, |from, onto| format!(
         "row-drop-above:{from}:{onto}"
     ));
+    hook!(on_row_dropped_below, |from, onto| format!(
+        "row-drop-below:{from}:{onto}"
+    ));
     hook!(on_row_dropped_on_tab, |row, tab| format!(
         "row-on-tab:{row}:{tab}"
     ));

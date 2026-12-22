@@ -33,12 +33,13 @@ use crate::{
     duplicate::Duplicate,
     host::ClipboardText,
     item_editor::{
-        AttachmentView, EditorInput, EditorProblem, ItemEditorView, SaveFailure, Source,
+        AttachmentView, EditorInput, EditorProblem, ItemEditorView, Origin, SaveFailure, Source,
     },
     item_preview::{self, CardPreview, PreviewLook, PreviewWords},
 };
 
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
+use zeroize::Zeroizing;
 
 mod open;
 mod save;
@@ -56,6 +57,8 @@ pub(super) struct EditorEnv {
     /// Reads what the editor window shows right now, so the lock does not depend on the last
     /// two-second tick. Must not touch the controller.
     text_source: Option<Rc<dyn Fn() -> Option<EditorInput>>>,
+    /// Empties the quick-add box of the Main window and of the Panel for the lock.
+    quick_boxes: [Option<QuickTake>; 2],
     /// Opens a Link item's address (the system's handler; a recorder in tests).
     pub(super) link_opener: Option<LinkOpener>,
 }
@@ -63,6 +66,21 @@ pub(super) struct EditorEnv {
 /// Opens an address for "Open in browser": it is only called with addresses that passed
 /// [`link_open::allowed_target`](crate::link_open::allowed_target).
 pub type LinkOpener = Rc<dyn Fn(&str) -> Result<(), String>>;
+
+/// What a quick-add box with Sensitive on held when a lock emptied it.
+#[derive(Clone, PartialEq, Eq)]
+pub struct QuickText {
+    /// The text.
+    pub text: String,
+    /// The title (empty: from the first line).
+    pub title: String,
+    /// The kind the box showed.
+    pub kind: ItemKind,
+}
+
+/// Empties a window's quick-add box and gives what it held, when its Sensitive switch is on and
+/// something is typed; any other box stays as it is. Must not touch the controller.
+pub type QuickTake = Rc<dyn Fn() -> Option<QuickText>>;
 
 /// What the editor edits.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -188,25 +206,60 @@ pub(super) enum Unparked {
 pub(super) enum Parked {
     /// Kept sealed in memory; it comes back after the unlock.
     Kept,
-    /// Closed, its text dropped (no key to seal it with).
+    /// Closed, its text dropped (the library could not be read to make an editor for it).
     Dropped,
 }
 
-/// A sensitive editor the lock took off the screen: its window fields and the title and text
-/// sealed under the data key (the key itself is gone while locked). Given back after the unlock.
+/// The title and text of a parked editor, in memory only.
+enum Held {
+    /// Sealed under the data key. The id is the one the envelope is bound to.
+    Sealed(ItemId, Vec<u8>),
+    /// Typed while the library was locked, so there was no key to seal it with. Wiped when it is
+    /// dropped, and sealed by the next lock that has a key.
+    Plain(Zeroizing<Vec<u8>>),
+}
+
+/// Never prints what it holds.
+impl std::fmt::Debug for Held {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            Self::Sealed(..) => "Sealed(..)",
+            Self::Plain(_) => "Plain(..)",
+        })
+    }
+}
+
+/// A sensitive editor the lock took off the screen: its window fields, and the title and text
+/// held apart. Given back after the unlock.
 #[derive(Debug)]
 pub(super) struct ParkedEditor {
     /// The editor with its title and text blanked and the saved text forgotten.
     slot: ItemEditorSlot,
-    /// The id the envelope is bound to.
-    seal_id: ItemId,
-    /// Title and text, sealed.
-    sealed: Vec<u8>,
+    /// Title and text.
+    held: Held,
+}
+
+/// The place of a window's quick-add box in [`EditorEnv::quick_boxes`].
+const fn quick_box(origin: Origin) -> usize {
+    match origin {
+        Origin::Main => 0,
+        Origin::Panel => 1,
+    }
+}
+
+#[cfg(test)]
+impl ParkedEditor {
+    /// Whether the text is sealed and `marker` is readable nowhere in what is held.
+    pub(super) fn sealed_without(&self, marker: &str) -> bool {
+        matches!(&self.held, Held::Sealed(_, bytes)
+            if !bytes.windows(marker.len()).any(|w| w == marker.as_bytes()))
+            && !format!("{:?}", self.slot).contains(marker)
+    }
 }
 
 /// Title and text as one sealed message: the title's length, the title, the text.
-fn pack_texts(title: &str, content: &str) -> Vec<u8> {
-    let mut out = Vec::with_capacity(4 + title.len() + content.len());
+fn pack_texts(title: &str, content: &str) -> Zeroizing<Vec<u8>> {
+    let mut out = Zeroizing::new(Vec::with_capacity(4 + title.len() + content.len()));
     out.extend_from_slice(&u32::try_from(title.len()).unwrap_or(u32::MAX).to_le_bytes());
     out.extend_from_slice(title.as_bytes());
     out.extend_from_slice(content.as_bytes());
@@ -595,42 +648,126 @@ where
     /// The lock takes a sensitive item's editor off the screen: its title and text are sealed under
     /// the data key (so call this before the key is dropped) and kept in memory, and the editor
     /// comes back with them after the unlock. Nothing is written to disk and no draft is kept.
-    /// With no key to seal with the editor is closed and its text dropped. Returns what happened
-    /// to an editor that was open: `None` when none held anything sensitive.
-    pub(super) fn park_sensitive_item_editor(&mut self) -> Option<Parked> {
-        let mut slot = self.item_editor.take_if(|slot| slot.sensitive())?;
-        // Ask the window for its text now: the tick may be up to two seconds old.
-        if let Some(live) = self.editor_env.text_source.as_ref().and_then(|read| read()) {
-            slot.latest = Some(live);
+    /// The quick-add boxes with Sensitive on are emptied the same way; what they held comes back
+    /// in an editor. With no key to seal with (the library is locked already) the text is held as
+    /// it is. Returns what happened: `None` when nothing on screen was sensitive.
+    pub(super) fn park_sensitive_texts(&mut self) -> Option<Parked> {
+        self.seal_held();
+        // The editor goes last, so it is the first one back.
+        let mut parked = self.park_quick_boxes();
+        if self.park_sensitive_item_editor() && parked.is_none() {
+            parked = Some(Parked::Kept);
         }
-        let input = slot.latest.take().unwrap_or_else(|| slot.fields.clone());
-        let Some((seal_id, sealed)) = self.seal_texts(&input) else {
-            if !slot.keep_draft {
-                self.clear_draft(&slot);
-            }
-            return Some(Parked::Dropped);
-        };
-        slot.blank(input);
-        self.clear_draft(&slot);
-        // One that still waits from an earlier lock keeps waiting behind this one.
-        self.parked_sensitive.push(ParkedEditor {
-            slot,
-            seal_id,
-            sealed,
-        });
-        Some(Parked::Kept)
+        parked
     }
 
-    /// The title and text of `input` sealed under the data key; `None` without one.
-    fn seal_texts(&self, input: &EditorInput) -> Option<(ItemId, Vec<u8>)> {
-        let seal_id = ItemId::generate();
-        let sealed = snipdeck_store::crypto::encrypt_item(
-            &self.store.duplicate_data_key()?,
-            &seal_id,
-            &pack_texts(&input.title, &input.content),
-        )
-        .ok()?;
-        Some((seal_id, sealed))
+    fn park_sensitive_item_editor(&mut self) -> bool {
+        self.read_editor_window();
+        let Some(mut slot) = self.item_editor.take_if(|slot| slot.sensitive()) else {
+            return false;
+        };
+        let input = slot.latest.take().unwrap_or_else(|| slot.fields.clone());
+        // One that still waits from an earlier lock keeps waiting behind this one.
+        self.park(slot, input);
+        true
+    }
+
+    /// Asks the open editor's window for its fields now: the tick may be up to two seconds old, for
+    /// the text and for the Sensitive switch.
+    fn read_editor_window(&mut self) {
+        if let Some(slot) = self.item_editor.as_mut()
+            && let Some(live) = self.editor_env.text_source.as_ref().and_then(|read| read())
+        {
+            slot.live_sensitive = live.sensitive;
+            slot.latest = slot.sensitive().then_some(live);
+        }
+    }
+
+    /// Before the app quits: sensitive text that is on screen and saved nowhere (no draft of it is
+    /// kept) is not lost without a question. A quick-add box's text is held, or shown in an editor
+    /// when the library is open; an editor with unsaved text comes to the front, where closing it
+    /// asks. Whether one did.
+    pub(super) fn quit_waits_for_an_editor(&mut self) -> bool {
+        self.park_quick_boxes();
+        self.parked_editor_next();
+        self.read_editor_window();
+        let unsaved = self.item_editor.as_ref().is_some_and(|slot| {
+            let input = slot.latest.as_ref().unwrap_or(&slot.fields);
+            slot.sensitive() && slot.draft_of(input) != slot.baseline
+        });
+        unsaved && self.raise_item_editor()
+    }
+
+    /// Takes `input` out of `slot` and holds both for the unlock. No draft of it stays on disk.
+    fn park(&mut self, mut slot: ItemEditorSlot, input: EditorInput) {
+        let held = self.hold(pack_texts(&input.title, &input.content));
+        slot.blank(input);
+        self.clear_draft(&slot);
+        self.parked_sensitive.push(ParkedEditor { slot, held });
+    }
+
+    /// Empties the quick-add boxes that have Sensitive on: each text waits as a new item's editor.
+    fn park_quick_boxes(&mut self) -> Option<Parked> {
+        let mut parked = None;
+        for origin in [Origin::Panel, Origin::Main] {
+            let take = self.editor_env.quick_boxes[quick_box(origin)].clone();
+            let Some(typed) = take.and_then(|take| take()) else {
+                continue;
+            };
+            let slot = self
+                .new_item_list(origin)
+                .and_then(|list| self.new_slot(list).ok());
+            let Some(mut slot) = slot else {
+                parked = Some(Parked::Dropped);
+                continue;
+            };
+            self.take_new_key(&mut slot);
+            slot.fields.sensitive = true;
+            slot.fields.kind = typed.kind;
+            let input = EditorInput {
+                title: typed.title,
+                content: typed.text,
+                ..slot.fields.clone()
+            };
+            self.park(slot, input);
+            parked = parked.or(Some(Parked::Kept));
+        }
+        parked
+    }
+
+    /// How a window's quick-add box is emptied for the lock.
+    pub fn set_quick_box(&mut self, origin: Origin, take: QuickTake) {
+        self.editor_env.quick_boxes[quick_box(origin)] = Some(take);
+    }
+
+    /// `packed` sealed under the data key, or as it is without one.
+    fn hold(&self, packed: Zeroizing<Vec<u8>>) -> Held {
+        let id = ItemId::generate();
+        let sealed = self
+            .store
+            .duplicate_data_key()
+            .and_then(|key| snipdeck_store::crypto::encrypt_item(&key, &id, &packed).ok());
+        match sealed {
+            Some(sealed) => Held::Sealed(id, sealed),
+            None => Held::Plain(packed),
+        }
+    }
+
+    /// Seals what was typed while the library was locked and still waits, if there is a key now.
+    fn seal_held(&mut self) {
+        let mut parked = std::mem::take(&mut self.parked_sensitive);
+        for editor in &mut parked {
+            if let Held::Plain(texts) = &mut editor.held {
+                let texts = std::mem::take(texts);
+                editor.held = self.hold(texts);
+            }
+        }
+        self.parked_sensitive = parked;
+    }
+
+    /// Whether text a lock took off the screen is held in memory: it goes when the app ends.
+    pub(super) const fn holds_sensitive_text(&self) -> bool {
+        !self.parked_sensitive.is_empty()
     }
 
     /// Some of `items` may be sensitive now although an editor or a draft of theirs holds text
@@ -662,15 +799,10 @@ where
             };
             self.restore_draft(&mut slot);
             let input = slot.fields.clone();
-            if slot.restored
-                && let Some((seal_id, sealed)) = self.seal_texts(&input)
-            {
+            if slot.restored {
+                let held = self.hold(pack_texts(&input.title, &input.content));
                 slot.blank(input);
-                self.parked_sensitive.push(ParkedEditor {
-                    slot,
-                    seal_id,
-                    sealed,
-                });
+                self.parked_sensitive.push(ParkedEditor { slot, held });
             }
         }
         self.parked_editor_next();
@@ -705,23 +837,21 @@ where
         if self.item_editor.is_some() {
             return Unparked::Waits;
         }
-        let Some(ParkedEditor {
-            mut slot,
-            seal_id,
-            sealed,
-        }) = self.parked_sensitive.pop()
-        else {
+        let Some(ParkedEditor { mut slot, held }) = self.parked_sensitive.pop() else {
             return Unparked::None;
         };
         // Sealed under the key of the moment it was parked: after a password change from the
         // locked library that is the newest of the older keys.
-        let texts = self
-            .store
-            .duplicate_data_key()
-            .into_iter()
-            .chain(self.store.older_data_keys())
-            .find_map(|key| snipdeck_store::crypto::decrypt_item(&key, &seal_id, &sealed).ok())
-            .and_then(|bytes| unpack_texts(bytes.as_slice()));
+        let texts = match &held {
+            Held::Plain(packed) => unpack_texts(packed),
+            Held::Sealed(id, sealed) => self
+                .store
+                .duplicate_data_key()
+                .into_iter()
+                .chain(self.store.older_data_keys())
+                .find_map(|key| snipdeck_store::crypto::decrypt_item(&key, id, sealed).ok())
+                .and_then(|bytes| unpack_texts(bytes.as_slice())),
+        };
         let Some((title, content)) = texts else {
             return Unparked::Lost;
         };
@@ -741,11 +871,7 @@ where
                     self.becomes_new(&mut slot);
                 }
                 Err(_) => {
-                    self.parked_sensitive.push(ParkedEditor {
-                        slot,
-                        seal_id,
-                        sealed,
-                    });
+                    self.parked_sensitive.push(ParkedEditor { slot, held });
                     // No editor is open to close first: nothing to say but that it is unlocked.
                     return Unparked::None;
                 }
@@ -766,12 +892,19 @@ where
 
     /// An editor closed: a sensitive one that waited behind it since an unlock opens again.
     pub(super) fn parked_editor_next(&mut self) {
-        if self.store.is_unlocked() && self.restore_parked_editor() == Unparked::Lost {
+        // What was held without a key needs none, unless the library is locked.
+        let opens = match self.parked_sensitive.last().map(|editor| &editor.held) {
+            Some(Held::Plain(_)) => !self.library_locked(),
+            Some(Held::Sealed(..)) => self.store.is_unlocked(),
+            None => false,
+        };
+        if opens && self.restore_parked_editor() == Unparked::Lost {
             self.show_toast(Toast {
                 kind: ToastKind::Neutral,
                 message: ToastMessage::LockedEditorClosed,
             });
         }
+        self.quit_question_settled();
     }
 
     /// Tag `index` of the view was ticked or unticked.
