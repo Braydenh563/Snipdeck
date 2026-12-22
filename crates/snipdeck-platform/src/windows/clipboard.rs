@@ -810,8 +810,13 @@ static SENSITIVE_PASTE_DIRS: std::sync::Mutex<win_formats::ListedPasteDirs> =
 
 /// Deletes the folders of sensitive pastes up to number `up_to` (see [`SENSITIVE_PASTE_DIRS`]).
 fn forget_sensitive_paste_files(up_to: u64) {
+    // Not under the lock: a use asks for it on the UI thread.
+    let due = SENSITIVE_PASTE_DIRS
+        .lock()
+        .map_or_else(|_| Vec::new(), |mut dirs| dirs.take(up_to));
+    let in_use = win_formats::remove_listed_paste_dirs(due);
     if let Ok(mut dirs) = SENSITIVE_PASTE_DIRS.lock() {
-        dirs.remove(up_to);
+        dirs.put_back(in_use);
     }
 }
 

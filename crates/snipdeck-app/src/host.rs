@@ -304,6 +304,7 @@ impl ClipboardText for snipdeck_platform::testing::FakeClipboard {
     fn forget_pasted_files_waiting(&mut self) {
         self.pasted_files_forgotten += 1;
         self.pasted_files_forgotten_waited += 1;
+        self.pasted_files_gone = self.pasted_files_made;
     }
     fn clear_if_sequence(&mut self, sequence: u32) -> bool {
         if self.sequence != sequence || self.busy_for_clear() {

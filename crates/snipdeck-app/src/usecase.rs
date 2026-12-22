@@ -480,20 +480,11 @@ fn paste_in_pieces<C: Clipboard, K: Keyboard, T: Timing>(
     let mut worst = UseOutcome::Pasted;
     // Nothing has been sent yet: the next send is the one `proceed` is asked about.
     let mut first = true;
-    // Nothing more can be sent: the text from `from` on is copied.
     let copy_rest = |env: &mut Env<'_, C, K, T>, from: usize, why: PasteFailure| {
-        if let Some(rest) = Payload::new(vec![Data::Text(text[from..].to_owned())]) {
-            let rest = if private { rest.private() } else { rest };
-            let copy = Route::Copy(CopyReason::NoTarget);
-            pipeline::use_item_erasing(env, &rest, UseMode::Copy, &copy, 0, &|| true)?;
-        }
-        Ok(UseOutcome::CopiedInstead(why))
+        copy_text_left(env, &text[from..], private, why)
     };
     // The same before a key, which may have no text after it. `sent`: what went out so far.
-    let stop_at_key = |env: &mut Env<'_, C, K, T>,
-                       from: usize,
-                       sent: Option<UseOutcome>,
-                       error: pipeline::Error| {
+    let stop_at_key = |env: &mut Env<'_, C, K, T>, from, sent: Option<UseOutcome>, error| {
         if from < text.len() {
             copy_rest(env, from, PasteFailure::TargetUnavailable)
         } else {
@@ -567,6 +558,21 @@ fn paste_in_pieces<C: Clipboard, K: Keyboard, T: Timing>(
         }
     }
     Ok(worst)
+}
+
+/// Nothing more of a template can be sent: copies the `text` left of it, because of `why`.
+fn copy_text_left<C: Clipboard, K: Keyboard, T: Timing>(
+    env: &mut Env<'_, C, K, T>,
+    text: &str,
+    private: bool,
+    why: PasteFailure,
+) -> Result<UseOutcome, pipeline::Error> {
+    if let Some(rest) = Payload::new(vec![Data::Text(text.to_owned())]) {
+        let rest = if private { rest.private() } else { rest };
+        let copy = Route::Copy(CopyReason::NoTarget);
+        pipeline::use_item_erasing(env, &rest, UseMode::Copy, &copy, 0, &|| true)?;
+    }
+    Ok(UseOutcome::CopiedInstead(why))
 }
 
 /// The press and release of a template's key.

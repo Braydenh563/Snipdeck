@@ -1754,7 +1754,10 @@ where
             && self
                 .store
                 .item(item)
-                .is_ok_and(|i| i.sensitive && i.kind == snipdeck_core::ItemKind::File)
+                // An item deleted while its paste waited may have been one.
+                .map_or(true, |i| {
+                    i.sensitive && i.kind == snipdeck_core::ItemKind::File
+                })
         {
             let now = self.clock.now();
             let due = now.checked_add(life).unwrap_or(now);
@@ -1875,7 +1878,7 @@ where
         let now = self.clock.now();
         let due = self.secret_files.iter().filter(|f| now >= f.due);
         if let Some(made) = due.map(|f| f.made).max() {
-            self.forget_secret_files_up_to(made);
+            self.forget_secret_files(made);
         }
     }
 
@@ -1895,18 +1898,11 @@ where
         }
     }
 
-    /// Deletes the decrypted files a sensitive Files item left in the temp folder when it was
-    /// pasted (the lock and the quit call it). A file the target still holds open stays until
-    /// the next start. Nothing to do when no such item was pasted. The deletion runs off the UI
-    /// thread.
-    pub(super) fn forget_secret_files(&mut self) {
-        if let Some(made) = self.secret_files.last().map(|f| f.made) {
-            self.forget_secret_files_up_to(made);
-        }
-    }
-
-    /// Deletes the folders of decrypted files up to number `made`.
-    fn forget_secret_files_up_to(&mut self, made: u64) {
+    /// Deletes the decrypted files that sensitive Files items left in the temp folder, up to folder
+    /// number `made`. A file the target still holds open stays until the next start. The deletion
+    /// runs off the UI thread; the lock and the quit wait for it
+    /// ([`clear_pending_clipboard_now`](Self::clear_pending_clipboard_now)).
+    fn forget_secret_files(&mut self, made: u64) {
         self.secret_files.retain(|f| f.made > made);
         self.secret_files_deleting = true;
         self.services.clipboard.forget_pasted_files(made);

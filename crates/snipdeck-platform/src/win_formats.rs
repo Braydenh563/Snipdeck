@@ -501,7 +501,7 @@ pub fn remove_left_paste_files(
 #[derive(Debug, Default)]
 pub struct ListedPasteDirs {
     made: u64,
-    dirs: Vec<(u64, ListedPasteDir)>,
+    dirs: Vec<NumberedPasteDir>,
 }
 
 impl ListedPasteDirs {
@@ -525,42 +525,48 @@ impl ListedPasteDirs {
             .push((self.made, (root.to_path_buf(), dir.to_path_buf())));
     }
 
-    /// Removes the folders up to number `up_to` and no others, zeroing their files first. A path
-    /// that is not a paste folder of ours directly under its root, or is a link, is skipped and
-    /// forgotten. A folder that could not be removed (a file is open) stays on the list for the
-    /// next attempt. Returns how many were removed.
-    pub fn remove(&mut self, up_to: u64) -> usize {
-        self.remove_with(up_to, |dir| {
-            scrub_dir(dir);
-            std::fs::remove_dir_all(dir).is_ok()
-        })
+    /// Takes the folders up to number `up_to` off the list, for [`remove_listed_paste_dirs`]: a
+    /// deletion can take long, and the list is not to be locked for it.
+    pub fn take(&mut self, up_to: u64) -> Vec<NumberedPasteDir> {
+        self.dirs
+            .extract_if(.., |(number, _)| *number <= up_to)
+            .collect()
     }
 
-    fn remove_with(
-        &mut self,
-        up_to: u64,
-        mut remove: impl FnMut(&std::path::Path) -> bool,
-    ) -> usize {
-        let mut removed = 0;
-        self.dirs.retain(|(number, (root, dir))| {
-            if *number > up_to {
-                return true;
-            }
-            let ours = dir.parent() == Some(root.as_path())
-                && dir
-                    .file_name()
-                    .and_then(|name| name.to_str())
-                    .is_some_and(is_paste_dir_name);
-            let is_dir = std::fs::symlink_metadata(dir).is_ok_and(|meta| meta.is_dir());
-            if !(ours && is_dir) {
-                return false;
-            }
-            let gone = remove(dir);
-            removed += usize::from(gone);
-            !gone
-        });
-        removed
+    /// Lists the folders that could not be removed again, for the next attempt.
+    pub fn put_back(&mut self, dirs: Vec<NumberedPasteDir>) {
+        self.dirs.extend(dirs);
     }
+}
+
+/// A listed folder and its number in [`ListedPasteDirs`].
+pub type NumberedPasteDir = (u64, ListedPasteDir);
+
+/// Removes the paste folders in `dirs` and no others, zeroing their files first. A path that is
+/// not a paste folder of ours directly under its root, or is a link, is skipped and forgotten.
+/// Returns the folders that could not be removed (a file is open).
+#[must_use]
+pub fn remove_listed_paste_dirs(dirs: Vec<NumberedPasteDir>) -> Vec<NumberedPasteDir> {
+    remove_listed_paste_dirs_with(dirs, |dir| {
+        scrub_dir(dir);
+        std::fs::remove_dir_all(dir).is_ok()
+    })
+}
+
+fn remove_listed_paste_dirs_with(
+    mut dirs: Vec<NumberedPasteDir>,
+    mut remove: impl FnMut(&std::path::Path) -> bool,
+) -> Vec<NumberedPasteDir> {
+    dirs.retain(|(_, (root, dir))| {
+        let ours = dir.parent() == Some(root.as_path())
+            && dir
+                .file_name()
+                .and_then(|name| name.to_str())
+                .is_some_and(is_paste_dir_name);
+        let is_dir = std::fs::symlink_metadata(dir).is_ok_and(|meta| meta.is_dir());
+        ours && is_dir && !remove(dir)
+    });
+    dirs
 }
 
 /// A sensitive paste folder and the root it was made under (`paste_root` in the Windows
@@ -1203,8 +1209,8 @@ mod tests {
         for dir in [&secret, &other, &r.join("missing")] {
             list.add(&r, dir);
         }
-        assert_eq!(list.remove(u64::MAX), 1);
-        assert_eq!(list.dirs.len(), 0, "{list:?}");
+        assert_eq!(remove_listed_paste_dirs(list.take(u64::MAX)), []);
+        assert_eq!(list.dirs, []);
         assert!(!secret.exists());
         assert!(plain.is_dir() && other.is_dir(), "not on the list");
     }
@@ -1220,13 +1226,11 @@ mod tests {
         std::fs::write(secret.join("secret.txt"), b"x").unwrap();
         let mut list = ListedPasteDirs::new();
         list.add(&root, &secret);
-        assert_eq!(
-            list.remove_with(u64::MAX, |_| false),
-            0,
-            "a folder that is in use"
-        );
+        let in_use = remove_listed_paste_dirs_with(list.take(u64::MAX), |_| false);
+        assert_eq!(in_use.len(), 1, "a folder that is in use");
+        list.put_back(in_use);
         assert_eq!(list.dirs.len(), 1, "stays listed for the next attempt");
-        assert_eq!(list.remove(u64::MAX), 1);
+        assert_eq!(remove_listed_paste_dirs(list.take(u64::MAX)), []);
         assert!(!secret.exists() && list.dirs.is_empty());
     }
 
@@ -1239,10 +1243,10 @@ mod tests {
         list.add(root.path(), &first);
         let due = list.made();
         list.add(root.path(), &second);
-        assert_eq!(list.remove(due), 1);
+        assert_eq!(remove_listed_paste_dirs(list.take(due)), []);
         assert!(!first.exists() && second.is_dir());
         assert_eq!(list.made(), 2, "a number is never given again");
-        assert_eq!(list.remove(list.made()), 1);
+        assert_eq!(remove_listed_paste_dirs(list.take(list.made())), []);
         assert!(!second.exists());
     }
 
