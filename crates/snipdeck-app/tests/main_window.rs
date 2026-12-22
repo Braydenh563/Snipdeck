@@ -2507,7 +2507,7 @@ fn the_highlighted_row_is_the_one_details_shows_and_delete_takes() {
 }
 
 /// A real pointer drag from one element to another.
-fn drag(window: &slint::Window, from: &ElementHandle, to: &ElementHandle) {
+fn drag_element(window: &slint::Window, from: &ElementHandle, to: &ElementHandle) {
     let (start, end) = (centre(from), centre(to));
     let button = slint::platform::PointerEventButton::Left;
     window.dispatch_event(slint::platform::WindowEvent::PointerMoved { position: start });
@@ -2563,7 +2563,7 @@ fn a_drag_or_a_toggle_leaves_the_highlight_and_delete_on_one_row() {
             } else {
                 element_titled(&r.ui, &titles[1])
             };
-            drag(r.window(), &element_titled(&r.ui, &titles[2]), &target);
+            drag_element(r.window(), &element_titled(&r.ui, &titles[2]), &target);
             bad.extend(r.split(&format!("drag {name}")));
         }
         let r = in_list();
