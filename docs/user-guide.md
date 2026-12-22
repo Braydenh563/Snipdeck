@@ -451,7 +451,7 @@ Open Settings from the Panel menu or the Main window. Changes apply at once and 
   KiTTY, Alacritty, WezTerm); type a file name and press **Add** to add a program, and the cross removes it.
 - **Backups and your data.** Snipdeck backs up once a day and keeps the newest ones: set **Daily backups to keep** from
   1 to 60 (default 7). The buttons and arrow keys step by one; a number you type takes effect when you press Enter,
-  leave the field or close Settings, and Esc drops it; a number under the lowest one is not taken. The same holds for
+  leave the field, press **Back up now** or close Settings, and Esc drops it; a number under the lowest one is not taken. The same holds for
   **Days in the Trash** and the two Recent limits. Older daily copies are removed as soon as the number is set. The line above the list says when the last backup was made. **Restore** adds back what is
   missing and never removes anything. **Back up now** makes one on demand. **Open data folder** and **Open backups
   folder** open them. **Export library** asks for a folder and saves one `.snipdeck` file there, named like

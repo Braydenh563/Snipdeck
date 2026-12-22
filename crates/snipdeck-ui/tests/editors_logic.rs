@@ -2637,6 +2637,77 @@ ui_tests! {
         }
     }
 
+    fn digits_still_waiting_are_dropped_when_the_number_is_changed_from_outside_or_reset() {
+        let (ui, log) = settings();
+        let spin = || find(&ui, "Days a copy stays in Recent", AccessibleRole::Spinbox);
+        let elsewhere = || click(&find(&ui, "Search settings", AccessibleRole::TextInput));
+        // A reset of the section, then its Undo: the value changes under the field. And a reset of a
+        // value that is already the default, which changes nothing.
+        for (before, after, reset) in [(30, 7, true), (7, 30, false), (7, 7, true)] {
+            ui.set_recent_max_days(before);
+            settle();
+            click(&spin());
+            press(ui.window(), "1");
+            settle();
+            assert_eq!(spin().accessible_value().as_deref(), Some("1"));
+            if reset {
+                click(&find(&ui, "Reset Privacy", AccessibleRole::Button));
+                assert_eq!(take(&log), [""; 0], "the digits still wait");
+            }
+            ui.set_recent_max_days(after);
+            settle();
+            assert_eq!(spin().accessible_value(), Some(after.to_string().into()));
+            elsewhere();
+            assert_eq!(take(&log), [""; 0], "{before} to {after}: the 1 is gone");
+        }
+    }
+
+    fn back_up_now_takes_the_number_still_being_typed_first() {
+        let (ui, log) = settings();
+        find(&ui, "Keep more backups", AccessibleRole::Button).invoke_accessible_default_action();
+        take(&log);
+        press(ui.window(), "1");
+        press(ui.window(), "2");
+        settle();
+        click(&find(&ui, "Back up now", AccessibleRole::Button));
+        assert_eq!(take(&log), ["keep:12", "backup"]);
+        // The palette's command is the same button.
+        find(&ui, "Keep more backups", AccessibleRole::Button).invoke_accessible_default_action();
+        take(&log);
+        press(ui.window(), "9");
+        settle();
+        ui.invoke_run_action(2);
+        settle();
+        assert_eq!(take(&log), ["keep:9", "backup"]);
+    }
+
+    fn a_refused_number_stays_explained_after_the_field_is_left() {
+        let (ui, log) = settings();
+        let spin = || find(&ui, "Daily backups to keep", AccessibleRole::Spinbox);
+        let more = || {
+            find(&ui, "Keep more backups", AccessibleRole::Button)
+                .invoke_accessible_default_action();
+            settle();
+        };
+        more();
+        take(&log);
+        press(ui.window(), "0");
+        settle();
+        click(&find(&ui, "Search settings", AccessibleRole::TextInput));
+        assert_eq!(take(&log), [""; 0]);
+        assert_eq!(spin().accessible_description().as_deref(), Some("Lowest: 1"));
+        // The next step is an edit: the number is on show again.
+        more();
+        assert_eq!(spin().accessible_description().as_deref(), Some("From 1 to 60"));
+        // So is coming back to the field.
+        press(ui.window(), "0");
+        settle();
+        click(&find(&ui, "Search settings", AccessibleRole::TextInput));
+        assert_eq!(spin().accessible_description().as_deref(), Some("Lowest: 1"));
+        click(&spin());
+        assert_eq!(spin().accessible_description().as_deref(), Some("From 1 to 60"));
+    }
+
     fn home_and_page_keys_do_not_change_the_daily_backups_to_keep() {
         let (ui, log) = settings();
         ui.set_backups_keep(30);

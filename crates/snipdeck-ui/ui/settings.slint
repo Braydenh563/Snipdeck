@@ -696,9 +696,13 @@ export component SettingsPage inherits Window {
         } else if (action == 1) {
             root.export-requested();
         } else {
+            root.finish-typing();
             root.backup-now-requested();
         }
     }
+
+    // Rises with each "Reset" of the Privacy section: digits still waiting in its numbers are dropped.
+    property <int> recent-resets;
 
     // The host calls this before the page closes: a number still being typed is finished, as when
     // the focus leaves its field.
@@ -1471,7 +1475,10 @@ export component SettingsPage inherits Window {
                     title: @tr("Privacy");
                     index: 4;
                     resettable: true;
-                    reset-requested => { root.section-reset-requested(4); }
+                    reset-requested => {
+                        root.recent-resets += 1;
+                        root.section-reset-requested(4);
+                    }
                     gap: Space.s6;
                     search-text: root.keys-4;
                     located(y) => { page.scroll-to(y - body.absolute-position.y); }
@@ -1537,6 +1544,7 @@ export component SettingsPage inherits Window {
                                 min: 10;
                                 max: 1000;
                                 step: 10;
+                                drop-seq: root.recent-resets;
                                 apply-when-finished: true;
                                 value: root.recent-max-entries;
                                 stepped(v) => { root.recent-max-entries-chosen(v); }
@@ -1556,6 +1564,7 @@ export component SettingsPage inherits Window {
                                 min: 1;
                                 max: 30;
                                 step: 1;
+                                drop-seq: root.recent-resets;
                                 apply-when-finished: true;
                                 value: root.recent-max-days;
                                 stepped(v) => { root.recent-max-days-chosen(v); }
@@ -1906,7 +1915,7 @@ export component SettingsPage inherits Window {
                         SettingRow {
                             title: @tr("Daily backups to keep");
                             description: @tr("Weekly and monthly copies are kept as well.");
-                            NumberStepper {
+                            keep-daily := NumberStepper {
                                 label: @tr("Daily backups to keep");
                                 decrease-label: @tr("Keep fewer backups");
                                 increase-label: @tr("Keep more backups");
@@ -2115,7 +2124,11 @@ export component SettingsPage inherits Window {
                                 enabled: root.has-data-folder && (!root.backup-busy || root.backup-busy-op == 1);
                                 loading: root.backup-busy && root.backup-busy-op == 1;
                                 focus-request: root.anchor-seq;
-                                clicked => { root.backup-now-requested(); }
+                                clicked => {
+                                    // The backup prunes: a number still being typed counts first.
+                                    if (keep-daily.has-focus) { root.finish-typing(); }
+                                    root.backup-now-requested();
+                                }
                                 changed has-focus => {
                                     if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
                                 }

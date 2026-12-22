@@ -855,3 +855,100 @@ fn a_restore_of_several_missing_items_and_subgroups_keeps_each_run_whole() {
     assert_eq!(tree(&s), whole_tree());
     assert_healthy(&s);
 }
+
+/// "Replies" holds "Pair" (x) and "Notes" holds its own "Pair" (y). "Notes" is then deleted for
+/// good and "Replies" takes its name, so the archive's two lists both land in that one list: one
+/// by id, the other by name.
+fn two_lists_into_one(lose_first_pair: bool) -> Vec<Vec<String>> {
+    let mut s = store();
+    let b = board(&mut s, "Work");
+    let replies = list(&mut s, b.id, "Replies");
+    let notes = list(&mut s, b.id, "Notes");
+    let x = text_item(&mut s, replies.id, "X", "X").id;
+    let y = text_item(&mut s, notes.id, "Y", "Y").id;
+    let first = Group::new(replies.id, name("Pair"));
+    s.create_group(&first, &[x]).unwrap();
+    s.create_group(&Group::new(notes.id, name("Pair")), &[y])
+        .unwrap();
+    let bytes = export_bytes(&s, &ExportOptions::default());
+
+    s.trash(Trashable::List(notes.id), at(150)).unwrap();
+    s.purge(at(160)).unwrap();
+    let mut renamed = s.lists(b.id).unwrap()[0].clone();
+    renamed.name = name("Notes");
+    s.update_list(&renamed).unwrap();
+    if lose_first_pair {
+        s.trash(Trashable::Item(x), at(161)).unwrap();
+        s.purge(at(170)).unwrap();
+    }
+    import_again(
+        &mut s,
+        &bytes,
+        &ImportOptions {
+            merge: MergeStrategy::Restore,
+            ..keep_boards()
+        },
+    );
+
+    let items = s.items(replies.id).unwrap();
+    s.groups_of(replies.id)
+        .unwrap()
+        .into_iter()
+        .map(|run| {
+            run.items
+                .iter()
+                .map(|id| items.iter().find(|i| i.id == *id).unwrap().title.clone())
+                .collect()
+        })
+        .collect()
+}
+
+#[test]
+fn a_group_of_one_archived_list_is_not_joined_by_another_lists_group_of_that_name() {
+    assert_eq!(two_lists_into_one(false), [["X"], ["Y"]]);
+}
+
+#[test]
+fn a_group_made_again_for_one_archived_list_is_not_joined_by_the_next() {
+    assert_eq!(two_lists_into_one(true), [["X"], ["Y"]]);
+}
+
+/// The database is made to refuse one write part way through a restore into groups that are
+/// still there: nothing of the restore stays, not the items and not the groups already joined.
+#[test]
+fn a_restore_that_fails_while_joining_or_moving_groups_leaves_the_library_as_it_was() {
+    let refusals = [
+        // Joining the second group, after an item has joined the first.
+        "BEFORE UPDATE OF group_id ON items
+         WHEN NEW.group_id = (SELECT id FROM item_groups WHERE name = 'Inner')",
+        // Putting the group made again back inside the one still there.
+        "BEFORE UPDATE OF parent ON item_groups
+         WHEN NEW.parent = (SELECT id FROM item_groups WHERE name = 'Inner')",
+    ];
+    for refusal in refusals {
+        let dir = tempfile::tempdir().unwrap();
+        let mut s = Store::open(dir.path()).unwrap();
+        let bytes = export_bytes(&nested(), &ExportOptions::default());
+        import_again(&mut s, &bytes, &keep_boards());
+        let bytes = export_bytes(&s, &ExportOptions::default());
+        delete_for_good(&mut s, &["A", "C", "D"]);
+        let before = (tree(&s), s.items(first_list(&s)).unwrap());
+
+        let file = std::fs::read_dir(dir.path())
+            .unwrap()
+            .map(|e| e.unwrap().path())
+            .find(|p| p.extension().is_some_and(|x| x == "db"))
+            .expect("the database file");
+        rusqlite::Connection::open(file)
+            .unwrap()
+            .execute_batch(&format!(
+                "CREATE TRIGGER refuse {refusal} BEGIN SELECT RAISE(ABORT, 'refused'); END;"
+            ))
+            .unwrap();
+        let failed = import_archive(&mut s, Cursor::new(&bytes), "b", at(200), &restoring());
+        let error = format!("{:?}", failed.expect_err("the write is refused"));
+        assert!(error.contains("refused"), "{error}");
+        assert_eq!((tree(&s), s.items(first_list(&s)).unwrap()), before);
+        assert_healthy(&s);
+    }
+}

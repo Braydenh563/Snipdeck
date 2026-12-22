@@ -607,6 +607,7 @@ fn write(
     };
     // The same for the codes in use (A3-1).
     let mut book = lib.trigger_book()?;
+    let mut joins = Joins::of(plan);
 
     for plan_board in &mut plan.boards {
         let existing_board = if plan.reuse_existing {
@@ -680,7 +681,7 @@ fn write(
             }
             // Only a list that was there before this restore can hold a group to join.
             let reuse = have.live_lists.contains(&list_id);
-            make_groups(lib, list_id, &plan_list.groups, &members, reuse)?;
+            make_groups(lib, list_id, &plan_list.groups, &members, reuse, &mut joins)?;
         }
     }
     Ok(())
@@ -691,7 +692,7 @@ fn write(
 /// nothing in it (and nothing nested in it) is not made.
 ///
 /// With `reuse` (a restore into a list the library already had), a group the list still has is
-/// the archived one ([`LiveGroups::pair`]): the items join it, and a group that is gone is made
+/// the archived one ([`Joins::pair`]): the items join it, and a group that is gone is made
 /// again inside it, where there is room.
 fn make_groups(
     lib: &mut Batch<'_>,
@@ -699,17 +700,17 @@ fn make_groups(
     groups: &[PlanGroup],
     members: &[Vec<ItemId>],
     reuse: bool,
+    joins: &mut Joins,
 ) -> Result<()> {
     // Nothing came in that belongs to a group: the common case of a restore, and free.
     if members.iter().all(Vec::is_empty) {
         return Ok(());
     }
-    let live = if reuse {
-        LiveGroups::read(lib, list)?
+    let (live, found) = if reuse {
+        joins.pair(lib, list, groups)?
     } else {
-        LiveGroups::default()
+        (LiveGroups::default(), vec![None; groups.len()])
     };
-    let found = live.pair(groups);
     for (id, items) in found.iter().zip(members) {
         if let Some(id) = *id {
             for item in items {
@@ -781,16 +782,60 @@ fn make_groups(
     Ok(())
 }
 
+/// What a restore knows about the groups it may join, over all its lists: two archived lists
+/// can land in one live list.
+struct Joins {
+    /// Every group id the plan archives. A live group with one of them is that group, so it is
+    /// never taken for another of the same name.
+    archived: HashSet<GroupId>,
+    /// The live groups already joined.
+    taken: HashSet<GroupId>,
+    /// Each list's groups as they were before the restore first wrote a group into it.
+    lists: HashMap<ListId, LiveGroups>,
+}
+
+impl Joins {
+    fn of(plan: &Plan) -> Self {
+        let lists = plan.boards.iter().flat_map(|board| &board.lists);
+        Self {
+            archived: lists
+                .flat_map(|list| &list.groups)
+                .filter_map(|group| group.origin)
+                .collect(),
+            taken: HashSet::new(),
+            lists: HashMap::new(),
+        }
+    }
+
+    /// The groups of `list`, and for each archived group the live one that it is, if any.
+    /// First by id, wherever it has been moved or whatever it is called now. Then, for the
+    /// others, outermost first, a group under the same parent with the same name, or else one
+    /// whose name differs only in case. No live group is taken twice.
+    fn pair(
+        &mut self,
+        lib: &Batch<'_>,
+        list: ListId,
+        groups: &[PlanGroup],
+    ) -> Result<(LiveGroups, Vec<Option<GroupId>>)> {
+        let live = match self.lists.get(&list) {
+            Some(live) => live.clone(),
+            None => {
+                let runs = lib.groups_of(list)?;
+                let live = LiveGroups(runs.into_iter().map(|run| run.group).collect());
+                self.lists.insert(list, live.clone());
+                live
+            }
+        };
+        let found = live.pair(groups, &self.archived, &mut self.taken);
+        Ok((live, found))
+    }
+}
+
 /// The groups a list had before a restore added to it, top to bottom.
-#[derive(Default)]
+#[derive(Clone, Default)]
 struct LiveGroups(Vec<Group>);
 
 impl LiveGroups {
-    fn read(lib: &Batch<'_>, list: ListId) -> Result<Self> {
-        let runs = lib.groups_of(list)?;
-        Ok(Self(runs.into_iter().map(|run| run.group).collect()))
-    }
-
     fn parent(&self, id: GroupId) -> Option<GroupId> {
         self.0.iter().find(|g| g.id == id).and_then(|g| g.parent)
     }
@@ -802,14 +847,14 @@ impl LiveGroups {
             .count()
     }
 
-    /// For each archived group, the live group that it is, if any. First by id, wherever it
-    /// has been moved or whatever it is called now. Then, for the others, outermost first, a
-    /// group under the same parent with the same name, or else one whose name differs only in
-    /// case. No live group is taken twice, so one that is another archived group's by id is
-    /// never taken by name.
-    fn pair(&self, groups: &[PlanGroup]) -> Vec<Option<GroupId>> {
+    /// See [`Joins::pair`].
+    fn pair(
+        &self,
+        groups: &[PlanGroup],
+        archived: &HashSet<GroupId>,
+        taken: &mut HashSet<GroupId>,
+    ) -> Vec<Option<GroupId>> {
         let mut found: Vec<Option<GroupId>> = vec![None; groups.len()];
-        let mut taken: HashSet<GroupId> = HashSet::new();
         for (slot, plan) in found.iter_mut().zip(groups) {
             *slot = plan
                 .origin
@@ -845,7 +890,12 @@ impl LiveGroups {
                     found[index] = self
                         .0
                         .iter()
-                        .find(|g| g.parent == parent && !taken.contains(&g.id) && same(g))
+                        .find(|g| {
+                            g.parent == parent
+                                && !archived.contains(&g.id)
+                                && !taken.contains(&g.id)
+                                && same(g)
+                        })
                         .map(|g| g.id);
                     taken.extend(found[index]);
                 }

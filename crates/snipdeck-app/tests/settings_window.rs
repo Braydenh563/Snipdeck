@@ -4164,3 +4164,14 @@ fn a_number_dropped_with_esc_stays_dropped_when_settings_closes() {
         assert_eq!(r.ctl.borrow().settings().backups_keep, 8);
     });
 }
+
+#[test]
+fn a_number_under_the_minimum_is_not_applied_by_closing_settings() {
+    on_ui_thread(|| {
+        let r = rig();
+        type_backups_to_keep(&r.ui, "0");
+        r.ui.invoke_close_requested();
+        assert!(!r.ui.window().is_visible());
+        assert_eq!(r.ctl.borrow().settings().backups_keep, 8);
+    });
+}

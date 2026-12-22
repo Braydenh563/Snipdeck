@@ -831,6 +831,8 @@ export component NumberStepper inherits Rectangle {
     // that deletes something when it is lowered: the "1" on the way to "10" must not count, and a number under the
     // minimum is refused rather than raised to it.
     in property <bool> apply-when-finished: false;
+    // Each rise drops the digits still waiting: a "Reset" that leaves the value as it was still means it.
+    in property <int> drop-seq;
     out property <bool> has-focus: scope.has-focus;
     callback stepped(value: int);
     // The number typed since it took focus (-1: nothing typed).
@@ -841,6 +843,22 @@ export component NumberStepper inherits Rectangle {
     property <int> shown: root.apply-when-finished && root.typed >= 0 ? root.typed : root.value;
     // What a step counts from: the number on show, unless that is not yet one the field takes.
     property <int> base: root.shown >= root.min ? root.shown : root.value;
+    // The number this field last asked for, to tell its own change of `value` from one made elsewhere.
+    property <int> sent: -1;
+
+    function drop-typed() {
+        root.typed = -1;
+        root.notice = "";
+    }
+
+    // A value changed from outside (a reset, its undo) replaces whatever was being typed over the old one.
+    changed value => {
+        if (root.apply-when-finished && root.value != root.sent) {
+            root.drop-typed();
+        }
+        root.sent = -1;
+    }
+    changed drop-seq => { root.drop-typed(); }
 
     // What was typed but is outside the limits becomes the nearest limit, and the field says so.
     function finish-typing() {
@@ -861,6 +879,7 @@ export component NumberStepper inherits Rectangle {
         if (root.enabled) {
             let v = Math.max(root.min, Math.min(root.max, to));
             if (v != root.value) {
+                root.sent = v;
                 root.stepped(v);
             }
         }
@@ -970,11 +989,16 @@ export component NumberStepper inherits Rectangle {
                 root.notice = "";
             }
         }
+        // A notice stays when the field is left, until the next edit or the next visit.
+        focus-gained(reason) => {
+            if (root.apply-when-finished && reason != FocusReason.window-activation && reason != FocusReason.popup-activation) {
+                root.notice = "";
+            }
+        }
         focus-lost(reason) => {
             // Another window or a popup in front is not the end of the number: the field keeps the focus.
             if (root.apply-when-finished && reason != FocusReason.window-activation && reason != FocusReason.popup-activation) {
                 root.finish-typing();
-                root.notice = "";
             }
         }
         key-pressed(event) => {
