@@ -1499,6 +1499,24 @@ mod tests {
         assert_eq!(lefts, 1, "past the quote only");
     }
 
+    #[test]
+    fn a_dropped_final_line_break_after_a_key_moves_the_caret_one_less() {
+        let mut w = World::new();
+        let text = "cd x{key:tab}echo \"{cursor}\"\n";
+        let id = w.add(ItemKind::Template, false, text);
+        let mut request = World::request(id, UseMode::Paste, PASTE);
+        request.terminal = true;
+        w.run(&request).expect("used");
+        let lefts = w
+            .keyboard
+            .sent
+            .iter()
+            .flatten()
+            .filter(|e| e.key == Key::Left && e.down)
+            .count();
+        assert_eq!(lefts, 1, "past the quote only");
+    }
+
     /// The Backspace, Tab and Enter presses of every batch the keyboard was sent, in order.
     fn edit_keys(w: &World) -> Vec<Key> {
         w.keyboard
