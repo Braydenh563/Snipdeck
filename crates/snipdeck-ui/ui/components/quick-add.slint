@@ -180,6 +180,8 @@ export component QuickAdd inherits Rectangle {
                 placeholder: root.kind == 3 ? @tr("Add code… (Ctrl+Enter saves)") : @tr("Add an item… (Shift+Enter: new line)");
                 label: @tr("New item");
                 focus-request: root.open-request + root.local-n;
+                // New item pressed again comes back to the draft: selected, the next key would replace it.
+                focus-selects: false;
                 release-on-blur: root.release-on-blur;
             }
             // The name the card shows and the search finds (blind test 3, H7); left empty it comes from the text.

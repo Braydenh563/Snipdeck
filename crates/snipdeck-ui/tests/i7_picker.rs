@@ -34,10 +34,15 @@ fn i7_every_scope_chip_is_inside_the_window() {
     for lang in ["", "de", "es", "fr", "ja", "pt-BR", "zh-Hans"] {
         slint::select_bundled_translation(lang).unwrap();
         for scale in [1.0_f32, 1.5, 2.25] {
-            // The width of `PICKER_WIDTH` in snipdeck-app/src/picker_binding.rs, which no text size changes.
             let h = Harness::new(PickerWindow::new, 560, 1400);
             h.component.global::<SystemLook<'_>>().set_text_scale(scale);
             fixture::populate(&h.component);
+            let _ = h.render_settled();
+            // The host opens the window this wide (snipdeck-app/src/picker_binding.rs).
+            let width = h.component.get_fit_width();
+            h.component
+                .window()
+                .set_size(slint::LogicalSize::new(width, 1400.0));
             let _ = h.render_settled();
             for e in ElementQuery::from_root(&h.component)
                 .match_descendants()
@@ -48,7 +53,7 @@ fn i7_every_scope_chip_is_inside_the_window() {
                 {
                     seen += 1;
                     let right = e.absolute_position().x + e.size().width;
-                    if right > 560.5 {
+                    if right > width + 0.5 {
                         out.push(format!(
                             "[{lang}] {scale}: {:?} ends at {right:.0}",
                             e.accessible_label().unwrap_or_default()
@@ -66,7 +71,7 @@ fn i7_every_scope_chip_is_inside_the_window() {
     }
     let out = once.join("\n");
     assert!(seen > 100, "control: {seen}");
-    assert!(out.is_empty(), "I7 past the 560 px window:\n{out}");
+    assert!(out.is_empty(), "I7 past the window:\n{out}");
 }
 
 #[test]
@@ -115,7 +120,7 @@ fn i7_the_paste_stack_place_fits_its_mark() {
                 .iter()
                 .map(|t| t.absolute_position().x + t.size().width)
                 .fold(0.0, f32::max);
-            let end = mark.absolute_position().x + 36.0;
+            let end = mark.absolute_position().x + mark.size().width;
             if need > end + 0.5 {
                 wide.push(format!(
                     "{scale}: place {place} ends {:.0} px past the mark",

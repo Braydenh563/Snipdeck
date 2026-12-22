@@ -93,7 +93,9 @@ export component PickerWindow inherits Window {
     out property <length> min-window-height: root.content-height;
     min-width: root.min-window-width;
     min-height: root.min-window-height;
-    preferred-width: 560px;
+    // 560, or as wide as the scope chips need at a large text size; the host opens the window this wide.
+    out property <length> fit-width: clamp(chips.preferred-width, 560px, 1100px);
+    preferred-width: root.fit-width;
     preferred-height: root.content-height;
 
     // ---- State in -----------------------------------------------------------------------------
@@ -250,7 +252,26 @@ export component PickerWindow inherits Window {
     // Wide enough for the F3 hint beside the Close hint; set with `narrow`, for the same reason.
     property <bool> roomy: false;
     property <float> text-scale: SystemLook.text-scale;
+    // The hints still do not fit (a long language): 1 drops those after Copy, 2 Copy too, so Close stays in the window.
+    // Counted up from the footer's own width, started again when the width or the hints change.
+    property <int> crowded: 0;
+    property <length> foot-need: hints.preferred-width;
+    function update-crowded() {
+        if (hints.preferred-width > root.width && root.crowded < 2) {
+            root.crowded += 1;
+        }
+    }
+    changed foot-need => {
+        root.update-crowded();
+    }
+    changed sel-colour => {
+        root.crowded = 0;
+    }
+    changed colour-can-open => {
+        root.crowded = 0;
+    }
     function update-narrow() {
+        root.crowded = 0;
         root.narrow = root.width < 380px * root.text-scale;
         root.roomy = root.width >= 640px * root.text-scale;
     }
@@ -719,6 +740,7 @@ export component PickerWindow inherits Window {
                     body: root.searching
                         ? (root.scope == PickerScope.all ? @tr("Nothing matches “{}”.", root.query)
                             : root.scope == PickerScope.board ? @tr("Nothing on this board matches “{}”.", root.query)
+                            : root.scope == PickerScope.list ? @tr("Nothing in this list matches “{}”.", root.query)
                             : root.scope == PickerScope.recent ? @tr("Nothing used recently matches “{}”.", root.query)
                             : root.scope == PickerScope.tag ? @tr("Nothing with this tag matches “{}”.", root.query)
                             : @tr("Nothing pinned matches “{}”.", root.query))
@@ -778,7 +800,7 @@ export component PickerWindow inherits Window {
                     height: 1px;
                     background: Theme.border-subtle;
                 }
-                HorizontalLayout {
+                hints := HorizontalLayout {
                     padding-left: Space.s3;
                     padding-right: Space.s3;
                     spacing: Space.s4;
@@ -788,33 +810,33 @@ export component PickerWindow inherits Window {
                         key-label: @tr("Enter");
                         text: root.use-label;
                     }
-                    if root.pastes && !root.narrow: Hint {
+                    if root.pastes && !root.narrow && root.crowded < 2: Hint {
                         keys: ["Shift", "↵"];
                         key-label: @tr("Shift Enter");
                         text: @tr("Copy");
                     }
-                    if !root.narrow && root.sel-colour: Hint {
+                    if !root.narrow && root.crowded < 1 && root.sel-colour: Hint {
                         keys: ["Shift", "F10"];
                         key-label: @tr("Shift F10");
                         text: MenuTexts.item-paste-as();
                     }
-                    if !root.narrow && root.sel-colour && root.colour-can-open: Hint {
+                    if !root.narrow && root.crowded < 1 && root.sel-colour && root.colour-can-open: Hint {
                         keys: ["Ctrl", "O"];
                         key-label: @tr("Control O");
                         text: MenuTexts.item-open-in-colours();
                     }
-                    if !root.narrow && !root.sel-colour: Hint {
+                    if !root.narrow && root.crowded < 1 && !root.sel-colour: Hint {
                         keys: ["Alt", "1-9"];
                         key-label: @tr("Alt 1 to 9");
                         text: @tr("Use result N");
                     }
                     // Only where it fits beside the Close hint; the window's usual width has no room for it.
-                    if root.roomy: Hint {
+                    if root.roomy && root.crowded < 1: Hint {
                         keys: ["F3"];
                         key-label: @tr("F3");
                         text: @tr("Preview");
                     }
-                    if !root.narrow: Hint {
+                    if !root.narrow && root.crowded < 1: Hint {
                         keys: ["Tab"];
                         key-label: @tr("Tab");
                         text: @tr("Scope");

@@ -2804,6 +2804,9 @@ msgstr "Aucun résultat"
 msgid "No matches in all boards"
 msgstr "Aucun résultat dans tous les tableaux"
 
+msgid "No matches in the Trash"
+msgstr "Aucun résultat dans la corbeille"
+
 msgid "No messages yet."
 msgstr "Aucun message pour le moment."
 
@@ -2881,6 +2884,12 @@ msgstr "Rien n’a encore été copié"
 
 msgid "Nothing has this label"
 msgstr "Rien n’a cette étiquette"
+
+msgid "Nothing in the Trash matches “{}”."
+msgstr "Aucun résultat dans la corbeille pour « {} »."
+
+msgid "Nothing in this list matches “{}”."
+msgstr "Aucun résultat dans cette liste pour « {} »."
 
 msgid "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} day, whichever comes first. Passwords from password managers and sensitive items are never kept."
 msgid_plural "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and sensitive items are never kept."
@@ -4013,6 +4022,9 @@ msgstr "Rechercher emoji, kaomoji, icônes, caractères"
 msgid "Search every board and paste without opening the window."
 msgstr "Recherchez dans tous les tableaux et collez sans ouvrir la fenêtre."
 
+msgid "Search everything"
+msgstr "Chercher partout"
+
 msgid "Search field"
 msgstr "Champ de recherche"
 
@@ -5033,8 +5045,8 @@ msgstr "Ce modèle est illisible. Ouvrez-le pour le corriger."
 msgid "This template can’t be read: {}."
 msgstr "Ce modèle ne peut pas être lu : {}."
 
-msgid "This text is already saved as {} in {}."
-msgstr "Ce texte est déjà enregistré sous {} dans {}."
+msgid "This text is already saved as “{}” in {}."
+msgstr "Ce texte est déjà enregistré sous « {} » dans {}."
 
 msgid "This text is over {} KB, the most that can be edited here. Shorten it, or keep it in a file."
 msgstr "Ce texte dépasse {} Ko, la taille maximale modifiable ici. Raccourcissez-le ou gardez-le dans un fichier."
@@ -6377,6 +6389,11 @@ msgid_plural "{} matches in all boards"
 msgstr[0] "{} résultat dans tous les tableaux"
 msgstr[1] "{} résultats dans tous les tableaux"
 
+msgid "{} match in the Trash"
+msgid_plural "{} matches in the Trash"
+msgstr[0] "{} résultat dans la corbeille"
+msgstr[1] "{} résultats dans la corbeille"
+
 msgid "{} may have been saved in an older format. After importing, check that accented letters look right."
 msgstr "{} a peut-être été enregistré dans un format ancien. Après l’importation, vérifiez que les lettres accentuées s’affichent correctement."
 
@@ -6509,9 +6526,6 @@ msgstr[1] "{} déclencheurs seront restaurés : {}"
 
 msgid "{} · {}"
 msgstr "{} · {}"
-
-msgid "{}, colour {}"
-msgstr "{}, couleur {}"
 
 msgid "{}, empty for today"
 msgstr "{}, vide pour aujourd'hui"

@@ -4038,6 +4038,59 @@ fn restore_cancel_and_backup_delete_hand_the_keyboard_on() {
     });
 }
 
+/// Blind round 7, L6: after restoring by keyboard the focus stays with the backup list, not on "Open data folder".
+#[test]
+fn a_finished_restore_keeps_the_keyboard_in_the_backup_list() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.invoke_backup_now_requested();
+        slint::platform::update_timers_and_animations();
+        button_starting(&r, "Restore the backup of").invoke_accessible_default_action();
+        std::thread::sleep(std::time::Duration::from_millis(5));
+        slint::platform::update_timers_and_animations();
+        assert!(r.ui.get_import_open());
+        i_slint_backend_testing::ElementQuery::from_root(&r.ui)
+            .match_descendants()
+            .find_all()
+            .into_iter()
+            .find(|e| {
+                e.accessible_role() == Some(AccessibleRole::Button)
+                    && e.accessible_label().as_deref() == Some("Restore")
+            })
+            .expect("the preview's Restore")
+            .invoke_accessible_default_action();
+        for _ in 0..5 {
+            std::thread::sleep(std::time::Duration::from_millis(5));
+            slint::platform::update_timers_and_animations();
+        }
+        assert!(!r.ui.get_import_open());
+        let now = held(&r, "restoring a backup");
+        assert!(
+            now.starts_with("Restore the backup of"),
+            "the keyboard went to {now:?}"
+        );
+    });
+}
+
+/// Blind round 7, L14: the palette's "Import items" opens Settings at Import, not at the top.
+#[test]
+fn the_import_command_shows_the_import_row() {
+    on_ui_thread(|| {
+        let r = rig();
+        let height = 600.0_f32;
+        r.ui.window()
+            .set_size(slint::LogicalSize::new(640.0, height));
+        r.ui.invoke_run_action(0);
+        for _ in 0..5 {
+            std::thread::sleep(std::time::Duration::from_millis(5));
+            slint::platform::update_timers_and_animations();
+        }
+        let import = button_starting(&r, "Import…");
+        let y = import.absolute_position().y;
+        assert!(y >= 0.0 && y < height, "Import is at y = {y}");
+    });
+}
+
 /// The owner's report: "I click Restore and nothing happens". With a week of backups on an ordinary
 /// window the preview opened far below the clicked row, and the click looked dead.
 #[test]

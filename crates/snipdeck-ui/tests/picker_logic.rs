@@ -715,7 +715,7 @@ ui_tests! {
         press(ui.window(), &key(Key::Tab));
         press(ui.window(), &key(Key::Tab));
         settle();
-        assert!(!all(&ui, "Nothing pinned matches “zz”.", AccessibleRole::Text).is_empty());
+        assert!(!all(&ui, "Nothing in this list matches “zz”.", AccessibleRole::Text).is_empty());
     }
 
     // Owner (2026-12-20): "it changes height based off the amount of contents in it so it is really

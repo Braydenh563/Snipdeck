@@ -744,6 +744,7 @@ export component PanelWindow inherits Window {
         if (root.hint < 0) {
             root.hint-focused = false;
         }
+        root.update-pins();
     }
     // The host says: a press is about to land on a Panel that has not the keyboard. The control that held the
     // focus when the window lost the keyboard is still the window's focus item (without the focus), so a click
@@ -925,10 +926,21 @@ export component PanelWindow inherits Window {
     // The "New item" row floats over the foot of the list (audit 2, item 2): the List minimum keeps it clear of the third row.
     property <length> quick-h: Space.hit + Space.s1;
     // Three rows (one row of tiles in Cards) between the header and the footer, 8 clear above and below; never under 240.
+    // Above 100 % text the always-shown search field, the gaps between rows and the "New item" row of every layout count
+    // too: without them the smallest Panel showed no whole row at 225 % (blind round 7, H3).
+    property <bool> large-text: SystemLook.text-scale > 1;
+    property <length> rows-need: root.eff-layout == PanelLayout.cards ? root.layout-row-h + root.row-gap : 3 * (root.layout-row-h + root.row-gap);
     out property <length> min-h: max(240px, root.header-h + root.tabs-h + Space.s2
-        + (root.layout == PanelLayout.cards ? 1 : 3) * root.row-h-of(root.layout)
-        + (root.layout == PanelLayout.list ? 2 * Space.s1 + root.quick-h : 0px)
+        + (root.layout == PanelLayout.cards ? 1 : 3) * (root.row-h-of(root.layout) + (root.large-text ? root.row-gap : 0px))
+        + (root.layout == PanelLayout.list || root.large-text ? 2 * Space.s1 + root.quick-h : 0px)
+        + (root.large-text && root.search-always ? root.search-h : 0px)
         + Space.s2 + root.footer-h + root.palette-h);
+    // What the height leaves over those rows: above 100 % the hint, then the pinned strip, get only this (they give way,
+    // the rows do not). Read by update-pins() only, never by the layout.
+    property <length> spare-h: root.height - root.header-h - root.tabs-h - root.search-h - (root.strip-shown ? root.strip-h : 0px)
+        - root.palette-h - root.footer-h - Space.s2 - 2 * Space.s1 - root.quick-h - root.rows-need;
+    property <bool> hint-fits: true;
+    property <length> hint-cap: 3 * Space.hit * SystemLook.text-scale;
     // The pinned strip (36) goes when the list under it would show fewer than two rows (one row of tiles in Cards).
     // Set by update-pins() from `changed` handlers (reading `root.height` in a binding would loop with the layout).
     property <bool> pins-fit: true;
@@ -937,10 +949,22 @@ export component PanelWindow inherits Window {
     property <length> palette-h: root.palette.length > 0 && !root.searching && !root.list-hidden ? Space.s6 * SystemLook.text-scale + Space.s2 : 0px;
     property <length> pins-h: max(Space.s8 + Space.s1, max(Space.s6 + Space.s1, Type.line-sm + Space.s3) + Space.s1);
     function update-pins() {
-        root.pins-fit = root.height - root.header-h - root.tabs-h - root.pins-h - root.footer-h - Space.s2 - root.quick-h - root.palette-h
-            >= (root.eff-layout == PanelLayout.cards ? 1 : 2) * root.layout-row-h + root.row-gap;
+        let full = 3 * Space.hit * SystemLook.text-scale;
+        if (!root.large-text) {
+            root.hint-fits = true;
+            root.hint-cap = full;
+            root.pins-fit = root.height - root.header-h - root.tabs-h - root.pins-h - root.footer-h - Space.s2 - root.quick-h - root.palette-h
+                >= (root.eff-layout == PanelLayout.cards ? 1 : 2) * root.layout-row-h + root.row-gap;
+            return;
+        }
+        // One line of the hint beside its close button.
+        root.hint-fits = root.spare-h >= Space.hit * SystemLook.text-scale + Space.s2;
+        root.hint-cap = min(full, root.spare-h);
+        root.pins-fit = root.spare-h - (root.hint >= 0 && root.hint-fits ? root.hint-cap : 0px) >= root.pins-h;
     }
     changed height => { root.update-pins(); }
+    changed spare-h => { root.update-pins(); }
+    changed large-text => { root.update-pins(); }
     // A list tab no longer holds focus once the tab row goes (Menu switcher); the strip may fit differently.
     changed lists-in-menu => {
         root.tabs-focused = false;
@@ -2605,10 +2629,10 @@ export component PanelWindow inherits Window {
                 }
 
                 // ---- A one-time hint: one line above the list, until it is dismissed ---------------------
-                if root.hint >= 0: HintBar {
+                if root.hint >= 0 && root.hint-fits: HintBar {
                     // Three close-button heights at most (they follow the text size): at a large text size the hint is cut short
-                    // instead of pushing every row out (blind test 5, H2). Not a share of the window: that loops with the layout.
-                    cap: 3 * Space.hit * SystemLook.text-scale;
+                    // instead of pushing every row out (blind test 5, H2), and above 100 % to what the rows leave over.
+                    cap: root.hint-cap;
                     text: HintTexts.text(root.hint);
                     dismiss-label: HintTexts.dismiss;
                     focus-changed(on) => { root.hint-focused = on; }
