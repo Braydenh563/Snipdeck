@@ -253,6 +253,19 @@ impl ItemEditorSlot {
         self.target == ItemTarget::New
     }
 
+    /// The kind Save writes for `input`: a new item takes any kind, an existing text item any
+    /// text kind, and the rest keep theirs.
+    fn kind_for(&self, input: &EditorInput) -> ItemKind {
+        if self.is_new()
+            || (item_editor::is_text_kind(self.original_kind)
+                && item_editor::is_text_kind(input.kind))
+        {
+            input.kind
+        } else {
+            self.original_kind
+        }
+    }
+
     /// The draft of `input` in this editor.
     fn draft_of(&self, input: &EditorInput) -> Draft {
         let list = self

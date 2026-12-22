@@ -1195,6 +1195,16 @@ ui_tests! {
         settle();
         assert_eq!(take(&log), [] as [String; 0], "a refused path is not saved");
         assert!(in_view(&ui), "Save shows why it did nothing");
+        // Ctrl+Enter does the same, from a control on screen. With the path field itself out of sight it cannot:
+        // Slint takes the focus from a clipped item before it hands out the key, so no handler gets it.
+        ui.window().dispatch_event(slint::platform::WindowEvent::PointerScrolled { position: at, delta_x: 0.0, delta_y: 4000.0 });
+        settle();
+        press_key(&ui, Key::Tab);
+        assert!(!in_view(&ui), "the keyboard is on a control at the top");
+        chord(ui.window(), &[Key::Control], "\n");
+        settle();
+        assert_eq!(take(&log), [] as [String; 0], "a refused path is not saved");
+        assert!(in_view(&ui), "Ctrl+Enter shows why it did nothing");
     }
 
     fn what_follows_the_path_field_makes_room_for_its_wrapped_help() {

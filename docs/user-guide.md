@@ -811,8 +811,8 @@ default), right-clicking a file in File Explorer offers two entries, whether or 
 running (it starts if it is not):
 
 - **Save contents to Snipdeck** saves what is inside the file as a new item at the top of the list the Panel shows: a text
-  file (`.txt`, `.html`, `.csv`, source code and so on) becomes a Text item holding its text, a PNG, JPEG, WebP, GIF or BMP picture an Image item.
-  The file itself is not kept, and the toast says so ("Added to … as text. The file itself is not kept."). To keep
+  file (`.txt`, `.html`, `.csv`, source code and so on) becomes a Text item holding its text, a PNG, JPEG, WebP, GIF or BMP picture an Image item, and an
+  animated GIF or WebP a File item holding the file. Of a text file only the text is kept, and the toast says so ("Added to … as text. The file itself is not kept."). To keep
   a whole file that pastes as a file, make a **File** item instead (New item ▸ **File** ▸ **Browse**). Anything else (a folder, a program, a damaged picture, a file
   that is empty, not text or over **2 MB**, a file whose content is only in the cloud such as a OneDrive
   "online only" file, or one that does not answer within two seconds) is skipped and the toast says so. Text that

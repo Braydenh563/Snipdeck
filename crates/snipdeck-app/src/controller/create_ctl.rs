@@ -20,12 +20,12 @@ use super::{Controller, Library, Toast, ToastKind, ToastMessage, Undo, failed, n
 use crate::{
     capture::{self, Captured},
     drop_read::{ReadDone, ReadFile, ReadJob},
-    explorer_save::{self, Loaded},
+    explorer_save::Loaded,
     history::{Action, Change},
     host::ClipboardText,
     item_editor::{self, Origin},
+    off_ui::Job,
     paste_create::{Clip, Piece, classify, looks_secret},
-    picture,
 };
 
 /// An item whose bytes are stored and which only needs its row.
@@ -116,8 +116,22 @@ where
             clip.png = self.services.clipboard.read_png();
         }
         let list = self.new_item_list(origin);
-        self.create_from(&clip, list, Action::Paste);
+        if clip.png.is_some() {
+            // A picture is checked by decoding it, which is not done where windows are drawn.
+            self.off_ui(Job::Paste { clip, list, origin });
+        } else {
+            self.create_from(&clip, list, Action::Paste);
+        }
         None
+    }
+
+    /// The clipboard's picture has been checked ([`Job::Paste`]): make the item.
+    pub(super) fn paste_checked(&mut self, clip: &Clip, list: Option<ListId>, origin: Origin) {
+        // The list may have been deleted while the worker ran.
+        let list = list
+            .filter(|l| self.store.list(*l).is_ok())
+            .or_else(|| self.new_item_list(origin));
+        self.create_from(clip, list, Action::Paste);
     }
 
     /// Reads the rest of `run` on the calling thread, a job at a time.
@@ -334,18 +348,21 @@ where
     /// Text that looks like a secret is saved Sensitive and sealed: the library key is opened (or
     /// made) first, without a window, because the request can arrive while Snipdeck is hidden.
     /// When it cannot be (a master password and a locked library, or no key protection on the
-    /// machine) those files are left out and counted, never stored plain. Files are read on the
-    /// calling thread, which the size cap and the file count keep short.
+    /// machine) those files are left out and counted, never stored plain. The files are read and
+    /// decoded by a worker ([`Job::Explorer`]).
     ///
     /// Explorer is in front then, so the toast is shown on screen whatever Snipdeck shows.
     pub fn explorer_save(&mut self, batch: &SaveBatch) {
-        self.with_outside(true, |ctl| ctl.explorer_save_now(batch));
+        self.off_ui(Job::Explorer(batch.clone()));
     }
 
-    fn explorer_save_now(&mut self, batch: &SaveBatch) {
+    /// The files of an Explorer request have been read: save them.
+    pub(super) fn explorer_loaded(&mut self, mode: SaveMode, loaded: &[Loaded], skipped: usize) {
+        self.with_outside(true, |ctl| ctl.explorer_save_now(mode, loaded, skipped));
+    }
+
+    fn explorer_save_now(&mut self, mode: SaveMode, loaded: &[Loaded], skipped: usize) {
         self.main_fresh();
-        let (loaded, unreadable) = explorer_save::load(batch);
-        let skipped = unreadable + batch.left_out;
         if loaded.is_empty() {
             self.show_toast(neutral(ToastMessage::FilesNotAdded));
             return;
@@ -367,7 +384,7 @@ where
         let now = self.clock.now();
         let mut made = Vec::new();
         // Whether every item made is the text inside a file ("Save contents", not "Save path").
-        let mut file_text = batch.mode == SaveMode::Files;
+        let mut file_text = mode == SaveMode::Files;
         let mut broke = false;
         // Last first, so the first file ends on top, as the selection reads.
         for one in loaded.iter().rev() {
@@ -388,6 +405,15 @@ where
                 Loaded::Image { title, png } => {
                     file_text = false;
                     capture::capture_image(&mut self.store, &destination, png.clone(), title, now)
+                }
+                Loaded::File { title, bytes } => {
+                    file_text = false;
+                    let file = ReadFile {
+                        name: title.clone(),
+                        bytes: bytes.clone(),
+                        kind: ItemKind::File,
+                    };
+                    capture::capture_files(&mut self.store, &destination, vec![file], now)
                 }
             };
             match saved {
@@ -484,17 +510,13 @@ where
         let (item, format) = match piece {
             // Text goes through `create_text`; `classify` never mixes it with attachments.
             Piece::Text { .. } => return Ok(None),
+            // Decoded and checked by the worker ([`Job::Paste`]), which empties one it cannot use.
             Piece::Image(png) => {
-                let too_big = u64::try_from(png.len())
-                    .map_or(true, |n| n > item_editor::max_attachment_bytes());
-                if too_big {
+                if !item_editor::is_png(png) {
                     return Ok(None);
                 }
-                let Ok(png) = picture::into_png(png.clone()) else {
-                    return Ok(None);
-                };
                 let item = Item::new(list, self.pasted_image_title.clone(), ItemKind::Image, now);
-                (item, Format::Png(self.store.put(png)?))
+                (item, Format::Png(self.store.put(png.clone())?))
             }
             Piece::File(path) => {
                 let Ok(source) = item_editor::read_source(ItemKind::File, &path.to_string_lossy())

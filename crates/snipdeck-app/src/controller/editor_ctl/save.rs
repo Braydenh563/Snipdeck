@@ -21,6 +21,7 @@ use crate::{
     history::{Action, Change, Membership, Snap},
     host::ClipboardText,
     item_editor::{self, EditorInput, EditorProblem, SaveFailure, Source},
+    off_ui::Job,
     usecase,
 };
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
@@ -37,12 +38,43 @@ where
     /// Save: checks the fields, makes the library key if a sensitive item needs one, writes the
     /// item and closes the editor. A refused field stays open with the reason; a failed write
     /// stays open with a banner and a toast that say what failed, and nothing is written.
+    ///
+    /// A picture named by its path is decoded by a worker first ([`Job::Picture`]); the editor
+    /// stays open until it is back.
     pub fn item_editor_save(&mut self, input: &EditorInput) {
+        let picture = self.item_editor.as_ref().filter(|slot| {
+            slot.kind_for(input) == ItemKind::Image
+                && (slot.is_new() || !item_editor::typed_path(&input.source_path).is_empty())
+        });
+        if let Some(editor) = picture.map(|slot| slot.seq) {
+            self.off_ui(Job::Picture {
+                editor,
+                input: input.clone(),
+            });
+        } else {
+            self.save_editor(input, None);
+        }
+    }
+
+    /// The picture a Save named has been read. An editor closed or replaced meanwhile is left as
+    /// it is.
+    pub(in crate::controller) fn picture_read(
+        &mut self,
+        editor: u64,
+        input: &EditorInput,
+        read: Result<Source, EditorProblem>,
+    ) {
+        if self.item_editor.as_ref().is_some_and(|s| s.seq == editor) {
+            self.save_editor(input, Some(read));
+        }
+    }
+
+    fn save_editor(&mut self, input: &EditorInput, read: Option<Result<Source, EditorProblem>>) {
         let Some(mut slot) = self.item_editor.take() else {
             return;
         };
         slot.problems = Problems::default();
-        if let Ok((list, overlaps)) = self.save_item(&mut slot, input) {
+        if let Ok((list, overlaps)) = self.save_item(&mut slot, input, read) {
             self.clear_draft(&slot);
             self.show_toast(if let Some(other) = overlaps {
                 Toast {
@@ -93,19 +125,12 @@ where
         &mut self,
         slot: &mut ItemEditorSlot,
         input: &EditorInput,
+        read: Option<Result<Source, EditorProblem>>,
     ) -> Result<(String, Option<String>), ()> {
         let now = self.clock.now();
         let mut overlaps: Option<String> = None;
         let new = slot.is_new();
-        // A new item takes any kind; an existing text item any text kind; the rest keep theirs.
-        let kind = if new
-            || (item_editor::is_text_kind(slot.original_kind)
-                && item_editor::is_text_kind(input.kind))
-        {
-            input.kind
-        } else {
-            slot.original_kind
-        };
+        let kind = slot.kind_for(input);
         let is_text = item_editor::is_text_kind(kind);
         // A picture or file cannot be made Sensitive here; one that already is stays so.
         let sensitive = input.sensitive && (is_text || slot.original_sensitive);
@@ -154,7 +179,7 @@ where
             }
         } else if new || !item_editor::typed_path(&input.source_path).is_empty() {
             // A new item's file, or the one that replaces what an existing item holds.
-            match item_editor::read_source(kind, &input.source_path) {
+            match read.unwrap_or_else(|| item_editor::read_source(kind, &input.source_path)) {
                 Ok(s) => source = Some(s),
                 Err(p) => {
                     slot.problems.source = Some(p);

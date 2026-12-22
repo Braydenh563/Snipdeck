@@ -31,6 +31,7 @@ mod item_menu;
 mod library;
 mod lock_ctl;
 mod main_ctl;
+mod off_ui_ctl;
 mod onboarding_ctl;
 mod palette_ctl;
 mod panel;
@@ -278,6 +279,8 @@ pub struct Controller<S, C: Clipboard, K, T> {
     /// Told when a paste starts waiting, from whichever entry point started it (the Panel, the
     /// Picker, a typed trigger), so the host arms the polling timer without waiting for a redraw.
     on_paste_waiting: Option<std::rc::Rc<dyn Fn()>>,
+    /// Runs a [`Job`](crate::off_ui::Job) on a worker ([`off_ui`](Self::off_ui)).
+    runner: Option<std::rc::Rc<dyn Fn(crate::off_ui::Job)>>,
     /// The sensitive Files items used, oldest first: their decrypted files wait in the temp folder
     /// until their time, the lock or the quit deletes them.
     secret_files: Vec<use_ctl::SecretFiles>,
@@ -685,6 +688,7 @@ where
             tick_changed: false,
             next_use: None,
             on_paste_waiting: None,
+            runner: None,
             secret_files: Vec::new(),
             secret_files_deleting: false,
             model,

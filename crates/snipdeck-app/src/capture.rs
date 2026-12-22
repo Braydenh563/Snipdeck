@@ -9,6 +9,7 @@ use snipdeck_core::{
 };
 use snipdeck_store::{BlobStore, BoardRepo, ItemRepo, ListRepo};
 
+use crate::drop_read::ReadFile;
 use crate::{controller::Library, paste_create::kind_of_text};
 
 /// The largest text a capture saves (SPEC 5.4: over 5 MB is rejected with a toast).
@@ -329,13 +330,15 @@ pub fn capture_image<L: Library>(
 /// picture that does not decode too) a File item named like the file. Saves
 /// nothing and says [`Captured::Empty`] for no files.
 ///
+/// Nothing is decoded here: whoever read the files did that ([`ReadFile::converted`]).
+///
 /// # Errors
 ///
 /// Any store error; nothing is saved then.
 pub fn capture_files<L: Library>(
     library: &mut L,
     list: &Destination,
-    files: Vec<(String, Vec<u8>)>,
+    files: Vec<ReadFile>,
     now: Timestamp,
 ) -> snipdeck_store::Result<Captured> {
     if files.is_empty() {
@@ -344,15 +347,10 @@ pub fn capture_files<L: Library>(
     let mut top = None;
     library.atomically(|batch| {
         // Last first, so the first file ends up on top.
-        for (name, bytes) in files.into_iter().rev() {
-            let (bytes, png) = match crate::picture::still_png(bytes) {
-                Ok(png) => (png, true),
-                Err(bytes) => (bytes, false),
-            };
-            let kind = if png { ItemKind::Image } else { ItemKind::File };
+        for ReadFile { name, bytes, kind } in files.into_iter().rev() {
             let item = Item::new(list.id, name.clone(), kind, now);
             let content = batch.put(bytes)?;
-            let format = if png {
+            let format = if kind == ItemKind::Image {
                 Format::Png(content)
             } else {
                 Format::Files(vec![FileEntry::new(&name, content)?])
@@ -601,7 +599,7 @@ mod tests {
             let saved = capture_files(
                 &mut store,
                 &list,
-                vec![(name.to_owned(), bytes.clone())],
+                vec![ReadFile::converted(name.to_owned(), bytes.clone())],
                 now(),
             )
             .expect("saved");
@@ -625,7 +623,10 @@ mod tests {
         let to = dest(&store, notes);
         let files = CONVERTED
             .into_iter()
-            .map(|f| (format!("p.{}", f.extensions_str()[0]), picture(f, 5, 3)))
+            .map(|f| {
+                let name = format!("p.{}", f.extensions_str()[0]);
+                ReadFile::converted(name, picture(f, 5, 3))
+            })
             .collect();
         capture_files(&mut store, &to, files, now()).expect("saved");
         let items = store.items(notes).expect("items");
@@ -653,13 +654,15 @@ mod tests {
             .write_header()
             .and_then(|mut w| w.write_image_data(&[1, 2, 3]))
             .expect("png");
-        let files = vec![
+        let files = [
             ("shot.png".to_owned(), png),
             ("photo.jpg".to_owned(), vec![0xFF, 0xD8, 0xFF, 1]),
             ("clip.webp".to_owned(), b"RIFFxxxxWEBP".to_vec()),
             ("data.bin".to_owned(), vec![0, 1, 2]),
             ("Makefile".to_owned(), b"all:".to_vec()),
-        ];
+        ]
+        .map(|(name, bytes)| ReadFile::converted(name, bytes))
+        .to_vec();
         let Captured::Saved { .. } = capture_files(&mut store, &to, files, now()).expect("saved")
         else {
             panic!("nothing saved")

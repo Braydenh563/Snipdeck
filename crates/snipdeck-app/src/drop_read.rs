@@ -28,7 +28,7 @@ use crate::{controller::DropRun, item_editor::Source};
 pub const CHUNK_BYTES: u64 = 64 * 1024 * 1024;
 
 /// How long to wait before offering a result again to a controller that was busy.
-const RETRY: Duration = Duration::from_millis(50);
+pub(crate) const RETRY: Duration = Duration::from_millis(50);
 
 /// The slow half of a drop: reading files. `Send`.
 #[derive(Debug)]
@@ -48,17 +48,22 @@ pub struct ReadFile {
     pub kind: ItemKind,
 }
 
-impl From<Source> for ReadFile {
-    fn from(source: Source) -> Self {
-        let (bytes, kind) = match crate::picture::still_png(source.bytes) {
+impl ReadFile {
+    /// What the file called `name` holding `bytes` will be. A still picture is decoded here, so
+    /// call this off the UI thread.
+    #[must_use]
+    pub fn converted(name: String, bytes: Vec<u8>) -> Self {
+        let (bytes, kind) = match crate::picture::still_png(bytes) {
             Ok(png) => (png, ItemKind::Image),
             Err(bytes) => (bytes, ItemKind::File),
         };
-        Self {
-            name: source.name,
-            bytes,
-            kind,
-        }
+        Self { name, bytes, kind }
+    }
+}
+
+impl From<Source> for ReadFile {
+    fn from(source: Source) -> Self {
+        Self::converted(source.name, source.bytes)
     }
 }
 
@@ -124,8 +129,8 @@ impl ReadJob {
     }
 }
 
-/// What to do with a job's result, on the UI thread.
-type Finish = Box<dyn FnOnce(ReadDone)>;
+/// What to do on the UI thread with what a worker found (`None`: the worker could not say).
+type Finish = Box<dyn FnOnce(Option<Box<dyn Any + Send>>)>;
 
 thread_local! {
     static THREADS: Cell<bool> = const { Cell::new(false) };
@@ -139,40 +144,64 @@ pub fn use_threads() {
     THREADS.with(|t| t.set(true));
 }
 
-fn deliver(ticket: u64, done: Box<dyn Any + Send>) {
-    let finish = WAITING.with(|w| w.borrow_mut().remove(&ticket));
-    if let (Some(finish), Ok(done)) = (finish, done.downcast::<ReadDone>()) {
-        finish(*done);
+/// Back to running jobs on the calling thread: for a test on a thread that other tests share.
+pub fn run_inline() {
+    THREADS.with(|t| t.set(false));
+}
+
+/// Whether this (UI) thread's jobs run on workers ([`use_threads`]).
+pub(crate) fn threaded() -> bool {
+    THREADS.with(Cell::get)
+}
+
+fn deliver(ticket: u64, done: Option<Box<dyn Any + Send>>) {
+    if let Some(finish) = WAITING.with(|w| w.borrow_mut().remove(&ticket)) {
+        finish(done);
+    }
+}
+
+/// Runs `work` on a new thread and `finish` with its result on the UI thread.
+pub(crate) fn on_worker<T: Send + 'static>(
+    work: impl FnOnce() -> T + Send + 'static,
+    finish: impl FnOnce(Option<T>) + 'static,
+) {
+    let ticket = NEXT_TICKET.with(|n| {
+        n.set(n.get() + 1);
+        n.get()
+    });
+    let finish: Finish = Box::new(move |done| {
+        finish(done.and_then(|d| d.downcast::<T>().ok()).map(|d| *d));
+    });
+    WAITING.with(|w| w.borrow_mut().insert(ticket, finish));
+    let spawned = std::thread::Builder::new()
+        .name("snipdeck-worker".to_owned())
+        .spawn(move || {
+            let done: Box<dyn Any + Send> = Box::new(work());
+            // The event loop being gone means the app is closing; there is nobody to tell.
+            let _ = slint::invoke_from_event_loop(move || deliver(ticket, Some(done)));
+        });
+    if spawned.is_err() {
+        deliver(ticket, None);
     }
 }
 
 /// Runs `job` and calls `finish` with its result on the UI thread: straight away, or (after
 /// [`use_threads`]) once a worker thread has read the files.
-pub fn spawn(job: ReadJob, finish: Finish) {
-    if !THREADS.with(Cell::get) {
+pub fn spawn(job: ReadJob, finish: Box<dyn FnOnce(ReadDone)>) {
+    if !threaded() {
         finish(job.run_guarded());
         return;
     }
-    let ticket = NEXT_TICKET.with(|n| {
-        n.set(n.get() + 1);
-        n.get()
-    });
     let count = job.paths.len();
-    WAITING.with(|w| w.borrow_mut().insert(ticket, finish));
-    let spawned = std::thread::Builder::new()
-        .name("snipdeck-drop".to_owned())
-        .spawn(move || {
-            let done: Box<dyn Any + Send> = Box::new(job.run_guarded());
-            // The event loop being gone means the app is closing; there is nobody to tell.
-            let _ = slint::invoke_from_event_loop(move || deliver(ticket, done));
-        });
-    if spawned.is_err() {
-        let failed: Box<dyn Any + Send> = Box::new(ReadDone {
-            read: (0..count).map(|_| None).collect(),
-            rest: Vec::new(),
-        });
-        deliver(ticket, failed);
-    }
+    on_worker(
+        move || job.run_guarded(),
+        move |done| {
+            finish(done.unwrap_or_else(|| ReadDone {
+                read: (0..count).map(|_| None).collect(),
+                rest: Vec::new(),
+            }));
+        },
+    );
 }
 
 /// Offers a result to the controller: `Ok(next)` when it took it (`next` is the drop again if

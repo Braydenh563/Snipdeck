@@ -11,6 +11,7 @@
 use std::{
     borrow::Cow,
     io::{self, Cursor, Write},
+    ops::Range,
 };
 
 use image::{
@@ -73,7 +74,7 @@ fn is_bmp(bytes: &[u8]) -> bool {
 /// Why they cannot be, with the bytes handed back (a caller may keep them as a File item).
 pub fn into_png(bytes: Vec<u8>) -> Result<Vec<u8>, (PictureError, Vec<u8>)> {
     let max_bytes = crate::item_editor::max_attachment_bytes();
-    match convert(&bytes, MAX_PICTURE_PIXELS, max_bytes) {
+    match guarded(|| convert(&bytes, MAX_PICTURE_PIXELS, max_bytes)) {
         Ok(None) => Ok(bytes),
         Ok(Some(png)) => Ok(png),
         Err(e) => Err((e, bytes)),
@@ -87,16 +88,28 @@ pub fn into_png(bytes: Vec<u8>) -> Result<Vec<u8>, (PictureError, Vec<u8>)> {
 ///
 /// The bytes, to be kept as they are.
 pub fn still_png(bytes: Vec<u8>) -> Result<Vec<u8>, Vec<u8>> {
-    let animated = match format_of(&bytes) {
-        Some(ImageFormat::Gif) => gif_frames(&bytes).nth(1).is_some(),
-        Some(ImageFormat::WebP) => webp_chunks(&bytes)
-            .is_some_and(|c| c.iter().any(|(name, _)| matches!(name, b"ANIM" | b"ANMF"))),
-        _ => false,
-    };
-    if animated {
+    if is_animated(&bytes) {
         return Err(bytes);
     }
     into_png(bytes).map_err(|(_, bytes)| bytes)
+}
+
+/// Whether `bytes` are a GIF of more than one frame or an animated WebP. Nothing is decoded.
+#[must_use]
+pub fn is_animated(bytes: &[u8]) -> bool {
+    match format_of(bytes) {
+        Some(ImageFormat::Gif) => gif_frames(bytes).nth(1).is_some(),
+        Some(ImageFormat::WebP) => webp_chunks(bytes)
+            .is_some_and(|c| c.iter().any(|(name, _)| matches!(name, b"ANIM" | b"ANMF"))),
+        _ => false,
+    }
+}
+
+/// A decoder meets files made to break it: a panic in one is a refusal like any other. (The
+/// release build unwinds; the crash log still records it.)
+fn guarded<T>(work: impl FnOnce() -> Result<T, PictureError>) -> Result<T, PictureError> {
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(work))
+        .unwrap_or(Err(PictureError::Damaged))
 }
 
 /// `Ok(None)`: `bytes` are a whole PNG already.
@@ -279,14 +292,11 @@ fn tidy_jpeg(bytes: &[u8]) -> Option<(Cow<'_, [u8]>, usize)> {
         at = code + 1;
         match bytes[code] {
             0xD9 => {
-                let mut tidy = Cow::Borrowed(bytes);
-                let mut end = start;
-                // From the back, so the earlier ranges still point where they did.
-                for range in stray.into_iter().rev() {
-                    end -= range.len();
-                    tidy.to_mut().drain(range);
+                if stray.is_empty() {
+                    return Some((Cow::Borrowed(bytes), start));
                 }
-                return Some((tidy, end));
+                let dropped: usize = stray.iter().map(ExactSizeIterator::len).sum();
+                return Some((Cow::Owned(without(bytes, &stray)), start - dropped));
             }
             // FF 00 is a plain FF byte in the picture's data, and stray among the headers.
             0x00 if header => stray.push(start..at),
@@ -299,6 +309,31 @@ fn tidy_jpeg(bytes: &[u8]) -> Option<(Cow<'_, [u8]>, usize)> {
             }
         }
     }
+}
+
+#[cfg(test)]
+thread_local! {
+    /// How many bytes [`keep`] has copied on this thread: the work a test can count.
+    static COPIED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+fn keep(out: &mut Vec<u8>, bytes: &[u8]) {
+    #[cfg(test)]
+    COPIED.with(|copied| copied.set(copied.get() + bytes.len()));
+    out.extend_from_slice(bytes);
+}
+
+/// `bytes` without the ranges `stray` (in order, none overlapping). Each byte kept is copied once,
+/// however many ranges there are.
+fn without(bytes: &[u8], stray: &[Range<usize>]) -> Vec<u8> {
+    let mut kept = Vec::with_capacity(bytes.len());
+    let mut from = 0;
+    for range in stray {
+        keep(&mut kept, &bytes[from..range.start]);
+        from = range.end;
+    }
+    keep(&mut kept, &bytes[from..]);
+    kept
 }
 
 /// The sizes of a GIF's frames, as far as its blocks can be followed, without decoding any.
@@ -366,11 +401,15 @@ fn check_lossy_frames(chunks: &[([u8; 4], &[u8])], max_pixels: u64) -> Result<()
                     Some(u64::from(u32::from_le_bytes([n[0], n[1], n[2], 0])) + 1)
                 };
                 let said = three(6).zip(three(9)).ok_or(PictureError::Damaged)?;
-                (sub_chunks(data, 16, "VP8 "), Some(said))
+                let mut frames = sub_chunks(data, 16, "VP8 ");
+                frames.extend(after_alpha(data));
+                (frames, Some(said))
             }
             _ => continue,
         };
-        for (width, height) in frames.into_iter().filter_map(size) {
+        for frame in frames {
+            // A real frame is longer than what says its size.
+            let (width, height) = size(frame).ok_or(PictureError::Damaged)?;
             if width * height > max_pixels {
                 return Err(PictureError::TooManyPixels);
             }
@@ -380,6 +419,19 @@ fn check_lossy_frames(chunks: &[([u8; 4], &[u8])], max_pixels: u64) -> Result<()
         }
     }
     Ok(())
+}
+
+/// When an animation's frame starts with an alpha plane, the decoder takes the next chunk for the
+/// picture whatever it is called: that chunk's contents.
+fn after_alpha(data: &[u8]) -> Option<&[u8]> {
+    let header = data.get(16..24)?;
+    if header[..4] != *b"ALPH" {
+        return None;
+    }
+    let size = u32::from_le_bytes([header[4], header[5], header[6], header[7]]);
+    let size = usize::try_from(size).ok()?;
+    let next = 24_usize.checked_add(size)?.checked_add(size & 1)?;
+    data.get(next.checked_add(8)?..)
 }
 
 /// The contents of the chunks called `name` from `at` on, as far as they can be followed.
@@ -911,6 +963,57 @@ mod tests {
         let chunks = [chunk(b"ANIM", &[0; 6]), chunk(b"ANMF", &anmf)].concat();
         let bytes = extended_webp(0x12, 4, 4, &chunks);
         let refused = into_png(bytes).map_err(|(why, _)| why);
+        assert_eq!(refused, Err(PictureError::Damaged));
+    }
+
+    #[test]
+    fn the_frame_behind_an_alpha_plane_is_checked_whatever_it_is_called() {
+        // The decoder takes the chunk after ALPH for the picture without looking at its name.
+        let animated = |canvas: u32, name: &[u8; 4], frame: &[u8]| {
+            let mut anmf = vec![0; 16];
+            anmf[6] = 3;
+            anmf[9] = 3;
+            anmf.extend(chunk(b"ALPH", &[0; 17]));
+            anmf.extend(chunk(name, frame));
+            let chunks = [chunk(b"ANIM", &[0; 6]), chunk(b"ANMF", &anmf)].concat();
+            extended_webp(0x12, canvas, canvas, &chunks)
+        };
+        let lossy = include_bytes!("../tests/fixtures/pictures/lossy-16.webp");
+        let length = u32::from_le_bytes([lossy[16], lossy[17], lossy[18], lossy[19]]);
+        let frame = &lossy[20..20 + usize::try_from(length).expect("small")];
+        let refused = |bytes| into_png(bytes).map_err(|(why, _)| why);
+        assert_eq!(
+            refused(animated(4, b"XXXX", frame)),
+            Err(PictureError::Damaged)
+        );
+        let mut huge = frame.to_vec();
+        huge[6..10].copy_from_slice(&[0xFF, 0x3F, 0xFF, 0x3F]);
+        assert_eq!(
+            refused(animated(4, b"XXXX", &huge)),
+            Err(PictureError::TooManyPixels)
+        );
+    }
+
+    #[test]
+    fn a_jpeg_padded_two_hundred_thousand_times_is_tidied_in_one_pass() {
+        // Stray pairs among the headers, then megabytes of picture data: moving the data once
+        // per pair would copy it two hundred thousand times over. The copying is counted.
+        let jpeg = noise_jpeg(16, 16);
+        let mut padded = jpeg[..2].to_vec();
+        padded.extend([0xFF, 0x00].repeat(200_000));
+        padded.extend_from_slice(&jpeg[2..jpeg.len() - 2]);
+        padded.extend(vec![0x55; 4 << 20]);
+        padded.extend_from_slice(&[0xFF, 0xD9]);
+        let clean = jpeg.len() - 2 + (4 << 20);
+        COPIED.with(|copied| copied.set(0));
+        let (tidy, end) = tidy_jpeg(&padded).expect("whole");
+        assert_eq!((tidy.len(), end), (clean + 2, clean));
+        assert_eq!(COPIED.with(std::cell::Cell::get), clean + 2);
+    }
+
+    #[test]
+    fn a_decoder_that_panics_is_a_plain_refusal() {
+        let refused: Result<(), _> = guarded(|| panic!("a decoder gave up"));
         assert_eq!(refused, Err(PictureError::Damaged));
     }
 

@@ -2,8 +2,9 @@
 //!
 //! The paths arrive from another process, so they are untrusted: each is only read (never run),
 //! must be a regular file of at most [`MAX_FILE_BYTES`], and becomes a Text item (valid UTF-8) or
-//! an Image item (PNG). Anything else is skipped and counted, never turned into a File item (a
-//! drop on a window does that; the menu entry says "Save", not "Attach").
+//! an Image item (PNG). An animated GIF or WebP stays a File item, as a PNG would stop it.
+//! Anything else is skipped and counted, never turned into a File item (a drop on a window does
+//! that; the menu entry says "Save", not "Attach").
 //!
 //! A file is read on a worker thread and waited for at most [`READ_WAIT`] in all: a `OneDrive`
 //! "online only" file is skipped (reading it would download it) and a mapped drive that no longer
@@ -18,9 +19,8 @@ use snipdeck_platform::handover::{SaveBatch, SaveMode};
 
 use crate::paste_create::looks_secret;
 
-/// The largest file "Save contents to Snipdeck" reads, in bytes. Text and pictures alike; the files are
-/// read on the thread that applies the request, so the cap (times at most
-/// [`snipdeck_platform::handover::MAX_SAVE_FILES`] files) keeps that short.
+/// The largest file "Save contents to Snipdeck" reads, in bytes. Text and pictures alike; the cap (times
+/// at most [`snipdeck_platform::handover::MAX_SAVE_FILES`] files) bounds what a request can hold.
 pub const MAX_FILE_BYTES: u64 = 2 * 1024 * 1024;
 
 /// The longest `load` waits for all the files together. What is not read by then is counted as
@@ -43,6 +43,13 @@ pub enum Loaded {
         title: String,
         /// The PNG bytes.
         png: Vec<u8>,
+    },
+    /// A new File item: an animation.
+    File {
+        /// The file name.
+        title: String,
+        /// The file's bytes.
+        bytes: Vec<u8>,
     },
 }
 
@@ -189,8 +196,10 @@ fn make(read: Gathered) -> Option<Loaded> {
         Gathered::Ready(loaded) => return Some(loaded),
         Gathered::Content { title, bytes } => (title, bytes),
     };
-    // A picture that does not decode, or an animation (a PNG would stop it), is left to the text
-    // checks, which refuse binary files.
+    if crate::picture::is_animated(&bytes) {
+        return Some(Loaded::File { title, bytes });
+    }
+    // A picture that does not decode is left to the text checks, which refuse binary files.
     let bytes = match crate::picture::still_png(bytes) {
         Ok(png) => return Some(Loaded::Image { title, png }),
         Err(bytes) => bytes,
@@ -255,19 +264,23 @@ mod tests {
     }
 
     #[test]
-    fn an_animated_picture_is_skipped_rather_than_flattened() {
+    fn an_animated_picture_is_kept_as_a_file_rather_than_flattened() {
         use crate::picture::samples::{two_frame_gif, two_frame_webp};
         let dir = tempfile::tempdir().expect("dir");
         let gif = two_frame_gif([255, 0, 0, 255], [0, 0, 255, 255]);
         for (name, bytes) in [("spin.gif", gif), ("wave.webp", two_frame_webp())] {
             let path = dir.path().join(name);
-            std::fs::write(&path, bytes).expect("write");
+            std::fs::write(&path, &bytes).expect("write");
             let batch = SaveBatch {
                 mode: SaveMode::Files,
                 paths: vec![path],
                 left_out: 0,
             };
-            assert_eq!(load(&batch), (Vec::new(), 1), "{name}");
+            let file = Loaded::File {
+                title: name.to_owned(),
+                bytes,
+            };
+            assert_eq!(load(&batch), (vec![file], 0), "{name}");
         }
     }
 
@@ -473,7 +486,9 @@ mod tests {
             .0
             .into_iter()
             .map(|l| match l {
-                Loaded::Text { title, .. } | Loaded::Image { title, .. } => title,
+                Loaded::Text { title, .. }
+                | Loaded::Image { title, .. }
+                | Loaded::File { title, .. } => title,
             })
             .collect();
         assert_eq!(titles, ["one.txt", "two.txt", "three.txt"]);

@@ -52,6 +52,7 @@ mod learned_template;
 mod look_settings;
 mod main_groups;
 mod menus_frame;
+mod off_ui;
 mod onboarding;
 mod palette;
 mod panel_select;

@@ -122,8 +122,9 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 - **More picture formats, and Replace.** A JPEG, WebP, GIF (first frame) or BMP picture becomes an Image item,
   kept as PNG, from the editor, a copied or dropped file, the Explorer entry and Paste. The editor of an existing
   Image or File item can replace its picture or file, and Undo brings the old one back. A picture over 50
-  megapixels, damaged or cut off is refused with the reason. An animated GIF or WebP that is copied or dropped
-  in stays a File item.
+  megapixels, damaged or cut off is refused with the reason. An animated GIF or WebP that is copied, dropped or
+  saved from Explorer stays a File item. Pictures are read and decoded away from the window, so a large or
+  broken one does not freeze it.
 - **The Picker puts what you use in this program first.** With nothing typed it lists what you last used in the program you are typing in, then everything else. Program file names only, kept on this computer; Settings > Panel switches it off and forgets them. Unverified on Windows.
 - **No accidental Enter in a terminal.** Pasting into Command Prompt, PowerShell, Windows Terminal or another terminal leaves off the line breaks at the very end of the text, so a saved command waits for you to press Enter. `{key:enter}` still runs it on purpose. Unverified.
 - **Use last answers.** When a template asks something you have already answered, in this or another template, the Fill in template
