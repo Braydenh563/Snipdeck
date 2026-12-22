@@ -2825,6 +2825,9 @@ msgid_plural "Nothing is kept unless you say Yes, and you can change this any ti
 msgstr[0] "No se guarda nada si no dices que Sí, y puedes cambiarlo cuando quieras en Configuración. Reciente guarda el texto que copias, solo en este equipo, de las últimas {} copias o {} día, lo que ocurra primero. Las contraseñas de los gestores de contraseñas y los fragmentos Sensibles nunca se guardan."
 msgstr[1] "No se guarda nada si no dices que Sí, y puedes cambiarlo cuando quieras en Configuración. Reciente guarda el texto que copias, solo en este equipo, de las últimas {} copias o {} días, lo que ocurra primero. Las contraseñas de los gestores de contraseñas y los fragmentos Sensibles nunca se guardan."
 
+msgid "Nothing left to fill in"
+msgstr "No queda nada por rellenar"
+
 msgid "Nothing matches the filter"
 msgstr "Nada coincide con el filtro"
 

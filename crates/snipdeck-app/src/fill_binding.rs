@@ -293,6 +293,14 @@ where
                         rows.set_row_data(i, row);
                     }
                 }
+                // On to the first question still open; with none left, to the last field, where Enter submits.
+                let open = rows
+                    .iter()
+                    .position(|r| {
+                        r.enabled && r.value.is_empty() && r.kind != ui::TemplateFieldKind::Toggle
+                    })
+                    .unwrap_or_else(|| rows.row_count().saturating_sub(1));
+                window.invoke_focus_field(crate::binding::to_i32(open));
             }
         });
         wire!(on_resized, |core| core.refit());

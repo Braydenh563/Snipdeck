@@ -3752,6 +3752,10 @@ msgid_plural "Nothing is kept unless you say Yes, and you can change this any ti
 msgstr[0] ""
 msgstr[1] ""
 
+#: ui/template_fill.slint:281
+msgid "Nothing left to fill in"
+msgstr ""
+
 #: ui/main_window.slint:3372
 msgid "Nothing matches the filter"
 msgstr ""
@@ -6872,7 +6876,7 @@ msgstr ""
 msgid "Use just the program’s file name, like notepad.exe."
 msgstr ""
 
-#: ui/template_fill.slint:275
+#: ui/template_fill.slint:277
 msgid "Use last answers"
 msgstr ""
 

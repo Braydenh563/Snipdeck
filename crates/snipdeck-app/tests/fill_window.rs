@@ -424,6 +424,9 @@ fn use_last_answers_fills_the_same_questions_again_and_keeps_what_was_typed() {
         assert!(form.get_preview().contains("invoice 1042 is due"));
         assert!(form.get_offers_last(), "the row stays, so nothing moves");
         assert!(!form.get_can_fill_last());
+        // Nothing is open any more: the keyboard is in the last field, where Enter pastes.
+        press(form.window(), &key(Key::Return));
+        assert!(!form.window().is_visible());
     });
 }
 
