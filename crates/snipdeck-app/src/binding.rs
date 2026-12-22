@@ -3074,7 +3074,7 @@ pub(crate) fn recent_kind(kind: snipdeck_store::RecentKind) -> ui::ItemKind {
 
 thread_local! {
     /// The image made for each Recent entry's thumbnail, by entry id (a thumbnail never changes
-    /// once captured): a Recent change builds an image only for an entry not seen before.
+    /// once captured, and [`forget_recent_thumbs`] empties this with the library): a Recent change builds an image only for an entry not seen before.
     static THUMBS: RefCell<HashMap<i64, slint::Image>> = RefCell::new(HashMap::new());
     /// How many images [`recent_thumb`] has built (for tests).
     static THUMBS_BUILT: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
@@ -3118,6 +3118,11 @@ pub(crate) fn recent_thumb(id: i64, thumb: Option<&snipdeck_store::RecentThumb>)
         cache.insert(id, image.clone());
         image
     })
+}
+
+/// Drops the images [`recent_thumb`] kept: another library numbers its entries from 1 again.
+pub(crate) fn forget_recent_thumbs() {
+    THUMBS.with(|cache| cache.borrow_mut().clear());
 }
 
 /// Thumbnail images built so far on this thread (for tests).

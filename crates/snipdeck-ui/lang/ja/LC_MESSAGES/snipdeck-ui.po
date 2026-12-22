@@ -133,8 +133,8 @@ msgstr "スタックを実行中です。さらにスニペットを選ぶ前に
 msgid "A strip of your items beside the app you are working in. Click one to paste it there."
 msgstr "作業中のアプリの横に、スニペットを並べた帯が表示されます。クリックすると、そのアプリに貼り付けます。"
 
-msgid "A sum of numbers and number names, with 2 decimals"
-msgstr "数値と数値の名前の合計（小数点以下2桁）"
+msgid "A sum of numbers and number names, rounded to 2 decimals (0.125 becomes 0.13)"
+msgstr "数値と数値の名前の合計（小数点以下2桁に四捨五入。0.125 は 0.13 になります）"
 
 msgid "A tag with that name already exists."
 msgstr "その名前のタグは既に存在します。"

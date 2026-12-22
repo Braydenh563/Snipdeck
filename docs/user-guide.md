@@ -94,7 +94,7 @@ To turn something you have already written into a blank, select it and choose a 
 | `{choice:Name\|a\|b}` | Asks you to pick one of the options. Put `*` before the option to start on, such as `{choice:Size\|S\|*M\|L}`; an empty option (`{choice:Size\|\|S\|M}`) is "(none)". |
 | `{multiline:Name}` or `{multiline:Name\|default}` | Asks for text over several lines |
 | `{number:Name}` or `{number:Name\|default}` | Asks for a number, read the way your PC writes numbers: `1,000` is a thousand on an English PC and `1,5` is one and a half. A number that could be read two ways is refused |
-| `{calc:Qty*Price\|2}` | A sum with `+ - * /` and parentheses over your `{number}` prompts, with 2 decimals (the part after the bar is optional) |
+| `{calc:Qty*Price\|2}` | A sum with `+ - * /` and parentheses over your `{number}` prompts, rounded to 2 decimals (the part after the bar is optional). A half is rounded up as on an invoice: 0.125 becomes 0.13, and -0.125 becomes -0.13. Only the result is rounded, not the steps before it |
 | `{pickdate:Name}` or `{pickdate:Name\|FORMAT}` | Asks for a date, typed in your computer's order (the box shows it, such as `DD.MM.YYYY`; `YYYY-MM-DD` always works) or picked in a month grid: press the calendar button, then use the arrow keys, `PageUp` / `PageDown` for the month, `Enter` to pick and `Esc` to close. Left empty it is today. |
 | `{optional:Name}...{/optional}` | A tick box. The text inside is inserted only when it is ticked, and fields inside are off while it is not. Sections do not nest. |
 | `{value:Name\|upper}` | An answer again, shaped by a transform |
@@ -223,7 +223,7 @@ at), one per press. After the last one, a message says so and the next press sta
 A paste stack is a queue you choose yourself.
 
 1. In the Panel, open an item's menu and choose **Add to paste stack**. Do this for each item, in the order
-   you want them pasted. A strip shows how many are marked. Choose **Remove from paste stack** to take one out.
+   you want them pasted; with several rows selected it adds them all, in the order of the list. A strip shows how many are marked. Choose **Remove from paste stack** to take one out.
 2. Switch to the app you want to paste into and press your Paste next chord (`Ctrl+Shift+U` on a new install) once for each item, or press the
    strip's **Paste next** button. The strip shows "2 of 5 · next: Title" and, on its second line, the chord to
    press (yours, if you changed it in Settings; with none set, or one another app already uses, the line
@@ -326,7 +326,7 @@ the right of the sidebar header (or `Ctrl+B`) folds the sidebar to a narrow rail
   focus it, and press the **More** (⋯) button that appears. It opens the same menu, for a mouse or touch
   screen. In the Main window the menu offers Use or Paste, Copy, Paste as…, Edit, Duplicate, Pin or Unpin, Move to list,
   Tags and Move to Trash, and Make a template from these… with several items selected. In the Panel it offers Use, Copy, Paste as…, Edit, Pin or Unpin, Add to paste stack and Move
-  to Trash.
+  to Trash. With several rows selected, Copy, Pin, Add to paste stack and Move to Trash act on all of them.
 - **Edit or delete a list in the Panel.** Right-click its tab, or press `Menu`, `Shift+F10` or `F2` on it.
   Double-click a tab to edit it.
 

@@ -1961,15 +1961,32 @@ where
             state.moment_error = Default::default();
             state.moment_draft = Default::default();
         }
-        self.apply_section_to_host(section, &Settings::new_install());
-        self.act(|ctl| ctl.reset_settings_section(section));
+        let reset = move |core: &Rc<Self>| {
+            core.apply_section_to_host(section, &Settings::new_install());
+            core.act(|ctl| ctl.reset_settings_section(section));
+        };
+        let visible = Settings::new_install().panel_start_visible;
+        if section == 3 && visible != self.controller.borrow().settings().panel_start_visible {
+            // First the part that can be refused, as for the choice itself: then nothing changes.
+            self.rewrite_start_up_entry(visible, move |core, written| {
+                if written {
+                    reset(core);
+                }
+            });
+        } else {
+            reset(self);
+        }
     }
 
     /// The toast's Undo: a reset's Undo restores the section and re-applies what needs the host;
     /// any other toast keeps its usual action.
     fn toast_undo(self: &Rc<Self>) {
+        let visible = self.controller.borrow().settings().panel_start_visible;
         match self.act(Controller::undo_settings_reset) {
-            Some((section, before)) => self.apply_section_to_host(section, &before),
+            Some((section, before)) => {
+                self.apply_section_to_host(section, &before);
+                self.start_choice_replaced(visible);
+            }
             None => self.act(Controller::toast_action),
         }
     }
@@ -1980,13 +1997,7 @@ where
         if section == 0 && !self.controller.borrow().hotkeys_paused() {
             let problems = self.host.apply_hotkeys(&values.hotkeys);
             self.show_hotkey_problems(&problems);
-            self.act(|ctl| {
-                for action in HotkeyAction::ALL {
-                    if !problems.iter().any(|p| p.action == action) {
-                        ctl.clear_hotkey_problem(action);
-                    }
-                }
-            });
+            self.act(|ctl| ctl.set_hotkey_problems(&problems));
         }
         if section == 1 {
             crate::text_scale::configure(values.text_size);
@@ -2139,13 +2150,42 @@ where
     /// it is not brought back); if the rewrite fails nothing changes.
     fn panel_start_visible_chosen(self: &Rc<Self>, index: i32) {
         let visible = index == 1;
+        self.rewrite_start_up_entry(visible, move |core, written| {
+            if written {
+                core.act(|ctl| ctl.update_settings(|s| s.panel_start_visible = visible));
+            }
+        });
+    }
+
+    /// A reset's Undo stored another "When Windows starts" than `before`: the entry follows, and
+    /// where it cannot be written the choice goes back to what the entry says.
+    fn start_choice_replaced(self: &Rc<Self>, before: bool) {
+        let visible = self.controller.borrow().settings().panel_start_visible;
+        if visible == before {
+            return;
+        }
+        self.rewrite_start_up_entry(visible, move |core, written| {
+            if !written {
+                core.act(|ctl| ctl.update_settings(|s| s.panel_start_visible = before));
+            }
+        });
+    }
+
+    /// Writes the start-up entry again for `visible` when there is one, and tells `done` whether
+    /// the choice may stand (a refusal has its toast; while an earlier write runs it is just no).
+    fn rewrite_start_up_entry(
+        self: &Rc<Self>,
+        visible: bool,
+        done: impl FnOnce(&Rc<Self>, bool) + 'static,
+    ) {
         self.refresh_autostart();
         let rewrite = self.keeps_autostart() && self.autostart_status.get() == AutostartStatus::On;
         if !rewrite {
-            self.act(|ctl| ctl.update_settings(|s| s.panel_start_visible = visible));
+            done(self, true);
             return;
         }
         if self.autostart_pending.replace(true) {
+            done(self, false);
             self.force_redraw();
             return;
         }
@@ -2156,11 +2196,10 @@ where
             Box::new(move |result| {
                 core.autostart_pending.set(false);
                 match result {
-                    Ok(()) => {
-                        core.act(|ctl| ctl.update_settings(|s| s.panel_start_visible = visible));
-                    }
+                    Ok(()) => done(&core, true),
                     Err(error) => {
                         crate::trace!("autostart rewrite: {error}");
+                        done(&core, false);
                         core.toast(ToastKind::Danger, error.toast());
                         core.force_redraw();
                     }

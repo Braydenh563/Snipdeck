@@ -133,8 +133,8 @@ msgstr "Une pile est en cours. Terminez-la avant de marquer d'autres extraits."
 msgid "A strip of your items beside the app you are working in. Click one to paste it there."
 msgstr "Une bande de vos extraits à côté de l'application dans laquelle vous travaillez. Cliquez sur l'un d'eux pour le coller."
 
-msgid "A sum of numbers and number names, with 2 decimals"
-msgstr "Une somme de nombres et de noms de nombres, avec 2 décimales"
+msgid "A sum of numbers and number names, rounded to 2 decimals (0.125 becomes 0.13)"
+msgstr "Une somme de nombres et de noms de nombres, arrondie à 2 décimales (0,125 devient 0,13)"
 
 msgid "A tag with that name already exists."
 msgstr "Une étiquette portant ce nom existe déjà."

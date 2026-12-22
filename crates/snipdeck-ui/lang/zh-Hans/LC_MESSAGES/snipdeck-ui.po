@@ -133,8 +133,8 @@ msgstr "正在运行一个堆叠。请先结束它，再标记更多片段。"
 msgid "A strip of your items beside the app you are working in. Click one to paste it there."
 msgstr "在你正在使用的应用旁边显示的片段栏。点击其中一条，即可粘贴到该应用。"
 
-msgid "A sum of numbers and number names, with 2 decimals"
-msgstr "数字和数字名称的总和，保留 2 位小数"
+msgid "A sum of numbers and number names, rounded to 2 decimals (0.125 becomes 0.13)"
+msgstr "数字和数字名称的总和，四舍五入到 2 位小数（0.125 变为 0.13）"
 
 msgid "A tag with that name already exists."
 msgstr "已存在同名标签。"
@@ -4771,10 +4771,10 @@ msgid_plural "The current versions of {} sensitive items were not in the backup.
 msgstr[0] "备份中不包含 {} 项敏感片段的最新版本。"
 
 msgid "The data folder is in a folder {} syncs. A sync client or a share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups in the synced folder instead."
-msgstr "数据文件夹位于由 {} 同步的文件夹中。同步软件或网络共享可能只复制一半库，或在两台电脑上同时打开它，从而造成损坏。请将库保存在本地磁盘上，并改为把备份放在同步文件夹中。"
+msgstr "数据文件夹位于由 {} 同步的文件夹中。同步软件或网络共享可能只复制一半资料库，或在两台电脑上同时打开它，从而造成损坏。请将资料库保存在本地磁盘上，并改为把备份放在同步文件夹中。"
 
 msgid "The data folder is in a network location. A sync client or a share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups in the synced folder instead."
-msgstr "数据文件夹位于网络位置。同步软件或网络共享可能只复制一半库，或在两台电脑上同时打开它，从而造成损坏。请将库保存在本地磁盘上，并改为把备份放在同步文件夹中。"
+msgstr "数据文件夹位于网络位置。同步软件或网络共享可能只复制一半资料库，或在两台电脑上同时打开它，从而造成损坏。请将资料库保存在本地磁盘上，并改为把备份放在同步文件夹中。"
 
 msgid "The disk is full, so Snipdeck can’t open your library. Your library was left as it was. Free up some space, then start Snipdeck again."
 msgstr "磁盘已满，所以 Snipdeck 无法打开你的资料库。资料库保持原样。请腾出一些空间，然后重新启动 Snipdeck。"
@@ -4853,7 +4853,7 @@ msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "无法解锁或更改资料库。未做任何更改。"
 
 msgid "The library holds {} items; a backup holds at most {}. Past that, backups stop. Delete what you no longer need or export a part and remove it."
-msgstr "库中有 {} 个片段；一个备份最多容纳 {} 个。超过后将无法再备份。请删除不再需要的内容，或导出一部分后移除。"
+msgstr "资料库中有 {} 个片段；一个备份最多容纳 {} 个。超过后将无法再备份。请删除不再需要的内容，或导出一部分后移除。"
 
 msgid "The licences of the libraries Snipdeck is built from. Emoji art: Microsoft Fluent Emoji (MIT). Icons: Phosphor (MIT). Emoji names and keywords: Unicode CLDR (Unicode-3.0)."
 msgstr "构成 Snipdeck 的库的许可证。表情符号图片：Microsoft Fluent Emoji (MIT)。图标：Phosphor (MIT)。表情符号名称和关键词：Unicode CLDR (Unicode-3.0)。"
@@ -5343,7 +5343,7 @@ msgid "Up or Down"
 msgstr "上或下"
 
 msgid "Updating your library…"
-msgstr "正在更新你的库…"
+msgstr "正在更新你的资料库…"
 
 msgid "Use"
 msgstr "使用"
@@ -5776,7 +5776,7 @@ msgid "color picker palette hex rgb hsl swatch contrast scheme"
 msgstr "颜色 取色器 调色板 hex rgb hsl 色板 对比度 配色 color picker"
 
 msgid "colors palette swatches list library"
-msgstr "颜色 调色板 色板 列表 库 colors palette swatches"
+msgstr "颜色 调色板 色板 列表 资料库 colors palette swatches"
 
 msgid "colour change"
 msgstr "颜色更改"

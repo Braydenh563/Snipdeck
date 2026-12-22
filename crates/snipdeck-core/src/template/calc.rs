@@ -3,8 +3,8 @@
 //! An expression has numbers, names of `{number:Name}` prompts (`Qty`, or `"Unit price"` in
 //! quotes), `+ - * /`, unary minus and parentheses. Evaluation cannot fail the render: a
 //! division by zero shows [`DIV_ZERO`], and a number that cannot be read shows [`BAD_SUM`].
-
-use std::fmt::Write as _;
+//! The arithmetic is decimal and exact ([`Value`]): only the result is rounded, half away from
+//! zero, as an invoice or a spreadsheet does it.
 
 use super::Locale;
 
@@ -76,24 +76,141 @@ impl Expr {
 
     /// The value, with `var` giving the number of each prompt; `None` for a division by zero
     /// or a result that is not finite.
-    pub(super) fn eval(&self, var: &dyn Fn(usize) -> f64) -> Option<f64> {
-        let value = match self {
-            Self::Num(n) => *n,
-            Self::Name(_) => 0.0,
-            Self::Var(i) => var(*i),
-            Self::Neg(inner) => -inner.eval(var)?,
-            Self::Bin(a, op, b) => {
-                let (a, b) = (a.eval(var)?, b.eval(var)?);
-                match op {
-                    Op::Add => a + b,
-                    Op::Sub => a - b,
-                    Op::Mul => a * b,
-                    Op::Div if b == 0.0 => return None,
-                    Op::Div => a / b,
-                }
-            }
+    pub(super) fn eval(&self, var: &dyn Fn(usize) -> f64) -> Option<Value> {
+        match self {
+            Self::Num(n) => Some(Value::of(*n)),
+            Self::Name(_) => Some(Value::of(0.0)),
+            Self::Var(i) => Some(Value::of(var(*i))),
+            Self::Neg(inner) => Some(inner.eval(var)?.negated()),
+            Self::Bin(a, op, b) => a.eval(var)?.combined(*op, b.eval(var)?),
+        }
+    }
+}
+
+/// What a sum comes to. Binary floating point has no 0.1, so 10 % of 1.05 would be a hair under
+/// 0.105 and lose its cent: a value is a fraction of whole numbers, and only one with more digits
+/// than fit in those falls back to the nearest `f64`.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(super) enum Value {
+    /// `top / bottom` in lowest terms, `bottom` over 0.
+    Exact {
+        top: i128,
+        bottom: i128,
+    },
+    Near(f64),
+}
+
+impl Value {
+    /// The number as it is written in decimals (the shortest text that reads back as `n`).
+    fn of(n: f64) -> Self {
+        let text = n.abs().to_string();
+        let (whole, decimals) = text.split_once('.').unwrap_or((&text, ""));
+        let exact = || {
+            let top: i128 = format!("{whole}{decimals}").parse().ok()?;
+            let bottom = 10_i128.checked_pow(u32::try_from(decimals.len()).ok()?)?;
+            Self::exact(if n < 0.0 { -top } else { top }, bottom)
         };
-        value.is_finite().then_some(value)
+        exact().unwrap_or(Self::Near(n))
+    }
+
+    /// `top / bottom` in lowest terms; `None` when a sign change would overflow. `bottom` is
+    /// not 0.
+    fn exact(top: i128, bottom: i128) -> Option<Self> {
+        let (mut a, mut b) = (top.checked_abs()?, bottom.checked_abs()?);
+        while b != 0 {
+            (a, b) = (b, a % b);
+        }
+        let shared = if bottom < 0 { -a } else { a };
+        Some(Self::Exact {
+            top: top / shared,
+            bottom: bottom / shared,
+        })
+    }
+
+    #[allow(
+        clippy::cast_precision_loss,
+        reason = "the fallback for more digits than a fraction holds"
+    )]
+    fn near(self) -> f64 {
+        match self {
+            Self::Exact { top, bottom } => top as f64 / bottom as f64,
+            Self::Near(n) => n,
+        }
+    }
+
+    fn negated(self) -> Self {
+        match self {
+            // The magnitude came through `checked_abs`, so it has a negative.
+            Self::Exact { top, bottom } => Self::Exact { top: -top, bottom },
+            Self::Near(n) => Self::Near(-n),
+        }
+    }
+
+    /// `self op other`; `None` for a division by zero or a result that is not finite.
+    fn combined(self, op: Op, other: Self) -> Option<Self> {
+        if matches!(op, Op::Div) && other.near() == 0.0 {
+            return None;
+        }
+        if let Some(exact) = self.combined_exactly(op, other) {
+            return Some(exact);
+        }
+        let (a, b) = (self.near(), other.near());
+        let value = match op {
+            Op::Add => a + b,
+            Op::Sub => a - b,
+            Op::Mul => a * b,
+            Op::Div => a / b,
+        };
+        value.is_finite().then_some(Self::Near(value))
+    }
+
+    /// `None` when either is not exact, or the result has more digits than fit.
+    fn combined_exactly(self, op: Op, other: Self) -> Option<Self> {
+        let (
+            Self::Exact { top: a, bottom: b },
+            Self::Exact {
+                top: c, bottom: d, ..
+            },
+        ) = (self, other)
+        else {
+            return None;
+        };
+        let (top, bottom) = match op {
+            Op::Add => (
+                a.checked_mul(d)?.checked_add(c.checked_mul(b)?)?,
+                b.checked_mul(d)?,
+            ),
+            Op::Sub => (
+                a.checked_mul(d)?.checked_sub(c.checked_mul(b)?)?,
+                b.checked_mul(d)?,
+            ),
+            Op::Mul => (a.checked_mul(c)?, b.checked_mul(d)?),
+            Op::Div => (a.checked_mul(d)?, b.checked_mul(c)?),
+        };
+        Self::exact(top, bottom)
+    }
+
+    /// The value with `places` decimals and a `.`, rounded half away from zero.
+    fn rounded(self, places: usize) -> String {
+        let exactly = || {
+            let Self::Exact { top, bottom } = self else {
+                return None;
+            };
+            let scale = 10_i128.checked_pow(u32::try_from(places).ok()?)?;
+            let size = top.checked_abs()?;
+            let scaled = (size % bottom).checked_mul(scale)?;
+            let (down, rest) = (scaled / bottom, scaled % bottom);
+            let part = down + i128::from(rest >= bottom - rest);
+            let whole = (size / bottom).checked_add(part / scale)?;
+            let part = part % scale;
+            let sign = if top < 0 { "-" } else { "" };
+            Some(if places == 0 {
+                format!("{sign}{whole}")
+            } else {
+                format!("{sign}{whole}.{part:0places$}")
+            })
+        };
+        exactly().unwrap_or_else(|| format!("{:.places$}", self.near()))
     }
 }
 
@@ -369,12 +486,8 @@ fn check_groups(whole: &str, indian: bool) -> Result<(), NumberError> {
 
 /// `value` with `decimals` places (at most 10), or, with none given, up to 6 places with the
 /// trailing zeros removed; `decimal` is the mark to write.
-#[must_use]
-pub fn format_number(value: f64, decimals: Option<usize>, decimal: char) -> String {
-    let places = decimals.map_or(6, |d| d.min(10));
-    let mut text = String::new();
-    // Writing to a `String` cannot fail.
-    let _ = write!(text, "{value:.places$}");
+pub(super) fn format_number(value: Value, decimals: Option<usize>, decimal: char) -> String {
+    let mut text = value.rounded(decimals.map_or(6, |d| d.min(10)));
     if decimals.is_none() && text.contains('.') {
         text.truncate(text.trim_end_matches('0').trim_end_matches('.').len());
     }
@@ -393,7 +506,12 @@ mod tests {
     use super::*;
 
     fn run(src: &str) -> Option<f64> {
-        parse(src)?.eval(&|_| 0.0)
+        Some(parse(src)?.eval(&|_| 0.0)?.near())
+    }
+
+    fn written(src: &str, decimals: Option<usize>) -> String {
+        let value = parse(src).unwrap().eval(&|_| 0.0).unwrap();
+        format_number(value, decimals, '.')
     }
 
     #[test]
@@ -467,10 +585,62 @@ mod tests {
 
     #[test]
     fn numbers_are_written_with_the_asked_places_and_mark() {
-        assert_eq!(format_number(2.5, Some(2), '.'), "2.50");
-        assert_eq!(format_number(2.5, None, ','), "2,5");
-        assert_eq!(format_number(3.0, None, '.'), "3");
-        assert_eq!(format_number(-0.0, Some(0), '.'), "0");
-        assert_eq!(format_number(1.0 / 3.0, Some(3), '.'), "0.333");
+        assert_eq!(format_number(Value::of(2.5), Some(2), '.'), "2.50");
+        assert_eq!(format_number(Value::of(2.5), None, ','), "2,5");
+        assert_eq!(format_number(Value::of(3.0), None, '.'), "3");
+        assert_eq!(format_number(Value::of(-0.0), Some(0), '.'), "0");
+        assert_eq!(format_number(Value::of(1.0 / 3.0), Some(3), '.'), "0.333");
+    }
+
+    #[test]
+    fn a_half_is_rounded_away_from_zero_on_both_sides() {
+        for (sum, places, want) in [
+            ("0.125", 2, "0.13"),
+            ("-0.125", 2, "-0.13"),
+            ("1.005", 2, "1.01"),
+            ("-1.005", 2, "-1.01"),
+            ("2.5", 0, "3"),
+            ("-2.5", 0, "-3"),
+            ("0.5", 0, "1"),
+            ("9.995", 2, "10.00"),
+            ("0.1249", 2, "0.12"),
+            ("-0.004", 2, "0.00"),
+            ("-0.4", 0, "0"),
+            ("2/3", 2, "0.67"),
+            ("-2/3", 2, "-0.67"),
+        ] {
+            assert_eq!(written(sum, Some(places)), want, "{sum}");
+        }
+        assert_eq!(written("0.0000005", None), "0.000001");
+    }
+
+    /// Only the result is rounded, so a long sum is not a cent off and a zero is a zero.
+    #[test]
+    fn a_chain_of_steps_carries_no_error() {
+        assert_eq!(written("1000.115-1000", Some(2)), "0.12");
+        assert_eq!(written("(19.99*3+4.5)*1.19/2", Some(2)), "38.36");
+        assert_eq!(written("1/3*3", Some(10)), "1.0000000000");
+        assert_eq!(written("100/3/7*21*0.105", Some(2)), "10.50");
+        assert_eq!(written("0.1+0.2-0.3", None), "0");
+        assert_eq!(run("1/(0.1+0.2-0.3)"), None, "a division by zero");
+    }
+
+    /// More digits than a fraction holds: the nearest value, not a wrong one or a crash.
+    #[test]
+    fn a_huge_sum_falls_back_to_the_nearest_value() {
+        let big = format!("1{}", "0".repeat(30));
+        assert_eq!(
+            written(&format!("{big}*{big}/{big}/{big}"), Some(2)),
+            "1.00"
+        );
+        assert_eq!(run(&format!("{big}*{big}")), Some(1e30 * 1e30));
+        assert_eq!(run(&format!("1/{big}/{big}*0")), Some(0.0));
+        assert_eq!(
+            written("12345678901*12345678901*1234567", Some(10)),
+            "188167501559347744920377167.0000000000"
+        );
+        let nines = "9".repeat(90);
+        assert_eq!(run(&format!("{nines}/{nines}")), Some(1.0));
+        assert!(parse(&format!("{}*{nines}", "9".repeat(70))).is_some());
     }
 }

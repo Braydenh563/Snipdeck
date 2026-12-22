@@ -4381,3 +4381,71 @@ fn a_number_under_the_minimum_is_not_applied_by_closing_settings() {
         assert_eq!(r.ctl.borrow().settings().backups_keep, 8);
     });
 }
+
+/// Reset puts the default shortcut back; another program has it, so its row must say it does not
+/// work, also when the page is opened again.
+#[test]
+fn a_reset_shortcut_that_windows_refuses_is_not_shown_as_ready() {
+    use snipdeck_app::hotkey_health::HotkeyHealth;
+    on_ui_thread(|| {
+        let r = rig();
+        let theirs = Hotkeys::new_install().picker;
+        r.host
+            .hotkeys
+            .borrow_mut()
+            .taken
+            .push(theirs.as_str().into());
+        r.ui.invoke_hotkey_recorded(1, "Ctrl+Alt+K".into());
+        assert_eq!(r.ctl.borrow().settings().hotkeys.picker, "Ctrl+Alt+K");
+        r.ui.invoke_section_reset_requested(0);
+        assert_eq!(r.ctl.borrow().settings().hotkeys.picker, theirs);
+        assert_ne!(r.ui.get_hotkeys().row_data(1).unwrap().conflict, "");
+        r.binding.opened();
+        let health = r.ctl.borrow().hotkey_health(HotkeyAction::Picker);
+        assert!(
+            matches!(health, HotkeyHealth::Failed(_)),
+            "{theirs} belongs to another program, the row says {health:?}"
+        );
+    });
+}
+
+/// "When Windows starts: Show the Panel" is written in the start-up entry; a reset of the section
+/// must rewrite it as the choice itself does.
+#[test]
+fn a_reset_of_the_start_choice_rewrites_the_start_up_entry() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.invoke_autostart_toggled(true);
+        r.ui.invoke_panel_start_visible_chosen(1);
+        assert_eq!(r.host.autostart_hidden.get(), Some(false));
+        r.ui.invoke_section_reset_requested(3);
+        assert!(!r.ctl.borrow().settings().panel_start_visible);
+        assert_eq!(r.host.autostart_hidden.get(), Some(true), "the entry");
+    });
+}
+
+/// The reset's Undo writes the entry back, and an entry that cannot be written stops the reset, as
+/// it stops the choice.
+#[test]
+fn the_start_up_entry_follows_the_undo_of_a_reset_and_a_refused_one_changes_nothing() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.invoke_autostart_toggled(true);
+        r.ui.invoke_panel_start_visible_chosen(1);
+        r.ui.invoke_section_reset_requested(3);
+        r.ui.invoke_toast_undo();
+        assert!(r.ctl.borrow().settings().panel_start_visible);
+        assert_eq!(r.host.autostart_hidden.get(), Some(false), "undone");
+        r.host.autostart_fails.set(true);
+        r.ctl
+            .borrow_mut()
+            .update_settings(|s| s.panel_in_taskbar = !s.panel_in_taskbar);
+        let before = r.ctl.borrow().settings().clone();
+        r.ui.invoke_section_reset_requested(3);
+        assert_eq!(r.host.autostart_hidden.get(), Some(false), "not written");
+        assert!(
+            *r.ctl.borrow().settings() == before,
+            "a refused reset changes nothing"
+        );
+    });
+}
