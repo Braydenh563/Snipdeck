@@ -360,8 +360,10 @@ fn ungrouping_the_group_a_row_was_moved_out_of_withdraws_the_move_s_undo() {
     assert!(!offers_undo(&mut w), "G would come back holding One alone");
 }
 
+/// As for a move with the chooser: the button would make G again around One alone. Ctrl+Z takes both
+/// steps back.
 #[test]
-fn a_row_dropped_on_a_list_can_still_be_undone_after_its_group_is_ungrouped() {
+fn ungrouping_the_group_a_row_was_dropped_out_of_withdraws_the_drop_s_undo() {
     let mut w = open_replies();
     w.ctl.main_select(0, SelectMode::Replace);
     w.ctl.main_select(1, SelectMode::Toggle);
@@ -370,15 +372,13 @@ fn a_row_dropped_on_a_list_can_still_be_undone_after_its_group_is_ungrouped() {
     w.ctl.main_select(1, SelectMode::Replace);
     w.ctl.main_drop_on_list(1, 1);
     assert_eq!(titles(&mut w), ["G", "Two", "Three", "Greeting"]);
-    w.ctl.main_group_ungroup(0);
     assert!(offers_undo(&mut w));
-    w.ctl.toast_action();
-    assert_eq!(titles(&mut w), ["One", "Two", "Three", "Greeting"]);
-    assert_eq!(
-        depths(&mut w),
-        [0, 0, 0, 0],
-        "back in its place, in no group"
-    );
+    w.ctl.main_group_ungroup(0);
+    assert!(!offers_undo(&mut w), "G would come back holding One alone");
+    w.ctl.undo();
+    w.ctl.undo();
+    assert_eq!(titles(&mut w), ["G", "One", "Two", "Three", "Greeting"]);
+    assert_eq!(depths(&mut w), [0, 1, 1, 0, 0], "both back in G");
 }
 
 #[test]
@@ -393,4 +393,22 @@ fn ungrouping_around_the_group_a_row_left_keeps_the_move_s_undo() {
     w.ctl.toast_action();
     assert_eq!(titles(&mut w), ["Inner", "One", "Two", "Three", "Greeting"]);
     assert_eq!(depths(&mut w), [0, 1, 1, 0, 0], "and Outer stays ungrouped");
+}
+
+/// Three levels of groups (all a list can hold) go to another list whole.
+#[test]
+fn moving_a_group_three_levels_deep_to_another_list_works() {
+    let mut w = open_replies();
+    nested(&mut w);
+    // Rows: Outer Inner One Two Three Greeting; One alone makes a group inside Inner.
+    w.ctl.main_select(2, SelectMode::Replace);
+    w.ctl.main_group_marked(2);
+    w.ctl.main_group_rename(2, "Deep");
+    assert_eq!(depths(&mut w), [0, 1, 2, 3, 2, 1, 0]);
+    let target = w.ctl.main_screen().lists[1].id;
+    w.ctl.main_group_move_start(0);
+    w.ctl.main_move_to(1);
+    assert_eq!(titles(&mut w), ["Greeting"], "the whole branch left");
+    w.ctl.main_open(Section::List(target));
+    assert!(titles(&mut w).contains(&"Deep".to_owned()));
 }

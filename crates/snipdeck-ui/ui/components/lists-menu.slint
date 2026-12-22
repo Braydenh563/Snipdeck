@@ -100,6 +100,24 @@ export component ListsMenu inherits Rectangle {
         }
         return true;
     }
+    // Separators among the first `i` board entries (they are drawn, but are no rows). Slint has no loops: `sepN` adds up N
+    // entries from `at` on; an entry past the end reads as "not a separator".
+    pure function sep4(at: int, i: int) -> int {
+        return (at < i && root.boards[at].separator ? 1 : 0) + (at + 1 < i && root.boards[at + 1].separator ? 1 : 0)
+            + (at + 2 < i && root.boards[at + 2].separator ? 1 : 0) + (at + 3 < i && root.boards[at + 3].separator ? 1 : 0);
+    }
+    pure function sep16(at: int, i: int) -> int {
+        return at >= i ? 0 : root.sep4(at, i) + root.sep4(at + 4, i) + root.sep4(at + 8, i) + root.sep4(at + 12, i);
+    }
+    pure function sep64(at: int, i: int) -> int {
+        return at >= i ? 0 : root.sep16(at, i) + root.sep16(at + 16, i) + root.sep16(at + 32, i) + root.sep16(at + 48, i);
+    }
+    pure function separators-before(i: int) -> int {
+        let n = min(i, root.boards.length);
+        return root.sep64(0, n) + root.sep64(64, n) + root.sep64(128, n) + root.sep64(192, n);
+    }
+    // The rows a screen reader counts: the separators are none.
+    property <int> spoken-total: root.total - root.separators-before(root.b);
     // First selectable row after `from` in direction `dir` (+1 or -1), or -1 (a menu has at most two separators in a row).
     pure function find(from: int, dir: int) -> int {
         if (root.selectable(from + dir)) { return from + dir; }
@@ -142,6 +160,8 @@ export component ListsMenu inherits Rectangle {
     clip: true;
     accessible-role: list;
     accessible-label: root.label;
+    // The keyboard stays on the list: a screen reader is told of the row under the highlight (audit round 6, row 20).
+    accessible-delegate-focus: root.current < 0 ? -1 : root.current - root.separators-before(root.current - root.r);
     forward-focus: scope;
 
     scope := FocusScope {
@@ -187,7 +207,7 @@ export component ListsMenu inherits Rectangle {
                 icon: Icons.clock;
                 current: root.current == 0;
                 index: 0;
-                count: root.total;
+                count: root.spoken-total;
                 pointer-entered => { root.current = 0; }
                 activated => { root.activate(0); }
             }
@@ -196,7 +216,7 @@ export component ListsMenu inherits Rectangle {
                 icon: Icons.smiley;
                 current: root.current == root.rs;
                 index: root.rs;
-                count: root.total;
+                count: root.spoken-total;
                 pointer-entered => { root.current = root.rs; }
                 activated => { root.activate(root.rs); }
             }
@@ -205,7 +225,7 @@ export component ListsMenu inherits Rectangle {
                 icon: Icons.palette;
                 current: root.current == root.ss;
                 index: root.ss;
-                count: root.total;
+                count: root.spoken-total;
                 pointer-entered => { root.current = root.ss; }
                 activated => { root.activate(root.ss); }
             }
@@ -242,14 +262,16 @@ export component ListsMenu inherits Rectangle {
                 }
                 if !entry.separator: MenuItem {
                     text: entry.text;
+                    accessible-checkable: true;
+                    accessible-checked: entry.text == root.current-board;
                     icon: entry.icon;
                     shortcut: entry.shortcut;
                     destructive: entry.destructive;
                     disabled: entry.disabled;
                     current: root.current == root.r + i;
                     reserve-icon: true;
-                    index: root.r + i;
-                    count: root.total;
+                    index: root.r + i - root.separators-before(i);
+                    count: root.spoken-total;
                     pointer-entered => { root.current = root.r + i; }
                     activated => { root.activate(root.r + i); }
                 }
@@ -289,10 +311,12 @@ export component ListsMenu inherits Rectangle {
                 height: root.row-h;
                 MenuItem {
                     text: tab.text;
+                    accessible-checkable: true;
+                    accessible-checked: i == root.current-list && !root.recent-open && !root.symbols-open && !root.colours-open;
                     current: root.current == root.r + root.b + i;
                     reserve-icon: true;
-                    index: root.r + root.b + i;
-                    count: root.total;
+                    index: root.r + root.b + i - root.separators-before(root.b);
+                    count: root.spoken-total;
                     pointer-entered => { root.current = root.r + root.b + i; }
                     activated => { root.activate(root.r + root.b + i); }
                 }
@@ -324,8 +348,8 @@ export component ListsMenu inherits Rectangle {
                 text: root.new-list-label;
                 icon: Icons.plus;
                 current: root.current == root.total - 1;
-                index: root.total - 1;
-                count: root.total;
+                index: root.spoken-total - 1;
+                count: root.spoken-total;
                 pointer-entered => { root.current = root.total - 1; }
                 activated => { root.activate(root.total - 1); }
             }

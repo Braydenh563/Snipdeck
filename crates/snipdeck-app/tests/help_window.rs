@@ -750,6 +750,8 @@ fn every_doctor_fact_is_worded_in_the_selected_language() {
             Detail::DataFolderAtRisk(FolderRisk::Synced("Dropbox")),
             Detail::LibraryNearItemLimit(95_000, 100_000),
             Detail::LibraryNearSizeLimit(7_500, 8_192),
+            Detail::NotEncrypted(1),
+            Detail::NotEncrypted(3),
         ]);
         for detail in &details {
             assert_eq!(word(detail), detail.to_string(), "the source language");

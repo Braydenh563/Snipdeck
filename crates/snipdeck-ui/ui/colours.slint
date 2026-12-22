@@ -412,6 +412,8 @@ component ChipGrid inherits Rectangle {
     forward-focus: scope;
     accessible-role: list;
     accessible-label: root.group-label;
+    // The keyboard stays on the list: a screen reader is told of the row it is on (audit round 6, row 20).
+    accessible-delegate-focus: root.selected;
 
     function step(delta: int) {
         let n = root.chips.length;
@@ -565,6 +567,8 @@ component FormatList inherits Rectangle {
     forward-focus: scope;
     accessible-role: list;
     accessible-label: @tr("Formats");
+    // The keyboard stays on the list: a screen reader is told of the row it is on (audit round 6, row 20).
+    accessible-delegate-focus: root.selected;
 
     label-measure := VerticalLayout {
         visible: false;
@@ -573,10 +577,13 @@ component FormatList inherits Rectangle {
             font-family: Fonts.sans;
             font-size: Type.sm;
             font-weight: Type.semibold;
+            // Only measured: a node here would stand before the rows for `accessible-delegate-focus`.
+            accessible-role: none;
         }
     }
     default-measure := Text {
         visible: false;
+        accessible-role: none;
         text: @tr("default");
         font-family: Fonts.sans;
         font-size: Type.xs;

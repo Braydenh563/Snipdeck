@@ -13,8 +13,8 @@ Audit 7, I7-2: the places `claude-p9b-focus.md` lists as not fixed. Base: claude
 
 ## Left to the window's safety net (`layout::keep_keyboard`), on purpose
 - Main and Panel empty-list actions that may change nothing: Save from clipboard, Create "…", Unlock.
-- Settings and Help use the exact net `keep_keyboard_if_gone`: it acts only when the control no longer exists, never for
-  one scrolled out of view.
+- Settings and Help use the same net as the other windows (`keep_keyboard_soon`): it leaves a control that is only
+  scrolled out of view alone.
 
 ## After the review
 - A held key presses a button, chip or message button once (`event.repeat`), so the control it hands the keyboard to is

@@ -108,7 +108,7 @@ use Scope::{Anywhere, Editors, Main, Panel, Picker, Unlock};
 
 /// Every shortcut, in the order of `ShortcutTexts.titles` (a test in `tests/help_window.rs` checks the
 /// length) and grouped by scope in the order of [`Scope::ALL`].
-pub const CATALOGUE: [Shortcut; 106] = [
+pub const CATALOGUE: [Shortcut; 107] = [
     // Anywhere in Windows.
     global(HotkeyAction::TogglePanel),
     global(HotkeyAction::Picker),
@@ -246,6 +246,7 @@ pub const CATALOGUE: [Shortcut; 106] = [
     row(Picker, "Ctrl+E"),
     row(Picker, "Ctrl+P"),
     row(Picker, "Ctrl+D"),
+    row(Picker, "Ctrl+Z"),
     row(Picker, "Ctrl+O"),
     row(Picker, "Esc"),
     // Editors.

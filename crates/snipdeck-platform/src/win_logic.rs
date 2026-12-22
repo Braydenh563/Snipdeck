@@ -141,6 +141,26 @@ pub fn left_down(sequence: &[(VirtualKey, bool)], accepted: usize) -> Vec<Virtua
     down
 }
 
+/// Whether the press of the last key of `sequence` that is no modifier was among the first
+/// `accepted` transitions: a paste chord or an Enter whose releases alone are missing.
+pub fn acted(sequence: &[(VirtualKey, bool)], accepted: usize) -> bool {
+    let is_modifier = |vk: u16| {
+        [
+            Modifier::Ctrl,
+            Modifier::Shift,
+            Modifier::Alt,
+            Modifier::Win,
+        ]
+        .into_iter()
+        .flat_map(modifier_variants)
+        .any(|key| key.vk == vk)
+    };
+    sequence
+        .iter()
+        .rposition(|&(key, press)| press && !is_modifier(key.vk))
+        .is_some_and(|last| last < accepted)
+}
+
 /// UI Automation `UIA_EditControlTypeId`.
 pub const UIA_EDIT: i32 = 50004;
 /// UI Automation `UIA_DocumentControlTypeId`.
@@ -811,6 +831,26 @@ mod tests {
         assert_eq!(left_down(&seq, 3), [plain(VK_LCONTROL)]);
         assert_eq!(left_down(&seq, 4), []);
         assert_eq!(left_down(&seq, 99), []);
+    }
+
+    #[test]
+    fn a_chord_acted_once_its_last_plain_key_went_down() {
+        let paste = [
+            (plain(VK_LMENU), false),
+            (plain(VK_LCONTROL), true),
+            (plain(VK_V), true),
+            (plain(VK_V), false),
+            (plain(VK_LCONTROL), false),
+        ];
+        assert_eq!(
+            [0, 2, 3, 5].map(|n| acted(&paste, n)),
+            [false, false, true, true]
+        );
+        // A Backspace before it is not what the use was for.
+        let mut erase = vec![(plain(VK_BACK), true), (plain(VK_BACK), false)];
+        erase.extend(paste);
+        assert_eq!([2, 4, 5].map(|n| acted(&erase, n)), [false, false, true]);
+        assert!(!acted(&[(plain(VK_LCONTROL), true)], 1), "modifiers alone");
     }
 
     fn facts() -> ElementFacts {

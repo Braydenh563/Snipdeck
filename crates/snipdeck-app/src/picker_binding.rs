@@ -103,10 +103,13 @@ where
         if created {
             self.wire(&window);
             let weak = window.as_weak();
-            crate::repaint::watch_keys(window.window(), move |slint_window| {
-                if let Some(picker) = weak.upgrade() {
-                    ui::layout::keep_keyboard(slint_window, || picker.invoke_focus_search());
-                }
+            crate::repaint::watch_keys(window.window(), move |slint_window, event| {
+                use slint::winit_030::EventResult;
+                weak.upgrade().map_or(EventResult::Propagate, |picker| {
+                    crate::repaint::keep_for_key(slint_window, event, || {
+                        picker.invoke_focus_search();
+                    })
+                })
             });
         }
         ui::layout::keep_keyboard_soon(&window, ui::PickerWindow::invoke_focus_search);
@@ -242,6 +245,7 @@ where
             .act(|ctl| ctl.picker_duplicate(index(i))));
         wire!(on_trash_requested, |core, i| core
             .act(|ctl| ctl.picker_trash(index(i))));
+        wire!(on_undo_requested, |core| core.act(Controller::picker_undo));
         wire!(on_close_requested, |core| core
             .act(Controller::close_picker));
         wire!(on_dismissed, |core| core.act(Controller::dismiss_picker));

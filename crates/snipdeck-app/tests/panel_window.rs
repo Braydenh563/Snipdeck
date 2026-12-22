@@ -1360,6 +1360,57 @@ fn centre(element: &ElementHandle) -> slint::LogicalPosition {
     slint::LogicalPosition::new(at.x + size.width / 2.0, at.y + size.height / 2.0)
 }
 
+/// The row at a place is another card after a reorder, though the window keeps its element: a drag
+/// takes the card under the pointer, not the one that was there before.
+#[test]
+fn a_drag_after_the_panels_rows_changed_places_moves_the_card_under_the_pointer() {
+    on_ui_thread(|| {
+        let r = rig();
+        let before = r.titles();
+        let drag = |from: usize, onto: usize| {
+            let titles = r.titles();
+            let row = |n: usize| {
+                ElementQuery::from_root(&r.ui)
+                    .match_accessible_role(AccessibleRole::ListItem)
+                    .find_all()
+                    .into_iter()
+                    .find(|e| {
+                        e.accessible_label()
+                            .is_some_and(|l| l.starts_with(titles[n].as_str()))
+                    })
+                    .unwrap_or_else(|| panic!("no row {}", titles[n]))
+            };
+            let (start, end) = (centre(&row(from)), centre(&row(onto)));
+            let button = slint::platform::PointerEventButton::Left;
+            let send = |e| r.window().dispatch_event(e);
+            send(slint::platform::WindowEvent::PointerMoved { position: start });
+            send(slint::platform::WindowEvent::PointerPressed {
+                position: start,
+                button,
+            });
+            for step in 1..=10_u8 {
+                let y = start.y + (end.y - start.y) * f32::from(step) / 10.0;
+                let position = slint::LogicalPosition::new(start.x, y);
+                send(slint::platform::WindowEvent::PointerMoved { position });
+                i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(30));
+            }
+            send(slint::platform::WindowEvent::PointerReleased {
+                position: end,
+                button,
+            });
+            i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(100));
+            slint::platform::update_timers_and_animations();
+        };
+        let mut want = before;
+        for (from, onto) in [(0, 1), (0, 1), (1, 2), (0, 2), (2, 0), (1, 2)] {
+            drag(from, onto);
+            let card = want.remove(from);
+            want.insert(onto, card);
+            assert_eq!(r.titles(), want, "row {from} onto row {onto}");
+        }
+    });
+}
+
 /// Moves the pointer to `position` and lets the hover timers (the tooltip's delay) run.
 fn move_to(window: &slint::Window, position: slint::LogicalPosition) {
     window.dispatch_event(slint::platform::WindowEvent::PointerMoved { position });
@@ -4167,5 +4218,39 @@ fn the_highlighted_row_is_the_one_delete_takes() {
             }
         }
         assert!(bad.is_empty(), "{bad:#?}");
+    });
+}
+
+/// Review of P9b: a click on a strip button while another program has the keyboard takes nothing from it. The host
+/// parks the focus before such a press (`main.rs`), so any field the button handed it to would ask for the keyboard.
+#[test]
+fn focus_walk_the_strip_buttons_clicked_from_another_program_take_no_foreground() {
+    on_ui_thread(|| {
+        let mut took = Vec::new();
+        for name in ["Select items", "Done", "Move to Trash", "Clear selection"] {
+            let r = rig();
+            r.ui.invoke_select_mode_changed(true);
+            r.ui.invoke_select_all_requested();
+            r.binding.redraw();
+            slint::platform::update_timers_and_animations();
+            r.window()
+                .dispatch_event(slint::platform::WindowEvent::WindowActiveChanged(false));
+            r.ui.invoke_park_focus();
+            slint::platform::update_timers_and_animations();
+            asked(&r);
+            r.host.calls.borrow_mut().clear();
+            // The bulk bar comes after the strip, which has a "Move to Trash" of its own.
+            let button = ElementHandle::find_by_accessible_label(&r.ui, name)
+                .filter(|e| e.accessible_role() == Some(AccessibleRole::Button))
+                .last()
+                .unwrap_or_else(|| panic!("no button labelled {name:?}"));
+            click(r.window(), &button);
+            r.binding.redraw();
+            slint::platform::update_timers_and_animations();
+            if asked(&r).contains(&"activate") {
+                took.push(name);
+            }
+        }
+        assert_eq!(took, [""; 0], "took the foreground");
     });
 }

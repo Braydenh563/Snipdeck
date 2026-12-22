@@ -841,6 +841,24 @@ ui_tests! {
         );
     }
 
+    // Ctrl+C always copied every selected row; the menu had Copy switched off.
+    fn copy_in_the_item_menu_copies_every_selected_row() {
+        let (ui, _log) = start();
+        let asked = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+        let sink = asked.clone();
+        ui.on_copy_selection_requested(move |i| sink.borrow_mut().push(i));
+        press_key(&ui, Key::DownArrow);
+        ui.set_selected_count(2);
+        settle();
+        press_key(&ui, Key::Menu);
+        let copy = find(&ui, "Copy", AccessibleRole::ListItem);
+        assert_eq!(copy.accessible_enabled(), Some(true));
+        copy.invoke_accessible_default_action();
+        settle();
+        assert_eq!(asked.borrow().len(), 1, "one copy of the selection");
+        assert!(ui.get_items_focused(), "the rows have the keyboard again");
+    }
+
     fn the_tag_chooser_stays_open_and_ticks_each_tag() {
         let (ui, log) = start();
         // The host fills the choices (with what the selection already has) before it opens the chooser.
@@ -4047,6 +4065,8 @@ ui_tests! {
     fn holding_delete_deletes_once() {
         let (ui, log) = start();
         press_key(&ui, Key::DownArrow);
+        // The app's answer: the cursor row is highlighted, and Delete acts on it.
+        ui.set_selected_count(1);
         take(&log);
         hold(ui.window(), &key(Key::Delete));
         settle();

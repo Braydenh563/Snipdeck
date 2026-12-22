@@ -235,6 +235,19 @@ struct Ghost {
     step: Option<u64>,
 }
 
+/// `line`, the first line of an untitled item, as its name: a template's without the placeholder syntax ("Dear …,").
+/// A line that is only placeholders stays as it is, for "… …" would name nothing.
+#[must_use]
+pub(crate) fn untitled_name(kind: ItemKind, line: &str) -> String {
+    if kind == ItemKind::Template {
+        let name = crate::toast::hide_placeholders(line);
+        if name.chars().any(char::is_alphanumeric) {
+            return name;
+        }
+    }
+    line.to_owned()
+}
+
 /// What a card shows for `item`: its title and the preview under it. An untitled item takes the
 /// first line of its text (past a greeting) as the title, so the preview then holds the lines after it and the
 /// card does not say the same line twice.
@@ -253,7 +266,7 @@ pub(crate) fn card_texts(item: &Item) -> (String, String) {
     // A greeting line ("Hi,") does not name the card: the first line after it does.
     let at = snipdeck_core::title_line_index(&item.preview);
     let mut lines = item.preview.lines().skip(at);
-    let title = lines.next().unwrap_or_default().to_owned();
+    let title = untitled_name(item.kind, lines.next().unwrap_or_default());
     let rest = lines.collect::<Vec<_>>().join("\n");
     (title, rest)
 }
@@ -1218,6 +1231,22 @@ mod tests {
         let (title, rest) = card_texts(&item);
         assert_eq!(title, "Thanks, your invoice is paid.");
         assert_eq!(rest, "Best");
+    }
+
+    #[test]
+    fn an_untitled_template_is_named_without_its_placeholder_syntax() {
+        let named = |kind, preview: &str| {
+            let mut item = Item::new(ListId::generate(), String::new(), kind, at());
+            item.preview = preview.to_owned();
+            card_texts(&item).0
+        };
+        let line = "Your order {field:Order|42} ships {date}";
+        assert_eq!(named(ItemKind::Template, line), "Your order … ships …");
+        // Nothing would be left to tell it by.
+        assert_eq!(named(ItemKind::Template, "{date} {time}"), "{date} {time}");
+        // In any other kind the brackets are the text.
+        assert_eq!(named(ItemKind::Text, line), line);
+        assert_eq!(named(ItemKind::Code, "fn a() {}"), "fn a() {}");
     }
 
     struct Fixture {

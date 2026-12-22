@@ -464,6 +464,20 @@ fn parse_key<T: FromStr<Err = snipdeck_core::Error>>(text: &str, what: &str) -> 
     })
 }
 
+/// The colour or icon a board names. A merge keeps what it knows: one from a newer version is left at the default.
+fn board_key<T: FromStr<Err = snipdeck_core::Error>>(
+    text: Option<&str>,
+    what: &str,
+    keep_boards: bool,
+) -> Result<Option<T>> {
+    let key = text.map(|t| parse_key(t, what)).transpose();
+    if keep_boards {
+        key
+    } else {
+        Ok(key.unwrap_or(None))
+    }
+}
+
 fn unique<T: Eq + std::hash::Hash + std::fmt::Display + Copy>(
     seen: &mut HashSet<T>,
     id: T,
@@ -544,16 +558,8 @@ fn build_plan<R: Read + Seek>(
         for list in &board.lists {
             lists.push(builder.list(list, prefix)?);
         }
-        let accent = board
-            .accent
-            .as_deref()
-            .map(|a| parse_key::<ListAccent>(a, "board accent"))
-            .transpose()?;
-        let icon = board
-            .icon
-            .as_deref()
-            .map(|i| parse_key::<ListIcon>(i, "board icon"))
-            .transpose()?;
+        let accent = board_key::<ListAccent>(board.accent.as_deref(), "board accent", keep_boards)?;
+        let icon = board_key::<ListIcon>(board.icon.as_deref(), "board icon", keep_boards)?;
         if keep_boards {
             plan.boards.push(PlanBoard {
                 origin: Some(board_id),

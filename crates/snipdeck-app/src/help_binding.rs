@@ -288,6 +288,12 @@ impl DoctorHost for WorkerDoctor {
         self.store()?.key_ring_exists().map_err(|e| e.to_string())
     }
 
+    fn plain_sensitive(&self) -> Result<usize, String> {
+        self.store()?
+            .count_plain_sensitive()
+            .map_err(|e| e.to_string())
+    }
+
     /// A shortcut the user left empty. Whether the others registered is told by a toast when
     /// the app starts; the Help window cannot ask the keyboard service again.
     fn shortcuts_unset(&self) -> Vec<HotkeyAction> {
@@ -594,7 +600,7 @@ where
         if !window.window().is_visible() {
             return;
         }
-        ui::layout::keep_keyboard_if_gone(&window, ui::HelpWindow::invoke_take_keyboard_back);
+        ui::layout::keep_keyboard_soon(&window, ui::HelpWindow::invoke_take_keyboard_back);
         let (look, accent, toast, paste_next): (_, _, Option<ToastView>, String) = {
             let controller = self.controller.borrow();
             window.set_archive_busy(controller.archive_busy());
@@ -815,6 +821,7 @@ where
                 version: env!("CARGO_PKG_VERSION").to_owned(),
                 os: self.host.os_summary(),
                 dpi: format!("{:.0}%", window.window().scale_factor() * 100.0),
+                elevated: crate::platform::is_elevated(),
                 flags: report_flags(controller.settings()),
                 data_dir: self
                     .data_dir

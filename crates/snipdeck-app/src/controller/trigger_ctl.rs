@@ -509,7 +509,7 @@ where
         };
         HintOutcome::Show {
             title: if item.title.is_empty() {
-                item.preview
+                crate::panel::untitled_name(item.kind, &item.preview)
             } else {
                 item.title
             },

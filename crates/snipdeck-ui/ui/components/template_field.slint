@@ -43,6 +43,8 @@ export component TemplateField inherits FocusScope {
     // Counts up to ask for keyboard focus, as `TextField.focus-request`; the choice list takes it too.
     in property <int> focus-request: 0;
     in property <bool> focus-selects: true;
+    // The text was changed by hand.
+    property <bool> typed: false;
 
     // text / date: the user edited the value.
     callback edited(value: string);
@@ -159,8 +161,13 @@ export component TemplateField inherits FocusScope {
                 single-line: root.kind != TemplateFieldKind.multiline;
                 focus-request: root.focus-request + root.refocus;
                 focus-selects: root.focus-selects;
+                // A default nobody has changed yet is there to be replaced; a paragraph typed here is not.
+                tab-selects: root.kind != TemplateFieldKind.multiline || !root.typed;
                 private-copy: root.private-copy;
-                edited(v) => { root.edited(v); }
+                edited(v) => {
+                    root.typed = true;
+                    root.edited(v);
+                }
                 accepted(v) => { root.accepted(v); }
                 private-copied(t, a, b) => { root.private-copied(t, a, b); }
                 private-cut(t, a, b) => { return root.private-cut(t, a, b); }

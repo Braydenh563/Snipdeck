@@ -44,5 +44,7 @@ Tier: `max` (set `pro` on the Pro plan). Fast checks: `cargo fmt --all --check`,
   is unverified until the owner runs it on Windows.
 - Replace, do not layer: change the existing implementation and remove the
   old path unless persisted data or a public interface needs it.
+- A base-merge conflict in a generated file (`docs/CODEMAP.md`, `lang/snipdeck-ui.pot`): take either side and `git add`
+  it (the map lists an unmerged file twice), then rerun `scripts/i18n.py extract` and `scripts/codemap.py`. Check `mergeable_state` right before calling a PR ready.
 - Never merge a PR unasked; never commit test-run output (`spikes-results/` is ignored).
 - At session end run `retro`.
