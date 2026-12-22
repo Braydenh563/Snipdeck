@@ -311,10 +311,12 @@ impl WinClipboard {
     /// What kind of content the clipboard holds. Reads nothing, so it needs no open clipboard.
     pub fn holds(&mut self) -> Holds {
         use windows::Win32::System::DataExchange::CountClipboardFormats;
-        // SAFETY: no preconditions.
         if present(u32::from(CF_UNICODETEXT.0)) {
-            Holds::Text
-        } else if unsafe { CountClipboardFormats() } == 0 {
+            return Holds::Text;
+        }
+        // SAFETY: no preconditions.
+        let formats = unsafe { CountClipboardFormats() };
+        if formats == 0 {
             Holds::Nothing
         } else {
             Holds::Other
