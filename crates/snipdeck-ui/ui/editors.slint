@@ -909,7 +909,7 @@ export component ItemEditor inherits Window {
         root.has-backup = false;
     }
     // Puts the text back as it was before the last tool or placeholder chip.
-    function undo-last() {
+    function undo-tool() {
         root.undo-requested();
         root.has-backup = false;
         root.touch();
@@ -1396,7 +1396,7 @@ export component ItemEditor inherits Window {
                                     // Right after a tool or a chip, Ctrl+Z takes it back: the field's own undo does not
                                     // know about text the host changed.
                                     if (event.modifiers.control && !event.modifiers.shift && !event.modifiers.alt && !event.modifiers.meta && event.text == "z" && root.has-backup) {
-                                        root.undo-last();
+                                        root.undo-tool();
                                         return true;
                                     }
                                     if (event.modifiers.control || event.modifiers.alt || event.modifiers.meta) {
@@ -1537,7 +1537,7 @@ export component ItemEditor inherits Window {
                                         Button {
                                             text: @tr("Undo last change");
                                             enabled: root.has-backup;
-                                            clicked => { root.undo-last(); }
+                                            clicked => { root.undo-tool(); }
                                             changed has-focus => {
                                                 if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
                                             }
