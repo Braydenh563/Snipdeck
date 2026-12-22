@@ -809,6 +809,7 @@ impl<R: Read + Seek> Builder<'_, R> {
                 .map(|c| parse_key::<ListAccent>(c, "group colour"))
                 .transpose()?;
             list.groups.push(PlanGroup {
+                origin: Some(id),
                 name: parse_name(&group.name, "group")?,
                 collapsed: group.collapsed,
                 colour,

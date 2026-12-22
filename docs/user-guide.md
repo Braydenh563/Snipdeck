@@ -456,7 +456,9 @@ Open Settings from the Panel menu or the Main window. Changes apply at once and 
   Programs not listed get Ctrl+V. The list starts with the terminals known to need another key (PuTTY, mintty,
   KiTTY, Alacritty, WezTerm); type a file name and press **Add** to add a program, and the cross removes it.
 - **Backups and your data.** Snipdeck backs up once a day and keeps the newest ones: set **Daily backups to keep** from
-  1 to 60 (default 7). The line above the list says when the last backup was made. **Restore** adds back what is
+  1 to 60 (default 7). The buttons and arrow keys step by one; a number you type takes effect when you press Enter,
+  leave the field, press **Back up now** or close Settings, and Esc drops it; a number under the lowest one is not taken. The same holds for
+  **Days in the Trash** and the two Recent limits. Older daily copies are removed as soon as the number is set. The line above the list says when the last backup was made. **Restore** adds back what is
   missing and never removes anything. **Back up now** makes one on demand. **Open data folder** and **Open backups
   folder** open them. **Export library** asks for a folder and saves one `.snipdeck` file there, named like
   `Snipdeck-library-20261018.snipdeck`. **Erase library** deletes every board, list, item and backup after
@@ -618,7 +620,7 @@ address `snipdeck://open`, `snipdeck://panel` or `snipdeck://settings` opens the
 Settings; any other address, and any other kind of file, is refused.
 
 **Restore.** Restoring a backup in Settings shows the same preview. A restore puts each board back under its
-own name. A backup does not hold the Trash, so nothing comes back into the Trash.
+own name, and a missing item goes back into its group when a group of that name is still there. A backup does not hold the Trash, so nothing comes back into the Trash.
 
 **Windows clipboard history.** On Windows, **Windows clipboard history** is a fifth choice. It brings in the
 text that Windows still holds in its Win+V history for this sign-in (Windows clears it at sign-out), newest
