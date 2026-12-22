@@ -214,7 +214,7 @@ fn a_paste_does_not_race_the_editor_below_a_lost_one() {
     top.sealed.clear();
     assert_eq!(w.ctl.use_item(id, UseMode::Paste), UseResult::Failed);
     // The password takes longer to type than an error is guarded.
-    w.ctl.dismiss_toast();
+    w.ctl.toast_dismiss();
     unlock(&mut w);
     assert!(w.ctl.item_editor_open(), "the first one is back");
     nothing_ran(&w, "the editor takes the front");
