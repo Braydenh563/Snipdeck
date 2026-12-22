@@ -4200,9 +4200,6 @@ msgstr "Sensível"
 msgid "Sensitive item"
 msgstr "Trecho sensível"
 
-msgid "Sensitive items are locked."
-msgstr "Os trechos sensíveis estão bloqueados."
-
 msgid "Sensitive items are locked. Using, showing or editing one asks for your password or Windows Hello."
 msgstr "Os trechos sensíveis estão bloqueados. Para usar, mostrar ou editar um, é pedida sua senha ou o Windows Hello."
 
@@ -6144,6 +6141,9 @@ msgstr "sobre branco"
 
 msgid "pass"
 msgstr "aprovado"
+
+msgid "password open show sensitive"
+msgstr "senha abrir mostrar sensível"
 
 msgid "password secure private hide sensitive"
 msgstr "senha seguro privado ocultar sensível"

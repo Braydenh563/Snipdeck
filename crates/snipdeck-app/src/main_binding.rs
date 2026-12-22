@@ -301,6 +301,7 @@ where
                 can_undo: ctl.history_view().undo.is_some(),
                 can_redo: ctl.history_view().redo.is_some(),
                 lock_set: ctl.master_password_set(),
+                locked: ctl.library_locked(),
                 stack: ctl.stack_marked(),
                 panel_item: ctl.palette_item_pinned(),
             },

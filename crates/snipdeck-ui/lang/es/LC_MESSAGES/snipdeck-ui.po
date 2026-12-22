@@ -4200,9 +4200,6 @@ msgstr "Sensible"
 msgid "Sensitive item"
 msgstr "Fragmento sensible"
 
-msgid "Sensitive items are locked."
-msgstr "Los fragmentos sensibles están bloqueados."
-
 msgid "Sensitive items are locked. Using, showing or editing one asks for your password or Windows Hello."
 msgstr "Los fragmentos sensibles están bloqueados. Para usar, mostrar o editar uno se pide tu contraseña o Windows Hello."
 
@@ -6144,6 +6141,9 @@ msgstr "sobre blanco"
 
 msgid "pass"
 msgstr "cumple"
+
+msgid "password open show sensitive"
+msgstr "contraseña abrir mostrar sensible"
 
 msgid "password secure private hide sensitive"
 msgstr "contraseña seguro privado ocultar sensible"

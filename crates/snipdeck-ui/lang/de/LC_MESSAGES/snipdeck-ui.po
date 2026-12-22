@@ -4200,9 +4200,6 @@ msgstr "Vertraulich"
 msgid "Sensitive item"
 msgstr "Vertraulicher Textbaustein"
 
-msgid "Sensitive items are locked."
-msgstr "Vertrauliche Textbausteine sind gesperrt."
-
 msgid "Sensitive items are locked. Using, showing or editing one asks for your password or Windows Hello."
 msgstr "Vertrauliche Textbausteine sind gesperrt. Zum Verwenden, Anzeigen oder Bearbeiten wird dein Passwort oder Windows Hello verlangt."
 
@@ -6144,6 +6141,9 @@ msgstr "auf Weiß"
 
 msgid "pass"
 msgstr "bestanden"
+
+msgid "password open show sensitive"
+msgstr "passwort öffnen anzeigen vertraulich"
 
 msgid "password secure private hide sensitive"
 msgstr "passwort sicher privat verbergen vertraulich"

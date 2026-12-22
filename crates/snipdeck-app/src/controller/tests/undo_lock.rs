@@ -1169,3 +1169,15 @@ fn a_drag_beside_a_card_that_a_lost_drag_moved_is_lost_too() {
         "Two never stood after One down here"
     );
 }
+
+#[test]
+fn the_palettes_unlock_asks_for_the_password_and_the_typed_text_comes_back() {
+    use crate::commands::Command;
+    let mut w = typing_a_secret("first secret");
+    w.ctl.lock_now();
+    w.ctl.take_pending();
+    w.ctl.run_command(Command::Unlock, 0);
+    assert_eq!(w.ctl.take_pending(), [Effect::OpenUnlock]);
+    unlock(&mut w);
+    assert_eq!(editor_text(&w).as_deref(), Some("first secret"));
+}

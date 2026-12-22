@@ -4200,9 +4200,6 @@ msgstr "Sensible"
 msgid "Sensitive item"
 msgstr "Extrait sensible"
 
-msgid "Sensitive items are locked."
-msgstr "Les extraits sensibles sont verrouillés."
-
 msgid "Sensitive items are locked. Using, showing or editing one asks for your password or Windows Hello."
 msgstr "Les extraits sensibles sont verrouillés. Pour en utiliser, afficher ou modifier un, votre mot de passe ou Windows Hello est demandé."
 
@@ -6144,6 +6141,9 @@ msgstr "sur blanc"
 
 msgid "pass"
 msgstr "réussi"
+
+msgid "password open show sensitive"
+msgstr "mot de passe ouvrir afficher sensible"
 
 msgid "password secure private hide sensitive"
 msgstr "mot de passe sécurisé privé masquer sensible"

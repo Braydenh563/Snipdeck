@@ -1390,7 +1390,7 @@ where
         wire!(on_selection_moved, |ctl, delta| ctl
             .move_selection(isize::try_from(delta).unwrap_or(0)));
         wire!(on_tab_selected, |ctl, i| ctl.select_tab(index(i)));
-        wire!(on_recent_unlock_requested, |ctl| ctl.request_unlock());
+        wire!(on_unlock_requested, |ctl| ctl.request_unlock());
         wire!(on_recent_toggled, |ctl, open| ctl.set_recent_open(open));
         wire!(on_recent_question_answered, |ctl, yes| ctl
             .set_recent_history(yes));

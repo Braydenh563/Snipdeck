@@ -519,7 +519,7 @@ export component PanelWindow inherits Window {
     callback recent-saved(int, int);
     // "Save as Sensitive…": the same chooser, and the item is saved as Sensitive (text entries only).
     callback recent-saved-sensitive(int, int);
-    callback recent-unlock-requested();
+    callback unlock-requested();
     callback add-list-requested();
     callback settings-requested();
     callback add-from-clipboard();
@@ -664,7 +664,7 @@ export component PanelWindow inherits Window {
     // The footer's "Open Snipdeck" button.
     callback open-requested();
     // The master password lock (SPEC 5.7): 0 = no password, 1 = sensitive items unlocked, 2 = locked. The footer
-    // shows a small lock mark while a password is set; clicking it while unlocked locks at once (`lock-requested`).
+    // shows a small lock mark while a password is set; a click locks at once (`lock-requested`) or, while locked, asks for the unlock (`unlock-requested`).
     in property <int> library-lock: 0;
     callback lock-requested();
     callback close-requested();
@@ -3140,7 +3140,7 @@ export component PanelWindow inherits Window {
                                 : root.recent-paused ? @tr("Resume it from the tray icon, then copy some text.")
                                 : @tr("Text you copy shows up here for {} day. Save the useful ones to a list." | "Text you copy shows up here for {} days. Save the useful ones to a list." % root.recent-days, root.recent-days);
                             action-text: root.recent-locked ? @tr("Unlock") : "";
-                            action => { root.recent-unlock-requested(); }
+                            action => { root.unlock-requested(); }
                         }
                     }
 
@@ -3563,22 +3563,24 @@ export component PanelWindow inherits Window {
                             }
                         }
                         // The lock mark (SPEC 5.7), only while a master password is set: open while the sensitive items are
-                        // unlocked (a click locks them now), closed while they are locked. Not a Tab stop: "Lock now" is in the
-                        // kebab menu and the command palette for the keyboard.
+                        // unlocked (a click locks them now), closed while they are locked (a click asks for the unlock). Not a
+                        // Tab stop: the command palette has both for the keyboard.
                         if root.library-lock != 0: lock-mark := Rectangle {
                             property <bool> unlocked: root.library-lock == 1;
                             property <string> words: self.unlocked
                                 ? @tr("Sensitive items are unlocked. Click to lock them now.")
-                                : @tr("Sensitive items are locked.");
+                                : @tr("Unlock");
                             width: Space.hit;
                             height: Space.hit;
                             y: (parent.height - self.height) / 2;
                             border-radius: Radius.md;
-                            background: self.unlocked && lock-touch.pressed ? Theme.bg-sunken
-                                : self.unlocked && lock-touch.has-hover ? Theme.bg-hover : transparent;
+                            background: lock-touch.pressed ? Theme.bg-sunken
+                                : lock-touch.has-hover ? Theme.bg-hover : transparent;
                             accessible-role: AccessibleRole.button;
                             accessible-label: self.words;
-                            accessible-action-default => { if (self.unlocked) { root.lock-requested(); } }
+                            accessible-action-default => {
+                                if (self.unlocked) { root.lock-requested(); } else { root.unlock-requested(); }
+                            }
                             // A tip shown under the pointer follows the state (a click locks, the words change).
                             changed words => {
                                 if (lock-touch.has-hover) {
@@ -3593,7 +3595,9 @@ export component PanelWindow inherits Window {
                                 y: (parent.height - self.height) / 2;
                             }
                             lock-touch := TouchArea {
-                                clicked => { if (lock-mark.unlocked) { root.lock-requested(); } }
+                                clicked => {
+                                    if (lock-mark.unlocked) { root.lock-requested(); } else { root.unlock-requested(); }
+                                }
                                 changed has-hover => {
                                     root.tip-set(lock-mark.words, lock-mark.absolute-position.x, lock-mark.absolute-position.y, lock-mark.width, lock-mark.height, self.has-hover);
                                 }

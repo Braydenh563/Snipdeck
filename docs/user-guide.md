@@ -553,7 +553,7 @@ shows how strong it looks.
 
 - **What you see.** While sensitive items are unlocked, a small open lock sits in the Panel's footer and the
   Privacy row says so. Click the lock, choose **Lock now** in the Panel's menu or the tray menu, or press Win+L, to
-  lock them at once. A closed lock means they are locked. Unlocked does not mean shown: a sensitive item's text
+  lock them at once. A closed lock means they are locked; click it, or run **Unlock Snipdeck** from the command palette, to unlock. Unlocked does not mean shown: a sensitive item's text
   stays hidden as `••••` everywhere (lists, tiles, Recent, search) until you press and hold on it; in Trash it is never shown. The
   Picker's preview only says it is hidden. Editing works while unlocked.
 - **Unlock when needed.** With a password set, the library starts locked, but Snipdeck does not ask at

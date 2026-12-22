@@ -120,8 +120,10 @@ pub enum Command {
     Redo,
     /// A new board.
     NewBoard,
-    /// Lock the library now (offered with a master password).
+    /// Lock the library now (offered with a master password, while unlocked).
     Lock,
+    /// Ask for the unlock (offered while the library is locked).
+    Unlock,
     /// Quit Snipdeck.
     Quit,
     /// Paste the item under the cursor as plain text (Alt+Enter).
@@ -228,6 +230,7 @@ impl Command {
         Self::Redo,
         Self::NewBoard,
         Self::Lock,
+        Self::Unlock,
         Self::Quit,
         Self::UsePlain,
         Self::RestoreItem,
@@ -525,6 +528,8 @@ pub struct Context<'a> {
     pub can_redo: bool,
     /// The library has a master password to lock with.
     pub lock_set: bool,
+    /// The library is locked behind that password.
+    pub locked: bool,
     /// The Trash holds something to empty.
     pub trash_full: bool,
     /// Items are marked for the paste stack (offers Back, Restart and Clear).
@@ -606,7 +611,8 @@ pub fn available(command: Command, ctx: &Context<'_>) -> bool {
         Command::LetPanelClose => ctx.keep_open,
         Command::Undo => ctx.can_undo,
         Command::Redo => ctx.can_redo,
-        Command::Lock => ctx.lock_set,
+        Command::Lock => ctx.lock_set && !ctx.locked,
+        Command::Unlock => ctx.lock_set && ctx.locked,
         Command::EmptyTrash => ctx.trash_full,
         Command::RestoreItem | Command::DeleteForever => ctx.has_item && ctx.in_trash,
         Command::Symbols => ctx.symbols,
@@ -902,6 +908,7 @@ mod tests {
             can_undo: true,
             can_redo: true,
             lock_set: true,
+            locked: false,
             trash_full: true,
             stack: true,
         }
@@ -922,6 +929,7 @@ mod tests {
             (Command::Redo, "Redo", "again"),
             (Command::NewBoard, "New board", "add create"),
             (Command::Lock, "Lock Snipdeck", "password secure"),
+            (Command::Unlock, "Unlock Snipdeck", "password open"),
             (Command::Quit, "Quit Snipdeck", "exit close"),
             (
                 Command::UsePlain,
@@ -1538,7 +1546,13 @@ mod tests {
         assert!(!has(&c, Command::RestoreItem) && !has(&c, Command::DeleteForever));
         c.can_undo = false;
         c.can_redo = false;
+        assert!(!has(&c, Command::Unlock));
+        // Locked: the same place offers the unlock, and nothing that would lock a second time.
+        c.locked = true;
+        assert!(has(&c, Command::Unlock) && !has(&c, Command::Lock));
+        c.locked = false;
         c.lock_set = false;
+        assert!(!has(&c, Command::Unlock));
         assert!(!has(&c, Command::Undo) && !has(&c, Command::Redo) && !has(&c, Command::Lock));
         assert!(has(&c, Command::EmptyTrash) && Command::EmptyTrash.destructive());
         c.trash_full = false;

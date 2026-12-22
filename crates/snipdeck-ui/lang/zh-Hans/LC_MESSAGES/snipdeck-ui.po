@@ -4163,9 +4163,6 @@ msgstr "敏感"
 msgid "Sensitive item"
 msgstr "敏感片段"
 
-msgid "Sensitive items are locked."
-msgstr "敏感片段已锁定。"
-
 msgid "Sensitive items are locked. Using, showing or editing one asks for your password or Windows Hello."
 msgstr "敏感片段已锁定。使用、显示或编辑时会要求输入密码或 Windows Hello。"
 
@@ -6090,6 +6087,9 @@ msgstr "在白色上"
 
 msgid "pass"
 msgstr "通过"
+
+msgid "password open show sensitive"
+msgstr "密码 打开 显示 敏感"
 
 msgid "password secure private hide sensitive"
 msgstr "密码 安全 私密 隐藏 敏感"

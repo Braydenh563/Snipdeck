@@ -4163,9 +4163,6 @@ msgstr "機密"
 msgid "Sensitive item"
 msgstr "機密のスニペット"
 
-msgid "Sensitive items are locked."
-msgstr "機密スニペットはロックされています。"
-
 msgid "Sensitive items are locked. Using, showing or editing one asks for your password or Windows Hello."
 msgstr "機密スニペットはロックされています。使う、表示する、編集するときは、パスワードか Windows Hello を求められます。"
 
@@ -6090,6 +6087,9 @@ msgstr "白の上"
 
 msgid "pass"
 msgstr "合格"
+
+msgid "password open show sensitive"
+msgstr "パスワード 開く 表示 機密"
 
 msgid "password secure private hide sensitive"
 msgstr "パスワード 安全 非公開 隠す 機密"

@@ -4914,3 +4914,32 @@ fn the_recent_question_keeps_its_answers_in_view_when_narrow_and_scaled() {
         }
     });
 }
+
+#[test]
+fn the_lock_mark_unlocks_while_locked_and_locks_while_unlocked() {
+    on_ui_thread(|| {
+        let (ui, log) = start();
+        let lock = log.clone();
+        ui.on_lock_requested(move || lock.borrow_mut().push("lock".to_string()));
+        let unlock = log.clone();
+        ui.on_unlock_requested(move || unlock.borrow_mut().push("unlock".to_string()));
+        ui.set_library_lock(2);
+        let mark = find(&ui, "Unlock", AccessibleRole::Button);
+        let (at, size) = (mark.absolute_position(), mark.size());
+        mark.invoke_accessible_default_action();
+        click_at(
+            &ui,
+            LogicalPosition::new(at.x + size.width / 2.0, at.y + size.height / 2.0),
+        );
+        assert_eq!(*log.borrow(), ["unlock", "unlock"]);
+        log.borrow_mut().clear();
+        ui.set_library_lock(1);
+        find(
+            &ui,
+            "Sensitive items are unlocked. Click to lock them now.",
+            AccessibleRole::Button,
+        )
+        .invoke_accessible_default_action();
+        assert_eq!(*log.borrow(), ["lock"]);
+    });
+}
