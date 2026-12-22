@@ -94,6 +94,7 @@ where
     /// the window it came from.
     pub fn open_picker(&mut self) {
         self.picker_revealed = None;
+        self.remember_fill();
         if self.fill.take().is_some() {
             // The Picker replaces an open form; say so rather than drop it silently.
             self.show_toast(neutral(ToastMessage::FormClosed));
@@ -371,6 +372,8 @@ where
             usecase::template_source(&self.store, item)?.ok_or(UseError::NotText)?;
         let template = usecase::parse_template(&self.store, &source)?;
         let locale = usecase::template_locale(&self.settings.language);
+        // The form this one takes the place of.
+        self.remember_fill();
         self.fill_erase = None;
         self.fill_seq += 1;
         // The answers of a template that was deleted or made sensitive since are not offered.
@@ -381,7 +384,8 @@ where
             FillModel::new(item, mode, title, template, locale)
                 .with_formats(usecase::template_formats(&self.settings))
                 .with_transform(transform)
-                .with_selection(selection),
+                .with_selection(selection)
+                .with_last(&self.last_answers),
         );
         Ok(())
     }
@@ -438,7 +442,7 @@ where
         let Some(fill) = &mut self.fill else {
             return Vec::new();
         };
-        let answers = fill.last_answers(&self.last_answers);
+        let answers = fill.last_answers();
         for (index, value) in &answers {
             fill.set_value(*index, value);
         }
@@ -503,12 +507,19 @@ where
             selection: fill.selection().map(str::to_owned),
             erase: self.fill_erase.take(),
         };
-        // An item that cannot be read counts as sensitive.
-        if self.store.item(fill.item()).is_ok_and(|i| !i.sensitive) {
-            self.last_answers.remember(fill);
-        }
+        self.remember_fill();
         self.fill = None;
         Some(submission)
+    }
+
+    /// Keeps the open form's answers for "Use last answers", never those of a sensitive template (an item that
+    /// cannot be read counts as one).
+    pub(super) fn remember_fill(&mut self) {
+        if let Some(fill) = &self.fill
+            && self.store.item(fill.item()).is_ok_and(|i| !i.sensitive)
+        {
+            self.last_answers.remember(fill);
+        }
     }
 
     /// Re-runs the use that stopped for answers, now with them.

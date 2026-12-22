@@ -12,6 +12,8 @@ use snipdeck_core::{
     },
 };
 
+use crate::last_answers::LastAnswers;
+
 /// How a field is answered.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FieldKind {
@@ -61,85 +63,6 @@ pub struct Field {
     pub enabled: bool,
 }
 
-/// The answers given to templates since Snipdeck started, by the name of the question, for "Use last
-/// answers". In memory only: never written, and forgotten when the library locks. The answers of a
-/// sensitive template are never kept.
-#[derive(Default)]
-pub struct LastAnswers(BTreeMap<QuestionKey, LastAnswer>);
-
-/// The name of a question, in lower case, and whether it is a tick box: a box and a text question of
-/// one name are two questions.
-type QuestionKey = (String, bool);
-
-struct LastAnswer {
-    kind: FieldKind,
-    value: String,
-    /// The template it was given to.
-    item: ItemId,
-}
-
-/// How many answers are kept. Past it a new question is not remembered (a session does not ask that many).
-const MAX_LAST_ANSWERS: usize = 1000;
-
-/// The longest answer kept, in bytes: a pasted page is not an answer to give again.
-const MAX_LAST_ANSWER_LEN: usize = 4096;
-
-impl std::fmt::Debug for LastAnswers {
-    /// The number only: the answers are the user's text.
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_tuple("LastAnswers").field(&self.0.len()).finish()
-    }
-}
-
-impl LastAnswers {
-    /// Keeps the answers of a form that was submitted. A question in a section left out, and one that
-    /// still holds what the template put there, was not answered: the answer before it stays. A
-    /// question answered with nothing, or with a long text, is forgotten.
-    pub fn remember(&mut self, form: &FillModel) {
-        if form.answers_not_kept {
-            return;
-        }
-        for (field, initial) in form.fields.iter().zip(&form.initial) {
-            if !field.enabled || field.value == *initial {
-                continue;
-            }
-            let key = question_key(field);
-            if field.value.trim().is_empty() || field.value.len() > MAX_LAST_ANSWER_LEN {
-                self.0.remove(&key);
-            } else if self.0.len() < MAX_LAST_ANSWERS || self.0.contains_key(&key) {
-                self.0.insert(
-                    key,
-                    LastAnswer {
-                        kind: field.kind,
-                        value: field.value.clone(),
-                        item: form.item,
-                    },
-                );
-            }
-        }
-    }
-
-    /// Forgets the answers given to the templates `keep` refuses.
-    pub fn retain(&mut self, mut keep: impl FnMut(ItemId) -> bool) {
-        let mut seen: BTreeMap<ItemId, bool> = BTreeMap::new();
-        self.0
-            .retain(|_, a| *seen.entry(a.item).or_insert_with(|| keep(a.item)));
-    }
-
-    /// Forgets every answer.
-    pub fn clear(&mut self) {
-        self.0.clear();
-    }
-}
-
-/// Names are one question whatever their case, as in a template.
-fn question_key(field: &Field) -> QuestionKey {
-    (
-        field.label.trim().to_lowercase(),
-        field.kind == FieldKind::Toggle,
-    )
-}
-
 /// A template waiting for the user's answers.
 #[derive(Debug, Clone)]
 pub struct FillModel {
@@ -154,6 +77,8 @@ pub struct FillModel {
     selection: Option<String>,
     /// The value each field started with: a field that still holds it was not answered yet.
     initial: Vec<String>,
+    /// What "Use last answers" would put in each field: the answers of one earlier form, chosen when this one opened.
+    offered: Vec<Option<String>>,
     /// The library locked while the form was open: its answers are not kept.
     answers_not_kept: bool,
 }
@@ -182,6 +107,7 @@ impl FillModel {
             formats: MomentFormats::default(),
             selection: None,
             initial,
+            offered: Vec::new(),
             answers_not_kept: false,
         };
         model.refresh_enabled();
@@ -292,37 +218,52 @@ impl FillModel {
         self.refresh_enabled();
     }
 
-    /// The answers of this form are not to be kept for "Use last answers".
-    pub fn keep_no_answers(&mut self) {
+    /// Offers the answers of the earlier form in `last` that fits best (see [`LastAnswers::offer`]).
+    #[must_use]
+    pub fn with_last(mut self, last: &LastAnswers) -> Self {
+        self.offered = last.offer(&self);
+        self
+    }
+
+    /// The lock: this form offers nothing any more, and its own answers are not to be kept.
+    pub fn forget_answers(&mut self) {
+        self.offered.clear();
         self.answers_not_kept = true;
     }
 
-    /// The fields the user has not answered yet for which `last` holds an answer that fits, with it.
+    /// Whether the answers may be kept for the next form.
     #[must_use]
-    pub fn last_answers(&self, last: &LastAnswers) -> Vec<(usize, String)> {
-        self.fields
-            .iter()
-            .zip(&self.initial)
-            .enumerate()
-            .filter(|(_, (field, initial))| field.value == **initial)
-            .filter_map(|(i, (field, _))| {
-                let last = last.0.get(&question_key(field))?;
-                (last.value != field.value && self.fits(field, last.kind, &last.value))
-                    .then(|| (i, last.value.clone()))
-            })
-            .collect()
+    pub fn keeps_answers(&self) -> bool {
+        !self.answers_not_kept
     }
 
-    /// Whether `value`, the answer to a question of kind `from`, can answer `field`.
-    fn fits(&self, field: &Field, from: FieldKind, value: &str) -> bool {
-        match field.kind {
-            _ if from == field.kind && field.kind != FieldKind::Choice => true,
-            FieldKind::Text => !value.contains(['\n', '\r']),
-            FieldKind::Multiline | FieldKind::Toggle => true,
-            FieldKind::Number => parse_number(value.trim()).is_some(),
-            FieldKind::Date => parse_pick_date(value.trim(), self.locale.date).is_some(),
-            FieldKind::Choice => field.options.iter().any(|o| o == value),
+    /// Whether field `index` holds something else than when the form opened.
+    #[must_use]
+    pub fn is_answered(&self, index: usize) -> bool {
+        self.fields.get(index).map(|f| &f.value) != self.initial.get(index)
+    }
+
+    /// What "Use last answers" would fill in now, by field: never one the user answered, nor one in a
+    /// section that stays left out.
+    #[must_use]
+    pub fn last_answers(&self) -> Vec<(usize, String)> {
+        let open: Vec<(usize, String)> = self
+            .offered
+            .iter()
+            .enumerate()
+            .filter(|(i, _)| !self.is_answered(*i))
+            .filter_map(|(i, value)| Some((i, value.clone()?)))
+            .collect();
+        if open.is_empty() {
+            return open;
         }
+        let mut filled = self.clone();
+        for (i, value) in &open {
+            filled.set_value(*i, value);
+        }
+        open.into_iter()
+            .filter(|(i, _)| filled.fields[*i].enabled)
+            .collect()
     }
 
     /// The day field `index` holds, as (year, month, day), if it is a date field with a real
@@ -482,128 +423,6 @@ fn blank(label: String, kind: FieldKind) -> Field {
         choice_index: 0,
         required: false,
         enabled: true,
-    }
-}
-
-#[cfg(test)]
-mod last_answers_tests {
-    use super::*;
-
-    fn form(src: &str) -> FillModel {
-        FillModel::new(
-            ItemId::generate(),
-            UseMode::Paste,
-            "T".to_owned(),
-            Template::parse(src).expect("template"),
-            Locale::for_tag("en"),
-        )
-    }
-
-    /// What a form with `src` offers after `earlier` was submitted with `values`.
-    fn offered(earlier: &str, values: &[&str], src: &str) -> Vec<(usize, String)> {
-        let mut first = form(earlier);
-        for (i, v) in values.iter().enumerate() {
-            first.set_value(i, v);
-        }
-        let mut last = LastAnswers::default();
-        last.remember(&first);
-        form(src).last_answers(&last)
-    }
-
-    #[test]
-    fn the_same_question_in_another_template_is_offered_its_last_answer_whatever_the_case() {
-        let got = offered(
-            "{field:Customer} {field:Order}",
-            &["Sarah", "1042"],
-            "{field:Reason} {field:customer|you}",
-        );
-        assert_eq!(got, [(1, "Sarah".to_owned())]);
-    }
-
-    #[test]
-    fn an_answer_that_does_not_fit_the_kind_is_not_offered() {
-        for (src, value) in [
-            ("{number:A}", "ten"),
-            ("{pickdate:A}", "soon"),
-            ("{choice:A|x|y}", "z"),
-            ("{optional:A}s{/optional}", "yes"),
-        ] {
-            assert_eq!(offered("{field:A}", &[value], src), [], "{src}");
-        }
-        assert_eq!(offered("{multiline:A}", &["a\nb"], "{field:A}"), []);
-        assert_eq!(
-            offered("{field:A}", &["y"], "{choice:A|x|y}"),
-            [(0, "y".to_owned())]
-        );
-    }
-
-    #[test]
-    fn what_the_user_typed_or_already_has_is_left_alone() {
-        let mut last = LastAnswers::default();
-        let mut first = form("{field:A} {field:B}");
-        first.set_value(0, "one");
-        first.set_value(1, "two");
-        last.remember(&first);
-        let mut next = form("{field:A} {field:B|two}");
-        assert_eq!(next.last_answers(&last), [(0, "one".to_owned())]);
-        next.set_value(0, "mine");
-        assert_eq!(next.last_answers(&last), []);
-    }
-
-    #[test]
-    fn an_empty_answer_forgets_and_a_section_left_out_keeps_the_answer_before_it() {
-        let mut last = LastAnswers::default();
-        let mut a = form("{field:A|} {optional:More}{field:B|}{/optional}");
-        a.set_value(0, "one");
-        a.set_value(1, TOGGLE_ON);
-        a.set_value(2, "two");
-        last.remember(&a);
-        a.set_value(1, "");
-        last.remember(&a);
-        let mut cleared = form("{field:A|x}");
-        cleared.set_value(0, "");
-        last.remember(&cleared);
-        assert_eq!(
-            form("{field:A} {field:B}").last_answers(&last),
-            [(1, "two".to_owned())]
-        );
-        assert_eq!(format!("{last:?}"), "LastAnswers(2)", "no text in a log");
-        let mut long = form("{field:B}");
-        long.set_value(0, &"x".repeat(5000));
-        last.remember(&long);
-        assert_eq!(form("{field:B}").last_answers(&last), [], "too long");
-        last.clear();
-        assert_eq!(form("{optional:More}x{/optional}").last_answers(&last), []);
-    }
-
-    #[test]
-    fn a_default_that_was_left_alone_and_a_box_of_the_same_name_do_not_replace_the_answer() {
-        let mut last = LastAnswers::default();
-        let mut first = form("{field:Name}");
-        first.set_value(0, "Sarah");
-        last.remember(&first);
-        last.remember(&form("{field:Name|there}"));
-        last.remember(&form("{optional:Name}x{/optional}"));
-        assert_eq!(
-            form("{field:Name}").last_answers(&last),
-            [(0, "Sarah".to_owned())]
-        );
-    }
-
-    #[test]
-    fn the_answers_of_a_template_that_is_refused_and_of_a_form_open_over_a_lock_are_forgotten() {
-        let mut last = LastAnswers::default();
-        let (mut a, mut b) = (form("{field:A}"), form("{field:B}"));
-        a.set_value(0, "one");
-        b.set_value(0, "two");
-        last.remember(&a);
-        last.remember(&b);
-        last.retain(|item| item != a.item());
-        let both = form("{field:A} {field:B}");
-        assert_eq!(both.last_answers(&last), [(1, "two".to_owned())]);
-        a.keep_no_answers();
-        last.remember(&a);
-        assert_eq!(both.last_answers(&last), [(1, "two".to_owned())]);
     }
 }
 
