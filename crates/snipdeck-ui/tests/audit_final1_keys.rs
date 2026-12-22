@@ -455,7 +455,7 @@ fn item_editor_scrolls_to_its_real_end_at_225() {
                 None => break,
             }
         }
-        if !focused(w).is_some_and(|s| s.name == "Cancel") {
+        if focused(w).is_none_or(|s| s.name != "Cancel") {
             problems.push(format!(
                 "{scene}: Tab lost the keyboard after {last_name:?}, before the footer"
             ));
