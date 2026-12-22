@@ -5102,6 +5102,9 @@ msgstr "あとでバックアップを戻すには、設定 > バックアップ
 msgid "To get your library back from a backup, choose Start a new library…, then use Settings > Backups and your data > Restore."
 msgstr "バックアップからライブラリを戻すには、「新しいライブラリを開始…」を選んでから、設定 > バックアップとデータ > 復元 を使います。"
 
+msgid "To open an item that is in the Trash, restore it first."
+msgstr "ごみ箱にあるスニペットを開くには、先に復元してください。"
+
 msgid "To paste several items in order, open an item’s menu and choose Add to paste stack."
 msgstr "複数のスニペットを順番に貼り付けるには、スニペットのメニューを開いて「貼り付けスタックに追加」を選びます。"
 

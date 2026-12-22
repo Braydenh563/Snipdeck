@@ -282,6 +282,11 @@ where
     push_names(&t, &mut text, items, shown);
     text.push('\n');
     text.push_str(&t.invoke_check_first());
+    // A trashed item cannot be opened, so the line above needs it restored first.
+    if items.iter().any(|i| i.place == UnreadablePlace::Trash) {
+        text.push('\n');
+        text.push_str(&t.invoke_restore_item_first());
+    }
     if items
         .iter()
         .any(|i| matches!(i.place, UnreadablePlace::TrashedWith(_)))

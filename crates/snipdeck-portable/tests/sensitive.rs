@@ -18,8 +18,8 @@ use std::io::Cursor;
 use common::*;
 use snipdeck_core::{FileEntry, Format, Formats, Item, ItemKind, Placement};
 use snipdeck_portable::{
-    BoardLayout, Error, ExportOptions, ImportOptions, KeySource, Limits, SensitivePolicy, Warning,
-    import_archive,
+    BoardLayout, Error, ExportOptions, ImportOptions, KeySource, Limits, MergeStrategy,
+    SensitivePolicy, Warning, import_archive,
 };
 use snipdeck_store::crypto::DataKey;
 use snipdeck_store::{BlobStore, ItemRepo, Store};
@@ -842,4 +842,60 @@ fn sensitive_content_past_the_readers_budget_is_left_out_and_named() {
     )
     .unwrap();
     assert_eq!(back.items_added, 1, "{:?}", back.warnings);
+}
+
+/// Audit N2: a password change that cannot open an item points to a backup, so the backup must
+/// restore while that item is still in the library; its copy comes back beside it.
+#[test]
+fn a_backup_restores_while_a_damaged_item_is_still_in_the_library() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut s = Store::open(dir.path()).unwrap();
+    let provider = MemoryKeyProvider::new().unwrap();
+    s.create_key_ring(
+        &KeyRing::new(&provider).with_kdf_params(KdfParams::insecure_for_tests(64, 1, 1).unwrap()),
+        None,
+    )
+    .unwrap();
+    let b = board(&mut s, "Vault");
+    let l = list(&mut s, b.id, "L");
+    let mut secret = Item::new(l.id, "Card".to_owned(), ItemKind::Text, at(1));
+    secret.sensitive = true;
+    s.insert_item(&secret, &text_formats("GOOD-COPY"), Placement::Last)
+        .unwrap();
+    let bytes = export_bytes(
+        &s,
+        &ExportOptions {
+            sensitive: SensitivePolicy::Encrypt(s.data_key().unwrap()),
+            ..ExportOptions::default()
+        },
+    );
+    let changed = rusqlite::Connection::open(dir.path().join("snipdeck.db"))
+        .unwrap()
+        .execute(
+            "UPDATE item_formats SET inline_bytes = zeroblob(length(inline_bytes))",
+            [],
+        )
+        .unwrap();
+    assert_eq!(changed, 1);
+    assert!(s.formats(secret.id).is_err());
+
+    let opts = ImportOptions {
+        merge: MergeStrategy::Restore,
+        key: KeySource::Library,
+        ..keep()
+    };
+    let mut restore = || import_archive(&mut s, Cursor::new(&bytes), "x", at(2), &opts).unwrap();
+    assert_eq!(restore().items_added, 1);
+    assert_eq!(restore().items_added, 0, "the good copy is there now");
+    let good = s
+        .all_items()
+        .unwrap()
+        .into_iter()
+        .find(|i| i.id != secret.id)
+        .unwrap();
+    let formats = s.formats(good.id).unwrap();
+    let Format::Text(c) = formats.primary() else {
+        panic!("not text")
+    };
+    assert_eq!(s.read(c).unwrap().as_ref(), b"GOOD-COPY");
 }
