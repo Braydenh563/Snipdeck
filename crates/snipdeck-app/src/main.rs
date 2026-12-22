@@ -1292,17 +1292,18 @@ fn press_without_keyboard(
     }
 }
 
-/// A key finds a control to go to, whatever took the last one away.
+/// A key finds a control to go to, whatever took the last one away. True: the key stops there.
 fn keep_panel_keyboard(
     panel: &slint::Weak<PanelWindow>,
     window: &slint::Window,
     event: &slint::winit_030::winit::event::WindowEvent,
-) {
-    if snipdeck_app::repaint::is_key_press(event)
-        && let Some(panel) = panel.upgrade()
-    {
-        snipdeck_ui::layout::keep_keyboard(window, || panel.invoke_focus_search());
-    }
+) -> bool {
+    panel.upgrade().is_some_and(|panel| {
+        matches!(
+            snipdeck_app::repaint::keep_for_key(window, event, || panel.invoke_focus_search()),
+            slint::winit_030::EventResult::PreventDefault
+        )
+    })
 }
 
 /// Watches what winit tells the Panel window: a resize or a move is reported to the binding
@@ -1325,7 +1326,9 @@ fn watch_window_events(window: &PanelWindow, binding: Binding, armed: Rc<Cell<bo
             // O39: Windows may have dropped or erased the window's pixels (a resize, a show, an
             // area uncovered): the next frame is drawn whole, as for every Snipdeck window.
             snipdeck_app::repaint::follow(&mut repaint, slint_window, event);
-            keep_panel_keyboard(&panel, slint_window, event);
+            if keep_panel_keyboard(&panel, slint_window, event) {
+                return EventResult::PreventDefault;
+            }
             // O52: the theme colour, not white, before a window's first frame.
             if matches!(event, WindowEvent::Resized(_)) {
                 snipdeck_app::native_window::paint_before_first_frame(slint_window);

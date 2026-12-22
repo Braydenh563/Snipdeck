@@ -1690,12 +1690,15 @@ fn watch_place<S, C, K, T>(
                 event,
             );
             // A key finds a control to go to, whatever took the last one away.
-            if crate::repaint::is_key_press(event)
-                && let Some(window) = weak.upgrade()
+            if let Some(window) = weak.upgrade()
+                && matches!(
+                    crate::repaint::keep_for_key(slint_window, event, || {
+                        window.invoke_take_keyboard_back();
+                    }),
+                    EventResult::PreventDefault
+                )
             {
-                snipdeck_ui::layout::keep_keyboard(slint_window, || {
-                    window.invoke_take_keyboard_back();
-                });
+                return EventResult::PreventDefault;
             }
             // The native window exists by its first size; installing again only refreshes it.
             if matches!(event, winit::event::WindowEvent::Resized(_)) {

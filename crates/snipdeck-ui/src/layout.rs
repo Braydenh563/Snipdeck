@@ -18,13 +18,46 @@ pub fn has_keyboard(window: &slint::Window) -> bool {
 /// The safety net (blind test 7): a list or a control that is made anew takes the keyboard with it, and then no key
 /// reaches the window, so its shortcuts are dead until Tab. When nothing on screen has the keyboard, this calls
 /// `give_back`. Call it after the host redraws and before the window takes a key press.
-pub fn keep_keyboard(window: &slint::Window, give_back: impl FnOnce()) {
+///
+/// A control that a scrolled list only has out of view is still where the user is: it is left alone. Returns whether
+/// the keyboard was given back.
+pub fn keep_keyboard(window: &slint::Window, give_back: impl FnOnce()) -> bool {
     let inner = WindowInner::from_pub(window);
     inner.ensure_tree_instantiated();
     let held = inner.focus_item.borrow().upgrade();
-    if !held.is_some_and(|item| item.is_visible()) {
+    let lost = !held.is_some_and(|item| item.is_visible() || scrolled_away(&item));
+    if lost {
         give_back();
     }
+    lost
+}
+
+/// Out of view only because of a scroll: inside a `Flickable`, and not hidden (`visible: false`) or collapsed.
+fn scrolled_away(item: &ItemRc) -> bool {
+    use i_slint_core::{
+        item_tree::ParentItemTraversalMode,
+        items::{Clip, Flickable},
+    };
+    let empty = |i: &ItemRc| {
+        let size = i.geometry().size;
+        size.width <= 0.0 || size.height <= 0.0
+    };
+    if empty(item) {
+        return false;
+    }
+    let mut scrolls = false;
+    let mut cur = item.parent_item(ParentItemTraversalMode::StopAtPopups);
+    while let Some(i) = cur {
+        if let Some(clip) = i.downcast::<Clip>() {
+            let clip = clip.as_pin_ref();
+            if clip.clip() && (clip.is_visibility_clip() || empty(&i)) {
+                return false;
+            }
+        }
+        scrolls |= i.downcast::<Flickable>().is_some();
+        cur = i.parent_item(ParentItemTraversalMode::StopAtPopups);
+    }
+    scrolls
 }
 
 /// [`keep_keyboard`] after the event being handled: what a redraw takes away is gone by then. A hidden window is left

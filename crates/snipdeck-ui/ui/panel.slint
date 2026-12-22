@@ -2306,7 +2306,7 @@ export component PanelWindow inherits Window {
                             variant: root.select-mode ? ButtonVariant.primary : ButtonVariant.secondary;
                             text: @tr("Select");
                             a11y-label: @tr("Select items");
-                            clicked => { root.focus-typing(); root.select-mode-changed(true); }
+                            clicked => { if (self.has-focus) { root.focus-typing(); } root.select-mode-changed(true); }
                         }
                         Button {
                             size: ButtonSize.sm;
@@ -2325,7 +2325,7 @@ export component PanelWindow inherits Window {
                         Button {
                             size: ButtonSize.sm;
                             text: @tr("Done");
-                            clicked => { root.focus-typing(); root.modes-ended(); }
+                            clicked => { if (self.has-focus) { root.focus-typing(); } root.modes-ended(); }
                         }
                     }
                 }
@@ -2355,7 +2355,7 @@ export component PanelWindow inherits Window {
                         Button {
                             size: ButtonSize.sm;
                             text: @tr("Done");
-                            clicked => { root.focus-typing(); root.frame-ended(true); }
+                            clicked => { if (self.has-focus) { root.focus-typing(); } root.frame-ended(true); }
                         }
                     }
                 }
@@ -3308,14 +3308,14 @@ export component PanelWindow inherits Window {
                             tooltip: @tr("Move to Trash");
                             own-tooltip: true;
                             y: (parent.height - self.height) / 2;
-                            clicked => { root.focus-typing(); root.bulk-delete-requested(); }
+                            clicked => { if (self.has-focus) { root.focus-typing(); } root.bulk-delete-requested(); }
                         }
                         IconButton {
                             icon: Icons.x;
                             tooltip: @tr("Clear selection");
                             own-tooltip: true;
                             y: (parent.height - self.height) / 2;
-                            clicked => { root.focus-typing(); root.selection-cleared(); }
+                            clicked => { if (self.has-focus) { root.focus-typing(); } root.selection-cleared(); }
                         }
                     }
                 }

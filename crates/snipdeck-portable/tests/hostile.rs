@@ -671,3 +671,13 @@ fn long_parent_chains_cost_in_proportion() {
         started.elapsed()
     );
 }
+
+/// A colour or icon this version does not know (a newer file) is no reason to refuse a merging import.
+#[test]
+fn an_unknown_board_colour_or_icon_does_not_fail_a_merging_import() {
+    let bytes = edit_json(&valid(), "items.json", |doc| {
+        doc["boards"][0]["accent"] = "a-colour-to-come".into();
+        doc["boards"][0]["icon"] = "an-icon-to-come".into();
+    });
+    decode_archive(Cursor::new(bytes), "x", at(1), &ImportOptions::default()).unwrap();
+}

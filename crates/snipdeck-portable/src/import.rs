@@ -548,12 +548,23 @@ fn build_plan<R: Read + Seek>(
             .accent
             .as_deref()
             .map(|a| parse_key::<ListAccent>(a, "board accent"))
-            .transpose()?;
+            .transpose();
+        // A merge keeps what it knows: a colour or icon from a newer version is left at the default.
+        let accent = if keep_boards {
+            accent?
+        } else {
+            accent.unwrap_or(None)
+        };
         let icon = board
             .icon
             .as_deref()
             .map(|i| parse_key::<ListIcon>(i, "board icon"))
-            .transpose()?;
+            .transpose();
+        let icon = if keep_boards {
+            icon?
+        } else {
+            icon.unwrap_or(None)
+        };
         if keep_boards {
             plan.boards.push(PlanBoard {
                 origin: Some(board_id),

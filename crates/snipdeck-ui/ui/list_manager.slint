@@ -172,7 +172,7 @@ export component ListManager inherits Window {
                 return accept;
             }
             if (event.text == Key.Delete && scope.has-focus && root.cursor < root.lists.length) {
-                root.ask-delete(root.cursor);
+                if (!event.repeat) { root.ask-delete(root.cursor); }
                 return accept;
             }
             return reject;

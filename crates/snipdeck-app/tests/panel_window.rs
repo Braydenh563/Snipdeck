@@ -4128,3 +4128,20 @@ fn the_highlighted_row_is_the_one_delete_takes() {
         assert!(bad.is_empty(), "{bad:#?}");
     });
 }
+
+/// Review of P9b: a click on a strip button while another program has the keyboard takes nothing from it.
+#[test]
+fn focus_walk_the_strip_buttons_clicked_from_another_program_take_no_foreground() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.window()
+            .dispatch_event(slint::platform::WindowEvent::WindowActiveChanged(false));
+        asked(&r);
+        r.host.calls.borrow_mut().clear();
+        for name in ["Select items", "Done"] {
+            click(r.window(), &element(&r.ui, name, AccessibleRole::Button));
+            r.binding.redraw();
+            assert!(!asked(&r).contains(&"activate"), "{name}");
+        }
+    });
+}

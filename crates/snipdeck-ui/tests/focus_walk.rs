@@ -358,3 +358,57 @@ fn a_refused_master_password_puts_the_keyboard_on_the_field_with_the_message() {
         }
     });
 }
+
+// Review of P9b: a control that is only scrolled out of view is not a lost keyboard; the net leaves it.
+#[test]
+fn a_control_scrolled_out_of_view_is_not_a_lost_keyboard() {
+    on_ui_thread(|| {
+        let ui = SettingsPage::new().expect("settings");
+        editor_fixture::settings(&ui);
+        ui.set_master_state(1);
+        let ui = shown(ui, 640.0, 400.0);
+        tab_to(&ui, "Set password…");
+        ui.window()
+            .dispatch_event(slint::platform::WindowEvent::PointerScrolled {
+                position: slint::LogicalPosition::new(320.0, 200.0),
+                delta_x: 0.0,
+                delta_y: 4000.0,
+            });
+        settle();
+        assert!(
+            ElementHandle::find_by_accessible_label(&ui, "Set password…")
+                .next()
+                .is_none(),
+            "control: out of view"
+        );
+        let mut gave = 0;
+        snipdeck_ui::layout::keep_keyboard(ui.window(), || gave += 1);
+        assert_eq!(gave, 0);
+    });
+}
+
+// Review of P9b: an empty list goes without a question, so a held Delete must not take the next one too.
+#[test]
+fn a_held_delete_in_manage_lists_deletes_one_list() {
+    on_ui_thread(|| {
+        let ui = ListManager::new().expect("list manager");
+        editor_fixture::list_manager(&ui);
+        let ui = shown(ui, 560.0, 640.0);
+        let asked = Rc::new(Cell::new(0));
+        let n = Rc::clone(&asked);
+        ui.on_delete_requested(move |_, _| n.set(n.get() + 1));
+        // The second row is an empty list.
+        tap(&ui, Key::DownArrow);
+        let text: slint::SharedString = char::from(Key::Delete).to_string().into();
+        for event in [
+            slint::platform::WindowEvent::KeyPressed { text: text.clone() },
+            slint::platform::WindowEvent::KeyPressRepeated { text: text.clone() },
+            slint::platform::WindowEvent::KeyPressRepeated { text: text.clone() },
+            slint::platform::WindowEvent::KeyReleased { text: text.clone() },
+        ] {
+            ui.window().dispatch_event(event);
+            settle();
+        }
+        assert_eq!(asked.get(), 1);
+    });
+}
