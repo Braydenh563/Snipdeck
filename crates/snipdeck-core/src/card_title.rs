@@ -13,8 +13,26 @@ const GREETINGS: [&str; 8] = [
     "good afternoon",
 ];
 
-/// Whether `line` is only a greeting: "Hi,", "Hello Sam,", "Dear Ms Lee,", "Good morning!".
+/// `line` with each `{placeholder}` of a template as one "x", as the word that will stand there.
+fn without_placeholders(line: &str) -> String {
+    let mut out = String::with_capacity(line.len());
+    let mut rest = line;
+    while let Some((before, after)) = rest.split_once('{') {
+        let Some((_, tail)) = after.split_once('}') else {
+            break;
+        };
+        out.push_str(before);
+        out.push('x');
+        rest = tail;
+    }
+    out.push_str(rest);
+    out
+}
+
+/// Whether `line` is only a greeting: "Hi,", "Hello Sam,", "Dear Ms Lee,", "Good morning!",
+/// "Hi {field:Name},".
 fn is_greeting(line: &str) -> bool {
+    let line = without_placeholders(line);
     let line = line.trim();
     let Some(body) = line.strip_suffix([',', '!', ':', '.']) else {
         return false;
@@ -57,6 +75,21 @@ mod tests {
         assert_eq!(title_line_index("Hi,\n\nThanks for your note."), 2);
         assert_eq!(title_line_index("Hello Sam,\nYour invoice"), 1);
         assert_eq!(title_line_index("Dear Ms Lee,\nRe: lease"), 1);
+    }
+
+    #[test]
+    fn a_greeting_with_a_blank_in_it_is_skipped() {
+        for greeting in [
+            "Hi {field:Name},",
+            "Dear {choice:Title|Ms|Mr} {field:Last name|customer},",
+        ] {
+            assert_eq!(
+                title_line_index(&format!("{greeting}\n\nYour order {{field:Order}}.")),
+                2,
+                "{greeting}"
+            );
+        }
+        assert_eq!(title_line_index("Hi {field:Name, unclosed,\nx"), 0);
     }
 
     #[test]

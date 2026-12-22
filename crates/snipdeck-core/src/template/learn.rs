@@ -588,11 +588,13 @@ fn passage_of<'a>(values: &[&'a str]) -> Option<&'a str> {
         .then_some(passage)
 }
 
-/// The first words of `passage`, the name of its tick box.
+/// The first words of `passage`, the name of its tick box; "…" after them when there are more.
 fn passage_name(passage: &str) -> String {
     let mut name = String::new();
-    for word in passage.split_whitespace().take(4) {
-        if !name.is_empty() && name.chars().count() + word.chars().count() >= MAX_NAME_CHARS {
+    let mut whole = true;
+    for word in passage.split_whitespace() {
+        if !name.is_empty() && name.chars().count() + word.chars().count() + 2 > MAX_NAME_CHARS {
+            whole = false;
             break;
         }
         if !name.is_empty() {
@@ -602,7 +604,11 @@ fn passage_name(passage: &str) -> String {
     }
     let trimmed = name.trim_matches(|c: char| !c.is_alphanumeric());
     let name = if trimmed.is_empty() { &name } else { trimmed };
-    name.chars().take(MAX_NAME_CHARS).collect()
+    let mut short: String = name.chars().take(MAX_NAME_CHARS - 1).collect();
+    if !whole || short.len() < name.len() {
+        short.push('…');
+    }
+    short
 }
 
 /// How to show `values` with an answer that is already asked for, if one gives them.

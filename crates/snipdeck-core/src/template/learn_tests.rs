@@ -70,7 +70,7 @@ fn a_line_only_some_texts_have_is_a_tick_box_beside_a_blank_too() {
     ];
     assert_eq!(
         made(&after),
-        "Hi {field:Name}, order {field:Order} is on its way.\nFollow it: https://example.com/{field:Order}{optional:Please sign at the}\nPlease sign at the door.{/optional}\n\nBest, Sam"
+        "Hi {field:Name}, order {field:Order} is on its way.\nFollow it: https://example.com/{field:Order}{optional:Please sign at the door}\nPlease sign at the door.{/optional}\n\nBest, Sam"
     );
     for (k, text) in after.iter().enumerate() {
         assert_eq!(filled(&after, k), *text);
@@ -114,7 +114,7 @@ fn a_passage_only_some_have_is_a_tick_box() {
             "The room is ready. Parking is free after six. See you soon.",
             "The room is ready. See you soon.",
         ]),
-        "The room is ready.{optional:Parking is free after} Parking is free after six.{/optional} See you soon."
+        "The room is ready.{optional:Parking is free after six} Parking is free after six.{/optional} See you soon."
     );
     // At the very start its space goes with it.
     assert_eq!(
