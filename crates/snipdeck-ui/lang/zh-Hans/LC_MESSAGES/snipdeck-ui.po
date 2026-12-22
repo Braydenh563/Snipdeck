@@ -407,6 +407,9 @@ msgstr "方向键调整面板大小"
 msgid "As soon as it is typed"
 msgstr "输入后立即触发"
 
+msgid "Ask for this each time"
+msgstr "每次都询问"
+
 msgid "Asks for a date, today if left empty"
 msgstr "询问日期，留空则为今天"
 
@@ -482,6 +485,9 @@ msgstr "放在选项前，表示默认选中它。空选项即“无”。"
 
 msgid "Below"
 msgstr "下方"
+
+msgid "Blank"
+msgstr "空白"
 
 msgid "Blue"
 msgstr "蓝色"
@@ -4278,6 +4284,9 @@ msgstr "Snipdeck 每天保存一份资料库副本，保留最新的 {} 份，�
 msgid "Snipdeck waits in the tray so the shortcuts work after you sign in."
 msgstr "Snipdeck 会待在系统托盘中，以便登录后快捷键仍可使用。"
 
+msgid "Snipdeck will ask you for it each time you use this template."
+msgstr "每次使用此模板时，Snipdeck 都会向你询问这项内容。"
+
 msgid "Snipdeck will move your library into a new folder inside your Snipdeck folder and start with an empty one. Nothing is deleted."
 msgstr "Snipdeck 会把你的资料库移到 Snipdeck 文件夹内的一个新文件夹，并以空资料库开始。不会删除任何内容。"
 
@@ -5043,6 +5052,9 @@ msgstr "撤销"
 
 msgid "Undo and Redo reach the last 100 changes since Snipdeck started. They are forgotten when it closes or the library is erased. Text edits of sensitive items cannot be undone, and an item deleted for good is gone for good."
 msgstr "撤销和重做可回溯 Snipdeck 启动以来的最近 100 项更改。关闭应用或清除资料库后历史记录会丢失。无法撤销对敏感片段文本的编辑，永久删除的片段也无法找回。"
+
+msgid "Undo blank"
+msgstr "撤销空白"
 
 msgid "Undo delete of “{}”"
 msgstr "撤销删除“{}”"

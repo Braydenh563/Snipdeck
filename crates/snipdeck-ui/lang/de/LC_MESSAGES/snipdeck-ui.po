@@ -408,6 +408,9 @@ msgstr "Pfeiltasten ändern die Fenstergröße"
 msgid "As soon as it is typed"
 msgstr "Sobald es getippt ist"
 
+msgid "Ask for this each time"
+msgstr "Jedes Mal danach fragen"
+
 msgid "Asks for a date, today if left empty"
 msgstr "Fragt nach einem Datum, heute wenn leer"
 
@@ -484,6 +487,9 @@ msgstr "Vor einer Auswahloption steht es für die Option, mit der es beginnt. Ei
 
 msgid "Below"
 msgstr "Unten"
+
+msgid "Blank"
+msgstr "Lücke"
 
 msgid "Blue"
 msgstr "Blau"
@@ -4307,6 +4313,9 @@ msgstr "Snipdeck speichert einmal täglich eine Kopie deiner Bibliothek und beh�
 msgid "Snipdeck waits in the tray so the shortcuts work after you sign in."
 msgstr "Snipdeck wartet im Infobereich, damit die Tastenkürzel nach der Anmeldung funktionieren."
 
+msgid "Snipdeck will ask you for it each time you use this template."
+msgstr "Snipdeck fragt bei jeder Verwendung dieser Vorlage danach."
+
 msgid "Snipdeck will move your library into a new folder inside your Snipdeck folder and start with an empty one. Nothing is deleted."
 msgstr "Snipdeck verschiebt deine Bibliothek in einen neuen Ordner in deinem Snipdeck-Ordner und startet mit einer leeren. Nichts wird gelöscht."
 
@@ -5082,6 +5091,9 @@ msgstr "Rückgängig"
 
 msgid "Undo and Redo reach the last 100 changes since Snipdeck started. They are forgotten when it closes or the library is erased. Text edits of sensitive items cannot be undone, and an item deleted for good is gone for good."
 msgstr "Rückgängig und Wiederholen reichen bis zu den letzten 100 Änderungen seit dem Start von Snipdeck. Sie werden vergessen, wenn Snipdeck geschlossen oder die Bibliothek gelöscht wird. Textänderungen an vertraulichen Textbausteinen lassen sich nicht rückgängig machen, und endgültig gelöschte Textbausteine sind unwiederbringlich weg."
+
+msgid "Undo blank"
+msgstr "Lücke zurücknehmen"
 
 msgid "Undo delete of “{}”"
 msgstr "Löschen von „{}“ rückgängig machen"

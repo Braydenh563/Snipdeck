@@ -408,6 +408,9 @@ msgstr "Les flèches redimensionnent le panneau"
 msgid "As soon as it is typed"
 msgstr "Dès qu'il est tapé"
 
+msgid "Ask for this each time"
+msgstr "Demander à chaque fois"
+
 msgid "Asks for a date, today if left empty"
 msgstr "Demande une date, aujourd’hui si elle est vide"
 
@@ -484,6 +487,9 @@ msgstr "Devant une option, il marque celle qui est choisie au départ. Une optio
 
 msgid "Below"
 msgstr "En dessous"
+
+msgid "Blank"
+msgstr "Champ"
 
 msgid "Blue"
 msgstr "Bleu"
@@ -4307,6 +4313,9 @@ msgstr "Snipdeck enregistre une copie de votre bibliothèque une fois par jour e
 msgid "Snipdeck waits in the tray so the shortcuts work after you sign in."
 msgstr "Snipdeck reste dans la zone de notification pour que les raccourcis fonctionnent après la connexion."
 
+msgid "Snipdeck will ask you for it each time you use this template."
+msgstr "Snipdeck vous le demandera à chaque utilisation de ce modèle."
+
 msgid "Snipdeck will move your library into a new folder inside your Snipdeck folder and start with an empty one. Nothing is deleted."
 msgstr "Snipdeck va déplacer votre bibliothèque dans un nouveau dossier à l’intérieur de votre dossier Snipdeck et démarrer avec une bibliothèque vide. Rien n’est supprimé."
 
@@ -5082,6 +5091,9 @@ msgstr "Annuler"
 
 msgid "Undo and Redo reach the last 100 changes since Snipdeck started. They are forgotten when it closes or the library is erased. Text edits of sensitive items cannot be undone, and an item deleted for good is gone for good."
 msgstr "Annuler et Rétablir remontent jusqu'aux 100 dernières modifications depuis le démarrage de Snipdeck. Elles sont oubliées à sa fermeture ou à l'effacement de la bibliothèque. Les modifications du texte d'un extrait sensible ne peuvent pas être annulées, et un extrait supprimé définitivement est perdu."
+
+msgid "Undo blank"
+msgstr "Annuler le champ"
 
 msgid "Undo delete of “{}”"
 msgstr "Annuler la suppression de « {} »"

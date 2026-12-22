@@ -75,6 +75,11 @@ that setting). A copy (`Shift+Enter`, or no target window) keeps the formatting 
 A template is an item whose text has placeholders. Snipdeck fills them in when you use the item. In the
 editor, the **Placeholders** list inserts one for you.
 
+You do not need to learn them to make a form: type the message as you would send it, select a word that changes
+(a name, an order number) and press **Ask for this each time**. The word becomes a blank that Snipdeck asks you for
+whenever you use the item, and the item becomes a template. The name is left selected, so typing renames the blank;
+**Undo blank** puts the text back. Braces you had typed stay as they were.
+
 | Placeholder | What you get |
 |---|---|
 | `{date}`, `{time}`, `{datetime}` | Today's date, the time, or both, written the way you choose in Settings > Typing (your computer's regional format until you change it). Add `:FORMAT` for your own, such as `{datetime:%d %B %Y}` |

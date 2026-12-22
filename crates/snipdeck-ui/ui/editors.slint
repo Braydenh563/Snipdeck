@@ -842,6 +842,20 @@ export component ItemEditor inherits Window {
     // A placeholder chip was chosen: the host inserts `token` into `content` at the caret (a UTF-8 byte
     // offset) and calls `place-caret` with the offset after it.
     callback placeholder-chosen(token: string, caret: int);
+    // The selection becomes a fill-in field: the host changes `content`, sets the Template kind, selects the field's
+    // name and keeps the text for Undo. False when the selection cannot be a blank. `fallback` names a blank whose
+    // words cannot.
+    callback blank-requested(anchor: int, caret: int, fallback: string) -> bool;
+    // The kind before the last blank, while its Undo is offered; -1 otherwise.
+    property <int> blank-from: -1;
+    function make-blank() {
+        let from = root.kind-index;
+        if (root.blank-requested(content-field.anchor, content-field.caret, @tr("Blank"))) {
+            root.tool-ran(true);
+            root.blank-from = from;
+            root.content-edited();
+        }
+    }
     // An example's Insert button adds its template at the caret, as a placeholder chip does.
     function help-insert(token: string) {
         root.placeholder-chosen(token, content-field.caret);
@@ -911,6 +925,8 @@ export component ItemEditor inherits Window {
     // After a tool: count the form as edited, unless nothing changed.
     function tool-ran(changed: bool) {
         root.has-backup = changed;
+        // Undo now means this tool, not a blank made before it.
+        root.blank-from = -1;
         if (changed) {
             root.content-changed = true;
             root.touch();
@@ -1453,6 +1469,44 @@ export component ItemEditor inherits Window {
                                 font-size: Type.sm;
                                 wrap: word-wrap;
                                 accessible-role: none;
+                            }
+                            // A selected word can become a blank to fill in, with no placeholder syntax to know.
+                            if root.kind-index != 2 && !root.content-large && content-field.anchor != content-field.caret && !root.find-armed: HorizontalLayout {
+                                alignment: start;
+                                Button {
+                                    text: @tr("Ask for this each time");
+                                    clicked => { root.make-blank(); }
+                                    changed has-focus => {
+                                        if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                                    }
+                                }
+                            }
+                            if root.blank-from >= 0 && root.has-backup: VerticalLayout {
+                                spacing: Space.s1;
+                                Text {
+                                    text: @tr("Snipdeck will ask you for it each time you use this template.");
+                                    color: Theme.text-secondary;
+                                    font-family: Fonts.sans;
+                                    font-size: Type.sm;
+                                    wrap: word-wrap;
+                                }
+                                HorizontalLayout {
+                                    alignment: start;
+                                    Button {
+                                        text: @tr("Undo blank");
+                                        clicked => {
+                                            root.undo-requested();
+                                            root.kind-index = root.blank-from;
+                                            root.blank-from = -1;
+                                            root.has-backup = false;
+                                            root.touch();
+                                            root.content-edited();
+                                        }
+                                        changed has-focus => {
+                                            if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                                        }
+                                    }
+                                }
                             }
                             if root.formatted && (root.content-large ? root.content-changed : root.content != root.saved-content): Notice {
                                 text: @tr("Saving changed text removes the formatting.");

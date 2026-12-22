@@ -774,6 +774,25 @@ fn wire_text_tools(w: &ui::ItemEditor) {
         changed
     });
     let weak = w.as_weak();
+    let kept = Rc::clone(&backup);
+    w.on_blank_requested(move |anchor, caret, fallback| {
+        let Some(w) = weak.upgrade() else {
+            return false;
+        };
+        let template = kind_at(index(w.get_kind_index())) == ItemKind::Template;
+        let content = w.get_content().to_string();
+        let Some((text, name)) =
+            item_editor::make_blank(&content, index(anchor), index(caret), template, &fallback)
+        else {
+            return false;
+        };
+        w.set_kind_index(to_i32(kind_index(ItemKind::Template)));
+        apply_tool(&w, &kept, vec![content], 0, Some(vec![text]));
+        // The name is selected: typing renames the blank.
+        w.invoke_place_selection(to_i32(name.start), to_i32(name.end));
+        true
+    });
+    let weak = w.as_weak();
     w.on_undo_requested(move || {
         if let (Some(w), Some((parts, at))) = (weak.upgrade(), backup.borrow_mut().take()) {
             set_parts(&w, &parts, at);

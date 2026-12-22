@@ -448,6 +448,96 @@ pub fn popup_flips(below: f32, above: f32, height: f32) -> bool {
 /// One indent step of the Code and Template editors.
 const INDENT: &str = "    ";
 
+/// The longest selection that is used as a blank's name.
+const BLANK_NAME_CHARS: usize = 24;
+
+/// Turns the selection from `anchor` to `caret` (byte offsets) into a fill-in field, so that a
+/// template can be made without knowing its syntax. The selected words name the field, so the
+/// form says what went there and selecting the same words again asks only once; a long or odd
+/// selection, or words another kind of prompt already has as its name, gets `fallback` with a
+/// number where needed. With `template` false the text is not a template yet, so its own braces
+/// are escaped. Returns the new text and where the field's name is in it, or `None` for an empty
+/// selection or, in a template, one that touches a placeholder.
+#[must_use]
+pub fn make_blank(
+    content: &str,
+    anchor: usize,
+    caret: usize,
+    template: bool,
+    fallback: &str,
+) -> Option<(String, std::ops::Range<usize>)> {
+    let selected = content.get(anchor.min(caret)..anchor.max(caret))?;
+    let words = selected.trim();
+    if words.is_empty() {
+        return None;
+    }
+    let start = anchor.min(caret) + (selected.len() - selected.trim_start().len());
+    let (before, after) = (&content[..start], &content[start + words.len()..]);
+    if template && (words.contains(['{', '}']) || inside_placeholder(before)) {
+        return None;
+    }
+    let lines = words.contains('\n');
+    let plain = !lines
+        && words.chars().count() <= BLANK_NAME_CHARS
+        && !words.contains(['{', '}', '|', '\\']);
+    let escape = |text: &str| {
+        if template {
+            text.to_owned()
+        } else {
+            text.replace('{', "{{").replace('}', "}}")
+        }
+    };
+    let (before, after) = (escape(before), escape(after));
+    let kind = if lines { "multiline" } else { "field" };
+    let with = |name: &str| {
+        let text = format!("{before}{{{kind}:{name}}}{after}");
+        let at = before.len() + kind.len() + 2;
+        (text, at..at + name.len())
+    };
+    // A template that was already broken stays the user's to mend: it does not stop a blank.
+    let sound = !template || Template::parse(content).is_ok();
+    let fits = |out: &(String, std::ops::Range<usize>)| !sound || Template::parse(&out.0).is_ok();
+    if plain {
+        let out = with(words);
+        if fits(&out) {
+            return Some(out);
+        }
+    }
+    // A name of its own: two long blanks must not share an answer.
+    let lower = content.to_lowercase();
+    (1..100)
+        .map(|n| {
+            if n == 1 {
+                fallback.to_owned()
+            } else {
+                format!("{fallback} {n}")
+            }
+        })
+        .filter(|name| !lower.contains(&format!(":{}}}", name.to_lowercase())))
+        .map(|name| with(&name))
+        .find(fits)
+}
+
+/// Whether a template's text is inside a `{...}` after `before` (`{{` and `}}` are literal).
+fn inside_placeholder(before: &str) -> bool {
+    let mut open = false;
+    let mut chars = before.chars().peekable();
+    while let Some(c) = chars.next() {
+        match c {
+            '\\' if open => {
+                chars.next();
+            }
+            '{' if !open && chars.peek() == Some(&'{') => {
+                chars.next();
+            }
+            '{' => open = true,
+            '}' => open = false,
+            _ => {}
+        }
+    }
+    open
+}
+
 /// Tab (`outdent` false) or Shift+Tab in the editor, over the selection from `anchor` to `caret`
 /// (byte offsets). With a selection across lines, every line it touches is indented or outdented;
 /// otherwise Tab replaces the selection with one step and Shift+Tab outdents the caret's line.
@@ -1002,6 +1092,67 @@ mod tests {
         assert_eq!(caret, 5 + "{field:Name}".len());
         assert_eq!(insert_at_caret("", 0, "{date}"), ("{date}".to_owned(), 6));
         assert_eq!(insert_at_caret("ab", 2, "X"), ("abX".to_owned(), 3));
+    }
+
+    /// The selection is what `sel` marks between `[` and `]`.
+    fn blank(sel: &str, template: bool) -> Option<(String, String)> {
+        let start = sel.find('[').expect("[");
+        let end = sel.find(']').expect("]") - 1;
+        let content = sel.replacen('[', "", 1).replacen(']', "", 1);
+        // Dragged either way.
+        let out = make_blank(&content, end, start, template, "Blank")?;
+        assert_eq!(
+            make_blank(&content, start, end, template, "Blank").as_ref(),
+            Some(&out)
+        );
+        let name = out.0[out.1.clone()].to_owned();
+        Some((out.0, name))
+    }
+
+    #[test]
+    fn a_selected_word_becomes_a_field_named_after_it() {
+        assert_eq!(
+            blank("Hi [Sam ], see you", false),
+            Some(("Hi {field:Sam} , see you".into(), "Sam".into()))
+        );
+        assert_eq!(
+            blank("Zoë owes [é42]!", false).map(|b| b.0),
+            Some("Zoë owes {field:é42}!".into())
+        );
+    }
+
+    #[test]
+    fn braces_that_were_plain_text_stay_plain_text() {
+        let (text, _) = blank("if (x) { log(\"[id]\"); }", false).expect("blank");
+        assert_eq!(text, "if (x) {{ log(\"{field:id}\"); }}");
+        assert!(Template::parse(&text).is_ok());
+    }
+
+    #[test]
+    fn a_long_or_odd_selection_gets_a_name_of_its_own() {
+        let (text, name) = blank("A [one|two] B", false).expect("blank");
+        assert_eq!((text.as_str(), name.as_str()), ("A {field:Blank} B", "Blank"));
+        let (text, _) = blank("{field:Blank} and [first line\nsecond]", true).expect("blank");
+        assert_eq!(text, "{field:Blank} and {multiline:Blank 2}");
+        assert!(Template::parse(&text).is_ok());
+    }
+
+    #[test]
+    fn a_name_another_kind_of_prompt_has_is_not_taken() {
+        let (text, name) = blank("{number:Qty} of [Qty]", true).expect("blank");
+        assert_eq!(name, "Blank", "{text}");
+        assert!(Template::parse(&text).is_ok());
+    }
+
+    #[test]
+    fn nothing_selected_or_a_placeholder_touched_makes_no_blank() {
+        assert_eq!(blank("a[ ]b", false), None);
+        assert_eq!(blank("a[]b", false), None);
+        assert_eq!(blank("{field:[Name]}", true), None);
+        assert_eq!(blank("[{date}]", true), None);
+        assert_eq!(blank("{{not one}} [x]", true).map(|b| b.0), Some("{{not one}} {field:x}".into()));
+        // Inside a character: no panic, nothing made.
+        assert_eq!(make_blank("é", 0, 1, false, "Blank"), None);
     }
 
     #[test]

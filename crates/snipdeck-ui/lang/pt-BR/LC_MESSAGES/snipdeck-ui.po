@@ -408,6 +408,9 @@ msgstr "As setas redimensionam o painel"
 msgid "As soon as it is typed"
 msgstr "Assim que for digitado"
 
+msgid "Ask for this each time"
+msgstr "Perguntar isso a cada vez"
+
 msgid "Asks for a date, today if left empty"
 msgstr "Pede uma data; hoje se ficar vazia"
 
@@ -484,6 +487,9 @@ msgstr "Antes de uma opção, marca a que começa selecionada. Uma opção vazia
 
 msgid "Below"
 msgstr "Abaixo"
+
+msgid "Blank"
+msgstr "Lacuna"
 
 msgid "Blue"
 msgstr "Azul"
@@ -4307,6 +4313,9 @@ msgstr "O Snipdeck salva uma cópia da sua biblioteca uma vez por dia e mantém 
 msgid "Snipdeck waits in the tray so the shortcuts work after you sign in."
 msgstr "O Snipdeck aguarda na bandeja para que os atalhos funcionem após o login."
 
+msgid "Snipdeck will ask you for it each time you use this template."
+msgstr "O Snipdeck vai perguntar isso sempre que você usar este modelo."
+
 msgid "Snipdeck will move your library into a new folder inside your Snipdeck folder and start with an empty one. Nothing is deleted."
 msgstr "O Snipdeck vai mover a sua biblioteca para uma nova pasta dentro da sua pasta do Snipdeck e começar com uma biblioteca vazia. Nada é excluído."
 
@@ -5082,6 +5091,9 @@ msgstr "Desfazer"
 
 msgid "Undo and Redo reach the last 100 changes since Snipdeck started. They are forgotten when it closes or the library is erased. Text edits of sensitive items cannot be undone, and an item deleted for good is gone for good."
 msgstr "Desfazer e Refazer alcançam as últimas 100 alterações desde que o Snipdeck foi iniciado. Elas são esquecidas ao fechá-lo ou ao apagar a biblioteca. As edições do texto de trechos sensíveis não podem ser desfeitas, e um trecho excluído definitivamente não volta."
+
+msgid "Undo blank"
+msgstr "Desfazer lacuna"
 
 msgid "Undo delete of “{}”"
 msgstr "Desfazer a exclusão de “{}”"

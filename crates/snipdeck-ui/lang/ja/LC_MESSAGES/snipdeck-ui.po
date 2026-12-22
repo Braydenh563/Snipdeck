@@ -407,6 +407,9 @@ msgstr "矢印キーでパネルの大きさを変えます"
 msgid "As soon as it is typed"
 msgstr "入力するとすぐ"
 
+msgid "Ask for this each time"
+msgstr "毎回入力する"
+
 msgid "Asks for a date, today if left empty"
 msgstr "日付を尋ねます。空のままなら今日の日付です"
 
@@ -482,6 +485,9 @@ msgstr "選択肢の前に付けると、最初に選ばれる選択肢になり
 
 msgid "Below"
 msgstr "下"
+
+msgid "Blank"
+msgstr "空欄"
 
 msgid "Blue"
 msgstr "青"
@@ -4278,6 +4284,9 @@ msgstr "Snipdeck は 1 日に 1 回ライブラリのコピーを保存し、最
 msgid "Snipdeck waits in the tray so the shortcuts work after you sign in."
 msgstr "Snipdeck はサインイン後にショートカットが使えるよう、通知領域で待機します。"
 
+msgid "Snipdeck will ask you for it each time you use this template."
+msgstr "このテンプレートを使うたびに、Snipdeck がこの内容を尋ねます。"
+
 msgid "Snipdeck will move your library into a new folder inside your Snipdeck folder and start with an empty one. Nothing is deleted."
 msgstr "Snipdeck はライブラリを Snipdeck フォルダー内の新しいフォルダーへ移動し、空のライブラリで開始します。何も削除されません。"
 
@@ -5043,6 +5052,9 @@ msgstr "元に戻す"
 
 msgid "Undo and Redo reach the last 100 changes since Snipdeck started. They are forgotten when it closes or the library is erased. Text edits of sensitive items cannot be undone, and an item deleted for good is gone for good."
 msgstr "「元に戻す」と「やり直す」は、Snipdeck の起動後の直近 100 件の変更まで対応します。アプリを閉じるかライブラリを消去すると履歴は消えます。機密スニペットのテキスト編集は元に戻せず、完全に削除したスニペットは復元できません。"
+
+msgid "Undo blank"
+msgstr "空欄化を元に戻す"
 
 msgid "Undo delete of “{}”"
 msgstr "「{}」の削除を元に戻す"

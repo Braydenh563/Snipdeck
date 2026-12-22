@@ -408,6 +408,9 @@ msgstr "Las flechas cambian el tamaño del panel"
 msgid "As soon as it is typed"
 msgstr "En cuanto se escribe"
 
+msgid "Ask for this each time"
+msgstr "Preguntar esto cada vez"
+
 msgid "Asks for a date, today if left empty"
 msgstr "Pide una fecha; hoy si se deja vacía"
 
@@ -484,6 +487,9 @@ msgstr "Antes de una opción, marca la que aparece seleccionada al empezar. Una 
 
 msgid "Below"
 msgstr "Abajo"
+
+msgid "Blank"
+msgstr "Hueco"
 
 msgid "Blue"
 msgstr "Azul"
@@ -4307,6 +4313,9 @@ msgstr "Snipdeck guarda una copia de tu biblioteca una vez al día y conserva la
 msgid "Snipdeck waits in the tray so the shortcuts work after you sign in."
 msgstr "Snipdeck espera en la bandeja para que los atajos funcionen tras iniciar sesión."
 
+msgid "Snipdeck will ask you for it each time you use this template."
+msgstr "Snipdeck te lo preguntará cada vez que uses esta plantilla."
+
 msgid "Snipdeck will move your library into a new folder inside your Snipdeck folder and start with an empty one. Nothing is deleted."
 msgstr "Snipdeck moverá tu biblioteca a una carpeta nueva dentro de tu carpeta de Snipdeck e iniciará con una vacía. No se borra nada."
 
@@ -5082,6 +5091,9 @@ msgstr "Deshacer"
 
 msgid "Undo and Redo reach the last 100 changes since Snipdeck started. They are forgotten when it closes or the library is erased. Text edits of sensitive items cannot be undone, and an item deleted for good is gone for good."
 msgstr "Deshacer y Rehacer llegan hasta los últimos 100 cambios desde que se inició Snipdeck. Se olvidan al cerrarlo o al borrar la biblioteca. Las ediciones del texto de fragmentos sensibles no se pueden deshacer, y un fragmento eliminado definitivamente no se recupera."
+
+msgid "Undo blank"
+msgstr "Deshacer hueco"
 
 msgid "Undo delete of “{}”"
 msgstr "Deshacer la eliminación de «{}»"

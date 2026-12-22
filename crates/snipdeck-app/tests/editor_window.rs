@@ -1735,3 +1735,48 @@ fn rename_opens_more_options_and_focuses_the_title() {
         );
     });
 }
+
+// ---- Blanks ------------------------------------------------------------------------------------
+
+#[test]
+fn a_selected_word_becomes_a_blank_that_saves_as_a_template_and_can_be_undone() {
+    on_ui_thread(|| {
+        let r = rig();
+        menu(&r, "New item");
+        let ed = r.ed();
+        type_text(ed.window(), "Greeting");
+        click(
+            ed.window(),
+            &find(&ed, "Content", AccessibleRole::TextInput),
+        );
+        type_text(ed.window(), "Hi Sam, {see} you");
+        assert!(
+            missing(&ed, "Ask for this each time", AccessibleRole::Button),
+            "nothing is selected"
+        );
+
+        let press = |label: &str| {
+            find(&ed, label, AccessibleRole::Button).invoke_accessible_default_action();
+            settle();
+        };
+        ed.invoke_place_selection(3, 6);
+        settle();
+        press("Ask for this each time");
+        assert_eq!(ed.get_content(), "Hi {field:Sam}, {{see}} you");
+        assert_eq!(ed.get_kind_index(), 3, "a template");
+
+        press("Undo blank");
+        assert_eq!(ed.get_content(), "Hi Sam, {see} you");
+        assert_eq!(ed.get_kind_index(), 0);
+
+        ed.invoke_place_selection(3, 6);
+        settle();
+        press("Ask for this each time");
+        // The name is selected: typing renames the blank.
+        type_text(ed.window(), "Name");
+        assert_eq!(ed.get_content(), "Hi {field:Name}, {{see}} you");
+        save(&ed);
+        let id = r.id("Greeting");
+        assert_eq!(r.text(id), "Hi {field:Name}, {{see}} you");
+    });
+}
