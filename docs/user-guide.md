@@ -719,6 +719,7 @@ the history on under Windows Settings ▸ System ▸ Clipboard. For what you cop
 | Picker | `Ctrl+E`, `Esc` | Edit, close |
 | Picker | `Ctrl+P` | Pin or unpin the result |
 | Picker | `Ctrl+D` | Duplicate the result |
+| Picker | `Ctrl+Z` | Undo a change made since the Picker opened, such as a delete (search box empty) |
 | Main window | `Alt+Enter` | Paste the selected item as plain text |
 | Main window | `Ctrl+K`, `Ctrl+Shift+P` | Commands |
 | Main window | `Ctrl+/` | Show the keyboard shortcuts |

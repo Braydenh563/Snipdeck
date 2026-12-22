@@ -1243,8 +1243,8 @@ fn record_first<C: ComponentHandle>(ui: &C) {
     );
 }
 
-/// Presses the Picker's default shortcut, Ctrl+Alt+V.
-fn press_picker_chord(window: &slint::Window) {
+/// Presses the default shortcut of "Paste the next", Ctrl+Alt+V.
+fn press_paste_next_chord(window: &slint::Window) {
     use slint::platform::Key;
     support::chord(window, &[Key::Control, Key::Alt], "v");
     slint::platform::update_timers_and_animations();
@@ -1255,7 +1255,10 @@ fn recording_a_shortcut_that_is_in_use_names_its_owner_instead_of_running_it() {
     on_ui_thread(|| {
         let r = rig();
         let chords = r.ctl.borrow().settings().hotkeys.clone();
-        assert_eq!(chords.picker, "Ctrl+Alt+V", "the chord this test presses");
+        assert_eq!(
+            chords.paste_next, "Ctrl+Alt+V",
+            "the chord this test presses"
+        );
         let _ = r.host.apply_hotkeys(&chords);
         let all = r.host.hotkeys.borrow().registered.len();
         assert!(all >= 3);
@@ -1269,7 +1272,7 @@ fn recording_a_shortcut_that_is_in_use_names_its_owner_instead_of_running_it() {
         assert_eq!(r.ctl.borrow_mut().on_hotkey(HotkeyAction::Picker), []);
         assert!(r.ctl.borrow().view().picker.is_none());
 
-        press_picker_chord(r.ui.window());
+        press_paste_next_chord(r.ui.window());
         let row = r.ui.get_hotkeys().row_data(0).unwrap();
         assert!(!row.conflict.is_empty(), "the field says who has it");
         assert_eq!(
@@ -1322,7 +1325,7 @@ fn a_recording_leaves_paused_shortcuts_paused() {
         let _ = r
             .ctl
             .borrow_mut()
-            .on_tray(snipdeck_app::tray::TrayEvent::HotkeysPaused(true));
+            .on_tray(snipdeck_platform::tray::TrayEvent::HotkeysPaused(true));
         record_first(&r.ui);
         support::press(r.ui.window(), &support::key(slint::platform::Key::Escape));
         slint::platform::update_timers_and_animations();

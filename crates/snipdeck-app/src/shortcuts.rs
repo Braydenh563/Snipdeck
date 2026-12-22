@@ -246,6 +246,7 @@ pub const CATALOGUE: [Shortcut; 106] = [
     row(Picker, "Ctrl+E"),
     row(Picker, "Ctrl+P"),
     row(Picker, "Ctrl+D"),
+    row(Picker, "Ctrl+Z"),
     row(Picker, "Ctrl+O"),
     row(Picker, "Esc"),
     // Editors.
