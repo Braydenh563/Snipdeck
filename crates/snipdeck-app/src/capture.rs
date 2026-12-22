@@ -325,8 +325,8 @@ pub fn capture_image<L: Library>(
 }
 
 /// Saves files (name and bytes, already read) as new items at the top of `list`, the first on
-/// top: a PNG file becomes an Image item, anything else a File item named like the file. Saves
-/// nothing and says [`Captured::Empty`] for no files.
+/// top: a PNG file becomes an Image item, anything else a File item named like the file. Returns
+/// the new items, top first; none for no files.
 ///
 /// # Errors
 ///
@@ -336,11 +336,8 @@ pub fn capture_files<L: Library>(
     list: &Destination,
     files: Vec<(String, Vec<u8>)>,
     now: Timestamp,
-) -> snipdeck_store::Result<Captured> {
-    if files.is_empty() {
-        return Ok(Captured::Empty);
-    }
-    let mut top = None;
+) -> snipdeck_store::Result<Vec<ItemId>> {
+    let mut made = Vec::new();
     library.atomically(|batch| {
         // Last first, so the first file ends up on top.
         for (name, bytes) in files.into_iter().rev() {
@@ -354,14 +351,11 @@ pub fn capture_files<L: Library>(
                 Format::Files(vec![FileEntry::new(&name, content)?])
             };
             batch.insert_item(&item, &Formats::new(vec![format])?, Placement::First)?;
-            top = Some(item.id);
+            made.insert(0, item.id);
         }
         Ok(())
     })?;
-    Ok(top.map_or(Captured::Empty, |item| Captured::Saved {
-        item,
-        list: list.name.clone(),
-    }))
+    Ok(made)
 }
 
 /// The kind the quick-add box preselects for `text`: a lone web address is a link, text with a
@@ -606,11 +600,10 @@ mod tests {
             ("data.bin".to_owned(), vec![0, 1, 2]),
             ("Makefile".to_owned(), b"all:".to_vec()),
         ];
-        let Captured::Saved { .. } = capture_files(&mut store, &to, files, now()).expect("saved")
-        else {
-            panic!("nothing saved")
-        };
+        let made = capture_files(&mut store, &to, files, now()).expect("saved");
         let items = store.items(notes).expect("items");
+        let ids: Vec<_> = items.iter().map(|i| i.id).collect();
+        assert_eq!(made, ids, "every new item, top first");
         let kinds: Vec<_> = items.iter().map(|i| (i.title.as_str(), i.kind)).collect();
         assert_eq!(
             kinds,

@@ -18,6 +18,8 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 [Known limits](README.md#known-limits).
 
 ### Fixed
+- **Every way of adding a card is one Undo step.** The quick add box, the capture shortcut, **Save from clipboard**, text dropped on the Panel, a saved colour and **Save to…** in Recent were not in the Undo history, so Ctrl+Z right after an add took back something older, such as the new list with its cards. Now it takes back that one card; Redo brings it back. A Sensitive card, which Redo cannot keep, goes to the Trash instead of being erased. **Save to…** in Recent now offers **Undo** and **Edit**.
+- **Undo of a delete puts the cards back into the paste stack**, where they were. A card already pasted is not pasted again, and none is skipped.
 - **A copied password is sealed however you save it.** **Save from clipboard** in the Main window, text dropped on the Panel and **Save to…** in Recent now treat text that looks like a password or a key as the capture shortcut does: it is saved Sensitive, or not at all when it cannot be encrypted.
 - **Closing one window no longer ends Snipdeck while another is open.** Without a tray icon, or with **Keep running in the tray when the window closes** off, closing the Panel used to quit although the Main window was open. Now only closing the last of the two quits, and never while an item, list or board is open in its editor: the editor comes to the front instead. (Windows: unverified.)
 - **A copy or paste of a locked item is finished by its unlock.** You no longer have to ask for it again after typing the password. A paste goes only to the window it was meant for; if another one is in front by then, Snipdeck says so and pastes nothing. (Windows: unverified.)

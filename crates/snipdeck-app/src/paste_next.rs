@@ -134,6 +134,22 @@ impl PasteQueue {
         self.offered = None;
     }
 
+    /// Whether an item of the run over `source` is offered and its paste has not started.
+    #[must_use]
+    pub fn offers(&self, source: Source) -> bool {
+        self.source == Some(source) && self.offered.is_some()
+    }
+
+    /// [`resume`](Self::resume) for a run whose items changed: an offer to a paste that has not
+    /// started stands while its item is still the next one.
+    pub fn reorder(&mut self, source: Source, order: Vec<ItemId>, next: usize) {
+        let offered = self
+            .offered
+            .filter(|id| self.source == Some(source) && order.get(next) == Some(id));
+        self.resume(source, order, next);
+        self.offered = offered;
+    }
+
     /// Forgets the run; the next press starts again from the first item.
     pub fn reset(&mut self) {
         *self = Self::default();

@@ -73,6 +73,14 @@ pub enum Action {
 }
 
 impl Action {
+    /// Whether a creation of this kind names the items in the lists and boards it makes, so that
+    /// Undo leaves a container with something else in it: an import, and a save that makes the
+    /// list it saves to.
+    #[must_use]
+    pub fn names_contents(self) -> bool {
+        matches!(self, Self::Restore | Self::Add)
+    }
+
     /// The number `ToastTexts.action-word` takes.
     #[must_use]
     pub const fn code(self) -> i32 {
@@ -1341,15 +1349,15 @@ impl History {
     pub fn redone(&mut self) {
         if let Some(mut step) = self.redo.pop() {
             // A creation is a creation again, so a second Undo is as careful as the first with
-            // what is in the Trash by then. An import names its items too, so it still leaves
-            // what the person added to its lists afterwards (audit 4 M4).
+            // what is in the Trash by then. An import or a save names its items too, so it
+            // still leaves what the person added to its lists afterwards (audit 4 M4).
             if !step.changes.is_empty()
                 && step
                     .changes
                     .iter()
                     .all(|c| matches!(c, Change::Recreate(_)))
             {
-                step.changes = created_again(&step.changes, step.action == Action::Restore);
+                step.changes = created_again(&step.changes, step.action.names_contents());
             }
             let id = step.id;
             self.undo.push_back(step);

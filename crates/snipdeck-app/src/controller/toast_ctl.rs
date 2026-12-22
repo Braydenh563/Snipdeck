@@ -257,32 +257,24 @@ where
         self.show_toast_now(toast);
         self.undo = step.map(|step| Undo {
             seq: self.toast_seq,
-            step: Some(step),
+            step,
             adds: None,
-            list: None,
         });
     }
 
-    /// Shows `toast` ("Saved to …") for the new item `id`, with an Undo button that moves it to
-    /// the Trash and an Edit button that opens it in the editor.
-    pub fn show_saved_toast(&mut self, toast: Toast, id: snipdeck_core::ItemId) {
-        self.show_saved_toast_made(toast, id, None);
-    }
-
-    /// [`show_saved_toast`](Self::show_saved_toast) for a save that also made `list`: Undo
-    /// trashes the list with the item.
-    pub fn show_saved_toast_made(
+    /// Shows `toast` ("Saved to …") for the new item `id`, with an Undo button that takes back
+    /// `step` (see `record_add`) and an Edit button that opens the item in the editor.
+    pub(super) fn show_saved_toast(
         &mut self,
         toast: Toast,
         id: snipdeck_core::ItemId,
-        list: Option<snipdeck_core::ListId>,
+        step: Option<u64>,
     ) {
         self.show_toast_now(toast);
-        self.undo = Some(Undo {
+        self.undo = step.map(|step| Undo {
             seq: self.toast_seq,
-            step: None,
+            step,
             adds: Some(id),
-            list,
         });
     }
 

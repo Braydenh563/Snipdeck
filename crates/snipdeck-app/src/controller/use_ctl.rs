@@ -33,6 +33,24 @@ use crate::{
     usecase::{self, Retype, UseError, UseRequest},
 };
 
+/// A marked item that left the paste stack because it was deleted.
+#[derive(Debug, Clone)]
+pub(super) struct LostMark {
+    item: ItemId,
+    /// The marks that stood before it, first to last.
+    before: Vec<ItemId>,
+    /// The run had pasted it.
+    pasted: bool,
+}
+
+/// A stack the person cleared, for the toast's Undo.
+pub(super) struct ClearedStack {
+    items: Vec<ItemId>,
+    lost: Vec<LostMark>,
+    /// How many of the items had been pasted.
+    next: usize,
+}
+
 /// A typed trigger to erase with a paste.
 pub(super) struct Erasing<'a> {
     /// Backspaces to send.
@@ -696,22 +714,36 @@ where
         );
         match saved {
             Ok(Captured::Saved { item, list }) => {
+                let step = self.record_add(&[item], made.then_some(destination.id));
                 if !self.library_changed() {
                     return;
                 }
                 self.main_reveal_item(item);
-                self.show_saved_toast_made(
+                self.show_saved_toast(
                     Toast {
                         kind: ToastKind::Success,
                         message: ToastMessage::SavedFromClipboard { list },
                     },
                     item,
-                    made.then_some(destination.id),
+                    step,
                 );
             }
-            Ok(Captured::Empty) => self.show_toast(neutral(ToastMessage::NothingToSave)),
-            Ok(Captured::TooLarge) => self.show_toast(neutral(ToastMessage::TooLargeToSave)),
-            Err(_) => self.show_toast(failed()),
+            not_saved => {
+                if made {
+                    // The list made for this save would stay empty with no step to undo it.
+                    let now = self.clock.now();
+                    let list = snipdeck_store::Trashable::List(destination.id);
+                    let _ = self
+                        .store
+                        .atomically(|b| super::history_ctl::erase(b, list, now));
+                    self.refresh_logged("a list made for a save that failed");
+                }
+                self.show_toast(match not_saved {
+                    Ok(Captured::TooLarge) => neutral(ToastMessage::TooLargeToSave),
+                    Ok(_) => neutral(ToastMessage::NothingToSave),
+                    Err(_) => failed(),
+                });
+            }
         }
     }
 
@@ -742,7 +774,7 @@ where
     /// of the Main window's open list when `main`), named `title` (empty: from its first line), as
     /// `kind` (`None` picks it from the text), and turns Sensitive on when asked. A title the
     /// editor would refuse opens the editor on the draft, with the reason. The new item is selected and a toast says where it went, with
-    /// Undo (to the Trash) and Edit. Blank text does nothing. Returns whether an item was added.
+    /// Undo and Edit. Blank text does nothing. Returns whether an item was added.
     pub fn quick_add(
         &mut self,
         text: &str,
@@ -802,6 +834,7 @@ where
         );
         match saved {
             Ok(Captured::Saved { item, list }) => {
+                let step = self.record_add(&[item], None);
                 if !self.library_changed() {
                     return true;
                 }
@@ -825,6 +858,7 @@ where
                         message: ToastMessage::Saved { list },
                     },
                     item,
+                    step,
                 );
                 true
             }
@@ -881,6 +915,7 @@ where
                 );
                 match saved {
                     Ok(Captured::Saved { item, list }) => {
+                        let step = self.record_add(&[item], None);
                         // Saved is saved: a refresh that fails is only logged.
                         self.refresh_logged("a quick save");
                         let toast = Toast {
@@ -893,7 +928,7 @@ where
                                 None => ToastMessage::Saved { list },
                             },
                         };
-                        self.show_saved_toast(toast, item);
+                        self.show_saved_toast(toast, item, step);
                         return;
                     }
                     Ok(Captured::Empty) => neutral(ToastMessage::NothingToSave),
@@ -961,6 +996,7 @@ where
         if let Some(at) = self.stack.iter().position(|id| *id == item) {
             self.stack.remove(at);
         } else {
+            self.begin_stack();
             self.stack.push(item);
             if !std::mem::replace(&mut self.session.stack_hint_shown, true) {
                 self.show_stack_marked();
@@ -968,6 +1004,13 @@ where
         }
         // The walk is rebuilt from the marks the next press finds.
         self.queue.reset();
+    }
+
+    /// Before a mark: the first one starts a new stack, which takes nothing back from the last.
+    fn begin_stack(&mut self) {
+        if self.stack.is_empty() {
+            self.stack_lost.clear();
+        }
     }
 
     /// Whether items are marked for the paste stack (the palette offers its commands then).
@@ -991,6 +1034,7 @@ where
             self.show_toast(neutral(ToastMessage::StackRunning));
             return;
         }
+        self.begin_stack();
         for item in items {
             if !self.stack.contains(item) {
                 self.stack.push(*item);
@@ -1001,10 +1045,11 @@ where
         self.show_stack_marked();
     }
 
-    /// Drops the marks and ends the stack, saying nothing (the last paste, a new library, a stack
-    /// whose items are all gone). A person's Clear is [`clear_stack`](Self::clear_stack).
+    /// Drops the marks and ends the stack, saying nothing (the last paste, a new library). An Undo
+    /// of an earlier delete then puts nothing back into it. A person's Clear is [`clear_stack`](Self::clear_stack).
     pub fn end_stack(&mut self) {
         self.stack.clear();
+        self.stack_lost.clear();
         self.queue.reset();
     }
 
@@ -1015,10 +1060,11 @@ where
         if self.stack.is_empty() {
             return;
         }
-        let kept = (
-            self.stack.clone(),
-            self.queue.position_in(paste_next::Source::Stack),
-        );
+        let kept = ClearedStack {
+            items: self.stack.clone(),
+            lost: self.stack_lost.clone(),
+            next: self.queue.position_in(paste_next::Source::Stack),
+        };
         self.end_stack();
         // At once, not behind an error's guard: a parked toast would drop the Undo it offers.
         self.show_toast_now(neutral(ToastMessage::StackCleared));
@@ -1032,12 +1078,14 @@ where
             .toast
             .as_ref()
             .is_some_and(|t| t.toast.message == ToastMessage::StackCleared);
-        let Some((items, at)) = self.stack_undo.take().filter(|_| on_screen) else {
+        let Some(ClearedStack { items, lost, next }) = self.stack_undo.take().filter(|_| on_screen)
+        else {
             return;
         };
         // Whatever was marked in the meantime is replaced: the Undo restores one stack.
         self.stack.clone_from(&items);
-        self.queue.resume(paste_next::Source::Stack, items, at);
+        self.stack_lost = lost;
+        self.queue.resume(paste_next::Source::Stack, items, next);
         // An item trashed since drops out, and the place moves with it.
         self.prune_stack();
         self.clear_toast();
@@ -1054,8 +1102,14 @@ where
 
     /// Drops the marked items that were deleted, trashed or erased from the stack (and from the
     /// run that walks it), so a gone item cannot be offered again and again. The run keeps its
-    /// place; a stack with nothing left ends.
+    /// place; a stack with nothing left ends. What was dropped is remembered for the Undo of the
+    /// delete ([`restore_marks`](Self::restore_marks)) until it is back in the library.
     pub(super) fn prune_stack(&mut self) {
+        if !self.stack_lost.is_empty() {
+            let mut lost = std::mem::take(&mut self.stack_lost);
+            lost.retain(|mark| self.item_is_gone(mark.item));
+            self.stack_lost = lost;
+        }
         if self.stack.is_empty() {
             return;
         }
@@ -1068,10 +1122,67 @@ where
         if gone.is_empty() {
             return;
         }
+        let next = self.queue.position_in(paste_next::Source::Stack);
+        for (at, item) in self.stack.iter().enumerate() {
+            if gone.contains(item) {
+                self.stack_lost.push(LostMark {
+                    item: *item,
+                    before: self.stack[..at].to_vec(),
+                    pasted: at < next,
+                });
+            }
+        }
         self.stack.retain(|id| !gone.contains(id));
         self.queue.forget(&gone);
         if self.stack.is_empty() {
-            self.end_stack();
+            self.queue.reset();
+        }
+    }
+
+    /// The items that left the stack when they were deleted and are still gone: what an Undo or
+    /// Redo about to run may bring back.
+    pub(super) fn lost_marks(&self) -> Vec<ItemId> {
+        self.stack_lost
+            .iter()
+            .map(|mark| mark.item)
+            .filter(|item| self.item_is_gone(*item))
+            .collect()
+    }
+
+    /// Puts those of `lost` ([`lost_marks`](Self::lost_marks), read before the step ran) that are
+    /// in the library again back into the stack, each after the mark it stood after. An item the
+    /// run had pasted is not pasted again, and one it had not comes next when the run has passed
+    /// its place since: no item is skipped. An item already offered to a paste that is still to
+    /// start (a fill form is open) stays the next one.
+    pub(super) fn restore_marks(&mut self, lost: &[ItemId]) {
+        let (back, still): (Vec<_>, Vec<_>) = std::mem::take(&mut self.stack_lost)
+            .into_iter()
+            .partition(|mark| lost.contains(&mark.item) && !self.item_is_gone(mark.item));
+        self.stack_lost = still;
+        let source = paste_next::Source::Stack;
+        let mut next = self.queue.position_in(source);
+        let offered = usize::from(self.queue.offers(source));
+        let mut changed = false;
+        for mark in back {
+            if self.stack.contains(&mark.item) {
+                continue;
+            }
+            let after = mark
+                .before
+                .iter()
+                .rev()
+                .find_map(|id| self.stack.iter().position(|marked| marked == id));
+            let mut at = after.map_or(0, |at| at + 1);
+            if !mark.pasted {
+                at = at.max(next + offered);
+            } else if at <= next {
+                next += 1;
+            }
+            self.stack.insert(at, mark.item);
+            changed = true;
+        }
+        if changed {
+            self.queue.reorder(source, self.stack.clone(), next);
         }
     }
 
@@ -1110,6 +1221,10 @@ where
             self.show_toast(neutral(ToastMessage::PasteNextAtStart));
         } else {
             self.queue.reset();
+            // An item that an Undo brings back into the new run is pasted in it like the others.
+            for mark in &mut self.stack_lost {
+                mark.pasted = false;
+            }
         }
     }
 

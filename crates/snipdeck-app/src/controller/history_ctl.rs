@@ -628,12 +628,25 @@ where
         let id = self.history.record(action, changes);
         // A toast's Undo for an older step goes once this one touches the same things: taking
         // the older step back alone would take part of this one back with it.
-        if let Some(step) = self.undo.as_ref().and_then(|u| u.step)
-            && !self.history.can_undo(step)
+        if self
+            .undo
+            .as_ref()
+            .is_some_and(|undo| !self.history.can_undo(undo.step))
         {
             self.undo = None;
         }
         id
+    }
+
+    /// Records the new `items` of one save as one step, with `list` when the save made that too (the first
+    /// colour saved makes "Saved colours"): Undo takes all of it. Returns the step's id.
+    pub(super) fn record_add(&mut self, items: &[ItemId], list: Option<ListId>) -> Option<u64> {
+        let made = list.map(|list| Change::Create(vec![Trashable::List(list)]));
+        let changes = made
+            .into_iter()
+            .chain([Change::Create(item_targets(items))])
+            .collect();
+        self.record_step(Action::Add, changes)
     }
 
     /// Makes `moves` in one transaction (all of them or none). Returns the changes to record.
@@ -716,12 +729,16 @@ where
             return;
         };
         let now = self.clock.now();
+        let marks = self.lost_marks();
         let done = self.store.atomically(|b| {
             for change in &step.changes {
                 apply(b, change, now, &mut false)?;
             }
             Ok(())
         });
+        if done.is_ok() {
+            self.restore_marks(&marks);
+        }
         self.library_changed();
         let action = step.action;
         match done {
@@ -835,6 +852,7 @@ where
             0
         };
         let mut plain = false;
+        let marks = self.lost_marks();
         let done = self.store.atomically(|b| {
             for change in &changes {
                 apply(b, change, now, &mut plain)?;
@@ -856,6 +874,8 @@ where
                     self.undone_delete_message(&step)
                 };
                 self.history.undone(step.id, made);
+                self.restore_marks(&marks);
+                self.forget_colour_home(&targets);
                 self.show_toast(Toast {
                     kind: ToastKind::Success,
                     message,
@@ -878,6 +898,19 @@ where
                 }
                 self.refresh_logged("a failed undo");
             }
+        }
+    }
+
+    /// The home list of the colours went with the undone save that made it: the next save makes
+    /// it again.
+    fn forget_colour_home(&mut self, gone: &[Trashable]) {
+        let home = self.settings.colour_save_list.as_deref();
+        let went = gone.iter().any(|t| match t {
+            Trashable::List(id) => home == Some(id.to_string().as_str()),
+            _ => false,
+        });
+        if went {
+            self.update_settings(|s| s.colour_save_list = None);
         }
     }
 
@@ -904,13 +937,13 @@ fn creation_targets(step: &Step) -> Vec<Trashable> {
         .collect()
 }
 
-/// What undoing creation step `step` removes. An import (audit 4 M4) names the items it added: a
-/// board or list it made goes only when everything left in it is one of those, so what was put
-/// there afterwards is not erased for good; the imported items of a container that stays are
-/// removed one by one. Any other creation removes exactly what it made.
+/// What undoing creation step `step` removes. An import (audit 4 M4), or a save that made its
+/// list, names the items it added: a board or list it made goes only when everything left in it
+/// is one of those, so what was put there afterwards is not erased for good; the items of a
+/// container that stays are removed one by one. Any other creation removes exactly what it made.
 fn undo_targets<S: Library>(store: &S, step: &Step) -> Vec<Trashable> {
     let all = creation_targets(step);
-    if step.action != Action::Restore || !step.is_creation() {
+    if !step.action.names_contents() || !step.is_creation() {
         return all;
     }
     let imported: std::collections::HashSet<ItemId> = all
