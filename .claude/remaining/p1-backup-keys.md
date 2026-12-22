@@ -1,17 +1,14 @@
 # p1-backup-keys (package 1: Backups, keys and unlock)
 
-Branch `claude/p1-backup-keys`, PR base `claude/compassionate-pascal-pod8ux`.
+Branch `claude/p1-backup-keys`, PR base `claude/compassionate-pascal-pod8ux`. Package 1 is merged (#262).
 
-## Done
-- Store: a key carries a mark of the record it was opened from; the store takes only a key of its own record
-  (audits-a2-6). `adopt_key_ring` takes a foreign ring over whole or not at all.
-- Portable: what a source opened and what it left out.
-- App: `lock_ctl/backup_key.rs`, the one key path of Restore, Rebuild and the restore preview; the count and reason in the
-  preview, the restore toast and the rebuild notice; a2-4, a2-5, the rebuild refusal.
-- UI, six locales, docs/crypto.md, SPEC 5.7, CHANGELOG, plan ticks.
+## Done (follow-up)
+- A refused password change names every item that cannot be opened (store `Error::Unreadable`, app
+  `MasterProblem::Unreadable`); the rollback is kept, nothing is skipped or deleted.
+- No space after "。" where sentences are joined (`SentenceTexts.join`); the Portuguese gender.
 
 ## Next
-- Full gate, 1.100 check, goldens, ux-auditor; PR; CI green; report to the hub.
+- Targeted tests, one independent review, PR, report to the hub (no full gate: the combined branch gets it).
 
 ## Blocked
 - nothing

@@ -2891,6 +2891,11 @@ msgstr "Noch nichts verwendet"
 msgid "Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped."
 msgstr "Nichts wurde hinzugefügt. Ordner sowie leere, zu große oder nicht lesbare Dateien und Bilder werden übersprungen."
 
+msgid "Nothing was changed: {} sensitive item is damaged and can’t be opened. Delete it, then delete it for good in the Trash, and try again. A backup may still have a good copy."
+msgid_plural "Nothing was changed: {} sensitive items are damaged and can’t be opened. Delete them, then delete them for good in the Trash, and try again. A backup may still have good copies."
+msgstr[0] "Nichts wurde geändert: {} vertraulicher Textbaustein ist beschädigt und lässt sich nicht öffnen. Lösche ihn, lösche ihn dann im Papierkorb endgültig und versuche es erneut. Eine Sicherung enthält vielleicht noch eine intakte Kopie."
+msgstr[1] "Nichts wurde geändert: {} vertrauliche Textbausteine sind beschädigt und lassen sich nicht öffnen. Lösche sie, lösche sie dann im Papierkorb endgültig und versuche es erneut. Eine Sicherung enthält vielleicht noch intakte Kopien."
+
 msgid "Nothing was pasted: another window came to the front. Go back to the first one and try again."
 msgstr "Nichts wurde eingefügt: Ein anderes Fenster kam in den Vordergrund. Geh zum ersten zurück und versuch es noch einmal."
 
@@ -6370,6 +6375,9 @@ msgid_plural "{} triggers will be restored: {}"
 msgstr[0] "{} Kürzel wird wiederhergestellt: {}"
 msgstr[1] "{} Kürzel werden wiederhergestellt: {}"
 
+msgid "{} {}"
+msgstr "{} {}"
+
 msgid "{} · {}"
 msgstr "{} · {}"
 
@@ -6498,6 +6506,15 @@ msgstr "“w” für Wochen"
 
 msgid "“y” for years"
 msgstr "“y” für Jahre"
+
+msgid "“{}”"
+msgstr "„{}“"
+
+msgid "“{}”, in the Trash"
+msgstr "„{}“, im Papierkorb"
+
+msgid "“{}”, inside “{}” in the Trash"
+msgstr "„{}“, in „{}“ im Papierkorb"
 
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}, kein exakter Farbname. Nichts kopiert. Klicke auf die Zeile „Name“, um zu {} zu wechseln."

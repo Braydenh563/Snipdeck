@@ -138,6 +138,11 @@ pub enum Error {
     /// Encrypting or decrypting, or the key ring, failed (wrong password, damaged data).
     #[error(transparent)]
     Crypto(#[from] crate::crypto::CryptoError),
+    /// A new key could not be put in place because these encrypted items cannot be opened with
+    /// the current one (a damaged payload, a lost attachment file). Nothing was changed: they
+    /// are all of them, so that a person can decide about each and try again.
+    #[error("{} encrypted item(s) cannot be opened, so the key was not changed", .0.len())]
+    Unreadable(Vec<UnreadableItem>),
     /// The content of a sensitive item is encrypted, or must be, and the key ring is locked:
     /// unlock it with [`Store::unlock_key_ring`](crate::Store::unlock_key_ring) first.
     #[error("the encryption key is locked; unlock it to read or change sensitive items")]
@@ -148,6 +153,28 @@ pub enum Error {
     /// The file system reported an error.
     #[error("file system error: {0}")]
     Io(#[from] std::io::Error),
+}
+
+/// An encrypted item that cannot be opened ([`Error::Unreadable`]).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UnreadableItem {
+    /// The item.
+    pub id: snipdeck_core::ItemId,
+    /// Its title, possibly empty.
+    pub title: String,
+    /// Where a person finds it.
+    pub place: UnreadablePlace,
+}
+
+/// Where an [`UnreadableItem`] is.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum UnreadablePlace {
+    /// In a list of the library.
+    Library,
+    /// In the Trash, with an entry of its own.
+    Trash,
+    /// Inside a trashed list or board: the Trash shows that one, by this name.
+    TrashedWith(String),
 }
 
 /// What a failed read or write comes down to, when the system says so: the cases a person can
@@ -199,6 +226,22 @@ impl Trouble {
 }
 
 impl Error {
+    /// Whether this error, met while opening one encrypted item, is about that item's stored data
+    /// (it fails the same way every time), not about the database, the disk or another program.
+    pub(crate) fn is_damaged_item(&self) -> bool {
+        use crate::crypto::CryptoError;
+        match self {
+            Self::Crypto(CryptoError::AuthenticationFailed | CryptoError::NotEncrypted)
+            | Self::BlobCorrupt { .. }
+            | Self::NotFound { .. }
+            | Self::Corrupt(_)
+            | Self::Core(_) => true,
+            // A value of the wrong type in a row; a failure of SQLite itself has a code.
+            Self::Sqlite(e) => e.sqlite_error_code().is_none(),
+            _ => false,
+        }
+    }
+
     /// What this error comes down to for the person: a full disk, a file in use, or nothing
     /// more specific.
     #[must_use]

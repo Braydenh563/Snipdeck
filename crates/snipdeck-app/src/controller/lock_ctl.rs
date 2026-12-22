@@ -18,6 +18,7 @@ use std::{sync::Arc, time::Duration};
 use crate::master_job::Opened;
 use snipdeck_core::Timestamp;
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
+use snipdeck_store::UnreadableItem;
 use snipdeck_store::crypto::{
     CryptoError, DataKey, KdfParams, KeyProvider, KeyProviderError, KeyRecord, KeyRing,
 };
@@ -50,7 +51,7 @@ pub enum MasterState {
 }
 
 /// Why a master password action did not happen. The window words each one.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MasterProblem {
     /// The current (or unlock) password was left empty.
     CurrentEmpty,
@@ -79,6 +80,17 @@ pub enum MasterProblem {
     Failed,
     /// Sealing the library again under the new key failed. Nothing changed.
     ReSealFailed,
+    /// These sensitive items cannot be opened, so they cannot be sealed under the new key. Nothing
+    /// changed; what happens to them is the user's decision.
+    Unreadable(Vec<UnreadableItem>),
+}
+
+/// Why the store did not put a new key in place.
+fn problem_of_rotation(error: snipdeck_store::Error) -> MasterProblem {
+    match error {
+        snipdeck_store::Error::Unreadable(items) => MasterProblem::Unreadable(items),
+        _ => MasterProblem::ReSealFailed,
+    }
 }
 
 impl From<NewProblem> for MasterProblem {
@@ -368,6 +380,14 @@ where
         });
     }
 
+    /// The same for items that cannot be opened: the toast names them.
+    pub fn report_master_unreadable(&mut self, items: Vec<UnreadableItem>) {
+        self.show_toast(Toast {
+            kind: ToastKind::Danger,
+            message: ToastMessage::MasterItemsUnreadable { items },
+        });
+    }
+
     /// The same for a re-seal under the new key that failed: the toast says what to try.
     pub fn report_master_not_resealed(&mut self) {
         self.show_toast(Toast {
@@ -571,7 +591,7 @@ where
                 // key record that opened without a password is gone with the old key.
                 self.store
                     .rotate_key_ring(rotation)
-                    .map_err(|_| MasterProblem::ReSealFailed)?;
+                    .map_err(problem_of_rotation)?;
                 self.lock.set = true;
                 self.sync_recent_gate();
                 self.lock.prompt = Prompt::Closed;
@@ -584,7 +604,7 @@ where
             (MasterOp::Change, Opened::Rotated(rotation)) => {
                 self.store
                     .rotate_key_ring(rotation)
-                    .map_err(|_| MasterProblem::ReSealFailed)?;
+                    .map_err(problem_of_rotation)?;
                 // The key changed, so a Hello copy no longer fits: the password just proved
                 // counts as a fresh unlock, and the host seals a new copy (one prompt).
                 self.lock.prompt = Prompt::Closed;
@@ -599,7 +619,7 @@ where
             (MasterOp::Remove, Opened::Rotated(rotation)) => {
                 self.store
                     .rotate_key_ring(rotation)
-                    .map_err(|_| MasterProblem::ReSealFailed)?;
+                    .map_err(problem_of_rotation)?;
                 // The record is OS-only from here, so there is no password to ask for.
                 self.lock.set = false;
                 self.sync_recent_gate();

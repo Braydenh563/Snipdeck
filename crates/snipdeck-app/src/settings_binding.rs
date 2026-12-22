@@ -928,6 +928,9 @@ fn trigger_line(codes: &[String], total: usize) -> String {
 /// How many warnings the preview lists; the rest are counted.
 const WARNINGS_SHOWN: usize = 6;
 
+/// Unreadable items the master password form names; more are counted.
+const MASTER_UNREADABLE_SHOWN: usize = 5;
+
 impl ImportLines {
     fn of(pending: Option<&PendingImport>) -> Self {
         let Some(pending) = pending else {
@@ -2200,7 +2203,7 @@ where
             }
             Ok(None) => window.invoke_close_master(),
             Err(problem) => {
-                window.set_master_problem(crate::unlock_binding::slint_problem(problem));
+                window.set_master_problem(crate::unlock_binding::slint_problem(&problem));
             }
         }
     }
@@ -2235,6 +2238,9 @@ where
                 Err(MasterProblem::ReSealFailed) => {
                     self.act(Controller::report_master_not_resealed);
                 }
+                Err(MasterProblem::Unreadable(items)) => {
+                    self.act(|ctl| ctl.report_master_unreadable(items));
+                }
                 Err(_) => self.act(Controller::report_master_not_changed),
             }
             return;
@@ -2244,7 +2250,12 @@ where
         match result {
             Ok(()) => window.invoke_close_master(),
             Err(problem) => {
-                window.set_master_problem(crate::unlock_binding::slint_problem(problem));
+                if let MasterProblem::Unreadable(items) = &problem {
+                    window.set_master_unreadable(
+                        wording::unreadable_items(&window, items, MASTER_UNREADABLE_SHOWN).into(),
+                    );
+                }
+                window.set_master_problem(crate::unlock_binding::slint_problem(&problem));
             }
         }
     }

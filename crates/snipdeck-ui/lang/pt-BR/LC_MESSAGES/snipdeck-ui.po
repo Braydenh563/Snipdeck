@@ -2891,6 +2891,11 @@ msgstr "Nada usado ainda"
 msgid "Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped."
 msgstr "Nada foi adicionado. Pastas e arquivos ou imagens vazios, grandes demais ou ilegíveis são ignorados."
 
+msgid "Nothing was changed: {} sensitive item is damaged and can’t be opened. Delete it, then delete it for good in the Trash, and try again. A backup may still have a good copy."
+msgid_plural "Nothing was changed: {} sensitive items are damaged and can’t be opened. Delete them, then delete them for good in the Trash, and try again. A backup may still have good copies."
+msgstr[0] "Nada foi alterado: {} trecho sensível está danificado e não pode ser aberto. Exclua-o, depois exclua-o definitivamente na lixeira e tente de novo. Um backup talvez ainda tenha uma cópia intacta."
+msgstr[1] "Nada foi alterado: {} trechos sensíveis estão danificados e não podem ser abertos. Exclua-os, depois exclua-os definitivamente na lixeira e tente de novo. Um backup talvez ainda tenha cópias intactas."
+
 msgid "Nothing was pasted: another window came to the front. Go back to the first one and try again."
 msgstr "Nada foi colado: outra janela veio para a frente. Volte para a primeira e tente de novo."
 
@@ -5527,7 +5532,7 @@ msgid "Your library was saved by a newer version of Snipdeck, and this version c
 msgstr "Sua biblioteca foi salva por uma versão mais nova do Snipdeck, e esta versão não consegue lê-la. Nada foi alterado. Instale o Snipdeck mais recente e inicie-o de novo."
 
 msgid "Your old library is kept in the folder {}."
-msgstr "Seu biblioteca antigo foi mantido na pasta {}."
+msgstr "Sua biblioteca antiga foi mantida na pasta {}."
 
 msgid "Your organisation’s policy keeps Snipdeck from starting with Windows"
 msgstr "A política da sua organização impede o Snipdeck de iniciar com o Windows"
@@ -6370,6 +6375,9 @@ msgid_plural "{} triggers will be restored: {}"
 msgstr[0] "{} gatilho será restaurado: {}"
 msgstr[1] "{} gatilhos serão restaurados: {}"
 
+msgid "{} {}"
+msgstr "{} {}"
+
 msgid "{} · {}"
 msgstr "{} · {}"
 
@@ -6498,6 +6506,15 @@ msgstr "“w” para semanas"
 
 msgid "“y” for years"
 msgstr "“y” para anos"
+
+msgid "“{}”"
+msgstr "“{}”"
+
+msgid "“{}”, in the Trash"
+msgstr "“{}”, na lixeira"
+
+msgid "“{}”, inside “{}” in the Trash"
+msgstr "“{}”, dentro de “{}” na lixeira"
 
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}, não é um nome de cor exato. Nada foi copiado. Clique na linha Nome para mudar para {}."

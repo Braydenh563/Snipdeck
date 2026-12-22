@@ -1,0 +1,6 @@
+// Two sentences, one after the other: with a space, except in the languages that put none after "。".
+export global SentenceTexts {
+    pure public function join(first: string, then: string) -> string {
+        return @tr("{} {}", first, then);
+    }
+}

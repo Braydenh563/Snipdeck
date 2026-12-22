@@ -2874,6 +2874,10 @@ msgstr "まだ使ったスニペットはありません"
 msgid "Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped."
 msgstr "何も追加されませんでした。フォルダー、および空・大きすぎる・読み取れないファイルや画像はスキップされます。"
 
+msgid "Nothing was changed: {} sensitive item is damaged and can’t be opened. Delete it, then delete it for good in the Trash, and try again. A backup may still have a good copy."
+msgid_plural "Nothing was changed: {} sensitive items are damaged and can’t be opened. Delete them, then delete them for good in the Trash, and try again. A backup may still have good copies."
+msgstr[0] "何も変更されていません。機密スニペット {} 件が破損していて開けません。削除してから、ごみ箱で完全に削除し、もう一度お試しください。バックアップには正常なコピーが残っている可能性があります。"
+
 msgid "Nothing was pasted: another window came to the front. Go back to the first one and try again."
 msgstr "何も貼り付けていません。別のウィンドウが前面に来ました。元のウィンドウに戻って、もう一度お試しください。"
 
@@ -6289,6 +6293,9 @@ msgid "{} trigger will be restored: {}"
 msgid_plural "{} triggers will be restored: {}"
 msgstr[0] "{} 件のトリガーが復元されます：{}"
 
+msgid "{} {}"
+msgstr "{}{}"
+
 msgid "{} · {}"
 msgstr "{} · {}"
 
@@ -6417,6 +6424,15 @@ msgstr "“w” は週"
 
 msgid "“y” for years"
 msgstr "“y” は年"
+
+msgid "“{}”"
+msgstr "「{}」"
+
+msgid "“{}”, in the Trash"
+msgstr "「{}」（ごみ箱内）"
+
+msgid "“{}”, inside “{}” in the Trash"
+msgstr "「{}」（ごみ箱の「{}」内）"
 
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}、正確な色名ではありません。何もコピーしませんでした。「名前」行をクリックすると {} に切り替わります。"

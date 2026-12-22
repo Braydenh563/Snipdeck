@@ -2891,6 +2891,11 @@ msgstr "Nada usado todavía"
 msgid "Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped."
 msgstr "No se añadió nada. Se omiten las carpetas y los archivos o imágenes vacíos, demasiado grandes o ilegibles."
 
+msgid "Nothing was changed: {} sensitive item is damaged and can’t be opened. Delete it, then delete it for good in the Trash, and try again. A backup may still have a good copy."
+msgid_plural "Nothing was changed: {} sensitive items are damaged and can’t be opened. Delete them, then delete them for good in the Trash, and try again. A backup may still have good copies."
+msgstr[0] "No se cambió nada: {} fragmento sensible está dañado y no se puede abrir. Elimínalo, elimínalo después definitivamente en la papelera e inténtalo de nuevo. Puede que una copia de seguridad aún tenga una copia en buen estado."
+msgstr[1] "No se cambió nada: {} fragmentos sensibles están dañados y no se pueden abrir. Elimínalos, elimínalos después definitivamente en la papelera e inténtalo de nuevo. Puede que una copia de seguridad aún tenga copias en buen estado."
+
 msgid "Nothing was pasted: another window came to the front. Go back to the first one and try again."
 msgstr "No se pegó nada: otra ventana pasó al frente. Vuelve a la primera e inténtalo de nuevo."
 
@@ -6370,6 +6375,9 @@ msgid_plural "{} triggers will be restored: {}"
 msgstr[0] "Se restaurará {} activador: {}"
 msgstr[1] "Se restaurarán {} activadores: {}"
 
+msgid "{} {}"
+msgstr "{} {}"
+
 msgid "{} · {}"
 msgstr "{} · {}"
 
@@ -6498,6 +6506,15 @@ msgstr "“w” para semanas"
 
 msgid "“y” for years"
 msgstr "“y” para años"
+
+msgid "“{}”"
+msgstr "«{}»"
+
+msgid "“{}”, in the Trash"
+msgstr "«{}», en la papelera"
+
+msgid "“{}”, inside “{}” in the Trash"
+msgstr "«{}», dentro de «{}» en la papelera"
 
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}, no es un nombre de color exacto. No se copió nada. Haz clic en la fila Nombre para cambiar a {}."

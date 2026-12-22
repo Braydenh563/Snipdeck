@@ -176,6 +176,13 @@ folder came from another Windows account or PC, or if Windows could not unprotec
 and try again. If it keeps happening, your other items still work. Sensitive items made under another
 Windows account cannot be opened here. Run `Snipdeck.bat doctor` and attach the report to a bug report.
 
+**"Nothing was changed: 1 sensitive item is damaged and can't be opened."** Setting, changing or removing the
+master password seals every sensitive item again, so one that cannot be opened stops it. Snipdeck changes nothing,
+deletes nothing and names the items below the message (up to five, then how many more). An item named "inside" a list
+or board is in the Trash with it: restore that list or board to reach the item alone. If a backup may still have a
+good copy, keep that backup file somewhere safe first. Then delete the item, choose **Delete for good** for it in the
+Trash, and change the password again. Your old password works until then.
+
 **The master password row says Snipdeck can't protect a key on this PC, or couldn't read your key.** The first
 means Windows cannot protect a key here, so a master password is not available. The second is a read failure:
 restart Snipdeck to try again.

@@ -29,7 +29,7 @@ use crate::{
 
 /// The Slint word for `problem`.
 #[must_use]
-pub fn slint_problem(problem: MasterProblem) -> ui::MasterProblem {
+pub fn slint_problem(problem: &MasterProblem) -> ui::MasterProblem {
     match problem {
         MasterProblem::CurrentEmpty => ui::MasterProblem::CurrentEmpty,
         MasterProblem::WrongPassword => ui::MasterProblem::WrongPassword,
@@ -39,6 +39,7 @@ pub fn slint_problem(problem: MasterProblem) -> ui::MasterProblem {
         MasterProblem::KeyRejected => ui::MasterProblem::KeyRejected,
         MasterProblem::Failed => ui::MasterProblem::Failed,
         MasterProblem::ReSealFailed => ui::MasterProblem::ReSealFailed,
+        MasterProblem::Unreadable(_) => ui::MasterProblem::Unreadable,
         MasterProblem::Wait => ui::MasterProblem::Wait,
         MasterProblem::HelloFailed => ui::MasterProblem::HelloFailed,
         MasterProblem::HelloCancelled => ui::MasterProblem::HelloCancelled,
@@ -268,7 +269,7 @@ where
                 crate::master_job::offload().run(job, Box::new(move |done| core.finished(done)));
             }
             Ok(None) => Self::opened(&window),
-            Err(problem) => Self::refused(&window, problem),
+            Err(problem) => Self::refused(&window, &problem),
         }
     }
 
@@ -305,7 +306,7 @@ where
                     self.seal_after_unlock();
                 }
             }
-            Err(problem) => Self::refused(&window, problem),
+            Err(problem) => Self::refused(&window, &problem),
         }
     }
 
@@ -323,7 +324,7 @@ where
         let job = self.controller.borrow_mut().begin_hello_unlock();
         if job.is_none() {
             window.set_hello_available(false);
-            Self::refused(&window, MasterProblem::HelloFailed);
+            Self::refused(&window, &MasterProblem::HelloFailed);
             return;
         }
         window.set_busy(true);
@@ -353,7 +354,7 @@ where
                         HelloFailure::Cancelled => MasterProblem::HelloCancelled,
                         _ => MasterProblem::HelloFailed,
                     };
-                    Self::refused(&window, problem);
+                    Self::refused(&window, &problem);
                 }
             }
         });
@@ -364,7 +365,7 @@ where
         redraw_all();
     }
 
-    fn refused(window: &ui::UnlockWindow, problem: MasterProblem) {
+    fn refused(window: &ui::UnlockWindow, problem: &MasterProblem) {
         window.set_problem(slint_problem(problem));
         window.set_focus_request(window.get_focus_request() + 1);
     }

@@ -9,9 +9,10 @@
 use slint::Global;
 use snipdeck_platform::tray::TrayLabels;
 use snipdeck_portable::{Note, Warning};
+use snipdeck_store::{UnreadableItem, UnreadablePlace};
 use snipdeck_ui::{
     FormTexts, ImportTexts, MenuTexts, NameTexts, PanelWindow, SettingsPage, StarterTexts,
-    TemplateTexts, ToastTexts, TrayTexts,
+    TemplateTexts, ToastTexts, TrayTexts, UnreadableTexts,
 };
 
 use snipdeck_core::{
@@ -228,6 +229,36 @@ pub const fn left_out_code(why: LeftOutWhy) -> i32 {
     }
 }
 
+/// Why the master password was not changed: which sensitive items cannot be opened, the first
+/// `shown` by name, each on a line of its own, and what to do about them.
+#[must_use]
+pub fn unreadable_items<'a, W>(window: &'a W, items: &[UnreadableItem], shown: usize) -> String
+where
+    UnreadableTexts<'a>: Global<'a, W>,
+{
+    let t = UnreadableTexts::get(window);
+    let count = |n: usize| i32::try_from(n).unwrap_or(i32::MAX);
+    let mut text = t.invoke_message(count(items.len())).to_string();
+    for item in items.iter().take(shown) {
+        let (place, inside) = match &item.place {
+            UnreadablePlace::Library => (0, String::new()),
+            UnreadablePlace::Trash => (1, String::new()),
+            UnreadablePlace::TrashedWith(name) => (2, crate::toast::cut_title(name)),
+        };
+        text.push('\n');
+        text.push_str(&t.invoke_name(
+            crate::toast::cut_title(&item.title).into(),
+            place,
+            inside.into(),
+        ));
+    }
+    if items.len() > shown {
+        text.push('\n');
+        text.push_str(&t.invoke_more(count(items.len() - shown)));
+    }
+    text
+}
+
 /// The sentence for an import warning, in the language selected for the UI: the Settings import
 /// preview lists these under "Will not be imported". The wording lives in the UI crate's
 /// `ImportTexts` global (Rust cannot reach the translation catalogs); `window` is the Settings
@@ -373,6 +404,7 @@ pub fn toast_text<C>(window: &C, message: &ToastMessage) -> String
 where
     for<'a> ToastTexts<'a>: Global<'a, C>,
     for<'a> FormTexts<'a>: Global<'a, C>,
+    for<'a> UnreadableTexts<'a>: Global<'a, C>,
 {
     let t = ToastTexts::get(window);
     let count = |n: usize| i32::try_from(n).unwrap_or(i32::MAX);
@@ -432,6 +464,7 @@ where
         ToastMessage::NothingToCapture => t.invoke_nothing_to_capture(),
         ToastMessage::MasterNotChanged => t.invoke_master_not_changed(),
         ToastMessage::MasterReSealFailed => t.invoke_master_re_seal_failed(),
+        ToastMessage::MasterItemsUnreadable { items } => unreadable_items(window, items, 1).into(),
         ToastMessage::PaletteCopied { count, how } => {
             let how = snipdeck_colour::PaletteCopy::ALL
                 .iter()
