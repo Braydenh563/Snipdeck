@@ -33,7 +33,7 @@ use crate::import::ImportOptions;
 use crate::report::{ImportReport, Note, Warning};
 
 use super::expander::{Snip, Tpl, decode_snips, placeholder_name, read_capped};
-use super::{decode_text, note_lossy};
+use super::{decode_text, note_decoding};
 
 /// Imports a Beeftext JSON export into a new board named `Imported from Beeftext` (unless the
 /// options say otherwise), one list per group.
@@ -59,7 +59,7 @@ fn decode_beeftext_bytes(
 ) -> Result<Decoded<'static>> {
     let mut report = ImportReport::default();
     let (text, how) = decode_text(bytes);
-    note_lossy(how, "the Beeftext file", &mut report);
+    note_decoding(how, "the Beeftext file", &mut report);
     let parsed = parse_combos(&text, options.limits.max_items, report)?;
     decode_snips(
         parsed.snips,

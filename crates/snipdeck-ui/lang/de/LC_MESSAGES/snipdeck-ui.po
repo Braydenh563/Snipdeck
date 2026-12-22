@@ -256,6 +256,9 @@ msgstr "Zu {} hinzugefügt"
 msgid "Added to {} as text. The file itself is not kept."
 msgstr "Zu {} als Text hinzugefügt. Die Datei selbst wird nicht aufbewahrt."
 
+msgid "Added to {} as text; the files themselves are not kept. Some were skipped: folders, and files that are empty, too large or unreadable."
+msgstr "Zu {} als Text hinzugefügt; die Dateien selbst werden nicht aufbewahrt. Einiges wurde übersprungen: Ordner sowie leere, zu große oder nicht lesbare Dateien."
+
 msgid "Added to {}. Some were skipped: folders, and files that are empty, too large or unreadable."
 msgstr "Zu {} hinzugefügt. Einiges wurde übersprungen: Ordner sowie leere, zu große oder nicht lesbare Dateien."
 
@@ -6020,6 +6023,11 @@ msgstr "{} lässt sich hier nicht nachschlagen"
 msgid "{} can’t be used as a shortcut. Choose another in Settings."
 msgstr "{} kann nicht als Tastenkürzel verwendet werden. Wähle in den Einstellungen ein anderes."
 
+msgid "{} clip could not be read and was skipped."
+msgid_plural "{} clips could not be read and were skipped."
+msgstr[0] "{} Clip konnte nicht gelesen werden und wurde übersprungen."
+msgstr[1] "{} Clips konnten nicht gelesen werden und wurden übersprungen."
+
 msgid "{} closes nothing"
 msgstr "{} schließt nichts"
 
@@ -6041,6 +6049,11 @@ msgstr "vor {} T."
 msgid "{} degrees"
 msgstr "{} Grad"
 
+msgid "{} entry looks like a password or key and was not imported."
+msgid_plural "{} entries look like passwords or keys and were not imported."
+msgstr[0] "{} Eintrag sieht wie ein Passwort oder Schlüssel aus und wurde nicht importiert."
+msgstr[1] "{} Einträge sehen wie Passwörter oder Schlüssel aus und wurden nicht importiert."
+
 msgid "{} file in this archive is not known to this version and was left out."
 msgid_plural "{} files in this archive are not known to this version and were left out."
 msgstr[0] "{} Datei in diesem Archiv ist dieser Version nicht bekannt und wurde weggelassen."
@@ -6058,6 +6071,11 @@ msgstr[1] "{} Ordner in Unterordnern wurden nicht gelesen; Snipdeck liest eine U
 
 msgid "{} found"
 msgstr "{} gefunden"
+
+msgid "{} group is over the limit on lists, so its items are in “{}”."
+msgid_plural "{} groups are over the limit on lists, so their items are in “{}”."
+msgstr[0] "{} Gruppe liegt über der Höchstzahl an Listen; ihre Textbausteine sind in „{}“."
+msgstr[1] "{} Gruppen liegen über der Höchstzahl an Listen; ihre Textbausteine sind in „{}“."
 
 msgid "{} h ago"
 msgstr "vor {} Std."
@@ -6091,6 +6109,9 @@ msgstr "{} wird nie geschlossen; füge {} hinter dem Teil ein"
 
 msgid "{} is never closed; write {} for a literal {}"
 msgstr "{} wird nie geschlossen; schreibe {} für ein wörtliches {}"
+
+msgid "{} is not UTF-8, so it was read as Windows Western text. Check accented letters and symbols."
+msgstr "{} ist nicht in UTF-8 und wurde deshalb als westeuropäischer Windows-Text gelesen. Prüfe Umlaute, Akzente und Sonderzeichen."
 
 msgid "{} is not valid UTF-8, so characters that could not be read were replaced."
 msgstr "{} ist kein gültiges UTF-8, daher wurden nicht lesbare Zeichen ersetzt."
@@ -6296,6 +6317,9 @@ msgstr "{}/{}"
 msgid "{}: Snipdeck does not know the date format {}, so it was left as written."
 msgstr "{}: Snipdeck kennt das Datumsformat {} nicht, deshalb blieb es unverändert."
 
+msgid "{}: a sensitive item cannot have a trigger, so it was imported without {}."
+msgstr "{}: Ein vertraulicher Textbaustein kann kein Kürzel haben und wurde deshalb ohne {} importiert."
+
 msgid "{}: contrast"
 msgstr "{}: Kontrast"
 
@@ -6320,8 +6344,14 @@ msgstr "{}: mit Tab einfügen"
 msgid "{}: some rows have more than 256 columns, and the extra columns were ignored."
 msgstr "{}: Einige Zeilen haben mehr als 256 Spalten; die überzähligen Spalten wurden ignoriert."
 
+msgid "{}: the first row is not a heading Snipdeck knows, so it was imported as an item."
+msgstr "{}: Die erste Zeile ist keine Kopfzeile, die Snipdeck kennt, und wurde deshalb als Textbaustein importiert."
+
 msgid "{}: the form field {} has no Snipdeck equivalent and was left as written."
 msgstr "{}: Das Formularfeld {} hat in Snipdeck keine Entsprechung und blieb unverändert."
+
+msgid "{}: the quotation mark opened in row {} is never closed, so everything after it went into one item."
+msgstr "{}: Das in Zeile {} geöffnete Anführungszeichen wird nie geschlossen; alles danach landete in einem Textbaustein."
 
 msgid "{}: the trigger {} and {} start alike, so the shorter one fires first."
 msgstr "{}: Das Kürzel {} und {} beginnen gleich, daher wird das kürzere zuerst ausgelöst."

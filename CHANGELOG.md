@@ -18,6 +18,15 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 [Known limits](README.md#known-limits).
 
 ### Fixed
+- **Imports keep more, and name what they could not keep.** A CSV or text file saved by Excel or old Notepad in
+  Windows Western encoding keeps its accents instead of showing �, and the preview says how it was read. CSV
+  headings in any of the app's languages are recognised. The preview now says when the first row was imported as an
+  item, when a quotation mark is never closed, when groups were folded into one list, when a sensitive item lost
+  its trigger, and when Ditto rows could not be read; notices about a cut-off source come first. A Ditto database
+  that is in use is no longer called "not a Ditto file", and clips with no date are dated today.
+- **The clipboard history import leaves out entries that look like passwords or keys**, and says how many.
+- Saving text files from Explorer still says they were saved as text when some files were skipped.
+- A board, list or tag name made only of invisible characters is refused.
 - **The saved colours list has one name.** The list the Colours tab saves to is called **Saved colours**; a library whose list is still called **Colours** has it renamed once, automatically, the first time this version opens it (a list you renamed is left alone). **Remove all** beside Saved now says how many it removes ("Remove all (37)") and so does the message that offers Undo.
 - When your library cannot be opened at the start, Snipdeck now says why in plain words and in your language (another program is using it, it is from a newer version, an update of the library failed, the disk is full, the folder is read-only, a rebuild was interrupted, or it could not be read), shows where your data is, and offers Open data folder and Quit. For a failed update or a failed read it also offers Start a new library: your library is moved into a new folder (nothing is deleted), Snipdeck starts with an empty one and points you to Settings > Backups and your data > Restore. If the move fails, the window says your library could not be moved. Before, it showed the raw error in English and quit (Windows: unverified).
 - **A backup whose password is forgotten still restores.** Close the password window, restore again, and everything but the sensitive items comes back; the notice says how many sensitive items were left out. Any restore that leaves sensitive items out now says so.

@@ -86,12 +86,14 @@ pub(crate) enum TextDecoding {
     Utf8,
     /// UTF-16 with a byte-order mark, converted exactly.
     Utf16,
-    /// Not valid text of either kind: invalid sequences were replaced with U+FFFD.
+    /// Not UTF-8, read as Windows-1252 (what Excel and old Notepad write).
+    Windows1252,
+    /// Not valid text of any kind above: invalid sequences were replaced with U+FFFD.
     Lossy,
 }
 
 /// Decodes a text file: UTF-8 (BOM stripped), UTF-16 with a BOM (Windows Notepad's "Unicode"),
-/// otherwise UTF-8 with invalid bytes replaced.
+/// otherwise Windows-1252, otherwise UTF-8 with invalid bytes replaced.
 pub(crate) fn decode_text(bytes: &[u8]) -> (String, TextDecoding) {
     if let Some(rest) = bytes.strip_prefix(&[0xEF, 0xBB, 0xBF]) {
         return decode_utf8(rest);
@@ -129,19 +131,46 @@ pub(crate) fn decode_text(bytes: &[u8]) -> (String, TextDecoding) {
 fn decode_utf8(bytes: &[u8]) -> (String, TextDecoding) {
     match std::str::from_utf8(bytes) {
         Ok(text) => (text.to_owned(), TextDecoding::Utf8),
-        Err(_) => (
-            String::from_utf8_lossy(bytes).into_owned(),
-            TextDecoding::Lossy,
-        ),
+        Err(_) => match windows_1252(bytes) {
+            Some(text) => (text, TextDecoding::Windows1252),
+            None => (
+                String::from_utf8_lossy(bytes).into_owned(),
+                TextDecoding::Lossy,
+            ),
+        },
     }
 }
 
-/// Adds the standard warning when `how` was lossy.
-pub(crate) fn note_lossy(how: TextDecoding, name: &str, report: &mut ImportReport) {
-    if how == TextDecoding::Lossy {
-        report.warn(Warning::LossyText {
-            name: name.to_owned(),
-        });
+/// Windows-1252 at 0x80..=0x9F; NUL marks the five bytes it does not define. Every other byte
+/// is the code point of the same number.
+const HIGH_CONTROLS: [char; 32] = [
+    '€', '\0', '‚', 'ƒ', '„', '…', '†', '‡', 'ˆ', '‰', 'Š', '‹', 'Œ', '\0', 'Ž', '\0', '\0', '‘',
+    '’', '“', '”', '•', '–', '—', '˜', '™', 'š', '›', 'œ', '\0', 'ž', 'Ÿ',
+];
+
+/// `bytes` read as Windows-1252, or `None` when they are more likely something else: binary (a
+/// NUL), damaged UTF-8 (some of it does decode beyond ASCII), or an encoding that uses a byte
+/// Windows-1252 has no character for (Shift-JIS does).
+fn windows_1252(bytes: &[u8]) -> Option<String> {
+    if bytes.contains(&0) || bytes.utf8_chunks().any(|c| !c.valid().is_ascii()) {
+        return None;
+    }
+    bytes
+        .iter()
+        .map(|&b| match b {
+            0x80..=0x9F => Some(HIGH_CONTROLS[usize::from(b - 0x80)]).filter(|c| *c != '\0'),
+            _ => Some(char::from(b)),
+        })
+        .collect()
+}
+
+/// Adds the standard warning when `how` was a guess or lost something.
+pub(crate) fn note_decoding(how: TextDecoding, name: &str, report: &mut ImportReport) {
+    let name = name.to_owned();
+    match how {
+        TextDecoding::Utf8 | TextDecoding::Utf16 => {}
+        TextDecoding::Windows1252 => report.warn(Warning::WindowsText { name }),
+        TextDecoding::Lossy => report.warn(Warning::LossyText { name }),
     }
 }
 
@@ -321,7 +350,12 @@ mod tests {
             .chain("hi".encode_utf16().flat_map(u16::to_be_bytes))
             .collect();
         assert_eq!(decode_text(&be), ("hi".to_owned(), TextDecoding::Utf16));
-        let (text, how) = decode_text(b"ok \xff\xfe bad");
+        // Not UTF-8: Windows-1252, unless a byte has no character there.
+        assert_eq!(
+            decode_text(b"ok \xff\xfe bad"),
+            ("ok ÿþ bad".to_owned(), TextDecoding::Windows1252)
+        );
+        let (text, how) = decode_text(b"ok \xff\x81 bad");
         assert_eq!(how, TextDecoding::Lossy);
         assert!(text.contains('\u{fffd}'));
         // An odd byte count after a UTF-16 BOM is damaged data, not exact.

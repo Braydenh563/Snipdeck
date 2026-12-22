@@ -410,7 +410,7 @@ where
             return;
         }
         let skipped = skipped + loaded.len() - made.len();
-        let says = if file_text && skipped == 0 {
+        let says = if file_text {
             Said::FileText
         } else {
             Said::Added
@@ -441,6 +441,8 @@ where
                 list: name,
                 was_in: was_in.to_owned(),
             }
+        } else if says == Said::FileText && skipped > 0 {
+            ToastMessage::AddedSomeFilesText { list: name }
         } else if skipped > 0 {
             ToastMessage::AddedSomeFiles { list: name }
         } else if says == Said::FileText {

@@ -162,6 +162,7 @@ fn several_files_make_one_item_each_in_one_step_in_selection_order() {
     assert!(w.ctl.history_view().undo.is_none());
 }
 
+/// Text saves still say they are text when some files were skipped.
 #[test]
 fn a_selection_with_unusable_files_or_files_left_out_says_some_were_skipped() {
     let dir = tempfile::tempdir().expect("dir");
@@ -174,7 +175,7 @@ fn a_selection_with_unusable_files_or_files_left_out_says_some_were_skipped() {
     assert_eq!(w.ctl.view().rows.len(), 5);
     assert_eq!(
         w.ctl.view().toast.expect("toast").message,
-        ToastMessage::AddedSomeFiles {
+        ToastMessage::AddedSomeFilesText {
             list: "Replies".into()
         }
     );
@@ -182,7 +183,7 @@ fn a_selection_with_unusable_files_or_files_left_out_says_some_were_skipped() {
     w.ctl.explorer_save(&batch(SaveMode::Files, &paths[..1], 7));
     assert_eq!(
         w.ctl.view().toast.expect("toast").message,
-        ToastMessage::AddedSomeFiles {
+        ToastMessage::AddedSomeFilesText {
             list: "Replies".into()
         }
     );

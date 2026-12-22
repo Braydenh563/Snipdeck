@@ -256,6 +256,9 @@ msgstr "Ajouté à {}"
 msgid "Added to {} as text. The file itself is not kept."
 msgstr "Ajouté à {} comme texte. Le fichier lui-même n’est pas conservé."
 
+msgid "Added to {} as text; the files themselves are not kept. Some were skipped: folders, and files that are empty, too large or unreadable."
+msgstr "Ajouté à {} comme texte ; les fichiers eux-mêmes ne sont pas conservés. Certains éléments ont été ignorés : dossiers, et fichiers vides, trop volumineux ou illisibles."
+
 msgid "Added to {}. Some were skipped: folders, and files that are empty, too large or unreadable."
 msgstr "Ajouté à {}. Certains éléments ont été ignorés : dossiers, et fichiers vides, trop volumineux ou illisibles."
 
@@ -6020,6 +6023,11 @@ msgstr "{} ne peut pas être recherché ici"
 msgid "{} can’t be used as a shortcut. Choose another in Settings."
 msgstr "{} ne peut pas servir de raccourci. Choisissez-en un autre dans les paramètres."
 
+msgid "{} clip could not be read and was skipped."
+msgid_plural "{} clips could not be read and were skipped."
+msgstr[0] "{} clip n’a pas pu être lu et a été ignoré."
+msgstr[1] "{} clips n’ont pas pu être lus et ont été ignorés."
+
 msgid "{} closes nothing"
 msgstr "{} ne ferme rien"
 
@@ -6041,6 +6049,11 @@ msgstr "il y a {} j"
 msgid "{} degrees"
 msgstr "{} degrés"
 
+msgid "{} entry looks like a password or key and was not imported."
+msgid_plural "{} entries look like passwords or keys and were not imported."
+msgstr[0] "{} entrée ressemble à un mot de passe ou à une clé et n’a pas été importée."
+msgstr[1] "{} entrées ressemblent à des mots de passe ou à des clés et n’ont pas été importées."
+
 msgid "{} file in this archive is not known to this version and was left out."
 msgid_plural "{} files in this archive are not known to this version and were left out."
 msgstr[0] "{} fichier de cette archive n’est pas connu de cette version et a été laissé de côté."
@@ -6058,6 +6071,11 @@ msgstr[1] "{} dossiers dans des sous-dossiers n’ont pas été lus ; Snipdeck l
 
 msgid "{} found"
 msgstr "{} trouvé(s)"
+
+msgid "{} group is over the limit on lists, so its items are in “{}”."
+msgid_plural "{} groups are over the limit on lists, so their items are in “{}”."
+msgstr[0] "{} groupe dépasse la limite de listes ; ses extraits sont dans « {} »."
+msgstr[1] "{} groupes dépassent la limite de listes ; leurs extraits sont dans « {} »."
 
 msgid "{} h ago"
 msgstr "il y a {} h"
@@ -6091,6 +6109,9 @@ msgstr "{} n’est jamais fermé ; ajoutez {} après la partie"
 
 msgid "{} is never closed; write {} for a literal {}"
 msgstr "{} n’est jamais fermé ; écrivez {} pour un {} littéral"
+
+msgid "{} is not UTF-8, so it was read as Windows Western text. Check accented letters and symbols."
+msgstr "{} n’est pas en UTF-8 et a donc été lu comme du texte Windows occidental. Vérifiez les lettres accentuées et les symboles."
 
 msgid "{} is not valid UTF-8, so characters that could not be read were replaced."
 msgstr "{} n’est pas en UTF-8 valide : les caractères illisibles ont été remplacés."
@@ -6296,6 +6317,9 @@ msgstr "{}/{}"
 msgid "{}: Snipdeck does not know the date format {}, so it was left as written."
 msgstr "{} : Snipdeck ne connaît pas le format de date {} ; il a été laissé tel quel."
 
+msgid "{}: a sensitive item cannot have a trigger, so it was imported without {}."
+msgstr "{} : un extrait sensible ne peut pas avoir de déclencheur ; il a été importé sans {}."
+
 msgid "{}: contrast"
 msgstr "{} : contraste"
 
@@ -6320,8 +6344,14 @@ msgstr "{} : appuyez sur Tab pour insérer"
 msgid "{}: some rows have more than 256 columns, and the extra columns were ignored."
 msgstr "{} : certaines lignes ont plus de 256 colonnes, et les colonnes en trop ont été ignorées."
 
+msgid "{}: the first row is not a heading Snipdeck knows, so it was imported as an item."
+msgstr "{} : la première ligne n’est pas un en-tête que Snipdeck connaît ; elle a été importée comme un extrait."
+
 msgid "{}: the form field {} has no Snipdeck equivalent and was left as written."
 msgstr "{} : le champ de formulaire {} n’a pas d’équivalent dans Snipdeck et a été laissé tel quel."
+
+msgid "{}: the quotation mark opened in row {} is never closed, so everything after it went into one item."
+msgstr "{} : le guillemet ouvert à la ligne {} n’est jamais fermé ; tout ce qui suit est dans un seul extrait."
 
 msgid "{}: the trigger {} and {} start alike, so the shorter one fires first."
 msgstr "{} : le déclencheur {} et {} commencent de la même façon, donc le plus court se déclenche en premier."

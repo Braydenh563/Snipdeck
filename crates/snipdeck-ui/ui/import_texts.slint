@@ -31,6 +31,9 @@ export global ImportTexts {
     pure public function lossy-text(name: string) -> string {
         return @tr("{} is not valid UTF-8, so characters that could not be read were replaced.", name);
     }
+    pure public function windows-text(name: string) -> string {
+        return @tr("{} is not UTF-8, so it was read as Windows Western text. Check accented letters and symbols.", name);
+    }
     pure public function too-large(name: string, size: string) -> string {
         return @tr("{} is {}, over the 5 MB limit for text, and was skipped.", name, size);
     }
@@ -112,6 +115,24 @@ export global ImportTexts {
     }
     pure public function note-trigger-overlap(title: string, trigger: string, others: string) -> string {
         return @tr("{}: the trigger {} and {} start alike, so the shorter one fires first.", title, trigger, others);
+    }
+    pure public function note-first-row-imported(file: string) -> string {
+        return @tr("{}: the first row is not a heading Snipdeck knows, so it was imported as an item.", file);
+    }
+    pure public function note-unclosed-quote(file: string, row: int) -> string {
+        return @tr("{}: the quotation mark opened in row {} is never closed, so everything after it went into one item.", file, row);
+    }
+    pure public function note-groups-folded(count: int, list: string) -> string {
+        return @tr("{} group is over the limit on lists, so its items are in “{}”." | "{} groups are over the limit on lists, so their items are in “{}”." % count, count, list);
+    }
+    pure public function note-trigger-on-sensitive(title: string, trigger: string) -> string {
+        return @tr("{}: a sensitive item cannot have a trigger, so it was imported without {}.", title, trigger);
+    }
+    pure public function note-clips-unreadable(count: int) -> string {
+        return @tr("{} clip could not be read and was skipped." | "{} clips could not be read and were skipped." % count, count);
+    }
+    pure public function note-secrets-left-out(count: int) -> string {
+        return @tr("{} entry looks like a password or key and was not imported." | "{} entries look like passwords or keys and were not imported." % count, count);
     }
     pure public function note-title-cut(count: int, title: int, source: int) -> string {
         return @tr("{} item had a title or source app longer than {} or {} characters, and it was cut." | "{} items had a title or source app longer than {} or {} characters, and it was cut." % count, count, title, source);

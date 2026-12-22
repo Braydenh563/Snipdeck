@@ -297,7 +297,7 @@ fn beeftext_limits_items_size_and_bad_bytes() {
 
     // Bad UTF-8 inside the JSON text is replaced, with a warning.
     let mut bytes = b"[{\"keyword\":\"k\",\"snippet\":\"a".to_vec();
-    bytes.extend_from_slice(b"\xff\xfe");
+    bytes.extend_from_slice(b"\xff\x81");
     bytes.extend_from_slice(b"b\"}]");
     let (s, report) = beeftext(&bytes, &ImportOptions::default());
     assert!(contents(&s)[0].2[0].3.contains('\u{fffd}'));
@@ -946,7 +946,7 @@ fn espanso_limits_items_and_size_and_decodes_bad_bytes() {
     let path = dir.path().join("m.yml");
     fs::write(
         &path,
-        b"matches:\n  - trigger: ':b'\n    replace: 'a\xffb'\n",
+        b"matches:\n  - trigger: ':b'\n    replace: 'a\x81b'\n",
     )
     .unwrap();
     let mut s = store();

@@ -116,7 +116,7 @@ fn folder_imports_txt_and_md_one_item_each() {
 }
 
 #[test]
-fn folder_decodes_boms_and_replaces_bad_bytes_with_a_warning() {
+fn folder_decodes_boms_and_windows_text_with_a_warning() {
     let dir = tempfile::tempdir().unwrap();
     write(dir.path(), "bom.txt", b"\xEF\xBB\xBFwith bom");
     let utf16: Vec<u8> = [0xFF, 0xFE]
@@ -128,14 +128,11 @@ fn folder_decodes_boms_and_replaces_bad_bytes_with_a_warning() {
     let (s, report) = import_dir(dir.path());
     let items = &contents(&s)[0].2;
     assert_eq!(items[0], ("bom".to_owned(), "with bom".to_owned()));
-    assert_eq!(
-        items[1],
-        ("latin1".to_owned(), "caf\u{fffd} au lait".to_owned())
-    );
+    assert_eq!(items[1], ("latin1".to_owned(), "café au lait".to_owned()));
     assert_eq!(items[2], ("utf16".to_owned(), "wide é😀".to_owned()));
     assert_eq!(
         report.warnings,
-        [Warning::LossyText {
+        [Warning::WindowsText {
             name: "latin1.txt".to_owned()
         }]
     );
@@ -1021,6 +1018,7 @@ fn dry_run_counts_duplicates_as_skipped() {
 
 fn clip(text: &str, secs: Option<i64>) -> HistoryEntry {
     HistoryEntry {
+        looks_secret: false,
         text: text.to_owned(),
         timestamp: secs.map(at),
     }

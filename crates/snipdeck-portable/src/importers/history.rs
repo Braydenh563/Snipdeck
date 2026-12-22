@@ -11,7 +11,7 @@ use crate::error::Result;
 use crate::import::{ImportOptions, board_name, finish};
 use crate::limits::TEXT_LIMIT;
 use crate::plan::{Plan, PlanBoard, PlanList};
-use crate::report::{ImportReport, Warning};
+use crate::report::{ImportReport, Note, Warning};
 
 use super::{MEMORY_BUDGET, title_from};
 
@@ -22,6 +22,8 @@ pub struct HistoryEntry {
     pub text: String,
     /// When the entry was copied, if the source says.
     pub timestamp: Option<Timestamp>,
+    /// The caller judged the text to look like a password or key, so it is not imported.
+    pub looks_secret: bool,
 }
 
 /// Imports `entries` as one new board (named by `options.board_name`, else `default_board_name`,
@@ -50,6 +52,7 @@ pub fn decode_entries(
     )?;
     let mut budget = MEMORY_BUDGET;
     let mut items = Vec::new();
+    let mut secrets = 0;
     for (index, entry) in entries.iter().enumerate() {
         let label = format!("entry {}", index + 1);
         if items.len() >= options.limits.max_items {
@@ -57,6 +60,11 @@ pub fn decode_entries(
                 reason: "too many entries".to_owned(),
             });
             break;
+        }
+        if entry.looks_secret {
+            secrets += 1;
+            report.items_skipped += 1;
+            continue;
         }
         let size = entry.text.len() as u64;
         if size > TEXT_LIMIT {
@@ -82,6 +90,10 @@ pub fn decode_entries(
             entry.text.clone(),
             at,
         ));
+    }
+
+    if secrets > 0 {
+        report.warn(Warning::Note(Note::SecretsLeftOut { count: secrets }));
     }
 
     let mut plan = Plan::default();

@@ -51,7 +51,7 @@ use crate::limits::TEXT_LIMIT;
 use crate::plan::{Plan, PlanBoard, PlanItem, PlanList};
 use crate::report::{ImportReport, Warning};
 
-use super::{MEMORY_BUDGET, clean_label, decode_text, note_lossy, title_from};
+use super::{MEMORY_BUDGET, clean_label, decode_text, note_decoding, title_from};
 
 /// The most tags read from one item; the rest are ignored.
 const MAX_TAGS_PER_ITEM: usize = 32;
@@ -137,7 +137,7 @@ pub(crate) fn decode_copyq_bytes(
 ) -> Result<Decoded<'static>> {
     let mut report = ImportReport::default();
     let (text, how) = decode_text(bytes);
-    note_lossy(how, "the CopyQ file", &mut report);
+    note_decoding(how, "the CopyQ file", &mut report);
     let scan = parse(&text, now, options.limits.max_items)?;
     report.items_skipped += scan.skipped;
     for warning in scan.report.warnings {

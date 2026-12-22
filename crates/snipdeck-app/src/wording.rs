@@ -237,6 +237,7 @@ pub fn import_warning_text(window: &SettingsPage, warning: &Warning) -> String {
         }
         Warning::SkippedByExport { count: n } => texts.invoke_skipped_by_export(count_u64(*n)),
         Warning::LossyText { name: n } => texts.invoke_lossy_text(name(n)),
+        Warning::WindowsText { name: n } => texts.invoke_windows_text(name(n)),
         Warning::TooLarge { name: n, size } => {
             texts.invoke_too_large(name(n), size_text(window, *size).into())
         }
@@ -304,6 +305,18 @@ fn note_text(
             trigger,
             others,
         } => texts.invoke_note_trigger_overlap(title.into(), trigger.into(), others.into()),
+        Note::FirstRowImported { file } => texts.invoke_note_first_row_imported(file.into()),
+        Note::UnclosedQuote { file, row } => {
+            texts.invoke_note_unclosed_quote(file.into(), count(*row))
+        }
+        Note::GroupsFolded { count: n, list } => {
+            texts.invoke_note_groups_folded(count(*n), list.into())
+        }
+        Note::TriggerOnSensitive { item, trigger } => {
+            texts.invoke_note_trigger_on_sensitive(item.into(), trigger.into())
+        }
+        Note::ClipsUnreadable { count: n } => texts.invoke_note_clips_unreadable(count(*n)),
+        Note::SecretsLeftOut { count: n } => texts.invoke_note_secrets_left_out(count(*n)),
         Note::TitleCut {
             count: n,
             title_chars,
@@ -387,6 +400,7 @@ where
         ToastMessage::AddedTo { list, .. } => t.invoke_added_to(list.into()),
         ToastMessage::AddedFileText { list } => t.invoke_added_file_text(list.into()),
         ToastMessage::AddedSomeFiles { list } => t.invoke_added_some_files(list.into()),
+        ToastMessage::AddedSomeFilesText { list } => t.invoke_added_some_files_text(list.into()),
         ToastMessage::FilesNotAdded => t.invoke_files_not_added(),
         ToastMessage::FileMoved => t.invoke_file_moved(),
         ToastMessage::FilesTooLarge => t.invoke_files_too_large(),

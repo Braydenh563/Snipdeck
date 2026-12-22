@@ -14,7 +14,8 @@ use common::*;
 use serde_json::json;
 use snipdeck_core::Trigger;
 use snipdeck_portable::{
-    BoardLayout, ExportOptions, ImportOptions, KeySource, SensitivePolicy, Warning, import_archive,
+    BoardLayout, ExportOptions, ImportOptions, KeySource, Note, SensitivePolicy, Warning,
+    decode_archive, import_archive,
 };
 use snipdeck_store::crypto::DataKey;
 use snipdeck_store::{BoardRepo, ItemRepo, ListRepo, Store, TriggerRepo};
@@ -185,7 +186,18 @@ fn a_bad_trigger_is_refused_and_a_sensitive_one_is_ignored() {
         key: KeySource::Given(&key),
         ..ImportOptions::default()
     };
-    import_archive(&mut s, Cursor::new(&edited), "b", at(1), &opts).unwrap();
+    // The preview and the write both say the trigger was left off.
+    let left_off = Warning::Note(Note::TriggerOnSensitive {
+        item: "B".to_owned(),
+        trigger: ";s".to_owned(),
+    });
+    let preview = decode_archive(Cursor::new(edited.clone()), "b", at(1), &opts)
+        .unwrap()
+        .preview(&s, None)
+        .unwrap();
+    assert_eq!(preview.warnings, vec![left_off.clone()]);
+    let written = import_archive(&mut s, Cursor::new(&edited), "b", at(1), &opts).unwrap();
+    assert_eq!(written.warnings, vec![left_off]);
     let b = s.boards().unwrap()[0].id;
     let l = s.lists(b).unwrap()[0].id;
     let items = s.items(l).unwrap();

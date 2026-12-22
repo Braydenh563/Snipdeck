@@ -294,6 +294,7 @@ fn history_of(texts: &[&str]) -> ImportSource {
             .map(|text| HistoryEntry {
                 text: (*text).to_owned(),
                 timestamp: None,
+                looks_secret: false,
             })
             .collect(),
         board: "Zwischenablageverlauf".to_owned(),

@@ -541,6 +541,15 @@ impl Existing {
     }
 }
 
+/// A sensitive item has no trigger: a file that gives it one is told so, by the preview and the
+/// write alike.
+pub(crate) fn note_sensitive_trigger(report: &mut ImportReport, title: &str, trigger: &Trigger) {
+    report.warn(Warning::Note(Note::TriggerOnSensitive {
+        item: title.to_owned(),
+        trigger: trigger.to_string(),
+    }));
+}
+
 /// Records what became of one item's trigger. `claim` is the answer of the index of codes in
 /// use ([`snipdeck_core::TriggerIndex::claim`]): `None` when another snippet holds the code (the
 /// library's, or an earlier one of this import), so the newcomer comes in without it; else the
@@ -650,13 +659,17 @@ fn write(
                 }
                 // A code already in use keeps its owner (the library's, or the first in this
                 // import); the newcomer comes in without one, and the report says so.
-                if let Some(trigger) = plan_item.trigger.as_ref().filter(|_| !item.sensitive) {
-                    let claim = if book.holder(trigger).is_some() {
-                        None
+                if let Some(trigger) = plan_item.trigger.as_ref() {
+                    if item.sensitive {
+                        note_sensitive_trigger(report, &item.title, trigger);
                     } else {
-                        Some(lib.set_trigger_in(&mut book, item.id, Some(trigger))?)
-                    };
-                    let _installed = note_trigger(report, &item.title, trigger, claim);
+                        let claim = if book.holder(trigger).is_some() {
+                            None
+                        } else {
+                            Some(lib.set_trigger_in(&mut book, item.id, Some(trigger))?)
+                        };
+                        let _installed = note_trigger(report, &item.title, trigger, claim);
+                    }
                 }
                 report.items_added += 1;
             }

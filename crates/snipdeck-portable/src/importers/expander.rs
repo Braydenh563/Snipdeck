@@ -20,7 +20,7 @@
 //! * Size limits are the same as the other importers: 5 MB per snip, [`MEMORY_BUDGET`] in all,
 //!   `options.limits.max_items` snips.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fs::File;
 use std::io::Read;
 use std::path::Path;
@@ -234,6 +234,8 @@ pub(crate) fn decode_snips(
     let mut lists: Vec<PlanList> = Vec::new();
     let mut by_key: HashMap<String, usize> = HashMap::new();
     let mut added = 0usize;
+    // Groups over the list limit, by key.
+    let mut folded: HashSet<String> = HashSet::new();
     for (index, snip) in snips.into_iter().enumerate() {
         let label = format!("snippet {}", index + 1);
         if added >= options.limits.max_items {
@@ -268,6 +270,7 @@ pub(crate) fn decode_snips(
             .unwrap_or_else(|| default_list.to_owned());
         let mut key = name_key(&group);
         if !by_key.contains_key(&key) && by_key.len() >= MAX_LISTS {
+            folded.insert(key);
             key = name_key(default_list);
         }
         let slot = if let Some(slot) = by_key.get(&key) {
@@ -292,6 +295,12 @@ pub(crate) fn decode_snips(
         added += 1;
     }
 
+    if !folded.is_empty() {
+        report.warn(Warning::Note(Note::GroupsFolded {
+            count: folded.len(),
+            list: default_list.to_owned(),
+        }));
+    }
     let mut plan = Plan::default();
     if !lists.is_empty() {
         plan.boards.push(PlanBoard {

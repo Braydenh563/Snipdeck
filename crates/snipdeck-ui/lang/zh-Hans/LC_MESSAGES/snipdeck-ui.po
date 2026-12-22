@@ -256,6 +256,9 @@ msgstr "已添加到 {}"
 msgid "Added to {} as text. The file itself is not kept."
 msgstr "已作为文本添加到 {}。不会保留文件本身。"
 
+msgid "Added to {} as text; the files themselves are not kept. Some were skipped: folders, and files that are empty, too large or unreadable."
+msgstr "已作为文本添加到 {}。不会保留文件本身。部分内容已跳过：文件夹，以及为空、太大或无法读取的文件。"
+
 msgid "Added to {}. Some were skipped: folders, and files that are empty, too large or unreadable."
 msgstr "已添加到 {}。部分内容已跳过：文件夹，以及为空、太大或无法读取的文件。"
 
@@ -5967,6 +5970,10 @@ msgstr "此处无法查找 {}"
 msgid "{} can’t be used as a shortcut. Choose another in Settings."
 msgstr "{} 无法用作快捷键。请在设置中选择其他快捷键。"
 
+msgid "{} clip could not be read and was skipped."
+msgid_plural "{} clips could not be read and were skipped."
+msgstr[0] "{} 条剪贴内容无法读取，已跳过。"
+
 msgid "{} closes nothing"
 msgstr "{} 没有可关闭的内容"
 
@@ -5988,6 +5995,10 @@ msgstr "{} 天前"
 msgid "{} degrees"
 msgstr "{} 度"
 
+msgid "{} entry looks like a password or key and was not imported."
+msgid_plural "{} entries look like passwords or keys and were not imported."
+msgstr[0] "{} 条记录看起来像密码或密钥，未导入。"
+
 msgid "{} file in this archive is not known to this version and was left out."
 msgid_plural "{} files in this archive are not known to this version and were left out."
 msgstr[0] "此压缩包中有 {} 个文件本版本无法识别，已省略。"
@@ -6002,6 +6013,10 @@ msgstr[0] "子文件夹内的 {} 个文件夹未被读取；Snipdeck 只读取�
 
 msgid "{} found"
 msgstr "找到 {} 个"
+
+msgid "{} group is over the limit on lists, so its items are in “{}”."
+msgid_plural "{} groups are over the limit on lists, so their items are in “{}”."
+msgstr[0] "{} 个分组超出了列表数量上限，其中的片段在“{}”里。"
 
 msgid "{} h ago"
 msgstr "{} 小时前"
@@ -6035,6 +6050,9 @@ msgstr "{} 从未关闭;请在该部分之后添加 {}"
 
 msgid "{} is never closed; write {} for a literal {}"
 msgstr "{} 从未关闭;请写 {} 表示字面的 {}"
+
+msgid "{} is not UTF-8, so it was read as Windows Western text. Check accented letters and symbols."
+msgstr "{} 不是 UTF-8 编码，已按 Windows 西欧文本读取。请检查带重音的字母和符号。"
 
 msgid "{} is not valid UTF-8, so characters that could not be read were replaced."
 msgstr "{} 不是有效的 UTF-8 编码，无法读取的字符已被替换。"
@@ -6222,6 +6240,9 @@ msgstr "{}/{}"
 msgid "{}: Snipdeck does not know the date format {}, so it was left as written."
 msgstr "{}：Snipdeck 不认识日期格式 {}，已保持原样。"
 
+msgid "{}: a sensitive item cannot have a trigger, so it was imported without {}."
+msgstr "{}：敏感片段不能设置触发词，因此导入时未带 {}。"
+
 msgid "{}: contrast"
 msgstr "{}：对比度"
 
@@ -6246,8 +6267,14 @@ msgstr "{}: 按 Tab 插入"
 msgid "{}: some rows have more than 256 columns, and the extra columns were ignored."
 msgstr "{}：有些行超过 256 列，多余的列已忽略。"
 
+msgid "{}: the first row is not a heading Snipdeck knows, so it was imported as an item."
+msgstr "{}：第一行不是 Snipdeck 认识的表头，因此作为片段导入。"
+
 msgid "{}: the form field {} has no Snipdeck equivalent and was left as written."
 msgstr "{}：表单字段 {} 在 Snipdeck 中没有对应项，已保持原样。"
+
+msgid "{}: the quotation mark opened in row {} is never closed, so everything after it went into one item."
+msgstr "{}：第 {} 行开始的引号一直没有闭合，因此之后的内容都进了同一个片段。"
 
 msgid "{}: the trigger {} and {} start alike, so the shorter one fires first."
 msgstr "{}：触发词 {} 与 {} 开头相同，因此较短的会先触发。"

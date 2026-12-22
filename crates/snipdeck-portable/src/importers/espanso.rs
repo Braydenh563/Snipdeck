@@ -56,7 +56,7 @@ use crate::import::ImportOptions;
 use crate::report::{ImportReport, Note, Warning};
 
 use super::expander::{Body, Snip, Tpl, decode_snips, placeholder_name, read_capped};
-use super::{MEMORY_BUDGET, clean_label, decode_text, note_lossy};
+use super::{MEMORY_BUDGET, clean_label, decode_text, note_decoding};
 
 /// Most files read from a folder.
 const MAX_FILES: usize = 1_000;
@@ -239,7 +239,7 @@ fn read_file(
     };
     *remaining = remaining.saturating_sub(bytes.len() as u64);
     let (text, how) = decode_text(&bytes);
-    note_lossy(how, &name, report);
+    note_decoding(how, &name, report);
     let budget = Cell::new(bytes.len().saturating_mul(4).max(1 << 20));
     drop(bytes);
     let root = match parse_yaml(&text, &budget) {

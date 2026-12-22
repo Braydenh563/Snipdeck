@@ -13,6 +13,8 @@ pub(crate) struct Table {
     pub truncated: bool,
     /// Some row had more than [`MAX_CELLS`] cells; the rest were dropped.
     pub cells_cut: bool,
+    /// The row (the first is 1, blank ones counted) of a quote that is never closed.
+    pub unclosed_quote: Option<usize>,
 }
 
 /// Most cells kept per row. Real exports have a handful of columns; a line of a million commas
@@ -49,6 +51,8 @@ pub(crate) fn parse(text: &str, max_rows: usize) -> Table {
     let mut in_quotes = false;
     let mut cell_started = false;
     let mut cells_cut = false;
+    // The row being read, as a spreadsheet counts it.
+    let mut row_number = 1_usize;
     let mut chars = text.chars().peekable();
 
     while let Some(c) = chars.next() {
@@ -79,6 +83,7 @@ pub(crate) fn parse(text: &str, max_rows: usize) -> Table {
                     chars.next();
                 }
                 end_row(&mut row, &mut cell, &mut rows, &mut cells_cut);
+                row_number += 1;
                 cell_started = false;
                 if rows.len() >= max_rows {
                     let truncated = chars.peek().is_some();
@@ -86,6 +91,7 @@ pub(crate) fn parse(text: &str, max_rows: usize) -> Table {
                         rows,
                         truncated,
                         cells_cut,
+                        unclosed_quote: None,
                     };
                 }
             }
@@ -102,6 +108,7 @@ pub(crate) fn parse(text: &str, max_rows: usize) -> Table {
         rows,
         truncated: false,
         cells_cut,
+        unclosed_quote: in_quotes.then_some(row_number),
     }
 }
 
@@ -139,19 +146,95 @@ pub(crate) struct Names {
     pub group: &'static [&'static str],
 }
 
+/// Column names in the app's other languages (German, Spanish, French, Japanese, Portuguese
+/// and Chinese), lower case, for files whose header was written or translated by hand.
+const LOCAL_ABBREVIATION: &[&str] = &[
+    "autotext",
+    "kürzel",
+    "abkürzung",
+    "abreviatura",
+    "atajo",
+    "abréviation",
+    "raccourci",
+    "省略形",
+    "略語",
+    "ショートカット",
+    "abreviação",
+    "atalho",
+    "缩写",
+    "简写",
+    "快捷方式",
+];
+const LOCAL_CONTENT: &[&str] = &[
+    "inhalt",
+    "contenido",
+    "texto",
+    "contenu",
+    "texte",
+    "内容",
+    "本文",
+    "テキスト",
+    "conteúdo",
+    "文本",
+    "正文",
+];
+const LOCAL_NAME: &[&str] = &[
+    "beschreibung",
+    "bezeichnung",
+    "titel",
+    "descripción",
+    "nombre",
+    "título",
+    "etiqueta",
+    "nom",
+    "titre",
+    "libellé",
+    "説明",
+    "名前",
+    "タイトル",
+    "ラベル",
+    "descrição",
+    "nome",
+    "rótulo",
+    "说明",
+    "名称",
+    "标题",
+    "标签",
+];
+const LOCAL_GROUP: &[&str] = &[
+    "ordner",
+    "gruppe",
+    "kategorie",
+    "carpeta",
+    "grupo",
+    "categoría",
+    "dossier",
+    "groupe",
+    "catégorie",
+    "フォルダー",
+    "フォルダ",
+    "グループ",
+    "カテゴリ",
+    "pasta",
+    "categoria",
+    "文件夹",
+    "分组",
+    "类别",
+];
+
 impl Columns {
     pub(crate) fn from_header(header: &[String], names: &Names) -> Option<Self> {
-        let find = |wanted: &[&str]| {
+        let find = |wanted: &[&str], local: &[&str]| {
             header.iter().position(|h| {
                 let h = h.trim().to_lowercase();
-                wanted.contains(&h.as_str())
+                wanted.contains(&h.as_str()) || local.contains(&h.as_str())
             })
         };
         Some(Self {
-            content: find(names.content)?,
-            abbreviation: find(names.abbreviation),
-            name: find(names.name),
-            group: find(names.group),
+            content: find(names.content, LOCAL_CONTENT)?,
+            abbreviation: find(names.abbreviation, LOCAL_ABBREVIATION),
+            name: find(names.name, LOCAL_NAME),
+            group: find(names.group, LOCAL_GROUP),
         })
     }
 }
@@ -171,7 +254,7 @@ use crate::import::ImportOptions;
 use crate::report::{ImportReport, Note, Warning};
 
 use super::expander::{Body, Snip, decode_snips, read_capped};
-use super::{decode_text, note_lossy};
+use super::{decode_text, note_decoding};
 
 /// What differs between the CSV importers.
 pub(crate) struct Spec {
@@ -198,7 +281,12 @@ pub(crate) fn decode_csv(
     let bytes = read_capped(path, spec.file, options)?;
     let mut report = ImportReport::default();
     let (text, how) = decode_text(&bytes);
-    note_lossy(how, spec.file, &mut report);
+    // The report names the file the person picked.
+    let file = path.file_name().map_or_else(
+        || spec.file.to_owned(),
+        |n| n.to_string_lossy().into_owned(),
+    );
+    note_decoding(how, &file, &mut report);
     drop(bytes);
     // Rows looked at are capped at four times the item cap, as for CopyQ, so a file of
     // millions of junk rows is cut off early.
@@ -212,8 +300,12 @@ pub(crate) fn decode_csv(
         });
     }
     if table.cells_cut {
-        report.warn(Warning::Note(Note::ColumnsCut {
-            file: spec.file.to_string(),
+        report.warn(Warning::Note(Note::ColumnsCut { file: file.clone() }));
+    }
+    if let Some(row) = table.unclosed_quote {
+        report.warn(Warning::Note(Note::UnclosedQuote {
+            file: file.clone(),
+            row,
         }));
     }
     let mut rows = table.rows.into_iter().peekable();
@@ -225,7 +317,12 @@ pub(crate) fn decode_csv(
             rows.next();
             columns
         }
-        None => Columns { ..spec.positional },
+        None => {
+            if rows.peek().is_some() {
+                report.warn(Warning::Note(Note::FirstRowImported { file }));
+            }
+            Columns { ..spec.positional }
+        }
     };
     let mut snips = Vec::new();
     for (index, row) in rows.enumerate() {

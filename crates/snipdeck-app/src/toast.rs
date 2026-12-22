@@ -156,6 +156,11 @@ pub enum ToastMessage {
         /// The list's name.
         list: String,
     },
+    /// Both of the above: the text was saved, and some files were not.
+    AddedSomeFilesText {
+        /// The list's name.
+        list: String,
+    },
     /// "Nothing was added. Folders, and files or pictures that are empty, too large or
     /// unreadable, are skipped."
     FilesNotAdded,

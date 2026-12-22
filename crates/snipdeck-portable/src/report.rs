@@ -56,6 +56,11 @@ pub enum Warning {
         /// The file or item.
         name: String,
     },
+    /// A file was not UTF-8 and was read as Windows Western (Windows-1252) text.
+    WindowsText {
+        /// The file or item.
+        name: String,
+    },
     /// A file was larger than the 5 MB text limit and was skipped.
     TooLarge {
         /// The file or item.
@@ -218,6 +223,42 @@ pub enum Note {
         /// The others, separated by commas.
         others: String,
     },
+    /// The first row of a CSV file was not a known header, so it was imported as a snippet.
+    FirstRowImported {
+        /// The file.
+        file: String,
+    },
+    /// A quoted cell of a CSV file is never closed: the rest of the file was read into it.
+    UnclosedQuote {
+        /// The file.
+        file: String,
+        /// The row the quote opens in, counted as a spreadsheet counts rows.
+        row: usize,
+    },
+    /// Groups over the list limit, whose snippets went into the default list.
+    GroupsFolded {
+        /// How many groups.
+        count: usize,
+        /// The default list's name.
+        list: String,
+    },
+    /// The file gave a sensitive item a trigger; a sensitive item has none.
+    TriggerOnSensitive {
+        /// The item's title.
+        item: String,
+        /// The trigger.
+        trigger: String,
+    },
+    /// Ditto rows with no usable id.
+    ClipsUnreadable {
+        /// How many.
+        count: usize,
+    },
+    /// Clipboard history entries that look like a password or key, which were not imported.
+    SecretsLeftOut {
+        /// How many.
+        count: usize,
+    },
     /// Titles or source apps over the limit were cut.
     TitleCut {
         /// How many items.
@@ -302,6 +343,35 @@ impl fmt::Display for Note {
                 f,
                 "`{title}`: the trigger `{trigger}` and `{others}` start alike, so the shorter one fires first"
             ),
+            Self::FirstRowImported { file } => write!(
+                f,
+                "{file}: the first row is not a known header, so it was imported as a snippet"
+            ),
+            Self::UnclosedQuote { file, row } => write!(
+                f,
+                "{file}: the quote opened in row {row} is never closed; everything after it was read into one cell"
+            ),
+            Self::GroupsFolded { count, list } => write!(
+                f,
+                "{count} {} over the list limit; their snippets are in `{list}`",
+                plural(count, "group was", "groups were")
+            ),
+            Self::TriggerOnSensitive { item, trigger } => write!(
+                f,
+                "`{item}`: a sensitive item has no trigger; imported without `{trigger}`"
+            ),
+            Self::ClipsUnreadable { count } => write!(
+                f,
+                "{count} {} not be read and {} skipped",
+                plural(count, "clip could", "clips could"),
+                plural(count, "was", "were")
+            ),
+            Self::SecretsLeftOut { count } => write!(
+                f,
+                "{count} {} like a password or key and {} not imported",
+                plural(count, "entry looks", "entries look"),
+                plural(count, "was", "were")
+            ),
             Self::TitleCut {
                 count,
                 title_chars,
@@ -376,6 +446,10 @@ impl fmt::Display for Warning {
                 f,
                 "`{name}` is not valid UTF-8; unreadable bytes were replaced with \u{fffd}"
             ),
+            Self::WindowsText { name } => write!(
+                f,
+                "`{name}` is not valid UTF-8 and was read as Windows Western text"
+            ),
             Self::TooLarge { name, size } => write!(
                 f,
                 "`{name}` is {size} bytes, over the 5 MB text limit, and was skipped"
@@ -406,6 +480,28 @@ impl fmt::Display for Warning {
             Self::Truncated { reason } => write!(f, "the import stopped early: {reason}"),
             Self::Note(note) => note.fmt(f),
         }
+    }
+}
+
+impl Warning {
+    /// Whether this speaks for many entries, or for the source as a whole. There are only ever
+    /// a few of these in one import.
+    const fn is_about_the_whole(&self) -> bool {
+        matches!(
+            self,
+            Self::Truncated { .. }
+                | Self::SensitiveNeedKey { .. }
+                | Self::SensitiveOmittedByExport { .. }
+                | Self::SkippedByExport { .. }
+                | Self::NonTextSkipped { .. }
+                | Self::DeeperFoldersSkipped { .. }
+                | Self::Note(
+                    Note::TitleCut { .. }
+                        | Note::GroupsFolded { .. }
+                        | Note::ClipsUnreadable { .. }
+                        | Note::SecretsLeftOut { .. }
+                )
+        )
     }
 }
 
@@ -445,12 +541,28 @@ pub struct ImportReport {
 }
 
 impl ImportReport {
-    /// Records a warning, or only counts it once [`MAX_WARNINGS`] are kept.
+    /// Records a warning, or only counts it once [`MAX_WARNINGS`] are kept. A warning about
+    /// the import as a whole (input cut off, a count of things left out) goes ahead of those
+    /// about single entries, since the preview shows only the first few, and takes the place of
+    /// the last of those when the report is full.
     pub fn warn(&mut self, warning: Warning) {
-        if self.warnings.len() < MAX_WARNINGS {
-            self.warnings.push(warning);
-        } else {
+        let whole = warning.is_about_the_whole();
+        if self.warnings.len() >= MAX_WARNINGS {
             self.warnings_dropped += 1;
+            match self.warnings.iter().rposition(|w| !w.is_about_the_whole()) {
+                Some(last) if whole => drop(self.warnings.remove(last)),
+                _ => return,
+            }
+        }
+        if whole {
+            let at = self
+                .warnings
+                .iter()
+                .take_while(|w| w.is_about_the_whole())
+                .count();
+            self.warnings.insert(at, warning);
+        } else {
+            self.warnings.push(warning);
         }
     }
 

@@ -3152,7 +3152,12 @@ fn the_clipboard_history_is_offered_and_imported_through_the_same_preview() {
             true,
         );
         assert!(r.ui.get_import_history_available());
-        *r.host.history.borrow_mut() = Some(history_entries(&["from Win+V", "and another", "   "]));
+        *r.host.history.borrow_mut() = Some(history_entries(&[
+            "from Win+V",
+            "password: hunter2",
+            "and another",
+            "   ",
+        ]));
 
         r.ui.invoke_import_source_chosen(4);
         assert!(r.ui.get_import_open());
@@ -3165,8 +3170,12 @@ fn the_clipboard_history_is_offered_and_imported_through_the_same_preview() {
         assert_eq!(r.ui.get_import_problem(), "");
         assert_eq!(
             r.ui.get_import_warnings().row_count(),
-            1,
-            "the blank entry is listed as left out"
+            2,
+            "the password and the blank entry are listed as left out"
+        );
+        assert_eq!(
+            r.ui.get_import_warnings().row_data(0).unwrap(),
+            "1 entry looks like a password or key and was not imported."
         );
         assert_eq!(r.ctl.borrow().store().all_items().unwrap().len(), 0);
 
