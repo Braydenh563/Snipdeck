@@ -1604,7 +1604,21 @@ where
             Ok(usecase::Started::Waiting(pending)) => {
                 self.start_waiting_paste(item, pending, route, pasted_into, sequence_before, aimed)
             }
-            Err(UseError::Platform(snipdeck_platform::pipeline::Error::Superseded)) => {
+            Err(error) => self.use_stopped(&request, selection, erase, error),
+        }
+    }
+
+    /// The use of `request` ended in `error`: called off, waiting for a form's answers, or failed.
+    fn use_stopped(
+        &mut self,
+        request: &UseRequest,
+        selection: Option<String>,
+        erase: Option<Erasing<'_>>,
+        error: UseError,
+    ) -> UseResult {
+        let (item, mode, transform) = (request.item, request.mode, request.transform);
+        match error {
+            UseError::Platform(snipdeck_platform::pipeline::Error::Superseded) => {
                 // The clipboard is back as it was, but a sensitive Files item already wrote its
                 // plaintext copies: they go on the timer too (`Pasted` arms no clipboard clear).
                 self.schedule_clipboard_clear(item, UseOutcome::Pasted);
@@ -1612,11 +1626,11 @@ where
             }
             // The paste was called off but the item is still on the clipboard: it is cleared
             // like a copy would be.
-            Err(UseError::Platform(snipdeck_platform::pipeline::Error::SupersededLeft)) => {
+            UseError::Platform(snipdeck_platform::pipeline::Error::SupersededLeft) => {
                 self.schedule_clipboard_clear(item, UseOutcome::PastedNotRestored);
                 UseResult::Cancelled
             }
-            Err(UseError::NeedsAnswers(_)) => {
+            UseError::NeedsAnswers(_) => {
                 match self.open_fill(item, mode, transform, selection) {
                     Ok(()) => {
                         // The typed code goes when the form is confirmed, not before.
@@ -1634,7 +1648,7 @@ where
                     }
                 }
             }
-            Err(error) => {
+            error => {
                 self.show_toast(toast::after_error(&error));
                 UseResult::Failed
             }
