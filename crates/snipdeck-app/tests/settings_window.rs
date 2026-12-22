@@ -2367,22 +2367,22 @@ fn note_args(n: &snipdeck_portable::Note) -> Vec<String> {
         N::UnmappedVariables { label, tokens } | N::UnmappedEspansoVariables { label, tokens } => {
             v(&[label, tokens])
         }
-        N::VariablesDoNotFit { label } => v(&[label]),
-        N::SwitchedOff { label } => v(&[label]),
-        N::DateShift { what } => v(&[what]),
+        N::VariablesDoNotFit { label } | N::SwitchedOff { label } | N::LooseMatching { label } => {
+            v(&[label])
+        }
         N::DateLanguage { what, locale } => v(&[what, locale]),
         N::AppFilter { what, apps } => v(&[what, apps]),
         N::TriggerOnlyOne { label, triggers } | N::TriggerBadShape { label, triggers } => {
             v(&[label, triggers])
         }
-        N::LooseMatching { label } => v(&[label]),
-        N::CaseStyle { what } => v(&[what]),
         N::DisabledFile { name } => v(&[name]),
         N::NotAMatch { what }
         | N::RegexTriggerOnly { what }
         | N::NoTrigger { what }
         | N::MarkupKept { what }
-        | N::NoText { what } => v(&[what]),
+        | N::NoText { what }
+        | N::DateShift { what }
+        | N::CaseStyle { what } => v(&[what]),
         N::DateFormat { what, format } => v(&[what, format]),
         N::FormField { what, name } => v(&[what, name]),
         N::ColumnsCut { file } | N::FirstRowImported { file } => v(&[file]),
