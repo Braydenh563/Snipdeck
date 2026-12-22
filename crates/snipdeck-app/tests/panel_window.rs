@@ -1401,12 +1401,13 @@ fn a_drag_after_the_panels_rows_changed_places_moves_the_card_under_the_pointer(
             i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(100));
             slint::platform::update_timers_and_animations();
         };
-        drag(0, 1);
-        let mut want = before.clone();
-        want.swap(0, 1);
-        assert_eq!(r.titles(), want);
-        drag(0, 1);
-        assert_eq!(r.titles(), before);
+        let mut want = before;
+        for (from, onto) in [(0, 1), (0, 1), (1, 2), (0, 2), (2, 0), (1, 2)] {
+            drag(from, onto);
+            let card = want.remove(from);
+            want.insert(onto, card);
+            assert_eq!(r.titles(), want, "row {from} onto row {onto}");
+        }
     });
 }
 

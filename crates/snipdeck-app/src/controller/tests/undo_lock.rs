@@ -869,6 +869,26 @@ fn undo_after_a_purge_dropped_a_bulk_move_leaves_the_other_row_in_its_new_list()
     assert_eq!(w.ctl.store.item(two).expect("Two").list_id, moved_to);
 }
 
+/// Two drags in one list that have nothing to do with each other.
+#[test]
+fn undo_after_a_purge_dropped_one_drag_still_takes_back_another() {
+    let mut w = world();
+    let list = w.ctl.store.item(w.ids[0]).expect("item").list_id;
+    let five = add(&mut w.ctl.store, list, ItemKind::Text, "Five", "fifth");
+    w.ctl.library_changed();
+    w.ctl.main_open(Section::List(list));
+    w.ctl.main_drop_row(0, 1);
+    w.ctl.main_drop_row(4, 3);
+    assert_eq!(
+        titles(&w, list),
+        ["Two", "One", "Three", "Five", "Greeting"]
+    );
+    delete(&mut w, &[five]);
+    w.ctl.purge_entries(&[Trashable::Item(five)]);
+    w.ctl.undo();
+    assert_eq!(titles(&w, list), ["One", "Two", "Three", "Greeting"]);
+}
+
 #[test]
 fn redo_of_a_copy_whose_original_is_gone_puts_it_with_its_group() {
     let mut w = world();
@@ -922,4 +942,75 @@ fn undo_of_a_drag_out_of_a_group_whose_parent_holds_only_trash_brings_both_back(
     assert_eq!(nested(&w), [], "the drag empties both");
     w.ctl.undo();
     assert_eq!(nested(&w), [(0, vec![two]), (1, vec![two])]);
+}
+
+// ---- Delete list, keeping its items ---------------------------------------------------------------
+
+/// Every row of the open list with its title, depth and fold, header rows included, and what each
+/// group is coloured.
+type Shape = (
+    Vec<(String, bool, usize, bool)>,
+    Vec<Option<snipdeck_core::ListAccent>>,
+);
+
+fn list_shape(w: &mut World, list: snipdeck_core::ListId) -> Shape {
+    w.ctl.library_changed();
+    w.ctl.main_open(Section::List(list));
+    let rows = w.ctl.main_screen().rows;
+    let groups = w.ctl.store.groups_of(list).expect("groups");
+    (
+        rows.iter()
+            .map(|r| {
+                let folded = r.header.as_ref().is_some_and(|h| h.collapsed);
+                (r.title.clone(), r.header.is_some(), r.depth, folded)
+            })
+            .collect(),
+        groups.iter().map(|g| g.group.colour).collect(),
+    )
+}
+
+/// One, Outer[Inner[Two], Three], Greeting, Folded[Five, Six]: in an order made by hand.
+fn list_with_groups(w: &mut World) -> snipdeck_core::ListId {
+    let list = w.ctl.store.item(w.ids[0]).expect("item").list_id;
+    let five = add(&mut w.ctl.store, list, ItemKind::Text, "Five", "fifth");
+    let six = add(&mut w.ctl.store, list, ItemKind::Text, "Six", "sixth");
+    let mut group = |name: &str, parent, collapsed, members: &[ItemId]| {
+        let mut g = snipdeck_core::Group::new(list, snipdeck_core::Name::new(name).expect("name"));
+        g.parent = parent;
+        g.collapsed = collapsed;
+        g.colour = Some(snipdeck_core::ListAccent::Blue);
+        w.ctl.store.create_group(&g, members).expect("group");
+        g.id
+    };
+    let outer = group("Outer", None, false, &[w.ids[1], w.ids[2]]);
+    group("Inner", Some(outer), false, &[w.ids[1]]);
+    group("Folded", None, true, &[five, six]);
+    list
+}
+
+#[test]
+fn undo_of_delete_list_keeping_its_items_brings_its_groups_back() {
+    use crate::controller::main_ctl::boards::ListContents;
+    for contents in 0..2 {
+        let mut w = world();
+        let list = list_with_groups(&mut w);
+        let before = list_shape(&mut w, list);
+        let contents = if contents == 0 {
+            ListContents::Keep
+        } else {
+            ListContents::MoveTo(w.links_list)
+        };
+        w.ctl.main_delete_list(list, contents);
+        assert!(w.ctl.store.list(list).is_err(), "deleted");
+        for turn in 0..2 {
+            w.ctl.undo();
+            assert_eq!(
+                list_shape(&mut w, list),
+                before,
+                "{contents:?}, turn {turn}"
+            );
+            w.ctl.redo();
+            assert!(w.ctl.store.list(list).is_err(), "deleted again");
+        }
+    }
 }

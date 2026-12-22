@@ -31,3 +31,28 @@
 ## Batch 2, first item (hub, 12:12 UTC, HIGH; word for word)
 
 First item of your batch 2, HIGH, from round 7 blind A (3 of 3 on a966f04e): Main window, a list with two groups, the first folded: dragging a card moves a different one. List: AAA BBB (group One) CCC DDD (group Two) EEE FFF GGG. Fold One, drag DDD below GGG. Stored: CCC moved out of its group, DDD stayed. Undo restores it. Likely a visible-row index used as a full-list index. Tests first, through the real drop path, then fix where the drop turns rows into items (carry ids, not indexes), for: Main and Panel; one and several folded groups; nested groups; a multi-selection drag; a drop inside, above and below a folded group; a drop on a tab; a filtered or sorted list; keyboard moves (Alt+Up/Down, Ctrl+G) with a folded group above. Also from audit 7 A, with proof patches on claude/audit-7-a under docs/reviews/audit-round-7/a-proofs: flows-group-three-levels-move and flows-panel-palette-group (read a-flows.md for them). If #270 is otherwise ready, send its sha first and put this in a new commit after it. #263 works on Main's highlight and the Details/Delete row drifting apart after a save or re-sort: do not touch the cursor code, tell the hub if needed.
+
+## More from the hub (12:15 to 13:12 UTC), in this order
+1. Drag, wanted early: also plain lists (A to F: drag C below E, D below E, E below F), Main cards, rows
+   and tiles, tabs, the Panel; a drag that does nothing is a failure too. Pushed in 4db62078 together
+   with the group-split fix.
+2. HIGH, own sha: "Delete list" with the default choice, then Undo, the toast's Undo or Restore from the
+   Trash: groups (names, nesting, colour, folded), membership and manual order must come back, also after
+   a restart if the Trash promises that.
+3. Audit 7 B F1 (docs/reviews/audit-round-7/patches on claude/audit-7-b): several marked items dragged or
+   Alt-moved onto a group header, only one moves (group_ctl.rs:873, :1089). F2 is done in 4db62078.
+4. Blind 7 A M8 (docs/reviews/blind-round-7/a.md on claude/blind-7-a): a card dropped on the FIRST card of
+   a group goes to the end of the group above. Expected: lower half = into this group after that card,
+   upper half = into this group before it. Folded and unfolded.
+5. Lows, only if small. L9: Ctrl+G on an item in a group nests at once; Escape in the name field should
+   take it back. L12: Alt+Down on the last item of a group jumps over the next item, and the toast says
+   "position 4 of 5" with 4 items.
+The P2 session takes M9 and M12, with small changes in history_ctl.rs.
+
+## State at 14:40 UTC
+- Delete list: Undo and Redo bring the groups back (test pushed). Restore from the Trash loses them: asked
+  the hub whether to add migration 20 (`list_kept_items.group_id`). Its red test is not pushed; it deletes
+  `list_with_groups` with `ListContents::Keep`, calls `restore(&[Key::List(list)])` and compares `list_shape`.
+- Low, old (review of 4db62078): a failed read taken for "gone" at history_ctl.rs `undo_targets` filter,
+  `group_exists` and the `lists()` read in the Undo of an import; a group header dragged onto a sidebar
+  list, tag or the Trash does nothing and says nothing.
