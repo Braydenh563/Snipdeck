@@ -30,8 +30,12 @@ pub const HISTORY_LIMIT: usize = 100;
 
 /// The most bytes the whole history (both stacks) keeps in memory: the blobs of undone
 /// creations and the texts of edits. Past it the oldest steps are forgotten, whatever the count.
-/// The newest step is always kept, even when it alone is bigger.
+/// The newest step of a stack is always kept, even when it alone is bigger.
 pub const HISTORY_BYTE_BUDGET: usize = 64 << 20;
+
+/// A step smaller than this is never forgotten to make room: both stacks full of them still fit
+/// the budget, so forgetting one would lose an Undo and free next to nothing.
+const LIGHT_STEP: usize = HISTORY_BYTE_BUDGET / (2 * HISTORY_LIMIT);
 
 /// What a step did, for the words of the Undo and Redo buttons.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -671,14 +675,17 @@ impl Step {
         self.changes.iter().rev().map(Change::inverse).collect()
     }
 
-    /// The bytes this step keeps in memory: blobs held for Redo and the texts of edits.
+    /// The bytes this step keeps in memory: blobs and inline contents held for Redo, and the
+    /// texts and formats of edits.
     #[must_use]
     pub fn bytes(&self) -> usize {
         fn snap(s: &Snap) -> usize {
-            s.text.as_ref().map_or(0, String::len) + s.blobs.iter().map(Vec::len).sum::<usize>()
+            s.text.as_ref().map_or(0, String::len)
+                + s.formats.as_ref().map_or(0, inline_bytes)
+                + s.blobs.iter().map(Vec::len).sum::<usize>()
         }
         fn item(m: &MadeItem) -> usize {
-            m.blobs.iter().map(Vec::len).sum()
+            m.blobs.iter().map(Vec::len).sum::<usize>() + inline_bytes(&m.formats)
         }
         fn list(m: &MadeList) -> usize {
             m.items.iter().map(item).sum()
@@ -771,7 +778,8 @@ impl Step {
     }
 
     /// Whether `other` names an item this step names (or sits beside): then the two cannot be
-    /// taken back in either order without one undoing part of the other.
+    /// taken back in either order without one undoing part of the other. Also whether this step,
+    /// the later one, may have moved the row `other` puts an item back under.
     #[must_use]
     pub fn overlaps(&self, other: &Self) -> bool {
         let (mine, theirs) = (self.names(), other.names());
@@ -783,7 +791,22 @@ impl Step {
                 .collect::<Vec<_>>()
         };
         let theirs_all = all(&theirs);
-        all(&mine).iter().any(|id| theirs_all.contains(id))
+        // The rows `other`'s moved items sat under: moving a group or a nest names only where
+        // it lands, not the rows it carries, so any such move may have taken one of them.
+        let below: Vec<ItemId> = other
+            .changes
+            .iter()
+            .filter_map(|c| match c {
+                Change::Place { from, .. } => from.prev,
+                _ => None,
+            })
+            .collect();
+        let moved_a_run = self
+            .changes
+            .iter()
+            .any(|c| matches!(c, Change::MoveRun { .. } | Change::Reparent { .. }));
+        (!below.is_empty() && (moved_a_run || below.iter().any(|id| mine.items.contains(id))))
+            || all(&mine).iter().any(|id| theirs_all.contains(id))
             || mine.stored.iter().any(|t| {
                 matches!(t, Trashable::List(_) | Trashable::Board(_)) && theirs.stored.contains(t)
             })
@@ -821,6 +844,56 @@ impl Step {
             .chain(names.items.into_iter().map(Trashable::Item))
             .collect()
     }
+}
+
+/// The bytes `formats` holds itself: its inline contents (a blob is only named).
+fn inline_bytes(formats: &snipdeck_core::Formats) -> usize {
+    contents(formats)
+        .iter()
+        .map(|c| match c {
+            snipdeck_core::Content::Inline(inline) => inline.as_bytes().len(),
+            snipdeck_core::Content::Blob { .. } => 0,
+        })
+        .sum()
+}
+
+/// Every content of `formats`, in order.
+pub(crate) fn contents(formats: &snipdeck_core::Formats) -> Vec<&snipdeck_core::Content> {
+    use snipdeck_core::Format;
+    formats
+        .iter()
+        .flat_map(|format| match format {
+            Format::Text(c) | Format::Html(c) | Format::Rtf(c) | Format::Png(c) => vec![c],
+            Format::Files(files) => files
+                .iter()
+                .map(snipdeck_core::FileEntry::content)
+                .collect(),
+        })
+        .collect()
+}
+
+/// The oldest step of a stack (oldest first) that holds enough to be worth forgetting; never
+/// the newest.
+fn oldest_heavy<'a>(stack: impl ExactSizeIterator<Item = &'a Step>) -> Option<usize> {
+    let newest = stack.len().checked_sub(1)?;
+    stack.take(newest).position(|s| s.bytes() >= LIGHT_STEP)
+}
+
+/// The places of step `at` and of the older steps that overlap it or one already listed, last
+/// place first, so they can be removed in turn.
+fn with_dependants<'a>(stack: impl Iterator<Item = &'a Step>, at: usize) -> Vec<usize> {
+    let older: Vec<&Step> = stack.take(at + 1).collect();
+    let mut gone = vec![at];
+    for i in (0..at).rev() {
+        // Either way round: in the redo stack the lower place holds the newer action.
+        if gone
+            .iter()
+            .any(|&g| older[g].overlaps(older[i]) || older[i].overlaps(older[g]))
+        {
+            gone.push(i);
+        }
+    }
+    gone
 }
 
 /// The undo and redo stacks.
@@ -982,23 +1055,27 @@ impl History {
         self.undo.iter().chain(&self.redo).map(Step::bytes).sum()
     }
 
-    /// Enforces the step count and the byte budget: the oldest undo steps go first, then the
-    /// oldest redo steps; the newest step of a stack stays.
+    /// Enforces the step count and the byte budget. Over the budget, the oldest step that holds
+    /// real memory goes first, undo before redo, with the older steps of its stack that could
+    /// not be applied without it. A light step is never dropped for room, and the newest step
+    /// of a stack stays.
     fn trim(&mut self) {
         while self.undo.len() > HISTORY_LIMIT {
             self.undo.pop_front();
         }
         let mut total = self.bytes();
         while total > HISTORY_BYTE_BUDGET {
-            let gone = if self.undo.len() > 1 {
-                self.undo.pop_front()
-            } else if self.redo.len() > 1 {
-                Some(self.redo.remove(0))
+            if let Some(at) = oldest_heavy(self.undo.iter()) {
+                for i in with_dependants(self.undo.iter(), at) {
+                    total -= self.undo.remove(i).map_or(0, |s| s.bytes());
+                }
+            } else if let Some(at) = oldest_heavy(self.redo.iter()) {
+                for i in with_dependants(self.redo.iter(), at) {
+                    total -= self.redo.remove(i).bytes();
+                }
             } else {
-                None
-            };
-            let Some(gone) = gone else { break };
-            total -= gone.bytes();
+                break;
+            }
         }
     }
 
@@ -1156,6 +1233,129 @@ mod tests {
         h.record(Action::Edit, edit_of(1 << 20));
         h.record(Action::Edit, edit_of(HISTORY_BYTE_BUDGET + 1));
         assert_eq!(h.undo_len(), 1, "only the newest, which alone is over");
+    }
+
+    /// A creation undone, whose Redo holds `bytes` of blobs.
+    fn undo_a_paste(h: &mut History, bytes: usize) {
+        use snipdeck_core::{Item, ItemKind, ListId, Placement, Timestamp};
+        let now: Timestamp = "2026-10-17T10:30:00Z".parse().unwrap();
+        let item = Item::new(ListId::generate(), "p".to_owned(), ItemKind::Image, now);
+        let id = h.peek_undo(None).unwrap().id;
+        h.undone(
+            id,
+            Some(vec![Made::Item(Box::new(MadeItem {
+                item,
+                formats: text_formats(1),
+                blobs: vec![vec![0; bytes]],
+                trigger: None,
+                at: Placement::Last,
+                group: None,
+            }))]),
+        );
+    }
+
+    fn text_formats(len: usize) -> snipdeck_core::Formats {
+        snipdeck_core::Formats::new(vec![snipdeck_core::Format::Text(
+            snipdeck_core::Content::Inline(snipdeck_core::Inline::new(vec![b'x'; len]).unwrap()),
+        )])
+        .unwrap()
+    }
+
+    #[test]
+    fn small_steps_are_not_dropped_when_redo_holds_the_bytes() {
+        let mut h = History::new();
+        for _ in 0..40 {
+            h.record(Action::Edit, edit_of(100));
+        }
+        for _ in 0..6 {
+            let id = ItemId::generate();
+            h.record(Action::Add, vec![Change::Create(vec![Trashable::Item(id)])]);
+        }
+        for _ in 0..6 {
+            undo_a_paste(&mut h, 12 << 20);
+        }
+        assert!(h.bytes() <= HISTORY_BYTE_BUDGET, "{} bytes", h.bytes());
+        assert_eq!(h.undo_len(), 40, "dropping these would free nothing");
+    }
+
+    #[test]
+    fn a_big_old_step_goes_without_the_small_ones_around_it() {
+        let mut h = History::new();
+        let small = h.record(Action::Edit, edit_of(100)).unwrap();
+        let big = h.record(Action::Edit, edit_of(40 << 20)).unwrap();
+        h.record(Action::Edit, edit_of(40 << 20));
+        assert!(h.peek_undo(Some(big)).is_none());
+        assert!(h.peek_undo(Some(small)).is_some());
+        assert_eq!(h.undo_len(), 2);
+    }
+
+    #[test]
+    fn inline_contents_count_toward_the_budget() {
+        use snipdeck_core::{Item, ItemKind, ListId, Placement, Timestamp};
+        let now: Timestamp = "2026-10-17T10:30:00Z".parse().unwrap();
+        let item = Item::new(ListId::generate(), "a".to_owned(), ItemKind::Text, now);
+        let made = MadeItem {
+            item: item.clone(),
+            formats: text_formats(1000),
+            blobs: Vec::new(),
+            trigger: None,
+            at: Placement::Last,
+            group: None,
+        };
+        let snap = Snap {
+            item,
+            text: None,
+            formats: Some(text_formats(500)),
+            blobs: vec![vec![0; 200]],
+            trigger: None,
+        };
+        let step = Step {
+            id: 1,
+            action: Action::Edit,
+            changes: vec![
+                Change::Recreate(vec![Made::Item(Box::new(made))]),
+                Change::Update {
+                    before: Box::new(snap.clone()),
+                    after: Box::new(snap),
+                },
+            ],
+        };
+        assert_eq!(step.bytes(), 2400);
+    }
+
+    #[test]
+    fn a_run_moved_since_takes_the_older_move_s_button_away() {
+        use snipdeck_core::ListId;
+        let seat = |list, prev| snipdeck_store::Seat {
+            list,
+            group: None,
+            rank: 5,
+            prev,
+        };
+        let (from, to) = (ListId::generate(), ListId::generate());
+        let mut h = History::new();
+        let moved = h
+            .record(
+                Action::Move,
+                vec![Change::Place {
+                    id: ItemId::generate(),
+                    from: seat(from, Some(ItemId::generate())),
+                    to: seat(to, None),
+                }],
+            )
+            .unwrap();
+        assert!(h.can_undo(moved));
+        // Moving a group names only where it went, not its members: the row above the moved
+        // item may be one of them.
+        h.record(
+            Action::Reorder,
+            vec![Change::MoveRun {
+                group: snipdeck_core::GroupId::generate(),
+                from: Placement::First,
+                to: Placement::Last,
+            }],
+        );
+        assert!(!h.can_undo(moved));
     }
 
     #[test]

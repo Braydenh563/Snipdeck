@@ -794,6 +794,28 @@ fn the_check_on_a_worker_still_reports_a_damaged_search_index() {
     assert_eq!(toast(&ctl.borrow()), Some(ToastMessage::LibraryProblem));
 }
 
+/// The check must not start beside an import (or a rebuild) that is being read or written: it
+/// stays due and runs at a later tick.
+#[test]
+fn the_weekly_check_stays_due_while_an_import_runs() {
+    let dir = tempfile::tempdir().expect("dir");
+    let ctl = Rc::new(RefCell::new(start(dir.path())));
+    let src = tempfile::tempdir().expect("src");
+    let source = notes(src.path(), &["alpha text"]);
+    let m = scheduler(dir.path());
+
+    let read = job(ctl.borrow_mut().begin_apply_import(&source));
+    assert!(tick(&m, &ctl).is_none(), "no check beside the read");
+    let write = write_job(&mut ctl.borrow_mut(), read);
+    assert!(tick(&m, &ctl).is_none(), "no check beside the write");
+    assert_eq!(m.borrow().state().last_integrity, None);
+
+    finish(&mut ctl.borrow_mut(), write);
+    let jobs = tick(&m, &ctl).expect("the check is still due");
+    snipdeck_app::maintenance::spawn_backup(jobs, &m, &ctl);
+    assert_eq!(m.borrow().state().last_integrity, Some(now().as_second()));
+}
+
 #[test]
 fn a_rebuild_waits_while_the_library_is_being_checked() {
     let dir = tempfile::tempdir().expect("dir");
@@ -815,7 +837,8 @@ fn a_library_being_checked_is_not_erased() {
     let mut ctl = start(dir.path());
     let check = ctl.begin_integrity_check().expect("an on-disk library");
     assert!(!ctl.erase_library(dir.path(), true));
-    assert_eq!(toast(&ctl), Some(ToastMessage::EraseFailed));
+    // Nothing was touched, so it must not read as a half-done erase.
+    assert_eq!(toast(&ctl), Some(ToastMessage::LibraryBeingChecked));
     assert_eq!(ctl.finish_integrity_check(check.run()), Ok(Vec::new()));
 }
 

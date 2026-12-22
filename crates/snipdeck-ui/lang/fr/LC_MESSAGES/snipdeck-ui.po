@@ -984,8 +984,8 @@ msgstr "Impossible de modifier le menu contextuel de l’Explorateur"
 msgid "Couldn’t change the Windows startup entry"
 msgstr "Impossible de modifier l’entrée de démarrage de Windows"
 
-msgid "Couldn’t clear old items out of the Trash. Restart Snipdeck to try again; if it keeps failing, check that the data folder can be written to."
-msgstr "Impossible de vider les anciens extraits de la Corbeille. Redémarrez Snipdeck pour réessayer ; si cela échoue encore, vérifiez que le dossier de données est accessible en écriture."
+msgid "Couldn’t clear old items out of the Trash, so nothing was removed. Restart Snipdeck to try again; if it keeps failing, check that the data folder can be written to."
+msgstr "Impossible de vider les anciens éléments de la Corbeille ; rien n’a donc été supprimé. Redémarrez Snipdeck pour réessayer ; si l’échec persiste, vérifiez que le dossier de données est accessible en écriture."
 
 msgid "Couldn’t erase everything. Quit Snipdeck and try again."
 msgstr "Impossible de tout effacer. Quittez Snipdeck et réessayez."
@@ -2876,6 +2876,9 @@ msgstr "Rien d’utilisé pour l’instant"
 msgid "Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped."
 msgstr "Rien n’a été ajouté. Les dossiers, et les fichiers ou images vides, trop volumineux ou illisibles, sont ignorés."
 
+msgid "Nothing was removed."
+msgstr "Rien n’a été supprimé."
+
 msgid "Nothing was undone: what that step added is already in the Trash"
 msgstr "Rien n’a été annulé : ce que cette étape a ajouté est déjà dans la corbeille"
 
@@ -4274,6 +4277,9 @@ msgstr "Snipdeck n’a ni compte, ni serveur, ni télémétrie, et n’ouvre auc
 msgid "Snipdeck is already running, but it did not answer.\n\nIf it is stuck, end Snipdeck in Task Manager and start it again. If it runs as administrator, close it from its tray icon and start it again."
 msgstr "Snipdeck est déjà en cours d’exécution, mais il n’a pas répondu.\n\nS’il est bloqué, terminez Snipdeck dans le Gestionnaire des tâches puis relancez-le. S’il s’exécute en tant qu’administrateur, fermez-le depuis son icône de la zone de notification puis relancez-le."
 
+msgid "Snipdeck is checking your library. Try again when the check has finished."
+msgstr "Snipdeck vérifie votre bibliothèque. Réessayez une fois la vérification terminée."
+
 msgid "Snipdeck is running. Press {} or use the tray icon."
 msgstr "Snipdeck est en cours d’exécution. Appuyez sur {} ou utilisez l’icône de la zone de notification."
 
@@ -4699,6 +4705,9 @@ msgstr "La clé ouvre les extraits chiffrés des exports enregistrés plus tôt.
 
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "La bibliothèque n’a pas pu être déverrouillée ni modifiée. Rien n’a été modifié."
+
+msgid "The library could not be unlocked or changed. Nothing was changed. If changing the password keeps failing, clear Recent and try again."
+msgstr "La bibliothèque n’a pas pu être déverrouillée ou modifiée. Rien n’a été changé. Si le changement de mot de passe échoue à chaque fois, videz Récents et réessayez."
 
 msgid "The licences of the libraries Snipdeck is built from. Emoji art: Microsoft Fluent Emoji (MIT). Icons: Phosphor (MIT). Emoji names and keywords: Unicode CLDR (Unicode-3.0)."
 msgstr "Les licences des bibliothèques avec lesquelles Snipdeck est construit. Illustrations des emoji : Microsoft Fluent Emoji (MIT). Icônes : Phosphor (MIT). Noms et mots-clés des emoji : Unicode CLDR (Unicode-3.0)."

@@ -106,3 +106,24 @@ fn a_write_after_the_wait_still_waits_for_another_writer() {
     s.add_recent(RecentContent::text("b"), None, at(2)).unwrap();
     release.join().unwrap();
 }
+
+#[test]
+fn opening_folds_a_log_left_by_a_quit_while_a_reader_was_reading() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut s = Store::open(dir.path()).unwrap();
+    let b = board(&mut s, "b");
+    let l = list(&mut s, b.id, "l");
+    let it = item(&mut s, l.id, "t", SECRET);
+    let reader = held_reader(dir.path());
+    s.trash(Trashable::Item(it.id), at(2)).unwrap();
+    assert_eq!(s.purge(at(3)).unwrap(), 1);
+    // The app quits first, then the worker: neither folds the log.
+    drop(s);
+    drop(reader);
+    assert!(wal_len(dir.path()) > 0, "the case needs a log left behind");
+
+    let _s = Store::open(dir.path()).unwrap();
+    assert_eq!(wal_len(dir.path()), 0);
+    let db = std::fs::read(dir.path().join("snipdeck.db")).unwrap();
+    assert!(!db.windows(SECRET.len()).any(|w| w == SECRET.as_bytes()));
+}

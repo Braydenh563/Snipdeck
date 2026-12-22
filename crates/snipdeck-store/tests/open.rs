@@ -435,3 +435,53 @@ fn a_library_from_a_newer_snipdeck_is_not_set_aside_on_request() {
     assert!(!dir.path().join("snipdeck.damaged-9").exists());
     assert!(dir.path().join("snipdeck.db").exists());
 }
+
+#[test]
+fn a_damaged_search_index_is_found_while_another_connection_holds_the_write_lock() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut owner = Store::open(dir.path()).unwrap();
+    let b = board(&mut owner, "B");
+    let l = list(&mut owner, b.id, "L");
+    item(&mut owner, l.id, "alpha", "some searchable body text");
+    item(&mut owner, l.id, "beta", "more searchable body text");
+    let raw = Connection::open(dir.path().join("snipdeck.db")).unwrap();
+    raw.execute("UPDATE item_fts_data SET block = x'0000' WHERE id > 10", [])
+        .unwrap();
+    let reader = Store::open_reader(dir.path(), None).unwrap();
+    // The check must neither need the write lock nor make a save wait for it.
+    raw.execute_batch("BEGIN IMMEDIATE").unwrap();
+    let start = std::time::Instant::now();
+    let problems = reader.check_integrity().unwrap();
+    let took = start.elapsed();
+    raw.execute_batch("ROLLBACK").unwrap();
+    assert!(
+        problems.iter().any(|p| p.contains("full-text index")),
+        "{problems:?}"
+    );
+    assert!(
+        took < std::time::Duration::from_millis(900),
+        "waited {took:?}"
+    );
+}
+
+#[test]
+fn a_search_index_that_disagrees_with_its_content_is_reported() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut owner = Store::open(dir.path()).unwrap();
+    let b = board(&mut owner, "B");
+    let l = list(&mut owner, b.id, "L");
+    item(&mut owner, l.id, "alpha", "some searchable body text");
+    let raw = Connection::open(dir.path().join("snipdeck.db")).unwrap();
+    // The stored row says one thing, the index was built from another.
+    assert_eq!(
+        raw.execute("UPDATE item_fts_content SET c0 = 'omega'", [])
+            .unwrap(),
+        1
+    );
+    let reader = Store::open_reader(dir.path(), None).unwrap();
+    let problems = reader.check_integrity().unwrap();
+    assert!(
+        problems.iter().any(|p| p.contains("full-text index")),
+        "{problems:?}"
+    );
+}

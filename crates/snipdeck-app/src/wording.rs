@@ -574,6 +574,8 @@ where
         ToastMessage::NotOpened => t.invoke_not_opened(),
         ToastMessage::DraftNotSaved => t.invoke_draft_not_saved(),
         ToastMessage::ChangeFailed(cause) => t.invoke_change_failed(cause.code()),
+        ToastMessage::LibraryBeingChecked => t.invoke_library_being_checked(),
+        ToastMessage::DeleteFailed(cause) => t.invoke_delete_failed(cause.code()),
         ToastMessage::ScreenshotFailed => t.invoke_screenshot_failed(),
         ToastMessage::ThemeSet(theme) => t.invoke_theme_set(match theme {
             Theme::System => 0,

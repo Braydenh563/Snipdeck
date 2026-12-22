@@ -744,7 +744,9 @@ fn kinds_of(ctl: &Ctl, id: ItemId) -> Vec<FormatKind> {
 
 #[test]
 fn an_undo_that_can_only_bring_back_the_text_says_so() {
-    let (mut ctl, id) = rich_item_open_with(&vec![b'x'; 1 << 20]);
+    // More formatting than the whole history may hold is not kept for Undo.
+    let too_much = snipdeck_app::history::HISTORY_BYTE_BUDGET + 1;
+    let (mut ctl, id) = rich_item_open_with(&vec![b'x'; too_much]);
     let v = view(&ctl);
     ctl.item_editor_save(&EditorInput {
         content: "plain".into(),

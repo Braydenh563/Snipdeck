@@ -980,8 +980,8 @@ msgstr "无法更改资源管理器右键菜单"
 msgid "Couldn’t change the Windows startup entry"
 msgstr "无法更改 Windows 开机启动项"
 
-msgid "Couldn’t clear old items out of the Trash. Restart Snipdeck to try again; if it keeps failing, check that the data folder can be written to."
-msgstr "无法清理回收站中的旧片段。请重启 Snipdeck 重试；如果仍然失败，请检查数据文件夹是否可写入。"
+msgid "Couldn’t clear old items out of the Trash, so nothing was removed. Restart Snipdeck to try again; if it keeps failing, check that the data folder can be written to."
+msgstr "无法清除回收站中的旧片段，因此没有删除任何内容。请重启 Snipdeck 后重试；如果仍然失败，请检查数据文件夹是否可写。"
 
 msgid "Couldn’t erase everything. Quit Snipdeck and try again."
 msgstr "无法全部删除。请退出 Snipdeck 后重试。"
@@ -2859,6 +2859,9 @@ msgstr "尚未使用过任何片段"
 msgid "Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped."
 msgstr "未添加任何内容。文件夹，以及为空、太大或无法读取的文件或图片会被跳过。"
 
+msgid "Nothing was removed."
+msgstr "没有删除任何内容。"
+
 msgid "Nothing was undone: what that step added is already in the Trash"
 msgstr "未撤销任何内容：这一步添加的内容已在回收站中"
 
@@ -4245,6 +4248,9 @@ msgstr "Snipdeck 没有账户、没有服务器、没有遥测，也不开放任
 msgid "Snipdeck is already running, but it did not answer.\n\nIf it is stuck, end Snipdeck in Task Manager and start it again. If it runs as administrator, close it from its tray icon and start it again."
 msgstr "Snipdeck 已在运行，但没有响应。\n\n如果它卡住了，请在任务管理器中结束 Snipdeck，然后重新启动。如果它以管理员身份运行，请从托盘图标关闭它，然后重新启动。"
 
+msgid "Snipdeck is checking your library. Try again when the check has finished."
+msgstr "Snipdeck 正在检查您的库。请在检查完成后重试。"
+
 msgid "Snipdeck is running. Press {} or use the tray icon."
 msgstr "Snipdeck 正在运行。按 {} 或使用托盘图标。"
 
@@ -4664,6 +4670,9 @@ msgstr "该密钥用于打开你之前保存的导出文件中的加密片段。
 
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "无法解锁或更改资料库。未做任何更改。"
+
+msgid "The library could not be unlocked or changed. Nothing was changed. If changing the password keeps failing, clear Recent and try again."
+msgstr "无法解锁或更改库。未做任何更改。如果更改密码一直失败，请清除“最近”后重试。"
 
 msgid "The licences of the libraries Snipdeck is built from. Emoji art: Microsoft Fluent Emoji (MIT). Icons: Phosphor (MIT). Emoji names and keywords: Unicode CLDR (Unicode-3.0)."
 msgstr "构成 Snipdeck 的库的许可证。表情符号图片：Microsoft Fluent Emoji (MIT)。图标：Phosphor (MIT)。表情符号名称和关键词：Unicode CLDR (Unicode-3.0)。"
