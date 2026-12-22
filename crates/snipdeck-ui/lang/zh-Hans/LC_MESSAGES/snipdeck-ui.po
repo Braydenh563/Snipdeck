@@ -6006,6 +6006,10 @@ msgid "{} file in this archive is not known to this version and was left out."
 msgid_plural "{} files in this archive are not known to this version and were left out."
 msgstr[0] "此压缩包中有 {} 个文件本版本无法识别，已省略。"
 
+msgid "{} file was not imported: only .txt and .md files are."
+msgid_plural "{} files were not imported: only .txt and .md files are."
+msgstr[0] "有 {} 个文件未导入：只导入 .txt 和 .md 文件。"
+
 msgid "{} file, {} in all"
 msgid_plural "{} files, {} in all"
 msgstr[0] "{} 个文件，共 {} 个"
@@ -6098,6 +6102,10 @@ msgstr[0] "已取消置顶 {} 个片段"
 msgid "{} item with an attachment that could not be read was left out when this file was made."
 msgid_plural "{} items with an attachment that could not be read were left out when this file was made."
 msgstr[0] "创建此文件时，有 {} 个带有无法读取的附件的片段被排除在外。"
+
+msgid "{} list name, with its board’s name in front, was too long and was cut."
+msgid_plural "{} list names, with their board’s name in front, were too long and were cut."
+msgstr[0] "有 {} 个列表名称在加上看板名称后过长，已截断。"
 
 msgid "{} match in all boards"
 msgid_plural "{} matches in all boards"

@@ -20,6 +20,11 @@ pub enum Warning {
         /// The archive's `format_version`.
         found: String,
     },
+    /// Files in a folder that are not `.txt` or `.md` were passed over.
+    OtherFiles {
+        /// How many files.
+        count: usize,
+    },
     /// The archive holds files this version does not know; they were ignored.
     UnknownEntries {
         /// How many.
@@ -276,6 +281,11 @@ pub enum Note {
         /// How many.
         count: usize,
     },
+    /// `Board / List` names over the limit were cut when boards were made one.
+    ListNamesCut {
+        /// How many lists.
+        count: usize,
+    },
     /// Titles or source apps over the limit were cut.
     TitleCut {
         /// How many items.
@@ -402,6 +412,12 @@ impl fmt::Display for Note {
                 plural(count, "entry looks", "entries look"),
                 plural(count, "was", "were")
             ),
+            Self::ListNamesCut { count } => write!(
+                f,
+                "{count} list {} with the board name in front {} cut to fit",
+                plural(count, "name", "names"),
+                plural(count, "was", "were")
+            ),
             Self::TitleCut {
                 count,
                 title_chars,
@@ -432,6 +448,12 @@ impl fmt::Display for Warning {
                 f,
                 "the archive uses format version {found}, newer than this Snipdeck knows; \
                  unknown fields were ignored"
+            ),
+            Self::OtherFiles { count } => write!(
+                f,
+                "{count} {} not .txt or .md and {} not imported",
+                plural(count, "file is", "files are"),
+                plural(count, "was", "were")
             ),
             Self::UnknownEntries { count } => {
                 write!(

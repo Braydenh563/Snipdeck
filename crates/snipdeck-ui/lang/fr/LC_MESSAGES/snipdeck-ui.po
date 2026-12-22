@@ -6062,6 +6062,11 @@ msgid_plural "{} files in this archive are not known to this version and were le
 msgstr[0] "{} fichier de cette archive n’est pas connu de cette version et a été laissé de côté."
 msgstr[1] "{} fichiers de cette archive ne sont pas connus de cette version et ont été laissés de côté."
 
+msgid "{} file was not imported: only .txt and .md files are."
+msgid_plural "{} files were not imported: only .txt and .md files are."
+msgstr[0] "{} fichier n’a pas été importé : seuls les fichiers .txt et .md le sont."
+msgstr[1] "{} fichiers n’ont pas été importés : seuls les fichiers .txt et .md le sont."
+
 msgid "{} file, {} in all"
 msgid_plural "{} files, {} in all"
 msgstr[0] "{} fichier, {} au total"
@@ -6163,6 +6168,11 @@ msgid "{} item with an attachment that could not be read was left out when this 
 msgid_plural "{} items with an attachment that could not be read were left out when this file was made."
 msgstr[0] "{} extrait avec une pièce jointe illisible a été laissé de côté à la création de ce fichier."
 msgstr[1] "{} extraits avec une pièce jointe illisible ont été laissés de côté à la création de ce fichier."
+
+msgid "{} list name, with its board’s name in front, was too long and was cut."
+msgid_plural "{} list names, with their board’s name in front, were too long and were cut."
+msgstr[0] "{} nom de liste, précédé du nom du tableau, était trop long et a été coupé."
+msgstr[1] "{} noms de liste, précédés du nom du tableau, étaient trop longs et ont été coupés."
 
 msgid "{} match in all boards"
 msgid_plural "{} matches in all boards"

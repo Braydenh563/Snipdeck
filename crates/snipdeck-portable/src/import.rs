@@ -288,6 +288,11 @@ pub fn decode_archive<'a, R: Read + Seek + Send + 'a>(
             source_chars: SOURCE_APP_CHARS,
         }));
     }
+    if built.names_cut > 0 {
+        report.warn(Warning::Note(Note::ListNamesCut {
+            count: built.names_cut,
+        }));
+    }
     if manifest.sensitive_omitted > 0 {
         report.warn(Warning::SensitiveOmittedByExport {
             count: manifest.sensitive_omitted,
@@ -370,6 +375,8 @@ struct Built {
     unreferenced: usize,
     /// Items whose title or source app was cut to its cap.
     truncated: usize,
+    /// Lists whose `Board / List` name was cut.
+    names_cut: usize,
 }
 
 /// The longest item title an archive may bring, in characters; longer ones are cut.
@@ -499,6 +506,7 @@ fn build_plan<R: Read + Seek>(
         group_index: HashMap::new(),
         seen_items: HashSet::new(),
         truncated: 0,
+        names_cut: 0,
     };
     let (tags, tag_colours, tag_parents) = builder.read_tags(&doc.tags)?;
     let mut plan = Plan {
@@ -570,6 +578,7 @@ fn build_plan<R: Read + Seek>(
         plan,
         unreferenced,
         truncated: builder.truncated,
+        names_cut: builder.names_cut,
     })
 }
 
@@ -653,6 +662,8 @@ struct Builder<'a, R: Read + Seek> {
     seen_items: HashSet<ItemId>,
     /// Items whose title or source app was cut.
     truncated: usize,
+    /// Lists whose `Board / List` name was cut.
+    names_cut: usize,
 }
 
 impl<R: Read + Seek> Builder<'_, R> {
@@ -776,7 +787,9 @@ impl<R: Read + Seek> Builder<'_, R> {
         unique(&mut self.seen_lists, id, "list")?;
         let mut name = parse_name(&dto.name, "list")?;
         if let Some(board) = prefix {
-            name = board_name(&format!("{board} / {name}"), "List")?;
+            let joined = format!("{board} / {name}");
+            self.names_cut += usize::from(joined.chars().count() > Name::MAX_CHARS);
+            name = board_name(&joined, "List")?;
         }
         let mut list = PlanList::new(name, parse_time(&dto.created_at, "list creation")?);
         list.origin = Some(id);

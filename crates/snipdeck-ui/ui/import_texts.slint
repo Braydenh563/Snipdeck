@@ -13,6 +13,9 @@ export global ImportTexts {
     pure public function unknown-entries(count: int) -> string {
         return @tr("{} file in this archive is not known to this version and was left out." | "{} files in this archive are not known to this version and were left out." % count, count);
     }
+    pure public function other-files(count: int) -> string {
+        return @tr("{} file was not imported: only .txt and .md files are." | "{} files were not imported: only .txt and .md files are." % count, count);
+    }
     pure public function unreferenced-assets(count: int) -> string {
         return @tr("{} picture or file that no item uses was left out." | "{} pictures or files that no item uses were left out." % count, count);
     }
@@ -142,6 +145,9 @@ export global ImportTexts {
     }
     pure public function note-secrets-left-out(count: int) -> string {
         return @tr("{} entry looks like a password or key and was not imported." | "{} entries look like passwords or keys and were not imported." % count, count);
+    }
+    pure public function note-list-names-cut(count: int) -> string {
+        return @tr("{} list name, with its board’s name in front, was too long and was cut." | "{} list names, with their board’s name in front, were too long and were cut." % count, count);
     }
     pure public function note-title-cut(count: int, title: int, source: int) -> string {
         return @tr("{} item had a title or source app longer than {} or {} characters, and it was cut." | "{} items had a title or source app longer than {} or {} characters, and it was cut." % count, count, title, source);

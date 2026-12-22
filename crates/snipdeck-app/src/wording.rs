@@ -229,6 +229,7 @@ pub fn import_warning_text(window: &SettingsPage, warning: &Warning) -> String {
     let text = match warning {
         Warning::NewerMinorVersion { found } => texts.invoke_newer_minor_version(found.into()),
         Warning::UnknownEntries { count: n } => texts.invoke_unknown_entries(count(*n)),
+        Warning::OtherFiles { count: n } => texts.invoke_other_files(count(*n)),
         Warning::UnreferencedAssets { count: n } => texts.invoke_unreferenced_assets(count(*n)),
         Warning::SensitiveNeedKey { count: n } => texts.invoke_sensitive_need_key(count(*n)),
         Warning::CannotDecrypt { title } => texts.invoke_cannot_decrypt(title.into()),
@@ -322,6 +323,7 @@ fn note_text(
         }
         Note::ClipsUnreadable { count: n } => texts.invoke_note_clips_unreadable(count(*n)),
         Note::SecretsLeftOut { count: n } => texts.invoke_note_secrets_left_out(count(*n)),
+        Note::ListNamesCut { count: n } => texts.invoke_note_list_names_cut(count(*n)),
         Note::TitleCut {
             count: n,
             title_chars,

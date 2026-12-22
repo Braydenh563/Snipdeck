@@ -2181,6 +2181,7 @@ fn every_warning() -> Vec<snipdeck_portable::Warning> {
             found: "1.9".into(),
         },
         W::UnknownEntries { count: 2 },
+        W::OtherFiles { count: 2 },
         W::UnreferencedAssets { count: 1 },
         W::SensitiveNeedKey { count: 3 },
         W::CannotDecrypt {
@@ -2214,6 +2215,7 @@ fn every_warning() -> Vec<snipdeck_portable::Warning> {
         match w {
             W::NewerMinorVersion { .. }
             | W::UnknownEntries { .. }
+            | W::OtherFiles { .. }
             | W::UnreferencedAssets { .. }
             | W::SensitiveNeedKey { .. }
             | W::CannotDecrypt { .. }
@@ -2295,6 +2297,7 @@ fn every_note() -> Vec<snipdeck_portable::Note> {
             trigger: s(";s"),
             others: s(";sig"),
         },
+        N::ListNamesCut { count: 2 },
         N::TitleCut {
             count: 2,
             title_chars: 200,
@@ -2340,6 +2343,7 @@ fn every_note() -> Vec<snipdeck_portable::Note> {
             | N::TriggerTaken { .. }
             | N::TriggerOverlap { .. }
             | N::TitleCut { .. }
+            | N::ListNamesCut { .. }
             | N::FirstRowImported { .. }
             | N::UnclosedQuote { .. }
             | N::GroupsFolded { .. }
@@ -2379,7 +2383,9 @@ fn note_args(n: &snipdeck_portable::Note) -> Vec<String> {
         N::UnclosedQuote { file, row } => vec![file.clone(), row.to_string()],
         N::GroupsFolded { count, list } => vec![count.to_string(), list.clone()],
         N::TriggerOnSensitive { item, trigger } => v(&[item, trigger]),
-        N::ClipsUnreadable { count } | N::SecretsLeftOut { count } => vec![count.to_string()],
+        N::ClipsUnreadable { count } | N::SecretsLeftOut { count } | N::ListNamesCut { count } => {
+            vec![count.to_string()]
+        }
         N::TriggerTooShort { title, trigger } | N::TriggerTaken { title, trigger } => {
             v(&[title, trigger])
         }

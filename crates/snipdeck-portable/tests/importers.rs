@@ -108,10 +108,14 @@ fn folder_imports_txt_and_md_one_item_each() {
         (1, 2, 4)
     );
     assert_eq!(report.items_skipped, 0);
-    // DATA-31: the folder below `sub` is not read, and the import says so once.
+    // DATA-31: the folder below `sub` is not read, and the import says so once; nor are the
+    // three files that are not text (audit round 6, B L8).
     assert_eq!(
         report.warnings,
-        [snipdeck_portable::Warning::DeeperFoldersSkipped { count: 1 }]
+        [
+            snipdeck_portable::Warning::DeeperFoldersSkipped { count: 1 },
+            snipdeck_portable::Warning::OtherFiles { count: 3 },
+        ]
     );
 }
 
