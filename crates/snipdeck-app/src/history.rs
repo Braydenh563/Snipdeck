@@ -27,6 +27,11 @@ use snipdeck_store::{Seat, Trashable};
 /// How many steps are kept; the oldest goes first.
 pub const HISTORY_LIMIT: usize = 100;
 
+/// The most bytes the whole history (both stacks) keeps in memory: the blobs of undone
+/// creations and the texts of edits. Past it the oldest steps are forgotten, whatever the count.
+/// The newest step is always kept, even when it alone is bigger.
+pub const HISTORY_BYTE_BUDGET: usize = 64 << 20;
+
 /// What a step did, for the words of the Undo and Redo buttons.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Action {
@@ -646,6 +651,35 @@ impl Step {
         self.changes.iter().rev().map(Change::inverse).collect()
     }
 
+    /// The bytes this step keeps in memory: blobs held for Redo and the texts of edits.
+    #[must_use]
+    pub fn bytes(&self) -> usize {
+        fn snap(s: &Snap) -> usize {
+            s.text.as_ref().map_or(0, String::len)
+        }
+        fn item(m: &MadeItem) -> usize {
+            m.blobs.iter().map(Vec::len).sum()
+        }
+        fn list(m: &MadeList) -> usize {
+            m.items.iter().map(item).sum()
+        }
+        self.changes
+            .iter()
+            .map(|c| match c {
+                Change::Update { before, after } => snap(before) + snap(after),
+                Change::Recreate(made) => made
+                    .iter()
+                    .map(|m| match m {
+                        Made::Item(i) => item(i),
+                        Made::List(l) => list(l),
+                        Made::Board { lists, .. } => lists.iter().map(list).sum(),
+                    })
+                    .sum(),
+                _ => 0,
+            })
+            .sum()
+    }
+
     /// An edit that cannot be taken back (see [`Change::Barrier`]).
     #[must_use]
     pub fn is_barrier(&self) -> bool {
@@ -726,9 +760,7 @@ impl History {
             action,
             changes,
         });
-        while self.undo.len() > HISTORY_LIMIT {
-            self.undo.pop_front();
-        }
+        self.trim();
         Some(id)
     }
 
@@ -810,6 +842,33 @@ impl History {
                 step.changes = vec![Change::Recreate(made)];
             }
             self.redo.push(step);
+            self.trim();
+        }
+    }
+
+    /// The bytes both stacks keep (see [`HISTORY_BYTE_BUDGET`]).
+    #[must_use]
+    pub fn bytes(&self) -> usize {
+        self.undo.iter().chain(&self.redo).map(Step::bytes).sum()
+    }
+
+    /// Enforces the step count and the byte budget: the oldest undo steps go first, then the
+    /// oldest redo steps; the newest step of a stack stays.
+    fn trim(&mut self) {
+        while self.undo.len() > HISTORY_LIMIT {
+            self.undo.pop_front();
+        }
+        let mut total = self.bytes();
+        while total > HISTORY_BYTE_BUDGET {
+            let gone = if self.undo.len() > 1 {
+                self.undo.pop_front()
+            } else if self.redo.len() > 1 {
+                Some(self.redo.remove(0))
+            } else {
+                None
+            };
+            let Some(gone) = gone else { break };
+            total -= gone.bytes();
         }
     }
 
@@ -867,9 +926,7 @@ impl History {
                 step.changes = created_again(&step.changes);
             }
             self.undo.push_back(step);
-            while self.undo.len() > HISTORY_LIMIT {
-                self.undo.pop_front();
-            }
+            self.trim();
         }
     }
 
@@ -905,6 +962,62 @@ mod tests {
         (0..n)
             .map(|_| Change::Trash(vec![Trashable::Item(ItemId::generate())]))
             .collect()
+    }
+
+    /// An edit step that holds `n` bytes of text (before and after together).
+    fn edit_of(n: usize) -> Vec<Change> {
+        use snipdeck_core::{Item, ItemKind, ListId, Timestamp};
+        let now: Timestamp = "2026-10-17T10:30:00Z".parse().unwrap();
+        let item = Item::new(ListId::generate(), "a".to_owned(), ItemKind::Text, now);
+        let snap = |len| {
+            Box::new(Snap {
+                item: item.clone(),
+                text: Some("x".repeat(len)),
+                formats: None,
+                trigger: None,
+            })
+        };
+        vec![Change::Update {
+            before: snap(n / 2),
+            after: snap(n - n / 2),
+        }]
+    }
+
+    #[test]
+    fn the_history_forgets_the_oldest_steps_past_its_byte_budget() {
+        let mut h = History::new();
+        let first = h.record(Action::Edit, edit_of(8 << 20)).unwrap();
+        for _ in 0..9 {
+            h.record(Action::Edit, edit_of(8 << 20));
+        }
+        // Ten 8 MiB steps are 80 MiB: the budget is 64 MiB, so the two oldest are gone.
+        assert!(h.bytes() <= HISTORY_BYTE_BUDGET, "{} bytes", h.bytes());
+        assert_eq!(h.undo_len(), 8);
+        assert!(h.peek_undo(Some(first)).is_none(), "the oldest step went first");
+    }
+
+    #[test]
+    fn undone_and_redone_steps_count_toward_the_same_budget() {
+        let mut h = History::new();
+        for _ in 0..8 {
+            h.record(Action::Edit, edit_of(8 << 20));
+        }
+        assert_eq!(h.bytes(), 64 << 20, "exactly the budget stays");
+        for _ in 0..4 {
+            let id = h.peek_undo(None).unwrap().id;
+            h.undone(id, None);
+        }
+        assert_eq!(h.bytes(), 64 << 20, "redo steps are held too");
+        h.record(Action::Edit, edit_of(8 << 20));
+        assert!(h.bytes() <= HISTORY_BYTE_BUDGET);
+    }
+
+    #[test]
+    fn one_step_bigger_than_the_budget_is_still_kept() {
+        let mut h = History::new();
+        h.record(Action::Edit, edit_of(1 << 20));
+        h.record(Action::Edit, edit_of(HISTORY_BYTE_BUDGET + 1));
+        assert_eq!(h.undo_len(), 1, "only the newest, which alone is over");
     }
 
     #[test]
