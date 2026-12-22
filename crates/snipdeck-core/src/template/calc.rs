@@ -2,12 +2,17 @@
 //!
 //! An expression has numbers, names of `{number:Name}` prompts (`Qty`, or `"Unit price"` in
 //! quotes), `+ - * /`, unary minus and parentheses. Evaluation cannot fail the render: a
-//! division by zero shows [`DIV_ZERO`].
+//! division by zero shows [`DIV_ZERO`], and a number that cannot be read shows [`BAD_SUM`].
 
 use std::fmt::Write as _;
 
+use super::Locale;
+
 /// What a division by zero (or an overflow) renders as.
 pub const DIV_ZERO: &str = "#DIV/0!";
+
+/// What a sum renders as when one of its numbers cannot be read.
+pub const BAD_SUM: &str = "#NUM!";
 
 /// The deepest nesting of parentheses and unary signs.
 const MAX_DEPTH: usize = 24;
@@ -207,24 +212,147 @@ impl Reader<'_> {
     }
 }
 
-/// The number a person typed: an optional sign, digits and at most one decimal mark (`.` or
-/// `,`). `None` for anything else, including an empty text.
-#[must_use]
-pub fn parse_number(text: &str) -> Option<f64> {
+/// A number a person typed, read by their number format.
+#[derive(Debug, Clone, PartialEq)]
+pub struct TypedNumber {
+    /// Its value.
+    pub value: f64,
+    /// The typed digits with the format's marks: what `{number}` pastes.
+    pub shown: String,
+}
+
+/// Why a typed text is not a number to calculate with.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NumberError {
+    /// Not a number at all.
+    NotANumber,
+    /// Digits whose marks can be read more than one way, or not for sure.
+    Unclear,
+}
+
+/// The longest text read as a number.
+const MAX_NUMBER_CHARS: usize = 32;
+
+/// A mark that only ever groups digits (a space of some width, or a Swiss apostrophe).
+pub(super) const fn is_group_only(c: char) -> bool {
+    matches!(
+        c,
+        ' ' | '\u{a0}' | '\u{2009}' | '\u{202f}' | '\'' | '\u{2019}'
+    )
+}
+
+/// The number `text` says to a user whose number format is `locale`'s (SPEC 5.4a): an optional
+/// sign, digits, at most one decimal mark and thousands separators in whole groups.
+///
+/// # Errors
+///
+/// [`NumberError::NotANumber`] for anything else, including an empty text, and
+/// [`NumberError::Unclear`] where guessing could be wrong: groups of the wrong size, or one
+/// `.` or `,` before exactly three digits that is neither mark of the user's format.
+pub fn read_number(text: &str, locale: &Locale) -> Result<TypedNumber, NumberError> {
     let text = text.trim();
     let digits = text.strip_prefix(['-', '+']).unwrap_or(text);
-    let marks = digits.chars().filter(|c| matches!(c, '.' | ',')).count();
-    if text.len() > 32
-        || digits.is_empty()
-        || marks > 1
+    let is_mark = |c: char| matches!(c, '.' | ',');
+    if text.chars().count() > MAX_NUMBER_CHARS
         || !digits.chars().any(|c| c.is_ascii_digit())
-        || digits
+        || !digits
             .chars()
-            .any(|c| !c.is_ascii_digit() && !matches!(c, '.' | ','))
+            .all(|c| c.is_ascii_digit() || is_mark(c) || is_group_only(c))
     {
-        return None;
+        return Err(NumberError::NotANumber);
     }
-    text.replace(',', ".").parse().ok()
+    let (whole, fraction) = match decimal_at(digits, locale)? {
+        Some(at) => (&digits[..at], Some(&digits[at + 1..])),
+        None => (digits, None),
+    };
+    if fraction.is_some_and(|f| !f.chars().all(|c| c.is_ascii_digit())) {
+        return Err(NumberError::Unclear);
+    }
+    check_groups(whole, locale.indian_groups)?;
+    let sign = &text[..text.len() - digits.len()];
+    let mut plain = sign.to_owned();
+    plain.extend(whole.chars().filter(char::is_ascii_digit));
+    let mut shown = sign.to_owned();
+    shown.extend(
+        whole
+            .chars()
+            .map(|c| if is_mark(c) { locale.group } else { c }),
+    );
+    if let Some(fraction) = fraction {
+        plain.push('.');
+        plain.push_str(fraction);
+        shown.push(locale.decimal);
+        shown.push_str(fraction);
+    }
+    let value = plain.parse().map_err(|_| NumberError::NotANumber)?;
+    Ok(TypedNumber { value, shown })
+}
+
+/// Where the decimal mark of `digits` is, if it has one; every other mark groups digits.
+fn decimal_at(digits: &str, locale: &Locale) -> Result<Option<usize>, NumberError> {
+    let marks: Vec<(usize, char)> = digits
+        .char_indices()
+        .filter(|(_, c)| matches!(c, '.' | ','))
+        .collect();
+    let Some(&(at, last)) = marks.last() else {
+        return Ok(None);
+    };
+    let repeated = marks.iter().filter(|(_, c)| *c == last).count() > 1;
+    if marks.iter().any(|(_, c)| *c != last) {
+        // Two kinds: the last is the decimal mark, so it comes once.
+        return if repeated {
+            Err(NumberError::Unclear)
+        } else {
+            Ok(Some(at))
+        };
+    }
+    if repeated {
+        return Ok(None);
+    }
+    let (whole, fraction) = (&digits[..at], &digits[at + 1..]);
+    let could_group = (1..=3).contains(&whole.len())
+        && whole.chars().all(|c| c.is_ascii_digit())
+        && !whole.starts_with('0')
+        && fraction.len() == 3;
+    if last == locale.decimal || !could_group {
+        Ok(Some(at))
+    } else if last == locale.group {
+        Ok(None)
+    } else {
+        Err(NumberError::Unclear)
+    }
+}
+
+/// Whether the digits before the decimal mark are unbroken or in whole groups with one kind of
+/// separator: 1 to 3 digits then threes, or (`indian`) pairs before the last three.
+fn check_groups(whole: &str, indian: bool) -> Result<(), NumberError> {
+    let separators: Vec<char> = whole.chars().filter(|c| !c.is_ascii_digit()).collect();
+    let Some(&first_separator) = separators.first() else {
+        return Ok(());
+    };
+    let same_kind = |c: char| match first_separator {
+        '.' | ',' => c == first_separator,
+        '\'' | '\u{2019}' => matches!(c, '\'' | '\u{2019}'),
+        _ => is_group_only(c) && !matches!(c, '\'' | '\u{2019}'),
+    };
+    let groups: Vec<&str> = whole.split(|c: char| !c.is_ascii_digit()).collect();
+    let leading = groups.first().copied().unwrap_or_default();
+    let rest = groups.get(1..).unwrap_or_default();
+    let threes = rest.iter().all(|g| g.len() == 3);
+    let lakhs = indian
+        && leading.len() <= 2
+        && rest
+            .split_last()
+            .is_some_and(|(last, pairs)| last.len() == 3 && pairs.iter().all(|g| g.len() == 2));
+    let fine = separators.iter().all(|&c| same_kind(c))
+        && (1..=3).contains(&leading.len())
+        && !leading.starts_with('0')
+        && (threes || lakhs);
+    if fine {
+        Ok(())
+    } else {
+        Err(NumberError::Unclear)
+    }
 }
 
 /// `value` with `decimals` places (at most 10), or, with none given, up to 6 places with the
@@ -275,13 +403,33 @@ mod tests {
         assert!(parse(&"(".repeat(200)).is_none());
     }
 
+    fn read(text: &str) -> Result<f64, NumberError> {
+        read_number(text, &Locale::for_tag("en")).map(|n| n.value)
+    }
+
     #[test]
     fn typed_numbers_take_either_decimal_mark() {
-        assert_eq!(parse_number(" 3,5 "), Some(3.5));
-        assert_eq!(parse_number("-2.25"), Some(-2.25));
-        assert_eq!(parse_number("12"), Some(12.0));
-        for bad in ["", "abc", "1.2.3", "1,000.5", "--1", "1e5", "."] {
-            assert_eq!(parse_number(bad), None, "{bad:?}");
+        assert_eq!(read(" 3,5 "), Ok(3.5));
+        assert_eq!(read("-2.25"), Ok(-2.25));
+        assert_eq!(read("12"), Ok(12.0));
+        assert_eq!(read("+.5"), Ok(0.5));
+        assert_eq!(read("5."), Ok(5.0));
+        // Not the shape of a group, so the mark can only be decimal.
+        assert_eq!(read("0,500"), Ok(0.5));
+        assert_eq!(read("1234,567"), Ok(1234.567));
+        for bad in ["", "abc", "--1", "1e5", ".", "- "] {
+            assert_eq!(read(bad), Err(NumberError::NotANumber), "{bad:?}");
+        }
+        for unclear in [
+            "1.2.3",
+            "1,0000.5",
+            "1,000,0",
+            "1 000'000",
+            "1,000 000",
+            "- 5",
+            "0,000,000",
+        ] {
+            assert_eq!(read(unclear), Err(NumberError::Unclear), "{unclear:?}");
         }
     }
 

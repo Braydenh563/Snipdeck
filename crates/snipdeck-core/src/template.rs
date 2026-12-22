@@ -95,6 +95,7 @@
 //! Any other `%x`, and a `%` at the end, is rejected when the template is parsed, so
 //! rendering cannot fail.
 
+use core::cell::Cell;
 use core::fmt::{self, Write as _};
 use std::collections::{BTreeMap, HashMap};
 use std::ops::Range;
@@ -109,7 +110,7 @@ mod calc;
 mod locale;
 pub mod transform;
 
-pub use calc::{DIV_ZERO, format_number, parse_number};
+pub use calc::{BAD_SUM, DIV_ZERO, NumberError, TypedNumber, format_number, read_number};
 pub use locale::{ClockStyle, DateOrder, DateStyle, Lang, Locale};
 use transform::Transform;
 
@@ -401,7 +402,7 @@ pub enum PromptKind {
         /// The text to pre-fill, from the first use that has one.
         default: Option<String>,
     },
-    /// A number (`{number:Name|default}`), typed with `.` or `,` as the decimal mark.
+    /// A number (`{number:Name|default}`), read by the user's number format ([`read_number`]).
     Number {
         /// The text to pre-fill, from the first use that has one.
         default: Option<String>,
@@ -1327,13 +1328,25 @@ impl Template {
                 }
                 Part::Value(ValueRef::Name(..), _) => {}
                 Part::Calc(expr, decimals, _) => {
+                    // An empty answer counts as 0; one that cannot be read stops the sum.
+                    let unread = Cell::new(false);
                     let number = |i: usize| {
-                        self.prompts
-                            .get(i)
-                            .and_then(|p| parse_number(answer(p, ctx.answers)))
-                            .unwrap_or(0.0)
+                        let given = self.prompts.get(i).map(|p| answer(p, ctx.answers));
+                        let given = given.unwrap_or_default().trim();
+                        if given.is_empty() {
+                            return 0.0;
+                        }
+                        read_number(given, &ctx.locale).map_or_else(
+                            |_| {
+                                unread.set(true);
+                                0.0
+                            },
+                            |n| n.value,
+                        )
                     };
-                    match expr.eval(&number) {
+                    let sum = expr.eval(&number);
+                    match sum {
+                        _ if unread.get() => out.push_str(BAD_SUM),
                         Some(value) => {
                             out.push_str(&format_number(value, *decimals, ctx.locale.decimal));
                         }
@@ -1505,12 +1518,13 @@ fn answer<'a>(prompt: &'a Prompt, answers: &'a BTreeMap<String, String>) -> &'a 
 }
 
 /// What a prompt shows where it is used: its answer, and for a number the typed digits with
-/// the locale's decimal mark.
+/// the locale's marks. A number that cannot be read is shown as typed.
 fn answer_text(prompt: &Prompt, ctx: &RenderContext<'_>) -> String {
     let given = answer(prompt, ctx.answers);
-    if matches!(prompt.kind, PromptKind::Number { .. }) && parse_number(given).is_some() {
-        let mark = ctx.locale.decimal;
-        return given.trim().replace(['.', ','], &mark.to_string());
+    if matches!(prompt.kind, PromptKind::Number { .. })
+        && let Ok(number) = read_number(given, &ctx.locale)
+    {
+        return number.shown;
     }
     given.to_owned()
 }

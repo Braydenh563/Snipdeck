@@ -759,15 +759,22 @@ fn render_template<S: ItemRepo + TriggerRepo + BlobStore>(
     Ok(template.try_render(&ctx)?)
 }
 
-/// How this user writes dates and times in a template: the language's names, with the numeric
-/// order and the clock taken from the PC's regional format when Windows tells it (SPEC §5.4).
+/// How this user writes dates, times and numbers in a template: the language's names, with the
+/// numeric order, the clock and the number marks taken from the PC's regional format when
+/// Windows tells it (SPEC §5.4).
 #[must_use]
 pub fn template_locale(language: &str) -> Locale {
     let regional = snipdeck_platform::regional::read();
-    Locale::for_tag(language).with_regional(
-        regional.short_date.as_deref(),
-        regional.short_time.as_deref(),
-    )
+    Locale::for_tag(language)
+        .with_regional(
+            regional.short_date.as_deref(),
+            regional.short_time.as_deref(),
+        )
+        .with_number_format(
+            regional.decimal.as_deref(),
+            regional.thousands.as_deref(),
+            regional.grouping.as_deref(),
+        )
 }
 
 /// The user's default format for a bare `{date}`, `{time}` and `{datetime}` (Settings > Typing,
