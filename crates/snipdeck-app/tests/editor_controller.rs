@@ -750,8 +750,7 @@ fn an_undo_that_can_only_bring_back_the_text_says_so() {
         content: "plain".into(),
         ..v.fields
     });
-    // The dropped HTML's bytes are collected, as the hourly sweep does after its grace.
-    ctl.sweep_blobs(std::time::Duration::ZERO).expect("sweep");
+    // No sweep is needed: the save itself deletes the dropped HTML's file once it commits.
     ctl.undo();
     assert_eq!(
         toast(&ctl),
