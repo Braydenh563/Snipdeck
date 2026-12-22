@@ -296,6 +296,8 @@ fn button_widths(ui: &StartupFailureWindow, width: f32) -> Vec<f32> {
 #[test]
 fn no_button_label_is_cut_at_the_narrowest_width() {
     on_ui_thread(|| {
+        // The translations are known once a window exists; run alone, this test would have none yet.
+        let _first = open(true, 1.0);
         for language in ["", "de", "ja"] {
             slint::select_bundled_translation(language).expect("bundled");
             for scale in [1.0, 1.5, 2.25] {
