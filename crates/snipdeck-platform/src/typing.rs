@@ -269,7 +269,7 @@ impl Classifier {
 }
 
 /// Whether the low-level hooks still get input. Windows removes a hook that answered too late and
-/// says nothing (Microsoft Learn, "LowLevelKeyboardProc"), so the only sign is input the session
+/// says nothing (Microsoft Learn, `LowLevelKeyboardProc`), so the only sign is input the session
 /// had (`GetLastInputInfo`) and the hooks did not see. Times are Windows tick counts in
 /// milliseconds, which wrap after 49 days.
 #[derive(Debug, Clone, Copy)]

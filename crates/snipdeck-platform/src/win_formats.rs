@@ -809,8 +809,8 @@ fn dib_to_png_within(dib: &[u8], limit: usize) -> Option<Vec<u8>> {
     }
     // Alpha 0 everywhere is a program (or Windows, making one bitmap form from another) that named
     // the channel and never filled it in: nobody copies a picture that cannot be seen.
-    if has_alpha && pixels.chunks_exact(4).all(|p| p[3] == 0) {
-        for pixel in pixels.chunks_exact_mut(4) {
+    if has_alpha && pixels.as_chunks::<4>().0.iter().all(|p| p[3] == 0) {
+        for pixel in pixels.as_chunks_mut::<4>().0 {
             pixel[3] = u8::MAX;
         }
     }

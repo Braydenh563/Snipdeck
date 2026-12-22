@@ -9,7 +9,7 @@
 //! that take too long, so nothing else happens there: no matching, no UI Automation, no locks.
 //!
 //! Windows also removes a hook that was called while the thread could not run (a wake from sleep,
-//! heavy paging), and does not say so (Microsoft Learn, "LowLevelKeyboardProc"). So a slow timer
+//! heavy paging), and does not say so (Microsoft Learn, `LowLevelKeyboardProc`). So a slow timer
 //! on the hook thread compares the session's last input with what the hooks saw
 //! ([`crate::typing::HookHealth`]) and puts them back, and [`TypingHook::rearm`] does so after a
 //! wake or an unlock. The same steps read Caps Lock again.
