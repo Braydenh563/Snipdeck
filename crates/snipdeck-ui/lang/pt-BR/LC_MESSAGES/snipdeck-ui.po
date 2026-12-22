@@ -4460,6 +4460,9 @@ msgstr "Snipdeck: pesquisar trechos"
 msgid "Snippets"
 msgstr "Itens"
 
+msgid "Some files in your library can’t be read right now. Try again."
+msgstr "Alguns arquivos da sua biblioteca não podem ser lidos no momento. Tente novamente."
+
 msgid "Some files were left out: together they are over 64 MB"
 msgstr "Alguns arquivos foram deixados de fora: juntos, passam de 64 MB"
 
@@ -6399,6 +6402,16 @@ msgid "{} item had a title or source app longer than {} or {} characters, and it
 msgid_plural "{} items had a title or source app longer than {} or {} characters, and it was cut."
 msgstr[0] "{} trecho tinha um título ou app de origem com mais de {} ou {} caracteres, e foi cortado."
 msgstr[1] "{} trechos tinham um título ou app de origem com mais de {} ou {} caracteres, e foram cortados."
+
+msgid "{} item in this library can’t be read and will be brought back as a new item; the old one stays where it is."
+msgid_plural "{} items in this library can’t be read and will be brought back as new items; the old ones stay where they are."
+msgstr[0] "{} trecho desta biblioteca não pode ser lido e voltará como um novo trecho; o antigo permanece onde está."
+msgstr[1] "{} trechos desta biblioteca não podem ser lidos e voltarão como novos trechos; os antigos permanecem onde estão."
+
+msgid "{} item in this library could not be read and was brought back as a new item; the old one stays where it is."
+msgid_plural "{} items in this library could not be read and were brought back as new items; the old ones stay where they are."
+msgstr[0] "{} trecho desta biblioteca não pôde ser lido e voltou como um novo trecho; o antigo permanece onde está."
+msgstr[1] "{} trechos desta biblioteca não puderam ser lidos e voltaram como novos trechos; os antigos permanecem onde estão."
 
 msgid "{} item pinned"
 msgid_plural "{} items pinned"

@@ -24,7 +24,7 @@ use snipdeck_core::{
 use snipdeck_store::crypto::{DataKey, Slot};
 use snipdeck_store::{
     Batch, BlobStore, BoardRepo, GroupEnd, GroupRepo, ItemRepo, ListRepo, TagRepo, TrashRepo,
-    TriggerRepo, name_key,
+    TriggerRepo, UnreadableWhy, name_key,
 };
 
 use crate::error::{Error, Result};
@@ -391,18 +391,30 @@ fn content_parts(content: &Content) -> ([u8; 32], u64) {
 }
 
 /// The content hash of every live item in `lib`, for skipping duplicates: `None` for an
-/// encrypted item while the library is locked. An item that cannot be read at all (damaged, or
-/// a file of it is lost) is left out, so a backup's copy of it comes back.
+/// encrypted item while the library is locked. An item that is lost (damaged, or a file of it
+/// is not there) is left out, so a backup's copy of it comes back. A file that is there and
+/// cannot be read just now is an error: taking its item for lost would leave a second copy for
+/// good.
 ///
 /// Items stored in plain text are hashed from one pass over the tables
-/// ([`ItemRepo::plain_formats`]); only encrypted items are read one by one, as they need the
-/// data key.
-pub(crate) fn existing_hashes<L: ItemRepo>(lib: &L) -> Result<HashMap<ItemId, Option<[u8; 32]>>> {
+/// ([`ItemRepo::plain_formats`]), and of their files only the existence is asked. Encrypted
+/// items are read one by one, as they need the data key, and so is every item when a bad row
+/// stops that pass.
+pub(crate) fn existing_hashes<L: ItemRepo + BlobStore>(
+    lib: &L,
+) -> Result<HashMap<ItemId, Option<[u8; 32]>>> {
     let mut known = HashMap::new();
     let mut seen = HashSet::new();
-    for (id, formats) in lib.plain_formats()? {
+    let plain = match lib.plain_formats() {
+        Ok(plain) => plain,
+        Err(e) if e.of_unreadable_item() == Some(UnreadableWhy::Damaged) => Vec::new(),
+        Err(e) => return Err(e.into()),
+    };
+    for (id, formats) in plain {
         seen.insert(id);
-        known.insert(id, Some(hash_formats(&formats)));
+        if !a_file_is_missing(lib, &formats)? {
+            known.insert(id, Some(hash_formats(&formats)));
+        }
     }
     for item in lib.all_items()? {
         if seen.contains(&item.id) {
@@ -410,18 +422,41 @@ pub(crate) fn existing_hashes<L: ItemRepo>(lib: &L) -> Result<HashMap<ItemId, Op
         }
         match lib.formats(item.id) {
             Ok(formats) => {
-                known.insert(item.id, Some(hash_formats(&formats)));
+                if !a_file_is_missing(lib, &formats)? {
+                    known.insert(item.id, Some(hash_formats(&formats)));
+                }
             }
             // Locked: skipping the hash only means a duplicate of it is not recognised;
             // refusing would stop a restore of the public items into a locked library.
             Err(snipdeck_store::Error::EncryptionLocked) => {
                 known.insert(item.id, None);
             }
-            Err(e) if e.of_unreadable_item().is_some() => {}
+            Err(snipdeck_store::Error::NotFound { .. }) => {}
+            Err(e) if e.of_unreadable_item() == Some(UnreadableWhy::Damaged) => {}
             Err(e) => return Err(e.into()),
         }
     }
     Ok(known)
+}
+
+fn a_file_is_missing<L: BlobStore>(lib: &L, formats: &Formats) -> snipdeck_store::Result<bool> {
+    for format in formats {
+        match format {
+            Format::Text(c) | Format::Html(c) | Format::Rtf(c) | Format::Png(c) => {
+                if lib.is_missing(c)? {
+                    return Ok(true);
+                }
+            }
+            Format::Files(files) => {
+                for file in files {
+                    if lib.is_missing(file.content())? {
+                        return Ok(true);
+                    }
+                }
+            }
+        }
+    }
+    Ok(false)
 }
 
 pub(crate) fn hash_formats(formats: &Formats) -> [u8; 32] {
@@ -1425,6 +1460,18 @@ mod tests {
 
     /// Counts `formats` calls; forwards everything to a real store.
     struct Counting<'a>(&'a Store, std::cell::Cell<usize>);
+
+    impl BlobStore for Counting<'_> {
+        fn put(&mut self, _: Vec<u8>) -> snipdeck_store::Result<Content> {
+            unreachable!("hashing stores nothing")
+        }
+        fn read<'a>(
+            &self,
+            content: &'a Content,
+        ) -> snipdeck_store::Result<std::borrow::Cow<'a, [u8]>> {
+            self.0.read(content)
+        }
+    }
 
     impl ItemRepo for Counting<'_> {
         fn items(&self, list: ListId) -> snipdeck_store::Result<Vec<Item>> {

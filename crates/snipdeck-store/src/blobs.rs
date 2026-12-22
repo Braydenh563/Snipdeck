@@ -41,6 +41,17 @@ pub trait BlobStore {
     fn is_stored(&self, content: &Content) -> bool {
         self.read(content).is_ok()
     }
+
+    /// Whether `content`'s file is not there at all. A file that is there is not missing, whole
+    /// or not. An error means it cannot be said just now: the file or its folder cannot be
+    /// asked. As cheap as [`is_stored`](Self::is_stored).
+    fn is_missing(&self, content: &Content) -> Result<bool> {
+        match self.read(content) {
+            Ok(_) => Ok(false),
+            Err(Error::NotFound { .. }) => Ok(true),
+            Err(e) => Err(e),
+        }
+    }
 }
 
 /// A blob found by [`Blobs::list`].
@@ -345,6 +356,24 @@ impl Blobs {
                     .is_some_and(|b| b.len() as u64 == *len)
                     || self.has(blob, *len)
             }
+        }
+    }
+
+    /// [`BlobStore::is_missing`]; a transient payload in memory is there.
+    pub(crate) fn is_missing(&self, content: &Content) -> Result<bool> {
+        let Content::Blob { blob, .. } = content else {
+            return Ok(false);
+        };
+        if self.plain.borrow().contains_key(blob) {
+            return Ok(false);
+        }
+        match &self.backing {
+            Backing::Memory(map) => Ok(!map.contains_key(blob)),
+            Backing::Disk { .. } => match fs::metadata(self.file_path(blob)) {
+                Ok(_) => Ok(false),
+                Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(true),
+                Err(e) => Err(e.into()),
+            },
         }
     }
 

@@ -468,6 +468,8 @@ export component SettingsPage inherits Window {
     in property <int> import-items: 0;
     in property <int> import-duplicates: 0;
     in property <int> import-in-trash: 0;
+    // A restore: how many of the items are ones the library has and can no longer read.
+    in property <int> import-brought-back: 0;
     // The triggers the file would install: how many, the first few as one line, and the user's choice.
     in property <int> import-triggers: 0;
     in property <string> import-trigger-list;
@@ -2315,6 +2317,16 @@ export component SettingsPage inherits Window {
                             if root.import-problem == "" && root.import-in-trash > 0: Text {
                                 text: @tr("{} of them is also in the Trash" | "{} of them are also in the Trash" % root.import-in-trash, root.import-in-trash);
                                 color: Theme.text-secondary;
+                                font-family: Fonts.sans;
+                                font-size: Type.sm;
+                                wrap: word-wrap;
+                                min-height: self.preferred-height;
+                                accessible-role: text;
+                                accessible-label: self.text;
+                            }
+                            if root.import-problem == "" && root.import-brought-back > 0: Text {
+                                text: @tr("{} item in this library can’t be read and will be brought back as a new item; the old one stays where it is." | "{} items in this library can’t be read and will be brought back as new items; the old ones stay where they are." % root.import-brought-back, root.import-brought-back);
+                                color: Theme.text-primary;
                                 font-family: Fonts.sans;
                                 font-size: Type.sm;
                                 wrap: word-wrap;

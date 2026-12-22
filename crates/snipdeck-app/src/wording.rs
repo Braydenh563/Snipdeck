@@ -652,12 +652,14 @@ where
         ToastMessage::BackupRestored {
             items,
             in_trash,
+            brought_back,
             left_out,
         } => t.invoke_backup_restored(
             count(*items),
             count(*in_trash),
             left_out.map_or(0, |left| count(left.count)),
             left_out.map_or(0, |left| left_out_code(left.why)),
+            count(*brought_back),
         ),
         ToastMessage::RestoreFailed(cause) => t.invoke_restore_failed(cause.code()),
         ToastMessage::DatabaseRebuilt {
@@ -871,6 +873,7 @@ pub fn import_problem_text(
         ImportProblem::HistoryOff => texts.invoke_problem_history_off(),
         ImportProblem::HistoryUnavailable => texts.invoke_problem_history_unavailable(),
         ImportProblem::HistoryEmpty => texts.invoke_problem_history_empty(),
+        ImportProblem::LibraryFiles => texts.invoke_problem_library_files(),
         ImportProblem::Failed => texts.invoke_problem_failed(),
     }
     .into()

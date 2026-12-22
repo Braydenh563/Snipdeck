@@ -4428,6 +4428,9 @@ msgstr "Snipdeck：搜索片段"
 msgid "Snippets"
 msgstr "项目"
 
+msgid "Some files in your library can’t be read right now. Try again."
+msgstr "资料库中的部分文件暂时无法读取。请重试。"
+
 msgid "Some files were left out: together they are over 64 MB"
 msgstr "部分文件被忽略：它们加起来超过 64 MB"
 
@@ -6333,6 +6336,14 @@ msgstr[0] "{} 个片段"
 msgid "{} item had a title or source app longer than {} or {} characters, and it was cut."
 msgid_plural "{} items had a title or source app longer than {} or {} characters, and it was cut."
 msgstr[0] "有 {} 个片段的标题或来源应用超过 {} 或 {} 个字符，已截断。"
+
+msgid "{} item in this library can’t be read and will be brought back as a new item; the old one stays where it is."
+msgid_plural "{} items in this library can’t be read and will be brought back as new items; the old ones stay where they are."
+msgstr[0] "此资料库中有 {} 个片段无法读取，将作为新片段找回；原来的片段保留在原处。"
+
+msgid "{} item in this library could not be read and was brought back as a new item; the old one stays where it is."
+msgid_plural "{} items in this library could not be read and were brought back as new items; the old ones stay where they are."
+msgstr[0] "此资料库中有 {} 个片段无法读取，已作为新片段找回；原来的片段保留在原处。"
 
 msgid "{} item pinned"
 msgid_plural "{} items pinned"

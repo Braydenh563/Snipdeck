@@ -4428,6 +4428,9 @@ msgstr "Snipdeck: スニペットを検索"
 msgid "Snippets"
 msgstr "スニペット"
 
+msgid "Some files in your library can’t be read right now. Try again."
+msgstr "ライブラリ内の一部のファイルを今は読み取れません。もう一度お試しください。"
+
 msgid "Some files were left out: together they are over 64 MB"
 msgstr "一部のファイルを除外しました。合計が 64 MB を超えています"
 
@@ -6333,6 +6336,14 @@ msgstr[0] "スニペット {} 件"
 msgid "{} item had a title or source app longer than {} or {} characters, and it was cut."
 msgid_plural "{} items had a title or source app longer than {} or {} characters, and it was cut."
 msgstr[0] "{} 件のスニペットで、タイトルまたは元のアプリ名が {} 文字または {} 文字を超えたため、切り詰めました。"
+
+msgid "{} item in this library can’t be read and will be brought back as a new item; the old one stays where it is."
+msgid_plural "{} items in this library can’t be read and will be brought back as new items; the old ones stay where they are."
+msgstr[0] "このライブラリの {} 件のスニペットは読み取れないため、新しいスニペットとして戻ります。元のものはそのまま残ります。"
+
+msgid "{} item in this library could not be read and was brought back as a new item; the old one stays where it is."
+msgid_plural "{} items in this library could not be read and were brought back as new items; the old ones stay where they are."
+msgstr[0] "このライブラリの {} 件のスニペットは読み取れなかったため、新しいスニペットとして戻しました。元のものはそのまま残っています。"
 
 msgid "{} item pinned"
 msgid_plural "{} items pinned"
