@@ -1,0 +1,172 @@
+//! A use that finds its item locked asks for the unlock, and that unlock finishes it: once, into
+//! the window it was meant for, and never after any other way the library opens.
+
+use super::undo_lock::{set_password, unlock, with_keys};
+use super::use_paste::make_sensitive;
+use super::*;
+use snipdeck_store::Trashable;
+
+const PASSWORD: &str = "seven grey boats at noon";
+
+/// A locked library whose first item is sensitive, and the unlock window up over a use of it.
+fn asked(mode: UseMode) -> World {
+    let mut w = locked();
+    assert_eq!(w.ctl.use_item(w.ids[0], mode), UseResult::Failed);
+    assert!(w.ctl.unlock_prompt_open(), "the use asks for the unlock");
+    assert_eq!(written(&w), 0);
+    w.targets.set_own_foreground(true);
+    w
+}
+
+fn locked() -> World {
+    let mut w = with_keys(world());
+    set_password(&mut w);
+    let id = w.ids[0];
+    make_sensitive(&mut w, id);
+    w.ctl.on_target_changed();
+    w.ctl.lock_now();
+    w
+}
+
+fn chat() -> Target {
+    let mut chat = outlook();
+    chat.app = "chat.exe".into();
+    chat.window = 77;
+    chat
+}
+
+fn written(w: &World) -> usize {
+    w.ctl.services.clipboard.written.len()
+}
+
+fn keys_sent(w: &World) -> usize {
+    w.ctl.services.keyboard.sent.len()
+}
+
+/// Nothing was copied or pasted, now or by a later unlock.
+fn nothing_ran(w: &World, what: &str) {
+    assert_eq!((written(w), keys_sent(w)), (0, 0), "{what}");
+}
+
+#[test]
+fn a_copy_of_a_locked_item_is_finished_by_its_unlock_and_only_once() {
+    let mut w = asked(UseMode::Copy);
+    unlock(&mut w);
+    assert_eq!((written(&w), keys_sent(&w)), (1, 0));
+    w.ctl.lock_now();
+    let after_lock = written(&w);
+    w.ctl.request_unlock();
+    unlock(&mut w);
+    assert_eq!(written(&w), after_lock, "not again");
+}
+
+#[test]
+fn a_paste_of_a_locked_item_goes_to_its_window_after_the_unlock() {
+    let mut w = asked(UseMode::Paste);
+    w.ctl.take_pending();
+    unlock(&mut w);
+    assert_eq!((written(&w), keys_sent(&w)), (1, 1));
+    assert!(
+        !w.ctl.take_pending().contains(&Effect::ShowPanel),
+        "the Panel does not take the keyboard from the paste"
+    );
+}
+
+#[test]
+fn a_paste_whose_window_changed_during_the_unlock_only_says_so() {
+    let mut w = asked(UseMode::Paste);
+    w.targets.set_own_foreground(false);
+    w.targets.set(Some(chat()));
+    let brought = w.targets.refocus_count();
+    unlock(&mut w);
+    nothing_ran(&w, "another window");
+    assert_eq!(w.targets.refocus_count(), brought, "no window is pulled up");
+    w.ctl.toast_dismiss();
+    let said = w.ctl.toast_history.back().map(|t| t.message.clone());
+    assert_eq!(said, Some(ToastMessage::NotPastedWindowChanged));
+}
+
+#[test]
+fn a_use_is_forgotten_when_its_own_unlock_does_not_come() {
+    for mode in [UseMode::Copy, UseMode::Paste] {
+        let mut w = asked(mode);
+        w.ctl.cancel_unlock();
+        w.ctl.request_unlock();
+        unlock(&mut w);
+        nothing_ran(&w, "cancelled");
+
+        let mut w = asked(mode);
+        w.ctl.request_unlock();
+        unlock(&mut w);
+        nothing_ran(&w, "another action asked for the unlock");
+
+        let mut w = asked(mode);
+        w.ctl.lock_now();
+        unlock(&mut w);
+        nothing_ran(&w, "locked again");
+
+        let mut w = asked(mode);
+        let later = w.clock.now().checked_add(Duration::from_secs(121));
+        w.clock.set(later.expect("in range"));
+        unlock(&mut w);
+        nothing_ran(&w, "too late");
+
+        let mut w = asked(mode);
+        let new = "eight red kites at dusk";
+        let job = w.ctl.begin_change_master_password(PASSWORD, new, new);
+        let done = job.expect("checked").run();
+        assert_eq!(w.ctl.finish_master(done), Ok(()));
+        nothing_ran(&w, "opened from Settings");
+    }
+}
+
+#[test]
+fn a_use_of_an_item_deleted_during_the_unlock_does_nothing() {
+    let mut w = asked(UseMode::Copy);
+    let id = w.ids[0];
+    let now = w.clock.now();
+    w.ctl.store.trash(Trashable::Item(id), now).expect("trash");
+    unlock(&mut w);
+    nothing_ran(&w, "deleted");
+}
+
+#[test]
+fn a_template_with_questions_still_goes_to_its_window_after_the_unlock() {
+    let mut w = with_keys(world());
+    set_password(&mut w);
+    let list = w.ctl.store.item(w.ids[0]).expect("item").list_id;
+    let text = "Dear {field:Name}";
+    let id = add(&mut w.ctl.store, list, ItemKind::Template, "T", text);
+    make_sensitive(&mut w, id);
+    w.ctl.on_target_changed();
+    w.ctl.lock_now();
+    assert_eq!(w.ctl.use_item(id, UseMode::Paste), UseResult::Failed);
+    // Off to a password manager and back to the unlock window.
+    w.targets.set(Some(chat()));
+    w.ctl.on_target_changed();
+    w.targets.set_own_foreground(true);
+    unlock(&mut w);
+    assert!(w.ctl.fill().is_some(), "the form opens");
+    w.targets.set_own_foreground(true);
+    w.ctl.submit_fill(&["Ann".to_owned()]);
+    assert_eq!(keys_sent(&w), 1);
+    assert_eq!(
+        w.targets.current().map(|t| t.window),
+        Some(outlook().window)
+    );
+}
+
+#[test]
+fn a_paste_does_not_race_the_editor_that_an_unlock_brings_back() {
+    let mut w = with_keys(world());
+    set_password(&mut w);
+    let id = w.ids[0];
+    make_sensitive(&mut w, id);
+    w.ctl.on_target_changed();
+    w.ctl.open_item_editor(id);
+    w.ctl.lock_now();
+    assert_eq!(w.ctl.use_item(id, UseMode::Paste), UseResult::Failed);
+    unlock(&mut w);
+    assert!(w.ctl.item_editor_open(), "the editor is back");
+    nothing_ran(&w, "the editor takes the front");
+}

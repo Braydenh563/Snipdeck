@@ -3083,6 +3083,66 @@ fn the_form_names_an_item_that_cannot_be_opened() {
     });
 }
 
+/// Audit N1: a trashed item cannot be opened, so the advice "open it before you delete it" needs
+/// "restore it first" for an item in the Trash too.
+#[test]
+fn a_damaged_item_in_the_trash_is_to_be_restored_and_opened_first() {
+    on_ui_thread(|| {
+        use snipdeck_store::{TrashRepo, Trashable};
+        let library = tempfile::tempdir().expect("dir");
+        let mut store = Store::open(library.path()).expect("store");
+        demo::seed(&mut store, now()).expect("seed");
+        let seed = store.all_items().expect("items")[0].clone();
+        let mut ids = Vec::new();
+        // Two untitled secrets, one of which will be damaged.
+        for _ in 0..2 {
+            let mut item = seed.clone();
+            item.id = snipdeck_core::ItemId::generate();
+            item.title = String::new();
+            item.kind = snipdeck_core::ItemKind::Text;
+            item.sensitive = true;
+            item.preview = String::new();
+            let text =
+                Content::Inline(snipdeck_core::Inline::new(b"secret".to_vec()).expect("inline"));
+            let formats = Formats::new(vec![Format::Text(text)]).expect("formats");
+            store
+                .insert_item(&item, &formats, snipdeck_core::Placement::Last)
+                .expect("insert");
+            ids.push(item.id);
+        }
+        for id in &ids {
+            store.trash(Trashable::Item(*id), now()).expect("trash");
+        }
+        let r = master_rig_on(store);
+        r.ctl
+            .borrow_mut()
+            .set_master_password(password(), password())
+            .expect("a password to change");
+        rusqlite::Connection::open(library.path().join("snipdeck.db"))
+            .expect("database")
+            .execute(
+                "UPDATE item_formats SET inline_bytes = zeroblob(length(inline_bytes))
+                 WHERE item_id = ?1",
+                [ids[0].as_uuid().as_bytes()],
+            )
+            .expect("damage");
+        r.binding.redraw();
+        slint::platform::update_timers_and_animations();
+        click(&r, "Change\u{2026}");
+        type_in(&r, "Current password", password());
+        type_in(&r, "New password", support::pw("another"));
+        type_in(&r, "Repeat the new password", support::pw("another"));
+        click(&r, "Change password");
+        slint::platform::update_timers_and_animations();
+        let said = r.ui.get_master_unreadable();
+        assert!(said.contains("in the Trash"), "{said}");
+        assert!(
+            said.contains("To open an item that is in the Trash, restore it first."),
+            "{said}"
+        );
+    });
+}
+
 #[test]
 fn locking_while_the_password_is_saved_stops_the_form_waiting_and_changes_nothing() {
     on_ui_thread(|| {

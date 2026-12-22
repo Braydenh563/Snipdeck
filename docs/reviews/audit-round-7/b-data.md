@@ -14,6 +14,7 @@ Snapshot 2375fcc. Pass A: diff e370ee295664..HEAD. Pass B: what round 6 left unr
 - Smallest fix: select `trigger, fires, case_mode` for the trashed rows and build them with `stored(..)`.
 - Failing test: `patches/b-data-D1.patch` (`cargo test -p snipdeck-store --test zz_bdata_trigger`), fails today with `TriggerTaken(";sig")`.
 - Effort S. Proof: run.
+- Fixed on this branch in `8e4384a1` (test `a_trashed_code_gives_way_by_its_own_case_rule`, cases ignore and adapt; "follow" above is `CaseMode::Adapt`).
 
 ### D2 (low): a master password change blocked by one unreadable sensitive item tells the user to clear Recent, which cannot help
 
@@ -26,6 +27,7 @@ Snapshot 2375fcc. Pass A: diff e370ee295664..HEAD. Pass B: what round 6 left unr
 - Smallest fix: drop the "clear Recent" sentence, or have `rotate_key_ring` report which table failed and word the two cases.
 - Failing test: store test with a sensitive blob item, delete its blob file, `clear_recent`, then rotate: still an error (expected: the error names the item).
 - Effort S (text) / M (name the item). Proof: read.
+- Cured by `claude/p1-backup-keys` (`570bea6d`, read): unreadable items are now named with their place; the "clear Recent" message is left only for other re-seal failures.
 
 ### D3 (medium): the item editor's draft leaves out the trigger (and "Always paste as plain text")
 
