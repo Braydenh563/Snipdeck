@@ -820,6 +820,8 @@ fn wire_ask(w: &ui::ItemEditor, backup: &Backup) {
                     Some(item_editor::split_parts(&asked.text)),
                 );
                 w.invoke_place_caret(to_i32(asked.at.end));
+                // The notice names the question as the template does.
+                w.set_ask_name(name.trim().into());
                 0
             }
             Err(AskError::NoName) => 1,

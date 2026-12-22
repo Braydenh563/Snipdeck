@@ -1403,9 +1403,11 @@ export component ItemEditor inherits Window {
                             field-focused(y, h) => { root.reveal-field(y, h); }
                         }
 
-                        if root.can-ask && !root.ask-open && !root.ask-beside: HorizontalLayout {
+                        // Its line stays while the bar is open, so the text does not move.
+                        if root.can-ask && !root.ask-beside: HorizontalLayout {
                             alignment: end;
                             AskButton {
+                                visible: !root.ask-open;
                                 clicked => { root.open-ask(); }
                                 changed has-focus => {
                                     if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }

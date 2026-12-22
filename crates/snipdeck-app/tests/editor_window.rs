@@ -28,7 +28,7 @@ use snipdeck_app::{
 use snipdeck_core::{ItemId, ItemKind, Timestamp};
 use snipdeck_platform::testing::{FakeClipboard, FakeKeyboard, FakeTiming};
 use snipdeck_store::{ItemRepo, Store};
-use snipdeck_ui::{ItemEditor, MainWindow, PanelWindow};
+use snipdeck_ui::{ItemEditor, MainWindow, PanelWindow, SystemLook};
 
 #[path = "support/mod.rs"]
 mod support;
@@ -725,20 +725,31 @@ fn the_ask_bar_follows_the_selection_and_escape_closes_only_the_bar() {
 #[test]
 fn the_text_stays_still_while_the_ask_bar_changes() {
     on_ui_thread(|| {
-        let r = rig();
-        let ed = new_text(&r, "Hi Sarah, bye Sarah");
-        let top = || {
-            settle();
-            find(&ed, "Content", AccessibleRole::TextInput)
-                .absolute_position()
-                .y
-        };
-        let before = top();
-        ed.invoke_open_ask();
-        assert!((top() - before).abs() < 0.5, "nothing selected");
-        ed.invoke_place_selection(3, 8);
-        assert!((top() - before).abs() < 0.5, "two places");
-        find(&ed, "Also in 1 other place", AccessibleRole::Checkbox);
+        for narrow in [false, true] {
+            let r = rig();
+            let ed = new_text(&r, "Hi Sarah, bye Sarah");
+            if narrow {
+                // The button needs a line of its own above the text.
+                ed.global::<SystemLook<'_>>().set_text_scale(2.25);
+                ed.window().set_size(slint::LogicalSize::new(320.0, 3000.0));
+            }
+            let content = || {
+                settle();
+                find(&ed, "Content", AccessibleRole::TextInput).absolute_position()
+            };
+            let before = content();
+            let button = find(&ed, "Ask each time…", AccessibleRole::Button).absolute_position();
+            // Beside the label, or on the line above it: a label of large text is over 24 px high.
+            assert_eq!(before.y - button.y > 60.0, narrow, "{button:?} {before:?}");
+            ed.invoke_open_ask();
+            assert!((content().y - before.y).abs() < 0.5, "nothing selected");
+            ed.invoke_place_selection(3, 8);
+            assert!((content().y - before.y).abs() < 0.5, "two places");
+            find(&ed, "Also in 1 other place", AccessibleRole::Checkbox);
+            ed.set_ask_name(" Customer ".into());
+            ed.invoke_ask();
+            assert_eq!(ed.get_ask_name(), "Customer");
+        }
     });
 }
 
