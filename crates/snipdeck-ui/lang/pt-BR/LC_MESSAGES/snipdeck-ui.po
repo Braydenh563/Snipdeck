@@ -1418,6 +1418,9 @@ msgstr "Fechar"
 msgid "Dismiss this hint"
 msgstr "Fechar esta dica"
 
+msgid "Dismiss this notice"
+msgstr "Dispensar este aviso"
+
 msgid "Ditto"
 msgstr "Ditto"
 
@@ -1822,6 +1825,9 @@ msgstr "Dá ao Painel um botão na barra de tarefas e uma entrada no Alt+Tab enq
 
 msgid "Globe"
 msgstr "Globo"
+
+msgid "Go back"
+msgstr "Voltar"
 
 msgid "Go to All items"
 msgstr "Ir para Todos os trechos"
@@ -3099,6 +3105,9 @@ msgstr "Abrir a pasta de dados"
 msgid "Open donation page"
 msgstr "Abrir página de doações"
 
+msgid "Open folder"
+msgstr "Abrir pasta"
+
 msgid "Open guide"
 msgstr "Abrir guia"
 
@@ -3641,6 +3650,12 @@ msgstr "Sair"
 msgid "Quit Snipdeck"
 msgstr "Sair do Snipdeck"
 
+msgid "Quit and lose it"
+msgstr "Sair e perder"
+
+msgid "Quit and lose what you typed?"
+msgstr "Sair e perder o que você digitou?"
+
 msgid "RGB"
 msgstr "RGB"
 
@@ -3844,6 +3859,9 @@ msgstr "Restaurar"
 
 msgid "Restore a trashed list or board before you delete an item in it: deleting the list or board for good deletes everything inside."
 msgstr "Restaure uma lista ou um quadro da lixeira antes de excluir um trecho que esteja dentro: excluir definitivamente a lista ou o quadro exclui tudo o que há dentro."
+
+msgid "Restore from a backup…"
+msgstr "Restaurar de um backup…"
 
 msgid "Restore selected item"
 msgstr "Restaurar o trecho selecionado"
@@ -4517,6 +4535,12 @@ msgstr "Alguns arquivos da sua biblioteca não podem ser lidos no momento. Tente
 msgid "Some files were left out: together they are over 64 MB"
 msgstr "Alguns arquivos foram deixados de fora: juntos, passam de 64 MB"
 
+msgid "Something you typed in a sensitive item is not saved yet. To get it back, close the editor that is open now."
+msgstr "Algo que você digitou em um trecho sensível ainda não foi salvo. Para recuperar, feche o editor que está aberto agora."
+
+msgid "Something you typed in a sensitive item is not saved yet. Unlock to get it back, or quit and lose it."
+msgstr "Algo que você digitou em um trecho sensível ainda não foi salvo. Desbloqueie para recuperar, ou saia e perca."
+
 msgid "Sort by"
 msgstr "Ordenar por"
 
@@ -4877,6 +4901,11 @@ msgstr "A caixa de diálogo de arquivos não pôde ser aberta. Digite o caminho.
 msgid "The file is on another computer. Opening it may send that computer your Windows sign-in details, so open it only if you trust it."
 msgstr "O arquivo está em outro computador. Abri-lo pode enviar a esse computador seus dados de entrada do Windows; abra-o somente se confiar nele."
 
+msgid "The file of {} item in this library is damaged or missing and will be repaired from the backup."
+msgid_plural "The files of {} items in this library are damaged or missing and will be repaired from the backup."
+msgstr[0] "O arquivo de {} trecho desta biblioteca está danificado ou ausente e será reparado a partir do backup."
+msgstr[1] "Os arquivos de {} trechos desta biblioteca estão danificados ou ausentes e serão reparados a partir do backup."
+
 msgid "The file with this item’s content is missing, so nothing was opened or saved. If your Snipdeck folder is synced or on another drive, bring its files back and try again."
 msgstr "O arquivo com o conteúdo deste trecho está faltando, então nada foi aberto nem salvo. Se a sua pasta do Snipdeck é sincronizada ou está em outra unidade, traga os arquivos de volta e tente novamente."
 
@@ -5068,8 +5097,8 @@ msgstr "Este quadro"
 msgid "This copy"
 msgstr "Esta cópia"
 
-msgid "This copy uses another library. These Windows entries are shared and always open your usual library; this copy changes them only when you switch one here."
-msgstr "Esta cópia usa outra biblioteca. Essas entradas do Windows são compartilhadas e sempre abrem a sua biblioteca habitual; esta cópia só as altera quando você ativa ou desativa uma aqui."
+msgid "This copy uses another library. These Windows entries are shared and always open your usual library. The switches here show only what you set in this copy."
+msgstr "Esta cópia usa outra biblioteca. Essas entradas do Windows são compartilhadas e sempre abrem sua biblioteca habitual. As chaves aqui mostram apenas o que você ativou nesta cópia."
 
 msgid "This demo keeps nothing on disk, so there are no backups."
 msgstr "Esta demonstração não grava nada no disco, então não há backups."
@@ -5102,6 +5131,9 @@ msgstr "Este é o seu único quadro. Adicione outro antes de excluí-lo."
 
 msgid "This item is still open."
 msgstr "Este trecho ainda está aberto."
+
+msgid "This item stays sensitive. The switch works only for text, code, link and template items."
+msgstr "Este trecho continua sensível. Esta opção só vale para trechos de texto, código, link e modelo."
 
 msgid "This item was deleted, so nothing was saved."
 msgstr "Este trecho foi excluído, então nada foi salvo."
@@ -5279,6 +5311,9 @@ msgstr "Solução de problemas…"
 
 msgid "Try a template"
 msgstr "Experimente um modelo"
+
+msgid "Try again"
+msgstr "Tentar novamente"
 
 msgid "Try another backup."
 msgstr "Tente outro backup."
@@ -5760,8 +5795,8 @@ msgstr "Sua biblioteca foi bloqueada depois de um tempo. O formulário do modelo
 msgid "Your library locked after a while. The sensitive item you were editing was closed without saving."
 msgstr "Sua biblioteca foi bloqueada depois de um tempo. O trecho sensível que você editava foi fechado sem salvar."
 
-msgid "Your library locked. What you were typing in the sensitive item is kept, and comes back when you unlock."
-msgstr "Sua biblioteca bloqueou. O que você digitava no trecho sensível foi guardado e volta ao desbloquear."
+msgid "Your library locked. What you were typing comes back when you unlock, as long as Snipdeck stays open."
+msgstr "Sua biblioteca bloqueou. O que você digitava volta ao desbloquear, desde que o Snipdeck continue aberto."
 
 msgid "Your library was erased"
 msgstr "Sua biblioteca foi apagada"
@@ -6158,6 +6193,9 @@ msgstr "reordenar depois descer seção"
 msgid "restore"
 msgstr "restauração"
 
+msgid "restore backup damaged recover"
+msgstr "restaurar backup cópia de segurança danificado recuperar"
+
 msgid "s"
 msgstr "s"
 
@@ -6493,6 +6531,11 @@ msgid "{} item unpinned"
 msgid_plural "{} items unpinned"
 msgstr[0] "{} trecho desafixado"
 msgstr[1] "{} trechos desafixados"
+
+msgid "{} item with a damaged or missing file was repaired."
+msgid_plural "{} items with damaged or missing files were repaired."
+msgstr[0] "{} trecho com arquivo danificado ou ausente foi reparado."
+msgstr[1] "{} trechos com arquivos danificados ou ausentes foram reparados."
 
 msgid "{} item with an attachment that could not be read was left out when this file was made."
 msgid_plural "{} items with an attachment that could not be read were left out when this file was made."

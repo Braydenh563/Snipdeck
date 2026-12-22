@@ -384,6 +384,7 @@ fn samples() -> Vec<ToastMessage> {
             items: 5,
             in_trash: 2,
             brought_back: 0,
+            mended: 0,
             left_out: Some(left_out(3, LeftOutWhy::NoPassword)),
         },
         M::RestoreFailed(Cause::NotArchive),
@@ -498,12 +499,14 @@ fn samples() -> Vec<ToastMessage> {
             items: 0,
             in_trash: 0,
             brought_back: 0,
+            mended: 0,
             left_out: None,
         },
         M::BackupRestored {
             items: 1,
             in_trash: 1,
             brought_back: 0,
+            mended: 0,
             left_out: Some(left_out(1, LeftOutWhy::OtherAccount)),
         },
         M::Imported { items: 0 },
@@ -970,6 +973,7 @@ fn what_a_toast_carries_reaches_its_sentence() {
                 items: 0,
                 in_trash: 0,
                 brought_back: 0,
+                mended: 0,
                 left_out: None
             }),
             "Nothing to restore: your library already has everything in that backup"
@@ -979,6 +983,7 @@ fn what_a_toast_carries_reaches_its_sentence() {
                 items: 3,
                 in_trash: 0,
                 brought_back: 1,
+                mended: 0,
                 left_out: None
             }),
             "Restored 3 items from the backup. 1 item in this library could not be read and was \
@@ -989,11 +994,32 @@ fn what_a_toast_carries_reaches_its_sentence() {
                 items: 3,
                 in_trash: 0,
                 brought_back: 2,
+                mended: 0,
                 left_out: None
             }),
             "Restored 3 items from the backup. 2 items in this library could not be read and were \
              brought back as new items; the old ones stay where they are."
         );
+        for (items, mended, text) in [
+            (0, 1, "1 item with a damaged or missing file was repaired."),
+            (
+                3,
+                2,
+                "Restored 3 items from the backup. 2 items with damaged or missing files were \
+                 repaired.",
+            ),
+        ] {
+            assert_eq!(
+                said(ToastMessage::BackupRestored {
+                    items,
+                    in_trash: 0,
+                    brought_back: 0,
+                    mended,
+                    left_out: None
+                }),
+                text
+            );
+        }
         for (items, in_trash, text) in [
             (5, 0, "Restored 5 items from the backup"),
             (
@@ -1012,6 +1038,7 @@ fn what_a_toast_carries_reaches_its_sentence() {
                     items,
                     in_trash,
                     brought_back: 0,
+                    mended: 0,
                     left_out: None
                 }),
                 text
@@ -1050,6 +1077,7 @@ fn what_a_toast_carries_reaches_its_sentence() {
                     items,
                     in_trash,
                     brought_back: 0,
+                    mended: 0,
                     left_out: left,
                 }),
                 text
@@ -1552,6 +1580,7 @@ fn joined_sentences_are_spaced_as_the_language_does() {
                 items: 3,
                 in_trash: 0,
                 brought_back: 0,
+                mended: 0,
                 left_out: Some(left_out(3, LeftOutWhy::NoPassword)),
             },
         ];

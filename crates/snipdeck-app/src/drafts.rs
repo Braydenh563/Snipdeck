@@ -322,11 +322,12 @@ impl Drafts {
         Self::read_file(&path).or_else(|| Self::read_file(&path.with_extension("json.tmp")))
     }
 
-    /// Whether nothing is stored for `key`, not even a file [`load`](Self::load) cannot read.
+    /// Whether nothing is stored for `key`, not even a file [`load`](Self::load) cannot read. Where
+    /// that cannot be told it is yes: the save then fails and says so.
     #[must_use]
     pub fn is_free(&self, key: DraftKey) -> bool {
         let path = self.path(key);
-        let gone = |path: &Path| matches!(path.try_exists(), Ok(false));
+        let gone = |path: &Path| !path.try_exists().unwrap_or(false);
         gone(&path) && gone(&path.with_extension("json.tmp"))
     }
 

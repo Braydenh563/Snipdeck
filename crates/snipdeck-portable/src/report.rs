@@ -601,6 +601,9 @@ pub struct ImportReport {
     /// A restore: how many of `items_added` the library has under that id but can no longer
     /// read (damaged, or a file of it is not there).
     pub brought_back: usize,
+    /// A restore: how many of the library's items had a damaged or missing file that was
+    /// written again from the backup. Nothing is added for them.
+    pub mended: usize,
     /// Tags created (existing tags with the same name are reused).
     pub tags_added: usize,
     /// The boards created, in order, so the UI can open the first one.

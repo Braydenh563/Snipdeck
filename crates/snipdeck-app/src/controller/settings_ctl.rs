@@ -5,6 +5,7 @@
 //! These work on the real [`Store`] (the backup and the erase need the folder it lives in), so
 //! they are written for `Controller<Store, ..>` rather than for any [`Library`](super::Library).
 
+use crate::settings::Settings;
 use std::{
     collections::{HashMap, HashSet},
     fs, io,
@@ -136,6 +137,8 @@ pub struct ImportPreview {
     pub in_trash: usize,
     /// A restore: how many of the items are ones the library has and can no longer read.
     pub brought_back: usize,
+    /// A restore: how many of the library's items have a damaged file it would write again.
+    pub mended: usize,
     /// Tags that would be created.
     pub tags: usize,
     /// What will not be imported or needs a look (worded by `wording::import_warning_text`).
@@ -155,7 +158,7 @@ impl ImportPreview {
     /// Whether importing would change nothing.
     #[must_use]
     pub fn is_empty(&self) -> bool {
-        self.boards == 0 && self.lists == 0 && self.items == 0 && self.tags == 0
+        self.boards == 0 && self.lists == 0 && self.items == 0 && self.tags == 0 && self.mended == 0
     }
 }
 
@@ -574,7 +577,7 @@ where
             }
         };
         // The backup must be readable before anything is touched.
-        let backup = match prepared.backup {
+        let mut backup = match prepared.backup {
             Ok(backup) => backup,
             Err(e) => {
                 crate::trace!("the backup cannot be read: {e}");
@@ -625,6 +628,12 @@ where
                 Begun::Finished(end) => end,
                 Begun::Refused => failed(self),
             };
+        }
+        // The empty library the backup goes into cannot say what was marked since. Only the
+        // flags are read, so this holds where the salvage copy could not take the content.
+        match self.store.sensitive_items() {
+            Ok(marked) => backup.keep_secret(&marked),
+            Err(e) => crate::trace!("the old library's marks not read: {e}"),
         }
         let sensitive = SensitiveBefore::of(
             self.sensitive_items(),
@@ -984,6 +993,7 @@ where
             purpose,
             key,
             counter: self.store.change_counter(),
+            reread: false,
         };
         self.begin_running(job, Context::Import(Box::new(run)))
     }
@@ -1027,7 +1037,7 @@ where
     /// since it was taken; otherwise it is read again.
     pub(super) fn finish_import(
         &mut self,
-        run: &ImportRun,
+        mut run: ImportRun,
         made: Result<Made, JobError>,
     ) -> ArchiveEnd {
         // `None` in the error: the worker itself failed (no portable error to name).
@@ -1044,8 +1054,27 @@ where
             return ArchiveEnd::Imported(false);
         }
         let fresh = run.counter == self.store.change_counter();
+        // A preview of a library that changed is read again, on the worker: reading it here
+        // would hash its files on the UI thread. Once: a preview is advice, and the write
+        // reads for itself.
+        let again = run.purpose == ImportPurpose::Preview && !fresh && !run.reread;
+        let decoded = match decoded {
+            Ok(ready) if again => {
+                let work = Work::Reread(Some(Box::new(ready.decoded)));
+                let job = self.archive_job(ArchiveOp::Decode, work);
+                run.reread = true;
+                run.counter = self.store.change_counter();
+                return match self.begin_running(job, Context::Import(Box::new(run))) {
+                    Begun::Job(job) => ArchiveEnd::Again(job),
+                    Begun::Finished(end) => end,
+                    Begun::Refused => ArchiveEnd::ImportPreview(Err(ImportProblem::Failed)),
+                };
+            }
+            other => other,
+        };
         let ready = decoded.map(|ready| {
-            let known = fresh.then_some(ready.known);
+            let known = (fresh || run.reread && run.purpose == ImportPurpose::Preview)
+                .then_some(ready.known);
             (ready.decoded, known)
         });
         match run.purpose {
@@ -1129,6 +1158,7 @@ where
                     items: report.items_added,
                     in_trash: report.in_trash,
                     brought_back: report.brought_back,
+                    mended: report.mended,
                     left_out,
                 }
             } else {
@@ -1349,6 +1379,7 @@ fn previewed(mut report: ImportReport, left_out: Option<LeftOut>) -> ImportPrevi
         duplicates: report.duplicates_skipped,
         in_trash: report.in_trash,
         brought_back: report.brought_back,
+        mended: report.mended,
         tags: report.tags_added,
         warnings: report.warnings,
         warnings_dropped: report.warnings_dropped,
@@ -1365,6 +1396,29 @@ enum Swap {
     Stuck,
     /// The rebuilt library is open and holds the backup, but the marker could not be removed.
     Unfinished,
+}
+
+/// The Windows start-up entry as Settings writes it. One write at a time: what is wanted is in the
+/// settings (and `flip`), and when a write ends whatever still differs is written. It belongs to
+/// the app, so closing and opening Settings during a write changes nothing.
+#[derive(Default)]
+pub struct StartUpWrite {
+    /// A write is with Windows (the Store build may wait for the user's consent).
+    pub writing: bool,
+    /// The last flip of "Start with Windows" not yet handed to Windows.
+    pub flip: Option<bool>,
+    /// That flip was made in the welcome tour, which says a refusal itself (no toast).
+    pub quiet: bool,
+    /// Why the last flip was refused, until one is taken.
+    pub failed: Option<crate::toast::ToastMessage>,
+    /// `autostart` and `autostart_here` as the entry has them, while a flip is unanswered.
+    pub flip_was: Option<(bool, String)>,
+    /// "When Windows starts" as the entry has it, while the setting may differ.
+    pub entry_visible: Option<bool>,
+    /// The settings a reset left, when its own write is the next one: refused, the reset is undone.
+    pub reset: Option<Settings>,
+    /// Whether Windows last said that the entry is there.
+    pub status: Option<snipdeck_platform::command_line::AutostartStatus>,
 }
 
 #[cfg(test)]

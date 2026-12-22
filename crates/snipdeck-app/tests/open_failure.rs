@@ -34,6 +34,11 @@ const WITH_RESTORE: &[OpenAction] = &[
     OpenAction::Quit,
 ];
 const WITHOUT_RESTORE: &[OpenAction] = &[OpenAction::OpenFolder, OpenAction::Quit];
+const IN_USE: &[OpenAction] = &[
+    OpenAction::TryAgain,
+    OpenAction::OpenFolder,
+    OpenAction::Quit,
+];
 
 fn sqlite(code: rusqlite::ErrorCode) -> rusqlite::Error {
     rusqlite::Error::SqliteFailure(
@@ -98,13 +103,13 @@ fn cases() -> Vec<(Error, OpenCause, &'static str, &'static [OpenAction])> {
             },
             OpenCause::InUse,
             "Another program is using",
-            WITHOUT_RESTORE,
+            IN_USE,
         ),
         (
             Error::Sqlite(sqlite(rusqlite::ErrorCode::DatabaseBusy)),
             OpenCause::InUse,
             "Another program is using",
-            WITHOUT_RESTORE,
+            IN_USE,
         ),
         (
             Error::Io(ErrorKind::PermissionDenied.into()),
@@ -305,6 +310,7 @@ fn reopen(
             *answers.next().expect("asked once more than expected")
         },
         || aside.remove(0),
+        || Err(Error::HomeBoard),
     );
     (result, asked)
 }
@@ -381,4 +387,21 @@ fn a_library_that_cannot_be_opened_is_not_blamed_on_another_program() {
         let said = window.get_message();
         assert!(said.contains("couldn’t read your library"), "{said}");
     });
+}
+
+#[test]
+fn try_again_opens_the_library_as_it_is() {
+    let mut answers = [Some(Choice::TryAgain), Some(Choice::TryAgain)].into_iter();
+    let mut opens = vec![Err(Error::LastBoard), Ok(3)].into_iter();
+    let result = open_failure::reopen_or_quit(
+        std::path::Path::new("data"),
+        Error::HomeBoard,
+        |_, aside_failed| {
+            assert!(!aside_failed, "nothing was set aside");
+            answers.next().expect("asked twice")
+        },
+        || -> Result<u32, Error> { panic!("nothing is set aside") },
+        || opens.next().expect("opened twice"),
+    );
+    assert_eq!(result.ok(), Some(3));
 }

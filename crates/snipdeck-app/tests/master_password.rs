@@ -1993,6 +1993,49 @@ fn rebuilding_an_encrypted_library_keeps_its_sensitive_items_readable() {
     );
 }
 
+/// An item in the backup that was marked Sensitive afterwards never comes back in plain view
+/// from a rebuild. The controller has to pass the old library's marks on.
+#[test]
+fn a_rebuild_keeps_what_was_marked_sensitive_since_the_backup() {
+    let mut r = rig();
+    let named = |ctl: &Ctl| {
+        ctl.store()
+            .all_items()
+            .expect("items")
+            .into_iter()
+            .filter(|i| i.title == "Later secret")
+            .collect::<Vec<_>>()
+    };
+    r.ctl.open_new_item(Origin::Main);
+    let v = r.ctl.item_editor_view().expect("editor");
+    r.ctl.item_editor_save(&EditorInput {
+        title: "Later secret".into(),
+        content: "plain at first".into(),
+        ..v.fields
+    });
+    let id = named(&r.ctl)[0].id;
+    assert!(!named(&r.ctl)[0].sensitive, "plain in the backup");
+    assert!(r.ctl.backup_now(r.data.path()));
+    let backup = backup_files(r.data.path()).remove(0).0;
+
+    r.ctl.open_item_editor(id);
+    let v = r.ctl.item_editor_view().expect("editor");
+    r.ctl.item_editor_save(&EditorInput {
+        sensitive: true,
+        ..v.fields
+    });
+    assert!(named(&r.ctl)[0].sensitive, "marked after the backup");
+
+    assert!(r.ctl.rebuild_from_backup(r.data.path(), &backup));
+
+    let after = named(&r.ctl);
+    assert!(!after.is_empty(), "the item came back");
+    for item in after {
+        assert!(item.sensitive);
+        assert!(item.preview.is_empty(), "no text in plain view");
+    }
+}
+
 // ---- Windows Hello unlock (v1.1 slice 8), against the fake Hello ---------------------------------
 /// The earlier data keys go into the rebuilt database with the key record, so backups made
 /// before a password change stay readable after a rebuild (audit A2-1).

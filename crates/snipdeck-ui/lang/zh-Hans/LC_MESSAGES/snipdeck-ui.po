@@ -1407,6 +1407,9 @@ msgstr "关闭"
 msgid "Dismiss this hint"
 msgstr "关闭此提示"
 
+msgid "Dismiss this notice"
+msgstr "关闭此通知"
+
 msgid "Ditto"
 msgstr "Ditto"
 
@@ -1811,6 +1814,9 @@ msgstr "面板在屏幕上时，为它显示任务栏按钮和 Alt+Tab 条目。
 
 msgid "Globe"
 msgstr "地球"
+
+msgid "Go back"
+msgstr "返回"
 
 msgid "Go to All items"
 msgstr "前往“所有片段”"
@@ -3074,6 +3080,9 @@ msgstr "打开数据文件夹"
 msgid "Open donation page"
 msgstr "打开捐赠页面"
 
+msgid "Open folder"
+msgstr "打开文件夹"
+
 msgid "Open guide"
 msgstr "打开指南"
 
@@ -3615,6 +3624,12 @@ msgstr "退出"
 msgid "Quit Snipdeck"
 msgstr "退出 Snipdeck"
 
+msgid "Quit and lose it"
+msgstr "退出并放弃"
+
+msgid "Quit and lose what you typed?"
+msgstr "要退出并放弃输入的内容吗？"
+
 msgid "RGB"
 msgstr "RGB"
 
@@ -3815,6 +3830,9 @@ msgstr "还原"
 
 msgid "Restore a trashed list or board before you delete an item in it: deleting the list or board for good deletes everything inside."
 msgstr "要删除回收站中某个列表或看板里的片段，请先还原该列表或看板：永久删除列表或看板会删除其中的所有内容。"
+
+msgid "Restore from a backup…"
+msgstr "从备份还原…"
 
 msgid "Restore selected item"
 msgstr "恢复所选片段"
@@ -4479,6 +4497,12 @@ msgstr "资料库中的部分文件暂时无法读取。请重试。"
 msgid "Some files were left out: together they are over 64 MB"
 msgstr "部分文件被忽略：它们加起来超过 64 MB"
 
+msgid "Something you typed in a sensitive item is not saved yet. To get it back, close the editor that is open now."
+msgstr "你在敏感片段中输入的内容尚未保存。要找回它，请关闭当前打开的编辑器。"
+
+msgid "Something you typed in a sensitive item is not saved yet. Unlock to get it back, or quit and lose it."
+msgstr "你在敏感片段中输入的内容尚未保存。解锁即可找回，退出则会丢失。"
+
 msgid "Sort by"
 msgstr "排序方式"
 
@@ -4833,6 +4857,10 @@ msgstr "无法打开文件对话框。请改为输入路径。"
 msgid "The file is on another computer. Opening it may send that computer your Windows sign-in details, so open it only if you trust it."
 msgstr "该文件位于另一台计算机上。打开它可能会将您的 Windows 登录信息发送给那台计算机，请仅在信任该计算机时打开。"
 
+msgid "The file of {} item in this library is damaged or missing and will be repaired from the backup."
+msgid_plural "The files of {} items in this library are damaged or missing and will be repaired from the backup."
+msgstr[0] "此资料库中有 {} 个片段的文件已损坏或丢失，将从备份中修复。"
+
 msgid "The file with this item’s content is missing, so nothing was opened or saved. If your Snipdeck folder is synced or on another drive, bring its files back and try again."
 msgstr "此片段内容的文件缺失，因此未打开或保存任何内容。如果你的 Snipdeck 文件夹是同步的或位于其他驱动器上，请恢复其中的文件，然后重试。"
 
@@ -5020,8 +5048,8 @@ msgstr "此看板"
 msgid "This copy"
 msgstr "此副本"
 
-msgid "This copy uses another library. These Windows entries are shared and always open your usual library; this copy changes them only when you switch one here."
-msgstr "此副本使用另一个资料库。这些 Windows 项目是共用的，始终打开你常用的资料库；只有在这里开关时，此副本才会更改它们。"
+msgid "This copy uses another library. These Windows entries are shared and always open your usual library. The switches here show only what you set in this copy."
+msgstr "此副本使用另一个资料库。这些 Windows 条目是共享的，始终打开你常用的资料库。这里的开关只显示你在此副本中所做的设置。"
 
 msgid "This demo keeps nothing on disk, so there are no backups."
 msgstr "此演示不会在磁盘上保存任何内容，因此没有备份。"
@@ -5053,6 +5081,9 @@ msgstr "这是你唯一的看板。请先添加另一个再删除它。"
 
 msgid "This item is still open."
 msgstr "此片段仍处于打开状态。"
+
+msgid "This item stays sensitive. The switch works only for text, code, link and template items."
+msgstr "此片段保持敏感。该开关仅适用于文本、代码、链接和模板类型的片段。"
 
 msgid "This item was deleted, so nothing was saved."
 msgstr "此片段已被删除，因此未保存任何内容。"
@@ -5230,6 +5261,9 @@ msgstr "故障排除…"
 
 msgid "Try a template"
 msgstr "试试模板"
+
+msgid "Try again"
+msgstr "重试"
 
 msgid "Try another backup."
 msgstr "请尝试其他备份。"
@@ -5711,8 +5745,8 @@ msgstr "你的资料库在一段时间后已锁定。你正在填写的敏感模
 msgid "Your library locked after a while. The sensitive item you were editing was closed without saving."
 msgstr "资料库在一段时间后自动锁定。你正在编辑的敏感片段已关闭，未保存。"
 
-msgid "Your library locked. What you were typing in the sensitive item is kept, and comes back when you unlock."
-msgstr "你的资料库已锁定。你在敏感片段中输入的内容已保留，解锁后会恢复。"
+msgid "Your library locked. What you were typing comes back when you unlock, as long as Snipdeck stays open."
+msgstr "你的资料库已锁定。只要 Snipdeck 保持打开，你输入的内容会在解锁后恢复。"
 
 msgid "Your library was erased"
 msgstr "资料库已删除"
@@ -6105,6 +6139,9 @@ msgstr "重新排序 延后 下移 区段"
 msgid "restore"
 msgstr "恢复"
 
+msgid "restore backup damaged recover"
+msgstr "还原 恢复 备份 损坏"
+
 msgid "s"
 msgstr "秒"
 
@@ -6416,6 +6453,10 @@ msgstr[0] "{} 个片段不是文本（图片或文件），已跳过。"
 msgid "{} item unpinned"
 msgid_plural "{} items unpinned"
 msgstr[0] "已取消置顶 {} 个片段"
+
+msgid "{} item with a damaged or missing file was repaired."
+msgid_plural "{} items with damaged or missing files were repaired."
+msgstr[0] "已修复 {} 个文件损坏或丢失的片段。"
 
 msgid "{} item with an attachment that could not be read was left out when this file was made."
 msgid_plural "{} items with an attachment that could not be read were left out when this file was made."

@@ -622,10 +622,11 @@ where
             return;
         };
         // The half-typed new item first; once that one is saved or discarded, the one kept beside it.
-        if slot.is_new()
-            && let Some(key) = DraftKey::new_items().find(|key| self.has_draft(*key))
-        {
-            slot.new_key = key;
+        if slot.is_new() {
+            match DraftKey::new_items().find(|key| self.has_draft(*key)) {
+                Some(key) => slot.new_key = key,
+                None => self.take_new_key(slot),
+            }
         }
         let key = slot.draft_key();
         let Some(draft) = drafts.load(key) else {

@@ -1365,6 +1365,9 @@ where
         wire!(on_toast_undo, |ctl| ctl.toast_action());
         wire!(on_toast_dismissed, |ctl| ctl.toast_dismiss());
         wire!(on_hint_dismissed, |ctl| ctl.dismiss_hint());
+        wire!(on_set_aside_dismissed, |ctl| ctl.dismiss_set_aside_notice());
+        wire!(on_set_aside_restore, |ctl| ctl.main_restore_backup());
+        wire!(on_set_aside_open_folder, |ctl| ctl.main_open_data_folder());
         wire!(on_toast_edit, |ctl| {
             for effect in ctl.toast_edit() {
                 if let Effect::EditItem(id) = effect {
@@ -1482,6 +1485,8 @@ where
             .main_drop_row(index(from), index(onto)));
         wire!(on_row_dropped_above, |ctl, from, onto| ctl
             .main_drop_row_above(index(from), index(onto)));
+        wire!(on_row_dropped_below, |ctl, from, onto| ctl
+            .main_drop_row_below(index(from), index(onto)));
         wire!(on_row_dropped_on_list, |ctl, row, list| ctl
             .main_drop_on_list(index(row), index(list)));
         wire!(on_row_dropped_on_trash, |ctl, row| ctl
@@ -1574,6 +1579,45 @@ where
                     w.set_quick_keep_ticks(w.get_quick_keep_ticks().wrapping_add(1));
                 }
             });
+        }
+        {
+            // Read and emptied by the lock, which holds the controller: only the window is touched.
+            let weak = window.as_weak();
+            core.controller.borrow_mut().set_quick_box(
+                Origin::Main,
+                Rc::new(move || {
+                    let w = weak.upgrade()?;
+                    let (text, title) = (w.get_quick_text(), w.get_quick_title());
+                    if !w.get_quick_sensitive() {
+                        return None;
+                    }
+                    let kind = if w.get_quick_kind_touched() {
+                        w.get_quick_chosen_kind()
+                    } else {
+                        crate::binding::detect_kind_index(&text)
+                    };
+                    crate::binding::empty_field(
+                        &w,
+                        ui::MainWindow::get_quick_text,
+                        ui::MainWindow::set_quick_text,
+                    );
+                    crate::binding::empty_field(
+                        &w,
+                        ui::MainWindow::get_quick_title,
+                        ui::MainWindow::set_quick_title,
+                    );
+                    w.set_quick_kind_touched(false);
+                    // Sensitive stays on: whoever types on is still typing a secret.
+                    if text.trim().is_empty() && title.trim().is_empty() {
+                        return None;
+                    }
+                    Some(crate::controller::QuickText {
+                        text: text.to_string(),
+                        title: title.to_string(),
+                        kind: crate::binding::kind_of_index(kind),
+                    })
+                }),
+            );
         }
         window.on_detect_kind(|text| crate::binding::detect_kind_index(text.as_str()));
         window.on_is_multi_line(|text| text.contains('\n'));
@@ -2038,6 +2082,23 @@ fn render(
         apply_look(window, screen);
     }
     window.set_hint(screen.hint.map_or(-1, |h| to_i32(h.index())));
+    // Not behind `differs`: the sentence follows the interface language.
+    let notice =
+        screen
+            .set_aside
+            .as_ref()
+            .map_or_else(slint::SharedString::new, |(folder, backup)| {
+                crate::wording::toast_text(
+                    window,
+                    &crate::toast::ToastMessage::LibrarySetAside {
+                        folder: folder.clone(),
+                        has_backup: *backup,
+                    },
+                )
+                .into()
+            });
+    window.set_set_aside_text(notice);
+    window.set_set_aside_has_backup(screen.set_aside.as_ref().is_some_and(|(_, b)| *b));
     window.set_colour_can_open(screen.colours_tab);
     if differs(&|p| p.colour_block == screen.colour_block) {
         set_colour_block(window, screen.colour_block.as_ref());

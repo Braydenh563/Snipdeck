@@ -353,29 +353,6 @@ pub enum Change {
         /// Where redo puts it.
         to: Placement<ItemId>,
     },
-    /// An item joined a group at its top (dragged onto the header). Undoing it is
-    /// [`Change::Leave`].
-    Join {
-        /// The item.
-        item: ItemId,
-        /// The group it joined.
-        group: GroupId,
-        /// Where it was before.
-        from: Seat,
-        /// The group it was in before, if any: Undo restores exactly this membership.
-        from_group: Option<Membership>,
-    },
-    /// The inverse of [`Change::Join`]: the item goes back to where it was.
-    Leave {
-        /// The item.
-        item: ItemId,
-        /// The group it leaves.
-        group: GroupId,
-        /// Where it goes back to.
-        from: Seat,
-        /// The group it goes back into, if any (`None`: it ends up in no group).
-        from_group: Option<Membership>,
-    },
     /// An item's group is set to exactly this one (`None`: no group), wherever it sits. Recorded
     /// before moves that would otherwise re-derive the membership from the row above; it
     /// is its own inverse, because the state it restores is the state that preceded the step.
@@ -462,8 +439,6 @@ impl Change {
                 | Self::Ungroup { .. }
                 | Self::Reparent { .. }
                 | Self::MoveRun { .. }
-                | Self::Join { .. }
-                | Self::Leave { .. }
                 | Self::Regroup { .. }
         )
     }
@@ -526,28 +501,6 @@ impl Change {
                 list: *list,
                 from: *to,
                 to: *from,
-            },
-            Self::Join {
-                item,
-                group,
-                from,
-                from_group,
-            } => Self::Leave {
-                item: *item,
-                group: *group,
-                from: *from,
-                from_group: from_group.clone(),
-            },
-            Self::Leave {
-                item,
-                group,
-                from,
-                from_group,
-            } => Self::Join {
-                item: *item,
-                group: *group,
-                from: *from,
-                from_group: from_group.clone(),
             },
             Self::Regroup { item, group } => Self::Regroup {
                 item: *item,
@@ -656,10 +609,6 @@ impl Change {
             Self::Reparent { from, to, .. } => {
                 after(out, &from.1);
                 after(out, &to.1);
-            }
-            Self::Join { item, from, .. } | Self::Leave { item, from, .. } => {
-                out.items.push(*item);
-                out.stored.push(Trashable::List(from.list));
             }
             Self::Regroup { item, .. } | Self::Barrier(item) => out.items.push(*item),
             Self::Rename { .. }
@@ -771,10 +720,13 @@ impl Step {
 
     /// Forgets what this step does to the items of `barrier`; `false` when nothing usable is left.
     fn outlives(&mut self, barrier: &Self) -> bool {
+        let named = barrier.items();
+        if !self.leave_tags_of(&named) {
+            return false;
+        }
         if !self.overlaps(barrier) {
             return true;
         }
-        let named = barrier.items();
         self.forget_gone(&mut |t| matches!(t, Trashable::Item(id) if named.contains(&id)))
             && !self.overlaps(barrier)
     }
@@ -907,7 +859,23 @@ impl Step {
             Change::Place { from, to, .. } => from.group.is_some() || to.group.is_some(),
             change => change.places(),
         });
-        self.shares_rows(other, redo) || (groups && self.shares_lists(other, redo))
+        self.shares_rows(other, redo)
+            || self.beside(other)
+            || other.beside(self)
+            || (groups && self.shares_lists(other, redo))
+    }
+
+    /// Whether this step puts a row next to one that `other` moves: a seat is found again by its
+    /// neighbours.
+    fn beside(&self, other: &Self) -> bool {
+        let moved = other.names().all_items();
+        self.changes.iter().any(|change| match change {
+            Change::Place { from, to, .. } => [from.prev, from.next, to.prev, to.next]
+                .iter()
+                .flatten()
+                .any(|id| moved.contains(id)),
+            _ => false,
+        })
     }
 
     fn shares_lists(&self, other: &Self, redo: bool) -> bool {
@@ -933,7 +901,7 @@ impl Step {
             other
                 .changes
                 .iter()
-                .any(|c| matches!(c, Change::Place { from, .. } | Change::Join { from, .. } if from.list == list))
+                .any(|c| matches!(c, Change::Place { from, .. } if from.list == list))
         });
         // Undo of an older step makes an ungrouped group again, with its rows alone in it, when
         // they belonged to it or to a pruned group nested in it. A Redo makes no group that stays.
@@ -971,6 +939,23 @@ impl Step {
         !self.changes.is_empty() && !self.needs().into_iter().any(gone)
     }
 
+    /// Takes `items` out of what the step did to tags. `false` when that leaves nothing of it: a
+    /// deleted tag comes back for the other items, a link of only these does not.
+    fn leave_tags_of(&mut self, items: &[ItemId]) -> bool {
+        self.changes.retain_mut(|change| match change {
+            Change::DropTag { items: on, .. } | Change::MakeTag { items: on, .. } => {
+                on.retain(|i| !items.contains(i));
+                true
+            }
+            Change::LinkTag { items: on, .. } | Change::UnlinkTag { items: on, .. } => {
+                on.retain(|i| !items.contains(i));
+                !on.is_empty()
+            }
+            _ => true,
+        });
+        !self.changes.is_empty()
+    }
+
     /// Whether undoing this step can make the ungrouped group `id` again. It must be in the
     /// membership chain an item ends up with (the first recorded for it, as Undo runs backwards),
     /// either innermost or above a group that was already gone: one in `children` was still
@@ -981,9 +966,6 @@ impl Step {
         self.changes.iter().any(|change| {
             let (item, member) = match change {
                 Change::Regroup { item, group } => (*item, group),
-                Change::Join {
-                    item, from_group, ..
-                } => (*item, from_group),
                 _ => return false,
             };
             if seen.contains(&item) {

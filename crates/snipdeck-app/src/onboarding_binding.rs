@@ -25,11 +25,11 @@ use crate::{
     main_binding::{create_window, set_look},
     native_window::fit_when_settled,
     settings::{HotkeyAction, Hotkeys},
+    settings_binding::start_up,
     settings_binding::{
         HotkeyRefusal, Registered, SettingsHost, arm_settings_save, dock_edge_index, dock_edge_of,
         hotkey_refusal_text, key_chips, try_register, with_hotkey, without_hotkey,
     },
-    toast::ToastMessage,
     tour::TourStep,
     wording,
 };
@@ -63,8 +63,6 @@ struct TourCore<C: Clipboard, K, T> {
     host: Rc<dyn SettingsHost>,
     /// Why each shortcut (in [`HotkeyAction::CORE`] order) was refused; empty when it was not.
     conflicts: RefCell<Vec<String>>,
-    /// The Start with Windows entry could not be changed.
-    autostart_failed: RefCell<Option<ToastMessage>>,
     /// The shortcuts the window shows now.
     shown_hotkeys: RefCell<Option<Vec<HotkeyRow>>>,
     /// The window has been drawn at least once.
@@ -196,7 +194,7 @@ where
         window.set_recent_max_entries(i32::try_from(settings.recent_max_entries).unwrap_or(200));
         window.set_recent_max_days(i32::try_from(settings.recent_max_days).unwrap_or(7));
         window.set_dock_edge_index(dock_edge_index(controller.dock_edge()));
-        window.set_notice(match &*self.autostart_failed.borrow() {
+        window.set_notice(match &self.controller.borrow().start_up.failed {
             Some(message) => wording::toast_text(&window, message).into(),
             None => SharedString::new(),
         });
@@ -278,30 +276,10 @@ where
     // ---- Start with Windows ----------------------------------------------------------------
 
     fn autostart_toggled(self: &Rc<Self>, on: bool) {
-        let hidden = !self.controller.borrow().settings().panel_start_visible;
-        let core = Rc::clone(self);
-        self.host.set_autostart(
-            on,
-            hidden,
-            Box::new(move |result| match result {
-                Ok(()) => {
-                    *core.autostart_failed.borrow_mut() = None;
-                    let here = core.host.other_library().unwrap_or_default();
-                    core.act(|ctl| {
-                        ctl.update_settings(|s| {
-                            s.autostart = on;
-                            s.autostart_here = here;
-                        });
-                    });
-                }
-                Err(error) => {
-                    crate::trace!("autostart {on}: {error}");
-                    *core.autostart_failed.borrow_mut() = Some(error.toast());
-                    // The redraw puts the switch the user flipped back to the stored value.
-                    redraw_all();
-                }
-            }),
-        );
+        // Settings' writer: one write at a time, the last flip stands. The tour says a refusal
+        // in its own notice.
+        let after: Rc<dyn Fn()> = Rc::new(redraw_all);
+        start_up::toggle(&self.controller, &self.host, on, true, &after);
     }
 
     // ---- Back, Next, Skip ------------------------------------------------------------------
@@ -352,7 +330,6 @@ where
                 window: window.as_weak(),
                 host,
                 conflicts: RefCell::new(vec![String::new(); HotkeyAction::CORE.len()]),
-                autostart_failed: RefCell::new(None),
                 shown_hotkeys: RefCell::new(None),
                 drawn: Cell::new(false),
                 redraw: Rc::new(move || {
