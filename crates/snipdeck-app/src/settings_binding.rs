@@ -22,6 +22,7 @@ use snipdeck_platform::{
     chord::{Chord, ChordError, Reserved},
     clipboard_history::{self, ClipboardHistoryEntry, HistoryRead},
     command_line::AutostartStatus,
+    handover::unc_server,
     pipeline::{Clipboard, Keyboard, Timing},
 };
 use snipdeck_portable::{
@@ -36,7 +37,7 @@ use crate::{
     binding::{Loggable, Shown, arm_toast, model, redraw_all, register_redraw, to_i32},
     controller::{
         ArchiveEnd, Begun, Controller, HelpTopic, ImportKind, ImportPreview, ImportProblem,
-        ImportSource, LeftOut, MasterState, ToastPhase, ToastView, spawn_archive,
+        ImportSource, LeftOut, MasterProblem, MasterState, ToastPhase, ToastView, spawn_archive,
     },
     host::{self, ClipboardText, HotkeyBackend, HotkeyFailure, HotkeyProblem},
     hotkey_health::{self, HotkeyHealth},
@@ -86,6 +87,12 @@ impl AutostartError {
 
 /// What Settings asks of the machine. [`SystemHost`] is the real one; tests bring a fake.
 pub trait SettingsHost {
+    /// The data folder, when this copy runs on a library that is not the usual one (`--data-dir`):
+    /// it then changes Windows' entries only when switched on in its own Settings.
+    fn other_library(&self) -> Option<String> {
+        None
+    }
+
     /// Makes `hotkeys` the registered global shortcuts: the empty ones are removed, the others
     /// registered. Returns the ones that could not be.
     fn apply_hotkeys(&self, hotkeys: &Hotkeys) -> Vec<HotkeyProblem>;
@@ -299,6 +306,8 @@ pub struct SystemHost {
     /// The alternatives found for one set of held chords: probing asks Windows, and the page is
     /// drawn often. Forgotten when the hotkeys are applied.
     alternatives: RefCell<Option<(Hotkeys, Vec<String>)>>,
+    /// See [`SettingsHost::other_library`].
+    other_library: Option<String>,
 }
 
 /// The tray the host shares (none off Windows or when it failed to start).
@@ -320,7 +329,16 @@ impl SystemHost {
             panel_taskbar,
             tray: None,
             alternatives: RefCell::new(None),
+            other_library: None,
         }
+    }
+
+    /// The same host for a copy on `folder`, a library that is not the usual one (see
+    /// [`crate::paths::other_library`]).
+    #[must_use]
+    pub fn on_library(mut self, folder: Option<String>) -> Self {
+        self.other_library = folder;
+        self
     }
 
     /// The same host that also tells `tray` about the double-click choice.
@@ -332,6 +350,10 @@ impl SystemHost {
 }
 
 impl SettingsHost for SystemHost {
+    fn other_library(&self) -> Option<String> {
+        self.other_library.clone()
+    }
+
     fn apply_hotkeys(&self, hotkeys: &Hotkeys) -> Vec<HotkeyProblem> {
         *self.alternatives.borrow_mut() = None;
         apply_hotkeys(&mut **self.hotkeys.borrow_mut(), hotkeys)
@@ -990,6 +1012,9 @@ fn trigger_line(codes: &[String], total: usize) -> String {
 /// How many warnings the preview lists; the rest are counted.
 const WARNINGS_SHOWN: usize = 6;
 
+/// Unreadable items the master password form names; more are counted.
+const MASTER_UNREADABLE_SHOWN: usize = 5;
+
 impl ImportLines {
     fn of(pending: Option<&PendingImport>) -> Self {
         let Some(pending) = pending else {
@@ -1065,11 +1090,13 @@ struct PageView {
     autostart: bool,
     /// Registered, but switched off in Windows (Task Manager, Settings > Apps > Startup).
     autostart_off_in_windows: bool,
+    other_library: bool,
     close_to_tray: bool,
     explorer_menu: bool,
     panel_in_taskbar: bool,
     panel_hide_on_blur: bool,
     screenshot_keep_panel: bool,
+    picker_app_first: bool,
     dock_full_edge: bool,
     recent_history: bool,
     recent_keep_unknown_source: bool,
@@ -1224,6 +1251,8 @@ struct PageState {
     /// How many older backups the last change of "keep" deleted.
     backups_removed: usize,
     import: Option<PendingImport>,
+    /// A file on a network share that waits for the user's yes.
+    network_file: Option<PathBuf>,
 }
 
 fn accent_index(accent: AccentChoice) -> i32 {
@@ -1500,13 +1529,23 @@ where
         main_click_index: i32::from(settings.main_click == MainClick::Single),
         panel_start_visible_index: i32::from(settings.panel_start_visible),
         language_index: language_index(&settings.language),
-        autostart: settings.autostart,
+        autostart: crate::paths::windows_entry(
+            settings.autostart,
+            host.other_library().as_deref(),
+            &settings.autostart_here,
+        ) == Some(true),
+        other_library: host.other_library().is_some(),
         autostart_off_in_windows: false,
         close_to_tray: settings.close_to_tray,
-        explorer_menu: settings.explorer_menu,
+        explorer_menu: crate::paths::windows_entry(
+            settings.explorer_menu,
+            host.other_library().as_deref(),
+            &settings.explorer_menu_here,
+        ) == Some(true),
         panel_in_taskbar: settings.panel_in_taskbar,
         panel_hide_on_blur: settings.panel_hide_on_blur,
         screenshot_keep_panel: settings.screenshot_keep_panel,
+        picker_app_first: settings.picker_app_first,
         dock_full_edge: settings.dock.full_edge,
         recent_history: settings.recent_history,
         recent_keep_unknown_source: settings.recent_keep_unknown_source,
@@ -1658,11 +1697,20 @@ where
     }
 
     /// A `.snipdeck` file was opened from the shell: shows its Import preview, as if it had been
-    /// picked under "Import...". Nothing is written until the user confirms there.
+    /// picked under "Import...". Nothing is written until the user confirms there. A file on a
+    /// network share is not touched before the user says to open it.
     pub fn import_file(&self, path: PathBuf) {
-        let source = ImportSource::of(ImportKind::Snipdeck, path);
-        let name = source.file_name();
-        self.core.preview(source, false, name);
+        match path.to_str().and_then(unc_server).map(SharedString::from) {
+            Some(server) => {
+                let shown = SharedString::from(path.to_string_lossy().as_ref());
+                self.core.state.borrow_mut().network_file = Some(path);
+                if let Some(window) = self.core.window.upgrade() {
+                    window.set_network_file_path(shown);
+                    window.set_network_file_server(server);
+                }
+            }
+            None => self.core.preview_opened_file(path),
+        }
     }
 }
 
@@ -1984,15 +2032,32 @@ where
             state.moment_error = Default::default();
             state.moment_draft = Default::default();
         }
-        self.apply_section_to_host(section, &Settings::new_install());
-        self.act(|ctl| ctl.reset_settings_section(section));
+        let reset = move |core: &Rc<Self>| {
+            core.apply_section_to_host(section, &Settings::new_install());
+            core.act(|ctl| ctl.reset_settings_section(section));
+        };
+        let visible = Settings::new_install().panel_start_visible;
+        if section == 3 && visible != self.controller.borrow().settings().panel_start_visible {
+            // First the part that can be refused, as for the choice itself: then nothing changes.
+            self.rewrite_start_up_entry(visible, move |core, written| {
+                if written {
+                    reset(core);
+                }
+            });
+        } else {
+            reset(self);
+        }
     }
 
     /// The toast's Undo: a reset's Undo restores the section and re-applies what needs the host;
     /// any other toast keeps its usual action.
     fn toast_undo(self: &Rc<Self>) {
+        let visible = self.controller.borrow().settings().panel_start_visible;
         match self.act(Controller::undo_settings_reset) {
-            Some((section, before)) => self.apply_section_to_host(section, &before),
+            Some((section, before)) => {
+                self.apply_section_to_host(section, &before);
+                self.start_choice_replaced(visible);
+            }
             None => self.act(Controller::toast_action),
         }
     }
@@ -2003,13 +2068,7 @@ where
         if section == 0 && !self.controller.borrow().hotkeys_paused() {
             let problems = self.host.apply_hotkeys(&values.hotkeys);
             self.show_hotkey_problems(&problems);
-            self.act(|ctl| {
-                for action in HotkeyAction::ALL {
-                    if !problems.iter().any(|p| p.action == action) {
-                        ctl.clear_hotkey_problem(action);
-                    }
-                }
-            });
+            self.act(|ctl| ctl.set_hotkey_problems(&problems));
         }
         if section == 1 {
             crate::text_scale::configure(values.text_size);
@@ -2162,14 +2221,42 @@ where
     /// it is not brought back); if the rewrite fails nothing changes.
     fn panel_start_visible_chosen(self: &Rc<Self>, index: i32) {
         let visible = index == 1;
+        self.rewrite_start_up_entry(visible, move |core, written| {
+            if written {
+                core.act(|ctl| ctl.update_settings(|s| s.panel_start_visible = visible));
+            }
+        });
+    }
+
+    /// A reset's Undo stored another "When Windows starts" than `before`: the entry follows, and
+    /// where it cannot be written the choice goes back to what the entry says.
+    fn start_choice_replaced(self: &Rc<Self>, before: bool) {
+        let visible = self.controller.borrow().settings().panel_start_visible;
+        if visible == before {
+            return;
+        }
+        self.rewrite_start_up_entry(visible, move |core, written| {
+            if !written {
+                core.act(|ctl| ctl.update_settings(|s| s.panel_start_visible = before));
+            }
+        });
+    }
+
+    /// Writes the start-up entry again for `visible` when there is one, and tells `done` whether
+    /// the choice may stand (a refusal has its toast; while an earlier write runs it is just no).
+    fn rewrite_start_up_entry(
+        self: &Rc<Self>,
+        visible: bool,
+        done: impl FnOnce(&Rc<Self>, bool) + 'static,
+    ) {
         self.refresh_autostart();
-        let rewrite = self.controller.borrow().settings().autostart
-            && self.autostart_status.get() == AutostartStatus::On;
+        let rewrite = self.keeps_autostart() && self.autostart_status.get() == AutostartStatus::On;
         if !rewrite {
-            self.act(|ctl| ctl.update_settings(|s| s.panel_start_visible = visible));
+            done(self, true);
             return;
         }
         if self.autostart_pending.replace(true) {
+            done(self, false);
             self.force_redraw();
             return;
         }
@@ -2180,17 +2267,28 @@ where
             Box::new(move |result| {
                 core.autostart_pending.set(false);
                 match result {
-                    Ok(()) => {
-                        core.act(|ctl| ctl.update_settings(|s| s.panel_start_visible = visible));
-                    }
+                    Ok(()) => done(&core, true),
                     Err(error) => {
                         crate::trace!("autostart rewrite: {error}");
+                        done(&core, false);
                         core.toast(ToastKind::Danger, error.toast());
                         core.force_redraw();
                     }
                 }
             }),
         );
+    }
+
+    /// Whether "Start with Windows" is this copy's to rewrite.
+    fn keeps_autostart(&self) -> bool {
+        let other = self.host.other_library();
+        let controller = self.controller.borrow();
+        let settings = controller.settings();
+        crate::paths::windows_entry(
+            settings.autostart,
+            other.as_deref(),
+            &settings.autostart_here,
+        ) == Some(true)
     }
 
     fn autostart_toggled(self: &Rc<Self>, on: bool) {
@@ -2208,7 +2306,13 @@ where
                 match result {
                     Ok(()) => {
                         core.refresh_autostart();
-                        core.act(|ctl| ctl.update_settings(|s| s.autostart = on));
+                        let here = core.host.other_library().unwrap_or_default();
+                        core.act(|ctl| {
+                            ctl.update_settings(|s| {
+                                s.autostart = on;
+                                s.autostart_here = here;
+                            });
+                        });
                     }
                     Err(error) => {
                         crate::trace!("autostart {on}: {error}");
@@ -2229,7 +2333,13 @@ where
                 .set_explorer_menu(on, &crate::wording::explorer_labels(&w))
         });
         if applied {
-            self.act(|ctl| ctl.update_settings(|s| s.explorer_menu = on));
+            let here = self.host.other_library().unwrap_or_default();
+            self.act(|ctl| {
+                ctl.update_settings(|s| {
+                    s.explorer_menu = on;
+                    s.explorer_menu_here = here;
+                });
+            });
         } else {
             self.toast(ToastKind::Danger, ToastMessage::ExplorerMenuFailed);
             self.force_redraw();
@@ -2272,7 +2382,7 @@ where
             }
             Ok(None) => window.invoke_close_master(),
             Err(problem) => {
-                window.set_master_problem(crate::unlock_binding::slint_problem(problem));
+                window.set_master_problem(crate::unlock_binding::slint_problem(&problem));
             }
         }
     }
@@ -2313,7 +2423,12 @@ where
         match result {
             Ok(()) => window.invoke_close_master(),
             Err(problem) => {
-                window.set_master_problem(crate::unlock_binding::slint_problem(problem));
+                if let MasterProblem::Unreadable(items) = &problem {
+                    window.set_master_unreadable(
+                        wording::unreadable_items(&window, items, MASTER_UNREADABLE_SHOWN).into(),
+                    );
+                }
+                window.set_master_problem(crate::unlock_binding::slint_problem(&problem));
             }
         }
     }
@@ -2538,6 +2653,23 @@ where
         self.controller.borrow_mut().set_install_triggers(false);
         if let Some(window) = self.window.upgrade() {
             window.set_import_install_triggers(false);
+        }
+    }
+
+    fn preview_opened_file(self: &Rc<Self>, path: PathBuf) {
+        let source = ImportSource::of(ImportKind::Snipdeck, path);
+        let name = source.file_name();
+        self.preview(source, false, name);
+    }
+
+    /// The answer to "Open a file from <computer>?".
+    fn network_file_answered(self: &Rc<Self>, open: bool) {
+        let path = self.state.borrow_mut().network_file.take();
+        if let Some(window) = self.window.upgrade() {
+            window.set_network_file_server(SharedString::new());
+        }
+        if let Some(path) = path.filter(|_| open) {
+            self.preview_opened_file(path);
         }
     }
 
@@ -2865,7 +2997,15 @@ where
                 let hotkeys = core.act(|ctl| ctl.settings().hotkeys.clone());
                 let (labels, tooltip) = crate::wording::tray_words(&w, &hotkeys);
                 core.host.relabel_tray(labels, &tooltip);
-                if core.act(|ctl| ctl.settings().explorer_menu) {
+                let other = core.host.other_library();
+                if core.act(|ctl| {
+                    let s = ctl.settings();
+                    crate::paths::windows_entry(
+                        s.explorer_menu,
+                        other.as_deref(),
+                        &s.explorer_menu_here,
+                    ) == Some(true)
+                }) {
                     // The words only: a failure is logged and the switch stays as it is.
                     let _ = core
                         .host
@@ -2892,6 +3032,8 @@ where
             .act(|ctl| ctl.update_settings(|s| s.panel_hide_on_blur = on)));
         wire!(on_dock_full_edge_toggled, |core, on| core
             .act(|ctl| ctl.set_dock_full_edge(on)));
+        wire!(on_picker_app_first_toggled, |core, on| core
+            .act(|ctl| ctl.update_settings(|s| s.picker_app_first = on)));
         wire!(on_screenshot_keep_panel_toggled, |core, on| core.act(
             |ctl| ctl.update_settings(|s| s.screenshot_keep_panel = on)
         ));
@@ -3017,6 +3159,10 @@ where
         wire!(on_import_triggers_toggled, |core, on| core
             .import_triggers_toggled(on));
         wire!(on_import_cancelled, |core| core.import_cancelled());
+        wire!(on_network_file_open, |core| core
+            .network_file_answered(true));
+        wire!(on_network_file_cancel, |core| core
+            .network_file_answered(false));
         wire!(on_erase_confirmed, |core, typed, forget| core
             .erase(&typed, forget));
         {
@@ -3026,6 +3172,7 @@ where
                 // A test that was still waiting for its press ends with the page, and so does a recording.
                 core.hotkey_recording(false);
                 core.act(Controller::stop_hotkey_test);
+                core.network_file_answered(false);
                 if let Some(window) = weak.upgrade() {
                     window.invoke_finish_typing();
                     window.invoke_reset_asks();
@@ -3040,6 +3187,7 @@ where
             window.window().on_close_requested(move || {
                 core.hotkey_recording(false);
                 core.act(Controller::stop_hotkey_test);
+                core.network_file_answered(false);
                 if let Some(window) = weak.upgrade() {
                     window.invoke_finish_typing();
                     window.invoke_reset_asks();
@@ -3226,6 +3374,9 @@ fn render(window: &ui::SettingsPage, previous: Option<&PageView>, view: &PageVie
     if differs(&|p| p.close_to_tray == view.close_to_tray) {
         window.set_close_to_tray(view.close_to_tray);
     }
+    if differs(&|p| p.other_library == view.other_library) {
+        window.set_other_library(view.other_library);
+    }
     if differs(&|p| p.explorer_menu == view.explorer_menu) {
         window.set_explorer_menu(view.explorer_menu);
     }
@@ -3237,6 +3388,9 @@ fn render(window: &ui::SettingsPage, previous: Option<&PageView>, view: &PageVie
     }
     if differs(&|p| p.dock_full_edge == view.dock_full_edge) {
         window.set_dock_full_edge(view.dock_full_edge);
+    }
+    if differs(&|p| p.picker_app_first == view.picker_app_first) {
+        window.set_picker_app_first(view.picker_app_first);
     }
     if differs(&|p| p.screenshot_keep_panel == view.screenshot_keep_panel) {
         window.set_screenshot_keep_panel(view.screenshot_keep_panel);
@@ -3449,6 +3603,33 @@ impl std::fmt::Debug for SettingsUi {
     }
 }
 
+/// How `window` closes with its owner.
+fn register_settings_closer<C, K, T>(
+    window: &ui::SettingsPage,
+    controller: &Rc<RefCell<Controller<Store, C, K, T>>>,
+    host: &Rc<dyn SettingsHost>,
+) where
+    C: Clipboard + ClipboardText + 'static,
+    K: Keyboard + 'static,
+    T: Timing + 'static,
+{
+    let weak = window.as_weak();
+    let owned = Rc::downgrade(controller);
+    let shortcuts = Rc::clone(host);
+    crate::ownership::register_closer(crate::ownership::Win::Settings, move || {
+        // Closed with its owner: end a waiting test; a typed number needs a free controller.
+        let free = end_shortcut_work(&owned, &shortcuts);
+        if let Some(w) = weak.upgrade() {
+            if free {
+                w.invoke_finish_typing();
+            }
+            w.invoke_network_file_cancel();
+            w.invoke_reset_asks();
+            crate::closed_window::hide(&w);
+        }
+    });
+}
+
 impl SettingsUi {
     /// A Settings page for `controller`, not created yet. `data_dir` is the library's folder
     /// (`None` in the demo) and `host` does what the page asks of the machine.
@@ -3483,20 +3664,7 @@ impl SettingsUi {
                         data_dir.clone(),
                         Rc::clone(&host),
                     );
-                    let weak = window.as_weak();
-                    let owned = Rc::downgrade(&controller);
-                    let shortcuts = Rc::clone(&host);
-                    crate::ownership::register_closer(crate::ownership::Win::Settings, move || {
-                        // Closed with its owner: end a waiting test; a typed number needs a free controller.
-                        let free = end_shortcut_work(&owned, &shortcuts);
-                        if let Some(w) = weak.upgrade() {
-                            if free {
-                                w.invoke_finish_typing();
-                            }
-                            w.invoke_reset_asks();
-                            crate::closed_window::hide(&w);
-                        }
-                    });
+                    register_settings_closer(&window, &controller, &host);
                     // A hidden window keeps its accessibility tree (M16): a closed Settings page
                     // is let go of, and the next open makes it again.
                     crate::closed_window::release_on_hide(&window, Rc::downgrade(&slot_handle));

@@ -449,3 +449,67 @@ fn restored_boards_older_than_home_keep_their_order_among_themselves() {
     assert!(made[1].created_at < made[2].created_at);
     assert_eq!(home_of(&fresh).id, home.id);
 }
+
+// ---- Two equal items (audit round 7, D7-3) --------------------------------------------------
+
+fn delete_for_good(s: &mut Store, id: snipdeck_core::ItemId) {
+    s.trash(Trashable::Item(id), at(20)).unwrap();
+    s.purge_entry(Trashable::Item(id)).unwrap();
+}
+
+/// Two items of one list with the same title and text; only their triggers, tags and labels
+/// differ. Whichever is deleted for good comes back with its own, once.
+#[test]
+fn the_lost_one_of_two_equal_items_comes_back_with_its_trigger_tags_and_label() {
+    use snipdeck_core::ItemLabel;
+
+    for lost in [0, 1] {
+        let mut s = store();
+        let b = board(&mut s, "Work");
+        let replies = list(&mut s, b.id, "Replies");
+        let elsewhere = list(&mut s, b.id, "Elsewhere");
+        let marks = [
+            (";one", "first", ItemLabel::Blue),
+            (";two", "second", ItemLabel::Green),
+        ];
+        let tags = marks.map(|(_, t, _)| tag(&mut s, t).id);
+        let ids: Vec<_> = marks
+            .iter()
+            .zip(tags)
+            .map(|((code, _, label), tag)| {
+                let mut item = text_item(&mut s, replies.id, "Thanks", "Thank you!");
+                item.label = Some(*label);
+                item.tags.insert(tag);
+                s.update_item(&item, None).unwrap();
+                s.set_trigger(item.id, Some(&Trigger::new(code).unwrap()))
+                    .unwrap();
+                item.id
+            })
+            .collect();
+        let bytes = backup_of(&s);
+        delete_for_good(&mut s, ids[lost]);
+
+        assert_eq!(restore(&mut s, &bytes).items_added, 1, "lost {lost}");
+        let back = s
+            .items(replies.id)
+            .unwrap()
+            .into_iter()
+            .find(|i| i.id != ids[1 - lost])
+            .unwrap();
+        assert_eq!(back.label, Some(marks[lost].2), "lost {lost}");
+        assert_eq!(back.tags, [tags[lost]].into(), "lost {lost}");
+        let code = s
+            .triggers()
+            .unwrap()
+            .into_iter()
+            .find(|(_, id)| *id == back.id)
+            .map(|(code, _)| code.as_str().to_owned());
+        assert_eq!(code.as_deref(), Some(marks[lost].0), "lost {lost}");
+
+        assert_eq!(restore(&mut s, &bytes).items_added, 0, "lost {lost}");
+        // Nor after the one that kept its id has been moved: its place is where it is now.
+        s.move_item(ids[1 - lost], elsewhere.id, Placement::Last)
+            .unwrap();
+        assert_eq!(restore(&mut s, &bytes).items_added, 0, "lost {lost}, moved");
+    }
+}

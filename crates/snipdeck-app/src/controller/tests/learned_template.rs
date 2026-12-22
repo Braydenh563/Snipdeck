@@ -299,3 +299,40 @@ fn the_examples_of_sensitive_items_are_dropped_when_the_library_locks() {
     assert!(editor.fields.content.contains("{field:Order}"));
     assert_eq!(editor.questions.len(), 0);
 }
+
+/// Main closes (to the tray) while the editor of a learned template is open.
+#[test]
+fn a_learned_template_survives_the_window_it_was_made_from_closing() {
+    let (mut w, rows) = with(&[(ItemKind::Text, ANA, false), (ItemKind::Text, BEN, false)]);
+    let dir = tempfile::tempdir().expect("a folder");
+    w.ctl
+        .set_drafts(crate::drafts::Drafts::in_data_dir(dir.path()));
+    make(&mut w, &rows);
+    let mut typed = w.ctl.item_editor_view().expect("editor").fields;
+    typed.content = typed.content.replace("{field:Name}", "{field:Customer}");
+    w.ctl.item_editor_park(&typed);
+    assert!(!w.ctl.item_editor_open());
+    w.ctl.open_new_item(Origin::Main);
+    let back = w.ctl.item_editor_view().expect("editor").fields.content;
+    assert_eq!(back, typed.content, "the template is kept as a draft");
+}
+
+/// An open template form does not outlive its item's delete with its text in the clear.
+#[test]
+fn deleting_a_sensitive_template_under_its_open_form_shows_nothing() {
+    let (mut w, rows) = with(&[(ItemKind::Template, "secret {field:Name}", true)]);
+    let crate::main_window::Key::Item(id) = w.ctl.main_screen().rows[rows[0]].key else {
+        panic!("an item");
+    };
+    w.ctl.use_item(id, snipdeck_core::UseMode::Copy);
+    let form = w.ctl.side_view().fill.expect("a form");
+    assert!(form.masked);
+    w.ctl.main_select(rows[0], SelectMode::Replace);
+    w.ctl.main_action(MainAction::Delete, rows[0]);
+    assert!(w.ctl.store().item(id).is_err(), "in the Trash");
+    let shown = w.ctl.side_view().fill.map(|f| f.preview);
+    assert!(
+        shown.as_deref().unwrap_or("").is_empty(),
+        "shown: {shown:?}"
+    );
+}

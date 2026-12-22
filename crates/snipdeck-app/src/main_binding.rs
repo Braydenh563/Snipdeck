@@ -34,7 +34,8 @@ use crate::{
         register_redraw, to_i32,
     },
     controller::{
-        Confirm, Controller, Effect, HelpTopic, Library, MainAction, MainScreen, ToastPhase,
+        Closing, Confirm, Controller, Effect, HelpTopic, Library, MainAction, MainScreen,
+        ToastPhase,
     },
     host::ClipboardText,
     item_editor::Origin,
@@ -153,6 +154,8 @@ struct Editors {
     board: Option<ui::BoardEditor>,
     /// The editor whose fields the windows hold.
     seq: u64,
+    /// The last [`EditorView::raise`] answered.
+    raise: u64,
 }
 
 struct MainCore<S, C: Clipboard, K, T> {
@@ -160,6 +163,7 @@ struct MainCore<S, C: Clipboard, K, T> {
     window: slint::Weak<ui::MainWindow>,
     /// What the window shows now, so a redraw sets only what changed.
     shown: RefCell<Option<MainScreen>>,
+    payloads: crate::binding::PayloadEpoch,
     /// [`crate::language::changes`] when the window was last drawn.
     language: Cell<u64>,
     editors: RefCell<Editors>,
@@ -470,6 +474,7 @@ where
         self.sync_list_manager(&screen);
         crate::binding::arm_paste(&self.controller);
         *self.shown.borrow_mut() = Some(screen);
+        self.payloads.changed();
     }
 
     /// A Main window the user never opened, made to host an editor that is now closed: nothing of it
@@ -952,6 +957,7 @@ where
             return;
         };
         let fresh = self.editors.borrow().seq != view.seq;
+        let raised = !fresh && self.editors.borrow().raise != view.raise;
         match view.kind {
             EditorKind::List => {
                 let Some(window) = self.list_editor_window() else {
@@ -973,6 +979,8 @@ where
                     // window (it was created un-activated): bring it up.
                     crate::native_window::activate_regular(&window);
                     window.invoke_focus_name();
+                } else if raised {
+                    crate::native_window::activate_regular(&window);
                 }
             }
             EditorKind::Board => {
@@ -995,10 +1003,14 @@ where
                     // window (it was created un-activated): bring it up.
                     crate::native_window::activate_regular(&window);
                     window.invoke_focus_name();
+                } else if raised {
+                    crate::native_window::activate_regular(&window);
                 }
             }
         }
-        self.editors.borrow_mut().seq = view.seq;
+        let mut editors = self.editors.borrow_mut();
+        editors.seq = view.seq;
+        editors.raise = view.raise;
     }
 
     /// The list editor window, made on first use (`None` if the windowing system cannot).
@@ -1152,6 +1164,7 @@ where
                 controller: Rc::clone(this),
                 window: window.as_weak(),
                 shown: RefCell::new(None),
+                payloads: crate::binding::PayloadEpoch::default(),
                 language: Cell::new(crate::language::changes()),
                 editors: RefCell::new(Editors::default()),
                 tag_manager: RefCell::new(None),
@@ -1179,6 +1192,9 @@ where
         // ADR-0008 exists, so the toolbar reserves nothing for them.
         window.global::<ui::SystemLook<'_>>().set_caption_inset(0.0);
         core.sync();
+        let main = window.as_weak();
+        this.borrow_mut()
+            .set_main_up(move || main.upgrade().is_some_and(|w| w.window().is_visible()));
 
         macro_rules! wire {
             ($on:ident, |$ctl:ident $(, $arg:ident)*| $body:expr) => {{
@@ -1413,7 +1429,8 @@ where
         }
         wire!(on_copy_selection_requested, |ctl, i| ctl
             .main_copy_selection(index(i)));
-        wire!(on_undo_requested, |ctl| ctl.undo());
+        wire!(on_undo_requested, |ctl| ctl.main_undo_key());
+        wire!(on_undo_named_requested, |ctl| ctl.undo_named());
         wire!(on_redo_requested, |ctl| ctl.redo());
         {
             let core = Rc::clone(&core);
@@ -1520,6 +1537,7 @@ where
         {
             let core = Rc::clone(&core);
             window.on_row_payload(move |row| {
+                core.payloads.track();
                 core.shown
                     .borrow()
                     .as_ref()
@@ -1531,6 +1549,7 @@ where
         {
             let core = Rc::clone(&core);
             window.on_list_payload(move |list| {
+                core.payloads.track();
                 core.shown
                     .borrow()
                     .as_ref()
@@ -1612,9 +1631,12 @@ where
             // "Keep running in the tray" is off, or there is no tray icon and the Panel is down).
             let core = Rc::clone(&core);
             window.window().on_close_requested(move || {
-                let quit = core.controller.borrow().main_window_closed();
-                crate::trace!("main window close requested: quit {quit}");
-                if quit {
+                let closing = core.act(Controller::close_main);
+                crate::trace!("main window close requested: {closing:?}");
+                if closing == Closing::Stay {
+                    return CloseRequestResponse::KeepWindowShown;
+                }
+                if closing == Closing::Quit {
                     let _ = slint::quit_event_loop();
                 } else {
                     // Closing Main closes what was opened from it (O53): its own menus and

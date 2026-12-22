@@ -367,3 +367,18 @@ fn a_quit_from_outside_answers_the_window_that_is_asking() {
         assert!(!open_failure::quit_if_asking());
     });
 }
+
+/// SQLite's "cannot open" does not say why, so the file is asked: only a file another program holds
+/// is blamed on another program.
+#[test]
+fn a_library_that_cannot_be_opened_is_not_blamed_on_another_program() {
+    on_ui_thread(|| {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::create_dir(dir.path().join("snipdeck.db")).unwrap();
+        let window = StartupFailureWindow::new().unwrap();
+        let error = Error::Sqlite(sqlite(rusqlite::ErrorCode::CannotOpen));
+        open_failure::fill(&window, &error, dir.path(), false);
+        let said = window.get_message();
+        assert!(said.contains("couldn’t read your library"), "{said}");
+    });
+}

@@ -1,0 +1,35 @@
+diff --git a/crates/snipdeck-app/tests/colours_window.rs b/crates/snipdeck-app/tests/colours_window.rs
+index bca4929..4f8e37f 100644
+--- a/crates/snipdeck-app/tests/colours_window.rs
++++ b/crates/snipdeck-app/tests/colours_window.rs
+@@ -1778,3 +1778,30 @@ fn the_colours_hint_wraps_at_a_large_text_size_instead_of_being_cut() {
+         "at 225 % the hint is {large} tall, at 100 % {plain}: it is cut to one line"
+     );
+ }
++
++#[test]
++fn i7_the_contrast_name_and_its_ratio_do_not_run_into_each_other() {
++    let mut bad = Vec::new();
++    for scale in [1.0_f32, 1.5, 2.25] {
++        let r = rig(false, (320, 2600));
++        r.state().invoke_input_edited("#3a7bd5".into());
++        r.set_text_scale(scale);
++        shot(&format!("i7-contrast-{}", (scale * 100.0) as u32), &r.frame());
++        let texts = r.rows(AccessibleRole::Text);
++        for name in ["On white", "On black", "On this colour"] {
++            let Some(n) = texts.iter().find(|e| e.accessible_label().as_deref() == Some(name)) else {
++                panic!("no {name}");
++            };
++            let y = n.absolute_position().y;
++            let ratio = texts
++                .iter()
++                .find(|e| (e.absolute_position().y - y).abs() < 1.0 && e.accessible_label().is_some_and(|l| l.ends_with(":1")))
++                .expect("the ratio on the same line");
++            let (end, start) = (n.absolute_position().x + n.size().width, ratio.absolute_position().x);
++            if end > start {
++                bad.push(format!("{scale}: {name} ends at {end}, its ratio starts at {start}"));
++            }
++        }
++    }
++    assert!(bad.is_empty(), "I7 {bad:?}");
++}

@@ -193,6 +193,13 @@ pub enum EditorProblem {
     Tag(NameError),
     /// Saving failed for a reason that belongs to no field.
     Save(SaveFailure),
+    /// Another item was asked for while this editor is open: it stays, and says so.
+    AnotherOpen {
+        /// The name of the item in the editor (empty: it has none).
+        open: String,
+        /// The name of the item asked for (empty: a new one, or it has none).
+        asked: String,
+    },
     /// Writing the draft failed.
     DraftNotSaved,
     /// The file dialog could not be shown.
@@ -384,7 +391,12 @@ pub fn choose_placeholder(
     let picked = &content[low..high];
     let words = picked.trim();
     if words.is_empty() {
-        let (text, after) = insert_at_caret(content, caret, token);
+        // No token goes inside another one: after naming a blank the caret still stands in it.
+        let at = past_placeholder(content, clamp(caret));
+        if token.starts_with("{optional:") && in_section(content, at) {
+            return (content.to_owned(), anchor, caret);
+        }
+        let (text, after) = insert_at_caret(content, at, token);
         return (text, after, after);
     }
     let start = low + picked.len() - picked.trim_start().len();
@@ -397,10 +409,9 @@ pub fn choose_placeholder(
             kind,
             "field" | "number" | "pickdate" | "multiline" | "choice" | "optional"
         );
-    let before = &content[..start];
-    let in_section = before.matches("{optional:").count() > before.matches("{/optional}").count();
     let holds_section = words.contains("{optional:") || words.contains("{/optional}");
-    if blank && kind == "optional" && (in_section || holds_section) {
+    let inside = in_section(content, start) || in_section(content, past_placeholder(content, end));
+    if blank && kind == "optional" && (inside || holds_section) {
         return (content.to_owned(), anchor, caret);
     }
     let braces = words.contains(['{', '}']);
@@ -456,7 +467,15 @@ pub fn choose_placeholder(
     )
 }
 
-/// `at`, or the end of the `{...}` placeholder (or the `{{` or `}}`) that `at` is inside.
+/// Whether an optional section is open at `at`.
+fn in_section(content: &str, at: usize) -> bool {
+    // `{{` is a brace, not the start of a placeholder.
+    let before = content[..at].replace("{{", "");
+    before.matches("{optional:").count() > before.matches("{/optional}").count()
+}
+
+/// `at`, or the end of the `{...}` placeholder (or the `{{` or `}}`) that `at` is inside. A `{` that is never
+/// closed holds nothing.
 fn past_placeholder(content: &str, at: usize) -> usize {
     let bytes = content.as_bytes();
     let mut i = 0;
@@ -464,6 +483,7 @@ fn past_placeholder(content: &str, at: usize) -> usize {
         match bytes[i] {
             b'{' | b'}' if bytes.get(i + 1) == Some(&bytes[i]) => i += 2,
             b'{' => {
+                let opened = i;
                 let mut depth = 0_usize;
                 while i < bytes.len() {
                     match bytes[i] {
@@ -476,6 +496,9 @@ fn past_placeholder(content: &str, at: usize) -> usize {
                     if depth == 0 {
                         break;
                     }
+                }
+                if depth > 0 {
+                    i = opened + 1;
                 }
             }
             _ => i += 1,
@@ -632,8 +655,8 @@ pub fn popup_flips(below: f32, above: f32, height: f32) -> bool {
 const INDENT: &str = "    ";
 
 /// Tab (`outdent` false) or Shift+Tab in the editor, over the selection from `anchor` to `caret`
-/// (byte offsets). With a selection across lines, every line it touches is indented or outdented;
-/// otherwise Tab replaces the selection with one step and Shift+Tab outdents the caret's line.
+/// (byte offsets). With a selection, every line it touches is indented or outdented and the same text
+/// stays selected; otherwise Tab puts one step at the caret and Shift+Tab outdents the caret's line.
 /// Returns the new text and the new anchor and caret.
 #[must_use]
 pub fn indent_selection(
@@ -651,12 +674,11 @@ pub fn indent_selection(
     };
     let (anchor, caret) = (clamp(anchor), clamp(caret));
     let (lo, hi) = (anchor.min(caret), anchor.max(caret));
-    let multi = content[lo..hi].contains('\n');
-    if !outdent && !multi {
+    if !outdent && lo == hi {
         let mut out = String::with_capacity(content.len() + INDENT.len());
         out.push_str(&content[..lo]);
         out.push_str(INDENT);
-        out.push_str(&content[hi..]);
+        out.push_str(&content[lo..]);
         let at = lo + INDENT.len();
         return (out, at, at);
     }
@@ -1091,8 +1113,12 @@ mod tests {
         use super::indent_selection as i;
         // No selection: four spaces at the caret.
         assert_eq!(i("ab", 1, 1, false), ("a    b".into(), 5, 5));
-        // A selection on one line is replaced by the indent.
-        assert_eq!(i("abc", 0, 2, false), ("    c".into(), 4, 4));
+        // A selection on one line stays selected and its line is indented: Tab never deletes text.
+        assert_eq!(i("abc", 0, 2, false), ("    abc".into(), 0, 6));
+        assert_eq!(
+            i("a\nb cd\ne", 6, 4, false),
+            ("a\n    b cd\ne".into(), 10, 8)
+        );
         // A selection over lines indents each, keeping the selection.
         assert_eq!(
             i("a\nb\nc", 0, 3, false),
@@ -1314,6 +1340,45 @@ mod tests {
             choose("Dear [Sarah],", "{field:Name|Sam}"),
             "Dear Sarah{field:Name|Sam}^,"
         );
+    }
+
+    #[test]
+    fn a_chip_with_the_caret_in_a_placeholder_goes_in_after_it() {
+        let put = |content: &str, caret: usize, token: &str| {
+            choose_placeholder(content, caret, caret, token, "").0
+        };
+        // A blank was just named: the caret still stands before its closing brace.
+        let text = "{field:Customer}!";
+        assert_eq!(
+            put(text, 15, "{number:Name}"),
+            "{field:Customer}{number:Name}!"
+        );
+        // Outside one, and at a brace that never closes, it goes in at the caret.
+        assert_eq!(put(text, 0, "{date}"), "{date}{field:Customer}!");
+        assert_eq!(put("a {fie and b", 6, "{date}"), "a {fie{date} and b");
+        assert_eq!(put("a {b {date}", 4, "{time}"), "a {b{time} {date}");
+    }
+
+    #[test]
+    fn an_optional_chip_without_a_selection_does_nothing_inside_a_section() {
+        let text = "{optional:Name}words{/optional}";
+        let token = PLACEHOLDER_TOKENS
+            .into_iter()
+            .find(|t| t.starts_with("{optional"))
+            .expect("the chip");
+        // In the opening tag, and in the words.
+        for (anchor, caret) in [(12, 12), (17, 17), (12, 17)] {
+            assert_eq!(
+                choose_placeholder(text, anchor, caret, token, ""),
+                (text.to_owned(), anchor, caret)
+            );
+        }
+        let (after, ..) = choose_placeholder(text, text.len(), text.len(), token, "");
+        assert!(after.len() > text.len(), "after the section it goes in");
+        // Doubled braces are text, not a section.
+        let text = "{{optional:PS}} ";
+        let (after, ..) = choose_placeholder(text, text.len(), text.len(), token, "");
+        assert!(after.len() > text.len(), "{after}");
     }
 
     #[test]

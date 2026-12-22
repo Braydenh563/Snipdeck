@@ -1138,7 +1138,7 @@ where
         id: ItemId,
         target: &snipdeck_store::GroupRun,
     ) -> snipdeck_store::Result<()> {
-        let from = super::history_ctl::spot_of(&self.store, id)?;
+        let from = self.store.seat(id)?;
         let old = self.group_of_item(s, id);
         let runs = self.group_runs(s);
         self.store

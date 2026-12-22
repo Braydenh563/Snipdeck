@@ -91,4 +91,4 @@ old hub | P4 store, Undo, speed | other | | | |
 ...yVTd | free roam A | opus 5.6 | | | |
 ...yB33 | free roam B | opus 5.6 | | | |
 ...geLV | free roam C | sonnet 5.6 | | | |
-...phdg | free roam D | sonnet 5.6 | | | |
+...phdg | free roam D | sonnet 5.6 | | #254: 3 reviewer + UX points; #267: 4 (2 bugs fixed) | 1 (#254 CI: newer clippy, goldens) | not measured

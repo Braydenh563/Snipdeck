@@ -356,6 +356,59 @@ fn the_main_window_lists_the_entries_and_counts_them() {
 }
 
 #[test]
+fn ctrl_z_after_a_delete_in_recent_takes_back_no_older_change() {
+    use crate::main_window::Section;
+    let pinned = |w: &World| w.ctl.store().item(w.ids[0]).expect("item").pinned;
+    let toast = |w: &World| w.ctl.toast.as_ref().expect("toast").toast.message.clone();
+    let mut w = recent_world();
+    w.ctl.on_clipboard_change(&copied("alpha one"));
+    w.ctl.on_clipboard_change(&copied("beta two"));
+    w.ctl.pin(&[w.ids[0]]);
+    w.ctl.main_open(Section::Recent);
+    let id = w.ctl.recent_entries()[0].id;
+    w.ctl.recent_delete(id);
+    for _ in 0..2 {
+        w.ctl.main_undo_key();
+        assert!(pinned(&w), "nothing older is undone, however often");
+        assert_eq!(toast(&w), ToastMessage::RecentDeleteKept);
+    }
+    // Recent is not open in the Panel, and the Undo button names what it takes back.
+    w.ctl.panel_undo_key();
+    assert!(!pinned(&w));
+
+    // The same in the Panel, for "Clear".
+    let mut w = recent_world();
+    w.ctl.on_clipboard_change(&copied("alpha one"));
+    w.ctl.pin(&[w.ids[0]]);
+    w.ctl.set_recent_open(true);
+    w.ctl.recent_clear();
+    w.ctl.panel_undo_key();
+    assert!(pinned(&w));
+    w.ctl.undo_named();
+    assert!(!pinned(&w));
+}
+
+#[test]
+fn ctrl_z_in_recent_still_takes_back_a_step_made_after_the_delete() {
+    let pinned = |w: &World| w.ctl.store().item(w.ids[0]).expect("item").pinned;
+    let mut w = recent_world();
+    w.ctl.on_clipboard_change(&copied("alpha one"));
+    w.ctl.on_clipboard_change(&copied("beta two"));
+    w.ctl.main_open(crate::main_window::Section::Recent);
+    let ids: Vec<i64> = w.ctl.recent_entries().iter().map(|e| e.id).collect();
+    w.ctl.recent_delete(ids[0]);
+    w.ctl.pin(&[w.ids[0]]);
+    w.ctl.main_undo_key();
+    assert!(!pinned(&w), "the pin is the last thing done");
+    // So is a redo after another delete.
+    w.ctl.recent_delete(ids[1]);
+    w.ctl.redo();
+    assert!(pinned(&w));
+    w.ctl.main_undo_key();
+    assert!(!pinned(&w), "the redo is the last thing done");
+}
+
+#[test]
 fn the_main_window_search_narrows_recent_and_rows_act_on_what_is_shown() {
     let mut w = recent_world();
     w.ctl.on_clipboard_change(&copied("alpha one"));
@@ -849,4 +902,71 @@ fn a_recent_paste_waits_for_the_paste_still_restoring_the_clipboard() {
         "{:?}",
         w.ctl.services().clipboard.log
     );
+}
+
+/// A picture copied after "Erase library" is shown as itself, not as the erased library's picture
+/// that had the same entry number.
+#[test]
+fn a_picture_copied_after_an_erase_does_not_show_the_erased_one() {
+    let dir = tempfile::tempdir().expect("dir");
+    let mut w = recent_world();
+    let copy = |width, height| ClipboardObservation {
+        image: Some(png_of(width, height)),
+        source_app: Some("snippingtool.exe".to_owned()),
+        ..ClipboardObservation::default()
+    };
+    let shown = |w: &World| {
+        let entries = w.ctl.recent_entries();
+        assert_eq!(entries.len(), 1, "one entry");
+        let size = crate::binding::recent_thumb(entries[0].id, entries[0].thumb.as_deref()).size();
+        (size.width, size.height)
+    };
+    w.ctl.on_clipboard_change(&copy(12, 8));
+    assert_eq!(shown(&w), (12, 8));
+    assert!(w.ctl.erase_library(dir.path(), true));
+    w.ctl.on_clipboard_change(&copy(5, 9));
+    assert_eq!(shown(&w), (5, 9), "the new picture's own thumbnail");
+}
+
+/// The same after "Rebuild from backup", which opens a fresh library too.
+#[test]
+fn a_picture_copied_after_a_rebuild_does_not_show_the_damaged_librarys() {
+    use crate::controller::{ArchiveEnd, Begun};
+    let dir = tempfile::tempdir().expect("dir");
+    let mut w = recent_world();
+    let copy = |width, height| ClipboardObservation {
+        image: Some(png_of(width, height)),
+        source_app: Some("snippingtool.exe".to_owned()),
+        ..ClipboardObservation::default()
+    };
+    let shown = |w: &World| {
+        let entries = w.ctl.recent_entries();
+        assert_eq!(entries.len(), 1, "one entry");
+        let size = crate::binding::recent_thumb(entries[0].id, entries[0].thumb.as_deref()).size();
+        (size.width, size.height)
+    };
+    // An erase leaves the test's library on disk, where it can be backed up and rebuilt.
+    assert!(w.ctl.erase_library(dir.path(), true));
+    let Begun::Job(job) = w.ctl.begin_backup_now(dir.path()) else {
+        panic!("a backup of a library on disk");
+    };
+    let _ = w.ctl.finish_archive(job.run());
+    let backups = snipdeck_portable::backup::backups_dir(dir.path());
+    let backup = snipdeck_portable::backup::list_backups(&backups).expect("list")[0]
+        .path
+        .clone();
+    w.ctl.on_clipboard_change(&copy(12, 8));
+    assert_eq!(shown(&w), (12, 8));
+    let Begun::Job(mut job) = w.ctl.begin_rebuild_from_backup(dir.path(), &backup) else {
+        panic!("a rebuild of a library on disk");
+    };
+    loop {
+        match w.ctl.finish_archive(job.run()) {
+            ArchiveEnd::Again(next) => job = next,
+            ArchiveEnd::Rebuilt(done) => break assert!(done),
+            _ => panic!("another end"),
+        }
+    }
+    w.ctl.on_clipboard_change(&copy(5, 9));
+    assert_eq!(shown(&w), (5, 9), "the new picture's own thumbnail");
 }
