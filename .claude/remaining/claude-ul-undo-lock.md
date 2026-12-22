@@ -13,3 +13,11 @@
 
 ## Blocked
 - No PR before #256 (`claude/p4-store-undo`) merges; merge that branch in when it moves.
+
+## Batch 2 addition (from the hub, 2026-12-22 08:28 UTC)
+
+- Undo of "delete list, keep items" loses the group headers: `delete_list_steps` records no
+  Regroup, `move_item` prunes emptied groups, `seat_item` only rejoins groups that exist. Expected:
+  one Undo brings back the list, its groups (name, order, nesting, colour, collapsed) and every
+  item in its seat; Redo repeats it; cover a group partly in the Trash. Found by reading: failing
+  test first. Second PR.
