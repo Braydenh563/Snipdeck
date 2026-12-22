@@ -3374,7 +3374,9 @@ ui_tests! {
             y
         };
         find(&ui, "All lists", AccessibleRole::Button).invoke_accessible_default_action();
-        settle();
+        // The first frame makes the menu, which then goes to its row.
+        menu();
+        wait(25);
         inside(&names[25]);
         press(ui.window(), &key(Key::End));
         settle();
