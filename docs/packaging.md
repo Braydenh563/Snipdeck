@@ -44,6 +44,13 @@ workflow rolls `## [Unreleased]` in the build, since a tag cannot be moved to a 
 The zip's `tools/launcher` is the launcher minus what `tools/launcher/zip-exclude.txt` lists (the launcher's test fixtures and the two
 developer commands). `scripts/copy-launcher.ps1` applies the list in both zip workflows; `scripts/test_launcher_zip.py` pins what ships.
 
+### The Rust version in a release
+
+The release workflows install the newest `stable`, not a pinned version, on purpose: CI builds with the same, and a
+release then has the compiler's and the standard library's latest fixes. The cost is that a later build of the same tag
+may use a newer compiler and differ byte for byte; `release.yml` writes the version used in its run summary. Pinning it is the
+owner's call (audit EXTRAS-14).
+
 ## Installer (Setup .exe)
 
 The normal download for a home user is `Snipdeck-Setup-<version>.exe`, built with Inno Setup 6 from

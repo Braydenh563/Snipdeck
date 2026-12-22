@@ -91,25 +91,34 @@ impl OpenCause {
         }
     }
 
-    /// [`Self::of`], with a look at the library file when SQLite only says that it cannot open it.
-    /// On Windows that is also what a file held by another program gives, and the system's own
-    /// error says which; anything else is not blamed on another program.
+    /// [`Self::of`], with a look at the library's files when SQLite only says that it cannot open
+    /// one. On Windows that is also what a file held by another program gives, and the system's
+    /// own error says which; anything else is not blamed on another program.
     #[must_use]
     pub fn at(error: &Error, folder: &Path) -> Self {
         if !error.is_cannot_open() {
             return Self::of(error);
         }
-        let probe = std::fs::File::open(folder.join("snipdeck.db")).map(drop);
-        Self::of_probe(probe.err().as_ref())
+        Self::of_files(|name| {
+            let path = folder.join(name);
+            // A folder in a file's place cannot be opened either, and Windows calls that denied.
+            if path.is_dir() {
+                return Ok(());
+            }
+            std::fs::File::open(path).map(drop)
+        })
     }
 
-    /// What opening the library file says about why SQLite could not.
-    fn of_probe(refused: Option<&std::io::Error>) -> Self {
-        match refused.map(Trouble::of_io) {
-            Some(Trouble::InUse) => Self::InUse,
-            Some(Trouble::NotAllowed) => Self::NotAllowed,
-            _ => Self::Other,
-        }
+    /// What opening each of the library's files says about why SQLite could not.
+    fn of_files(open: impl Fn(&str) -> std::io::Result<()>) -> Self {
+        ["snipdeck.db", "snipdeck.db-wal", "snipdeck.db-shm"]
+            .into_iter()
+            .find_map(|name| match Trouble::of_io(&open(name).err()?) {
+                Trouble::InUse => Some(Self::InUse),
+                Trouble::NotAllowed => Some(Self::NotAllowed),
+                _ => None,
+            })
+            .unwrap_or(Self::Other)
     }
 
     /// The number `ToastTexts.open-failed` knows this cause by.
@@ -336,10 +345,20 @@ mod tests {
 
     #[test]
     fn a_held_or_forbidden_file_is_named_and_anything_else_is_not() {
-        let of = |kind| OpenCause::of_probe(Some(&Error::from(kind)));
-        assert_eq!(of(ErrorKind::ResourceBusy), OpenCause::InUse);
-        assert_eq!(of(ErrorKind::PermissionDenied), OpenCause::NotAllowed);
-        assert_eq!(of(ErrorKind::NotFound), OpenCause::Other);
-        assert_eq!(OpenCause::of_probe(None), OpenCause::Other);
+        let of = |refused: &str, kind: ErrorKind| {
+            OpenCause::of_files(|name| {
+                if name == refused {
+                    Err(Error::from(kind))
+                } else {
+                    Ok(())
+                }
+            })
+        };
+        for file in ["snipdeck.db", "snipdeck.db-wal", "snipdeck.db-shm"] {
+            assert_eq!(of(file, ErrorKind::ResourceBusy), OpenCause::InUse);
+            assert_eq!(of(file, ErrorKind::PermissionDenied), OpenCause::NotAllowed);
+            assert_eq!(of(file, ErrorKind::NotFound), OpenCause::Other);
+        }
+        assert_eq!(OpenCause::of_files(|_| Ok(())), OpenCause::Other);
     }
 }

@@ -4408,19 +4408,19 @@ Choice | crates/snipdeck-app/src/open_failure.rs:55
 impl OpenCause | crates/snipdeck-app/src/open_failure.rs:62
 of | crates/snipdeck-app/src/open_failure.rs:78
 at | crates/snipdeck-app/src/open_failure.rs:98
-of_probe | crates/snipdeck-app/src/open_failure.rs:107
-code | crates/snipdeck-app/src/open_failure.rs:117
-actions | crates/snipdeck-app/src/open_failure.rs:133
-fill | crates/snipdeck-app/src/open_failure.rs:151
-wire | crates/snipdeck-app/src/open_failure.rs:165
-GaveUp | crates/snipdeck-app/src/open_failure.rs:192
-reopen_or_quit | crates/snipdeck-app/src/open_failure.rs:207
-catching | crates/snipdeck-app/src/open_failure.rs:240
-watch | crates/snipdeck-app/src/open_failure.rs:252
-quit_if_asking | crates/snipdeck-app/src/open_failure.rs:258
-ask | crates/snipdeck-app/src/open_failure.rs:273
-tests | crates/snipdeck-app/src/open_failure.rs:332
-a_held_or_forbidden_file_is_named_and_anything_else_is_not | crates/snipdeck-app/src/open_failure.rs:338
+of_files | crates/snipdeck-app/src/open_failure.rs:113
+code | crates/snipdeck-app/src/open_failure.rs:126
+actions | crates/snipdeck-app/src/open_failure.rs:142
+fill | crates/snipdeck-app/src/open_failure.rs:160
+wire | crates/snipdeck-app/src/open_failure.rs:174
+GaveUp | crates/snipdeck-app/src/open_failure.rs:201
+reopen_or_quit | crates/snipdeck-app/src/open_failure.rs:216
+catching | crates/snipdeck-app/src/open_failure.rs:249
+watch | crates/snipdeck-app/src/open_failure.rs:261
+quit_if_asking | crates/snipdeck-app/src/open_failure.rs:267
+ask | crates/snipdeck-app/src/open_failure.rs:282
+tests | crates/snipdeck-app/src/open_failure.rs:341
+a_held_or_forbidden_file_is_named_and_anything_else_is_not | crates/snipdeck-app/src/open_failure.rs:347
 
 ### crates/snipdeck-app/src/ownership.rs
 
