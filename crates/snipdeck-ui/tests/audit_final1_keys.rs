@@ -420,7 +420,7 @@ fn item_editor_scrolls_to_its_real_end_at_225() {
             .set_content("Hello {field:Name}, due on {date}.".into());
         let w = h.component.window();
         let _ = h.render_settled();
-        // Tab to the footer's first button, remembering the stop before it: the form's last control.
+        // Tab to the footer's first button, past every control of the form.
         let mut last_name = None;
         for _ in 0..80 {
             tab(w, false);
@@ -437,26 +437,35 @@ fn item_editor_scrolls_to_its_real_end_at_225() {
             ));
             continue;
         }
-        tab(w, true);
-        let _ = snap(&h);
-        // To the end of the form with the wheel; the last control keeps the form's padding below it.
-        let position = slint::LogicalPosition::new(20.0, 450.0);
+        // To the end of the form with the wheel: every line of it, the last one too, comes into the
+        // view and keeps the form's padding (`Space.s4`) below it.
         w.dispatch_event(slint::platform::WindowEvent::PointerScrolled {
-            position,
+            position: slint::LogicalPosition::new(20.0, 450.0),
             delta_x: 0.0,
             delta_y: -100_000.0,
         });
         let _ = snap(&h);
-        let last = focused(w)
-            .filter(|s| Some(&s.name) == last_name.as_ref())
-            .map(|s| s.y + s.h);
-        tab(w, false);
-        let footer = focused(w).filter(|s| s.name == "Cancel").map(|s| s.y);
-        match (last, footer) {
-            (Some(last), Some(footer)) if footer - last >= 36.0 => {}
-            _ => problems.push(format!(
-                "{scene}: {last_name:?} ends at {last:?}, the footer's buttons start at {footer:?}"
-            )),
+        let all = i_slint_backend_testing::ElementQuery::from_root(&h.component)
+            .match_descendants()
+            .find_all();
+        let of_type = |name: &'static str| {
+            all.iter()
+                .filter(move |e| e.type_name().is_some_and(|t| t == name))
+                .map(|e| (e.absolute_position().y, e.size().height))
+        };
+        // The form's scroll view is the tallest one; the footer's words start under it.
+        let (top, height) = of_type("Flickable")
+            .max_by(|a, b| a.1.total_cmp(&b.1))
+            .expect("the form's scroll view");
+        let lowest = of_type("Text")
+            .filter(|(y, _)| *y < top + height)
+            .map(|(y, h)| y + h)
+            .fold(0.0_f32, f32::max);
+        if lowest > top + height - 16.0 + 0.5 {
+            problems.push(format!(
+                "{scene}: the form's last line ends at {lowest}, its view at {}",
+                top + height
+            ));
         }
     }
     expect_clean(&problems);
