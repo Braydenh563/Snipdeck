@@ -4082,3 +4082,49 @@ fn focus_walk_a_redraw_never_takes_the_foreground_from_another_program() {
         );
     });
 }
+
+/// The Panel has one current row: the highlighted one is what Delete takes, after the rows change under it.
+#[test]
+fn the_highlighted_row_is_the_one_delete_takes() {
+    on_ui_thread(|| {
+        let mut bad = Vec::new();
+        for case in ["search cleared", "delete, undo", "deleted elsewhere"] {
+            let r = rig();
+            let down = || press(r.window(), &key(Key::DownArrow));
+            down();
+            down();
+            match case {
+                "search cleared" => {
+                    r.ui.invoke_query_changed("e".into());
+                    down();
+                    r.ui.invoke_query_changed("".into());
+                }
+                "delete, undo" => {
+                    press(r.window(), &key(Key::Delete));
+                    r.ctl.borrow_mut().undo();
+                    r.binding.redraw();
+                }
+                _ => {
+                    let mut ctl = r.ctl.borrow_mut();
+                    ctl.panel_delete_mode(true);
+                    ctl.panel_delete_row(0);
+                    ctl.panel_delete_mode(false);
+                    drop(ctl);
+                    r.binding.redraw();
+                }
+            }
+            let at = usize::try_from(r.ui.get_selected_index()).expect("a highlighted row");
+            let shown = r.titles()[at].clone();
+            let before = r.titles();
+            press(r.window(), &key(Key::Delete));
+            let after = r.titles();
+            let gone: Vec<String> = before.into_iter().filter(|t| !after.contains(t)).collect();
+            if gone != [shown.clone()] {
+                bad.push(format!(
+                    "{case}: highlighted {shown:?}, Delete took {gone:?}"
+                ));
+            }
+        }
+        assert!(bad.is_empty(), "{bad:#?}");
+    });
+}

@@ -617,17 +617,13 @@ where
         )
     }
 
-    /// Puts the Panel's selection and the Main window's cursor on the restored item, when it is shown.
-    fn select_restored(&mut self, id: ItemId) {
-        self.model.select_item(id);
-        let at = self
-            .main
-            .rows()
-            .iter()
-            .position(|r| r.key == crate::main_window::Key::Item(id));
-        if let Some(at) = at {
-            self.main.set_cursor(at);
+    /// Puts the Panel's selection on the first restored item, and the Main window's highlight on all of them.
+    fn select_restored(&mut self, ids: &[ItemId]) {
+        if let Some(first) = ids.first() {
+            self.model.select_item(*first);
         }
+        self.main_fresh();
+        self.main.select_items(ids);
     }
 
     /// Takes back step `id` (the latest when `None`). The step leaves the stack only when it was
@@ -706,8 +702,8 @@ where
                     message,
                 });
                 self.library_changed();
-                if !to_trash && let Some(id) = first_restored_item(&step) {
-                    self.select_restored(id);
+                if !to_trash {
+                    self.select_restored(&restored_items(&step));
                 }
             }
             Err(e) => {
@@ -889,18 +885,23 @@ fn lone_board(step: &Step) -> Option<BoardId> {
     }
 }
 
-/// The first item an undone Delete brought back (blind 4, L13).
-fn first_restored_item(step: &Step) -> Option<ItemId> {
+/// The items an undone delete brought back.
+fn restored_items(step: &Step) -> Vec<ItemId> {
     if step.action != Action::Delete {
-        return None;
+        return Vec::new();
     }
-    step.changes.iter().find_map(|c| match c {
-        Change::Trash(targets) => targets.iter().find_map(|t| match t {
+    step.changes
+        .iter()
+        .filter_map(|c| match c {
+            Change::Trash(targets) => Some(targets),
+            _ => None,
+        })
+        .flatten()
+        .filter_map(|t| match t {
             Trashable::Item(id) => Some(*id),
             _ => None,
-        }),
-        _ => None,
-    })
+        })
+        .collect()
 }
 
 /// The trash targets of items.
