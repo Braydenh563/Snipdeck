@@ -10173,11 +10173,11 @@ new | crates/snipdeck-portable/src/decoded.rs:128
 with_assets | crates/snipdeck-portable/src/decoded.rs:138
 vet_triggers | crates/snipdeck-portable/src/decoded.rs:159
 leave_triggers | crates/snipdeck-portable/src/decoded.rs:183
-keep_flags | crates/snipdeck-portable/src/decoded.rs:197
-twins_in_trash | crates/snipdeck-portable/src/decoded.rs:253
-known_for | crates/snipdeck-portable/src/decoded.rs:267
-preview | crates/snipdeck-portable/src/decoded.rs:281
-apply | crates/snipdeck-portable/src/decoded.rs:381
+keep_flags | crates/snipdeck-portable/src/decoded.rs:198
+twins_in_trash | crates/snipdeck-portable/src/decoded.rs:252
+known_for | crates/snipdeck-portable/src/decoded.rs:266
+preview | crates/snipdeck-portable/src/decoded.rs:280
+apply | crates/snipdeck-portable/src/decoded.rs:380
 
 ### crates/snipdeck-portable/src/dto.rs
 
@@ -10513,45 +10513,46 @@ reading_full_texts_stops_at_the_memory_budget | crates/snipdeck-portable/src/imp
 
 ### crates/snipdeck-portable/src/importers/espanso.rs
 
-MAX_FILES | crates/snipdeck-portable/src/importers/espanso.rs:62
-MAX_DEPTH | crates/snipdeck-portable/src/importers/espanso.rs:64
-decode_espanso | crates/snipdeck-portable/src/importers/espanso.rs:73
-truncated | crates/snipdeck-portable/src/importers/espanso.rs:130
-list_label | crates/snipdeck-portable/src/importers/espanso.rs:136
-find_files | crates/snipdeck-portable/src/importers/espanso.rs:147
-read_file | crates/snipdeck-portable/src/importers/espanso.rs:194
-Node | crates/snipdeck-portable/src/importers/espanso.rs:282
-impl Node | crates/snipdeck-portable/src/importers/espanso.rs:289
-get | crates/snipdeck-portable/src/importers/espanso.rs:290
-as_str | crates/snipdeck-portable/src/importers/espanso.rs:298
-as_seq | crates/snipdeck-portable/src/importers/espanso.rs:305
-str_of | crates/snipdeck-portable/src/importers/espanso.rs:312
-strings | crates/snipdeck-portable/src/importers/espanso.rs:317
-Seed | crates/snipdeck-portable/src/importers/espanso.rs:328
-impl Seed<'_> | crates/snipdeck-portable/src/importers/espanso.rs:332
-charge | crates/snipdeck-portable/src/importers/espanso.rs:333
-impl DeserializeSeed<'de> for Seed<'_> | crates/snipdeck-portable/src/importers/espanso.rs:346
-deserialize | crates/snipdeck-portable/src/importers/espanso.rs:349
-impl Visitor<'de> for Seed<'_> | crates/snipdeck-portable/src/importers/espanso.rs:354
-expecting | crates/snipdeck-portable/src/importers/espanso.rs:357
-visit_bool | crates/snipdeck-portable/src/importers/espanso.rs:361
-visit_i64 | crates/snipdeck-portable/src/importers/espanso.rs:366
-visit_u64 | crates/snipdeck-portable/src/importers/espanso.rs:371
-visit_f64 | crates/snipdeck-portable/src/importers/espanso.rs:376
-visit_str | crates/snipdeck-portable/src/importers/espanso.rs:381
-visit_unit | crates/snipdeck-portable/src/importers/espanso.rs:386
-visit_none | crates/snipdeck-portable/src/importers/espanso.rs:391
-visit_some | crates/snipdeck-portable/src/importers/espanso.rs:395
-visit_seq | crates/snipdeck-portable/src/importers/espanso.rs:399
-visit_map | crates/snipdeck-portable/src/importers/espanso.rs:408
-parse_yaml | crates/snipdeck-portable/src/importers/espanso.rs:419
-Var | crates/snipdeck-portable/src/importers/espanso.rs:459
-read_match | crates/snipdeck-portable/src/importers/espanso.rs:464
-var_for | crates/snipdeck-portable/src/importers/espanso.rs:514
-choice | crates/snipdeck-portable/src/importers/espanso.rs:543
-convert | crates/snipdeck-portable/src/importers/espanso.rs:556
-literal | crates/snipdeck-portable/src/importers/espanso.rs:588
-convert_form | crates/snipdeck-portable/src/importers/espanso.rs:600
+MAX_FILES | crates/snipdeck-portable/src/importers/espanso.rs:64
+MAX_DEPTH | crates/snipdeck-portable/src/importers/espanso.rs:66
+decode_espanso | crates/snipdeck-portable/src/importers/espanso.rs:75
+truncated | crates/snipdeck-portable/src/importers/espanso.rs:132
+list_label | crates/snipdeck-portable/src/importers/espanso.rs:138
+find_files | crates/snipdeck-portable/src/importers/espanso.rs:149
+read_file | crates/snipdeck-portable/src/importers/espanso.rs:196
+Node | crates/snipdeck-portable/src/importers/espanso.rs:284
+impl Node | crates/snipdeck-portable/src/importers/espanso.rs:291
+get | crates/snipdeck-portable/src/importers/espanso.rs:292
+as_str | crates/snipdeck-portable/src/importers/espanso.rs:300
+as_seq | crates/snipdeck-portable/src/importers/espanso.rs:307
+str_of | crates/snipdeck-portable/src/importers/espanso.rs:314
+strings | crates/snipdeck-portable/src/importers/espanso.rs:319
+Seed | crates/snipdeck-portable/src/importers/espanso.rs:330
+impl Seed<'_> | crates/snipdeck-portable/src/importers/espanso.rs:334
+charge | crates/snipdeck-portable/src/importers/espanso.rs:335
+impl DeserializeSeed<'de> for Seed<'_> | crates/snipdeck-portable/src/importers/espanso.rs:348
+deserialize | crates/snipdeck-portable/src/importers/espanso.rs:351
+impl Visitor<'de> for Seed<'_> | crates/snipdeck-portable/src/importers/espanso.rs:356
+expecting | crates/snipdeck-portable/src/importers/espanso.rs:359
+visit_bool | crates/snipdeck-portable/src/importers/espanso.rs:363
+visit_i64 | crates/snipdeck-portable/src/importers/espanso.rs:368
+visit_u64 | crates/snipdeck-portable/src/importers/espanso.rs:373
+visit_f64 | crates/snipdeck-portable/src/importers/espanso.rs:378
+visit_str | crates/snipdeck-portable/src/importers/espanso.rs:383
+visit_unit | crates/snipdeck-portable/src/importers/espanso.rs:388
+visit_none | crates/snipdeck-portable/src/importers/espanso.rs:393
+visit_some | crates/snipdeck-portable/src/importers/espanso.rs:397
+visit_seq | crates/snipdeck-portable/src/importers/espanso.rs:401
+visit_map | crates/snipdeck-portable/src/importers/espanso.rs:410
+quote_typed_scalars | crates/snipdeck-portable/src/importers/espanso.rs:423
+parse_yaml | crates/snipdeck-portable/src/importers/espanso.rs:457
+Var | crates/snipdeck-portable/src/importers/espanso.rs:498
+read_match | crates/snipdeck-portable/src/importers/espanso.rs:503
+var_for | crates/snipdeck-portable/src/importers/espanso.rs:553
+choice | crates/snipdeck-portable/src/importers/espanso.rs:582
+convert | crates/snipdeck-portable/src/importers/espanso.rs:595
+literal | crates/snipdeck-portable/src/importers/espanso.rs:627
+convert_form | crates/snipdeck-portable/src/importers/espanso.rs:639
 
 ### crates/snipdeck-portable/src/importers/expander.rs
 
@@ -10718,7 +10719,7 @@ apply_writes_everything_and_reuses_existing_tags | crates/snipdeck-portable/src/
 a_failure_at_any_point_leaves_the_library_as_it_was | crates/snipdeck-portable/src/plan.rs:943
 tags_clash_by_the_stores_key_not_by_lower_casing | crates/snipdeck-portable/src/plan.rs:976
 rolling_back_never_touches_what_the_user_trashed | crates/snipdeck-portable/src/plan.rs:1004
-duplicates_are_dropped_by_content_and_empty_boards_vanish | crates/snipdeck-portable/src/plan.rs:1020
+what_the_library_has_is_dropped_by_content_and_empty_boards_vanish | crates/snipdeck-portable/src/plan.rs:1020
 content_hash_ignores_titles_and_distinguishes_format_and_order | crates/snipdeck-portable/src/plan.rs:1060
 the_stored_hash_of_an_existing_item_matches_the_plan_hash | crates/snipdeck-portable/src/plan.rs:1079
 hashing_plain_items_makes_no_per_item_formats_call | crates/snipdeck-portable/src/plan.rs:1170
@@ -13147,7 +13148,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-portable/tests/backup_owner.rs` | 6 |
 | `crates/snipdeck-portable/tests/backup_policy.rs` | 9 |
 | `crates/snipdeck-portable/tests/common/mod.rs` | 0 |
-| `crates/snipdeck-portable/tests/content_in.rs` | 15 |
+| `crates/snipdeck-portable/tests/content_in.rs` | 18 |
 | `crates/snipdeck-portable/tests/degrade.rs` | 3 |
 | `crates/snipdeck-portable/tests/expanders.rs` | 34 |
 | `crates/snipdeck-portable/tests/foreign_files.rs` | 4 |
