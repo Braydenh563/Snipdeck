@@ -909,13 +909,17 @@ msgstr[0] "{} 色を {} としてコピーしました"
 msgid "Copied {}. HDR is on for this screen, so it is approximate."
 msgstr "{} をコピーしました。この画面は HDR のため、値は近似です。"
 
+msgid "Copied, without {} item that could not be read"
+msgid_plural "Copied, without {} items that could not be read"
+msgstr[0] "読み取れないスニペット {} 件を除いてコピーしました"
+
 msgid "Copied, without {} item that has no text"
 msgid_plural "Copied, without {} items that have no text"
 msgstr[0] "テキストのないスニペット {} 件を除いてコピーしました"
 
-msgid "Copied, without {} item that is sensitive or has no text"
-msgid_plural "Copied, without {} items that are sensitive or have no text"
-msgstr[0] "機密またはテキストのないスニペット {} 件を除いてコピーしました"
+msgid "Copied, without {} item that is sensitive, has no text or could not be read"
+msgid_plural "Copied, without {} items that are sensitive, have no text or could not be read"
+msgstr[0] "機密、テキストなし、または読み取れないスニペット {} 件を除いてコピーしました"
 
 msgid "Copied, without {} sensitive item. Copy it on its own."
 msgid_plural "Copied, without {} sensitive items. Copy them one at a time."
@@ -2877,8 +2881,11 @@ msgstr "まだコピーされたものはありません"
 msgid "Nothing copied. Copy sensitive items one at a time."
 msgstr "何もコピーしていません。機密スニペットは 1 件ずつコピーしてください。"
 
-msgid "Nothing copied. These items are sensitive or have no text."
-msgstr "何もコピーしていません。これらのスニペットは機密か、テキストがありません。"
+msgid "Nothing copied. These items are sensitive, have no text or could not be read."
+msgstr "何もコピーしていません。これらのスニペットは機密か、テキストがないか、読み取れませんでした。"
+
+msgid "Nothing copied. These items could not be read."
+msgstr "何もコピーしていません。これらのスニペットは読み取れませんでした。"
 
 msgid "Nothing copied. These items have no text."
 msgstr "何もコピーしていません。これらのスニペットにはテキストがありません。"

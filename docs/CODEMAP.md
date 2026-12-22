@@ -1755,13 +1755,13 @@ bulk_delete | crates/snipdeck-app/src/controller/panel_select.rs:263
 bulk_copy | crates/snipdeck-app/src/controller/panel_select.rs:270
 panel_copy_selection | crates/snipdeck-app/src/controller/panel_select.rs:277
 copy_items | crates/snipdeck-app/src/controller/panel_select.rs:288
-move_to_list | crates/snipdeck-app/src/controller/panel_select.rs:347
-label_items | crates/snipdeck-app/src/controller/panel_select.rs:377
-choose_menu_view | crates/snipdeck-app/src/controller/panel_select.rs:404
-order_target | crates/snipdeck-app/src/controller/panel_select.rs:519
-choose_second_level | crates/snipdeck-app/src/controller/panel_select.rs:527
-choose_tag | crates/snipdeck-app/src/controller/panel_select.rs:567
-trash_with_undo | crates/snipdeck-app/src/controller/panel_select.rs:594
+move_to_list | crates/snipdeck-app/src/controller/panel_select.rs:352
+label_items | crates/snipdeck-app/src/controller/panel_select.rs:382
+choose_menu_view | crates/snipdeck-app/src/controller/panel_select.rs:409
+order_target | crates/snipdeck-app/src/controller/panel_select.rs:524
+choose_second_level | crates/snipdeck-app/src/controller/panel_select.rs:532
+choose_tag | crates/snipdeck-app/src/controller/panel_select.rs:572
+trash_with_undo | crates/snipdeck-app/src/controller/panel_select.rs:599
 
 ### crates/snipdeck-app/src/controller/recent_ctl.rs
 
@@ -6331,27 +6331,27 @@ ToastKind | crates/snipdeck-app/src/toast.rs:17
 ShortcutState | crates/snipdeck-app/src/toast.rs:28
 NoTemplate | crates/snipdeck-app/src/toast.rs:42
 CopyGaps | crates/snipdeck-app/src/toast.rs:57
-ToastMessage | crates/snipdeck-app/src/toast.rs:66
-impl ToastMessage | crates/snipdeck-app/src/toast.rs:758
-lands_elsewhere | crates/snipdeck-app/src/toast.rs:762
-ITEM_NAME_MAX | crates/snipdeck-app/src/toast.rs:777
-item_name | crates/snipdeck-app/src/toast.rs:782
-hide_placeholders | crates/snipdeck-app/src/toast.rs:805
-Toast | crates/snipdeck-app/src/toast.rs:834
-after_use | crates/snipdeck-app/src/toast.rs:844
-after_error | crates/snipdeck-app/src/toast.rs:891
-cut_title | crates/snipdeck-app/src/toast.rs:914
-tests | crates/snipdeck-app/src/toast.rs:924
-a_toast_quotes_the_title_or_the_first_line_cut_to_a_readable_length | crates/snipdeck-app/src/toast.rs:934
-a_paste_names_the_app | crates/snipdeck-app/src/toast.rs:949
-a_paste_that_could_not_restore_the_clipboard_says_so | crates/snipdeck-app/src/toast.rs:962
-a_plain_copy_is_a_success | crates/snipdeck-app/src/toast.rs:975
-an_excluded_app_says_pasting_is_off | crates/snipdeck-app/src/toast.rs:985
-a_paste_into_an_excluded_app_says_pasting_is_off_too | crates/snipdeck-app/src/toast.rs:1000
-an_elevated_target_explains_why_it_was_only_copied | crates/snipdeck-app/src/toast.rs:1018
-nothing_focused_and_a_vanished_target_have_their_own_messages | crates/snipdeck-app/src/toast.rs:1037
-errors_are_danger_toasts_with_a_specific_cause | crates/snipdeck-app/src/toast.rs:1067
-a_store_failure_is_worded_by_its_cause_when_the_error_names_one | crates/snipdeck-app/src/toast.rs:1083
+ToastMessage | crates/snipdeck-app/src/toast.rs:68
+impl ToastMessage | crates/snipdeck-app/src/toast.rs:760
+lands_elsewhere | crates/snipdeck-app/src/toast.rs:764
+ITEM_NAME_MAX | crates/snipdeck-app/src/toast.rs:779
+item_name | crates/snipdeck-app/src/toast.rs:784
+hide_placeholders | crates/snipdeck-app/src/toast.rs:807
+Toast | crates/snipdeck-app/src/toast.rs:836
+after_use | crates/snipdeck-app/src/toast.rs:846
+after_error | crates/snipdeck-app/src/toast.rs:893
+cut_title | crates/snipdeck-app/src/toast.rs:916
+tests | crates/snipdeck-app/src/toast.rs:926
+a_toast_quotes_the_title_or_the_first_line_cut_to_a_readable_length | crates/snipdeck-app/src/toast.rs:936
+a_paste_names_the_app | crates/snipdeck-app/src/toast.rs:951
+a_paste_that_could_not_restore_the_clipboard_says_so | crates/snipdeck-app/src/toast.rs:964
+a_plain_copy_is_a_success | crates/snipdeck-app/src/toast.rs:977
+an_excluded_app_says_pasting_is_off | crates/snipdeck-app/src/toast.rs:987
+a_paste_into_an_excluded_app_says_pasting_is_off_too | crates/snipdeck-app/src/toast.rs:1002
+an_elevated_target_explains_why_it_was_only_copied | crates/snipdeck-app/src/toast.rs:1020
+nothing_focused_and_a_vanished_target_have_their_own_messages | crates/snipdeck-app/src/toast.rs:1039
+errors_are_danger_toasts_with_a_specific_cause | crates/snipdeck-app/src/toast.rs:1069
+a_store_failure_is_worded_by_its_cause_when_the_error_names_one | crates/snipdeck-app/src/toast.rs:1085
 
 ### crates/snipdeck-app/src/toast_binding.rs
 
@@ -6659,45 +6659,45 @@ note_text | crates/snipdeck-app/src/wording.rs:338
 entry_label | crates/snipdeck-app/src/wording.rs:420
 numbered_label | crates/snipdeck-app/src/wording.rs:435
 toast_text | crates/snipdeck-app/src/wording.rs:447
-LANGUAGE_NAMES | crates/snipdeck-app/src/wording.rs:792
-LANGUAGE_TAGS | crates/snipdeck-app/src/wording.rs:803
-action_word | crates/snipdeck-app/src/wording.rs:806
-undo_tip | crates/snipdeck-app/src/wording.rs:813
-redo_tip | crates/snipdeck-app/src/wording.rs:824
-toast_edit_label | crates/snipdeck-app/src/wording.rs:835
-import_problem_text | crates/snipdeck-app/src/wording.rs:850
-history_source_name | crates/snipdeck-app/src/wording.rs:882
-toast_button_text | crates/snipdeck-app/src/wording.rs:889
-use_label_text | crates/snipdeck-app/src/wording.rs:915
-paste_stack_idle_text | crates/snipdeck-app/src/wording.rs:929
-app_menu_text | crates/snipdeck-app/src/wording.rs:936
-app_menu_shortcut | crates/snipdeck-app/src/wording.rs:981
-item_menu_shortcut | crates/snipdeck-app/src/wording.rs:994
-item_menu_label | crates/snipdeck-app/src/wording.rs:1024
-PaletteChoice | crates/snipdeck-app/src/wording.rs:1060
-palette_choice | crates/snipdeck-app/src/wording.rs:1073
-GridWords | crates/snipdeck-app/src/wording.rs:1093
-with_decimal_mark | crates/snipdeck-app/src/wording.rs:1106
-palette_grid_words | crates/snipdeck-app/src/wording.rs:1120
-transform_name | crates/snipdeck-app/src/wording.rs:1178
-symbol_menu_entry | crates/snipdeck-app/src/wording.rs:1205
-board_menu_text | crates/snipdeck-app/src/wording.rs:1250
-int | crates/snipdeck-app/src/wording.rs:1268
-name_error_text | crates/snipdeck-app/src/wording.rs:1274
-tag_rename_error_text | crates/snipdeck-app/src/wording.rs:1292
-delete_hint_text | crates/snipdeck-app/src/wording.rs:1307
-size_text | crates/snipdeck-app/src/wording.rs:1323
-attachment_name_text | crates/snipdeck-app/src/wording.rs:1343
-attachment_detail_text | crates/snipdeck-app/src/wording.rs:1359
-is_plain_name | crates/snipdeck-app/src/wording.rs:1378
-template_problem_text | crates/snipdeck-app/src/wording.rs:1388
-code | crates/snipdeck-app/src/wording.rs:1393
-duplicate_text | crates/snipdeck-app/src/wording.rs:1497
-template_help_rules | crates/snipdeck-app/src/wording.rs:1510
-editor_problem_text | crates/snipdeck-app/src/wording.rs:1534
-tests | crates/snipdeck-app/src/wording.rs:1588
-a_ratio_takes_the_languages_decimal_mark | crates/snipdeck-app/src/wording.rs:1592
-a_sample_that_is_not_a_number_leaves_the_point | crates/snipdeck-app/src/wording.rs:1599
+LANGUAGE_NAMES | crates/snipdeck-app/src/wording.rs:796
+LANGUAGE_TAGS | crates/snipdeck-app/src/wording.rs:807
+action_word | crates/snipdeck-app/src/wording.rs:810
+undo_tip | crates/snipdeck-app/src/wording.rs:817
+redo_tip | crates/snipdeck-app/src/wording.rs:828
+toast_edit_label | crates/snipdeck-app/src/wording.rs:839
+import_problem_text | crates/snipdeck-app/src/wording.rs:854
+history_source_name | crates/snipdeck-app/src/wording.rs:886
+toast_button_text | crates/snipdeck-app/src/wording.rs:893
+use_label_text | crates/snipdeck-app/src/wording.rs:919
+paste_stack_idle_text | crates/snipdeck-app/src/wording.rs:933
+app_menu_text | crates/snipdeck-app/src/wording.rs:940
+app_menu_shortcut | crates/snipdeck-app/src/wording.rs:985
+item_menu_shortcut | crates/snipdeck-app/src/wording.rs:998
+item_menu_label | crates/snipdeck-app/src/wording.rs:1028
+PaletteChoice | crates/snipdeck-app/src/wording.rs:1064
+palette_choice | crates/snipdeck-app/src/wording.rs:1077
+GridWords | crates/snipdeck-app/src/wording.rs:1097
+with_decimal_mark | crates/snipdeck-app/src/wording.rs:1110
+palette_grid_words | crates/snipdeck-app/src/wording.rs:1124
+transform_name | crates/snipdeck-app/src/wording.rs:1182
+symbol_menu_entry | crates/snipdeck-app/src/wording.rs:1209
+board_menu_text | crates/snipdeck-app/src/wording.rs:1254
+int | crates/snipdeck-app/src/wording.rs:1272
+name_error_text | crates/snipdeck-app/src/wording.rs:1278
+tag_rename_error_text | crates/snipdeck-app/src/wording.rs:1296
+delete_hint_text | crates/snipdeck-app/src/wording.rs:1311
+size_text | crates/snipdeck-app/src/wording.rs:1327
+attachment_name_text | crates/snipdeck-app/src/wording.rs:1347
+attachment_detail_text | crates/snipdeck-app/src/wording.rs:1363
+is_plain_name | crates/snipdeck-app/src/wording.rs:1382
+template_problem_text | crates/snipdeck-app/src/wording.rs:1392
+code | crates/snipdeck-app/src/wording.rs:1397
+duplicate_text | crates/snipdeck-app/src/wording.rs:1501
+template_help_rules | crates/snipdeck-app/src/wording.rs:1514
+editor_problem_text | crates/snipdeck-app/src/wording.rs:1538
+tests | crates/snipdeck-app/src/wording.rs:1592
+a_ratio_takes_the_languages_decimal_mark | crates/snipdeck-app/src/wording.rs:1596
+a_sample_that_is_not_a_number_leaves_the_point | crates/snipdeck-app/src/wording.rs:1603
 
 ### crates/snipdeck-colour/src/code.rs
 
@@ -13769,7 +13769,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/src/controller/tests/menus_frame.rs` | 23 |
 | `crates/snipdeck-app/src/controller/tests/onboarding.rs` | 8 |
 | `crates/snipdeck-app/src/controller/tests/palette.rs` | 32 |
-| `crates/snipdeck-app/src/controller/tests/panel_select.rs` | 119 |
+| `crates/snipdeck-app/src/controller/tests/panel_select.rs` | 120 |
 | `crates/snipdeck-app/src/controller/tests/perf.rs` | 7 |
 | `crates/snipdeck-app/src/controller/tests/picker.rs` | 33 |
 | `crates/snipdeck-app/src/controller/tests/predictable.rs` | 8 |
