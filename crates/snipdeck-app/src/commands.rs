@@ -1182,7 +1182,7 @@ mod tests {
             paste_next: "Ctrl+Alt+L".into(),
             paste_back: String::new(),
             paste_restart: String::new(),
-            later: Default::default(),
+            later: std::collections::BTreeMap::default(),
         };
         let found = entries(&texts(), &KeyWords::english(), &ctx(&hotkeys), "");
         let find = |label: &str| found.iter().find(|e| e.label == label).cloned();

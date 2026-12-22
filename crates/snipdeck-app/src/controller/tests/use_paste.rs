@@ -822,7 +822,7 @@ fn a_program_rule_in_settings_decides_the_paste_key() {
     let rule = || ProgramRule {
         exe: "wt.exe".into(),
         paste: ProgramPaste::CtrlShiftV,
-        later: Default::default(),
+        later: std::collections::BTreeMap::default(),
     };
     let shift_down = KeyEvent {
         key: Key::Modifier(Modifier::Shift),
@@ -1158,7 +1158,7 @@ fn never_paste_app_does_not_expand() {
         s.programs = vec![crate::settings::ProgramRule {
             exe: "outlook.exe".into(),
             paste: crate::settings::ProgramPaste::Never,
-            later: Default::default(),
+            later: std::collections::BTreeMap::default(),
         }];
     });
     let fired = typed(&w, ";two");

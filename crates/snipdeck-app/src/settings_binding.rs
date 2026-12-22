@@ -3673,7 +3673,7 @@ mod tests {
             paste_next: String::new(),
             paste_back: String::new(),
             paste_restart: String::new(),
-            later: Default::default(),
+            later: std::collections::BTreeMap::default(),
         };
         let problems = apply_hotkeys(&mut backend, &clash);
         assert_eq!(problems.len(), 1);
@@ -3690,7 +3690,7 @@ mod tests {
             paste_next: String::new(),
             paste_back: String::new(),
             paste_restart: String::new(),
-            later: Default::default(),
+            later: std::collections::BTreeMap::default(),
         };
         assert_eq!(apply_hotkeys(&mut backend, &before), Vec::new());
         let swapped = Hotkeys {

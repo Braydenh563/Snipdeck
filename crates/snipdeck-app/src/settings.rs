@@ -1881,7 +1881,7 @@ mod tests {
         ProgramRule {
             exe: exe.into(),
             paste,
-            later: Default::default(),
+            later: std::collections::BTreeMap::default(),
         }
     }
 
@@ -2331,7 +2331,7 @@ mod tests {
             w: 1100,
             h: 700,
             maximized: true,
-            later: Default::default(),
+            later: std::collections::BTreeMap::default(),
         };
         settings.main_window = Some(place.clone());
         let back = Settings::from_json(&settings.to_json());
@@ -2356,7 +2356,7 @@ mod tests {
             docked_flat: Some((440, 300)),
             along: Some(60),
             other_along: vec![(DockEdge::Top, 300)],
-            later: Default::default(),
+            later: std::collections::BTreeMap::default(),
         });
         let back = Settings::from_json(&settings.to_json());
         assert_eq!(back.panel_geometry, settings.panel_geometry);
@@ -2567,7 +2567,7 @@ mod tests {
             docked_flat: None,
             along: None,
             other_along: Vec::new(),
-            later: Default::default(),
+            later: std::collections::BTreeMap::default(),
         };
         let mut settings = Settings {
             panel_geometry: vec![

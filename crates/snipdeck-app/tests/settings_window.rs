@@ -1395,7 +1395,7 @@ fn a_reset_can_be_undone_from_its_toast() {
             s.programs.push(snipdeck_app::settings::ProgramRule {
                 exe: "x.exe".into(),
                 paste: snipdeck_app::settings::ProgramPaste::Never,
-                later: Default::default(),
+                later: std::collections::BTreeMap::default(),
             });
             s.theme = snipdeck_app::settings::Theme::Dark;
         });
