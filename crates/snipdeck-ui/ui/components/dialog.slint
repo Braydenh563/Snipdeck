@@ -1,4 +1,4 @@
-import { Theme, Type, Radius, Space, Motion, Fonts } from "../theme.slint";
+import { Theme, Type, Radius, Space, Motion, Fonts, SystemLook } from "../theme.slint";
 import { Icons } from "../icons.slint";
 import { Icon } from "icon.slint";
 import { OverlayScrollbar } from "scrollbar.slint";
@@ -101,7 +101,8 @@ export component Dialog inherits Rectangle {
             TouchArea { }
 
             card := Rectangle {
-                width: min(Space.s12 * 8, parent.width - 2 * Space.s4);
+                // Grows with the text size so button labels are not cut, up to the window.
+                width: min(Space.s12 * 8 * SystemLook.text-scale, parent.width - 2 * Space.s4);
                 height: min(content.preferred-height, parent.height - 2 * Space.s4);
                 x: (parent.width - self.width) / 2;
                 y: (parent.height - self.height) / 2;

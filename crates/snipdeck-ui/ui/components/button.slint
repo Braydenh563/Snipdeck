@@ -20,6 +20,8 @@ export component Button inherits Rectangle {
     in property <bool> checked: false;
     // Overrides the spoken label (icon-only usage); defaults to `text`.
     in property <string> a11y-label;
+    // What a screen reader says after the name, where the words that explain the button stand beside it.
+    in property <string> a11y-description;
     // Draws the icon alone (a row short of room): `text` stays the spoken name, and the host gives it as the tooltip. A
     // label is never drawn cut short (blind test 2, H9).
     in property <bool> icon-only: false;
@@ -94,7 +96,7 @@ export component Button inherits Rectangle {
     accessible-label: (root.a11y-label != "" ? root.a11y-label : root.text) + (root.reason-shown && !root.reason-in-description ? ": " + root.disabled-reason : "");
     // The tooltip carries the shortcut ("Save (Ctrl+Enter)"): readers get it too (blind test 1, L10).
     accessible-description: root.reason-shown && root.reason-in-description ? root.disabled-reason
-        : root.tooltip != root.text && root.tooltip != root.a11y-label ? root.tooltip : "";
+        : root.tooltip != root.text && root.tooltip != root.a11y-label && root.tooltip != "" ? root.tooltip : root.a11y-description;
     accessible-enabled: root.enabled;
     accessible-checkable: root.checkable;
     accessible-checked: root.checked;

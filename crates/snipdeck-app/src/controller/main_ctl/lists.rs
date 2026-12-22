@@ -32,9 +32,12 @@ where
     /// move to the Trash, with an Undo toast.
     pub fn main_delete_list_at(&mut self, index: usize, delete_items: bool) {
         self.main_fresh();
-        let Some(id) = self.main.lists().get(index).map(|l| l.id) else {
-            return;
-        };
+        if let Some(id) = self.main.lists().get(index).map(|l| l.id) {
+            self.main_delete_list_by(id, delete_items);
+        }
+    }
+
+    pub(super) fn main_delete_list_by(&mut self, id: ListId, delete_items: bool) {
         let contents = if delete_items {
             super::boards::ListContents::Delete
         } else {

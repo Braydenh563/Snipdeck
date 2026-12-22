@@ -248,6 +248,31 @@ class Style(unittest.TestCase):
         self.assertEqual(self.bad("de", "Press Enter", "Enter drücken", glossary), [])
         self.assertEqual(self.bad("de", "enter the name", "Namen eingeben", glossary), [], "case matters")
 
+    def test_a_glossary_term_can_forbid_a_regex_and_allow_a_msgid(self):
+        glossary = [{"id": "tag", "pattern": r"\btags?\b", "avoid_re": {"de": r"\bTags?\b|(?i:markier)"},
+                     "stems": {"de": ["Schlagwort"]}, "allow": ["create tags label"]}]
+        self.assertTrue(self.bad("de", "Add tag", "Schlagwort als Tag hinzufügen", glossary))
+        self.assertTrue(self.bad("de", "Tag colour", "Farbe der Markierung am Schlagwort", glossary))
+        self.assertEqual(self.bad("de", "Add tag", "Schlagwort hinzufügen", glossary), [])
+        self.assertEqual(self.bad("de", "create tags label add", "erstellen Tags hinzufügen", glossary), [])
+
+    REAL = i18n.load_glossary()
+
+    def test_the_repo_glossary_refuses_a_second_word_for_tag_and_paste_stack(self):
+        for lang, source, good, bad in [
+            ("de", "Add tag", "Schlagwort hinzufügen", "Tag hinzufügen"),
+            ("de", "Untagged", "Ohne Schlagwort", "Ohne Markierung"),
+            ("pt-BR", "Deleted the tag “{}”", "Etiqueta “{}” excluída", "Tag “{}” excluída"),
+            ("zh-Hans", "Remove from paste stack", "从粘贴堆栈中移除", "从粘贴栈中移除"),
+            ("zh-Hans", "A stack is running.", "正在运行一个堆栈。", "正在运行一个堆叠。"),
+        ]:
+            self.assertEqual(self.bad(lang, source, good, self.REAL), [], good)
+            self.assertTrue(self.bad(lang, source, bad, self.REAL), bad)
+
+    def test_the_search_syntax_tag_colon_is_not_the_noun(self):
+        self.assertEqual(self.bad("de", "-word excludes, and tag:, list: filter.",
+                                  "-Wort schließt aus, und tag:, list: filtern.", self.REAL), [])
+
     def test_cognates_are_allowed_only_in_their_locale(self):
         self.assertEqual(self.bad("fr", "Menu", "Menu"), [])
         self.assertTrue(self.bad("ja", "Menu", "Menu"))

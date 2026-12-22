@@ -58,7 +58,9 @@ pub use lock_ctl::{LeftOut, LeftOutWhy, MasterProblem, MasterState};
 pub use main_ctl::boards::{BoardRow, ListContents};
 pub use main_ctl::detail::ViewerView;
 pub use main_ctl::list_manager::ListRow;
-pub use main_ctl::{BoardMenuEntry, FilterChip, MainAction, MainScreen, TagChoice, TagRenameError};
+pub use main_ctl::{
+    BoardMenuEntry, Confirm, FilterChip, MainAction, MainScreen, TagChoice, TagRenameError,
+};
 pub use panel::{
     APP_MENU, AppGroup, AppMenuEntry, FrameMode, HelpTopic, ItemMenuEntry, LIST_MENU, ListMenuEntry,
 };
@@ -346,6 +348,8 @@ pub struct Controller<S, C: Clipboard, K, T> {
     stack: Vec<ItemId>,
     /// The one-time hint on screen, if any.
     hints: crate::hints::Hints,
+    /// Whether the Main window can be seen: a hint is offered to it only then (see `set_main_on_screen`).
+    main_on_screen: bool,
     /// The arrow keys move or size the floating Panel (the Window menu's Move and Size).
     frame_keys: Option<panel::FrameKeys>,
     /// Which of the Panel's two menus is open (never both).
@@ -376,6 +380,8 @@ pub struct Controller<S, C: Clipboard, K, T> {
     group_name: String,
     /// The Main window's state.
     main: MainModel,
+    /// What the Main window's delete question is about.
+    main_asked: Option<main_ctl::Asked>,
     /// The list or board editor, while one is open.
     editor: Option<main_ctl::EditorSlot>,
     editor_seq: u64,
@@ -727,6 +733,7 @@ where
             queue: PasteQueue::default(),
             stack: Vec::new(),
             hints: crate::hints::Hints::default(),
+            main_on_screen: true,
             frame_keys: None,
             menu: PanelMenu::None,
             symbol_menu: None,
@@ -741,6 +748,7 @@ where
             rename_main: group_ctl::Rename::default(),
             group_name: String::from("Group"),
             main,
+            main_asked: None,
             editor: None,
             editor_seq: 0,
             group_move: Vec::new(),

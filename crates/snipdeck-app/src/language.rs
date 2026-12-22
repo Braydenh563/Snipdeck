@@ -4,6 +4,7 @@
 //! can only be selected after that: calling it earlier fails with `NoTranslationsBundled` and the
 //! window then follows the system language whatever was saved.
 
+use std::cell::RefCell;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 static CHANGES: AtomicU64 = AtomicU64::new(0);
@@ -20,8 +21,30 @@ pub fn apply(tag: &str) -> Result<(), String> {
     }
     slint::select_bundled_translation(tag)
         .map_err(|e| format!("no translation for {tag:?}: {e}"))?;
+    // "Follow Windows" chosen later keeps showing this one until the next start.
+    set_shown(tag);
     CHANGES.fetch_add(1, Ordering::Relaxed);
     Ok(())
+}
+
+thread_local! {
+    // Per thread, as Slint's own choice of catalogue is: everything that words a date runs on the UI thread.
+    static SHOWN: RefCell<String> = const { RefCell::new(String::new()) };
+}
+
+/// Records the tag of the catalogue this thread's windows loaded.
+pub fn set_shown(tag: &str) {
+    SHOWN.with_borrow_mut(|shown| tag.clone_into(shown));
+}
+
+/// The tag to word dates in: the saved language, or under "Follow Windows" (`""`) the one the windows are showing.
+#[must_use]
+pub fn effective(saved: &str) -> String {
+    if saved.is_empty() {
+        SHOWN.with_borrow(Clone::clone)
+    } else {
+        saved.to_owned()
+    }
 }
 
 /// How many times a language was selected. A window keeps the count it last drew at: text it

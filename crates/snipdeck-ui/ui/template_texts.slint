@@ -50,7 +50,7 @@ export global TemplateTexts {
         return @tr("Placeholders are {}. To write a literal brace, double it: {} or {}", list, open, close);
     }
     pure public function unknown(found: string, help: string) -> string {
-        return @tr("unknown placeholder {}", found) + ". " + help;
+        return @tr("Two sentences" => "{}. {}", @tr("unknown placeholder {}", found), help);
     }
     pure public function unknown-suggest(found: string, suggestion: string, help: string) -> string {
         return @tr("unknown placeholder {}, did you mean {}?", found, suggestion) + " " + help;

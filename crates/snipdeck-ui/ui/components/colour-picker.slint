@@ -70,6 +70,11 @@ export component ColourPicker inherits Rectangle {
     callback chosen(accent: int);
     // A click on the colour that is already chosen: nothing changes, but a popup can close.
     callback kept();
+    // Off where choosing closes the dialog: the arrows then only move the ring, and Enter, Space or a click applies.
+    in property <bool> apply-on-arrow: true;
+    // Where the arrows left the ring while they do not apply (-2: on the chosen colour).
+    property <int> moved: -2;
+    property <int> at: root.apply-on-arrow || root.moved == -2 ? root.accent : root.moved;
     out property <bool> has-focus: scope.has-focus;
 
     function pick(to: int) {
@@ -86,6 +91,14 @@ export component ColourPicker inherits Rectangle {
         }
     }
 
+    function step(to: int) {
+        if (root.apply-on-arrow) {
+            root.move(to);
+        } else if (to >= -1 && to < root.hues.length) {
+            root.moved = to;
+        }
+    }
+
     // One cell per target ("no colour" and the hues), wrapped by the width the form gives: a larger text size makes
     // the targets bigger, so fewer fit in a row and the grid grows downwards instead of past the window's edge.
     property <length> cell: Space.hit * SystemLook.text-scale;
@@ -99,7 +112,7 @@ export component ColourPicker inherits Rectangle {
     accessible-role: radio-group;
     accessible-label: root.label;
     // The reader's focus is the checked cell ("no colour" is the first), so the arrows' change is spoken.
-    accessible-delegate-focus: root.accent + 1;
+    accessible-delegate-focus: root.at + 1;
 
     NoColour {
         x: 0px;
@@ -107,7 +120,7 @@ export component ColourPicker inherits Rectangle {
         cell: root.cell;
         label: root.none-label;
         selected: root.accent == -1;
-        show-focus: scope.has-focus && root.accent == -1;
+        show-focus: scope.has-focus && root.at == -1;
         clicked => { root.pick(-1); }
     }
     for h[i] in root.hues: Swatch {
@@ -118,7 +131,7 @@ export component ColourPicker inherits Rectangle {
         label: root.names[i];
         selected: i == root.accent;
         keyboard-focusable: false;
-        show-focus: scope.has-focus && i == root.accent;
+        show-focus: scope.has-focus && i == root.at;
         clicked => { root.pick(i); }
     }
 
@@ -126,22 +139,31 @@ export component ColourPicker inherits Rectangle {
         focus-on-click: false;
         key-pressed(event) => {
             if (event.text == Key.RightArrow || event.text == Key.DownArrow) {
-                root.move(root.accent + 1);
+                root.step(root.at + 1);
                 return accept;
             }
             if (event.text == Key.LeftArrow || event.text == Key.UpArrow) {
-                root.move(root.accent - 1);
+                root.step(root.at - 1);
                 return accept;
             }
             if (event.text == Key.Home) {
-                root.move(-1);
+                root.step(-1);
                 return accept;
             }
             if (event.text == Key.End) {
-                root.move(root.hues.length - 1);
+                root.step(root.hues.length - 1);
+                return accept;
+            }
+            if (!root.apply-on-arrow && (event.text == Key.Return || event.text == " ")) {
+                root.pick(root.at);
                 return accept;
             }
             return reject;
+        }
+        focus-changed-event => {
+            if (!self.has-focus) {
+                root.moved = -2;
+            }
         }
     }
 }

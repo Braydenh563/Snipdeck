@@ -7,7 +7,7 @@ use snipdeck_core::{
     CaseShape, Format, Formats, Item, ItemId, ItemKind, PasteFailure, Timestamp, UseMode,
     UseOutcome,
     template::{
-        KeyStop, Locale, MomentFormats, Prompt, RenderContext, RenderError, SnippetLookup,
+        KeyStop, Lang, Locale, MomentFormats, Prompt, RenderContext, RenderError, SnippetLookup,
         SnippetSource, Template, TemplateError, TemplateKey, TimeZone,
         transform::{self, Transform},
     },
@@ -788,7 +788,7 @@ fn render_template<S: ItemRepo + TriggerRepo + BlobStore>(
 #[must_use]
 pub fn template_locale(language: &str) -> Locale {
     let regional = snipdeck_platform::regional::read();
-    Locale::for_tag(language)
+    Locale::for_tag(&crate::language::effective(language))
         .with_regional(
             regional.short_date.as_deref(),
             regional.short_time.as_deref(),
@@ -808,6 +808,7 @@ pub fn template_formats(settings: &crate::settings::Settings) -> MomentFormats {
         &settings.date_format,
         &settings.time_format,
         &settings.datetime_format,
+        Lang::of_tag(&crate::language::effective(&settings.language)),
     )
 }
 
@@ -1324,8 +1325,16 @@ mod tests {
     fn the_formats_come_from_the_settings() {
         use crate::moment_format::{MomentChoice, MomentFormat, MomentKind};
         let settings = crate::settings::Settings {
-            date_format: MomentFormat::default().choose(MomentKind::Date, MomentChoice::Long),
-            time_format: MomentFormat::default().choose(MomentKind::Time, MomentChoice::Iso),
+            date_format: MomentFormat::default().choose(
+                MomentKind::Date,
+                MomentChoice::Long,
+                Lang::En,
+            ),
+            time_format: MomentFormat::default().choose(
+                MomentKind::Time,
+                MomentChoice::Iso,
+                Lang::En,
+            ),
             ..crate::settings::Settings::default()
         };
         let mut w = World::new();

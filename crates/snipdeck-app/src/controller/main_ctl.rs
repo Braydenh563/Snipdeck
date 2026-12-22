@@ -8,7 +8,7 @@
 //! [`main_screen`](Controller::main_screen)) and refreshes the Panel, which shows the same
 //! library.
 
-use snipdeck_core::{BoardId, Item, ItemId, ItemLabel, ListId};
+use snipdeck_core::{BoardId, Item, ItemId, ItemLabel, ListId, TagId};
 use snipdeck_platform::{
     pipeline::{Clipboard, Keyboard, Timing},
     system_look::HighContrast,
@@ -43,6 +43,24 @@ pub enum TagRenameError {
     Exists,
     /// The library could not be written; a toast says so.
     Failed,
+}
+
+/// A question the Main window asks before it deletes something named by a row.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Confirm {
+    /// A list, from the sidebar.
+    DeleteList,
+    /// A tag, from the sidebar.
+    DeleteTag,
+    /// Entries in the Trash, for good.
+    DeleteForever,
+}
+
+/// What the question on screen is about, by id: the rows may change under it.
+pub(super) enum Asked {
+    List(ListId),
+    Tag(TagId),
+    Entries(Vec<crate::main_window::Key>),
 }
 
 /// What the context menu, the bulk bar and the shortcuts of the Main window ask for.

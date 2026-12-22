@@ -296,9 +296,6 @@ msgstr "すべてのスニペット"
 msgid "All lists"
 msgstr "すべてのリスト"
 
-msgid "All {} pasted"
-msgstr "{} 件すべて貼り付け済み"
-
 msgid "Alpha"
 msgstr "アルファ"
 
@@ -1594,6 +1591,9 @@ msgstr "ライブラリのすべて（ボード、リスト、スニペット、
 msgid "Everything lives in your library. You can add a first item in a minute:"
 msgstr "すべてはライブラリに保存されます。最初のスニペットは1分で追加できます："
 
+msgid "Example: {}"
+msgstr "例：{}"
+
 msgid "Examples"
 msgstr "例"
 
@@ -2220,6 +2220,9 @@ msgstr "左右キーまたは Ctrl+Tab でタブを切り替えます"
 
 msgid "Left edge"
 msgstr "左端"
+
+msgid "Left out or changed"
+msgstr "除外または変更される内容"
 
 msgid "Left, Right or Enter on a group header"
 msgstr "グループの見出しで←、→またはEnter"
@@ -4102,9 +4105,6 @@ msgstr "文の先頭を大文字"
 msgid "Set a Paste next shortcut in Settings"
 msgstr "設定で「次を貼り付け」のショートカットを割り当てる"
 
-msgid "Set a Paste next shortcut…"
-msgstr "次を貼り付けのショートカットを設定…"
-
 msgid "Set library aside and start"
 msgstr "ライブラリを退避して開始"
 
@@ -4116,6 +4116,9 @@ msgstr "パスワードを設定"
 
 msgid "Set password…"
 msgstr "パスワードを設定…"
+
+msgid "Set shortcut…"
+msgstr "ショートカット設定…"
 
 msgid "Settings"
 msgstr "設定"
@@ -5457,9 +5460,6 @@ msgstr "テキストカーソルのどちら側にピッカーを開くかを選
 msgid "Whole word"
 msgstr "単語単位"
 
-msgid "Will not be imported"
-msgstr "取り込まれません"
-
 msgid "Window"
 msgstr "ウィンドウ"
 
@@ -6106,6 +6106,10 @@ msgid "{n} item"
 msgid_plural "{n} items"
 msgstr[0] "{n}件のスニペット"
 
+msgid "{n} item pasted"
+msgid_plural "All {n} pasted"
+msgstr[0] "{n} 件すべて貼り付け済み"
+
 msgid "{n} item will be added."
 msgid_plural "{n} items will be added."
 msgstr[0] "{n} 件のスニペットが追加されます。"
@@ -6564,6 +6568,14 @@ msgstr "“y” は年"
 
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}、正確な色名ではありません。何もコピーしませんでした。「名前」行をクリックすると {} に切り替わります。"
+
+msgctxt "Language tag"
+msgid "en"
+msgstr "ja"
+
+msgctxt "Two sentences"
+msgid "{}. {}"
+msgstr "{}。{}"
 
 msgctxt "decimal mark"
 msgid "1.5"

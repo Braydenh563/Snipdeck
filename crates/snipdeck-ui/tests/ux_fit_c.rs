@@ -96,12 +96,13 @@ fn viewports(root: &impl ElementRoot) -> Vec<(f32, f32, f32, f32)> {
 fn problems(root: &impl ElementRoot, w: f32, h: f32, footer: &[&str], scene: &str) -> Vec<String> {
     let els = elements(root);
     let views = viewports(root);
-    // What of `e` can be seen: its rows clipped to the scroller it sits in (it starts inside it), else all of it.
+    // What of `e` can be seen: its rows clipped to the scroller it sits in (it starts inside it, or at its bottom edge,
+    // where none of it shows), else all of it.
     let visible = |e: &El| {
         let (top, bottom) = (e.y, e.y + e.h);
         views
             .iter()
-            .find(|v| e.x >= v.0 - 0.5 && e.x < v.2 && top >= v.1 - 0.5 && top < v.3)
+            .find(|v| e.x >= v.0 - 0.5 && e.x < v.2 && top >= v.1 - 0.5 && top < v.3 + 0.5)
             .map_or((top, bottom), |v| (top, bottom.min(v.3)))
     };
     let is_footer = |e: &El| footer.iter().any(|f| e.name.starts_with(f));

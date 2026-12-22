@@ -196,6 +196,9 @@ export component ListManager inherits Window {
                     for list[i] in root.lists: Rectangle {
                         height: root.row-h;
                         background: root.cursor == i ? Theme.bg-hover : transparent;
+                        // In a contrast theme the hover fill is the plain window colour: the current row is ringed.
+                        border-width: SystemLook.high-contrast && root.cursor == i ? 2px : 0px;
+                        border-color: Theme.focus-ring;
                         accessible-role: list-item;
                         accessible-label: list.name;
                         accessible-description: list.palette ? @tr("Palette") + " · " + @tr("{n} item" | "{n} items" % list.items) : @tr("{n} item" | "{n} items" % list.items);

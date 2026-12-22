@@ -203,6 +203,75 @@
    }
   },
   {
+   "id": "tag",
+   "pattern": "\\b(?:un)?tag(?:s|ged)?\\b(?!:\\S)",
+   "note": "the label put on an item; one word per language. The search syntax tag: stays English. Keyword lists in allow keep the loan word as a search synonym.",
+   "stems": {
+    "de": [
+     "Schlagwort",
+     "Schlagwört"
+    ],
+    "es": [
+     "etiquet"
+    ],
+    "fr": [
+     "étiquet"
+    ],
+    "pt-BR": [
+     "etiquet"
+    ],
+    "ja": [
+     "タグ"
+    ],
+    "zh-Hans": [
+     "标签"
+    ]
+   },
+   "avoid_re": {
+    "de": "\\bTag(?!(?:e|en|es)\\b)(?!:\\S)|(?i:markier)",
+    "pt-BR": "(?i)\\btags?\\b(?!:\\S)"
+   },
+   "allow": [
+    "create tags label add",
+    "Every item tagged "
+   ]
+  },
+  {
+   "id": "paste-stack",
+   "pattern": "\\bstack(?:s|ed)?\\b",
+   "note": "the paste stack, also called just the stack",
+   "stems": {
+    "de": [
+     "stapel"
+    ],
+    "es": [
+     "pila"
+    ],
+    "fr": [
+     "pile"
+    ],
+    "pt-BR": [
+     "pilha"
+    ],
+    "ja": [
+     "スタック"
+    ],
+    "zh-Hans": [
+     "堆栈"
+    ]
+   },
+   "avoid": {
+    "fr": [
+     "pile de collage",
+     "coller pile"
+    ],
+    "zh-Hans": [
+     "粘贴栈",
+     "堆叠"
+    ]
+   }
+  },
+  {
    "id": "pin",
    "pattern": "\\b(?-i:(?<!the )[Pp]in(?:ned|s|ning)?)\\b",
    "stems": {

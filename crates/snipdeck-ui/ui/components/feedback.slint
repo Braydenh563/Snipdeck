@@ -154,14 +154,49 @@ export component Toast inherits Rectangle {
     // width the window will have, so the height it reads is the wrapped one. A toast with a width of its own (the
     // Panel's) leaves it at the default.
     in property <length> wrap-width: root.width;
-    // Everything in the row except the message: the icon, the buttons and the padding.
-    property <length> chrome: row.preferred-width - one-line.preferred-width;
+    property <bool> has-actions: root.undo-label != "" || root.edit-label != "";
+    property <bool> two-actions: root.undo-label != "" && root.edit-label != "";
+    // A button is its label and the same padding as ToastButton gives it.
+    property <length> undo-width: root.undo-label != "" ? undo-measure.preferred-width + 2 * Space.s2 + Space.s0-5 : 0px;
+    property <length> edit-width: root.edit-label != "" ? edit-measure.preferred-width + 2 * Space.s2 + Space.s0-5 : 0px;
+    property <length> buttons-width: root.undo-width + root.edit-width + (root.two-actions ? Space.s2 : 0px);
+    property <length> button-height: max(Space.s6 + Space.s1, max(undo-measure.preferred-height, edit-measure.preferred-height) + Space.s1);
+    // Everything in the message's row except the message: the padding, the icon and the ×.
+    property <length> fixed: Space.s3 + Space.s1 + Space.s2 + Space.hit + (root.has-icon ? 16px * SystemLook.text-scale + Space.s2 : 0px);
+    property <length> actions-width: root.has-actions ? root.buttons-width + Space.s2 : 0px;
+    // The buttons go under the message when beside it they would leave it less than a few words wide, and one
+    // above the other when even a row of their own is too narrow for both.
+    property <bool> stacked: root.has-actions && root.wrap-width - root.fixed - root.actions-width < min(one-line.preferred-width, 10 * Type.base);
+    property <bool> column: root.stacked && root.two-actions && root.buttons-width > root.wrap-width - 2 * Space.s1;
+    property <length> under-height: root.stacked ? (root.column ? 2 * root.button-height + Space.s1 : root.button-height) + Space.s1 : 0px;
+    property <length> chrome: root.fixed + (root.stacked ? 0px : root.actions-width);
     property <length> text-width: max(Space.s8, root.wrap-width - root.chrome);
 
-    preferred-width: row.preferred-width;
+    // Its natural width, the buttons beside the message: the toast window is sized from this.
+    preferred-width: root.fixed + root.actions-width + one-line.preferred-width;
     // 40 for one line; a wrapped message (two or three lines) makes the toast taller, as does a larger text size.
-    preferred-height: max(Space.s8 + Space.s2, wrapped.preferred-height + 2 * Space.s2);
+    preferred-height: max(Space.s8 + Space.s2, wrapped.preferred-height + 2 * Space.s2) + root.under-height;
 
+    undo-measure := Text {
+        visible: false;
+        text: root.undo-label;
+        font-family: Fonts.sans;
+        font-size: Type.sm;
+        font-weight: Type.medium;
+        x: 0px;
+        y: 0px;
+        accessible-role: none;
+    }
+    edit-measure := Text {
+        visible: false;
+        text: root.edit-label;
+        font-family: Fonts.sans;
+        font-size: Type.sm;
+        font-weight: Type.medium;
+        x: 0px;
+        y: 0px;
+        accessible-role: none;
+    }
     // Only to measure: the message on one line (its natural width) and wrapped to the width it gets.
     one-line := Text {
         visible: false;
@@ -185,54 +220,56 @@ export component Toast inherits Rectangle {
         accessible-role: none;
     }
 
+    // Placed by hand, not by a layout: whether the buttons stack follows from the toast's width, and a layout
+    // would feed its children back into that width (a binding loop).
+    property <length> row-height: root.height - root.under-height;
     area := TouchArea {
-        row := HorizontalLayout {
-            padding-left: Space.s3;
-            padding-right: Space.s1;
-            spacing: Space.s2;
-            if root.has-icon: Rectangle {
-                // The icon grows with the text size, like the message beside it.
-                width: 16px * SystemLook.text-scale;
-                Icon {
-                    source: root.kind == ToastKind.success ? Icons.check-circle : Icons.warning;
-                    tint: Theme.text-on-ink;
-                    size: 16px * SystemLook.text-scale;
-                    // Level with the first line of the message.
-                    y: max(0px, (Space.s8 + Space.s2 - 2 * Space.s2 - self.height) / 2) + Space.s2;
-                }
-            }
-            Text {
-                text: root.text;
-                color: Theme.text-on-ink;
-                font-family: Fonts.sans;
-                font-size: Type.sm;
-                vertical-alignment: center;
-                wrap: TextWrap.word-wrap;
-                horizontal-stretch: 1;
-                min-width: 0px;
-            }
-            // Each button's wrapper takes the layout's full height so the button inside centres on the message (a layout ignores `y`).
-            if root.undo-label != "": undo-button := ToastButton {
-                label: root.undo-label;
-                focus-request: root.focus-request;
-                activated => { root.undo(); }
-                changed focused => { root.undo-focus = self.focused; }
-            }
-            if root.edit-label != "": edit-button := ToastButton {
-                label: root.edit-label;
-                focus-request: root.undo-label == "" ? root.focus-request : 0;
-                activated => { root.edit(); }
-                changed focused => { root.edit-focus = self.focused; }
-            }
-            Rectangle {
-                width: Space.hit;
-                ToastClose {
-                    y: (parent.height - self.height) / 2;
-                    focus-request: root.undo-label == "" && root.edit-label == "" ? root.focus-request : 0;
-                    activated => { root.dismissed(); }
-                    changed focused => { root.close-focus = self.focused; }
-                }
-            }
+        if root.has-icon: Icon {
+            source: root.kind == ToastKind.success ? Icons.check-circle : Icons.warning;
+            tint: Theme.text-on-ink;
+            // The icon grows with the text size, like the message beside it.
+            size: 16px * SystemLook.text-scale;
+            x: Space.s3;
+            // Level with the first line of the message.
+            y: max(0px, (Space.s8 + Space.s2 - 2 * Space.s2 - self.height) / 2) + Space.s2;
+        }
+        message := Text {
+            x: Space.s3 + (root.has-icon ? 16px * SystemLook.text-scale + Space.s2 : 0px);
+            y: 0px;
+            width: max(0px, root.width - root.chrome);
+            height: root.row-height;
+            text: root.text;
+            color: Theme.text-on-ink;
+            font-family: Fonts.sans;
+            font-size: Type.sm;
+            vertical-alignment: center;
+            wrap: TextWrap.word-wrap;
+        }
+        // Right-aligned: under the message when stacked, else between it and the ×.
+        if root.undo-label != "": undo-button := ToastButton {
+            x: root.width - Space.s1 - (root.stacked ? (root.column ? self.width : root.buttons-width) : root.buttons-width + Space.hit + Space.s2);
+            y: root.stacked ? root.row-height : 0px;
+            height: root.stacked ? root.button-height : root.row-height;
+            label: root.undo-label;
+            focus-request: root.focus-request;
+            activated => { root.undo(); }
+            changed focused => { root.undo-focus = self.focused; }
+        }
+        if root.edit-label != "": edit-button := ToastButton {
+            x: root.width - Space.s1 - self.width - (root.stacked ? 0px : Space.hit + Space.s2);
+            y: root.stacked ? root.row-height + (root.column ? root.button-height + Space.s1 : 0px) : 0px;
+            height: root.stacked ? root.button-height : root.row-height;
+            label: root.edit-label;
+            focus-request: root.undo-label == "" ? root.focus-request : 0;
+            activated => { root.edit(); }
+            changed focused => { root.edit-focus = self.focused; }
+        }
+        ToastClose {
+            x: root.width - Space.s1 - Space.hit;
+            y: (root.row-height - self.height) / 2;
+            focus-request: root.has-actions ? 0 : root.focus-request;
+            activated => { root.dismissed(); }
+            changed focused => { root.close-focus = self.focused; }
         }
     }
 }

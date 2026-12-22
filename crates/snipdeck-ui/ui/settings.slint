@@ -66,6 +66,8 @@ component MomentFormatRow inherits SettingRow {
     in property <int> current: 0;
     in property <string> custom;
     in property <string> error;
+    // What the pattern writes (the fixed sample moment), shown under it while the pattern is good.
+    in property <string> example;
     callback chosen(index: int);
     callback custom-edited(text: string);
     callback reveal(y: length, h: length);
@@ -92,6 +94,13 @@ component MomentFormatRow inherits SettingRow {
             changed has-focus => {
                 if (self.has-focus) { root.reveal(self.absolute-position.y, self.height); }
             }
+        }
+        if root.current == root.options.length - 1 && root.error == "": Text {
+            text: @tr("Example: {}", root.example);
+            color: Theme.text-secondary;
+            font-family: Fonts.sans;
+            font-size: Type.sm;
+            wrap: word-wrap;
         }
     }
 }
@@ -1106,7 +1115,7 @@ export component SettingsPage inherits Window {
                             title: @tr("Search field");
                             description: @tr("Whether the search field takes a row at the top all the time, or appears when you start typing.");
                             Segmented {
-                                width: 360px * SystemLook.text-scale;
+                                width: min(360px * SystemLook.text-scale, parent.width);
                                 label: @tr("Search field");
                                 options: [@tr("Appears when you type"), @tr("Always shown")];
                                 current: root.panel-search-index;
@@ -1356,7 +1365,7 @@ export component SettingsPage inherits Window {
                             title: @tr("Open a docked Panel by");
                             description: @tr("Off: a docked Panel does not tuck and hides like a floating one. Otherwise it tucks into a thin tab at its edge, and the Panel shortcut opens it too.");
                             Segmented {
-                                width: 360px * SystemLook.text-scale;
+                                width: min(360px * SystemLook.text-scale, parent.width);
                                 label: @tr("Open a docked Panel by");
                                 options: [@tr("Off"), @tr("Hover"), @tr("Click"), @tr("Hover and click")];
                                 current: root.dock-trigger-index;
@@ -1884,6 +1893,7 @@ export component SettingsPage inherits Window {
                             current: root.moment-index[0];
                             custom: root.moment-custom[0];
                             error: root.moment-error[0];
+                            example: root.moment-previews[0][5];
                             chosen(i) => { root.moment-chosen(0, i); }
                             custom-edited(t) => { root.moment-custom-edited(0, t); }
                             reveal(y, h) => { root.reveal-field(y, h); }
@@ -1895,6 +1905,7 @@ export component SettingsPage inherits Window {
                             current: root.moment-index[1];
                             custom: root.moment-custom[1];
                             error: root.moment-error[1];
+                            example: root.moment-previews[1][3];
                             chosen(i) => { root.moment-chosen(1, i); }
                             custom-edited(t) => { root.moment-custom-edited(1, t); }
                             reveal(y, h) => { root.reveal-field(y, h); }
@@ -1906,6 +1917,7 @@ export component SettingsPage inherits Window {
                             current: root.moment-index[2];
                             custom: root.moment-custom[2];
                             error: root.moment-error[2];
+                            example: root.moment-previews[2][5];
                             chosen(i) => { root.moment-chosen(2, i); }
                             custom-edited(t) => { root.moment-custom-edited(2, t); }
                             reveal(y, h) => { root.reveal-field(y, h); }
@@ -2380,9 +2392,9 @@ export component SettingsPage inherits Window {
                             if root.import-warnings.length > 0: VerticalLayout {
                                 spacing: Space.s1;
                                 accessible-role: groupbox;
-                                accessible-label: @tr("Will not be imported");
+                                accessible-label: @tr("Left out or changed");
                                 Text {
-                                    text: @tr("Will not be imported");
+                                    text: @tr("Left out or changed");
                                     color: Theme.text-primary;
                                     font-family: Fonts.sans;
                                     font-size: Type.sm;

@@ -14,9 +14,9 @@ use std::time::Duration;
 
 use snipdeck_app::{
     controller::{
-        BoardMenuEntry, ChooseLabel, Controller, Effect, ItemMenuEntry, LIST_MENU, ListMenuEntry,
-        MainAction, MainScreen, Services, TOAST_ENTER, TOAST_EXIT, TOAST_HOLD, TOAST_UNDO_HOLD,
-        TagRenameError,
+        BoardMenuEntry, ChooseLabel, Confirm, Controller, Effect, ItemMenuEntry, LIST_MENU,
+        ListMenuEntry, MainAction, MainScreen, Services, TOAST_ENTER, TOAST_EXIT, TOAST_HOLD,
+        TOAST_UNDO_HOLD, TagRenameError,
     },
     demo,
     host::{FakeTargets, FixedClock},
@@ -3607,4 +3607,72 @@ fn restoring_an_item_of_a_trashed_board_names_the_board_and_undo_puts_it_back() 
         "one Trash entry: the board, with the item inside"
     );
     assert!(matches!(trashed[0].target, Trashable::Board(_)));
+}
+
+#[test]
+fn delete_for_good_takes_the_entry_the_question_named_when_the_trash_changes_under_it() {
+    let mut ctl = seeded();
+    ctl.main_select(0, SelectMode::Replace);
+    ctl.main_select(2, SelectMode::Extend);
+    ctl.main_action(MainAction::Delete, 0);
+    ctl.main_open(Section::Trash);
+    let rows = titles(&ctl.main_screen());
+    assert_eq!(rows.len(), 3);
+    ctl.main_confirm_asked(Confirm::DeleteForever, 1);
+    // The Trash changes while the question is open: row 1 is now another entry.
+    ctl.main_action(MainAction::Restore, 0);
+    assert_eq!(titles(&ctl.main_screen()), rows[1..]);
+    ctl.main_confirmed(Confirm::DeleteForever, 1, false);
+    assert_eq!(
+        titles(&ctl.main_screen()),
+        rows[2..],
+        "the entry asked about is the one gone"
+    );
+}
+
+#[test]
+fn a_list_question_deletes_the_list_it_named_when_the_sidebar_changes_under_it() {
+    let mut ctl = seeded();
+    let asked = ctl.main_screen().lists[0].name.clone();
+    ctl.main_confirm_asked(Confirm::DeleteList, 0);
+    // Row 0 is another list by the time the question is answered.
+    ctl.main_reorder_list(0, 1);
+    assert_ne!(ctl.main_screen().lists[0].name, asked);
+    ctl.main_confirmed(Confirm::DeleteList, 0, false);
+    let left: Vec<String> = ctl
+        .main_screen()
+        .lists
+        .iter()
+        .map(|l| l.name.clone())
+        .collect();
+    assert_eq!(left.len(), 2);
+    assert!(!left.contains(&asked), "{left:?}");
+}
+
+#[test]
+fn a_tag_question_deletes_the_tag_it_named_when_the_tags_change_under_it() {
+    let mut ctl = seeded();
+    ctl.main_new_tag("billing").expect("a tag");
+    ctl.main_new_tag("meeting").expect("a tag");
+    let asked = ctl.main_screen().tags[0].name.clone();
+    let before = ctl.main_screen().tags.len();
+    ctl.main_confirm_asked(Confirm::DeleteTag, 0);
+    ctl.main_new_tag("aaa").expect("a new tag");
+    assert_eq!(
+        ctl.main_screen().tags[0].name,
+        "aaa",
+        "row 0 is the new one"
+    );
+    ctl.main_confirmed(Confirm::DeleteTag, 0, false);
+    let left: Vec<String> = ctl
+        .main_screen()
+        .tags
+        .iter()
+        .map(|t| t.name.clone())
+        .collect();
+    assert_eq!(left.len(), before);
+    assert!(
+        left.contains(&"aaa".to_owned()) && !left.contains(&asked),
+        "{left:?}"
+    );
 }

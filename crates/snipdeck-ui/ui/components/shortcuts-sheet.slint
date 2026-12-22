@@ -20,7 +20,7 @@ component ShortcutLine inherits Rectangle {
     accessible-role: groupbox;
     accessible-label: root.title;
     accessible-description: root.keys.length == 0 ? @tr("Not set. Choose one in Settings > Shortcuts.")
-        : root.problem != "" ? root.spoken + ". " + root.problem : root.spoken;
+        : root.problem != "" ? @tr("Two sentences" => "{}. {}", root.spoken, root.problem) : root.spoken;
 
     row := HorizontalLayout {
         padding-top: Space.s1;

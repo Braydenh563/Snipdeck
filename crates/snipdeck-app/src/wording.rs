@@ -163,6 +163,15 @@ where
         .into()
 }
 
+/// The tag of the catalogue the windows are showing.
+#[must_use]
+pub fn language_tag<C>(window: &C) -> String
+where
+    for<'a> StarterTexts<'a>: Global<'a, C>,
+{
+    StarterTexts::get(window).get_language_tag().into()
+}
+
 /// What a new library starts with, in the language selected now.
 #[must_use]
 pub fn starter_words<C>(window: &C) -> StarterWords
@@ -231,7 +240,7 @@ pub const fn left_out_code(why: LeftOutWhy) -> i32 {
 }
 
 /// The sentence for an import warning, in the language selected for the UI: the Settings import
-/// preview lists these under "Will not be imported". The wording lives in the UI crate's
+/// preview lists these under "Left out or changed". The wording lives in the UI crate's
 /// `ImportTexts` global (Rust cannot reach the translation catalogs); `window` is the Settings
 /// page, through which the global is reached.
 ///

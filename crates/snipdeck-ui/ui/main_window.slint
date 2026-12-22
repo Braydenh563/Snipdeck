@@ -627,6 +627,8 @@ export component MainWindow inherits Window {
     callback list-edit-requested(int);
     callback list-export-requested(int);
     // Delete list `index`; the flag also deletes its items (else they move to another list of the board).
+    // A question about row `int` (second) is about to show; `int` (first) is `confirm-kind`.
+    callback confirm-asked(int, int);
     callback list-delete-confirmed(int, bool);
     callback manage-tags-requested();
     // The Lists heading's gear: the Manage lists window opens.
@@ -691,6 +693,8 @@ export component MainWindow inherits Window {
     // The header that should open its name for editing (the host counts requests in `rename-seq`).
     in property <int> rename-row: -1;
     in property <int> rename-seq: 0;
+    // The header whose name is being typed.
+    property <int> header-renaming-row: -1;
     // Some row is a group's header: a list with headers stays one column wide, so the tile view draws rows.
     in property <bool> has-groups: false;
     // The items the list holds, folded group members included (headers are not items); -1: count the rows.
@@ -732,6 +736,9 @@ export component MainWindow inherits Window {
         used-timer.running = true;
     }
     // The palette's Empty Trash: the same confirmation as the Trash's button.
+    public function ask-delete-for-good(index: int) {
+        root.ask(4, index);
+    }
     public function ask-empty-trash() {
         root.ask(3, 0);
     }
@@ -864,7 +871,7 @@ export component MainWindow inherits Window {
     // The Recent section lists entries (instead of the empty state).
     property <bool> recent-shown: root.section == MainSection.recent && root.recent-on && root.recent-rows.length > 0;
     // Roving focus in the Recent list: one tab stop (`items-scope`), the active row clamped to the list.
-    property <int> recent-cursor: 0;
+    in-out property <int> recent-cursor: 0;
     property <int> rcur: root.recent-rows.length == 0 ? -1 : min(max(root.recent-cursor, 0), root.recent-rows.length - 1);
     // The recent list keeps its cursor row in view only after a cursor move (see `follow-cursor`).
     property <bool> rfollow-cursor: true;
@@ -1124,7 +1131,9 @@ export component MainWindow inherits Window {
             } else if (i == 2) {
                 root.list-export-requested(index);
             } else if (root.lists[index].count == 0) {
-                // An empty list has nothing to keep or delete: it goes at once, with Undo.
+                // An empty list has nothing to keep or delete: it goes at once, with Undo. It is still named to the
+                // controller first, or a list asked about and then cancelled would be the one that goes.
+                root.confirm-asked(1, index);
                 root.list-delete-confirmed(index, false);
             } else {
                 root.ask(1, index);
@@ -1146,23 +1155,47 @@ export component MainWindow inherits Window {
         root.confirm-kind = kind;
         root.confirm-target = target;
         root.list-delete-items = false;
+        // The question keeps its own words and the controller keeps what it named: rows can change under it (something
+        // trashed from the Panel lands on top of the Trash).
+        if (kind == 1) {
+            root.confirm-name = root.lists[target].label;
+            root.confirm-kept-by = root.list-kept-by[target];
+        } else if (kind == 2) {
+            root.confirm-name = root.tags[target].label;
+            root.confirm-count = root.tags[target].count;
+        } else if (kind == 4) {
+            root.confirm-row = root.rows[target];
+            root.confirm-multi = root.multi;
+            root.confirm-selected = root.selected-count;
+            root.confirm-containers = root.selection-has-containers;
+        }
+        if (kind == 1 || kind == 2 || kind == 4) {
+            root.confirm-asked(kind, target);
+        }
         root.confirm-shown = true;
     }
+    property <string> confirm-name;
+    property <string> confirm-kept-by;
+    property <int> confirm-count;
+    property <MainRow> confirm-row;
+    property <bool> confirm-multi;
+    property <int> confirm-selected;
+    property <bool> confirm-containers;
     // The list delete dialog's toggle: also delete the list's items (off: they move to another list).
     property <bool> list-delete-items: false;
-    property <string> confirm-title: root.confirm-kind == 1 ? @tr("Delete list {}?", root.lists[root.confirm-target].label)
-        : root.confirm-kind == 2 ? DialogTexts.tag-delete-title(root.tags[root.confirm-target].label)
+    property <string> confirm-title: root.confirm-kind == 1 ? @tr("Delete list {}?", root.confirm-name)
+        : root.confirm-kind == 2 ? DialogTexts.tag-delete-title(root.confirm-name)
         : root.confirm-kind == 3 ? @tr("Empty the Trash?")
         : root.confirm-kind == 5 ? @tr("Clear Recent?")
         : @tr("Delete for good?");
-    property <string> confirm-body: root.confirm-kind == 1 ? (root.list-delete-items ? @tr("Its items go to the Trash with it. You can undo it.") : (root.list-kept-by[root.confirm-target] != "" ? @tr("Its items move to {} on this board. You can undo it.", root.list-kept-by[root.confirm-target]) : @tr("Its items move to a new list on this board. You can undo it.")))
-        : root.confirm-kind == 2 ? DialogTexts.tag-delete-body(root.tags[root.confirm-target].count)
+    property <string> confirm-body: root.confirm-kind == 1 ? (root.list-delete-items ? @tr("Its items go to the Trash with it. You can undo it.") : (root.confirm-kept-by != "" ? @tr("Its items move to {} on this board. You can undo it.", root.confirm-kept-by) : @tr("Its items move to a new list on this board. You can undo it.")))
+        : root.confirm-kind == 2 ? DialogTexts.tag-delete-body(root.confirm-count)
         : root.confirm-kind == 3 ? @tr("Everything in the Trash is deleted for good. This can’t be undone.")
         : root.confirm-kind == 5 ? @tr("The {n} entry in Recent is removed. This can’t be undone." | "All {n} entries in Recent are removed. This can’t be undone." % root.count-recent)
-        : (!root.multi && root.rows[root.confirm-target].trash-note == 2) ? @tr("The board “{}” is deleted for good, with {} and {}. This can’t be undone.", root.rows[root.confirm-target].title, @tr("{n} list" | "{n} lists" % root.rows[root.confirm-target].trash-lists), @tr("{n} item" | "{n} items" % root.rows[root.confirm-target].trash-items))
-        : (!root.multi && root.rows[root.confirm-target].trash-note == 1) ? @tr("The list “{}” is deleted for good, with {}. This can’t be undone.", root.rows[root.confirm-target].title, @tr("{n} item" | "{n} items" % root.rows[root.confirm-target].trash-items))
-        : (root.multi && root.selection-has-containers) ? @tr("The {} selected entries are deleted for good, with every list and item inside the selected boards and lists. This can’t be undone.", root.selected-count)
-        : @tr("The selected item is deleted for good. This can’t be undone." | "The selected items are deleted for good. This can’t be undone." % (root.multi ? root.selected-count : 1));
+        : (!root.confirm-multi && root.confirm-row.trash-note == 2) ? @tr("The board “{}” is deleted for good, with {} and {}. This can’t be undone.", root.confirm-row.title, @tr("{n} list" | "{n} lists" % root.confirm-row.trash-lists), @tr("{n} item" | "{n} items" % root.confirm-row.trash-items))
+        : (!root.confirm-multi && root.confirm-row.trash-note == 1) ? @tr("The list “{}” is deleted for good, with {}. This can’t be undone.", root.confirm-row.title, @tr("{n} item" | "{n} items" % root.confirm-row.trash-items))
+        : (root.confirm-multi && root.confirm-containers) ? @tr("The {} selected entries are deleted for good, with every list and item inside the selected boards and lists. This can’t be undone.", root.confirm-selected)
+        : @tr("The selected item is deleted for good. This can’t be undone." | "The selected items are deleted for good. This can’t be undone." % (root.confirm-multi ? root.confirm-selected : 1));
     property <string> confirm-ok: root.confirm-kind == 1 ? @tr("Delete list")
         : root.confirm-kind == 2 ? DialogTexts.tag-delete-ok()
         : root.confirm-kind == 3 ? @tr("Empty Trash")
@@ -1537,6 +1570,8 @@ export component MainWindow inherits Window {
     property <length> avg-grid-row-h: root.grid-row-count == 0 ? 96px : max(96px, grid.content-height / root.grid-row-count);
     property <int> page-rows: root.tile ? max(1, floor(grid.height / root.avg-grid-row-h) - 1) : max(1, floor(list.height / root.avg-row-h) - 1);
     property <int> last-cur: 0;
+    // One Page Down in Recent: a screen of its own rows (the Recent list sets it from its height).
+    property <int> recent-page: 1;
     // Whether the lists keep the cursor row in view. A cursor move sets it; the wheel or the scrollbar clears it, so
     // that scrolling away from the cursor and back never makes the cursor row snap itself into view (a row the
     // ListView re-creates, or re-positions after a height re-estimate, would otherwise jump the list).
@@ -1668,6 +1703,14 @@ export component MainWindow inherits Window {
             // Esc first closes a tooltip on screen, and does nothing else on that press.
             if (event.text == Key.Escape && TipHost.dismiss()) {
                 return accept;
+            }
+            // A group's name being typed keeps its keys ("/" and Ctrl+Z are not the window's then).
+            if (root.header-renaming-row >= 0) {
+                if (!items-scope.has-focus && !search.has-focus) {
+                    return reject;
+                }
+                // The field went without a word (its header scrolled away or was redrawn).
+                root.header-renaming-row = -1;
             }
             if (root.overlay-open) {
                 return reject;
@@ -2578,7 +2621,10 @@ export component MainWindow inherits Window {
                 if root.hint >= 0: HintBar {
                     text: HintTexts.text(root.hint);
                     dismiss-label: HintTexts.dismiss;
-                    dismissed => { root.hint-dismissed(); }
+                    dismissed(had-focus) => {
+                        if (had-focus) { root.focus-items(); }
+                        root.hint-dismissed();
+                    }
                 }
 
                 // ---- Colour-label filter ----------------------------------------------------------
@@ -2728,8 +2774,8 @@ export component MainWindow inherits Window {
                                 let last = root.recent-rows.length - 1;
                                 if (event.text == Key.DownArrow) { root.move-recent(root.rcur + 1); return accept; }
                                 if (event.text == Key.UpArrow) { root.move-recent(root.rcur - 1); return accept; }
-                                if (event.text == Key.PageDown) { root.move-recent(root.rcur + root.page-rows); return accept; }
-                                if (event.text == Key.PageUp) { root.move-recent(root.rcur - root.page-rows); return accept; }
+                                if (event.text == Key.PageDown) { root.move-recent(root.rcur + root.recent-page); return accept; }
+                                if (event.text == Key.PageUp) { root.move-recent(root.rcur - root.recent-page); return accept; }
                                 if (event.text == Key.Home) { root.move-recent(0); return accept; }
                                 if (event.text == Key.End) { root.move-recent(last); return accept; }
                                 if (event.text == Key.Return || event.text == " ") {
@@ -2985,8 +3031,17 @@ export component MainWindow inherits Window {
                                             selected: i == root.cur && items-scope.has-focus && root.kbd-focus;
                                             rename-request: root.rename-row == i ? root.rename-seq : 0;
                                             toggled => { root.cursor = i; root.group-toggled(i); }
-                                            renamed(text) => { root.group-renamed(i, text); }
-                                            rename-ended => { root.group-rename-ended(); items-scope.focus(); }
+                                            rename-started => { root.header-renaming-row = i; }
+                                            // Leaving the field by Tab, a click or another window commits with no `rename-ended`.
+                                            renamed(text) => {
+                                                if (root.header-renaming-row == i) { root.header-renaming-row = -1; }
+                                                root.group-renamed(i, text);
+                                            }
+                                            rename-ended => {
+                                                if (root.header-renaming-row == i) { root.header-renaming-row = -1; }
+                                                root.group-rename-ended();
+                                                items-scope.focus();
+                                            }
                                             menu-requested(x, y) => {
                                                 root.cursor = i;
                                                 root.select-requested(i, SelectMode.replace);
@@ -3272,6 +3327,9 @@ export component MainWindow inherits Window {
                             // `changed cur` does for the items).
                             property <int> cursor-row: root.rcur;
                             property <int> last-rcur: 0;
+                            property <int> screen-rows: max(1, floor(rlist.height / max(Space.hit, rlist.content-height / max(1, root.recent-rows.length))) - 1);
+                            changed screen-rows => { root.recent-page = self.screen-rows; }
+                            init => { root.recent-page = self.screen-rows; }
                             changed cursor-row => {
                                 let avg = max(Space.hit, rlist.content-height / max(1, root.recent-rows.length));
                                 let jump = abs(root.rcur - self.last-rcur) > 1;
@@ -4241,6 +4299,7 @@ export component MainWindow inherits Window {
             horizontal-stretch: 1;
             hues: root.group-hues;
             label: @tr("Group colour");
+            apply-on-arrow: false;
             none-label: @tr("No colour");
             names: root.group-colour-names;
             accent: root.group-colour-row >= 0 && root.group-colour-row < root.rows.length ? root.rows[root.group-colour-row].group-colour : -1;
