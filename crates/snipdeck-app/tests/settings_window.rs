@@ -1243,6 +1243,138 @@ fn the_welcome_tour_tests_a_shortcut_and_leaving_the_step_ends_the_test() {
     });
 }
 
+// Audit round 6, row 37: Windows hands a registered chord to its owner alone, so while a field listens for a new
+// shortcut Snipdeck's own are released. The recorder then hears the chord and names the shortcut that has it.
+
+/// Starts recording in the first shortcut field of `ui`, as a screen reader or a click does.
+fn record_first<C: ComponentHandle>(ui: &C) {
+    let label = "Show or hide the Panel";
+    let field = element(ui, label, AccessibleRole::Button);
+    field.invoke_accessible_default_action();
+    slint::platform::update_timers_and_animations();
+    assert!(
+        element(ui, label, AccessibleRole::Button)
+            .accessible_description()
+            .is_some_and(|d| d.contains("Press the new shortcut")),
+        "the field listens"
+    );
+}
+
+/// Presses the shortcut of "Paste the next" in this rig, Ctrl+Shift+U.
+fn press_paste_next_chord(window: &slint::Window) {
+    use slint::platform::Key;
+    support::chord(window, &[Key::Control, Key::Shift], "U");
+    slint::platform::update_timers_and_animations();
+}
+
+#[test]
+fn recording_a_shortcut_that_is_in_use_names_its_owner_instead_of_running_it() {
+    on_ui_thread(|| {
+        let r = rig();
+        let chords = r.ctl.borrow().settings().hotkeys.clone();
+        assert_eq!(
+            chords.paste_next, "Ctrl+Shift+U",
+            "the chord this test presses"
+        );
+        let _ = r.host.apply_hotkeys(&chords);
+        let all = r.host.hotkeys.borrow().registered.len();
+        assert!(all >= 3);
+        record_first(&r.ui);
+        assert_eq!(
+            r.host.hotkeys.borrow().registered.len(),
+            0,
+            "released, so the chord reaches the field"
+        );
+        // One that was already on its way does nothing.
+        assert_eq!(r.ctl.borrow_mut().on_hotkey(HotkeyAction::Picker), []);
+        assert!(r.ctl.borrow().view().picker.is_none());
+
+        press_paste_next_chord(r.ui.window());
+        let row = r.ui.get_hotkeys().row_data(0).unwrap();
+        assert!(!row.conflict.is_empty(), "the field says who has it");
+        assert_eq!(
+            r.ctl.borrow().settings().hotkeys.toggle_panel,
+            chords.toggle_panel
+        );
+        assert_eq!(
+            r.host.hotkeys.borrow().registered.len(),
+            all,
+            "all are back"
+        );
+        let effects = r.ctl.borrow_mut().on_hotkey(HotkeyAction::TogglePanel);
+        assert!(!effects.is_empty(), "and work: {effects:?}");
+    });
+}
+
+#[test]
+fn every_way_out_of_a_recording_brings_the_shortcuts_back() {
+    on_ui_thread(|| {
+        type Leave = (&'static str, fn(&Rig));
+        let ways: [Leave; 4] = [
+            ("Esc", |r| {
+                support::press(r.ui.window(), &support::key(slint::platform::Key::Escape));
+            }),
+            ("another window", |r| {
+                r.ui.window()
+                    .dispatch_event(slint::platform::WindowEvent::WindowActiveChanged(false));
+            }),
+            ("the page's Close", |r| r.ui.invoke_close_requested()),
+            ("the title bar's X", |r| {
+                r.ui.window()
+                    .dispatch_event(slint::platform::WindowEvent::CloseRequested);
+            }),
+        ];
+        for (name, leave) in ways {
+            let r = rig();
+            let chords = r.ctl.borrow().settings().hotkeys.clone();
+            let _ = r.host.apply_hotkeys(&chords);
+            let all = r.host.hotkeys.borrow().registered.len();
+            r.ui.window()
+                .dispatch_event(slint::platform::WindowEvent::WindowActiveChanged(true));
+            record_first(&r.ui);
+            assert_eq!(r.host.hotkeys.borrow().registered.len(), 0, "{name}");
+            leave(&r);
+            slint::platform::update_timers_and_animations();
+            assert_eq!(r.host.hotkeys.borrow().registered.len(), all, "{name}");
+            assert!(!r.ctl.borrow().hotkey_recording(), "{name}");
+        }
+    });
+}
+
+#[test]
+fn a_recording_leaves_paused_shortcuts_paused() {
+    on_ui_thread(|| {
+        let r = rig();
+        let _ = r.ctl.borrow_mut().on_tray(TrayEvent::HotkeysPaused(true));
+        record_first(&r.ui);
+        support::press(r.ui.window(), &support::key(slint::platform::Key::Escape));
+        slint::platform::update_timers_and_animations();
+        assert_eq!(r.host.hotkeys.borrow().registered.len(), 0);
+        assert!(r.ctl.borrow().hotkeys_paused());
+    });
+}
+
+#[test]
+fn leaving_the_tours_shortcut_step_while_recording_brings_the_shortcuts_back() {
+    on_ui_thread(|| {
+        let r = rig();
+        let tour = snipdeck_ui::OnboardingWindow::new().expect("tour window");
+        let host: Rc<dyn SettingsHost> = Rc::clone(&r.host) as Rc<dyn SettingsHost>;
+        let _binding = Controller::bind_onboarding(&r.ctl, &tour, host);
+        let chords = r.ctl.borrow().settings().hotkeys.clone();
+        let _ = r.host.apply_hotkeys(&chords);
+        let all = r.host.hotkeys.borrow().registered.len();
+        tour.show().expect("show");
+        tour.set_step(1);
+        slint::platform::update_timers_and_animations();
+        record_first(&tour);
+        assert_eq!(r.host.hotkeys.borrow().registered.len(), 0);
+        tour.invoke_next_requested();
+        assert_eq!(r.host.hotkeys.borrow().registered.len(), all);
+        assert!(!r.ctl.borrow().hotkey_recording());
+    });
+}
+
 #[test]
 fn choosing_the_tours_one_click_alternative_clears_the_failed_state() {
     use snipdeck_app::host::HotkeyFailure;

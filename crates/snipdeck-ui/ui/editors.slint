@@ -181,6 +181,7 @@ component HelpLine inherits HorizontalLayout {
         size: ButtonSize.sm;
         text: @tr("Insert");
         a11y-label: @tr("Insert {}", root.code);
+        a11y-description: root.text;
         clicked => { root.insert(); }
     }
 }
@@ -195,6 +196,8 @@ struct PlaceholderHelp {
 // the rows line up).
 component PlaceholderChip inherits Rectangle {
     in property <string> token;
+    // What it fills in: the words beside the chip, for a reader that goes from button to button.
+    in property <string> help;
     in property <bool> chip-enabled;
     in property <length> cell-w;
     callback chosen();
@@ -209,6 +212,7 @@ component PlaceholderChip inherits Rectangle {
             size: ButtonSize.sm;
             text: root.token;
             a11y-label: @tr("Insert {}", root.token);
+            a11y-description: root.help;
             enabled: root.chip-enabled;
             clicked => { root.chosen(); }
             changed has-focus => {
@@ -247,7 +251,7 @@ component PlaceholderRow inherits VerticalLayout {
     if !root.stacked: HorizontalLayout {
         spacing: Space.s2;
         PlaceholderChip {
-            token: root.token; chip-enabled: root.chip-enabled; cell-w: root.chip-w;
+            token: root.token; help: root.help; chip-enabled: root.chip-enabled; cell-w: root.chip-w;
             chosen => { root.chosen(); }
             chip-focused(y, h) => { root.chip-focused(y, h); }
         }
@@ -260,7 +264,7 @@ component PlaceholderRow inherits VerticalLayout {
         HorizontalLayout {
             alignment: start;
             PlaceholderChip {
-                token: root.token; chip-enabled: root.chip-enabled; cell-w: 0px;
+                token: root.token; help: root.help; chip-enabled: root.chip-enabled; cell-w: 0px;
                 chosen => { root.chosen(); }
                 chip-focused(y, h) => { root.chip-focused(y, h); }
             }
@@ -1780,6 +1784,9 @@ export component ItemEditor inherits Window {
                     // Placeholder help for templates.
                     if root.kind-index == 3: VerticalLayout {
                         spacing: Space.s1;
+                        accessible-role: groupbox;
+                        accessible-label: @tr("Placeholders");
+                        accessible-description: chip-hint.text;
                         Text {
                             text: @tr("Placeholders");
                             color: Theme.text-primary;
@@ -1788,7 +1795,7 @@ export component ItemEditor inherits Window {
                             font-weight: Type.medium;
                             accessible-role: none;
                         }
-                        Text {
+                        chip-hint := Text {
                             text: @tr("Choose one to add it at the cursor, or select text first to turn it into one.");
                             color: Theme.text-secondary;
                             font-family: Fonts.sans;

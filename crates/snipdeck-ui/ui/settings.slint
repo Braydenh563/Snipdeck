@@ -526,6 +526,8 @@ export component SettingsPage inherits Window {
 
     // `index` is the position in `hotkeys`.
     callback hotkey-recorded(index: int, combo: string);
+    // A shortcut field started (true) or stopped listening.
+    callback hotkey-recording(on: bool);
     callback hotkey-cleared(index: int);
     // "Test": the next press of shortcut `index` is only listened for (a second click cancels).
     callback hotkey-test-requested(index: int);
@@ -946,6 +948,7 @@ export component SettingsPage inherits Window {
                                 recording-text: @tr("Press the new shortcut");
                                 clear-label: @tr("Clear the shortcut for {}", root.hotkey-names[i]);
                                 recorded(combo) => { root.hotkey-recorded(i, combo); }
+                                listening(on) => { root.hotkey-recording(on); }
                                 cleared => { root.hotkey-cleared(i); }
                                 changed has-focus => {
                                     if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }

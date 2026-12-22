@@ -4580,6 +4580,9 @@ msgstr "¿Cambiar esta lista al orden manual?"
 msgid "Switch to the app you want to paste into first"
 msgstr "Cambia primero a la aplicación en la que quieres pegar"
 
+msgid "Symbol groups"
+msgstr "Grupos de símbolos"
+
 msgid "Symbols"
 msgstr "Símbolos"
 
@@ -6584,11 +6587,17 @@ msgstr "{}, color {}"
 msgid "{}, empty for today"
 msgstr "{}, vacío para hoy"
 
+msgid "{}, folded"
+msgstr "{}, plegado"
+
 msgid "{}, match {}"
 msgstr "{}, coincidencia {}"
 
 msgid "{}, under {}"
 msgstr "{}, bajo {}"
+
+msgid "{}, unfolded"
+msgstr "{}, desplegado"
 
 msgid "{}, {}"
 msgstr "{}, {}"

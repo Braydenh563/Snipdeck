@@ -69,7 +69,8 @@ struct HotkeyRetry {
     backend: Rc<RefCell<Box<dyn host::HotkeyBackend>>>,
     chords_now: Rc<dyn Fn() -> snipdeck_app::settings::Hotkeys>,
     /// The hotkeys that failed and have not yet registered.
-    problems: Vec<host::HotkeyProblem>,
+    /// The failed ones as the controller has them now, whoever registered last (start-up, Settings, the tour).
+    problems_now: Box<dyn Fn() -> Vec<host::HotkeyProblem>>,
     gate: host::RetryGate,
     started: std::time::Instant,
 }
@@ -619,7 +620,7 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
         move || {
             controller.upgrade().map_or_else(
                 || fallback.clone(),
-                |controller| controller.borrow().settings().hotkeys.clone(),
+                |controller| controller.borrow().hotkeys_in_force(),
             )
         }
     };
@@ -628,7 +629,15 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
         *slot.borrow_mut() = Some(HotkeyRetry {
             backend: Rc::clone(&hotkeys),
             chords_now: Rc::clone(&chords_now),
-            problems: Vec::new(),
+            problems_now: {
+                let controller = Rc::downgrade(&controller);
+                Box::new(move || {
+                    controller
+                        .upgrade()
+                        .map(|c| c.borrow().hotkeys_to_retry())
+                        .unwrap_or_default()
+                })
+            },
             gate: host::RetryGate::new(HOTKEY_RETRY_EVERY),
             started: std::time::Instant::now(),
         });
@@ -1430,7 +1439,8 @@ fn retry_hotkeys(prompted: bool) {
     let remaining = HOTKEY_RETRY.with(|slot| {
         let mut slot = slot.borrow_mut();
         let retry = slot.as_mut()?;
-        if retry.problems.is_empty() {
+        let problems = (retry.problems_now)();
+        if problems.is_empty() {
             return None;
         }
         if prompted {
@@ -1440,9 +1450,8 @@ fn retry_hotkeys(prompted: bool) {
             return None;
         }
         let chords = (retry.chords_now)();
-        let remaining =
-            host::retry_failed(&mut **retry.backend.borrow_mut(), &chords, &retry.problems);
-        (remaining != retry.problems).then_some(remaining)
+        let remaining = host::retry_failed(&mut **retry.backend.borrow_mut(), &chords, &problems);
+        (remaining != problems).then_some(remaining)
     });
     if let Some(remaining) = remaining {
         snipdeck_app::trace!("hotkey retry: {} still failing", remaining.len());
@@ -1452,11 +1461,6 @@ fn retry_hotkeys(prompted: bool) {
 
 /// Prints the hotkeys that could not be registered and tells the user in the Panel.
 fn report_hotkey_problems(problems: &[host::HotkeyProblem]) {
-    HOTKEY_RETRY.with(|slot| {
-        if let Some(retry) = slot.borrow_mut().as_mut() {
-            retry.problems = problems.to_vec();
-        }
-    });
     for problem in problems {
         snipdeck_app::warn!(
             "cannot register {} for {:?}: {}",

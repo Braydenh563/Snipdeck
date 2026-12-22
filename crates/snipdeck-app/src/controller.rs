@@ -432,6 +432,8 @@ pub struct Controller<S, C: Clipboard, K, T> {
     panel_revealed: Option<snipdeck_core::ItemId>,
     /// The Picker's sensitive row held revealed (Space held on it); only shown while the Picker is open.
     picker_revealed: Option<snipdeck_core::ItemId>,
+    /// The newest undo step when the Picker opened: its Ctrl+Z takes back only later ones.
+    picker_undo_floor: Option<u64>,
     /// What Windows says about light / dark and high contrast.
     os_look: SystemLook,
     /// The words a new library starts with and a new list's and board's editor name starts from,
@@ -616,6 +618,9 @@ struct Session {
     /// The shortcut the user was asked to press ("press it now"); its next press is swallowed and
     /// counted as heard instead of doing its job.
     hotkey_test: Option<HotkeyAction>,
+    /// A shortcut field is listening for a new shortcut: Snipdeck's own shortcuts are released, and a press that was
+    /// already on its way does nothing.
+    hotkey_recording: bool,
     /// Which shortcuts were heard during a test, in the order of [`HotkeyAction::ALL`].
     /// A fingerprint of the chord each shortcut had when the "press it now" test heard it; a
     /// changed chord is untested again.
@@ -766,6 +771,7 @@ where
             revealed: None,
             panel_revealed: None,
             picker_revealed: None,
+            picker_undo_floor: None,
             os_look: SystemLook::default(),
             starter: crate::starter::StarterWords::english(),
             copy_title: crate::starter::COPY_TITLE.to_owned(),
@@ -1141,6 +1147,40 @@ where
         self.session.hotkey_test = None;
     }
 
+    /// A shortcut field started (`true`) or stopped listening. The host releases Snipdeck's own shortcuts meanwhile, so
+    /// pressing one that is in use names its owner instead of doing its job (audit round 6, row 37).
+    pub(crate) fn set_hotkey_recording(&mut self, recording: bool) {
+        self.session.hotkey_recording = recording;
+    }
+
+    /// Whether a shortcut field is listening.
+    #[must_use]
+    pub fn hotkey_recording(&self) -> bool {
+        self.session.hotkey_recording
+    }
+
+    /// The shortcuts to register now: none while a field listens for a new one (they come back when it stops).
+    #[must_use]
+    pub fn hotkeys_in_force(&self) -> crate::settings::Hotkeys {
+        let hotkeys = &self.settings().hotkeys;
+        if self.session.hotkey_recording {
+            crate::settings_binding::no_hotkeys(hotkeys)
+        } else {
+            hotkeys.clone()
+        }
+    }
+
+    /// The shortcuts whose last registration failed and that are worth another try now: none while they are paused
+    /// or a field listens.
+    #[must_use]
+    pub fn hotkeys_to_retry(&self) -> Vec<crate::host::HotkeyProblem> {
+        if self.session.hotkeys_paused || self.session.hotkey_recording {
+            Vec::new()
+        } else {
+            self.hotkey_problems.clone()
+        }
+    }
+
     /// Switches "Pause shortcuts". A test still waiting for its press ends: its press would
     /// arrive after the resume with nobody looking, and be swallowed.
     pub(crate) fn set_hotkeys_paused(&mut self, paused: bool) {
@@ -1229,6 +1269,9 @@ where
         );
         if presses == 0 || self.session.hotkeys_paused {
             // A press that was already queued when the hotkeys were switched off.
+            return Vec::new();
+        }
+        if self.session.hotkey_recording {
             return Vec::new();
         }
         // "Press it now": the press proves the chord arrives, and does nothing else.

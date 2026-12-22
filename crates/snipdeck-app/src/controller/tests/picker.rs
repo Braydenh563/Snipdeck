@@ -452,6 +452,53 @@ fn delete_in_the_picker_trashes_the_row_with_an_undo_toast() {
     assert!(w.ctl.view().toast.is_some(), "the Undo toast");
 }
 
+// Audit round 6, row 50: the Undo button of the toast is in the Panel, out of reach of the Picker's keyboard.
+#[test]
+fn ctrl_z_in_the_picker_brings_back_what_was_deleted_there() {
+    let mut w = world();
+    w.ctl.on_hotkey(HotkeyAction::Picker);
+    w.ctl.picker_scope(Scope::Board);
+    let before = picker_titles(&w);
+    w.ctl.picker_trash(1);
+    w.ctl.picker_trash(1);
+    assert_eq!(picker_titles(&w).len(), before.len() - 2);
+    w.ctl.picker_undo();
+    assert_eq!(picker_titles(&w).len(), before.len() - 1);
+    w.ctl.picker_undo();
+    assert_eq!(picker_titles(&w), before, "both are back, in their places");
+    w.ctl.picker_undo();
+    assert_eq!(
+        picker_titles(&w),
+        before,
+        "and then there is nothing left to take back"
+    );
+}
+
+#[test]
+fn ctrl_z_in_the_picker_leaves_a_step_made_before_it_opened() {
+    let mut w = world();
+    w.ctl.on_hotkey(HotkeyAction::Picker);
+    w.ctl.picker_scope(Scope::Board);
+    let all = picker_titles(&w).len();
+    w.ctl.picker_trash(0);
+    w.ctl.close_picker();
+    w.ctl.on_hotkey(HotkeyAction::Picker);
+    w.ctl.picker_undo();
+    assert_eq!(
+        picker_titles(&w).len(),
+        all - 1,
+        "that delete belongs to the last visit"
+    );
+    w.ctl.undo();
+    w.ctl.close_picker();
+    w.ctl.on_hotkey(HotkeyAction::Picker);
+    assert_eq!(
+        picker_titles(&w).len(),
+        all,
+        "the Panel's Undo still has it"
+    );
+}
+
 #[test]
 fn a_palette_the_panel_asked_for_acts_on_the_panel_row_not_on_mains_cursor() {
     let mut w = world();

@@ -705,6 +705,10 @@ export component MainWindow inherits Window {
         }
         return @tr("group {}, {} item" | "group {}, {} items" % count, name, count);
     }
+    // The group as the list says it, the only node a keyboard user hears: its state is part of it.
+    public pure function group-spoken(name: string, count: int, colour: int, folded: bool) -> string {
+        return folded ? @tr("{}, folded", root.group-announcement(name, count, colour)) : @tr("{}, unfolded", root.group-announcement(name, count, colour));
+    }
     // Alt+Up / Alt+Down in the sidebar on a list: its index in `lists`, then -1 or +1.
     callback list-reorder-requested(int, int);
     // Drag and drop (WCAG 2.5.7 gives the keyboard alternatives above and the item menu's Move to list). The payloads are
@@ -1459,7 +1463,7 @@ export component MainWindow inherits Window {
         { text: @tr("Delete for good…"), icon: Icons.trash, destructive: true, shortcut: "Del" },
     ] : [
         { text: root.use-label, icon: Icons.arrow-bend-down-left, shortcut: "Enter", disabled: root.multi },
-        { text: MenuTexts.item-copy(), icon: Icons.copy, shortcut: "Shift+Enter", disabled: root.multi },
+        { text: MenuTexts.item-copy(), icon: Icons.copy, shortcut: root.multi ? "Ctrl+C" : "Shift+Enter" },
         { text: MenuTexts.item-paste-as(), icon: Icons.text-t, disabled: root.multi || root.rows[root.item-menu-index].kind == ItemKind.image || root.rows[root.item-menu-index].kind == ItemKind.file },
         { text: MenuTexts.item-open-in-colours(), icon: Icons.palette, hidden: root.multi || !root.colour-can-open || !root.rows[root.item-menu-index].has-swatch },
         { text: MenuTexts.item-open-in-browser(), icon: Icons.globe, hidden: root.multi || root.rows[root.item-menu-index].kind != ItemKind.link },
@@ -1519,7 +1523,12 @@ export component MainWindow inherits Window {
         } else if (i == 0) {
             root.act(ItemAction.use, index);
         } else if (i == 1) {
-            root.act(ItemAction.copy, index);
+            // Several rows: as Ctrl+C, every one of them.
+            if (root.multi) {
+                root.copy-selection-requested(index);
+            } else {
+                root.act(ItemAction.copy, index);
+            }
         } else if (i == 2) {
             root.act(ItemAction.paste-as, index);
         } else if (i == 3) {
@@ -2737,7 +2746,7 @@ export component MainWindow inherits Window {
                         // by the list views beside it.
                         accessible-role: AccessibleRole.list;
                         accessible-label: @tr("Item list");
-                        accessible-value: root.cur >= 0 && root.cur < root.rows.length ? root.rows[root.cur].title : "";
+                        accessible-value: root.cur >= 0 && root.cur < root.rows.length ? (root.rows[root.cur].is-header ? root.group-spoken(root.rows[root.cur].title, root.rows[root.cur].group-count, root.rows[root.cur].group-colour, root.rows[root.cur].group-collapsed) : root.rows[root.cur].title) : "";
 
                         changed has-focus => {
                             if (!self.has-focus && self.held-reveal >= 0) {

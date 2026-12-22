@@ -263,6 +263,10 @@ export component PanelWindow inherits Window {
         }
         return @tr("group {}, {} item" | "group {}, {} items" % count, name, count);
     }
+    // The group as the list says it, the only node a keyboard user hears: its state is part of it.
+    public pure function group-spoken(name: string, count: int, colour: int, folded: bool) -> string {
+        return folded ? @tr("{}, folded", root.group-announcement(name, count, colour)) : @tr("{}, unfolded", root.group-announcement(name, count, colour));
+    }
     // The Recent inbox (SPEC 5.6): `recent-available` while clipboard history is on shows the clock tab at the far left
     // of the tab row. `recent-open` is the clock tab being the selected one (the panel sets it; the host is told).
     in property <bool> recent-available: false;
@@ -2649,7 +2653,7 @@ export component PanelWindow inherits Window {
                         // (blind test 3 H5).
                         accessible-role: AccessibleRole.list;
                         accessible-label: root.symbols-open ? @tr("Symbols") : root.colours-open ? @tr("Colours") : root.recent-open ? @tr("Recent") : @tr("Item list");
-                        accessible-value: !root.list-hidden && root.sel >= 0 && root.sel < root.rows.length ? root.rows[root.sel].title : "";
+                        accessible-value: !root.list-hidden && root.sel >= 0 && root.sel < root.rows.length ? (root.rows[root.sel].is-header ? root.group-spoken(root.rows[root.sel].title, root.rows[root.sel].group-count, root.rows[root.sel].group-colour, root.rows[root.sel].group-collapsed) : root.rows[root.sel].title) : "";
                         // Arriving by Tab shows the ring on the current row, as an arrow does.
                         focus-gained(reason) => {
                             if (reason == FocusReason.tab-navigation) { root.list-kbd = true; }

@@ -4548,6 +4548,9 @@ msgstr "要将此列表切换为手动排序吗？"
 msgid "Switch to the app you want to paste into first"
 msgstr "请先切换到要粘贴的应用"
 
+msgid "Symbol groups"
+msgstr "符号分组"
+
 msgid "Symbols"
 msgstr "符号"
 
@@ -6495,11 +6498,17 @@ msgstr "{}，颜色 {}"
 msgid "{}, empty for today"
 msgstr "{}，留空表示今天"
 
+msgid "{}, folded"
+msgstr "{}，已折叠"
+
 msgid "{}, match {}"
 msgstr "{}，第 {} 项"
 
 msgid "{}, under {}"
 msgstr "{}，位于 {} 下"
+
+msgid "{}, unfolded"
+msgstr "{}，已展开"
 
 msgid "{}, {}"
 msgstr "{}，{}"
