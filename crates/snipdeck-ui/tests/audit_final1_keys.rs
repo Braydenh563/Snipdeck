@@ -409,29 +409,36 @@ fn item_editor_keyboard_walk() {
 #[test]
 fn item_editor_scrolls_to_its_real_end_at_225() {
     let mut problems = Vec::new();
-    for width in [608u32, 440] {
+    for (width, more_open) in [(608u32, false), (440, false), (608, true), (440, true)] {
+        let scene = format!("{width}, More options open={more_open}");
         let h = Harness::new(ItemEditor::new, width, 900);
         scene!(h.component, 2.25);
         editor::text_item(&h.component);
         h.component.set_kind_index(3);
+        h.component.set_more_open(more_open);
         h.component
             .set_content("Hello {field:Name}, due on {date}.".into());
         let w = h.component.window();
         let _ = h.render_settled();
-        let on_last = || focused(w).is_some_and(|s| s.name == "More options");
-        for _ in 0..60 {
-            if on_last() {
-                break;
-            }
+        // Tab to the footer's first button, remembering the stop before it: the form's last control.
+        let mut last_name = None;
+        for _ in 0..80 {
             tab(w, false);
             let _ = snap(&h);
+            match focused(w) {
+                Some(s) if s.name == "Cancel" => break,
+                Some(s) => last_name = Some(s.name),
+                None => break,
+            }
         }
-        if !on_last() {
+        if !focused(w).is_some_and(|s| s.name == "Cancel") {
             problems.push(format!(
-                "{width}: Tab never stays on \"More options\", the form's last control"
+                "{scene}: Tab lost the keyboard after {last_name:?}, before the footer"
             ));
             continue;
         }
+        tab(w, true);
+        let _ = snap(&h);
         // To the end of the form with the wheel; the last control keeps the form's padding below it.
         let position = slint::LogicalPosition::new(20.0, 450.0);
         w.dispatch_event(slint::platform::WindowEvent::PointerScrolled {
@@ -440,13 +447,15 @@ fn item_editor_scrolls_to_its_real_end_at_225() {
             delta_y: -100_000.0,
         });
         let _ = snap(&h);
-        let last = focused(w).map(|s| s.y + s.h);
+        let last = focused(w)
+            .filter(|s| Some(&s.name) == last_name.as_ref())
+            .map(|s| s.y + s.h);
         tab(w, false);
         let footer = focused(w).filter(|s| s.name == "Cancel").map(|s| s.y);
         match (last, footer) {
             (Some(last), Some(footer)) if footer - last >= 36.0 => {}
             _ => problems.push(format!(
-                "{width}: the last control ends at {last:?}, the footer's buttons start at {footer:?}"
+                "{scene}: {last_name:?} ends at {last:?}, the footer's buttons start at {footer:?}"
             )),
         }
     }

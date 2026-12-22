@@ -1593,6 +1593,7 @@ export component ItemEditor inherits Window {
                                 font-family: Fonts.sans;
                                 font-size: Type.sm;
                                 wrap: word-wrap;
+                                min-height: self.preferred-height;
                             }
                             if root.tab-hinted && content-field.has-focus && (root.kind-index == 1 || root.kind-index == 3): Text {
                                 text: @tr("Tab indents. Press Esc, then Tab, to leave the field.");
@@ -1600,6 +1601,7 @@ export component ItemEditor inherits Window {
                                 font-family: Fonts.sans;
                                 font-size: Type.sm;
                                 wrap: word-wrap;
+                                min-height: self.preferred-height;
                                 accessible-role: none;
                             }
                             if root.formatted && (root.content-large ? root.content-changed : root.content != root.saved-content): Notice {
@@ -1767,6 +1769,7 @@ export component ItemEditor inherits Window {
                                 font-family: Fonts.sans;
                                 font-size: Type.sm;
                                 wrap: word-wrap;
+                                min-height: self.preferred-height;
                             }
                         }
 
@@ -1789,6 +1792,9 @@ export component ItemEditor inherits Window {
                             font-family: Fonts.sans;
                             font-size: Type.sm;
                             wrap: word-wrap;
+                            // Every wrapped line in this form says its height outright: left to the layout, the form counted it as
+                            // one line, stopped scrolling short of its end, and Tab to the last control lost the keyboard.
+                            min-height: self.preferred-height;
                             accessible-role: none;
                         }
                         // The chips share one column (as wide as the longest token, capped so the help keeps room), so
@@ -2083,6 +2089,7 @@ export component ItemEditor inherits Window {
                             font-family: Fonts.sans;
                             font-size: Type.sm;
                             wrap: word-wrap;
+                            min-height: self.preferred-height;
                             accessible-role: AccessibleRole.text;
                         }
                     }
