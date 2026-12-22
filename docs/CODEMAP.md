@@ -14057,14 +14057,14 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/tests/list_manage.rs` | 13 |
 | `crates/snipdeck-app/tests/main_controller.rs` | 156 |
 | `crates/snipdeck-app/tests/main_views.rs` | 15 |
-| `crates/snipdeck-app/tests/main_window.rs` | 88 |
+| `crates/snipdeck-app/tests/main_window.rs` | 89 |
 | `crates/snipdeck-app/tests/master_password.rs` | 120 |
 | `crates/snipdeck-app/tests/master_password/backup_key.rs` | 31 |
 | `crates/snipdeck-app/tests/master_password/hello_keys.rs` | 13 |
 | `crates/snipdeck-app/tests/menu_form_texts.rs` | 3 |
 | `crates/snipdeck-app/tests/name_texts.rs` | 4 |
 | `crates/snipdeck-app/tests/open_failure.rs` | 11 |
-| `crates/snipdeck-app/tests/panel_window.rs` | 128 |
+| `crates/snipdeck-app/tests/panel_window.rs` | 129 |
 | `crates/snipdeck-app/tests/perf_apply.rs` | 1 |
 | `crates/snipdeck-app/tests/picker_window.rs` | 25 |
 | `crates/snipdeck-app/tests/properties/main.rs` | 0 |
@@ -14302,7 +14302,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-ui/tests/main_edges.rs` | 2 |
 | `crates/snipdeck-ui/tests/main_fit.rs` | 2 |
 | `crates/snipdeck-ui/tests/main_new_item_button.rs` | 2 |
-| `crates/snipdeck-ui/tests/main_window.rs` | 42 |
+| `crates/snipdeck-ui/tests/main_window.rs` | 44 |
 | `crates/snipdeck-ui/tests/main_window_logic.rs` | 1 |
 | `crates/snipdeck-ui/tests/month_grid.rs` | 5 |
 | `crates/snipdeck-ui/tests/month_grid_logic.rs` | 3 |

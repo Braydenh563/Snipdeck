@@ -1,5 +1,5 @@
 import { ListNav } from "list-nav.slint";
-import { Theme, Type, Radius, Space, Motion, Fonts } from "../theme.slint";
+import { Theme, Type, Radius, Space, Motion, Fonts, SystemLook } from "../theme.slint";
 import { Icon } from "icon.slint";
 import { Icons } from "../icons.slint";
 import { Keycap } from "keycap.slint";
@@ -62,7 +62,8 @@ export component MenuItem inherits Rectangle {
     background: root.current && !root.disabled ? Theme.bg-overlay-hover : transparent;
     border-radius: Radius.md;
     // The row the keyboard highlights carries the focus ring (WCAG 2.4.7); a pointer highlight is a fill only.
-    border-width: root.current && root.ring && !root.disabled ? 2px : 0px;
+    // In a contrast theme the fill is the plain window colour: the current row is ringed either way.
+    border-width: root.current && (root.ring || SystemLook.high-contrast) && !root.disabled ? 2px : 0px;
     border-color: Theme.focus-ring;
     accessible-role: list-item;
     accessible-label: root.text;
