@@ -205,6 +205,8 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::MasterReSealFailed => 170,
         ToastMessage::MasterItemsUnreadable { .. } => 178,
         ToastMessage::RecentDeleteKept => 183,
+        ToastMessage::UnlockedUseAgain => 184,
+        ToastMessage::LooksSecretLocked => 185,
         ToastMessage::ItemsNotEncrypted { .. } => 180,
         ToastMessage::BackupPasswordAccepted => 171,
         ToastMessage::BackupPasswordLeft => 172,
@@ -217,7 +219,7 @@ const fn position(message: &ToastMessage) -> usize {
     }
 }
 
-const VARIANTS: usize = 184;
+const VARIANTS: usize = 186;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -285,6 +287,7 @@ fn samples() -> Vec<ToastMessage> {
         M::LockedEditorClosed,
         M::LockedEditorKept,
         M::UnlockedEditorWaits,
+        M::UnlockedUseAgain,
         M::LockedFillClosed,
         M::Saved { list: s("Notes") },
         M::SavedAgain {
@@ -566,6 +569,7 @@ fn samples() -> Vec<ToastMessage> {
             count: 1,
         },
         M::LooksSecret,
+        M::LooksSecretLocked,
         M::PasteNotAddedEditorOpen,
         M::AddedSomeFiles { list: s("Notes") },
         M::AddedSomeFilesText { list: s("Notes") },

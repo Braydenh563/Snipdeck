@@ -784,6 +784,7 @@ fn the_bar_carries_the_back_and_restart_chords_when_they_are_set() {
 #[test]
 fn the_stack_bars_paste_next_hides_the_panel_only_when_the_walk_is_over() {
     let mut w = world_with(Some(outlook()), Settings::new_install());
+    super::tray::with_tray(&mut w);
     w.ctl.visible = true;
     for id in [w.ids[0], w.ids[1], w.ids[2]] {
         w.ctl.toggle_stack_mark(id);
@@ -932,17 +933,12 @@ type Save = fn(&mut World, &str);
 #[test]
 fn every_capture_that_asks_nothing_seals_a_secret_or_saves_nothing() {
     let token = format!("ghp_{}", "a1B2c3D4e5".repeat(4));
-    let ways: [(&str, Save); 3] = [
+    let ways: [(&str, Save); 2] = [
         ("Main's Save from clipboard", |w, text| {
             w.ctl.services.clipboard.copy_arrives = Some((0, text.to_owned()));
             w.ctl.quick_capture_main();
         }),
         ("a drop on the Panel", |w, text| w.ctl.panel_drop_text(text)),
-        ("Save to… in Recent", |w, text| {
-            w.ctl.on_clipboard_change(&super::recent::copied(text));
-            let id = w.ctl.recent_entries()[0].id;
-            w.ctl.recent_promote(id, w.links_list);
-        }),
     ];
     let all = |w: &World| -> Vec<Item> {
         let store = w.ctl.store();
@@ -966,12 +962,8 @@ fn every_capture_that_asks_nothing_seals_a_secret_or_saves_nothing() {
         assert!(made[0].sensitive, "{way}: sealed");
         assert!(!made[0].title.as_str().contains("ghp_"), "{way}: no title");
 
-        // Nothing can seal it: it is not saved, and the toast says why. (Recent keeps nothing
-        // without a key, so there is nothing to save from it.)
+        // Nothing can seal it: it is not saved, and the toast says why.
         let mut w = world();
-        if way.contains("Recent") {
-            continue;
-        }
         let before = all(&w).len();
         save(&mut w, &token);
         assert_eq!(all(&w).len(), before, "{way}: never in the clear");
@@ -980,7 +972,39 @@ fn every_capture_that_asks_nothing_seals_a_secret_or_saves_nothing() {
             ToastMessage::LooksSecret,
             "{way}"
         );
+        assert!(!w.ctl.unlock_prompt_open(), "{way}: no lock to open");
+
+        // Locked behind the master password: the toast says that, and the unlock window opens.
+        let mut w = super::undo_lock::with_keys(world());
+        super::undo_lock::set_password(&mut w);
+        w.ctl.lock_now();
+        save(&mut w, &token);
+        assert_eq!(all(&w).len(), before, "{way}: never in the clear");
+        assert_eq!(
+            w.ctl.view().toast.expect("toast").message,
+            ToastMessage::LooksSecretLocked,
+            "{way}"
+        );
+        assert!(w.ctl.unlock_prompt_open(), "{way}: the unlock window");
     }
+}
+
+/// "Save to…" stands beside "Save as Sensitive…", so the user chose: the text stays readable.
+#[test]
+fn save_to_in_recent_keeps_the_plain_choice_even_for_a_secret() {
+    let token = format!("ghp_{}", "a1B2c3D4e5".repeat(4));
+    let mut w = super::recent::recent_world();
+    w.ctl.on_clipboard_change(&super::recent::copied(&token));
+    let id = w.ctl.recent_entries()[0].id;
+    let list = w.links_list;
+    let before = w.ctl.store().items(list).expect("items").len();
+    w.ctl.recent_promote(id, list);
+    let items = w.ctl.store().items(list).expect("items");
+    assert_eq!(items.len(), before + 1);
+    assert!(!items[0].sensitive, "as the row says");
+    w.ctl.recent_promote_sensitive(id, list);
+    let items = w.ctl.store().items(list).expect("items");
+    assert!(items[0].sensitive, "the other row");
 }
 
 /// Whether the clipboard log shows the first write's restore before the second write: a use that

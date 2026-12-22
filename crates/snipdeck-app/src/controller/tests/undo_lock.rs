@@ -895,6 +895,50 @@ fn undo_after_a_sensitive_edit_dropped_the_groups_move_passes_the_drag_before_it
     assert_groups_whole(&w, list);
 }
 
+/// Three's pin is changed, Greeting is dragged to the top, the sensitive Five into the group of Two
+/// and Three, and then Five is edited. That edit takes the drag of Five out of the history, and
+/// with it the older drag of Greeting, which moved rows of the same list.
+#[test]
+fn the_undo_button_undoes_the_step_it_names_and_no_other() {
+    let mut w = with_keys(world());
+    let list = w.ctl.store.item(w.ids[0]).expect("item").list_id;
+    let five = add(&mut w.ctl.store, list, ItemKind::Text, "Five", "fifth");
+    use_paste::make_sensitive(&mut w, five);
+    w.ctl.library_changed();
+    w.ctl.main_open(Section::List(list));
+    w.ctl.main_select(1, SelectMode::Replace);
+    w.ctl.main_select(2, SelectMode::Toggle);
+    w.ctl.main_group_marked(1);
+    w.ctl.main_group_rename_ended();
+    // Rows: One [Group] Two Three Greeting Five.
+    let three = w.ids[2];
+    let pinned = |w: &World| w.ctl.store.item(three).expect("Three").pinned;
+    let before = pinned(&w);
+    w.ctl.main_select(3, SelectMode::Replace);
+    w.ctl.main_action(crate::controller::MainAction::Pin, 3);
+    assert_ne!(pinned(&w), before, "the setup");
+    w.ctl.main_clear_selection();
+    w.ctl.main_drop_row(4, 0);
+    // Rows: Greeting One [Group] Two Three Five.
+    w.ctl.main_drop_row(5, 4);
+    let order = titles(&w, list);
+    let group = w.ctl.store.groups_of(list).expect("groups");
+    assert!(group[0].run.contains(&five), "the setup: {order:?}");
+    assert_eq!(order[0], "Greeting", "the setup");
+    edit_text(&mut w, five, "another secret");
+
+    let offered = w.ctl.history_view().undo;
+    assert_eq!(offered, Some(Action::Pin));
+    w.ctl.undo_named();
+    assert_eq!(pinned(&w), before, "the step the button named");
+    assert_eq!(titles(&w, list), order, "and no other");
+    let said = message(&w);
+    assert!(
+        matches!(said, ToastMessage::Undone { action } if Some(action) == offered),
+        "{said:?}"
+    );
+}
+
 /// The step that moved Two and Five to another list went with Five. The older drag of Two would
 /// take it back out of that list while its toast speaks of a move within the first one.
 #[test]

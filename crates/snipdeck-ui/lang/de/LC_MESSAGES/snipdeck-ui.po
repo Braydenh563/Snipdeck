@@ -2276,6 +2276,9 @@ msgstr[1] "Bibliothek neu aufgebaut: {} Textbausteine wiederhergestellt. Neuere 
 msgid "Library unlocked"
 msgstr "Bibliothek entsperrt"
 
+msgid "Library unlocked. This item uses your clipboard, so copy what it needs, then use it again."
+msgstr "Bibliothek entsperrt. Dieser Textbaustein verwendet deine Zwischenablage. Kopiere, was er braucht, und verwende ihn dann erneut."
+
 msgid "Light"
 msgstr "Hell"
 
@@ -5081,6 +5084,9 @@ msgstr "Diese Liste"
 
 msgid "This list is empty"
 msgstr "Diese Liste ist leer"
+
+msgid "This looks like a password or key, and your library is locked, so it was not saved. Unlock it, then copy or drop the text again and save it."
+msgstr "Das sieht nach einem Passwort oder Schlüssel aus und deine Bibliothek ist gesperrt. Deshalb wurde es nicht gespeichert. Entsperre sie, kopiere den Text erneut oder zieh ihn noch einmal hierher und speichere ihn dann."
 
 msgid "This looks like a password or key, so it was not saved. Check it, then save."
 msgstr "Das sieht nach einem Passwort oder Schlüssel aus und wurde deshalb nicht gespeichert. Prüfe es und speichere dann."

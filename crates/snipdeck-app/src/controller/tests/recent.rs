@@ -268,6 +268,7 @@ fn using_an_entry_pastes_it_into_the_target_and_shift_only_copies() {
 fn a_recent_use_closes_the_panel_like_an_item_use_and_a_gone_entry_does_not() {
     let mut w = recent_world_at_outlook();
     w.ctl.update_settings(|s| s.panel_hide_after_use = true);
+    super::tray::with_tray(&mut w);
     w.ctl.set_on_top(false);
     w.ctl.on_hotkey(HotkeyAction::TogglePanel);
     w.ctl.on_hotkey(HotkeyAction::TogglePanel);

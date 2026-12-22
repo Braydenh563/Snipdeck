@@ -632,6 +632,9 @@ fn the_panel_that_asked_for_the_unlock_comes_back_once_it_is_done() {
     let _ = r.ctl.use_item(r.id, UseMode::Copy);
     assert!(r.ctl.take_pending().contains(&Effect::OpenUnlock));
     // The unlock window took the foreground; a Panel that hides when clicked away is gone.
+    let _ = r
+        .ctl
+        .on_tray(snipdeck_platform::tray::TrayEvent::IconPresent(true));
     r.ctl.set_on_top(false);
     r.advance(Duration::from_secs(1));
     assert_eq!(r.ctl.on_foreground_changed(), [Effect::HidePanel]);
@@ -662,6 +665,9 @@ fn a_second_ask_keeps_what_the_first_one_saw() {
     let mut r = with_password().restart();
     let _ = r.ctl.show();
     let _ = r.ctl.use_item(r.id, UseMode::Copy);
+    let _ = r
+        .ctl
+        .on_tray(snipdeck_platform::tray::TrayEvent::IconPresent(true));
     r.ctl.set_on_top(false);
     r.advance(Duration::from_secs(1));
     assert_eq!(r.ctl.on_foreground_changed(), [Effect::HidePanel]);
@@ -1153,6 +1159,9 @@ fn using_a_recent_entry_restarts_the_idle_count_and_closes_the_panel_like_an_ite
     let mut r = with_password();
     r.ctl.update_settings(|s| s.recent_history = true);
     r.ctl.update_settings(|s| s.panel_hide_after_use = true);
+    let _ = r
+        .ctl
+        .on_tray(snipdeck_platform::tray::TrayEvent::IconPresent(true));
     r.ctl.set_on_top(false);
     let _ = r
         .ctl
