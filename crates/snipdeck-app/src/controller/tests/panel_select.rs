@@ -835,7 +835,7 @@ fn a_copy_of_several_counts_pictures_and_unreadable_items_apart() {
     w.ctl.services.clipboard.held_png = Some(tiny_png());
     w.ctl.paste_create(Origin::Panel);
     let picture = w.ctl.view().rows[0].id;
-    let gone = ItemId::new();
+    let gone = ItemId::generate();
     let toast = |w: &World| w.ctl.view().toast.expect("toast").message;
     w.ctl.copy_items(&[first, picture, gone]);
     assert_eq!(
@@ -855,7 +855,7 @@ fn a_copy_of_several_counts_pictures_and_unreadable_items_apart() {
             unreadable: 0
         })
     );
-    w.ctl.copy_items(&[gone, ItemId::new()]);
+    w.ctl.copy_items(&[gone, ItemId::generate()]);
     assert_eq!(
         toast(&w),
         ToastMessage::NothingCopied(CopyGaps {
