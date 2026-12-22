@@ -436,6 +436,7 @@ struct Core<S, C: Clipboard, K, T> {
     /// What the window shows now, so a redraw sets only what changed (re-setting the rows
     /// model would reset the list's scroll position on every toast tick).
     shown: RefCell<Option<View>>,
+    payloads: PayloadEpoch,
     /// [`crate::language::changes`] when the Panel was last drawn.
     language: Cell<u64>,
     /// Redraws this window (registered with [`register_redraw`]).
@@ -495,6 +496,7 @@ where
                 host,
                 on_effect,
                 shown: RefCell::new(None),
+                payloads: PayloadEpoch::default(),
                 language: Cell::new(crate::language::changes()),
                 toast_redraw: Rc::new(move || {
                     if let Some(core) = toast_weak.upgrade() {
@@ -964,6 +966,7 @@ where
         }
         if visible {
             *self.shown.borrow_mut() = Some(view);
+            self.payloads.changed();
         }
         self.arm_settings();
         self.arm_clipboard_clear();
@@ -1684,6 +1687,7 @@ where
         {
             let core = Rc::clone(&core);
             window.on_row_payload(move |row| {
+                core.payloads.track();
                 core.shown
                     .borrow()
                     .as_ref()
@@ -3152,6 +3156,29 @@ pub(crate) enum Payload {
     List(snipdeck_core::ListId),
     /// A group's header, dragged in the Main window.
     Group(snipdeck_core::GroupId),
+}
+
+/// What the drag payloads of a window depend on besides their row number. A window keeps a card's
+/// payload until something it was made from changes; without this a card whose row number stays the
+/// same after a move, a fold or a sort would drag the item that was there before.
+pub(crate) struct PayloadEpoch(VecModel<u32>);
+
+impl Default for PayloadEpoch {
+    fn default() -> Self {
+        Self(VecModel::from(vec![0]))
+    }
+}
+
+impl PayloadEpoch {
+    /// Ties the payload being made to the rows shown now.
+    pub(crate) fn track(&self) {
+        self.0.model_tracker().track_row_data_changes(0);
+    }
+
+    /// The window shows other rows (or may): every payload is made again when it is next needed.
+    pub(crate) fn changed(&self) {
+        self.0.set_row_data(0, 0);
+    }
 }
 
 impl Payload {

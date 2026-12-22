@@ -784,6 +784,118 @@ fn undo_after_a_sensitive_edit_dropped_the_groups_move_never_splits_the_group() 
     assert_groups_whole(&w, list);
 }
 
+/// Two alone is dragged out of the group of Two and Three, below Greeting; then the group goes below
+/// Five: One, Greeting, Two, Five, [Three]. Only the later step names Five.
+fn dragged_alone_out_of_a_group_that_moved(
+    w: &mut World,
+    sensitive: bool,
+) -> (snipdeck_core::ListId, ItemId) {
+    let list = w.ctl.store.item(w.ids[0]).expect("item").list_id;
+    let five = add(&mut w.ctl.store, list, ItemKind::Text, "Five", "fifth");
+    if sensitive {
+        use_paste::make_sensitive(w, five);
+    }
+    w.ctl.library_changed();
+    w.ctl.main_open(Section::List(list));
+    w.ctl.main_select(1, SelectMode::Replace);
+    w.ctl.main_select(2, SelectMode::Toggle);
+    w.ctl.main_group_marked(1);
+    w.ctl.main_group_rename_ended();
+    // Rows: One [Group] Two Three Greeting Five.
+    w.ctl.main_clear_selection();
+    w.ctl.main_drop_row(2, 4);
+    // Rows: One [Group] Three Greeting Two Five.
+    w.ctl.main_drop_row(1, 5);
+    assert_eq!(
+        titles(w, list),
+        ["One", "Greeting", "Two", "Five", "Three"],
+        "the setup"
+    );
+    assert_eq!(w.ctl.store.groups_of(list).expect("groups").len(), 1);
+    (list, five)
+}
+
+#[test]
+fn undo_after_a_purge_dropped_the_groups_move_passes_the_drag_before_it() {
+    let mut w = world();
+    let (list, five) = dragged_alone_out_of_a_group_that_moved(&mut w, false);
+    delete(&mut w, &[five]);
+    w.ctl.purge_entries(&[Trashable::Item(five)]);
+    w.ctl.undo();
+    assert_groups_whole(&w, list);
+}
+
+#[test]
+fn undo_after_a_sensitive_edit_dropped_the_groups_move_passes_the_drag_before_it() {
+    let mut w = with_keys(world());
+    let (list, five) = dragged_alone_out_of_a_group_that_moved(&mut w, true);
+    edit_text(&mut w, five, "another secret");
+    w.ctl.undo();
+    assert_eq!(message(&w), ToastMessage::UndoStopped);
+    w.ctl.undo();
+    assert_groups_whole(&w, list);
+}
+
+/// The step that moved Two and Five to another list went with Five. The older drag of Two would
+/// take it back out of that list while its toast speaks of a move within the first one.
+#[test]
+fn undo_after_a_purge_dropped_a_bulk_move_leaves_the_other_row_in_its_new_list() {
+    let mut w = world();
+    let list = w.ctl.store.item(w.ids[0]).expect("item").list_id;
+    let five = add(&mut w.ctl.store, list, ItemKind::Text, "Five", "fifth");
+    w.ctl.library_changed();
+    w.ctl.main_open(Section::List(list));
+    let two = w.ids[1];
+    w.ctl.main_drop_row(1, 2);
+    assert_eq!(
+        titles(&w, list),
+        ["One", "Three", "Two", "Greeting", "Five"]
+    );
+    let at = w
+        .ctl
+        .main_screen()
+        .lists
+        .iter()
+        .position(|l| l.id != list)
+        .expect("another list");
+    w.ctl.main_select(2, SelectMode::Replace);
+    w.ctl.main_select(4, SelectMode::Toggle);
+    w.ctl.main_drop_on_list(2, at);
+    let moved_to = w.ctl.store.item(two).expect("Two").list_id;
+    assert_ne!(moved_to, list, "the setup");
+    delete(&mut w, &[five]);
+    w.ctl.purge_entries(&[Trashable::Item(five)]);
+    w.ctl.undo();
+    assert_eq!(w.ctl.store.item(two).expect("Two").list_id, moved_to);
+}
+
+#[test]
+fn redo_of_a_copy_whose_original_is_gone_puts_it_with_its_group() {
+    let mut w = world();
+    let list = w.ctl.store.item(w.ids[0]).expect("item").list_id;
+    let two = w.ids[1];
+    w.ctl.main_open(Section::List(list));
+    w.ctl.main_select(1, SelectMode::Replace);
+    w.ctl.main_select(2, SelectMode::Toggle);
+    w.ctl.main_group_marked(1);
+    w.ctl.main_group_rename_ended();
+    w.ctl.duplicate(&[two]);
+    let copy = titles(&w, list).remove(2);
+    w.ctl.undo();
+    assert_eq!(titles(&w, list), ["One", "Two", "Three", "Greeting"]);
+    let now = w.clock.now();
+    w.ctl.store.trash(Trashable::Item(two), now).expect("trash");
+    w.ctl.purge_entries(&[Trashable::Item(two)]);
+    w.ctl.redo();
+    assert_eq!(
+        titles(&w, list),
+        ["One", "Three", copy.as_str(), "Greeting"]
+    );
+    let groups = w.ctl.store.groups_of(list).expect("groups");
+    assert_eq!(groups.len(), 1);
+    assert_eq!(groups[0].run.len(), 2, "Three and the copy");
+}
+
 /// The outer group of the one a drag empties is still there, but holds only a trashed row.
 #[test]
 fn undo_of_a_drag_out_of_a_group_whose_parent_holds_only_trash_brings_both_back() {

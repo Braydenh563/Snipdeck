@@ -9,7 +9,11 @@
   compiled yet.
 
 ## Next
-- #270: targeted tests, 1000 seeds, CI green, then "clear to merge" with the sha to the hub.
+- #270 was reported ready at 3ecde2dc (12:27 UTC); commits after it are batch 2.
+- Drag bug: cause found (the window kept a row number's drag payload after the rows changed), fixed for
+  Main and Panel. Still to cover: several and nested folded groups, a multi-selection, drops above and
+  inside a folded group, a tab, a filtered list, Alt+Up/Down and Ctrl+G with a folded group above.
+- The parked-editor low and Undo of Ungroup or restore with trashed members (44 of 1000 seeds).
 - PR 2, after #270 merges: adapt to the Change variants here, compile, run, check each test fails on
   the old code.
 
@@ -23,3 +27,7 @@
   `docs/plans/finish-2026-12-22.md`. No failing or ignored test stays.
 - After an unlock, one waiting editor that cannot be read leaves the others waiting until an editor
   closes or the next unlock (low).
+
+## Batch 2, first item (hub, 12:12 UTC, HIGH; word for word)
+
+First item of your batch 2, HIGH, from round 7 blind A (3 of 3 on a966f04e): Main window, a list with two groups, the first folded: dragging a card moves a different one. List: AAA BBB (group One) CCC DDD (group Two) EEE FFF GGG. Fold One, drag DDD below GGG. Stored: CCC moved out of its group, DDD stayed. Undo restores it. Likely a visible-row index used as a full-list index. Tests first, through the real drop path, then fix where the drop turns rows into items (carry ids, not indexes), for: Main and Panel; one and several folded groups; nested groups; a multi-selection drag; a drop inside, above and below a folded group; a drop on a tab; a filtered or sorted list; keyboard moves (Alt+Up/Down, Ctrl+G) with a folded group above. Also from audit 7 A, with proof patches on claude/audit-7-a under docs/reviews/audit-round-7/a-proofs: flows-group-three-levels-move and flows-panel-palette-group (read a-flows.md for them). If #270 is otherwise ready, send its sha first and put this in a new commit after it. #263 works on Main's highlight and the Details/Delete row drifting apart after a save or re-sort: do not touch the cursor code, tell the hub if needed.

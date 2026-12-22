@@ -324,7 +324,13 @@ fn remake_item(b: &mut Batch<'_>, made: &MadeItem) -> snipdeck_store::Result<()>
     let live: std::collections::BTreeSet<_> = b.tags()?.into_iter().map(|t| t.id).collect();
     item.tags.retain(|t| live.contains(t));
     or_first(b.insert_item(&item, &made.formats, made.at), || {
-        b.insert_item(&item, &made.formats, Placement::First)
+        // In its group, or it would split the group from the top of the list.
+        let runs = b.groups_of(item.list_id)?;
+        let member = made.group.iter();
+        let mut chain = member.flat_map(|m| std::iter::once(&m.group).chain(&m.up));
+        let last = chain.find_map(|g| runs.iter().find(|r| r.group.id == g.id)?.run.last());
+        let at = last.map_or(Placement::First, |id| Placement::After(*id));
+        b.insert_item(&item, &made.formats, at)
     })?;
     if let Some(trigger) = &made.trigger {
         // A code another item took in the meantime stays with that item.
@@ -561,6 +567,15 @@ fn permanent(error: &snipdeck_store::Error) -> bool {
     )
 }
 
+/// Whether `done` failed because something it names is gone. Any other error stays one.
+fn gone(done: snipdeck_store::Result<()>) -> snipdeck_store::Result<bool> {
+    match done {
+        Ok(()) => Ok(false),
+        Err(snipdeck_store::Error::NotFound { .. }) => Ok(true),
+        Err(e) => Err(e),
+    }
+}
+
 /// Puts `item` in exactly `member.group` (made again, with the item alone, if it was emptied and
 /// pruned since, and the groups it was nested in with it) or in none, leaving its position alone.
 fn regroup<B: GroupRepo>(
@@ -571,7 +586,7 @@ fn regroup<B: GroupRepo>(
     let Some(member) = member else {
         return b.set_item_group(item, None);
     };
-    if b.set_item_group(item, Some(member.group.id)).is_ok() {
+    if !gone(b.set_item_group(item, Some(member.group.id)))? {
         return Ok(());
     }
     // The group is gone: make it again, outermost missing group first, each one around the item
@@ -580,7 +595,7 @@ fn regroup<B: GroupRepo>(
     let chain: Vec<&Group> = std::iter::once(&member.group).chain(&member.up).collect();
     let mut inside = None;
     for group in chain.into_iter().rev() {
-        if b.set_item_group(item, Some(group.id)).is_err() {
+        if gone(b.set_item_group(item, Some(group.id)))? {
             let mut group = group.clone();
             group.parent = inside;
             b.set_item_group(item, inside)?;
