@@ -578,6 +578,47 @@ fn a_nested_tags_dot_and_name_sit_one_step_in_per_level() {
     assert_golden("tag-manager-nested-light", &frame);
 }
 
+/// The dialog's places as the list shows them, and how many it shows on open. A short window shows fewer at once:
+/// every other place must then come into view by Tab.
+fn places_by_tab(h: &Harness<TagManager>, want: &[&str]) -> (Vec<Boxed>, usize) {
+    let mut rows: Vec<Boxed> = Vec::new();
+    let mut first_view = 0;
+    for turn in 0..8 {
+        for &w in want {
+            if rows.iter().any(|r| r.label == w) {
+                continue;
+            }
+            // Only a row the list shows whole counts: one scrolled out of it is not reached.
+            // With no list, no place counts and the caller says so.
+            let Some(view) = ElementQuery::from_root(&h.component)
+                .match_id("TagManager::nest-list")
+                .find_first()
+            else {
+                continue;
+            };
+            let (top, end) = (
+                view.absolute_position().y,
+                view.absolute_position().y + view.size().height,
+            );
+            rows.extend(all(h).into_iter().find(|b| {
+                b.role == Role::Button && b.label == w && b.y >= top - 0.5 && b.y + b.h <= end + 0.5
+            }));
+        }
+        if turn == 0 {
+            first_view = rows.len();
+        }
+        if rows.len() == want.len() {
+            break;
+        }
+        support::press(
+            h.component.window(),
+            &support::key(slint::platform::Key::Tab),
+        );
+        let _ = settle_quietly(h);
+    }
+    (rows, first_view)
+}
+
 #[test]
 fn the_nest_dialog_lists_its_places_inside_its_card_and_reports_the_pick() {
     let mut problems: Vec<String> = Vec::new();
@@ -603,42 +644,7 @@ fn the_nest_dialog_lists_its_places_inside_its_card_and_reports_the_pick() {
                     f32::midpoint(width as f32, card),
                 );
                 let want = ["Top level (not nested)", "billing", "unused"];
-                // A short window shows fewer at once: every place must then come into view by Tab.
-                let mut rows: Vec<Boxed> = Vec::new();
-                let mut first_view = 0;
-                for turn in 0..8 {
-                    for w in want {
-                        if rows.iter().any(|r| r.label == w) {
-                            continue;
-                        }
-                        // Only a row the list shows whole counts: one scrolled out of it is not reached.
-                        let view = ElementQuery::from_root(&h.component)
-                            .match_id("TagManager::nest-list")
-                            .find_first()
-                            .expect("the list");
-                        let (top, end) = (
-                            view.absolute_position().y,
-                            view.absolute_position().y + view.size().height,
-                        );
-                        rows.extend(all(&h).into_iter().find(|b| {
-                            b.role == Role::Button
-                                && b.label == w
-                                && b.y >= top - 0.5
-                                && b.y + b.h <= end + 0.5
-                        }));
-                    }
-                    if turn == 0 {
-                        first_view = rows.len();
-                    }
-                    if rows.len() == 3 {
-                        break;
-                    }
-                    support::press(
-                        h.component.window(),
-                        &support::key(slint::platform::Key::Tab),
-                    );
-                    let _ = settle_quietly(&h);
-                }
+                let (rows, first_view) = places_by_tab(&h, &want);
                 if height == 700 && first_view != 3 {
                     problems.push(format!("{at}: only {first_view} of 3 places show on open"));
                 }

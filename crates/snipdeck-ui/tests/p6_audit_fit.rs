@@ -12,7 +12,7 @@
 use i_slint_backend_testing::{AccessibleRole, ElementHandle, ElementQuery};
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel, platform::Key};
 use snipdeck_ui::{
-    ChoiceEntry, MainWindow, OnboardingWindow, SettingsPage, SystemLook, TagManager,
+    ChoiceEntry, MainWindow, OnboardingWindow, PanelWindow, SettingsPage, SystemLook, TagManager,
     testing::Harness,
 };
 
@@ -75,9 +75,9 @@ fn the_new_tag_field_and_its_buttons_fit_in_longer_languages() {
     {
         let h = tags(440, 700, scale);
         language(code);
-        let width = h.component.get_min_window_width().ceil() as u32;
+        let min_width = h.component.get_min_window_width().ceil();
         drop(h);
-        let h = tags(width, 900, scale);
+        let h = tags(min_width as u32, 900, scale);
         language(code);
         h.settle();
         let field = by_id(&h.component, "TagManager::new-field");
@@ -86,7 +86,7 @@ fn the_new_tag_field_and_its_buttons_fit_in_longer_languages() {
             bad.push(format!("{code} {scale}: field {}", field.size().width));
         }
         for b in buttons(&h.component) {
-            if right(&b) > width as f32 + 0.5 {
+            if right(&b) > min_width + 0.5 {
                 bad.push(format!(
                     "{code} {scale}: {:?} ends at {}",
                     b.accessible_label(),
@@ -175,6 +175,81 @@ fn settings_choices_stay_inside_a_narrow_window_at_225_percent() {
             "{name}: {found:?}"
         );
     }
+}
+
+#[test]
+fn a_toast_with_two_buttons_keeps_its_message_readable() {
+    let message = "Deine Zwischenablage wurde nicht geändert, weil das Ziel geschlossen ist";
+    let mut bad = Vec::new();
+    let mut check = |at: &str,
+                     texts: Vec<ElementHandle>,
+                     buttons: Vec<ElementHandle>,
+                     scale: f32,
+                     window: f32| {
+        let width = texts.first().map_or(0.0, |t| t.size().width);
+        // A narrow Panel gives what it has beside the ×.
+        if width < f32::min(130.0 * scale, 180.0) {
+            bad.push(format!("{at}: the message is {width} wide"));
+        }
+        for b in buttons {
+            if right(&b) > window + 0.5 || b.absolute_position().x < -0.5 {
+                bad.push(format!(
+                    "{at}: {:?} is outside the window",
+                    b.accessible_label()
+                ));
+            }
+        }
+    };
+    for scale in [1.0, 2.25] {
+        let h = Harness::new(PanelWindow::new, 260, 700);
+        language("de");
+        h.component.global::<SystemLook<'_>>().set_text_scale(scale);
+        h.settle();
+        h.component.set_toast_text(message.into());
+        h.component.set_toast_undo_label("Rückgängig".into());
+        h.component.set_toast_edit_label("Bearbeiten".into());
+        h.settle();
+        check(
+            &format!("panel {scale}"),
+            by_id(&h.component, "Toast::message"),
+            buttons(&h.component)
+                .into_iter()
+                .filter(|b| {
+                    matches!(
+                        b.accessible_label().as_deref(),
+                        Some("Rückgängig" | "Bearbeiten")
+                    )
+                })
+                .collect(),
+            scale,
+            260.0,
+        );
+    }
+    let h = Harness::new(MainWindow::new, 1100, 700);
+    main_fx::populate(&h.component);
+    language("de");
+    h.component.global::<SystemLook<'_>>().set_text_scale(2.25);
+    h.component.set_toast_text(message.into());
+    h.component.set_toast_undo_label("Rückgängig".into());
+    h.component.set_toast_edit_label("Bearbeiten".into());
+    h.settle();
+    check(
+        "main 2.25",
+        by_id(&h.component, "Toast::message"),
+        buttons(&h.component)
+            .into_iter()
+            .filter(|b| {
+                matches!(
+                    b.accessible_label().as_deref(),
+                    Some("Rückgängig" | "Bearbeiten")
+                )
+            })
+            .collect(),
+        2.25,
+        1100.0,
+    );
+    language("");
+    assert!(bad.is_empty(), "{bad:?}");
 }
 
 #[test]

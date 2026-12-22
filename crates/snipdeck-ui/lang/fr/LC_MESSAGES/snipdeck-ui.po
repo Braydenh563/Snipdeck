@@ -2189,6 +2189,9 @@ msgstr "Gauche et Droite ou Ctrl+Tab changent d’onglet"
 msgid "Left edge"
 msgstr "Bord gauche"
 
+msgid "Left out or changed"
+msgstr "Ignoré ou modifié"
+
 msgid "Left, Right or Enter on a group header"
 msgstr "Gauche, Droite ou Enter sur un en-tête de groupe"
 
@@ -5322,9 +5325,6 @@ msgstr "Le côté du curseur de texte où s’ouvre le sélecteur. Il passe du c
 
 msgid "Whole word"
 msgstr "Mot entier"
-
-msgid "Will not be imported"
-msgstr "Ne sera pas importé"
 
 msgid "Window"
 msgstr "Fenêtre"

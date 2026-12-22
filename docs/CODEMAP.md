@@ -13280,7 +13280,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-ui/tests/no_paid_tier_strings.rs` | 2 |
 | `crates/snipdeck-ui/tests/onboarding_fit.rs` | 7 |
 | `crates/snipdeck-ui/tests/p6_audit.rs` | 6 |
-| `crates/snipdeck-ui/tests/p6_audit_fit.rs` | 5 |
+| `crates/snipdeck-ui/tests/p6_audit_fit.rs` | 6 |
 | `crates/snipdeck-ui/tests/p6_keyboard.rs` | 12 |
 | `crates/snipdeck-ui/tests/palette_look.rs` | 6 |
 | `crates/snipdeck-ui/tests/palette_strip_measure.rs` | 4 |

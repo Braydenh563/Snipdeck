@@ -223,7 +223,7 @@ where
 }
 
 /// The sentence for an import warning, in the language selected for the UI: the Settings import
-/// preview lists these under "Will not be imported". The wording lives in the UI crate's
+/// preview lists these under "Left out or changed". The wording lives in the UI crate's
 /// `ImportTexts` global (Rust cannot reach the translation catalogs); `window` is the Settings
 /// page, through which the global is reached.
 ///

@@ -2189,6 +2189,9 @@ msgstr "Izquierda y Derecha o Ctrl+Tab cambian de pestaña"
 msgid "Left edge"
 msgstr "Borde izquierdo"
 
+msgid "Left out or changed"
+msgstr "Omitido o modificado"
+
 msgid "Left, Right or Enter on a group header"
 msgstr "Izquierda, Derecha o Enter en el encabezado de un grupo"
 
@@ -5322,9 +5325,6 @@ msgstr "En qué lado del cursor de texto se abre el selector. Pasa al lado contr
 
 msgid "Whole word"
 msgstr "Palabra completa"
-
-msgid "Will not be imported"
-msgstr "No se importará"
 
 msgid "Window"
 msgstr "Ventana"

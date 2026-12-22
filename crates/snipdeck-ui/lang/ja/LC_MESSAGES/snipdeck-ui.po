@@ -2178,6 +2178,9 @@ msgstr "左右キーまたは Ctrl+Tab でタブを切り替えます"
 msgid "Left edge"
 msgstr "左端"
 
+msgid "Left out or changed"
+msgstr "除外または変更される内容"
+
 msgid "Left, Right or Enter on a group header"
 msgstr "グループの見出しで←、→またはEnter"
 
@@ -5283,9 +5286,6 @@ msgstr "テキストカーソルのどちら側にピッカーを開くかを選
 
 msgid "Whole word"
 msgstr "単語単位"
-
-msgid "Will not be imported"
-msgstr "取り込まれません"
 
 msgid "Window"
 msgstr "ウィンドウ"

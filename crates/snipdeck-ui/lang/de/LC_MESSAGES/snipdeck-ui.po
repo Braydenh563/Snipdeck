@@ -2189,6 +2189,9 @@ msgstr "Links und Rechts oder Ctrl+Tab wechseln den Tab"
 msgid "Left edge"
 msgstr "Linker Rand"
 
+msgid "Left out or changed"
+msgstr "Ausgelassen oder geändert"
+
 msgid "Left, Right or Enter on a group header"
 msgstr "Links, Rechts oder Enter auf einer Gruppenüberschrift"
 
@@ -5322,9 +5325,6 @@ msgstr "Auf welcher Seite des Textcursors sich die Auswahl öffnet. Ist dort kei
 
 msgid "Whole word"
 msgstr "Ganzes Wort"
-
-msgid "Will not be imported"
-msgstr "Wird nicht importiert"
 
 msgid "Window"
 msgstr "Fenster"

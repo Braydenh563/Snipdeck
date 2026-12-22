@@ -2189,6 +2189,9 @@ msgstr "Esquerda e Direita ou Ctrl+Tab trocam a aba"
 msgid "Left edge"
 msgstr "Borda esquerda"
 
+msgid "Left out or changed"
+msgstr "Omitido ou alterado"
+
 msgid "Left, Right or Enter on a group header"
 msgstr "Esquerda, Direita ou Enter em um cabeçalho de grupo"
 
@@ -5322,9 +5325,6 @@ msgstr "Em que lado do cursor de texto o seletor abre. Ele vai para o lado opost
 
 msgid "Whole word"
 msgstr "Palavra inteira"
-
-msgid "Will not be imported"
-msgstr "Não será importado"
 
 msgid "Window"
 msgstr "Janela"
