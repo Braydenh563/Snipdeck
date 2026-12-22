@@ -1046,6 +1046,9 @@ export component ItemEditor inherits Window {
     property <bool> show-errors: false;
     property <bool> content-missing: root.text-kind && root.content == "";
     property <bool> source-missing: !root.text-kind && root.is-new && root.source-path == "";
+    property <string> source-label: root.is-new
+        ? (root.kind-index == 4 ? @tr("Picture file") : @tr("File"))
+        : (root.kind-index == 4 ? @tr("Replace picture") : @tr("Replace file"));
     property <string> content-shown-error: root.content-error != "" ? root.content-error
         : (root.show-errors && root.content-missing) ? @tr("Add some text, or cancel.") : "";
     property <string> source-shown-error: root.source-error != "" ? root.source-error
@@ -1543,37 +1546,6 @@ export component ItemEditor inherits Window {
                             width: parent.width;
                             spacing: Space.s2;
                             visible: !root.text-kind;
-                            if !root.text-kind && root.is-new: FormField {
-                                label: root.kind-index == 4 ? @tr("Picture file") : @tr("File");
-                                helper: root.kind-index == 4
-                                    ? @tr("A PNG picture. Snipdeck keeps its own copy.")
-                                    : @tr("Snipdeck keeps its own copy of the file.");
-                                HorizontalLayout {
-                                    spacing: Space.s2;
-                                    source-field := TextField {
-                                        horizontal-stretch: 1;
-                                        label: root.kind-index == 4 ? @tr("Picture file") : @tr("File");
-                                        placeholder: @tr("Path to the file");
-                                        error: root.source-shown-error;
-                                        text <=> root.source-path;
-                                        focus-request: root.source-focus-request;
-                                        edited(t) => { root.touch(); }
-                                        accepted(t) => { root.try-save(); }
-                                        changed has-focus => {
-                                            if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
-                                        }
-                                    }
-                                    if root.can-browse: Button {
-                                        y: 0;
-                                        text: @tr("Browse…");
-                                        a11y-label: @tr("Browse for a file");
-                                        clicked => { root.browse-requested(); }
-                                        changed has-focus => {
-                                            if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
-                                        }
-                                    }
-                                }
-                            }
                             if !root.text-kind && !root.is-new && root.kind-index == 4: Rectangle {
                                 height: 200px;
                                 background: Theme.bg-sunken;
@@ -1607,6 +1579,41 @@ export component ItemEditor inherits Window {
                                 font-family: Fonts.sans;
                                 font-size: Type.sm;
                                 wrap: word-wrap;
+                            }
+                            if !root.text-kind: FormField {
+                                label: root.source-label;
+                                helper: root.is-new
+                                    ? (root.kind-index == 4
+                                        ? @tr("A PNG, JPEG, WebP, GIF or BMP picture. Snipdeck keeps its own copy as PNG.")
+                                        : @tr("Snipdeck keeps its own copy of the file."))
+                                    : (root.kind-index == 4
+                                        ? @tr("Leave empty to keep this picture. A new one can be PNG, JPEG, WebP, GIF or BMP.")
+                                        : @tr("Leave empty to keep what is there now."));
+                                HorizontalLayout {
+                                    spacing: Space.s2;
+                                    source-field := TextField {
+                                        horizontal-stretch: 1;
+                                        label: root.source-label;
+                                        placeholder: @tr("Path to the file");
+                                        error: root.source-shown-error;
+                                        text <=> root.source-path;
+                                        focus-request: root.source-focus-request;
+                                        edited(t) => { root.touch(); }
+                                        accepted(t) => { root.try-save(); }
+                                        changed has-focus => {
+                                            if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                                        }
+                                    }
+                                    if root.can-browse: Button {
+                                        y: 0;
+                                        text: @tr("Browse…");
+                                        a11y-label: @tr("Browse for a file");
+                                        clicked => { root.browse-requested(); }
+                                        changed has-focus => {
+                                            if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                                        }
+                                    }
+                                }
                             }
                         }
 

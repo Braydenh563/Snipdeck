@@ -177,7 +177,7 @@ fn keep_items<S: Library>(
 }
 
 /// Every content of `formats`.
-fn contents(formats: &snipdeck_core::Formats) -> Vec<&snipdeck_core::Content> {
+pub(super) fn contents(formats: &snipdeck_core::Formats) -> Vec<&snipdeck_core::Content> {
     use snipdeck_core::Format;
     formats
         .iter()
@@ -341,8 +341,12 @@ fn apply(b: &mut Batch<'_>, change: &Change, now: Timestamp) -> snipdeck_store::
             let mut item = after.item.clone();
             let live: std::collections::BTreeSet<_> = b.tags()?.into_iter().map(|t| t.id).collect();
             item.tags.retain(|t| live.contains(t));
+            // A replaced picture or file: its blob went with the edit and is stored again.
+            for bytes in &after.blobs {
+                snipdeck_store::BlobStore::put(b, bytes.clone())?;
+            }
             let formats = match (after.formats.as_ref(), after.text.as_deref()) {
-                // The formats the edit dropped, while all their bytes are still stored.
+                // The formats the edit dropped or replaced, while all their bytes are stored.
                 (Some(kept), _) if readable(b, kept) => Some(kept.clone()),
                 (_, Some(text)) => Some(snipdeck_core::Formats::new(vec![
                     snipdeck_core::Format::Text(snipdeck_store::BlobStore::put(

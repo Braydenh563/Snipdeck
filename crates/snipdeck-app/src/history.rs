@@ -653,6 +653,20 @@ impl Step {
         self.changes.iter().rev().map(Change::inverse).collect()
     }
 
+    /// The bytes of the replaced and replacing files the step holds in memory.
+    fn file_bytes(&self) -> usize {
+        self.changes
+            .iter()
+            .filter_map(|change| match change {
+                Change::Update { before, after } => Some([before, after]),
+                _ => None,
+            })
+            .flatten()
+            .flat_map(|snap| &snap.blobs)
+            .map(Vec::len)
+            .sum()
+    }
+
     /// An edit that cannot be taken back (see [`Change::Barrier`]).
     #[must_use]
     pub fn is_barrier(&self) -> bool {
@@ -735,6 +749,10 @@ impl History {
         });
         while self.undo.len() > HISTORY_LIMIT {
             self.undo.pop_front();
+        }
+        let mut held: usize = self.undo.iter().map(Step::file_bytes).sum();
+        while held > HISTORY_FILE_BYTES && self.undo.len() > 1 {
+            held -= self.undo.pop_front().map_or(0, |step| step.file_bytes());
         }
         Some(id)
     }

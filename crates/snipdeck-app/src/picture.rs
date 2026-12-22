@@ -76,11 +76,111 @@ pub fn into_png(bytes: Vec<u8>) -> Result<Vec<u8>, (PictureError, Vec<u8>)> {
 }
 
 /// `Ok(None)`: `bytes` are a whole PNG already.
-fn convert(bytes: &[u8], _max_pixels: u64, _max_bytes: u64) -> Result<Option<Vec<u8>>, PictureError> {
-    if crate::item_editor::is_png(bytes) {
-        Ok(None)
-    } else {
-        Err(PictureError::NotAPicture)
+fn convert(bytes: &[u8], max_pixels: u64, max_bytes: u64) -> Result<Option<Vec<u8>>, PictureError> {
+    match format_of(bytes).ok_or(PictureError::NotAPicture)? {
+        ImageFormat::Png => check_png(bytes, max_pixels).map(|()| None),
+        format => re_encode(bytes, format, max_pixels, max_bytes).map(Some),
+    }
+}
+
+fn check_size(width: u32, height: u32, max_pixels: u64) -> Result<(), PictureError> {
+    match u64::from(width) * u64::from(height) {
+        0 => Err(PictureError::Damaged),
+        n if n > max_pixels => Err(PictureError::TooManyPixels),
+        _ => Ok(()),
+    }
+}
+
+/// Reads a PNG through, a row at a time, so a cut-off or corrupt one is refused without holding
+/// the whole picture.
+fn check_png(bytes: &[u8], max_pixels: u64) -> Result<(), PictureError> {
+    let damaged = |_| PictureError::Damaged;
+    let mut decoder = png::Decoder::new(Cursor::new(bytes));
+    let header = decoder.read_header_info().map_err(damaged)?;
+    check_size(header.width, header.height, max_pixels)?;
+    let mut reader = decoder.read_info().map_err(damaged)?;
+    while reader.next_row().map_err(damaged)?.is_some() {}
+    Ok(())
+}
+
+fn re_encode(
+    bytes: &[u8],
+    format: ImageFormat,
+    max_pixels: u64,
+    max_bytes: u64,
+) -> Result<Vec<u8>, PictureError> {
+    let damaged = |_| PictureError::Damaged;
+    // Making the decoder reads headers only.
+    let mut decoder = ImageReader::with_format(Cursor::new(bytes), format)
+        .into_decoder()
+        .map_err(damaged)?;
+    let (width, height) = decoder.dimensions();
+    check_size(width, height, max_pixels)?;
+    // The JPEG decoder fills in what is missing from a cut-off file instead of saying so.
+    if format == ImageFormat::Jpeg && !jpeg_is_whole(bytes) {
+        return Err(PictureError::Damaged);
+    }
+    let mut limits = Limits::default();
+    limits.max_alloc = Some(MAX_DECODER_ALLOC);
+    decoder.set_limits(limits).map_err(damaged)?;
+    let orientation = decoder.orientation().unwrap_or(Orientation::NoTransforms);
+    let mut picture = DynamicImage::from_decoder(decoder).map_err(damaged)?;
+    picture.apply_orientation(orientation);
+    let mut png = Bounded {
+        bytes: Vec::new(),
+        max: max_bytes,
+    };
+    picture
+        .write_with_encoder(PngEncoder::new(&mut png))
+        .map_err(|_| PictureError::TooLargeAsPng)?;
+    Ok(png.bytes)
+}
+
+/// Whether the marker stream reaches its end-of-image marker. Anything after it is allowed (phones
+/// append data there). An EXIF thumbnail's own end marker sits inside a segment and is skipped.
+fn jpeg_is_whole(bytes: &[u8]) -> bool {
+    let mut at = 2;
+    loop {
+        // To the next marker: in entropy-coded data FF 00 is a plain FF byte, FF FF is fill.
+        let Some(found) = bytes.get(at..).and_then(|r| r.iter().position(|&b| b == 0xFF)) else {
+            return false;
+        };
+        at += found + 1;
+        match bytes.get(at) {
+            None => return false,
+            Some(0xD9) => return true,
+            // A fill byte: look at this FF again.
+            Some(0xFF) => {}
+            // A stuffed byte, TEM, a restart marker or another start: no length follows.
+            Some(0x00 | 0x01 | 0xD0..=0xD8) => at += 1,
+            Some(_) => {
+                let Some(&[high, low]) = bytes.get(at + 1..at + 3) else {
+                    return false;
+                };
+                at += 1 + usize::from(u16::from_be_bytes([high, low]));
+            }
+        }
+    }
+}
+
+/// A buffer that refuses to grow past `max` bytes.
+struct Bounded {
+    bytes: Vec<u8>,
+    max: u64,
+}
+
+impl Write for Bounded {
+    fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+        let len = u64::try_from(self.bytes.len().saturating_add(buf.len())).unwrap_or(u64::MAX);
+        if len > self.max {
+            return Err(io::Error::other("the picture is over the limit"));
+        }
+        self.bytes.extend_from_slice(buf);
+        Ok(buf.len())
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
     }
 }
 

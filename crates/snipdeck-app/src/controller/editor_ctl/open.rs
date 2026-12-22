@@ -546,7 +546,8 @@ where
         {
             slot.fields.list_index = at;
         }
-        if slot.is_new() {
+        // The file of a new item, or the one chosen to replace what an item holds.
+        if slot.is_new() || !item_editor::is_text_kind(slot.original_kind) {
             slot.fields.source_path.clone_from(&draft.source_path);
         }
         for tag in &mut slot.tags {

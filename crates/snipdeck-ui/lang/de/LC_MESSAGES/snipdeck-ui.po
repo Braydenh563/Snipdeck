@@ -52,8 +52,8 @@ msgstr "225 %"
 msgid "A % needs a letter after it. Type %% for a % sign."
 msgstr "Auf ein % muss ein Buchstabe folgen. Tippe %% für ein %-Zeichen."
 
-msgid "A PNG picture. Snipdeck keeps its own copy."
-msgstr "Ein PNG-Bild. Snipdeck behält eine eigene Kopie."
+msgid "A PNG, JPEG, WebP, GIF or BMP picture. Snipdeck keeps its own copy as PNG."
+msgstr "Ein PNG-, JPEG-, WebP-, GIF- oder BMP-Bild. Snipdeck behält eine eigene Kopie als PNG."
 
 msgid "A Panel that a shortcut or the tray showed hides after a paste or copy. A Panel kept open stays, and a docked one tucks back into its tab after a paste."
 msgstr "Ein Panel, das ein Tastenkürzel oder das Tray-Symbol angezeigt hat, wird nach dem Einfügen oder Kopieren ausgeblendet. Ein offen gehaltenes Panel bleibt sichtbar, ein angedocktes zieht sich nach dem Einfügen zu seinem Reiter zurück."
@@ -262,8 +262,8 @@ msgstr "Zu {} als Text hinzugefügt. Die Datei selbst wird nicht aufbewahrt."
 msgid "Added to {}. Some were skipped: folders, and files that are empty, too large or unreadable."
 msgstr "Zu {} hinzugefügt. Einiges wurde übersprungen: Ordner sowie leere, zu große oder nicht lesbare Dateien."
 
-msgid "Adds Save contents to Snipdeck and Save path to Snipdeck when you right-click a file: the text inside a text file, or a PNG picture, is saved as an item (up to 2 MB each, 20 files at once), and the path saves a file's location. The file itself is not kept: for that, make a File item. On Windows 11 the Microsoft Store version shows them in the main menu; other versions show them under Show more options."
-msgstr "Fügt beim Rechtsklick auf eine Datei „Inhalt in Snipdeck speichern“ und „Pfad in Snipdeck speichern“ hinzu: Der Text einer Textdatei oder ein PNG-Bild wird als Textbaustein gespeichert (bis zu 2 MB pro Datei, 20 Dateien auf einmal), der Pfad speichert den Speicherort der Datei. Die Datei selbst wird nicht aufbewahrt: Dafür einen Textbaustein der Art Datei anlegen. Unter Windows 11 zeigt die Microsoft-Store-Version sie im Hauptmenü an; andere Versionen unter „Weitere Optionen anzeigen“."
+msgid "Adds Save contents to Snipdeck and Save path to Snipdeck when you right-click a file: the text inside a text file, or a picture (PNG, JPEG, WebP, GIF or BMP), is saved as an item (up to 2 MB each, 20 files at once), and the path saves a file's location. The file itself is not kept: for that, make a File item. On Windows 11 the Microsoft Store version shows them in the main menu; other versions show them under Show more options."
+msgstr "Fügt beim Rechtsklick auf eine Datei „Inhalt in Snipdeck speichern“ und „Pfad in Snipdeck speichern“ hinzu: Der Text einer Textdatei oder ein Bild (PNG, JPEG, WebP, GIF oder BMP) wird als Textbaustein gespeichert (bis zu 2 MB pro Datei, 20 Dateien auf einmal), der Pfad speichert den Speicherort der Datei. Die Datei selbst wird nicht aufbewahrt: Dafür einen Textbaustein der Art Datei anlegen. Unter Windows 11 zeigt die Microsoft-Store-Version sie im Hauptmenü an; andere Versionen unter „Weitere Optionen anzeigen“."
 
 msgid "Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minute without use. On Windows, you can then also unlock with Windows Hello."
 msgid_plural "Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minutes without use. On Windows, you can then also unlock with Windows Hello."
@@ -342,8 +342,8 @@ msgstr "Immer sichtbar"
 msgid "Amber"
 msgstr "Bernstein"
 
-msgid "An Image item holds a PNG picture. Choose a PNG file, or add this one as a File."
-msgstr "Ein Bild-Textbaustein enthält ein PNG-Bild. Wähle eine PNG-Datei oder füge diese als Datei hinzu."
+msgid "An Image item holds a picture: PNG, JPEG, WebP, GIF or BMP. Choose one of those, or add this file as a File item."
+msgstr "Ein Bild-Textbaustein enthält ein Bild: PNG, JPEG, WebP, GIF oder BMP. Wähle eine solche Datei oder füge diese als Datei-Textbaustein hinzu."
 
 msgid "An answer again, with a transform"
 msgstr "Eine Antwort noch einmal, mit einer Umwandlung"
@@ -1970,8 +1970,8 @@ msgstr "Groß-/Kleinschreibung ignorieren und an das Getippte anpassen"
 msgid "Image"
 msgstr "Bild"
 
-msgid "Images can’t be pasted here. Save the picture as a PNG and add it as an Image item."
-msgstr "Bilder können hier nicht eingefügt werden. Speichere das Bild als PNG und füge es als Bild-Textbaustein hinzu."
+msgid "Images can’t be pasted here. Save the picture to a file and add it as an Image item."
+msgstr "Bilder können hier nicht eingefügt werden. Speichere das Bild als Datei und füge es als Bild-Textbaustein hinzu."
 
 msgid "Import"
 msgstr "Importieren"
@@ -2182,6 +2182,12 @@ msgstr "Layout"
 
 msgid "Leave delay"
 msgstr "Verzögerung beim Verlassen"
+
+msgid "Leave empty to keep this picture. A new one can be PNG, JPEG, WebP, GIF or BMP."
+msgstr "Leer lassen, um dieses Bild zu behalten. Ein neues kann PNG, JPEG, WebP, GIF oder BMP sein."
+
+msgid "Leave empty to keep what is there now."
+msgstr "Leer lassen, um den jetzigen Inhalt zu behalten."
 
 msgid "Left"
 msgstr "Links"
@@ -3658,6 +3664,12 @@ msgstr "Getipptes Kürzel durch seinen Textbaustein ersetzen (nur Windows)"
 msgid "Replace all"
 msgstr "Alle ersetzen"
 
+msgid "Replace file"
+msgstr "Datei ersetzen"
+
+msgid "Replace picture"
+msgstr "Bild ersetzen"
+
 msgid "Replace this match"
 msgstr "Diese Übereinstimmung ersetzen"
 
@@ -3849,6 +3861,9 @@ msgstr "Speichere, was du oft einfügst."
 
 msgid "Saved"
 msgstr "Gespeichert"
+
+msgid "Saved as PNG, that picture would be over {} MB. Make it smaller, or add it as a File item."
+msgstr "Als PNG gespeichert wäre dieses Bild größer als {} MB. Verkleinere es oder füge es als Datei-Textbaustein hinzu."
 
 msgid "Saved colours"
 msgstr "Gespeicherte Farben"
@@ -4608,6 +4623,12 @@ msgstr "Das Passwort ist nicht richtig. Versuche es erneut."
 
 msgid "That path is a folder, not a file."
 msgstr "Dieser Pfad ist ein Ordner, keine Datei."
+
+msgid "That picture is damaged or cut off, so it can’t be opened. Choose another copy, or add it as a File item."
+msgstr "Dieses Bild ist beschädigt oder unvollständig und lässt sich nicht öffnen. Wähle eine andere Kopie oder füge es als Datei-Textbaustein hinzu."
+
+msgid "That picture is over {} megapixels. Make it smaller, or add it as a File item."
+msgstr "Dieses Bild hat mehr als {} Megapixel. Verkleinere es oder füge es als Datei-Textbaustein hinzu."
 
 msgid "That step cannot be undone any more: what it changed was deleted for good"
 msgstr "Dieser Schritt lässt sich nicht mehr rückgängig machen: Was er geändert hat, wurde endgültig gelöscht"

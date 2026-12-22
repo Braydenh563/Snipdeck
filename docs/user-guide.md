@@ -42,8 +42,10 @@ goes into the list you were looking at.
 | **Code** | Code, pasted as plain text. |
 | **Link** | The address, such as `https://example.com`. |
 | **Template** | Text with placeholders (see below). |
-| **Image** | A PNG picture. Press **Browse** and choose the file. |
+| **Image** | A PNG, JPEG, WebP, GIF or BMP picture. Press **Browse** and choose the file. Snipdeck keeps it as a PNG (of an animated GIF, the first frame). Up to 50 megapixels. |
 | **File** | Any file. Press **Browse** and choose it. Snipdeck keeps its own copy. |
+
+To change the picture or file of an item you already have, open it in the editor, type a path under **Replace picture** or **Replace file** (or press **Browse**) and save. Leave it empty to keep what is there. **Undo** brings the old one back.
 
 The editor shows a banner if it restored changes you had not saved. A text over 16 KB opens in full and you can edit it, one part at a time: **Previous part** and **Next part** move between parts ("Part 2 of 5"). Parts break at line ends. Tags, template chips, Save and the Text tools work on the whole text. A text over 16 KB keeps no draft. The limit is 5 MB.
 
@@ -767,9 +769,9 @@ default), right-clicking a file in File Explorer offers two entries, whether or 
 running (it starts if it is not):
 
 - **Save contents to Snipdeck** saves what is inside the file as a new item at the top of the list the Panel shows: a text
-  file (`.txt`, `.html`, `.csv`, source code and so on) becomes a Text item holding its text, a PNG picture an Image item.
+  file (`.txt`, `.html`, `.csv`, source code and so on) becomes a Text item holding its text, a PNG, JPEG, WebP, GIF or BMP picture an Image item.
   The file itself is not kept, and the toast says so ("Added to … as text. The file itself is not kept."). To keep
-  a whole file that pastes as a file, make a **File** item instead (New item ▸ **File** ▸ **Browse**). Anything else (a folder, a program, a JPEG, a file
+  a whole file that pastes as a file, make a **File** item instead (New item ▸ **File** ▸ **Browse**). Anything else (a folder, a program, a damaged picture, a file
   that is empty, not text or over **2 MB**, a file whose content is only in the cloud such as a OneDrive
   "online only" file, or one that does not answer within two seconds) is skipped and the toast says so. Text that
   looks like a secret is saved as Sensitive; if the library is locked behind a master password, or this PC

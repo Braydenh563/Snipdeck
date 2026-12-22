@@ -52,8 +52,8 @@ msgstr "225 %"
 msgid "A % needs a letter after it. Type %% for a % sign."
 msgstr "Un % necesita una letra detrás. Escribe %% para un signo %."
 
-msgid "A PNG picture. Snipdeck keeps its own copy."
-msgstr "Una imagen PNG. Snipdeck guarda su propia copia."
+msgid "A PNG, JPEG, WebP, GIF or BMP picture. Snipdeck keeps its own copy as PNG."
+msgstr "Una imagen PNG, JPEG, WebP, GIF o BMP. Snipdeck guarda su propia copia como PNG."
 
 msgid "A Panel that a shortcut or the tray showed hides after a paste or copy. A Panel kept open stays, and a docked one tucks back into its tab after a paste."
 msgstr "Un panel que se mostró con un atajo o desde la bandeja se oculta tras pegar o copiar. Un panel mantenido abierto permanece, y uno acoplado vuelve a recogerse en su pestaña tras pegar."
@@ -262,8 +262,8 @@ msgstr "Añadido a {} como texto. El archivo en sí no se guarda."
 msgid "Added to {}. Some were skipped: folders, and files that are empty, too large or unreadable."
 msgstr "Añadido a {}. Se omitió una parte: carpetas y archivos vacíos, demasiado grandes o ilegibles."
 
-msgid "Adds Save contents to Snipdeck and Save path to Snipdeck when you right-click a file: the text inside a text file, or a PNG picture, is saved as an item (up to 2 MB each, 20 files at once), and the path saves a file's location. The file itself is not kept: for that, make a File item. On Windows 11 the Microsoft Store version shows them in the main menu; other versions show them under Show more options."
-msgstr "Añade «Guardar contenido en Snipdeck» y «Guardar ruta en Snipdeck» al hacer clic derecho en un archivo: el texto de un archivo de texto, o una imagen PNG, se guarda como fragmento (hasta 2 MB cada uno, 20 archivos a la vez) y la ruta guarda la ubicación del archivo. El archivo en sí no se guarda: para eso, crea un fragmento de tipo Archivo. En Windows 11, la versión de Microsoft Store los muestra en el menú principal; las demás versiones, en «Mostrar más opciones»."
+msgid "Adds Save contents to Snipdeck and Save path to Snipdeck when you right-click a file: the text inside a text file, or a picture (PNG, JPEG, WebP, GIF or BMP), is saved as an item (up to 2 MB each, 20 files at once), and the path saves a file's location. The file itself is not kept: for that, make a File item. On Windows 11 the Microsoft Store version shows them in the main menu; other versions show them under Show more options."
+msgstr "Añade «Guardar contenido en Snipdeck» y «Guardar ruta en Snipdeck» al hacer clic derecho en un archivo: el texto de un archivo de texto, o una imagen (PNG, JPEG, WebP, GIF o BMP), se guarda como fragmento (hasta 2 MB cada uno, 20 archivos a la vez) y la ruta guarda la ubicación del archivo. El archivo en sí no se guarda: para eso, crea un fragmento de tipo Archivo. En Windows 11, la versión de Microsoft Store los muestra en el menú principal; las demás versiones, en «Mostrar más opciones»."
 
 msgid "Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minute without use. On Windows, you can then also unlock with Windows Hello."
 msgid_plural "Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minutes without use. On Windows, you can then also unlock with Windows Hello."
@@ -342,8 +342,8 @@ msgstr "Siempre visible"
 msgid "Amber"
 msgstr "Ámbar"
 
-msgid "An Image item holds a PNG picture. Choose a PNG file, or add this one as a File."
-msgstr "Un fragmento de imagen contiene una imagen PNG. Elige un archivo PNG o añade este como archivo."
+msgid "An Image item holds a picture: PNG, JPEG, WebP, GIF or BMP. Choose one of those, or add this file as a File item."
+msgstr "Un fragmento de imagen contiene una imagen: PNG, JPEG, WebP, GIF o BMP. Elige una de esas o añade este archivo como fragmento de tipo Archivo."
 
 msgid "An answer again, with a transform"
 msgstr "Una respuesta otra vez, con una transformación"
@@ -1970,8 +1970,8 @@ msgstr "Ignorar mayúsculas y seguir lo que escribí"
 msgid "Image"
 msgstr "Imagen"
 
-msgid "Images can’t be pasted here. Save the picture as a PNG and add it as an Image item."
-msgstr "Aquí no se pueden pegar imágenes. Guarda la imagen como PNG y añádela como fragmento de imagen."
+msgid "Images can’t be pasted here. Save the picture to a file and add it as an Image item."
+msgstr "Aquí no se pueden pegar imágenes. Guarda la imagen en un archivo y añádela como fragmento de imagen."
 
 msgid "Import"
 msgstr "Importar"
@@ -2182,6 +2182,12 @@ msgstr "Diseño"
 
 msgid "Leave delay"
 msgstr "Retraso al salir"
+
+msgid "Leave empty to keep this picture. A new one can be PNG, JPEG, WebP, GIF or BMP."
+msgstr "Déjalo vacío para conservar esta imagen. La nueva puede ser PNG, JPEG, WebP, GIF o BMP."
+
+msgid "Leave empty to keep what is there now."
+msgstr "Déjalo vacío para conservar lo que hay ahora."
 
 msgid "Left"
 msgstr "Izquierda"
@@ -3658,6 +3664,12 @@ msgstr "Sustituir un activador escrito por su fragmento (solo Windows)"
 msgid "Replace all"
 msgstr "Reemplazar todo"
 
+msgid "Replace file"
+msgstr "Reemplazar archivo"
+
+msgid "Replace picture"
+msgstr "Reemplazar imagen"
+
 msgid "Replace this match"
 msgstr "Reemplazar esta coincidencia"
 
@@ -3849,6 +3861,9 @@ msgstr "Guarda lo que pegas a menudo."
 
 msgid "Saved"
 msgstr "Guardados"
+
+msgid "Saved as PNG, that picture would be over {} MB. Make it smaller, or add it as a File item."
+msgstr "Guardada como PNG, esa imagen superaría los {} MB. Redúcela o añádela como fragmento de tipo Archivo."
 
 msgid "Saved colours"
 msgstr "Colores guardados"
@@ -4608,6 +4623,12 @@ msgstr "Esa contraseña no es correcta. Inténtalo de nuevo."
 
 msgid "That path is a folder, not a file."
 msgstr "Esa ruta es una carpeta, no un archivo."
+
+msgid "That picture is damaged or cut off, so it can’t be opened. Choose another copy, or add it as a File item."
+msgstr "Esa imagen está dañada o incompleta y no se puede abrir. Elige otra copia o añádela como fragmento de tipo Archivo."
+
+msgid "That picture is over {} megapixels. Make it smaller, or add it as a File item."
+msgstr "Esa imagen supera los {} megapíxeles. Redúcela o añádela como fragmento de tipo Archivo."
 
 msgid "That step cannot be undone any more: what it changed was deleted for good"
 msgstr "Ese paso ya no se puede deshacer: lo que cambió se eliminó definitivamente"

@@ -52,8 +52,8 @@ msgstr "225 %"
 msgid "A % needs a letter after it. Type %% for a % sign."
 msgstr "% 后面需要一个字母。输入 %% 表示一个 % 符号。"
 
-msgid "A PNG picture. Snipdeck keeps its own copy."
-msgstr "PNG 图片。Snipdeck 会保存自己的副本。"
+msgid "A PNG, JPEG, WebP, GIF or BMP picture. Snipdeck keeps its own copy as PNG."
+msgstr "PNG、JPEG、WebP、GIF 或 BMP 图片。Snipdeck 会以 PNG 格式保存自己的副本。"
 
 msgid "A Panel that a shortcut or the tray showed hides after a paste or copy. A Panel kept open stays, and a docked one tucks back into its tab after a paste."
 msgstr "通过快捷键或托盘显示的面板会在粘贴或复制后隐藏。保持打开的面板会保持显示，已停靠的面板会在粘贴后收回成标签。"
@@ -262,8 +262,8 @@ msgstr "已作为文本添加到 {}。不会保留文件本身。"
 msgid "Added to {}. Some were skipped: folders, and files that are empty, too large or unreadable."
 msgstr "已添加到 {}。部分内容已跳过：文件夹，以及为空、太大或无法读取的文件。"
 
-msgid "Adds Save contents to Snipdeck and Save path to Snipdeck when you right-click a file: the text inside a text file, or a PNG picture, is saved as an item (up to 2 MB each, 20 files at once), and the path saves a file's location. The file itself is not kept: for that, make a File item. On Windows 11 the Microsoft Store version shows them in the main menu; other versions show them under Show more options."
-msgstr "右键单击文件时添加“将内容保存到 Snipdeck”和“将路径保存到 Snipdeck”：文本文件中的文本或 PNG 图片会保存为片段（每个最大 2 MB，一次最多 20 个文件），路径则保存文件的位置。不会保留文件本身：如需保留，请创建“文件”类型的片段。在 Windows 11 上，Microsoft Store 版会显示在主菜单中；其他版本显示在“显示更多选项”下。"
+msgid "Adds Save contents to Snipdeck and Save path to Snipdeck when you right-click a file: the text inside a text file, or a picture (PNG, JPEG, WebP, GIF or BMP), is saved as an item (up to 2 MB each, 20 files at once), and the path saves a file's location. The file itself is not kept: for that, make a File item. On Windows 11 the Microsoft Store version shows them in the main menu; other versions show them under Show more options."
+msgstr "右键单击文件时添加“将内容保存到 Snipdeck”和“将路径保存到 Snipdeck”：文本文件中的文本或 图片（PNG、JPEG、WebP、GIF 或 BMP）会保存为片段（每个最大 2 MB，一次最多 20 个文件），路径则保存文件的位置。不会保留文件本身：如需保留，请创建“文件”类型的片段。在 Windows 11 上，Microsoft Store 版会显示在主菜单中；其他版本显示在“显示更多选项”下。"
 
 msgid "Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minute without use. On Windows, you can then also unlock with Windows Hello."
 msgid_plural "Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minutes without use. On Windows, you can then also unlock with Windows Hello."
@@ -341,8 +341,8 @@ msgstr "始终显示"
 msgid "Amber"
 msgstr "琥珀色"
 
-msgid "An Image item holds a PNG picture. Choose a PNG file, or add this one as a File."
-msgstr "图片片段保存的是 PNG 图片。请选择 PNG 文件，或将此文件添加为“文件”片段。"
+msgid "An Image item holds a picture: PNG, JPEG, WebP, GIF or BMP. Choose one of those, or add this file as a File item."
+msgstr "图片片段保存的是图片：PNG、JPEG、WebP、GIF 或 BMP。请选择其中一种，或将此文件添加为“文件”片段。"
 
 msgid "An answer again, with a transform"
 msgstr "再次使用某个答案，并进行转换"
@@ -1965,8 +1965,8 @@ msgstr "忽略大小写并跟随我的输入"
 msgid "Image"
 msgstr "图片"
 
-msgid "Images can’t be pasted here. Save the picture as a PNG and add it as an Image item."
-msgstr "此处无法粘贴图片。请将图片保存为 PNG，并将其添加为图片片段。"
+msgid "Images can’t be pasted here. Save the picture to a file and add it as an Image item."
+msgstr "此处无法粘贴图片。请将图片保存为文件，并将其添加为图片片段。"
 
 msgid "Import"
 msgstr "导入"
@@ -2171,6 +2171,12 @@ msgstr "布局"
 
 msgid "Leave delay"
 msgstr "离开延迟"
+
+msgid "Leave empty to keep this picture. A new one can be PNG, JPEG, WebP, GIF or BMP."
+msgstr "留空则保留此图片。新图片可以是 PNG、JPEG、WebP、GIF 或 BMP。"
+
+msgid "Leave empty to keep what is there now."
+msgstr "留空则保留现有内容。"
 
 msgid "Left"
 msgstr "左侧"
@@ -3637,6 +3643,12 @@ msgstr "将键入的触发词替换为对应片段（仅限 Windows）"
 msgid "Replace all"
 msgstr "全部替换"
 
+msgid "Replace file"
+msgstr "替换文件"
+
+msgid "Replace picture"
+msgstr "替换图片"
+
 msgid "Replace this match"
 msgstr "替换此匹配项"
 
@@ -3822,6 +3834,9 @@ msgstr "保存你经常粘贴的内容。"
 
 msgid "Saved"
 msgstr "已保存"
+
+msgid "Saved as PNG, that picture would be over {} MB. Make it smaller, or add it as a File item."
+msgstr "保存为 PNG 后，该图片将超过 {} MB。请缩小图片，或将其添加为“文件”片段。"
 
 msgid "Saved colours"
 msgstr "已保存的颜色"
@@ -4575,6 +4590,12 @@ msgstr "密码不正确。请重试。"
 
 msgid "That path is a folder, not a file."
 msgstr "该路径是文件夹，而不是文件。"
+
+msgid "That picture is damaged or cut off, so it can’t be opened. Choose another copy, or add it as a File item."
+msgstr "该图片已损坏或不完整，无法打开。请选择其他副本，或将其添加为“文件”片段。"
+
+msgid "That picture is over {} megapixels. Make it smaller, or add it as a File item."
+msgstr "该图片超过 {} 百万像素。请缩小图片，或将其添加为“文件”片段。"
 
 msgid "That step cannot be undone any more: what it changed was deleted for good"
 msgstr "这一步已无法撤销：它所更改的内容已被永久删除"
