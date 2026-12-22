@@ -39,6 +39,10 @@ fn now() -> Timestamp {
 }
 
 fn start(dir: &std::path::Path) -> Ctl {
+    start_at(dir, &FixedClock::new(now()))
+}
+
+fn start_at(dir: &std::path::Path, clock: &FixedClock) -> Ctl {
     let mut store = Store::open(dir).expect("store");
     demo::seed(&mut store, now()).expect("seed");
     Controller::new(
@@ -49,7 +53,7 @@ fn start(dir: &std::path::Path) -> Ctl {
             timing: FakeTiming::default(),
         },
         Box::new(FakeTargets::new(Some(demo::target()))),
-        Box::new(FixedClock::new(now())),
+        Box::new(clock.clone()),
         Settings::default(),
     )
     .expect("controller")
@@ -539,7 +543,7 @@ fn an_import_is_written_by_a_worker_while_the_library_reads_on_and_refuses_edits
     });
     assert_eq!(item_count(&ctl), before, "the edit was refused");
     assert!(ctl.item_editor_open(), "what was typed stays in the editor");
-    assert_eq!(toast(&ctl), Some(ToastMessage::NotSaved));
+    assert_eq!(toast(&ctl), Some(ToastMessage::ArchiveBusy));
     ctl.toast_dismiss();
 
     // The worker: another thread, its own connection, beside the open library.
@@ -739,4 +743,147 @@ fn quitting_while_a_source_is_being_read_writes_nothing() {
     let _done = apply.run();
     let store = Store::open(dir.path()).expect("reopen");
     assert_eq!(store.all_items().expect("items").len(), before);
+}
+
+/// A tick of the scheduler on `ctl`, its jobs not yet run.
+fn tick(m: &Rc<RefCell<Maintenance>>, ctl: &Rc<RefCell<Ctl>>) -> Option<archive_job::ArchiveJob> {
+    snipdeck_app::maintenance::run(&mut m.borrow_mut(), &mut ctl.borrow_mut()).backup
+}
+
+fn scheduler(dir: &std::path::Path) -> Rc<RefCell<Maintenance>> {
+    Rc::new(RefCell::new(Maintenance::new(
+        dir,
+        Box::new(FixedClock::new(now())),
+    )))
+}
+
+#[test]
+fn the_weekly_check_runs_on_a_worker_and_is_noted_when_it_comes_back() {
+    let dir = tempfile::tempdir().expect("dir");
+    let ctl = Rc::new(RefCell::new(start(dir.path())));
+    let m = scheduler(dir.path());
+
+    let jobs = tick(&m, &ctl).expect("jobs");
+    assert_eq!(
+        m.borrow().state().last_integrity,
+        None,
+        "nothing was checked on the calling thread"
+    );
+    assert!(
+        tick(&m, &ctl).is_none(),
+        "a tick meanwhile starts no second one"
+    );
+    snipdeck_app::maintenance::spawn_backup(jobs, &m, &ctl);
+    assert_eq!(m.borrow().state().last_integrity, Some(now().as_second()));
+    assert!(!ctl.borrow().archive_busy());
+    assert_eq!(toast(&ctl.borrow()), None, "a healthy library says nothing");
+}
+
+#[test]
+fn the_check_on_a_worker_still_reports_a_damaged_search_index() {
+    let dir = tempfile::tempdir().expect("dir");
+    let ctl = Rc::new(RefCell::new(start(dir.path())));
+    rusqlite::Connection::open(dir.path().join("snipdeck.db"))
+        .expect("raw")
+        .execute("UPDATE item_fts_data SET block = x'0000' WHERE id > 10", [])
+        .expect("damage");
+    let m = scheduler(dir.path());
+
+    let jobs = tick(&m, &ctl).expect("jobs");
+    snipdeck_app::maintenance::spawn_backup(jobs, &m, &ctl);
+    assert_eq!(toast(&ctl.borrow()), Some(ToastMessage::LibraryProblem));
+}
+
+/// The backup of the same tick holds blob release, so a sweep then would delete nothing: it
+/// stays due instead of being noted as done.
+#[test]
+fn a_blob_sweep_held_by_the_backup_stays_due() {
+    let dir = tempfile::tempdir().expect("dir");
+    let ctl = Rc::new(RefCell::new(start(dir.path())));
+    let m = scheduler(dir.path());
+
+    let jobs = tick(&m, &ctl).expect("the backup");
+    assert_eq!(m.borrow().state().last_gc, None, "nothing was swept");
+    snipdeck_app::maintenance::spawn_backup(jobs, &m, &ctl);
+    if let Some(check) = tick(&m, &ctl) {
+        snipdeck_app::maintenance::spawn_backup(check, &m, &ctl);
+    }
+    assert_eq!(m.borrow().state().last_gc, Some(now().as_second()));
+}
+
+/// The check must not start beside an import (or a rebuild) that is being read or written: it
+/// stays due and runs at a later tick.
+#[test]
+fn the_weekly_check_stays_due_while_an_import_runs() {
+    let dir = tempfile::tempdir().expect("dir");
+    let ctl = Rc::new(RefCell::new(start(dir.path())));
+    let src = tempfile::tempdir().expect("src");
+    let source = notes(src.path(), &["alpha text"]);
+    let m = scheduler(dir.path());
+
+    let read = job(ctl.borrow_mut().begin_apply_import(&source));
+    assert!(tick(&m, &ctl).is_none(), "no check beside the read");
+    let write = write_job(&mut ctl.borrow_mut(), read);
+    assert!(tick(&m, &ctl).is_none(), "no check beside the write");
+    assert_eq!(m.borrow().state().last_integrity, None);
+
+    finish(&mut ctl.borrow_mut(), write);
+    let jobs = tick(&m, &ctl).expect("the check is still due");
+    snipdeck_app::maintenance::spawn_backup(jobs, &m, &ctl);
+    assert_eq!(m.borrow().state().last_integrity, Some(now().as_second()));
+}
+
+#[test]
+fn a_rebuild_waits_while_the_library_is_being_checked() {
+    let dir = tempfile::tempdir().expect("dir");
+    let mut ctl = start(dir.path());
+    let check = ctl.begin_integrity_check().expect("an on-disk library");
+    // The check is not an archive the user started: the backup buttons stay usable.
+    assert!(!ctl.archive_busy());
+    assert!(matches!(
+        ctl.begin_rebuild_from_backup(dir.path(), &dir.path().join("none.snipdeck")),
+        Begun::Refused
+    ));
+    assert_eq!(toast(&ctl), Some(ToastMessage::LibraryBeingChecked));
+    assert_eq!(ctl.finish_integrity_check(check.run()), Ok(Vec::new()));
+}
+
+#[test]
+fn a_library_being_checked_is_not_erased() {
+    let dir = tempfile::tempdir().expect("dir");
+    let mut ctl = start(dir.path());
+    let check = ctl.begin_integrity_check().expect("an on-disk library");
+    assert!(!ctl.erase_library(dir.path(), true));
+    // Nothing was touched, so it must not read as a half-done erase.
+    assert_eq!(toast(&ctl), Some(ToastMessage::LibraryBeingChecked));
+    assert_eq!(ctl.finish_integrity_check(check.run()), Ok(Vec::new()));
+}
+
+#[test]
+fn a_library_is_not_erased_while_an_import_runs() {
+    let dir = tempfile::tempdir().expect("dir");
+    let mut ctl = start(dir.path());
+    let src = tempfile::tempdir().expect("src");
+    let read = job(ctl.begin_apply_import(&notes(src.path(), &["alpha text"])));
+    let before = item_count(&ctl);
+    assert!(!ctl.erase_library(dir.path(), true));
+    assert_eq!(toast(&ctl), Some(ToastMessage::ArchiveBusy));
+    assert_eq!(item_count(&ctl), before, "nothing was touched");
+    assert!(matches!(finish(&mut ctl, read), ArchiveEnd::Imported(true)));
+}
+
+#[test]
+fn the_log_is_emptied_when_the_check_that_held_it_up_comes_back() {
+    let dir = tempfile::tempdir().expect("dir");
+    let clock = FixedClock::new(now());
+    let mut ctl = start_at(dir.path(), &clock);
+    let wal = || std::fs::metadata(dir.path().join("snipdeck.db-wal")).map_or(0, |m| m.len());
+    ctl.main_action(MainAction::Delete, 0);
+    let check = ctl.begin_integrity_check().expect("an on-disk library");
+    // Past the Trash's days: the purge removes plaintext while the check reads.
+    clock.set("2026-11-17T10:31:00Z".parse().expect("timestamp"));
+    assert_eq!(ctl.purge_expired_trash().expect("purge"), 1);
+    assert!(wal() > 0, "the check's snapshot still needs the log");
+    ctl.finish_integrity_check(check.run()).expect("checked");
+    assert_eq!(wal(), 0);
 }

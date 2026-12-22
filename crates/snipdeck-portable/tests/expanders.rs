@@ -297,7 +297,7 @@ fn beeftext_limits_items_size_and_bad_bytes() {
 
     // Bad UTF-8 inside the JSON text is replaced, with a warning.
     let mut bytes = b"[{\"keyword\":\"k\",\"snippet\":\"a".to_vec();
-    bytes.extend_from_slice(b"\xff\xfe");
+    bytes.extend_from_slice(b"\xff\x81");
     bytes.extend_from_slice(b"b\"}]");
     let (s, report) = beeftext(&bytes, &ImportOptions::default());
     assert!(contents(&s)[0].2[0].3.contains('\u{fffd}'));
@@ -946,7 +946,7 @@ fn espanso_limits_items_and_size_and_decodes_bad_bytes() {
     let path = dir.path().join("m.yml");
     fs::write(
         &path,
-        b"matches:\n  - trigger: ':b'\n    replace: 'a\xffb'\n",
+        b"matches:\n  - trigger: ':b'\n    replace: 'a\x81b'\n",
     )
     .unwrap();
     let mut s = store();
@@ -1168,6 +1168,28 @@ fn a_clashing_trigger_is_noted() {
         notes(&again).iter().any(|n| n.contains("`First`")),
         "{:?}",
         again.warnings
+    );
+}
+
+#[test]
+fn espanso_word_in_any_capitals_is_not_a_typed_trigger() {
+    let yaml = "matches:
+  - trigger: ':a'
+    word: True
+    label: A
+    replace: one
+  - trigger: ':b'
+    right_word: TRUE
+    label: B
+    replace: two
+";
+    let (s, _) = espanso_in(&[("match/a.yml", yaml)], &ImportOptions::default());
+    assert_eq!(
+        contents(&s)[0].2,
+        [
+            e("A (:a)", ItemKind::Text, "one"),
+            e("B (:b)", ItemKind::Text, "two"),
+        ]
     );
 }
 
