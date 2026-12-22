@@ -18,6 +18,7 @@ mod generated {
 pub use generated::*;
 
 pub mod damage;
+pub mod fill_form;
 pub mod fonts;
 pub mod layout;
 pub mod selection;

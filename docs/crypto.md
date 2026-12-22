@@ -45,22 +45,63 @@ held any more, and the key record lived only in `snipdeck.db`. Decision (2026-12
 * **Key history.** A rotation seals the old DEK under the new one and adds it to
   `key_ring.history` (schema v19): `"SNKH1" | entries`, each `nonce | AEAD(new DEK, old DEK)`
   (72 bytes), AAD `"SNKH1"`, re-sealed as a whole at each rotation, newest first, at most 32.
-  A restore tries the live DEK, then each older one. Chosen over re-sealing the kept backups at
+  A restore tries the live DEK, then each older one. An entry that does not open (a damaged
+  byte) is skipped and costs that one key; the others are kept at the next write. Chosen over re-sealing the kept backups at
   rotation (slow, not atomic, misses copies the user moved) and over prompting for the old
   password (the old record is deliberately gone).
 * **Each backup with encrypted payloads carries the key record and history of its time**
   (`key_record`, `key_history` in the manifest, format 1.4). Both are useless without the OS
   binding (DPAPI) and, when one is set, the master password; no key leaves that protection, so a
-  backup never becomes readable without the password. A library with no key ring adopts them on
-  restore (`Store::adopt_key_record`): an OS-only record is stored once the account opened
-  it; a password one is stored only after the password it was made under opened it (the unlock
-  window asks, the user then restores again), so a forgotten password changes nothing. When the
-  user closes that window without the password (forgotten, say), the next restore of that backup
-  goes ahead without its key: the plain items come back, the sensitive ones are left out and the
-  notice says how many; the restore after that asks again (owner's call, review of #228). Erase
-  (key kept) and Rebuild carry the history with the record. Chosen over a
-  portable password-wrapped key (new key format; makes offline guessing possible on a stolen
-  backup).
+  backup never becomes readable without the password. Erase (key kept) and Rebuild carry the
+  history with the record. Chosen over a portable password-wrapped key (new key format; makes
+  offline guessing possible on a stolen backup).
+* **One path to a backup's key** (`lock_ctl/backup_key.rs`), shared by Restore, Rebuild from
+  backup and the restore preview. One data key seals a whole backup, so the record it carries
+  decides:
+  - *The library's own record, or a key in its history:* nothing to do.
+  - *The Windows account alone opens it:* a library with no key ring takes it as its own
+    (`Store::adopt_key_ring`, record and open key in one transaction); a library with one adds
+    the key to its history (`Store::remember_key`). Its own ring is never replaced. The preview
+    opens the record in memory only and writes nothing.
+  - *It needs a password:* the backup is read first, and only when items stay sealed is the
+    password asked for, before anything is written. The unlock window says it is the backup's
+    password; the right one adds the key as above, and the user starts the restore again. The
+    record is kept in memory until then, so a wrong or forgotten password changes nothing. The
+    opened key also stays in memory until the library locks (a library without a master password
+    never locks: until Snipdeck closes, like its own key), so the restore works if the library
+    could not store it. When
+    the user closes that window, the next restore or rebuild from that backup goes ahead without
+    its key and says how many sensitive items it left out; the one after asks again (owner's
+    call, review of #228).
+  - *Another Windows account or PC sealed it:* it cannot be opened here (see Limits). The
+    preview, the restore message and the rebuild message say so, with the count.
+
+  *A library that cannot store the key* (a damaged database) does not stop a rebuild: the
+  rebuilt library takes the key from memory, as its key ring if the old one had none; with a ring
+  of its own it re-seals the items and does not keep the backup's key, so that backup asks again
+  after a lock or a restart. A restore
+  into a library with no key ring stops with an error instead, because it would have to store the
+  sensitive items unsealed.
+
+  *What a rebuild lost* is worked out item by item, before anything is touched: each sensitive item
+  of the old library is looked for in the backup and the salvage copy, by its id in the same or a
+  newer version, else by board, list, title and time of change; in doubt it is reported. If the old
+  library cannot say what it held, the message says that newer items could not be read; the old
+  library stays in its folder either way.
+
+  *A lock while one runs* always holds. Before the write (also while a rebuild cuts its copy again)
+  a rebuild or restore stops and no item has changed (a backup's key may already be kept). During the write the worker finishes with the
+  key it was given, sealing what it writes, or undoes all of it; the library is locked afterwards
+  either way, also when a failed rebuild puts the old library back. The worker's own copy of the
+  key goes when it ends.
+
+  An ordinary Import of a `.snipdeck` file does not do this, by design: it reads what the
+  library's own keys open, never takes a key over from a file, and reports the skipped count.
+* **A supplied key is checked before it seals anything** (audit A2-6). An opened `DataKey` carries
+  a mark of the record it was opened from. The store takes a key (`open_with_key`,
+  `adopt_key_ring`, `install_key_ring`) only when that is the record it stores or is given, and
+  refuses any other with `Error::Invalid`, changing nothing. The stored payloads are not asked: a
+  damaged one says nothing about the key and must not lock the user out.
 * **Cost of the history, accepted.** Whoever holds the current DEK can read older backups. After
   "Remove password" that is the OS session alone, also for backups made while a password was
   set; the same session reads the live library, which holds those items re-sealed.
@@ -72,11 +113,7 @@ held any more, and the key record lived only in `snipdeck.db`. Decision (2026-12
 * **Not solved.** Backups made before this version carry no record: they restore only while
   the library still holds their key (live or in the history), and a rotation done before this
   version already lost the older ones. A rotation past the 32 kept keys drops the oldest, and
-  the backups under it. A library that already has a key ring of its own takes
-  the key of a backup from another ring into its history only when the Windows account opens
-  that backup's record alone (`Store::remember_key`); for a record sealed with a password it
-  does not ask, so restore such a backup before the new library makes a key (before the first
-  sensitive item or master password). Another PC or Windows account: unchanged, see Limits.
+  the backups under it. Another PC or Windows account: unchanged, see Limits.
 * **Backups while locked.** Stored envelopes are bound to item id and slot, the same binding an
   archive uses, so a backup of a locked library copies them as they are (no key needed). The
   daily backup is no longer deferred while locked, and "Back up now" works locked. Export,
@@ -172,7 +209,7 @@ content deletes plaintext. The store takes these steps so it does not survive in
 |---|---|---|
 | Freed space in database pages and on the freelist | `PRAGMA secure_delete = ON` on every connection (before migrating), so SQLite overwrites deleted content with zeros. `ON`, not `FAST`: `FAST` skips freelist pages. | SQLite guarantees the zeroing of content it deletes in the database file. |
 | The full-text index | FTS5 `secure-delete` option (schema v2): deleting a row removes its tokens from the index segments instead of adding a tombstone. One `optimize` during the v1 to v2 migration merges what v1 left behind. | Same as above, for the index's own tables. |
-| `snipdeck.db-wal` | After a write that removes plaintext, `PRAGMA wal_checkpoint(TRUNCATE)`: the WAL is copied into the database and truncated to zero bytes. | Best effort: it runs after the commit. A crash between the commit and the checkpoint leaves the WAL as it was; the next open replays and later checkpoints it. If another connection were reading (there is none: single writer, one connection), the checkpoint could not complete until it finished. |
+| `snipdeck.db-wal` | After a write that removes plaintext, `PRAGMA wal_checkpoint(TRUNCATE)`: the WAL is copied into the database and truncated to zero bytes. | Best effort: it runs after the commit. A crash between the commit and the checkpoint leaves the WAL as it was; the next open replays and later checkpoints it. Every open also folds the log. Workers (backup, export, the weekly check) read on other connections; while one reads, the checkpoint cannot empty the log, so it runs again when that job finishes. |
 | `snipdeck.db-shm` | Nothing needed: it holds the WAL index (page numbers and checksums), not content. | |
 | Blob files | Files that held plaintext are overwritten with zeros, flushed, then deleted, after the commit. A file that cannot be deleted is left for `gc_blobs`. | Best effort. |
 | Versions before v2 | Opening a v1 database runs `VACUUM` once after migrating (v1 freed pages without zeroing), then a `TRUNCATE` checkpoint. | Best effort (it runs after the migration has committed). |
@@ -197,7 +234,7 @@ What is **not** guaranteed:
   folder and are deleted, not zeroed. Snipdeck's queries over sensitive content are small, but
   this is outside the store's control.
 * **Pasted files.** Pasting a Files item (sensitive or not) writes its files, decrypted, to
-  `%TEMP%\Snipdeck\paste-<random>\` in an unpackaged build, or `%USERPROFILE%\Snipdeck paste files\paste-<random>\` in a packaged (Store) build, which cannot share files under AppData (see `docs/packaging.md`), because `CF_HDROP` needs real paths. The folder is kept while
+  `%TEMP%\Snipdeck\<copy id>\paste-<random>\` in an unpackaged build, or `%USERPROFILE%\Snipdeck paste files\<copy id>\paste-<random>\` in a packaged (Store) build, which cannot share files under AppData (see `docs/packaging.md`), because `CF_HDROP` needs real paths. The folder is kept while
   the clipboard may point into it. The next paste and the next start zero each file, then delete
   the folder; a file another program has open stays until a later run. After a **sensitive** Files
   item was pasted, locking the library and quitting also delete these folders (a file the target
@@ -278,7 +315,8 @@ not write row content to a temp file.
   of its time, which DPAPI opens only for the same Windows account. On another PC or profile
   every sensitive item is skipped on import. A portable record (password-sealed key without
   the OS wrapper, or a recovery key) is still left as a feature. Settings says so before any
-  backup or export, and the import and restore preview names the skipped count.
+  backup or export. The import preview names the skipped count; the restore preview, the restore
+  message and the rebuild message name the count and the reason.
 * Encrypts item content only. Titles, tags and search text are not covered; the FTS index
   never receives the content of sensitive items (title-only indexing, architecture.md).
 * Process memory can still hold plaintext while an item is shown.

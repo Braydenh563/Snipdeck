@@ -20,6 +20,11 @@ pub enum Warning {
         /// The archive's `format_version`.
         found: String,
     },
+    /// Files in a folder that are not `.txt` or `.md` were passed over.
+    OtherFiles {
+        /// How many files.
+        count: usize,
+    },
     /// The archive holds files this version does not know; they were ignored.
     UnknownEntries {
         /// How many.
@@ -53,6 +58,11 @@ pub enum Warning {
     },
     /// A file was not valid UTF-8; invalid bytes were replaced with U+FFFD.
     LossyText {
+        /// The file or item.
+        name: String,
+    },
+    /// A file was not UTF-8 and was read as Windows Western (Windows-1252) text.
+    WindowsText {
         /// The file or item.
         name: String,
     },
@@ -131,12 +141,39 @@ pub enum Note {
         /// The abbreviations that were not kept, separated by commas.
         triggers: String,
     },
-    /// Abbreviations that fire after a separator cannot become triggers.
-    TriggerNeedsSeparator {
+    /// The snippet was switched off in the other app, so it has no trigger.
+    SwitchedOff {
         /// The snippet.
         label: String,
-        /// The abbreviations, separated by commas.
-        triggers: String,
+    },
+    /// An Espanso date has an offset or a time zone Snipdeck cannot write; it is left as written.
+    DateShift {
+        /// The entry.
+        what: String,
+    },
+    /// An Espanso date was written in a language of its own, which is not carried.
+    DateLanguage {
+        /// The entry.
+        what: String,
+        /// The language tag.
+        locale: String,
+    },
+    /// An Espanso match or file was limited to some apps; here it works in every app.
+    AppFilter {
+        /// The entry or file.
+        what: String,
+        /// The filters, separated by commas.
+        apps: String,
+    },
+    /// A Beeftext combo was matched loosely, which has no equal here.
+    LooseMatching {
+        /// The combo.
+        label: String,
+    },
+    /// An Espanso match capitalized every word (`uppercase_style: capitalize_words`).
+    CaseStyle {
+        /// The entry.
+        what: String,
     },
     /// Abbreviations that are not a valid trigger (spaces, or over 32 characters).
     TriggerBadShape {
@@ -218,6 +255,47 @@ pub enum Note {
         /// The others, separated by commas.
         others: String,
     },
+    /// The first row of a CSV file was not a known header, so it was imported as a snippet.
+    FirstRowImported {
+        /// The file.
+        file: String,
+    },
+    /// A quoted cell of a CSV file is never closed: the rest of the file was read into it.
+    UnclosedQuote {
+        /// The file.
+        file: String,
+        /// The row the quote opens in, counted as a spreadsheet counts rows.
+        row: usize,
+    },
+    /// Groups over the list limit, whose snippets went into the default list.
+    GroupsFolded {
+        /// How many groups.
+        count: usize,
+        /// The default list's name.
+        list: String,
+    },
+    /// The file gave a sensitive item a trigger; a sensitive item has none.
+    TriggerOnSensitive {
+        /// The item's title.
+        item: String,
+        /// The trigger.
+        trigger: String,
+    },
+    /// Ditto rows with no usable id.
+    ClipsUnreadable {
+        /// How many.
+        count: usize,
+    },
+    /// Clipboard history entries that look like a password or key, which were not imported.
+    SecretsLeftOut {
+        /// How many.
+        count: usize,
+    },
+    /// `Board / List` names over the limit were cut when boards were made one.
+    ListNamesCut {
+        /// How many lists.
+        count: usize,
+    },
     /// Titles or source apps over the limit were cut.
     TitleCut {
         /// How many items.
@@ -230,6 +308,7 @@ pub enum Note {
 }
 
 impl fmt::Display for Note {
+    #[expect(clippy::too_many_lines, reason = "one arm for each note")]
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::UnmappedVariables { label, tokens } => {
@@ -250,10 +329,29 @@ impl fmt::Display for Note {
                 f,
                 "{label}: `{triggers}` was not kept as a trigger (Snipdeck keeps one trigger per snippet)"
             ),
-            Self::TriggerNeedsSeparator { label, triggers } => write!(
+            Self::SwitchedOff { label } => write!(
                 f,
-                "{label}: `{triggers}` was not kept as a trigger (it fires after a separator, which a Snipdeck trigger does not wait for)"
+                "{label}: was switched off, so it came in without a trigger"
             ),
+            Self::DateShift { what } => write!(
+                f,
+                "{what}: its date has an offset or time zone that cannot be carried; left as written"
+            ),
+            Self::DateLanguage { what, locale } => write!(
+                f,
+                "{what}: its date language ({locale}) was not kept; dates follow your language"
+            ),
+            Self::AppFilter { what, apps } => write!(
+                f,
+                "{what}: was limited to some apps ({apps}); here it works in every app"
+            ),
+            Self::LooseMatching { label } => write!(
+                f,
+                "{label}: Beeftext's loose matching was not kept; check when this snippet fires"
+            ),
+            Self::CaseStyle { what } => {
+                write!(f, "{what}: its capitalize words style was not carried over")
+            }
             Self::TriggerBadShape { label, triggers } => write!(
                 f,
                 "{label}: `{triggers}` was not kept as a trigger (a trigger has no spaces and at most 32 characters)"
@@ -302,6 +400,41 @@ impl fmt::Display for Note {
                 f,
                 "`{title}`: the trigger `{trigger}` and `{others}` start alike, so the shorter one fires first"
             ),
+            Self::FirstRowImported { file } => write!(
+                f,
+                "{file}: the first row is not a known header, so it was imported as a snippet"
+            ),
+            Self::UnclosedQuote { file, row } => write!(
+                f,
+                "{file}: the quote opened in row {row} is never closed; everything after it was read into one cell"
+            ),
+            Self::GroupsFolded { count, list } => write!(
+                f,
+                "{count} {} over the list limit; their snippets are in `{list}`",
+                plural(count, "group was", "groups were")
+            ),
+            Self::TriggerOnSensitive { item, trigger } => write!(
+                f,
+                "`{item}`: a sensitive item has no trigger; imported without `{trigger}`"
+            ),
+            Self::ClipsUnreadable { count } => write!(
+                f,
+                "{count} {} not be read and {} skipped",
+                plural(count, "clip could", "clips could"),
+                plural(count, "was", "were")
+            ),
+            Self::SecretsLeftOut { count } => write!(
+                f,
+                "{count} {} like a password or key and {} not imported",
+                plural(count, "entry looks", "entries look"),
+                plural(count, "was", "were")
+            ),
+            Self::ListNamesCut { count } => write!(
+                f,
+                "{count} list {} with the board name in front {} cut to fit",
+                plural(count, "name", "names"),
+                plural(count, "was", "were")
+            ),
             Self::TitleCut {
                 count,
                 title_chars,
@@ -332,6 +465,12 @@ impl fmt::Display for Warning {
                 f,
                 "the archive uses format version {found}, newer than this Snipdeck knows; \
                  unknown fields were ignored"
+            ),
+            Self::OtherFiles { count } => write!(
+                f,
+                "{count} {} not .txt or .md and {} not imported",
+                plural(count, "file is", "files are"),
+                plural(count, "was", "were")
             ),
             Self::UnknownEntries { count } => {
                 write!(
@@ -376,6 +515,10 @@ impl fmt::Display for Warning {
                 f,
                 "`{name}` is not valid UTF-8; unreadable bytes were replaced with \u{fffd}"
             ),
+            Self::WindowsText { name } => write!(
+                f,
+                "`{name}` is not valid UTF-8 and was read as Windows Western text"
+            ),
             Self::TooLarge { name, size } => write!(
                 f,
                 "`{name}` is {size} bytes, over the 5 MB text limit, and was skipped"
@@ -409,6 +552,28 @@ impl fmt::Display for Warning {
     }
 }
 
+impl Warning {
+    /// Whether this speaks for many entries, or for the source as a whole. There are only ever
+    /// a few of these in one import.
+    const fn is_about_the_whole(&self) -> bool {
+        matches!(
+            self,
+            Self::Truncated { .. }
+                | Self::SensitiveNeedKey { .. }
+                | Self::SensitiveOmittedByExport { .. }
+                | Self::SkippedByExport { .. }
+                | Self::NonTextSkipped { .. }
+                | Self::DeeperFoldersSkipped { .. }
+                | Self::Note(
+                    Note::TitleCut { .. }
+                        | Note::GroupsFolded { .. }
+                        | Note::ClipsUnreadable { .. }
+                        | Note::SecretsLeftOut { .. }
+                )
+        )
+    }
+}
+
 /// The outcome of an import, the same for every importer.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ImportReport {
@@ -425,6 +590,10 @@ pub struct ImportReport {
     /// How many of `items_skipped` are sensitive items that no key given opened (none given,
     /// or a backup whose password was not entered, or another account's key).
     pub sensitive_skipped: usize,
+    /// How many sealed sensitive items of the source a given key opened, whether they were then
+    /// added or skipped as duplicates. One key seals a whole backup, so with some opened, one
+    /// that did not open is damaged and no other key would help.
+    pub sensitive_opened: usize,
     /// How many of `items_added` have a content-identical twin in the library's Trash (a
     /// duplicate check looks at live items only, so such an item comes back as a copy). Twins
     /// inside a trashed list or board are not counted, and neither are sensitive ones.
@@ -445,12 +614,28 @@ pub struct ImportReport {
 }
 
 impl ImportReport {
-    /// Records a warning, or only counts it once [`MAX_WARNINGS`] are kept.
+    /// Records a warning, or only counts it once [`MAX_WARNINGS`] are kept. A warning about
+    /// the import as a whole (input cut off, a count of things left out) goes ahead of those
+    /// about single entries, since the preview shows only the first few, and takes the place of
+    /// the last of those when the report is full.
     pub fn warn(&mut self, warning: Warning) {
-        if self.warnings.len() < MAX_WARNINGS {
-            self.warnings.push(warning);
-        } else {
+        let whole = warning.is_about_the_whole();
+        if self.warnings.len() >= MAX_WARNINGS {
             self.warnings_dropped += 1;
+            match self.warnings.iter().rposition(|w| !w.is_about_the_whole()) {
+                Some(last) if whole => drop(self.warnings.remove(last)),
+                _ => return,
+            }
+        }
+        if whole {
+            let at = self
+                .warnings
+                .iter()
+                .take_while(|w| w.is_about_the_whole())
+                .count();
+            self.warnings.insert(at, warning);
+        } else {
+            self.warnings.push(warning);
         }
     }
 

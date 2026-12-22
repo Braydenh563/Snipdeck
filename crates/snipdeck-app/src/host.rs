@@ -9,7 +9,7 @@ use snipdeck_core::Timestamp;
 use snipdeck_platform::win_formats::ClipFiles;
 use snipdeck_platform::{
     chord::Chord,
-    route::{Refocus, ScreenRect, Target},
+    route::{Front, Refocus, ScreenRect, Target},
 };
 
 use crate::settings::HotkeyAction;
@@ -98,6 +98,9 @@ pub trait ClipboardText {
     /// The sequence number read right after this clipboard's latest write (not now): the
     /// reference for "nothing has touched the clipboard since our write". `None` before a write.
     fn written_sequence(&mut self) -> Option<u32>;
+    /// The sequence number the content written at `sequence` has now: another one when a paste
+    /// or a selection grab borrowed the clipboard and put that content back.
+    fn sequence_now_of(&mut self, sequence: u32) -> u32;
     /// Empties the clipboard, whatever formats it holds, if its sequence number is still
     /// `sequence`. Whether it did.
     fn clear_if_sequence(&mut self, sequence: u32) -> bool;
@@ -142,6 +145,9 @@ impl ClipboardText for snipdeck_platform::windows::clipboard::WinClipboard {
     }
     fn written_sequence(&mut self) -> Option<u32> {
         Self::written_sequence(self)
+    }
+    fn sequence_now_of(&mut self, sequence: u32) -> u32 {
+        Self::sequence_now_of(self, sequence)
     }
     fn clear_if_sequence(&mut self, sequence: u32) -> bool {
         Self::clear_if_sequence(self, sequence)
@@ -249,10 +255,13 @@ impl ClipboardText for snipdeck_platform::testing::FakeClipboard {
         true
     }
     fn sequence_number(&mut self) -> Option<u32> {
-        Some(self.sequence)
+        (!self.stuck).then_some(self.sequence)
     }
     fn written_sequence(&mut self) -> Option<u32> {
         self.write_sequence
+    }
+    fn sequence_now_of(&mut self, sequence: u32) -> u32 {
+        self.same_content.now(sequence)
     }
     fn forget_pasted_files(&mut self) {
         self.pasted_files_forgotten += 1;
@@ -281,6 +290,14 @@ pub trait TargetSource {
     /// have activated itself for text entry). [`Refocus::None`] if there is no Target or Windows
     /// refused; [`Refocus::InFront`] when it needed nothing, so no wait before the keys.
     fn refocus(&self) -> Refocus;
+    /// Makes `target` the foreground window, as [`refocus`](Self::refocus) does for the current
+    /// Target: a use goes to the window it was aimed at, whichever was in front since.
+    /// [`Refocus::None`] when that window is gone, its handle now belongs to another program, or
+    /// Windows refused. Windows may take a moment longer than this call: ask
+    /// [`front`](Self::front) before sending keys.
+    fn refocus_to(&self, target: &Target) -> Refocus;
+    /// Where the foreground is right now, seen from `target`. Cheap: it never probes the app.
+    fn front(&self, target: &Target) -> Front;
     /// Whether one of Snipdeck's own windows holds the foreground right now, so a key sent to
     /// "the app" would reach Snipdeck itself. `false` (the default) where the host cannot tell.
     fn own_foreground(&self) -> bool {
@@ -313,6 +330,11 @@ pub trait TargetSource {
     fn monitor_at(&self, _x: i32, _y: i32) -> Option<crate::frame::Monitor> {
         None
     }
+    /// The display that `id` names, as it is now: its resolution and place may be others than when
+    /// the id was made. `None` when it is gone, or where the host cannot tell.
+    fn display(&self, _id: &str) -> Option<crate::frame::Monitor> {
+        None
+    }
     /// Whether a full-screen app, game or presentation covers `monitor`. Only that monitor: one
     /// on another screen is not in the Panel's way. `false` (the default) where the host cannot
     /// tell.
@@ -329,6 +351,9 @@ pub trait TypingControl {
     /// Installs the hook (`true`) or removes it (`false`). Idempotent. Returns `false` only when
     /// the hook was wanted and could not be installed.
     fn set_enabled(&mut self, on: bool) -> bool;
+    /// Windows woke up or was unlocked: puts the running hook back (Windows may have removed it
+    /// without a word) and reads the keyboard's state again. Nothing while disabled.
+    fn rearm(&mut self);
     /// The triggers to watch for, as of now, and the candidates a typed prefix is matched
     /// against for suggestions (empty when suggestions are off).
     fn set_triggers(
@@ -360,12 +385,19 @@ pub struct FakeTyping {
     hint: Rc<RefCell<Vec<u64>>>,
     skipped: Rc<RefCell<Vec<snipdeck_core::Fired>>>,
     fail_start: Rc<Cell<bool>>,
+    rearmed: Rc<Cell<u32>>,
 }
 
 impl FakeTyping {
     /// Makes every later turn-on fail, as a hook Windows refuses to install does.
     pub fn fail_start(&self, fail: bool) {
         self.fail_start.set(fail);
+    }
+
+    /// How often the running hook was put back.
+    #[must_use]
+    pub fn rearmed(&self) -> u32 {
+        self.rearmed.get()
     }
 
     /// The candidates last handed over.
@@ -414,6 +446,12 @@ impl TypingControl for FakeTyping {
     fn set_enabled(&mut self, on: bool) -> bool {
         self.enabled.borrow_mut().push(on);
         !(on && self.fail_start.get())
+    }
+
+    fn rearm(&mut self) {
+        if self.enabled.borrow().last() == Some(&true) {
+            self.rearmed.set(self.rearmed.get() + 1);
+        }
     }
 
     fn set_triggers(
@@ -470,6 +508,12 @@ pub struct FakeTargets {
     /// [`switch_after_reads`](Self::switch_after_reads)).
     later: Rc<RefCell<Switch>>,
     own_foreground: Rc<Cell<bool>>,
+    /// Windows refuses to bring a Target forward (see [`refuse_refocus`](Self::refuse_refocus)).
+    refuses: Rc<Cell<bool>>,
+    /// How many looks a window brought forward still takes to get there
+    /// (see [`slow_refocus`](Self::slow_refocus)).
+    slow: Rc<Cell<u32>>,
+    arriving: Rc<Cell<u32>>,
 }
 
 impl FakeTargets {
@@ -489,6 +533,43 @@ impl FakeTargets {
             switch: Rc::default(),
             later: Rc::default(),
             own_foreground: Rc::default(),
+            refuses: Rc::default(),
+            slow: Rc::default(),
+            arriving: Rc::default(),
+        }
+    }
+
+    /// Makes Windows refuse to bring any window forward from now on (or allow it again): the
+    /// one in front stays there.
+    pub fn refuse_refocus(&self, refuses: bool) {
+        self.refuses.set(refuses);
+    }
+
+    /// Makes a window that is brought forward arrive only after `looks` looks at the foreground,
+    /// with no window in front meanwhile.
+    pub fn slow_refocus(&self, looks: u32) {
+        self.slow.set(looks);
+    }
+
+    /// Carries out a scripted switch that is due, before the foreground is read.
+    fn advance(&self) {
+        let raised = self
+            .switch
+            .borrow()
+            .as_ref()
+            .is_some_and(|(flag, _)| flag.load(std::sync::atomic::Ordering::SeqCst));
+        if raised && let Some((_, target)) = self.switch.borrow_mut().take() {
+            *self.current.borrow_mut() = target;
+        }
+        let mut later = self.later.borrow_mut();
+        match later.as_mut() {
+            Some((0, _)) => {
+                if let Some((_, target)) = later.take() {
+                    *self.current.borrow_mut() = target;
+                }
+            }
+            Some((left, _)) => *left -= 1,
+            None => {}
         }
     }
 
@@ -565,25 +646,7 @@ impl FakeTargets {
 impl TargetSource for FakeTargets {
     fn current(&self) -> Option<Target> {
         self.probes.set(self.probes.get() + 1);
-        let raised = self
-            .switch
-            .borrow()
-            .as_ref()
-            .is_some_and(|(flag, _)| flag.load(std::sync::atomic::Ordering::SeqCst));
-        if raised && let Some((_, target)) = self.switch.borrow_mut().take() {
-            *self.current.borrow_mut() = target;
-        }
-        let mut later = self.later.borrow_mut();
-        match later.as_mut() {
-            Some((0, _)) => {
-                if let Some((_, target)) = later.take() {
-                    *self.current.borrow_mut() = target;
-                }
-            }
-            Some((left, _)) => *left -= 1,
-            None => {}
-        }
-        drop(later);
+        self.advance();
         self.current.borrow().clone()
     }
 
@@ -593,6 +656,33 @@ impl TargetSource for FakeTargets {
             Refocus::Switched
         } else {
             Refocus::None
+        }
+    }
+
+    fn refocus_to(&self, target: &Target) -> Refocus {
+        self.refocused.set(self.refocused.get() + 1);
+        if self.refuses.get() {
+            return Refocus::None;
+        }
+        self.own_foreground.set(false);
+        self.arriving.set(self.slow.get());
+        *self.current.borrow_mut() = Some(target.clone());
+        Refocus::Switched
+    }
+
+    fn front(&self, target: &Target) -> Front {
+        self.advance();
+        if self.own_foreground.get() {
+            return Front::Own;
+        }
+        if self.arriving.get() > 0 {
+            self.arriving.set(self.arriving.get() - 1);
+            return Front::Nothing;
+        }
+        match self.current.borrow().as_ref() {
+            None => Front::Nothing,
+            Some(now) if now.app == target.app && now.window == target.window => Front::Aimed,
+            Some(_) => Front::Other,
         }
     }
 
@@ -620,11 +710,28 @@ impl TargetSource for FakeTargets {
         self.fullscreen.borrow().as_ref() == Some(&monitor.id)
     }
 
-    fn monitor_at(&self, x: i32, y: i32) -> Option<crate::frame::Monitor> {
+    fn display(&self, id: &str) -> Option<crate::frame::Monitor> {
         self.monitors
             .borrow()
             .iter()
-            .find(|m| m.holds(x, y))
+            .find(|m| crate::frame::Monitor::same_display(&m.id, id))
+            .cloned()
+    }
+
+    fn monitor_at(&self, x: i32, y: i32) -> Option<crate::frame::Monitor> {
+        // The nearest one outside them all, as the real host answers.
+        let away = |start: i32, len: u32, at: i32| {
+            let (start, at) = (i64::from(start), i64::from(at));
+            (start - at).max(at - (start + i64::from(len) - 1)).max(0)
+        };
+        self.monitors
+            .borrow()
+            .iter()
+            .min_by_key(|m| {
+                let a = m.work_area;
+                let (dx, dy) = (away(a.x, a.w, x), away(a.y, a.h, y));
+                dx * dx + dy * dy
+            })
             .cloned()
     }
 }

@@ -9,13 +9,16 @@
 
 use std::collections::{HashMap, HashSet};
 
-use snipdeck_core::TriggerIndex;
+use snipdeck_core::{ItemId, TriggerIndex};
 use snipdeck_store::name_key;
 
 use crate::{
     error::{Error, Result},
     import::{ImportOptions, MergeStrategy, Triggers},
-    plan::{AssetRef, Library, Plan, apply, existing_hashes, hash_formats, note_trigger},
+    plan::{
+        AssetRef, Library, Plan, SensitiveItem, apply, existing_hashes, hash_formats,
+        note_sensitive_trigger, note_trigger,
+    },
     report::{ImportReport, MAX_TRIGGERS_LISTED, Note, Warning},
 };
 
@@ -40,7 +43,7 @@ pub struct Known {
     list_ids: HashSet<snipdeck_core::ListId>,
     /// With each item's content hash (`None`: it has no text hash): an id match counts only while
     /// the content is the same, so an item overwritten since the backup comes back as a copy.
-    item_ids: HashMap<snipdeck_core::ItemId, Option<[u8; 32]>>,
+    item_ids: HashMap<ItemId, Option<[u8; 32]>>,
 }
 
 impl Known {
@@ -151,8 +154,40 @@ impl<'a> Decoded<'a> {
         decoded
     }
 
-    /// Drops triggers too short to type safely (a one-character trigger fires inside ordinary
-    /// words), noting each.
+    /// What the source holds and what had to be left out, before any library is looked at.
+    pub fn report(&self) -> &ImportReport {
+        &self.report
+    }
+
+    /// The sensitive items this source had to leave out because no key opened them.
+    pub fn left_out(&self) -> &[SensitiveItem] {
+        &self.plan.left_out
+    }
+
+    /// The sensitive items this source opened.
+    pub fn sensitive(&self) -> Vec<SensitiveItem> {
+        let mut found = Vec::new();
+        for board in &self.plan.boards {
+            for list in &board.lists {
+                found.extend(
+                    list.items
+                        .iter()
+                        .filter(|i| i.sensitive)
+                        .map(|item| SensitiveItem {
+                            origin: item.origin,
+                            board: board.name.to_string(),
+                            list: list.name.to_string(),
+                            title: item.title.clone(),
+                            updated_at: item.updated_at,
+                        }),
+                );
+            }
+        }
+        found
+    }
+
+    /// Drops the one-character triggers that would fire inside ordinary words (the editor
+    /// refuses them too), noting each. A symbol, or a code that waits for a separator, stays.
     fn vet_triggers(&mut self) {
         for item in self
             .plan
@@ -164,7 +199,7 @@ impl<'a> Decoded<'a> {
             let Some(trigger) = item.trigger.take() else {
                 continue;
             };
-            if trigger.as_str().chars().count() < snipdeck_core::SUGGEST_MIN_CHARS {
+            if trigger.fires_in_words() && trigger.as_str().chars().count() == 1 {
                 self.report.warn(Warning::Note(Note::TriggerTooShort {
                     title: item.title.clone(),
                     trigger: trigger.to_string(),
@@ -189,8 +224,9 @@ impl<'a> Decoded<'a> {
         }
     }
 
-    /// For each item in write order, whether it is kept (not a duplicate of `known` or of an
-    /// earlier item of this import).
+    /// For each item in write order, whether it is kept (not a duplicate of `known`). Items of
+    /// this import that share their content are all kept: each has its own title, trigger and
+    /// place.
     fn keep_flags(&self, known: &Known) -> Vec<bool> {
         match self.merge {
             MergeStrategy::ImportAsNew => self
@@ -201,16 +237,14 @@ impl<'a> Decoded<'a> {
                 .flat_map(|l| &l.items)
                 .map(|_| true)
                 .collect(),
-            MergeStrategy::SkipDuplicates => {
-                let mut seen = known.hashes.clone();
-                self.plan
-                    .boards
-                    .iter()
-                    .flat_map(|b| &b.lists)
-                    .flat_map(|l| &l.items)
-                    .map(|i| seen.insert(i.content_hash))
-                    .collect()
-            }
+            MergeStrategy::SkipDuplicates => self
+                .plan
+                .boards
+                .iter()
+                .flat_map(|b| &b.lists)
+                .flat_map(|l| &l.items)
+                .map(|i| !known.hashes.contains(&i.content_hash))
+                .collect(),
             MergeStrategy::Restore => {
                 let mut left = known.placed.clone();
                 let mut flags = Vec::new();
@@ -287,7 +321,10 @@ impl<'a> Decoded<'a> {
         let mut wanted = Vec::new();
         for board in &self.plan.boards {
             let mut board_items = 0;
+            // Lists whose every item is a duplicate: not made.
+            let mut emptied = 0;
             for list in &board.lists {
+                let before = board_items;
                 for item in &list.items {
                     if kept.next() == Some(true) {
                         board_items += 1;
@@ -297,6 +334,11 @@ impl<'a> Decoded<'a> {
                         dropped += 1;
                     }
                 }
+                emptied += usize::from(
+                    self.merge == MergeStrategy::SkipDuplicates
+                        && !list.items.is_empty()
+                        && board_items == before,
+                );
             }
             match self.merge {
                 MergeStrategy::Restore => {
@@ -318,7 +360,7 @@ impl<'a> Decoded<'a> {
                 }
                 _ if board_items > 0 || self.merge != MergeStrategy::SkipDuplicates => {
                     report.boards_added += 1;
-                    report.lists_added += board.lists.len();
+                    report.lists_added += board.lists.len() - emptied;
                 }
                 _ => {}
             }
@@ -350,9 +392,13 @@ impl<'a> Decoded<'a> {
             .collect();
         let first = codes.len();
         for (nth, item) in wanted.into_iter().enumerate() {
-            let Some(trigger) = item.trigger.as_ref().filter(|_| !item.sensitive) else {
+            let Some(trigger) = item.trigger.as_ref() else {
                 continue;
             };
+            if item.sensitive {
+                note_sensitive_trigger(&mut report, &item.title, trigger);
+                continue;
+            }
             let claim = codes.claim(first + nth, trigger).ok();
             // Only the preview lists the codes: it is what the person is asked about.
             if note_trigger(&mut report, &item.title, trigger, claim) {
@@ -378,11 +424,16 @@ impl<'a> Decoded<'a> {
         self.report.in_trash = self.twins_in_trash(&known_set, &flag_list);
         let mut flags = flag_list.into_iter();
         let mut dropped = 0;
-        for list in self.plan.boards.iter_mut().flat_map(|b| &mut b.lists) {
-            list.items.retain(|_| {
-                let keep = flags.next() == Some(true);
-                dropped += usize::from(!keep);
-                keep
+        let skipping = self.merge == MergeStrategy::SkipDuplicates;
+        for board in &mut self.plan.boards {
+            board.lists.retain_mut(|list| {
+                let had_items = !list.items.is_empty();
+                list.items.retain(|_| {
+                    let keep = flags.next() == Some(true);
+                    dropped += usize::from(!keep);
+                    keep
+                });
+                !(skipping && had_items && list.items.is_empty())
             });
         }
         if self.merge == MergeStrategy::SkipDuplicates {

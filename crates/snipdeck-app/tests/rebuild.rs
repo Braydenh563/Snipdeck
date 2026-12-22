@@ -137,6 +137,7 @@ fn rebuilding_restores_the_backup_recovers_newer_items_and_keeps_the_damaged_fol
         kept,
         unreadable,
         missing_sensitive,
+        left_out: None,
     }) = ctl.view().toast.map(|t| t.message)
     else {
         panic!("a rebuilt toast");

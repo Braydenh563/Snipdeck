@@ -1,19 +1,25 @@
 //! Item actions and the Trash with its Undo.
 
 use crate::history::{Action, Change, Membership, Record};
-use snipdeck_core::template::transform::Transform;
-use snipdeck_core::{Item, ItemId, Name, Placement, Tag};
+use snipdeck_core::template::{
+    learn::{MAX_BYTES, Refusal, Words, learn},
+    transform::Transform,
+};
+use snipdeck_core::{Item, ItemId, ItemKind, ListId, Name, Placement, Tag};
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
 use snipdeck_store::{GroupRepo, ItemRepo, TagRepo, TrashRepo, Trashable};
 
+use super::super::editor_ctl::open_failed;
 use super::super::history_ctl::{erase, item_targets, move_recorded, update_recorded};
 use super::super::{
-    Controller, Library, Toast, ToastKind, ToastMessage, UseResult, change_failed, failed, success,
+    Controller, Library, Toast, ToastKind, ToastMessage, UseResult, change_failed, delete_failed,
+    failed, success,
 };
 use super::{MainAction, TagRenameError, neutral_toast};
 use crate::{
     host::ClipboardText,
     main_window::{Key, NameError, Section},
+    toast::NoTemplate,
 };
 
 impl<S, C, K, T> Controller<S, C, K, T>
@@ -67,6 +73,7 @@ where
             MainAction::Pin => self.pin(&items),
             MainAction::Stack => self.add_to_stack(&items),
             MainAction::Duplicate => self.duplicate(&items),
+            MainAction::MakeTemplate => self.make_template(&items),
             MainAction::Move | MainAction::Tag | MainAction::PasteAs => {
                 self.group_move.clear();
                 self.main.set_chooser(targets);
@@ -219,6 +226,89 @@ where
             self.main_fresh();
             self.follow_moved_row(*copy);
         }
+    }
+
+    /// "Make a template from these…": what the texts of `items` share becomes the text of one new
+    /// template and what differs becomes its blanks ([`learn`]). It opens in the editor, so it is
+    /// read and named before anything is saved, and the items stay as they are. From a sensitive
+    /// item it comes out sensitive.
+    fn make_template(&mut self, items: &[ItemId]) {
+        let refuse = |why| neutral_toast(ToastMessage::NoTemplate(why));
+        if self.raise_item_editor() {
+            self.show_toast(refuse(NoTemplate::EditorOpen));
+            return;
+        }
+        let made = match self.texts_of(items) {
+            Ok((texts, sensitive, list)) => {
+                let texts: Vec<&str> = texts.iter().map(String::as_str).collect();
+                let words = Words {
+                    name: &self.starter.blank_name,
+                    date: &self.starter.blank_date,
+                    blank: &self.starter.blank,
+                };
+                let locale = crate::usecase::template_locale(&self.settings.language);
+                learn(&texts, &words, locale)
+                    .map(|learned| (learned, sensitive, list))
+                    .map_err(|why| {
+                        refuse(match why {
+                            Refusal::TooFew => NoTemplate::NotText,
+                            Refusal::Same => NoTemplate::Same,
+                            Refusal::TooDifferent => NoTemplate::TooDifferent,
+                            Refusal::TooLong => NoTemplate::TooLong,
+                        })
+                    })
+            }
+            Err(toast) => Err(toast),
+        };
+        match made {
+            Ok((made, sensitive, list)) => {
+                self.open_learned_template(list, &made.text, &made.title, sensitive);
+            }
+            Err(toast) => self.show_toast(toast),
+        }
+    }
+
+    /// The texts of `items`, whether one of them is sensitive, and the list of the first; else the
+    /// toast that says why they cannot be read together.
+    fn texts_of(&mut self, items: &[ItemId]) -> Result<(Vec<String>, bool, ListId), Toast> {
+        let refuse = |why| neutral_toast(ToastMessage::NoTemplate(why));
+        let mut sensitive = false;
+        let mut list = None;
+        for id in items {
+            let item = self.store.item(*id).map_err(|e| open_failed(&e))?;
+            if !matches!(item.kind, ItemKind::Text | ItemKind::Code | ItemKind::Link) {
+                return Err(refuse(NoTemplate::NotText));
+            }
+            sensitive |= item.sensitive;
+            list.get_or_insert(item.list_id);
+        }
+        let list = list.ok_or_else(|| refuse(NoTemplate::NotText))?;
+        if sensitive {
+            // Reading decrypts the text: the key first.
+            self.ensure_key(false).map_err(|e| open_failed(&e))?;
+            self.note_activity();
+        }
+        let mut texts = Vec::with_capacity(items.len());
+        let mut bytes = 0;
+        for id in items {
+            let text = match crate::usecase::item_text(&self.store, *id) {
+                Ok(Some(text)) if !text.trim().is_empty() => text,
+                Ok(_) => return Err(refuse(NoTemplate::NotText)),
+                Err(crate::usecase::UseError::Store(e)) => return Err(open_failed(&e)),
+                Err(_) => {
+                    return Err(Toast {
+                        kind: ToastKind::Danger,
+                        message: ToastMessage::NotOpened,
+                    });
+                }
+            };
+            bytes += text.len();
+            if bytes > MAX_BYTES {
+                return Err(refuse(NoTemplate::TooLong));
+            }
+            texts.push(text);
+        }
+        Ok((texts, sensitive, list))
     }
 
     pub(in super::super) fn trash_items(&mut self, items: &[ItemId]) {
@@ -408,15 +498,19 @@ where
             }
             Ok(())
         });
-        if done.is_ok() {
-            self.prune_history();
-            self.show_toast(neutral_toast(ToastMessage::DeletedForever {
-                count: entries.len(),
-            }));
-            self.library_changed();
-        } else {
-            self.show_toast(failed());
-            self.refresh_logged("a failed delete");
+        match done {
+            Ok(()) => {
+                self.prune_history();
+                self.show_toast(neutral_toast(ToastMessage::DeletedForever {
+                    count: entries.len(),
+                }));
+                self.library_changed();
+            }
+            // Nothing was removed (one transaction); the toast says so and names why.
+            Err(e) => {
+                self.show_toast(delete_failed(&e));
+                self.refresh_logged("a failed delete");
+            }
         }
     }
 
@@ -1007,7 +1101,7 @@ where
                 self.show_toast(neutral_toast(ToastMessage::TrashEmptied));
                 self.library_changed();
             }
-            Err(_) => self.show_toast(failed()),
+            Err(e) => self.show_toast(delete_failed(&e)),
         }
     }
 

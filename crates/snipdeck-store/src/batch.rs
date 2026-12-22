@@ -263,7 +263,7 @@ impl Store {
         self.release_blobs(&post.release_scrubbed, true);
         self.release_blobs(&post.release, false);
         if post.checkpoint {
-            crate::store::checkpoint(&self.conn);
+            self.fold_log();
         }
     }
 }
@@ -546,6 +546,14 @@ macro_rules! repo_impls {
 
             fn create_group(&mut self, group: &Group, members: &[ItemId]) -> Result<()> {
                 self.writer(|cx| groups::create_group(cx, group, members))
+            }
+
+            fn import_groups(
+                &mut self,
+                list: ListId,
+                groups: &[(Group, Vec<ItemId>)],
+            ) -> Result<()> {
+                self.writer(|cx| groups::import_groups(cx, list, groups))
             }
 
             fn restore_group(

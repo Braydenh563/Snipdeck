@@ -24,10 +24,11 @@ use snipdeck_core::{
 
 use crate::{
     commands::{KeyWords, PHRASES},
+    controller::LeftOutWhy,
     item_editor::{AttachmentView, EditorProblem, SaveFailure, TemplateProblem},
     settings::{DockEdge, HotkeyAction, Theme},
     starter::StarterWords,
-    toast::ToastMessage,
+    toast::{NoTemplate, ToastMessage},
 };
 
 /// The text of the message box shown when the app cannot start, in the language selected now.
@@ -121,7 +122,6 @@ pub fn tray_chords(hotkeys: &crate::settings::Hotkeys) -> snipdeck_platform::tra
     snipdeck_platform::tray::TrayChords {
         panel: text(HotkeyAction::TogglePanel),
         picker: text(HotkeyAction::Picker),
-        capture: text(HotkeyAction::Capture),
     }
 }
 
@@ -184,6 +184,9 @@ where
         new_list: texts.get_new_list().into(),
         new_palette: texts.get_new_palette().into(),
         new_board: texts.get_new_board().into(),
+        blank_name: texts.get_blank_name().into(),
+        blank_date: texts.get_blank_date().into(),
+        blank: texts.get_blank().into(),
     }
 }
 
@@ -213,6 +216,20 @@ where
     }
 }
 
+/// The number `LeftOutTexts` knows a reason by.
+#[must_use]
+pub const fn left_out_code(why: LeftOutWhy) -> i32 {
+    match why {
+        LeftOutWhy::AsksPassword => 0,
+        LeftOutWhy::NoPassword => 1,
+        LeftOutWhy::OtherAccount => 2,
+        LeftOutWhy::KeyStore => 3,
+        LeftOutWhy::NoKey => 4,
+        LeftOutWhy::Damaged => 5,
+        LeftOutWhy::LibraryLocked => 6,
+    }
+}
+
 /// The sentence for an import warning, in the language selected for the UI: the Settings import
 /// preview lists these under "Will not be imported". The wording lives in the UI crate's
 /// `ImportTexts` global (Rust cannot reach the translation catalogs); `window` is the Settings
@@ -229,6 +246,7 @@ pub fn import_warning_text(window: &SettingsPage, warning: &Warning) -> String {
     let text = match warning {
         Warning::NewerMinorVersion { found } => texts.invoke_newer_minor_version(found.into()),
         Warning::UnknownEntries { count: n } => texts.invoke_unknown_entries(count(*n)),
+        Warning::OtherFiles { count: n } => texts.invoke_other_files(count(*n)),
         Warning::UnreferencedAssets { count: n } => texts.invoke_unreferenced_assets(count(*n)),
         Warning::SensitiveNeedKey { count: n } => texts.invoke_sensitive_need_key(count(*n)),
         Warning::CannotDecrypt { title } => texts.invoke_cannot_decrypt(title.into()),
@@ -237,6 +255,7 @@ pub fn import_warning_text(window: &SettingsPage, warning: &Warning) -> String {
         }
         Warning::SkippedByExport { count: n } => texts.invoke_skipped_by_export(count_u64(*n)),
         Warning::LossyText { name: n } => texts.invoke_lossy_text(name(n)),
+        Warning::WindowsText { name: n } => texts.invoke_windows_text(name(n)),
         Warning::TooLarge { name: n, size } => {
             texts.invoke_too_large(name(n), size_text(window, *size).into())
         }
@@ -272,9 +291,18 @@ fn note_text(
         Note::TriggerOnlyOne { label, triggers } => {
             texts.invoke_note_trigger_only_one(entry_label(texts, label), triggers.into())
         }
-        Note::TriggerNeedsSeparator { label, triggers } => {
-            texts.invoke_note_trigger_needs_separator(entry_label(texts, label), triggers.into())
+        Note::SwitchedOff { label } => texts.invoke_note_switched_off(entry_label(texts, label)),
+        Note::DateShift { what } => texts.invoke_note_date_shift(entry_label(texts, what)),
+        Note::DateLanguage { what, locale } => {
+            texts.invoke_note_date_language(entry_label(texts, what), locale.into())
         }
+        Note::AppFilter { what, apps } => {
+            texts.invoke_note_app_filter(entry_label(texts, what), apps.into())
+        }
+        Note::LooseMatching { label } => {
+            texts.invoke_note_loose_matching(entry_label(texts, label))
+        }
+        Note::CaseStyle { what } => texts.invoke_note_case_style(entry_label(texts, what)),
         Note::TriggerBadShape { label, triggers } => {
             texts.invoke_note_trigger_bad_shape(entry_label(texts, label), triggers.into())
         }
@@ -304,6 +332,19 @@ fn note_text(
             trigger,
             others,
         } => texts.invoke_note_trigger_overlap(title.into(), trigger.into(), others.into()),
+        Note::FirstRowImported { file } => texts.invoke_note_first_row_imported(file.into()),
+        Note::UnclosedQuote { file, row } => {
+            texts.invoke_note_unclosed_quote(file.into(), count(*row))
+        }
+        Note::GroupsFolded { count: n, list } => {
+            texts.invoke_note_groups_folded(count(*n), list.into())
+        }
+        Note::TriggerOnSensitive { item, trigger } => {
+            texts.invoke_note_trigger_on_sensitive(item.into(), trigger.into())
+        }
+        Note::ClipsUnreadable { count: n } => texts.invoke_note_clips_unreadable(count(*n)),
+        Note::SecretsLeftOut { count: n } => texts.invoke_note_secrets_left_out(count(*n)),
+        Note::ListNamesCut { count: n } => texts.invoke_note_list_names_cut(count(*n)),
         Note::TitleCut {
             count: n,
             title_chars,
@@ -373,7 +414,9 @@ where
         ToastMessage::LockedEditorKept => t.invoke_locked_editor_kept(),
         ToastMessage::LockedFillClosed => t.invoke_locked_fill_closed(),
         ToastMessage::UnlockFirst => t.invoke_unlock_first(),
-        ToastMessage::BackupNeedsPassword => t.invoke_backup_needs_password(),
+        ToastMessage::BackupNeedsPassword { count: n } => t.invoke_backup_needs_password(count(*n)),
+        ToastMessage::BackupPasswordAccepted => t.invoke_backup_password_accepted(),
+        ToastMessage::BackupPasswordLeft => t.invoke_backup_password_left(),
         ToastMessage::Saved { list } => t.invoke_saved(list.into()),
         ToastMessage::SavedFromClipboard { list } => t.invoke_saved_from_clipboard(list.into()),
         ToastMessage::NoColourOnClipboard => t.invoke_no_colour_on_clipboard(),
@@ -387,6 +430,7 @@ where
         ToastMessage::AddedTo { list, .. } => t.invoke_added_to(list.into()),
         ToastMessage::AddedFileText { list } => t.invoke_added_file_text(list.into()),
         ToastMessage::AddedSomeFiles { list } => t.invoke_added_some_files(list.into()),
+        ToastMessage::AddedSomeFilesText { list } => t.invoke_added_some_files_text(list.into()),
         ToastMessage::FilesNotAdded => t.invoke_files_not_added(),
         ToastMessage::FileMoved => t.invoke_file_moved(),
         ToastMessage::FilesTooLarge => t.invoke_files_too_large(),
@@ -400,6 +444,7 @@ where
         ToastMessage::NothingToSave => t.invoke_nothing_to_save(),
         ToastMessage::NothingToCapture => t.invoke_nothing_to_capture(),
         ToastMessage::MasterNotChanged => t.invoke_master_not_changed(),
+        ToastMessage::MasterReSealFailed => t.invoke_master_re_seal_failed(),
         ToastMessage::PaletteCopied { count, how } => {
             let how = snipdeck_colour::PaletteCopy::ALL
                 .iter()
@@ -500,6 +545,7 @@ where
         ToastMessage::TagDeleted { name } => t.invoke_tag_deleted(name.into()),
         ToastMessage::TagMerged { from, into } => t.invoke_tag_merged(from.into(), into.into()),
         ToastMessage::UndoStopped => t.invoke_undo_stopped(),
+        ToastMessage::UndoneAsText { action } => t.invoke_undone_as_text(action_word(&t, *action)),
         ToastMessage::HistoryStepLost => t.invoke_history_step_lost(),
         ToastMessage::Redone { action } => t.invoke_redone(action_word(&t, *action)),
         ToastMessage::ItemsMoved { count: n, list } => t.invoke_items_moved(count(*n), list.into()),
@@ -527,8 +573,13 @@ where
         ToastMessage::BackupRestored {
             items,
             in_trash,
-            locked,
-        } => t.invoke_backup_restored(count(*items), count(*in_trash), count(*locked)),
+            left_out,
+        } => t.invoke_backup_restored(
+            count(*items),
+            count(*in_trash),
+            left_out.map_or(0, |left| count(left.count)),
+            left_out.map_or(0, |left| left_out_code(left.why)),
+        ),
         ToastMessage::RestoreFailed(cause) => t.invoke_restore_failed(cause.code()),
         ToastMessage::DatabaseRebuilt {
             restored,
@@ -536,12 +587,15 @@ where
             kept,
             unreadable,
             missing_sensitive,
+            left_out,
         } => t.invoke_database_rebuilt(
             count(*restored),
             count(*recovered),
             kept.into(),
             *unreadable,
             count(*missing_sensitive),
+            left_out.map_or(0, |left| count(left.count)),
+            left_out.map_or(0, |left| left_out_code(left.why)),
         ),
         ToastMessage::RebuildNeedsRestart => t.invoke_rebuild_needs_restart(),
         ToastMessage::RebuildUnfinished => t.invoke_rebuild_unfinished(),
@@ -564,6 +618,8 @@ where
         ToastMessage::TypingUnavailable => t.invoke_typing_unavailable(),
         ToastMessage::TriggerOverlaps { other } => t.invoke_trigger_overlaps(other.into()),
         ToastMessage::KeyUnavailable => t.invoke_key_unavailable(),
+        ToastMessage::LibraryKeyNotOpened => t.invoke_library_key_not_opened(),
+        ToastMessage::CopyKeyUnavailable => t.invoke_copy_key_unavailable(),
         ToastMessage::ItemGone => t.invoke_item_gone(),
         ToastMessage::ListGone => t.invoke_list_gone(),
         ToastMessage::StorageFailed => t.invoke_storage_failed(),
@@ -571,6 +627,11 @@ where
         ToastMessage::NotOpened => t.invoke_not_opened(),
         ToastMessage::DraftNotSaved => t.invoke_draft_not_saved(),
         ToastMessage::ChangeFailed(cause) => t.invoke_change_failed(cause.code()),
+        ToastMessage::LibraryBeingChecked => t.invoke_library_being_checked(),
+        ToastMessage::DeleteFailed(cause) => t.invoke_delete_failed(cause.code()),
+        ToastMessage::NotPastedWindowChanged => t.invoke_not_pasted_window_changed(),
+        ToastMessage::PastedPartly => t.invoke_pasted_partly(),
+        ToastMessage::ClipboardNotPutBack => t.invoke_clipboard_not_put_back(),
         ToastMessage::ScreenshotFailed => t.invoke_screenshot_failed(),
         ToastMessage::ThemeSet(theme) => t.invoke_theme_set(match theme {
             Theme::System => 0,
@@ -582,6 +643,13 @@ where
             t.invoke_pinned(*on, i32::try_from(*count).unwrap_or(i32::MAX))
         }
         ToastMessage::Duplicated => t.invoke_duplicated(),
+        ToastMessage::NoTemplate(why) => t.invoke_no_template(match why {
+            NoTemplate::NotText => 0,
+            NoTemplate::Same => 1,
+            NoTemplate::TooDifferent => 2,
+            NoTemplate::TooLong => 3,
+            NoTemplate::EditorOpen => 4,
+        }),
         ToastMessage::ListAdded => t.invoke_list_added(),
         ToastMessage::ListSaved => t.invoke_list_saved(),
         ToastMessage::SwitchToManual { .. } => t.invoke_switch_to_manual(),
@@ -720,6 +788,7 @@ pub fn import_problem_text(
             texts.invoke_problem_not_phraseexpress()
         }
         ImportProblem::TooNew => texts.invoke_problem_too_new(),
+        ImportProblem::InUse => texts.invoke_problem_in_use(),
         ImportProblem::HistoryOff => texts.invoke_problem_history_off(),
         ImportProblem::HistoryUnavailable => texts.invoke_problem_history_unavailable(),
         ImportProblem::HistoryEmpty => texts.invoke_problem_history_empty(),

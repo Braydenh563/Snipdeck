@@ -130,7 +130,33 @@ Not findings, for the owner to decide:
 ## Not finished
 
 - No finding was reproduced by a test, and nothing was run on Windows.
-- The platform rows (A2-14 to A2-18) were not re-checked by the lead.
-- Not read: `crypto/provider.rs`, `codec.rs`, `unlock_binding.rs`, `hello_job.rs`, the bodies of
-  `doctor.rs`, `log.rs`, `diag.rs`, `crash.rs`, `cli.rs`, the MSIX COM registration, and the
-  duplicate and tag-merge paths for sensitive items.
+- The files and rows left unread here (`crypto/provider.rs`, `codec.rs`, `unlock_binding.rs`,
+  `hello_job.rs`, `doctor.rs`, `log.rs`, `diag.rs`, `crash.rs`, `cli.rs`, the MSIX manifest, the
+  duplicate and tag-merge paths, and a check of A2-14 to A2-18) were read in the third audit:
+  [audit-2026-12-20-perf-platform.md](audit-2026-12-20-perf-platform.md). Its verdicts, severities
+  included, stand.
+
+## Second pass, 2026-12-22 (read only)
+
+Adds `keys.rs`, `trash.rs`, `batch.rs` and `import.rs`, which the third audit did not cover, and
+reads the rest once more. Read: `keys.rs`, `trash.rs`, `batch.rs` (the transaction and after-commit code, not the trait
+forwarding), `log.rs`, `diag.rs`, `crash.rs`, the checks in `doctor.rs`, the decode and verify parts
+of `import.rs`, and the duplicate and tag-merge paths. No test was written for any line here and
+nothing ran on Windows.
+
+- **Sensitive items, duplicate and tag merge:** no finding. A copy keeps the Sensitive mark before it
+  is inserted, a locked library refuses it, and merging tags touches only the links.
+- **Log, diag, crash, doctor, trash, batch:** no finding. Log lines are cut at 400 characters in a
+  file capped at 128 KiB, the crash hook leaves out panic messages that are built at run time, and
+  the doctor reports counts and dates, not item text.
+- **`keys.rs`, low:** `older_keys` reads a key history that does not open as an empty one, so the next
+  key rotation replaces it and the keys of older backups are gone without a word. It needs a damaged
+  `history` column.
+- **`import.rs`, info:** decrypted Sensitive payloads are copied into an ordinary buffer
+  (`plain.to_vec()`) and stay in memory, not wiped, until the import ends.
+- **A2-15, confirmed by reading:** nothing in the app or platform crates asks whether the process runs
+  elevated.
+- **A2-16, confirmed by reading:** `importers/history.rs` checks size and emptiness only; no
+  secret-looking or password-page check.
+- **A2-17, confirmed by reading:** `Objects::open` compares no owner on an object that already exists.
+- **A2-18, confirmed by reading:** `parse_file` accepts a `\\server\share\file.snipdeck` path.

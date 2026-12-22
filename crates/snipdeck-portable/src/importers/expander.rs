@@ -20,15 +20,15 @@
 //! * Size limits are the same as the other importers: 5 MB per snip, [`MEMORY_BUDGET`] in all,
 //!   `options.limits.max_items` snips.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fs::File;
 use std::io::Read;
 use std::path::Path;
 
 use snipdeck_core::ItemKind;
 use snipdeck_core::Timestamp;
-use snipdeck_core::Trigger;
 use snipdeck_core::template::{Template, escape};
+use snipdeck_core::{Trigger, TriggerOptions};
 use snipdeck_store::name_key;
 
 use crate::decoded::Decoded;
@@ -69,9 +69,8 @@ pub(crate) struct Snip {
     pub name: Option<String>,
     /// What the source calls the typed shortcuts, in its order.
     pub abbreviations: Vec<String>,
-    /// Whether the source fires them the way Snipdeck does, on the last typed character. False
-    /// for Espanso `word` and `right_word` matches, which wait for a separator.
-    pub typed: bool,
+    /// How the trigger fires; `None` where the source had it switched off, so none is made.
+    pub fires: Option<TriggerOptions>,
     pub body: Body,
 }
 
@@ -177,8 +176,10 @@ fn trigger_of(snip: &Snip, label: &str, report: &mut ImportReport) -> Option<Tri
             continue;
         }
         // Taken as written: a space around it is part of the source's trigger, so it is not one.
-        match Trigger::new(raw) {
-            Ok(t) if chosen.is_none() && snip.typed => chosen = Some(t),
+        match (Trigger::new(raw), snip.fires) {
+            // Switched off at the source: the importer says so itself.
+            (_, None) => {}
+            (Ok(t), Some(options)) if chosen.is_none() => chosen = Some(t.with_options(options)),
             _ => unused.push(clean_label(raw, 40)),
         }
     }
@@ -186,8 +187,6 @@ fn trigger_of(snip: &Snip, label: &str, report: &mut ImportReport) -> Option<Tri
         let (label, triggers) = (label.to_string(), unused.join(", "));
         report.warn(Warning::Note(if chosen.is_some() {
             Note::TriggerOnlyOne { label, triggers }
-        } else if !snip.typed {
-            Note::TriggerNeedsSeparator { label, triggers }
         } else {
             Note::TriggerBadShape { label, triggers }
         }));
@@ -234,6 +233,8 @@ pub(crate) fn decode_snips(
     let mut lists: Vec<PlanList> = Vec::new();
     let mut by_key: HashMap<String, usize> = HashMap::new();
     let mut added = 0usize;
+    // Groups over the list limit, by key.
+    let mut folded: HashSet<String> = HashSet::new();
     for (index, snip) in snips.into_iter().enumerate() {
         let label = format!("snippet {}", index + 1);
         if added >= options.limits.max_items {
@@ -268,7 +269,11 @@ pub(crate) fn decode_snips(
             .unwrap_or_else(|| default_list.to_owned());
         let mut key = name_key(&group);
         if !by_key.contains_key(&key) && by_key.len() >= MAX_LISTS {
-            key = name_key(default_list);
+            let into = name_key(default_list);
+            if key != into {
+                folded.insert(key);
+            }
+            key = into;
         }
         let slot = if let Some(slot) = by_key.get(&key) {
             *slot
@@ -292,6 +297,12 @@ pub(crate) fn decode_snips(
         added += 1;
     }
 
+    if !folded.is_empty() {
+        report.warn(Warning::Note(Note::GroupsFolded {
+            count: folded.len(),
+            list: default_list.to_owned(),
+        }));
+    }
     let mut plan = Plan::default();
     if !lists.is_empty() {
         plan.boards.push(PlanBoard {

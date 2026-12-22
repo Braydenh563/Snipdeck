@@ -33,7 +33,7 @@ use snipdeck_portable::backup::BackupOutcome;
 use snipdeck_store::Store;
 
 use crate::{
-    archive_job::{self, ArchiveJob},
+    archive_job::{self, ArchiveJob, ArchiveOp},
     controller::{ArchiveEnd, Begun, Controller},
     crash,
     failure::Cause,
@@ -161,6 +161,17 @@ impl From<BackupOutcome> for BackupResult {
     }
 }
 
+/// What [`Jobs::check_integrity`] did.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum CheckResult {
+    /// Checked: one line per problem, none when healthy.
+    Done(Vec<String>),
+    /// A worker is checking; the outcome comes to [`Maintenance::integrity_finished`].
+    Started,
+    /// Not now (an import or a rebuild is running): it stays due for a later tick.
+    Deferred,
+}
+
 /// The three jobs, as the scheduler needs them. The app's implementation is [`ControllerJobs`];
 /// tests use a fake that records the calls.
 pub trait Jobs {
@@ -178,6 +189,12 @@ pub trait Jobs {
     /// A message for the log.
     fn purge_trash(&mut self) -> Result<usize, String>;
 
+    /// Whether a purge now would be refused because an import or a restore is being written:
+    /// it then stays due.
+    fn purge_held(&self) -> bool {
+        false
+    }
+
     /// The "Days in the Trash" setting: a forward clock jump longer than this would expire the
     /// whole Trash at once, so the purge waits a day (audit A2-8).
     fn trash_days(&self) -> u32;
@@ -190,12 +207,18 @@ pub trait Jobs {
     /// A message for the log.
     fn gc_blobs(&mut self) -> Result<usize, String>;
 
-    /// Checks the library; returns one line per problem (empty when healthy).
+    /// Whether a sweep now would delete nothing because a worker reads the files (today's
+    /// backup, started by the same tick): it then stays due.
+    fn gc_held(&self) -> bool {
+        false
+    }
+
+    /// Checks the library, here or on a worker.
     ///
     /// # Errors
     ///
     /// A message for the log.
-    fn check_integrity(&mut self) -> Result<Vec<String>, String>;
+    fn check_integrity(&mut self) -> Result<CheckResult, String>;
 
     /// Applies the Recent inbox's retention (the entry cap and the days kept), so a long session
     /// does not keep entries past their days and switching the inbox off does not stop it.
@@ -372,6 +395,8 @@ pub struct Maintenance {
     state: State,
     /// A worker is writing the daily backup.
     backup_running: bool,
+    /// A worker is checking the library.
+    integrity_running: bool,
 }
 
 impl std::fmt::Debug for Maintenance {
@@ -394,6 +419,7 @@ impl Maintenance {
             clock,
             state,
             backup_running: false,
+            integrity_running: false,
         }
     }
 
@@ -453,7 +479,7 @@ impl Maintenance {
             // Saved with the next save; a write on every tick would be churn.
             self.state.last_seen = Some(seconds);
         }
-        if !held && is_due(self.state.last_purge, seconds, INTERVAL) {
+        if !held && is_due(self.state.last_purge, seconds, INTERVAL) && !jobs.purge_held() {
             match jobs.purge_trash() {
                 Ok(count) => {
                     self.state.last_purge = Some(seconds);
@@ -464,33 +490,55 @@ impl Maintenance {
             }
         }
 
-        if is_due(self.state.last_gc, seconds, GC_INTERVAL) {
-            match jobs.gc_blobs() {
-                Ok(count) => {
-                    self.state.last_gc = Some(seconds);
-                    changed = true;
-                    outcomes.push(MaintenanceOutcome::BlobsSwept { count });
-                }
-                Err(e) => outcomes.push(MaintenanceOutcome::BlobSweepFailed(e)),
-            }
-        }
+        changed |= self.sweep(seconds, jobs, &mut outcomes);
 
-        if is_due(self.state.last_integrity, seconds, INTEGRITY_INTERVAL) {
+        if !self.integrity_running && is_due(self.state.last_integrity, seconds, INTEGRITY_INTERVAL)
+        {
             match jobs.check_integrity() {
-                Ok(problems) => {
-                    self.state.last_integrity = Some(seconds);
-                    changed = true;
-                    outcomes.push(if problems.is_empty() {
-                        MaintenanceOutcome::IntegrityOk
-                    } else {
-                        MaintenanceOutcome::IntegrityProblems(problems)
-                    });
+                Ok(CheckResult::Started) => self.integrity_running = true,
+                Ok(CheckResult::Deferred) => {}
+                Ok(CheckResult::Done(problems)) => {
+                    changed |= self.take_check(seconds, Ok(problems), &mut outcomes);
                 }
-                Err(e) => outcomes.push(MaintenanceOutcome::IntegrityFailed(e)),
+                Err(e) => changed |= self.take_check(seconds, Err(e), &mut outcomes),
             }
         }
 
         if changed {
+            self.save();
+        }
+        outcomes
+    }
+
+    /// Sweeps unused blob files when that is due and no worker holds them. Whether the state
+    /// changed.
+    fn sweep(
+        &mut self,
+        seconds: i64,
+        jobs: &mut dyn Jobs,
+        outcomes: &mut Vec<MaintenanceOutcome>,
+    ) -> bool {
+        if !is_due(self.state.last_gc, seconds, GC_INTERVAL) || jobs.gc_held() {
+            return false;
+        }
+        match jobs.gc_blobs() {
+            Ok(count) => {
+                self.state.last_gc = Some(seconds);
+                outcomes.push(MaintenanceOutcome::BlobsSwept { count });
+                true
+            }
+            Err(e) => {
+                outcomes.push(MaintenanceOutcome::BlobSweepFailed(e));
+                false
+            }
+        }
+    }
+
+    /// The due sweep, for when a worker that held it is done: the backup is due at the same
+    /// ticks as the sweep, so waiting for a later tick could mean never.
+    pub fn sweep_if_due(&mut self, jobs: &mut dyn Jobs) -> Vec<MaintenanceOutcome> {
+        let mut outcomes = Vec::new();
+        if self.sweep(self.clock.now().as_second(), jobs, &mut outcomes) {
             self.save();
         }
         outcomes
@@ -548,6 +596,44 @@ impl Maintenance {
         outcomes
     }
 
+    /// Takes what a check found. Whether the state changed.
+    fn take_check(
+        &mut self,
+        seconds: i64,
+        result: Result<Vec<String>, String>,
+        outcomes: &mut Vec<MaintenanceOutcome>,
+    ) -> bool {
+        match result {
+            Ok(problems) => {
+                self.state.last_integrity = Some(seconds);
+                outcomes.push(if problems.is_empty() {
+                    MaintenanceOutcome::IntegrityOk
+                } else {
+                    MaintenanceOutcome::IntegrityProblems(problems)
+                });
+                true
+            }
+            Err(e) => {
+                outcomes.push(MaintenanceOutcome::IntegrityFailed(e));
+                false
+            }
+        }
+    }
+
+    /// The outcome of a check a worker was running ([`CheckResult::Started`]). A failure leaves
+    /// the last-run time alone, so the next tick tries again.
+    pub fn integrity_finished(
+        &mut self,
+        result: Result<Vec<String>, String>,
+    ) -> Vec<MaintenanceOutcome> {
+        self.integrity_running = false;
+        let mut outcomes = Vec::new();
+        if self.take_check(self.clock.now().as_second(), result, &mut outcomes) {
+            self.save();
+        }
+        outcomes
+    }
+
     fn save(&self) {
         if let Err(e) = self.state.save(&self.data_dir) {
             crate::trace!("maintenance: cannot save {STATE_FILE}: {e}");
@@ -564,6 +650,8 @@ pub struct ControllerJobs<'a, C: Clipboard, K, T> {
     data_dir: &'a Path,
     /// The daily backup, when it went to a worker: the host runs it ([`spawn_backup`]).
     started: Option<ArchiveJob>,
+    /// The integrity check, when it went to a worker.
+    check: Option<ArchiveJob>,
 }
 
 impl<'a, C: Clipboard, K, T> ControllerJobs<'a, C, K, T> {
@@ -573,6 +661,7 @@ impl<'a, C: Clipboard, K, T> ControllerJobs<'a, C, K, T> {
             controller,
             data_dir,
             started: None,
+            check: None,
         }
     }
 }
@@ -601,6 +690,10 @@ where
             .map_err(|e| e.to_string())
     }
 
+    fn purge_held(&self) -> bool {
+        self.controller.store().writes_paused()
+    }
+
     fn trash_days(&self) -> u32 {
         self.controller.settings().trash_days
     }
@@ -611,10 +704,22 @@ where
             .map_err(|e| e.to_string())
     }
 
-    fn check_integrity(&mut self) -> Result<Vec<String>, String> {
+    fn gc_held(&self) -> bool {
+        self.controller.store().blob_sweep_held()
+    }
+
+    fn check_integrity(&mut self) -> Result<CheckResult, String> {
+        if self.controller.archive_writing() {
+            return Ok(CheckResult::Deferred);
+        }
+        if let Some(job) = self.controller.begin_integrity_check() {
+            self.check = Some(job);
+            return Ok(CheckResult::Started);
+        }
         self.controller
             .store()
             .check_integrity()
+            .map(CheckResult::Done)
             .map_err(|e| e.to_string())
     }
 
@@ -628,8 +733,8 @@ where
 pub struct Run {
     /// How many outcomes were reported to the controller.
     pub outcomes: usize,
-    /// The daily backup, when a worker is to write it: pass it to [`spawn_backup`] once no borrow
-    /// of the controller or the scheduler is held.
+    /// What a worker is to do (the daily backup, the integrity check or both): pass it to
+    /// [`spawn_backup`] once no borrow of the controller or the scheduler is held.
     pub backup: Option<ArchiveJob>,
 }
 
@@ -645,9 +750,18 @@ where
     T: Timing,
 {
     let data_dir = maintenance.data_dir.clone();
+    // Before the tick starts a reader of its own.
+    controller.checkpoint_if_owed();
     let mut jobs = ControllerJobs::new(controller, &data_dir);
     let outcomes = maintenance.tick(&mut jobs);
-    let backup = jobs.started.take();
+    let check = jobs.check.take();
+    let backup = match jobs.started.take() {
+        Some(mut job) => {
+            job.also = check.map(Box::new);
+            Some(job)
+        }
+        None => check,
+    };
     let count = outcomes.len();
     for outcome in outcomes {
         controller.report_maintenance(outcome);
@@ -658,11 +772,11 @@ where
     }
 }
 
-/// Hands the daily backup `job` to the archive offload. When it is done, on the UI thread, the
-/// controller raises its toast and `maintenance` notes the time. Returns whether anything was
-/// reported (so the host redraws); with the inline offload that is already known on return.
+/// Hands what [`run`] started to the archive offload. When a job is done, on the UI thread, the
+/// controller takes it, raises its toast and `maintenance` notes the time. With the inline
+/// offload that is already known on return.
 pub fn spawn_backup<C, K, T>(
-    job: ArchiveJob,
+    mut job: ArchiveJob,
     maintenance: &Rc<RefCell<Maintenance>>,
     controller: &Rc<RefCell<Controller<Store, C, K, T>>>,
 ) where
@@ -670,7 +784,11 @@ pub fn spawn_backup<C, K, T>(
     K: Keyboard + 'static,
     T: Timing + 'static,
 {
+    if let Some(also) = job.also.take() {
+        spawn_backup(*also, maintenance, controller);
+    }
     let maintenance = Rc::clone(maintenance);
+    let data_dir = maintenance.borrow().data_dir.clone();
     let controller = Rc::downgrade(controller);
     archive_job::offload().run(
         job,
@@ -680,13 +798,27 @@ pub fn spawn_backup<C, K, T>(
             };
             {
                 let mut controller = controller.borrow_mut();
-                if let ArchiveEnd::Daily(result) = controller.finish_archive(done) {
-                    let outcomes = maintenance
+                let outcomes = if done.op() == ArchiveOp::Check {
+                    let result = controller.finish_integrity_check(done);
+                    maintenance
                         .borrow_mut()
-                        .backup_finished(result.map(BackupResult::from));
-                    for outcome in outcomes {
-                        controller.report_maintenance(outcome);
-                    }
+                        .integrity_finished(result.map_err(|e| e.detail))
+                } else if let ArchiveEnd::Daily(result) = controller.finish_archive(done) {
+                    maintenance
+                        .borrow_mut()
+                        .backup_finished(result.map(BackupResult::from))
+                } else {
+                    Vec::new()
+                };
+                for outcome in outcomes {
+                    controller.report_maintenance(outcome);
+                }
+                // The worker's hold is over: a sweep its tick had to leave runs now.
+                let swept = maintenance
+                    .borrow_mut()
+                    .sweep_if_due(&mut ControllerJobs::new(&mut controller, &data_dir));
+                for outcome in swept {
+                    controller.report_maintenance(outcome);
                 }
             }
             crate::binding::redraw_all();
@@ -786,9 +918,12 @@ mod tests {
             self.sweeps += 1;
             self.gc_result.clone().unwrap_or(Ok(0))
         }
-        fn check_integrity(&mut self) -> Result<Vec<String>, String> {
+        fn check_integrity(&mut self) -> Result<CheckResult, String> {
             self.checks += 1;
-            self.integrity_result.clone().unwrap_or(Ok(Vec::new()))
+            self.integrity_result
+                .clone()
+                .unwrap_or(Ok(Vec::new()))
+                .map(CheckResult::Done)
         }
         fn prune_recent(&mut self) {
             self.prunes += 1;
