@@ -323,7 +323,10 @@ export component OnboardingWindow inherits Window {
     }
     changed dark => { Palette.dark = root.dark; }
     // A step's own controls (Back included) leave with the step: the keys go to Next again, which every step keeps (ux 2).
-    changed step => { next-button.take-focus(); }
+    changed step => {
+        steps-scroll.scroll-to(0px);
+        next-button.take-focus();
+    }
 
     scope := FocusScope {
         // The key scope is not a Tab stop: it has no ring, so a Tab onto it would change nothing on screen.

@@ -126,8 +126,9 @@ fn tab_keeps_every_nest_place_inside_its_list_in_a_short_tags_window() {
             let view = view.first().expect("the list");
             seen |= buttons(&h.component).iter().any(|b| {
                 b.accessible_label().as_deref() == Some("place 7")
-                    && b.absolute_position().y >= view.absolute_position().y - 0.5
-                    && bottom(b) <= bottom(view) + 0.5
+                    // With its focus ring, drawn 4px outside it.
+                    && b.absolute_position().y - 4.0 >= view.absolute_position().y - 0.5
+                    && bottom(b) + 4.0 <= bottom(view) + 0.5
             });
         }
         assert!(
@@ -306,10 +307,15 @@ fn a_short_toast_with_room_keeps_its_buttons_beside_the_message() {
         let message = by_id(&h.component, "Toast::message");
         let message = message.first().expect("the message");
         let (top, end) = (message.absolute_position().y, bottom(message));
-        for b in buttons(&h.component).into_iter().filter(|b| {
-            matches!(b.accessible_label().as_deref(), Some("Undo" | "Edit"))
-                && b.absolute_position().y > 500.0
-        }) {
+        let own: Vec<_> = buttons(&h.component)
+            .into_iter()
+            .filter(|b| {
+                matches!(b.accessible_label().as_deref(), Some("Undo" | "Edit"))
+                    && b.absolute_position().y > 500.0
+            })
+            .collect();
+        assert_eq!(own.len(), 2, "{scale}: the toast's two buttons");
+        for b in own {
             let middle = b.absolute_position().y + b.size().height / 2.0;
             if middle < top || middle > end {
                 bad.push(format!(
@@ -359,6 +365,30 @@ fn page_down_reads_the_welcome_step_to_its_end() {
         h.settle();
     }
     assert!(why(), "Page Down never brought the step's end in");
+
+    // The next step starts at its top, not where this one was left.
+    let labels = |c: &OnboardingWindow| {
+        ElementQuery::from_root(c)
+            .match_descendants()
+            .find_all()
+            .into_iter()
+            .filter_map(|e| Some((e.accessible_label()?.to_string(), e.absolute_position().y)))
+            .collect::<Vec<_>>()
+    };
+    editor::onboarding(&h.component, 1);
+    h.settle();
+    let fresh = Harness::new(OnboardingWindow::new, 760, 672);
+    fresh
+        .component
+        .global::<SystemLook<'_>>()
+        .set_text_scale(2.25);
+    editor::onboarding(&fresh.component, 1);
+    fresh.settle();
+    assert_eq!(
+        labels(&h.component),
+        labels(&fresh.component),
+        "step 2 after paging step 1"
+    );
 }
 
 #[test]
@@ -390,4 +420,27 @@ fn the_recent_question_is_on_screen_at_225_percent_in_every_language() {
     }
     language("");
     assert!(bad.is_empty(), "{bad:?}");
+}
+
+#[test]
+fn a_long_toast_is_not_squeezed_beside_its_buttons() {
+    let mut bad = Vec::new();
+    for width in (320..=400).step_by(8) {
+        for (undo, edit) in [("Undo", "Edit"), ("Rückgängig", "Bearbeiten")] {
+            let h = Harness::new(PanelWindow::new, width, 520);
+            h.component.set_toast_text(
+                "The list was moved to another board and its items went with it".into(),
+            );
+            h.component.set_toast_undo_label(undo.into());
+            h.component.set_toast_edit_label(edit.into());
+            h.settle();
+            let message = by_id(&h.component, "Toast::message");
+            let w = message.first().expect("the message").size().width;
+            // Ten text sizes: narrower, a sentence runs down the toast a word or two at a time.
+            if w < 130.0 {
+                bad.push(format!("{width}, {undo}: the message is {w} wide"));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{bad:#?}");
 }

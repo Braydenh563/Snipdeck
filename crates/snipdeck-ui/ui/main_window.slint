@@ -2922,7 +2922,8 @@ export component MainWindow inherits Window {
                                 root.act(ItemAction.edit, root.cur);
                                 return accept;
                             }
-                            if (event.text == Key.Delete && items-scope.has-focus) {
+                            // With nothing highlighted, Delete does nothing.
+                            if (event.text == Key.Delete && items-scope.has-focus && root.selected-count > 0) {
                                 root.act(root.in-trash ? ItemAction.delete-forever : ItemAction.delete, root.cur);
                                 return accept;
                             }
