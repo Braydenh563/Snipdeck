@@ -811,6 +811,31 @@ fn a_blob_sweep_held_by_the_backup_stays_due() {
     assert_eq!(m.borrow().state().last_gc, Some(now().as_second()));
 }
 
+/// Ticks more than 6 h apart each start a backup, which holds the sweep: it runs when the
+/// backup is done, once a day.
+#[test]
+fn the_blob_sweep_runs_when_the_backup_of_its_tick_is_done() {
+    const SEVEN_HOURS: i64 = 7 * 3600;
+    let dir = tempfile::tempdir().expect("dir");
+    let clock = FixedClock::new(now());
+    let ctl = Rc::new(RefCell::new(start_at(dir.path(), &clock)));
+    let m = Rc::new(RefCell::new(Maintenance::new(
+        dir.path(),
+        Box::new(clock.clone()),
+    )));
+
+    let mut swept = Vec::new();
+    for n in 0..9 {
+        let at = now().as_second() + n * SEVEN_HOURS;
+        clock.set(Timestamp::from_second(at).expect("a time"));
+        let jobs = tick(&m, &ctl).expect("the backup is due at every tick");
+        snipdeck_app::maintenance::spawn_backup(jobs, &m, &ctl);
+        let last = m.borrow().state().last_gc.expect("swept by now");
+        swept.push((last - now().as_second()) / SEVEN_HOURS);
+    }
+    assert_eq!(swept, [0, 0, 0, 0, 4, 4, 4, 4, 8]);
+}
+
 /// The check must not start beside an import (or a rebuild) that is being read or written: it
 /// stays due and runs at a later tick.
 #[test]
