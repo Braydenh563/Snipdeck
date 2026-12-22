@@ -416,6 +416,13 @@ fn the_form_exposes_roles_and_labels_to_assistive_technology() {
 /// The invoice template, rewritten to ask for one of each richer kind: a multi-line body, a
 /// date and a tick box.
 fn rich_rig() -> Rig {
+    template_rig(
+        "{multiline:Body}\nDue {pickdate:Due|%F}{optional:PS}\nP.S. thanks{/optional}",
+    )
+}
+
+/// The invoice template rewritten to `text`.
+fn template_rig(text: &str) -> Rig {
     let mut store = demo::store(now()).expect("demo store");
     let mut template = store
         .all_items()
@@ -423,7 +430,6 @@ fn rich_rig() -> Rig {
         .into_iter()
         .find(|i| i.title == "Invoice reminder")
         .expect("the template");
-    let text = "{multiline:Body}\nDue {pickdate:Due|%F}{optional:PS}\nP.S. thanks{/optional}";
     template.preview = text.into();
     let content = Content::Inline(Inline::new(text.as_bytes().to_vec()).expect("inline"));
     let formats = Formats::new(vec![Format::Text(content)]).expect("formats");
@@ -539,6 +545,21 @@ fn a_required_field_with_only_spaces_is_flagged_and_focused_and_nothing_is_paste
             FormTexts::get(&form).invoke_field_required().as_str(),
             "the spaces-only field says it is required"
         );
+    });
+}
+
+/// Audit round 6, B F5: Enter on the field before a switched-off last one walked to Cancel.
+#[test]
+fn enter_passes_a_switched_off_last_field_and_pastes() {
+    on_ui_thread(|| {
+        let r = template_rig("Hi {field:Name}{optional:Why}, because {field:Reason}{/optional}.");
+        let (_p, form) = r.open_form(false);
+        type_text(form.window(), "Alice");
+        press(form.window(), &key(Key::Return));
+        // The option stays off, so Reason is switched off and there is nowhere left to go.
+        press(form.window(), &key(Key::Return));
+        assert!(!form.window().is_visible(), "submitted");
+        assert_eq!(r.ctl.borrow().services().keyboard.sent.len(), 1, "pasted");
     });
 }
 
