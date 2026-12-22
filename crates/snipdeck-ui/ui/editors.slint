@@ -1368,7 +1368,7 @@ export component ItemEditor inherits Window {
                                 // The way out of the Tab trap is also in the field's accessible description (blind 4, M8).
                                 description: (root.kind-index == 1 || root.kind-index == 3) ? @tr("Tab indents. Press Esc, then Tab, to leave the field.") : "";
                                 // Replace acts on the match selected here, from its own button.
-                                keep-selection: false;
+                                keep-selection: true;
                                 min-lines: 6;
                                 max-lines: 14;
                                 monospace: (root.kind-index == 1) != root.mono-flip;
@@ -1638,7 +1638,7 @@ export component ItemEditor inherits Window {
                             accessible-role: none;
                         }
                         Text {
-                            text: @tr("Choose one to add it where the cursor is, or select some text first to turn it into one. It is filled in when you use the item.");
+                            text: @tr("Choose one to add it where the cursor is. It is filled in when you use the item.");
                             color: Theme.text-secondary;
                             font-family: Fonts.sans;
                             font-size: Type.sm;
