@@ -78,7 +78,7 @@ editor, the **Placeholders** list inserts one for you.
 **The short way.** You do not have to type a placeholder to have Snipdeck ask for something. In a Text, Code or Template item, select the part of the text that
 changes, such as a customer's name, press **Ask each time…** above the text and name the question. The item becomes a
 template that asks for it at each use, with the words you selected already filled in. When the same words are elsewhere in the text,
-one tick puts the answer there as well. **Undo** brings the text and the kind back. (Texts over 16 KB open in parts and do not offer it.)
+one tick puts the answer there as well. **Undo**, or Ctrl+Z straight after, brings the text and the kind back. (Texts over 16 KB open in parts and do not offer it.)
 
 | Placeholder | What you get |
 |---|---|
