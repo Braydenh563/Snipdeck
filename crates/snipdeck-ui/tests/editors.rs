@@ -740,7 +740,6 @@ fn leaving_a_scrolled_text_with_a_selection_does_not_scroll_it_back() {
     h.component.invoke_open_find();
     h.settle();
     h.component.invoke_place_selection(0, 4);
-    h.settle();
     let field = ElementHandle::find_by_accessible_label(&h.component, "Content")
         .find(|e| e.accessible_role() == Some(AccessibleRole::TextInput))
         .expect("the content field");
@@ -762,13 +761,11 @@ fn leaving_a_scrolled_text_with_a_selection_does_not_scroll_it_back() {
                 delta_x: 0.0,
                 delta_y,
             });
-        h.settle();
     };
     wheel(-400.0);
     let scrolled = text(&render(&h));
     assert!(top != scrolled, "the wheel scrolled the text");
     h.component.invoke_open_find();
-    h.settle();
     assert!(
         text(&render(&h)) == scrolled,
         "the text stayed where it was"
