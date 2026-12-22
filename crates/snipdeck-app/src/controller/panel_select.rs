@@ -304,15 +304,13 @@ where
             .map(|items| items.into_iter().map(|i| (i.id, i.sensitive)).collect())
             .unwrap_or_default();
         for id in ids.iter().copied() {
-            let sensitive = match shown.get(&id) {
-                Some(sensitive) => *sensitive,
-                None => match self.store.item(id) {
-                    Ok(item) => item.sensitive,
-                    Err(_) => {
-                        gaps.unreadable += 1;
-                        continue;
-                    }
-                },
+            let sensitive = shown
+                .get(&id)
+                .copied()
+                .or_else(|| self.store.item(id).ok().map(|item| item.sensitive));
+            let Some(sensitive) = sensitive else {
+                gaps.unreadable += 1;
+                continue;
             };
             if sensitive {
                 gaps.sensitive += 1;

@@ -1771,13 +1771,13 @@ bulk_delete | crates/snipdeck-app/src/controller/panel_select.rs:263
 bulk_copy | crates/snipdeck-app/src/controller/panel_select.rs:270
 panel_copy_selection | crates/snipdeck-app/src/controller/panel_select.rs:277
 copy_items | crates/snipdeck-app/src/controller/panel_select.rs:288
-move_to_list | crates/snipdeck-app/src/controller/panel_select.rs:352
-label_items | crates/snipdeck-app/src/controller/panel_select.rs:382
-choose_menu_view | crates/snipdeck-app/src/controller/panel_select.rs:409
-order_target | crates/snipdeck-app/src/controller/panel_select.rs:524
-choose_second_level | crates/snipdeck-app/src/controller/panel_select.rs:532
-choose_tag | crates/snipdeck-app/src/controller/panel_select.rs:572
-trash_with_undo | crates/snipdeck-app/src/controller/panel_select.rs:599
+move_to_list | crates/snipdeck-app/src/controller/panel_select.rs:350
+label_items | crates/snipdeck-app/src/controller/panel_select.rs:380
+choose_menu_view | crates/snipdeck-app/src/controller/panel_select.rs:407
+order_target | crates/snipdeck-app/src/controller/panel_select.rs:522
+choose_second_level | crates/snipdeck-app/src/controller/panel_select.rs:530
+choose_tag | crates/snipdeck-app/src/controller/panel_select.rs:570
+trash_with_undo | crates/snipdeck-app/src/controller/panel_select.rs:597
 
 ### crates/snipdeck-app/src/controller/recent_ctl.rs
 

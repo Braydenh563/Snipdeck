@@ -924,6 +924,11 @@ msgid_plural "Copied, without {} items that have no text"
 msgstr[0] "Kopiert, ohne {} Textbaustein, der keinen Text hat"
 msgstr[1] "Kopiert, ohne {} Textbausteine, die keinen Text haben"
 
+msgid "Copied, without {} item that has no text or could not be read"
+msgid_plural "Copied, without {} items that have no text or could not be read"
+msgstr[0] "Kopiert, ohne {} Textbaustein, der keinen Text hat oder nicht gelesen werden konnte"
+msgstr[1] "Kopiert, ohne {} Textbausteine, die keinen Text haben oder nicht gelesen werden konnten"
+
 msgid "Copied, without {} item that is sensitive, has no text or could not be read"
 msgid_plural "Copied, without {} items that are sensitive, have no text or could not be read"
 msgstr[0] "Kopiert, ohne {} Textbaustein, der vertraulich ist, keinen Text hat oder nicht gelesen werden konnte"
@@ -2907,6 +2912,9 @@ msgstr "Nichts kopiert. Diese Textbausteine sind vertraulich, haben keinen Text 
 
 msgid "Nothing copied. These items could not be read."
 msgstr "Nichts kopiert. Diese Textbausteine konnten nicht gelesen werden."
+
+msgid "Nothing copied. These items have no text or could not be read."
+msgstr "Nichts kopiert. Diese Textbausteine haben keinen Text oder konnten nicht gelesen werden."
 
 msgid "Nothing copied. These items have no text."
 msgstr "Nichts kopiert. Diese Textbausteine haben keinen Text."

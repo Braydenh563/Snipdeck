@@ -917,6 +917,10 @@ msgid "Copied, without {} item that has no text"
 msgid_plural "Copied, without {} items that have no text"
 msgstr[0] "テキストのないスニペット {} 件を除いてコピーしました"
 
+msgid "Copied, without {} item that has no text or could not be read"
+msgid_plural "Copied, without {} items that have no text or could not be read"
+msgstr[0] "テキストがない、または読み取れないスニペット {} 件を除いてコピーしました"
+
 msgid "Copied, without {} item that is sensitive, has no text or could not be read"
 msgid_plural "Copied, without {} items that are sensitive, have no text or could not be read"
 msgstr[0] "機密、テキストなし、または読み取れないスニペット {} 件を除いてコピーしました"
@@ -2886,6 +2890,9 @@ msgstr "何もコピーしていません。これらのスニペットは機密
 
 msgid "Nothing copied. These items could not be read."
 msgstr "何もコピーしていません。これらのスニペットは読み取れませんでした。"
+
+msgid "Nothing copied. These items have no text or could not be read."
+msgstr "何もコピーしていません。これらのスニペットはテキストがないか、読み取れませんでした。"
 
 msgid "Nothing copied. These items have no text."
 msgstr "何もコピーしていません。これらのスニペットにはテキストがありません。"

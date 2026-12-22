@@ -260,10 +260,12 @@ fn samples() -> Vec<ToastMessage> {
         M::CopiedWithout(gaps(0, 2, 0)),
         M::CopiedWithout(gaps(0, 0, 1)),
         M::CopiedWithout(gaps(1, 1, 0)),
+        M::CopiedWithout(gaps(0, 1, 1)),
         M::NothingCopied(gaps(2, 0, 0)),
         M::NothingCopied(gaps(0, 2, 0)),
         M::NothingCopied(gaps(0, 0, 2)),
         M::NothingCopied(gaps(1, 1, 0)),
+        M::NothingCopied(gaps(0, 1, 1)),
         M::CopiedElevated { app: s("Outlook") },
         M::CopiedNothingFocused { app: s("Outlook") },
         M::CopiedExcluded { app: s("Outlook") },
@@ -704,6 +706,14 @@ fn copying_several_items_says_what_was_left_out() {
         assert_eq!(
             without(1, 2, 0),
             "Copied, without 3 items that are sensitive, have no text or could not be read"
+        );
+        assert_eq!(
+            without(0, 1, 1),
+            "Copied, without 2 items that have no text or could not be read"
+        );
+        assert_eq!(
+            nothing(0, 1, 1),
+            "Nothing copied. These items have no text or could not be read."
         );
         assert_eq!(
             nothing(2, 0, 0),
