@@ -4,13 +4,16 @@
 The build carries an uncommitted test-only patch: high contrast and text size from the environment, a clipboard bridge, file dialogs through zenity.
 Raw reports: `a-p1.md` to `a-p5.md`. "Repeated" means the coordinator did the steps again in a fresh instance and measured the result; library state was read from `snipdeck.db`.
 
-Status: P1 (keyboard) and P3 (low vision) are still running. P2, P4 and P5 are finished and repeated.
+Counts: 7 high, 23 medium, 13 low. No crash. Data loss: H3 (groups) and H6 (no backup of the first day). One blocked task: one list back out of a backup (P3), a known limit.
+Known or new: the audit comparison, the finish plan and `now.md` were searched by keyword. Known: M14 and M23 (named in `docs/SPEC.md` as not built), M1 (by design, wording open). Related: M12 (audit row 25, Recent without an undo step). No match for the rest, so they are taken as new.
 
 ## Tasks
 
 | Persona | Done | Done with trouble | Not done |
 |---|---|---|---|
+| P1 keyboard only | 1, 3, 4, 9, library in use | 2, 5, 6, 7, 8, 10, 11, damaged library, failed update (own items not recovered) | none |
 | P2 screen reader | 1-5, 9, 11, 12, failed start | 6 sections, 7 delete and restore, 8 Recent, 10 password | none |
+| P3 low vision | 1, 2, 4, 6, 9, 11, 12 | 3, 5, 7, 10 | 8 in part: one list out of a backup |
 | P4 first-time mouse user | 1, 3, 4, 5, 6, 8, 11, 12, library in use, failed start | 2, 7, 9, damaged library | 10 change a colour in many items |
 | P5 daily power user | 1, 2, 4, 5, 6, 8, 12, 13, 14, 15 | 3 search and filter, 9 delete and backup, 11 password | 7 replace a word in many items, 10 export one list and import with choices |
 
@@ -39,12 +42,24 @@ Status: P1 (keyboard) and P3 (low vision) are still running. P2, P4 and P5 are f
 ### H4. The keyboard goes dead in the Main window
 - Steps A: open a list, Ctrl+N, add an item, Ctrl+F, type `zzz`, Escape. Steps B: sidebar on Recent, arrow down to a list, Enter.
 - Measured: "no focused element" in the accessibility tree; Down, Ctrl+F and Ctrl+N do nothing until Tab. A: 2 of 2, B: 1 of 1. P2: 3 fresh starts for A, 4 times B; only after the inline form was used once.
+- Steps C, by keyboard only: Recent, Tab to "Open Settings", Enter, turn the switch on, Escape. Measured: no focused element; Down and Ctrl+F do nothing. 1 of 1, P1 as well. With a mouse click on "Open Settings" the focus came back.
 - Likely: focus is given to a list or form element that is made again when the list comes back; `main_window.slint`. Effort M.
 
 ### H5. Delete, Ctrl+Z, Delete trashes a different item
 - Steps: click BBB, Delete, Ctrl+Z, Delete.
 - Measured: after the undo no row is `selected`, the pane shows CCC, the second Delete trashes CCC. 1 of 1; P2 twice. The toasts ("Moved 1 item to the Trash", "Restored 1 item") name nothing.
 - Undo should select what it brought back. Likely `crates/snipdeck-app/src/controller/history_ctl.rs`. Effort S.
+
+### H6. What is made on the first day is in no backup
+- Steps: first start, add MINE1 to MINE3, restart normally, then start on a damaged database.
+- Measured: the app opens with the 5 sample items. The only backup file was written at the first start; none of the three is in it. A restart on the same day writes no new one. Restore: "Nothing to restore: your library already has everything in that backup". P1 lost 13 to 14 items this way, and after the failed update too.
+- Import refuses the set-aside `snipdeck.db`. After "Back up now" P1's restore worked.
+- Likely: `crates/snipdeck-portable/src/backup.rs:275` skips when today's file exists, so on any day the backup is as old as that day's first run. Effort S.
+
+### H7. High contrast: lists that open from a field do not show which row is chosen
+- Steps: high contrast, Settings, open "Jump to a section", press Down twice.
+- Measured: the focus moves from "Appearance" to "Panel layout"; the two screenshots differ by 0 pixels (14,807 without high contrast). P3 saw the same for "List" and "Change the text". Crop: `img/hc-dropdown.png`.
+- Likely: `bg-overlay-hover` in `crates/snipdeck-ui/ui/theme.slint:142` is the window colour in high contrast, and `dropdown_window.slint` gives its `MenuItem` no ring. Effort S.
 
 ## Medium
 
@@ -66,10 +81,12 @@ Status: P1 (keyboard) and P3 (low vision) are still running. P2, P4 and P5 are f
 | M14 | No replace across items, no change of colour for several | P4 and P5 both could not do the task; only "Find and replace" inside one item exists (`docs/SPEC.md:110`) | feature | L |
 | M15 | Folded or unfolded is not told to a screen reader | Both read `push button "group One, 2 items"` with the same states | `GroupHeader` | S |
 | M16 | After "Master password set" the focus is on a switched-off field | Focus on "Repeat the new password", read only; Escape does not close Settings. Tab helps | `master_password.slint` | S |
-| M18 | High contrast: lists that open from a field ("Jump to a section", "List") do not show which row is chosen | Two Down presses move the focus from "Appearance" to "Panel layout"; the two screenshots differ by 0 pixels (14,807 without high contrast). Crop: `img/hc-dropdown.png` | `theme.slint:142`: `bg-overlay-hover` is the window colour in high contrast; `dropdown_window.slint` gives its `MenuItem` no ring | S |
-| M19 | The fill-in form shrinks when a required answer is missing, at a scale above 100% | Ctrl+Enter with empty fields: 990x803 to 720x479 at 225%, 660x536 to 480x417 at 150%; the field and its message are cut. At 100% it grows as it should. Crop: `img/fill-shrinks.png`. The scale comes from `SLINT_SCALE_FACTOR` and the stand-in host may report 100%, so check at 150% on Windows | `fill_binding.rs:261` `place` | S |
+| M18 | Panel at Windows text size 225%: a card does not fit, and the add form hides its text field | Panel 369x500: the item list has 17 px for a card of 93 px, the hint takes about 180 px; after Ctrl+N no text field is visible and the Add button reads "…". Crop: `img/panel-large-text.png`. Rated high by P3; the Panel can be made larger | `panel.slint`, `text_scale.rs` | M |
+| M19 | After the first question is made, Tab indents, so the next step overwrites text | After "Ask each time…" three Tabs stay in the field; the stored text ends in 12 spaces. The hint "Tab indents. Press Esc, then Tab" is in the accessibility tree; P1 did not see it on screen | `editors.slint` | S |
 | M20 | Help > Shortcuts cannot be scrolled from the keyboard | Page Down three times: 0 pixels change; Tab only goes between the search box, the tabs and a stop without a name | Help window | S |
 | M21 | "Keep editing" in the unsaved-changes question loses the focus | Edit CCC, type, Escape, "Keep editing": no focused element | editor | S |
+| M22 | An empty answer is pasted without a word when the question has a suggestion | `Ship to {field:City|Leeds}`, clear the field, Ctrl+Enter: "Ship to " was pasted. A field without a suggestion is "Required". "Ask each time…" always makes the kind with a suggestion | `fill.rs:376` `missing` | S |
+| M23 | One list cannot be brought back from a backup, and Import offers no choice | P3 and P5; not measured again. Known: DATA-34 in `docs/SPEC.md:307` | feature | L |
 | M17 | A copy or paste of a locked item is forgotten after unlocking | Ctrl+C on Door, unlock: "Library unlocked", nothing copied | `lock_ctl.rs`, `use_ctl.rs` | M |
 
 ## Low
@@ -86,9 +103,12 @@ Status: P1 (keyboard) and P3 (low vision) are still running. P2, P4 and P5 are f
 | L8 | Find and replace needs two steps to show Replace; the "Ask each time…" tip covers the text; "restore from a backup" on the failed start has no button of that name | Read from the testers' crops, not measured again |
 | L9 | "Group…" on an item that is in a group makes a group inside it at once | Ctrl+G on AAA in "One": `item_groups` has "Group" with a parent before a name is typed |
 | L10 | High contrast: the copy icons of a colour are in the colour for switched-off things | `colour_block.slint:114` uses `text-tertiary`, which is the grey-text colour |
+| L11 | High contrast: example text in an empty field looks typed | "notepad.exe" in an empty field is white like typed text (Settings, Programs) |
+| L12 | Alt+Down on the last item of a group also jumps over the next item; the position counts one too many | BBB (last in "One"): order A C B D; toast "Moved to position 4 of 5" with 4 items |
+| L13 | At 225% the "Detail pane" button is on but no pane shows | Button `pressed`, no pane in the tree with an item selected |
 
 ## What worked well
-- All three finished testers praised "Make a template from these…", the fill-in form with its live preview, required errors and "Use last answers".
+- All five testers praised "Make a template from these…", the fill-in form with its live preview, required errors and "Use last answers".
 - Start-up trouble (library in use, failed update): calm text, safe button first, "Nothing is deleted". P5 got 418 of 418 items back in both cases.
 - Import of 400 rows: text, titles, folders and order identical to the file. Ten undo and redo steps without a difference.
 - Backup buttons carry their date; the preview says what will be added. The wrong password is told properly.
@@ -96,16 +116,17 @@ Status: P1 (keyboard) and P3 (low vision) are still running. P2, P4 and P5 are f
 ## What the test build could have caused
 - Clipboard: a copy is passed on to X, a clear is not. This caused the retracted "secret stays after a lock".
 - Paste: the text is noted in a file, no program receives it, and the timer behind it stands still. This explains "Used" one behind and the late second Enter. M17 was read from the toast and the clipboard, not from a paste.
-- Scale: set through the environment, not by a monitor. M19 may depend on it.
-- High contrast: one fixed set of colours. M18 and L10 follow from the token, not from the set.
+- Scale: set through the environment, while the stand-in monitor always says 100%, and the cut to the screen's work area exists only on Windows (`native_window.rs`, `monitor_near_cursor`). This caused two of P3's highs, see below.
+- High contrast: one fixed set of colours. H7 and L10 follow from the token, not from the set.
 - Key store and file dialogs are stand-ins; no finding depends on them. The window manager places the windows, so nothing is claimed about window order or place.
-- The driver reads AT-SPI, not UIA. L5, M15 and the focus findings (H4, M16, M21) need one look with a Windows screen reader.
+- The driver reads AT-SPI, not UIA. L5, M15 and the focus findings (H4, M16, M20, M21) need one look with a Windows screen reader.
 - H1, H2, H3, H5, M1, M3, M4, M5, M8, M11, M12 and M13 were read from the database or the window and touch none of the patched files.
 
 ## Not repeated
 - P1: a toast that ends while "Delete for good?" is open drops the focus. Three tries with the toast ending under the open dialog: focus stayed on Cancel, Tab stayed inside except for one stop on the dialog itself, Escape closed it.
 - P1: "Go to Trash" loses the focus: once, the focus was in the list for 8 s and Ctrl+F worked.
-- P1: Alt+Down skips an item: every press moved one place.
+- P3: the fill-in form and the editor shrink at 150% and 225%. They do here (990x803 to 720x479; 1260x1175 to 945x855), but the form is 417 px high at both 100% and 150%, and the new widths are the minimum widths: the size is computed for a 100% monitor. An artefact of the stand-in; one look at 150% on Windows.
+- P3: the Main window is larger than the screen (2430x1823 at 225% with text 225%). Measured here too, but Windows cuts the size to the work area in `fit_logical`. One look on Windows.
 - P5: "a copied secret stays on the clipboard after a lock". An artefact of the test build: the clear is not passed on to the X clipboard. `lock_now()` calls the clear at once (read in `lock_ctl.rs`). To be looked at on Windows.
 - P1, P4: "Used" is one behind, and every second Enter lands late. The stand-in for the paste timer in the Linux build does not advance by itself. To be looked at on Windows.
 - P5: "Lock now" dead for five clicks (P5 failed to repeat it twice); trigger `;o12` lost after undoing a restore (seen once, not tried by me); Recent off although Yes was chosen (once).
