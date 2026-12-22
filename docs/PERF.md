@@ -162,6 +162,10 @@ Measured in audit A3 (`docs/reviews/audit-2026-12-20-perf-platform.md`, row A3-7
 | With 100 texts of 1 MiB and 25 MiB of pictures | about 110 MiB | 452 MiB (database 328 MiB, blobs 126 MiB) | database about 3 |
 
 An export of the second library is 45.6 MiB: it holds the items, not the index.
-There is no budget for the folder's size. Two ways to shrink it are known and not taken: index
-only the first part of a long text, or FTS5 `detail=none` (about half the index, at the cost of
-phrase checks). Both change what search finds, so they belong with the search work (A3-3, A3-4).
+There is no budget for the folder's size. Since 2026-12-22 only the first 256 KiB of a text is
+indexed (A3-4; `fts::BODY_INDEX_LIMIT`), so a long text no longer costs the index its whole length
+(the table above was measured before that). Saving a new item with an 8 MiB text took about
+420 ms before and 25 ms after (a 1 MiB text: 50 ms and 11 ms; Linux container, store
+crate built at `opt-level=3`, three saves each). A text already saved keeps its whole-text index
+until it is saved again. One more way to shrink the index is known and not taken: FTS5
+`detail=none` (about half of it, at the cost of phrase checks).

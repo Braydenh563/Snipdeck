@@ -14,7 +14,7 @@
 mod common;
 
 use common::*;
-use snipdeck_core::{Format, Formats, INLINE_LIMIT, Item, ItemKind, Placement};
+use snipdeck_core::{Format, Formats, INLINE_LIMIT, Item, ItemId, ItemKind, Placement};
 use snipdeck_store::{BlobStore, ItemRepo, Store, TrashRepo, Trashable};
 
 fn setup() -> (Store, snipdeck_core::List) {
@@ -391,4 +391,26 @@ fn a_long_query_keeps_every_one_of_its_words() {
     assert_eq!(s.search_lookups(), 24);
     s.search(&query).unwrap();
     assert_eq!(s.search_lookups(), 24, "asked again with nothing changed");
+}
+
+#[test]
+fn only_the_start_of_a_very_long_text_is_searched() {
+    let mut s = store();
+    let b = board(&mut s, "B");
+    let l = list(&mut s, b.id, "L");
+    // Two-byte characters, so the 256 KiB cut falls inside one unless it is made between them.
+    let filler = "é".repeat(128 << 10);
+    let text = format!("a early-word {filler} late-word");
+    let long = Item::new(l.id, "Long title-word".into(), ItemKind::Text, at(1));
+    let content = s.put(text.into_bytes()).unwrap();
+    let formats = Formats::new(vec![Format::Text(content)]).unwrap();
+    s.insert_item(&long, &formats, Placement::Last).unwrap();
+    assert_eq!(found(&s, "early-word"), [long.id]);
+    assert_eq!(found(&s, "title-word"), [long.id]);
+    assert_eq!(found(&s, "late-word"), [] as [ItemId; 0]);
+    // Saving again (a new title only) keeps the same limit.
+    let mut renamed = s.item(long.id).unwrap();
+    renamed.title = "Renamed".into();
+    s.update_item(&renamed, None).unwrap();
+    assert_eq!(found(&s, "late-word"), [] as [ItemId; 0]);
 }

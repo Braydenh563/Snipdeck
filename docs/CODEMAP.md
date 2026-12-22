@@ -11271,27 +11271,29 @@ sqlite_codes_map_to_the_same_troubles | crates/snipdeck-store/src/error.rs:245
 ### crates/snipdeck-store/src/fts.rs
 
 CREATE | crates/snipdeck-store/src/fts.rs:24
-quoted | crates/snipdeck-store/src/fts.rs:33
-like_anywhere | crates/snipdeck-store/src/fts.rs:38
-TermCache | crates/snipdeck-store/src/fts.rs:60
-Kept | crates/snipdeck-store/src/fts.rs:67
-Stamp | crates/snipdeck-store/src/fts.rs:75
-KEPT_TERMS | crates/snipdeck-store/src/fts.rs:79
-impl TermCache | crates/snipdeck-store/src/fts.rs:81
-lookups | crates/snipdeck-store/src/fts.rs:83
-body_matches | crates/snipdeck-store/src/fts.rs:90
-look_up | crates/snipdeck-store/src/fts.rs:137
-body_of | crates/snipdeck-store/src/fts.rs:164
-text_of | crates/snipdeck-store/src/fts.rs:174
-index | crates/snipdeck-store/src/fts.rs:180
-write_row | crates/snipdeck-store/src/fts.rs:196
-rebuild_v11 | crates/snipdeck-store/src/fts.rs:208
-stale_titles | crates/snipdeck-store/src/fts.rs:221
-retitle | crates/snipdeck-store/src/fts.rs:234
-reindex | crates/snipdeck-store/src/fts.rs:246
-tests | crates/snipdeck-store/src/fts.rs:261
-quotes_are_doubled_so_operators_stay_text | crates/snipdeck-store/src/fts.rs:265
-like_patterns_escape_their_wildcards | crates/snipdeck-store/src/fts.rs:271
+BODY_INDEX_LIMIT | crates/snipdeck-store/src/fts.rs:34
+indexed | crates/snipdeck-store/src/fts.rs:38
+quoted | crates/snipdeck-store/src/fts.rs:44
+like_anywhere | crates/snipdeck-store/src/fts.rs:49
+TermCache | crates/snipdeck-store/src/fts.rs:71
+Kept | crates/snipdeck-store/src/fts.rs:78
+Stamp | crates/snipdeck-store/src/fts.rs:86
+KEPT_TERMS | crates/snipdeck-store/src/fts.rs:90
+impl TermCache | crates/snipdeck-store/src/fts.rs:92
+lookups | crates/snipdeck-store/src/fts.rs:94
+body_matches | crates/snipdeck-store/src/fts.rs:101
+look_up | crates/snipdeck-store/src/fts.rs:148
+body_of | crates/snipdeck-store/src/fts.rs:175
+text_of | crates/snipdeck-store/src/fts.rs:185
+index | crates/snipdeck-store/src/fts.rs:191
+write_row | crates/snipdeck-store/src/fts.rs:207
+rebuild_v11 | crates/snipdeck-store/src/fts.rs:219
+stale_titles | crates/snipdeck-store/src/fts.rs:232
+retitle | crates/snipdeck-store/src/fts.rs:245
+reindex | crates/snipdeck-store/src/fts.rs:257
+tests | crates/snipdeck-store/src/fts.rs:272
+quotes_are_doubled_so_operators_stay_text | crates/snipdeck-store/src/fts.rs:276
+like_patterns_escape_their_wildcards | crates/snipdeck-store/src/fts.rs:282
 
 ### crates/snipdeck-store/src/groups.rs
 
@@ -13195,7 +13197,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-store/tests/recent.rs` | 29 |
 | `crates/snipdeck-store/tests/release_guard.rs` | 3 |
 | `crates/snipdeck-store/tests/remanence.rs` | 5 |
-| `crates/snipdeck-store/tests/search.rs` | 19 |
+| `crates/snipdeck-store/tests/search.rs` | 20 |
 | `crates/snipdeck-store/tests/skipped_triggers.rs` | 1 |
 | `crates/snipdeck-store/tests/tag_merge.rs` | 3 |
 | `crates/snipdeck-store/tests/tags.rs` | 15 |

@@ -180,6 +180,10 @@ trigger or title before a word found deep in the content, and among equals the i
 | `kind:link` | one kind: `text`, `template`, `code`, `link`, `image` or `file` |
 | `is:pinned` | pinned items |
 
+In a very long text only the first 256 KiB (about a quarter of a million characters in English) is
+searched. A word further on is not found, and `-word` does not leave out an item that has it only there.
+The text itself is stored and pasted whole.
+
 Only the first 32 words (256 characters) of a search count. The matched part of each row is highlighted;
 when only a tag matched, the row shows that tag.
 

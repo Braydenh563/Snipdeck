@@ -3,6 +3,7 @@ Project state: docs/HANDOVER.md. This file holds only the Inbox and Decisions.
 
 ## Decisions
 
+- 2026-12-22 (package 4, A3-4): search indexes only the first 256 KiB of an item's text (title whole). Reason: indexing runs on every save on the UI thread (about 50 ms per MiB) and grows the database about three times the text. Cost: words past 256 KiB are not found, and `-word` does not exclude on them. Existing index rows stay whole until the item is saved again; no migration.
 - 2026-12-22 owner: work to finish everything with no stop on usage (double usage this week); every Opus task on Opus 5.6 (`claude-opus-5-6`), Sonnet tasks on Sonnet 5.6 (`claude-sonnet-5-6`), so both get a real trial. The lean-workflow stop and budget lines do not apply to this run. No Fable. Plan: `docs/plans/finish-2026-12-22.md`.
 - 2026-12-21 owner (questions answered): an existing "Colours" list is renamed once to "Saved colours" (#247); a small "Updating your library…" window shows before the schema-11 rebuild (A3-8, to build; Windows check); Remove all saved colours keeps removing the whole home list and says the count (#247); next work was the foreign-sealed backup fix, A3-4/A3-6 and the playtest leftovers.
 - 2026-12-21 owner: "Restore plain items": if the password prompt of a restore is cancelled, restore the plain items, skip the sensitive ones and show the count (#228).
