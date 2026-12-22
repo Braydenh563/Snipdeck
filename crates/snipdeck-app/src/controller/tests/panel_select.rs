@@ -2390,11 +2390,12 @@ fn copy_in_the_item_menu_of_a_marked_row_copies_every_marked_row() {
     w.ctl.panel_mark(0, SelectMode::Toggle);
     w.ctl.panel_mark(1, SelectMode::Toggle);
     w.ctl.bulk_copy();
-    let both = w.ctl.services().clipboard.log.last().cloned();
+    let both = w.ctl.services().clipboard.written.clone();
+    assert_eq!(both.len(), 1);
     let mut w = world();
     let at = menu_of_two_marked(&mut w, |e| *e == ItemMenuEntry::Copy);
     w.ctl.choose_item_menu(at);
-    assert_eq!(w.ctl.services().clipboard.log.last().cloned(), both);
+    assert_eq!(w.ctl.services().clipboard.written, both);
 }
 
 #[test]
