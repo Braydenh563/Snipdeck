@@ -57,8 +57,10 @@ pub enum NoTemplate {
 pub struct CopyGaps {
     /// Sensitive ones: they are copied one at a time, under the rules a single one has.
     pub sensitive: usize,
-    /// Ones with no text to join (a picture, files, text that cannot be read).
+    /// Ones with no text to join (a picture, files).
     pub without_text: usize,
+    /// Ones whose text could not be read (a lost file, damaged text), or that are gone.
+    pub unreadable: usize,
 }
 
 /// The message, before translation.

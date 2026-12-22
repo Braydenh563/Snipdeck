@@ -914,15 +914,20 @@ msgstr[1] "{} Farben als {} kopiert"
 msgid "Copied {}. HDR is on for this screen, so it is approximate."
 msgstr "{} kopiert. HDR ist auf diesem Bildschirm aktiv, daher ist der Wert ungefähr."
 
+msgid "Copied, without {} item that could not be read"
+msgid_plural "Copied, without {} items that could not be read"
+msgstr[0] "Kopiert, ohne {} Textbaustein, der nicht gelesen werden konnte"
+msgstr[1] "Kopiert, ohne {} Textbausteine, die nicht gelesen werden konnten"
+
 msgid "Copied, without {} item that has no text"
 msgid_plural "Copied, without {} items that have no text"
 msgstr[0] "Kopiert, ohne {} Textbaustein, der keinen Text hat"
 msgstr[1] "Kopiert, ohne {} Textbausteine, die keinen Text haben"
 
-msgid "Copied, without {} item that is sensitive or has no text"
-msgid_plural "Copied, without {} items that are sensitive or have no text"
-msgstr[0] "Kopiert, ohne {} Textbaustein, der vertraulich ist oder keinen Text hat"
-msgstr[1] "Kopiert, ohne {} Textbausteine, die vertraulich sind oder keinen Text haben"
+msgid "Copied, without {} item that is sensitive, has no text or could not be read"
+msgid_plural "Copied, without {} items that are sensitive, have no text or could not be read"
+msgstr[0] "Kopiert, ohne {} Textbaustein, der vertraulich ist, keinen Text hat oder nicht gelesen werden konnte"
+msgstr[1] "Kopiert, ohne {} Textbausteine, die vertraulich sind, keinen Text haben oder nicht gelesen werden konnten"
 
 msgid "Copied, without {} sensitive item. Copy it on its own."
 msgid_plural "Copied, without {} sensitive items. Copy them one at a time."
@@ -2897,8 +2902,11 @@ msgstr "Noch nichts kopiert"
 msgid "Nothing copied. Copy sensitive items one at a time."
 msgstr "Nichts kopiert. Kopiere vertrauliche Textbausteine einzeln."
 
-msgid "Nothing copied. These items are sensitive or have no text."
-msgstr "Nichts kopiert. Diese Textbausteine sind vertraulich oder haben keinen Text."
+msgid "Nothing copied. These items are sensitive, have no text or could not be read."
+msgstr "Nichts kopiert. Diese Textbausteine sind vertraulich, haben keinen Text oder konnten nicht gelesen werden."
+
+msgid "Nothing copied. These items could not be read."
+msgstr "Nichts kopiert. Diese Textbausteine konnten nicht gelesen werden."
 
 msgid "Nothing copied. These items have no text."
 msgstr "Nichts kopiert. Diese Textbausteine haben keinen Text."

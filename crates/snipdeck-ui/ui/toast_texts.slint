@@ -24,20 +24,26 @@ export global ToastTexts {
     pure public function copied() -> string {
         return @tr("Copied");
     }
-    // Several items copied at once: how many were left out, and why.
-    pure public function copied-without(sensitive: int, without-text: int) -> string {
-        if (without-text == 0) {
-            return @tr("Copied, without {} sensitive item. Copy it on its own." | "Copied, without {} sensitive items. Copy them one at a time." % sensitive, sensitive);
+    // Several items copied at once: how many were left out, and why. More than one reason shares a sentence.
+    pure public function copied-without(sensitive: int, without-text: int, unreadable: int) -> string {
+        let all = sensitive + without-text + unreadable;
+        if (sensitive == all) {
+            return @tr("Copied, without {} sensitive item. Copy it on its own." | "Copied, without {} sensitive items. Copy them one at a time." % all, all);
         }
-        if (sensitive == 0) {
-            return @tr("Copied, without {} item that has no text" | "Copied, without {} items that have no text" % without-text, without-text);
+        if (without-text == all) {
+            return @tr("Copied, without {} item that has no text" | "Copied, without {} items that have no text" % all, all);
         }
-        return @tr("Copied, without {} item that is sensitive or has no text" | "Copied, without {} items that are sensitive or have no text" % (sensitive + without-text), sensitive + without-text);
+        if (unreadable == all) {
+            return @tr("Copied, without {} item that could not be read" | "Copied, without {} items that could not be read" % all, all);
+        }
+        return @tr("Copied, without {} item that is sensitive, has no text or could not be read" | "Copied, without {} items that are sensitive, have no text or could not be read" % all, all);
     }
-    pure public function nothing-copied(sensitive: bool, without-text: bool) -> string {
-        return !without-text ? @tr("Nothing copied. Copy sensitive items one at a time.")
-            : !sensitive ? @tr("Nothing copied. These items have no text.")
-            : @tr("Nothing copied. These items are sensitive or have no text.");
+    pure public function nothing-copied(sensitive: int, without-text: int, unreadable: int) -> string {
+        let all = sensitive + without-text + unreadable;
+        return all > 0 && sensitive == all ? @tr("Nothing copied. Copy sensitive items one at a time.")
+            : all > 0 && without-text == all ? @tr("Nothing copied. These items have no text.")
+            : unreadable == all ? @tr("Nothing copied. These items could not be read.")
+            : @tr("Nothing copied. These items are sensitive, have no text or could not be read.");
     }
     pure public function copied-elevated(app: string) -> string {
         return @tr("Copied. {} runs as administrator, so Snipdeck can’t paste into it.", app-name(app));

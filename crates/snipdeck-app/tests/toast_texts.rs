@@ -232,10 +232,11 @@ fn unreadable(title: &str, place: UnreadablePlace) -> UnreadableItem {
     }
 }
 
-const fn gaps(sensitive: usize, without_text: usize) -> CopyGaps {
+const fn gaps(sensitive: usize, without_text: usize, unreadable: usize) -> CopyGaps {
     CopyGaps {
         sensitive,
         without_text,
+        unreadable,
     }
 }
 
@@ -255,12 +256,14 @@ fn samples() -> Vec<ToastMessage> {
         },
         M::PastedNotRestored { app: s("Outlook") },
         M::Copied,
-        M::CopiedWithout(gaps(1, 0)),
-        M::CopiedWithout(gaps(0, 2)),
-        M::CopiedWithout(gaps(1, 1)),
-        M::NothingCopied(gaps(2, 0)),
-        M::NothingCopied(gaps(0, 2)),
-        M::NothingCopied(gaps(1, 1)),
+        M::CopiedWithout(gaps(1, 0, 0)),
+        M::CopiedWithout(gaps(0, 2, 0)),
+        M::CopiedWithout(gaps(0, 0, 1)),
+        M::CopiedWithout(gaps(1, 1, 0)),
+        M::NothingCopied(gaps(2, 0, 0)),
+        M::NothingCopied(gaps(0, 2, 0)),
+        M::NothingCopied(gaps(0, 0, 2)),
+        M::NothingCopied(gaps(1, 1, 0)),
         M::CopiedElevated { app: s("Outlook") },
         M::CopiedNothingFocused { app: s("Outlook") },
         M::CopiedExcluded { app: s("Outlook") },
@@ -680,31 +683,44 @@ fn every_toast_message_has_words() {
 fn copying_several_items_says_what_was_left_out() {
     on_ui_thread(|| {
         let ui = ui();
-        let without =
-            |sensitive, text| toast_text(&ui, &ToastMessage::CopiedWithout(gaps(sensitive, text)));
-        let nothing =
-            |sensitive, text| toast_text(&ui, &ToastMessage::NothingCopied(gaps(sensitive, text)));
+        let without = |s, t, u| toast_text(&ui, &ToastMessage::CopiedWithout(gaps(s, t, u)));
+        let nothing = |s, t, u| toast_text(&ui, &ToastMessage::NothingCopied(gaps(s, t, u)));
         assert_eq!(
-            without(1, 0),
+            without(1, 0, 0),
             "Copied, without 1 sensitive item. Copy it on its own."
         );
         assert_eq!(
-            without(2, 0),
+            without(2, 0, 0),
             "Copied, without 2 sensitive items. Copy them one at a time."
         );
-        assert_eq!(without(0, 1), "Copied, without 1 item that has no text");
+        assert_eq!(without(0, 1, 0), "Copied, without 1 item that has no text");
         assert_eq!(
-            without(1, 2),
-            "Copied, without 3 items that are sensitive or have no text"
+            without(0, 0, 2),
+            "Copied, without 2 items that could not be read"
         );
         assert_eq!(
-            nothing(2, 0),
+            without(1, 2, 0),
+            "Copied, without 3 items that are sensitive, have no text or could not be read"
+        );
+        assert_eq!(
+            nothing(2, 0, 0),
             "Nothing copied. Copy sensitive items one at a time."
         );
-        assert_eq!(nothing(0, 2), "Nothing copied. These items have no text.");
         assert_eq!(
-            nothing(1, 1),
-            "Nothing copied. These items are sensitive or have no text."
+            nothing(0, 2, 0),
+            "Nothing copied. These items have no text."
+        );
+        assert_eq!(
+            nothing(0, 0, 2),
+            "Nothing copied. These items could not be read."
+        );
+        assert_eq!(
+            nothing(1, 1, 0),
+            "Nothing copied. These items are sensitive, have no text or could not be read."
+        );
+        assert!(
+            !nothing(0, 0, 0).contains("sensitive"),
+            "no sensitive item, no word of one"
         );
     });
 }

@@ -914,15 +914,20 @@ msgstr[1] "Se copiaron {} colores como {}"
 msgid "Copied {}. HDR is on for this screen, so it is approximate."
 msgstr "Copiado {}. HDR está activo en esta pantalla, así que es aproximado."
 
+msgid "Copied, without {} item that could not be read"
+msgid_plural "Copied, without {} items that could not be read"
+msgstr[0] "Copiado, sin {} fragmento que no se pudo leer"
+msgstr[1] "Copiado, sin {} fragmentos que no se pudieron leer"
+
 msgid "Copied, without {} item that has no text"
 msgid_plural "Copied, without {} items that have no text"
 msgstr[0] "Copiado, sin {} fragmento que no tiene texto"
 msgstr[1] "Copiado, sin {} fragmentos que no tienen texto"
 
-msgid "Copied, without {} item that is sensitive or has no text"
-msgid_plural "Copied, without {} items that are sensitive or have no text"
-msgstr[0] "Copiado, sin {} fragmento que es sensible o no tiene texto"
-msgstr[1] "Copiado, sin {} fragmentos que son sensibles o no tienen texto"
+msgid "Copied, without {} item that is sensitive, has no text or could not be read"
+msgid_plural "Copied, without {} items that are sensitive, have no text or could not be read"
+msgstr[0] "Copiado, sin {} fragmento que es sensible, no tiene texto o no se pudo leer"
+msgstr[1] "Copiado, sin {} fragmentos que son sensibles, no tienen texto o no se pudieron leer"
 
 msgid "Copied, without {} sensitive item. Copy it on its own."
 msgid_plural "Copied, without {} sensitive items. Copy them one at a time."
@@ -2897,8 +2902,11 @@ msgstr "Todavía no se ha copiado nada"
 msgid "Nothing copied. Copy sensitive items one at a time."
 msgstr "No se copió nada. Copia los fragmentos sensibles de uno en uno."
 
-msgid "Nothing copied. These items are sensitive or have no text."
-msgstr "No se copió nada. Estos fragmentos son sensibles o no tienen texto."
+msgid "Nothing copied. These items are sensitive, have no text or could not be read."
+msgstr "No se copió nada. Estos fragmentos son sensibles, no tienen texto o no se pudieron leer."
+
+msgid "Nothing copied. These items could not be read."
+msgstr "No se copió nada. Estos fragmentos no se pudieron leer."
 
 msgid "Nothing copied. These items have no text."
 msgstr "No se copió nada. Estos fragmentos no tienen texto."
