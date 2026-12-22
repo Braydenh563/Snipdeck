@@ -128,8 +128,8 @@ A template is an Item whose text has placeholders, resolved at use time by the p
 - Hotkey (default for new installs and for Settings > Shortcuts Reset: `Ctrl+Alt+C`; an existing install that has none keeps none) → Snipdeck's own region-select overlay (multi-monitor, DPI-aware). **Not built yet:** v1.0's capture hotkey saves the text selected in the app you are in (it presses Ctrl+C there, reads the copy and puts your clipboard back, as `{selection}` does; not in a console), or else the text already on the clipboard, as a new item at the top of the list the Panel shows. A toast always answers: "Saved to <list>" with Undo, or "Nothing to capture: select or copy text first". It does nothing while no chord is set, and Settings says so. The Panel's add-from-clipboard button saves the clipboard text only.
 - After selection an **action bar** appears at the selection: **Copy text** (one-off OCR, nothing stored) · **Save text** · **Save image** · **Save both**, plus a list picker (default: active list).
 - Text actions open a small **review popover** with the OCR result, editable before copying/saving.
-- OCR engine: **Windows.Media.Ocr** by default (zero bundle cost); optional **RapidOCR pack**
-  (ONNX, downloaded on demand) for messy layouts / unsupported languages (ADR-0004).
+- OCR engine: shipped inside the installer, nothing to download (ADR-0009). Planned after 1.0; the plan in
+  `docs/design/ocr.md` starts with Windows' own region picker instead of an overlay of ours.
 
 ### 5.6 Recent inbox (asked on first run, nothing kept until Yes)
 - **Opt-in.** The first time the Panel opens (after the welcome tour, if it runs) a Yes/No question asks "Keep a Recent list of what you copy?"; Esc or a click outside answers No. Nothing is recorded before Yes. A settings file without `recent_history_asked` (any older build) is asked too, because it cannot tell a choice from the old default. The welcome tour (step 4) can answer early, and Settings has the switch. Default chords for a new install (every tooltip, toast and the Help list read the chord from Settings, and say "not set" or "taken by another app" when that is the case; the first mouse use of each shortcut action shows a one-time "Tip" toast with your chord): Show/hide Panel `Ctrl+Shift+Y`, Picker `Ctrl+Shift+Space`, Paste next `Ctrl+Shift+U`, none use Ctrl+Alt (AltGr on many layouts; `docs/reviews/default-chords.md`); an existing file keeps its chords.
@@ -220,7 +220,7 @@ licence key still load: unknown fields are ignored and a stale `licence.key` fil
 | Panel show (from hidden) | < 100 ms |
 | Hotkey → picker interactive | < 80 ms |
 | Search over 10k items (title + 64 chars, 4 threads) | < 16 ms (measured 4–8 ms on a Linux VM) |
-| Installer (excl. OCR pack) | < 15 MB |
+| Installer | < 15 MB (< 36 MB once OCR ships, ADR-0009) |
 
 Note (PERF-17): the tooltip liveness timer (2 wake-ups a second, a 500 ms timer, while a tooltip rests) stays: Slint has no destruction hook, and it measures 0.0025 ms per wake-up (docs/PERF.md).
 
@@ -232,8 +232,8 @@ Cargo workspace:
 |---|---|
 | `snipdeck-core` | Domain types, template engine, search (query grammar, folding, ranking), use-pipeline logic. Pure, OS-free. |
 | `snipdeck-store` | SQLite (rusqlite, WAL, FTS5), migrations, content-addressed blob store, crypto. |
-| `snipdeck-platform` | Traits + Windows impl: clipboard (multi-format r/w + listener), global hotkeys, focus/Target tracking, paste injection, non-activating windows, screen capture, OS OCR, autostart. |
-| `snipdeck-ocr-rapid` | Optional RapidOCR backend (ort), on-demand model pack. |
+| `snipdeck-platform` | Traits + Windows impl: clipboard (multi-format r/w + listener), global hotkeys, focus/Target tracking, paste injection, non-activating windows, screen capture, autostart. |
+| `snipdeck-ocr` | Planned: reads text from pictures, models in the installer (ADR-0009). |
 | `snipdeck-ui` | Slint design tokens, component library, windows (panel, picker, main, editors, capture overlay, onboarding, settings). |
 | `snipdeck-app` | Binary: wiring, tray, single instance, updater, licensing, i18n, settings. |
 
