@@ -454,7 +454,7 @@ Open Settings from the Panel menu or the Main window. Changes apply at once and 
 - **Opening the Panel.** **Tray icon click opens** the Panel or the Main window. **Panel opens** where you left it,
   at the mouse or at the text cursor. **After a paste or copy** hides the Panel or keeps it open.
   **Hide the Panel when I click away** hides an unpinned Panel when you switch to another app (on by
-  default). **Show the Panel in the taskbar and Alt+Tab** gives the Panel a taskbar button and an Alt+Tab entry
+  default). The Panel stays, also after a paste, when it is the last window and nothing in the tray could bring it back. **Show the Panel in the taskbar and Alt+Tab** gives the Panel a taskbar button and an Alt+Tab entry
   while it is on screen (off by default); a paste from a Panel reached with Alt+Tab still goes to the app you
   were in before. **Keep Panel visible during screenshots** leaves it on screen for Take screenshot.
   **Picker position** is the side of your text cursor the Picker opens on. **Start with Windows** starts Snipdeck

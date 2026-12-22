@@ -170,3 +170,57 @@ fn a_paste_does_not_race_the_editor_that_an_unlock_brings_back() {
     assert!(w.ctl.item_editor_open(), "the editor is back");
     nothing_ran(&w, "the editor takes the front");
 }
+
+/// The password for the unlock often comes from a password manager, so it is on the clipboard
+/// then. A template that reads the clipboard is not finished by the unlock: the user asks again.
+#[test]
+fn a_template_that_reads_the_clipboard_is_never_finished_by_its_unlock() {
+    for text in [
+        "Note: {clipboard}",
+        "Before: {clipboard:2}",
+        "Dear {field:Name}, {clipboard}",
+        "A {snippet:Part}",
+    ] {
+        for mode in [UseMode::Copy, UseMode::Paste] {
+            let mut w = with_keys(world());
+            set_password(&mut w);
+            let list = w.ctl.store.item(w.ids[0]).expect("item").list_id;
+            add(
+                &mut w.ctl.store,
+                list,
+                ItemKind::Template,
+                "Part",
+                "{clipboard}",
+            );
+            let id = add(&mut w.ctl.store, list, ItemKind::Template, "T", text);
+            make_sensitive(&mut w, id);
+            w.ctl.on_target_changed();
+            w.ctl.lock_now();
+            assert_eq!(w.ctl.use_item(id, mode), UseResult::Failed);
+            assert!(w.ctl.unlock_prompt_open());
+            w.targets.set_own_foreground(true);
+            w.ctl.services.clipboard.copy_arrives = Some((0, PASSWORD.to_owned()));
+            w.ctl.services.clipboard.held_history = vec!["x".to_owned(), PASSWORD.to_owned()];
+            unlock(&mut w);
+            nothing_ran(&w, text);
+            assert!(w.ctl.fill().is_none(), "{text}: no form holds it either");
+            // The error that asked for the unlock keeps its first seconds; this waits behind it.
+            let said = w.ctl.pending_toast.as_ref().map(|(t, _)| t.message.clone());
+            assert_eq!(said, Some(ToastMessage::UnlockedUseAgain), "{text}");
+            // The user copies what the template needs and asks again.
+            w.ctl.services.clipboard.copy_arrives = Some((0, "fresh".to_owned()));
+            assert_ne!(w.ctl.use_item(id, mode), UseResult::Failed, "{text}");
+        }
+    }
+}
+
+/// The Hello prompt is another app's window, and it goes a moment after its answer.
+#[test]
+fn a_paste_waits_a_moment_for_the_hello_prompt_to_go() {
+    let mut w = asked(UseMode::Paste);
+    w.targets.set_own_foreground(false);
+    w.targets.set(Some(chat()));
+    w.targets.switch_after_reads(4, Some(outlook()));
+    unlock(&mut w);
+    assert_eq!((written(&w), keys_sent(&w)), (1, 1));
+}

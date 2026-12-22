@@ -2267,6 +2267,9 @@ msgstr[0] "资料库已重建：已恢复 {} 个片段。较新的片段无法�
 msgid "Library unlocked"
 msgstr "资料库已解锁"
 
+msgid "Library unlocked. This item uses your clipboard, so copy what it needs, then use it again."
+msgstr "资料库已解锁。此片段会使用剪贴板，请先复制所需内容，再重新使用。"
+
 msgid "Light"
 msgstr "浅色"
 
@@ -5065,6 +5068,9 @@ msgstr "此列表"
 
 msgid "This list is empty"
 msgstr "此列表为空"
+
+msgid "This looks like a password or key, and your library is locked, so it was not saved. Unlock it, then copy or drop the text again and save it."
+msgstr "这看起来像密码或密钥，而资料库已锁定，因此未保存。请先解锁，再重新复制或拖放文本，然后保存。"
 
 msgid "This looks like a password or key, so it was not saved. Check it, then save."
 msgstr "这看起来像密码或密钥，所以没有保存。请检查后再保存。"

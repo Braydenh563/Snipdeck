@@ -138,6 +138,7 @@ fn closing_the_panel_quits_without_a_tray_icon_or_with_close_to_tray_off() {
 /// An unpinned Panel that has been up for a second, with the default settings.
 fn unpinned_world(settings: Settings) -> World {
     let mut w = world_with(Some(outlook()), settings);
+    with_tray(&mut w);
     w.ctl.set_on_top(false);
     w.clock.set(at("2026-10-17T10:30:01Z"));
     w
@@ -395,6 +396,49 @@ fn closing_the_last_window_never_ends_the_app_over_an_open_editor() {
     assert_eq!(editor.raise, 1);
     w.ctl.main_editor_close();
     assert_eq!(w.ctl.close_main(), Closing::Quit);
+}
+
+/// With nothing in the tray to bring a window back, a Panel that hid by itself would leave Snipdeck
+/// running with no window at all.
+#[test]
+fn the_last_window_never_hides_by_itself_when_closing_it_would_end_the_app() {
+    let shown = |keep, tray, main| {
+        let mut w = closing_world(keep, tray, main);
+        w.ctl.update_settings(|s| s.panel_hide_after_use = true);
+        w.ctl.set_on_top(false);
+        w.clock.set(at("2026-10-17T10:30:01Z"));
+        w
+    };
+    let used = UseResult::Done(UseOutcome::Pasted);
+    for (keep, tray) in NO_TRAY {
+        // Main is closed while the Panel is up, then the user clicks elsewhere, then pastes.
+        let main = std::rc::Rc::new(std::cell::Cell::new(true));
+        let mut w = shown(keep, tray, true);
+        let up = std::rc::Rc::clone(&main);
+        w.ctl.set_main_up(move || up.get());
+        assert_eq!(w.ctl.close_main(), Closing::Hide);
+        main.set(false);
+        assert_eq!(w.ctl.on_foreground_changed(), []);
+        assert_eq!(w.ctl.after_use(&used), []);
+        // An editor is not a window that stays: closing it must not leave nothing either.
+        w.ctl.open_item_editor(w.ids[0]);
+        assert_eq!(w.ctl.on_foreground_changed(), []);
+        w.ctl.item_editor_cancel();
+        assert!(w.ctl.visible());
+        assert_eq!(w.ctl.close(), [Effect::Quit], "the user closes it");
+
+        // With Main on screen the Panel is not the last window.
+        assert_eq!(
+            shown(keep, tray, true).ctl.on_foreground_changed(),
+            [Effect::HidePanel]
+        );
+        assert_eq!(
+            shown(keep, tray, true).ctl.after_use(&used),
+            [Effect::HidePanel]
+        );
+    }
+    let mut w = shown(true, true, false);
+    assert_eq!(w.ctl.on_foreground_changed(), [Effect::HidePanel]);
 }
 
 #[test]

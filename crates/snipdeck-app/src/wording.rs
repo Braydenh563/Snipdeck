@@ -504,6 +504,7 @@ where
         ),
         ToastMessage::LockedEditorKept => t.invoke_locked_editor_kept(),
         ToastMessage::UnlockedEditorWaits => t.invoke_unlocked_editor_waits(),
+        ToastMessage::UnlockedUseAgain => t.invoke_unlocked_use_again(),
         ToastMessage::LockedFillClosed => t.invoke_locked_fill_closed(),
         ToastMessage::UnlockFirst => t.invoke_unlock_first(),
         ToastMessage::BackupNeedsPassword { count: n } => t.invoke_backup_needs_password(count(*n)),
@@ -533,6 +534,7 @@ where
         }
         ToastMessage::DropTo { list } => t.invoke_drop_to(list.into()),
         ToastMessage::LooksSecret => t.invoke_looks_secret(),
+        ToastMessage::LooksSecretLocked => t.invoke_looks_secret_locked(),
         ToastMessage::PasteNotAddedEditorOpen => t.invoke_paste_not_added_editor_open(),
         ToastMessage::NothingToSave => t.invoke_nothing_to_save(),
         ToastMessage::NothingToCapture => t.invoke_nothing_to_capture(),

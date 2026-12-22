@@ -2267,6 +2267,9 @@ msgstr[0] "ライブラリを再構築しました：{} 件のスニペットを
 msgid "Library unlocked"
 msgstr "ライブラリのロックを解除しました"
 
+msgid "Library unlocked. This item uses your clipboard, so copy what it needs, then use it again."
+msgstr "ライブラリのロックを解除しました。このスニペットはクリップボードを使います。必要な内容をコピーしてから、もう一度使ってください。"
+
 msgid "Light"
 msgstr "ライト"
 
@@ -5065,6 +5068,9 @@ msgstr "このリスト"
 
 msgid "This list is empty"
 msgstr "このリストは空です"
+
+msgid "This looks like a password or key, and your library is locked, so it was not saved. Unlock it, then copy or drop the text again and save it."
+msgstr "パスワードまたはキーのようですが、ライブラリがロックされているため、保存しませんでした。ロックを解除し、テキストをもう一度コピーまたはドロップしてから保存してください。"
 
 msgid "This looks like a password or key, so it was not saved. Check it, then save."
 msgstr "パスワードまたはキーのようなので保存しませんでした。確認してから保存してください。"

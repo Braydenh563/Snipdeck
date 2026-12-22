@@ -205,7 +205,16 @@ where
             return Some(false);
         }
         if self.ensure_key(true).is_err() {
-            self.show_toast(neutral(ToastMessage::LooksSecret));
+            // Behind a master password "check it, then save" would not help: the unlock does.
+            let locked = self.library_locked();
+            self.show_toast(neutral(if locked {
+                ToastMessage::LooksSecretLocked
+            } else {
+                ToastMessage::LooksSecret
+            }));
+            if locked {
+                self.request_unlock();
+            }
             return None;
         }
         Some(true)
