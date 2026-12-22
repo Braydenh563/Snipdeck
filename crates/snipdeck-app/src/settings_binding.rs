@@ -36,7 +36,7 @@ use crate::{
     binding::{Loggable, Shown, arm_toast, model, redraw_all, register_redraw, to_i32},
     controller::{
         ArchiveEnd, Begun, Controller, HelpTopic, ImportKind, ImportPreview, ImportProblem,
-        ImportSource, LeftOut, MasterState, ToastPhase, ToastView, spawn_archive,
+        ImportSource, LeftOut, MasterProblem, MasterState, ToastPhase, ToastView, spawn_archive,
     },
     host::{self, ClipboardText, HotkeyBackend, HotkeyFailure, HotkeyProblem},
     hotkey_health::{self, HotkeyHealth},
@@ -927,6 +927,9 @@ fn trigger_line(codes: &[String], total: usize) -> String {
 
 /// How many warnings the preview lists; the rest are counted.
 const WARNINGS_SHOWN: usize = 6;
+
+/// Unreadable items the master password form names; more are counted.
+const MASTER_UNREADABLE_SHOWN: usize = 5;
 
 impl ImportLines {
     fn of(pending: Option<&PendingImport>) -> Self {
@@ -2201,7 +2204,7 @@ where
             }
             Ok(None) => window.invoke_close_master(),
             Err(problem) => {
-                window.set_master_problem(crate::unlock_binding::slint_problem(problem));
+                window.set_master_problem(crate::unlock_binding::slint_problem(&problem));
             }
         }
     }
@@ -2242,7 +2245,12 @@ where
         match result {
             Ok(()) => window.invoke_close_master(),
             Err(problem) => {
-                window.set_master_problem(crate::unlock_binding::slint_problem(problem));
+                if let MasterProblem::Unreadable(items) = &problem {
+                    window.set_master_unreadable(
+                        wording::unreadable_items(&window, items, MASTER_UNREADABLE_SHOWN).into(),
+                    );
+                }
+                window.set_master_problem(crate::unlock_binding::slint_problem(&problem));
             }
         }
     }

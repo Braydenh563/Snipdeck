@@ -19,6 +19,7 @@ use crate::failure::Cause;
 use crate::master_job::Opened;
 use snipdeck_core::Timestamp;
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
+use snipdeck_store::UnreadableItem;
 use snipdeck_store::crypto::{
     CryptoError, DataKey, KdfParams, KeyProvider, KeyProviderError, KeyRecord, KeyRing,
 };
@@ -51,7 +52,7 @@ pub enum MasterState {
 }
 
 /// Why a master password action did not happen. The window words each one.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MasterProblem {
     /// The current (or unlock) password was left empty.
     CurrentEmpty,
@@ -80,13 +81,19 @@ pub enum MasterProblem {
     Failed,
     /// Sealing the library again under the new key failed. Nothing changed.
     ReSealFailed,
+    /// These sensitive items cannot be opened, so they cannot be sealed under the new key. Nothing
+    /// changed; what happens to them is the user's decision.
+    Unreadable(Vec<UnreadableItem>),
     /// Sealing it again failed for want of disk space. Nothing changed.
     DiskFull,
 }
 
-/// What a failed re-seal comes down to: a full disk is named, anything else is
-/// [`MasterProblem::ReSealFailed`].
+/// What a failed re-seal comes down to: items that cannot be opened and a full disk are named,
+/// anything else is [`MasterProblem::ReSealFailed`].
 pub(super) fn re_seal_problem(error: &snipdeck_store::Error) -> MasterProblem {
+    if let snipdeck_store::Error::Unreadable(items) = error {
+        return MasterProblem::Unreadable(items.clone());
+    }
     match Cause::of_store(error) {
         Cause::DiskFull => MasterProblem::DiskFull,
         _ => MasterProblem::ReSealFailed,
@@ -378,6 +385,7 @@ where
         let message = match problem {
             MasterProblem::ReSealFailed => ToastMessage::MasterReSealFailed,
             MasterProblem::DiskFull => ToastMessage::ChangeFailed(Cause::DiskFull),
+            MasterProblem::Unreadable(items) => ToastMessage::MasterItemsUnreadable { items },
             _ => ToastMessage::MasterNotChanged,
         };
         self.show_toast(Toast {

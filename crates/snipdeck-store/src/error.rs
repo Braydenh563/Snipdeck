@@ -138,6 +138,11 @@ pub enum Error {
     /// Encrypting or decrypting, or the key ring, failed (wrong password, damaged data).
     #[error(transparent)]
     Crypto(#[from] crate::crypto::CryptoError),
+    /// A new key could not be put in place because these encrypted items cannot be opened with
+    /// the current one (a damaged payload, a lost attachment file). Nothing was changed: they
+    /// are all of them, so that a person can decide about each and try again.
+    #[error("{} encrypted item(s) cannot be opened, so the key was not changed", .0.len())]
+    Unreadable(Vec<UnreadableItem>),
     /// The content of a sensitive item is encrypted, or must be, and the key ring is locked:
     /// unlock it with [`Store::unlock_key_ring`](crate::Store::unlock_key_ring) first.
     #[error("the encryption key is locked; unlock it to read or change sensitive items")]
@@ -148,6 +153,41 @@ pub enum Error {
     /// The file system reported an error.
     #[error("file system error: {0}")]
     Io(#[from] std::io::Error),
+}
+
+/// An encrypted item that cannot be opened ([`Error::Unreadable`]).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UnreadableItem {
+    /// The item.
+    pub id: snipdeck_core::ItemId,
+    /// Its title, possibly empty.
+    pub title: String,
+    /// Where a person finds it.
+    pub place: UnreadablePlace,
+    /// What is wrong with it.
+    pub why: UnreadableWhy,
+}
+
+/// Where an [`UnreadableItem`] is.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum UnreadablePlace {
+    /// In the library, in the list of this name.
+    List(String),
+    /// In the Trash, with an entry of its own.
+    Trash,
+    /// Inside a trashed list or board: the Trash shows that one, by this name.
+    TrashedWith(String),
+}
+
+/// What is wrong with an [`UnreadableItem`]. The difference matters for what to advise: only
+/// [`UnreadableWhy::Damaged`] is certain to stay that way.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum UnreadableWhy {
+    /// The stored data is there, and the library's key does not open it.
+    Damaged,
+    /// An attachment file is missing, incomplete or cannot be read. It may come back: a sync
+    /// client that has not finished, a drive that is not connected, a file in use.
+    File,
 }
 
 /// What a failed read or write comes down to, when the system says so: the cases a person can
@@ -199,6 +239,21 @@ impl Trouble {
 }
 
 impl Error {
+    /// What this error, met while loading and opening one encrypted item, says about that item.
+    /// `None`: it is about the database or this program, not about the item.
+    pub(crate) fn of_unreadable_item(&self) -> Option<UnreadableWhy> {
+        use crate::crypto::CryptoError;
+        match self {
+            Self::Crypto(CryptoError::AuthenticationFailed | CryptoError::NotEncrypted)
+            | Self::Corrupt(_)
+            | Self::Core(_) => Some(UnreadableWhy::Damaged),
+            Self::NotFound { .. } | Self::BlobCorrupt { .. } | Self::Io(_) => {
+                Some(UnreadableWhy::File)
+            }
+            _ => None,
+        }
+    }
+
     /// What this error comes down to for the person: a full disk, a file in use, or nothing
     /// more specific.
     #[must_use]
@@ -220,6 +275,48 @@ mod tests {
     use std::io::{Error as Io, ErrorKind};
 
     use super::*;
+    use crate::crypto::CryptoError;
+
+    /// Only what no wait can mend is called damaged, and a failing database blames no item.
+    #[test]
+    fn an_item_is_called_damaged_only_when_its_data_is_there_and_does_not_open() {
+        for damaged in [
+            Error::Crypto(CryptoError::AuthenticationFailed),
+            Error::Crypto(CryptoError::NotEncrypted),
+            Error::Corrupt("x".to_owned()),
+        ] {
+            assert_eq!(damaged.of_unreadable_item(), Some(UnreadableWhy::Damaged));
+        }
+        for file in [
+            Error::NotFound {
+                entity: "blob",
+                id: "x".to_owned(),
+            },
+            Error::BlobCorrupt {
+                blob: "x".to_owned(),
+                reason: "it has 1 bytes, expected 2".to_owned(),
+            },
+            Error::Io(Io::from(ErrorKind::PermissionDenied)),
+            Error::Io(Io::from(ErrorKind::ResourceBusy)),
+        ] {
+            assert_eq!(file.of_unreadable_item(), Some(UnreadableWhy::File));
+        }
+        for other in [
+            Error::Paused,
+            Error::EncryptionLocked,
+            Error::Crypto(CryptoError::Random),
+            Error::Sqlite(rusqlite::Error::QueryReturnedNoRows),
+            Error::Sqlite(rusqlite::Error::SqliteFailure(
+                rusqlite::ffi::Error {
+                    code: rusqlite::ErrorCode::DatabaseBusy,
+                    extended_code: 5,
+                },
+                None,
+            )),
+        ] {
+            assert_eq!(other.of_unreadable_item(), None, "{other}");
+        }
+    }
 
     #[test]
     fn a_full_disk_and_a_file_in_use_are_told_apart() {

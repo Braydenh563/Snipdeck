@@ -3,6 +3,7 @@
 // (`snipdeck_app::wording::toast_text`) and gets the sentence in the language selected for the UI.
 // One function per message; a name, a chord or a count is an argument. Rust keeps no English.
 import { LeftOutTexts } from "left_out_texts.slint";
+import { SentenceTexts } from "sentence_texts.slint";
 
 export global ToastTexts {
     // The name of an app the toast could not name.
@@ -476,7 +477,7 @@ export global ToastTexts {
         return @tr("Snipdeck is checking your library. Try again when the check has finished.");
     }
     pure public function delete-failed(cause: int) -> string {
-        return root.change-failed(cause) + " " + @tr("Nothing was removed.");
+        return SentenceTexts.join(root.change-failed(cause), @tr("Nothing was removed."));
     }
     pure public function archive-busy() -> string {
         return @tr("Another job on your library is still running. Try again when it has finished.");
@@ -538,10 +539,15 @@ export global ToastTexts {
             : @tr("{}. {}", items == 0 ? @tr("No items were restored") : restored-count(items, in-trash), LeftOutTexts.left-out-next(left-out, why));
     }
     pure public function database-rebuilt(restored: int, recovered: int, kept: string, unreadable: bool, missing-sensitive: int, left-out: int, why: int) -> string {
-        return (unreadable ? @tr("Library rebuilt: {} item restored. Newer items could not be read." | "Library rebuilt: {} items restored. Newer items could not be read." % restored, restored) : @tr("Library rebuilt: {} item restored, {} recovered." | "Library rebuilt: {} items restored, {} recovered." % restored, restored, recovered))
-            + " " + @tr("Your old library is kept in the folder {}.", kept)
-            + (left-out == 0 ? "" : " " + LeftOutTexts.left-out(left-out, why))
-            + (missing-sensitive == 0 ? "" : " " + @tr("The current version of {} sensitive item was not in the backup." | "The current versions of {} sensitive items were not in the backup." % missing-sensitive, missing-sensitive));
+        return rebuilt-missing(rebuilt-left-out(SentenceTexts.join(
+            unreadable ? @tr("Library rebuilt: {} item restored. Newer items could not be read." | "Library rebuilt: {} items restored. Newer items could not be read." % restored, restored) : @tr("Library rebuilt: {} item restored, {} recovered." | "Library rebuilt: {} items restored, {} recovered." % restored, restored, recovered),
+            @tr("Your old library is kept in the folder {}.", kept)), left-out, why), missing-sensitive);
+    }
+    pure function rebuilt-left-out(said: string, left-out: int, why: int) -> string {
+        return left-out == 0 ? said : SentenceTexts.join(said, LeftOutTexts.left-out(left-out, why));
+    }
+    pure function rebuilt-missing(said: string, missing: int) -> string {
+        return missing == 0 ? said : SentenceTexts.join(said, @tr("The current version of {} sensitive item was not in the backup." | "The current versions of {} sensitive items were not in the backup." % missing, missing));
     }
     pure public function image-not-pasteable() -> string {
         return @tr("Images can’t be pasted here. Save the picture as a PNG and add it as an Image item.");

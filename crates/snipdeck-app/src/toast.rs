@@ -215,6 +215,11 @@ pub enum ToastMessage {
     MasterNotChanged,
     /// Sealing the library under a new key failed with Settings closed; nothing changed.
     MasterReSealFailed,
+    /// Some sensitive items cannot be opened, so the key was not changed (with Settings closed).
+    MasterItemsUnreadable {
+        /// All of them.
+        items: Vec<snipdeck_store::UnreadableItem>,
+    },
     /// "Copied {count} colours as {how}" (a palette copied whole from its menu)
     PaletteCopied {
         /// How many colours went out.
@@ -878,6 +883,16 @@ pub fn after_error(error: &UseError) -> Toast {
         kind: ToastKind::Danger,
         message,
     }
+}
+
+/// `title` cut to fit a toast among other words.
+pub(crate) fn cut_title(title: &str) -> String {
+    const MAX: usize = 40;
+    let mut cut: String = title.chars().take(MAX).collect();
+    if title.chars().count() > MAX {
+        cut.push('…');
+    }
+    cut
 }
 
 #[cfg(test)]

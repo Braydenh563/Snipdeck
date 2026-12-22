@@ -21,6 +21,7 @@ import { HotkeyHealthLine } from "components/hotkey_health.slint";
 import { Dialog } from "components/dialog.slint";
 import { ImportTexts } from "import_texts.slint";
 import { LeftOutTexts } from "left_out_texts.slint";
+import { SentenceTexts } from "sentence_texts.slint";
 import { MasterPasswordForm, MasterMode, MasterProblem } from "master_password.slint";
 import { OverlayScrollbar } from "components/scrollbar.slint";
 import { FormField, FormScroll, FormSection, SectionHelp, SettingRow, SettingsFilter, HelpReveal, Segmented, SelectField, NumberStepper } from "components/form.slint";
@@ -492,6 +493,7 @@ export component SettingsPage inherits Window {
     in property <int> master-min-length: 8;
     // What the host found wrong with the last attempt; the host clears it when the form closes.
     in-out property <MasterProblem> master-problem: MasterProblem.none;
+    in property <string> master-unreadable;
     // The host is working out the key for the submitted form; the form waits.
     in property <bool> master-busy: false;
     // A backup or an export is being written on a worker; both buttons wait for it.
@@ -1788,6 +1790,7 @@ export component SettingsPage inherits Window {
                         if root.master-mode != MasterMode.closed: MasterPasswordForm {
                             mode: root.master-mode;
                             problem: root.master-problem;
+                            unreadable: root.master-unreadable;
                             busy: root.master-busy;
                             min-length: root.master-min-length;
                             focus-request: root.master-form-focus;
@@ -2274,7 +2277,7 @@ export component SettingsPage inherits Window {
                                 accessible-label: root.import-problem;
                             }
                             if root.import-problem == "" && root.import-items > 0: Text {
-                                text: @tr("{n} item will be added." | "{n} items will be added." % root.import-items) + " " + @tr("{n} list is affected." | "{n} lists are affected." % root.import-lists);
+                                text: SentenceTexts.join(@tr("{n} item will be added." | "{n} items will be added." % root.import-items), @tr("{n} list is affected." | "{n} lists are affected." % root.import-lists));
                                 color: Theme.text-primary;
                                 font-family: Fonts.sans;
                                 font-size: Type.base;

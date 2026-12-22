@@ -1,3 +1,5 @@
+import { SentenceTexts } from "sentence_texts.slint";
+
 // The sensitive items of a backup that stay out of the library, and why: the same words in the restore preview, in the
 // toast after a restore and in the notice after a rebuild. `why` is `snipdeck_app::wording::left_out_code`.
 export global LeftOutTexts {
@@ -17,7 +19,7 @@ export global LeftOutTexts {
     }
     // After a restore: with what to do next.
     pure public function left-out-next(count: int, why: int) -> string {
-        return left-out(count, why) + " " + next(why);
+        return SentenceTexts.join(left-out(count, why), next(why));
     }
     // Said after the fact.
     pure public function left-out(count: int, why: int) -> string {
@@ -27,8 +29,11 @@ export global LeftOutTexts {
     pure public function will-be-left-out(count: int, why: int) -> string {
         return why == 0 ? @tr("{} sensitive item needs this backup’s master password. Restore asks for it." | "{} sensitive items need this backup’s master password. Restore asks for it." % count, count)
             : why == 6 ? @tr("{} sensitive item can’t be checked while your library is locked. Unlock it, then restore." | "{} sensitive items can’t be checked while your library is locked. Unlock it, then restore." % count, count)
-            : @tr("{} sensitive item will be left out: {}." | "{} sensitive items will be left out: {}." % count, count, reason(why))
-                // The password is asked for again only after this restore.
-                + (why == 1 ? "" : " " + next(why));
+            // The password is asked for again only after this restore.
+            : why == 1 ? will-stay-out(count, why)
+            : SentenceTexts.join(will-stay-out(count, why), next(why));
+    }
+    pure function will-stay-out(count: int, why: int) -> string {
+        return @tr("{} sensitive item will be left out: {}." | "{} sensitive items will be left out: {}." % count, count, reason(why));
     }
 }
