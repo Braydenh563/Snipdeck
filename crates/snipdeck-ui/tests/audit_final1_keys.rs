@@ -403,6 +403,56 @@ fn item_editor_keyboard_walk() {
     expect_clean(&all);
 }
 
+/// The form scrolls to its real end at 2.25x. A wrapped line that the form counts as one line leaves the end out
+/// of reach: the last control then sits against the footer or below it, and Tab to it loses the keyboard. The
+/// narrow window wraps the lines further, which a longer translation also does.
+#[test]
+fn item_editor_scrolls_to_its_real_end_at_225() {
+    let mut problems = Vec::new();
+    for width in [608u32, 440] {
+        let h = Harness::new(ItemEditor::new, width, 900);
+        scene!(h.component, 2.25);
+        editor::text_item(&h.component);
+        h.component.set_kind_index(3);
+        h.component
+            .set_content("Hello {field:Name}, due on {date}.".into());
+        let w = h.component.window();
+        let _ = h.render_settled();
+        let on_last = || focused(w).is_some_and(|s| s.name == "More options");
+        for _ in 0..60 {
+            if on_last() {
+                break;
+            }
+            tab(w, false);
+            let _ = snap(&h);
+        }
+        if !on_last() {
+            problems.push(format!(
+                "{width}: Tab never stays on \"More options\", the form's last control"
+            ));
+            continue;
+        }
+        // To the end of the form with the wheel; the last control keeps the form's padding below it.
+        let position = slint::LogicalPosition::new(20.0, 450.0);
+        w.dispatch_event(slint::platform::WindowEvent::PointerScrolled {
+            position,
+            delta_x: 0.0,
+            delta_y: -100_000.0,
+        });
+        let _ = snap(&h);
+        let last = focused(w).map(|s| s.y + s.h);
+        tab(w, false);
+        let footer = focused(w).filter(|s| s.name == "Cancel").map(|s| s.y);
+        match (last, footer) {
+            (Some(last), Some(footer)) if footer - last >= 36.0 => {}
+            _ => problems.push(format!(
+                "{width}: the last control ends at {last:?}, the footer's buttons start at {footer:?}"
+            )),
+        }
+    }
+    expect_clean(&problems);
+}
+
 #[test]
 fn settings_keyboard_walk() {
     let mut all = Vec::new();
