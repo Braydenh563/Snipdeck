@@ -686,7 +686,6 @@ where
     pub(super) fn item_drafts(&self) -> Vec<ItemId> {
         let drafts = self.editor_env.drafts.iter().flat_map(Drafts::items);
         drafts
-            .map(|(id, _)| id)
             .filter(|id| {
                 matches!(
                     snipdeck_store::TrashRepo::is_stored(&self.store, Trashable::Item(*id)),
@@ -697,21 +696,41 @@ where
     }
 
     /// Removes the draft of each of `before` that is no longer in the library: what was typed for
-    /// an item goes with it. The open editor keeps its own; it is a new item's text now.
+    /// an item goes with it. The open editor keeps its own: what is typed in it can still be saved, as a new item.
     pub(super) fn drop_gone_drafts(&self, before: &[ItemId]) {
         for id in before {
             self.drop_draft_if_gone(*id);
         }
     }
 
-    /// Removes the drafts no item of the library answers for that were last written before
-    /// `cutoff` (or say not when). A newer one stays: a library that was lost may be about to
-    /// come back from a backup.
+    /// Removes the drafts no item of the library has answered for since before `cutoff`. The
+    /// time counts from when that was first seen here, however old the draft: a library that was
+    /// lost may come back from a backup, and its drafts with it.
     pub(super) fn drop_stray_drafts(&self, cutoff: Timestamp) {
-        let cutoff = std::time::SystemTime::from(cutoff);
-        for (id, written) in self.editor_env.drafts.iter().flat_map(Drafts::items) {
-            if written.is_none_or(|at| at < cutoff) {
-                self.drop_draft_if_gone(id);
+        let Some(drafts) = self.editor_env.drafts.as_ref() else {
+            return;
+        };
+        let now = self.clock.now().as_second();
+        let to_make = self.history.made_by_redo();
+        for id in drafts.items() {
+            let item = Trashable::Item(id);
+            match snipdeck_store::TrashRepo::is_stored(&self.store, item) {
+                Ok(false) if !to_make.contains(&item) => {}
+                Ok(_) => {
+                    drafts.forget_missing(id);
+                    continue;
+                }
+                Err(_) => continue,
+            }
+            match drafts.missing_since(id) {
+                Some(since) if since < cutoff.as_second() => self.drop_draft_if_gone(id),
+                Some(since) if since <= now => {}
+                // Not noted yet, or before the clock was set back.
+                _ => {
+                    if let Err(e) = drafts.note_missing(id, now) {
+                        crate::trace!("a draft without an item was not noted: {e}");
+                    }
+                }
             }
         }
     }

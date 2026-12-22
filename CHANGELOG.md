@@ -25,7 +25,7 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 - **A list restored a second time brings its items back again.** After deleting a list but keeping its items, then restoring it, then Undo, the next restore from the Trash gave an empty list.
 - **Delete list in the Panel does what the Main window does.** It never leaves a board without a list: deleting the last one makes a new one in its place.
 - **Undo gives a shortcut back to an item in the Trash.** Giving a deleted item's shortcut to another item and undoing it left the deleted item without one, also after it was restored.
-- **Deleting an item for good also deletes its half-typed edit** from the disk. One left over for an item that no longer exists goes after as many days as the Trash keeps things.
+- **Deleting an item for good also deletes its half-typed edit** from the disk. One whose item is missing for another reason goes once it has been missing for as many days as the Trash keeps things.
 - **Undo of an add no longer erases what is in the Trash.** When what a step added has been deleted since, Undo leaves it in the Trash and says so; adding to a list that has deleted items in it is undone by moving the list to the Trash.
 - **Undo of a text edit brings large formatting back.** Formatting over 64 KiB (a web page, a Word table) used to be lost at once. It counts towards the 64 MiB the Undo history may hold; past that the notice says that only the plain text came back.
 - **Undo of a move brings the group back** with its name, colour and nesting, when a drag, Alt+Up or Alt+Down, or a deleted list had emptied it.

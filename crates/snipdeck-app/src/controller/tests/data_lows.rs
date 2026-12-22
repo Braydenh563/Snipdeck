@@ -212,38 +212,47 @@ fn undoing_an_add_from_its_toast_removes_the_items_draft() {
 }
 
 /// A draft no item answers for (its item went while the editor wrote it, or an older version left
-/// it) goes with the daily purge once it is as old as the Trash keeps things; a newer one stays,
-/// for a library that is about to be restored from a backup.
+/// it) goes with the daily purge once that has been so for as long as the Trash keeps things. An
+/// old draft whose item has only just gone missing stays: the library may have been lost and be
+/// about to come back from a backup.
 #[test]
-fn a_draft_of_an_unknown_item_goes_when_it_is_as_old_as_the_trash_keeps_things() {
+fn a_draft_goes_when_its_item_has_been_missing_as_long_as_the_trash_keeps_things() {
     let (mut w, dir) = drafting();
-    let (stray, kept) = (ItemId::generate(), w.ids[1]);
+    let (stray, back, kept) = (ItemId::generate(), ItemId::generate(), w.ids[1]);
     park_draft(&mut w, kept);
     let folder = dir.path().join(crate::drafts::FOLDER);
-    let strays = folder.join(format!("{stray}.json"));
-    std::fs::copy(folder.join(format!("{kept}.json")), &strays).expect("copied");
+    let file = |id: ItemId| folder.join(format!("{id}.json"));
+    std::fs::copy(file(kept), file(stray)).expect("copied");
+    std::fs::copy(file(kept), file(back)).expect("copied");
     let foreign = folder.join("notes.json");
     std::fs::write(&foreign, "mine").expect("written");
     let days = i64::from(w.ctl.settings().trash_days);
-    let now = w.clock.now().as_second();
-    let set_age = |path: &std::path::Path, days: i64| {
-        let at = std::time::UNIX_EPOCH
-            + std::time::Duration::from_secs(
-                u64::try_from(now - days * 86_400).expect("after 1970"),
-            );
-        let file = std::fs::File::options().write(true).open(path);
-        file.expect("opened").set_modified(at).expect("dated");
+    let start = w.clock.now().as_second();
+    let purge_on_day = |w: &mut World, day: i64| {
+        let at = snipdeck_core::Timestamp::from_second(start + day * 86_400);
+        w.clock.set(at.expect("a time"));
+        w.ctl.purge_expired_trash().expect("purged");
     };
-    set_age(&strays, days - 1);
-    set_age(&foreign, 10 * days);
-    set_age(&folder.join(format!("{kept}.json")), 10 * days);
-    w.ctl.purge_expired_trash().expect("purged");
-    assert!(strays.exists(), "not old enough");
-    set_age(&strays, days + 1);
-    w.ctl.purge_expired_trash().expect("purged");
-    assert!(!strays.exists());
-    assert!(w.ctl.has_draft(DraftKey::Item(kept)), "its item is there");
+    // The library is found without the items long after their drafts were written.
+    purge_on_day(&mut w, 10 * days);
+    assert!(file(stray).exists() && file(back).exists(), "first seen");
+    // One of them comes back with a backup.
+    let mut item = w.ctl.store.item(kept).expect("item");
+    item.id = back;
+    let formats = w.ctl.store.formats(kept).expect("formats");
+    w.ctl
+        .store
+        .insert_item(&item, &formats, snipdeck_core::Placement::Last)
+        .expect("restored");
+    purge_on_day(&mut w, 11 * days - 1);
+    assert!(file(stray).exists(), "not long enough");
+    purge_on_day(&mut w, 11 * days + 1);
+    assert!(!file(stray).exists());
+    assert!(w.ctl.has_draft(DraftKey::Item(back)), "its item came back");
+    assert!(w.ctl.has_draft(DraftKey::Item(kept)));
     assert!(foreign.exists(), "not a draft of ours");
+    let left = std::fs::read_dir(&folder).expect("folder").count();
+    assert_eq!(left, 3, "no note is left behind");
 }
 
 // ---- A shortcut taken from an item in the Trash -------------------------------------------------

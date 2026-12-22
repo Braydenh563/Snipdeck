@@ -979,29 +979,29 @@ park_sensitive_item_editor | crates/snipdeck-app/src/controller/editor_ctl.rs:60
 seal_texts | crates/snipdeck-app/src/controller/editor_ctl.rs:630
 protect_typed_text | crates/snipdeck-app/src/controller/editor_ctl.rs:645
 item_drafts | crates/snipdeck-app/src/controller/editor_ctl.rs:686
-drop_gone_drafts | crates/snipdeck-app/src/controller/editor_ctl.rs:701
-drop_stray_drafts | crates/snipdeck-app/src/controller/editor_ctl.rs:710
-drop_draft_if_gone | crates/snipdeck-app/src/controller/editor_ctl.rs:719
-has_draft | crates/snipdeck-app/src/controller/editor_ctl.rs:740
-becomes_new | crates/snipdeck-app/src/controller/editor_ctl.rs:748
-restore_parked_editor | crates/snipdeck-app/src/controller/editor_ctl.rs:763
-unpark | crates/snipdeck-app/src/controller/editor_ctl.rs:810
-parked_editor_next | crates/snipdeck-app/src/controller/editor_ctl.rs:852
-item_editor_tag_toggled | crates/snipdeck-app/src/controller/editor_ctl.rs:862
-item_editor_remove_formatting | crates/snipdeck-app/src/controller/editor_ctl.rs:879
-item_editor_tag_added | crates/snipdeck-app/src/controller/editor_ctl.rs:891
-item_editor_picked | crates/snipdeck-app/src/controller/editor_ctl.rs:901
-item_editor_autosave | crates/snipdeck-app/src/controller/editor_ctl.rs:930
-clear_draft | crates/snipdeck-app/src/controller/editor_ctl.rs:993
-item_editor_cancel | crates/snipdeck-app/src/controller/editor_ctl.rs:1008
-item_editor_park | crates/snipdeck-app/src/controller/editor_ctl.rs:1018
-item_editor_delete | crates/snipdeck-app/src/controller/editor_ctl.rs:1030
-ResolvedTags | crates/snipdeck-app/src/controller/editor_ctl.rs:1041
-Saved | crates/snipdeck-app/src/controller/editor_ctl.rs:1049
-preview_of | crates/snipdeck-app/src/controller/editor_ctl.rs:1058
-build_formats | crates/snipdeck-app/src/controller/editor_ctl.rs:1068
-save_failed_message | crates/snipdeck-app/src/controller/editor_ctl.rs:1099
-open_failed | crates/snipdeck-app/src/controller/editor_ctl.rs:1112
+drop_gone_drafts | crates/snipdeck-app/src/controller/editor_ctl.rs:700
+drop_stray_drafts | crates/snipdeck-app/src/controller/editor_ctl.rs:709
+drop_draft_if_gone | crates/snipdeck-app/src/controller/editor_ctl.rs:738
+has_draft | crates/snipdeck-app/src/controller/editor_ctl.rs:759
+becomes_new | crates/snipdeck-app/src/controller/editor_ctl.rs:767
+restore_parked_editor | crates/snipdeck-app/src/controller/editor_ctl.rs:782
+unpark | crates/snipdeck-app/src/controller/editor_ctl.rs:829
+parked_editor_next | crates/snipdeck-app/src/controller/editor_ctl.rs:871
+item_editor_tag_toggled | crates/snipdeck-app/src/controller/editor_ctl.rs:881
+item_editor_remove_formatting | crates/snipdeck-app/src/controller/editor_ctl.rs:898
+item_editor_tag_added | crates/snipdeck-app/src/controller/editor_ctl.rs:910
+item_editor_picked | crates/snipdeck-app/src/controller/editor_ctl.rs:920
+item_editor_autosave | crates/snipdeck-app/src/controller/editor_ctl.rs:949
+clear_draft | crates/snipdeck-app/src/controller/editor_ctl.rs:1012
+item_editor_cancel | crates/snipdeck-app/src/controller/editor_ctl.rs:1027
+item_editor_park | crates/snipdeck-app/src/controller/editor_ctl.rs:1037
+item_editor_delete | crates/snipdeck-app/src/controller/editor_ctl.rs:1049
+ResolvedTags | crates/snipdeck-app/src/controller/editor_ctl.rs:1060
+Saved | crates/snipdeck-app/src/controller/editor_ctl.rs:1068
+preview_of | crates/snipdeck-app/src/controller/editor_ctl.rs:1077
+build_formats | crates/snipdeck-app/src/controller/editor_ctl.rs:1087
+save_failed_message | crates/snipdeck-app/src/controller/editor_ctl.rs:1118
+open_failed | crates/snipdeck-app/src/controller/editor_ctl.rs:1131
 
 ### crates/snipdeck-app/src/controller/editor_ctl/open.rs
 
@@ -1573,9 +1573,9 @@ main_delete_tag | crates/snipdeck-app/src/controller/main_ctl/items.rs:989
 stored_tag | crates/snipdeck-app/src/controller/main_ctl/items.rs:1022
 main_undo | crates/snipdeck-app/src/controller/main_ctl/items.rs:1029
 main_empty_trash | crates/snipdeck-app/src/controller/main_ctl/items.rs:1076
-purge_expired_trash | crates/snipdeck-app/src/controller/main_ctl/items.rs:1102
-trash_cutoff | crates/snipdeck-app/src/controller/main_ctl/items.rs:1117
-lift_children | crates/snipdeck-app/src/controller/main_ctl/items.rs:1125
+purge_expired_trash | crates/snipdeck-app/src/controller/main_ctl/items.rs:1101
+trash_cutoff | crates/snipdeck-app/src/controller/main_ctl/items.rs:1116
+lift_children | crates/snipdeck-app/src/controller/main_ctl/items.rs:1124
 
 ### crates/snipdeck-app/src/controller/main_ctl/list_manager.rs
 
@@ -2506,21 +2506,25 @@ impl Drafts | crates/snipdeck-app/src/drafts.rs:256
 in_data_dir | crates/snipdeck-app/src/drafts.rs:260
 path | crates/snipdeck-app/src/drafts.rs:266
 items | crates/snipdeck-app/src/drafts.rs:273
-load | crates/snipdeck-app/src/drafts.rs:294
-read_file | crates/snipdeck-app/src/drafts.rs:299
-save | crates/snipdeck-app/src/drafts.rs:316
-clear | crates/snipdeck-app/src/drafts.rs:350
-overwrite_with_zeros | crates/snipdeck-app/src/drafts.rs:366
-tests | crates/snipdeck-app/src/drafts.rs:391
-draft | crates/snipdeck-app/src/drafts.rs:394
-saving_over_a_draft_zeroes_the_one_it_replaces | crates/snipdeck-app/src/drafts.rs:408
-a_crash_between_zeroing_and_the_rename_still_loads_the_new_draft | crates/snipdeck-app/src/drafts.rs:426
-a_draft_too_big_to_read_back_is_refused_and_a_stale_one_is_zeroed_on_clear | crates/snipdeck-app/src/drafts.rs:440
-clearing_overwrites_the_draft_with_zeros_before_removing_it | crates/snipdeck-app/src/drafts.rs:461
-clearing_a_missing_draft_is_fine | crates/snipdeck-app/src/drafts.rs:480
-a_draft_round_trips_and_clearing_removes_it | crates/snipdeck-app/src/drafts.rs:488
-each_editor_has_its_own_file_and_a_newer_save_replaces_the_older | crates/snipdeck-app/src/drafts.rs:506
-damaged_foreign_and_oversized_files_read_as_no_draft | crates/snipdeck-app/src/drafts.rs:524
+missing_path | crates/snipdeck-app/src/drafts.rs:289
+missing_since | crates/snipdeck-app/src/drafts.rs:296
+note_missing | crates/snipdeck-app/src/drafts.rs:306
+forget_missing | crates/snipdeck-app/src/drafts.rs:311
+load | crates/snipdeck-app/src/drafts.rs:320
+read_file | crates/snipdeck-app/src/drafts.rs:325
+save | crates/snipdeck-app/src/drafts.rs:342
+clear | crates/snipdeck-app/src/drafts.rs:376
+overwrite_with_zeros | crates/snipdeck-app/src/drafts.rs:395
+tests | crates/snipdeck-app/src/drafts.rs:420
+draft | crates/snipdeck-app/src/drafts.rs:423
+saving_over_a_draft_zeroes_the_one_it_replaces | crates/snipdeck-app/src/drafts.rs:437
+a_crash_between_zeroing_and_the_rename_still_loads_the_new_draft | crates/snipdeck-app/src/drafts.rs:455
+a_draft_too_big_to_read_back_is_refused_and_a_stale_one_is_zeroed_on_clear | crates/snipdeck-app/src/drafts.rs:469
+clearing_overwrites_the_draft_with_zeros_before_removing_it | crates/snipdeck-app/src/drafts.rs:490
+clearing_a_missing_draft_is_fine | crates/snipdeck-app/src/drafts.rs:509
+a_draft_round_trips_and_clearing_removes_it | crates/snipdeck-app/src/drafts.rs:517
+each_editor_has_its_own_file_and_a_newer_save_replaces_the_older | crates/snipdeck-app/src/drafts.rs:535
+damaged_foreign_and_oversized_files_read_as_no_draft | crates/snipdeck-app/src/drafts.rs:553
 
 ### crates/snipdeck-app/src/drop_batch.rs
 

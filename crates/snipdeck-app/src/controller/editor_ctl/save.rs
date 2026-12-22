@@ -427,10 +427,10 @@ where
         };
         match wrote {
             Ok(()) => {
-                if let Some((action, changes)) = recorded {
-                    if let Some(step) = self.record_step(action, changes) {
-                        self.history.took_codes(step, taken);
-                    }
+                if let Some((action, changes)) = recorded
+                    && let Some(step) = self.record_step(action, changes)
+                {
+                    self.history.took_codes(step, taken);
                 }
                 Ok(Saved {
                     list: list_name,

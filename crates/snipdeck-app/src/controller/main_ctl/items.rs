@@ -1093,8 +1093,7 @@ where
     }
 
     /// Deletes what has been in the Trash longer than the `trash_days` setting
-    /// (the maintenance run calls this), and the drafts of items that are not in the library and
-    /// were last written before then. Returns how many entries went.
+    /// (the maintenance run calls this), and the drafts whose item has been missing for as long. Returns how many entries went.
     ///
     /// # Errors
     ///
