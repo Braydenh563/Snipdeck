@@ -12,15 +12,17 @@ Snapshot 2375fcc. Areas: `crates/snipdeck-ui` and the app code that feeds it.
   `crates/snipdeck-app/src/main_binding.rs:1242,1293,1309`.
 - Steps: by keyboard, filter the list, Tab to Clear filter, press Enter. Or select two items, Tab to
   Clear selection, press Enter.
-- Happens (read): the focused button is destroyed by the redraw it asked for. Neither the Slint
+- Happens (run): the focused button is destroyed by the redraw it asked for. Neither the Slint
   markup nor the three handlers hand focus anywhere, unlike the toast buttons (`:3445-3447`), which
   call `focus-items()` first.
 - Should: focus lands on the item list.
 - No test: the filter and bulk tests press these buttons and check the callback, not the focus after
   the host's redraw.
 - Fix: call `root.focus-items()` in the `clicked` handlers of the buttons that remove themselves.
-- Test: `patches/b-interface-I1-I2.patch`, `probe_filter_and_bulk_focus`. It prints the focus and has no assert yet; never built.
-- Effort S. Proof: read.
+- Test: `patches/b-interface-I1.patch`. Run, fails: Ctrl+N works with the button focused; after Enter, focus is
+  empty and Ctrl+N does nothing, for both Clear filter and Clear selection. One Tab starts over at the
+  board switcher, so the place in the window is lost. Filter chips share the cause (read).
+- Effort S. Proof: run.
 
 ### I2 (low) Item editor: the Ask each time bar takes focus back when Kind returns to Template
 
@@ -38,8 +40,7 @@ Snapshot 2375fcc. Areas: `crates/snipdeck-ui` and the app code that feeds it.
 Not found in the round-6 reports, the finish plan, `.claude/now.md` or `claude/p6-interface`
 (its `focus-items()` additions cover hint dismissal only).
 
-Neither finding was measured. Both probe runs stopped when the compiler for `snipdeck-ui` was killed
-(memory, shared with other builds). Before a fix, run the probe and check that focus is lost.
+I1 was measured afterwards (above); I2 was not (its probe in `b-interface-I1-I2.patch` never compiled).
 
 ## Checked and dropped
 
