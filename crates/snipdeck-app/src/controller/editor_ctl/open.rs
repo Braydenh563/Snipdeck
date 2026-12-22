@@ -521,7 +521,8 @@ where
     /// Puts the draft of this editor, if there is a usable one, into the fields. Over an item that
     /// changed since, only what was typed is put back: a field left alone follows the item. A draft
     /// that does not say what it left alone (an older version wrote it) is stale then, and is
-    /// removed. A sensitive item never has a draft (see [`crate::drafts`]).
+    /// removed. A sensitive item has no draft (see [`crate::drafts`]): one left from before it
+    /// became sensitive is put back and leaves the disk.
     pub(super) fn restore_draft(&self, slot: &mut ItemEditorSlot) {
         let Some(drafts) = self.editor_env.drafts.as_ref() else {
             return;
@@ -534,10 +535,12 @@ where
             ItemTarget::New => true,
             ItemTarget::Item(_) => draft.opened.is_some() || draft.base == slot.stamp,
         };
-        if !fresh || slot.original_sensitive {
-            if let Err(e) = drafts.clear(key) {
-                crate::trace!("stale draft not removed: {e}");
-            }
+        if (!fresh || slot.original_sensitive)
+            && let Err(e) = drafts.clear(key)
+        {
+            crate::trace!("stale draft not removed: {e}");
+        }
+        if !fresh {
             return;
         }
         // Whether a field was changed in the editor that left the draft.

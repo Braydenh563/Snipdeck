@@ -674,6 +674,7 @@ where
                     kind: ToastKind::Neutral,
                     message: ToastMessage::Redone { action },
                 });
+                self.protect_typed_text(&step.items());
             }
             Err(e) if permanent(&e) => {
                 // What the step needs is gone for good: it cannot come back, and says so.
@@ -801,6 +802,7 @@ where
                     message,
                 });
                 self.library_changed();
+                self.protect_typed_text(&step.items());
                 if !to_trash && let Some(id) = first_restored_item(&step) {
                     self.select_restored(id);
                 }

@@ -57,10 +57,26 @@ where
                     }
                 });
                 // After the toast: a waiting editor that cannot be brought back says so over it.
-                self.parked_editor_next();
+                match slot.target {
+                    ItemTarget::Item(id) => self.protect_typed_text(&[id]),
+                    ItemTarget::New => self.parked_editor_next(),
+                }
                 self.library_changed();
             }
-            Err(()) => self.item_editor = Some(slot),
+            Err(()) => {
+                // The item was deleted, or its Add undone, behind the editor: the next Save makes
+                // a new item of what was typed.
+                if slot.problems.banner == Some(EditorProblem::Save(SaveFailure::ItemGone))
+                    && item_editor::is_text_kind(slot.original_kind)
+                {
+                    self.clear_draft(&slot);
+                    self.becomes_new(&mut slot);
+                    slot.fields = input.clone();
+                    self.item_editor_seq += 1;
+                    slot.seq = self.item_editor_seq;
+                }
+                self.item_editor = Some(slot);
+            }
         }
     }
 
@@ -304,7 +320,10 @@ where
                             Err(e) => return self.save_failed(slot, SaveFailure::of(&e)),
                         }
                     };
-                    let trigger = if !sensitive && trigger == slot.original_code() {
+                    let trigger = if sensitive {
+                        // Marked sensitive behind this editor, perhaps.
+                        None
+                    } else if trigger == slot.original_code() {
                         stored_trigger.clone()
                     } else {
                         trigger.clone()

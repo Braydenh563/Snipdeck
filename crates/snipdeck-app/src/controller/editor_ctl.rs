@@ -592,16 +592,7 @@ where
             slot.latest = Some(live);
         }
         let input = slot.latest.take().unwrap_or_else(|| slot.fields.clone());
-        let seal_id = ItemId::generate();
-        let sealed = self.store.duplicate_data_key().and_then(|key| {
-            snipdeck_store::crypto::encrypt_item(
-                &key,
-                &seal_id,
-                &pack_texts(&input.title, &input.content),
-            )
-            .ok()
-        });
-        let Some(sealed) = sealed else {
+        let Some((seal_id, sealed)) = self.seal_texts(&input) else {
             if !slot.keep_draft {
                 self.clear_draft(&slot);
             }
@@ -616,6 +607,80 @@ where
             sealed,
         });
         Some(Parked::Kept)
+    }
+
+    /// The title and text of `input` sealed under the data key; `None` without one.
+    fn seal_texts(&self, input: &EditorInput) -> Option<(ItemId, Vec<u8>)> {
+        let seal_id = ItemId::generate();
+        let sealed = snipdeck_store::crypto::encrypt_item(
+            &self.store.duplicate_data_key()?,
+            &seal_id,
+            &pack_texts(&input.title, &input.content),
+        )
+        .ok()?;
+        Some((seal_id, sealed))
+    }
+
+    /// Some of `items` may be sensitive now although an editor or a draft of theirs holds text
+    /// typed while they were not (Undo or Redo of the mark, a save over a second editor's draft).
+    /// An open editor is a sensitive one from here on: no draft, and the lock closes it. A draft
+    /// leaves the disk and comes back as an editor, once the open one, if any, has closed.
+    pub(super) fn protect_typed_text(&mut self, items: &[ItemId]) {
+        for &id in items {
+            if !self.store.item(id).is_ok_and(|item| item.sensitive) {
+                continue;
+            }
+            if let Some(mut slot) = self
+                .item_editor
+                .take_if(|s| s.target == ItemTarget::Item(id) && !s.original_sensitive)
+            {
+                slot.original_sensitive = true;
+                slot.keep_draft = false;
+                slot.last_draft = None;
+                slot.draft_base = None;
+                self.clear_draft(&slot);
+                self.item_editor = Some(slot);
+            }
+            if !self.has_draft(DraftKey::Item(id)) {
+                continue;
+            }
+            let Ok(mut slot) = self.existing_slot(id) else {
+                crate::trace!("the draft of a sensitive item could not be opened");
+                continue;
+            };
+            self.restore_draft(&mut slot);
+            let input = slot.fields.clone();
+            if slot.restored
+                && let Some((seal_id, sealed)) = self.seal_texts(&input)
+            {
+                slot.blank(input);
+                self.parked_sensitive.push(ParkedEditor {
+                    slot,
+                    seal_id,
+                    sealed,
+                });
+            }
+        }
+        self.parked_editor_next();
+    }
+
+    fn has_draft(&self, key: DraftKey) -> bool {
+        self.editor_env
+            .drafts
+            .as_ref()
+            .is_some_and(|d| d.load(key).is_some())
+    }
+
+    /// The item of this editor is in the Trash or gone: what was typed is a new item's.
+    fn becomes_new(&self, slot: &mut ItemEditorSlot) {
+        slot.target = ItemTarget::New;
+        slot.opened = None;
+        slot.stamp = None;
+        slot.draft_base = None;
+        slot.original_text = None;
+        slot.original_trigger.clear();
+        // The draft of a new item that is there now is that of another, half-typed one.
+        slot.no_draft |= self.has_draft(DraftKey::New);
     }
 
     /// After an unlock: opens the editor parked last again with what was typed, marked as unsaved.
@@ -661,11 +726,7 @@ where
                 }
                 // The item is in the Trash, or gone: what was typed is a new item's.
                 Err(snipdeck_store::Error::NotFound { .. }) => {
-                    slot.target = ItemTarget::New;
-                    slot.opened = None;
-                    slot.stamp = None;
-                    // The draft of a new item is that of another, half-typed one.
-                    slot.no_draft = true;
+                    self.becomes_new(&mut slot);
                 }
                 Err(_) => {
                     self.parked_sensitive.push(ParkedEditor {
@@ -680,6 +741,10 @@ where
         slot.fields.title = title;
         slot.fields.content = content;
         slot.restored = true;
+        // Its own draft went when it was parked: one that is there now was left by another editor
+        // for the same item, or for another new one.
+        slot.keep_draft = false;
+        slot.no_draft |= self.has_draft(slot.draft_key());
         self.item_editor_seq += 1;
         slot.seq = self.item_editor_seq;
         self.item_editor = Some(slot);

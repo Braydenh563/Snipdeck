@@ -777,6 +777,12 @@ impl Step {
         names
     }
 
+    /// The items this step names.
+    #[must_use]
+    pub fn items(&self) -> Vec<ItemId> {
+        self.names().items
+    }
+
     /// Whether `other` names an item this step names (or sits beside): then the two cannot be
     /// taken back in either order without one undoing part of the other. Also whether this step,
     /// the later one, may have moved the row `other` puts an item back under.
@@ -1110,7 +1116,7 @@ impl History {
         let Some(barrier) = self.undo.remove(at) else {
             return;
         };
-        let named = barrier.names().items;
+        let named = barrier.items();
         let keep = |s: &mut Step| {
             !s.overlaps(&barrier)
                 || (s.forget_gone(&mut |t| matches!(t, Trashable::Item(id) if named.contains(&id)))
