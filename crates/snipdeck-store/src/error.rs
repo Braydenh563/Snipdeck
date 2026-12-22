@@ -164,17 +164,30 @@ pub struct UnreadableItem {
     pub title: String,
     /// Where a person finds it.
     pub place: UnreadablePlace,
+    /// What is wrong with it.
+    pub why: UnreadableWhy,
 }
 
 /// Where an [`UnreadableItem`] is.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum UnreadablePlace {
-    /// In a list of the library.
-    Library,
+    /// In the library, in the list of this name.
+    List(String),
     /// In the Trash, with an entry of its own.
     Trash,
     /// Inside a trashed list or board: the Trash shows that one, by this name.
     TrashedWith(String),
+}
+
+/// What is wrong with an [`UnreadableItem`]. The difference matters for what to advise: only
+/// [`UnreadableWhy::Damaged`] is certain to stay that way.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum UnreadableWhy {
+    /// The stored data is there, and the library's key does not open it.
+    Damaged,
+    /// An attachment file is missing, incomplete or cannot be read. It may come back: a sync
+    /// client that has not finished, a drive that is not connected, a file in use.
+    File,
 }
 
 /// What a failed read or write comes down to, when the system says so: the cases a person can
@@ -226,19 +239,18 @@ impl Trouble {
 }
 
 impl Error {
-    /// Whether this error, met while opening one encrypted item, is about that item's stored data
-    /// (it fails the same way every time), not about the database, the disk or another program.
-    pub(crate) fn is_damaged_item(&self) -> bool {
+    /// What this error, met while loading and opening one encrypted item, says about that item.
+    /// `None`: it is about the database or this program, not about the item.
+    pub(crate) fn of_unreadable_item(&self) -> Option<UnreadableWhy> {
         use crate::crypto::CryptoError;
         match self {
             Self::Crypto(CryptoError::AuthenticationFailed | CryptoError::NotEncrypted)
-            | Self::BlobCorrupt { .. }
-            | Self::NotFound { .. }
             | Self::Corrupt(_)
-            | Self::Core(_) => true,
-            // A value of the wrong type in a row; a failure of SQLite itself has a code.
-            Self::Sqlite(e) => e.sqlite_error_code().is_none(),
-            _ => false,
+            | Self::Core(_) => Some(UnreadableWhy::Damaged),
+            Self::NotFound { .. } | Self::BlobCorrupt { .. } | Self::Io(_) => {
+                Some(UnreadableWhy::File)
+            }
+            _ => None,
         }
     }
 
@@ -263,6 +275,48 @@ mod tests {
     use std::io::{Error as Io, ErrorKind};
 
     use super::*;
+    use crate::crypto::CryptoError;
+
+    /// Only what no wait can mend is called damaged, and a failing database blames no item.
+    #[test]
+    fn an_item_is_called_damaged_only_when_its_data_is_there_and_does_not_open() {
+        for damaged in [
+            Error::Crypto(CryptoError::AuthenticationFailed),
+            Error::Crypto(CryptoError::NotEncrypted),
+            Error::Corrupt("x".to_owned()),
+        ] {
+            assert_eq!(damaged.of_unreadable_item(), Some(UnreadableWhy::Damaged));
+        }
+        for file in [
+            Error::NotFound {
+                entity: "blob",
+                id: "x".to_owned(),
+            },
+            Error::BlobCorrupt {
+                blob: "x".to_owned(),
+                reason: "it has 1 bytes, expected 2".to_owned(),
+            },
+            Error::Io(Io::from(ErrorKind::PermissionDenied)),
+            Error::Io(Io::from(ErrorKind::ResourceBusy)),
+        ] {
+            assert_eq!(file.of_unreadable_item(), Some(UnreadableWhy::File));
+        }
+        for other in [
+            Error::Paused,
+            Error::EncryptionLocked,
+            Error::Crypto(CryptoError::Random),
+            Error::Sqlite(rusqlite::Error::QueryReturnedNoRows),
+            Error::Sqlite(rusqlite::Error::SqliteFailure(
+                rusqlite::ffi::Error {
+                    code: rusqlite::ErrorCode::DatabaseBusy,
+                    extended_code: 5,
+                },
+                None,
+            )),
+        ] {
+            assert_eq!(other.of_unreadable_item(), None, "{other}");
+        }
+    }
 
     #[test]
     fn a_full_disk_and_a_file_in_use_are_told_apart() {

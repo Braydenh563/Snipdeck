@@ -2891,10 +2891,15 @@ msgstr "Nada usado ainda"
 msgid "Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped."
 msgstr "Nada foi adicionado. Pastas e arquivos ou imagens vazios, grandes demais ou ilegíveis são ignorados."
 
-msgid "Nothing was changed: {} sensitive item is damaged and can’t be opened. Delete it, then delete it for good in the Trash, and try again. A backup may still have a good copy."
-msgid_plural "Nothing was changed: {} sensitive items are damaged and can’t be opened. Delete them, then delete them for good in the Trash, and try again. A backup may still have good copies."
-msgstr[0] "Nada foi alterado: {} trecho sensível está danificado e não pode ser aberto. Exclua-o, depois exclua-o definitivamente na lixeira e tente de novo. Um backup talvez ainda tenha uma cópia intacta."
-msgstr[1] "Nada foi alterado: {} trechos sensíveis estão danificados e não podem ser abertos. Exclua-os, depois exclua-os definitivamente na lixeira e tente de novo. Um backup talvez ainda tenha cópias intactas."
+msgid "Nothing was changed: {} sensitive item can’t be opened because a file is missing or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. Only if the file is lost: delete the item, then delete it for good in the Trash."
+msgid_plural "Nothing was changed: {} sensitive items can’t be opened because files are missing or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. Only if the files are lost: delete the items, then delete them for good in the Trash."
+msgstr[0] "Nada foi alterado: {} trecho sensível não pode ser aberto porque um arquivo está faltando ou não pode ser lido. Se a sua pasta do Snipdeck é sincronizada ou está em outra unidade, traga os arquivos de volta e tente de novo. Somente se o arquivo foi perdido: exclua o trecho e depois exclua-o definitivamente na lixeira."
+msgstr[1] "Nada foi alterado: {} trechos sensíveis não podem ser abertos porque arquivos estão faltando ou não podem ser lidos. Se a sua pasta do Snipdeck é sincronizada ou está em outra unidade, traga os arquivos de volta e tente de novo. Somente se os arquivos foram perdidos: exclua os trechos e depois exclua-os definitivamente na lixeira."
+
+msgid "Nothing was changed: {} sensitive item is damaged and can’t be opened. A backup may still have a good copy. To go on without it, delete it, then delete it for good in the Trash, and try again."
+msgid_plural "Nothing was changed: {} sensitive items are damaged and can’t be opened. A backup may still have good copies. To go on without them, delete them, then delete them for good in the Trash, and try again."
+msgstr[0] "Nada foi alterado: {} trecho sensível está danificado e não pode ser aberto. Um backup talvez ainda tenha uma cópia intacta. Para continuar sem ele, exclua-o, depois exclua-o definitivamente na lixeira e tente de novo."
+msgstr[1] "Nada foi alterado: {} trechos sensíveis estão danificados e não podem ser abertos. Um backup talvez ainda tenha cópias intactas. Para continuar sem eles, exclua-os, depois exclua-os definitivamente na lixeira e tente de novo."
 
 msgid "Nothing was pasted: another window came to the front. Go back to the first one and try again."
 msgstr "Nada foi colado: outra janela veio para a frente. Volte para a primeira e tente de novo."
@@ -3731,6 +3736,9 @@ msgstr "Reiniciar a pilha de colagem"
 
 msgid "Restore"
 msgstr "Restaurar"
+
+msgid "Restore a trashed list or board before you delete an item in it: deleting the list or board for good deletes everything inside."
+msgstr "Restaure uma lista ou um quadro da lixeira antes de excluir um trecho que esteja dentro: excluir definitivamente a lista ou o quadro exclui tudo o que há dentro."
 
 msgid "Restore selected item"
 msgstr "Restaurar o trecho selecionado"
@@ -6507,11 +6515,11 @@ msgstr "“w” para semanas"
 msgid "“y” for years"
 msgstr "“y” para anos"
 
-msgid "“{}”"
-msgstr "“{}”"
-
 msgid "“{}”, in the Trash"
 msgstr "“{}”, na lixeira"
+
+msgid "“{}”, in the list “{}”"
+msgstr "“{}”, na lista “{}”"
 
 msgid "“{}”, inside “{}” in the Trash"
 msgstr "“{}”, dentro de “{}” na lixeira"

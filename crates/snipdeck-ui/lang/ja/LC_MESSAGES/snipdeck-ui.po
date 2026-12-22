@@ -2874,9 +2874,13 @@ msgstr "まだ使ったスニペットはありません"
 msgid "Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped."
 msgstr "何も追加されませんでした。フォルダー、および空・大きすぎる・読み取れないファイルや画像はスキップされます。"
 
-msgid "Nothing was changed: {} sensitive item is damaged and can’t be opened. Delete it, then delete it for good in the Trash, and try again. A backup may still have a good copy."
-msgid_plural "Nothing was changed: {} sensitive items are damaged and can’t be opened. Delete them, then delete them for good in the Trash, and try again. A backup may still have good copies."
-msgstr[0] "何も変更されていません。機密スニペット {} 件が破損していて開けません。削除してから、ごみ箱で完全に削除し、もう一度お試しください。バックアップには正常なコピーが残っている可能性があります。"
+msgid "Nothing was changed: {} sensitive item can’t be opened because a file is missing or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. Only if the file is lost: delete the item, then delete it for good in the Trash."
+msgid_plural "Nothing was changed: {} sensitive items can’t be opened because files are missing or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. Only if the files are lost: delete the items, then delete them for good in the Trash."
+msgstr[0] "何も変更されていません。ファイルが見つからないか読み取れないため、機密スニペット {} 件を開けません。Snipdeck のフォルダーを同期している場合や別のドライブに置いている場合は、ファイルを元に戻してもう一度お試しください。ファイルが失われた場合に限り、スニペットを削除してから、ごみ箱で完全に削除してください。"
+
+msgid "Nothing was changed: {} sensitive item is damaged and can’t be opened. A backup may still have a good copy. To go on without it, delete it, then delete it for good in the Trash, and try again."
+msgid_plural "Nothing was changed: {} sensitive items are damaged and can’t be opened. A backup may still have good copies. To go on without them, delete them, then delete them for good in the Trash, and try again."
+msgstr[0] "何も変更されていません。機密スニペット {} 件が破損していて開けません。バックアップには正常なコピーが残っている可能性があります。このスニペットなしで続けるには、削除してから、ごみ箱で完全に削除し、もう一度お試しください。"
 
 msgid "Nothing was pasted: another window came to the front. Go back to the first one and try again."
 msgstr "何も貼り付けていません。別のウィンドウが前面に来ました。元のウィンドウに戻って、もう一度お試しください。"
@@ -3709,6 +3713,9 @@ msgstr "貼り付けスタックを最初から"
 
 msgid "Restore"
 msgstr "復元"
+
+msgid "Restore a trashed list or board before you delete an item in it: deleting the list or board for good deletes everything inside."
+msgstr "ごみ箱にあるリストやボードの中のスニペットを削除する前に、そのリストやボードを復元してください。リストやボードを完全に削除すると、中身もすべて削除されます。"
 
 msgid "Restore selected item"
 msgstr "選択したスニペットを元に戻す"
@@ -6425,11 +6432,11 @@ msgstr "“w” は週"
 msgid "“y” for years"
 msgstr "“y” は年"
 
-msgid "“{}”"
-msgstr "「{}」"
-
 msgid "“{}”, in the Trash"
 msgstr "「{}」（ごみ箱内）"
+
+msgid "“{}”, in the list “{}”"
+msgstr "「{}」（リスト「{}」内）"
 
 msgid "“{}”, inside “{}” in the Trash"
 msgstr "「{}」（ごみ箱の「{}」内）"

@@ -2984,9 +2984,8 @@ fn the_form_names_an_item_that_cannot_be_opened() {
         item.title = "Damaged one".to_owned();
         item.kind = snipdeck_core::ItemKind::Text;
         item.sensitive = true;
-        item.trigger = None;
         item.preview = String::new();
-        let text = Content::inline(b"secret".to_vec()).expect("inline");
+        let text = Content::Inline(snipdeck_core::Inline::new(b"secret".to_vec()).expect("inline"));
         let formats = Formats::new(vec![Format::Text(text)]).expect("formats");
         store
             .insert_item(&item, &formats, snipdeck_core::Placement::Last)

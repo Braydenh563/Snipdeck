@@ -2891,10 +2891,15 @@ msgstr "Noch nichts verwendet"
 msgid "Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped."
 msgstr "Nichts wurde hinzugefügt. Ordner sowie leere, zu große oder nicht lesbare Dateien und Bilder werden übersprungen."
 
-msgid "Nothing was changed: {} sensitive item is damaged and can’t be opened. Delete it, then delete it for good in the Trash, and try again. A backup may still have a good copy."
-msgid_plural "Nothing was changed: {} sensitive items are damaged and can’t be opened. Delete them, then delete them for good in the Trash, and try again. A backup may still have good copies."
-msgstr[0] "Nichts wurde geändert: {} vertraulicher Textbaustein ist beschädigt und lässt sich nicht öffnen. Lösche ihn, lösche ihn dann im Papierkorb endgültig und versuche es erneut. Eine Sicherung enthält vielleicht noch eine intakte Kopie."
-msgstr[1] "Nichts wurde geändert: {} vertrauliche Textbausteine sind beschädigt und lassen sich nicht öffnen. Lösche sie, lösche sie dann im Papierkorb endgültig und versuche es erneut. Eine Sicherung enthält vielleicht noch intakte Kopien."
+msgid "Nothing was changed: {} sensitive item can’t be opened because a file is missing or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. Only if the file is lost: delete the item, then delete it for good in the Trash."
+msgid_plural "Nothing was changed: {} sensitive items can’t be opened because files are missing or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. Only if the files are lost: delete the items, then delete them for good in the Trash."
+msgstr[0] "Nichts wurde geändert: {} vertraulicher Textbaustein lässt sich nicht öffnen, weil eine Datei fehlt oder nicht gelesen werden kann. Wenn dein Snipdeck-Ordner synchronisiert wird oder auf einem anderen Laufwerk liegt, stelle die Dateien wieder bereit und versuche es erneut. Nur wenn die Datei verloren ist: Lösche den Textbaustein und lösche ihn dann im Papierkorb endgültig."
+msgstr[1] "Nichts wurde geändert: {} vertrauliche Textbausteine lassen sich nicht öffnen, weil Dateien fehlen oder nicht gelesen werden können. Wenn dein Snipdeck-Ordner synchronisiert wird oder auf einem anderen Laufwerk liegt, stelle die Dateien wieder bereit und versuche es erneut. Nur wenn die Dateien verloren sind: Lösche die Textbausteine und lösche sie dann im Papierkorb endgültig."
+
+msgid "Nothing was changed: {} sensitive item is damaged and can’t be opened. A backup may still have a good copy. To go on without it, delete it, then delete it for good in the Trash, and try again."
+msgid_plural "Nothing was changed: {} sensitive items are damaged and can’t be opened. A backup may still have good copies. To go on without them, delete them, then delete them for good in the Trash, and try again."
+msgstr[0] "Nichts wurde geändert: {} vertraulicher Textbaustein ist beschädigt und lässt sich nicht öffnen. Eine Sicherung enthält vielleicht noch eine intakte Kopie. Um ohne ihn weiterzumachen, lösche ihn, lösche ihn dann im Papierkorb endgültig und versuche es erneut."
+msgstr[1] "Nichts wurde geändert: {} vertrauliche Textbausteine sind beschädigt und lassen sich nicht öffnen. Eine Sicherung enthält vielleicht noch intakte Kopien. Um ohne sie weiterzumachen, lösche sie, lösche sie dann im Papierkorb endgültig und versuche es erneut."
 
 msgid "Nothing was pasted: another window came to the front. Go back to the first one and try again."
 msgstr "Nichts wurde eingefügt: Ein anderes Fenster kam in den Vordergrund. Geh zum ersten zurück und versuch es noch einmal."
@@ -3731,6 +3736,9 @@ msgstr "Einfügestapel von vorn beginnen"
 
 msgid "Restore"
 msgstr "Wiederherstellen"
+
+msgid "Restore a trashed list or board before you delete an item in it: deleting the list or board for good deletes everything inside."
+msgstr "Stelle eine Liste oder ein Board aus dem Papierkorb wieder her, bevor du einen Textbaustein darin löschst: Beim endgültigen Löschen der Liste oder des Boards wird der gesamte Inhalt gelöscht."
 
 msgid "Restore selected item"
 msgstr "Ausgewählten Textbaustein wiederherstellen"
@@ -6507,11 +6515,11 @@ msgstr "“w” für Wochen"
 msgid "“y” for years"
 msgstr "“y” für Jahre"
 
-msgid "“{}”"
-msgstr "„{}“"
-
 msgid "“{}”, in the Trash"
 msgstr "„{}“, im Papierkorb"
+
+msgid "“{}”, in the list “{}”"
+msgstr "„{}“, in der Liste „{}“"
 
 msgid "“{}”, inside “{}” in the Trash"
 msgstr "„{}“, in „{}“ im Papierkorb"

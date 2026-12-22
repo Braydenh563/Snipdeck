@@ -2874,9 +2874,13 @@ msgstr "尚未使用过任何片段"
 msgid "Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped."
 msgstr "未添加任何内容。文件夹，以及为空、太大或无法读取的文件或图片会被跳过。"
 
-msgid "Nothing was changed: {} sensitive item is damaged and can’t be opened. Delete it, then delete it for good in the Trash, and try again. A backup may still have a good copy."
-msgid_plural "Nothing was changed: {} sensitive items are damaged and can’t be opened. Delete them, then delete them for good in the Trash, and try again. A backup may still have good copies."
-msgstr[0] "未做任何更改：{} 项敏感片段已损坏，无法打开。请将其删除，再在回收站中永久删除，然后重试。备份中可能仍有完好的副本。"
+msgid "Nothing was changed: {} sensitive item can’t be opened because a file is missing or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. Only if the file is lost: delete the item, then delete it for good in the Trash."
+msgid_plural "Nothing was changed: {} sensitive items can’t be opened because files are missing or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. Only if the files are lost: delete the items, then delete them for good in the Trash."
+msgstr[0] "未做任何更改：{} 项敏感片段无法打开，因为文件缺失或无法读取。如果您的 Snipdeck 文件夹是同步的或位于其他驱动器上，请先恢复其中的文件，然后重试。仅当文件已丢失时：请删除该片段，再在回收站中将其永久删除。"
+
+msgid "Nothing was changed: {} sensitive item is damaged and can’t be opened. A backup may still have a good copy. To go on without it, delete it, then delete it for good in the Trash, and try again."
+msgid_plural "Nothing was changed: {} sensitive items are damaged and can’t be opened. A backup may still have good copies. To go on without them, delete them, then delete them for good in the Trash, and try again."
+msgstr[0] "未做任何更改：{} 项敏感片段已损坏，无法打开。备份中可能仍有完好的副本。如果不需要保留，请将其删除，再在回收站中永久删除，然后重试。"
 
 msgid "Nothing was pasted: another window came to the front. Go back to the first one and try again."
 msgstr "未粘贴任何内容：另一个窗口来到了前面。请回到原来的窗口再试一次。"
@@ -3709,6 +3713,9 @@ msgstr "重新开始粘贴堆栈"
 
 msgid "Restore"
 msgstr "还原"
+
+msgid "Restore a trashed list or board before you delete an item in it: deleting the list or board for good deletes everything inside."
+msgstr "要删除回收站中某个列表或看板里的片段，请先还原该列表或看板：永久删除列表或看板会删除其中的所有内容。"
 
 msgid "Restore selected item"
 msgstr "恢复所选片段"
@@ -6425,11 +6432,11 @@ msgstr "“w” 表示周"
 msgid "“y” for years"
 msgstr "“y” 表示年"
 
-msgid "“{}”"
-msgstr "“{}”"
-
 msgid "“{}”, in the Trash"
 msgstr "“{}”（在回收站中）"
+
+msgid "“{}”, in the list “{}”"
+msgstr "“{}”（在列表“{}”中）"
 
 msgid "“{}”, inside “{}” in the Trash"
 msgstr "“{}”（在回收站的“{}”中）"

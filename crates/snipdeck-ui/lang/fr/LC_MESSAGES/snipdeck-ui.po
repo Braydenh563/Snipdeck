@@ -2891,10 +2891,15 @@ msgstr "Rien d’utilisé pour l’instant"
 msgid "Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped."
 msgstr "Rien n’a été ajouté. Les dossiers, et les fichiers ou images vides, trop volumineux ou illisibles, sont ignorés."
 
-msgid "Nothing was changed: {} sensitive item is damaged and can’t be opened. Delete it, then delete it for good in the Trash, and try again. A backup may still have a good copy."
-msgid_plural "Nothing was changed: {} sensitive items are damaged and can’t be opened. Delete them, then delete them for good in the Trash, and try again. A backup may still have good copies."
-msgstr[0] "Rien n’a été modifié : {} extrait sensible est endommagé et ne peut pas être ouvert. Supprimez-le, puis supprimez-le définitivement dans la corbeille, et réessayez. Une sauvegarde contient peut-être encore une copie intacte."
-msgstr[1] "Rien n’a été modifié : {} extraits sensibles sont endommagés et ne peuvent pas être ouverts. Supprimez-les, puis supprimez-les définitivement dans la corbeille, et réessayez. Une sauvegarde contient peut-être encore des copies intactes."
+msgid "Nothing was changed: {} sensitive item can’t be opened because a file is missing or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. Only if the file is lost: delete the item, then delete it for good in the Trash."
+msgid_plural "Nothing was changed: {} sensitive items can’t be opened because files are missing or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. Only if the files are lost: delete the items, then delete them for good in the Trash."
+msgstr[0] "Rien n’a été modifié : {} extrait sensible ne peut pas être ouvert, car un fichier est manquant ou illisible. Si votre dossier Snipdeck est synchronisé ou se trouve sur un autre lecteur, rétablissez ses fichiers et réessayez. Seulement si le fichier est perdu : supprimez l’extrait, puis supprimez-le définitivement dans la corbeille."
+msgstr[1] "Rien n’a été modifié : {} extraits sensibles ne peuvent pas être ouverts, car des fichiers sont manquants ou illisibles. Si votre dossier Snipdeck est synchronisé ou se trouve sur un autre lecteur, rétablissez ses fichiers et réessayez. Seulement si les fichiers sont perdus : supprimez les extraits, puis supprimez-les définitivement dans la corbeille."
+
+msgid "Nothing was changed: {} sensitive item is damaged and can’t be opened. A backup may still have a good copy. To go on without it, delete it, then delete it for good in the Trash, and try again."
+msgid_plural "Nothing was changed: {} sensitive items are damaged and can’t be opened. A backup may still have good copies. To go on without them, delete them, then delete them for good in the Trash, and try again."
+msgstr[0] "Rien n’a été modifié : {} extrait sensible est endommagé et ne peut pas être ouvert. Une sauvegarde contient peut-être encore une copie intacte. Pour continuer sans lui, supprimez-le, puis supprimez-le définitivement dans la corbeille, et réessayez."
+msgstr[1] "Rien n’a été modifié : {} extraits sensibles sont endommagés et ne peuvent pas être ouverts. Une sauvegarde contient peut-être encore des copies intactes. Pour continuer sans eux, supprimez-les, puis supprimez-les définitivement dans la corbeille, et réessayez."
 
 msgid "Nothing was pasted: another window came to the front. Go back to the first one and try again."
 msgstr "Rien n’a été collé : une autre fenêtre est passée au premier plan. Revenez à la première et réessayez."
@@ -3731,6 +3736,9 @@ msgstr "Recommencer la pile à coller"
 
 msgid "Restore"
 msgstr "Restaurer"
+
+msgid "Restore a trashed list or board before you delete an item in it: deleting the list or board for good deletes everything inside."
+msgstr "Restaurez une liste ou un tableau de la corbeille avant de supprimer un extrait qui s’y trouve : supprimer définitivement la liste ou le tableau supprime tout son contenu."
 
 msgid "Restore selected item"
 msgstr "Restaurer l’extrait sélectionné"
@@ -6507,11 +6515,11 @@ msgstr "“w” pour les semaines"
 msgid "“y” for years"
 msgstr "“y” pour les années"
 
-msgid "“{}”"
-msgstr "« {} »"
-
 msgid "“{}”, in the Trash"
 msgstr "« {} », dans la corbeille"
+
+msgid "“{}”, in the list “{}”"
+msgstr "« {} », dans la liste « {} »"
 
 msgid "“{}”, inside “{}” in the Trash"
 msgstr "« {} », dans « {} » dans la corbeille"

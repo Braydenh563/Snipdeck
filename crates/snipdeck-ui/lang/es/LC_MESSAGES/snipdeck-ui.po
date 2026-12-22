@@ -2891,10 +2891,15 @@ msgstr "Nada usado todavía"
 msgid "Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped."
 msgstr "No se añadió nada. Se omiten las carpetas y los archivos o imágenes vacíos, demasiado grandes o ilegibles."
 
-msgid "Nothing was changed: {} sensitive item is damaged and can’t be opened. Delete it, then delete it for good in the Trash, and try again. A backup may still have a good copy."
-msgid_plural "Nothing was changed: {} sensitive items are damaged and can’t be opened. Delete them, then delete them for good in the Trash, and try again. A backup may still have good copies."
-msgstr[0] "No se cambió nada: {} fragmento sensible está dañado y no se puede abrir. Elimínalo, elimínalo después definitivamente en la papelera e inténtalo de nuevo. Puede que una copia de seguridad aún tenga una copia en buen estado."
-msgstr[1] "No se cambió nada: {} fragmentos sensibles están dañados y no se pueden abrir. Elimínalos, elimínalos después definitivamente en la papelera e inténtalo de nuevo. Puede que una copia de seguridad aún tenga copias en buen estado."
+msgid "Nothing was changed: {} sensitive item can’t be opened because a file is missing or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. Only if the file is lost: delete the item, then delete it for good in the Trash."
+msgid_plural "Nothing was changed: {} sensitive items can’t be opened because files are missing or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. Only if the files are lost: delete the items, then delete them for good in the Trash."
+msgstr[0] "No se cambió nada: {} fragmento sensible no se puede abrir porque falta un archivo o no se puede leer. Si tu carpeta de Snipdeck está sincronizada o en otra unidad, recupera sus archivos e inténtalo de nuevo. Solo si el archivo se ha perdido: elimina el fragmento y después elimínalo definitivamente en la papelera."
+msgstr[1] "No se cambió nada: {} fragmentos sensibles no se pueden abrir porque faltan archivos o no se pueden leer. Si tu carpeta de Snipdeck está sincronizada o en otra unidad, recupera sus archivos e inténtalo de nuevo. Solo si los archivos se han perdido: elimina los fragmentos y después elimínalos definitivamente en la papelera."
+
+msgid "Nothing was changed: {} sensitive item is damaged and can’t be opened. A backup may still have a good copy. To go on without it, delete it, then delete it for good in the Trash, and try again."
+msgid_plural "Nothing was changed: {} sensitive items are damaged and can’t be opened. A backup may still have good copies. To go on without them, delete them, then delete them for good in the Trash, and try again."
+msgstr[0] "No se cambió nada: {} fragmento sensible está dañado y no se puede abrir. Puede que una copia de seguridad aún tenga una copia en buen estado. Para seguir sin él, elimínalo, elimínalo después definitivamente en la papelera e inténtalo de nuevo."
+msgstr[1] "No se cambió nada: {} fragmentos sensibles están dañados y no se pueden abrir. Puede que una copia de seguridad aún tenga copias en buen estado. Para seguir sin ellos, elimínalos, elimínalos después definitivamente en la papelera e inténtalo de nuevo."
 
 msgid "Nothing was pasted: another window came to the front. Go back to the first one and try again."
 msgstr "No se pegó nada: otra ventana pasó al frente. Vuelve a la primera e inténtalo de nuevo."
@@ -3731,6 +3736,9 @@ msgstr "Reiniciar la pila de pegado"
 
 msgid "Restore"
 msgstr "Restaurar"
+
+msgid "Restore a trashed list or board before you delete an item in it: deleting the list or board for good deletes everything inside."
+msgstr "Restaura una lista o un tablero de la papelera antes de eliminar un fragmento que contenga: al eliminar definitivamente la lista o el tablero se elimina todo su contenido."
 
 msgid "Restore selected item"
 msgstr "Restaurar el fragmento seleccionado"
@@ -6507,11 +6515,11 @@ msgstr "“w” para semanas"
 msgid "“y” for years"
 msgstr "“y” para años"
 
-msgid "“{}”"
-msgstr "«{}»"
-
 msgid "“{}”, in the Trash"
 msgstr "«{}», en la papelera"
+
+msgid "“{}”, in the list “{}”"
+msgstr "«{}», en la lista «{}»"
 
 msgid "“{}”, inside “{}” in the Trash"
 msgstr "«{}», dentro de «{}» en la papelera"

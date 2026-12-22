@@ -362,7 +362,7 @@ export component HelpWindow inherits Window {
                         border-radius: Radius.lg;
                         accessible-role: groupbox;
                         accessible-label: tip.title;
-                        accessible-description: tip.first-line + " " + tip.second-line;
+                        accessible-description: SentenceTexts.join(tip.first-line, tip.second-line);
                         min-height: body.preferred-height;
 
                         // No manual `reveal` on focus: Slint scrolls the focused button into view itself, and passing

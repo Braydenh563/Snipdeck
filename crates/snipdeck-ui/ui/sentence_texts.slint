@@ -3,4 +3,8 @@ export global SentenceTexts {
     pure public function join(first: string, then: string) -> string {
         return @tr("{} {}", first, then);
     }
+    // The same for a first part that has no full stop of its own.
+    pure public function join-stopped(first: string, then: string) -> string {
+        return @tr("{}. {}", first, then);
+    }
 }

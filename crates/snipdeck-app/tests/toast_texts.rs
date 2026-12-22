@@ -18,7 +18,7 @@ use snipdeck_app::{
     wording::toast_text,
 };
 use snipdeck_platform::eyedrop::KeyName;
-use snipdeck_store::{UnreadableItem, UnreadablePlace};
+use snipdeck_store::{UnreadableItem, UnreadablePlace, UnreadableWhy};
 use snipdeck_ui::PanelWindow;
 
 #[path = "support/mod.rs"]
@@ -220,6 +220,7 @@ fn unreadable(title: &str, place: UnreadablePlace) -> UnreadableItem {
         id: snipdeck_core::ItemId::generate(),
         title: s(title),
         place,
+        why: UnreadableWhy::Damaged,
     }
 }
 
@@ -444,7 +445,7 @@ fn samples() -> Vec<ToastMessage> {
         M::DeleteFailed(Cause::Other),
         M::MasterReSealFailed,
         M::MasterItemsUnreadable {
-            items: vec![unreadable("Bank", UnreadablePlace::Library)],
+            items: vec![unreadable("Bank", UnreadablePlace::List(s("Work")))],
         },
         M::ChangeFailed(Cause::Other),
         M::BackupRestored {
@@ -1287,21 +1288,25 @@ fn the_toast_button_follows_the_selected_translation() {
 fn unreadable_items_are_named_with_their_place() {
     on_ui_thread(|| {
         let ui = ui();
-        let items = [
-            unreadable("Bank", UnreadablePlace::Library),
+        let mut items = [
+            unreadable("Bank", UnreadablePlace::List(s("Work"))),
             unreadable("", UnreadablePlace::Trash),
             unreadable(&"x".repeat(50), UnreadablePlace::TrashedWith(s("Old list"))),
-            unreadable("Fourth", UnreadablePlace::Library),
+            unreadable("Fourth", UnreadablePlace::List(s("Work"))),
         ];
-        let said = |shown| snipdeck_app::wording::unreadable_items(&ui, &items, shown);
+        let said = |items: &[UnreadableItem], shown| {
+            snipdeck_app::wording::unreadable_items(&ui, items, shown)
+        };
         let intro = "Nothing was changed: 4 sensitive items are damaged and can’t be opened. \
-                     Delete them, then delete them for good in the Trash, and try again. \
-                     A backup may still have good copies.";
+                     A backup may still have good copies. To go on without them, delete them, \
+                     then delete them for good in the Trash, and try again.";
+        let restore = "Restore a trashed list or board before you delete an item in it: \
+                       deleting the list or board for good deletes everything inside.";
         assert_eq!(
-            said(3),
+            said(&items, 3),
             format!(
-                "{intro}\n“Bank”\n“Sensitive item”, in the Trash\n“{}…”, inside “Old list” in \
-                 the Trash\nand 1 more",
+                "{intro}\n“Bank”, in the list “Work”\n“Sensitive item”, in the Trash\n“{}…”, \
+                 inside “Old list” in the Trash\nand 1 more\n{restore}",
                 "x".repeat(40)
             )
         );
@@ -1312,9 +1317,18 @@ fn unreadable_items_are_named_with_their_place() {
                     items: items.to_vec()
                 }
             ),
-            format!("{intro}\n“Bank”\nand 3 more")
+            format!("{intro}\n“Bank”, in the list “Work”\nand 3 more\n{restore}")
         );
-        assert!(!snipdeck_app::wording::unreadable_items(&ui, &items[..1], 5).contains("more"));
+        let one = said(&items[..1], 5);
+        assert!(!one.contains("more") && !one.contains("Restore"), "{one}");
+        // One missing file is enough: it may only be away, so deleting is the last resort.
+        items[3].why = UnreadableWhy::File;
+        let file = said(&items, 5);
+        assert!(!file.contains("damaged"), "{file}");
+        assert!(
+            file.contains("bring its files back and try again. Only if"),
+            "{file}"
+        );
     });
 }
 

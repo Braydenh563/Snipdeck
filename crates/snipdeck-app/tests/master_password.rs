@@ -29,7 +29,9 @@ use snipdeck_app::{
 };
 use snipdeck_core::{ItemId, Timestamp, UseMode};
 use snipdeck_platform::testing::{FakeClipboard, FakeKeyboard, FakeTiming};
-use snipdeck_store::{ItemRepo, Store, UnreadableItem, UnreadablePlace, crypto::KdfParams};
+use snipdeck_store::{
+    ItemRepo, Store, UnreadableItem, UnreadablePlace, UnreadableWhy, crypto::KdfParams,
+};
 
 #[path = "support/mod.rs"]
 mod support;
@@ -2882,9 +2884,20 @@ fn a_damaged_item_is_named_and_the_password_can_change_once_it_is_deleted() {
             id: r.id,
             title: "Vault code".into(),
             place,
+            why: UnreadableWhy::Damaged,
         }]))
     };
-    let in_library = named(UnreadablePlace::Library);
+    let list = {
+        use snipdeck_store::ListRepo as _;
+        let item = r.ctl.store().item(r.id).expect("item");
+        r.ctl
+            .store()
+            .list(item.list_id)
+            .expect("list")
+            .name
+            .to_string()
+    };
+    let in_library = named(UnreadablePlace::List(list));
     let in_trash = named(UnreadablePlace::Trash);
     let id = r.id;
     let next = support::pw("another");
@@ -2921,6 +2934,7 @@ fn a_damaged_item_is_named_and_the_password_can_change_once_it_is_deleted() {
         in_trash,
         "still there, in the Trash"
     );
+    r.ctl.lock_now();
     r.ctl.main_open(Section::Trash);
     r.ctl.main_action(MainAction::DeleteForever, 0);
     r.ctl

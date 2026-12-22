@@ -179,9 +179,15 @@ Windows account cannot be opened here. Run `Snipdeck.bat doctor` and attach the 
 **"Nothing was changed: 1 sensitive item is damaged and can't be opened."** Setting, changing or removing the
 master password seals every sensitive item again, so one that cannot be opened stops it. Snipdeck changes nothing,
 deletes nothing and names the items below the message (up to five, then how many more). An item named "inside" a list
-or board is in the Trash with it: restore that list or board to reach the item alone. If a backup may still have a
+or board is in the Trash with it: restore that list or board first, because deleting it for good deletes everything
+inside. If a backup may still have a
 good copy, keep that backup file somewhere safe first. Then delete the item, choose **Delete for good** for it in the
 Trash, and change the password again. Your old password works until then.
+
+**"Nothing was changed: 1 sensitive item can't be opened because a file is missing or can't be read."** The same,
+but the item may be fine: only its attachment file (in the `blobs` folder of your data folder) is away. Let your sync
+program finish, connect the drive, or close the program that holds the file, then try again. Delete the item only if
+the file is lost for good.
 
 **The master password row says Snipdeck can't protect a key on this PC, or couldn't read your key.** The first
 means Windows cannot protect a key here, so a master password is not available. The second is a read failure:

@@ -18,7 +18,7 @@ use snipdeck_core::{Content, FileEntry, Format, Formats, INLINE_LIMIT, Item, Ite
 use snipdeck_store::crypto::{CryptoError, KdfParams, KeyRing, MemoryKeyProvider};
 use snipdeck_store::{
     BlobStore, Error, ItemRepo, RecentRepo, Store, TrashRepo, Trashable, UnreadableItem,
-    UnreadablePlace,
+    UnreadablePlace, UnreadableWhy,
 };
 
 fn provider() -> MemoryKeyProvider {
@@ -597,8 +597,8 @@ fn a_key_change_names_every_item_it_cannot_open() {
         panic!("it must name them");
     };
     let mut expected: Vec<_> = [
-        (&live, UnreadablePlace::Library),
-        (&untitled, UnreadablePlace::Library),
+        (&live, UnreadablePlace::List("l".to_owned())),
+        (&untitled, UnreadablePlace::List("l".to_owned())),
         (&trashed, UnreadablePlace::Trash),
         (&hidden, UnreadablePlace::TrashedWith("old list".to_owned())),
         (&own, UnreadablePlace::Trash),
@@ -611,6 +611,7 @@ fn a_key_change_names_every_item_it_cannot_open() {
         id: item.id,
         title: item.title.clone(),
         place,
+        why: UnreadableWhy::Damaged,
     })
     .into();
     named.sort_by_key(|u| u.id);
@@ -683,8 +684,60 @@ fn a_key_change_names_an_item_whose_attachment_file_is_lost() {
     else {
         panic!("it must name it");
     };
-    assert_eq!(named.iter().map(|u| u.id).collect::<Vec<_>>(), [gone.id]);
+    let said = |named: &[UnreadableItem]| named.iter().map(|u| (u.id, u.why)).collect::<Vec<_>>();
+    assert_eq!(said(&named), [(gone.id, UnreadableWhy::File)]);
     assert_eq!(files(), before);
+
+    // The whole folder away (a drive, a sync client): the items are not called damaged, and with
+    // the files back the change works.
+    let [folder, aside] = ["blobs", "aside"].map(|name| dir.path().join(name));
+    std::fs::rename(&folder, &aside).unwrap();
+    let Err(Error::Unreadable(named)) =
+        s.change_master_password(&ring(&p), Some(common::pw("pw")), Some(common::pw("next")))
+    else {
+        panic!("it must name them");
+    };
+    assert_eq!(named.len(), 3);
+    assert!(named.iter().all(|u| u.why == UnreadableWhy::File));
+    if folder.exists() {
+        std::fs::remove_dir_all(&folder).unwrap();
+    }
+    std::fs::rename(&aside, &folder).unwrap();
+    s.trash(Trashable::Item(gone.id), at(1)).unwrap();
+    s.purge(at(2)).unwrap();
+    s.change_master_password(&ring(&p), Some(common::pw("pw")), Some(common::pw("next")))
+        .unwrap();
+}
+
+/// A file that cannot be read just now is not damage either.
+#[cfg(unix)]
+#[test]
+fn a_key_change_does_not_call_an_item_damaged_when_its_file_cannot_be_read() {
+    let p = provider();
+    let (dir, mut s, l) = on_disk();
+    s.create_key_ring(&ring(&p), None).unwrap();
+    let item = secret_item(l.id, "busy");
+    let content = s.put_sensitive(vec![b'a'; INLINE_LIMIT + 1]).unwrap();
+    let formats = Formats::new(vec![Format::Text(content)]).unwrap();
+    s.insert_item(&item, &formats, Placement::Last).unwrap();
+    let mut file = dir.path().join("blobs");
+    while file.is_dir() {
+        file = std::fs::read_dir(&file)
+            .unwrap()
+            .next()
+            .unwrap()
+            .unwrap()
+            .path();
+    }
+    // A link to itself: reading it fails with an I/O error that is not "no such file".
+    std::fs::remove_file(&file).unwrap();
+    std::os::unix::fs::symlink(&file, &file).unwrap();
+    let Err(Error::Unreadable(named)) =
+        s.change_master_password(&ring(&p), None, Some(common::pw("next")))
+    else {
+        panic!("it must name it");
+    };
+    assert_eq!(named[0].why, UnreadableWhy::File);
 }
 
 /// A failure of the database is not an item's: no item is named, so nobody deletes a good one.

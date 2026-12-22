@@ -9,7 +9,7 @@
 use slint::Global;
 use snipdeck_platform::tray::TrayLabels;
 use snipdeck_portable::{Note, Warning};
-use snipdeck_store::{UnreadableItem, UnreadablePlace};
+use snipdeck_store::{UnreadableItem, UnreadablePlace, UnreadableWhy};
 use snipdeck_ui::{
     FormTexts, ImportTexts, MenuTexts, NameTexts, PanelWindow, SettingsPage, StarterTexts,
     TemplateTexts, ToastTexts, TrayTexts, UnreadableTexts,
@@ -238,10 +238,11 @@ where
 {
     let t = UnreadableTexts::get(window);
     let count = |n: usize| i32::try_from(n).unwrap_or(i32::MAX);
-    let mut text = t.invoke_message(count(items.len())).to_string();
+    let file = items.iter().any(|i| i.why == UnreadableWhy::File);
+    let mut text = t.invoke_message(count(items.len()), file).to_string();
     for item in items.iter().take(shown) {
         let (place, inside) = match &item.place {
-            UnreadablePlace::Library => (0, String::new()),
+            UnreadablePlace::List(name) => (0, crate::toast::cut_title(name)),
             UnreadablePlace::Trash => (1, String::new()),
             UnreadablePlace::TrashedWith(name) => (2, crate::toast::cut_title(name)),
         };
@@ -255,6 +256,13 @@ where
     if items.len() > shown {
         text.push('\n');
         text.push_str(&t.invoke_more(count(items.len() - shown)));
+    }
+    if items
+        .iter()
+        .any(|i| matches!(i.place, UnreadablePlace::TrashedWith(_)))
+    {
+        text.push('\n');
+        text.push_str(&t.invoke_restore_first());
     }
     text
 }

@@ -13,7 +13,7 @@ use crate::codec::{id_bytes, id_from};
 use crate::crypto::{DataKey, KeyRecord, KeyRing, Rotation, open_history, seal_history};
 use crate::items::{Written, load_formats, write_formats};
 use crate::store::begin;
-use crate::{Error, Result, Store, UnreadableItem, UnreadablePlace};
+use crate::{Error, Result, Store, UnreadableItem, UnreadablePlace, UnreadableWhy};
 
 /// Whether a key record is stored.
 pub(crate) fn ring_exists(conn: &Connection) -> Result<bool> {
@@ -149,8 +149,10 @@ fn reseal_in_transaction(
                 stale.extend(blob_refs(&stored));
                 write_formats(&tx, blobs, id, &plain, Some(new))?;
             }
-            Err(e) if e.is_damaged_item() => unreadable.push(unreadable_item(&tx, id)?),
-            Err(e) => return Err(e),
+            Err(e) => match e.of_unreadable_item() {
+                Some(why) => unreadable.push(unreadable_item(&tx, id, why)?),
+                None => return Err(e),
+            },
         }
     }
     if !unreadable.is_empty() {
@@ -172,7 +174,7 @@ fn reseal_in_transaction(
 
 /// What a person needs to find the item `id`: its title and, for one in the Trash, the entry
 /// it is under there (the rule of `crate::trash`: what was trashed on its own has its own entry).
-fn unreadable_item(conn: &Connection, id: ItemId) -> Result<UnreadableItem> {
+fn unreadable_item(conn: &Connection, id: ItemId, why: UnreadableWhy) -> Result<UnreadableItem> {
     let (title, entry, name) = conn.query_row(
         "SELECT i.title,
                 CASE WHEN i.deleted_at < min(coalesce(l.deleted_at, i.deleted_at + 1),
@@ -181,7 +183,8 @@ fn unreadable_item(conn: &Connection, id: ItemId) -> Result<UnreadableItem> {
                      WHEN b.deleted_at IS NOT NULL THEN 'board'
                      ELSE '' END,
                 CASE WHEN l.deleted_at < coalesce(b.deleted_at, l.deleted_at + 1) THEN l.name
-                     ELSE b.name END
+                     WHEN b.deleted_at IS NOT NULL THEN b.name
+                     ELSE l.name END
            FROM items i JOIN lists l ON l.id = i.list_id JOIN boards b ON b.id = l.board_id
           WHERE i.id = ?1",
         [id_bytes(id)],
@@ -191,10 +194,11 @@ fn unreadable_item(conn: &Connection, id: ItemId) -> Result<UnreadableItem> {
         id,
         title,
         place: match entry.as_str() {
-            "" => UnreadablePlace::Library,
+            "" => UnreadablePlace::List(name),
             "item" => UnreadablePlace::Trash,
             _ => UnreadablePlace::TrashedWith(name),
         },
+        why,
     })
 }
 
