@@ -673,8 +673,8 @@ msgstr "可选择舒适行、紧凑行或磁贴。"
 msgid "Choose folder…"
 msgstr "选择文件夹…"
 
-msgid "Choose one to add it where the cursor is. It is filled in when you use the item."
-msgstr "选择一项，将其添加到光标所在位置。使用该片段时会填入内容。"
+msgid "Choose one to add it at the cursor, or select text first to turn it into one."
+msgstr "选择一项添加到光标处；先选中文字，则将其变成占位符。"
 
 msgid "Choose tags"
 msgstr "选择标签"

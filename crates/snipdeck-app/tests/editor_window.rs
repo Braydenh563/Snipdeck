@@ -914,6 +914,130 @@ fn undo_goes_away_when_a_placeholder_is_added_after_the_question() {
 }
 
 #[test]
+fn ctrl_z_after_a_chip_that_follows_a_question_takes_back_only_the_chip() {
+    on_ui_thread(|| {
+        let r = rig();
+        let ed = new_text(&r, "Hi Sarah");
+        ed.invoke_open_ask();
+        ed.invoke_place_selection(3, 8);
+        ed.set_ask_name("Name".into());
+        ed.invoke_ask();
+        settle();
+        let asked = ed.get_content();
+        ed.invoke_help_insert("{date}".into());
+        settle();
+        assert_ne!(ed.get_content(), asked);
+        chord(ed.window(), &[Key::Control], "z");
+        settle();
+        assert_eq!(ed.get_content(), asked);
+        assert_eq!(ed.get_kind_index(), 3, "the question stays a template");
+    });
+}
+
+#[test]
+fn a_tool_that_changes_nothing_keeps_the_last_undo() {
+    on_ui_thread(|| {
+        let r = rig();
+        let ed = new_text(&r, "Hi Sarah");
+        ed.invoke_help_insert("{date}".into());
+        settle();
+        ed.set_replace_open(true);
+        ed.invoke_open_find();
+        settle();
+        type_text(ed.window(), "Hi");
+        click(
+            ed.window(),
+            &find(&ed, "Replace with", AccessibleRole::TextInput),
+        );
+        type_text(ed.window(), "Hi");
+        click(
+            ed.window(),
+            &find(&ed, "Replace all", AccessibleRole::Button),
+        );
+        settle();
+        assert!(ed.get_has_backup(), "the chip can still be taken back");
+    });
+}
+
+#[test]
+fn undoing_a_question_after_picking_code_again_gives_code_its_font_back() {
+    on_ui_thread(|| {
+        let r = rig();
+        let ed = new_text(&r, "Hi Sarah");
+        click(ed.window(), &find(&ed, "Code", AccessibleRole::RadioButton));
+        ed.invoke_open_ask();
+        ed.invoke_place_selection(3, 8);
+        ed.set_ask_name("Name".into());
+        ed.invoke_ask();
+        settle();
+        click(ed.window(), &find(&ed, "Code", AccessibleRole::RadioButton));
+        ed.invoke_place_selection(0, 0);
+        chord(ed.window(), &[Key::Control], "z");
+        settle();
+        assert_eq!(ed.get_content(), "Hi Sarah");
+        assert!(!ed.get_mono_flip(), "Code is monospace again");
+    });
+}
+
+#[test]
+fn a_placeholder_chip_over_selected_words_makes_them_the_blank() {
+    on_ui_thread(|| {
+        let r = rig();
+        menu(&r, "New item");
+        let ed = r.ed();
+        click(
+            ed.window(),
+            &find(&ed, "Template", AccessibleRole::RadioButton),
+        );
+        click(
+            ed.window(),
+            &find(&ed, "Template text", AccessibleRole::TextInput),
+        );
+        type_text(ed.window(), "Hi Sarah");
+        // "Sarah" is selected, and the chip is pressed.
+        ed.invoke_place_selection(3, 8);
+        click(
+            ed.window(),
+            &find(&ed, "Insert {field:Name}", AccessibleRole::Button),
+        );
+        assert_eq!(ed.get_content(), "Hi {field:Name}");
+        // The blank's name is selected: typing gives it the label the fill form shows.
+        type_text(ed.window(), "Customer");
+        assert_eq!(ed.get_content(), "Hi {field:Customer}");
+
+        // A chip pressed by mistake: Ctrl+Z right after it brings the text back.
+        ed.invoke_place_selection(0, 2);
+        click(
+            ed.window(),
+            &find(&ed, "Insert {date}", AccessibleRole::Button),
+        );
+        assert_eq!(ed.get_content(), "{date} {field:Customer}");
+        chord(ed.window(), &[Key::Control], "z");
+        assert_eq!(ed.get_content(), "Hi {field:Customer}");
+        // What was selected is selected again: typing replaces it.
+        type_text(ed.window(), "Yo");
+        assert_eq!(ed.get_content(), "Yo {field:Customer}");
+
+        // The keyboard way to a chip leaves the field, and the selection has to outlast that.
+        ed.invoke_place_selection(0, 2);
+        press(ed.window(), &key(Key::Escape));
+        press(ed.window(), &key(Key::Tab));
+        click(
+            ed.window(),
+            &find(
+                &ed,
+                "Insert {optional:Name}...{/optional}",
+                AccessibleRole::Button,
+            ),
+        );
+        assert_eq!(
+            ed.get_content(),
+            "{optional:Name}Yo{/optional} {field:Customer}"
+        );
+    });
+}
+
+#[test]
 fn replace_changes_the_match_that_was_found_after_typing_the_replacement() {
     on_ui_thread(|| {
         let r = rig();

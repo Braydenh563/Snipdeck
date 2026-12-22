@@ -901,7 +901,7 @@ ui_tests! {
         ui.set_content("Due on ".into());
         {
             let log = log.clone();
-            ui.on_placeholder_chosen(move |token, caret| log.borrow_mut().push(format!("ph:{token}:{caret}")));
+            ui.on_placeholder_chosen(move |token, _, caret| log.borrow_mut().push(format!("ph:{token}:{caret}")));
         }
         settle();
         take(&log);
@@ -933,7 +933,7 @@ ui_tests! {
         ])));
         {
             let log = log.clone();
-            ui.on_placeholder_chosen(move |token, caret| log.borrow_mut().push(format!("ph:{token}:{caret}")));
+            ui.on_placeholder_chosen(move |token, _, caret| log.borrow_mut().push(format!("ph:{token}:{caret}")));
         }
         settle();
         take(&log);

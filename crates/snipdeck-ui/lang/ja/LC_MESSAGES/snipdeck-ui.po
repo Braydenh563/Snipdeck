@@ -673,8 +673,8 @@ msgstr "ゆったり行、コンパクト行、タイルから選べます。"
 msgid "Choose folder…"
 msgstr "フォルダーを選択…"
 
-msgid "Choose one to add it where the cursor is. It is filled in when you use the item."
-msgstr "カーソルの位置に追加するものを選びます。スニペットを使うときに入力されます。"
+msgid "Choose one to add it at the cursor, or select text first to turn it into one."
+msgstr "選ぶとカーソル位置に追加します。先にテキストを選択すると、そのテキストを変換します。"
 
 msgid "Choose tags"
 msgstr "タグを選択"
