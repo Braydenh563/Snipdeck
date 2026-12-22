@@ -353,7 +353,10 @@ fn export_list_writes_its_text_items_to_a_dated_file_and_skips_secrets() {
     let file = ctl.main_export_list(code, dir.path()).expect("a file");
 
     assert_eq!(file.file_name().unwrap(), "Code-20261017.txt");
-    let text = std::fs::read_to_string(&file).expect("read");
+    let written = std::fs::read_to_string(&file).expect("read");
+    let text = written.replace("\r\n", "\n");
+    let ends = if cfg!(windows) { "\r\n" } else { "\n" };
+    assert_eq!(written, text.replace('\n', ends), "this system's line ends");
     assert!(text.starts_with("Code\n\n"), "{text}");
     let list = ctl.main_screen().lists[code].id;
     for item in ctl.store().items(list).unwrap() {

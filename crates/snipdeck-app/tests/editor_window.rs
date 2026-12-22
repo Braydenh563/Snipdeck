@@ -90,6 +90,10 @@ fn rig_at(data: &Path, provider: &SharedProvider) -> Rig {
             editor_more_open: true,
             // Answered, so the first-run Recent question does not cover the Panel the editor opens from.
             recent_history_asked: true,
+            // One date format on every PC, not this one's regional format.
+            date_format: snipdeck_app::moment_format::MomentFormat::default()
+                .with_custom("%Y-%m-%d")
+                .expect("a format"),
             ..Settings::default()
         },
     )

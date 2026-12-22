@@ -423,13 +423,14 @@ a_value_that_is_another_option_is_a_missing_value | crates/snipdeck-app/src/cli.
 version_and_backup_are_read_and_the_usage_names_the_installed_program | crates/snipdeck-app/src/cli.rs:358
 a_screenshot_implies_the_demo | crates/snipdeck-app/src/cli.rs:367
 mistakes_are_named | crates/snipdeck-app/src/cli.rs:374
-save_flags_take_the_files_after_them | crates/snipdeck-app/src/cli.rs:391
-a_save_from_explorer_starts_hidden_and_other_requests_do_not | crates/snipdeck-app/src/cli.rs:414
-a_relative_save_path_is_made_absolute_here | crates/snipdeck-app/src/cli.rs:432
-a_save_cannot_be_combined_with_other_options | crates/snipdeck-app/src/cli.rs:442
-a_save_without_files_is_an_error | crates/snipdeck-app/src/cli.rs:457
-a_save_of_files_that_are_refused_is_a_request_with_its_count_never_an_error | crates/snipdeck-app/src/cli.rs:469
-the_usage_names_the_save_flags | crates/snipdeck-app/src/cli.rs:499
+full | crates/snipdeck-app/src/cli.rs:391
+save_flags_take_the_files_after_them | crates/snipdeck-app/src/cli.rs:396
+a_save_from_explorer_starts_hidden_and_other_requests_do_not | crates/snipdeck-app/src/cli.rs:417
+a_relative_save_path_is_made_absolute_here | crates/snipdeck-app/src/cli.rs:435
+a_save_cannot_be_combined_with_other_options | crates/snipdeck-app/src/cli.rs:445
+a_save_without_files_is_an_error | crates/snipdeck-app/src/cli.rs:460
+a_save_of_files_that_are_refused_is_a_request_with_its_count_never_an_error | crates/snipdeck-app/src/cli.rs:472
+the_usage_names_the_save_flags | crates/snipdeck-app/src/cli.rs:503
 
 ### crates/snipdeck-app/src/closed_window.rs
 
@@ -3671,8 +3672,8 @@ a_source_must_exist_be_a_regular_file_and_fit | crates/snipdeck-app/src/item_edi
 a_link_is_followed_and_a_dangling_one_is_missing | crates/snipdeck-app/src/item_editor.rs:1644
 an_image_source_must_be_a_png | crates/snipdeck-app/src/item_editor.rs:1661
 a_file_name_windows_would_refuse_is_not_kept | crates/snipdeck-app/src/item_editor.rs:1687
-previews_come_out_as_rgba_whatever_the_colour_type | crates/snipdeck-app/src/item_editor.rs:1699
-store_errors_become_specific_failures | crates/snipdeck-app/src/item_editor.rs:1722
+previews_come_out_as_rgba_whatever_the_colour_type | crates/snipdeck-app/src/item_editor.rs:1702
+store_errors_become_specific_failures | crates/snipdeck-app/src/item_editor.rs:1725
 
 ### crates/snipdeck-app/src/item_preview.rs
 

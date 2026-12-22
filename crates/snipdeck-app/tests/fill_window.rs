@@ -522,7 +522,7 @@ fn last_answers_show_in_a_choice_a_date_and_a_tick_box() {
         assert_eq!(checked("S", AccessibleRole::RadioButton), Some(false));
         assert_eq!(checked("PS", AccessibleRole::Checkbox), Some(true));
         let due = element(&form, "Due", AccessibleRole::TextInput).accessible_value();
-        assert_eq!(due.as_deref(), Some("2026-12-01"));
+        assert_eq!(due.as_deref(), Some(&*pc_dates().write(2026, 12, 1)));
         assert_eq!(form.get_preview(), "M 2026-12-01 thanks");
     });
 }
@@ -577,6 +577,11 @@ fn the_form_exposes_roles_and_labels_to_assistive_technology() {
         let insert = element(&form, "Paste", AccessibleRole::Button);
         assert_eq!(insert.accessible_label().as_deref(), Some("Paste"));
     });
+}
+
+/// How a date box asks for and writes a day on this PC (Windows' regional format; ISO elsewhere).
+fn pc_dates() -> snipdeck_core::template::DateStyle {
+    snipdeck_app::usecase::template_locale(&Settings::default().language).date
 }
 
 /// The invoice template, rewritten to ask for one of each richer kind: a multi-line body, a
@@ -813,7 +818,7 @@ fn a_bad_date_is_flagged_on_its_field_and_keeps_the_form_open() {
         assert!(form.window().is_visible(), "still open");
         assert!(r.ctl.borrow().fill().is_some());
         let error = form.get_fields().row_data(1).expect("field").error;
-        assert!(error.contains("YYYY-MM-DD"), "{error}");
+        assert!(error.contains(&pc_dates().hint()), "{error}");
         assert_eq!(r.ctl.borrow().services().keyboard.sent.len(), 0);
         // The flagged field is focused with its text selected: typing replaces it, which clears the
         // error, and a real day goes through.
