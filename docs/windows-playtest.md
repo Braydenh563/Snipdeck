@@ -5,14 +5,14 @@ Skip a step you cannot do and say which. Take a screenshot when something looks 
 
 ## How long, and in what order
 
-**112 steps. About 6 hours 15 minutes in all.** Nobody has timed it, so treat the times as estimates.
+**116 steps. About 6 hours 35 minutes in all.** Nobody has timed it, so treat the times as estimates.
 Use as many sittings as you like. Go from the top. Stop whenever you want: the most important parts come first.
 
 - **Part 1: your data (backup, restore, password, lock)**: 22 steps, about 1 hour 40 minutes.
 - **Part 2: typed triggers**: 4 steps, about 20 minutes.
 - **Part 3: pasting**: 17 steps, about 50 minutes.
 - **Part 4: other fixes for things you reported**: 14 steps, about 45 minutes.
-- **Part 5: new or never run on Windows**: 46 steps, about 2 hours 30 minutes.
+- **Part 5: new or never run on Windows**: 50 steps, about 2 hours 50 minutes.
 - **Part 6: the rest of the first checklist**: 9 steps, about 20 minutes.
 - **More checks, only if you have time**, at the end: short, not counted above.
 
