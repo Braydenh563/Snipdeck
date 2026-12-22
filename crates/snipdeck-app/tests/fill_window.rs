@@ -461,6 +461,40 @@ fn a_box_that_was_edited_still_shows_the_last_answer() {
     });
 }
 
+/// The same for the drawn kinds, a date box typed in and emptied first; the boxes and the answers agree.
+#[test]
+fn last_answers_show_in_a_choice_a_date_and_a_tick_box() {
+    on_ui_thread(|| {
+        let r = rig_asking("{choice:Size|S|M|L} {pickdate:Due|%F}{optional:PS} thanks{/optional}");
+        let (_, form) = r.open_form(false);
+        press(form.window(), &key(Key::DownArrow));
+        form.invoke_focus_field(1);
+        slint::platform::update_timers_and_animations();
+        type_text(form.window(), "2026-12-01");
+        form.invoke_focus_field(2);
+        slint::platform::update_timers_and_animations();
+        press(form.window(), " ");
+        form.invoke_submitted(form.get_fields());
+
+        let (_, form) = r.open_form(false);
+        form.invoke_focus_field(1);
+        slint::platform::update_timers_and_animations();
+        type_text(form.window(), "2");
+        press(form.window(), &key(Key::Backspace));
+        assert!(!form.get_preview().contains("thanks"));
+        form.invoke_last_answers_requested();
+        slint::platform::update_timers_and_animations();
+        i_slint_core::properties::ChangeTracker::run_change_handlers();
+        let checked = |label: &str, role| element(&form, label, role).accessible_checked();
+        assert_eq!(checked("M", AccessibleRole::RadioButton), Some(true));
+        assert_eq!(checked("S", AccessibleRole::RadioButton), Some(false));
+        assert_eq!(checked("PS", AccessibleRole::Checkbox), Some(true));
+        let due = element(&form, "Due", AccessibleRole::TextInput).accessible_value();
+        assert_eq!(due.as_deref(), Some("2026-12-01"));
+        assert_eq!(form.get_preview(), "M 2026-12-01 thanks");
+    });
+}
+
 #[test]
 fn the_form_exposes_roles_and_labels_to_assistive_technology() {
     on_ui_thread(|| {
