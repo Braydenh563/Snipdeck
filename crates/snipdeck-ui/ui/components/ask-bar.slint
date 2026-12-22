@@ -13,6 +13,8 @@ export component AskButton inherits Button {
     text: @tr("Ask each time…");
     variant: ButtonVariant.ghost;
     size: ButtonSize.sm;
+    // Under the button lies the text the tip is about.
+    tip-above: true;
     tooltip: @tr("Select a part of the text that changes, such as a name. Snipdeck asks for it when you use the item.");
 }
 
@@ -29,6 +31,8 @@ export component AskBar inherits VerticalLayout {
     in-out property <bool> everywhere;
     // Why the last try failed (no name, or a name another question has).
     in property <string> error;
+    // Save was held back: the question has a name and no words.
+    in property <bool> needs-words: false;
     // Bump to take the keyboard to the name field.
     in property <int> focus-request;
     callback ask();
@@ -66,6 +70,16 @@ export component AskBar inherits VerticalLayout {
                 clicked => { root.close(); }
             }
         }
+    }
+    if root.needs-words && root.word == "": Text {
+        text: @tr("Not saved: select the words to ask for, or close this question.");
+        color: Theme.danger-fg;
+        font-family: Fonts.sans;
+        font-size: Type.sm;
+        wrap: word-wrap;
+        min-height: self.preferred-height;
+        accessible-role: AccessibleRole.text;
+        accessible-live-region: polite;
     }
     HorizontalLayout {
         spacing: Space.s2;

@@ -2870,6 +2870,9 @@ msgstr "Ce n’est pas une couleur. Essayez {}"
 msgid "Not checked from the command line."
 msgstr "Non vérifié depuis la ligne de commande."
 
+msgid "Not saved: select the words to ask for, or close this question."
+msgstr "Non enregistré : sélectionnez les mots à demander ou fermez cette question."
+
 msgid "Not set"
 msgstr "Non défini"
 

@@ -2853,6 +2853,9 @@ msgstr "色ではありません。{} を試してください"
 msgid "Not checked from the command line."
 msgstr "コマンドラインからは確認しません。"
 
+msgid "Not saved: select the words to ask for, or close this question."
+msgstr "保存していません。尋ねる語句を選択するか、この質問を閉じてください。"
+
 msgid "Not set"
 msgstr "未設定"
 

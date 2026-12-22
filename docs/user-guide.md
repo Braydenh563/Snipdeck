@@ -79,7 +79,7 @@ editor, the **Placeholders** list inserts one for you.
 changes, such as a customer's name, press **Ask each time…** above the text and name the question. The item becomes a
 template that asks for it at each use. The blank starts empty, so last time's customer is never sent by mistake; if the words
 you selected are the usual answer, tick **Fill in “…” to start with**. When the same words are elsewhere in the text,
-one tick puts the answer there as well. **Undo**, or Ctrl+Z straight after, brings the text and the kind back. (Texts over 16 KB open in parts and do not offer it.)
+one tick puts the answer there as well. **Save** with the question still open adds it first; if it has no name or no words yet, the editor stays open and says which. **Undo**, or Ctrl+Z straight after, brings the text and the kind back. (Texts over 16 KB open in parts and do not offer it.)
 
 To turn something you have already written into a blank, select it and choose a placeholder. For `{field:…}`, `{number:…}` and `{multiline:…}` the selected words are replaced and the name is selected, so you can type what the fill form should call it. `{choice:…}` keeps them as the first option, with nothing chosen (it becomes `{choose:…}`), and `{optional:…}` wraps them. Where a placeholder cannot take the words (a paragraph for a one-line blank, or a sum or value of another blank), it goes in after them. `Ctrl+Z` right after takes it back.
 

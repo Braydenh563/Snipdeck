@@ -2244,3 +2244,128 @@ fn rename_opens_more_options_and_focuses_the_title() {
         );
     });
 }
+
+/// The kind of the item whose whole text is `text`.
+fn kind_of(r: &Rig, text: &str) -> Option<ItemKind> {
+    let items = r.ctl.borrow().store().all_items().expect("items");
+    items
+        .into_iter()
+        .find(|i| r.text(i.id) == text)
+        .map(|i| i.kind)
+}
+
+/// A new item holding "Hi Priya" with the Ask bar open over the selected "Priya".
+fn asking_for_priya(r: &Rig) -> ItemEditor {
+    let ed = new_text(r, "Hi Priya");
+    ed.invoke_place_selection(3, 8);
+    click(
+        ed.window(),
+        &find(&ed, "Ask each time…", AccessibleRole::Button),
+    );
+    settle();
+    ed
+}
+
+fn click_save(ed: &ItemEditor) {
+    click(ed.window(), &find(ed, "Save", AccessibleRole::Button));
+}
+
+#[test]
+fn save_adds_the_question_typed_in_the_ask_bar() {
+    on_ui_thread(|| {
+        let r = rig();
+        let ed = asking_for_priya(&r);
+        type_text(ed.window(), "Customer");
+        click_save(&ed);
+        assert!(!r.editor_shown(), "saved and closed");
+        assert_eq!(kind_of(&r, "Hi {field:Customer}"), Some(ItemKind::Template));
+    });
+}
+
+#[test]
+fn save_keeps_the_editor_open_while_the_question_has_no_name() {
+    on_ui_thread(|| {
+        let r = rig();
+        let before = r.item_count();
+        let ed = asking_for_priya(&r);
+        click_save(&ed);
+        assert!(r.editor_shown(), "the question is not dropped");
+        assert_eq!(r.item_count(), before);
+        assert!(!missing(&ed, "Give the question a name.", AccessibleRole::Text));
+        // The name field has the keyboard: the name and Ctrl+Enter finish the job.
+        type_text(ed.window(), "Customer");
+        chord(ed.window(), &[Key::Control], &key(Key::Return));
+        settle();
+        assert!(!r.editor_shown());
+        assert_eq!(kind_of(&r, "Hi {field:Customer}"), Some(ItemKind::Template));
+    });
+}
+
+#[test]
+fn save_keeps_the_editor_open_while_the_question_has_no_words() {
+    on_ui_thread(|| {
+        let r = rig();
+        let before = r.item_count();
+        let ed = asking_for_priya(&r);
+        type_text(ed.window(), "Customer");
+        ed.invoke_place_selection(0, 0);
+        settle();
+        click_save(&ed);
+        assert!(r.editor_shown(), "the question is not dropped");
+        assert_eq!(r.item_count(), before);
+        let refusal = "Not saved: select the words to ask for, or close this question.";
+        assert!(!missing(&ed, refusal, AccessibleRole::Text));
+        ed.invoke_place_selection(3, 8);
+        settle();
+        assert!(missing(&ed, refusal, AccessibleRole::Text), "it has its words");
+        click_save(&ed);
+        assert!(!r.editor_shown());
+        assert_eq!(kind_of(&r, "Hi {field:Customer}"), Some(ItemKind::Template));
+    });
+}
+
+#[test]
+fn save_is_not_held_up_by_an_ask_bar_with_nothing_in_it() {
+    on_ui_thread(|| {
+        let r = rig();
+        let ed = new_text(&r, "Hi Priya");
+        ed.invoke_open_ask();
+        settle();
+        click_save(&ed);
+        assert!(!r.editor_shown());
+        assert_eq!(kind_of(&r, "Hi Priya"), Some(ItemKind::Text));
+    });
+}
+
+#[test]
+fn the_ask_each_time_tip_does_not_lie_over_the_text() {
+    on_ui_thread(|| {
+        let r = rig();
+        let ed = new_text(&r, "Hi Priya");
+        let button = find(&ed, "Ask each time…", AccessibleRole::Button);
+        let (at, size) = (button.absolute_position(), button.size());
+        ed.window()
+            .dispatch_event(slint::platform::WindowEvent::PointerMoved {
+                position: slint::LogicalPosition::new(
+                    at.x + size.width / 2.0,
+                    at.y + size.height / 2.0,
+                ),
+            });
+        for _ in 0..3 {
+            i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(600));
+            settle();
+        }
+        let tip = find(
+            &ed,
+            "Select a part of the text that changes, such as a name. Snipdeck asks for it when you use the item.",
+            AccessibleRole::Text,
+        );
+        let text = find(&ed, "Content", AccessibleRole::TextInput);
+        let bottom = tip.absolute_position().y + tip.size().height;
+        assert!(
+            bottom <= text.absolute_position().y,
+            "the tip ends at {bottom}, the text starts at {}",
+            text.absolute_position().y
+        );
+    });
+}

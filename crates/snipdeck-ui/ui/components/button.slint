@@ -25,6 +25,8 @@ export component Button inherits Rectangle {
     in property <bool> icon-only: false;
     // Shown below the button after 500ms of hover or keyboard focus (DESIGN.md §4); empty = none.
     in property <string> tooltip;
+    // The tooltip goes over the button where there is room, to leave what is under it in view.
+    in property <bool> tip-above: false;
     // Why the button is off ("Mark items to start a stack"). While it is disabled and this is set, the reason is the
     // tooltip (a disabled button gets no hover of its own: `reason-touch` catches it) and part of the accessible name.
     in property <string> disabled-reason;
@@ -54,6 +56,7 @@ export component Button inherits Rectangle {
         top: root.absolute-position.y;
         box-width: root.width;
         box-height: root.height;
+        above: root.tip-above;
     }
     // 24 / 28 / 32, and taller once the Windows text size makes the label taller (equal at 100%).
     property <length> height-px: max(root.least-height, root.size == ButtonSize.sm ? max(24px, Type.line-sm + Space.s2)

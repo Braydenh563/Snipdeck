@@ -1215,8 +1215,26 @@ export component ItemEditor inherits Window {
         title-field.set-cursor(1000000);
         root.reveal-field(title-field.absolute-position.y, title-field.height);
     }
+    // Save adds a question typed in the Ask bar first. False: it cannot be added yet, and the bar says what is missing.
+    function add-open-question() -> bool {
+        // A bar with no name and no words in it holds nothing to lose.
+        if (!root.ask-open || (root.ask-name == "" && root.ask-word(root.content, root.kind-index == 3, root.sel-from, root.sel-to) == "")) {
+            return true;
+        }
+        root.ask();
+        if (root.ask-problem == 0) {
+            return true;
+        }
+        root.leave-preview();
+        if (root.ask-problem == 3) {
+            content-field.focus();
+        } else {
+            root.ask-focus-request += 1;
+        }
+        return false;
+    }
     function try-save() {
-        if (!root.commit-new-tag()) {
+        if (!root.commit-new-tag() || !root.add-open-question()) {
             return;
         }
         root.show-errors = true;
@@ -1574,6 +1592,7 @@ export component ItemEditor inherits Window {
                                 fill-in <=> root.ask-fill-in;
                                 error: root.ask-problem == 1 ? @tr("Give the question a name.")
                                     : root.ask-problem == 2 ? @tr("Another question already has this name. Choose a different one.") : "";
+                                needs-words: root.ask-problem == 3;
                                 focus-request: root.ask-focus-request;
                                 ask() => { root.ask(); }
                                 name-edited() => { root.ask-problem = 0; }
