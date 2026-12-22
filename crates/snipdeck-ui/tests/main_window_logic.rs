@@ -514,6 +514,8 @@ ui_tests! {
         chord(ui.window(), &[Key::Control], "e");
         chord(ui.window(), &[Key::Control], "p");
         chord(ui.window(), &[Key::Control], "d");
+        // The app highlights the cursor row, and Delete acts on it.
+        ui.set_selected_count(1);
         press_key(&ui, Key::Delete);
         assert_eq!(
             take(&log),
@@ -676,6 +678,8 @@ ui_tests! {
         press_key(&ui, Key::Return);
         assert_eq!(take(&log), ["action:Restore:0"]);
 
+        // The app highlights the cursor row, and Delete acts on it.
+        ui.set_selected_count(1);
         press_key(&ui, Key::Delete);
         assert!(ui.get_confirm_open());
         assert!(take(&log).is_empty(), "nothing is deleted before the answer");
@@ -4122,6 +4126,8 @@ ui_tests! {
                 },
             ],
         );
+        // The app highlights the cursor row, and Delete acts on it.
+        ui.set_selected_count(1);
         settle();
         press_key(&ui, Key::Delete);
         let dialog = find(&ui, "Delete for good?", AccessibleRole::Groupbox);

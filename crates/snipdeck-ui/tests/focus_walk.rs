@@ -407,7 +407,7 @@ fn settings_page() -> SettingsPage {
 
 // Audit 7, I7-2: a control that goes with its own press took the keyboard with it.
 #[test]
-fn settings_and_help_hand_the_keyboard_on_when_a_control_goes_with_its_press() {
+fn settings_hand_the_keyboard_on_when_a_control_goes_with_its_press() {
     on_ui_thread(|| {
         let mut bad = Vec::new();
 
@@ -498,6 +498,15 @@ fn settings_and_help_hand_the_keyboard_on_when_a_control_goes_with_its_press() {
             "a held Enter armed the button it was handed to"
         );
 
+        assert!(bad.is_empty(), "{bad:#?}");
+    });
+}
+
+#[test]
+fn settings_lock_and_shortcuts_hand_the_keyboard_on_when_a_control_goes_with_its_press() {
+    on_ui_thread(|| {
+        let mut bad = Vec::new();
+
         let ui = settings_page();
         ui.set_master_state(2);
         let weak = ui.as_weak();
@@ -540,7 +549,7 @@ fn settings_and_help_hand_the_keyboard_on_when_a_control_goes_with_its_press() {
             &ui,
             "Use Ctrl+Alt+J",
             Key::Return,
-            "Open Picker",
+            "Open the Picker",
         );
 
         for undo in [false, true] {
@@ -554,7 +563,19 @@ fn settings_and_help_hand_the_keyboard_on_when_a_control_goes_with_its_press() {
             settle();
             let label = if undo { "Undo" } else { "Dismiss" };
             hands_on(&mut bad, "Settings, message", &ui, label, Key::Return, "");
+        }
 
+        assert!(bad.is_empty(), "{bad:#?}");
+    });
+}
+
+#[test]
+fn help_and_boards_hand_the_keyboard_on_when_a_control_goes_with_its_press() {
+    on_ui_thread(|| {
+        let mut bad = Vec::new();
+
+        for undo in [false, true] {
+            let label = if undo { "Undo" } else { "Dismiss" };
             let ui = HelpWindow::new().expect("help");
             editor_fixture::help(&ui);
             ui.set_toast_text("Done".into());
