@@ -283,8 +283,7 @@ fn a_folder_that_does_not_open_keeps_the_buttons_in_the_window() {
 }
 
 fn button_widths(ui: &StartupFailureWindow, width: f32) -> Vec<f32> {
-    ui.window()
-        .set_size(slint::LogicalSize::new(width, 2000.0));
+    ui.window().set_size(slint::LogicalSize::new(width, 2000.0));
     slint::platform::update_timers_and_animations();
     ElementQuery::from_root(ui)
         .match_accessible_role(AccessibleRole::Button)
@@ -333,14 +332,26 @@ fn a_screen_reader_is_given_what_happened_and_what_is_asked() {
                 .to_string()
         };
         let message = ui.get_message().to_string();
-        assert!(said(&ui).contains("couldn’t open your library"), "{}", said(&ui));
+        assert!(
+            said(&ui).contains("couldn’t open your library"),
+            "{}",
+            said(&ui)
+        );
         assert!(said(&ui).contains(&message));
         ui.set_aside_failed(true);
         slint::platform::update_timers_and_animations();
-        assert!(said(&ui).contains("move your library aside"), "{}", said(&ui));
+        assert!(
+            said(&ui).contains("move your library aside"),
+            "{}",
+            said(&ui)
+        );
         ui.set_confirming(true);
         slint::platform::update_timers_and_animations();
-        assert!(said(&ui).contains("Start with a new library?"), "{}", said(&ui));
+        assert!(
+            said(&ui).contains("Start with a new library?"),
+            "{}",
+            said(&ui)
+        );
         assert!(said(&ui).contains("Nothing is deleted"), "{}", said(&ui));
     });
 }
