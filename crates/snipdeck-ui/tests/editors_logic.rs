@@ -12,6 +12,11 @@
 use std::{cell::RefCell, rc::Rc};
 
 use i_slint_backend_testing::{AccessibleRole, ElementHandle, ElementQuery, ElementRoot};
+use i_slint_core::{
+    accessibility::AccessibleStringProperty,
+    item_tree::{ItemRc, ParentItemTraversalMode},
+    window::WindowInner,
+};
 use slint::{ComponentHandle, Global, Model, ModelRc, VecModel, platform::Key};
 use snipdeck_ui::{
     BackupRow, BoardEditor, BoardManager, Dropdown, FormControlsGallery, HelpRow, HelpWindow,
@@ -82,6 +87,24 @@ fn by_role(root: &impl ElementRoot, role: AccessibleRole) -> Vec<ElementHandle> 
 fn click(e: &ElementHandle) {
     e.mock_single_click(slint::platform::PointerEventButton::Left);
     settle();
+}
+
+/// The name of the control that has the keyboard: the focused item or its nearest accessible ancestor.
+fn focused_name(ui: &impl ComponentHandle) -> String {
+    let mut at: Option<ItemRc> = WindowInner::from_pub(ui.window())
+        .focus_item
+        .borrow()
+        .upgrade();
+    while let Some(item) = at {
+        if item.is_accessible() {
+            return item
+                .accessible_string_property(AccessibleStringProperty::Label)
+                .unwrap_or_default()
+                .to_string();
+        }
+        at = item.parent_item(ParentItemTraversalMode::FindAllParents);
+    }
+    String::new()
 }
 
 fn press_key(ui: &impl ComponentHandle, k: Key) {
@@ -827,11 +850,13 @@ ui_tests! {
         assert_eq!(ui.get_kind_index(), 0);
         let text = find(&ui, "Text", AccessibleRole::RadioButton);
         assert_eq!(text.accessible_checked(), Some(true));
-        // Shift+Tab from the content reaches the group, which comes before it.
+        // Shift+Tab from the content reaches "Ask each time…", which sits above it, and then the group.
         ui.set_more_open(false);
         settle();
         ui.invoke_focus_title();
         settle();
+        press_key(&ui, Key::Backtab);
+        assert_eq!(focused_name(&ui), "Ask each time…");
         press_key(&ui, Key::Backtab);
         press_key(&ui, Key::RightArrow);
         assert_eq!(ui.get_kind_index(), 1);
@@ -841,10 +866,26 @@ ui_tests! {
         assert_eq!(ui.get_kind_index(), 3, "the end of the group stops");
         press_key(&ui, Key::Home);
         assert_eq!(ui.get_kind_index(), 0);
+        // Tab goes the same way down.
+        let group = focused_name(&ui);
+        press_key(&ui, Key::Tab);
+        assert_eq!(focused_name(&ui), "Ask each time…");
+        press_key(&ui, Key::Tab);
+        assert_eq!(focused_name(&ui), "Content");
         // And with the pointer or assistive technology.
         find(&ui, "Link", AccessibleRole::RadioButton).invoke_accessible_default_action();
         assert_eq!(ui.get_kind_index(), 2);
         assert!(ui.get_dirty());
+        // A link has no "Ask each time…": nothing stands between the group and the field.
+        settle();
+        assert!(missing(&ui, "Ask each time…", AccessibleRole::Button));
+        ui.invoke_focus_title();
+        settle();
+        assert_eq!(focused_name(&ui), "Link");
+        press_key(&ui, Key::Backtab);
+        assert_eq!(focused_name(&ui), group);
+        press_key(&ui, Key::LeftArrow);
+        assert_eq!(ui.get_kind_index(), 1, "the group has the keyboard");
     }
 
     fn template_placeholders_are_listed_and_report_the_caret_for_the_host_to_insert_at() {
@@ -1190,7 +1231,9 @@ ui_tests! {
         settle();
         ui.invoke_focus_title();
         settle();
-        // Shift+Tab from the content reaches the group, which is one tab stop.
+        // Shift+Tab from the content reaches "Ask each time…" and then the group, which is one tab stop.
+        press_key(&ui, Key::Backtab);
+        assert_eq!(focused_name(&ui), "Ask each time…");
         press_key(&ui, Key::Backtab);
         press_key(&ui, Key::RightArrow);
         assert_eq!(ui.get_kind_index(), 1);
