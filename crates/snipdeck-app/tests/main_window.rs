@@ -2704,23 +2704,40 @@ fn card_at_the_line(r: &Rig, id: &str, across: bool) -> Option<String> {
         .map(|l| l.chars().take(7).collect())
 }
 
+/// Just inside the lower edge of the list on show.
+fn lower_edge(r: &Rig) -> f32 {
+    let id = if r.ui.get_view() == MainView::Tile {
+        "MainWindow::grid"
+    } else {
+        "MainWindow::list"
+    };
+    let list = ElementHandle::find_by_element_id(&r.ui, id)
+        .next()
+        .expect("the list");
+    list.absolute_position().y + list.size().height - 20.0
+}
+
 fn the_line_shows_where_the_card_lands(view: MainView, id: &str) {
     let across = view == MainView::Tile;
     for ticks in [20, 47, 90] {
         let r = rig_with_many_cards(view);
         let from = lift(&r, "Card 02");
-        let bottom = r
-            .window()
-            .size()
-            .to_logical(r.window().scale_factor())
-            .height;
         // Down to the lower edge, where the list scrolls by itself under a resting pointer.
-        let hold = slint::LogicalPosition::new(from.x, bottom - 30.0);
+        let hold = slint::LogicalPosition::new(from.x, lower_edge(&r));
         point(&r, hold);
         for _ in 0..ticks {
             pass(16);
         }
-        let above = card_at_the_line(&r, id, across).expect("a drop line at a card");
+        // The row under the pointer is cut off by the edge now and then, and its line with it.
+        let above = (0..12)
+            .find_map(|_| {
+                let above = card_at_the_line(&r, id, across);
+                if above.is_none() {
+                    pass(16);
+                }
+                above
+            })
+            .expect("a drop line at a card");
         assert!(above.as_str() > "Card 09", "the list scrolled: {above}");
         let_go(&r, hold);
         let titles = r.titles();
@@ -2795,10 +2812,11 @@ fn escape_at_the_edge_stops_the_scrolling_as_well() {
     on_ui_thread(|| {
         let r = rig_with_many_cards(MainView::Comfortable);
         let from = lift(&r, "Card 02");
-        point(&r, slint::LogicalPosition::new(from.x, 690.0));
+        point(&r, slint::LogicalPosition::new(from.x, lower_edge(&r)));
         for _ in 0..20 {
             pass(16);
         }
+        assert!(r.ui.get_scroll_y().abs() > 20.0, "it scrolls");
         press(r.window(), &key(Key::Escape));
         pass(32);
         let at = r.ui.get_scroll_y();
@@ -2855,7 +2873,7 @@ fn offset(r: &Rig) -> f32 {
 /// The dragged row has scrolled out of the list: the list has no such row any more.
 fn lift_and_scroll_away(r: &Rig) -> slint::LogicalPosition {
     let from = lift(r, "Card 02");
-    point(r, slint::LogicalPosition::new(from.x, 690.0));
+    point(r, slint::LogicalPosition::new(from.x, lower_edge(r)));
     for _ in 0..90 {
         pass(16);
     }

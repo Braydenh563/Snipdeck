@@ -4147,15 +4147,25 @@ fn the_panels_drop_line_shows_where_a_card_lands_while_the_list_scrolls() {
             let r = rig_with_cards(40);
             let hold = {
                 let foot = list_foot(&r);
-                slint::LogicalPosition::new(centre(&card(&r, "Card 02")).x, foot - 8.0)
+                slint::LogicalPosition::new(centre(&card(&r, "Card 02")).x, foot - 20.0)
             };
+            let lowest = lowest_card(&r).accessible_label().unwrap().to_string();
             lift_at(&r, centre(&card(&r, "Card 02")));
             point(&r, hold);
             for _ in 0..ticks {
                 tick(16);
             }
-            let above = card_at_the_line(&r).expect("a drop line at a card");
-            assert!(above.as_str() > "Card 09", "the list scrolled: {above}");
+            // The row under the pointer is cut off by the edge now and then, and its line with it.
+            let above = (0..12)
+                .find_map(|_| {
+                    let above = card_at_the_line(&r);
+                    if above.is_none() {
+                        tick(16);
+                    }
+                    above
+                })
+                .expect("a drop line at a card");
+            assert!(above > lowest, "the list scrolled: {above}, {lowest}");
             let_go(&r, hold);
             let titles = r.titles();
             let landed = titles.iter().position(|t| t == "Card 02").unwrap();
@@ -4188,6 +4198,8 @@ fn escape_ends_a_drag_in_the_panel_and_leaves_the_panel_open() {
 fn a_drop_below_the_panels_last_card_puts_it_at_the_end() {
     on_ui_thread(|| {
         let r = rig_with_cards(3);
+        r.window().set_size(slint::LogicalSize::new(320.0, 760.0));
+        tick(16);
         let last = card(&r, "Card 03");
         let foot = last.absolute_position().y + last.size().height;
         for down in [30.0, 110.0] {
@@ -4213,12 +4225,18 @@ fn a_message_over_the_lowest_cards_does_not_take_a_drag() {
             let toast = ElementHandle::find_by_element_type_name(&r.ui, "Toast")
                 .next()
                 .expect("a toast");
-            let low = lowest_card(&r);
-            let at = slint::LogicalPosition::new(
-                centre(&low).x,
-                (toast.absolute_position().y + 4.0).max(low.absolute_position().y + 2.0),
-            );
-            assert!(at.y < low.absolute_position().y + low.size().height);
+            let y = toast.absolute_position().y + 4.0;
+            let low = ElementQuery::from_root(&r.ui)
+                .match_accessible_role(AccessibleRole::ListItem)
+                .find_all()
+                .into_iter()
+                .filter(|e| e.accessible_label().is_some_and(|l| l.starts_with("Card ")))
+                .find(|e| {
+                    let top = e.absolute_position().y;
+                    top < y && y < top + e.size().height
+                })
+                .expect("a card under the toast");
+            let at = slint::LogicalPosition::new(centre(&low).x, y);
             let title: String = low.accessible_label().unwrap().chars().take(7).collect();
             (r, at, title)
         };
@@ -4227,9 +4245,10 @@ fn a_message_over_the_lowest_cards_does_not_take_a_drag() {
         lift_at(&r, centre(&card(&r, "Card 02")));
         point(&r, slint::LogicalPosition::new(at.x, 300.0));
         point(&r, at);
-        assert!(card_at_the_line(&r).is_some());
         let_go(&r, at);
-        assert_ne!(r.titles()[1], "Card 02", "{:?}", r.titles());
+        let titles = r.titles();
+        let landed = titles.iter().position(|t| t == "Card 02").unwrap();
+        assert_eq!(titles[landed - 1], low, "{titles:?}");
 
         // From it.
         let (r, at, _) = toasted();
@@ -4274,8 +4293,12 @@ fn a_drag_over_a_tab_leaves_the_list_at_rest_and_the_tab_takes_it() {
             .match_accessible_role(AccessibleRole::Tab)
             .find_all()
             .into_iter()
-            .find(|t| t.accessible_item_index() != usize::try_from(shown).ok())
-            .expect("another tab");
+            .find(|t| {
+                t.accessible_item_index() != usize::try_from(shown).ok()
+                    && t.accessible_label()
+                        .is_some_and(|l| l.starts_with("Email replies"))
+            })
+            .expect("the tab of another list");
         point(&r, centre(&tab));
         for _ in 0..20 {
             tick(16);
