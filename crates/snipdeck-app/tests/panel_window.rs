@@ -4443,3 +4443,45 @@ fn focus_walk_delete_in_a_rename_scrolled_out_of_view_stays_in_the_field() {
         }
     });
 }
+
+/// The other half of the test above: with another app in front, a click on empty Panel space leaves the keyboard there.
+#[test]
+fn a_click_on_empty_space_does_not_take_the_keyboard_from_another_app() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.window().set_size(slint::LogicalSize::new(320.0, 480.0));
+        let settle = || {
+            slint::platform::update_timers_and_animations();
+            i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(900));
+            let _ = ElementQuery::from_root(&r.ui)
+                .match_descendants()
+                .find_all();
+            slint::platform::update_timers_and_animations();
+        };
+        settle();
+        for _ in 0..4 {
+            press(r.window(), &key(Key::Delete));
+            settle();
+        }
+        let left = r.titles().len();
+        assert!(left > 0, "control: a row to delete");
+        let empty = slint::LogicalPosition::new(160.0, 400.0);
+        // What the host does for a press on a Panel without the keyboard.
+        r.ui.invoke_park_focus();
+        settle();
+        r.host.calls.borrow_mut().clear();
+        click_at(r.window(), empty);
+        settle();
+        assert_eq!(asked(&r), Vec::<&str>::new(), "the keyboard stays there");
+        assert!(r.ui.get_focus_parked());
+        // Once the Panel has the keyboard, the same click gives it to the list.
+        r.ui.invoke_keyboard_arrived();
+        settle();
+        click_at(r.window(), empty);
+        settle();
+        assert!(r.ui.get_search_focused());
+        press(r.window(), &key(Key::Delete));
+        settle();
+        assert_eq!(r.titles().len(), left - 1);
+    });
+}
