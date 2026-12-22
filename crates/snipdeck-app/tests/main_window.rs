@@ -2936,8 +2936,8 @@ fn hooked(r: &Rig, named: slint::winit_030::winit::keyboard::Key, text: &str, re
     frame(r);
 }
 
-/// A list of forty more items with a group at its top whose name is being typed (F2 on the header).
-fn renaming_a_header_in_a_long_list() -> Rig {
+/// A list of forty more items with a group, its header at row `at`, whose name is being typed (F2 on the header).
+fn renaming_a_header_in_a_long_list(at: i32) -> Rig {
     let mut store = demo::store(now()).expect("demo store");
     let list = store.boards().expect("boards")[0].id;
     let list = store.lists(list).expect("lists")[0].id;
@@ -2961,14 +2961,22 @@ fn renaming_a_header_in_a_long_list() -> Rig {
     let r = rig_with(controller_on(store));
     r.open_list(0);
     r.settle();
-    r.pick_row(0);
-    r.ui.invoke_select_requested(1, SelectMode::Toggle);
-    r.ctl.borrow_mut().main_group_marked(0);
+    r.pick_row(at);
+    r.ui.invoke_select_requested(at + 1, SelectMode::Toggle);
+    r.ctl
+        .borrow_mut()
+        .main_group_marked(usize::try_from(at).unwrap());
     r.ctl.borrow_mut().main_group_rename_ended();
     r.settle();
-    assert!(r.ui.get_rows().row_data(0).unwrap().is_header, "the header");
-    r.pick_row(0);
-    r.ui.invoke_select_requested(0, SelectMode::Toggle);
+    assert!(
+        r.ui.get_rows()
+            .row_data(usize::try_from(at).unwrap())
+            .unwrap()
+            .is_header,
+        "the header"
+    );
+    r.pick_row(at);
+    r.ui.invoke_select_requested(at, SelectMode::Toggle);
     r.settle();
     r.ui.invoke_focus_items();
     frame(&r);
@@ -3013,8 +3021,14 @@ fn focus_walk_delete_in_a_rename_scrolled_out_of_view_stays_in_the_field() {
     on_ui_thread(|| {
         use slint::winit_030::winit::keyboard::{Key as Winit, NamedKey};
         // With a redraw in between (a message that ends, say), its net must not hand the keyboard to the list.
-        for (delta, redraw) in [(-200.0, false), (-4000.0, false), (-200.0, true)] {
-            let r = renaming_a_header_in_a_long_list();
+        // The last one is a header far down the list, wheeled out below the view.
+        for (at, delta, redraw) in [
+            (0, -200.0, false),
+            (0, -4000.0, false),
+            (0, -200.0, true),
+            (30, 4000.0, false),
+        ] {
+            let r = renaming_a_header_in_a_long_list(at);
             let items = r.ctl.borrow().store().all_items().expect("items").len();
             wheel(&r, delta);
             assert_ne!(
@@ -3056,7 +3070,7 @@ fn focus_walk_delete_in_a_rename_scrolled_out_of_view_stays_in_the_field() {
 fn focus_walk_a_held_enter_after_a_rename_does_not_fold_the_group() {
     on_ui_thread(|| {
         use slint::winit_030::winit::keyboard::{Key as Winit, NamedKey};
-        let r = renaming_a_header_in_a_long_list();
+        let r = renaming_a_header_in_a_long_list(0);
         let rows = r.ui.get_rows().row_count();
         hooked(&r, Winit::Named(NamedKey::Enter), &key(Key::Return), false);
         assert_eq!(
@@ -3071,5 +3085,65 @@ fn focus_walk_a_held_enter_after_a_rename_does_not_fold_the_group() {
             hooked(&r, Winit::Named(NamedKey::Enter), &key(Key::Return), true);
         }
         assert_eq!(r.ui.get_rows().row_count(), rows, "the group is still open");
+    });
+}
+
+/// Blind round 7, P1 (seen twice): a message that ends while "Delete for good?" is open leaves the keyboard in the
+/// question.
+#[test]
+#[ignore = "reproduced, not fixed: see .claude/remaining/claude-p9b-focus.md"]
+fn focus_walk_a_message_that_ends_under_delete_for_good_leaves_the_keyboard_there() {
+    on_ui_thread(|| {
+        // The keyboard on the list when the question opens, or on the message's button just before (F6).
+        for from_the_message in [false, true] {
+            let r = rig();
+            r.ui.invoke_select_requested(0, SelectMode::Replace);
+            r.ui.invoke_select_requested(3, SelectMode::Extend);
+            r.ui.invoke_item_action(ItemAction::Delete, 0);
+            r.open(MainSection::Trash);
+            r.ui.invoke_focus_items();
+            frame(&r);
+            press(r.window(), &key(Key::DownArrow));
+            press(r.window(), &key(Key::Menu));
+            frame(&r);
+            press(r.window(), &key(Key::Return));
+            frame(&r);
+            assert!(
+                !r.ui.get_toast_text().is_empty(),
+                "control: a message is up"
+            );
+            press(r.window(), &key(Key::DownArrow));
+            if from_the_message {
+                press(r.window(), &key(Key::F6));
+                frame(&r);
+                r.ui.invoke_command_requested(Command::DeleteForever.id());
+            } else {
+                press(r.window(), &key(Key::Delete));
+            }
+            frame(&r);
+            assert!(r.ui.get_confirm_open(), "control: the question");
+            assert_eq!(
+                focus_label(r.window()).as_deref(),
+                Some("Cancel"),
+                "control, from the message: {from_the_message}"
+            );
+            for _ in 0..200 {
+                i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(100));
+                slint::platform::update_timers_and_animations();
+            }
+            frame(&r);
+            assert_eq!(r.ui.get_toast_text(), "", "control: the message ended");
+            assert_eq!(
+                focus_label(r.window()).as_deref(),
+                Some("Cancel"),
+                "from the message: {from_the_message}"
+            );
+            for _ in 0..3 {
+                press(r.window(), &key(Key::Tab));
+                assert!(r.ui.get_confirm_open(), "Tab stays in the question");
+            }
+            press(r.window(), &key(Key::Escape));
+            assert!(!r.ui.get_confirm_open(), "Escape closes it");
+        }
     });
 }
