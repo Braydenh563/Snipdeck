@@ -4065,8 +4065,8 @@ ui_tests! {
         assert_eq!(take(&log), Vec::<String>::new(), "no rows, nothing to edit");
     }
 
-    /// Audit 6 row 80: holding Delete to clear a search must not go on to delete items, in any of the
-    /// Panel's three delete paths.
+    // Audit 6 row 80: holding Delete to clear a search must not go on to delete items, in any of the
+    // Panel's three delete paths.
     fn holding_delete_to_clear_the_search_never_goes_on_to_delete_rows() {
         for (delete_mode, marked, asked) in
             [(false, 0, "delete:0"), (true, 0, "row-delete:0"), (false, 2, "bulk-delete")]
@@ -4090,13 +4090,12 @@ ui_tests! {
         }
     }
 
-    /// Audit 6 row 80: a Recent delete is permanent.
+    // Audit 6 row 80: a Recent delete is permanent.
     fn holding_delete_in_recent_removes_one_entry() {
         let (ui, log) = start();
         let removed = log.clone();
         ui.on_recent_deleted(move |i| removed.borrow_mut().push(format!("rdel:{i}")));
         ui.set_recent_available(true);
-        ui.set_recent_on(true);
         let entry = |id: i32| RecentRow {
             id,
             preview: "one".into(),
@@ -4112,6 +4111,42 @@ ui_tests! {
         hold(ui.window(), &key(Key::Delete));
         let removed: Vec<_> = take(&log).into_iter().filter(|l| l.starts_with("rdel")).collect();
         assert_eq!(removed, ["rdel:1"]);
+    }
+
+    // Audit 6 row 21: the "All lists" menu scrolls to its highlight, on opening and on every key.
+    fn the_list_menu_scrolls_to_its_highlight() {
+        let (ui, _log) = start();
+        let names: Vec<String> = (0..40).map(|i| format!("Replies for region {i:02}")).collect();
+        ui.set_tabs(ModelRc::new(VecModel::from(
+            names
+                .iter()
+                .map(|n| snipdeck_ui::TabItem { text: n.as_str().into(), accent: slint::Color::default(), icon: slint::Image::default() })
+                .collect::<Vec<_>>(),
+        )));
+        ui.set_current_tab(30);
+        settle();
+        find(&ui, "All lists", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        settle();
+        let inside = |label: &str| {
+            let menu = find(&ui, "All lists", AccessibleRole::List);
+            let (top, bottom) = (menu.absolute_position().y, menu.absolute_position().y + menu.size().height);
+            let row = find(&ui, label, AccessibleRole::ListItem);
+            let (y, h) = (row.absolute_position().y, row.size().height);
+            assert!(y >= top - 0.5 && y + h <= bottom + 0.5, "{label}: {y}+{h} outside {top}..{bottom}");
+        };
+        inside(&names[30]);
+        press(ui.window(), &key(Key::End));
+        settle();
+        inside("New list");
+        press(ui.window(), &key(Key::Home));
+        settle();
+        inside(&names[0]);
+        for _ in 0..25 {
+            press(ui.window(), &key(Key::DownArrow));
+            settle();
+        }
+        inside(&names[25]);
     }
 
     fn a_double_click_on_a_row_never_asks_to_edit_it() {

@@ -434,7 +434,7 @@ ui_tests! {
         );
     }
 
-    /// Audit 6 row 80: holding Delete to clear a search must not go on to trash items.
+    // Audit 6 row 80: holding Delete to clear a search must not go on to trash items.
     fn holding_delete_to_clear_the_search_never_goes_on_to_trash_rows() {
         let (ui, log) = start();
         type_text(ui.window(), "o");

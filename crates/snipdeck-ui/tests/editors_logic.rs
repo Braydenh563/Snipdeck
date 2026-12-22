@@ -851,6 +851,25 @@ ui_tests! {
         assert!(!take(&log).contains(&"cancel".to_string()));
     }
 
+    // Audit 6 row 65: "Keep editing" puts the keyboard back in a field, not on the bare key scope.
+    fn keep_editing_puts_the_keyboard_back_in_a_field() {
+        let (ui, _log) = item_editor();
+        type_text(ui.window(), "x");
+        press_key(&ui, Key::Escape);
+        assert!(ui.get_discard_open());
+        press_key(&ui, Key::Return);
+        settle();
+        assert!(!ui.get_discard_open(), "the focused answer is Keep editing");
+        assert_eq!(focused_name(&ui), "Title");
+
+        ui.set_duplicate_body("An item with this text is already on the list.".into());
+        settle();
+        find(&ui, "Keep editing", AccessibleRole::Button).invoke_accessible_default_action();
+        ui.set_duplicate_body("".into());
+        settle();
+        assert_eq!(focused_name(&ui), "Title");
+    }
+
     fn the_kind_group_is_one_tab_stop_with_arrow_keys() {
         let (ui, _log) = item_editor();
         assert_eq!(ui.get_kind_index(), 0);
@@ -2056,6 +2075,29 @@ ui_tests! {
         assert_eq!(ui.get_cursor(), 0);
     }
 
+    // Audit 6 rows 22 and 82: both windows say "You can undo it", so Ctrl+Z and Ctrl+Y work there.
+    fn manage_lists_and_tags_undo_and_redo_from_their_own_window() {
+        let lists = ListManager::new().expect("list manager");
+        fixture::list_manager(&lists);
+        let tags = TagManager::new().expect("tag manager");
+        fixture::tag_manager(&tags);
+        let log: Log = Rc::default();
+        lists.on_undo_requested(log_hook(&log, "undo"));
+        lists.on_redo_requested(log_hook(&log, "redo"));
+        tags.on_undo_requested(log_hook(&log, "undo"));
+        tags.on_redo_requested(log_hook(&log, "redo"));
+        lists.show().expect("show");
+        tags.show().expect("show");
+        settle();
+        for window in [lists.window(), tags.window()] {
+            chord(window, &[Key::Control], "z");
+            chord(window, &[Key::Control], "y");
+            chord(window, &[Key::Control, Key::Shift], "z");
+            settle();
+            assert_eq!(take(&log), ["undo", "redo", "redo"]);
+        }
+    }
+
     // ---- Tag management ----------------------------------------------------------------------
 
     fn the_tag_manager_asks_for_the_height_of_its_content_up_to_520() {
@@ -2075,6 +2117,26 @@ ui_tests! {
         assert!(none >= min, "never below the minimum: {none} < {min}");
         assert!(some > none && some < 520.0, "a few tags fit: {none} {some}");
         assert!((many - 520.0).abs() < 0.01, "a long list is capped: {many}");
+    }
+
+    // Audit 6 row 64: after a rename the keys still work (the field that had them is gone).
+    fn a_finished_tag_rename_leaves_the_keyboard_in_the_window() {
+        let ui = TagManager::new().expect("tag manager");
+        fixture::tag_manager(&ui);
+        ui.show().expect("show");
+        settle();
+        let log: Log = Rc::default();
+        ui.on_close_requested(log_hook(&log, "close"));
+        find(&ui, "Rename tag meeting", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        type_text(ui.window(), "meetings");
+        press(ui.window(), "\n");
+        settle();
+        // The host accepted it.
+        ui.invoke_finish_rename();
+        settle();
+        press_key(&ui, Key::Escape);
+        assert_eq!(take(&log), ["close"]);
     }
 
     fn tags_rename_with_enter_and_cancel_with_escape() {
@@ -3627,6 +3689,62 @@ ui_tests! {
         assert!(closes.borrow().is_empty(), "the first Esc only clears");
         press_key(&ui, Key::Escape);
         assert_eq!(*closes.borrow(), ["close"]);
+    }
+
+    // Audit 6 row 40: the shortcut list scrolls by keyboard.
+    fn the_shortcuts_list_scrolls_with_the_keys() {
+        let ui = HelpWindow::new().expect("help");
+        fixture::help(&ui);
+        fixture::many_shortcuts(&ui);
+        ui.set_tab(2);
+        ui.window().set_size(slint::LogicalSize::new(600.0, 400.0));
+        ui.show().expect("show");
+        settle();
+        let at = || {
+            ElementHandle::find_by_accessible_label(&ui, "Change these in Settings.")
+                .next()
+                .expect("the note under the first group")
+                .absolute_position()
+                .y
+        };
+        let start = at();
+        press_key(&ui, Key::DownArrow);
+        let line = at();
+        assert!(line < start, "Down scrolls: {start} -> {line}");
+        press_key(&ui, Key::UpArrow);
+        assert!((at() - start).abs() < 0.5, "Up scrolls back");
+        press_key(&ui, Key::PageDown);
+        let page = at();
+        assert!(page < line, "Page Down goes further than Down: {line} -> {page}");
+        press_key(&ui, Key::PageUp);
+        assert!((at() - start).abs() < 0.5, "Page Up scrolls back");
+        // From the tab strip (not the search box), End and Home go to the ends.
+        chord(ui.window(), &[Key::Shift], &key(Key::Tab));
+        settle();
+        press_key(&ui, Key::End);
+        let end = at();
+        assert!(end < page, "End goes to the bottom: {page} -> {end}");
+        press_key(&ui, Key::Home);
+        assert!((at() - start).abs() < 0.5, "Home goes to the top");
+    }
+
+    // Audit 6 row 73: Ctrl+F reaches the search box also when the tab is already open.
+    fn ctrl_f_focuses_the_shortcut_search_on_the_open_tab() {
+        let ui = HelpWindow::new().expect("help");
+        fixture::help(&ui);
+        fixture::shortcuts(&ui);
+        ui.set_tab(2);
+        ui.window().set_size(slint::LogicalSize::new(600.0, 900.0));
+        ui.show().expect("show");
+        settle();
+        chord(ui.window(), &[Key::Shift], &key(Key::Tab));
+        settle();
+        type_text(ui.window(), "a");
+        assert_eq!(ui.get_shortcut_query(), "", "the box does not have the keyboard");
+        chord(ui.window(), &[Key::Control], "f");
+        settle();
+        type_text(ui.window(), "b");
+        assert_eq!(ui.get_shortcut_query(), "b");
     }
 
     fn the_shortcuts_tab_says_when_nothing_matches() {

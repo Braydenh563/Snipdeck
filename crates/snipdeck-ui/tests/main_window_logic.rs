@@ -4043,7 +4043,7 @@ ui_tests! {
         );
     }
 
-    /// Audit 6 row 80: a held Delete acts once, on the items, a group header and Recent (permanent).
+    // Audit 6 row 80: a held Delete acts once, on the items, a group header and Recent (permanent).
     fn holding_delete_deletes_once() {
         let (ui, log) = start();
         press_key(&ui, Key::DownArrow);

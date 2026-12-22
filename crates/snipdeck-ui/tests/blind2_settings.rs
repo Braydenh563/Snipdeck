@@ -23,7 +23,7 @@ use snipdeck_ui::{SettingsPage, testing::Harness};
 
 #[path = "support/mod.rs"]
 mod support;
-use support::{key, press};
+use support::{chord, key, press};
 
 #[path = "support/editor_fixture.rs"]
 mod editor;
@@ -126,5 +126,70 @@ fn enter_and_space_on_a_help_button_open_its_popup_at_once() {
             0,
             "the popup carries its words"
         );
+    }
+}
+
+/// Tabs from the search field to the first control labelled `label`.
+fn tab_to(h: &Harness<SettingsPage>, label: &str) {
+    for _ in 0..200 {
+        press(h.component.window(), &key(Key::Tab));
+        h.settle();
+        if focus_label(h) == label {
+            return;
+        }
+    }
+    panic!("Tab never reached {label:?}");
+}
+
+fn tap(h: &Harness<SettingsPage>, k: Key) {
+    press(h.component.window(), &key(k));
+    h.settle();
+    h.settle();
+}
+
+/// Audit 6 row 11: the question takes the focused button away, so Cancel takes the keyboard, and the
+/// answer gives it back to the button.
+#[test]
+fn the_two_clear_recent_questions_keep_the_keyboard() {
+    for button in ["Clear Recent", "Clear recent emoji and colours"] {
+        let h = settings();
+        tab_to(&h, button);
+        tap(&h, Key::Return);
+        assert_eq!(focus_label(&h), "Cancel", "{button}: asked");
+        tap(&h, Key::Return);
+        assert_eq!(focus_label(&h), button, "{button}: cancelled");
+        tap(&h, Key::Return);
+        tap(&h, Key::Escape);
+        assert_eq!(focus_label(&h), button, "{button}: escaped");
+        // The destructive answer too.
+        tap(&h, Key::Return);
+        tap(&h, Key::Tab);
+        tap(&h, Key::Return);
+        assert_eq!(focus_label(&h), button, "{button}: cleared");
+    }
+}
+
+/// Audit 6 row 11: the same for "Delete what Recent has kept?", whose answers go back to the switch.
+#[test]
+fn turning_recent_off_keeps_the_keyboard() {
+    const SWITCH: &str = "Keep what you copy in Recent";
+    for answer in ["Keep Recent on", "Turn off, keep them", "Turn off and delete"] {
+        let h = settings();
+        h.component.set_recent_history(true);
+        h.component.set_recent_count(3);
+        h.settle();
+        tab_to(&h, SWITCH);
+        tap(&h, Key::Return);
+        assert_eq!(focus_label(&h), "Keep Recent on", "asked, on the safe answer");
+        for _ in 0..3 {
+            if focus_label(&h) == answer {
+                break;
+            }
+            chord(h.component.window(), &[Key::Shift], &key(Key::Tab));
+            h.settle();
+        }
+        assert_eq!(focus_label(&h), answer);
+        tap(&h, Key::Return);
+        assert_eq!(focus_label(&h), SWITCH, "{answer}");
     }
 }

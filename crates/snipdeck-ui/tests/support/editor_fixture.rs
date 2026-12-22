@@ -252,6 +252,23 @@ pub fn shortcuts(ui: &HelpWindow) {
     ])));
 }
 
+/// The Shortcuts tab with far more lines than a short window shows.
+pub fn many_shortcuts(ui: &HelpWindow) {
+    let mut groups = vec![shortcut_group(
+        "Anywhere in Windows",
+        "Change these in Settings.",
+        &[("Show or hide the Panel", &["Ctrl", "Alt", "Space"])],
+    )];
+    groups.extend((0..12).map(|_| {
+        shortcut_group(
+            "Main window",
+            "",
+            &[("New item", &["Ctrl", "N"]), ("Search", &["Ctrl", "F"])],
+        )
+    }));
+    ui.set_shortcut_groups(ModelRc::new(VecModel::from(groups)));
+}
+
 /// The Tips tab with every card, in the words and pictures of `TipTexts`.
 pub fn tips(ui: &HelpWindow) {
     let words = TipTexts::get(ui);

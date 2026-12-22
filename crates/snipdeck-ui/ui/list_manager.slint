@@ -60,6 +60,9 @@ export component ListManager inherits Window {
     callback delete-requested(index: int, target: int);
     // Fill `choices` for the delete dialog of list `index` (the host answers by setting them before the dialog shows).
     callback choices-requested(index: int);
+    // Ctrl+Z / Ctrl+Y (or Ctrl+Shift+Z): the host undoes or redoes the last library change, as in the Main window.
+    callback undo-requested();
+    callback redo-requested();
     callback help-requested();
     callback close-requested();
 

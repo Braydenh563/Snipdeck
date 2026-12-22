@@ -2961,6 +2961,9 @@ export component TagManager inherits Window {
     callback colour-chosen(index: int, accent: int);
     // Merge tag `index` into the tag called `into`.
     callback merge-confirmed(index: int, into: string);
+    // Ctrl+Z / Ctrl+Y (or Ctrl+Shift+Z): the host undoes or redoes the last library change, as in the Main window.
+    callback undo-requested();
+    callback redo-requested();
     // F1: the user guide.
     callback help-requested();
     callback close-requested();
