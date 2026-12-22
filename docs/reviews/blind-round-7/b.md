@@ -22,6 +22,9 @@ draft, M8 drops tags on import.
 | 4 first-time, mouse | 1, 2, 3, 4, 8, 10, 11 | 5, 6, 7, 9 | - |
 | 5 power user | 2, 3, 4, 9 | 6, 8 | 1, 5 (test build, no dialog); 7 (no encryption key on Linux) |
 
+Each finding below starts from a fresh instance. UI paths are under `crates/snipdeck-ui/`, `app`
+and `portable` paths under `crates/snipdeck-app/` and `crates/snipdeck-portable/`.
+
 ## High
 
 ### H1. The highlighted row is not the item that Details, Delete and Enter act on
@@ -69,23 +72,23 @@ draft, M8 drops tags on import.
 
 ## Low
 
-| # | Finding | p6 / known | Effort |
-|---|---|---|---|
-| L1 | Main search: Ctrl+F, "thank", Down, Enter do nothing; the result is 6 Tabs away | still / - | S |
-| L2 | First start: Welcome not the active window (3 of 5 starts, 2 of 3 on p6) under openbox; Windows not checked | blind5 first-run | S |
-| L3 | A library exported with two boards imports as one board named after the file, lists "Board / List", plus an empty "Default / Snippets" | by design (SPEC DATA-20) | M |
-| L4 | A deleted board in the Trash offers "Copy"; it says "Nothing to save. Copy some text first." | not re-run on p6 | S |
-| L5 | Details keeps "Used: Never" right after a paste | blind5 L17 | S |
-| L6 | After restoring a backup by keyboard, focus jumps to "Open data folder" | - | S |
-| L7 | A data file that cannot be opened (folder in its place) says "Another program is using your library"; contrived | - | S |
-| L8 | The "in use" start window has only Open data folder and Quit, no Try again | - | S |
-| L9 | "Already saved as Thanks for your message, we will reply w in ..." cuts mid-word, no quotes or ellipsis | still | S |
-| L10 | Template items are titled with raw `{field:Name\|Sam}` code in list, Details and fill form | still | M |
-| L11 | A colour item's description says "Text"; its value is read twice | still | S |
-| L12 | Help > Shortcuts: the Undo note is cut ("...forgotten when it closes o") | still | S |
-| L13 | Colour values in Main's colour panel are cut with "..." (HSL, HSB, CMYK, OKLCH) | still | S |
-| L14 | The damaged-library toast's button is named just "Dismiss"; Commands > "Import items" opens Settings at Shortcuts, not Import | still | S |
-| L15 | "Recent" reads as recently used; it is copied text. All five testers stumbled | wording | S |
+| # | Finding | p6 / known | Effort | Likely file |
+|---|---|---|---|---|
+| L1 | Main search: Ctrl+F, "thank", Down, Enter do nothing; the result is 6 Tabs away | still / - | S | ui/main_window.slint |
+| L2 | First start: Welcome not the active window (3 of 5 starts, 2 of 3 on p6) under openbox; Windows not checked | blind5 first-run | S | app/src/main.rs (window order) |
+| L3 | A library exported with two boards imports as one board named after the file, lists "Board / List", plus an empty "Default / Snippets" | by design (SPEC DATA-20) | M | portable/src/import.rs |
+| L4 | A deleted board in the Trash offers "Copy"; it says "Nothing to save. Copy some text first." | not re-run on p6 | S | ui/main_window.slint (Trash rows) |
+| L5 | Details keeps "Used: Never" right after a paste | blind5 L17 | S | controller/main_ctl/detail.rs |
+| L6 | After restoring a backup by keyboard, focus jumps to "Open data folder" | - | S | ui/settings.slint |
+| L7 | A data file that cannot be opened (folder in its place) says "Another program is using your library"; contrived | - | S | app/src/open_failure.rs |
+| L8 | The "in use" start window has only Open data folder and Quit, no Try again | - | S | ui/startup_failure.slint |
+| L9 | "Already saved as Thanks for your message, we will reply w in ..." cuts mid-word, no quotes or ellipsis | still | S | ui/editors.slint |
+| L10 | Template items are titled with raw `{field:Name\|Sam}` code in list, Details and fill form | still | M | title derivation; ui/template_fill.slint |
+| L11 | A colour item's description says "Text"; its value is read twice | still | S | ui/main_window.slint card |
+| L12 | Help > Shortcuts: the Undo note is cut ("...forgotten when it closes o") | still | S | ui/help.slint |
+| L13 | Colour values in Main's colour panel are cut with "..." (HSL, HSB, CMYK, OKLCH) | still | S | ui/main_window.slint colour panel |
+| L14 | The damaged-library toast's button is named just "Dismiss"; Commands > "Import items" opens Settings at Shortcuts, not Import | still | S | app/src/toast.rs, commands.rs |
+| L15 | "Recent" reads as recently used; it is copied text. All five testers stumbled | wording | S | ui wording |
 
 ## Import and export (coordinator, p6 build)
 
