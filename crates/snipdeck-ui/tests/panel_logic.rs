@@ -3361,11 +3361,16 @@ ui_tests! {
         )));
         ui.set_current_tab(25);
         settle();
-        let bottom = ui.window().size().to_logical(ui.window().scale_factor()).height;
+        let menu = || {
+            let menu = ElementHandle::find_by_element_type_name(&ui, "ListsMenu").next().expect("the menu");
+            (menu.absolute_position(), menu.size())
+        };
         let inside = |name: &str| {
             let row = find(&ui, name, AccessibleRole::ListItem);
             let (y, h) = (row.absolute_position().y, row.size().height);
-            assert!(y >= 0.0 && y + h <= bottom, "{name} is at {y} to {}, the Panel ends at {bottom}", y + h);
+            let (at, size) = menu();
+            let (top, bottom) = (at.y - 0.1, at.y + size.height + 0.1);
+            assert!(y >= top && y + h <= bottom, "{name} is at {y} to {}, the menu at {top} to {bottom}", y + h);
             y
         };
         find(&ui, "All lists", AccessibleRole::Button).invoke_accessible_default_action();
@@ -3374,6 +3379,25 @@ ui_tests! {
         press(ui.window(), &key(Key::End));
         settle();
         inside("New list");
+        // The wheel takes the highlight out of view, the same key brings it back.
+        let (at, size) = menu();
+        ui.window().dispatch_event(slint::platform::WindowEvent::PointerScrolled {
+            position: slint::LogicalPosition::new(at.x + size.width / 2.0, at.y + size.height / 2.0),
+            delta_x: 0.0,
+            delta_y: 200.0,
+        });
+        wait(1000);
+        let gone = find(&ui, "New list", AccessibleRole::ListItem);
+        assert!(gone.absolute_position().y > at.y + size.height, "the wheel scrolled the menu");
+        press(ui.window(), &key(Key::End));
+        settle();
+        inside("New list");
+        // Row by row to the top of the menu and past it.
+        for name in names.iter().rev().take(25) {
+            press(ui.window(), &key(Key::UpArrow));
+            settle();
+            inside(name);
+        }
         press(ui.window(), &key(Key::Home));
         settle();
         let top = inside(&names[0]);

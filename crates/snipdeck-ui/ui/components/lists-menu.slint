@@ -55,7 +55,9 @@ export component ListsMenu inherits Rectangle {
     changed full-height => {
         let after = root.r + root.b + root.l - root.current;
         if (after > 0 && after <= root.l) {
-            root.reveal(root.full-height - Space.s1 - new-row.height - root.sep-h - after * root.row-h, root.row-h);
+            // An item may be taller than its place, which it sits in the middle of.
+            let h = new-row.height;
+            root.reveal(root.full-height - Space.s1 - h - root.sep-h - after * root.row-h + (root.row-h - h) / 2, h);
         }
     }
 
@@ -107,12 +109,23 @@ export component ListsMenu inherits Rectangle {
         let ahead = root.find(root.current, dir);
         let wrapped = root.find(dir > 0 ? -1 : root.total, dir);
         let target = ahead >= 0 ? ahead : wrapped;
-        if (target >= 0) {
-            root.current = target;
+        root.go(target);
+    }
+    // A key puts the highlight on row `i`: it comes into view also when it was there already and the wheel took it away.
+    function go(i: int) {
+        if (i >= 0 && i == root.current) {
+            root.reveal(root.shown-y, root.shown-h);
+        } else if (i >= 0) {
+            root.current = i;
         }
     }
+    // Where the row last brought into view is.
+    property <length> shown-y;
+    property <length> shown-h;
     // Keyboard moves keep the highlighted row inside a scrolled menu.
     function reveal(y: length, h: length) {
+        root.shown-y = y;
+        root.shown-h = h;
         if (root.current == root.find(-1, 1)) {
             // The first row, with the group name above it.
             flick.content-y = 0px;
@@ -165,11 +178,11 @@ export component ListsMenu inherits Rectangle {
                 return accept;
             }
             if (event.text == Key.Home) {
-                root.current = root.find(-1, 1);
+                root.go(root.find(-1, 1));
                 return accept;
             }
             if (event.text == Key.End) {
-                root.current = root.find(root.total, -1);
+                root.go(root.find(root.total, -1));
                 return accept;
             }
             if (event.text == Key.Return || event.text == " ") {
@@ -265,7 +278,7 @@ export component ListsMenu inherits Rectangle {
                     index: root.r + i - root.separators-before(i);
                     count: root.spoken-total;
                     pointer-entered => { root.current = root.r + i; }
-                    changed current => { if (self.current) { root.reveal(parent.y, self.height); } }
+                    changed current => { if (self.current) { root.reveal(parent.y + self.y, self.height); } }
                     activated => { root.activate(root.r + i); }
                 }
                 // The board on show is ticked, like the current list.
@@ -311,7 +324,7 @@ export component ListsMenu inherits Rectangle {
                     index: root.r + root.b + i - root.separators-before(root.b);
                     count: root.spoken-total;
                     pointer-entered => { root.current = root.r + root.b + i; }
-                    changed current => { if (self.current) { root.reveal(parent.y, self.height); } }
+                    changed current => { if (self.current) { root.reveal(parent.y + self.y, self.height); } }
                     activated => { root.activate(root.r + root.b + i); }
                 }
                 // The list's colour mark in the icon column (colour is on the mark only, never behind text).

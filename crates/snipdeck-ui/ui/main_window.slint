@@ -705,12 +705,12 @@ export component MainWindow inherits Window {
         }
         return @tr("group {}, {} item" | "group {}, {} items" % count, name, count);
     }
-    // The group as the list says it, the only node a keyboard user hears: its state is part of it.
     // The group header under the cursor. Delete acts on the highlighted items even here, so their number is said too.
     pure function header-spoken(i: int) -> string {
         let group = root.group-spoken(root.rows[i].title, root.rows[i].group-count, root.rows[i].group-colour, root.rows[i].group-collapsed);
         return root.selected-count > 0 ? @tr("{}, {} selected", group, root.selected-count) : group;
     }
+    // The group as the list says it, the only node a keyboard user hears: its state is part of it.
     public pure function group-spoken(name: string, count: int, colour: int, folded: bool) -> string {
         return folded ? @tr("{}, folded", root.group-announcement(name, count, colour)) : @tr("{}, unfolded", root.group-announcement(name, count, colour));
     }
