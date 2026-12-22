@@ -23,7 +23,7 @@ Audit 7, I7-2: the places `claude-p9b-focus.md` lists as not fixed. Base: claude
 - Main: a click on empty space no longer leaves the arrows and Delete dead. A message takes the keyboard only on F6.
 
 - Panel: the same click there, but only while the Panel has the keyboard: it never takes it from another app.
-- Merged: claude/p9b-focus 99a776f6.
+- Merged: claude/p9b-focus d75954f6.
 
 ## Open
 - From the merged branch: a group rename scrolled out of view takes the keyboard back when its header is scrolled in

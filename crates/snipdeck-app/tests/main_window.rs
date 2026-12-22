@@ -3213,8 +3213,8 @@ fn the_menu_of_several_marked_cards_copies_them_and_a_grey_entry_does_nothing() 
 
 /// One key as the Main window gets it from winit: the hook first (`main_binding::watch_place`), then Slint unless
 /// the hook swallowed it.
-fn hooked(r: &Rig, named: slint::winit_030::winit::keyboard::Key, text: &str, repeat: bool) {
-    let goes_on = snipdeck_app::repaint::keep_for_pressed(r.window(), &named, || {
+fn hooked(r: &Rig, named: &slint::winit_030::winit::keyboard::Key, text: &str, repeat: bool) {
+    let goes_on = snipdeck_app::repaint::keep_for_pressed(r.window(), named, || {
         if !r.ui.invoke_resume_rename() {
             r.ui.invoke_take_keyboard_back();
         }
@@ -3234,6 +3234,7 @@ fn hooked(r: &Rig, named: slint::winit_030::winit::keyboard::Key, text: &str, re
 
 /// A list of forty more items with a group, its header at row `at`, whose name is being typed (F2 on the header).
 fn renaming_a_header_in_a_long_list(at: i32) -> Rig {
+    use slint::winit_030::winit::keyboard::{Key as Winit, NamedKey};
     let mut store = demo::store(now()).expect("demo store");
     let list = store.boards().expect("boards")[0].id;
     let list = store.lists(list).expect("lists")[0].id;
@@ -3276,15 +3277,14 @@ fn renaming_a_header_in_a_long_list(at: i32) -> Rig {
     r.settle();
     r.ui.invoke_focus_items();
     frame(&r);
-    use slint::winit_030::winit::keyboard::{Key as Winit, NamedKey};
-    hooked(&r, Winit::Named(NamedKey::F2), &key(Key::F2), false);
+    hooked(&r, &Winit::Named(NamedKey::F2), &key(Key::F2), false);
     assert_eq!(
         rename_text(&r).as_deref(),
         Some(HEADER),
         "control: renaming"
     );
     for c in ["a", "b"] {
-        hooked(&r, Winit::Character(c.into()), c, false);
+        hooked(&r, &Winit::Character(c.into()), c, false);
     }
     assert_eq!(rename_text(&r).as_deref(), Some("ab"), "control: typed");
     r
@@ -3337,7 +3337,12 @@ fn focus_walk_delete_in_a_rename_scrolled_out_of_view_stays_in_the_field() {
                 frame(&r);
             }
             for _ in 0..2 {
-                hooked(&r, Winit::Named(NamedKey::Delete), &key(Key::Delete), false);
+                hooked(
+                    &r,
+                    &Winit::Named(NamedKey::Delete),
+                    &key(Key::Delete),
+                    false,
+                );
             }
             let left = r.ctl.borrow().store().all_items().expect("items").len();
             assert_eq!(
@@ -3351,7 +3356,7 @@ fn focus_walk_delete_in_a_rename_scrolled_out_of_view_stays_in_the_field() {
                 "{delta}: the edit is kept"
             );
             wheel(&r, delta);
-            hooked(&r, Winit::Character("c".into()), "c", false);
+            hooked(&r, &Winit::Character("c".into()), "c", false);
             assert_eq!(
                 rename_text(&r).as_deref(),
                 Some("abc"),
@@ -3368,7 +3373,7 @@ fn focus_walk_a_held_enter_after_a_rename_does_not_fold_the_group() {
         use slint::winit_030::winit::keyboard::{Key as Winit, NamedKey};
         let r = renaming_a_header_in_a_long_list(0);
         let rows = r.ui.get_rows().row_count();
-        hooked(&r, Winit::Named(NamedKey::Enter), &key(Key::Return), false);
+        hooked(&r, &Winit::Named(NamedKey::Enter), &key(Key::Return), false);
         assert_eq!(
             r.ui.get_rows().row_data(0).unwrap().title,
             "ab",
@@ -3378,7 +3383,7 @@ fn focus_walk_a_held_enter_after_a_rename_does_not_fold_the_group() {
         r.ui.set_cursor(0);
         frame(&r);
         for _ in 0..3 {
-            hooked(&r, Winit::Named(NamedKey::Enter), &key(Key::Return), true);
+            hooked(&r, &Winit::Named(NamedKey::Enter), &key(Key::Return), true);
         }
         assert_eq!(r.ui.get_rows().row_count(), rows, "the group is still open");
     });
