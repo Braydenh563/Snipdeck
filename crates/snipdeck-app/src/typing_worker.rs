@@ -318,7 +318,7 @@ impl Typist {
             // Not a key (the worker loop answers it before the typist sees it).
             TypedEvent::Wake => None,
             // The text a hint inserts is not known: start over, with a boundary needed.
-            TypedEvent::Tab(_) => {
+            TypedEvent::Tab(..) => {
                 self.inserted();
                 None
             }
@@ -376,8 +376,15 @@ pub fn run(
                 let at = consumed;
                 let counter = Arc::clone(&env.sent);
                 let fresh = move || counter.load(Ordering::SeqCst) == at;
-                if let TypedEvent::Tab(id) = event {
-                    if accept_hint(&mut hint, id, env, fresh, &mut password, &mut deliver) {
+                if let TypedEvent::Tab(id, window) = event {
+                    if accept_hint(
+                        &mut hint,
+                        (id, window),
+                        env,
+                        fresh,
+                        &mut password,
+                        &mut deliver,
+                    ) {
                         typist.inserted();
                     } else {
                         // The Tab went back to the app: a plain tab character, a boundary.
@@ -440,27 +447,26 @@ pub fn run(
     drop_hint(&mut hint, env, &mut deliver);
 }
 
-/// `Tab` swallowed for hint number `id`: hands the suggestion over for insertion if that hint is
+/// `Tab` typed in `window` and swallowed for hint number `id`: hands the suggestion over for insertion if that hint is
 /// the one held and shown, unless the focus is a password box by now (checked again here: the
 /// focus may have moved since the hint went up). Any other `Tab` (the hint it was swallowed for
 /// is gone) is given back to the app from here. Whether the suggestion was handed over.
 fn accept_hint(
     hint: &mut Option<Hint>,
-    id: u64,
+    (id, window): (u64, isize),
     env: &Env,
     fresh: impl Fn() -> bool + Send + Sync + 'static,
     password: &mut impl FnMut() -> bool,
     deliver: &mut impl FnMut(Out),
 ) -> bool {
     let held = hint.take();
-    // The Tab belongs to the hint's window: one that came to the front since does not get it.
-    let window = held.as_ref().map(|h| h.window);
     let give_back = || {
-        if window.is_none_or(|w| (env.foreground)() == w) {
+        // Not to a window that came to the front since.
+        if (env.foreground)() == window {
             (env.pass_tab)();
         }
     };
-    let Some(h) = held.filter(|h| h.shown && h.id == id) else {
+    let Some(h) = held.filter(|h| h.shown && h.id == id && h.window == window) else {
         give_back();
         return false;
     };
@@ -830,10 +836,10 @@ mod tests {
                 };
                 log.lock().expect("log").push(line);
             };
-            if let TypedEvent::Tab(_) = event {
+            if let TypedEvent::Tab(..) = event {
                 if accept_hint(
                     &mut hint,
-                    armed.get(),
+                    (armed.get(), 7),
                     &env,
                     || true,
                     &mut ask,
@@ -882,7 +888,7 @@ mod tests {
             candidate(";sit", 2, 9, false),
         ];
         let mut events = chars("hi ;s");
-        events.push(TypedEvent::Tab(0));
+        events.push(TypedEvent::Tab(0, 7));
         assert_eq!(
             hint_run(&cands, false, &events),
             ["show 2", "accept 2"],
@@ -890,7 +896,7 @@ mod tests {
         );
         // A third character of the same code keeps the hint and the count follows.
         let mut events = chars(";si");
-        events.push(TypedEvent::Tab(0));
+        events.push(TypedEvent::Tab(0, 7));
         assert_eq!(
             hint_run(&cands[..1], false, &events),
             ["show 2", "accept 3"]
@@ -914,7 +920,7 @@ mod tests {
             );
         }
         let mut events = chars(";s");
-        events.extend([TypedEvent::Reset, TypedEvent::Tab(0)]);
+        events.extend([TypedEvent::Reset, TypedEvent::Tab(0, 7)]);
         assert_eq!(
             hint_run(&cands, false, &events),
             ["show 2", "hide", "pass-tab"],
@@ -926,7 +932,7 @@ mod tests {
     fn a_password_box_gets_no_hint_and_no_accept() {
         let cands = [candidate(";sig", 1, 0, false)];
         let mut events = chars(";s");
-        events.push(TypedEvent::Tab(0));
+        events.push(TypedEvent::Tab(0, 7));
         assert_eq!(hint_run(&cands, true, &events), ["pass-tab"]);
     }
 
@@ -978,7 +984,7 @@ mod tests {
             );
         }
         let mut events = chars(";s");
-        events.push(TypedEvent::Tab(0));
+        events.push(TypedEvent::Tab(0, 7));
         let (outs, env) = hint_run_with(&cands, &[false], &events);
         assert_eq!(outs, ["show 2", "accept 2"]);
         assert_eq!(env.tab.load(Ordering::SeqCst), 0, "accepting takes it down");
@@ -990,7 +996,7 @@ mod tests {
         // Backspace (hint gone) when the Tab event arrived.
         let cands = [candidate(";sig", 1, 0, false)];
         let mut events = chars(";s");
-        events.extend([TypedEvent::Backspace, TypedEvent::Tab(0)]);
+        events.extend([TypedEvent::Backspace, TypedEvent::Tab(0, 7)]);
         assert_eq!(
             hint_run(&cands, false, &events),
             ["show 2", "hide", "pass-tab"]
@@ -1001,7 +1007,7 @@ mod tests {
     fn the_password_check_runs_again_at_tab_time() {
         let cands = [candidate(";sig", 1, 0, false)];
         let mut events = chars(";s");
-        events.push(TypedEvent::Tab(0));
+        events.push(TypedEvent::Tab(0, 7));
         // Not a password box when the hint went up, one by the time of the Tab (a click into
         // another field of the same window).
         let (outs, env) = hint_run_with(&cands, &[false, true], &events);
@@ -1031,9 +1037,16 @@ mod tests {
             panic!("a show");
         };
         window.store(8, Ordering::SeqCst);
-        accept_hint(&mut hint, id, &env, || true, &mut || false, &mut |out| {
-            outs.push(out);
-        });
+        accept_hint(
+            &mut hint,
+            (id, 7),
+            &env,
+            || true,
+            &mut || false,
+            &mut |out| {
+                outs.push(out);
+            },
+        );
         let Some(Out::Accept(typed, _)) = outs.pop() else {
             panic!("an accept");
         };
@@ -1177,9 +1190,25 @@ mod tests {
                 window.store(now_in_front, Ordering::SeqCst);
                 true
             };
-            let taken = accept_hint(&mut hint, shown, &env, || true, &mut slow, &mut |_| {});
+            let taken = accept_hint(&mut hint, (shown, 7), &env, || true, &mut slow, &mut |_| {});
             assert!(!taken);
             assert_eq!(passed.load(Ordering::SeqCst), passes, "{now_in_front}");
+        }
+    }
+
+    #[test]
+    fn a_tab_whose_hint_is_gone_goes_only_to_the_window_it_was_typed_in() {
+        for (typed_in, passes) in [(7, 1), (8, 0)] {
+            let passed = Arc::new(std::sync::atomic::AtomicU32::new(0));
+            let (mut env, _) = test_env(&Arc::new(AtomicU64::new(0)));
+            let counted = Arc::clone(&passed);
+            env.pass_tab = Arc::new(move || {
+                counted.fetch_add(1, Ordering::SeqCst);
+            });
+            let tab = (3, typed_in);
+            let taken = accept_hint(&mut None, tab, &env, || true, &mut || false, &mut |_| {});
+            assert!(!taken);
+            assert_eq!(passed.load(Ordering::SeqCst), passes, "{typed_in}");
         }
     }
 
@@ -1213,7 +1242,7 @@ mod tests {
         let mut outs = Vec::new();
         accept_hint(
             &mut hint,
-            shown + 100,
+            (shown + 100, 7),
             &env,
             || true,
             &mut || false,
@@ -1327,7 +1356,7 @@ mod tests {
         }))
         .expect("list");
         // A Tab swallowed for a hint that no longer exists, then a trigger right after it.
-        keys.press(TypedEvent::Tab(77));
+        keys.press(TypedEvent::Tab(77, 7));
         keys.type_text(";x");
         let (env, _) = test_env(&keys.sent);
         drop(keys);

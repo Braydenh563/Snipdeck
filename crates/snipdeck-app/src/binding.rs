@@ -446,7 +446,8 @@ struct Core<S, C: Clipboard, K, T> {
     /// A timer is waiting to write changed settings.
     settings_timer: Cell<bool>,
     /// A timer is waiting to clear a copied sensitive item off the clipboard.
-    clipboard_timer: Cell<bool>,
+    /// When the timer that clears the clipboard fires.
+    clipboard_timer: Cell<Option<std::time::Instant>>,
     /// A timer is waiting for the idle lock of the master password.
     idle_timer: Cell<bool>,
     /// A single-shot that builds the search index after a frame, while the Panel waits.
@@ -506,7 +507,7 @@ where
                     }
                 }),
                 settings_timer: Cell::new(false),
-                clipboard_timer: Cell::new(false),
+                clipboard_timer: Cell::new(None),
                 idle_timer: Cell::new(false),
                 warm_timer: slint::Timer::default(),
                 dock_timer: slint::Timer::default(),
@@ -1127,19 +1128,22 @@ where
     /// Keeps one timer running while a copied sensitive item waits to come off the clipboard;
     /// the controller's clock decides whether it is due.
     fn arm_clipboard_clear(self: &Rc<Self>) {
-        if self.clipboard_timer.get() {
-            return;
-        }
         let Some(wait) = self.controller.borrow().clipboard_clear_wait() else {
             return;
         };
-        self.clipboard_timer.set(true);
+        let at = std::time::Instant::now() + wait;
+        // One that fires later than this does not do (a clear tried again soon after the lock);
+        // when that one fires it finds nothing due.
+        if self.clipboard_timer.get().is_some_and(|armed| armed <= at) {
+            return;
+        }
+        self.clipboard_timer.set(Some(at));
         let core = Rc::downgrade(self);
         slint::Timer::single_shot(wait, move || {
             let Some(core) = core.upgrade() else {
                 return;
             };
-            core.clipboard_timer.set(false);
+            core.clipboard_timer.set(None);
             core.controller.borrow_mut().clear_clipboard_if_due();
             core.sync();
         });

@@ -104,9 +104,9 @@ pub enum TypedEvent {
     /// The last character was erased.
     Backspace,
     /// A plain `Tab` that the hook swallowed because a suggestion hint is showing, with the number
-    /// of the hint it was swallowed for (the hook only produces this while the UI has armed that
+    /// of the hint it was swallowed for and the window it was typed in (the hook only produces this while the UI has armed that
     /// hint; otherwise `Tab` is a [`Reset`](Self::Reset)).
-    Tab(u64),
+    Tab(u64, isize),
     /// The typing context is gone (focus moved, caret jumped, an IME composes): forget everything.
     Reset,
     /// No key: the app put something on the worker's update channel and wakes it to look (it blocks
@@ -120,7 +120,7 @@ impl std::fmt::Debug for TypedEvent {
         match self {
             Self::Char(_) => f.write_str("Char(..)"),
             Self::Backspace => f.write_str("Backspace"),
-            Self::Tab(_) => f.write_str("Tab"),
+            Self::Tab(..) => f.write_str("Tab"),
             Self::Reset => f.write_str("Reset"),
             Self::Wake => f.write_str("Wake"),
         }
@@ -392,7 +392,7 @@ impl TypeBuffer {
         match event {
             TypedEvent::Char(c) => self.push(c),
             TypedEvent::Backspace => self.len = self.len.saturating_sub(1),
-            TypedEvent::Reset | TypedEvent::Tab(_) => self.reset(),
+            TypedEvent::Reset | TypedEvent::Tab(..) => self.reset(),
             TypedEvent::Wake => {}
         }
         if self.len < BUFFER_CHARS {

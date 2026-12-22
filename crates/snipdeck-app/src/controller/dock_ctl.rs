@@ -316,20 +316,19 @@ where
             .filter(|old| old.id != now.id)
             .and_then(|old| {
                 let (x, y) = old.centre();
-                Some(self.target.monitor_at(x, y)?.id != old.id)
+                let there = self.target.monitor_at(x, y)?;
+                // It may be there still, only not where it was (its neighbour changed size).
+                let still = self.target.display(&old.id).is_some_and(|m| m.id == old.id);
+                Some(there.id != old.id && !still)
             })
             .unwrap_or(false)
     }
 
     /// The display the Panel was on, as it is now (its resolution may be another); `None` when it
-    /// is gone. Asked by where that display was, not by where the window is: when a display
-    /// changes size the ones beside it move, and the old place may be on one of them.
+    /// is gone. Asked by its name: when a display changes size the ones beside it move, and where
+    /// it was may be on one of them.
     pub(super) fn own_display_now(&self) -> Option<Monitor> {
-        let own = self.monitor.as_ref()?;
-        let (x, y) = own.centre();
-        self.target
-            .monitor_at(x, y)
-            .filter(|m| Monitor::same_display(&m.id, &own.id))
+        self.target.display(&self.monitor.as_ref()?.id)
     }
 
     /// The Panel's monitor changed since the dock's timer last looked: its work area (the
@@ -631,12 +630,10 @@ where
     /// window does not exist yet): the newest stored place whose monitor the host still finds
     /// there. `None` where the host cannot tell, or every such monitor is gone.
     pub(super) fn find_monitor(&mut self) -> Option<Monitor> {
-        let centre = |start: i32, len: u32| start.saturating_add_unsigned(len / 2);
-        let found = self.settings.panel_geometry.iter().rev().find_map(|g| {
-            self.target
-                .monitor_at(centre(g.x, g.w), centre(g.y, g.h))
-                .filter(|m| Monitor::same_display(&m.id, &g.monitor_id))
-        });
+        let stored = self.settings.panel_geometry.iter().rev();
+        let found = stored
+            .into_iter()
+            .find_map(|g| self.target.display(&g.monitor_id));
         // One found earlier may have gone since: it is not kept.
         self.monitor.clone_from(&found);
         self.dock_resync();
@@ -900,7 +897,11 @@ where
             full_edge: self.settings.dock.full_edge,
             now: self.clock.now(),
         });
-        let left = self.monitor.clone().filter(|m| m.id != monitor.id);
+        // The same display at another resolution is not one it left.
+        let left = self
+            .monitor
+            .clone()
+            .filter(|m| !Monitor::same_display(&m.id, &monitor.id));
         let was_docked = drag.started_docked();
         let stored = self.stored_geometry(&monitor);
         let mut geometry = if stored.is_some() {

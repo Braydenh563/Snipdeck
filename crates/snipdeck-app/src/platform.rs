@@ -111,6 +111,13 @@ mod imp {
             monitor_under(x, y)
         }
 
+        fn display(&self, id: &str) -> Option<Monitor> {
+            screen::monitors()
+                .iter()
+                .map(monitor_of)
+                .find(|m| Monitor::same_display(&m.id, id))
+        }
+
         fn fullscreen_on(&self, monitor: &Monitor) -> bool {
             // Any point of the monitor names it: the middle of its work area.
             let area = monitor.work_area;
@@ -156,19 +163,22 @@ mod imp {
 
     /// The monitor under a physical point (the nearest one outside them all).
     fn monitor_under(x: i32, y: i32) -> Option<Monitor> {
-        let facts = screen::monitor_at(x, y)?;
+        screen::monitor_at(x, y).map(|facts| monitor_of(&facts))
+    }
+
+    fn monitor_of(facts: &screen::MonitorFacts) -> Monitor {
         let area = |r: snipdeck_platform::route::ScreenRect| Rect {
             x: r.x,
             y: r.y,
             w: r.w,
             h: r.h,
         };
-        Some(Monitor::on(
+        Monitor::on(
             &facts.device,
             area(facts.bounds),
             area(facts.work_area),
             facts.scale,
-        ))
+        )
     }
 
     struct Hotkeys(HotkeyService);

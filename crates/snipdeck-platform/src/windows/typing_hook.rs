@@ -515,7 +515,7 @@ fn handle(info: &KBDLLHOOKSTRUCT) -> bool {
         if live != 0 {
             // When the worker is behind the Tab goes on to the app, which makes anything pending
             // stale, so the count stays raised and the worker takes it in at the reset.
-            if hooked.post(TypedEvent::Tab(live)) {
+            if hooked.post(TypedEvent::Tab(live, foreground.0 as isize)) {
                 return true;
             }
         }

@@ -255,7 +255,9 @@ pub struct Controller<S, C: Clipboard, K, T> {
     /// A sensitive item's text left on the clipboard by a copy, and when to take it off again
     /// (if the clipboard still holds exactly that text). Only a keyed hash of the text is kept,
     /// so the secret does not sit in memory for the wait.
-    clipboard_clear: Option<PendingClear>,
+    /// Mostly one: a second only while the clipboard cannot be read, and which of the two copies
+    /// is on it is not known.
+    clipboard_clears: Vec<PendingClear>,
     /// A paste whose key is out and whose tail (the target asking for the clipboard, the settle
     /// time, the restore) is polled by [`Controller::paste_tick`], never slept through on the UI
     /// thread (PANEL-13).
@@ -676,7 +678,7 @@ where
             target,
             clock,
             tz: TimeZone::system(),
-            clipboard_clear: None,
+            clipboard_clears: Vec::new(),
             paste: None,
             paste_timer: false,
             grab: None,

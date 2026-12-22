@@ -330,6 +330,11 @@ pub trait TargetSource {
     fn monitor_at(&self, _x: i32, _y: i32) -> Option<crate::frame::Monitor> {
         None
     }
+    /// The display that `id` names, as it is now: its resolution and place may be others than when
+    /// the id was made. `None` when it is gone, or where the host cannot tell.
+    fn display(&self, _id: &str) -> Option<crate::frame::Monitor> {
+        None
+    }
     /// Whether a full-screen app, game or presentation covers `monitor`. Only that monitor: one
     /// on another screen is not in the Panel's way. `false` (the default) where the host cannot
     /// tell.
@@ -703,6 +708,14 @@ impl TargetSource for FakeTargets {
 
     fn fullscreen_on(&self, monitor: &crate::frame::Monitor) -> bool {
         self.fullscreen.borrow().as_ref() == Some(&monitor.id)
+    }
+
+    fn display(&self, id: &str) -> Option<crate::frame::Monitor> {
+        self.monitors
+            .borrow()
+            .iter()
+            .find(|m| crate::frame::Monitor::same_display(&m.id, id))
+            .cloned()
     }
 
     fn monitor_at(&self, x: i32, y: i32) -> Option<crate::frame::Monitor> {

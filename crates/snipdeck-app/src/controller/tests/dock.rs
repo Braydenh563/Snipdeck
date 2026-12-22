@@ -1803,6 +1803,66 @@ fn a_dock_beside_a_second_screen_follows_its_own_screen_to_a_new_resolution() {
 }
 
 #[test]
+fn a_dock_follows_its_screen_when_that_one_is_half_as_wide_as_before() {
+    // The middle of the old screen is on the other one now.
+    let wide = display_at(3840, 2160);
+    let changed = display_at(1920, 1200);
+    let mut beside = second_display();
+    beside.work_area.x = 3840;
+    let mut w = floating(DockTrigger::Both);
+    w.ctl.frame_changed(&wide, FLOATING);
+    w.ctl.dock_to(Some(DockEdge::Right));
+    w.ctl.dock_event(DockEvent::Hotkey);
+    w.ctl.take_pending();
+    let (_, tab) = right_dock_on(&changed);
+    let was = right_dock_on(&wide).1;
+    w.targets.set_monitors(vec![wide, beside.clone()]);
+    w.ctl.dock_tick();
+    beside.work_area.x = 1920;
+    w.targets.set_monitors(vec![changed, beside.clone()]);
+    assert_eq!(w.ctl.frame_moved(&beside, was), place(tab));
+    assert_eq!(w.ctl.dock_edge(), Some(DockEdge::Right));
+}
+
+#[test]
+fn a_floating_panel_the_user_moves_after_a_new_resolution_stays_on_the_other_screen() {
+    let mut w = floating(DockTrigger::Both);
+    w.targets.set_monitors(vec![display(), second_display()]);
+    // Nothing tells a floating Panel of the new resolution; then Win+Shift+Arrow.
+    w.targets
+        .set_monitors(vec![display_at(1920, 1200), second_display()]);
+    let there = Rect {
+        x: 2500,
+        y: 300,
+        w: 480,
+        h: 750,
+    };
+    for effect in w.ctl.frame_moved(&second_display(), there) {
+        let Effect::PlaceWindow(rect) = effect else {
+            panic!("{effect:?}");
+        };
+        assert!(rect.x >= 1920, "not pulled back: {rect:?}");
+    }
+    assert_eq!(w.ctl.frame_moved(&second_display(), there), Vec::new());
+    let kept = w.ctl.placement(&second_display()).expect("remembered");
+    assert_eq!((kept.x, kept.y), (there.x, there.y));
+}
+
+#[test]
+fn docking_by_drag_at_a_new_resolution_keeps_the_dock_of_the_old_one() {
+    let mut w = docked(DockTrigger::Both, DockEdge::Right);
+    let changed = display_at(1920, 1200);
+    w.targets.set_monitors(vec![changed.clone()]);
+    press(&mut w, (1700, 110), open_rect(DockEdge::Right));
+    pull(&mut w, (1700, 200));
+    w.ctl.drag_end();
+    assert_eq!(w.ctl.dock_edge(), Some(DockEdge::Right));
+    w.targets.set_monitors(vec![display()]);
+    w.ctl.restore_frame(&display());
+    assert_eq!(w.ctl.dock_edge(), Some(DockEdge::Right));
+}
+
+#[test]
 fn undocking_or_a_reset_at_a_new_resolution_is_not_undone_by_the_old_one() {
     let mut w = docked(DockTrigger::Both, DockEdge::Right);
     let changed = display_at(2560, 1440);

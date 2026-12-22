@@ -224,6 +224,10 @@ where
             };
             // It was typed on its own: a Ctrl or Alt pressed since must not make it Ctrl+Tab.
             let held = self.services.keyboard.held_modifiers();
+            if held.alt || held.win {
+                // Alt+Tab is under way: letting go of Alt here would end it.
+                return outcome;
+            }
             let events = unmodified(held, [tab(true), tab(false)]);
             let _ = self.services.keyboard.send(&events);
         }

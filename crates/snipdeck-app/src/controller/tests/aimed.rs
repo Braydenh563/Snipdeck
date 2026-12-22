@@ -350,6 +350,42 @@ fn a_secret_part_that_could_not_make_way_is_not_brought_back_by_the_next_part() 
 }
 
 #[test]
+fn only_a_sensitive_part_that_stays_keeps_the_next_part_from_putting_back() {
+    // After an ordinary one the user may have copied something meanwhile: that is kept aside.
+    for (sensitive, snapshots) in [(true, 1), (false, 2)] {
+        let mut w = world();
+        let id = template(&mut w, "Ann{key:enter}Lee");
+        if sensitive {
+            make_sensitive(&mut w, id);
+        }
+        w.ctl.services.clipboard.partial_snapshots = 1;
+        w.ctl.use_item(id, UseMode::Paste);
+        w.ctl.drain_paste();
+        let log = &w.ctl.services.clipboard.log;
+        let taken = log.iter().filter(|l| *l == "snapshot").count();
+        assert_eq!(taken, snapshots, "{sensitive}");
+    }
+}
+
+#[test]
+fn a_part_left_on_a_stuck_clipboard_is_cleared_beside_an_earlier_secret() {
+    let mut w = world();
+    let first = w.ids[0];
+    make_sensitive(&mut w, first);
+    w.ctl.use_item(first, UseMode::Copy);
+    let id = template(&mut w, "Ann{key:enter}Lee");
+    make_sensitive(&mut w, id);
+    // The first part cannot make way for the copy; the clipboard hangs at the second.
+    w.ctl.services.clipboard.partial_snapshots = 1;
+    w.ctl.services.clipboard.writes_left = Some(1);
+    w.ctl.services.clipboard.stuck = true;
+    assert_eq!(w.ctl.use_item(id, UseMode::Paste), UseResult::Failed);
+    w.ctl.services.clipboard.stuck = false;
+    w.ctl.services.clipboard.writes_left = None;
+    assert_cleared(&mut w, "the part");
+}
+
+#[test]
 fn a_secret_whose_copy_failed_after_the_window_changed_is_cleared() {
     let mut left = 0;
     for reads in 1..24 {

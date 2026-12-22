@@ -1018,7 +1018,10 @@ where
             // A drag remembers its own end.
             return Vec::new();
         }
-        if let Some(own) = self.own_display_now()
+        // Only a docked one: a floating Panel is not told of a new resolution, so the user may have
+        // moved it here themselves since.
+        if self.dock_edge().is_some()
+            && let Some(own) = self.own_display_now()
             && self.monitor.as_ref().is_some_and(|m| m.id != own.id)
         {
             // Its display changed resolution, and the system may have left or put the window on

@@ -582,7 +582,7 @@ fn the_timer_empties_a_clipboard_with_no_text_if_nothing_changed_since_our_write
         .written
         .push(Payload::new(vec![Data::Png(vec![1, 2, 3])]).expect("payload"));
     let sequence = w.ctl.services.clipboard.sequence;
-    w.ctl.clipboard_clear.as_mut().expect("armed").sequence = Some(sequence);
+    w.ctl.clipboard_clears.last_mut().expect("armed").sequence = Some(sequence);
     w.clock.set(at("2026-10-17T10:30:30Z"));
     w.ctl.clear_clipboard_if_due();
     assert!(w.ctl.services.clipboard.written.is_empty(), "cleared");
@@ -931,6 +931,24 @@ fn a_clear_at_the_lock_that_finds_the_clipboard_busy_is_tried_again() {
 }
 
 #[test]
+fn a_clear_that_cannot_read_the_clipboard_is_tried_again() {
+    let mut w = world();
+    let id = w.ids[0];
+    make_sensitive(&mut w, id);
+    w.ctl.activate_row(0, UseMode::Copy);
+    // A picture, so only the number can tell; and that cannot be read.
+    w.ctl.clipboard_clears.last_mut().expect("armed").digest = None;
+    w.ctl.services.clipboard.stuck = true;
+    w.clock.set(at("2026-10-17T10:30:30Z"));
+    w.ctl.clear_clipboard_if_due();
+    assert!(w.ctl.services.clipboard.read_text().is_some());
+    w.ctl.services.clipboard.stuck = false;
+    w.clock.set(at("2026-10-17T10:30:31Z"));
+    w.ctl.clear_clipboard_if_due();
+    assert!(w.ctl.services.clipboard.written.is_empty(), "cleared");
+}
+
+#[test]
 fn a_clipboard_that_stays_busy_is_given_up_on() {
     let mut w = world();
     let id = w.ids[0];
@@ -957,7 +975,7 @@ fn the_clear_compares_with_the_sequence_at_our_write_not_at_the_arming() {
     // Something else copied after our write and before the timer was armed would move the
     // current number; the pending clear keeps the number from our write.
     assert_eq!(
-        w.ctl.clipboard_clear.as_ref().expect("armed").sequence,
+        w.ctl.clipboard_clears.last().expect("armed").sequence,
         at_write
     );
     w.ctl.services.clipboard.written.clear();
@@ -1821,6 +1839,19 @@ fn a_swallowed_tab_given_back_is_a_plain_tab_whatever_is_held() {
         vec![snipdeck_platform::keys::unmodified(held, tab_batch())]
     );
     assert!(sent[0].len() > 2, "Ctrl is let go first");
+}
+
+#[test]
+fn a_swallowed_tab_does_not_end_alt_tab() {
+    use snipdeck_platform::keys::Modifiers;
+    let (mut w, _typing) = suggest_world(";two");
+    let typed = suggestion(&w, ";two", 2, false);
+    w.ctl.services.keyboard.held = Modifiers {
+        alt: true,
+        ..Modifiers::default()
+    };
+    assert_eq!(w.ctl.accept_hinted(&typed, false), TypedOutcome::Skipped);
+    assert_eq!(backspaces_sent(&mut w), Vec::<Vec<KeyEvent>>::new());
 }
 
 #[test]
