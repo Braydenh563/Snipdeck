@@ -7,18 +7,20 @@
 //! - a passage only some texts have becomes `{optional:…}`, a tick box;
 //! - days written the same way become `{pickdate:…}`;
 //! - values that each come up at least twice become `{choice:…}`;
-//! - anything else becomes `{field:…}`, or `{multiline:…}` over several lines.
+//! - anything else becomes `{field:…}`, or `{multiline:…}` over several lines;
+//! - a blank some texts leave out sits in a tick box of its own ("Name?"), with the space before it.
 //!
 //! A gap that repeats an earlier one asks nothing new: the same values use the same name, and a
 //! first name after a full name is `{value:Name|firstword}`. Filled in with the values of one of
-//! the texts, the template gives that text back (spaces apart). Pure: no clock, no library.
+//! the texts, the template gives that text back; where only the spaces or empty lines differ, it has
+//! those of the first. Pure: no clock, no library.
 
 use std::ops::Range;
 
 use unicode_segmentation::UnicodeSegmentation as _;
 
 use super::{
-    DateStyle, Locale, Template, escape, escape_arg,
+    DateStyle, Locale, Template, escape, escape_arg, parse_pick_date, prompt_key,
     transform::{Transform, apply},
 };
 
@@ -26,6 +28,9 @@ use super::{
 pub const MAX_BLANKS: usize = 20;
 /// The most table cells one template's texts are compared with, all together (4 bytes each).
 const MAX_CELLS: usize = 6_000_000;
+/// The most text one template is learned from, all examples together, in bytes. Snippets are far
+/// smaller; the limit keeps a few whole files selected by mistake from holding the window up.
+pub const MAX_BYTES: usize = 200_000;
 /// The longest name of a blank, in characters.
 const MAX_NAME_CHARS: usize = 32;
 /// The share of the shortest text (in letters and digits, percent) every text must have in common.
@@ -80,6 +85,8 @@ struct Token {
     at: Range<usize>,
     gap: Range<usize>,
     kind: Kind,
+    /// How much a match of it counts: longer words more.
+    weight: u32,
 }
 
 struct Source<'a> {
@@ -110,6 +117,7 @@ impl<'a> Source<'a> {
                 at: start..start + len,
                 gap: from..start,
                 kind,
+                weight: weight_of(&text[start..start + len]),
             });
             from = start + len;
         }
@@ -132,17 +140,19 @@ impl<'a> Source<'a> {
         &self.text[self.tokens[range.start].at.start..self.tokens[range.end - 1].at.end]
     }
 
-    fn weight(&self, index: usize) -> u32 {
-        let letters = alphanumerics(self.word(index));
-        u32::try_from(letters.min(8)).unwrap_or(8) * 2 + 1
-    }
-
-    fn words_in(&self, range: &Range<usize>) -> usize {
+    /// How many words are in `range`, counted up to `most`.
+    fn words_in(&self, range: &Range<usize>, most: usize) -> usize {
         range
             .clone()
             .filter(|&i| self.tokens[i].kind != Kind::Mark)
+            .take(most)
             .count()
     }
+}
+
+fn weight_of(word: &str) -> u32 {
+    let letters = word.chars().filter(|c| c.is_alphanumeric()).take(8).count();
+    u32::try_from(letters).unwrap_or(8) * 2 + 1
 }
 
 fn alphanumerics(text: &str) -> usize {
@@ -195,9 +205,8 @@ fn day_at(text: &str, locale: Locale) -> Option<(usize, Kind)> {
     let (len, _) = word_at(text);
     let word = &text[..len];
     if word.starts_with(|c: char| c.is_ascii_digit()) && word.len() >= 8 {
-        let day = DateStyle::ISO
-            .parse(word)
-            .or_else(|| locale.date.parse(word))?;
+        // Only a day the form takes back.
+        let day = parse_pick_date(word, locale.date)?;
         let writes = |style: DateStyle| style.write(day.year(), day.month(), day.day()) == word;
         if writes(DateStyle::ISO) {
             return Some((len, Kind::Day("%Y-%m-%d")));
@@ -275,7 +284,7 @@ fn align(first: &Source<'_>, other: &Source<'_>, room: &mut usize) -> Option<Vec
         for j in (0..cols).rev() {
             let skip = table[cell(i + 1, j)].max(table[cell(i, j + 1)]);
             table[cell(i, j)] = if same(head + i, head + j) {
-                skip.max(table[cell(i + 1, j + 1)] + first.weight(head + i))
+                skip.max(table[cell(i + 1, j + 1)] + first.tokens[head + i].weight)
             } else {
                 skip
             };
@@ -291,7 +300,9 @@ fn align(first: &Source<'_>, other: &Source<'_>, room: &mut usize) -> Option<Vec
     let (mut i, mut j) = (0, 0);
     while i < rows && j < cols {
         let here = table[cell(i, j)];
-        if same(head + i, head + j) && here == table[cell(i + 1, j + 1)] + first.weight(head + i) {
+        if same(head + i, head + j)
+            && here == table[cell(i + 1, j + 1)] + first.tokens[head + i].weight
+        {
             pairs[head + i] = Some(head + j);
             i += 1;
             j += 1;
@@ -343,50 +354,64 @@ impl Shared {
     /// Drops a stray word or comma two long gaps happen to share, so that a rewritten sentence is one
     /// blank and not a row of splinters.
     fn drop_strays(&mut self, sources: &[Source<'_>]) {
+        /// The most words around a stray that matter.
+        const ENOUGH: usize = 4;
         let words = |gap: &[Range<usize>]| {
             gap.iter()
                 .zip(sources)
-                .map(|(range, s)| s.words_in(range))
+                .map(|(range, s)| s.words_in(range, ENOUGH))
                 .max()
                 .unwrap_or(0)
         };
-        loop {
-            let open: Vec<usize> = (0..=self.0.len())
-                .filter(|&at| self.gap(at, sources).iter().any(|r| !r.is_empty()))
-                .collect();
-            let stray = open.windows(2).find_map(|pair| {
-                let run = pair[0]..pair[1];
-                let first = &sources[0];
-                let (mut count, mut letters, mut glyphs) = (0, 0, 0);
-                for row in &self.0[run.clone()] {
-                    match first.tokens[row[0]].kind {
-                        Kind::Mark => {}
-                        Kind::Glyph => {
-                            count += 1;
-                            glyphs += 1;
-                        }
-                        Kind::Word | Kind::Day(_) => {
-                            count += 1;
-                            letters += alphanumerics(first.word(row[0]));
-                        }
+        let first = &sources[0];
+        // The gaps with something in them, each with the shared token it ends at.
+        let mut open: Vec<(usize, Vec<Range<usize>>)> = (0..=self.0.len())
+            .map(|at| (at, self.gap(at, sources)))
+            .filter(|(_, gap)| gap.iter().any(|r| !r.is_empty()))
+            .collect();
+        let mut dropped = vec![false; self.0.len()];
+        let mut here = 0;
+        while here + 1 < open.len() {
+            let run = open[here].0..open[here + 1].0;
+            let (mut count, mut letters, mut glyphs) = (0, 0, 0);
+            for row in &self.0[run.clone()] {
+                match first.tokens[row[0]].kind {
+                    Kind::Mark => {}
+                    Kind::Glyph => {
+                        count += 1;
+                        glyphs += 1;
+                    }
+                    Kind::Word | Kind::Day(_) => {
+                        count += 1;
+                        letters += alphanumerics(first.word(row[0]));
                     }
                 }
-                let around =
-                    words(&self.gap(run.start, sources)).min(words(&self.gap(run.end, sources)));
-                let stray = if glyphs > 0 {
-                    count == 1 && around >= 1
-                } else if count == 0 {
-                    around >= 3
-                } else {
-                    count <= 2 && letters <= 6 && around >= 4
-                };
-                stray.then_some(run)
-            });
-            let Some(run) = stray else {
-                return;
+            }
+            let around = words(&open[here].1).min(words(&open[here + 1].1));
+            let stray = if glyphs > 0 {
+                count == 1 && around >= 1
+            } else if count == 0 {
+                around >= 3
+            } else {
+                count <= 2 && letters <= 6 && around >= 4
             };
-            self.0.drain(run);
+            if !stray {
+                here += 1;
+                continue;
+            }
+            // The two gaps and the run between them are one gap, which may make the run before it a
+            // stray too.
+            dropped[run].fill(true);
+            let (at, after) = open.remove(here + 1);
+            let (ends, gap) = &mut open[here];
+            *ends = at;
+            for (range, next) in gap.iter_mut().zip(after) {
+                range.end = next.end;
+            }
+            here = here.saturating_sub(1);
         }
+        let mut dropped = dropped.into_iter();
+        self.0.retain(|_| !dropped.next().unwrap_or(false));
     }
 }
 
@@ -395,6 +420,8 @@ struct Blank<'a> {
     name: String,
     /// Can be shown again by `{value:…}`.
     text: bool,
+    /// The tick box it sits in, when some texts leave it out.
+    skip: Option<String>,
     placeholder: String,
     values: Vec<&'a str>,
 }
@@ -419,6 +446,9 @@ fn work_out<'a>(
     words: &Words<'_>,
     locale: Locale,
 ) -> Result<(String, Vec<Blank<'a>>), Refusal> {
+    if examples.iter().map(|t| t.len()).sum::<usize>() > MAX_BYTES {
+        return Err(Refusal::TooLong);
+    }
     let sources: Vec<Source<'a>> = examples
         .iter()
         .map(|text| Source::new(text, locale))
@@ -446,7 +476,6 @@ fn work_out<'a>(
 
     let mut text = String::new();
     let mut blanks: Vec<Blank<'a>> = Vec::new();
-    let mut used = 0;
     for at in 0..=shared.0.len() {
         let gap = shared.gap(at, &sources);
         let next = shared.0.get(at);
@@ -454,10 +483,6 @@ fn work_out<'a>(
             let pieces = split_lines(gap, &sources, &blanks, at == 0);
             let last = pieces.len() - 1;
             for (i, gap) in pieces.into_iter().enumerate() {
-                used += 1;
-                if used > MAX_BLANKS {
-                    return Err(Refusal::TooDifferent);
-                }
                 let full = gap.iter().position(|r| !r.is_empty()).unwrap_or(0);
                 let before = sources[full].space_before(gap[full].start);
                 // The next piece writes the space between them.
@@ -480,6 +505,7 @@ fn work_out<'a>(
                     blanks.push(Blank {
                         name,
                         text: false,
+                        skip: None,
                         placeholder,
                         values,
                     });
@@ -487,24 +513,52 @@ fn work_out<'a>(
                         text.push_str(after);
                     }
                 } else {
-                    text.push_str(before);
-                    let known = blanks.iter().find_map(|b| again(b, &values));
-                    if let Some(known) = known {
-                        text.push_str(&known);
+                    let known = blanks
+                        .iter()
+                        .find_map(|b| again(b, &values).map(|p| (p, b.skip.clone())));
+                    let (shown, skip) = if let Some(known) = known {
+                        known
                     } else {
                         let day = day_of(&gap, &sources);
                         let name = name_of(&shared, at, &sources, &values, day.is_some(), words);
                         let name = unique(&name, &blanks);
                         let (placeholder, plain) = placeholder(&name, &values, day);
-                        text.push_str(&placeholder);
+                        // What some texts leave out goes with the space beside it, so that "Hi Ana,"
+                        // without the name is "Hi," and not "Hi ,": in a tick box of its own.
+                        let skip = values
+                            .contains(&"")
+                            .then(|| unique(&format!("{name}?"), &blanks));
+                        if let Some(skip) = &skip {
+                            blanks.push(Blank {
+                                name: skip.clone(),
+                                text: false,
+                                skip: None,
+                                placeholder: format!("{{optional:{}}}", escape_arg(skip)),
+                                values: values.clone(),
+                            });
+                        }
                         blanks.push(Blank {
                             name,
                             text: plain,
-                            placeholder,
+                            skip: skip.clone(),
+                            placeholder: placeholder.clone(),
                             values,
                         });
+                        (placeholder, skip)
+                    };
+                    match skip {
+                        Some(skip) => {
+                            // At the very start the space after it goes with it.
+                            let (foot, after) = if at == 0 { (after, "") } else { ("", after) };
+                            let skip = escape_arg(&skip);
+                            text.extend(["{optional:", &skip, "}", before, &shown, foot]);
+                            text.extend(["{/optional}", after]);
+                        }
+                        None => text.extend([before, &shown, after]),
                     }
-                    text.push_str(after);
+                }
+                if blanks.len() > MAX_BLANKS {
+                    return Err(Refusal::TooDifferent);
                 }
             }
         } else if let Some(row) = next {
@@ -641,6 +695,9 @@ fn again(blank: &Blank<'_>, values: &[&str]) -> Option<String> {
 fn day_of(gap: &[Range<usize>], sources: &[Source<'_>]) -> Option<&'static str> {
     let mut format = None;
     for (range, source) in gap.iter().zip(sources) {
+        if range.is_empty() {
+            continue;
+        }
         let Kind::Day(this) = source.tokens.get(range.start)?.kind else {
             return None;
         };
@@ -659,19 +716,17 @@ fn placeholder(name: &str, values: &[&str], day: Option<&'static str>) -> (Strin
         Some(format) => return (format!("{{pickdate:{name}|{format}}}"), false),
         None => {}
     }
-    // An answer some text leaves out may be left empty.
-    let empty = if values.contains(&"") { "|" } else { "" };
     if values.iter().any(|v| v.contains('\n')) {
-        return (format!("{{multiline:{name}{empty}}}"), false);
+        return (format!("{{multiline:{name}}}"), false);
     }
     let mut options: Vec<&str> = Vec::new();
-    for value in values {
+    for value in values.iter().filter(|v| !v.is_empty()) {
         if !options.contains(value) {
             options.push(value);
         }
     }
     let twice = |o: &&str| values.iter().filter(|v| *v == o).count() >= 2;
-    if options.len() >= 2 && empty.is_empty() && options.iter().all(twice) {
+    if options.len() >= 2 && options.iter().all(twice) {
         let mut out = format!("{{choice:{name}");
         for option in options {
             out.push('|');
@@ -680,16 +735,12 @@ fn placeholder(name: &str, values: &[&str], day: Option<&'static str>) -> (Strin
         out.push('}');
         return (out, false);
     }
-    (format!("{{field:{name}{empty}}}"), true)
+    (format!("{{field:{name}}}"), true)
 }
 
 /// `name`, with a number after it when another blank has it.
 fn unique(name: &str, blanks: &[Blank<'_>]) -> String {
-    let taken = |n: &str| {
-        blanks
-            .iter()
-            .any(|b| b.name.to_lowercase() == n.to_lowercase())
-    };
+    let taken = |n: &str| blanks.iter().any(|b| prompt_key(&b.name) == prompt_key(n));
     if !taken(name) {
         return name.to_owned();
     }

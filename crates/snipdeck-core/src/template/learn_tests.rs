@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 
 use proptest::prelude::*;
 
-use super::{MAX_BLANKS, Refusal, Words, learn, work_out};
+use super::{MAX_BLANKS, MAX_BYTES, Refusal, Words, learn, work_out};
 use crate::{
     Timestamp,
     template::{Locale, RenderContext, TOGGLE_ON, Template},
@@ -213,7 +213,7 @@ fn a_blank_some_leave_out_may_stay_empty_and_long_ones_get_a_big_box() {
             "Hi, all good here.",
             "Hi Ben, all good here."
         ]),
-        "Hi {field:Name|}, all good here."
+        "Hi{optional:Name?} {field:Name}{/optional}, all good here."
     );
     assert_eq!(
         made(&[
@@ -298,6 +298,82 @@ fn texts_that_are_not_versions_of_one_are_refused() {
     assert_eq!(refused(&texts), Refusal::TooLong);
 }
 
+#[test]
+fn what_some_leave_out_goes_with_its_space() {
+    let sets: [&[&str]; 5] = [
+        &[
+            "Hi Ana, all good here.",
+            "Hi, all good here.",
+            "Hi Ben, all good here.",
+        ],
+        &[
+            "Due 2026-01-02 at noon",
+            "Due at noon",
+            "Due 2026-01-03 at noon",
+        ],
+        &[
+            "Ana your order is in",
+            "your order is in",
+            "Ben your order is in",
+        ],
+        &["See you there, Ana", "See you there,", "See you there, Ben"],
+        // The same name again, left out again.
+        &[
+            "Hi Ana, all good here. Bye now Ana.",
+            "Hi, all good here. Bye now.",
+            "Hi Ben, all good here. Bye now Ben.",
+        ],
+    ];
+    for set in sets {
+        for (k, text) in set.iter().enumerate() {
+            assert_eq!(filled(set, k), *text);
+        }
+    }
+    assert_eq!(
+        made(sets[1]),
+        "Due{optional:Date?} {pickdate:Date|%Y-%m-%d}{/optional} at noon"
+    );
+}
+
+#[test]
+fn names_the_form_takes_for_one_stay_two() {
+    let set = [
+        "Our order goes out now. Straße closed. All is fine here with us.",
+        "Our order goes out now. All is fine here with us. STRASSE closed.",
+    ];
+    for (k, text) in set.iter().enumerate() {
+        assert_eq!(filled(&set, k), *text);
+    }
+}
+
+#[test]
+fn a_day_the_form_does_not_take_is_text() {
+    let set = [
+        "Valid until 9999-12-31 for you",
+        "Valid until 2026-01-05 for you",
+    ];
+    assert!(made(&set).contains("{field:"), "{}", made(&set));
+    assert_eq!(filled(&set, 0), set[0]);
+}
+
+#[test]
+fn one_value_in_many_places_is_one_blank() {
+    let lines = |name: &str| {
+        (0..MAX_BLANKS + 5)
+            .map(|i| format!("Row {i} belongs to {name} today.\n"))
+            .collect::<Vec<_>>()
+            .concat()
+    };
+    let learned = learn(&[&lines("Ana"), &lines("Ben")], &WORDS, Locale::default());
+    assert_eq!(learned.expect("a template").blanks, 1);
+}
+
+#[test]
+fn a_whole_file_is_refused_before_it_is_read() {
+    let file = "word ".repeat(MAX_BYTES / 5);
+    assert_eq!(refused(&[&file, "word"]), Refusal::TooLong);
+}
+
 /// Words, marks and braces, so shared runs, gaps and escapes all come up.
 fn piece() -> impl Strategy<Value = &'static str> {
     prop::sample::select(vec![
@@ -323,8 +399,14 @@ proptest! {
             // Answers are trimmed of nothing, but the wording of shared spaces is the first text's.
             let squeeze = |s: &str| s.split_whitespace().collect::<Vec<_>>().concat();
             let kept: Vec<&str> = examples.iter().copied().filter(|t| !t.trim().is_empty()).collect();
+            // With the same spaces everywhere it is the same to the letter.
+            let even = !texts.iter().any(|t| t.contains('\n'));
             for (k, example) in kept.iter().enumerate() {
-                prop_assert_eq!(squeeze(&filled(&kept, k)), squeeze(example));
+                let filled = filled(&kept, k);
+                if even {
+                    prop_assert_eq!(&filled, example);
+                }
+                prop_assert_eq!(squeeze(&filled), squeeze(example));
             }
         }
     }
