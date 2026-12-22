@@ -1185,16 +1185,36 @@ ui_tests! {
         ui.set_source_error("That picture is damaged.".into());
         settle();
         assert!(in_view(&ui), "the host's refusal is brought into view");
-        // Scrolled away again, Save brings it back: the field still holds the focus, scrolled out of sight.
+        // Scrolled away again, the Save button brings it back: the field may still hold the focus, out of sight.
         let at = slint::LogicalPosition::new(280.0, 100.0);
         ui.window().dispatch_event(slint::platform::WindowEvent::PointerScrolled { position: at, delta_x: 0.0, delta_y: 4000.0 });
         settle();
         assert!(!in_view(&ui), "scrolled back to the top");
         take(&log);
-        chord(ui.window(), &[Key::Control], "\n");
+        find(&ui, "Save", AccessibleRole::Button).invoke_accessible_default_action();
         settle();
         assert_eq!(take(&log), [] as [String; 0], "a refused path is not saved");
         assert!(in_view(&ui), "Save shows why it did nothing");
+    }
+
+    fn what_follows_the_path_field_makes_room_for_its_wrapped_help() {
+        let (ui, _log) = item_editor();
+        ui.set_is_new(false);
+        ui.set_kind_index(4);
+        // From the path field down to the list, which comes after the help under the field.
+        let below = |width: f32| {
+            ui.window().set_size(slint::LogicalSize::new(width, 2000.0));
+            settle();
+            let field = find(&ui, "Replace picture", AccessibleRole::TextInput);
+            let list = find(&ui, "List", AccessibleRole::Combobox);
+            list.absolute_position().y - field.absolute_position().y - field.size().height
+        };
+        let (wide, narrow) = (below(1600.0), below(560.0));
+        assert!(narrow >= wide + 14.0, "one line of help when wide ({wide}), two when narrow ({narrow})");
+        // A refusal wraps inside the field (its height includes it): the list still moves down for both.
+        ui.set_source_error("That picture is damaged or cut off, so it can't be opened. Choose another copy, or add it as a File item.".into());
+        let (wide, narrow) = (below(1600.0), below(560.0));
+        assert!(narrow >= wide + 14.0, "with a refusal too: one line of help when wide ({wide}), two when narrow ({narrow})");
     }
 
     fn the_path_fields_help_is_read_with_it_and_says_what_save_does() {

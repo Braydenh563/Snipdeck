@@ -1207,3 +1207,18 @@ fn help_tips_at_the_minimum_size() {
     h.component.set_tab(3);
     assert_golden("help-tips-min-light", &render(&h));
 }
+
+#[test]
+fn zz_probe_refused_picture() {
+    let h = item_fit(ITEM.0, false, |c| {
+        c.set_is_new(false);
+        c.set_kind_index(4);
+        c.set_can_browse(true);
+        c.set_preview(fixture::gradient());
+        c.set_attachment_name("screenshot-1402.png".into());
+        c.set_attachment_detail("1280 x 720 PNG".into());
+        c.set_source_path("C:\\Pictures\\cut.jpg".into());
+        c.set_source_error("That picture is damaged or cut off, so it can’t be opened. Choose another copy, or add it as a File item.".into());
+    });
+    assert_golden("zz-probe-refused", &render(&h));
+}
