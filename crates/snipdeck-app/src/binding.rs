@@ -2321,8 +2321,8 @@ pub(crate) fn empty_field<W: ComponentHandle + 'static>(
     set(w, " ".into());
     let weak = w.as_weak();
     // The first timer may fire in the turn that also tells the field; the second one is after it.
-    slint::Timer::single_shot(Duration::ZERO, move || {
-        slint::Timer::single_shot(Duration::ZERO, move || {
+    slint::Timer::single_shot(std::time::Duration::ZERO, move || {
+        slint::Timer::single_shot(std::time::Duration::ZERO, move || {
             if let Some(w) = weak.upgrade()
                 && get(&w) == " "
             {
