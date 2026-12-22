@@ -84,7 +84,9 @@ const UNLISTED: &[(&str, char, &str)] = &[
     (
         "editors",
         'z',
-        "the standard undo key: the editor only points it at Undo last change while there is one, since the field cannot undo a change the app made",
+        "the standard undo key: the editor only takes it right after a change the app made (a tool, a placeholder chip \
+         or \"Ask each time\"), which the field cannot undo; after any typing it is the field's again (editor_window.rs, \
+         ctrl_z_after_typing_undoes_the_typing_and_not_the_question)",
     ),
 ];
 

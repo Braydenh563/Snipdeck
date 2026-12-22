@@ -21,6 +21,7 @@ use slint::{
     CloseRequestResponse, ComponentHandle, Model, SharedPixelBuffer, SharedString,
     winit_030::WinitWindowAccessor,
 };
+use snipdeck_core::template::{AskError, ask_for, ask_places};
 use snipdeck_core::{CaseMode, TriggerEnd, text_tools};
 use snipdeck_platform::{
     file_dialog::PickKind,
@@ -772,6 +773,7 @@ fn wire_text_tools(w: &ui::ItemEditor) {
         }
         changed
     });
+    wire_ask(w, &backup);
     wire_placeholder_chips(w, Rc::clone(&backup));
     let weak = w.as_weak();
     w.on_undo_requested(move || {
@@ -781,6 +783,54 @@ fn wire_text_tools(w: &ui::ItemEditor) {
             if let Some((anchor, caret)) = selected {
                 w.invoke_select_content(anchor, caret);
             }
+        }
+    });
+}
+
+/// "Ask each time": the words of the selection, the places that hold them, and the change that makes them a question.
+/// The window offers it only while the whole text is in the field.
+fn wire_ask(w: &ui::ItemEditor, backup: &Backup) {
+    w.on_ask_word(|text, template, from, to| {
+        item_editor::ask_word(text.as_str(), template, index(from)..index(to)).into()
+    });
+    w.on_ask_places(|text, template, from, to| {
+        match ask_places(text.as_str(), template, index(from)..index(to)) {
+            Ok(n) => to_i32(n),
+            Err(AskError::InPlaceholder) => -1,
+            Err(_) => 0,
+        }
+    });
+    let weak = w.as_weak();
+    let kept = Rc::clone(backup);
+    w.on_ask_requested(move |template, from, to, name, everywhere| {
+        let Some(w) = weak.upgrade() else {
+            return 3;
+        };
+        let (parts, at) = current_parts(&w);
+        let text = w.get_content();
+        match ask_for(
+            text.as_str(),
+            template,
+            index(from)..index(to),
+            name.as_str(),
+            everywhere,
+        ) {
+            Ok(asked) => {
+                apply_tool(
+                    &w,
+                    &kept,
+                    parts,
+                    at,
+                    Some(item_editor::split_parts(&asked.text)),
+                );
+                w.invoke_place_caret(to_i32(asked.at.end));
+                // The notice names the question as the template does.
+                w.set_ask_name(name.trim().into());
+                0
+            }
+            Err(AskError::NoName) => 1,
+            Err(AskError::NameTaken) => 2,
+            Err(AskError::Nothing | AskError::InPlaceholder) => 3,
         }
     });
 }
@@ -848,7 +898,7 @@ fn wire_placeholder_chips(w: &ui::ItemEditor, backup: Backup) {
         );
         if text != shown.as_str() {
             *backup.borrow_mut() = Some((parts.clone(), at, selected));
-            w.set_has_backup(true);
+            w.invoke_chip_ran();
             w.set_content(text.into());
         }
         w.invoke_select_content(to_i32(anchor), to_i32(caret));

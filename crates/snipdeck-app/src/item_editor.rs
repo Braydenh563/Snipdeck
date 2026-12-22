@@ -508,6 +508,29 @@ fn unused_name(base: &str, texts: &[&str]) -> String {
         .unwrap_or_else(|| base.to_owned())
 }
 
+/// How many characters of the selected words the "Ask each time" bar shows.
+const ASK_WORD_CHARS: usize = 40;
+
+/// The selected words of `text` for the "Ask each time" bar: on one line and cut with an ellipsis;
+/// empty when the selection cannot become a question.
+#[must_use]
+pub fn ask_word(text: &str, is_template: bool, selection: std::ops::Range<usize>) -> String {
+    if snipdeck_core::template::ask_places(text, is_template, selection.clone()).is_err() {
+        return String::new();
+    }
+    let words = text[selection]
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ");
+    if words.chars().count() <= ASK_WORD_CHARS {
+        return words;
+    }
+    let mut short: String = words.chars().take(ASK_WORD_CHARS - 1).collect();
+    short.truncate(short.trim_end().len());
+    short.push('…');
+    short
+}
+
 /// The placeholder chips of the Template editor, in the order of `editors.slint` (a test keeps the
 /// two lists equal). The autocomplete popup lists these and returns an index into them.
 pub const PLACEHOLDER_TOKENS: [&str; 19] = [
