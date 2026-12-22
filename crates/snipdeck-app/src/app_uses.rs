@@ -10,6 +10,10 @@ pub const MAX_APPS: usize = 32;
 /// Items remembered per program.
 pub const MAX_ITEMS: usize = 8;
 
+/// Names Windows gives that stand for many programs: every Store app's frame, and a program that
+/// may not be read. A list kept under one of them would be shown in the wrong program.
+const SHARED_NAMES: [&str; 2] = ["applicationframehost.exe", "unknown app"];
+
 /// The items last used in one program.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AppUse {
@@ -22,7 +26,7 @@ pub struct AppUse {
 /// Records that `item` was used in the program `app`.
 pub fn note(all: &mut Vec<AppUse>, app: &str, item: ItemId) {
     let app = app.to_lowercase();
-    if app.is_empty() {
+    if app.is_empty() || SHARED_NAMES.contains(&app.as_str()) {
         return;
     }
     let id = Uuid::from(item).to_string();
@@ -46,20 +50,31 @@ pub fn items_for(all: &[AppUse], app: &str) -> Vec<ItemId> {
     let app = app.to_lowercase();
     all.iter()
         .find(|u| u.app == app)
-        .map(|u| {
-            u.items
-                .iter()
-                .filter_map(|i| Uuid::parse_str(i).ok().map(ItemId::from_uuid))
-                .collect()
-        })
+        .map(|u| parsed(&u.items))
         .unwrap_or_default()
 }
 
-/// Cuts a list read from a file to the sizes [`note`] keeps.
+/// The ids of a stored list, each once; what is not an id is skipped.
+fn parsed(items: &[String]) -> Vec<ItemId> {
+    let mut ids: Vec<ItemId> = Vec::new();
+    for id in items.iter().filter_map(|i| Uuid::parse_str(i).ok()) {
+        let id = ItemId::from_uuid(id);
+        if !ids.contains(&id) {
+            ids.push(id);
+        }
+    }
+    ids
+}
+
+/// Cuts a list read from a file to what [`note`] keeps: its sizes, and each item once.
 pub fn bound(all: &mut Vec<AppUse>) {
     all.truncate(MAX_APPS);
     for used in all {
-        used.items.truncate(MAX_ITEMS);
+        used.items = parsed(&used.items)
+            .into_iter()
+            .take(MAX_ITEMS)
+            .map(|id| Uuid::from(id).to_string())
+            .collect();
     }
 }
 
@@ -107,5 +122,30 @@ mod tests {
         assert_eq!(items_for(&all, "a.exe"), [id(5)]);
         note(&mut all, "", id(1));
         assert_eq!(all.len(), 1);
+    }
+
+    #[test]
+    fn an_item_listed_twice_in_a_hand_edited_file_is_listed_once() {
+        let one = Uuid::from_u128(0xab).to_string();
+        let mut all = vec![AppUse {
+            app: "a.exe".into(),
+            items: vec![
+                one.clone(),
+                one.to_uppercase(),
+                Uuid::from_u128(2).to_string(),
+                one,
+            ],
+        }];
+        assert_eq!(items_for(&all, "a.exe"), [id(0xab), id(2)]);
+        bound(&mut all);
+        assert_eq!(all[0].items.len(), 2);
+    }
+
+    #[test]
+    fn a_name_that_stands_for_many_programs_is_not_kept() {
+        let mut all = Vec::new();
+        note(&mut all, "unknown app", id(1));
+        note(&mut all, "ApplicationFrameHost.exe", id(1));
+        assert_eq!(all, []);
     }
 }

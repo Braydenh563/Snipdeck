@@ -1895,6 +1895,22 @@ mod tests {
     }
 
     #[test]
+    fn what_was_used_per_program_round_trips_and_a_damaged_value_costs_only_itself() {
+        let settings = Settings {
+            picker_app_uses: vec![crate::app_uses::AppUse {
+                app: "a.exe".into(),
+                items: vec!["0b000000-0000-0000-0000-000000000001".into()],
+            }],
+            ..Settings::default()
+        };
+        assert_eq!(Settings::from_json(&settings.to_json()), settings);
+        let damaged =
+            Settings::from_json(r#"{"picker_app_uses": "no", "picker_app_first": false}"#);
+        assert!(damaged.picker_app_uses.is_empty());
+        assert!(!damaged.picker_app_first);
+    }
+
+    #[test]
     fn the_welcome_tour_flag_round_trips() {
         let settings = Settings {
             onboarded: true,

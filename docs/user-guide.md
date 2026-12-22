@@ -159,8 +159,9 @@ it switches to the opposite side when there is no room. Where an app shows no ca
 
 With nothing typed, the Picker lists what you last used **in the program you are typing in** first, then
 everything else, used last first. So the reply you use in your mail program is at the top there, and the command
-you use in your terminal at the top there. Only program file names are remembered, on this computer. Switch it off
-under **Settings, Panel, Picker: what you use in this program comes first**; that forgets them too.
+you use in your terminal at the top there. Snipdeck remembers program file names and which items you used there,
+never their text, only on this computer. Switch it off
+under **Settings, Panel, Picker: what you last used in each program comes first**; that forgets them too.
 
 - `Up`, `Down`, `PageUp`, `PageDown` move. `Enter` pastes. `Shift+Enter` copies. `Alt+Enter` pastes as plain text.
 - `Tab` and `Shift+Tab` change where it searches: **All**, **This board** or **Pinned**.

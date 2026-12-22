@@ -843,6 +843,11 @@ where
                 self.index_cache.note_use(id);
             }
             self.queue.used(id);
+            if result != UseResult::Done(snipdeck_core::UseOutcome::Copied)
+                && let (_, Some(app)) = self.route_now()
+            {
+                self.note_app_use(&app, id);
+            }
             self.refresh_logged("a paste");
         }
         result

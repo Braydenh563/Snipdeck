@@ -3355,8 +3355,8 @@ msgstr "Posición del selector"
 msgid "Picker style"
 msgstr "Estilo del selector"
 
-msgid "Picker: what you use in this program comes first"
-msgstr "Selector: primero lo que usas en este programa"
+msgid "Picker: what you last used in each program comes first"
+msgstr "Selector: primero lo último que usaste en cada programa"
 
 msgid "Picture"
 msgstr "Imagen"
@@ -4624,8 +4624,8 @@ msgstr "El panel"
 msgid "The Picker"
 msgstr "El selector"
 
-msgid "The Picker lists what you last used in the program you are typing in, then everything else. Only program file names are remembered, on this computer. Switching this off forgets them."
-msgstr "El selector muestra primero lo último que usaste en el programa en el que escribes y después todo lo demás. Solo se recuerdan los nombres de archivo de los programas, en este equipo. Al desactivarlo se olvidan."
+msgid "The Picker lists what you last used in the program you are typing in, then everything else. Snipdeck remembers program file names and which items you used there, never their text, only on this computer. Switching this off forgets them."
+msgstr "El selector muestra primero lo último que usaste en el programa en el que escribes y después todo lo demás. Snipdeck recuerda los nombres de archivo de los programas y qué fragmentos usaste en ellos, nunca su texto, solo en este equipo. Al desactivarlo se olvida."
 
 msgid "The Store version keeps your library inside the app, so uninstalling removes it. Back up now also saves a copy in Documents > Snipdeck backups."
 msgstr "La versión de la Store guarda tu biblioteca dentro de la app, así que al desinstalar se elimina. «Copia de seguridad ahora» también guarda una copia en Documentos > Snipdeck backups."

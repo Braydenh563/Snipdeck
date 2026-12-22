@@ -131,7 +131,7 @@ where
 
     /// Remembers that `item` was used in the program `app`, for the next Picker opened there.
     /// The settings alone change: nothing else has to be applied again.
-    fn note_app_use(&mut self, app: &str, item: ItemId) {
+    pub(super) fn note_app_use(&mut self, app: &str, item: ItemId) {
         if !self.settings.picker_app_first {
             return;
         }

@@ -314,6 +314,7 @@ One row, `components/item-card.slint`, used by the Panel, the Picker and the Mai
 ### Picker
 - 560 wide, up to 9 visible rows plus the search field (44px tall). Rows are the ItemCard compact variant, 36 tall with a 24px tile and the place inline (*ItemCard anatomy*). The selected row is a fill; the `focus.ring` shows on the search field.
 - Placed by the Picker setting (Below, Above, Right or Left of the caret; Below by default), one line clear of the caret so it covers neither the caret's line nor the next. If the chosen side has no room it flips to the opposite side, and the result is clamped to the work area. Right and Left keep the Picker beside the caret, top-aligned with it, and may cover the rest of that line. With no caret it opens at the mouse.
+- With nothing typed, the rows start with what was last used in the program the Picker opened over, then everything else, used last first; the Recent scope and a typed search keep their own order. The list of programs is a convenience Snipdeck rebuilds by use, not the person's data: switching the setting off drops it at once, with no dialog (*Confirm and undo*).
 
 ### Main window (3-pane)
 | Zone | Width | Content |

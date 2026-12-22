@@ -4459,7 +4459,7 @@ msgid "Picker style"
 msgstr ""
 
 #: ui/settings.slint:646 ui/settings.slint:1410 ui/settings.slint:1413
-msgid "Picker: what you use in this program comes first"
+msgid "Picker: what you last used in each program comes first"
 msgstr ""
 
 #: ui/components/detail-pane.slint:227 ui/components/item-viewer.slint:236 ui/form_texts.slint:71
@@ -6141,7 +6141,7 @@ msgid "The Picker"
 msgstr ""
 
 #: ui/settings.slint:1411
-msgid "The Picker lists what you last used in the program you are typing in, then everything else. Only program file names are remembered, on this computer. Switching this off forgets them."
+msgid "The Picker lists what you last used in the program you are typing in, then everything else. Snipdeck remembers program file names and which items you used there, never their text, only on this computer. Switching this off forgets them."
 msgstr ""
 
 #: ui/toast_texts.slint:629

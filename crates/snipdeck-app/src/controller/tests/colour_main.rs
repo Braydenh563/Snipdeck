@@ -236,6 +236,18 @@ mod picker {
     }
 
     #[test]
+    fn a_pasted_format_counts_for_the_program_in_front_and_a_copied_one_does_not() {
+        let (mut w, id) = open_on_colour();
+        let item = w.ctl.picker_take(0).expect("the row");
+        w.ctl.use_colour_item_as(item, 0, UseMode::Copy);
+        assert!(w.ctl.settings().picker_app_uses.is_empty());
+        w.ctl.use_colour_item_as(item, 0, UseMode::Paste);
+        let uses = &w.ctl.settings().picker_app_uses;
+        assert_eq!(uses.len(), 1);
+        assert_eq!(crate::app_uses::items_for(uses, &uses[0].app), [id]);
+    }
+
+    #[test]
     fn enter_on_a_format_pastes_it_and_shift_enter_copies_it() {
         let (mut w, id) = open_on_colour();
         let item = w.ctl.picker_take(0).expect("the row");

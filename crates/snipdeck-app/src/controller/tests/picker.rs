@@ -698,3 +698,66 @@ fn a_copy_that_was_asked_for_is_not_counted_for_the_program_in_front() {
     w.ctl.use_item(item, UseMode::Copy);
     assert!(w.ctl.settings().picker_app_uses.is_empty());
 }
+
+#[test]
+fn the_recent_scope_keeps_history_order_and_the_others_start_with_this_program() {
+    let mut w = world();
+    let (mail, code) = (w.ids[0], w.ids[1]);
+    paste_in(&mut w, "outlook.exe", mail, 1);
+    paste_in(&mut w, "code.exe", code, 2);
+    w.targets.set(Some(program("outlook.exe")));
+    w.ctl.open_picker();
+    let order = |w: &World| -> Vec<ItemId> {
+        w.ctl
+            .picker()
+            .expect("open")
+            .rows()
+            .iter()
+            .map(|r| r.id)
+            .collect()
+    };
+    w.ctl.picker_scope(Scope::Recent);
+    assert_eq!(order(&w)[..2], [code, mail]);
+    w.ctl.picker_scope(Scope::Board);
+    assert_eq!(order(&w)[..2], [mail, code]);
+    // An item key reads the library again: the program's items stay first.
+    w.ctl.picker_scope(Scope::All);
+    w.ctl.picker_pin(1);
+    assert_eq!(order(&w)[..2], [mail, code]);
+}
+
+#[test]
+fn what_is_taken_from_the_picker_and_pasted_is_first_the_next_time() {
+    let mut w = world();
+    w.targets.set(Some(program("outlook.exe")));
+    w.ctl.open_picker();
+    let taken = w.ctl.picker_take(1).expect("the second row");
+    w.ctl.use_item(taken, UseMode::Paste);
+    w.ctl.services.timing.now += std::time::Duration::from_secs(1);
+    w.ctl.paste_tick();
+    let first = w.ids[0];
+    paste_in(&mut w, "code.exe", first, 5);
+    assert_eq!(picker_order(&mut w, "outlook.exe")[0], taken);
+}
+
+#[test]
+fn erasing_the_library_forgets_which_programs_used_what() {
+    let temp = tempfile::tempdir().expect("dir");
+    let mut w = world();
+    let first = w.ids[0];
+    paste_in(&mut w, "outlook.exe", first, 1);
+    assert!(!w.ctl.settings().picker_app_uses.is_empty());
+    assert!(w.ctl.erase_library(temp.path(), false));
+    assert!(w.ctl.settings().picker_app_uses.is_empty());
+}
+
+#[test]
+fn resetting_the_panel_section_and_its_undo_bring_the_switch_back() {
+    let mut w = world();
+    w.ctl.update_settings(|s| s.picker_app_first = false);
+    w.ctl.reset_settings_section(3);
+    assert!(w.ctl.settings().picker_app_first);
+    assert!(w.ctl.undo_settings_reset().is_some());
+    assert!(!w.ctl.settings().picker_app_first);
+    assert!(w.ctl.settings().picker_app_uses.is_empty());
+}

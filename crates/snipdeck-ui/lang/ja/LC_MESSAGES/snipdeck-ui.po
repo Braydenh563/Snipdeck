@@ -3337,8 +3337,8 @@ msgstr "ピッカーの位置"
 msgid "Picker style"
 msgstr "ピッカーのスタイル"
 
-msgid "Picker: what you use in this program comes first"
-msgstr "ピッカー：このプログラムで使うものを先頭に表示"
+msgid "Picker: what you last used in each program comes first"
+msgstr "ピッカー：各プログラムで最近使ったものを先頭に表示"
 
 msgid "Picture"
 msgstr "画像"
@@ -4591,8 +4591,8 @@ msgstr "パネル"
 msgid "The Picker"
 msgstr "ピッカー"
 
-msgid "The Picker lists what you last used in the program you are typing in, then everything else. Only program file names are remembered, on this computer. Switching this off forgets them."
-msgstr "ピッカーは、入力中のプログラムで最近使ったものを先に表示し、その後にほかのすべてを表示します。記憶するのはプログラムのファイル名だけで、このコンピューター内に保存します。オフにすると消去されます。"
+msgid "The Picker lists what you last used in the program you are typing in, then everything else. Snipdeck remembers program file names and which items you used there, never their text, only on this computer. Switching this off forgets them."
+msgstr "ピッカーは、入力中のプログラムで最近使ったものを先に表示し、その後にほかのすべてを表示します。Snipdeck が記憶するのは、プログラムのファイル名と、そこで使ったスニペットだけです。スニペットの本文は記憶せず、情報はこのコンピューター内にのみ保存します。オフにすると消去されます。"
 
 msgid "The Store version keeps your library inside the app, so uninstalling removes it. Back up now also saves a copy in Documents > Snipdeck backups."
 msgstr "Store 版ではライブラリがアプリ内に保存されるため、アンインストールすると削除されます。「今すぐバックアップ」を押すと、ドキュメント > Snipdeck backups にもコピーが保存されます。"
