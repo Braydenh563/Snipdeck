@@ -899,3 +899,86 @@ fn the_window_says_whether_it_asks_for_a_backups_password() {
         assert!(named(own), "no backup waits: the library's own password");
     });
 }
+
+/// Types a new sensitive text, locks, and asks to quit: the window as Quit opens it.
+fn rig_asked_to_quit() -> Rig {
+    let r = rig();
+    {
+        let mut ctl = r.ctl.borrow_mut();
+        ctl.cancel_unlock();
+        ctl.open_new_item_with(
+            snipdeck_app::item_editor::Origin::Main,
+            "typed",
+            "",
+            None,
+            true,
+        );
+        ctl.lock_now();
+        assert_eq!(
+            ctl.on_tray(snipdeck_platform::tray::TrayEvent::Quit),
+            [Effect::OpenUnlock]
+        );
+    }
+    r.binding.prepare();
+    settle();
+    r
+}
+
+fn click(ui: &UnlockWindow, label: &str) {
+    element(ui, label, AccessibleRole::Button).invoke_accessible_default_action();
+    settle();
+}
+
+#[test]
+fn quit_with_held_text_offers_to_unlock_or_to_quit_and_lose_it() {
+    on_ui_thread(|| {
+        let r = rig();
+        let offered = |r: &Rig| {
+            ElementHandle::find_by_accessible_label(&r.ui, "Quit and lose it").count() > 0
+        };
+        assert!(!offered(&r), "an ordinary unlock does not offer to quit");
+        drop(r);
+
+        let r = rig_asked_to_quit();
+        assert!(offered(&r));
+        type_text(r.ui.window(), password());
+        press(r.ui.window(), "\n");
+        settle();
+        let view = r.ctl.borrow().item_editor_view().expect("back");
+        assert_eq!(view.fields.content, "typed");
+        assert!(!r.ui.window().is_visible());
+
+        let r = rig_asked_to_quit();
+        click(&r.ui, "Quit and lose it");
+        assert_eq!(r.ctl.borrow_mut().take_pending(), [Effect::Quit]);
+        assert!(!r.ui.window().is_visible());
+    });
+}
+
+#[test]
+fn quit_with_text_behind_an_open_editor_asks_for_no_password() {
+    on_ui_thread(|| {
+        let r = rig_asked_to_quit();
+        {
+            let mut ctl = r.ctl.borrow_mut();
+            ctl.cancel_unlock();
+            ctl.open_new_item(snipdeck_app::item_editor::Origin::Main);
+            ctl.unlock_with_password(password()).expect("unlock");
+            assert_eq!(
+                ctl.on_tray(snipdeck_platform::tray::TrayEvent::Quit),
+                [Effect::OpenUnlock]
+            );
+        }
+        r.binding.prepare();
+        settle();
+        // The first button has the keyboard, and the password form is not there to be read.
+        assert_eq!(
+            support::focus_label(r.ui.window()).as_deref(),
+            Some("Go back")
+        );
+        click(&r.ui, "Go back");
+        assert!(!r.ui.window().is_visible());
+        assert!(!r.ctl.borrow().unlock_prompt_open());
+        assert_eq!(r.ctl.borrow_mut().take_pending(), []);
+    });
+}

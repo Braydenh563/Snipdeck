@@ -1826,6 +1826,9 @@ msgstr "Donne au Panneau un bouton dans la barre des tâches et une entrée dans
 msgid "Globe"
 msgstr "Globe terrestre"
 
+msgid "Go back"
+msgstr "Revenir"
+
 msgid "Go to All items"
 msgstr "Aller à Tous les extraits"
 
@@ -3647,6 +3650,12 @@ msgstr "Quitter"
 msgid "Quit Snipdeck"
 msgstr "Quitter Snipdeck"
 
+msgid "Quit and lose it"
+msgstr "Quitter et le perdre"
+
+msgid "Quit and lose what you typed?"
+msgstr "Quitter et perdre votre saisie ?"
+
 msgid "RGB"
 msgstr "RGB"
 
@@ -4525,6 +4534,12 @@ msgstr "Certains fichiers de votre bibliothèque sont illisibles pour le moment.
 
 msgid "Some files were left out: together they are over 64 MB"
 msgstr "Certains fichiers ont été ignorés : ensemble, ils dépassent 64 Mo"
+
+msgid "Something you typed in a sensitive item is not saved yet. To get it back, close the editor that is open now."
+msgstr "Une saisie dans un extrait sensible n’est pas encore enregistrée. Pour la retrouver, fermez l’éditeur ouvert en ce moment."
+
+msgid "Something you typed in a sensitive item is not saved yet. Unlock to get it back, or quit and lose it."
+msgstr "Une saisie dans un extrait sensible n’est pas encore enregistrée. Déverrouillez pour la retrouver, ou quittez et perdez-la."
 
 msgid "Sort by"
 msgstr "Trier par"
@@ -5780,8 +5795,8 @@ msgstr "Votre bibliothèque s’est verrouillée au bout d’un moment. Le formu
 msgid "Your library locked after a while. The sensitive item you were editing was closed without saving."
 msgstr "Votre bibliothèque s’est verrouillée après un moment. L’extrait sensible que vous modifiiez a été fermé sans enregistrement."
 
-msgid "Your library locked. What you were typing in the sensitive item is kept, and comes back when you unlock."
-msgstr "Votre bibliothèque s’est verrouillée. Ce que vous saisissiez dans l’extrait sensible est conservé et revient au déverrouillage."
+msgid "Your library locked. What you were typing comes back when you unlock, as long as Snipdeck stays open."
+msgstr "Votre bibliothèque s’est verrouillée. Ce que vous saisissiez revient au déverrouillage, tant que Snipdeck reste ouvert."
 
 msgid "Your library was erased"
 msgstr "Votre bibliothèque a été effacée"

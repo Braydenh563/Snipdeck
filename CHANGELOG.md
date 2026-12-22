@@ -36,16 +36,22 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 - **Undo of a text edit brings large formatting back.** Formatting over 64 KiB (a web page, a Word table) used to be lost at once. It counts towards the 64 MiB the Undo history may hold; past that the notice says that only the plain text came back.
 - **Undo of a move brings the group back** with its name, colour and nesting, when a drag, Alt+Up or Alt+Down, or a deleted list had emptied it.
 - **A drag moves the card under the pointer.** After cards had changed places (a group made or folded, a reorder), a drag in the Main window or the Panel could move the card that was there before.
+- After an item is deleted for good, Undo of an older pin or edit no longer moves another item back to
+  its old list. After an edit of a Sensitive item, Undo of a deleted tag brings it back for the others.
+- **A drop or Alt+Up and Alt+Down with several marked cards moves them all.** Beside a group's header only one of them joined or left the group.
+- **A card dropped on the first card of a group goes into that group.** It used to go to the end of the group above. The half of the card under the pointer says whether it lands before or after.
 - **Undo never splits a group after a deletion for good.** When the step that moved a group is gone from the history, the older moves that counted on it go too, so Undo no longer puts a row inside the moved group or takes one out of its new list.
 - A group with groups three levels deep can be moved to another list, and the Panel's command palette no longer offers **Group**, which acted on the Main window's rows.
 - **Sensitive items and Undo.** When an item becomes Sensitive, the text its earlier Undo steps held is wiped from memory. Undo then passes those steps and says why.
-- **Nothing typed is lost by a lock.** A Sensitive item you were editing when the library locked now waits when another editor is open at the unlock, and comes back when you close that one. If the item was deleted meanwhile, your text comes back as a new item.
 - **A lost or damaged file no longer splits an item in two.** When a Sensitive item's file goes missing, is damaged or is in use while the library is locked, what you were typing comes back for that same item, and Save writes it there. Before, it became a second item or was held back without a word.
 - Opening an item whose file is missing says so, instead of "This item was deleted".
 - A tag deleted while an editor has it ticked is left out of the save, and named; the item stays itself.
 - When the text you were typing could not be brought back, the message about it no longer hides that your master password was changed or removed.
 - **A shorter "Lock after" counts at once.** It used to wait for the timer of the longer time, up to 4 hours.
 - Copying something that is already in Recent moves it to the top after a master password change too, instead of adding a second entry. Entries from before a password change made with an earlier build, and pictures copied with one, can still show twice once.
+- **Nothing typed is lost by a lock.** A Sensitive item you were editing when the library locked now waits when another editor is open at the unlock, and comes back when you close that one. If the item was deleted meanwhile, your text comes back as a new item. Text in a quick-add box with **Sensitive** on is taken off the screen by every lock too, and comes back in the editor. Locking a second time keeps it all.
+- **Quit asks before it loses a Sensitive text that waits for the unlock.** Such a text is only in memory, so it is gone when Snipdeck closes. The message at the lock says so now. Quit also stops at an editor with unsaved Sensitive text, which no draft keeps.
+- **A lock is complete right away.** It also takes an editor whose Sensitive switch was turned on a moment before, and wipes the master passwords typed in the form in Settings.
 - **Unsaved text outlives other changes.** Text kept from a closed editor is no longer dropped when the item is pinned, tagged, coloured or renamed first, and marking the item Sensitive shows it instead of throwing it away, also when an Undo or Redo makes it Sensitive. No plain copy of it stays on disk. If an Undo removed the item you were editing, saving makes a new item with your text.
 - Saving in an editor after an Undo in another window no longer shows one text on the card and pastes another.
 - **Undo of a settings reset works from any window.** Undo on "Settings reset" in the Panel, Main or the small message window puts the shortcuts, text size, taskbar button, tray click and start-up entry back as well, and a reset made just after an error keeps its Undo.

@@ -124,7 +124,20 @@ enum Prompt {
         /// The use that found its item locked and asked for this prompt, and when. The unlock
         /// finishes it; the prompt closing any other way, or asked for again, forgets it.
         wanted: Option<(QueuedUse, Duration)>,
+        /// Quit asked for it: it also offers to quit without what a lock holds.
+        quitting: bool,
     },
+}
+
+/// What the unlock window asks when Quit found sensitive text that only memory holds.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum QuitQuestion {
+    /// Nothing: Quit did not open it.
+    None,
+    /// The library is locked: unlock to get the text back, or quit and lose it.
+    Locked,
+    /// The library is open and the text waits behind an open editor.
+    Waiting,
 }
 
 /// A use is finished by an unlock that comes within this time: later the user no longer expects
@@ -328,7 +341,12 @@ where
     /// Whether the unlock window should be open.
     #[must_use]
     pub fn unlock_prompt_open(&self) -> bool {
-        matches!(self.lock.prompt, Prompt::Open { .. })
+        match self.lock.prompt {
+            Prompt::Closed => false,
+            // The text came back, so there is nothing left to ask.
+            Prompt::Open { quitting: true, .. } => self.holds_sensitive_text(),
+            Prompt::Open { .. } => true,
+        }
     }
 
     /// Marks the user as active now, which restarts the idle count.
@@ -376,9 +394,64 @@ where
             self.lock.prompt = Prompt::Open {
                 panel_returns,
                 wanted: None,
+                quitting: false,
             };
             self.pending.push(Effect::OpenUnlock);
         }
+    }
+
+    /// Every way to quit that the user can still answer comes here (Windows ending the session
+    /// does not). Text a lock took off the screen is only in memory, so with some held it is not
+    /// lost without a question: the unlock window opens and offers both.
+    pub(super) fn quit(&mut self) -> Vec<Effect> {
+        if self.quit_waits_for_an_editor() {
+            return Vec::new();
+        }
+        if !self.holds_sensitive_text() {
+            return vec![Effect::Quit];
+        }
+        // The window asks one thing at a time.
+        self.withdraw_backup_key_offer();
+        self.lock.prompt = Prompt::Open {
+            panel_returns: self.visible || self.lock.panel_returns(),
+            wanted: None,
+            quitting: true,
+        };
+        vec![Effect::OpenUnlock]
+    }
+
+    /// Nothing is held any more: a question about quitting has nothing left to ask.
+    pub(super) fn quit_question_settled(&mut self) {
+        if !self.holds_sensitive_text() && self.quit_question() != QuitQuestion::None {
+            self.lock.prompt = Prompt::Closed;
+        }
+    }
+
+    /// What the unlock window says about quitting.
+    #[must_use]
+    pub fn quit_question(&self) -> QuitQuestion {
+        match self.lock.prompt {
+            Prompt::Open { quitting: true, .. } if self.library_locked() => QuitQuestion::Locked,
+            Prompt::Open { quitting: true, .. } => QuitQuestion::Waiting,
+            _ => QuitQuestion::None,
+        }
+    }
+
+    /// "Quit and lose it" in the unlock window: what is held is wiped and the app ends.
+    pub fn quit_anyway(&mut self) {
+        if self.quit_question() == QuitQuestion::None {
+            return;
+        }
+        self.cancel_unlock();
+        self.parked_sensitive.clear();
+        // Asked again only about a text that was typed since.
+        self.quit_later();
+    }
+
+    /// `quit`, for a caller that has no effects to hand back.
+    pub(super) fn quit_later(&mut self) {
+        let effects = self.quit();
+        self.pending.extend(effects);
     }
 
     /// `stopped` found its item locked and its toast asked for the unlock: that unlock finishes it.
@@ -901,7 +974,8 @@ where
     }
 
     /// Locks the library now: the key and every decrypted payload held in memory are dropped, a
-    /// revealed row is hidden again, and an editor of a sensitive item is closed. Does nothing without a master password (the OS-only key
+    /// revealed row is hidden again, and what is typed in a sensitive editor or quick-add box is held
+    /// in memory until the unlock. Does nothing without a master password (the OS-only key
     /// opens at start-up and has nothing to ask for).
     pub fn lock_now(&mut self) {
         if !self.lock.set {
@@ -922,8 +996,8 @@ where
         // A Hello step under way is told to stop and its outcome is refused; the sealed copy stays
         // (it is what Hello unlocks with).
         self.give_up_hello_step(true);
-        // An open editor of a sensitive item is sealed under the key before it goes.
-        let parked = self.park_sensitive_item_editor();
+        // Sensitive text in an open editor or a quick-add box is sealed under the key before it goes.
+        let parked = self.park_sensitive_texts();
         self.store.lock_key_ring();
         self.index_cache.forget_recent();
         // A sensitive copy still on the clipboard does not outlive the lock.

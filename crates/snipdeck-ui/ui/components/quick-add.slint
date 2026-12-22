@@ -37,16 +37,19 @@ export component QuickAdd inherits Rectangle {
 
     // The box drops its Slint focus when the window loses the foreground (see `TextField.release-on-blur`).
     in property <bool> release-on-blur: false;
-    out property <string> text: field.text;
+    // What is typed and chosen. The window binds these to its own properties: a lock empties a Sensitive box
+    // through them, also while the box is folded or not on screen, and the text outlives the box.
+    in-out property <string> text <=> field.text;
+    in-out property <string> title <=> title-field.text;
+    in-out property <bool> kind-touched: false;
+    in-out property <int> chosen-kind: 0;
+    in-out property <bool> sensitive: false;
     // The caret is in the box.
     out property <bool> field-focused: field.has-focus;
     out property <length> row-h: max(Space.hit, Type.line-base + Space.s2);
     out property <length> box-h: root.expanded ? col.preferred-height + 2 * Space.s1 : root.row-h;
-    property <bool> kind-touched: false;
-    property <int> chosen-kind: 0;
     property <int> auto-kind: root.detect-kind(field.text);
     property <int> kind: root.kind-touched ? root.chosen-kind : root.auto-kind;
-    property <bool> sensitive: false;
     property <int> local-n: 0;
     function open() {
         root.expanded = true;

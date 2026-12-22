@@ -484,6 +484,12 @@ export component MainWindow inherits Window {
     callback quick-add-full(string, string, int, bool);
     // Goes up when the host did not take what the quick box sent (see QuickAdd.keep-ticks).
     in-out property <int> quick-keep-ticks: 0;
+    // What the quick box holds (see QuickAdd.text): the lock takes it when Sensitive is on.
+    in-out property <string> quick-text;
+    in-out property <string> quick-title;
+    in-out property <bool> quick-kind-touched: false;
+    in-out property <int> quick-chosen-kind: 0;
+    in-out property <bool> quick-sensitive: false;
     // What a text looks like (0 Text, 1 Link, 2 Template), for the box's preselected kind.
     pure callback detect-kind(string) -> int;
     pure callback is-multi-line(string) -> bool;
@@ -720,8 +726,11 @@ export component MainWindow inherits Window {
     pure callback payload-list(data-transfer) -> int;
     // Row `from` was dropped on row `onto`.
     callback row-dropped(int, int);
-    // An item dropped on the top half of a group header: it lands above the group instead of joining it.
+    // An item dropped on the top half of a group header lands above the group instead of joining it; on the top half of
+    // the first card of a group it lands in the group, before that card.
     callback row-dropped-above(int, int);
+    // A card dropped on the lower half of the first card of a group: it lands after that card.
+    callback row-dropped-below(int, int);
     // Row `row` was dropped on sidebar list `list`.
     callback row-dropped-on-list(int, int);
     // Row `row` was dropped on the sidebar's Trash, or on sidebar tag `tag` (an index of `tags`).
@@ -2684,6 +2693,11 @@ export component MainWindow inherits Window {
                         show-more: true;
                         open-request: root.quick-add-request;
                         keep-ticks: root.quick-keep-ticks;
+                        text <=> root.quick-text;
+                        title <=> root.quick-title;
+                        kind-touched <=> root.quick-kind-touched;
+                        chosen-kind <=> root.quick-chosen-kind;
+                        sensitive <=> root.quick-sensitive;
                         detect-kind(t) => { root.detect-kind(t) }
                         is-multi-line(t) => { root.is-multi-line(t) }
                         create(t, n, k, s) => { root.quick-add-requested(t, n, k, s); }
@@ -2952,6 +2966,12 @@ export component MainWindow inherits Window {
                                 property <bool> is-cursor: i == root.cur;
                                 // The row being dragged over this one: a drop lands after it when coming from above.
                                 property <int> row-from: -1;
+                                // The first card of a group: the half under the pointer says on which side of it the row lands.
+                                property <bool> group-first: !row.is-header && i > 0 && root.rows[i - 1].is-header && row.depth > root.rows[i - 1].depth;
+                                property <bool> upper: false;
+                                // A header's halves count as well, for a card dragged onto it (a dragged group goes by its direction).
+                                property <bool> by-half: (row.is-header || group-first) && !(row-from >= 0 && root.rows[row-from].is-header);
+                                property <bool> lands-after: by-half ? !upper : row-from >= 0 && row-from < i;
                                 height: (row.is-header ? root.header-h : card.preferred-height) + root.row-gap + (i == root.rows.length - 1 ? 2 * root.ring : 0px);
 
                                 init => {
@@ -2969,12 +2989,15 @@ export component MainWindow inherits Window {
                                     can-drop(event) => {
                                         root.drag-over(self.absolute-position.y + event.position.y);
                                         row-from = root.payload-row(event.data);
+                                        upper = event.position.y < self.height / 2;
                                         row-from >= 0 && row-from != i ? DragAction.move : DragAction.none
                                     }
                                     dropped(event) => {
                                         root.edge-dir = 0;
-                                        if (row.is-header && event.position.y < self.height / 2) {
+                                        if ((row.is-header || group-first) && event.position.y < self.height / 2) {
                                             root.row-dropped-above(root.payload-row(event.data), i);
+                                        } else if (group-first) {
+                                            root.row-dropped-below(root.payload-row(event.data), i);
                                         } else {
                                             root.row-dropped(root.payload-row(event.data), i);
                                         }
@@ -3064,11 +3087,11 @@ export component MainWindow inherits Window {
                                     }
                                 }
                                 // The drop target: a 2px accent line where the dragged row would land: below this row when it
-                                // comes from above, above it otherwise.
+                                // comes from above, above it otherwise (the first card of a group: on the pointer's side).
                                 Rectangle {
                                     visible: row-drop.has-drag;
                                     x: root.ring;
-                                    y: row-from >= 0 && row-from < i ? (row.is-header ? parent.height - 1px : card.y + card.height - 1px) : 0px;
+                                    y: lands-after ? (row.is-header ? parent.height - 1px : card.y + card.height - 1px) : 0px;
                                     width: parent.width - 2 * root.ring;
                                     height: 2px;
                                     background: Theme.accent;

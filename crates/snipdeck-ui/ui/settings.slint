@@ -1824,6 +1824,7 @@ export component SettingsPage inherits Window {
                             busy: root.master-busy;
                             min-length: root.master-min-length;
                             focus-request: root.master-form-focus;
+                            locked: root.master-locked;
                             strength(p) => { return root.master-strength(p); }
                             revealed(y, h) => { root.reveal-field(y, h); }
                             submitted(c, n, a) => { root.master-submitted(root.master-mode, c, n, a); }

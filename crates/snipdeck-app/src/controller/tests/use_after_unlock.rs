@@ -183,7 +183,7 @@ fn a_finished_copy_still_says_that_the_waiting_text_was_lost() {
     w.ctl.open_item_editor(id);
     w.ctl.lock_now();
     let waiting = w.ctl.parked_sensitive.last_mut().expect("it waits");
-    waiting.sealed.clear();
+    waiting.spoil();
     assert_eq!(w.ctl.use_item(id, UseMode::Copy), UseResult::Failed);
     unlock(&mut w);
     assert!(!w.ctl.item_editor_open(), "its text does not open");
@@ -211,7 +211,7 @@ fn a_paste_does_not_race_the_editor_below_a_lost_one() {
     w.ctl.lock_now();
     assert_eq!(w.ctl.parked_sensitive.len(), 2);
     let top = w.ctl.parked_sensitive.last_mut().expect("the second one");
-    top.sealed.clear();
+    top.spoil();
     assert_eq!(w.ctl.use_item(id, UseMode::Paste), UseResult::Failed);
     // The password takes longer to type than an error is guarded.
     w.ctl.toast_dismiss();
