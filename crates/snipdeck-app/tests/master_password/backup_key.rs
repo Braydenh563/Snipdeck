@@ -634,7 +634,11 @@ fn erasing_the_library_forgets_a_backup_password_prompt() {
 fn a_key_windows_rejects_is_not_called_a_wrong_password() {
     let r = with_password().restart();
     let Rig {
-        ctl, data, clock, ..
+        ctl,
+        data,
+        clock,
+        provider,
+        ..
     } = r;
     drop(ctl);
     // The same library under another account: Windows refuses the key record itself.
@@ -643,10 +647,16 @@ fn a_key_windows_rejects_is_not_called_a_wrong_password() {
     let out = tempfile::tempdir().expect("dir");
     assert_eq!(moved.export_library(out.path()), None);
     assert_eq!(toast(&moved), ToastMessage::CopyKeyUnavailable);
+    drop(moved);
+
+    // Windows stops opening it while Snipdeck runs.
+    let mut locked = start(&provider, data.path(), &clock);
+    locked.set_key_provider(Box::new(SharedProvider::new()));
     assert_eq!(
-        moved.change_master_password(password(), support::pw("marble"), support::pw("marble")),
+        locked.unlock_with_password(password()),
         Err(MasterProblem::KeyRejected)
     );
+    assert!(locked.library_locked());
 }
 
 /// Runs `sql` on the database in `data`, beside the open library.
@@ -739,9 +749,9 @@ fn a_lock_during_a_rebuilds_write_holds() {
             "{end:?}"
         );
         assert!(r.ctl.library_locked(), "{goes_through}");
-        assert_eq!(r.secret(), None);
+        assert_eq!(vault_code(&r.ctl), None);
         r.ctl.unlock_with_password(password()).expect("unlock");
-        assert_eq!(r.secret().as_deref(), Some(SECRET));
+        assert_eq!(vault_code(&r.ctl).as_deref(), Some(SECRET));
     }
 }
 
@@ -854,7 +864,8 @@ fn an_older_version_from_the_backup_does_not_hide_a_lost_newer_one() {
         "UPDATE items SET updated_at = updated_at + 5000 WHERE sensitive = 1",
     );
     assert!(r.ctl.rebuild_from_backup(r.data.path(), &file));
-    assert_eq!(r.secret().as_deref(), Some(SECRET), "the backup's version");
+    let back = vault_code(&r.ctl);
+    assert_eq!(back.as_deref(), Some(SECRET), "the backup's version");
     assert_eq!(rebuilt_left_out(&r.ctl), (None, 1));
 }
 
@@ -866,7 +877,8 @@ fn a_rebuild_of_an_unreadable_library_does_not_claim_that_all_is_back() {
     let (file, _kept) = backup_of(&mut r);
     on_database(
         r.data.path(),
-        "UPDATE items SET created_at = 9223372036854775807 WHERE sensitive = 1",
+        "PRAGMA ignore_check_constraints = 1;
+         UPDATE items SET kind = 'hologram' WHERE sensitive = 1;",
     );
     assert!(r.ctl.store().all_items().is_err(), "unreadable");
     assert!(r.ctl.rebuild_from_backup(r.data.path(), &file));

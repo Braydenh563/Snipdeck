@@ -607,7 +607,7 @@ where
         match self.swap_in_fresh(data_dir, carry) {
             // The fresh database is open and empty: a worker restores the backup into it and
             // merges the salvage (`finish_swap` hears how that went).
-            Ok((kept, original_key)) => self.begin_apply(
+            Ok((kept, had_key)) => self.begin_apply(
                 backup,
                 None,
                 prepared.salvage,
@@ -615,7 +615,7 @@ where
                     data_dir: data_dir.to_path_buf(),
                     salvage,
                     kept,
-                    original_key,
+                    had_key,
                     sensitive,
                 }),
             ),
@@ -663,11 +663,9 @@ where
             data_dir,
             salvage,
             kept,
-            original_key,
+            had_key,
             sensitive,
         } = swapping;
-        // The original had no key of its own: the fresh library runs on the backup's.
-        let from_backup = original_key.is_none();
         let outcome = match restored {
             Some((report, recovered)) => {
                 // The commit point: the marker goes. The lock is the running store's own. If
@@ -686,11 +684,12 @@ where
             }
             None => Err(match Store::open_in_memory() {
                 Ok(placeholder) => {
-                    // Locked while the worker wrote: the original comes back locked too.
-                    let key = original_key.filter(|_| !self.library_locked());
+                    // The fresh library runs on the original's key. Locked while the worker
+                    // wrote, it holds none any more, and the original comes back locked too.
+                    let key = (had_key.then(|| self.store.duplicate_data_key())).flatten();
                     let fresh = std::mem::replace(&mut self.store, placeholder);
                     let swap = self.roll_back(&data_dir, fresh, key);
-                    if from_backup && matches!(swap, Swap::RolledBack) {
+                    if !had_key && matches!(swap, Swap::RolledBack) {
                         self.refresh_master();
                         self.sync_recent_gate();
                     }
@@ -790,7 +789,8 @@ where
     /// fresh, empty database is the open one. `Err(Swap::RolledBack)` with the original library
     /// back in place and open when any step failed; `Err(Swap::Stuck)` when even reopening the
     /// original failed. The backup is then written by a worker (`begin_apply`) and
-    /// `finish_swap` ends the rebuild.
+    /// `finish_swap` ends the rebuild. Gives the kept folder's name and whether the original had a
+    /// key ring.
     ///
     /// The damaged library (database, log, blobs) moves into the folder `snipdeck.damaged-<stamp>/`
     /// under the folder lock, which is held from the close to the fresh open
@@ -799,7 +799,7 @@ where
         &mut self,
         data_dir: &Path,
         carry: Option<Carry>,
-    ) -> Result<(String, Option<DataKey>), Swap> {
+    ) -> Result<(String, bool), Swap> {
         let stamp = self
             .clock
             .now()
@@ -850,11 +850,12 @@ where
             return Err(self.roll_back(data_dir, fresh, original_key));
         }
         self.store = fresh;
-        if original_key.is_none() {
+        let had_key = original_key.is_some();
+        if !had_key {
             self.refresh_master();
             self.sync_recent_gate();
         }
-        Ok((kept, original_key))
+        Ok((kept, had_key))
     }
 
     /// Closes `fresh`, keeping the folder lock, and undoes the set-aside (see `reopen_original`).
@@ -1210,8 +1211,8 @@ pub(super) struct Swapping {
     salvage: PathBuf,
     /// The folder the damaged library was set aside into.
     kept: String,
-    /// The key to reopen the original with, should the write fail.
-    original_key: Option<DataKey>,
+    /// The original had a key ring; without one the fresh library runs on the backup's.
+    had_key: bool,
     sensitive: SensitiveBefore,
 }
 
@@ -1252,7 +1253,12 @@ impl SensitiveBefore {
             let mut lost = sensitive_not_among(&held, &back);
             // Said to be left out already, whichever version the backup has of it.
             let said: HashSet<ItemId> = left.iter().filter_map(|item| item.origin).collect();
-            lost.retain(|item| item.origin.is_none_or(|id| !said.contains(&id)));
+            // The salvage copy is of this very library: its items are the current versions, even
+            // where reading it capped a time that lies ahead of the clock.
+            let current: HashSet<ItemId> = salvaged.iter().filter_map(|item| item.origin).collect();
+            lost.retain(|item| {
+                (item.origin).is_none_or(|id| !said.contains(&id) && !current.contains(&id))
+            });
             Accounted {
                 left_out: sealed
                     .map(|sealed| LeftOut {
