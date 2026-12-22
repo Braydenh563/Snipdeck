@@ -16,15 +16,15 @@ component CopyField inherits Rectangle {
     // A stop for Tab and a click, so never lower than the smallest target.
     height: max(field.preferred-height, Space.hit-min);
 
-    // Around the text, so the field takes no more room than a plain line.
+    // A 2px ring at a 2px offset (DESIGN.md §2), around the text, so the field takes no more room than a plain line.
     Rectangle {
         x: -Space.s1;
-        y: -2px;
+        y: -Space.s1;
         width: parent.width + Space.s1 * 2;
-        height: parent.height + 4px;
+        height: parent.height + Space.s1 * 2;
         border-width: field.has-focus ? 2px : 0px;
         border-color: Theme.focus-ring;
-        border-radius: Radius.sm;
+        border-radius: Radius.md + 2px;
     }
     field := TextInput {
         width: parent.width;
@@ -53,7 +53,9 @@ component CopyField inherits Rectangle {
 export component StartupFailureWindow inherits Window {
     title: @tr("Snipdeck couldn’t start");
     background: Theme.bg-app;
-    min-width: max(360px, 290px * SystemLook.text-scale);
+    min-width: root.floor-width;
+    // Never so narrow that a button's label is cut (its row's own width does not follow the window's).
+    out property <length> floor-width: max(360px, 290px * SystemLook.text-scale, actions.preferred-width + Space.s4 * 2);
     // The buttons stay in the window however narrow it is made. Followed by hand: a binding
     // from the laid-out position to the window's own limit is a loop.
     min-height: root.floor;
@@ -61,7 +63,7 @@ export component StartupFailureWindow inherits Window {
     changed wanted-height => { root.floor = root.wanted-height; }
     preferred-width: root.wanted-width;
     preferred-height: content.preferred-height;
-    out property <length> wanted-width: max(520px, 400px * SystemLook.text-scale);
+    out property <length> wanted-width: max(520px, 400px * SystemLook.text-scale, root.floor-width);
     // Where the buttons end in the laid-out window, plus the padding: the text above them wraps, and a layout's
     // preferred height does not follow its width, so the host gives the window its width and a tall height, runs
     // a layout pass and reads this (`layout::startup_failure_size`).
@@ -93,6 +95,17 @@ export component StartupFailureWindow inherits Window {
     callback restore-confirmed();
     callback quit-requested();
 
+    // The words of the two views, shown below and given to a screen reader with the group.
+    property <string> heading: root.confirming ? @tr("Start with a new library?") : @tr("Snipdeck couldn’t open your library");
+    property <string> aside-text: @tr("Snipdeck couldn’t move your library aside, so it is still where it was.");
+    property <string> move-text: @tr("Snipdeck will move your library into a new folder inside your Snipdeck folder and start with an empty one. Nothing is deleted.");
+    property <string> backup-text: root.has-backup
+        ? @tr("To bring a backup back afterwards, use Settings > Backups and your data > Restore.")
+        : @tr("Snipdeck found no backup in your backups folder.");
+    property <string> spoken: root.heading + "\n" + (root.confirming
+        ? root.move-text + "\n" + root.backup-text
+        : (root.aside-failed ? root.aside-text + "\n" : "") + root.message);
+
     init => { Palette.dark = root.dark; }
     changed dark => { Palette.dark = root.dark; }
 
@@ -122,8 +135,9 @@ export component StartupFailureWindow inherits Window {
             alignment: start;
             accessible-role: groupbox;
             accessible-label: @tr("Snipdeck couldn’t start");
+            accessible-description: root.spoken;
             Text {
-                text: root.confirming ? @tr("Start with a new library?") : @tr("Snipdeck couldn’t open your library");
+                text: root.heading;
                 color: Theme.text-primary;
                 font-family: Fonts.sans;
                 font-size: Type.lg;
@@ -134,7 +148,7 @@ export component StartupFailureWindow inherits Window {
             if !root.confirming: VerticalLayout {
                 spacing: Space.s3;
                 if root.aside-failed: Text {
-                    text: @tr("Snipdeck couldn’t move your library aside, so it is still where it was.");
+                    text: root.aside-text;
                     color: Theme.danger-fg;
                     font-family: Fonts.sans;
                     font-size: Type.base;
@@ -199,7 +213,7 @@ export component StartupFailureWindow inherits Window {
             if root.confirming: VerticalLayout {
                 spacing: Space.s3;
                 Text {
-                    text: @tr("Snipdeck will move your library into a new folder inside your Snipdeck folder and start with an empty one. Nothing is deleted.");
+                    text: root.move-text;
                     color: Theme.text-primary;
                     font-family: Fonts.sans;
                     font-size: Type.base;
@@ -207,9 +221,7 @@ export component StartupFailureWindow inherits Window {
                     accessible-role: AccessibleRole.text;
                 }
                 Text {
-                    text: root.has-backup
-                        ? @tr("To bring a backup back afterwards, use Settings > Backups and your data > Restore.")
-                        : @tr("Snipdeck found no backup in your backups folder.");
+                    text: root.backup-text;
                     color: Theme.text-secondary;
                     font-family: Fonts.sans;
                     font-size: Type.base;
