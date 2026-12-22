@@ -1047,14 +1047,15 @@ export component MainWindow inherits Window {
         : "";
 
     function open-section(flat: int) {
-        root.nav-cursor = flat;
-        root.section = root.nav-section(flat);
-        root.section-index = root.nav-index(flat);
-        root.cursor = 0;
+        // The search goes first: its redraw puts the old section back.
         if (root.query != "") {
             root.query = "";
             root.query-changed("");
         }
+        root.nav-cursor = flat;
+        root.section = root.nav-section(flat);
+        root.section-index = root.nav-index(flat);
+        root.cursor = 0;
         root.section-selected(root.section, root.section-index);
         // Choosing in the drawer closes it and the keys go to the list that was chosen.
         if (root.drawer-open) {

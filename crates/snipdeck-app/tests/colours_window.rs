@@ -1710,7 +1710,8 @@ fn more_formats_lists_every_code_format_and_the_note_names_a_colour_without_hue(
 fn the_more_formats_button_fits_and_opens_its_menu_at_every_text_size() {
     for hint_up in [false, true] {
         for (width, scale) in [(260_u32, 1.0_f32), (260, 1.5), (320, 2.25), (480, 1.0)] {
-            let height = if hint_up { 1800 } else { 1400 };
+            // Tall enough for the whole tab: what is scrolled away is not in the tree.
+            let height = if hint_up { 2600 } else { 2200 };
             let r = rig_with_hints(false, (width, height), !hint_up);
             r.set_text_scale(scale);
             let at = format!("{width}px, text x{scale}, hint {hint_up}");

@@ -4331,8 +4331,23 @@ fn restore_cancel_and_backup_delete_hand_the_keyboard_on() {
 #[test]
 fn a_finished_restore_keeps_the_keyboard_in_the_backup_list() {
     on_ui_thread(|| {
-        let r = rig();
-        r.ui.invoke_backup_now_requested();
+        // The library has lost an item since the backup, so there is something to restore.
+        let a = rig_on(
+            demo::store(now()).unwrap(),
+            tempfile::tempdir().unwrap(),
+            true,
+        );
+        a.ui.invoke_backup_now_requested();
+        let mut store = demo::store(now()).unwrap();
+        let gone = store
+            .all_items()
+            .unwrap()
+            .into_iter()
+            .find(|i| !i.sensitive);
+        store
+            .trash(Trashable::Item(gone.unwrap().id), now())
+            .unwrap();
+        let r = rig_on(store, a.dir, true);
         slint::platform::update_timers_and_animations();
         button_starting(&r, "Restore the backup of").invoke_accessible_default_action();
         std::thread::sleep(std::time::Duration::from_millis(5));
@@ -4361,7 +4376,7 @@ fn a_finished_restore_keeps_the_keyboard_in_the_backup_list() {
     });
 }
 
-/// Blind round 7, L14: the palette's "Import items" opens Settings at Import, not at the top.
+/// Blind round 7, L14: the palette's "Import items" shows the sources to import from, not the top of Settings.
 #[test]
 fn the_import_command_shows_the_import_row() {
     on_ui_thread(|| {
@@ -4370,13 +4385,19 @@ fn the_import_command_shows_the_import_row() {
         r.ui.window()
             .set_size(slint::LogicalSize::new(640.0, height));
         r.ui.invoke_run_action(0);
-        for _ in 0..5 {
-            std::thread::sleep(std::time::Duration::from_millis(5));
-            slint::platform::update_timers_and_animations();
+        for _ in 0..20 {
+            i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(50));
         }
-        let import = button_starting(&r, "Import…");
-        let y = import.absolute_position().y;
-        assert!(y >= 0.0 && y < height, "Import is at y = {y}");
+        let first = button_starting(&r, "Import from: ");
+        let last = button_starting(&r, "Import from: PhraseExpress");
+        let (top, bottom) = (
+            first.absolute_position().y,
+            last.absolute_position().y + last.size().height,
+        );
+        assert!(
+            top >= 0.0 && bottom <= height,
+            "the sources are at {top}..{bottom}"
+        );
     });
 }
 

@@ -618,6 +618,8 @@ export component SettingsPage inherits Window {
     // The same return once more, later: after a restore (it disables, then replaces the backup rows), and to bring
     // "Import…" into view for the palette's command, whose row may not be built yet.
     property <bool> return-later: false;
+    // The palette's command also scrolls on to the sources it opened, once they are built.
+    property <bool> show-chooser: false;
     Timer {
         interval: 1ms;
         running: root.return-later && !root.import-open && !root.backup-busy;
@@ -737,6 +739,7 @@ export component SettingsPage inherits Window {
             root.opener = -1;
             root.import-choosing = true;
             root.return-later = true;
+            root.show-chooser = true;
         } else if (action == 1) {
             root.export-requested();
         } else {
@@ -2245,7 +2248,15 @@ export component SettingsPage inherits Window {
                                 }
                             }
                         }
-                        if root.import-choosing && !root.import-open: VerticalLayout {
+                        if root.import-choosing && !root.import-open: chooser := VerticalLayout {
+                            Timer {
+                                interval: 2ms;
+                                running: root.show-chooser;
+                                triggered => {
+                                    root.show-chooser = false;
+                                    root.reveal-field(chooser.absolute-position.y, chooser.height);
+                                }
+                            }
                             spacing: Space.s2;
                             accessible-role: groupbox;
                             accessible-label: @tr("Choose what to import");
