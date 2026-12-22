@@ -2860,7 +2860,8 @@ export component MainWindow inherits Window {
                                 if (event.text == Key.RightArrow) { root.group-collapsed-set(root.cur, false); return accept; }
                                 if (event.text == Key.Return) { root.group-toggled(root.cur); return accept; }
                                 if (event.text == Key.F2) { root.group-rename-requested(root.cur); return accept; }
-                                if (event.text == Key.Delete) { root.group-delete-requested(root.cur); return accept; }
+                                // With rows highlighted, Delete is theirs (below).
+                                if (event.text == Key.Delete && root.selected-count == 0) { root.group-delete-requested(root.cur); return accept; }
                             }
                             if (ctrl) {
                                 if (!shift && !root.in-trash && !root.recent-shown && (event.text == "c" || event.text == "C")) {
@@ -2933,7 +2934,8 @@ export component MainWindow inherits Window {
                                 root.act(ItemAction.edit, root.cur);
                                 return accept;
                             }
-                            if (event.text == Key.Delete && items-scope.has-focus) {
+                            // With nothing highlighted, Delete does nothing.
+                            if (event.text == Key.Delete && items-scope.has-focus && root.selected-count > 0) {
                                 root.act(root.in-trash ? ItemAction.delete-forever : ItemAction.delete, root.cur);
                                 return accept;
                             }

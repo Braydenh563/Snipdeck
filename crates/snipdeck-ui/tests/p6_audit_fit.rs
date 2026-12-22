@@ -13,7 +13,8 @@ use i_slint_backend_testing::{AccessibleRole, ElementHandle, ElementQuery};
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel, platform::Key};
 use snipdeck_ui::{
     ChoiceEntry, MainWindow, OnboardingWindow, PanelWindow, SettingsPage, SystemLook, TagManager,
-    testing::Harness,
+    ToastKind,
+    testing::{Harness, assert_golden},
 };
 
 #[path = "support/mod.rs"]
@@ -125,8 +126,9 @@ fn tab_keeps_every_nest_place_inside_its_list_in_a_short_tags_window() {
             let view = view.first().expect("the list");
             seen |= buttons(&h.component).iter().any(|b| {
                 b.accessible_label().as_deref() == Some("place 7")
-                    && b.absolute_position().y >= view.absolute_position().y - 0.5
-                    && bottom(b) <= bottom(view) + 0.5
+                    // With its focus ring, drawn 4px outside it.
+                    && b.absolute_position().y - 4.0 >= view.absolute_position().y - 0.5
+                    && bottom(b) + 4.0 <= bottom(view) + 0.5
             });
         }
         assert!(
@@ -177,6 +179,30 @@ fn settings_choices_stay_inside_a_narrow_window_at_225_percent() {
     }
 }
 
+/// Four choices that do not fit side by side become a drop-down instead of cut-off words.
+#[test]
+fn a_choice_too_long_for_its_row_becomes_a_drop_down() {
+    for (code, scale, name, dropped) in [
+        ("", 1.0, "Open a docked Panel by", false),
+        ("", 2.25, "Open a docked Panel by", false),
+        ("de", 2.25, "Angedocktes Panel öffnen durch", true),
+    ] {
+        let h = Harness::new(SettingsPage::new, 765, 16_000);
+        h.component.global::<SystemLook<'_>>().set_text_scale(scale);
+        editor::settings(&h.component);
+        language(code);
+        h.settle();
+        let boxes = ElementQuery::from_root(&h.component)
+            .match_accessible_role(AccessibleRole::Combobox)
+            .find_all()
+            .into_iter()
+            .filter(|e| e.accessible_label().as_deref() == Some(name))
+            .count();
+        assert_eq!(boxes > 0, dropped, "{code:?} {scale}");
+    }
+    language("");
+}
+
 #[test]
 fn a_toast_with_two_buttons_keeps_its_message_readable() {
     let message = "Deine Zwischenablage wurde nicht geändert, weil das Ziel geschlossen ist";
@@ -191,7 +217,20 @@ fn a_toast_with_two_buttons_keeps_its_message_readable() {
         if width < f32::min(130.0 * scale, 180.0) {
             bad.push(format!("{at}: the message is {width} wide"));
         }
+        let text = texts.first();
         for b in buttons {
+            if text.is_some_and(|t| {
+                let (tp, bp) = (t.absolute_position(), b.absolute_position());
+                right(t) > bp.x + 0.5
+                    && right(&b) > tp.x + 0.5
+                    && bottom(t) > bp.y + 0.5
+                    && bottom(&b) > tp.y + 0.5
+            }) {
+                bad.push(format!(
+                    "{at}: {:?} covers the message",
+                    b.accessible_label()
+                ));
+            }
             if right(&b) > window + 0.5 || b.absolute_position().x < -0.5 {
                 bad.push(format!(
                     "{at}: {:?} is outside the window",
@@ -253,6 +292,106 @@ fn a_toast_with_two_buttons_keeps_its_message_readable() {
 }
 
 #[test]
+fn a_short_toast_with_room_keeps_its_buttons_beside_the_message() {
+    let mut bad = Vec::new();
+    // Sizes whose icon width is not a whole binary fraction, where rounding once tipped the buttons under.
+    for scale in [1.06, 1.07, 1.15, 1.23, 1.31, 1.4] {
+        let h = Harness::new(MainWindow::new, 1100, 700);
+        main_fx::populate(&h.component);
+        h.component.global::<SystemLook<'_>>().set_text_scale(scale);
+        h.component.set_toast_kind(ToastKind::Success);
+        h.component.set_toast_text("Added".into());
+        h.component.set_toast_undo_label("Undo".into());
+        h.component.set_toast_edit_label("Edit".into());
+        h.settle();
+        let message = by_id(&h.component, "Toast::message");
+        let message = message.first().expect("the message");
+        let (top, end) = (message.absolute_position().y, bottom(message));
+        let own: Vec<_> = buttons(&h.component)
+            .into_iter()
+            .filter(|b| {
+                matches!(b.accessible_label().as_deref(), Some("Undo" | "Edit"))
+                    && b.absolute_position().y > 500.0
+            })
+            .collect();
+        assert_eq!(own.len(), 2, "{scale}: the toast's two buttons");
+        for b in own {
+            let middle = b.absolute_position().y + b.size().height / 2.0;
+            if middle < top || middle > end {
+                bad.push(format!(
+                    "{scale}: {:?} at {middle}, the message {top}..{end}",
+                    b.accessible_label()
+                ));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{bad:?}");
+}
+
+/// The third tour step in the smallest window the hub asked about: the footer is clear of the cards scrolled under it.
+#[test]
+fn tour_step_three_in_a_small_window() {
+    for lang in ["de", "es", "fr"] {
+        let h = Harness::new(OnboardingWindow::new, 420, 238);
+        language(lang);
+        editor::onboarding(&h.component, 2);
+        assert_golden(&format!("onboarding-tour3-min-{lang}"), &h.render_settled());
+    }
+    language("");
+}
+
+#[test]
+fn page_down_reads_the_welcome_step_to_its_end() {
+    let h = Harness::new(OnboardingWindow::new, 760, 672);
+    h.component.global::<SystemLook<'_>>().set_text_scale(2.25);
+    editor::onboarding(&h.component, 0);
+    h.settle();
+    let why = || {
+        let found = ElementQuery::from_root(&h.component)
+            .match_descendants()
+            .find_all()
+            .into_iter()
+            .find(|e| {
+                e.accessible_label()
+                    .is_some_and(|l| l == "Bring your items")
+            });
+        let view = by_id(&h.component, "OnboardingWindow::steps-scroll");
+        let view = view.first().expect("view");
+        found.is_some_and(|e| bottom(&e) <= bottom(view) + 0.5)
+    };
+    assert!(!why(), "the step's last part starts below the fold");
+    for _ in 0..8 {
+        press(h.component.window(), &key(Key::PageDown));
+        h.settle();
+    }
+    assert!(why(), "Page Down never brought the step's end in");
+
+    // The next step starts at its top, not where this one was left.
+    let labels = |c: &OnboardingWindow| {
+        ElementQuery::from_root(c)
+            .match_descendants()
+            .find_all()
+            .into_iter()
+            .filter_map(|e| Some((e.accessible_label()?.to_string(), e.absolute_position().y)))
+            .collect::<Vec<_>>()
+    };
+    editor::onboarding(&h.component, 1);
+    h.settle();
+    let fresh = Harness::new(OnboardingWindow::new, 760, 672);
+    fresh
+        .component
+        .global::<SystemLook<'_>>()
+        .set_text_scale(2.25);
+    editor::onboarding(&fresh.component, 1);
+    fresh.settle();
+    assert_eq!(
+        labels(&h.component),
+        labels(&fresh.component),
+        "step 2 after paging step 1"
+    );
+}
+
+#[test]
 fn the_recent_question_is_on_screen_at_225_percent_in_every_language() {
     let mut bad = Vec::new();
     for code in LANGUAGES {
@@ -281,4 +420,27 @@ fn the_recent_question_is_on_screen_at_225_percent_in_every_language() {
     }
     language("");
     assert!(bad.is_empty(), "{bad:?}");
+}
+
+#[test]
+fn a_long_toast_is_not_squeezed_beside_its_buttons() {
+    let mut bad = Vec::new();
+    for width in (320..=400).step_by(8) {
+        for (undo, edit) in [("Undo", "Edit"), ("Rückgängig", "Bearbeiten")] {
+            let h = Harness::new(PanelWindow::new, width, 520);
+            h.component.set_toast_text(
+                "The list was moved to another board and its items went with it".into(),
+            );
+            h.component.set_toast_undo_label(undo.into());
+            h.component.set_toast_edit_label(edit.into());
+            h.settle();
+            let message = by_id(&h.component, "Toast::message");
+            let w = message.first().expect("the message").size().width;
+            // Ten text sizes: narrower, a sentence runs down the toast a word or two at a time.
+            if w < 130.0 {
+                bad.push(format!("{width}, {undo}: the message is {w} wide"));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{bad:#?}");
 }
