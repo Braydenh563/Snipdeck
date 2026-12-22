@@ -3179,6 +3179,9 @@ msgstr "Abrir o editor completo a partir da adição rápida"
 msgid "Open the item’s menu"
 msgstr "Abrir o menu do trecho"
 
+msgid "Open the list {}"
+msgstr "Abrir a lista “{}”"
+
 msgid "Open the releases page"
 msgstr "Abrir a página de versões"
 
@@ -4030,6 +4033,9 @@ msgstr "Salvar em uma lista (Ctrl+Shift+S)"
 msgid "Save to the Saved colours list (Ctrl+S)"
 msgstr "Salvar na lista Cores salvas (Ctrl+S)"
 
+msgid "Save to {} (Ctrl+S)"
+msgstr "Salvar em “{}” (Ctrl+S)"
+
 msgid "Save to…"
 msgstr "Salvar em…"
 
@@ -4342,6 +4348,9 @@ msgstr "Mostrar tudo"
 
 msgid "Show all items"
 msgstr "Mostrar todos os trechos"
+
+msgid "Show colours from"
+msgstr "Mostrar cores de"
 
 msgid "Show detail pane (Ctrl+Shift+B)"
 msgstr "Mostrar o painel de detalhes (Ctrl+Shift+B)"

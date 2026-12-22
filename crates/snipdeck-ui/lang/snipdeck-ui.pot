@@ -6,11 +6,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: ui/colours.slint:1353
+#: ui/colours.slint:1365
 msgid "#3a7bd5, rgb(58, 123, 213), royalblue"
 msgstr ""
 
-#: ui/colours.slint:1824
+#: ui/colours.slint:1881
 msgid "#ffffff"
 msgstr ""
 
@@ -206,19 +206,19 @@ msgstr ""
 msgid "A trigger of fewer than 3 letters or digits would fire inside words. Add a symbol such as ;, make it longer, or have it fire at a space or punctuation."
 msgstr ""
 
-#: ui/colours.slint:1045
+#: ui/colours.slint:1049
 msgid "AA 4.5"
 msgstr ""
 
-#: ui/colours.slint:1052
+#: ui/colours.slint:1056
 msgid "AA large 3"
 msgstr ""
 
-#: ui/colours.slint:1059
+#: ui/colours.slint:1063
 msgid "AAA 7"
 msgstr ""
 
-#: ui/colours.slint:1066
+#: ui/colours.slint:1070
 msgid "AAA large 4.5"
 msgstr ""
 
@@ -396,7 +396,7 @@ msgstr ""
 msgid "All lists"
 msgstr ""
 
-#: ui/colours.slint:1550
+#: ui/colours.slint:1562
 msgid "Alpha"
 msgstr ""
 
@@ -622,11 +622,11 @@ msgstr ""
 msgid "Back up now"
 msgstr ""
 
-#: ui/colours.slint:1808
+#: ui/colours.slint:1865
 msgid "Backdrop: black"
 msgstr ""
 
-#: ui/colours.slint:1808
+#: ui/colours.slint:1865
 msgid "Backdrop: white"
 msgstr ""
 
@@ -748,7 +748,7 @@ msgstr ""
 msgid "Briefcase"
 msgstr ""
 
-#: ui/colours.slint:1540
+#: ui/colours.slint:1552
 msgid "Brightness"
 msgstr ""
 
@@ -912,7 +912,7 @@ msgstr ""
 msgid "Circled"
 msgstr ""
 
-#: ui/colours.slint:1614 ui/panel.slint:3457
+#: ui/colours.slint:1626 ui/panel.slint:3457
 msgid "Clear"
 msgstr ""
 
@@ -980,7 +980,7 @@ msgstr ""
 msgid "Clear the colour filter to group items"
 msgstr ""
 
-#: ui/colours.slint:1615
+#: ui/colours.slint:1627
 msgid "Clear the recently used colours"
 msgstr ""
 
@@ -1098,7 +1098,7 @@ msgstr ""
 msgid "Collapse sidebar (Ctrl+B)"
 msgstr ""
 
-#: ui/colours.slint:1352 ui/colours.slint:1939 ui/components/item-card.slint:391 ui/editors.slint:2783 ui/editors.slint:2786 ui/main_window.slint:3614 ui/menu_texts.slint:171 ui/panel.slint:3372
+#: ui/colours.slint:1364 ui/colours.slint:1996 ui/components/item-card.slint:391 ui/editors.slint:2783 ui/editors.slint:2786 ui/main_window.slint:3614 ui/menu_texts.slint:171 ui/panel.slint:3372
 msgid "Colour"
 msgstr ""
 
@@ -1174,7 +1174,7 @@ msgstr ""
 msgid "Content"
 msgstr ""
 
-#: ui/colours.slint:1793
+#: ui/colours.slint:1850
 msgid "Contrast"
 msgstr ""
 
@@ -1254,7 +1254,7 @@ msgstr ""
 msgid "Copies older than this are deleted, even when Recent is off or paused."
 msgstr ""
 
-#: ui/colours.slint:725 ui/colours.slint:1987 ui/components/item-card.slint:1060 ui/components/text_field.slint:373 ui/main_window.slint:4057 ui/main_window.slint:4061 ui/menu_texts.slint:252 ui/panel.slint:805 ui/panel.slint:4038 ui/panel.slint:4043 ui/panel.slint:4049 ui/panel.slint:4053 ui/picker.slint:252 ui/picker.slint:879 ui/picker.slint:923 ui/template_fill.slint:78
+#: ui/colours.slint:729 ui/colours.slint:2044 ui/components/item-card.slint:1060 ui/components/text_field.slint:373 ui/main_window.slint:4057 ui/main_window.slint:4061 ui/menu_texts.slint:252 ui/panel.slint:805 ui/panel.slint:4038 ui/panel.slint:4043 ui/panel.slint:4049 ui/panel.slint:4053 ui/picker.slint:252 ui/picker.slint:879 ui/picker.slint:923 ui/template_fill.slint:78
 msgid "Copy"
 msgstr ""
 
@@ -1298,7 +1298,7 @@ msgstr ""
 msgid "Copy all comma-separated"
 msgstr ""
 
-#: ui/colours.slint:2058
+#: ui/colours.slint:2115
 msgid "Copy as"
 msgstr ""
 
@@ -1306,7 +1306,7 @@ msgstr ""
 msgid "Copy as CSS variables"
 msgstr ""
 
-#: ui/colours.slint:1943
+#: ui/colours.slint:2000
 msgid "Copy as…"
 msgstr ""
 
@@ -1314,7 +1314,7 @@ msgstr ""
 msgid "Copy diagnostic report"
 msgstr ""
 
-#: ui/colours.slint:1988 ui/settings.slint:1322
+#: ui/colours.slint:2045 ui/settings.slint:1322
 msgid "Copy only"
 msgstr ""
 
@@ -1980,7 +1980,7 @@ msgstr ""
 msgid "Edit list…"
 msgstr ""
 
-#: ui/colours.slint:1947
+#: ui/colours.slint:2004
 msgid "Edit or rename…"
 msgstr ""
 
@@ -2056,7 +2056,7 @@ msgstr ""
 msgid "Enter creates “{}” in {}"
 msgstr ""
 
-#: ui/colours.slint:1674
+#: ui/colours.slint:1731
 msgid "Enter keeps the name, Esc keeps the default"
 msgstr ""
 
@@ -2320,7 +2320,7 @@ msgstr ""
 msgid "Forgets the emoji, symbols and colours you used lately. Searches are never kept, so there is nothing else to clear."
 msgstr ""
 
-#: ui/colours.slint:1984
+#: ui/colours.slint:2041
 msgid "Format"
 msgstr ""
 
@@ -2344,7 +2344,7 @@ msgstr ""
 msgid "Format: underline"
 msgstr ""
 
-#: ui/colours.slint:568 ui/colours.slint:1750 ui/components/detail-pane.slint:291
+#: ui/colours.slint:572 ui/colours.slint:1807 ui/components/detail-pane.slint:291
 msgid "Formats"
 msgstr ""
 
@@ -2656,11 +2656,11 @@ msgstr ""
 msgid "How {} is written when you paste or expand an item. {} with a format in it, like {}, always uses that format."
 msgstr ""
 
-#: ui/colours.slint:1529
+#: ui/colours.slint:1541
 msgid "Hue"
 msgstr ""
 
-#: ui/colours.slint:1519
+#: ui/colours.slint:1531
 msgid "Hue and saturation"
 msgstr ""
 
@@ -3168,11 +3168,11 @@ msgstr ""
 msgid "Make a template from these…"
 msgstr ""
 
-#: ui/colours.slint:1942
+#: ui/colours.slint:1999
 msgid "Make current"
 msgstr ""
 
-#: ui/colours.slint:1989
+#: ui/colours.slint:2046
 msgid "Make default format"
 msgstr ""
 
@@ -3352,11 +3352,11 @@ msgstr ""
 msgid "More"
 msgstr ""
 
-#: ui/colours.slint:2042
+#: ui/colours.slint:2099
 msgid "More formats"
 msgstr ""
 
-#: ui/colours.slint:1783
+#: ui/colours.slint:1840
 msgid "More formats…"
 msgstr ""
 
@@ -3412,7 +3412,7 @@ msgstr ""
 msgid "Move down"
 msgstr ""
 
-#: ui/colours.slint:1658
+#: ui/colours.slint:1670
 msgid "Move every colour saved here to the Trash"
 msgstr ""
 
@@ -3472,7 +3472,7 @@ msgstr ""
 msgid "Move through the results"
 msgstr ""
 
-#: ui/colours.slint:1948 ui/editors.slint:2372 ui/main_window.slint:3677 ui/main_window.slint:3750 ui/menu_texts.slint:322 ui/panel.slint:2361 ui/panel.slint:2362 ui/panel.slint:3386
+#: ui/colours.slint:2005 ui/editors.slint:2372 ui/main_window.slint:3677 ui/main_window.slint:3750 ui/menu_texts.slint:322 ui/panel.slint:2361 ui/panel.slint:2362 ui/panel.slint:3386
 msgid "Move to Trash"
 msgstr ""
 
@@ -4200,7 +4200,7 @@ msgstr ""
 msgid "Open the Picker at your cursor"
 msgstr ""
 
-#: ui/colours.slint:1720
+#: ui/colours.slint:1777
 msgid "Open the Saved colours list"
 msgstr ""
 
@@ -4218,6 +4218,10 @@ msgstr ""
 
 #: ui/shortcut_texts.slint:59 ui/shortcut_texts.slint:82
 msgid "Open the item’s menu"
+msgstr ""
+
+#: ui/colours.slint:1777
+msgid "Open the list {}"
 msgstr ""
 
 #: ui/help.slint:524
@@ -4268,7 +4272,7 @@ msgstr ""
 msgid "Orange"
 msgstr ""
 
-#: ui/colours.slint:1823
+#: ui/colours.slint:1880
 msgid "Other colour"
 msgstr ""
 
@@ -4316,7 +4320,7 @@ msgstr ""
 msgid "Palette actions…"
 msgstr ""
 
-#: ui/colours.slint:1673
+#: ui/colours.slint:1730
 msgid "Palette name"
 msgstr ""
 
@@ -4402,7 +4406,7 @@ msgstr ""
 msgid "Paste from the first"
 msgstr ""
 
-#: ui/colours.slint:1987
+#: ui/colours.slint:2044
 msgid "Paste into {}"
 msgstr ""
 
@@ -4626,7 +4630,7 @@ msgstr ""
 msgid "Pick a colour from the screen (Colours tab)"
 msgstr ""
 
-#: ui/colours.slint:1394
+#: ui/colours.slint:1406
 msgid "Pick a colour from the screen (Ctrl+I)"
 msgstr ""
 
@@ -4650,7 +4654,7 @@ msgstr ""
 msgid "Pick one and it pastes where you were typing."
 msgstr ""
 
-#: ui/colours.slint:1845
+#: ui/colours.slint:1902
 msgid "Pick the other colour from the screen"
 msgstr ""
 
@@ -4658,7 +4662,7 @@ msgstr ""
 msgid "Pick the tag it goes under. Its own nested tags go with it. Esc closes."
 msgstr ""
 
-#: ui/colours.slint:1447 ui/colours.slint:1474 ui/shortcut_texts.slint:11
+#: ui/colours.slint:1459 ui/colours.slint:1486 ui/shortcut_texts.slint:11
 msgid "Picker"
 msgstr ""
 
@@ -4666,7 +4670,7 @@ msgstr ""
 msgid "Picker position"
 msgstr ""
 
-#: ui/colours.slint:1496
+#: ui/colours.slint:1508
 msgid "Picker style"
 msgstr ""
 
@@ -4954,7 +4958,7 @@ msgstr ""
 msgid "Recent: what you copied, newest first"
 msgstr ""
 
-#: ui/colours.slint:1613 ui/colours.slint:1623 ui/editors.slint:2819 ui/main_window.slint:1696 ui/main_window.slint:4232 ui/symbols.slint:96
+#: ui/colours.slint:1625 ui/colours.slint:1635 ui/editors.slint:2819 ui/main_window.slint:1696 ui/main_window.slint:4232 ui/symbols.slint:96
 msgid "Recently used"
 msgstr ""
 
@@ -4994,7 +4998,7 @@ msgstr ""
 msgid "Release to dock"
 msgstr ""
 
-#: ui/colours.slint:1656
+#: ui/colours.slint:1668
 msgid "Remove all ({})"
 msgstr ""
 
@@ -5014,7 +5018,7 @@ msgstr ""
 msgid "Remove from paste stack"
 msgstr ""
 
-#: ui/colours.slint:1946
+#: ui/colours.slint:2003
 msgid "Remove from recents"
 msgstr ""
 
@@ -5042,7 +5046,7 @@ msgstr ""
 msgid "Remove {} from the list"
 msgstr ""
 
-#: ui/colours.slint:1657
+#: ui/colours.slint:1669
 msgid "Remove {} saved colour"
 msgid_plural "Remove all {} saved colours"
 msgstr[0] ""
@@ -5268,7 +5272,7 @@ msgstr ""
 msgid "Sans-serif"
 msgstr ""
 
-#: ui/colours.slint:1519
+#: ui/colours.slint:1531
 msgid "Saturation and brightness"
 msgstr ""
 
@@ -5276,7 +5280,7 @@ msgstr ""
 msgid "Saturation {} percent, brightness {} percent"
 msgstr ""
 
-#: ui/colours.slint:1698 ui/editors.slint:2374 ui/editors.slint:2840 ui/shortcut_texts.slint:126
+#: ui/colours.slint:1755 ui/editors.slint:2374 ui/editors.slint:2840 ui/shortcut_texts.slint:126
 msgid "Save"
 msgstr ""
 
@@ -5332,23 +5336,27 @@ msgstr ""
 msgid "Save the symbol or the colour (Symbols and Colours tabs)"
 msgstr ""
 
-#: ui/colours.slint:2020
+#: ui/colours.slint:2077
 msgid "Save to"
 msgstr ""
 
-#: ui/colours.slint:1944 ui/colours.slint:1990
+#: ui/colours.slint:2001 ui/colours.slint:2047
 msgid "Save to Saved colours"
 msgstr ""
 
-#: ui/colours.slint:1707
+#: ui/colours.slint:1764
 msgid "Save to a list (Ctrl+Shift+S)"
 msgstr ""
 
-#: ui/colours.slint:1700
+#: ui/colours.slint:1757
 msgid "Save to the Saved colours list (Ctrl+S)"
 msgstr ""
 
-#: ui/colours.slint:1704 ui/colours.slint:1945 ui/colours.slint:1991 ui/main_window.slint:4055 ui/main_window.slint:4060 ui/main_window.slint:4088 ui/panel.slint:4036 ui/panel.slint:4042 ui/panel.slint:4047 ui/panel.slint:4052 ui/panel.slint:4081
+#: ui/colours.slint:1757
+msgid "Save to {} (Ctrl+S)"
+msgstr ""
+
+#: ui/colours.slint:1761 ui/colours.slint:2002 ui/colours.slint:2048 ui/main_window.slint:4055 ui/main_window.slint:4060 ui/main_window.slint:4088 ui/panel.slint:4036 ui/panel.slint:4042 ui/panel.slint:4047 ui/panel.slint:4052 ui/panel.slint:4081
 msgid "Save to…"
 msgstr ""
 
@@ -5356,11 +5364,11 @@ msgstr ""
 msgid "Save what you paste often."
 msgstr ""
 
-#: ui/colours.slint:1653
+#: ui/colours.slint:1665
 msgid "Saved"
 msgstr ""
 
-#: ui/colours.slint:70 ui/colours.slint:1727 ui/command_texts.slint:22
+#: ui/colours.slint:70 ui/colours.slint:1784 ui/command_texts.slint:22
 msgid "Saved colours"
 msgstr ""
 
@@ -5418,11 +5426,11 @@ msgstr ""
 msgid "Saving…"
 msgstr ""
 
-#: ui/colours.slint:1863
+#: ui/colours.slint:1920
 msgid "Scheme"
 msgstr ""
 
-#: ui/colours.slint:1853
+#: ui/colours.slint:1910
 msgid "Schemes"
 msgstr ""
 
@@ -5764,6 +5772,10 @@ msgstr ""
 msgid "Show all items"
 msgstr ""
 
+#: ui/colours.slint:1696 ui/colours.slint:1708
+msgid "Show colours from"
+msgstr ""
+
 #: ui/main_window.slint:2567
 msgid "Show detail pane (Ctrl+Shift+B)"
 msgstr ""
@@ -6084,7 +6096,7 @@ msgstr ""
 msgid "Split-complementary"
 msgstr ""
 
-#: ui/colours.slint:1425 ui/colours.slint:1494
+#: ui/colours.slint:1437 ui/colours.slint:1506
 msgid "Square"
 msgstr ""
 
@@ -6180,7 +6192,7 @@ msgstr ""
 msgid "Support Snipdeck"
 msgstr ""
 
-#: ui/colours.slint:1837
+#: ui/colours.slint:1894
 msgid "Swap the two colours"
 msgstr ""
 
@@ -7134,7 +7146,7 @@ msgstr ""
 msgid "Typing triggers work on Windows only."
 msgstr ""
 
-#: ui/colours.slint:1095
+#: ui/colours.slint:1099
 msgid "UI 3"
 msgstr ""
 
@@ -7286,7 +7298,7 @@ msgstr ""
 msgid "Use"
 msgstr ""
 
-#: ui/colours.slint:1949
+#: ui/colours.slint:2006
 msgid "Use as other colour"
 msgstr ""
 
@@ -7366,7 +7378,7 @@ msgstr ""
 msgid "User guide"
 msgstr ""
 
-#: ui/colours.slint:1572
+#: ui/colours.slint:1584
 msgid "Values as"
 msgstr ""
 
@@ -7378,7 +7390,7 @@ msgstr ""
 msgid "View"
 msgstr ""
 
-#: ui/colours.slint:1717
+#: ui/colours.slint:1774
 msgid "View list"
 msgstr ""
 
@@ -7438,7 +7450,7 @@ msgstr ""
 msgid "What a middle click on a Panel item does."
 msgstr ""
 
-#: ui/colours.slint:1811
+#: ui/colours.slint:1868
 msgid "What a translucent colour is judged over"
 msgstr ""
 
@@ -7462,7 +7474,7 @@ msgstr ""
 msgid "What you copied, newest first."
 msgstr ""
 
-#: ui/colours.slint:1432 ui/colours.slint:1494
+#: ui/colours.slint:1444 ui/colours.slint:1506
 msgid "Wheel"
 msgstr ""
 
@@ -7902,7 +7914,7 @@ msgid_plural "days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/colours.slint:586 ui/colours.slint:687
+#: ui/colours.slint:590 ui/colours.slint:691
 msgid "default"
 msgstr ""
 
@@ -8494,7 +8506,7 @@ msgstr ""
 msgid "{} d ago"
 msgstr ""
 
-#: ui/colours.slint:1534
+#: ui/colours.slint:1546
 msgid "{} degrees"
 msgstr ""
 
@@ -8742,7 +8754,7 @@ msgstr ""
 msgid "{} pastes next"
 msgstr ""
 
-#: ui/colours.slint:1544 ui/colours.slint:1554
+#: ui/colours.slint:1556 ui/colours.slint:1566
 msgid "{} percent"
 msgstr ""
 

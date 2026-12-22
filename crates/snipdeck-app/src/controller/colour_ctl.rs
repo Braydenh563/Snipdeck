@@ -56,6 +56,19 @@ pub struct SaveList {
     pub several_boards: bool,
 }
 
+/// One list the "Saved" section can show.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ColourList {
+    /// The list; `None` is the home list, which may not be made yet.
+    pub id: Option<ListId>,
+    /// Its name.
+    pub name: String,
+    /// The name of its board.
+    pub board: String,
+    /// More than one board exists, so the board is worth showing next to the name.
+    pub several_boards: bool,
+}
+
 /// What the Colours tab shows, as plain data.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ColourView {
@@ -71,17 +84,22 @@ pub struct ColourView {
     pub scheme: Scheme,
     /// Recently used, newest first (at most 24).
     pub recents: Vec<Rgba8>,
-    /// The newest colours of the home list, newest first.
+    /// The newest colours of the shown list, newest first.
     pub saved: Vec<Rgba8>,
-    /// How many colours the home list holds (Remove all takes them all, not only the strip).
+    /// How many colours the shown list holds (Remove all takes them all, not only the strip).
     pub saved_total: usize,
+    /// The lists the "Saved" section can show: the home list, then every palette and every list
+    /// that holds a colour.
+    pub lists: Vec<ColourList>,
+    /// Which of `lists` is shown.
+    pub shown_list: usize,
     /// The picker is open.
     pub picker_open: bool,
     /// Wheel or square.
     pub style: snipdeck_colour::PickerStyle,
     /// The channel set the Values row edits.
     pub input_model: snipdeck_colour::InputModel,
-    /// The home list exists, so "View list" has somewhere to go.
+    /// The shown list exists, so "View list" has somewhere to go.
     pub has_saved_list: bool,
 }
 
@@ -102,6 +120,12 @@ where
     /// Everything the Colours tab draws.
     #[must_use]
     pub fn colour_view(&self) -> ColourView {
+        let lists = self.colour_lists();
+        let shown = self.shown_list_id();
+        let shown_list = lists
+            .iter()
+            .position(|l| l.id.is_some() && l.id == shown)
+            .unwrap_or(0);
         ColourView {
             current: self.colour,
             previous: self.colour_previous,
@@ -111,7 +135,9 @@ where
             recents: ColourRecents::from_saved(&self.settings.colours_recent).list(),
             saved: self.saved_colours().into_iter().map(|(_, c)| c).collect(),
             saved_total: self.saved_total(),
-            has_saved_list: self.home_list_id().is_some(),
+            lists,
+            shown_list,
+            has_saved_list: shown.is_some(),
             picker_open: self.settings.colour_adjust_open,
             style: self.settings.colour_picker_style,
             input_model: self.settings.colour_input_model,
@@ -121,9 +147,15 @@ where
     /// Sets the words the home list is named in the language shown ("Saved colours"), and the
     /// name older versions made it under ("Colours", still found); the controller has no `@tr`.
     pub fn set_colours_list_name(&mut self, name: &str, legacy: &str) {
+        // The binding calls this before every redraw: the list of lists reads the whole library, so
+        // it stays unless the words changed. The home list and its strip cost one list.
+        if self.colours_list_name != name || self.colours_list_legacy_name != legacy {
+            self.colour_lists_cache.take();
+        }
         name.clone_into(&mut self.colours_list_name);
         legacy.clone_into(&mut self.colours_list_legacy_name);
-        self.clear_colour_caches();
+        self.colour_saved_cache.take();
+        self.colour_home_cache.set(HomeCache::Unknown);
         self.rename_legacy_home_list();
     }
 
@@ -364,10 +396,10 @@ where
         self.clear_toast();
     }
 
-    /// "Remove all" beside "Saved" on the Colours tab: every colour item of the home list (not only the 24 the strip
+    /// "Remove all" beside "Saved" on the Colours tab: every colour item of the shown list (not only the 24 the strip
     /// shows) goes to the Trash as one step, with the usual Undo toast. Items of the list that are not colours stay.
     pub fn delete_all_saved_colours(&mut self) {
-        let Some(list) = self.home_list_id() else {
+        let Some(list) = self.shown_list_id() else {
             return;
         };
         let ids: Vec<ItemId> = self
@@ -603,7 +635,85 @@ where
     /// Forgets what the colour view kept: the saved colours and the home list.
     pub(super) fn clear_colour_caches(&self) {
         self.colour_saved_cache.take();
+        self.colour_lists_cache.take();
         self.colour_home_cache.set(HomeCache::Unknown);
+    }
+
+    /// The list chosen for the "Saved" section, when it still exists and is not the home list.
+    fn chosen_list_id(&self) -> Option<ListId> {
+        let id = self
+            .settings
+            .colour_shown_list
+            .as_deref()?
+            .parse::<ListId>()
+            .ok()?;
+        (self.store.list(id).is_ok() && Some(id) != self.home_list_id()).then_some(id)
+    }
+
+    /// The list the "Saved" section shows: the chosen one, else the home list.
+    fn shown_list_id(&self) -> Option<ListId> {
+        self.chosen_list_id().or_else(|| self.home_list_id())
+    }
+
+    /// The lists the "Saved" section can show, read once until the library or the choice changes.
+    fn colour_lists(&self) -> Vec<ColourList> {
+        if let Some(kept) = self.colour_lists_cache.borrow().as_ref() {
+            return kept.clone();
+        }
+        let home = self.home_list_id();
+        let chosen = self.chosen_list_id();
+        let boards = self.store.boards().unwrap_or_default();
+        let several_boards = boards.len() > 1;
+        let mut found = vec![ColourList {
+            id: home,
+            name: self.colours_list_name.clone(),
+            board: String::new(),
+            several_boards: false,
+        }];
+        for board in &boards {
+            for list in self.store.lists(board.id).unwrap_or_default() {
+                if Some(list.id) == home {
+                    // Under the name the user gave it, if they renamed it.
+                    found[0] = ColourList {
+                        id: home,
+                        name: list.name.as_str().to_owned(),
+                        board: board.name.as_str().to_owned(),
+                        several_boards,
+                    };
+                } else if list.view == ListView::Palette
+                    || Some(list.id) == chosen
+                    || self.list_has_colours(list.id)
+                {
+                    found.push(ColourList {
+                        id: Some(list.id),
+                        name: list.name.as_str().to_owned(),
+                        board: board.name.as_str().to_owned(),
+                        several_boards,
+                    });
+                }
+            }
+        }
+        *self.colour_lists_cache.borrow_mut() = Some(found.clone());
+        found
+    }
+
+    /// The "Saved" section shows list `id` from now on; `None` is the home list.
+    pub fn show_colour_list(&mut self, id: Option<ListId>) {
+        self.update_settings(|s| s.colour_shown_list = id.map(|id| id.to_string()));
+        self.clear_colour_caches();
+    }
+
+    /// Where the "Saved" section's Save button (and Ctrl+S) puts a colour: the list it shows.
+    #[must_use]
+    pub fn shown_save_target(&self) -> SaveTarget {
+        self.chosen_list_id()
+            .map_or(SaveTarget::Home, SaveTarget::List)
+    }
+
+    /// "View list": the Panel shows the list the "Saved" section shows.
+    pub fn open_shown_colours(&mut self) -> Vec<Effect> {
+        let list = self.shown_list_id();
+        self.open_colour_list(list)
     }
 
     fn find_home_list_id(&self) -> Option<ListId> {
@@ -753,13 +863,13 @@ where
         title.clone_into(&mut self.pasted_image_title);
     }
 
-    /// The colour items of the home list, newest first (a save appends), at most 24.
+    /// The colour items of the shown list, newest first (a save appends), at most 24.
     #[must_use]
     pub fn saved_colours(&self) -> Vec<(ItemId, Rgba8)> {
         self.saved_cached().0
     }
 
-    /// How many colour items the home list holds, not only the newest the strip shows.
+    /// How many colour items the shown list holds, not only the newest the strip shows.
     fn saved_total(&self) -> usize {
         self.saved_cached().1
     }
@@ -794,9 +904,9 @@ where
         vec![Effect::EditItem(id)]
     }
 
-    /// The newest colours of the home list for the strip, and how many it holds in all.
+    /// The newest colours of the shown list for the strip, and how many it holds in all.
     fn read_saved_colours(&self) -> (Vec<(ItemId, Rgba8)>, usize) {
-        let Some(list) = self.home_list_id() else {
+        let Some(list) = self.shown_list_id() else {
             return (Vec::new(), 0);
         };
         self.store
@@ -821,7 +931,12 @@ where
 
     /// "Saved colours": the Panel shows the home list, and the Colours tab steps aside.
     pub fn open_saved_colours(&mut self) -> Vec<Effect> {
-        let Some(list) = self.home_list_id() else {
+        let list = self.home_list_id();
+        self.open_colour_list(list)
+    }
+
+    fn open_colour_list(&mut self, list: Option<ListId>) -> Vec<Effect> {
+        let Some(list) = list else {
             return Vec::new();
         };
         if let Ok(l) = self.store.list(list)

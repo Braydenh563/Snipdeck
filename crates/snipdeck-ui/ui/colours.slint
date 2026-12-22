@@ -168,7 +168,11 @@ export global ColourState {
     in property <string> target;
     in property <bool> eyedropper-available: false;
     in property <bool> has-saved-list: false;
-    // How many colours the home list holds (the strip shows the newest 24): Remove all names it.
+    // The lists the "Saved" section can show (the home list first) and the one it shows.
+    in property <[string]> lists;
+    in property <int> shown-list: 0;
+    callback list-picked(int);
+    // How many colours the shown list holds (the strip shows the newest 24): Remove all names it.
     in property <int> saved-count: 0;
     in property <bool> eyedropper-running: false;
     // "Save to…": every list of every board, then "New list…" and "New palette…" (the host maps the index back).
@@ -1196,7 +1200,13 @@ export component ColoursView inherits Rectangle {
     // The inline drop-downs ("Values as", "Scheme"): Esc closes the list, not the Panel.
     property <bool> model-open: false;
     property <bool> scheme-open: false;
-    property <bool> any-dropdown: root.model-open || root.scheme-open;
+    property <bool> list-open: false;
+    property <bool> list-focused: false;
+    property <int> list-refocus: 0;
+    property <bool> any-dropdown: root.model-open || root.scheme-open || root.list-open;
+    // The name of another list than the home list, when the "Saved" section shows one ("" otherwise).
+    property <string> other-list: ColourState.shown-list > 0 && ColourState.shown-list < ColourState.lists.length
+        ? ColourState.lists[ColourState.shown-list] : "";
     property <int> popup-now: ColourState.popup;
     property <int> save-to-now: ColourState.save-to-ticks;
     property <int> type-now: ColourState.type-ticks;
@@ -1304,6 +1314,8 @@ export component ColoursView inherits Rectangle {
             other-field.focus();
         } else if (stop == 11) {
             save-to.take-focus();
+        } else if (stop == 12 && ColourState.lists.length > 1) {
+            root.list-refocus += 1;
         } else {
             input.focus();
         }
@@ -1667,6 +1679,51 @@ export component ColoursView inherits Rectangle {
                         }
                     }
                 }
+                // Which list the section shows: only with more than the home list to choose from, and never
+                // taken from under the keyboard (picking the home list can leave it alone).
+                if ColourState.lists.length > 1 || root.list-focused: Rectangle {
+                    height: list-box.preferred-height + Space.s1;
+                    // The Save to… menu hands the keyboard back here (`restore-focus`).
+                    property <int> focus-seq: root.list-refocus;
+                    changed focus-seq => { list-field.focus(); }
+                    list-box := VerticalLayout {
+                        x: Space.s2;
+                        y: 0px;
+                        width: parent.width - 2 * Space.s2;
+                        height: self.preferred-height;
+                        spacing: Space.s1;
+                        list-caption := Text {
+                            text: @tr("Show colours from");
+                            font-family: Fonts.sans;
+                            font-size: Type.sm;
+                            color: Theme.text-secondary;
+                            wrap: word-wrap;
+                            // The field already says it.
+                            accessible-role: none;
+                        }
+                        list-field := SelectField {
+                            options: ColourState.lists;
+                            current: ColourState.shown-list;
+                            open <=> root.list-open;
+                            label: @tr("Show colours from");
+                            chosen(i) => {
+                                // The pick hands the keyboard back to this field: hold it before the choices change.
+                                root.list-focused = true;
+                                ColourState.list-picked(i);
+                            }
+                            changed has-focus => {
+                                // Its own open list takes the focus for a while: the field must outlive that.
+                                if (self.has-focus) {
+                                    root.list-focused = true;
+                                    root.last-stop = 12;
+                                    root.reveal(self.absolute-position.y, self.height);
+                                } else if (!self.open && !self.returning) {
+                                    root.list-focused = false;
+                                }
+                            }
+                        }
+                    }
+                }
                 // The palette a "New palette…" save just made: its name, selected, ready to be typed over.
                 if ColourState.rename-open: TextField {
                     text <=> ColourState.rename-text;
@@ -1697,7 +1754,7 @@ export component ColoursView inherits Rectangle {
                     Button {
                         text: @tr("Save");
                         size: ButtonSize.sm;
-                        tooltip: @tr("Save to the Saved colours list (Ctrl+S)");
+                        tooltip: root.other-list == "" ? @tr("Save to the Saved colours list (Ctrl+S)") : @tr("Save to {} (Ctrl+S)", root.other-list);
                         clicked => { ColourState.save(-1); }
                     }
                     save-to := Button {
@@ -1717,14 +1774,14 @@ export component ColoursView inherits Rectangle {
                         text: @tr("View list");
                         size: ButtonSize.sm;
                         variant: ButtonVariant.ghost;
-                        tooltip: @tr("Open the Saved colours list");
+                        tooltip: root.other-list == "" ? @tr("Open the Saved colours list") : @tr("Open the list {}", root.other-list);
                         enabled: ColourState.has-saved-list;
                         clicked => { ColourState.open-saved(); }
                     }
                 }
                 if ColourState.saved.length > 0: ChipGrid {
                     chips: ColourState.saved;
-                    group-label: @tr("Saved colours");
+                    group-label: root.other-list == "" ? @tr("Saved colours") : root.other-list;
                     can-remove: true;
                     focus-request: root.saved-focus;
                     selected <=> root.saved-sel;
