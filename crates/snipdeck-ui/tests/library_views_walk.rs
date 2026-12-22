@@ -611,11 +611,21 @@ fn the_nest_dialog_lists_its_places_inside_its_card_and_reports_the_pick() {
                         if rows.iter().any(|r| r.label == w) {
                             continue;
                         }
-                        rows.extend(
-                            all(&h)
-                                .into_iter()
-                                .find(|b| b.role == Role::Button && b.label == w),
+                        // Only a row the list shows whole counts: one scrolled out of it is not reached.
+                        let view = ElementQuery::from_root(&h.component)
+                            .match_id("TagManager::nest-list")
+                            .find_first()
+                            .expect("the list");
+                        let (top, end) = (
+                            view.absolute_position().y,
+                            view.absolute_position().y + view.size().height,
                         );
+                        rows.extend(all(&h).into_iter().find(|b| {
+                            b.role == Role::Button
+                                && b.label == w
+                                && b.y >= top - 0.5
+                                && b.y + b.h <= end + 0.5
+                        }));
                     }
                     if turn == 0 {
                         first_view = rows.len();
@@ -628,6 +638,9 @@ fn the_nest_dialog_lists_its_places_inside_its_card_and_reports_the_pick() {
                         &support::key(slint::platform::Key::Tab),
                     );
                     let _ = settle_quietly(&h);
+                }
+                if height == 700 && first_view != 3 {
+                    problems.push(format!("{at}: only {first_view} of 3 places show on open"));
                 }
                 if rows.len() != 3 {
                     problems.push(format!(

@@ -68,10 +68,14 @@ fn tags(width: u32, height: u32, scale: f32) -> Harness<TagManager> {
 #[test]
 fn the_new_tag_field_and_its_buttons_fit_in_longer_languages() {
     let mut bad = Vec::new();
-    for (code, scale) in [("fr", 1.25), ("de", 1.5), ("de", 2.25), ("fr", 2.25)] {
+    // At the window's own smallest width, which is narrower than it opens.
+    for (code, scale) in LANGUAGES
+        .iter()
+        .flat_map(|code| [1.0, 1.25, 1.5, 2.25].map(|scale| (*code, scale)))
+    {
         let h = tags(440, 700, scale);
         language(code);
-        let width = (h.component.get_min_window_width().ceil() as u32).max(440);
+        let width = h.component.get_min_window_width().ceil() as u32;
         drop(h);
         let h = tags(width, 900, scale);
         language(code);
@@ -96,30 +100,40 @@ fn the_new_tag_field_and_its_buttons_fit_in_longer_languages() {
 }
 
 #[test]
-fn tab_keeps_every_nest_place_inside_a_short_tags_window() {
-    let h = tags(604, 520, 2.25);
+fn tab_keeps_every_nest_place_inside_its_list_in_a_short_tags_window() {
     let names: Vec<SharedString> = (0..8).map(|i| format!("place {i}").into()).collect();
-    h.component
-        .set_nest_labels(ModelRc::new(VecModel::from(names)));
-    h.component
-        .set_nest_targets(ModelRc::new(VecModel::from((0..8).collect::<Vec<i32>>())));
-    h.component.set_nest_index(0);
-    h.settle();
-    let w = h.component.window();
-    for _ in 0..8 {
-        press(w, &key(Key::Tab));
+    for list in ["TagManager::nest-list", "TagManager::under-list"] {
+        let h = tags(604, 520, 2.25);
+        if list == "TagManager::nest-list" {
+            h.component
+                .set_nest_labels(ModelRc::new(VecModel::from(names.clone())));
+            h.component
+                .set_nest_targets(ModelRc::new(VecModel::from((0..8).collect::<Vec<i32>>())));
+            h.component.set_nest_index(0);
+        } else {
+            h.component
+                .set_paths(ModelRc::new(VecModel::from(names.clone())));
+            h.component.set_options_open(true);
+        }
         h.settle();
+        let w = h.component.window();
+        let mut seen = false;
+        for _ in 0..24 {
+            press(w, &key(Key::Tab));
+            h.settle();
+            let view = by_id(&h.component, list);
+            let view = view.first().expect("the list");
+            seen |= buttons(&h.component).iter().any(|b| {
+                b.accessible_label().as_deref() == Some("place 7")
+                    && b.absolute_position().y >= view.absolute_position().y - 0.5
+                    && bottom(b) <= bottom(view) + 0.5
+            });
+        }
+        assert!(
+            seen,
+            "{list}: Tab never showed the last place inside the list"
+        );
     }
-    let last = buttons(&h.component)
-        .into_iter()
-        .find(|b| b.accessible_label().as_deref() == Some("place 7"))
-        .expect("the last place");
-    assert!(
-        bottom(&last) <= 520.0 && last.absolute_position().y >= 0.0,
-        "{}..{}",
-        last.absolute_position().y,
-        bottom(&last)
-    );
 }
 
 #[test]
@@ -178,6 +192,14 @@ fn the_recent_question_is_on_screen_at_225_percent_in_every_language() {
             view.first().expect("view"),
             question.first().expect("question"),
         );
+        // The explanation is under the choice, so the choice has to say it too.
+        let said = question
+            .first()
+            .and_then(ElementHandle::accessible_description)
+            .unwrap_or_default();
+        if said.len() < 40 {
+            bad.push(format!("{code}: the question is described as {said:?}"));
+        }
         if bottom(q) + 4.0 > bottom(view) {
             bad.push(format!("{code}: ends {} in {}", bottom(q), bottom(view)));
         }

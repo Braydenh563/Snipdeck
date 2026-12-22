@@ -408,9 +408,10 @@ export component OnboardingWindow inherits Window {
                                 label: @tr("Also keep what I copy?");
                                 options: [@tr("Yes"), @tr("No")];
                                 current: root.recent-history ? 0 : 1;
+                                accessible-description: recent-why.text;
                                 chosen(i) => { root.recent-history-toggled(i == 0); }
                             }
-                            Text {
+                            recent-why := Text {
                                 text: @tr("Recent keeps the text you copy, on this computer only, for the last {} copies or {} day, whichever comes first. Passwords from password managers and sensitive items are never kept. You can change this any time in Settings." | "Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and sensitive items are never kept. You can change this any time in Settings." % root.recent-max-days, root.recent-max-entries, root.recent-max-days);
                                 color: Theme.text-secondary;
                                 font-family: Fonts.sans;
