@@ -3170,7 +3170,7 @@ export component MainWindow inherits Window {
                                 property <bool> last-drop: end-drop.has-drag && i == root.rows.length - 1;
                                 if row-drop.has-drag || last-drop: drop-line := Rectangle {
                                     x: root.ring;
-                                    y: last-drop || row-from >= 0 && row-from < i ? (row.is-header ? parent.height - 1px : card.y + card.height - 1px) : 0px;
+                                    y: last-drop || (row-from >= 0 && row-from < i) ? (row.is-header ? parent.height - 1px : card.y + card.height - 1px) : 0px;
                                     width: parent.width - 2 * root.ring;
                                     height: 2px;
                                     background: Theme.accent;
@@ -3353,7 +3353,7 @@ export component MainWindow inherits Window {
                                     // comes from before, ahead of it otherwise.
                                     property <bool> last-drop: grid-end-drop.has-drag && root.tile-index(r, c) == root.rows.length - 1;
                                     if tile-drop.has-drag || last-drop: tile-drop-line := Rectangle {
-                                        x: last-drop || tile-drop.tile-from >= 0 && tile-drop.tile-from < root.tile-index(r, c) ? parent.width - 2px : 0px;
+                                        x: last-drop || (tile-drop.tile-from >= 0 && tile-drop.tile-from < root.tile-index(r, c)) ? parent.width - 2px : 0px;
                                         width: 2px;
                                         height: parent.height;
                                         background: Theme.accent;

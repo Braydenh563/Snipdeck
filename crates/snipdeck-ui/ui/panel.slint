@@ -3032,7 +3032,7 @@ export component PanelWindow inherits Window {
                                     }
                                     // The drop target: a 2px accent line where the dragged row would land: below this row when it
                                     // comes from above, above it otherwise (Cards: a vertical line at the tile's side).
-                                    property <bool> after: last-drop || row-from >= 0 && row-from < i;
+                                    property <bool> after: last-drop || (row-from >= 0 && row-from < i);
                                     property <bool> last-drop: end-drop.has-drag && i == root.rows.length - 1;
                                     if row-drop.has-drag || last-drop: drop-line := Rectangle {
                                         x: root.cols > 1 ? (after ? parent.width - 1px : -1px) : 0px;
