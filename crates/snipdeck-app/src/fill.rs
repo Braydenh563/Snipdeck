@@ -656,7 +656,9 @@ mod tests {
             m.set_value(i, "");
         }
         assert_eq!(preview(&m), "Order for ‹Customer›, ‹Qty›, ‹Note›");
-        // The template gave each a default, so none stops the form, and the paste has no marker.
+        // Each had a suggestion, so the form says so once; sent after that, the paste has no marker.
+        assert_eq!(m.missing(), [0, 1, 2].map(|i| (i, Missing::Emptied)));
+        m.mark_emptied();
         assert_eq!(m.missing(), []);
         assert_eq!(m.answers()["Customer"], "");
     }
@@ -733,8 +735,10 @@ mod tests {
         );
         m.set_value(0, "Ada");
         assert_eq!(m.first_missing(), None);
-        // A field with a default may be cleared on purpose.
+        // A field with a default may be cleared on purpose: the form says so once, then lets it through.
         m.set_value(1, "");
+        assert_eq!(m.first_missing(), Some((1, Missing::Emptied)));
+        m.mark_emptied();
         assert_eq!(m.first_missing(), None);
         assert_eq!(m.answers()["Nick"], "");
     }
