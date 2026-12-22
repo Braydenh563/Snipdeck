@@ -1020,6 +1020,27 @@ fn with_dependants<'a>(stack: impl Iterator<Item = &'a Step>, at: usize, redo: b
     gone
 }
 
+/// Which steps of a stack to forget (bottom first): those `lost` names, and the ones below that
+/// placed rows or groups where a lost one placed them again. Without the later step, taking the
+/// earlier one back would put a row inside a group that moved, or out of a list it went to.
+fn with_older_places(stack: &[&Step], mut lost: Vec<bool>, redo: bool) -> Vec<bool> {
+    let places = |s: &Step| s.changes.iter().any(Change::places);
+    for i in (0..stack.len()).rev() {
+        lost[i] = lost[i]
+            || (places(stack[i])
+                && (i + 1..stack.len()).any(|g| {
+                    lost[g]
+                        && places(stack[g])
+                        && if redo {
+                            stack[i].depends(stack[g], true)
+                        } else {
+                            stack[g].overlaps(stack[i])
+                        }
+                }));
+    }
+    lost
+}
+
 /// The undo and redo stacks.
 #[derive(Debug, Default)]
 pub struct History {
@@ -1224,7 +1245,22 @@ impl History {
 
     /// Step `id` can never be undone: forget it.
     pub fn drop_undo(&mut self, id: u64) {
-        self.undo.retain(|s| s.id != id);
+        let lost = self.undo.iter().map(|s| s.id == id).collect();
+        self.forget_undo(lost);
+    }
+
+    /// Forgets the undo steps `lost` names (bottom first), as [`with_older_places`] says.
+    fn forget_undo(&mut self, lost: Vec<bool>) {
+        let steps: Vec<&Step> = self.undo.iter().collect();
+        let mut lost = with_older_places(&steps, lost, false).into_iter();
+        self.undo.retain(|_| !lost.next().unwrap_or(false));
+    }
+
+    /// The same for the steps waiting in Redo.
+    fn forget_redo(&mut self, lost: Vec<bool>) {
+        let steps: Vec<&Step> = self.redo.iter().collect();
+        let mut lost = with_older_places(&steps, lost, true).into_iter();
+        self.redo.retain(|_| !lost.next().unwrap_or(false));
     }
 
     /// Undo reached the barrier step `id` (an edit of a sensitive item whose text is not kept):
@@ -1245,13 +1281,15 @@ impl History {
                 || (s.forget_gone(&mut |t| matches!(t, Trashable::Item(id) if named.contains(&id)))
                     && !s.overlaps(&barrier))
         };
-        let mut index = 0;
-        self.undo.retain_mut(|s| {
-            let older = index < at;
-            index += 1;
-            !older || keep(s)
-        });
-        self.redo.retain_mut(keep);
+        let lost = self
+            .undo
+            .iter_mut()
+            .enumerate()
+            .map(|(i, s)| i < at && !keep(s))
+            .collect();
+        self.forget_undo(lost);
+        let lost = self.redo.iter_mut().map(|s| !keep(s)).collect();
+        self.forget_redo(lost);
     }
 
     /// The step on top of the redo stack was redone: Undo can take it back again.
@@ -1277,15 +1315,23 @@ impl History {
 
     /// The step on top of the redo stack can never be redone: forget it.
     pub fn drop_redo(&mut self) {
-        self.redo.pop();
+        let mut lost = vec![false; self.redo.len()];
+        if let Some(top) = lost.last_mut() {
+            *top = true;
+        }
+        self.forget_redo(lost);
     }
 
     /// A purge removed what `gone` accepts: each step loses the parts that were about it, so a
     /// bulk delete still brings back the items that are left; a step that cannot be applied
     /// without it, or that placed it, is forgotten, in both stacks.
     pub fn forget_gone(&mut self, mut gone: impl FnMut(Trashable) -> bool) {
-        self.undo.retain_mut(|s| s.forget_gone(&mut gone));
-        self.redo.retain_mut(|s| s.forget_gone(&mut gone));
+        let lost = self.undo.iter_mut().map(|s| !s.forget_gone(&mut gone));
+        let lost = lost.collect();
+        self.forget_undo(lost);
+        let lost = self.redo.iter_mut().map(|s| !s.forget_gone(&mut gone));
+        let lost = lost.collect();
+        self.forget_redo(lost);
     }
 
     /// Forgets everything (the library changed under it: a restore from a backup).
