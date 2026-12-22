@@ -1854,8 +1854,13 @@ fn docking_by_drag_at_a_new_resolution_keeps_the_dock_of_the_old_one() {
     let changed = display_at(1920, 1200);
     w.targets.set_monitors(vec![changed.clone()]);
     press(&mut w, (1700, 110), open_rect(DockEdge::Right));
-    pull(&mut w, (1700, 200));
+    // Off the edge, and held at it again.
+    pull(&mut w, (1000, 200));
+    pull(&mut w, (1919, 200));
+    advance(&w, 2_000);
+    pull(&mut w, (1919, 200));
     w.ctl.drag_end();
+    assert!(w.ctl.placement(&changed).is_some());
     assert_eq!(w.ctl.dock_edge(), Some(DockEdge::Right));
     w.targets.set_monitors(vec![display()]);
     w.ctl.restore_frame(&display());

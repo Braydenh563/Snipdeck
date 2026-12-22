@@ -380,6 +380,8 @@ fn a_part_left_on_a_stuck_clipboard_is_cleared_beside_an_earlier_secret() {
     w.ctl.services.clipboard.writes_left = Some(1);
     w.ctl.services.clipboard.stuck = true;
     assert_eq!(w.ctl.use_item(id, UseMode::Paste), UseResult::Failed);
+    // Which of the two is there cannot be told: both wait.
+    assert_eq!(w.ctl.clipboard_clears.len(), 2);
     w.ctl.services.clipboard.stuck = false;
     w.ctl.services.clipboard.writes_left = None;
     assert_cleared(&mut w, "the part");
