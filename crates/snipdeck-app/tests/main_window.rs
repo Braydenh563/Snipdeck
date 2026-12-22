@@ -2764,7 +2764,15 @@ fn a_list_that_was_empty_keeps_undoing_with_the_keyboard() {
             }
             assert_eq!(r.titles(), all, "{at}: all of them, in their places");
             tap(&r, Key::Home);
-            tap(&r, Key::DownArrow);
+            // Down goes to the next row of cards in Tile, Right to the next card.
+            tap(
+                &r,
+                if view == MainView::Tile {
+                    Key::RightArrow
+                } else {
+                    Key::DownArrow
+                },
+            );
             tap(&r, Key::Delete);
             let mut rest = all.clone();
             rest.remove(1);

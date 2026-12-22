@@ -1989,11 +1989,12 @@ export component ItemEditor inherits Window {
                                         for tag[i] in root.tags: Rectangle {
                                             // The keyboard was on a chip that went: the nearest ticked one after it takes it, else the
                                             // nearest before it (`rank`), else it stays on "Choose tags". A tag that was only
-                                            // typed in leaves the model, so the next one may stand in its place.
+                                            // typed in leaves the model, so the next one may stand in its place; with none left the
+                                            // chip that is just going must not take the keyboard with it.
                                             property <int> rank: i >= tags-row.gone ? i - tags-row.gone : 1000 + tags-row.gone - i;
                                             property <int> asks: tags-row.asks;
                                             changed asks => {
-                                                if (tag.checked && self.rank < tags-row.nearest) {
+                                                if (root.tags-on > 0 && tag.checked && self.rank < tags-row.nearest) {
                                                     tags-row.nearest = self.rank;
                                                     chip.focus();
                                                 }

@@ -1523,6 +1523,11 @@ export component PanelWindow inherits Window {
             forward-focus: rest;
             // Not a Tab stop: Tab wraps from the footer to the header, and the list has its own place (M2).
             focus-on-tab-navigation: false;
+            // A click on an empty part of the Panel lands here; the list or the search takes it on, or Delete and Enter
+            // would be dead (the same as in Main).
+            changed has-focus => {
+                if (self.has-focus && !root.overlay-open) { root.focus-typing(); }
+            }
 
             // Where the focus waits while the Panel has not the keyboard (see `park-focus`). Inside `scope`, so a
             // key that does arrive still meets the shortcuts; no size, no Tab stop, nothing for a screen reader.
