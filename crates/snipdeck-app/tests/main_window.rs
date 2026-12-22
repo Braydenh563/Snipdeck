@@ -2843,6 +2843,15 @@ fn a_drop_below_the_last_card_puts_it_at_the_end() {
     });
 }
 
+/// How far the view on show is scrolled.
+fn offset(r: &Rig) -> f32 {
+    if r.ui.get_view() == MainView::Tile {
+        r.ui.get_grid_scroll_y()
+    } else {
+        r.ui.get_scroll_y()
+    }
+}
+
 /// The dragged row has scrolled out of the list: the list has no such row any more.
 fn lift_and_scroll_away(r: &Rig) -> slint::LogicalPosition {
     let from = lift(r, "Card 02");
@@ -2850,7 +2859,7 @@ fn lift_and_scroll_away(r: &Rig) -> slint::LogicalPosition {
     for _ in 0..90 {
         pass(16);
     }
-    assert!(r.ui.get_scroll_y().abs() > 200.0, "the list scrolled");
+    assert!(offset(r).abs() > 200.0, "the list scrolled");
     from
 }
 
@@ -2863,11 +2872,11 @@ fn a_drag_that_left_the_list_leaves_it_at_rest() {
             let away = slint::LogicalPosition::new(from.x, 8.0);
             point(&r, away);
             pass(32);
-            let at = r.ui.get_scroll_y();
+            let at = offset(&r);
             for _ in 0..20 {
                 pass(16);
             }
-            assert!((r.ui.get_scroll_y() - at).abs() < 0.5, "it stands still");
+            assert!((offset(&r) - at).abs() < 0.5, "it stands still");
             for id in ["MainWindow::drop-line", "MainWindow::tile-drop-line"] {
                 assert_eq!(ElementHandle::find_by_element_id(&r.ui, id).count(), 0);
             }
