@@ -2189,6 +2189,7 @@ fn every_warning() -> Vec<snipdeck_portable::Warning> {
         W::SensitiveOmittedByExport { count: 4 },
         W::SkippedByExport { count: 2 },
         W::LossyText { name: name() },
+        W::WindowsText { name: name() },
         W::TooLarge {
             name: name(),
             size: 6_000_000,
@@ -2219,6 +2220,7 @@ fn every_warning() -> Vec<snipdeck_portable::Warning> {
             | W::SensitiveOmittedByExport { .. }
             | W::SkippedByExport { .. }
             | W::LossyText { .. }
+            | W::WindowsText { .. }
             | W::TooLarge { .. }
             | W::Empty { .. }
             | W::Unreadable { .. }
@@ -2291,6 +2293,21 @@ fn every_note() -> Vec<snipdeck_portable::Note> {
             title_chars: 200,
             source_chars: 100,
         },
+        N::FirstRowImported { file: s("a.csv") },
+        N::UnclosedQuote {
+            file: s("a.csv"),
+            row: 3,
+        },
+        N::GroupsFolded {
+            count: 2,
+            list: s("Imported"),
+        },
+        N::TriggerOnSensitive {
+            item: s("Bank PIN"),
+            trigger: s(";pin"),
+        },
+        N::ClipsUnreadable { count: 4 },
+        N::SecretsLeftOut { count: 5 },
     ];
     for n in &all {
         match n {
@@ -2312,7 +2329,13 @@ fn every_note() -> Vec<snipdeck_portable::Note> {
             | N::TriggerTooShort { .. }
             | N::TriggerTaken { .. }
             | N::TriggerOverlap { .. }
-            | N::TitleCut { .. } => {}
+            | N::TitleCut { .. }
+            | N::FirstRowImported { .. }
+            | N::UnclosedQuote { .. }
+            | N::GroupsFolded { .. }
+            | N::TriggerOnSensitive { .. }
+            | N::ClipsUnreadable { .. }
+            | N::SecretsLeftOut { .. } => {}
         }
     }
     all
@@ -2338,7 +2361,11 @@ fn note_args(n: &snipdeck_portable::Note) -> Vec<String> {
         | N::NoText { what } => v(&[what]),
         N::DateFormat { what, format } => v(&[what, format]),
         N::FormField { what, name } => v(&[what, name]),
-        N::ColumnsCut { file } => v(&[file]),
+        N::ColumnsCut { file } | N::FirstRowImported { file } => v(&[file]),
+        N::UnclosedQuote { file, row } => vec![file.clone(), row.to_string()],
+        N::GroupsFolded { count, list } => vec![count.to_string(), list.clone()],
+        N::TriggerOnSensitive { item, trigger } => v(&[item, trigger]),
+        N::ClipsUnreadable { count } | N::SecretsLeftOut { count } => vec![count.to_string()],
         N::TriggerTooShort { title, trigger } | N::TriggerTaken { title, trigger } => {
             v(&[title, trigger])
         }

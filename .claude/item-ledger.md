@@ -74,3 +74,4 @@ date | item | type | rung | rework | note
 2026-11-11 | Blind-test fixes (README hotkeys, wording, Hello prerequisites, header menu) | docs | sonnet | 1 | 
 2026-11-11 | ux-auditor findings (search gap, toast wrap, shortcuts clip, keycap or, palette width, header a11y, descriptions) | ui | sonnet | 1 | 
 2026-11-12 | Final polish: ux-auditor re-check fixes (group rename keys, Main header height, toast kind) | review | opus | 1 | 
+2026-12-22 | Package 3 PR 1: import encoding, CSV, Ditto, names, history secrets, Explorer toast | bug | sonnet | 1 | reviewer: 2 high, 2 medium, 3 low; 6 fixed, rest noted in PR; cost not measured
