@@ -26,6 +26,7 @@ import { IconButton, IconButtonSize } from "components/icon-button.slint";
 import { TextField, FieldError } from "components/text_field.slint";
 import { FindBar } from "components/find-bar.slint";
 import { AskBar, AskButton } from "components/ask-bar.slint";
+import { LearnedQuestion, LearnedQuestions } from "components/learned-questions.slint";
 import { Toggle, Radio } from "components/choice.slint";
 import { Tag } from "components/tag.slint";
 import { Swatch } from "components/swatch.slint";
@@ -745,6 +746,13 @@ export component ItemEditor inherits Window {
     out property <string> title-count: @tr("{} of {} characters", root.item-title.character-count, root.title-max);
     // The template was worked out from the items the user selected: a line under the text says so.
     in property <bool> learned: false;
+    // Its questions, for as long as this editor is open. `question-asked`: whether the text still asks this name;
+    // `question-renamed`: the host changes the text and the row.
+    in property <[LearnedQuestion]> learned-questions;
+    pure callback question-asked(text: string, name: string) -> bool;
+    callback question-renamed(index: int, name: string);
+    property <int> questions-focus-request: 0;
+    public function focus-questions() { root.questions-focus-request += 1; }
     in property <string> content-error;
     // The text is over one part (16 KB, SPEC §5.4): the field shows `parts[part-index]` and the host keeps the rest, so a
     // keystroke never re-shapes more than a part. `content-size` is the whole text's size ("2.4 MB"). The host puts the
@@ -1085,7 +1093,7 @@ export component ItemEditor inherits Window {
     changed kind-index => { root.source-focus-request = 0; }
     // The host starts filling the window for another item: a request left from the last one must not reach a path
     // field that the new values make (its init would take the focus from the title).
-    public function clear-focus-requests() { root.source-focus-request = 0; }
+    public function clear-focus-requests() { root.source-focus-request = 0; root.questions-focus-request = 0; }
     function back-to-form() {
         root.preview-on = false;
         // The first error in reading order: the text or path, then the title.
@@ -1400,6 +1408,23 @@ export component ItemEditor inherits Window {
                         text-col := VerticalLayout {
                             width: parent.width;
                             spacing: Space.s2;
+                        if root.learned && root.kind-index == 3 && root.learned-questions.length > 0: LearnedQuestions {
+                            width: parent.width;
+                            padding-bottom: Space.s2;
+                            questions: root.learned-questions;
+                            // Only one part of a very long text is here to look in.
+                            asked(name) => { return root.content-large || root.question-asked(root.content, name); }
+                            focus-request: root.questions-focus-request;
+                            renamed(i, name) => {
+                                root.question-renamed(i, name);
+                                // The text Undo would bring back has the old names.
+                                root.has-backup = false;
+                                root.asked-from-kind = -1;
+                                root.content-changed = true;
+                                root.touch();
+                            }
+                            control-focused(y, h) => { root.reveal-field(y, h); }
+                        }
                         if root.text-kind && root.kind-index != 2 && root.find-open: FindBar {
                             width: parent.width;
                             find-text <=> root.find-text;

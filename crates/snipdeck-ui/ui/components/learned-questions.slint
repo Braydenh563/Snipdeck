@@ -1,0 +1,79 @@
+import { Theme, Type, Space, Fonts } from "../theme.slint";
+import { TextField } from "text_field.slint";
+
+// One question of a template worked out from the user's items.
+export struct LearnedQuestion {
+    // Its name in the template now.
+    name: string,
+    // What its box holds: the name, or something that cannot be used.
+    typed: string,
+    // What the items have there: "Ana, Ben".
+    examples: string,
+    // 0 fine, 1 the box is empty, 2 another question has the name.
+    problem: int,
+}
+
+// The questions of a template made from items, each with a box for its name and what the items have there. A name typed
+// here changes the template at once, so nobody has to know the curly brackets.
+export component LearnedQuestions inherits VerticalLayout {
+    in property <[LearnedQuestion]> questions;
+    // Whether the template still asks this name: a question deleted from the text has no row.
+    pure callback asked(name: string) -> bool;
+    // Bump to take the keyboard to the first name.
+    in property <int> focus-request;
+    callback renamed(index: int, name: string);
+    // A box took the focus: the host may scroll it into view.
+    callback control-focused(y: length, h: length);
+    spacing: Space.s2;
+
+    Text {
+        text: @tr("Questions");
+        color: Theme.text-primary;
+        font-family: Fonts.sans;
+        font-size: Type.sm;
+        font-weight: Type.medium;
+        accessible-role: none;
+    }
+    Text {
+        text: @tr("Snipdeck asks these each time you use the template. Give each one a name you will recognise.");
+        color: Theme.text-secondary;
+        font-family: Fonts.sans;
+        font-size: Type.sm;
+        wrap: word-wrap;
+    }
+    for q[i] in root.questions: VerticalLayout {
+        if root.asked(q.name): HorizontalLayout {
+            spacing: Space.s3;
+            VerticalLayout {
+                alignment: start;
+                horizontal-stretch: 1;
+                preferred-width: 0px;
+                min-width: 0px;
+                TextField {
+                    label: @tr("Name of question {}", i + 1);
+                    description: example.text;
+                    text: q.typed;
+                    error: q.problem == 1 ? @tr("Give the question a name.")
+                        : q.problem == 2 ? @tr("Another question already has this name. Choose a different one.") : "";
+                    focus-request: i == 0 ? root.focus-request : 0;
+                    edited(t) => { root.renamed(i, t); }
+                    changed has-focus => {
+                        if (self.has-focus) { root.control-focused(self.absolute-position.y, self.height); }
+                    }
+                }
+            }
+            example := Text {
+                horizontal-stretch: 1;
+                preferred-width: 0px;
+                min-width: 0px;
+                text: @tr("In your items: {}", q.examples);
+                color: Theme.text-secondary;
+                font-family: Fonts.sans;
+                font-size: Type.sm;
+                wrap: word-wrap;
+                vertical-alignment: center;
+                accessible-role: none;
+            }
+        }
+    }
+}

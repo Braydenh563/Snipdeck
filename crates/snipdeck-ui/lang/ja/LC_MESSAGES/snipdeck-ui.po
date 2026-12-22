@@ -502,8 +502,8 @@ msgstr "選択肢の前に付けると、最初に選ばれる選択肢になり
 msgid "Below"
 msgstr "下"
 
-msgid "Blank"
-msgstr "空欄"
+msgid "Blank {}"
+msgstr "空欄 {}"
 
 msgid "Blue"
 msgstr "青"
@@ -2033,6 +2033,9 @@ msgstr[0] "{} 件のスニペットを取り込みました"
 msgid "Import…"
 msgstr "取り込む…"
 
+msgid "In your items: {}"
+msgstr "スニペットの内容：{}"
+
 msgid "Include"
 msgstr "含める"
 
@@ -2612,6 +2615,9 @@ msgstr "名前"
 
 msgid "Name for the new tag"
 msgstr "新しいタグの名前"
+
+msgid "Name of question {}"
+msgstr "質問 {} の名前"
 
 msgid "Name of the question"
 msgstr "質問の名前"
@@ -3542,6 +3548,9 @@ msgstr "端から引き離すとフローティングになります。"
 msgid "Puts the Panel at one edge of the screen, on the monitor it is on. Dragging it to an edge and holding it there does the same. Floating lets it sit anywhere."
 msgstr "パネルを、今あるモニターの画面の端に置きます。端までドラッグしてそのまま止めても同じです。フローティングなら好きな場所に置けます。"
 
+msgid "Questions"
+msgstr "質問"
+
 msgid "Quick capture"
 msgstr "クイックキャプチャ"
 
@@ -4275,6 +4284,9 @@ msgstr "デフォルトのボードは常に残ります"
 
 msgid "Snipdeck asks for “{0}” each time you use this item, and suggests “{1}”."
 msgstr "このスニペットを使うたびに、Snipdeck が「{0}」を尋ね、「{1}」を候補として表示します。"
+
+msgid "Snipdeck asks these each time you use the template. Give each one a name you will recognise."
+msgstr "テンプレートを使うたびに Snipdeck がこれらを尋ねます。それぞれに分かりやすい名前を付けてください。"
 
 msgid "Snipdeck cannot write to its data folder: {}"
 msgstr "Snipdeck はデータフォルダーに書き込めません：{}"

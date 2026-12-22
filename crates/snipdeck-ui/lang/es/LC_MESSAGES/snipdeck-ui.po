@@ -505,8 +505,8 @@ msgstr "Antes de una opción, marca la que aparece seleccionada al empezar. Una 
 msgid "Below"
 msgstr "Abajo"
 
-msgid "Blank"
-msgstr "Hueco"
+msgid "Blank {}"
+msgstr "Hueco {}"
 
 msgid "Blue"
 msgstr "Azul"
@@ -2040,6 +2040,9 @@ msgstr[1] "Importados {} fragmentos"
 msgid "Import…"
 msgstr "Importar…"
 
+msgid "In your items: {}"
+msgstr "En tus fragmentos: {}"
+
 msgid "Include"
 msgstr "Incluir"
 
@@ -2629,6 +2632,9 @@ msgstr "Nombre"
 
 msgid "Name for the new tag"
 msgstr "Nombre de la nueva etiqueta"
+
+msgid "Name of question {}"
+msgstr "Nombre de la pregunta {}"
 
 msgid "Name of the question"
 msgstr "Nombre de la pregunta"
@@ -3561,6 +3567,9 @@ msgstr "Aléjalo del borde para dejarlo flotante."
 msgid "Puts the Panel at one edge of the screen, on the monitor it is on. Dragging it to an edge and holding it there does the same. Floating lets it sit anywhere."
 msgstr "Coloca el panel en un borde de la pantalla, en el monitor en el que está. Arrastrarlo a un borde y mantenerlo allí hace lo mismo. Flotante permite dejarlo en cualquier lugar."
 
+msgid "Questions"
+msgstr "Preguntas"
+
 msgid "Quick capture"
 msgstr "Captura rápida"
 
@@ -4305,6 +4314,9 @@ msgstr "Snipdeck siempre conserva el tablero predeterminado"
 
 msgid "Snipdeck asks for “{0}” each time you use this item, and suggests “{1}”."
 msgstr "Snipdeck pregunta por «{0}» cada vez que usas este fragmento y sugiere «{1}»."
+
+msgid "Snipdeck asks these each time you use the template. Give each one a name you will recognise."
+msgstr "Snipdeck las hace cada vez que usas la plantilla. Ponle a cada una un nombre que reconozcas."
 
 msgid "Snipdeck cannot write to its data folder: {}"
 msgstr "Snipdeck no puede escribir en su carpeta de datos: {}"

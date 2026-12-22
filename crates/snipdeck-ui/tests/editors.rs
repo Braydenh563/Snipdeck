@@ -6,8 +6,8 @@
 
 use slint::{ComponentHandle, ModelRc, VecModel, platform::Key};
 use snipdeck_ui::{
-    BoardEditor, BoardManager, HelpWindow, ItemEditor, ListEditor, MainView, OnboardingWindow,
-    PanelLayout, SettingsPage, SystemLook, TagManager,
+    BoardEditor, BoardManager, HelpWindow, ItemEditor, LearnedQuestion, ListEditor, MainView,
+    OnboardingWindow, PanelLayout, SettingsPage, SystemLook, TagManager,
     testing::{Frame, Harness, assert_golden},
 };
 
@@ -381,6 +381,40 @@ fn item_editor_ask_each_time_bar_and_notice() {
     h.settle();
     h.advance(std::time::Duration::from_secs(1));
     assert_golden("item-editor-asked-light", &render(&h));
+}
+
+/// A template made from items: its questions with a box for each name and what the items have there; one name taken.
+#[test]
+fn item_editor_questions_of_a_template_made_from_items() {
+    let learned = |size, dark| {
+        let h = item(size, dark);
+        let e = &h.component;
+        let question = |name: &str, typed: &str, examples: &str, problem| LearnedQuestion {
+            name: name.into(),
+            typed: typed.into(),
+            examples: examples.into(),
+            problem,
+        };
+        e.set_kind_index(3);
+        e.set_learned(true);
+        e.set_content("Hi {field:Name}, order {field:Order}. {field:Blank 1}".into());
+        e.set_learned_questions(ModelRc::new(VecModel::from(vec![
+            question("Name", "Name", "Ana, Ben, Chloe", 0),
+            question("Order", "Order", "4417, 5120, 6033", 0),
+            question("Blank 1", "Order", "see you soon, until Monday then", 2),
+        ])));
+        e.on_question_asked(|text, name| text.contains(&format!("{{field:{name}}}")));
+        e.invoke_focus_questions();
+        h
+    };
+    assert_golden(
+        "item-editor-questions-light",
+        &render(&learned(ITEM, false)),
+    );
+    assert_golden("item-editor-questions-dark", &render(&learned(ITEM, true)));
+    let h = learned((420, 1600), false);
+    h.component.global::<SystemLook<'_>>().set_text_scale(2.25);
+    assert_golden("item-editor-questions-narrow-scale-light", &render(&h));
 }
 
 #[test]

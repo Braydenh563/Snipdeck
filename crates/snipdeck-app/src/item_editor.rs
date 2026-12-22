@@ -296,6 +296,8 @@ pub struct ItemEditorView {
     pub fields: EditorInput,
     /// The text is a template worked out from the items the user selected; a line says so.
     pub learned: bool,
+    /// The questions of that template, to be named.
+    pub questions: Vec<snipdeck_core::template::learn::Question>,
     /// The names of the lists to choose from.
     pub list_names: Vec<String>,
     /// Every tag with whether this item has it.

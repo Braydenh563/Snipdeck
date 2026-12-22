@@ -21,7 +21,7 @@ use slint::{
     CloseRequestResponse, ComponentHandle, Model, SharedPixelBuffer, SharedString,
     winit_030::WinitWindowAccessor,
 };
-use snipdeck_core::template::{AskError, ask_for, ask_places};
+use snipdeck_core::template::{AskError, ask_for, ask_places, asks, rename_question};
 use snipdeck_core::{CaseMode, TriggerEnd, text_tools};
 use snipdeck_platform::{
     file_dialog::PickKind,
@@ -270,8 +270,10 @@ where
                     window.invoke_focus_title_field();
                 }
             });
-        } else {
+        } else if view.questions.is_empty() {
             window.invoke_focus_title();
+        } else {
+            window.invoke_focus_questions();
         }
         if view.restored {
             window.invoke_mark_dirty();
@@ -774,6 +776,7 @@ fn wire_text_tools(w: &ui::ItemEditor) {
         changed
     });
     wire_ask(w, &backup);
+    wire_questions(w);
     wire_placeholder_chips(w, Rc::clone(&backup));
     let weak = w.as_weak();
     w.on_undo_requested(move || {
@@ -833,6 +836,59 @@ fn wire_ask(w: &ui::ItemEditor, backup: &Backup) {
             Err(AskError::Nothing | AskError::InPlaceholder) => 3,
         }
     });
+}
+
+/// The questions of a template made from items: a name typed in a row is the question's name in the whole text at once.
+/// A name that cannot be used stays in its box with the reason, and the text keeps the last good one.
+fn wire_questions(w: &ui::ItemEditor) {
+    w.on_question_asked(|text, name| asks(text.as_str(), name.as_str()));
+    let weak = w.as_weak();
+    w.on_question_renamed(move |row, name| {
+        let Some(w) = weak.upgrade() else {
+            return;
+        };
+        let rows = w.get_learned_questions();
+        let row = index(row);
+        if let Some(mut question) = rows.row_data(row) {
+            question.typed = name;
+            rows.set_row_data(row, question);
+        }
+        name_question(&w, row);
+        // The name this row gave up may be the one another row was refused.
+        for (other, question) in rows.iter().enumerate() {
+            if other != row && question.problem == NAME_TAKEN {
+                name_question(&w, other);
+            }
+        }
+    });
+}
+
+/// `LearnedQuestion.problem`: another question has the name.
+const NAME_TAKEN: i32 = 2;
+
+/// Gives the question of `row` the name in its box, in the text too, or marks the row with why not.
+fn name_question(w: &ui::ItemEditor, row: usize) {
+    let rows = w.get_learned_questions();
+    let Some(mut question) = rows.row_data(row) else {
+        return;
+    };
+    let (parts, at) = current_parts(w);
+    question.problem = match rename_question(
+        &parts.concat(),
+        question.name.as_str(),
+        question.typed.as_str(),
+    ) {
+        Ok(text) => {
+            set_parts(w, &item_editor::split_parts(&text), at);
+            question.name = question.typed.trim().into();
+            0
+        }
+        Err(AskError::NameTaken) => NAME_TAKEN,
+        Err(AskError::NoName) => 1,
+        // The question was deleted from the text: its row is not shown.
+        Err(AskError::Nothing | AskError::InPlaceholder) => 0,
+    };
+    rows.set_row_data(row, question);
 }
 
 /// The text before the last tool or chip: its parts, the one shown and, for a chip, the selection
@@ -1117,6 +1173,12 @@ fn fill(w: &ui::ItemEditor, view: &ItemEditorView) {
     w.invoke_clear_focus_requests();
     w.set_is_new(view.is_new);
     w.set_learned(view.learned);
+    w.set_learned_questions(model(view.questions.iter().map(|q| ui::LearnedQuestion {
+        name: q.name.as_str().into(),
+        typed: q.name.as_str().into(),
+        examples: q.examples.join(", ").into(),
+        problem: 0,
+    })));
     w.set_more_open(view.more_open);
     w.set_kind_index(to_i32(kind_index(fields.kind)));
     w.set_item_title(fields.title.as_str().into());

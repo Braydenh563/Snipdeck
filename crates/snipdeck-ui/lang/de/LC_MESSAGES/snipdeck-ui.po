@@ -505,8 +505,8 @@ msgstr "Vor einer Auswahloption steht es für die Option, mit der es beginnt. Ei
 msgid "Below"
 msgstr "Unten"
 
-msgid "Blank"
-msgstr "Lücke"
+msgid "Blank {}"
+msgstr "Lücke {}"
 
 msgid "Blue"
 msgstr "Blau"
@@ -2040,6 +2040,9 @@ msgstr[1] "{} Textbausteine importiert"
 msgid "Import…"
 msgstr "Importieren…"
 
+msgid "In your items: {}"
+msgstr "In deinen Textbausteinen: {}"
+
 msgid "Include"
 msgstr "Einschließen"
 
@@ -2629,6 +2632,9 @@ msgstr "Name"
 
 msgid "Name for the new tag"
 msgstr "Name des neuen Schlagworts"
+
+msgid "Name of question {}"
+msgstr "Name von Frage {}"
 
 msgid "Name of the question"
 msgstr "Name der Frage"
@@ -3561,6 +3567,9 @@ msgstr "Vom Rand wegziehen, um es zu lösen."
 msgid "Puts the Panel at one edge of the screen, on the monitor it is on. Dragging it to an edge and holding it there does the same. Floating lets it sit anywhere."
 msgstr "Setzt das Panel an einen Bildschirmrand, auf dem Monitor, auf dem es sich befindet. Es an einen Rand zu ziehen und dort zu halten bewirkt dasselbe. Mit „Frei“ kann es überall stehen."
 
+msgid "Questions"
+msgstr "Fragen"
+
 msgid "Quick capture"
 msgstr "Schnellerfassung"
 
@@ -4305,6 +4314,9 @@ msgstr "Snipdeck behält das Standard-Board immer"
 
 msgid "Snipdeck asks for “{0}” each time you use this item, and suggests “{1}”."
 msgstr "Snipdeck fragt bei jeder Verwendung dieses Textbausteins nach „{0}“ und schlägt „{1}“ vor."
+
+msgid "Snipdeck asks these each time you use the template. Give each one a name you will recognise."
+msgstr "Snipdeck fragt jedes Mal danach, wenn du die Vorlage verwendest. Gib jeder Frage einen Namen, den du wiedererkennst."
 
 msgid "Snipdeck cannot write to its data folder: {}"
 msgstr "Snipdeck kann nicht in den Datenordner schreiben: {}"

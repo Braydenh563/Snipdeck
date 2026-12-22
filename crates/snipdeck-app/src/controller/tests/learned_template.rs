@@ -82,6 +82,18 @@ fn two_versions_of_a_mail_open_the_editor_on_their_template_and_stay_as_they_are
         "Hi {field:Name},\nyour order {field:Order} has left our warehouse.\nBest, Sam"
     );
     assert!(!v.fields.sensitive);
+    let questions: Vec<_> = v
+        .questions
+        .iter()
+        .map(|q| (q.name.as_str(), q.examples.join(" ")))
+        .collect();
+    assert_eq!(
+        questions,
+        [
+            ("Name", "Ana Ben".to_owned()),
+            ("Order", "4417 5120".to_owned())
+        ]
+    );
     assert_eq!(w.ctl.main_screen().rows.len(), before, "nothing saved yet");
     // Saving adds the one template, and the two mails are still there.
     w.ctl.item_editor_save(&v.fields);
@@ -272,4 +284,19 @@ fn a_sensitive_template_gets_no_title_for_a_title_is_not_encrypted() {
     let editor = w.ctl.item_editor_view().expect("editor");
     assert!(editor.fields.sensitive);
     assert_eq!(editor.fields.title, "");
+}
+
+#[test]
+fn the_examples_of_sensitive_items_are_dropped_when_the_library_locks() {
+    let (mut w, rows) = with(&[(ItemKind::Text, ANA, true), (ItemKind::Text, BEN, true)]);
+    make(&mut w, &rows);
+    assert_eq!(w.ctl.item_editor_view().expect("editor").questions.len(), 2);
+    w.ctl.park_sensitive_item_editor().expect("parked");
+    assert!(w.ctl.item_editor_view().is_none(), "the window goes");
+    assert!(
+        w.ctl
+            .parked_editor
+            .as_ref()
+            .is_none_or(|slot| slot.questions.is_empty())
+    );
 }

@@ -84,7 +84,7 @@ impl StarterWords {
             new_board: "New board".to_owned(),
             blank_name: "Name".to_owned(),
             blank_date: "Date".to_owned(),
-            blank: "Blank".to_owned(),
+            blank: "Blank {}".to_owned(),
         }
     }
 }
@@ -291,7 +291,7 @@ mod tests {
             new_board: "Neues Board".into(),
             blank_name: "Person".into(),
             blank_date: "Datum".into(),
-            blank: "Lücke".into(),
+            blank: "Lücke {}".into(),
         }
     }
 

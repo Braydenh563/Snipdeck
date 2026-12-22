@@ -406,6 +406,145 @@ fn ctrl_n_and_edit_in_the_main_window_open_the_editor() {
     });
 }
 
+// ---- A template made from items ------------------------------------------------------------------
+
+/// The editor on the template "Hi {field:Name}, …" made from two mails, and the Main window it came from.
+fn with_learned(check: impl Fn(&Rig, &ItemEditor) + Send + 'static) {
+    on_ui_thread(move || {
+        let r = rig();
+        let main = MainWindow::new().expect("main window");
+        main.window()
+            .set_size(slint::LogicalSize::new(1100.0, 720.0));
+        let _bound: MainBinding<_, _, _, _> = Controller::bind_main(&r.ctl, &main);
+        main.show().expect("show");
+        settle();
+        main.invoke_focus_items();
+        for text in [
+            "Hi Ana, your order 4417 has left our warehouse today.",
+            "Hi Ben, your order 5120 has left our warehouse today.",
+        ] {
+            chord(main.window(), &[Key::Control], "n");
+            settle();
+            let ed = r.ed();
+            click(
+                ed.window(),
+                &find(&ed, "Content", AccessibleRole::TextInput),
+            );
+            type_text(ed.window(), text);
+            save(&ed);
+            assert!(!r.ctl.borrow().item_editor_open(), "saved");
+            main.invoke_focus_items();
+            settle();
+        }
+        let rows: Vec<i32> = main
+            .get_rows()
+            .iter()
+            .enumerate()
+            .filter(|(_, row)| row.title.starts_with("Hi Ana") || row.title.starts_with("Hi Ben"))
+            .map(|(i, _)| i32::try_from(i).expect("row"))
+            .collect();
+        assert_eq!(rows.len(), 2);
+        {
+            let mut ctl = r.ctl.borrow_mut();
+            let at = |i: i32| usize::try_from(i).expect("row");
+            ctl.main_select(at(rows[0]), snipdeck_app::main_window::SelectMode::Replace);
+            ctl.main_select(at(rows[1]), snipdeck_app::main_window::SelectMode::Toggle);
+        }
+        main.invoke_item_action(snipdeck_ui::ItemAction::MakeTemplate, rows[0]);
+        settle();
+        let ed = r.ed();
+        assert_eq!(
+            ed.get_content(),
+            "Hi {field:Name}, your order {field:Order} has left our warehouse today."
+        );
+        check(&r, &ed);
+        let _ = main.hide();
+    });
+}
+
+fn name_box(ed: &ItemEditor, number: usize) -> ElementHandle {
+    find(
+        ed,
+        &format!("Name of question {number}"),
+        AccessibleRole::TextInput,
+    )
+}
+
+#[test]
+fn a_template_made_from_items_opens_on_the_name_of_its_first_question() {
+    with_learned(|r, ed| {
+        assert_eq!(
+            name_box(ed, 1).accessible_description().as_deref(),
+            Some("In your items: Ana, Ben")
+        );
+        // The keyboard is in the first name, with the name selected: typing replaces it everywhere.
+        type_text(ed.window(), "Customer");
+        settle();
+        assert_eq!(
+            ed.get_content(),
+            "Hi {field:Customer}, your order {field:Order} has left our warehouse today."
+        );
+        press(ed.window(), &key(Key::Tab));
+        type_text(ed.window(), "Order number");
+        settle();
+        assert_eq!(
+            ed.get_content(),
+            "Hi {field:Customer}, your order {field:Order number} has left our warehouse today."
+        );
+        let before = r.item_count();
+        save(ed);
+        assert_eq!(r.item_count(), before + 1);
+    });
+}
+
+#[test]
+fn a_question_name_that_cannot_be_used_says_why_and_the_text_keeps_the_last_good_one() {
+    with_learned(|_, ed| {
+        let was = ed.get_content();
+        press(ed.window(), &key(Key::Backspace));
+        settle();
+        assert_eq!(ed.get_content(), was, "an empty name changes nothing");
+        assert_eq!(problems(ed), [1, 0]);
+        type_text(ed.window(), "Order");
+        settle();
+        assert_eq!(problems(ed), [2, 0]);
+        assert!(ed.get_content().contains("{field:Order}"));
+        // The other question gives the name up: this one takes it.
+        press(ed.window(), &key(Key::Tab));
+        type_text(ed.window(), "Parcel");
+        settle();
+        assert_eq!(problems(ed), [0, 0]);
+        assert_eq!(
+            ed.get_content(),
+            "Hi {field:Order}, your order {field:Parcel} has left our warehouse today."
+        );
+    });
+}
+
+fn problems(ed: &ItemEditor) -> Vec<i32> {
+    ed.get_learned_questions()
+        .iter()
+        .map(|q| q.problem)
+        .collect()
+}
+
+#[test]
+fn a_question_deleted_from_the_text_leaves_the_list() {
+    with_learned(|_, ed| {
+        let content = find(ed, "Content", AccessibleRole::TextInput);
+        click(ed.window(), &content);
+        chord(ed.window(), &[Key::Control], "a");
+        type_text(ed.window(), "Hi {field:Name}.");
+        settle();
+        assert!(!missing(
+            ed,
+            "Name of question 1",
+            AccessibleRole::TextInput
+        ));
+        assert!(missing(ed, "Name of question 2", AccessibleRole::TextInput));
+    });
+}
+
 // ---- Cancel, discard, keep editing -------------------------------------------------------------
 
 #[test]
