@@ -43,6 +43,8 @@ pub struct Store {
     pub(crate) blobs: Blobs,
     /// The unlocked data key, when the key ring is unlocked (see `keys.rs`).
     pub(crate) key: Option<DataKey>,
+    /// See [`Store::take_left_plain`].
+    pub(crate) left_plain: Vec<crate::UnreadableItem>,
     /// Rows changed by "quiet" writes (a use counted, the Recent inbox), which are not part
     /// of [`ItemRepo::change_counter`](crate::ItemRepo::change_counter).
     pub(crate) quiet: Quiet,
@@ -355,6 +357,7 @@ impl Store {
             conn,
             blobs: Blobs::on_disk(folder.join(BLOB_DIR)),
             key: None,
+            left_plain: Vec::new(),
             quiet: Quiet::default(),
             terms: TermCache::default(),
             lock: None,
@@ -412,6 +415,7 @@ impl Store {
             conn,
             blobs: Blobs::on_disk(folder.join(BLOB_DIR)),
             key: None,
+            left_plain: Vec::new(),
             quiet: Quiet::default(),
             terms: TermCache::default(),
             hold: BlobHold::default(),
@@ -444,6 +448,7 @@ impl Store {
             conn,
             blobs: Blobs::on_disk(folder.join(BLOB_DIR)),
             key,
+            left_plain: Vec::new(),
             quiet: Quiet::default(),
             terms: TermCache::default(),
             hold: BlobHold::default(),
@@ -474,6 +479,7 @@ impl Store {
             conn,
             blobs: Blobs::on_disk(folder.join(BLOB_DIR)),
             key,
+            left_plain: Vec::new(),
             quiet: Quiet::default(),
             terms: TermCache::default(),
             hold: BlobHold::default(),
@@ -599,6 +605,7 @@ impl Store {
             conn,
             blobs: Blobs::in_memory(),
             key: None,
+            left_plain: Vec::new(),
             quiet: Quiet::default(),
             terms: TermCache::default(),
             hold: BlobHold::default(),

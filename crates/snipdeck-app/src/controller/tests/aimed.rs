@@ -3,7 +3,7 @@
 
 use super::*;
 use crate::{controller::FRONT_WAIT, main_window::Section};
-use snipdeck_platform::pipeline::Error;
+use snipdeck_platform::{payload::Payload, pipeline::Error};
 use snipdeck_store::TagRepo;
 
 fn chat() -> Target {
@@ -323,6 +323,24 @@ fn a_template_cut_off_part_way_leaves_no_secret_on_the_clipboard() {
         let left = w.ctl.services.clipboard.read_text();
         assert_eq!(left, None, "{restored} {stuck}");
     }
+}
+
+#[test]
+fn a_secret_picture_a_cut_off_template_put_back_is_cleared() {
+    // No text to compare: only the number, which moved with the put-back, finds it again.
+    let mut w = world();
+    let (secret, cut) = (w.ids[0], template(&mut w, "Ann{key:enter}Lee"));
+    make_sensitive(&mut w, secret);
+    w.ctl.use_item(secret, UseMode::Copy);
+    w.ctl.services.clipboard.written =
+        vec![Payload::new(vec![Data::Png(vec![1, 2, 3])]).expect("picture")];
+    w.ctl.services.clipboard.writes_left = Some(1);
+    assert_eq!(w.ctl.use_item(cut, UseMode::Paste), UseResult::Failed);
+    w.ctl.services.clipboard.writes_left = None;
+    assert!(w.ctl.services.clipboard.current().is_some(), "it is back");
+    w.clock.set(at("2026-10-17T10:30:31Z"));
+    w.ctl.clear_clipboard_if_due();
+    assert!(w.ctl.services.clipboard.current().is_none());
 }
 
 /// Nothing is on the clipboard once the clear is due, and the clear did it.

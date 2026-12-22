@@ -14,6 +14,7 @@ import { SelectField } from "components/form.slint";
 import { OverlayScrollbar } from "components/scrollbar.slint";
 import { TipHost, TipLayer } from "components/tip-host.slint";
 import { ListView } from "std-widgets.slint";
+import { SentenceTexts } from "sentence_texts.slint";
 
 export struct BoardEntry {
     name: string,
@@ -235,8 +236,8 @@ export component BoardManager inherits Window {
                         accessible-label: board.home ? @tr("{} (default)", board.name) : board.name;
                         // The reason a board cannot be deleted is read with the row: a disabled button is skipped by Tab.
                         property <string> counts: @tr("{n} list" | "{n} lists" % board.lists) + ", " + @tr("{n} item" | "{n} items" % board.items);
-                        accessible-description: root.boards.length < 2 ? @tr("Two sentences" => "{}. {}", self.counts, @tr("The only board can’t be deleted"))
-                            : board.home ? @tr("Two sentences" => "{}. {}", self.counts, @tr("Snipdeck always keeps the default board"))
+                        accessible-description: root.boards.length < 2 ? SentenceTexts.join-stopped(self.counts, @tr("The only board can’t be deleted"))
+                            : board.home ? SentenceTexts.join-stopped(self.counts, @tr("Snipdeck always keeps the default board"))
                             : self.counts;
 
                         // Dragging the row moves it by the rows the pointer passes (the buttons and keys do the same one step at a time).

@@ -68,6 +68,16 @@ fn trash_matches(entry: &TrashEntry, query: &Query) -> bool {
     query.terms.iter().all(|t| found(t) != t.negated)
 }
 
+/// A trash entry's title: an untitled template is named without its placeholder syntax, as in the Panel.
+fn trash_title(entry: &TrashEntry) -> String {
+    match entry.kind {
+        Some(kind) if entry.preview == entry.label => {
+            crate::panel::untitled_name(kind, &entry.label)
+        }
+        _ => entry.label.clone(),
+    }
+}
+
 /// How many of the selected items are pinned.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum PinMix {
@@ -1623,9 +1633,10 @@ impl MainModel {
                         // The card names the kind itself, in the window's language.
                         Key::List(_) | Key::Board(_) => String::new(),
                     };
+                    let title = trash_title(entry);
                     let marks = if self.searching() {
                         search_mark::marks(
-                            &entry.label,
+                            &title,
                             if matches!(key, Key::Item(_)) {
                                 &preview
                             } else {
@@ -1643,7 +1654,7 @@ impl MainModel {
                         kind: entry.kind.unwrap_or(ItemKind::Text),
                         // Masked like everywhere else; never revealed here (`main_reveal`).
                         sensitive: entry.sensitive,
-                        title: entry.label.clone(),
+                        title,
                         preview,
                         list: None,
                         pinned: false,
@@ -2475,6 +2486,22 @@ mod tests {
         assert_eq!(row.title, "Retry helper");
         assert_eq!(row.kind, code.kind);
         assert_ne!(row.kind, ItemKind::Text);
+    }
+
+    #[test]
+    fn an_untitled_template_in_the_trash_is_named_without_its_placeholder_syntax() {
+        let (mut store, mut model) = loaded();
+        let mut item = store.all_items().expect("items")[0].clone();
+        item.kind = ItemKind::Template;
+        item.title.clear();
+        item.preview = "Hi {field:Name}".to_owned();
+        store.update_item(&item, None).expect("update");
+        store.trash(Trashable::Item(item.id), now()).expect("trash");
+        model.reload(&store).expect("reload");
+        model.open(Section::Trash);
+        let row = &model.rows()[0];
+        assert_eq!(row.title, "Hi …");
+        assert_eq!(row.preview, "", "said once");
     }
 
     #[test]

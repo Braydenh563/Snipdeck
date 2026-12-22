@@ -445,6 +445,9 @@ mod imp {
                     if let Some(why) = guard.marker_error() {
                         crate::trace!("installer marker mutex: {why}");
                     }
+                    if let Some(why) = guard.check_warning() {
+                        crate::warn!("single instance: {why}");
+                    }
                     keep_alive.push(Box::new(guard));
                 }
                 Ok(Acquired::Second(Delivery::Delivered)) => return Ok(Start::AlreadyRunning),
@@ -611,6 +614,19 @@ pub fn attach_parent_console() {
 pub fn harden_dll_search() {
     #[cfg(windows)]
     let _ = snipdeck_platform::windows::dll_search::restrict_dll_search();
+}
+
+/// Whether this copy runs "as administrator". Always `false` off Windows. Unverified on Windows.
+#[must_use]
+pub fn is_elevated() -> bool {
+    #[cfg(windows)]
+    {
+        snipdeck_platform::windows::single_instance::is_elevated()
+    }
+    #[cfg(not(windows))]
+    {
+        false
+    }
 }
 
 /// Shows a start-up failure in a native message box: the release Windows build has no console

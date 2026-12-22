@@ -341,6 +341,13 @@ where
         self.with_outside(true, |ctl| ctl.explorer_save_now(batch));
     }
 
+    /// Says that a later launch's file or save was refused because this copy runs elevated.
+    pub fn refuse_elevated(&mut self) {
+        self.with_outside(true, |ctl| {
+            ctl.show_toast(neutral(ToastMessage::RefusedElevated));
+        });
+    }
+
     fn explorer_save_now(&mut self, batch: &SaveBatch) {
         self.main_fresh();
         let (loaded, unreadable) = explorer_save::load(batch);
