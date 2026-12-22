@@ -979,6 +979,11 @@ mod tests {
         same.put_back(6, 8);
         assert_eq!((same.now(4), same.now(6), same.now(8)), (8, 8, 8));
         assert_eq!(same.now(5), 5, "a borrowed item is not the content");
+        // Only a part went back at 8, and the second try starts from the same snapshot.
+        same.put_back(6, 9);
+        assert_eq!((same.now(4), same.now(8)), (9, 9));
+        let mut same = SameContent::default();
+        same.put_back(4, 8);
         // The user copied something at 9: a put-back of that is not the old content.
         same.put_back(9, 11);
         assert_eq!((same.now(4), same.now(9)), (4, 11));

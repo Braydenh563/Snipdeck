@@ -1766,12 +1766,53 @@ fn an_open_docked_panel_stays_on_its_edge_when_the_resolution_changes() {
 }
 
 #[test]
+fn a_dock_beside_a_second_screen_follows_its_own_screen_to_a_new_resolution() {
+    // The left screen gets smaller and the right one moves up to it: where the dock was is
+    // now on the right one.
+    let changed = display_at(1280, 720);
+    let mut beside = second_display();
+    beside.work_area.x = 1280;
+    let (open, tab) = right_dock_on(&changed);
+    let before = vec![display(), second_display()];
+    let after = vec![changed.clone(), beside.clone()];
+    // The timer sees it.
+    let mut w = docked(DockTrigger::Both, DockEdge::Right);
+    w.ctl.dock_event(DockEvent::Hotkey);
+    w.targets.set_monitors(before.clone());
+    assert_eq!(w.ctl.dock_tick(), Vec::new());
+    w.targets.set_monitors(after.clone());
+    assert_eq!(w.ctl.dock_tick(), place(tab));
+    assert_eq!(w.ctl.dock_tick(), Vec::new(), "once");
+    // Or the window, tucked or open, says it is on the right one.
+    for tucked in [true, false] {
+        let mut w = docked(DockTrigger::Both, DockEdge::Right);
+        if tucked {
+            w.ctl.dock_event(DockEvent::Hotkey);
+        }
+        w.targets.set_monitors(after.clone());
+        let (was, now) = if tucked {
+            (handle(DockEdge::Right), tab)
+        } else {
+            (open_rect(DockEdge::Right), open)
+        };
+        assert_eq!(w.ctl.frame_moved(&beside, was), place(now));
+        assert_eq!(w.ctl.dock_edge(), Some(DockEdge::Right));
+        assert_eq!(w.ctl.view().dock_collapsed, tucked);
+        assert_eq!(w.ctl.frame_moved(&changed, now), Vec::new(), "once");
+    }
+}
+
+#[test]
 fn undocking_or_a_reset_at_a_new_resolution_is_not_undone_by_the_old_one() {
     let mut w = docked(DockTrigger::Both, DockEdge::Right);
     let changed = display_at(2560, 1440);
     w.targets.set_monitors(vec![changed.clone()]);
     w.ctl.restore_frame(&changed);
     w.ctl.dock_to(None);
+    assert_eq!(w.ctl.dock_edge(), None);
+    // Nor when the old resolution comes back.
+    w.targets.set_monitors(vec![display()]);
+    w.ctl.restore_frame(&display());
     assert_eq!(w.ctl.dock_edge(), None);
     let mut w = docked(DockTrigger::Both, DockEdge::Right);
     w.ctl.restore_frame(&changed);
