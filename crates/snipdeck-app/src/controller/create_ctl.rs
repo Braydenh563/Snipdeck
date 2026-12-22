@@ -389,7 +389,7 @@ where
         let list = destination.id;
         let sealed = !loaded.iter().any(Loaded::is_secret) || self.ensure_key(true).is_ok();
         let now = self.clock.now();
-        let mut made = Vec::new();
+        let mut kept = Vec::new();
         // Whether every item made is the text inside a file ("Save contents", not "Save path").
         let mut file_text = mode == SaveMode::Files;
         let mut broke = false;
@@ -424,7 +424,7 @@ where
                 }
             };
             match saved {
-                Ok(Captured::Saved { item, .. }) => made.push(item),
+                Ok(Captured::Saved { item, .. }) => kept.push(item),
                 Ok(Captured::Empty | Captured::TooLarge) => {}
                 Err(_) => {
                     // Keep what is already stored: it gets its history step, toast and refresh.
@@ -433,8 +433,8 @@ where
                 }
             }
         }
-        made.reverse();
-        if made.is_empty() {
+        kept.reverse();
+        if kept.is_empty() {
             let message = if broke {
                 failed()
             } else {
@@ -443,13 +443,13 @@ where
             self.show_toast(message);
             return;
         }
-        let skipped = skipped + loaded.len() - made.len();
+        let skipped = skipped + loaded.len() - kept.len();
         let says = if file_text {
             Said::FileText
         } else {
             Said::Added
         };
-        self.finish_create(list, &made, skipped, Action::Drop, says);
+        self.finish_create(list, &kept, skipped, Action::Drop, says);
     }
 
     /// The history step and the toast for the items just made (`made` is top first).

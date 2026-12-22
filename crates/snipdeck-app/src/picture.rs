@@ -570,7 +570,7 @@ pub(crate) mod samples {
     }
 
     /// One RIFF chunk, padded to an even length.
-    pub(crate) fn chunk(name: &[u8; 4], data: &[u8]) -> Vec<u8> {
+    pub(crate) fn chunk(name: [u8; 4], data: &[u8]) -> Vec<u8> {
         let mut out = name.to_vec();
         out.extend_from_slice(&u32::try_from(data.len()).expect("short").to_le_bytes());
         out.extend_from_slice(data);
@@ -584,9 +584,9 @@ pub(crate) mod samples {
         header.extend_from_slice(&(width - 1).to_le_bytes()[..3]);
         header.extend_from_slice(&(height - 1).to_le_bytes()[..3]);
         let mut body = b"WEBP".to_vec();
-        body.extend(chunk(b"VP8X", &header));
+        body.extend(chunk(*b"VP8X", &header));
         body.extend_from_slice(chunks);
-        chunk(b"RIFF", &body)
+        chunk(*b"RIFF", &body)
     }
 
     /// The one image chunk of a lossless still WebP.
@@ -599,9 +599,9 @@ pub(crate) mod samples {
         let mut frame = vec![0; 6];
         frame.extend_from_slice(&[3, 0, 0, 2, 0, 0, 100, 0, 0, 0]);
         frame.extend(vp8l_chunk(4, 3));
-        let mut chunks = chunk(b"ANIM", &[0; 6]);
-        chunks.extend(chunk(b"ANMF", &frame));
-        chunks.extend(chunk(b"ANMF", &frame));
+        let mut chunks = chunk(*b"ANIM", &[0; 6]);
+        chunks.extend(chunk(*b"ANMF", &frame));
+        chunks.extend(chunk(*b"ANMF", &frame));
         extended_webp(0x02, 4, 3, &chunks)
     }
 
@@ -839,7 +839,7 @@ mod tests {
     fn a_webp_chunk_claiming_more_than_the_file_holds_is_refused() {
         // EXIF is read into a buffer of the length its header claims (up to 4 GiB).
         for claimed in [0xFFFF_FFF0_u32, 0x4000_0000, 19] {
-            let mut exif = chunk(b"EXIF", &tiff_orientation(1)[..18]);
+            let mut exif = chunk(*b"EXIF", &tiff_orientation(1)[..18]);
             exif[4..8].copy_from_slice(&claimed.to_le_bytes());
             let mut chunks = vp8l_chunk(4, 3);
             chunks.extend(exif);
@@ -847,7 +847,7 @@ mod tests {
             assert_eq!(refusal(&webp), Some(PictureError::Damaged), "{claimed}");
         }
         // A RIFF size that stops short does not hide the chunk from the decoder.
-        let mut exif = chunk(b"EXIF", &tiff_orientation(1));
+        let mut exif = chunk(*b"EXIF", &tiff_orientation(1));
         exif[4..8].copy_from_slice(&0xFFFF_FFF0_u32.to_le_bytes());
         let mut chunks = vp8l_chunk(4, 3);
         chunks.extend(&exif);
@@ -864,7 +864,7 @@ mod tests {
     #[test]
     fn a_webp_marked_as_turned_comes_out_upright() {
         let mut chunks = vp8l_chunk(16, 8);
-        chunks.extend(chunk(b"EXIF", &tiff_orientation(6)));
+        chunks.extend(chunk(*b"EXIF", &tiff_orientation(6)));
         let png = into_png(extended_webp(0x08, 16, 8, &chunks)).expect("converted");
         assert_eq!(decoded(&png).dimensions(), (8, 16));
     }
@@ -940,10 +940,10 @@ mod tests {
     fn a_webp_frame_far_larger_than_its_canvas_is_refused_before_it_is_made() {
         // A lossy frame has a size of its own: a key frame header saying 16383 by 16383.
         let frame = [0x10, 0, 0, 0x9D, 0x01, 0x2A, 0xFF, 0x3F, 0xFF, 0x3F];
-        let still = extended_webp(0, 1, 1, &chunk(b"VP8 ", &frame));
+        let still = extended_webp(0, 1, 1, &chunk(*b"VP8 ", &frame));
         let mut anmf = vec![0; 16];
-        anmf.extend(chunk(b"VP8 ", &frame));
-        let chunks = [chunk(b"ANIM", &[0; 6]), chunk(b"ANMF", &anmf)].concat();
+        anmf.extend(chunk(*b"VP8 ", &frame));
+        let chunks = [chunk(*b"ANIM", &[0; 6]), chunk(*b"ANMF", &anmf)].concat();
         let animated = extended_webp(2, 1, 1, &chunks);
         for bytes in [still, animated] {
             let refused = into_png(bytes).map_err(|(why, _)| why);
@@ -958,9 +958,9 @@ mod tests {
         let mut anmf = vec![0; 16];
         anmf[6] = 3;
         anmf[9] = 3;
-        anmf.extend(chunk(b"ALPH", &[0; 17]));
+        anmf.extend(chunk(*b"ALPH", &[0; 17]));
         anmf.extend_from_slice(lossy);
-        let chunks = [chunk(b"ANIM", &[0; 6]), chunk(b"ANMF", &anmf)].concat();
+        let chunks = [chunk(*b"ANIM", &[0; 6]), chunk(*b"ANMF", &anmf)].concat();
         let bytes = extended_webp(0x12, 4, 4, &chunks);
         let refused = into_png(bytes).map_err(|(why, _)| why);
         assert_eq!(refused, Err(PictureError::Damaged));
@@ -973,9 +973,9 @@ mod tests {
             let mut anmf = vec![0; 16];
             anmf[6] = 3;
             anmf[9] = 3;
-            anmf.extend(chunk(b"ALPH", &[0; 17]));
-            anmf.extend(chunk(name, frame));
-            let chunks = [chunk(b"ANIM", &[0; 6]), chunk(b"ANMF", &anmf)].concat();
+            anmf.extend(chunk(*b"ALPH", &[0; 17]));
+            anmf.extend(chunk(*name, frame));
+            let chunks = [chunk(*b"ANIM", &[0; 6]), chunk(*b"ANMF", &anmf)].concat();
             extended_webp(0x12, canvas, canvas, &chunks)
         };
         let lossy = include_bytes!("../tests/fixtures/pictures/lossy-16.webp");
