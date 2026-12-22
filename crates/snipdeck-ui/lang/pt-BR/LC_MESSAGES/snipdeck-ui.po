@@ -2873,6 +2873,9 @@ msgstr "Não verificado pela linha de comando."
 msgid "Not saved: select the words to ask for, or close this question."
 msgstr "Não salvo: selecione as palavras a perguntar ou feche esta pergunta."
 
+msgid "Not saved: the selected words changed. Press Add question, or close this question."
+msgstr "Não salvo: as palavras selecionadas mudaram. Pressione “Adicionar pergunta” ou feche esta pergunta."
+
 msgid "Not set"
 msgstr "Não definido"
 

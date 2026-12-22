@@ -2856,6 +2856,9 @@ msgstr "コマンドラインからは確認しません。"
 msgid "Not saved: select the words to ask for, or close this question."
 msgstr "保存していません。尋ねる語句を選択するか、この質問を閉じてください。"
 
+msgid "Not saved: the selected words changed. Press Add question, or close this question."
+msgstr "保存していません。選択した語句が変わりました。「質問を追加」を押すか、この質問を閉じてください。"
+
 msgid "Not set"
 msgstr "未設定"
 

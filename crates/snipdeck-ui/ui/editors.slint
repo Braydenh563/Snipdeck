@@ -885,6 +885,11 @@ export component ItemEditor inherits Window {
     pure callback ask-places(text: string, template: bool, from: int, to: int) -> int;
     callback ask-requested(template: bool, from: int, to: int, name: string, everywhere: bool, fill-in: bool) -> int;
     property <int> ask-problem: 0;
+    // The words the typed name is for: the text and the selection when it was last edited. Save asks for no others.
+    property <string> ask-named-text;
+    property <int> ask-named-from: -1;
+    property <int> ask-named-to: -1;
+    property <bool> ask-moved: root.sel-from != root.ask-named-from || root.sel-to != root.ask-named-to || root.content != root.ask-named-text;
     // The question the last change made (its notice and Undo show until the next edit), the words it filled in (none unless ticked),
     // and the kind before it.
     property <string> asked-name;
@@ -902,6 +907,7 @@ export component ItemEditor inherits Window {
     public function open-ask() {
         root.ask-problem = 0;
         root.ask-name = "";
+        root.ask-named-from = -1;
         root.ask-everywhere = true;
         root.ask-fill-in = false;
         root.ask-open = true;
@@ -1218,17 +1224,23 @@ export component ItemEditor inherits Window {
     // Save adds a question typed in the Ask bar first. False: it cannot be added yet, and the bar says what is missing.
     function add-open-question() -> bool {
         // A bar with no name and no words in it holds nothing to lose.
-        if (!root.ask-open || (root.ask-name == "" && root.ask-word(root.content, root.kind-index == 3, root.sel-from, root.sel-to) == "")) {
+        let word = root.ask-word(root.content, root.kind-index == 3, root.sel-from, root.sel-to);
+        if (!root.ask-open || (root.ask-name == "" && word == "")) {
             return true;
         }
-        root.ask();
+        // Another selection than the one the name was typed for: only the bar's own button may ask for it.
+        if (root.ask-name != "" && word != "" && root.ask-moved) {
+            root.ask-problem = 4;
+        } else {
+            root.ask();
+        }
         if (root.ask-problem == 0) {
             return true;
         }
         root.leave-preview();
         if (root.ask-problem == 3) {
             content-field.focus();
-        } else {
+        } else if (root.ask-problem != 4) {
             root.ask-focus-request += 1;
         }
         return false;
@@ -1593,9 +1605,15 @@ export component ItemEditor inherits Window {
                                 error: root.ask-problem == 1 ? @tr("Give the question a name.")
                                     : root.ask-problem == 2 ? @tr("Another question already has this name. Choose a different one.") : "";
                                 needs-words: root.ask-problem == 3;
+                                moved: root.ask-problem == 4 && root.ask-moved;
                                 focus-request: root.ask-focus-request;
                                 ask() => { root.ask(); }
-                                name-edited() => { root.ask-problem = 0; }
+                                name-edited() => {
+                                    root.ask-problem = 0;
+                                    root.ask-named-text = root.content;
+                                    root.ask-named-from = root.sel-from;
+                                    root.ask-named-to = root.sel-to;
+                                }
                                 close() => { root.close-ask(); }
                                 control-focused(y, h) => { root.reveal-field(y, h); }
                             }

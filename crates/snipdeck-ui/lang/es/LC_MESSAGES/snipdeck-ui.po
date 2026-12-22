@@ -2873,6 +2873,9 @@ msgstr "No se comprueba desde la línea de comandos."
 msgid "Not saved: select the words to ask for, or close this question."
 msgstr "Sin guardar: selecciona las palabras que quieres preguntar o cierra esta pregunta."
 
+msgid "Not saved: the selected words changed. Press Add question, or close this question."
+msgstr "Sin guardar: las palabras seleccionadas han cambiado. Pulsa Añadir pregunta o cierra esta pregunta."
+
 msgid "Not set"
 msgstr "Sin definir"
 

@@ -781,7 +781,10 @@ mod tests {
         let m = form("{field:CC|} {multiline:Note|} {number:Qty|} {pickdate:Due|%F}");
         assert!(m.fields().iter().all(|f| !f.required), "{:?}", m.fields());
         assert_eq!(m.first_missing(), None);
-        assert_eq!(preview(&m), "   2026-10-18");
+        assert_eq!(
+            preview(&m),
+            "\u{2039}CC\u{203a} \u{2039}Note\u{203a} \u{2039}Qty\u{203a} 2026-10-18"
+        );
         // Without the bar they are still required.
         let m = form("{field:CC} {multiline:Note} {number:Qty}");
         assert_eq!(m.missing().len(), 3);

@@ -2873,6 +2873,9 @@ msgstr "Non vérifié depuis la ligne de commande."
 msgid "Not saved: select the words to ask for, or close this question."
 msgstr "Non enregistré : sélectionnez les mots à demander ou fermez cette question."
 
+msgid "Not saved: the selected words changed. Press Add question, or close this question."
+msgstr "Non enregistré : la sélection a changé. Appuyez sur « Ajouter la question » ou fermez cette question."
+
 msgid "Not set"
 msgstr "Non défini"
 

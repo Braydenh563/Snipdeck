@@ -2856,6 +2856,9 @@ msgstr "命令行下不检查。"
 msgid "Not saved: select the words to ask for, or close this question."
 msgstr "尚未保存：请选中要询问的文字，或关闭此问题。"
 
+msgid "Not saved: the selected words changed. Press Add question, or close this question."
+msgstr "尚未保存：所选文字已更改。请按“添加问题”，或关闭此问题。"
+
 msgid "Not set"
 msgstr "未设置"
 

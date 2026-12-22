@@ -2291,7 +2291,11 @@ fn save_keeps_the_editor_open_while_the_question_has_no_name() {
         click_save(&ed);
         assert!(r.editor_shown(), "the question is not dropped");
         assert_eq!(r.item_count(), before);
-        assert!(!missing(&ed, "Give the question a name.", AccessibleRole::Text));
+        assert!(!missing(
+            &ed,
+            "Give the question a name.",
+            AccessibleRole::Text
+        ));
         // The name field has the keyboard: the name and Ctrl+Enter finish the job.
         type_text(ed.window(), "Customer");
         chord(ed.window(), &[Key::Control], &key(Key::Return));
@@ -2317,7 +2321,42 @@ fn save_keeps_the_editor_open_while_the_question_has_no_words() {
         assert!(!missing(&ed, refusal, AccessibleRole::Text));
         ed.invoke_place_selection(3, 8);
         settle();
-        assert!(missing(&ed, refusal, AccessibleRole::Text), "it has its words");
+        assert!(
+            missing(&ed, refusal, AccessibleRole::Text),
+            "it has its words"
+        );
+        click_save(&ed);
+        assert!(!r.editor_shown());
+        assert_eq!(kind_of(&r, "Hi {field:Customer}"), Some(ItemKind::Template));
+    });
+}
+
+/// Review of 30231ef0: Ctrl+A after naming the question made Save turn the whole item into one blank.
+#[test]
+fn save_does_not_move_the_typed_question_to_other_words() {
+    on_ui_thread(|| {
+        let r = rig();
+        let before = r.item_count();
+        let ed = asking_for_priya(&r);
+        type_text(ed.window(), "Customer");
+        click(
+            ed.window(),
+            &find(&ed, "Content", AccessibleRole::TextInput),
+        );
+        chord(ed.window(), &[Key::Control], "a");
+        settle();
+        chord(ed.window(), &[Key::Control], "s");
+        settle();
+        assert!(r.editor_shown(), "the text is not turned into a blank");
+        assert_eq!(ed.get_content(), "Hi Priya");
+        assert_eq!(r.item_count(), before);
+        let refusal =
+            "Not saved: the selected words changed. Press Add question, or close this question.";
+        assert!(!missing(&ed, refusal, AccessibleRole::Text));
+        // Back on the words the name was typed for, Save adds the question.
+        ed.invoke_place_selection(3, 8);
+        settle();
+        assert!(missing(&ed, refusal, AccessibleRole::Text));
         click_save(&ed);
         assert!(!r.editor_shown());
         assert_eq!(kind_of(&r, "Hi {field:Customer}"), Some(ItemKind::Template));

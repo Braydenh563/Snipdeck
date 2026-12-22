@@ -19,7 +19,7 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 
 ### Fixed
 - **A new blank no longer remembers the last person.** *Ask each time…* and a placeholder chosen over selected words made a blank already filled with those words, so one Enter sent the last customer's name. The blank now starts empty; in the *Ask each time* bar, tick **Fill in “…” to start with** to keep the words as the suggestion, and a choice made from words has nothing chosen (written `{choose:Name|a|b}`). Templates you already have are unchanged.
-- **Save no longer drops a question you have typed.** With the *Ask each time* bar open, Save adds the question first. If it has no name, or no words are selected, the editor stays open and says so; before, the item was saved as plain text.
+- **Save no longer drops a question you have typed.** With the *Ask each time* bar open, Save adds the question first. If it has no name, no words are selected, or the selection changed after you named it, the editor stays open and says so; before, the item was saved as plain text.
 - **The *Ask each time…* tip no longer covers your text.** It shows above the button.
 - **Esc no longer goes to a hidden "Ask each time" bar.** After a change of the item's kind hid the bar, the first Esc closed it unseen instead of the editor.
 - **The command palette keeps its first row under a resting pointer.** Opened with the mouse pointer lying over the list, the palette highlighted the row under it, and Enter ran that command instead of the first one. The highlight now follows the pointer only once it really moves.

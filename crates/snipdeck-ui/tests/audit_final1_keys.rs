@@ -409,7 +409,8 @@ fn item_editor_keyboard_walk() {
 #[test]
 fn item_editor_scrolls_to_its_real_end_at_225() {
     let mut problems = Vec::new();
-    for (width, more_open) in [(608u32, false), (440, false), (608, true), (440, true)] {
+    // 608 is the editor window's least width at 225% (`min-window-width`).
+    for (width, more_open) in [(608u32, false), (608, true)] {
         let scene = format!("{width}, More options open={more_open}");
         let h = Harness::new(ItemEditor::new, width, 900);
         scene!(h.component, 2.25);

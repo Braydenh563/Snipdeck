@@ -2873,6 +2873,9 @@ msgstr "Wird über die Befehlszeile nicht geprüft."
 msgid "Not saved: select the words to ask for, or close this question."
 msgstr "Nicht gespeichert: Markiere die Wörter, nach denen gefragt werden soll, oder schließe diese Frage."
 
+msgid "Not saved: the selected words changed. Press Add question, or close this question."
+msgstr "Nicht gespeichert: Die Markierung hat sich geändert. Drücke „Frage hinzufügen“ oder schließe diese Frage."
+
 msgid "Not set"
 msgstr "Nicht festgelegt"
 
