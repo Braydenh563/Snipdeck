@@ -4160,6 +4160,7 @@ fn a_list_that_was_empty_keeps_undoing_with_the_keyboard() {
                 .find_all();
             slint::platform::update_timers_and_animations();
         };
+        r.binding.panel_focused(true);
         settle();
         let all = r.titles();
         assert!(all.len() > 2, "control: {all:?}");
@@ -4466,16 +4467,48 @@ fn a_click_on_empty_space_does_not_take_the_keyboard_from_another_app() {
         let left = r.titles().len();
         assert!(left > 0, "control: a row to delete");
         let empty = slint::LogicalPosition::new(160.0, 400.0);
-        // What the host does for a press on a Panel without the keyboard.
-        r.ui.invoke_park_focus();
-        settle();
-        r.host.calls.borrow_mut().clear();
-        click_at(r.window(), empty);
-        settle();
-        assert_eq!(asked(&r), Vec::<&str>::new(), "the keyboard stays there");
-        assert!(r.ui.get_focus_parked());
+        // Shown without the keyboard, and after another app took it; the host sets the focus aside for a left press only.
+        for (came_and_went, left_button) in
+            [(false, true), (false, false), (true, true), (true, false)]
+        {
+            if came_and_went {
+                r.binding.panel_focused(true);
+                settle();
+                r.binding.panel_focused(false);
+            }
+            // The list had the focus when the keyboard went, or the first press set it aside.
+            settle();
+            if left_button {
+                r.ui.invoke_park_focus();
+            }
+            settle();
+            r.host.calls.borrow_mut().clear();
+            if left_button {
+                click_at(r.window(), empty);
+            } else {
+                for event in [
+                    slint::platform::WindowEvent::PointerPressed {
+                        position: empty,
+                        button: slint::platform::PointerEventButton::Right,
+                    },
+                    slint::platform::WindowEvent::PointerReleased {
+                        position: empty,
+                        button: slint::platform::PointerEventButton::Right,
+                    },
+                ] {
+                    r.window().dispatch_event(event);
+                }
+            }
+            settle();
+            assert_eq!(
+                asked(&r),
+                Vec::<&str>::new(),
+                "came and went {came_and_went}, left button {left_button}: the keyboard stays there"
+            );
+            assert!(r.ui.get_focus_parked());
+        }
         // Once the Panel has the keyboard, the same click gives it to the list.
-        r.ui.invoke_keyboard_arrived();
+        r.binding.panel_focused(true);
         settle();
         click_at(r.window(), empty);
         settle();

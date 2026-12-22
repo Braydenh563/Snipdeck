@@ -772,8 +772,9 @@ export component PanelWindow inherits Window {
     property <bool> menu-open: root.board-menu-open || root.app-menu-open || root.item-menu-open || root.list-menu-open || root.new-menu-open || root.pinned-menu-open || root.lists-menu-open || root.recent-menu-open || root.shortcuts-open || root.viewer.open;
     // The focus waits in `parked` (below) between a press on a Panel without the keyboard and the keyboard arriving.
     out property <bool> focus-parked: parked.has-focus;
-    // From such a press until the keyboard arrives: a click on empty space must not ask for it.
-    property <bool> keyboard-away: false;
+    // The window has the keyboard (`keyboard-arrived`, `keyboard-left`): without it, a click on empty space must not
+    // ask for it.
+    property <bool> keyboard-here: false;
     // The keyboard is on the hint's close button: Esc is then the hint's.
     property <bool> hint-focused: false;
     // A bar that leaves while focused says nothing about it.
@@ -787,7 +788,6 @@ export component PanelWindow inherits Window {
     // back into the same field, or `focus-typing` choosing the same holder, would change nothing and never ask
     // for the keyboard. The focus is set aside first, so whatever the press focuses is a change.
     public function park-focus() {
-        root.keyboard-away = true;
         if (!root.overlay-open) {
             parked.focus();
         }
@@ -809,10 +809,14 @@ export component PanelWindow inherits Window {
     }
     // The host says: the window has the keyboard now. A focus still set aside goes where typing lands.
     public function keyboard-arrived() {
-        root.keyboard-away = false;
+        root.keyboard-here = true;
         if (parked.has-focus) {
             root.focus-typing();
         }
+    }
+    // The host says: the keyboard went to another window.
+    public function keyboard-left() {
+        root.keyboard-here = false;
     }
     // The text of the tooltip on screen (empty = none), for tests and assistive checks.
     // The tooltip on screen ("" for none). A menu, dialog or drag hides it.
@@ -1531,10 +1535,10 @@ export component PanelWindow inherits Window {
             // would be dead (the same as in Main). While another app has the keyboard, the click leaves it there.
             changed has-focus => {
                 if (self.has-focus && !root.overlay-open) {
-                    if (root.keyboard-away) {
-                        parked.focus();
-                    } else {
+                    if (root.keyboard-here) {
                         root.focus-typing();
+                    } else {
+                        parked.focus();
                     }
                 }
             }

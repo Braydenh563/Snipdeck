@@ -1957,16 +1957,18 @@ where
                     if let Ok(mut ctl) = core.controller.try_borrow_mut() {
                         ctl.set_panel_focused(focused);
                     }
-                    if focused {
-                        // After the window has heard of it too: a focus set aside by a press
-                        // goes where typing lands.
-                        let weak = core.window.clone();
-                        slint::Timer::single_shot(std::time::Duration::ZERO, move || {
-                            if let Some(window) = weak.upgrade() {
+                    // After the window has heard of it too: a focus set aside by a press goes
+                    // where typing lands. Both ways through the timer, so they keep their order.
+                    let weak = core.window.clone();
+                    slint::Timer::single_shot(std::time::Duration::ZERO, move || {
+                        if let Some(window) = weak.upgrade() {
+                            if focused {
                                 window.invoke_keyboard_arrived();
+                            } else {
+                                window.invoke_keyboard_left();
                             }
-                        });
-                    }
+                        }
+                    });
                 })
             },
             panel_pressed: {
