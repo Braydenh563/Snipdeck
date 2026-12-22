@@ -62,7 +62,6 @@ pub(super) struct PendingPaste<C: Clipboard> {
     pending: usecase::Pending<C>,
     route: Route,
     pasted_into: Option<String>,
-    sequence_before: Option<u32>,
     /// The Target the paste went to (see [`Controller::aim`]): a template's `{cursor}` keys only
     /// go while it is still in front.
     aimed: Option<Target>,
@@ -1216,7 +1215,6 @@ where
                     waiting.pending.item(),
                     &waiting.route,
                     waiting.pasted_into.as_deref(),
-                    waiting.sequence_before,
                     &used,
                     waiting.toasted,
                 );
@@ -1326,7 +1324,6 @@ where
         pending: usecase::Pending<C>,
         route: Route,
         pasted_into: Option<String>,
-        sequence_before: Option<u32>,
         aimed: Option<Target>,
     ) -> UseResult {
         // "Paste next" walks on as soon as the key is out, not when the tail ends.
@@ -1338,7 +1335,6 @@ where
             pending,
             route,
             pasted_into,
-            sequence_before,
             aimed,
             toasted: true,
         });
@@ -1372,13 +1368,9 @@ where
         item: ItemId,
         route: &Route,
         pasted_into: Option<&str>,
-        sequence_before: Option<u32>,
         used: &usecase::Used,
         toasted: bool,
     ) {
-        if used.outcome == UseOutcome::Pasted {
-            self.follow_restored_clipboard(sequence_before);
-        }
         if let Some(line) = used.count_failed_line() {
             crate::trace!("{line}");
         }
@@ -1553,6 +1545,7 @@ where
             locale: usecase::template_locale(&self.settings.language),
             formats: usecase::template_formats(&self.settings),
         };
+        let sequence_before = self.services.clipboard.written_sequence();
         let mut env = Env {
             clipboard: &mut self.services.clipboard,
             keyboard: &mut self.services.keyboard,
@@ -1568,9 +1561,6 @@ where
             None if in_front() => Go::Send,
             None => Go::CopyInstead,
         };
-        // Where the clipboard stood before the use: a paste puts the user's earlier clipboard
-        // back, which can be the sensitive content a pending clear is waiting for.
-        let sequence_before = env.clipboard.sequence_number();
         // `in_front` is asked only once the first keys are out: part of the item is in the Target.
         let part_sent = Cell::new(false);
         let later = || {
@@ -1589,24 +1579,36 @@ where
                     self.queue.used(item);
                 }
                 self.last_use_chars = used.inserted_chars;
-                self.finish_use(
-                    item,
-                    &route,
-                    pasted_into.as_deref(),
-                    sequence_before,
-                    &used,
-                    false,
-                );
+                self.finish_use(item, &route, pasted_into.as_deref(), &used, false);
                 UseResult::Done(used.outcome)
             }
             // The key is out: the rest is polled by `paste_tick`. The caller sees the paste as
             // done (it was sent); the toast waits for the real end.
             Ok(usecase::Started::Waiting(pending)) => {
-                self.start_waiting_paste(item, pending, route, pasted_into, sequence_before, aimed)
+                self.start_waiting_paste(item, pending, route, pasted_into, aimed)
             }
             Err(_) if part_sent.get() => self.use_cut_off(item, sequence_before),
-            Err(error) => self.use_stopped(&request, selection, erase, error),
+            Err(error) => {
+                // A copy that failed part-way may still have left a sensitive text there.
+                if self.left_behind(sequence_before) {
+                    self.schedule_clipboard_clear(item, UseOutcome::PastedNotRestored);
+                }
+                self.use_stopped(&request, selection, erase, error)
+            }
         }
+    }
+
+    /// Whether what this use wrote is still on the clipboard. `sequence_before` is the number of
+    /// the latest write before it.
+    fn left_behind(&mut self, sequence_before: Option<u32>) -> bool {
+        let written = self.services.clipboard.written_sequence();
+        // A number that cannot be read: a clear is safe, it asks for the exact number of our write.
+        written != sequence_before
+            && self
+                .services
+                .clipboard
+                .sequence_number()
+                .is_none_or(|now| Some(now) == written)
     }
 
     /// The clipboard failed after part of template `item` was sent. It is not offered again (its
@@ -1614,15 +1616,7 @@ where
     /// the user's own clipboard is back by then: a clear that waits for that one stays as it is.
     fn use_cut_off(&mut self, item: ItemId, sequence_before: Option<u32>) -> UseResult {
         self.queue.used(item);
-        let written = self.services.clipboard.written_sequence();
-        // A number that cannot be read: a new clear is safe (it asks for the exact number of our
-        // write), but not in the place of one that waits.
-        let left = written != sequence_before
-            && match self.services.clipboard.sequence_number() {
-                None => self.clipboard_clear.is_none(),
-                now => now == written,
-            };
-        let outcome = if left {
+        let outcome = if self.left_behind(sequence_before) {
             UseOutcome::PastedNotRestored
         } else {
             UseOutcome::Pasted
@@ -1719,7 +1713,20 @@ where
         // The text is hashed only while the clipboard is still as our write left it. After a
         // restore (even a partial one) it holds the user's text, which must never be matched,
         // and so never wiped.
-        let untouched = sequence.is_some() && self.services.clipboard.sequence_number() == sequence;
+        let now = self.services.clipboard.sequence_number();
+        let untouched = sequence.is_some() && now == sequence;
+        // Our content is gone and an earlier sensitive copy is back in its place: that one's
+        // clear stays.
+        if !untouched
+            && now.is_some()
+            && self
+                .clipboard_clears
+                .iter()
+                .filter_map(|p| p.sequence)
+                .any(|earlier| Some(self.services.clipboard.sequence_now_of(earlier)) == now)
+        {
+            return;
+        }
         let digest = if untouched {
             self.services
                 .clipboard
@@ -1728,12 +1735,18 @@ where
         } else {
             None
         };
-        self.clipboard_clear = (digest.is_some() || sequence.is_some()).then_some(PendingClear {
-            due,
-            digest,
-            sequence,
-            attempts: 0,
-        });
+        // An earlier copy is known to be gone, unless the clipboard cannot be read.
+        if now.is_some() {
+            self.clipboard_clears.clear();
+        }
+        if digest.is_some() || sequence.is_some() {
+            self.clipboard_clears.push(PendingClear {
+                due,
+                digest,
+                sequence,
+                attempts: 0,
+            });
+        }
     }
 
     /// Copies the selected part of a sensitive field to the clipboard (a field of a sensitive
@@ -1778,32 +1791,13 @@ where
         Some(rest)
     }
 
-    /// A paste put the earlier clipboard back, which moved the clipboard's sequence number. If
-    /// that clipboard was the one a pending clear is waiting for (its number was `before` the
-    /// paste), the clear now follows the restored content, so a sensitive image or file that a
-    /// later paste restores is still cleared. Content copied since stays untouched.
-    fn follow_restored_clipboard(&mut self, before: Option<u32>) {
-        let now = self.services.clipboard.sequence_number();
-        if let Some(pending) = &mut self.clipboard_clear
-            && before.is_some()
-            && pending.sequence == before
-        {
-            pending.sequence = now;
-        }
-    }
-
     /// How long until the clipboard is to be cleared of a copied sensitive item, if one waits.
     /// The host arms a timer for this and then calls
     /// [`clear_clipboard_if_due`](Self::clear_clipboard_if_due).
     #[must_use]
     pub fn clipboard_clear_wait(&self) -> Option<Duration> {
-        let due = [
-            self.clipboard_clear.as_ref().map(|p| p.due),
-            self.secret_files_due,
-        ]
-        .into_iter()
-        .flatten()
-        .min()?;
+        let clears = self.clipboard_clears.iter().map(|p| p.due);
+        let due = clears.chain(self.secret_files_due).min()?;
         Some(Duration::try_from(due.duration_since(self.clock.now())).unwrap_or_default())
     }
 
@@ -1847,16 +1841,32 @@ where
         }
     }
 
+    /// Whether a paste or a selection grab holds the user's clipboard aside right now.
+    fn clipboard_borrowed(&self) -> bool {
+        self.paste.is_some() || self.grab.is_some()
+    }
+
     fn clear_clipboard(&mut self, force: bool) {
-        let Some(pending) = &self.clipboard_clear else {
-            return;
-        };
-        if !force && self.clock.now() < pending.due {
-            return;
+        for pending in std::mem::take(&mut self.clipboard_clears) {
+            let left = if !force && self.clock.now() < pending.due {
+                Some(pending)
+            } else {
+                self.try_clear(pending, force)
+            };
+            self.clipboard_clears.extend(left);
         }
-        let Some(mut pending) = self.clipboard_clear.take() else {
-            return;
-        };
+    }
+
+    /// Clears what `pending` is for, if it is on the clipboard. What is to be tried again later.
+    fn try_clear(&mut self, mut pending: PendingClear, force: bool) -> Option<PendingClear> {
+        // The clipboard is borrowed: the copy is held aside and comes back when the paste or
+        // the grab ends, so looking now would miss it and drop the clear for good.
+        if !force && self.clipboard_borrowed() {
+            if let Ok(due) = self.clock.now().checked_add(CLIPBOARD_CLEAR_RETRY) {
+                pending.due = due;
+            }
+            return Some(pending);
+        }
         let mut ours = false;
         let mut cleared = false;
         if let Some(digest) = &pending.digest
@@ -1868,20 +1878,25 @@ where
         } else if let Some(sequence) = pending.sequence {
             // Not text, or the text could not be read: empty it entirely, but only if nothing
             // has touched the clipboard since our write.
-            ours = self.services.clipboard.sequence_number() == Some(sequence);
-            cleared = ours && self.services.clipboard.clear_if_sequence(sequence);
+            // (a paste or a grab that put it back since gave it another number).
+            let sequence = self.services.clipboard.sequence_now_of(sequence);
+            let now = self.services.clipboard.sequence_number();
+            // One that cannot be read counts as busy: it may be ours.
+            ours = now.is_none_or(|now| now == sequence);
+            cleared = now == Some(sequence) && self.services.clipboard.clear_if_sequence(sequence);
         }
-        // Still ours but not cleared: the clipboard was busy. Try again shortly (A6).
+        // Still ours but not cleared: the clipboard was busy. Try again shortly (A6), also after
+        // a lock (at a quit nothing comes of it).
         if ours
             && !cleared
-            && !force
             && pending.attempts + 1 < CLIPBOARD_CLEAR_ATTEMPTS
             && let Ok(due) = self.clock.now().checked_add(CLIPBOARD_CLEAR_RETRY)
         {
             pending.attempts += 1;
             pending.due = due;
-            self.clipboard_clear = Some(pending);
+            return Some(pending);
         }
+        None
     }
 }
 

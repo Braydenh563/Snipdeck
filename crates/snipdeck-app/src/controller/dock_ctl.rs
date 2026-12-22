@@ -105,11 +105,18 @@ where
         self.dock.needs_tick()
     }
 
-    pub(super) fn stored_geometry(&self, monitor: &Monitor) -> Option<&PanelGeometry> {
-        self.settings
-            .panel_geometry
-            .iter()
+    /// What is remembered for `monitor`, at its scale of now. At a resolution the Panel was
+    /// never seen at it is what the same display remembered last, its dock included.
+    pub(super) fn stored_geometry(&self, monitor: &Monitor) -> Option<PanelGeometry> {
+        let all = &self.settings.panel_geometry;
+        all.iter()
             .find(|g| g.monitor_id == monitor.id)
+            .or_else(|| {
+                all.iter()
+                    .rev()
+                    .find(|g| Monitor::same_display(&g.monitor_id, &monitor.id))
+            })
+            .map(|g| g.clone().read_on(monitor))
     }
 
     /// Something happened to the handle or the open Panel (or the hotkey, a paste or time):
@@ -195,7 +202,7 @@ where
         let monitor = self.monitor.as_ref()?;
         let geometry = self.stored_geometry(monitor)?;
         let edge = geometry.edge?;
-        let open = self.dock_open(geometry, edge, monitor);
+        let open = self.dock_open(&geometry, edge, monitor);
         let tab = frame::handle_rect(edge, monitor.work_area, open.along(edge), monitor.scale);
         Some((open, tab, edge))
     }
@@ -300,32 +307,53 @@ where
         }
     }
 
-    /// The work area of the Panel's monitor changed since the dock's timer last looked (the
-    /// taskbar moved or changed size; no window is told): the dock is placed again. Only a
-    /// change seen by the same reader counts, so two readers that disagree cannot make it
+    /// Whether the monitor the Panel was on is not there any more, now that its window is on
+    /// `now`: the system moved it, not the user (Win+Shift+Arrow leaves both monitors there).
+    /// A changed resolution counts: the display is another monitor then.
+    pub(super) fn monitor_gone(&self, now: &Monitor) -> bool {
+        self.monitor
+            .as_ref()
+            .filter(|old| old.id != now.id)
+            .and_then(|old| {
+                let (x, y) = old.centre();
+                let there = self.target.monitor_at(x, y)?;
+                // It may be there still, only not where it was (its neighbour changed size).
+                let still = self.target.display(&old.id).is_some_and(|m| m.id == old.id);
+                Some(there.id != old.id && !still)
+            })
+            .unwrap_or(false)
+    }
+
+    /// The display the Panel was on, as it is now (its resolution may be another); `None` when it
+    /// is gone. Asked by its name: when a display changes size the ones beside it move, and where
+    /// it was may be on one of them.
+    pub(super) fn own_display_now(&self) -> Option<Monitor> {
+        self.target.display(&self.monitor.as_ref()?.id)
+    }
+
+    /// The Panel's monitor changed since the dock's timer last looked: its work area (the
+    /// taskbar moved or changed size) or its resolution, and no window need be told of either.
+    /// The dock is placed again. Only a change seen by the same reader counts, so two readers that disagree cannot make it
     /// place for ever.
     fn dock_area_refresh(&mut self) -> Vec<Effect> {
         if self.drag.is_some() {
             return Vec::new();
         }
-        let Some((open, tab, _)) = self.dock_rects() else {
+        if self.dock_rects().is_none() {
             return Vec::new();
-        };
-        let on = if self.dock.is_collapsed() { tab } else { open };
-        let centre = |start: i32, len: u32| start.saturating_add_unsigned(len / 2);
-        let Some(now) = self
-            .target
-            .monitor_at(centre(on.x, on.w), centre(on.y, on.h))
-        else {
+        }
+        let (Some(own), Some(now)) = (self.monitor.clone(), self.own_display_now()) else {
             return Vec::new();
         };
         let before = self.dock_area_seen.replace((now.id.clone(), now.work_area));
-        let Some(own) = self.monitor.clone().filter(|m| m.id == now.id) else {
+        let changed = before.is_some_and(|(id, area)| {
+            Monitor::same_display(&id, &now.id) && (id != now.id || area != now.work_area)
+        });
+        if !changed || (own.id == now.id && own.work_area == now.work_area) {
             return Vec::new();
-        };
-        let changed = before.is_some_and(|(id, area)| id == now.id && area != now.work_area);
-        if !changed || own.work_area == now.work_area {
-            return Vec::new();
+        }
+        if own.id != now.id {
+            return self.dock_on_monitor(&now);
         }
         self.dock_on_monitor(&Monitor {
             work_area: now.work_area,
@@ -481,7 +509,7 @@ where
         let Some(edge) = geometry.edge else {
             return Vec::new();
         };
-        let open = self.dock_open(geometry, edge, monitor);
+        let open = self.dock_open(&geometry, edge, monitor);
         let rect = if collapsed {
             frame::handle_rect(edge, monitor.work_area, open.along(edge), monitor.scale)
         } else {
@@ -591,7 +619,7 @@ where
     /// height the user chose, and reads as the default height. Whatever is stored from it
     /// next (a slide, a resize, an undock) keeps that.
     pub(super) fn geometry_on(&self, monitor: &Monitor) -> PanelGeometry {
-        let mut geometry = self.stored_geometry(monitor).cloned().unwrap_or_else(|| {
+        let mut geometry = self.stored_geometry(monitor).unwrap_or_else(|| {
             frame::clamp(self.open_frame(monitor), monitor).geometry(monitor, None)
         });
         mend_full_height(&mut geometry, monitor);
@@ -602,12 +630,10 @@ where
     /// window does not exist yet): the newest stored place whose monitor the host still finds
     /// there. `None` where the host cannot tell, or every such monitor is gone.
     pub(super) fn find_monitor(&mut self) -> Option<Monitor> {
-        let centre = |start: i32, len: u32| start.saturating_add_unsigned(len / 2);
-        let found = self.settings.panel_geometry.iter().rev().find_map(|g| {
-            self.target
-                .monitor_at(centre(g.x, g.w), centre(g.y, g.h))
-                .filter(|m| m.id == g.monitor_id)
-        });
+        let stored = self.settings.panel_geometry.iter().rev();
+        let found = stored
+            .into_iter()
+            .find_map(|g| self.target.display(&g.monitor_id));
         // One found earlier may have gone since: it is not kept.
         self.monitor.clone_from(&found);
         self.dock_resync();
@@ -678,7 +704,7 @@ where
         }
         self.drag = None;
         self.frame_keys = None;
-        let stored = self.stored_geometry(&monitor).cloned();
+        let stored = self.stored_geometry(&monitor);
         let mut geometry = self.geometry_on(&monitor);
         let floating = frame::clamp(Rect::of(&geometry), &monitor);
         let place = if let Some(edge) = edge {
@@ -725,6 +751,9 @@ where
         self.dock = DockState::Expanded;
         self.dock_fresh = edge.is_some();
         self.docked_at = self.clock.now();
+        if edge.is_none() {
+            self.undock_everywhere(&monitor);
+        }
         let chosen = edge.is_some() && edge != stored.as_ref().and_then(|g| g.edge);
         self.update_settings(|s| {
             if chosen {
@@ -868,9 +897,13 @@ where
             full_edge: self.settings.dock.full_edge,
             now: self.clock.now(),
         });
-        let left = self.monitor.clone().filter(|m| m.id != monitor.id);
+        // The same display at another resolution is not one it left.
+        let left = self
+            .monitor
+            .clone()
+            .filter(|m| !Monitor::same_display(&m.id, &monitor.id));
         let was_docked = drag.started_docked();
-        let stored = self.stored_geometry(&monitor).cloned();
+        let stored = self.stored_geometry(&monitor);
         let mut geometry = if stored.is_some() {
             self.geometry_on(&monitor)
         } else {
@@ -917,6 +950,12 @@ where
         };
         let now_docked = geometry.edge;
         self.dock = DockState::Expanded;
+        if now_docked.is_none() {
+            self.undock_everywhere(&monitor);
+        }
+        if let Some(old) = &left {
+            self.undock_everywhere(old);
+        }
         // What the Panel keeps on the monitor it left, read as everything else reads it (an
         // older version's full-height dock at an ordinary height).
         let left_as_read = left
@@ -929,16 +968,18 @@ where
             }
             // Dragged to another monitor, it is no longer docked on the one it left.
             if let Some(old) = left.as_ref()
-                && let Some(g) = s.panel_geometry.iter_mut().find(|g| g.monitor_id == old.id)
-                && g.edge.is_some()
+                && let Some(kept) = left_as_read.as_ref().filter(|g| g.edge.is_some())
             {
                 let undocked = PanelGeometry {
                     edge: None,
                     along: None,
-                    ..left_as_read.clone().unwrap_or_else(|| g.clone())
+                    ..kept.clone()
                 }
-                .remembering(Some(g));
-                *g = undocked;
+                .remembering(Some(kept));
+                match s.panel_geometry.iter_mut().find(|g| g.monitor_id == old.id) {
+                    Some(g) => *g = undocked,
+                    None => s.remember_panel_geometry(undocked),
+                }
             }
             s.remember_panel_geometry(geometry.remembering(stored.as_ref()));
         });
@@ -949,6 +990,27 @@ where
             self.show_toast(neutral(ToastMessage::DockSet(now_docked)));
         }
         vec![Effect::PlaceWindow(place)]
+    }
+
+    /// The Panel was undocked from `monitor`: what the display remembers at its other resolutions
+    /// is undocked too, or the dock would be back with the next change.
+    fn undock_everywhere(&mut self, monitor: &Monitor) {
+        self.update_settings(|s| {
+            for g in &mut s.panel_geometry {
+                if g.edge.is_some()
+                    && g.monitor_id != monitor.id
+                    && Monitor::same_display(&g.monitor_id, &monitor.id)
+                {
+                    let docked = g.clone();
+                    *g = PanelGeometry {
+                        edge: None,
+                        along: None,
+                        ..docked.clone()
+                    }
+                    .remembering(Some(&docked));
+                }
+            }
+        });
     }
 
     /// "Reset size and position": forgets what was remembered for the Panel's current monitor (and
@@ -962,7 +1024,11 @@ where
         self.frame_keys = None;
         // A gesture in flight ends here: it must not dock or resize the placement.
         self.drag = None;
-        self.update_settings(|s| s.panel_geometry.retain(|g| g.monitor_id != monitor.id));
+        // At its other resolutions too: what is left would be read for this one.
+        self.update_settings(|s| {
+            s.panel_geometry
+                .retain(|g| !Monitor::same_display(&g.monitor_id, &monitor.id));
+        });
         let place = frame::clamp(self.open_frame(&monitor), &monitor);
         vec![Effect::PlaceWindow(place)]
     }

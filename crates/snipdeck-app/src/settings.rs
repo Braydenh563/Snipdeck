@@ -105,9 +105,36 @@ pub struct PanelGeometry {
     /// older files.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub other_along: Vec<(DockEdge, i32)>,
+    /// The monitor's scale, in percent, when these sizes were stored: they are physical pixels,
+    /// so at another scale they are converted when read. Absent in older files, which read as
+    /// made at the scale of now.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scale_percent: Option<u32>,
 }
 
 impl PanelGeometry {
+    /// This geometry as remembered for `monitor`: its id, and the same logical sizes at its
+    /// scale.
+    #[must_use]
+    pub fn read_on(mut self, monitor: &crate::frame::Monitor) -> Self {
+        let now = monitor.scale_percent();
+        if let Some(was) = self.scale_percent.filter(|was| *was != now && *was > 0) {
+            let convert = |len: u32| {
+                let len = (u64::from(len) * u64::from(now) + u64::from(was / 2)) / u64::from(was);
+                u32::try_from(len)
+                    .unwrap_or(PANEL_SIDE_LIMIT)
+                    .clamp(1, PANEL_SIDE_LIMIT)
+            };
+            let both = |(w, h)| (convert(w), convert(h));
+            (self.w, self.h) = both((self.w, self.h));
+            self.docked = self.docked.map(both);
+            self.docked_flat = self.docked_flat.map(both);
+        }
+        self.scale_percent = Some(now);
+        self.monitor_id.clone_from(&monitor.id);
+        self
+    }
+
     /// This geometry with the per-edge memory of `old` (the geometry it replaces on the same
     /// monitor): what `old` had for the edge it is leaving is kept, the current edge's is not.
     #[must_use]
@@ -1805,6 +1832,7 @@ impl Settings {
             };
             g.docked = usable(g.docked);
             g.docked_flat = usable(g.docked_flat);
+            g.scale_percent = g.scale_percent.filter(|s| (25..=2000).contains(s));
             kept.retain(|k| k.monitor_id != g.monitor_id);
             kept.push(g);
         }
@@ -2264,6 +2292,7 @@ mod tests {
             docked_flat: Some((440, 300)),
             along: Some(60),
             other_along: vec![(DockEdge::Top, 300)],
+            scale_percent: None,
         });
         let back = Settings::from_json(&settings.to_json());
         assert_eq!(back.panel_geometry, settings.panel_geometry);
@@ -2474,6 +2503,7 @@ mod tests {
             docked_flat: None,
             along: None,
             other_along: Vec::new(),
+            scale_percent: None,
         };
         let mut settings = Settings {
             panel_geometry: vec![
