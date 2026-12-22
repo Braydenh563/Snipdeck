@@ -1248,21 +1248,22 @@ begin_set_master_password | crates/snipdeck-app/src/controller/lock_ctl.rs:420
 begin_change_master_password | crates/snipdeck-app/src/controller/lock_ctl.rs:461
 begin_remove_master_password | crates/snipdeck-app/src/controller/lock_ctl.rs:489
 finish_master | crates/snipdeck-app/src/controller/lock_ctl.rs:514
-complete_unlock | crates/snipdeck-app/src/controller/lock_ctl.rs:634
-check_idle | crates/snipdeck-app/src/controller/lock_ctl.rs:658
-refuse_while_archiving | crates/snipdeck-app/src/controller/lock_ctl.rs:667
-check_idle_for_change | crates/snipdeck-app/src/controller/lock_ctl.rs:680
-check_not_waiting | crates/snipdeck-app/src/controller/lock_ctl.rs:689
-note_wrong_password | crates/snipdeck-app/src/controller/lock_ctl.rs:696
-provider | crates/snipdeck-app/src/controller/lock_ctl.rs:707
-stored_record | crates/snipdeck-app/src/controller/lock_ctl.rs:714
-check_can_change | crates/snipdeck-app/src/controller/lock_ctl.rs:722
-search_ready | crates/snipdeck-app/src/controller/lock_ctl.rs:736
-warm_search | crates/snipdeck-app/src/controller/lock_ctl.rs:741
-idle_lock | crates/snipdeck-app/src/controller/lock_ctl.rs:749
-idle_lock_wait | crates/snipdeck-app/src/controller/lock_ctl.rs:756
-lock_if_idle | crates/snipdeck-app/src/controller/lock_ctl.rs:769
-lock_now | crates/snipdeck-app/src/controller/lock_ctl.rs:782
+finish_unlock | crates/snipdeck-app/src/controller/lock_ctl.rs:609
+complete_unlock | crates/snipdeck-app/src/controller/lock_ctl.rs:637
+check_idle | crates/snipdeck-app/src/controller/lock_ctl.rs:661
+refuse_while_archiving | crates/snipdeck-app/src/controller/lock_ctl.rs:670
+check_idle_for_change | crates/snipdeck-app/src/controller/lock_ctl.rs:683
+check_not_waiting | crates/snipdeck-app/src/controller/lock_ctl.rs:692
+note_wrong_password | crates/snipdeck-app/src/controller/lock_ctl.rs:699
+provider | crates/snipdeck-app/src/controller/lock_ctl.rs:710
+stored_record | crates/snipdeck-app/src/controller/lock_ctl.rs:717
+check_can_change | crates/snipdeck-app/src/controller/lock_ctl.rs:725
+search_ready | crates/snipdeck-app/src/controller/lock_ctl.rs:739
+warm_search | crates/snipdeck-app/src/controller/lock_ctl.rs:744
+idle_lock | crates/snipdeck-app/src/controller/lock_ctl.rs:752
+idle_lock_wait | crates/snipdeck-app/src/controller/lock_ctl.rs:759
+lock_if_idle | crates/snipdeck-app/src/controller/lock_ctl.rs:772
+lock_now | crates/snipdeck-app/src/controller/lock_ctl.rs:785
 
 ### crates/snipdeck-app/src/controller/lock_ctl/backup_key.rs
 

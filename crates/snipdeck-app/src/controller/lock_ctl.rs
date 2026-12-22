@@ -19,7 +19,7 @@ use crate::master_job::Opened;
 use snipdeck_core::Timestamp;
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
 use snipdeck_store::crypto::{
-    CryptoError, KdfParams, KeyProvider, KeyProviderError, KeyRecord, KeyRing,
+    CryptoError, DataKey, KdfParams, KeyProvider, KeyProviderError, KeyRecord, KeyRing,
 };
 
 mod backup_key;
@@ -543,32 +543,7 @@ where
             self.withdraw_backup_key_offer();
         }
         match (op, opened) {
-            (MasterOp::Unlock, Opened::Key(key)) => {
-                // A write of the library by a worker is under way (a restore): the key cannot
-                // be stored or used until it ends. Nothing is consumed; the user tries again.
-                if self.store.writes_paused() {
-                    return Err(MasterProblem::Failed);
-                }
-                if self.unlock_is_for_backup() {
-                    if self.take_offered_key(key) {
-                        self.note_password_unlock();
-                        self.complete_unlock();
-                    } else {
-                        self.lock.prompt = Prompt::Closed;
-                        self.note_activity();
-                    }
-                    self.show_toast(neutral(ToastMessage::BackupPasswordAccepted));
-                    return Ok(());
-                }
-                // The store takes the key of its own record only: any other, or a key for a
-                // library with no key ring, changes nothing.
-                self.store
-                    .open_with_key(key)
-                    .map_err(|_| MasterProblem::Failed)?;
-                self.note_password_unlock();
-                self.complete_unlock();
-                Ok(())
-            }
+            (MasterOp::Unlock, Opened::Key(key)) => self.finish_unlock(key),
             (MasterOp::Set { exists: false }, Opened::Created(key, record)) => {
                 self.store
                     .install_key_ring(key, &record)
@@ -628,6 +603,34 @@ where
             }
             _ => Err(MasterProblem::Failed),
         }
+    }
+
+    /// A password opened `key`: the library's own, or that of a backup it was asked for.
+    fn finish_unlock(&mut self, key: DataKey) -> Result<(), MasterProblem> {
+        // A write of the library by a worker is under way (a restore): the key cannot
+        // be stored or used until it ends. Nothing is consumed; the user tries again.
+        if self.store.writes_paused() {
+            return Err(MasterProblem::Failed);
+        }
+        if self.unlock_is_for_backup() {
+            if self.take_offered_key(key) {
+                self.note_password_unlock();
+                self.complete_unlock();
+            } else {
+                self.lock.prompt = Prompt::Closed;
+                self.note_activity();
+            }
+            self.show_toast(neutral(ToastMessage::BackupPasswordAccepted));
+            return Ok(());
+        }
+        // The store takes the key of its own record only: any other, or a key for a
+        // library with no key ring, changes nothing.
+        self.store
+            .open_with_key(key)
+            .map_err(|_| MasterProblem::Failed)?;
+        self.note_password_unlock();
+        self.complete_unlock();
+        Ok(())
     }
 
     /// The library is open after an unlock (password or Hello).
