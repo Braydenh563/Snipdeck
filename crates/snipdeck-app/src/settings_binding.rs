@@ -1003,6 +1003,7 @@ struct PageView {
     panel_in_taskbar: bool,
     panel_hide_on_blur: bool,
     screenshot_keep_panel: bool,
+    picker_app_first: bool,
     dock_full_edge: bool,
     recent_history: bool,
     recent_keep_unknown_source: bool,
@@ -1435,6 +1436,7 @@ where
         panel_in_taskbar: settings.panel_in_taskbar,
         panel_hide_on_blur: settings.panel_hide_on_blur,
         screenshot_keep_panel: settings.screenshot_keep_panel,
+        picker_app_first: settings.picker_app_first,
         dock_full_edge: settings.dock.full_edge,
         recent_history: settings.recent_history,
         recent_keep_unknown_source: settings.recent_keep_unknown_source,
@@ -2813,6 +2815,8 @@ where
             .act(|ctl| ctl.update_settings(|s| s.panel_hide_on_blur = on)));
         wire!(on_dock_full_edge_toggled, |core, on| core
             .act(|ctl| ctl.set_dock_full_edge(on)));
+        wire!(on_picker_app_first_toggled, |core, on| core
+            .act(|ctl| ctl.update_settings(|s| s.picker_app_first = on)));
         wire!(on_screenshot_keep_panel_toggled, |core, on| core.act(
             |ctl| ctl.update_settings(|s| s.screenshot_keep_panel = on)
         ));
@@ -3149,6 +3153,9 @@ fn render(window: &ui::SettingsPage, previous: Option<&PageView>, view: &PageVie
     }
     if differs(&|p| p.dock_full_edge == view.dock_full_edge) {
         window.set_dock_full_edge(view.dock_full_edge);
+    }
+    if differs(&|p| p.picker_app_first == view.picker_app_first) {
+        window.set_picker_app_first(view.picker_app_first);
     }
     if differs(&|p| p.screenshot_keep_panel == view.screenshot_keep_panel) {
         window.set_screenshot_keep_panel(view.screenshot_keep_panel);

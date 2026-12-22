@@ -102,7 +102,9 @@ where
         self.on_target_changed();
         match PickerModel::load_cached(&self.store, self.model.board(), &self.index_cache) {
             Ok(picker) => {
-                let mut picker = picker.with_list(self.model.list().map(|l| l.id));
+                let mut picker = picker
+                    .with_list(self.model.list().map(|l| l.id))
+                    .with_used_here(&self.used_here());
                 // Start where the user left off; "This list" only when the Panel shows one.
                 let scope = match self.picker_scope {
                     Scope::List if !picker.has_list() => Scope::All,
@@ -118,6 +120,28 @@ where
         }
     }
 
+    /// What was used in the program the Picker opened over, while that setting is on.
+    fn used_here(&self) -> Vec<ItemId> {
+        self.model
+            .target()
+            .filter(|_| self.settings.picker_app_first)
+            .map(|t| crate::app_uses::items_for(&self.settings.picker_app_uses, &t.app))
+            .unwrap_or_default()
+    }
+
+    /// Remembers that `item` was used in the program `app`, for the next Picker opened there.
+    /// The settings alone change: nothing else has to be applied again.
+    fn note_app_use(&mut self, app: &str, item: ItemId) {
+        if !self.settings.picker_app_first {
+            return;
+        }
+        crate::app_uses::note(&mut self.settings.picker_app_uses, app, item);
+        let now = self.clock.now();
+        if let Some(saver) = &mut self.saver {
+            saver.changed(&self.settings, now);
+        }
+    }
+
     /// Reads the library again for an open Picker after one of its own item keys changed something,
     /// keeping its query, scope and selected row.
     fn refresh_picker(&mut self) {
@@ -129,7 +153,7 @@ where
         drop(old);
         let loaded = PickerModel::load_cached(&self.store, self.model.board(), &self.index_cache);
         if let Ok(picker) = loaded {
-            let mut picker = picker.with_list(list);
+            let mut picker = picker.with_list(list).with_used_here(&self.used_here());
             picker.set_tag(tag);
             picker.set_scope(scope);
             picker.set_query(&self.store, &query).ok();
@@ -1277,6 +1301,12 @@ where
         }
         self.note_activity();
         self.index_cache.note_use(item);
+        // A copy asked for goes nowhere yet; a paste that fell back to a copy was meant for here.
+        if used.outcome != UseOutcome::Copied
+            && let Some(app) = pasted_into
+        {
+            self.note_app_use(app, item);
+        }
         self.schedule_clipboard_clear(item, used.outcome);
         if !(toasted && used.outcome == UseOutcome::Pasted) {
             let shown = self.paste_toast(item, used.outcome, route, pasted_into);

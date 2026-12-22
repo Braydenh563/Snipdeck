@@ -157,6 +157,11 @@ search box does (see [Searching](#searching)). It opens one line below your care
 line you are typing nor the next one. **Settings, Panel, Picker position** moves it above, to the right or to the left of the caret;
 it switches to the opposite side when there is no room. Where an app shows no caret it opens at the mouse.
 
+With nothing typed, the Picker lists what you last used **in the program you are typing in** first, then
+everything else, used last first. So the reply you use in your mail program is at the top there, and the command
+you use in your terminal at the top there. Only program file names are remembered, on this computer. Switch it off
+under **Settings, Panel, Picker: what you use in this program comes first**; that forgets them too.
+
 - `Up`, `Down`, `PageUp`, `PageDown` move. `Enter` pastes. `Shift+Enter` copies. `Alt+Enter` pastes as plain text.
 - `Tab` and `Shift+Tab` change where it searches: **All**, **This board** or **Pinned**.
 - `Alt+1` to `Alt+9` use that row, whatever the box holds. Digits without `Alt` are typed into the search.

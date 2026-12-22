@@ -3337,6 +3337,9 @@ msgstr "选择器位置"
 msgid "Picker style"
 msgstr "选择器样式"
 
+msgid "Picker: what you use in this program comes first"
+msgstr "选取器：优先显示你在此程序中使用的内容"
+
 msgid "Picture"
 msgstr "图片"
 
@@ -4587,6 +4590,9 @@ msgstr "面板"
 
 msgid "The Picker"
 msgstr "选择器"
+
+msgid "The Picker lists what you last used in the program you are typing in, then everything else. Only program file names are remembered, on this computer. Switching this off forgets them."
+msgstr "选取器会先列出你最近在正在输入的程序中使用过的内容，然后是其他所有内容。只在本机记住程序文件名。关闭后会清除这些记录。"
 
 msgid "The Store version keeps your library inside the app, so uninstalling removes it. Back up now also saves a copy in Documents > Snipdeck backups."
 msgstr "应用商店版将资源库保存在应用内，卸载时会一并删除。“立即备份”还会在 文档 > Snipdeck backups 中保存一份副本。"

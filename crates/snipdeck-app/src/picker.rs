@@ -78,6 +78,9 @@ pub struct PickerModel {
     positions: HashMap<ItemId, usize>,
     /// Positions in `places` with nothing typed (used last first, then most used): sorted once.
     recent_order: Vec<usize>,
+    /// Positions in `places` of what was used in the program in front, used last first: listed
+    /// ahead of `recent_order` while nothing is typed.
+    here: Vec<usize>,
     /// The items whose full content holds each word of the query (the store's full-text index).
     body: BodyMatches,
     /// The board the Panel showed when the Picker opened (the "This board" scope).
@@ -172,6 +175,7 @@ impl PickerModel {
             places,
             positions,
             recent_order,
+            here: Vec::new(),
             snapshot,
             body: BodyMatches::default(),
             board,
@@ -226,7 +230,17 @@ impl PickerModel {
         let in_scope = |n: &usize| self.in_scope(&self.places[*n]);
         let mut tag_hits = HashMap::new();
         self.results = if self.query.trim().is_empty() {
-            self.recent_order.iter().copied().filter(in_scope).collect()
+            // The Recent scope is a history: it stays in the order things were used.
+            let here: &[usize] = if self.scope == Scope::Recent {
+                &[]
+            } else {
+                &self.here
+            };
+            here.iter()
+                .chain(self.recent_order.iter().filter(|n| !here.contains(n)))
+                .copied()
+                .filter(in_scope)
+                .collect()
         } else {
             self.snapshot
                 .index()
@@ -246,6 +260,18 @@ impl PickerModel {
         self.more = self.results.len() > RESULT_LIMIT;
         self.results.truncate(RESULT_LIMIT);
         self.selected = 0;
+    }
+
+    /// Lists `items` (used last first in the program in front) ahead of the rest while nothing
+    /// is typed. Ids no longer in the library are passed over.
+    #[must_use]
+    pub fn with_used_here(mut self, items: &[ItemId]) -> Self {
+        self.here = items
+            .iter()
+            .filter_map(|id| self.positions.get(id).copied())
+            .collect();
+        self.search();
+        self
     }
 
     /// Sets the list the "This list" scope covers (the one the Panel shows).

@@ -5,6 +5,7 @@
 #![forbid(unsafe_code)]
 
 pub mod accent;
+pub mod app_uses;
 pub mod archive_job;
 pub mod binding;
 pub mod capture;

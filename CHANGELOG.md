@@ -17,6 +17,9 @@ with fields, Sensitive items encrypted on disk, Recent copies (opt in), emoji, k
 colour tool, imports from other tools, daily backups, seven languages and no network use. See
 [Known limits](README.md#known-limits).
 
+### Added
+- **The Picker puts what you use in this program first.** With nothing typed it lists what you last used in the program you are typing in, then everything else. Program file names only, kept on this computer; Settings > Panel switches it off and forgets them. Unverified on Windows.
+
 ### Fixed
 - **The saved colours list has one name.** The list the Colours tab saves to is called **Saved colours**; a library whose list is still called **Colours** has it renamed once, automatically, the first time this version opens it (a list you renamed is left alone). **Remove all** beside Saved now says how many it removes ("Remove all (37)") and so does the message that offers Undo.
 - When your library cannot be opened at the start, Snipdeck now says why in plain words and in your language (another program is using it, it is from a newer version, an update of the library failed, the disk is full, the folder is read-only, a rebuild was interrupted, or it could not be read), shows where your data is, and offers Open data folder and Quit. For a failed update or a failed read it also offers Start a new library: your library is moved into a new folder (nothing is deleted), Snipdeck starts with an empty one and points you to Settings > Backups and your data > Restore. If the move fails, the window says your library could not be moved. Before, it showed the raw error in English and quit (Windows: unverified).

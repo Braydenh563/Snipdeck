@@ -1041,6 +1041,10 @@ pub struct Settings {
     pub row_density: RowDensity,
     /// Which side of the caret the Picker opens on.
     pub picker_side: PickerSide,
+    /// With nothing typed, the Picker lists first what was used in the program in front.
+    pub picker_app_first: bool,
+    /// What was used in which program, kept while `picker_app_first` is on.
+    pub picker_app_uses: Vec<crate::app_uses::AppUse>,
     /// The Panel's layout: List, Cards or Compact (one setting for every list).
     pub panel_layout: PanelLayout,
     /// When the Panel's search field shows.
@@ -1204,6 +1208,8 @@ impl Default for Settings {
             show_symbols_tab: true,
             row_density: RowDensity::Comfortable,
             picker_side: PickerSide::Below,
+            picker_app_first: true,
+            picker_app_uses: Vec::new(),
             panel_layout: PanelLayout::List,
             panel_search: PanelSearch::OnType,
             panel_switcher: PanelSwitcher::Tabs,
@@ -1286,6 +1292,7 @@ impl Settings {
                 self.panel_open_at = d.panel_open_at;
                 self.panel_start_visible = d.panel_start_visible;
                 self.picker_side = d.picker_side;
+                self.picker_app_first = d.picker_app_first;
                 self.screenshot_keep_panel = d.screenshot_keep_panel;
                 self.tray_click = d.tray_click;
                 self.tray_double_click_opens = d.tray_double_click_opens;
@@ -1523,6 +1530,8 @@ impl Settings {
         field!(show_symbols_tab);
         field!(row_density);
         field!(picker_side);
+        field!(picker_app_first);
+        field!(picker_app_uses);
         field!(panel_layout);
         field!(panel_search);
         field!(panel_switcher);
@@ -1627,6 +1636,11 @@ impl Settings {
         // A file from a newer build keeps its version: that build must not take its own file
         // for an older one after this build saved it.
         self.version = self.version.max(VERSION);
+        // Switched off, what was remembered goes too.
+        if !self.picker_app_first {
+            self.picker_app_uses.clear();
+        }
+        crate::app_uses::bound(&mut self.picker_app_uses);
         self.date_format.sanitize(MomentKind::Date);
         self.time_format.sanitize(MomentKind::Time);
         self.datetime_format.sanitize(MomentKind::DateTime);

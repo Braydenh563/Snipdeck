@@ -625,3 +625,76 @@ fn a_revealed_secret_that_starts_with_a_newline_shows_its_first_text() {
         "hunter2"
     );
 }
+
+fn program(app: &str) -> Target {
+    Target {
+        app: app.into(),
+        title: "Untitled".into(),
+        elevated: false,
+        window: 0,
+        focus: Focus::Caret,
+    }
+}
+
+/// What the Picker lists with nothing typed, opened over `app`.
+fn picker_order(w: &mut World, app: &str) -> Vec<ItemId> {
+    w.targets.set(Some(program(app)));
+    w.ctl.open_picker();
+    let ids = w
+        .ctl
+        .picker()
+        .expect("open")
+        .rows()
+        .iter()
+        .map(|r| r.id)
+        .collect();
+    w.ctl.close_picker();
+    ids
+}
+
+fn paste_in(w: &mut World, app: &str, item: ItemId, minute: u32) {
+    w.clock.set(at(&format!("2026-10-17T10:{minute:02}:00Z")));
+    w.targets.set(Some(program(app)));
+    w.ctl.on_target_changed();
+    w.ctl.use_item(item, UseMode::Paste);
+    // The earlier clipboard goes back before the next paste.
+    w.ctl.services.timing.now += std::time::Duration::from_secs(1);
+    w.ctl.paste_tick();
+}
+
+#[test]
+fn the_picker_lists_first_what_was_used_in_the_program_it_opened_over() {
+    let mut w = world();
+    let (mail, code) = (w.ids[0], w.ids[1]);
+    paste_in(&mut w, "OUTLOOK.EXE", mail, 1);
+    paste_in(&mut w, "code.exe", code, 2);
+    // Used last anywhere is `code`; in Outlook it is `mail`.
+    assert_eq!(picker_order(&mut w, "outlook.exe")[..2], [mail, code]);
+    assert_eq!(picker_order(&mut w, "code.exe")[..2], [code, mail]);
+    // A program nothing was used in: used last first, as before.
+    assert_eq!(picker_order(&mut w, "notepad.exe")[..2], [code, mail]);
+}
+
+#[test]
+fn switching_it_off_goes_back_to_used_last_and_forgets_the_programs() {
+    let mut w = world();
+    let (mail, code) = (w.ids[0], w.ids[1]);
+    paste_in(&mut w, "outlook.exe", mail, 1);
+    paste_in(&mut w, "code.exe", code, 2);
+    w.ctl.update_settings(|s| s.picker_app_first = false);
+    assert!(w.ctl.settings().picker_app_uses.is_empty());
+    assert_eq!(picker_order(&mut w, "outlook.exe")[..2], [code, mail]);
+    // And nothing new is kept.
+    paste_in(&mut w, "outlook.exe", mail, 3);
+    assert!(w.ctl.settings().picker_app_uses.is_empty());
+}
+
+#[test]
+fn a_copy_that_was_asked_for_is_not_counted_for_the_program_in_front() {
+    let mut w = world();
+    let item = w.ids[0];
+    w.targets.set(Some(program("outlook.exe")));
+    w.ctl.on_target_changed();
+    w.ctl.use_item(item, UseMode::Copy);
+    assert!(w.ctl.settings().picker_app_uses.is_empty());
+}
