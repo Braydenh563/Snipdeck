@@ -19,8 +19,10 @@ Status: P1 (keyboard) and P3 (low vision) are still running. P2, P4 and P5 are f
 ### H1. Dragging a card in the Main window moves another card
 - Steps: fresh library, list with AAA to FFF, no groups. Drag CCC below EEE (right). Drag a few more cards.
 - Measured (order in the database): 2 of 6 drags moved the wrong card. `D B E C F A`, drag DDD below EEE, gave `D B A E C F` (AAA moved). `D B E C F A`, drag EEE below FFF, gave `D B E F C A` (CCC moved).
-- With a group folded first: wrong in 3 of 3. AAA BBB in "One", CCC DDD in "Two", "One" folded, drag DDD below GGG: CCC leaves "Two", DDD stays.
-- The toast does not name the card. Undo puts it back. One drag in the Panel with a folded group was right; tiles were not tested.
+- With a group folded first: wrong in 3 of 3. AAA BBB in "One", CCC DDD in "Two", "One" folded, drag DDD below GGG: CCC leaves "Two", DDD stays. No drag, sort or filter came before, but the groups were made in the same session. After a restart with "One" already folded the drag was right (1 of 1); with the fold as the first action one drag did nothing and one was right.
+- The Panel has it too: AAA BBB in "One", folded, 6 drags: 3 right, 2 did nothing, 1 wrong (`D C E`, drag DDD below EEE, gave `D E C`: CCC moved).
+- Right in every try: two cards selected and dragged (2 of 2, Main window), Alt+Up and Alt+Down below a folded group (3 of 3).
+- The toast does not name the card. Undo puts it back. Tiles were not tested.
 - Likely: `crates/snipdeck-ui/ui/main_window.slint:3016`, `data: root.row-payload(i)` depends only on `i`, so it is not read again when the rows change. Same form at `main_window.slint:3214` and in `panel.slint`. A guess from reading, not proved. Effort S to M.
 
 ### H2. After a drag, the highlight and the target of the keys are two different cards
@@ -48,7 +50,7 @@ Status: P1 (keyboard) and P3 (low vision) are still running. P2, P4 and P5 are f
 
 | Id | Finding and steps | Measured | Likely place | Effort |
 |---|---|---|---|---|
-| M1 | Restore from a backup is an import: edit AAA after a backup, press Restore | Library holds "AAA changed" and a second item "AAA". The preview says "1 item will be added", "8 already in your library, skipped". Nothing offers a return to the saved state; P5's moved items stayed moved. Rated high by P5 | `settings_ctl.rs`; first of all the wording "Restore" | S wording, L function |
+| M1 | Restore from a backup is an import: edit AAA after a backup, press Restore | Library holds "AAA changed" and a second item "AAA". The preview says "1 item will be added", "8 already in your library, skipped". Nothing offers a return to the saved state; P5's moved items stayed moved. Rated high by P5; the hub says adding only is by design, so this is graded as unclear wording | `settings_ctl.rs`; first of all the wording "Restore" | S wording, L function |
 | M2 | Esc (or the X) in the Panel quits the whole app when there is no tray icon or "Keep running in the tray" is off, although the Main window is open | Process ends with exit code 0, 3 of 3, Main window visible. The Main window's X does look whether the Panel is up; `Controller::close` does not look for the Main window. On Windows with the default setting and a tray icon it only hides. An open draft was not tested | `crates/snipdeck-app/src/controller.rs:1477` | S |
 | M3 | New item, type, press New item again, type: the first text is replaced | Seven texts typed, only "GGG" in the box, nothing stored, no message. Crop: `img/draft.png` | `main_window.slint` inline form | S |
 | M4 | Enter on the "Sensitive" switch in the inline form saves the item unprotected | Ctrl+N, "PIN 4711", Tab 3 times, Enter: stored as `text` with readable preview. P2 twice | `main_window.slint` inline form | S |
@@ -64,6 +66,10 @@ Status: P1 (keyboard) and P3 (low vision) are still running. P2, P4 and P5 are f
 | M14 | No replace across items, no change of colour for several | P4 and P5 both could not do the task; only "Find and replace" inside one item exists (`docs/SPEC.md:110`) | feature | L |
 | M15 | Folded or unfolded is not told to a screen reader | Both read `push button "group One, 2 items"` with the same states | `GroupHeader` | S |
 | M16 | After "Master password set" the focus is on a switched-off field | Focus on "Repeat the new password", read only; Escape does not close Settings. Tab helps | `master_password.slint` | S |
+| M18 | High contrast: lists that open from a field ("Jump to a section", "List") do not show which row is chosen | Two Down presses move the focus from "Appearance" to "Panel layout"; the two screenshots differ by 0 pixels (14,807 without high contrast). Crop: `img/hc-dropdown.png` | `theme.slint:142`: `bg-overlay-hover` is the window colour in high contrast; `dropdown_window.slint` gives its `MenuItem` no ring | S |
+| M19 | The fill-in form shrinks when a required answer is missing, at a scale above 100% | Ctrl+Enter with empty fields: 990x803 to 720x479 at 225%, 660x536 to 480x417 at 150%; the field and its message are cut. At 100% it grows as it should. Crop: `img/fill-shrinks.png`. The scale comes from `SLINT_SCALE_FACTOR` and the stand-in host may report 100%, so check at 150% on Windows | `fill_binding.rs:261` `place` | S |
+| M20 | Help > Shortcuts cannot be scrolled from the keyboard | Page Down three times: 0 pixels change; Tab only goes between the search box, the tabs and a stop without a name | Help window | S |
+| M21 | "Keep editing" in the unsaved-changes question loses the focus | Edit CCC, type, Escape, "Keep editing": no focused element | editor | S |
 | M17 | A copy or paste of a locked item is forgotten after unlocking | Ctrl+C on Door, unlock: "Library unlocked", nothing copied | `lock_ctl.rs`, `use_ctl.rs` | M |
 
 ## Low
@@ -78,6 +84,8 @@ Status: P1 (keyboard) and P3 (low vision) are still running. P2, P4 and P5 are f
 | L6 | Toolbar Undo while a draft is open undoes the last library change | Deleted DDD came back, draft untouched; may be meant |
 | L7 | Folded group selected, Delete: its items go to the Trash at once, the empty group stays | Toast "Moved 2 items to the Trash" with Undo; may be meant |
 | L8 | Find and replace needs two steps to show Replace; the "Ask each time…" tip covers the text; "restore from a backup" on the failed start has no button of that name | Read from the testers' crops, not measured again |
+| L9 | "Group…" on an item that is in a group makes a group inside it at once | Ctrl+G on AAA in "One": `item_groups` has "Group" with a parent before a name is typed |
+| L10 | High contrast: the copy icons of a colour are in the colour for switched-off things | `colour_block.slint:114` uses `text-tertiary`, which is the grey-text colour |
 
 ## What worked well
 - All three finished testers praised "Make a template from these…", the fill-in form with its live preview, required errors and "Use last answers".
@@ -85,7 +93,19 @@ Status: P1 (keyboard) and P3 (low vision) are still running. P2, P4 and P5 are f
 - Import of 400 rows: text, titles, folders and order identical to the file. Ten undo and redo steps without a difference.
 - Backup buttons carry their date; the preview says what will be added. The wrong password is told properly.
 
+## What the test build could have caused
+- Clipboard: a copy is passed on to X, a clear is not. This caused the retracted "secret stays after a lock".
+- Paste: the text is noted in a file, no program receives it, and the timer behind it stands still. This explains "Used" one behind and the late second Enter. M17 was read from the toast and the clipboard, not from a paste.
+- Scale: set through the environment, not by a monitor. M19 may depend on it.
+- High contrast: one fixed set of colours. M18 and L10 follow from the token, not from the set.
+- Key store and file dialogs are stand-ins; no finding depends on them. The window manager places the windows, so nothing is claimed about window order or place.
+- The driver reads AT-SPI, not UIA. L5, M15 and the focus findings (H4, M16, M21) need one look with a Windows screen reader.
+- H1, H2, H3, H5, M1, M3, M4, M5, M8, M11, M12 and M13 were read from the database or the window and touch none of the patched files.
+
 ## Not repeated
+- P1: a toast that ends while "Delete for good?" is open drops the focus. Three tries with the toast ending under the open dialog: focus stayed on Cancel, Tab stayed inside except for one stop on the dialog itself, Escape closed it.
+- P1: "Go to Trash" loses the focus: once, the focus was in the list for 8 s and Ctrl+F worked.
+- P1: Alt+Down skips an item: every press moved one place.
 - P5: "a copied secret stays on the clipboard after a lock". An artefact of the test build: the clear is not passed on to the X clipboard. `lock_now()` calls the clear at once (read in `lock_ctl.rs`). To be looked at on Windows.
 - P1, P4: "Used" is one behind, and every second Enter lands late. The stand-in for the paste timer in the Linux build does not advance by itself. To be looked at on Windows.
 - P5: "Lock now" dead for five clicks (P5 failed to repeat it twice); trigger `;o12` lost after undoing a restore (seen once, not tried by me); Recent off although Yes was chosen (once).
