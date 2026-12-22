@@ -18,6 +18,10 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 [Known limits](README.md#known-limits).
 
 ### Fixed
+- **A copied password is sealed however you save it.** **Save from clipboard** in the Main window, text dropped on the Panel and **Save to…** in Recent now treat text that looks like a password or a key as the capture shortcut does: it is saved Sensitive, or not at all when it cannot be encrypted.
+- **Closing one window no longer ends Snipdeck while another is open.** Without a tray icon, or with **Keep running in the tray when the window closes** off, closing the Panel used to quit although the Main window was open. Now only closing the last of the two quits, and never while an item, list or board is open in its editor: the editor comes to the front instead. (Windows: unverified.)
+- **A copy or paste of a locked item is finished by its unlock.** You no longer have to ask for it again after typing the password. A paste goes only to the window it was meant for; if another one is in front by then, Snipdeck says so and pastes nothing. (Windows: unverified.)
+- **Undo does not touch a change you did not see.** Ctrl+Z right after a delete in Recent, which cannot be undone, no longer undoes an older change elsewhere, and the Undo button no longer offers an edit of a Sensitive item that it cannot undo.
 - **Undo of an add no longer erases what is in the Trash.** When what a step added has been deleted since, Undo leaves it in the Trash and says so; adding to a list that has deleted items in it is undone by moving the list to the Trash.
 - **Undo of a text edit brings large formatting back.** Formatting over 64 KiB (a web page, a Word table) used to be lost at once. It counts towards the 64 MiB the Undo history may hold; past that the notice says that only the plain text came back.
 - **Undo of a move brings the group back** with its name, colour and nesting, when a drag, Alt+Up or Alt+Down, or a deleted list had emptied it.

@@ -445,6 +445,9 @@ export global ToastTexts {
     pure public function undo-stopped() -> string {
         return @tr("That edit of a sensitive item cannot be undone: its text is not kept");
     }
+    pure public function recent-delete-kept() -> string {
+        return @tr("What was deleted from Recent cannot be brought back. Nothing else was undone.");
+    }
     pure public function history-step-lost() -> string {
         return @tr("That step cannot be undone any more: what it changed was deleted for good");
     }

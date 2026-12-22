@@ -459,7 +459,7 @@ Open Settings from the Panel menu or the Main window. Changes apply at once and 
   were in before. **Keep Panel visible during screenshots** leaves it on screen for Take screenshot.
   **Picker position** is the side of your text cursor the Picker opens on. **Start with Windows** starts Snipdeck
   hidden in the tray when you sign in, and **When Windows starts** can open the Panel as well. **Keep running in
-  the tray when the window closes** is on by default. Turn it off and closing the Panel or the Main window quits
+  the tray when the window closes** is on by default. Turn it off and closing the last of the Panel and the Main window quits
   Snipdeck.
 - **Docking** is also in Opening the Panel. **Dock to** puts the Panel at the Left edge, Right edge, Top edge or
   Bottom edge of the monitor it is on, or leaves it Floating. The edge the taskbar is on is never used. You can

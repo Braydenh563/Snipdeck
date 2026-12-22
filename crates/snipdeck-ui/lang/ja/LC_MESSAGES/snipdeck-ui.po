@@ -5492,6 +5492,9 @@ msgstr "半透明の色を判定する背景"
 msgid "What is on the clipboard"
 msgstr "クリップボードの内容"
 
+msgid "What was deleted from Recent cannot be brought back. Nothing else was undone."
+msgstr "「最近」から削除したものは元に戻せません。ほかの操作も取り消していません。"
+
 msgid "What you changed has not been saved."
 msgstr "変更は保存されていません。"
 

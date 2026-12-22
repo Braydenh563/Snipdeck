@@ -629,6 +629,7 @@ where
         ToastMessage::TagDeleted { name } => t.invoke_tag_deleted(name.into()),
         ToastMessage::TagMerged { from, into } => t.invoke_tag_merged(from.into(), into.into()),
         ToastMessage::UndoStopped => t.invoke_undo_stopped(),
+        ToastMessage::RecentDeleteKept => t.invoke_recent_delete_kept(),
         ToastMessage::UndoneAsText { action } => t.invoke_undone_as_text(action_word(&t, *action)),
         ToastMessage::HistoryStepLost => t.invoke_history_step_lost(),
         ToastMessage::AddAlreadyTrashed => t.invoke_add_already_trashed(),

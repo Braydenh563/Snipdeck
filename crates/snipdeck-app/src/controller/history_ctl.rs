@@ -624,6 +624,7 @@ where
 
     /// Records a finished action as one step. Returns the step's id.
     pub(super) fn record_step(&mut self, action: Action, changes: Vec<Change>) -> Option<u64> {
+        self.recent_deleted = false;
         let id = self.history.record(action, changes);
         // A toast's Undo for an older step goes once this one touches the same things: taking
         // the older step back alone would take part of this one back with it.
@@ -660,8 +661,51 @@ where
         self.history.clear();
     }
 
-    /// Ctrl+Z, or the Undo button: takes back the latest step.
+    /// Ctrl+Z: takes back the latest step. An edit that cannot be undone stops it once and says so.
     pub fn undo(&mut self) {
+        self.undo_step(None);
+    }
+
+    /// Ctrl+Z in the Main window: see `undo_unless_recent`.
+    pub fn main_undo_key(&mut self) {
+        self.undo_unless_recent(self.main.section() == crate::main_window::Section::Recent);
+    }
+
+    /// Ctrl+Z in the Panel: see `undo_unless_recent`.
+    pub fn panel_undo_key(&mut self) {
+        self.undo_unless_recent(self.session.recent_open);
+    }
+
+    /// [`undo`](Self::undo), but not while Recent is on screen (`shown`) and a delete there was
+    /// the last thing done: that is what the user means, no copy of it is kept, and taking back
+    /// an older step instead would change something they are not looking at.
+    fn undo_unless_recent(&mut self, shown: bool) {
+        if shown && self.recent_deleted {
+            self.show_toast(Toast {
+                kind: ToastKind::Neutral,
+                message: ToastMessage::RecentDeleteKept,
+            });
+        } else {
+            self.undo();
+        }
+    }
+
+    /// The Undo button or menu row, which names the step it takes back ([`History::next_undo`]):
+    /// edits that cannot be undone are not named, so they are passed.
+    ///
+    /// [`History::next_undo`]: crate::history::History::next_undo
+    pub fn undo_named(&mut self) {
+        if self.history.next_undo().is_none() {
+            return;
+        }
+        while let Some(id) = self
+            .history
+            .peek_undo(None)
+            .filter(|s| s.is_barrier())
+            .map(|s| s.id)
+        {
+            self.history.forget_barrier(id);
+        }
         self.undo_step(None);
     }
 
@@ -683,6 +727,7 @@ where
         match done {
             Ok(()) => {
                 self.history.redone();
+                self.recent_deleted = false;
                 self.show_toast(Toast {
                     kind: ToastKind::Neutral,
                     message: ToastMessage::Redone { action },
@@ -735,6 +780,7 @@ where
     /// Takes back step `id` (the latest when `None`). The step leaves the stack only when it was
     /// taken back, or can never be (what it needs is gone); a failure that may pass keeps it.
     pub(super) fn undo_step(&mut self, id: Option<u64>) {
+        self.recent_deleted = false;
         self.main_fresh();
         let Some(step) = self.history.peek_undo(id).cloned() else {
             return;

@@ -204,6 +204,7 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::DeleteFailed(_) => 169,
         ToastMessage::MasterReSealFailed => 170,
         ToastMessage::MasterItemsUnreadable { .. } => 178,
+        ToastMessage::RecentDeleteKept => 183,
         ToastMessage::ItemsNotEncrypted { .. } => 180,
         ToastMessage::BackupPasswordAccepted => 171,
         ToastMessage::BackupPasswordLeft => 172,
@@ -216,7 +217,7 @@ const fn position(message: &ToastMessage) -> usize {
     }
 }
 
-const VARIANTS: usize = 183;
+const VARIANTS: usize = 184;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -542,6 +543,7 @@ fn samples() -> Vec<ToastMessage> {
             into: s("Work"),
         },
         M::UndoStopped,
+        M::RecentDeleteKept,
         M::UndoneAsText {
             action: snipdeck_app::history::Action::Edit,
         },
@@ -1091,6 +1093,10 @@ fn what_a_toast_carries_reaches_its_sentence() {
         assert_eq!(
             said(ToastMessage::UndoStopped),
             "That edit of a sensitive item cannot be undone: its text is not kept"
+        );
+        assert_eq!(
+            said(ToastMessage::RecentDeleteKept),
+            "What was deleted from Recent cannot be brought back. Nothing else was undone."
         );
         assert_eq!(
             said(ToastMessage::HistoryStepLost),

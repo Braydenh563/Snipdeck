@@ -5538,6 +5538,9 @@ msgstr "Sobre qué se juzga un color translúcido"
 msgid "What is on the clipboard"
 msgstr "Lo que hay en el portapapeles"
 
+msgid "What was deleted from Recent cannot be brought back. Nothing else was undone."
+msgstr "Lo eliminado de Recientes no se puede recuperar. No se ha deshecho nada más."
+
 msgid "What you changed has not been saved."
 msgstr "Los cambios no se han guardado."
 
