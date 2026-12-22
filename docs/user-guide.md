@@ -108,7 +108,7 @@ To write a literal brace in the text, type `{{` or `}}`. Inside a placeholder, p
 part of a name, default or option: `{field:Test\|a \| b}` (the default is `a | b`). Any other braces are an error, and the editor says
 how to fix it when you save. Names are compared without regard to case: `{field:Name}` and `{field:name}` are one prompt.
 
-In the Fill in template window, each `{uuid}` shows as "(new ID)" in the preview: the real ID is made when you insert.
+In the Fill in template window, each `{uuid}` shows as "(new ID)" in the preview: the real ID is made when you insert. A blank you have not filled yet shows there as `‹name›`; it is never pasted like that.
 
 When you use a template with `{field}`, `{choice}`, `{multiline}`, `{number}`, `{pickdate}` or `{optional}`, a **Fill in template** window
 opens. Fill the fields, check the preview and press `Ctrl+Enter` to insert. `Esc` cancels. In a multi-line box `Enter`

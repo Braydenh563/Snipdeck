@@ -296,12 +296,22 @@ impl FillModel {
             .collect()
     }
 
-    /// The template as it would be pasted with the answers so far (a field not answered yet
-    /// is empty in it). Each `{uuid}` shows as [`preview_uuid`], which the window replaces with
-    /// a translated "(new ID)": the real one is drawn when the paste happens.
+    /// The template as it would be pasted with the answers so far, except that a blank still to
+    /// be filled shows as `‹name›`, so the gap is seen before the text is sent; the paste takes
+    /// [`FillModel::answers`] and never has it. Each `{uuid}` shows as [`preview_uuid`], which the
+    /// window replaces with a translated "(new ID)": the real one is drawn when the paste happens.
     #[must_use]
     pub fn preview(&self, now: Timestamp, tz: &TimeZone) -> String {
-        let answers = self.answers();
+        let mut answers = self.answers();
+        for f in &self.fields {
+            let typed = matches!(
+                f.kind,
+                FieldKind::Text | FieldKind::Multiline | FieldKind::Number
+            );
+            if typed && f.required && f.enabled && f.value.trim().is_empty() {
+                answers.insert(f.label.clone(), format!("\u{2039}{}\u{203a}", f.label));
+            }
+        }
         let uuids = vec![PREVIEW_UUID_BYTES; self.template.uuid_count()];
         let mut ctx = RenderContext::new(now, &answers)
             .with_tz(tz.clone())
