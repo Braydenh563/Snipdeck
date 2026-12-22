@@ -2891,10 +2891,10 @@ msgstr "Noch nichts verwendet"
 msgid "Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped."
 msgstr "Nichts wurde hinzugefügt. Ordner sowie leere, zu große oder nicht lesbare Dateien und Bilder werden übersprungen."
 
-msgid "Nothing was changed: {} sensitive item can’t be opened because a file is missing or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. Only if the file is lost: delete the item, then delete it for good in the Trash."
-msgid_plural "Nothing was changed: {} sensitive items can’t be opened because files are missing or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. Only if the files are lost: delete the items, then delete them for good in the Trash."
-msgstr[0] "Nichts wurde geändert: {} vertraulicher Textbaustein lässt sich nicht öffnen, weil eine Datei fehlt oder nicht gelesen werden kann. Wenn dein Snipdeck-Ordner synchronisiert wird oder auf einem anderen Laufwerk liegt, stelle die Dateien wieder bereit und versuche es erneut. Nur wenn die Datei verloren ist: Lösche den Textbaustein und lösche ihn dann im Papierkorb endgültig."
-msgstr[1] "Nichts wurde geändert: {} vertrauliche Textbausteine lassen sich nicht öffnen, weil Dateien fehlen oder nicht gelesen werden können. Wenn dein Snipdeck-Ordner synchronisiert wird oder auf einem anderen Laufwerk liegt, stelle die Dateien wieder bereit und versuche es erneut. Nur wenn die Dateien verloren sind: Lösche die Textbausteine und lösche sie dann im Papierkorb endgültig."
+msgid "Nothing was changed: {} sensitive item can’t be opened because a file is missing, damaged or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. If the file is lost, a backup may still have a good copy; to go on without the item, delete it, then delete it for good in the Trash."
+msgid_plural "Nothing was changed: {} sensitive items can’t be opened because files are missing, damaged or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. If the files are lost, a backup may still have good copies; to go on without the items, delete them, then delete them for good in the Trash."
+msgstr[0] "Nichts wurde geändert: {} vertraulicher Textbaustein lässt sich nicht öffnen, weil eine Datei fehlt, beschädigt ist oder nicht gelesen werden kann. Wenn dein Snipdeck-Ordner synchronisiert wird oder auf einem anderen Laufwerk liegt, stelle die Dateien wieder bereit und versuche es erneut. Wenn die Datei verloren ist, enthält eine Sicherung vielleicht noch eine intakte Kopie. Um ohne den Textbaustein weiterzumachen, lösche ihn und lösche ihn dann im Papierkorb endgültig."
+msgstr[1] "Nichts wurde geändert: {} vertrauliche Textbausteine lassen sich nicht öffnen, weil Dateien fehlen, beschädigt sind oder nicht gelesen werden können. Wenn dein Snipdeck-Ordner synchronisiert wird oder auf einem anderen Laufwerk liegt, stelle die Dateien wieder bereit und versuche es erneut. Wenn die Dateien verloren sind, enthält eine Sicherung vielleicht noch intakte Kopien. Um ohne die Textbausteine weiterzumachen, lösche sie und lösche sie dann im Papierkorb endgültig."
 
 msgid "Nothing was changed: {} sensitive item is damaged and can’t be opened. A backup may still have a good copy. To go on without it, delete it, then delete it for good in the Trash, and try again."
 msgid_plural "Nothing was changed: {} sensitive items are damaged and can’t be opened. A backup may still have good copies. To go on without them, delete them, then delete them for good in the Trash, and try again."
@@ -3098,6 +3098,9 @@ msgstr "Orange"
 
 msgid "Other colour"
 msgstr "Andere Farbe"
+
+msgid "Other items may have the same name. Unlock and open an item before you delete it: one that opens is fine."
+msgstr "Andere Textbausteine können denselben Namen haben. Entsperre und öffne einen Textbaustein, bevor du ihn löschst: Lässt er sich öffnen, ist er in Ordnung."
 
 msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on) and the clipboard when you use an item."
 msgstr "Außerhalb dieses Ordners schreibt Snipdeck nur den Windows-Autostart (wenn du ihn einschaltest), die Befehle im Explorer-Kontextmenü (wenn du sie eingeschaltet lässt) und die Zwischenablage, wenn du einen Textbaustein verwendest."

@@ -1300,13 +1300,15 @@ fn unreadable_items_are_named_with_their_place() {
         let intro = "Nothing was changed: 4 sensitive items are damaged and can’t be opened. \
                      A backup may still have good copies. To go on without them, delete them, \
                      then delete them for good in the Trash, and try again.";
+        let check = "Other items may have the same name. Unlock and open an item before you \
+                     delete it: one that opens is fine.";
         let restore = "Restore a trashed list or board before you delete an item in it: \
                        deleting the list or board for good deletes everything inside.";
         assert_eq!(
             said(&items, 3),
             format!(
                 "{intro}\n“Bank”, in the list “Work”\n“Sensitive item”, in the Trash\n“{}…”, \
-                 inside “Old list” in the Trash\nand 1 more\n{restore}",
+                 inside “Old list” in the Trash\nand 1 more\n{check}\n{restore}",
                 "x".repeat(40)
             )
         );
@@ -1317,16 +1319,16 @@ fn unreadable_items_are_named_with_their_place() {
                     items: items.to_vec()
                 }
             ),
-            format!("{intro}\n“Bank”, in the list “Work”\nand 3 more\n{restore}")
+            format!("{intro}\n“Bank”, in the list “Work”\nand 3 more\n{check}\n{restore}")
         );
         let one = said(&items[..1], 5);
         assert!(!one.contains("more") && !one.contains("Restore"), "{one}");
         // One missing file is enough: it may only be away, so deleting is the last resort.
         items[3].why = UnreadableWhy::File;
         let file = said(&items, 5);
-        assert!(!file.contains("damaged"), "{file}");
+        assert!(!file.contains("items are damaged"), "{file}");
         assert!(
-            file.contains("bring its files back and try again. Only if"),
+            file.contains("bring its files back and try again. If the files are lost, a backup"),
             "{file}"
         );
     });

@@ -2891,10 +2891,10 @@ msgstr "Rien d’utilisé pour l’instant"
 msgid "Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped."
 msgstr "Rien n’a été ajouté. Les dossiers, et les fichiers ou images vides, trop volumineux ou illisibles, sont ignorés."
 
-msgid "Nothing was changed: {} sensitive item can’t be opened because a file is missing or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. Only if the file is lost: delete the item, then delete it for good in the Trash."
-msgid_plural "Nothing was changed: {} sensitive items can’t be opened because files are missing or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. Only if the files are lost: delete the items, then delete them for good in the Trash."
-msgstr[0] "Rien n’a été modifié : {} extrait sensible ne peut pas être ouvert, car un fichier est manquant ou illisible. Si votre dossier Snipdeck est synchronisé ou se trouve sur un autre lecteur, rétablissez ses fichiers et réessayez. Seulement si le fichier est perdu : supprimez l’extrait, puis supprimez-le définitivement dans la corbeille."
-msgstr[1] "Rien n’a été modifié : {} extraits sensibles ne peuvent pas être ouverts, car des fichiers sont manquants ou illisibles. Si votre dossier Snipdeck est synchronisé ou se trouve sur un autre lecteur, rétablissez ses fichiers et réessayez. Seulement si les fichiers sont perdus : supprimez les extraits, puis supprimez-les définitivement dans la corbeille."
+msgid "Nothing was changed: {} sensitive item can’t be opened because a file is missing, damaged or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. If the file is lost, a backup may still have a good copy; to go on without the item, delete it, then delete it for good in the Trash."
+msgid_plural "Nothing was changed: {} sensitive items can’t be opened because files are missing, damaged or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. If the files are lost, a backup may still have good copies; to go on without the items, delete them, then delete them for good in the Trash."
+msgstr[0] "Rien n’a été modifié : {} extrait sensible ne peut pas être ouvert, car un fichier est manquant, endommagé ou illisible. Si votre dossier Snipdeck est synchronisé ou se trouve sur un autre lecteur, rétablissez ses fichiers et réessayez. Si le fichier est perdu, une sauvegarde contient peut-être encore une copie intacte ; pour continuer sans l’extrait, supprimez-le, puis supprimez-le définitivement dans la corbeille."
+msgstr[1] "Rien n’a été modifié : {} extraits sensibles ne peuvent pas être ouverts, car des fichiers sont manquants, endommagés ou illisibles. Si votre dossier Snipdeck est synchronisé ou se trouve sur un autre lecteur, rétablissez ses fichiers et réessayez. Si les fichiers sont perdus, une sauvegarde contient peut-être encore des copies intactes ; pour continuer sans les extraits, supprimez-les, puis supprimez-les définitivement dans la corbeille."
 
 msgid "Nothing was changed: {} sensitive item is damaged and can’t be opened. A backup may still have a good copy. To go on without it, delete it, then delete it for good in the Trash, and try again."
 msgid_plural "Nothing was changed: {} sensitive items are damaged and can’t be opened. A backup may still have good copies. To go on without them, delete them, then delete them for good in the Trash, and try again."
@@ -3098,6 +3098,9 @@ msgstr "Orange"
 
 msgid "Other colour"
 msgstr "Autre couleur"
+
+msgid "Other items may have the same name. Unlock and open an item before you delete it: one that opens is fine."
+msgstr "D’autres extraits peuvent porter le même nom. Déverrouillez et ouvrez un extrait avant de le supprimer : s’il s’ouvre, il est intact."
 
 msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on) and the clipboard when you use an item."
 msgstr "En dehors de ce dossier, Snipdeck n’écrit que l’entrée de démarrage de Windows (si vous l’activez), les entrées du menu contextuel de l’Explorateur (si vous les laissez activées) et le presse-papiers quand vous utilisez un extrait."

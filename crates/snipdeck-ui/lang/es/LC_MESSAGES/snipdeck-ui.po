@@ -2891,10 +2891,10 @@ msgstr "Nada usado todavía"
 msgid "Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped."
 msgstr "No se añadió nada. Se omiten las carpetas y los archivos o imágenes vacíos, demasiado grandes o ilegibles."
 
-msgid "Nothing was changed: {} sensitive item can’t be opened because a file is missing or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. Only if the file is lost: delete the item, then delete it for good in the Trash."
-msgid_plural "Nothing was changed: {} sensitive items can’t be opened because files are missing or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. Only if the files are lost: delete the items, then delete them for good in the Trash."
-msgstr[0] "No se cambió nada: {} fragmento sensible no se puede abrir porque falta un archivo o no se puede leer. Si tu carpeta de Snipdeck está sincronizada o en otra unidad, recupera sus archivos e inténtalo de nuevo. Solo si el archivo se ha perdido: elimina el fragmento y después elimínalo definitivamente en la papelera."
-msgstr[1] "No se cambió nada: {} fragmentos sensibles no se pueden abrir porque faltan archivos o no se pueden leer. Si tu carpeta de Snipdeck está sincronizada o en otra unidad, recupera sus archivos e inténtalo de nuevo. Solo si los archivos se han perdido: elimina los fragmentos y después elimínalos definitivamente en la papelera."
+msgid "Nothing was changed: {} sensitive item can’t be opened because a file is missing, damaged or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. If the file is lost, a backup may still have a good copy; to go on without the item, delete it, then delete it for good in the Trash."
+msgid_plural "Nothing was changed: {} sensitive items can’t be opened because files are missing, damaged or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. If the files are lost, a backup may still have good copies; to go on without the items, delete them, then delete them for good in the Trash."
+msgstr[0] "No se cambió nada: {} fragmento sensible no se puede abrir porque falta un archivo, está dañado o no se puede leer. Si tu carpeta de Snipdeck está sincronizada o en otra unidad, recupera sus archivos e inténtalo de nuevo. Si el archivo se ha perdido, puede que una copia de seguridad aún tenga una copia en buen estado; para seguir sin el fragmento, elimínalo y después elimínalo definitivamente en la papelera."
+msgstr[1] "No se cambió nada: {} fragmentos sensibles no se pueden abrir porque faltan archivos, están dañados o no se pueden leer. Si tu carpeta de Snipdeck está sincronizada o en otra unidad, recupera sus archivos e inténtalo de nuevo. Si los archivos se han perdido, puede que una copia de seguridad aún tenga copias en buen estado; para seguir sin los fragmentos, elimínalos y después elimínalos definitivamente en la papelera."
 
 msgid "Nothing was changed: {} sensitive item is damaged and can’t be opened. A backup may still have a good copy. To go on without it, delete it, then delete it for good in the Trash, and try again."
 msgid_plural "Nothing was changed: {} sensitive items are damaged and can’t be opened. A backup may still have good copies. To go on without them, delete them, then delete them for good in the Trash, and try again."
@@ -3098,6 +3098,9 @@ msgstr "Naranja"
 
 msgid "Other colour"
 msgstr "Otro color"
+
+msgid "Other items may have the same name. Unlock and open an item before you delete it: one that opens is fine."
+msgstr "Puede haber otros fragmentos con el mismo nombre. Desbloquea y abre un fragmento antes de eliminarlo: si se abre, está bien."
 
 msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on) and the clipboard when you use an item."
 msgstr "Fuera de esa carpeta Snipdeck solo escribe la entrada de inicio de Windows (si la activas), las entradas del menú contextual del Explorador (si las dejas activadas) y el portapapeles cuando usas un fragmento."

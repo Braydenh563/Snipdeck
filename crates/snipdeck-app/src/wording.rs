@@ -257,6 +257,8 @@ where
         text.push('\n');
         text.push_str(&t.invoke_more(count(items.len() - shown)));
     }
+    text.push('\n');
+    text.push_str(&t.invoke_check_first());
     if items
         .iter()
         .any(|i| matches!(i.place, UnreadablePlace::TrashedWith(_)))

@@ -2891,10 +2891,10 @@ msgstr "Nada usado ainda"
 msgid "Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped."
 msgstr "Nada foi adicionado. Pastas e arquivos ou imagens vazios, grandes demais ou ilegíveis são ignorados."
 
-msgid "Nothing was changed: {} sensitive item can’t be opened because a file is missing or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. Only if the file is lost: delete the item, then delete it for good in the Trash."
-msgid_plural "Nothing was changed: {} sensitive items can’t be opened because files are missing or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. Only if the files are lost: delete the items, then delete them for good in the Trash."
-msgstr[0] "Nada foi alterado: {} trecho sensível não pode ser aberto porque um arquivo está faltando ou não pode ser lido. Se a sua pasta do Snipdeck é sincronizada ou está em outra unidade, traga os arquivos de volta e tente de novo. Somente se o arquivo foi perdido: exclua o trecho e depois exclua-o definitivamente na lixeira."
-msgstr[1] "Nada foi alterado: {} trechos sensíveis não podem ser abertos porque arquivos estão faltando ou não podem ser lidos. Se a sua pasta do Snipdeck é sincronizada ou está em outra unidade, traga os arquivos de volta e tente de novo. Somente se os arquivos foram perdidos: exclua os trechos e depois exclua-os definitivamente na lixeira."
+msgid "Nothing was changed: {} sensitive item can’t be opened because a file is missing, damaged or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. If the file is lost, a backup may still have a good copy; to go on without the item, delete it, then delete it for good in the Trash."
+msgid_plural "Nothing was changed: {} sensitive items can’t be opened because files are missing, damaged or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. If the files are lost, a backup may still have good copies; to go on without the items, delete them, then delete them for good in the Trash."
+msgstr[0] "Nada foi alterado: {} trecho sensível não pode ser aberto porque um arquivo está faltando, está danificado ou não pode ser lido. Se a sua pasta do Snipdeck é sincronizada ou está em outra unidade, traga os arquivos de volta e tente de novo. Se o arquivo foi perdido, um backup talvez ainda tenha uma cópia intacta; para continuar sem o trecho, exclua-o e depois exclua-o definitivamente na lixeira."
+msgstr[1] "Nada foi alterado: {} trechos sensíveis não podem ser abertos porque arquivos estão faltando, estão danificados ou não podem ser lidos. Se a sua pasta do Snipdeck é sincronizada ou está em outra unidade, traga os arquivos de volta e tente de novo. Se os arquivos foram perdidos, um backup talvez ainda tenha cópias intactas; para continuar sem os trechos, exclua-os e depois exclua-os definitivamente na lixeira."
 
 msgid "Nothing was changed: {} sensitive item is damaged and can’t be opened. A backup may still have a good copy. To go on without it, delete it, then delete it for good in the Trash, and try again."
 msgid_plural "Nothing was changed: {} sensitive items are damaged and can’t be opened. A backup may still have good copies. To go on without them, delete them, then delete them for good in the Trash, and try again."
@@ -3098,6 +3098,9 @@ msgstr "Laranja"
 
 msgid "Other colour"
 msgstr "Outra cor"
+
+msgid "Other items may have the same name. Unlock and open an item before you delete it: one that opens is fine."
+msgstr "Outros trechos podem ter o mesmo nome. Desbloqueie e abra um trecho antes de excluí-lo: se ele abrir, está intacto."
 
 msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on) and the clipboard when you use an item."
 msgstr "Fora dessa pasta, o Snipdeck só grava a entrada de inicialização do Windows (se você ativá-la), as entradas do menu de clique direito do Explorador de Arquivos (se você as deixar ativadas) e a área de transferência quando você usa um trecho."
