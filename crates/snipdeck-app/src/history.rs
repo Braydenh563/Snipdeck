@@ -453,6 +453,21 @@ pub enum Change {
 }
 
 impl Change {
+    /// Whether this puts rows or groups in a place of their list.
+    const fn places(&self) -> bool {
+        matches!(
+            self,
+            Self::Place { .. }
+                | Self::Group { .. }
+                | Self::Ungroup { .. }
+                | Self::Reparent { .. }
+                | Self::MoveRun { .. }
+                | Self::Join { .. }
+                | Self::Leave { .. }
+                | Self::Regroup { .. }
+        )
+    }
+
     /// The change that undoes this one.
     #[must_use]
     #[allow(clippy::too_many_lines, reason = "one arm per kind of change")]
@@ -877,10 +892,15 @@ impl Step {
     }
 
     /// Takes the parts about what `gone` accepts out of the step. `false` when what is left
-    /// cannot be applied (nothing is left, or a list or a neighbour it needs is gone).
+    /// cannot be applied (nothing is left, or a list or a neighbour it needs is gone), and for a
+    /// step that places rows or groups: it goes whole, because the step that moved a group after
+    /// it goes too when it stood by such a row, and a seat from before that move splits the group.
     fn forget_gone(&mut self, gone: &mut impl FnMut(Trashable) -> bool) -> bool {
         if !self.needs().into_iter().any(&mut *gone) {
             return true;
+        }
+        if self.changes.iter().any(Change::places) {
+            return false;
         }
         self.changes.retain_mut(|change| match change {
             Change::Trash(t) | Change::Restore(t) | Change::Create(t) | Change::Erase(t) => {
@@ -888,11 +908,7 @@ impl Step {
                 !t.is_empty()
             }
             Change::Update { after, .. } => !gone(Trashable::Item(after.item.id)),
-            Change::Place { id: item, .. }
-            | Change::Regroup { item, .. }
-            | Change::Join { item, .. }
-            | Change::Leave { item, .. }
-            | Change::Barrier(item) => !gone(Trashable::Item(*item)),
+            Change::Barrier(item) => !gone(Trashable::Item(*item)),
             _ => true,
         });
         !self.changes.is_empty() && !self.needs().into_iter().any(gone)
@@ -1215,7 +1231,7 @@ impl History {
     /// it is forgotten, and so is what every older step does to the same item, in both stacks.
     /// Such a step holds the item as it was before the edit (maybe not sensitive, maybe the old
     /// secret), and taking it back would overwrite or expose what the edit protected. What the
-    /// step did to other items stays.
+    /// step did to other items stays, except where it placed them.
     pub fn forget_barrier(&mut self, id: u64) {
         let Some(at) = self.undo.iter().position(|s| s.id == id) else {
             return;
@@ -1266,7 +1282,7 @@ impl History {
 
     /// A purge removed what `gone` accepts: each step loses the parts that were about it, so a
     /// bulk delete still brings back the items that are left; a step that cannot be applied
-    /// without it is forgotten, in both stacks.
+    /// without it, or that placed it, is forgotten, in both stacks.
     pub fn forget_gone(&mut self, mut gone: impl FnMut(Trashable) -> bool) {
         self.undo.retain_mut(|s| s.forget_gone(&mut gone));
         self.redo.retain_mut(|s| s.forget_gone(&mut gone));

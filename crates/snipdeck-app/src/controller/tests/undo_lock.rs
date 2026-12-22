@@ -710,8 +710,16 @@ fn undo_says_when_formatting_too_big_to_keep_did_not_come_back() {
 
 /// Two and Five are dragged below Greeting (Two leaves the group of Two and Three), then the group
 /// is dragged below Five: One, Greeting, Two, Five, [Three].
-fn dragged_out_of_a_group_that_moved(w: &mut World) -> snipdeck_core::ListId {
+fn dragged_out_of_a_group_that_moved(
+    w: &mut World,
+    sensitive: bool,
+) -> (snipdeck_core::ListId, ItemId) {
     let list = w.ctl.store.item(w.ids[0]).expect("item").list_id;
+    let five = add(&mut w.ctl.store, list, ItemKind::Text, "Five", "fifth");
+    if sensitive {
+        use_paste::make_sensitive(w, five);
+    }
+    w.ctl.library_changed();
     w.ctl.main_open(Section::List(list));
     w.ctl.main_select(1, SelectMode::Replace);
     w.ctl.main_select(2, SelectMode::Toggle);
@@ -729,7 +737,7 @@ fn dragged_out_of_a_group_that_moved(w: &mut World) -> snipdeck_core::ListId {
         ["One", "Greeting", "Two", "Five", "Three"],
         "the setup"
     );
-    list
+    (list, five)
 }
 
 fn titles(w: &World, list: snipdeck_core::ListId) -> Vec<String> {
@@ -758,8 +766,7 @@ fn assert_groups_whole(w: &World, list: snipdeck_core::ListId) {
 #[test]
 fn undo_after_a_purge_dropped_the_groups_move_never_splits_the_group() {
     let mut w = world();
-    let list = dragged_out_of_a_group_that_moved(&mut w);
-    let five = w.ids[4];
+    let (list, five) = dragged_out_of_a_group_that_moved(&mut w, false);
     delete(&mut w, &[five]);
     w.ctl.purge_entries(&[Trashable::Item(five)]);
     w.ctl.undo();
@@ -769,9 +776,7 @@ fn undo_after_a_purge_dropped_the_groups_move_never_splits_the_group() {
 #[test]
 fn undo_after_a_sensitive_edit_dropped_the_groups_move_never_splits_the_group() {
     let mut w = with_keys(world());
-    let five = w.ids[4];
-    use_paste::make_sensitive(&mut w, five);
-    let list = dragged_out_of_a_group_that_moved(&mut w);
+    let (list, five) = dragged_out_of_a_group_that_moved(&mut w, true);
     edit_text(&mut w, five, "another secret");
     w.ctl.undo();
     assert_eq!(message(&w), ToastMessage::UndoStopped);

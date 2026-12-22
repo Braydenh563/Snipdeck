@@ -172,7 +172,7 @@ pub(super) struct ItemEditorSlot {
 /// What became of the sensitive editors that wait for an unlock.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Unparked {
-    /// None was waiting.
+    /// None was waiting, or the library could not be read: then it is tried again later.
     None,
     /// One is open again with what was typed.
     Back,
@@ -740,7 +740,8 @@ where
                         seal_id,
                         sealed,
                     });
-                    return Unparked::Waits;
+                    // No editor is open to close first: nothing to say but that it is unlocked.
+                    return Unparked::None;
                 }
             }
         }
