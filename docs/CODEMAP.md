@@ -5748,32 +5748,33 @@ request_open_section | crates/snipdeck-app/src/settings_binding.rs:3460
 SettingsUi | crates/snipdeck-app/src/settings_binding.rs:3467
 impl std::fmt::Debug for SettingsUi | crates/snipdeck-app/src/settings_binding.rs:3472
 fmt | crates/snipdeck-app/src/settings_binding.rs:3473
-impl SettingsUi | crates/snipdeck-app/src/settings_binding.rs:3478
-new | crates/snipdeck-app/src/settings_binding.rs:3481
-open | crates/snipdeck-app/src/settings_binding.rs:3608
-window | crates/snipdeck-app/src/settings_binding.rs:3614
-tests | crates/snipdeck-app/src/settings_binding.rs:3620
-autostart_errors_pick_their_toast | crates/snipdeck-app/src/settings_binding.rs:3622
-a_backup_row_names_its_time_when_it_has_one | crates/snipdeck-app/src/settings_binding.rs:3634
-a_hotkey_change_updates_the_rows_in_place | crates/snipdeck-app/src/settings_binding.rs:3649
-the_refusal_sentences_read_in_english | crates/snipdeck-app/src/settings_binding.rs:3670
-only_the_exact_word_confirms_the_erase | crates/snipdeck-app/src/settings_binding.rs:3692
-the_settings_search_ignores_case_and_wants_every_word | crates/snipdeck-app/src/settings_binding.rs:3710
-a_new_shortcut_replaces_only_its_own_action | crates/snipdeck-app/src/settings_binding.rs:3718
-a_shortcut_another_action_has_is_refused_and_names_that_action | crates/snipdeck-app/src/settings_binding.rs:3727
-text_that_is_not_a_shortcut_is_refused | crates/snipdeck-app/src/settings_binding.rs:3739
-applying_the_hotkeys_removes_the_ones_that_are_off | crates/snipdeck-app/src/settings_binding.rs:3750
-a_reserved_chord_is_refused_with_its_reason_not_as_nonsense | crates/snipdeck-app/src/settings_binding.rs:3768
-a_failed_hotkey_with_a_windows_code_or_an_own_conflict_is_kept_for_its_row | crates/snipdeck-app/src/settings_binding.rs:3785
-two_shortcuts_can_swap_chords_in_one_apply | crates/snipdeck-app/src/settings_binding.rs:3802
-a_shortcut_another_program_owns_is_reported_for_its_action | crates/snipdeck-app/src/settings_binding.rs:3835
-program_names_are_trimmed_lower_cased_and_not_repeated | crates/snipdeck-app/src/settings_binding.rs:3849
-a_program_list_has_a_sane_name_length_and_count | crates/snipdeck-app/src/settings_binding.rs:3869
-sizes_read_in_the_unit_a_person_would_use | crates/snipdeck-app/src/settings_binding.rs:3890
-the_dock_to_choice_maps_to_an_edge_and_back | crates/snipdeck-app/src/settings_binding.rs:3901
-the_trigger_segments_map_to_a_trigger_and_back | crates/snipdeck-app/src/settings_binding.rs:3914
-a_shortcut_splits_into_one_chip_per_key | crates/snipdeck-app/src/settings_binding.rs:3924
-every_language_has_a_name_and_a_tag | crates/snipdeck-app/src/settings_binding.rs:3931
+register_settings_closer | crates/snipdeck-app/src/settings_binding.rs:3479
+impl SettingsUi | crates/snipdeck-app/src/settings_binding.rs:3508
+new | crates/snipdeck-app/src/settings_binding.rs:3511
+open | crates/snipdeck-app/src/settings_binding.rs:3620
+window | crates/snipdeck-app/src/settings_binding.rs:3626
+tests | crates/snipdeck-app/src/settings_binding.rs:3632
+autostart_errors_pick_their_toast | crates/snipdeck-app/src/settings_binding.rs:3634
+a_backup_row_names_its_time_when_it_has_one | crates/snipdeck-app/src/settings_binding.rs:3646
+a_hotkey_change_updates_the_rows_in_place | crates/snipdeck-app/src/settings_binding.rs:3661
+the_refusal_sentences_read_in_english | crates/snipdeck-app/src/settings_binding.rs:3682
+only_the_exact_word_confirms_the_erase | crates/snipdeck-app/src/settings_binding.rs:3704
+the_settings_search_ignores_case_and_wants_every_word | crates/snipdeck-app/src/settings_binding.rs:3722
+a_new_shortcut_replaces_only_its_own_action | crates/snipdeck-app/src/settings_binding.rs:3730
+a_shortcut_another_action_has_is_refused_and_names_that_action | crates/snipdeck-app/src/settings_binding.rs:3739
+text_that_is_not_a_shortcut_is_refused | crates/snipdeck-app/src/settings_binding.rs:3751
+applying_the_hotkeys_removes_the_ones_that_are_off | crates/snipdeck-app/src/settings_binding.rs:3762
+a_reserved_chord_is_refused_with_its_reason_not_as_nonsense | crates/snipdeck-app/src/settings_binding.rs:3780
+a_failed_hotkey_with_a_windows_code_or_an_own_conflict_is_kept_for_its_row | crates/snipdeck-app/src/settings_binding.rs:3797
+two_shortcuts_can_swap_chords_in_one_apply | crates/snipdeck-app/src/settings_binding.rs:3814
+a_shortcut_another_program_owns_is_reported_for_its_action | crates/snipdeck-app/src/settings_binding.rs:3847
+program_names_are_trimmed_lower_cased_and_not_repeated | crates/snipdeck-app/src/settings_binding.rs:3861
+a_program_list_has_a_sane_name_length_and_count | crates/snipdeck-app/src/settings_binding.rs:3881
+sizes_read_in_the_unit_a_person_would_use | crates/snipdeck-app/src/settings_binding.rs:3902
+the_dock_to_choice_maps_to_an_edge_and_back | crates/snipdeck-app/src/settings_binding.rs:3913
+the_trigger_segments_map_to_a_trigger_and_back | crates/snipdeck-app/src/settings_binding.rs:3926
+a_shortcut_splits_into_one_chip_per_key | crates/snipdeck-app/src/settings_binding.rs:3936
+every_language_has_a_name_and_a_tag | crates/snipdeck-app/src/settings_binding.rs:3943
 
 ### crates/snipdeck-app/src/settings_store.rs
 

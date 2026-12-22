@@ -3475,6 +3475,36 @@ impl std::fmt::Debug for SettingsUi {
     }
 }
 
+/// How `window` closes with its owner.
+fn register_settings_closer<C, K, T>(
+    window: &ui::SettingsPage,
+    controller: &Rc<RefCell<Controller<Store, C, K, T>>>,
+) where
+    C: Clipboard + ClipboardText + 'static,
+    K: Keyboard + 'static,
+    T: Timing + 'static,
+{
+    let weak = window.as_weak();
+    let owned = Rc::downgrade(controller);
+    crate::ownership::register_closer(crate::ownership::Win::Settings, move || {
+        // Closed with its owner: end a waiting test; a typed number needs a free controller.
+        let ctl = owned.upgrade();
+        let free = ctl
+            .as_ref()
+            .and_then(|c| c.try_borrow_mut().ok())
+            .map(|mut c| c.stop_hotkey_test())
+            .is_some();
+        if let Some(w) = weak.upgrade() {
+            if free {
+                w.invoke_finish_typing();
+            }
+            w.invoke_network_file_cancel();
+            w.invoke_reset_asks();
+            crate::closed_window::hide(&w);
+        }
+    });
+}
+
 impl SettingsUi {
     /// A Settings page for `controller`, not created yet. `data_dir` is the library's folder
     /// (`None` in the demo) and `host` does what the page asks of the machine.
@@ -3509,25 +3539,7 @@ impl SettingsUi {
                         data_dir.clone(),
                         Rc::clone(&host),
                     );
-                    let weak = window.as_weak();
-                    let owned = Rc::downgrade(&controller);
-                    crate::ownership::register_closer(crate::ownership::Win::Settings, move || {
-                        // Closed with its owner: end a waiting test; a typed number needs a free controller.
-                        let ctl = owned.upgrade();
-                        let free = ctl
-                            .as_ref()
-                            .and_then(|c| c.try_borrow_mut().ok())
-                            .map(|mut c| c.stop_hotkey_test())
-                            .is_some();
-                        if let Some(w) = weak.upgrade() {
-                            if free {
-                                w.invoke_finish_typing();
-                            }
-                            w.invoke_network_file_cancel();
-                            w.invoke_reset_asks();
-                            crate::closed_window::hide(&w);
-                        }
-                    });
+                    register_settings_closer(&window, &controller);
                     // A hidden window keeps its accessibility tree (M16): a closed Settings page
                     // is let go of, and the next open makes it again.
                     crate::closed_window::release_on_hide(&window, Rc::downgrade(&slot_handle));
