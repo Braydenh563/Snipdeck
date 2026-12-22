@@ -12,7 +12,7 @@
 mod common;
 
 use common::*;
-use snipdeck_core::{Group, ItemId, ListAccent, ListId, Placement};
+use snipdeck_core::{Group, ItemId, ListAccent, ListId, Placement, probe};
 use snipdeck_store::{
     BoardRepo, GroupDelete, GroupEnd, GroupRepo, ItemRepo, ListRepo, Store, TrashRepo, Trashable,
 };
@@ -367,4 +367,35 @@ fn set_item_group_sets_the_exact_membership_without_moving_the_item() {
             .is_err()
     );
     assert_healthy(&s);
+}
+
+/// Two imported groups whose rows alternate: every other row moves. Returns the steps taken.
+fn cost_of_interleaved(rows: usize) -> u64 {
+    let mut s = store();
+    let b = board(&mut s, "Work");
+    let l = list(&mut s, b.id, "Replies").id;
+    let ids: Vec<ItemId> = (0..rows)
+        .map(|n| item(&mut s, l, &n.to_string(), "text").id)
+        .collect();
+    let groups: Vec<(Group, Vec<ItemId>)> = (0..2)
+        .map(|half| {
+            let group = Group::new(l, name(&format!("G{half}")));
+            let members = ids.iter().copied().skip(half).step_by(2).collect();
+            (group, members)
+        })
+        .collect();
+    let before = probe::counted();
+    s.import_groups(l, &groups).unwrap();
+    let cost = probe::counted() - before;
+    let made = runs(&s, l);
+    assert_eq!(made[0].1, groups[0].1);
+    assert_eq!(made[1].1, groups[1].1);
+    cost
+}
+
+/// A crafted file can interleave groups; gathering them must not renumber the list over and over.
+#[test]
+fn gathering_interleaved_groups_costs_in_proportion() {
+    let (small, large) = (cost_of_interleaved(400), cost_of_interleaved(800));
+    assert!(large < small * 3, "{small} steps for n, {large} for 2n");
 }

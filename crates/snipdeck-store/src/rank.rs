@@ -161,6 +161,35 @@ fn rank_after(
     })
 }
 
+/// Puts the live rows of `parent`, `ids` top to bottom, into the order `order` (indexes into
+/// `ids`). The rows that move hand each other their ranks, so no other row's rank changes and
+/// nothing is renumbered, however the rows were interleaved.
+pub(crate) fn permute(
+    conn: &Connection,
+    scope: Scope,
+    parent: Option<[u8; 16]>,
+    ids: &[[u8; 16]],
+    order: &[usize],
+) -> Result<()> {
+    let (table, filter) = (scope.table, scope.filter());
+    let ranks = conn
+        .prepare(&format!(
+            "SELECT rank FROM {table} WHERE {filter} AND deleted_at IS NULL ORDER BY rank"
+        ))?
+        .query_map(rusqlite::params![parent], |r| r.get::<_, i64>(0))?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    let moved = || order.iter().enumerate().filter(|(to, from)| to != *from);
+    // Out of the way first: a rank is unique within its parent.
+    let mut set = conn.prepare(&format!("UPDATE {table} SET rank = ?2 WHERE id = ?1"))?;
+    for (_, &from) in moved() {
+        set.execute(rusqlite::params![ids[from], PARK - ranks[from]])?;
+    }
+    for (to, &from) in moved() {
+        set.execute(rusqlite::params![ids[from], ranks[to]])?;
+    }
+    Ok(())
+}
+
 /// The rank for a row that goes back to exactly `want` among the children of `parent`.
 ///
 /// `want` itself when no other child holds it. Otherwise the row goes just after the one that
@@ -223,7 +252,7 @@ fn renumber(conn: &Connection, scope: Scope, parent: Option<[u8; 16]>) -> Result
         rusqlite::params![parent],
     )?;
     // ... phase 2 numbers the rows, reading the reversed order back.
-    conn.execute(
+    let rows = conn.execute(
         &format!(
             "UPDATE {table} SET rank = s.next
              FROM (SELECT id, ROW_NUMBER() OVER (ORDER BY rank DESC) * {STEP} AS next
@@ -232,5 +261,6 @@ fn renumber(conn: &Connection, scope: Scope, parent: Option<[u8; 16]>) -> Result
         ),
         rusqlite::params![parent],
     )?;
+    snipdeck_core::probe::count(rows as u64);
     Ok(())
 }

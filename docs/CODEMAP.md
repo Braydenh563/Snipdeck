@@ -11891,17 +11891,17 @@ groups_of | crates/snipdeck-store/src/groups.rs:287
 require_parent_room | crates/snipdeck-store/src/groups.rs:346
 create_group | crates/snipdeck-store/src/groups.rs:359
 import_groups | crates/snipdeck-store/src/groups.rs:428
-gather | crates/snipdeck-store/src/groups.rs:518
-restore_group | crates/snipdeck-store/src/groups.rs:541
-update_group | crates/snipdeck-store/src/groups.rs:599
-delete_group | crates/snipdeck-store/src/groups.rs:616
-Slot | crates/snipdeck-store/src/groups.rs:651
-slot_of | crates/snipdeck-store/src/groups.rs:657
-place_run | crates/snipdeck-store/src/groups.rs:671
-move_run | crates/snipdeck-store/src/groups.rs:755
-reparent_group | crates/snipdeck-store/src/groups.rs:767
-join_group | crates/snipdeck-store/src/groups.rs:798
-set_item_group | crates/snipdeck-store/src/groups.rs:847
+gather | crates/snipdeck-store/src/groups.rs:509
+restore_group | crates/snipdeck-store/src/groups.rs:532
+update_group | crates/snipdeck-store/src/groups.rs:590
+delete_group | crates/snipdeck-store/src/groups.rs:607
+Slot | crates/snipdeck-store/src/groups.rs:642
+slot_of | crates/snipdeck-store/src/groups.rs:648
+place_run | crates/snipdeck-store/src/groups.rs:662
+move_run | crates/snipdeck-store/src/groups.rs:746
+reparent_group | crates/snipdeck-store/src/groups.rs:758
+join_group | crates/snipdeck-store/src/groups.rs:789
+set_item_group | crates/snipdeck-store/src/groups.rs:838
 
 ### crates/snipdeck-store/src/items.rs
 
@@ -12090,8 +12090,9 @@ filter | crates/snipdeck-store/src/rank.rs:51
 place | crates/snipdeck-store/src/rank.rs:64
 try_place | crates/snipdeck-store/src/rank.rs:85
 rank_after | crates/snipdeck-store/src/rank.rs:141
-place_at | crates/snipdeck-store/src/rank.rs:169
-renumber | crates/snipdeck-store/src/rank.rs:218
+permute | crates/snipdeck-store/src/rank.rs:167
+place_at | crates/snipdeck-store/src/rank.rs:198
+renumber | crates/snipdeck-store/src/rank.rs:247
 
 ### crates/snipdeck-store/src/recent.rs
 
@@ -13797,7 +13798,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-store/tests/crypto.rs` | 45 |
 | `crates/snipdeck-store/tests/fixture.rs` | 4 |
 | `crates/snipdeck-store/tests/group_nesting.rs` | 15 |
-| `crates/snipdeck-store/tests/groups.rs` | 15 |
+| `crates/snipdeck-store/tests/groups.rs` | 16 |
 | `crates/snipdeck-store/tests/items.rs` | 28 |
 | `crates/snipdeck-store/tests/library_id.rs` | 3 |
 | `crates/snipdeck-store/tests/open.rs` | 28 |

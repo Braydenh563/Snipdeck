@@ -501,17 +501,8 @@ pub(crate) fn import_groups(
         }
         key
     });
-    let moved = order.iter().enumerate().position(|(at, &row)| at != row);
-    for at in moved.map_or(order.len(), |m| m.max(1))..order.len() {
-        let (prev, id) = (layout.items[order[at - 1]].0, layout.items[order[at]].0);
-        let after = Placement::After(Uuid::from_bytes(prev));
-        let rank = rank::place(conn, ITEMS, Some(list), after, Some(id))?;
-        conn.execute(
-            "UPDATE items SET rank = ?2 WHERE id = ?1",
-            params![id, rank],
-        )?;
-    }
-    Ok(())
+    let ids: Vec<Raw> = layout.items.iter().map(|(id, _)| *id).collect();
+    rank::permute(conn, ITEMS, Some(list), &ids, &order)
 }
 
 /// Makes `ordered` (in list order) members of `group` and stacks them below the first.
