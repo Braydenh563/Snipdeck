@@ -173,19 +173,20 @@ fn the_two_clear_recent_questions_keep_the_keyboard() {
 #[test]
 fn turning_recent_off_keeps_the_keyboard() {
     const SWITCH: &str = "Keep what you copy in Recent";
+    // One window: each new harness winds the frozen clock back.
+    let h = settings();
     for answer in [
         "Keep Recent on",
         "Turn off, keep them",
         "Turn off and delete",
     ] {
-        let h = settings();
         h.component.set_recent_history(true);
         h.component.set_recent_count(3);
         h.settle();
         tab_to(&h, SWITCH);
         tap(&h, Key::Return);
         // The answer takes the keyboard a tick later, once the question is laid out.
-        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(10));
+        h.advance(std::time::Duration::from_millis(10));
         h.settle();
         assert_eq!(
             focus_label(&h),

@@ -4045,3 +4045,40 @@ fn focus_walk_a_redraw_that_takes_the_focused_control_gives_the_keyboard_back() 
         );
     });
 }
+
+/// The same redraw while another program has the keyboard: giving a field the focus would ask for the foreground, so
+/// the net does nothing.
+#[test]
+fn focus_walk_a_redraw_never_takes_the_foreground_from_another_program() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.window()
+            .dispatch_event(slint::platform::WindowEvent::WindowActiveChanged(true));
+        r.ui.invoke_select_mode_changed(true);
+        r.binding.redraw();
+        slint::platform::update_timers_and_animations();
+        for _ in 0..120 {
+            if focus_label(r.window()).as_deref() == Some("Done") {
+                break;
+            }
+            press(r.window(), &key(Key::Tab));
+            slint::platform::update_timers_and_animations();
+        }
+        assert_eq!(focus_label(r.window()).as_deref(), Some("Done"), "control");
+        r.window()
+            .dispatch_event(slint::platform::WindowEvent::WindowActiveChanged(false));
+        asked(&r);
+        r.host.calls.borrow_mut().clear();
+        r.ui.invoke_modes_ended();
+        for _ in 0..2 {
+            i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(900));
+            r.binding.redraw();
+            let _ = ElementHandle::find_by_accessible_label(&r.ui, "Done").count();
+            slint::platform::update_timers_and_animations();
+        }
+        assert!(
+            !asked(&r).contains(&"activate"),
+            "a redraw took the foreground"
+        );
+    });
+}
