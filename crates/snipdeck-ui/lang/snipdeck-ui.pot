@@ -863,7 +863,7 @@ msgid "Choose folder…"
 msgstr ""
 
 #: ui/editors.slint:1627
-msgid "Choose one to add it where the cursor is. It is filled in when you use the item."
+msgid "Choose one to add it where the cursor is, or select some text first to turn it into one. It is filled in when you use the item."
 msgstr ""
 
 #: ui/editors.slint:1829 ui/editors.slint:1830

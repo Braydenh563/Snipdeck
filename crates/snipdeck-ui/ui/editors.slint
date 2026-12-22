@@ -839,12 +839,12 @@ export component ItemEditor inherits Window {
     // Ctrl+V: the host answers true when it handled the paste itself (a picture on the clipboard,
     // which a text field cannot take, is told so with a toast) and the field must not paste.
     callback paste-requested() -> bool;
-    // A placeholder chip was chosen: the host inserts `token` into `content` at the caret (a UTF-8 byte
-    // offset) and calls `place-caret` with the offset after it.
-    callback placeholder-chosen(token: string, caret: int);
+    // A placeholder chip was chosen: the host puts `token` into `content` at the caret, or over the selection from
+    // `anchor` to `caret` (UTF-8 byte offsets), and calls `place-caret` or `place-selection`.
+    callback placeholder-chosen(token: string, anchor: int, caret: int);
     // An example's Insert button adds its template at the caret, as a placeholder chip does.
     function help-insert(token: string) {
-        root.placeholder-chosen(token, content-field.caret);
+        root.placeholder-chosen(token, content-field.anchor, content-field.caret);
         root.touch();
     }
     // Autocomplete for a template: the placeholders (indexes into `placeholders`) that fit the `{word` before the
@@ -907,6 +907,12 @@ export component ItemEditor inherits Window {
         root.line-numbers = false;
         root.mono-flip = false;
         root.has-backup = false;
+    }
+    // Puts the text back as it was before the last tool or placeholder chip.
+    function undo-last() {
+        root.undo-requested();
+        root.has-backup = false;
+        root.touch();
     }
     // After a tool: count the form as edited, unless nothing changed.
     function tool-ran(changed: bool) {
@@ -1387,6 +1393,12 @@ export component ItemEditor inherits Window {
                                         root.open-find();
                                         return true;
                                     }
+                                    // Right after a tool or a chip, Ctrl+Z takes it back: the field's own undo does not
+                                    // know about text the host changed.
+                                    if (event.modifiers.control && !event.modifiers.shift && !event.modifiers.alt && !event.modifiers.meta && event.text == "z" && root.has-backup) {
+                                        root.undo-last();
+                                        return true;
+                                    }
                                     if (event.modifiers.control || event.modifiers.alt || event.modifiers.meta) {
                                         return false;
                                     }
@@ -1525,11 +1537,7 @@ export component ItemEditor inherits Window {
                                         Button {
                                             text: @tr("Undo last change");
                                             enabled: root.has-backup;
-                                            clicked => {
-                                                root.undo-requested();
-                                                root.has-backup = false;
-                                                root.touch();
-                                            }
+                                            clicked => { root.undo-last(); }
                                             changed has-focus => {
                                                 if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
                                             }
@@ -1624,7 +1632,7 @@ export component ItemEditor inherits Window {
                             accessible-role: none;
                         }
                         Text {
-                            text: @tr("Choose one to add it where the cursor is. It is filled in when you use the item.");
+                            text: @tr("Choose one to add it where the cursor is, or select some text first to turn it into one. It is filled in when you use the item.");
                             color: Theme.text-secondary;
                             font-family: Fonts.sans;
                             font-size: Type.sm;
@@ -1651,7 +1659,7 @@ export component ItemEditor inherits Window {
                             // The form's width less its side padding.
                             avail: flick.viewport-width - Space.s4 * 2;
                             chosen => {
-                                root.placeholder-chosen(ph.token, content-field.caret);
+                                root.placeholder-chosen(ph.token, content-field.anchor, content-field.caret);
                                 root.touch();
                             }
                             chip-focused(y, h) => { root.reveal-field(y, h); }

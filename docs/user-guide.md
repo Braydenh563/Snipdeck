@@ -75,6 +75,8 @@ that setting). A copy (`Shift+Enter`, or no target window) keeps the formatting 
 A template is an item whose text has placeholders. Snipdeck fills them in when you use the item. In the
 editor, the **Placeholders** list inserts one for you.
 
+To turn something you have already written into a blank, select it and choose a placeholder. For `{field:…}` and `{number:…}` the selected words are replaced and the name is selected, so you can type what the fill form should call it. `{choice:…}` keeps them as the first option, `{multiline:…}` as the default, and `{optional:…}` wraps them. `Ctrl+Z` right after takes it back.
+
 | Placeholder | What you get |
 |---|---|
 | `{date}`, `{time}`, `{datetime}` | Today's date, the time, or both, written the way you choose in Settings > Typing (your computer's regional format until you change it). Add `:FORMAT` for your own, such as `{datetime:%d %B %Y}` |

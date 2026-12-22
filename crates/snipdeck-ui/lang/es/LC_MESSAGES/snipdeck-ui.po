@@ -650,8 +650,8 @@ msgstr "Elige filas cómodas, filas compactas o mosaicos."
 msgid "Choose folder…"
 msgstr "Elegir carpeta…"
 
-msgid "Choose one to add it where the cursor is. It is filled in when you use the item."
-msgstr "Elige uno para añadirlo donde está el cursor. Se completa cuando usas el fragmento."
+msgid "Choose one to add it where the cursor is, or select some text first to turn it into one. It is filled in when you use the item."
+msgstr "Elige uno para añadirlo donde está el cursor, o selecciona antes un texto para convertirlo en uno. Se rellena al usar el fragmento."
 
 msgid "Choose tags"
 msgstr "Elegir etiquetas"

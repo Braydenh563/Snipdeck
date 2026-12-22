@@ -650,8 +650,8 @@ msgstr "Wähle bequeme Zeilen, kompakte Zeilen oder Kacheln."
 msgid "Choose folder…"
 msgstr "Ordner wählen …"
 
-msgid "Choose one to add it where the cursor is. It is filled in when you use the item."
-msgstr "Wähle einen aus, um ihn an der Cursorposition einzufügen. Beim Verwenden des Textbausteins wird er ausgefüllt."
+msgid "Choose one to add it where the cursor is, or select some text first to turn it into one. It is filled in when you use the item."
+msgstr "Wähle einen aus, um ihn an der Cursorposition einzufügen, oder markiere zuerst Text, um ihn in einen zu verwandeln. Beim Verwenden des Textbausteins wird er ausgefüllt."
 
 msgid "Choose tags"
 msgstr "Schlagwörter wählen"

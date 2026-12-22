@@ -323,7 +323,6 @@ where
         // The window's preferred size (editors.slint), cut to the screen before the first show.
         crate::native_window::size_before_show(w.window(), (EDITOR_WIDTH, 700.0));
         self.wire(&w);
-        wire_placeholder_chips(&w);
         bind_typing(&w);
         // Closes with the window it was opened from, keeping what was typed as its draft.
         let (core, weak) = (Rc::downgrade(self), w.as_weak());
@@ -708,7 +707,7 @@ fn wire_text_tools(w: &ui::ItemEditor) {
     w.on_numbered(|text, first| {
         text_tools::line_numbers_from(text.as_str(), usize::try_from(first).unwrap_or(1)).into()
     });
-    // The whole text as it was before the last tool, as parts and the one shown, for Undo.
+    // The whole text as it was before the last tool or chip, for Undo.
     let backup: Backup = Rc::new(RefCell::new(None));
     let weak = w.as_weak();
     let kept = Rc::clone(&backup);
@@ -773,16 +772,22 @@ fn wire_text_tools(w: &ui::ItemEditor) {
         }
         changed
     });
+    wire_placeholder_chips(w, Rc::clone(&backup));
     let weak = w.as_weak();
     w.on_undo_requested(move || {
-        if let (Some(w), Some((parts, at))) = (weak.upgrade(), backup.borrow_mut().take()) {
+        if let (Some(w), Some((parts, at, selected))) = (weak.upgrade(), backup.borrow_mut().take())
+        {
             set_parts(&w, &parts, at);
+            if let Some((anchor, caret)) = selected {
+                w.invoke_place_selection(anchor, caret);
+            }
         }
     });
 }
 
-/// The text before the last tool, as parts and the one shown.
-type Backup = Rc<RefCell<Option<(Vec<String>, usize)>>>;
+/// The text before the last tool or chip: its parts, the one shown and, for a chip, the selection
+/// (anchor and caret) it was chosen over.
+type Backup = Rc<RefCell<Option<(Vec<String>, usize, Option<(i32, i32)>)>>>;
 
 /// The parts of the whole text as the field has them now (the part shown merged back, cut again if a paste grew it),
 /// and the one shown.
@@ -801,7 +806,7 @@ fn current_parts(w: &ui::ItemEditor) -> (Vec<String>, usize) {
 /// tool changed nothing.
 fn apply_tool(
     w: &ui::ItemEditor,
-    backup: &RefCell<Option<(Vec<String>, usize)>>,
+    backup: &Backup,
     before: Vec<String>,
     at: usize,
     after: Option<Vec<String>>,
@@ -811,24 +816,42 @@ fn apply_tool(
     };
     let shown = at.min(after.len().saturating_sub(1));
     set_parts(w, &after, shown);
-    *backup.borrow_mut() = Some((before, at));
+    *backup.borrow_mut() = Some((before, at, None));
     true
 }
 
-/// A placeholder chip inserts its token at the caret, then the caret goes after it.
-fn wire_placeholder_chips(w: &ui::ItemEditor) {
+/// A placeholder chip puts its token at the caret, or makes the selected text into that blank. Either
+/// way the text before it is kept, so Undo can bring it back.
+fn wire_placeholder_chips(w: &ui::ItemEditor, backup: Backup) {
     let weak = w.as_weak();
-    w.on_placeholder_chosen(move |token, caret| {
+    w.on_placeholder_chosen(move |token, anchor, caret| {
         let Some(w) = weak.upgrade() else {
             return;
         };
-        let (text, after) = crate::item_editor::insert_at_caret(
+        let (parts, at) = current_parts(&w);
+        let elsewhere: Vec<&str> = parts
+            .iter()
+            .enumerate()
+            .filter_map(|(i, part)| (i != at).then_some(part.as_str()))
+            .collect();
+        let offset = |n: i32| usize::try_from(n).unwrap_or(0);
+        let selected = (anchor, caret);
+        let elsewhere = elsewhere.concat();
+        let (text, anchor, caret) = item_editor::choose_placeholder(
             w.get_content().as_str(),
-            usize::try_from(caret).unwrap_or(0),
+            offset(anchor),
+            offset(caret),
             token.as_str(),
+            &elsewhere,
         );
+        *backup.borrow_mut() = Some((parts.clone(), at, Some(selected)));
+        w.set_has_backup(true);
         w.set_content(text.into());
-        w.invoke_place_caret(i32::try_from(after).unwrap_or(i32::MAX));
+        if anchor == caret {
+            w.invoke_place_caret(to_i32(caret));
+        } else {
+            w.invoke_place_selection(to_i32(anchor), to_i32(caret));
+        }
     });
 }
 

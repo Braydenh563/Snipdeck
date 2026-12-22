@@ -632,6 +632,47 @@ fn a_placeholder_chip_inserts_at_the_caret_not_at_the_end() {
 }
 
 #[test]
+fn a_placeholder_chip_over_selected_words_makes_them_the_blank() {
+    on_ui_thread(|| {
+        let r = rig();
+        menu(&r, "New item");
+        let ed = r.ed();
+        click(
+            ed.window(),
+            &find(&ed, "Template", AccessibleRole::RadioButton),
+        );
+        click(
+            ed.window(),
+            &find(&ed, "Template text", AccessibleRole::TextInput),
+        );
+        type_text(ed.window(), "Hi Sarah");
+        // "Sarah" is selected, and the chip is pressed.
+        ed.invoke_place_selection(3, 8);
+        click(
+            ed.window(),
+            &find(&ed, "Insert {field:Name}", AccessibleRole::Button),
+        );
+        assert_eq!(ed.get_content(), "Hi {field:Name}");
+        // The blank's name is selected: typing gives it the label the fill form shows.
+        type_text(ed.window(), "Customer");
+        assert_eq!(ed.get_content(), "Hi {field:Customer}");
+
+        // A chip pressed by mistake: Ctrl+Z right after it brings the text back.
+        ed.invoke_place_selection(0, 2);
+        click(
+            ed.window(),
+            &find(&ed, "Insert {date}", AccessibleRole::Button),
+        );
+        assert_eq!(ed.get_content(), "{date} {field:Customer}");
+        chord(ed.window(), &[Key::Control], "z");
+        assert_eq!(ed.get_content(), "Hi {field:Customer}");
+        // What was selected is selected again: typing replaces it.
+        type_text(ed.window(), "Yo");
+        assert_eq!(ed.get_content(), "Yo {field:Customer}");
+    });
+}
+
+#[test]
 fn ctrl_enter_saves_a_template_after_picking_the_kind_and_clicking_the_uuid_chip() {
     on_ui_thread(|| {
         let r = rig();

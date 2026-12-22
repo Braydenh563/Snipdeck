@@ -650,8 +650,8 @@ msgstr "Choisissez des lignes confortables, compactes ou des tuiles."
 msgid "Choose folder…"
 msgstr "Choisir un dossier…"
 
-msgid "Choose one to add it where the cursor is. It is filled in when you use the item."
-msgstr "Choisissez-en un pour l’ajouter à l’emplacement du curseur. Il est rempli quand vous utilisez l’extrait."
+msgid "Choose one to add it where the cursor is, or select some text first to turn it into one. It is filled in when you use the item."
+msgstr "Choisissez-en un pour l’ajouter à l’emplacement du curseur, ou sélectionnez d’abord du texte pour le transformer. Il est rempli quand vous utilisez l’extrait."
 
 msgid "Choose tags"
 msgstr "Choisir des étiquettes"
