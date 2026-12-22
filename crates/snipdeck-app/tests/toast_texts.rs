@@ -101,6 +101,9 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::TrashPurgeFailed => 70,
         ToastMessage::ChangeFailed(_) => 71,
         ToastMessage::ScreenshotFailed => 72,
+        ToastMessage::NotPastedWindowChanged => 164,
+        ToastMessage::ClipboardNotPutBack => 165,
+        ToastMessage::PastedPartly => 166,
         ToastMessage::Undone { .. } => 73,
         ToastMessage::Redone { .. } => 74,
         ToastMessage::DatabaseRebuilt { .. } => 75,
@@ -195,7 +198,7 @@ const fn position(message: &ToastMessage) -> usize {
     }
 }
 
-const VARIANTS: usize = 164;
+const VARIANTS: usize = 167;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -423,6 +426,9 @@ fn samples() -> Vec<ToastMessage> {
         M::Imported { items: 1 },
         M::TaskbarEdge,
         M::ScreenshotFailed,
+        M::NotPastedWindowChanged,
+        M::ClipboardNotPutBack,
+        M::PastedPartly,
         M::ThemeSet(Theme::System),
         M::ThemeSet(Theme::Light),
         M::ThemeSet(Theme::Dark),

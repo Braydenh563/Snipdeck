@@ -347,6 +347,9 @@ msgstr "图片片段保存的是 PNG 图片。请选择 PNG 文件，或将此�
 msgid "An answer again, with a transform"
 msgstr "再次使用某个答案，并进行转换"
 
+msgid "An import, a backup or an export is still running. Try again when it has finished."
+msgstr "导入、备份或导出仍在进行。请在完成后重试。"
+
 msgid "An item is open in the editor, so the pasted text was not added. Close it, then paste again."
 msgstr "编辑器中已打开一个片段，所以粘贴的文本没有添加。请先关闭它，再重新粘贴。"
 
@@ -364,9 +367,6 @@ msgstr "其他应用占用了 {}：请改用鼠标操作"
 
 msgid "Another app uses this shortcut. Choose another in Settings."
 msgstr "其他应用正在使用此快捷键。请在设置中选择其他快捷键。"
-
-msgid "Another backup or export is still running. Try again when it has finished."
-msgstr "另一个备份或导出仍在进行。请在完成后再试。"
 
 msgid "Another board already has this name."
 msgstr "已有另一个看板使用此名称。"
@@ -1102,6 +1102,9 @@ msgstr "无法打开此片段"
 
 msgid "Couldn’t pick a colour from the screen"
 msgstr "无法从屏幕上取色"
+
+msgid "Couldn’t put back what you had copied: another program kept the clipboard busy"
+msgstr "无法恢复您之前复制的内容：另一个程序一直占用剪贴板"
 
 msgid "Couldn’t reach the clipboard. Another app may be using it."
 msgstr "无法访问剪贴板。可能有其他应用正在使用它。"
@@ -2862,6 +2865,9 @@ msgstr "尚未使用过任何片段"
 msgid "Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped."
 msgstr "未添加任何内容。文件夹，以及为空、太大或无法读取的文件或图片会被跳过。"
 
+msgid "Nothing was pasted: another window came to the front. Go back to the first one and try again."
+msgstr "未粘贴任何内容：另一个窗口来到了前面。请回到原来的窗口再试一次。"
+
 msgid "Nothing with this tag matches “{}”."
 msgstr "带此标签的内容中没有与“{}”匹配的项。"
 
@@ -2900,6 +2906,9 @@ msgstr "在此颜色上"
 
 msgid "On white"
 msgstr "在白色上"
+
+msgid "Only part of the template was pasted: another program kept the clipboard busy"
+msgstr "只粘贴了模板的一部分：另一个程序一直占用剪贴板"
 
 msgid "Only text that has been typed counts: while an input method (Japanese, Chinese) is still composing, nothing expands until you commit the text."
 msgstr "只有已输入的文字才会生效：输入法（日语、中文）还在组字时，需先确认文字，才会展开。"
