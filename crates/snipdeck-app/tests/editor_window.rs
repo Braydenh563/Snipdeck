@@ -400,6 +400,28 @@ fn ctrl_n_and_edit_in_the_main_window_open_the_editor() {
         assert_eq!(r.ed().get_item_title(), "Out of office");
         assert!(!r.ed().get_is_new());
 
+        // Edit on a second item: the first stays, and a line in the window says why.
+        let (second, title) = main
+            .get_rows()
+            .iter()
+            .enumerate()
+            .find(|(_, row)| row.title != "Out of office" && !row.title.is_empty())
+            .map(|(i, row)| (i, row.title.to_string()))
+            .expect("a second row");
+        main.invoke_item_action(
+            snipdeck_ui::ItemAction::Edit,
+            i32::try_from(second).expect("row"),
+        );
+        settle();
+        let ed = r.ed();
+        assert_eq!(ed.get_item_title(), "Out of office");
+        let line =
+            format!("“Out of office” is still open. Save or close it before you edit “{title}”.");
+        let line = find(&ed, &line, AccessibleRole::Text);
+        let bottom = line.absolute_position().y + line.size().height;
+        let size = ed.window().size().to_logical(ed.window().scale_factor());
+        assert!(line.size().height > 0.0 && bottom <= size.height, "in view");
+
         // The toolbar's New item button is the same request.
         r.ed().invoke_cancel_requested();
         settle();
