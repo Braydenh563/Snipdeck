@@ -12,7 +12,7 @@ use snipdeck_store::{
     name_key,
 };
 
-use super::super::{Controller, Library, Toast, ToastKind, ToastMessage, history_ctl::contents};
+use super::super::{Controller, Library, Toast, ToastKind, ToastMessage};
 use super::{
     ItemEditorSlot, ItemTarget, Problems, ResolvedTags, build_formats, preview_of,
     save_failed_message,
@@ -510,7 +510,7 @@ type Held = (Formats, Vec<Vec<u8>>);
 
 /// The bytes of every blob `formats` refers to; `None` when one cannot be read.
 fn blobs_of(store: &impl BlobStore, formats: &Formats) -> Option<Vec<Vec<u8>>> {
-    contents(formats)
+    crate::history::contents(formats)
         .into_iter()
         .filter(|c| matches!(c, Content::Blob { .. }))
         .map(|c| store.read(c).ok().map(std::borrow::Cow::into_owned))
