@@ -367,7 +367,7 @@ export component SettingsPage inherits Window {
     in property <bool> autostart-off-in-windows: false;
     // This copy runs on a library that is not the usual one: it changes Windows only when told to here.
     in property <bool> other-library: false;
-    property <string> other-library-note: @tr("This copy uses another library, so it changes Windows only when you turn this on here.");
+    property <string> other-library-note: @tr("This copy uses another library. These Windows entries are shared and always open your usual library; this copy changes them only when you switch one here.");
     in-out property <bool> close-to-tray: true;
     in-out property <bool> explorer-menu: true;
     in-out property <bool> panel-in-taskbar: false;

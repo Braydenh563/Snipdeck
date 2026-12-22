@@ -6603,7 +6603,7 @@ msgid "This copy"
 msgstr ""
 
 #: ui/settings.slint:370
-msgid "This copy uses another library, so it changes Windows only when you turn this on here."
+msgid "This copy uses another library. These Windows entries are shared and always open your usual library; this copy changes them only when you switch one here."
 msgstr ""
 
 #: ui/settings.slint:1972

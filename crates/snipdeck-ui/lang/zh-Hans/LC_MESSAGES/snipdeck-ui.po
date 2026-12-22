@@ -4934,8 +4934,8 @@ msgstr "此看板"
 msgid "This copy"
 msgstr "此副本"
 
-msgid "This copy uses another library, so it changes Windows only when you turn this on here."
-msgstr "此副本使用另一个资料库，因此只有在这里开启时才会更改 Windows。"
+msgid "This copy uses another library. These Windows entries are shared and always open your usual library; this copy changes them only when you switch one here."
+msgstr "此副本使用另一个资料库。这些 Windows 项目是共用的，始终打开你常用的资料库；只有在这里开关时，此副本才会更改它们。"
 
 msgid "This demo keeps nothing on disk, so there are no backups."
 msgstr "此演示不会在磁盘上保存任何内容，因此没有备份。"

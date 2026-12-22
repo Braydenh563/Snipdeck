@@ -814,6 +814,10 @@ versions put them under **Show more options** (`Shift+F10` opens that menu at on
 menu. There, and with Setup or the portable zip, the entries are hidden when more than 15 files are
 selected. Files on a network share are saved only through a mapped drive letter; a path written `\\server\share`, a WSL path or one over 1024 characters is counted as not added and the toast says so. Turn the setting off to remove them.
 
+A copy started with `--data-dir` on another library leaves these entries and **Start with Windows** as they are. Both
+are shared by every copy and always open your usual library; that copy changes them only when you switch one in its
+own Settings.
+
 ## Command line
 
 `Snipdeck.bat` passes extra options to the app: `--hidden` starts with the Panel hidden, `--dark` forces the
