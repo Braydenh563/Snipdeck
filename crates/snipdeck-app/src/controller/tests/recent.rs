@@ -356,6 +356,59 @@ fn the_main_window_lists_the_entries_and_counts_them() {
 }
 
 #[test]
+fn ctrl_z_after_a_delete_in_recent_takes_back_no_older_change() {
+    use crate::main_window::Section;
+    let pinned = |w: &World| w.ctl.store().item(w.ids[0]).expect("item").pinned;
+    let toast = |w: &World| w.ctl.toast.as_ref().expect("toast").toast.message.clone();
+    let mut w = recent_world();
+    w.ctl.on_clipboard_change(&copied("alpha one"));
+    w.ctl.on_clipboard_change(&copied("beta two"));
+    w.ctl.pin(&[w.ids[0]]);
+    w.ctl.main_open(Section::Recent);
+    let id = w.ctl.recent_entries()[0].id;
+    w.ctl.recent_delete(id);
+    for _ in 0..2 {
+        w.ctl.main_undo_key();
+        assert!(pinned(&w), "nothing older is undone, however often");
+        assert_eq!(toast(&w), ToastMessage::RecentDeleteKept);
+    }
+    // Recent is not open in the Panel, and the Undo button names what it takes back.
+    w.ctl.panel_undo_key();
+    assert!(!pinned(&w));
+
+    // The same in the Panel, for "Clear".
+    let mut w = recent_world();
+    w.ctl.on_clipboard_change(&copied("alpha one"));
+    w.ctl.pin(&[w.ids[0]]);
+    w.ctl.set_recent_open(true);
+    w.ctl.recent_clear();
+    w.ctl.panel_undo_key();
+    assert!(pinned(&w));
+    w.ctl.undo_named();
+    assert!(!pinned(&w));
+}
+
+#[test]
+fn ctrl_z_in_recent_still_takes_back_a_step_made_after_the_delete() {
+    let pinned = |w: &World| w.ctl.store().item(w.ids[0]).expect("item").pinned;
+    let mut w = recent_world();
+    w.ctl.on_clipboard_change(&copied("alpha one"));
+    w.ctl.on_clipboard_change(&copied("beta two"));
+    w.ctl.main_open(crate::main_window::Section::Recent);
+    let ids: Vec<i64> = w.ctl.recent_entries().iter().map(|e| e.id).collect();
+    w.ctl.recent_delete(ids[0]);
+    w.ctl.pin(&[w.ids[0]]);
+    w.ctl.main_undo_key();
+    assert!(!pinned(&w), "the pin is the last thing done");
+    // So is a redo after another delete.
+    w.ctl.recent_delete(ids[1]);
+    w.ctl.redo();
+    assert!(pinned(&w));
+    w.ctl.main_undo_key();
+    assert!(!pinned(&w), "the redo is the last thing done");
+}
+
+#[test]
 fn the_main_window_search_narrows_recent_and_rows_act_on_what_is_shown() {
     let mut w = recent_world();
     w.ctl.on_clipboard_change(&copied("alpha one"));

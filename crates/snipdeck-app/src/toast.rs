@@ -421,6 +421,8 @@ pub enum ToastMessage {
     /// "That edit of a sensitive item cannot be undone": Undo stopped at an edit whose text is
     /// not kept.
     UndoStopped,
+    /// "A copy deleted from Recent cannot be brought back": Ctrl+Z in Recent right after deleting there.
+    RecentDeleteKept,
     /// "Undid edit, but only the plain text came back": the formats an edit had dropped are no
     /// longer stored, so Undo wrote the text alone.
     UndoneAsText {

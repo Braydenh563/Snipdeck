@@ -1368,7 +1368,7 @@ where
         }
         wire!(on_copy_selection_requested, |ctl, i| ctl
             .main_copy_selection(index(i)));
-        wire!(on_undo_requested, |ctl| ctl.undo());
+        wire!(on_undo_requested, |ctl| ctl.main_undo_key());
         wire!(on_undo_named_requested, |ctl| ctl.undo_named());
         wire!(on_redo_requested, |ctl| ctl.redo());
         {

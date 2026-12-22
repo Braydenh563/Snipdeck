@@ -1749,7 +1749,7 @@ where
         });
         wire_effects!(on_open_requested, |ctl| ctl.open_main_window());
         wire!(on_lock_requested, |ctl| ctl.lock_now());
-        wire!(on_undo_requested, |ctl| ctl.undo());
+        wire!(on_undo_requested, |ctl| ctl.panel_undo_key());
         wire!(on_redo_requested, |ctl| ctl.redo());
         wire_effects!(on_settings_requested, |_ctl| vec![Effect::OpenSettings]);
         {

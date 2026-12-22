@@ -516,6 +516,8 @@ pub struct Controller<S, C: Clipboard, K, T> {
     backup_copy_to: Option<std::path::PathBuf>,
     /// Switches the clipboard listener of the Recent inbox (see `recent_ctl.rs`).
     recent_gate: Option<snipdeck_platform::clipboard_watch::WatchGate>,
+    /// Something was deleted in Recent after the latest step of the history.
+    recent_deleted: bool,
     /// The typed-trigger service (keyboard hook), once the host hands it over.
     typing: Option<Box<dyn crate::host::TypingControl>>,
     /// The trigger list last sent to the typing service, so an unchanged list is not sent again.
@@ -797,6 +799,7 @@ where
             archive: archive_ctl::ArchiveState::default(),
             backup_copy_to: None,
             recent_gate: None,
+            recent_deleted: false,
             typing: None,
             typing_sent: Vec::new(),
             typing_suggest: false,

@@ -5484,6 +5484,9 @@ msgstr "Worauf eine transparente Farbe geprüft wird"
 msgid "What is on the clipboard"
 msgstr "Was in der Zwischenablage liegt"
 
+msgid "What was deleted from Recent cannot be brought back. Nothing else was undone."
+msgstr "Aus „Zuletzt verwendet“ Gelöschtes lässt sich nicht wiederherstellen. Es wurde auch nichts anderes rückgängig gemacht."
+
 msgid "What you changed has not been saved."
 msgstr "Deine Änderungen wurden nicht gespeichert."
 
