@@ -682,11 +682,11 @@ fn switching_it_off_goes_back_to_used_last_and_forgets_the_programs() {
     paste_in(&mut w, "outlook.exe", mail, 1);
     paste_in(&mut w, "code.exe", code, 2);
     w.ctl.update_settings(|s| s.picker_app_first = false);
-    assert!(w.ctl.settings().picker_app_uses.is_empty());
+    assert_eq!(w.ctl.settings().picker_app_uses.len(), 0);
     assert_eq!(picker_order(&mut w, "outlook.exe")[..2], [code, mail]);
     // And nothing new is kept.
     paste_in(&mut w, "outlook.exe", mail, 3);
-    assert!(w.ctl.settings().picker_app_uses.is_empty());
+    assert_eq!(w.ctl.settings().picker_app_uses.len(), 0);
 }
 
 #[test]
@@ -696,7 +696,7 @@ fn a_copy_that_was_asked_for_is_not_counted_for_the_program_in_front() {
     w.targets.set(Some(program("outlook.exe")));
     w.ctl.on_target_changed();
     w.ctl.use_item(item, UseMode::Copy);
-    assert!(w.ctl.settings().picker_app_uses.is_empty());
+    assert_eq!(w.ctl.settings().picker_app_uses.len(), 0);
 }
 
 #[test]
@@ -746,9 +746,9 @@ fn erasing_the_library_forgets_which_programs_used_what() {
     let mut w = world();
     let first = w.ids[0];
     paste_in(&mut w, "outlook.exe", first, 1);
-    assert!(!w.ctl.settings().picker_app_uses.is_empty());
+    assert_ne!(w.ctl.settings().picker_app_uses.len(), 0);
     assert!(w.ctl.erase_library(temp.path(), false));
-    assert!(w.ctl.settings().picker_app_uses.is_empty());
+    assert_eq!(w.ctl.settings().picker_app_uses.len(), 0);
 }
 
 #[test]
@@ -759,5 +759,5 @@ fn resetting_the_panel_section_and_its_undo_bring_the_switch_back() {
     assert!(w.ctl.settings().picker_app_first);
     assert!(w.ctl.undo_settings_reset().is_some());
     assert!(!w.ctl.settings().picker_app_first);
-    assert!(w.ctl.settings().picker_app_uses.is_empty());
+    assert_eq!(w.ctl.settings().picker_app_uses.len(), 0);
 }

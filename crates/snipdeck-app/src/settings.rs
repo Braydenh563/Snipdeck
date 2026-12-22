@@ -1906,7 +1906,7 @@ mod tests {
         assert_eq!(Settings::from_json(&settings.to_json()), settings);
         let damaged =
             Settings::from_json(r#"{"picker_app_uses": "no", "picker_app_first": false}"#);
-        assert!(damaged.picker_app_uses.is_empty());
+        assert_eq!(damaged.picker_app_uses.len(), 0);
         assert!(!damaged.picker_app_first);
     }
 

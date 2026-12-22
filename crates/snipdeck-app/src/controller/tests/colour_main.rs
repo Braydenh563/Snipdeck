@@ -240,7 +240,7 @@ mod picker {
         let (mut w, id) = open_on_colour();
         let item = w.ctl.picker_take(0).expect("the row");
         w.ctl.use_colour_item_as(item, 0, UseMode::Copy);
-        assert!(w.ctl.settings().picker_app_uses.is_empty());
+        assert_eq!(w.ctl.settings().picker_app_uses.len(), 0);
         w.ctl.use_colour_item_as(item, 0, UseMode::Paste);
         let uses = &w.ctl.settings().picker_app_uses;
         assert_eq!(uses.len(), 1);
