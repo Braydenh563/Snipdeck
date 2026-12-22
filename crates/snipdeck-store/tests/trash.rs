@@ -761,6 +761,29 @@ fn seat_item_renumbers_when_no_rank_is_left_after_the_row_that_took_its_rank() {
 }
 
 #[test]
+fn seat_item_keeps_its_neighbours_when_a_renumber_changed_every_rank() {
+    let (mut s, b, l, it) = tree();
+    let other = list(&mut s, b.id, "Links");
+    // one, two, three: take "two" away, then 16 inserts after "one" halve its gap to nothing and
+    // renumber the list. The stored rank of "two" now names a row in the middle of the new ones.
+    let seat = s.seat(it[1].id).unwrap();
+    s.move_item(it[1].id, other.id, Placement::Last).unwrap();
+    for n in 0..16 {
+        item_at(
+            &mut s,
+            l.id,
+            &format!("n{n}"),
+            "n",
+            Placement::After(it[0].id),
+        );
+    }
+    s.seat_item(it[1].id, seat).unwrap();
+    let order = titles(&s, l.id);
+    assert_eq!(order[..2], ["one", "two"], "right after its old upper neighbour");
+    assert_eq!(order[18..], ["three"].map(String::from)[..]);
+}
+
+#[test]
 fn seat_item_restores_the_group_while_it_exists_and_drops_it_once_gone() {
     use snipdeck_store::GroupRepo;
     let (mut s, b, l, it) = tree();

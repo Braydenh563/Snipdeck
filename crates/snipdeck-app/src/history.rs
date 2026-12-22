@@ -1096,6 +1096,7 @@ mod tests {
             list,
             group: None,
             rank,
+            prev: None,
         };
         let change = Change::Place {
             id,

@@ -716,10 +716,19 @@ pub(crate) fn seat(conn: &Connection, id: ItemId) -> Result<Seat> {
             entity: "item",
             id: id.to_string(),
         })?;
+    let prev: Option<Vec<u8>> = conn
+        .query_row(
+            "SELECT id FROM items WHERE list_id = ?1 AND rank < ?2
+             ORDER BY rank DESC LIMIT 1",
+            params![list, rank],
+            |r| r.get(0),
+        )
+        .optional()?;
     Ok(Seat {
         list: id_from(&list)?,
         group: group.map(|g| id_from(&g)).transpose()?,
         rank,
+        prev: prev.map(|p| id_from(&p)).transpose()?,
     })
 }
 
@@ -729,7 +738,21 @@ pub(crate) fn seat_item(cx: &mut Ctx<'_>, id: ItemId, seat: Seat) -> Result<()> 
     require_item(conn, id)?;
     require_list(conn, seat.list)?;
     let (bytes, list_bytes) = (id_bytes(id), id_bytes(seat.list));
-    let rank = rank::place_at(conn, ITEMS, Some(list_bytes), seat.rank, Some(bytes))?;
+    // A renumber since the seat was read moved every rank, so the stored rank may now name
+    // another place. While the row above it is still in this list, go right after that row
+    // (placing "at" its rank puts the item just after the holder).
+    let mut want = seat.rank;
+    if let Some(prev) = seat.prev.filter(|p| *p != id) {
+        let now: Option<i64> = conn
+            .query_row(
+                "SELECT rank FROM items WHERE id = ?1 AND list_id = ?2",
+                params![id_bytes(prev), list_bytes],
+                |r| r.get(0),
+            )
+            .optional()?;
+        want = now.unwrap_or(want);
+    }
+    let rank = rank::place_at(conn, ITEMS, Some(list_bytes), want, Some(bytes))?;
     // The group only while it is still a group of that list; otherwise the item is in none.
     let group = match seat.group {
         Some(g) => conn
