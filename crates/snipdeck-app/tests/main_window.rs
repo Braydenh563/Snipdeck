@@ -18,10 +18,7 @@ use std::{
 };
 
 use i_slint_backend_testing::{AccessibleRole, ElementHandle, ElementQuery};
-use slint::{
-    ComponentHandle, Model,
-    platform::{Key, WindowEvent},
-};
+use slint::{ComponentHandle, Model, platform::Key};
 use snipdeck_app::{
     binding::Binding,
     controller::{Controller, Effect, Services, TOAST_ENTER, TOAST_EXIT, TOAST_UNDO_HOLD},
@@ -2999,39 +2996,5 @@ fn a_folded_sensitive_quick_box_is_emptied_by_a_lock_too() {
         r.open(MainSection::Trash);
         r.ctl.borrow_mut().lock_now();
         assert_eq!(r.ui.get_quick_text(), "");
-    });
-}
-
-/// A held Delete takes one row for one press: the key's repeats do nothing (blind round 7 retest).
-#[test]
-fn a_held_delete_takes_one_item_in_a_list_and_none_for_good_in_the_trash() {
-    fn hold(r: &Rig) {
-        let text: slint::SharedString = key(Key::Delete).into();
-        r.window()
-            .dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
-        for _ in 0..4 {
-            slint::platform::update_timers_and_animations();
-            r.window()
-                .dispatch_event(WindowEvent::KeyPressRepeated { text: text.clone() });
-        }
-        r.window().dispatch_event(WindowEvent::KeyReleased { text });
-        slint::platform::update_timers_and_animations();
-    }
-    on_ui_thread(|| {
-        let r = rig();
-        r.ui.invoke_select_requested(0, SelectMode::Replace);
-        r.ui.invoke_focus_items();
-        let all = r.ui.get_count_all();
-        hold(&r);
-        assert_eq!(r.ui.get_count_all(), all - 1, "one item for one press");
-        hold(&r);
-        assert_eq!(r.ui.get_count_all(), all - 2, "the next press works");
-
-        r.open(MainSection::Trash);
-        r.ui.invoke_select_requested(0, SelectMode::Replace);
-        r.ui.invoke_focus_items();
-        hold(&r);
-        // Delete only asks here: the repeats must not answer the question.
-        assert_eq!(r.ui.get_count_trash(), 2, "nothing is deleted for good");
     });
 }

@@ -12,10 +12,7 @@
 use std::{cell::RefCell, rc::Rc, time::Duration};
 
 use i_slint_backend_testing::{AccessibleRole, ElementHandle, ElementQuery};
-use slint::{
-    ComponentHandle, Model,
-    platform::{Key, WindowEvent},
-};
+use slint::{ComponentHandle, Model, platform::Key};
 use snipdeck_app::{
     binding::Binding,
     controller::{
@@ -197,7 +194,7 @@ fn click(window: &slint::Window, element: &ElementHandle) {
     let size = element.size();
     let position = slint::LogicalPosition::new(at.x + size.width / 2.0, at.y + size.height / 2.0);
     let button = slint::platform::PointerEventButton::Left;
-    window.dispatch_event(WindowEvent::PointerMoved { position });
+    window.dispatch_event(slint::platform::WindowEvent::PointerMoved { position });
     window.dispatch_event(slint::platform::WindowEvent::PointerPressed { position, button });
     i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(50));
     window.dispatch_event(slint::platform::WindowEvent::PointerReleased { position, button });
@@ -1395,7 +1392,7 @@ fn drag_onto(r: &Rig, from: usize, onto: usize, down: f32) {
     end.y += to.size().height * down;
     let button = slint::platform::PointerEventButton::Left;
     let send = |e| r.window().dispatch_event(e);
-    send(WindowEvent::PointerMoved { position: start });
+    send(slint::platform::WindowEvent::PointerMoved { position: start });
     send(slint::platform::WindowEvent::PointerPressed {
         position: start,
         button,
@@ -1403,7 +1400,7 @@ fn drag_onto(r: &Rig, from: usize, onto: usize, down: f32) {
     for step in 1..=10_u8 {
         let y = start.y + (end.y - start.y) * f32::from(step) / 10.0;
         let position = slint::LogicalPosition::new(start.x, y);
-        send(WindowEvent::PointerMoved { position });
+        send(slint::platform::WindowEvent::PointerMoved { position });
         i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(30));
     }
     send(slint::platform::WindowEvent::PointerReleased {
@@ -1473,7 +1470,7 @@ fn a_drag_after_the_panels_rows_changed_places_moves_the_card_under_the_pointer(
 
 /// Moves the pointer to `position` and lets the hover timers (the tooltip's delay) run.
 fn move_to(window: &slint::Window, position: slint::LogicalPosition) {
-    window.dispatch_event(WindowEvent::PointerMoved { position });
+    window.dispatch_event(slint::platform::WindowEvent::PointerMoved { position });
     i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(700));
     slint::platform::update_timers_and_animations();
 }
@@ -1481,7 +1478,7 @@ fn move_to(window: &slint::Window, position: slint::LogicalPosition) {
 /// A left click at `position`, the way the winit backend delivers one.
 fn click_at(window: &slint::Window, position: slint::LogicalPosition) {
     let button = slint::platform::PointerEventButton::Left;
-    window.dispatch_event(WindowEvent::PointerMoved { position });
+    window.dispatch_event(slint::platform::WindowEvent::PointerMoved { position });
     window.dispatch_event(slint::platform::WindowEvent::PointerPressed { position, button });
     i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(50));
     window.dispatch_event(slint::platform::WindowEvent::PointerReleased { position, button });
@@ -1939,7 +1936,7 @@ fn a_press_on_the_right_edge_asks_the_host_to_resize_from_that_edge() {
         slint::platform::update_timers_and_animations();
         let position = right_grip(&r);
         r.window()
-            .dispatch_event(WindowEvent::PointerMoved { position });
+            .dispatch_event(slint::platform::WindowEvent::PointerMoved { position });
         r.window()
             .dispatch_event(slint::platform::WindowEvent::PointerPressed {
                 position,
@@ -2180,9 +2177,10 @@ fn resting_the_pointer_on_the_handle_opens_the_panel_after_the_hover_delay() {
         asked(&r);
         r.host.calls.borrow_mut().clear();
         let at_handle = centre(&handle(&r));
-        r.window().dispatch_event(WindowEvent::PointerMoved {
-            position: at_handle,
-        });
+        r.window()
+            .dispatch_event(slint::platform::WindowEvent::PointerMoved {
+                position: at_handle,
+            });
         slint::platform::update_timers_and_animations();
         assert!(r.ctl.borrow().dock_needs_tick(), "the delay is running");
 
@@ -2209,9 +2207,10 @@ fn leaving_the_handle_before_the_delay_keeps_it_collapsed() {
         let r = docked_rig(DockTrigger::Hover);
         r.binding.hotkey(HotkeyAction::TogglePanel);
         let at_handle = centre(&handle(&r));
-        r.window().dispatch_event(WindowEvent::PointerMoved {
-            position: at_handle,
-        });
+        r.window()
+            .dispatch_event(slint::platform::WindowEvent::PointerMoved {
+                position: at_handle,
+            });
         slint::platform::update_timers_and_animations();
         r.window()
             .dispatch_event(slint::platform::WindowEvent::PointerExited);
@@ -2229,9 +2228,10 @@ fn a_click_on_the_handle_opens_the_panel_when_the_trigger_has_click() {
         r.binding.hotkey(HotkeyAction::TogglePanel);
         // Resting on it does nothing with a click-only trigger.
         let at_handle = centre(&handle(&r));
-        r.window().dispatch_event(WindowEvent::PointerMoved {
-            position: at_handle,
-        });
+        r.window()
+            .dispatch_event(slint::platform::WindowEvent::PointerMoved {
+                position: at_handle,
+            });
         pass(&r, 600);
         assert_eq!(size(&r), (STRIP.w, STRIP.h));
         click(r.window(), &handle(&r));
@@ -2249,9 +2249,10 @@ fn the_open_panel_collapses_after_the_pointer_has_left_it_for_the_leave_delay() 
         let row = ElementHandle::find_by_accessible_label(&r.ui, "Items")
             .next()
             .expect("the list");
-        r.window().dispatch_event(WindowEvent::PointerMoved {
-            position: centre(&row),
-        });
+        r.window()
+            .dispatch_event(slint::platform::WindowEvent::PointerMoved {
+                position: centre(&row),
+            });
         slint::platform::update_timers_and_animations();
         pass(&r, 1000);
         assert_eq!(size(&r), (OPEN.w, OPEN.h), "hovered, so it stays open");
@@ -2277,13 +2278,13 @@ fn coming_back_to_the_panel_in_time_keeps_it_open() {
         let r = docked_rig(DockTrigger::Both);
         let inside = slint::LogicalPosition::new(100.0, 200.0);
         r.window()
-            .dispatch_event(WindowEvent::PointerMoved { position: inside });
+            .dispatch_event(slint::platform::WindowEvent::PointerMoved { position: inside });
         slint::platform::update_timers_and_animations();
         r.window()
             .dispatch_event(slint::platform::WindowEvent::PointerExited);
         pass(&r, 200);
         r.window()
-            .dispatch_event(WindowEvent::PointerMoved { position: inside });
+            .dispatch_event(slint::platform::WindowEvent::PointerMoved { position: inside });
         pass(&r, 2000);
         assert_eq!(size(&r), (OPEN.w, OPEN.h));
     });
@@ -3828,7 +3829,7 @@ fn quick_click(window: &slint::Window, element: &ElementHandle) {
     let size = element.size();
     let position = slint::LogicalPosition::new(at.x + size.width / 2.0, at.y + size.height / 2.0);
     let button = slint::platform::PointerEventButton::Left;
-    window.dispatch_event(WindowEvent::PointerMoved { position });
+    window.dispatch_event(slint::platform::WindowEvent::PointerMoved { position });
     window.dispatch_event(slint::platform::WindowEvent::PointerPressed { position, button });
     i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(50));
     window.dispatch_event(slint::platform::WindowEvent::PointerReleased { position, button });
@@ -4230,28 +4231,5 @@ fn a_lock_leaves_a_quick_box_that_is_not_sensitive_alone() {
         slint::platform::update_timers_and_animations();
         assert_eq!(r.ui.get_quick_text(), "shopping list");
         assert!(readable(&r, "shopping list"));
-    });
-}
-
-/// A held Delete takes one row for one press: the key's repeats do nothing (blind round 7 retest).
-#[test]
-fn a_held_delete_takes_one_row() {
-    on_ui_thread(|| {
-        let r = rig();
-        r.window().set_size(slint::LogicalSize::new(320.0, 480.0));
-        slint::platform::update_timers_and_animations();
-        let before = r.titles();
-        let text: slint::SharedString = key(Key::Delete).into();
-        r.window()
-            .dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
-        for _ in 0..4 {
-            slint::platform::update_timers_and_animations();
-            r.window()
-                .dispatch_event(WindowEvent::KeyPressRepeated { text: text.clone() });
-        }
-        r.window().dispatch_event(WindowEvent::KeyReleased { text });
-        assert_eq!(r.titles(), before[1..], "one row for one press");
-        press(r.window(), &key(Key::Delete));
-        assert_eq!(r.titles(), before[2..], "the next press works");
     });
 }

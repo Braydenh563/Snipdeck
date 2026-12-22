@@ -2835,8 +2835,6 @@ export component MainWindow inherits Window {
                                     return accept;
                                 }
                                 if (event.text == Key.Delete && items-scope.has-focus) {
-                                    // A held Delete takes one row: its repeats do nothing.
-                                    if (event.repeat) { return accept; }
                                     root.recent-deleted(root.recent-rows[root.rcur].id);
                                     return accept;
                                 }
@@ -2901,10 +2899,7 @@ export component MainWindow inherits Window {
                                 if (event.text == Key.Return) { root.group-toggled(root.cur); return accept; }
                                 if (event.text == Key.F2) { root.group-rename-requested(root.cur); return accept; }
                                 // With rows highlighted, Delete is theirs (below).
-                                if (event.text == Key.Delete && root.selected-count == 0) {
-                                    if (!event.repeat) { root.group-delete-requested(root.cur); }
-                                    return accept;
-                                }
+                                if (event.text == Key.Delete && root.selected-count == 0) { root.group-delete-requested(root.cur); return accept; }
                             }
                             if (ctrl) {
                                 if (!shift && !root.in-trash && !root.recent-shown && (event.text == "c" || event.text == "C")) {
@@ -2979,7 +2974,6 @@ export component MainWindow inherits Window {
                             }
                             // With nothing highlighted, Delete does nothing.
                             if (event.text == Key.Delete && items-scope.has-focus && root.selected-count > 0) {
-                                if (event.repeat) { return accept; }
                                 root.act(root.in-trash ? ItemAction.delete-forever : ItemAction.delete, root.cur);
                                 return accept;
                             }
