@@ -253,6 +253,9 @@ msgstr "タグの追加、名前の変更、入れ子、統合、削除ができ
 msgid "Added to {}"
 msgstr "{} に追加しました"
 
+msgid "Added to {} as text only. Some were skipped: folders, and empty, too large or unreadable files."
+msgstr "{} にテキストのみ追加しました。一部はスキップしました：フォルダーと、空、大きすぎる、または読み取れないファイル。"
+
 msgid "Added to {} as text. The file itself is not kept."
 msgstr "{} にテキストとして追加しました。ファイルそのものは保存されません。"
 
@@ -362,14 +365,14 @@ msgstr "別のアプリが {} を使用しています。それらはマウス�
 msgid "Another app uses this shortcut. Choose another in Settings."
 msgstr "別のアプリがこのショートカットを使っています。設定で別のものを選んでください。"
 
-msgid "Another backup or export is still running. Try again when it has finished."
-msgstr "別のバックアップまたはエクスポートがまだ実行中です。完了してからもう一度お試しください。"
-
 msgid "Another board already has this name."
 msgstr "別のボードがすでにこの名前を使っています。"
 
 msgid "Another item already uses this trigger."
 msgstr "このトリガーは別のスニペットですでに使われています。"
+
+msgid "Another job on your library is still running. Try again when it has finished."
+msgstr "イブラリの別の処理がまだ実行中です。完了してからもう一度お試しください。"
 
 msgid "Another list on this board already has this name."
 msgstr "このボードの別のリストがすでにこの名前を使っています。"
@@ -980,8 +983,8 @@ msgstr "エクスプローラーの右クリックメニューを変更できま
 msgid "Couldn’t change the Windows startup entry"
 msgstr "Windows のスタートアップ項目を変更できませんでした"
 
-msgid "Couldn’t clear old items out of the Trash. Restart Snipdeck to try again; if it keeps failing, check that the data folder can be written to."
-msgstr "ごみ箱の古いスニペットを削除できませんでした。Snipdeck を再起動して再試行してください。失敗が続く場合は、データフォルダーに書き込めるか確認してください。"
+msgid "Couldn’t clear old items out of the Trash, so nothing was removed. Restart Snipdeck to try again; if it keeps failing, check that the data folder can be written to."
+msgstr "ごみ箱の古いスニペットを消去できなかったため、何も削除されていません。Snipdeck を再起動してもう一度お試しください。失敗が続く場合は、データフォルダーに書き込めるか確認してください。"
 
 msgid "Couldn’t erase everything. Quit Snipdeck and try again."
 msgstr "すべて削除できませんでした。Snipdeck を終了してから、もう一度お試しください。"
@@ -1099,6 +1102,9 @@ msgstr "このスニペットを開けませんでした"
 
 msgid "Couldn’t pick a colour from the screen"
 msgstr "画面から色を選べませんでした"
+
+msgid "Couldn’t put back what you had copied: another program kept the clipboard busy"
+msgstr "コピーしてあった内容を元に戻せませんでした。別のプログラムがクリップボードを使用し続けていました"
 
 msgid "Couldn’t reach the clipboard. Another app may be using it."
 msgstr "クリップボードにアクセスできませんでした。別のアプリが使用中の可能性があります。"
@@ -1499,6 +1505,9 @@ msgstr "Enter で「{}」を {} に作成"
 
 msgid "Enter keeps the name, Esc keeps the default"
 msgstr "Enter で名前を確定、Esc で初期名のまま"
+
+msgid "Enter the master password you had when this backup was made. Without it, its sensitive items can’t be restored."
+msgstr "このバックアップを作成したときのマスターパスワードを入力してください。入力しないと、バックアップ内の機密スニペットは復元できません。"
 
 msgid "Enter your master password to use the sensitive items in your library. Your other items are always available."
 msgstr "ライブラリの機密スニペットを使うには、マスターパスワードを入力してください。それ以外のスニペットは常に使えます。"
@@ -1949,6 +1958,9 @@ msgstr "アイコン"
 
 msgid "Icons can’t be added to a list yet"
 msgstr "アイコンはまだリストに追加できません"
+
+msgid "If you can, restore this backup in the Windows account that made it."
+msgstr "可能であれば、このバックアップを作成した Windows アカウントで復元してください。"
 
 msgid "If you forget this password, your sensitive items can never be opened again. Snipdeck cannot reset it and keeps no recovery key. Your other items are not affected."
 msgstr "このパスワードを忘れると、機密スニペットは二度と開けなくなります。Snipdeck はパスワードをリセットできず、復旧キーも保存しません。それ以外のスニペットには影響しません。"
@@ -2708,6 +2720,9 @@ msgstr "機密に設定されたスニペットはありません。"
 msgid "No item uses this tag."
 msgstr "このタグを使っているスニペットはありません。"
 
+msgid "No items were restored"
+msgstr "復元されたスニペットはありません"
+
 msgid "No items with this tag"
 msgstr "このタグのスニペットはありません"
 
@@ -2859,6 +2874,15 @@ msgstr "まだ使ったスニペットはありません"
 msgid "Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped."
 msgstr "何も追加されませんでした。フォルダー、および空・大きすぎる・読み取れないファイルや画像はスキップされます。"
 
+msgid "Nothing was pasted: another window came to the front. Go back to the first one and try again."
+msgstr "何も貼り付けていません。別のウィンドウが前面に来ました。元のウィンドウに戻って、もう一度お試しください。"
+
+msgid "Nothing was removed."
+msgstr "何も削除されていません。"
+
+msgid "Nothing was restored. Restore or rebuild again to go on without the sensitive items."
+msgstr "何も復元されていません。機密スニペットなしで続けるには、もう一度復元または再構築してください。"
+
 msgid "Nothing with this tag matches “{}”."
 msgstr "このタグの項目に「{}」に一致するものはありません。"
 
@@ -2897,6 +2921,9 @@ msgstr "この色の上"
 
 msgid "On white"
 msgstr "白の上"
+
+msgid "Only part of the template was pasted: another program kept the clipboard busy"
+msgstr "テンプレートの一部だけが貼り付けられました。別のプログラムがクリップボードを使用し続けていました"
 
 msgid "Only text that has been typed counts: while an input method (Japanese, Chinese) is still composing, nothing expands until you commit the text."
 msgstr "入力済みのテキストだけが対象です。入力方式(日本語、中国語)で変換中のあいだは、テキストを確定するまで何も展開されません。"
@@ -3117,6 +3144,9 @@ msgstr "パネルの幅"
 
 msgid "Part {} of {}"
 msgstr "パート {} / {}"
+
+msgid "Password accepted. Restore or rebuild again to bring back the sensitive items."
+msgstr "パスワードを確認しました。機密スニペットを戻すには、もう一度復元または再構築してください。"
 
 msgid "Paste"
 msgstr "貼り付け"
@@ -3667,6 +3697,9 @@ msgstr "詳細ペインのサイズを変更"
 msgid "Restart"
 msgstr "最初から"
 
+msgid "Restart Windows, then try again."
+msgstr "Windows を再起動してから、もう一度お試しください。"
+
 msgid "Restart paste stack"
 msgstr "貼り付けスタックを最初から"
 
@@ -3678,6 +3711,9 @@ msgstr "選択したスニペットを元に戻す"
 
 msgid "Restore the backup of {}"
 msgstr "{} のバックアップを復元"
+
+msgid "Restore this backup again to enter it."
+msgstr "入力するには、このバックアップをもう一度復元してください。"
 
 msgid "Restored board “{}”"
 msgstr "ボード「{}」を復元しました"
@@ -4200,6 +4236,12 @@ msgstr "Snipdeck でそのファイルを開けませんでした。まだ存在
 msgid "Snipdeck couldn’t open the encryption key, so nothing was saved."
 msgstr "Snipdeck は暗号化キーを開けなかったため、何も保存されませんでした。"
 
+msgid "Snipdeck couldn’t open the key to your sensitive items, so they stay locked. Your other items work as usual."
+msgstr "Snipdeck は機密スニペットのキーを開けなかったため、機密スニペットはロックされたままです。それ以外のスニペットは通常どおり使えます。"
+
+msgid "Snipdeck couldn’t open the key to your sensitive items, so they would be left out. Nothing was done."
+msgstr "Snipdeck は機密スニペットのキーを開けなかったため、このままでは機密スニペットが含まれません。何も実行されていません。"
+
 msgid "Snipdeck couldn’t open your library"
 msgstr "Snipdeck でライブラリを開けませんでした"
 
@@ -4241,6 +4283,9 @@ msgstr "Snipdeckにはアカウントもサーバーもテレメトリもなく�
 
 msgid "Snipdeck is already running, but it did not answer.\n\nIf it is stuck, end Snipdeck in Task Manager and start it again. If it runs as administrator, close it from its tray icon and start it again."
 msgstr "Snipdeck はすでに実行中ですが、応答しませんでした。\n\n応答がない場合は、タスク マネージャーで Snipdeck を終了してから、もう一度起動してください。管理者として実行している場合は、トレイのアイコンから閉じて、もう一度起動してください。"
+
+msgid "Snipdeck is checking your library. Try again when the check has finished."
+msgstr "Snipdeck がライブラリを確認しています。確認が終わってからもう一度お試しください。"
 
 msgid "Snipdeck is running. Press {} or use the tray icon."
 msgstr "Snipdeck は実行中です。{} を押すか、トレイのアイコンを使ってください。"
@@ -4616,6 +4661,10 @@ msgstr "直前のコピーより前のクリップボード（2〜25）"
 msgid "The colour pick timed out"
 msgstr "色の選択がタイムアウトしました"
 
+msgid "The current version of {} sensitive item was not in the backup."
+msgid_plural "The current versions of {} sensitive items were not in the backup."
+msgstr[0] "機密スニペット {} 件の最新版がバックアップに含まれていませんでした。"
+
 msgid "The disk is full, so Snipdeck can’t open your library. Your library was left as it was. Free up some space, then start Snipdeck again."
 msgstr "ディスクがいっぱいのため、Snipdeck でライブラリを開けません。ライブラリは変更されていません。空き容量を増やしてから、Snipdeck をもう一度起動してください。"
 
@@ -4670,6 +4719,9 @@ msgstr "リストには最大 {} 個のプログラムを登録できます。"
 
 msgid "The list “{}” is deleted for good, with {}. This can’t be undone."
 msgstr "リスト「{}」を完全に削除します（{}を含む）。この操作は元に戻せません。"
+
+msgid "The master password could not be changed. Nothing was changed. If this keeps failing, clear Recent and try again."
+msgstr "マスターパスワードを変更できませんでした。何も変更されていません。失敗が繰り返される場合は、「最近」を消去してからもう一度お試しください。"
 
 msgid "The newest backup is from {}, {} days ago ({} kept)."
 msgstr "最新のバックアップは {}（{} 日前）です（{} 件を保管）。"
@@ -4760,9 +4812,6 @@ msgstr[0] "このバックアップのスニペットは {} 個、前回のバ�
 
 msgid "This backup is from another library."
 msgstr "このバックアップは別のライブラリのものです。"
-
-msgid "This backup is protected by a master password. Enter it, then restore again. Or close the window and restore again without its sensitive items."
-msgstr "このバックアップはマスターパスワードで保護されています。パスワードを入力してから、もう一度復元してください。または、ウィンドウを閉じて、機密スニペットを除いてもう一度復元してください。"
 
 msgid "This board"
 msgstr "このボード"
@@ -4963,6 +5012,9 @@ msgstr "トラブルシューティング…"
 msgid "Try a template"
 msgstr "テンプレートを試す"
 
+msgid "Try another backup."
+msgstr "別のバックアップをお試しください。"
+
 msgid "Try another word, or a different kind."
 msgstr "別の言葉や別の種類をお試しください。"
 
@@ -5038,6 +5090,9 @@ msgstr "{} の下"
 msgid "Undid {}"
 msgstr "元に戻しました：{}"
 
+msgid "Undid {}, but only the plain text came back: the formatting was no longer kept"
+msgstr "元に戻しました：{}。ただし、戻ったのはテキストのみです：書式はもう保持されていませんでした"
+
 msgid "Undo"
 msgstr "元に戻す"
 
@@ -5073,6 +5128,9 @@ msgstr "ロック解除"
 
 msgid "Unlock Snipdeck"
 msgstr "Snipdeck のロックを解除"
+
+msgid "Unlock this backup’s sensitive items"
+msgstr "このバックアップの機密スニペットのロックを解除"
 
 msgid "Unlock window"
 msgstr "ロック解除ウィンドウ"
@@ -5323,6 +5381,9 @@ msgstr "クリップボードの履歴"
 msgid "Windows clipboard history is turned off. Turn it on in Windows Settings > System > Clipboard, copy some text, then try again."
 msgstr "クリップボードの履歴はオフになっています。Windows の設定 > システム > クリップボード でオンにして、テキストをコピーしてから、もう一度お試しください。"
 
+msgid "Windows couldn’t open this backup’s key"
+msgstr "Windows がこのバックアップのキーを開けませんでした"
+
 msgid "Windows did not let Snipdeck read Windows clipboard history on this PC."
 msgstr "Windows により、この PC で Snipdeck がクリップボードの履歴を読み取ることが許可されていません。"
 
@@ -5340,6 +5401,9 @@ msgstr "Windows の [設定] > [アプリ] > [スタートアップ] で Snipdec
 
 msgid "Windows keeps {} for itself. Choose another."
 msgstr "{} は Windows が予約しています。別のものを選んでください。"
+
+msgid "Windows no longer opens this library’s key, so the password can’t unlock it. This happens on another PC or account, or after a Windows password reset."
+msgstr "Windows がこのライブラリのキーを開けなくなったため、パスワードではロックを解除できません。別の PC やアカウントを使っている場合や、Windows のパスワードをリセットした後に起こります。"
 
 msgid "Windows refused {} (Windows error {})."
 msgstr "Windows が {} を受け付けませんでした (Windows エラー {})。"
@@ -5849,8 +5913,17 @@ msgstr "タグ：{}"
 msgid "the choice option {} is listed twice"
 msgstr "選択肢 {} が 2 回書かれています"
 
+msgid "the data in this backup is damaged"
+msgstr "このバックアップ内のデータが壊れています"
+
 msgid "the prompt needs a name, e.g. {}"
 msgstr "プロンプトには名前が必要です(例：{})"
+
+msgid "this backup’s key belongs to another Windows account or PC, or a Windows password reset locked it"
+msgstr "このバックアップのキーが別の Windows アカウントまたは PC のものか、Windows パスワードのリセットで使えなくなっています"
+
+msgid "this backup’s master password wasn’t entered"
+msgstr "このバックアップのマスターパスワードが入力されませんでした"
 
 msgid "to insert"
 msgstr "で挿入"
@@ -5896,6 +5969,9 @@ msgstr "表示 モード レイアウト リスト 密 行 高さ 間隔 切り�
 
 msgid "window geometry default restore move resize cut off"
 msgstr "ウィンドウ ジオメトリ 既定 復元 移動 サイズ 切れる"
+
+msgid "your library doesn’t have this backup’s key"
+msgstr "ライブラリにこのバックアップのキーがありません"
 
 msgid "{n} board is in use."
 msgid_plural "{n} boards are in use."
@@ -5967,6 +6043,10 @@ msgstr "{} はここでは参照できません"
 msgid "{} can’t be used as a shortcut. Choose another in Settings."
 msgstr "{} はショートカットに使用できません。設定で別のものを選んでください。"
 
+msgid "{} clip could not be read and was skipped."
+msgid_plural "{} clips could not be read and were skipped."
+msgstr[0] "{} 件のクリップは読み取れなかったためスキップしました。"
+
 msgid "{} closes nothing"
 msgstr "{} は何も閉じません"
 
@@ -5988,6 +6068,10 @@ msgstr "{}日前"
 msgid "{} degrees"
 msgstr "{} 度"
 
+msgid "{} entry looks like a password or key and was not imported."
+msgid_plural "{} entries look like passwords or keys and were not imported."
+msgstr[0] "{} 件の項目はパスワードやキーのように見えるため、取り込みませんでした。"
+
 msgid "{} file in this archive is not known to this version and was left out."
 msgid_plural "{} files in this archive are not known to this version and were left out."
 msgstr[0] "このアーカイブ内の {} 件のファイルは、このバージョンでは対応していないため除外されました。"
@@ -6002,6 +6086,10 @@ msgstr[0] "サブフォルダー内の {} 個のフォルダーは読み込ま�
 
 msgid "{} found"
 msgstr "{} 件見つかりました"
+
+msgid "{} group did not get its own list because of the limit on lists, so its items are in “{}”."
+msgid_plural "{} groups did not get their own list because of the limit on lists, so their items are in “{}”."
+msgstr[0] "リスト数の上限のため {} 個のグループは専用リストがありません。そのスニペットは「{}」にあります。"
 
 msgid "{} h ago"
 msgstr "{}時間前"
@@ -6085,6 +6173,9 @@ msgid "{} match in all boards"
 msgid_plural "{} matches in all boards"
 msgstr[0] "すべてのボードに {} 件一致"
 
+msgid "{} may have been saved in an older format. After importing, check that accented letters look right."
+msgstr "{} は古い形式で保存された可能性があります。インポート後、アクセント付きの文字が正しく表示されるか確認してください。"
+
 msgid "{} min ago"
 msgstr "{}分前"
 
@@ -6152,6 +6243,10 @@ msgstr "{} は入力値を繰り返しますが、{} を求めるスニペット
 msgid "{} selected"
 msgstr "{} 件選択中"
 
+msgid "{} sensitive item can’t be checked while your library is locked. Unlock it, then restore."
+msgid_plural "{} sensitive items can’t be checked while your library is locked. Unlock it, then restore."
+msgstr[0] "ライブラリがロックされているため、機密スニペット {} 件を確認できません。ロックを解除してから復元してください。"
+
 msgid "{} sensitive item is encrypted with a key this library does not have and was skipped."
 msgid_plural "{} sensitive items are encrypted with a key this library does not have and were skipped."
 msgstr[0] "このライブラリにないキーで暗号化された機密スニペット {} 件は、スキップされました。"
@@ -6160,17 +6255,25 @@ msgid "{} sensitive item is stored as plain text (no encryption key yet): masked
 msgid_plural "{} sensitive items are stored as plain text (no encryption key yet): masked and readable, but not encrypted."
 msgstr[0] "機密スニペット {} 件が平文で保存されています（暗号化キーがまだありません）：マスクされ読み取れますが、暗号化はされていません。"
 
+msgid "{} sensitive item needs this backup’s master password. Enter it, then restore or rebuild again. To go on without it, choose Cancel there and start again."
+msgid_plural "{} sensitive items need this backup’s master password. Enter it, then restore or rebuild again. To go on without them, choose Cancel there and start again."
+msgstr[0] "機密スニペット {} 件には、このバックアップのマスターパスワードが必要です。入力してから、もう一度復元または再構築してください。機密スニペットなしで続けるには、その画面で [キャンセル] を選び、やり直してください。"
+
+msgid "{} sensitive item needs this backup’s master password. Restore asks for it."
+msgid_plural "{} sensitive items need this backup’s master password. Restore asks for it."
+msgstr[0] "機密スニペット {} 件には、このバックアップのマスターパスワードが必要です。復元時に入力を求められます。"
+
 msgid "{} sensitive item was left out when this file was made."
 msgid_plural "{} sensitive items were left out when this file was made."
 msgstr[0] "このファイルの作成時に、機密スニペット {} 件は除外されました。"
 
-msgid "{} sensitive item was left out: it could not be unlocked."
-msgid_plural "{} sensitive items were left out: they could not be unlocked."
-msgstr[0] "機密スニペット {} 件を除外しました。ロックを解除できませんでした。"
+msgid "{} sensitive item was left out: {}."
+msgid_plural "{} sensitive items were left out: {}."
+msgstr[0] "機密スニペット {} 件は含まれませんでした：{}。"
 
-msgid "{} sensitive item was not in the backup."
-msgid_plural "{} sensitive items were not in the backup."
-msgstr[0] "機密スニペット {} 件がバックアップに含まれていませんでした。"
+msgid "{} sensitive item will be left out: {}."
+msgid_plural "{} sensitive items will be left out: {}."
+msgstr[0] "機密スニペット {} 件は含まれません：{}。"
 
 msgid "{} sensitive item, the key is present."
 msgid_plural "{} sensitive items, the key is present."
@@ -6222,6 +6325,9 @@ msgstr "{}/{}"
 msgid "{}: Snipdeck does not know the date format {}, so it was left as written."
 msgstr "{}：Snipdeck は日付の形式 {} を認識しないため、そのままにしました。"
 
+msgid "{}: a sensitive item cannot have a trigger, so it was imported without the trigger {}."
+msgstr "{}: 機密スニペットにはトリガーを設定できないため、トリガー {} なしでインポートしました。"
+
 msgid "{}: contrast"
 msgstr "{}：コントラスト"
 
@@ -6246,8 +6352,14 @@ msgstr "{}: Tab キーで挿入"
 msgid "{}: some rows have more than 256 columns, and the extra columns were ignored."
 msgstr "{}：256 列を超える行があり、超えた列は無視しました。"
 
+msgid "{}: the first row is not a heading Snipdeck knows, so it was imported as an item."
+msgstr "{}：1 行目は Snipdeck が認識できる見出しではないため、スニペットとして取り込みました。"
+
 msgid "{}: the form field {} has no Snipdeck equivalent and was left as written."
 msgstr "{}：フォームフィールド {} に相当する Snipdeck の機能がないため、そのままにしました。"
+
+msgid "{}: the quotation mark opened in row {} is never closed, so everything after it went into one item. Correct that row in the file and import it again."
+msgstr "{}: {} 行目で開いた引用符が閉じられていないため、それ以降はすべて 1 つのスニペットになりました。ファイルのその行を修正して、もう一度インポートしてください。"
 
 msgid "{}: the trigger {} and {} start alike, so the shorter one fires first."
 msgstr "{}：トリガー {} と {} は先頭が同じなので、短い方が先に動作します。"

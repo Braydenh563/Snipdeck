@@ -264,6 +264,71 @@ pub(crate) struct Plan {
     pub boards: Vec<PlanBoard>,
     /// A restore: boards and lists the library already has (by name) are reused, not added.
     pub reuse_existing: bool,
+    /// The sensitive items taken out of `boards` because no key opened them.
+    pub left_out: Vec<SensitiveItem>,
+}
+
+/// A sensitive item, known by what is readable without its key.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SensitiveItem {
+    /// Its id in the library it comes from, if the source gives one.
+    pub origin: Option<ItemId>,
+    /// The name of its board.
+    pub board: String,
+    /// The name of its list.
+    pub list: String,
+    /// Its title.
+    pub title: String,
+    /// When it was last changed.
+    pub updated_at: Timestamp,
+}
+
+/// Those of `items` that are not among `others`, each of which stands for one item. An item is
+/// known by its id, in the same version or a newer one, or (a restore gives items new ids) by its
+/// place, title and time of change. When in doubt it is reported.
+#[must_use]
+pub fn sensitive_not_among(
+    items: &[SensitiveItem],
+    others: &[SensitiveItem],
+) -> Vec<SensitiveItem> {
+    let mut versions: HashMap<ItemId, Timestamp> = HashMap::new();
+    for other in others {
+        if let Some(id) = other.origin {
+            let newest = versions.entry(id).or_insert(other.updated_at);
+            *newest = other.updated_at.max(*newest);
+        }
+    }
+    let ids: HashSet<ItemId> = items.iter().filter_map(|item| item.origin).collect();
+    // One that has its own id among `items` does not stand for another.
+    let mut twins: HashMap<_, usize> = HashMap::new();
+    for other in others {
+        if other.origin.is_none_or(|id| !ids.contains(&id)) {
+            *twins.entry(other.place()).or_default() += 1;
+        }
+    }
+    items
+        .iter()
+        .filter(|item| {
+            let by_id = item.origin.and_then(|id| versions.get(&id));
+            if let Some(version) = by_id {
+                return *version < item.updated_at;
+            }
+            match twins.get_mut(&item.place()) {
+                Some(left) if *left > 0 => {
+                    *left -= 1;
+                    false
+                }
+                _ => true,
+            }
+        })
+        .cloned()
+        .collect()
+}
+
+impl SensitiveItem {
+    fn place(&self) -> (&str, &str, &str, Timestamp) {
+        (&self.board, &self.list, &self.title, self.updated_at)
+    }
 }
 
 impl Plan {
@@ -541,6 +606,15 @@ impl Existing {
     }
 }
 
+/// A sensitive item has no trigger: a file that gives it one is told so, by the preview and the
+/// write alike.
+pub(crate) fn note_sensitive_trigger(report: &mut ImportReport, title: &str, trigger: &Trigger) {
+    report.warn(Warning::Note(Note::TriggerOnSensitive {
+        item: title.to_owned(),
+        trigger: trigger.to_string(),
+    }));
+}
+
 /// Records what became of one item's trigger. `claim` is the answer of the index of codes in
 /// use ([`snipdeck_core::TriggerIndex::claim`]): `None` when another snippet holds the code (the
 /// library's, or an earlier one of this import), so the newcomer comes in without it; else the
@@ -650,13 +724,17 @@ fn write(
                 }
                 // A code already in use keeps its owner (the library's, or the first in this
                 // import); the newcomer comes in without one, and the report says so.
-                if let Some(trigger) = plan_item.trigger.as_ref().filter(|_| !item.sensitive) {
-                    let claim = if book.holder(trigger).is_some() {
-                        None
+                if let Some(trigger) = plan_item.trigger.as_ref() {
+                    if item.sensitive {
+                        note_sensitive_trigger(report, &item.title, trigger);
                     } else {
-                        Some(lib.set_trigger_in(&mut book, item.id, Some(trigger))?)
-                    };
-                    let _installed = note_trigger(report, &item.title, trigger, claim);
+                        let claim = if book.holder(trigger).is_some() {
+                            None
+                        } else {
+                            Some(lib.set_trigger_in(&mut book, item.id, Some(trigger))?)
+                        };
+                        let _installed = note_trigger(report, &item.title, trigger, claim);
+                    }
                 }
                 report.items_added += 1;
             }
@@ -853,7 +931,39 @@ mod tests {
             tags: vec![name("existing"), name("fresh")],
             boards: vec![board("First", vec![list_a]), board("Second", vec![list_b])],
             reuse_existing: false,
+            left_out: Vec::new(),
         }
+    }
+
+    #[test]
+    fn a_sensitive_item_is_known_by_id_and_version_or_by_place_and_time() {
+        let item = |origin: Option<ItemId>, title: &str, time| SensitiveItem {
+            origin,
+            board: "Work".into(),
+            list: "Keys".into(),
+            title: title.into(),
+            updated_at: at(time),
+        };
+        let (x, y) = (Some(ItemId::generate()), Some(ItemId::generate()));
+        let lost =
+            |held: &[SensitiveItem], back: &[SensitiveItem]| sensitive_not_among(held, back).len();
+        let card = [item(x, "Card", 5)];
+        assert_eq!(lost(&card, &card), 0);
+        assert_eq!(lost(&card, &[item(x, "Renamed", 9)]), 0, "a newer version");
+        assert_eq!(lost(&card, &[item(x, "Card", 4)]), 1, "an older version");
+        assert_eq!(
+            lost(&card, &[item(y, "Card", 5)]),
+            0,
+            "restored under a new id"
+        );
+        assert_eq!(
+            lost(&card, &[item(y, "Card", 4)]),
+            1,
+            "another of the same name"
+        );
+        let twins = [item(x, "Card", 5), item(y, "Card", 5)];
+        assert_eq!(lost(&twins, &card), 1, "one stands for one");
+        assert_eq!(lost(&twins, &[item(None, "Card", 5)]), 1);
     }
 
     fn library() -> Store {
@@ -979,6 +1089,7 @@ mod tests {
                 lists: vec![list],
             }],
             reuse_existing: false,
+            left_out: Vec::new(),
         };
         let mut fetch = |_: &AssetRef| Ok(Vec::new());
         let report = apply(&mut s, &mut plan, &mut fetch, ImportReport::default()).unwrap();
@@ -1004,7 +1115,7 @@ mod tests {
     }
 
     #[test]
-    fn duplicates_are_dropped_by_content_and_empty_boards_vanish() {
+    fn what_the_library_has_is_dropped_by_content_and_empty_boards_vanish() {
         use crate::decoded::{Decoded, Known};
         use crate::import::{ImportOptions, MergeStrategy};
         let options = ImportOptions {
@@ -1019,8 +1130,8 @@ mod tests {
         let report = Decoded::new(plan, ImportReport::default(), &options)
             .preview(&s, Some(&Known::default()))
             .unwrap();
-        assert_eq!(report.duplicates_skipped, 1, "b1 repeats a1");
-        assert_eq!(report.items_added, items - 1);
+        assert_eq!(report.duplicates_skipped, 0, "b1 repeats a1: both are kept");
+        assert_eq!(report.items_added, items);
 
         // Everything already there: nothing is created, not even a board.
         let again = two_boards();

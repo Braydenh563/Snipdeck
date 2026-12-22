@@ -111,7 +111,8 @@ pub type KeyMaterial = (Vec<u8>, Option<Vec<u8>>);
 
 /// The key record and key history a backup carries (`docs/crypto.md`): the bytes of the
 /// `SNKEY1` record and of the `SNKH1` history. `None` for an archive without them (an export,
-/// a backup with no encrypted item, or one made before format 1.4) or with unreadable ones.
+/// a backup with no encrypted item, or one made before format 1.4). A record that is there but
+/// cannot be read comes back empty, which is no valid record.
 ///
 /// # Errors
 ///
@@ -127,13 +128,10 @@ pub fn archive_key_material(path: &Path) -> Result<Option<KeyMaterial>> {
     let mut archive = SafeArchive::open(file, Limits::default())?;
     let manifest: Manifest = serde_json::from_slice(&archive.read_manifest()?)
         .map_err(|e| Error::malformed("manifest.json", format!("not readable: {e}")))?;
-    let Some(record) = manifest
-        .key_record
-        .as_deref()
-        .and_then(|hex| crate::dto::from_hex(hex, MAX))
-    else {
+    let Some(record) = manifest.key_record.as_deref() else {
         return Ok(None);
     };
+    let record = crate::dto::from_hex(record, MAX).unwrap_or_default();
     let history = manifest
         .key_history
         .as_deref()

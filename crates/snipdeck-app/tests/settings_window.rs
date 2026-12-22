@@ -2189,6 +2189,7 @@ fn every_warning() -> Vec<snipdeck_portable::Warning> {
         W::SensitiveOmittedByExport { count: 4 },
         W::SkippedByExport { count: 2 },
         W::LossyText { name: name() },
+        W::WindowsText { name: name() },
         W::TooLarge {
             name: name(),
             size: 6_000_000,
@@ -2219,6 +2220,7 @@ fn every_warning() -> Vec<snipdeck_portable::Warning> {
             | W::SensitiveOmittedByExport { .. }
             | W::SkippedByExport { .. }
             | W::LossyText { .. }
+            | W::WindowsText { .. }
             | W::TooLarge { .. }
             | W::Empty { .. }
             | W::Unreadable { .. }
@@ -2233,6 +2235,7 @@ fn every_warning() -> Vec<snipdeck_portable::Warning> {
 }
 
 /// Every importer note, one of each variant (the `match` makes a new one a compile error here).
+#[expect(clippy::too_many_lines, reason = "one value for each note")]
 fn every_note() -> Vec<snipdeck_portable::Note> {
     use snipdeck_portable::Note as N;
     let s = |t: &str| t.to_owned();
@@ -2291,6 +2294,21 @@ fn every_note() -> Vec<snipdeck_portable::Note> {
             title_chars: 200,
             source_chars: 100,
         },
+        N::FirstRowImported { file: s("a.csv") },
+        N::UnclosedQuote {
+            file: s("a.csv"),
+            row: 3,
+        },
+        N::GroupsFolded {
+            count: 2,
+            list: s("Imported"),
+        },
+        N::TriggerOnSensitive {
+            item: s("Bank PIN"),
+            trigger: s(";pin"),
+        },
+        N::ClipsUnreadable { count: 4 },
+        N::SecretsLeftOut { count: 5 },
     ];
     for n in &all {
         match n {
@@ -2312,7 +2330,13 @@ fn every_note() -> Vec<snipdeck_portable::Note> {
             | N::TriggerTooShort { .. }
             | N::TriggerTaken { .. }
             | N::TriggerOverlap { .. }
-            | N::TitleCut { .. } => {}
+            | N::TitleCut { .. }
+            | N::FirstRowImported { .. }
+            | N::UnclosedQuote { .. }
+            | N::GroupsFolded { .. }
+            | N::TriggerOnSensitive { .. }
+            | N::ClipsUnreadable { .. }
+            | N::SecretsLeftOut { .. } => {}
         }
     }
     all
@@ -2338,7 +2362,11 @@ fn note_args(n: &snipdeck_portable::Note) -> Vec<String> {
         | N::NoText { what } => v(&[what]),
         N::DateFormat { what, format } => v(&[what, format]),
         N::FormField { what, name } => v(&[what, name]),
-        N::ColumnsCut { file } => v(&[file]),
+        N::ColumnsCut { file } | N::FirstRowImported { file } => v(&[file]),
+        N::UnclosedQuote { file, row } => vec![file.clone(), row.to_string()],
+        N::GroupsFolded { count, list } => vec![count.to_string(), list.clone()],
+        N::TriggerOnSensitive { item, trigger } => v(&[item, trigger]),
+        N::ClipsUnreadable { count } | N::SecretsLeftOut { count } => vec![count.to_string()],
         N::TriggerTooShort { title, trigger } | N::TriggerTaken { title, trigger } => {
             v(&[title, trigger])
         }
@@ -3152,7 +3180,12 @@ fn the_clipboard_history_is_offered_and_imported_through_the_same_preview() {
             true,
         );
         assert!(r.ui.get_import_history_available());
-        *r.host.history.borrow_mut() = Some(history_entries(&["from Win+V", "and another", "   "]));
+        *r.host.history.borrow_mut() = Some(history_entries(&[
+            "from Win+V",
+            "password: hunter2",
+            "and another",
+            "   ",
+        ]));
 
         r.ui.invoke_import_source_chosen(4);
         assert!(r.ui.get_import_open());
@@ -3165,8 +3198,12 @@ fn the_clipboard_history_is_offered_and_imported_through_the_same_preview() {
         assert_eq!(r.ui.get_import_problem(), "");
         assert_eq!(
             r.ui.get_import_warnings().row_count(),
-            1,
-            "the blank entry is listed as left out"
+            2,
+            "the password and the blank entry are listed as left out"
+        );
+        assert_eq!(
+            r.ui.get_import_warnings().row_data(0).unwrap(),
+            "1 entry looks like a password or key and was not imported."
         );
         assert_eq!(r.ctl.borrow().store().all_items().unwrap().len(), 0);
 
@@ -4071,5 +4108,57 @@ fn restoring_a_backup_that_adds_nothing_says_why_in_the_preview() {
             Some(false),
             "there is nothing for the button to do"
         );
+    });
+}
+
+/// A backup whose sensitive items no key opens yet: the preview says how many and why, and Restore stays
+/// open when going on is what asks for the password (also with nothing else in the backup to add).
+#[test]
+fn the_restore_preview_says_how_many_sensitive_items_stay_out_and_why() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.set_import_open(true);
+        r.ui.set_import_restore(true);
+        r.ui.set_import_left_out(2);
+        for (why, line, open) in [
+            (
+                0,
+                "2 sensitive items need this backup’s master password. Restore asks for it.",
+                true,
+            ),
+            (
+                1,
+                "2 sensitive items will be left out: this backup’s master password wasn’t entered.",
+                true,
+            ),
+            (
+                2,
+                "2 sensitive items will be left out: this backup’s key belongs to another Windows account or PC, or a Windows password reset locked it. If you can, restore this backup in the Windows account that made it.",
+                false,
+            ),
+            (
+                6,
+                "2 sensitive items can’t be checked while your library is locked. Unlock it, then restore.",
+                true,
+            ),
+        ] {
+            r.ui.set_import_left_out_why(why);
+            slint::platform::update_timers_and_animations();
+            let row = element(&r.ui, line, AccessibleRole::Text);
+            assert!(row.size().height > 0.0, "{line}: drawn");
+            assert_eq!(
+                element(&r.ui, "Restore", AccessibleRole::Button).accessible_enabled(),
+                Some(open),
+                "{line}"
+            );
+            assert!(
+                !ElementHandle::find_by_accessible_label(
+                    &r.ui,
+                    "Nothing to restore: your library already has everything in that backup"
+                )
+                .any(|_| true),
+                "{line}: that would be untrue"
+            );
+        }
     });
 }

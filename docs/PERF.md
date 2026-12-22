@@ -10,7 +10,7 @@ to measure them.
 | Search over 10,000 items (title, tags, first 64 characters) | under 16 ms |
 | Panel load (boards, lists, items, search index) | under 50 ms |
 | Idle RAM, Panel visible | under 40 MB |
-| Installer (without the OCR pack) | under 15 MB |
+| Installer | under 15 MB (under 36 MB once OCR ships, ADR-0009) |
 
 ## What is cached, and when it is dropped
 
@@ -162,6 +162,36 @@ Measured in audit A3 (`docs/reviews/audit-2026-12-20-perf-platform.md`, row A3-7
 | With 100 texts of 1 MiB and 25 MiB of pictures | about 110 MiB | 452 MiB (database 328 MiB, blobs 126 MiB) | database about 3 |
 
 An export of the second library is 45.6 MiB: it holds the items, not the index.
-There is no budget for the folder's size. Two ways to shrink it are known and not taken: index
-only the first part of a long text, or FTS5 `detail=none` (about half the index, at the cost of
-phrase checks). Both change what search finds, so they belong with the search work (A3-3, A3-4).
+There is no budget for the folder's size. Since 2026-12-22 only the first 256 KiB of a text is
+indexed (A3-4; `fts::BODY_INDEX_LIMIT`), so a long text no longer costs the index its whole length
+(the table above was measured before that). Saving a new item with an 8 MiB text took about
+420 ms before and 25 ms after (a 1 MiB text: 50 ms and 11 ms; Linux container, store
+crate built at `opt-level=3`, three saves each). A text already saved keeps its whole-text index
+until it is saved again, unless an upgrade from below schema 11 or a rebuild from a backup indexes
+it again. One more way to shrink the index is known and not taken: FTS5
+`detail=none` (about half of it, at the cost of phrase checks).
+
+## The weekly integrity check runs on a worker
+
+`Store::check_integrity` reads the whole database, so since 2026-12-22 the scheduled check runs
+on a worker with its own read connection, on one snapshot, as a backup does. Measured on 10,000
+items in a 511 MiB database (Linux container, store crate built at `opt-level=3`, three runs):
+
+| | Before | After |
+|---|---|---|
+| Held on the UI thread | 7.0 to 7.2 s | under 0.5 ms (opening the reader) |
+| The check itself | on the UI thread | 7.0 to 7.2 s on the worker |
+
+The check only reads: `PRAGMA integrity_check` covers the search index too (FTS5's
+`xIntegrity`, SQLite 3.44 on; the bundled one is 3.54.1), so a save made meanwhile does not wait.
+The separate FTS5 `integrity-check` command it used to run is an `INSERT` and holds the write
+lock. Measured with saves every 100 ms beside each, on 10,000 items in an 813 MiB database
+(Linux container, store crate built at `opt-level=3`, three runs each):
+
+| | Old `INSERT` check of the index | New whole check |
+|---|---|---|
+| Time taken | 8.1 to 9.0 s (the index alone) | 8.9 to 9.0 s |
+| Longest save meanwhile | 5.0 s, and it failed, in every run | 3 to 56 ms, none failed |
+
+Every open also tries to fold the write-ahead log (a quit while a worker was reading can leave
+removed text in it). With nothing to fold, opening that library took 0.4 to 1.5 ms.

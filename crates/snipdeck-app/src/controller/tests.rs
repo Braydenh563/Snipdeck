@@ -35,6 +35,7 @@ use tray::with_tray;
 use use_paste::make_sensitive;
 
 mod access;
+mod aimed;
 mod archive_busy;
 mod capture_stack;
 mod click_modes;
@@ -63,6 +64,7 @@ mod toggle_spam;
 mod tray;
 mod undo_order;
 mod use_paste;
+mod viewer_lock;
 
 type Ctl = Controller<Store, FakeClipboard, FakeKeyboard, FakeTiming>;
 
