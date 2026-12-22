@@ -4060,12 +4060,12 @@ fn rig_with_cards(count: usize) -> Rig {
     let r = rig_on(store, true, Vec::new());
     let tab = r.ui.get_tabs().row_count() - 1;
     r.ui.invoke_tab_selected(i32::try_from(tab).unwrap());
-    pass(16);
+    tick(16);
     assert_eq!(r.titles()[0], "Card 01");
     r
 }
 
-fn pass(ms: u64) {
+fn tick(ms: u64) {
     i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(ms));
     slint::platform::update_timers_and_animations();
 }
@@ -4073,7 +4073,7 @@ fn pass(ms: u64) {
 fn point(r: &Rig, position: slint::LogicalPosition) {
     r.window()
         .dispatch_event(slint::platform::WindowEvent::PointerMoved { position });
-    pass(16);
+    tick(16);
 }
 
 fn card(r: &Rig, title: &str) -> ElementHandle {
@@ -4101,7 +4101,7 @@ fn let_go(r: &Rig, position: slint::LogicalPosition) {
             position,
             button: slint::platform::PointerEventButton::Left,
         });
-    pass(100);
+    tick(100);
 }
 
 /// The card whose lower edge the drop line lies on.
@@ -4152,7 +4152,7 @@ fn the_panels_drop_line_shows_where_a_card_lands_while_the_list_scrolls() {
             lift_at(&r, centre(&card(&r, "Card 02")));
             point(&r, hold);
             for _ in 0..ticks {
-                pass(16);
+                tick(16);
             }
             let above = card_at_the_line(&r).expect("a drop line at a card");
             assert!(above.as_str() > "Card 09", "the list scrolled: {above}");
@@ -4173,7 +4173,7 @@ fn escape_ends_a_drag_in_the_panel_and_leaves_the_panel_open() {
         lift_at(&r, centre(&card(&r, "Card 01")));
         point(&r, onto);
         press(r.window(), &key(Key::Escape));
-        pass(16);
+        tick(16);
         assert_eq!(card_at_the_line(&r), None);
         let_go(&r, onto);
         assert_eq!(r.titles(), before);
@@ -4209,7 +4209,7 @@ fn a_message_over_the_lowest_cards_does_not_take_a_drag() {
         let toasted = || {
             let r = rig_with_cards(40);
             r.ui.set_toast_text("Moved to position 3 of 40".into());
-            pass(400);
+            tick(400);
             let toast = ElementHandle::find_by_element_type_name(&r.ui, "Toast")
                 .next()
                 .expect("a toast");
