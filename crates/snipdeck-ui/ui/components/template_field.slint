@@ -42,6 +42,7 @@ export component TemplateField inherits FocusScope {
     in property <bool> show-focus: false;
     // Counts up to ask for keyboard focus, as `TextField.focus-request`; the choice list takes it too.
     in property <int> focus-request: 0;
+    in property <bool> focus-selects: true;
 
     // text / date: the user edited the value.
     callback edited(value: string);
@@ -97,8 +98,9 @@ export component TemplateField inherits FocusScope {
     // scope would otherwise be an invisible stop in front of it that takes the typing and does nothing.
     focus-on-tab-navigation: false;
 
+    // Choosing the option that is already chosen is an answer too: the host hears of it.
     function choose(index: int) {
-        if (root.enabled && index >= 0 && index < root.choices.length && index != root.choice-index) {
+        if (root.enabled && index >= 0 && index < root.choices.length) {
             root.choice-index = index;
             root.chosen(index);
         }
@@ -151,6 +153,7 @@ export component TemplateField inherits FocusScope {
                 show-focus: root.show-focus;
                 single-line: root.kind != TemplateFieldKind.multiline;
                 focus-request: root.focus-request + root.refocus;
+                focus-selects: root.focus-selects;
                 private-copy: root.private-copy;
                 edited(v) => { root.edited(v); }
                 accepted(v) => { root.accepted(v); }
@@ -231,6 +234,7 @@ export component TemplateField inherits FocusScope {
                 }
                 key-pressed(event) => {
                     if (event.text == Key.Return && !event.modifiers.control) {
+                        root.choose(root.choice-index);
                         root.accepted(root.choice-index >= 0 && root.choice-index < root.choices.length ? root.choices[root.choice-index] : "");
                         return accept;
                     }

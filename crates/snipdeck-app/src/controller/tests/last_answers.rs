@@ -112,6 +112,20 @@ fn a_template_made_sensitive_later_takes_its_answers_away() {
 }
 
 #[test]
+fn answers_do_not_come_back_when_the_template_does() {
+    let (mut w, sent, late) = two_templates();
+    submit(&mut w, sent, &["Ana", "5120"]);
+    make_sensitive(&mut w, sent);
+    w.ctl.refresh_panel().expect("refresh");
+    let mut item = w.ctl.store.item(sent).expect("item");
+    item.sensitive = false;
+    w.ctl.store.update_item(&item, None).expect("update");
+    w.ctl.refresh_panel().expect("refresh");
+    w.ctl.use_item(late, UseMode::Copy);
+    assert_eq!(offered(&w), [""; 0]);
+}
+
+#[test]
 fn an_open_form_stops_offering_once_the_template_is_deleted_or_made_sensitive() {
     for delete in [false, true] {
         let (mut w, sent, late) = two_templates();

@@ -223,6 +223,14 @@ mod tests {
     }
 
     #[test]
+    fn a_box_emptied_of_what_the_template_put_there_is_open() {
+        let last = after(&[("{field:Name}", &["Ana"])]);
+        let mut form = form_in("{field:Name|Sam}", "en").with_last(&last);
+        form.set_value(0, "");
+        assert_eq!(form.last_answers(), found(&[(0, "Ana")]));
+    }
+
+    #[test]
     fn an_answer_that_does_not_fit_is_not_offered() {
         let last = after(&[(
             "{field:Size}{field:Qty}{multiline:Note}{optional:Gift}g{/optional}{field:Same}",

@@ -26,7 +26,7 @@ use snipdeck_app::{
     settings::{HotkeyAction, Settings},
     toast_binding::ToastUi,
 };
-use snipdeck_core::{Content, Format, Formats, Inline, Timestamp};
+use snipdeck_core::{Content, Format, Formats, Inline, Timestamp, UseMode};
 use snipdeck_platform::{
     payload::Data,
     route::ScreenRect,
@@ -414,6 +414,7 @@ fn use_last_answers_fills_the_same_questions_again_and_keeps_what_was_typed() {
         let value = |at| form.get_fields().row_data(at).expect("field").value;
         assert_eq!(value(0), "", "nothing is filled in unasked");
         assert_eq!(form.get_last_answers(), "Name: Alice · Number: 1042");
+        assert_eq!(form.get_last_answers_lines(), "Name: Alice\nNumber: 1042");
         type_text(form.window(), "Bob");
         assert_eq!(form.get_last_answers(), "Number: 1042");
         element(
@@ -428,7 +429,10 @@ fn use_last_answers_fills_the_same_questions_again_and_keeps_what_was_typed() {
         assert!(form.get_preview().contains("invoice 1042 is due"));
         assert!(form.get_offers_last(), "the row stays, so nothing moves");
         assert!(!form.get_can_fill_last());
-        // Nothing is open any more: the keyboard is in the last field, where Enter pastes.
+        // Nothing is open any more: the keyboard is behind the last answer, where Enter pastes.
+        i_slint_core::properties::ChangeTracker::run_change_handlers();
+        type_text(form.window(), "b");
+        assert_eq!(value(1), "1042b", "added, not replaced");
         press(form.window(), &key(Key::Return));
         assert!(!form.window().is_visible());
     });
@@ -492,6 +496,44 @@ fn last_answers_show_in_a_choice_a_date_and_a_tick_box() {
         let due = element(&form, "Due", AccessibleRole::TextInput).accessible_value();
         assert_eq!(due.as_deref(), Some("2026-12-01"));
         assert_eq!(form.get_preview(), "M 2026-12-01 thanks");
+    });
+}
+
+/// The template used again while its form was open: the window is the same one, the form is new.
+#[test]
+fn a_new_form_in_the_same_window_shows_no_errors_yet() {
+    on_ui_thread(|| {
+        let r = rig();
+        let (_, form) = r.open_form(false);
+        form.invoke_submit();
+        assert!(form.get_showing_errors());
+        let template = r.ctl.borrow().fill().expect("a form").item();
+        let _ = r.ctl.borrow_mut().use_item(template, UseMode::Paste);
+        // Any event draws the new form.
+        form.invoke_answer_changed(0, "".into());
+        assert!(!form.get_showing_errors());
+    });
+}
+
+/// "Use last answers" took the choice of a user who had clicked, or pressed Enter on, the option already chosen.
+#[test]
+fn an_option_chosen_again_is_not_replaced_by_the_last_answer() {
+    on_ui_thread(|| {
+        let r = rig_asking("{choice:Size|S|M|L} {field:Name|Sam}");
+        let (_, form) = r.open_form(false);
+        press(form.window(), &key(Key::DownArrow));
+        form.invoke_submitted(form.get_fields());
+        for enter in [false, true] {
+            let (_, form) = r.open_form(false);
+            assert_eq!(form.get_last_answers(), "Size: M");
+            if enter {
+                press(form.window(), &key(Key::Return));
+            } else {
+                element(&form, "S", AccessibleRole::RadioButton).invoke_accessible_default_action();
+            }
+            assert_eq!(form.get_last_answers(), "", "Enter: {enter}");
+            form.invoke_cancelled();
+        }
     });
 }
 

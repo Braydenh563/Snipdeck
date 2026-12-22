@@ -275,8 +275,8 @@ impl FillModel {
         answers
     }
 
-    /// Where the keyboard goes after that: the first question still open, else the last field, where Enter
-    /// submits. Never a field that is switched off.
+    /// Where the keyboard goes after that: the first question still open, else the last field. Never a field
+    /// that is switched off.
     #[must_use]
     pub fn next_open(&self) -> Option<usize> {
         let on = |field: &Field| field.enabled;
@@ -287,13 +287,13 @@ impl FillModel {
     }
 
     /// Whether the user answered field `index`. Picking what was already there is an answer too; a
-    /// field emptied again is not.
+    /// box emptied, also of what the template put there, is not.
     #[must_use]
     pub fn is_answered(&self, index: usize) -> bool {
         self.fields.get(index).is_some_and(|field| {
-            self.initial.get(index) != Some(&field.value)
-                || self.touched[index]
-                    && (field.kind == FieldKind::Toggle || !field.value.trim().is_empty())
+            let picked = matches!(field.kind, FieldKind::Toggle | FieldKind::Choice);
+            (self.touched[index] || self.initial.get(index) != Some(&field.value))
+                && (picked || !field.value.trim().is_empty())
         })
     }
 

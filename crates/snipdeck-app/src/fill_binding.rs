@@ -297,7 +297,7 @@ where
                     }
                 }
                 if let Some(next) = next {
-                    window.invoke_focus_field(crate::binding::to_i32(next));
+                    window.invoke_focus_after_answers(crate::binding::to_i32(next));
                 }
             }
         });
@@ -428,11 +428,14 @@ pub fn form_field(field: &Field, date_hint: &str) -> ui::FormField {
     }
 }
 
-/// The most characters of one answer the "Use last answers" row shows.
-const LAST_ANSWER_CHARS: usize = 24;
-
-/// What "Use last answers" would fill in, on one line: each question with its answer, a tick box by its name.
-fn last_answers_text(fields: &[Field], answers: &[(usize, String)]) -> String {
+/// What "Use last answers" would fill in: each question with at most `chars` characters of its answer, a tick
+/// box by its name.
+fn last_answers_text(
+    fields: &[Field],
+    answers: &[(usize, String)],
+    chars: usize,
+    between: &str,
+) -> String {
     answers
         .iter()
         .filter_map(|(i, value)| {
@@ -441,14 +444,14 @@ fn last_answers_text(fields: &[Field], answers: &[(usize, String)]) -> String {
                 return Some(field.label.clone());
             }
             let mut line = value.split_whitespace().collect::<Vec<_>>().join(" ");
-            if line.chars().count() > LAST_ANSWER_CHARS {
-                line = line.chars().take(LAST_ANSWER_CHARS - 1).collect();
+            if line.chars().count() > chars {
+                line = line.chars().take(chars - 1).collect();
                 line = format!("{}…", line.trim_end());
             }
             Some(format!("{}: {line}", field.label))
         })
         .collect::<Vec<_>>()
-        .join(" · ")
+        .join(between)
 }
 
 /// The month grid's words and today, set when a form opens.
@@ -489,6 +492,7 @@ fn render(
     }
     // The fields are set once per form: afterwards the window holds what is typed.
     if differs(&|p| p.seq == fill.seq) {
+        window.invoke_start_form();
         window.set_template_title(fill.title.as_str().into());
         let hint = window
             .global::<ui::FormTexts<'_>>()
@@ -503,7 +507,8 @@ fn render(
         window.set_offers_last(!last.is_empty());
     }
     window.set_can_fill_last(!last.is_empty());
-    window.set_last_answers(last_answers_text(&fill.fields, last).into());
+    window.set_last_answers(last_answers_text(&fill.fields, last, 24, " · ").into());
+    window.set_last_answers_lines(last_answers_text(&fill.fields, last, 100, "\n").into());
     // Ticking a box switches the fields of its section on or off: the window keeps the answers, the
     // host says which fields count.
     let rows = window.get_fields();

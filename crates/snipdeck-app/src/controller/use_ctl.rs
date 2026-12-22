@@ -376,10 +376,7 @@ where
         self.remember_fill();
         self.fill_erase = None;
         self.fill_seq += 1;
-        // The answers of a template that was deleted or made sensitive since are not offered.
-        let store = &self.store;
-        self.last_answers
-            .retain(|item| store.item(item).is_ok_and(|i| !i.sensitive));
+        self.prune_answers();
         self.fill = Some(
             FillModel::new(item, mode, title, template, locale)
                 .with_formats(usecase::template_formats(&self.settings))
@@ -527,6 +524,13 @@ where
         }
     }
 
+    /// Forgets the answers given to a template that was deleted or made sensitive.
+    pub(super) fn prune_answers(&mut self) {
+        let store = &self.store;
+        self.last_answers
+            .retain(|item| store.item(item).is_ok_and(|i| !i.sensitive));
+    }
+
     /// Keeps the open form's answers for "Use last answers", never those of a sensitive template (an item that
     /// cannot be read counts as one).
     pub(super) fn remember_fill(&mut self) {
@@ -534,6 +538,7 @@ where
             && self.store.item(fill.item()).is_ok_and(|i| !i.sensitive)
         {
             self.last_answers.remember(fill);
+            self.prune_answers();
         }
     }
 

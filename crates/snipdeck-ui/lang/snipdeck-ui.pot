@@ -22,7 +22,7 @@ msgstr ""
 msgid "(new ID)"
 msgstr ""
 
-#: ui/components/template_field.slint:263 ui/components/template_field.slint:279
+#: ui/components/template_field.slint:267 ui/components/template_field.slint:283
 msgid "(none)"
 msgstr ""
 
@@ -766,7 +766,7 @@ msgstr ""
 msgid "Camera"
 msgstr ""
 
-#: ui/board_manager.slint:416 ui/components/hotkey_health.slint:39 ui/components/quick-add.slint:265 ui/editors.slint:2084 ui/editors.slint:2550 ui/editors.slint:3164 ui/editors.slint:3183 ui/help.slint:559 ui/list_manager.slint:379 ui/main_window.slint:4272 ui/master_password.slint:345 ui/master_password.slint:490 ui/settings.slint:1585 ui/settings.slint:1619 ui/settings.slint:2085 ui/settings.slint:2360 ui/settings.slint:2440 ui/template_fill.slint:406
+#: ui/board_manager.slint:416 ui/components/hotkey_health.slint:39 ui/components/quick-add.slint:265 ui/editors.slint:2084 ui/editors.slint:2550 ui/editors.slint:3164 ui/editors.slint:3183 ui/help.slint:559 ui/list_manager.slint:379 ui/main_window.slint:4272 ui/master_password.slint:345 ui/master_password.slint:490 ui/settings.slint:1585 ui/settings.slint:1619 ui/settings.slint:2085 ui/settings.slint:2360 ui/settings.slint:2440 ui/template_fill.slint:421
 msgid "Cancel"
 msgstr ""
 
@@ -1024,7 +1024,7 @@ msgstr ""
 msgid "Clipboard clear time"
 msgstr ""
 
-#: ui/board_manager.slint:391 ui/components/item-viewer.slint:157 ui/editors.slint:3056 ui/list_manager.slint:344 ui/main_window.slint:4224 ui/panel.slint:2404 ui/panel.slint:4190 ui/picker.slint:825 ui/settings.slint:2360 ui/shortcut_texts.slint:123 ui/shortcut_texts.slint:128 ui/template_fill.slint:231
+#: ui/board_manager.slint:391 ui/components/item-viewer.slint:157 ui/editors.slint:3056 ui/list_manager.slint:344 ui/main_window.slint:4224 ui/panel.slint:2404 ui/panel.slint:4190 ui/picker.slint:825 ui/settings.slint:2360 ui/shortcut_texts.slint:123 ui/shortcut_texts.slint:128 ui/template_fill.slint:245
 msgid "Close"
 msgstr ""
 
@@ -1152,7 +1152,7 @@ msgstr ""
 msgid "Control"
 msgstr ""
 
-#: ui/template_fill.slint:392
+#: ui/template_fill.slint:407
 msgid "Control Enter"
 msgstr ""
 
@@ -1202,7 +1202,7 @@ msgstr ""
 msgid "Copies older than this are deleted, even when Recent is off or paused."
 msgstr ""
 
-#: ui/colours.slint:718 ui/colours.slint:1975 ui/components/item-card.slint:1057 ui/components/text_field.slint:294 ui/main_window.slint:3894 ui/main_window.slint:3898 ui/menu_texts.slint:252 ui/panel.slint:773 ui/panel.slint:3930 ui/panel.slint:3935 ui/panel.slint:3941 ui/panel.slint:3945 ui/picker.slint:225 ui/picker.slint:794 ui/template_fill.slint:78
+#: ui/colours.slint:718 ui/colours.slint:1975 ui/components/item-card.slint:1057 ui/components/text_field.slint:303 ui/main_window.slint:3894 ui/main_window.slint:3898 ui/menu_texts.slint:252 ui/panel.slint:773 ui/panel.slint:3930 ui/panel.slint:3935 ui/panel.slint:3941 ui/panel.slint:3945 ui/picker.slint:225 ui/picker.slint:794 ui/template_fill.slint:78
 msgid "Copy"
 msgstr ""
 
@@ -1606,7 +1606,7 @@ msgstr ""
 msgid "Custom pattern"
 msgstr ""
 
-#: ui/components/text_field.slint:289
+#: ui/components/text_field.slint:298
 msgid "Cut"
 msgstr ""
 
@@ -2120,7 +2120,7 @@ msgstr ""
 msgid "F3"
 msgstr ""
 
-#: ui/template_fill.slint:259
+#: ui/template_fill.slint:273
 msgid "Fields"
 msgstr ""
 
@@ -2136,7 +2136,7 @@ msgstr ""
 msgid "Files"
 msgstr ""
 
-#: ui/template_fill.slint:56 ui/template_fill.slint:212
+#: ui/template_fill.slint:56 ui/template_fill.slint:226
 msgid "Fill in template"
 msgstr ""
 
@@ -2288,7 +2288,7 @@ msgstr ""
 msgid "Fraktur"
 msgstr ""
 
-#: ui/template_fill.slint:281
+#: ui/template_fill.slint:295
 msgid "From an earlier form. Fills in only what you have not answered yet."
 msgstr ""
 
@@ -2658,7 +2658,7 @@ msgstr[1] ""
 msgid "Import…"
 msgstr ""
 
-#: ui/components/template_field.slint:317
+#: ui/components/template_field.slint:321
 msgid "Include"
 msgstr ""
 
@@ -3550,7 +3550,7 @@ msgstr ""
 msgid "Next match"
 msgstr ""
 
-#: ui/components/template_field.slint:188
+#: ui/components/template_field.slint:191
 msgid "Next month"
 msgstr ""
 
@@ -3756,7 +3756,7 @@ msgid_plural "Nothing is kept unless you say Yes, and you can change this any ti
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/template_fill.slint:282
+#: ui/template_fill.slint:280 ui/template_fill.slint:296
 msgid "Nothing left to fill in"
 msgstr ""
 
@@ -4174,7 +4174,7 @@ msgstr ""
 msgid "Part {} of {}"
 msgstr ""
 
-#: ui/components/text_field.slint:299 ui/gallery/i18n_probe.slint:9 ui/menu_texts.slint:216 ui/panel.slint:773 ui/picker.slint:225 ui/settings.slint:1265 ui/template_fill.slint:78
+#: ui/components/text_field.slint:308 ui/gallery/i18n_probe.slint:9 ui/menu_texts.slint:216 ui/panel.slint:773 ui/picker.slint:225 ui/settings.slint:1265 ui/template_fill.slint:78
 msgid "Paste"
 msgstr ""
 
@@ -4434,7 +4434,7 @@ msgstr ""
 msgid "Pick a colour: it shows as a dot beside the tag. Esc closes."
 msgstr ""
 
-#: ui/components/template_field.slint:163
+#: ui/components/template_field.slint:166
 msgid "Pick a date"
 msgstr ""
 
@@ -4574,7 +4574,7 @@ msgstr ""
 msgid "Presses Tab here, to move between the fields of a form"
 msgstr ""
 
-#: ui/components/detail-pane.slint:226 ui/editors.slint:579 ui/editors.slint:1229 ui/editors.slint:1236 ui/editors.slint:2446 ui/picker.slint:768 ui/picker.slint:815 ui/shortcut_texts.slint:126 ui/template_fill.slint:341 ui/template_fill.slint:358
+#: ui/components/detail-pane.slint:226 ui/editors.slint:579 ui/editors.slint:1229 ui/editors.slint:1236 ui/editors.slint:2446 ui/picker.slint:768 ui/picker.slint:815 ui/shortcut_texts.slint:126 ui/template_fill.slint:356 ui/template_fill.slint:373
 msgid "Preview"
 msgstr ""
 
@@ -4594,7 +4594,7 @@ msgstr ""
 msgid "Previous match"
 msgstr ""
 
-#: ui/components/template_field.slint:187
+#: ui/components/template_field.slint:190
 msgid "Previous month"
 msgstr ""
 
@@ -4872,7 +4872,7 @@ msgstr ""
 msgid "Replace with"
 msgstr ""
 
-#: ui/template_fill.slint:290
+#: ui/template_fill.slint:304
 msgid "Required"
 msgstr ""
 
@@ -5278,7 +5278,7 @@ msgstr ""
 msgid "Select"
 msgstr ""
 
-#: ui/components/text_field.slint:306
+#: ui/components/text_field.slint:315
 msgid "Select all"
 msgstr ""
 
@@ -6394,7 +6394,7 @@ msgstr ""
 msgid "This demo keeps nothing on disk, so there are no backups."
 msgstr ""
 
-#: ui/form_texts.slint:50 ui/template_fill.slint:299
+#: ui/form_texts.slint:50 ui/template_fill.slint:313
 msgid "This field is required"
 msgstr ""
 
@@ -6880,7 +6880,7 @@ msgstr ""
 msgid "Use just the program’s file name, like notepad.exe."
 msgstr ""
 
-#: ui/template_fill.slint:277
+#: ui/template_fill.slint:291
 msgid "Use last answers"
 msgstr ""
 

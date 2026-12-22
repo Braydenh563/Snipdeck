@@ -82,6 +82,8 @@ export component TemplateFillWindow inherits Window {
     in property <bool> offers-last: false;
     in property <bool> can-fill-last: false;
     in property <string> last-answers;
+    // The same for the button's tooltip: one answer to a line, and less cut off.
+    in property <string> last-answers-lines;
 
     // ---- State both ways ----------------------------------------------------------------------
     // The prompts and the answers so far; the form writes `value` and `choice-index` as the user fills it.
@@ -112,8 +114,19 @@ export component TemplateFillWindow inherits Window {
     out property <bool> showing-errors: root.show-errors;
     // Moves keyboard focus to field `index`.
     public function focus-field(index: int) {
+        root.focus-selects = true;
         root.focus-target = index;
         root.focus-seq += 1;
+    }
+    // The same after "Use last answers": the field may hold an answer, which the next key must not replace.
+    public function focus-after-answers(index: int) {
+        root.focus-field(index);
+        root.focus-selects = false;
+    }
+    // The window now holds another form: nothing of the last one is flagged or open.
+    public function start-form() {
+        root.show-errors = false;
+        root.open-calendar = -1;
     }
     // Asks the host to submit (it answers with `show-required-errors` when something is wrong). Also what
     // Ctrl+Enter and the button do.
@@ -128,6 +141,7 @@ export component TemplateFillWindow inherits Window {
     // ---- Internals ----------------------------------------------------------------------------
     property <bool> show-errors: false;
     property <int> focus-target: 0;
+    property <bool> focus-selects: true;
     // Starts above 0 so the first field takes focus when the form opens.
     property <int> focus-seq: 1;
     // The date field whose month grid is open (-1 = none), and a counter that tells the open grids to close.
@@ -263,8 +277,8 @@ export component TemplateFillWindow inherits Window {
                         Text {
                             horizontal-stretch: 1;
                             min-width: 0px;
-                            text: root.can-fill-last ? root.last-answers : "";
-                            // The button's label says it.
+                            text: root.can-fill-last ? root.last-answers : @tr("Nothing left to fill in");
+                            // The button says it.
                             accessible-role: none;
                             font-family: Fonts.sans;
                             font-size: Type.sm;
@@ -278,7 +292,7 @@ export component TemplateFillWindow inherits Window {
                             a11y-label: root.can-fill-last ? self.text + ": " + root.last-answers : self.text;
                             size: ButtonSize.sm;
                             enabled: root.can-fill-last;
-                            tooltip: @tr("From an earlier form. Fills in only what you have not answered yet.");
+                            tooltip: root.last-answers-lines + "\n" + @tr("From an earlier form. Fills in only what you have not answered yet.");
                             disabled-reason: @tr("Nothing left to fill in");
                             clicked => { root.last-answers-requested(); }
                         }
@@ -298,6 +312,7 @@ export component TemplateFillWindow inherits Window {
                         error: field.error != "" ? field.error
                             : root.show-errors && root.bad(i) ? @tr("This field is required") : "";
                         focus-request: i == root.focus-target ? root.focus-seq : 0;
+                        focus-selects: root.focus-selects;
                         picked-year: field.date-year;
                         picked-month: field.date-month;
                         picked-day: field.date-day;
