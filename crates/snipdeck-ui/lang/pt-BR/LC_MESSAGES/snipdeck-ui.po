@@ -2333,8 +2333,8 @@ msgstr "Por extenso: {}"
 msgid "Lowest: {}"
 msgstr "Mínimo: {}"
 
-msgid "Made from the items you selected, which stay as they are. Each part in curly brackets is a place where they differ."
-msgstr "Criado a partir dos trechos selecionados, que não mudam. Cada parte entre chaves é um ponto em que eles diferem."
+msgid "Made from the items you selected, which stay as they are. Where they differ, the template has a part in curly brackets."
+msgstr "Criado a partir dos trechos selecionados, que não mudam. Onde eles diferem, o modelo tem uma parte entre chaves."
 
 msgid "Main list"
 msgstr "Lista principal"

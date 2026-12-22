@@ -630,8 +630,8 @@ pub fn popup_flips(below: f32, above: f32, height: f32) -> bool {
 const INDENT: &str = "    ";
 
 /// Tab (`outdent` false) or Shift+Tab in the editor, over the selection from `anchor` to `caret`
-/// (byte offsets). With a selection across lines, every line it touches is indented or outdented;
-/// otherwise Tab replaces the selection with one step and Shift+Tab outdents the caret's line.
+/// (byte offsets). With a selection, every line it touches is indented or outdented and the same text
+/// stays selected; otherwise Tab puts one step at the caret and Shift+Tab outdents the caret's line.
 /// Returns the new text and the new anchor and caret.
 #[must_use]
 pub fn indent_selection(
@@ -649,12 +649,11 @@ pub fn indent_selection(
     };
     let (anchor, caret) = (clamp(anchor), clamp(caret));
     let (lo, hi) = (anchor.min(caret), anchor.max(caret));
-    let multi = content[lo..hi].contains('\n');
-    if !outdent && !multi {
+    if !outdent && lo == hi {
         let mut out = String::with_capacity(content.len() + INDENT.len());
         out.push_str(&content[..lo]);
         out.push_str(INDENT);
-        out.push_str(&content[hi..]);
+        out.push_str(&content[lo..]);
         let at = lo + INDENT.len();
         return (out, at, at);
     }
@@ -1089,8 +1088,12 @@ mod tests {
         use super::indent_selection as i;
         // No selection: four spaces at the caret.
         assert_eq!(i("ab", 1, 1, false), ("a    b".into(), 5, 5));
-        // A selection on one line is replaced by the indent.
-        assert_eq!(i("abc", 0, 2, false), ("    c".into(), 4, 4));
+        // A selection on one line stays selected and its line is indented: Tab never deletes text.
+        assert_eq!(i("abc", 0, 2, false), ("    abc".into(), 0, 6));
+        assert_eq!(
+            i("a\nb cd\ne", 6, 4, false),
+            ("a\n    b cd\ne".into(), 10, 8)
+        );
         // A selection over lines indents each, keeping the selection.
         assert_eq!(
             i("a\nb\nc", 0, 3, false),

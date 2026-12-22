@@ -970,7 +970,7 @@ export component ItemEditor inherits Window {
         root.ask-open = false;
         root.asked-from-kind = -1;
     }
-    // A placeholder chip changed the text: Undo now brings back the text before the chip, not an earlier question's.
+    // A placeholder chip or Tab changed the text: Undo now brings back the text before it, not an earlier question's.
     public function chip-ran() {
         root.has-backup = true;
         root.asked-from-kind = -1;
@@ -1283,6 +1283,8 @@ export component ItemEditor inherits Window {
                     root.tags-open = false;
                 } else if (root.ask-open) {
                     root.close-ask();
+                } else if (root.find-open && root.text-kind && root.kind-index != 2 && !root.preview-on) {
+                    root.find-open = false;
                 } else {
                     root.request-cancel();
                 }
@@ -1538,7 +1540,6 @@ export component ItemEditor inherits Window {
                                         root.tab-hinted = true;
                                         root.indent-requested(root.content, content-field.anchor, content-field.caret, event.modifiers.shift || event.text == Key.Backtab);
                                         root.content-changed = true;
-                                        root.has-backup = false;
                                         root.touch();
                                         root.content-edited();
                                         return true;
@@ -1590,7 +1591,7 @@ export component ItemEditor inherits Window {
                                 }
                             }
                             if root.learned && root.kind-index == 3: Text {
-                                text: @tr("Made from the items you selected, which stay as they are. Each part in curly brackets is a place where they differ.");
+                                text: @tr("Made from the items you selected, which stay as they are. Where they differ, the template has a part in curly brackets.");
                                 color: Theme.text-secondary;
                                 font-family: Fonts.sans;
                                 font-size: Type.sm;

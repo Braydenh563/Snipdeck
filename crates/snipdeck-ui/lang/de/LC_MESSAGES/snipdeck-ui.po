@@ -2333,8 +2333,8 @@ msgstr "Ausgeschrieben: {}"
 msgid "Lowest: {}"
 msgstr "Mindestwert: {}"
 
-msgid "Made from the items you selected, which stay as they are. Each part in curly brackets is a place where they differ."
-msgstr "Aus den ausgewählten Textbausteinen erstellt, die unverändert bleiben. Jeder Teil in geschweiften Klammern ist eine Stelle, an der sie sich unterscheiden."
+msgid "Made from the items you selected, which stay as they are. Where they differ, the template has a part in curly brackets."
+msgstr "Aus den ausgewählten Textbausteinen erstellt, die unverändert bleiben. Wo sie sich unterscheiden, hat die Vorlage einen Teil in geschweiften Klammern."
 
 msgid "Main list"
 msgstr "Hauptliste"

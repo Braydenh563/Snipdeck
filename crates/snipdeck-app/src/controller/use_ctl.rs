@@ -862,7 +862,10 @@ where
             .map(|i| {
                 // The title the list shows: an untitled item is named by its first line (audit 5).
                 if i.title.trim().is_empty() {
-                    i.preview.lines().next().unwrap_or_default().to_owned()
+                    crate::panel::untitled_name(
+                        i.kind,
+                        i.preview.lines().next().unwrap_or_default(),
+                    )
                 } else {
                     i.title
                 }

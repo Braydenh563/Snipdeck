@@ -2319,8 +2319,8 @@ msgstr "长格式：{}"
 msgid "Lowest: {}"
 msgstr "最小值：{}"
 
-msgid "Made from the items you selected, which stay as they are. Each part in curly brackets is a place where they differ."
-msgstr "根据所选片段生成，原片段保持不变。花括号中的每个部分都是它们的不同之处。"
+msgid "Made from the items you selected, which stay as they are. Where they differ, the template has a part in curly brackets."
+msgstr "根据所选片段生成，原片段保持不变。它们的不同之处在模板中用花括号表示。"
 
 msgid "Main list"
 msgstr "主列表"

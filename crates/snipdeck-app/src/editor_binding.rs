@@ -775,6 +775,7 @@ fn wire_text_tools(w: &ui::ItemEditor) {
     });
     wire_ask(w, &backup);
     wire_placeholder_chips(w, Rc::clone(&backup));
+    wire_indent(w, Rc::clone(&backup));
     let weak = w.as_weak();
     w.on_undo_requested(move || {
         if let (Some(w), Some((parts, at, selected))) = (weak.upgrade(), backup.borrow_mut().take())
@@ -835,8 +836,8 @@ fn wire_ask(w: &ui::ItemEditor, backup: &Backup) {
     });
 }
 
-/// The text before the last tool or chip: its parts, the one shown and, for a chip, the selection
-/// (anchor and caret) it was chosen over.
+/// The text before the last tool, chip or run of Tabs: its parts, the one shown and, for a chip or a Tab, the
+/// selection (anchor and caret) it was pressed over.
 type Backup = Rc<RefCell<Option<(Vec<String>, usize, Option<(i32, i32)>)>>>;
 
 /// The parts of the whole text as the field has them now (the part shown merged back, cut again if a paste grew it),
@@ -868,6 +869,33 @@ fn apply_tool(
     set_parts(w, &after, shown);
     *backup.borrow_mut() = Some((before, at, None));
     true
+}
+
+/// Tab and Shift+Tab in Code and Template text. The field's own undo does not know about text set from here, so the
+/// text before is kept for Undo. A run of Tabs is one step: Undo brings back the text before the first of them.
+fn wire_indent(w: &ui::ItemEditor, backup: Backup) {
+    let last: RefCell<Option<String>> = RefCell::new(None);
+    let weak = w.as_weak();
+    w.on_indent_requested(move |text, anchor, caret, outdent| {
+        let Some(w) = weak.upgrade() else {
+            return;
+        };
+        let (after, new_anchor, new_caret) =
+            item_editor::indent_selection(text.as_str(), index(anchor), index(caret), outdent);
+        if after != text.as_str() {
+            let goes_on = w.get_has_backup() && last.borrow().as_deref() == Some(text.as_str());
+            if !goes_on {
+                let (parts, at) = current_parts(&w);
+                // Offsets of a part that was just cut again would point at other words.
+                let selected = (parts[at] == text.as_str()).then_some((anchor, caret));
+                *backup.borrow_mut() = Some((parts, at, selected));
+                w.invoke_chip_ran();
+            }
+            *last.borrow_mut() = Some(after.clone());
+            w.set_content(after.into());
+        }
+        w.invoke_place_selection(to_i32(new_anchor), to_i32(new_caret));
+    });
 }
 
 /// A placeholder chip puts its token at the caret, or makes the selected text into that blank. Either
@@ -953,18 +981,6 @@ fn bind_typing(w: &ui::ItemEditor) {
             w.set_content(text.into());
             w.invoke_place_caret(i32::try_from(after).unwrap_or(i32::MAX));
         }
-    });
-    let weak = w.as_weak();
-    w.on_indent_requested(move |text, anchor, caret, outdent| {
-        let Some(w) = weak.upgrade() else {
-            return;
-        };
-        let at = |n: i32| usize::try_from(n).unwrap_or(0);
-        let (text, anchor, caret) =
-            crate::item_editor::indent_selection(text.as_str(), at(anchor), at(caret), outdent);
-        w.set_content(text.into());
-        let back = |n: usize| i32::try_from(n).unwrap_or(i32::MAX);
-        w.invoke_place_selection(back(anchor), back(caret));
     });
 }
 

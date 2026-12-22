@@ -2319,8 +2319,8 @@ msgstr "長い形式：{}"
 msgid "Lowest: {}"
 msgstr "最小：{}"
 
-msgid "Made from the items you selected, which stay as they are. Each part in curly brackets is a place where they differ."
-msgstr "選択したスニペットから作成しました。元のスニペットは変わりません。波かっこの部分は、内容が異なる箇所です。"
+msgid "Made from the items you selected, which stay as they are. Where they differ, the template has a part in curly brackets."
+msgstr "選択したスニペットから作成しました。元のスニペットは変わりません。内容が異なる箇所は、テンプレートでは波かっこの部分になっています。"
 
 msgid "Main list"
 msgstr "メインリスト"

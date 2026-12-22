@@ -892,6 +892,67 @@ fn ctrl_z_after_typing_undoes_the_typing_and_not_the_question() {
 }
 
 #[test]
+fn tab_with_a_word_selected_indents_the_line_and_ctrl_z_takes_it_back() {
+    on_ui_thread(|| {
+        for kind in [1, 3] {
+            let r = rig();
+            let ed = new_text(&r, "one two");
+            ed.set_kind_index(kind);
+            settle();
+            for _ in 0..3 {
+                chord(ed.window(), &[Key::Shift], &key(Key::LeftArrow));
+            }
+            press(ed.window(), &key(Key::Tab));
+            settle();
+            assert_eq!(ed.get_content(), "    one two", "kind {kind}");
+            press(ed.window(), &key(Key::Tab));
+            settle();
+            assert_eq!(ed.get_content(), "        one two", "kind {kind}");
+            // One Ctrl+Z takes the whole run of Tabs back, and the word is still selected.
+            chord(ed.window(), &[Key::Control], "z");
+            settle();
+            assert_eq!(ed.get_content(), "one two", "kind {kind}");
+            type_text(ed.window(), "x");
+            assert_eq!(ed.get_content(), "one x", "kind {kind}");
+        }
+    });
+}
+
+#[test]
+fn escape_in_the_text_closes_the_find_bar_before_it_leaves_the_editor() {
+    on_ui_thread(|| {
+        // In Code the first Esc only frees the Tab key.
+        for (kind, first) in [(0, 0), (1, 1)] {
+            let r = rig();
+            let ed = new_text(&r, "one two");
+            ed.set_kind_index(kind);
+            settle();
+            chord(ed.window(), &[Key::Control], "f");
+            settle();
+            assert!(ed.get_find_open());
+            click(
+                ed.window(),
+                &find(&ed, "Content", AccessibleRole::TextInput),
+            );
+            for _ in 0..=first {
+                press(ed.window(), &key(Key::Escape));
+                settle();
+            }
+            assert!(!ed.get_find_open(), "kind {kind}");
+            assert!(!ed.get_discard_open(), "kind {kind}: nothing is discarded");
+            // The keyboard stays in the text, and the next Esc leaves as before.
+            type_text(ed.window(), "x");
+            assert!(ed.get_content().contains('x'), "kind {kind}");
+            for _ in 0..=first {
+                press(ed.window(), &key(Key::Escape));
+                settle();
+            }
+            assert!(ed.get_discard_open(), "kind {kind}");
+        }
+    });
+}
+
+#[test]
 fn undo_goes_away_when_a_placeholder_is_added_after_the_question() {
     on_ui_thread(|| {
         let r = rig();

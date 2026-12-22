@@ -766,7 +766,7 @@ pub fn item_name(title: &str, preview: &str) -> String {
 
 /// A template's first line without its raw `{placeholders}`: each becomes `…`, and `{{`/`}}`
 /// are the literal braces they stand for (blind test 3 Low).
-fn hide_placeholders(line: &str) -> String {
+pub(crate) fn hide_placeholders(line: &str) -> String {
     let mut out = String::new();
     let mut chars = line.chars().peekable();
     while let Some(c) = chars.next() {
