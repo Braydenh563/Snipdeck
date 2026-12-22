@@ -4,7 +4,7 @@
 - Report written: docs/reviews/audit-2026-12-20-data.md (18 findings)
 
 ## Next
-- Second pass, if wanted: crypto/keys, trash.rs, batch.rs, import.rs body; run reproducers for A1-1, A1-4, A1-7
+- Second pass read-only done 2026-12-22 (audit-2026-12-20-security.md, 'Second pass')
 
 ## Blocked
 - none

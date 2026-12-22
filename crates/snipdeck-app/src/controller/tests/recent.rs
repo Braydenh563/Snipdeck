@@ -227,7 +227,7 @@ fn clicking_an_entry_puts_its_text_on_the_clipboard_and_deleting_removes_it() {
     w.ctl.recent_promote_to(id, 0);
 }
 
-fn recent_world_at_outlook() -> World {
+pub(super) fn recent_world_at_outlook() -> World {
     let mut w = world_with(Some(outlook()), on());
     w.ctl.set_key_provider(Box::new(
         snipdeck_store::crypto::MemoryKeyProvider::new().expect("provider"),

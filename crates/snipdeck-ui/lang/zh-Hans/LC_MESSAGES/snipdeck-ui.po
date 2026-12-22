@@ -365,14 +365,14 @@ msgstr "其他应用占用了 {}：请改用鼠标操作"
 msgid "Another app uses this shortcut. Choose another in Settings."
 msgstr "其他应用正在使用此快捷键。请在设置中选择其他快捷键。"
 
-msgid "Another backup or export is still running. Try again when it has finished."
-msgstr "另一个备份或导出仍在进行。请在完成后再试。"
-
 msgid "Another board already has this name."
 msgstr "已有另一个看板使用此名称。"
 
 msgid "Another item already uses this trigger."
 msgstr "另一个片段已使用此触发词。"
+
+msgid "Another job on your library is still running. Try again when it has finished."
+msgstr "的资料库上还有另一项操作正在进行。请在完成后再试。"
 
 msgid "Another list on this board already has this name."
 msgstr "此看板的另一个列表已使用这个名称。"
@@ -983,8 +983,8 @@ msgstr "无法更改资源管理器右键菜单"
 msgid "Couldn’t change the Windows startup entry"
 msgstr "无法更改 Windows 开机启动项"
 
-msgid "Couldn’t clear old items out of the Trash. Restart Snipdeck to try again; if it keeps failing, check that the data folder can be written to."
-msgstr "无法清理回收站中的旧片段。请重启 Snipdeck 重试；如果仍然失败，请检查数据文件夹是否可写入。"
+msgid "Couldn’t clear old items out of the Trash, so nothing was removed. Restart Snipdeck to try again; if it keeps failing, check that the data folder can be written to."
+msgstr "无法清除回收站中的旧片段，因此没有删除任何内容。请重启 Snipdeck 后重试；如果仍然失败，请检查数据文件夹是否可写。"
 
 msgid "Couldn’t erase everything. Quit Snipdeck and try again."
 msgstr "无法全部删除。请退出 Snipdeck 后重试。"
@@ -1102,6 +1102,9 @@ msgstr "无法打开此片段"
 
 msgid "Couldn’t pick a colour from the screen"
 msgstr "无法从屏幕上取色"
+
+msgid "Couldn’t put back what you had copied: another program kept the clipboard busy"
+msgstr "无法恢复您之前复制的内容：另一个程序一直占用剪贴板"
 
 msgid "Couldn’t reach the clipboard. Another app may be using it."
 msgstr "无法访问剪贴板。可能有其他应用正在使用它。"
@@ -2862,6 +2865,12 @@ msgstr "尚未使用过任何片段"
 msgid "Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped."
 msgstr "未添加任何内容。文件夹，以及为空、太大或无法读取的文件或图片会被跳过。"
 
+msgid "Nothing was pasted: another window came to the front. Go back to the first one and try again."
+msgstr "未粘贴任何内容：另一个窗口来到了前面。请回到原来的窗口再试一次。"
+
+msgid "Nothing was removed."
+msgstr "没有删除任何内容。"
+
 msgid "Nothing with this tag matches “{}”."
 msgstr "带此标签的内容中没有与“{}”匹配的项。"
 
@@ -2900,6 +2909,9 @@ msgstr "在此颜色上"
 
 msgid "On white"
 msgstr "在白色上"
+
+msgid "Only part of the template was pasted: another program kept the clipboard busy"
+msgstr "只粘贴了模板的一部分：另一个程序一直占用剪贴板"
 
 msgid "Only text that has been typed counts: while an input method (Japanese, Chinese) is still composing, nothing expands until you commit the text."
 msgstr "只有已输入的文字才会生效：输入法（日语、中文）还在组字时，需先确认文字，才会展开。"
@@ -4245,6 +4257,9 @@ msgstr "Snipdeck 没有账户、没有服务器、没有遥测，也不开放任
 msgid "Snipdeck is already running, but it did not answer.\n\nIf it is stuck, end Snipdeck in Task Manager and start it again. If it runs as administrator, close it from its tray icon and start it again."
 msgstr "Snipdeck 已在运行，但没有响应。\n\n如果它卡住了，请在任务管理器中结束 Snipdeck，然后重新启动。如果它以管理员身份运行，请从托盘图标关闭它，然后重新启动。"
 
+msgid "Snipdeck is checking your library. Try again when the check has finished."
+msgstr "Snipdeck 正在检查你的资料库。请在检查完成后重试。"
+
 msgid "Snipdeck is running. Press {} or use the tray icon."
 msgstr "Snipdeck 正在运行。按 {} 或使用托盘图标。"
 
@@ -4674,6 +4689,9 @@ msgstr "列表最多可包含 {} 个程序。"
 msgid "The list “{}” is deleted for good, with {}. This can’t be undone."
 msgstr "列表“{}”将被永久删除，包括 {}。此操作无法撤销。"
 
+msgid "The master password could not be changed. Nothing was changed. If this keeps failing, clear Recent and try again."
+msgstr "无法更改主密码。未做任何更改。如果一直失败，请清除“最近”后重试。"
+
 msgid "The newest backup is from {}, {} days ago ({} kept)."
 msgstr "最新备份是 {} 的，{} 天前（保留 {} 份）。"
 
@@ -5043,6 +5061,9 @@ msgstr "位于 {} 下"
 
 msgid "Undid {}"
 msgstr "已撤销：{}"
+
+msgid "Undid {}, but only the plain text came back: the formatting was no longer kept"
+msgstr "已撤销：{}，但只恢复了纯文本：格式已不再保留"
 
 msgid "Undo"
 msgstr "撤销"

@@ -69,6 +69,8 @@ pub(crate) enum Work {
     },
     /// Writes what was read into the library; what to write travels in [`Source::Apply`].
     Apply,
+    /// The weekly integrity check.
+    Check,
 }
 
 /// Which step a job is, so the controller knows what to apply.
@@ -86,6 +88,9 @@ pub enum ArchiveOp {
     Decode,
     /// Writing what was read (an import, a restore, a rebuild) into the library.
     Apply,
+    /// The weekly integrity check. It is not the user's archive step: it takes no slot and the
+    /// backup and export buttons stay usable.
+    Check,
 }
 
 /// What a finished job made.
@@ -105,6 +110,8 @@ pub enum Made {
     Decoded(Box<Result<Ready, snipdeck_portable::Error>>),
     /// What an apply wrote.
     Applied(Box<Wrote>),
+    /// What the integrity check found (empty when healthy).
+    Checked(Vec<String>),
 }
 
 /// What an apply wrote.
@@ -335,6 +342,9 @@ impl Source {
 pub struct ArchiveJob {
     pub(crate) op: ArchiveOp,
     pub(crate) work: Work,
+    /// Another job to offload beside this one: a scheduler tick hands out one value, and
+    /// [`crate::maintenance::spawn_backup`] starts both.
+    pub(crate) also: Option<Box<ArchiveJob>>,
     pub(crate) source: Source,
 }
 
@@ -399,6 +409,11 @@ impl ArchiveJob {
     pub fn run(mut self) -> ArchiveDone {
         let op = self.op;
         let made = match std::mem::replace(&mut self.source, Source::InPlace) {
+            // A check of the database itself, not a read of its content.
+            Source::Reader(reader) if matches!(self.work, Work::Check) => reader
+                .check_integrity()
+                .map(Made::Checked)
+                .map_err(|e| JobError::other(e.to_string())),
             Source::Reader(reader) => self.run_on(reader.as_ref()),
             Source::Failed(e) => Err(e),
             Source::InPlace => Err(JobError::other("no data folder to read")),
@@ -488,7 +503,7 @@ impl ArchiveJob {
                 }
                 Ok(Made::Backup(outcome))
             }
-            Work::Decode { .. } | Work::Rebuild { .. } | Work::Apply => {
+            Work::Decode { .. } | Work::Rebuild { .. } | Work::Apply | Work::Check => {
                 Err(JobError::other("not an archive step"))
             }
             Work::Export { path, now } => {
@@ -516,7 +531,7 @@ impl ArchiveJob {
         match &self.work {
             Work::Export { path, .. } => Some(path),
             Work::Rebuild { salvage, .. } => Some(salvage),
-            Work::Backup { .. } | Work::Decode { .. } | Work::Apply => None,
+            Work::Backup { .. } | Work::Decode { .. } | Work::Apply | Work::Check => None,
         }
     }
 }

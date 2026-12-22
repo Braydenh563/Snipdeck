@@ -366,14 +366,14 @@ msgstr "Otra app usa {}: usa el ratón para esas"
 msgid "Another app uses this shortcut. Choose another in Settings."
 msgstr "Otra app usa este atajo. Elige otro en Configuración."
 
-msgid "Another backup or export is still running. Try again when it has finished."
-msgstr "Otra copia de seguridad o exportación sigue en curso. Inténtalo de nuevo cuando termine."
-
 msgid "Another board already has this name."
 msgstr "Otro tablero ya tiene este nombre."
 
 msgid "Another item already uses this trigger."
 msgstr "Otro fragmento ya usa este activador."
+
+msgid "Another job on your library is still running. Try again when it has finished."
+msgstr "odavía hay en curso otra tarea en tu biblioteca. Inténtalo de nuevo cuando termine."
 
 msgid "Another list on this board already has this name."
 msgstr "Otra lista de este tablero ya tiene este nombre."
@@ -987,8 +987,8 @@ msgstr "No se pudo cambiar el menú contextual del Explorador"
 msgid "Couldn’t change the Windows startup entry"
 msgstr "No se pudo cambiar la entrada de inicio de Windows"
 
-msgid "Couldn’t clear old items out of the Trash. Restart Snipdeck to try again; if it keeps failing, check that the data folder can be written to."
-msgstr "No se pudo vaciar la Papelera de fragmentos antiguos. Reinicia Snipdeck para intentarlo de nuevo; si sigue fallando, comprueba que se pueda escribir en la carpeta de datos."
+msgid "Couldn’t clear old items out of the Trash, so nothing was removed. Restart Snipdeck to try again; if it keeps failing, check that the data folder can be written to."
+msgstr "No se pudieron quitar los fragmentos antiguos de la Papelera, así que no se eliminó nada. Reinicia Snipdeck para volver a intentarlo; si sigue fallando, comprueba que se pueda escribir en la carpeta de datos."
 
 msgid "Couldn’t erase everything. Quit Snipdeck and try again."
 msgstr "No se pudo borrar todo. Cierra Snipdeck e inténtalo de nuevo."
@@ -1106,6 +1106,9 @@ msgstr "No se pudo abrir este fragmento"
 
 msgid "Couldn’t pick a colour from the screen"
 msgstr "No se pudo tomar un color de la pantalla"
+
+msgid "Couldn’t put back what you had copied: another program kept the clipboard busy"
+msgstr "No se pudo restaurar lo que habías copiado: otro programa mantuvo ocupado el portapapeles"
 
 msgid "Couldn’t reach the clipboard. Another app may be using it."
 msgstr "No se pudo acceder al portapapeles. Puede que otra aplicación lo esté usando."
@@ -2879,6 +2882,12 @@ msgstr "Nada usado todavía"
 msgid "Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped."
 msgstr "No se añadió nada. Se omiten las carpetas y los archivos o imágenes vacíos, demasiado grandes o ilegibles."
 
+msgid "Nothing was pasted: another window came to the front. Go back to the first one and try again."
+msgstr "No se pegó nada: otra ventana pasó al frente. Vuelve a la primera e inténtalo de nuevo."
+
+msgid "Nothing was removed."
+msgstr "No se eliminó nada."
+
 msgid "Nothing with this tag matches “{}”."
 msgstr "Nada con esta etiqueta coincide con “{}”."
 
@@ -2917,6 +2926,9 @@ msgstr "Sobre este color"
 
 msgid "On white"
 msgstr "Sobre blanco"
+
+msgid "Only part of the template was pasted: another program kept the clipboard busy"
+msgstr "Solo se pegó una parte de la plantilla: otro programa mantuvo ocupado el portapapeles"
 
 msgid "Only text that has been typed counts: while an input method (Japanese, Chinese) is still composing, nothing expands until you commit the text."
 msgstr "Solo cuenta el texto ya escrito: mientras un método de entrada (japonés, chino) sigue componiendo, no se expande nada hasta que confirmes el texto."
@@ -4274,6 +4286,9 @@ msgstr "Snipdeck no tiene cuenta, ni servidor, ni telemetría, y no abre ningún
 msgid "Snipdeck is already running, but it did not answer.\n\nIf it is stuck, end Snipdeck in Task Manager and start it again. If it runs as administrator, close it from its tray icon and start it again."
 msgstr "Snipdeck ya se está ejecutando, pero no respondió.\n\nSi está bloqueado, ciérralo desde el Administrador de tareas y vuelve a iniciar Snipdeck. Si se ejecuta como administrador, ciérralo desde el icono de la bandeja y vuelve a iniciarlo."
 
+msgid "Snipdeck is checking your library. Try again when the check has finished."
+msgstr "Snipdeck está comprobando tu biblioteca. Vuelve a intentarlo cuando termine la comprobación."
+
 msgid "Snipdeck is running. Press {} or use the tray icon."
 msgstr "Snipdeck se está ejecutando. Pulsa {} o usa el icono de la bandeja."
 
@@ -4709,6 +4724,9 @@ msgstr "La lista admite como máximo {} programas."
 msgid "The list “{}” is deleted for good, with {}. This can’t be undone."
 msgstr "La lista «{}» se elimina definitivamente, con {}. No se puede deshacer."
 
+msgid "The master password could not be changed. Nothing was changed. If this keeps failing, clear Recent and try again."
+msgstr "No se pudo cambiar la contraseña maestra. No se cambió nada. Si sigue fallando, vacía Recientes y vuelve a intentarlo."
+
 msgid "The newest backup is from {}, {} days ago ({} kept)."
 msgstr "La última copia de seguridad es del {}, hace {} días ({} guardadas)."
 
@@ -5082,6 +5100,9 @@ msgstr "Bajo {}"
 
 msgid "Undid {}"
 msgstr "Se deshizo: {}"
+
+msgid "Undid {}, but only the plain text came back: the formatting was no longer kept"
+msgstr "Se deshizo: {}, pero solo se recuperó el texto sin formato: el formato ya no estaba guardado"
 
 msgid "Undo"
 msgstr "Deshacer"

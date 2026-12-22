@@ -28,6 +28,17 @@ pub(crate) const CREATE: &str = "CREATE VIRTUAL TABLE item_fts USING fts5 (
 );
 INSERT INTO item_fts (item_fts, rank) VALUES ('secure-delete', 1);";
 
+/// The most bytes of an item's text that are indexed. Indexing runs on every save, on the
+/// caller's thread, and costs about 50 ms per MiB (release build) and several times the text's
+/// size on disk, so search reads only the start of a very long text. The title is indexed whole.
+pub const BODY_INDEX_LIMIT: usize = 256 << 10;
+
+/// The start of `body` that the index takes: at most [`BODY_INDEX_LIMIT`] bytes, cut between
+/// characters.
+fn indexed(body: &str) -> &str {
+    &body[..body.floor_char_boundary(BODY_INDEX_LIMIT)]
+}
+
 /// `text` as a quoted FTS5 string: inside quotes every operator is ordinary text, and the only
 /// character that could end the quote, `"`, is doubled, so no input is a syntax error.
 fn quoted(text: &str) -> String {
@@ -197,7 +208,7 @@ fn write_row(conn: &Connection, seq: i64, title: &str, body: &str) -> Result<()>
     conn.execute("DELETE FROM item_fts WHERE rowid = ?1", [seq])?;
     conn.execute(
         "INSERT INTO item_fts (rowid, title, body) VALUES (?1, ?2, ?3)",
-        params![seq, fold(title), fold(body)],
+        params![seq, fold(title), fold(indexed(body))],
     )?;
     Ok(())
 }

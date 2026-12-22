@@ -164,6 +164,9 @@ export global ToastTexts {
     pure public function master-not-changed() -> string {
         return @tr("The library could not be unlocked or changed. Nothing was changed.");
     }
+    pure public function master-re-seal-failed() -> string {
+        return @tr("The master password could not be changed. Nothing was changed. If this keeps failing, clear Recent and try again.");
+    }
     // A palette copied whole: how many colours, and the way (by position in the palette menu's "Copy all as" rows).
     pure public function palette-copied(count: int, how: int) -> string {
         return @tr("Copied {} colour as {}" | "Copied {} colours as {}" % count, count,
@@ -394,6 +397,9 @@ export global ToastTexts {
     pure public function undone(action: string) -> string {
         return @tr("Undid {}", action);
     }
+    pure public function undone-as-text(action: string) -> string {
+        return @tr("Undid {}, but only the plain text came back: the formatting was no longer kept", action);
+    }
     pure public function group-needs-list() -> string {
         return @tr("Open a list to group its items");
     }
@@ -452,8 +458,14 @@ export global ToastTexts {
     pure public function crashed-last-time() -> string {
         return @tr("Snipdeck ran into a problem. Open the log?");
     }
+    pure public function library-being-checked() -> string {
+        return @tr("Snipdeck is checking your library. Try again when the check has finished.");
+    }
+    pure public function delete-failed(cause: int) -> string {
+        return root.change-failed(cause) + " " + @tr("Nothing was removed.");
+    }
     pure public function archive-busy() -> string {
-        return @tr("Another backup or export is still running. Try again when it has finished.");
+        return @tr("Another job on your library is still running. Try again when it has finished.");
     }
     pure public function backup-made() -> string {
         return @tr("Backed up");
@@ -499,7 +511,7 @@ export global ToastTexts {
         return @tr("Couldn’t make today’s backup. Use Back up now in Settings to try again; if it keeps failing, open the data folder from Settings and check that it can be written to.");
     }
     pure public function trash-purge-failed() -> string {
-        return @tr("Couldn’t clear old items out of the Trash. Restart Snipdeck to try again; if it keeps failing, check that the data folder can be written to.");
+        return @tr("Couldn’t clear old items out of the Trash, so nothing was removed. Restart Snipdeck to try again; if it keeps failing, check that the data folder can be written to.");
     }
     pure function restored-count(items: int, in-trash: int) -> string {
         return items == 0 ? @tr("Nothing to restore: your library already has everything in that backup")
@@ -688,6 +700,15 @@ export global ToastTexts {
     }
     pure public function draft-not-saved() -> string {
         return @tr("Couldn’t save a draft of what you typed");
+    }
+    pure public function not-pasted-window-changed() -> string {
+        return @tr("Nothing was pasted: another window came to the front. Go back to the first one and try again.");
+    }
+    pure public function pasted-partly() -> string {
+        return @tr("Only part of the template was pasted: another program kept the clipboard busy");
+    }
+    pure public function clipboard-not-put-back() -> string {
+        return @tr("Couldn’t put back what you had copied: another program kept the clipboard busy");
     }
     pure public function screenshot-failed() -> string {
         return @tr("Couldn’t start the screenshot tool");
