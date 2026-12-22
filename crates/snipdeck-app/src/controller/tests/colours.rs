@@ -1,7 +1,9 @@
 //! The Colours controller: current colour, use (paste or copy), recents, saving to the home
 //! list or any list, the CSS variables export, and a colour picked from the screen.
 
-use snipdeck_colour::{Format as Fmt, Rgba8};
+use snipdeck_colour::{Format as Fmt, Rgba8, title_for};
+
+use crate::item_editor::EditorInput;
 
 use super::*;
 use crate::controller::colour_ctl::SaveTarget;
@@ -1351,4 +1353,50 @@ fn a_colour_paste_waits_for_the_paste_still_restoring_the_clipboard() {
         "{:?}",
         w.ctl.services().clipboard.log
     );
+}
+
+/// Edits the title and text of the saved colour and returns the stored title.
+fn edit_colour(w: &mut World, id: ItemId, title: Option<&str>, text: &str) -> String {
+    w.ctl.open_item_editor(id);
+    let fields = w.ctl.item_editor_view().expect("editor").fields;
+    let input = EditorInput {
+        title: title.map_or_else(|| fields.title.clone(), str::to_owned),
+        content: text.to_owned(),
+        ..fields
+    };
+    w.ctl.item_editor_save(&input);
+    assert!(!w.ctl.item_editor_open(), "saved");
+    w.ctl.store().item(id).expect("item").title
+}
+
+#[test]
+fn an_edited_saved_colour_renames_itself_only_while_its_name_is_automatic() {
+    let mut w = world();
+    let green = Rgba8::rgb(0x0f, 0x6e, 0x56);
+    let new_blue = Rgba8::rgb(0x1d, 0x4e, 0xd8);
+    assert!(w.ctl.save_colour(green, SaveTarget::Home));
+    let id = w
+        .ctl
+        .store()
+        .all_items()
+        .expect("items")
+        .into_iter()
+        .find(|i| i.title == title_for(green))
+        .expect("saved")
+        .id;
+    assert_eq!(
+        edit_colour(&mut w, id, None, "#1D4ED8"),
+        title_for(new_blue)
+    );
+    assert_eq!(
+        edit_colour(&mut w, id, Some("Brand blue"), "#1D4ED8"),
+        "Brand blue"
+    );
+    assert_eq!(edit_colour(&mut w, id, None, "#0F6E56"), "Brand blue");
+    // A title typed in the same edit is the person's own.
+    assert_eq!(
+        edit_colour(&mut w, id, Some(&title_for(green)), "#0F6E56"),
+        title_for(green)
+    );
+    assert_eq!(edit_colour(&mut w, id, Some("Ink"), "#1D4ED8"), "Ink");
 }
