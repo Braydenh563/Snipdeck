@@ -99,6 +99,7 @@ export component AskBar inherits VerticalLayout {
     if root.word != "": HorizontalLayout {
         spacing: Space.s1;
         fill-box := Checkbox {
+            horizontal-stretch: 0;
             a11y-label: @tr("Fill in “{}” to start with", root.word);
             checked <=> root.fill-in;
             changed has-focus => {
