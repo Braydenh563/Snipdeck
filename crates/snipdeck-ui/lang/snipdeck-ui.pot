@@ -1342,7 +1342,7 @@ msgstr ""
 msgid "Couldn’t export your library: the folder can’t be written to. Check it isn’t read-only or in use, then try again."
 msgstr ""
 
-#: ui/import_texts.slint:173
+#: ui/import_texts.slint:176
 msgid "Couldn’t import that."
 msgstr ""
 
@@ -1366,7 +1366,7 @@ msgstr ""
 msgid "Couldn’t import that: the disk is full. Free up some space, then try again."
 msgstr ""
 
-#: ui/toast_texts.slint:557
+#: ui/import_texts.slint:173 ui/toast_texts.slint:557
 msgid "Couldn’t import that: the file is in use by another program or can’t be read. Close the program using it, then try again."
 msgstr ""
 
@@ -6148,7 +6148,7 @@ msgstr ""
 msgid "The Trash is empty"
 msgstr ""
 
-#: ui/import_texts.slint:182
+#: ui/import_texts.slint:185
 msgid "The Windows clipboard history has no text in it yet. Copy some text, then try again."
 msgstr ""
 
@@ -7116,15 +7116,15 @@ msgstr ""
 msgid "Windows accent follows your Windows personalisation."
 msgstr ""
 
-#: ui/import_texts.slint:186
+#: ui/import_texts.slint:189
 msgid "Windows clipboard history"
 msgstr ""
 
-#: ui/import_texts.slint:176
+#: ui/import_texts.slint:179
 msgid "Windows clipboard history is turned off. Turn it on in Windows Settings > System > Clipboard, copy some text, then try again."
 msgstr ""
 
-#: ui/import_texts.slint:179
+#: ui/import_texts.slint:182
 msgid "Windows did not let Snipdeck read Windows clipboard history on this PC."
 msgstr ""
 
@@ -8105,7 +8105,7 @@ msgid "{} is never closed; write {} for a literal {}"
 msgstr ""
 
 #: ui/import_texts.slint:35
-msgid "{} is not UTF-8, so it was read as Windows Western text. Check accented letters and symbols."
+msgid "{} is not UTF-8, so it was read as Windows Western text. Check that it reads correctly, accented letters above all."
 msgstr ""
 
 #: ui/import_texts.slint:32

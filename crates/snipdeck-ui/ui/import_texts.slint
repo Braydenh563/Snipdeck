@@ -32,7 +32,7 @@ export global ImportTexts {
         return @tr("{} is not valid UTF-8, so characters that could not be read were replaced.", name);
     }
     pure public function windows-text(name: string) -> string {
-        return @tr("{} is not UTF-8, so it was read as Windows Western text. Check accented letters and symbols.", name);
+        return @tr("{} is not UTF-8, so it was read as Windows Western text. Check that it reads correctly, accented letters above all.", name);
     }
     pure public function too-large(name: string, size: string) -> string {
         return @tr("{} is {}, over the 5 MB limit for text, and was skipped.", name, size);
@@ -168,6 +168,9 @@ export global ImportTexts {
     }
     pure public function problem-too-new() -> string {
         return @tr("That file is from a newer Snipdeck. Update Snipdeck to import it.");
+    }
+    pure public function problem-in-use() -> string {
+        return @tr("Couldn’t import that: the file is in use by another program or can’t be read. Close the program using it, then try again.");
     }
     pure public function problem-failed() -> string {
         return @tr("Couldn’t import that.");

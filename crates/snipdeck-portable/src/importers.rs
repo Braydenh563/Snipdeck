@@ -149,10 +149,17 @@ const HIGH_CONTROLS: [char; 32] = [
 ];
 
 /// `bytes` read as Windows-1252, or `None` when they are more likely something else: binary (a
-/// NUL), damaged UTF-8 (some of it does decode beyond ASCII), or an encoding that uses a byte
-/// Windows-1252 has no character for (Shift-JIS does).
+/// NUL), damaged UTF-8 (more of it decodes beyond ASCII than does not), or a byte Windows-1252
+/// has no character for. Other single-byte and Asian code pages often pass, which is why the
+/// report asks the person to check the text.
 fn windows_1252(bytes: &[u8]) -> Option<String> {
-    if bytes.contains(&0) || bytes.utf8_chunks().any(|c| !c.valid().is_ascii()) {
+    // Counted, not "any": a pair such as `ß“` is also valid UTF-8.
+    let (mut decoded, mut broken) = (0_usize, 0_usize);
+    for chunk in bytes.utf8_chunks() {
+        decoded += chunk.valid().chars().filter(|c| !c.is_ascii()).count();
+        broken += usize::from(!chunk.invalid().is_empty());
+    }
+    if bytes.contains(&0) || decoded > broken {
         return None;
     }
     bytes

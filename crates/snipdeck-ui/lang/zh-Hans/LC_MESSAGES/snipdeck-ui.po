@@ -6051,8 +6051,8 @@ msgstr "{} 从未关闭;请在该部分之后添加 {}"
 msgid "{} is never closed; write {} for a literal {}"
 msgstr "{} 从未关闭;请写 {} 表示字面的 {}"
 
-msgid "{} is not UTF-8, so it was read as Windows Western text. Check accented letters and symbols."
-msgstr "{} 不是 UTF-8 编码，已按 Windows 西欧文本读取。请检查带重音的字母和符号。"
+msgid "{} is not UTF-8, so it was read as Windows Western text. Check that it reads correctly, accented letters above all."
+msgstr "{} 不是 UTF-8 编码，已按 Windows 西欧文本读取。请检查内容是否正确，尤其是带重音的字母。"
 
 msgid "{} is not valid UTF-8, so characters that could not be read were replaced."
 msgstr "{} 不是有效的 UTF-8 编码，无法读取的字符已被替换。"

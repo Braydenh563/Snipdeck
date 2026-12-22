@@ -165,6 +165,8 @@ pub enum ImportProblem {
     HistoryUnavailable,
     /// The clipboard history holds no text.
     HistoryEmpty,
+    /// Another program holds the file, or it may not be read.
+    InUse,
     /// Anything else (the library could not be written, the file is over the safety limits).
     Failed,
 }
@@ -228,6 +230,15 @@ fn problem_of(source: &ImportSource, error: &snipdeck_portable::Error) -> Import
     match error {
         E::File { .. } | E::Io(_) => ImportProblem::Unreadable,
         E::FormatTooNew { .. } => ImportProblem::TooNew,
+        // The Ditto reader passes a database error on only when the file is busy or closed to it.
+        E::Sqlite(e)
+            if matches!(
+                snipdeck_store::Trouble::of_sqlite(e),
+                snipdeck_store::Trouble::InUse | snipdeck_store::Trouble::NotAllowed
+            ) =>
+        {
+            ImportProblem::InUse
+        }
         E::NotAnArchive(_)
         | E::UnsafeEntry { .. }
         | E::MissingEntry(_)

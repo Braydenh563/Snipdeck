@@ -93,7 +93,7 @@ fn a_windows_1252_text_file_in_a_folder_keeps_its_accents() {
 #[test]
 fn damaged_utf8_and_other_encodings_are_not_taken_for_windows_text() {
     for bytes in [
-        "Abbreviation,Content\n;a,caf\u{e9} "
+        "Abbreviation,Content\n;a,\u{fc}ber caf\u{e9} "
             .as_bytes()
             .iter()
             .copied()
@@ -109,6 +109,18 @@ fn damaged_utf8_and_other_encodings_are_not_taken_for_windows_text() {
             }]
         );
     }
+}
+
+/// Some Windows-1252 pairs are also valid UTF-8 (German `\u{df}\u{201c}` is DF 93): one such
+/// pair among other accented bytes does not spoil the file.
+#[test]
+fn a_windows_file_with_a_pair_that_looks_like_utf8_is_still_read() {
+    let (report, s) = textexpander(b"Abbreviation,Content\n;a,\x84Gru\xdf\x93 aus M\xfcnchen\n");
+    assert_eq!(texts(&s), ["\u{201e}Gru\u{df}\u{201c} aus M\u{fc}nchen"]);
+    assert!(matches!(
+        report.warnings.as_slice(),
+        [Warning::WindowsText { .. }]
+    ));
 }
 
 // A1-12
@@ -158,6 +170,15 @@ fn headers_in_the_apps_languages_are_recognised() {
     assert_eq!(report.warnings, []);
 }
 
+/// A file with no header row whose first snippet's text happens to be a column word in another
+/// language keeps that row, and its triggers.
+#[test]
+fn one_local_column_word_does_not_make_a_data_row_a_header() {
+    let (report, s) = textexpander(b";t,texto,Insert word\n;b,bee,B\n");
+    assert_eq!(texts(&s), ["texto", "bee"]);
+    assert_eq!(report.items_added, 2);
+}
+
 // A1-11
 
 #[test]
@@ -183,8 +204,10 @@ fn groups_folded_into_the_default_list_are_counted() {
     }
     // A second item of a folded group does not count it twice.
     csv.push_str(",more,more,group 1002\n");
+    // Nor is an item with no group one.
+    csv.push_str(",loose,loose,\n");
     let (report, _) = textexpander(csv.as_bytes());
-    assert_eq!(report.items_added, 1004);
+    assert_eq!(report.items_added, 1005);
     assert_eq!(
         report.warnings,
         [note(Note::GroupsFolded {
@@ -267,6 +290,20 @@ fn a_ditto_clip_with_no_date_is_dated_now_and_an_unreadable_row_is_counted() {
     assert_eq!(s.items(list).unwrap()[0].created_at, at(9));
     assert_eq!(report.items_skipped, 1);
     assert_eq!(report.warnings, [note(Note::ClipsUnreadable { count: 1 })]);
+}
+
+#[test]
+fn an_undated_ditto_clip_sorts_as_the_newest() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("Data.db");
+    drop(ditto_db(
+        &path,
+        "INSERT INTO Main VALUES (1, NULL, 'undated', 0, 0, -1);
+         INSERT INTO Main VALUES (2, 100, 'old', 0, 0, -1);",
+    ));
+    let mut s = store();
+    import_ditto(&mut s, &path, at(9), &ImportOptions::default()).unwrap();
+    assert_eq!(texts(&s), ["undated", "old"]);
 }
 
 /// A busy database is not "not a Ditto database".

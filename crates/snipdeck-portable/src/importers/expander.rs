@@ -270,8 +270,11 @@ pub(crate) fn decode_snips(
             .unwrap_or_else(|| default_list.to_owned());
         let mut key = name_key(&group);
         if !by_key.contains_key(&key) && by_key.len() >= MAX_LISTS {
-            folded.insert(key);
-            key = name_key(default_list);
+            let into = name_key(default_list);
+            if key != into {
+                folded.insert(key);
+            }
+            key = into;
         }
         let slot = if let Some(slot) = by_key.get(&key) {
             *slot

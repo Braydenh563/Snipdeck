@@ -734,6 +734,7 @@ pub fn import_problem_text(
             texts.invoke_problem_not_phraseexpress()
         }
         ImportProblem::TooNew => texts.invoke_problem_too_new(),
+        ImportProblem::InUse => texts.invoke_problem_in_use(),
         ImportProblem::HistoryOff => texts.invoke_problem_history_off(),
         ImportProblem::HistoryUnavailable => texts.invoke_problem_history_unavailable(),
         ImportProblem::HistoryEmpty => texts.invoke_problem_history_empty(),

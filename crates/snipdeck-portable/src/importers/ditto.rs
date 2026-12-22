@@ -166,7 +166,7 @@ pub fn decode_ditto(
     for key in keys {
         let mut members = by_list.remove(&key).unwrap_or_default();
         // Newest first, ties by id.
-        members.sort_by_key(|c| std::cmp::Reverse((c.date, c.id)));
+        members.sort_by_key(|c| std::cmp::Reverse((c.date.unwrap_or(i64::MAX), c.id)));
         let name = match key {
             None => "Ditto history".to_owned(),
             Some(id) => group_path(&groups, id),

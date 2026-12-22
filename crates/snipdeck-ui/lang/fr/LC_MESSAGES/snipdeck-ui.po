@@ -6110,8 +6110,8 @@ msgstr "{} n’est jamais fermé ; ajoutez {} après la partie"
 msgid "{} is never closed; write {} for a literal {}"
 msgstr "{} n’est jamais fermé ; écrivez {} pour un {} littéral"
 
-msgid "{} is not UTF-8, so it was read as Windows Western text. Check accented letters and symbols."
-msgstr "{} n’est pas en UTF-8 et a donc été lu comme du texte Windows occidental. Vérifiez les lettres accentuées et les symboles."
+msgid "{} is not UTF-8, so it was read as Windows Western text. Check that it reads correctly, accented letters above all."
+msgstr "{} n’est pas en UTF-8 et a donc été lu comme du texte Windows occidental. Vérifiez qu’il se lit correctement, surtout les lettres accentuées."
 
 msgid "{} is not valid UTF-8, so characters that could not be read were replaced."
 msgstr "{} n’est pas en UTF-8 valide : les caractères illisibles ont été remplacés."

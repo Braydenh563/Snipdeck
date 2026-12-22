@@ -6051,8 +6051,8 @@ msgstr "{} が閉じられていません。その部分の後に {} を追加�
 msgid "{} is never closed; write {} for a literal {}"
 msgstr "{} が閉じられていません。{} と書くと文字としての {} になります"
 
-msgid "{} is not UTF-8, so it was read as Windows Western text. Check accented letters and symbols."
-msgstr "{} は UTF-8 ではないため、Windows の欧文テキストとして読み込みました。アクセント付き文字や記号を確認してください。"
+msgid "{} is not UTF-8, so it was read as Windows Western text. Check that it reads correctly, accented letters above all."
+msgstr "{} は UTF-8 ではないため、Windows の欧文テキストとして読み込みました。正しく読めるか、特にアクセント付き文字を確認してください。"
 
 msgid "{} is not valid UTF-8, so characters that could not be read were replaced."
 msgstr "{} は有効な UTF-8 ではないため、読めない文字は置き換えられました。"

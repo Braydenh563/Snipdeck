@@ -238,6 +238,22 @@ fn a_malformed_beeftext_file_is_not_this_kind() {
     }
 }
 
+/// A Ditto database that Ditto is writing is in use, not "not a Ditto file".
+#[test]
+fn a_busy_ditto_database_says_it_is_in_use() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("Ditto.db");
+    let holder = rusqlite::Connection::open(&path).unwrap();
+    holder
+        .execute_batch("CREATE TABLE Main(lID INTEGER); BEGIN EXCLUSIVE")
+        .unwrap();
+    let mut ctl = rig_on(Store::open_in_memory().unwrap());
+    assert_eq!(
+        ctl.preview_import(&ImportSource::Ditto(path)),
+        Err(ImportProblem::InUse)
+    );
+}
+
 #[test]
 fn a_file_that_is_not_what_was_chosen_is_a_problem_not_a_panic() {
     let dir = tempfile::tempdir().unwrap();

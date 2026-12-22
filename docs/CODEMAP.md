@@ -1726,52 +1726,52 @@ ImportPreview | crates/snipdeck-app/src/controller/settings_ctl.rs:122
 impl ImportPreview | crates/snipdeck-app/src/controller/settings_ctl.rs:145
 is_empty | crates/snipdeck-app/src/controller/settings_ctl.rs:148
 ImportProblem | crates/snipdeck-app/src/controller/settings_ctl.rs:155
-ImportKind | crates/snipdeck-app/src/controller/settings_ctl.rs:174
-impl ImportSource | crates/snipdeck-app/src/controller/settings_ctl.rs:193
-of | crates/snipdeck-app/src/controller/settings_ctl.rs:196
-kind | crates/snipdeck-app/src/controller/settings_ctl.rs:211
-problem_of | crates/snipdeck-app/src/controller/settings_ctl.rs:226
-is_library_file | crates/snipdeck-app/src/controller/settings_ctl.rs:251
-wipe_library | crates/snipdeck-app/src/controller/settings_ctl.rs:280
-erase_backup_files | crates/snipdeck-app/src/controller/settings_ctl.rs:302
-export_path | crates/snipdeck-app/src/controller/settings_ctl.rs:315
-danger | crates/snipdeck-app/src/controller/settings_ctl.rs:332
-impl Controller<Store, C, K, T> | crates/snipdeck-app/src/controller/settings_ctl.rs:339
-today | crates/snipdeck-app/src/controller/settings_ctl.rs:347
-set_backup_folder | crates/snipdeck-app/src/controller/settings_ctl.rs:352
-library_id | crates/snipdeck-app/src/controller/settings_ctl.rs:359
-set_backups_keep | crates/snipdeck-app/src/controller/settings_ctl.rs:365
-tray_icon_present | crates/snipdeck-app/src/controller/settings_ctl.rs:383
-copy_text | crates/snipdeck-app/src/controller/settings_ctl.rs:389
-settings_look | crates/snipdeck-app/src/controller/settings_ctl.rs:408
-settings_toast | crates/snipdeck-app/src/controller/settings_ctl.rs:414
-begin_restore_backup | crates/snipdeck-app/src/controller/settings_ctl.rs:421
-begin_rebuild_from_backup | crates/snipdeck-app/src/controller/settings_ctl.rs:435
-begin_rebuild_pass | crates/snipdeck-app/src/controller/settings_ctl.rs:484
-finish_rebuild | crates/snipdeck-app/src/controller/settings_ctl.rs:500
-finish_apply | crates/snipdeck-app/src/controller/settings_ctl.rs:593
-finish_swap | crates/snipdeck-app/src/controller/settings_ctl.rs:617
-rebuild_end | crates/snipdeck-app/src/controller/settings_ctl.rs:659
-sensitive_count | crates/snipdeck-app/src/controller/settings_ctl.rs:709
-swap_in_fresh | crates/snipdeck-app/src/controller/settings_ctl.rs:725
-roll_back | crates/snipdeck-app/src/controller/settings_ctl.rs:783
-reopen_original | crates/snipdeck-app/src/controller/settings_ctl.rs:796
-begin_import | crates/snipdeck-app/src/controller/settings_ctl.rs:826
-begin_import_preview | crates/snipdeck-app/src/controller/settings_ctl.rs:865
-begin_restore_preview | crates/snipdeck-app/src/controller/settings_ctl.rs:875
-set_install_triggers | crates/snipdeck-app/src/controller/settings_ctl.rs:884
-begin_apply_import | crates/snipdeck-app/src/controller/settings_ctl.rs:889
-finish_import | crates/snipdeck-app/src/controller/settings_ctl.rs:900
-import_failed | crates/snipdeck-app/src/controller/settings_ctl.rs:965
-finish_import_write | crates/snipdeck-app/src/controller/settings_ctl.rs:976
-erase_library | crates/snipdeck-app/src/controller/settings_ctl.rs:1018
-Carry | crates/snipdeck-app/src/controller/settings_ctl.rs:1100
-MAX_REBUILD_PASSES | crates/snipdeck-app/src/controller/settings_ctl.rs:1109
-Swapping | crates/snipdeck-app/src/controller/settings_ctl.rs:1113
-Swap | crates/snipdeck-app/src/controller/settings_ctl.rs:1125
-erase_tests | crates/snipdeck-app/src/controller/settings_ctl.rs:1135
-erase_removes_this_librarys_backups_in_a_chosen_folder_only | crates/snipdeck-app/src/controller/settings_ctl.rs:1139
-erase_deletes_the_library_and_leaves_what_is_not_ours | crates/snipdeck-app/src/controller/settings_ctl.rs:1169
+ImportKind | crates/snipdeck-app/src/controller/settings_ctl.rs:176
+impl ImportSource | crates/snipdeck-app/src/controller/settings_ctl.rs:195
+of | crates/snipdeck-app/src/controller/settings_ctl.rs:198
+kind | crates/snipdeck-app/src/controller/settings_ctl.rs:213
+problem_of | crates/snipdeck-app/src/controller/settings_ctl.rs:228
+is_library_file | crates/snipdeck-app/src/controller/settings_ctl.rs:262
+wipe_library | crates/snipdeck-app/src/controller/settings_ctl.rs:291
+erase_backup_files | crates/snipdeck-app/src/controller/settings_ctl.rs:313
+export_path | crates/snipdeck-app/src/controller/settings_ctl.rs:326
+danger | crates/snipdeck-app/src/controller/settings_ctl.rs:343
+impl Controller<Store, C, K, T> | crates/snipdeck-app/src/controller/settings_ctl.rs:350
+today | crates/snipdeck-app/src/controller/settings_ctl.rs:358
+set_backup_folder | crates/snipdeck-app/src/controller/settings_ctl.rs:363
+library_id | crates/snipdeck-app/src/controller/settings_ctl.rs:370
+set_backups_keep | crates/snipdeck-app/src/controller/settings_ctl.rs:376
+tray_icon_present | crates/snipdeck-app/src/controller/settings_ctl.rs:394
+copy_text | crates/snipdeck-app/src/controller/settings_ctl.rs:400
+settings_look | crates/snipdeck-app/src/controller/settings_ctl.rs:419
+settings_toast | crates/snipdeck-app/src/controller/settings_ctl.rs:425
+begin_restore_backup | crates/snipdeck-app/src/controller/settings_ctl.rs:432
+begin_rebuild_from_backup | crates/snipdeck-app/src/controller/settings_ctl.rs:446
+begin_rebuild_pass | crates/snipdeck-app/src/controller/settings_ctl.rs:495
+finish_rebuild | crates/snipdeck-app/src/controller/settings_ctl.rs:511
+finish_apply | crates/snipdeck-app/src/controller/settings_ctl.rs:604
+finish_swap | crates/snipdeck-app/src/controller/settings_ctl.rs:628
+rebuild_end | crates/snipdeck-app/src/controller/settings_ctl.rs:670
+sensitive_count | crates/snipdeck-app/src/controller/settings_ctl.rs:720
+swap_in_fresh | crates/snipdeck-app/src/controller/settings_ctl.rs:736
+roll_back | crates/snipdeck-app/src/controller/settings_ctl.rs:794
+reopen_original | crates/snipdeck-app/src/controller/settings_ctl.rs:807
+begin_import | crates/snipdeck-app/src/controller/settings_ctl.rs:837
+begin_import_preview | crates/snipdeck-app/src/controller/settings_ctl.rs:876
+begin_restore_preview | crates/snipdeck-app/src/controller/settings_ctl.rs:886
+set_install_triggers | crates/snipdeck-app/src/controller/settings_ctl.rs:895
+begin_apply_import | crates/snipdeck-app/src/controller/settings_ctl.rs:900
+finish_import | crates/snipdeck-app/src/controller/settings_ctl.rs:911
+import_failed | crates/snipdeck-app/src/controller/settings_ctl.rs:976
+finish_import_write | crates/snipdeck-app/src/controller/settings_ctl.rs:987
+erase_library | crates/snipdeck-app/src/controller/settings_ctl.rs:1029
+Carry | crates/snipdeck-app/src/controller/settings_ctl.rs:1111
+MAX_REBUILD_PASSES | crates/snipdeck-app/src/controller/settings_ctl.rs:1120
+Swapping | crates/snipdeck-app/src/controller/settings_ctl.rs:1124
+Swap | crates/snipdeck-app/src/controller/settings_ctl.rs:1136
+erase_tests | crates/snipdeck-app/src/controller/settings_ctl.rs:1146
+erase_removes_this_librarys_backups_in_a_chosen_folder_only | crates/snipdeck-app/src/controller/settings_ctl.rs:1150
+erase_deletes_the_library_and_leaves_what_is_not_ours | crates/snipdeck-app/src/controller/settings_ctl.rs:1180
 
 ### crates/snipdeck-app/src/controller/symbol_ctl.rs
 
@@ -6215,38 +6215,38 @@ undo_tip | crates/snipdeck-app/src/wording.rs:679
 redo_tip | crates/snipdeck-app/src/wording.rs:690
 toast_edit_label | crates/snipdeck-app/src/wording.rs:701
 import_problem_text | crates/snipdeck-app/src/wording.rs:716
-history_source_name | crates/snipdeck-app/src/wording.rs:747
-toast_button_text | crates/snipdeck-app/src/wording.rs:754
-use_label_text | crates/snipdeck-app/src/wording.rs:780
-paste_stack_idle_text | crates/snipdeck-app/src/wording.rs:794
-app_menu_text | crates/snipdeck-app/src/wording.rs:801
-app_menu_shortcut | crates/snipdeck-app/src/wording.rs:846
-item_menu_shortcut | crates/snipdeck-app/src/wording.rs:859
-item_menu_label | crates/snipdeck-app/src/wording.rs:889
-PaletteChoice | crates/snipdeck-app/src/wording.rs:925
-palette_choice | crates/snipdeck-app/src/wording.rs:938
-GridWords | crates/snipdeck-app/src/wording.rs:958
-with_decimal_mark | crates/snipdeck-app/src/wording.rs:971
-palette_grid_words | crates/snipdeck-app/src/wording.rs:985
-transform_name | crates/snipdeck-app/src/wording.rs:1043
-symbol_menu_entry | crates/snipdeck-app/src/wording.rs:1070
-board_menu_text | crates/snipdeck-app/src/wording.rs:1115
-int | crates/snipdeck-app/src/wording.rs:1133
-name_error_text | crates/snipdeck-app/src/wording.rs:1139
-tag_rename_error_text | crates/snipdeck-app/src/wording.rs:1157
-delete_hint_text | crates/snipdeck-app/src/wording.rs:1172
-size_text | crates/snipdeck-app/src/wording.rs:1188
-attachment_name_text | crates/snipdeck-app/src/wording.rs:1208
-attachment_detail_text | crates/snipdeck-app/src/wording.rs:1224
-is_plain_name | crates/snipdeck-app/src/wording.rs:1243
-template_problem_text | crates/snipdeck-app/src/wording.rs:1253
-code | crates/snipdeck-app/src/wording.rs:1258
-duplicate_text | crates/snipdeck-app/src/wording.rs:1362
-template_help_rules | crates/snipdeck-app/src/wording.rs:1375
-editor_problem_text | crates/snipdeck-app/src/wording.rs:1399
-tests | crates/snipdeck-app/src/wording.rs:1450
-a_ratio_takes_the_languages_decimal_mark | crates/snipdeck-app/src/wording.rs:1454
-a_sample_that_is_not_a_number_leaves_the_point | crates/snipdeck-app/src/wording.rs:1461
+history_source_name | crates/snipdeck-app/src/wording.rs:748
+toast_button_text | crates/snipdeck-app/src/wording.rs:755
+use_label_text | crates/snipdeck-app/src/wording.rs:781
+paste_stack_idle_text | crates/snipdeck-app/src/wording.rs:795
+app_menu_text | crates/snipdeck-app/src/wording.rs:802
+app_menu_shortcut | crates/snipdeck-app/src/wording.rs:847
+item_menu_shortcut | crates/snipdeck-app/src/wording.rs:860
+item_menu_label | crates/snipdeck-app/src/wording.rs:890
+PaletteChoice | crates/snipdeck-app/src/wording.rs:926
+palette_choice | crates/snipdeck-app/src/wording.rs:939
+GridWords | crates/snipdeck-app/src/wording.rs:959
+with_decimal_mark | crates/snipdeck-app/src/wording.rs:972
+palette_grid_words | crates/snipdeck-app/src/wording.rs:986
+transform_name | crates/snipdeck-app/src/wording.rs:1044
+symbol_menu_entry | crates/snipdeck-app/src/wording.rs:1071
+board_menu_text | crates/snipdeck-app/src/wording.rs:1116
+int | crates/snipdeck-app/src/wording.rs:1134
+name_error_text | crates/snipdeck-app/src/wording.rs:1140
+tag_rename_error_text | crates/snipdeck-app/src/wording.rs:1158
+delete_hint_text | crates/snipdeck-app/src/wording.rs:1173
+size_text | crates/snipdeck-app/src/wording.rs:1189
+attachment_name_text | crates/snipdeck-app/src/wording.rs:1209
+attachment_detail_text | crates/snipdeck-app/src/wording.rs:1225
+is_plain_name | crates/snipdeck-app/src/wording.rs:1244
+template_problem_text | crates/snipdeck-app/src/wording.rs:1254
+code | crates/snipdeck-app/src/wording.rs:1259
+duplicate_text | crates/snipdeck-app/src/wording.rs:1363
+template_help_rules | crates/snipdeck-app/src/wording.rs:1376
+editor_problem_text | crates/snipdeck-app/src/wording.rs:1400
+tests | crates/snipdeck-app/src/wording.rs:1451
+a_ratio_takes_the_languages_decimal_mark | crates/snipdeck-app/src/wording.rs:1455
+a_sample_that_is_not_a_number_leaves_the_point | crates/snipdeck-app/src/wording.rs:1462
 
 ### crates/snipdeck-colour/src/code.rs
 
@@ -10330,20 +10330,20 @@ TextDecoding | crates/snipdeck-portable/src/importers.rs:84
 decode_text | crates/snipdeck-portable/src/importers.rs:97
 decode_utf8 | crates/snipdeck-portable/src/importers.rs:131
 HIGH_CONTROLS | crates/snipdeck-portable/src/importers.rs:146
-windows_1252 | crates/snipdeck-portable/src/importers.rs:154
-note_decoding | crates/snipdeck-portable/src/importers.rs:168
-import_beeftext | crates/snipdeck-portable/src/importers.rs:183
-import_copyq_json | crates/snipdeck-portable/src/importers.rs:200
-import_ditto | crates/snipdeck-portable/src/importers.rs:217
-import_espanso | crates/snipdeck-portable/src/importers.rs:234
-import_folder | crates/snipdeck-portable/src/importers.rs:251
-import_entries | crates/snipdeck-portable/src/importers.rs:268
-import_phraseexpress_csv | crates/snipdeck-portable/src/importers.rs:286
-import_textexpander_csv | crates/snipdeck-portable/src/importers.rs:303
-tests | crates/snipdeck-portable/src/importers.rs:315
-titles_come_from_the_first_non_blank_line | crates/snipdeck-portable/src/importers.rs:319
-labels_lose_control_characters_and_length | crates/snipdeck-portable/src/importers.rs:327
-decoding_handles_boms_and_garbage | crates/snipdeck-portable/src/importers.rs:334
+windows_1252 | crates/snipdeck-portable/src/importers.rs:155
+note_decoding | crates/snipdeck-portable/src/importers.rs:175
+import_beeftext | crates/snipdeck-portable/src/importers.rs:190
+import_copyq_json | crates/snipdeck-portable/src/importers.rs:207
+import_ditto | crates/snipdeck-portable/src/importers.rs:224
+import_espanso | crates/snipdeck-portable/src/importers.rs:241
+import_folder | crates/snipdeck-portable/src/importers.rs:258
+import_entries | crates/snipdeck-portable/src/importers.rs:275
+import_phraseexpress_csv | crates/snipdeck-portable/src/importers.rs:293
+import_textexpander_csv | crates/snipdeck-portable/src/importers.rs:310
+tests | crates/snipdeck-portable/src/importers.rs:322
+titles_come_from_the_first_non_blank_line | crates/snipdeck-portable/src/importers.rs:326
+labels_lose_control_characters_and_length | crates/snipdeck-portable/src/importers.rs:334
+decoding_handles_boms_and_garbage | crates/snipdeck-portable/src/importers.rs:341
 
 ### crates/snipdeck-portable/src/importers/beeftext.rs
 
@@ -10481,9 +10481,9 @@ LOCAL_NAME | crates/snipdeck-portable/src/importers/csvtable.rs:181
 LOCAL_GROUP | crates/snipdeck-portable/src/importers/csvtable.rs:204
 impl Columns | crates/snipdeck-portable/src/importers/csvtable.rs:225
 from_header | crates/snipdeck-portable/src/importers/csvtable.rs:226
-cell | crates/snipdeck-portable/src/importers/csvtable.rs:243
-Spec | crates/snipdeck-portable/src/importers/csvtable.rs:260
-decode_csv | crates/snipdeck-portable/src/importers/csvtable.rs:275
+cell | crates/snipdeck-portable/src/importers/csvtable.rs:248
+Spec | crates/snipdeck-portable/src/importers/csvtable.rs:265
+decode_csv | crates/snipdeck-portable/src/importers/csvtable.rs:280
 
 ### crates/snipdeck-portable/src/importers/ditto.rs
 
@@ -10573,9 +10573,9 @@ read_capped | crates/snipdeck-portable/src/importers/expander.rs:148
 trigger_of | crates/snipdeck-portable/src/importers/expander.rs:172
 title | crates/snipdeck-portable/src/importers/expander.rs:200
 decode_snips | crates/snipdeck-portable/src/importers/expander.rs:225
-tests | crates/snipdeck-portable/src/importers/expander.rs:323
-a_substituted_literal_with_no_placeholder_is_kept_unescaped | crates/snipdeck-portable/src/importers/expander.rs:327
-no_substitution_and_no_placeholder_keeps_the_original | crates/snipdeck-portable/src/importers/expander.rs:338
+tests | crates/snipdeck-portable/src/importers/expander.rs:326
+a_substituted_literal_with_no_placeholder_is_kept_unescaped | crates/snipdeck-portable/src/importers/expander.rs:330
+no_substitution_and_no_placeholder_keeps_the_original | crates/snipdeck-portable/src/importers/expander.rs:341
 
 ### crates/snipdeck-portable/src/importers/folder.rs
 
@@ -13019,7 +13019,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/tests/help_window.rs` | 17 |
 | `crates/snipdeck-app/tests/history.rs` | 17 |
 | `crates/snipdeck-app/tests/history_bypass.rs` | 1 |
-| `crates/snipdeck-app/tests/import_preview.rs` | 16 |
+| `crates/snipdeck-app/tests/import_preview.rs` | 17 |
 | `crates/snipdeck-app/tests/language.rs` | 1 |
 | `crates/snipdeck-app/tests/language_followers.rs` | 1 |
 | `crates/snipdeck-app/tests/legacy_files.rs` | 3 |
@@ -13147,7 +13147,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-portable/tests/backup_owner.rs` | 6 |
 | `crates/snipdeck-portable/tests/backup_policy.rs` | 9 |
 | `crates/snipdeck-portable/tests/common/mod.rs` | 0 |
-| `crates/snipdeck-portable/tests/content_in.rs` | 12 |
+| `crates/snipdeck-portable/tests/content_in.rs` | 15 |
 | `crates/snipdeck-portable/tests/degrade.rs` | 3 |
 | `crates/snipdeck-portable/tests/expanders.rs` | 34 |
 | `crates/snipdeck-portable/tests/foreign_files.rs` | 4 |

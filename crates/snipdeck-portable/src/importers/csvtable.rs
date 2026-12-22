@@ -230,12 +230,17 @@ impl Columns {
                 wanted.contains(&h.as_str()) || local.contains(&h.as_str())
             })
         };
-        Some(Self {
+        let columns = Self {
             content: find(names.content, LOCAL_CONTENT)?,
             abbreviation: find(names.abbreviation, LOCAL_ABBREVIATION),
             name: find(names.name, LOCAL_NAME),
             group: find(names.group, LOCAL_GROUP),
-        })
+        };
+        // A content column found only by a word of another language needs a second column
+        // beside it: alone, it is as likely a snippet whose text is that word.
+        let english = find(names.content, &[]).is_some();
+        let other = columns.abbreviation.or(columns.name).or(columns.group);
+        (english || other.is_some()).then_some(columns)
     }
 }
 
