@@ -5620,30 +5620,30 @@ impl std::fmt::Debug for SettingsUi | crates/snipdeck-app/src/settings_binding.r
 fmt | crates/snipdeck-app/src/settings_binding.rs:3409
 impl SettingsUi | crates/snipdeck-app/src/settings_binding.rs:3414
 new | crates/snipdeck-app/src/settings_binding.rs:3417
-open | crates/snipdeck-app/src/settings_binding.rs:3539
-window | crates/snipdeck-app/src/settings_binding.rs:3545
-tests | crates/snipdeck-app/src/settings_binding.rs:3551
-autostart_errors_pick_their_toast | crates/snipdeck-app/src/settings_binding.rs:3553
-a_backup_row_names_its_time_when_it_has_one | crates/snipdeck-app/src/settings_binding.rs:3565
-a_hotkey_change_updates_the_rows_in_place | crates/snipdeck-app/src/settings_binding.rs:3580
-the_refusal_sentences_read_in_english | crates/snipdeck-app/src/settings_binding.rs:3601
-only_the_exact_word_confirms_the_erase | crates/snipdeck-app/src/settings_binding.rs:3623
-the_settings_search_ignores_case_and_wants_every_word | crates/snipdeck-app/src/settings_binding.rs:3641
-a_new_shortcut_replaces_only_its_own_action | crates/snipdeck-app/src/settings_binding.rs:3649
-a_shortcut_another_action_has_is_refused_and_names_that_action | crates/snipdeck-app/src/settings_binding.rs:3658
-text_that_is_not_a_shortcut_is_refused | crates/snipdeck-app/src/settings_binding.rs:3670
-applying_the_hotkeys_removes_the_ones_that_are_off | crates/snipdeck-app/src/settings_binding.rs:3681
-a_reserved_chord_is_refused_with_its_reason_not_as_nonsense | crates/snipdeck-app/src/settings_binding.rs:3699
-a_failed_hotkey_with_a_windows_code_or_an_own_conflict_is_kept_for_its_row | crates/snipdeck-app/src/settings_binding.rs:3716
-two_shortcuts_can_swap_chords_in_one_apply | crates/snipdeck-app/src/settings_binding.rs:3733
-a_shortcut_another_program_owns_is_reported_for_its_action | crates/snipdeck-app/src/settings_binding.rs:3766
-program_names_are_trimmed_lower_cased_and_not_repeated | crates/snipdeck-app/src/settings_binding.rs:3780
-a_program_list_has_a_sane_name_length_and_count | crates/snipdeck-app/src/settings_binding.rs:3800
-sizes_read_in_the_unit_a_person_would_use | crates/snipdeck-app/src/settings_binding.rs:3821
-the_dock_to_choice_maps_to_an_edge_and_back | crates/snipdeck-app/src/settings_binding.rs:3832
-the_trigger_segments_map_to_a_trigger_and_back | crates/snipdeck-app/src/settings_binding.rs:3845
-a_shortcut_splits_into_one_chip_per_key | crates/snipdeck-app/src/settings_binding.rs:3855
-every_language_has_a_name_and_a_tag | crates/snipdeck-app/src/settings_binding.rs:3862
+open | crates/snipdeck-app/src/settings_binding.rs:3540
+window | crates/snipdeck-app/src/settings_binding.rs:3546
+tests | crates/snipdeck-app/src/settings_binding.rs:3552
+autostart_errors_pick_their_toast | crates/snipdeck-app/src/settings_binding.rs:3554
+a_backup_row_names_its_time_when_it_has_one | crates/snipdeck-app/src/settings_binding.rs:3566
+a_hotkey_change_updates_the_rows_in_place | crates/snipdeck-app/src/settings_binding.rs:3581
+the_refusal_sentences_read_in_english | crates/snipdeck-app/src/settings_binding.rs:3602
+only_the_exact_word_confirms_the_erase | crates/snipdeck-app/src/settings_binding.rs:3624
+the_settings_search_ignores_case_and_wants_every_word | crates/snipdeck-app/src/settings_binding.rs:3642
+a_new_shortcut_replaces_only_its_own_action | crates/snipdeck-app/src/settings_binding.rs:3650
+a_shortcut_another_action_has_is_refused_and_names_that_action | crates/snipdeck-app/src/settings_binding.rs:3659
+text_that_is_not_a_shortcut_is_refused | crates/snipdeck-app/src/settings_binding.rs:3671
+applying_the_hotkeys_removes_the_ones_that_are_off | crates/snipdeck-app/src/settings_binding.rs:3682
+a_reserved_chord_is_refused_with_its_reason_not_as_nonsense | crates/snipdeck-app/src/settings_binding.rs:3700
+a_failed_hotkey_with_a_windows_code_or_an_own_conflict_is_kept_for_its_row | crates/snipdeck-app/src/settings_binding.rs:3717
+two_shortcuts_can_swap_chords_in_one_apply | crates/snipdeck-app/src/settings_binding.rs:3734
+a_shortcut_another_program_owns_is_reported_for_its_action | crates/snipdeck-app/src/settings_binding.rs:3767
+program_names_are_trimmed_lower_cased_and_not_repeated | crates/snipdeck-app/src/settings_binding.rs:3781
+a_program_list_has_a_sane_name_length_and_count | crates/snipdeck-app/src/settings_binding.rs:3801
+sizes_read_in_the_unit_a_person_would_use | crates/snipdeck-app/src/settings_binding.rs:3822
+the_dock_to_choice_maps_to_an_edge_and_back | crates/snipdeck-app/src/settings_binding.rs:3833
+the_trigger_segments_map_to_a_trigger_and_back | crates/snipdeck-app/src/settings_binding.rs:3846
+a_shortcut_splits_into_one_chip_per_key | crates/snipdeck-app/src/settings_binding.rs:3856
+every_language_has_a_name_and_a_tag | crates/snipdeck-app/src/settings_binding.rs:3863
 
 ### crates/snipdeck-app/src/settings_store.rs
 
@@ -8314,67 +8314,67 @@ has_forbidden_char | crates/snipdeck-platform/src/handover.rs:190
 is_url_argument | crates/snipdeck-platform/src/handover.rs:197
 parse_url | crates/snipdeck-platform/src/handover.rs:212
 is_absolute_windows_path | crates/snipdeck-platform/src/handover.rs:227
-was_delivered | crates/snipdeck-platform/src/handover.rs:247
-reads_files | crates/snipdeck-platform/src/handover.rs:254
-unc_server | crates/snipdeck-platform/src/handover.rs:262
-parse_file | crates/snipdeck-platform/src/handover.rs:273
-parse_save_path | crates/snipdeck-platform/src/handover.rs:297
-classify_argument | crates/snipdeck-platform/src/handover.rs:312
-check_alone | crates/snipdeck-platform/src/handover.rs:329
-MAGIC | crates/snipdeck-platform/src/handover.rs:350
-VERSION | crates/snipdeck-platform/src/handover.rs:351
-KIND_SHOW | crates/snipdeck-platform/src/handover.rs:352
-KIND_FILE | crates/snipdeck-platform/src/handover.rs:353
-KIND_URL | crates/snipdeck-platform/src/handover.rs:354
-KIND_SAVE_FILES | crates/snipdeck-platform/src/handover.rs:355
-KIND_SAVE_PATHS | crates/snipdeck-platform/src/handover.rs:356
-HEADER_LEN | crates/snipdeck-platform/src/handover.rs:357
-DecodeError | crates/snipdeck-platform/src/handover.rs:361
-encode | crates/snipdeck-platform/src/handover.rs:373
-save_payload | crates/snipdeck-platform/src/handover.rs:396
-read_save | crates/snipdeck-platform/src/handover.rs:423
-decode | crates/snipdeck-platform/src/handover.rs:443
-SECTION_BYTES | crates/snipdeck-platform/src/handover.rs:483
-PID_AT | crates/snipdeck-platform/src/handover.rs:484
-LEN_AT | crates/snipdeck-platform/src/handover.rs:485
-FRAME_AT | crates/snipdeck-platform/src/handover.rs:486
-Mailbox | crates/snipdeck-platform/src/handover.rs:493
-impl Mailbox<'a> | crates/snipdeck-platform/src/handover.rs:495
-over | crates/snipdeck-platform/src/handover.rs:498
-set_owner | crates/snipdeck-platform/src/handover.rs:503
-owner | crates/snipdeck-platform/src/handover.rs:509
-put | crates/snipdeck-platform/src/handover.rs:523
-accepts | crates/snipdeck-platform/src/handover.rs:546
-save_pending | crates/snipdeck-platform/src/handover.rs:558
-pending | crates/snipdeck-platform/src/handover.rs:564
-take | crates/snipdeck-platform/src/handover.rs:574
-tests | crates/snipdeck-platform/src/handover.rs:588
-the_url_allow_list_is_exactly_three_words | crates/snipdeck-platform/src/handover.rs:594
-delivery_needs_a_believable_answer_and_a_written_request | crates/snipdeck-platform/src/handover.rs:625
-only_a_file_or_a_save_reads_files | crates/snipdeck-platform/src/handover.rs:634
-a_network_path_names_its_computer | crates/snipdeck-platform/src/handover.rs:641
-a_file_must_be_an_absolute_snipdeck_path | crates/snipdeck-platform/src/handover.rs:657
-an_argument_is_a_url_or_a_file | crates/snipdeck-platform/src/handover.rs:685
-a_request_is_accepted_only_alone | crates/snipdeck-platform/src/handover.rs:701
-frames_round_trip | crates/snipdeck-platform/src/handover.rs:718
-a_path_that_cannot_be_sent_becomes_a_plain_show | crates/snipdeck-platform/src/handover.rs:729
-decode_refuses_everything_encode_does_not_write | crates/snipdeck-platform/src/handover.rs:739
-the_mailbox_carries_the_owner_and_one_request | crates/snipdeck-platform/src/handover.rs:778
-a_damaged_mailbox_still_counts_as_a_launch | crates/snipdeck-platform/src/handover.rs:796
-save | crates/snipdeck-platform/src/handover.rs:811
-save_flags_name_their_mode | crates/snipdeck-platform/src/handover.rs:816
-a_save_takes_absolute_paths_only | crates/snipdeck-platform/src/handover.rs:826
-a_save_is_pending_until_it_is_taken_and_a_show_is_not_one | crates/snipdeck-platform/src/handover.rs:867
-a_pending_save_is_not_overwritten_by_anything_that_cannot_join_it | crates/snipdeck-platform/src/handover.rs:881
-a_selection_that_was_all_refused_travels_as_its_count | crates/snipdeck-platform/src/handover.rs:907
-a_big_selection_keeps_its_first_files_and_counts_the_rest | crates/snipdeck-platform/src/handover.rs:932
-a_save_travels_with_its_paths_only | crates/snipdeck-platform/src/handover.rs:953
-saves_round_trip_with_their_count_left_out | crates/snipdeck-platform/src/handover.rs:968
-a_save_with_nothing_in_it_is_a_plain_show | crates/snipdeck-platform/src/handover.rs:978
-a_path_the_frame_cannot_carry_is_counted_not_dropped | crates/snipdeck-platform/src/handover.rs:988
-decode_refuses_a_hostile_save | crates/snipdeck-platform/src/handover.rs:1002
-the_mailbox_carries_a_save | crates/snipdeck-platform/src/handover.rs:1043
-saves_of_the_same_kind_wait_together_in_the_mailbox | crates/snipdeck-platform/src/handover.rs:1052
+was_delivered | crates/snipdeck-platform/src/handover.rs:246
+reads_files | crates/snipdeck-platform/src/handover.rs:253
+unc_server | crates/snipdeck-platform/src/handover.rs:261
+parse_file | crates/snipdeck-platform/src/handover.rs:272
+parse_save_path | crates/snipdeck-platform/src/handover.rs:296
+classify_argument | crates/snipdeck-platform/src/handover.rs:311
+check_alone | crates/snipdeck-platform/src/handover.rs:328
+MAGIC | crates/snipdeck-platform/src/handover.rs:349
+VERSION | crates/snipdeck-platform/src/handover.rs:350
+KIND_SHOW | crates/snipdeck-platform/src/handover.rs:351
+KIND_FILE | crates/snipdeck-platform/src/handover.rs:352
+KIND_URL | crates/snipdeck-platform/src/handover.rs:353
+KIND_SAVE_FILES | crates/snipdeck-platform/src/handover.rs:354
+KIND_SAVE_PATHS | crates/snipdeck-platform/src/handover.rs:355
+HEADER_LEN | crates/snipdeck-platform/src/handover.rs:356
+DecodeError | crates/snipdeck-platform/src/handover.rs:360
+encode | crates/snipdeck-platform/src/handover.rs:372
+save_payload | crates/snipdeck-platform/src/handover.rs:395
+read_save | crates/snipdeck-platform/src/handover.rs:422
+decode | crates/snipdeck-platform/src/handover.rs:442
+SECTION_BYTES | crates/snipdeck-platform/src/handover.rs:482
+PID_AT | crates/snipdeck-platform/src/handover.rs:483
+LEN_AT | crates/snipdeck-platform/src/handover.rs:484
+FRAME_AT | crates/snipdeck-platform/src/handover.rs:485
+Mailbox | crates/snipdeck-platform/src/handover.rs:492
+impl Mailbox<'a> | crates/snipdeck-platform/src/handover.rs:494
+over | crates/snipdeck-platform/src/handover.rs:497
+set_owner | crates/snipdeck-platform/src/handover.rs:502
+owner | crates/snipdeck-platform/src/handover.rs:508
+put | crates/snipdeck-platform/src/handover.rs:522
+accepts | crates/snipdeck-platform/src/handover.rs:545
+save_pending | crates/snipdeck-platform/src/handover.rs:557
+pending | crates/snipdeck-platform/src/handover.rs:563
+take | crates/snipdeck-platform/src/handover.rs:573
+tests | crates/snipdeck-platform/src/handover.rs:587
+the_url_allow_list_is_exactly_three_words | crates/snipdeck-platform/src/handover.rs:593
+only_a_show_survives_an_untrusted_mailbox | crates/snipdeck-platform/src/handover.rs:624
+only_a_file_or_a_save_reads_files | crates/snipdeck-platform/src/handover.rs:632
+a_network_path_names_its_computer | crates/snipdeck-platform/src/handover.rs:639
+a_file_must_be_an_absolute_snipdeck_path | crates/snipdeck-platform/src/handover.rs:655
+an_argument_is_a_url_or_a_file | crates/snipdeck-platform/src/handover.rs:683
+a_request_is_accepted_only_alone | crates/snipdeck-platform/src/handover.rs:699
+frames_round_trip | crates/snipdeck-platform/src/handover.rs:716
+a_path_that_cannot_be_sent_becomes_a_plain_show | crates/snipdeck-platform/src/handover.rs:727
+decode_refuses_everything_encode_does_not_write | crates/snipdeck-platform/src/handover.rs:737
+the_mailbox_carries_the_owner_and_one_request | crates/snipdeck-platform/src/handover.rs:776
+a_damaged_mailbox_still_counts_as_a_launch | crates/snipdeck-platform/src/handover.rs:794
+save | crates/snipdeck-platform/src/handover.rs:809
+save_flags_name_their_mode | crates/snipdeck-platform/src/handover.rs:814
+a_save_takes_absolute_paths_only | crates/snipdeck-platform/src/handover.rs:824
+a_save_is_pending_until_it_is_taken_and_a_show_is_not_one | crates/snipdeck-platform/src/handover.rs:865
+a_pending_save_is_not_overwritten_by_anything_that_cannot_join_it | crates/snipdeck-platform/src/handover.rs:879
+a_selection_that_was_all_refused_travels_as_its_count | crates/snipdeck-platform/src/handover.rs:905
+a_big_selection_keeps_its_first_files_and_counts_the_rest | crates/snipdeck-platform/src/handover.rs:930
+a_save_travels_with_its_paths_only | crates/snipdeck-platform/src/handover.rs:951
+saves_round_trip_with_their_count_left_out | crates/snipdeck-platform/src/handover.rs:966
+a_save_with_nothing_in_it_is_a_plain_show | crates/snipdeck-platform/src/handover.rs:976
+a_path_the_frame_cannot_carry_is_counted_not_dropped | crates/snipdeck-platform/src/handover.rs:986
+decode_refuses_a_hostile_save | crates/snipdeck-platform/src/handover.rs:1000
+the_mailbox_carries_a_save | crates/snipdeck-platform/src/handover.rs:1041
+saves_of_the_same_kind_wait_together_in_the_mailbox | crates/snipdeck-platform/src/handover.rs:1050
 
 ### crates/snipdeck-platform/src/hello.rs
 
@@ -9978,51 +9978,51 @@ app_id_error | crates/snipdeck-platform/src/windows/single_instance.rs:107
 user_sid | crates/snipdeck-platform/src/windows/single_instance.rs:121
 sid_text | crates/snipdeck-platform/src/windows/single_instance.rs:150
 is_elevated | crates/snipdeck-platform/src/windows/single_instance.rs:165
-object_security | crates/snipdeck-platform/src/windows/single_instance.rs:189
-OwnerOnly | crates/snipdeck-platform/src/windows/single_instance.rs:241
-impl OwnerOnly | crates/snipdeck-platform/src/windows/single_instance.rs:245
-new | crates/snipdeck-platform/src/windows/single_instance.rs:246
-marker | crates/snipdeck-platform/src/windows/single_instance.rs:251
-from_sddl | crates/snipdeck-platform/src/windows/single_instance.rs:255
-attributes | crates/snipdeck-platform/src/windows/single_instance.rs:274
-impl Drop for OwnerOnly | crates/snipdeck-platform/src/windows/single_instance.rs:283
-drop | crates/snipdeck-platform/src/windows/single_instance.rs:284
-Section | crates/snipdeck-platform/src/windows/single_instance.rs:293
-impl Section | crates/snipdeck-platform/src/windows/single_instance.rs:308
-create | crates/snipdeck-platform/src/windows/single_instance.rs:309
-with_mailbox | crates/snipdeck-platform/src/windows/single_instance.rs:358
-impl Drop for Section | crates/snipdeck-platform/src/windows/single_instance.rs:369
-drop | crates/snipdeck-platform/src/windows/single_instance.rs:370
-Objects | crates/snipdeck-platform/src/windows/single_instance.rs:386
+object_security | crates/snipdeck-platform/src/windows/single_instance.rs:188
+OwnerOnly | crates/snipdeck-platform/src/windows/single_instance.rs:240
+impl OwnerOnly | crates/snipdeck-platform/src/windows/single_instance.rs:244
+new | crates/snipdeck-platform/src/windows/single_instance.rs:245
+marker | crates/snipdeck-platform/src/windows/single_instance.rs:250
+from_sddl | crates/snipdeck-platform/src/windows/single_instance.rs:254
+attributes | crates/snipdeck-platform/src/windows/single_instance.rs:273
+impl Drop for OwnerOnly | crates/snipdeck-platform/src/windows/single_instance.rs:282
+drop | crates/snipdeck-platform/src/windows/single_instance.rs:283
+Section | crates/snipdeck-platform/src/windows/single_instance.rs:292
+impl Section | crates/snipdeck-platform/src/windows/single_instance.rs:307
+create | crates/snipdeck-platform/src/windows/single_instance.rs:308
+with_mailbox | crates/snipdeck-platform/src/windows/single_instance.rs:357
+impl Drop for Section | crates/snipdeck-platform/src/windows/single_instance.rs:368
+drop | crates/snipdeck-platform/src/windows/single_instance.rs:369
+Objects | crates/snipdeck-platform/src/windows/single_instance.rs:385
 OpenError | crates/snipdeck-platform/src/windows/single_instance.rs:399
 create_event | crates/snipdeck-platform/src/windows/single_instance.rs:405
 create_mutex | crates/snipdeck-platform/src/windows/single_instance.rs:430
 private_event | crates/snipdeck-platform/src/windows/single_instance.rs:454
 impl Objects | crates/snipdeck-platform/src/windows/single_instance.rs:461
 open | crates/snipdeck-platform/src/windows/single_instance.rs:464
-Acquired | crates/snipdeck-platform/src/windows/single_instance.rs:506
-Delivery | crates/snipdeck-platform/src/windows/single_instance.rs:515
-Ack | crates/snipdeck-platform/src/windows/single_instance.rs:527
-impl Ack | crates/snipdeck-platform/src/windows/single_instance.rs:529
-send | crates/snipdeck-platform/src/windows/single_instance.rs:531
-impl std::fmt::Debug for Ack | crates/snipdeck-platform/src/windows/single_instance.rs:537
-fmt | crates/snipdeck-platform/src/windows/single_instance.rs:538
-SingleInstance | crates/snipdeck-platform/src/windows/single_instance.rs:544
-impl std::fmt::Debug for SingleInstance | crates/snipdeck-platform/src/windows/single_instance.rs:562
-fmt | crates/snipdeck-platform/src/windows/single_instance.rs:563
-impl SingleInstance | crates/snipdeck-platform/src/windows/single_instance.rs:568
-marker_error | crates/snipdeck-platform/src/windows/single_instance.rs:571
-check_warning | crates/snipdeck-platform/src/windows/single_instance.rs:577
-acquire | crates/snipdeck-platform/src/windows/single_instance.rs:596
+Acquired | crates/snipdeck-platform/src/windows/single_instance.rs:507
+Delivery | crates/snipdeck-platform/src/windows/single_instance.rs:516
+Ack | crates/snipdeck-platform/src/windows/single_instance.rs:528
+impl Ack | crates/snipdeck-platform/src/windows/single_instance.rs:530
+send | crates/snipdeck-platform/src/windows/single_instance.rs:532
+impl std::fmt::Debug for Ack | crates/snipdeck-platform/src/windows/single_instance.rs:538
+fmt | crates/snipdeck-platform/src/windows/single_instance.rs:539
+SingleInstance | crates/snipdeck-platform/src/windows/single_instance.rs:545
+impl std::fmt::Debug for SingleInstance | crates/snipdeck-platform/src/windows/single_instance.rs:563
+fmt | crates/snipdeck-platform/src/windows/single_instance.rs:564
+impl SingleInstance | crates/snipdeck-platform/src/windows/single_instance.rs:569
+marker_error | crates/snipdeck-platform/src/windows/single_instance.rs:572
+check_warning | crates/snipdeck-platform/src/windows/single_instance.rs:578
+acquire | crates/snipdeck-platform/src/windows/single_instance.rs:597
 become_first | crates/snipdeck-platform/src/windows/single_instance.rs:638
-Locked | crates/snipdeck-platform/src/windows/single_instance.rs:730
-impl Drop for Locked<'_> | crates/snipdeck-platform/src/windows/single_instance.rs:732
-drop | crates/snipdeck-platform/src/windows/single_instance.rs:733
-hand_over | crates/snipdeck-platform/src/windows/single_instance.rs:740
-ask_to_quit | crates/snipdeck-platform/src/windows/single_instance.rs:829
-listen | crates/snipdeck-platform/src/windows/single_instance.rs:851
-impl Drop for SingleInstance | crates/snipdeck-platform/src/windows/single_instance.rs:902
-drop | crates/snipdeck-platform/src/windows/single_instance.rs:903
+Locked | crates/snipdeck-platform/src/windows/single_instance.rs:731
+impl Drop for Locked<'_> | crates/snipdeck-platform/src/windows/single_instance.rs:733
+drop | crates/snipdeck-platform/src/windows/single_instance.rs:734
+hand_over | crates/snipdeck-platform/src/windows/single_instance.rs:741
+ask_to_quit | crates/snipdeck-platform/src/windows/single_instance.rs:830
+listen | crates/snipdeck-platform/src/windows/single_instance.rs:852
+impl Drop for SingleInstance | crates/snipdeck-platform/src/windows/single_instance.rs:909
+drop | crates/snipdeck-platform/src/windows/single_instance.rs:910
 
 ### crates/snipdeck-platform/src/windows/strip_region.rs
 
@@ -13279,8 +13279,6 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/tests/repaint_hook.rs` | 4 |
 | `crates/snipdeck-app/tests/screenshot.rs` | 2 |
 | `crates/snipdeck-app/tests/search_surfaces.rs` | 4 |
-| `crates/snipdeck-app/tests/settings_window.rs` | 111 |
-| `crates/snipdeck-app/tests/settings_window.rs` | 111 |
 | `crates/snipdeck-app/tests/settings_window.rs` | 111 |
 | `crates/snipdeck-app/tests/shortcut_coverage.rs` | 6 |
 | `crates/snipdeck-app/tests/shortcut_defaults.rs` | 1 |

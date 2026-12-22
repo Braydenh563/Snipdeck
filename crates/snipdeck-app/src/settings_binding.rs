@@ -3455,6 +3455,7 @@ impl SettingsUi {
                             ctl.stop_hotkey_test();
                         }
                         if let Some(w) = weak.upgrade() {
+                            w.invoke_network_file_cancel();
                             w.invoke_reset_asks();
                             crate::closed_window::hide(&w);
                         }

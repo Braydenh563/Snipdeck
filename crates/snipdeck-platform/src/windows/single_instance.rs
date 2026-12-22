@@ -184,8 +184,7 @@ pub fn is_elevated() -> bool {
     read.is_ok() && kind == TokenElevationTypeFull
 }
 
-/// The owner SID and the mandatory label (as SDDL) of a kernel object; `None` when Windows will
-/// not say.
+/// The owner SID and the mandatory label (as SDDL) of a kernel object, or why they cannot be had.
 fn object_security(handle: HANDLE) -> ObjectSecurity {
     let mut owner = PSID::default();
     let mut descriptor = PSECURITY_DESCRIPTOR::default();
@@ -388,8 +387,9 @@ struct Objects {
     raise: Handle,
     quit: Handle,
     ack: Arc<Handle>,
-    /// `false`: something else made the ack event, so a signal on it proves nothing.
-    ack_trusted: bool,
+    /// `false`: something else made the quit event, so a private one stands in and `--quit` cannot
+    /// reach this instance.
+    quit_trusted: bool,
     lock: Handle,
     section: Arc<Section>,
     already_running: bool,
@@ -476,12 +476,13 @@ impl Objects {
             create_event(&name(quit_event_name(app_id))?, attributes, "CreateEventW")?;
         // Someone else's quit event is not listened to: a private one that is never signaled
         // takes its place.
-        if quit_existed && !believable(own_sid, &object_security(quit.raw())) {
+        let quit_trusted = !quit_existed || believable(own_sid, &object_security(quit.raw()));
+        if !quit_trusted {
             quit = private_event()?;
         }
-        let (ack, ack_existed) =
-            create_event(&name(ack_event_name(app_id))?, attributes, "CreateEventW")?;
-        let ack_trusted = !ack_existed || believable(own_sid, &object_security(ack.raw()));
+        // The ack is not checked: at worst someone else's makes a launch believe it was
+        // delivered, and refusing it would report a launch that worked as unanswered.
+        let (ack, _) = create_event(&name(ack_event_name(app_id))?, attributes, "CreateEventW")?;
         let (lock, _) = create_mutex(&name(lock_mutex_name(app_id))?, attributes, "CreateMutexW")?;
         let section = Section::create(&name(section_name(app_id))?, attributes, own_sid)?;
         let (mutex, already_running) =
@@ -491,7 +492,7 @@ impl Objects {
             raise,
             quit,
             ack: Arc::new(ack),
-            ack_trusted,
+            quit_trusted,
             lock,
             section: Arc::new(section),
             already_running,
@@ -614,8 +615,7 @@ impl SingleInstance {
             let event = hand_over(&objects, request);
             match after_handover(attempt, event) {
                 HandoverNext::Done => {
-                    let delivered =
-                        was_delivered(objects.section.trusted, objects.ack_trusted, request);
+                    let delivered = was_delivered(objects.section.trusted, request);
                     return Ok(Acquired::Second(if delivered {
                         Delivery::Delivered
                     } else {
@@ -648,7 +648,8 @@ impl SingleInstance {
                 Some("the hand-over section is not believed".to_owned())
             }
             _ => None,
-        };
+        }
+        .or_else(|| (!objects.quit_trusted).then(|| "the quit event is not believed".to_owned()));
         // SAFETY: no arguments.
         let pid = unsafe { GetCurrentProcessId() };
         objects
@@ -857,13 +858,19 @@ fn listen(
     on_request: &dyn Fn(Request, Ack),
     on_quit: &dyn Fn(),
 ) {
-    let handles = [raise.0, quit.0, stop.0];
+    // Stop and quit come first (the lowest signaled index wins), so a request event that is kept
+    // signaled cannot hide them.
+    let handles = [stop.0, quit.0, raise.0];
     loop {
         // SAFETY: all handles are valid, open event handles (owned by the `SingleInstance`, which
         // joins this thread before closing them); the slice has three elements,
         // `bwaitall == false`.
         let signaled = unsafe { WaitForMultipleObjects(&handles, false, INFINITE) };
-        if signaled == WAIT_OBJECT_0 {
+        if signaled.0 == WAIT_OBJECT_0.0 + 2 {
+            // Something else may have made the event, as a manual-reset one: reset it, before the
+            // box is read so that no later request is lost.
+            // SAFETY: a valid event handle with full access.
+            let _ = unsafe { ResetEvent(raise.0) };
             // What someone else's section holds is not acted on: a signal only shows the Panel.
             if !section.trusted {
                 let _ = catch_unwind(AssertUnwindSafe(|| on_request(Request::Show, ack.clone())));
@@ -893,7 +900,7 @@ fn listen(
         } else if signaled.0 == WAIT_OBJECT_0.0 + 1 {
             let _ = catch_unwind(AssertUnwindSafe(on_quit));
         } else {
-            // The stop event (index 2), or WAIT_FAILED / abandoned: stop listening.
+            // The stop event (index 0), or WAIT_FAILED / abandoned: stop listening.
             break;
         }
     }
