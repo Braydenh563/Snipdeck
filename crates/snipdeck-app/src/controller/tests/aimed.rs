@@ -257,6 +257,64 @@ fn a_stack_whose_waiting_item_found_another_window_offers_it_again() {
 }
 
 #[test]
+fn a_template_stopped_part_way_is_not_sent_again_from_its_start() {
+    let mut stopped = 0;
+    for reads in 1..24 {
+        let mut w = world();
+        let id = template(&mut w, "Ann{key:enter}Lee");
+        w.ctl.toggle_stack_mark(id);
+        w.ctl.toggle_stack_mark(w.ids[1]);
+        w.targets.switch_after_reads(reads, Some(chat()));
+        let used = w.ctl.paste_next();
+        if used != Some(GONE) {
+            continue;
+        }
+        let again = keys_sent(&w) == 0;
+        stopped += usize::from(!again);
+        let title = if again { "T" } else { "Two" };
+        assert_eq!(next_title(&w).as_deref(), Some(title), "{reads}");
+    }
+    assert!(stopped > 0, "no switch came part-way");
+}
+
+#[test]
+fn what_became_of_a_paste_is_said_over_the_other_app() {
+    for message in [
+        ToastMessage::NotPastedWindowChanged,
+        ToastMessage::CopiedTargetGone,
+        ToastMessage::ClipboardNotPutBack,
+    ] {
+        assert!(message.lands_elsewhere(), "{message:?}");
+    }
+}
+
+#[test]
+fn a_colour_moves_the_stack_on_only_when_it_was_pasted_or_cannot_be() {
+    for (elevated, title) in [(false, "One"), (true, "Two")] {
+        let mut target = outlook();
+        target.elevated = elevated;
+        let mut w = world_with(Some(target), Settings::new_install());
+        stack(&mut w);
+        w.targets.refuse_refocus(true);
+        // For the ordinary Target only: the elevated one is never brought forward.
+        w.targets.set_own_foreground(!elevated);
+        let (id, red) = (
+            w.ids[0],
+            snipdeck_colour::Rgba8 {
+                r: 255,
+                g: 0,
+                b: 0,
+                a: 255,
+            },
+        );
+        w.ctl
+            .use_colour_item(id, red, snipdeck_colour::Format::Hex, UseMode::Paste);
+        assert_eq!(keys_sent(&w), 0);
+        assert_eq!(next_title(&w).as_deref(), Some(title), "{elevated}");
+    }
+}
+
+#[test]
 fn quick_presses_paste_each_item_once_and_in_order() {
     let mut w = world();
     stack(&mut w);

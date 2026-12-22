@@ -1774,6 +1774,14 @@ fn a_swallowed_tab_that_cannot_insert_is_given_back_exactly_once() {
 }
 
 #[test]
+fn a_swallowed_tab_is_not_given_to_another_window() {
+    let (mut w, _typing) = suggest_world(";two");
+    let typed = suggestion(&w, ";two", 2, false).in_window(5, std::sync::Arc::new(|| 6));
+    assert_eq!(w.ctl.accept_hinted(&typed, false), TypedOutcome::Skipped);
+    assert_eq!(backspaces_sent(&mut w), Vec::<Vec<KeyEvent>>::new());
+}
+
+#[test]
 fn a_swallowed_tab_for_a_hint_not_on_screen_is_given_back_exactly_once() {
     let (mut w, _typing) = suggest_world(";two");
     let typed = suggestion(&w, ";two", 2, false);

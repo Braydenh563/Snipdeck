@@ -203,14 +203,14 @@ where
 
     /// `Tab` was swallowed for hint `id`'s suggestion. Inserts it if the hint is `on_screen` and
     /// the insertion still goes out; otherwise the swallowed `Tab` is given back to the app (a
-    /// slightly late `Tab` beats a lost one).
+    /// slightly late `Tab` beats a lost one, but not one in another window).
     pub fn accept_hinted(&mut self, typed: &Typed, on_screen: bool) -> TypedOutcome {
         let outcome = if on_screen {
             self.accept_suggested(typed)
         } else {
             TypedOutcome::Skipped
         };
-        if outcome == TypedOutcome::Skipped {
+        if outcome == TypedOutcome::Skipped && typed.same_window() {
             let tab = |down| KeyEvent {
                 key: Key::Tab,
                 down,

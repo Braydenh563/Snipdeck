@@ -1,6 +1,6 @@
 //! Using an item: the Picker, the template fill form, quick capture, stacks and paste next, and the sensitive clipboard clear.
 
-use std::{collections::BTreeMap, time::Duration};
+use std::{cell::Cell, collections::BTreeMap, time::Duration};
 
 use snipdeck_core::{
     ItemId, UseMode, UseOutcome,
@@ -1571,13 +1571,21 @@ where
         // Where the clipboard stood before the use: a paste puts the user's earlier clipboard
         // back, which can be the sensitive content a pending clear is waiting for.
         let sequence_before = env.clipboard.sequence_number();
+        // `in_front` is asked only once the first keys are out: part of the item is in the Target.
+        let part_sent = Cell::new(false);
+        let later = || {
+            part_sent.set(true);
+            in_front()
+        };
         let watch = usecase::Watch {
             proceed: &proceed,
-            in_front: &in_front,
+            in_front: &later,
         };
         match usecase::begin_use_watched(&mut self.store, &mut env, &request, watch) {
             Ok(usecase::Started::Done(used)) => {
-                if walk_moves_on(used.outcome, &route) {
+                // A template stopped part-way is not offered again: its first pieces would be
+                // sent twice, and the toast says the rest is on the clipboard.
+                if part_sent.get() || walk_moves_on(used.outcome, &route) {
                     self.queue.used(item);
                 }
                 self.last_use_chars = used.inserted_chars;
@@ -1857,7 +1865,7 @@ pub(super) fn in_front(target: &dyn TargetSource, aimed: Option<&Target>) -> boo
 /// Whether "Paste next" goes on to the next item after a use that ended `outcome`: the paste went
 /// out, or a copy is all there was to have (none was asked for, there is no Target, or it takes no
 /// paste). Any other copy is a paste that did not happen, and the same item is offered again.
-fn walk_moves_on(outcome: UseOutcome, route: &Route) -> bool {
+pub(super) fn walk_moves_on(outcome: UseOutcome, route: &Route) -> bool {
     match outcome {
         UseOutcome::Pasted | UseOutcome::PastedNotRestored | UseOutcome::Copied => true,
         UseOutcome::CopiedInstead(_) => {

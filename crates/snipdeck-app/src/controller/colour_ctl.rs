@@ -8,7 +8,7 @@ use snipdeck_colour::{
 };
 use snipdeck_core::{
     Content, Format as ItemFormat, Formats, Inline, Item, ItemId, ItemKind, List, ListId, ListView,
-    Name, Placement, UseMode, UseOutcome,
+    Name, Placement, UseMode,
 };
 use snipdeck_platform::{
     payload::{Data, Payload},
@@ -16,7 +16,9 @@ use snipdeck_platform::{
 };
 use snipdeck_store::Trashable;
 
-use super::{Controller, Effect, HomeCache, Library, UseResult, failed, success};
+use super::{
+    Controller, Effect, HomeCache, Library, UseResult, failed, success, use_ctl::walk_moves_on,
+};
 use crate::history::{Action, Change, Record};
 use crate::host::ClipboardText;
 use crate::{
@@ -835,14 +837,14 @@ where
     /// item counts as used, so Most used and Recently used move.
     pub fn use_colour_item(&mut self, id: ItemId, c: Rgba8, f: Format, mode: UseMode) -> UseResult {
         let result = self.use_colour(c, f, mode);
-        if matches!(result, UseResult::Done(_)) {
+        if let UseResult::Done(outcome) = result {
             let now = self.clock.now();
             if let Err(error) = self.store.record_use(id, now) {
                 crate::trace!("counting a colour paste failed: {error}");
             } else {
                 self.index_cache.note_use(id);
             }
-            if !matches!(result, UseResult::Done(UseOutcome::CopiedInstead(_))) {
+            if walk_moves_on(outcome, &self.model.route()) {
                 self.queue.used(id);
             }
             self.refresh_logged("a paste");

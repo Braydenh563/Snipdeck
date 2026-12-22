@@ -663,11 +663,18 @@ pub enum ToastMessage {
 }
 
 impl ToastMessage {
-    /// The message is about what happened in another app (a paste), so it is shown in the toast window
+    /// The message is about what happened in another app (a paste, or one that did not happen), so it is shown in the toast window
     /// even while the Main window or Settings is open: the target app is then in front of them.
     #[must_use]
     pub const fn lands_elsewhere(&self) -> bool {
-        matches!(self, Self::Pasted { .. } | Self::PastedNotRestored { .. })
+        matches!(
+            self,
+            Self::Pasted { .. }
+                | Self::PastedNotRestored { .. }
+                | Self::CopiedTargetGone
+                | Self::NotPastedWindowChanged
+                | Self::ClipboardNotPutBack
+        )
     }
 }
 

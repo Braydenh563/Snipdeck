@@ -29,8 +29,8 @@ const POLL: Duration = Duration::from_millis(25);
 const POLLS: u32 = 16;
 /// How long between two tries to put the user's clipboard back while another program holds it.
 const RESTORE_RETRY: Duration = Duration::from_millis(100);
-/// How many tries (so another program may hold the clipboard for about two seconds).
-const RESTORE_TRIES: u32 = 20;
+/// How long it is tried. By the clock, not by tries: one try may itself wait for the clipboard.
+const RESTORE_FOR: Duration = Duration::from_secs(2);
 /// Consoles, where `Ctrl+C` interrupts the running program when nothing is selected.
 const CONSOLES: &[&str] = &[
     "cmd.exe",
@@ -94,11 +94,11 @@ enum Stage {
     Releasing(Duration),
     /// `Ctrl+C` is out; waiting for the clipboard to stop being the probe (looks so far).
     Answering(u32),
-    /// The grab is over, but the user's clipboard is not back yet (tries so far): the last try
+    /// The grab is over, but the user's clipboard is not back yet (tried since): the last try
     /// failed and left the clipboard at `sequence`.
     Restoring {
         grab: Grab,
-        tries: u32,
+        since: Duration,
         sequence: Option<u32>,
     },
 }
@@ -139,7 +139,7 @@ impl<C: Clipboard + ClipboardText> PendingCapture<C> {
                     if env.clipboard.write_confirmed(&self.written) {
                         self.stage = Stage::Releasing(now);
                     } else if looks + 1 >= POLLS {
-                        return self.restore(env, Grab::Unavailable, 0);
+                        return self.restore(env, Grab::Unavailable, now);
                     } else {
                         self.stage = Stage::Confirming(looks + 1);
                         self.next_look = now + POLL;
@@ -153,7 +153,7 @@ impl<C: Clipboard + ClipboardText> PendingCapture<C> {
                         return None;
                     }
                     if !in_front() || env.keyboard.send(&copy_sequence(held)).is_err() {
-                        return self.restore(env, Grab::Unavailable, 0);
+                        return self.restore(env, Grab::Unavailable, now);
                     }
                     self.stage = Stage::Answering(0);
                     self.next_look = now + POLL;
@@ -161,16 +161,16 @@ impl<C: Clipboard + ClipboardText> PendingCapture<C> {
                 }
                 Stage::Restoring {
                     grab,
-                    tries,
+                    since,
                     sequence,
                 } => {
-                    let (grab, tries) = (grab.clone(), *tries);
+                    let (grab, since) = (grab.clone(), *since);
                     // Something new since the last try: the user copied it, and it stays. A Target
                     // that never answered may be the one that wrote, late: that copy goes.
                     if grab != Grab::NoAnswer && env.clipboard.sequence_number() != *sequence {
                         return Some(grab);
                     }
-                    return self.restore(env, grab, tries);
+                    return self.restore(env, grab, since);
                 }
                 &Stage::Answering(looks) => {
                     if let Some(text) = env.clipboard.read_text()
@@ -189,10 +189,10 @@ impl<C: Clipboard + ClipboardText> PendingCapture<C> {
                                 ..rich
                             })
                         };
-                        return self.restore(env, grab, 0);
+                        return self.restore(env, grab, now);
                     }
                     if looks + 1 >= POLLS {
-                        return self.restore(env, Grab::NoAnswer, 0);
+                        return self.restore(env, Grab::NoAnswer, now);
                     }
                     self.stage = Stage::Answering(looks + 1);
                     self.next_look = now + POLL;
@@ -208,18 +208,17 @@ impl<C: Clipboard + ClipboardText> PendingCapture<C> {
         &mut self,
         env: &mut Env<'_, C, K, T>,
         grab: Grab,
-        tries: u32,
+        since: Duration,
     ) -> Option<Grab> {
         if env.clipboard.restore_forced(&self.snapshot).is_ok() {
             return Some(grab);
         }
-        let tries = tries + 1;
-        if tries >= RESTORE_TRIES {
+        if env.timing.now().saturating_sub(since) >= RESTORE_FOR {
             return Some(Grab::NotPutBack);
         }
         self.stage = Stage::Restoring {
             grab,
-            tries,
+            since,
             sequence: env.clipboard.sequence_number(),
         };
         self.next_look = env.timing.now() + RESTORE_RETRY;
