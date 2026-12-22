@@ -39,6 +39,8 @@ pub struct FakeClipboard {
     pub fail_snapshot: bool,
     /// Make writes fail.
     pub fail_write: bool,
+    /// How many writes still succeed before they fail (`None`: no limit).
+    pub writes_left: Option<u32>,
     /// The snapshot left a format out (`is_complete` is false).
     pub incomplete_snapshot: bool,
     /// What `restore` returns.
@@ -138,6 +140,18 @@ impl FakeClipboard {
         self.restored = Some(self.snapshot_excluded);
     }
 
+    /// Whether this write may go through (uses up one of `writes_left`).
+    fn may_write(&mut self) -> bool {
+        match &mut self.writes_left {
+            Some(0) => false,
+            Some(left) => {
+                *left -= 1;
+                true
+            }
+            None => true,
+        }
+    }
+
     /// Whether this clear attempt finds the clipboard busy (uses up one of `clear_busy`).
     pub fn busy_for_clear(&mut self) -> bool {
         if self.clear_busy == 0 {
@@ -163,7 +177,7 @@ impl Clipboard for FakeClipboard {
         }
     }
     fn write_transient(&mut self, payload: &Payload) -> Result<(), Error> {
-        if self.fail_write {
+        if self.fail_write || !self.may_write() {
             return Err(Error::Clipboard("busy".into()));
         }
         self.written.push(payload.clone());
@@ -174,7 +188,7 @@ impl Clipboard for FakeClipboard {
         Ok(())
     }
     fn write_persistent(&mut self, payload: &Payload) -> Result<(), Error> {
-        if self.fail_write {
+        if self.fail_write || !self.may_write() {
             return Err(Error::Clipboard("busy".into()));
         }
         self.written.push(payload.clone());

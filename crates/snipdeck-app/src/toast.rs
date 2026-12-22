@@ -672,6 +672,7 @@ impl ToastMessage {
             Self::Pasted { .. }
                 | Self::PastedNotRestored { .. }
                 | Self::CopiedTargetGone
+                | Self::CopiedPartlySent
                 | Self::NotPastedWindowChanged
                 | Self::ClipboardNotPutBack
         )

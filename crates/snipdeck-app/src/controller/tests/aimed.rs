@@ -278,10 +278,26 @@ fn a_template_stopped_part_way_is_not_sent_again_from_its_start() {
 }
 
 #[test]
+fn a_template_the_clipboard_stopped_part_way_is_not_sent_again_either() {
+    for (writes, title) in [(0, "T"), (1, "Two")] {
+        let mut w = world();
+        let id = template(&mut w, "Ann{key:enter}Lee");
+        w.ctl.toggle_stack_mark(id);
+        w.ctl.toggle_stack_mark(w.ids[1]);
+        w.ctl.services.clipboard.writes_left = Some(writes);
+        assert_eq!(w.ctl.paste_next(), Some(UseResult::Failed));
+        assert_eq!(keys_sent(&w) > 0, writes > 0);
+        w.ctl.services.clipboard.writes_left = None;
+        assert_eq!(next_title(&w).as_deref(), Some(title), "{writes}");
+    }
+}
+
+#[test]
 fn what_became_of_a_paste_is_said_over_the_other_app() {
     for message in [
         ToastMessage::NotPastedWindowChanged,
         ToastMessage::CopiedTargetGone,
+        ToastMessage::CopiedPartlySent,
         ToastMessage::ClipboardNotPutBack,
     ] {
         assert!(message.lands_elsewhere(), "{message:?}");

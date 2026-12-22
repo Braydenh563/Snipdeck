@@ -1604,7 +1604,12 @@ where
             Ok(usecase::Started::Waiting(pending)) => {
                 self.start_waiting_paste(item, pending, route, pasted_into, sequence_before, aimed)
             }
-            Err(error) => self.use_stopped(&request, selection, erase, error),
+            Err(error) => {
+                if part_sent.get() {
+                    self.queue.used(item);
+                }
+                self.use_stopped(&request, selection, erase, error)
+            }
         }
     }
 

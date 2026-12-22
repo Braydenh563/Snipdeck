@@ -139,7 +139,7 @@ impl<C: Clipboard + ClipboardText> PendingCapture<C> {
                     if env.clipboard.write_confirmed(&self.written) {
                         self.stage = Stage::Releasing(now);
                     } else if looks + 1 >= POLLS {
-                        return self.restore(env, Grab::Unavailable, now);
+                        return self.restore(env, Grab::Unavailable, None);
                     } else {
                         self.stage = Stage::Confirming(looks + 1);
                         self.next_look = now + POLL;
@@ -153,7 +153,7 @@ impl<C: Clipboard + ClipboardText> PendingCapture<C> {
                         return None;
                     }
                     if !in_front() || env.keyboard.send(&copy_sequence(held)).is_err() {
-                        return self.restore(env, Grab::Unavailable, now);
+                        return self.restore(env, Grab::Unavailable, None);
                     }
                     self.stage = Stage::Answering(0);
                     self.next_look = now + POLL;
@@ -170,7 +170,7 @@ impl<C: Clipboard + ClipboardText> PendingCapture<C> {
                     if grab != Grab::NoAnswer && env.clipboard.sequence_number() != *sequence {
                         return Some(grab);
                     }
-                    return self.restore(env, grab, since);
+                    return self.restore(env, grab, Some(since));
                 }
                 &Stage::Answering(looks) => {
                     if let Some(text) = env.clipboard.read_text()
@@ -189,10 +189,10 @@ impl<C: Clipboard + ClipboardText> PendingCapture<C> {
                                 ..rich
                             })
                         };
-                        return self.restore(env, grab, now);
+                        return self.restore(env, grab, None);
                     }
                     if looks + 1 >= POLLS {
-                        return self.restore(env, Grab::NoAnswer, now);
+                        return self.restore(env, Grab::NoAnswer, None);
                     }
                     self.stage = Stage::Answering(looks + 1);
                     self.next_look = now + POLL;
@@ -203,22 +203,24 @@ impl<C: Clipboard + ClipboardText> PendingCapture<C> {
     }
 
     /// Puts the user's clipboard back whatever happened and answers `grab`. When that fails
-    /// (another program holds the clipboard) the snapshot stays for the next try.
+    /// (another program holds the clipboard) the snapshot stays for the next try. `since` is when
+    /// the first try began (`None`: this is it, and it always gets a second).
     fn restore<K: Keyboard, T: Timing>(
         &mut self,
         env: &mut Env<'_, C, K, T>,
         grab: Grab,
-        since: Duration,
+        since: Option<Duration>,
     ) -> Option<Grab> {
+        let now = env.timing.now();
         if env.clipboard.restore_forced(&self.snapshot).is_ok() {
             return Some(grab);
         }
-        if env.timing.now().saturating_sub(since) >= RESTORE_FOR {
+        if since.is_some_and(|since| env.timing.now().saturating_sub(since) >= RESTORE_FOR) {
             return Some(Grab::NotPutBack);
         }
         self.stage = Stage::Restoring {
             grab,
-            since,
+            since: since.unwrap_or(now),
             sequence: env.clipboard.sequence_number(),
         };
         self.next_look = env.timing.now() + RESTORE_RETRY;
@@ -508,6 +510,27 @@ mod tests {
         let mut grab = held_up(&mut w);
         let since = w.timing.now;
         assert_eq!(finish(&mut w, &mut grab), Grab::NotPutBack);
+        assert!(w.timing.now - since < Duration::from_secs(3));
+    }
+
+    #[test]
+    fn slow_tries_to_put_the_clipboard_back_do_not_add_up() {
+        let mut w = World::new();
+        let mut grab = held_up(&mut w);
+        let since = w.timing.now;
+        let end = loop {
+            // Each try waits for the clipboard itself.
+            w.timing.now += Duration::from_millis(250);
+            let mut env = Env {
+                clipboard: &mut w.clipboard,
+                keyboard: &mut w.keyboard,
+                timing: &mut w.timing,
+            };
+            if let Some(end) = grab.poll(&mut env, &|| true) {
+                break end;
+            }
+        };
+        assert_eq!(end, Grab::NotPutBack);
         assert!(w.timing.now - since < Duration::from_secs(3));
     }
 
