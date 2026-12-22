@@ -817,14 +817,13 @@ impl Joins {
         list: ListId,
         groups: &[PlanGroup],
     ) -> Result<(LiveGroups, Vec<Option<GroupId>>)> {
-        let live = match self.lists.get(&list) {
-            Some(live) => live.clone(),
-            None => {
-                let runs = lib.groups_of(list)?;
-                let live = LiveGroups(runs.into_iter().map(|run| run.group).collect());
-                self.lists.insert(list, live.clone());
-                live
-            }
+        let live = if let Some(live) = self.lists.get(&list) {
+            live.clone()
+        } else {
+            let runs = lib.groups_of(list)?;
+            let live = LiveGroups(runs.into_iter().map(|run| run.group).collect());
+            self.lists.insert(list, live.clone());
+            live
         };
         let found = live.pair(groups, &self.archived, &mut self.taken);
         Ok((live, found))
