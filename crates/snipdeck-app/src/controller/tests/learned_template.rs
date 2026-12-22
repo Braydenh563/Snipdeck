@@ -215,7 +215,7 @@ fn when_the_key_cannot_be_had_it_says_so_and_opens_nothing() {
     w.ctl.store.lock_key_ring();
     make(&mut w, &rows);
     assert!(!w.ctl.item_editor_open());
-    assert_eq!(toast(&w), Some(ToastMessage::KeyUnavailable));
+    assert_eq!(toast(&w), Some(ToastMessage::LibraryKeyNotOpened));
 }
 
 /// A master password is never asked for here: the library stays locked and nothing is read.

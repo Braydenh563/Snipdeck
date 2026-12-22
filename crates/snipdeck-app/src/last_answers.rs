@@ -276,6 +276,20 @@ mod tests {
         assert_eq!(form.last_answers(), found(&[(0, "04.03.2026")]));
     }
 
+    /// The form refuses a number it cannot read for sure, so it is not offered either.
+    #[test]
+    fn a_number_is_offered_only_where_the_users_format_reads_it() {
+        let numbers = |typed: &str, tag: &str| {
+            let last = after(&[("{field:Qty}", &[typed])]);
+            form_in("{number:Qty}", tag).with_last(&last).last_answers()
+        };
+        assert_eq!(numbers("1.5", "en"), found(&[(0, "1.5")]));
+        assert_eq!(numbers("1,000", "en"), found(&[(0, "1,000")]));
+        assert_eq!(numbers("1 000", "fr"), found(&[(0, "1 000")]));
+        assert_eq!(numbers("1.000", "fr"), []);
+        assert_eq!(numbers("1000,000", "en"), []);
+    }
+
     #[test]
     fn a_default_left_alone_an_empty_answer_and_a_long_one_are_not_kept() {
         let long = "x".repeat(MAX_ANSWER_LEN + 1);
