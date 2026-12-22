@@ -741,14 +741,7 @@ impl MainModel {
     where
         S: BoardRepo + ListRepo + ItemRepo + TagRepo + TrashRepo + GroupRepo + TriggerRepo,
     {
-        // The entry under the cursor, found again after the rows are read: Delete and Enter act on the cursor's row,
-        // so it must not move to a neighbour when a use re-sorts the list or something lands above it. A cursor left at
-        // the top with nothing selected stays at the top.
-        let under_cursor = self
-            .keys()
-            .get(self.cursor)
-            .copied()
-            .filter(|k| self.cursor > 0 || self.selected.contains(k));
+        let under_cursor = self.entry_under_cursor();
         // One read for every window: the cache hands out the snapshot the Panel holds (read
         // again only when the library was written).
         let snapshot = self.cache.snapshot(store)?;
@@ -848,12 +841,27 @@ impl MainModel {
         if self.anchor.is_some_and(|a| !keys.contains(&a)) {
             self.anchor = None;
         }
-        self.cursor = under_cursor
-            .and_then(|k| self.keys().iter().position(|n| *n == k))
-            .unwrap_or(self.cursor)
-            .min(keys.len().saturating_sub(1));
+        self.keep_cursor_on(under_cursor);
         self.stale = false;
         Ok(())
+    }
+
+    /// The entry to find again after the rows are read: Delete and Enter act on the cursor's row, so it must not move
+    /// to a neighbour when a use re-sorts the list or something lands above it. A cursor left at the top with nothing
+    /// selected stays at the top.
+    fn entry_under_cursor(&self) -> Option<Key> {
+        self.keys()
+            .get(self.cursor)
+            .copied()
+            .filter(|k| self.cursor > 0 || self.selected.contains(k))
+    }
+
+    fn keep_cursor_on(&mut self, entry: Option<Key>) {
+        let keys = self.keys();
+        self.cursor = entry
+            .and_then(|k| keys.iter().position(|n| *n == k))
+            .unwrap_or(self.cursor)
+            .min(keys.len().saturating_sub(1));
     }
 
     // ---- What is shown -------------------------------------------------------------------------

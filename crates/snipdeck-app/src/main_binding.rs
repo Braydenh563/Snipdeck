@@ -95,6 +95,18 @@ impl Drop for RegularWindow {
 /// A size no screen has: cut to a screen, it is the room that screen gives a window.
 const ANY_SIZE: (f32, f32) = (100_000.0, 100_000.0);
 
+/// The room of the screen the window is on; before it first exists, of the screen under the pointer.
+fn room_of(window: &ui::MainWindow) -> (f32, f32) {
+    window
+        .window()
+        .with_winit_window(crate::native_window::monitor_of)
+        .flatten()
+        .map_or_else(
+            || fit_logical(ANY_SIZE),
+            |monitor| crate::frame::open_size(ANY_SIZE, &monitor),
+        )
+}
+
 /// Tells the Main window how much of its screen it has (a work area less the title bar), so its minimum size never
 /// exceeds it: at a large text size the full minimum is taller than a small screen, and a window that cannot be made
 /// smaller cannot be resized. Given before the window exists (the screen under the pointer) and again whenever it
@@ -1847,17 +1859,8 @@ impl MainUi {
                 let Some((window, binding)) = slot.as_ref() else {
                     return Ok(());
                 };
-                // Reading the library again: it may have changed while the window was closed. The room is that of the
-                // screen the window is on; before it first exists, of the screen under the pointer.
-                let room = window
-                    .window()
-                    .with_winit_window(crate::native_window::monitor_of)
-                    .flatten()
-                    .map_or_else(
-                        || fit_logical(ANY_SIZE),
-                        |monitor| crate::frame::open_size(ANY_SIZE, &monitor),
-                    );
-                give_room(window, room);
+                // Reading the library again: it may have changed while the window was closed.
+                give_room(window, room_of(window));
                 window.show()?;
                 binding.redraw();
                 if !placed.replace(true) {

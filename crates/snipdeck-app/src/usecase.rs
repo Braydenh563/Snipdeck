@@ -764,7 +764,7 @@ fn render_template<S: ItemRepo + TriggerRepo + BlobStore>(
 #[must_use]
 pub fn template_locale(language: &str) -> Locale {
     let regional = snipdeck_platform::regional::read();
-    Locale::for_tag(language).with_regional(
+    Locale::for_tag(&crate::language::effective(language)).with_regional(
         regional.short_date.as_deref(),
         regional.short_time.as_deref(),
     )

@@ -156,3 +156,66 @@ fn a_press_on_an_open_colours_popup_asks_for_the_keyboard() {
     ui.invoke_press_settled();
     assert_eq!(asked.get(), 1);
 }
+
+/// An empty list goes from its menu without a question, and is still named first (a cancelled question about
+/// another list must not be what is deleted).
+#[test]
+fn deleting_an_empty_list_names_it_before_it_confirms() {
+    let h = Harness::new(MainWindow::new, 1100, 700);
+    main_fx::populate(&h.component);
+    let mut lists = main_fx::lists();
+    lists[2].count = 0;
+    h.component.set_lists(ModelRc::new(VecModel::from(lists)));
+    let log: Log = Rc::default();
+    let l = log.clone();
+    h.component
+        .on_confirm_asked(move |kind, at| l.borrow_mut().push(format!("asked:{kind}:{at}")));
+    let l = log.clone();
+    h.component
+        .on_list_delete_confirmed(move |at, _| l.borrow_mut().push(format!("delete:{at}")));
+    let w = h.component.window();
+    for _ in 0..40 {
+        press(w, &key(Key::Tab));
+        h.settle();
+        if focused(w) == "Screenshots" || focused(w) == "All items" {
+            break;
+        }
+    }
+    press(w, &key(Key::Home));
+    for _ in 0..6 {
+        press(w, &key(Key::DownArrow));
+    }
+    press(w, &key(Key::Menu));
+    h.settle();
+    press(w, &key(Key::End));
+    press(w, "\n");
+    h.settle();
+    assert_eq!(*log.borrow(), ["asked:1:2", "delete:2"]);
+}
+
+/// A name left by Tab is committed, and the window has its shortcuts again.
+#[test]
+fn leaving_a_group_name_by_tab_gives_the_window_its_keys_back() {
+    let h = main_with_a_group();
+    h.component.set_rename_row(0);
+    h.component.set_rename_seq(1);
+    h.settle();
+    let w = h.component.window();
+    h.component.invoke_focus_search();
+    let search = focused(w);
+    h.component.set_rename_seq(2);
+    h.settle();
+    // Tab leaves the field; go on until the keyboard is outside the items and the search.
+    press(w, &key(Key::Tab));
+    h.settle();
+    for _ in 0..40 {
+        if focused(w) == "All items" {
+            break;
+        }
+        press(w, &key(Key::Tab));
+        h.settle();
+    }
+    support::chord(w, &[Key::Control], "f");
+    h.settle();
+    assert_eq!(focused(w), search);
+}

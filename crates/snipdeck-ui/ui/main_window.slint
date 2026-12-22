@@ -1131,7 +1131,9 @@ export component MainWindow inherits Window {
             } else if (i == 2) {
                 root.list-export-requested(index);
             } else if (root.lists[index].count == 0) {
-                // An empty list has nothing to keep or delete: it goes at once, with Undo.
+                // An empty list has nothing to keep or delete: it goes at once, with Undo. It is still named to the
+                // controller first, or a list asked about and then cancelled would be the one that goes.
+                root.confirm-asked(1, index);
                 root.list-delete-confirmed(index, false);
             } else {
                 root.ask(1, index);
@@ -1700,8 +1702,12 @@ export component MainWindow inherits Window {
                 return accept;
             }
             // A group's name being typed keeps its keys ("/" and Ctrl+Z are not the window's then).
-            if (root.header-renaming-row >= 0 && !items-scope.has-focus && !search.has-focus) {
-                return reject;
+            if (root.header-renaming-row >= 0) {
+                if (!items-scope.has-focus && !search.has-focus) {
+                    return reject;
+                }
+                // The field went without a word (its header scrolled away or was redrawn).
+                root.header-renaming-row = -1;
             }
             if (root.overlay-open) {
                 return reject;
@@ -3022,8 +3028,12 @@ export component MainWindow inherits Window {
                                             selected: i == root.cur && items-scope.has-focus && root.kbd-focus;
                                             rename-request: root.rename-row == i ? root.rename-seq : 0;
                                             toggled => { root.cursor = i; root.group-toggled(i); }
-                                            renamed(text) => { root.group-renamed(i, text); }
                                             rename-started => { root.header-renaming-row = i; }
+                                            // Leaving the field by Tab, a click or another window commits with no `rename-ended`.
+                                            renamed(text) => {
+                                                if (root.header-renaming-row == i) { root.header-renaming-row = -1; }
+                                                root.group-renamed(i, text);
+                                            }
                                             rename-ended => {
                                                 if (root.header-renaming-row == i) { root.header-renaming-row = -1; }
                                                 root.group-rename-ended();

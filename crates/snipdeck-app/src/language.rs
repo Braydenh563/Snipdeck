@@ -23,6 +23,8 @@ pub fn apply(tag: &str) -> Result<(), String> {
     }
     slint::select_bundled_translation(tag)
         .map_err(|e| format!("no translation for {tag:?}: {e}"))?;
+    // "Follow Windows" chosen later keeps showing this one until the next start.
+    set_shown(tag);
     CHANGES.fetch_add(1, Ordering::Relaxed);
     Ok(())
 }
