@@ -613,7 +613,7 @@ pub fn available(command: Command, ctx: &Context<'_>) -> bool {
         Command::Colours => ctx.colours,
         Command::SavedColours => ctx.colours && ctx.saved_colours,
         Command::PickColour => ctx.colours && ctx.eyedropper,
-        Command::GroupItems => ctx.main_item && ctx.in_list,
+        Command::GroupItems => ctx.has_item && ctx.main_item && ctx.in_list,
         Command::MoveList => ctx.in_list,
         Command::FoldGroup
         | Command::RenameGroup
