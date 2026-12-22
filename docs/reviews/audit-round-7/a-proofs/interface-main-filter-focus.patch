@@ -1,0 +1,99 @@
+diff --git a/crates/snipdeck-app/tests/main_window.rs b/crates/snipdeck-app/tests/main_window.rs
+index 99afbb5..03a6876 100644
+--- a/crates/snipdeck-app/tests/main_window.rs
++++ b/crates/snipdeck-app/tests/main_window.rs
+@@ -2113,3 +2113,94 @@ fn a_one_character_cjk_search_waits_for_the_next_key_and_any_act_runs_it_first()
+         assert_eq!(r.ctl.borrow_mut().main_screen().query, "月");
+     });
+ }
++
++/// Filters Main by two kinds and walks the keyboard to the control called `label`.
++fn i7_filtered_with_the_keyboard_on(label: &str) -> Rig {
++    let r = rig();
++    r.ui.invoke_filter_toggled(0);
++    r.ui.invoke_filter_toggled(1);
++    slint::platform::update_timers_and_animations();
++    // Control: with the filter on, Ctrl+F gives the keyboard to a named control.
++    press(r.window(), &key(Key::Tab));
++    chord(r.window(), &[Key::Control], "f");
++    slint::platform::update_timers_and_animations();
++    assert!(focus_label(r.window()).is_some(), "control: Ctrl+F works before");
++    let mut seen = Vec::new();
++    for _ in 0..80 {
++        let at = focus_label(r.window());
++        if at.as_deref() == Some(label) {
++            return r;
++        }
++        seen.push(at);
++        press(r.window(), &key(Key::Tab));
++        slint::platform::update_timers_and_animations();
++    }
++    panic!("control: Tab never reached {label}: {seen:?}");
++}
++
++/// What has the keyboard now, then after Tab, then after Ctrl+F.
++fn i7_focus_now_and_later(r: &Rig) -> [Option<String>; 3] {
++    let now = focus_label(r.window()).map(|l| l.to_string());
++    press(r.window(), &key(Key::Tab));
++    slint::platform::update_timers_and_animations();
++    let tab = focus_label(r.window()).map(|l| l.to_string());
++    chord(r.window(), &[Key::Control], "f");
++    slint::platform::update_timers_and_animations();
++    [now, tab, focus_label(r.window()).map(|l| l.to_string())]
++}
++
++#[test]
++fn i7_clear_filter_keeps_the_keyboard_somewhere() {
++    on_ui_thread(|| {
++        let r = i7_filtered_with_the_keyboard_on("Clear filter");
++        press(r.window(), &key(Key::Return));
++        slint::platform::update_timers_and_animations();
++        assert_eq!(r.ui.get_filter_chips().row_count(), 0, "the filter is gone");
++        let at = i7_focus_now_and_later(&r);
++        assert!(at[0].is_some(), "I7 no keyboard after Clear filter [now, Tab, Ctrl+F]: {at:?}");
++    });
++}
++
++#[test]
++fn i7_removing_one_filter_chip_keeps_the_keyboard_somewhere() {
++    on_ui_thread(|| {
++        let r = i7_filtered_with_the_keyboard_on("Clear filter");
++        // The chip before "Clear filter" in the tab order.
++        chord(r.window(), &[Key::Shift], &key(Key::Tab));
++        slint::platform::update_timers_and_animations();
++        let chip = focus_label(r.window());
++        press(r.window(), &key(Key::Return));
++        slint::platform::update_timers_and_animations();
++        assert_eq!(r.ui.get_filter_chips().row_count(), 1, "one chip is left ({chip:?})");
++        let at = i7_focus_now_and_later(&r);
++        assert!(at[0].is_some(), "I7 no keyboard after chip {chip:?} goes [now, Tab, Ctrl+F]: {at:?}");
++    });
++}
++
++#[test]
++fn i7_the_selection_bar_and_a_label_chip_hand_the_keyboard_on() {
++    on_ui_thread(|| {
++        let mut seen: Vec<(&str, [Option<String>; 3])> = Vec::new();
++        let walk = |r: &Rig, label: &str| {
++            for _ in 0..120 {
++                if focus_label(r.window()).is_some_and(|l| l.starts_with(label)) {
++                    press(r.window(), &key(Key::Return));
++                    slint::platform::update_timers_and_animations();
++                    return;
++                }
++                press(r.window(), &key(Key::Tab));
++                slint::platform::update_timers_and_animations();
++            }
++            panic!("control: {label} not reached");
++        };
++        for button in ["Clear selection", "Move to Trash"] {
++            let r = rig();
++            r.ui.invoke_select_all_requested();
++            slint::platform::update_timers_and_animations();
++            walk(&r, button);
++            seen.push((button, i7_focus_now_and_later(&r)));
++        }
++        let lost: Vec<_> = seen.iter().filter(|(_, at)| at[0].is_none()).collect();
++        assert!(lost.is_empty(), "I7 no keyboard [now, Tab, Ctrl+F]: {lost:?}; all {seen:?}");
++    });
++}
