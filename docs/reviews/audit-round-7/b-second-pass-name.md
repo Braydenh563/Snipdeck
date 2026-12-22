@@ -2,7 +2,7 @@
 
 No critical or high finding. Two medium (one run, one read), three low.
 
-## N1 (medium, read; test written, NOT run): for an item in the Trash, "open it before you delete it" cannot be followed
+## N1 (medium, run): for an item in the Trash, "open it before you delete it" cannot be followed
 
 - Where: `crates/snipdeck-app/src/wording.rs:262-266` (restore-first is added only for `TrashedWith`), `crates/snipdeck-ui/ui/master_password.slint:117-124`.
 - Steps: trash two untitled sensitive items (or two with the same title), one of them damaged. Change the master password.
@@ -10,7 +10,7 @@ No critical or high finding. Two medium (one run, one read), three low.
 - Should: say to restore a trashed item first, then open it.
 - Why no test: the store test covers `UnreadablePlace::Trash`, but no test reads the advice for it.
 - Smallest fix: add restore-first wording for `Trash` as well as `TrashedWith` (one string, six catalogs). Effort S.
-- Test: `patches/b2-N1.patch` (`zz_bn_a_damaged_item_in_the_trash_is_to_be_restored_and_opened_first`). It never got the cargo lock, so it has not been run.
+- Test: `patches/b2-N1.patch` (`zz_bn_a_damaged_item_in_the_trash_is_to_be_restored_and_opened_first`). Run later by the coordinator: fails.
 
 ## N2 (medium, run): the backup the message points to will not restore while the damaged item is in the library
 
@@ -51,7 +51,7 @@ No critical or high finding. Two medium (one run, one read), three low.
 
 ## Not covered
 
-- Neither the branch's app and UI tests nor N1's test were run (another full gate held the cargo lock).
+- The branch's own app and UI tests were not run (another full gate held the cargo lock).
 - No rendering measurement: five long names, 200% text size, toast height.
 - Older behaviour, not filed: a change that succeeds still deletes a Recent entry whose picture blob is missing (`recent.rs` `row_is_lost`), even if the folder has only not finished syncing.
 
