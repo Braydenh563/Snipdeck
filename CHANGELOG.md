@@ -116,6 +116,8 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 - Pasting into VS Code, Chrome, Edge and other apps built on Chromium or a web view gave nothing. Snipdeck now puts every format on the clipboard at once and restores your previous clipboard half a second after the paste. Unverified on Windows.
 
 ### Added
+- **The Picker puts what you use in this program first.** With nothing typed it lists what you last used in the program you are typing in, then everything else. Program file names only, kept on this computer; Settings > Panel switches it off and forgets them. Unverified on Windows.
+- **No accidental Enter in a terminal.** Pasting into Command Prompt, PowerShell, Windows Terminal or another terminal leaves off the line breaks at the very end of the text, so a saved command waits for you to press Enter. `{key:enter}` still runs it on purpose. Unverified.
 - **Use last answers.** When a template asks something you have already answered, in this or another template, the Fill in template
   window offers to fill it in again with one press and shows each question with the answer it would fill in. The answers stay in memory, are forgotten when Snipdeck
   closes or locks, and are never kept from a sensitive template.

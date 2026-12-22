@@ -31,17 +31,6 @@ const POLLS: u32 = 16;
 const RESTORE_RETRY: Duration = Duration::from_millis(100);
 /// How long it is tried. By the clock, not by tries: one try may itself wait for the clipboard.
 const RESTORE_FOR: Duration = Duration::from_secs(2);
-/// Consoles, where `Ctrl+C` interrupts the running program when nothing is selected.
-const CONSOLES: &[&str] = &[
-    "cmd.exe",
-    "powershell.exe",
-    "pwsh.exe",
-    "conhost.exe",
-    "openconsole.exe",
-    "windowsterminal.exe",
-    "wt.exe",
-];
-
 /// Whether `Ctrl+C` in the Target means "copy": the paste route is the plain `Ctrl+V` one and
 /// the app is no console.
 #[must_use]
@@ -51,7 +40,7 @@ pub fn copy_is_safe(route: &Route, app: Option<&str>) -> bool {
         Route::Paste {
             key: snipdeck_platform::keys::PasteKey::CtrlV
         }
-    ) && !app.is_some_and(|a| CONSOLES.iter().any(|c| a.eq_ignore_ascii_case(c)))
+    ) && !app.is_some_and(snipdeck_platform::keys::is_console)
 }
 
 /// How a selection grab ended.

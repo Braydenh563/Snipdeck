@@ -79,6 +79,24 @@ pub(super) struct PendingPaste<C: Clipboard> {
     toasted: bool,
 }
 
+/// `payload` as it goes out: a paste into a terminal loses its final line breaks.
+fn fit_for(payload: Payload, mode: UseMode, route: &Route, app: Option<&str>) -> Payload {
+    if mode != UseMode::Copy && into_terminal(route, app) {
+        payload.without_final_breaks(0)
+    } else {
+        payload
+    }
+}
+
+/// Whether a paste on `route` into `app` goes to a terminal
+/// ([`snipdeck_platform::keys::is_terminal`]).
+fn into_terminal(route: &Route, app: Option<&str>) -> bool {
+    match (route, app) {
+        (Route::Paste { key }, Some(app)) => snipdeck_platform::keys::is_terminal(app, *key),
+        _ => false,
+    }
+}
+
 impl<S, C, K, T> Controller<S, C, K, T>
 where
     S: Library,
@@ -116,7 +134,9 @@ where
         self.on_target_changed();
         match PickerModel::load_cached(&self.store, self.model.board(), &self.index_cache) {
             Ok(picker) => {
-                let mut picker = picker.with_list(self.model.list().map(|l| l.id));
+                let mut picker = picker
+                    .with_list(self.model.list().map(|l| l.id))
+                    .with_used_here(&self.used_here());
                 // Start where the user left off; "This list" only when the Panel shows one.
                 let scope = match self.picker_scope {
                     Scope::List if !picker.has_list() => Scope::All,
@@ -132,6 +152,28 @@ where
         }
     }
 
+    /// What was used in the program the Picker opened over, while that setting is on.
+    fn used_here(&self) -> Vec<ItemId> {
+        self.model
+            .target()
+            .filter(|_| self.settings.picker_app_first)
+            .map(|t| crate::app_uses::items_for(&self.settings.picker_app_uses, &t.app))
+            .unwrap_or_default()
+    }
+
+    /// Remembers that `item` was used in the program `app`, for the next Picker opened there.
+    /// The settings alone change: nothing else has to be applied again.
+    pub(super) fn note_app_use(&mut self, app: &str, item: ItemId) {
+        if !self.settings.picker_app_first {
+            return;
+        }
+        crate::app_uses::note(&mut self.settings.picker_app_uses, app, item);
+        let now = self.clock.now();
+        if let Some(saver) = &mut self.saver {
+            saver.changed(&self.settings, now);
+        }
+    }
+
     /// Reads the library again for an open Picker after one of its own item keys changed something,
     /// keeping its query, scope and selected row.
     fn refresh_picker(&mut self) {
@@ -143,7 +185,7 @@ where
         drop(old);
         let loaded = PickerModel::load_cached(&self.store, self.model.board(), &self.index_cache);
         if let Ok(picker) = loaded {
-            let mut picker = picker.with_list(list);
+            let mut picker = picker.with_list(list).with_used_here(&self.used_here());
             picker.set_tag(tag);
             picker.set_scope(scope);
             picker.set_query(&self.store, &query).ok();
@@ -1201,6 +1243,8 @@ where
         self.target_for_use(mode, false);
         let (mut route, pasted_into) = self.route_now();
         let aimed = self.aim(mode, &mut route, None);
+        // Only once the window is aimed at: a copy instead keeps the text as it is.
+        let payload = fit_for(payload.clone(), mode, &route, pasted_into.as_deref());
         let target = &self.target;
         let proceed = || {
             if in_front(target.as_ref(), aimed.as_ref()) {
@@ -1214,7 +1258,7 @@ where
             keyboard: &mut self.services.keyboard,
             timing: &mut self.services.timing,
         };
-        let used = pipeline::use_item_erasing(&mut env, payload, mode, &route, 0, &proceed);
+        let used = pipeline::use_item_erasing(&mut env, &payload, mode, &route, 0, &proceed);
         (used, route, pasted_into)
     }
 
@@ -1438,6 +1482,12 @@ where
         }
         self.note_activity();
         self.index_cache.note_use(item);
+        // A copy asked for goes nowhere yet; a paste that fell back to a copy was meant for here.
+        if used.outcome != UseOutcome::Copied
+            && let Some(app) = pasted_into
+        {
+            self.note_app_use(app, item);
+        }
         self.schedule_clipboard_clear(item, used.outcome);
         if !(toasted && used.outcome == UseOutcome::Pasted) {
             let shown = self.paste_toast(item, used.outcome, route, pasted_into);
@@ -1594,6 +1644,7 @@ where
             item,
             mode,
             route: route.clone(),
+            terminal: into_terminal(&route, pasted_into.as_deref()),
             now: self.clock.now(),
             answers,
             transform,

@@ -28,6 +28,9 @@ pub struct UseRequest {
     pub mode: UseMode,
     /// Where the platform layer decided the item can go ([`snipdeck_platform::route::decide`]).
     pub route: Route,
+    /// The Target is a terminal ([`snipdeck_platform::keys::is_terminal`]): a paste goes without
+    /// the line breaks at the very end of the text.
+    pub terminal: bool,
     /// The moment of the use, for `{date}`, `{time}` and the usage count.
     pub now: Timestamp,
     /// The user's answers to a template's prompts, by name.
@@ -329,9 +332,19 @@ where
     let proceed = watch.proceed;
     let item = store.item(request.item)?;
     let formats = store.formats(request.item)?;
-    let (payload, cursor_from_end, keys) = build_payload(store, &item, &formats, request)?;
+    let (mut payload, mut cursor_from_end, keys) = build_payload(store, &item, &formats, request)?;
     // An item set to "always paste as plain text" pastes plain whatever the caller asked.
     let mode = item.effective_mode(request.mode);
+    let drops_breaks =
+        request.terminal && mode != UseMode::Copy && matches!(request.route, Route::Paste { .. });
+    if drops_breaks {
+        // A line break before a key press is not at the very end.
+        let keep = keys.last().map_or(0, |k| k.at);
+        let before = text_graphemes(&payload);
+        payload = payload.without_final_breaks(keep);
+        let dropped = before.saturating_sub(text_graphemes(&payload));
+        cursor_from_end = cursor_from_end.map(|n| n.saturating_sub(dropped));
+    }
     if !keys.is_empty() && mode != UseMode::Copy {
         // A template with key presses goes out piece by piece, waiting for each piece (the
         // typed-characters count of a trigger expansion does not cover the keys).
@@ -367,6 +380,21 @@ where
             inserted_chars,
         }),
     })
+}
+
+/// How many graphemes the plain text of `payload` has (the caret's unit).
+fn text_graphemes(payload: &Payload) -> usize {
+    payload
+        .data()
+        .iter()
+        .find_map(|d| match d {
+            Data::Text(t) => Some(unicode_segmentation::UnicodeSegmentation::graphemes(
+                t.as_str(),
+                true,
+            )),
+            _ => None,
+        })
+        .map_or(0, Iterator::count)
 }
 
 /// The characters `payload` puts into a Target: its text, a line break counted once; `None` when
@@ -475,13 +503,19 @@ fn paste_in_pieces<C: Clipboard, K: Keyboard, T: Timing>(
         );
     }
     let private = payload.is_private();
+    // What is copied instead keeps the line breaks a terminal would not get.
+    let whole = payload.uncut();
+    let whole = match whole.as_ref().map(Payload::data) {
+        Some([Data::Text(whole), ..]) => whole,
+        _ => text,
+    };
     let mut start = 0;
     let mut erase = request.erase;
     let mut worst = UseOutcome::Pasted;
     // Nothing has been sent yet: the next send is the one `proceed` is asked about.
     let mut first = true;
     let copy_rest = |env: &mut Env<'_, C, K, T>, from: usize, why: PasteFailure| {
-        copy_text_left(env, &text[from..], private, why)
+        copy_text_left(env, &whole[from..], private, why)
     };
     // The same before a key, which may have no text after it. `sent`: what went out so far.
     let stop_at_key = |env: &mut Env<'_, C, K, T>, from, sent: Option<UseOutcome>, error| {
@@ -973,6 +1007,7 @@ mod tests {
                 item,
                 mode,
                 route,
+                terminal: false,
                 now: at("2026-10-17T10:30:00Z"),
                 answers: BTreeMap::new(),
                 clipboard_text: None,
@@ -1499,6 +1534,41 @@ mod tests {
         let copy = World::request(id, UseMode::Copy, Route::Copy(CopyReason::NoTarget));
         w.run(&copy).expect("used");
         assert!(w.keyboard.sent.is_empty(), "a copy sends no keys");
+    }
+
+    #[test]
+    fn a_dropped_final_line_break_moves_the_caret_one_less() {
+        let mut w = World::new();
+        let id = w.add(ItemKind::Template, false, "echo {cursor}\"\r\n");
+        let mut request = World::request(id, UseMode::Paste, PASTE);
+        request.terminal = true;
+        w.run(&request).expect("used");
+        let lefts = w
+            .keyboard
+            .sent
+            .iter()
+            .flatten()
+            .filter(|e| e.key == Key::Left && e.down)
+            .count();
+        assert_eq!(lefts, 1, "past the quote only");
+    }
+
+    #[test]
+    fn a_dropped_final_line_break_after_a_key_moves_the_caret_one_less() {
+        let mut w = World::new();
+        let text = "cd x{key:tab}echo \"{cursor}\"\n";
+        let id = w.add(ItemKind::Template, false, text);
+        let mut request = World::request(id, UseMode::Paste, PASTE);
+        request.terminal = true;
+        w.run(&request).expect("used");
+        let lefts = w
+            .keyboard
+            .sent
+            .iter()
+            .flatten()
+            .filter(|e| e.key == Key::Left && e.down)
+            .count();
+        assert_eq!(lefts, 1, "past the quote only");
     }
 
     /// The Backspace, Tab and Enter presses of every batch the keyboard was sent, in order.

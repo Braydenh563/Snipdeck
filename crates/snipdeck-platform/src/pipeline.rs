@@ -370,6 +370,22 @@ pub fn begin_item_erasing<C: Clipboard, K: Keyboard, T: Timing, G: Into<Go>>(
     }
 }
 
+/// Nothing was sent: what was cut for the Target goes back on, for the user to paste where they
+/// like. Not over anything copied since, and best-effort. Returns the write now on the clipboard.
+fn put_uncut_back<C: Clipboard>(
+    clipboard: &mut C,
+    payload: &Payload,
+    written: C::Written,
+) -> C::Written {
+    if let Some(uncut) = payload.uncut()
+        && clipboard.write_confirmed(&written)
+        && let Ok(whole) = clipboard.write_transient(&uncut)
+    {
+        return whole;
+    }
+    written
+}
+
 fn copy_outcome(reason: &CopyReason) -> UseOutcome {
     reason
         .failure()
@@ -427,6 +443,7 @@ fn paste_over<C: Clipboard, K: Keyboard, T: Timing, G: Into<Go>>(
     held_after_release(env.keyboard, env.timing);
     let go = proceed().into();
     if go == Go::CopyInstead {
+        put_uncut_back(env.clipboard, payload, written);
         return Ok(Began::Done(UseOutcome::CopiedInstead(
             PasteFailure::TargetUnavailable,
         )));
@@ -434,6 +451,8 @@ fn paste_over<C: Clipboard, K: Keyboard, T: Timing, G: Into<Go>>(
     if go == Go::CallOff {
         // The user typed on or changed window while we waited: Backspaces now would erase the
         // wrong text. Put the clipboard back and send nothing.
+        // Whole first: it stays there if the clipboard cannot be put back.
+        let written = put_uncut_back(env.clipboard, payload, written);
         let put_back = match snapshot {
             Some(snapshot) if env.clipboard.is_complete(&snapshot) => {
                 env.clipboard.restore(snapshot, written).is_ok()
@@ -452,12 +471,16 @@ fn paste_over<C: Clipboard, K: Keyboard, T: Timing, G: Into<Go>>(
         && !error.keys_acted()
     {
         // The item is still on the clipboard from the transient write. Writing it again would
-        // overwrite anything the user copied meanwhile and drop the privacy markers.
+        // overwrite anything the user copied meanwhile, so it is only done for a cut text, over
+        // our own write.
         // Part of the keys with Backspaces among them: say so, the code may be half erased.
         let failure = match error {
             Error::PartialInput { sent, .. } if erase > 0 && sent > 0 => PasteFailure::PartlySent,
             _ => PasteFailure::TargetUnavailable,
         };
+        if !matches!(error, Error::PartialInput { sent: 1.., .. }) {
+            put_uncut_back(env.clipboard, payload, written);
+        }
         return Ok(Began::Done(UseOutcome::CopiedInstead(failure)));
     }
     Ok(Began::Waiting(Waiting {
@@ -534,6 +557,43 @@ mod tests {
     const PASTE: Route = Route::Paste {
         key: PasteKey::CtrlV,
     };
+
+    /// Pastes "dir" cut from "dir\n" and returns what is last on the clipboard.
+    fn cut_paste(w: &mut World, go: Go) -> String {
+        let payload = Payload::new(vec![Data::Text("dir\n".into())])
+            .unwrap()
+            .without_final_breaks(0);
+        let mut env = Env {
+            clipboard: &mut w.clipboard,
+            keyboard: &mut w.keyboard,
+            timing: &mut w.timing,
+        };
+        let _ = use_item_erasing(&mut env, &payload, UseMode::Paste, &PASTE, 0, &|| go);
+        match w.clipboard.written.last().unwrap().data() {
+            [Data::Text(text)] => text.clone(),
+            other => panic!("{other:?}"),
+        }
+    }
+
+    #[test]
+    fn a_cut_text_goes_back_whole_only_when_no_key_went_out() {
+        assert_eq!(cut_paste(&mut World::new(), Go::Send), "dir");
+        assert_eq!(cut_paste(&mut World::new(), Go::CopyInstead), "dir\n");
+
+        // Called off and the clipboard could not be put back: the item stays, whole.
+        let mut w = World::new();
+        w.clipboard.restore_result = Some(Err(Error::Clipboard("busy".into())));
+        assert_eq!(cut_paste(&mut w, Go::CallOff), "dir\n");
+
+        let mut w = World::new();
+        w.keyboard.fail = true;
+        assert_eq!(cut_paste(&mut w, Go::Send), "dir\n");
+
+        // Part of the keys went out: the paste may yet happen, with the cut text.
+        let mut w = World::new();
+        w.keyboard.accept_only = Some(2);
+        assert_eq!(cut_paste(&mut w, Go::Send), "dir");
+    }
 
     #[test]
     fn erased_characters_go_out_with_the_paste_key_once_the_write_is_confirmed() {

@@ -396,6 +396,7 @@ The thing you do all day.
 - Paste it into PowerShell. Expect: the same.
 - Paste it into Windows Terminal. Expect: the same.
 - Paste it into Notepad. Expect: the empty line is kept.
+- With typed triggers on in that terminal: give the item a trigger, type it and end it with Enter. Expect: the text appears and waits; press Enter yourself to run it.
 
 ---
 
