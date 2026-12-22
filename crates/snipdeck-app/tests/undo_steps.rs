@@ -18,11 +18,14 @@ use snipdeck_app::{
     item_editor::{EditorInput, Origin},
     main_window::Section,
     settings::Settings,
-    toast::ToastKind,
+    toast::{ToastKind, ToastMessage},
 };
-use snipdeck_core::{ItemId, ItemKind, ItemLabel, Name, Sort, Tag, Timestamp};
+use snipdeck_core::{
+    Content, Format, Formats, Inline, ItemId, ItemKind, ItemLabel, Name, Placement, Sort, Tag,
+    Timestamp,
+};
 use snipdeck_platform::testing::{FakeClipboard, FakeKeyboard, FakeTiming};
-use snipdeck_store::{BoardRepo, ItemRepo, ListRepo, Store, TagRepo};
+use snipdeck_store::{BoardRepo, ItemRepo, ListRepo, Store, TagRepo, TrashRepo, Trashable};
 
 type Ctl = Controller<Store, FakeClipboard, FakeKeyboard, FakeTiming>;
 
@@ -451,6 +454,54 @@ fn emptying_the_trash_keeps_the_steps_that_do_not_need_it() {
     ctl.main_action(MainAction::Delete, at);
     ctl.main_empty_trash();
     assert_eq!(ctl.history_view().undo, Some(Action::Pin));
+}
+
+#[test]
+fn a_refused_delete_for_good_names_the_change_that_failed() {
+    let dir = tempfile::tempdir().expect("dir");
+    // Seed a library on disk, then make SQLite refuse every row delete from `items`.
+    let mut store = Store::open(dir.path()).expect("store");
+    let board = snipdeck_core::Board::new(Name::new("B").unwrap(), now());
+    store.insert_board(&board, Placement::Last).unwrap();
+    let list = snipdeck_core::List::new(board.id, Name::new("L").unwrap(), now());
+    store.insert_list(&list, Placement::Last).unwrap();
+    let item = snipdeck_core::Item::new(list.id, "a".to_owned(), ItemKind::Text, now());
+    let formats = Formats::new(vec![Format::Text(Content::Inline(
+        Inline::new(b"x".to_vec()).unwrap(),
+    ))])
+    .unwrap();
+    store.insert_item(&item, &formats, Placement::Last).unwrap();
+    store.trash(Trashable::Item(item.id), now()).unwrap();
+    rusqlite::Connection::open(dir.path().join("snipdeck.db"))
+        .expect("second connection")
+        .execute_batch(
+            "CREATE TRIGGER refuse BEFORE DELETE ON items BEGIN SELECT RAISE(ABORT, 'no'); END",
+        )
+        .expect("trigger");
+    let mut ctl = Controller::new(
+        store,
+        Services {
+            clipboard: FakeClipboard::default(),
+            keyboard: FakeKeyboard::default(),
+            timing: FakeTiming::default(),
+        },
+        Box::new(FakeTargets::new(Some(demo::target()))),
+        Box::new(FixedClock::new(now())),
+        Settings::default(),
+    )
+    .expect("controller");
+    let failed = |ctl: &Ctl| {
+        matches!(
+            ctl.view().toast.expect("a toast").message,
+            ToastMessage::ChangeFailed(_)
+        )
+    };
+    ctl.main_open(Section::Trash);
+    ctl.main_action(MainAction::DeleteForever, 0);
+    assert!(failed(&ctl), "delete forever");
+    ctl.main_empty_trash();
+    assert!(failed(&ctl), "empty trash");
+    assert_eq!(ctl.main_screen().counts.trash, 1, "nothing was removed");
 }
 
 // ---- Blind-2 H10: undoing a creation removes the copies outright ---------------------------

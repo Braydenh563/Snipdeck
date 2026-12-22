@@ -993,7 +993,10 @@ mod tests {
         // Ten 8 MiB steps are 80 MiB: the budget is 64 MiB, so the two oldest are gone.
         assert!(h.bytes() <= HISTORY_BYTE_BUDGET, "{} bytes", h.bytes());
         assert_eq!(h.undo_len(), 8);
-        assert!(h.peek_undo(Some(first)).is_none(), "the oldest step went first");
+        assert!(
+            h.peek_undo(Some(first)).is_none(),
+            "the oldest step went first"
+        );
     }
 
     #[test]

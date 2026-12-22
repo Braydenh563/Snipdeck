@@ -5077,6 +5077,9 @@ msgstr "Sous {}"
 msgid "Undid {}"
 msgstr "Annulé : {}"
 
+msgid "Undid {}, but only the plain text came back: the formatting was no longer kept"
+msgstr "Annulé : {}, mais seul le texte brut est revenu : la mise en forme n’était plus conservée"
+
 msgid "Undo"
 msgstr "Annuler"
 

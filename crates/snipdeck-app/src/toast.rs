@@ -381,6 +381,12 @@ pub enum ToastMessage {
     /// "That edit of a sensitive item cannot be undone": Undo stopped at an edit whose text is
     /// not kept.
     UndoStopped,
+    /// "Undid edit, but only the plain text came back": the formats an edit had dropped are no
+    /// longer stored, so Undo wrote the text alone.
+    UndoneAsText {
+        /// What was taken back.
+        action: crate::history::Action,
+    },
     /// "That step cannot be undone any more: what it changed is gone for good."
     HistoryStepLost,
     /// "Redid delete": the history brought a step back.

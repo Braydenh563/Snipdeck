@@ -5038,6 +5038,9 @@ msgstr "{} の下"
 msgid "Undid {}"
 msgstr "元に戻しました：{}"
 
+msgid "Undid {}, but only the plain text came back: the formatting was no longer kept"
+msgstr "元に戻しました：{}。ただし、戻ったのはテキストのみです：書式はもう保持されていませんでした"
+
 msgid "Undo"
 msgstr "元に戻す"
 

@@ -779,7 +779,11 @@ fn seat_item_keeps_its_neighbours_when_a_renumber_changed_every_rank() {
     }
     s.seat_item(it[1].id, seat).unwrap();
     let order = titles(&s, l.id);
-    assert_eq!(order[..2], ["one", "two"], "right after its old upper neighbour");
+    assert_eq!(
+        order[..2],
+        ["one", "two"],
+        "right after its old upper neighbour"
+    );
     assert_eq!(order[18..], ["three"].map(String::from)[..]);
 }
 

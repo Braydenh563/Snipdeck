@@ -391,6 +391,9 @@ export global ToastTexts {
     pure public function undone(action: string) -> string {
         return @tr("Undid {}", action);
     }
+    pure public function undone-as-text(action: string) -> string {
+        return @tr("Undid {}, but only the plain text came back: the formatting was no longer kept", action);
+    }
     pure public function group-needs-list() -> string {
         return @tr("Open a list to group its items");
     }

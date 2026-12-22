@@ -5077,6 +5077,9 @@ msgstr "Bajo {}"
 msgid "Undid {}"
 msgstr "Se deshizo: {}"
 
+msgid "Undid {}, but only the plain text came back: the formatting was no longer kept"
+msgstr "Se deshizo: {}, pero solo se recuperó el texto sin formato: el formato ya no estaba guardado"
+
 msgid "Undo"
 msgstr "Deshacer"
 

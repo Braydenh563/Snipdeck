@@ -5038,6 +5038,9 @@ msgstr "位于 {} 下"
 msgid "Undid {}"
 msgstr "已撤销：{}"
 
+msgid "Undid {}, but only the plain text came back: the formatting was no longer kept"
+msgstr "已撤销：{}，但只恢复了纯文本：格式已不再保留"
+
 msgid "Undo"
 msgstr "撤销"
 

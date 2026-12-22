@@ -408,15 +408,19 @@ where
             }
             Ok(())
         });
-        if done.is_ok() {
-            self.prune_history();
-            self.show_toast(neutral_toast(ToastMessage::DeletedForever {
-                count: entries.len(),
-            }));
-            self.library_changed();
-        } else {
-            self.show_toast(failed());
-            self.refresh_logged("a failed delete");
+        match done {
+            Ok(()) => {
+                self.prune_history();
+                self.show_toast(neutral_toast(ToastMessage::DeletedForever {
+                    count: entries.len(),
+                }));
+                self.library_changed();
+            }
+            // Nothing was removed (one transaction); the toast names why.
+            Err(e) => {
+                self.show_toast(change_failed(&e));
+                self.refresh_logged("a failed delete");
+            }
         }
     }
 
@@ -1007,7 +1011,7 @@ where
                 self.show_toast(neutral_toast(ToastMessage::TrashEmptied));
                 self.library_changed();
             }
-            Err(_) => self.show_toast(failed()),
+            Err(e) => self.show_toast(change_failed(&e)),
         }
     }
 

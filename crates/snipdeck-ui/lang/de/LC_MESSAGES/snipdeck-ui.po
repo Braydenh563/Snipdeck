@@ -5077,6 +5077,9 @@ msgstr "Unter {}"
 msgid "Undid {}"
 msgstr "Rückgängig: {}"
 
+msgid "Undid {}, but only the plain text came back: the formatting was no longer kept"
+msgstr "Rückgängig: {}, aber nur der reine Text kam zurück: Die Formatierung war nicht mehr gespeichert"
+
 msgid "Undo"
 msgstr "Rückgängig"
 

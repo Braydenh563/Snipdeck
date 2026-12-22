@@ -191,10 +191,11 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::ColourRecentsCleared => 160,
         ToastMessage::BackupNeedsPassword => 161,
         ToastMessage::SavedColoursTrashed { .. } => 162,
+        ToastMessage::UndoneAsText { .. } => 163,
     }
 }
 
-const VARIANTS: usize = 163;
+const VARIANTS: usize = 164;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -469,6 +470,9 @@ fn samples() -> Vec<ToastMessage> {
             into: s("Work"),
         },
         M::UndoStopped,
+        M::UndoneAsText {
+            action: snipdeck_app::history::Action::Edit,
+        },
         M::HistoryStepLost,
         M::DockSet(None),
         M::DockSet(Some(DockEdge::Left)),

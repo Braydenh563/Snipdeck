@@ -5077,6 +5077,9 @@ msgstr "Em {}"
 msgid "Undid {}"
 msgstr "Desfeito: {}"
 
+msgid "Undid {}, but only the plain text came back: the formatting was no longer kept"
+msgstr "Desfeito: {}, mas só o texto sem formatação voltou: a formatação não estava mais guardada"
+
 msgid "Undo"
 msgstr "Desfazer"
 

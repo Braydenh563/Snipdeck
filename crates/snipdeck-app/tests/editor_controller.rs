@@ -698,6 +698,11 @@ fn changing_only_the_title_keeps_the_other_formats_of_a_rich_item() {
 
 /// A library with one rich item "Rich" (text, HTML and RTF), opened in the editor.
 fn rich_item_open() -> (Ctl, ItemId) {
+    rich_item_open_with(b"<b>bold</b>")
+}
+
+/// [`rich_item_open`] with this HTML; large enough, it is held as a blob.
+fn rich_item_open_with(html: &[u8]) -> (Ctl, ItemId) {
     let mut store = Store::open_in_memory().expect("store");
     let board = snipdeck_core::Board::new(snipdeck_core::Name::new("B").expect("name"), now());
     snipdeck_store::BoardRepo::insert_board(&mut store, &board, Placement::Last).expect("board");
@@ -710,9 +715,10 @@ fn rich_item_open() -> (Ctl, ItemId) {
     let mut item = Item::new(l.id, "Rich".into(), ItemKind::Text, now());
     item.preview = "bold".into();
     let inline = |b: &[u8]| Content::Inline(Inline::new(b.to_vec()).expect("inline"));
+    let html = snipdeck_store::BlobStore::put(&mut store, html.to_vec()).expect("html");
     let formats = Formats::new(vec![
         Format::Text(inline(b"bold")),
-        Format::Html(inline(b"<b>bold</b>")),
+        Format::Html(html),
         Format::Rtf(inline(b"{\\rtf1 bold}")),
     ])
     .expect("formats");
@@ -734,6 +740,27 @@ fn kinds_of(ctl: &Ctl, id: ItemId) -> Vec<FormatKind> {
         .iter()
         .map(Format::kind)
         .collect()
+}
+
+#[test]
+fn an_undo_that_can_only_bring_back_the_text_says_so() {
+    let (mut ctl, id) = rich_item_open_with(&vec![b'x'; 1 << 20]);
+    let v = view(&ctl);
+    ctl.item_editor_save(&EditorInput {
+        content: "plain".into(),
+        ..v.fields
+    });
+    // The dropped HTML's bytes are collected, as the hourly sweep does after its grace.
+    ctl.sweep_blobs(std::time::Duration::ZERO).expect("sweep");
+    ctl.undo();
+    assert_eq!(
+        toast(&ctl),
+        ToastMessage::UndoneAsText {
+            action: snipdeck_app::history::Action::Edit
+        }
+    );
+    assert_eq!(kinds_of(&ctl, id), [FormatKind::Text]);
+    assert_eq!(text_of(&ctl, id), "bold");
 }
 
 #[test]
