@@ -3348,6 +3348,65 @@ ui_tests! {
         );
     }
 
+    // A menu taller than the Panel scrolls with the highlight, from the row it opens on to both ends.
+    fn the_highlight_of_a_tall_all_lists_menu_stays_in_view() {
+        let (ui, _log) = start();
+        let tab = ui.get_tabs().row_data(0).expect("a tab");
+        let names: Vec<String> = (0..30).map(|i| format!("A long list name {i:02}")).collect();
+        ui.set_tabs(ModelRc::new(VecModel::from(
+            names
+                .iter()
+                .map(|name| snipdeck_ui::TabItem { text: name.as_str().into(), ..tab.clone() })
+                .collect::<Vec<_>>(),
+        )));
+        ui.set_current_tab(25);
+        settle();
+        let menu = || {
+            let menu = ElementHandle::find_by_element_type_name(&ui, "ListsMenu").next().expect("the menu");
+            (menu.absolute_position(), menu.size())
+        };
+        let inside = |name: &str| {
+            let row = find(&ui, name, AccessibleRole::ListItem);
+            let (y, h) = (row.absolute_position().y, row.size().height);
+            let (at, size) = menu();
+            let (top, bottom) = (at.y - 0.1, at.y + size.height + 0.1);
+            assert!(y >= top && y + h <= bottom, "{name} is at {y} to {}, the menu at {top} to {bottom}", y + h);
+            y
+        };
+        find(&ui, "All lists", AccessibleRole::Button).invoke_accessible_default_action();
+        // The first frame makes the menu, which then goes to its row.
+        menu();
+        wait(25);
+        inside(&names[25]);
+        press(ui.window(), &key(Key::End));
+        settle();
+        inside("New list");
+        // The wheel takes the highlight out of view, the same key brings it back.
+        let (at, size) = menu();
+        ui.window().dispatch_event(slint::platform::WindowEvent::PointerScrolled {
+            position: slint::LogicalPosition::new(at.x + size.width / 2.0, at.y + size.height / 2.0),
+            delta_x: 0.0,
+            delta_y: 200.0,
+        });
+        wait(1000);
+        let gone = find(&ui, "New list", AccessibleRole::ListItem);
+        assert!(gone.absolute_position().y > at.y + size.height, "the wheel scrolled the menu");
+        press(ui.window(), &key(Key::End));
+        settle();
+        inside("New list");
+        // Row by row to the top of the menu and past it.
+        for name in names.iter().rev().take(25) {
+            press(ui.window(), &key(Key::UpArrow));
+            settle();
+            inside(name);
+        }
+        press(ui.window(), &key(Key::Home));
+        settle();
+        let top = inside(&names[0]);
+        let button = find(&ui, "All lists", AccessibleRole::Button);
+        assert!(top >= button.absolute_position().y, "the first row is not above the menu");
+    }
+
     // Blind 4, H3: a list picked from "All lists" brings its own tab into view, clear of the scroll buttons.
     fn a_list_picked_from_all_lists_has_its_tab_fully_inside_the_strip() {
         let (ui, log) = start();

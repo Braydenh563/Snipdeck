@@ -6555,6 +6555,9 @@ msgstr "{}，{}"
 msgid "{}, {} of {}"
 msgstr "{}，第 {} 项（共 {} 项）"
 
+msgid "{}, {} selected"
+msgstr "{}，已选择 {} 项"
+
 msgid "{}. Press Delete to clear it."
 msgstr "{}。按 Delete 清除。"
 

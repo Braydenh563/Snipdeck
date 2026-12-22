@@ -526,5 +526,13 @@ fn the_main_list_says_whether_the_group_is_folded_and_has_a_new_group_at_once() 
                 .iter()
                 .any(|n| n.value == "group Work, 2 items, folded")
         );
+        // Delete acts on the highlighted items, also with the cursor on a header: their number is said.
+        ui.set_selected_count(2);
+        settle_tree(ui.window());
+        assert!(
+            nodes(ui.window())
+                .iter()
+                .any(|n| n.value == "group Work, 2 items, folded, 2 selected")
+        );
     });
 }

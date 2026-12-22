@@ -6555,6 +6555,9 @@ msgstr "{}、{}"
 msgid "{}, {} of {}"
 msgstr "{}、{} / {}"
 
+msgid "{}, {} selected"
+msgstr "{}、{} 件選択中"
+
 msgid "{}. Press Delete to clear it."
 msgstr "{}。Delete キーで消去します。"
 
