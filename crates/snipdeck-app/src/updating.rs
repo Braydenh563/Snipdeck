@@ -20,6 +20,10 @@ thread_local! {
 /// Runs `work` on a worker thread while `pump` runs on this one. `wake` is called on the worker
 /// when the work ends, also by a panic, so `pump` can return. The work is never abandoned: this
 /// waits for it however `pump` ended.
+///
+/// # Panics
+///
+/// When `work` panics: the panic is passed on.
 pub fn run_beside<T: Send>(
     work: impl FnOnce() -> T + Send,
     pump: impl FnOnce(),

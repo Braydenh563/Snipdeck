@@ -326,10 +326,14 @@ impl Detail {
             | Self::NewestCrash(a) => [a.clone(), none(), none()],
             Self::TriggerSkipped(reason) => [reason.code().to_string(), none(), none()],
             // The sync service's name; empty for a network location.
-            Self::DataFolderAtRisk(FolderRisk::Network) => [none(), none(), none()],
-            Self::DataFolderAtRisk(FolderRisk::Synced(name)) => {
-                [(*name).to_owned(), none(), none()]
-            }
+            Self::DataFolderAtRisk(risk) => [
+                match risk {
+                    FolderRisk::Network => none(),
+                    FolderRisk::Synced(name) => (*name).to_owned(),
+                },
+                none(),
+                none(),
+            ],
             Self::LibraryNearItemLimit(n, max) => [n.to_string(), max.to_string(), none()],
             Self::LibraryNearSizeLimit(mb, max) => [mb.to_string(), max.to_string(), none()],
             Self::LowSpace(n) => [n.to_string(), none(), none()],

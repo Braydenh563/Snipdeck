@@ -1566,7 +1566,7 @@ fn open_library(args: &Args) -> Result<Library, String> {
     let backups = settings.backup_folder(&folder);
     // The text size, before the start-up windows draw: the setting over Windows' own.
     snipdeck_app::text_scale::configure(settings.text_size);
-    snipdeck_app::text_scale::set_system(platform::system_look().read().text_scale());
+    snipdeck_app::text_scale::set_system(platform::system_look().text_scale());
     let open = || {
         snipdeck_app::open_failure::catching(|| {
             snipdeck_app::paths::open_library_folder(&folder, &backups, Timestamp::now())
