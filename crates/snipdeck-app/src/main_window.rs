@@ -866,13 +866,14 @@ impl MainModel {
     }
 
     /// One current item: while rows are highlighted the cursor is on one of them, so the Details pane, Enter and
-    /// Delete cannot name a row that is not.
+    /// Delete cannot name a row that is not. A group's header keeps the cursor: it is never highlighted itself, and
+    /// [`Self::targets`] acts on the highlight from there.
     fn join_highlight(&mut self) {
         let keys = self.keys();
         if self.selected.is_empty()
             || keys
                 .get(self.cursor)
-                .is_some_and(|k| self.selected.contains(k))
+                .is_some_and(|k| matches!(k, Key::Group(_)) || self.selected.contains(k))
         {
             return;
         }
@@ -1768,6 +1769,22 @@ impl MainModel {
         }
     }
 
+    /// Whether any of `ids` is highlighted.
+    #[must_use]
+    pub fn highlights(&self, ids: &[ItemId]) -> bool {
+        ids.iter().any(|id| self.selected.contains(&Key::Item(*id)))
+    }
+
+    /// With nothing highlighted, highlights the item under the cursor: after a delete, the one that moved up.
+    pub fn highlight_cursor(&mut self) {
+        if self.selected.is_empty()
+            && let Some(Key::Item(id)) = self.keys().get(self.cursor)
+        {
+            self.selected.insert(Key::Item(*id));
+            self.anchor = Some(Key::Item(*id));
+        }
+    }
+
     /// Highlights those of `ids` now shown, the cursor on the first.
     pub fn select_items(&mut self, ids: &[ItemId]) {
         let keys = self.keys();
@@ -1857,7 +1874,9 @@ impl MainModel {
             .copied()
             .filter(|k| self.selected.contains(k))
             .collect();
-        if selected.len() > 1 {
+        // With the cursor on a group's header (Shift+arrow passes through one) the highlight is what is acted on.
+        let header = matches!(keys.get(index), Some(Key::Group(_)));
+        if selected.len() > 1 || (header && !selected.is_empty()) {
             selected
         } else {
             keys.get(index)

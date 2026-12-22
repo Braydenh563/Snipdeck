@@ -2175,6 +2175,16 @@ impl Rig {
         self.settle();
     }
 
+    /// The rows that are items, not group headers.
+    fn item_titles(&self) -> Vec<String> {
+        self.ui
+            .get_rows()
+            .iter()
+            .filter(|r| !r.is_header)
+            .map(|r| r.title.to_string())
+            .collect()
+    }
+
     /// What disagrees between the highlight, the Details pane and what the Delete key takes. With nothing
     /// highlighted the key takes nothing. Deletes, so it ends a case.
     fn split(&self, case: &str) -> Option<String> {
@@ -2182,11 +2192,11 @@ impl Rig {
         let shown = self.highlighted();
         let detail = self.ui.get_detail();
         let detail = detail.has_item.then(|| detail.title.to_string());
-        let before = self.titles();
+        let before = self.item_titles();
         self.ui.invoke_focus_items();
         press(self.window(), &key(Key::Delete));
         self.settle();
-        let after = self.titles();
+        let after = self.item_titles();
         let gone: Vec<String> = before.into_iter().filter(|t| !after.contains(t)).collect();
         let agree = gone == shown
             && detail
@@ -2341,6 +2351,7 @@ fn a_drag_or_a_toggle_leaves_the_highlight_and_delete_on_one_row() {
         r.pick_row(0);
         r.ui.invoke_select_requested(1, SelectMode::Toggle);
         r.ctl.borrow_mut().main_group_marked(1);
+        r.ctl.borrow_mut().main_group_rename_ended();
         r.settle();
         let header = r.ui.get_rows().iter().position(|row| row.is_header);
         let header = i32::try_from(header.expect("a group header")).unwrap();
@@ -2354,6 +2365,46 @@ fn a_drag_or_a_toggle_leaves_the_highlight_and_delete_on_one_row() {
             "folding a group above leaves the highlight"
         );
         bad.extend(r.split("a group folded above the row"));
+
+        // A group in the middle of the list: rows 1 and 2 in it, its header at row 1.
+        let grouped = || {
+            let r = in_list();
+            r.pick_row(1);
+            r.ui.invoke_select_requested(2, SelectMode::Toggle);
+            r.ctl.borrow_mut().main_group_marked(1);
+            // The new group asks for its name: keep the one it has.
+            r.ctl.borrow_mut().main_group_rename_ended();
+            r.settle();
+            assert!(r.ui.get_rows().row_data(1).unwrap().is_header, "the header");
+            r
+        };
+        let r = grouped();
+        r.pick_row(0);
+        r.ui.invoke_focus_items();
+        chord(r.window(), &[Key::Shift], &key(Key::DownArrow));
+        r.settle();
+        assert_eq!(r.ui.get_cursor(), 1, "on the header");
+        bad.extend(r.split("Shift+Down onto a header"));
+
+        let r = grouped();
+        r.pick_row(1);
+        r.ui.invoke_focus_items();
+        chord(r.window(), &[Key::Control], "a");
+        r.settle();
+        bad.extend(r.split("Ctrl+A from a header"));
+
+        let r = in_list();
+        r.pick_row(1);
+        let next = r.titles()[2].clone();
+        r.ui.invoke_focus_items();
+        press(r.window(), &key(Key::Delete));
+        r.settle();
+        if r.highlighted() != [next.clone()] {
+            bad.push(format!(
+                "after a delete: highlighted {:?}, not {next:?}",
+                r.highlighted()
+            ));
+        }
         assert!(bad.is_empty(), "{bad:#?}");
     });
 }
