@@ -4634,6 +4634,10 @@ msgstr "直前のコピーより前のクリップボード（2〜25）"
 msgid "The colour pick timed out"
 msgstr "色の選択がタイムアウトしました"
 
+msgid "The current version of {} sensitive item was not in the backup."
+msgid_plural "The current version of {} sensitive items was not in the backup."
+msgstr[0] "機密スニペット {} 件の最新版がバックアップに含まれていませんでした。"
+
 msgid "The disk is full, so Snipdeck can’t open your library. Your library was left as it was. Free up some space, then start Snipdeck again."
 msgstr "ディスクがいっぱいのため、Snipdeck でライブラリを開けません。ライブラリは変更されていません。空き容量を増やしてから、Snipdeck をもう一度起動してください。"
 
@@ -5699,6 +5703,9 @@ msgstr "スニペット {} 内：{}"
 msgid "items can be nested {} deep and used {} times in one template"
 msgstr "スニペットの入れ子は {} 階層まで、1つのテンプレートで使えるのは {} 回までです"
 
+msgid "its key belongs to another Windows account or PC, or a Windows password reset locked it"
+msgstr "キーが別の Windows アカウントまたは PC のものか、Windows パスワードのリセットで使えなくなっています"
+
 msgid "keep open pin always on top stay hide blur"
 msgstr "開いたまま ピン 常に手前 残す 隠す フォーカス"
 
@@ -5761,9 +5768,6 @@ msgstr "選択肢の中で {} で始められるスニペットは1つだけで�
 
 msgid "only one {} is allowed"
 msgstr "{} は 1 つだけ使えます"
-
-msgid "only the Windows account and PC that made this backup have its key"
-msgstr "このバックアップのキーは、作成した Windows アカウントと PC にしかありません"
 
 msgid "open toggle deck hide"
 msgstr "開く 切り替え デッキ 隠す"
@@ -6215,10 +6219,6 @@ msgstr[0] "このファイルの作成時に、機密スニペット {} 件は�
 msgid "{} sensitive item was left out: {}."
 msgid_plural "{} sensitive items were left out: {}."
 msgstr[0] "機密スニペット {} 件は含まれませんでした：{}。"
-
-msgid "{} sensitive item was not in the backup."
-msgid_plural "{} sensitive items were not in the backup."
-msgstr[0] "機密スニペット {} 件がバックアップに含まれていませんでした。"
 
 msgid "{} sensitive item will be left out: {}."
 msgid_plural "{} sensitive items will be left out: {}."

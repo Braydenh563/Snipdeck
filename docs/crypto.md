@@ -45,7 +45,8 @@ held any more, and the key record lived only in `snipdeck.db`. Decision (2026-12
 * **Key history.** A rotation seals the old DEK under the new one and adds it to
   `key_ring.history` (schema v19): `"SNKH1" | entries`, each `nonce | AEAD(new DEK, old DEK)`
   (72 bytes), AAD `"SNKH1"`, re-sealed as a whole at each rotation, newest first, at most 32.
-  A restore tries the live DEK, then each older one. Chosen over re-sealing the kept backups at
+  A restore tries the live DEK, then each older one. An entry that does not open (a damaged
+  byte) is skipped and costs that one key; the others are kept at the next write. Chosen over re-sealing the kept backups at
   rotation (slow, not atomic, misses copies the user moved) and over prompting for the old
   password (the old record is deliberately gone).
 * **Each backup with encrypted payloads carries the key record and history of its time**
@@ -65,12 +66,26 @@ held any more, and the key record lived only in `snipdeck.db`. Decision (2026-12
   - *It needs a password:* the backup is read first, and only when items stay sealed is the
     password asked for, before anything is written. The unlock window says it is the backup's
     password; the right one adds the key as above, and the user starts the restore again. The
-    record is kept in memory until then, so a wrong or forgotten password changes nothing. When
+    record is kept in memory until then, so a wrong or forgotten password changes nothing. The
+    opened key also stays in memory until the library locks (a library without a master password
+    never locks: until Snipdeck closes, like its own key), so the restore works if the library
+    could not store it. When
     the user closes that window, the next restore or rebuild from that backup goes ahead without
     its key and says how many sensitive items it left out; the one after asks again (owner's
     call, review of #228).
   - *Another Windows account or PC sealed it:* it cannot be opened here (see Limits). The
     preview, the restore message and the rebuild message say so, with the count.
+
+  *A library that cannot store the key* (a damaged database) does not stop a rebuild: the
+  rebuilt library takes the key from memory, as its key ring if the old one had none. A restore
+  into a library with no key ring stops with an error instead, because it would have to store the
+  sensitive items unsealed.
+
+  *What a rebuild lost* is worked out item by item, before anything is touched: each sensitive item
+  of the old library is looked for in the backup and the salvage copy, by its id in the same or a
+  newer version, else by board, list, title and time of change; in doubt it is reported. If the old
+  library cannot say what it held, the message says that newer items could not be read; the old
+  library stays in its folder either way.
 
   An ordinary Import of a `.snipdeck` file does not do this, by design: it reads what the
   library's own keys open, never takes a key over from a file, and reports the skipped count.

@@ -3,7 +3,7 @@
 export global LeftOutTexts {
     pure function reason(why: int) -> string {
         return why == 1 ? @tr("this backup’s master password wasn’t entered")
-            : why == 2 ? @tr("only the Windows account and PC that made this backup have its key")
+            : why == 2 ? @tr("its key belongs to another Windows account or PC, or a Windows password reset locked it")
             : why == 3 ? @tr("Windows couldn’t open this backup’s key")
             : why == 4 ? @tr("your library doesn’t have this backup’s key")
             : @tr("the data in this backup is damaged");

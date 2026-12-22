@@ -732,7 +732,7 @@ fn what_a_toast_carries_reaches_its_sentence() {
         );
         assert_eq!(
             said(rebuilt(0, true, 1)),
-            "Library rebuilt: 5 items restored. Newer items could not be read. Your old library is kept in the folder old. 1 sensitive item was not in the backup."
+            "Library rebuilt: 5 items restored. Newer items could not be read. Your old library is kept in the folder old. The current version of 1 sensitive item was not in the backup."
         );
         assert_eq!(
             said(ToastMessage::Undone {
@@ -863,7 +863,7 @@ fn what_a_toast_carries_reaches_its_sentence() {
                 5,
                 2,
                 left_out(3, LeftOutWhy::OtherAccount),
-                "Restored 5 items from the backup; 2 of them are also in the Trash. 3 sensitive items were left out: only the Windows account and PC that made this backup have its key.",
+                "Restored 5 items from the backup; 2 of them are also in the Trash. 3 sensitive items were left out: its key belongs to another Windows account or PC, or a Windows password reset locked it.",
             ),
             // Not "your library already has everything in that backup".
             (

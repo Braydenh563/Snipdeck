@@ -56,9 +56,11 @@ impl DataKey {
         })
     }
 
-    /// A second copy of this key, copied straight into its own zeroizing buffer. Only for moving
-    /// a library to a new database file with the key it already holds ([`Store::duplicate_data_key`](crate::Store::duplicate_data_key)).
-    pub(crate) fn duplicate(&self) -> Option<Self> {
+    /// A second copy of this key, copied straight into its own zeroizing buffer. For moving a
+    /// library to a new database file with the key it already holds
+    /// ([`Store::duplicate_data_key`](crate::Store::duplicate_data_key)) and for reading a backup
+    /// with a key the library keeps too.
+    pub fn duplicate(&self) -> Option<Self> {
         let mut copy = Self::from_slice(&self.bytes[..])?;
         copy.opened_from = self.opened_from;
         Some(copy)

@@ -4090,8 +4090,13 @@ fn the_restore_preview_says_how_many_sensitive_items_stay_out_and_why() {
                 true,
             ),
             (
+                1,
+                "2 sensitive items will be left out: this backup’s master password wasn’t entered.",
+                true,
+            ),
+            (
                 2,
-                "2 sensitive items will be left out: only the Windows account and PC that made this backup have its key.",
+                "2 sensitive items will be left out: its key belongs to another Windows account or PC, or a Windows password reset locked it.",
                 false,
             ),
             (

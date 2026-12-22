@@ -471,11 +471,12 @@ export component SettingsPage inherits Window {
     // What will not be imported, already worded, and how many more there were.
     in property <[string]> import-warnings;
     in property <int> import-warnings-more: 0;
-    // A restore: how many sensitive items of the backup no key opens yet, and why (`LeftOutTexts`; 0 asks for the
-    // backup's password, 6 the library is locked: both are answered by going on).
+    // A restore: how many sensitive items of the backup no key opens yet, and why (`LeftOutTexts`). Restore stays
+    // open where going on changes that: 0 asks for the backup's password, 1 goes on once without it and asks again
+    // the time after, 6 asks to unlock the library.
     in property <int> import-left-out: 0;
     in property <int> import-left-out-why: 0;
-    property <bool> import-left-out-open: root.import-left-out > 0 && (root.import-left-out-why == 0 || root.import-left-out-why == 6);
+    property <bool> import-left-out-open: root.import-left-out > 0 && (root.import-left-out-why <= 1 || root.import-left-out-why == 6);
     // What is typed in the erase confirmation, and its key switch.
     in-out property <string> erase-text;
     in-out property <bool> forget-key: false;

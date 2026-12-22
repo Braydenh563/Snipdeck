@@ -22,7 +22,7 @@ use snipdeck_core::{FileEntry, Format, Formats, Item, ItemKind, Placement};
 use snipdeck_portable::backup::{BackupOutcome, run_if_due};
 use snipdeck_portable::{
     BoardLayout, ImportOptions, ImportReport, KeySource, MergeStrategy, Warning,
-    archive_key_material, import_archive_path,
+    archive_key_material, import_archive_path, sensitive_not_among,
 };
 use snipdeck_store::crypto::{CryptoError, KdfParams, KeyRecord, KeyRing, MemoryKeyProvider};
 use snipdeck_store::{BlobStore, ItemRepo, Store, TrashRepo, Trashable};
@@ -266,20 +266,34 @@ fn a_source_says_what_it_opened_and_what_it_left_out_that_another_source_has() {
         ),
         (0, 2)
     );
-    assert_eq!(sealed.left_out_beside(&sealed), 2, "sealed in both");
-    assert_eq!(sealed.left_out_beside(&opened), 0, "the other has them");
+    assert_eq!(
+        sensitive_not_among(sealed.left_out(), &sealed.sensitive()).len(),
+        2,
+        "sealed in both"
+    );
+    assert_eq!(
+        sensitive_not_among(sealed.left_out(), &opened.sensitive()).len(),
+        0,
+        "the other has them"
+    );
 
     // Only one of the two twins is left: one is missing, whichever id it has.
-    purge(&mut s, &secret);
+    s.trash(Trashable::Item(secret.id), at(40)).unwrap();
+    s.purge_entry(Trashable::Item(secret.id)).unwrap();
     let one = read(&backup(&s, dir.path(), 2), s.data_key());
-    assert_eq!(sealed.left_out_beside(&one), 1);
+    let missing = sensitive_not_among(sealed.left_out(), &one.sensitive());
+    assert_eq!(missing.len(), 1);
+    assert_eq!(missing[0].origin, Some(secret.id));
 
     // Restored elsewhere the items have new ids: they are known by their place and title.
     let mut again = store();
     again.create_key_ring(&ring(&p), None).unwrap();
     opened.apply(&mut again, None).unwrap();
     let renumbered = read(&backup(&again, dir.path(), 3), again.data_key());
-    assert_eq!(sealed.left_out_beside(&renumbered), 0);
+    assert_eq!(
+        sensitive_not_among(sealed.left_out(), &renumbered.sensitive()).len(),
+        0
+    );
 }
 
 /// Audit A1-1: a locked library is backed up all the same, its sensitive items as the stored

@@ -4634,6 +4634,10 @@ msgstr "最近一次复制之前的剪贴板内容（2 到 25）"
 msgid "The colour pick timed out"
 msgstr "取色已超时"
 
+msgid "The current version of {} sensitive item was not in the backup."
+msgid_plural "The current version of {} sensitive items was not in the backup."
+msgstr[0] "备份中不包含 {} 项敏感片段的最新版本。"
+
 msgid "The disk is full, so Snipdeck can’t open your library. Your library was left as it was. Free up some space, then start Snipdeck again."
 msgstr "磁盘已满，所以 Snipdeck 无法打开你的资料库。资料库保持原样。请腾出一些空间，然后重新启动 Snipdeck。"
 
@@ -5699,6 +5703,9 @@ msgstr "在片段 {} 中：{}"
 msgid "items can be nested {} deep and used {} times in one template"
 msgstr "片段最多可嵌套 {} 层，在一个模板中最多使用 {} 次"
 
+msgid "its key belongs to another Windows account or PC, or a Windows password reset locked it"
+msgstr "其密钥属于另一个 Windows 账户或另一台电脑，或因重置 Windows 密码而被锁定"
+
 msgid "keep open pin always on top stay hide blur"
 msgstr "保持打开 置顶 始终置顶 停留 隐藏 失焦"
 
@@ -5761,9 +5768,6 @@ msgstr "一个选项中只有一项可以以 {} 开头"
 
 msgid "only one {} is allowed"
 msgstr "只允许一个 {}"
-
-msgid "only the Windows account and PC that made this backup have its key"
-msgstr "只有创建此备份的 Windows 帐户和电脑才有它的密钥"
 
 msgid "open toggle deck hide"
 msgstr "打开 切换 卡组 隐藏"
@@ -6215,10 +6219,6 @@ msgstr[0] "创建此文件时，已省略 {} 个敏感片段。"
 msgid "{} sensitive item was left out: {}."
 msgid_plural "{} sensitive items were left out: {}."
 msgstr[0] "已略过 {} 项敏感片段：{}。"
-
-msgid "{} sensitive item was not in the backup."
-msgid_plural "{} sensitive items were not in the backup."
-msgstr[0] "备份中不包含 {} 项敏感片段。"
 
 msgid "{} sensitive item will be left out: {}."
 msgid_plural "{} sensitive items will be left out: {}."

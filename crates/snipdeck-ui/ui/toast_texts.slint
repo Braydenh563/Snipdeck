@@ -520,7 +520,7 @@ export global ToastTexts {
         return (unreadable ? @tr("Library rebuilt: {} item restored. Newer items could not be read." | "Library rebuilt: {} items restored. Newer items could not be read." % restored, restored) : @tr("Library rebuilt: {} item restored, {} recovered." | "Library rebuilt: {} items restored, {} recovered." % restored, restored, recovered))
             + " " + @tr("Your old library is kept in the folder {}.", kept)
             + (left-out == 0 ? "" : " " + LeftOutTexts.left-out(left-out, why))
-            + (missing-sensitive == 0 ? "" : " " + @tr("{} sensitive item was not in the backup." | "{} sensitive items were not in the backup." % missing-sensitive, missing-sensitive));
+            + (missing-sensitive == 0 ? "" : " " + @tr("The current version of {} sensitive item was not in the backup." | "The current version of {} sensitive items was not in the backup." % missing-sensitive, missing-sensitive));
     }
     pure public function image-not-pasteable() -> string {
         return @tr("Images can’t be pasted here. Save the picture as a PNG and add it as an Image item.");

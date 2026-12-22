@@ -1320,6 +1320,41 @@ fn a_library_remembers_the_key_of_a_backup_from_another_key_ring() {
     ));
 }
 
+/// One damaged entry of the key history costs that key alone: the others survive the next write
+/// of the history, and a history of another key is not stored at all.
+#[test]
+fn a_damaged_history_entry_does_not_cost_the_other_keys() {
+    let p = provider();
+    let (dir, mut s, _) = on_disk();
+    s.create_key_ring(&ring(&p), None).unwrap();
+    for _ in 0..2 {
+        s.change_master_password(&ring(&p), None, Some(common::pw("pw")))
+            .unwrap();
+        s.change_master_password(&ring(&p), Some(common::pw("pw")), None)
+            .unwrap();
+    }
+    assert_eq!(s.older_keys().unwrap().len(), 4);
+    let mut history = s.key_history().unwrap().unwrap();
+    history[5] ^= 1;
+    raw(&dir)
+        .execute("UPDATE key_ring SET history = ?1", [&history])
+        .unwrap();
+    assert_eq!(s.older_keys().unwrap().len(), 3);
+
+    let (_dir2, mut other, _) = on_disk();
+    other.create_key_ring(&ring(&p), None).unwrap();
+    let record = other.key_record().unwrap().unwrap();
+    let theirs = || ring(&p).unlock(&record, None).unwrap();
+    assert!(s.remember_key(theirs(), None).unwrap());
+    assert_eq!(s.older_keys().unwrap().len(), 4, "three and the new one");
+
+    let (_dir3, mut fresh, _) = on_disk();
+    fresh
+        .adopt_key_ring(theirs(), &record, Some(&history))
+        .unwrap();
+    assert_eq!(fresh.key_history().unwrap(), None);
+}
+
 /// While a second writer holds the database (`pause_writes`), the key ring is not written
 /// through the owner either: adopting a record or remembering a backup's key is refused and
 /// changes nothing.

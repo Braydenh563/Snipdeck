@@ -54,7 +54,7 @@ enum Opens {
     Account,
     /// It takes the master password the backup was made under.
     Password,
-    /// It takes a password that was entered in this session: its key is in the library.
+    /// It takes a password that was entered since the library was last locked.
     PasswordGiven,
     /// Another Windows account or PC sealed it.
     OtherAccount,
@@ -73,6 +73,8 @@ pub(in crate::controller) struct BackupKey {
     /// The key record and key history the backup carries.
     record: Option<(KeyRecord, Option<Vec<u8>>)>,
     opens: Opens,
+    /// Its data key, if it opened.
+    key: Option<DataKey>,
     /// The user left this backup's password prompt: it goes ahead without its key this once.
     declined: bool,
     /// The library was locked when this was worked out (only a preview goes on then).
@@ -87,7 +89,32 @@ pub(super) struct Offer {
     pub(super) backup: PathBuf,
 }
 
+/// A backup's data key that a password opened, and the record it belongs to.
+#[derive(Debug)]
+pub(super) struct Accepted {
+    record: KeyRecord,
+    key: DataKey,
+}
+
 impl BackupKey {
+    /// The keys to read the backup with beside the library's own, in memory only: its data key,
+    /// if it opened, and those of its history.
+    pub(in crate::controller) fn keys(&self) -> Vec<DataKey> {
+        let Some((_, history, opened)) = self.material() else {
+            return Vec::new();
+        };
+        let older = history
+            .and_then(|history| open_history(&opened, &history).ok())
+            .unwrap_or_default();
+        std::iter::once(opened).chain(older).collect()
+    }
+
+    /// The record, the history and the data key, if it opened.
+    pub(in crate::controller) fn material(&self) -> Option<(KeyRecord, Option<Vec<u8>>, DataKey)> {
+        let (record, history) = self.record.clone()?;
+        Some((record, history, self.key.as_ref()?.duplicate()?))
+    }
+
     /// The sensitive items the read backup leaves out, if any, and why.
     pub(in crate::controller) fn left_out(&self, report: &ImportReport) -> Option<LeftOut> {
         let why = match self.opens {
@@ -125,10 +152,9 @@ where
     K: Keyboard,
     T: Timing,
 {
-    /// Works out how the key of `backup` opens. With `write` (a restore or a rebuild, not a
-    /// preview) a key this Windows account opens alone goes into the library: as its key ring if
-    /// it has none, and into its key history otherwise. Its own key ring is never replaced. A
-    /// password is not asked for here: only reading the backup tells whether it is needed.
+    /// Works out how the key of `backup` opens; nothing is stored. With `write` (a restore or a
+    /// rebuild, not a preview) an earlier prompt ends and an answer to it is used up. A password
+    /// is not asked for here: only reading the backup tells whether it is needed.
     pub(in crate::controller) fn prepare_backup_key(
         &mut self,
         backup: &Path,
@@ -152,100 +178,69 @@ where
             // An archive that cannot be read fails with its own message when it is read.
             Ok(None) | Err(_) => (None, Opens::No),
         };
-        let mut key = BackupKey {
+        let (opens, key) = record
+            .as_ref()
+            .map_or((unread, None), |(record, _)| self.how_it_opens(record));
+        BackupKey {
             backup: backup.to_owned(),
-            opens: record
-                .as_ref()
-                .map_or(unread, |(record, _)| self.how_it_opens(record)),
             record,
+            opens,
+            key,
             declined,
             locked: self.library_locked(),
-        };
-        if write && key.opens == Opens::Account {
-            self.take_account_key(&mut key);
         }
-        key
     }
 
-    fn how_it_opens(&self, record: &KeyRecord) -> Opens {
+    fn how_it_opens(&self, record: &KeyRecord) -> (Opens, Option<DataKey>) {
         // Open, or waiting for its own password; a library whose own key broke falls through to
         // why it does not open.
         if (self.store.is_unlocked() || self.library_locked())
             && matches!(self.store.key_record(), Ok(Some(own)) if own == *record)
         {
-            return Opens::Own;
+            return (Opens::Own, None);
         }
         let Some(provider) = self.editor_env.keys.as_deref() else {
-            return Opens::No;
+            return (Opens::No, None);
         };
         let ring = ring_on(provider, self.lock.kdf);
         match ring.has_password(record) {
-            Ok(true) if self.lock.accepted.as_ref() == Some(record) => Opens::PasswordGiven,
-            Ok(true) => Opens::Password,
-            Ok(false) => match ring.unlock(record, None) {
-                Ok(_) => Opens::Account,
-                Err(e) => not_opened(&e),
+            Ok(true) => match &self.lock.accepted {
+                Some(given) if given.record == *record => {
+                    (Opens::PasswordGiven, given.key.duplicate())
+                }
+                _ => (Opens::Password, None),
             },
-            Err(e) => not_opened(&e),
+            Ok(false) => match ring.unlock(record, None) {
+                Ok(key) => (Opens::Account, Some(key)),
+                Err(e) => (not_opened(&e), None),
+            },
+            Err(e) => (not_opened(&e), None),
         }
     }
 
-    /// Puts a key the Windows account opens alone into the library, so that later restores of
-    /// the backup have it too.
-    fn take_account_key(&mut self, key: &mut BackupKey) {
-        let Some((opened, (record, history))) = self.open_account_key(key).zip(key.record.as_ref())
-        else {
-            return;
+    /// Puts the backup's key, if it opened, into the library, so that later restores have it too:
+    /// as its key ring if it has none, and into its key history otherwise. Its own key ring is
+    /// never replaced. An error means the library has no key to seal the backup's items with
+    /// (one that could not be added to the history is only traced: this restore has it in
+    /// memory).
+    pub(in crate::controller) fn keep_backup_key(
+        &mut self,
+        key: &BackupKey,
+    ) -> snipdeck_store::Result<()> {
+        let Some((record, history, opened)) = key.material() else {
+            return Ok(());
         };
-        match self.store.key_ring_exists() {
-            Ok(true) => {
-                // Not kept: this restore still opens the items, with the key in memory.
-                if let Err(e) = self.store.remember_key(opened, history.as_deref()) {
-                    crate::trace!("backup key not kept: {e}");
-                }
+        if self.store.key_ring_exists()? {
+            if let Err(e) = self.store.remember_key(opened, history.as_deref()) {
+                crate::trace!("backup key not kept: {e}");
             }
-            Ok(false) => {
-                if let Err(e) = self
-                    .store
-                    .adopt_key_ring(opened, record, history.as_deref())
-                {
-                    // With no key of its own the library would store the items unsealed: they
-                    // are left out instead.
-                    crate::trace!("backup key not taken over: {e}");
-                    key.opens = Opens::No;
-                }
-                self.refresh_master();
-                self.sync_recent_gate();
-            }
-            Err(e) => {
-                crate::trace!("key ring not read: {e}");
-                key.opens = Opens::No;
-            }
+            return Ok(());
         }
-    }
-
-    fn open_account_key(&self, key: &BackupKey) -> Option<DataKey> {
-        let provider = self.editor_env.keys.as_deref()?;
-        let (record, _) = key.record.as_ref()?;
-        ring_on(provider, self.lock.kdf).unlock(record, None).ok()
-    }
-
-    /// The keys to read the backup with beside the library's own: those of a record this Windows
-    /// account opens alone, in memory only. A preview counts with them what the restore will
-    /// bring back.
-    pub(in crate::controller) fn backup_keys(&self, key: &BackupKey) -> Vec<DataKey> {
-        if key.opens != Opens::Account {
-            return Vec::new();
-        }
-        let Some(opened) = self.open_account_key(key) else {
-            return Vec::new();
-        };
-        let older = key
-            .record
-            .as_ref()
-            .and_then(|(_, history)| open_history(&opened, history.as_deref()?).ok())
-            .unwrap_or_default();
-        std::iter::once(opened).chain(older).collect()
+        self.store
+            .adopt_key_ring(opened, &record, history.as_deref())?;
+        self.refresh_master();
+        self.sync_recent_gate();
+        Ok(())
     }
 
     /// The backup has been read and nothing is written yet: whether its password has to be asked
@@ -291,22 +286,37 @@ where
     }
 
     /// The password opened the record on offer: its key goes into the library, as its key ring
-    /// if it has none and into its key history otherwise. `Ok(true)`: the library itself was
-    /// opened by it. On an error the offer stands, for another try.
-    pub(super) fn take_offered_key(&mut self, key: DataKey) -> snipdeck_store::Result<bool> {
-        let Some(offer) = &self.lock.offered else {
-            return Ok(false);
+    /// if it has none and into its key history otherwise, and stays in memory until the library
+    /// locks. `true`: the library itself was opened by it. A library that cannot keep it (a
+    /// damaged one, about to be rebuilt) is no obstacle: the key in memory is what the next
+    /// restore or rebuild uses.
+    pub(super) fn take_offered_key(&mut self, key: DataKey) -> bool {
+        let Some(offer) = self.lock.offered.take() else {
+            return false;
         };
         let history = offer.history.as_deref();
-        let opens_library = !self.store.key_ring_exists()?;
-        if opens_library {
-            self.store.adopt_key_ring(key, &offer.record, history)?;
-            self.lock.set = true;
-        } else {
-            self.store.remember_key(key, history)?;
+        self.lock.accepted = key.duplicate().map(|key| Accepted {
+            record: offer.record.clone(),
+            key,
+        });
+        let kept = self.store.key_ring_exists().and_then(|own_ring| {
+            if own_ring {
+                self.store.remember_key(key, history)?;
+            } else {
+                self.store.adopt_key_ring(key, &offer.record, history)?;
+            }
+            Ok(!own_ring)
+        });
+        match kept {
+            Ok(opens_library) => {
+                self.lock.set |= opens_library;
+                opens_library
+            }
+            Err(e) => {
+                crate::trace!("backup key not kept: {e}");
+                false
+            }
         }
-        self.lock.accepted = self.lock.offered.take().map(|offer| offer.record);
-        Ok(opens_library)
     }
 
     /// Takes the offered record back and closes its prompt. A password being checked for it is

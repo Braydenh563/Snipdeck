@@ -459,6 +459,90 @@ fn a_rebuild_interrupted_by_the_lock_changes_nothing() {
     assert_eq!(r.secret().as_deref(), Some(SECRET));
 }
 
+/// The library locks while the rebuild's worker reads a backup of another password: the user is
+/// asked for the library's own password, not for one that could not be used on a locked library.
+#[test]
+fn a_rebuild_that_finds_the_library_locked_asks_for_its_own_password_first() {
+    let mut r = with_password();
+    let (file, _kept) = backup_of(&mut r);
+    let count = sensitive(&r.ctl);
+    let (mut own, dir) = own_library(&r.provider, &r.clock);
+    let mine = "a password of its own";
+    own.set_master_password(mine, mine).expect("set");
+    let before = state(&own);
+    let Begun::Job(job) = own.begin_rebuild_from_backup(dir.path(), &file) else {
+        panic!("a job");
+    };
+    let done = job.run();
+    own.lock_now();
+    let end = own.finish_archive(done);
+    assert!(matches!(end, ArchiveEnd::Rebuilt(false)), "{end:?}");
+    assert_eq!(toast(&own), ToastMessage::UnlockFirst);
+    assert!(own.unlock_prompt_open() && !own.unlock_is_for_backup());
+    assert_eq!(state(&own), before);
+    own.unlock_with_password(mine).expect("its own password");
+
+    assert!(!own.rebuild_from_backup(dir.path(), &file));
+    assert_eq!(toast(&own), ToastMessage::BackupNeedsPassword { count });
+}
+
+/// A sensitive item that is neither in the backup nor readable in the old library is reported
+/// missing, also when the salvage brings back others the backup keeps sealed.
+#[test]
+fn a_rebuild_reports_the_item_it_lost_beside_those_it_salvaged() {
+    let mut r = with_password();
+    let (file, _kept) = backup_of(&mut r);
+    let count = sensitive(&r.ctl);
+    // The backup's key is known nowhere any more.
+    let other = "quite another password";
+    r.ctl
+        .change_master_password(password(), other, other)
+        .expect("changed");
+    let known: Vec<ItemId> = r
+        .ctl
+        .store()
+        .all_items()
+        .expect("items")
+        .iter()
+        .map(|i| i.id)
+        .collect();
+    r.ctl.open_new_item(Origin::Main);
+    let v = r.ctl.item_editor_view().expect("editor");
+    r.ctl.item_editor_save(&EditorInput {
+        sensitive: true,
+        title: "Lost".into(),
+        content: "only here".into(),
+        ..v.fields
+    });
+    let lost = r
+        .ctl
+        .store()
+        .all_items()
+        .expect("items")
+        .iter()
+        .find(|i| !known.contains(&i.id))
+        .expect("the new item")
+        .id;
+    damage(r.data.path(), lost);
+    rusqlite::Connection::open(r.data.path().join("snipdeck.db"))
+        .expect("open")
+        .execute("UPDATE key_ring SET history = NULL", [])
+        .expect("forget the earlier key");
+
+    assert!(!r.ctl.rebuild_from_backup(r.data.path(), &file));
+    assert_eq!(toast(&r.ctl), ToastMessage::BackupNeedsPassword { count });
+    r.ctl.cancel_unlock();
+    assert!(r.ctl.rebuild_from_backup(r.data.path(), &file));
+    let after = sensitive(&r.ctl);
+    let (left_out, missing) = rebuilt_left_out(&r.ctl);
+    assert_eq!(
+        after + left_out.map_or(0, |l| l.count) + missing,
+        count + 1,
+        "every one is there or accounted for: {after} there, {left_out:?}, {missing} missing"
+    );
+    assert_eq!(missing, 1, "the lost one is not in the backup");
+}
+
 /// The key store goes away between the prompt and the answer: nothing changes, and it works once
 /// it is back.
 #[test]
@@ -563,4 +647,204 @@ fn a_key_windows_rejects_is_not_called_a_wrong_password() {
         moved.change_master_password(password(), support::pw("marble"), support::pw("marble")),
         Err(MasterProblem::KeyRejected)
     );
+}
+
+/// Runs `sql` on the database in `data`, beside the open library.
+fn on_database(data: &Path, sql: &str) {
+    rusqlite::Connection::open(data.join("snipdeck.db"))
+        .expect("open")
+        .execute_batch(sql)
+        .expect("done");
+}
+
+/// The key table of a damaged database cannot be written any more.
+const NO_KEY_WRITES: &str = "
+    CREATE TRIGGER no_new_key BEFORE INSERT ON key_ring BEGIN SELECT RAISE(ABORT, 'no'); END;
+    CREATE TRIGGER no_key_change BEFORE UPDATE ON key_ring BEGIN SELECT RAISE(ABORT, 'no'); END;";
+
+/// A rebuild is what a damaged library needs: that it cannot store the backup's key is no
+/// obstacle, and the rebuilt one brings the items back. With a key ring of its own or without.
+#[test]
+fn a_library_that_cannot_store_a_key_is_rebuilt_with_the_backups_password() {
+    let mut r = with_password();
+    let (file, _kept) = backup_of(&mut r);
+    let count = sensitive(&r.ctl);
+    for own_ring in [true, false] {
+        let (mut own, dir) = if own_ring {
+            own_library(&r.provider, &r.clock)
+        } else {
+            fresh_library(&r)
+        };
+        on_database(dir.path(), NO_KEY_WRITES);
+        assert!(!own.rebuild_from_backup(dir.path(), &file));
+        assert_eq!(toast(&own), ToastMessage::BackupNeedsPassword { count });
+        own.unlock_with_password(password()).expect("the password");
+        assert_eq!(toast(&own), ToastMessage::BackupPasswordAccepted);
+
+        assert!(own.rebuild_from_backup(dir.path(), &file), "{own_ring}");
+        assert_eq!(rebuilt_left_out(&own), (None, 0));
+        assert_eq!(vault_code(&own).as_deref(), Some(SECRET));
+        let state = own.master_password_state();
+        if own_ring {
+            assert_eq!(state, MasterState::NotSet, "its own key ring");
+        } else {
+            assert_eq!(state, MasterState::Set, "the backup's, password and all");
+            own.lock_now();
+            assert!(own.library_locked());
+            own.unlock_with_password(password()).expect("unlock");
+            assert_eq!(vault_code(&own).as_deref(), Some(SECRET));
+        }
+    }
+}
+
+/// A restore into a library with no key that cannot store one writes nothing: the items would go
+/// in unsealed.
+#[test]
+fn a_restore_that_cannot_store_the_key_writes_nothing() {
+    let mut r = with_password();
+    let (file, _kept) = backup_of(&mut r);
+    let (mut own, dir) = fresh_library(&r);
+    on_database(dir.path(), NO_KEY_WRITES);
+    assert!(!own.restore_backup(&file));
+    own.unlock_with_password(password()).expect("the password");
+    let before = state(&own);
+    assert!(!own.restore_backup(&file));
+    assert!(matches!(toast(&own), ToastMessage::RestoreFailed(_)));
+    assert_eq!(state(&own), before);
+}
+
+/// The library locks while a rebuild writes: it stays locked, whether the rebuild goes through
+/// or the old library is put back.
+#[test]
+fn a_lock_during_a_rebuilds_write_holds() {
+    for goes_through in [true, false] {
+        let mut r = with_password();
+        let (file, _kept) = backup_of(&mut r);
+        let Begun::Job(job) = r.ctl.begin_rebuild_from_backup(r.data.path(), &file) else {
+            panic!("a job");
+        };
+        let ArchiveEnd::Again(write) = r.ctl.finish_archive(job.run()) else {
+            panic!("the write");
+        };
+        r.ctl.lock_now();
+        let done = write.run();
+        let done = if goes_through {
+            done
+        } else {
+            snipdeck_app::archive_job::ArchiveDone::failed(done.op())
+        };
+        let end = r.ctl.finish_archive(done);
+        assert!(
+            matches!(end, ArchiveEnd::Rebuilt(worked) if worked == goes_through),
+            "{end:?}"
+        );
+        assert!(r.ctl.library_locked(), "{goes_through}");
+        assert_eq!(r.secret(), None);
+        r.ctl.unlock_with_password(password()).expect("unlock");
+        assert_eq!(r.secret().as_deref(), Some(SECRET));
+    }
+}
+
+/// An item of the backup that the user has deleted since does not stand in for one that is lost.
+#[test]
+fn a_deleted_item_that_comes_back_does_not_hide_a_lost_one() {
+    let mut r = with_password();
+    let (file, _kept) = backup_of(&mut r);
+    let old = (r.ctl.store().all_items().expect("items").iter())
+        .find(|i| i.sensitive)
+        .expect("one")
+        .id;
+    r.ctl.open_new_item(Origin::Main);
+    let v = r.ctl.item_editor_view().expect("editor");
+    r.ctl.item_editor_save(&EditorInput {
+        sensitive: true,
+        title: "Lost".into(),
+        content: "only here".into(),
+        ..v.fields
+    });
+    let lost = (r.ctl.store().all_items().expect("items").iter())
+        .find(|i| i.title == "Lost")
+        .expect("the new item")
+        .id;
+    on_database(
+        r.data.path(),
+        &format!(
+            "DELETE FROM items WHERE id = x'{}'",
+            old.as_uuid().as_simple()
+        ),
+    );
+    damage(r.data.path(), lost);
+    assert!(r.ctl.rebuild_from_backup(r.data.path(), &file));
+    assert_eq!(rebuilt_left_out(&r.ctl), (None, 1));
+}
+
+/// The backup brings an older version of a secret back: the notice does not pass over that the
+/// newest one is lost.
+#[test]
+fn an_older_version_from_the_backup_does_not_hide_a_lost_newer_one() {
+    let mut r = with_password();
+    let (file, _kept) = backup_of(&mut r);
+    damage(r.data.path(), r.id);
+    on_database(
+        r.data.path(),
+        "UPDATE items SET updated_at = updated_at + 5000 WHERE sensitive = 1",
+    );
+    assert!(r.ctl.rebuild_from_backup(r.data.path(), &file));
+    assert_eq!(r.secret().as_deref(), Some(SECRET), "the backup's version");
+    assert_eq!(rebuilt_left_out(&r.ctl), (None, 1));
+}
+
+/// A library that cannot be read cannot say what it held: the notice says so instead of
+/// reporting that nothing is missing.
+#[test]
+fn a_rebuild_of_an_unreadable_library_does_not_claim_that_all_is_back() {
+    let mut r = with_password();
+    let (file, _kept) = backup_of(&mut r);
+    on_database(
+        r.data.path(),
+        "UPDATE items SET created_at = 9223372036854775807 WHERE sensitive = 1",
+    );
+    assert!(r.ctl.store().all_items().is_err(), "unreadable");
+    assert!(r.ctl.rebuild_from_backup(r.data.path(), &file));
+    assert!(matches!(
+        toast(&r.ctl),
+        ToastMessage::DatabaseRebuilt {
+            unreadable: true,
+            ..
+        }
+    ));
+}
+
+/// Setting a password while a backup's prompt is open ends that prompt: the next unlock is the
+/// library's own.
+#[test]
+fn setting_a_password_ends_a_backups_prompt() {
+    let mut r = with_password();
+    let (file, _kept) = backup_of(&mut r);
+    let (mut own, _dir) = own_library(&r.provider, &r.clock);
+    assert!(!own.restore_backup(&file));
+    assert!(own.unlock_is_for_backup());
+    let mine = support::pw("marble");
+    own.set_master_password(mine, mine).expect("set");
+    assert!(!own.unlock_is_for_backup() && !own.unlock_prompt_open());
+    own.lock_now();
+    own.unlock_with_password(mine).expect("its own password");
+    assert!(own.store().is_unlocked());
+}
+
+/// The prompt was left: the preview says what the restore will leave out, and the restore does.
+#[test]
+fn after_leaving_the_prompt_the_preview_and_the_restore_agree() {
+    let mut r = with_password();
+    let (file, _kept) = backup_of(&mut r);
+    let count = sensitive(&r.ctl);
+    let (mut own, _dir) = own_library(&r.provider, &r.clock);
+    assert!(!own.restore_backup(&file));
+    own.cancel_unlock();
+    assert_eq!(
+        preview(&mut own, &file).left_out,
+        out(count, LeftOutWhy::NoPassword)
+    );
+    assert!(own.restore_backup(&file));
+    assert_eq!(restored_left_out(&own), out(count, LeftOutWhy::NoPassword));
 }

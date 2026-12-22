@@ -4668,6 +4668,11 @@ msgstr "Le presse-papiers avant la dernière copie (2 à 25)"
 msgid "The colour pick timed out"
 msgstr "La sélection de couleur a expiré"
 
+msgid "The current version of {} sensitive item was not in the backup."
+msgid_plural "The current version of {} sensitive items was not in the backup."
+msgstr[0] "La version actuelle de {} extrait sensible ne figurait pas dans la sauvegarde."
+msgstr[1] "La version actuelle de {} extraits sensibles ne figurait pas dans la sauvegarde."
+
 msgid "The disk is full, so Snipdeck can’t open your library. Your library was left as it was. Free up some space, then start Snipdeck again."
 msgstr "Le disque est plein, Snipdeck ne peut donc pas ouvrir votre bibliothèque. Votre bibliothèque est restée telle quelle. Libérez de l’espace, puis relancez Snipdeck."
 
@@ -5742,6 +5747,9 @@ msgstr "dans l'extrait {} : {}"
 msgid "items can be nested {} deep and used {} times in one template"
 msgstr "les extraits peuvent être imbriqués sur {} niveaux et utilisés {} fois dans un modèle"
 
+msgid "its key belongs to another Windows account or PC, or a Windows password reset locked it"
+msgstr "sa clé appartient à un autre compte Windows ou à un autre PC, ou une réinitialisation du mot de passe Windows l’a verrouillée"
+
 msgid "keep open pin always on top stay hide blur"
 msgstr "garder ouvert épingler toujours au premier plan rester masquer focus"
 
@@ -5804,9 +5812,6 @@ msgstr "une seule option du choix peut commencer par {}"
 
 msgid "only one {} is allowed"
 msgstr "un seul {} est autorisé"
-
-msgid "only the Windows account and PC that made this backup have its key"
-msgstr "seuls le compte Windows et le PC qui ont créé cette sauvegarde ont sa clé"
 
 msgid "open toggle deck hide"
 msgstr "ouvrir basculer deck masquer"
@@ -6289,11 +6294,6 @@ msgid "{} sensitive item was left out: {}."
 msgid_plural "{} sensitive items were left out: {}."
 msgstr[0] "{} extrait sensible a été laissé de côté : {}."
 msgstr[1] "{} extraits sensibles ont été laissés de côté : {}."
-
-msgid "{} sensitive item was not in the backup."
-msgid_plural "{} sensitive items were not in the backup."
-msgstr[0] "{} extrait sensible ne figurait pas dans la sauvegarde."
-msgstr[1] "{} extraits sensibles ne figuraient pas dans la sauvegarde."
 
 msgid "{} sensitive item will be left out: {}."
 msgid_plural "{} sensitive items will be left out: {}."

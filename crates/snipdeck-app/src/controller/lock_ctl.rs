@@ -128,9 +128,10 @@ pub(super) struct LockState {
     /// not locked meanwhile (locking takes the offer back). Stored only once the password opened
     /// it.
     offered: Option<backup_key::Offer>,
-    /// The record whose password was last entered for a backup: its key is in the library now,
-    /// so an item that still does not open is damaged and the password is not asked for again.
-    accepted: Option<KeyRecord>,
+    /// The key a password entered for a backup opened, until the library locks: the next restore
+    /// or rebuild has it even if the library could not keep it (a damaged database), an item it
+    /// does not open is damaged, and the password is not asked for again.
+    accepted: Option<backup_key::Accepted>,
     /// The backup whose password prompt the user left without a password (forgotten, say): its
     /// next restore goes ahead without the key and leaves the sensitive items out, instead of
     /// asking again and never restoring the rest. The restore after that asks again.
@@ -536,6 +537,11 @@ where
             self.lock.wrong_in_a_row = 0;
             self.lock.wait_until = None;
         }
+        if op != MasterOp::Unlock {
+            // The step closes the prompt: a backup's record waiting behind it must not turn the
+            // library's next unlock into one for the backup.
+            self.withdraw_backup_key_offer();
+        }
         match (op, opened) {
             (MasterOp::Unlock, Opened::Key(key)) => {
                 // A write of the library by a worker is under way (a restore): the key cannot
@@ -544,10 +550,7 @@ where
                     return Err(MasterProblem::Failed);
                 }
                 if self.unlock_is_for_backup() {
-                    if self
-                        .take_offered_key(key)
-                        .map_err(|_| MasterProblem::Failed)?
-                    {
+                    if self.take_offered_key(key) {
                         self.note_password_unlock();
                         self.complete_unlock();
                     } else {
@@ -785,6 +788,7 @@ where
         self.drain_paste();
         // A backup's password prompt closes: its key could not be kept in a locked library.
         self.withdraw_backup_key_offer();
+        self.lock.accepted = None;
         // A change or removal still being derived must not reopen what is being locked.
         self.invalidate_master();
         // A Hello step under way is told to stop and its outcome is refused; the sealed copy stays

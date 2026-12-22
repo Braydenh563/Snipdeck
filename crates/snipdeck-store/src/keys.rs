@@ -43,9 +43,9 @@ fn stored_history(conn: &Connection) -> Result<Option<Vec<u8>>> {
         .flatten())
 }
 
-/// The keys the library was sealed under before `current`, newest first. A history that
-/// `current` does not open (damaged, or from another key) counts as empty: it must not stand in
-/// the way of an unlock or a password change.
+/// The keys the library was sealed under before `current`, newest first. Entries `current` does
+/// not open (damaged, or from another key) are left out: they must not stand in the way of an
+/// unlock or a password change.
 fn older_keys(conn: &Connection, current: &DataKey) -> Result<Vec<DataKey>> {
     Ok(stored_history(conn)?
         .and_then(|bytes| open_history(current, &bytes).ok())
@@ -362,7 +362,8 @@ impl Store {
                 id: "1".to_owned(),
             });
         }
-        let history = history.filter(|h| crate::crypto::is_history(h));
+        // A history this key does not open is of no use, now or later.
+        let history = history.filter(|h| open_history(&key, h).is_ok());
         self.seal_and_unlock(key, Some(&NewRing { record, history }))
     }
 

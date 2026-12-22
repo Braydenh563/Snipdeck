@@ -37,8 +37,8 @@ use crate::error::{Error, Result};
 use crate::importers::truncate_chars;
 use crate::limits::{Limits, TEXT_LIMIT};
 use crate::plan::{
-    AssetRef, ContentHasher, LeftOutItem, Library, Plan, PlanBoard, PlanFile, PlanFormat,
-    PlanGroup, PlanItem, PlanList, Source,
+    AssetRef, ContentHasher, Library, Plan, PlanBoard, PlanFile, PlanFormat, PlanGroup, PlanItem,
+    PlanList, SensitiveItem, Source,
 };
 use crate::report::{ImportReport, Note, Warning};
 
@@ -1131,11 +1131,12 @@ fn verify<R: Read + Seek>(
                 }
                 report.items_skipped += 1;
                 report.sensitive_skipped += 1;
-                left_out.push(LeftOutItem {
+                left_out.push(SensitiveItem {
                     origin: item.origin,
-                    board: board.name.clone(),
-                    list: list.name.clone(),
+                    board: board.name.to_string(),
+                    list: list.name.to_string(),
                     title: item.title.clone(),
+                    updated_at: item.updated_at,
                 });
                 if matches!(verdict, Verdict::NeedsKey) {
                     needs_key += 1;
@@ -1147,7 +1148,10 @@ fn verify<R: Read + Seek>(
     }
     plan.left_out = left_out;
     if needs_key > 0 {
-        report.warn(Warning::SensitiveNeedKey { count: needs_key });
+        // One for them all, so it is kept whatever the number of the others.
+        report
+            .warnings
+            .push(Warning::SensitiveNeedKey { count: needs_key });
     }
     Ok(())
 }

@@ -265,17 +265,70 @@ pub(crate) struct Plan {
     /// A restore: boards and lists the library already has (by name) are reused, not added.
     pub reuse_existing: bool,
     /// The sensitive items taken out of `boards` because no key opened them.
-    pub left_out: Vec<LeftOutItem>,
+    pub left_out: Vec<SensitiveItem>,
 }
 
-/// A sensitive item no key opened: what is known of it without its content.
-#[derive(Debug)]
-pub(crate) struct LeftOutItem {
-    /// See [`PlanItem::origin`].
+/// A sensitive item, known by what is readable without its key.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SensitiveItem {
+    /// Its id in the library it comes from, if the source gives one.
     pub origin: Option<ItemId>,
-    pub board: Name,
-    pub list: Name,
+    /// The name of its board.
+    pub board: String,
+    /// The name of its list.
+    pub list: String,
+    /// Its title.
     pub title: String,
+    /// When it was last changed.
+    pub updated_at: Timestamp,
+}
+
+/// Those of `items` that are not among `others`, each of which stands for one item. An item is
+/// known by its id, in the same version or a newer one, or (a restore gives items new ids) by its
+/// place, title and time of change. When in doubt it is reported.
+#[must_use]
+pub fn sensitive_not_among(
+    items: &[SensitiveItem],
+    others: &[SensitiveItem],
+) -> Vec<SensitiveItem> {
+    let mut versions: HashMap<ItemId, Timestamp> = HashMap::new();
+    for other in others {
+        if let Some(id) = other.origin {
+            let newest = versions.entry(id).or_insert(other.updated_at);
+            *newest = other.updated_at.max(*newest);
+        }
+    }
+    let ids: HashSet<ItemId> = items.iter().filter_map(|item| item.origin).collect();
+    // One that has its own id among `items` does not stand for another.
+    let mut twins: HashMap<_, usize> = HashMap::new();
+    for other in others {
+        if other.origin.is_none_or(|id| !ids.contains(&id)) {
+            *twins.entry(other.place()).or_default() += 1;
+        }
+    }
+    items
+        .iter()
+        .filter(|item| {
+            let by_id = item.origin.and_then(|id| versions.get(&id));
+            if let Some(version) = by_id {
+                return *version < item.updated_at;
+            }
+            match twins.get_mut(&item.place()) {
+                Some(left) if *left > 0 => {
+                    *left -= 1;
+                    false
+                }
+                _ => true,
+            }
+        })
+        .cloned()
+        .collect()
+}
+
+impl SensitiveItem {
+    fn place(&self) -> (&str, &str, &str, Timestamp) {
+        (&self.board, &self.list, &self.title, self.updated_at)
+    }
 }
 
 impl Plan {
@@ -867,6 +920,37 @@ mod tests {
             reuse_existing: false,
             left_out: Vec::new(),
         }
+    }
+
+    #[test]
+    fn a_sensitive_item_is_known_by_id_and_version_or_by_place_and_time() {
+        let item = |origin: Option<ItemId>, title: &str, time| SensitiveItem {
+            origin,
+            board: "Work".into(),
+            list: "Keys".into(),
+            title: title.into(),
+            updated_at: at(time),
+        };
+        let (x, y) = (Some(ItemId::generate()), Some(ItemId::generate()));
+        let lost =
+            |held: &[SensitiveItem], back: &[SensitiveItem]| sensitive_not_among(held, back).len();
+        let card = [item(x, "Card", 5)];
+        assert_eq!(lost(&card, &card), 0);
+        assert_eq!(lost(&card, &[item(x, "Renamed", 9)]), 0, "a newer version");
+        assert_eq!(lost(&card, &[item(x, "Card", 4)]), 1, "an older version");
+        assert_eq!(
+            lost(&card, &[item(y, "Card", 5)]),
+            0,
+            "restored under a new id"
+        );
+        assert_eq!(
+            lost(&card, &[item(y, "Card", 4)]),
+            1,
+            "another of the same name"
+        );
+        let twins = [item(x, "Card", 5), item(y, "Card", 5)];
+        assert_eq!(lost(&twins, &card), 1, "one stands for one");
+        assert_eq!(lost(&twins, &[item(None, "Card", 5)]), 1);
     }
 
     fn library() -> Store {

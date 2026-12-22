@@ -6,21 +6,22 @@
 //! they are written for `Controller<Store, ..>` rather than for any [`Library`](super::Library).
 
 use std::{
-    collections::HashSet,
+    collections::{HashMap, HashSet},
     fs, io,
     path::{Path, PathBuf},
 };
 
 use jiff::tz::TimeZone;
-use snipdeck_core::ItemId;
+use snipdeck_core::{ItemId, ListId};
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
 use snipdeck_portable::{
-    BoardLayout, Decoded, HistoryEntry, ImportOptions, ImportReport, Warning, backup,
-    decode_archive_path, decode_beeftext, decode_copyq_json, decode_ditto, decode_entries,
+    BoardLayout, Decoded, HistoryEntry, ImportOptions, ImportReport, SensitiveItem, Warning,
+    backup, decode_archive_path, decode_beeftext, decode_copyq_json, decode_ditto, decode_entries,
     decode_espanso, decode_folder, decode_phraseexpress_csv, decode_textexpander_csv,
+    sensitive_not_among,
 };
 use snipdeck_store::{
-    ItemRepo, Store,
+    BoardRepo, ItemRepo, ListRepo, Store,
     crypto::{DataKey, KeyRecord},
 };
 
@@ -443,6 +444,11 @@ where
             return Begun::Refused;
         }
         let key = self.prepare_backup_key(backup_file, true);
+        // Into the library as it is, so that a salvage of it can seal its sensitive items. A
+        // damaged one may refuse: the rebuilt library then gets the key from here.
+        if let Err(e) = self.keep_backup_key(&key) {
+            crate::trace!("backup key not taken over: {e}");
+        }
         let failed = |ctl: &mut Self| {
             ctl.show_toast(danger(ToastMessage::RestoreFailed(Cause::Other)));
             Begun::Finished(ArchiveEnd::Rebuilt(false))
@@ -452,7 +458,12 @@ where
             return failed(self);
         };
         let carry = match record {
-            None => None,
+            None => key.material().map(|(record, history, for_fresh)| Carry {
+                record,
+                history,
+                for_fresh,
+                for_original: None,
+            }),
             Some(record) => {
                 // One copy of the key for the fresh database, one to reopen the original with.
                 let (Some(for_fresh), Some(for_original)) = (
@@ -464,9 +475,12 @@ where
                 Some(Carry {
                     record,
                     // The earlier data keys go along: older backups stay readable.
-                    history: self.store.key_history().ok().flatten(),
+                    history: self.store.key_history().unwrap_or_else(|e| {
+                        crate::trace!("key history not read: {e}");
+                        None
+                    }),
                     for_fresh,
-                    for_original,
+                    for_original: Some(for_original),
                 })
             }
         };
@@ -495,7 +509,7 @@ where
                 now: self.clock.now(),
             },
         );
-        job.backup_keys = self.backup_keys(&rebuild.key);
+        job.backup_keys = rebuild.key.keys();
         rebuild.counter = self.store.change_counter();
         self.begin_running(job, Context::Rebuild(Box::new(rebuild)))
     }
@@ -539,6 +553,11 @@ where
                 return failed(self);
             }
         };
+        // Locked while the worker read: the library's own password comes first, as at the start.
+        if self.copy_blocked_by_lock() {
+            let _ = fs::remove_file(&salvage);
+            return ArchiveEnd::Rebuilt(false);
+        }
         // Nothing is touched yet: a backup whose items wait for its password asks for it now.
         if self.ask_backup_password(&key, backup.report()) {
             let _ = fs::remove_file(&salvage);
@@ -549,7 +568,9 @@ where
         let record_now = self.store.key_record().ok();
         let unchanged = match (&carry, &record_now) {
             (None, Some(None)) => true,
-            (Some(carry), Some(Some(now))) => carry.record == *now,
+            // A key from the backup goes only where there was none.
+            (Some(carry), Some(None)) => carry.for_original.is_none(),
+            (Some(carry), Some(Some(now))) => carry.for_original.is_some() && carry.record == *now,
             _ => false,
         };
         if !unchanged {
@@ -578,7 +599,7 @@ where
             };
         }
         let sensitive = SensitiveBefore::of(
-            &self.sensitive_ids(),
+            self.sensitive_items(),
             &backup,
             prepared.salvage.as_ref(),
             key.left_out(backup.report()),
@@ -645,6 +666,8 @@ where
             original_key,
             sensitive,
         } = swapping;
+        // The original had no key of its own: the fresh library runs on the backup's.
+        let from_backup = original_key.is_none();
         let outcome = match restored {
             Some((report, recovered)) => {
                 // The commit point: the marker goes. The lock is the running store's own. If
@@ -663,8 +686,15 @@ where
             }
             None => Err(match Store::open_in_memory() {
                 Ok(placeholder) => {
+                    // Locked while the worker wrote: the original comes back locked too.
+                    let key = original_key.filter(|_| !self.library_locked());
                     let fresh = std::mem::replace(&mut self.store, placeholder);
-                    self.roll_back(&data_dir, fresh, original_key)
+                    let swap = self.roll_back(&data_dir, fresh, key);
+                    if from_backup && matches!(swap, Swap::RolledBack) {
+                        self.refresh_master();
+                        self.sync_recent_gate();
+                    }
+                    swap
                 }
                 Err(_) => Swap::Stuck,
             }),
@@ -689,15 +719,21 @@ where
                 // The new store counts its changes from zero: nothing read from the old one may
                 // be served again (search, the panel and the Recent list).
                 self.index_cache.reset();
-                let left_out = sensitive.left_out(recovered.is_some());
-                let missing_sensitive = sensitive.missing(self.sensitive_ids().len());
+                let Accounted {
+                    left_out,
+                    missing: missing_sensitive,
+                } = if recovered.is_some() {
+                    sensitive.salvaged
+                } else {
+                    sensitive.unsalvaged
+                };
                 self.show_toast(Toast {
                     kind: ToastKind::Success,
                     message: ToastMessage::DatabaseRebuilt {
                         restored,
                         recovered: recovered.unwrap_or(0),
                         kept,
-                        unreadable: recovered.is_none(),
+                        unreadable: recovered.is_none() || !sensitive.read,
                         missing_sensitive,
                         left_out,
                     },
@@ -724,10 +760,29 @@ where
         }
     }
 
-    /// The sensitive items the open library holds (none when it cannot be read).
-    fn sensitive_ids(&self) -> HashSet<ItemId> {
-        let items = self.store.all_items().unwrap_or_default();
-        items.iter().filter(|i| i.sensitive).map(|i| i.id).collect()
+    /// The sensitive items the open library holds.
+    fn sensitive_items(&self) -> snipdeck_store::Result<Vec<SensitiveItem>> {
+        let mut places: HashMap<ListId, (String, String)> = HashMap::new();
+        for board in self.store.boards()? {
+            for list in self.store.lists(board.id)? {
+                places.insert(list.id, (board.name.to_string(), list.name.to_string()));
+            }
+        }
+        let items = self.store.all_items()?;
+        Ok(items
+            .into_iter()
+            .filter(|item| item.sensitive)
+            .map(|item| {
+                let (board, list) = places.get(&item.list_id).cloned().unwrap_or_default();
+                SensitiveItem {
+                    origin: Some(item.id),
+                    board,
+                    list,
+                    title: item.title,
+                    updated_at: item.updated_at,
+                }
+            })
+            .collect())
     }
 
     /// The first half of the swap, on the UI thread (renames and an open, no item is written):
@@ -766,7 +821,7 @@ where
                 history,
                 for_fresh,
                 for_original,
-            }) => (Some(record), history, Some(for_fresh), Some(for_original)),
+            }) => (Some(record), history, Some(for_fresh), for_original),
             None => (None, None, None, None),
         };
         // Close the store, keeping its folder lock, by putting a throwaway one in its place.
@@ -795,6 +850,10 @@ where
             return Err(self.roll_back(data_dir, fresh, original_key));
         }
         self.store = fresh;
+        if original_key.is_none() {
+            self.refresh_master();
+            self.sync_recent_gate();
+        }
         Ok((kept, original_key))
     }
 
@@ -861,7 +920,14 @@ where
         // Only a restore looks at the key the file carries; an import never takes it over.
         let key = match &source {
             ImportSource::Snipdeck(file) if layout == BoardLayout::KeepBoards => {
-                Some(self.prepare_backup_key(file, purpose == ImportPurpose::Restore))
+                let restoring = purpose == ImportPurpose::Restore;
+                let key = self.prepare_backup_key(file, restoring);
+                if restoring && let Err(e) = self.keep_backup_key(&key) {
+                    // With no key of its own the library would store the items unsealed.
+                    crate::trace!("backup key not taken over: {e}");
+                    return Begun::Finished(self.import_failed(true, Cause::of_store(&e)));
+                }
+                Some(key)
             }
             _ => None,
         };
@@ -872,7 +938,7 @@ where
         };
         let mut job = self.archive_job(ArchiveOp::Decode, work);
         if let Some(key) = &key {
-            job.backup_keys = self.backup_keys(key);
+            job.backup_keys = key.keys();
         }
         let run = ImportRun {
             source,
@@ -1128,7 +1194,8 @@ pub(super) struct Carry {
     pub(super) record: KeyRecord,
     pub(super) history: Option<Vec<u8>>,
     pub(super) for_fresh: DataKey,
-    pub(super) for_original: DataKey,
+    /// `None`: the library had no key ring, and this is the backup's.
+    pub(super) for_original: Option<DataKey>,
 }
 
 /// Why a rebuild did not complete.
@@ -1148,51 +1215,59 @@ pub(super) struct Swapping {
     sensitive: SensitiveBefore,
 }
 
-/// The sensitive items at stake in a rebuild, counted before anything is touched.
+/// The sensitive items a rebuild does not bring back, worked out before anything is touched.
 struct SensitiveBefore {
-    /// How many the old library holds.
-    held: usize,
-    /// How many of those are in the backup but stay sealed.
-    held_and_sealed: usize,
-    /// The backup's items no key opened.
-    sealed: Option<LeftOut>,
-    /// How many of them the salvage of the old library does not bring back either.
-    sealed_and_not_salvaged: usize,
+    /// If the salvage copy of the old library goes in too.
+    salvaged: Accounted,
+    /// If it does not.
+    unsalvaged: Accounted,
+    /// Whether the old library could say what it holds; if not, nothing counts as missing.
+    read: bool,
+}
+
+#[derive(Clone, Copy)]
+struct Accounted {
+    /// The backup's items no key opened and nothing else brings back.
+    left_out: Option<LeftOut>,
+    /// How many others the old library held, or held in a newer version than what comes back.
+    missing: usize,
 }
 
 impl SensitiveBefore {
     fn of(
-        held: &HashSet<ItemId>,
+        held: snipdeck_store::Result<Vec<SensitiveItem>>,
         backup: &Decoded<'_>,
         salvage: Option<&Decoded<'_>>,
         sealed: Option<LeftOut>,
     ) -> Self {
+        let read = held.is_ok();
+        let held = held.unwrap_or_else(|e| {
+            crate::trace!("the old library's items not read: {e}");
+            Vec::new()
+        });
+        let account = |salvaged: &[SensitiveItem]| {
+            let left = sensitive_not_among(backup.left_out(), salvaged);
+            let mut back = backup.sensitive();
+            back.extend_from_slice(salvaged);
+            let mut lost = sensitive_not_among(&held, &back);
+            // Said to be left out already, whichever version the backup has of it.
+            let said: HashSet<ItemId> = left.iter().filter_map(|item| item.origin).collect();
+            lost.retain(|item| item.origin.is_none_or(|id| !said.contains(&id)));
+            Accounted {
+                left_out: sealed
+                    .map(|sealed| LeftOut {
+                        count: left.len(),
+                        ..sealed
+                    })
+                    .filter(|left| left.count > 0),
+                missing: sensitive_not_among(&lost, &left).len(),
+            }
+        };
         Self {
-            held: held.len(),
-            held_and_sealed: backup.left_out_ids().filter(|id| held.contains(id)).count(),
-            sealed_and_not_salvaged: salvage.map_or_else(
-                || sealed.map_or(0, |left| left.count),
-                |salvage| backup.left_out_beside(salvage),
-            ),
-            sealed,
+            salvaged: account(&salvage.map(Decoded::sensitive).unwrap_or_default()),
+            unsalvaged: account(&[]),
+            read,
         }
-    }
-
-    /// What the rebuilt library lacks of the backup. `salvaged`: the salvage went in.
-    fn left_out(&self, salvaged: bool) -> Option<LeftOut> {
-        let mut left = self.sealed?;
-        if salvaged {
-            left.count = self.sealed_and_not_salvaged;
-        }
-        (left.count > 0).then_some(left)
-    }
-
-    /// How many the old library held that were not in the backup and did not come back; the
-    /// rebuilt library holds `after`.
-    const fn missing(&self, after: usize) -> usize {
-        self.held
-            .saturating_sub(after)
-            .saturating_sub(self.held_and_sealed)
     }
 }
 
@@ -1200,13 +1275,16 @@ impl SensitiveBefore {
 /// their number and the reason (`left_out`), and not again in the list of warnings.
 fn previewed(mut report: ImportReport, left_out: Option<LeftOut>) -> ImportPreview {
     if left_out.is_some() {
+        // One warning for them all, instead of one each.
+        let need_key = (report.warnings.iter())
+            .any(|warning| matches!(warning, Warning::SensitiveNeedKey { .. }));
         let mut named = 0;
         report.warnings.retain(|warning| {
             let undecrypted = matches!(warning, Warning::CannotDecrypt { .. });
             named += usize::from(undecrypted);
             !undecrypted && !matches!(warning, Warning::SensitiveNeedKey { .. })
         });
-        if named > 0 {
+        if !need_key {
             // One warning each: those past the limit were only counted.
             let unnamed = report.sensitive_skipped.saturating_sub(named);
             report.warnings_dropped = report.warnings_dropped.saturating_sub(unnamed);

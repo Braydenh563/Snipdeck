@@ -11,7 +11,7 @@ Branch `claude/p1-backup-keys`, PR base `claude/compassionate-pascal-pod8ux`.
 - UI, six locales, docs/crypto.md, SPEC 5.7, CHANGELOG, plan ticks.
 
 ## Next
-- Targeted tests, gate, push; independent reviewer, adversarial security review, ux-auditor; PR; CI green; report to the hub.
+- App tests on the security-review fixes (two rounds done), full gate, merge base, ux-auditor; PR; CI green; report to the hub.
 
 ## Blocked
 - nothing
