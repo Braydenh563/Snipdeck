@@ -914,6 +914,21 @@ msgstr[1] "{} cores copiadas como {}"
 msgid "Copied {}. HDR is on for this screen, so it is approximate."
 msgstr "{} copiado. O HDR está ativo nesta tela, então o valor é aproximado."
 
+msgid "Copied, without {} item that has no text"
+msgid_plural "Copied, without {} items that have no text"
+msgstr[0] "Copiado, sem {} trecho que não tem texto"
+msgstr[1] "Copiado, sem {} trechos que não têm texto"
+
+msgid "Copied, without {} item that is sensitive or has no text"
+msgid_plural "Copied, without {} items that are sensitive or have no text"
+msgstr[0] "Copiado, sem {} trecho que é sensível ou não tem texto"
+msgstr[1] "Copiado, sem {} trechos que são sensíveis ou não têm texto"
+
+msgid "Copied, without {} sensitive item. Copy it on its own."
+msgid_plural "Copied, without {} sensitive items. Copy them one at a time."
+msgstr[0] "Copiado, sem {} trecho sensível. Copie-o separadamente."
+msgstr[1] "Copiado, sem {} trechos sensíveis. Copie-os um de cada vez."
+
 msgid "Copied. Nothing in {} can take text right now."
 msgstr "Copiado. Nada em {} pode receber texto agora."
 
@@ -2878,6 +2893,15 @@ msgstr "Não funciona: {}."
 
 msgid "Nothing copied yet"
 msgstr "Nada copiado ainda"
+
+msgid "Nothing copied. Copy sensitive items one at a time."
+msgstr "Nada foi copiado. Copie os trechos sensíveis um de cada vez."
+
+msgid "Nothing copied. These items are sensitive or have no text."
+msgstr "Nada foi copiado. Estes trechos são sensíveis ou não têm texto."
+
+msgid "Nothing copied. These items have no text."
+msgstr "Nada foi copiado. Estes trechos não têm texto."
 
 msgid "Nothing has this label"
 msgstr "Nada tem este rótulo"

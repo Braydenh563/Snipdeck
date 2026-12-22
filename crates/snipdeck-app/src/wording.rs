@@ -461,6 +461,12 @@ where
         ToastMessage::Pasted { item, app } => t.invoke_pasted(item.into(), app.into()),
         ToastMessage::PastedNotRestored { app } => t.invoke_pasted_not_restored(app.into()),
         ToastMessage::Copied => t.invoke_copied(),
+        ToastMessage::CopiedWithout(gaps) => {
+            t.invoke_copied_without(count(gaps.sensitive), count(gaps.without_text))
+        }
+        ToastMessage::NothingCopied(gaps) => {
+            t.invoke_nothing_copied(gaps.sensitive > 0, gaps.without_text > 0)
+        }
         ToastMessage::CopiedElevated { app } => t.invoke_copied_elevated(app.into()),
         ToastMessage::CopiedNothingFocused { app } => t.invoke_copied_nothing_focused(app.into()),
         ToastMessage::CopiedExcluded { app } => t.invoke_copied_excluded(app.into()),

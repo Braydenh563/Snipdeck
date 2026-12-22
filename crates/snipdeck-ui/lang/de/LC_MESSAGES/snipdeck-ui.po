@@ -914,6 +914,21 @@ msgstr[1] "{} Farben als {} kopiert"
 msgid "Copied {}. HDR is on for this screen, so it is approximate."
 msgstr "{} kopiert. HDR ist auf diesem Bildschirm aktiv, daher ist der Wert ungefähr."
 
+msgid "Copied, without {} item that has no text"
+msgid_plural "Copied, without {} items that have no text"
+msgstr[0] "Kopiert, ohne {} Textbaustein, der keinen Text hat"
+msgstr[1] "Kopiert, ohne {} Textbausteine, die keinen Text haben"
+
+msgid "Copied, without {} item that is sensitive or has no text"
+msgid_plural "Copied, without {} items that are sensitive or have no text"
+msgstr[0] "Kopiert, ohne {} Textbaustein, der vertraulich ist oder keinen Text hat"
+msgstr[1] "Kopiert, ohne {} Textbausteine, die vertraulich sind oder keinen Text haben"
+
+msgid "Copied, without {} sensitive item. Copy it on its own."
+msgid_plural "Copied, without {} sensitive items. Copy them one at a time."
+msgstr[0] "Kopiert, ohne {} vertraulichen Textbaustein. Kopiere ihn einzeln."
+msgstr[1] "Kopiert, ohne {} vertrauliche Textbausteine. Kopiere sie einzeln."
+
 msgid "Copied. Nothing in {} can take text right now."
 msgstr "Kopiert. Derzeit kann nichts in {} Text aufnehmen."
 
@@ -2878,6 +2893,15 @@ msgstr "Funktioniert nicht: {}."
 
 msgid "Nothing copied yet"
 msgstr "Noch nichts kopiert"
+
+msgid "Nothing copied. Copy sensitive items one at a time."
+msgstr "Nichts kopiert. Kopiere vertrauliche Textbausteine einzeln."
+
+msgid "Nothing copied. These items are sensitive or have no text."
+msgstr "Nichts kopiert. Diese Textbausteine sind vertraulich oder haben keinen Text."
+
+msgid "Nothing copied. These items have no text."
+msgstr "Nichts kopiert. Diese Textbausteine haben keinen Text."
 
 msgid "Nothing has this label"
 msgstr "Nichts hat dieses Label"
