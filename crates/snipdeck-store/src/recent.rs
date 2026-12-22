@@ -50,7 +50,7 @@ use uuid::Uuid;
 
 use crate::codec::{from_nanos, nanos};
 use crate::crypto::{DataKey, Slot, decrypt_payload, encrypt_payload};
-use crate::store::begin;
+use crate::store::{begin, checkpoint};
 use crate::{Error, Result, Store, keys};
 
 /// Version 3 of the schema. **Frozen** once released.
@@ -503,7 +503,7 @@ fn rows(conn: &Connection, key: Option<&DataKey>) -> Result<Vec<RecentEntry>> {
     }
     let mut stmt = conn.prepare(
         "SELECT id, hash, text, source_app, copied_at, encrypted, kind, rich FROM recent_entries
-         ORDER BY copied_at DESC, id DESC",
+         ORDER BY id DESC",
     )?;
     let raw = stmt
         .query_map([], |r| {
@@ -767,13 +767,18 @@ impl RecentRepo for Store {
     fn delete_recent(&mut self, id: i64) -> Result<()> {
         self.quietly(|s| {
             let tx = begin(&mut s.conn, s.paused)?;
+            let plain = plain_rows(&tx)?;
             let blobs = blobs_of(
                 &tx,
                 "SELECT blob FROM recent_entries WHERE id = ?1 AND blob IS NOT NULL",
                 params![id],
             )?;
             tx.execute("DELETE FROM recent_entries WHERE id = ?1", params![id])?;
+            let scrub = plain_rows(&tx)? < plain;
             tx.commit()?;
+            if scrub {
+                checkpoint(&s.conn);
+            }
             s.release_blobs(&blobs, false);
             Ok(())
         })
@@ -782,13 +787,18 @@ impl RecentRepo for Store {
     fn clear_recent(&mut self) -> Result<usize> {
         self.quietly(|s| {
             let tx = begin(&mut s.conn, s.paused)?;
+            let plain = plain_rows(&tx)?;
             let blobs = blobs_of(
                 &tx,
                 "SELECT blob FROM recent_entries WHERE blob IS NOT NULL",
                 [],
             )?;
             let n = tx.execute("DELETE FROM recent_entries", [])?;
+            let scrub = plain_rows(&tx)? < plain;
             tx.commit()?;
+            if scrub {
+                checkpoint(&s.conn);
+            }
             s.release_blobs(&blobs, false);
             Ok(n)
         })
@@ -802,6 +812,16 @@ impl RecentRepo for Store {
     ) -> Result<usize> {
         self.quietly(|s| s.prune_recent_inner(now, max_entries, max_age))
     }
+}
+
+/// How many entries are stored as plain text (from before the library had a key). One being
+/// removed must not stay readable in the write-ahead log, so its removal checkpoints.
+fn plain_rows(conn: &Connection) -> Result<i64> {
+    Ok(conn.query_row(
+        "SELECT count(*) FROM recent_entries WHERE encrypted = 0",
+        [],
+        |r| r.get(0),
+    )?)
 }
 
 /// The blobs named by the rows a query selects (its one column is a `BlobRef` text).
@@ -1010,7 +1030,7 @@ impl Store {
         let held: Vec<(i64, String, i64)> = tx
             .prepare(
                 "SELECT id, blob, blob_len FROM recent_entries WHERE blob IS NOT NULL
-                 ORDER BY copied_at ASC, id ASC",
+                 ORDER BY id ASC",
             )?
             .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?
             .collect::<rusqlite::Result<_>>()?;
@@ -1044,10 +1064,11 @@ impl Store {
         let cutoff = nanos(now)?.saturating_sub(age);
         let keep = i64::try_from(max_entries).unwrap_or(i64::MAX);
         let tx = begin(&mut self.conn, self.paused)?;
+        let plain = plain_rows(&tx)?;
         let blobs = blobs_of(
             &tx,
             "SELECT blob FROM recent_entries WHERE blob IS NOT NULL AND (copied_at < ?1 OR id NOT IN
-               (SELECT id FROM recent_entries ORDER BY copied_at DESC, id DESC LIMIT ?2))",
+               (SELECT id FROM recent_entries ORDER BY id DESC LIMIT ?2))",
             params![cutoff, keep],
         )?;
         let old = tx.execute(
@@ -1056,10 +1077,14 @@ impl Store {
         )?;
         let extra = tx.execute(
             "DELETE FROM recent_entries WHERE id NOT IN
-               (SELECT id FROM recent_entries ORDER BY copied_at DESC, id DESC LIMIT ?1)",
+               (SELECT id FROM recent_entries ORDER BY id DESC LIMIT ?1)",
             params![keep],
         )?;
+        let scrub = plain_rows(&tx)? < plain;
         tx.commit()?;
+        if scrub {
+            checkpoint(&self.conn);
+        }
         self.release_blobs(&blobs, false);
         Ok(old + extra)
     }

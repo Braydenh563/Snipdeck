@@ -43,56 +43,56 @@ the_choice_is_stored_as_a_word | crates/snipdeck-app/src/accent.rs:300
 ### crates/snipdeck-app/src/archive_job.rs
 
 Work | crates/snipdeck-app/src/archive_job.rs:41
-ArchiveOp | crates/snipdeck-app/src/archive_job.rs:76
-Made | crates/snipdeck-app/src/archive_job.rs:97
-Wrote | crates/snipdeck-app/src/archive_job.rs:112
-WroteThings | crates/snipdeck-app/src/archive_job.rs:124
-Prepared | crates/snipdeck-app/src/archive_job.rs:135
-Ready | crates/snipdeck-app/src/archive_job.rs:144
-Source | crates/snipdeck-app/src/archive_job.rs:151
-Applying | crates/snipdeck-app/src/archive_job.rs:164
-impl std::fmt::Debug for Applying | crates/snipdeck-app/src/archive_job.rs:181
-fmt | crates/snipdeck-app/src/archive_job.rs:183
-impl Applying | crates/snipdeck-app/src/archive_job.rs:190
-run | crates/snipdeck-app/src/archive_job.rs:193
-apply_to | crates/snipdeck-app/src/archive_job.rs:212
-LiveThings | crates/snipdeck-app/src/archive_job.rs:241
-live_things | crates/snipdeck-app/src/archive_job.rs:247
-impl LiveThings | crates/snipdeck-app/src/archive_job.rs:270
-new_parts | crates/snipdeck-app/src/archive_job.rs:272
-made_since | crates/snipdeck-app/src/archive_job.rs:291
-impl Source | crates/snipdeck-app/src/archive_job.rs:315
-open | crates/snipdeck-app/src/archive_job.rs:317
-ArchiveJob | crates/snipdeck-app/src/archive_job.rs:335
-ArchiveDone | crates/snipdeck-app/src/archive_job.rs:343
-impl ArchiveDone | crates/snipdeck-app/src/archive_job.rs:348
-op | crates/snipdeck-app/src/archive_job.rs:351
-failed | crates/snipdeck-app/src/archive_job.rs:357
-read_options | crates/snipdeck-app/src/archive_job.rs:370
-failure | crates/snipdeck-app/src/archive_job.rs:388
-impl ArchiveJob | crates/snipdeck-app/src/archive_job.rs:395
-run | crates/snipdeck-app/src/archive_job.rs:399
-run_on | crates/snipdeck-app/src/archive_job.rs:412
-op | crates/snipdeck-app/src/archive_job.rs:509
-path | crates/snipdeck-app/src/archive_job.rs:515
-Finish | crates/snipdeck-app/src/archive_job.rs:525
-Offload | crates/snipdeck-app/src/archive_job.rs:528
-run | crates/snipdeck-app/src/archive_job.rs:530
-threaded | crates/snipdeck-app/src/archive_job.rs:534
-set_offload | crates/snipdeck-app/src/archive_job.rs:547
-offload | crates/snipdeck-app/src/archive_job.rs:553
-Inline | crates/snipdeck-app/src/archive_job.rs:559
-impl Offload for Inline | crates/snipdeck-app/src/archive_job.rs:561
-run | crates/snipdeck-app/src/archive_job.rs:562
-deliver | crates/snipdeck-app/src/archive_job.rs:567
-Threads | crates/snipdeck-app/src/archive_job.rs:576
-impl Offload for Threads | crates/snipdeck-app/src/archive_job.rs:578
-threaded | crates/snipdeck-app/src/archive_job.rs:579
-run | crates/snipdeck-app/src/archive_job.rs:583
-guarded | crates/snipdeck-app/src/archive_job.rs:605
-guard | crates/snipdeck-app/src/archive_job.rs:610
-tests | crates/snipdeck-app/src/archive_job.rs:623
-a_panicking_worker_becomes_a_failed_outcome_of_its_step | crates/snipdeck-app/src/archive_job.rs:627
+ArchiveOp | crates/snipdeck-app/src/archive_job.rs:78
+Made | crates/snipdeck-app/src/archive_job.rs:102
+Wrote | crates/snipdeck-app/src/archive_job.rs:119
+WroteThings | crates/snipdeck-app/src/archive_job.rs:131
+Prepared | crates/snipdeck-app/src/archive_job.rs:142
+Ready | crates/snipdeck-app/src/archive_job.rs:151
+Source | crates/snipdeck-app/src/archive_job.rs:158
+Applying | crates/snipdeck-app/src/archive_job.rs:171
+impl std::fmt::Debug for Applying | crates/snipdeck-app/src/archive_job.rs:188
+fmt | crates/snipdeck-app/src/archive_job.rs:190
+impl Applying | crates/snipdeck-app/src/archive_job.rs:197
+run | crates/snipdeck-app/src/archive_job.rs:200
+apply_to | crates/snipdeck-app/src/archive_job.rs:219
+LiveThings | crates/snipdeck-app/src/archive_job.rs:248
+live_things | crates/snipdeck-app/src/archive_job.rs:254
+impl LiveThings | crates/snipdeck-app/src/archive_job.rs:277
+new_parts | crates/snipdeck-app/src/archive_job.rs:279
+made_since | crates/snipdeck-app/src/archive_job.rs:298
+impl Source | crates/snipdeck-app/src/archive_job.rs:322
+open | crates/snipdeck-app/src/archive_job.rs:324
+ArchiveJob | crates/snipdeck-app/src/archive_job.rs:342
+ArchiveDone | crates/snipdeck-app/src/archive_job.rs:353
+impl ArchiveDone | crates/snipdeck-app/src/archive_job.rs:358
+op | crates/snipdeck-app/src/archive_job.rs:361
+failed | crates/snipdeck-app/src/archive_job.rs:367
+read_options | crates/snipdeck-app/src/archive_job.rs:380
+failure | crates/snipdeck-app/src/archive_job.rs:398
+impl ArchiveJob | crates/snipdeck-app/src/archive_job.rs:405
+run | crates/snipdeck-app/src/archive_job.rs:409
+run_on | crates/snipdeck-app/src/archive_job.rs:427
+op | crates/snipdeck-app/src/archive_job.rs:524
+path | crates/snipdeck-app/src/archive_job.rs:530
+Finish | crates/snipdeck-app/src/archive_job.rs:540
+Offload | crates/snipdeck-app/src/archive_job.rs:543
+run | crates/snipdeck-app/src/archive_job.rs:545
+threaded | crates/snipdeck-app/src/archive_job.rs:549
+set_offload | crates/snipdeck-app/src/archive_job.rs:562
+offload | crates/snipdeck-app/src/archive_job.rs:568
+Inline | crates/snipdeck-app/src/archive_job.rs:574
+impl Offload for Inline | crates/snipdeck-app/src/archive_job.rs:576
+run | crates/snipdeck-app/src/archive_job.rs:577
+deliver | crates/snipdeck-app/src/archive_job.rs:582
+Threads | crates/snipdeck-app/src/archive_job.rs:591
+impl Offload for Threads | crates/snipdeck-app/src/archive_job.rs:593
+threaded | crates/snipdeck-app/src/archive_job.rs:594
+run | crates/snipdeck-app/src/archive_job.rs:598
+guarded | crates/snipdeck-app/src/archive_job.rs:620
+guard | crates/snipdeck-app/src/archive_job.rs:625
+tests | crates/snipdeck-app/src/archive_job.rs:638
+a_panicking_worker_becomes_a_failed_outcome_of_its_step | crates/snipdeck-app/src/archive_job.rs:642
 
 ### crates/snipdeck-app/src/binding.rs
 
@@ -688,25 +688,28 @@ Applied | crates/snipdeck-app/src/controller/archive_ctl.rs:101
 ImportPurpose | crates/snipdeck-app/src/controller/archive_ctl.rs:114
 ImportRun | crates/snipdeck-app/src/controller/archive_ctl.rs:124
 busy_op_of | crates/snipdeck-app/src/controller/archive_ctl.rs:135
-ArchiveState | crates/snipdeck-app/src/controller/archive_ctl.rs:145
-impl ArchiveState | crates/snipdeck-app/src/controller/archive_ctl.rs:152
-is_running | crates/snipdeck-app/src/controller/archive_ctl.rs:153
-impl Controller<Store, C, K, T> | crates/snipdeck-app/src/controller/archive_ctl.rs:158
-archive_busy | crates/snipdeck-app/src/controller/archive_ctl.rs:167
-archive_busy_op | crates/snipdeck-app/src/controller/archive_ctl.rs:174
-refuse_archive | crates/snipdeck-app/src/controller/archive_ctl.rs:183
-abandon_unfinished_archive | crates/snipdeck-app/src/controller/archive_ctl.rs:198
-archive_job | crates/snipdeck-app/src/controller/archive_ctl.rs:209
-begin_running | crates/snipdeck-app/src/controller/archive_ctl.rs:224
-begin_apply | crates/snipdeck-app/src/controller/archive_ctl.rs:247
-begin_backup_now | crates/snipdeck-app/src/controller/archive_ctl.rs:284
-begin_daily_backup | crates/snipdeck-app/src/controller/archive_ctl.rs:311
-set_backup_copy_folder | crates/snipdeck-app/src/controller/archive_ctl.rs:332
-backup_keep | crates/snipdeck-app/src/controller/archive_ctl.rs:336
-begin_export | crates/snipdeck-app/src/controller/archive_ctl.rs:343
-finish_archive | crates/snipdeck-app/src/controller/archive_ctl.rs:361
-first_title | crates/snipdeck-app/src/controller/archive_ctl.rs:461
-spawn | crates/snipdeck-app/src/controller/archive_ctl.rs:474
+ArchiveState | crates/snipdeck-app/src/controller/archive_ctl.rs:146
+impl ArchiveState | crates/snipdeck-app/src/controller/archive_ctl.rs:155
+is_checking | crates/snipdeck-app/src/controller/archive_ctl.rs:156
+is_running | crates/snipdeck-app/src/controller/archive_ctl.rs:160
+impl Controller<Store, C, K, T> | crates/snipdeck-app/src/controller/archive_ctl.rs:165
+archive_busy | crates/snipdeck-app/src/controller/archive_ctl.rs:174
+archive_busy_op | crates/snipdeck-app/src/controller/archive_ctl.rs:181
+refuse_archive | crates/snipdeck-app/src/controller/archive_ctl.rs:190
+abandon_unfinished_archive | crates/snipdeck-app/src/controller/archive_ctl.rs:205
+archive_job | crates/snipdeck-app/src/controller/archive_ctl.rs:216
+begin_running | crates/snipdeck-app/src/controller/archive_ctl.rs:232
+begin_apply | crates/snipdeck-app/src/controller/archive_ctl.rs:255
+begin_integrity_check | crates/snipdeck-app/src/controller/archive_ctl.rs:294
+finish_integrity_check | crates/snipdeck-app/src/controller/archive_ctl.rs:310
+begin_backup_now | crates/snipdeck-app/src/controller/archive_ctl.rs:322
+begin_daily_backup | crates/snipdeck-app/src/controller/archive_ctl.rs:349
+set_backup_copy_folder | crates/snipdeck-app/src/controller/archive_ctl.rs:370
+backup_keep | crates/snipdeck-app/src/controller/archive_ctl.rs:374
+begin_export | crates/snipdeck-app/src/controller/archive_ctl.rs:381
+finish_archive | crates/snipdeck-app/src/controller/archive_ctl.rs:399
+first_title | crates/snipdeck-app/src/controller/archive_ctl.rs:502
+spawn | crates/snipdeck-app/src/controller/archive_ctl.rs:515
 
 ### crates/snipdeck-app/src/controller/colour_ctl.rs
 
@@ -1749,31 +1752,31 @@ settings_look | crates/snipdeck-app/src/controller/settings_ctl.rs:408
 settings_toast | crates/snipdeck-app/src/controller/settings_ctl.rs:414
 begin_restore_backup | crates/snipdeck-app/src/controller/settings_ctl.rs:421
 begin_rebuild_from_backup | crates/snipdeck-app/src/controller/settings_ctl.rs:435
-begin_rebuild_pass | crates/snipdeck-app/src/controller/settings_ctl.rs:484
-finish_rebuild | crates/snipdeck-app/src/controller/settings_ctl.rs:500
-finish_apply | crates/snipdeck-app/src/controller/settings_ctl.rs:593
-finish_swap | crates/snipdeck-app/src/controller/settings_ctl.rs:617
-rebuild_end | crates/snipdeck-app/src/controller/settings_ctl.rs:659
-sensitive_count | crates/snipdeck-app/src/controller/settings_ctl.rs:709
-swap_in_fresh | crates/snipdeck-app/src/controller/settings_ctl.rs:725
-roll_back | crates/snipdeck-app/src/controller/settings_ctl.rs:783
-reopen_original | crates/snipdeck-app/src/controller/settings_ctl.rs:796
-begin_import | crates/snipdeck-app/src/controller/settings_ctl.rs:826
-begin_import_preview | crates/snipdeck-app/src/controller/settings_ctl.rs:865
-begin_restore_preview | crates/snipdeck-app/src/controller/settings_ctl.rs:875
-set_install_triggers | crates/snipdeck-app/src/controller/settings_ctl.rs:884
-begin_apply_import | crates/snipdeck-app/src/controller/settings_ctl.rs:889
-finish_import | crates/snipdeck-app/src/controller/settings_ctl.rs:900
-import_failed | crates/snipdeck-app/src/controller/settings_ctl.rs:965
-finish_import_write | crates/snipdeck-app/src/controller/settings_ctl.rs:976
-erase_library | crates/snipdeck-app/src/controller/settings_ctl.rs:1018
-Carry | crates/snipdeck-app/src/controller/settings_ctl.rs:1100
-MAX_REBUILD_PASSES | crates/snipdeck-app/src/controller/settings_ctl.rs:1109
-Swapping | crates/snipdeck-app/src/controller/settings_ctl.rs:1113
-Swap | crates/snipdeck-app/src/controller/settings_ctl.rs:1125
-erase_tests | crates/snipdeck-app/src/controller/settings_ctl.rs:1135
-erase_removes_this_librarys_backups_in_a_chosen_folder_only | crates/snipdeck-app/src/controller/settings_ctl.rs:1139
-erase_deletes_the_library_and_leaves_what_is_not_ours | crates/snipdeck-app/src/controller/settings_ctl.rs:1169
+begin_rebuild_pass | crates/snipdeck-app/src/controller/settings_ctl.rs:492
+finish_rebuild | crates/snipdeck-app/src/controller/settings_ctl.rs:508
+finish_apply | crates/snipdeck-app/src/controller/settings_ctl.rs:601
+finish_swap | crates/snipdeck-app/src/controller/settings_ctl.rs:625
+rebuild_end | crates/snipdeck-app/src/controller/settings_ctl.rs:667
+sensitive_count | crates/snipdeck-app/src/controller/settings_ctl.rs:717
+swap_in_fresh | crates/snipdeck-app/src/controller/settings_ctl.rs:733
+roll_back | crates/snipdeck-app/src/controller/settings_ctl.rs:791
+reopen_original | crates/snipdeck-app/src/controller/settings_ctl.rs:804
+begin_import | crates/snipdeck-app/src/controller/settings_ctl.rs:834
+begin_import_preview | crates/snipdeck-app/src/controller/settings_ctl.rs:873
+begin_restore_preview | crates/snipdeck-app/src/controller/settings_ctl.rs:883
+set_install_triggers | crates/snipdeck-app/src/controller/settings_ctl.rs:892
+begin_apply_import | crates/snipdeck-app/src/controller/settings_ctl.rs:897
+finish_import | crates/snipdeck-app/src/controller/settings_ctl.rs:908
+import_failed | crates/snipdeck-app/src/controller/settings_ctl.rs:973
+finish_import_write | crates/snipdeck-app/src/controller/settings_ctl.rs:984
+erase_library | crates/snipdeck-app/src/controller/settings_ctl.rs:1026
+Carry | crates/snipdeck-app/src/controller/settings_ctl.rs:1108
+MAX_REBUILD_PASSES | crates/snipdeck-app/src/controller/settings_ctl.rs:1117
+Swapping | crates/snipdeck-app/src/controller/settings_ctl.rs:1121
+Swap | crates/snipdeck-app/src/controller/settings_ctl.rs:1133
+erase_tests | crates/snipdeck-app/src/controller/settings_ctl.rs:1143
+erase_removes_this_librarys_backups_in_a_chosen_folder_only | crates/snipdeck-app/src/controller/settings_ctl.rs:1147
+erase_deletes_the_library_and_leaves_what_is_not_ours | crates/snipdeck-app/src/controller/settings_ctl.rs:1177
 
 ### crates/snipdeck-app/src/controller/symbol_ctl.rs
 
@@ -3975,75 +3978,78 @@ is_due | crates/snipdeck-app/src/maintenance.rs:118
 BackupResult | crates/snipdeck-app/src/maintenance.rs:125
 impl From<BackupOutcome> for BackupResult | crates/snipdeck-app/src/maintenance.rs:143
 from | crates/snipdeck-app/src/maintenance.rs:144
-Jobs | crates/snipdeck-app/src/maintenance.rs:166
-backup | crates/snipdeck-app/src/maintenance.rs:172
-purge_trash | crates/snipdeck-app/src/maintenance.rs:179
-trash_days | crates/snipdeck-app/src/maintenance.rs:183
-gc_blobs | crates/snipdeck-app/src/maintenance.rs:191
-check_integrity | crates/snipdeck-app/src/maintenance.rs:198
-prune_recent | crates/snipdeck-app/src/maintenance.rs:203
-JobError | crates/snipdeck-app/src/maintenance.rs:208
-impl JobError | crates/snipdeck-app/src/maintenance.rs:215
-other | crates/snipdeck-app/src/maintenance.rs:218
-impl JobError | crates/snipdeck-app/src/maintenance.rs:226
-busy | crates/snipdeck-app/src/maintenance.rs:229
-impl std::fmt::Display for JobError | crates/snipdeck-app/src/maintenance.rs:237
-fmt | crates/snipdeck-app/src/maintenance.rs:238
-MaintenanceOutcome | crates/snipdeck-app/src/maintenance.rs:245
-impl MaintenanceOutcome | crates/snipdeck-app/src/maintenance.rs:295
-into_toast | crates/snipdeck-app/src/maintenance.rs:301
-log_line | crates/snipdeck-app/src/maintenance.rs:337
-Maintenance | crates/snipdeck-app/src/maintenance.rs:369
-impl std::fmt::Debug for Maintenance | crates/snipdeck-app/src/maintenance.rs:377
-fmt | crates/snipdeck-app/src/maintenance.rs:378
-impl Maintenance | crates/snipdeck-app/src/maintenance.rs:386
-new | crates/snipdeck-app/src/maintenance.rs:389
-state | crates/snipdeck-app/src/maintenance.rs:402
-tick | crates/snipdeck-app/src/maintenance.rs:409
-take_backup | crates/snipdeck-app/src/maintenance.rs:500
-backup_finished | crates/snipdeck-app/src/maintenance.rs:539
-save | crates/snipdeck-app/src/maintenance.rs:551
-BUSY_MESSAGE | crates/snipdeck-app/src/maintenance.rs:559
-ControllerJobs | crates/snipdeck-app/src/maintenance.rs:562
-impl ControllerJobs<'a, C, K, T> | crates/snipdeck-app/src/maintenance.rs:569
-new | crates/snipdeck-app/src/maintenance.rs:571
-impl Jobs for ControllerJobs<'_, C, K, T> | crates/snipdeck-app/src/maintenance.rs:580
-backup | crates/snipdeck-app/src/maintenance.rs:586
-purge_trash | crates/snipdeck-app/src/maintenance.rs:598
-trash_days | crates/snipdeck-app/src/maintenance.rs:604
-gc_blobs | crates/snipdeck-app/src/maintenance.rs:608
-check_integrity | crates/snipdeck-app/src/maintenance.rs:614
-prune_recent | crates/snipdeck-app/src/maintenance.rs:621
-Run | crates/snipdeck-app/src/maintenance.rs:628
-run | crates/snipdeck-app/src/maintenance.rs:638
-spawn_backup | crates/snipdeck-app/src/maintenance.rs:664
-tests | crates/snipdeck-app/src/maintenance.rs:699
-at | crates/snipdeck-app/src/maintenance.rs:707
-t0 | crates/snipdeck-app/src/maintenance.rs:712
-saving_the_state_clears_temp_files_a_crash_left | crates/snipdeck-app/src/maintenance.rs:720
-a_backup_behind_another_archive_is_tried_again_on_the_next_tick | crates/snipdeck-app/src/maintenance.rs:733
-rig | crates/snipdeck-app/src/maintenance.rs:798
-the_first_tick_runs_every_job_with_the_clock_s_now | crates/snipdeck-app/src/maintenance.rs:804
-a_daily_backup_that_shrank_or_left_items_out_says_so | crates/snipdeck-app/src/maintenance.rs:823
-every_tick_prunes_the_recent_inbox_even_when_nothing_else_is_due | crates/snipdeck-app/src/maintenance.rs:853
-a_forward_clock_jump_holds_the_purge_for_a_day | crates/snipdeck-app/src/maintenance.rs:864
-a_jump_longer_than_a_short_retention_holds_the_purge | crates/snipdeck-app/src/maintenance.rs:889
-a_gap_shorter_than_a_long_retention_is_not_a_jump | crates/snipdeck-app/src/maintenance.rs:921
-a_month_long_gap_survives_a_restart_as_a_jump_too | crates/snipdeck-app/src/maintenance.rs:939
-the_purge_runs_on_the_first_tick_and_then_every_six_hours | crates/snipdeck-app/src/maintenance.rs:953
-backup_and_purge_wait_exactly_six_hours | crates/snipdeck-app/src/maintenance.rs:962
-blobs_are_swept_daily_to_the_second | crates/snipdeck-app/src/maintenance.rs:980
-the_integrity_check_runs_weekly_to_the_second | crates/snipdeck-app/src/maintenance.rs:1000
-a_backup_that_exists_already_is_not_reported_but_counts_as_run | crates/snipdeck-app/src/maintenance.rs:1021
-a_failed_job_is_tried_again_at_the_next_tick | crates/snipdeck-app/src/maintenance.rs:1040
-a_failed_backup_or_trash_purge_is_a_danger_toast_naming_the_cause | crates/snipdeck-app/src/maintenance.rs:1083
-problems_become_a_danger_toast_and_a_clean_check_does_not | crates/snipdeck-app/src/maintenance.rs:1107
-the_state_survives_a_restart | crates/snipdeck-app/src/maintenance.rs:1134
-a_missing_or_damaged_file_means_everything_is_due | crates/snipdeck-app/src/maintenance.rs:1173
-unknown_and_missing_fields_are_tolerated | crates/snipdeck-app/src/maintenance.rs:1196
-a_clock_set_back_does_not_stall_the_jobs | crates/snipdeck-app/src/maintenance.rs:1209
-a_new_crash_report_is_announced_once | crates/snipdeck-app/src/maintenance.rs:1221
-a_report_written_while_running_is_announced_on_the_next_tick_once | crates/snipdeck-app/src/maintenance.rs:1273
+CheckResult | crates/snipdeck-app/src/maintenance.rs:166
+Jobs | crates/snipdeck-app/src/maintenance.rs:175
+backup | crates/snipdeck-app/src/maintenance.rs:181
+purge_trash | crates/snipdeck-app/src/maintenance.rs:188
+trash_days | crates/snipdeck-app/src/maintenance.rs:192
+gc_blobs | crates/snipdeck-app/src/maintenance.rs:200
+check_integrity | crates/snipdeck-app/src/maintenance.rs:207
+prune_recent | crates/snipdeck-app/src/maintenance.rs:212
+JobError | crates/snipdeck-app/src/maintenance.rs:217
+impl JobError | crates/snipdeck-app/src/maintenance.rs:224
+other | crates/snipdeck-app/src/maintenance.rs:227
+impl JobError | crates/snipdeck-app/src/maintenance.rs:235
+busy | crates/snipdeck-app/src/maintenance.rs:238
+impl std::fmt::Display for JobError | crates/snipdeck-app/src/maintenance.rs:246
+fmt | crates/snipdeck-app/src/maintenance.rs:247
+MaintenanceOutcome | crates/snipdeck-app/src/maintenance.rs:254
+impl MaintenanceOutcome | crates/snipdeck-app/src/maintenance.rs:304
+into_toast | crates/snipdeck-app/src/maintenance.rs:310
+log_line | crates/snipdeck-app/src/maintenance.rs:346
+Maintenance | crates/snipdeck-app/src/maintenance.rs:378
+impl std::fmt::Debug for Maintenance | crates/snipdeck-app/src/maintenance.rs:388
+fmt | crates/snipdeck-app/src/maintenance.rs:389
+impl Maintenance | crates/snipdeck-app/src/maintenance.rs:397
+new | crates/snipdeck-app/src/maintenance.rs:400
+state | crates/snipdeck-app/src/maintenance.rs:414
+tick | crates/snipdeck-app/src/maintenance.rs:421
+take_backup | crates/snipdeck-app/src/maintenance.rs:508
+backup_finished | crates/snipdeck-app/src/maintenance.rs:547
+take_check | crates/snipdeck-app/src/maintenance.rs:560
+integrity_finished | crates/snipdeck-app/src/maintenance.rs:585
+save | crates/snipdeck-app/src/maintenance.rs:597
+BUSY_MESSAGE | crates/snipdeck-app/src/maintenance.rs:605
+ControllerJobs | crates/snipdeck-app/src/maintenance.rs:608
+impl ControllerJobs<'a, C, K, T> | crates/snipdeck-app/src/maintenance.rs:617
+new | crates/snipdeck-app/src/maintenance.rs:619
+impl Jobs for ControllerJobs<'_, C, K, T> | crates/snipdeck-app/src/maintenance.rs:629
+backup | crates/snipdeck-app/src/maintenance.rs:635
+purge_trash | crates/snipdeck-app/src/maintenance.rs:647
+trash_days | crates/snipdeck-app/src/maintenance.rs:653
+gc_blobs | crates/snipdeck-app/src/maintenance.rs:657
+check_integrity | crates/snipdeck-app/src/maintenance.rs:663
+prune_recent | crates/snipdeck-app/src/maintenance.rs:675
+Run | crates/snipdeck-app/src/maintenance.rs:682
+run | crates/snipdeck-app/src/maintenance.rs:692
+spawn_backup | crates/snipdeck-app/src/maintenance.rs:725
+tests | crates/snipdeck-app/src/maintenance.rs:770
+at | crates/snipdeck-app/src/maintenance.rs:778
+t0 | crates/snipdeck-app/src/maintenance.rs:783
+saving_the_state_clears_temp_files_a_crash_left | crates/snipdeck-app/src/maintenance.rs:791
+a_backup_behind_another_archive_is_tried_again_on_the_next_tick | crates/snipdeck-app/src/maintenance.rs:804
+rig | crates/snipdeck-app/src/maintenance.rs:872
+the_first_tick_runs_every_job_with_the_clock_s_now | crates/snipdeck-app/src/maintenance.rs:878
+a_daily_backup_that_shrank_or_left_items_out_says_so | crates/snipdeck-app/src/maintenance.rs:897
+every_tick_prunes_the_recent_inbox_even_when_nothing_else_is_due | crates/snipdeck-app/src/maintenance.rs:927
+a_forward_clock_jump_holds_the_purge_for_a_day | crates/snipdeck-app/src/maintenance.rs:938
+a_jump_longer_than_a_short_retention_holds_the_purge | crates/snipdeck-app/src/maintenance.rs:963
+a_gap_shorter_than_a_long_retention_is_not_a_jump | crates/snipdeck-app/src/maintenance.rs:995
+a_month_long_gap_survives_a_restart_as_a_jump_too | crates/snipdeck-app/src/maintenance.rs:1013
+the_purge_runs_on_the_first_tick_and_then_every_six_hours | crates/snipdeck-app/src/maintenance.rs:1027
+backup_and_purge_wait_exactly_six_hours | crates/snipdeck-app/src/maintenance.rs:1036
+blobs_are_swept_daily_to_the_second | crates/snipdeck-app/src/maintenance.rs:1054
+the_integrity_check_runs_weekly_to_the_second | crates/snipdeck-app/src/maintenance.rs:1074
+a_backup_that_exists_already_is_not_reported_but_counts_as_run | crates/snipdeck-app/src/maintenance.rs:1095
+a_failed_job_is_tried_again_at_the_next_tick | crates/snipdeck-app/src/maintenance.rs:1114
+a_failed_backup_or_trash_purge_is_a_danger_toast_naming_the_cause | crates/snipdeck-app/src/maintenance.rs:1157
+problems_become_a_danger_toast_and_a_clean_check_does_not | crates/snipdeck-app/src/maintenance.rs:1181
+the_state_survives_a_restart | crates/snipdeck-app/src/maintenance.rs:1208
+a_missing_or_damaged_file_means_everything_is_due | crates/snipdeck-app/src/maintenance.rs:1247
+unknown_and_missing_fields_are_tolerated | crates/snipdeck-app/src/maintenance.rs:1270
+a_clock_set_back_does_not_stall_the_jobs | crates/snipdeck-app/src/maintenance.rs:1283
+a_new_crash_report_is_announced_once | crates/snipdeck-app/src/maintenance.rs:1295
+a_report_written_while_running_is_announced_on_the_next_tick_once | crates/snipdeck-app/src/maintenance.rs:1347
 
 ### crates/snipdeck-app/src/master_job.rs
 
@@ -11583,15 +11589,16 @@ prune_recent_blobs | crates/snipdeck-store/src/recent.rs:755
 recent_revision | crates/snipdeck-store/src/recent.rs:759
 recent | crates/snipdeck-store/src/recent.rs:763
 delete_recent | crates/snipdeck-store/src/recent.rs:767
-clear_recent | crates/snipdeck-store/src/recent.rs:782
-prune_recent | crates/snipdeck-store/src/recent.rs:797
-blobs_of | crates/snipdeck-store/src/recent.rs:808
-impl Store | crates/snipdeck-store/src/recent.rs:826
-quietly | crates/snipdeck-store/src/recent.rs:828
-add_recent_inner | crates/snipdeck-store/src/recent.rs:836
-recent_payload_inner | crates/snipdeck-store/src/recent.rs:947
-prune_recent_blobs_inner | crates/snipdeck-store/src/recent.rs:1008
-prune_recent_inner | crates/snipdeck-store/src/recent.rs:1037
+clear_recent | crates/snipdeck-store/src/recent.rs:787
+prune_recent | crates/snipdeck-store/src/recent.rs:807
+plain_rows | crates/snipdeck-store/src/recent.rs:819
+blobs_of | crates/snipdeck-store/src/recent.rs:828
+impl Store | crates/snipdeck-store/src/recent.rs:846
+quietly | crates/snipdeck-store/src/recent.rs:848
+add_recent_inner | crates/snipdeck-store/src/recent.rs:856
+recent_payload_inner | crates/snipdeck-store/src/recent.rs:967
+prune_recent_blobs_inner | crates/snipdeck-store/src/recent.rs:1028
+prune_recent_inner | crates/snipdeck-store/src/recent.rs:1057
 
 ### crates/snipdeck-store/src/repo.rs
 
@@ -13007,7 +13014,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/src/window_kind.rs` (inline) | 4 |
 | `crates/snipdeck-app/src/wording.rs` (inline) | 2 |
 | `crates/snipdeck-app/tests/app_icon.rs` | 2 |
-| `crates/snipdeck-app/tests/archive_jobs.rs` | 18 |
+| `crates/snipdeck-app/tests/archive_jobs.rs` | 21 |
 | `crates/snipdeck-app/tests/backup_folder.rs` | 2 |
 | `crates/snipdeck-app/tests/board_manage.rs` | 15 |
 | `crates/snipdeck-app/tests/budget.rs` | 8 |
@@ -13194,7 +13201,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-store/tests/open.rs` | 26 |
 | `crates/snipdeck-store/tests/ordering.rs` | 19 |
 | `crates/snipdeck-store/tests/properties.rs` | 2 |
-| `crates/snipdeck-store/tests/recent.rs` | 29 |
+| `crates/snipdeck-store/tests/recent.rs` | 31 |
 | `crates/snipdeck-store/tests/release_guard.rs` | 3 |
 | `crates/snipdeck-store/tests/remanence.rs` | 5 |
 | `crates/snipdeck-store/tests/search.rs` | 20 |

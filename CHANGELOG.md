@@ -18,6 +18,9 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 [Known limits](README.md#known-limits).
 
 ### Fixed
+- Recent: after the computer's clock is set back, a new copy stays at the top and is no longer the first one dropped when the list is full.
+- Recent: deleting, clearing or pruning entries saved before the library had a key also removes them from the database's log file.
+- The weekly library check no longer freezes the windows on a large library: it runs on a worker with its own read connection. A rebuild from a backup waits until it is done.
 - **Undo keeps the place.** Undoing a move puts the item back next to the item that was above it, even after the list was renumbered; undoing a tag delete finds the tag by the same name rule the library uses.
 - When Undo of a text edit can no longer bring back the dropped formatting, the notice says that only the plain text came back.
 - Changing the encryption key no longer removes a Recent entry because of a passing disk or database error; the change stops and nothing is altered.

@@ -871,3 +871,48 @@ mod at_rest {
         assert_eq!(s.recent().unwrap().len(), 200);
     }
 }
+
+#[test]
+fn a_clock_set_back_does_not_evict_what_was_just_copied() {
+    let mut s = store();
+    for i in 0..3 {
+        s.add_recent(RecentContent::text(&format!("t{i}")), None, at(1_000 + i))
+            .unwrap();
+    }
+    // The clock went back: the newest copy carries the oldest stamp.
+    s.add_recent(RecentContent::text("new"), None, at(10))
+        .unwrap();
+    assert_eq!(s.prune_recent(at(20), 3, WEEK).unwrap(), 1);
+    assert_eq!(texts(&s), ["new", "t2", "t1"]);
+}
+
+#[test]
+fn removing_a_plain_entry_leaves_none_of_it_in_the_database_files() {
+    const SECRET: &str = "plain-recent-secret-7f3a";
+    let gone = |dir: &std::path::Path| {
+        ["snipdeck.db", "snipdeck.db-wal"].iter().all(|name| {
+            let bytes = std::fs::read(dir.join(name)).unwrap_or_default();
+            !bytes.windows(SECRET.len()).any(|w| w == SECRET.as_bytes())
+        })
+    };
+    type Remove = fn(&mut snipdeck_store::Store, i64);
+    let ways: [(&str, Remove); 3] = [
+        ("delete", |s, id| s.delete_recent(id).unwrap()),
+        ("clear", |s, _| {
+            s.clear_recent().unwrap();
+        }),
+        ("prune", |s, _| {
+            s.prune_recent(at(10), 0, WEEK).unwrap();
+        }),
+    ];
+    for (what, remove) in ways {
+        let dir = tempfile::tempdir().unwrap();
+        let mut s = snipdeck_store::Store::open(dir.path()).unwrap();
+        let id = s
+            .add_recent(RecentContent::text(SECRET), None, at(1))
+            .unwrap();
+        assert!(!gone(dir.path()), "{what}: the entry is stored plain");
+        remove(&mut s, id);
+        assert!(gone(dir.path()), "{what}: still readable on disk");
+    }
+}

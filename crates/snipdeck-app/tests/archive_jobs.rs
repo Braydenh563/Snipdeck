@@ -740,3 +740,67 @@ fn quitting_while_a_source_is_being_read_writes_nothing() {
     let store = Store::open(dir.path()).expect("reopen");
     assert_eq!(store.all_items().expect("items").len(), before);
 }
+
+/// A tick of the scheduler on `ctl`, its jobs not yet run.
+fn tick(m: &Rc<RefCell<Maintenance>>, ctl: &Rc<RefCell<Ctl>>) -> Option<archive_job::ArchiveJob> {
+    snipdeck_app::maintenance::run(&mut m.borrow_mut(), &mut ctl.borrow_mut()).backup
+}
+
+fn scheduler(dir: &std::path::Path) -> Rc<RefCell<Maintenance>> {
+    Rc::new(RefCell::new(Maintenance::new(
+        dir,
+        Box::new(FixedClock::new(now())),
+    )))
+}
+
+#[test]
+fn the_weekly_check_runs_on_a_worker_and_is_noted_when_it_comes_back() {
+    let dir = tempfile::tempdir().expect("dir");
+    let ctl = Rc::new(RefCell::new(start(dir.path())));
+    let m = scheduler(dir.path());
+
+    let jobs = tick(&m, &ctl).expect("jobs");
+    assert_eq!(
+        m.borrow().state().last_integrity,
+        None,
+        "nothing was checked on the calling thread"
+    );
+    assert!(
+        tick(&m, &ctl).is_none(),
+        "a tick meanwhile starts no second one"
+    );
+    snipdeck_app::maintenance::spawn_backup(jobs, &m, &ctl);
+    assert_eq!(m.borrow().state().last_integrity, Some(now().as_second()));
+    assert!(!ctl.borrow().archive_busy());
+    assert_eq!(toast(&ctl.borrow()), None, "a healthy library says nothing");
+}
+
+#[test]
+fn the_check_on_a_worker_still_reports_a_damaged_search_index() {
+    let dir = tempfile::tempdir().expect("dir");
+    let ctl = Rc::new(RefCell::new(start(dir.path())));
+    rusqlite::Connection::open(dir.path().join("snipdeck.db"))
+        .expect("raw")
+        .execute("UPDATE item_fts_data SET block = x'0000' WHERE id > 10", [])
+        .expect("damage");
+    let m = scheduler(dir.path());
+
+    let jobs = tick(&m, &ctl).expect("jobs");
+    snipdeck_app::maintenance::spawn_backup(jobs, &m, &ctl);
+    assert_eq!(toast(&ctl.borrow()), Some(ToastMessage::LibraryProblem));
+}
+
+#[test]
+fn a_rebuild_waits_while_the_library_is_being_checked() {
+    let dir = tempfile::tempdir().expect("dir");
+    let mut ctl = start(dir.path());
+    let check = ctl.begin_integrity_check().expect("an on-disk library");
+    // The check is not an archive the user started: the backup buttons stay usable.
+    assert!(!ctl.archive_busy());
+    assert!(matches!(
+        ctl.begin_rebuild_from_backup(dir.path(), &dir.path().join("none.snipdeck")),
+        Begun::Refused
+    ));
+    assert_eq!(toast(&ctl), Some(ToastMessage::ArchiveBusy));
+    assert_eq!(ctl.finish_integrity_check(check.run()), Ok(Vec::new()));
+}

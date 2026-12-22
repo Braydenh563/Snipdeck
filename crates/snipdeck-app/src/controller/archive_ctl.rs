@@ -137,6 +137,7 @@ pub const fn busy_op_of(op: ArchiveOp) -> i32 {
         ArchiveOp::DailyBackup | ArchiveOp::BackupNow => 1,
         ArchiveOp::Export => 2,
         ArchiveOp::Salvage | ArchiveOp::Decode | ArchiveOp::Apply => 3,
+        ArchiveOp::Check => 0,
     }
 }
 
@@ -144,12 +145,18 @@ pub const fn busy_op_of(op: ArchiveOp) -> i32 {
 #[derive(Default)]
 pub(super) struct ArchiveState {
     running: Option<(ArchiveOp, Context)>,
+    /// A worker is checking the library ([`Controller::begin_integrity_check`]).
+    checking: bool,
     /// Whether an import (not a restore) installs the triggers its file carries. Off unless the
     /// user turned it on in the preview: a trigger types text into other programs.
     pub(super) install_triggers: bool,
 }
 
 impl ArchiveState {
+    pub(super) const fn is_checking(&self) -> bool {
+        self.checking
+    }
+
     pub(super) const fn is_running(&self) -> bool {
         self.running.is_some()
     }
@@ -210,6 +217,7 @@ where
         ArchiveJob {
             op,
             work,
+            also: None,
             // A library that lives in memory has no database file for a worker to open.
             source: Source::open(
                 self.store
@@ -265,6 +273,7 @@ where
         let job = ArchiveJob {
             op: ArchiveOp::Apply,
             work: Work::Apply,
+            also: None,
             source: Source::Apply(Box::new(Applying {
                 folder,
                 key: self.store.duplicate_data_key(),
@@ -277,6 +286,35 @@ where
         self.store.pause_writes(true);
         self.archive.running = Some((ArchiveOp::Apply, Context::Apply(Box::new(then))));
         ArchiveEnd::Again(job)
+    }
+
+    /// The weekly integrity check as a job for a worker, with its own read connection, so a
+    /// large library does not freeze the windows. `None` for a library with no folder, which
+    /// the caller checks in place. Its outcome goes to [`Self::finish_integrity_check`].
+    pub fn begin_integrity_check(&mut self) -> Option<ArchiveJob> {
+        let job = self.archive_job(ArchiveOp::Check, Work::Check);
+        if matches!(job.source, Source::InPlace) {
+            return None;
+        }
+        // As for a backup: the worker's snapshot must still find the files.
+        self.store.hold_blob_release(true);
+        self.archive.checking = true;
+        Some(job)
+    }
+
+    /// Takes the outcome of [`Self::begin_integrity_check`]'s job: one line per problem.
+    ///
+    /// # Errors
+    ///
+    /// The library could not be checked.
+    pub fn finish_integrity_check(&mut self, done: ArchiveDone) -> Result<Vec<String>, JobError> {
+        self.archive.checking = false;
+        self.store.hold_blob_release(self.archive.running.is_some());
+        match done.made {
+            Ok(Made::Checked(problems)) => Ok(problems),
+            Ok(_) => Err(JobError::other("not an integrity check")),
+            Err(e) => Err(e),
+        }
     }
 
     /// "Back up now": a backup file of its own in the backups folder; it never replaces the
@@ -366,16 +404,19 @@ where
             self.archive.running = Some((op, context));
             return ArchiveEnd::Ignored;
         }
-        // The snapshot is closed: files orphaned meanwhile can go now.
-        self.store.hold_blob_release(false);
+        // The snapshot is closed: files orphaned meanwhile can go now, unless the integrity
+        // check is still reading its own.
+        self.store.hold_blob_release(self.archive.checking);
         match (op, done.made, context) {
             (ArchiveOp::DailyBackup, made, _) => ArchiveEnd::Daily(made.map(|made| match made {
                 Made::Backup(outcome) => outcome,
-                Made::File(_) | Made::Decoded(_) | Made::Rebuilt(_) | Made::Applied(..) => {
-                    BackupOutcome::NotDue {
-                        existing: PathBuf::new(),
-                    }
-                }
+                Made::File(_)
+                | Made::Decoded(_)
+                | Made::Rebuilt(_)
+                | Made::Applied(..)
+                | Made::Checked(_) => BackupOutcome::NotDue {
+                    existing: PathBuf::new(),
+                },
             })),
             (ArchiveOp::BackupNow, made, _) => {
                 let worked = made.is_ok();

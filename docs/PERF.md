@@ -169,3 +169,19 @@ indexed (A3-4; `fts::BODY_INDEX_LIMIT`), so a long text no longer costs the inde
 crate built at `opt-level=3`, three saves each). A text already saved keeps its whole-text index
 until it is saved again. One more way to shrink the index is known and not taken: FTS5
 `detail=none` (about half of it, at the cost of phrase checks).
+
+## The weekly integrity check runs on a worker
+
+`Store::check_integrity` reads the whole database, so since 2026-12-22 the scheduled check runs
+on a worker with its own read connection, on one snapshot, as a backup does. Measured on 10,000
+items in a 511 MiB database (Linux container, store crate built at `opt-level=3`, three runs):
+
+| | Before | After |
+|---|---|---|
+| Held on the UI thread | 7.0 to 7.2 s | under 0.5 ms (opening the reader) |
+| The check itself | on the UI thread | 7.0 to 7.2 s on the worker |
+
+SQLite's check of the search index (FTS5 `integrity-check`) takes the write lock. A change saved
+while it runs waits for it: the longest measured wait was 3.0 s on that database. The wait is
+inside the connection's 5 s busy timeout; a library whose index takes longer than that to check
+would report the save as failed.

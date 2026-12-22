@@ -439,6 +439,14 @@ where
         if self.refuse_archive() {
             return Begun::Refused;
         }
+        // A rebuild moves the database aside, which a checking worker holds open.
+        if self.archive.is_checking() {
+            self.show_toast(Toast {
+                kind: ToastKind::Neutral,
+                message: ToastMessage::ArchiveBusy,
+            });
+            return Begun::Refused;
+        }
         let failed = |ctl: &mut Self| {
             ctl.show_toast(danger(ToastMessage::RestoreFailed(Cause::Other)));
             Begun::Finished(ArchiveEnd::Rebuilt(false))
