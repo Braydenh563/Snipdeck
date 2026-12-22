@@ -1716,6 +1716,9 @@ msgstr "書式付き（アプリのフォントを維持）：Word、OneNote、O
 msgid "Fraktur"
 msgstr "フラクトゥール"
 
+msgid "From an earlier form. Fills in only what you have not answered yet."
+msgstr "以前のフォームから。まだ答えていない項目だけを入力します。"
+
 msgid "From another library"
 msgstr "別のライブラリから"
 

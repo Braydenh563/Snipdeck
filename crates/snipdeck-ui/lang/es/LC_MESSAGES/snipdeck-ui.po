@@ -1721,6 +1721,9 @@ msgstr "Con formato (conserva la fuente de la app): formato real para Word, OneN
 msgid "Fraktur"
 msgstr "Gótica"
 
+msgid "From an earlier form. Fills in only what you have not answered yet."
+msgstr "De un formulario anterior. Rellena solo lo que aún no has respondido."
+
 msgid "From another library"
 msgstr "De otra biblioteca"
 

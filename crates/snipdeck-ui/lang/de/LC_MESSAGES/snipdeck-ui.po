@@ -1721,6 +1721,9 @@ msgstr "Formatiert (behält die Schrift der App): echte Formatierung für Word, 
 msgid "Fraktur"
 msgstr "Frakturschrift"
 
+msgid "From an earlier form. Fills in only what you have not answered yet."
+msgstr "Aus einem früheren Formular. Füllt nur aus, was du noch nicht beantwortet hast."
+
 msgid "From another library"
 msgstr "Aus einer anderen Bibliothek"
 

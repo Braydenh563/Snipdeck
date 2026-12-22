@@ -2,14 +2,14 @@
 //! offer them ("Use last answers"). In memory only: never written, gone when Snipdeck quits, and
 //! forgotten when the library locks. The controller never hands over a sensitive template's form.
 
-use std::collections::{BTreeMap, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 use snipdeck_core::{
     ItemId,
-    template::{parse_number, parse_pick_date},
+    template::{parse_number, parse_pick_date, prompt_key},
 };
 
-use crate::fill::{Field, FieldKind, FillModel};
+use crate::fill::{Field, FieldKind, FillModel, write_day};
 
 /// How many forms are remembered.
 const MAX_FORMS: usize = 10;
@@ -17,13 +17,14 @@ const MAX_FORMS: usize = 10;
 /// The longest answer kept, in bytes: a pasted page is not an answer to give again.
 const MAX_ANSWER_LEN: usize = 4096;
 
-/// The name of a question, in lower case, and whether it is a tick box: a box and a text question of
+/// The name of a question as templates compare it, and whether it is a tick box: a box and a text question of
 /// one name are two questions.
 type QuestionKey = (String, bool);
 
 /// The answers of one form.
 struct Form {
-    item: ItemId,
+    /// Its template, and those whose answers it took over with "Use last answers".
+    sources: BTreeSet<ItemId>,
     /// A day is kept as `YYYY-MM-DD`.
     answers: BTreeMap<QuestionKey, String>,
 }
@@ -58,15 +59,16 @@ impl LastAnswers {
             return;
         }
         self.0.push_front(Form {
-            item: form.item(),
+            sources: form.sources().clone(),
             answers,
         });
         self.0.truncate(MAX_FORMS);
     }
 
-    /// Forgets the answers given to the templates `keep` refuses.
+    /// Forgets the answers given to the templates `keep` refuses, also in the forms they went on into.
     pub fn retain(&mut self, mut keep: impl FnMut(ItemId) -> bool) {
-        self.0.retain(|form| keep(form.item));
+        self.0
+            .retain(|form| form.sources.iter().all(|item| keep(*item)));
     }
 
     /// Forgets every answer.
@@ -74,9 +76,10 @@ impl LastAnswers {
         self.0.clear();
     }
 
-    /// The latest form that can add something to `form`: its template, and what it would put in each field.
+    /// The latest form that can add something to `form`: the templates its answers were given to, and what it
+    /// would put in each field.
     #[must_use]
-    pub fn offer(&self, form: &FillModel) -> Option<(ItemId, Vec<Option<String>>)> {
+    pub fn offer(&self, form: &FillModel) -> Option<(&BTreeSet<ItemId>, Vec<Option<String>>)> {
         self.0
             .iter()
             .map(|last| {
@@ -88,18 +91,15 @@ impl LastAnswers {
                         value_for(field, answer, form).filter(|v| *v != field.value)
                     })
                     .collect::<Vec<_>>();
-                (last.item, offer)
+                (&last.sources, offer)
             })
-            .find(|(_, offer)| offer.iter().any(Option::is_some))
+            .find(|(_, offer)| !form.fitting(offer).is_empty())
     }
 }
 
 /// Names are one question whatever their case, as in a template.
 fn question_key(field: &Field) -> QuestionKey {
-    (
-        field.label.trim().to_lowercase(),
-        field.kind == FieldKind::Toggle,
-    )
+    (prompt_key(&field.label), field.kind == FieldKind::Toggle)
 }
 
 /// The answer in `field`, if it is one to keep.
@@ -121,8 +121,7 @@ fn value_for(field: &Field, answer: &str, form: &FillModel) -> Option<String> {
     let fits = match field.kind {
         FieldKind::Date => {
             let order = form.locale().date;
-            return parse_pick_date(answer.trim(), order)
-                .map(|day| order.write(day.year(), day.month(), day.day()));
+            return parse_pick_date(answer.trim(), order).map(|day| write_day(order, day));
         }
         FieldKind::Text => !answer.contains(['\n', '\r']),
         FieldKind::Multiline | FieldKind::Toggle => true,
@@ -280,6 +279,34 @@ mod tests {
         ]);
         assert_eq!(offered(&last, "{field:Name}"), found(&[(0, "Ana")]));
         assert_eq!(format!("{last:?}"), "LastAnswers(1)", "no text in a log");
+    }
+
+    #[test]
+    fn an_answer_for_a_field_that_stays_off_does_not_hide_an_older_form() {
+        let src = "{field:Name}{optional:Gift}{field:Card}{/optional}";
+        let last = after(&[("{field:Name}", &["Ana"]), ("{field:Card}", &["Enjoy"])]);
+        assert_eq!(offered(&last, src), found(&[(0, "Ana")]));
+    }
+
+    #[test]
+    fn names_match_the_way_templates_match_them() {
+        let last = after(&[("{field:STRASSE}", &["Am Markt 1"])]);
+        assert_eq!(
+            offered(&last, "{field:Straße}"),
+            found(&[(0, "Am Markt 1")])
+        );
+    }
+
+    #[test]
+    fn a_day_keeps_its_century_and_a_lone_return_is_no_single_line() {
+        let last = after(&[("{pickdate:Day}{multiline:Note}", &["1985-03-04", "a\rb"])]);
+        for tag in [
+            "en", "en-US", "en-GB", "de", "fr", "es", "pt-BR", "ja", "zh-Hans",
+        ] {
+            let mut form = form_in("{pickdate:Day}{field:Note}", tag).with_last(&last);
+            assert_eq!(form.use_last_answers().len(), 1, "{tag}");
+            assert_eq!(form.date_parts(0), Some((1985, 3, 4)), "{tag}");
+        }
     }
 
     #[test]

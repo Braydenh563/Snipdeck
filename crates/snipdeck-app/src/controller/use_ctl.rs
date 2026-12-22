@@ -439,16 +439,14 @@ where
     /// "Use last answers": the fields not answered yet take the answers their questions were given last.
     /// Returns what changed, by field.
     pub fn use_last_answers(&mut self) -> Vec<(usize, String)> {
-        let answers = self
+        let open = self
             .fill
             .as_ref()
-            .map_or_else(Vec::new, |fill| self.offered_answers(fill));
-        let Some(fill) = &mut self.fill else {
-            return answers;
+            .is_some_and(|fill| !self.offered_answers(fill).is_empty());
+        let answers = match &mut self.fill {
+            Some(fill) if open => fill.use_last_answers(),
+            _ => Vec::new(),
         };
-        for (index, value) in &answers {
-            fill.set_value(*index, value);
-        }
         self.note_activity();
         answers
     }
@@ -520,7 +518,8 @@ where
     pub(super) fn offered_answers(&self, fill: &FillModel) -> Vec<(usize, String)> {
         if fill
             .offered_from()
-            .is_some_and(|item| self.store.item(item).is_ok_and(|i| !i.sensitive))
+            .iter()
+            .all(|item| self.store.item(*item).is_ok_and(|i| !i.sensitive))
         {
             fill.last_answers()
         } else {

@@ -20,7 +20,7 @@ use crate::{
     accent::Accent,
     binding::{index, model, redraw_all, register_redraw},
     controller::{Controller, FillView, HelpTopic, Library, SideView},
-    fill::{Field, FieldKind, Missing},
+    fill::{Field, FieldKind, FillModel, Missing},
     frame::Rect,
     host::ClipboardText,
     panel::Footer,
@@ -280,7 +280,10 @@ where
             }
         });
         wire!(on_last_answers_requested, |core| {
-            let answers = core.act(Controller::use_last_answers);
+            let (answers, next) = core.act(|ctl| {
+                let answers = ctl.use_last_answers();
+                (answers, ctl.fill().and_then(FillModel::next_open))
+            });
             if let Some(window) = core.shell.window() {
                 let rows = window.get_fields();
                 for (i, value) in answers {
@@ -293,14 +296,9 @@ where
                         rows.set_row_data(i, row);
                     }
                 }
-                // On to the first question still open; with none left, to the last field, where Enter submits.
-                let open = rows
-                    .iter()
-                    .position(|r| {
-                        r.enabled && r.value.is_empty() && r.kind != ui::TemplateFieldKind::Toggle
-                    })
-                    .unwrap_or_else(|| rows.row_count().saturating_sub(1));
-                window.invoke_focus_field(crate::binding::to_i32(open));
+                if let Some(next) = next {
+                    window.invoke_focus_field(crate::binding::to_i32(next));
+                }
             }
         });
         wire!(on_resized, |core| core.refit());
@@ -433,26 +431,21 @@ pub fn form_field(field: &Field, date_hint: &str) -> ui::FormField {
 /// The most characters of one answer the "Use last answers" row shows.
 const LAST_ANSWER_CHARS: usize = 24;
 
-/// The answers "Use last answers" would fill in, on one line; for a tick box its name.
+/// What "Use last answers" would fill in, on one line: each question with its answer, a tick box by its name.
 fn last_answers_text(fields: &[Field], answers: &[(usize, String)]) -> String {
     answers
         .iter()
         .filter_map(|(i, value)| {
             let field = fields.get(*i)?;
-            Some(if field.kind == FieldKind::Toggle {
-                &field.label
-            } else {
-                value
-            })
-        })
-        .map(|text| {
-            let line = text.split_whitespace().collect::<Vec<_>>().join(" ");
-            if line.chars().count() <= LAST_ANSWER_CHARS {
-                line
-            } else {
-                let cut: String = line.chars().take(LAST_ANSWER_CHARS - 1).collect();
-                format!("{}…", cut.trim_end())
+            if field.kind == FieldKind::Toggle {
+                return Some(field.label.clone());
             }
+            let mut line = value.split_whitespace().collect::<Vec<_>>().join(" ");
+            if line.chars().count() > LAST_ANSWER_CHARS {
+                line = line.chars().take(LAST_ANSWER_CHARS - 1).collect();
+                line = format!("{}…", line.trim_end());
+            }
+            Some(format!("{}: {line}", field.label))
         })
         .collect::<Vec<_>>()
         .join(" · ")

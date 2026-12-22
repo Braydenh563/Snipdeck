@@ -2,13 +2,13 @@
 //! a template, the answers typed so far, and the live preview. Pure data; the binding copies it
 //! into the `TemplateFillWindow` and the controller re-runs the use with [`FillModel::answers`].
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use snipdeck_core::{
     ItemId, Timestamp, UseMode,
     template::{
-        Locale, MomentFormats, Prompt, PromptKind, RenderContext, TOGGLE_ON, Template, TimeZone,
-        parse_number, parse_pick_date, transform::Transform,
+        DateStyle, Locale, MomentFormats, Prompt, PromptKind, RenderContext, TOGGLE_ON, Template,
+        TimeZone, parse_number, parse_pick_date, transform::Transform,
     },
 };
 
@@ -79,8 +79,10 @@ pub struct FillModel {
     initial: Vec<String>,
     /// What "Use last answers" would put in each field: the answers of one earlier form, chosen when this one opened.
     offered: Vec<Option<String>>,
-    /// The template that earlier form was for.
-    offered_from: Option<ItemId>,
+    /// The templates those answers were given to.
+    offered_from: BTreeSet<ItemId>,
+    /// The templates the answers in this form come from: its own, and those of the offer once it was taken.
+    sources: BTreeSet<ItemId>,
     /// The fields the user set, also one set back to what the template put there.
     touched: Vec<bool>,
     /// The library locked while the form was open: its answers are not kept.
@@ -112,7 +114,8 @@ impl FillModel {
             selection: None,
             initial,
             offered: Vec::new(),
-            offered_from: None,
+            offered_from: BTreeSet::new(),
+            sources: BTreeSet::from([item]),
             touched: vec![false; fields.len()],
             answers_not_kept: false,
         };
@@ -230,7 +233,7 @@ impl FillModel {
     pub fn with_last(mut self, last: &LastAnswers) -> Self {
         if let Some((from, answers)) = last.offer(&self) {
             self.offered = answers;
-            self.offered_from = Some(from);
+            self.offered_from = from.clone();
         }
         self
     }
@@ -247,10 +250,39 @@ impl FillModel {
         !self.answers_not_kept
     }
 
-    /// The template whose answers are offered.
+    /// The templates the offered answers were given to.
     #[must_use]
-    pub fn offered_from(&self) -> Option<ItemId> {
-        self.offered_from
+    pub fn offered_from(&self) -> &BTreeSet<ItemId> {
+        &self.offered_from
+    }
+
+    /// The templates the answers in this form come from.
+    #[must_use]
+    pub fn sources(&self) -> &BTreeSet<ItemId> {
+        &self.sources
+    }
+
+    /// Fills in what [`last_answers`](Self::last_answers) offers, and returns it.
+    pub fn use_last_answers(&mut self) -> Vec<(usize, String)> {
+        let answers = self.last_answers();
+        for (index, value) in &answers {
+            self.set_value(*index, value);
+        }
+        if !answers.is_empty() {
+            self.sources.extend(&self.offered_from);
+        }
+        answers
+    }
+
+    /// Where the keyboard goes after that: the first question still open, else the last field, where Enter
+    /// submits. Never a field that is switched off.
+    #[must_use]
+    pub fn next_open(&self) -> Option<usize> {
+        let on = |field: &Field| field.enabled;
+        self.fields
+            .iter()
+            .position(|f| on(f) && f.kind != FieldKind::Toggle && f.value.trim().is_empty())
+            .or_else(|| self.fields.iter().rposition(on))
     }
 
     /// Whether the user answered field `index`. Picking what was already there is an answer too; a
@@ -268,8 +300,12 @@ impl FillModel {
     /// section that stays left out.
     #[must_use]
     pub fn last_answers(&self) -> Vec<(usize, String)> {
-        let open: Vec<(usize, String)> = self
-            .offered
+        self.fitting(&self.offered)
+    }
+
+    /// What of `answers` (one per field) would go in: see [`last_answers`](Self::last_answers).
+    pub(crate) fn fitting(&self, answers: &[Option<String>]) -> Vec<(usize, String)> {
+        let open: Vec<(usize, String)> = answers
             .iter()
             .enumerate()
             .filter(|(i, _)| !self.is_answered(*i))
@@ -316,10 +352,7 @@ impl FillModel {
             i8::try_from(day).ok()?,
         )
         .ok()?;
-        let text = self
-            .locale
-            .date
-            .write(date.year(), date.month(), date.day());
+        let text = write_day(self.locale.date, date);
         self.set_value(index, &text);
         Some(text)
     }
@@ -406,6 +439,17 @@ pub fn preview_uuid() -> String {
     uuid::Builder::from_random_bytes(PREVIEW_UUID_BYTES)
         .into_uuid()
         .to_string()
+}
+
+/// `day` as a date field takes it: in the user's own order, or as `YYYY-MM-DD` when that would read back as another day
+/// (a two-digit year in another century).
+pub(crate) fn write_day(style: DateStyle, day: jiff::civil::Date) -> String {
+    let written = style.write(day.year(), day.month(), day.day());
+    if parse_pick_date(&written, style) == Some(day) {
+        written
+    } else {
+        day.to_string()
+    }
 }
 
 fn field_of(prompt: Prompt) -> Field {
@@ -756,6 +800,17 @@ mod tests {
         let m = form("Re: {selection|upper}").with_selection(Some("topic".into()));
         assert_eq!(preview(&m), "Re: TOPIC");
         assert_eq!(m.selection(), Some("topic"));
+    }
+
+    /// With a two-digit year ("dd/MM/yy" in Windows' regional settings), 1985 was written as 85 and read back as 2085.
+    #[test]
+    fn a_picked_day_keeps_its_century() {
+        let mut m = form("{pickdate:Born|%F}");
+        m.locale = m.locale.with_regional(Some("dd/MM/yy"), None);
+        assert_eq!(m.pick_date(0, 2026, 10, 7).as_deref(), Some("07/10/26"));
+        assert_eq!(m.pick_date(0, 1985, 3, 4).as_deref(), Some("1985-03-04"));
+        assert_eq!(m.date_parts(0), Some((1985, 3, 4)));
+        assert_eq!(preview(&m), "1985-03-04");
     }
 
     #[test]

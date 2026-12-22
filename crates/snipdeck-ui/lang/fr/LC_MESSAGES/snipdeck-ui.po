@@ -1721,6 +1721,9 @@ msgstr "Mis en forme (garde la police de l’appli) : vraie mise en forme pour W
 msgid "Fraktur"
 msgstr "Gothique"
 
+msgid "From an earlier form. Fills in only what you have not answered yet."
+msgstr "Depuis un formulaire précédent. Ne remplit que ce à quoi vous n’avez pas encore répondu."
+
 msgid "From another library"
 msgstr "D'une autre bibliothèque"
 

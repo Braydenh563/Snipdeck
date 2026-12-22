@@ -766,7 +766,7 @@ msgstr ""
 msgid "Camera"
 msgstr ""
 
-#: ui/board_manager.slint:416 ui/components/hotkey_health.slint:39 ui/components/quick-add.slint:265 ui/editors.slint:2084 ui/editors.slint:2550 ui/editors.slint:3164 ui/editors.slint:3183 ui/help.slint:559 ui/list_manager.slint:379 ui/main_window.slint:4272 ui/master_password.slint:345 ui/master_password.slint:490 ui/settings.slint:1585 ui/settings.slint:1619 ui/settings.slint:2085 ui/settings.slint:2360 ui/settings.slint:2440 ui/template_fill.slint:409
+#: ui/board_manager.slint:416 ui/components/hotkey_health.slint:39 ui/components/quick-add.slint:265 ui/editors.slint:2084 ui/editors.slint:2550 ui/editors.slint:3164 ui/editors.slint:3183 ui/help.slint:559 ui/list_manager.slint:379 ui/main_window.slint:4272 ui/master_password.slint:345 ui/master_password.slint:490 ui/settings.slint:1585 ui/settings.slint:1619 ui/settings.slint:2085 ui/settings.slint:2360 ui/settings.slint:2440 ui/template_fill.slint:406
 msgid "Cancel"
 msgstr ""
 
@@ -1152,7 +1152,7 @@ msgstr ""
 msgid "Control"
 msgstr ""
 
-#: ui/template_fill.slint:395
+#: ui/template_fill.slint:392
 msgid "Control Enter"
 msgstr ""
 
@@ -2286,6 +2286,10 @@ msgstr ""
 
 #: ui/symbols.slint:118
 msgid "Fraktur"
+msgstr ""
+
+#: ui/template_fill.slint:281
+msgid "From an earlier form. Fills in only what you have not answered yet."
 msgstr ""
 
 #: ui/settings.slint:411
@@ -3752,7 +3756,7 @@ msgid_plural "Nothing is kept unless you say Yes, and you can change this any ti
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/template_fill.slint:281
+#: ui/template_fill.slint:282
 msgid "Nothing left to fill in"
 msgstr ""
 
@@ -4570,7 +4574,7 @@ msgstr ""
 msgid "Presses Tab here, to move between the fields of a form"
 msgstr ""
 
-#: ui/components/detail-pane.slint:226 ui/editors.slint:579 ui/editors.slint:1229 ui/editors.slint:1236 ui/editors.slint:2446 ui/picker.slint:768 ui/picker.slint:815 ui/shortcut_texts.slint:126 ui/template_fill.slint:344 ui/template_fill.slint:361
+#: ui/components/detail-pane.slint:226 ui/editors.slint:579 ui/editors.slint:1229 ui/editors.slint:1236 ui/editors.slint:2446 ui/picker.slint:768 ui/picker.slint:815 ui/shortcut_texts.slint:126 ui/template_fill.slint:341 ui/template_fill.slint:358
 msgid "Preview"
 msgstr ""
 
@@ -4868,7 +4872,7 @@ msgstr ""
 msgid "Replace with"
 msgstr ""
 
-#: ui/template_fill.slint:289
+#: ui/template_fill.slint:290
 msgid "Required"
 msgstr ""
 
@@ -6390,7 +6394,7 @@ msgstr ""
 msgid "This demo keeps nothing on disk, so there are no backups."
 msgstr ""
 
-#: ui/form_texts.slint:50 ui/template_fill.slint:302
+#: ui/form_texts.slint:50 ui/template_fill.slint:299
 msgid "This field is required"
 msgstr ""
 

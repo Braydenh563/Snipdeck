@@ -131,6 +131,35 @@ fn an_open_form_stops_offering_once_the_template_is_deleted_or_made_sensitive() 
     }
 }
 
+/// The answers went on into another template's form.
+#[test]
+fn answers_of_a_template_made_sensitive_are_dropped_wherever_they_went() {
+    let (mut w, sent, late) = two_templates();
+    submit(&mut w, sent, &["Ana", "5120"]);
+    w.ctl.use_item(late, UseMode::Copy);
+    w.ctl.use_last_answers();
+    w.ctl.submit_fill(&["Ana", "5120", "3"].map(str::to_owned));
+    w.ctl.use_item(late, UseMode::Copy);
+    assert_eq!(offered(&w), ["Ana", "5120", "3"]);
+    make_sensitive(&mut w, sent);
+    assert!(offered(&w).is_empty(), "the open form");
+    w.ctl.use_item(late, UseMode::Copy);
+    assert!(offered(&w).is_empty(), "the next one");
+}
+
+#[test]
+fn the_keyboard_never_goes_to_a_box_that_is_off() {
+    let (mut w, sent, _) = two_templates();
+    let list = w.ctl.model.list().expect("list").id;
+    let text = "{field:Name}{optional:Gift}{field:Card}{/optional}";
+    let gift = add(&mut w.ctl.store, list, ItemKind::Template, "Gift", text);
+    submit(&mut w, sent, &["Ana", "5120"]);
+    w.ctl.use_item(gift, UseMode::Copy);
+    w.ctl.use_last_answers();
+    let next = w.ctl.fill().expect("a form").next_open();
+    assert_eq!(next, Some(1), "the tick box, not Card");
+}
+
 #[test]
 fn a_lock_forgets_the_answers_also_those_of_a_form_open_over_it() {
     let (mut w, sent, late) = two_templates();
