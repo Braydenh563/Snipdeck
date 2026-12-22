@@ -2180,7 +2180,7 @@ mod tests {
     #[test]
     fn resetting_a_section_keeps_a_newer_builds_fields_inside_it() {
         let json = r#"{"dock": {"new_dock": 1}, "hotkeys": {"new_key": "Ctrl+9"}}"#;
-        let mut settings = Settings::from_json(json).unwrap();
+        let mut settings = Settings::from_json(json);
         for section in [0, 3] {
             settings.restore_section(section, Settings::new_install());
         }

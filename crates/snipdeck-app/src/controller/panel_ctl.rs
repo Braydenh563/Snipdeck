@@ -105,7 +105,7 @@ where
 
     /// The Main window was moved, resized, maximised or restored: remembers where it is, to
     /// be written after the quiet time and restored the next time it opens.
-    pub fn remember_main_window(&mut self, place: crate::settings::WindowPlace) {
+    pub fn remember_main_window(&mut self, place: &crate::settings::WindowPlace) {
         self.update_settings(|s| s.main_window = Some(place.clone()));
     }
 

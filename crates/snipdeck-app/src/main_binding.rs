@@ -1694,7 +1694,7 @@ fn watch_place<S, C, K, T>(
                     .with_winit_window(|w| place_of(w, previous))
                     .flatten();
                 if let Some(place) = place {
-                    controller.remember_main_window(place);
+                    controller.remember_main_window(&place);
                 }
             }
             EventResult::Propagate
