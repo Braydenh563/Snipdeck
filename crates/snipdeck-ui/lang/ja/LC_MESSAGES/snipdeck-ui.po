@@ -483,6 +483,9 @@ msgstr "選択肢の前に付けると、最初に選ばれる選択肢になり
 msgid "Below"
 msgstr "下"
 
+msgid "Blank"
+msgstr "空欄"
+
 msgid "Blue"
 msgstr "青"
 
@@ -1222,6 +1225,9 @@ msgstr "ダーク"
 
 msgid "Data folder"
 msgstr "データフォルダー"
+
+msgid "Date"
+msgstr "日付"
 
 msgid "Date and time format"
 msgstr "日付と時刻の形式"
@@ -2290,6 +2296,9 @@ msgstr "メインリストの密度：コンパクト"
 
 msgid "Main window"
 msgstr "メインウィンドウ"
+
+msgid "Make a template from these…"
+msgstr "選択中のスニペットからテンプレートを作成…"
 
 msgid "Make current"
 msgstr "現在の色にする"
@@ -3956,6 +3965,9 @@ msgstr "すべてのスニペットを選択"
 msgid "Select items"
 msgstr "スニペットを選択"
 
+msgid "Select only items with text. Pictures, files and templates can’t be used."
+msgstr "テキストのあるスニペットだけを選択してください。画像、ファイル、テンプレートは使えません。"
+
 msgid "Select or unselect the row"
 msgstr "行の選択を切り替える"
 
@@ -4543,6 +4555,9 @@ msgstr "そのファイルは {} MB を超えています。スニペットに�
 msgid "That is too many files to add at once"
 msgstr "一度に追加するファイルが多すぎます"
 
+msgid "That is too much text to compare. Select fewer or shorter items."
+msgstr "比較するテキストが多すぎます。スニペットの数を減らすか、短いものを選択してください。"
+
 msgid "That isn’t a Beeftext export."
 msgstr "これは Beeftext のエクスポートではありません。"
 
@@ -4750,6 +4765,12 @@ msgstr "保存先のリストがありません。先にリストを追加して
 
 msgid "These shortcuts are not working: {}. Settings > Shortcuts says why."
 msgstr "次のショートカットが動作していません：{}。理由は 設定 > ショートカット で確認できます。"
+
+msgid "These texts are the same, so there is nothing to fill in"
+msgstr "テキストが同じなので、入力する箇所がありません"
+
+msgid "These texts have too little in common for one template"
+msgstr "テキストの共通部分が少なすぎて、1つのテンプレートにできません"
 
 msgid "Third-party notices"
 msgstr "サードパーティの通知"
@@ -5774,6 +5795,9 @@ msgstr "ピン留め"
 msgid "pin always on top stay hide click away blur"
 msgstr "ピン 常に手前 残す 隠す 外をクリック"
 
+msgid "placeholders blanks fill in form examples combine merge similar"
+msgstr "プレースホルダー 空欄 入力 フォーム 例 結合 まとめる 似た"
+
 msgid "preferences options configure hotkeys theme backup"
 msgstr "設定 オプション 構成 ホットキー テーマ バックアップ"
 
@@ -6340,6 +6364,10 @@ msgstr "スペース"
 msgctxt "key"
 msgid "Up"
 msgstr "↑"
+
+msgctxt "person"
+msgid "Name"
+msgstr "名前"
 
 msgctxt "shortcut row"
 msgid "Hello"

@@ -24,7 +24,7 @@ use super::{
 
 /// The most blanks a learned template has. Texts that need more are not versions of one text.
 pub const MAX_BLANKS: usize = 20;
-/// The most table cells two texts are compared with (4 bytes each).
+/// The most table cells one template's texts are compared with, all together (4 bytes each).
 const MAX_CELLS: usize = 6_000_000;
 /// The longest name of a blank, in characters.
 const MAX_NAME_CHARS: usize = 32;
@@ -60,7 +60,7 @@ pub enum Refusal {
     Same,
     /// They share too little to be versions of one text.
     TooDifferent,
-    /// Too long to compare.
+    /// Too much text to compare.
     TooLong,
 }
 
@@ -258,8 +258,8 @@ fn day_at(text: &str, locale: Locale) -> Option<(usize, Kind)> {
 }
 
 /// For each token of `a`, the token of `b` it is matched with: the heaviest run of equal tokens in
-/// the same order. `None` when the texts are too long to compare.
-fn align(a: &Source<'_>, b: &Source<'_>) -> Option<Vec<Option<usize>>> {
+/// the same order. Takes the cells it needs from `room`; `None` when they are not there.
+fn align(a: &Source<'_>, b: &Source<'_>, room: &mut usize) -> Option<Vec<Option<usize>>> {
     let (n, m) = (a.tokens.len(), b.tokens.len());
     let same = |i: usize, j: usize| a.word(i) == b.word(j);
     let head = (0..n.min(m)).take_while(|&i| same(i, i)).count();
@@ -268,9 +268,7 @@ fn align(a: &Source<'_>, b: &Source<'_>) -> Option<Vec<Option<usize>>> {
         .count();
     let (rows, cols) = (n - head - tail, m - head - tail);
     let cells = (rows + 1).checked_mul(cols + 1)?;
-    if cells > MAX_CELLS {
-        return None;
-    }
+    *room = room.checked_sub(cells)?;
     let mut table = vec![0_u32; cells];
     let cell = |i: usize, j: usize| i * (cols + 1) + j;
     for i in (0..rows).rev() {
@@ -312,9 +310,10 @@ struct Shared(Vec<Vec<usize>>);
 impl Shared {
     fn of(sources: &[Source<'_>]) -> Option<Self> {
         let (first, others) = sources.split_first()?;
+        let mut room = MAX_CELLS;
         let mut pairs = Vec::with_capacity(others.len());
         for other in others {
-            pairs.push(align(first, other)?);
+            pairs.push(align(first, other, &mut room)?);
         }
         let rows = (0..first.tokens.len())
             .filter_map(|i| {

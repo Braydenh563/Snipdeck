@@ -97,6 +97,10 @@ pub const SHARED: &[SharedRow] = &[
 /// Rows only the Main window has, with the reason.
 pub const MAIN_ONLY: &[(&str, &str)] = &[
     (
+        "MenuTexts.item-make-template()",
+        "it works on several selected items and opens the editor, so it is with the Main window's other work on many items",
+    ),
+    (
         "item-open-in-browser",
         "the Panel pastes a link where the person works; opening it in the browser is a Main window row",
     ),

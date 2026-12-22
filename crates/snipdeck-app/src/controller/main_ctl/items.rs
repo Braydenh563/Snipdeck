@@ -1,11 +1,15 @@
 //! Item actions and the Trash with its Undo.
 
 use crate::history::{Action, Change, Membership, Record};
-use snipdeck_core::template::transform::Transform;
-use snipdeck_core::{Item, ItemId, Name, Placement, Tag};
+use snipdeck_core::template::{
+    learn::{Refusal, Words, learn},
+    transform::Transform,
+};
+use snipdeck_core::{Item, ItemId, ItemKind, ListId, Name, Placement, Tag};
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
 use snipdeck_store::{GroupRepo, ItemRepo, TagRepo, TrashRepo, Trashable};
 
+use super::super::editor_ctl::open_failed;
 use super::super::history_ctl::{erase, item_targets, move_recorded, update_recorded};
 use super::super::{
     Controller, Library, Toast, ToastKind, ToastMessage, UseResult, change_failed, failed, success,
@@ -14,6 +18,7 @@ use super::{MainAction, TagRenameError, neutral_toast};
 use crate::{
     host::ClipboardText,
     main_window::{Key, NameError, Section},
+    toast::NoTemplate,
 };
 
 impl<S, C, K, T> Controller<S, C, K, T>
@@ -67,6 +72,7 @@ where
             MainAction::Pin => self.pin(&items),
             MainAction::Stack => self.add_to_stack(&items),
             MainAction::Duplicate => self.duplicate(&items),
+            MainAction::MakeTemplate => self.make_template(&items),
             MainAction::Move | MainAction::Tag | MainAction::PasteAs => {
                 self.group_move.clear();
                 self.main.set_chooser(targets);
@@ -219,6 +225,73 @@ where
             self.main_fresh();
             self.follow_moved_row(*copy);
         }
+    }
+
+    /// "Make a template from these…": what the texts of `items` share becomes the text of one new
+    /// template and what differs becomes its blanks ([`learn`]). It opens in the editor, so it is
+    /// read and named before anything is saved, and the items stay as they are. From a sensitive
+    /// item it comes out sensitive.
+    fn make_template(&mut self, items: &[ItemId]) {
+        let made = match self.texts_of(items) {
+            Ok(Some((texts, sensitive, list))) => {
+                let texts: Vec<&str> = texts.iter().map(String::as_str).collect();
+                let words = Words {
+                    name: &self.starter.blank_name,
+                    date: &self.starter.blank_date,
+                    blank: &self.starter.blank,
+                };
+                let locale = crate::usecase::template_locale(&self.settings.language);
+                learn(&texts, &words, locale)
+                    .map(|learned| (learned.text, sensitive, list))
+                    .map_err(|why| match why {
+                        Refusal::TooFew => NoTemplate::NotText,
+                        Refusal::Same => NoTemplate::Same,
+                        Refusal::TooDifferent => NoTemplate::TooDifferent,
+                        Refusal::TooLong => NoTemplate::TooLong,
+                    })
+            }
+            Ok(None) => Err(NoTemplate::NotText),
+            Err(e) => {
+                self.show_toast(open_failed(&e));
+                return;
+            }
+        };
+        match made {
+            Ok((text, sensitive, list)) => {
+                self.open_learned_template(list, &text, sensitive);
+            }
+            Err(why) => self.show_toast(neutral_toast(ToastMessage::NoTemplate(why))),
+        }
+    }
+
+    /// The texts of `items`, whether one of them is sensitive, and the list of the first; `None`
+    /// when one holds no plain text.
+    fn texts_of(
+        &mut self,
+        items: &[ItemId],
+    ) -> snipdeck_store::Result<Option<(Vec<String>, bool, ListId)>> {
+        let mut texts = Vec::with_capacity(items.len());
+        let mut sensitive = false;
+        let mut list = None;
+        for id in items {
+            let item = self.store.item(*id)?;
+            if !matches!(item.kind, ItemKind::Text | ItemKind::Code | ItemKind::Link) {
+                return Ok(None);
+            }
+            if item.sensitive {
+                // Reading decrypts the text: the key first.
+                self.ensure_key(false)?;
+                self.note_activity();
+                sensitive = true;
+            }
+            list.get_or_insert(item.list_id);
+            match crate::usecase::item_text(&self.store, *id) {
+                Ok(Some(text)) if !text.trim().is_empty() => texts.push(text),
+                Err(crate::usecase::UseError::Store(e)) => return Err(e),
+                _ => return Ok(None),
+            }
+        }
+        Ok(list.map(|list| (texts, sensitive, list)))
     }
 
     pub(in super::super) fn trash_items(&mut self, items: &[ItemId]) {

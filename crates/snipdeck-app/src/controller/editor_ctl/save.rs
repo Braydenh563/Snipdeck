@@ -392,7 +392,7 @@ where
     /// Makes the library key usable: nothing to do when it is open; opens it when it exists;
     /// makes it, with no master password, when `create` and it does not exist (the first
     /// sensitive item; the user is not asked).
-    pub(in super::super) fn ensure_key(&mut self, create: bool) -> snipdeck_store::Result<()> {
+    pub(in crate::controller) fn ensure_key(&mut self, create: bool) -> snipdeck_store::Result<()> {
         if self.store.is_unlocked() {
             return Ok(());
         }

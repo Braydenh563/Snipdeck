@@ -288,6 +288,7 @@ fn measure_picker_and_palette_budgets() {
         hotkeys: &hotkeys,
         has_item: true,
         main_item: true,
+        several: true,
         item_pinned: false,
         in_trash: false,
         symbols: true,

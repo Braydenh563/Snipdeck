@@ -1,0 +1,167 @@
+//! "Make a template from these…": the selected items' texts become one template, in the editor.
+
+use super::*;
+use crate::{
+    controller::MainAction,
+    item_editor::{EditorInput, Origin},
+    main_window::{Section, SelectMode},
+    toast::NoTemplate,
+};
+use snipdeck_core::ItemKind;
+
+const ANA: &str = "Hi Ana,\nyour order 4417 has left our warehouse.\nBest, Sam";
+const BEN: &str = "Hi Ben,\nyour order 5120 has left our warehouse.\nBest, Sam";
+
+/// The first list, open in the Main window, with `items` added at its end; and their rows.
+fn with(items: &[(ItemKind, &str, bool)]) -> (World, Vec<usize>) {
+    with_in(0, items)
+}
+
+/// [`with`], in list `at` of the first board.
+fn with_in(at: usize, items: &[(ItemKind, &str, bool)]) -> (World, Vec<usize>) {
+    let mut w = world();
+    w.ctl.set_key_provider(Box::new(
+        snipdeck_store::crypto::MemoryKeyProvider::new().expect("provider"),
+    ));
+    let board = w.ctl.store().boards().expect("boards")[0].id;
+    let list = w.ctl.store().lists(board).expect("lists")[at].id;
+    w.ctl.main_open(Section::List(list));
+    let mut rows = Vec::new();
+    for (i, (kind, text, sensitive)) in items.iter().enumerate() {
+        let end = w.ctl.main_screen().rows.len();
+        if end > 0 {
+            w.ctl.main_select(end - 1, SelectMode::Replace);
+        }
+        w.ctl.open_new_item(Origin::Main);
+        let fields = w.ctl.item_editor_view().expect("editor").fields;
+        w.ctl.item_editor_save(&EditorInput {
+            kind: *kind,
+            title: format!("Mail {i}"),
+            content: (*text).to_owned(),
+            sensitive: *sensitive,
+            ..fields
+        });
+        if w.ctl.item_editor_open() {
+            // The text is in the library already: "Save anyway" keeps both.
+            let fields = w.ctl.item_editor_view().expect("editor").fields;
+            w.ctl.item_editor_save_anyway(&fields);
+        }
+        assert!(!w.ctl.item_editor_open(), "saved");
+        rows.push(end);
+    }
+    w.ctl.toast_dismiss();
+    (w, rows)
+}
+
+/// Selects `rows` and asks for a template from them.
+fn make(w: &mut World, rows: &[usize]) {
+    for (i, row) in rows.iter().enumerate() {
+        let mode = if i == 0 {
+            SelectMode::Replace
+        } else {
+            SelectMode::Toggle
+        };
+        w.ctl.main_select(*row, mode);
+    }
+    w.ctl.main_action(MainAction::MakeTemplate, rows[0]);
+}
+
+fn toast(w: &World) -> Option<ToastMessage> {
+    w.ctl.view().toast.map(|t| t.message)
+}
+
+#[test]
+fn two_versions_of_a_mail_open_the_editor_on_their_template_and_stay_as_they_are() {
+    let (mut w, rows) = with(&[(ItemKind::Text, ANA, false), (ItemKind::Text, BEN, false)]);
+    let before = w.ctl.main_screen().rows.len();
+    make(&mut w, &rows);
+    let v = w.ctl.item_editor_view().expect("the editor is open");
+    assert_eq!(v.fields.kind, ItemKind::Template);
+    assert_eq!(
+        v.fields.content,
+        "Hi {field:Name},\nyour order {field:Order} has left our warehouse.\nBest, Sam"
+    );
+    assert!(!v.fields.sensitive);
+    assert_eq!(w.ctl.main_screen().rows.len(), before, "nothing saved yet");
+    // Saving adds the one template, and the two mails are still there.
+    w.ctl.item_editor_save(&v.fields);
+    assert!(!w.ctl.item_editor_open(), "it saves as it came");
+    assert_eq!(w.ctl.main_screen().rows.len(), before + 1);
+}
+
+#[test]
+fn the_blanks_are_named_in_the_language_shown() {
+    let (mut w, rows) = with(&[(ItemKind::Text, ANA, false), (ItemKind::Text, BEN, false)]);
+    let mut words = crate::starter::StarterWords::english();
+    words.blank_name = "Nombre".to_owned();
+    w.ctl.set_starter_words(&words);
+    make(&mut w, &rows);
+    let text = w.ctl.item_editor_view().expect("editor").fields.content;
+    assert!(text.starts_with("Hi {field:Nombre},"), "{text}");
+}
+
+#[test]
+fn a_template_from_a_sensitive_item_is_sensitive() {
+    let (mut w, rows) = with(&[(ItemKind::Text, ANA, false), (ItemKind::Text, BEN, true)]);
+    make(&mut w, &rows);
+    assert!(w.ctl.item_editor_view().expect("editor").fields.sensitive);
+}
+
+#[test]
+fn from_all_items_the_template_goes_to_the_list_of_the_first_one() {
+    let (mut w, rows) = with_in(
+        1,
+        &[(ItemKind::Text, ANA, false), (ItemKind::Text, BEN, false)],
+    );
+    let second = w.ctl.main_screen().section;
+    let before = w.ctl.main_screen().rows.len();
+    assert_eq!(rows.len(), 2);
+    // The same two items in the All view, where no list is open.
+    w.ctl.main_open(Section::All);
+    let at: Vec<usize> = w
+        .ctl
+        .main_screen()
+        .rows
+        .iter()
+        .enumerate()
+        .filter(|(_, r)| r.title.starts_with("Mail "))
+        .map(|(i, _)| i)
+        .collect();
+    assert_eq!(at.len(), 2);
+    make(&mut w, &at);
+    let fields = w.ctl.item_editor_view().expect("editor").fields;
+    w.ctl.item_editor_save(&fields);
+    w.ctl.main_open(second);
+    assert_eq!(w.ctl.main_screen().rows.len(), before + 1);
+}
+
+#[test]
+fn items_that_make_no_template_say_why_and_open_nothing() {
+    let refused = |items: &[(ItemKind, &str, bool)]| {
+        let (mut w, rows) = with(items);
+        make(&mut w, &rows);
+        assert!(!w.ctl.item_editor_open());
+        toast(&w)
+    };
+    let text = ItemKind::Text;
+    assert_eq!(
+        refused(&[(text, ANA, false), (text, ANA, false)]),
+        Some(ToastMessage::NoTemplate(NoTemplate::Same))
+    );
+    assert_eq!(
+        refused(&[(text, ANA, false), (text, "Buy milk and eggs", false)]),
+        Some(ToastMessage::NoTemplate(NoTemplate::TooDifferent))
+    );
+    assert_eq!(
+        refused(&[
+            (text, ANA, false),
+            (ItemKind::Template, "Hi {field:Name}", false)
+        ]),
+        Some(ToastMessage::NoTemplate(NoTemplate::NotText))
+    );
+    let long = |c: char| (0..3000).map(|i| format!("{c}{i} ")).collect::<String>();
+    assert_eq!(
+        refused(&[(text, &long('a'), false), (text, &long('b'), false)]),
+        Some(ToastMessage::NoTemplate(NoTemplate::TooLong))
+    );
+}

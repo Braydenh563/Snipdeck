@@ -485,6 +485,9 @@ msgstr "Vor einer Auswahloption steht es für die Option, mit der es beginnt. Ei
 msgid "Below"
 msgstr "Unten"
 
+msgid "Blank"
+msgstr "Lücke"
+
 msgid "Blue"
 msgstr "Blau"
 
@@ -1226,6 +1229,9 @@ msgstr "Dunkel"
 
 msgid "Data folder"
 msgstr "Datenordner"
+
+msgid "Date"
+msgstr "Datum"
 
 msgid "Date and time format"
 msgstr "Datums- und Zeitformat"
@@ -2303,6 +2309,9 @@ msgstr "Dichte der Hauptlisten: Kompakt"
 
 msgid "Main window"
 msgstr "Hauptfenster"
+
+msgid "Make a template from these…"
+msgstr "Vorlage aus diesen erstellen…"
 
 msgid "Make current"
 msgstr "Als aktuell setzen"
@@ -3984,6 +3993,9 @@ msgstr "Alle Textbausteine auswählen"
 msgid "Select items"
 msgstr "Textbausteine auswählen"
 
+msgid "Select only items with text. Pictures, files and templates can’t be used."
+msgstr "Wähle nur Textbausteine mit Text aus. Bilder, Dateien und Vorlagen gehen nicht."
+
 msgid "Select or unselect the row"
 msgstr "Zeile auswählen oder abwählen"
 
@@ -4576,6 +4588,9 @@ msgstr "Diese Datei ist größer als {} MB, das Maximum für einen Textbaustein.
 msgid "That is too many files to add at once"
 msgstr "Das sind zu viele Dateien auf einmal"
 
+msgid "That is too much text to compare. Select fewer or shorter items."
+msgstr "Das ist zu viel Text zum Vergleichen. Wähle weniger oder kürzere Textbausteine aus."
+
 msgid "That isn’t a Beeftext export."
 msgstr "Das ist kein Beeftext-Export."
 
@@ -4787,6 +4802,12 @@ msgstr "Es gibt keine Liste zum Speichern. Füge zuerst eine Liste hinzu."
 
 msgid "These shortcuts are not working: {}. Settings > Shortcuts says why."
 msgstr "Diese Tastenkürzel funktionieren nicht: {}. Unter Einstellungen > Tastenkürzel steht, warum."
+
+msgid "These texts are the same, so there is nothing to fill in"
+msgstr "Diese Texte sind gleich, es gibt also nichts auszufüllen"
+
+msgid "These texts have too little in common for one template"
+msgstr "Diese Texte haben zu wenig gemeinsam für eine Vorlage"
 
 msgid "Third-party notices"
 msgstr "Hinweise zu Drittanbietern"
@@ -5817,6 +5838,9 @@ msgstr "Anheften"
 msgid "pin always on top stay hide click away blur"
 msgstr "anheften immer oben bleiben ausblenden klick daneben"
 
+msgid "placeholders blanks fill in form examples combine merge similar"
+msgstr "Platzhalter Lücken ausfüllen Formular Beispiele kombinieren zusammenführen ähnlich"
+
 msgid "preferences options configure hotkeys theme backup"
 msgstr "Einstellungen Optionen konfigurieren Tastenkürzel Design Sicherung"
 
@@ -6414,6 +6438,10 @@ msgstr "Leertaste"
 msgctxt "key"
 msgid "Up"
 msgstr "Oben"
+
+msgctxt "person"
+msgid "Name"
+msgstr "Name"
 
 msgctxt "shortcut row"
 msgid "Hello"

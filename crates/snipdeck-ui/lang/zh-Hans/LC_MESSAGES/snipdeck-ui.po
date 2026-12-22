@@ -483,6 +483,9 @@ msgstr "放在选项前，表示默认选中它。空选项即“无”。"
 msgid "Below"
 msgstr "下方"
 
+msgid "Blank"
+msgstr "空白"
+
 msgid "Blue"
 msgstr "蓝色"
 
@@ -1222,6 +1225,9 @@ msgstr "深色"
 
 msgid "Data folder"
 msgstr "数据文件夹"
+
+msgid "Date"
+msgstr "日期"
 
 msgid "Date and time format"
 msgstr "日期和时间格式"
@@ -2290,6 +2296,9 @@ msgstr "主列表密度：紧凑"
 
 msgid "Main window"
 msgstr "主窗口"
+
+msgid "Make a template from these…"
+msgstr "用这些片段制作模板…"
 
 msgid "Make current"
 msgstr "设为当前颜色"
@@ -3956,6 +3965,9 @@ msgstr "选择所有片段"
 msgid "Select items"
 msgstr "选择片段"
 
+msgid "Select only items with text. Pictures, files and templates can’t be used."
+msgstr "请只选择含有文字的片段。图片、文件和模板不能使用。"
+
 msgid "Select or unselect the row"
 msgstr "选中或取消选中该行"
 
@@ -4543,6 +4555,9 @@ msgstr "该文件超过 {} MB，即单个片段可容纳的上限。"
 msgid "That is too many files to add at once"
 msgstr "一次添加的文件太多"
 
+msgid "That is too much text to compare. Select fewer or shorter items."
+msgstr "要比较的文字太多。请选择更少或更短的片段。"
+
 msgid "That isn’t a Beeftext export."
 msgstr "这不是 Beeftext 导出文件。"
 
@@ -4750,6 +4765,12 @@ msgstr "没有可保存到的列表。请先添加列表。"
 
 msgid "These shortcuts are not working: {}. Settings > Shortcuts says why."
 msgstr "以下快捷键无法使用：{}。原因见 设置 > 快捷键。"
+
+msgid "These texts are the same, so there is nothing to fill in"
+msgstr "这些文字相同，没有需要填写的地方"
+
+msgid "These texts have too little in common for one template"
+msgstr "这些文字的共同之处太少，无法做成一个模板"
 
 msgid "Third-party notices"
 msgstr "第三方声明"
@@ -5774,6 +5795,9 @@ msgstr "置顶"
 msgid "pin always on top stay hide click away blur"
 msgstr "置顶 保持 隐藏 点击别处 总在最前"
 
+msgid "placeholders blanks fill in form examples combine merge similar"
+msgstr "占位符 空白 填写 表单 示例 合并 相似"
+
 msgid "preferences options configure hotkeys theme backup"
 msgstr "偏好设置 选项 配置 快捷键 主题 备份"
 
@@ -6340,6 +6364,10 @@ msgstr "空格"
 msgctxt "key"
 msgid "Up"
 msgstr "↑"
+
+msgctxt "person"
+msgid "Name"
+msgstr "姓名"
 
 msgctxt "shortcut row"
 msgid "Hello"

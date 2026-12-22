@@ -124,7 +124,7 @@ export enum MainView { comfortable, compact, tile }
 export enum SelectMode { replace, toggle, extend }
 // What the context menu, the bulk bar and the shortcuts ask for. The host applies it to the selection when
 // `selected-count` > 1, else to the row the index names.
-export enum ItemAction { use, copy, edit, duplicate, pin, move, tag, paste-as, delete, restore, delete-forever, use-plain, open-link, stack }
+export enum ItemAction { use, copy, edit, duplicate, pin, move, tag, paste-as, delete, restore, delete-forever, use-plain, open-link, stack, make-template }
 
 // The pages the Help menu and its shortcuts open (the host's HelpTopic). "Show Panel" is not one: it has its own
 // callback. Named so the menu's row order and the keys (F1, Ctrl+/) cannot drift apart from the host's mapping.
@@ -1433,6 +1433,7 @@ export component MainWindow inherits Window {
         { separator: true },
         { text: MenuTexts.item-edit(), icon: Icons.pencil-simple, shortcut: "Ctrl+E", disabled: root.multi },
         { text: MenuTexts.item-duplicate(), icon: Icons.files, shortcut: "Ctrl+D" },
+        { text: MenuTexts.item-make-template(), icon: Icons.brackets-curly, hidden: !root.multi },
         { text: MenuTexts.item-move-to(), icon: Icons.folder },
         { text: (root.multi ? root.selection-all-pinned : root.rows[root.item-menu-index].pinned) ? MenuTexts.item-unpin() : (root.multi && root.selection-some-pinned) ? MenuTexts.item-pin-all() : MenuTexts.item-pin(), icon: Icons.push-pin, shortcut: "Ctrl+P" },
         { text: @tr("Move up"), icon: Icons.caret-up, shortcut: "Alt+Up", disabled: root.multi || !root.rows-reorderable || root.item-menu-index <= 0 },
@@ -1497,23 +1498,25 @@ export component MainWindow inherits Window {
         } else if (i == 7) {
             root.act(ItemAction.duplicate, index);
         } else if (i == 8) {
-            root.act(ItemAction.move, index);
+            root.act(ItemAction.make-template, index);
         } else if (i == 9) {
+            root.act(ItemAction.move, index);
+        } else if (i == 10) {
             root.act(ItemAction.pin, index);
-        } else if (i == 10 || i == 11) {
+        } else if (i == 11 || i == 12) {
             // The host moves its own cursor row: put the cursor on the row the menu was opened on first (main 5).
             if (root.cursor != index) {
                 root.select-requested(index, SelectMode.replace);
             }
             root.cursor = index;
-            root.item-reorder-requested(i == 10 ? -1 : 1);
-        } else if (i == 12) {
-            root.act(ItemAction.stack, index);
+            root.item-reorder-requested(i == 11 ? -1 : 1);
         } else if (i == 13) {
-            root.act(ItemAction.tag, index);
+            root.act(ItemAction.stack, index);
         } else if (i == 14) {
+            root.act(ItemAction.tag, index);
+        } else if (i == 15) {
             root.group-requested(index);
-        } else if (i == 16) {
+        } else if (i == 17) {
             root.act(ItemAction.delete, index);
         }
         if (!root.chooser-open && !root.confirm-shown) {

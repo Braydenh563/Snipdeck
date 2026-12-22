@@ -859,7 +859,7 @@ fn save_failed_message(failure: SaveFailure) -> ToastMessage {
 }
 
 /// The toast for an item that could not be opened.
-fn open_failed(error: &snipdeck_store::Error) -> Toast {
+pub(in crate::controller) fn open_failed(error: &snipdeck_store::Error) -> Toast {
     let message = match SaveFailure::of(error) {
         SaveFailure::Locked => ToastMessage::Locked,
         SaveFailure::KeyUnavailable => ToastMessage::KeyUnavailable,

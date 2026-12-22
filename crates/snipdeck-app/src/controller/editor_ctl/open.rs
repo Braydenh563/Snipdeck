@@ -97,9 +97,43 @@ where
             });
             return;
         };
+        self.open_text_in(
+            list,
+            self.cursor_anchor(origin),
+            text,
+            title,
+            kind,
+            sensitive,
+        );
+    }
+
+    /// The template worked out from the selected items, in the editor on a new item of `list`.
+    pub(in crate::controller) fn open_learned_template(
+        &mut self,
+        list: ListId,
+        text: &str,
+        sensitive: bool,
+    ) {
+        if self.raise_item_editor() {
+            return;
+        }
+        let after = self.cursor_anchor(Origin::Main);
+        self.open_text_in(list, after, text, "", Some(ItemKind::Template), sensitive);
+    }
+
+    /// Opens the editor on a new item in `list`, after `after`, that holds what the caller gives.
+    fn open_text_in(
+        &mut self,
+        list: ListId,
+        after: Option<ItemId>,
+        text: &str,
+        title: &str,
+        kind: Option<ItemKind>,
+        sensitive: bool,
+    ) {
         match self.new_slot(list) {
             Ok(mut slot) => {
-                slot.insert_after = self.cursor_anchor(origin);
+                slot.insert_after = after;
                 if !text.trim().is_empty() {
                     slot.fields.kind =
                         kind.unwrap_or_else(|| crate::paste_create::kind_of_text(text));

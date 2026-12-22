@@ -62,6 +62,8 @@ pub enum MainAction {
     Stack,
     /// Copy each item, directly after it in its list.
     Duplicate,
+    /// Work out one template from the texts of the targets and open it in the editor.
+    MakeTemplate,
     /// Open the *Move to list* chooser for the targets.
     Move,
     /// Open the *Tags* chooser for the targets.

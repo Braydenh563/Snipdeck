@@ -263,6 +263,10 @@ export global MenuTexts {
     pure public function item-duplicate() -> string {
         return @tr("Duplicate");
     }
+    // Two or more selected items that are versions of one text: what differs becomes the blanks.
+    pure public function item-make-template() -> string {
+        return @tr("Make a template from these…");
+    }
     pure public function item-pin() -> string {
         return @tr("Pin");
     }

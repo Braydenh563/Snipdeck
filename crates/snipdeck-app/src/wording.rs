@@ -27,7 +27,7 @@ use crate::{
     item_editor::{AttachmentView, EditorProblem, SaveFailure, TemplateProblem},
     settings::{DockEdge, HotkeyAction, Theme},
     starter::StarterWords,
-    toast::ToastMessage,
+    toast::{NoTemplate, ToastMessage},
 };
 
 /// The text of the message box shown when the app cannot start, in the language selected now.
@@ -184,6 +184,9 @@ where
         new_list: texts.get_new_list().into(),
         new_palette: texts.get_new_palette().into(),
         new_board: texts.get_new_board().into(),
+        blank_name: texts.get_blank_name().into(),
+        blank_date: texts.get_blank_date().into(),
+        blank: texts.get_blank().into(),
     }
 }
 
@@ -582,6 +585,12 @@ where
             t.invoke_pinned(*on, i32::try_from(*count).unwrap_or(i32::MAX))
         }
         ToastMessage::Duplicated => t.invoke_duplicated(),
+        ToastMessage::NoTemplate(why) => t.invoke_no_template(match why {
+            NoTemplate::NotText => 0,
+            NoTemplate::Same => 1,
+            NoTemplate::TooDifferent => 2,
+            NoTemplate::TooLong => 3,
+        }),
         ToastMessage::ListAdded => t.invoke_list_added(),
         ToastMessage::ListSaved => t.invoke_list_saved(),
         ToastMessage::SwitchToManual { .. } => t.invoke_switch_to_manual(),

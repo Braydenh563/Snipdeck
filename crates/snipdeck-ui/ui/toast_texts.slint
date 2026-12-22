@@ -708,6 +708,13 @@ export global ToastTexts {
     pure public function duplicated() -> string {
         return @tr("Duplicated");
     }
+    // Why the selected items make no template, by the host's `NoTemplate`.
+    pure public function no-template(why: int) -> string {
+        if (why == 0) { return @tr("Select only items with text. Pictures, files and templates can’t be used."); }
+        if (why == 1) { return @tr("These texts are the same, so there is nothing to fill in"); }
+        if (why == 2) { return @tr("These texts have too little in common for one template"); }
+        return @tr("That is too much text to compare. Select fewer or shorter items.");
+    }
     pure public function list-added() -> string {
         return @tr("List added");
     }

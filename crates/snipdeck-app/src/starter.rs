@@ -38,6 +38,13 @@ pub struct StarterWords {
     pub new_palette: String,
     /// The name a new board's editor starts from (numbered when taken).
     pub new_board: String,
+    /// The names of the blanks of a template made from items, where the text suggests none
+    /// (`snipdeck_core::template::learn::Words`): a person,
+    pub blank_name: String,
+    /// a day,
+    pub blank_date: String,
+    /// and anything else.
+    pub blank: String,
 }
 
 impl StarterWords {
@@ -75,6 +82,9 @@ impl StarterWords {
             new_list: "New list".to_owned(),
             new_palette: "New palette".to_owned(),
             new_board: "New board".to_owned(),
+            blank_name: "Name".to_owned(),
+            blank_date: "Date".to_owned(),
+            blank: "Blank".to_owned(),
         }
     }
 }
@@ -279,6 +289,9 @@ mod tests {
             new_list: "Neue Liste".into(),
             new_palette: "Neue Palette".into(),
             new_board: "Neues Board".into(),
+            blank_name: "Person".into(),
+            blank_date: "Datum".into(),
+            blank: "Lücke".into(),
         }
     }
 

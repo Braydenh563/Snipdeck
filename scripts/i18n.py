@@ -54,7 +54,7 @@ SAME_BY_LOCALE = {
     "zh-Hans": {"APCA Lc {}"},
     "de": {"APCA Lc {}", "Alpha", "Board", "Board: {}", "Boards", "Details", "Chat", "Code", "Format", "Layout", "Link", "Links", "Name",
            "Navigation", "Orange", "Palette", "Person", "Problem", "Tabs", "Terminal", "Test", "Text", "Version"},
-    "fr": {"APCA Lc {}", "min", "Actions", "Alpha", "Code", "Compact", "Format", "Image", "Menu", "Navigation", "Orange", "Rose",
+    "fr": {"APCA Lc {}", "min", "Actions", "Alpha", "Code", "Compact", "Date", "Format", "Image", "Menu", "Navigation", "Orange", "Rose",
            "Surprise", "Terminal", "Type", "Version", "Violet", "Formats", "Source", "Palette"},
     "es": {"APCA Lc {}", "min", "Chat", "Control", "Manual", "No", "Terminal"},
     "pt-BR": {"APCA Lc {}", "min", "Chat", "Envelope", "Layout", "Link", "Links", "Manual", "Menu", "Terminal"},

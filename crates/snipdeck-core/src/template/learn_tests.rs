@@ -250,6 +250,11 @@ fn texts_that_are_not_versions_of_one_are_refused() {
     assert_eq!(refused(&[&many('a'), &many('b')]), Refusal::TooDifferent);
     let long = |c: char| (0..3000).map(|i| format!("{c}{i} ")).collect::<String>();
     assert_eq!(refused(&[&long('a'), &long('b')]), Refusal::TooLong);
+    // Many texts count together, so a whole list selected by mistake does not hold the window up.
+    let some = |n: usize| (0..500).map(|i| format!("w{n}x{i} ")).collect::<String>();
+    let texts: Vec<String> = (0..60).map(some).collect();
+    let texts: Vec<&str> = texts.iter().map(String::as_str).collect();
+    assert_eq!(refused(&texts), Refusal::TooLong);
 }
 
 /// Words, marks and braces, so shared runs, gaps and escapes all come up.

@@ -13,7 +13,7 @@ use snipdeck_app::{
     failure::Cause,
     history::Action,
     settings::{DockEdge, HotkeyAction, Theme},
-    toast::{ShortcutState, ToastMessage},
+    toast::{NoTemplate, ShortcutState, ToastMessage},
     wording::toast_text,
 };
 use snipdeck_platform::eyedrop::KeyName;
@@ -191,10 +191,11 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::ColourRecentsCleared => 160,
         ToastMessage::BackupNeedsPassword => 161,
         ToastMessage::SavedColoursTrashed { .. } => 162,
+        ToastMessage::NoTemplate(_) => 163,
     }
 }
 
-const VARIANTS: usize = 163;
+const VARIANTS: usize = 164;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -433,6 +434,10 @@ fn samples() -> Vec<ToastMessage> {
             count: 1,
         },
         M::Duplicated,
+        M::NoTemplate(NoTemplate::NotText),
+        M::NoTemplate(NoTemplate::Same),
+        M::NoTemplate(NoTemplate::TooDifferent),
+        M::NoTemplate(NoTemplate::TooLong),
         M::ListAdded,
         M::ListSaved,
         M::BoardSaved,

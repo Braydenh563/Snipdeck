@@ -485,6 +485,9 @@ msgstr "Devant une option, il marque celle qui est choisie au départ. Une optio
 msgid "Below"
 msgstr "En dessous"
 
+msgid "Blank"
+msgstr "Champ"
+
 msgid "Blue"
 msgstr "Bleu"
 
@@ -1226,6 +1229,9 @@ msgstr "Sombre"
 
 msgid "Data folder"
 msgstr "Dossier de données"
+
+msgid "Date"
+msgstr "Date"
 
 msgid "Date and time format"
 msgstr "Format de date et d’heure"
@@ -2303,6 +2309,9 @@ msgstr "Densité des listes principales : compacte"
 
 msgid "Main window"
 msgstr "Fenêtre principale"
+
+msgid "Make a template from these…"
+msgstr "Créer un modèle à partir de ceux-ci…"
 
 msgid "Make current"
 msgstr "Définir comme actuelle"
@@ -3984,6 +3993,9 @@ msgstr "Sélectionner tous les extraits"
 msgid "Select items"
 msgstr "Sélectionner des extraits"
 
+msgid "Select only items with text. Pictures, files and templates can’t be used."
+msgstr "Sélectionnez uniquement des extraits avec du texte. Les images, les fichiers et les modèles ne conviennent pas."
+
 msgid "Select or unselect the row"
 msgstr "Sélectionner ou désélectionner la ligne"
 
@@ -4576,6 +4588,9 @@ msgstr "Ce fichier dépasse {} Mo, la taille maximale d’un extrait."
 msgid "That is too many files to add at once"
 msgstr "Il y a trop de fichiers à ajouter en une fois"
 
+msgid "That is too much text to compare. Select fewer or shorter items."
+msgstr "Il y a trop de texte à comparer. Sélectionnez moins d’extraits ou des extraits plus courts."
+
 msgid "That isn’t a Beeftext export."
 msgstr "Ce n’est pas un export Beeftext."
 
@@ -4787,6 +4802,12 @@ msgstr "Il n’existe aucune liste où enregistrer. Ajoutez d’abord une liste.
 
 msgid "These shortcuts are not working: {}. Settings > Shortcuts says why."
 msgstr "Ces raccourcis ne fonctionnent pas : {}. Paramètres > Raccourcis indique pourquoi."
+
+msgid "These texts are the same, so there is nothing to fill in"
+msgstr "Ces textes sont identiques, il n’y a donc rien à remplir"
+
+msgid "These texts have too little in common for one template"
+msgstr "Ces textes ont trop peu en commun pour un seul modèle"
 
 msgid "Third-party notices"
 msgstr "Mentions des tiers"
@@ -5817,6 +5838,9 @@ msgstr "épinglage"
 msgid "pin always on top stay hide click away blur"
 msgstr "épingler toujours au premier plan rester masquer clic ailleurs"
 
+msgid "placeholders blanks fill in form examples combine merge similar"
+msgstr "espaces réservés champs remplir formulaire exemples combiner fusionner semblables"
+
 msgid "preferences options configure hotkeys theme backup"
 msgstr "préférences options configurer raccourcis thème sauvegarde"
 
@@ -6414,6 +6438,10 @@ msgstr "Espace"
 msgctxt "key"
 msgid "Up"
 msgstr "Haut"
+
+msgctxt "person"
+msgid "Name"
+msgstr "Nom"
 
 msgctxt "shortcut row"
 msgid "Hello"

@@ -2753,6 +2753,7 @@ fn action_of(action: ui::ItemAction) -> MainAction {
         ui::ItemAction::Pin => MainAction::Pin,
         ui::ItemAction::Stack => MainAction::Stack,
         ui::ItemAction::Duplicate => MainAction::Duplicate,
+        ui::ItemAction::MakeTemplate => MainAction::MakeTemplate,
         ui::ItemAction::Move => MainAction::Move,
         ui::ItemAction::Tag => MainAction::Tag,
         ui::ItemAction::PasteAs => MainAction::PasteAs,

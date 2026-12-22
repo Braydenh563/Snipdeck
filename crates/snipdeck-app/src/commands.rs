@@ -165,11 +165,13 @@ pub enum Command {
     PasteRestart,
     /// Ends the paste stack, as the Clear button does (with an Undo).
     EndStack,
+    /// Work out a template from the selected items (offered with several selected).
+    MakeTemplate,
 }
 
 impl Command {
     /// Every command, in the order of `CommandTexts.all`.
-    pub const ALL: [Self; 75] = [
+    pub const ALL: [Self; 76] = [
         Self::NewItem,
         Self::NewList,
         Self::Search,
@@ -245,6 +247,7 @@ impl Command {
         Self::PasteBack,
         Self::PasteRestart,
         Self::EndStack,
+        Self::MakeTemplate,
     ];
 
     /// The command with palette id `id`.
@@ -494,6 +497,8 @@ pub struct Context<'a> {
     /// That item is a row of the Main window, not the Panel's: the Move and Tags choosers open
     /// over it.
     pub main_item: bool,
+    /// Several rows of the Main window are selected (offers "Make a template from these…").
+    pub several: bool,
     /// That item is pinned (offers Unpin instead of Pin).
     pub item_pinned: bool,
     /// The Trash is open (its items are restored or deleted there, not edited or pinned).
@@ -592,6 +597,7 @@ pub fn available(command: Command, ctx: &Context<'_>) -> bool {
         | Command::AddToStack => ctx.has_item && !ctx.in_trash,
         Command::PinItem => ctx.has_item && !ctx.in_trash && !ctx.item_pinned,
         Command::UnpinItem => ctx.has_item && !ctx.in_trash && ctx.item_pinned,
+        Command::MakeTemplate => ctx.main_item && ctx.several && !ctx.in_trash,
         Command::MoveItem | Command::TagItem => ctx.main_item && !ctx.in_trash,
         Command::PasteBack | Command::PasteRestart | Command::EndStack => ctx.stack,
         Command::ShowPanel => !ctx.panel_shown,
@@ -882,6 +888,7 @@ mod tests {
             hotkeys,
             has_item: true,
             main_item: true,
+            several: true,
             item_pinned: false,
             in_trash: false,
             symbols: true,
@@ -1022,6 +1029,22 @@ mod tests {
             !labels(&entries(&texts(), &KeyWords::english(), &c, ""))
                 .contains(&"Edit selected item")
         );
+    }
+
+    #[test]
+    fn a_template_is_offered_only_with_several_rows_selected_outside_the_trash() {
+        let hotkeys = Hotkeys::new_install();
+        let mut c = ctx(&hotkeys);
+        assert!(available(Command::MakeTemplate, &c));
+        c.several = false;
+        assert!(!available(Command::MakeTemplate, &c));
+        c.several = true;
+        c.in_trash = true;
+        assert!(!available(Command::MakeTemplate, &c));
+        c.in_trash = false;
+        // The Panel's row: its palette acts on that one item.
+        c.main_item = false;
+        assert!(!available(Command::MakeTemplate, &c));
     }
 
     #[test]
