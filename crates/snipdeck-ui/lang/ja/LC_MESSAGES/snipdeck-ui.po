@@ -3099,6 +3099,9 @@ msgstr "クイック追加から完全なエディターを開く"
 msgid "Open the item’s menu"
 msgstr "スニペットのメニューを開く"
 
+msgid "Open the list {}"
+msgstr "リスト「{}」を開く"
+
 msgid "Open the releases page"
 msgstr "リリースのページを開く"
 
@@ -3928,6 +3931,9 @@ msgstr "リストに保存 (Ctrl+Shift+S)"
 msgid "Save to the Saved colours list (Ctrl+S)"
 msgstr "リスト「保存した色」に保存 (Ctrl+S)"
 
+msgid "Save to {} (Ctrl+S)"
+msgstr "「{}」に保存 (Ctrl+S)"
+
 msgid "Save to…"
 msgstr "保存先…"
 
@@ -4235,6 +4241,9 @@ msgstr "すべて表示"
 
 msgid "Show all items"
 msgstr "すべてのスニペットを表示"
+
+msgid "Show colours from"
+msgstr "色の表示元"
 
 msgid "Show detail pane (Ctrl+Shift+B)"
 msgstr "詳細ペインを表示（Ctrl+Shift+B）"

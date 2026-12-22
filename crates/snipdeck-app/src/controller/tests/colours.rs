@@ -1352,3 +1352,77 @@ fn a_colour_paste_waits_for_the_paste_still_restoring_the_clipboard() {
         w.ctl.services().clipboard.log
     );
 }
+
+fn list_names(w: &World) -> Vec<String> {
+    w.ctl
+        .colour_view()
+        .lists
+        .into_iter()
+        .map(|l| l.name)
+        .collect()
+}
+
+#[test]
+fn the_saved_section_offers_the_home_list_palettes_and_lists_with_colours() {
+    let mut w = world();
+    w.ctl.set_colours_list_name("Saved colours", "Colours");
+    assert_eq!(list_names(&w), ["Saved colours"], "before the first save");
+    assert!(w.ctl.save_colour(BLUE, SaveTarget::Home));
+    let plain = w.ctl.colour_save_targets()[0].id;
+    assert!(!list_names(&w).contains(&w.ctl.colour_save_targets()[0].name));
+
+    assert!(w.ctl.save_colour(BLUE, SaveTarget::List(plain)));
+    assert!(w.ctl.save_colour(BLUE, SaveTarget::NewPalette));
+    let names = list_names(&w);
+    assert_eq!(names[0], "Saved colours", "the home list stays first");
+    assert_eq!(names.len(), 3, "{names:?}");
+}
+
+#[test]
+fn the_chosen_list_is_what_the_strip_shows_saves_to_and_empties() {
+    let mut w = world();
+    w.ctl.set_colours_list_name("Saved colours", "Colours");
+    let red = Rgba8::rgb(200, 0, 0);
+    assert!(w.ctl.save_colour(BLUE, SaveTarget::Home));
+    assert!(w.ctl.save_colour(red, SaveTarget::NewPalette));
+    let palette = w.ctl.colour_view().lists[1].id.expect("the palette");
+
+    w.ctl.show_colour_list(Some(palette));
+    let view = w.ctl.colour_view();
+    assert_eq!(
+        (view.shown_list, view.saved.clone(), view.saved_total),
+        (1, vec![red], 1)
+    );
+    assert_eq!(w.ctl.shown_save_target(), SaveTarget::List(palette));
+
+    w.ctl.delete_all_saved_colours();
+    let view = w.ctl.colour_view();
+    assert_eq!(view.saved_total, 0);
+    assert_eq!(view.shown_list, 1, "an emptied list stays chosen");
+
+    w.ctl.show_colour_list(None);
+    assert_eq!(
+        w.ctl.colour_view().saved,
+        vec![BLUE],
+        "the home list kept its colour"
+    );
+    assert_eq!(w.ctl.shown_save_target(), SaveTarget::Home);
+}
+
+#[test]
+fn a_deleted_chosen_list_gives_way_to_the_home_list() {
+    let mut w = world();
+    w.ctl.set_colours_list_name("Saved colours", "Colours");
+    assert!(w.ctl.save_colour(BLUE, SaveTarget::Home));
+    assert!(
+        w.ctl
+            .save_colour(Rgba8::rgb(200, 0, 0), SaveTarget::NewPalette)
+    );
+    let palette = w.ctl.colour_view().lists[1].id.expect("the palette");
+    w.ctl.show_colour_list(Some(palette));
+    w.ctl
+        .main_delete_list(palette, crate::controller::ListContents::Delete);
+    let view = w.ctl.colour_view();
+    assert_eq!((view.shown_list, view.saved.clone()), (0, vec![BLUE]));
+    assert_eq!(w.ctl.shown_save_target(), SaveTarget::Home);
+}

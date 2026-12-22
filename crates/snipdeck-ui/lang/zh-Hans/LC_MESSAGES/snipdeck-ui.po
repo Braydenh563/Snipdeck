@@ -3099,6 +3099,9 @@ msgstr "从快速添加打开完整编辑器"
 msgid "Open the item’s menu"
 msgstr "打开片段菜单"
 
+msgid "Open the list {}"
+msgstr "打开列表“{}”"
+
 msgid "Open the releases page"
 msgstr "打开发布页面"
 
@@ -3928,6 +3931,9 @@ msgstr "保存到列表（Ctrl+Shift+S）"
 msgid "Save to the Saved colours list (Ctrl+S)"
 msgstr "保存到“已保存的颜色”列表 (Ctrl+S)"
 
+msgid "Save to {} (Ctrl+S)"
+msgstr "保存到“{}” (Ctrl+S)"
+
 msgid "Save to…"
 msgstr "保存到…"
 
@@ -4235,6 +4241,9 @@ msgstr "显示全部"
 
 msgid "Show all items"
 msgstr "显示所有片段"
+
+msgid "Show colours from"
+msgstr "显示颜色来源"
 
 msgid "Show detail pane (Ctrl+Shift+B)"
 msgstr "显示详情窗格（Ctrl+Shift+B）"

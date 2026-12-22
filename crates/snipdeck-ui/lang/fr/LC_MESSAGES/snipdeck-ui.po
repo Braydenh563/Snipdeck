@@ -3119,6 +3119,9 @@ msgstr "Ouvrir l'éditeur complet depuis l'ajout rapide"
 msgid "Open the item’s menu"
 msgstr "Ouvrir le menu de l’extrait"
 
+msgid "Open the list {}"
+msgstr "Ouvrir la liste « {} »"
+
 msgid "Open the releases page"
 msgstr "Ouvrir la page des versions"
 
@@ -3958,6 +3961,9 @@ msgstr "Enregistrer dans une liste (Ctrl+Shift+S)"
 msgid "Save to the Saved colours list (Ctrl+S)"
 msgstr "Enregistrer dans la liste Couleurs enregistrées (Ctrl+S)"
 
+msgid "Save to {} (Ctrl+S)"
+msgstr "Enregistrer dans « {} » (Ctrl+S)"
+
 msgid "Save to…"
 msgstr "Enregistrer dans…"
 
@@ -4267,6 +4273,9 @@ msgstr "Tout afficher"
 
 msgid "Show all items"
 msgstr "Afficher tous les extraits"
+
+msgid "Show colours from"
+msgstr "Afficher les couleurs de"
 
 msgid "Show detail pane (Ctrl+Shift+B)"
 msgstr "Afficher le volet de détails (Ctrl+Shift+B)"

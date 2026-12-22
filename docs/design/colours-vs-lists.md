@@ -62,4 +62,8 @@ Plan **2** as the next step if the owner still wants one place for every colour:
   that holds a colour, never onto a name another list has, never a list the user renamed, never
   twice (the `colours_list_renamed` setting, per settings file), no undo step. It is still found
   by id, or by its new name when the setting is lost.
-- Not done: the palette chooser of option 2.
+- The chooser of option 2 (2026-12-22): once a palette or another list holds colours, "Saved" has a
+  list field (the home list first, then every palette and list with a colour). The strip, **Save**
+  (Ctrl+S), **View list** and **Remove all** act on the list shown; a swatch menu's **Save to Saved
+  colours** still goes to the home list. The choice is kept (`colour_shown_list`); a deleted list gives
+  way to the home list. Not done: hiding colour-only lists from the list tabs.

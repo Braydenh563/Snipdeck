@@ -3119,6 +3119,9 @@ msgstr "Vollständigen Editor aus dem Schnellhinzufügen öffnen"
 msgid "Open the item’s menu"
 msgstr "Menü des Textbausteins öffnen"
 
+msgid "Open the list {}"
+msgstr "Liste „{}“ öffnen"
+
 msgid "Open the releases page"
 msgstr "Seite mit den Veröffentlichungen öffnen"
 
@@ -3958,6 +3961,9 @@ msgstr "In einer Liste speichern (Ctrl+Shift+S)"
 msgid "Save to the Saved colours list (Ctrl+S)"
 msgstr "In der Liste „Gespeicherte Farben“ speichern (Ctrl+S)"
 
+msgid "Save to {} (Ctrl+S)"
+msgstr "In „{}“ speichern (Ctrl+S)"
+
 msgid "Save to…"
 msgstr "Speichern in…"
 
@@ -4267,6 +4273,9 @@ msgstr "Alle anzeigen"
 
 msgid "Show all items"
 msgstr "Alle Textbausteine anzeigen"
+
+msgid "Show colours from"
+msgstr "Farben anzeigen aus"
 
 msgid "Show detail pane (Ctrl+Shift+B)"
 msgstr "Detailbereich einblenden (Ctrl+Shift+B)"

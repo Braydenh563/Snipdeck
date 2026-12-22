@@ -3119,6 +3119,9 @@ msgstr "Abrir el editor completo desde la adición rápida"
 msgid "Open the item’s menu"
 msgstr "Abrir el menú del fragmento"
 
+msgid "Open the list {}"
+msgstr "Abrir la lista «{}»"
+
 msgid "Open the releases page"
 msgstr "Abrir la página de versiones"
 
@@ -3958,6 +3961,9 @@ msgstr "Guardar en una lista (Ctrl+Shift+S)"
 msgid "Save to the Saved colours list (Ctrl+S)"
 msgstr "Guardar en la lista Colores guardados (Ctrl+S)"
 
+msgid "Save to {} (Ctrl+S)"
+msgstr "Guardar en «{}» (Ctrl+S)"
+
 msgid "Save to…"
 msgstr "Guardar en…"
 
@@ -4267,6 +4273,9 @@ msgstr "Mostrar todo"
 
 msgid "Show all items"
 msgstr "Mostrar todos los fragmentos"
+
+msgid "Show colours from"
+msgstr "Mostrar colores de"
 
 msgid "Show detail pane (Ctrl+Shift+B)"
 msgstr "Mostrar el panel de detalles (Ctrl+Shift+B)"

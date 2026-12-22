@@ -1778,3 +1778,39 @@ fn the_colours_hint_wraps_at_a_large_text_size_instead_of_being_cut() {
         "at 225 % the hint is {large} tall, at 100 % {plain}: it is cut to one line"
     );
 }
+
+#[test]
+fn the_saved_section_shows_saves_to_and_empties_the_list_chosen_by_keyboard() {
+    let r = rig(false, (320, 640));
+    let chooser =
+        || ElementHandle::find_by_accessible_label(&r.h.component, "Show colours from").count();
+    assert_eq!(chooser(), 0, "nothing to choose with the home list alone");
+    let (palette, name) = save_to_new_palette(&r);
+    r.press(&key(Key::Escape));
+    assert_eq!(chooser(), 1);
+    assert_eq!(
+        r.state().get_saved().row_count(),
+        0,
+        "the home list is empty"
+    );
+
+    r.tab_to("Show colours from");
+    r.press(&key(Key::Return));
+    r.press(&key(Key::DownArrow));
+    r.press(&key(Key::Return));
+    assert_eq!(r.state().get_shown_list(), 1, "the palette {name}");
+    assert_eq!(r.state().get_saved().row_count(), 1);
+
+    r.state().invoke_input_edited("#c80000".into());
+    r.settle();
+    r.chord(&[Key::Control], "s");
+    use snipdeck_store::ItemRepo as _;
+    let items = r.ctl.borrow().store().items(palette).unwrap().len();
+    assert_eq!(items, 2, "Ctrl+S saves to the list shown");
+    assert_eq!(r.state().get_saved().row_count(), 2);
+
+    r.state().invoke_saved_cleared();
+    r.settle();
+    assert!(r.ctl.borrow().store().items(palette).unwrap().is_empty());
+    assert_eq!(r.state().get_shown_list(), 1, "still the chosen list");
+}

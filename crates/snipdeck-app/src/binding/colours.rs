@@ -92,6 +92,8 @@ struct Inner {
     /// The colours of the three chip groups and the lists of the chooser, as last drawn.
     groups: [Vec<Rgba8>; 3],
     lists: Vec<ListId>,
+    /// The ids behind the "Saved" section's chooser (`None`: the home list), as last drawn.
+    shown_lists: Vec<Option<ListId>>,
     last_colour: Option<Rgba8>,
     /// The picture on the surface is for this.
     surface: Option<(PickerStyle, i32)>,
@@ -274,6 +276,7 @@ impl Glue {
         // The ids behind the Save to… entries follow the lists even where no name changed (a list
         // deleted and another made with the same name).
         s.lists = lists.iter().map(|l| l.id).collect();
+        s.shown_lists = view.lists.iter().map(|l| l.id).collect();
         let key = key_of(view, &s, pastes, eyedropper, &names, &target);
         if s.drawn.as_ref() == Some(&key) && !s.fresh {
             // Nothing to draw: a typed literal that is the colour already must not leave its flag.
@@ -317,6 +320,19 @@ impl Glue {
             state.set_previous_label(t.invoke_previous_colour(p.to_hex().into()));
         }
         state.set_has_saved_list(view.has_saved_list);
+        state.set_lists(model(
+            view.lists
+                .iter()
+                .map(|l| {
+                    if l.several_boards {
+                        t.invoke_list_in_board(l.board.as_str().into(), l.name.as_str().into())
+                    } else {
+                        l.name.as_str().into()
+                    }
+                })
+                .collect(),
+        ));
+        state.set_shown_list(i32::try_from(view.shown_list).unwrap_or(0));
         state.set_saved_count(i32::try_from(view.saved_total).unwrap_or(i32::MAX));
         state.set_eyedropper_available(eyedropper.0);
         state.set_eyedropper_running(eyedropper.1);
@@ -866,7 +882,12 @@ where
         {
             let core = Rc::clone(self);
             state.on_save(move |list| {
-                let to = core.save_target(list);
+                // A negative index is the Save button and Ctrl+S: the list the section shows.
+                let to = if list < 0 {
+                    core.act(|ctl| ctl.shown_save_target())
+                } else {
+                    core.save_target(list)
+                };
                 let saved = core.act(|ctl| {
                     let c = ctl.colour_view().current;
                     ctl.save_colour(c, to)
@@ -894,7 +915,18 @@ where
         }
         {
             let core = Rc::clone(self);
-            state.on_open_saved(move || core.act_effects(Controller::open_saved_colours));
+            state.on_open_saved(move || core.act_effects(Controller::open_shown_colours));
+        }
+        {
+            let core = Rc::clone(self);
+            state.on_list_picked(move |i| {
+                let id = usize::try_from(i)
+                    .ok()
+                    .and_then(|i| core.colours.inner.borrow().shown_lists.get(i).copied());
+                if let Some(id) = id {
+                    core.act(|ctl| ctl.show_colour_list(id));
+                }
+            });
         }
         {
             let core = Rc::clone(self);
