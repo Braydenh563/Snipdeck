@@ -68,6 +68,16 @@ fn trash_matches(entry: &TrashEntry, query: &Query) -> bool {
     query.terms.iter().all(|t| found(t) != t.negated)
 }
 
+/// A trash entry's title: an untitled template is named without its placeholder syntax, as in the Panel.
+fn trash_title(entry: &TrashEntry) -> String {
+    match entry.kind {
+        Some(kind) if entry.preview == entry.label => {
+            crate::panel::untitled_name(kind, &entry.label)
+        }
+        _ => entry.label.clone(),
+    }
+}
+
 /// How many of the selected items are pinned.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum PinMix {
@@ -1583,13 +1593,7 @@ impl MainModel {
                         // The card names the kind itself, in the window's language.
                         Key::List(_) | Key::Board(_) => String::new(),
                     };
-                    // An untitled template is named without its placeholder syntax, as in the Panel.
-                    let title = match entry.kind {
-                        Some(kind) if entry.preview == entry.label => {
-                            crate::panel::untitled_name(kind, &entry.label)
-                        }
-                        _ => entry.label.clone(),
-                    };
+                    let title = trash_title(entry);
                     let marks = if self.searching() {
                         search_mark::marks(
                             &title,
