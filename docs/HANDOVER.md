@@ -1,4 +1,13 @@
-## Start here (next session, written 2026-12-13)
+## Start here (written 2026-12-22)
+
+**Run in progress: finish everything.** The work list is `docs/plans/finish-2026-12-22.md`: 6 packages, each row checked against the code, plus free-roam sessions. #208-#249 are merged into PR #5's branch at 8/8 CI green; no worker PR is open.
+
+- Hub rules: merge a worker PR only at 8/8 required checks green on its current head, clean, with its `## Review` read. Never merge PR #5, tag, release, force-push or delete branches. Goldens: auto bless, but the worker views every diff.
+- Package 6 owns the goldens and merges last. Every PR conflicts on CHANGELOG, `docs/CODEMAP.md` and `.pot`: keep both sides, regenerate, and merge PRs one after the other.
+- Cloud containers: `CARGO_BUILD_JOBS=1` and a 16 GB swapfile, or snipdeck-ui is OOM-killed.
+- Everything Windows-only since #208 is unverified until the owner runs `docs/windows-playtest.md`.
+
+## Earlier start note (written 2026-12-13)
 
 **Next session plan (owner, 2026-12-16; supersedes "No Fable round 6" below).** Wait for the owner's usage reset and their own review notes from a laptop pass of the app (about half done on 2026-12-16); start from those notes.
 1. Deep audits on Fable first: one auditor per surface (every surface, window and element: bugs, missing features, UX, UI, accessibility, copy, perf, security), 3 at a time, each writing one findings file with a coverage table; findings become tracked rows.
