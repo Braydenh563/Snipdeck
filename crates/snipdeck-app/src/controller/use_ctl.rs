@@ -99,6 +99,7 @@ where
     /// the window it came from.
     pub fn open_picker(&mut self) {
         self.picker_revealed = None;
+        self.remember_fill();
         if self.fill.take().is_some() {
             // The Picker replaces an open form; say so rather than drop it silently.
             self.show_toast(neutral(ToastMessage::FormClosed));
@@ -376,13 +377,17 @@ where
             usecase::template_source(&self.store, item)?.ok_or(UseError::NotText)?;
         let template = usecase::parse_template(&self.store, &source)?;
         let locale = usecase::template_locale(&self.settings.language);
+        // The form this one takes the place of.
+        self.remember_fill();
         self.fill_erase = None;
         self.fill_seq += 1;
+        self.prune_answers();
         self.fill = Some(
             FillModel::new(item, mode, title, template, locale)
                 .with_formats(usecase::template_formats(&self.settings))
                 .with_transform(transform)
-                .with_selection(selection),
+                .with_selection(selection)
+                .with_last(&self.last_answers),
         );
         Ok(())
     }
@@ -431,6 +436,21 @@ where
             // Typing the answers is use: the idle lock must not close the form under the user.
             self.note_activity();
         }
+    }
+
+    /// "Use last answers": the fields not answered yet take the answers their questions were given last.
+    /// Returns what changed, by field.
+    pub fn use_last_answers(&mut self) -> Vec<(usize, String)> {
+        let open = self
+            .fill
+            .as_ref()
+            .is_some_and(|fill| !self.offered_answers(fill).is_empty());
+        let answers = match &mut self.fill {
+            Some(fill) if open => fill.use_last_answers(),
+            _ => Vec::new(),
+        };
+        self.note_activity();
+        answers
     }
 
     /// A day was picked in the month grid of date field `index`: the field takes it in the
@@ -490,8 +510,41 @@ where
             selection: fill.selection().map(str::to_owned),
             erase: self.fill_erase.take(),
         };
+        self.remember_fill();
         self.fill = None;
         Some(submission)
+    }
+
+    /// What `fill` offers now: nothing once the template the answers were given to is deleted or made
+    /// sensitive, also while the form is open.
+    pub(super) fn offered_answers(&self, fill: &FillModel) -> Vec<(usize, String)> {
+        if fill
+            .offered_from()
+            .iter()
+            .all(|item| self.store.item(*item).is_ok_and(|i| !i.sensitive))
+        {
+            fill.last_answers()
+        } else {
+            Vec::new()
+        }
+    }
+
+    /// Forgets the answers given to a template that was deleted or made sensitive.
+    pub(super) fn prune_answers(&mut self) {
+        let store = &self.store;
+        self.last_answers
+            .retain(|item| store.item(item).is_ok_and(|i| !i.sensitive));
+    }
+
+    /// Keeps the open form's answers for "Use last answers", never those of a sensitive template (an item that
+    /// cannot be read counts as one).
+    pub(super) fn remember_fill(&mut self) {
+        if let Some(fill) = &self.fill
+            && self.store.item(fill.item()).is_ok_and(|i| !i.sensitive)
+        {
+            self.last_answers.remember(fill);
+            self.prune_answers();
+        }
     }
 
     /// Re-runs the use that stopped for answers, now with them.

@@ -80,6 +80,8 @@ export component TextField inherits VerticalLayout {
     // A host that cannot name the field (one of a repeated set) uses this instead of `focus()`. A field created
     // while it is above 0 takes focus when it appears.
     in property <int> focus-request: 0;
+    // False: `focus-request` puts the caret behind the text instead of selecting it, so the next key does not replace it.
+    in property <bool> focus-selects: true;
     // Panel v2 search: a taller single-line box (36px) than the 28px form field.
     in property <length> min-box-h: 0px;
     // A popup this field controls (search suggestions) is showing: announced as expanded.
@@ -164,16 +166,23 @@ export component TextField inherits VerticalLayout {
             input.clear-focus();
         }
     }
+    function take-focus() {
+        input.focus();
+        if (root.focus-selects) {
+            input.select-all();
+        } else {
+            // Past the end of any text: the caret lands behind the last character.
+            root.set-cursor(1000000000);
+        }
+    }
     changed focus-request => {
         if (root.focus-request > 0) {
-            input.focus();
-            input.select-all();
+            root.take-focus();
         }
     }
     init => {
         if (root.focus-request > 0) {
-            input.focus();
-            input.select-all();
+            root.take-focus();
         }
     }
 

@@ -333,6 +333,8 @@ pub struct Controller<S, C: Clipboard, K, T> {
     clipboard_lost: bool,
     /// A typed trigger to erase once the fill form is confirmed.
     fill_erase: Option<views::FillErase>,
+    /// The answers of the last few forms, for "Use last answers".
+    last_answers: crate::last_answers::LastAnswers,
     /// The text selected in the Target, read before a fill form took the focus, for the use
     /// that follows the form (`{selection}`).
     selection_for_use: Option<String>,
@@ -710,6 +712,7 @@ where
             picker_tag: None,
             fill: None,
             fill_erase: None,
+            last_answers: crate::last_answers::LastAnswers::default(),
             selection_for_use: None,
             fill_seq: 0,
             fill_raised: 0,
@@ -867,6 +870,7 @@ where
                         ),
                     }
                 },
+                last_answers: self.offered_answers(f),
                 dates: (0..f.fields().len()).map(|i| f.date_parts(i)).collect(),
                 preview: if masked {
                     String::new()
@@ -1572,6 +1576,8 @@ where
                 .is_some_and(|now| self.model.target() != Some(now))
         {
             self.picker = None;
+            // Often to look an answer up: what was typed so far is offered when a form opens again.
+            self.remember_fill();
             self.fill = None;
             self.fill_erase = None;
         }

@@ -1039,7 +1039,8 @@ struct OpenSection {
 }
 
 /// How a template compares two prompt names: trimmed, without regard to case.
-fn prompt_key(name: &str) -> String {
+#[must_use]
+pub fn prompt_key(name: &str) -> String {
     name.trim().to_uppercase().to_lowercase()
 }
 

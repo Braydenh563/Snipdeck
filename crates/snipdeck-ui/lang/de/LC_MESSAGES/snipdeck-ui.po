@@ -1727,6 +1727,9 @@ msgstr "Formatiert (behält die Schrift der App): echte Formatierung für Word, 
 msgid "Fraktur"
 msgstr "Frakturschrift"
 
+msgid "From an earlier form. Fills in only what you have not answered yet."
+msgstr "Aus einem früheren Formular. Füllt nur aus, was du noch nicht beantwortet hast."
+
 msgid "From another library"
 msgstr "Aus einer anderen Bibliothek"
 
@@ -2830,6 +2833,9 @@ msgid "Nothing is kept unless you say Yes, and you can change this any time in S
 msgid_plural "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and sensitive items are never kept."
 msgstr[0] "Ohne dein Ja wird nichts gespeichert, und du kannst das jederzeit in den Einstellungen ändern. „Zuletzt verwendet“ speichert den Text, den du kopierst, nur auf diesem Computer, für die letzten {} Kopien oder {} Tag, je nachdem, was zuerst eintritt. Passwörter aus Passwortmanagern und vertrauliche Textbausteine werden nie gespeichert."
 msgstr[1] "Ohne dein Ja wird nichts gespeichert, und du kannst das jederzeit in den Einstellungen ändern. „Zuletzt verwendet“ speichert den Text, den du kopierst, nur auf diesem Computer, für die letzten {} Kopien oder {} Tage, je nachdem, was zuerst eintritt. Passwörter aus Passwortmanagern und vertrauliche Textbausteine werden nie gespeichert."
+
+msgid "Nothing left to fill in"
+msgstr "Nichts mehr auszufüllen"
 
 msgid "Nothing matches the filter"
 msgstr "Nichts passt zum Filter"
@@ -5199,6 +5205,9 @@ msgstr "Höchstens {} Zeichen."
 
 msgid "Use just the program’s file name, like notepad.exe."
 msgstr "Verwende nur den Dateinamen des Programms, z. B. notepad.exe."
+
+msgid "Use last answers"
+msgstr "Letzte Antworten verwenden"
 
 msgid "Use result N"
 msgstr "Ergebnis N verwenden"

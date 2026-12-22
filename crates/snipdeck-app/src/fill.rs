@@ -2,7 +2,7 @@
 //! a template, the answers typed so far, and the live preview. Pure data; the binding copies it
 //! into the `TemplateFillWindow` and the controller re-runs the use with [`FillModel::answers`].
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use snipdeck_core::{
     ItemId, Timestamp, UseMode,
@@ -11,6 +11,8 @@ use snipdeck_core::{
         TimeZone, parse_number, parse_pick_date, transform::Transform,
     },
 };
+
+use crate::last_answers::LastAnswers;
 
 /// How a field is answered.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -73,6 +75,18 @@ pub struct FillModel {
     locale: Locale,
     formats: MomentFormats,
     selection: Option<String>,
+    /// The value each field started with: a field that still holds it was not answered yet.
+    initial: Vec<String>,
+    /// What "Use last answers" would put in each field: the answers of one earlier form, chosen when this one opened.
+    offered: Vec<Option<String>>,
+    /// The templates those answers were given to.
+    offered_from: BTreeSet<ItemId>,
+    /// The templates the answers in this form come from: its own, and those of the offer once it was taken.
+    sources: BTreeSet<ItemId>,
+    /// The fields the user set, also one set back to what the template put there.
+    touched: Vec<bool>,
+    /// The library locked while the form was open: its answers are not kept.
+    answers_not_kept: bool,
 }
 
 impl FillModel {
@@ -86,7 +100,9 @@ impl FillModel {
         template: Template,
         locale: Locale,
     ) -> Self {
-        let fields = template.prompts().into_iter().map(field_of).collect();
+        let fields: Vec<Field> = template.prompts().into_iter().map(field_of).collect();
+        let touched = vec![false; fields.len()];
+        let initial = fields.iter().map(|f| f.value.clone()).collect();
         let mut model = Self {
             item,
             mode,
@@ -97,6 +113,12 @@ impl FillModel {
             locale,
             formats: MomentFormats::default(),
             selection: None,
+            initial,
+            offered: Vec::new(),
+            offered_from: BTreeSet::new(),
+            sources: BTreeSet::from([item]),
+            touched,
+            answers_not_kept: false,
         };
         model.refresh_enabled();
         model
@@ -187,6 +209,7 @@ impl FillModel {
         let Some(field) = self.fields.get_mut(index) else {
             return;
         };
+        self.touched[index] = true;
         match field.kind {
             FieldKind::Choice => {
                 let Some(chosen) = field.options.iter().position(|o| o == value) else {
@@ -204,6 +227,101 @@ impl FillModel {
         }
         value.clone_into(&mut field.value);
         self.refresh_enabled();
+    }
+
+    /// Offers the answers of the earlier form in `last` that fits best (see [`LastAnswers::offer`]).
+    #[must_use]
+    pub fn with_last(mut self, last: &LastAnswers) -> Self {
+        if let Some((from, answers)) = last.offer(&self) {
+            self.offered = answers;
+            self.offered_from = from.clone();
+        }
+        self
+    }
+
+    /// The lock: this form offers nothing any more, and its own answers are not to be kept.
+    pub fn forget_answers(&mut self) {
+        self.offered.clear();
+        self.answers_not_kept = true;
+    }
+
+    /// Whether the answers may be kept for the next form.
+    #[must_use]
+    pub fn keeps_answers(&self) -> bool {
+        !self.answers_not_kept
+    }
+
+    /// The templates the offered answers were given to.
+    #[must_use]
+    pub fn offered_from(&self) -> &BTreeSet<ItemId> {
+        &self.offered_from
+    }
+
+    /// The templates the answers in this form come from.
+    #[must_use]
+    pub fn sources(&self) -> &BTreeSet<ItemId> {
+        &self.sources
+    }
+
+    /// Fills in what [`last_answers`](Self::last_answers) offers, and returns it.
+    pub fn use_last_answers(&mut self) -> Vec<(usize, String)> {
+        let answers = self.last_answers();
+        for (index, value) in &answers {
+            self.set_value(*index, value);
+        }
+        if !answers.is_empty() {
+            self.sources.extend(&self.offered_from);
+        }
+        answers
+    }
+
+    /// Where the keyboard goes after that: the first question still open, else the last field. Never a field
+    /// that is switched off.
+    #[must_use]
+    pub fn next_open(&self) -> Option<usize> {
+        let on = |field: &Field| field.enabled;
+        self.fields
+            .iter()
+            .position(|f| on(f) && f.kind != FieldKind::Toggle && f.value.trim().is_empty())
+            .or_else(|| self.fields.iter().rposition(on))
+    }
+
+    /// Whether the user answered field `index`. Picking what was already there is an answer too; a
+    /// box emptied, also of what the template put there, is not.
+    #[must_use]
+    pub fn is_answered(&self, index: usize) -> bool {
+        self.fields.get(index).is_some_and(|field| {
+            let picked = matches!(field.kind, FieldKind::Toggle | FieldKind::Choice);
+            (self.touched[index] || self.initial.get(index) != Some(&field.value))
+                && (picked || !field.value.trim().is_empty())
+        })
+    }
+
+    /// What "Use last answers" would fill in now, by field: never one the user answered, nor one in a
+    /// section that stays left out.
+    #[must_use]
+    pub fn last_answers(&self) -> Vec<(usize, String)> {
+        self.fitting(&self.offered)
+    }
+
+    /// What of `answers` (one per field) would go in: see [`last_answers`](Self::last_answers).
+    pub(crate) fn fitting(&self, answers: &[Option<String>]) -> Vec<(usize, String)> {
+        let open: Vec<(usize, String)> = answers
+            .iter()
+            .enumerate()
+            .filter(|(i, _)| !self.is_answered(*i))
+            .filter_map(|(i, value)| Some((i, value.clone()?)))
+            .collect();
+        if open.is_empty() {
+            return open;
+        }
+        let mut filled = self.clone();
+        for (i, value) in &open {
+            filled.set_value(*i, value);
+        }
+        open.into_iter()
+            .filter(|(i, _)| filled.fields[*i].enabled)
+            .collect()
     }
 
     /// The day field `index` holds, as (year, month, day), if it is a date field with a real
@@ -244,7 +362,9 @@ impl FillModel {
     /// Missing values leave their fields as they are.
     pub fn set_values(&mut self, values: &[String]) {
         for (index, value) in values.iter().enumerate() {
-            self.set_value(index, value);
+            if self.fields.get(index).is_some_and(|f| f.value != *value) {
+                self.set_value(index, value);
+            }
         }
     }
 

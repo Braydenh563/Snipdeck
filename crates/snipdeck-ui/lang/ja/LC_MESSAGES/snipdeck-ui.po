@@ -1722,6 +1722,9 @@ msgstr "書式付き（アプリのフォントを維持）：Word、OneNote、O
 msgid "Fraktur"
 msgstr "フラクトゥール"
 
+msgid "From an earlier form. Fills in only what you have not answered yet."
+msgstr "以前のフォームから。まだ答えていない項目だけを入力します。"
+
 msgid "From another library"
 msgstr "別のライブラリから"
 
@@ -2813,6 +2816,9 @@ msgstr "このラベルのものはありません"
 msgid "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} day, whichever comes first. Passwords from password managers and sensitive items are never kept."
 msgid_plural "Nothing is kept unless you say Yes, and you can change this any time in Settings. Recent keeps the text you copy, on this computer only, for the last {} copies or {} days, whichever comes first. Passwords from password managers and sensitive items are never kept."
 msgstr[0] "「はい」を選ぶまで何も保存されず、設定でいつでも変更できます。「最近」は、コピーしたテキストを、直近 {} 件または {} 日間のどちらか先に達した分だけ、このコンピューターにのみ保存します。パスワード管理ツールからのパスワードや機密スニペットは保存されません。"
+
+msgid "Nothing left to fill in"
+msgstr "入力する項目はもうありません"
 
 msgid "Nothing matches the filter"
 msgstr "絞り込みに一致するものはありません"
@@ -5160,6 +5166,9 @@ msgstr "{} 文字までです。"
 
 msgid "Use just the program’s file name, like notepad.exe."
 msgstr "notepad.exe のように、プログラムのファイル名だけを入力してください。"
+
+msgid "Use last answers"
+msgstr "前回の回答を使う"
 
 msgid "Use result N"
 msgstr "結果 N を使用"
