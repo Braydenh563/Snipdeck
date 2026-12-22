@@ -50,7 +50,7 @@ fn a_second_template_takes_the_answers_of_the_first() {
     w.ctl.use_last_answers();
     let form = w.ctl.side_view().fill.expect("a form");
     assert_eq!(form.preview, "Sorry Ana, 5120 is late by  days.");
-    assert!(form.last_answers.is_empty());
+    assert_eq!(form.last_answers, []);
 }
 
 #[test]
@@ -81,7 +81,7 @@ fn a_cancelled_form_leaves_no_answers_behind() {
     w.ctl.fill_changed(0, "Ana");
     w.ctl.cancel_fill();
     w.ctl.use_item(sent, UseMode::Copy);
-    assert!(offered(&w).is_empty());
+    assert_eq!(offered(&w), [""; 0]);
 }
 
 #[test]
@@ -90,16 +90,16 @@ fn a_sensitive_template_leaves_no_answers_behind_sent_left_or_replaced() {
     make_sensitive(&mut w, sent);
     submit(&mut w, sent, &["Ana", "5120"]);
     w.ctl.use_item(late, UseMode::Copy);
-    assert!(offered(&w).is_empty(), "sent");
+    assert_eq!(offered(&w), [""; 0], "sent");
     w.ctl.cancel_fill();
     w.ctl.use_item(sent, UseMode::Copy);
     w.ctl.fill_changed(0, "Ana");
     w.ctl.use_item(late, UseMode::Copy);
-    assert!(offered(&w).is_empty(), "replaced");
+    assert_eq!(offered(&w), [""; 0], "replaced");
     w.ctl.cancel_fill();
     type_and_leave(&mut w, sent);
     w.ctl.use_item(late, UseMode::Copy);
-    assert!(offered(&w).is_empty(), "left");
+    assert_eq!(offered(&w), [""; 0], "left");
 }
 
 #[test]
@@ -108,7 +108,7 @@ fn a_template_made_sensitive_later_takes_its_answers_away() {
     type_and_leave(&mut w, sent);
     make_sensitive(&mut w, sent);
     w.ctl.use_item(late, UseMode::Copy);
-    assert!(offered(&w).is_empty());
+    assert_eq!(offered(&w), [""; 0]);
 }
 
 #[test]
@@ -126,8 +126,8 @@ fn an_open_form_stops_offering_once_the_template_is_deleted_or_made_sensitive() 
         } else {
             make_sensitive(&mut w, sent);
         }
-        assert!(offered(&w).is_empty(), "deleted: {delete}");
-        assert!(w.ctl.use_last_answers().is_empty());
+        assert_eq!(offered(&w), [""; 0], "deleted: {delete}");
+        assert_eq!(w.ctl.use_last_answers(), []);
     }
 }
 
@@ -142,9 +142,9 @@ fn answers_of_a_template_made_sensitive_are_dropped_wherever_they_went() {
     w.ctl.use_item(late, UseMode::Copy);
     assert_eq!(offered(&w), ["Ana", "5120", "3"]);
     make_sensitive(&mut w, sent);
-    assert!(offered(&w).is_empty(), "the open form");
+    assert_eq!(offered(&w), [""; 0], "the open form");
     w.ctl.use_item(late, UseMode::Copy);
-    assert!(offered(&w).is_empty(), "the next one");
+    assert_eq!(offered(&w), [""; 0], "the next one");
 }
 
 #[test]
@@ -168,16 +168,16 @@ fn a_lock_forgets_the_answers_also_those_of_a_form_open_over_it() {
     w.ctl.fill_changed(2, "3");
     w.ctl.lock.set = true;
     w.ctl.lock_now();
-    assert!(offered(&w).is_empty(), "the open form offers nothing");
+    assert_eq!(offered(&w), [""; 0], "the open form offers nothing");
     w.ctl.use_last_answers();
     assert_eq!(w.ctl.fill().expect("still open").fields()[0].value, "");
     // Replaced, and left for another app: what was typed before the lock is not kept.
     w.ctl.use_item(late, UseMode::Copy);
-    assert!(offered(&w).is_empty(), "replaced");
+    assert_eq!(offered(&w), [""; 0], "replaced");
     w.ctl.fill_changed(2, "4");
     w.ctl.lock_now();
     w.targets.set(Some(passer_by()));
     w.ctl.on_foreground_changed();
     w.ctl.use_item(late, UseMode::Copy);
-    assert!(offered(&w).is_empty(), "left");
+    assert_eq!(offered(&w), [""; 0], "left");
 }
