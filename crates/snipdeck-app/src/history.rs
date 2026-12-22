@@ -785,8 +785,17 @@ impl Step {
                 .iter()
                 .any(|c| matches!(c, Change::Place { from, .. } if from.list == list))
         });
+        // Undo of a move out of a group makes the group again, with that row alone in it.
+        let group_it_left = self.changes.iter().any(|change| match change {
+            Change::Ungroup { group, .. } => other
+                .changes
+                .iter()
+                .any(|c| matches!(c, Change::Place { from, .. } if from.group == Some(group.id))),
+            _ => false,
+        });
         let inside: &[Trashable] = if redo { &mine.inside } else { &[] };
         group_where_it_was
+            || group_it_left
             || mine.all_items().iter().any(|id| theirs_all.contains(id))
             || mine.stored.iter().chain(inside).any(|t| {
                 matches!(t, Trashable::List(_) | Trashable::Board(_))
@@ -837,6 +846,17 @@ pub(crate) fn contents(formats: &snipdeck_core::Formats) -> Vec<&snipdeck_core::
 fn oldest_heavy<'a>(stack: impl ExactSizeIterator<Item = &'a Step>) -> Option<usize> {
     let newest = stack.len().checked_sub(1)?;
     stack.take(newest).position(|s| s.bytes() >= LIGHT_STEP)
+}
+
+/// The bytes of `stack`, bottom first, that eviction can reach: those of its heavy steps but
+/// the newest.
+fn freeable<'a>(stack: impl ExactSizeIterator<Item = &'a Step>) -> usize {
+    let older = stack.len().saturating_sub(1);
+    stack
+        .take(older)
+        .map(Step::bytes)
+        .filter(|&bytes| bytes >= LIGHT_STEP)
+        .sum()
 }
 
 /// The places of step `at` and of the steps below it in its stack that cannot be applied
@@ -991,11 +1011,7 @@ impl History {
         }
         let mut total = self.bytes();
         while total > HISTORY_BYTE_BUDGET {
-            // What each stack could give up: all but its newest step, which stays.
-            let redo_bytes: usize = self.redo.iter().map(Step::bytes).sum();
-            let undo_free = total - redo_bytes - self.undo.back().map_or(0, Step::bytes);
-            let redo_free = redo_bytes - self.redo.last().map_or(0, Step::bytes);
-            let undo_first = redo_free <= undo_free;
+            let undo_first = freeable(self.redo.iter()) <= freeable(self.undo.iter());
             let undo = oldest_heavy(self.undo.iter());
             let redo = oldest_heavy(self.redo.iter());
             match (undo, redo) {
@@ -1413,6 +1429,62 @@ mod tests {
         undo_a_paste(&mut h, 16 << 20);
         assert!(h.bytes() <= HISTORY_BYTE_BUDGET, "{} bytes", h.bytes());
         assert_eq!(h.undo_len(), 42, "a redo step frees the room");
+    }
+
+    #[test]
+    fn light_steps_do_not_count_as_room_a_stack_can_free() {
+        let mut h = History::new();
+        let kept = h.record(Action::Edit, edit_of(1 << 20)).unwrap();
+        for _ in 0..90 {
+            h.record(Action::Edit, edit_of(300 << 10));
+        }
+        h.record(Action::Edit, edit_of(100));
+        for _ in 0..2 {
+            let id = ItemId::generate();
+            h.record(Action::Add, vec![Change::Create(vec![Trashable::Item(id)])]);
+        }
+        undo_a_paste(&mut h, 19 << 20);
+        undo_a_paste(&mut h, 20 << 20);
+        assert!(h.bytes() <= HISTORY_BYTE_BUDGET, "{} bytes", h.bytes());
+        assert!(
+            h.peek_undo(Some(kept)).is_some(),
+            "a redo step frees the room"
+        );
+    }
+
+    #[test]
+    fn ungrouping_the_group_a_row_left_takes_the_move_s_button_away() {
+        let (list, m, n) = (ListId::generate(), ItemId::generate(), ItemId::generate());
+        let group = |name| Group::new(list, snipdeck_core::Name::new(name).unwrap());
+        let (left, other) = (group("g"), group("h"));
+        let mut h = History::new();
+        let moved = h
+            .record(
+                Action::Move,
+                vec![Change::Place {
+                    id: m,
+                    from: Seat {
+                        group: Some(left.id),
+                        ..seat(list, None)
+                    },
+                    to: seat(ListId::generate(), None),
+                }],
+            )
+            .unwrap();
+        let ungroup = |group, members| {
+            vec![Change::Ungroup {
+                group,
+                members,
+                children: Vec::new(),
+            }]
+        };
+        h.record(Action::Group, ungroup(other, vec![ItemId::generate()]));
+        assert!(h.can_undo(moved), "another group of the list");
+        h.record(Action::Group, ungroup(left, vec![n]));
+        assert!(
+            !h.can_undo(moved),
+            "the group would come back holding M alone"
+        );
     }
 
     #[test]
