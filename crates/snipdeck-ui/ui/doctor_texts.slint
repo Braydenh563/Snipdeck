@@ -68,6 +68,7 @@ export global DoctorTexts {
         if (kind == 24) { return root.skipped(root.count(a)); }
         if (kind == 25) { return root.at-risk(a); }
         if (kind == 26) { return @tr("The library holds {} items; a backup holds at most {}. Past that, backups stop. Delete what you no longer need or export a part and remove it.", a, b); }
+        if (kind == 28) { return @tr("{} sensitive item is not encrypted: part of its data is missing, damaged or can’t be read." | "{} sensitive items are not encrypted: part of their data is missing, damaged or can’t be read." % root.count(a), a); }
         return @tr("The attachments take {} MB; a backup holds at most {} MB in all. Past that, backups stop. Delete the largest pictures and files you no longer need.", a, b);
     }
 }

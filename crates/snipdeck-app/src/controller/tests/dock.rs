@@ -307,6 +307,13 @@ fn closing_a_docked_panel_tucks_it_and_losing_the_foreground_does_not_hide_it() 
     assert!(w.ctl.visible());
     assert!(w.ctl.view().dock_collapsed);
     assert_eq!(w.ctl.close(), Vec::new(), "already tucked");
+    // Its tab is a way in, so Main may go without a tray icon. A Panel that is put away is not.
+    let mut bare = docked(DockTrigger::Both, DockEdge::Right);
+    bare.ctl.close();
+    assert!(bare.ctl.view().dock_collapsed);
+    assert_eq!(bare.ctl.close_main(), Closing::Hide);
+    bare.ctl.hide();
+    assert_eq!(bare.ctl.close_main(), Closing::Quit);
     // Floating, the same Panel hides as before.
     let mut loose = floating(DockTrigger::Both);
     with_tray(&mut loose);

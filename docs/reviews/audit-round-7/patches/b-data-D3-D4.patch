@@ -1,0 +1,183 @@
+diff --git a/crates/snipdeck-app/tests/zz_bdata_draft.rs b/crates/snipdeck-app/tests/zz_bdata_draft.rs
+new file mode 100644
+index 00000000..fe31f31b
+--- /dev/null
++++ b/crates/snipdeck-app/tests/zz_bdata_draft.rs
+@@ -0,0 +1,177 @@
++use std::{cell::RefCell, fs, path::Path, rc::Rc};
++
++use snipdeck_app::{
++    controller::{Controller, Effect, MainAction, Services},
++    demo,
++    drafts::{Draft, DraftKey, Drafts},
++    host::{FakeTargets, FixedClock},
++    item_editor::{
++        DRAFT_TEXT_MAX_BYTES, EditorInput, EditorProblem, ItemEditorView, MAX_TEXT_BYTES, Origin,
++        PART_BYTES, SaveFailure,
++    },
++    item_preview::PreviewWords,
++    settings::Settings,
++    toast::{ToastKind, ToastMessage},
++};
++use snipdeck_core::{
++    CaseMode, Content, Format, FormatKind, Formats, Inline, Item, ItemId, ItemKind, ItemLabel,
++    Placement, Timestamp, TriggerEnd, TriggerOptions,
++};
++use snipdeck_platform::{
++    file_dialog::{FakeFilePicker, PickKind},
++    testing::{FakeClipboard, FakeKeyboard, FakeTiming},
++};
++use snipdeck_store::{
++    BlobStore, BoardRepo, ItemRepo, ListRepo, Store, TagRepo, TrashRepo, TriggerRepo,
++};
++
++#[path = "support/mod.rs"]
++mod support;
++use support::{SharedProvider, assert_no_plaintext};
++
++type Ctl = Controller<Store, FakeClipboard, FakeKeyboard, FakeTiming>;
++
++fn now() -> Timestamp {
++    "2026-10-17T10:30:00Z".parse().expect("timestamp")
++}
++
++struct Rig {
++    ctl: Ctl,
++    clock: FixedClock,
++    dir: tempfile::TempDir,
++}
++
++fn controller(
++    store: Store,
++    dir: &Path,
++    provider: &SharedProvider,
++    with_keys: bool,
++) -> (Ctl, FixedClock) {
++    let clock = FixedClock::new(now());
++    let mut ctl = Controller::new(
++        store,
++        Services {
++            clipboard: FakeClipboard::default(),
++            keyboard: FakeKeyboard::default(),
++            timing: FakeTiming::default(),
++        },
++        Box::new(FakeTargets::new(Some(demo::target()))),
++        Box::new(clock.clone()),
++        Settings::default(),
++    )
++    .expect("controller");
++    ctl.set_drafts(Drafts::in_data_dir(dir));
++    if with_keys {
++        ctl.set_key_provider(Box::new(provider.clone()));
++    }
++    (ctl, clock)
++}
++
++fn rig() -> Rig {
++    let dir = tempfile::tempdir().expect("dir");
++    let provider = SharedProvider::new();
++    let (ctl, clock) = controller(
++        demo::store(now()).expect("demo"),
++        dir.path(),
++        &provider,
++        true,
++    );
++    Rig { ctl, clock, dir }
++}
++
++fn id_of(ctl: &Ctl, title: &str) -> ItemId {
++    ctl.store()
++        .all_items()
++        .expect("items")
++        .into_iter()
++        .find(|i| i.title == title)
++        .unwrap_or_else(|| panic!("no item {title}"))
++        .id
++}
++
++fn view(ctl: &Ctl) -> ItemEditorView {
++    ctl.item_editor_view().expect("an editor is open")
++}
++
++fn toast(ctl: &Ctl) -> ToastMessage {
++    ctl.view().toast.expect("a toast").message
++}
++
++fn text_of(ctl: &Ctl, id: ItemId) -> String {
++    snipdeck_app::usecase::item_text(ctl.store(), id)
++        .expect("text")
++        .expect("some text")
++}
++
++/// The input a window would send after the user typed `title` and `content`.
++fn typed(view: &ItemEditorView, title: &str, content: &str) -> EditorInput {
++    EditorInput {
++        title: title.to_owned(),
++        content: content.to_owned(),
++        ..view.fields.clone()
++    }
++}
++
++fn save_new(ctl: &mut Ctl, kind: ItemKind, title: &str, content: &str) -> ItemId {
++    ctl.open_new_item(Origin::Main);
++    let v = view(ctl);
++    let input = EditorInput {
++        kind,
++        ..typed(&v, title, content)
++    };
++    ctl.item_editor_save(&input);
++    assert!(
++        !ctl.item_editor_open(),
++        "saved: {:?}",
++        ctl.item_editor_view()
++            .map(|v| (v.title_problem, v.content_problem, v.banner))
++    );
++    id_of(ctl, title)
++}
++
++// ---- Opening -----------------------------------------------------------------------------------
++
++fn on_disk(provider: &SharedProvider, with_keys: bool, data: &Path) -> Ctl {
++    let mut store = Store::open(data).expect("store");
++    if snipdeck_store::BoardRepo::boards(&store)
++        .expect("boards")
++        .is_empty()
++    {
++        demo::seed(&mut store, now()).expect("seed");
++    }
++    controller(store, data, provider, with_keys).0
++}
++
++#[test]
++fn a_parked_new_item_keeps_its_trigger_and_plain_paste_choice() {
++    let data = tempfile::tempdir().expect("dir");
++    let provider = SharedProvider::new();
++    let mut ctl = on_disk(&provider, true, data.path());
++    ctl.open_new_item(Origin::Main);
++    let v = view(&ctl);
++    ctl.item_editor_set_trigger(";sig");
++    ctl.item_editor_park(&EditorInput {
++        always_plain: true,
++        ..typed(&v, "Unsaved", "text")
++    });
++    ctl.open_new_item(Origin::Main);
++    let v = view(&ctl);
++    assert!(v.restored);
++    assert_eq!(v.fields.content, "text");
++    assert_eq!(v.trigger, ";sig", "the typed trigger is lost");
++    assert!(v.fields.always_plain, "the plain-paste switch is lost");
++}
++
++#[test]
++fn text_typed_in_a_prefilled_new_item_survives_its_window_closing() {
++    let data = tempfile::tempdir().expect("dir");
++    let provider = SharedProvider::new();
++    let mut ctl = on_disk(&provider, true, data.path());
++    // Quick add > More options: the editor on a new item that holds what was typed so far.
++    ctl.open_new_item_with(Origin::Main, "Dear", "", None, false);
++    let v = view(&ctl);
++    ctl.item_editor_park(&typed(&v, "Letter", "Dear Ada, a long letter typed here"));
++    ctl.open_new_item(Origin::Main);
++    let v = view(&ctl);
++    assert_eq!(v.fields.content, "Dear Ada, a long letter typed here");
++}

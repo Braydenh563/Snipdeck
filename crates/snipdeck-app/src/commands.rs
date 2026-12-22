@@ -616,7 +616,7 @@ pub fn available(command: Command, ctx: &Context<'_>) -> bool {
         Command::Colours => ctx.colours,
         Command::SavedColours => ctx.colours && ctx.saved_colours,
         Command::PickColour => ctx.colours && ctx.eyedropper,
-        Command::GroupItems => ctx.has_item && ctx.in_list,
+        Command::GroupItems => ctx.has_item && ctx.main_item && ctx.in_list,
         Command::MoveList => ctx.in_list,
         Command::FoldGroup
         | Command::RenameGroup
@@ -1049,6 +1049,17 @@ mod tests {
         // The Panel's row: its palette acts on that one item.
         c.main_item = false;
         assert!(!available(Command::MakeTemplate, &c));
+    }
+
+    #[test]
+    fn the_panels_palette_does_not_offer_to_group_the_main_windows_rows() {
+        let hotkeys = Hotkeys::new_install();
+        let mut c = ctx(&hotkeys);
+        c.in_list = true;
+        assert!(available(Command::GroupItems, &c));
+        // The Panel's row: grouping would act on Main's own rows instead.
+        c.main_item = false;
+        assert!(!available(Command::GroupItems, &c), "acts on Main's rows");
     }
 
     #[test]

@@ -125,17 +125,23 @@ pub struct TriggerBook {
 impl TriggerBook {
     pub(crate) fn read(conn: &Connection) -> Result<Self> {
         let live = triggers(conn)?.into_iter().collect();
-        let mut stmt =
-            conn.prepare_cached(&format!("SELECT trigger FROM triggers WHERE NOT ({LIVE})"))?;
-        let rows = stmt.query_map([], |r| r.get::<_, String>(0))?;
+        let mut stmt = conn.prepare_cached(&format!(
+            "SELECT trigger, fires, case_mode FROM triggers WHERE NOT ({LIVE})"
+        ))?;
+        let rows = stmt.query_map([], |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, String>(2)?,
+            ))
+        })?;
         let mut trashed = TriggerIndex::new();
         let mut trashed_text = Vec::new();
         for row in rows {
-            let text = row?;
+            let (text, fires, case) = row?;
             snipdeck_core::probe::count(1);
-            // Read with the default options, as a code whose owner cannot say otherwise: the
-            // new code's own case rule then decides whether the two are the same.
-            if let Ok(code) = Trigger::new(&text) {
+            // Read with its own options: two codes are the same under the case rules of the two.
+            if let Ok(code) = stored(&text, &fires, &case) {
                 trashed.insert(trashed_text.len(), code);
                 trashed_text.push(text);
             }

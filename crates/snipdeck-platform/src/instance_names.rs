@@ -133,6 +133,65 @@ pub fn marker_sddl(user_sid: &str) -> String {
     format!("D:(A;;GA;;;{user_sid})(A;;{SYNCHRONIZE};;;AU)S:(ML;;NW;;;ME)")
 }
 
+/// The SID of the Administrators group: the usual owner of what an elevated process creates.
+const ADMINISTRATORS_SID: &str = "S-1-5-32-544";
+
+/// The medium integrity level's RID.
+const MEDIUM_INTEGRITY: u32 = 0x2000;
+
+/// What Windows said about who made a named object that already existed.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ObjectSecurity {
+    /// The owner's SID and the mandatory label in SDDL.
+    Read {
+        /// The owner's SID.
+        owner: String,
+        /// The label, empty or `S:` when there is none.
+        label: String,
+    },
+    /// Reading was refused. An object of this user's own lets them read it, so it is not one.
+    Refused,
+    /// Any other failure, with why. It never stops a start.
+    Unreadable(String),
+}
+
+/// Whether an object with that answer may be given a request, or believed.
+#[must_use]
+pub fn believable(own_sid: &str, security: &ObjectSecurity) -> bool {
+    match security {
+        ObjectSecurity::Read { owner, label } => trusted_object(own_sid, owner, label),
+        ObjectSecurity::Refused => false,
+        ObjectSecurity::Unreadable(_) => true,
+    }
+}
+
+/// Whether an object that already existed may be given this launch's request: owned by this user
+/// (or Administrators, for an elevated copy) and labelled medium integrity or higher.
+///
+/// `label_sddl` is the object's mandatory label as SDDL (`S:(ML;;NW;;;ME)`). No label means medium
+/// (that is how Windows treats it), and so does a level this function cannot read: it refuses only
+/// what it can see is wrong.
+#[must_use]
+pub fn trusted_object(own_sid: &str, owner_sid: &str, label_sddl: &str) -> bool {
+    (owner_sid == own_sid || owner_sid == ADMINISTRATORS_SID) && !below_medium(label_sddl)
+}
+
+fn below_medium(label_sddl: &str) -> bool {
+    label_sddl
+        .split('(')
+        .filter_map(|ace| ace.strip_prefix("ML;"))
+        .filter_map(|ace| ace.split(')').next())
+        .any(|ace| {
+            // flags;rights;object;inherited-object;SID
+            let sid = ace.rsplit(';').next().unwrap_or_default();
+            sid == "LW"
+                || sid
+                    .strip_prefix("S-1-16-")
+                    .and_then(|rid| rid.parse::<u32>().ok())
+                    .is_some_and(|rid| rid < MEDIUM_INTEGRITY)
+        })
+}
+
 /// The id every kernel object name of one instance is built from: 32 hex characters, a hash of
 /// `user_sid` (the SID string of the logged-on user) and the data folder's [`normalize_dir_key`].
 ///
@@ -157,6 +216,52 @@ pub fn instance_id(user_sid: &str, dir_key: &str) -> String {
 
 #[cfg(test)]
 mod tests {
+    const ME: &str = "S-1-5-21-1-2-3-1001";
+
+    #[test]
+    fn a_refused_read_is_not_believed_and_another_failure_is() {
+        use super::{ObjectSecurity, believable};
+        assert!(!believable("S-1-5-21-1", &ObjectSecurity::Refused));
+        assert!(believable(
+            "S-1-5-21-1",
+            &ObjectSecurity::Unreadable("no".into())
+        ));
+        let other = ObjectSecurity::Read {
+            owner: "S-1-5-21-2".into(),
+            label: String::new(),
+        };
+        assert!(!believable("S-1-5-21-1", &other));
+    }
+
+    #[test]
+    fn only_this_users_or_administrators_objects_at_medium_or_above_are_trusted() {
+        use super::trusted_object;
+        for label in [
+            "S:(ML;;NW;;;ME)",
+            "S:AI(ML;;NW;;;HI)",
+            "S:(ML;;NW;;;SI)",
+            "S:(ML;;NW;;;MP)",
+            "S:(ML;;NW;;;S-1-16-8192)",
+            "S:",
+            "",
+        ] {
+            assert!(trusted_object(ME, ME, label), "{label:?}");
+            assert!(trusted_object(ME, "S-1-5-32-544", label), "{label:?}");
+            assert!(
+                !trusted_object(ME, "S-1-5-21-9-9-9-1002", label),
+                "{label:?}"
+            );
+        }
+        for low in [
+            "S:(ML;;NW;;;LW)",
+            "S:(ML;;NW;;;S-1-16-4096)",
+            "S:(ML;;NW;;;S-1-16-0)",
+            "S:AI(ML;ID;NWNR;;;LW)",
+        ] {
+            assert!(!trusted_object(ME, ME, low), "{low:?}");
+        }
+    }
+
     #[test]
     fn marker_sddl_lets_setup_synchronize_and_nothing_else() {
         let sddl = super::marker_sddl("S-1-5-21-1-2-3-1001");

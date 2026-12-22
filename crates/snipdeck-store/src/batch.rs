@@ -689,6 +689,10 @@ macro_rules! repo_impls {
                 trash::is_stored(self.reader().conn, target)
             }
 
+            fn holds_trashed(&self, target: Trashable) -> Result<bool> {
+                trash::holds_trashed(self.reader().conn, target)
+            }
+
             fn keep_list_items(
                 &mut self,
                 list: ListId,

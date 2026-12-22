@@ -219,6 +219,7 @@ fn start() -> (MainWindow, Log) {
     ));
     hook!(on_sort_chosen, |i, reversed| format!("sort:{i}:{reversed}"));
     hook!(on_undo_requested, || "undo".to_string());
+    hook!(on_undo_named_requested, || "undo-named".to_string());
     hook!(on_help_requested, |page| format!("help:{page:?}"));
     hook!(on_panel_requested, || "panel".to_string());
     hook!(on_list_edit_requested, |i| format!("list-edit:{i}"));
@@ -514,6 +515,9 @@ ui_tests! {
         chord(ui.window(), &[Key::Control], "e");
         chord(ui.window(), &[Key::Control], "p");
         chord(ui.window(), &[Key::Control], "d");
+        // With nothing highlighted Delete does nothing; the app highlights the row the arrow reached.
+        press_key(&ui, Key::Delete);
+        ui.set_selected_count(1);
         press_key(&ui, Key::Delete);
         assert_eq!(
             take(&log),
@@ -676,6 +680,7 @@ ui_tests! {
         press_key(&ui, Key::Return);
         assert_eq!(take(&log), ["action:Restore:0"]);
 
+        ui.set_selected_count(1);
         press_key(&ui, Key::Delete);
         assert!(ui.get_confirm_open());
         assert!(take(&log).is_empty(), "nothing is deleted before the answer");
@@ -2669,6 +2674,15 @@ ui_tests! {
         assert_eq!(take(&log), Vec::<String>::new(), "the field undoes its own typing");
     }
 
+    fn the_undo_button_asks_for_the_step_it_names() {
+        let (ui, log) = start();
+        ui.set_can_undo(true);
+        settle();
+        take(&log);
+        find(&ui, "Undo", AccessibleRole::Button).invoke_accessible_default_action();
+        assert_eq!(take(&log), ["undo-named"], "not what Ctrl+Z asks for");
+    }
+
     fn the_board_button_names_the_board_and_asks_for_the_menu() {
         let (ui, _log) = start();
         let board = find(&ui, "Board: Work", AccessibleRole::Button);
@@ -4095,6 +4109,7 @@ ui_tests! {
             ],
         );
         settle();
+        ui.set_selected_count(1);
         press_key(&ui, Key::Delete);
         let dialog = find(&ui, "Delete for good?", AccessibleRole::Groupbox);
         assert_eq!(

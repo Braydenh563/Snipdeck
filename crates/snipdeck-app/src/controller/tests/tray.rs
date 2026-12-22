@@ -330,36 +330,71 @@ fn a_foreground_change_still_updates_the_footer() {
     assert_eq!(w.ctl.view().footer, Footer::Copies);
 }
 
-#[test]
-fn closing_the_main_window_quits_when_keep_running_is_off() {
+/// `keep`: "Keep running in the tray"; `main`: the Main window is on screen.
+fn closing_world(keep: bool, tray: bool, main: bool) -> World {
     let mut w = world_with(
         Some(outlook()),
         Settings {
-            close_to_tray: false,
+            close_to_tray: keep,
             ..Settings::default()
         },
     );
-    with_tray(&mut w);
-    assert!(w.ctl.main_window_closed());
+    if tray {
+        with_tray(&mut w);
+    }
+    w.ctl.set_main_up(move || main);
+    w
+}
+
+/// The cases in which nothing in the tray keeps the app.
+const NO_TRAY: [(bool, bool); 3] = [(true, false), (false, true), (false, false)];
+
+#[test]
+fn closing_one_window_never_ends_the_app_while_the_other_is_up() {
+    for (keep, tray) in NO_TRAY {
+        let mut w = closing_world(keep, tray, true);
+        assert_eq!(w.ctl.close_main(), Closing::Hide, "the Panel is up");
+        assert_eq!(w.ctl.close(), [Effect::HidePanel], "Main is up");
+        assert!(!w.ctl.visible());
+        let toast = w.ctl.toast.as_ref().map(|t| &t.toast.message);
+        assert_eq!(toast, None, "no word about a tray that is not there");
+    }
 }
 
 #[test]
-fn closing_the_main_window_does_not_quit_with_a_tray_icon() {
-    let mut w = world();
-    with_tray(&mut w);
-    w.ctl.hide();
-    assert!(!w.ctl.main_window_closed());
+fn closing_the_last_window_ends_the_app_unless_the_tray_keeps_it() {
+    for (keep, tray) in NO_TRAY {
+        assert_eq!(closing_world(keep, tray, false).ctl.close(), [Effect::Quit]);
+        let mut w = closing_world(keep, tray, true);
+        w.ctl.hide();
+        assert_eq!(w.ctl.close_main(), Closing::Quit);
+    }
+    let mut w = closing_world(true, true, false);
+    assert_eq!(w.ctl.close(), [Effect::HidePanel]);
+    assert_eq!(w.ctl.close_main(), Closing::Hide);
 }
 
 #[test]
-fn closing_the_main_window_quits_without_a_tray_when_the_panel_is_hidden() {
-    let mut w = world();
-    assert!(!w.ctl.main_window_closed(), "the Panel is still up");
+fn closing_the_last_window_never_ends_the_app_over_an_open_editor() {
+    let mut w = closing_world(false, false, false);
+    w.ctl.open_item_editor(w.ids[0]);
+    let raised = |w: &World| w.ctl.item_editor_view().expect("open").raise;
+    let before = raised(&w);
+    assert_eq!(w.ctl.close(), []);
+    assert_eq!(raised(&w), before + 1, "the editor comes to the front");
     w.ctl.hide();
-    assert!(
-        w.ctl.main_window_closed(),
-        "nothing could bring a window back"
+    assert_eq!(w.ctl.close_main(), Closing::Stay);
+    w.ctl.item_editor_cancel();
+    w.ctl.main_edit_list(0);
+    assert_eq!(
+        w.ctl.close_main(),
+        Closing::Stay,
+        "a list editor counts too"
     );
+    let editor = w.ctl.main_screen().editor.expect("open");
+    assert_eq!(editor.raise, 1);
+    w.ctl.main_editor_close();
+    assert_eq!(w.ctl.close_main(), Closing::Quit);
 }
 
 #[test]

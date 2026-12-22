@@ -321,7 +321,7 @@ where
         self.menu = PanelMenu::None;
         match entry {
             AppMenuEntry::Undo => {
-                self.undo();
+                self.undo_named();
                 Vec::new()
             }
             AppMenuEntry::Redo => {
@@ -409,7 +409,20 @@ where
                 ItemMenuEntry::DeleteGroup,
             ];
         }
-        let pinned = row.as_ref().is_some_and(|r| r.pinned);
+        // What several marked rows get at once shows the state they all have, as in the Main window.
+        let several = self.menu_targets.len() > 1;
+        let pinned = if several {
+            self.menu_targets
+                .iter()
+                .all(|id| self.menu_row(*id).is_some_and(|r| r.pinned))
+        } else {
+            row.as_ref().is_some_and(|r| r.pinned)
+        };
+        let marked = if several {
+            self.menu_targets.iter().all(|id| self.stack.contains(id))
+        } else {
+            self.stack.contains(&id)
+        };
         let mut entries = vec![ItemMenuEntry::Use, ItemMenuEntry::Copy];
         // Only text can be transformed.
         if row
@@ -433,14 +446,14 @@ where
             ItemMenuEntry::Colour,
             ItemMenuEntry::Sensitive {
                 on: row.as_ref().is_some_and(|r| r.sensitive),
-                enabled: row
-                    .as_ref()
-                    .is_some_and(|r| crate::item_editor::is_text_kind(r.kind)),
+                // It goes through the editor, which holds one item.
+                enabled: !several
+                    && row
+                        .as_ref()
+                        .is_some_and(|r| crate::item_editor::is_text_kind(r.kind)),
             },
             ItemMenuEntry::Pin { pinned },
-            ItemMenuEntry::Stack {
-                marked: self.stack.contains(&id),
-            },
+            ItemMenuEntry::Stack { marked },
             ItemMenuEntry::Tags,
             ItemMenuEntry::Group,
             ItemMenuEntry::Separator,
@@ -567,10 +580,10 @@ where
                 let used: UseResult = self.use_item(id, UseMode::Paste);
                 self.after_use(&used)
             }
-            ItemMenuEntry::Copy => {
-                let used = self.use_item(id, UseMode::Copy);
-                self.after_use(&used)
-            }
+            ItemMenuEntry::Copy => match self.copy_items(&targets) {
+                Some(used) => self.after_use(&used),
+                None => Vec::new(),
+            },
             ItemMenuEntry::OpenInColours => self.open_item_in_colours(id),
             ItemMenuEntry::Edit => vec![Effect::EditItem(id)],
             ItemMenuEntry::Rename => vec![Effect::EditItemTitle(id)],
@@ -579,11 +592,17 @@ where
                 Vec::new()
             }
             ItemMenuEntry::Pin { pinned } => {
-                self.set_item_pinned(id, !pinned);
+                self.set_items_pinned(&targets, !pinned);
                 Vec::new()
             }
-            ItemMenuEntry::Stack { .. } => {
-                self.toggle_stack_mark(id);
+            ItemMenuEntry::Stack { marked } => {
+                if targets.len() > 1 && !marked {
+                    self.add_to_stack(&targets);
+                } else {
+                    for id in targets {
+                        self.toggle_stack_mark(id);
+                    }
+                }
                 Vec::new()
             }
             ItemMenuEntry::Trash => {
@@ -707,6 +726,36 @@ where
     fn panel_delete_list(&mut self, id: ListId) {
         match self.store.list(id) {
             Ok(list) => self.trash_list(id, list.name.as_str().to_owned()),
+            Err(_) => self.show_toast(failed()),
+        }
+    }
+
+    /// Pins `ids`, or unpins them, as one step to undo.
+    fn set_items_pinned(&mut self, ids: &[ItemId], pin: bool) {
+        if let [id] = ids {
+            self.set_item_pinned(*id, pin);
+            return;
+        }
+        let now = self.clock.now();
+        let mut changes = Vec::new();
+        let done = self.store.atomically(|b| {
+            changes.clear();
+            for id in ids {
+                let before = b.item(*id)?;
+                let mut item = before.clone();
+                item.pinned = pin;
+                item.updated_at = now;
+                super::history_ctl::update_recorded(b, &before, &item, &mut changes)?;
+            }
+            Ok(())
+        });
+        match done {
+            Ok(()) => {
+                self.record_step(crate::history::Action::Pin, changes);
+                let count = ids.len();
+                self.show_toast(success(ToastMessage::Pinned { on: pin, count }));
+                self.library_changed();
+            }
             Err(_) => self.show_toast(failed()),
         }
     }

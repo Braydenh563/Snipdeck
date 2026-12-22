@@ -27,6 +27,7 @@
 //
 // Tooltips: every icon-only control reports hover and keyboard focus here; the window's `TipLayer` shows
 // one after 500ms, and swaps it instantly while the pointer moves between controls.
+import { SentenceTexts } from "sentence_texts.slint";
 import { TipHost, TipLayer } from "components/tip-host.slint";
 import { ListView } from "std-widgets.slint";
 import { Theme, Type, Space, Radius, Motion, Fonts, SystemLook, Palette, ListHue, ListAccent } from "theme.slint";
@@ -603,6 +604,10 @@ export component PanelWindow inherits Window {
     in property <int> stack-count: 0;
     in property <int> stack-position: 0;
     in property <string> stack-next-title: "";
+    // How the next item of the paste stack is pasted, as the strip's label says it.
+    property <string> stack-press: root.stack-chord == "" ? @tr("Set a Paste next shortcut in Settings")
+        : root.stack-chord-failed ? @tr("{} isn't available. Pick another Paste next shortcut in Settings", root.stack-chord)
+        : @tr("Press {} in your app to paste the next item", root.stack-chord);
     // The Paste next chord as the user set it: what pastes the next item into the app in use. Empty when it is off.
     in property <string> stack-chord: "";
     // The Paste next chord is set but could not be registered.
@@ -3329,13 +3334,8 @@ export component PanelWindow inherits Window {
                     background: Theme.accent-subtle;
                     // A group of controls (Paste next, End), not one text: a screen reader must reach the buttons.
                     accessible-role: AccessibleRole.groupbox;
-                    // Each language ends a sentence its own way, so the join is a translated pattern.
-                    property <string> where-words: root.stack-position >= root.stack-count ? @tr("{n} item pasted" | "All {n} pasted" % root.stack-count) : root.pastes ? @tr("Paste stack, item {} of {}, next: {}, into {}", root.stack-position + 1, root.stack-count, root.stack-next-title, root.target-name) : @tr("Paste stack, item {} of {}, next: {}", root.stack-position + 1, root.stack-count, root.stack-next-title);
-                    property <string> chord-words: root.stack-chord == ""
-                            ? @tr("Set a Paste next shortcut in Settings")
-                            : (root.stack-chord-failed ? @tr("{} isn't available. Pick another Paste next shortcut in Settings", root.stack-chord) : @tr("Press {} in your app to paste the next item", root.stack-chord));
-                    property <string> both-words: @tr("Two sentences" => "{}. {}", self.where-words, self.chord-words);
-                    accessible-label: root.pastes ? self.both-words : @tr("Two sentences" => "{}. {}", self.both-words, @tr("Switch to the app you want to paste into first"));
+                    accessible-label: SentenceTexts.join-stopped((root.stack-position >= root.stack-count ? @tr("{n} item pasted" | "All {n} pasted" % root.stack-count) : root.pastes ? @tr("Paste stack, item {} of {}, next: {}, into {}", root.stack-position + 1, root.stack-count, root.stack-next-title, root.target-name) : @tr("Paste stack, item {} of {}, next: {}", root.stack-position + 1, root.stack-count, root.stack-next-title)),
+                        root.pastes ? root.stack-press : SentenceTexts.join-stopped(root.stack-press, @tr("Switch to the app you want to paste into first")));
                     stack-col := VerticalLayout {
                     HorizontalLayout {
                         padding-left: Space.s3;

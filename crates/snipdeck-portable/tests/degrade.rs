@@ -133,3 +133,36 @@ fn check_reads_a_good_archive_back_and_finds_a_damaged_one() {
     fs::write(&lie, lying).unwrap();
     assert!(check_archive_path(&lie, Depth::Counts).is_err());
 }
+
+/// Two items share a file that is too large for the archive. Both are left out: were the second
+/// one written, its file would be missing and the whole backup unreadable.
+#[test]
+fn a_file_the_archive_refuses_leaves_out_every_item_that_has_it() {
+    let mut s = store();
+    let b = board(&mut s, "Work");
+    let l = list(&mut s, b.id, "Replies");
+    text_item(&mut s, l.id, "one", "aaa");
+    for title in ["Large", "Large again"] {
+        let png = s.put(noise(80_000, 7)).unwrap();
+        s.insert_item(
+            &Item::new(l.id, title.to_owned(), ItemKind::Image, at(12)),
+            &Formats::new(vec![Format::Png(png)]).unwrap(),
+            snipdeck_core::Placement::Last,
+        )
+        .unwrap();
+    }
+    let mut options = ExportOptions::default();
+    options.limits.max_entry_bytes = 50_000;
+    let mut out = std::io::Cursor::new(Vec::new());
+    let report = export_to_writer(&s, at(0), &options, &mut out).unwrap();
+    let left_out: Vec<_> = report.skipped.iter().map(|i| i.title.as_str()).collect();
+    assert_eq!(left_out, ["Large", "Large again"]);
+    let read = snipdeck_portable::import_archive(
+        &mut store(),
+        std::io::Cursor::new(out.into_inner()),
+        "test.snipdeck",
+        at(5),
+        &snipdeck_portable::ImportOptions::default(),
+    );
+    assert_eq!(read.expect("a readable archive").items_added, 1);
+}

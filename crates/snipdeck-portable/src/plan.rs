@@ -390,18 +390,19 @@ fn content_parts(content: &Content) -> ([u8; 32], u64) {
     }
 }
 
-/// The content hashes of every live item in `lib` that can be read, for skipping duplicates
-/// (encrypted items are left out while the library is locked).
+/// The content hash of every live item in `lib`, for skipping duplicates: `None` for an
+/// encrypted item while the library is locked. An item that cannot be read at all (damaged, or
+/// a file of it is lost) is left out, so a backup's copy of it comes back.
 ///
 /// Items stored in plain text are hashed from one pass over the tables
 /// ([`ItemRepo::plain_formats`]); only encrypted items are read one by one, as they need the
 /// data key.
-pub(crate) fn existing_hashes<L: ItemRepo>(lib: &L) -> Result<HashMap<ItemId, [u8; 32]>> {
+pub(crate) fn existing_hashes<L: ItemRepo>(lib: &L) -> Result<HashMap<ItemId, Option<[u8; 32]>>> {
     let mut known = HashMap::new();
     let mut seen = HashSet::new();
     for (id, formats) in lib.plain_formats()? {
         seen.insert(id);
-        known.insert(id, hash_formats(&formats));
+        known.insert(id, Some(hash_formats(&formats)));
     }
     for item in lib.all_items()? {
         if seen.contains(&item.id) {
@@ -409,12 +410,14 @@ pub(crate) fn existing_hashes<L: ItemRepo>(lib: &L) -> Result<HashMap<ItemId, [u
         }
         match lib.formats(item.id) {
             Ok(formats) => {
-                known.insert(item.id, hash_formats(&formats));
+                known.insert(item.id, Some(hash_formats(&formats)));
             }
-            // An encrypted item cannot be read while the library is locked. Skipping it only
-            // means a duplicate of it is not recognised; refusing would stop a restore of the
-            // public items into a locked library.
-            Err(snipdeck_store::Error::EncryptionLocked) => {}
+            // Locked: skipping the hash only means a duplicate of it is not recognised;
+            // refusing would stop a restore of the public items into a locked library.
+            Err(snipdeck_store::Error::EncryptionLocked) => {
+                known.insert(item.id, None);
+            }
+            Err(e) if e.of_unreadable_item().is_some() => {}
             Err(e) => return Err(e.into()),
         }
     }
@@ -1413,7 +1416,7 @@ mod tests {
         for body in ["small", big.as_str()] {
             let plan = PlanItem::text("other title".to_owned(), body.to_owned(), at(1));
             assert!(
-                known.values().any(|h| *h == plan.content_hash),
+                known.values().any(|h| *h == Some(plan.content_hash)),
                 "{} bytes",
                 body.len()
             );
@@ -1506,7 +1509,7 @@ mod tests {
         assert_eq!(known.len(), bodies.len());
         for body in &bodies {
             let plan = PlanItem::text("x".to_owned(), body.clone(), at(1));
-            assert!(known.values().any(|h| *h == plan.content_hash));
+            assert!(known.values().any(|h| *h == Some(plan.content_hash)));
         }
     }
 }
