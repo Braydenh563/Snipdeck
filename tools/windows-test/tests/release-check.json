@@ -334,6 +334,20 @@
       "release": true,
       "qcOnly": true,
       "gate": true,
+      "auto": "Invoke-RcPickerPerApp",
+      "autoTimeout": 90,
+      "minutes": 1,
+      "title": "The Picker starts with what you last used in this program",
+      "do": "Click into Notepad, press Ctrl+Shift+Space and paste Check one. Click into the browser test page, press Ctrl+Shift+Space and paste Check two. Click into Notepad and press Ctrl+Shift+Space again. Type nothing.",
+      "expect": "Check one is first in the list, not Check two.",
+      "judge": "Machine: the first name in the Picker's results over Notepad, and over the browser test page.",
+      "guide": "112"
+    },
+    {
+      "id": "22",
+      "release": true,
+      "qcOnly": true,
+      "gate": true,
       "auto": "Invoke-RcExplorer",
       "minutes": 1,
       "title": "Save a file from Explorer",
@@ -343,7 +357,7 @@
       "guide": "35, 36"
     },
     {
-      "id": "22",
+      "id": "23",
       "release": true,
       "qcOnly": true,
       "gate": true,
@@ -364,7 +378,7 @@
       "guide": "11, 16"
     },
     {
-      "id": "23",
+      "id": "24",
       "release": true,
       "qcOnly": true,
       "gate": true,
@@ -376,7 +390,7 @@
       "guide": "29, 62"
     },
     {
-      "id": "24",
+      "id": "25",
       "release": true,
       "qcOnly": true,
       "gate": true,
@@ -388,7 +402,19 @@
       "guide": "34, 88, 107"
     },
     {
-      "id": "25",
+      "id": "26",
+      "release": true,
+      "qcOnly": true,
+      "gate": true,
+      "minutes": 1.5,
+      "title": "Unsaved text in a sensitive item survives Win+L",
+      "do": "Click Check secret in the Main window, choose Edit and unlock if it asks. Type the word unsaved at the end. Do not save. Press Win+L and sign in. Unlock Snipdeck with test-password-1.",
+      "expect": "The word unsaved is still there. If a message says that it comes back when you close this editor, close it and look again.",
+      "judge": "Owner: the wizard cannot sign in for you.",
+      "guide": "110"
+    },
+    {
+      "id": "27",
       "release": true,
       "qcOnly": true,
       "minutes": 3,
@@ -399,7 +425,7 @@
       "guide": "25, 31, 32"
     },
     {
-      "id": "26",
+      "id": "28",
       "release": true,
       "qcOnly": true,
       "gate": true,
@@ -411,7 +437,19 @@
       "guide": "91, 104"
     },
     {
-      "id": "27",
+      "id": "29",
+      "release": true,
+      "qcOnly": true,
+      "gate": true,
+      "minutes": 1.5,
+      "title": "A contrast theme still shows where you are",
+      "do": "In Windows Settings > Accessibility > Contrast themes, turn one on. In Snipdeck open Manage lists and press Tab a few times. Turn the contrast theme off again.",
+      "expect": "You can always see which row or button you are on.",
+      "judge": "Owner: whether a ring is easy to see is for your eyes.",
+      "guide": "111"
+    },
+    {
+      "id": "30",
       "release": true,
       "qcOnly": true,
       "minutes": 3,

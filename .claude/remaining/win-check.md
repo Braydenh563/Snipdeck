@@ -1,7 +1,7 @@
 # The "1.0 check" (tools/windows-test, -Mode release)
 
 Done (nothing has run, here or on Windows):
-- `tests/release-check.json`: 27 steps, 33.5 min on paper, 20 judged by the machine. `judge` says who judges a step and how,
+- `tests/release-check.json`: 30 steps, 37.5 min on paper, 21 judged by the machine. `judge` says who judges a step and how,
   `guide` names the steps of `docs/windows-playtest.md` it covers. Checked with python only.
 - The new opening of `docs/windows-playtest.md`. It describes a mode that does not exist yet: do not merge it alone.
 
@@ -11,7 +11,7 @@ Next (waits for the owner: PowerShell in this container was denied by auto mode;
 - flow.ps1 `Test-StepInMode` and `Get-PlanSpikeIds`: mode `release` = steps with `release: true`. run-tests.ps1: the
   ValidateSet, the data folders, `Get-StepVars` (reads qc-data now), the reset of a new run, Close-OtherSnipdeck, the
   SelfTest's mode list. The .bat gets the third choice, as 1.
-- `auto/rc.ps1` with the 20 `Invoke-Rc*` functions, their mock and selftests, each with a case where the app is wrong and the step says F.
+- `auto/rc.ps1` with the 22 `Invoke-Rc*` functions, their mock and selftests, each with a case where the app is wrong and the step says F.
 
 Reuse as it is: Resolve-AutoChecks, New-AutoCheck, Enter-AutoHandsOff, Wait-Auto*, Send-AutoKeys, Send-AutoText,
 Invoke-AutoClick (held keys), Get-AutoClipboard, Get-AutoUiaElements, Get-AutoEditText, Get-AutoWorkArea,
@@ -25,7 +25,8 @@ Hazards found in the app's code. The script must handle each one:
   only while the test copy is seen running. Copy a backup into the test library's `backups` folder, never pass it as an argument.
 - Every start with the Explorer setting on points `HKCU\Software\Classes\*\shell\Snipdeck.SaveFile` and `.SavePath` at the running
   copy. Save both keys before the FIRST launch, restore at the end and after a crash. The Quick check does this today
-  without putting them back (the owner's own Snipdeck repairs it at its next start).
+  without putting them back (the owner's own Snipdeck repairs it at its next start): give it the same save and restore.
+  Package 5 changes the app here and package 1 the shared Hello key; keep these guards anyway.
 - Start with Windows writes `Run\Snipdeck` and deletes the `StartupApproved\Run` record (binary). Save and restore both.
 - All libraries share one Windows Hello key named "Snipdeck". Turning Hello on reuses it; turning it OFF, in any
   library, deletes it and breaks Hello in the owner's own library. The Hello step is skipped when the owner uses Hello.

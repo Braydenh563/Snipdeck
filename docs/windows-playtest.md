@@ -1,12 +1,12 @@
 # Snipdeck Windows play test
 
-## Start here: the 1.0 check (about 35 minutes)
+## Start here: the 1.0 check (about 40 minutes)
 
 1. Quit your normal Snipdeck from its tray icon.
 2. Double-click **Test Snipdeck on Windows.bat** in the Snipdeck folder and press **1** for **1.0 check**.
 3. At the end, drag the zip file from your Desktop into the Claude chat.
 
-- **27 steps.** The wizard does and judges 20 of them. The ones that need you come last, together.
+- **30 steps.** The wizard does and judges 21 of them. The ones that need you come last, together.
 - Nobody has timed it. The first start also builds the app, which is slow; you can walk away while it does.
 - It uses new, empty test libraries. It never opens your own library.
 - It puts back what it changes in Windows: your start-up entry, your Explorer entries and Caps Lock.
