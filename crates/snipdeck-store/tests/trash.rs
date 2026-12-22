@@ -810,3 +810,17 @@ fn seat_item_restores_the_group_while_it_exists_and_drops_it_once_gone() {
     assert!(s.groups_of(l.id).unwrap().is_empty());
     assert_eq!(titles(&s, l.id), ["one", "two", "three"]);
 }
+
+#[test]
+fn a_list_or_board_knows_whether_something_in_it_is_in_the_trash() {
+    use snipdeck_store::TrashRepo as _;
+    let (mut s, b, l, it) = tree();
+    let (in_list, in_board) = (Trashable::List(l.id), Trashable::Board(b.id));
+    assert!(!s.holds_trashed(in_list).unwrap());
+    assert!(!s.holds_trashed(in_board).unwrap());
+    s.trash(Trashable::Item(it[0].id), at(100)).unwrap();
+    assert!(s.holds_trashed(in_list).unwrap());
+    assert!(s.holds_trashed(in_board).unwrap());
+    s.purge_entry(Trashable::Item(it[0].id)).unwrap();
+    assert!(!s.holds_trashed(in_list).unwrap());
+}

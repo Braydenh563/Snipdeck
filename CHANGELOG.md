@@ -18,6 +18,13 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 [Known limits](README.md#known-limits).
 
 ### Fixed
+- **Undo of an add no longer erases what is in the Trash.** When what a step added has been deleted since, Undo leaves it in the Trash and says so; adding to a list that has deleted items in it is undone by moving the list to the Trash.
+- **Undo of a text edit brings large formatting back.** Formatting over 64 KiB (a web page, a Word table) used to be lost at once. It counts towards the 64 MiB the Undo history may hold; past that the notice says that only the plain text came back.
+- **Undo of a move brings the group back** with its name, colour and nesting, when a drag, Alt+Up or Alt+Down, or a deleted list had emptied it.
+- **Sensitive items and Undo.** When an item becomes Sensitive, the text its earlier Undo steps held is wiped from memory. Undo then passes those steps and says why.
+- **Nothing typed is lost by a lock.** A Sensitive item you were editing when the library locked now waits when another editor is open at the unlock, and comes back when you close that one. If the item was deleted meanwhile, your text comes back as a new item.
+- **Unsaved text outlives other changes.** Text kept from a closed editor is no longer dropped when the item is pinned, tagged, coloured or renamed first, and marking the item Sensitive shows it instead of throwing it away.
+- Saving in an editor after an Undo in another window no longer shows one text on the card and pastes another.
 - Deleting for good, marking an item Sensitive or removing a Recent entry no longer freezes the window for 5 seconds while a backup or the weekly check is reading the library. The database's log file is emptied when that job finishes. Erase everything also waits for a running check.
 - Recent: after the computer's clock is set back, a new copy stays at the top and is no longer the first one dropped when the list is full.
 - Recent: deleting, clearing or pruning entries saved before the library had a key also removes them from the database's log file.
