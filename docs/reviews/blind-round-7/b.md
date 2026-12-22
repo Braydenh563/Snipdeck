@@ -1,7 +1,10 @@
 # Blind user test B, round 7
 
-Build: `claude/hub3-train-all` at 2375fcc1 (testers). Findings re-run or read against
-`claude/p6-interface` at 6abc63cc; "p6" below says what that showed.
+| Who | Build |
+|---|---|
+| Testers 1 to 4 | `claude/hub3-train-all` 2375fcc1 |
+| Tester 5 | 2375fcc1; after its damaged-library start, the restore and second import/export try on `claude/p6-interface` 6abc63cc |
+| Repeats ("p6" below) | `claude/p6-interface` 6abc63cc and a966f04e (they differ only in docs and one test image) |
 
 Method: Linux dev build, Xvfb + openbox, AT-SPI, xdotool, ImageMagick (as
 `.claude/audit/blind5.md`). Uncommitted test-only patches: high contrast and text size from the
@@ -33,7 +36,13 @@ and `portable` paths under `crates/snipdeck-app/` and `crates/snipdeck-portable/
 - Measured: the tree has one row `selected` while Details reads `Title: Repro two`; Delete moved the
   new, unhighlighted item to the Trash (read from the database). On 2375fcc1 the same happens in
   Manual order too, and Enter pasted another row than the highlighted one.
-- p6: fixed in Manual order, **still there in sorted order**. Recoverable (undo, Trash).
+- p6: fixed in Manual order, **still there in sorted order** (retried on a966f04e: highlight
+  "Shift+click to copy", Details `Title: Retry three`, Delete trashed "Retry three"). With the first
+  row selected instead of the second, highlight and Details agreed. Recoverable (undo, Trash).
+- Tester 1's way in, after a re-sort (2375fcc1): some items already used; Sort by > Recently used;
+  arrow down to the 4th row; Enter; Enter again. The list re-sorted, row 1 had the selected fill,
+  row 4 the focus ring and Details; Delete removed the ring row. Seen twice by the tester. My p6 try
+  on a fresh library did not re-sort after Enter, so this path is not confirmed on p6.
 - Known family: round 6 #13. File: `crates/snipdeck-app/src/controller/main_ctl*`. Effort M.
 - ![](img/cursor-sorted-p6.png)
 
@@ -59,7 +68,7 @@ and `portable` paths under `crates/snipdeck-app/` and `crates/snipdeck-portable/
 |---|---|---|---|---|---|
 | M1 | Keyboard focus lost after saving in Manage boards or Manage lists; Escape is dead. Commands > Manage boards, Tab to Edit, Enter, rename, Enter, Esc, Esc | `no focused element exposed`; window stays open. Tab brings focus back at the top | still / family of blind5 H1 | `ui/board_manager.slint`, `controller/main_ctl/boards.rs` | M |
 | M2 | A Tab stop with nothing focused: New item, Tab to Save, Tab (also in the fill form) | `no focused element exposed`, no ring; next Tab reaches Preview | still / - | editor and fill `.slint` | S |
-| M3 | Damaged library looks like total loss. `start fresh --damaged` after saving | starter items only; toast [658,864 476x63], gone by 40 s; no lasting notice, no Restore button | same code / - | `app/src/paths.rs`, `toast.rs` | M |
+| M3 | Damaged library looks like total loss. `start fresh --damaged` after saving | starter items only; toast [658,864 476x63], gone by 47 s; no lasting notice, no Restore button | still / - | `app/src/paths.rs`, `toast.rs` | M |
 | M4 | An edited saved colour keeps the old value as its title. Save #0f6e56, edit to #1D4ED8 | `list item "#0f6e56 ≈ darkolivegreen, #1D4ED8"` | still / - | `snipdeck-colour/src/saved.rs`, editor save | S |
 | M5 | "Make a template from these" names the questions "Blank" or "Thanks" and "Blank"; renaming needs raw syntax; the original values are not offered | `Thanks {field:Thanks}, see you {field:Blank}` | still / - | template-from-items code | M |
 | M6 | Restore puts a deleted section at the end of the list. Sections Alpha (top) and Charlie; back up; delete Alpha's items; restore | order before: Alpha, loose, Charlie; after: loose, Charlie, Alpha | same code / - | `snipdeck-portable` restore | M |
@@ -77,10 +86,10 @@ and `portable` paths under `crates/snipdeck-app/` and `crates/snipdeck-portable/
 | L1 | Main search: Ctrl+F, "thank", Down, Enter do nothing; the result is 6 Tabs away | still / - | S | ui/main_window.slint |
 | L2 | First start: Welcome not the active window (3 of 5 starts, 2 of 3 on p6) under openbox; Windows not checked | blind5 first-run | S | app/src/main.rs (window order) |
 | L3 | A library exported with two boards imports as one board named after the file, lists "Board / List", plus an empty "Default / Snippets" | by design (SPEC DATA-20) | M | portable/src/import.rs |
-| L4 | A deleted board in the Trash offers "Copy"; it says "Nothing to save. Copy some text first." | not re-run on p6 | S | ui/main_window.slint (Trash rows) |
-| L5 | Details keeps "Used: Never" right after a paste | blind5 L17 | S | controller/main_ctl/detail.rs |
-| L6 | After restoring a backup by keyboard, focus jumps to "Open data folder" | - | S | ui/settings.slint |
-| L7 | A data file that cannot be opened (folder in its place) says "Another program is using your library"; contrived | - | S | app/src/open_failure.rs |
+| L4 | A deleted board in the Trash offers "Copy"; it says "Nothing to save. Copy some text first." | still | S | ui/main_window.slint (Trash rows) |
+| L5 | Details keeps "Used: Never" right after a paste | still, blind5 L17 | S | controller/main_ctl/detail.rs |
+| L6 | After restoring a backup by keyboard, focus jumps to "Open data folder" | still | S | ui/settings.slint |
+| L7 | A data file that cannot be opened (folder in its place) says "Another program is using your library"; contrived | still | S | app/src/open_failure.rs |
 | L8 | The "in use" start window has only Open data folder and Quit, no Try again | - | S | ui/startup_failure.slint |
 | L9 | "Already saved as Thanks for your message, we will reply w in ..." cuts mid-word, no quotes or ellipsis | still | S | ui/editors.slint |
 | L10 | Template items are titled with raw `{field:Name\|Sam}` code in list, Details and fill form | still | M | title derivation; ui/template_fill.slint |
