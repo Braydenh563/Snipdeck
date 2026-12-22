@@ -666,7 +666,7 @@ fn long_parent_chains_cost_in_proportion() {
     let deep = decode_archive(Cursor::new(groups), "x", at(1), &opts());
     assert!(matches!(deep, Err(Error::Malformed { .. })));
     assert!(
-        started.elapsed() < std::time::Duration::from_secs(60),
+        started.elapsed() < std::time::Duration::from_mins(1),
         "{:?}",
         started.elapsed()
     );

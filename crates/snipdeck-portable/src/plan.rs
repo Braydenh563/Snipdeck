@@ -17,9 +17,9 @@
 use std::collections::{BTreeSet, HashMap, HashSet};
 
 use snipdeck_core::{
-    BlobRef, Board, BoardId, Content, FileEntry, Format, FormatKind, Formats, Group, GroupId, Item,
-    ItemId, ItemKind, ItemLabel, List, ListAccent, ListIcon, ListId, ListView, Name, Placement,
-    Sort, Tag, TagId, Timestamp, Trigger,
+    BlobRef, Board, BoardId, Content, FileEntry, Format, FormatKind, Formats, Group, Item, ItemId,
+    ItemKind, ItemLabel, List, ListAccent, ListIcon, ListId, ListView, Name, Placement, Sort, Tag,
+    TagId, Timestamp, Trigger,
 };
 use snipdeck_store::crypto::{DataKey, Slot};
 use snipdeck_store::{
@@ -673,44 +673,33 @@ fn write(
                 }
                 report.items_added += 1;
             }
-            make_groups(lib, list_id, &plan_list.groups, &members)?;
+            make_groups(lib, list_id, &plan_list.groups, members)?;
         }
     }
     Ok(())
 }
 
-/// Makes a list's groups, the deepest first so that a parent can take the groups nested in it
-/// where they stand. Items skipped as duplicates leave their group short; a group left with
-/// nothing in it (and nothing nested in it) is not made.
+/// Makes a list's groups. Items skipped as duplicates leave their group short; a group left
+/// with nothing in it (and nothing nested in it) is not made.
 fn make_groups(
     lib: &mut Batch<'_>,
     list: ListId,
     groups: &[PlanGroup],
-    members: &[Vec<ItemId>],
+    members: Vec<Vec<ItemId>>,
 ) -> Result<()> {
-    // The groups made so far inside each group.
-    let mut inside: Vec<Vec<GroupId>> = vec![Vec::new(); groups.len()];
-    // A parent comes before the groups nested in it, so going backwards finds children first.
-    for index in (0..groups.len()).rev() {
-        let plan = &groups[index];
-        let mut children = std::mem::take(&mut inside[index]);
-        children.reverse();
-        let ids = &members[index];
-        if ids.is_empty() && children.is_empty() {
-            continue;
-        }
+    if groups.is_empty() {
+        return Ok(());
+    }
+    // A parent comes before the groups nested in it.
+    let mut made: Vec<(Group, Vec<ItemId>)> = Vec::with_capacity(groups.len());
+    for (plan, ids) in groups.iter().zip(members) {
         let mut group = Group::new(list, plan.name.clone());
         group.collapsed = plan.collapsed;
         group.colour = plan.colour;
-        if children.is_empty() {
-            lib.create_group(&group, ids)?;
-        } else {
-            lib.restore_group(&group, ids, &children)?;
-        }
-        if let Some(parent) = plan.parent {
-            inside[parent].push(group.id);
-        }
+        group.parent = plan.parent.map(|p| made[p].0.id);
+        made.push((group, ids));
     }
+    lib.import_groups(list, &made)?;
     Ok(())
 }
 
