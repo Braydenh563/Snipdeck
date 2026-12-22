@@ -58,10 +58,10 @@ use windows::Win32::UI::WindowsAndMessaging::AllowSetForegroundWindow;
 use windows::core::{HSTRING, PCWSTR, PWSTR};
 
 use crate::error::Error;
-use crate::handover::{Mailbox, Request, SECTION_BYTES};
+use crate::handover::{Mailbox, Request, SECTION_BYTES, was_delivered};
 use crate::instance_names::{
-    AppIdError, ack_event_name, lock_mutex_name, mutex_name, quit_event_name, raise_event_name,
-    section_name, trusted_object,
+    AppIdError, ObjectSecurity, ack_event_name, believable, lock_mutex_name, mutex_name,
+    quit_event_name, raise_event_name, section_name,
 };
 use crate::win_logic::{
     ACK_TIMEOUT_MS, HandoverNext, LOCK_TIMEOUT_MS, MAX_HANDOVER_ATTEMPTS, SAVE_JOIN_MS, WaitEvent,
@@ -186,7 +186,7 @@ pub fn is_elevated() -> bool {
 
 /// The owner SID and the mandatory label (as SDDL) of a kernel object; `None` when Windows will
 /// not say.
-fn object_security(handle: HANDLE) -> Option<(String, String)> {
+fn object_security(handle: HANDLE) -> ObjectSecurity {
     let mut owner = PSID::default();
     let mut descriptor = PSECURITY_DESCRIPTOR::default();
     // SAFETY: an open handle and valid out pointers; `owner` points into `descriptor`, which is a
@@ -203,8 +203,11 @@ fn object_security(handle: HANDLE) -> Option<(String, String)> {
             Some(&raw mut descriptor),
         )
     };
+    if status == ERROR_ACCESS_DENIED {
+        return ObjectSecurity::Refused;
+    }
     if status != ERROR_SUCCESS {
-        return None;
+        return ObjectSecurity::Unreadable(format!("GetSecurityInfo: {}", status.0));
     }
     let owner = sid_text(owner).ok();
     let mut text = PWSTR::null();
@@ -227,7 +230,10 @@ fn object_security(handle: HANDLE) -> Option<(String, String)> {
     });
     // SAFETY: the block came from `GetSecurityInfo` and is freed once.
     let _ = unsafe { LocalFree(Some(HLOCAL(descriptor.0))) };
-    Some((owner?, label?))
+    match (owner, label) {
+        (Some(owner), Some(label)) => ObjectSecurity::Read { owner, label },
+        _ => ObjectSecurity::Unreadable("no owner or label in the descriptor".to_owned()),
+    }
 }
 
 /// A security descriptor that grants the current user everything and nobody else anything, with a
@@ -287,7 +293,8 @@ impl Drop for OwnerOnly {
 struct Section {
     view: *mut u8,
     handle: Handle,
-    /// `false`: something else made it first and it must not be given a request, or believed.
+    /// `false`: something else made it first. It is not mapped (`view` is null), so nothing is
+    /// written into it or believed, and its size cannot stop a start.
     trusted: bool,
 }
 
@@ -303,7 +310,7 @@ impl Section {
         name: &HSTRING,
         attributes: &SECURITY_ATTRIBUTES,
         own_sid: &str,
-    ) -> Result<Self, Error> {
+    ) -> Result<Self, OpenError> {
         // SAFETY: a pagefile-backed mapping (`INVALID_HANDLE_VALUE`) of `SECTION_BYTES` with a named,
         // owner-only descriptor; `name` outlives the call.
         let handle = unsafe {
@@ -316,28 +323,42 @@ impl Section {
                 PCWSTR(name.as_ptr()),
             )
         }
-        .map_err(|e| Error::from_windows("CreateFileMappingW", &e))?;
+        .map_err(|e| {
+            if e.code() == ERROR_ACCESS_DENIED.to_hresult() {
+                OpenError::Denied
+            } else {
+                OpenError::Failed(Error::from_windows("CreateFileMappingW", &e))
+            }
+        })?;
         // SAFETY: reads this thread's last error, set by the call just above.
         let existed = unsafe { GetLastError() } == ERROR_ALREADY_EXISTS;
         let handle = Handle(handle);
-        // A question Windows will not answer counts as a yes: the check never stops a start.
-        let trusted = !existed
-            || object_security(handle.raw())
-                .is_none_or(|(owner, label)| trusted_object(own_sid, &owner, &label));
+        if existed && !believable(own_sid, &object_security(handle.raw())) {
+            return Ok(Self {
+                view: std::ptr::null_mut(),
+                handle,
+                trusted: false,
+            });
+        }
         // SAFETY: a valid mapping handle with full access; the whole section.
         let view = unsafe { MapViewOfFile(handle.raw(), FILE_MAP_ALL_ACCESS, 0, 0, SECTION_BYTES) };
         if view.Value.is_null() {
-            return Err(Error::Unavailable("could not map the hand-over section"));
+            return Err(OpenError::Failed(Error::Unavailable(
+                "could not map the hand-over section",
+            )));
         }
         Ok(Self {
             view: view.Value.cast::<u8>(),
             handle,
-            trusted,
+            trusted: true,
         })
     }
 
     /// Runs `f` on the mailbox. The caller follows the module's protocol.
     fn with_mailbox<R>(&self, f: impl FnOnce(&mut Mailbox<'_>) -> R) -> Option<R> {
+        if self.view.is_null() {
+            return None;
+        }
         // SAFETY: the view maps `SECTION_BYTES` bytes and stays mapped while `self` lives; the slice
         // does not outlive this call, and the lock / event protocol keeps writers apart.
         let bytes = unsafe { std::slice::from_raw_parts_mut(self.view, SECTION_BYTES) };
@@ -347,12 +368,15 @@ impl Section {
 
 impl Drop for Section {
     fn drop(&mut self) {
-        // SAFETY: the view came from `MapViewOfFile` and is unmapped once; the handle closes after.
-        let _ = unsafe {
-            UnmapViewOfFile(MEMORY_MAPPED_VIEW_ADDRESS {
-                Value: self.view.cast::<c_void>(),
-            })
-        };
+        if !self.view.is_null() {
+            // SAFETY: the view came from `MapViewOfFile` and is unmapped once; the handle closes
+            // after.
+            let _ = unsafe {
+                UnmapViewOfFile(MEMORY_MAPPED_VIEW_ADDRESS {
+                    Value: self.view.cast::<c_void>(),
+                })
+            };
+        }
         let _ = &self.handle;
     }
 }
@@ -364,6 +388,8 @@ struct Objects {
     raise: Handle,
     quit: Handle,
     ack: Arc<Handle>,
+    /// `false`: something else made the ack event, so a signal on it proves nothing.
+    ack_trusted: bool,
     lock: Handle,
     section: Arc<Section>,
     already_running: bool,
@@ -380,7 +406,7 @@ fn create_event(
     name: &HSTRING,
     attributes: &SECURITY_ATTRIBUTES,
     what: &'static str,
-) -> Result<Handle, OpenError> {
+) -> Result<(Handle, bool), OpenError> {
     // SAFETY: `name` is a NUL-terminated wide string that outlives the call; owner-only
     // attributes; auto-reset (`bmanualreset == false`), initially not signaled.
     match unsafe {
@@ -391,7 +417,11 @@ fn create_event(
             PCWSTR(name.as_ptr()),
         )
     } {
-        Ok(h) => Ok(Handle(h)),
+        Ok(h) => {
+            // SAFETY: reads this thread's last error, set by the call just above.
+            let existed = unsafe { GetLastError() } == ERROR_ALREADY_EXISTS;
+            Ok((Handle(h), existed))
+        }
         Err(e) if e.code() == ERROR_ACCESS_DENIED.to_hresult() => Err(OpenError::Denied),
         Err(e) => Err(OpenError::Failed(Error::from_windows(what, &e))),
     }
@@ -420,6 +450,14 @@ fn create_mutex(
     }
 }
 
+/// An unnamed auto-reset event that nothing else can reach.
+fn private_event() -> Result<Handle, OpenError> {
+    // SAFETY: an anonymous event, initially not signaled, default security.
+    unsafe { CreateEventW(None, false, false, PCWSTR::null()) }
+        .map(Handle)
+        .map_err(|e| OpenError::Failed(Error::from_windows("CreateEventW", &e)))
+}
+
 impl Objects {
     /// Creates or opens every object. The events and the section come *before* the mutex so a second
     /// launch can signal even if the first has not started waiting yet.
@@ -432,12 +470,20 @@ impl Objects {
             r.map(HSTRING::from)
                 .map_err(|e| OpenError::Failed(app_id_error(e)))
         };
-        let raise = create_event(&name(raise_event_name(app_id))?, attributes, "CreateEventW")?;
-        let quit = create_event(&name(quit_event_name(app_id))?, attributes, "CreateEventW")?;
-        let ack = create_event(&name(ack_event_name(app_id))?, attributes, "CreateEventW")?;
+        let (raise, _) =
+            create_event(&name(raise_event_name(app_id))?, attributes, "CreateEventW")?;
+        let (mut quit, quit_existed) =
+            create_event(&name(quit_event_name(app_id))?, attributes, "CreateEventW")?;
+        // Someone else's quit event is not listened to: a private one that is never signaled
+        // takes its place.
+        if quit_existed && !believable(own_sid, &object_security(quit.raw())) {
+            quit = private_event()?;
+        }
+        let (ack, ack_existed) =
+            create_event(&name(ack_event_name(app_id))?, attributes, "CreateEventW")?;
+        let ack_trusted = !ack_existed || believable(own_sid, &object_security(ack.raw()));
         let (lock, _) = create_mutex(&name(lock_mutex_name(app_id))?, attributes, "CreateMutexW")?;
-        let section = Section::create(&name(section_name(app_id))?, attributes, own_sid)
-            .map_err(OpenError::Failed)?;
+        let section = Section::create(&name(section_name(app_id))?, attributes, own_sid)?;
         let (mutex, already_running) =
             create_mutex(&name(mutex_name(app_id))?, attributes, "CreateMutexW")?;
         Ok(Self {
@@ -445,6 +491,7 @@ impl Objects {
             raise,
             quit,
             ack: Arc::new(ack),
+            ack_trusted,
             lock,
             section: Arc::new(section),
             already_running,
@@ -508,6 +555,8 @@ pub struct SingleInstance {
     _marker: Option<Handle>,
     /// Why the marker could not be created (the app logs it; Setup then cannot see a running app).
     marker_error: Option<String>,
+    /// Why the hand-over section could not be checked or believed (the app logs it).
+    check_warning: Option<String>,
 }
 
 impl std::fmt::Debug for SingleInstance {
@@ -521,6 +570,12 @@ impl SingleInstance {
     #[must_use]
     pub fn marker_error(&self) -> Option<&str> {
         self.marker_error.as_deref()
+    }
+
+    /// Why the hand-over section could not be checked, or was not believed, if so (for the log).
+    #[must_use]
+    pub fn check_warning(&self) -> Option<&str> {
+        self.check_warning.as_deref()
     }
 
     /// Claims the instance for `app_id`, or hands `request` to the instance that has it.
@@ -554,15 +609,19 @@ impl SingleInstance {
                 Err(OpenError::Failed(e)) => return Err(e),
             };
             if !objects.already_running {
-                return Self::become_first(objects, on_request, on_quit);
-            }
-            // Someone else's section: the request (a file path, say) is not written into it.
-            if !objects.section.trusted {
-                return Ok(Acquired::Second(Delivery::Unresponsive));
+                return Self::become_first(objects, &sid, on_request, on_quit);
             }
             let event = hand_over(&objects, request);
             match after_handover(attempt, event) {
-                HandoverNext::Done => return Ok(Acquired::Second(Delivery::Delivered)),
+                HandoverNext::Done => {
+                    let delivered =
+                        was_delivered(objects.section.trusted, objects.ack_trusted, request);
+                    return Ok(Acquired::Second(if delivered {
+                        Delivery::Delivered
+                    } else {
+                        Delivery::Unresponsive
+                    }));
+                }
                 HandoverNext::Unresponsive => {
                     return Ok(Acquired::Second(Delivery::Unresponsive));
                 }
@@ -578,9 +637,18 @@ impl SingleInstance {
 
     fn become_first(
         objects: Objects,
+        own_sid: &str,
         on_request: impl Fn(Request, Ack) + Send + 'static,
         on_quit: impl Fn() + Send + 'static,
     ) -> Result<Acquired, Error> {
+        // Checked even when this launch made it, so a check that does not work shows in the log.
+        let check_warning = match object_security(objects.section.handle.raw()) {
+            ObjectSecurity::Unreadable(why) => Some(why),
+            security if !believable(own_sid, &security) => {
+                Some("the hand-over section is not believed".to_owned())
+            }
+            _ => None,
+        };
         // SAFETY: no arguments.
         let pid = unsafe { GetCurrentProcessId() };
         objects
@@ -653,6 +721,7 @@ impl SingleInstance {
             _mutex: mutex,
             _marker: marker,
             marker_error,
+            check_warning,
         }))
     }
 }
@@ -688,12 +757,15 @@ fn hand_over(objects: &Objects, request: &Request) -> WaitEvent {
         std::thread::sleep(Duration::from_millis(25));
         waited += 25;
     }
-    let owner = objects.section.with_mailbox(|mailbox| {
+    let written = objects.section.with_mailbox(|mailbox| {
         mailbox.put(request);
         mailbox.owner()
     });
-    let Some(owner) = owner else {
-        return WaitEvent::NotReached;
+    // Someone else's section holds nothing of ours: the signal alone shows the running Panel.
+    let owner = match written {
+        Some(owner) => owner,
+        None if !objects.section.trusted => None,
+        None => return WaitEvent::NotReached,
     };
     // SAFETY: a valid auto-reset event: drop an answer left over from an earlier, timed-out launch.
     let _ = unsafe { ResetEvent(objects.ack.raw()) };
@@ -713,7 +785,7 @@ fn hand_over(objects: &Objects, request: &Request) -> WaitEvent {
     let process = owner
         .and_then(|pid| unsafe { OpenProcess(PROCESS_SYNCHRONIZE, false, pid) }.ok())
         .map(Handle);
-    if !waits_for_ack(request) {
+    if objects.section.trusted && !waits_for_ack(request) {
         // A first instance that has already exited cannot take the files: start over, as for any
         // other request.
         // SAFETY: a valid process handle with `SYNCHRONIZE`; a zero wait only reads its state.

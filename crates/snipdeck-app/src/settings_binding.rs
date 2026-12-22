@@ -1594,8 +1594,10 @@ where
     pub fn import_file(&self, path: PathBuf) {
         match path.to_str().and_then(unc_server).map(SharedString::from) {
             Some(server) => {
+                let shown = SharedString::from(path.to_string_lossy().as_ref());
                 self.core.state.borrow_mut().network_file = Some(path);
                 if let Some(window) = self.core.window.upgrade() {
+                    window.set_network_file_path(shown);
                     window.set_network_file_server(server);
                 }
             }
@@ -2977,6 +2979,7 @@ where
             window.on_close_requested(move || {
                 // A test that was still waiting for its press ends with the page.
                 core.act(Controller::stop_hotkey_test);
+                core.network_file_answered(false);
                 if let Some(window) = weak.upgrade() {
                     window.invoke_reset_asks();
                     crate::closed_window::hide(&window);
@@ -2989,6 +2992,7 @@ where
             let weak = window.as_weak();
             window.window().on_close_requested(move || {
                 core.act(Controller::stop_hotkey_test);
+                core.network_file_answered(false);
                 if let Some(window) = weak.upgrade() {
                     window.invoke_reset_asks();
                     crate::closed_window::hide(&window);

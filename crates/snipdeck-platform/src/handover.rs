@@ -240,6 +240,14 @@ fn is_absolute_windows_path(path: &str) -> bool {
     cfg!(not(windows)) && path.starts_with('/')
 }
 
+/// Whether an answered hand-over really delivered `request`: the answer has to come from an event
+/// that can be believed, and a request that was not written (an untrusted mailbox) only shows the
+/// Panel.
+#[must_use]
+pub fn was_delivered(mailbox_trusted: bool, ack_trusted: bool, request: &Request) -> bool {
+    ack_trusted && (mailbox_trusted || matches!(request, Request::Show))
+}
+
 /// Whether `request` makes the running Snipdeck read files the launch names. An elevated copy
 /// refuses these from a later launch: its mailbox is writable at normal integrity.
 #[must_use]
@@ -611,6 +619,15 @@ mod tests {
             parse_url(&format!("snipdeck://{}", "a".repeat(80))),
             Err(RequestError::Shape)
         );
+    }
+
+    #[test]
+    fn delivery_needs_a_believable_answer_and_a_written_request() {
+        let file = Request::OpenFile(r"C:\a.snipdeck".into());
+        assert!(was_delivered(true, true, &file));
+        assert!(!was_delivered(false, true, &file));
+        assert!(was_delivered(false, true, &Request::Show));
+        assert!(!was_delivered(true, false, &Request::Show));
     }
 
     #[test]

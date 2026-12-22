@@ -610,6 +610,7 @@ export component SettingsPage inherits Window {
     // A .snipdeck file on a network share was opened from outside: the computer's name while the
     // question is open, "" otherwise. Nothing has touched the file yet.
     in property <string> network-file-server: "";
+    in property <string> network-file-path: "";
     callback network-file-open();
     callback network-file-cancel();
     // The host checks `typed` again: only the exact word erases.
@@ -2521,7 +2522,7 @@ export component SettingsPage inherits Window {
 
     network-ask := Dialog {
         title: @tr("Open a file from {}?", root.network-file-server);
-        body: @tr("The file is on another computer. Opening it may send that computer your Windows sign-in details, so open it only if you trust it.");
+        body: root.network-file-path + "\n\n" + @tr("The file is on another computer. Opening it may send that computer your Windows sign-in details, so open it only if you trust it.");
         // Cancel has the focus: Enter never opens.
         variant: DialogVariant.destructive;
         open: root.network-file-server != "";

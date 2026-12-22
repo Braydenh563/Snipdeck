@@ -416,6 +416,9 @@ mod imp {
                     if let Some(why) = guard.marker_error() {
                         crate::trace!("installer marker mutex: {why}");
                     }
+                    if let Some(why) = guard.check_warning() {
+                        crate::warn!("single instance: {why}");
+                    }
                     keep_alive.push(Box::new(guard));
                 }
                 Ok(Acquired::Second(Delivery::Delivered)) => return Ok(Start::AlreadyRunning),
