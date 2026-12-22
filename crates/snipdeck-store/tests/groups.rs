@@ -369,6 +369,21 @@ fn set_item_group_sets_the_exact_membership_without_moving_the_item() {
     assert_healthy(&s);
 }
 
+/// Rows that are together already keep their place when they become a group, also past a trashed
+/// row between them: that one goes back to where it was.
+#[test]
+fn grouping_two_rows_leaves_the_trashed_one_between_them_in_its_place() {
+    let mut s = store();
+    let (l, id) = five(&mut s);
+    s.trash(Trashable::Item(id[1]), at(5)).unwrap();
+    s.create_group(&Group::new(l, name("Group")), &[id[0], id[2]])
+        .unwrap();
+    let group = s.groups_of(l).unwrap()[0].group.id;
+    s.delete_group(group, GroupDelete::Keep).unwrap();
+    s.restore(Trashable::Item(id[1])).unwrap();
+    assert_eq!(titles(&s, l), ["A", "B", "C", "D", "E"]);
+}
+
 /// Two imported groups whose rows alternate: every other row moves. Returns the steps taken.
 fn cost_of_interleaved(rows: usize) -> u64 {
     let mut s = store();

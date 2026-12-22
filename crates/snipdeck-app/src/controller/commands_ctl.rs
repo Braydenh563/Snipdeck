@@ -216,7 +216,7 @@ where
                 self.main_toggle_panel();
                 self.teach_shortcut(HotkeyAction::TogglePanel);
             }
-            Command::Undo => self.undo(),
+            Command::Undo => self.main_undo_key(),
             Command::Redo => self.redo(),
             Command::NewBoard => self.main_new_board(),
             Command::ManageBoards => self.main_manage_boards_open(),

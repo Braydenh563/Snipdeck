@@ -5,10 +5,10 @@ use std::time::Duration;
 
 use crate::{
     error::Error as ServiceError,
-    hello::{HelloAuthenticator, HelloAvailability, HelloError},
-    keys::{KeyEvent, Modifiers},
+    hello::{HelloAuthenticator, HelloAvailability, HelloError, HelloKey, HelloKeyId},
+    keys::{Key, KeyEvent, Modifiers},
     payload::Payload,
-    pipeline::{Clipboard, Error, Keyboard, Timing},
+    pipeline::{Clipboard, Error, Keyboard, PutBack, Timing},
     system_look::{SystemLook, SystemLookSource},
     tray::{Gesture, MenuLine, Reaction, Tray, TrayEntry, TrayEvent, TrayLabels, TrayModel},
 };
@@ -51,8 +51,16 @@ pub struct FakeClipboard {
     pub snapshot_partial: bool,
     /// What `restore` returns.
     pub restore_result: Option<Result<bool, Error>>,
-    /// What `restore_forced` returns.
-    pub restore_forced_result: Option<Result<(), Error>>,
+    /// What `restore_forced` returns (a `Partly` gets the number it left).
+    pub restore_forced_result: Option<Result<PutBack, Error>>,
+    /// The text on the clipboard cannot be read just now (another program holds it).
+    pub unreadable: bool,
+    /// How many `read_rich` calls find the clipboard busy.
+    pub rich_busy: u32,
+    /// The user copies this right before the next `read_rich`.
+    pub copied_before_rich: Option<Payload>,
+    /// The user copies this text while `restore_forced` waits for the clipboard.
+    pub copied_before_restore: Option<Payload>,
     /// Text a Target puts on the clipboard when sent Ctrl+C, once this many text reads have
     /// passed since the latest write (`ClipboardText::read_text`): the selection of the app.
     pub copy_arrives: Option<(u32, String)>,
@@ -100,6 +108,10 @@ pub struct FakeClipboard {
     pub never_confirm: bool,
     /// How many times the app asked to delete the files that pastes left in the temp folder.
     pub pasted_files_forgotten: u32,
+    /// How many private payloads were written: each stands for one folder of decrypted files.
+    pub pasted_files_made: u64,
+    /// The folders up to this one are deleted.
+    pub pasted_files_gone: u64,
     /// How many of those asks waited for the deletion to finish (the quit's) instead of leaving
     /// it to a background thread.
     pub pasted_files_forgotten_waited: u32,
@@ -141,6 +153,20 @@ impl FakeClipboard {
         self.current_idx = self.written.len().checked_sub(1);
         self.known_len = self.written.len();
         self.restored = None;
+    }
+
+    /// The user, or another program, copies `payload`.
+    pub fn user_copies(&mut self, payload: Payload) {
+        self.written.push(payload);
+        self.note_written();
+        self.sequence += 1;
+    }
+
+    /// Another program empties the clipboard.
+    pub fn is_emptied(&mut self) {
+        self.current_idx = None;
+        self.known_len = self.written.len();
+        self.sequence += 1;
     }
 
     /// The clipboard is put back to what `snapshot` held.
@@ -197,6 +223,7 @@ impl Clipboard for FakeClipboard {
         if self.fail_write || !self.may_write() {
             return Err(Error::Clipboard("busy".into()));
         }
+        self.pasted_files_made += u64::from(payload.is_private());
         self.written.push(payload.clone());
         self.note_written();
         self.sequence += 1;
@@ -208,6 +235,7 @@ impl Clipboard for FakeClipboard {
         if self.fail_write || !self.may_write() {
             return Err(Error::Clipboard("busy".into()));
         }
+        self.pasted_files_made += u64::from(payload.is_private());
         self.written.push(payload.clone());
         self.note_written();
         self.sequence += 1;
@@ -224,27 +252,45 @@ impl Clipboard for FakeClipboard {
             self.unconfirmed_polls -= 1;
             return false;
         }
-        true
+        // Somebody else's content since: Windows says so by the owner.
+        self.write_sequence == Some(self.sequence)
     }
     fn is_complete(&self, (): &()) -> bool {
         !self.incomplete_snapshot && !self.snapshot_partial
     }
     fn restore(&mut self, (): (), (): ()) -> Result<bool, Error> {
         self.log.push("restore".into());
-        let result = self.restore_result.clone().unwrap_or(Ok(true));
+        let newer = self.copied_before_restore.take();
+        let changed = newer.is_some();
+        if let Some(copied) = newer {
+            self.user_copies(copied);
+        }
+        let result = self.restore_result.clone().unwrap_or(Ok(!changed));
         if matches!(result, Ok(true)) {
             self.put_back();
         }
         result
     }
-    fn restore_forced(&mut self, (): &()) -> Result<(), Error> {
+    fn restore_forced(&mut self, (): &(), sequence: u32) -> Result<PutBack, Error> {
         self.log.push("restore_forced".into());
-        let result = self.restore_forced_result.clone().unwrap_or(Ok(()));
-        if result.is_ok() {
-            self.written.truncate(self.snapshot_len);
-            self.put_back();
+        if let Some(copied) = self.copied_before_restore.take() {
+            self.user_copies(copied);
         }
-        result
+        let result = self
+            .restore_forced_result
+            .clone()
+            .unwrap_or(Ok(PutBack::Whole))?;
+        if self.sequence != sequence {
+            return Ok(PutBack::Changed);
+        }
+        if matches!(result, PutBack::Partly(_)) {
+            self.written.truncate(self.snapshot_len);
+            self.is_emptied();
+            return Ok(PutBack::Partly(self.sequence));
+        }
+        self.written.truncate(self.snapshot_len);
+        self.put_back();
+        Ok(result)
     }
 }
 
@@ -261,6 +307,8 @@ pub struct FakeKeyboard {
     pub fail: bool,
     /// Make `send` take only this many events, then fail like Windows does with a part.
     pub accept_only: Option<usize>,
+    /// How many more batches go out before `send` fails (`None`: no limit).
+    pub sends_left: Option<u32>,
 }
 
 impl Keyboard for FakeKeyboard {
@@ -275,10 +323,20 @@ impl Keyboard for FakeKeyboard {
         if self.fail {
             return Err(Error::Input("blocked".into()));
         }
+        if let Some(left) = &mut self.sends_left {
+            if *left == 0 {
+                return Err(Error::Input("blocked".into()));
+            }
+            *left -= 1;
+        }
         if let Some(sent) = self.accept_only {
             return Err(Error::PartialInput {
                 sent,
                 of: events.len(),
+                acted: events
+                    .iter()
+                    .rposition(|e| e.down && !matches!(e.key, Key::Modifier(_)))
+                    .is_some_and(|last| last < sent),
             });
         }
         self.sent.push(events.to_vec());
@@ -688,7 +746,8 @@ mod tests {
     }
 }
 
-/// A deterministic Hello for tests: set the outcomes, count the prompts. `Debug` hides the secret.
+/// A deterministic Hello for tests: set the outcomes, count the prompts. One fake stands for one
+/// Windows user: libraries that share it see each other's keys. `Debug` hides the secret.
 pub struct FakeHello {
     state: Mutex<FakeHelloState>,
 }
@@ -701,9 +760,10 @@ struct FakeHelloState {
     jitter: bool,
     prompts: usize,
     creates: usize,
-    /// Whether the credential exists (made by `ensure_credential`, gone after `delete_credential`).
-    exists: bool,
+    /// The keys that exist (made by `ensure_credential`, gone after `delete_credential`).
+    keys: std::collections::BTreeSet<HelloKey>,
     deletions: usize,
+    delete: Result<(), HelloError>,
 }
 
 impl std::fmt::Debug for FakeHello {
@@ -721,7 +781,7 @@ impl Default for FakeHello {
 }
 
 impl FakeHello {
-    /// Ready, everything succeeds, one fixed credential.
+    /// Ready, everything succeeds, no key yet.
     #[must_use]
     pub fn new() -> Self {
         Self {
@@ -733,8 +793,9 @@ impl FakeHello {
                 jitter: false,
                 prompts: 0,
                 creates: 0,
-                exists: false,
+                keys: std::collections::BTreeSet::new(),
                 deletions: 0,
+                delete: Ok(()),
             }),
         }
     }
@@ -754,6 +815,11 @@ impl FakeHello {
     /// Sets the outcome of `ensure_credential`.
     pub fn set_ensure(&self, value: Result<(), HelloError>) {
         self.with(|s| s.ensure = value);
+    }
+
+    /// Sets the outcome of `delete_credential`; the key stays when it is an error.
+    pub fn set_delete(&self, value: Result<(), HelloError>) {
+        self.with(|s| s.delete = value);
     }
 
     /// Sets the outcome of `sign_challenge` (`Ok` signs normally).
@@ -784,10 +850,26 @@ impl FakeHello {
         self.with(|s| s.creates)
     }
 
-    /// Whether the credential exists now.
+    /// Whether any key exists now.
     #[must_use]
     pub fn credential_exists(&self) -> bool {
-        self.with(|s| s.exists)
+        self.with(|s| !s.keys.is_empty())
+    }
+
+    /// The keys that exist now.
+    #[must_use]
+    pub fn keys(&self) -> Vec<HelloKey> {
+        self.with(|s| s.keys.iter().cloned().collect())
+    }
+
+    /// Makes the key that earlier builds shared between libraries.
+    pub fn add_shared_key(&self) {
+        self.with(|s| s.keys.insert(HelloKey::Shared));
+    }
+
+    /// Windows loses every key, as after a PIN reset.
+    pub fn lose_keys(&self) {
+        self.with(|s| s.keys.clear());
     }
 
     /// Every OS prompt so far: credentials made plus signatures asked for.
@@ -808,32 +890,38 @@ impl HelloAuthenticator for FakeHello {
         self.with(|s| s.availability)
     }
 
-    fn ensure_credential(&self) -> Result<(), HelloError> {
+    fn ensure_credential(&self, id: &HelloKeyId) -> Result<(), HelloError> {
         self.with(|s| {
             s.creates += 1;
             s.ensure?;
-            s.exists = true;
+            s.keys.insert(HelloKey::Own(id.clone()));
             Ok(())
         })
     }
 
-    fn delete_credential(&self) -> Result<(), HelloError> {
+    fn delete_credential(&self, id: &HelloKeyId) -> Result<(), HelloError> {
         self.with(|s| {
             s.deletions += 1;
-            s.exists = false;
+            s.delete?;
+            s.keys.remove(&HelloKey::Own(id.clone()));
             Ok(())
         })
     }
 
-    fn sign_challenge(&self, challenge: &[u8]) -> Result<zeroize::Zeroizing<Vec<u8>>, HelloError> {
+    fn sign_challenge(
+        &self,
+        key: &HelloKey,
+        challenge: &[u8],
+    ) -> Result<zeroize::Zeroizing<Vec<u8>>, HelloError> {
         self.with(|s| {
             // Like Windows: a missing credential is found before any prompt.
-            if !s.exists {
+            if !s.keys.contains(key) {
                 return Err(HelloError::Removed);
             }
             s.prompts += 1;
             s.sign?;
             let mut out = s.secret.clone();
+            out.extend_from_slice(key.windows_name().as_bytes());
             out.extend_from_slice(challenge);
             if s.jitter {
                 out.extend_from_slice(&s.prompts.to_le_bytes());
@@ -847,36 +935,60 @@ impl HelloAuthenticator for FakeHello {
 mod hello_tests {
     use super::*;
 
+    fn id() -> HelloKeyId {
+        HelloKeyId::parse(&"a".repeat(32)).unwrap()
+    }
+
+    fn own() -> HelloKey {
+        HelloKey::Own(id())
+    }
+
+    #[test]
+    fn keys_are_apart() {
+        let hello = FakeHello::new();
+        hello.add_shared_key();
+        hello.ensure_credential(&id()).unwrap();
+        assert_ne!(
+            hello.sign_challenge(&own(), b"c").unwrap(),
+            hello.sign_challenge(&HelloKey::Shared, b"c").unwrap()
+        );
+        hello.delete_credential(&id()).unwrap();
+        assert_eq!(hello.keys(), [HelloKey::Shared]);
+    }
+
     #[test]
     fn signatures_are_repeatable_until_the_credential_changes() {
         let hello = FakeHello::new();
-        hello.ensure_credential().unwrap();
-        let a = hello.sign_challenge(b"c").unwrap();
-        assert_eq!(a, hello.sign_challenge(b"c").unwrap());
+        hello.ensure_credential(&id()).unwrap();
+        let a = hello.sign_challenge(&own(), b"c").unwrap();
+        assert_eq!(a, hello.sign_challenge(&own(), b"c").unwrap());
         hello.replace_credential(b"other");
-        assert_ne!(a, hello.sign_challenge(b"c").unwrap());
+        assert_ne!(a, hello.sign_challenge(&own(), b"c").unwrap());
         assert_eq!(hello.prompts(), 3);
     }
 
     #[test]
     fn non_deterministic_mode_differs_each_time() {
         let hello = FakeHello::new();
-        hello.ensure_credential().unwrap();
+        hello.ensure_credential(&id()).unwrap();
         hello.set_non_deterministic(true);
         assert_ne!(
-            hello.sign_challenge(b"c").unwrap(),
-            hello.sign_challenge(b"c").unwrap()
+            hello.sign_challenge(&own(), b"c").unwrap(),
+            hello.sign_challenge(&own(), b"c").unwrap()
         );
     }
 
     #[test]
     fn cancel_and_removed_map_to_errors() {
         let hello = FakeHello::new();
-        hello.ensure_credential().unwrap();
+        hello.ensure_credential(&id()).unwrap();
         hello.set_sign(Err(HelloError::Cancelled));
-        assert_eq!(hello.sign_challenge(b"c"), Err(HelloError::Cancelled));
+        assert_eq!(
+            hello.sign_challenge(&own(), b"c"),
+            Err(HelloError::Cancelled)
+        );
         hello.set_sign(Err(HelloError::Removed));
-        assert_eq!(hello.sign_challenge(b"c"), Err(HelloError::Removed));
+        assert_eq!(hello.sign_challenge(&own(), b"c"), Err(HelloError::Removed));
     }
 
     #[test]
@@ -886,17 +998,17 @@ mod hello_tests {
         hello.set_availability(HelloAvailability::NotSetUp);
         assert_eq!(hello.availability(), HelloAvailability::NotSetUp);
         hello.set_ensure(Err(HelloError::Cancelled));
-        assert_eq!(hello.ensure_credential(), Err(HelloError::Cancelled));
+        assert_eq!(hello.ensure_credential(&id()), Err(HelloError::Cancelled));
     }
 
     #[test]
     fn a_missing_credential_is_removed_without_a_prompt() {
         let hello = FakeHello::new();
-        assert_eq!(hello.sign_challenge(b"c"), Err(HelloError::Removed));
-        hello.ensure_credential().unwrap();
+        assert_eq!(hello.sign_challenge(&own(), b"c"), Err(HelloError::Removed));
+        hello.ensure_credential(&id()).unwrap();
         assert!(hello.credential_exists());
-        hello.delete_credential().unwrap();
-        assert_eq!(hello.sign_challenge(b"c"), Err(HelloError::Removed));
+        hello.delete_credential(&id()).unwrap();
+        assert_eq!(hello.sign_challenge(&own(), b"c"), Err(HelloError::Removed));
         assert_eq!(
             (hello.creates(), hello.prompts(), hello.os_prompts()),
             (1, 0, 1)

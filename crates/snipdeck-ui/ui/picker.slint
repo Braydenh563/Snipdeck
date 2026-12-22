@@ -11,6 +11,7 @@
 //   Alt+1-9         use the Nth row, whatever the search holds (bare digits are always search text)
 //   Tab             next scope (All, This board, This list, Pinned, Recent, Tag); Ctrl+Tab, Ctrl+Shift+Tab the next or previous tag in the Tag scope, Shift+Tab previous
 //   Ctrl+E          asks the host to edit the selected snippet
+//   Ctrl+Z          with an empty search: takes back the last change made since the Picker opened
 //   Menu, Shift+F10 on a colour row: "Paste as" (the colour in each format; Enter pastes, Shift+Enter copies, Esc back)
 //   Ctrl+O          on a colour row: open it in the Panel's Colours tab
 //   Esc             asks the host to close the Picker
@@ -94,8 +95,9 @@ export component PickerWindow inherits Window {
     min-width: root.min-window-width;
     min-height: root.min-window-height;
     // 560, or as wide as the scope chips need at a large text size; the host opens the window this wide.
+    // Not the preferred width: a computed one left the footer narrow at first show (the Shift+Enter hint was lost).
     out property <length> fit-width: clamp(chips.preferred-width, 560px, 1100px);
-    preferred-width: root.fit-width;
+    preferred-width: 560px;
     preferred-height: root.content-height;
 
     // ---- State in -----------------------------------------------------------------------------
@@ -179,6 +181,8 @@ export component PickerWindow inherits Window {
     callback pin-requested(int);
     callback duplicate-requested(int);
     callback trash-requested(int);
+    // Ctrl+Z (with an empty search): take back the last step made here.
+    callback undo-requested();
     // Ctrl+O on colour row `index`: the Panel shows the colour on its Colours tab.
     callback colour-open-requested(int);
     // The formats of the colour on the row "Paste as" is open for, one choice each.
@@ -216,6 +220,7 @@ export component PickerWindow inherits Window {
     // Back to a fresh Picker for the next summon: no query, scope All, first row.
     public function reset() {
         root.query = "";
+        root.said-scope = "";
         root.scope = PickerScope.all;
         root.selected-index = 0;
         list.content-y = 0px;
@@ -227,6 +232,22 @@ export component PickerWindow inherits Window {
     property <string> use-label: root.pastes ? @tr("Paste") : @tr("Copy");
     property <bool> searching: root.query != "";
     property <int> sel: root.rows.length == 0 ? -1 : min(max(root.selected-index, 0), root.rows.length - 1);
+    property <string> empty-heading: root.searching ? @tr("No matches")
+        : root.scope == PickerScope.pinned ? @tr("Nothing pinned yet")
+        : root.scope == PickerScope.recent ? @tr("Nothing used yet")
+        : root.scope == PickerScope.tag ? @tr("No tagged items") : @tr("No items yet");
+    // What the polite live region says after each move and each keystroke. The title alone: a sensitive row's text is
+    // never in it.
+    property <string> status: (root.said-scope == "" ? "" : root.said-scope + ": ") + (root.sel < 0 ? root.empty-heading
+        : @tr("{}, {} of {}", root.rows[root.sel].title, root.sel + 1, root.rows.length));
+    // The scope just switched to ("Pinned"), said once with its first result: the keyboard stays in the search field, so
+    // nothing else tells a screen reader. The next move or keystroke drops it.
+    property <string> said-scope;
+    pure function scope-name(s: PickerScope) -> string {
+        return s == PickerScope.all ? @tr("All") : s == PickerScope.board ? @tr("This board")
+            : s == PickerScope.list ? @tr("This list") : s == PickerScope.pinned ? @tr("Pinned")
+            : s == PickerScope.recent ? @tr("Recent") : root.scope-tag == "" ? @tr("Tag") : "#" + root.scope-tag;
+    }
     property <int> used-index: -1;
     // "Paste as" of a colour row: the chooser takes the keyboard from the search field while it is open.
     property <bool> colour-menu-open: false;
@@ -339,6 +360,7 @@ export component PickerWindow inherits Window {
     }
 
     function reset-results() {
+        root.said-scope = "";
         root.selected-index = 0;
         list.content-y = 0px;
     }
@@ -350,6 +372,7 @@ export component PickerWindow inherits Window {
         let next = min(max(root.sel + delta, 0), root.rows.length - 1);
         if (next != root.sel) {
             let actual = next - root.sel;
+            root.said-scope = "";
             root.selected-index = next;
             root.selection-moved(actual);
         }
@@ -406,6 +429,7 @@ export component PickerWindow inherits Window {
             // Rows made for the old scope are closed.
             root.suggest-dismissed();
             root.reset-results();
+            root.said-scope = root.scope-name(s);
             root.scope-changed(s);
         }
     }
@@ -486,6 +510,11 @@ export component PickerWindow inherits Window {
                 }
                 if ((event.text == "d" || event.text == "D") && root.sel >= 0) {
                     root.duplicate-requested(root.sel);
+                    return accept;
+                }
+                // With text in the search the same keys undo typing.
+                if ((event.text == "z" || event.text == "Z") && !event.modifiers.shift && root.query == "") {
+                    root.undo-requested();
                     return accept;
                 }
                 if ((event.text == "o" || event.text == "O") && root.sel-colour && root.colour-can-open) {
@@ -597,32 +626,32 @@ export component PickerWindow inherits Window {
                     spacing: Space.s1;
                     alignment: start;
                     Tag {
-                        text: @tr("All");
+                        text: root.scope-name(PickerScope.all);
                         selected: root.scope == PickerScope.all;
                         clicked => { root.pick-scope(PickerScope.all); }
                     }
                     Tag {
-                        text: @tr("This board");
+                        text: root.scope-name(PickerScope.board);
                         selected: root.scope == PickerScope.board;
                         clicked => { root.pick-scope(PickerScope.board); }
                     }
                     Tag {
-                        text: @tr("This list");
+                        text: root.scope-name(PickerScope.list);
                         selected: root.scope == PickerScope.list;
                         clicked => { root.pick-scope(PickerScope.list); }
                     }
                     Tag {
-                        text: @tr("Pinned");
+                        text: root.scope-name(PickerScope.pinned);
                         selected: root.scope == PickerScope.pinned;
                         clicked => { root.pick-scope(PickerScope.pinned); }
                     }
                     Tag {
-                        text: @tr("Recent");
+                        text: root.scope-name(PickerScope.recent);
                         selected: root.scope == PickerScope.recent;
                         clicked => { root.pick-scope(PickerScope.recent); }
                     }
                     Tag {
-                        text: root.scope-tag == "" ? @tr("Tag") : "#" + root.scope-tag;
+                        text: root.scope-name(PickerScope.tag);
                         selected: root.scope == PickerScope.tag;
                         clicked => {
                             // A second click on the chip steps to the next tag.
@@ -728,15 +757,24 @@ export component PickerWindow inherits Window {
                     scroll-to(y) => { list.content-y = y; }
                 }
 
+                // The search keeps the keyboard, so a screen reader hears the selected result and the count here
+                // (audit round 6, row 4): "Home address, 2 of 7". Not drawn.
+                Rectangle {
+                    width: 1px;
+                    height: 1px;
+                    accessible-role: text;
+                    accessible-label: root.status;
+                    accessible-live-region: polite;
+                }
+
                 if root.rows.length == 0: EmptyState {
+                    // `status` says it.
+                    announce: false;
                     x: Space.s2;
                     width: parent.width - 2 * Space.s2;
                     height: parent.height;
                     kind: root.searching ? EmptyStateKind.search : root.scope == PickerScope.pinned ? EmptyStateKind.board : EmptyStateKind.list;
-                    heading: root.searching ? @tr("No matches")
-                        : root.scope == PickerScope.pinned ? @tr("Nothing pinned yet")
-                        : root.scope == PickerScope.recent ? @tr("Nothing used yet")
-                        : root.scope == PickerScope.tag ? @tr("No tagged items") : @tr("No items yet");
+                    heading: root.empty-heading;
                     body: root.searching
                         // Hidden text is not searched: say so when there is some, without saying which item.
                         ? (root.scope == PickerScope.all ? @tr("Nothing matches “{}”.", root.query)

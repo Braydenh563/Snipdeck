@@ -1,0 +1,52 @@
+diff --git a/crates/snipdeck-portable/tests/r7_twin.rs b/crates/snipdeck-portable/tests/r7_twin.rs
+new file mode 100644
+--- /dev/null
++++ b/crates/snipdeck-portable/tests/r7_twin.rs
+@@ -0,0 +1,47 @@
++//! Audit round 7, D7-3: the lost one of two equal items comes back, whichever of them it was.
++#![allow(clippy::unwrap_used, clippy::expect_used)]
++mod common;
++use std::io::Cursor;
++
++use common::*;
++use snipdeck_core::Trigger;
++use snipdeck_portable::{BoardLayout, ExportOptions, ImportOptions, MergeStrategy, import_archive};
++use snipdeck_store::{BoardRepo, ItemRepo, ListRepo, TrashRepo, Trashable, TriggerRepo};
++
++/// Two items of one list with the same title and text, each with its own trigger. `lost` is
++/// deleted for good, then the backup is restored. The triggers there afterwards.
++fn triggers_after_restore(lost: usize) -> Vec<String> {
++    let mut s = store();
++    let work = board(&mut s, "Work");
++    let replies = list(&mut s, work.id, "Replies");
++    let mut ids = Vec::new();
++    for code in [";one", ";two"] {
++        let id = text_item(&mut s, replies.id, "Thanks", "Thank you!").id;
++        s.set_trigger(id, Some(&Trigger::new(code).unwrap())).unwrap();
++        ids.push(id);
++    }
++    let bytes = export_bytes(&s, &ExportOptions::default());
++    s.trash(Trashable::Item(ids[lost]), at(100)).unwrap();
++    s.purge_entry(Trashable::Item(ids[lost])).unwrap();
++    let options = ImportOptions {
++        merge: MergeStrategy::Restore,
++        layout: BoardLayout::KeepBoards,
++        ..ImportOptions::default()
++    };
++    import_archive(&mut s, Cursor::new(&bytes), "x", at(900), &options).unwrap();
++    let list = s.lists(s.boards().unwrap()[0].id).unwrap()[0].id;
++    println!("{} items", s.items(list).unwrap().len());
++    let mut codes: Vec<String> = s.triggers().unwrap().into_iter().map(|(t, _)| t.as_str().to_owned()).collect();
++    codes.sort();
++    codes
++}
++
++#[test]
++fn the_second_of_two_equal_items_comes_back() {
++    assert_eq!(triggers_after_restore(1), [";one", ";two"]);
++}
++
++#[test]
++fn the_first_of_two_equal_items_comes_back() {
++    assert_eq!(triggers_after_restore(0), [";one", ";two"]);
++}

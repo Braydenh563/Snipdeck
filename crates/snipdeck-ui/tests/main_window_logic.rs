@@ -219,6 +219,7 @@ fn start() -> (MainWindow, Log) {
     ));
     hook!(on_sort_chosen, |i, reversed| format!("sort:{i}:{reversed}"));
     hook!(on_undo_requested, || "undo".to_string());
+    hook!(on_undo_named_requested, || "undo-named".to_string());
     hook!(on_help_requested, |page| format!("help:{page:?}"));
     hook!(on_panel_requested, || "panel".to_string());
     hook!(on_list_edit_requested, |i| format!("list-edit:{i}"));
@@ -843,6 +844,24 @@ ui_tests! {
             Some(false),
             "one item at a time"
         );
+    }
+
+    // Ctrl+C always copied every selected row; the menu had Copy switched off.
+    fn copy_in_the_item_menu_copies_every_selected_row() {
+        let (ui, _log) = start();
+        let asked = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+        let sink = asked.clone();
+        ui.on_copy_selection_requested(move |i| sink.borrow_mut().push(i));
+        press_key(&ui, Key::DownArrow);
+        ui.set_selected_count(2);
+        settle();
+        press_key(&ui, Key::Menu);
+        let copy = find(&ui, "Copy", AccessibleRole::ListItem);
+        assert_eq!(copy.accessible_enabled(), Some(true));
+        copy.invoke_accessible_default_action();
+        settle();
+        assert_eq!(asked.borrow().len(), 1, "one copy of the selection");
+        assert!(ui.get_items_focused(), "the rows have the keyboard again");
     }
 
     fn the_tag_chooser_stays_open_and_ticks_each_tag() {
@@ -2671,6 +2690,15 @@ ui_tests! {
         take(&log);
         chord(ui.window(), &[Key::Control], "z");
         assert_eq!(take(&log), Vec::<String>::new(), "the field undoes its own typing");
+    }
+
+    fn the_undo_button_asks_for_the_step_it_names() {
+        let (ui, log) = start();
+        ui.set_can_undo(true);
+        settle();
+        take(&log);
+        find(&ui, "Undo", AccessibleRole::Button).invoke_accessible_default_action();
+        assert_eq!(take(&log), ["undo-named"], "not what Ctrl+Z asks for");
     }
 
     fn the_board_button_names_the_board_and_asks_for_the_menu() {

@@ -70,9 +70,9 @@ pub use settings_ctl::{ImportKind, ImportPreview, ImportProblem, ImportSource};
 pub use symbol_ctl::{IconExport, IconSave, SaveOutcome, SymbolChoice, SymbolMenuEntry};
 pub use trigger_ctl::{HintOutcome, SkipReason, TypedOutcome};
 pub use views::{
-    CalendarView, ChooseEntry, ChooseLabel, ChooseMenu, Effect, FillSubmission, FillView, OwnFocus,
-    PaletteSwatchView, PickerDetail, PickerView, SettingsAction, SideView, StackView, ToastPhase,
-    ToastView, UseResult, View,
+    CalendarView, ChooseEntry, ChooseLabel, ChooseMenu, Closing, Effect, FillSubmission, FillView,
+    OwnFocus, PaletteSwatchView, PickerDetail, PickerView, SettingsAction, SideView, StackView,
+    ToastPhase, ToastView, UseResult, View,
 };
 
 /// The board and list the Panel opens on: the list saved in the settings (`saved`, an id text)
@@ -174,19 +174,19 @@ enum HomeCache {
 /// A keyed hash of a clipboard text: enough to tell whether the clipboard still holds it,
 /// without keeping the text itself.
 #[derive(Debug, Clone)]
-struct ClipboardDigest {
+pub(crate) struct ClipboardDigest {
     state: std::hash::RandomState,
     hash: u64,
 }
 
 impl ClipboardDigest {
-    fn of(text: &str) -> Self {
+    pub(crate) fn of(text: &str) -> Self {
         let state = std::hash::RandomState::new();
         let hash = std::hash::BuildHasher::hash_one(&state, text);
         Self { state, hash }
     }
 
-    fn matches(&self, text: &str) -> bool {
+    pub(crate) fn matches(&self, text: &str) -> bool {
         std::hash::BuildHasher::hash_one(&self.state, text) == self.hash
     }
 }
@@ -280,14 +280,11 @@ pub struct Controller<S, C: Clipboard, K, T> {
     /// Told when a paste starts waiting, from whichever entry point started it (the Panel, the
     /// Picker, a typed trigger), so the host arms the polling timer without waiting for a redraw.
     on_paste_waiting: Option<std::rc::Rc<dyn Fn()>>,
-    /// A sensitive Files item was pasted: its decrypted files wait in the temp folder until the
-    /// lock or the quit deletes them.
-    secret_files_pasted: bool,
+    /// The sensitive Files items used, oldest first: their decrypted files wait in the temp folder
+    /// until their time, the lock or the quit deletes them.
+    secret_files: Vec<use_ctl::SecretFiles>,
     /// A background deletion of those files was started (the lock): the quit waits for it.
     secret_files_deleting: bool,
-    /// When the decrypted files of that paste are deleted (the clipboard clear's timer); none
-    /// when clearing is off, then the lock or the quit does it.
-    secret_files_due: Option<Timestamp>,
     /// The global hotkeys the last registration could not set up, for the Settings rows.
     hotkey_problems: Vec<crate::host::HotkeyProblem>,
     model: PanelModel,
@@ -415,7 +412,7 @@ pub struct Controller<S, C: Clipboard, K, T> {
     /// The item editor, while one is open.
     item_editor: Option<editor_ctl::ItemEditorSlot>,
     /// A sensitive editor the lock took off the screen, sealed, until the unlock.
-    parked_editor: Option<editor_ctl::ParkedEditor>,
+    parked_sensitive: Vec<editor_ctl::ParkedEditor>,
     item_editor_seq: u64,
     /// What the item editor needs from the machine (drafts folder, key protection, file dialog).
     editor_env: editor_ctl::EditorEnv,
@@ -435,6 +432,8 @@ pub struct Controller<S, C: Clipboard, K, T> {
     panel_revealed: Option<snipdeck_core::ItemId>,
     /// The Picker's sensitive row held revealed (Space held on it); only shown while the Picker is open.
     picker_revealed: Option<snipdeck_core::ItemId>,
+    /// The newest undo step when the Picker opened: its Ctrl+Z takes back only later ones.
+    picker_undo_floor: Option<u64>,
     /// What Windows says about light / dark and high contrast.
     os_look: SystemLook,
     /// The words a new library starts with and a new list's and board's editor name starts from,
@@ -525,6 +524,10 @@ pub struct Controller<S, C: Clipboard, K, T> {
     backup_copy_to: Option<std::path::PathBuf>,
     /// Switches the clipboard listener of the Recent inbox (see `recent_ctl.rs`).
     recent_gate: Option<snipdeck_platform::clipboard_watch::WatchGate>,
+    /// Whether the Main window is on screen, asked of the window itself.
+    main_up: Option<Box<dyn Fn() -> bool>>,
+    /// Something was deleted in Recent after the latest step of the history.
+    recent_deleted: bool,
     /// The typed-trigger service (keyboard hook), once the host hands it over.
     typing: Option<Box<dyn crate::host::TypingControl>>,
     /// The trigger list last sent to the typing service, so an unchanged list is not sent again.
@@ -619,6 +622,9 @@ struct Session {
     /// The shortcut the user was asked to press ("press it now"); its next press is swallowed and
     /// counted as heard instead of doing its job.
     hotkey_test: Option<HotkeyAction>,
+    /// A shortcut field is listening for a new shortcut: Snipdeck's own shortcuts are released, and a press that was
+    /// already on its way does nothing.
+    hotkey_recording: bool,
     /// Which shortcuts were heard during a test, in the order of [`HotkeyAction::ALL`].
     /// A fingerprint of the chord each shortcut had when the "press it now" test heard it; a
     /// changed chord is untested again.
@@ -694,9 +700,8 @@ where
             tick_changed: false,
             next_use: None,
             on_paste_waiting: None,
-            secret_files_pasted: false,
+            secret_files: Vec::new(),
             secret_files_deleting: false,
-            secret_files_due: None,
             model,
             index_cache,
             settings,
@@ -759,7 +764,7 @@ where
             panel_grid: false,
             viewer_pics: std::cell::RefCell::new(Vec::new()),
             item_editor: None,
-            parked_editor: None,
+            parked_sensitive: Vec::new(),
             item_editor_seq: 0,
             editor_env: editor_ctl::EditorEnv::default(),
             log_opener: None,
@@ -770,6 +775,7 @@ where
             revealed: None,
             panel_revealed: None,
             picker_revealed: None,
+            picker_undo_floor: None,
             os_look: SystemLook::default(),
             starter: crate::starter::StarterWords::english(),
             copy_title: crate::starter::COPY_TITLE.to_owned(),
@@ -809,6 +815,8 @@ where
             archive: archive_ctl::ArchiveState::default(),
             backup_copy_to: None,
             recent_gate: None,
+            main_up: None,
+            recent_deleted: false,
             typing: None,
             typing_sent: Vec::new(),
             typing_suggest: false,
@@ -859,7 +867,7 @@ where
     /// lists mask it the same way; an unreadable item masks too).
     fn fill_view(&self) -> Option<FillView> {
         self.fill.as_ref().map(|f| {
-            let masked = self.store.item(f.item()).is_ok_and(|i| i.sensitive);
+            let masked = self.store.item(f.item()).map_or(true, |i| i.sensitive);
             FillView {
                 seq: self.fill_seq,
                 raised: self.fill_raised,
@@ -1145,6 +1153,40 @@ where
         self.session.hotkey_test = None;
     }
 
+    /// A shortcut field started (`true`) or stopped listening. The host releases Snipdeck's own shortcuts meanwhile, so
+    /// pressing one that is in use names its owner instead of doing its job (audit round 6, row 37).
+    pub(crate) fn set_hotkey_recording(&mut self, recording: bool) {
+        self.session.hotkey_recording = recording;
+    }
+
+    /// Whether a shortcut field is listening.
+    #[must_use]
+    pub fn hotkey_recording(&self) -> bool {
+        self.session.hotkey_recording
+    }
+
+    /// The shortcuts to register now: none while a field listens for a new one (they come back when it stops).
+    #[must_use]
+    pub fn hotkeys_in_force(&self) -> crate::settings::Hotkeys {
+        let hotkeys = &self.settings().hotkeys;
+        if self.session.hotkey_recording {
+            crate::settings_binding::no_hotkeys(hotkeys)
+        } else {
+            hotkeys.clone()
+        }
+    }
+
+    /// The shortcuts whose last registration failed and that are worth another try now: none while they are paused
+    /// or a field listens.
+    #[must_use]
+    pub fn hotkeys_to_retry(&self) -> Vec<crate::host::HotkeyProblem> {
+        if self.session.hotkeys_paused || self.session.hotkey_recording {
+            Vec::new()
+        } else {
+            self.hotkey_problems.clone()
+        }
+    }
+
     /// Switches "Pause shortcuts". A test still waiting for its press ends: its press would
     /// arrive after the resume with nobody looking, and be swallowed.
     pub(crate) fn set_hotkeys_paused(&mut self, paused: bool) {
@@ -1233,6 +1275,9 @@ where
         );
         if presses == 0 || self.session.hotkeys_paused {
             // A press that was already queued when the hotkeys were switched off.
+            return Vec::new();
+        }
+        if self.session.hotkey_recording {
             return Vec::new();
         }
         // "Press it now": the press proves the chord arrives, and does nothing else.
@@ -1474,17 +1519,43 @@ where
         });
     }
 
-    /// The close button or Esc on an empty search. With `close_to_tray` on and a tray icon to
-    /// get it back from, the Panel hides; otherwise closing it quits the app.
+    /// How the controller sees whether the Main window is on screen.
+    pub fn set_main_up(&mut self, main_up: impl Fn() -> bool + 'static) {
+        self.main_up = Some(Box::new(main_up));
+    }
+
+    /// What closing the Panel or the Main window does, the same rule for both. `other_up`: the
+    /// other of the two is on screen. It only hides when "Keep running in the tray" is on and
+    /// there is an icon to get it back from, or when the other window goes on. Otherwise it ends
+    /// the app, but never over an open editor: that comes to the front instead.
+    fn closing(&mut self, other_up: bool) -> Closing {
+        if other_up || (self.settings.close_to_tray && self.session.tray_available) {
+            Closing::Hide
+        } else if self.raise_item_editor() || self.raise_main_editor() {
+            Closing::Stay
+        } else {
+            Closing::Quit
+        }
+    }
+
+    /// The Main window's close button. A window that hides keeps the Panel as it is.
+    pub fn close_main(&mut self) -> Closing {
+        self.closing(self.visible)
+    }
+
+    /// The close button or Esc on an empty search (see `closing`).
     pub fn close(&mut self) -> Vec<Effect> {
         if self.dock_live() {
             // A docked Panel that tucks is never in the way: closing it tucks it.
             return self.dock_tuck();
         }
-        if self.settings.close_to_tray && self.session.tray_available {
-            self.hide_with_hint()
-        } else {
-            vec![Effect::Quit]
+        let main_up = self.main_up.as_ref().is_some_and(|up| up());
+        match self.closing(main_up) {
+            // The hint is about the tray, so it is not for a Panel that Main brings back.
+            Closing::Hide if main_up => self.hide(),
+            Closing::Hide => self.hide_with_hint(),
+            Closing::Stay => Vec::new(),
+            Closing::Quit => vec![Effect::Quit],
         }
     }
 

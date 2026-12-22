@@ -155,7 +155,10 @@ where
             if item.sensitive && !revealed {
                 String::new()
             } else {
-                item.preview.lines().next().unwrap_or_default().to_owned()
+                crate::panel::untitled_name(
+                    item.kind,
+                    item.preview.lines().next().unwrap_or_default(),
+                )
             }
         } else {
             item.title.clone()
@@ -261,7 +264,10 @@ where
             if masked {
                 String::new()
             } else {
-                item.preview.lines().next().unwrap_or_default().to_owned()
+                crate::panel::untitled_name(
+                    item.kind,
+                    item.preview.lines().next().unwrap_or_default(),
+                )
             }
         } else {
             item.title.clone()

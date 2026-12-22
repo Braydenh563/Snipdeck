@@ -14,7 +14,7 @@ use std::{
 
 use snipdeck_core::Timestamp;
 use snipdeck_platform::{
-    hello::{HelloAuthenticator, HelloAvailability},
+    hello::{HelloAuthenticator, HelloAvailability, HelloKey, HelloKeyId},
     pipeline::{Clipboard, Keyboard, Timing},
 };
 use snipdeck_store::crypto::SealedKey;
@@ -93,14 +93,6 @@ impl HelloState {
         self.cancel = Arc::default();
         self.generation = self.generation.wrapping_add(1);
         self.busy = false;
-    }
-
-    /// Deletes the OS credential (no prompt, quick). A failure is ignored: the copy is already
-    /// gone and nothing can be done about a credential Windows will not delete.
-    fn delete_credential(&self) {
-        if let Some(hello) = &self.hello {
-            let _ = hello.delete_credential();
-        }
     }
 
     /// Forgets the copy and gives up on a step under way.
@@ -188,6 +180,7 @@ where
     pub fn set_hello_unlock(&mut self, on: bool) -> Option<HelloJob> {
         let job = self.switch_hello_unlock(on);
         self.store_hello_copy();
+        self.write_hello_off();
         job
     }
 
@@ -197,7 +190,7 @@ where
         if !on || !self.hello_offered() {
             self.update_settings(|s| s.hello_unlock = false);
             self.lock.hello.drop_copy();
-            self.lock.hello.delete_credential();
+            self.delete_hello_key();
             self.lock.hello.enrol = false;
             self.lock.hello.recheck = false;
             return None;
@@ -219,11 +212,68 @@ where
     /// key it was sealed for goes (the library was erased, the password removed or set anew).
     pub(in crate::controller) fn forget_hello(&mut self) {
         self.lock.hello.drop_copy();
-        self.lock.hello.delete_credential();
+        self.delete_hello_key();
         self.lock.hello.enrol = false;
         self.lock.hello.recheck = false;
         self.update_settings(|s| s.hello_unlock = false);
         self.store_hello_copy();
+        self.write_hello_off();
+    }
+
+    /// Writes the settings at once when Hello is off, so that a crash cannot leave the sealed copy
+    /// in the file while its key is still in Windows.
+    fn write_hello_off(&mut self) {
+        if !self.settings.hello_unlock
+            && let Err(e) = self.flush_settings()
+        {
+            crate::warn!("the settings were not written, tried again soon: {e}");
+        }
+    }
+
+    /// This library's own Hello key, if it has one, and whether this very folder made it: in a
+    /// folder copied or moved from elsewhere the stored id may be another library's key.
+    fn own_hello_key(&self) -> Option<(HelloKeyId, bool)> {
+        let (id, mark) = self.settings.hello_key.split_once(':')?;
+        let id = HelloKeyId::parse(id)?;
+        let here = self.store.folder_mark(id.as_str());
+        Some((id, here == mark))
+    }
+
+    /// The Hello key the stored copy was sealed under: the library's own, or the shared one of
+    /// earlier builds.
+    fn hello_key_to_open(&self) -> HelloKey {
+        self.own_hello_key()
+            .map_or(HelloKey::Shared, |(id, _)| HelloKey::Own(id))
+    }
+
+    /// The Hello key a new copy is sealed under. A library that has none made in this folder (it
+    /// still used the shared key, or it is a copy) gets a new id; Windows makes the key at the
+    /// seal. Called only while there is no copy, so none is left without its key.
+    fn hello_key_to_seal(&mut self) -> Option<HelloKeyId> {
+        if let Some((id, true)) = self.own_hello_key() {
+            return Some(id);
+        }
+        let id = HelloKeyId::random()?;
+        let mark = self.store.folder_mark(id.as_str());
+        let text = format!("{}:{mark}", id.as_str());
+        self.update_settings(|s| s.hello_key = text);
+        Some(id)
+    }
+
+    /// Deletes this library's own Hello key (no prompt, quick) and forgets its id. The shared key
+    /// and one that another folder made stay: another library may still open with them. When
+    /// Windows refuses, the id is kept, so the next set-up uses that key and the next switch-off
+    /// tries again.
+    fn delete_hello_key(&mut self) {
+        let Some(hello) = self.lock.hello.hello.clone() else {
+            return;
+        };
+        if let Some((id, true)) = self.own_hello_key()
+            && hello.delete_credential(&id).is_err()
+        {
+            return;
+        }
+        self.update_settings(|s| s.hello_key.clear());
     }
 
     /// Keeps the settings file's copy the same as the one in memory: stored while there is one,
@@ -291,6 +341,7 @@ where
         let record = self.store.key_record().ok().flatten()?;
         let key = self.store.duplicate_data_key()?;
         let hello = Arc::clone(self.lock.hello.hello.as_ref()?);
+        let id = self.hello_key_to_seal()?;
         let at = self
             .lock
             .hello
@@ -299,7 +350,7 @@ where
         self.lock.hello.busy = true;
         self.lock.hello.step = Step::Seal;
         Some(HelloJob::seal(
-            hello,
+            (hello, id),
             (key, record),
             (self.lock.hello.enrol, self.lock.hello.recheck),
             since_epoch(at),
@@ -314,6 +365,7 @@ where
             return None;
         }
         let now = since_epoch(self.clock.now());
+        let with = self.hello_key_to_open();
         let state = &mut self.lock.hello;
         if state.busy {
             return None;
@@ -325,7 +377,7 @@ where
         let hello = Arc::clone(state.hello.as_ref()?);
         state.busy = true;
         state.step = Step::Open;
-        Some(HelloJob::open(hello, sealed, now, state.token()))
+        Some(HelloJob::open(hello, (sealed, with), now, state.token()))
     }
 
     /// Whether `done` is the outcome of a step that was given up on (the library locked, the option
@@ -354,6 +406,7 @@ where
     pub fn finish_hello(&mut self, done: HelloDone) -> Result<(), HelloFailure> {
         let outcome = self.apply_hello(done);
         self.store_hello_copy();
+        self.write_hello_off();
         outcome
     }
 
@@ -472,8 +525,8 @@ where
         state.recheck = false;
         state.seal_failures = 0;
         state.sealed = None;
-        state.delete_credential();
         state.note = Note::TurnedOff;
+        self.delete_hello_key();
         self.show_toast(Toast {
             kind: ToastKind::Danger,
             message: ToastMessage::HelloTurnedOff,

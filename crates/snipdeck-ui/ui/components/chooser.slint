@@ -214,6 +214,8 @@ export component Chooser inherits Rectangle {
     border-width: 1px;
     border-color: Theme.border-default;
     accessible-role: list;
+    // The keyboard stays on the list: a screen reader is told of the row under the highlight (audit round 6, row 20).
+    accessible-delegate-focus: root.current;
     accessible-label: root.label;
     forward-focus: scope;
 

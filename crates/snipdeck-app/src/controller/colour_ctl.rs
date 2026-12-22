@@ -847,6 +847,11 @@ where
             if walk_moves_on(outcome, &self.model.route()) {
                 self.queue.used(id);
             }
+            if outcome != snipdeck_core::UseOutcome::Copied
+                && let (_, Some(app)) = self.route_now()
+            {
+                self.note_app_use(&app, id);
+            }
             self.refresh_logged("a paste");
         }
         result

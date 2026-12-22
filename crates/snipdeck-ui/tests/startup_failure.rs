@@ -116,7 +116,7 @@ fn a_bug_report_can_copy_the_folder_and_the_details() {
     let h = window(3, true, false, 1.0);
     let _ = h.render_settled();
     for (label, value) in [
-        ("Your Snipdeck folder", FOLDER),
+        ("Your data folder", FOLDER),
         (
             "Details",
             "migration to database format 19 (boards) failed: no such table: boards",

@@ -40,7 +40,7 @@ use snipdeck_app::{
     },
     settings_store::{FileSink, SettingsSaver},
 };
-use snipdeck_core::Timestamp;
+use snipdeck_core::{Content, Format, Formats, Timestamp};
 use snipdeck_platform::{
     clipboard_history::{ClipboardHistoryEntry, HistoryRead},
     command_line::AutostartStatus,
@@ -73,6 +73,10 @@ fn now() -> Timestamp {
 /// A machine that records what it was asked and can refuse.
 #[derive(Default)]
 struct FakeHost {
+    /// Set when the copy under test runs on a library that is not the usual one.
+    other: RefCell<Option<String>>,
+    /// The last Explorer right-click state the page asked for.
+    explorer: Cell<Option<bool>>,
     hotkeys: RefCell<FakeHotkeys>,
     autostart: Cell<Option<bool>>,
     /// Whether the last autostart entry carries `--hidden`.
@@ -107,6 +111,19 @@ struct FakeHost {
 impl SettingsHost for FakeHost {
     fn apply_hotkeys(&self, hotkeys: &Hotkeys) -> Vec<HotkeyProblem> {
         settings_binding::apply_hotkeys(&mut *self.hotkeys.borrow_mut(), hotkeys)
+    }
+
+    fn other_library(&self) -> Option<String> {
+        self.other.borrow().clone()
+    }
+
+    fn set_explorer_menu(
+        &self,
+        on: bool,
+        _labels: &snipdeck_platform::explorer_menu::Labels,
+    ) -> bool {
+        self.explorer.set(Some(on));
+        true
     }
 
     fn set_autostart(&self, on: bool, hidden: bool, done: settings_binding::AutostartDone) {
@@ -1223,6 +1240,138 @@ fn the_welcome_tour_tests_a_shortcut_and_leaving_the_step_ends_the_test() {
         tour.invoke_hotkey_test_requested(0);
         tour.invoke_next_requested();
         assert_eq!(r.ctl.borrow().hotkey_test(), None);
+    });
+}
+
+// Audit round 6, row 37: Windows hands a registered chord to its owner alone, so while a field listens for a new
+// shortcut Snipdeck's own are released. The recorder then hears the chord and names the shortcut that has it.
+
+/// Starts recording in the first shortcut field of `ui`, as a screen reader or a click does.
+fn record_first<C: ComponentHandle>(ui: &C) {
+    let label = "Show or hide the Panel";
+    let field = element(ui, label, AccessibleRole::Button);
+    field.invoke_accessible_default_action();
+    slint::platform::update_timers_and_animations();
+    assert!(
+        element(ui, label, AccessibleRole::Button)
+            .accessible_description()
+            .is_some_and(|d| d.contains("Press the new shortcut")),
+        "the field listens"
+    );
+}
+
+/// Presses the shortcut of "Paste the next" in this rig, Ctrl+Shift+U.
+fn press_paste_next_chord(window: &slint::Window) {
+    use slint::platform::Key;
+    support::chord(window, &[Key::Control, Key::Shift], "U");
+    slint::platform::update_timers_and_animations();
+}
+
+#[test]
+fn recording_a_shortcut_that_is_in_use_names_its_owner_instead_of_running_it() {
+    on_ui_thread(|| {
+        let r = rig();
+        let chords = r.ctl.borrow().settings().hotkeys.clone();
+        assert_eq!(
+            chords.paste_next, "Ctrl+Shift+U",
+            "the chord this test presses"
+        );
+        let _ = r.host.apply_hotkeys(&chords);
+        let all = r.host.hotkeys.borrow().registered.len();
+        assert!(all >= 3);
+        record_first(&r.ui);
+        assert_eq!(
+            r.host.hotkeys.borrow().registered.len(),
+            0,
+            "released, so the chord reaches the field"
+        );
+        // One that was already on its way does nothing.
+        assert_eq!(r.ctl.borrow_mut().on_hotkey(HotkeyAction::Picker), []);
+        assert!(r.ctl.borrow().view().picker.is_none());
+
+        press_paste_next_chord(r.ui.window());
+        let row = r.ui.get_hotkeys().row_data(0).unwrap();
+        assert!(!row.conflict.is_empty(), "the field says who has it");
+        assert_eq!(
+            r.ctl.borrow().settings().hotkeys.toggle_panel,
+            chords.toggle_panel
+        );
+        assert_eq!(
+            r.host.hotkeys.borrow().registered.len(),
+            all,
+            "all are back"
+        );
+        let effects = r.ctl.borrow_mut().on_hotkey(HotkeyAction::TogglePanel);
+        assert!(!effects.is_empty(), "and work: {effects:?}");
+    });
+}
+
+#[test]
+fn every_way_out_of_a_recording_brings_the_shortcuts_back() {
+    on_ui_thread(|| {
+        type Leave = (&'static str, fn(&Rig));
+        let ways: [Leave; 4] = [
+            ("Esc", |r| {
+                support::press(r.ui.window(), &support::key(slint::platform::Key::Escape));
+            }),
+            ("another window", |r| {
+                r.ui.window()
+                    .dispatch_event(slint::platform::WindowEvent::WindowActiveChanged(false));
+            }),
+            ("the page's Close", |r| r.ui.invoke_close_requested()),
+            ("the title bar's X", |r| {
+                r.ui.window()
+                    .dispatch_event(slint::platform::WindowEvent::CloseRequested);
+            }),
+        ];
+        for (name, leave) in ways {
+            let r = rig();
+            let chords = r.ctl.borrow().settings().hotkeys.clone();
+            let _ = r.host.apply_hotkeys(&chords);
+            let all = r.host.hotkeys.borrow().registered.len();
+            r.ui.window()
+                .dispatch_event(slint::platform::WindowEvent::WindowActiveChanged(true));
+            record_first(&r.ui);
+            assert_eq!(r.host.hotkeys.borrow().registered.len(), 0, "{name}");
+            leave(&r);
+            slint::platform::update_timers_and_animations();
+            assert_eq!(r.host.hotkeys.borrow().registered.len(), all, "{name}");
+            assert!(!r.ctl.borrow().hotkey_recording(), "{name}");
+        }
+    });
+}
+
+#[test]
+fn a_recording_leaves_paused_shortcuts_paused() {
+    on_ui_thread(|| {
+        let r = rig();
+        let _ = r.ctl.borrow_mut().on_tray(TrayEvent::HotkeysPaused(true));
+        record_first(&r.ui);
+        support::press(r.ui.window(), &support::key(slint::platform::Key::Escape));
+        slint::platform::update_timers_and_animations();
+        assert_eq!(r.host.hotkeys.borrow().registered.len(), 0);
+        assert!(r.ctl.borrow().hotkeys_paused());
+    });
+}
+
+#[test]
+fn leaving_the_tours_shortcut_step_while_recording_brings_the_shortcuts_back() {
+    on_ui_thread(|| {
+        let r = rig();
+        let tour = snipdeck_ui::OnboardingWindow::new().expect("tour window");
+        let host: Rc<dyn SettingsHost> = Rc::clone(&r.host) as Rc<dyn SettingsHost>;
+        let _binding = Controller::bind_onboarding(&r.ctl, &tour, host);
+        let chords = r.ctl.borrow().settings().hotkeys.clone();
+        let _ = r.host.apply_hotkeys(&chords);
+        let all = r.host.hotkeys.borrow().registered.len();
+        tour.show().expect("show");
+        tour.set_step(1);
+        slint::platform::update_timers_and_animations();
+        record_first(&tour);
+        assert_eq!(r.host.hotkeys.borrow().registered.len(), 0);
+        tour.invoke_next_requested();
+        assert_eq!(r.host.hotkeys.borrow().registered.len(), all);
+        assert!(!r.ctl.borrow().hotkey_recording());
     });
 }
 
@@ -2810,11 +2959,11 @@ fn password() -> &'static str {
 /// A page over the demo library with a machine that can protect a key, with a cheap
 /// Argon2id so each set or unlock takes milliseconds.
 fn master_rig() -> Rig {
-    let r = rig_on(
-        demo::store(now()).expect("demo"),
-        tempfile::tempdir().expect("dir"),
-        true,
-    );
+    master_rig_on(demo::store(now()).expect("demo"))
+}
+
+fn master_rig_on(store: Store) -> Rig {
+    let r = rig_on(store, tempfile::tempdir().expect("dir"), true);
     {
         let mut ctl = r.ctl.borrow_mut();
         ctl.set_key_provider(Box::new(MemoryKeyProvider::new().expect("provider")));
@@ -3024,6 +3173,118 @@ fn while_the_password_is_saved_the_form_says_so_and_waits() {
         assert!(!r.ui.get_master_busy());
         assert_eq!(r.ui.get_master_mode(), snipdeck_ui::MasterMode::Closed);
         assert_eq!(r.ctl.borrow().master_password_state(), MasterState::Set);
+    });
+}
+
+/// The form names a damaged sensitive item that keeps the password from being changed, and stays
+/// open with everything typed.
+#[test]
+fn the_form_names_an_item_that_cannot_be_opened() {
+    on_ui_thread(|| {
+        let library = tempfile::tempdir().expect("dir");
+        let mut store = Store::open(library.path()).expect("store");
+        demo::seed(&mut store, now()).expect("seed");
+        let mut item = store.all_items().expect("items")[0].clone();
+        item.id = snipdeck_core::ItemId::generate();
+        item.title = "Damaged one".to_owned();
+        item.kind = snipdeck_core::ItemKind::Text;
+        item.sensitive = true;
+        item.preview = String::new();
+        let text = Content::Inline(snipdeck_core::Inline::new(b"secret".to_vec()).expect("inline"));
+        let formats = Formats::new(vec![Format::Text(text)]).expect("formats");
+        store
+            .insert_item(&item, &formats, snipdeck_core::Placement::Last)
+            .expect("insert");
+        let r = master_rig_on(store);
+        r.ctl
+            .borrow_mut()
+            .set_master_password(password(), password())
+            .expect("a password to change");
+        let changed = rusqlite::Connection::open(library.path().join("snipdeck.db"))
+            .expect("database")
+            .execute(
+                "UPDATE item_formats SET inline_bytes = zeroblob(length(inline_bytes))
+                 WHERE item_id = ?1",
+                [item.id.as_uuid().as_bytes()],
+            )
+            .expect("damage");
+        assert_eq!(changed, 1);
+        r.binding.redraw();
+        slint::platform::update_timers_and_animations();
+        click(&r, "Change\u{2026}");
+        type_in(&r, "Current password", password());
+        type_in(&r, "New password", support::pw("another"));
+        type_in(&r, "Repeat the new password", support::pw("another"));
+        click(&r, "Change password");
+        slint::platform::update_timers_and_animations();
+        assert_eq!(r.ui.get_master_mode(), snipdeck_ui::MasterMode::Change);
+        assert_eq!(
+            r.ui.get_master_problem(),
+            snipdeck_ui::MasterProblem::Unreadable
+        );
+        let said = r.ui.get_master_unreadable();
+        assert!(said.contains(&item.title), "{said}");
+        element(&r.ui, &said, AccessibleRole::Text);
+    });
+}
+
+/// Audit N1: a trashed item cannot be opened, so the advice "open it before you delete it" needs
+/// "restore it first" for an item in the Trash too.
+#[test]
+fn a_damaged_item_in_the_trash_is_to_be_restored_and_opened_first() {
+    on_ui_thread(|| {
+        use snipdeck_store::{TrashRepo, Trashable};
+        let library = tempfile::tempdir().expect("dir");
+        let mut store = Store::open(library.path()).expect("store");
+        demo::seed(&mut store, now()).expect("seed");
+        let seed = store.all_items().expect("items")[0].clone();
+        let mut ids = Vec::new();
+        // Two untitled secrets, one of which will be damaged.
+        for _ in 0..2 {
+            let mut item = seed.clone();
+            item.id = snipdeck_core::ItemId::generate();
+            item.title = String::new();
+            item.kind = snipdeck_core::ItemKind::Text;
+            item.sensitive = true;
+            item.preview = String::new();
+            let text =
+                Content::Inline(snipdeck_core::Inline::new(b"secret".to_vec()).expect("inline"));
+            let formats = Formats::new(vec![Format::Text(text)]).expect("formats");
+            store
+                .insert_item(&item, &formats, snipdeck_core::Placement::Last)
+                .expect("insert");
+            ids.push(item.id);
+        }
+        for id in &ids {
+            store.trash(Trashable::Item(*id), now()).expect("trash");
+        }
+        let r = master_rig_on(store);
+        r.ctl
+            .borrow_mut()
+            .set_master_password(password(), password())
+            .expect("a password to change");
+        rusqlite::Connection::open(library.path().join("snipdeck.db"))
+            .expect("database")
+            .execute(
+                "UPDATE item_formats SET inline_bytes = zeroblob(length(inline_bytes))
+                 WHERE item_id = ?1",
+                [ids[0].as_uuid().as_bytes()],
+            )
+            .expect("damage");
+        r.binding.redraw();
+        slint::platform::update_timers_and_animations();
+        click(&r, "Change\u{2026}");
+        type_in(&r, "Current password", password());
+        type_in(&r, "New password", support::pw("another"));
+        type_in(&r, "Repeat the new password", support::pw("another"));
+        click(&r, "Change password");
+        slint::platform::update_timers_and_animations();
+        let said = r.ui.get_master_unreadable();
+        assert!(said.contains("in the Trash"), "{said}");
+        assert!(
+            said.contains("To open an item that is in the Trash, restore it first."),
+            "{said}"
+        );
     });
 }
 
@@ -4220,6 +4481,38 @@ fn restoring_a_backup_that_adds_nothing_says_why_in_the_preview() {
     });
 }
 
+#[test]
+fn a_file_on_a_network_share_is_not_touched_until_the_user_says_so() {
+    on_ui_thread(|| {
+        let rig = rig();
+        let file = PathBuf::from(r"\\nas\share\a.snipdeck");
+        rig.binding.import_file(file.clone());
+        assert_eq!(rig.ui.get_network_file_server(), "nas");
+        assert_eq!(rig.ui.get_network_file_path(), r"\\nas\share\a.snipdeck");
+        assert!(!rig.ui.get_import_open(), "nothing was read");
+
+        rig.ui.invoke_network_file_cancel();
+        assert_eq!(rig.ui.get_network_file_server(), "");
+        assert!(!rig.ui.get_import_open());
+        rig.ui.invoke_network_file_open();
+        assert!(!rig.ui.get_import_open(), "a cancelled file is forgotten");
+
+        rig.binding.import_file(file.clone());
+        element(&rig.ui, "Open", AccessibleRole::Button).invoke_accessible_default_action();
+        assert_eq!(rig.ui.get_network_file_server(), "");
+        assert!(rig.ui.get_import_open(), "the preview opened");
+        rig.ui.invoke_import_cancelled();
+        assert!(!rig.ui.get_import_open());
+
+        // Closing Settings drops the question.
+        rig.binding.import_file(file);
+        rig.ui.invoke_close_requested();
+        assert_eq!(rig.ui.get_network_file_server(), "");
+        rig.ui.invoke_network_file_open();
+        assert!(!rig.ui.get_import_open());
+    });
+}
+
 /// A backup whose sensitive items no key opens yet: the preview says how many and why, and Restore stays
 /// open when going on is what asks for the password (also with nothing else in the backup to add).
 #[test]
@@ -4269,6 +4562,33 @@ fn the_restore_preview_says_how_many_sensitive_items_stay_out_and_why() {
                 "{line}: that would be untrue"
             );
         }
+    });
+}
+
+/// A copy started on another library (`--data-dir`) shows its Windows switches off and changes
+/// nothing until they are turned on in it.
+#[test]
+fn a_copy_on_another_library_changes_windows_only_when_switched_on_there() {
+    on_ui_thread(|| {
+        let r = rig();
+        *r.host.other.borrow_mut() = Some("D:\\Other".into());
+        // A settings file copied from the usual library, with both on.
+        r.ctl.borrow_mut().update_settings(|s| {
+            s.autostart = true;
+            s.autostart_here = "C:\\Usual".into();
+        });
+        r.ui.invoke_close_to_tray_toggled(false);
+        assert!(!r.ui.get_explorer_menu() && !r.ui.get_autostart());
+        r.ui.invoke_language_chosen(1);
+        assert_eq!(r.host.explorer.get(), None, "new words write no entries");
+
+        r.ui.invoke_explorer_menu_toggled(true);
+        assert_eq!(r.host.explorer.get(), Some(true));
+        assert!(r.ui.get_explorer_menu());
+        assert_eq!(r.ctl.borrow().settings().explorer_menu_here, "D:\\Other");
+        r.ui.invoke_autostart_toggled(true);
+        assert!(r.ui.get_autostart());
+        assert_eq!(r.ctl.borrow().settings().autostart_here, "D:\\Other");
     });
 }
 
@@ -4334,5 +4654,73 @@ fn a_number_under_the_minimum_is_not_applied_by_closing_settings() {
         r.ui.invoke_close_requested();
         assert!(!r.ui.window().is_visible());
         assert_eq!(r.ctl.borrow().settings().backups_keep, 8);
+    });
+}
+
+/// Reset puts the default shortcut back; another program has it, so its row must say it does not
+/// work, also when the page is opened again.
+#[test]
+fn a_reset_shortcut_that_windows_refuses_is_not_shown_as_ready() {
+    use snipdeck_app::hotkey_health::HotkeyHealth;
+    on_ui_thread(|| {
+        let r = rig();
+        let theirs = Hotkeys::new_install().picker;
+        r.host
+            .hotkeys
+            .borrow_mut()
+            .taken
+            .push(theirs.as_str().into());
+        r.ui.invoke_hotkey_recorded(1, "Ctrl+Alt+K".into());
+        assert_eq!(r.ctl.borrow().settings().hotkeys.picker, "Ctrl+Alt+K");
+        r.ui.invoke_section_reset_requested(0);
+        assert_eq!(r.ctl.borrow().settings().hotkeys.picker, theirs);
+        assert_ne!(r.ui.get_hotkeys().row_data(1).unwrap().conflict, "");
+        r.binding.opened();
+        let health = r.ctl.borrow().hotkey_health(HotkeyAction::Picker);
+        assert!(
+            matches!(health, HotkeyHealth::Failed(_)),
+            "{theirs} belongs to another program, the row says {health:?}"
+        );
+    });
+}
+
+/// "When Windows starts: Show the Panel" is written in the start-up entry; a reset of the section
+/// must rewrite it as the choice itself does.
+#[test]
+fn a_reset_of_the_start_choice_rewrites_the_start_up_entry() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.invoke_autostart_toggled(true);
+        r.ui.invoke_panel_start_visible_chosen(1);
+        assert_eq!(r.host.autostart_hidden.get(), Some(false));
+        r.ui.invoke_section_reset_requested(3);
+        assert!(!r.ctl.borrow().settings().panel_start_visible);
+        assert_eq!(r.host.autostart_hidden.get(), Some(true), "the entry");
+    });
+}
+
+/// The reset's Undo writes the entry back, and an entry that cannot be written stops the reset, as
+/// it stops the choice.
+#[test]
+fn the_start_up_entry_follows_the_undo_of_a_reset_and_a_refused_one_changes_nothing() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.invoke_autostart_toggled(true);
+        r.ui.invoke_panel_start_visible_chosen(1);
+        r.ui.invoke_section_reset_requested(3);
+        r.ui.invoke_toast_undo();
+        assert!(r.ctl.borrow().settings().panel_start_visible);
+        assert_eq!(r.host.autostart_hidden.get(), Some(false), "undone");
+        r.host.autostart_fails.set(true);
+        r.ctl
+            .borrow_mut()
+            .update_settings(|s| s.panel_in_taskbar = !s.panel_in_taskbar);
+        let before = r.ctl.borrow().settings().clone();
+        r.ui.invoke_section_reset_requested(3);
+        assert_eq!(r.host.autostart_hidden.get(), Some(false), "not written");
+        assert!(
+            *r.ctl.borrow().settings() == before,
+            "a refused reset changes nothing"
+        );
     });
 }

@@ -50,6 +50,12 @@ export component MonthGrid inherits FocusScope {
     in-out property <int> view-month: 1;
     in-out property <int> cursor-day: 1;
 
+    accessible-role: groupbox;
+    accessible-label: root.month-names[root.view-month - 1] + " " + root.view-year;
+    // The keyboard stays on the grid: a screen reader is told of the day under the cursor (audit round 6, row 20). The
+    // days follow the previous button, the month's name and the next button.
+    accessible-delegate-focus: root.cursor-day + 2;
+
     // The user chose a day.
     callback picked(year: int, month: int, day: int);
     // Esc: close without choosing.
@@ -184,7 +190,8 @@ export component MonthGrid inherits FocusScope {
                 horizontal-alignment: center;
                 vertical-alignment: center;
                 accessible-role: AccessibleRole.text;
-                accessible-live-region: polite;
+                // While the keyboard is on the days, the day itself is said with its month.
+                accessible-live-region: root.has-focus ? AccessibleLiveness.off : AccessibleLiveness.polite;
             }
             IconButton {
                 icon: Icons.caret-right;

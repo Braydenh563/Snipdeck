@@ -8,14 +8,15 @@
 //!
 //! Recorded: add, paste, drop, edit, delete, restore, move, reorder, colour, pin, tag and
 //! duplicate of items; group changes and folds; the rename and delete of a tag; and the creation,
-//! edit, move and delete of lists and boards. The text of a sensitive item is never copied here,
-//! so an edit that changes it is recorded as a [`Change::Barrier`]: Undo takes the marker off
-//! the list and says why nothing changed; the steps before it are the next Undo.
+//! edit, move and delete of lists and boards. The text of a sensitive item is never kept here:
+//! an edit that changes it is recorded as a [`Change::Barrier`] (Undo takes the marker off the
+//! list and says why nothing changed; the steps before it are the next Undo), and when an item
+//! becomes sensitive the text its older steps held is wiped and they become barriers too.
 //!
 //! The history lives in memory: it holds up to [`HISTORY_LIMIT`] steps, ends with the app (it is
 //! not written to disk, because a step holds the text an edit replaced, and that text must go
 //! when the item is deleted for good) and loses the steps a purge makes impossible
-//! ([`History::retain`]). A lock keeps it: the steps hold no sensitive text.
+//! ([`History::forget_gone`]). A lock keeps it: the steps hold no sensitive text.
 
 use std::collections::VecDeque;
 
@@ -99,15 +100,34 @@ impl Action {
 /// touched the content.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Snap {
-    /// The item's fields.
+    /// The item's fields. The preview is left blank (it is the item's text): whoever applies the
+    /// snapshot makes it again.
     pub item: Item,
     /// The text content to write back; `None` leaves the content alone.
     pub text: Option<String>,
     /// The item's formats as they were before a text edit dropped some (HTML, RTF), to write
     /// back instead of `text` when their blobs are still there; `None` writes `text` alone.
     pub formats: Option<snipdeck_core::Formats>,
+    /// The bytes of every blob in `formats` that the edit left without an owner: the store
+    /// deletes such a file at once, so Undo needs its own copy. The text's bytes are in `text`.
+    pub blobs: Vec<Vec<u8>>,
     /// The trigger to write back (`Some(None)` clears it); `None` leaves it alone.
     pub trigger: Option<Option<Trigger>>,
+}
+
+impl Snap {
+    /// Whether this holds any of the item's content.
+    const fn holds_content(&self) -> bool {
+        self.text.is_some() || self.formats.is_some() || !self.blobs.is_empty()
+    }
+
+    /// Overwrites the content this holds before its memory is given back.
+    fn wipe(&mut self) {
+        use zeroize::Zeroize as _;
+        self.text.zeroize();
+        self.blobs.zeroize();
+        self.formats = None;
+    }
 }
 
 /// Where an item sits: its list and its place in it.
@@ -226,8 +246,8 @@ impl Made {
 }
 
 /// The [`Change::Create`] steps that stand for `Recreate` changes once they are redone: what was
-/// made, then every item in it.
-fn created_again(changes: &[Change]) -> Vec<Change> {
+/// made, then (with `parts`) every item in it.
+fn created_again(changes: &[Change], parts: bool) -> Vec<Change> {
     let mut tops = Vec::new();
     let mut items = Vec::new();
     let list_items = |l: &MadeList, items: &mut Vec<Trashable>| {
@@ -250,7 +270,7 @@ fn created_again(changes: &[Change]) -> Vec<Change> {
         }
     }
     let mut out = vec![Change::Create(tops)];
-    if !items.is_empty() {
+    if parts && !items.is_empty() {
         out.push(Change::Create(items));
     }
     out
@@ -341,7 +361,7 @@ pub enum Change {
         /// The group it joined.
         group: GroupId,
         /// Where it was before.
-        from: Spot,
+        from: Seat,
         /// The group it was in before, if any: Undo restores exactly this membership.
         from_group: Option<Membership>,
     },
@@ -352,7 +372,7 @@ pub enum Change {
         /// The group it leaves.
         group: GroupId,
         /// Where it goes back to.
-        from: Spot,
+        from: Seat,
         /// The group it goes back into, if any (`None`: it ends up in no group).
         from_group: Option<Membership>,
     },
@@ -433,6 +453,21 @@ pub enum Change {
 }
 
 impl Change {
+    /// Whether this puts rows or groups in a place of their list.
+    const fn places(&self) -> bool {
+        matches!(
+            self,
+            Self::Place { .. }
+                | Self::Group { .. }
+                | Self::Ungroup { .. }
+                | Self::Reparent { .. }
+                | Self::MoveRun { .. }
+                | Self::Join { .. }
+                | Self::Leave { .. }
+                | Self::Regroup { .. }
+        )
+    }
+
     /// The change that undoes this one.
     #[must_use]
     #[allow(clippy::too_many_lines, reason = "one arm per kind of change")]
@@ -571,12 +606,6 @@ impl Change {
     /// a later step must not touch for this one to be taken back alone, and what a purge must
     /// not have removed for it to be applied.
     fn names(&self, out: &mut Names) {
-        let spot = |out: &mut Names, (list, at): &Spot| {
-            out.stored.push(Trashable::List(*list));
-            if let Placement::After(id) = at {
-                out.items.push(*id);
-            }
-        };
         let after = |out: &mut Names, at: &Placement<ItemId>| {
             if let Placement::After(id) = at {
                 out.items.push(*id);
@@ -630,7 +659,7 @@ impl Change {
             }
             Self::Join { item, from, .. } | Self::Leave { item, from, .. } => {
                 out.items.push(*item);
-                spot(out, from);
+                out.stored.push(Trashable::List(from.list));
             }
             Self::Regroup { item, .. } | Self::Barrier(item) => out.items.push(*item),
             Self::Rename { .. }
@@ -713,7 +742,9 @@ impl Step {
     #[must_use]
     pub fn bytes(&self) -> usize {
         fn snap(s: &Snap) -> usize {
-            s.text.as_ref().map_or(0, String::len) + s.formats.as_ref().map_or(0, inline_bytes)
+            s.text.as_ref().map_or(0, String::len)
+                + s.formats.as_ref().map_or(0, inline_bytes)
+                + s.blobs.iter().map(Vec::len).sum::<usize>()
         }
         fn item(m: &MadeItem) -> usize {
             m.blobs.iter().map(Vec::len).sum::<usize>() + inline_bytes(&m.formats)
@@ -738,6 +769,16 @@ impl Step {
             .sum()
     }
 
+    /// Forgets what this step does to the items of `barrier`; `false` when nothing usable is left.
+    fn outlives(&mut self, barrier: &Self) -> bool {
+        if !self.overlaps(barrier) {
+            return true;
+        }
+        let named = barrier.items();
+        self.forget_gone(&mut |t| matches!(t, Trashable::Item(id) if named.contains(&id)))
+            && !self.overlaps(barrier)
+    }
+
     /// An edit that cannot be taken back (see [`Change::Barrier`]).
     #[must_use]
     pub fn is_barrier(&self) -> bool {
@@ -750,12 +791,73 @@ impl Step {
         !self.changes.is_empty() && self.changes.iter().all(|c| matches!(c, Change::Create(_)))
     }
 
+    /// The items this step made sensitive, or whose sensitive text it changed: no other step may
+    /// hold their text from now on.
+    fn made_secret(&self) -> Vec<ItemId> {
+        self.changes
+            .iter()
+            .filter_map(|c| match c {
+                Change::Barrier(id) => Some(*id),
+                Change::Update { after, .. } if after.item.sensitive => Some(after.item.id),
+                _ => None,
+            })
+            .collect()
+    }
+
+    /// Whether the step holds content of item `id`.
+    fn holds_content_of(&self, id: ItemId) -> bool {
+        let made = |m: &MadeItem| m.item.id == id;
+        self.changes.iter().any(|c| match c {
+            Change::Update { before, after } => {
+                after.item.id == id && (before.holds_content() || after.holds_content())
+            }
+            Change::Recreate(all) => all.iter().any(|m| match m {
+                Made::Item(i) => made(i),
+                Made::List(l) => l.items.iter().any(made),
+                Made::Board { lists, .. } => lists.iter().flat_map(|l| &l.items).any(made),
+            }),
+            _ => false,
+        })
+    }
+
+    /// Wipes the content of item `id` from the step. What the step did to the item can no longer
+    /// be taken back, so its changes become one [`Change::Barrier`]; what it did to others stays.
+    fn forget_content_of(&mut self, id: ItemId) {
+        self.wipe_content_of(id);
+        self.changes.retain(|c| {
+            !matches!(c, Change::Update { after, .. } if after.item.id == id)
+                && !matches!(c, Change::Place { id: item, .. } | Change::Regroup { item, .. }
+                    if *item == id)
+        });
+        if self.changes.is_empty() {
+            self.changes.push(Change::Barrier(id));
+        }
+    }
+
+    /// Wipes the content of item `id` from the step's edits, which stay in place.
+    fn wipe_content_of(&mut self, id: ItemId) {
+        for change in &mut self.changes {
+            if let Change::Update { before, after } = change
+                && after.item.id == id
+            {
+                before.wipe();
+                after.wipe();
+            }
+        }
+    }
+
     fn names(&self) -> Names {
         let mut names = Names::default();
         for change in &self.changes {
             change.names(&mut names);
         }
         names
+    }
+
+    /// The items this step names.
+    #[must_use]
+    pub fn items(&self) -> Vec<ItemId> {
+        self.names().items
     }
 
     /// Whether `other` names an item this step names (or sits beside): then the two cannot be
@@ -769,8 +871,32 @@ impl Step {
     /// [`Step::overlaps`]; with `redo`, both steps wait to be redone, where an item made again
     /// also needs the list it goes into (in the undo stack it is simply there).
     fn depends(&self, other: &Self, redo: bool) -> bool {
+        self.shares_rows(other, redo) || self.shares_lists(other, redo)
+    }
+
+    /// Whether `other` puts rows somewhere this step, the later one, counts on or changed: the
+    /// same rows or neighbours, or a list where one of the two changed a group. Two drags of
+    /// different rows outside groups have nothing to do with each other, though they name one list.
+    fn moves_with(&self, other: &Self, redo: bool) -> bool {
+        let mut both = self.changes.iter().chain(&other.changes);
+        let groups = both.any(|change| match change {
+            Change::Place { from, to, .. } => from.group.is_some() || to.group.is_some(),
+            change => change.places(),
+        });
+        self.shares_rows(other, redo) || (groups && self.shares_lists(other, redo))
+    }
+
+    fn shares_lists(&self, other: &Self, redo: bool) -> bool {
         let (mine, theirs) = (self.names(), other.names());
-        let theirs_all = theirs.all_items();
+        let inside: &[Trashable] = if redo { &mine.inside } else { &[] };
+        mine.stored.iter().chain(inside).any(|t| {
+            matches!(t, Trashable::List(_) | Trashable::Board(_))
+                && (theirs.stored.contains(t) || theirs.made.contains(t))
+        })
+    }
+
+    fn shares_rows(&self, other: &Self, redo: bool) -> bool {
+        let theirs_all = other.names().all_items();
         // Moving a group or a nest names only where it lands, not the rows it carries, and a
         // new group may take in the neighbours without moving one. Undo puts an item back by
         // its place in the old list, which the group may cover now.
@@ -783,7 +909,7 @@ impl Step {
             other
                 .changes
                 .iter()
-                .any(|c| matches!(c, Change::Place { from, .. } if from.list == list))
+                .any(|c| matches!(c, Change::Place { from, .. } | Change::Join { from, .. } if from.list == list))
         });
         // Undo of an older step makes an ungrouped group again, with its rows alone in it, when
         // they belonged to it or to a pruned group nested in it. A Redo makes no group that stays.
@@ -794,14 +920,31 @@ impl Step {
                 } => other.undo_may_make(group.id, children),
                 _ => false,
             });
-        let inside: &[Trashable] = if redo { &mine.inside } else { &[] };
-        group_where_it_was
-            || group_it_left
-            || mine.all_items().iter().any(|id| theirs_all.contains(id))
-            || mine.stored.iter().chain(inside).any(|t| {
-                matches!(t, Trashable::List(_) | Trashable::Board(_))
-                    && (theirs.stored.contains(t) || theirs.made.contains(t))
-            })
+        let mine = self.names().all_items();
+        group_where_it_was || group_it_left || mine.iter().any(|id| theirs_all.contains(id))
+    }
+
+    /// Takes the parts about what `gone` accepts out of the step. `false` when what is left
+    /// cannot be applied (nothing is left, or a list or a neighbour it needs is gone), and for a
+    /// step that places rows or groups: it goes whole, because the step that moved a group after
+    /// it goes too when it stood by such a row, and a seat from before that move splits the group.
+    fn forget_gone(&mut self, gone: &mut impl FnMut(Trashable) -> bool) -> bool {
+        if !self.needs().into_iter().any(&mut *gone) {
+            return true;
+        }
+        if self.changes.iter().any(Change::places) {
+            return false;
+        }
+        self.changes.retain_mut(|change| match change {
+            Change::Trash(t) | Change::Restore(t) | Change::Create(t) | Change::Erase(t) => {
+                t.retain(|target| !gone(*target));
+                !t.is_empty()
+            }
+            Change::Update { after, .. } => !gone(Trashable::Item(after.item.id)),
+            Change::Barrier(item) => !gone(Trashable::Item(*item)),
+            _ => true,
+        });
+        !self.changes.is_empty() && !self.needs().into_iter().any(gone)
     }
 
     /// Whether undoing this step can make the ungrouped group `id` again. It must be in the
@@ -910,6 +1053,27 @@ fn with_dependants<'a>(stack: impl Iterator<Item = &'a Step>, at: usize, redo: b
     gone
 }
 
+/// Which steps of a stack to forget (bottom first): those `lost` names, and the ones below that
+/// placed rows or groups where a lost one placed them again. Without the later step, taking the
+/// earlier one back would put a row inside a group that moved, or out of a list it went to.
+fn with_older_places(stack: &[&Step], mut lost: Vec<bool>, redo: bool) -> Vec<bool> {
+    let places = |s: &Step| s.changes.iter().any(Change::places);
+    for i in (0..stack.len()).rev() {
+        lost[i] = lost[i]
+            || (places(stack[i])
+                && (i + 1..stack.len()).any(|g| {
+                    lost[g]
+                        && places(stack[g])
+                        && if redo {
+                            stack[i].moves_with(stack[g], true)
+                        } else {
+                            stack[g].moves_with(stack[i], false)
+                        }
+                }));
+    }
+    lost
+}
+
 /// The undo and redo stacks.
 #[derive(Debug, Default)]
 pub struct History {
@@ -939,8 +1103,38 @@ impl History {
             action,
             changes,
         });
+        self.forget_secrets(id);
         self.trim();
         Some(id)
+    }
+
+    /// After step `id` ran (or was taken back): the content of every item it left sensitive is
+    /// wiped from the history. Steps waiting for Redo that held it are forgotten.
+    fn forget_secrets(&mut self, id: u64) {
+        let secret = self
+            .undo
+            .iter()
+            .find(|s| s.id == id)
+            .map(Step::made_secret)
+            .unwrap_or_default();
+        self.forget_content(&secret);
+    }
+
+    fn forget_content(&mut self, items: &[ItemId]) {
+        for id in items {
+            for step in self.undo.iter_mut().filter(|s| s.holds_content_of(*id)) {
+                step.forget_content_of(*id);
+            }
+            let lost = self.redo.iter_mut().map(|s| {
+                let held = s.holds_content_of(*id);
+                if held {
+                    s.wipe_content_of(*id);
+                }
+                held
+            });
+            let lost = lost.collect();
+            self.forget_redo(lost);
+        }
     }
 
     /// The list that took the items of list `id` when it was deleted without them: the target of
@@ -959,10 +1153,25 @@ impl History {
         })
     }
 
-    /// The action Undo would take back.
+    /// The action the Undo button offers: the latest step that can be taken back, past every
+    /// barrier (an edit of a sensitive item). A step that [`forget_barrier`](Self::forget_barrier)
+    /// would forget with such a barrier is not offered either.
     #[must_use]
     pub fn next_undo(&self) -> Option<Action> {
-        self.undo.back().map(|s| s.action)
+        let mut barriers: Vec<&Step> = Vec::new();
+        for step in self.undo.iter().rev() {
+            if step.is_barrier() {
+                barriers.push(step);
+            } else if barriers.iter().all(|b| !step.overlaps(b)) {
+                return Some(step.action);
+            } else {
+                let mut left = step.clone();
+                if barriers.iter().all(|b| left.outlives(b)) {
+                    return Some(step.action);
+                }
+            }
+        }
+        None
     }
 
     /// The action Redo would bring back.
@@ -1020,7 +1229,17 @@ impl History {
                 };
                 step.changes = vec![Change::Recreate(made)];
             }
+            // Undoing "not sensitive any more" makes the item sensitive again.
+            let secret: Vec<ItemId> = step
+                .changes
+                .iter()
+                .filter_map(|c| match c {
+                    Change::Update { before, .. } if before.item.sensitive => Some(before.item.id),
+                    _ => None,
+                })
+                .collect();
             self.redo.push(step);
+            self.forget_content(&secret);
             self.trim();
         }
     }
@@ -1076,13 +1295,29 @@ impl History {
 
     /// Step `id` can never be undone: forget it.
     pub fn drop_undo(&mut self, id: u64) {
-        self.undo.retain(|s| s.id != id);
+        let lost = self.undo.iter().map(|s| s.id == id).collect();
+        self.forget_undo(lost);
+    }
+
+    /// Forgets the undo steps `lost` names (bottom first), as [`with_older_places`] says.
+    fn forget_undo(&mut self, lost: Vec<bool>) {
+        let steps: Vec<&Step> = self.undo.iter().collect();
+        let mut lost = with_older_places(&steps, lost, false).into_iter();
+        self.undo.retain(|_| !lost.next().unwrap_or(false));
+    }
+
+    /// The same for the steps waiting in Redo.
+    fn forget_redo(&mut self, lost: Vec<bool>) {
+        let steps: Vec<&Step> = self.redo.iter().collect();
+        let mut lost = with_older_places(&steps, lost, true).into_iter();
+        self.redo.retain(|_| !lost.next().unwrap_or(false));
     }
 
     /// Undo reached the barrier step `id` (an edit of a sensitive item whose text is not kept):
-    /// it is forgotten, and so is every older step that names the same item, in both stacks.
+    /// it is forgotten, and so is what every older step does to the same item, in both stacks.
     /// Such a step holds the item as it was before the edit (maybe not sensitive, maybe the old
-    /// secret), and taking it back would overwrite or expose what the edit protected.
+    /// secret), and taking it back would overwrite or expose what the edit protected. What the
+    /// step did to other items stays, except where it placed them.
     pub fn forget_barrier(&mut self, id: u64) {
         let Some(at) = self.undo.iter().position(|s| s.id == id) else {
             return;
@@ -1090,43 +1325,58 @@ impl History {
         let Some(barrier) = self.undo.remove(at) else {
             return;
         };
-        let mut index = 0;
-        self.undo.retain(|s| {
-            let older = index < at;
-            index += 1;
-            !(older && s.overlaps(&barrier))
-        });
-        self.redo.retain(|s| !s.overlaps(&barrier));
+        let keep = |s: &mut Step| s.outlives(&barrier);
+        let lost = self
+            .undo
+            .iter_mut()
+            .enumerate()
+            .map(|(i, s)| i < at && !keep(s))
+            .collect();
+        self.forget_undo(lost);
+        let lost = self.redo.iter_mut().map(|s| !keep(s)).collect();
+        self.forget_redo(lost);
     }
 
     /// The step on top of the redo stack was redone: Undo can take it back again.
     pub fn redone(&mut self) {
         if let Some(mut step) = self.redo.pop() {
-            // An import is a creation again, naming its items, so a second Undo still leaves
+            // A creation is a creation again, so a second Undo is as careful as the first with
+            // what is in the Trash by then. An import names its items too, so it still leaves
             // what the person added to its lists afterwards (audit 4 M4).
-            if step.action == Action::Restore
-                && !step.changes.is_empty()
+            if !step.changes.is_empty()
                 && step
                     .changes
                     .iter()
                     .all(|c| matches!(c, Change::Recreate(_)))
             {
-                step.changes = created_again(&step.changes);
+                step.changes = created_again(&step.changes, step.action == Action::Restore);
             }
+            let id = step.id;
             self.undo.push_back(step);
+            self.forget_secrets(id);
             self.trim();
         }
     }
 
     /// The step on top of the redo stack can never be redone: forget it.
     pub fn drop_redo(&mut self) {
-        self.redo.pop();
+        let mut lost = vec![false; self.redo.len()];
+        if let Some(top) = lost.last_mut() {
+            *top = true;
+        }
+        self.forget_redo(lost);
     }
 
-    /// Keeps the steps `keep` accepts, in both stacks (a purge forgets the ones it broke).
-    pub fn retain(&mut self, mut keep: impl FnMut(&Step) -> bool) {
-        self.undo.retain(&mut keep);
-        self.redo.retain(keep);
+    /// A purge removed what `gone` accepts: each step loses the parts that were about it, so a
+    /// bulk delete still brings back the items that are left; a step that cannot be applied
+    /// without it, or that placed it, is forgotten, in both stacks.
+    pub fn forget_gone(&mut self, mut gone: impl FnMut(Trashable) -> bool) {
+        let lost = self.undo.iter_mut().map(|s| !s.forget_gone(&mut gone));
+        let lost = lost.collect();
+        self.forget_undo(lost);
+        let lost = self.redo.iter_mut().map(|s| !s.forget_gone(&mut gone));
+        let lost = lost.collect();
+        self.forget_redo(lost);
     }
 
     /// Forgets everything (the library changed under it: a restore from a backup).
@@ -1162,6 +1412,7 @@ mod tests {
                 item: item.clone(),
                 text: Some("x".repeat(len)),
                 formats: None,
+                blobs: Vec::new(),
                 trigger: None,
             })
         };
@@ -1282,6 +1533,7 @@ mod tests {
             item,
             text: None,
             formats: Some(text_formats(500)),
+            blobs: vec![vec![0; 200]],
             trigger: None,
         };
         let step = Step {
@@ -1295,7 +1547,7 @@ mod tests {
                 },
             ],
         };
-        assert_eq!(step.bytes(), 2000);
+        assert_eq!(step.bytes(), 2400);
     }
 
     #[test]
@@ -1306,6 +1558,7 @@ mod tests {
             group: None,
             rank: 5,
             prev,
+            next: None,
         };
         let (from, to) = (ListId::generate(), ListId::generate());
         let mut h = History::new();
@@ -1340,6 +1593,7 @@ mod tests {
             group: None,
             rank: 5,
             prev,
+            next: None,
         }
     }
 
@@ -1406,37 +1660,31 @@ mod tests {
         assert!(!h.can_undo(moved), "the row would land inside the group");
     }
 
-    /// A paste of one image into `list`, `bytes` big, as its step stands after Undo and Redo.
-    fn redone_paste(h: &mut History, list: ListId, bytes: usize) {
+    /// A step that makes an image of `bytes` again in `list`, and holds it. (A redone paste is a
+    /// plain creation, which holds nothing.)
+    fn heavy_paste(h: &mut History, list: ListId, bytes: usize) {
         use snipdeck_core::{Item, ItemKind, Placement, Timestamp};
         let now: Timestamp = "2026-10-17T10:30:00Z".parse().unwrap();
         let item = Item::new(list, "p".to_owned(), ItemKind::Image, now);
-        let id = h
-            .record(
-                Action::Add,
-                vec![Change::Create(vec![Trashable::Item(item.id)])],
-            )
-            .unwrap();
-        h.undone(
-            id,
-            Some(vec![Made::Item(Box::new(MadeItem {
+        h.record(
+            Action::Add,
+            vec![Change::Recreate(vec![Made::Item(Box::new(MadeItem {
                 item,
                 formats: text_formats(1),
                 blobs: vec![vec![0; bytes]],
                 trigger: None,
                 at: Placement::Last,
                 group: None,
-            }))]),
+            }))])],
         );
-        h.redone();
     }
 
     #[test]
-    fn evicting_a_redone_paste_keeps_the_older_moves_in_its_list() {
+    fn evicting_a_heavy_paste_keeps_the_older_moves_in_its_list() {
         let list = ListId::generate();
         let mut h = History::new();
         let moved = h.record(Action::Move, item_move(list, None)).unwrap();
-        redone_paste(&mut h, list, 2 << 20);
+        heavy_paste(&mut h, list, 2 << 20);
         h.record(Action::Edit, edit_of(63 << 20));
         assert_eq!(h.undo_len(), 2, "only the paste went");
         assert!(h.undo.iter().any(|s| s.id == moved));
@@ -1616,6 +1864,7 @@ mod tests {
             item,
             text: Some("x".repeat(len)),
             formats: None,
+            blobs: Vec::new(),
             trigger: None,
         })
     }
@@ -1897,6 +2146,54 @@ mod tests {
         );
     }
 
+    /// Undo makes an item sensitive again, so the waiting edit that held its text is forgotten. That
+    /// edit also moved the item to another list: the drag there after it cannot be redone alone.
+    #[test]
+    fn a_redo_forgotten_for_a_secret_takes_the_later_move_of_the_item_with_it() {
+        use snipdeck_core::{Item, ItemKind, ListId};
+        let now: snipdeck_core::Timestamp = "2026-10-17T10:30:00Z".parse().unwrap();
+        let item = Item::new(ListId::generate(), "a".to_owned(), ItemKind::Text, now);
+        let snap = |sensitive, text: &str| {
+            let mut item = item.clone();
+            item.sensitive = sensitive;
+            Box::new(Snap {
+                item,
+                text: Some(text.to_owned()),
+                formats: None,
+                blobs: Vec::new(),
+                trigger: None,
+            })
+        };
+        let seat = |list, rank| Seat {
+            list,
+            group: None,
+            rank,
+            prev: None,
+            next: None,
+        };
+        let there = ListId::generate();
+        let update = |before, after| Change::Update { before, after };
+        let place = |from, to| Change::Place {
+            id: item.id,
+            from,
+            to,
+        };
+        let mut h = History::new();
+        let steps = [
+            vec![update(snap(true, ""), snap(false, "a"))],
+            vec![
+                update(snap(false, "a"), snap(false, "b")),
+                place(seat(item.list_id, 0), seat(there, 0)),
+            ],
+            vec![place(seat(there, 0), seat(there, 5))],
+        ];
+        let ids = steps.map(|changes| h.record(Action::Edit, changes).unwrap());
+        for id in ids.into_iter().rev() {
+            h.undone(id, None);
+        }
+        assert_eq!(h.next_redo(), None, "the last move waits alone");
+    }
+
     #[test]
     fn inverting_twice_gives_the_change_back() {
         let id = ItemId::generate();
@@ -1906,6 +2203,7 @@ mod tests {
             group: None,
             rank,
             prev: None,
+            next: None,
         };
         let change = Change::Place {
             id,

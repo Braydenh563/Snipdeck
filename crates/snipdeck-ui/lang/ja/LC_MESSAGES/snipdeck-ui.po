@@ -118,8 +118,8 @@ msgstr "貼り付け時に書式を除き、テキストだけを送ります。
 msgid "A placeholder like {} asks for a value each time the item is used."
 msgstr "{} のようなプレースホルダーは、スニペットを使うたびに値を尋ねます。"
 
-msgid "A rebuild of your library was interrupted, and Snipdeck couldn’t undo it on its own. Nothing was deleted. Your library is in a folder whose name starts with “snipdeck.damaged” inside your Snipdeck folder. The details below say which files to put back."
-msgstr "ライブラリの再構築が中断され、Snipdeck では自動で元に戻せませんでした。何も削除されていません。ライブラリは、Snipdeck フォルダー内の“snipdeck.damaged”で始まる名前のフォルダーにあります。下の詳細に、元に戻すファイルが書かれています。"
+msgid "A rebuild of your library was interrupted, and Snipdeck couldn’t undo it on its own. Nothing was deleted. Your library is in a folder whose name starts with “snipdeck.damaged” inside your data folder. The details below say which files to put back."
+msgstr "ライブラリの再構築が中断され、Snipdeck では自動で元に戻せませんでした。何も削除されていません。ライブラリは、データフォルダー内の“snipdeck.damaged”で始まる名前のフォルダーにあります。下の詳細に、元に戻すファイルが書かれています。"
 
 msgid "A small window you can drag anywhere."
 msgstr "好きな場所にドラッグできる小さなウィンドウです。"
@@ -133,8 +133,8 @@ msgstr "スタックを実行中です。さらにスニペットを選ぶ前に
 msgid "A strip of your items beside the app you are working in. Click one to paste it there."
 msgstr "作業中のアプリの横に、スニペットを並べた帯が表示されます。クリックすると、そのアプリに貼り付けます。"
 
-msgid "A sum of numbers and number names, with 2 decimals"
-msgstr "数値と数値の名前の合計（小数点以下2桁）"
+msgid "A sum of numbers and number names, rounded to 2 decimals (0.125 becomes 0.13)"
+msgstr "数値と数値の名前の合計（小数点以下2桁に四捨五入。0.125 は 0.13 になります）"
 
 msgid "A tag with that name already exists."
 msgstr "その名前のタグは既に存在します。"
@@ -906,6 +906,18 @@ msgstr[0] "{} 色を {} としてコピーしました"
 msgid "Copied {}. HDR is on for this screen, so it is approximate."
 msgstr "{} をコピーしました。この画面は HDR のため、値は近似です。"
 
+msgid "Copied, without {} item that has no text"
+msgid_plural "Copied, without {} items that have no text"
+msgstr[0] "テキストのないスニペット {} 件を除いてコピーしました"
+
+msgid "Copied, without {} item that is sensitive or has no text"
+msgid_plural "Copied, without {} items that are sensitive or have no text"
+msgstr[0] "機密またはテキストのないスニペット {} 件を除いてコピーしました"
+
+msgid "Copied, without {} sensitive item. Copy it on its own."
+msgid_plural "Copied, without {} sensitive items. Copy them one at a time."
+msgstr[0] "機密スニペット {} 件を除いてコピーしました。機密スニペットは 1 件ずつコピーしてください。"
+
 msgid "Copied. Nothing in {} can take text right now."
 msgstr "コピーしました。{}は今テキストを受け付けられません。"
 
@@ -1059,8 +1071,8 @@ msgstr "バックアップを作成できませんでした：Snipdeck はそこ
 msgid "Couldn’t make a backup: an attachment, or your attachments together, are too big for a backup (64 MB for one file, 8 GB in all). Remove or shrink the biggest files, then use Back up now in Settings."
 msgstr "バックアップを作成できませんでした。添付ファイル 1 つ、または添付ファイルの合計がバックアップには大きすぎます(1 ファイル 64 MB、合計 8 GB)。大きいファイルを削除または縮小してから、設定の「今すぐバックアップ」を使ってください。"
 
-msgid "Couldn’t make a backup: the backup file is in use or can’t be written. Close other programs using your Snipdeck folder, then use Back up now in Settings."
-msgstr "バックアップを作成できませんでした。バックアップファイルが使用中か、書き込めません。Snipdeck のフォルダーを使っている他のプログラムを閉じ、設定の「今すぐバックアップ」をお使いください。"
+msgid "Couldn’t make a backup: the backup file is in use or can’t be written. Close other programs using your data folder, then use Back up now in Settings."
+msgstr "バックアップを作成できませんでした。バックアップファイルが使用中か、書き込めません。データフォルダーを使っている他のプログラムを閉じ、設定の「今すぐバックアップ」をお使いください。"
 
 msgid "Couldn’t make a backup: the disk is full. Free up some space, then use Back up now in Settings."
 msgstr "バックアップを作成できませんでした。ディスクがいっぱいです。空き容量を確保し、設定の「今すぐバックアップ」をお使いください。"
@@ -1092,8 +1104,8 @@ msgstr "今日のバックアップを作成できませんでした：Snipdeck 
 msgid "Couldn’t make today’s backup: an attachment, or your attachments together, are too big for a backup (64 MB for one file, 8 GB in all). Remove or shrink the biggest files, then use Back up now in Settings."
 msgstr "今日のバックアップを作成できませんでした。添付ファイル 1 つ、または添付ファイルの合計がバックアップには大きすぎます(1 ファイル 64 MB、合計 8 GB)。大きいファイルを削除または縮小してから、設定の「今すぐバックアップ」を使ってください。"
 
-msgid "Couldn’t make today’s backup: the backup file is in use or can’t be written. Close other programs using your Snipdeck folder, then use Back up now in Settings."
-msgstr "今日のバックアップを作成できませんでした。バックアップファイルが使用中か、書き込めません。Snipdeck のフォルダーを使っている他のプログラムを閉じ、設定の「今すぐバックアップ」をお使いください。"
+msgid "Couldn’t make today’s backup: the backup file is in use or can’t be written. Close other programs using your data folder, then use Back up now in Settings."
+msgstr "今日のバックアップを作成できませんでした。バックアップファイルが使用中か、書き込めません。データフォルダーを使っている他のプログラムを閉じ、設定の「今すぐバックアップ」をお使いください。"
 
 msgid "Couldn’t make today’s backup: the disk is full. Free up some space, then use Back up now in Settings."
 msgstr "今日のバックアップを作成できませんでした。ディスクがいっぱいです。空き容量を確保し、設定の「今すぐバックアップ」をお使いください。"
@@ -2322,8 +2334,8 @@ msgstr "長い形式：{}"
 msgid "Lowest: {}"
 msgstr "最小：{}"
 
-msgid "Made from the items you selected, which stay as they are. Each part in curly brackets is a place where they differ."
-msgstr "選択したスニペットから作成しました。元のスニペットは変わりません。波かっこの部分は、内容が異なる箇所です。"
+msgid "Made from the items you selected, which stay as they are. Where they differ, the template has a part in curly brackets."
+msgstr "選択したスニペットから作成しました。元のスニペットは変わりません。内容が異なる箇所は、テンプレートでは波かっこの部分になっています。"
 
 msgid "Main list"
 msgstr "メインリスト"
@@ -2742,6 +2754,9 @@ msgstr "クリップボードに色がありません"
 msgid "No commands match “{}”"
 msgstr "「{}」に一致するコマンドはありません"
 
+msgid "No content was changed. Snipdeck tries again the next time your library is opened. If your Snipdeck folder is synced or on another drive, bring its files back."
+msgstr "内容は変更されていません。次にライブラリを開くときに Snipdeck がもう一度試します。Snipdeck のフォルダーを同期している場合や別のドライブに置いている場合は、ファイルを元に戻してください。"
+
 msgid "No crash report."
 msgstr "クラッシュレポートはありません。"
 
@@ -2868,6 +2883,15 @@ msgstr "動作しません：{}。"
 msgid "Nothing copied yet"
 msgstr "まだコピーされたものはありません"
 
+msgid "Nothing copied. Copy sensitive items one at a time."
+msgstr "何もコピーしていません。機密スニペットは 1 件ずつコピーしてください。"
+
+msgid "Nothing copied. These items are sensitive or have no text."
+msgstr "何もコピーしていません。これらのスニペットは機密か、テキストがありません。"
+
+msgid "Nothing copied. These items have no text."
+msgstr "何もコピーしていません。これらのスニペットにはテキストがありません。"
+
 msgid "Nothing has this label"
 msgstr "このラベルのものはありません"
 
@@ -2935,6 +2959,14 @@ msgstr "まだ使ったスニペットはありません"
 msgid "Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped."
 msgstr "何も追加されませんでした。フォルダー、および空・大きすぎる・読み取れないファイルや画像はスキップされます。"
 
+msgid "Nothing was changed: {} sensitive item can’t be opened because a file is missing, damaged or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. If the file is lost, a backup may still have a good copy; to go on without the item, delete it, then delete it for good in the Trash."
+msgid_plural "Nothing was changed: {} sensitive items can’t be opened because files are missing, damaged or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. If the files are lost, a backup may still have good copies; to go on without the items, delete them, then delete them for good in the Trash."
+msgstr[0] "何も変更されていません。ファイルが見つからないか、破損しているか、読み取れないため、機密スニペット {} 件を開けません。Snipdeck のフォルダーを同期している場合や別のドライブに置いている場合は、ファイルを元に戻してもう一度お試しください。ファイルが失われた場合でも、バックアップには正常なコピーが残っている可能性があります。このスニペットなしで続けるには、削除してから、ごみ箱で完全に削除してください。"
+
+msgid "Nothing was changed: {} sensitive item is damaged and can’t be opened. A backup may still have a good copy. To go on without it, delete it, then delete it for good in the Trash, and try again."
+msgid_plural "Nothing was changed: {} sensitive items are damaged and can’t be opened. A backup may still have good copies. To go on without them, delete them, then delete them for good in the Trash, and try again."
+msgstr[0] "何も変更されていません。機密スニペット {} 件が破損していて開けません。バックアップには正常なコピーが残っている可能性があります。このスニペットなしで続けるには、削除してから、ごみ箱で完全に削除し、もう一度お試しください。"
+
 msgid "Nothing was pasted: another window came to the front. Go back to the first one and try again."
 msgstr "何も貼り付けていません。別のウィンドウが前面に来ました。元のウィンドウに戻って、もう一度お試しください。"
 
@@ -2943,6 +2975,9 @@ msgstr "何も削除されていません。"
 
 msgid "Nothing was restored. Restore or rebuild again to go on without the sensitive items."
 msgstr "何も復元されていません。機密スニペットなしで続けるには、もう一度復元または再構築してください。"
+
+msgid "Nothing was undone: what that step added is already in the Trash"
+msgstr "何も元に戻していません。この操作で追加した内容はすでにごみ箱にあります"
 
 msgid "Nothing with this tag matches “{}”."
 msgstr "このタグの項目に「{}」に一致するものはありません。"
@@ -3018,6 +3053,9 @@ msgstr "Snipdeck パネルを開く"
 
 msgid "Open a docked Panel by"
 msgstr "固定したパネルを開く操作"
+
+msgid "Open a file from {}?"
+msgstr "{} のファイルを開きますか？"
 
 msgid "Open a list to group its items"
 msgstr "スニペットをグループ化するにはリストを開いてください"
@@ -3132,6 +3170,9 @@ msgstr "オレンジ"
 
 msgid "Other colour"
 msgstr "別の色"
+
+msgid "Other items may have the same name. Unlock and open an item before you delete it: one that opens is fine."
+msgstr "同じ名前のスニペットがほかにもある可能性があります。削除する前に、ロックを解除してスニペットを開いてください。開けるものは正常です。"
 
 msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on), the clipboard when you use an item, and, when you paste a File item, copies of its files in %TEMP%\\Snipdeck or %USERPROFILE%\\Snipdeck paste files, removed by a later paste, a cleared clipboard or the next start."
 msgstr "このフォルダー以外に Snipdeck が書き込むのは、Windows のスタートアップ登録（オンにした場合）、エクスプローラーの右クリックメニュー（オンのままにした場合）、スニペットを使うときのクリップボード、そしてファイルのスニペットを貼り付けるときのファイルのコピーだけです。コピーは %TEMP%\\Snipdeck または %USERPROFILE%\\Snipdeck paste files に置かれ、次の貼り付け、クリップボードの消去、次回の起動のいずれかで削除されます。"
@@ -3427,6 +3468,9 @@ msgstr "ピッカーの位置"
 
 msgid "Picker style"
 msgstr "ピッカーのスタイル"
+
+msgid "Picker: what you last used in each program comes first"
+msgstr "ピッカー：各プログラムで最近使ったものを先頭に表示"
 
 msgid "Picture"
 msgstr "画像"
@@ -3770,6 +3814,9 @@ msgstr "貼り付けスタックを最初から"
 msgid "Restore"
 msgstr "復元"
 
+msgid "Restore a trashed list or board before you delete an item in it: deleting the list or board for good deletes everything inside."
+msgstr "ごみ箱にあるリストやボードの中のスニペットを削除する前に、そのリストやボードを復元してください。リストやボードを完全に削除すると、中身もすべて削除されます。"
+
 msgid "Restore selected item"
 msgstr "選択したスニペットを元に戻す"
 
@@ -3889,6 +3936,12 @@ msgstr "内容を Snipdeck に保存"
 
 msgid "Save from clipboard"
 msgstr "クリップボードから保存"
+
+msgid "Save or close it before you edit “{}”."
+msgstr "「{}」を編集する前に、保存するか閉じてください。"
+
+msgid "Save or close it before you open another item."
+msgstr "別のスニペットを開く前に、保存するか閉じてください。"
 
 msgid "Save path to Snipdeck"
 msgstr "パスを Snipdeck に保存"
@@ -4345,8 +4398,8 @@ msgstr "Snipdeck はこのスニペットを保存できませんでした。何
 msgid "Snipdeck couldn’t start"
 msgstr "Snipdeck を起動できませんでした"
 
-msgid "Snipdeck couldn’t start.\n\n{}\n\nNothing was deleted. Close any program that may be using your Snipdeck folder, make sure the folder is not read-only, then start Snipdeck again. If you went back to an older version, install the newer one. Your backups are in the backups folder inside your Snipdeck folder."
-msgstr "Snipdeck を起動できませんでした。\n\n{}\n\n何も削除されていません。Snipdeck フォルダーを使用している可能性のあるプログラムを閉じ、フォルダーが読み取り専用でないことを確認してから、Snipdeck をもう一度起動してください。古いバージョンに戻した場合は、新しいバージョンをインストールしてください。バックアップは Snipdeck フォルダー内の backups フォルダーにあります。"
+msgid "Snipdeck couldn’t start.\n\n{}\n\nNothing was deleted. Close any program that may be using your data folder, make sure the folder is not read-only, then start Snipdeck again. If you went back to an older version, install the newer one. Your backups are in the backups folder inside your data folder."
+msgstr "Snipdeck を起動できませんでした。\n\n{}\n\n何も削除されていません。データフォルダーを使用している可能性のあるプログラムを閉じ、フォルダーが読み取り専用でないことを確認してから、Snipdeck をもう一度起動してください。古いバージョンに戻した場合は、新しいバージョンをインストールしてください。バックアップはデータフォルダー内の backups フォルダーにあります。"
 
 msgid "Snipdeck couldn’t update your library for this version. Your library was left as it was. Start Snipdeck again. If this keeps happening, restore from a backup, or go back to the version you used before."
 msgstr "Snipdeck でライブラリをこのバージョン用に更新できませんでした。ライブラリは変更されていません。Snipdeck をもう一度起動してください。それでも解決しない場合は、バックアップから復元するか、以前使っていたバージョンに戻してください。"
@@ -4368,6 +4421,9 @@ msgstr "Snipdeck はすでに実行中ですが、応答しませんでした。
 
 msgid "Snipdeck is checking your library. Try again when the check has finished."
 msgstr "Snipdeck がライブラリを確認しています。確認が終わってからもう一度お試しください。"
+
+msgid "Snipdeck is running as administrator, so it did not open that. Close Snipdeck, then start it normally."
+msgstr "Snipdeck は管理者として実行されているため、開きませんでした。Snipdeck を終了して、通常の方法で起動してください。"
 
 msgid "Snipdeck is running. Press {} or use the tray icon."
 msgstr "Snipdeck は実行中です。{} を押すか、トレイのアイコンを使ってください。"
@@ -4405,8 +4461,8 @@ msgstr "Snipdeck は 1 日に 1 回ライブラリのコピーを保存し、最
 msgid "Snipdeck waits in the tray so the shortcuts work after you sign in."
 msgstr "Snipdeck はサインイン後にショートカットが使えるよう、通知領域で待機します。"
 
-msgid "Snipdeck will move your library into a new folder inside your Snipdeck folder and start with an empty one. Nothing is deleted."
-msgstr "Snipdeck はライブラリを Snipdeck フォルダー内の新しいフォルダーへ移動し、空のライブラリで開始します。何も削除されません。"
+msgid "Snipdeck will move your library into a new folder inside your data folder and start with an empty one. Nothing is deleted."
+msgstr "Snipdeck はライブラリをデータフォルダー内の新しいフォルダーへ移動し、空のライブラリで開始します。何も削除されません。"
 
 msgid "Snipdeck: search items"
 msgstr "Snipdeck: スニペットを検索"
@@ -4530,6 +4586,9 @@ msgstr "このリストを手動の並び順に切り替えますか？"
 
 msgid "Switch to the app you want to paste into first"
 msgstr "先に貼り付け先のアプリに切り替えてください"
+
+msgid "Symbol groups"
+msgstr "記号のグループ"
 
 msgid "Symbols"
 msgstr "記号"
@@ -4718,6 +4777,9 @@ msgstr "パネル"
 msgid "The Picker"
 msgstr "ピッカー"
 
+msgid "The Picker lists what you last used in the program you are typing in, then everything else. Snipdeck remembers program file names and which items you used there, never their text, only on this computer. Switching this off forgets them."
+msgstr "ピッカーは、入力中のプログラムで最近使ったものを先に表示し、その後にほかのすべてを表示します。Snipdeck が記憶するのは、プログラムのファイル名と、そこで使ったスニペットだけです。スニペットの本文は記憶せず、情報はこのコンピューター内にのみ保存します。オフにすると消去されます。"
+
 msgid "The Store version keeps your library inside the app, so uninstalling removes it. Back up now also saves a copy in Documents > Snipdeck backups."
 msgstr "Store 版ではライブラリがアプリ内に保存されるため、アンインストールすると削除されます。「今すぐバックアップ」を押すと、ドキュメント > Snipdeck backups にもコピーが保存されます。"
 
@@ -4764,6 +4826,9 @@ msgstr "ディスクがいっぱいのため、Snipdeck でライブラリを開
 
 msgid "The file dialog couldn’t open. Type the path instead."
 msgstr "ファイルダイアログを開けませんでした。代わりにパスを入力してください。"
+
+msgid "The file is on another computer. Opening it may send that computer your Windows sign-in details, so open it only if you trust it."
+msgstr "このファイルは別のコンピューターにあります。開くと Windows のサインイン情報がそのコンピューターに送られる場合があります。信頼できる場合にのみ開いてください。"
 
 msgid "The first {} of {} colours."
 msgstr "{}色目まで（全{}色）。"
@@ -4949,6 +5014,9 @@ msgstr "このボード"
 msgid "This copy"
 msgstr "このコピー"
 
+msgid "This copy uses another library. These Windows entries are shared and always open your usual library; this copy changes them only when you switch one here."
+msgstr "このコピーは別のライブラリを使っています。これらの Windows の項目は共有で、常にいつものライブラリを開きます。このコピーが変更するのは、ここで切り替えたときだけです。"
+
 msgid "This demo keeps nothing on disk, so there are no backups."
 msgstr "このデモはディスクに何も保存しないため、バックアップはありません。"
 
@@ -4976,6 +5044,9 @@ msgstr "これはデフォルトのボードなので削除できません。ほ
 
 msgid "This is your only board. Add another before deleting it."
 msgstr "ボードはこれだけです。削除する前に別のボードを追加してください。"
+
+msgid "This item is still open."
+msgstr "このスニペットはまだ開いています。"
 
 msgid "This item was deleted, so nothing was saved."
 msgstr "このスニペットは削除されたため、何も保存されませんでした。"
@@ -5075,6 +5146,12 @@ msgstr "タイトル、本文、ラベルのすべてが対象です。"
 
 msgid "To bring a backup back afterwards, use Settings > Backups and your data > Restore."
 msgstr "あとでバックアップを戻すには、設定 > バックアップとデータ > 復元 を使います。"
+
+msgid "To get your library back from a backup, choose Start a new library…, then use Settings > Backups and your data > Restore."
+msgstr "バックアップからライブラリを戻すには、「新しいライブラリを開始…」を選んでから、設定 > バックアップとデータ > 復元 を使います。"
+
+msgid "To open an item that is in the Trash, restore it first."
+msgstr "ごみ箱にあるスニペットを開くには、先に復元してください。"
 
 msgid "To paste several items in order, open an item’s menu and choose Add to paste stack."
 msgstr "複数のスニペットを順番に貼り付けるには、スニペットのメニューを開いて「貼り付けスタックに追加」を選びます。"
@@ -5289,6 +5366,9 @@ msgstr "このスニペットを使うには、ライブラリのロックを解
 msgid "Unlock your sensitive items"
 msgstr "機密スニペットのロックを解除"
 
+msgid "Unlocked. What you were typing in the sensitive item comes back when you close this editor."
+msgstr "ロックを解除しました。機密スニペットに入力していた内容は、このエディターを閉じると戻ります。"
+
 msgid "Unlocking…"
 msgstr "ロック解除中…"
 
@@ -5439,6 +5519,9 @@ msgstr "半透明の色を判定する背景"
 msgid "What is on the clipboard"
 msgstr "クリップボードの内容"
 
+msgid "What was deleted from Recent cannot be brought back. Nothing else was undone."
+msgstr "「最近」から削除したものは元に戻せません。ほかの操作も取り消していません。"
+
 msgid "What you changed has not been saved."
 msgstr "変更は保存されていません。"
 
@@ -5586,14 +5669,14 @@ msgstr "Snipdeck のデータフォルダーが {} で同期されるフォル�
 msgid "Your Snipdeck data folder is on a network drive. A share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups there instead."
 msgstr "Snipdeck のデータフォルダーがネットワークドライブにあります。共有によってライブラリが途中までコピーされたり、2 台のコンピューターで同時に開かれたりして、壊れるおそれがあります。ライブラリはローカルディスクに置き、バックアップもそこに保存してください。"
 
-msgid "Your Snipdeck folder"
-msgstr "Snipdeck フォルダー"
-
 msgid "Your Windows Hello PIN, face or fingerprint changed. Unlock with your password once to set Windows Hello up again."
 msgstr "Windows Hello の PIN、顔、または指紋が変更されました。パスワードで一度ロック解除すると、Windows Hello を再設定できます。"
 
 msgid "Your current library is set aside, not deleted. Items added after this backup are recovered where they can be read."
 msgstr "現在のライブラリは削除されず、脇に置かれます。このバックアップ以降に追加したスニペットは、読める範囲で復元されます。"
+
+msgid "Your data folder"
+msgstr "データフォルダー"
 
 msgid "Your first item"
 msgstr "最初のスニペット"
@@ -6412,6 +6495,14 @@ msgid "{} sensitive item is encrypted with a key this library does not have and 
 msgid_plural "{} sensitive items are encrypted with a key this library does not have and were skipped."
 msgstr[0] "このライブラリにないキーで暗号化された機密スニペット {} 件は、スキップされました。"
 
+msgid "{} sensitive item is not encrypted, because some of its data is missing, damaged or can’t be read:"
+msgid_plural "{} sensitive items are not encrypted, because some of their data is missing, damaged or can’t be read:"
+msgstr[0] "データの一部が見つからないか、破損しているか、読み取れないため、機密スニペット {} 件が暗号化されていません："
+
+msgid "{} sensitive item is not encrypted: part of its data is missing, damaged or can’t be read."
+msgid_plural "{} sensitive items are not encrypted: part of their data is missing, damaged or can’t be read."
+msgstr[0] "機密スニペット {} 件が暗号化されていません。データの一部が見つからないか、破損しているか、読み取れません。"
+
 msgid "{} sensitive item is stored as plain text (no encryption key yet): masked and readable, but not encrypted."
 msgid_plural "{} sensitive items are stored as plain text (no encryption key yet): masked and readable, but not encrypted."
 msgstr[0] "機密スニペット {} 件が平文で保存されています（暗号化キーがまだありません）：マスクされ読み取れますが、暗号化はされていません。"
@@ -6450,17 +6541,26 @@ msgid "{} trigger will be restored: {}"
 msgid_plural "{} triggers will be restored: {}"
 msgstr[0] "{} 件のトリガーが復元されます：{}"
 
+msgid "{} {}"
+msgstr "{}{}"
+
 msgid "{} · {}"
 msgstr "{} · {}"
 
 msgid "{}, empty for today"
 msgstr "{}（空のままにすると今日）"
 
+msgid "{}, folded"
+msgstr "{}、折りたたみ中"
+
 msgid "{}, match {}"
 msgstr "{}、{} 番目のエントリ"
 
 msgid "{}, under {}"
 msgstr "{}、{} の下"
+
+msgid "{}, unfolded"
+msgstr "{}、展開中"
 
 msgid "{}, {}"
 msgstr "{}、{}"
@@ -6591,16 +6691,24 @@ msgstr "“w” は週"
 msgid "“y” for years"
 msgstr "“y” は年"
 
+msgid "“{}” is still open."
+msgstr "「{}」はまだ開いています。"
+
+msgid "“{}”, in the Trash"
+msgstr "「{}」（ごみ箱内）"
+
+msgid "“{}”, in the list “{}”"
+msgstr "「{}」（リスト「{}」内）"
+
+msgid "“{}”, inside “{}” in the Trash"
+msgstr "「{}」（ごみ箱の「{}」内）"
+
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}、正確な色名ではありません。何もコピーしませんでした。「名前」行をクリックすると {} に切り替わります。"
 
 msgctxt "Language tag"
 msgid "en"
 msgstr "ja"
-
-msgctxt "Two sentences"
-msgid "{}. {}"
-msgstr "{}。{}"
 
 msgctxt "decimal mark"
 msgid "1.5"

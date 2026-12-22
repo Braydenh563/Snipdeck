@@ -390,7 +390,10 @@ where
     /// Deletes one entry.
     pub fn recent_delete(&mut self, id: i64) {
         match self.store.delete_recent(id) {
-            Ok(()) => self.show_toast(success(ToastMessage::RecentDeleted)),
+            Ok(()) => {
+                self.recent_deleted = true;
+                self.show_toast(success(ToastMessage::RecentDeleted));
+            }
             Err(_) => self.show_toast(failed()),
         }
     }
@@ -398,6 +401,7 @@ where
     /// Deletes every entry ("Clear recent history"); returns how many went.
     pub fn recent_clear(&mut self) -> usize {
         if let Ok(removed) = self.store.clear_recent() {
+            self.recent_deleted = true;
             self.show_toast(success(ToastMessage::RecentCleared));
             removed
         } else {
@@ -433,6 +437,14 @@ where
         let Ok(Some(to)) = capture::default_list(&self.store, Some(list)) else {
             self.show_toast(failed());
             return;
+        };
+        let sensitive = if entry.kind == RecentKind::Text && !sensitive {
+            let Some(sealed) = self.sealed_as_secret(&entry.text) else {
+                return;
+            };
+            sealed
+        } else {
+            sensitive
         };
         let now = self.clock.now();
         let mut note = None;

@@ -27,7 +27,8 @@ use crate::{
     settings::{HotkeyAction, Hotkeys},
     settings_binding::{
         HotkeyRefusal, Registered, SettingsHost, arm_settings_save, dock_edge_index, dock_edge_of,
-        hotkey_refusal_text, key_chips, try_register, with_hotkey, without_hotkey,
+        hotkey_refusal_text, key_chips, listen_for_hotkey, try_register, with_hotkey,
+        without_hotkey,
     },
     toast::ToastMessage,
     tour::TourStep,
@@ -184,7 +185,13 @@ where
             }
             *self.shown_hotkeys.borrow_mut() = Some(rows);
         }
-        window.set_autostart(settings.autostart);
+        window.set_autostart(
+            crate::paths::windows_entry(
+                settings.autostart,
+                self.host.other_library().as_deref(),
+                &settings.autostart_here,
+            ) == Some(true),
+        );
         window.set_close_to_tray(settings.close_to_tray);
         window.set_recent_history(settings.recent_history);
         window.set_recent_max_entries(i32::try_from(settings.recent_max_entries).unwrap_or(200));
@@ -243,6 +250,11 @@ where
         });
     }
 
+    /// See [`listen_for_hotkey`].
+    fn hotkey_recording(&self, on: bool) {
+        listen_for_hotkey(&self.controller, self.host.as_ref(), on);
+    }
+
     fn hotkey_test(self: &Rc<Self>, index: usize) {
         let Some(action) = HotkeyAction::CORE.get(index).copied() else {
             return;
@@ -280,7 +292,13 @@ where
             Box::new(move |result| match result {
                 Ok(()) => {
                     *core.autostart_failed.borrow_mut() = None;
-                    core.act(|ctl| ctl.update_settings(|s| s.autostart = on));
+                    let here = core.host.other_library().unwrap_or_default();
+                    core.act(|ctl| {
+                        ctl.update_settings(|s| {
+                            s.autostart = on;
+                            s.autostart_here = here;
+                        });
+                    });
                 }
                 Err(error) => {
                     crate::trace!("autostart {on}: {error}");
@@ -305,6 +323,7 @@ where
     }
 
     fn next(self: &Rc<Self>) {
+        self.hotkey_recording(false);
         self.act(|ctl| {
             ctl.stop_hotkey_test();
             ctl.tour_next();
@@ -313,6 +332,7 @@ where
     }
 
     fn skip(self: &Rc<Self>) {
+        self.hotkey_recording(false);
         self.act(|ctl| {
             ctl.stop_hotkey_test();
             ctl.tour_skip();
@@ -367,6 +387,7 @@ where
             .hotkey_recorded(crate::binding::index(i), &combo));
         wire!(on_hotkey_cleared, |core, i| core
             .hotkey_cleared(crate::binding::index(i)));
+        wire!(on_hotkey_recording, |core, on| core.hotkey_recording(on));
         wire!(on_hotkey_test_requested, |core, i| core
             .hotkey_test(crate::binding::index(i)));
         wire!(on_dock_edge_chosen, |core, i| core
@@ -376,10 +397,13 @@ where
             .act(|ctl| ctl.set_recent_history(on)));
         wire!(on_close_to_tray_toggled, |core, on| core
             .act(|ctl| ctl.update_settings(|s| s.close_to_tray = on)));
-        wire!(on_back_requested, |core| core.act(|ctl| {
-            ctl.stop_hotkey_test();
-            ctl.tour_back();
-        }));
+        wire!(on_back_requested, |core| {
+            core.hotkey_recording(false);
+            core.act(|ctl| {
+                ctl.stop_hotkey_test();
+                ctl.tour_back();
+            });
+        });
         wire!(on_next_requested, |core| core.next());
         wire!(on_skip_requested, |core| core.skip());
         wire!(on_tips_requested, |core| core.act(
