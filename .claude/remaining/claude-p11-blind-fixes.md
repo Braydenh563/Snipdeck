@@ -1,10 +1,14 @@
-# P11 round 7 repairs: PR #288 (time box reached 2026-12-22 15:32 UTC)
+# P11 remaining (stopped at the hub's limit)
 
-Done: all rows fixed with tests; goldens re-blessed for this branch's changes; reviewer pass (before the hub's additions).
+Done: the P11 rows, the hub's points, `claude/hub3-train-3` merged.
 
-Next:
-- `picker_logic::the_controls_have_roles_and_labels` fails: "Shift Enter" footer hint missing (line 786). Suspect `fit-width` as preferred-width or the `narrow` value at first layout in `picker.slint`.
-- Re-run `snipdeck-app` tests (use_paste L5, colours_window "More formats…", main_window Trash search, settings_window L6 and import row).
-- Look at the dark goldens; clippy (+1.100.0), rustdoc, `scripts/checks.sh`, one ux-auditor.
-
-Red on claude/p6-interface too (not this branch): colours x150 golden, select-field count 23/22, multi-delete, three Delete-key tests in main_window_logic.
+Left (review of e6f4ece6..28a498c9, none high):
+- settings.slint Import command: the chooser is taller than a small or large-text window, so `reveal`
+  bottom-aligns it and its first rows are above the view. Clamp the height given to `reveal-field` to the page's.
+- settings.slint `show-chooser` clears only when the chooser is built: run the command while a preview is
+  open and it scrolls later.
+- main_window.slint `open-section` with a search typed has no test of its own (the empty Trash search
+  test covers one route).
+- store/repo.rs: the default `any_sensitive` reads live items only (only test wrappers use it).
+- Not run: a second UI audit (hub said skip), the full gate, anything on Windows.
+- Red from the base: goldens settings-full-light and settings-panel-layout-light (P6 makes them again).

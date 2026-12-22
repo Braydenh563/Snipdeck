@@ -1050,16 +1050,16 @@ impl Fields | crates/snipdeck-app/src/controller/editor_ctl/save.rs:675
 of | crates/snipdeck-app/src/controller/editor_ctl/save.rs:676
 merge_onto | crates/snipdeck-app/src/controller/editor_ctl/save.rs:690
 overlap_title | crates/snipdeck-app/src/controller/editor_ctl/save.rs:719
-tests | crates/snipdeck-app/src/controller/editor_ctl/save.rs:733
-item | crates/snipdeck-app/src/controller/editor_ctl/save.rs:737
-replaced | crates/snipdeck-app/src/controller/editor_ctl/save.rs:747
-a_label_only_change_is_a_colour_step | crates/snipdeck-app/src/controller/editor_ctl/save.rs:756
-a_text_change_keeps_both_texts | crates/snipdeck-app/src/controller/editor_ctl/save.rs:766
-a_sensitive_or_unknown_text_edit_is_a_barrier_not_nothing | crates/snipdeck-app/src/controller/editor_ctl/save.rs:792
-only_the_fields_changed_since_opening_are_applied | crates/snipdeck-app/src/controller/editor_ctl/save.rs:808
-an_unticked_tag_is_removed_and_nothing_else_is_touched | crates/snipdeck-app/src/controller/editor_ctl/save.rs:833
-formats_without_rich_drop_html_and_rtf | crates/snipdeck-app/src/controller/editor_ctl/save.rs:848
-renamed_colour | crates/snipdeck-app/src/controller/editor_ctl/save.rs:864
+renamed_colour | crates/snipdeck-app/src/controller/editor_ctl/save.rs:734
+tests | crates/snipdeck-app/src/controller/editor_ctl/save.rs:748
+item | crates/snipdeck-app/src/controller/editor_ctl/save.rs:752
+replaced | crates/snipdeck-app/src/controller/editor_ctl/save.rs:762
+a_label_only_change_is_a_colour_step | crates/snipdeck-app/src/controller/editor_ctl/save.rs:771
+a_text_change_keeps_both_texts | crates/snipdeck-app/src/controller/editor_ctl/save.rs:781
+a_sensitive_or_unknown_text_edit_is_a_barrier_not_nothing | crates/snipdeck-app/src/controller/editor_ctl/save.rs:807
+only_the_fields_changed_since_opening_are_applied | crates/snipdeck-app/src/controller/editor_ctl/save.rs:823
+an_unticked_tag_is_removed_and_nothing_else_is_touched | crates/snipdeck-app/src/controller/editor_ctl/save.rs:848
+formats_without_rich_drop_html_and_rtf | crates/snipdeck-app/src/controller/editor_ctl/save.rs:863
 
 ### crates/snipdeck-app/src/controller/eyedrop_ctl.rs
 

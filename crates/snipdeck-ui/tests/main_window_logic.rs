@@ -3336,7 +3336,7 @@ ui_tests! {
         ui.invoke_focus_items();
         settle();
         press(ui.window(), "a");
-        assert_eq!(caret.get(), "会议a".len() as i32, "a byte offset");
+        assert_eq!(usize::try_from(caret.get()), Ok("会议a".len()), "a byte offset");
     }
 
     // Round 7, L1: the Recent page counts what it lists.

@@ -10,17 +10,12 @@
 )]
 
 use i_slint_backend_testing::{AccessibleRole as Role, ElementHandle, ElementQuery};
-use slint::{ComponentHandle, LogicalSize, ModelRc, VecModel};
-use snipdeck_ui::testing::{Harness, assert_golden};
-use snipdeck_ui::{
-    ItemEditor, MasterMode, MasterProblem, PanelWindow, SettingsPage, StartupFailureWindow,
-    SystemLook, TemplateFillWindow, ToastTexts, UpdatingWindow,
-};
+use slint::ComponentHandle;
+use snipdeck_ui::testing::Harness;
+use snipdeck_ui::{PanelWindow, SettingsPage, SystemLook};
 
 #[path = "support/editor_fixture.rs"]
 mod editor;
-#[path = "support/fill_fixture.rs"]
-mod fill;
 
 struct English;
 impl Drop for English {

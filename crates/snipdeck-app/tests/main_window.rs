@@ -2612,6 +2612,10 @@ fn drag_element(window: &slint::Window, from: &ElementHandle, to: &ElementHandle
 
 /// The same after a drag, and after Ctrl+click takes the highlight off the row the cursor is on.
 #[test]
+#[allow(
+    clippy::too_many_lines,
+    reason = "one row of cases per way to move the cursor"
+)]
 fn a_drag_or_a_toggle_leaves_the_highlight_and_delete_on_one_row() {
     on_ui_thread(|| {
         let mut bad = Vec::new();

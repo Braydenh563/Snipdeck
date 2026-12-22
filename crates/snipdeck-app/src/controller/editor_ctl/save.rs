@@ -729,6 +729,21 @@ fn overlap_title<B: TriggerRepo + ItemRepo>(
     })
 }
 
+/// The new automatic title of a saved colour whose text this edit changes, while its title is still the
+/// automatic one and the person did not touch it.
+fn renamed_colour(
+    slot: &ItemEditorSlot,
+    input: &EditorInput,
+    text: Option<&str>,
+) -> Option<String> {
+    let colour = |t: &str| snipdeck_colour::parse(t.trim()).ok();
+    let old = colour(slot.original_text.as_deref()?)?;
+    let new = colour(text?)?;
+    let title = &slot.opened.as_ref()?.title;
+    (*title == input.title && *title == snipdeck_colour::title_for(old))
+        .then(|| snipdeck_colour::title_for(new))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -857,19 +872,4 @@ mod tests {
         let k = without_rich(&f).unwrap();
         assert!(k.iter().all(|x| matches!(x, Format::Text(_))));
     }
-}
-
-/// The new automatic title of a saved colour whose text this edit changes, while its title is still the
-/// automatic one and the person did not touch it.
-fn renamed_colour(
-    slot: &ItemEditorSlot,
-    input: &EditorInput,
-    text: Option<&str>,
-) -> Option<String> {
-    let colour = |t: &str| snipdeck_colour::parse(t.trim()).ok();
-    let old = colour(slot.original_text.as_deref()?)?;
-    let new = colour(text?)?;
-    let title = &slot.opened.as_ref()?.title;
-    (*title == input.title && *title == snipdeck_colour::title_for(old))
-        .then(|| snipdeck_colour::title_for(new))
 }
