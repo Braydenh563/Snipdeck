@@ -705,3 +705,76 @@ fn undo_says_when_formatting_too_big_to_keep_did_not_come_back() {
         message(&w)
     );
 }
+
+// ---- A step the history has dropped takes the seats that counted on it with it --------------------
+
+/// Two and Five are dragged below Greeting (Two leaves the group of Two and Three), then the group
+/// is dragged below Five: One, Greeting, Two, Five, [Three].
+fn dragged_out_of_a_group_that_moved(w: &mut World) -> snipdeck_core::ListId {
+    let list = w.ctl.store.item(w.ids[0]).expect("item").list_id;
+    w.ctl.main_open(Section::List(list));
+    w.ctl.main_select(1, SelectMode::Replace);
+    w.ctl.main_select(2, SelectMode::Toggle);
+    w.ctl.main_group_marked(1);
+    w.ctl.main_group_rename_ended();
+    // Rows: One [Group] Two Three Greeting Five.
+    w.ctl.main_select(2, SelectMode::Replace);
+    w.ctl.main_select(5, SelectMode::Toggle);
+    w.ctl.main_drop_row(2, 4);
+    w.ctl.main_clear_selection();
+    // Rows: One [Group] Three Greeting Two Five.
+    w.ctl.main_drop_row(1, 5);
+    assert_eq!(
+        titles(w, list),
+        ["One", "Greeting", "Two", "Five", "Three"],
+        "the setup"
+    );
+    list
+}
+
+fn titles(w: &World, list: snipdeck_core::ListId) -> Vec<String> {
+    let items = w.ctl.store.items(list).expect("items");
+    items.into_iter().map(|i| i.title).collect()
+}
+
+fn assert_groups_whole(w: &World, list: snipdeck_core::ListId) {
+    let rows: Vec<ItemId> = w
+        .ctl
+        .store
+        .items(list)
+        .expect("items")
+        .iter()
+        .map(|i| i.id)
+        .collect();
+    for group in w.ctl.store.groups_of(list).expect("groups") {
+        assert!(
+            rows.windows(group.run.len()).any(|part| part == group.run),
+            "a group is split: {:?}",
+            titles(w, list)
+        );
+    }
+}
+
+#[test]
+fn undo_after_a_purge_dropped_the_groups_move_never_splits_the_group() {
+    let mut w = world();
+    let list = dragged_out_of_a_group_that_moved(&mut w);
+    let five = w.ids[4];
+    delete(&mut w, &[five]);
+    w.ctl.purge_entries(&[Trashable::Item(five)]);
+    w.ctl.undo();
+    assert_groups_whole(&w, list);
+}
+
+#[test]
+fn undo_after_a_sensitive_edit_dropped_the_groups_move_never_splits_the_group() {
+    let mut w = with_keys(world());
+    let five = w.ids[4];
+    use_paste::make_sensitive(&mut w, five);
+    let list = dragged_out_of_a_group_that_moved(&mut w);
+    edit_text(&mut w, five, "another secret");
+    w.ctl.undo();
+    assert_eq!(message(&w), ToastMessage::UndoStopped);
+    w.ctl.undo();
+    assert_groups_whole(&w, list);
+}
