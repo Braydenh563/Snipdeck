@@ -1,25 +1,32 @@
 ## Start here (written 2026-12-22)
 
-**Run in progress: finish everything.** The work list is `docs/plans/finish-2026-12-22.md`: 6 packages, each row checked against the code, plus free-roam sessions. #208-#252, #257 and #259 are merged into PR #5's branch at 8/8 CI green; the package PRs open after that are listed on GitHub.
+**Run in progress: finish everything.** The work list is `docs/plans/finish-2026-12-22.md`: 6 packages, each row
+checked against the code, plus free-roam sessions. All packages up to #276 are in or landing on the release branch
+(`claude/compassionate-pascal-pod8ux`, PR #5). What is open right now is on GitHub, not here.
 
 - Hub rules: merge a worker PR only at 8/8 required checks green on its current head, clean, with its `## Review` read. Never merge PR #5, tag, release, force-push or delete branches. Goldens: auto bless, but the worker views every diff.
 - Package 6 owns the goldens and merges last. Every PR conflicts on CHANGELOG, `docs/CODEMAP.md` and `.pot`: keep both sides, regenerate, and merge PRs one after the other.
 - Cloud containers: `CARGO_BUILD_JOBS=1` and a 16 GB swapfile, or snipdeck-ui is OOM-killed.
-- Everything Windows-only since #208 is unverified until the owner runs `docs/windows-playtest.md`.
+- Everything Windows-only since #208 is unverified until the owner runs `docs/windows-playtest.md`. Its opening says how
+  many steps, how long, and which to do first.
 
-**Since the last handover (all merged into PR #5's branch):**
+**Since the last handover:** the owner's playtest fixes (rows in `docs/reviews/owner-playtest-2026-12-20.md`), the
+2026-12-20 audits (`docs/reviews/`), the finish plan and the round 6 review (`docs/reviews/audit-round-6-compared.md`). Floating lists are not built and not in 1.0.
 
-- #209-#220: hub notes, owner playtest notes (2026-12-20), data and security audits (#218, #219), capture and Explorer toasts, Recent skips password copies, small fixes.
-- #221-#230, #238, #240, #244, #247, #248: the owner's playtest fixes (rows and numbers in `docs/reviews/owner-playtest-2026-12-20.md`), backups across password changes (#228).
-- #231-#237, #239, #241-#243, #245, #246, #249: audit A3 and A1/A2 rows (speed, settings, import off the UI thread, start-up failure window), property tests (#246; owner, 2026-12-16: "could it be good for snipdeck??"), i18n conflict-marker check, retro.
-- #250-#252, #257, #259: finish plan, playtest page renumbered (#251), OCR plan and round 6 brief, picked date in the fill form, Replace changes the match found.
+**Small items kept from the old work notes** (deleted 2026-12-22; recorded nowhere else):
+
+- The Library check warns near the item limit, not near the attachment-size limit of a backup.
+- The portable zip's `README.md` links to `docs/...` files and pictures that the zip does not hold.
+- The release workflows install `stable`, not a pinned Rust version (audit EXTRAS-14; owner call).
+- No test drives the Panel's native key hook in `main.rs` or its activate retry timer.
+- Windows checks from those notes are the appendix "More checks" in `docs/windows-playtest.md`.
 
 ## Earlier notes
 
 **State: 1.0 feature-complete.** Every audit, blind-test and owner-queue item is merged into `claude/compassionate-pascal-pod8ux` (PR #5), or recorded below as a decision. What remains is owner-only: see "Owner-only release steps".
 
 - **Hub run 2026-12-12/13:** merged #184-#208 into PR #5's branch, each at 8/8 CI green (checked by the hub on the PR's head) with a filled `## Review`. Owner requests: paste stack (Paste next, Back, Restart, real chord; #184 #185), security clarity (#186), live shortcuts taught (#187), Main scrollbar/splitter fixes (#188), Explorer right-click "Save contents to Snipdeck" / "Save path to Snipdeck" (#189, hardened #195), Styles fold and Format rows (#190), date format setting (#191), Trash boards/lists (#193), learnability hints (#194). Fable deep audit 5 (`.claude/audit/final5.md`, #196) and blind usability round 5 (`.claude/audit/blind5.md`, #198) were run and their findings fixed in #199-#208 (installer/packaging, data/backup, i18n, perf M25/M26, paste/clipboard, M24 kaomoji and icon names in six languages, keyboard focus and Tab stops).
-- **No Fable round 6** unless the owner asks (owner, 2026-12-13; now asked, see the plan above). For a rerun, model the prompts on the structure of `.claude/audit/final5.md` and `blind5.md`.
+- **Fable round 6** was asked for after 2026-12-13 (`docs/plans/fable-audit-round-6.md`). No further round unless the owner asks. For a rerun, model the prompts on the structure of `.claude/audit/final5.md` and `blind5.md`.
 - **CI stable is Rust 1.100.0** (new lint `assert_is_empty`: no `assert!(x.is_empty())`). Settings builds its 9 sections on a 1 ms timer (#206): Settings tests must advance it (`mock_elapsed_time`), never force-build.
 - **Left for a native speaker:** M24 kaomoji tags, icon names and categories in de/es/fr/ja/pt; 3,305 character names have no CLDR entry and stay English.
 - **PR #5 is the 1.0.0 release.** The owner merges it into `main` after the Windows checks. Never merge, tag or release it unasked.
@@ -33,7 +40,7 @@
   - Board name floor at 225 % text on the narrowest window: kept. A seven-letter name measures 155.25 of 157 px, and the L1 test allows 3 px and says why (#157 Review).
 - **Hub run 2026-12-08:** merged #162-#176 and the colour-palette PRs: Panel above Main, hotkey-spam coalescing, Styles fallback font, separate fields and spacing, icons rendered straight to RGBA, Ctrl+Shift+R Recent, opaque popups, backup deletion wording, Help tooltips, View-all scroll, promo posters and video (`docs/promo/`); same rules (8/8 green, filled `## Review`).
 - **Owner fixes 2026-12-08 (afternoon):** #181 paste into Chromium/Electron (VS Code, Chrome, Edge): every clipboard format is rendered at write time (delayed rendering bumped the clipboard sequence number, which Blink treats as a changed clipboard and drops the paste); old clipboard restored 500 ms after the key. #182 removed the StillPasting turn-away (a second use waits out the restore). #180 Panel blank until clicked / Trash rows half-drawn: a show repaints the whole window and the next frames (`repaint.rs`). #183 palettes: own colour strip and icon, hint, actions button, Help entry (a trashed palette still shows "List": `TrashEntry` has no palette flag). All Windows-unverified: `docs/windows-playtest.md` items 29+.
-- **Owner's Windows check:** `docs/windows-playtest.md` (64 numbered steps in three parts (fixes first), about 90 minutes; a few use a test library made with `--data-dir`). The owner prefers it to the scripted harness; send fixes per item number they report.
+- **Owner's Windows check:** `docs/windows-playtest.md` (numbered steps, the ones that protect data first; some use a test library made with `--data-dir`). The owner prefers it to the scripted harness; send fixes per item number they report.
 - **Known limitation:** copying text with images (for example from a web page or Word) saves the text plus its HTML/RTF only; the pictures are dropped.
 - **Unverified until the owner runs it on Windows:** the wizard and checklist below, the X11/Windows window stacking, the 225 % window, Narrator on the Symbols kind row and the new Tags dialog, and the focus ring on a real display.
 - **Not testable:** the "tour after Main" order lives in the binary's start-up path, which has no test.
@@ -143,7 +150,7 @@ quick check in `tools/windows-test/tests/quick-check.json`):
 - Focus-safe paste into real apps, clipboard restore, delayed rendering, `Alt`+click menu-bar side effect.
 - Panel docking at real screen edges and the taskbar, DPI changes, multi-monitor, render flicker.
 - Eyedropper (screen freeze, HDR), typing triggers and suggest, Recent clipboard listener, tray menu.
-- DPAPI key provider, Windows Hello (steps 71-77), autostart, file dialogs, accent colour read.
+- DPAPI key provider, Windows Hello (wizard steps 71-77, not playtest step numbers), autostart, file dialogs, accent colour read.
 - Narrator on groups, IME and CJK input (S2 spike was inconclusive: no IME installed).
 - Launcher `selftest`, `Snipdeck.bat` on a clean PC, the installer and the Store MSIX.
 - Native-speaker review of the six non-English locales (`docs/reviews/translation-review.md`).
@@ -183,7 +190,8 @@ Every `SelectField` list (21 fields in 6 windows) opens in its own borderless to
 Agents cannot do these (accounts, secrets, signing, Windows, merging). Do not merge PR #5, tag, or run
 `release.yml` without the owner.
 
-1. Windows checks: the wizard above, then re-test the 2026-10-21 findings T1-T13 in `.claude/now.md`.
+1. Windows checks: `docs/windows-playtest.md`, then the wizard above and a re-test of the 2026-10-21 findings T1-T13
+   (`docs/reviews/owner-test-2026-10-21.md`, `.claude/inbox-archive.md`).
 2. Review and merge PR #5 into `main`; wait for CI green on `main`.
 3. Release workflow: Actions > Release > Run workflow on `main`, version without the `v` (for example `1.0.0`).
    It runs `scripts/bump_version.py` (renames `## [Unreleased]` in `CHANGELOG.md` to the version and date), commits,

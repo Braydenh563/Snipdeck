@@ -743,7 +743,7 @@ cargo test -p snipdeck-store --lib write_a_version_10_library -- --ignored
 ### Step 112 · The Picker puts what you use in this program first (#254)
 - Settings > Opening the Panel: check that **Picker: what you last used in each program comes first** is on.
 - Click into Notepad, open the Picker (Ctrl+Shift+Space) and paste item A.
-- Click into another program (for example WordPad or a browser box), open the Picker and paste item B.
+- Click into another program (for example a text box in your browser), open the Picker and paste item B.
 - Back in Notepad, open the Picker and type nothing. Expect: A is first.
 - Switch the setting off. Open the Picker over Notepad. Expect: the last used item, B, is first.
 - Shift+click copies and Microsoft Store apps are not remembered. That is expected.
@@ -885,7 +885,7 @@ One line each. Say P (fine) or F (wrong) and what you saw. Use a test library wh
 - Run Setup in German, Spanish, French, Japanese or Portuguese. Expect: no English sentence.
 - Uninstall and answer Yes to erasing data. Expect: Snipdeck’s own files go, and any file you added stays.
 - Run an older Setup over a newer one. Expect: a warning.
-- Uninstall while Snipdeck runs as administrator. Expect: it asks you to close it.
+- Run Setup while Snipdeck runs as administrator. Expect: it asks you to close it.
 - Store build: the first Panel shows one notice about uninstalling, and **Back up now** also writes to `Documents\Snipdeck backups`.
 - Portable: run `Snipdeck.bat update` and `uninstall` with Snipdeck running. Expect: it closes it cleanly.
 - Put a dummy `version.dll` in the folder you start from. Expect: Snipdeck does not load it.
