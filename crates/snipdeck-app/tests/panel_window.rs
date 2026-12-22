@@ -1744,7 +1744,7 @@ fn the_lock_mark_and_lock_now_show_the_lock_state_and_lock() {
         };
         let closed = |r: &Rig| {
             ElementHandle::find_by_accessible_label(&r.ui, "Sensitive items are locked.")
-                .any(|e| e.accessible_role() == Some(AccessibleRole::Button))
+                .any(|e| e.accessible_role() == Some(AccessibleRole::Text))
         };
         let lock_row = snipdeck_app::controller::APP_MENU
             .iter()

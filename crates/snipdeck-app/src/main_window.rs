@@ -849,7 +849,7 @@ impl MainModel {
             self.anchor = None;
         }
         self.cursor = under_cursor
-            .and_then(|k| keys.iter().position(|n| *n == k))
+            .and_then(|k| self.keys().iter().position(|n| *n == k))
             .unwrap_or(self.cursor)
             .min(keys.len().saturating_sub(1));
         self.stale = false;

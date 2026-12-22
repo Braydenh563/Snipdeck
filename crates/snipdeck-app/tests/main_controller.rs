@@ -3612,20 +3612,20 @@ fn restoring_an_item_of_a_trashed_board_names_the_board_and_undo_puts_it_back() 
 #[test]
 fn delete_for_good_takes_the_entry_the_question_named_when_the_trash_changes_under_it() {
     let mut ctl = seeded();
+    ctl.main_select(0, SelectMode::Replace);
+    ctl.main_select(2, SelectMode::Extend);
     ctl.main_action(MainAction::Delete, 0);
     ctl.main_open(Section::Trash);
-    let asked = titles(&ctl.main_screen())[0].clone();
-    ctl.main_confirm_asked(Confirm::DeleteForever, 0);
-    // Something else goes to the Trash while the question is open (from the Panel): it lands on top.
-    ctl.main_open(Section::All);
-    let other = titles(&ctl.main_screen())[0].clone();
-    ctl.main_action(MainAction::Delete, 0);
-    ctl.main_open(Section::Trash);
-    assert_eq!(titles(&ctl.main_screen())[0], other);
-    ctl.main_action(MainAction::DeleteForever, 0);
+    let rows = titles(&ctl.main_screen());
+    assert_eq!(rows.len(), 3);
+    ctl.main_confirm_asked(Confirm::DeleteForever, 1);
+    // The Trash changes while the question is open: row 1 is now another entry.
+    ctl.main_action(MainAction::Restore, 0);
+    assert_eq!(titles(&ctl.main_screen()), rows[1..]);
+    ctl.main_confirmed(Confirm::DeleteForever, 1, false);
     assert_eq!(
         titles(&ctl.main_screen()),
-        [other],
-        "{asked} is the one gone"
+        rows[2..],
+        "the entry asked about is the one gone"
     );
 }
