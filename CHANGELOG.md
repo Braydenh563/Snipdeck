@@ -18,6 +18,8 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 [Known limits](README.md#known-limits).
 
 ### Fixed
+- **Replace changes the match you found.** In the item editor, find a word, type the replacement and press **Replace**: it skipped
+  the match that was selected and changed the next one. The selected match now stays highlighted while you type, and is the one replaced.
 - In the Fill in template form, a day picked in the month grid after you had typed a date went into the pasted text, but the box went on showing the date you typed. The box now shows the day you picked. With a short date format that writes the year in two digits, picking a day of 1985 pasted 2085; such a day is now written as 1985-03-04 (the format is read from Windows: unverified there).
 - **A template no longer pastes a wrong number without a word.** `{number}` and `{calc}` read what you
   type by your number format, Windows regional settings included: "1,000" is no longer 1. A number that
