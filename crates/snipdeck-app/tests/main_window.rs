@@ -2693,11 +2693,13 @@ fn card_at_the_line(r: &Rig, id: &str, across: bool) -> Option<String> {
         .into_iter()
         .filter(|e| e.accessible_label().is_some_and(|l| l.starts_with("Card ")))
         .find(|e| {
-            let (p, s) = (e.absolute_position(), e.size());
+            let (corner, area) = (e.absolute_position(), e.size());
             if across {
-                (p.x + s.width - x).abs() < 14.0 && p.y - 2.0 < y && y < p.y + s.height + 2.0
+                (corner.x + area.width - x).abs() < 14.0
+                    && corner.y - 2.0 < y
+                    && y < corner.y + area.height + 2.0
             } else {
-                (p.y + s.height - y).abs() < 7.0
+                (corner.y + area.height - y).abs() < 7.0
             }
         })
         .and_then(|e| e.accessible_label())
