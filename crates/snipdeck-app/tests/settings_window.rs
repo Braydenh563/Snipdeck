@@ -82,6 +82,9 @@ struct FakeHost {
     /// Whether the last autostart entry carries `--hidden`.
     autostart_hidden: Cell<Option<bool>>,
     autostart_fails: Cell<bool>,
+    /// Holds Windows' answer to the next start-up write until [`FakeHost::answer`].
+    autostart_hold: Cell<bool>,
+    held: RefCell<Option<(bool, bool, settings_binding::AutostartDone)>>,
     /// How often the page asked Windows whether the start-up entry exists.
     autostart_reads: Cell<u32>,
     /// The last "Panel taskbar button" the page asked for.
@@ -108,6 +111,16 @@ struct FakeHost {
     export_asked: Cell<u32>,
 }
 
+impl FakeHost {
+    /// Windows answers the start-up write that was held.
+    fn answer(&self) {
+        let (on, hidden, done) = self.held.borrow_mut().take().expect("a write is waiting");
+        self.autostart.set(Some(on));
+        self.autostart_hidden.set(Some(hidden));
+        done(Ok(()));
+    }
+}
+
 impl SettingsHost for FakeHost {
     fn apply_hotkeys(&self, hotkeys: &Hotkeys) -> Vec<HotkeyProblem> {
         settings_binding::apply_hotkeys(&mut *self.hotkeys.borrow_mut(), hotkeys)
@@ -127,6 +140,10 @@ impl SettingsHost for FakeHost {
     }
 
     fn set_autostart(&self, on: bool, hidden: bool, done: settings_binding::AutostartDone) {
+        if self.autostart_hold.replace(false) {
+            *self.held.borrow_mut() = Some((on, hidden, done));
+            return;
+        }
         if self.autostart_fails.get() {
             done(Err(AutostartError::Other("the registry said no".into())));
             return;
@@ -4524,5 +4541,37 @@ fn the_network_question_does_not_let_a_name_reorder_itself() {
             r.ui.get_network_file_path(),
             "\\\\nas\\share\\a\u{fffd}b\u{fffd}c.snipdeck"
         );
+    });
+}
+
+/// Windows may take a while to answer (the Store version asks the user): what is done meanwhile
+/// waits for it, and is not dropped or taken back.
+#[test]
+fn a_reset_during_a_start_up_write_is_done_after_it() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.invoke_autostart_toggled(true);
+        r.host.autostart_hold.set(true);
+        r.ui.invoke_panel_start_visible_chosen(1);
+        r.ui.invoke_section_reset_requested(3);
+        r.host.answer();
+        assert!(!r.ctl.borrow().settings().panel_start_visible);
+        assert_eq!(r.host.autostart_hidden.get(), Some(true), "the entry");
+    });
+}
+
+#[test]
+fn an_undo_during_a_start_up_write_is_done_after_it() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.invoke_autostart_toggled(true);
+        r.ui.invoke_panel_start_visible_chosen(1);
+        r.ui.invoke_section_reset_requested(3);
+        r.host.autostart_hold.set(true);
+        r.ui.invoke_autostart_toggled(true);
+        r.ui.invoke_toast_undo();
+        r.host.answer();
+        assert!(r.ctl.borrow().settings().panel_start_visible);
+        assert_eq!(r.host.autostart_hidden.get(), Some(false), "the entry");
     });
 }

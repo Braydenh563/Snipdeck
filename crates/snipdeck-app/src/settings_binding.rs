@@ -12,6 +12,7 @@
 
 use std::{
     cell::{Cell, RefCell},
+    collections::VecDeque,
     path::{Path, PathBuf},
     rc::{Rc, Weak},
 };
@@ -1596,6 +1597,8 @@ struct SettingsCore<C: Clipboard, K, T> {
     /// A change to "Start with Windows" is waiting for Windows' answer (the packaged build can
     /// wait for the user's consent): a second flip is ignored until it is answered.
     autostart_pending: Cell<bool>,
+    /// What was asked while a start-up write was under way, done in order when it has ended.
+    autostart_waiting: RefCell<VecDeque<StartUpAction<C, K, T>>>,
 }
 
 /// A bound Settings page. Dropping it does not unbind the window; the window's callbacks keep the
@@ -1956,6 +1959,10 @@ where
     /// "Reset" on a section: stores the defaults and also applies the ones that need the host
     /// (shortcuts, the taskbar button, the text size).
     fn section_reset(self: &Rc<Self>, section: i32) {
+        if section == 3 && self.autostart_pending.get() {
+            self.after_start_up_write(move |core| core.section_reset(section));
+            return;
+        }
         if section == 6 {
             let mut state = self.state.borrow_mut();
             state.moment_error = Default::default();
@@ -1981,6 +1988,10 @@ where
     /// The toast's Undo: a reset's Undo restores the section and re-applies what needs the host;
     /// any other toast keeps its usual action.
     fn toast_undo(self: &Rc<Self>) {
+        if self.autostart_pending.get() {
+            self.after_start_up_write(Self::toast_undo);
+            return;
+        }
         let visible = self.controller.borrow().settings().panel_start_visible;
         match self.act(Controller::undo_settings_reset) {
             Some((section, before)) => {
@@ -2149,6 +2160,10 @@ where
     /// rewritten, unless the user deleted it outside Snipdeck (then the choice is only stored, so
     /// it is not brought back); if the rewrite fails nothing changes.
     fn panel_start_visible_chosen(self: &Rc<Self>, index: i32) {
+        if self.autostart_pending.get() {
+            self.after_start_up_write(move |core| core.panel_start_visible_chosen(index));
+            return;
+        }
         let visible = index == 1;
         self.rewrite_start_up_entry(visible, move |core, written| {
             if written {
@@ -2171,8 +2186,25 @@ where
         });
     }
 
+    /// Keeps `action` for when the start-up write under way has ended, so that a choice, a reset
+    /// or an Undo made meanwhile is done rather than dropped.
+    fn after_start_up_write(&self, action: impl FnOnce(&Rc<Self>) + 'static) {
+        self.autostart_waiting
+            .borrow_mut()
+            .push_back(Box::new(action));
+    }
+
+    /// Does what waited, until one of them starts the next write.
+    fn run_waiting(self: &Rc<Self>) {
+        while !self.autostart_pending.get() {
+            let next = self.autostart_waiting.borrow_mut().pop_front();
+            let Some(next) = next else { break };
+            next(self);
+        }
+    }
+
     /// Writes the start-up entry again for `visible` when there is one, and tells `done` whether
-    /// the choice may stand (a refusal has its toast; while an earlier write runs it is just no).
+    /// the choice may stand (a refusal has its toast). Not called while another write runs.
     fn rewrite_start_up_entry(
         self: &Rc<Self>,
         visible: bool,
@@ -2184,11 +2216,7 @@ where
             done(self, true);
             return;
         }
-        if self.autostart_pending.replace(true) {
-            done(self, false);
-            self.force_redraw();
-            return;
-        }
+        self.autostart_pending.set(true);
         let core = Rc::clone(self);
         self.host.set_autostart(
             true,
@@ -2196,10 +2224,14 @@ where
             Box::new(move |result| {
                 core.autostart_pending.set(false);
                 match result {
-                    Ok(()) => done(&core, true),
+                    Ok(()) => {
+                        done(&core, true);
+                        core.run_waiting();
+                    }
                     Err(error) => {
                         crate::trace!("autostart rewrite: {error}");
                         done(&core, false);
+                        core.run_waiting();
                         core.toast(ToastKind::Danger, error.toast());
                         core.force_redraw();
                     }
@@ -2250,6 +2282,7 @@ where
                         core.force_redraw();
                     }
                 }
+                core.run_waiting();
             }),
         );
     }
@@ -2743,6 +2776,7 @@ where
                 save_timer: Rc::default(),
                 autostart_status: Cell::new(AutostartStatus::On),
                 autostart_pending: Cell::new(false),
+                autostart_waiting: RefCell::default(),
             }
         });
         register_redraw(&core.redraw);
@@ -3530,6 +3564,9 @@ impl std::fmt::Debug for SettingsUi {
         f.debug_struct("SettingsUi").finish_non_exhaustive()
     }
 }
+
+/// Something asked of the page that waits for a start-up write to end.
+type StartUpAction<C, K, T> = Box<dyn FnOnce(&Rc<SettingsCore<C, K, T>>)>;
 
 /// `name` with the characters that reorder text replaced, so that a file or computer name cannot
 /// read as another one.
