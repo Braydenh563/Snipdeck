@@ -785,14 +785,13 @@ impl Step {
                 .iter()
                 .any(|c| matches!(c, Change::Place { from, .. } if from.list == list))
         });
-        // Undo of a move out of a group makes the group again, with that row alone in it.
-        let group_it_left = self.changes.iter().any(|change| match change {
-            Change::Ungroup { group, .. } => other
-                .changes
-                .iter()
-                .any(|c| matches!(c, Change::Place { from, .. } if from.group == Some(group.id))),
-            _ => false,
-        });
+        // Undo of an older step makes an ungrouped group again when its rows belonged to it, or
+        // to one nested in it: with those rows alone in it. A Redo makes no group that stays.
+        let group_it_left = !redo
+            && self.changes.iter().any(|change| match change {
+                Change::Ungroup { group, .. } => other.undo_may_make(group.id),
+                _ => false,
+            });
         let inside: &[Trashable] = if redo { &mine.inside } else { &[] };
         group_where_it_was
             || group_it_left
@@ -801,6 +800,29 @@ impl Step {
                 matches!(t, Trashable::List(_) | Trashable::Board(_))
                     && (theirs.stored.contains(t) || theirs.made.contains(t))
             })
+    }
+
+    /// Whether undoing this step can make group `id` again: it is in the membership chain an
+    /// item ends up with, which is the first one recorded for it, as Undo runs backwards. A move
+    /// that records only seats never makes a group.
+    fn undo_may_make(&self, id: GroupId) -> bool {
+        let mut seen = Vec::new();
+        self.changes.iter().any(|change| {
+            let (item, member) = match change {
+                Change::Regroup { item, group } => (*item, group),
+                Change::Join {
+                    item, from_group, ..
+                } => (*item, from_group),
+                _ => return false,
+            };
+            if seen.contains(&item) {
+                return false;
+            }
+            seen.push(item);
+            member
+                .as_ref()
+                .is_some_and(|m| std::iter::once(&m.group).chain(&m.up).any(|g| g.id == id))
+        })
     }
 
     /// Every item, list and board the step needs to still be in the library.
@@ -1452,39 +1474,91 @@ mod tests {
         );
     }
 
-    #[test]
-    fn ungrouping_the_group_a_row_left_takes_the_move_s_button_away() {
-        let (list, m, n) = (ListId::generate(), ItemId::generate(), ItemId::generate());
-        let group = |name| Group::new(list, snipdeck_core::Name::new(name).unwrap());
-        let (left, other) = (group("g"), group("h"));
-        let mut h = History::new();
-        let moved = h
-            .record(
-                Action::Move,
-                vec![Change::Place {
-                    id: m,
-                    from: Seat {
-                        group: Some(left.id),
-                        ..seat(list, None)
-                    },
-                    to: seat(ListId::generate(), None),
-                }],
-            )
-            .unwrap();
-        let ungroup = |group, members| {
-            vec![Change::Ungroup {
-                group,
-                members,
-                children: Vec::new(),
-            }]
+    fn group_in(list: ListId) -> Group {
+        Group::new(list, snipdeck_core::Name::new("g").unwrap())
+    }
+
+    /// What a move by the list chooser records: the membership, then the seat.
+    fn chooser_move(id: ItemId, group: &Group, up: &[&Group]) -> Vec<Change> {
+        let from = Seat {
+            group: Some(group.id),
+            ..seat(group.list_id, None)
         };
-        h.record(Action::Group, ungroup(other, vec![ItemId::generate()]));
-        assert!(h.can_undo(moved), "another group of the list");
-        h.record(Action::Group, ungroup(left, vec![n]));
+        vec![
+            Change::Regroup {
+                item: id,
+                group: Some(Membership {
+                    group: group.clone(),
+                    up: up.iter().map(|&g| g.clone()).collect(),
+                }),
+            },
+            Change::Place {
+                id,
+                from,
+                to: seat(ListId::generate(), None),
+            },
+        ]
+    }
+
+    fn ungroup_of(group: &Group, member: ItemId) -> Vec<Change> {
+        vec![Change::Ungroup {
+            group: group.clone(),
+            members: vec![member],
+            children: Vec::new(),
+        }]
+    }
+
+    #[test]
+    fn ungrouping_a_group_undo_would_make_again_takes_the_move_s_button_away() {
+        let (list, m, n) = (ListId::generate(), ItemId::generate(), ItemId::generate());
+        let (parent, sub, other) = (group_in(list), group_in(list), group_in(list));
+        for gone in [&sub, &parent] {
+            let mut h = History::new();
+            let moved = h
+                .record(Action::Move, chooser_move(m, &sub, &[&parent]))
+                .unwrap();
+            h.record(Action::Group, ungroup_of(&other, n));
+            assert!(h.can_undo(moved), "another group of the list");
+            h.record(Action::Group, ungroup_of(gone, n));
+            assert!(!h.can_undo(moved), "it would come back holding M alone");
+        }
+    }
+
+    #[test]
+    fn the_group_a_drag_put_the_row_in_is_not_made_again_by_undo() {
+        let (list, m, n) = (ListId::generate(), ItemId::generate(), ItemId::generate());
+        let (left, joined) = (group_in(list), group_in(list));
+        let mut h = History::new();
+        let mut changes = chooser_move(m, &left, &[]);
+        changes.push(Change::Regroup {
+            item: m,
+            group: Some(Membership {
+                group: joined.clone(),
+                up: Vec::new(),
+            }),
+        });
+        let moved = h.record(Action::Reorder, changes).unwrap();
+        h.record(Action::Group, ungroup_of(&joined, n));
         assert!(
-            !h.can_undo(moved),
-            "the group would come back holding M alone"
+            h.can_undo(moved),
+            "the first membership is what Undo ends on"
         );
+    }
+
+    #[test]
+    fn a_move_that_records_only_the_seat_keeps_its_undo_through_an_ungroup() {
+        let (list, m, n) = (ListId::generate(), ItemId::generate(), ItemId::generate());
+        let left = group_in(list);
+        let mut h = History::new();
+        let by_tab = chooser_move(m, &left, &[]).split_off(1);
+        let moved = h.record(Action::Move, by_tab).unwrap();
+        h.record(Action::Group, ungroup_of(&left, n));
+        assert!(h.can_undo(moved), "M goes back to its place, in no group");
+        // Forgetting the edit of N takes the Ungroup with it, not the move.
+        h.record(Action::Edit, edit_item(n, 40 << 20));
+        h.record(Action::Edit, edit_of(40 << 20));
+        h.record(Action::Edit, edit_of(100));
+        assert!(h.peek_undo(Some(moved)).is_some());
     }
 
     #[test]
