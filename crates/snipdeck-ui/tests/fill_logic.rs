@@ -210,6 +210,33 @@ ui_tests! {
         assert_eq!(take(&log), ["submit:Ada||Friendly||a\nb"]);
     }
 
+    fn tab_into_a_paragraph_replaces_its_untouched_default_but_not_a_typed_text() {
+        let mut fields = fixture::fields();
+        fields[4].value = "the default".into();
+        let (ui, _) = start_with(fields);
+        // Shift+Tab and Tab from the box itself, so the way there does not matter.
+        let away_and_back = || {
+            ui.invoke_focus_field(3);
+            settle();
+            for _ in 0..4 {
+                press(ui.window(), &key(Key::Tab));
+                settle();
+                let before = value(&ui, 4);
+                type_text(ui.window(), "x");
+                settle();
+                if value(&ui, 4) != before {
+                    return;
+                }
+            }
+            panic!("Tab never reached the paragraph");
+        };
+        away_and_back();
+        assert_eq!(value(&ui, 4), "x", "the default was there to be replaced");
+        type_text(ui.window(), "yz");
+        away_and_back();
+        assert_eq!(value(&ui, 4), "xyzx", "what was typed stays");
+    }
+
     fn ctrl_enter_submits_from_any_field() {
         let (ui, log) = start();
         chord(ui.window(), &[Key::Control], &key(Key::Return));

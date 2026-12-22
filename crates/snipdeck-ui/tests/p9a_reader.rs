@@ -92,6 +92,31 @@ fn the_picker_says_once_that_nothing_was_found() {
 }
 
 #[test]
+fn a_change_of_scope_is_said_once_with_its_first_result() {
+    on_ui_thread(|| {
+        let ui = picker();
+        picker_fx::set_rows(&ui, picker_fx::numbered_rows(3));
+        settle();
+        press(ui.window(), &key(Key::Tab));
+        settle();
+        assert_eq!(
+            live_texts(ui.window()),
+            ["This board: Snippet 01, 1 of 3"],
+            "the same first row, another scope"
+        );
+        press(ui.window(), &key(Key::DownArrow));
+        settle();
+        assert_eq!(live_texts(ui.window()), ["Snippet 02, 2 of 3"]);
+        press(ui.window(), &key(Key::Tab));
+        settle();
+        assert_eq!(live_texts(ui.window()), ["This list: Snippet 01, 1 of 3"]);
+        type_text(ui.window(), "s");
+        settle();
+        assert_eq!(live_texts(ui.window()), ["Snippet 01, 1 of 3"]);
+    });
+}
+
+#[test]
 fn the_picker_never_speaks_the_text_of_a_hidden_row() {
     on_ui_thread(|| {
         let ui = picker();
@@ -172,7 +197,7 @@ fn arrowing_in_all_lists_speaks_every_row_past_the_separators() {
             .filter(|n| n.role == "ListItem" && n.label == "New list")
             .count();
         assert_eq!(count, 1, "the menu is open");
-        let mut heard = Vec::new();
+        let (mut heard, mut places, mut ticked) = (Vec::new(), Vec::new(), Vec::new());
         press(ui.window(), &key(Key::Home));
         for _ in 0..40 {
             settle();
@@ -181,6 +206,9 @@ fn arrowing_in_all_lists_speaks_every_row_past_the_separators() {
             if heard.contains(&n.label) {
                 break;
             }
+            // Its place counts the rows, not the lines drawn between them.
+            places.push(n.place);
+            ticked.extend((n.checked == "true").then(|| n.label.clone()));
             heard.push(n.label);
             press(ui.window(), &key(Key::DownArrow));
         }
@@ -190,6 +218,11 @@ fn arrowing_in_all_lists_speaks_every_row_past_the_separators() {
             Some("New list"),
             "{heard:?}"
         );
+        let expected: Vec<String> = (0..heard.len())
+            .map(|i| format!("{i}/{}", heard.len()))
+            .collect();
+        assert_eq!(places, expected, "{heard:?}");
+        assert!(!ticked.is_empty(), "the current board or list is ticked");
         for list in ["Everyday", "Screenshots"] {
             assert!(heard.iter().any(|h| h == list), "{list} in {heard:?}");
         }
@@ -204,6 +237,8 @@ fn arrowing_in_the_calendar_speaks_the_whole_date() {
         settle();
         // Opens on today.
         assert_eq!(spoken(ui.window()), "October 17, 2026");
+        // The day says its month: the heading does not say it as well.
+        assert!(live_texts(ui.window()).is_empty());
         press(ui.window(), &key(Key::RightArrow));
         settle();
         assert_eq!(spoken(ui.window()), "October 18, 2026");

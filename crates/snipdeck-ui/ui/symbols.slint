@@ -592,6 +592,8 @@ export component SymbolsView inherits Rectangle {
                     background: gtouch.has-hover ? Theme.bg-hover : transparent;
                     accessible-role: button;
                     accessible-label: g.label;
+                    accessible-checkable: true;
+                    accessible-checked: root.group == i;
                     accessible-action-default => { root.group-picked(i); }
                     efocus := FocusScope {
                         key-pressed(event) => {

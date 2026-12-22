@@ -217,6 +217,7 @@ export component PickerWindow inherits Window {
     // Back to a fresh Picker for the next summon: no query, scope All, first row.
     public function reset() {
         root.query = "";
+        root.said-scope = "";
         root.scope = PickerScope.all;
         root.selected-index = 0;
         list.content-y = 0px;
@@ -234,8 +235,16 @@ export component PickerWindow inherits Window {
         : root.scope == PickerScope.tag ? @tr("No tagged items") : @tr("No items yet");
     // What the polite live region says after each move and each keystroke. The title alone: a sensitive row's text is
     // never in it.
-    property <string> status: root.sel < 0 ? root.empty-heading
-        : @tr("{}, {} of {}", root.rows[root.sel].title, root.sel + 1, root.rows.length);
+    property <string> status: (root.said-scope == "" ? "" : root.said-scope + ": ") + (root.sel < 0 ? root.empty-heading
+        : @tr("{}, {} of {}", root.rows[root.sel].title, root.sel + 1, root.rows.length));
+    // The scope just switched to ("Pinned"), said once with its first result: the keyboard stays in the search field, so
+    // nothing else tells a screen reader. The next move or keystroke drops it.
+    property <string> said-scope;
+    pure function scope-name(s: PickerScope) -> string {
+        return s == PickerScope.all ? @tr("All") : s == PickerScope.board ? @tr("This board")
+            : s == PickerScope.list ? @tr("This list") : s == PickerScope.pinned ? @tr("Pinned")
+            : s == PickerScope.recent ? @tr("Recent") : root.scope-tag == "" ? @tr("Tag") : "#" + root.scope-tag;
+    }
     property <int> used-index: -1;
     // "Paste as" of a colour row: the chooser takes the keyboard from the search field while it is open.
     property <bool> colour-menu-open: false;
@@ -329,6 +338,7 @@ export component PickerWindow inherits Window {
     }
 
     function reset-results() {
+        root.said-scope = "";
         root.selected-index = 0;
         list.content-y = 0px;
     }
@@ -340,6 +350,7 @@ export component PickerWindow inherits Window {
         let next = min(max(root.sel + delta, 0), root.rows.length - 1);
         if (next != root.sel) {
             let actual = next - root.sel;
+            root.said-scope = "";
             root.selected-index = next;
             root.selection-moved(actual);
         }
@@ -396,6 +407,7 @@ export component PickerWindow inherits Window {
             // Rows made for the old scope are closed.
             root.suggest-dismissed();
             root.reset-results();
+            root.said-scope = root.scope-name(s);
             root.scope-changed(s);
         }
     }
@@ -592,32 +604,32 @@ export component PickerWindow inherits Window {
                     spacing: Space.s1;
                     alignment: start;
                     Tag {
-                        text: @tr("All");
+                        text: root.scope-name(PickerScope.all);
                         selected: root.scope == PickerScope.all;
                         clicked => { root.pick-scope(PickerScope.all); }
                     }
                     Tag {
-                        text: @tr("This board");
+                        text: root.scope-name(PickerScope.board);
                         selected: root.scope == PickerScope.board;
                         clicked => { root.pick-scope(PickerScope.board); }
                     }
                     Tag {
-                        text: @tr("This list");
+                        text: root.scope-name(PickerScope.list);
                         selected: root.scope == PickerScope.list;
                         clicked => { root.pick-scope(PickerScope.list); }
                     }
                     Tag {
-                        text: @tr("Pinned");
+                        text: root.scope-name(PickerScope.pinned);
                         selected: root.scope == PickerScope.pinned;
                         clicked => { root.pick-scope(PickerScope.pinned); }
                     }
                     Tag {
-                        text: @tr("Recent");
+                        text: root.scope-name(PickerScope.recent);
                         selected: root.scope == PickerScope.recent;
                         clicked => { root.pick-scope(PickerScope.recent); }
                     }
                     Tag {
-                        text: root.scope-tag == "" ? @tr("Tag") : "#" + root.scope-tag;
+                        text: root.scope-name(PickerScope.tag);
                         selected: root.scope == PickerScope.tag;
                         clicked => {
                             // A second click on the chip steps to the next tag.

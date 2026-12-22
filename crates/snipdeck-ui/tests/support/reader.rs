@@ -19,6 +19,9 @@ pub struct Node {
     pub label: String,
     pub value: String,
     pub description: String,
+    /// The place in its list and the size of the list, both as the adapter gets them ("0/9"; "/" without).
+    pub place: String,
+    pub checked: String,
 }
 
 fn node(item: &ItemRc) -> Node {
@@ -32,6 +35,12 @@ fn node(item: &ItemRc) -> Node {
         label: s(AccessibleStringProperty::Label),
         value: s(AccessibleStringProperty::Value),
         description: s(AccessibleStringProperty::Description),
+        place: format!(
+            "{}/{}",
+            s(AccessibleStringProperty::ItemIndex),
+            s(AccessibleStringProperty::ItemCount)
+        ),
+        checked: s(AccessibleStringProperty::Checked),
     }
 }
 

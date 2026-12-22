@@ -190,7 +190,8 @@ export component MonthGrid inherits FocusScope {
                 horizontal-alignment: center;
                 vertical-alignment: center;
                 accessible-role: AccessibleRole.text;
-                accessible-live-region: polite;
+                // While the keyboard is on the days, the day itself is said with its month.
+                accessible-live-region: root.has-focus ? AccessibleLiveness.off : AccessibleLiveness.polite;
             }
             IconButton {
                 icon: Icons.caret-right;

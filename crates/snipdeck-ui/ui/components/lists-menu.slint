@@ -82,6 +82,8 @@ export component ListsMenu inherits Rectangle {
         let n = min(i, root.boards.length);
         return root.sep16(0, n) + root.sep16(16, n) + root.sep16(32, n) + root.sep16(48, n);
     }
+    // The rows a screen reader counts: the separators are none.
+    property <int> spoken-total: root.total - root.separators-before(root.b);
     // First selectable row after `from` in direction `dir` (+1 or -1), or -1 (a menu has at most two separators in a row).
     pure function find(from: int, dir: int) -> int {
         if (root.selectable(from + dir)) { return from + dir; }
@@ -171,7 +173,7 @@ export component ListsMenu inherits Rectangle {
                 icon: Icons.clock;
                 current: root.current == 0;
                 index: 0;
-                count: root.total;
+                count: root.spoken-total;
                 pointer-entered => { root.current = 0; }
                 activated => { root.activate(0); }
             }
@@ -180,7 +182,7 @@ export component ListsMenu inherits Rectangle {
                 icon: Icons.smiley;
                 current: root.current == root.rs;
                 index: root.rs;
-                count: root.total;
+                count: root.spoken-total;
                 pointer-entered => { root.current = root.rs; }
                 activated => { root.activate(root.rs); }
             }
@@ -189,7 +191,7 @@ export component ListsMenu inherits Rectangle {
                 icon: Icons.palette;
                 current: root.current == root.ss;
                 index: root.ss;
-                count: root.total;
+                count: root.spoken-total;
                 pointer-entered => { root.current = root.ss; }
                 activated => { root.activate(root.ss); }
             }
@@ -226,14 +228,16 @@ export component ListsMenu inherits Rectangle {
                 }
                 if !entry.separator: MenuItem {
                     text: entry.text;
+                    accessible-checkable: true;
+                    accessible-checked: entry.text == root.current-board;
                     icon: entry.icon;
                     shortcut: entry.shortcut;
                     destructive: entry.destructive;
                     disabled: entry.disabled;
                     current: root.current == root.r + i;
                     reserve-icon: true;
-                    index: root.r + i;
-                    count: root.total;
+                    index: root.r + i - root.separators-before(i);
+                    count: root.spoken-total;
                     pointer-entered => { root.current = root.r + i; }
                     activated => { root.activate(root.r + i); }
                 }
@@ -273,10 +277,12 @@ export component ListsMenu inherits Rectangle {
                 height: root.row-h;
                 MenuItem {
                     text: tab.text;
+                    accessible-checkable: true;
+                    accessible-checked: i == root.current-list && !root.recent-open && !root.symbols-open && !root.colours-open;
                     current: root.current == root.r + root.b + i;
                     reserve-icon: true;
-                    index: root.r + root.b + i;
-                    count: root.total;
+                    index: root.r + root.b + i - root.separators-before(root.b);
+                    count: root.spoken-total;
                     pointer-entered => { root.current = root.r + root.b + i; }
                     activated => { root.activate(root.r + root.b + i); }
                 }
@@ -308,8 +314,8 @@ export component ListsMenu inherits Rectangle {
                 text: root.new-list-label;
                 icon: Icons.plus;
                 current: root.current == root.total - 1;
-                index: root.total - 1;
-                count: root.total;
+                index: root.spoken-total - 1;
+                count: root.spoken-total;
                 pointer-entered => { root.current = root.total - 1; }
                 activated => { root.activate(root.total - 1); }
             }

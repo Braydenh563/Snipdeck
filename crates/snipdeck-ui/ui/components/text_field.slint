@@ -82,6 +82,9 @@ export component TextField inherits VerticalLayout {
     in property <int> focus-request: 0;
     // False: `focus-request` puts the caret behind the text instead of selecting it, so the next key does not replace it.
     in property <bool> focus-selects: true;
+    // Tab into the field selects all its text (Slint does so in every field): for a name or a search, where the next word
+    // replaces the old one. In a long text one key would then replace all of it, so its caret or selection comes back.
+    in property <bool> tab-selects: root.single-line;
     // Panel v2 search: a taller single-line box (36px) than the 28px form field.
     in property <length> min-box-h: 0px;
     // A popup this field controls (search suggestions) is showing: announced as expanded.
@@ -161,8 +164,7 @@ export component TextField inherits VerticalLayout {
     }
     // The host asked for the focus and selected the text itself (`focus-selects`): the selection stays.
     property <bool> host-selected: false;
-    // Slint's Tab selects all the text of a field. That suits one line (a name, a search: the next word replaces it), but
-    // in a long text one key would then replace all of it: there, the caret or selection it had comes back.
+    // Takes back the "select all" of a Tab (`tab-selects`).
     function restore-selection() {
         let from = input.anchor-position-byte-offset;
         let to = input.cursor-position-byte-offset;
@@ -181,7 +183,7 @@ export component TextField inherits VerticalLayout {
     changed has-focus => {
         if (input.has-focus) {
             if (!root.host-selected && input.anchor-position-byte-offset == 0
-                && (!root.single-line || (root.keep-selection && root.kept-anchor != root.kept-caret))) {
+                && (!root.tab-selects || (root.keep-selection && root.kept-anchor != root.kept-caret))) {
                 root.restore-selection();
             }
             root.host-selected = false;
