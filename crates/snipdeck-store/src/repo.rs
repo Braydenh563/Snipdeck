@@ -175,6 +175,11 @@ pub trait ItemRepo {
     /// Every live item, without content, for the picker's in-memory search index.
     fn all_items(&self) -> Result<Vec<Item>>;
 
+    /// How many live items are marked sensitive; their text is hidden from search.
+    fn count_sensitive(&self) -> Result<usize> {
+        Ok(self.all_items()?.iter().filter(|i| i.sensitive).count())
+    }
+
     /// A number that grows whenever anything is written to the library, so a cache of what
     /// was read can tell that it may be stale: equal values mean nothing was written in
     /// between.
