@@ -101,6 +101,9 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::TrashPurgeFailed => 70,
         ToastMessage::ChangeFailed(_) => 71,
         ToastMessage::ScreenshotFailed => 72,
+        ToastMessage::NotPastedWindowChanged => 164,
+        ToastMessage::ClipboardNotPutBack => 165,
+        ToastMessage::PastedPartly => 166,
         ToastMessage::Undone { .. } => 73,
         ToastMessage::Redone { .. } => 74,
         ToastMessage::DatabaseRebuilt { .. } => 75,
@@ -191,15 +194,17 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::ColourRecentsCleared => 160,
         ToastMessage::BackupNeedsPassword => 161,
         ToastMessage::SavedColoursTrashed { .. } => 162,
-        ToastMessage::UndoneAsText { .. } => 163,
-        ToastMessage::LibraryBeingChecked => 164,
-        ToastMessage::DeleteFailed(_) => 165,
-        ToastMessage::AddAlreadyTrashed => 166,
-        ToastMessage::UnlockedEditorWaits => 167,
+        ToastMessage::AddedSomeFilesText { .. } => 163,
+        ToastMessage::UndoneAsText { .. } => 167,
+        ToastMessage::LibraryBeingChecked => 168,
+        ToastMessage::DeleteFailed(_) => 169,
+        ToastMessage::MasterReSealFailed => 170,
+        ToastMessage::AddAlreadyTrashed => 171,
+        ToastMessage::UnlockedEditorWaits => 172,
     }
 }
 
-const VARIANTS: usize = 168;
+const VARIANTS: usize = 173;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -415,6 +420,7 @@ fn samples() -> Vec<ToastMessage> {
         M::TrashPurgeFailed,
         M::LibraryBeingChecked,
         M::DeleteFailed(Cause::Other),
+        M::MasterReSealFailed,
         M::ChangeFailed(Cause::Other),
         M::BackupRestored {
             items: 0,
@@ -430,6 +436,9 @@ fn samples() -> Vec<ToastMessage> {
         M::Imported { items: 1 },
         M::TaskbarEdge,
         M::ScreenshotFailed,
+        M::NotPastedWindowChanged,
+        M::ClipboardNotPutBack,
+        M::PastedPartly,
         M::ThemeSet(Theme::System),
         M::ThemeSet(Theme::Light),
         M::ThemeSet(Theme::Dark),
@@ -501,6 +510,7 @@ fn samples() -> Vec<ToastMessage> {
         M::LooksSecret,
         M::PasteNotAddedEditorOpen,
         M::AddedSomeFiles { list: s("Notes") },
+        M::AddedSomeFilesText { list: s("Notes") },
         M::AddedFileText { list: s("Notes") },
         M::FilesNotAdded,
         M::DropTo { list: s("Notes") },

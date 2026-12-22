@@ -543,7 +543,7 @@ fn an_import_is_written_by_a_worker_while_the_library_reads_on_and_refuses_edits
     });
     assert_eq!(item_count(&ctl), before, "the edit was refused");
     assert!(ctl.item_editor_open(), "what was typed stays in the editor");
-    assert_eq!(toast(&ctl), Some(ToastMessage::NotSaved));
+    assert_eq!(toast(&ctl), Some(ToastMessage::ArchiveBusy));
     ctl.toast_dismiss();
 
     // The worker: another thread, its own connection, beside the open library.
@@ -794,6 +794,23 @@ fn the_check_on_a_worker_still_reports_a_damaged_search_index() {
     assert_eq!(toast(&ctl.borrow()), Some(ToastMessage::LibraryProblem));
 }
 
+/// The backup of the same tick holds blob release, so a sweep then would delete nothing: it
+/// stays due instead of being noted as done.
+#[test]
+fn a_blob_sweep_held_by_the_backup_stays_due() {
+    let dir = tempfile::tempdir().expect("dir");
+    let ctl = Rc::new(RefCell::new(start(dir.path())));
+    let m = scheduler(dir.path());
+
+    let jobs = tick(&m, &ctl).expect("the backup");
+    assert_eq!(m.borrow().state().last_gc, None, "nothing was swept");
+    snipdeck_app::maintenance::spawn_backup(jobs, &m, &ctl);
+    if let Some(check) = tick(&m, &ctl) {
+        snipdeck_app::maintenance::spawn_backup(check, &m, &ctl);
+    }
+    assert_eq!(m.borrow().state().last_gc, Some(now().as_second()));
+}
+
 /// The check must not start beside an import (or a rebuild) that is being read or written: it
 /// stays due and runs at a later tick.
 #[test]
@@ -827,7 +844,7 @@ fn a_rebuild_waits_while_the_library_is_being_checked() {
         ctl.begin_rebuild_from_backup(dir.path(), &dir.path().join("none.snipdeck")),
         Begun::Refused
     ));
-    assert_eq!(toast(&ctl), Some(ToastMessage::ArchiveBusy));
+    assert_eq!(toast(&ctl), Some(ToastMessage::LibraryBeingChecked));
     assert_eq!(ctl.finish_integrity_check(check.run()), Ok(Vec::new()));
 }
 
@@ -840,6 +857,19 @@ fn a_library_being_checked_is_not_erased() {
     // Nothing was touched, so it must not read as a half-done erase.
     assert_eq!(toast(&ctl), Some(ToastMessage::LibraryBeingChecked));
     assert_eq!(ctl.finish_integrity_check(check.run()), Ok(Vec::new()));
+}
+
+#[test]
+fn a_library_is_not_erased_while_an_import_runs() {
+    let dir = tempfile::tempdir().expect("dir");
+    let mut ctl = start(dir.path());
+    let src = tempfile::tempdir().expect("src");
+    let read = job(ctl.begin_apply_import(&notes(src.path(), &["alpha text"])));
+    let before = item_count(&ctl);
+    assert!(!ctl.erase_library(dir.path(), true));
+    assert_eq!(toast(&ctl), Some(ToastMessage::ArchiveBusy));
+    assert_eq!(item_count(&ctl), before, "nothing was touched");
+    assert!(matches!(finish(&mut ctl, read), ArchiveEnd::Imported(true)));
 }
 
 #[test]

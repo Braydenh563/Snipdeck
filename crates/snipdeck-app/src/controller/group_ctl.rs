@@ -776,6 +776,7 @@ where
         };
         let change = Change::Reparent {
             group: id,
+            list: run.group.list_id,
             from: (run.group.parent, back),
             to: (parent, to),
         };
@@ -944,6 +945,7 @@ where
                 let group = run.group.id;
                 let change = Change::MoveRun {
                     group,
+                    list: run.group.list_id,
                     from: back,
                     to,
                 };

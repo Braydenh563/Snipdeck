@@ -159,6 +159,11 @@ pub enum ToastMessage {
         /// The list's name.
         list: String,
     },
+    /// Both of the above: the text was saved, and some files were not.
+    AddedSomeFilesText {
+        /// The list's name.
+        list: String,
+    },
     /// "Nothing was added. Folders, and files or pictures that are empty, too large or
     /// unreadable, are skipped."
     FilesNotAdded,
@@ -183,6 +188,8 @@ pub enum ToastMessage {
     /// "The library could not be unlocked or changed. Nothing was changed." (a master password step
     /// failed after Settings was closed, so the form could not say so)
     MasterNotChanged,
+    /// Sealing the library under a new key failed with Settings closed; nothing changed.
+    MasterReSealFailed,
     /// "Copied {count} colours as {how}" (a palette copied whole from its menu)
     PaletteCopied {
         /// How many colours went out.
@@ -448,7 +455,8 @@ pub enum ToastMessage {
         /// Items in this one.
         now: usize,
     },
-    /// "Another backup or export is still running. Try again when it has finished."
+    /// "Another job on your library is still running. Try again when it has finished." A
+    /// backup, export, import, rebuild or restore.
     ArchiveBusy,
     /// "The Store version keeps your library inside the app, so uninstalling removes it. Back up
     /// now also saves a copy in Documents > Snipdeck backups." Shown once (`store_data`).
@@ -581,6 +589,14 @@ pub enum ToastMessage {
     /// A move, reorder or other change to the library that the store refused, for a cause the
     /// error names: "Couldn’t make that change: the disk is full. ..."
     ChangeFailed(Cause),
+    /// "Nothing was pasted: another window came to the front. ...": a use that waited for the
+    /// paste before it found the user in another window.
+    NotPastedWindowChanged,
+    /// "Only part of the template was pasted: ...": the clipboard failed between two pieces.
+    PastedPartly,
+    /// "Couldn’t put back what you had copied. ...": another program held the clipboard all the
+    /// while after a selection was read.
+    ClipboardNotPutBack,
     /// "Couldn’t start the screenshot tool" (Take screenshot)
     ScreenshotFailed,
     /// "Theme: Dark": the theme was switched from a menu, the palette or Settings.
@@ -674,11 +690,20 @@ pub enum ToastMessage {
 }
 
 impl ToastMessage {
-    /// The message is about what happened in another app (a paste), so it is shown in the toast window
+    /// The message is about what happened in another app (a paste, or one that did not happen), so it is shown in the toast window
     /// even while the Main window or Settings is open: the target app is then in front of them.
     #[must_use]
     pub const fn lands_elsewhere(&self) -> bool {
-        matches!(self, Self::Pasted { .. } | Self::PastedNotRestored { .. })
+        matches!(
+            self,
+            Self::Pasted { .. }
+                | Self::PastedNotRestored { .. }
+                | Self::CopiedTargetGone
+                | Self::CopiedPartlySent
+                | Self::NotPastedWindowChanged
+                | Self::ClipboardNotPutBack
+                | Self::PastedPartly
+        )
     }
 }
 
@@ -760,7 +785,7 @@ pub fn after_use(outcome: UseOutcome, route: &Route, pasted_into: Option<&str>) 
         CopyReason::Elevated { app }
         | CopyReason::NothingFocused { app }
         | CopyReason::Excluded { app } => friendly_app_name(app),
-        CopyReason::NoTarget => String::new(),
+        CopyReason::NoTarget | CopyReason::TargetGone => String::new(),
     };
     match (outcome, route) {
         (UseOutcome::Pasted, _) => Toast {

@@ -237,6 +237,7 @@ pub fn import_warning_text(window: &SettingsPage, warning: &Warning) -> String {
         }
         Warning::SkippedByExport { count: n } => texts.invoke_skipped_by_export(count_u64(*n)),
         Warning::LossyText { name: n } => texts.invoke_lossy_text(name(n)),
+        Warning::WindowsText { name: n } => texts.invoke_windows_text(name(n)),
         Warning::TooLarge { name: n, size } => {
             texts.invoke_too_large(name(n), size_text(window, *size).into())
         }
@@ -304,6 +305,18 @@ fn note_text(
             trigger,
             others,
         } => texts.invoke_note_trigger_overlap(title.into(), trigger.into(), others.into()),
+        Note::FirstRowImported { file } => texts.invoke_note_first_row_imported(file.into()),
+        Note::UnclosedQuote { file, row } => {
+            texts.invoke_note_unclosed_quote(file.into(), count(*row))
+        }
+        Note::GroupsFolded { count: n, list } => {
+            texts.invoke_note_groups_folded(count(*n), list.into())
+        }
+        Note::TriggerOnSensitive { item, trigger } => {
+            texts.invoke_note_trigger_on_sensitive(item.into(), trigger.into())
+        }
+        Note::ClipsUnreadable { count: n } => texts.invoke_note_clips_unreadable(count(*n)),
+        Note::SecretsLeftOut { count: n } => texts.invoke_note_secrets_left_out(count(*n)),
         Note::TitleCut {
             count: n,
             title_chars,
@@ -388,6 +401,7 @@ where
         ToastMessage::AddedTo { list, .. } => t.invoke_added_to(list.into()),
         ToastMessage::AddedFileText { list } => t.invoke_added_file_text(list.into()),
         ToastMessage::AddedSomeFiles { list } => t.invoke_added_some_files(list.into()),
+        ToastMessage::AddedSomeFilesText { list } => t.invoke_added_some_files_text(list.into()),
         ToastMessage::FilesNotAdded => t.invoke_files_not_added(),
         ToastMessage::FileMoved => t.invoke_file_moved(),
         ToastMessage::FilesTooLarge => t.invoke_files_too_large(),
@@ -401,6 +415,7 @@ where
         ToastMessage::NothingToSave => t.invoke_nothing_to_save(),
         ToastMessage::NothingToCapture => t.invoke_nothing_to_capture(),
         ToastMessage::MasterNotChanged => t.invoke_master_not_changed(),
+        ToastMessage::MasterReSealFailed => t.invoke_master_re_seal_failed(),
         ToastMessage::PaletteCopied { count, how } => {
             let how = snipdeck_colour::PaletteCopy::ALL
                 .iter()
@@ -576,6 +591,9 @@ where
         ToastMessage::ChangeFailed(cause) => t.invoke_change_failed(cause.code()),
         ToastMessage::LibraryBeingChecked => t.invoke_library_being_checked(),
         ToastMessage::DeleteFailed(cause) => t.invoke_delete_failed(cause.code()),
+        ToastMessage::NotPastedWindowChanged => t.invoke_not_pasted_window_changed(),
+        ToastMessage::PastedPartly => t.invoke_pasted_partly(),
+        ToastMessage::ClipboardNotPutBack => t.invoke_clipboard_not_put_back(),
         ToastMessage::ScreenshotFailed => t.invoke_screenshot_failed(),
         ToastMessage::ThemeSet(theme) => t.invoke_theme_set(match theme {
             Theme::System => 0,
@@ -725,6 +743,7 @@ pub fn import_problem_text(
             texts.invoke_problem_not_phraseexpress()
         }
         ImportProblem::TooNew => texts.invoke_problem_too_new(),
+        ImportProblem::InUse => texts.invoke_problem_in_use(),
         ImportProblem::HistoryOff => texts.invoke_problem_history_off(),
         ImportProblem::HistoryUnavailable => texts.invoke_problem_history_unavailable(),
         ImportProblem::HistoryEmpty => texts.invoke_problem_history_empty(),

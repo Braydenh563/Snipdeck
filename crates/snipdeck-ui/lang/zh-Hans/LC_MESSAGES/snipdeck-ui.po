@@ -253,6 +253,9 @@ msgstr "添加、重命名、嵌套、合并或删除标签。重命名为另一
 msgid "Added to {}"
 msgstr "已添加到 {}"
 
+msgid "Added to {} as text only. Some were skipped: folders, and empty, too large or unreadable files."
+msgstr "已仅作为文本添加到 {}。部分已跳过：文件夹，以及空白、过大或无法读取的文件。"
+
 msgid "Added to {} as text. The file itself is not kept."
 msgstr "已作为文本添加到 {}。不会保留文件本身。"
 
@@ -362,14 +365,14 @@ msgstr "其他应用占用了 {}：请改用鼠标操作"
 msgid "Another app uses this shortcut. Choose another in Settings."
 msgstr "其他应用正在使用此快捷键。请在设置中选择其他快捷键。"
 
-msgid "Another backup or export is still running. Try again when it has finished."
-msgstr "另一个备份或导出仍在进行。请在完成后再试。"
-
 msgid "Another board already has this name."
 msgstr "已有另一个看板使用此名称。"
 
 msgid "Another item already uses this trigger."
 msgstr "另一个片段已使用此触发词。"
+
+msgid "Another job on your library is still running. Try again when it has finished."
+msgstr "的资料库上还有另一项操作正在进行。请在完成后再试。"
 
 msgid "Another list on this board already has this name."
 msgstr "此看板的另一个列表已使用这个名称。"
@@ -1099,6 +1102,9 @@ msgstr "无法打开此片段"
 
 msgid "Couldn’t pick a colour from the screen"
 msgstr "无法从屏幕上取色"
+
+msgid "Couldn’t put back what you had copied: another program kept the clipboard busy"
+msgstr "无法恢复您之前复制的内容：另一个程序一直占用剪贴板"
 
 msgid "Couldn’t reach the clipboard. Another app may be using it."
 msgstr "无法访问剪贴板。可能有其他应用正在使用它。"
@@ -2859,6 +2865,9 @@ msgstr "尚未使用过任何片段"
 msgid "Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped."
 msgstr "未添加任何内容。文件夹，以及为空、太大或无法读取的文件或图片会被跳过。"
 
+msgid "Nothing was pasted: another window came to the front. Go back to the first one and try again."
+msgstr "未粘贴任何内容：另一个窗口来到了前面。请回到原来的窗口再试一次。"
+
 msgid "Nothing was removed."
 msgstr "没有删除任何内容。"
 
@@ -2903,6 +2912,9 @@ msgstr "在此颜色上"
 
 msgid "On white"
 msgstr "在白色上"
+
+msgid "Only part of the template was pasted: another program kept the clipboard busy"
+msgstr "只粘贴了模板的一部分：另一个程序一直占用剪贴板"
 
 msgid "Only text that has been typed counts: while an input method (Japanese, Chinese) is still composing, nothing expands until you commit the text."
 msgstr "只有已输入的文字才会生效：输入法（日语、中文）还在组字时，需先确认文字，才会展开。"
@@ -4249,7 +4261,7 @@ msgid "Snipdeck is already running, but it did not answer.\n\nIf it is stuck, en
 msgstr "Snipdeck 已在运行，但没有响应。\n\n如果它卡住了，请在任务管理器中结束 Snipdeck，然后重新启动。如果它以管理员身份运行，请从托盘图标关闭它，然后重新启动。"
 
 msgid "Snipdeck is checking your library. Try again when the check has finished."
-msgstr "Snipdeck 正在检查您的库。请在检查完成后重试。"
+msgstr "Snipdeck 正在检查你的资料库。请在检查完成后重试。"
 
 msgid "Snipdeck is running. Press {} or use the tray icon."
 msgstr "Snipdeck 正在运行。按 {} 或使用托盘图标。"
@@ -4671,9 +4683,6 @@ msgstr "该密钥用于打开你之前保存的导出文件中的加密片段。
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "无法解锁或更改资料库。未做任何更改。"
 
-msgid "The library could not be unlocked or changed. Nothing was changed. If changing the password keeps failing, clear Recent and try again."
-msgstr "无法解锁或更改库。未做任何更改。如果更改密码一直失败，请清除“最近”后重试。"
-
 msgid "The licences of the libraries Snipdeck is built from. Emoji art: Microsoft Fluent Emoji (MIT). Icons: Phosphor (MIT). Emoji names and keywords: Unicode CLDR (Unicode-3.0)."
 msgstr "构成 Snipdeck 的库的许可证。表情符号图片：Microsoft Fluent Emoji (MIT)。图标：Phosphor (MIT)。表情符号名称和关键词：Unicode CLDR (Unicode-3.0)。"
 
@@ -4682,6 +4691,9 @@ msgstr "列表最多可包含 {} 个程序。"
 
 msgid "The list “{}” is deleted for good, with {}. This can’t be undone."
 msgstr "列表“{}”将被永久删除，包括 {}。此操作无法撤销。"
+
+msgid "The master password could not be changed. Nothing was changed. If this keeps failing, clear Recent and try again."
+msgstr "无法更改主密码。未做任何更改。如果一直失败，请清除“最近”后重试。"
 
 msgid "The newest backup is from {}, {} days ago ({} kept)."
 msgstr "最新备份是 {} 的，{} 天前（保留 {} 份）。"
@@ -5985,6 +5997,10 @@ msgstr "此处无法查找 {}"
 msgid "{} can’t be used as a shortcut. Choose another in Settings."
 msgstr "{} 无法用作快捷键。请在设置中选择其他快捷键。"
 
+msgid "{} clip could not be read and was skipped."
+msgid_plural "{} clips could not be read and were skipped."
+msgstr[0] "{} 条剪贴内容无法读取，已跳过。"
+
 msgid "{} closes nothing"
 msgstr "{} 没有可关闭的内容"
 
@@ -6006,6 +6022,10 @@ msgstr "{} 天前"
 msgid "{} degrees"
 msgstr "{} 度"
 
+msgid "{} entry looks like a password or key and was not imported."
+msgid_plural "{} entries look like passwords or keys and were not imported."
+msgstr[0] "{} 条记录看起来像密码或密钥，未导入。"
+
 msgid "{} file in this archive is not known to this version and was left out."
 msgid_plural "{} files in this archive are not known to this version and were left out."
 msgstr[0] "此压缩包中有 {} 个文件本版本无法识别，已省略。"
@@ -6020,6 +6040,10 @@ msgstr[0] "子文件夹内的 {} 个文件夹未被读取；Snipdeck 只读取�
 
 msgid "{} found"
 msgstr "找到 {} 个"
+
+msgid "{} group did not get its own list because of the limit on lists, so its items are in “{}”."
+msgid_plural "{} groups did not get their own list because of the limit on lists, so their items are in “{}”."
+msgstr[0] "由于列表数量上限，{} 个分组没有单独的列表，其片段位于“{}”中。"
 
 msgid "{} h ago"
 msgstr "{} 小时前"
@@ -6102,6 +6126,9 @@ msgstr[0] "创建此文件时，有 {} 个带有无法读取的附件的片段�
 msgid "{} match in all boards"
 msgid_plural "{} matches in all boards"
 msgstr[0] "所有看板中有 {} 个匹配项"
+
+msgid "{} may have been saved in an older format. After importing, check that accented letters look right."
+msgstr "{} 可能是用旧格式保存的。导入后，请检查带重音符号的字母是否显示正确。"
 
 msgid "{} min ago"
 msgstr "{} 分钟前"
@@ -6240,6 +6267,9 @@ msgstr "{}/{}"
 msgid "{}: Snipdeck does not know the date format {}, so it was left as written."
 msgstr "{}：Snipdeck 不认识日期格式 {}，已保持原样。"
 
+msgid "{}: a sensitive item cannot have a trigger, so it was imported without the trigger {}."
+msgstr "{}：敏感片段不能设置触发词，因此导入时未带触发词 {}。"
+
 msgid "{}: contrast"
 msgstr "{}：对比度"
 
@@ -6264,8 +6294,14 @@ msgstr "{}: 按 Tab 插入"
 msgid "{}: some rows have more than 256 columns, and the extra columns were ignored."
 msgstr "{}：有些行超过 256 列，多余的列已忽略。"
 
+msgid "{}: the first row is not a heading Snipdeck knows, so it was imported as an item."
+msgstr "{}：第一行不是 Snipdeck 认识的表头，因此作为片段导入。"
+
 msgid "{}: the form field {} has no Snipdeck equivalent and was left as written."
 msgstr "{}：表单字段 {} 在 Snipdeck 中没有对应项，已保持原样。"
+
+msgid "{}: the quotation mark opened in row {} is never closed, so everything after it went into one item. Correct that row in the file and import it again."
+msgstr "{}：第 {} 行打开的引号一直没有闭合，因此之后的内容全部进入了同一个片段。请在文件中修正该行，然后重新导入。"
 
 msgid "{}: the trigger {} and {} start alike, so the shorter one fires first."
 msgstr "{}：触发词 {} 与 {} 开头相同，因此较短的会先触发。"

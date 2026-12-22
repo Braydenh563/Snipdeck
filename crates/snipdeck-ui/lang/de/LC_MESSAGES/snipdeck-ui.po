@@ -253,6 +253,9 @@ msgstr "Markierungen hinzufügen, umbenennen, verschachteln, zusammenführen ode
 msgid "Added to {}"
 msgstr "Zu {} hinzugefügt"
 
+msgid "Added to {} as text only. Some were skipped: folders, and empty, too large or unreadable files."
+msgstr "Zu {} nur als Text hinzugefügt. Einige übersprungen: Ordner sowie leere, zu große oder unlesbare Dateien."
+
 msgid "Added to {} as text. The file itself is not kept."
 msgstr "Zu {} als Text hinzugefügt. Die Datei selbst wird nicht aufbewahrt."
 
@@ -363,14 +366,14 @@ msgstr "Eine andere App belegt {}: Nutze dafür die Maus"
 msgid "Another app uses this shortcut. Choose another in Settings."
 msgstr "Eine andere App nutzt dieses Tastenkürzel. Wähle in den Einstellungen ein anderes."
 
-msgid "Another backup or export is still running. Try again when it has finished."
-msgstr "Eine andere Sicherung oder ein anderer Export läuft noch. Versuche es erneut, wenn er beendet ist."
-
 msgid "Another board already has this name."
 msgstr "Ein anderes Board hat bereits diesen Namen."
 
 msgid "Another item already uses this trigger."
 msgstr "Ein anderer Textbaustein verwendet dieses Kürzel bereits."
+
+msgid "Another job on your library is still running. Try again when it has finished."
+msgstr "in anderer Vorgang an deiner Bibliothek läuft noch. Versuche es erneut, wenn er beendet ist."
 
 msgid "Another list on this board already has this name."
 msgstr "Eine andere Liste dieses Boards hat schon diesen Namen."
@@ -1103,6 +1106,9 @@ msgstr "Dieser Textbaustein konnte nicht geöffnet werden"
 
 msgid "Couldn’t pick a colour from the screen"
 msgstr "Vom Bildschirm konnte keine Farbe gewählt werden"
+
+msgid "Couldn’t put back what you had copied: another program kept the clipboard busy"
+msgstr "Was du kopiert hattest, konnte nicht wiederhergestellt werden: Ein anderes Programm hat die Zwischenablage blockiert"
 
 msgid "Couldn’t reach the clipboard. Another app may be using it."
 msgstr "Auf die Zwischenablage kann nicht zugegriffen werden. Eine andere App verwendet sie vielleicht."
@@ -2876,6 +2882,9 @@ msgstr "Noch nichts verwendet"
 msgid "Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped."
 msgstr "Nichts wurde hinzugefügt. Ordner sowie leere, zu große oder nicht lesbare Dateien und Bilder werden übersprungen."
 
+msgid "Nothing was pasted: another window came to the front. Go back to the first one and try again."
+msgstr "Nichts wurde eingefügt: Ein anderes Fenster kam in den Vordergrund. Geh zum ersten zurück und versuch es noch einmal."
+
 msgid "Nothing was removed."
 msgstr "Es wurde nichts gelöscht."
 
@@ -2920,6 +2929,9 @@ msgstr "Auf dieser Farbe"
 
 msgid "On white"
 msgstr "Auf Weiß"
+
+msgid "Only part of the template was pasted: another program kept the clipboard busy"
+msgstr "Nur ein Teil der Vorlage wurde eingefügt: Ein anderes Programm hat die Zwischenablage blockiert"
 
 msgid "Only text that has been typed counts: while an input method (Japanese, Chinese) is still composing, nothing expands until you commit the text."
 msgstr "Nur getippter Text zählt: Solange eine Eingabemethode (Japanisch, Chinesisch) noch komponiert, wird nichts erweitert, bis du den Text bestätigst."
@@ -4706,9 +4718,6 @@ msgstr "Der Schlüssel öffnet die verschlüsselten Textbausteine in früher ges
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "Die Bibliothek konnte nicht entsperrt oder geändert werden. Nichts wurde geändert."
 
-msgid "The library could not be unlocked or changed. Nothing was changed. If changing the password keeps failing, clear Recent and try again."
-msgstr "Die Bibliothek konnte nicht entsperrt oder geändert werden. Nichts wurde geändert. Wenn das Ändern des Passworts immer wieder scheitert, leere „Zuletzt verwendet“ und versuche es erneut."
-
 msgid "The licences of the libraries Snipdeck is built from. Emoji art: Microsoft Fluent Emoji (MIT). Icons: Phosphor (MIT). Emoji names and keywords: Unicode CLDR (Unicode-3.0)."
 msgstr "Die Lizenzen der Bibliotheken, aus denen Snipdeck besteht. Emoji-Grafiken: Microsoft Fluent Emoji (MIT). Symbole: Phosphor (MIT). Emoji-Namen und Stichwörter: Unicode CLDR (Unicode-3.0)."
 
@@ -4717,6 +4726,9 @@ msgstr "Die Liste enthält höchstens {} Programme."
 
 msgid "The list “{}” is deleted for good, with {}. This can’t be undone."
 msgstr "Die Liste „{}“ wird endgültig gelöscht, mit {}. Das lässt sich nicht rückgängig machen."
+
+msgid "The master password could not be changed. Nothing was changed. If this keeps failing, clear Recent and try again."
+msgstr "Das Hauptpasswort konnte nicht geändert werden. Nichts wurde geändert. Wenn das immer wieder scheitert, leere „Zuletzt verwendet“ und versuche es erneut."
 
 msgid "The newest backup is from {}, {} days ago ({} kept)."
 msgstr "Die neueste Sicherung stammt vom {}, vor {} Tagen ({} aufbewahrt)."
@@ -6038,6 +6050,11 @@ msgstr "{} lässt sich hier nicht nachschlagen"
 msgid "{} can’t be used as a shortcut. Choose another in Settings."
 msgstr "{} kann nicht als Tastenkürzel verwendet werden. Wähle in den Einstellungen ein anderes."
 
+msgid "{} clip could not be read and was skipped."
+msgid_plural "{} clips could not be read and were skipped."
+msgstr[0] "{} Clip konnte nicht gelesen werden und wurde übersprungen."
+msgstr[1] "{} Clips konnten nicht gelesen werden und wurden übersprungen."
+
 msgid "{} closes nothing"
 msgstr "{} schließt nichts"
 
@@ -6059,6 +6076,11 @@ msgstr "vor {} T."
 msgid "{} degrees"
 msgstr "{} Grad"
 
+msgid "{} entry looks like a password or key and was not imported."
+msgid_plural "{} entries look like passwords or keys and were not imported."
+msgstr[0] "{} Eintrag sieht wie ein Passwort oder Schlüssel aus und wurde nicht importiert."
+msgstr[1] "{} Einträge sehen wie Passwörter oder Schlüssel aus und wurden nicht importiert."
+
 msgid "{} file in this archive is not known to this version and was left out."
 msgid_plural "{} files in this archive are not known to this version and were left out."
 msgstr[0] "{} Datei in diesem Archiv ist dieser Version nicht bekannt und wurde weggelassen."
@@ -6076,6 +6098,11 @@ msgstr[1] "{} Ordner in Unterordnern wurden nicht gelesen; Snipdeck liest eine U
 
 msgid "{} found"
 msgstr "{} gefunden"
+
+msgid "{} group did not get its own list because of the limit on lists, so its items are in “{}”."
+msgid_plural "{} groups did not get their own list because of the limit on lists, so their items are in “{}”."
+msgstr[0] "{} Gruppe hat wegen der Grenze für Listen keine eigene Liste; ihre Textbausteine sind in „{}“."
+msgstr[1] "{} Gruppen haben wegen der Grenze für Listen keine eigene Liste; ihre Textbausteine sind in „{}“."
 
 msgid "{} h ago"
 msgstr "vor {} Std."
@@ -6165,6 +6192,9 @@ msgid "{} match in all boards"
 msgid_plural "{} matches in all boards"
 msgstr[0] "{} Treffer in allen Boards"
 msgstr[1] "{} Treffer in allen Boards"
+
+msgid "{} may have been saved in an older format. After importing, check that accented letters look right."
+msgstr "{} wurde möglicherweise in einem älteren Format gespeichert. Prüfe nach dem Import, ob Buchstaben mit Akzenten und Umlaute richtig aussehen."
 
 msgid "{} min ago"
 msgstr "vor {} Min."
@@ -6314,6 +6344,9 @@ msgstr "{}/{}"
 msgid "{}: Snipdeck does not know the date format {}, so it was left as written."
 msgstr "{}: Snipdeck kennt das Datumsformat {} nicht, deshalb blieb es unverändert."
 
+msgid "{}: a sensitive item cannot have a trigger, so it was imported without the trigger {}."
+msgstr "{}: Ein vertraulicher Textbaustein kann kein Kürzel haben und wurde deshalb ohne das Kürzel {} importiert."
+
 msgid "{}: contrast"
 msgstr "{}: Kontrast"
 
@@ -6338,8 +6371,14 @@ msgstr "{}: mit Tab einfügen"
 msgid "{}: some rows have more than 256 columns, and the extra columns were ignored."
 msgstr "{}: Einige Zeilen haben mehr als 256 Spalten; die überzähligen Spalten wurden ignoriert."
 
+msgid "{}: the first row is not a heading Snipdeck knows, so it was imported as an item."
+msgstr "{}: Die erste Zeile ist keine Kopfzeile, die Snipdeck kennt, und wurde deshalb als Textbaustein importiert."
+
 msgid "{}: the form field {} has no Snipdeck equivalent and was left as written."
 msgstr "{}: Das Formularfeld {} hat in Snipdeck keine Entsprechung und blieb unverändert."
+
+msgid "{}: the quotation mark opened in row {} is never closed, so everything after it went into one item. Correct that row in the file and import it again."
+msgstr "{}: Das in Zeile {} geöffnete Anführungszeichen wird nie geschlossen, deshalb landete alles danach in einem Textbaustein. Korrigiere diese Zeile in der Datei und importiere sie erneut."
 
 msgid "{}: the trigger {} and {} start alike, so the shorter one fires first."
 msgstr "{}: Das Kürzel {} und {} beginnen gleich, daher wird das kürzere zuerst ausgelöst."

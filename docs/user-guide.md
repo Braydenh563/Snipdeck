@@ -183,7 +183,8 @@ trigger or title before a word found deep in the content, and among equals the i
 In a very long text only the first 256 KiB (about a quarter of a million characters in English) is
 searched. A word further on is not found, and `-word` does not leave out an item that has it only there.
 The text itself is stored and pasted whole. A text saved before this limit came in is still searched
-to its end until you save it again.
+to its end until you save it again, unless an upgrade from a much older version or a rebuild from a
+backup indexes it again.
 
 Only the first 32 words (256 characters) of a search count. The matched part of each row is highlighted;
 when only a tag matched, the row shows that tag.
@@ -621,7 +622,10 @@ own name. A backup does not hold the Trash, so nothing comes back into the Trash
 
 **Windows clipboard history.** On Windows, **Windows clipboard history** is a fifth choice. It brings in the
 text that Windows still holds in its Win+V history for this sign-in (Windows clears it at sign-out), newest
-first, as one new board, after the same preview. Pictures are not imported. If clipboard history is off in
+first, as one new board, after the same preview. Pictures are not imported. Entries that look like a password or
+key are left out and counted. Otherwise the import takes every text Win+V still holds: Windows does not say
+which app an entry came from, so your excluded apps cannot be applied, and a password that does not look like
+one comes in as an ordinary item. Check the board after importing. If clipboard history is off in
 Windows, or holds no text, or Windows refuses access, the preview says so and offers nothing to import; turn
 the history on under Windows Settings ▸ System ▸ Clipboard. For what you copy from now on, turn on the
 [Recent inbox](#recent).

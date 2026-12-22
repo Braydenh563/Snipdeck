@@ -114,6 +114,9 @@ export global ToastTexts {
     pure public function added-file-text(list: string) -> string {
         return @tr("Added to {} as text. The file itself is not kept.", list);
     }
+    pure public function added-some-files-text(list: string) -> string {
+        return @tr("Added to {} as text only. Some were skipped: folders, and empty, too large or unreadable files.", list);
+    }
     pure public function added-some-files(list: string) -> string {
         return @tr("Added to {}. Some were skipped: folders, and files that are empty, too large or unreadable.", list);
     }
@@ -163,6 +166,9 @@ export global ToastTexts {
     }
     pure public function master-not-changed() -> string {
         return @tr("The library could not be unlocked or changed. Nothing was changed.");
+    }
+    pure public function master-re-seal-failed() -> string {
+        return @tr("The master password could not be changed. Nothing was changed. If this keeps failing, clear Recent and try again.");
     }
     // A palette copied whole: how many colours, and the way (by position in the palette menu's "Copy all as" rows).
     pure public function palette-copied(count: int, how: int) -> string {
@@ -465,7 +471,7 @@ export global ToastTexts {
         return root.change-failed(cause) + " " + @tr("Nothing was removed.");
     }
     pure public function archive-busy() -> string {
-        return @tr("Another backup or export is still running. Try again when it has finished.");
+        return @tr("Another job on your library is still running. Try again when it has finished.");
     }
     pure public function backup-made() -> string {
         return @tr("Backed up");
@@ -700,6 +706,15 @@ export global ToastTexts {
     }
     pure public function draft-not-saved() -> string {
         return @tr("Couldn’t save a draft of what you typed");
+    }
+    pure public function not-pasted-window-changed() -> string {
+        return @tr("Nothing was pasted: another window came to the front. Go back to the first one and try again.");
+    }
+    pure public function pasted-partly() -> string {
+        return @tr("Only part of the template was pasted: another program kept the clipboard busy");
+    }
+    pure public function clipboard-not-put-back() -> string {
+        return @tr("Couldn’t put back what you had copied: another program kept the clipboard busy");
     }
     pure public function screenshot-failed() -> string {
         return @tr("Couldn’t start the screenshot tool");

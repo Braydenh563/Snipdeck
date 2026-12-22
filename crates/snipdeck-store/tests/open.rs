@@ -320,23 +320,19 @@ fn a_newer_database_is_never_set_aside() {
 }
 
 #[test]
-fn a_busy_database_is_not_reported_as_a_damaged_search_index() {
+fn a_check_beside_a_writer_only_reads_and_reports_nothing() {
     let dir = tempfile::tempdir().unwrap();
     let mut owner = Store::open(dir.path()).unwrap();
     let b = board(&mut owner, "B");
     let l = list(&mut owner, b.id, "L");
     item(&mut owner, l.id, "alpha", "some searchable body text");
     let reader = Store::open_reader(dir.path(), None).unwrap();
-    // Another writer holds the write lock, so the check's writable connection times out.
+    // Another writer holds the write lock. The check only reads, so it does not wait for it.
     let raw = Connection::open(dir.path().join("snipdeck.db")).unwrap();
     raw.execute_batch("BEGIN IMMEDIATE").unwrap();
     let problems = reader.check_integrity().unwrap();
     raw.execute_batch("ROLLBACK").unwrap();
-    assert_eq!(
-        problems.iter().filter(|p| p.contains("damaged")).count(),
-        0,
-        "{problems:?}"
-    );
+    assert!(problems.is_empty(), "{problems:?}");
 }
 
 #[test]
