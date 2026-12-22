@@ -2644,26 +2644,6 @@ find_text | crates/snipdeck-app/src/duplicate.rs:53
 tests | crates/snipdeck-app/src/duplicate.rs:88
 a_long_start_of_the_text_is_cut_between_words_and_marked | crates/snipdeck-app/src/duplicate.rs:92
 
-### crates/snipdeck-app/src/duplicate.rs
-
-Duplicate | crates/snipdeck-app/src/duplicate.rs:14
-squash | crates/snipdeck-app/src/duplicate.rs:27
-SHORT | crates/snipdeck-app/src/duplicate.rs:32
-short | crates/snipdeck-app/src/duplicate.rs:35
-find_text | crates/snipdeck-app/src/duplicate.rs:53
-tests | crates/snipdeck-app/src/duplicate.rs:88
-a_long_start_of_the_text_is_cut_between_words_and_marked | crates/snipdeck-app/src/duplicate.rs:92
-
-### crates/snipdeck-app/src/duplicate.rs
-
-Duplicate | crates/snipdeck-app/src/duplicate.rs:14
-squash | crates/snipdeck-app/src/duplicate.rs:27
-SHORT | crates/snipdeck-app/src/duplicate.rs:32
-short | crates/snipdeck-app/src/duplicate.rs:35
-find_text | crates/snipdeck-app/src/duplicate.rs:53
-tests | crates/snipdeck-app/src/duplicate.rs:88
-a_long_start_of_the_text_is_cut_between_words_and_marked | crates/snipdeck-app/src/duplicate.rs:92
-
 ### crates/snipdeck-app/src/editor_binding.rs
 
 EDITOR_WIDTH | crates/snipdeck-app/src/editor_binding.rs:44
@@ -13901,8 +13881,6 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/src/drop_batch.rs` (inline) | 2 |
 | `crates/snipdeck-app/src/drop_read.rs` (inline) | 4 |
 | `crates/snipdeck-app/src/dropdown_window.rs` (inline) | 3 |
-| `crates/snipdeck-app/src/duplicate.rs` (inline) | 1 |
-| `crates/snipdeck-app/src/duplicate.rs` (inline) | 1 |
 | `crates/snipdeck-app/src/duplicate.rs` (inline) | 1 |
 | `crates/snipdeck-app/src/editor_binding.rs` (inline) | 1 |
 | `crates/snipdeck-app/src/explorer_save.rs` (inline) | 12 |
