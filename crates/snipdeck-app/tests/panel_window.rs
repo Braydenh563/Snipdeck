@@ -1362,16 +1362,26 @@ fn centre(element: &ElementHandle) -> slint::LogicalPosition {
 
 /// The element of row `n`: a card, or a group's header.
 fn row_element(r: &Rig, n: usize) -> ElementHandle {
-    let title = r.ui.get_rows().row_data(n).expect("a row").title;
+    let row = r.ui.get_rows().row_data(n).expect("a row");
+    let role = if row.is_header {
+        AccessibleRole::Button
+    } else {
+        AccessibleRole::ListItem
+    };
     ElementQuery::from_root(&r.ui)
-        .match_accessible_role(AccessibleRole::ListItem)
+        .match_accessible_role(role)
         .find_all()
         .into_iter()
         .find(|e| {
-            e.accessible_label()
-                .is_some_and(|l| l.starts_with(title.as_str()))
+            e.accessible_label().is_some_and(|l| {
+                if row.is_header {
+                    e.accessible_expanded().is_some() && l.contains(row.title.as_str())
+                } else {
+                    l.starts_with(row.title.as_str())
+                }
+            })
         })
-        .unwrap_or_else(|| panic!("no row {title}"))
+        .unwrap_or_else(|| panic!("no row {}", row.title))
 }
 
 /// A real drag of row `from` onto row `onto`; `down`: how far below its middle the drag ends, in
@@ -1412,6 +1422,7 @@ fn a_card_dragged_up_to_a_group_never_lands_in_the_group_above() {
             for (onto, down, below, depth) in [(1, -0.25, 1, 1), (1, 0.25, 2, 1), (0, -0.25, -1, 0)]
             {
                 let r = rig();
+                r.window().set_size(slint::LogicalSize::new(320.0, 1000.0));
                 two_groups_in_window(&r);
                 if folded {
                     r.ctl.borrow_mut().group_collapse(0, None);
@@ -4116,6 +4127,39 @@ fn a_lock_leaves_nothing_readable_of_a_sensitive_quick_box() {
         let fields = ctl.item_editor_view().expect("the text is back").fields;
         assert_eq!(fields.content, "hunter2-quick");
         assert!(fields.sensitive);
+    });
+}
+
+/// Deleted before the lock: only the field's own Undo still has it.
+#[test]
+fn ctrl_z_after_a_lock_does_not_bring_back_what_was_deleted_from_the_quick_box() {
+    on_ui_thread(|| {
+        let r = rig();
+        {
+            let mut ctl = r.ctl.borrow_mut();
+            ctl.set_key_provider(Box::new(
+                snipdeck_store::crypto::MemoryKeyProvider::new().expect("provider"),
+            ));
+            ctl.set_kdf_params(
+                snipdeck_store::crypto::KdfParams::insecure_for_tests(64, 1, 1).expect("params"),
+            );
+            ctl.set_master_password(support::pw("main"), support::pw("main"))
+                .expect("set");
+        }
+
+        type_in_the_quick_box(&r, "hunter2-gone", true);
+        chord(r.window(), &[Key::Control], "a");
+        press(r.window(), &key(Key::Delete));
+        assert_eq!(r.ui.get_quick_text(), "");
+        r.ctl.borrow_mut().lock_now();
+        r.binding.redraw();
+        for _ in 0..3 {
+            i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(1));
+            slint::platform::update_timers_and_animations();
+        }
+        assert_eq!(r.ui.get_quick_text(), "", "nothing left over");
+        chord(r.window(), &[Key::Control], "z");
+        assert_eq!(r.ui.get_quick_text(), "");
     });
 }
 

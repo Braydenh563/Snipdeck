@@ -1690,8 +1690,7 @@ where
                 Rc::new(move || {
                     let w = weak.upgrade()?;
                     let (text, title) = (w.get_quick_text(), w.get_quick_title());
-                    let blank = text.trim().is_empty() && title.trim().is_empty();
-                    if blank || !w.get_quick_sensitive() {
+                    if !w.get_quick_sensitive() {
                         return None;
                     }
                     let kind = if w.get_quick_kind_touched() {
@@ -1699,10 +1698,21 @@ where
                     } else {
                         detect_kind_index(&text)
                     };
-                    w.set_quick_text(slint::SharedString::new());
-                    w.set_quick_title(slint::SharedString::new());
+                    empty_field(
+                        &w,
+                        ui::PanelWindow::get_quick_text,
+                        ui::PanelWindow::set_quick_text,
+                    );
+                    empty_field(
+                        &w,
+                        ui::PanelWindow::get_quick_title,
+                        ui::PanelWindow::set_quick_title,
+                    );
                     w.set_quick_kind_touched(false);
                     // Sensitive stays on: whoever types on is still typing a secret.
+                    if text.trim().is_empty() && title.trim().is_empty() {
+                        return None;
+                    }
                     Some(crate::controller::QuickText {
                         text: text.to_string(),
                         title: title.to_string(),
@@ -2294,6 +2304,32 @@ mod recent_cursor_tests {
         assert_eq!(cursor_after(&[5, 4, 3], 2, &[6, 5, 4]), None);
         assert_eq!(cursor_after(&[], 3, &[1]), None);
     }
+}
+
+/// Empties a text field of `w`, its own undo history included. Slint forgets that history when the
+/// app gives the field another text than the one it has, one turn of the event loop later. So a
+/// field that is empty already, where Ctrl+Z would bring back what was deleted, gets a space first.
+pub(crate) fn empty_field<W: ComponentHandle + 'static>(
+    w: &W,
+    get: fn(&W) -> slint::SharedString,
+    set: fn(&W, slint::SharedString),
+) {
+    if !get(w).is_empty() {
+        set(w, slint::SharedString::new());
+        return;
+    }
+    set(w, " ".into());
+    let weak = w.as_weak();
+    // The first timer may fire in the turn that also tells the field; the second one is after it.
+    slint::Timer::single_shot(Duration::ZERO, move || {
+        slint::Timer::single_shot(Duration::ZERO, move || {
+            if let Some(w) = weak.upgrade()
+                && get(&w) == " "
+            {
+                set(&w, slint::SharedString::new());
+            }
+        });
+    });
 }
 
 /// What `text` looks like, as the quick-add box's kind chip (0 Text, 1 Link, 2 Template, 3 Code).

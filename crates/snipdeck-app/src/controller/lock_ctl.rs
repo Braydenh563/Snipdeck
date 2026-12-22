@@ -404,6 +404,9 @@ where
     /// does not). Text a lock took off the screen is only in memory, so with some held it is not
     /// lost without a question: the unlock window opens and offers both.
     pub(super) fn quit(&mut self) -> Vec<Effect> {
+        if self.quit_waits_for_an_editor() {
+            return Vec::new();
+        }
         if !self.holds_sensitive_text() {
             return vec![Effect::Quit];
         }
@@ -415,6 +418,13 @@ where
             quitting: true,
         };
         vec![Effect::OpenUnlock]
+    }
+
+    /// Nothing is held any more: a question about quitting has nothing left to ask.
+    pub(super) fn quit_question_settled(&mut self) {
+        if !self.holds_sensitive_text() && self.quit_question() != QuitQuestion::None {
+            self.lock.prompt = Prompt::Closed;
+        }
     }
 
     /// What the unlock window says about quitting.

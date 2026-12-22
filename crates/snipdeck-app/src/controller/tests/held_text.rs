@@ -228,3 +228,80 @@ fn windows_shutting_down_is_not_asked_anything() {
     assert_eq!(w.ctl.take_pending(), []);
     assert!(!w.ctl.unlock_prompt_open());
 }
+
+/// The fields the editor's window shows, which the controller has not been told of yet.
+fn window_shows(w: &mut World, text: &str, sensitive: bool) {
+    let mut fields = w.ctl.item_editor_view().expect("editor").fields;
+    fields.content = text.to_owned();
+    fields.sensitive = sensitive;
+    w.ctl
+        .set_editor_text_source(Box::new(move || Some(fields.clone())));
+}
+
+#[test]
+fn a_lock_right_after_the_sensitive_switch_takes_the_editor_too() {
+    let mut w = locked_world();
+    w.ctl.open_new_item(Origin::Main);
+    window_shows(&mut w, SECRET, true);
+    w.ctl.lock_now();
+    assert_eq!(editor_text(&w), None, "closed");
+    unlock(&mut w);
+    assert_eq!(editor_text(&w).as_deref(), Some(SECRET));
+}
+
+#[test]
+fn every_quit_stops_at_an_editor_with_unsaved_sensitive_text() {
+    for (route, quit) in quit_routes() {
+        let mut w = locked_world();
+        w.ctl.open_new_item(Origin::Main);
+        window_shows(&mut w, SECRET, true);
+        assert_eq!(quit(&mut w), [], "{route}: the editor asks");
+        assert!(w.ctl.item_editor_view().is_some(), "{route}");
+        w.ctl.item_editor_cancel();
+        assert_eq!(quit(&mut w), [Effect::Quit], "{route}: dropped by the user");
+    }
+}
+
+#[test]
+fn quit_after_the_text_came_back_stops_at_its_editor() {
+    let mut w = locked_world();
+    type_new_secret(&mut w, SECRET);
+    w.ctl.lock_now();
+    unlock(&mut w);
+    w.ctl.take_pending();
+    assert_eq!(w.ctl.on_tray(TrayEvent::Quit), []);
+    assert_eq!(editor_text(&w).as_deref(), Some(SECRET));
+}
+
+#[test]
+fn quit_does_not_stop_at_an_unchanged_or_ordinary_editor() {
+    let mut w = locked_world();
+    let id = w.ids[0];
+    w.ctl.toggle_item_sensitive(id);
+    w.ctl.open_item_editor(id);
+    assert_eq!(w.ctl.on_tray(TrayEvent::Quit), [Effect::Quit], "unchanged");
+    w.ctl.item_editor_cancel();
+    w.ctl.open_new_item(Origin::Main);
+    window_shows(&mut w, "shopping", false);
+    assert_eq!(
+        w.ctl.on_tray(TrayEvent::Quit),
+        [Effect::Quit],
+        "its draft stays"
+    );
+}
+
+#[test]
+fn every_quit_asks_about_a_sensitive_quick_box() {
+    for (route, quit) in quit_routes() {
+        let mut w = locked_world();
+        let _box = quick_box(&mut w, Origin::Panel, SECRET);
+        assert_eq!(quit(&mut w), [], "{route}: shown in an editor, which asks");
+        assert_eq!(editor_text(&w).as_deref(), Some(SECRET), "{route}");
+
+        let mut w = locked_world();
+        w.ctl.lock_now();
+        let _box = quick_box(&mut w, Origin::Panel, SECRET);
+        assert_eq!(quit(&mut w), [Effect::OpenUnlock], "{route}: locked");
+        assert_eq!(w.ctl.quit_question(), QuitQuestion::Locked, "{route}");
+    }
+}

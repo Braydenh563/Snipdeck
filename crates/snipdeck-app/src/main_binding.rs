@@ -1585,8 +1585,7 @@ where
                 Rc::new(move || {
                     let w = weak.upgrade()?;
                     let (text, title) = (w.get_quick_text(), w.get_quick_title());
-                    let blank = text.trim().is_empty() && title.trim().is_empty();
-                    if blank || !w.get_quick_sensitive() {
+                    if !w.get_quick_sensitive() {
                         return None;
                     }
                     let kind = if w.get_quick_kind_touched() {
@@ -1594,10 +1593,21 @@ where
                     } else {
                         crate::binding::detect_kind_index(&text)
                     };
-                    w.set_quick_text(slint::SharedString::new());
-                    w.set_quick_title(slint::SharedString::new());
+                    crate::binding::empty_field(
+                        &w,
+                        ui::MainWindow::get_quick_text,
+                        ui::MainWindow::set_quick_text,
+                    );
+                    crate::binding::empty_field(
+                        &w,
+                        ui::MainWindow::get_quick_title,
+                        ui::MainWindow::set_quick_title,
+                    );
                     w.set_quick_kind_touched(false);
                     // Sensitive stays on: whoever types on is still typing a secret.
+                    if text.trim().is_empty() && title.trim().is_empty() {
+                        return None;
+                    }
                     Some(crate::controller::QuickText {
                         text: text.to_string(),
                         title: title.to_string(),

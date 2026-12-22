@@ -2002,7 +2002,20 @@ fn a_card_dragged_up_to_a_group_never_lands_in_the_group_above() {
                     r.ui.invoke_group_toggled(0);
                     slint::platform::update_timers_and_animations();
                 }
-                let (card, to) = (element_titled(&r.ui, "EEE"), element_titled(&r.ui, onto));
+                let card = element_titled(&r.ui, "EEE");
+                let to = if onto == "Two" {
+                    ElementQuery::from_root(&r.ui)
+                        .match_accessible_role(AccessibleRole::Button)
+                        .find_all()
+                        .into_iter()
+                        .find(|e| {
+                            e.accessible_expanded().is_some()
+                                && e.accessible_label().is_some_and(|l| l.contains("Two"))
+                        })
+                        .expect("Two's header")
+                } else {
+                    element_titled(&r.ui, onto)
+                };
                 drag_onto(&r, &card, &to, down);
                 let row = r.ui.get_rows().row_data(ix(r.row("EEE"))).unwrap();
                 assert_eq!(
@@ -2436,7 +2449,16 @@ fn readable(r: &Rig, text: &str) -> bool {
 
 /// Opens the quick-add box, types `text` in it and sets Sensitive with the mouse.
 fn type_in_the_quick_box(r: &Rig, text: &str, sensitive: bool) {
-    r.ui.set_quick_add_request(r.ui.get_quick_add_request() + 1);
+    let row = ElementQuery::from_root(&r.ui)
+        .match_accessible_role(AccessibleRole::Button)
+        .find_all()
+        .into_iter()
+        .find(|e| {
+            e.accessible_label()
+                .is_some_and(|l| l.starts_with("New item in"))
+        })
+        .expect("the row that opens the box");
+    click(r.window(), &row);
     slint::platform::update_timers_and_animations();
     type_text(r.window(), text);
     if sensitive {
@@ -2493,6 +2515,39 @@ fn a_lock_leaves_nothing_readable_of_a_sensitive_quick_box() {
         let fields = ctl.item_editor_view().expect("the text is back").fields;
         assert_eq!(fields.content, "hunter2-quick");
         assert!(fields.sensitive);
+    });
+}
+
+/// Deleted before the lock: only the field's own Undo still has it.
+#[test]
+fn ctrl_z_after_a_lock_does_not_bring_back_what_was_deleted_from_the_quick_box() {
+    on_ui_thread(|| {
+        let r = rig();
+        {
+            let mut ctl = r.ctl.borrow_mut();
+            ctl.set_key_provider(Box::new(
+                snipdeck_store::crypto::MemoryKeyProvider::new().expect("provider"),
+            ));
+            ctl.set_kdf_params(
+                snipdeck_store::crypto::KdfParams::insecure_for_tests(64, 1, 1).expect("params"),
+            );
+            ctl.set_master_password(support::pw("main"), support::pw("main"))
+                .expect("set");
+        }
+        r.open_list(0);
+        type_in_the_quick_box(&r, "hunter2-gone", true);
+        chord(r.window(), &[Key::Control], "a");
+        press(r.window(), &key(Key::Delete));
+        assert_eq!(r.ui.get_quick_text(), "");
+        r.ctl.borrow_mut().lock_now();
+        r.binding.redraw();
+        for _ in 0..3 {
+            i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(1));
+            slint::platform::update_timers_and_animations();
+        }
+        assert_eq!(r.ui.get_quick_text(), "", "nothing left over");
+        chord(r.window(), &[Key::Control], "z");
+        assert_eq!(r.ui.get_quick_text(), "");
     });
 }
 

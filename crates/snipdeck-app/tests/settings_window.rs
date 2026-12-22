@@ -3017,6 +3017,27 @@ fn while_the_password_is_saved_the_form_says_so_and_waits() {
 /// The form names a damaged sensitive item that keeps the password from being changed, and stays
 /// open with everything typed.
 #[test]
+fn a_lock_closes_the_password_form_with_what_was_typed_in_it() {
+    on_ui_thread(|| {
+        let library = tempfile::tempdir().expect("dir");
+        let r = master_rig_on(Store::open(library.path()).expect("store"));
+        r.ctl
+            .borrow_mut()
+            .set_master_password(password(), password())
+            .expect("a password to change");
+        r.binding.redraw();
+        slint::platform::update_timers_and_animations();
+        click(&r, "Change\u{2026}");
+        type_in(&r, "Current password", password());
+        assert_eq!(r.ui.get_master_mode(), snipdeck_ui::MasterMode::Change);
+        r.ctl.borrow_mut().lock_now();
+        r.binding.redraw();
+        slint::platform::update_timers_and_animations();
+        assert_eq!(r.ui.get_master_mode(), snipdeck_ui::MasterMode::Closed);
+    });
+}
+
+#[test]
 fn the_form_names_an_item_that_cannot_be_opened() {
     on_ui_thread(|| {
         let library = tempfile::tempdir().expect("dir");

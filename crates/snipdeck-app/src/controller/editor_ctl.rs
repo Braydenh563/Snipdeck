@@ -662,17 +662,40 @@ where
     }
 
     fn park_sensitive_item_editor(&mut self) -> bool {
+        self.read_editor_window();
         let Some(mut slot) = self.item_editor.take_if(|slot| slot.sensitive()) else {
             return false;
         };
-        // Ask the window for its text now: the tick may be up to two seconds old.
-        if let Some(live) = self.editor_env.text_source.as_ref().and_then(|read| read()) {
-            slot.latest = Some(live);
-        }
         let input = slot.latest.take().unwrap_or_else(|| slot.fields.clone());
         // One that still waits from an earlier lock keeps waiting behind this one.
         self.park(slot, input);
         true
+    }
+
+    /// Asks the open editor's window for its fields now: the tick may be up to two seconds old, for
+    /// the text and for the Sensitive switch.
+    fn read_editor_window(&mut self) {
+        if let Some(slot) = self.item_editor.as_mut()
+            && let Some(live) = self.editor_env.text_source.as_ref().and_then(|read| read())
+        {
+            slot.live_sensitive = live.sensitive;
+            slot.latest = Some(live);
+        }
+    }
+
+    /// Before the app quits: sensitive text that is on screen and saved nowhere (no draft of it is
+    /// kept) is not lost without a question. A quick-add box's text is held, or shown in an editor
+    /// when the library is open; an editor with unsaved text comes to the front, where closing it
+    /// asks. Whether one did.
+    pub(super) fn quit_waits_for_an_editor(&mut self) -> bool {
+        self.park_quick_boxes();
+        self.parked_editor_next();
+        self.read_editor_window();
+        let unsaved = self.item_editor.as_ref().is_some_and(|slot| {
+            let input = slot.latest.as_ref().unwrap_or(&slot.fields);
+            slot.sensitive() && (slot.restored || slot.draft_of(input) != slot.baseline)
+        });
+        unsaved && self.raise_item_editor()
     }
 
     /// Takes `input` out of `slot` and holds both for the unlock. No draft of it stays on disk.
@@ -875,6 +898,7 @@ where
                 message: ToastMessage::LockedEditorClosed,
             });
         }
+        self.quit_question_settled();
     }
 
     /// Tag `index` of the view was ticked or unticked.

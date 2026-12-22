@@ -760,6 +760,13 @@ export component SettingsPage inherits Window {
         root.master-form-focus += 1;
     }
 
+    // A lock leaves no typed password on screen.
+    changed master-locked => {
+        if (root.master-locked && root.master-mode != MasterMode.closed && !root.master-busy) {
+            root.close-master();
+        }
+    }
+
     // Also the host's way to close the form once a change worked.
     public function close-master() {
         root.master-mode = MasterMode.closed;

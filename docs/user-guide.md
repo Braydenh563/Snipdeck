@@ -558,8 +558,8 @@ shows how strong it looks.
   Picker's preview only says it is hidden. Editing works while unlocked.
 - **Unlock when needed.** With a password set, the library starts locked, but Snipdeck does not ask at
   start-up. It asks the first time you need a sensitive item. Other items always work.
-- **Lock after 15 minutes.** After 15 minutes without use the library locks again. An open sensitive item
-  closes without saving, and a message says so.
+- **Lock after 15 minutes.** After 15 minutes without use the library locks again. What you were
+  typing in a sensitive item goes off the screen and comes back when you unlock, as long as Snipdeck stays open.
 - **While locked,** Snipdeck will not export or restore, because it needs the key to your sensitive items. It
   asks you to unlock first. Backups are still made: the sensitive items go in encrypted, as they are stored.
 - **Backups and the password.** A backup made before you set, changed or removed the password still restores
@@ -898,7 +898,7 @@ This needs the tray icon's window, so it applies while Snipdeck is running with 
 - **Not code-signed.** SmartScreen asks you to confirm Setup (More info, then Run anyway).
 - **An unsaved Sensitive draft lasts only while Snipdeck is open.** Any lock (also Win+L and sleep) takes what you
   were typing off the screen, and it comes back when you unlock. It is never written to disk. Quit asks first while
-  such a text waits; when Windows shuts down, it is lost.
+  such a text waits or is open unsaved; when Windows shuts down, it is lost.
 - **No recovery without your key.** If Windows loses the key for your Sensitive items, or you forget the master
   password, they cannot be read. Titles, tags and search text are not encrypted.
 - **Files added in an editor and then abandoned** use disk space until the next restart.
