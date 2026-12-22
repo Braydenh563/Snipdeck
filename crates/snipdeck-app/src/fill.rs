@@ -426,7 +426,7 @@ mod tests {
             .with_formats(MomentFormats::new(Some("%-d %B %Y"), None, Some("%F %R")));
         assert_eq!(
             preview(&m),
-            " 18 October 2026 2026-10-18 09:00 19 October 2026 Sunday"
+            "‹Who› 18 October 2026 2026-10-18 09:00 19 October 2026 Sunday"
         );
         // No setting: the locale writes it, as before.
         assert_eq!(preview(&form("{date}")), "10/18/2026");
