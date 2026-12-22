@@ -325,7 +325,8 @@ pub fn capture_image<L: Library>(
 }
 
 /// Saves files (name and bytes, already read) as new items at the top of `list`, the first on
-/// top: a PNG file becomes an Image item, anything else a File item named like the file. Saves
+/// top: a picture ([`crate::picture`]) becomes an Image item holding its PNG, anything else (a
+/// picture that does not decode too) a File item named like the file. Saves
 /// nothing and says [`Captured::Empty`] for no files.
 ///
 /// # Errors
@@ -344,7 +345,10 @@ pub fn capture_files<L: Library>(
     library.atomically(|batch| {
         // Last first, so the first file ends up on top.
         for (name, bytes) in files.into_iter().rev() {
-            let png = crate::item_editor::is_png(&bytes);
+            let (bytes, png) = match crate::picture::into_png(bytes) {
+                Ok(png) => (png, true),
+                Err((_, bytes)) => (bytes, false),
+            };
             let kind = if png { ItemKind::Image } else { ItemKind::File };
             let item = Item::new(list.id, name.clone(), kind, now);
             let content = batch.put(bytes)?;
@@ -588,7 +592,30 @@ mod tests {
     }
 
     #[test]
-    fn any_file_type_is_saved_and_only_a_png_becomes_an_image_item() {
+    fn a_picture_file_becomes_an_image_item_holding_a_png() {
+        use crate::picture::samples::{CONVERTED, picture};
+        let (mut store, notes, _) = library();
+        let to = dest(&store, notes);
+        let files = CONVERTED
+            .into_iter()
+            .map(|f| (format!("p.{}", f.extensions_str()[0]), picture(f, 5, 3)))
+            .collect();
+        capture_files(&mut store, &to, files, now()).expect("saved");
+        let items = store.items(notes).expect("items");
+        assert_eq!(items.len(), 4);
+        for item in items {
+            assert_eq!(item.kind, ItemKind::Image, "{}", item.title);
+            let formats = store.formats(item.id).expect("formats");
+            let Some(Format::Png(content)) = formats.iter().next() else {
+                panic!("{}: not stored as PNG", item.title);
+            };
+            let png = snipdeck_store::BlobStore::read(&store, content).expect("read");
+            assert_eq!(crate::item_editor::png_size(&png), Some((5, 3)));
+        }
+    }
+
+    #[test]
+    fn any_file_type_is_saved_and_only_a_whole_picture_becomes_an_image_item() {
         let (mut store, notes, _) = library();
         let to = dest(&store, notes);
         let mut png = Vec::new();

@@ -67,6 +67,7 @@ pub mod paste_next;
 pub mod paths;
 pub mod picker;
 pub mod picker_binding;
+pub mod picture;
 pub mod placement;
 pub mod platform;
 pub(crate) mod popup_window;

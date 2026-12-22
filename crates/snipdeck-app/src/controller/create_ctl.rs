@@ -25,6 +25,7 @@ use crate::{
     host::ClipboardText,
     item_editor::{self, Origin},
     paste_create::{Clip, Piece, classify, looks_secret},
+    picture,
 };
 
 /// An item whose bytes are stored and which only needs its row.
@@ -473,7 +474,7 @@ where
 
     /// Reads and stores the bytes of `piece`: the item and its content, ready to insert.
     /// `Ok(None)` when it cannot be used: a file that is missing, a folder, empty, too large or
-    /// unreadable, or a picture that is over the attachment limit or not a PNG.
+    /// unreadable, or a pasted picture that is over the attachment limit or does not decode.
     fn prepare(
         &mut self,
         piece: &Piece,
@@ -486,11 +487,14 @@ where
             Piece::Image(png) => {
                 let too_big = u64::try_from(png.len())
                     .map_or(true, |n| n > item_editor::max_attachment_bytes());
-                if too_big || !item_editor::is_png(png) {
+                if too_big {
                     return Ok(None);
                 }
+                let Ok(png) = picture::into_png(png.clone()) else {
+                    return Ok(None);
+                };
                 let item = Item::new(list, self.pasted_image_title.clone(), ItemKind::Image, now);
-                (item, Format::Png(self.store.put(png.clone())?))
+                (item, Format::Png(self.store.put(png)?))
             }
             Piece::File(path) => {
                 let Ok(source) = item_editor::read_source(ItemKind::File, &path.to_string_lossy())
@@ -506,21 +510,20 @@ where
         }))
     }
 
-    /// Stores the bytes of a file that was read and makes its item: a PNG file becomes an Image
-    /// item, any other a File item.
+    /// Stores the bytes of a file that was read and makes its item: a picture becomes an Image
+    /// item holding its PNG, any other file a File item.
     fn made_from_source(
         &mut self,
         source: item_editor::Source,
         list: ListId,
         now: snipdeck_core::Timestamp,
     ) -> snipdeck_store::Result<Made> {
-        let kind = if item_editor::is_png(&source.bytes) {
-            ItemKind::Image
-        } else {
-            ItemKind::File
+        let (bytes, kind) = match picture::into_png(source.bytes) {
+            Ok(png) => (png, ItemKind::Image),
+            Err((_, bytes)) => (bytes, ItemKind::File),
         };
         let item = Item::new(list, source.name.clone(), kind, now);
-        let content = self.store.put(source.bytes)?;
+        let content = self.store.put(bytes)?;
         let format = if kind == ItemKind::Image {
             Format::Png(content)
         } else {

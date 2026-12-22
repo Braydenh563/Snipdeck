@@ -160,9 +160,11 @@ fn load_file(path: &Path) -> Option<Loaded> {
         return None;
     }
     let title = title_of(path);
-    if item_editor::is_png(&bytes) {
-        return Some(Loaded::Image { title, png: bytes });
-    }
+    // A picture that does not decode is left to the text checks, which refuse binary files.
+    let bytes = match crate::picture::into_png(bytes) {
+        Ok(png) => return Some(Loaded::Image { title, png }),
+        Err((_, bytes)) => bytes,
+    };
     let text = String::from_utf8(bytes).ok()?;
     let text = text.strip_prefix('\u{feff}').unwrap_or(&text);
     // NUL and most other controls mean a binary file that happens to be valid UTF-8.
@@ -310,7 +312,45 @@ mod tests {
     }
 
     #[test]
-    fn binary_empty_blank_and_other_pictures_are_skipped() {
+    fn a_picture_of_any_of_the_five_formats_is_saved_as_a_png() {
+        use crate::picture::samples::{CONVERTED, picture};
+        let dir = tempfile::tempdir().expect("dir");
+        let files: Vec<(String, Vec<u8>)> = CONVERTED
+            .into_iter()
+            .map(|f| (format!("p.{}", f.extensions_str()[0]), picture(f, 5, 3)))
+            .collect();
+        let named: Vec<(&str, &[u8])> = files
+            .iter()
+            .map(|(n, b)| (n.as_str(), b.as_slice()))
+            .collect();
+        let (loaded, skipped) = load(&batch(SaveMode::Files, &dir, &named));
+        assert_eq!((loaded.len(), skipped), (4, 0));
+        for item in loaded {
+            let Loaded::Image { title, png } = item else {
+                panic!("not a picture: {item:?}");
+            };
+            assert_eq!(item_editor::png_size(&png), Some((5, 3)), "{title}");
+        }
+    }
+
+    #[test]
+    fn a_text_file_that_starts_like_a_picture_is_still_text() {
+        let dir = tempfile::tempdir().expect("dir");
+        let b = batch(
+            SaveMode::Files,
+            &dir,
+            &[
+                ("bmw.txt", b"BMW notes: service in the glove box"),
+                ("gif.txt", b"GIF89a is the header of a GIF file"),
+            ],
+        );
+        let (loaded, skipped) = load(&b);
+        assert_eq!((loaded.len(), skipped), (2, 0));
+        assert!(loaded.iter().all(|l| matches!(l, Loaded::Text { .. })));
+    }
+
+    #[test]
+    fn binary_empty_blank_and_cut_off_pictures_are_skipped() {
         let dir = tempfile::tempdir().expect("dir");
         let b = batch(
             SaveMode::Files,

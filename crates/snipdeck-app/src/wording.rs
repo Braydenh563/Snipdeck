@@ -1430,7 +1430,14 @@ where
         EditorProblem::SourceUnreadable => t.invoke_source_unreadable(),
         EditorProblem::SourceTooLarge { max_mb } => t.invoke_source_too_large(int(*max_mb)),
         EditorProblem::SourceEmptyFile => t.invoke_source_empty_file(),
-        EditorProblem::SourceNotPng => t.invoke_source_not_png(),
+        EditorProblem::SourceNotPicture => t.invoke_source_not_picture(),
+        EditorProblem::SourcePictureDamaged => t.invoke_source_picture_damaged(),
+        EditorProblem::SourcePictureTooManyPixels { max_mp } => {
+            t.invoke_source_picture_too_many_pixels(int(*max_mp))
+        }
+        EditorProblem::SourcePictureTooLarge { max_mb } => {
+            t.invoke_source_picture_too_large(int(*max_mb))
+        }
         EditorProblem::SourceBadName => t.invoke_source_bad_name(),
         EditorProblem::Tag(error) => return name_error_text(window, error),
         EditorProblem::Save(failure) => match failure {

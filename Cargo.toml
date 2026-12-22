@@ -21,6 +21,9 @@ argon2 = { version = "0.6.0", default-features = false, features = ["alloc", "ze
 blake3 = "1.8.7"
 chacha20poly1305 = { version = "0.11.0", default-features = false, features = ["alloc", "zeroize"] }
 getrandom = "0.4.3"
+# Decodes the JPEG, WebP, GIF and BMP pictures an Image item takes (stored as PNG). Already in the
+# tree through Slint (PNG and JPEG); the other decoders are pure Rust.
+image = { version = "0.25.10", default-features = false, features = ["bmp", "gif", "jpeg", "png", "webp"] }
 jiff = { version = "0.2.38", default-features = false, features = ["std", "tz-system", "tzdb-bundle-platform"] }
 miniz_oxide = "0.8.9"
 # Pure-Rust PNG decode: the Windows clipboard backend synthesizes CF_DIB from an item's PNG.

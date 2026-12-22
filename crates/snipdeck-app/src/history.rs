@@ -27,6 +27,10 @@ use snipdeck_store::{Seat, Trashable};
 /// How many steps are kept; the oldest goes first.
 pub const HISTORY_LIMIT: usize = 100;
 
+/// The most bytes of replaced and replacing pictures and files the steps keep in memory between
+/// them; past it the oldest steps go. One replacement (two attachments at their limit) fits.
+pub const HISTORY_FILE_BYTES: usize = 128 << 20;
+
 /// What a step did, for the words of the Undo and Redo buttons.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Action {
@@ -97,6 +101,9 @@ pub struct Snap {
     /// The item's formats as they were before a text edit dropped some (HTML, RTF), to write
     /// back instead of `text` when their blobs are still there; `None` writes `text` alone.
     pub formats: Option<snipdeck_core::Formats>,
+    /// The bytes of the blobs `formats` refers to, kept when the edit replaced a picture or file
+    /// (the store deletes a blob nothing refers to); empty otherwise.
+    pub blobs: Vec<Vec<u8>>,
     /// The trigger to write back (`Some(None)` clears it); `None` leaves it alone.
     pub trigger: Option<Option<Trigger>>,
 }
@@ -1141,5 +1148,39 @@ mod tests {
         };
         assert_eq!((children, members), (vec![child], vec![item]));
         assert_eq!(made.inverse().inverse(), made);
+    }
+
+    #[test]
+    fn the_oldest_steps_go_when_replaced_files_would_hold_too_much() {
+        let step = |bytes: usize| {
+            let item = Item::new(
+                ListId::generate(),
+                "Logo".into(),
+                snipdeck_core::ItemKind::Image,
+                snipdeck_core::Timestamp::UNIX_EPOCH,
+            );
+            let snap = |blobs: Vec<Vec<u8>>| {
+                Box::new(Snap {
+                    item: item.clone(),
+                    text: None,
+                    formats: None,
+                    blobs,
+                    trigger: None,
+                })
+            };
+            vec![Change::Update {
+                before: snap(vec![vec![0; bytes / 2]]),
+                after: snap(vec![vec![0; bytes - bytes / 2]]),
+            }]
+        };
+        let mut history = History::default();
+        for _ in 0..3 {
+            history.record(Action::Edit, step(HISTORY_FILE_BYTES / 3));
+        }
+        assert_eq!(history.undo_len(), 3, "exactly at the limit");
+        history.record(Action::Edit, step(2));
+        assert_eq!(history.undo_len(), 3, "the oldest went");
+        history.record(Action::Edit, step(HISTORY_FILE_BYTES));
+        assert_eq!(history.undo_len(), 1, "one that fills it alone is kept");
     }
 }

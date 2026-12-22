@@ -31,6 +31,7 @@ pub(super) fn snap(item: &Item) -> Snap {
         item: item.clone(),
         text: None,
         formats: None,
+        blobs: Vec::new(),
         trigger: None,
     }
 }

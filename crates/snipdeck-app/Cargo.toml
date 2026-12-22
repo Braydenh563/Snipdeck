@@ -27,6 +27,7 @@ snipdeck-ui = { path = "../snipdeck-ui" }
 slint = { workspace = true, features = ["backend-winit", "raw-window-handle-06", "unstable-winit-030"] }
 blake3.workspace = true
 getrandom.workspace = true
+image.workspace = true
 jiff.workspace = true
 png.workspace = true
 serde.workspace = true

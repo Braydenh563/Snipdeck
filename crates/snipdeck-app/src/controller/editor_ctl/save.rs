@@ -468,12 +468,14 @@ fn edit_step(
                     .then_some(old_formats)
                     .flatten(),
                 text: old,
+                blobs: Vec::new(),
                 trigger: old_trigger,
             }),
             after: Box::new(Snap {
                 item: after.clone(),
                 formats: kept.cloned(),
                 text: new,
+                blobs: Vec::new(),
                 trigger: new_trigger,
             }),
         }],

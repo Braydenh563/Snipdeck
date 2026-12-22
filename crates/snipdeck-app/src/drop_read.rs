@@ -4,7 +4,8 @@
 //! (`Controller::drop_read_done`, on the UI thread). Slint-free except for the hand-back.
 //!
 //! The files are read in chunks of about [`CHUNK_BYTES`], in the order they were dropped, each
-//! under the same size limits as a file chosen in the editor ([`crate::item_editor::read_source`]); only
+//! under the same size limits as a file chosen in the editor ([`crate::item_editor::read_source`]) and
+//! with a picture already turned into its PNG ([`crate::picture`]); only
 //! one chunk is in memory at a time, because the controller stores a chunk before the next is
 //! asked for. [`spawn`] says where a job runs: on the calling thread until [`use_threads`] is
 //! called, which the app does once at start.
@@ -69,7 +70,13 @@ impl ReadJob {
                 snipdeck_core::ItemKind::File,
                 &path.to_string_lossy(),
             )
-            .ok();
+            .ok()
+            // Converted here, off the UI thread: the item is made from the PNG.
+            .map(|mut source| {
+                source.bytes = crate::picture::into_png(source.bytes)
+                    .unwrap_or_else(|(_, bytes)| bytes);
+                source
+            });
             used = used.saturating_add(
                 source
                     .as_ref()
