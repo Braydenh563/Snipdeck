@@ -40,12 +40,14 @@
 //! Written from Espanso's public documentation (v2 match syntax); not tested against a real
 //! Espanso install.
 
+use std::borrow::Cow;
 use std::cell::Cell;
 use std::fmt;
 use std::fs;
 use std::path::{Path, PathBuf};
 
 use serde::de::{self, DeserializeSeed, Deserializer, MapAccess, SeqAccess, Visitor};
+use serde_saphyr::granit_parser::{Event, Parser, ScalarStyle};
 use snipdeck_core::Timestamp;
 use snipdeck_core::template::Template;
 
@@ -56,7 +58,7 @@ use crate::import::ImportOptions;
 use crate::report::{ImportReport, Note, Warning};
 
 use super::expander::{Body, Snip, Tpl, decode_snips, placeholder_name, read_capped};
-use super::{MEMORY_BUDGET, clean_label, decode_text, note_lossy};
+use super::{MEMORY_BUDGET, clean_label, decode_text, note_decoding};
 
 /// Most files read from a folder.
 const MAX_FILES: usize = 1_000;
@@ -239,7 +241,7 @@ fn read_file(
     };
     *remaining = remaining.saturating_sub(bytes.len() as u64);
     let (text, how) = decode_text(&bytes);
-    note_lossy(how, &name, report);
+    note_decoding(how, &name, report);
     let budget = Cell::new(bytes.len().saturating_mul(4).max(1 << 20));
     drop(bytes);
     let root = match parse_yaml(&text, &budget) {
@@ -415,6 +417,42 @@ impl<'de> Visitor<'de> for Seed<'_> {
     }
 }
 
+/// The text with every unquoted number and boolean put in quotes. The YAML reader would
+/// otherwise turn them into values and back (`1.50` into `1.5`, `+49` into `49`) or refuse the
+/// file (`.inf`). Syntax errors are left for the reader to report.
+fn quote_typed_scalars(text: &str) -> Cow<'_, str> {
+    let mut out = String::new();
+    let mut done = 0;
+    for event in Parser::new_from_str(text) {
+        let Ok((event, span)) = event else { break };
+        let Event::Scalar(value, ScalarStyle::Plain, _, None) = event else {
+            continue;
+        };
+        let looks_typed = value.starts_with(|c: char| c.is_ascii_digit() || "+-.".contains(c))
+            || matches!(
+                &*value,
+                "true" | "True" | "TRUE" | "false" | "False" | "FALSE"
+            );
+        let (Some(start), Some(end)) = (span.start.byte_offset(), span.end.byte_offset()) else {
+            continue;
+        };
+        // Only a scalar written on one line exactly as it reads; a folded one is text already.
+        if !looks_typed || start < done || text.get(start..end) != Some(&*value) {
+            continue;
+        }
+        out.push_str(&text[done..start]);
+        out.push('\'');
+        out.push_str(&value.replace('\'', "''"));
+        out.push('\'');
+        done = end;
+    }
+    if done == 0 {
+        return Cow::Borrowed(text);
+    }
+    out.push_str(&text[done..]);
+    Cow::Owned(out)
+}
+
 /// Parses one YAML document; the reason is safe to show (no content quoted).
 fn parse_yaml(text: &str, budget: &Cell<usize>) -> std::result::Result<Node, String> {
     let mut options = serde_saphyr::Options::default();
@@ -438,7 +476,8 @@ fn parse_yaml(text: &str, budget: &Cell<usize>) -> std::result::Result<Node, Str
     options.with_snippet = false;
     options.alias_limits.max_total_replayed_events = 1_000_000;
     options.alias_limits.max_replay_stack_depth = 64;
-    serde_saphyr::with_deserializer_from_str_with_options(text, options, |de| {
+    let text = quote_typed_scalars(text);
+    serde_saphyr::with_deserializer_from_str_with_options(&text, options, |de| {
         Seed { budget }.deserialize(de)
     })
     .map_err(|e| {
@@ -506,7 +545,7 @@ fn read_match(m: &Node, globals: &[Node], what: &str, report: &mut ImportReport)
         abbreviations: triggers.into_iter().map(str::to_owned).collect(),
         typed: !["word", "right_word"]
             .iter()
-            .any(|k| m.str_of(k) == Some("true")),
+            .any(|k| m.str_of(k).is_some_and(|v| v.eq_ignore_ascii_case("true"))),
         body,
     })
 }

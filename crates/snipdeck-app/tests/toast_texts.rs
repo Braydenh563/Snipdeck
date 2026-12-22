@@ -191,10 +191,11 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::ColourRecentsCleared => 160,
         ToastMessage::BackupNeedsPassword => 161,
         ToastMessage::SavedColoursTrashed { .. } => 162,
+        ToastMessage::AddedSomeFilesText { .. } => 163,
     }
 }
 
-const VARIANTS: usize = 163;
+const VARIANTS: usize = 164;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -489,6 +490,7 @@ fn samples() -> Vec<ToastMessage> {
         M::LooksSecret,
         M::PasteNotAddedEditorOpen,
         M::AddedSomeFiles { list: s("Notes") },
+        M::AddedSomeFilesText { list: s("Notes") },
         M::AddedFileText { list: s("Notes") },
         M::FilesNotAdded,
         M::DropTo { list: s("Notes") },

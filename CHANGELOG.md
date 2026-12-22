@@ -18,6 +18,19 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 [Known limits](README.md#known-limits).
 
 ### Fixed
+- Import: items that share their text (two Espanso triggers, one colour in two palettes) are all
+  brought in; only what the library already has is skipped.
+- Espanso import: unquoted numbers and true/false keep the text as written (`+49…`, `1.50`,
+  `0xFF8800`), and `.inf` no longer makes the whole file unreadable.
+- **Imports keep more, and name what they could not keep.** A CSV or text file saved by Excel or old Notepad in
+  Windows Western encoding keeps its accents instead of showing �, and the preview says how it was read. CSV
+  headings in any of the app's languages are recognised. The preview now says when the first row was imported as an
+  item, when a quotation mark is never closed, when groups were folded into one list, when a sensitive item lost
+  its trigger, and when Ditto rows could not be read; notices about a cut-off source come first. A Ditto database
+  that is in use is no longer called "not a Ditto file", and clips with no date are dated today.
+- **The clipboard history import leaves out entries that look like passwords or keys**, and says how many.
+- Saving text files from Explorer still says they were saved as text when some files were skipped.
+- A board, list or tag name made only of invisible characters is refused.
 - **Replace changes the match you found.** In the item editor, find a word, type the replacement and press **Replace**: it skipped
   the match that was selected and changed the next one. The selected match now stays highlighted while you type, and is the one replaced.
 - In the Fill in template form, a day picked in the month grid after you had typed a date went into the pasted text, but the box went on showing the date you typed. The box now shows the day you picked. With a short date format that writes the year in two digits, picking a day of 1985 pasted 2085; such a day is now written as 1985-03-04 (the format is read from Windows: unverified there).
