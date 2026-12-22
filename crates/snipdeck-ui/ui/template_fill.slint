@@ -147,12 +147,15 @@ export component TemplateFillWindow inherits Window {
         root.answer-changed(i, value);
     }
 
-    // Enter in field `i`: the next field, or submit from the last.
-    function accepted(i: int) {
-        if (i + 1 < root.fields.length) {
+    // Enter in field `i`: the next field that is switched on, or submit when there is none.
+    callback accepted(int);
+    accepted(i) => {
+        if (i + 1 >= root.fields.length) {
+            root.submit();
+        } else if (root.fields[i + 1].enabled) {
             root.focus-field(i + 1);
         } else {
-            root.submit();
+            root.accepted(i + 1);
         }
     }
 

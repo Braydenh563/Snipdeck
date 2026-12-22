@@ -416,9 +416,7 @@ fn the_form_exposes_roles_and_labels_to_assistive_technology() {
 /// The invoice template, rewritten to ask for one of each richer kind: a multi-line body, a
 /// date and a tick box.
 fn rich_rig() -> Rig {
-    template_rig(
-        "{multiline:Body}\nDue {pickdate:Due|%F}{optional:PS}\nP.S. thanks{/optional}",
-    )
+    template_rig("{multiline:Body}\nDue {pickdate:Due|%F}{optional:PS}\nP.S. thanks{/optional}")
 }
 
 /// The invoice template rewritten to `text`.

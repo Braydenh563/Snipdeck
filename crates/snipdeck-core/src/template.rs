@@ -171,6 +171,46 @@ const KEYWORDS: [&str; 17] = [
     "snippet",
 ];
 
+/// The byte ranges of what reads as a placeholder in `src`, braces included: `{`, a placeholder
+/// keyword (or `/` and one) and on to its `}`. Doubled braces and other braces are text.
+pub(crate) fn placeholder_spans(src: &str) -> Vec<Range<usize>> {
+    let bytes = src.as_bytes();
+    let mut spans = Vec::new();
+    let mut i = 0;
+    while i < bytes.len() {
+        let brace = bytes[i];
+        if matches!(brace, b'{' | b'}') && bytes.get(i + 1) == Some(&brace) {
+            i += 2;
+            continue;
+        }
+        if brace != b'{' {
+            i += 1;
+            continue;
+        }
+        let mut j = i + 1;
+        while j < bytes.len() && !matches!(bytes[j], b'{' | b'}') {
+            let escape =
+                bytes[j] == b'\\' && bytes.get(j + 1).is_some_and(|b| b"\\|{}*".contains(b));
+            j += if escape { 2 } else { 1 };
+        }
+        if bytes.get(j) == Some(&b'}') {
+            let body = src[i + 1..j].trim_start();
+            let name: String = body
+                .strip_prefix('/')
+                .unwrap_or(body)
+                .chars()
+                .take_while(char::is_ascii_alphabetic)
+                .collect();
+            if KEYWORDS.contains(&name.to_ascii_lowercase().as_str()) {
+                spans.push(i..j + 1);
+                j += 1;
+            }
+        }
+        i = j.max(i + 1);
+    }
+    spans
+}
+
 /// The answer that ticks an `{optional:Name}` section; any other answer, or none, leaves it out.
 pub const TOGGLE_ON: &str = "true";
 

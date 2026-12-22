@@ -688,14 +688,13 @@ fn make_groups(
     groups: &[PlanGroup],
     members: &[Vec<ItemId>],
 ) -> Result<()> {
-    let mut made: Vec<Option<Group>> = vec![None; groups.len()];
+    // The groups made so far inside each group.
+    let mut inside: Vec<Vec<GroupId>> = vec![Vec::new(); groups.len()];
     // A parent comes before the groups nested in it, so going backwards finds children first.
     for index in (0..groups.len()).rev() {
         let plan = &groups[index];
-        let children: Vec<GroupId> = (index + 1..groups.len())
-            .filter(|c| groups[*c].parent == Some(index))
-            .filter_map(|c| made[c].as_ref().map(|g| g.id))
-            .collect();
+        let mut children = std::mem::take(&mut inside[index]);
+        children.reverse();
         let ids = &members[index];
         if ids.is_empty() && children.is_empty() {
             continue;
@@ -708,7 +707,9 @@ fn make_groups(
         } else {
             lib.restore_group(&group, ids, &children)?;
         }
-        made[index] = Some(group);
+        if let Some(parent) = plan.parent {
+            inside[parent].push(group.id);
+        }
     }
     Ok(())
 }

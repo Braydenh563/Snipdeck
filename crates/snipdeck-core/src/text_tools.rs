@@ -5,6 +5,8 @@
 
 use std::ops::Range;
 
+use crate::template::placeholder_spans;
+
 /// A change applied to the whole text of an item.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Transform {
@@ -37,9 +39,9 @@ impl Transform {
     #[must_use]
     pub fn apply(self, text: &str) -> String {
         match self {
-            Self::Upper => text.to_uppercase(),
-            Self::Lower => text.to_lowercase(),
-            Self::Title => title_case(text),
+            Self::Upper => outside_placeholders(text, |part, _| part.to_uppercase()),
+            Self::Lower => outside_placeholders(text, |part, _| part.to_lowercase()),
+            Self::Title => outside_placeholders(text, title_case),
             Self::Trim => trim(text),
             Self::Dedupe => map_lines(text, |lines| {
                 let mut seen = std::collections::HashSet::new();
@@ -56,9 +58,23 @@ impl Transform {
     }
 }
 
-fn title_case(text: &str) -> String {
+/// `text` with `change` made to everything between its placeholders, which stay as written
+/// (a date format means something else in other letters). `change` is told whether its part
+/// starts the text: what follows a placeholder goes on from the word it makes.
+fn outside_placeholders(text: &str, change: impl Fn(&str, bool) -> String) -> String {
     let mut out = String::with_capacity(text.len());
-    let mut word_start = true;
+    let mut from = 0;
+    for span in placeholder_spans(text) {
+        out.push_str(&change(&text[from..span.start], from == 0));
+        out.push_str(&text[span.clone()]);
+        from = span.end;
+    }
+    out.push_str(&change(&text[from..], from == 0));
+    out
+}
+
+fn title_case(text: &str, mut word_start: bool) -> String {
+    let mut out = String::with_capacity(text.len());
     for c in text.chars() {
         if c.is_alphanumeric() {
             if word_start {
@@ -338,6 +354,30 @@ mod tests {
             "The Quick Brown-Fox Don't\nStop"
         );
         assert_eq!(Transform::Title.apply(""), "");
+    }
+
+    /// Audit round 6, B L11: "lower case" turned `{date:%d %B %Y}` into another date.
+    #[test]
+    fn the_case_tools_leave_a_templates_placeholders_alone() {
+        let src = "Due {date:%d %B %Y}, {field:Name}{optional:PS} Bye{/optional} {{Ok}}";
+        assert_eq!(
+            Transform::Lower.apply(src),
+            "due {date:%d %B %Y}, {field:Name}{optional:PS} bye{/optional} {{ok}}"
+        );
+        assert_eq!(
+            Transform::Upper.apply(src),
+            "DUE {date:%d %B %Y}, {field:Name}{optional:PS} BYE{/optional} {{OK}}"
+        );
+        assert_eq!(
+            Transform::Title.apply("the {field:Day}th of MAY"),
+            "The {field:Day}th Of May"
+        );
+    }
+
+    /// Braces that are not placeholders are text like any other.
+    #[test]
+    fn braces_that_make_no_template_are_changed_too() {
+        assert_eq!(Transform::Upper.apply("a { b: c }"), "A { B: C }");
     }
 
     #[test]

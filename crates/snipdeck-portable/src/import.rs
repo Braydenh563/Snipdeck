@@ -707,19 +707,23 @@ impl<R: Read + Seek> Builder<'_, R> {
                 parents[index] = Some(parent_index);
             }
         }
+        // Each tag is walked once: `walk[i]` is the walk (from 1) that first passed tag `i`,
+        // so meeting the current walk again is a loop.
+        let mut walk = vec![0; names.len()];
         for start in 0..names.len() {
-            let mut at = parents[start];
-            for _ in 0..=names.len() {
-                match at {
-                    Some(i) if i == start => {
-                        return Err(Error::malformed(
-                            ITEMS,
-                            "the tags are nested in a loop".to_owned(),
-                        ));
-                    }
-                    Some(i) => at = parents[i],
-                    None => break,
+            let mut at = Some(start);
+            while let Some(i) = at {
+                if walk[i] == start + 1 {
+                    return Err(Error::malformed(
+                        ITEMS,
+                        "the tags are nested in a loop".to_owned(),
+                    ));
                 }
+                if walk[i] != 0 {
+                    break;
+                }
+                walk[i] = start + 1;
+                at = parents[i];
             }
         }
         Ok((names, colours, parents))
@@ -754,13 +758,13 @@ impl<R: Read + Seek> Builder<'_, R> {
             let mut at = list.groups[index].parent;
             while let Some(up) = at {
                 depth += 1;
+                if depth > snipdeck_core::MAX_GROUP_DEPTH {
+                    return Err(Error::malformed(
+                        ITEMS,
+                        "the groups are nested deeper than three levels".to_owned(),
+                    ));
+                }
                 at = list.groups[up].parent;
-            }
-            if depth > snipdeck_core::MAX_GROUP_DEPTH {
-                return Err(Error::malformed(
-                    ITEMS,
-                    "the groups are nested deeper than three levels".to_owned(),
-                ));
             }
         }
         Ok(())
