@@ -1,8 +1,8 @@
 # Drags (blind A retest: R8, Escape, below the last card, Panel message)
 
-Branch `claude/roam-a-drag`, based on group 3 at 683b6290. Paused on 2026-12-22 for the weekly limit. No PR yet.
+Branch `claude/roam-a-drag`, based on group 3 at 683b6290. No PR: the hub joins it.
 
-## Done (written and pushed; the window tests have NOT run yet)
+## Done (the window tests ran on 2026-12-22 and pass)
 
 - R8: the drop line follows the list while it scrolls (edge or wheel): `list-seen`/`grid-seen` in `main_window.slint` and
   `panel.slint` ask the host (`crates/snipdeck-app/src/row_drag.rs`) to report the resting pointer again.
@@ -16,15 +16,16 @@ Branch `claude/roam-a-drag`, based on group 3 at 683b6290. Paused on 2026-12-22 
 
 ## Next
 
-1. `cargo test --locked -p snipdeck-app --test panel_window --test main_window`; never compiled since the last test
-   names changed. `touch` the sources first when the target dir is shared between worktrees.
-2. `cargo test --locked -p snipdeck-ui --test main_window_logic --test panel_logic`, clippy 1.100.
-3. A second look at the review fixes by someone else (the window now sits in `window-area`, a TouchArea, in Main).
-4. Merge the group 3 branch (only `docs/CODEMAP.md` conflicts at 56480fea), then open the PR.
-5. Playtest on Windows: drag a card to the lower edge and let it scroll, the line shows where it lands; Escape in the
+1. The three red `main_window_logic` tests are the base's (683b6290); CI at 56480fea does not fail them. Run the suite
+   again after the merge with group 3 (only `docs/CODEMAP.md` conflicted at 56480fea).
+2. A second look at the review fixes by someone else (the window now sits in `window-area`, a TouchArea, in Main).
+3. Playtest on Windows: drag a card to the lower edge and let it scroll, the line shows where it lands; Escape in the
    middle; a drop in the empty space below the last card; the same in the Panel with a message showing.
 
 ## Left alone
 
 - A group's header dragged below its own last card shows a line but does not move (the group rules are UL's).
 - Escape and a release within the same instant: the release may still drop.
+- At the very edge the row under the pointer can be cut off, and the drop line with it, until the list scrolls on.
+- A row that scrolled away and is let go where nothing takes it: the drag counts as over at the next pointer move, so an
+  Esc before any move is used up by it.

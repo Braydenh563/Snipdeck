@@ -1508,7 +1508,7 @@ where
             .main_reorder_items(isize::try_from(d).unwrap_or(0)));
         wire!(on_list_reorder_requested, |ctl, i, d| ctl
             .main_reorder_list(index(i), isize::try_from(d).unwrap_or(0)));
-        crate::row_drag::wire_main(&window);
+        crate::row_drag::wire_main(window);
         wire!(on_row_dropped, |ctl, from, onto| ctl
             .main_drop_row(index(from), index(onto)));
         wire!(on_row_dropped_above, |ctl, from, onto| ctl

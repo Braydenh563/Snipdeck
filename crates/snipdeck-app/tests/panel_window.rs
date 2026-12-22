@@ -4288,16 +4288,12 @@ fn a_drag_over_a_tab_leaves_the_list_at_rest_and_the_tab_takes_it() {
     on_ui_thread(|| {
         let r = rig_with_cards(40);
         lift_and_scroll_away(&r);
-        let shown = r.ui.get_current_tab();
+        // A list whose tab is in view; Symbols and Colours, which stay at the left, take no card.
         let tab = ElementQuery::from_root(&r.ui)
             .match_accessible_role(AccessibleRole::Tab)
             .find_all()
             .into_iter()
-            .find(|t| {
-                t.accessible_item_index() != usize::try_from(shown).ok()
-                    && t.accessible_label()
-                        .is_some_and(|l| l.starts_with("Email replies"))
-            })
+            .find(|t| t.accessible_label().is_some_and(|l| l.starts_with("Code")))
             .expect("the tab of another list");
         point(&r, centre(&tab));
         for _ in 0..20 {
