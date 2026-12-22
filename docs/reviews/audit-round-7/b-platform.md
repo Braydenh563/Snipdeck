@@ -24,6 +24,27 @@ Snapshot 2375fcc. Area: Windows layer, paste, capture, clipboard, typed triggers
 - Test that would fail today: Windows clipboard test: persistent write of A, two `write_transient`/`restore` rounds with files, then assert A's paths exist.
 - Effort S. Proof: read (needs Windows to run).
 
+## Checked and dropped
+
+- App names: the window probe and the refocus check work the name out the same way.
+- Queued use: the target captured at the press is kept (`target_held`) on the queued and the normal path.
+- `monitor_gone`: `monitor_at` returns the nearest monitor, so a removed display is still noticed.
+- Monitor ids: winit and `screen::monitors` give the same device name.
+- Old paste-folder layout: still removed at start (`remove_left_paste_files` sweeps the base).
+- Early events (hotkey, request, quit) before the window is bound, and during the updating window, are kept.
+- Typing hook health: one time stamp for both hooks, but typing without the mouse still trips it.
+
 ## Coverage
 
-(to be completed)
+| File or flow | How | Note |
+|---|---|---|
+| Pass A diffs: platform `windows/{clipboard,target,typing_hook,screen,single_instance,tray}.rs`, `keys.rs`, `typing.rs`, `pipeline.rs`, `route.rs`, `cf_html.rs`, `data_record.rs`, `regional.rs`, `tray.rs` | read | |
+| `win_formats.rs` diff | skimmed | first 330 diff lines and the paste-folder parts |
+| Pass A diffs, app: `selection.rs`, `held.rs`, `updating.rs`, `typing_worker.rs`, `main.rs`, `platform.rs`, `host.rs`, `frame.rs`, `binding.rs`, `controller.rs`, `grab_ctl`, `trigger_ctl`, `dock_ctl`, `panel`, `panel_ctl`, `colour_ctl`, `recent_ctl`, `symbol_ctl`, `shortcuts`, `settings_binding` | read | |
+| `use_ctl.rs`, `usecase.rs`, `open_failure.rs`, `settings.rs` diffs | skimmed | the parts on use, clear, geometry, quit |
+| `settings_ctl.rs`, `paths.rs`, `doctor.rs`, `maintenance.rs` diffs | skimmed | other areas' concerns |
+| `snipdeck-shell` | not read | unchanged since e370ee295664; round 6 read it whole |
+| Pass B: `command_line.rs`, `startup_task.rs`, `instance_names.rs` | read | |
+| Pass B: `app_names.rs`, `associations.rs`, `payload.rs`, `native_crash.rs`, `paint_record.rs`, portable `clipboard_history.rs`, `system_look.rs`, `strip_region.rs`, `edge_reset.rs` | not read | time |
+| In-flight branches (p6-interface, ul-undo-lock, roam-d-picker-per-app) | skimmed | neither finding's lines are touched |
+| Anything that needs Windows to run | not run | |
