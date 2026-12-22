@@ -19,12 +19,12 @@
 //! into an error.
 
 use std::borrow::Cow;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fmt;
 use std::path::Path;
 
 use serde::de::{self, DeserializeSeed, Deserializer, IgnoredAny, MapAccess, SeqAccess, Visitor};
-use snipdeck_core::Timestamp;
+use snipdeck_core::{Timestamp, TriggerOptions};
 
 use crate::decoded::Decoded;
 use crate::error::{Error, Result};
@@ -70,6 +70,16 @@ fn decode_beeftext_bytes(
     )
 }
 
+/// What a snip still needs from the rest of the file.
+struct Pending {
+    /// The uuid of its group.
+    group: Option<String>,
+    /// What the report calls it.
+    label: String,
+    /// Switched off itself (`"enabled": false`).
+    off: bool,
+}
+
 /// What one parse of the file collected.
 struct Parsed {
     snips: Vec<Snip>,
@@ -79,9 +89,11 @@ struct Parsed {
     max_items: usize,
     /// Group uuid to name.
     names: HashMap<String, String>,
-    /// The group uuid of each snip in `snips`, resolved once the whole file is read (the groups
-    /// may come after the combos).
-    group_of: Vec<Option<String>>,
+    /// The groups switched off, by uuid.
+    off: HashSet<String>,
+    /// For each snip in `snips`, resolved once the whole file is read (the groups may come after
+    /// the combos).
+    combos: Vec<Pending>,
     /// A limit ended the scan on purpose.
     stopped: bool,
 }
@@ -113,19 +125,29 @@ impl Parsed {
         };
         let name = combo.name.as_deref().filter(|n| !n.trim().is_empty());
         let body = convert(snippet, name.unwrap_or(&label), &mut self.report);
+        // Beeftext made plain text of these; here the tags stay, so say so.
+        if combo.use_html == Some(true) {
+            self.report.warn(Warning::Note(Note::MarkupKept {
+                what: name.unwrap_or(&label).to_owned(),
+            }));
+        }
         self.snips.push(Snip {
             group: None,
             name: name.map(str::to_owned),
             abbreviations: combo.keyword.iter().cloned().collect(),
-            typed: true,
+            fires: Some(TriggerOptions::default()),
             body,
         });
-        self.group_of.push(combo.group.clone());
+        self.combos.push(Pending {
+            group: combo.group.clone(),
+            label: name.map_or(label, str::to_owned),
+            off: combo.enabled == Some(false),
+        });
         // The cut is reported here: the shared decoder does not count a blank snippet, so it
         // cannot tell that combos past this one were never read.
         if self.snips.len() > self.max_items {
             self.snips.pop();
-            self.group_of.pop();
+            self.combos.pop();
             self.truncated("too many snippets".to_owned());
             return false;
         }
@@ -142,6 +164,8 @@ struct Combo {
     name: Option<String>,
     group: Option<String>,
     keyword: Option<String>,
+    enabled: Option<bool>,
+    use_html: Option<bool>,
 }
 
 macro_rules! ignore_scalars {
@@ -237,6 +261,60 @@ impl<'de> Visitor<'de> for Lax {
     ignore_scalars!(None);
 }
 
+/// A value of any shape, reduced to its boolean, if it is one.
+struct Flag;
+
+impl<'de> DeserializeSeed<'de> for Flag {
+    type Value = Option<bool>;
+    fn deserialize<D: Deserializer<'de>>(
+        self,
+        d: D,
+    ) -> core::result::Result<Self::Value, D::Error> {
+        d.deserialize_any(self)
+    }
+}
+
+impl<'de> Visitor<'de> for Flag {
+    type Value = Option<bool>;
+    fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("any JSON value")
+    }
+    fn visit_bool<E: de::Error>(self, v: bool) -> core::result::Result<Self::Value, E> {
+        Ok(Some(v))
+    }
+    fn visit_str<E: de::Error>(self, _: &str) -> core::result::Result<Self::Value, E> {
+        Ok(None)
+    }
+    fn visit_i64<E: de::Error>(self, _: i64) -> core::result::Result<Self::Value, E> {
+        Ok(None)
+    }
+    fn visit_u64<E: de::Error>(self, _: u64) -> core::result::Result<Self::Value, E> {
+        Ok(None)
+    }
+    fn visit_f64<E: de::Error>(self, _: f64) -> core::result::Result<Self::Value, E> {
+        Ok(None)
+    }
+    fn visit_unit<E: de::Error>(self) -> core::result::Result<Self::Value, E> {
+        Ok(None)
+    }
+    fn visit_seq<A: SeqAccess<'de>>(
+        self,
+        mut seq: A,
+    ) -> core::result::Result<Self::Value, A::Error> {
+        while seq.next_element_seed(Skip)?.is_some() {}
+        Ok(None)
+    }
+    fn visit_map<A: MapAccess<'de>>(
+        self,
+        mut map: A,
+    ) -> core::result::Result<Self::Value, A::Error> {
+        while map.next_key::<IgnoredAny>()?.is_some() {
+            map.next_value_seed(Skip)?;
+        }
+        Ok(None)
+    }
+}
+
 /// One element of the combos: an object is read for its fields, anything else is skipped.
 struct ComboSeed;
 
@@ -261,6 +339,14 @@ impl<'de> Visitor<'de> for ComboSeed {
                 "name" => &mut combo.name,
                 "group" => &mut combo.group,
                 "keyword" => &mut combo.keyword,
+                "enabled" => {
+                    combo.enabled = map.next_value_seed(Flag)?;
+                    continue;
+                }
+                "useHtml" => {
+                    combo.use_html = map.next_value_seed(Flag)?;
+                    continue;
+                }
                 _ => {
                     map.next_value_seed(Skip)?;
                     continue;
@@ -319,8 +405,8 @@ impl<'de> Visitor<'de> for Combos<'_> {
     ignore_scalars!(false);
 }
 
-/// The array of groups: each element with a `uuid` and a `name` is kept, nothing else.
-struct Groups<'a>(&'a mut HashMap<String, String>, usize);
+/// The array of groups: each element's `uuid` with its `name`, and whether it is switched off.
+struct Groups<'a>(&'a mut Parsed, usize);
 
 impl<'de> DeserializeSeed<'de> for Groups<'_> {
     type Value = ();
@@ -338,8 +424,19 @@ impl<'de> Visitor<'de> for Groups<'_> {
         let cap = self.1;
         while let Some(group) = seq.next_element_seed(GroupSeed)? {
             // Past the cap the elements are still read, so the file stays valid JSON, but not kept.
-            if let (Some((uuid, name)), true) = (group, self.0.len() < cap) {
-                self.0.insert(uuid, name);
+            let Group {
+                uuid: Some(uuid),
+                name,
+                off,
+            } = group
+            else {
+                continue;
+            };
+            if off && self.0.off.len() < cap {
+                self.0.off.insert(uuid.clone());
+            }
+            if let (Some(name), true) = (name, self.0.names.len() < cap) {
+                self.0.names.insert(uuid, name);
             }
         }
         Ok(())
@@ -356,11 +453,18 @@ impl<'de> Visitor<'de> for Groups<'_> {
     ignore_scalars!(());
 }
 
-/// One group: `(uuid, name)` when both are strings.
+/// One group, as much of it as is read.
+#[derive(Default)]
+struct Group {
+    uuid: Option<String>,
+    name: Option<String>,
+    off: bool,
+}
+
 struct GroupSeed;
 
 impl<'de> DeserializeSeed<'de> for GroupSeed {
-    type Value = Option<(String, String)>;
+    type Value = Group;
     fn deserialize<D: Deserializer<'de>>(
         self,
         d: D,
@@ -370,7 +474,7 @@ impl<'de> DeserializeSeed<'de> for GroupSeed {
 }
 
 impl<'de> Visitor<'de> for GroupSeed {
-    type Value = Option<(String, String)>;
+    type Value = Group;
     fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str("any JSON value")
     }
@@ -378,29 +482,30 @@ impl<'de> Visitor<'de> for GroupSeed {
         self,
         mut map: A,
     ) -> core::result::Result<Self::Value, A::Error> {
-        let (mut uuid, mut name) = (None, None);
+        let mut group = Group::default();
         while let Some(key) = map.next_key::<Cow<'de, str>>()? {
             match key.as_ref() {
-                "uuid" => uuid = map.next_value_seed(Lax)?,
-                "name" => name = map.next_value_seed(Lax)?,
+                "uuid" => group.uuid = map.next_value_seed(Lax)?,
+                "name" => group.name = map.next_value_seed(Lax)?,
+                "enabled" => group.off = map.next_value_seed(Flag)? == Some(false),
                 _ => {
                     map.next_value_seed(Skip)?;
                 }
             }
         }
-        Ok(uuid.zip(name))
+        Ok(group)
     }
     fn visit_seq<A: SeqAccess<'de>>(
         self,
         mut seq: A,
     ) -> core::result::Result<Self::Value, A::Error> {
         while seq.next_element_seed(Skip)?.is_some() {}
-        Ok(None)
+        Ok(Group::default())
     }
     fn visit_str<E: de::Error>(self, _: &str) -> core::result::Result<Self::Value, E> {
-        Ok(None)
+        Ok(Group::default())
     }
-    ignore_scalars!(None);
+    ignore_scalars!(Group::default());
 }
 
 /// The shape of the top-level value.
@@ -431,7 +536,7 @@ impl<'de> Visitor<'de> for Top<'_> {
                 "combos" => combos = map.next_value_seed(Combos(self.0))?,
                 "groups" => {
                     let cap = self.0.max_items.saturating_mul(4);
-                    map.next_value_seed(Groups(&mut self.0.names, cap))?;
+                    map.next_value_seed(Groups(self.0, cap))?;
                 }
                 _ => {
                     map.next_value_seed(Skip)?;
@@ -457,7 +562,8 @@ fn parse_combos(text: &str, max_items: usize, report: ImportReport) -> Result<Pa
         looked_at: 0,
         max_items,
         names: HashMap::new(),
-        group_of: Vec::new(),
+        off: HashSet::new(),
+        combos: Vec::new(),
         stopped: false,
     };
     let mut de = serde_json::Deserializer::from_str(text);
@@ -487,8 +593,16 @@ fn parse_combos(text: &str, max_items: usize, report: ImportReport) -> Result<Pa
             ));
         }
     }
-    for (snip, uuid) in parsed.snips.iter_mut().zip(&parsed.group_of) {
-        snip.group = uuid.as_ref().and_then(|g| parsed.names.get(g)).cloned();
+    for (snip, combo) in parsed.snips.iter_mut().zip(&parsed.combos) {
+        let group = combo.group.as_ref();
+        snip.group = group.and_then(|g| parsed.names.get(g)).cloned();
+        let off = combo.off || group.is_some_and(|g| parsed.off.contains(g));
+        if off && !snip.abbreviations.is_empty() {
+            snip.fires = None;
+            parsed.report.warn(Warning::Note(Note::SwitchedOff {
+                label: combo.label.clone(),
+            }));
+        }
     }
     Ok(parsed)
 }

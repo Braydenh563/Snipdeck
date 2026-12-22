@@ -2253,9 +2253,15 @@ fn every_note() -> Vec<snipdeck_portable::Note> {
             label: s("Alpha"),
             triggers: s("b, c"),
         },
-        N::TriggerNeedsSeparator {
-            label: s("Alpha"),
-            triggers: s("b"),
+        N::SwitchedOff { label: s("Alpha") },
+        N::DateShift { what: s("Beta8") },
+        N::DateLanguage {
+            what: s("Beta9"),
+            locale: s("ja-JP"),
+        },
+        N::AppFilter {
+            what: s("Beta0"),
+            apps: s("slack.exe"),
         },
         N::TriggerBadShape {
             label: s("Alpha"),
@@ -2316,7 +2322,10 @@ fn every_note() -> Vec<snipdeck_portable::Note> {
             | N::UnmappedEspansoVariables { .. }
             | N::VariablesDoNotFit { .. }
             | N::TriggerOnlyOne { .. }
-            | N::TriggerNeedsSeparator { .. }
+            | N::SwitchedOff { .. }
+            | N::DateShift { .. }
+            | N::DateLanguage { .. }
+            | N::AppFilter { .. }
             | N::TriggerBadShape { .. }
             | N::DisabledFile { .. }
             | N::NotAMatch { .. }
@@ -2351,9 +2360,13 @@ fn note_args(n: &snipdeck_portable::Note) -> Vec<String> {
             v(&[label, tokens])
         }
         N::VariablesDoNotFit { label } => v(&[label]),
-        N::TriggerOnlyOne { label, triggers }
-        | N::TriggerNeedsSeparator { label, triggers }
-        | N::TriggerBadShape { label, triggers } => v(&[label, triggers]),
+        N::SwitchedOff { label } => v(&[label]),
+        N::DateShift { what } => v(&[what]),
+        N::DateLanguage { what, locale } => v(&[what, locale]),
+        N::AppFilter { what, apps } => v(&[what, apps]),
+        N::TriggerOnlyOne { label, triggers } | N::TriggerBadShape { label, triggers } => {
+            v(&[label, triggers])
+        }
         N::DisabledFile { name } => v(&[name]),
         N::NotAMatch { what }
         | N::RegexTriggerOnly { what }

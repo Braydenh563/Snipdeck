@@ -136,12 +136,29 @@ pub enum Note {
         /// The abbreviations that were not kept, separated by commas.
         triggers: String,
     },
-    /// Abbreviations that fire after a separator cannot become triggers.
-    TriggerNeedsSeparator {
+    /// The snippet was switched off in the other app, so it has no trigger.
+    SwitchedOff {
         /// The snippet.
         label: String,
-        /// The abbreviations, separated by commas.
-        triggers: String,
+    },
+    /// An Espanso date has an offset or a time zone Snipdeck cannot write; it is left as written.
+    DateShift {
+        /// The entry.
+        what: String,
+    },
+    /// An Espanso date was written in a language of its own, which is not carried.
+    DateLanguage {
+        /// The entry.
+        what: String,
+        /// The language tag.
+        locale: String,
+    },
+    /// An Espanso match or file was limited to some apps; here it works in every app.
+    AppFilter {
+        /// The entry or file.
+        what: String,
+        /// The filters, separated by commas.
+        apps: String,
     },
     /// Abbreviations that are not a valid trigger (spaces, or over 32 characters).
     TriggerBadShape {
@@ -292,9 +309,21 @@ impl fmt::Display for Note {
                 f,
                 "{label}: `{triggers}` was not kept as a trigger (Snipdeck keeps one trigger per snippet)"
             ),
-            Self::TriggerNeedsSeparator { label, triggers } => write!(
+            Self::SwitchedOff { label } => write!(
                 f,
-                "{label}: `{triggers}` was not kept as a trigger (it fires after a separator, which a Snipdeck trigger does not wait for)"
+                "{label}: was switched off, so it came in without a trigger"
+            ),
+            Self::DateShift { what } => write!(
+                f,
+                "{what}: its date has an offset or time zone that cannot be carried; left as written"
+            ),
+            Self::DateLanguage { what, locale } => write!(
+                f,
+                "{what}: its date language ({locale}) was not kept; dates follow your language"
+            ),
+            Self::AppFilter { what, apps } => write!(
+                f,
+                "{what}: was limited to some apps ({apps}); here it works in every app"
             ),
             Self::TriggerBadShape { label, triggers } => write!(
                 f,

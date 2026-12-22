@@ -4858,6 +4858,9 @@ msgstr "Esta lista está vazia"
 msgid "This looks like a password or key, so it was not saved. Check it, then save."
 msgstr "Parece uma senha ou chave, então não foi salvo. Confira e depois salve."
 
+msgid "This number can be read two ways. Type it without thousands separators, such as {}."
+msgstr "Este número pode ser lido de duas formas. Digite-o sem separadores de milhar, como {}."
+
 msgid "This screen could not be captured"
 msgstr "Não foi possível capturar esta tela"
 
@@ -6329,8 +6332,17 @@ msgstr "{}: não tem texto (uma imagem ou outro conteúdo) e foi ignorado."
 msgid "{}: it has no trigger and was skipped."
 msgstr "{}: não tem gatilho e foi ignorado."
 
+msgid "{}: it was only for some apps ({}), but here it works in every app."
+msgstr "{}: era só para alguns aplicativos ({}), mas aqui funciona em todos."
+
+msgid "{}: it was switched off, so it came in without its trigger."
+msgstr "{}: estava desativado, então veio sem o gatilho."
+
 msgid "{}: its Markdown or HTML text is kept as written."
 msgstr "{}: o texto em Markdown ou HTML foi mantido como estava."
+
+msgid "{}: its date has an offset or a time zone Snipdeck cannot use, so it was left as written."
+msgstr "{}: a data tem um deslocamento ou fuso horário que o Snipdeck não pode usar, então foi deixada como estava."
 
 msgid "{}: its only trigger is a regular expression, which Snipdeck cannot use, so it was skipped."
 msgstr "{}: o único gatilho é uma expressão regular, que o Snipdeck não consegue usar, então foi ignorado."
@@ -6343,6 +6355,9 @@ msgstr "{}: pressione Tab para inserir"
 
 msgid "{}: some rows have more than 256 columns, and the extra columns were ignored."
 msgstr "{}: algumas linhas têm mais de 256 colunas, e as colunas extras foram ignoradas."
+
+msgid "{}: the date's own language ({}) was not kept; dates follow your language."
+msgstr "{}: o idioma próprio da data ({}) não foi mantido; as datas seguem o seu idioma."
 
 msgid "{}: the first row is not a heading Snipdeck knows, so it was imported as an item."
 msgstr "{}: a primeira linha não é um cabeçalho que o Snipdeck conheça, então foi importada como um trecho."
@@ -6382,9 +6397,6 @@ msgstr "{}: {} não foi mantido como gatilho, porque um gatilho não tem espaço
 
 msgid "{}: {} was not kept as a trigger, because an item has one trigger."
 msgstr "{}: {} não foi mantido como gatilho, porque um trecho tem só um gatilho."
-
-msgid "{}: {} was not kept as a trigger, because it fires after a separator and a Snipdeck trigger does not wait for one."
-msgstr "{}: {} não foi mantido como gatilho, porque dispara depois de um separador e um gatilho do Snipdeck não espera por um."
 
 msgid "{}; {}"
 msgstr "{}; {}"

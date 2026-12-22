@@ -74,9 +74,6 @@ export global ImportTexts {
     pure public function note-trigger-only-one(label: string, triggers: string) -> string {
         return @tr("{}: {} was not kept as a trigger, because an item has one trigger.", label, triggers);
     }
-    pure public function note-trigger-needs-separator(label: string, triggers: string) -> string {
-        return @tr("{}: {} was not kept as a trigger, because it fires after a separator and a Snipdeck trigger does not wait for one.", label, triggers);
-    }
     pure public function note-trigger-bad-shape(label: string, triggers: string) -> string {
         return @tr("{}: {} was not kept as a trigger, because a trigger has no spaces and at most 32 characters.", label, triggers);
     }
@@ -100,6 +97,18 @@ export global ImportTexts {
     }
     pure public function note-date-format(what: string, format: string) -> string {
         return @tr("{}: Snipdeck does not know the date format {}, so it was left as written.", what, format);
+    }
+    pure public function note-switched-off(label: string) -> string {
+        return @tr("{}: it was switched off, so it came in without its trigger.", label);
+    }
+    pure public function note-date-shift(what: string) -> string {
+        return @tr("{}: its date has an offset or a time zone Snipdeck cannot use, so it was left as written.", what);
+    }
+    pure public function note-date-language(what: string, locale: string) -> string {
+        return @tr("{}: the date's own language ({}) was not kept; dates follow your language.", what, locale);
+    }
+    pure public function note-app-filter(what: string, apps: string) -> string {
+        return @tr("{}: it was only for some apps ({}), but here it works in every app.", what, apps);
     }
     pure public function note-form-field(what: string, name: string) -> string {
         return @tr("{}: the form field {} has no Snipdeck equivalent and was left as written.", what, name);

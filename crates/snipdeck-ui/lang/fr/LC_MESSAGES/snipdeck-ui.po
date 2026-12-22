@@ -4858,6 +4858,9 @@ msgstr "Cette liste est vide"
 msgid "This looks like a password or key, so it was not saved. Check it, then save."
 msgstr "Cela ressemble à un mot de passe ou à une clé, donc rien n’a été enregistré. Vérifiez-le, puis enregistrez."
 
+msgid "This number can be read two ways. Type it without thousands separators, such as {}."
+msgstr "Ce nombre peut se lire de deux façons. Saisissez-le sans séparateurs de milliers, par exemple {}."
+
 msgid "This screen could not be captured"
 msgstr "Cet écran n’a pas pu être capturé"
 
@@ -6329,8 +6332,17 @@ msgstr "{} : il n’a pas de texte (une image ou un autre contenu) et a été ig
 msgid "{}: it has no trigger and was skipped."
 msgstr "{} : il n’a pas de déclencheur et a été ignoré."
 
+msgid "{}: it was only for some apps ({}), but here it works in every app."
+msgstr "{} : il était réservé à certaines applications ({}), mais ici il fonctionne partout."
+
+msgid "{}: it was switched off, so it came in without its trigger."
+msgstr "{} : il était désactivé, il est donc arrivé sans son déclencheur."
+
 msgid "{}: its Markdown or HTML text is kept as written."
 msgstr "{} : son texte Markdown ou HTML est conservé tel quel."
+
+msgid "{}: its date has an offset or a time zone Snipdeck cannot use, so it was left as written."
+msgstr "{} : sa date a un décalage ou un fuseau horaire que Snipdeck ne peut pas utiliser ; elle a été laissée telle quelle."
 
 msgid "{}: its only trigger is a regular expression, which Snipdeck cannot use, so it was skipped."
 msgstr "{} : son seul déclencheur est une expression régulière, que Snipdeck ne peut pas utiliser ; il a été ignoré."
@@ -6343,6 +6355,9 @@ msgstr "{} : appuyez sur Tab pour insérer"
 
 msgid "{}: some rows have more than 256 columns, and the extra columns were ignored."
 msgstr "{} : certaines lignes ont plus de 256 colonnes, et les colonnes en trop ont été ignorées."
+
+msgid "{}: the date's own language ({}) was not kept; dates follow your language."
+msgstr "{} : la langue propre à la date ({}) n’a pas été conservée ; les dates suivent votre langue."
 
 msgid "{}: the first row is not a heading Snipdeck knows, so it was imported as an item."
 msgstr "{} : la première ligne n’est pas un en-tête que Snipdeck connaît ; elle a été importée comme un extrait."
@@ -6382,9 +6397,6 @@ msgstr "{} : {} n’a pas été conservé comme déclencheur, car un déclencheu
 
 msgid "{}: {} was not kept as a trigger, because an item has one trigger."
 msgstr "{} : {} n’a pas été conservé comme déclencheur, car un extrait n’a qu’un déclencheur."
-
-msgid "{}: {} was not kept as a trigger, because it fires after a separator and a Snipdeck trigger does not wait for one."
-msgstr "{} : {} n’a pas été conservé comme déclencheur, car il se déclenche après un séparateur et un déclencheur Snipdeck n’en attend pas."
 
 msgid "{}; {}"
 msgstr "{} ; {}"

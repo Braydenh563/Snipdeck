@@ -4819,6 +4819,9 @@ msgstr "このリストは空です"
 msgid "This looks like a password or key, so it was not saved. Check it, then save."
 msgstr "パスワードまたはキーのようなので保存しませんでした。確認してから保存してください。"
 
+msgid "This number can be read two ways. Type it without thousands separators, such as {}."
+msgstr "この数値は二通りに読めます。桁区切りを使わずに入力してください（例：{}）。"
+
 msgid "This screen could not be captured"
 msgstr "この画面はキャプチャできませんでした"
 
@@ -6252,8 +6255,17 @@ msgstr "{}：テキストがない（画像などの内容）ため、スキッ�
 msgid "{}: it has no trigger and was skipped."
 msgstr "{}：トリガーがないため、スキップしました。"
 
+msgid "{}: it was only for some apps ({}), but here it works in every app."
+msgstr "{}：一部のアプリ（{}）専用でしたが、ここではすべてのアプリで働きます。"
+
+msgid "{}: it was switched off, so it came in without its trigger."
+msgstr "{}：オフになっていたため、トリガーなしで取り込みました。"
+
 msgid "{}: its Markdown or HTML text is kept as written."
 msgstr "{}：Markdown または HTML のテキストはそのまま残しました。"
+
+msgid "{}: its date has an offset or a time zone Snipdeck cannot use, so it was left as written."
+msgstr "{}：日付に Snipdeck で使えないオフセットかタイムゾーンがあるため、そのままにしました。"
 
 msgid "{}: its only trigger is a regular expression, which Snipdeck cannot use, so it was skipped."
 msgstr "{}：唯一のトリガーが正規表現で、Snipdeck では使えないため、スキップしました。"
@@ -6266,6 +6278,9 @@ msgstr "{}: Tab キーで挿入"
 
 msgid "{}: some rows have more than 256 columns, and the extra columns were ignored."
 msgstr "{}：256 列を超える行があり、超えた列は無視しました。"
+
+msgid "{}: the date's own language ({}) was not kept; dates follow your language."
+msgstr "{}：日付に指定された言語（{}）は引き継がれません。日付はお使いの言語で表示されます。"
 
 msgid "{}: the first row is not a heading Snipdeck knows, so it was imported as an item."
 msgstr "{}：1 行目は Snipdeck が認識できる見出しではないため、スニペットとして取り込みました。"
@@ -6305,9 +6320,6 @@ msgstr "{}：{} は、トリガーにスペースは使えず 32 文字までな
 
 msgid "{}: {} was not kept as a trigger, because an item has one trigger."
 msgstr "{}：{} は、1 つのスニペットにトリガーは 1 つだけなので、トリガーとして残しませんでした。"
-
-msgid "{}: {} was not kept as a trigger, because it fires after a separator and a Snipdeck trigger does not wait for one."
-msgstr "{}：{} は区切り文字の後で動作するもので、Snipdeck のトリガーは区切りを待たないため、トリガーとして残しませんでした。"
 
 msgid "{}; {}"
 msgstr "{}、{}"

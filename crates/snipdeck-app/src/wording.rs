@@ -273,8 +273,13 @@ fn note_text(
         Note::TriggerOnlyOne { label, triggers } => {
             texts.invoke_note_trigger_only_one(entry_label(texts, label), triggers.into())
         }
-        Note::TriggerNeedsSeparator { label, triggers } => {
-            texts.invoke_note_trigger_needs_separator(entry_label(texts, label), triggers.into())
+        Note::SwitchedOff { label } => texts.invoke_note_switched_off(entry_label(texts, label)),
+        Note::DateShift { what } => texts.invoke_note_date_shift(entry_label(texts, what)),
+        Note::DateLanguage { what, locale } => {
+            texts.invoke_note_date_language(entry_label(texts, what), locale.into())
+        }
+        Note::AppFilter { what, apps } => {
+            texts.invoke_note_app_filter(entry_label(texts, what), apps.into())
         }
         Note::TriggerBadShape { label, triggers } => {
             texts.invoke_note_trigger_bad_shape(entry_label(texts, label), triggers.into())

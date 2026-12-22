@@ -154,8 +154,8 @@ impl<'a> Decoded<'a> {
         decoded
     }
 
-    /// Drops triggers too short to type safely (a one-character trigger fires inside ordinary
-    /// words), noting each.
+    /// Drops the one-character triggers that would fire inside ordinary words (the editor
+    /// refuses them too), noting each. A symbol, or a code that waits for a separator, stays.
     fn vet_triggers(&mut self) {
         for item in self
             .plan
@@ -167,7 +167,7 @@ impl<'a> Decoded<'a> {
             let Some(trigger) = item.trigger.take() else {
                 continue;
             };
-            if trigger.as_str().chars().count() < snipdeck_core::SUGGEST_MIN_CHARS {
+            if trigger.fires_in_words() && trigger.as_str().chars().count() == 1 {
                 self.report.warn(Warning::Note(Note::TriggerTooShort {
                     title: item.title.clone(),
                     trigger: trigger.to_string(),

@@ -4858,6 +4858,9 @@ msgstr "Diese Liste ist leer"
 msgid "This looks like a password or key, so it was not saved. Check it, then save."
 msgstr "Das sieht nach einem Passwort oder Schlüssel aus und wurde deshalb nicht gespeichert. Prüfe es und speichere dann."
 
+msgid "This number can be read two ways. Type it without thousands separators, such as {}."
+msgstr "Diese Zahl lässt sich auf zwei Arten lesen. Gib sie ohne Tausendertrennzeichen ein, etwa {}."
+
 msgid "This screen could not be captured"
 msgstr "Dieser Bildschirm konnte nicht erfasst werden"
 
@@ -6329,8 +6332,17 @@ msgstr "{}: Er enthält keinen Text (ein Bild oder anderer Inhalt) und wurde üb
 msgid "{}: it has no trigger and was skipped."
 msgstr "{}: Er hat kein Kürzel und wurde übersprungen."
 
+msgid "{}: it was only for some apps ({}), but here it works in every app."
+msgstr "{}: Es galt nur für bestimmte Apps ({}), hier wirkt es in jeder App."
+
+msgid "{}: it was switched off, so it came in without its trigger."
+msgstr "{}: Es war ausgeschaltet und kam deshalb ohne sein Kürzel an."
+
 msgid "{}: its Markdown or HTML text is kept as written."
 msgstr "{}: Sein Markdown- oder HTML-Text bleibt unverändert."
+
+msgid "{}: its date has an offset or a time zone Snipdeck cannot use, so it was left as written."
+msgstr "{}: Sein Datum hat einen Versatz oder eine Zeitzone, die Snipdeck nicht verwenden kann, deshalb blieb es unverändert."
 
 msgid "{}: its only trigger is a regular expression, which Snipdeck cannot use, so it was skipped."
 msgstr "{}: Sein einziges Kürzel ist ein regulärer Ausdruck, den Snipdeck nicht verwenden kann, deshalb wurde er übersprungen."
@@ -6343,6 +6355,9 @@ msgstr "{}: mit Tab einfügen"
 
 msgid "{}: some rows have more than 256 columns, and the extra columns were ignored."
 msgstr "{}: Einige Zeilen haben mehr als 256 Spalten; die überzähligen Spalten wurden ignoriert."
+
+msgid "{}: the date's own language ({}) was not kept; dates follow your language."
+msgstr "{}: Die eigene Sprache des Datums ({}) wurde nicht übernommen; Daten folgen deiner Sprache."
 
 msgid "{}: the first row is not a heading Snipdeck knows, so it was imported as an item."
 msgstr "{}: Die erste Zeile ist keine Kopfzeile, die Snipdeck kennt, und wurde deshalb als Textbaustein importiert."
@@ -6382,9 +6397,6 @@ msgstr "{}: {} wurde nicht als Kürzel übernommen, weil ein Kürzel keine Leerz
 
 msgid "{}: {} was not kept as a trigger, because an item has one trigger."
 msgstr "{}: {} wurde nicht als Kürzel übernommen, weil ein Textbaustein nur ein Kürzel hat."
-
-msgid "{}: {} was not kept as a trigger, because it fires after a separator and a Snipdeck trigger does not wait for one."
-msgstr "{}: {} wurde nicht als Kürzel übernommen, weil es nach einem Trennzeichen ausgelöst wird und ein Snipdeck-Kürzel nicht darauf wartet."
 
 msgid "{}; {}"
 msgstr "{}; {}"

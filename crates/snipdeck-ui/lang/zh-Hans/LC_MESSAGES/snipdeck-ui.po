@@ -4819,6 +4819,9 @@ msgstr "此列表为空"
 msgid "This looks like a password or key, so it was not saved. Check it, then save."
 msgstr "这看起来像密码或密钥，所以没有保存。请检查后再保存。"
 
+msgid "This number can be read two ways. Type it without thousands separators, such as {}."
+msgstr "这个数字可以有两种读法。请不带千位分隔符输入，例如 {}。"
+
 msgid "This screen could not be captured"
 msgstr "无法捕获此屏幕"
 
@@ -6252,8 +6255,17 @@ msgstr "{}：没有文本（图片或其他内容），已跳过。"
 msgid "{}: it has no trigger and was skipped."
 msgstr "{}：没有触发词，已跳过。"
 
+msgid "{}: it was only for some apps ({}), but here it works in every app."
+msgstr "{}：原来只用于部分应用（{}），在这里则在所有应用中生效。"
+
+msgid "{}: it was switched off, so it came in without its trigger."
+msgstr "{}：原来处于停用状态，因此导入时未带触发词。"
+
 msgid "{}: its Markdown or HTML text is kept as written."
 msgstr "{}：其 Markdown 或 HTML 文本保持原样。"
+
+msgid "{}: its date has an offset or a time zone Snipdeck cannot use, so it was left as written."
+msgstr "{}：其日期带有 Snipdeck 无法使用的偏移或时区，已保持原样。"
 
 msgid "{}: its only trigger is a regular expression, which Snipdeck cannot use, so it was skipped."
 msgstr "{}：唯一的触发词是正则表达式，Snipdeck 无法使用，已跳过。"
@@ -6266,6 +6278,9 @@ msgstr "{}: 按 Tab 插入"
 
 msgid "{}: some rows have more than 256 columns, and the extra columns were ignored."
 msgstr "{}：有些行超过 256 列，多余的列已忽略。"
+
+msgid "{}: the date's own language ({}) was not kept; dates follow your language."
+msgstr "{}：日期自带的语言（{}）未保留；日期按你的语言显示。"
 
 msgid "{}: the first row is not a heading Snipdeck knows, so it was imported as an item."
 msgstr "{}：第一行不是 Snipdeck 认识的表头，因此作为片段导入。"
@@ -6305,9 +6320,6 @@ msgstr "{}：{} 未保留为触发词，因为触发词不能含空格，且最�
 
 msgid "{}: {} was not kept as a trigger, because an item has one trigger."
 msgstr "{}：{} 未保留为触发词，因为一个片段只有一个触发词。"
-
-msgid "{}: {} was not kept as a trigger, because it fires after a separator and a Snipdeck trigger does not wait for one."
-msgstr "{}：{} 未保留为触发词，因为它在分隔符之后触发，而 Snipdeck 的触发词不会等待分隔符。"
 
 msgid "{}; {}"
 msgstr "{}；{}"
