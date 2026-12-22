@@ -352,6 +352,32 @@ fn item_editor_text_tools_open_with_line_numbers() {
     assert_golden("item-editor-text-tools-light", &render(&h));
 }
 
+/// "Ask each time" with a word selected that is in the text twice, and its notice after the change.
+#[test]
+fn item_editor_ask_each_time_bar_and_notice() {
+    let h = item(ITEM, false);
+    let e = &h.component;
+    e.set_content("Hi Sarah,\nyour order is on its way.\nBye Sarah".into());
+    e.on_ask_word(|_, _, _, _| "Sarah".into());
+    e.on_ask_places(|_, _, _, _| 2);
+    e.on_ask_requested(|_, _, _, _, _| 0);
+    e.invoke_mark_clean();
+    e.invoke_open_ask();
+    h.settle();
+    e.invoke_place_selection(3, 8);
+    h.settle();
+    e.set_ask_name("Customer".into());
+    assert_golden("item-editor-ask-light", &render(&h));
+    e.set_dark(true);
+    assert_golden("item-editor-ask-dark", &render(&h));
+    e.set_dark(false);
+    e.set_content(
+        "Hi {field:Customer|Sarah},\nyour order is on its way.\nBye {field:Customer}".into(),
+    );
+    e.invoke_ask();
+    assert_golden("item-editor-asked-light", &render(&h));
+}
+
 #[test]
 fn item_editor_at_225_percent_text_size() {
     let h = item((1100, 1500), false);

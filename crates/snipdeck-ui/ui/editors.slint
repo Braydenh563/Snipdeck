@@ -26,7 +26,7 @@ import { Button, ButtonVariant, ButtonSize } from "components/button.slint";
 import { IconButton, IconButtonSize } from "components/icon-button.slint";
 import { TextField, FieldError } from "components/text_field.slint";
 import { FindBar } from "components/find-bar.slint";
-import { AskBar } from "components/ask-bar.slint";
+import { AskBar, AskButton } from "components/ask-bar.slint";
 import { Toggle, Radio } from "components/choice.slint";
 import { Tag } from "components/tag.slint";
 import { Swatch } from "components/swatch.slint";
@@ -886,6 +886,7 @@ export component ItemEditor inherits Window {
     property <int> asked-from-kind: -1;
     // Not for a link (it opens), nor for a text of several parts.
     property <bool> can-ask: root.text-kind && root.kind-index != 2 && !root.content-large;
+    property <bool> ask-beside: ask-label.preferred-width + Space.s2 + ask-size.preferred-width <= text-col.width;
     property <int> sel-from: min(content-field.anchor, content-field.caret);
     property <int> sel-to: max(content-field.anchor, content-field.caret);
     public function open-ask() {
@@ -895,7 +896,7 @@ export component ItemEditor inherits Window {
         root.ask-open = true;
         root.ask-focus-request += 1;
     }
-    function ask() {
+    public function ask() {
         root.ask-problem = root.ask-requested(root.kind-index == 3, root.sel-from, root.sel-to, root.ask-name, root.ask-everywhere);
         if (root.ask-problem == 0) {
             root.ask-open = false;
@@ -1426,6 +1427,15 @@ export component ItemEditor inherits Window {
                             field-focused(y, h) => { root.reveal-field(y, h); }
                         }
 
+                        if root.can-ask && !root.ask-open && !root.ask-beside: HorizontalLayout {
+                            alignment: end;
+                            AskButton {
+                                clicked => { root.open-ask(); }
+                                changed has-focus => {
+                                    if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                                }
+                            }
+                        }
                         content-form := FormField {
                             width: parent.width;
                             label: root.kind-index == 2 ? @tr("Link") : root.kind-index == 3 ? @tr("Template text") : @tr("Content");
@@ -1619,15 +1629,23 @@ export component ItemEditor inherits Window {
                             }
                         }
                         }
-                        // On the label's line, so it takes no room of its own.
-                        if root.can-ask && !root.ask-open: Button {
+                        // On the label's line where both fit (then it takes no room of its own), else on a line above it.
+                        ask-label := Text {
+                            visible: false;
+                            text: content-form.label;
+                            font-family: Fonts.sans;
+                            font-size: Type.sm;
+                            font-weight: Type.medium;
+                        }
+                        ask-size := AskButton {
+                            visible: false;
+                            enabled: false;
+                            width: self.preferred-width;
+                        }
+                        if root.can-ask && !root.ask-open && root.ask-beside: AskButton {
                             x: parent.width - self.width;
                             y: text-col.y + content-form.y + (Type.line-sm - self.height) / 2;
                             width: self.preferred-width;
-                            text: @tr("Ask each time…");
-                            variant: ButtonVariant.ghost;
-                            size: ButtonSize.sm;
-                            tooltip: @tr("Select a part of the text that changes, such as a name. Snipdeck asks for it when you use the item.");
                             clicked => { root.open-ask(); }
                             changed has-focus => {
                                 if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }

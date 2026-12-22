@@ -3,10 +3,18 @@
 // answers `ask`.
 import { Theme, Type, Space, Fonts } from "../theme.slint";
 import { Icons } from "../icons.slint";
-import { Button, ButtonVariant } from "button.slint";
+import { Button, ButtonVariant, ButtonSize } from "button.slint";
 import { IconButton, IconButtonSize } from "icon-button.slint";
 import { Checkbox } from "choice.slint";
 import { TextField } from "text_field.slint";
+
+// The button that opens the bar.
+export component AskButton inherits Button {
+    text: @tr("Ask each time…");
+    variant: ButtonVariant.ghost;
+    size: ButtonSize.sm;
+    tooltip: @tr("Select a part of the text that changes, such as a name. Snipdeck asks for it when you use the item.");
+}
 
 export component AskBar inherits VerticalLayout {
     // The selected words on one line; empty: nothing that can be asked for is selected.

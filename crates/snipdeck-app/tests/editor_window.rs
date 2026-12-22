@@ -770,64 +770,6 @@ fn the_kept_selection_does_not_move_onto_another_text() {
 }
 
 #[test]
-fn replace_changes_the_match_that_was_found_after_typing_the_replacement() {
-    on_ui_thread(|| {
-        let r = rig();
-        menu(&r, "New item");
-        let ed = r.ed();
-        click(
-            ed.window(),
-            &find(&ed, "Content", AccessibleRole::TextInput),
-        );
-        type_text(ed.window(), "cat one cat two cat");
-        ed.set_replace_open(true);
-        ed.invoke_open_find();
-        settle();
-        type_text(ed.window(), "cat");
-        // Enter finds the first match; the replacement is typed in the other field.
-        press(ed.window(), &key(Key::Return));
-        settle();
-        click(
-            ed.window(),
-            &find(&ed, "Replace with", AccessibleRole::TextInput),
-        );
-        type_text(ed.window(), "fox");
-        let replace = find(&ed, "Replace this match", AccessibleRole::Button);
-        click(ed.window(), &replace);
-        assert_eq!(ed.get_content(), "fox one cat two cat");
-        click(ed.window(), &replace);
-        assert_eq!(ed.get_content(), "fox one fox two cat");
-    });
-}
-
-#[test]
-fn the_kept_selection_does_not_move_onto_another_text() {
-    on_ui_thread(|| {
-        let r = rig();
-        menu(&r, "New item");
-        let ed = r.ed();
-        click(
-            ed.window(),
-            &find(&ed, "Content", AccessibleRole::TextInput),
-        );
-        type_text(ed.window(), "cat one cat");
-        ed.invoke_open_find();
-        settle();
-        type_text(ed.window(), "cat");
-        let says = |text: &str| ElementHandle::find_by_accessible_label(&ed, text).count() > 0;
-        press(ed.window(), &key(Key::Return));
-        settle();
-        assert!(says("1/2"));
-        ed.invoke_open_find();
-        settle();
-        assert!(says("1/2"), "kept while the Find field has the keyboard");
-        ed.set_content("cat two cat".into());
-        settle();
-        assert!(says("2 matches"), "nothing is selected in the new text");
-    });
-}
-
-#[test]
 fn ctrl_enter_saves_a_template_after_picking_the_kind_and_clicking_the_uuid_chip() {
     on_ui_thread(|| {
         let r = rig();
