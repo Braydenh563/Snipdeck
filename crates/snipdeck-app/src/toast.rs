@@ -130,6 +130,9 @@ pub enum ToastMessage {
     /// "Your library locked. What you were typing in the sensitive item is kept, and comes back
     /// when you unlock."
     LockedEditorKept,
+    /// "Unlocked. What you were typing in the sensitive item comes back when you close this
+    /// editor.": another item was opened while the library was locked.
+    UnlockedEditorWaits,
     /// "Your library locked after a while. The form for the sensitive template you were filling in
     /// was closed."
     LockedFillClosed,
@@ -215,6 +218,19 @@ pub enum ToastMessage {
     MasterNotChanged,
     /// Sealing the library under a new key failed with Settings closed; nothing changed.
     MasterReSealFailed,
+    /// Some sensitive items cannot be opened, so the key was not changed (with Settings closed).
+    MasterItemsUnreadable {
+        /// All of them.
+        items: Vec<snipdeck_store::UnreadableItem>,
+    },
+    /// The library is open and its key in use, and these sensitive items are still plain text:
+    /// their content cannot be read, so it cannot be encrypted.
+    ItemsNotEncrypted {
+        /// What else happened: unlocked, a password set. `None`: nothing worth a word.
+        done: Option<Box<ToastMessage>>,
+        /// All of them.
+        items: Vec<snipdeck_store::UnreadableItem>,
+    },
     /// "Copied {count} colours as {how}" (a palette copied whole from its menu)
     PaletteCopied {
         /// How many colours went out.
@@ -429,6 +445,9 @@ pub enum ToastMessage {
     DeleteFailed(Cause),
     /// "That step cannot be undone any more: what it changed is gone for good."
     HistoryStepLost,
+    /// "Nothing was undone: what that step added is already in the Trash": Undo never deletes for
+    /// good what the person put in the Trash.
+    AddAlreadyTrashed,
     /// "Redid delete": the history brought a step back.
     Redone {
         /// What was brought back.
@@ -769,7 +788,7 @@ pub fn item_name(title: &str, preview: &str) -> String {
 
 /// A template's first line without its raw `{placeholders}`: each becomes `…`, and `{{`/`}}`
 /// are the literal braces they stand for (blind test 3 Low).
-fn hide_placeholders(line: &str) -> String {
+pub(crate) fn hide_placeholders(line: &str) -> String {
     let mut out = String::new();
     let mut chars = line.chars().peekable();
     while let Some(c) = chars.next() {
@@ -875,6 +894,16 @@ pub fn after_error(error: &UseError) -> Toast {
         kind: ToastKind::Danger,
         message,
     }
+}
+
+/// `title` cut to fit a toast among other words.
+pub(crate) fn cut_title(title: &str) -> String {
+    const MAX: usize = 40;
+    let mut cut: String = title.chars().take(MAX).collect();
+    if title.chars().count() > MAX {
+        cut.push('…');
+    }
+    cut
 }
 
 #[cfg(test)]

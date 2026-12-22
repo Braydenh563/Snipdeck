@@ -193,7 +193,10 @@ fn refuse_while_locked(
     if before.encrypted && !item.sensitive {
         return Err(Error::EncryptionLocked);
     }
-    if item.sensitive && (new_content || !before.sensitive) && keys::ring_exists(conn)? {
+    // Sensitive before or after; one still in plain text is as locked as the others.
+    let protected = item.sensitive || before.sensitive;
+    let changes = new_content || before.sensitive != item.sensitive;
+    if protected && changes && keys::ring_exists(conn)? {
         return Err(Error::EncryptionLocked);
     }
     Ok(())
@@ -203,6 +206,14 @@ fn refuse_while_locked(
 pub(crate) fn is_encrypted(conn: &Connection, id: [u8; 16]) -> Result<bool> {
     Ok(
         conn.query_row("SELECT encrypted FROM items WHERE id = ?1", [id], |r| {
+            r.get(0)
+        })?,
+    )
+}
+
+fn is_sensitive(conn: &Connection, id: [u8; 16]) -> Result<bool> {
+    Ok(
+        conn.query_row("SELECT sensitive FROM items WHERE id = ?1", [id], |r| {
             r.get(0)
         })?,
     )
@@ -276,6 +287,25 @@ pub(crate) fn write_formats(
     })?;
     write_rows(conn, blobs, id_bytes(item), &stored)?;
     Ok(written)
+}
+
+/// Whether every payload of `formats` can be read, by reading each one.
+pub(crate) fn check_readable(blobs: &Blobs, formats: &Formats) -> Result<()> {
+    map_payloads(formats, |content, _| {
+        drop(Zeroizing::new(blobs.read_any(content)?.into_owned()));
+        Ok(content.clone())
+    })
+    .map(drop)
+}
+
+/// Whether the content of the plain-text item `id` can be read. A failure of the database is no
+/// answer and fails.
+fn content_readable(conn: &Connection, blobs: &Blobs, id: [u8; 16]) -> Result<bool> {
+    match load_formats(conn, id).and_then(|plain| check_readable(blobs, &plain)) {
+        Ok(()) => Ok(true),
+        Err(e) if e.of_unreadable_item().is_some() => Ok(false),
+        Err(e) => Err(e),
+    }
 }
 
 /// The decrypted formats of an encrypted item. Payloads too large to be inline are kept in
@@ -500,6 +530,10 @@ pub(crate) fn formats(
     require_item(conn, id)?;
     let stored = load_formats(conn, id_bytes(id))?;
     if !is_encrypted(conn, id_bytes(id))? {
+        // One that could not be encrypted yet must not be the way around the lock.
+        if key.is_none() && is_sensitive(conn, id_bytes(id))? && keys::ring_exists(conn)? {
+            return Err(Error::EncryptionLocked);
+        }
         return Ok(stored);
     }
     let key = key.ok_or(Error::EncryptionLocked)?;
@@ -562,6 +596,24 @@ pub(crate) fn insert_item(
     Ok(())
 }
 
+impl Before {
+    fn of(conn: &Connection, id: [u8; 16]) -> Result<Self> {
+        Ok(conn.query_row(
+            "SELECT seq, list_id, title, sensitive, encrypted FROM items WHERE id = ?1",
+            [id],
+            |r| {
+                Ok(Self {
+                    seq: r.get(0)?,
+                    list: r.get(1)?,
+                    title: r.get(2)?,
+                    sensitive: r.get(3)?,
+                    encrypted: r.get(4)?,
+                })
+            },
+        )?)
+    }
+}
+
 pub(crate) fn update_item(cx: &mut Ctx<'_>, item: &Item, formats: Option<&Formats>) -> Result<()> {
     check_item(item)?;
     let (created, updated) = (nanos(item.created_at)?, nanos(item.updated_at)?);
@@ -569,25 +621,18 @@ pub(crate) fn update_item(cx: &mut Ctx<'_>, item: &Item, formats: Option<&Format
     require_item(conn, item.id)?;
     require_tags(conn, &item.tags)?;
     let (id, list) = (id_bytes(item.id), id_bytes(item.list_id));
-    let before: Before = conn.query_row(
-        "SELECT seq, list_id, title, sensitive, encrypted FROM items WHERE id = ?1",
-        [id],
-        |r| {
-            Ok(Before {
-                seq: r.get(0)?,
-                list: r.get(1)?,
-                title: r.get(2)?,
-                sensitive: r.get(3)?,
-                encrypted: r.get(4)?,
-            })
-        },
-    )?;
+    let before = Before::of(conn, id)?;
     if key.is_none() {
         refuse_while_locked(conn, item, &before, formats.is_some())?;
     }
     // Whether the content is encrypted once this call is done.
     let encrypted = match formats {
         Some(_) => item.sensitive && key.is_some(),
+        // One left in plain text because its content cannot be read stays so: its name, tags and
+        // pin can still change.
+        None if item.sensitive && before.sensitive && !before.encrypted && key.is_some() => {
+            content_readable(conn, cx.blobs, id)?
+        }
         None => item.sensitive && (before.encrypted || key.is_some()),
     };
 
@@ -724,11 +769,19 @@ pub(crate) fn seat(conn: &Connection, id: ItemId) -> Result<Seat> {
             |r| r.get(0),
         )
         .optional()?;
+    let next: Option<Vec<u8>> = conn
+        .query_row(
+            "SELECT id FROM items WHERE list_id = ?1 AND rank > ?2 ORDER BY rank LIMIT 1",
+            params![list, rank],
+            |r| r.get(0),
+        )
+        .optional()?;
     Ok(Seat {
         list: id_from(&list)?,
         group: group.map(|g| id_from(&g)).transpose()?,
         rank,
         prev: prev.map(|p| id_from(&p)).transpose()?,
+        next: next.map(|n| id_from(&n)).transpose()?,
     })
 }
 
@@ -752,7 +805,31 @@ pub(crate) fn seat_item(cx: &mut Ctx<'_>, id: ItemId, seat: Seat) -> Result<()> 
             .optional()?;
         want = now.unwrap_or(want);
     }
-    let rank = rank::place_at(conn, ITEMS, Some(list_bytes), want, Some(bytes))?;
+    // At the top there was no row above: it goes right above the row that was below it, while
+    // that one is still in this list.
+    let mut top = false;
+    if let (None, Some(next)) = (seat.prev, seat.next.filter(|n| *n != id)) {
+        let below: Option<(i64, Option<i64>)> = conn
+            .query_row(
+                "SELECT rank, (SELECT MAX(a.rank) FROM items a
+                               WHERE a.list_id = ?2 AND a.rank < n.rank AND a.id IS NOT ?3)
+                 FROM items n WHERE n.id = ?1 AND n.list_id = ?2",
+                params![id_bytes(next), list_bytes, bytes],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .optional()?;
+        if let Some((next, above)) = below
+            && !(want < next && above.is_none_or(|a| a < want))
+        {
+            top = above.is_none();
+            want = above.unwrap_or(want);
+        }
+    }
+    let rank = if top {
+        rank::place(conn, ITEMS, Some(list_bytes), Placement::First, Some(bytes))?
+    } else {
+        rank::place_at(conn, ITEMS, Some(list_bytes), want, Some(bytes))?
+    };
     // The group only while it is still a group of that list; otherwise the item is in none.
     let group = match seat.group {
         Some(g) => conn

@@ -143,6 +143,7 @@ struct MainCore<S, C: Clipboard, K, T> {
     window: slint::Weak<ui::MainWindow>,
     /// What the window shows now, so a redraw sets only what changed.
     shown: RefCell<Option<MainScreen>>,
+    payloads: crate::binding::PayloadEpoch,
     /// [`crate::language::changes`] when the window was last drawn.
     language: Cell<u64>,
     editors: RefCell<Editors>,
@@ -442,6 +443,7 @@ where
         self.sync_list_manager(&screen);
         crate::binding::arm_paste(&self.controller);
         *self.shown.borrow_mut() = Some(screen);
+        self.payloads.changed();
     }
 
     /// A Main window the user never opened, made to host an editor that is now closed: nothing of it
@@ -1124,6 +1126,7 @@ where
                 controller: Rc::clone(this),
                 window: window.as_weak(),
                 shown: RefCell::new(None),
+                payloads: crate::binding::PayloadEpoch::default(),
                 language: Cell::new(crate::language::changes()),
                 editors: RefCell::new(Editors::default()),
                 tag_manager: RefCell::new(None),
@@ -1478,6 +1481,7 @@ where
         {
             let core = Rc::clone(&core);
             window.on_row_payload(move |row| {
+                core.payloads.track();
                 core.shown
                     .borrow()
                     .as_ref()
@@ -1489,6 +1493,7 @@ where
         {
             let core = Rc::clone(&core);
             window.on_list_payload(move |list| {
+                core.payloads.track();
                 core.shown
                     .borrow()
                     .as_ref()

@@ -133,8 +133,8 @@ msgstr "Une pile est en cours. Terminez-la avant de marquer d'autres extraits."
 msgid "A strip of your items beside the app you are working in. Click one to paste it there."
 msgstr "Une bande de vos extraits à côté de l'application dans laquelle vous travaillez. Cliquez sur l'un d'eux pour le coller."
 
-msgid "A sum of numbers and number names, with 2 decimals"
-msgstr "Une somme de nombres et de noms de nombres, avec 2 décimales"
+msgid "A sum of numbers and number names, rounded to 2 decimals (0.125 becomes 0.13)"
+msgstr "Une somme de nombres et de noms de nombres, arrondie à 2 décimales (0,125 devient 0,13)"
 
 msgid "A tag with that name already exists."
 msgstr "Une étiquette portant ce nom existe déjà."
@@ -2336,8 +2336,8 @@ msgstr "Long : {}"
 msgid "Lowest: {}"
 msgstr "Minimum : {}"
 
-msgid "Made from the items you selected, which stay as they are. Each part in curly brackets is a place where they differ."
-msgstr "Créé à partir des extraits sélectionnés, qui restent inchangés. Chaque partie entre accolades est un endroit où ils diffèrent."
+msgid "Made from the items you selected, which stay as they are. Where they differ, the template has a part in curly brackets."
+msgstr "Créé à partir des extraits sélectionnés, qui restent inchangés. Là où ils diffèrent, le modèle a une partie entre accolades."
 
 msgid "Main list"
 msgstr "Liste principale"
@@ -2756,6 +2756,9 @@ msgstr "Aucune couleur dans le presse-papiers"
 msgid "No commands match “{}”"
 msgstr "Aucune commande ne correspond à « {} »"
 
+msgid "No content was changed. Snipdeck tries again the next time your library is opened. If your Snipdeck folder is synced or on another drive, bring its files back."
+msgstr "Rien n’y a été modifié. Snipdeck réessaiera à la prochaine ouverture de votre bibliothèque. Si votre dossier Snipdeck est synchronisé ou se trouve sur un autre lecteur, rétablissez ses fichiers."
+
 msgid "No crash report."
 msgstr "Aucun rapport de plantage."
 
@@ -2941,6 +2944,16 @@ msgstr "Rien d’utilisé pour l’instant"
 msgid "Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped."
 msgstr "Rien n’a été ajouté. Les dossiers, et les fichiers ou images vides, trop volumineux ou illisibles, sont ignorés."
 
+msgid "Nothing was changed: {} sensitive item can’t be opened because a file is missing, damaged or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. If the file is lost, a backup may still have a good copy; to go on without the item, delete it, then delete it for good in the Trash."
+msgid_plural "Nothing was changed: {} sensitive items can’t be opened because files are missing, damaged or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. If the files are lost, a backup may still have good copies; to go on without the items, delete them, then delete them for good in the Trash."
+msgstr[0] "Rien n’a été modifié : {} extrait sensible ne peut pas être ouvert, car un fichier est manquant, endommagé ou illisible. Si votre dossier Snipdeck est synchronisé ou se trouve sur un autre lecteur, rétablissez ses fichiers et réessayez. Si le fichier est perdu, une sauvegarde contient peut-être encore une copie intacte ; pour continuer sans l’extrait, supprimez-le, puis supprimez-le définitivement dans la corbeille."
+msgstr[1] "Rien n’a été modifié : {} extraits sensibles ne peuvent pas être ouverts, car des fichiers sont manquants, endommagés ou illisibles. Si votre dossier Snipdeck est synchronisé ou se trouve sur un autre lecteur, rétablissez ses fichiers et réessayez. Si les fichiers sont perdus, une sauvegarde contient peut-être encore des copies intactes ; pour continuer sans les extraits, supprimez-les, puis supprimez-les définitivement dans la corbeille."
+
+msgid "Nothing was changed: {} sensitive item is damaged and can’t be opened. A backup may still have a good copy. To go on without it, delete it, then delete it for good in the Trash, and try again."
+msgid_plural "Nothing was changed: {} sensitive items are damaged and can’t be opened. A backup may still have good copies. To go on without them, delete them, then delete them for good in the Trash, and try again."
+msgstr[0] "Rien n’a été modifié : {} extrait sensible est endommagé et ne peut pas être ouvert. Une sauvegarde contient peut-être encore une copie intacte. Pour continuer sans lui, supprimez-le, puis supprimez-le définitivement dans la corbeille, et réessayez."
+msgstr[1] "Rien n’a été modifié : {} extraits sensibles sont endommagés et ne peuvent pas être ouverts. Une sauvegarde contient peut-être encore des copies intactes. Pour continuer sans eux, supprimez-les, puis supprimez-les définitivement dans la corbeille, et réessayez."
+
 msgid "Nothing was pasted: another window came to the front. Go back to the first one and try again."
 msgstr "Rien n’a été collé : une autre fenêtre est passée au premier plan. Revenez à la première et réessayez."
 
@@ -2949,6 +2962,9 @@ msgstr "Rien n’a été supprimé."
 
 msgid "Nothing was restored. Restore or rebuild again to go on without the sensitive items."
 msgstr "Rien n’a été restauré. Relancez la restauration ou la reconstruction pour continuer sans les extraits sensibles."
+
+msgid "Nothing was undone: what that step added is already in the Trash"
+msgstr "Rien n’a été annulé : ce que cette étape a ajouté est déjà dans la corbeille"
 
 msgid "Nothing with this tag matches “{}”."
 msgstr "Aucun extrait de cette étiquette ne correspond à « {} »."
@@ -3144,6 +3160,9 @@ msgstr "Orange"
 
 msgid "Other colour"
 msgstr "Autre couleur"
+
+msgid "Other items may have the same name. Unlock and open an item before you delete it: one that opens is fine."
+msgstr "D’autres extraits peuvent porter le même nom. Déverrouillez et ouvrez un extrait avant de le supprimer : s’il s’ouvre, il est intact."
 
 msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on), the clipboard when you use an item, and, when you paste a File item, copies of its files in %TEMP%\\Snipdeck or %USERPROFILE%\\Snipdeck paste files, removed by a later paste, a cleared clipboard or the next start."
 msgstr "En dehors de ce dossier, Snipdeck n’écrit que le lancement au démarrage de Windows (si vous l’activez), les commandes du menu contextuel de l’Explorateur (si vous les laissez activées), le presse-papiers quand vous utilisez un extrait et, quand vous collez un extrait Fichier, des copies de ses fichiers dans %TEMP%\\Snipdeck ou %USERPROFILE%\\Snipdeck paste files, supprimées par un collage ultérieur, un presse-papiers vidé ou le prochain démarrage."
@@ -3440,6 +3459,9 @@ msgstr "Position du sélecteur"
 
 msgid "Picker style"
 msgstr "Style du sélecteur"
+
+msgid "Picker: what you last used in each program comes first"
+msgstr "Sélecteur : d’abord ce que vous avez utilisé en dernier dans chaque programme"
 
 msgid "Picture"
 msgstr "Image"
@@ -3783,6 +3805,9 @@ msgstr "Recommencer la pile à coller"
 msgid "Restore"
 msgstr "Restaurer"
 
+msgid "Restore a trashed list or board before you delete an item in it: deleting the list or board for good deletes everything inside."
+msgstr "Restaurez une liste ou un tableau de la corbeille avant de supprimer un extrait qui s’y trouve : supprimer définitivement la liste ou le tableau supprime tout son contenu."
+
 msgid "Restore from a backup…"
 msgstr "Restaurer depuis une sauvegarde…"
 
@@ -3911,6 +3936,12 @@ msgstr "Enregistrer le contenu dans Snipdeck"
 
 msgid "Save from clipboard"
 msgstr "Enregistrer depuis le presse-papiers"
+
+msgid "Save or close it before you edit “{}”."
+msgstr "Enregistrez-le ou fermez-le avant de modifier « {} »."
+
+msgid "Save or close it before you open another item."
+msgstr "Enregistrez-le ou fermez-le avant d’ouvrir un autre extrait."
 
 msgid "Save path to Snipdeck"
 msgstr "Enregistrer le chemin dans Snipdeck"
@@ -4746,6 +4777,9 @@ msgstr "Le panneau"
 msgid "The Picker"
 msgstr "Le sélecteur"
 
+msgid "The Picker lists what you last used in the program you are typing in, then everything else. Snipdeck remembers program file names and which items you used there, never their text, only on this computer. Switching this off forgets them."
+msgstr "Le sélecteur affiche d’abord ce que vous avez utilisé en dernier dans le programme où vous écrivez, puis tout le reste. Snipdeck retient les noms de fichier des programmes et les extraits que vous y avez utilisés, jamais leur texte, uniquement sur cet ordinateur. La désactivation efface ces données."
+
 msgid "The Store version keeps your library inside the app, so uninstalling removes it. Back up now also saves a copy in Documents > Snipdeck backups."
 msgstr "La version du Store garde votre bibliothèque dans l’application : la désinstaller la supprime. « Sauvegarder maintenant » enregistre aussi une copie dans Documents > Snipdeck backups."
 
@@ -5014,6 +5048,9 @@ msgstr "Voici votre tableau par défaut : il ne peut pas être supprimé. Créez
 
 msgid "This is your only board. Add another before deleting it."
 msgstr "C’est votre seul tableau. Ajoutez-en un autre avant de le supprimer."
+
+msgid "This item is still open."
+msgstr "Cet extrait est encore ouvert."
 
 msgid "This item was deleted, so nothing was saved."
 msgstr "Cet extrait a été supprimé, rien n’a donc été enregistré."
@@ -5332,6 +5369,9 @@ msgstr "Déverrouillez votre bibliothèque pour utiliser cet extrait"
 
 msgid "Unlock your sensitive items"
 msgstr "Déverrouiller vos extraits sensibles"
+
+msgid "Unlocked. What you were typing in the sensitive item comes back when you close this editor."
+msgstr "Déverrouillée. Ce que vous saisissiez dans l’extrait sensible revient à la fermeture de cet éditeur."
 
 msgid "Unlocking…"
 msgstr "Déverrouillage…"
@@ -6486,6 +6526,16 @@ msgid_plural "{} sensitive items are encrypted with a key this library does not 
 msgstr[0] "{} extrait sensible est chiffré avec une clé que cette bibliothèque ne possède pas et a été ignoré."
 msgstr[1] "{} extraits sensibles sont chiffrés avec une clé que cette bibliothèque ne possède pas et ont été ignorés."
 
+msgid "{} sensitive item is not encrypted, because some of its data is missing, damaged or can’t be read:"
+msgid_plural "{} sensitive items are not encrypted, because some of their data is missing, damaged or can’t be read:"
+msgstr[0] "{} extrait sensible n’est pas chiffré, car une partie de ses données est manquante, endommagée ou illisible :"
+msgstr[1] "{} extraits sensibles ne sont pas chiffrés, car une partie de leurs données est manquante, endommagée ou illisible :"
+
+msgid "{} sensitive item is not encrypted: part of its data is missing, damaged or can’t be read."
+msgid_plural "{} sensitive items are not encrypted: part of their data is missing, damaged or can’t be read."
+msgstr[0] "{} extrait sensible n’est pas chiffré : une partie de ses données est manquante, endommagée ou illisible."
+msgstr[1] "{} extraits sensibles ne sont pas chiffrés : une partie de leurs données est manquante, endommagée ou illisible."
+
 msgid "{} sensitive item is stored as plain text (no encryption key yet): masked and readable, but not encrypted."
 msgid_plural "{} sensitive items are stored as plain text (no encryption key yet): masked and readable, but not encrypted."
 msgstr[0] "{} extrait sensible est stocké en clair (pas encore de clé de chiffrement) : masqué et lisible, mais non chiffré."
@@ -6531,6 +6581,9 @@ msgid "{} trigger will be restored: {}"
 msgid_plural "{} triggers will be restored: {}"
 msgstr[0] "{} déclencheur sera restauré : {}"
 msgstr[1] "{} déclencheurs seront restaurés : {}"
+
+msgid "{} {}"
+msgstr "{} {}"
 
 msgid "{} · {}"
 msgstr "{} · {}"
@@ -6675,6 +6728,18 @@ msgstr "“w” pour les semaines"
 
 msgid "“y” for years"
 msgstr "“y” pour les années"
+
+msgid "“{}” is still open."
+msgstr "« {} » est encore ouvert."
+
+msgid "“{}”, in the Trash"
+msgstr "« {} », dans la corbeille"
+
+msgid "“{}”, in the list “{}”"
+msgstr "« {} », dans la liste « {} »"
+
+msgid "“{}”, inside “{}” in the Trash"
+msgstr "« {} », dans « {} » dans la corbeille"
 
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}, pas un nom de couleur exact. Rien n’a été copié. Cliquez sur la ligne Nom pour passer à {}."

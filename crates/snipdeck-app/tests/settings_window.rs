@@ -40,7 +40,7 @@ use snipdeck_app::{
     },
     settings_store::{FileSink, SettingsSaver},
 };
-use snipdeck_core::Timestamp;
+use snipdeck_core::{Content, Format, Formats, Timestamp};
 use snipdeck_platform::{
     clipboard_history::{ClipboardHistoryEntry, HistoryRead},
     command_line::AutostartStatus,
@@ -2797,11 +2797,11 @@ fn password() -> &'static str {
 /// A page over the demo library with a machine that can protect a key, with a cheap
 /// Argon2id so each set or unlock takes milliseconds.
 fn master_rig() -> Rig {
-    let r = rig_on(
-        demo::store(now()).expect("demo"),
-        tempfile::tempdir().expect("dir"),
-        true,
-    );
+    master_rig_on(demo::store(now()).expect("demo"))
+}
+
+fn master_rig_on(store: Store) -> Rig {
+    let r = rig_on(store, tempfile::tempdir().expect("dir"), true);
     {
         let mut ctl = r.ctl.borrow_mut();
         ctl.set_key_provider(Box::new(MemoryKeyProvider::new().expect("provider")));
@@ -3011,6 +3011,58 @@ fn while_the_password_is_saved_the_form_says_so_and_waits() {
         assert!(!r.ui.get_master_busy());
         assert_eq!(r.ui.get_master_mode(), snipdeck_ui::MasterMode::Closed);
         assert_eq!(r.ctl.borrow().master_password_state(), MasterState::Set);
+    });
+}
+
+/// The form names a damaged sensitive item that keeps the password from being changed, and stays
+/// open with everything typed.
+#[test]
+fn the_form_names_an_item_that_cannot_be_opened() {
+    on_ui_thread(|| {
+        let library = tempfile::tempdir().expect("dir");
+        let mut store = Store::open(library.path()).expect("store");
+        demo::seed(&mut store, now()).expect("seed");
+        let mut item = store.all_items().expect("items")[0].clone();
+        item.id = snipdeck_core::ItemId::generate();
+        item.title = "Damaged one".to_owned();
+        item.kind = snipdeck_core::ItemKind::Text;
+        item.sensitive = true;
+        item.preview = String::new();
+        let text = Content::Inline(snipdeck_core::Inline::new(b"secret".to_vec()).expect("inline"));
+        let formats = Formats::new(vec![Format::Text(text)]).expect("formats");
+        store
+            .insert_item(&item, &formats, snipdeck_core::Placement::Last)
+            .expect("insert");
+        let r = master_rig_on(store);
+        r.ctl
+            .borrow_mut()
+            .set_master_password(password(), password())
+            .expect("a password to change");
+        let changed = rusqlite::Connection::open(library.path().join("snipdeck.db"))
+            .expect("database")
+            .execute(
+                "UPDATE item_formats SET inline_bytes = zeroblob(length(inline_bytes))
+                 WHERE item_id = ?1",
+                [item.id.as_uuid().as_bytes()],
+            )
+            .expect("damage");
+        assert_eq!(changed, 1);
+        r.binding.redraw();
+        slint::platform::update_timers_and_animations();
+        click(&r, "Change\u{2026}");
+        type_in(&r, "Current password", password());
+        type_in(&r, "New password", support::pw("another"));
+        type_in(&r, "Repeat the new password", support::pw("another"));
+        click(&r, "Change password");
+        slint::platform::update_timers_and_animations();
+        assert_eq!(r.ui.get_master_mode(), snipdeck_ui::MasterMode::Change);
+        assert_eq!(
+            r.ui.get_master_problem(),
+            snipdeck_ui::MasterProblem::Unreadable
+        );
+        let said = r.ui.get_master_unreadable();
+        assert!(said.contains(&item.title), "{said}");
+        element(&r.ui, &said, AccessibleRole::Text);
     });
 }
 
@@ -4341,5 +4393,73 @@ fn a_search_for_restore_or_damaged_finds_the_backups() {
             let row = element(&r.ui, "Backup folder", AccessibleRole::Groupbox);
             assert!(row.size().height > 0.0, "{word}");
         }
+    });
+}
+
+/// Reset puts the default shortcut back; another program has it, so its row must say it does not
+/// work, also when the page is opened again.
+#[test]
+fn a_reset_shortcut_that_windows_refuses_is_not_shown_as_ready() {
+    use snipdeck_app::hotkey_health::HotkeyHealth;
+    on_ui_thread(|| {
+        let r = rig();
+        let theirs = Hotkeys::new_install().picker;
+        r.host
+            .hotkeys
+            .borrow_mut()
+            .taken
+            .push(theirs.as_str().into());
+        r.ui.invoke_hotkey_recorded(1, "Ctrl+Alt+K".into());
+        assert_eq!(r.ctl.borrow().settings().hotkeys.picker, "Ctrl+Alt+K");
+        r.ui.invoke_section_reset_requested(0);
+        assert_eq!(r.ctl.borrow().settings().hotkeys.picker, theirs);
+        assert_ne!(r.ui.get_hotkeys().row_data(1).unwrap().conflict, "");
+        r.binding.opened();
+        let health = r.ctl.borrow().hotkey_health(HotkeyAction::Picker);
+        assert!(
+            matches!(health, HotkeyHealth::Failed(_)),
+            "{theirs} belongs to another program, the row says {health:?}"
+        );
+    });
+}
+
+/// "When Windows starts: Show the Panel" is written in the start-up entry; a reset of the section
+/// must rewrite it as the choice itself does.
+#[test]
+fn a_reset_of_the_start_choice_rewrites_the_start_up_entry() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.invoke_autostart_toggled(true);
+        r.ui.invoke_panel_start_visible_chosen(1);
+        assert_eq!(r.host.autostart_hidden.get(), Some(false));
+        r.ui.invoke_section_reset_requested(3);
+        assert!(!r.ctl.borrow().settings().panel_start_visible);
+        assert_eq!(r.host.autostart_hidden.get(), Some(true), "the entry");
+    });
+}
+
+/// The reset's Undo writes the entry back, and an entry that cannot be written stops the reset, as
+/// it stops the choice.
+#[test]
+fn the_start_up_entry_follows_the_undo_of_a_reset_and_a_refused_one_changes_nothing() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.invoke_autostart_toggled(true);
+        r.ui.invoke_panel_start_visible_chosen(1);
+        r.ui.invoke_section_reset_requested(3);
+        r.ui.invoke_toast_undo();
+        assert!(r.ctl.borrow().settings().panel_start_visible);
+        assert_eq!(r.host.autostart_hidden.get(), Some(false), "undone");
+        r.host.autostart_fails.set(true);
+        r.ctl
+            .borrow_mut()
+            .update_settings(|s| s.panel_in_taskbar = !s.panel_in_taskbar);
+        let before = r.ctl.borrow().settings().clone();
+        r.ui.invoke_section_reset_requested(3);
+        assert_eq!(r.host.autostart_hidden.get(), Some(false), "not written");
+        assert!(
+            *r.ctl.borrow().settings() == before,
+            "a refused reset changes nothing"
+        );
     });
 }

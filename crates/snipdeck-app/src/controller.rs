@@ -172,19 +172,19 @@ enum HomeCache {
 /// A keyed hash of a clipboard text: enough to tell whether the clipboard still holds it,
 /// without keeping the text itself.
 #[derive(Debug, Clone)]
-struct ClipboardDigest {
+pub(crate) struct ClipboardDigest {
     state: std::hash::RandomState,
     hash: u64,
 }
 
 impl ClipboardDigest {
-    fn of(text: &str) -> Self {
+    pub(crate) fn of(text: &str) -> Self {
         let state = std::hash::RandomState::new();
         let hash = std::hash::BuildHasher::hash_one(&state, text);
         Self { state, hash }
     }
 
-    fn matches(&self, text: &str) -> bool {
+    pub(crate) fn matches(&self, text: &str) -> bool {
         std::hash::BuildHasher::hash_one(&self.state, text) == self.hash
     }
 }
@@ -278,14 +278,11 @@ pub struct Controller<S, C: Clipboard, K, T> {
     /// Told when a paste starts waiting, from whichever entry point started it (the Panel, the
     /// Picker, a typed trigger), so the host arms the polling timer without waiting for a redraw.
     on_paste_waiting: Option<std::rc::Rc<dyn Fn()>>,
-    /// A sensitive Files item was pasted: its decrypted files wait in the temp folder until the
-    /// lock or the quit deletes them.
-    secret_files_pasted: bool,
+    /// The sensitive Files items used, oldest first: their decrypted files wait in the temp folder
+    /// until their time, the lock or the quit deletes them.
+    secret_files: Vec<use_ctl::SecretFiles>,
     /// A background deletion of those files was started (the lock): the quit waits for it.
     secret_files_deleting: bool,
-    /// When the decrypted files of that paste are deleted (the clipboard clear's timer); none
-    /// when clearing is off, then the lock or the quit does it.
-    secret_files_due: Option<Timestamp>,
     /// The global hotkeys the last registration could not set up, for the Settings rows.
     hotkey_problems: Vec<crate::host::HotkeyProblem>,
     model: PanelModel,
@@ -409,7 +406,7 @@ pub struct Controller<S, C: Clipboard, K, T> {
     /// The item editor, while one is open.
     item_editor: Option<editor_ctl::ItemEditorSlot>,
     /// A sensitive editor the lock took off the screen, sealed, until the unlock.
-    parked_editor: Option<editor_ctl::ParkedEditor>,
+    parked_sensitive: Vec<editor_ctl::ParkedEditor>,
     item_editor_seq: u64,
     /// What the item editor needs from the machine (drafts folder, key protection, file dialog).
     editor_env: editor_ctl::EditorEnv,
@@ -688,9 +685,8 @@ where
             tick_changed: false,
             next_use: None,
             on_paste_waiting: None,
-            secret_files_pasted: false,
+            secret_files: Vec::new(),
             secret_files_deleting: false,
-            secret_files_due: None,
             model,
             index_cache,
             settings,
@@ -751,7 +747,7 @@ where
             panel_grid: false,
             viewer_pics: std::cell::RefCell::new(Vec::new()),
             item_editor: None,
-            parked_editor: None,
+            parked_sensitive: Vec::new(),
             item_editor_seq: 0,
             editor_env: editor_ctl::EditorEnv::default(),
             log_opener: None,
@@ -851,7 +847,7 @@ where
     /// lists mask it the same way; an unreadable item masks too).
     fn fill_view(&self) -> Option<FillView> {
         self.fill.as_ref().map(|f| {
-            let masked = self.store.item(f.item()).is_ok_and(|i| i.sensitive);
+            let masked = self.store.item(f.item()).map_or(true, |i| i.sensitive);
             FillView {
                 seq: self.fill_seq,
                 raised: self.fill_raised,

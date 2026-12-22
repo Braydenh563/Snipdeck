@@ -81,6 +81,8 @@ pub trait ClipboardText {
     /// they are dropped). A copy that carries a "keep me out" marker is not read: `excluded`.
     /// Writes nothing.
     fn read_rich(&mut self) -> snipdeck_platform::clipboard_watch::RichClip;
+    /// What kind of content the clipboard holds, also when it cannot be read just now.
+    fn holds(&mut self) -> snipdeck_platform::clipboard_watch::Holds;
     /// Whether the clipboard holds a picture (a screenshot, say).
     fn has_image(&mut self) -> bool;
     /// The clipboard's picture as PNG bytes (a screenshot, a copied image), or `None`. Writes
@@ -104,13 +106,18 @@ pub trait ClipboardText {
     /// Empties the clipboard, whatever formats it holds, if its sequence number is still
     /// `sequence`. Whether it did.
     fn clear_if_sequence(&mut self, sequence: u32) -> bool;
-    /// Deletes the decrypted files that earlier file pastes left in the temp folder (a file
-    /// another app still has open stays). Nothing for a clipboard that makes none.
-    fn forget_pasted_files(&mut self) {}
-    /// [`forget_pasted_files`](Self::forget_pasted_files), but returns only when it is done (the
-    /// quit, whose process would end under a background deletion).
+    /// The number of the latest folder of decrypted files a write made (they count up from 1; 0
+    /// before the first). For [`forget_pasted_files`](Self::forget_pasted_files).
+    fn pasted_files_made(&self) -> u64 {
+        0
+    }
+    /// Deletes the folders of decrypted files up to number `up_to` (a file another app still has
+    /// open stays). Nothing for a clipboard that makes none.
+    fn forget_pasted_files(&mut self, _up_to: u64) {}
+    /// Deletes every one of those folders and returns only when it is done (the quit, whose
+    /// process would end under a background deletion).
     fn forget_pasted_files_waiting(&mut self) {
-        self.forget_pasted_files();
+        self.forget_pasted_files(u64::MAX);
     }
     /// The text entries of the clipboard history besides the one on the clipboard, newest first
     /// (`{clipboard:2}` is the first). Empty when there is none, the history is off, or this
@@ -127,6 +134,9 @@ impl ClipboardText for snipdeck_platform::windows::clipboard::WinClipboard {
     }
     fn read_rich(&mut self) -> snipdeck_platform::clipboard_watch::RichClip {
         Self::read_rich(self)
+    }
+    fn holds(&mut self) -> snipdeck_platform::clipboard_watch::Holds {
+        Self::holds(self)
     }
     fn has_image(&mut self) -> bool {
         Self::has_image(self)
@@ -152,8 +162,11 @@ impl ClipboardText for snipdeck_platform::windows::clipboard::WinClipboard {
     fn clear_if_sequence(&mut self, sequence: u32) -> bool {
         Self::clear_if_sequence(self, sequence)
     }
-    fn forget_pasted_files(&mut self) {
-        Self::forget_pasted_files(self);
+    fn pasted_files_made(&self) -> u64 {
+        Self::pasted_files_made(self)
+    }
+    fn forget_pasted_files(&mut self, up_to: u64) {
+        Self::forget_pasted_files(self, up_to);
     }
     fn forget_pasted_files_waiting(&mut self) {
         Self::forget_pasted_files_waiting(self);
@@ -194,6 +207,9 @@ impl ClipboardText for snipdeck_platform::testing::FakeClipboard {
                 *after -= 1;
             }
         }
+        if self.unreadable {
+            return None;
+        }
         self.current()?.data().iter().find_map(|d| match d {
             snipdeck_platform::payload::Data::Text(text) => Some(text.clone()),
             _ => None,
@@ -203,6 +219,13 @@ impl ClipboardText for snipdeck_platform::testing::FakeClipboard {
         self.held_history.clone()
     }
     fn read_rich(&mut self) -> snipdeck_platform::clipboard_watch::RichClip {
+        if self.rich_busy > 0 {
+            self.rich_busy -= 1;
+            return snipdeck_platform::clipboard_watch::RichClip::default();
+        }
+        if let Some(copied) = self.copied_before_rich.take() {
+            self.user_copies(copied);
+        }
         if self.content_excluded() {
             return snipdeck_platform::clipboard_watch::RichClip {
                 excluded: true,
@@ -220,6 +243,14 @@ impl ClipboardText for snipdeck_platform::testing::FakeClipboard {
             html,
             rtf,
             excluded: false,
+        }
+    }
+    fn holds(&mut self) -> snipdeck_platform::clipboard_watch::Holds {
+        use snipdeck_platform::{clipboard_watch::Holds, payload::Data};
+        match self.current() {
+            None => Holds::Nothing,
+            Some(p) if p.data().iter().any(|d| matches!(d, Data::Text(_))) => Holds::Text,
+            Some(_) => Holds::Other,
         }
     }
     fn has_image(&mut self) -> bool {
@@ -263,12 +294,17 @@ impl ClipboardText for snipdeck_platform::testing::FakeClipboard {
     fn sequence_now_of(&mut self, sequence: u32) -> u32 {
         self.same_content.now(sequence)
     }
-    fn forget_pasted_files(&mut self) {
+    fn pasted_files_made(&self) -> u64 {
+        self.pasted_files_made
+    }
+    fn forget_pasted_files(&mut self, up_to: u64) {
         self.pasted_files_forgotten += 1;
+        self.pasted_files_gone = up_to;
     }
     fn forget_pasted_files_waiting(&mut self) {
         self.pasted_files_forgotten += 1;
         self.pasted_files_forgotten_waited += 1;
+        self.pasted_files_gone = self.pasted_files_made;
     }
     fn clear_if_sequence(&mut self, sequence: u32) -> bool {
         if self.sequence != sequence || self.busy_for_clear() {

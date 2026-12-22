@@ -1845,6 +1845,233 @@ fn dragging_a_row_in_a_sorted_list_offers_manual_order() {
     });
 }
 
+/// A list "Drag" of its own: AAA BBB (group One) CCC DDD (group Two) EEE FFF GGG.
+fn rig_with_two_groups() -> Rig {
+    rig_with_two_groups_and(["EEE", "FFF", "GGG"])
+}
+
+/// The same with cards of these titles below the groups.
+fn rig_with_two_groups_and(below: [&str; 3]) -> Rig {
+    let [e, f, g] = below;
+    let r = rig_with_cards(&["AAA", "BBB", "CCC", "DDD", e, f, g]);
+    // The cards are clicked before they are grouped, as a person does: CCC is then row 3, where DDD
+    // is once One is folded.
+    for (rows, titles, name) in [
+        ([0, 1], ["AAA", "BBB"], "One"),
+        ([3, 4], ["CCC", "DDD"], "Two"),
+    ] {
+        for title in titles {
+            click(r.window(), &element_titled(&r.ui, title));
+        }
+        r.ui.invoke_select_requested(rows[0], SelectMode::Replace);
+        r.ui.invoke_select_requested(rows[1], SelectMode::Toggle);
+        r.ui.invoke_group_requested(rows[0]);
+        r.ui.invoke_group_renamed(rows[0], name.into());
+        r.ui.invoke_group_rename_ended();
+        r.ctl.borrow_mut().main_clear_selection();
+    }
+    slint::platform::update_timers_and_animations();
+    r
+}
+
+/// A new list with cards of these titles, open in the window.
+fn rig_with_cards(titles: &[&str]) -> Rig {
+    use snipdeck_core::{Format, Formats, Item, ItemKind, List, Name, Placement};
+    use snipdeck_store::BlobStore;
+    let mut store = demo::store(now()).expect("demo store");
+    let board = store.boards().unwrap()[0].id;
+    let list = List::new(board, Name::new("Drag").unwrap(), now());
+    store.insert_list(&list, Placement::Last).unwrap();
+    for title in titles {
+        let mut item = Item::new(list.id, (*title).to_owned(), ItemKind::Text, now());
+        (*title).clone_into(&mut item.title);
+        let text = store.put(title.as_bytes().to_vec()).unwrap();
+        let formats = Formats::new(vec![Format::Text(text)]).unwrap();
+        store.insert_item(&item, &formats, Placement::Last).unwrap();
+    }
+    let r = rig_with(controller_on(store));
+    r.open_list(
+        r.list_names()
+            .iter()
+            .position(|n| n == "Drag")
+            .unwrap()
+            .try_into()
+            .unwrap(),
+    );
+    slint::platform::update_timers_and_animations();
+    r
+}
+
+/// A real drag of the row titled `from` to the middle of the lower half of the row titled `onto`.
+fn drag(r: &Rig, from: &str, onto: &str) {
+    drag_between(
+        r,
+        &element_titled(&r.ui, from),
+        &element_titled(&r.ui, onto),
+    );
+}
+
+fn drag_between(r: &Rig, from: &ElementHandle, to: &ElementHandle) {
+    let start = centre(from);
+    let mut end = centre(to);
+    end.y += to.size().height / 4.0;
+    let win = r.window();
+    let button = slint::platform::PointerEventButton::Left;
+    win.dispatch_event(slint::platform::WindowEvent::PointerMoved { position: start });
+    win.dispatch_event(slint::platform::WindowEvent::PointerPressed {
+        position: start,
+        button,
+    });
+    for step in 1..=10_u8 {
+        let t = f32::from(step) / 10.0;
+        let position = slint::LogicalPosition::new(
+            start.x + (end.x - start.x) * t,
+            start.y + (end.y - start.y) * t,
+        );
+        win.dispatch_event(slint::platform::WindowEvent::PointerMoved { position });
+        i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(30));
+    }
+    win.dispatch_event(slint::platform::WindowEvent::PointerReleased {
+        position: end,
+        button,
+    });
+    i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(100));
+    slint::platform::update_timers_and_animations();
+}
+
+/// Moves the pointer over every card, as a hand on its way to one does.
+fn hover_all(r: &Rig) {
+    let rows = r.ui.get_rows();
+    for card in rows.iter().filter(|row| !row.is_header) {
+        let position = centre(&element_titled(&r.ui, &card.title));
+        r.window()
+            .dispatch_event(slint::platform::WindowEvent::PointerMoved { position });
+        i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(30));
+    }
+}
+
+#[test]
+fn a_drag_below_a_folded_group_moves_the_card_under_the_pointer() {
+    on_ui_thread(|| {
+        let r = rig_with_two_groups();
+        let whole = [
+            "One", "AAA", "BBB", "Two", "CCC", "DDD", "EEE", "FFF", "GGG",
+        ];
+        assert_eq!(r.titles(), whole);
+        hover_all(&r);
+        r.ui.invoke_group_toggled(0);
+        slint::platform::update_timers_and_animations();
+        assert_eq!(
+            r.titles(),
+            ["One", "Two", "CCC", "DDD", "EEE", "FFF", "GGG"]
+        );
+        drag(&r, "DDD", "GGG");
+        assert_eq!(
+            r.titles(),
+            ["One", "Two", "CCC", "EEE", "FFF", "GGG", "DDD"]
+        );
+    });
+}
+
+/// Several drags in a row in a plain list, in every view: each moves its own card, to the place of
+/// the card it is dropped on.
+#[test]
+fn every_one_of_several_drags_moves_the_card_under_the_pointer() {
+    on_ui_thread(|| {
+        for view in [
+            Command::DensityComfortable,
+            Command::DensityCompact,
+            Command::ViewTile,
+        ] {
+            let r = rig_with_cards(&["AAA", "BBB", "CCC", "DDD", "EEE", "FFF"]);
+            r.ui.invoke_command_requested(view.id());
+            slint::platform::update_timers_and_animations();
+            let mut want = r.titles();
+            for (from, onto) in [
+                ("CCC", "EEE"),
+                ("DDD", "EEE"),
+                ("EEE", "FFF"),
+                ("FFF", "AAA"),
+                ("BBB", "DDD"),
+                ("AAA", "CCC"),
+            ] {
+                drag(&r, from, onto);
+                let at = want.iter().position(|t| t == onto).unwrap();
+                want.retain(|t| t != from);
+                want.insert(at, from.to_owned());
+                assert_eq!(r.titles(), want, "{view:?}: {from} onto {onto}");
+            }
+        }
+    });
+}
+
+/// The sidebar's lists keep their elements in the same way.
+#[test]
+fn a_drag_of_a_list_after_the_lists_changed_places_moves_the_one_under_the_pointer() {
+    on_ui_thread(|| {
+        let r = rig();
+        let before = r.list_names();
+        let drag_list = |from: usize, onto: usize| {
+            let names = r.list_names();
+            drag_between(
+                &r,
+                &element_titled(&r.ui, &names[from]),
+                &element_titled(&r.ui, &names[onto]),
+            );
+        };
+        drag_list(0, 1);
+        let mut want = before.clone();
+        want.swap(0, 1);
+        assert_eq!(r.list_names(), want);
+        drag_list(0, 2);
+        let first = want.remove(0);
+        want.insert(2, first);
+        assert_eq!(r.list_names(), want);
+    });
+}
+
+/// The same for two cards that look alike: the window is not told that they changed places.
+#[test]
+fn a_drag_of_one_of_two_cards_that_look_alike_moves_the_one_under_the_pointer() {
+    on_ui_thread(|| {
+        let r = rig_with_two_groups_and(["EEE", "EEE", "GGG"]);
+        let ids = |r: &Rig| -> Vec<snipdeck_core::ItemId> {
+            let ctl = r.ctl.borrow();
+            let lists = ctl
+                .store()
+                .lists(ctl.store().boards().unwrap()[0].id)
+                .unwrap();
+            let list = lists.iter().find(|l| l.name.as_str() == "Drag").unwrap().id;
+            let items = ctl.store().items(list).unwrap();
+            items[4..].iter().map(|i| i.id).collect()
+        };
+        let [a, b, g] = ids(&r)[..] else {
+            panic!("three cards")
+        };
+        hover_all(&r);
+        // The first EEE goes below the second one: the rows look the same.
+        r.ui.invoke_row_dropped(6, 7);
+        slint::platform::update_timers_and_animations();
+        assert_eq!(ids(&r), [b, a, g]);
+        // `drag` takes the first one.
+        drag(&r, "EEE", "GGG");
+        assert_eq!(ids(&r), [a, g, b]);
+    });
+}
+
+/// The row at a place is another card after a reorder, though the window keeps its element.
+#[test]
+fn a_drag_after_the_rows_changed_places_moves_the_card_under_the_pointer() {
+    on_ui_thread(|| {
+        let r = rig_with_two_groups();
+        hover_all(&r);
+        drag(&r, "EEE", "GGG");
+        assert_eq!(r.titles()[6..], ["FFF", "GGG", "EEE"]);
+        drag(&r, "FFF", "EEE");
+        assert_eq!(r.titles()[6..], ["GGG", "EEE", "FFF"]);
+    });
+}
+
 fn centre(e: &ElementHandle) -> slint::LogicalPosition {
     let (p, s) = (e.absolute_position(), e.size());
     slint::LogicalPosition::new(p.x + s.width / 2.0, p.y + s.height / 2.0)

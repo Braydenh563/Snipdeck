@@ -264,7 +264,7 @@ Store reviews). The rule is:
 **Tested Windows builds.** Only Windows 11 build 26300 has been run. The installer floor (10.0.18362, Windows 10
 1903) and the MSIX `MinVersion` are unchanged: every build-dependent call (dark title bar attributes 19 and 20,
 the corner preference from build 22000) is gated by build number and fails soft. Windows 10 is untested until the
-owner runs the list in `.claude/remaining/fix-misc.md`.
+owner runs the Windows checks in `docs/windows-playtest.md` ("More checks").
 
 ### Sideload test with a self-signed certificate
 

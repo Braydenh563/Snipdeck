@@ -37,7 +37,7 @@ use crate::{
     binding::{Loggable, Shown, arm_toast, model, redraw_all, register_redraw, to_i32},
     controller::{
         ArchiveEnd, Begun, Controller, HelpTopic, ImportKind, ImportPreview, ImportProblem,
-        ImportSource, LeftOut, MasterState, ToastPhase, ToastView, spawn_archive,
+        ImportSource, LeftOut, MasterProblem, MasterState, ToastPhase, ToastView, spawn_archive,
     },
     host::{self, ClipboardText, HotkeyBackend, HotkeyFailure, HotkeyProblem},
     hotkey_health::{self, HotkeyHealth},
@@ -950,6 +950,9 @@ fn trigger_line(codes: &[String], total: usize) -> String {
 /// How many warnings the preview lists; the rest are counted.
 const WARNINGS_SHOWN: usize = 6;
 
+/// Unreadable items the master password form names; more are counted.
+const MASTER_UNREADABLE_SHOWN: usize = 5;
+
 impl ImportLines {
     fn of(pending: Option<&PendingImport>) -> Self {
         let Some(pending) = pending else {
@@ -1031,6 +1034,7 @@ struct PageView {
     panel_in_taskbar: bool,
     panel_hide_on_blur: bool,
     screenshot_keep_panel: bool,
+    picker_app_first: bool,
     dock_full_edge: bool,
     recent_history: bool,
     recent_keep_unknown_source: bool,
@@ -1475,6 +1479,7 @@ where
         panel_in_taskbar: settings.panel_in_taskbar,
         panel_hide_on_blur: settings.panel_hide_on_blur,
         screenshot_keep_panel: settings.screenshot_keep_panel,
+        picker_app_first: settings.picker_app_first,
         dock_full_edge: settings.dock.full_edge,
         recent_history: settings.recent_history,
         recent_keep_unknown_source: settings.recent_keep_unknown_source,
@@ -1956,15 +1961,32 @@ where
             state.moment_error = Default::default();
             state.moment_draft = Default::default();
         }
-        self.apply_section_to_host(section, &Settings::new_install());
-        self.act(|ctl| ctl.reset_settings_section(section));
+        let reset = move |core: &Rc<Self>| {
+            core.apply_section_to_host(section, &Settings::new_install());
+            core.act(|ctl| ctl.reset_settings_section(section));
+        };
+        let visible = Settings::new_install().panel_start_visible;
+        if section == 3 && visible != self.controller.borrow().settings().panel_start_visible {
+            // First the part that can be refused, as for the choice itself: then nothing changes.
+            self.rewrite_start_up_entry(visible, move |core, written| {
+                if written {
+                    reset(core);
+                }
+            });
+        } else {
+            reset(self);
+        }
     }
 
     /// The toast's Undo: a reset's Undo restores the section and re-applies what needs the host;
     /// any other toast keeps its usual action.
     fn toast_undo(self: &Rc<Self>) {
+        let visible = self.controller.borrow().settings().panel_start_visible;
         match self.act(Controller::undo_settings_reset) {
-            Some((section, before)) => self.apply_section_to_host(section, &before),
+            Some((section, before)) => {
+                self.apply_section_to_host(section, &before);
+                self.start_choice_replaced(visible);
+            }
             None => self.act(Controller::toast_action),
         }
     }
@@ -1975,13 +1997,7 @@ where
         if section == 0 && !self.controller.borrow().hotkeys_paused() {
             let problems = self.host.apply_hotkeys(&values.hotkeys);
             self.show_hotkey_problems(&problems);
-            self.act(|ctl| {
-                for action in HotkeyAction::ALL {
-                    if !problems.iter().any(|p| p.action == action) {
-                        ctl.clear_hotkey_problem(action);
-                    }
-                }
-            });
+            self.act(|ctl| ctl.set_hotkey_problems(&problems));
         }
         if section == 1 {
             crate::text_scale::configure(values.text_size);
@@ -2134,13 +2150,42 @@ where
     /// it is not brought back); if the rewrite fails nothing changes.
     fn panel_start_visible_chosen(self: &Rc<Self>, index: i32) {
         let visible = index == 1;
+        self.rewrite_start_up_entry(visible, move |core, written| {
+            if written {
+                core.act(|ctl| ctl.update_settings(|s| s.panel_start_visible = visible));
+            }
+        });
+    }
+
+    /// A reset's Undo stored another "When Windows starts" than `before`: the entry follows, and
+    /// where it cannot be written the choice goes back to what the entry says.
+    fn start_choice_replaced(self: &Rc<Self>, before: bool) {
+        let visible = self.controller.borrow().settings().panel_start_visible;
+        if visible == before {
+            return;
+        }
+        self.rewrite_start_up_entry(visible, move |core, written| {
+            if !written {
+                core.act(|ctl| ctl.update_settings(|s| s.panel_start_visible = before));
+            }
+        });
+    }
+
+    /// Writes the start-up entry again for `visible` when there is one, and tells `done` whether
+    /// the choice may stand (a refusal has its toast; while an earlier write runs it is just no).
+    fn rewrite_start_up_entry(
+        self: &Rc<Self>,
+        visible: bool,
+        done: impl FnOnce(&Rc<Self>, bool) + 'static,
+    ) {
         self.refresh_autostart();
         let rewrite = self.keeps_autostart() && self.autostart_status.get() == AutostartStatus::On;
         if !rewrite {
-            self.act(|ctl| ctl.update_settings(|s| s.panel_start_visible = visible));
+            done(self, true);
             return;
         }
         if self.autostart_pending.replace(true) {
+            done(self, false);
             self.force_redraw();
             return;
         }
@@ -2151,11 +2196,10 @@ where
             Box::new(move |result| {
                 core.autostart_pending.set(false);
                 match result {
-                    Ok(()) => {
-                        core.act(|ctl| ctl.update_settings(|s| s.panel_start_visible = visible));
-                    }
+                    Ok(()) => done(&core, true),
                     Err(error) => {
                         crate::trace!("autostart rewrite: {error}");
+                        done(&core, false);
                         core.toast(ToastKind::Danger, error.toast());
                         core.force_redraw();
                     }
@@ -2267,7 +2311,7 @@ where
             }
             Ok(None) => window.invoke_close_master(),
             Err(problem) => {
-                window.set_master_problem(crate::unlock_binding::slint_problem(problem));
+                window.set_master_problem(crate::unlock_binding::slint_problem(&problem));
             }
         }
     }
@@ -2308,7 +2352,12 @@ where
         match result {
             Ok(()) => window.invoke_close_master(),
             Err(problem) => {
-                window.set_master_problem(crate::unlock_binding::slint_problem(problem));
+                if let MasterProblem::Unreadable(items) = &problem {
+                    window.set_master_unreadable(
+                        wording::unreadable_items(&window, items, MASTER_UNREADABLE_SHOWN).into(),
+                    );
+                }
+                window.set_master_problem(crate::unlock_binding::slint_problem(&problem));
             }
         }
     }
@@ -2911,6 +2960,8 @@ where
             .act(|ctl| ctl.update_settings(|s| s.panel_hide_on_blur = on)));
         wire!(on_dock_full_edge_toggled, |core, on| core
             .act(|ctl| ctl.set_dock_full_edge(on)));
+        wire!(on_picker_app_first_toggled, |core, on| core
+            .act(|ctl| ctl.update_settings(|s| s.picker_app_first = on)));
         wire!(on_screenshot_keep_panel_toggled, |core, on| core.act(
             |ctl| ctl.update_settings(|s| s.screenshot_keep_panel = on)
         ));
@@ -3263,6 +3314,9 @@ fn render(window: &ui::SettingsPage, previous: Option<&PageView>, view: &PageVie
     }
     if differs(&|p| p.dock_full_edge == view.dock_full_edge) {
         window.set_dock_full_edge(view.dock_full_edge);
+    }
+    if differs(&|p| p.picker_app_first == view.picker_app_first) {
+        window.set_picker_app_first(view.picker_app_first);
     }
     if differs(&|p| p.screenshot_keep_panel == view.screenshot_keep_panel) {
         window.set_screenshot_keep_panel(view.screenshot_keep_panel);

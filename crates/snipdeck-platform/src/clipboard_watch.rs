@@ -63,6 +63,17 @@ impl WatchGate {
 /// they are dropped (and wiped) and only the text goes on.
 pub const MAX_RICH_BYTES: usize = 1024 * 1024;
 
+/// What kind of content the clipboard holds, known without opening it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Holds {
+    /// Text, perhaps among others.
+    Text,
+    /// Something, but no text.
+    Other,
+    /// Nothing at all.
+    Nothing,
+}
+
 /// The text of a copy with its formatted flavours (`ClipboardText::read_rich`).
 #[derive(Clone, Default, PartialEq, Eq)]
 pub struct RichClip {

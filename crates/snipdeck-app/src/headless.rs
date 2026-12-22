@@ -169,6 +169,12 @@ impl DoctorHost for FolderDoctor<'_> {
         self.store.key_ring_exists().map_err(|e| e.to_string())
     }
 
+    fn plain_sensitive(&self) -> Result<usize, String> {
+        self.store
+            .count_plain_sensitive()
+            .map_err(|e| e.to_string())
+    }
+
     fn shortcuts_unset(&self) -> Vec<HotkeyAction> {
         let hotkeys = &self.settings.hotkeys;
         HotkeyAction::CORE

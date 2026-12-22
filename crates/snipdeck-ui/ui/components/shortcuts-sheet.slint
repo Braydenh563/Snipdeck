@@ -1,4 +1,5 @@
 import { Theme, Type, Space, Fonts, SystemLook } from "../theme.slint";
+import { SentenceTexts } from "../sentence_texts.slint";
 import { KeyCombo } from "keycap.slint";
 import { FormSection } from "form.slint";
 
@@ -20,7 +21,7 @@ component ShortcutLine inherits Rectangle {
     accessible-role: groupbox;
     accessible-label: root.title;
     accessible-description: root.keys.length == 0 ? @tr("Not set. Choose one in Settings > Shortcuts.")
-        : root.problem != "" ? root.spoken + ". " + root.problem : root.spoken;
+        : root.problem != "" ? SentenceTexts.join-stopped(root.spoken, root.problem) : root.spoken;
 
     row := HorizontalLayout {
         padding-top: Space.s1;
