@@ -43,7 +43,7 @@ pub enum AskError {
 struct Cut {
     plain: Vec<Range<usize>>,
     bodies: Vec<Range<usize>>,
-    /// A brace is never closed: what follows it is in neither list.
+    /// A brace has no partner. What follows one that is never closed is in neither list.
     broken: bool,
 }
 
@@ -60,6 +60,7 @@ fn cut(text: &str, is_template: bool) -> Cut {
     let bytes = text.as_bytes();
     let (mut plain, mut bodies) = (Vec::new(), Vec::new());
     let (mut from, mut i) = (0, 0);
+    let mut broken = false;
     while let Some(&b) = bytes.get(i) {
         if !matches!(b, b'{' | b'}') {
             i += 1;
@@ -89,6 +90,8 @@ fn cut(text: &str, is_template: bool) -> Cut {
                 }
                 bodies.push(open + 1..i);
                 i += 1;
+            } else {
+                broken = true;
             }
             from = i;
         }
@@ -97,7 +100,7 @@ fn cut(text: &str, is_template: bool) -> Cut {
     Cut {
         plain,
         bodies,
-        broken: false,
+        broken,
     }
 }
 
@@ -221,8 +224,8 @@ fn asks(text: &str, cut: &Cut, key: &str) -> bool {
     names(text, cut).any(|(kind, at)| ASKING.contains(&kind) && name_key(&text[at]) == key)
 }
 
-/// For each of `questions`, whether the template `text` asks it. `None` while a brace of `text` is
-/// not closed, as in the middle of typing one: what follows it cannot be told.
+/// For each of `questions`, whether the template `text` asks it. `None` while a brace of `text`
+/// has no partner, as in the middle of typing a placeholder: what is around it cannot be told.
 #[must_use]
 pub fn asked_among(text: &str, questions: &[String]) -> Option<Vec<bool>> {
     let cut = cut(text, true);
@@ -438,7 +441,9 @@ mod tests {
         let names = ["order".to_owned(), "Town".to_owned()];
         let asked = |text| asked_among(text, &names);
         assert_eq!(asked("{field:Order}"), Some(vec![true, false]));
-        assert_eq!(asked("{{ {number:Order} }"), Some(vec![true, false]));
+        assert_eq!(asked("{{ {number:Order} }}"), Some(vec![true, false]));
+        // A "{" typed right before a placeholder reads as "{{" until its "}" is there.
+        assert_eq!(asked("{{field:Order}"), None);
         assert_eq!(asked("Hi { {field:Order}"), None);
         assert_eq!(asked("{field:Order}, {da"), None);
     }
