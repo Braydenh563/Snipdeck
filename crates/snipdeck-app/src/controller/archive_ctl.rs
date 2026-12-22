@@ -133,6 +133,8 @@ pub(super) struct ImportRun {
     pub(super) key: Option<BackupKey>,
     /// The library's change counter when the snapshot was taken (see [`Rebuild::counter`]).
     pub(super) counter: u64,
+    /// The duplicate set was read a second time, the library having changed under the first.
+    pub(super) reread: bool,
 }
 
 /// The number a window uses for a running archive step: 1 a backup (the daily one or "Back up now"), 2 an export,
@@ -509,7 +511,7 @@ where
             (ArchiveOp::Salvage, made, Context::Rebuild(rebuild)) => {
                 self.finish_rebuild(*rebuild, made)
             }
-            (ArchiveOp::Decode, made, Context::Import(run)) => self.finish_import(&run, made),
+            (ArchiveOp::Decode, made, Context::Import(run)) => self.finish_import(*run, made),
             (ArchiveOp::Apply, made, Context::Apply(then)) => {
                 // The worker's transaction is over (committed, or rolled back by its error or
                 // its panic): this store writes again, and what it cached is stale.

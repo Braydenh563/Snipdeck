@@ -538,13 +538,23 @@ export global ToastTexts {
     }
     // `left-out`: sensitive items no key opened; `why` as in `LeftOutTexts`.
     // `brought-back`: items the library had and could not read, among `items`.
-    pure public function backup-restored(items: int, in-trash: int, left-out: int, why: int, brought-back: int) -> string {
+    // `mended`: items of the library whose damaged files were written again, not among `items`.
+    pure public function backup-restored(items: int, in-trash: int, left-out: int, why: int, brought-back: int, mended: int) -> string {
+        return mended == 0 ? restored-added(items, in-trash, left-out, why, brought-back)
+            : items == 0 && left-out == 0 ? restored-mended(mended)
+            : left-out == 0 && brought-back == 0 ? SentenceTexts.join-stopped(restored-count(items, in-trash), restored-mended(mended))
+            : SentenceTexts.join(restored-added(items, in-trash, left-out, why, brought-back), restored-mended(mended));
+    }
+    pure function restored-added(items: int, in-trash: int, left-out: int, why: int, brought-back: int) -> string {
         return brought-back == 0 ? restored-with-left-out(items, in-trash, left-out, why)
             : left-out == 0 ? SentenceTexts.join-stopped(restored-count(items, in-trash), restored-unread(brought-back))
             : SentenceTexts.join(restored-with-left-out(items, in-trash, left-out, why), restored-unread(brought-back));
     }
     pure function restored-unread(count: int) -> string {
         return @tr("{} item in this library could not be read and was brought back as a new item; the old one stays where it is." | "{} items in this library could not be read and were brought back as new items; the old ones stay where they are." % count, count);
+    }
+    pure function restored-mended(count: int) -> string {
+        return @tr("{} item with a damaged or missing file was repaired." | "{} items with damaged or missing files were repaired." % count, count);
     }
     pure function restored-with-left-out(items: int, in-trash: int, left-out: int, why: int) -> string {
         return left-out == 0 ? restored-count(items, in-trash)

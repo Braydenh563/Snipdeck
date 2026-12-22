@@ -136,6 +136,8 @@ pub struct ImportPreview {
     pub in_trash: usize,
     /// A restore: how many of the items are ones the library has and can no longer read.
     pub brought_back: usize,
+    /// A restore: how many of the library's items have a damaged file it would write again.
+    pub mended: usize,
     /// Tags that would be created.
     pub tags: usize,
     /// What will not be imported or needs a look (worded by `wording::import_warning_text`).
@@ -155,7 +157,7 @@ impl ImportPreview {
     /// Whether importing would change nothing.
     #[must_use]
     pub fn is_empty(&self) -> bool {
-        self.boards == 0 && self.lists == 0 && self.items == 0 && self.tags == 0
+        self.boards == 0 && self.lists == 0 && self.items == 0 && self.tags == 0 && self.mended == 0
     }
 }
 
@@ -984,6 +986,7 @@ where
             purpose,
             key,
             counter: self.store.change_counter(),
+            reread: false,
         };
         self.begin_running(job, Context::Import(Box::new(run)))
     }
@@ -1027,7 +1030,7 @@ where
     /// since it was taken; otherwise it is read again.
     pub(super) fn finish_import(
         &mut self,
-        run: &ImportRun,
+        mut run: ImportRun,
         made: Result<Made, JobError>,
     ) -> ArchiveEnd {
         // `None` in the error: the worker itself failed (no portable error to name).
@@ -1044,8 +1047,27 @@ where
             return ArchiveEnd::Imported(false);
         }
         let fresh = run.counter == self.store.change_counter();
+        // A preview of a library that changed is read again, on the worker: reading it here
+        // would hash its files on the UI thread. Once: a preview is advice, and the write
+        // reads for itself.
+        let again = run.purpose == ImportPurpose::Preview && !fresh && !run.reread;
+        let decoded = match decoded {
+            Ok(ready) if again => {
+                let work = Work::Reread(Some(Box::new(ready.decoded)));
+                let job = self.archive_job(ArchiveOp::Decode, work);
+                run.reread = true;
+                run.counter = self.store.change_counter();
+                return match self.begin_running(job, Context::Import(Box::new(run))) {
+                    Begun::Job(job) => ArchiveEnd::Again(job),
+                    Begun::Finished(end) => end,
+                    Begun::Refused => ArchiveEnd::ImportPreview(Err(ImportProblem::Failed)),
+                };
+            }
+            other => other,
+        };
         let ready = decoded.map(|ready| {
-            let known = fresh.then_some(ready.known);
+            let known = (fresh || run.reread && run.purpose == ImportPurpose::Preview)
+                .then_some(ready.known);
             (ready.decoded, known)
         });
         match run.purpose {
@@ -1129,6 +1151,7 @@ where
                     items: report.items_added,
                     in_trash: report.in_trash,
                     brought_back: report.brought_back,
+                    mended: report.mended,
                     left_out,
                 }
             } else {
@@ -1349,6 +1372,7 @@ fn previewed(mut report: ImportReport, left_out: Option<LeftOut>) -> ImportPrevi
         duplicates: report.duplicates_skipped,
         in_trash: report.in_trash,
         brought_back: report.brought_back,
+        mended: report.mended,
         tags: report.tags_added,
         warnings: report.warnings,
         warnings_dropped: report.warnings_dropped,

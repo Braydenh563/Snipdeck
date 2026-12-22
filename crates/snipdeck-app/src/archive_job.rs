@@ -37,7 +37,7 @@ use snipdeck_store::{BoardRepo, ItemRepo, ListRepo, Store, Trashable, crypto::Da
 use crate::{controller::ImportSource, failure::Cause, maintenance::JobError};
 
 /// What a job writes.
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub(crate) enum Work {
     /// Today's backup in `folder`, pruned to `keep` daily files (and the weekly and monthly
     /// copies); or, when `manual`, a backup file of its own.
@@ -67,6 +67,9 @@ pub(crate) enum Work {
         layout: BoardLayout,
         now: Timestamp,
     },
+    /// Reads the duplicate set again for what [`Work::Decode`] read, when the library changed
+    /// meanwhile (`None` once taken).
+    Reread(Option<Box<Decoded<'static>>>),
     /// Writes what was read into the library; what to write travels in [`Source::Apply`].
     Apply,
     /// The weekly integrity check.
@@ -438,6 +441,13 @@ impl ArchiveJob {
         };
         let mut older = lib.older_keys();
         older.append(&mut self.backup_keys);
+        if let Work::Reread(decoded) = &mut self.work {
+            let decoded = *decoded
+                .take()
+                .ok_or_else(|| JobError::other("nothing to read again"))?;
+            let ready = decoded.known_of(lib).map(|known| Ready { decoded, known });
+            return Ok(Made::Decoded(Box::new(ready)));
+        }
         match &self.work {
             Work::Decode {
                 source,
@@ -507,9 +517,11 @@ impl ArchiveJob {
                 }
                 Ok(Made::Backup(outcome))
             }
-            Work::Decode { .. } | Work::Rebuild { .. } | Work::Apply | Work::Check => {
-                Err(JobError::other("not an archive step"))
-            }
+            Work::Decode { .. }
+            | Work::Reread(_)
+            | Work::Rebuild { .. }
+            | Work::Apply
+            | Work::Check => Err(JobError::other("not an archive step")),
             Work::Export { path, now } => {
                 if let Some(parent) = path.parent() {
                     std::fs::create_dir_all(parent).map_err(|e| JobError {
@@ -535,7 +547,11 @@ impl ArchiveJob {
         match &self.work {
             Work::Export { path, .. } => Some(path),
             Work::Rebuild { salvage, .. } => Some(salvage),
-            Work::Backup { .. } | Work::Decode { .. } | Work::Apply | Work::Check => None,
+            Work::Backup { .. }
+            | Work::Decode { .. }
+            | Work::Reread(_)
+            | Work::Apply
+            | Work::Check => None,
         }
     }
 }

@@ -4826,6 +4826,11 @@ msgstr "A caixa de diálogo de arquivos não pôde ser aberta. Digite o caminho.
 msgid "The file is on another computer. Opening it may send that computer your Windows sign-in details, so open it only if you trust it."
 msgstr "O arquivo está em outro computador. Abri-lo pode enviar a esse computador seus dados de entrada do Windows; abra-o somente se confiar nele."
 
+msgid "The file of {} item in this library is damaged or missing and will be repaired from the backup."
+msgid_plural "The files of {} items in this library are damaged or missing and will be repaired from the backup."
+msgstr[0] "O arquivo de {} trecho desta biblioteca está danificado ou ausente e será reparado a partir do backup."
+msgstr[1] "Os arquivos de {} trechos desta biblioteca estão danificados ou ausentes e serão reparados a partir do backup."
+
 msgid "The first {} of {} colours."
 msgstr "As primeiras {} de {} cores."
 
@@ -6427,6 +6432,11 @@ msgid "{} item unpinned"
 msgid_plural "{} items unpinned"
 msgstr[0] "{} trecho desafixado"
 msgstr[1] "{} trechos desafixados"
+
+msgid "{} item with a damaged or missing file was repaired."
+msgid_plural "{} items with damaged or missing files were repaired."
+msgstr[0] "{} trecho com arquivo danificado ou ausente foi reparado."
+msgstr[1] "{} trechos com arquivos danificados ou ausentes foram reparados."
 
 msgid "{} item with an attachment that could not be read was left out when this file was made."
 msgid_plural "{} items with an attachment that could not be read were left out when this file was made."

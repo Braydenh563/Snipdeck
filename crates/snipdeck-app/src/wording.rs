@@ -653,6 +653,7 @@ where
             items,
             in_trash,
             brought_back,
+            mended,
             left_out,
         } => t.invoke_backup_restored(
             count(*items),
@@ -660,6 +661,7 @@ where
             left_out.map_or(0, |left| count(left.count)),
             left_out.map_or(0, |left| left_out_code(left.why)),
             count(*brought_back),
+            count(*mended),
         ),
         ToastMessage::RestoreFailed(cause) => t.invoke_restore_failed(cause.code()),
         ToastMessage::DatabaseRebuilt {

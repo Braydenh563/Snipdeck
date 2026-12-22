@@ -931,6 +931,7 @@ struct ImportLines {
     duplicates: i32,
     in_trash: i32,
     brought_back: i32,
+    mended: i32,
     triggers: i32,
     trigger_list: String,
     warnings: Vec<snipdeck_portable::Warning>,
@@ -974,6 +975,7 @@ impl ImportLines {
                 lines.duplicates = to_i32(p.duplicates);
                 lines.in_trash = to_i32(p.in_trash);
                 lines.brought_back = to_i32(p.brought_back);
+                lines.mended = to_i32(p.mended);
                 lines.triggers = to_i32(p.triggers_total);
                 lines.trigger_list = trigger_line(&p.triggers, p.triggers_total);
                 lines.warnings = p.warnings.iter().take(WARNINGS_SHOWN).cloned().collect();
@@ -3153,6 +3155,7 @@ fn render_import(window: &ui::SettingsPage, i: &ImportLines) {
     window.set_import_duplicates(i.duplicates);
     window.set_import_in_trash(i.in_trash);
     window.set_import_brought_back(i.brought_back);
+    window.set_import_mended(i.mended);
     window.set_import_triggers(i.triggers);
     window.set_import_trigger_list(i.trigger_list.as_str().into());
     window.set_import_warnings(model(

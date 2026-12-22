@@ -4788,6 +4788,10 @@ msgstr "ファイルダイアログを開けませんでした。代わりにパ
 msgid "The file is on another computer. Opening it may send that computer your Windows sign-in details, so open it only if you trust it."
 msgstr "このファイルは別のコンピューターにあります。開くと Windows のサインイン情報がそのコンピューターに送られる場合があります。信頼できる場合にのみ開いてください。"
 
+msgid "The file of {} item in this library is damaged or missing and will be repaired from the backup."
+msgid_plural "The files of {} items in this library are damaged or missing and will be repaired from the backup."
+msgstr[0] "このライブラリの {} 件のスニペットのファイルが破損しているか見つからないため、バックアップから修復します。"
+
 msgid "The first {} of {} colours."
 msgstr "{}色目まで（全{}色）。"
 
@@ -6356,6 +6360,10 @@ msgstr[0] "テキスト以外（画像やファイル）の {} 件のスニペ�
 msgid "{} item unpinned"
 msgid_plural "{} items unpinned"
 msgstr[0] "{} 件のスニペットのピン留めを解除しました"
+
+msgid "{} item with a damaged or missing file was repaired."
+msgid_plural "{} items with damaged or missing files were repaired."
+msgstr[0] "ファイルが破損または欠落していた {} 件のスニペットを修復しました。"
 
 msgid "{} item with an attachment that could not be read was left out when this file was made."
 msgid_plural "{} items with an attachment that could not be read were left out when this file was made."
