@@ -718,6 +718,68 @@ fn a_long_item_text_in_the_editor_shows_a_scrollbar_and_scrolls_by_key() {
     assert_eq!(home, top0, "Ctrl+Home returns to the first line");
 }
 
+/// The Content field keeps its selection when the keyboard moves to another control, and the text stays where the user
+/// scrolled it (selecting scrolls to the caret).
+#[allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "pixel arithmetic: positions are small and non-negative"
+)]
+#[test]
+fn leaving_a_scrolled_text_with_a_selection_does_not_scroll_it_back() {
+    use i_slint_backend_testing::{AccessibleRole, ElementHandle};
+    use slint::platform::WindowEvent;
+    use std::fmt::Write as _;
+    let mut lines = String::new();
+    for n in 0..200 {
+        writeln!(lines, "Line number {n}").expect("a string takes it");
+    }
+    let h = item(ITEM, false);
+    h.component.set_content(lines.trim_end().into());
+    // Open from the start, so moving the keyboard to it changes no layout.
+    h.component.invoke_open_find();
+    h.settle();
+    h.component.invoke_place_selection(0, 4);
+    h.settle();
+    let field = ElementHandle::find_by_accessible_label(&h.component, "Content")
+        .find(|e| e.accessible_role() == Some(AccessibleRole::TextInput))
+        .expect("the content field");
+    let (p, s) = (field.absolute_position(), field.size());
+    // The text's own pixels: inside the border and the focus ring, left of the scrollbar.
+    let text = |f: &Frame| -> Vec<_> {
+        (p.y as u32 + 8..(p.y + s.height) as u32 - 8)
+            .flat_map(|y| (p.x as u32 + 8..p.x as u32 + 160).map(move |x| (x, y)))
+            .map(|(x, y)| f.pixel(x, y))
+            .collect()
+    };
+    let top = text(&render(&h));
+    let position = slint::LogicalPosition::new(p.x + 40.0, p.y + 40.0);
+    let wheel = |delta_y: f32| {
+        h.component
+            .window()
+            .dispatch_event(WindowEvent::PointerScrolled {
+                position,
+                delta_x: 0.0,
+                delta_y,
+            });
+        h.settle();
+    };
+    wheel(-400.0);
+    let scrolled = text(&render(&h));
+    assert!(top != scrolled, "the wheel scrolled the text");
+    h.component.invoke_open_find();
+    h.settle();
+    assert!(
+        text(&render(&h)) == scrolled,
+        "the text stayed where it was"
+    );
+    wheel(4000.0);
+    assert!(
+        text(&render(&h)) == top,
+        "and the selection is still drawn at the top"
+    );
+}
+
 #[test]
 fn item_editor_footer_is_a_surface_below_the_page() {
     let h = item(ITEM, false);

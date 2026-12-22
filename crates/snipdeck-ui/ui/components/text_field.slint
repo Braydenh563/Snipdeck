@@ -152,8 +152,13 @@ export component TextField inherits VerticalLayout {
     changed has-focus => {
         if (input.has-focus) {
             root.focused-anchor = input.anchor-position-byte-offset;
-        } else if (root.keep-selection) {
+        } else if (root.keep-selection && root.focused-anchor != input.anchor-position-byte-offset) {
+            // Selecting scrolls to the caret: the text stays where the user scrolled it.
+            let x = flick.content-x;
+            let y = flick.content-y;
             input.set-selection-offsets(root.focused-anchor, input.cursor-position-byte-offset);
+            flick.content-x = x;
+            flick.content-y = y;
         }
         if (root.release-on-blur && !input.has-focus) {
             input.clear-focus();
