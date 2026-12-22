@@ -42,41 +42,38 @@ where
             return;
         };
         slot.problems = Problems::default();
-        match self.save_item(&mut slot, input) {
-            Ok((list, overlaps)) => {
+        if let Ok((list, overlaps)) = self.save_item(&mut slot, input) {
+            self.clear_draft(&slot);
+            self.show_toast(if let Some(other) = overlaps {
+                Toast {
+                    kind: ToastKind::Danger,
+                    message: ToastMessage::TriggerOverlaps { other },
+                }
+            } else {
+                Toast {
+                    kind: ToastKind::Success,
+                    message: ToastMessage::Saved { list },
+                }
+            });
+            // After the toast: a waiting editor that cannot be brought back says so over it.
+            match slot.target {
+                ItemTarget::Item(id) => self.protect_typed_text(&[id]),
+                ItemTarget::New => self.parked_editor_next(),
+            }
+            self.library_changed();
+        } else {
+            // The item was deleted, or its Add undone, behind the editor: the next Save makes
+            // a new item of what was typed.
+            if slot.problems.banner == Some(EditorProblem::Save(SaveFailure::ItemGone))
+                && item_editor::is_text_kind(slot.original_kind)
+            {
                 self.clear_draft(&slot);
-                self.show_toast(if let Some(other) = overlaps {
-                    Toast {
-                        kind: ToastKind::Danger,
-                        message: ToastMessage::TriggerOverlaps { other },
-                    }
-                } else {
-                    Toast {
-                        kind: ToastKind::Success,
-                        message: ToastMessage::Saved { list },
-                    }
-                });
-                // After the toast: a waiting editor that cannot be brought back says so over it.
-                match slot.target {
-                    ItemTarget::Item(id) => self.protect_typed_text(&[id]),
-                    ItemTarget::New => self.parked_editor_next(),
-                }
-                self.library_changed();
+                self.becomes_new(&mut slot);
+                slot.fields = input.clone();
+                self.item_editor_seq += 1;
+                slot.seq = self.item_editor_seq;
             }
-            Err(()) => {
-                // The item was deleted, or its Add undone, behind the editor: the next Save makes
-                // a new item of what was typed.
-                if slot.problems.banner == Some(EditorProblem::Save(SaveFailure::ItemGone))
-                    && item_editor::is_text_kind(slot.original_kind)
-                {
-                    self.clear_draft(&slot);
-                    self.becomes_new(&mut slot);
-                    slot.fields = input.clone();
-                    self.item_editor_seq += 1;
-                    slot.seq = self.item_editor_seq;
-                }
-                self.item_editor = Some(slot);
-            }
+            self.item_editor = Some(slot);
         }
     }
 

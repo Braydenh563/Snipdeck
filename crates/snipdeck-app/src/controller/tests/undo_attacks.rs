@@ -894,7 +894,7 @@ fn run_out_of_order(seed: u64) -> Result<(), String> {
     w.ctl.history.clear();
     // The last paste's toast would take its row out again, as it should.
     w.ctl.undo = None;
-    let mut rows = rows_in_order(&w).len();
+    let mut rows = rows_in_order(&w);
     for n in 100..160 {
         match r.below(12) {
             0 | 1 => {
@@ -918,7 +918,7 @@ fn run_out_of_order(seed: u64) -> Result<(), String> {
             }
             7 if r.below(3) == 0 => {
                 erase_some(&mut w, &mut r);
-                rows = rows_in_order(&w).len();
+                rows = stored(&w, &rows);
                 log.push("purge".to_owned());
             }
             _ => {
@@ -929,10 +929,12 @@ fn run_out_of_order(seed: u64) -> Result<(), String> {
         let said = message(&w);
         super::undo_seats::sound(&w)
             .map_err(|e| format!("seed {seed}: {e} ({said:?})\nlog {log:?}"))?;
-        let now = rows_in_order(&w).len();
-        if now != rows {
+        // By id, because the list of trashed rows leaves the sensitive ones out.
+        let left = stored(&w, &rows).len();
+        if left != rows.len() {
             return Err(format!(
-                "seed {seed}: {rows} rows became {now} ({said:?})\nlog {log:?}"
+                "seed {seed}: {} rows became {left} ({said:?})\nlog {log:?}",
+                rows.len()
             ));
         }
     }

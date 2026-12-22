@@ -424,7 +424,11 @@ fn apply(
             let up = to.as_ref().map(Membership::outermost_first);
             b.renest(*group, &up.unwrap_or_default(), &place.1)?;
         }
-        Change::Rejoin { group, items } => b.rejoin(*group, items)?,
+        Change::Rejoin {
+            group,
+            items,
+            groups,
+        } => b.rejoin(*group, items, groups)?,
         Change::Rename { after, .. } => b.update_group(after)?,
         Change::MoveRun { group, place, .. } => b.put_run(*group, &place.1)?,
         Change::Join { item, group, .. } => b.join_group(*item, *group, GroupEnd::First)?,

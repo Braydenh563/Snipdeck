@@ -363,14 +363,16 @@ pub enum Change {
         /// Where its rows were, and where they went.
         place: (RunPlace, RunPlace),
     },
-    /// These items were in the Trash when their group was dissolved ([`Change::Ungroup`], next in
-    /// the step): Undo, which has made the group again by then, puts those still there back in
-    /// it. Its own inverse, and it names no item: restoring one does not depend on it.
+    /// These items, and every item of these nested groups, were in the Trash when their group was
+    /// dissolved ([`Change::Ungroup`], next in the step): Undo, which has made the group again by
+    /// then, puts those still there back in it. Its own inverse, and it names no item: restoring one does not depend on it.
     Rejoin {
         /// The group.
         group: GroupId,
         /// The items.
         items: Vec<ItemId>,
+        /// The nested groups.
+        groups: Vec<GroupId>,
     },
     /// An item joined a group at its top (dragged onto the header). Undoing it is
     /// [`Change::Leave`].
@@ -527,10 +529,7 @@ impl Change {
                 list: *list,
                 place: (place.1.clone(), place.0.clone()),
             },
-            Self::Rejoin { group, items } => Self::Rejoin {
-                group: *group,
-                items: items.clone(),
-            },
+            Self::Rejoin { .. } => self.clone(),
             Self::Join {
                 item,
                 group,
@@ -617,17 +616,27 @@ impl Change {
         }
     }
 
-    /// Whether the change is only about how groups and their rows lie, and holds nothing of what
-    /// is in an item.
-    fn is_layout(&self) -> bool {
-        matches!(
-            self,
-            Self::MoveRun { .. }
-                | Self::Reparent { .. }
-                | Self::Group { .. }
-                | Self::Ungroup { .. }
-                | Self::Rejoin { .. }
-        )
+    /// Whether the change puts rows of a group back by where they and their neighbours lay, and one
+    /// of `items` is among those.
+    fn lays_out(&self, items: &[ItemId]) -> bool {
+        let any = |rows: &[ItemId]| rows.iter().any(|r| items.contains(r));
+        match self {
+            Self::MoveRun { place, .. } | Self::Reparent { place, .. } => [&place.0, &place.1]
+                .iter()
+                .any(|p| any(&p.rows) || any(&p.around)),
+            Self::Group { members, .. } | Self::Ungroup { members, .. } => any(members),
+            Self::Rejoin { items, .. } => any(items),
+            _ => false,
+        }
+    }
+
+    /// The groups an item goes back into, or comes out of: undoing the change can make them again.
+    fn member_of(&self) -> Option<&Membership> {
+        match self {
+            Self::Regroup { group, .. } => group.as_ref(),
+            Self::Join { from_group, .. } | Self::Leave { from_group, .. } => from_group.as_ref(),
+            _ => None,
+        }
     }
 
     /// The items, lists and boards this change names (and the siblings it places next to): what
@@ -892,8 +901,17 @@ impl Step {
                 .iter()
                 .any(|c| matches!(c, Change::Place { from, .. } | Change::Join { from, .. } if from.list == list))
         });
+        // Undoing `other` would make a group again that this step dissolved.
+        let dissolved = self.changes.iter().any(|change| {
+            let Change::Ungroup { group, .. } = change else {
+                return false;
+            };
+            (other.changes.iter().filter_map(Change::member_of))
+                .any(|m| m.outermost_first().iter().any(|g| g.id == group.id))
+        });
         let inside: &[Trashable] = if redo { &mine.inside } else { &[] };
         group_where_it_was
+            || dissolved
             || mine.all_items().iter().any(|id| theirs_all.contains(id))
             || mine.stored.iter().chain(inside).any(|t| {
                 matches!(t, Trashable::List(_) | Trashable::Board(_))
@@ -1230,9 +1248,12 @@ impl History {
         };
         let named = barrier.items();
         let keep = |s: &mut Step| {
-            // Where a group lies tells nothing of the text, and half a group's move splits it.
-            s.changes.iter().all(Change::is_layout)
-                || !s.overlaps(&barrier)
+            // A row's own steps go, so a group's move or ungrouping around it no longer fits the
+            // rows it would be undone on.
+            if s.changes.iter().any(|c| c.lays_out(&named)) {
+                return false;
+            }
+            !s.overlaps(&barrier)
                 || (s.forget_gone(&mut |t| matches!(t, Trashable::Item(id) if named.contains(&id)))
                     && !s.overlaps(&barrier))
         };

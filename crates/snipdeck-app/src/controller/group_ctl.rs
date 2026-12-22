@@ -649,19 +649,24 @@ where
         };
         // The groups nested in it go up to its parent, as do its own members.
         let gone = self.store.atomically(|b| {
-            let parts = b.hidden_parts(run.group.id)?;
+            let hidden = b.hidden_parts(run.group.id)?;
+            let children: Vec<_> = (b.groups_of(run.group.list_id)?.into_iter())
+                .filter(|r| r.group.parent == Some(run.group.id))
+                .map(|r| r.group.id)
+                .collect();
             b.delete_group(run.group.id, GroupDelete::Keep)?;
-            Ok(parts)
+            Ok((hidden, children))
         });
-        let Ok((trashed, children)) = gone else {
+        let Ok(((items, groups), children)) = gone else {
             self.show_toast(failed());
             return;
         };
         let mut changes = Vec::new();
-        if !trashed.is_empty() {
+        if !(items.is_empty() && groups.is_empty()) {
             changes.push(Change::Rejoin {
                 group: run.group.id,
-                items: trashed,
+                items,
+                groups,
             });
         }
         changes.push(Change::Ungroup {

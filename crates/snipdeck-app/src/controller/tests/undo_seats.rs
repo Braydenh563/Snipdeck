@@ -189,9 +189,10 @@ fn undo_of_a_group_move_takes_a_restored_member_back_in() {
     assert_eq!(runs(&w, list), [3], "one block, with Two in it");
 }
 
-/// Undo stops at an edit of a sensitive member; the move of its group is still taken back whole.
+/// Undo stops at an edit of a sensitive member, and the older move of its group goes with it: the
+/// group stays whole where it is.
 #[test]
-fn undo_past_a_sensitive_edit_moves_the_whole_group() {
+fn undo_past_a_sensitive_edit_leaves_the_whole_group_where_it_is() {
     let (w, list) = open();
     let mut w = undo_lock::with_keys(w);
     let two = w.ids[1];
@@ -209,7 +210,10 @@ fn undo_past_a_sensitive_edit_moves_the_whole_group() {
     let said = w.ctl.toast.as_ref().map(|t| &t.toast.message);
     assert_eq!(said, Some(&ToastMessage::UndoStopped));
     w.ctl.undo();
-    assert_eq!(titles(&w, list), ALL);
+    assert_eq!(
+        titles(&w, list),
+        ["Greeting", "Five", "One", "Two", "Three"]
+    );
     assert_eq!(runs(&w, list), [3]);
 }
 

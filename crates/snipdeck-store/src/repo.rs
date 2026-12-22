@@ -82,7 +82,8 @@ pub trait GroupRepo {
 
     /// Makes the group again where it was (for undo): `members` become its own members and
     /// `children` are nested in it again, without moving any row. It may have no member of its
-    /// own. Fails if the result would split a run.
+    /// own. Fails if the result would split a run or hold a row of another list, or if nothing
+    /// is left of the group.
     fn restore_group(
         &mut self,
         group: &Group,
@@ -105,7 +106,8 @@ pub trait GroupRepo {
 
     /// Puts the group's run back where it was, as one block, for undo. The rows it lay between
     /// need not all be there still: the nearest that is decides. A live row that lies between two
-    /// of the run joins it.
+    /// of the run joins it. Fails if any group of the list would end up split, or with a row of
+    /// another list.
     fn put_run(&mut self, id: GroupId, place: &RunPlace) -> Result<()>;
 
     /// Nests the group in the last of `up` (outermost first; the ones that are gone are made again)
@@ -117,12 +119,13 @@ pub trait GroupRepo {
     fn rejoin_made(&mut self, item: ItemId, groups: &[Group]) -> Result<()>;
 
     /// What dissolving the group changes that [`GroupRepo::groups_of`] does not show: its own
-    /// members in the Trash, top to bottom, and every group nested directly in it.
+    /// members in the Trash, top to bottom, and the groups nested directly in it with no live row.
     fn hidden_parts(&self, id: GroupId) -> Result<(Vec<ItemId>, Vec<GroupId>)>;
 
     /// Makes `items`, which were in the group when it was dissolved, its members again: the ones in
-    /// the Trash, and the ones restored since that lie next to its run. The others are left alone.
-    fn rejoin(&mut self, id: GroupId, items: &[ItemId]) -> Result<()>;
+    /// the Trash, and the ones restored since that lie next to its run. The same for `groups`, which
+    /// were nested in it. The others are left alone.
+    fn rejoin(&mut self, id: GroupId, items: &[ItemId], groups: &[GroupId]) -> Result<()>;
 
     /// Overwrites the group's name, collapsed flag and colour (not its place in the nesting).
     fn update_group(&mut self, group: &Group) -> Result<()>;

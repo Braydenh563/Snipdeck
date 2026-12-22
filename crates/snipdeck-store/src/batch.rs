@@ -586,8 +586,8 @@ macro_rules! repo_impls {
                 groups::hidden_parts(self.reader().conn, id)
             }
 
-            fn rejoin(&mut self, id: GroupId, items: &[ItemId]) -> Result<()> {
-                self.writer(|cx| groups::rejoin(cx, id, items))
+            fn rejoin(&mut self, id: GroupId, items: &[ItemId], groups: &[GroupId]) -> Result<()> {
+                self.writer(|cx| groups::rejoin(cx, id, items, groups))
             }
 
             fn update_group(&mut self, group: &Group) -> Result<()> {
