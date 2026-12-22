@@ -438,7 +438,9 @@ mod imp {
                 Err(e) => return Err(format!("single-instance guard: {e}")),
             }
         }
-        let clipboard = WinClipboard::new().map_err(|e| format!("clipboard service: {e}"))?;
+        // Without an instance there is no other copy to keep apart from.
+        let clipboard = WinClipboard::new(instance.map_or("single", |i| i.id))
+            .map_err(|e| format!("clipboard service: {e}"))?;
         // The Recent inbox's listener (UNVERIFIED on Windows). It reads nothing until the
         // controller opens the gate, which it does only for an opted-in, unpaused inbox.
         let recent_gate = WatchGate::new();

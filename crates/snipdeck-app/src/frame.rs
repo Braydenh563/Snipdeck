@@ -65,6 +65,29 @@ impl Monitor {
 }
 
 impl Monitor {
+    /// Whether two ids name the same display, whatever its resolution was each time.
+    #[must_use]
+    pub fn same_display(a: &str, b: &str) -> bool {
+        let name = |id: &str| id.rsplit_once(' ').map_or(id, |(name, _)| name).to_owned();
+        name(a) == name(b)
+    }
+
+    /// The middle of the work area.
+    #[must_use]
+    pub fn centre(&self) -> (i32, i32) {
+        let a = self.work_area;
+        (
+            a.x.saturating_add_unsigned(a.w / 2),
+            a.y.saturating_add_unsigned(a.h / 2),
+        )
+    }
+
+    /// The scale in whole percent, 100 where the host gave nonsense.
+    #[must_use]
+    pub fn scale_percent(&self) -> u32 {
+        scaled(100, self.scale)
+    }
+
     /// Whether the physical point is inside the work area.
     #[must_use]
     pub fn holds(&self, x: i32, y: i32) -> bool {
@@ -142,6 +165,7 @@ impl Rect {
             docked_flat: None,
             along: edge.map(|e| self.along(e).start),
             other_along: Vec::new(),
+            scale_percent: Some(monitor.scale_percent()),
         }
     }
 

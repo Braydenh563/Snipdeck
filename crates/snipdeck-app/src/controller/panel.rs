@@ -1027,8 +1027,14 @@ where
             }
             return self.dock_on_monitor(monitor);
         }
+        if self.monitor_gone(monitor) {
+            // The system moved it here because its monitor went away or changed resolution: it
+            // goes where this one remembers it, and that memory is not touched.
+            self.frame_keys = None;
+            return self.dock_on_monitor(monitor);
+        }
         self.monitor = Some(monitor.clone());
-        let stored = self.stored_geometry(monitor).cloned();
+        let stored = self.stored_geometry(monitor);
         let Some((edge, old)) = stored.as_ref().and_then(|g| Some((g.edge?, g))) else {
             let mut clamped = frame::clamp(frame, monitor);
             if !resized {
@@ -1089,20 +1095,26 @@ where
     }
 
     /// Where the Panel was last put on `monitor`, fitted to it (it may have changed size). A
-    /// docked Panel is placed flush with its edge. A monitor the Panel was never left on (the
-    /// one it was on is gone, or changed resolution) gets the newest place stored anywhere,
+    /// docked Panel is placed flush with its edge. A display that changed
+    /// resolution keeps its place and its dock. A monitor the Panel was never left on (the
+    /// one it was on is gone) gets the newest place stored anywhere,
     /// at its floating size and brought inside this monitor's work area.
     #[must_use]
     pub fn placement(&self, monitor: &Monitor) -> Option<Rect> {
         let Some(g) = self.stored_geometry(monitor) else {
-            let mut last = self.settings.panel_geometry.last()?.clone();
+            let mut last = self
+                .settings
+                .panel_geometry
+                .last()?
+                .clone()
+                .read_on(monitor);
             // An older version's full-height dock is not as tall as this screen.
             super::dock_ctl::mend_full_height(&mut last, monitor);
             return Some(frame::clamp(Rect::of(&last), monitor));
         };
         Some(match g.edge {
-            Some(edge) => self.dock_open(g, edge, monitor),
-            None => frame::clamp(Rect::of(g), monitor),
+            Some(edge) => self.dock_open(&g, edge, monitor),
+            None => frame::clamp(Rect::of(&g), monitor),
         })
     }
 

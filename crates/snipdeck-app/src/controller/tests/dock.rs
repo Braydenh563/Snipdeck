@@ -1687,6 +1687,160 @@ fn a_tucked_panel_follows_a_work_area_that_changed_under_it() {
     assert!(w.ctl.view().dock_collapsed);
 }
 
+/// `display()` at another resolution.
+fn display_at(w: u32, h: u32) -> frame::Monitor {
+    frame::Monitor {
+        id: frame::Monitor::id_of("DISPLAY1", w, h),
+        work_area: Rect {
+            x: 0,
+            y: 0,
+            w,
+            h: h - 40,
+        },
+        ..display()
+    }
+}
+
+/// The open dock on the right edge of `monitor`, and its tab.
+fn right_dock_on(monitor: &frame::Monitor) -> (Rect, Rect) {
+    let open = frame::docked_rect(
+        DockEdge::Right,
+        monitor.work_area,
+        (FLOATING.w, FLOATING.h),
+        1.0,
+        Some(FLOATING.y),
+        false,
+    );
+    let along = open.along(DockEdge::Right);
+    let tab = frame::handle_rect(DockEdge::Right, monitor.work_area, along, 1.0);
+    (open, tab)
+}
+
+#[test]
+fn a_tucked_tab_moves_to_the_new_edge_when_the_resolution_changes() {
+    for (width, height) in [(2560, 1440), (1280, 720), (1080, 1920)] {
+        let changed = display_at(width, height);
+        assert!(frame::Monitor::same_display(&changed.id, &display().id));
+        let (open, tab) = right_dock_on(&changed);
+        // No window is told: the dock's timer sees it.
+        let mut w = docked(DockTrigger::Both, DockEdge::Right);
+        w.ctl.dock_event(DockEvent::Hotkey);
+        w.targets.set_monitors(vec![display()]);
+        assert_eq!(w.ctl.dock_tick(), Vec::new());
+        w.targets.set_monitors(vec![changed.clone()]);
+        assert_eq!(w.ctl.dock_tick(), place(tab), "{width}x{height}");
+        assert_eq!(w.ctl.frame_moved(&changed, tab), Vec::new());
+        assert_eq!(w.ctl.dock_tick(), Vec::new(), "once");
+        assert_eq!(w.ctl.dock_edge(), Some(DockEdge::Right));
+        assert!(w.ctl.view().dock_collapsed, "it does not unfold unasked");
+        assert_eq!(w.ctl.dock_event(DockEvent::HandleClick), place(open));
+        // Windows moved the tab and the window says so first.
+        let mut w = docked(DockTrigger::Both, DockEdge::Right);
+        w.ctl.dock_event(DockEvent::Hotkey);
+        w.targets.set_monitors(vec![changed.clone()]);
+        assert_eq!(w.ctl.frame_moved(&changed, tab), place(tab));
+        assert!(w.ctl.view().dock_collapsed);
+        // And back.
+        w.targets.set_monitors(vec![display()]);
+        assert_eq!(
+            w.ctl.frame_moved(&display(), tab),
+            place(handle(DockEdge::Right))
+        );
+        assert!(w.ctl.view().dock_collapsed);
+    }
+}
+
+#[test]
+fn an_open_docked_panel_stays_on_its_edge_when_the_resolution_changes() {
+    let changed = display_at(1280, 720);
+    let (open, _) = right_dock_on(&changed);
+    let mut w = docked(DockTrigger::Both, DockEdge::Right);
+    w.targets.set_monitors(vec![changed.clone()]);
+    let moved = Rect {
+        x: 960,
+        ..open_rect(DockEdge::Right)
+    };
+    assert_eq!(w.ctl.frame_moved(&changed, moved), place(open));
+    assert_eq!(w.ctl.dock_edge(), Some(DockEdge::Right));
+    assert_eq!(w.ctl.frame_moved(&changed, open), Vec::new(), "once");
+}
+
+#[test]
+fn undocking_or_a_reset_at_a_new_resolution_is_not_undone_by_the_old_one() {
+    let mut w = docked(DockTrigger::Both, DockEdge::Right);
+    let changed = display_at(2560, 1440);
+    w.targets.set_monitors(vec![changed.clone()]);
+    w.ctl.restore_frame(&changed);
+    w.ctl.dock_to(None);
+    assert_eq!(w.ctl.dock_edge(), None);
+    let mut w = docked(DockTrigger::Both, DockEdge::Right);
+    w.ctl.restore_frame(&changed);
+    assert_eq!(w.ctl.dock_edge(), Some(DockEdge::Right));
+    w.ctl.reset_panel_geometry();
+    assert_eq!(w.ctl.dock_edge(), None);
+}
+
+#[test]
+fn an_open_panel_whose_monitor_went_away_goes_where_the_other_one_remembers_it() {
+    let there = Rect {
+        x: 2500,
+        y: 300,
+        w: 460,
+        h: 700,
+    };
+    for edge in [None, Some(DockEdge::Right)] {
+        let mut w = match edge {
+            None => floating(DockTrigger::Both),
+            Some(edge) => docked(DockTrigger::Both, edge),
+        };
+        w.targets.set_monitors(vec![display(), second_display()]);
+        let remembered = w.ctl.placement(&display()).expect("a place");
+        // The user takes it to the second display: both are there, so that is remembered.
+        w.ctl.frame_moved(&second_display(), there);
+        assert_eq!(w.ctl.placement(&second_display()), Some(there));
+        let stored = |w: &World| {
+            let all = &w.ctl.settings().panel_geometry;
+            all.iter().find(|g| g.monitor_id == display().id).cloned()
+        };
+        let before = stored(&w);
+        // The cable is pulled: Windows moves the window.
+        w.targets.set_monitors(vec![display()]);
+        let landed = Rect { x: 580, ..there };
+        assert_eq!(w.ctl.frame_moved(&display(), landed), place(remembered));
+        assert_eq!(stored(&w), before, "what it remembers is untouched");
+        assert_eq!(w.ctl.dock_edge(), edge);
+    }
+}
+
+#[test]
+fn a_size_stored_at_one_scale_is_the_same_size_at_another() {
+    let mut w = floating(DockTrigger::Both);
+    w.ctl.dock_to(Some(DockEdge::Right));
+    w.ctl.dock_to(None);
+    let at = |scale| frame::Monitor { scale, ..display() };
+    let size = |w: &World, scale| {
+        let p = w.ctl.placement(&at(scale)).expect("a place");
+        (p.w, p.h)
+    };
+    assert_eq!(size(&w, 1.0), (320, 500));
+    assert_eq!(size(&w, 1.5), (480, 750));
+    // Stored at 150 % it comes back at 100 %.
+    w.ctl.frame_changed(
+        &at(1.5),
+        Rect {
+            w: 480,
+            h: 750,
+            ..FLOATING
+        },
+    );
+    assert_eq!(size(&w, 1.5), (480, 750));
+    assert_eq!(size(&w, 1.0), (320, 500));
+    // An older version stored no scale: its sizes are read as they are.
+    w.ctl
+        .update_settings(|s| s.panel_geometry[0].scale_percent = None);
+    assert_eq!(size(&w, 1.0), (480, 750));
+}
+
 #[test]
 fn a_resize_under_way_holds_the_docked_panel_out() {
     let mut w = docked(DockTrigger::Both, DockEdge::Right);

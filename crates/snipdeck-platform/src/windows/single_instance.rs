@@ -48,8 +48,9 @@ use windows::Win32::System::Memory::{
 };
 use windows::Win32::System::Threading::{
     CreateEventW, CreateMutexW, EVENT_MODIFY_STATE, GetCurrentProcess, GetCurrentProcessId,
-    INFINITE, OpenEventW, OpenProcess, OpenProcessToken, PROCESS_SYNCHRONIZE, ReleaseMutex,
-    ResetEvent, SetEvent, WaitForMultipleObjects, WaitForSingleObject,
+    INFINITE, OpenEventW, OpenMutexW, OpenProcess, OpenProcessToken, PROCESS_SYNCHRONIZE,
+    ReleaseMutex, ResetEvent, SYNCHRONIZATION_SYNCHRONIZE, SetEvent, WaitForMultipleObjects,
+    WaitForSingleObject,
 };
 use windows::Win32::UI::WindowsAndMessaging::AllowSetForegroundWindow;
 use windows::core::{HSTRING, PCWSTR, PWSTR};
@@ -640,6 +641,25 @@ fn hand_over(objects: &Objects, request: &Request) -> WaitEvent {
         WaitEvent::TimedOut
     } else {
         WaitEvent::NotReached
+    }
+}
+
+/// Whether a Snipdeck is running for `app_id`. Only an error that says the mutex is not there
+/// counts as no: a copy that cannot be asked about is one to leave alone.
+#[must_use]
+pub fn is_running(app_id: &str) -> bool {
+    let Ok(name) = mutex_name(app_id) else {
+        return false;
+    };
+    let name = HSTRING::from(name);
+    // SAFETY: `name` is a NUL-terminated wide string that outlives the call; the handle is not
+    // inheritable and is closed by `Handle`. Opening does not take the mutex.
+    match unsafe { OpenMutexW(SYNCHRONIZATION_SYNCHRONIZE, false, PCWSTR(name.as_ptr())) } {
+        Ok(handle) => {
+            drop(Handle(handle));
+            true
+        }
+        Err(e) => e.code() != ERROR_FILE_NOT_FOUND.to_hresult(),
     }
 }
 

@@ -49,12 +49,12 @@ use windows::Win32::UI::Shell::{
     Shell_NotifyIconW,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    AppendMenuW, ChangeWindowMessageFilterEx, CreatePopupMenu, DestroyMenu, GetCursorPos,
-    GetForegroundWindow, HICON, HMENU, IDI_APPLICATION, IMAGE_ICON, IsWindow, KillTimer, LR_SHARED,
-    LoadImageW, MF_CHECKED, MF_SEPARATOR, MF_STRING, MSGFLT_ALLOW, PostMessageW,
-    RegisterWindowMessageW, SetForegroundWindow, SetTimer, TPM_BOTTOMALIGN, TPM_RETURNCMD,
-    TPM_RIGHTBUTTON, TrackPopupMenu, WM_APP, WM_CLOSE, WM_CREATE, WM_DESTROY, WM_DPICHANGED,
-    WM_NULL, WM_TIMER,
+    AppendMenuW, ChangeWindowMessageFilterEx, CreatePopupMenu, DestroyIcon, DestroyMenu,
+    GetCursorPos, GetForegroundWindow, HICON, HMENU, IDI_APPLICATION, IMAGE_FLAGS, IMAGE_ICON,
+    IsWindow, KillTimer, LR_DEFAULTCOLOR, LR_SHARED, LoadImageW, MF_CHECKED, MF_SEPARATOR,
+    MF_STRING, MSGFLT_ALLOW, PostMessageW, RegisterWindowMessageW, SetForegroundWindow, SetTimer,
+    TPM_BOTTOMALIGN, TPM_RETURNCMD, TPM_RIGHTBUTTON, TrackPopupMenu, WM_APP, WM_CLOSE, WM_CREATE,
+    WM_DESTROY, WM_DPICHANGED, WM_NULL, WM_TIMER,
 };
 use windows::core::{HSTRING, PCWSTR, w};
 
@@ -217,7 +217,7 @@ struct TrayHandler {
     on_event: Box<dyn Fn(TrayEvent) + Send>,
     taskbar_created: u32,
     /// Reloaded when the scale changes (see [`Self::reload_icon`]).
-    icon: Cell<HICON>,
+    icon: RefCell<SmallIcon>,
     /// Whether the shell currently has our icon.
     added: Cell<bool>,
     /// A left click held back until the double-click time passes (see [`ClickDeferral`]).
@@ -243,7 +243,7 @@ impl TrayHandler {
             commands,
             on_event,
             taskbar_created,
-            icon: Cell::new(load_icon(dpi::small_icon_size())),
+            icon: RefCell::new(SmallIcon::load(dpi::small_icon_size())),
             added: Cell::new(false),
             click: Cell::new(ClickDeferral::default()),
             retry: Cell::new(AddRetry::default()),
@@ -285,7 +285,7 @@ impl TrayHandler {
             uID: ICON_ID,
             uFlags: flags,
             uCallbackMessage: WM_TRAY,
-            hIcon: self.icon.get(),
+            hIcon: self.icon.borrow().handle,
             ..Default::default()
         };
         // `tooltip_utf16` leaves room for the terminating NUL the zeroed array already has.
@@ -393,7 +393,10 @@ impl TrayHandler {
     /// Loads the icon again for `dpi` and hands it to the shell, so it stays sharp after the
     /// display scale changed (the icon was loaded once at the start-up scale).
     fn reload_icon(&self, hwnd: HWND, dpi: u32) {
-        self.icon.set(load_icon(dpi::small_icon_size_at(dpi)));
+        // The old one goes when this returns: after the shell has been given the new one.
+        let _old = self
+            .icon
+            .replace(SmallIcon::load(dpi::small_icon_size_at(dpi)));
         if self.added.get() {
             let _ = Self::notify(
                 "Shell_NotifyIconW(NIM_MODIFY)",
@@ -589,8 +592,8 @@ impl WindowHandler for TrayHandler {
             // Every icon was dropped with the old taskbar.
             self.set_added(false);
             // The new taskbar may be at another scale.
-            self.icon
-                .set(load_icon(dpi::small_icon_size_at(dpi::window_dpi(hwnd))));
+            let size = dpi::small_icon_size_at(dpi::window_dpi(hwnd));
+            drop(self.icon.replace(SmallIcon::load(size)));
             if self.model.borrow().on_taskbar_created() {
                 // The shell may not accept icons for a moment yet: keep trying with a back-off.
                 let _ = self.add_with_retries(hwnd);
@@ -628,29 +631,56 @@ impl WindowHandler for TrayHandler {
 }
 
 /// The small icon: the executable's resource 1, else the generic application icon.
-fn load_icon((cx, cy): (i32, i32)) -> HICON {
-    // `(cx, cy)` is the size at the DPI the caller chose, whatever the thread's awareness is (a
-    // stretched 16-px icon is blurry at 150 % / 200 %).
-    // SAFETY: a null module name asks for this process's own module handle.
-    let own = unsafe { GetModuleHandleW(None) }.ok().map(Into::into);
-    let load = |module, name| -> Option<HICON> {
-        // SAFETY: `name` is a `MAKEINTRESOURCE` id (a small integer in a pointer), which
-        // `LoadImageW` accepts. `LR_SHARED` makes the system own and cache the icon, so it is
-        // never destroyed here and stays valid for the life of the process.
-        let handle: HANDLE =
-            unsafe { LoadImageW(module, name, IMAGE_ICON, cx, cy, LR_SHARED) }.ok()?;
-        Some(HICON(handle.0))
-    };
-    own.and_then(|module| {
-        load(
-            Some(module),
-            PCWSTR(std::ptr::without_provenance::<u16>(usize::from(
-                dpi::APP_ICON_RESOURCE,
-            ))),
-        )
-    })
-    .or_else(|| load(None, IDI_APPLICATION))
-    .unwrap_or_default()
+struct SmallIcon {
+    handle: HICON,
+    /// Loaded for this one use, so destroyed with it; a shared icon belongs to the system.
+    own: bool,
+}
+
+impl Drop for SmallIcon {
+    fn drop(&mut self) {
+        if self.own {
+            // SAFETY: the icon was loaded without `LR_SHARED`, is destroyed once, and the shell
+            // was told of the icon after it (or has none of ours) by now.
+            let _ = unsafe { DestroyIcon(self.handle) };
+        }
+    }
+}
+
+impl SmallIcon {
+    fn load((cx, cy): (i32, i32)) -> Self {
+        // `(cx, cy)` is the size at the DPI the caller chose, whatever the thread's awareness is (a
+        // stretched 16-px icon is blurry at 150 % / 200 %).
+        // SAFETY: a null module name asks for this process's own module handle.
+        let own = unsafe { GetModuleHandleW(None) }.ok().map(Into::into);
+        let load = |module, name, flags: IMAGE_FLAGS| -> Option<Self> {
+            // SAFETY: `name` is a `MAKEINTRESOURCE` id (a small integer in a pointer), which
+            // `LoadImageW` accepts.
+            let handle: HANDLE =
+                unsafe { LoadImageW(module, name, IMAGE_ICON, cx, cy, flags) }.ok()?;
+            Some(Self {
+                handle: HICON(handle.0),
+                own: flags != LR_SHARED,
+            })
+        };
+        own.and_then(|module| {
+            load(
+                Some(module),
+                PCWSTR(std::ptr::without_provenance::<u16>(usize::from(
+                    dpi::APP_ICON_RESOURCE,
+                ))),
+                // Not shared: a shared icon is found by its name whatever size is asked for, and
+                // would keep its first size after a change of scale.
+                LR_DEFAULTCOLOR,
+            )
+        })
+        // A system icon loads only as a shared one.
+        .or_else(|| load(None, IDI_APPLICATION, LR_SHARED))
+        .unwrap_or(Self {
+            handle: HICON::default(),
+            own: false,
+        })
+    }
 }
 
 /// Shows `lines` at the click position (`anchor`, the callback's `wParam`) and returns the entry

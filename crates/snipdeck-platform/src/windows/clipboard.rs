@@ -61,7 +61,7 @@ use std::fs;
 use std::io::Write as _;
 use std::os::windows::ffi::OsStrExt as _;
 use std::panic::{AssertUnwindSafe, catch_unwind};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU8, Ordering, compiler_fence};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::sync::{Arc, Weak};
@@ -73,8 +73,9 @@ use windows::Win32::Foundation::{
 };
 use windows::Win32::System::DataExchange::{
     AddClipboardFormatListener, CloseClipboard, EmptyClipboard, EnumClipboardFormats,
-    GetClipboardData, GetClipboardOwner, GetClipboardSequenceNumber, IsClipboardFormatAvailable,
-    OpenClipboard, RegisterClipboardFormatW, RemoveClipboardFormatListener, SetClipboardData,
+    GetClipboardData, GetClipboardFormatNameW, GetClipboardOwner, GetClipboardSequenceNumber,
+    IsClipboardFormatAvailable, OpenClipboard, RegisterClipboardFormatW,
+    RemoveClipboardFormatListener, SetClipboardData,
 };
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::System::Memory::{
@@ -134,6 +135,8 @@ pub struct WinClipboard {
     /// The owner window, as an address: `HWND` is not `Send`. Only used to post messages.
     window: usize,
     formats: Formats,
+    /// Where this copy of Snipdeck writes the files it pastes (see [`paste_base`]).
+    paste_root: PathBuf,
     jobs: Sender<Job>,
     /// The latest snapshot, while its holder keeps it: the fallback for a refused write.
     latest_snapshot: Weak<SnapshotData>,
@@ -205,15 +208,18 @@ pub struct Written {
 }
 
 impl WinClipboard {
-    /// Starts the clipboard thread and its owner window.
+    /// Starts the clipboard thread and its owner window. `instance` is the id of this copy of
+    /// Snipdeck (`instance_names::instance_id`): it keeps its pasted files apart from those of a
+    /// copy running on another data folder.
     ///
     /// # Errors
     ///
     /// [`ServiceError`] if the thread or the window cannot be created.
-    pub fn new() -> Result<Self, ServiceError> {
+    pub fn new(instance: &str) -> Result<Self, ServiceError> {
         let formats = Formats::register();
         // Folders left by an earlier run: the clipboard they were offered on is long stale.
-        remove_paste_files();
+        remove_paste_files(instance);
+        let paste_root = win_formats::instance_paste_root(&paste_base(), instance);
         let (jobs, job_queue) = mpsc::channel::<Job>();
         let (ready_tx, ready) = mpsc::channel();
         let (exited_tx, exited) = mpsc::channel();
@@ -230,6 +236,7 @@ impl WinClipboard {
             Ok(Ok(window)) => Ok(Self {
                 window,
                 formats,
+                paste_root,
                 jobs,
                 latest_snapshot: Weak::new(),
                 written_sequence: None,
@@ -272,7 +279,8 @@ impl WinClipboard {
     }
 
     /// The picture on the clipboard as PNG bytes: the registered `PNG` format first, else
-    /// `CF_DIBV5`, else `CF_DIB` converted by [`win_formats::dib_to_png`]. `None` if there is no
+    /// whichever of `CF_DIB` and `CF_DIBV5` its program put there, converted by
+    /// [`win_formats::dib_to_png`] once the clipboard is closed. `None` if there is no
     /// picture, it is over the size limit, or the clipboard stays busy. Writes nothing.
     pub fn read_png(&mut self) -> Option<Vec<u8>> {
         let png_format = self.formats.png;
@@ -416,7 +424,7 @@ impl WinClipboard {
     }
 
     fn write(&mut self, payload: &Payload, mode: WriteMode) -> Result<u64, Error> {
-        let entries = prepare(payload, &self.formats)?;
+        let entries = prepare(payload, &self.formats, &self.paste_root)?;
         let formats = self.formats;
         // Only a paste has a snapshot taken just before its write.
         let fallback = mode.paste.then(|| self.latest_snapshot.upgrade()).flatten();
@@ -597,21 +605,30 @@ impl Formats {
 /// Bytes of one format, prepared before the write.
 enum Source {
     Bytes(Vec<u8>),
-    /// `CF_DIB` decoded from these PNG bytes at the write.
+    /// `CF_DIB` to make from these PNG bytes (see [`Source::ready`]).
     DibOf(Vec<u8>),
 }
 
 impl Source {
-    /// Calls `f` with the bytes to place; `None` if they cannot be produced (a bad PNG).
-    fn with_bytes<R>(&self, f: impl FnOnce(&[u8]) -> R) -> Option<R> {
+    /// Makes the bytes to place, on the clipboard thread and before the clipboard is opened: a
+    /// big picture takes a while, and no other program can copy or paste meanwhile. `false` if
+    /// they cannot be made (a bad PNG).
+    fn ready(&mut self) -> bool {
+        if let Self::DibOf(png) = self {
+            let Some(dib) = win_formats::png_to_dib(png) else {
+                return false;
+            };
+            // Dropping the PNG zeroes it.
+            *self = Self::Bytes(dib);
+        }
+        true
+    }
+
+    /// The bytes to place, once [`ready`](Self::ready).
+    fn bytes(&self) -> Option<&[u8]> {
         match self {
-            Self::Bytes(bytes) => Some(f(bytes)),
-            Self::DibOf(png) => {
-                let mut dib = win_formats::png_to_dib(png)?;
-                let result = f(&dib);
-                wipe(&mut dib);
-                Some(result)
-            }
+            Self::Bytes(bytes) => Some(bytes),
+            Self::DibOf(_) => None,
         }
     }
 }
@@ -637,7 +654,7 @@ fn add(entries: &mut Vec<Entry>, format: u32, source: Source) {
 }
 
 /// The clipboard formats for `payload`, primary first. Writes pasted files to disk.
-fn prepare(payload: &Payload, formats: &Formats) -> Result<Vec<Entry>, Error> {
+fn prepare(payload: &Payload, formats: &Formats, paste_root: &Path) -> Result<Vec<Entry>, Error> {
     let mut entries = Vec::new();
     for data in payload.data() {
         match data {
@@ -661,7 +678,7 @@ fn prepare(payload: &Payload, formats: &Formats) -> Result<Vec<Entry>, Error> {
                 );
             }
             Data::Files(files) if !files.is_empty() => {
-                let paths = write_paste_files(files, payload.is_private())?;
+                let paths = write_paste_files(paste_root, files, payload.is_private())?;
                 let hdrop = win_formats::drop_files(&paths)
                     .ok_or_else(|| Error::Clipboard("a pasted file path is invalid".into()))?;
                 add(&mut entries, u32::from(CF_HDROP.0), Source::Bytes(hdrop));
@@ -689,25 +706,31 @@ fn prepare(payload: &Payload, formats: &Formats) -> Result<Vec<Entry>, Error> {
 /// `AppData` the write is real. An unpackaged build has no such copy and keeps `%TEMP%`, as does
 /// a packaged one with no profile folder. UNVERIFIED on a Store build until it runs there
 /// (docs/packaging.md).
-fn paste_root() -> PathBuf {
-    paste_root_for(
+///
+/// Each running copy has its own folder in it ([`win_formats::instance_paste_root`]).
+fn paste_base() -> PathBuf {
+    paste_base_for(
         super::package::is_packaged(),
         std::env::var_os("USERPROFILE"),
     )
 }
 
-fn paste_root_for(packaged: bool, profile: Option<std::ffi::OsString>) -> PathBuf {
+fn paste_base_for(packaged: bool, profile: Option<std::ffi::OsString>) -> PathBuf {
     profile.filter(|p| packaged && !p.is_empty()).map_or_else(
         || std::env::temp_dir().join("Snipdeck"),
         |profile| PathBuf::from(profile).join("Snipdeck paste files"),
     )
 }
 
-/// Writes `files` into a fresh, randomly named `<paste_root>\paste-<random>\` and returns
+/// Writes `files` into a fresh, randomly named `<root>\paste-<random>\` and returns
 /// their UTF-16 paths. The previous folder is kept, because the clipboard (or a snapshot about to
 /// be restored) may still point into it; every older one is removed first (best effort: a file
 /// still open stays until a later paste or the next start, see [`remove_paste_files`]).
-fn write_paste_files(files: &[FilePayload], sensitive: bool) -> Result<Vec<Vec<u16>>, Error> {
+fn write_paste_files(
+    root: &Path,
+    files: &[FilePayload],
+    sensitive: bool,
+) -> Result<Vec<Vec<u16>>, Error> {
     let io = |error: std::io::Error| {
         Error::Clipboard(format!(
             "could not write the pasted files ({})",
@@ -720,13 +743,12 @@ fn write_paste_files(files: &[FilePayload], sensitive: bool) -> Result<Vec<Vec<u
     {
         return Err(Error::Clipboard("a pasted file name is invalid".into()));
     }
-    let root = paste_root();
-    fs::create_dir_all(&root).map_err(io)?;
-    let previous = win_formats::newest_paste_dir(&root);
-    win_formats::remove_paste_dirs(&root, previous.as_deref());
-    let dir = win_formats::claim_paste_dir(&root, win_formats::os_random).map_err(io)?;
+    fs::create_dir_all(root).map_err(io)?;
+    let previous = win_formats::newest_paste_dir(root);
+    win_formats::remove_paste_dirs(root, previous.as_deref());
+    let dir = win_formats::claim_paste_dir(root, win_formats::os_random).map_err(io)?;
     if sensitive && let Ok(mut list) = SENSITIVE_PASTE_DIRS.lock() {
-        list.push((root.clone(), dir.clone()));
+        list.push((root.to_path_buf(), dir.clone()));
     }
     let mut paths = Vec::with_capacity(files.len());
     // Two files of the same name (from different folders) must both paste.
@@ -760,11 +782,16 @@ fn forget_sensitive_paste_files() {
 
 /// Removes every pasted-file folder at the next start (not on exit: a persistent `CF_HDROP` may
 /// still point into one), so decrypted bytes do not outlive the next run. Best effort; a file
-/// another app still has open stays.
-fn remove_paste_files() {
-    win_formats::remove_paste_dirs(&paste_root(), None);
+/// another app still has open stays, and so do the folders of a copy that is running.
+fn remove_paste_files(instance: &str) {
+    let base = paste_base();
+    let running = super::single_instance::is_running;
+    win_formats::remove_left_paste_files(&base, instance, running);
     // Folders an earlier version left in %TEMP%.
-    win_formats::remove_paste_dirs(&std::env::temp_dir().join("Snipdeck"), None);
+    let temp = std::env::temp_dir().join("Snipdeck");
+    if temp != base {
+        win_formats::remove_left_paste_files(&temp, instance, running);
+    }
 }
 
 /// Overwrites `bytes` with zeros in a way the optimiser may not remove.
@@ -957,21 +984,31 @@ fn report_change(hwnd: HWND) {
 /// the text is never read. Our own writes are reported as `own` and not read either.
 fn observe_change(hwnd: HWND) -> ClipboardChange {
     let formats = Formats::register();
-    // SAFETY: no preconditions.
-    let owner = unsafe { GetClipboardOwner() }.ok();
+    let own = || ClipboardChange {
+        own: true,
+        ..ClipboardChange::default()
+    };
+    // Asked first without opening: our own write is about to be pasted, and its Target must not
+    // find the clipboard taken.
+    if clipboard_owner() == Some(hwnd) {
+        return own();
+    }
+    let Some(open) = OpenGuard::open(hwnd, READ_OPEN_BUDGET) else {
+        return ClipboardChange::default();
+    };
+    // Asked again now that it cannot change: another program may have copied since, and what is
+    // read below is that program's.
+    let owner = clipboard_owner();
     if owner == Some(hwnd) {
-        return ClipboardChange {
-            own: true,
-            ..ClipboardChange::default()
-        };
+        return own();
     }
     let mut change = ClipboardChange {
         source_app: owner.and_then(super::target::window_exe_name),
         ..ClipboardChange::default()
     };
-    let Some(_open) = OpenGuard::open(hwnd, READ_OPEN_BUDGET) else {
+    if owner.is_some_and(|owner| is_hung(hwnd, owner)) {
         return change;
-    };
+    }
     // The markers are read with the clipboard open, and before any text is copied: a password
     // manager can set them after a cheap check made before the open (which may retry for a
     // while) and the content must not be taken in that gap. Nothing is read before this point.
@@ -1009,7 +1046,9 @@ fn observe_change(hwnd: HWND) -> ClipboardChange {
             change.files = paths;
         }
         if change.files.is_empty() {
-            change.image = read_png_open(formats.png);
+            let image = read_image_open(formats.png);
+            drop(open);
+            change.image = image.and_then(win_formats::ClipImage::into_png);
         }
     }
     change
@@ -1051,12 +1090,13 @@ fn owner_hwnd() -> Option<HWND> {
 }
 
 fn write_job(
-    entries: Vec<Entry>,
+    mut entries: Vec<Entry>,
     mode: WriteMode,
     formats: Formats,
     fallback: Option<Arc<SnapshotData>>,
 ) -> Result<u64, Error> {
     let hwnd = owner_hwnd().ok_or_else(stopped)?;
+    entries.retain_mut(|entry| entry.source.ready());
     let open = OpenGuard::open(hwnd, WRITE_OPEN_BUDGET).ok_or_else(busy)?;
     // The snapshot is a valid fallback only if nothing changed since it was taken.
     // SAFETY: no preconditions.
@@ -1072,8 +1112,8 @@ fn write_job(
     for entry in &entries {
         if entry
             .source
-            .with_bytes(|bytes| set_now(entry.format, bytes))
-            == Some(true)
+            .bytes()
+            .is_some_and(|bytes| set_now(entry.format, bytes))
         {
             placed += 1;
         }
@@ -1105,19 +1145,45 @@ fn write_job(
     Ok(generation)
 }
 
+/// The clipboard's owner. While the clipboard is open it cannot change.
+fn clipboard_owner() -> Option<HWND> {
+    // SAFETY: no preconditions; fails when nobody owns the clipboard.
+    unsafe { GetClipboardOwner() }.ok()
+}
+
+/// Whether `owner` is another program that is not responding: it would block every
+/// `GetClipboardData` for a format it promised, and with it this thread and the next paste.
+fn is_hung(hwnd: HWND, owner: HWND) -> bool {
+    // SAFETY: IsHungAppWindow only inspects the window; any handle value is accepted.
+    owner != hwnd && unsafe { IsHungAppWindow(owner) }.as_bool()
+}
+
+/// Opens the clipboard to read from it; `None` if it stays busy or its owner does not respond.
+fn open_to_read(hwnd: HWND) -> Option<OpenGuard> {
+    let open = OpenGuard::open(hwnd, READ_OPEN_BUDGET)?;
+    (!clipboard_owner().is_some_and(|owner| is_hung(hwnd, owner))).then_some(open)
+}
+
+/// The name of a registered format; `None` for a standard one.
+fn format_name(format: u32) -> Option<String> {
+    // Longer than any name that is compared with it: a longer one arrives cut, and matches none.
+    let mut name = [0u16; 64];
+    // SAFETY: the buffer is valid for its length, which the binding passes; 0 for a standard
+    // format or any failure.
+    let len = unsafe { GetClipboardFormatNameW(format, &mut name) };
+    let len = usize::try_from(len).ok().filter(|len| *len > 0)?;
+    Some(String::from_utf16_lossy(name.get(..len)?))
+}
+
 fn snapshot_job() -> Result<Snapshot, Error> {
     let hwnd = owner_hwnd().ok_or_else(stopped)?;
-    // A hung owner would block every GetClipboardData below, and with it this thread.
-    // SAFETY: no preconditions.
-    let raw_owner = unsafe { GetClipboardOwner() }.ok();
-    let owner = raw_owner.filter(|&owner| owner != hwnd);
-    // SAFETY: IsHungAppWindow only inspects the window; any handle value is accepted.
-    if owner.is_some_and(|owner| unsafe { IsHungAppWindow(owner) }.as_bool()) {
+    let open = OpenGuard::open(hwnd, SNAPSHOT_OPEN_BUDGET).ok_or_else(busy)?;
+    let raw_owner = clipboard_owner();
+    if raw_owner.is_some_and(|owner| is_hung(hwnd, owner)) {
         return Err(Error::Clipboard(
             "the app that owns the clipboard is not responding".into(),
         ));
     }
-    let open = OpenGuard::open(hwnd, SNAPSHOT_OPEN_BUDGET).ok_or_else(busy)?;
     let mut formats = Vec::new();
     let mut budget = win_formats::SnapshotBudget::new(SNAPSHOT_LIMIT);
     let mut format = 0;
@@ -1127,7 +1193,9 @@ fn snapshot_job() -> Result<Snapshot, Error> {
         if format == 0 {
             break;
         }
-        if win_formats::is_unkeepable_format(format) {
+        if win_formats::is_unkeepable_format(format)
+            || format_name(format).is_some_and(|name| win_formats::is_ole_plumbing(&name))
+        {
             budget.missed_softly();
             continue;
         }
@@ -1288,7 +1356,7 @@ fn set_markers(formats: Formats) {
 
 fn read_text_job() -> Option<String> {
     let hwnd = owner_hwnd()?;
-    let _open = OpenGuard::open(hwnd, READ_OPEN_BUDGET)?;
+    let _open = open_to_read(hwnd)?;
     // SAFETY: the clipboard is open by this thread; the handle stays owned by the system.
     let handle = unsafe { GetClipboardData(u32::from(CF_UNICODETEXT.0)) }.ok()?;
     let mut bytes = read_global(HGLOBAL(handle.0), READ_TEXT_LIMIT)?;
@@ -1301,7 +1369,7 @@ fn read_rich_job(formats: &Formats) -> clipboard_watch::RichClip {
     let Some(hwnd) = owner_hwnd() else {
         return clipboard_watch::RichClip::default();
     };
-    let Some(_open) = OpenGuard::open(hwnd, READ_OPEN_BUDGET) else {
+    let Some(_open) = open_to_read(hwnd) else {
         return clipboard_watch::RichClip::default();
     };
     let mut clip = clipboard_watch::RichClip::default();
@@ -1339,12 +1407,15 @@ fn read_rich_job(formats: &Formats) -> clipboard_watch::RichClip {
 
 fn read_png_job(png_format: u32) -> Option<Vec<u8>> {
     let hwnd = owner_hwnd()?;
-    let _open = OpenGuard::open(hwnd, READ_OPEN_BUDGET)?;
-    read_png_open(png_format)
+    let open = open_to_read(hwnd)?;
+    let image = read_image_open(png_format);
+    drop(open);
+    image?.into_png()
 }
 
-/// [`read_png_job`] with the clipboard already open by this thread.
-fn read_png_open(png_format: u32) -> Option<Vec<u8>> {
+/// The picture on the clipboard, which is already open by this thread: only copied, so that the
+/// caller closes the clipboard before the slow conversion.
+fn read_image_open(png_format: u32) -> Option<win_formats::ClipImage> {
     let read = |format: u32| -> Option<Vec<u8>> {
         // SAFETY: the clipboard is open by this thread; the handle stays owned by the system.
         let handle = unsafe { GetClipboardData(format) }.ok()?;
@@ -1353,11 +1424,18 @@ fn read_png_open(png_format: u32) -> Option<Vec<u8>> {
     if png_format != 0
         && let Some(png) = read(png_format)
     {
-        return Some(png);
+        return Some(win_formats::ClipImage::Png(png));
     }
-    [CF_DIBV5.0, CF_DIB.0]
+    let mut last = 0;
+    let listed = std::iter::from_fn(|| {
+        // SAFETY: the clipboard is open by this thread; 0 at the end or on failure.
+        last = unsafe { EnumClipboardFormats(last) };
+        (last != 0).then_some(last)
+    });
+    win_formats::dibs_in_order(listed)
         .into_iter()
-        .find_map(|format| read(u32::from(format)).and_then(|dib| win_formats::dib_to_png(&dib)))
+        .find_map(|format| read(format).filter(|dib| win_formats::is_readable_dib(dib)))
+        .map(win_formats::ClipImage::Dib)
 }
 
 fn read_files_job() -> win_formats::ClipFiles {
@@ -1365,7 +1443,7 @@ fn read_files_job() -> win_formats::ClipFiles {
     let Some(hwnd) = owner_hwnd() else {
         return none();
     };
-    let Some(_open) = OpenGuard::open(hwnd, READ_OPEN_BUDGET) else {
+    let Some(_open) = open_to_read(hwnd) else {
         return none();
     };
     read_files_open()
@@ -1586,16 +1664,19 @@ mod tests {
     //! These use the real clipboard, so they are ignored by default and serialised. Run on
     //! Windows with `cargo test -p snipdeck-platform -- --ignored clipboard`.
 
+    /// The instance id the tests use; no running Snipdeck has it.
+    const TEST_INSTANCE: &str = "00000000000000000000000000000000";
+
     #[test]
     fn paste_files_go_to_the_profile_only_when_packaged() {
         let profile = || Some(std::ffi::OsString::from(r"C:\Users\a"));
         assert_eq!(
-            super::paste_root_for(true, profile()),
+            super::paste_base_for(true, profile()),
             std::path::PathBuf::from(r"C:\Users\a").join("Snipdeck paste files")
         );
         let temp = std::env::temp_dir().join("Snipdeck");
-        assert_eq!(super::paste_root_for(false, profile()), temp);
-        assert_eq!(super::paste_root_for(true, None), temp);
+        assert_eq!(super::paste_base_for(false, profile()), temp);
+        assert_eq!(super::paste_base_for(true, None), temp);
     }
 
     use std::sync::{Mutex, PoisonError};
@@ -1612,7 +1693,7 @@ mod tests {
         clipboard
             .call(move || {
                 let hwnd = owner_hwnd()?;
-                let _open = OpenGuard::open(hwnd, READ_OPEN_BUDGET)?;
+                let _open = open_to_read(hwnd)?;
                 let mut current = 0;
                 loop {
                     // SAFETY: the clipboard is open by this thread.
@@ -1631,7 +1712,7 @@ mod tests {
     #[ignore = "uses the real Windows clipboard"]
     fn persistent_text_reads_back_without_markers() {
         let _lock = CLIPBOARD.lock().unwrap_or_else(PoisonError::into_inner);
-        let mut clipboard = WinClipboard::new().unwrap();
+        let mut clipboard = WinClipboard::new(TEST_INSTANCE).unwrap();
         clipboard.write_persistent(&text("hello ü")).unwrap();
         assert_eq!(clipboard.read_text().as_deref(), Some("hello ü"));
         assert!(!has_format(&clipboard, clipboard.formats.history));
@@ -1641,7 +1722,7 @@ mod tests {
     #[ignore = "uses the real Windows clipboard"]
     fn a_private_kept_copy_carries_the_markers() {
         let _lock = CLIPBOARD.lock().unwrap_or_else(PoisonError::into_inner);
-        let mut clipboard = WinClipboard::new().unwrap();
+        let mut clipboard = WinClipboard::new(TEST_INSTANCE).unwrap();
         clipboard
             .write_persistent(&text("secret").private())
             .unwrap();
@@ -1655,7 +1736,7 @@ mod tests {
     #[ignore = "uses the real Windows clipboard"]
     fn a_private_copy_carries_the_viewer_ignore_marker() {
         let _lock = CLIPBOARD.lock().unwrap_or_else(PoisonError::into_inner);
-        let mut clipboard = WinClipboard::new().unwrap();
+        let mut clipboard = WinClipboard::new(TEST_INSTANCE).unwrap();
         assert!(
             clipboard
                 .formats
@@ -1679,8 +1760,8 @@ mod tests {
     #[ignore = "uses the real Windows clipboard"]
     fn reading_a_transient_write_leaves_the_sequence_number_alone() {
         let _lock = CLIPBOARD.lock().unwrap_or_else(PoisonError::into_inner);
-        let mut clipboard = WinClipboard::new().unwrap();
-        let mut reader = WinClipboard::new().unwrap();
+        let mut clipboard = WinClipboard::new(TEST_INSTANCE).unwrap();
+        let mut reader = WinClipboard::new(TEST_INSTANCE).unwrap();
         let _written = clipboard
             .write_transient(
                 &Payload::new(vec![
@@ -1699,7 +1780,7 @@ mod tests {
     #[ignore = "uses the real Windows clipboard"]
     fn restore_after_a_read_puts_the_old_content_back() {
         let _lock = CLIPBOARD.lock().unwrap_or_else(PoisonError::into_inner);
-        let mut clipboard = WinClipboard::new().unwrap();
+        let mut clipboard = WinClipboard::new(TEST_INSTANCE).unwrap();
         clipboard.write_persistent(&text("before")).unwrap();
         let snapshot = clipboard.snapshot().unwrap();
         let written = clipboard.write_transient(&text("item")).unwrap();
@@ -1712,8 +1793,8 @@ mod tests {
     #[ignore = "uses the real Windows clipboard"]
     fn restore_never_overwrites_newer_content() {
         let _lock = CLIPBOARD.lock().unwrap_or_else(PoisonError::into_inner);
-        let mut clipboard = WinClipboard::new().unwrap();
-        let mut other_app = WinClipboard::new().unwrap();
+        let mut clipboard = WinClipboard::new(TEST_INSTANCE).unwrap();
+        let mut other_app = WinClipboard::new(TEST_INSTANCE).unwrap();
         clipboard.write_persistent(&text("before")).unwrap();
         let snapshot = clipboard.snapshot().unwrap();
         let written = clipboard.write_transient(&text("item")).unwrap();
@@ -1726,10 +1807,10 @@ mod tests {
     #[ignore = "uses the real Windows clipboard"]
     fn the_item_outlives_its_owner() {
         let _lock = CLIPBOARD.lock().unwrap_or_else(PoisonError::into_inner);
-        let mut clipboard = WinClipboard::new().unwrap();
+        let mut clipboard = WinClipboard::new(TEST_INSTANCE).unwrap();
         clipboard.write_transient(&text("kept")).unwrap();
         drop(clipboard);
-        let mut reader = WinClipboard::new().unwrap();
+        let mut reader = WinClipboard::new(TEST_INSTANCE).unwrap();
         assert_eq!(reader.read_text().as_deref(), Some("kept"));
     }
 
@@ -1737,7 +1818,7 @@ mod tests {
     #[ignore = "uses the real Windows clipboard"]
     fn paste_folders_keep_the_previous_and_the_next_start_removes_them() {
         let _lock = CLIPBOARD.lock().unwrap_or_else(PoisonError::into_inner);
-        let mut clipboard = WinClipboard::new().unwrap();
+        let mut clipboard = WinClipboard::new(TEST_INSTANCE).unwrap();
         let files = |name: &str| {
             Payload::new(vec![Data::Files(vec![FilePayload {
                 name: name.into(),
@@ -1748,7 +1829,7 @@ mod tests {
         for name in ["a.txt", "b.txt", "c.txt"] {
             clipboard.write_persistent(&files(name)).unwrap();
         }
-        let root = paste_root();
+        let root = win_formats::instance_paste_root(&paste_base(), TEST_INSTANCE);
         let ours: Vec<_> = fs::read_dir(&root)
             .unwrap()
             .flatten()
@@ -1766,7 +1847,7 @@ mod tests {
             ours.iter().all(|e| e.path().exists()),
             "a persistent CF_HDROP may still point into them on exit"
         );
-        let _next_start = WinClipboard::new().unwrap();
+        let _next_start = WinClipboard::new(TEST_INSTANCE).unwrap();
         assert!(ours.iter().all(|e| !e.path().exists()), "removed at start");
     }
 }

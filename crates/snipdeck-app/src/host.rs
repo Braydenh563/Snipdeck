@@ -706,10 +706,19 @@ impl TargetSource for FakeTargets {
     }
 
     fn monitor_at(&self, x: i32, y: i32) -> Option<crate::frame::Monitor> {
+        // The nearest one outside them all, as the real host answers.
+        let away = |start: i32, len: u32, at: i32| {
+            let (start, at) = (i64::from(start), i64::from(at));
+            (start - at).max(at - (start + i64::from(len) - 1)).max(0)
+        };
         self.monitors
             .borrow()
             .iter()
-            .find(|m| m.holds(x, y))
+            .min_by_key(|m| {
+                let a = m.work_area;
+                let (dx, dy) = (away(a.x, a.w, x), away(a.y, a.h, y));
+                dx * dx + dy * dy
+            })
             .cloned()
     }
 }

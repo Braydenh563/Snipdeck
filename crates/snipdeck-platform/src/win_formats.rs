@@ -27,6 +27,67 @@ pub const fn is_unkeepable_format(format: u32) -> bool {
     matches!(format, 3 | 14)
 }
 
+/// The registered formats of OLE's own plumbing: the clipboard owner's live data object, and its
+/// links and embedded objects.
+const OLE_PLUMBING: [&str; 10] = [
+    "DataObject",
+    "Ole Private Data",
+    "Object Descriptor",
+    "Link Source",
+    "Link Source Descriptor",
+    "ObjectLink",
+    "OwnerLink",
+    "Embed Source",
+    "Embedded Object",
+    "Native",
+];
+
+/// Whether the registered format `name` is OLE plumbing, which a snapshot must not ask for:
+/// rendering a link makes Word put a hidden bookmark in the user's document, and the data object
+/// points at a window of its owner, so written back by Snipdeck it is stale. Format names are
+/// compared without case, as Windows registers them.
+pub fn is_ole_plumbing(name: &str) -> bool {
+    OLE_PLUMBING
+        .iter()
+        .any(|ole| ole.eq_ignore_ascii_case(name))
+}
+
+/// `CF_DIB` and `CF_DIBV5`.
+const DIB_FORMATS: [u32; 2] = [8, 17];
+
+/// The bitmap formats among `listed` (what the clipboard offers, in its order), the best first:
+/// Windows lists what the program put there before the forms it makes from it.
+pub fn dibs_in_order(listed: impl IntoIterator<Item = u32>) -> Vec<u32> {
+    listed
+        .into_iter()
+        .filter(|format| DIB_FORMATS.contains(format))
+        .collect()
+}
+
+/// A picture as copied off the clipboard, still to be converted once the clipboard is closed.
+pub enum ClipImage {
+    /// PNG bytes, as they are.
+    Png(Vec<u8>),
+    /// `CF_DIB` or `CF_DIBV5` bytes.
+    Dib(Vec<u8>),
+}
+
+impl ClipImage {
+    /// The picture as PNG. Slow for a big bitmap: never with the clipboard open.
+    pub fn into_png(self) -> Option<Vec<u8>> {
+        match self {
+            Self::Png(png) => Some(png),
+            Self::Dib(mut dib) => {
+                let png = dib_to_png(&dib);
+                // The bytes are content too.
+                dib.fill(0);
+                std::hint::black_box(&dib);
+                png
+            }
+        }
+    }
+}
+
 /// Keeps count of what a clipboard snapshot has taken, and whether it left something out: the
 /// restore after a paste then has to say so, instead of replacing the user's clipboard with a
 /// quiet subset of it.
@@ -379,8 +440,50 @@ pub fn remove_paste_dirs(root: &std::path::Path, keep: Option<&std::path::Path>)
     removed
 }
 
+/// The folder under `base` where the running copy `instance` puts its pasted files. Copies on
+/// different data folders run side by side: each cleans up only its own.
+pub fn instance_paste_root(base: &std::path::Path, instance: &str) -> std::path::PathBuf {
+    base.join(instance)
+}
+
+/// Whether `name` is a folder an [`instance_paste_root`] could have: an instance id.
+fn is_instance_name(name: &str) -> bool {
+    name.len() == 32 && name.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
+/// The clean-up at the start of `instance`: removes its own pasted files of the last run, those an
+/// earlier version left right under `base`, and those of any copy that is not `running` now (it
+/// may never start again, and decrypted bytes must not wait for it). Returns how many went.
+pub fn remove_left_paste_files(
+    base: &std::path::Path,
+    instance: &str,
+    running: impl Fn(&str) -> bool,
+) -> usize {
+    let mut removed = remove_paste_dirs(base, None);
+    removed += remove_paste_dirs(&instance_paste_root(base, instance), None);
+    let Ok(entries) = std::fs::read_dir(base) else {
+        return removed;
+    };
+    for entry in entries.flatten() {
+        let name = entry.file_name();
+        let Some(name) = name.to_str().filter(|n| is_instance_name(n)) else {
+            continue;
+        };
+        // `file_type` does not follow links.
+        let is_dir = entry.file_type().is_ok_and(|kind| kind.is_dir());
+        if !is_dir || name == instance || running(name) {
+            continue;
+        }
+        removed += remove_paste_dirs(&entry.path(), None);
+        // Only when it is empty now.
+        let _ = std::fs::remove_dir(entry.path());
+    }
+    removed
+}
+
 /// A sensitive paste folder and the root it was made under (`paste_root` in the Windows
-/// clipboard: `%TEMP%\Snipdeck`, or `<profile>\Snipdeck paste files` in a packaged build).
+/// clipboard: a folder under `%TEMP%\Snipdeck`, or `<profile>\Snipdeck paste files` in a packaged
+/// build).
 /// Keeping the root with the folder means the cleanup cannot look in the wrong place when the
 /// root depends on how the app runs.
 pub type ListedPasteDir = (std::path::PathBuf, std::path::PathBuf);
@@ -577,7 +680,26 @@ fn le_u32(bytes: &[u8], at: usize) -> Option<u32> {
     Some(u32::from_le_bytes(bytes.get(at..at + 4)?.try_into().ok()?))
 }
 
-fn dib_to_png_within(dib: &[u8], limit: usize) -> Option<Vec<u8>> {
+/// A checked bitmap: its pixels lie inside its bytes and its decoded form inside the limit.
+struct DibView<'a> {
+    width: usize,
+    rows: usize,
+    top_down: bool,
+    bytes_per_pixel: usize,
+    stride: usize,
+    /// Red, green, blue; `None` for 24-bit pixels, which are plain B G R bytes.
+    colors: Option<[Mask; 3]>,
+    alpha: Option<Mask>,
+    out_len: usize,
+    data: &'a [u8],
+}
+
+/// Whether [`dib_to_png`] can read these bytes. Looks at the header only, so it is quick.
+pub fn is_readable_dib(dib: &[u8]) -> bool {
+    read_dib(dib, DIB_DECODE_LIMIT).is_some()
+}
+
+fn read_dib(dib: &[u8], limit: usize) -> Option<DibView<'_>> {
     let header_size = usize::try_from(le_u32(dib, 0)?).ok()?;
     if !matches!(header_size, 40 | 108 | 124) {
         return None;
@@ -626,37 +748,70 @@ fn dib_to_png_within(dib: &[u8], limit: usize) -> Option<Vec<u8>> {
     }
     let pixel_end = pixel_start.checked_add(dib_len)?;
     let data = dib.get(pixel_start..pixel_end)?;
-    let (r, g, b) = if bit_count == 24 {
-        (None, None, None)
+    let colors = if bit_count == 24 {
+        None
     } else {
-        (
-            Some(Mask::new(masks[0])?),
-            Some(Mask::new(masks[1])?),
-            Some(Mask::new(masks[2])?),
-        )
+        Some([
+            Mask::new(masks[0])?,
+            Mask::new(masks[1])?,
+            Mask::new(masks[2])?,
+        ])
     };
-    let a = if has_alpha {
+    let alpha = if has_alpha {
         Some(Mask::new(masks[3])?)
     } else {
         None
     };
+    Some(DibView {
+        width,
+        rows,
+        top_down,
+        bytes_per_pixel,
+        stride,
+        colors,
+        alpha,
+        out_len,
+        data,
+    })
+}
+
+fn dib_to_png_within(dib: &[u8], limit: usize) -> Option<Vec<u8>> {
+    let DibView {
+        width,
+        rows,
+        top_down,
+        bytes_per_pixel,
+        stride,
+        colors,
+        alpha,
+        out_len,
+        data,
+    } = read_dib(dib, limit)?;
+    let has_alpha = alpha.is_some();
     let mut pixels = Vec::new();
     pixels.try_reserve_exact(out_len).ok()?;
     for y in 0..rows {
         let src_row = if top_down { y } else { rows - 1 - y };
         let row = &data[src_row * stride..][..stride];
         for pixel in row.chunks_exact(bytes_per_pixel).take(width) {
-            if let (Some(r), Some(g), Some(b)) = (r, g, b) {
+            if let Some([r, g, b]) = colors {
                 let mut raw = [0u8; 4];
                 raw[..bytes_per_pixel].copy_from_slice(pixel);
                 let value = u32::from_le_bytes(raw);
                 pixels.extend_from_slice(&[r.get(value), g.get(value), b.get(value)]);
-                if let Some(a) = a {
+                if let Some(a) = alpha {
                     pixels.push(a.get(value));
                 }
             } else {
                 pixels.extend_from_slice(&[pixel[2], pixel[1], pixel[0]]);
             }
+        }
+    }
+    // Alpha 0 everywhere is a program (or Windows, making one bitmap form from another) that named
+    // the channel and never filled it in: nobody copies a picture that cannot be seen.
+    if has_alpha && pixels.chunks_exact(4).all(|p| p[3] == 0) {
+        for pixel in pixels.chunks_exact_mut(4) {
+            pixel[3] = u8::MAX;
         }
     }
     let mut out = Vec::new();
@@ -1256,11 +1411,70 @@ mod tests {
     }
 
     #[test]
-    fn dib_to_png_keeps_alpha_when_a_mask_names_it() {
-        // 1x1 BITMAPV5HEADER (124 bytes) 32 bit, BI_BITFIELDS with an alpha mask.
+    fn a_bitmap_whose_alpha_was_never_filled_in_is_opaque() {
+        let dib = v5_with_alpha(&[[30, 20, 10, 0], [1, 2, 3, 0]]);
+        let (_, _, _, pixels) = decode_png(&dib_to_png(&dib).unwrap());
+        assert_eq!(pixels, [10, 20, 30, 255, 3, 2, 1, 255]);
+        // One visible pixel, and the rest is transparent on purpose.
+        let dib = v5_with_alpha(&[[30, 20, 10, 0], [1, 2, 3, 1]]);
+        let (_, _, _, pixels) = decode_png(&dib_to_png(&dib).unwrap());
+        assert_eq!(pixels, [10, 20, 30, 0, 3, 2, 1, 1]);
+    }
+
+    #[test]
+    fn a_picture_is_read_in_the_form_its_program_put_there() {
+        // CF_BITMAP, CF_DIB, CF_DIBV5 and a registered format.
+        assert_eq!(dibs_in_order([2, 8, 17, 0xC001]), [8, 17]);
+        assert_eq!(dibs_in_order([17, 0xC001, 8, 2]), [17, 8]);
+        assert_eq!(dibs_in_order([13]), Vec::<u32>::new());
+    }
+
+    #[test]
+    fn ole_plumbing_is_not_snapshotted() {
+        for name in [
+            "Link Source",
+            "DataObject",
+            "ole private data",
+            "Embed Source",
+        ] {
+            assert!(is_ole_plumbing(name), "{name}");
+        }
+        for name in ["HTML Format", "Rich Text Format", "PNG", "Biff12", ""] {
+            assert!(!is_ole_plumbing(name), "{name}");
+        }
+    }
+
+    #[test]
+    fn a_second_copy_leaves_the_pasted_files_of_a_running_one() {
+        let base = tempfile::tempdir().unwrap();
+        let ids = ["a", "b", "c"].map(|c| c.repeat(32));
+        let [own, running, gone] = &ids;
+        let dir = |root: &std::path::Path| {
+            std::fs::create_dir_all(root).unwrap();
+            let dir = claim_paste_dir(root, os_random).unwrap();
+            std::fs::write(dir.join("a.txt"), b"x").unwrap();
+            dir
+        };
+        let mine = dir(&instance_paste_root(base.path(), own));
+        let theirs = dir(&instance_paste_root(base.path(), running));
+        let left = dir(&instance_paste_root(base.path(), gone));
+        let legacy = dir(base.path());
+        let foreign = base.path().join("notes");
+        std::fs::create_dir(&foreign).unwrap();
+        let removed = remove_left_paste_files(base.path(), own, |id| id == running);
+        assert_eq!(removed, 3);
+        assert!(theirs.join("a.txt").is_file(), "still on its clipboard");
+        assert!(!mine.exists() && !left.exists() && !legacy.exists());
+        assert!(!instance_paste_root(base.path(), gone).exists());
+        assert!(foreign.exists(), "not ours");
+    }
+
+    /// A `BITMAPV5HEADER` bitmap one row high, 32 bit, `BI_BITFIELDS` with an alpha mask, with
+    /// these B G R A pixels.
+    fn v5_with_alpha(pixels: &[[u8; 4]]) -> Vec<u8> {
         let mut dib = vec![0u8; 124];
         dib[0..4].copy_from_slice(&124u32.to_le_bytes());
-        dib[4..8].copy_from_slice(&1i32.to_le_bytes());
+        dib[4..8].copy_from_slice(&i32::try_from(pixels.len()).unwrap().to_le_bytes());
         dib[8..12].copy_from_slice(&1i32.to_le_bytes());
         dib[12..14].copy_from_slice(&1u16.to_le_bytes());
         dib[14..16].copy_from_slice(&32u16.to_le_bytes());
@@ -1273,7 +1487,13 @@ mod tests {
         ] {
             dib[at..at + 4].copy_from_slice(&mask.to_le_bytes());
         }
-        dib.extend_from_slice(&[30, 20, 10, 128]); // B G R A
+        dib.extend_from_slice(pixels.as_flattened());
+        dib
+    }
+
+    #[test]
+    fn dib_to_png_keeps_alpha_when_a_mask_names_it() {
+        let dib = v5_with_alpha(&[[30, 20, 10, 128]]);
         let (_, _, color, pixels) = decode_png(&dib_to_png(&dib).unwrap());
         assert_eq!(color, png::ColorType::Rgba);
         assert_eq!(pixels, [10, 20, 30, 128]);
