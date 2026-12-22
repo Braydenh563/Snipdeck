@@ -765,3 +765,24 @@ fn every_doctor_fact_is_worded_in_the_selected_language() {
         }
     });
 }
+
+/// Audit 7, I7-2: a check that is put right loses its button, and the keyboard goes to "Check again".
+#[test]
+fn a_check_put_right_leaves_the_keyboard_on_check_again() {
+    on_ui_thread(|| {
+        let dir = tempfile::tempdir().expect("dir");
+        drop(Store::open(dir.path()).expect("store"));
+        let r = rig_with_folder(dir.path());
+        r.ui.window()
+            .set_size(slint::LogicalSize::new(640.0, 1400.0));
+        r.ui.set_tab(0);
+        r.binding.refresh();
+        let press = |label: &str| {
+            support::tab_to(r.ui.window(), label);
+            support::press(r.ui.window(), &support::key(slint::platform::Key::Return));
+            slint::platform::update_timers_and_animations();
+            support::focus_label(r.ui.window())
+        };
+        assert_eq!(press("Back up now").as_deref(), Some("Check again"));
+    });
+}

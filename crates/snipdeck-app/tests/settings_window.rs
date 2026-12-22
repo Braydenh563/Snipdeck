@@ -4255,3 +4255,45 @@ fn a_number_under_the_minimum_is_not_applied_by_closing_settings() {
         assert_eq!(r.ctl.borrow().settings().backups_keep, 8);
     });
 }
+
+/// Audit 7, I7-2: the row of a program is drawn again on every change; its control keeps the keyboard, and a removed
+/// row hands it to the next one.
+#[test]
+fn a_changed_or_removed_program_leaves_the_keyboard_on_its_list() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.set_sections_built(9);
+        while r.ui.get_paste_rules().row_count() > 0 {
+            r.ui.invoke_paste_rule_removed(0);
+        }
+        for exe in ["one.exe", "two.exe"] {
+            r.ui.invoke_paste_rule_added(exe.into());
+            r.ui.invoke_no_history_app_added(exe.into());
+        }
+        slint::platform::update_timers_and_animations();
+        let after = |label: &str, with: Key| {
+            support::tab_to(r.ui.window(), label);
+            press(r.ui.window(), &key(with));
+            slint::platform::update_timers_and_animations();
+            held(&r, label)
+        };
+        assert_eq!(
+            after("Paste key for one.exe", Key::DownArrow),
+            "Paste key for one.exe"
+        );
+        assert_eq!(
+            after("Remove one.exe from the list", Key::Return),
+            "Remove two.exe from the list"
+        );
+        assert_eq!(
+            after("Remove two.exe from the list", Key::Return),
+            "Program to add"
+        );
+        // Only Recent's list has these two now.
+        assert_eq!(
+            after("Remove one.exe from the list", Key::Return),
+            "Remove two.exe from the list"
+        );
+        assert_eq!(r.ctl.borrow().settings().no_history_apps, ["two.exe"]);
+    });
+}

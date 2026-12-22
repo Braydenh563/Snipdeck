@@ -1418,7 +1418,7 @@ export component ItemEditor inherits Window {
                             replace-all() => {
                                 root.tool-ran(root.replace-all-requested(root.find-text, root.replace-text, root.find-flags));
                             }
-                            close() => { root.find-open = false; }
+                            close() => { content-field.focus(); root.find-open = false; }
                             field-focused(y, h) => { root.reveal-field(y, h); }
                         }
 
@@ -1611,7 +1611,11 @@ export component ItemEditor inherits Window {
                             if root.formatted: Button {
                                 text: @tr("Remove formatting");
                                 a11y-label: @tr("Remove formatting, keep the text");
-                                clicked => { root.remove-formatting-requested(); }
+                                clicked => {
+                                    // This button goes with the formatting.
+                                    if (self.has-focus) { content-field.focus(); }
+                                    root.remove-formatting-requested();
+                                }
                                 changed has-focus => {
                                     if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
                                 }
@@ -1948,6 +1952,9 @@ export component ItemEditor inherits Window {
                         // The tag list is a popup over the form (it takes no layout space), 4px under this row or above it.
                         tags-row := Rectangle {
                             height: tags-line.preferred-height;
+                            property <int> gone: -1;
+                            property <int> nearest: 0;
+                            property <int> asks: 0;
                             tags-line := HorizontalLayout {
                                 spacing: Space.s2;
                                 Rectangle {
@@ -1958,6 +1965,16 @@ export component ItemEditor inherits Window {
                                         spacing: Space.s1;
                                         alignment: start;
                                         for tag[i] in root.tags: Rectangle {
+                                            // The keyboard was on a chip that went: the nearest ticked one after it takes it, else the
+                                            // nearest before it (`rank`), else it stays on "Choose tags".
+                                            property <int> rank: i > tags-row.gone ? i - tags-row.gone : 1000 + tags-row.gone - i;
+                                            property <int> asks: tags-row.asks;
+                                            changed asks => {
+                                                if (tag.checked && i != tags-row.gone && self.rank < tags-row.nearest) {
+                                                    tags-row.nearest = self.rank;
+                                                    chip.focus();
+                                                }
+                                            }
                                             // Only the ticked ones take room.
                                             width: tag.checked ? chip.preferred-width : 0px;
                                             visible: tag.checked;
@@ -1969,8 +1986,15 @@ export component ItemEditor inherits Window {
                                                 remove-label: @tr("Remove tag {}", tag.label);
                                                 enabled: tag.checked;
                                                 removed => {
+                                                    let had-keys = self.has-focus;
+                                                    if (had-keys) { choose-tags.focus(); }
                                                     root.tag-toggled(i);
                                                     root.touch();
+                                                    if (had-keys) {
+                                                        tags-row.gone = i;
+                                                        tags-row.nearest = 1000000;
+                                                        tags-row.asks += 1;
+                                                    }
                                                 }
                                             }
                                         }
@@ -1987,7 +2011,7 @@ export component ItemEditor inherits Window {
                                         vertical-alignment: center;
                                     }
                                 }
-                                Button {
+                                choose-tags := Button {
                                     text: root.tags-open ? @tr("Done") : @tr("Choose tags");
                                     a11y-label: root.tags-open ? @tr("Close the tag list") : @tr("Choose tags");
                                     clicked => { root.tags-open = !root.tags-open; }

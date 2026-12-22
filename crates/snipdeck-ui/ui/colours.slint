@@ -985,7 +985,8 @@ component ContrastLine inherits Rectangle {
     property <length> limit: root.width - Space.s2;
     property <length> gap: Space.s2;
     property <length> top: Space.s6 + Space.s1 + Space.s5;
-    callback fix();
+    // `had-keys`: the keyboard was on the button, which goes once the contrast is good.
+    callback fix(had-keys: bool);
     height: m5.y + m5.height + Space.s0-5 + (root.data.fix-text != "" ? fix-btn.height + Space.s0-5 : 0px);
     accessible-role: list-item;
     accessible-label: root.data.speak;
@@ -1075,7 +1076,7 @@ component ContrastLine inherits Rectangle {
         variant: ButtonVariant.ghost;
         visible: root.data.fix-text != "";
         enabled: root.data.fix-text != "";
-        clicked => { root.fix(); }
+        clicked => { root.fix(self.has-focus); }
     }
     m5 := Mark {
         property <bool> wrap: m4.x + m4.width + root.gap + self.width > root.limit;
@@ -1264,6 +1265,10 @@ export component ColoursView inherits Rectangle {
         } else {
             root.formats-focus += 1;
         }
+    }
+    function fix-contrast(line: int, had-keys: bool) {
+        ColourState.contrast-fixed(line);
+        if (had-keys) { root.formats-focus += 1; }
     }
     // Hands the keyboard to a stop (the codes of `last-stop`); a stop that is no longer there falls back to the input.
     function restore-focus(stop: int) {
@@ -1791,12 +1796,12 @@ export component ColoursView inherits Rectangle {
                 for c[i] in ColourState.contrast: ContrastLine {
                     data: c;
                     fg: ColourState.current;
-                    fix => { ColourState.contrast-fixed(i); }
+                    fix(had-keys) => { root.fix-contrast(i, had-keys); }
                 }
                 ContrastLine {
                     data: ColourState.other-row;
                     fg: ColourState.current;
-                    fix => { ColourState.contrast-fixed(2); }
+                    fix(had-keys) => { root.fix-contrast(2, had-keys); }
                 }
                 if ColourState.needs-backdrop: HorizontalLayout {
                     padding-left: Space.s2;

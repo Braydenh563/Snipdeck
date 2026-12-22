@@ -3477,6 +3477,8 @@ export component MainWindow inherits Window {
                                 root.query-changed("");
                                 root.focus-search();
                             } else if (root.filter-count() > 0) {
+                                // The items take the place of this button.
+                                root.focus-items();
                                 if (root.filter-chips.length > 0) {
                                     root.filter-cleared();
                                 }
@@ -3490,6 +3492,7 @@ export component MainWindow inherits Window {
                             } else if (root.section == MainSection.recent) {
                                 root.privacy-settings-requested();
                             } else if (root.section == MainSection.pinned || root.section == MainSection.tag) {
+                                root.focus-items();
                                 root.open-section(0);
                             } else {
                                 root.new-item();

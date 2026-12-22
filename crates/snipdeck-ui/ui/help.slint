@@ -192,6 +192,8 @@ export component HelpWindow inherits Window {
                 content-width: self.viewport-width;
 
                 shoot := VerticalLayout {
+                    // The check whose button has the keyboard.
+                    property <int> fix-row: -1;
                     x: 0px;
                     width: parent.viewport-width;
                     spacing: Space.s4;
@@ -213,7 +215,15 @@ export component HelpWindow inherits Window {
 
                     FormSection {
                         title: @tr("Checks");
-                        for c in root.checks: Rectangle {
+                        for c[i] in root.checks: Rectangle {
+                            // A check that is put right loses its button: "Check again" takes the keyboard.
+                            property <int> fix: c.fix;
+                            changed fix => {
+                                if (self.fix == 0 && shoot.fix-row == i) {
+                                    shoot.fix-row = -1;
+                                    again.focus();
+                                }
+                            }
                             min-height: max(Space.hit * SystemLook.text-scale + 2 * Space.s2, row.preferred-height);
                             accessible-role: groupbox;
                             accessible-label: c.label + ": " + root.status-word(c.status);
@@ -260,6 +270,7 @@ export component HelpWindow inherits Window {
                                         enabled: !root.archive-busy || (c.fix != 1 && c.fix != 4) || root.mine(c.fix);
                                         loading: root.archive-busy && root.mine(c.fix);
                                         clicked => { root.fix-requested(c.fix); }
+                                        changed has-focus => { shoot.fix-row = self.has-focus ? i : -1; }
                                     }
                                 }
                             }
@@ -272,7 +283,7 @@ export component HelpWindow inherits Window {
                         HorizontalLayout {
                             padding-top: Space.s2;
                             alignment: start;
-                            Button {
+                            again := Button {
                                 text: @tr("Check again");
                                 enabled: !root.checking;
                                 variant: ButtonVariant.primary;
@@ -608,9 +619,16 @@ export component HelpWindow inherits Window {
         kind: root.toast-kind;
         phase: root.toast-phase;
         undo-label: root.toast-undo-label;
-        undo => { root.toast-undo(); }
+        // The message goes with its button: the window takes the keyboard first.
+        undo => {
+            if (self.button-focus) { scope.focus(); }
+            root.toast-undo();
+        }
         hover-changed(h) => { root.toast-hover-changed(h); }
-        dismissed => { root.toast-dismissed(); }
+        dismissed => {
+            if (self.button-focus) { scope.focus(); }
+            root.toast-dismissed();
+        }
         width: min(self.preferred-width, 480px * SystemLook.text-scale, root.width - 2 * Space.s4);
         height: self.preferred-height;
         x: (root.width - self.width) / 2;

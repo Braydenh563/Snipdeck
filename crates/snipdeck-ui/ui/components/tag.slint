@@ -33,6 +33,7 @@ export component Tag inherits Rectangle {
     border-color: root.selected ? Theme.accent : Theme.border-default;
     opacity: root.enabled ? 1.0 : 0.45;
     forward-focus: scope;
+    out property <bool> has-focus: scope.has-focus;
     accessible-role: button;
     accessible-label: root.text;
     accessible-checkable: root.toggle;

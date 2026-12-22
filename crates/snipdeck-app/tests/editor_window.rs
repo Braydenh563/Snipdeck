@@ -2199,3 +2199,37 @@ fn rename_opens_more_options_and_focuses_the_title() {
         );
     });
 }
+
+/// Audit 7, I7-2: deleting a tag chip redraws the editor; the next chip, then "Choose tags", has the keyboard.
+#[test]
+fn deleting_tag_chips_keeps_the_keyboard_on_the_tags_row() {
+    on_ui_thread(|| {
+        let r = rig();
+        let id = r.id("Thanks, received");
+        r.ctl.borrow_mut().open_item_editor(id);
+        let ed = r.ed();
+        ed.set_more_open(true);
+        let ticked = |ed: &ItemEditor| -> Vec<String> {
+            ed.get_tags()
+                .iter()
+                .filter(|t| t.checked)
+                .map(|t| t.label.to_string())
+                .collect()
+        };
+        for i in 0..3 {
+            if !ed.get_tags().row_data(i).expect("three tags").checked {
+                ed.invoke_tag_toggled(i32::try_from(i).expect("small"));
+            }
+        }
+        settle();
+        let tags = ticked(&ed);
+        assert!(tags.len() >= 3, "{tags:?}");
+        support::tab_to(ed.window(), &tags[0]);
+        for next in tags[1..].iter().map(String::as_str).chain(["Choose tags"]) {
+            press(ed.window(), &key(Key::Delete));
+            settle();
+            assert_eq!(support::focus_label(ed.window()).as_deref(), Some(next));
+        }
+        assert_eq!(ticked(&ed), Vec::<String>::new());
+    });
+}

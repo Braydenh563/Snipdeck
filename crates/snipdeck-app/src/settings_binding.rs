@@ -33,7 +33,9 @@ use snipdeck_ui as ui;
 
 use crate::{
     accent::AccentChoice,
-    binding::{Loggable, Shown, arm_toast, model, redraw_all, register_redraw, to_i32},
+    binding::{
+        Loggable, Shown, arm_toast, model, redraw_all, refreshed_model, register_redraw, to_i32,
+    },
     controller::{
         ArchiveEnd, Begun, Controller, HelpTopic, ImportKind, ImportPreview, ImportProblem,
         ImportSource, LeftOut, MasterState, ToastPhase, ToastView, spawn_archive,
@@ -3024,7 +3026,7 @@ fn render_import(window: &ui::SettingsPage, i: &ImportLines) {
 /// Updates the hotkey rows in place: a new model would rebuild every recorder and drop the focus
 /// from the one the user just set (blind test 1, L11).
 fn show_hotkeys(window: &ui::SettingsPage, rows: Vec<ui::HotkeySetting>) {
-    if let Some(fresh) = crate::binding::refreshed_model(&window.get_hotkeys(), rows) {
+    if let Some(fresh) = refreshed_model(&window.get_hotkeys(), rows) {
         window.set_hotkeys(fresh);
     }
 }
@@ -3223,12 +3225,18 @@ fn render(window: &ui::SettingsPage, previous: Option<&PageView>, view: &PageVie
         window.set_dock_leave_delay(view.dock_leave_delay);
     }
     if differs(&|p| p.paste_rules == view.paste_rules) {
-        window.set_paste_rules(model(view.paste_rules.iter().map(|(exe, choice)| {
-            ui::PasteRuleRow {
+        // In place, so the control that changed a row keeps the keyboard.
+        let rows = view
+            .paste_rules
+            .iter()
+            .map(|(exe, choice)| ui::PasteRuleRow {
                 exe: exe.as_str().into(),
                 choice: *choice,
-            }
-        })));
+            })
+            .collect();
+        if let Some(fresh) = refreshed_model(&window.get_paste_rules(), rows) {
+            window.set_paste_rules(fresh);
+        }
     }
     if differs(&|p| p.paste_rule_error == view.paste_rule_error) {
         window.set_paste_rule_error(view.paste_rule_error.as_str().into());
@@ -3261,11 +3269,14 @@ fn render(window: &ui::SettingsPage, previous: Option<&PageView>, view: &PageVie
         window.set_backups_removed(view.backups_removed);
     }
     if differs(&|p| p.no_history_apps == view.no_history_apps) {
-        window.set_no_history_apps(model(
-            view.no_history_apps
-                .iter()
-                .map(|a| SharedString::from(a.as_str())),
-        ));
+        let rows = view
+            .no_history_apps
+            .iter()
+            .map(|a| SharedString::from(a.as_str()))
+            .collect();
+        if let Some(fresh) = refreshed_model(&window.get_no_history_apps(), rows) {
+            window.set_no_history_apps(fresh);
+        }
     }
     if differs(&|p| p.no_history_error == view.no_history_error) {
         window.set_no_history_error(view.no_history_error.as_str().into());

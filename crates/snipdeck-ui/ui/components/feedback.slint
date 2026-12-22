@@ -127,7 +127,7 @@ export component Toast inherits Rectangle {
 
     // An ancestor TouchArea keeps its hover while the pointer is on a child, so the toast does not
     // flicker as the pointer crosses onto the action, and the button still gets its clicks.
-    property <bool> button-focus: root.undo-focus || root.edit-focus || root.close-focus;
+    out property <bool> button-focus: root.undo-focus || root.edit-focus || root.close-focus;
     property <bool> close-focus: false;
     property <bool> undo-focus: false;
     property <bool> edit-focus: false;

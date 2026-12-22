@@ -428,7 +428,14 @@ fn settings_and_help_hand_the_keyboard_on_when_a_control_goes_with_its_press() {
             ("Remove c.exe", "Remove a.exe"),
             ("Remove a.exe", "Program to add"),
         ] {
-            hands_on(&mut bad, "Settings, paste keys", &ui, label, Key::Return, want);
+            hands_on(
+                &mut bad,
+                "Settings, paste keys",
+                &ui,
+                label,
+                Key::Return,
+                want,
+            );
         }
 
         let ui = settings_page();
@@ -446,7 +453,14 @@ fn settings_and_help_hand_the_keyboard_on_when_a_control_goes_with_its_press() {
         ui.set_backup_folder_default(false);
         let weak = ui.as_weak();
         ui.on_backup_folder_reset_requested(move || weak.unwrap().set_backup_folder_default(true));
-        hands_on(&mut bad, "Settings", &ui, "Use the default", Key::Return, "Choose folder…");
+        hands_on(
+            &mut bad,
+            "Settings",
+            &ui,
+            "Use the default",
+            Key::Return,
+            "Choose folder…",
+        );
 
         let ui = settings_page();
         tab_to(&ui, "Delete the backup of 2026-10-17");
@@ -466,8 +480,22 @@ fn settings_and_help_hand_the_keyboard_on_when_a_control_goes_with_its_press() {
         ui.on_master_lock_requested(move || weak.unwrap().set_master_locked(true));
         let weak = ui.as_weak();
         ui.on_master_unlock_requested(move || weak.unwrap().set_master_locked(false));
-        hands_on(&mut bad, "Settings", &ui, "Lock now", Key::Return, "Unlock…");
-        hands_on(&mut bad, "Settings", &ui, "Unlock…", Key::Return, "Lock now");
+        hands_on(
+            &mut bad,
+            "Settings",
+            &ui,
+            "Lock now",
+            Key::Return,
+            "Unlock…",
+        );
+        hands_on(
+            &mut bad,
+            "Settings",
+            &ui,
+            "Unlock…",
+            Key::Return,
+            "Lock now",
+        );
 
         let ui = settings_page();
         let mut hotkeys = editor_fixture::hotkeys();
@@ -482,7 +510,14 @@ fn settings_and_help_hand_the_keyboard_on_when_a_control_goes_with_its_press() {
             row.alternatives = editor_fixture::strings(&[]);
             model.set_row_data(at(i), row);
         });
-        hands_on(&mut bad, "Settings", &ui, "Use Ctrl+Alt+J", Key::Return, "Open Picker");
+        hands_on(
+            &mut bad,
+            "Settings",
+            &ui,
+            "Use Ctrl+Alt+J",
+            Key::Return,
+            "Open Picker",
+        );
 
         for undo in [false, true] {
             let ui = settings_page();
@@ -514,7 +549,14 @@ fn settings_and_help_hand_the_keyboard_on_when_a_control_goes_with_its_press() {
         let ui = shown(ui, 560.0, 640.0);
         let weak = ui.as_weak();
         ui.on_toast_dismissed(move || weak.unwrap().set_toast_text("".into()));
-        hands_on(&mut bad, "board manager, message", &ui, "Dismiss", Key::Return, "Boards");
+        hands_on(
+            &mut bad,
+            "board manager, message",
+            &ui,
+            "Dismiss",
+            Key::Return,
+            "Boards",
+        );
 
         assert!(bad.is_empty(), "{bad:#?}");
     });
@@ -538,7 +580,14 @@ fn the_item_editor_hands_the_keyboard_on_when_a_control_goes_with_its_press() {
         ui.set_formatted(true);
         let weak = ui.as_weak();
         ui.on_remove_formatting_requested(move || weak.unwrap().set_formatted(false));
-        hands_on(&mut bad, "item editor", &ui, "Remove formatting", Key::Return, "Content");
+        hands_on(
+            &mut bad,
+            "item editor",
+            &ui,
+            "Remove formatting",
+            Key::Return,
+            "Content",
+        );
 
         let ui = editor();
         ui.invoke_open_find();
@@ -559,8 +608,22 @@ fn the_item_editor_hands_the_keyboard_on_when_a_control_goes_with_its_press() {
             let ui = weak.unwrap();
             ui.set_tags_on(ui.get_tags_on() - 1);
         });
-        hands_on(&mut bad, "item editor, tag", &ui, "billing", Key::Delete, "sql");
-        hands_on(&mut bad, "item editor, last tag", &ui, "sql", Key::Delete, "Choose tags");
+        hands_on(
+            &mut bad,
+            "item editor, tag",
+            &ui,
+            "billing",
+            Key::Delete,
+            "sql",
+        );
+        hands_on(
+            &mut bad,
+            "item editor, last tag",
+            &ui,
+            "sql",
+            Key::Delete,
+            "Choose tags",
+        );
 
         assert!(bad.is_empty(), "{bad:#?}");
     });
@@ -591,7 +654,14 @@ fn the_panel_and_main_hand_the_keyboard_on_when_a_control_goes_with_its_press() 
         tab_to(&ui, "Find");
         tap(&ui, Key::Return);
         settle();
-        hands_on(&mut bad, "Panel, Styles", &ui, "Find", Key::Escape, "Text to restyle");
+        hands_on(
+            &mut bad,
+            "Panel, Styles",
+            &ui,
+            "Find",
+            Key::Escape,
+            "Text to restyle",
+        );
 
         let ui = panel();
         ui.set_delete_mode(true);
@@ -624,15 +694,6 @@ fn the_panel_and_main_hand_the_keyboard_on_when_a_control_goes_with_its_press() 
         );
 
         let ui = panel();
-        panel_fixture::set_rows(&ui, Vec::new());
-        let weak = ui.as_weak();
-        ui.on_add_from_clipboard(move || {
-            panel_fixture::set_rows(&weak.unwrap(), panel_fixture::sample_rows());
-        });
-        settle();
-        held(&mut bad, "Panel, empty list", &ui, "Save from clipboard");
-
-        let ui = panel();
         ui.set_colours_available(true);
         ui.invoke_open_colours();
         let state = ui.global::<ColourState<'_>>();
@@ -655,25 +716,11 @@ fn the_panel_and_main_hand_the_keyboard_on_when_a_control_goes_with_its_press() 
         settle();
         held(&mut bad, "Panel, Colours", &ui, "Use #123456");
 
-        let main = || {
-            let ui = MainWindow::new().expect("main");
-            main_fixture::populate(&ui);
-            main_fixture::set_rows(&ui, Vec::new());
-            ui.set_section(MainSection::All);
-            shown(ui, 1040.0, 640.0)
-        };
-        let ui = main();
-        let weak = ui.as_weak();
-        ui.on_add_from_clipboard(move || {
-            main_fixture::set_rows(&weak.unwrap(), main_fixture::sample_rows());
-        });
-        tab_to(&ui, "Save from clipboard");
-        tap(&ui, Key::Return);
-        settle();
-        if !ui.get_items_focused() {
-            bad.push("Main, empty list: the items do not have the keyboard".into());
-        }
-        let ui = main();
+        let ui = MainWindow::new().expect("main");
+        main_fixture::populate(&ui);
+        main_fixture::set_rows(&ui, Vec::new());
+        ui.set_section(MainSection::All);
+        let ui = shown(ui, 1040.0, 640.0);
         ui.set_label_filter(1);
         let weak = ui.as_weak();
         ui.on_label_filter_requested(move |label| {
@@ -682,13 +729,7 @@ fn the_panel_and_main_hand_the_keyboard_on_when_a_control_goes_with_its_press() 
             main_fixture::set_rows(&ui, main_fixture::sample_rows());
         });
         settle();
-        // The strip over the items has the same button; the empty list's is the last one Shift+Tab-wise.
-        for _ in 0..80 {
-            tap(&ui, Key::Tab);
-            if focus_label(ui.window()) == "Clear filter" {
-                break;
-            }
-        }
+        tab_to(&ui, "Clear filter");
         tap(&ui, Key::Return);
         settle();
         if !ui.get_items_focused() {

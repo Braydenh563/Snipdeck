@@ -478,3 +478,15 @@ pub fn focus_size(window: &slint::Window) -> Option<(f32, f32)> {
     let g = item.geometry();
     Some((g.size.width, g.size.height))
 }
+
+/// Tabs to the control named `label`.
+pub fn tab_to(window: &Window, label: &str) {
+    for _ in 0..300 {
+        if focus_label(window).as_deref() == Some(label) {
+            return;
+        }
+        press(window, &key(Key::Tab));
+        slint::platform::update_timers_and_animations();
+    }
+    panic!("{label:?} is not reached with Tab");
+}

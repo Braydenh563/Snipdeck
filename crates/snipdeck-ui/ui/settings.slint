@@ -116,6 +116,22 @@ component ProgramList inherits VerticalLayout {
     callback reveal(y: length, h: length);
     spacing: Space.s2;
 
+    // A removed row takes its × with it: the next row's × has the keyboard then, else the one before, else the field.
+    property <int> refocus: -1;
+    property <int> refocus-seq: 0;
+    function remove-at(index: int, had-keys: bool) {
+        let rows = root.apps.length;
+        root.removed(index);
+        if (had-keys && root.apps.length < rows) {
+            if (root.apps.length == 0) {
+                new-app.focus();
+            } else {
+                root.refocus = min(index, root.apps.length - 1);
+                root.refocus-seq += 1;
+            }
+        }
+    }
+
     function add-app() {
         if (new-app.text != "") {
             root.added(new-app.text);
@@ -158,9 +174,13 @@ component ProgramList inherits VerticalLayout {
                     icon: Icons.x;
                     tooltip: @tr("Remove {} from the list", app);
                     own-tooltip: true;
-                    clicked => { root.removed(i); }
+                    focus-request: root.refocus == i ? root.refocus-seq : 0;
+                    clicked => { root.remove-at(i, self.has-focus); }
                     changed has-focus => {
-                        if (self.has-focus) { root.reveal(self.absolute-position.y, self.height); }
+                        if (self.has-focus) {
+                            root.refocus = -1;
+                            root.reveal(self.absolute-position.y, self.height);
+                        }
                     }
                 }
             }
@@ -204,6 +224,22 @@ component PasteRuleList inherits VerticalLayout {
     spacing: Space.s2;
 
     property <[string]> choices: [@tr("Ctrl+V"), @tr("Ctrl+Shift+V"), @tr("Shift+Insert"), @tr("Never paste")];
+
+    // A removed row takes its × with it: the next row's × has the keyboard then, else the one before, else the field.
+    property <int> refocus: -1;
+    property <int> refocus-seq: 0;
+    function remove-at(index: int, had-keys: bool) {
+        let rows = root.rules.length;
+        root.removed(index);
+        if (had-keys && root.rules.length < rows) {
+            if (root.rules.length == 0) {
+                new-program.focus();
+            } else {
+                root.refocus = min(index, root.rules.length - 1);
+                root.refocus-seq += 1;
+            }
+        }
+    }
 
     function add-program() {
         if (new-program.text != "") {
@@ -261,9 +297,13 @@ component PasteRuleList inherits VerticalLayout {
                     icon: Icons.x;
                     tooltip: @tr("Remove {} from the list", rule.exe);
                     own-tooltip: true;
-                    clicked => { root.removed(i); }
+                    focus-request: root.refocus == i ? root.refocus-seq : 0;
+                    clicked => { root.remove-at(i, self.has-focus); }
                     changed has-focus => {
-                        if (self.has-focus) { root.reveal(self.absolute-position.y, self.height); }
+                        if (self.has-focus) {
+                            root.refocus = -1;
+                            root.reveal(self.absolute-position.y, self.height);
+                        }
                     }
                 }
             }
@@ -931,7 +971,7 @@ export component SettingsPage inherits Window {
                         description: root.hotkey-defaults[i] == "" ? root.hotkey-help[i] : @tr("{} Default: {}", root.hotkey-help[i], root.hotkey-defaults[i]);
                         VerticalLayout {
                             spacing: Space.s1;
-                            HotkeyRecorder {
+                            recorder := HotkeyRecorder {
                                 width: 220px * SystemLook.text-scale;
                                 label: root.hotkey-names[i];
                                 keys: hk.keys;
@@ -952,7 +992,11 @@ export component SettingsPage inherits Window {
                                 state: hk.state;
                                 alternatives: hk.alternatives;
                                 test => { root.hotkey-test-requested(i); }
-                                use-chord(chord) => { root.hotkey-recorded(i, chord); }
+                                use-chord(chord) => {
+                                    // The offers go once one is taken: the shortcut's own field takes the keyboard.
+                                    recorder.focus();
+                                    root.hotkey-recorded(i, chord);
+                                }
                             }
                         }
                     }
@@ -1784,17 +1828,13 @@ export component SettingsPage inherits Window {
                                 : @tr("Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minute without use. On Windows, you can then also unlock with Windows Hello." | "Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minutes without use. On Windows, you can then also unlock with Windows Hello." % root.master-idle-minutes, root.master-idle-minutes);
                             HorizontalLayout {
                                 spacing: Space.s2;
-                                if root.master-state == 2 && !root.master-locked: Button {
-                                    text: @tr("Lock now");
-                                    enabled: root.master-mode == MasterMode.closed;
-                                    clicked => { root.master-lock-requested(); }
-                                    changed has-focus => {
-                                        if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                                // One button for both: it keeps the keyboard when the lock changes.
+                                if root.master-state == 2: Button {
+                                    text: root.master-locked ? @tr("Unlock…") : @tr("Lock now");
+                                    enabled: root.master-locked || root.master-mode == MasterMode.closed;
+                                    clicked => {
+                                        if (root.master-locked) { root.master-unlock-requested(); } else { root.master-lock-requested(); }
                                     }
-                                }
-                                if root.master-state == 2 && root.master-locked: Button {
-                                    text: @tr("Unlock…");
-                                    clicked => { root.master-unlock-requested(); }
                                     changed has-focus => {
                                         if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
                                     }
@@ -2017,7 +2057,7 @@ export component SettingsPage inherits Window {
                         SettingRow {
                             title: @tr("Backup folder");
                             description: root.backup-folder;
-                            Button {
+                            choose-folder := Button {
                                 text: @tr("Choose folder…");
                                 icon: Icons.folder;
                                 enabled: root.has-data-folder && !root.backup-busy;
@@ -2029,7 +2069,11 @@ export component SettingsPage inherits Window {
                             if !root.backup-folder-default: Button {
                                 text: @tr("Use the default");
                                 enabled: root.has-data-folder && !root.backup-busy;
-                                clicked => { root.backup-folder-reset-requested(); }
+                                clicked => {
+                                    // This button goes with the choice it undoes.
+                                    if (self.has-focus) { choose-folder.focus(); }
+                                    root.backup-folder-reset-requested();
+                                }
                                 changed has-focus => {
                                     if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
                                 }
@@ -2134,7 +2178,7 @@ export component SettingsPage inherits Window {
                                                 if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
                                             }
                                         }
-                                        Button {
+                                        delete-backup := Button {
                                             icon: Icons.trash;
                                             text: root.backup-delete-pending == i ? (i == 0 && backup.kind != 5 ? @tr("Delete newest for good") : @tr("Delete for good")) : @tr("Delete");
                                             variant: root.backup-delete-pending == i ? ButtonVariant.danger : ButtonVariant.ghost;
@@ -2161,7 +2205,10 @@ export component SettingsPage inherits Window {
                                             text: @tr("Cancel");
                                             variant: ButtonVariant.ghost;
                                             a11y-label: @tr("Cancel deleting the backup of {}", backup.date);
-                                            clicked => { root.backup-delete-pending = -1; }
+                                            clicked => {
+                                                if (self.has-focus) { delete-backup.focus(); }
+                                                root.backup-delete-pending = -1;
+                                            }
                                             changed has-focus => {
                                                 if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
                                             }
@@ -2606,9 +2653,16 @@ export component SettingsPage inherits Window {
         kind: root.toast-kind;
         phase: root.toast-phase;
         undo-label: root.toast-undo-label;
-        undo => { root.toast-undo(); }
+        undo => {
+            if (self.button-focus) { scope.focus(); }
+            root.toast-undo();
+        }
         hover-changed(h) => { root.toast-hover-changed(h); }
-        dismissed => { root.toast-dismissed(); }
+        // The message goes with its button: the page takes the keyboard first.
+        dismissed => {
+            if (self.button-focus) { scope.focus(); }
+            root.toast-dismissed();
+        }
         width: min(self.preferred-width, 480px * SystemLook.text-scale, root.width - 2 * Space.s4);
         height: self.preferred-height;
         x: (root.width - self.width) / 2;

@@ -479,7 +479,12 @@ export component SymbolsView inherits Rectangle {
                 step(forward) => { root.find-step(root.find-text, root.find-flags, forward); }
                 replace-one() => { root.replace-one(root.find-text, root.replace-text, root.find-flags); }
                 replace-all() => { root.replace-all(root.find-text, root.replace-text, root.find-flags); }
-                close() => { root.find-open = false; root.find-focus-changed(false); }
+                close() => {
+                    // The bar goes with its field: the text it searched takes the keyboard.
+                    search.focus();
+                    root.find-open = false;
+                    root.find-focus-changed(false);
+                }
                 focus-changed(on) => { root.find-focus-changed(on); }
             }
         }
