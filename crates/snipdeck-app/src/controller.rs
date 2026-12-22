@@ -278,14 +278,11 @@ pub struct Controller<S, C: Clipboard, K, T> {
     /// Told when a paste starts waiting, from whichever entry point started it (the Panel, the
     /// Picker, a typed trigger), so the host arms the polling timer without waiting for a redraw.
     on_paste_waiting: Option<std::rc::Rc<dyn Fn()>>,
-    /// A sensitive Files item was pasted: its decrypted files wait in the temp folder until the
-    /// lock or the quit deletes them.
-    secret_files_pasted: bool,
+    /// The sensitive Files items used, oldest first: their decrypted files wait in the temp folder
+    /// until their time, the lock or the quit deletes them.
+    secret_files: Vec<use_ctl::SecretFiles>,
     /// A background deletion of those files was started (the lock): the quit waits for it.
     secret_files_deleting: bool,
-    /// When the decrypted files of that paste are deleted (the clipboard clear's timer); none
-    /// when clearing is off, then the lock or the quit does it.
-    secret_files_due: Option<Timestamp>,
     /// The global hotkeys the last registration could not set up, for the Settings rows.
     hotkey_problems: Vec<crate::host::HotkeyProblem>,
     model: PanelModel,
@@ -688,9 +685,8 @@ where
             tick_changed: false,
             next_use: None,
             on_paste_waiting: None,
-            secret_files_pasted: false,
+            secret_files: Vec::new(),
             secret_files_deleting: false,
-            secret_files_due: None,
             model,
             index_cache,
             settings,

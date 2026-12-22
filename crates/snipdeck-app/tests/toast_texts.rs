@@ -18,6 +18,7 @@ use snipdeck_app::{
     wording::toast_text,
 };
 use snipdeck_platform::eyedrop::KeyName;
+use snipdeck_store::{UnreadableItem, UnreadablePlace, UnreadableWhy};
 use snipdeck_ui::PanelWindow;
 
 #[path = "support/mod.rs"]
@@ -200,6 +201,7 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::LibraryBeingChecked => 168,
         ToastMessage::DeleteFailed(_) => 169,
         ToastMessage::MasterReSealFailed => 170,
+        ToastMessage::MasterItemsUnreadable { .. } => 178,
         ToastMessage::BackupPasswordAccepted => 171,
         ToastMessage::BackupPasswordLeft => 172,
         ToastMessage::LibraryKeyNotOpened => 173,
@@ -210,10 +212,19 @@ const fn position(message: &ToastMessage) -> usize {
     }
 }
 
-const VARIANTS: usize = 178;
+const VARIANTS: usize = 179;
 
 fn s(text: &str) -> String {
     text.to_owned()
+}
+
+fn unreadable(title: &str, place: UnreadablePlace) -> UnreadableItem {
+    UnreadableItem {
+        id: snipdeck_core::ItemId::generate(),
+        title: s(title),
+        place,
+        why: UnreadableWhy::Damaged,
+    }
 }
 
 const fn left_out(count: usize, why: LeftOutWhy) -> LeftOut {
@@ -437,6 +448,9 @@ fn samples() -> Vec<ToastMessage> {
         M::LibraryBeingChecked,
         M::DeleteFailed(Cause::Other),
         M::MasterReSealFailed,
+        M::MasterItemsUnreadable {
+            items: vec![unreadable("Bank", UnreadablePlace::List(s("Work")))],
+        },
         M::ChangeFailed(Cause::Other),
         M::BackupRestored {
             items: 0,
@@ -1279,5 +1293,95 @@ fn the_toast_button_follows_the_selected_translation() {
         assert_ne!(german[1], "Open log");
         assert_ne!(german[2], "Switch");
         assert_eq!(german[3], "");
+    });
+}
+
+/// A refused password change names the items: where each is, the first ones only, and never an
+/// empty name.
+#[test]
+fn unreadable_items_are_named_with_their_place() {
+    on_ui_thread(|| {
+        let ui = ui();
+        let mut items = [
+            unreadable("Bank", UnreadablePlace::List(s("Work"))),
+            unreadable("", UnreadablePlace::Trash),
+            unreadable(&"x".repeat(50), UnreadablePlace::TrashedWith(s("Old list"))),
+            unreadable("Fourth", UnreadablePlace::List(s("Work"))),
+        ];
+        let said = |items: &[UnreadableItem], shown| {
+            snipdeck_app::wording::unreadable_items(&ui, items, shown)
+        };
+        let intro = "Nothing was changed: 4 sensitive items are damaged and can’t be opened. \
+                     A backup may still have good copies. To go on without them, delete them, \
+                     then delete them for good in the Trash, and try again.";
+        let check = "Other items may have the same name. Unlock and open an item before you \
+                     delete it: one that opens is fine.";
+        let restore = "Restore a trashed list or board before you delete an item in it: \
+                       deleting the list or board for good deletes everything inside.";
+        assert_eq!(
+            said(&items, 3),
+            format!(
+                "{intro}\n“Bank”, in the list “Work”\n“Sensitive item”, in the Trash\n“{}…”, \
+                 inside “Old list” in the Trash\nand 1 more\n{check}\n{restore}",
+                "x".repeat(40)
+            )
+        );
+        assert_eq!(
+            toast_text(
+                &ui,
+                &ToastMessage::MasterItemsUnreadable {
+                    items: items.to_vec()
+                }
+            ),
+            format!("{intro}\n“Bank”, in the list “Work”\nand 3 more\n{check}\n{restore}")
+        );
+        let one = said(&items[..1], 5);
+        assert!(!one.contains("more") && !one.contains("Restore"), "{one}");
+        // One missing file is enough: it may only be away, so deleting is the last resort.
+        items[3].why = UnreadableWhy::File;
+        let file = said(&items, 5);
+        assert!(!file.contains("items are damaged"), "{file}");
+        assert!(
+            file.contains("bring its files back and try again. If the files are lost, a backup"),
+            "{file}"
+        );
+    });
+}
+
+/// Japanese and Chinese put no space after "。": sentences that are put together from parts must
+/// not leave one, and the other languages keep theirs.
+#[test]
+fn joined_sentences_are_spaced_as_the_language_does() {
+    on_ui_thread(|| {
+        let ui = ui();
+        let messages = [
+            ToastMessage::DatabaseRebuilt {
+                restored: 5,
+                recovered: 2,
+                kept: s("old"),
+                unreadable: false,
+                missing_sensitive: 1,
+                left_out: Some(left_out(2, LeftOutWhy::Damaged)),
+            },
+            ToastMessage::DeleteFailed(Cause::Other),
+            ToastMessage::BackupRestored {
+                items: 3,
+                in_trash: 0,
+                left_out: Some(left_out(3, LeftOutWhy::NoPassword)),
+            },
+        ];
+        for tag in ["de", "es", "fr", "ja", "pt-BR", "zh-Hans"] {
+            snipdeck_app::language::apply(tag).expect("bundled language");
+            for message in &messages {
+                let said = toast_text(&ui, message);
+                let cjk = tag == "ja" || tag == "zh-Hans";
+                assert_eq!(said.contains('。'), cjk, "{tag}: {said}");
+                assert!(!said.contains("。 "), "{tag}: {said}");
+                assert_eq!(said.contains(". "), !cjk, "{tag}: {said}");
+            }
+        }
+        snipdeck_app::language::apply("pt-BR").expect("bundled language");
+        assert!(toast_text(&ui, &messages[0]).contains("Sua biblioteca antiga foi mantida"));
+        slint::select_bundled_translation("").expect("untranslated");
     });
 }

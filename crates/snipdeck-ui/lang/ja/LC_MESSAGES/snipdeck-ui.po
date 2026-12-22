@@ -2920,6 +2920,14 @@ msgstr "まだ使ったスニペットはありません"
 msgid "Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped."
 msgstr "何も追加されませんでした。フォルダー、および空・大きすぎる・読み取れないファイルや画像はスキップされます。"
 
+msgid "Nothing was changed: {} sensitive item can’t be opened because a file is missing, damaged or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. If the file is lost, a backup may still have a good copy; to go on without the item, delete it, then delete it for good in the Trash."
+msgid_plural "Nothing was changed: {} sensitive items can’t be opened because files are missing, damaged or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. If the files are lost, a backup may still have good copies; to go on without the items, delete them, then delete them for good in the Trash."
+msgstr[0] "何も変更されていません。ファイルが見つからないか、破損しているか、読み取れないため、機密スニペット {} 件を開けません。Snipdeck のフォルダーを同期している場合や別のドライブに置いている場合は、ファイルを元に戻してもう一度お試しください。ファイルが失われた場合でも、バックアップには正常なコピーが残っている可能性があります。このスニペットなしで続けるには、削除してから、ごみ箱で完全に削除してください。"
+
+msgid "Nothing was changed: {} sensitive item is damaged and can’t be opened. A backup may still have a good copy. To go on without it, delete it, then delete it for good in the Trash, and try again."
+msgid_plural "Nothing was changed: {} sensitive items are damaged and can’t be opened. A backup may still have good copies. To go on without them, delete them, then delete them for good in the Trash, and try again."
+msgstr[0] "何も変更されていません。機密スニペット {} 件が破損していて開けません。バックアップには正常なコピーが残っている可能性があります。このスニペットなしで続けるには、削除してから、ごみ箱で完全に削除し、もう一度お試しください。"
+
 msgid "Nothing was pasted: another window came to the front. Go back to the first one and try again."
 msgstr "何も貼り付けていません。別のウィンドウが前面に来ました。元のウィンドウに戻って、もう一度お試しください。"
 
@@ -3120,6 +3128,9 @@ msgstr "オレンジ"
 
 msgid "Other colour"
 msgstr "別の色"
+
+msgid "Other items may have the same name. Unlock and open an item before you delete it: one that opens is fine."
+msgstr "同じ名前のスニペットがほかにもある可能性があります。削除する前に、ロックを解除してスニペットを開いてください。開けるものは正常です。"
 
 msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on), the clipboard when you use an item, and, when you paste a File item, copies of its files in %TEMP%\\Snipdeck or %USERPROFILE%\\Snipdeck paste files, removed by a later paste, a cleared clipboard or the next start."
 msgstr "このフォルダー以外に Snipdeck が書き込むのは、Windows のスタートアップ登録（オンにした場合）、エクスプローラーの右クリックメニュー（オンのままにした場合）、スニペットを使うときのクリップボード、そしてファイルのスニペットを貼り付けるときのファイルのコピーだけです。コピーは %TEMP%\\Snipdeck または %USERPROFILE%\\Snipdeck paste files に置かれ、次の貼り付け、クリップボードの消去、次回の起動のいずれかで削除されます。"
@@ -3415,6 +3426,9 @@ msgstr "ピッカーの位置"
 
 msgid "Picker style"
 msgstr "ピッカーのスタイル"
+
+msgid "Picker: what you last used in each program comes first"
+msgstr "ピッカー：各プログラムで最近使ったものを先頭に表示"
 
 msgid "Picture"
 msgstr "画像"
@@ -3754,6 +3768,9 @@ msgstr "貼り付けスタックを最初から"
 
 msgid "Restore"
 msgstr "復元"
+
+msgid "Restore a trashed list or board before you delete an item in it: deleting the list or board for good deletes everything inside."
+msgstr "ごみ箱にあるリストやボードの中のスニペットを削除する前に、そのリストやボードを復元してください。リストやボードを完全に削除すると、中身もすべて削除されます。"
 
 msgid "Restore selected item"
 msgstr "選択したスニペットを元に戻す"
@@ -4705,6 +4722,9 @@ msgstr "パネル"
 
 msgid "The Picker"
 msgstr "ピッカー"
+
+msgid "The Picker lists what you last used in the program you are typing in, then everything else. Snipdeck remembers program file names and which items you used there, never their text, only on this computer. Switching this off forgets them."
+msgstr "ピッカーは、入力中のプログラムで最近使ったものを先に表示し、その後にほかのすべてを表示します。Snipdeck が記憶するのは、プログラムのファイル名と、そこで使ったスニペットだけです。スニペットの本文は記憶せず、情報はこのコンピューター内にのみ保存します。オフにすると消去されます。"
 
 msgid "The Store version keeps your library inside the app, so uninstalling removes it. Back up now also saves a copy in Documents > Snipdeck backups."
 msgstr "Store 版ではライブラリがアプリ内に保存されるため、アンインストールすると削除されます。「今すぐバックアップ」を押すと、ドキュメント > Snipdeck backups にもコピーが保存されます。"
@@ -6433,6 +6453,9 @@ msgid "{} trigger will be restored: {}"
 msgid_plural "{} triggers will be restored: {}"
 msgstr[0] "{} 件のトリガーが復元されます：{}"
 
+msgid "{} {}"
+msgstr "{}{}"
+
 msgid "{} · {}"
 msgstr "{} · {}"
 
@@ -6579,6 +6602,15 @@ msgstr "“y” は年"
 
 msgid "“{}” is still open."
 msgstr "「{}」はまだ開いています。"
+
+msgid "“{}”, in the Trash"
+msgstr "「{}」（ごみ箱内）"
+
+msgid "“{}”, in the list “{}”"
+msgstr "「{}」（リスト「{}」内）"
+
+msgid "“{}”, inside “{}” in the Trash"
+msgstr "「{}」（ごみ箱の「{}」内）"
 
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}、正確な色名ではありません。何もコピーしませんでした。「名前」行をクリックすると {} に切り替わります。"

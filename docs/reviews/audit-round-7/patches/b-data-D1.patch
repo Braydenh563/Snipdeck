@@ -1,0 +1,37 @@
+diff --git a/crates/snipdeck-store/tests/zz_bdata_trigger.rs b/crates/snipdeck-store/tests/zz_bdata_trigger.rs
+new file mode 100644
+index 00000000..cc05a8cb
+--- /dev/null
++++ b/crates/snipdeck-store/tests/zz_bdata_trigger.rs
+@@ -0,0 +1,31 @@
++//! Audit proof: a trashed item's "ignore case" trigger is not freed by an exact code in another case.
++#![allow(clippy::unwrap_used, clippy::expect_used)]
++
++mod common;
++
++use common::*;
++use snipdeck_core::{CaseMode, Trigger, TriggerOptions};
++use snipdeck_store::{TrashRepo, Trashable, TriggerRepo};
++
++#[test]
++fn a_code_claimed_while_an_ignore_case_code_was_trashed_stays_unique() {
++    let mut s = store();
++    board(&mut s, "Home");
++    let b = board(&mut s, "Work");
++    let l = list(&mut s, b.id, "Replies");
++    let a = item(&mut s, l.id, "A", "aa").id;
++    let c = item(&mut s, l.id, "C", "cc").id;
++    let loose = Trigger::new(";sig").unwrap().with_options(TriggerOptions {
++        case: CaseMode::Ignore,
++        ..TriggerOptions::default()
++    });
++    s.set_trigger(a, Some(&loose)).unwrap();
++    s.trash(Trashable::Item(a), at(10)).unwrap();
++    // While `a` is live this is refused; `a` is in the Trash, so `c` takes the code over.
++    let exact = Trigger::new(";SIG").unwrap();
++    s.set_trigger(c, Some(&exact)).unwrap();
++    s.restore(Trashable::Item(a)).unwrap();
++    // Saving `c` again with the trigger it already has (the editor does) must work.
++    s.set_trigger(c, Some(&exact))
++        .expect("c still owns its own code");
++}

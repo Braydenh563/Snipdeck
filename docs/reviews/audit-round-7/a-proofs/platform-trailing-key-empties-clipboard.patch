@@ -1,0 +1,25 @@
+diff --git a/crates/snipdeck-app/src/usecase.rs b/crates/snipdeck-app/src/usecase.rs
+index a20935d..a861e52 100644
+--- a/crates/snipdeck-app/src/usecase.rs
++++ b/crates/snipdeck-app/src/usecase.rs
+@@ -1566,6 +1566,20 @@ mod tests {
+         assert_eq!(paste_keys(&w), 2);
+     }
+ 
++    /// The window changes before the last key of a template that ends in one: no text is left to
++    /// copy, so the clipboard the user had stays.
++    #[test]
++    fn a_key_at_the_end_that_cannot_go_out_leaves_the_clipboard_alone() {
++        let mut w = World::new();
++        let id = w.add(ItemKind::Template, false, "On my way{key:enter}");
++        let request = World::request(id, UseMode::Paste, PASTE);
++        w.run_watched(&request, true, 0).expect("used");
++        assert_eq!(edit_keys(&w).len(), 0);
++        assert_eq!(paste_keys(&w), 1);
++        // Only the piece that was pasted was ever written, not an empty text after it.
++        assert_eq!(written_text(&w), ["On my way"]);
++    }
++
+     #[test]
+     fn the_rest_of_a_sensitive_template_is_copied_as_private() {
+         let mut w = World::new();

@@ -175,6 +175,12 @@ search box does (see [Searching](#searching)). It opens one line below your care
 line you are typing nor the next one. **Settings, Panel, Picker position** moves it above, to the right or to the left of the caret;
 it switches to the opposite side when there is no room. Where an app shows no caret it opens at the mouse.
 
+With nothing typed, the Picker lists what you last used **in the program you are typing in** first, then
+everything else, used last first. So the reply you use in your mail program is at the top there, and the command
+you use in your terminal at the top there. Snipdeck remembers program file names and which items you used there,
+never their text, only on this computer. Switch it off
+under **Settings, Panel, Picker: what you last used in each program comes first**; that forgets them too.
+
 - `Up`, `Down`, `PageUp`, `PageDown` move. `Enter` pastes. `Shift+Enter` copies. `Alt+Enter` pastes as plain text.
 - `Tab` and `Shift+Tab` change where it searches: **All**, **This board** or **Pinned**.
 - `Alt+1` to `Alt+9` use that row, whatever the box holds. Digits without `Alt` are typed into the search.
@@ -479,6 +485,10 @@ Open Settings from the Panel menu or the Main window. Changes apply at once and 
   paste there: **Ctrl+V**, **Ctrl+Shift+V**, **Shift+Insert**, or **Never paste** (Snipdeck copies instead).
   Programs not listed get Ctrl+V. The list starts with the terminals known to need another key (PuTTY, mintty,
   KiTTY, Alacritty, WezTerm); type a file name and press **Add** to add a program, and the cross removes it.
+- **Pasting into a terminal.** In Command Prompt, PowerShell, Windows Terminal and the programs set above to
+  Ctrl+Shift+V or Shift+Insert, the line breaks at the very end of the text are left off, so the last line waits
+  for you to press Enter. Line breaks inside the text stay: a command of several lines can still run line by line.
+  To run a command on purpose, end a template with `{key:enter}`. **Copy** keeps the text as saved.
 - **Backups and your data.** Snipdeck backs up once a day and keeps the newest ones: set **Daily backups to keep** from
   1 to 60 (default 7). The buttons and arrow keys step by one; a number you type takes effect when you press Enter,
   leave the field, press **Back up now** or close Settings, and Esc drops it; a number under the lowest one is not taken. The same holds for

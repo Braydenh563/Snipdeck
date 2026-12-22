@@ -36,6 +36,12 @@ DEK --[optional master password: Argon2id + XChaCha20-Poly1305]--> --KeyProvider
   sealed under the new one (the key history, next section), so backups made before the change
   still restore. The automatic `pre-v*.bak` copy made at an
   upgrade has the previous key record cleared (and is deleted if that fails).
+* An encrypted item that the current DEK does not open (a damaged payload, a lost attachment file) stops the rotation:
+  the transaction and its new envelope files are rolled back, and `Error::Unreadable` lists every such item with where
+  it is, the Trash included, and why: `Damaged` (the data is there and does not open) or `File` (an attachment file is
+  missing, incomplete or cannot be read, so it may come back). The app names them, and advises deleting only as the last
+  resort for a missing file; none is skipped or deleted, because leaving one behind would leave it under a key only the
+  history holds. Errors of the database, and of writing the new envelopes, are not put down to an item.
 
 ## Backups across a key rotation and without the live database (audits A2-1, A2-2, A1-1)
 

@@ -1,0 +1,30 @@
+diff --git a/crates/snipdeck-app/src/controller/tests/use_paste.rs b/crates/snipdeck-app/src/controller/tests/use_paste.rs
+index 9d7c3e96..1a476d1a 100644
+--- a/crates/snipdeck-app/src/controller/tests/use_paste.rs
++++ b/crates/snipdeck-app/src/controller/tests/use_paste.rs
+@@ -2491,3 +2491,25 @@ fn the_undo_of_an_expansion_waits_for_the_paste_still_restoring_the_clipboard()
+         w.ctl.services().clipboard.log
+     );
+ }
++
++/// Audit B round 7, platform P1: a second copy of a sensitive Files item keeps the first copy's
++/// delete time, so its files go while it is still on the clipboard.
++#[test]
++fn zz_bplatform_p1_a_second_copy_keeps_its_files_until_its_own_clear() {
++    let mut w = world();
++    make_sensitive_files(&mut w);
++    w.ctl.activate_row(0, UseMode::Copy);
++    w.clock.set(at("2026-10-17T10:30:29Z"));
++    w.ctl.activate_row(0, UseMode::Copy);
++    w.clock.set(at("2026-10-17T10:30:30Z"));
++    w.ctl.clear_clipboard_if_due();
++    eprintln!(
++        "files forgotten: {}; next timer in {:?}; sensitive on clipboard until then",
++        w.ctl.services.clipboard.pasted_files_forgotten,
++        w.ctl.clipboard_clear_wait()
++    );
++    assert_eq!(
++        w.ctl.services.clipboard.pasted_files_forgotten, 0,
++        "the copy made 1 s ago is still on the clipboard and its files must exist"
++    );
++}
