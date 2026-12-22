@@ -277,11 +277,23 @@ pub fn keep_for_key(
     give_back: impl FnOnce(),
 ) -> slint::winit_030::EventResult {
     use slint::winit_030::{EventResult, winit::event::WindowEvent};
-    if let WindowEvent::KeyboardInput { event, .. } = event
-        && event.state.is_pressed()
-        && snipdeck_ui::layout::keep_keyboard(window, give_back)
-        && acts_on_the_focus(&event.logical_key)
-    {
+    match event {
+        WindowEvent::KeyboardInput { event, .. } if event.state.is_pressed() => {
+            keep_for_pressed(window, &event.logical_key, give_back)
+        }
+        _ => EventResult::Propagate,
+    }
+}
+
+/// [`keep_for_key`] for a key that goes down, by its name.
+pub fn keep_for_pressed(
+    window: &slint::Window,
+    key: &slint::winit_030::winit::keyboard::Key,
+    give_back: impl FnOnce(),
+) -> slint::winit_030::EventResult {
+    use slint::winit_030::EventResult;
+    snipdeck_ui::layout::reveal_focus(window);
+    if snipdeck_ui::layout::keep_keyboard(window, give_back) && acts_on_the_focus(key) {
         return EventResult::PreventDefault;
     }
     EventResult::Propagate

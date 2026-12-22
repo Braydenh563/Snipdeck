@@ -695,6 +695,9 @@ export component MainWindow inherits Window {
     in property <int> rename-seq: 0;
     // The header whose name is being typed.
     property <int> header-renaming-row: -1;
+    // What has been typed there, and the name the group had: a header built again takes both up (`resume-rename`).
+    property <string> rename-draft;
+    property <string> rename-of;
     // Some row is a group's header: a list with headers stays one column wide, so the tile view draws rows.
     in property <bool> has-groups: false;
     // The items the list holds, folded group members included (headers are not items); -1: count the rows.
@@ -771,7 +774,32 @@ export component MainWindow inherits Window {
     }
     // The safety net's place (see `keep_keyboard`): the items, or the window itself while something lies over them, so
     // that no key meant for the thing on top reaches the items behind it.
+    // A name is being typed in a header: the row is still that group's, and nothing lies over the list.
+    pure function rename-pending() -> bool {
+        return root.header-renaming-row >= 0 && root.header-renaming-row < root.rows.length && !root.tile && !root.overlay-open
+            && root.rows[root.header-renaming-row].is-header && root.rows[root.header-renaming-row].title == root.rename-of;
+    }
+
+    // A key while the list has dropped the header being renamed (it was wheeled out of view): the keyboard waits on
+    // the list and the list goes back to that row, whose header then takes it with what had been typed. False when no
+    // name is being typed.
+    public function resume-rename() -> bool {
+        if (!root.rename-pending()) {
+            return false;
+        }
+        items-scope.focus();
+        root.follow-cursor = root.cur == root.header-renaming-row;
+        let centred = root.header-renaming-row * root.avg-row-h - (list.height - root.avg-row-h) / 2;
+        list.content-y = min(0px, max(list.height - list.content-height, -centred));
+        return true;
+    }
+
     public function take-keyboard-back() {
+        // A dropped header waits for the next key, which brings it back (`resume-rename`): the list taking the
+        // keyboard now would take that key.
+        if (root.rename-pending()) {
+            return;
+        }
         if (root.overlay-open) {
             root-scope.focus();
         } else {
@@ -2861,7 +2889,7 @@ export component MainWindow inherits Window {
                             if (!ctrl && !shift && root.cur >= 0 && root.rows[root.cur].is-header) {
                                 if (event.text == Key.LeftArrow) { root.group-collapsed-set(root.cur, true); return accept; }
                                 if (event.text == Key.RightArrow) { root.group-collapsed-set(root.cur, false); return accept; }
-                                if (event.text == Key.Return) { root.group-toggled(root.cur); return accept; }
+                                if (event.text == Key.Return) { if (!event.repeat) { root.group-toggled(root.cur); } return accept; }
                                 if (event.text == Key.F2) { root.group-rename-requested(root.cur); return accept; }
                                 // With rows highlighted, Delete is theirs (below).
                                 if (event.text == Key.Delete && root.selected-count == 0) { if (!event.repeat) { root.group-delete-requested(root.cur); } return accept; }
@@ -3052,6 +3080,9 @@ export component MainWindow inherits Window {
                                             selected: i == root.cur && items-scope.has-focus && root.kbd-focus;
                                             rename-request: root.rename-row == i ? root.rename-seq : 0;
                                             toggled => { root.cursor = i; root.group-toggled(i); }
+                                            resume: i == root.header-renaming-row && row.title == root.rename-of;
+                                            draft: root.rename-draft;
+                                            drafted(text) => { root.rename-draft = text; root.rename-of = row.title; }
                                             rename-started => { root.header-renaming-row = i; }
                                             // Leaving the field by Tab, a click or another window commits with no `rename-ended`.
                                             renamed(text) => {

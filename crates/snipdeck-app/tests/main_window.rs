@@ -2914,3 +2914,162 @@ fn a_drag_or_a_toggle_leaves_the_highlight_and_delete_on_one_row() {
         assert!(bad.is_empty(), "{bad:#?}");
     });
 }
+
+/// One key as the Main window gets it from winit: the hook first (`main_binding::watch_place`), then Slint unless
+/// the hook swallowed it.
+fn hooked(r: &Rig, named: slint::winit_030::winit::keyboard::Key, text: &str, repeat: bool) {
+    let goes_on = snipdeck_app::repaint::keep_for_pressed(r.window(), &named, || {
+        if !r.ui.invoke_resume_rename() {
+            r.ui.invoke_take_keyboard_back();
+        }
+    });
+    if matches!(goes_on, slint::winit_030::EventResult::Propagate) {
+        let text: slint::SharedString = text.into();
+        r.window().dispatch_event(if repeat {
+            slint::platform::WindowEvent::KeyPressRepeated { text: text.clone() }
+        } else {
+            slint::platform::WindowEvent::KeyPressed { text: text.clone() }
+        });
+        r.window()
+            .dispatch_event(slint::platform::WindowEvent::KeyReleased { text });
+    }
+    frame(r);
+}
+
+/// A list of forty more items with a group at its top whose name is being typed (F2 on the header).
+fn renaming_a_header_in_a_long_list() -> Rig {
+    let mut store = demo::store(now()).expect("demo store");
+    let list = store.boards().expect("boards")[0].id;
+    let list = store.lists(list).expect("lists")[0].id;
+    for n in 0..40 {
+        let mut item = snipdeck_core::Item::new(
+            list,
+            format!("Filler {n:02}"),
+            snipdeck_core::ItemKind::Text,
+            now(),
+        );
+        item.preview = "filler".into();
+        let content = snipdeck_core::Content::Inline(
+            snipdeck_core::Inline::new(b"filler".to_vec()).expect("inline"),
+        );
+        let formats = snipdeck_core::Formats::new(vec![snipdeck_core::Format::Text(content)])
+            .expect("formats");
+        store
+            .insert_item(&item, &formats, snipdeck_core::Placement::Last)
+            .expect("insert");
+    }
+    let r = rig_with(controller_on(store));
+    r.open_list(0);
+    r.settle();
+    r.pick_row(0);
+    r.ui.invoke_select_requested(1, SelectMode::Toggle);
+    r.ctl.borrow_mut().main_group_marked(0);
+    r.ctl.borrow_mut().main_group_rename_ended();
+    r.settle();
+    assert!(r.ui.get_rows().row_data(0).unwrap().is_header, "the header");
+    r.pick_row(0);
+    r.ui.invoke_select_requested(0, SelectMode::Toggle);
+    r.settle();
+    r.ui.invoke_focus_items();
+    frame(&r);
+    use slint::winit_030::winit::keyboard::{Key as Winit, NamedKey};
+    hooked(&r, Winit::Named(NamedKey::F2), &key(Key::F2), false);
+    assert_eq!(
+        rename_text(&r).as_deref(),
+        Some(HEADER),
+        "control: renaming"
+    );
+    for c in ["a", "b"] {
+        hooked(&r, Winit::Character(c.into()), c, false);
+    }
+    assert_eq!(rename_text(&r).as_deref(), Some("ab"), "control: typed");
+    r
+}
+
+/// The name a new group is given.
+const HEADER: &str = "Group";
+
+/// What the header's name field holds, while it is on screen.
+fn rename_text(r: &Rig) -> Option<String> {
+    ElementHandle::find_by_accessible_label(&r.ui, "Group name")
+        .next()
+        .and_then(|e| e.accessible_value())
+        .map(|v| v.to_string())
+}
+
+fn wheel(r: &Rig, delta_y: f32) {
+    r.window()
+        .dispatch_event(slint::platform::WindowEvent::PointerScrolled {
+            position: slint::LogicalPosition::new(600.0, 400.0),
+            delta_x: 0.0,
+            delta_y,
+        });
+    frame(r);
+}
+
+/// Re-review of P9b: a rename field wheeled out of view is still where the keys go.
+#[test]
+fn focus_walk_delete_in_a_rename_scrolled_out_of_view_stays_in_the_field() {
+    on_ui_thread(|| {
+        use slint::winit_030::winit::keyboard::{Key as Winit, NamedKey};
+        // With a redraw in between (a message that ends, say), its net must not hand the keyboard to the list.
+        for (delta, redraw) in [(-200.0, false), (-4000.0, false), (-200.0, true)] {
+            let r = renaming_a_header_in_a_long_list();
+            let items = r.ctl.borrow().store().all_items().expect("items").len();
+            wheel(&r, delta);
+            assert_ne!(
+                rename_text(&r).as_deref(),
+                Some("ab"),
+                "control: {delta} takes the field out of view"
+            );
+            if redraw {
+                r.settle();
+                frame(&r);
+            }
+            for _ in 0..2 {
+                hooked(&r, Winit::Named(NamedKey::Delete), &key(Key::Delete), false);
+            }
+            let left = r.ctl.borrow().store().all_items().expect("items").len();
+            assert_eq!(
+                (r.trashed(), left),
+                (0, items),
+                "{delta}: nothing was deleted"
+            );
+            assert_eq!(
+                rename_text(&r).as_deref(),
+                Some("ab"),
+                "{delta}: the edit is kept"
+            );
+            wheel(&r, delta);
+            hooked(&r, Winit::Character("c".into()), "c", false);
+            assert_eq!(
+                rename_text(&r).as_deref(),
+                Some("abc"),
+                "{delta}: the first letter"
+            );
+        }
+    });
+}
+
+/// Re-review of P9b: Enter held past the end of a rename does not go on to fold the group.
+#[test]
+fn focus_walk_a_held_enter_after_a_rename_does_not_fold_the_group() {
+    on_ui_thread(|| {
+        use slint::winit_030::winit::keyboard::{Key as Winit, NamedKey};
+        let r = renaming_a_header_in_a_long_list();
+        let rows = r.ui.get_rows().row_count();
+        hooked(&r, Winit::Named(NamedKey::Enter), &key(Key::Return), false);
+        assert_eq!(
+            r.ui.get_rows().row_data(0).unwrap().title,
+            "ab",
+            "control: named"
+        );
+        r.ui.invoke_focus_items();
+        r.ui.set_cursor(0);
+        frame(&r);
+        for _ in 0..3 {
+            hooked(&r, Winit::Named(NamedKey::Enter), &key(Key::Return), true);
+        }
+        assert_eq!(r.ui.get_rows().row_count(), rows, "the group is still open");
+    });
+}
