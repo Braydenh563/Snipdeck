@@ -413,10 +413,10 @@ fn use_last_answers_fills_the_same_questions_again_and_keeps_what_was_typed() {
         let (_, form) = r.open_form(false);
         let value = |at| form.get_fields().row_data(at).expect("field").value;
         assert_eq!(value(0), "", "nothing is filled in unasked");
-        assert_eq!(form.get_last_answers(), "Alice, 1042");
+        assert_eq!(form.get_last_answers(), "Alice · 1042");
         type_text(form.window(), "Bob");
         assert_eq!(form.get_last_answers(), "1042");
-        element(&form, "Use last answers", AccessibleRole::Button)
+        element(&form, "Use last answers: 1042", AccessibleRole::Button)
             .invoke_accessible_default_action();
         slint::platform::update_timers_and_animations();
         assert_eq!((value(0).as_str(), value(1).as_str()), ("Bob", "1042"));
@@ -424,6 +424,48 @@ fn use_last_answers_fills_the_same_questions_again_and_keeps_what_was_typed() {
         assert!(form.get_preview().contains("invoice 1042 is due"));
         assert!(form.get_offers_last(), "the row stays, so nothing moves");
         assert!(!form.get_can_fill_last());
+    });
+}
+
+/// What the host writes reaches a box the user already typed in: it is what gets pasted.
+#[test]
+fn a_box_that_was_edited_still_shows_the_last_answer_and_a_picked_day() {
+    on_ui_thread(|| {
+        let r = rig();
+        let (_, form) = r.open_form(false);
+        type_text(form.window(), "Alice");
+        press(form.window(), &key(Key::Return));
+        type_text(form.window(), "1042");
+        press(form.window(), &key(Key::Return));
+        let (_, form) = r.open_form(false);
+        type_text(form.window(), "x");
+        press(form.window(), &key(Key::Backspace));
+        element(
+            &form,
+            "Use last answers: Alice · 1042",
+            AccessibleRole::Button,
+        )
+        .invoke_accessible_default_action();
+        slint::platform::update_timers_and_animations();
+        i_slint_core::properties::ChangeTracker::run_change_handlers();
+        let shown = |form: &TemplateFillWindow, at: usize| {
+            ElementHandle::find_by_element_type_name(form, "TextInput")
+                .nth(at)
+                .expect("a box")
+                .accessible_value()
+                .map(|v| v.to_string())
+        };
+        assert_eq!(shown(&form, 0).as_deref(), Some("Alice"));
+        assert!(form.get_preview().contains("Hi Alice"));
+
+        let (_r, _picker, form) = rich_form();
+        form.invoke_focus_field(1);
+        slint::platform::update_timers_and_animations();
+        type_text(form.window(), "2026-02");
+        form.invoke_date_picked(1, 2026, 3, 4);
+        slint::platform::update_timers_and_animations();
+        i_slint_core::properties::ChangeTracker::run_change_handlers();
+        assert_eq!(shown(&form, 1).as_deref(), Some("2026-03-04"));
     });
 }
 

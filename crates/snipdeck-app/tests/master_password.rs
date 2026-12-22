@@ -977,7 +977,7 @@ fn typing_in_the_fill_form_of_a_sensitive_template_counts_as_activity() {
 #[test]
 fn last_answers_are_never_kept_from_a_sensitive_template_and_a_lock_forgets_them() {
     let mut r = with_password();
-    let mut make = |title: &str, sensitive: bool| {
+    let make = |r: &mut Rig, title: &str, sensitive: bool| {
         r.ctl.open_new_item(Origin::Main);
         let v = r.ctl.item_editor_view().expect("editor");
         r.ctl.item_editor_save(&EditorInput {
@@ -990,7 +990,10 @@ fn last_answers_are_never_kept_from_a_sensitive_template_and_a_lock_forgets_them
         let items = r.ctl.store().all_items().expect("items");
         items.into_iter().find(|i| i.title == title).expect("it").id
     };
-    let (secret, open) = (make("Secret letter", true), make("Letter", false));
+    let (secret, open) = (
+        make(&mut r, "Secret letter", true),
+        make(&mut r, "Letter", false),
+    );
     let offered = |r: &mut Rig, id| {
         r.ctl.use_item(id, UseMode::Copy);
         let offered = r.ctl.side_view().fill.expect("the form").last_answers;
@@ -1006,8 +1009,24 @@ fn last_answers_are_never_kept_from_a_sensitive_template_and_a_lock_forgets_them
     assert_eq!(offered(&mut r, open), [], "a sensitive answer stays put");
     answer(&mut r, open, "Bob");
     assert_eq!(offered(&mut r, open), [(0, "Bob".to_owned())]);
+    // The template became sensitive: its answers are no longer offered, there or anywhere.
+    let plain = make(&mut r, "Note", false);
+    assert_eq!(offered(&mut r, plain), [(0, "Bob".to_owned())]);
+    r.ctl.open_item_editor(open);
+    let v = r.ctl.item_editor_view().expect("editor");
+    r.ctl.item_editor_save(&EditorInput {
+        sensitive: true,
+        ..v.fields
+    });
+    assert_eq!(offered(&mut r, plain), []);
+    // A form that stays open over a lock keeps nothing of what was typed before it.
+    r.ctl.use_item(plain, UseMode::Copy);
     r.ctl.lock_now();
-    assert_eq!(offered(&mut r, open), [], "the lock forgot it");
+    let _ = r.ctl.take_fill(&["Eve".to_owned()]).expect("still open");
+    assert_eq!(offered(&mut r, plain), []);
+    answer(&mut r, plain, "Bob");
+    r.ctl.lock_now();
+    assert_eq!(offered(&mut r, plain), [], "the lock forgot it");
 }
 
 #[test]

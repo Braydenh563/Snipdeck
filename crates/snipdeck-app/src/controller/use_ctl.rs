@@ -373,6 +373,10 @@ where
         let locale = usecase::template_locale(&self.settings.language);
         self.fill_erase = None;
         self.fill_seq += 1;
+        // The answers of a template that was deleted or made sensitive since are not offered.
+        let store = &self.store;
+        self.last_answers
+            .retain(|item| store.item(item).is_ok_and(|i| !i.sensitive));
         self.fill = Some(
             FillModel::new(item, mode, title, template, locale)
                 .with_formats(usecase::template_formats(&self.settings))
@@ -501,7 +505,7 @@ where
         };
         // An item that cannot be read counts as sensitive.
         if self.store.item(fill.item()).is_ok_and(|i| !i.sensitive) {
-            self.last_answers.remember(fill.fields());
+            self.last_answers.remember(fill);
         }
         self.fill = None;
         Some(submission)

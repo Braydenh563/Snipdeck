@@ -316,7 +316,10 @@ export component TemplateField inherits FocusScope {
             focus-request: root.focus-request;
             text: @tr("Include");
             a11y-label: root.label;
-            checked: root.value == "true";
+            // A click ends a binding on `checked`; the host can set the answer after it.
+            property <bool> ticked: root.value == "true";
+            checked: self.ticked;
+            changed ticked => { self.checked = self.ticked; }
             enabled: root.enabled;
             enter-flips: false;
             entered => { root.accepted(root.value); }

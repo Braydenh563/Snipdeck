@@ -273,6 +273,7 @@ export component TemplateFillWindow inherits Window {
                         }
                         Button {
                             text: @tr("Use last answers");
+                            a11y-label: root.can-fill-last ? self.text + ": " + root.last-answers : self.text;
                             size: ButtonSize.sm;
                             enabled: root.can-fill-last;
                             clicked => {
@@ -291,6 +292,12 @@ export component TemplateFillWindow inherits Window {
                         choices: field.options;
                         choice-index: field.choice-index;
                         value: field.value;
+                        // An edit ends the two bindings above; what the host writes later (a picked day, the last
+                        // answers) still has to reach the control.
+                        property <int> row-choice: field.choice-index;
+                        property <string> row-value: field.value;
+                        changed row-choice => { self.choice-index = self.row-choice; }
+                        changed row-value => { self.value = self.row-value; }
                         error: field.error != "" ? field.error
                             : root.show-errors && root.bad(i) ? @tr("This field is required") : "";
                         focus-request: i == root.focus-target ? root.focus-seq : 0;

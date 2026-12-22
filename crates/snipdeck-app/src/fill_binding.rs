@@ -425,13 +425,20 @@ pub fn form_field(field: &Field, date_hint: &str) -> ui::FormField {
 /// The most characters of one answer the "Use last answers" row shows.
 const LAST_ANSWER_CHARS: usize = 24;
 
-/// The answers "Use last answers" would fill in, on one line; ticks are left out.
-fn last_answers_text(answers: &[(usize, String)]) -> String {
+/// The answers "Use last answers" would fill in, on one line; for a tick box its name.
+fn last_answers_text(fields: &[Field], answers: &[(usize, String)]) -> String {
     answers
         .iter()
-        .filter(|(_, value)| value != snipdeck_core::template::TOGGLE_ON)
-        .map(|(_, value)| {
-            let line = value.split_whitespace().collect::<Vec<_>>().join(" ");
+        .filter_map(|(i, value)| {
+            let field = fields.get(*i)?;
+            Some(if field.kind == FieldKind::Toggle {
+                &field.label
+            } else {
+                value
+            })
+        })
+        .map(|text| {
+            let line = text.split_whitespace().collect::<Vec<_>>().join(" ");
             if line.chars().count() <= LAST_ANSWER_CHARS {
                 line
             } else {
@@ -440,7 +447,7 @@ fn last_answers_text(answers: &[(usize, String)]) -> String {
             }
         })
         .collect::<Vec<_>>()
-        .join(", ")
+        .join(" · ")
 }
 
 /// The month grid's words and today, set when a form opens.
@@ -494,7 +501,7 @@ fn render(
         window.set_offers_last(!last.is_empty());
     }
     window.set_can_fill_last(!last.is_empty());
-    window.set_last_answers(last_answers_text(last).into());
+    window.set_last_answers(last_answers_text(&fill.fields, last).into());
     // Ticking a box switches the fields of its section on or off: the window keeps the answers, the
     // host says which fields count.
     let rows = window.get_fields();

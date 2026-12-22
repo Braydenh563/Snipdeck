@@ -883,6 +883,9 @@ where
             None => {}
         }
         self.last_answers.clear();
+        if let Some(fill) = &mut self.fill {
+            fill.keep_no_answers();
+        }
         // The fill form of a sensitive template holds the decrypted template and its answers.
         if self.close_sensitive_fill() {
             self.show_toast(neutral(ToastMessage::LockedFillClosed));
