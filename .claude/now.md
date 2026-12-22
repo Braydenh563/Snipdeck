@@ -3,6 +3,8 @@ Project state: docs/HANDOVER.md. This file holds only the Inbox and Decisions.
 
 ## Decisions
 
+- 2026-12-22 hub: "undo and lock" also gets, first in line: Undo of an Add erases an item that is in the Trash after half of a bulk delete was purged (history_ctl.rs undo_step, prune_history).
+- 2026-12-22 hub: a second follow-up package "keys and typing" starts after package 2 merges: injected Backspace, Left, Tab and Enter must not combine with a held Ctrl, Shift or Alt; the typing hook must come back after Windows drops it; Caps Lock state must not drift on auto-repeat. Windows playtest steps for these and for pasting with Word or Excel content on the clipboard go to package 5.
 - 2026-12-22 hub: a follow-up package "undo and lock" starts after package 4 merges (old hub agreed): Undo keeps large HTML/RTF (replaces the premise of audits-a1-9), a history step for quick add, capture, drop, add from clipboard, colour save and Recent promote, scrub undo steps when an item becomes Sensitive or the library locks, and keep the parked Sensitive editor when another editor is open at unlock. Import bugs (same-file duplicates, Espanso numbers) went to package 3.
 - 2026-12-22 hub, owner away. Queue: (1) three audit suites, then one merged report and new rows; (2) worker PRs one at a time at 8/8 green; (3) P5 and four free-roam sessions as slots free; (4) #252. More than four read-only audit agents run at once because the owner asked for the Opus and Sonnet suites "as well"; none runs cargo.
 - 2026-12-22 owner: OCR is wanted, and the user must never download an engine or a language pack. The engine ships in the installer (ADR-0009, `docs/design/ocr.md`); after 1.0; replaces ADR-0004.
