@@ -93,6 +93,9 @@ fn arrows_in_the_group_colour_dialog_move_and_enter_applies() {
     h.component.invoke_open_group_colour(0);
     h.settle();
     let w = h.component.window();
+    // The dialog itself has the keyboard when it opens; Tab goes to the colours.
+    press(w, &key(Key::Tab));
+    h.settle();
     press(w, &key(Key::RightArrow));
     press(w, &key(Key::RightArrow));
     h.settle();
@@ -144,7 +147,8 @@ fn tab_reaches_the_last_tag_of_a_long_list() {
 #[test]
 fn a_press_on_an_open_colours_popup_asks_for_the_keyboard() {
     let asked = Rc::new(Cell::new(0));
-    let ui = PanelWindow::new().expect("panel");
+    let h = Harness::new(PanelWindow::new, 320, 560);
+    let ui = &h.component;
     let count = Rc::clone(&asked);
     ui.on_keyboard_requested(move || count.set(count.get() + 1));
     ui.set_colours_open(true);

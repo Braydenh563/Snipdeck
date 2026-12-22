@@ -2,7 +2,7 @@
 
 use crate::history::{Action, Change, Membership, Record};
 use snipdeck_core::template::transform::Transform;
-use snipdeck_core::{Item, ItemId, Name, Placement, Tag};
+use snipdeck_core::{Item, ItemId, Name, Placement, Tag, TagId};
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
 use snipdeck_store::{GroupRepo, ItemRepo, TagRepo, TrashRepo, Trashable};
 

@@ -8,7 +8,7 @@
 //! [`main_screen`](Controller::main_screen)) and refreshes the Panel, which shows the same
 //! library.
 
-use snipdeck_core::{BoardId, Item, ItemId, ItemLabel, ListId};
+use snipdeck_core::{BoardId, Item, ItemId, ItemLabel, ListId, TagId};
 use snipdeck_platform::{
     pipeline::{Clipboard, Keyboard, Timing},
     system_look::HighContrast,
@@ -48,8 +48,11 @@ pub enum TagRenameError {
 /// A question the Main window asks before it deletes something named by a row.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Confirm {
+    /// A list, from the sidebar.
     DeleteList,
+    /// A tag, from the sidebar.
     DeleteTag,
+    /// Entries in the Trash, for good.
     DeleteForever,
 }
 

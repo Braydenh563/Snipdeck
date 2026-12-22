@@ -726,6 +726,7 @@ where
             rename_main: group_ctl::Rename::default(),
             group_name: String::from("Group"),
             main,
+            main_asked: None,
             editor: None,
             editor_seq: 0,
             group_move: Vec::new(),
