@@ -1814,3 +1814,34 @@ fn the_saved_section_shows_saves_to_and_empties_the_list_chosen_by_keyboard() {
     assert!(r.ctl.borrow().store().items(palette).unwrap().is_empty());
     assert_eq!(r.state().get_shown_list(), 1, "still the chosen list");
 }
+
+#[test]
+fn the_chooser_keeps_the_keyboard_when_it_has_nothing_else_left_to_offer() {
+    let r = rig(false, (320, 640));
+    // Into an ordinary list: it is offered while it holds a colour or is chosen.
+    r.state().invoke_input_edited("#3a7bd5".into());
+    r.state().invoke_save(0);
+    r.settle();
+    r.tab_to("Show colours from");
+    r.press(&key(Key::Return));
+    r.press(&key(Key::DownArrow));
+    r.press(&key(Key::Return));
+    assert_eq!(r.state().get_shown_list(), 1);
+    r.state().invoke_saved_cleared();
+    r.settle();
+    r.tab_to("Show colours from");
+    r.press(&key(Key::Return));
+    r.press(&key(Key::UpArrow));
+    r.press(&key(Key::Return));
+    assert_eq!(r.state().get_lists().row_count(), 1);
+    assert_eq!(r.focus_label().as_deref(), Some("Show colours from"));
+    r.chord(&[Key::Control], "s");
+    assert_eq!(r.state().get_saved().row_count(), 1, "Ctrl+S still works");
+    r.press(&key(Key::Tab));
+    assert!(r.focus_label().is_some());
+    assert_eq!(
+        ElementHandle::find_by_accessible_label(&r.h.component, "Show colours from").count(),
+        0,
+        "gone once the keyboard has moved on"
+    );
+}

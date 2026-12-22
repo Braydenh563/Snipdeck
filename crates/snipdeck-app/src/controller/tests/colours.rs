@@ -1426,3 +1426,15 @@ fn a_deleted_chosen_list_gives_way_to_the_home_list() {
     assert_eq!((view.shown_list, view.saved.clone()), (0, vec![BLUE]));
     assert_eq!(w.ctl.shown_save_target(), SaveTarget::Home);
 }
+
+#[test]
+fn a_redraw_that_sets_the_same_words_does_not_read_every_list_again() {
+    let mut w = world();
+    w.ctl.set_colours_list_name("Saved colours", "Colours");
+    let _ = w.ctl.colour_view();
+    // The binding sets the words before every redraw, also for each pointer event of a drag.
+    w.ctl.set_colours_list_name("Saved colours", "Colours");
+    assert!(w.ctl.colour_lists_cache.borrow().is_some());
+    w.ctl.set_colours_list_name("Farben", "Colours");
+    assert!(w.ctl.colour_lists_cache.borrow().is_none());
+}

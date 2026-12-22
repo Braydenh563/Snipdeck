@@ -147,9 +147,15 @@ where
     /// Sets the words the home list is named in the language shown ("Saved colours"), and the
     /// name older versions made it under ("Colours", still found); the controller has no `@tr`.
     pub fn set_colours_list_name(&mut self, name: &str, legacy: &str) {
+        // The binding calls this before every redraw: the list of lists reads the whole library, so
+        // it stays unless the words changed. The home list and its strip cost one list.
+        if self.colours_list_name != name || self.colours_list_legacy_name != legacy {
+            self.colour_lists_cache.take();
+        }
         name.clone_into(&mut self.colours_list_name);
         legacy.clone_into(&mut self.colours_list_legacy_name);
-        self.clear_colour_caches();
+        self.colour_saved_cache.take();
+        self.colour_home_cache.set(HomeCache::Unknown);
         self.rename_legacy_home_list();
     }
 

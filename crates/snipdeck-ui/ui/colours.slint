@@ -1189,6 +1189,7 @@ export component ColoursView inherits Rectangle {
     property <bool> model-open: false;
     property <bool> scheme-open: false;
     property <bool> list-open: false;
+    property <bool> list-focused: false;
     property <bool> any-dropdown: root.model-open || root.scheme-open || root.list-open;
     // The name of another list than the home list, when the "Saved" section shows one ("" otherwise).
     property <string> other-list: ColourState.shown-list > 0 && ColourState.shown-list < ColourState.lists.length
@@ -1663,8 +1664,9 @@ export component ColoursView inherits Rectangle {
                         }
                     }
                 }
-                // Which list the section shows: only with more than the home list to choose from.
-                if ColourState.lists.length > 1: Rectangle {
+                // Which list the section shows: only with more than the home list to choose from, and never
+                // taken from under the keyboard (picking the home list can leave it alone).
+                if ColourState.lists.length > 1 || root.list-focused: Rectangle {
                     height: max(Space.s8, list-field.height) + Space.s1;
                     list-field := SelectField {
                         x: Space.s2;
@@ -1674,8 +1676,13 @@ export component ColoursView inherits Rectangle {
                         current: ColourState.shown-list;
                         open <=> root.list-open;
                         label: @tr("Show colours from");
-                        chosen(i) => { ColourState.list-picked(i); }
+                        chosen(i) => {
+                            // The pick hands the keyboard back to this field: hold it before the choices change.
+                            root.list-focused = true;
+                            ColourState.list-picked(i);
+                        }
                         changed has-focus => {
+                            root.list-focused = self.has-focus;
                             if (self.has-focus) { root.reveal(self.absolute-position.y, self.height); }
                         }
                     }
