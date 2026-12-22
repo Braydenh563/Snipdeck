@@ -914,6 +914,21 @@ msgstr[1] "Se copiaron {} colores como {}"
 msgid "Copied {}. HDR is on for this screen, so it is approximate."
 msgstr "Copiado {}. HDR está activo en esta pantalla, así que es aproximado."
 
+msgid "Copied, without {} item that has no text"
+msgid_plural "Copied, without {} items that have no text"
+msgstr[0] "Copiado, sin {} fragmento que no tiene texto"
+msgstr[1] "Copiado, sin {} fragmentos que no tienen texto"
+
+msgid "Copied, without {} item that is sensitive or has no text"
+msgid_plural "Copied, without {} items that are sensitive or have no text"
+msgstr[0] "Copiado, sin {} fragmento que es sensible o no tiene texto"
+msgstr[1] "Copiado, sin {} fragmentos que son sensibles o no tienen texto"
+
+msgid "Copied, without {} sensitive item. Copy it on its own."
+msgid_plural "Copied, without {} sensitive items. Copy them one at a time."
+msgstr[0] "Copiado, sin {} fragmento sensible. Cópialo por separado."
+msgstr[1] "Copiado, sin {} fragmentos sensibles. Cópialos de uno en uno."
+
 msgid "Copied. Nothing in {} can take text right now."
 msgstr "Copiado. Nada en {} puede recibir texto ahora mismo."
 
@@ -2261,6 +2276,9 @@ msgstr[1] "Biblioteca reconstruida: {} fragmentos restaurados. No se pudieron le
 msgid "Library unlocked"
 msgstr "Biblioteca desbloqueada"
 
+msgid "Library unlocked. This item uses your clipboard, so copy what it needs, then use it again."
+msgstr "Biblioteca desbloqueada. Este fragmento usa el portapapeles: copia lo que necesita y vuelve a usarlo."
+
 msgid "Light"
 msgstr "Claro"
 
@@ -2878,6 +2896,15 @@ msgstr "No funciona: {}."
 
 msgid "Nothing copied yet"
 msgstr "Todavía no se ha copiado nada"
+
+msgid "Nothing copied. Copy sensitive items one at a time."
+msgstr "No se copió nada. Copia los fragmentos sensibles de uno en uno."
+
+msgid "Nothing copied. These items are sensitive or have no text."
+msgstr "No se copió nada. Estos fragmentos son sensibles o no tienen texto."
+
+msgid "Nothing copied. These items have no text."
+msgstr "No se copió nada. Estos fragmentos no tienen texto."
 
 msgid "Nothing has this label"
 msgstr "Nada tiene esta etiqueta"
@@ -5058,6 +5085,9 @@ msgstr "Esta lista"
 msgid "This list is empty"
 msgstr "Esta lista está vacía"
 
+msgid "This looks like a password or key, and your library is locked, so it was not saved. Unlock it, then copy or drop the text again and save it."
+msgstr "Esto parece una contraseña o clave y tu biblioteca está bloqueada, así que no se guardó. Desbloquéala, copia o arrastra el texto otra vez y guárdalo."
+
 msgid "This looks like a password or key, so it was not saved. Check it, then save."
 msgstr "Parece una contraseña o una clave, así que no se guardó. Revísala y luego guarda."
 
@@ -5144,6 +5174,9 @@ msgstr "Para recuperar después una copia de seguridad, usa Configuración > Cop
 
 msgid "To get your library back from a backup, choose Start a new library…, then use Settings > Backups and your data > Restore."
 msgstr "Para recuperar tu biblioteca desde una copia de seguridad, elige Iniciar una biblioteca nueva… y luego usa Configuración > Copias de seguridad y tus datos > Restaurar."
+
+msgid "To open an item that is in the Trash, restore it first."
+msgstr "Para abrir un fragmento que está en la papelera, restáuralo primero."
 
 msgid "To paste several items in order, open an item’s menu and choose Add to paste stack."
 msgstr "Para pegar varios fragmentos en orden, abre el menú de un fragmento y elige Añadir a la pila de pegado."

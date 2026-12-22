@@ -632,6 +632,9 @@ fn the_panel_that_asked_for_the_unlock_comes_back_once_it_is_done() {
     let _ = r.ctl.use_item(r.id, UseMode::Copy);
     assert!(r.ctl.take_pending().contains(&Effect::OpenUnlock));
     // The unlock window took the foreground; a Panel that hides when clicked away is gone.
+    let _ = r
+        .ctl
+        .on_tray(snipdeck_platform::tray::TrayEvent::IconPresent(true));
     r.ctl.set_on_top(false);
     r.advance(Duration::from_secs(1));
     assert_eq!(r.ctl.on_foreground_changed(), [Effect::HidePanel]);
@@ -662,6 +665,9 @@ fn a_second_ask_keeps_what_the_first_one_saw() {
     let mut r = with_password().restart();
     let _ = r.ctl.show();
     let _ = r.ctl.use_item(r.id, UseMode::Copy);
+    let _ = r
+        .ctl
+        .on_tray(snipdeck_platform::tray::TrayEvent::IconPresent(true));
     r.ctl.set_on_top(false);
     r.advance(Duration::from_secs(1));
     assert_eq!(r.ctl.on_foreground_changed(), [Effect::HidePanel]);
@@ -1153,6 +1159,9 @@ fn using_a_recent_entry_restarts_the_idle_count_and_closes_the_panel_like_an_ite
     let mut r = with_password();
     r.ctl.update_settings(|s| s.recent_history = true);
     r.ctl.update_settings(|s| s.panel_hide_after_use = true);
+    let _ = r
+        .ctl
+        .on_tray(snipdeck_platform::tray::TrayEvent::IconPresent(true));
     r.ctl.set_on_top(false);
     let _ = r
         .ctl
@@ -2054,6 +2063,9 @@ fn a_password_step_is_refused_while_a_rebuild_is_salvaging() {
 #[path = "master_password/backup_key.rs"]
 mod backup_key;
 
+#[path = "master_password/hello_keys.rs"]
+mod hello_keys;
+
 mod hello {
     use std::sync::Arc;
 
@@ -2615,7 +2627,8 @@ mod hello {
         r.ctl
             .set_master_password(support::pw("again"), support::pw("again"))
             .expect("set again");
-        assert_eq!(hello.deletions(), 2, "setting a password");
+        assert_eq!(hello.deletions(), 1, "nothing is left to delete");
+        assert!(!hello.credential_exists());
     }
 
     #[test]
@@ -2846,7 +2859,7 @@ mod hello {
         let job = r.ctl.set_hello_unlock(true).expect("step");
         r.ctl.finish_hello(job.run()).expect("sealed");
         // Windows dropped the credential behind the app's back (a PIN reset, for example).
-        snipdeck_platform::hello::HelloAuthenticator::delete_credential(&*hello).expect("deleted");
+        hello.lose_keys();
         r.ctl.lock_now();
         r.ctl.unlock_with_password(password()).expect("password");
         let job = r.ctl.begin_hello_seal().expect("re-seal");

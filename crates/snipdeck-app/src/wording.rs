@@ -282,6 +282,11 @@ where
     push_names(&t, &mut text, items, shown);
     text.push('\n');
     text.push_str(&t.invoke_check_first());
+    // A trashed item cannot be opened, so the line above needs it restored first.
+    if items.iter().any(|i| i.place == UnreadablePlace::Trash) {
+        text.push('\n');
+        text.push_str(&t.invoke_restore_item_first());
+    }
     if items
         .iter()
         .any(|i| matches!(i.place, UnreadablePlace::TrashedWith(_)))
@@ -456,6 +461,12 @@ where
         ToastMessage::Pasted { item, app } => t.invoke_pasted(item.into(), app.into()),
         ToastMessage::PastedNotRestored { app } => t.invoke_pasted_not_restored(app.into()),
         ToastMessage::Copied => t.invoke_copied(),
+        ToastMessage::CopiedWithout(gaps) => {
+            t.invoke_copied_without(count(gaps.sensitive), count(gaps.without_text))
+        }
+        ToastMessage::NothingCopied(gaps) => {
+            t.invoke_nothing_copied(gaps.sensitive > 0, gaps.without_text > 0)
+        }
         ToastMessage::CopiedElevated { app } => t.invoke_copied_elevated(app.into()),
         ToastMessage::CopiedNothingFocused { app } => t.invoke_copied_nothing_focused(app.into()),
         ToastMessage::CopiedExcluded { app } => t.invoke_copied_excluded(app.into()),
@@ -476,6 +487,7 @@ where
         ToastMessage::LockedEditorClosed => t.invoke_locked_editor_closed(),
         ToastMessage::LockedEditorKept => t.invoke_locked_editor_kept(),
         ToastMessage::UnlockedEditorWaits => t.invoke_unlocked_editor_waits(),
+        ToastMessage::UnlockedUseAgain => t.invoke_unlocked_use_again(),
         ToastMessage::LockedFillClosed => t.invoke_locked_fill_closed(),
         ToastMessage::UnlockFirst => t.invoke_unlock_first(),
         ToastMessage::BackupNeedsPassword { count: n } => t.invoke_backup_needs_password(count(*n)),
@@ -505,6 +517,7 @@ where
         }
         ToastMessage::DropTo { list } => t.invoke_drop_to(list.into()),
         ToastMessage::LooksSecret => t.invoke_looks_secret(),
+        ToastMessage::LooksSecretLocked => t.invoke_looks_secret_locked(),
         ToastMessage::PasteNotAddedEditorOpen => t.invoke_paste_not_added_editor_open(),
         ToastMessage::NothingToSave => t.invoke_nothing_to_save(),
         ToastMessage::NothingToCapture => t.invoke_nothing_to_capture(),

@@ -52,6 +52,15 @@ pub enum NoTemplate {
     EditorOpen,
 }
 
+/// The items a copy of several left out, by reason.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct CopyGaps {
+    /// Sensitive ones: they are copied one at a time, under the rules a single one has.
+    pub sensitive: usize,
+    /// Ones with no text to join (a picture, files, text that cannot be read).
+    pub without_text: usize,
+}
+
 /// The message, before translation.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ToastMessage {
@@ -69,6 +78,11 @@ pub enum ToastMessage {
     },
     /// "Copied".
     Copied,
+    /// "Copied, without {count} sensitive items. Copy them one at a time.": several items copied at
+    /// once, some of them left out.
+    CopiedWithout(CopyGaps),
+    /// "Nothing copied. Copy sensitive items one at a time.": every one of several items was left out.
+    NothingCopied(CopyGaps),
     /// "Copied. {app} runs as administrator, so Snipdeck can’t paste into it."
     CopiedElevated {
         /// A readable app name.
@@ -133,6 +147,9 @@ pub enum ToastMessage {
     /// "Unlocked. What you were typing in the sensitive item comes back when you close this
     /// editor.": another item was opened while the library was locked.
     UnlockedEditorWaits,
+    /// "Library unlocked. This item uses your clipboard, so copy what it needs, then paste it
+    /// again.": the clipboard may hold the password just typed, so the unlock did not go on.
+    UnlockedUseAgain,
     /// "Your library locked after a while. The form for the sensitive template you were filling in
     /// was closed."
     LockedFillClosed,
@@ -205,6 +222,9 @@ pub enum ToastMessage {
     /// "That looks like a password or key, so it was not saved. Check it, then save." (Ctrl+V
     /// with a secret on the clipboard opens the editor instead of saving)
     LooksSecret,
+    /// "This looks like a password or key, and your library is locked, so it was not saved.
+    /// Unlock it, then save again."
+    LooksSecretLocked,
     /// "An item is open in the editor, so the pasted text was not added. Close it, then paste
     /// again." (Ctrl+V with a secret while an item editor is open)
     PasteNotAddedEditorOpen,

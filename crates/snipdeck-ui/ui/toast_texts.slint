@@ -24,6 +24,21 @@ export global ToastTexts {
     pure public function copied() -> string {
         return @tr("Copied");
     }
+    // Several items copied at once: how many were left out, and why.
+    pure public function copied-without(sensitive: int, without-text: int) -> string {
+        if (without-text == 0) {
+            return @tr("Copied, without {} sensitive item. Copy it on its own." | "Copied, without {} sensitive items. Copy them one at a time." % sensitive, sensitive);
+        }
+        if (sensitive == 0) {
+            return @tr("Copied, without {} item that has no text" | "Copied, without {} items that have no text" % without-text, without-text);
+        }
+        return @tr("Copied, without {} item that is sensitive or has no text" | "Copied, without {} items that are sensitive or have no text" % (sensitive + without-text), sensitive + without-text);
+    }
+    pure public function nothing-copied(sensitive: bool, without-text: bool) -> string {
+        return !without-text ? @tr("Nothing copied. Copy sensitive items one at a time.")
+            : !sensitive ? @tr("Nothing copied. These items have no text.")
+            : @tr("Nothing copied. These items are sensitive or have no text.");
+    }
     pure public function copied-elevated(app: string) -> string {
         return @tr("Copied. {} runs as administrator, so Snipdeck can’t paste into it.", app-name(app));
     }
@@ -83,6 +98,9 @@ export global ToastTexts {
     }
     pure public function unlocked-editor-waits() -> string {
         return @tr("Unlocked. What you were typing in the sensitive item comes back when you close this editor.");
+    }
+    pure public function unlocked-use-again() -> string {
+        return @tr("Library unlocked. This item uses your clipboard, so copy what it needs, then use it again.");
     }
     pure public function locked-fill-closed() -> string {
         return @tr("Your library locked after a while. The form for the sensitive template you were filling in was closed.");
@@ -152,6 +170,9 @@ export global ToastTexts {
     }
     pure public function looks-secret() -> string {
         return @tr("This looks like a password or key, so it was not saved. Check it, then save.");
+    }
+    pure public function looks-secret-locked() -> string {
+        return @tr("This looks like a password or key, and your library is locked, so it was not saved. Unlock it, then copy or drop the text again and save it.");
     }
     pure public function paste-not-added-editor-open() -> string {
         return @tr("An item is open in the editor, so the pasted text was not added. Close it, then paste again.");

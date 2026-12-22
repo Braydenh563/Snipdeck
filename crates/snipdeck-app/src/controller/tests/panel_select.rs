@@ -2,7 +2,7 @@
 //! the quick-add box and its toast. Time is the fixed clock of the world.
 
 use super::*;
-use crate::{item_editor::Origin, main_window::SelectMode};
+use crate::{item_editor::Origin, main_window::SelectMode, toast::CopyGaps};
 
 fn marked(w: &World) -> Vec<usize> {
     w.ctl
@@ -588,7 +588,7 @@ fn an_empty_clipboard_creates_nothing() {
 
 #[test]
 fn a_secret_paste_opens_the_editor_sensitive() {
-    let secret = "ghp_abcdefghijklmnopqrstuvwxyz0123456789";
+    let secret = "ghp_notarealtokenjustatestvalue0";
     let mut w = pasting(secret);
     w.ctl.paste_create(Origin::Panel);
     let view = w.ctl.view();
@@ -703,7 +703,7 @@ fn undoing_a_list_change_still_works_when_the_old_neighbour_is_gone() {
 
 #[test]
 fn a_secret_rich_paste_still_opens_the_sensitive_editor() {
-    let secret = "ghp_abcdefghijklmnopqrstuvwxyz0123456789";
+    let secret = "ghp_notarealtokenjustatestvalue0";
     let mut w = pasting(secret);
     w.ctl.services.clipboard.held_html = Some(format!("<b>{secret}</b>"));
     w.ctl.services.clipboard.held_rtf = Some(b"{\\rtf1 secret}".to_vec());
@@ -771,6 +771,57 @@ fn a_sensitive_item_in_a_multi_selection_is_skipped() {
     assert_eq!(
         w.ctl.services.clipboard.written[0].data(),
         [Data::Text("first\nthird".into())]
+    );
+    let one = CopyGaps {
+        sensitive: 1,
+        without_text: 0,
+    };
+    assert_eq!(
+        w.ctl.view().toast.expect("toast").message,
+        ToastMessage::CopiedWithout(one),
+        "the toast says one was left out"
+    );
+    w.ctl.bulk_copy();
+    assert_eq!(
+        w.ctl.view().toast.expect("toast").message,
+        ToastMessage::CopiedWithout(one),
+        "and so does the bulk bar's Copy"
+    );
+}
+
+#[test]
+fn copy_on_a_marked_sensitive_row_says_it_was_left_out() {
+    let mut w = world();
+    let id = w.ids[1];
+    super::use_paste::make_sensitive(&mut w, id);
+    let at = menu_of_two_marked(&mut w, |e| *e == ItemMenuEntry::Copy);
+    w.ctl.choose_item_menu(at);
+    assert_eq!(
+        w.ctl.view().toast.expect("toast").message,
+        ToastMessage::CopiedWithout(CopyGaps {
+            sensitive: 1,
+            without_text: 0
+        })
+    );
+}
+
+#[test]
+fn copying_only_sensitive_rows_copies_nothing_and_says_why() {
+    let mut w = world();
+    for id in [w.ids[0], w.ids[1]] {
+        super::use_paste::make_sensitive(&mut w, id);
+    }
+    w.ctl.panel_mark(0, SelectMode::Toggle);
+    w.ctl.panel_mark(1, SelectMode::Toggle);
+    w.ctl.services.clipboard.written.clear();
+    w.ctl.bulk_copy();
+    assert_eq!(w.ctl.services.clipboard.written, []);
+    assert_eq!(
+        w.ctl.view().toast.expect("toast").message,
+        ToastMessage::NothingCopied(CopyGaps {
+            sensitive: 2,
+            without_text: 0
+        })
     );
 }
 
@@ -866,7 +917,7 @@ fn undo_falls_back_to_the_trash_when_the_history_step_is_gone() {
 
 #[test]
 fn a_secret_paste_leaves_an_open_editor_alone_and_says_so() {
-    let mut w = pasting("ghp_abcdefghijklmnopqrstuvwxyz0123456789");
+    let mut w = pasting("ghp_notarealtokenjustatestvalue0");
     w.ctl.open_new_item(Origin::Panel);
     let before = w.ctl.item_editor_view().expect("editor").fields;
     w.ctl.paste_create(Origin::Panel);

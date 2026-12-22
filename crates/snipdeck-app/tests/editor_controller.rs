@@ -1500,6 +1500,9 @@ fn a_draft_comes_back_when_the_editor_is_opened_again() {
 #[test]
 fn a_blur_hide_leaves_the_editor_it_opened_and_is_told_apart_from_a_close() {
     let mut r = rig();
+    let _ = r
+        .ctl
+        .on_tray(snipdeck_platform::tray::TrayEvent::IconPresent(true));
     r.ctl.set_on_top(false);
     r.clock
         .set("2026-10-17T10:30:02Z".parse().expect("timestamp"));

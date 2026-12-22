@@ -1473,12 +1473,28 @@ where
         self.main_up = Some(Box::new(main_up));
     }
 
+    fn main_is_up(&self) -> bool {
+        self.main_up.as_ref().is_some_and(|up| up())
+    }
+
+    /// Whether Snipdeck goes on in the tray with no window open.
+    const fn tray_keeps(&self) -> bool {
+        self.settings.close_to_tray && self.session.tray_available
+    }
+
+    /// Whether the Panel may hide without the user putting it away (a click elsewhere, a paste).
+    /// Not when closing it would end the app: Snipdeck would run on with no window. An open editor
+    /// does not count, because it can close while the Panel is hidden.
+    pub(super) fn may_hide_by_itself(&self) -> bool {
+        self.tray_keeps() || self.main_is_up()
+    }
+
     /// What closing the Panel or the Main window does, the same rule for both. `other_up`: the
     /// other of the two is on screen. It only hides when "Keep running in the tray" is on and
     /// there is an icon to get it back from, or when the other window goes on. Otherwise it ends
     /// the app, but never over an open editor: that comes to the front instead.
     fn closing(&mut self, other_up: bool) -> Closing {
-        if other_up || (self.settings.close_to_tray && self.session.tray_available) {
+        if other_up || self.tray_keeps() {
             Closing::Hide
         } else if self.raise_item_editor() || self.raise_main_editor() {
             Closing::Stay
@@ -1498,7 +1514,7 @@ where
             // A docked Panel that tucks is never in the way: closing it tucks it.
             return self.dock_tuck();
         }
-        let main_up = self.main_up.as_ref().is_some_and(|up| up());
+        let main_up = self.main_is_up();
         match self.closing(main_up) {
             // The hint is about the tray, so it is not for a Panel that Main brings back.
             Closing::Hide if main_up => self.hide(),
@@ -1633,6 +1649,7 @@ where
             // A docked Panel tucks instead: its tab is how it comes back.
             && !self.dock_active()
             && self.settings.panel_hide_on_blur
+            && self.may_hide_by_itself()
             // The snipping overlay takes the foreground itself; a Panel kept on screen for it stays.
             && !self.screen_clip.waiting()
             // The Picker and the fill form take the foreground themselves.

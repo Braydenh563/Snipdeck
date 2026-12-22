@@ -405,7 +405,8 @@ where
     }
 
     /// Saves the entry as a new item at the top of `list` ("Save to…"), and says so. The entry
-    /// stays in the inbox.
+    /// stays in the inbox. Text that looks like a secret is saved readable too: "Save as
+    /// Sensitive…" is the row beside this one, so the user chose.
     pub fn recent_promote(&mut self, id: i64, list: ListId) {
         self.promote_entry(id, list, false);
     }
@@ -431,14 +432,6 @@ where
         let Ok(Some(to)) = capture::default_list(&self.store, Some(list)) else {
             self.show_toast(failed());
             return;
-        };
-        let sensitive = if entry.kind == RecentKind::Text && !sensitive {
-            let Some(sealed) = self.sealed_as_secret(&entry.text) else {
-                return;
-            };
-            sealed
-        } else {
-            sensitive
         };
         let now = self.clock.now();
         let mut note = None;

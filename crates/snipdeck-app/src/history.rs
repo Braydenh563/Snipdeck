@@ -787,6 +787,30 @@ impl Step {
             && !self.overlaps(barrier)
     }
 
+    /// This step with only what tells which other steps it belongs with: its edits hold no text.
+    fn without_texts(&self) -> Self {
+        let bare = |snap: &Snap| {
+            Box::new(Snap {
+                item: snap.item.clone(),
+                text: None,
+                formats: None,
+                blobs: Vec::new(),
+                trigger: None,
+            })
+        };
+        let changes = self.changes.iter().map(|change| match change {
+            Change::Update { before, after } => Change::Update {
+                before: bare(before),
+                after: bare(after),
+            },
+            change => change.clone(),
+        });
+        Self {
+            changes: changes.collect(),
+            ..*self
+        }
+    }
+
     /// An edit that cannot be taken back (see [`Change::Barrier`]).
     #[must_use]
     pub fn is_barrier(&self) -> bool {
@@ -1161,25 +1185,31 @@ impl History {
         })
     }
 
-    /// The action the Undo button offers: the latest step that can be taken back, past every
-    /// barrier (an edit of a sensitive item). A step that [`forget_barrier`](Self::forget_barrier)
-    /// would forget with such a barrier is not offered either.
+    /// The step the Undo button names: the one that would be on top once
+    /// [`forget_top_barriers`](Self::forget_top_barriers) has run, which is what a click does. It
+    /// runs on a copy here, because forgetting a barrier can take older steps along that do not
+    /// touch its item (see `with_older_places`).
     #[must_use]
-    pub fn next_undo(&self) -> Option<Action> {
-        let mut barriers: Vec<&Step> = Vec::new();
-        for step in self.undo.iter().rev() {
-            if step.is_barrier() {
-                barriers.push(step);
-            } else if barriers.iter().all(|b| !step.overlaps(b)) {
-                return Some(step.action);
-            } else {
-                let mut left = step.clone();
-                if barriers.iter().all(|b| left.outlives(b)) {
-                    return Some(step.action);
-                }
-            }
+    pub fn next_undo(&self) -> Option<(u64, Action)> {
+        let named = |step: &Step| (step.id, step.action);
+        let top = self.undo.back()?;
+        if !top.is_barrier() {
+            return Some(named(top));
         }
-        None
+        let mut left = Self {
+            undo: self.undo.iter().map(Step::without_texts).collect(),
+            ..Self::default()
+        };
+        left.forget_top_barriers();
+        left.undo.back().map(named)
+    }
+
+    /// Forgets the edits on top that cannot be taken back (see
+    /// [`forget_barrier`](Self::forget_barrier)).
+    pub fn forget_top_barriers(&mut self) {
+        while let Some(id) = self.undo.back().filter(|s| s.is_barrier()).map(|s| s.id) {
+            self.forget_barrier(id);
+        }
     }
 
     /// The action Redo would bring back.
@@ -1978,15 +2008,19 @@ mod tests {
         let mut h = History::new();
         h.record(Action::Add, trash(1));
         h.record(Action::Delete, trash(1));
-        assert_eq!(h.next_undo(), Some(Action::Delete));
+        assert_eq!(h.next_undo().map(|(_, a)| a), Some(Action::Delete));
         let step = h.peek_undo(None).unwrap().id;
-        assert_eq!(h.next_undo(), Some(Action::Delete), "peeking takes nothing");
+        assert_eq!(
+            h.next_undo().map(|(_, a)| a),
+            Some(Action::Delete),
+            "peeking takes nothing"
+        );
         h.undone(step, None);
-        assert_eq!(h.next_undo(), Some(Action::Add));
+        assert_eq!(h.next_undo().map(|(_, a)| a), Some(Action::Add));
         assert_eq!(h.next_redo(), Some(Action::Delete));
         assert!(h.peek_redo().is_some());
         h.redone();
-        assert_eq!(h.next_undo(), Some(Action::Delete));
+        assert_eq!(h.next_undo().map(|(_, a)| a), Some(Action::Delete));
         assert_eq!(h.next_redo(), None);
     }
 
@@ -2095,7 +2129,7 @@ mod tests {
         let step = h.peek_undo(Some(first)).unwrap();
         assert_eq!(step.action, Action::Delete);
         h.undone(first, None);
-        assert_eq!(h.next_undo(), Some(Action::Pin));
+        assert_eq!(h.next_undo().map(|(_, a)| a), Some(Action::Pin));
         assert!(h.peek_undo(Some(first)).is_none());
     }
 
@@ -2131,7 +2165,11 @@ mod tests {
         assert!(h.peek_undo(None).unwrap().is_barrier());
         h.undone(barrier, None);
         assert_eq!(h.next_redo(), None, "it cannot be redone");
-        assert_eq!(h.next_undo(), Some(Action::Pin), "the older step is next");
+        assert_eq!(
+            h.next_undo().map(|(_, a)| a),
+            Some(Action::Pin),
+            "the older step is next"
+        );
     }
 
     #[test]
@@ -2148,7 +2186,7 @@ mod tests {
         h.forget_barrier(barrier);
         assert_eq!(h.undo_len(), 1, "the older step of the secret is gone");
         assert_eq!(
-            h.next_undo(),
+            h.next_undo().map(|(_, a)| a),
             Some(Action::Pin),
             "another item's step stays"
         );
