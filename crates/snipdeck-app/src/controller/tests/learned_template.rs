@@ -291,7 +291,7 @@ fn the_examples_of_sensitive_items_are_dropped_when_the_library_locks() {
     let (mut w, rows) = with(&[(ItemKind::Text, ANA, true), (ItemKind::Text, BEN, true)]);
     make(&mut w, &rows);
     assert_eq!(w.ctl.item_editor_view().expect("editor").questions.len(), 2);
-    w.ctl.park_sensitive_item_editor().expect("parked");
+    w.ctl.park_sensitive_texts().expect("parked");
     assert!(w.ctl.item_editor_view().is_none(), "the window goes");
     // Back after the unlock: the text as it was, without the words of the other items.
     assert_eq!(

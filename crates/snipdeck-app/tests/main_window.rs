@@ -2701,10 +2701,6 @@ fn rig_grouped() -> Rig {
 }
 
 /// The same after a drag, and after Ctrl+click takes the highlight off the row the cursor is on.
-#[allow(
-    clippy::too_many_lines,
-    reason = "one scenario over one window: each step starts where the last one left it"
-)]
 #[test]
 #[allow(
     clippy::too_many_lines,
