@@ -1602,10 +1602,12 @@ fn a_colour_card_paints_its_colour_and_a_checker_for_a_clear_one_and_names_its_k
         seen
     };
     let opaque = tile("#3a7bd5");
+    // The row's name says the value (`tile` found the row by it); no picture says it a second time.
     assert!(
-        !opaque.accessible_label().unwrap().starts_with("Colour"),
-        "the kind name leads the label: {:?}",
-        opaque.accessible_label()
+        !r.rows(AccessibleRole::Image)
+            .iter()
+            .any(|e| e.accessible_label().is_some_and(|l| l.contains("#3a7bd5"))),
+        "a tile repeats the value"
     );
     assert_eq!(
         pixels(&opaque, 0.0),

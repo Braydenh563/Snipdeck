@@ -2641,8 +2641,8 @@ squash | crates/snipdeck-app/src/duplicate.rs:27
 SHORT | crates/snipdeck-app/src/duplicate.rs:32
 short | crates/snipdeck-app/src/duplicate.rs:35
 find_text | crates/snipdeck-app/src/duplicate.rs:53
-tests | crates/snipdeck-app/src/duplicate.rs:88
-a_long_start_of_the_text_is_cut_between_words_and_marked | crates/snipdeck-app/src/duplicate.rs:92
+tests | crates/snipdeck-app/src/duplicate.rs:91
+a_long_start_of_the_text_is_cut_between_words_and_marked | crates/snipdeck-app/src/duplicate.rs:95
 
 ### crates/snipdeck-app/src/editor_binding.rs
 

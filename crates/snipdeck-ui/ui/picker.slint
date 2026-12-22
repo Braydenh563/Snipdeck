@@ -84,6 +84,26 @@ component Hint inherits HorizontalLayout {
     }
 }
 
+// A footer hint as wide as `Hint`, to measure it: never drawn and not read out.
+component HintSize inherits HorizontalLayout {
+    in property <[string]> keys;
+    in property <string> text;
+    spacing: Space.s1;
+    alignment: start;
+    Rectangle {
+        width: caps.min-width;
+        caps := KeyCombo {
+            keys: root.keys;
+        }
+    }
+    Text {
+        text: root.text;
+        font-family: Fonts.sans;
+        font-size: Type.sm;
+        accessible-role: none;
+    }
+}
+
 export component PickerWindow inherits Window {
     title: @tr("Snipdeck: search items");
     no-frame: true;
@@ -274,27 +294,30 @@ export component PickerWindow inherits Window {
     property <bool> roomy: false;
     property <float> text-scale: SystemLook.text-scale;
     // The hints still do not fit (a long language): those after Copy give way, so Close stays in the window.
-    // Decided from the footer's own width, started again when the width or the hints change.
+    // Worked out from measures that are always there, not from the footer itself: its `if` parts update a tick
+    // late, and a too-wide reading taken then stayed for good.
     in property <bool> secrets-exist;
     property <bool> crowded: false;
-    // The width is part of it, so a resize that keeps the footer's width is still seen.
-    property <string> foot-need: (hints.preferred-width / 1px) + " " + (root.width / 1px) + " " + (root.crowded ? 1 : 0);
+    property <length> hints-need: 2 * Space.s3 + m-enter.preferred-width + Space.s4 + m-close.preferred-width
+        + (root.pastes && !root.narrow ? Space.s4 + m-shift.preferred-width : 0px)
+        + (!root.narrow && root.sel-colour ? Space.s4 + m-paste-as.preferred-width : 0px)
+        + (!root.narrow && root.sel-colour && root.colour-can-open ? Space.s4 + m-open.preferred-width : 0px)
+        + (!root.narrow && !root.sel-colour ? Space.s4 + m-alt.preferred-width : 0px)
+        + (root.roomy ? Space.s4 + m-f3.preferred-width : 0px)
+        + (!root.narrow ? Space.s4 + m-tab.preferred-width : 0px);
+    // The width is part of it, so a resize is seen.
+    property <string> foot-need: (root.hints-need / 1px) + " " + (root.width / 1px);
     changed foot-need => {
+        root.update-crowded();
+    }
+    function update-crowded() {
         // Not before the window has its width.
-        if (root.width >= root.min-window-width && hints.preferred-width > root.width) {
-            root.crowded = true;
-        }
-    }
-    changed sel-colour => {
-        root.crowded = false;
-    }
-    changed colour-can-open => {
-        root.crowded = false;
+        root.crowded = root.width >= root.min-window-width && root.hints-need > root.width;
     }
     function update-narrow() {
-        root.crowded = false;
         root.narrow = root.width < 380px * root.text-scale;
         root.roomy = root.width >= 640px * root.text-scale;
+        root.update-crowded();
     }
 
     init => {
@@ -840,7 +863,7 @@ export component PickerWindow inherits Window {
                     height: 1px;
                     background: Theme.border-subtle;
                 }
-                hints := HorizontalLayout {
+                HorizontalLayout {
                     padding-left: Space.s3;
                     padding-right: Space.s3;
                     spacing: Space.s4;
@@ -889,6 +912,21 @@ export component PickerWindow inherits Window {
                 }
             }
         }
+    }
+
+    Rectangle {
+        width: 0px;
+        height: 0px;
+        clip: true;
+        visible: false;
+        m-enter := HintSize { keys: ["↵"]; text: root.use-label; }
+        m-shift := HintSize { keys: ["Shift", "↵"]; text: @tr("Copy"); }
+        m-paste-as := HintSize { keys: ["Shift", "F10"]; text: MenuTexts.item-paste-as(); }
+        m-open := HintSize { keys: ["Ctrl", "O"]; text: MenuTexts.item-open-in-colours(); }
+        m-alt := HintSize { keys: ["Alt", "1-9"]; text: @tr("Use result N"); }
+        m-f3 := HintSize { keys: ["F3"]; text: @tr("Preview"); }
+        m-tab := HintSize { keys: ["Tab"]; text: @tr("Scope"); }
+        m-close := HintSize { keys: ["Esc"]; text: @tr("Close"); }
     }
 
     suggest := SuggestDropdown {

@@ -181,9 +181,7 @@ fn a_read_only_handle_checks_and_counts_beside_the_owner() {
     assert_eq!(owner.count_sensitive().unwrap(), 1);
     assert!(reader.key_ring_exists().is_ok());
     // In the Trash its text is still not searched: a search still has to say so.
-    owner
-        .trash(Trashable::Item(it.id), at(1))
-        .unwrap();
+    owner.trash(Trashable::Item(it.id), at(1)).unwrap();
     assert!(owner.any_sensitive().unwrap());
     assert!(reader.check_integrity().is_ok());
 }
