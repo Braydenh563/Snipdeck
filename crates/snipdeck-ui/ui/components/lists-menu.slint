@@ -49,15 +49,21 @@ export component ListsMenu inherits Rectangle {
     public function focus-menu() {
         scope.focus();
     }
-    // The rows are made after the menu opens, so where the current list is can be told only once the height is known. A
-    // list may be far down: its rows are counted from the end, where only "New list" and the line above it follow.
-    property <length> full-height: lay.preferred-height;
-    changed full-height => {
-        let after = root.r + root.b + root.l - root.current;
-        if (after > 0 && after <= root.l) {
-            // An item may be taller than its place, which it sits in the middle of.
-            let h = new-row.height;
-            root.reveal(root.full-height - Space.s1 - h - root.sep-h - after * root.row-h + (root.row-h - h) / 2, h);
+    // The menu opens on the current list, which may be far down. Where that is can be told only once the rows are made,
+    // which is after `init`: right after it, once.
+    property <bool> opened: false;
+    Timer {
+        interval: 0ms;
+        running: !root.opened;
+        triggered => {
+            root.opened = true;
+            // Counted from the end, where only "New list" and the line above it follow the lists.
+            let after = root.r + root.b + root.l - root.current;
+            if (after > 0 && after <= root.l) {
+                // An item may be taller than its place, which it sits in the middle of.
+                let h = new-row.height;
+                root.reveal(lay.preferred-height - Space.s1 - h - root.sep-h - after * root.row-h + (root.row-h - h) / 2, h);
+            }
         }
     }
 
