@@ -6327,6 +6327,12 @@ msgstr "{},{} MB"
 msgid "{}/{}"
 msgstr "{}/{}"
 
+msgid "{}: Beeftext's loose matching was not carried over. Check when it fires."
+msgstr "{}: Die lockere Übereinstimmung aus Beeftext wurde nicht übernommen. Prüfe, wann es auslöst."
+
+msgid "{}: Espanso's capitalize_words style was not carried over."
+msgstr "{}: Der Espanso-Stil capitalize_words wurde nicht übernommen."
+
 msgid "{}: Snipdeck does not know the date format {}, so it was left as written."
 msgstr "{}: Snipdeck kennt das Datumsformat {} nicht, deshalb blieb es unverändert."
 
@@ -6367,7 +6373,7 @@ msgid "{}: some rows have more than 256 columns, and the extra columns were igno
 msgstr "{}: Einige Zeilen haben mehr als 256 Spalten; die überzähligen Spalten wurden ignoriert."
 
 msgid "{}: the date's own language ({}) was not kept; dates follow your language."
-msgstr "{}: Die eigene Sprache des Datums ({}) wurde nicht übernommen; Daten folgen deiner Sprache."
+msgstr "{}: Die eigene Sprache des Datums ({}) wurde nicht übernommen; Datumsangaben folgen deiner Sprache."
 
 msgid "{}: the first row is not a heading Snipdeck knows, so it was imported as an item."
 msgstr "{}: Die erste Zeile ist keine Kopfzeile, die Snipdeck kennt, und wurde deshalb als Textbaustein importiert."

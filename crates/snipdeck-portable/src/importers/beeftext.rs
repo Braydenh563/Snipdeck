@@ -24,7 +24,7 @@ use std::fmt;
 use std::path::Path;
 
 use serde::de::{self, DeserializeSeed, Deserializer, IgnoredAny, MapAccess, SeqAccess, Visitor};
-use snipdeck_core::{Timestamp, TriggerOptions};
+use snipdeck_core::{CaseMode, Timestamp, TriggerOptions};
 
 use crate::decoded::Decoded;
 use crate::error::{Error, Result};
@@ -78,6 +78,8 @@ struct Pending {
     label: String,
     /// Switched off itself (`"enabled": false`).
     off: bool,
+    /// Matched loosely (`"matchingMode": 2`), which has no equal here.
+    loose: bool,
 }
 
 /// What one parse of the file collected.
@@ -135,13 +137,22 @@ impl Parsed {
             group: None,
             name: name.map(str::to_owned),
             abbreviations: combo.keyword.iter().cloned().collect(),
-            fires: Some(TriggerOptions::default()),
+            // 0 is Beeftext's own setting, 1 case-sensitive, 2 case-insensitive.
+            fires: Some(TriggerOptions {
+                case: if combo.case_sensitivity == Some(2) {
+                    CaseMode::Ignore
+                } else {
+                    CaseMode::Exact
+                },
+                ..TriggerOptions::default()
+            }),
             body,
         });
         self.combos.push(Pending {
             group: combo.group.clone(),
             label: name.map_or(label, str::to_owned),
             off: combo.enabled == Some(false),
+            loose: combo.matching_mode == Some(2),
         });
         // The cut is reported here: the shared decoder does not count a blank snippet, so it
         // cannot tell that combos past this one were never read.
@@ -166,6 +177,8 @@ struct Combo {
     keyword: Option<String>,
     enabled: Option<bool>,
     use_html: Option<bool>,
+    case_sensitivity: Option<u64>,
+    matching_mode: Option<u64>,
 }
 
 macro_rules! ignore_scalars {
@@ -261,11 +274,33 @@ impl<'de> Visitor<'de> for Lax {
     ignore_scalars!(None);
 }
 
-/// A value of any shape, reduced to its boolean, if it is one.
+/// A value of any shape, reduced to its boolean or whole number, if it is one.
 struct Flag;
 
+#[derive(Clone, Copy)]
+enum Scalar {
+    Bool(bool),
+    Code(u64),
+}
+
+impl Scalar {
+    fn flag(value: Option<Self>) -> Option<bool> {
+        match value {
+            Some(Self::Bool(v)) => Some(v),
+            _ => None,
+        }
+    }
+
+    fn code(value: Option<Self>) -> Option<u64> {
+        match value {
+            Some(Self::Code(v)) => Some(v),
+            _ => None,
+        }
+    }
+}
+
 impl<'de> DeserializeSeed<'de> for Flag {
-    type Value = Option<bool>;
+    type Value = Option<Scalar>;
     fn deserialize<D: Deserializer<'de>>(
         self,
         d: D,
@@ -275,12 +310,12 @@ impl<'de> DeserializeSeed<'de> for Flag {
 }
 
 impl<'de> Visitor<'de> for Flag {
-    type Value = Option<bool>;
+    type Value = Option<Scalar>;
     fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str("any JSON value")
     }
     fn visit_bool<E: de::Error>(self, v: bool) -> core::result::Result<Self::Value, E> {
-        Ok(Some(v))
+        Ok(Some(Scalar::Bool(v)))
     }
     fn visit_str<E: de::Error>(self, _: &str) -> core::result::Result<Self::Value, E> {
         Ok(None)
@@ -288,8 +323,8 @@ impl<'de> Visitor<'de> for Flag {
     fn visit_i64<E: de::Error>(self, _: i64) -> core::result::Result<Self::Value, E> {
         Ok(None)
     }
-    fn visit_u64<E: de::Error>(self, _: u64) -> core::result::Result<Self::Value, E> {
-        Ok(None)
+    fn visit_u64<E: de::Error>(self, v: u64) -> core::result::Result<Self::Value, E> {
+        Ok(Some(Scalar::Code(v)))
     }
     fn visit_f64<E: de::Error>(self, _: f64) -> core::result::Result<Self::Value, E> {
         Ok(None)
@@ -340,11 +375,19 @@ impl<'de> Visitor<'de> for ComboSeed {
                 "group" => &mut combo.group,
                 "keyword" => &mut combo.keyword,
                 "enabled" => {
-                    combo.enabled = map.next_value_seed(Flag)?;
+                    combo.enabled = Scalar::flag(map.next_value_seed(Flag)?);
                     continue;
                 }
                 "useHtml" => {
-                    combo.use_html = map.next_value_seed(Flag)?;
+                    combo.use_html = Scalar::flag(map.next_value_seed(Flag)?);
+                    continue;
+                }
+                "caseSensitivity" => {
+                    combo.case_sensitivity = Scalar::code(map.next_value_seed(Flag)?);
+                    continue;
+                }
+                "matchingMode" => {
+                    combo.matching_mode = Scalar::code(map.next_value_seed(Flag)?);
                     continue;
                 }
                 _ => {
@@ -487,7 +530,7 @@ impl<'de> Visitor<'de> for GroupSeed {
             match key.as_ref() {
                 "uuid" => group.uuid = map.next_value_seed(Lax)?,
                 "name" => group.name = map.next_value_seed(Lax)?,
-                "enabled" => group.off = map.next_value_seed(Flag)? == Some(false),
+                "enabled" => group.off = Scalar::flag(map.next_value_seed(Flag)?) == Some(false),
                 _ => {
                     map.next_value_seed(Skip)?;
                 }
@@ -597,11 +640,20 @@ fn parse_combos(text: &str, max_items: usize, report: ImportReport) -> Result<Pa
         let group = combo.group.as_ref();
         snip.group = group.and_then(|g| parsed.names.get(g)).cloned();
         let off = combo.off || group.is_some_and(|g| parsed.off.contains(g));
-        if off && !snip.abbreviations.is_empty() {
+        // Nothing to say about a combo with no keyword, or one left out as empty.
+        if snip.abbreviations.is_empty() || snip.body.text.trim().is_empty() {
+            continue;
+        }
+        let label = combo.label.clone();
+        if off {
             snip.fires = None;
-            parsed.report.warn(Warning::Note(Note::SwitchedOff {
-                label: combo.label.clone(),
-            }));
+            parsed
+                .report
+                .warn(Warning::Note(Note::SwitchedOff { label }));
+        } else if combo.loose {
+            parsed
+                .report
+                .warn(Warning::Note(Note::LooseMatching { label }));
         }
     }
     Ok(parsed)

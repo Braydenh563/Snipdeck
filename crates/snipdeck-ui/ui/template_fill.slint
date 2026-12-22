@@ -87,10 +87,10 @@ export component TemplateFillWindow inherits Window {
     // A day was picked in the month grid of date field `index`: the host writes it in the user's date order and sets
     // the field's `value`.
     callback date-picked(index: int, year: int, month: int, day: int);
-    // Every required field is filled and the user asked to insert: the fields with their answers.
     // Enter in field `i`: the host moves to the next field that is switched on, or submits when
-    // there is none (Slint cannot search the list itself).
+    // there is none (`fill_form::wire_enter`; Slint cannot search the list itself).
     callback accepted(int);
+    // Every required field is filled and the user asked to insert: the fields with their answers.
     callback submitted(fields: [FormField]);
     callback cancelled();
     // The form's natural height changed (a month grid opened or closed): the host resizes the window to it (blind test 2, H11).

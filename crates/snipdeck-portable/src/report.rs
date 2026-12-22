@@ -165,6 +165,16 @@ pub enum Note {
         /// The filters, separated by commas.
         apps: String,
     },
+    /// A Beeftext combo was matched loosely, which has no equal here.
+    LooseMatching {
+        /// The combo.
+        label: String,
+    },
+    /// An Espanso match capitalized every word (`uppercase_style: capitalize_words`).
+    CaseStyle {
+        /// The entry.
+        what: String,
+    },
     /// Abbreviations that are not a valid trigger (spaces, or over 32 characters).
     TriggerBadShape {
         /// The snippet.
@@ -335,6 +345,13 @@ impl fmt::Display for Note {
                 f,
                 "{what}: was limited to some apps ({apps}); here it works in every app"
             ),
+            Self::LooseMatching { label } => write!(
+                f,
+                "{label}: Beeftext's loose matching was not kept; check when this snippet fires"
+            ),
+            Self::CaseStyle { what } => {
+                write!(f, "{what}: its capitalize words style was not carried over")
+            }
             Self::TriggerBadShape { label, triggers } => write!(
                 f,
                 "{label}: `{triggers}` was not kept as a trigger (a trigger has no spaces and at most 32 characters)"

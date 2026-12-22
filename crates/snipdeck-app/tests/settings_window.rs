@@ -2265,6 +2265,8 @@ fn every_note() -> Vec<snipdeck_portable::Note> {
             what: s("Beta0"),
             apps: s("slack.exe"),
         },
+        N::LooseMatching { label: s("Beta0") },
+        N::CaseStyle { what: s("Beta0") },
         N::TriggerBadShape {
             label: s("Alpha"),
             triggers: s("b c"),
@@ -2329,6 +2331,8 @@ fn every_note() -> Vec<snipdeck_portable::Note> {
             | N::DateShift { .. }
             | N::DateLanguage { .. }
             | N::AppFilter { .. }
+            | N::LooseMatching { .. }
+            | N::CaseStyle { .. }
             | N::TriggerBadShape { .. }
             | N::DisabledFile { .. }
             | N::NotAMatch { .. }
@@ -2371,6 +2375,8 @@ fn note_args(n: &snipdeck_portable::Note) -> Vec<String> {
         N::TriggerOnlyOne { label, triggers } | N::TriggerBadShape { label, triggers } => {
             v(&[label, triggers])
         }
+        N::LooseMatching { label } => v(&[label]),
+        N::CaseStyle { what } => v(&[what]),
         N::DisabledFile { name } => v(&[name]),
         N::NotAMatch { what }
         | N::RegexTriggerOnly { what }

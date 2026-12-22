@@ -247,8 +247,9 @@ pub(super) const fn is_group_only(c: char) -> bool {
 /// # Errors
 ///
 /// [`NumberError::NotANumber`] for anything else, including an empty text, and
-/// [`NumberError::Unclear`] where guessing could be wrong: groups of the wrong size, or one
-/// `.` or `,` before exactly three digits that is neither mark of the user's format.
+/// [`NumberError::Unclear`] where guessing could be wrong: groups of the wrong size, one
+/// `.` or `,` before exactly three digits that is neither mark of the user's format, or the
+/// user's thousands separator where it looks like a mistyped group (`1000,000`).
 pub fn read_number(text: &str, locale: &Locale) -> Result<TypedNumber, NumberError> {
     let text = text.trim();
     let digits = text.strip_prefix(['-', '+']).unwrap_or(text);
@@ -314,11 +315,22 @@ fn decimal_at(digits: &str, locale: &Locale) -> Result<Option<usize>, NumberErro
         && whole.chars().all(|c| c.is_ascii_digit())
         && !whole.starts_with('0')
         && fraction.len() == 3;
-    if last == locale.decimal || !could_group {
+    if last == locale.decimal {
         Ok(Some(at))
-    } else if last == locale.group {
-        Ok(None)
+    } else if could_group {
+        if last == locale.group {
+            Ok(None)
+        } else {
+            Err(NumberError::Unclear)
+        }
+    } else if last != locale.group
+        || fraction.len() <= 2
+        || whole.is_empty()
+        || whole.starts_with('0')
+    {
+        Ok(Some(at))
     } else {
+        // Most likely a group typed wrong (`1000,000`).
         Err(NumberError::Unclear)
     }
 }
@@ -416,7 +428,6 @@ mod tests {
         assert_eq!(read("5."), Ok(5.0));
         // Not the shape of a group, so the mark can only be decimal.
         assert_eq!(read("0,500"), Ok(0.5));
-        assert_eq!(read("1234,567"), Ok(1234.567));
         for bad in ["", "abc", "--1", "1e5", ".", "- "] {
             assert_eq!(read(bad), Err(NumberError::NotANumber), "{bad:?}");
         }
@@ -430,6 +441,27 @@ mod tests {
             "0,000,000",
         ] {
             assert_eq!(read(unclear), Err(NumberError::Unclear), "{unclear:?}");
+        }
+    }
+
+    /// The thousands separator is read as a decimal mark only where it cannot be a mistyped
+    /// group, which would make the value about 1,000 times too small.
+    #[test]
+    fn a_mistyped_thousands_group_is_refused_not_read_as_a_decimal() {
+        for unclear in ["1000,000", "1234,567", "1 000,000", "1,0000", "12,3456"] {
+            assert_eq!(read(unclear), Err(NumberError::Unclear), "{unclear:?}");
+        }
+        assert_eq!(
+            read_number("1 000.000", &Locale::for_tag("de")),
+            Err(NumberError::Unclear)
+        );
+        for (text, value) in [
+            ("1,5", 1.5),
+            ("1234,56", 1234.56),
+            ("0,5000", 0.5),
+            (",567", 0.567),
+        ] {
+            assert_eq!(read(text), Ok(value), "{text:?}");
         }
     }
 

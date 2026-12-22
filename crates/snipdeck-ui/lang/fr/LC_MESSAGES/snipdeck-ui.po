@@ -6327,6 +6327,12 @@ msgstr "{},{} Mo"
 msgid "{}/{}"
 msgstr "{}/{}"
 
+msgid "{}: Beeftext's loose matching was not carried over. Check when it fires."
+msgstr "{} : la correspondance souple de Beeftext n'a pas été reprise. Vérifiez quand il se déclenche."
+
+msgid "{}: Espanso's capitalize_words style was not carried over."
+msgstr "{} : le style capitalize_words d'Espanso n'a pas été repris."
+
 msgid "{}: Snipdeck does not know the date format {}, so it was left as written."
 msgstr "{} : Snipdeck ne connaît pas le format de date {} ; il a été laissé tel quel."
 

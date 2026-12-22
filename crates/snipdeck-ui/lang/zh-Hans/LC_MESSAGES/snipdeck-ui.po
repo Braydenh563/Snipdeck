@@ -6248,6 +6248,12 @@ msgstr "{}.{} MB"
 msgid "{}/{}"
 msgstr "{}/{}"
 
+msgid "{}: Beeftext's loose matching was not carried over. Check when it fires."
+msgstr "{}：未保留 Beeftext 的宽松匹配。请检查它何时触发。"
+
+msgid "{}: Espanso's capitalize_words style was not carried over."
+msgstr "{}：未保留 Espanso 的 capitalize_words 样式。"
+
 msgid "{}: Snipdeck does not know the date format {}, so it was left as written."
 msgstr "{}：Snipdeck 不认识日期格式 {}，已保持原样。"
 

@@ -770,7 +770,7 @@ msgstr ""
 msgid "Camera"
 msgstr ""
 
-#: ui/board_manager.slint:416 ui/components/hotkey_health.slint:39 ui/components/quick-add.slint:265 ui/editors.slint:2084 ui/editors.slint:2550 ui/editors.slint:3164 ui/editors.slint:3183 ui/help.slint:559 ui/list_manager.slint:379 ui/main_window.slint:4272 ui/master_password.slint:345 ui/master_password.slint:490 ui/settings.slint:1585 ui/settings.slint:1619 ui/settings.slint:2085 ui/settings.slint:2360 ui/settings.slint:2440 ui/template_fill.slint:374
+#: ui/board_manager.slint:416 ui/components/hotkey_health.slint:39 ui/components/quick-add.slint:265 ui/editors.slint:2084 ui/editors.slint:2550 ui/editors.slint:3164 ui/editors.slint:3183 ui/help.slint:559 ui/list_manager.slint:379 ui/main_window.slint:4272 ui/master_password.slint:345 ui/master_password.slint:490 ui/settings.slint:1585 ui/settings.slint:1619 ui/settings.slint:2085 ui/settings.slint:2360 ui/settings.slint:2440 ui/template_fill.slint:366
 msgid "Cancel"
 msgstr ""
 
@@ -1028,7 +1028,7 @@ msgstr ""
 msgid "Clipboard clear time"
 msgstr ""
 
-#: ui/board_manager.slint:391 ui/components/item-viewer.slint:157 ui/editors.slint:3056 ui/list_manager.slint:344 ui/main_window.slint:4224 ui/panel.slint:2404 ui/panel.slint:4190 ui/picker.slint:825 ui/settings.slint:2360 ui/shortcut_texts.slint:123 ui/shortcut_texts.slint:128 ui/template_fill.slint:226
+#: ui/board_manager.slint:391 ui/components/item-viewer.slint:157 ui/editors.slint:3056 ui/list_manager.slint:344 ui/main_window.slint:4224 ui/panel.slint:2404 ui/panel.slint:4190 ui/picker.slint:825 ui/settings.slint:2360 ui/shortcut_texts.slint:123 ui/shortcut_texts.slint:128 ui/template_fill.slint:218
 msgid "Close"
 msgstr ""
 
@@ -1156,7 +1156,7 @@ msgstr ""
 msgid "Control"
 msgstr ""
 
-#: ui/template_fill.slint:360
+#: ui/template_fill.slint:352
 msgid "Control Enter"
 msgstr ""
 
@@ -1342,7 +1342,7 @@ msgstr ""
 msgid "Couldn’t export your library: the folder can’t be written to. Check it isn’t read-only or in use, then try again."
 msgstr ""
 
-#: ui/import_texts.slint:191
+#: ui/import_texts.slint:197
 msgid "Couldn’t import that."
 msgstr ""
 
@@ -1366,7 +1366,7 @@ msgstr ""
 msgid "Couldn’t import that: the disk is full. Free up some space, then try again."
 msgstr ""
 
-#: ui/import_texts.slint:188 ui/toast_texts.slint:557
+#: ui/import_texts.slint:194 ui/toast_texts.slint:557
 msgid "Couldn’t import that: the file is in use by another program or can’t be read. Close the program using it, then try again."
 msgstr ""
 
@@ -2124,7 +2124,7 @@ msgstr ""
 msgid "F3"
 msgstr ""
 
-#: ui/template_fill.slint:254
+#: ui/template_fill.slint:246
 msgid "Fields"
 msgstr ""
 
@@ -2140,7 +2140,7 @@ msgstr ""
 msgid "Files"
 msgstr ""
 
-#: ui/template_fill.slint:56 ui/template_fill.slint:207
+#: ui/template_fill.slint:56 ui/template_fill.slint:199
 msgid "Fill in template"
 msgstr ""
 
@@ -4570,7 +4570,7 @@ msgstr ""
 msgid "Presses Tab here, to move between the fields of a form"
 msgstr ""
 
-#: ui/components/detail-pane.slint:226 ui/editors.slint:579 ui/editors.slint:1229 ui/editors.slint:1236 ui/editors.slint:2446 ui/picker.slint:768 ui/picker.slint:815 ui/shortcut_texts.slint:126 ui/template_fill.slint:309 ui/template_fill.slint:326
+#: ui/components/detail-pane.slint:226 ui/editors.slint:579 ui/editors.slint:1229 ui/editors.slint:1236 ui/editors.slint:2446 ui/picker.slint:768 ui/picker.slint:815 ui/shortcut_texts.slint:126 ui/template_fill.slint:301 ui/template_fill.slint:318
 msgid "Preview"
 msgstr ""
 
@@ -4868,7 +4868,7 @@ msgstr ""
 msgid "Replace with"
 msgstr ""
 
-#: ui/template_fill.slint:260
+#: ui/template_fill.slint:252
 msgid "Required"
 msgstr ""
 
@@ -5612,7 +5612,7 @@ msgstr ""
 msgid "Snipdeck couldn’t move your library aside, so it is still where it was."
 msgstr ""
 
-#: ui/import_texts.slint:158
+#: ui/import_texts.slint:164
 msgid "Snipdeck couldn’t open that. Check that it still exists."
 msgstr ""
 
@@ -5624,7 +5624,7 @@ msgstr ""
 msgid "Snipdeck couldn’t open your library"
 msgstr ""
 
-#: ui/import_texts.slint:170
+#: ui/import_texts.slint:176
 msgid "Snipdeck couldn’t read that folder."
 msgstr ""
 
@@ -6068,7 +6068,7 @@ msgstr ""
 msgid "That file is empty."
 msgstr ""
 
-#: ui/import_texts.slint:185
+#: ui/import_texts.slint:191
 msgid "That file is from a newer Snipdeck. Update Snipdeck to import it."
 msgstr ""
 
@@ -6080,31 +6080,31 @@ msgstr ""
 msgid "That is too many files to add at once"
 msgstr ""
 
-#: ui/import_texts.slint:176
+#: ui/import_texts.slint:182
 msgid "That isn’t a Beeftext export."
 msgstr ""
 
-#: ui/import_texts.slint:167
+#: ui/import_texts.slint:173
 msgid "That isn’t a CopyQ export."
 msgstr ""
 
-#: ui/import_texts.slint:164
+#: ui/import_texts.slint:170
 msgid "That isn’t a Ditto file."
 msgstr ""
 
-#: ui/import_texts.slint:182
+#: ui/import_texts.slint:188
 msgid "That isn’t a PhraseExpress CSV export."
 msgstr ""
 
-#: ui/import_texts.slint:161
+#: ui/import_texts.slint:167
 msgid "That isn’t a Snipdeck file, or it is damaged."
 msgstr ""
 
-#: ui/import_texts.slint:179
+#: ui/import_texts.slint:185
 msgid "That isn’t a TextExpander CSV export."
 msgstr ""
 
-#: ui/import_texts.slint:173
+#: ui/import_texts.slint:179
 msgid "That isn’t an Espanso configuration."
 msgstr ""
 
@@ -6148,7 +6148,7 @@ msgstr ""
 msgid "The Trash is empty"
 msgstr ""
 
-#: ui/import_texts.slint:200
+#: ui/import_texts.slint:206
 msgid "The Windows clipboard history has no text in it yet. Copy some text, then try again."
 msgstr ""
 
@@ -6390,7 +6390,7 @@ msgstr ""
 msgid "This demo keeps nothing on disk, so there are no backups."
 msgstr ""
 
-#: ui/form_texts.slint:54 ui/template_fill.slint:267
+#: ui/form_texts.slint:54 ui/template_fill.slint:259
 msgid "This field is required"
 msgstr ""
 
@@ -7120,15 +7120,15 @@ msgstr ""
 msgid "Windows accent follows your Windows personalisation."
 msgstr ""
 
-#: ui/import_texts.slint:204
+#: ui/import_texts.slint:210
 msgid "Windows clipboard history"
 msgstr ""
 
-#: ui/import_texts.slint:194
+#: ui/import_texts.slint:200
 msgid "Windows clipboard history is turned off. Turn it on in Windows Settings > System > Clipboard, copy some text, then try again."
 msgstr ""
 
-#: ui/import_texts.slint:197
+#: ui/import_texts.slint:203
 msgid "Windows did not let Snipdeck read Windows clipboard history on this PC."
 msgstr ""
 
@@ -7996,7 +7996,7 @@ msgstr ""
 msgid "{} can’t be used as a shortcut. Choose another in Settings."
 msgstr ""
 
-#: ui/import_texts.slint:144
+#: ui/import_texts.slint:150
 msgid "{} clip could not be read and was skipped."
 msgid_plural "{} clips could not be read and were skipped."
 msgstr[0] ""
@@ -8030,7 +8030,7 @@ msgstr ""
 msgid "{} degrees"
 msgstr ""
 
-#: ui/import_texts.slint:147
+#: ui/import_texts.slint:153
 msgid "{} entry looks like a password or key and was not imported."
 msgid_plural "{} entries look like passwords or keys and were not imported."
 msgstr[0] ""
@@ -8064,7 +8064,7 @@ msgstr[1] ""
 msgid "{} found"
 msgstr ""
 
-#: ui/import_texts.slint:138
+#: ui/import_texts.slint:144
 msgid "{} group did not get its own list because of the limit on lists, so its items are in “{}”."
 msgid_plural "{} groups did not get their own list because of the limit on lists, so their items are in “{}”."
 msgstr[0] ""
@@ -8148,7 +8148,7 @@ msgid_plural "{} items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/import_texts.slint:153
+#: ui/import_texts.slint:159
 msgid "{} item had a title or source app longer than {} or {} characters, and it was cut."
 msgid_plural "{} items had a title or source app longer than {} or {} characters, and it was cut."
 msgstr[0] ""
@@ -8178,7 +8178,7 @@ msgid_plural "{} items with an attachment that could not be read were left out w
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/import_texts.slint:150
+#: ui/import_texts.slint:156
 msgid "{} list name, with its board’s name in front, was too long and was cut."
 msgid_plural "{} list names, with their board’s name in front, were too long and were cut."
 msgstr[0] ""
@@ -8380,11 +8380,19 @@ msgstr ""
 msgid "{}/{}"
 msgstr ""
 
+#: ui/import_texts.slint:117
+msgid "{}: Beeftext's loose matching was not carried over. Check when it fires."
+msgstr ""
+
+#: ui/import_texts.slint:120
+msgid "{}: Espanso's capitalize_words style was not carried over."
+msgstr ""
+
 #: ui/import_texts.slint:102
 msgid "{}: Snipdeck does not know the date format {}, so it was left as written."
 msgstr ""
 
-#: ui/import_texts.slint:141
+#: ui/import_texts.slint:147
 msgid "{}: a sensitive item cannot have a trigger, so it was imported without the trigger {}."
 msgstr ""
 
@@ -8428,7 +8436,7 @@ msgstr ""
 msgid "{}: press Tab to insert"
 msgstr ""
 
-#: ui/import_texts.slint:120
+#: ui/import_texts.slint:126
 msgid "{}: some rows have more than 256 columns, and the extra columns were ignored."
 msgstr ""
 
@@ -8436,27 +8444,27 @@ msgstr ""
 msgid "{}: the date's own language ({}) was not kept; dates follow your language."
 msgstr ""
 
-#: ui/import_texts.slint:132
+#: ui/import_texts.slint:138
 msgid "{}: the first row is not a heading Snipdeck knows, so it was imported as an item."
 msgstr ""
 
-#: ui/import_texts.slint:117
+#: ui/import_texts.slint:123
 msgid "{}: the form field {} has no Snipdeck equivalent and was left as written."
 msgstr ""
 
-#: ui/import_texts.slint:135
+#: ui/import_texts.slint:141
 msgid "{}: the quotation mark opened in row {} is never closed, so everything after it went into one item. Correct that row in the file and import it again."
 msgstr ""
 
-#: ui/import_texts.slint:129
+#: ui/import_texts.slint:135
 msgid "{}: the trigger {} and {} start alike, so the shorter one fires first."
 msgstr ""
 
-#: ui/import_texts.slint:126
+#: ui/import_texts.slint:132
 msgid "{}: the trigger {} is already used by another item, so it was imported without it."
 msgstr ""
 
-#: ui/import_texts.slint:123
+#: ui/import_texts.slint:129
 msgid "{}: the trigger {} is too short (a trigger needs at least two characters), so it was imported without it."
 msgstr ""
 

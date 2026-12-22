@@ -23,13 +23,15 @@ colour tool, imports from other tools, daily backups, seven languages and no net
   can be read two ways keeps the form open and asks for it without thousands separators, and a sum over an
   unreadable number pastes `#NUM!`. (Windows regional settings: unverified.)
 - **Imports say more about what other apps had.** Espanso date offsets and trigger options are kept or
-  named; switched-off Beeftext combos come in without a trigger; Ditto picture and file clips are counted,
+  named; switched-off Beeftext combos come in without a trigger,
+  case-insensitive ones stay so and loose matching is named; Ditto picture and file clips are counted,
   not imported as their description; a folder import says how many files were not text; "skip duplicates"
   leaves no empty lists; a cut list name is said.
 - In the fill form, Enter no longer lands on Cancel when the last field is switched off; it pastes.
 - UPPER, lower and Title case leave a template's placeholders as written.
 - Cells copied from a spreadsheet keep their table (unverified on Windows).
-- A crafted `.snipdeck` file with long chains of tags or groups no longer keeps the import busy.
+- A crafted `.snipdeck` file with long chains of tags or groups, or thousands of groups, no longer keeps the
+  import busy.
 - Settings, Privacy now says that pasting a file writes temporary copies.
 - Import: items that share their text (two Espanso triggers, one colour in two palettes) are all
   brought in; only what the library already has is skipped.

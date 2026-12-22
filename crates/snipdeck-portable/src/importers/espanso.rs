@@ -585,6 +585,9 @@ fn read_match(m: &Node, globals: &[Node], what: &str, report: &mut ImportReport)
         m.str_of(key)
             .is_some_and(|v| v.eq_ignore_ascii_case("true"))
     };
+    if flag("propagate_case") && m.str_of("uppercase_style") == Some("capitalize_words") {
+        note(report, |what| Note::CaseStyle { what });
+    }
     let fires = TriggerOptions {
         end: if flag("word") || flag("right_word") {
             TriggerEnd::Delimiter
@@ -606,6 +609,14 @@ fn read_match(m: &Node, globals: &[Node], what: &str, report: &mut ImportReport)
     })
 }
 
+/// One note for one thing: a variable used twice in a match is read twice.
+fn warn_once(report: &mut ImportReport, note: Note) {
+    let warning = Warning::Note(note);
+    if !report.warnings.contains(&warning) {
+        report.warn(warning);
+    }
+}
+
 fn var_for(name: &str, vars: &[&Node], what: &str, report: &mut ImportReport) -> Option<Var> {
     let var = vars.iter().find(|v| v.str_of("name") == Some(name))?;
     let params = var.get("params");
@@ -624,23 +635,32 @@ fn var_for(name: &str, vars: &[&Node], what: &str, report: &mut ImportReport) ->
                     .map(|shift| format!("{{datetime{shift}:{format}}}"))
                     .filter(|p| Template::parse(p).is_ok());
                 let Some(placeholder) = shifted else {
-                    report.warn(Warning::Note(Note::DateShift {
-                        what: what.to_string(),
-                    }));
+                    warn_once(
+                        report,
+                        Note::DateShift {
+                            what: what.to_string(),
+                        },
+                    );
                     return Some(Var::AsWritten);
                 };
                 if let Some(locale) = params.str_of("locale") {
-                    report.warn(Warning::Note(Note::DateLanguage {
-                        what: what.to_string(),
-                        locale: clean_label(locale, 40),
-                    }));
+                    warn_once(
+                        report,
+                        Note::DateLanguage {
+                            what: what.to_string(),
+                            locale: clean_label(locale, 40),
+                        },
+                    );
                 }
                 Some(Var::Placeholder(placeholder))
             } else {
-                report.warn(Warning::Note(Note::DateFormat {
-                    what: what.to_string(),
-                    format: format.to_string(),
-                }));
+                warn_once(
+                    report,
+                    Note::DateFormat {
+                        what: what.to_string(),
+                        format: format.to_string(),
+                    },
+                );
                 None
             }
         }

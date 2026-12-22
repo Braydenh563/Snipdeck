@@ -1376,3 +1376,55 @@ fn a_one_character_trigger_that_cannot_fire_in_words_is_kept() {
     assert!(trigger_named(&s, "Letter").is_none());
     assert_eq!(notes(&report).len(), 1, "{:?}", report.warnings);
 }
+
+/// Beeftext's own choices per combo: case-insensitive is kept, loose matching is named.
+#[test]
+fn beeftext_case_is_kept_and_loose_matching_named() {
+    let (s, r) = beeftext(
+        br#"[
+          {"name": "Any", "keyword": ";any", "snippet": "x", "caseSensitivity": 2},
+          {"name": "Same", "keyword": ";same", "snippet": "y", "caseSensitivity": 1,
+           "matchingMode": 1},
+          {"name": "Loose", "keyword": ";loose", "snippet": "z", "matchingMode": 2}
+        ]"#,
+        &ImportOptions::default(),
+    );
+    let case = |title: &str| trigger_named(&s, title).unwrap().options().case;
+    assert_eq!(case("Any"), CaseMode::Ignore);
+    assert_eq!(case("Same"), CaseMode::Exact);
+    let all = notes(&r);
+    assert_eq!(all.len(), 1, "{all:?}");
+    assert!(
+        all[0].contains("Loose") && all[0].contains("loose matching"),
+        "{all:?}"
+    );
+}
+
+/// One note for one thing: a date used twice, and a switched-off combo with nothing in it.
+#[test]
+fn a_note_is_not_repeated_and_a_dropped_style_is_named() {
+    let (_, r) = espanso_in(
+        &[(
+            "base.yml",
+            "matches:\n  - trigger: \":d\"\n    replace: \"{{d}} and {{d}}\"\n    propagate_case: true\n    uppercase_style: capitalize_words\n    vars:\n      - name: d\n        type: date\n        params:\n          format: \"%d\"\n          locale: ja-JP\n",
+        )],
+        &ImportOptions::default(),
+    );
+    let all = notes(&r);
+    assert_eq!(
+        all.iter().filter(|n| n.contains("ja-JP")).count(),
+        1,
+        "{all:?}"
+    );
+    assert!(
+        all.iter().any(|n| n.contains("capitalize words")),
+        "{all:?}"
+    );
+
+    let (_, r) = beeftext(
+        br#"[{"name": "Gone", "keyword": ";g", "snippet": " ", "enabled": false}]"#,
+        &ImportOptions::default(),
+    );
+    assert_eq!(notes(&r), Vec::<String>::new());
+    assert_eq!(r.items_skipped, 1);
+}

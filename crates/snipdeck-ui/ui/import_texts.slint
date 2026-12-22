@@ -113,6 +113,12 @@ export global ImportTexts {
     pure public function note-app-filter(what: string, apps: string) -> string {
         return @tr("{}: it was only for some apps ({}), but here it works in every app.", what, apps);
     }
+    pure public function note-loose-matching(label: string) -> string {
+        return @tr("{}: Beeftext's loose matching was not carried over. Check when it fires.", label);
+    }
+    pure public function note-case-style(what: string) -> string {
+        return @tr("{}: Espanso's capitalize_words style was not carried over.", what);
+    }
     pure public function note-form-field(what: string, name: string) -> string {
         return @tr("{}: the form field {} has no Snipdeck equivalent and was left as written.", what, name);
     }

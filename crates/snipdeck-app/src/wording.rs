@@ -282,6 +282,10 @@ fn note_text(
         Note::AppFilter { what, apps } => {
             texts.invoke_note_app_filter(entry_label(texts, what), apps.into())
         }
+        Note::LooseMatching { label } => {
+            texts.invoke_note_loose_matching(entry_label(texts, label))
+        }
+        Note::CaseStyle { what } => texts.invoke_note_case_style(entry_label(texts, what)),
         Note::TriggerBadShape { label, triggers } => {
             texts.invoke_note_trigger_bad_shape(entry_label(texts, label), triggers.into())
         }
