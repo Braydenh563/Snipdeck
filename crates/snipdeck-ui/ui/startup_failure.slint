@@ -33,14 +33,18 @@ component CopyField inherits Rectangle {
         single-line: false;
         wrap: root.by-char ? char-wrap : word-wrap;
         color: root.ink;
-        selection-background-color: Theme.bg-selected;
-        selection-foreground-color: Theme.text-on-selected;
+        selection-background-color: Theme.accent;
+        selection-foreground-color: Theme.text-on-accent;
         font-family: root.family;
         font-size: Type.sm;
         accessible-role: AccessibleRole.text-input;
         accessible-label: root.label;
         accessible-value: self.text;
         accessible-read-only: true;
+        // Reached with Tab, the whole line is selected: Ctrl+C copies it.
+        changed has-focus => {
+            if (self.has-focus) { self.select-all(); }
+        }
     }
 }
 
@@ -48,6 +52,8 @@ export component StartupFailureWindow inherits Window {
     title: @tr("Snipdeck couldn’t start");
     background: Theme.bg-app;
     min-width: max(360px, 290px * SystemLook.text-scale);
+    // The buttons stay in the window however narrow it is made.
+    min-height: root.wanted-height;
     preferred-width: root.wanted-width;
     preferred-height: content.preferred-height;
     out property <length> wanted-width: max(520px, 400px * SystemLook.text-scale);
@@ -249,7 +255,7 @@ export component StartupFailureWindow inherits Window {
 // Shown while the library is updated to this version's format (the schema-11 search rebuild;
 // owner, 2026-12-21). It has no buttons: it closes by itself when the update ends.
 export component UpdatingWindow inherits Window {
-    title: "Snipdeck";
+    title: @tr("Updating your library…");
     background: Theme.bg-app;
     min-width: max(360px, 290px * SystemLook.text-scale);
     preferred-width: root.wanted-width;

@@ -260,8 +260,9 @@ Use a test list with three items named P, D and X, in that order.
 ### Step 65 · The start-up failure window's text can be copied (never run)
 
 After Step 52, on the failure window:
-- Press Tab. Expect: the folder path gets a focus ring. Ctrl+A, Ctrl+C, then paste into Notepad: the path.
+- Press Tab. Expect: the folder path gets a focus ring and is selected. Ctrl+C, then paste into Notepad: the path.
 - Drag over the line under **Details**, Ctrl+C, paste: the error text.
+- Drag the window as narrow and short as it goes. Expect: the buttons stay visible.
 
 ### Step 66 · "Updating your library…" (never run; needs a repository checkout)
 

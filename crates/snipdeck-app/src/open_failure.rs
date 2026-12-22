@@ -155,7 +155,7 @@ pub fn wire(
                 .inspect_err(|e| crate::warn!("cannot open {}: {e}", folder.display()))
                 .is_err();
             if let Some(window) = weak.upgrade() {
-                window.set_open_folder_failed(failed);
+                snipdeck_ui::layout::show_open_folder_failed(&window, failed);
             }
         });
     }

@@ -12088,10 +12088,12 @@ the_styles_font_leads_only_for_latin_and_common | crates/snipdeck-ui/src/fonts.r
 
 force_layout | crates/snipdeck-ui/src/layout.rs:15
 startup_failure_size | crates/snipdeck-ui/src/layout.rs:24
-updating_size | crates/snipdeck-ui/src/layout.rs:44
-focus_next | crates/snipdeck-ui/src/layout.rs:55
-focus_label | crates/snipdeck-ui/src/layout.rs:60
-land_on_first_control | crates/snipdeck-ui/src/layout.rs:80
+startup_failure_height | crates/snipdeck-ui/src/layout.rs:30
+show_open_folder_failed | crates/snipdeck-ui/src/layout.rs:49
+updating_size | crates/snipdeck-ui/src/layout.rs:64
+focus_next | crates/snipdeck-ui/src/layout.rs:75
+focus_label | crates/snipdeck-ui/src/layout.rs:80
+land_on_first_control | crates/snipdeck-ui/src/layout.rs:100
 
 ### crates/snipdeck-ui/src/lib.rs
 
@@ -13323,7 +13325,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-ui/tests/stack_bar.rs` | 11 |
 | `crates/snipdeck-ui/tests/stand_in_title_logic.rs` | 1 |
 | `crates/snipdeck-ui/tests/startup_failure.rs` | 13 |
-| `crates/snipdeck-ui/tests/startup_failure_logic.rs` | 8 |
+| `crates/snipdeck-ui/tests/startup_failure_logic.rs` | 9 |
 | `crates/snipdeck-ui/tests/suggest_hint.rs` | 6 |
 | `crates/snipdeck-ui/tests/support/editor_fixture.rs` | 0 |
 | `crates/snipdeck-ui/tests/support/fill_fixture.rs` | 0 |

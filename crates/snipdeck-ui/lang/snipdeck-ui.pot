@@ -580,7 +580,7 @@ msgstr ""
 msgid "At the text cursor"
 msgstr ""
 
-#: ui/onboarding.slint:554 ui/panel.slint:3383 ui/startup_failure.slint:222
+#: ui/onboarding.slint:554 ui/panel.slint:3383 ui/startup_failure.slint:228
 msgid "Back"
 msgstr ""
 
@@ -766,7 +766,7 @@ msgstr ""
 msgid "Camera"
 msgstr ""
 
-#: ui/board_manager.slint:416 ui/components/hotkey_health.slint:39 ui/components/quick-add.slint:265 ui/editors.slint:2084 ui/editors.slint:2550 ui/editors.slint:3164 ui/editors.slint:3183 ui/help.slint:559 ui/list_manager.slint:379 ui/main_window.slint:4272 ui/master_password.slint:345 ui/master_password.slint:490 ui/settings.slint:1585 ui/settings.slint:1619 ui/settings.slint:2085 ui/settings.slint:2360 ui/settings.slint:2440 ui/template_fill.slint:371
+#: ui/board_manager.slint:416 ui/components/hotkey_health.slint:39 ui/components/quick-add.slint:265 ui/editors.slint:2084 ui/editors.slint:2550 ui/editors.slint:3164 ui/editors.slint:3183 ui/help.slint:559 ui/list_manager.slint:379 ui/main_window.slint:4272 ui/master_password.slint:345 ui/master_password.slint:490 ui/settings.slint:1585 ui/settings.slint:1619 ui/settings.slint:2085 ui/settings.slint:2360 ui/settings.slint:2440 ui/template_fill.slint:373
 msgid "Cancel"
 msgstr ""
 
@@ -1152,7 +1152,7 @@ msgstr ""
 msgid "Control"
 msgstr ""
 
-#: ui/template_fill.slint:357
+#: ui/template_fill.slint:359
 msgid "Control Enter"
 msgstr ""
 
@@ -1446,7 +1446,7 @@ msgstr ""
 msgid "Couldn’t open the folder"
 msgstr ""
 
-#: ui/startup_failure.slint:161
+#: ui/startup_failure.slint:167
 msgid "Couldn’t open the folder. Open it yourself in your file manager."
 msgstr ""
 
@@ -1788,7 +1788,7 @@ msgstr ""
 msgid "Detail pane"
 msgstr ""
 
-#: ui/components/detail-pane.slint:92 ui/components/detail-pane.slint:135 ui/startup_failure.slint:173 ui/startup_failure.slint:182
+#: ui/components/detail-pane.slint:92 ui/components/detail-pane.slint:135 ui/startup_failure.slint:179 ui/startup_failure.slint:188
 msgid "Details"
 msgstr ""
 
@@ -3928,7 +3928,7 @@ msgstr ""
 msgid "Open backups folder"
 msgstr ""
 
-#: ui/help.slint:132 ui/help.slint:282 ui/settings.slint:2114 ui/startup_failure.slint:222
+#: ui/help.slint:132 ui/help.slint:282 ui/settings.slint:2114 ui/startup_failure.slint:228
 msgid "Open data folder"
 msgstr ""
 
@@ -4566,7 +4566,7 @@ msgstr ""
 msgid "Presses Tab here, to move between the fields of a form"
 msgstr ""
 
-#: ui/components/detail-pane.slint:226 ui/editors.slint:579 ui/editors.slint:1229 ui/editors.slint:1236 ui/editors.slint:2446 ui/picker.slint:768 ui/picker.slint:815 ui/shortcut_texts.slint:126 ui/template_fill.slint:306 ui/template_fill.slint:323
+#: ui/components/detail-pane.slint:226 ui/editors.slint:579 ui/editors.slint:1229 ui/editors.slint:1236 ui/editors.slint:2446 ui/picker.slint:768 ui/picker.slint:815 ui/shortcut_texts.slint:126 ui/template_fill.slint:308 ui/template_fill.slint:325
 msgid "Preview"
 msgstr ""
 
@@ -4638,7 +4638,7 @@ msgstr ""
 msgid "Quick-use numbers"
 msgstr ""
 
-#: ui/menu_texts.slint:207 ui/startup_failure.slint:233 ui/tray_texts.slint:18
+#: ui/menu_texts.slint:207 ui/startup_failure.slint:239 ui/tray_texts.slint:18
 msgid "Quit"
 msgstr ""
 
@@ -5364,7 +5364,7 @@ msgstr ""
 msgid "Set a Paste next shortcut…"
 msgstr ""
 
-#: ui/startup_failure.slint:233
+#: ui/startup_failure.slint:239
 msgid "Set library aside and start"
 msgstr ""
 
@@ -5604,7 +5604,7 @@ msgstr ""
 msgid "Snipdeck can’t watch the clipboard, so Recent stays empty. Restart Snipdeck to try again."
 msgstr ""
 
-#: ui/startup_failure.slint:126
+#: ui/startup_failure.slint:132
 msgid "Snipdeck couldn’t move your library aside, so it is still where it was."
 msgstr ""
 
@@ -5616,7 +5616,7 @@ msgstr ""
 msgid "Snipdeck couldn’t open the encryption key, so nothing was saved."
 msgstr ""
 
-#: ui/startup_failure.slint:115
+#: ui/startup_failure.slint:121
 msgid "Snipdeck couldn’t open your library"
 msgstr ""
 
@@ -5640,7 +5640,7 @@ msgstr ""
 msgid "Snipdeck couldn’t save this item. Nothing was changed."
 msgstr ""
 
-#: ui/startup_failure.slint:48 ui/startup_failure.slint:113
+#: ui/startup_failure.slint:52 ui/startup_failure.slint:119
 msgid "Snipdeck couldn’t start"
 msgstr ""
 
@@ -5660,7 +5660,7 @@ msgstr ""
 msgid "Snipdeck found a problem in your library. Export a copy to be safe."
 msgstr ""
 
-#: ui/startup_failure.slint:201
+#: ui/startup_failure.slint:207
 msgid "Snipdeck found no backup in your backups folder."
 msgstr ""
 
@@ -5720,7 +5720,7 @@ msgstr ""
 msgid "Snipdeck waits in the tray so the shortcuts work after you sign in."
 msgstr ""
 
-#: ui/startup_failure.slint:191
+#: ui/startup_failure.slint:197
 msgid "Snipdeck will move your library into a new folder inside your Snipdeck folder and start with an empty one. Nothing is deleted."
 msgstr ""
 
@@ -5784,7 +5784,7 @@ msgstr ""
 msgid "Star"
 msgstr ""
 
-#: ui/startup_failure.slint:215
+#: ui/startup_failure.slint:221
 msgid "Start a new library…"
 msgstr ""
 
@@ -5812,7 +5812,7 @@ msgstr ""
 msgid "Start with Windows"
 msgstr ""
 
-#: ui/startup_failure.slint:115
+#: ui/startup_failure.slint:121
 msgid "Start with a new library?"
 msgstr ""
 
@@ -6438,7 +6438,7 @@ msgstr ""
 msgid "This demo keeps nothing on disk, so there are no backups."
 msgstr ""
 
-#: ui/form_texts.slint:50 ui/template_fill.slint:264
+#: ui/form_texts.slint:50 ui/template_fill.slint:266
 msgid "This field is required"
 msgstr ""
 
@@ -6596,7 +6596,7 @@ msgstr ""
 msgid "Titles, text and labels all count."
 msgstr ""
 
-#: ui/startup_failure.slint:200
+#: ui/startup_failure.slint:206
 msgid "To bring a backup back afterwards, use Settings > Backups and your data > Restore."
 msgstr ""
 
@@ -6904,7 +6904,7 @@ msgstr ""
 msgid "Up or Down"
 msgstr ""
 
-#: ui/startup_failure.slint:268
+#: ui/startup_failure.slint:258 ui/startup_failure.slint:274
 msgid "Updating your library…"
 msgstr ""
 
@@ -7256,7 +7256,7 @@ msgstr ""
 msgid "Your Snipdeck data folder is on a network drive. A share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups there instead."
 msgstr ""
 
-#: ui/startup_failure.slint:146 ui/startup_failure.slint:155
+#: ui/startup_failure.slint:152 ui/startup_failure.slint:161
 msgid "Your Snipdeck folder"
 msgstr ""
 
