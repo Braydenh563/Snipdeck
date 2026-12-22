@@ -52,6 +52,15 @@ pub enum NoTemplate {
     EditorOpen,
 }
 
+/// The items a copy of several left out, by reason.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct CopyGaps {
+    /// Sensitive ones: they are copied one at a time, under the rules a single one has.
+    pub sensitive: usize,
+    /// Ones with no text to join (a picture, files, text that cannot be read).
+    pub without_text: usize,
+}
+
 /// The message, before translation.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ToastMessage {
@@ -69,6 +78,11 @@ pub enum ToastMessage {
     },
     /// "Copied".
     Copied,
+    /// "Copied, without {count} sensitive items. Copy them one at a time.": several items copied at
+    /// once, some of them left out.
+    CopiedWithout(CopyGaps),
+    /// "Nothing copied. Copy sensitive items one at a time.": every one of several items was left out.
+    NothingCopied(CopyGaps),
     /// "Copied. {app} runs as administrator, so Snipdeck can’t paste into it."
     CopiedElevated {
         /// A readable app name.
