@@ -4874,3 +4874,32 @@ fn the_welcome_tour_does_not_overtake_a_start_up_write() {
         assert!(!r.ctl.borrow().settings().autostart);
     });
 }
+
+/// What Windows granted to the tour is what a later refusal goes back to; and its notice is gone
+/// once a flip is taken.
+#[test]
+fn the_welcome_tours_flip_is_remembered_and_its_notice_goes_with_the_next_one_taken() {
+    on_ui_thread(|| {
+        let r = rig();
+        let tour = snipdeck_ui::OnboardingWindow::new().expect("tour window");
+        let host: Rc<dyn SettingsHost> = Rc::clone(&r.host) as Rc<dyn SettingsHost>;
+        let _binding = Controller::bind_onboarding(&r.ctl, &tour, host);
+        tour.show().expect("show");
+        r.host.autostart_hold.set(true);
+        tour.invoke_autostart_toggled(true);
+        r.ui.invoke_autostart_toggled(true);
+        r.ui.invoke_autostart_toggled(false);
+        r.host.autostart_hold.set(true);
+        r.host.answer();
+        r.host.refuse();
+        assert!(r.ctl.borrow().settings().autostart, "Windows has it on");
+        assert_eq!(r.host.autostart.get(), Some(true));
+
+        r.host.autostart_hold.set(true);
+        tour.invoke_autostart_toggled(false);
+        r.host.refuse();
+        assert!(!tour.get_notice().is_empty(), "the tour says so itself");
+        tour.invoke_autostart_toggled(false);
+        assert!(tour.get_notice().is_empty());
+    });
+}

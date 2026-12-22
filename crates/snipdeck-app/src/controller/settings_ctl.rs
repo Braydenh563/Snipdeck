@@ -1455,6 +1455,10 @@ pub struct StartUpWrite {
     pub writing: bool,
     /// The last flip of "Start with Windows" not yet handed to Windows.
     pub flip: Option<bool>,
+    /// That flip was made in the welcome tour, which says a refusal itself (no toast).
+    pub quiet: bool,
+    /// Why the last flip was refused, until one is taken.
+    pub failed: Option<crate::toast::ToastMessage>,
     /// `autostart` and `autostart_here` as the entry has them, while a flip is unanswered.
     pub flip_was: Option<(bool, String)>,
     /// "When Windows starts" as the entry has it, while the setting may differ.

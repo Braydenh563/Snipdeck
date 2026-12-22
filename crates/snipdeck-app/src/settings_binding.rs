@@ -2176,7 +2176,13 @@ where
 
     /// "Start with Windows".
     fn autostart_toggled(self: &Rc<Self>, on: bool) {
-        start_up::toggle(&self.controller, &self.host, on, &self.after_start_up());
+        start_up::toggle(
+            &self.controller,
+            &self.host,
+            on,
+            false,
+            &self.after_start_up(),
+        );
     }
 
     /// The Explorer right-click switch. The setting is kept only when the registry took the change;

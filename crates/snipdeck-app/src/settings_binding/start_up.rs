@@ -70,6 +70,7 @@ pub(crate) fn toggle<C, K, T>(
     controller: &Shared<C, K, T>,
     host: &Rc<dyn SettingsHost>,
     on: bool,
+    quiet: bool,
     after: &Rc<dyn Fn()>,
 ) where
     C: Clipboard + ClipboardText + 'static,
@@ -85,6 +86,7 @@ pub(crate) fn toggle<C, K, T>(
         );
         ctl.start_up.flip_was.get_or_insert(was);
         ctl.start_up.flip = Some(on);
+        ctl.start_up.quiet = quiet;
         ctl.update_settings(|s| {
             s.autostart = on;
             s.autostart_here = here;
@@ -105,7 +107,7 @@ pub(crate) fn write<C, K, T>(
     K: Keyboard + 'static,
     T: Timing + 'static,
 {
-    let (flip, visible, entry) = {
+    let (flip, quiet, visible, entry) = {
         let mut ctl = controller.borrow_mut();
         if ctl.start_up.writing {
             return;
@@ -113,6 +115,7 @@ pub(crate) fn write<C, K, T>(
         let visible = ctl.settings().panel_start_visible;
         (
             ctl.start_up.flip.take(),
+            std::mem::take(&mut ctl.start_up.quiet),
             visible,
             ctl.start_up.entry_visible,
         )
@@ -144,7 +147,7 @@ pub(crate) fn write<C, K, T>(
             controller.borrow_mut().start_up.writing = false;
             match result {
                 Ok(()) => written(&controller, &again, flip, visible),
-                Err(error) => refused(&controller, &again, flip, &error),
+                Err(error) => refused(&controller, &again, flip.map(|_| quiet), &error),
             }
             after();
             write(&controller, &again, &after);
@@ -172,6 +175,7 @@ fn written<C, K, T>(
         refresh_status(controller, host);
         let here = host.other_library().unwrap_or_default();
         let mut ctl = controller.borrow_mut();
+        ctl.start_up.failed = None;
         ctl.start_up.flip_was = ctl.start_up.flip.is_some().then_some((on, here));
     }
 }
@@ -181,7 +185,7 @@ fn written<C, K, T>(
 fn refused<C, K, T>(
     controller: &Shared<C, K, T>,
     host: &Rc<dyn SettingsHost>,
-    flip: Option<bool>,
+    flip_quiet: Option<bool>,
     error: &AutostartError,
 ) where
     C: Clipboard + ClipboardText + 'static,
@@ -189,9 +193,10 @@ fn refused<C, K, T>(
     T: Timing + 'static,
 {
     crate::trace!("autostart write: {error}");
-    if flip.is_some() {
+    if flip_quiet.is_some() {
         refresh_status(controller, host);
         let mut ctl = controller.borrow_mut();
+        ctl.start_up.failed = Some(error.toast());
         if ctl.start_up.flip.is_none()
             && let Some((on, here)) = ctl.start_up.flip_was.take()
         {
@@ -223,10 +228,12 @@ fn refused<C, K, T>(
                 .update_settings(|s| s.panel_start_visible = entry);
         }
     }
-    controller.borrow_mut().show_toast_keeping_reset(Toast {
-        kind: ToastKind::Danger,
-        message: error.toast(),
-    });
+    if flip_quiet != Some(true) {
+        controller.borrow_mut().show_toast_keeping_reset(Toast {
+            kind: ToastKind::Danger,
+            message: error.toast(),
+        });
+    }
 }
 
 fn refresh_status<C, K, T>(controller: &Shared<C, K, T>, host: &Rc<dyn SettingsHost>)
