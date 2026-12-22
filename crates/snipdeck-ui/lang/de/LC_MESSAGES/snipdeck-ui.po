@@ -2239,6 +2239,9 @@ msgstr "Links und Rechts oder Ctrl+Tab wechseln den Tab"
 msgid "Left edge"
 msgstr "Linker Rand"
 
+msgid "Left empty. Press Ctrl+Enter again to keep it empty."
+msgstr "Leer gelassen. Drücke erneut Ctrl+Enter, um es leer zu lassen."
+
 msgid "Left out or changed"
 msgstr "Ausgelassen oder geändert"
 

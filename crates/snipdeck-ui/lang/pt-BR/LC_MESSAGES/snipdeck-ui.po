@@ -2239,6 +2239,9 @@ msgstr "Esquerda e Direita ou Ctrl+Tab trocam a aba"
 msgid "Left edge"
 msgstr "Borda esquerda"
 
+msgid "Left empty. Press Ctrl+Enter again to keep it empty."
+msgstr "Deixado em branco. Pressione Ctrl+Enter de novo para manter vazio."
+
 msgid "Left out or changed"
 msgstr "Omitido ou alterado"
 

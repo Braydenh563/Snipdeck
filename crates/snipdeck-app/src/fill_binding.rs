@@ -249,12 +249,15 @@ where
                     Missing::BadNumber => texts.invoke_bad_number(),
                     Missing::UnclearNumber => texts.invoke_unclear_number(example.as_str().into()),
                     Missing::Empty => texts.invoke_field_required(),
+                    Missing::Emptied => texts.invoke_field_emptied(),
                 };
                 fields.set_row_data(at, field);
             }
         }
         window.invoke_show_required_errors();
         window.invoke_focus_field(crate::binding::to_i32(first));
+        // Seen now: an emptied suggestion goes through on the next try.
+        self.controller.borrow_mut().fill_marked();
     }
 
     /// Sizes the open form to `size` (kept on the work area by the placement), when it changed.

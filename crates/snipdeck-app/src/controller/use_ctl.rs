@@ -438,6 +438,13 @@ where
         }
     }
 
+    /// The form showed what stops it: a suggestion the user deleted may now be sent empty.
+    pub fn fill_marked(&mut self) {
+        if let Some(fill) = &mut self.fill {
+            fill.mark_emptied();
+        }
+    }
+
     /// "Use last answers": the fields not answered yet take the answers their questions were given last.
     /// Returns what changed, by field.
     pub fn use_last_answers(&mut self) -> Vec<(usize, String)> {

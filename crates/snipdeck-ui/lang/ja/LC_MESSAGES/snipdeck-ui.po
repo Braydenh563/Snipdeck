@@ -2227,6 +2227,9 @@ msgstr "左右キーまたは Ctrl+Tab でタブを切り替えます"
 msgid "Left edge"
 msgstr "左端"
 
+msgid "Left empty. Press Ctrl+Enter again to keep it empty."
+msgstr "空欄になっています。空欄のまま使うには、もう一度 Ctrl+Enter を押してください。"
+
 msgid "Left out or changed"
 msgstr "除外または変更される内容"
 

@@ -43,6 +43,8 @@ pub enum Missing {
     BadNumber,
     /// A number field holds digits that can be read more than one way.
     UnclearNumber,
+    /// A suggested answer the user deleted: it stops the form once, so it is not sent empty unseen.
+    Emptied,
 }
 
 /// One field of the form.
@@ -87,6 +89,8 @@ pub struct FillModel {
     sources: BTreeSet<ItemId>,
     /// The fields the user set, also one set back to what the template put there.
     touched: Vec<bool>,
+    /// The emptied suggestions the form has shown: they may be sent as they are.
+    marked: Vec<bool>,
     /// The library locked while the form was open: its answers are not kept.
     answers_not_kept: bool,
 }
@@ -104,6 +108,7 @@ impl FillModel {
     ) -> Self {
         let fields: Vec<Field> = template.prompts().into_iter().map(field_of).collect();
         let touched = vec![false; fields.len()];
+        let marked = touched.clone();
         let initial = fields.iter().map(|f| f.value.clone()).collect();
         let mut model = Self {
             item,
@@ -120,6 +125,7 @@ impl FillModel {
             offered_from: BTreeSet::new(),
             sources: BTreeSet::from([item]),
             touched,
+            marked,
             answers_not_kept: false,
         };
         model.refresh_enabled();
@@ -212,6 +218,7 @@ impl FillModel {
             return;
         };
         self.touched[index] = true;
+        self.marked[index] = false;
         match field.kind {
             FieldKind::Choice => {
                 let Some(chosen) = field.options.iter().position(|o| o == value) else {
@@ -382,6 +389,8 @@ impl FillModel {
                 let value = f.value.trim();
                 let why = if f.required && value.is_empty() {
                     Missing::Empty
+                } else if value.is_empty() && !self.marked[i] && self.is_emptied(i) {
+                    Missing::Emptied
                 } else if f.kind == FieldKind::Date
                     && !value.is_empty()
                     && parse_pick_date(value, self.locale.date).is_none()
@@ -401,6 +410,25 @@ impl FillModel {
                 Some((i, why))
             })
             .collect()
+    }
+
+    /// Whether field `index` started with a suggested answer and can be typed in: empty, it was emptied.
+    fn is_emptied(&self, index: usize) -> bool {
+        let typed = matches!(
+            self.fields[index].kind,
+            FieldKind::Text | FieldKind::Multiline | FieldKind::Number
+        );
+        typed && !self.initial[index].trim().is_empty()
+    }
+
+    /// The form showed what stops it: each [`Missing::Emptied`] field may now be sent empty, until it
+    /// is edited again.
+    pub fn mark_emptied(&mut self) {
+        for (index, why) in self.missing() {
+            if why == Missing::Emptied {
+                self.marked[index] = true;
+            }
+        }
     }
 
     /// The first field that stops the form, and why (see [`missing`](Self::missing)).
@@ -734,6 +762,26 @@ mod tests {
         m.set_value(0, "line one\nline two");
         assert_eq!(m.first_missing(), None);
         assert_eq!(preview(&m), "Note:\nline one\nline two");
+    }
+
+    #[test]
+    fn a_deleted_suggestion_stops_the_form_once_until_it_is_edited_again() {
+        let mut m = form("{field:City|Leeds} {multiline:Note|hi} {number:Qty|2} {field:CC|}");
+        assert_eq!(m.missing(), []);
+        for (i, value) in [(0, " "), (1, ""), (2, ""), (3, "")] {
+            m.set_value(i, value);
+        }
+        let emptied = [0, 1, 2].map(|i| (i, Missing::Emptied));
+        assert_eq!(m.missing(), emptied, "CC was empty from the start");
+        m.mark_emptied();
+        assert_eq!(m.missing(), []);
+        // The same values again, as the window sends them on submit, keep the marks.
+        let same: Vec<String> = m.fields().iter().map(|f| f.value.clone()).collect();
+        m.set_values(&same);
+        assert_eq!(m.missing(), []);
+        m.set_value(0, "York");
+        m.set_value(0, "");
+        assert_eq!(m.missing(), [(0, Missing::Emptied)]);
     }
 
     #[test]

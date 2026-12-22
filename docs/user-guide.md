@@ -117,7 +117,7 @@ To write a literal brace in the text, type `{{` or `}}`. Inside a placeholder, p
 part of a name, default or option: `{field:Test\|a \| b}` (the default is `a | b`). Any other braces are an error, and the editor says
 how to fix it when you save. Names are compared without regard to case: `{field:Name}` and `{field:name}` are one prompt.
 
-In the Fill in template window, each `{uuid}` shows as "(new ID)" in the preview: the real ID is made when you insert. A blank left empty shows there as `‹name›`, also one whose suggested answer you deleted; it is never pasted like that.
+In the Fill in template window, each `{uuid}` shows as "(new ID)" in the preview: the real ID is made when you insert. A blank left empty shows there as `‹name›`, also one whose suggested answer you deleted; it is never pasted like that. If you delete a suggested answer, Snipdeck marks the box first; press `Ctrl+Enter` again to use it empty.
 
 You do not have to write a template by hand: **Make a template from these…** (see [Organise](#organise)) works one out
 from a few texts you already have.

@@ -2227,6 +2227,9 @@ msgstr "左右键或 Ctrl+Tab 切换标签页"
 msgid "Left edge"
 msgstr "左边"
 
+msgid "Left empty. Press Ctrl+Enter again to keep it empty."
+msgstr "此处留空。再按一次 Ctrl+Enter 即保持为空。"
+
 msgid "Left out or changed"
 msgstr "未导入或有改动的内容"
 

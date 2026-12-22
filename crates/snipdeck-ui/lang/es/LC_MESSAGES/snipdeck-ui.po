@@ -2239,6 +2239,9 @@ msgstr "Izquierda y Derecha o Ctrl+Tab cambian de pestaña"
 msgid "Left edge"
 msgstr "Borde izquierdo"
 
+msgid "Left empty. Press Ctrl+Enter again to keep it empty."
+msgstr "Se dejó vacío. Pulsa Ctrl+Enter otra vez para dejarlo vacío."
+
 msgid "Left out or changed"
 msgstr "Omitido o modificado"
 
