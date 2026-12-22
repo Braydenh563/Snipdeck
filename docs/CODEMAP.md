@@ -13150,7 +13150,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-portable/tests/common/mod.rs` | 0 |
 | `crates/snipdeck-portable/tests/content_in.rs` | 18 |
 | `crates/snipdeck-portable/tests/degrade.rs` | 3 |
-| `crates/snipdeck-portable/tests/expanders.rs` | 34 |
+| `crates/snipdeck-portable/tests/expanders.rs` | 35 |
 | `crates/snipdeck-portable/tests/foreign_files.rs` | 4 |
 | `crates/snipdeck-portable/tests/forged_preview.rs` | 1 |
 | `crates/snipdeck-portable/tests/groups.rs` | 11 |

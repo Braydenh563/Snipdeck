@@ -1172,6 +1172,28 @@ fn a_clashing_trigger_is_noted() {
 }
 
 #[test]
+fn espanso_word_in_any_capitals_is_not_a_typed_trigger() {
+    let yaml = "matches:
+  - trigger: ':a'
+    word: True
+    label: A
+    replace: one
+  - trigger: ':b'
+    right_word: TRUE
+    label: B
+    replace: two
+";
+    let (s, _) = espanso_in(&[("match/a.yml", yaml)], &ImportOptions::default());
+    assert_eq!(
+        contents(&s)[0].2,
+        [
+            e("A (:a)", ItemKind::Text, "one"),
+            e("B (:b)", ItemKind::Text, "two"),
+        ]
+    );
+}
+
+#[test]
 fn espanso_word_and_padded_triggers_are_not_typed_triggers() {
     let yaml = "matches:
   - trigger: ':w'

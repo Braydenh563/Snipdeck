@@ -545,7 +545,7 @@ fn read_match(m: &Node, globals: &[Node], what: &str, report: &mut ImportReport)
         abbreviations: triggers.into_iter().map(str::to_owned).collect(),
         typed: !["word", "right_word"]
             .iter()
-            .any(|k| m.str_of(k) == Some("true")),
+            .any(|k| m.str_of(k).is_some_and(|v| v.eq_ignore_ascii_case("true"))),
         body,
     })
 }
