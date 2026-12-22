@@ -783,3 +783,31 @@ fn undo_after_a_sensitive_edit_dropped_the_groups_move_never_splits_the_group() 
     w.ctl.undo();
     assert_groups_whole(&w, list);
 }
+
+/// The outer group of the one a drag empties is still there, but holds only a trashed row.
+#[test]
+fn undo_of_a_drag_out_of_a_group_whose_parent_holds_only_trash_brings_both_back() {
+    let (mut w, _) = grouped(2);
+    let list = w.ctl.store.item(w.ids[1]).expect("item").list_id;
+    w.ctl.main_select(2, SelectMode::Replace);
+    w.ctl.main_group_marked(2);
+    w.ctl.main_group_rename_ended();
+    // Rows: [Kept] One [Group] Two Three Greeting.
+    let nested = |w: &World| -> Vec<(usize, Vec<ItemId>)> {
+        let runs = w.ctl.store.groups_of(list).expect("groups");
+        runs.into_iter().map(|r| (r.depth, r.run)).collect()
+    };
+    let (one, two) = (w.ids[0], w.ids[1]);
+    assert_eq!(
+        nested(&w),
+        [(0, vec![one, two]), (1, vec![two])],
+        "the setup"
+    );
+    delete(&mut w, &[one]);
+    w.ctl.library_changed();
+    // Rows: [Kept] [Group] Two Three Greeting.
+    w.ctl.main_drop_row(2, 4);
+    assert_eq!(nested(&w), [], "the drag empties both");
+    w.ctl.undo();
+    assert_eq!(nested(&w), [(0, vec![two]), (1, vec![two])]);
+}

@@ -1569,37 +1569,31 @@ mod tests {
         assert!(!h.can_undo(moved), "the row would land inside the group");
     }
 
-    /// A paste of one image into `list`, `bytes` big, as its step stands after Undo and Redo.
-    fn redone_paste(h: &mut History, list: ListId, bytes: usize) {
+    /// A step that makes an image of `bytes` again in `list`, and holds it. (A redone paste is a
+    /// plain creation, which holds nothing.)
+    fn heavy_paste(h: &mut History, list: ListId, bytes: usize) {
         use snipdeck_core::{Item, ItemKind, Placement, Timestamp};
         let now: Timestamp = "2026-10-17T10:30:00Z".parse().unwrap();
         let item = Item::new(list, "p".to_owned(), ItemKind::Image, now);
-        let id = h
-            .record(
-                Action::Add,
-                vec![Change::Create(vec![Trashable::Item(item.id)])],
-            )
-            .unwrap();
-        h.undone(
-            id,
-            Some(vec![Made::Item(Box::new(MadeItem {
+        h.record(
+            Action::Add,
+            vec![Change::Recreate(vec![Made::Item(Box::new(MadeItem {
                 item,
                 formats: text_formats(1),
                 blobs: vec![vec![0; bytes]],
                 trigger: None,
                 at: Placement::Last,
                 group: None,
-            }))]),
+            }))])],
         );
-        h.redone();
     }
 
     #[test]
-    fn evicting_a_redone_paste_keeps_the_older_moves_in_its_list() {
+    fn evicting_a_heavy_paste_keeps_the_older_moves_in_its_list() {
         let list = ListId::generate();
         let mut h = History::new();
         let moved = h.record(Action::Move, item_move(list, None)).unwrap();
-        redone_paste(&mut h, list, 2 << 20);
+        heavy_paste(&mut h, list, 2 << 20);
         h.record(Action::Edit, edit_of(63 << 20));
         assert_eq!(h.undo_len(), 2, "only the paste went");
         assert!(h.undo.iter().any(|s| s.id == moved));

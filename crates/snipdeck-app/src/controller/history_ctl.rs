@@ -575,22 +575,18 @@ fn regroup<B: GroupRepo>(
         return Ok(());
     }
     // The group is gone: make it again, outermost missing group first, each one around the item
-    // alone (a group it was nested in that is gone too is made again as well).
-    let list = member.group.list_id;
-    let live = |b: &B, id| {
-        b.groups_of(list)
-            .is_ok_and(|runs| runs.iter().any(|r| r.group.id == id))
-    };
+    // alone (a group it was nested in that is gone too is made again as well). One that holds
+    // only trashed rows is still there, though the list no longer shows it.
     let chain: Vec<&Group> = std::iter::once(&member.group).chain(&member.up).collect();
+    let mut inside = None;
     for group in chain.into_iter().rev() {
-        if live(b, group.id) {
-            continue;
+        if b.set_item_group(item, Some(group.id)).is_err() {
+            let mut group = group.clone();
+            group.parent = inside;
+            b.set_item_group(item, inside)?;
+            b.create_group(&group, &[item])?;
         }
-        let mut group = group.clone();
-        // One that was nested in a group that cannot be made again goes to the top level.
-        group.parent = group.parent.filter(|p| live(b, *p));
-        b.set_item_group(item, group.parent)?;
-        b.create_group(&group, &[item])?;
+        inside = Some(group.id);
     }
     Ok(())
 }
