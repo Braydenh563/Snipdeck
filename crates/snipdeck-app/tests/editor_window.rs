@@ -870,6 +870,28 @@ fn ctrl_z_after_a_question_brings_back_the_text_and_the_kind() {
 }
 
 #[test]
+fn ctrl_z_after_typing_undoes_the_typing_and_not_the_question() {
+    on_ui_thread(|| {
+        let r = rig();
+        let ed = new_text(&r, "Hi Sarah");
+        ed.invoke_open_ask();
+        ed.invoke_place_selection(3, 8);
+        ed.set_ask_name("Name".into());
+        ed.invoke_ask();
+        settle();
+        let asked = "Hi {field:Name|Sarah}";
+        assert_eq!(ed.get_content(), asked);
+        type_text(ed.window(), "x");
+        settle();
+        assert_ne!(ed.get_content(), asked, "the letter went into the text");
+        chord(ed.window(), &[Key::Control], "z");
+        settle();
+        assert_eq!(ed.get_content(), asked);
+        assert_eq!(ed.get_kind_index(), 3, "still a template");
+    });
+}
+
+#[test]
 fn undo_goes_away_when_a_placeholder_is_added_after_the_question() {
     on_ui_thread(|| {
         let r = rig();
