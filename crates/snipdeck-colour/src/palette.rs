@@ -151,7 +151,7 @@ fn escape(name: &str, quote: char) -> String {
 /// A file name (without extension) to suggest for the palette named `name`: the characters
 /// Windows refuses in a file name (`<>:"/\\|?*`, controls) become `-`, trailing dots and spaces go,
 /// and nothing left gives `palette`. A device name (`CON`, `COM1`…) gets a `-` after it, and the
-/// name is cut to [`FILE_STEM_CHARS`] characters.
+/// name is cut to `FILE_STEM_CHARS` characters.
 #[must_use]
 pub fn file_stem(name: &str) -> String {
     let cleaned: String = name
