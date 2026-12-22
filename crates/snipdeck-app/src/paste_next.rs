@@ -76,6 +76,14 @@ impl PasteQueue {
         }
     }
 
+    /// `item` is not being pasted after all (its form was closed): it stays the next one, and is no
+    /// longer offered.
+    pub fn withdraw(&mut self, item: ItemId) {
+        if self.offered == Some(item) {
+            self.offered = None;
+        }
+    }
+
     /// How many items of the current run have been pasted.
     #[must_use]
     pub fn position(&self) -> usize {

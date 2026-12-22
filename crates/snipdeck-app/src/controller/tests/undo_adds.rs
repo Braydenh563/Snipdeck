@@ -30,6 +30,20 @@ fn new_item(w: &World, before: &[Item]) -> ItemId {
     new[0].id
 }
 
+/// A new board with no list, open in the Main window: a save there makes its first list.
+fn on_an_empty_board(w: &mut World) -> snipdeck_core::BoardId {
+    let board = snipdeck_core::Board::new(Name::new("Fresh").expect("name"), w.clock.now());
+    w.ctl
+        .store
+        .insert_board(&board, snipdeck_core::Placement::Last)
+        .expect("board");
+    w.ctl.library_changed();
+    w.ctl.main_screen();
+    w.ctl.open_board(board.id);
+    assert_eq!(w.ctl.main.board(), Some(board.id), "the setup");
+    board.id
+}
+
 fn new_list(w: &mut World, name: &str) -> ListId {
     w.ctl.main_new_list();
     w.ctl.main_editor_save(name, None, None, Sort::MANUAL);
@@ -190,18 +204,12 @@ fn undo_of_files_saved_from_recent_takes_every_one_of_them_back() {
 #[test]
 fn a_save_from_clipboard_that_fails_leaves_no_new_list() {
     let mut w = world();
-    let board = snipdeck_core::Board::new(Name::new("Fresh").expect("name"), w.clock.now());
-    w.ctl
-        .store
-        .insert_board(&board, snipdeck_core::Placement::Last)
-        .expect("board");
-    w.ctl.library_changed();
-    w.ctl.open_board(board.id);
+    let board = on_an_empty_board(&mut w);
     let huge = "a".repeat(crate::capture::MAX_TEXT_BYTES + 1);
     w.ctl.services.clipboard.copy_arrives = Some((0, huge));
     w.ctl.quick_capture_main();
     assert_eq!(message(&w), ToastMessage::TooLargeToSave);
-    assert_eq!(w.ctl.store().lists(board.id).expect("lists"), []);
+    assert_eq!(w.ctl.store().lists(board).expect("lists"), []);
 }
 
 #[test]
@@ -451,18 +459,12 @@ fn undo_of_a_cleared_stack_still_remembers_a_card_deleted_before() {
 #[test]
 fn a_save_whose_only_card_was_edited_since_is_not_offered_as_a_step_that_does_nothing() {
     let mut w = super::undo_lock::with_keys(world());
-    let board = snipdeck_core::Board::new(Name::new("Fresh").expect("name"), w.clock.now());
-    w.ctl
-        .store
-        .insert_board(&board, snipdeck_core::Placement::Last)
-        .expect("board");
-    w.ctl.library_changed();
-    w.ctl.open_board(board.id);
+    let board = on_an_empty_board(&mut w);
     let before = w.ctl.store().all_items().expect("items");
     w.ctl.services.clipboard.copy_arrives = Some((0, "a note".to_owned()));
     w.ctl.quick_capture_main();
     let id = new_item(&w, &before);
-    assert_eq!(w.ctl.store().lists(board.id).expect("lists").len(), 1);
+    assert_eq!(w.ctl.store().lists(board).expect("lists").len(), 1);
     super::use_paste::make_sensitive(&mut w, id);
     super::undo_lock::edit_text(&mut w, id, "another note");
 

@@ -785,6 +785,17 @@ impl Step {
         let named = barrier.items();
         self.forget_gone(&mut |t| matches!(t, Trashable::Item(id) if named.contains(&id)))
             && !self.overlaps(barrier)
+            && !self.is_hollow_add()
+    }
+
+    /// An add that names no item any more, only the list or board it made for them. That container
+    /// still holds an item this step no longer names, so taking the step back would do nothing.
+    fn is_hollow_add(&self) -> bool {
+        let names_item = |c: &Change| match c {
+            Change::Create(made) => made.iter().any(|t| matches!(t, Trashable::Item(_))),
+            _ => false,
+        };
+        self.action.names_contents() && self.is_creation() && !self.changes.iter().any(names_item)
     }
 
     /// This step with only what tells which other steps it belongs with: its edits hold no text.

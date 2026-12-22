@@ -562,7 +562,8 @@ where
     /// focus back to the Target.
     pub fn cancel_fill(&mut self) {
         self.fill_erase = None;
-        if self.fill.take().is_some() {
+        if let Some(fill) = self.fill.take() {
+            self.queue.withdraw(fill.item());
             self.target.refocus();
         }
     }
@@ -995,6 +996,9 @@ where
         }
         if let Some(at) = self.stack.iter().position(|id| *id == item) {
             self.stack.remove(at);
+            if self.stack.is_empty() {
+                self.stack_lost.clear();
+            }
         } else {
             self.begin_stack();
             self.stack.push(item);
