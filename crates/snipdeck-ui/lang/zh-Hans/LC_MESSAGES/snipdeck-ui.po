@@ -118,8 +118,8 @@ msgstr "粘贴时会去掉格式，只发送文本。按 Alt+Enter 或 Alt+点�
 msgid "A placeholder like {} asks for a value each time the item is used."
 msgstr "像 {} 这样的占位符会在每次使用该片段时要求你输入一个值。"
 
-msgid "A rebuild of your library was interrupted, and Snipdeck couldn’t undo it on its own. Nothing was deleted. Your library is in a folder whose name starts with “snipdeck.damaged” inside your Snipdeck folder. The details below say which files to put back."
-msgstr "资料库的重建被中断，Snipdeck 无法自行撤销。没有删除任何内容。你的资料库位于 Snipdeck 文件夹内一个以“snipdeck.damaged”开头的文件夹中。下方的详情说明了要放回哪些文件。"
+msgid "A rebuild of your library was interrupted, and Snipdeck couldn’t undo it on its own. Nothing was deleted. Your library is in a folder whose name starts with “snipdeck.damaged” inside your data folder. The details below say which files to put back."
+msgstr "资料库的重建被中断，Snipdeck 无法自行撤销。没有删除任何内容。你的资料库位于数据文件夹内一个以“snipdeck.damaged”开头的文件夹中。下方的详情说明了要放回哪些文件。"
 
 msgid "A small window you can drag anywhere."
 msgstr "可以拖到任意位置的小窗口。"
@@ -133,8 +133,8 @@ msgstr "正在运行一个堆叠。请先结束它，再标记更多片段。"
 msgid "A strip of your items beside the app you are working in. Click one to paste it there."
 msgstr "在你正在使用的应用旁边显示的片段栏。点击其中一条，即可粘贴到该应用。"
 
-msgid "A sum of numbers and number names, with 2 decimals"
-msgstr "数字和数字名称的总和，保留 2 位小数"
+msgid "A sum of numbers and number names, rounded to 2 decimals (0.125 becomes 0.13)"
+msgstr "数字和数字名称的总和，四舍五入到 2 位小数（0.125 变为 0.13）"
 
 msgid "A tag with that name already exists."
 msgstr "已存在同名标签。"
@@ -1062,8 +1062,8 @@ msgstr "无法创建备份：Snipdeck 没有写入该位置的权限。请检查
 msgid "Couldn’t make a backup: an attachment, or your attachments together, are too big for a backup (64 MB for one file, 8 GB in all). Remove or shrink the biggest files, then use Back up now in Settings."
 msgstr "无法创建备份：某个附件或所有附件的总大小超出备份的上限(单个文件 64 MB,总计 8 GB)。请删除或压缩最大的文件，然后在“设置”中使用“立即备份”。"
 
-msgid "Couldn’t make a backup: the backup file is in use or can’t be written. Close other programs using your Snipdeck folder, then use Back up now in Settings."
-msgstr "无法创建备份：备份文件正被占用或无法写入。请关闭其他占用 Snipdeck 文件夹的程序，然后使用“设置”中的“立即备份”。"
+msgid "Couldn’t make a backup: the backup file is in use or can’t be written. Close other programs using your data folder, then use Back up now in Settings."
+msgstr "无法创建备份：备份文件正被占用或无法写入。请关闭其他占用数据文件夹的程序，然后使用“设置”中的“立即备份”。"
 
 msgid "Couldn’t make a backup: the disk is full. Free up some space, then use Back up now in Settings."
 msgstr "无法创建备份：磁盘已满。请释放一些空间，然后使用“设置”中的“立即备份”。"
@@ -1095,8 +1095,8 @@ msgstr "无法创建今天的备份：Snipdeck 没有写入该位置的权限。
 msgid "Couldn’t make today’s backup: an attachment, or your attachments together, are too big for a backup (64 MB for one file, 8 GB in all). Remove or shrink the biggest files, then use Back up now in Settings."
 msgstr "无法创建今天的备份：某个附件或所有附件的总大小超出备份的上限(单个文件 64 MB,总计 8 GB)。请删除或压缩最大的文件，然后在“设置”中使用“立即备份”。"
 
-msgid "Couldn’t make today’s backup: the backup file is in use or can’t be written. Close other programs using your Snipdeck folder, then use Back up now in Settings."
-msgstr "无法创建今天的备份：备份文件正被占用或无法写入。请关闭其他占用 Snipdeck 文件夹的程序，然后使用“设置”中的“立即备份”。"
+msgid "Couldn’t make today’s backup: the backup file is in use or can’t be written. Close other programs using your data folder, then use Back up now in Settings."
+msgstr "无法创建今天的备份：备份文件正被占用或无法写入。请关闭其他占用数据文件夹的程序，然后使用“设置”中的“立即备份”。"
 
 msgid "Couldn’t make today’s backup: the disk is full. Free up some space, then use Back up now in Settings."
 msgstr "无法创建今天的备份：磁盘已满。请释放一些空间，然后使用“设置”中的“立即备份”。"
@@ -2319,8 +2319,8 @@ msgstr "长格式：{}"
 msgid "Lowest: {}"
 msgstr "最小值：{}"
 
-msgid "Made from the items you selected, which stay as they are. Each part in curly brackets is a place where they differ."
-msgstr "根据所选片段生成，原片段保持不变。花括号中的每个部分都是它们的不同之处。"
+msgid "Made from the items you selected, which stay as they are. Where they differ, the template has a part in curly brackets."
+msgstr "根据所选片段生成，原片段保持不变。它们的不同之处在模板中用花括号表示。"
 
 msgid "Main list"
 msgstr "主列表"
@@ -2736,6 +2736,9 @@ msgstr "剪贴板中没有颜色"
 msgid "No commands match “{}”"
 msgstr "没有与“{}”匹配的命令"
 
+msgid "No content was changed. Snipdeck tries again the next time your library is opened. If your Snipdeck folder is synced or on another drive, bring its files back."
+msgstr "其内容没有任何更改。下次打开你的资料库时 Snipdeck 会再次尝试。如果你的 Snipdeck 文件夹是同步的或位于其他驱动器上，请恢复其中的文件。"
+
 msgid "No crash report."
 msgstr "没有崩溃报告。"
 
@@ -2920,6 +2923,14 @@ msgstr "尚未使用过任何片段"
 msgid "Nothing was added. Folders, and files or pictures that are empty, too large or unreadable, are skipped."
 msgstr "未添加任何内容。文件夹，以及为空、太大或无法读取的文件或图片会被跳过。"
 
+msgid "Nothing was changed: {} sensitive item can’t be opened because a file is missing, damaged or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. If the file is lost, a backup may still have a good copy; to go on without the item, delete it, then delete it for good in the Trash."
+msgid_plural "Nothing was changed: {} sensitive items can’t be opened because files are missing, damaged or can’t be read. If your Snipdeck folder is synced or on another drive, bring its files back and try again. If the files are lost, a backup may still have good copies; to go on without the items, delete them, then delete them for good in the Trash."
+msgstr[0] "未做任何更改：{} 项敏感片段无法打开，因为文件缺失、已损坏或无法读取。如果你的 Snipdeck 文件夹是同步的或位于其他驱动器上，请先恢复其中的文件，然后重试。如果文件已丢失，备份中可能仍有完好的副本；如果要放弃该片段并继续，请将其删除，再在回收站中永久删除。"
+
+msgid "Nothing was changed: {} sensitive item is damaged and can’t be opened. A backup may still have a good copy. To go on without it, delete it, then delete it for good in the Trash, and try again."
+msgid_plural "Nothing was changed: {} sensitive items are damaged and can’t be opened. A backup may still have good copies. To go on without them, delete them, then delete them for good in the Trash, and try again."
+msgstr[0] "未做任何更改：{} 项敏感片段已损坏，无法打开。备份中可能仍有完好的副本。如果不需要保留，请将其删除，再在回收站中永久删除，然后重试。"
+
 msgid "Nothing was pasted: another window came to the front. Go back to the first one and try again."
 msgstr "未粘贴任何内容：另一个窗口来到了前面。请回到原来的窗口再试一次。"
 
@@ -2928,6 +2939,9 @@ msgstr "没有删除任何内容。"
 
 msgid "Nothing was restored. Restore or rebuild again to go on without the sensitive items."
 msgstr "未恢复任何内容。若要在不含敏感片段的情况下继续，请再次恢复或重建。"
+
+msgid "Nothing was undone: what that step added is already in the Trash"
+msgstr "未撤销任何内容：这一步添加的内容已在回收站中"
 
 msgid "Nothing with this tag matches “{}”."
 msgstr "带此标签的内容中没有与“{}”匹配的项。"
@@ -3003,6 +3017,9 @@ msgstr "打开 Snipdeck 面板"
 
 msgid "Open a docked Panel by"
 msgstr "展开已停靠面板的方式"
+
+msgid "Open a file from {}?"
+msgstr "要打开来自 {} 的文件吗？"
 
 msgid "Open a list to group its items"
 msgstr "打开一个列表后才能为其中的片段分组"
@@ -3117,6 +3134,9 @@ msgstr "橙色"
 
 msgid "Other colour"
 msgstr "其他颜色"
+
+msgid "Other items may have the same name. Unlock and open an item before you delete it: one that opens is fine."
+msgstr "其他片段可能有相同的名称。删除片段前，请先解锁并打开它：能打开的就是完好的。"
 
 msgid "Outside that folder Snipdeck writes only the Windows startup entry (if you turn it on), the Explorer right-click entries (if you leave them on), the clipboard when you use an item, and, when you paste a File item, copies of its files in %TEMP%\\Snipdeck or %USERPROFILE%\\Snipdeck paste files, removed by a later paste, a cleared clipboard or the next start."
 msgstr "在该文件夹之外，Snipdeck 只写入 Windows 开机启动设置（如果你开启）、资源管理器右键菜单（如果你保持开启）、使用片段时的剪贴板，以及粘贴文件片段时这些文件的副本。副本位于 %TEMP%\\Snipdeck 或 %USERPROFILE%\\Snipdeck paste files，会在之后的粘贴、清空剪贴板或下次启动时删除。"
@@ -3412,6 +3432,9 @@ msgstr "选择器位置"
 
 msgid "Picker style"
 msgstr "选择器样式"
+
+msgid "Picker: what you last used in each program comes first"
+msgstr "选取器：优先显示你在各程序中最近使用的内容"
 
 msgid "Picture"
 msgstr "图片"
@@ -3752,6 +3775,9 @@ msgstr "重新开始粘贴堆栈"
 msgid "Restore"
 msgstr "还原"
 
+msgid "Restore a trashed list or board before you delete an item in it: deleting the list or board for good deletes everything inside."
+msgstr "要删除回收站中某个列表或看板里的片段，请先还原该列表或看板：永久删除列表或看板会删除其中的所有内容。"
+
 msgid "Restore selected item"
 msgstr "恢复所选片段"
 
@@ -3871,6 +3897,12 @@ msgstr "将内容保存到 Snipdeck"
 
 msgid "Save from clipboard"
 msgstr "从剪贴板保存"
+
+msgid "Save or close it before you edit “{}”."
+msgstr "请先保存或关闭它，再编辑“{}”。"
+
+msgid "Save or close it before you open another item."
+msgstr "请先保存或关闭它，再打开其他片段。"
 
 msgid "Save path to Snipdeck"
 msgstr "将路径保存到 Snipdeck"
@@ -4324,8 +4356,8 @@ msgstr "Snipdeck 无法保存此片段。未做任何更改。"
 msgid "Snipdeck couldn’t start"
 msgstr "Snipdeck 无法启动"
 
-msgid "Snipdeck couldn’t start.\n\n{}\n\nNothing was deleted. Close any program that may be using your Snipdeck folder, make sure the folder is not read-only, then start Snipdeck again. If you went back to an older version, install the newer one. Your backups are in the backups folder inside your Snipdeck folder."
-msgstr "Snipdeck 无法启动。\n\n{}\n\n没有删除任何内容。请关闭可能正在使用 Snipdeck 文件夹的程序，确认该文件夹不是只读的，然后重新启动 Snipdeck。如果你回退到了旧版本，请安装较新的版本。你的备份位于 Snipdeck 文件夹内的 backups 文件夹中。"
+msgid "Snipdeck couldn’t start.\n\n{}\n\nNothing was deleted. Close any program that may be using your data folder, make sure the folder is not read-only, then start Snipdeck again. If you went back to an older version, install the newer one. Your backups are in the backups folder inside your data folder."
+msgstr "Snipdeck 无法启动。\n\n{}\n\n没有删除任何内容。请关闭可能正在使用数据文件夹的程序，确认该文件夹不是只读的，然后重新启动 Snipdeck。如果你回退到了旧版本，请安装较新的版本。你的备份位于数据文件夹内的 backups 文件夹中。"
 
 msgid "Snipdeck couldn’t update your library for this version. Your library was left as it was. Start Snipdeck again. If this keeps happening, restore from a backup, or go back to the version you used before."
 msgstr "Snipdeck 无法将你的资料库更新到此版本。资料库保持原样。请重新启动 Snipdeck。如果问题仍然出现，请从备份恢复，或回到你之前使用的版本。"
@@ -4347,6 +4379,9 @@ msgstr "Snipdeck 已在运行，但没有响应。\n\n如果它卡住了，请�
 
 msgid "Snipdeck is checking your library. Try again when the check has finished."
 msgstr "Snipdeck 正在检查你的资料库。请在检查完成后重试。"
+
+msgid "Snipdeck is running as administrator, so it did not open that. Close Snipdeck, then start it normally."
+msgstr "Snipdeck 正在以管理员身份运行，因此未打开。请关闭 Snipdeck，然后以普通方式启动。"
 
 msgid "Snipdeck is running. Press {} or use the tray icon."
 msgstr "Snipdeck 正在运行。按 {} 或使用托盘图标。"
@@ -4384,8 +4419,8 @@ msgstr "Snipdeck 每天保存一份资料库副本，保留最新的 {} 份，�
 msgid "Snipdeck waits in the tray so the shortcuts work after you sign in."
 msgstr "Snipdeck 会待在系统托盘中，以便登录后快捷键仍可使用。"
 
-msgid "Snipdeck will move your library into a new folder inside your Snipdeck folder and start with an empty one. Nothing is deleted."
-msgstr "Snipdeck 会把你的资料库移到 Snipdeck 文件夹内的一个新文件夹，并以空资料库开始。不会删除任何内容。"
+msgid "Snipdeck will move your library into a new folder inside your data folder and start with an empty one. Nothing is deleted."
+msgstr "Snipdeck 会把你的资料库移到数据文件夹内的一个新文件夹，并以空资料库开始。不会删除任何内容。"
 
 msgid "Snipdeck: search items"
 msgstr "Snipdeck：搜索片段"
@@ -4697,6 +4732,9 @@ msgstr "面板"
 msgid "The Picker"
 msgstr "选择器"
 
+msgid "The Picker lists what you last used in the program you are typing in, then everything else. Snipdeck remembers program file names and which items you used there, never their text, only on this computer. Switching this off forgets them."
+msgstr "选取器会先列出你最近在正在输入的程序中使用过的内容，然后是其他所有内容。Snipdeck 只记住程序文件名以及你在其中使用过哪些片段，绝不记录片段文本，且仅保存在本机。关闭后会清除这些记录。"
+
 msgid "The Store version keeps your library inside the app, so uninstalling removes it. Back up now also saves a copy in Documents > Snipdeck backups."
 msgstr "应用商店版将资料库保存在应用内，卸载时会一并删除。“立即备份”还会在 文档 > Snipdeck backups 中保存一份副本。"
 
@@ -4733,16 +4771,19 @@ msgid_plural "The current versions of {} sensitive items were not in the backup.
 msgstr[0] "备份中不包含 {} 项敏感片段的最新版本。"
 
 msgid "The data folder is in a folder {} syncs. A sync client or a share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups in the synced folder instead."
-msgstr "数据文件夹位于由 {} 同步的文件夹中。同步软件或网络共享可能只复制一半库，或在两台电脑上同时打开它，从而造成损坏。请将库保存在本地磁盘上，并改为把备份放在同步文件夹中。"
+msgstr "数据文件夹位于由 {} 同步的文件夹中。同步软件或网络共享可能只复制一半资料库，或在两台电脑上同时打开它，从而造成损坏。请将资料库保存在本地磁盘上，并改为把备份放在同步文件夹中。"
 
 msgid "The data folder is in a network location. A sync client or a share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups in the synced folder instead."
-msgstr "数据文件夹位于网络位置。同步软件或网络共享可能只复制一半库，或在两台电脑上同时打开它，从而造成损坏。请将库保存在本地磁盘上，并改为把备份放在同步文件夹中。"
+msgstr "数据文件夹位于网络位置。同步软件或网络共享可能只复制一半资料库，或在两台电脑上同时打开它，从而造成损坏。请将资料库保存在本地磁盘上，并改为把备份放在同步文件夹中。"
 
 msgid "The disk is full, so Snipdeck can’t open your library. Your library was left as it was. Free up some space, then start Snipdeck again."
 msgstr "磁盘已满，所以 Snipdeck 无法打开你的资料库。资料库保持原样。请腾出一些空间，然后重新启动 Snipdeck。"
 
 msgid "The file dialog couldn’t open. Type the path instead."
 msgstr "无法打开文件对话框。请改为输入路径。"
+
+msgid "The file is on another computer. Opening it may send that computer your Windows sign-in details, so open it only if you trust it."
+msgstr "该文件位于另一台计算机上。打开它可能会将您的 Windows 登录信息发送给那台计算机，请仅在信任该计算机时打开。"
 
 msgid "The first {} of {} colours."
 msgstr "显示前 {} 种颜色，共 {} 种。"
@@ -4812,7 +4853,7 @@ msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "无法解锁或更改资料库。未做任何更改。"
 
 msgid "The library holds {} items; a backup holds at most {}. Past that, backups stop. Delete what you no longer need or export a part and remove it."
-msgstr "库中有 {} 个片段；一个备份最多容纳 {} 个。超过后将无法再备份。请删除不再需要的内容，或导出一部分后移除。"
+msgstr "资料库中有 {} 个片段；一个备份最多容纳 {} 个。超过后将无法再备份。请删除不再需要的内容，或导出一部分后移除。"
 
 msgid "The licences of the libraries Snipdeck is built from. Emoji art: Microsoft Fluent Emoji (MIT). Icons: Phosphor (MIT). Emoji names and keywords: Unicode CLDR (Unicode-3.0)."
 msgstr "构成 Snipdeck 的库的许可证。表情符号图片：Microsoft Fluent Emoji (MIT)。图标：Phosphor (MIT)。表情符号名称和关键词：Unicode CLDR (Unicode-3.0)。"
@@ -4925,6 +4966,9 @@ msgstr "此看板"
 msgid "This copy"
 msgstr "此副本"
 
+msgid "This copy uses another library. These Windows entries are shared and always open your usual library; this copy changes them only when you switch one here."
+msgstr "此副本使用另一个资料库。这些 Windows 项目是共用的，始终打开你常用的资料库；只有在这里开关时，此副本才会更改它们。"
+
 msgid "This demo keeps nothing on disk, so there are no backups."
 msgstr "此演示不会在磁盘上保存任何内容，因此没有备份。"
 
@@ -4952,6 +4996,9 @@ msgstr "这是默认看板，无法删除。可以新建其他看板来分组。
 
 msgid "This is your only board. Add another before deleting it."
 msgstr "这是你唯一的看板。请先添加另一个再删除它。"
+
+msgid "This item is still open."
+msgstr "此片段仍处于打开状态。"
 
 msgid "This item was deleted, so nothing was saved."
 msgstr "此片段已被删除，因此未保存任何内容。"
@@ -5051,6 +5098,9 @@ msgstr "标题、文本和标签都会被搜索。"
 
 msgid "To bring a backup back afterwards, use Settings > Backups and your data > Restore."
 msgstr "之后要找回备份，请使用 设置 > 备份与你的数据 > 恢复。"
+
+msgid "To get your library back from a backup, choose Start a new library…, then use Settings > Backups and your data > Restore."
+msgstr "要从备份找回资料库，请选择“开始新资料库…”，然后使用 设置 > 备份与你的数据 > 恢复。"
 
 msgid "To paste several items in order, open an item’s menu and choose Add to paste stack."
 msgstr "要按顺序粘贴多个片段，请打开片段的菜单并选择“添加到粘贴堆栈”。"
@@ -5265,6 +5315,9 @@ msgstr "请先解锁资料库，才能使用此片段"
 msgid "Unlock your sensitive items"
 msgstr "解锁你的敏感片段"
 
+msgid "Unlocked. What you were typing in the sensitive item comes back when you close this editor."
+msgstr "已解锁。你在敏感片段中输入的内容会在关闭此编辑器后恢复。"
+
 msgid "Unlocking…"
 msgstr "正在解锁…"
 
@@ -5290,7 +5343,7 @@ msgid "Up or Down"
 msgstr "上或下"
 
 msgid "Updating your library…"
-msgstr "正在更新你的库…"
+msgstr "正在更新你的资料库…"
 
 msgid "Use"
 msgstr "使用"
@@ -5562,14 +5615,14 @@ msgstr "Snipdeck 的数据文件夹位于 {} 同步的文件夹中。同步客�
 msgid "Your Snipdeck data folder is on a network drive. A share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups there instead."
 msgstr "Snipdeck 的数据文件夹位于网络驱动器上。共享可能只复制一半资料库，或在两台电脑上同时打开它，从而造成损坏。请将资料库放在本地磁盘上，并把备份也保存在那里。"
 
-msgid "Your Snipdeck folder"
-msgstr "你的 Snipdeck 文件夹"
-
 msgid "Your Windows Hello PIN, face or fingerprint changed. Unlock with your password once to set Windows Hello up again."
 msgstr "你的 Windows Hello PIN、面部或指纹已更改。请先用密码解锁一次，以重新设置 Windows Hello。"
 
 msgid "Your current library is set aside, not deleted. Items added after this backup are recovered where they can be read."
 msgstr "你当前的资料库会被放在一旁，不会删除。此备份之后添加的片段会在可读取的范围内恢复。"
+
+msgid "Your data folder"
+msgstr "你的数据文件夹"
 
 msgid "Your first item"
 msgstr "你的第一个片段"
@@ -5723,7 +5776,7 @@ msgid "color picker palette hex rgb hsl swatch contrast scheme"
 msgstr "颜色 取色器 调色板 hex rgb hsl 色板 对比度 配色 color picker"
 
 msgid "colors palette swatches list library"
-msgstr "颜色 调色板 色板 列表 库 colors palette swatches"
+msgstr "颜色 调色板 色板 列表 资料库 colors palette swatches"
 
 msgid "colour change"
 msgstr "颜色更改"
@@ -6380,6 +6433,14 @@ msgid "{} sensitive item is encrypted with a key this library does not have and 
 msgid_plural "{} sensitive items are encrypted with a key this library does not have and were skipped."
 msgstr[0] "{} 个敏感片段使用本资料库没有的密钥加密，已跳过。"
 
+msgid "{} sensitive item is not encrypted, because some of its data is missing, damaged or can’t be read:"
+msgid_plural "{} sensitive items are not encrypted, because some of their data is missing, damaged or can’t be read:"
+msgstr[0] "{} 项敏感片段未加密，因为其部分数据缺失、已损坏或无法读取："
+
+msgid "{} sensitive item is not encrypted: part of its data is missing, damaged or can’t be read."
+msgid_plural "{} sensitive items are not encrypted: part of their data is missing, damaged or can’t be read."
+msgstr[0] "{} 项敏感片段未加密：其部分数据缺失、已损坏或无法读取。"
+
 msgid "{} sensitive item is stored as plain text (no encryption key yet): masked and readable, but not encrypted."
 msgid_plural "{} sensitive items are stored as plain text (no encryption key yet): masked and readable, but not encrypted."
 msgstr[0] "{} 个敏感片段以纯文本存储（尚无加密密钥）：已遮盖且可读，但未加密。"
@@ -6417,6 +6478,9 @@ msgstr "{} 不接受参数"
 msgid "{} trigger will be restored: {}"
 msgid_plural "{} triggers will be restored: {}"
 msgstr[0] "将还原 {} 个触发词：{}"
+
+msgid "{} {}"
+msgstr "{}{}"
 
 msgid "{} · {}"
 msgstr "{} · {}"
@@ -6561,6 +6625,18 @@ msgstr "“w” 表示周"
 
 msgid "“y” for years"
 msgstr "“y” 表示年"
+
+msgid "“{}” is still open."
+msgstr "“{}”仍处于打开状态。"
+
+msgid "“{}”, in the Trash"
+msgstr "“{}”（在回收站中）"
+
+msgid "“{}”, in the list “{}”"
+msgstr "“{}”（在列表“{}”中）"
+
+msgid "“{}”, inside “{}” in the Trash"
+msgstr "“{}”（在回收站的“{}”中）"
 
 msgid "≈ {}, not an exact colour name. Nothing copied. Click the Name row to switch to {}."
 msgstr "≈ {}，不是精确的颜色名称。未复制任何内容。点击“名称”行可切换为 {}。"

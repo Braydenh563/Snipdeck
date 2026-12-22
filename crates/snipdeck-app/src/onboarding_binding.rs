@@ -184,7 +184,13 @@ where
             }
             *self.shown_hotkeys.borrow_mut() = Some(rows);
         }
-        window.set_autostart(settings.autostart);
+        window.set_autostart(
+            crate::paths::windows_entry(
+                settings.autostart,
+                self.host.other_library().as_deref(),
+                &settings.autostart_here,
+            ) == Some(true),
+        );
         window.set_close_to_tray(settings.close_to_tray);
         window.set_recent_history(settings.recent_history);
         window.set_recent_max_entries(i32::try_from(settings.recent_max_entries).unwrap_or(200));
@@ -280,7 +286,13 @@ where
             Box::new(move |result| match result {
                 Ok(()) => {
                     *core.autostart_failed.borrow_mut() = None;
-                    core.act(|ctl| ctl.update_settings(|s| s.autostart = on));
+                    let here = core.host.other_library().unwrap_or_default();
+                    core.act(|ctl| {
+                        ctl.update_settings(|s| {
+                            s.autostart = on;
+                            s.autostart_here = here;
+                        });
+                    });
                 }
                 Err(error) => {
                     crate::trace!("autostart {on}: {error}");

@@ -13,7 +13,7 @@ use super::{
     views::{ChooseEntry, ChooseLabel, ChooseMenu, Effect},
 };
 use crate::{
-    history::{Action, Change, Membership},
+    history::Action,
     host::ClipboardText,
     main_window::SelectMode,
     toast::{Toast, ToastKind, ToastMessage},
@@ -343,30 +343,12 @@ where
         if movable.is_empty() {
             return;
         }
-        // Each item's group now, recorded first so Undo puts the membership back last.
-        let regroups: Vec<Change> = movable
+        let moves: Vec<_> = movable
             .iter()
-            .filter_map(|id| {
-                let from = self.store.item(*id).ok()?.list_id;
-                let runs = self.store.groups_of(from).ok()?;
-                let run = runs.iter().find(|r| r.items.contains(id))?;
-                Some(Change::Regroup {
-                    item: *id,
-                    group: Membership::of(&runs, run.group.id),
-                })
-            })
+            .map(|id| (*id, list, Placement::Last))
             .collect();
-        let mut changes = Vec::new();
-        let done = self.store.atomically(|b| {
-            changes.clear();
-            changes.extend(regroups.iter().cloned());
-            for id in &movable {
-                super::history_ctl::move_recorded(b, *id, list, Placement::Last, &mut changes)?;
-            }
-            Ok(())
-        });
-        match done {
-            Ok(()) => {
+        match self.move_items(&moves) {
+            Ok(changes) => {
                 let step = self.record_step(Action::Move, changes);
                 self.show_undo_toast(
                     neutral(ToastMessage::ItemsMoved {

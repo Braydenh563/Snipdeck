@@ -81,6 +81,7 @@ impl Keyboard for WinKeyboard {
             Error::PartialInput {
                 sent: accepted,
                 of: sequence.len(),
+                acted: win_logic::acted(&sequence, accepted),
             }
         })
     }
