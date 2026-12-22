@@ -51,6 +51,8 @@ pub const VK_NUMLOCK: u16 = 0x90;
 pub const VK_SCROLL: u16 = 0x91;
 /// `VK_LSHIFT` .. `VK_RMENU`: the left and right modifier keys.
 pub const VK_LSHIFT: u16 = 0xA0;
+/// `VK_RSHIFT`.
+pub const VK_RSHIFT: u16 = 0xA1;
 /// `VK_RMENU`, the last of the left/right modifier block.
 pub const VK_RMENU: u16 = 0xA5;
 /// `VK_PROCESSKEY`: an IME is composing; the key does not map to a character.
