@@ -892,6 +892,8 @@ fn run_out_of_order(seed: u64) -> Result<(), String> {
         w.ctl.store.update_item(&item, None).expect("update");
     }
     w.ctl.history.clear();
+    // The last paste's toast would take its row out again, as it should.
+    w.ctl.undo = None;
     let mut rows = rows_in_order(&w).len();
     for n in 100..160 {
         match r.below(12) {

@@ -396,7 +396,7 @@ fn undo_of_ungroup_leaves_a_member_that_went_to_another_list() {
 fn undo_of_ungroup_and_a_move_after_the_toast_restored_the_nested_row() {
     let (mut w, list) = open();
     group(&mut w, &[0, 1, 2]);
-    group(&mut w, &[2]);
+    group(&mut w, &[3]);
     assert_eq!(runs(&w, list), [3, 1]);
     // Rows: [Outer] One Two [Inner] Three Greeting Five.
     w.ctl.main_action(MainAction::Delete, 4);
