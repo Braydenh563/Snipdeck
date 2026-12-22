@@ -533,10 +533,14 @@ fn a_file_that_cannot_be_read_just_now_stops_the_restore() {
         make_unreadable(&blob_files(lib.dir.path())[0]);
 
         for refused in [lib.preview(&bytes), lib.restore(&bytes)] {
-            let Err(Error::Store(e)) = refused else {
+            let Err(snipdeck_portable::Error::Store(e)) = refused else {
                 panic!("sensitive {sensitive}: {refused:?}");
             };
-            assert_eq!(e.of_unreadable_item(), Some(UnreadableWhy::File), "{e}");
+            assert_eq!(
+                e.of_unreadable_item(),
+                Some(snipdeck_store::UnreadableWhy::File),
+                "{e}"
+            );
         }
         assert_eq!(lib.count(), 1, "nothing was added");
     }
