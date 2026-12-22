@@ -104,7 +104,28 @@ fn the_blanks_are_named_in_the_language_shown() {
 fn a_template_from_a_sensitive_item_is_sensitive() {
     let (mut w, rows) = with(&[(ItemKind::Text, ANA, false), (ItemKind::Text, BEN, true)]);
     make(&mut w, &rows);
-    assert!(w.ctl.item_editor_view().expect("editor").fields.sensitive);
+    let editor = w.ctl.item_editor_view().expect("editor");
+    assert!(editor.fields.sensitive);
+    // Saved, it is stored as a sensitive item is: nothing of the text outside what the key opens.
+    let board = w.ctl.store().boards().expect("boards")[0].id;
+    let list = w.ctl.store().lists(board).expect("lists")[0].id;
+    let items = w.ctl.store().items(list).expect("items");
+    let known: Vec<_> = items.iter().map(|i| i.id).collect();
+    w.ctl.item_editor_save(&editor.fields);
+    assert!(!w.ctl.item_editor_open(), "saved");
+    let items = w.ctl.store().items(list).expect("items");
+    let made = items
+        .iter()
+        .find(|i| !known.contains(&i.id))
+        .expect("the new template");
+    assert_eq!(made.kind, ItemKind::Template);
+    assert!(made.sensitive);
+    assert_eq!((made.title.as_str(), made.preview.as_str()), ("", ""));
+    let text = crate::usecase::item_text(w.ctl.store(), made.id).expect("text");
+    assert!(text.is_some_and(|t| t.contains("has left our warehouse")));
+    assert!(!w.ctl.store().has_plain_sensitive().expect("scan"));
+    w.ctl.store.lock_key_ring();
+    assert!(crate::usecase::item_text(w.ctl.store(), made.id).is_err());
 }
 
 #[test]
@@ -195,6 +216,25 @@ fn when_the_key_cannot_be_had_it_says_so_and_opens_nothing() {
     make(&mut w, &rows);
     assert!(!w.ctl.item_editor_open());
     assert_eq!(toast(&w), Some(ToastMessage::KeyUnavailable));
+}
+
+/// A master password is never asked for here: the library stays locked and nothing is read.
+#[test]
+fn behind_a_master_password_it_says_the_library_is_locked_and_opens_nothing() {
+    let (mut w, rows) = with(&[(ItemKind::Text, ANA, true), (ItemKind::Text, BEN, false)]);
+    let provider = w.ctl.editor_env.keys.clone().expect("provider");
+    let ring = snipdeck_store::crypto::KeyRing::new(provider.as_ref()).with_kdf_params(
+        snipdeck_store::crypto::KdfParams::insecure_for_tests(64, 1, 1).expect("cheap params"),
+    );
+    w.ctl
+        .store
+        .change_master_password(&ring, None, Some("correct horse"))
+        .expect("password");
+    w.ctl.store.lock_key_ring();
+    make(&mut w, &rows);
+    assert!(!w.ctl.item_editor_open());
+    assert_eq!(toast(&w), Some(ToastMessage::Locked));
+    assert!(!w.ctl.store().is_unlocked());
 }
 
 #[test]
