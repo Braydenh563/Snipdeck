@@ -50,8 +50,8 @@ pub enum MergeStrategy {
     #[default]
     ImportAsNew,
     /// Skip an item whose content (every format, byte for byte; not its title or flags) equals
-    /// an item already in the library or earlier in the same import. If nothing is left the
-    /// board is not created.
+    /// an item already in the library. Items of the import that equal each other are all kept.
+    /// If nothing is left the board is not created.
     SkipDuplicates,
     /// Restoring a Snipdeck backup or rebuilding from one: each archive item is matched by
     /// where it is (board and list name), its title and its content against the library, one
@@ -414,7 +414,14 @@ fn parse_time(text: &str, what: &str) -> Result<Timestamp> {
 }
 
 fn parse_name(text: &str, what: &str) -> Result<Name> {
-    Name::new(text).map_err(|e| Error::malformed(ITEMS, format!("{what} name: {e}")))
+    match Name::new(text) {
+        // A name of only invisible characters was accepted once: one such name must not
+        // refuse the whole archive.
+        Err(snipdeck_core::Error::EmptyName) if !text.trim().is_empty() => {
+            Ok(Name::new("Unnamed")?)
+        }
+        other => other.map_err(|e| Error::malformed(ITEMS, format!("{what} name: {e}"))),
+    }
 }
 
 /// The options an item's trigger was written with. A key this build does not know reads as the

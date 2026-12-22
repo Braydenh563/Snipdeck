@@ -539,7 +539,7 @@ fn an_import_is_written_by_a_worker_while_the_library_reads_on_and_refuses_edits
     });
     assert_eq!(item_count(&ctl), before, "the edit was refused");
     assert!(ctl.item_editor_open(), "what was typed stays in the editor");
-    assert_eq!(toast(&ctl), Some(ToastMessage::NotSaved));
+    assert_eq!(toast(&ctl), Some(ToastMessage::ArchiveBusy));
     ctl.toast_dismiss();
 
     // The worker: another thread, its own connection, beside the open library.

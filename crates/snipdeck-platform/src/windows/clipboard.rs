@@ -491,8 +491,11 @@ impl Clipboard for WinClipboard {
         self.call(move || restore_job(&snapshot, written, formats))?
     }
 
-    fn restore_forced(&mut self, snapshot: Snapshot) -> Result<(), Error> {
+    fn restore_forced(&mut self, snapshot: &Snapshot) -> Result<(), Error> {
         let formats = self.formats;
+        let snapshot = Snapshot {
+            data: Arc::clone(&snapshot.data),
+        };
         self.call(move || restore_forced_job(&snapshot, formats))?
     }
 }

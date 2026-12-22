@@ -3,6 +3,8 @@ Project state: docs/HANDOVER.md. This file holds only the Inbox and Decisions.
 
 ## Decisions
 
+- 2026-12-22 owner: OCR is wanted, and the user must never download an engine or a language pack. The engine ships in the installer (ADR-0009, `docs/design/ocr.md`); after 1.0; replaces ADR-0004.
+- 2026-12-22 owner: one more round of deep Fable audits (round 6). Fable is allowed for that round only; the rest of the run stays on Opus and Sonnet.
 - 2026-12-22 owner: work to finish everything with no stop on usage (double usage this week); every Opus task on Opus 5.6 (`claude-opus-5-6`), Sonnet tasks on Sonnet 5.6 (`claude-sonnet-5-6`), so both get a real trial. The lean-workflow stop and budget lines do not apply to this run. No Fable. Plan: `docs/plans/finish-2026-12-22.md`.
 - 2026-12-21 owner (questions answered): an existing "Colours" list is renamed once to "Saved colours" (#247); a small "Updating your library…" window shows before the schema-11 rebuild (A3-8, to build; Windows check); Remove all saved colours keeps removing the whole home list and says the count (#247); next work was the foreign-sealed backup fix, A3-4/A3-6 and the playtest leftovers.
 - 2026-12-21 owner: "Restore plain items": if the password prompt of a restore is cancelled, restore the plain items, skip the sensitive ones and show the count (#228).
@@ -175,6 +177,8 @@ Project state: docs/HANDOVER.md. This file holds only the Inbox and Decisions.
 - 2026-12-20 (w1-panel-focus, owner playtest #5 and unlock): a drop-down that never had the keyboard closes on the system's word that another app's window is in front (`TargetTracker` `on_foreign`), not on focus loss it cannot have; a list's own hand-back of the foreground is ignored for 400 ms. The Panel returns after an unlock only if it was up when the unlock was asked for and the user did not put it away since (`lock_ctl::Prompt::Open { panel_returns }`)
 
 ## Inbox
+- 2026-12-22 owner (verbatim): "also maybe run another round of deep fable audits" -> placed: four read-only audits (data and keys, Windows layer, app flows, interface and imports) on e370ee2; findings become rows in the finish plan.
+- 2026-12-22 owner (verbatim): "plan ocr, I just dont want the user to have to download an ocr engine so it has to be vendored or something else" -> fixed now: `docs/design/ocr.md`, ADR-0009.
 - 2026-12-22 owner (verbatim): "I think sonnet5.6 is new too so I want ot test and make the most out of opus5.6 and sonnet5.6" -> placed: finish plan, model names pinned, comparison logged.
 - 2026-12-22 owner (verbatim): "also maybe see if the models can help improve the app in ways we hadnt seen before or thought of. usually these new models when left to their own devices in a project do some reallly good stuff so maybe have some sessions left to roam free for both sonnet and opus." -> placed: free-roam sessions in the finish plan.
 - 2026-12-22 owner (verbatim): "Alright begin a new hub session. Opus5.6 just got released amnd I have double usage so push hard and dont stop based on usage. use opus5.6 for all opus tasks. push hard to finish everything" -> placed: new hub, `docs/plans/finish-2026-12-22.md`.
