@@ -27,6 +27,28 @@ Snapshot 2375fcc. Pass A: diff e370ee295664..HEAD. Pass B: what round 6 left unr
 - Failing test: store test with a sensitive blob item, delete its blob file, `clear_recent`, then rotate: still an error (expected: the error names the item).
 - Effort S (text) / M (name the item). Proof: read.
 
+### D3 (medium): the item editor's draft leaves out the trigger (and "Always paste as plain text")
+
+- `crates/snipdeck-app/src/drafts.rs` `Draft` (no trigger, trigger options or `always_plain` field); `controller/editor_ctl.rs:238-260` `draft_of`; `controller/editor_ctl/open.rs:560-618` `restore_draft`.
+- Steps: New item (or edit one), type a title, text and the trigger `;sig`, and close the window the editor was opened from (or lose the app to a crash after the 2 s tick). Open New item again.
+- Happens: title and text come back under the restored-draft notice; the trigger is empty (or the old one) and the plain-paste switch is back to its old value. Save writes the item without them. When only the trigger or the switch was changed, the draft equals the baseline and nothing at all is kept.
+- Should: a restored draft holds every field the person changed, as the park path's comment says ("keeps what was typed as its draft").
+- Why no test: the draft tests type title, content, label and tags; none sets a trigger or `always_plain` before parking.
+- Smallest fix: add `trigger`, its options and `always_plain` to `Draft` (`#[serde(default)]`), fill them from the slot and the input, restore them. `claude/ul-undo-lock` rewrites `Draft` (adds `opened`) and still has none of the three, so build on it.
+- Failing test: `patches/b-data-D3-D4.patch` (`a_parked_new_item_keeps_its_trigger_and_plain_paste_choice`).
+- Effort S. Proof: run (fails: trigger `""`, expected `";sig"`).
+
+### D4 (medium): a New item editor that was opened with text keeps no draft, so closing its window loses everything typed
+
+- `crates/snipdeck-app/src/controller/editor_ctl/open.rs:170-176` (`open_text_in` sets `no_draft = true` whenever text is supplied, whether or not an older draft exists); `editor_ctl.rs` `item_editor_autosave` returns early on `no_draft`, so `item_editor_park` and the quit flush keep nothing.
+- Steps: Main window, type in quick add, More options (or make a template from examples); keep writing in the editor; close the Main window to the tray (the editor closes with it), or choose Quit in the tray, or lose the app to a crash.
+- Happens: the editor closes without asking and the text is gone: no draft, and the quick-add field no longer holds it.
+- Should: the typed text survives like any other New item. The reason given for `no_draft` is to protect an older half-typed draft, which only needs protecting when one exists.
+- Why no test: the tests check that the older draft survives a prefilled editor; none parks a prefilled editor and looks for its own text.
+- Smallest fix: set `no_draft` only when `drafts.load(DraftKey::New)` is `Some` (and then ask before closing, or keep a second draft key); keep it for the secret-paste path.
+- Failing test: `patches/b-data-D3-D4.patch` (`text_typed_in_a_prefilled_new_item_survives_its_window_closing`).
+- Effort S. Proof: run (controller level: content is empty after reopening).
+
 ## Checked and not reported
 
 Rebuild after a lock, weekly check against restore, rebuild and erase, blob release while two workers read, one export of a very compressible item, duplicates within one import, Undo seats after several moves, group pairing and `import_groups` with trashed members, backup password adoption in a library with no key ring (matches SPEC 5.7).
@@ -37,11 +59,13 @@ Rebuild after a lock, weekly check against restore, rebuild and erase, blob rele
 |---|---|
 | Pass A: store (crypto, keys, store, batch, fts, groups, items, rank, recent) | read; tests and migrations tests skimmed |
 | Pass A: portable archive, import, decoded, check, plan, report; csvtable, espanso | read |
-| Pass A: beeftext | skimmed |
-| Pass A: ditto, folder, expander, copyq, importers/history, importers.rs | not read |
+| Pass A: beeftext, ditto, folder (importer and `folder.rs`), expander, textexpander, phraseexpress, copyq, importers/history, importers.rs | read in the second pass, code only, tests skipped; nothing found |
 | Pass A: app settings_ctl, lock_ctl and backup_key, archive_ctl, archive_job, maintenance, history_ctl | read |
-| Pass A: app history.rs, editor_ctl open and save | skimmed (history.rs is being changed by ul-undo-lock) |
+| Pass A: app editor_ctl open and save, drafts, autosave, park and quit flush | read in the second pass (D3, D4) |
+| Pass A: app history.rs | skimmed: `History` record, undo, redo and trim only; `claude/ul-undo-lock` rewrites it |
 | Pass B: store triggers.rs | read (D1) |
 | Pass B: groups.rs heal_restored, restore_group, place_run, reparent_group, join_group | read |
-| Pass B: migrations body, drafts and editor lifecycle, hello_ctl | not read |
+| Pass B: migrations.rs, the SQL of V9 to V19, tags rekey, fts rebuild | read in the second pass; nothing found |
+| Pass B: drafts.rs, hello_ctl | read in the second pass; drafts D3 and D4; hello_ctl nothing |
+| Pass B: migration tests, properties.rs, schema V1 to V8 bodies | not read |
 | Windows: DPAPI key store, Hello, file replacement during rebuild | not run |
