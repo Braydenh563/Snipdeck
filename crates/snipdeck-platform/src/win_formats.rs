@@ -781,9 +781,53 @@ impl OwnerLedger {
     }
 }
 
+/// Which sequence numbers stood for the content that is on the clipboard now: a paste or a
+/// selection grab borrows the clipboard and puts the earlier content back, which gives the same
+/// content a new number. The timed clear of a Sensitive copy knows the number its write had and
+/// must find the copy again after any number of put-backs.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct SameContent {
+    /// Oldest first; the last is the latest put-back's own number.
+    numbers: Vec<u32>,
+}
+
+impl SameContent {
+    /// The content a snapshot found at `from` is on the clipboard again, at `to`.
+    pub fn put_back(&mut self, from: u32, to: u32) {
+        if self.numbers.last() != Some(&from) {
+            self.numbers.clear();
+            self.numbers.push(from);
+        }
+        self.numbers.push(to);
+    }
+
+    /// The number the content written at `sequence` has now: the latest put-back's when it was
+    /// carried over, else `sequence` itself.
+    #[must_use]
+    pub fn now(&self, sequence: u32) -> u32 {
+        match self.numbers.last() {
+            Some(&last) if self.numbers.contains(&sequence) => last,
+            _ => sequence,
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn content_is_found_again_after_any_number_of_put_backs() {
+        let mut same = SameContent::default();
+        assert_eq!(same.now(4), 4);
+        same.put_back(4, 6);
+        same.put_back(6, 8);
+        assert_eq!((same.now(4), same.now(6), same.now(8)), (8, 8, 8));
+        assert_eq!(same.now(5), 5, "a borrowed item is not the content");
+        // The user copied something at 9: a put-back of that is not the old content.
+        same.put_back(9, 11);
+        assert_eq!((same.now(4), same.now(9)), (4, 11));
+    }
 
     #[test]
     fn handle_formats_are_not_memory() {

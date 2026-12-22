@@ -14,7 +14,7 @@ use std::time::Duration;
 
 use snipdeck_core::{PasteFailure, UseMode, UseOutcome};
 
-use crate::keys::{KeyEvent, Modifiers, PasteKey, paste_sequence};
+use crate::keys::{KeyEvent, Modifiers, PasteKey, erase_and_paste};
 use crate::payload::Payload;
 use crate::route::{CopyReason, Route};
 
@@ -372,8 +372,7 @@ fn paste_begin<C: Clipboard, K: Keyboard, T: Timing, G: Into<Go>>(
             Error::SupersededLeft
         });
     }
-    let mut events = crate::keys::backspaces(erase);
-    events.extend(paste_sequence(held, key));
+    let events = erase_and_paste(held, erase, key);
     if let Err(error) = env.keyboard.send(&events) {
         // The item is still on the clipboard from the transient write. Writing it again would
         // overwrite anything the user copied meanwhile and drop the privacy markers.

@@ -8,6 +8,12 @@
 //! ([`crate::typing::classify`]) and post the [`TypedEvent`] to a channel. Windows removes hooks
 //! that take too long, so nothing else happens there: no matching, no UI Automation, no locks.
 //!
+//! Windows also removes a hook that was called while the thread could not run (a wake from sleep,
+//! heavy paging), and does not say so (Microsoft Learn, "LowLevelKeyboardProc"). So a slow timer
+//! on the hook thread compares the session's last input with what the hooks saw
+//! ([`crate::typing::HookHealth`]) and puts them back, and [`TypingHook::rearm`] does so after a
+//! wake or an unlock. The same steps read Caps Lock again.
+//!
 //! A change of foreground window posts a [`TypedEvent::Reset`] first. A second hook
 //! (`WH_MOUSE_LL`) posts one on any mouse button press and clears the hint's `Tab` flag.
 //!
@@ -24,21 +30,22 @@ use std::time::Duration;
 
 use windows::Win32::Foundation::{HINSTANCE, LPARAM, LRESULT, WPARAM};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
+use windows::Win32::System::SystemInformation::GetTickCount;
 use windows::Win32::System::Threading::GetCurrentThreadId;
 use windows::Win32::UI::Input::KeyboardAndMouse::{
-    GetAsyncKeyState, GetKeyState, GetKeyboardLayout, ToUnicodeEx, VK_CAPITAL, VK_CONTROL, VK_MENU,
-    VK_SHIFT,
+    GetAsyncKeyState, GetKeyState, GetKeyboardLayout, GetLastInputInfo, LASTINPUTINFO, ToUnicodeEx,
+    VK_CAPITAL, VK_CONTROL, VK_MENU, VK_SHIFT,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     CallNextHookEx, GetForegroundWindow, GetMessageW, GetWindowThreadProcessId, HHOOK,
-    KBDLLHOOKSTRUCT, LLKHF_INJECTED, MSG, PM_NOREMOVE, PeekMessageW, PostThreadMessageW,
-    SetWindowsHookExW, UnhookWindowsHookEx, WH_KEYBOARD_LL, WH_MOUSE_LL, WM_KEYDOWN,
-    WM_LBUTTONDOWN, WM_MBUTTONDOWN, WM_QUIT, WM_RBUTTONDOWN, WM_SYSKEYDOWN, WM_USER,
-    WM_XBUTTONDOWN,
+    KBDLLHOOKSTRUCT, LLKHF_INJECTED, MSG, PM_NOREMOVE, PeekMessageW, PostThreadMessageW, SetTimer,
+    SetWindowsHookExW, UnhookWindowsHookEx, WH_KEYBOARD_LL, WH_MOUSE_LL, WM_APP, WM_KEYDOWN,
+    WM_KEYUP, WM_LBUTTONDOWN, WM_MBUTTONDOWN, WM_QUIT, WM_RBUTTONDOWN, WM_SYSKEYDOWN, WM_SYSKEYUP,
+    WM_TIMER, WM_USER, WM_XBUTTONDOWN,
 };
 
 use crate::error::Error;
-use crate::typing::{self, Classifier, Stroke, Translation, TypedEvent};
+use crate::typing::{self, Classifier, HookHealth, Stroke, Translation, TypedEvent};
 use zeroize::Zeroize;
 
 // The portable table uses plain numbers; make sure they are Windows' numbers.
@@ -54,6 +61,12 @@ const KEEP_KEYBOARD_STATE: u32 = 0x4;
 /// Events the channel holds before the hook starts dropping (and resetting the matcher).
 const CHANNEL_SLOTS: usize = 256;
 const STOP_RETRY: Duration = Duration::from_millis(10);
+/// How often the hook thread checks that its hooks still get input.
+const HEALTH_CHECK_MS: u32 = 10_000;
+/// Thread message: put the hooks back and read Caps Lock again.
+const WM_REARM: u32 = WM_APP;
+/// Thread message: read Caps Lock again.
+const WM_READ_CAPS: u32 = WM_APP + 1;
 
 /// What the hook thread keeps between callbacks (the callback has no user-data pointer).
 struct Hooked {
@@ -71,6 +84,8 @@ struct Hooked {
     tab: Arc<AtomicU64>,
     foreground: isize,
     classifier: Classifier,
+    health: HookHealth,
+    thread_id: u32,
     /// An event was dropped because the consumer is behind: send a Reset before the next one.
     dropped: bool,
 }
@@ -161,6 +176,14 @@ impl TypingHook {
         Arc::clone(&self.tab)
     }
 
+    /// Puts the hooks back and reads Caps Lock again (after a wake or an unlock: Windows may have
+    /// removed the hooks, and keys pressed on the lock screen never reach them). What was typed
+    /// before is forgotten. Returns at once; the hook thread does the work.
+    pub fn rearm(&self) {
+        // SAFETY: plain thread-message post; no pointers. It fails only when the thread is gone.
+        let _ = unsafe { PostThreadMessageW(self.thread_id, WM_REARM, WPARAM(0), LPARAM(0)) };
+    }
+
     /// Unhooks and joins the thread.
     pub fn stop(mut self) {
         self.shutdown();
@@ -211,15 +234,14 @@ fn run(
             lost,
             tab,
             foreground: 0,
-            // SAFETY: no preconditions; bit 0 is the toggle state, read once as the starting point.
-            classifier: Classifier::with_caps(
-                unsafe { GetKeyState(i32::from(VK_CAPITAL.0)) } & 1 != 0,
-            ),
+            classifier: Classifier::with_caps(caps_lock_on().unwrap_or(false)),
+            // SAFETY: no preconditions.
+            health: HookHealth::new(unsafe { GetTickCount() }),
+            thread_id,
             dropped: false,
         });
     });
-    let hook = install();
-    let (hook, mouse) = match hook {
+    let (mut hook, mut mouse) = match install() {
         Ok(hooks) => hooks,
         Err(error) => {
             let _ = ready.send(Err(error));
@@ -230,15 +252,112 @@ fn run(
         unhook(hook, mouse);
         return;
     }
+    // SAFETY: no window and no callback: the timer posts `WM_TIMER` to this thread's queue and
+    // ends with the thread. Without it the hooks are still put back by `rearm`.
+    let _ = unsafe { SetTimer(None, 0, HEALTH_CHECK_MS, None) };
     loop {
         // SAFETY: valid out-pointer; the low-level hook is called from inside this call.
         let got = unsafe { GetMessageW(&raw mut msg, None, 0, 0) };
         if got.0 <= 0 {
             break;
         }
+        match msg.message {
+            WM_READ_CAPS => read_caps(),
+            WM_REARM => put_back(&mut hook, &mut mouse),
+            WM_TIMER if input_missed() => put_back(&mut hook, &mut mouse),
+            _ => {}
+        }
     }
     unhook(hook, mouse);
     HOOKED.with(|state| *state.borrow_mut() = None);
+}
+
+/// Whether the session had input that the hooks did not see.
+fn input_missed() -> bool {
+    let mut last = LASTINPUTINFO {
+        cbSize: u32::try_from(size_of::<LASTINPUTINFO>()).unwrap_or(0),
+        dwTime: 0,
+    };
+    // SAFETY: `last` is a live struct with its size set.
+    if !unsafe { GetLastInputInfo(&raw mut last) }.as_bool() {
+        return false;
+    }
+    // SAFETY: no preconditions.
+    let now = unsafe { GetTickCount() };
+    HOOKED.with(|state| {
+        state
+            .borrow_mut()
+            .as_mut()
+            .is_some_and(|h| h.health.missed(now, last.dwTime))
+    })
+}
+
+/// Installs fresh hooks and then removes the old ones (Windows may have removed them already,
+/// then the call just fails). When the new ones cannot be installed the old ones stay.
+fn put_back(hook: &mut HHOOK, mouse: &mut Option<HHOOK>) {
+    let Ok((new_hook, new_mouse)) = install() else {
+        return;
+    };
+    unhook(
+        std::mem::replace(hook, new_hook),
+        std::mem::replace(mouse, new_mouse),
+    );
+    // Keys may have gone by unseen: what was typed before them no longer counts.
+    HOOKED.with(|state| {
+        if let Some(hooked) = state.borrow_mut().as_mut() {
+            hooked.tab.store(0, Ordering::SeqCst);
+            hooked.post(TypedEvent::Reset);
+        }
+    });
+    read_caps();
+}
+
+/// Corrects the counted Caps Lock state from the system's.
+fn read_caps() {
+    if let Some(on) = caps_lock_on() {
+        HOOKED.with(|state| {
+            if let Some(hooked) = state.borrow_mut().as_mut() {
+                hooked.classifier.set_caps(on);
+            }
+        });
+    }
+}
+
+/// The system's Caps Lock state, `None` if it cannot be read. `GetKeyState` answers from what
+/// the calling thread has read of its own message queue, and the hook thread gets no key
+/// messages: a thread that never asked before starts from the state of now.
+fn caps_lock_on() -> Option<bool> {
+    std::thread::Builder::new()
+        .name("snipdeck-caps".into())
+        // SAFETY: no preconditions; bit 0 is the toggle state.
+        .spawn(|| unsafe { GetKeyState(i32::from(VK_CAPITAL.0)) } & 1 != 0)
+        .ok()?
+        .join()
+        .ok()
+}
+
+impl Hooked {
+    /// Counts `event` and hands it to the channel; `false` when the consumer is behind.
+    fn post(&mut self, event: TypedEvent) -> bool {
+        self.sent.fetch_add(1, Ordering::SeqCst);
+        self.dropped = self.events.try_send(event).is_err();
+        if self.dropped {
+            self.lost.fetch_add(1, Ordering::SeqCst);
+        }
+        !self.dropped
+    }
+
+    /// A hook was called.
+    fn saw_input(&mut self) {
+        // SAFETY: no preconditions.
+        self.health.saw(unsafe { GetTickCount() });
+    }
+
+    /// Has the thread's own loop read Caps Lock again: too slow for a hook callback.
+    fn ask_caps(&self) {
+        // SAFETY: plain thread-message post to this thread; no pointers.
+        let _ = unsafe { PostThreadMessageW(self.thread_id, WM_READ_CAPS, WPARAM(0), LPARAM(0)) };
+    }
 }
 
 /// The foreground window's handle as a number (0 for none): lets a consumer tell that the
@@ -292,14 +411,13 @@ unsafe extern "system" fn mouse_proc(code: i32, wparam: WPARAM, lparam: LPARAM) 
             u32::try_from(wparam.0),
             Ok(WM_LBUTTONDOWN | WM_RBUTTONDOWN | WM_MBUTTONDOWN | WM_XBUTTONDOWN)
         );
-        if code >= 0 && down {
+        if code >= 0 {
             HOOKED.with(|state| {
                 if let Some(hooked) = state.borrow_mut().as_mut() {
-                    hooked.tab.store(0, Ordering::SeqCst);
-                    hooked.sent.fetch_add(1, Ordering::SeqCst);
-                    if hooked.events.try_send(TypedEvent::Reset).is_err() {
-                        hooked.lost.fetch_add(1, Ordering::SeqCst);
-                        hooked.dropped = true;
+                    hooked.saw_input();
+                    if down {
+                        hooked.tab.store(0, Ordering::SeqCst);
+                        hooked.post(TypedEvent::Reset);
                     }
                 }
             });
@@ -312,11 +430,16 @@ unsafe extern "system" fn mouse_proc(code: i32, wparam: WPARAM, lparam: LPARAM) 
 unsafe extern "system" fn keyboard_proc(code: i32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
     // A panic must not unwind across the FFI boundary; the event is simply lost.
     let swallowed = catch_unwind(AssertUnwindSafe(|| {
-        if code >= 0 && matches!(u32::try_from(wparam.0), Ok(WM_KEYDOWN | WM_SYSKEYDOWN)) {
-            // SAFETY: for a `WH_KEYBOARD_LL` call with `code >= 0`, `lparam` points to a
-            // `KBDLLHOOKSTRUCT` that is valid for the duration of the call.
-            let info = unsafe { *(lparam.0 as *const KBDLLHOOKSTRUCT) };
-            return handle(&info);
+        if code < 0 {
+            return false;
+        }
+        // SAFETY: for a `WH_KEYBOARD_LL` call with `code >= 0`, `lparam` points to a
+        // `KBDLLHOOKSTRUCT` that is valid for the duration of the call.
+        let info = unsafe { *(lparam.0 as *const KBDLLHOOKSTRUCT) };
+        match u32::try_from(wparam.0) {
+            Ok(WM_KEYDOWN | WM_SYSKEYDOWN) => return handle(&info),
+            Ok(WM_KEYUP | WM_SYSKEYUP) => key_up(&info),
+            _ => {}
         }
         false
     }))
@@ -329,15 +452,37 @@ unsafe extern "system" fn keyboard_proc(code: i32, wparam: WPARAM, lparam: LPARA
     unsafe { CallNextHookEx(None, code, wparam, lparam) }
 }
 
+/// Whether `info` is one of our own injected keys: other apps' injected keys count as typing.
+fn is_own(info: &KBDLLHOOKSTRUCT) -> bool {
+    info.flags.0 & LLKHF_INJECTED.0 != 0 && info.dwExtraInfo == crate::win_logic::OWN_INPUT_TAG
+}
+
+/// Takes one key release.
+fn key_up(info: &KBDLLHOOKSTRUCT) {
+    HOOKED.with(|state| {
+        if let Some(hooked) = state.borrow_mut().as_mut() {
+            hooked.saw_input();
+            let vk = u16::try_from(info.vkCode).unwrap_or(0);
+            if !is_own(info) && hooked.classifier.key_up(vk) {
+                hooked.ask_caps();
+            }
+        }
+    });
+}
+
 /// Takes one key press; returns whether the key must not reach the app (the hint's `Tab`).
 fn handle(info: &KBDLLHOOKSTRUCT) -> bool {
-    // Only our own injected keys are skipped; other apps' injected keys count as typing.
-    if info.flags.0 & LLKHF_INJECTED.0 != 0 && info.dwExtraInfo == crate::win_logic::OWN_INPUT_TAG {
+    let caps = HOOKED.with(|state| {
+        state.borrow_mut().as_mut().is_some_and(|h| {
+            h.saw_input();
+            h.classifier.caps()
+        })
+    });
+    if is_own(info) {
         return false;
     }
     // SAFETY: no preconditions.
     let foreground = unsafe { GetForegroundWindow() };
-    let caps = HOOKED.with(|state| state.borrow().as_ref().is_some_and(|h| h.classifier.caps()));
     let stroke = stroke_of(info, foreground, caps);
     let plain_tab = typing::is_plain_tab(stroke) && !async_down(VK_SHIFT.0);
     HOOKED.with(|state| {
@@ -353,14 +498,11 @@ fn handle(info: &KBDLLHOOKSTRUCT) -> bool {
             0
         };
         if live != 0 {
-            hooked.sent.fetch_add(1, Ordering::SeqCst);
-            if hooked.events.try_send(TypedEvent::Tab(live)).is_ok() {
+            // When the worker is behind the Tab goes on to the app, which makes anything pending
+            // stale, so the count stays raised and the worker takes it in at the reset.
+            if hooked.post(TypedEvent::Tab(live)) {
                 return true;
             }
-            // The worker is behind: the Tab goes on to the app, which makes anything pending
-            // stale, so the count stays raised and the worker takes it in at the reset.
-            hooked.lost.fetch_add(1, Ordering::SeqCst);
-            hooked.dropped = true;
         }
         let mut pending = [None, None, None];
         if hooked.dropped {
@@ -370,14 +512,13 @@ fn handle(info: &KBDLLHOOKSTRUCT) -> bool {
             if hooked.foreground != 0 {
                 pending[1] = Some(TypedEvent::Reset);
             }
+            // The user may come from a window whose keys the hook does not get.
+            hooked.ask_caps();
             hooked.foreground = foreground.0 as isize;
         }
         pending[2] = hooked.classifier.classify(stroke);
         for event in pending.into_iter().flatten() {
-            hooked.sent.fetch_add(1, Ordering::SeqCst);
-            hooked.dropped = hooked.events.try_send(event).is_err();
-            if hooked.dropped {
-                hooked.lost.fetch_add(1, Ordering::SeqCst);
+            if !hooked.post(event) {
                 break;
             }
         }

@@ -18,6 +18,9 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 [Known limits](README.md#known-limits).
 
 ### Fixed
+- **Held keys no longer change what Snipdeck types.** The Backspaces that erase a typed trigger, a template's Tab, Enter and cursor keys and a Tab given back after a suggestion go out bare: a Ctrl, Shift, Alt or Windows key you still hold is let go first. Unverified on Windows.
+- **A copied Sensitive item is always cleared at its time**, also when a paste or a capture borrowed the clipboard just then and put the copy back. Something you copy yourself meanwhile is left alone.
+- **Typed triggers keep working all day.** Windows can remove the typing hook without a word, for example after sleep; Snipdeck now notices and puts it back, and reads Caps Lock again, so a held Caps Lock or one pressed on the lock screen no longer turns your triggers to capitals. Unverified on Windows.
 - **A paste goes to the window you aimed at, or nowhere.** When Windows will not bring that window forward, or another one comes to the front, Snipdeck sends no keys: it copies the item and says so. This now covers templates from their first piece, symbols, colours and recent copies, and a paste that waited for the one before it. Unverified on Windows.
 - The paste stack stays on an item whose paste did not happen, and **Paste next** with a template's form open brings the form forward with your answers in it.
 - A quick capture keeps what you had copied until it is back on the clipboard: when another program holds the clipboard it tries again for two seconds, and says so if it never could. Unverified on Windows.

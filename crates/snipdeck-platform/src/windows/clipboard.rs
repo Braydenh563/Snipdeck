@@ -351,6 +351,15 @@ impl WinClipboard {
         forget_sensitive_paste_files();
     }
 
+    /// The sequence number the content written at `sequence` has now (see
+    /// [`win_formats::SameContent`]).
+    pub fn sequence_now_of(&mut self, sequence: u32) -> u32 {
+        self.call(move || with_owner(|owner| owner.same.now(sequence)))
+            .ok()
+            .flatten()
+            .unwrap_or(sequence)
+    }
+
     /// Empties the clipboard, whatever formats it holds, if its sequence number is still
     /// `sequence`. Whether it did.
     pub fn clear_if_sequence(&mut self, sequence: u32) -> bool {
@@ -775,6 +784,8 @@ fn wipe(bytes: &mut [u8]) {
 struct Owner {
     hwnd: HWND,
     ledger: OwnerLedger,
+    /// The numbers the content on the clipboard had before our put-backs of it.
+    same: win_formats::SameContent,
     /// The Recent inbox's listener, once installed with [`WinClipboard::watch`].
     watch: Option<Watch>,
 }
@@ -814,6 +825,7 @@ fn owner_thread(
         *cell.borrow_mut() = Some(Owner {
             hwnd,
             ledger: OwnerLedger::default(),
+            same: win_formats::SameContent::default(),
             watch: None,
         });
     });
@@ -1068,10 +1080,13 @@ fn write_job(
     }
     if placed == 0 {
         // Do not leave the clipboard empty: put the user's previous content back if we have it.
-        if let Some(snapshot) = fallback {
-            let _ = put_back(&snapshot, formats);
+        if let Some(snapshot) = &fallback {
+            let _ = put_back(snapshot, formats);
         }
         drop(open);
+        if let Some(snapshot) = &fallback {
+            note_put_back(hwnd, snapshot.sequence);
+        }
         return Err(Error::Clipboard(
             "Windows refused every clipboard format".into(),
         ));
@@ -1191,7 +1206,7 @@ fn restore_job(snapshot: &Snapshot, written: Written, formats: Formats) -> Resul
     });
     let whole = put_back(&snapshot.data, formats);
     drop(open);
-    note_own_sequence();
+    note_put_back(hwnd, snapshot.data.sequence);
     if !whole {
         // Reported, so the paste says the earlier clipboard is not back (and a sensitive item
         // that stayed is cleared like a copy). Unverified on Windows.
@@ -1216,7 +1231,7 @@ fn restore_forced_job(snapshot: &Snapshot, formats: Formats) -> Result<(), Error
     });
     let whole = put_back(&snapshot.data, formats);
     drop(open);
-    note_own_sequence();
+    note_put_back(hwnd, snapshot.data.sequence);
     if whole {
         Ok(())
     } else {
@@ -1226,11 +1241,25 @@ fn restore_forced_job(snapshot: &Snapshot, formats: Formats) -> Result<(), Error
     }
 }
 
-/// Records the clipboard's sequence number, read after the write was closed, as ours.
-fn note_own_sequence() {
-    // SAFETY: no preconditions.
-    let sequence = unsafe { GetClipboardSequenceNumber() };
-    with_owner(|owner| owner.ledger.wrote(sequence));
+/// Records the clipboard's sequence number, read after the write was closed, as ours, and as the
+/// new number of the content the snapshot found at `from` (also when only part of it went back:
+/// that part is still the same content). Not the second when the clipboard has another owner by
+/// now, whose number this may be.
+fn note_put_back(hwnd: HWND, from: u32) {
+    // SAFETY: no preconditions. The owner is read after the number: still ours means nobody
+    // emptied the clipboard before the number was read.
+    let (sequence, ours) = unsafe {
+        (
+            GetClipboardSequenceNumber(),
+            GetClipboardOwner().ok() == Some(hwnd),
+        )
+    };
+    with_owner(|owner| {
+        owner.ledger.wrote(sequence);
+        if ours {
+            owner.same.put_back(from, sequence);
+        }
+    });
 }
 
 /// Places `snapshot`'s formats now, with the markers (unless it is empty). The clipboard must be

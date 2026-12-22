@@ -256,6 +256,7 @@ pub struct Binding {
     tray: Rc<dyn Fn(TrayEvent)>,
     system_look: Rc<dyn Fn(SystemLook)>,
     session_locked: Rc<dyn Fn()>,
+    session_resumed: Rc<dyn Fn()>,
     clipboard_changed: Rc<dyn Fn(snipdeck_platform::clipboard_watch::ClipboardChange)>,
     typed_trigger: Rc<dyn Fn(crate::typing_worker::Out)>,
     frame_changed: Rc<FrameFn>,
@@ -344,6 +345,12 @@ impl Binding {
     /// locks now.
     pub fn session_locked(&self) {
         (self.session_locked)();
+    }
+
+    /// Windows woke up, was unlocked or connected to: what it may have dropped meanwhile is put
+    /// back.
+    pub fn session_resumed(&self) {
+        (self.session_resumed)();
     }
 
     /// Windows' light / dark or high-contrast state is `look` (read at start-up, and again on
@@ -1146,6 +1153,10 @@ where
         redraw_all();
     }
 
+    fn session_resumed(self: &Rc<Self>) {
+        self.controller.borrow_mut().session_resumed();
+    }
+
     /// Keeps one timer running while a master password is set and the library is open; the
     /// controller's clock decides whether the idle time is up. Using the library moves the
     /// deadline, so the timer may fire early and then waits again for what is left.
@@ -1880,6 +1891,10 @@ where
             session_locked: {
                 let core = Rc::clone(&core);
                 Rc::new(move || core.session_locked())
+            },
+            session_resumed: {
+                let core = Rc::clone(&core);
+                Rc::new(move || core.session_resumed())
             },
             clipboard_changed: {
                 let core = Rc::clone(&core);

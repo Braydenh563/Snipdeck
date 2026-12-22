@@ -178,8 +178,10 @@ pub fn classify(stroke: Stroke) -> Option<TypedEvent> {
 /// has no precomposed form with that accent is swallowed (a reset) rather than guessed. Bare
 /// modifiers in between change nothing.
 ///
-/// Caps Lock is tracked here: the hook thread has no message queue of its own, so asking the
-/// system for the toggle state on that thread can be stale.
+/// Caps Lock is tracked here: asking the system for the toggle state on the hook thread can be
+/// stale. The count follows the first press only (Windows repeats a held key but toggles once),
+/// and the hook corrects it ([`set_caps`](Self::set_caps)) from a true reading whenever it may
+/// have missed or misread something.
 #[derive(Debug, Default, Clone, Copy)]
 pub struct Classifier {
     /// A dead key was just pressed.
@@ -187,6 +189,8 @@ pub struct Classifier {
     /// The accent that dead key left, when the layout reported one.
     accent: Option<char>,
     caps: bool,
+    /// Caps Lock is held: its repeats toggle nothing.
+    caps_held: bool,
 }
 
 impl Classifier {
@@ -205,6 +209,25 @@ impl Classifier {
         }
     }
 
+    /// Caps Lock is `on`, as the system reports it now.
+    pub fn set_caps(&mut self, on: bool) {
+        self.caps = on;
+    }
+
+    /// The key `vk` went up. Returns whether the system's Caps Lock state is worth reading
+    /// again: after every Caps Lock press (another program may have kept it from Windows), and
+    /// after a Shift while the lock is on (a Windows setting lets Shift turn it off).
+    pub fn key_up(&mut self, vk: u16) -> bool {
+        match vk {
+            VK_CAPITAL => {
+                self.caps_held = false;
+                true
+            }
+            VK_SHIFT | VK_LSHIFT | VK_RSHIFT => self.caps,
+            _ => false,
+        }
+    }
+
     /// Whether Caps Lock is on, counting the presses seen so far.
     #[must_use]
     pub fn caps(&self) -> bool {
@@ -213,7 +236,7 @@ impl Classifier {
 
     /// Like [`classify`].
     pub fn classify(&mut self, stroke: Stroke) -> Option<TypedEvent> {
-        if stroke.vk == VK_CAPITAL {
+        if stroke.vk == VK_CAPITAL && !std::mem::replace(&mut self.caps_held, true) {
             self.caps = !self.caps;
         }
         let event = classify(stroke)?;
@@ -227,6 +250,55 @@ impl Classifier {
             return Some(compose(accent, c).map_or(TypedEvent::Reset, TypedEvent::Char));
         }
         Some(event)
+    }
+}
+
+/// Whether the low-level hooks still get input. Windows removes a hook that answered too late and
+/// says nothing (Microsoft Learn, "LowLevelKeyboardProc"), so the only sign is input the session
+/// had (`GetLastInputInfo`) and the hooks did not see. Times are Windows tick counts in
+/// milliseconds, which wrap after 49 days.
+#[derive(Debug, Clone, Copy)]
+pub struct HookHealth {
+    seen: u32,
+    /// When the hooks were last put back because input was missed.
+    put_back: Option<u32>,
+}
+
+impl HookHealth {
+    /// How far the session's last input may be ahead of the last one the hooks saw: more than
+    /// the second Windows gives a hook at most.
+    const SLACK_MS: i32 = 1500;
+    /// The hooks never see some input (a window that runs as administrator, touch), so they are
+    /// put back at most this often for missed input.
+    const REST_MS: u32 = 60_000;
+
+    /// Hooks installed at `now`.
+    #[must_use]
+    pub fn new(now: u32) -> Self {
+        Self {
+            seen: now,
+            put_back: None,
+        }
+    }
+
+    /// A hook was called at `now`.
+    pub fn saw(&mut self, now: u32) {
+        self.seen = now;
+    }
+
+    /// Whether the hooks must be put back: the session's last input, at `last_input`, never
+    /// reached them. A "yes" counts as done at `now`.
+    pub fn missed(&mut self, now: u32, last_input: u32) -> bool {
+        let ahead = last_input.wrapping_sub(self.seen).cast_signed();
+        let rested = self
+            .put_back
+            .is_none_or(|at| now.wrapping_sub(at) >= Self::REST_MS);
+        let missed = ahead > Self::SLACK_MS && rested;
+        if missed {
+            self.put_back = Some(now);
+            self.seen = now;
+        }
+        missed
     }
 }
 
@@ -571,9 +643,65 @@ mod tests {
         assert!(c.caps());
         assert_eq!(c.classify(stroke(VK_CAPITAL, Translation::Nothing)), None);
         assert!(!c.caps());
+        c.key_up(VK_CAPITAL);
         c.classify(stroke(VK_CAPITAL, Translation::Nothing));
         assert!(c.caps());
         assert!(!Classifier::new().caps());
+    }
+
+    #[test]
+    fn a_held_caps_lock_toggles_once() {
+        let mut c = Classifier::new();
+        for _ in 0..4 {
+            assert_eq!(c.classify(stroke(VK_CAPITAL, Translation::Nothing)), None);
+            assert!(
+                c.caps(),
+                "Windows toggles at the first press, not at the repeats"
+            );
+        }
+        assert!(c.key_up(VK_CAPITAL), "the true state is read again");
+        assert!(c.caps());
+        c.classify(stroke(VK_CAPITAL, Translation::Nothing));
+        assert!(!c.caps());
+    }
+
+    #[test]
+    fn a_shift_that_may_have_turned_caps_lock_off_asks_for_the_true_state() {
+        let mut c = Classifier::with_caps(true);
+        for shift in [VK_SHIFT, VK_LSHIFT, VK_RSHIFT] {
+            assert!(c.key_up(shift));
+        }
+        assert!(!c.key_up(0x41));
+        c.set_caps(false);
+        assert!(!c.caps());
+        assert!(!c.key_up(VK_LSHIFT), "nothing to turn off");
+    }
+
+    #[test]
+    fn hooks_that_missed_input_are_put_back_and_not_over_and_over() {
+        // Near the wrap of the tick count, which must not matter.
+        let start = u32::MAX - 5_000;
+        let at = |ms: u32| start.wrapping_add(ms);
+        let mut health = HookHealth::new(start);
+        health.saw(at(4_000));
+        assert!(!health.missed(at(10_000), at(4_010)), "seen by the hooks");
+        assert!(!health.missed(at(900_000), at(4_010)), "nobody typed since");
+        assert!(health.missed(at(910_000), at(909_000)), "typed, not seen");
+        assert!(!health.missed(at(915_000), at(914_000)), "just put back");
+        health.saw(at(916_000));
+        assert!(!health.missed(at(990_000), at(916_000)), "they work again");
+        assert!(health.missed(at(1_000_000), at(999_000)), "lost once more");
+    }
+
+    #[test]
+    fn an_input_time_before_the_last_one_seen_is_not_missed_input() {
+        // Learn, GetLastInputInfo: the tick count "is not guaranteed to be incremental".
+        let mut health = HookHealth::new(50_000);
+        assert!(!health.missed(60_000, 10));
+        assert!(
+            !health.missed(60_000, 51_000),
+            "within the time a hook may take"
+        );
     }
 
     #[test]

@@ -327,8 +327,14 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
         on_clipboard_change: Box::new(|change| on_ui_thread(move |b| b.clipboard_changed(change))),
         on_typed: Box::new(|typed| on_ui_thread(move |b| b.typed_trigger(typed))),
         on_session_lock: Box::new(|| on_ui_thread(Binding::session_locked)),
-        // A wake, unlock or remote connect: failed hotkeys are tried again at once (PLATFORM-4).
-        on_session_resume: Box::new(|| on_ui_thread(|_| retry_hotkeys(true))),
+        // A wake, unlock or remote connect: failed hotkeys are tried again at once (PLATFORM-4),
+        // and the typing hook, which Windows may have dropped, is put back.
+        on_session_resume: Box::new(|| {
+            on_ui_thread(|b| {
+                retry_hotkeys(true);
+                b.session_resumed();
+            });
+        }),
         on_look_changed: {
             let look = Arc::clone(&look);
             // Read on the UI thread: the value is fresher than the one the watcher saw.

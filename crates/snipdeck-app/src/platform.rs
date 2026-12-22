@@ -271,7 +271,7 @@ mod imp {
                 Arc::new(snipdeck_platform::windows::typing_hook::foreground_window),
                 Arc::new(|| {
                     use snipdeck_platform::{
-                        keys::{Key, KeyEvent},
+                        keys::{Key, KeyEvent, unmodified},
                         pipeline::Keyboard,
                     };
                     let tab = |down| KeyEvent {
@@ -279,8 +279,9 @@ mod imp {
                         down,
                     };
                     // The hook ignores injected keys, so this Tab is not swallowed again.
-                    let _ = snipdeck_platform::windows::keyboard::WinKeyboard
-                        .send(&[tab(true), tab(false)]);
+                    let mut keyboard = snipdeck_platform::windows::keyboard::WinKeyboard;
+                    let held = keyboard.held_modifiers();
+                    let _ = keyboard.send(&unmodified(held, [tab(true), tab(false)]));
                 }),
                 generation,
             );
@@ -337,6 +338,12 @@ mod imp {
                 drop(running.worker);
             }
             true
+        }
+
+        fn rearm(&mut self) {
+            if let Some(running) = &self.running {
+                running.hook.rearm();
+            }
         }
 
         fn set_triggers(&mut self, matcher: Matcher, candidates: Vec<Candidate>) {

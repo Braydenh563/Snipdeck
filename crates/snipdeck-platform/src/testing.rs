@@ -80,6 +80,10 @@ pub struct FakeClipboard {
     pub held_files: Vec<String>,
     /// The Explorer copy holds more files than a paste takes (`ClipFiles::TooMany`).
     pub files_too_many: bool,
+    /// The sequence number at the last `snapshot`.
+    pub snapshot_sequence: u32,
+    /// The numbers the content on the clipboard had before it was put back.
+    pub same_content: crate::win_formats::SameContent,
     /// The sequence number right after the latest write.
     pub write_sequence: Option<u32>,
     /// How many clears fail with "busy" before one works (the clipboard is open elsewhere).
@@ -138,6 +142,9 @@ impl FakeClipboard {
         self.current_idx = self.snapshot_idx;
         self.known_len = self.written.len();
         self.restored = Some(self.snapshot_excluded);
+        self.sequence += 1;
+        self.same_content
+            .put_back(self.snapshot_sequence, self.sequence);
     }
 
     /// Whether this write may go through (uses up one of `writes_left`).
@@ -172,6 +179,7 @@ impl Clipboard for FakeClipboard {
         } else {
             self.snapshot_len = self.written.len();
             self.snapshot_idx = self.index();
+            self.snapshot_sequence = self.sequence;
             self.snapshot_excluded = self.content_excluded();
             Ok(())
         }
