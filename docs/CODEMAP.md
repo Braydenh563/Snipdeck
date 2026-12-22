@@ -12684,11 +12684,11 @@ free_item | crates/snipdeck-store/src/triggers.rs:104
 TriggerBook | crates/snipdeck-store/src/triggers.rs:116
 impl TriggerBook | crates/snipdeck-store/src/triggers.rs:125
 read | crates/snipdeck-store/src/triggers.rs:126
-holder | crates/snipdeck-store/src/triggers.rs:152
-len | crates/snipdeck-store/src/triggers.rs:158
-is_empty | crates/snipdeck-store/src/triggers.rs:164
-set | crates/snipdeck-store/src/triggers.rs:169
-set_trigger | crates/snipdeck-store/src/triggers.rs:219
+holder | crates/snipdeck-store/src/triggers.rs:158
+len | crates/snipdeck-store/src/triggers.rs:164
+is_empty | crates/snipdeck-store/src/triggers.rs:170
+set | crates/snipdeck-store/src/triggers.rs:175
+set_trigger | crates/snipdeck-store/src/triggers.rs:225
 
 ### crates/snipdeck-symbols/src/art.rs
 
@@ -14080,7 +14080,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-store/tests/tag_merge.rs` | 3 |
 | `crates/snipdeck-store/tests/tags.rs` | 15 |
 | `crates/snipdeck-store/tests/trash.rs` | 39 |
-| `crates/snipdeck-store/tests/triggers.rs` | 12 |
+| `crates/snipdeck-store/tests/triggers.rs` | 13 |
 | `crates/snipdeck-symbols/src/blank.rs` (inline) | 3 |
 | `crates/snipdeck-symbols/tests/art.rs` | 5 |
 | `crates/snipdeck-symbols/tests/audit_symbols.rs` | 15 |
