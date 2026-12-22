@@ -195,3 +195,13 @@ lock. Measured with saves every 100 ms beside each, on 10,000 items in an 813 Mi
 
 Every open also tries to fold the write-ahead log (a quit while a worker was reading can leave
 removed text in it). With nothing to fold, opening that library took 0.4 to 1.5 ms.
+
+## The search rebuild of an old library
+
+A library older than database format 11 has its search index rebuilt the first time it is opened, behind the
+"Updating your library…" window. 10,000 texts of 2,000 characters: **1.7 s** (2026-12-22, a Linux cloud
+container, unoptimised build with `CARGO_PROFILE_DEV_OPT_LEVEL=3`; not measured on Windows).
+
+```sh
+CARGO_PROFILE_DEV_OPT_LEVEL=3 cargo test -p snipdeck-store --lib time_the_search_rebuild -- --ignored --nocapture
+```

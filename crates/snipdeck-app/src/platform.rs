@@ -111,6 +111,13 @@ mod imp {
             monitor_under(x, y)
         }
 
+        fn display(&self, id: &str) -> Option<Monitor> {
+            screen::monitors()
+                .iter()
+                .map(monitor_of)
+                .find(|m| Monitor::same_display(&m.id, id))
+        }
+
         fn fullscreen_on(&self, monitor: &Monitor) -> bool {
             // Any point of the monitor names it: the middle of its work area.
             let area = monitor.work_area;
@@ -156,19 +163,22 @@ mod imp {
 
     /// The monitor under a physical point (the nearest one outside them all).
     fn monitor_under(x: i32, y: i32) -> Option<Monitor> {
-        let facts = screen::monitor_at(x, y)?;
+        screen::monitor_at(x, y).map(|facts| monitor_of(&facts))
+    }
+
+    fn monitor_of(facts: &screen::MonitorFacts) -> Monitor {
         let area = |r: snipdeck_platform::route::ScreenRect| Rect {
             x: r.x,
             y: r.y,
             w: r.w,
             h: r.h,
         };
-        Some(Monitor::on(
+        Monitor::on(
             &facts.device,
             area(facts.bounds),
             area(facts.work_area),
             facts.scale,
-        ))
+        )
     }
 
     struct Hotkeys(HotkeyService);
@@ -271,7 +281,7 @@ mod imp {
                 Arc::new(snipdeck_platform::windows::typing_hook::foreground_window),
                 Arc::new(|| {
                     use snipdeck_platform::{
-                        keys::{Key, KeyEvent},
+                        keys::{Key, KeyEvent, unmodified},
                         pipeline::Keyboard,
                     };
                     let tab = |down| KeyEvent {
@@ -279,8 +289,13 @@ mod imp {
                         down,
                     };
                     // The hook ignores injected keys, so this Tab is not swallowed again.
-                    let _ = snipdeck_platform::windows::keyboard::WinKeyboard
-                        .send(&[tab(true), tab(false)]);
+                    let mut keyboard = snipdeck_platform::windows::keyboard::WinKeyboard;
+                    let held = keyboard.held_modifiers();
+                    if held.alt || held.win {
+                        // Alt+Tab is under way: letting go of Alt here would end it.
+                        return;
+                    }
+                    let _ = keyboard.send(&unmodified(held, [tab(true), tab(false)]));
                 }),
                 generation,
             );
@@ -337,6 +352,12 @@ mod imp {
                 drop(running.worker);
             }
             true
+        }
+
+        fn rearm(&mut self) {
+            if let Some(running) = &self.running {
+                running.hook.rearm();
+            }
         }
 
         fn set_triggers(&mut self, matcher: Matcher, candidates: Vec<Candidate>) {
@@ -431,7 +452,9 @@ mod imp {
                 Err(e) => return Err(format!("single-instance guard: {e}")),
             }
         }
-        let clipboard = WinClipboard::new().map_err(|e| format!("clipboard service: {e}"))?;
+        // Without an instance there is no other copy to keep apart from.
+        let clipboard = WinClipboard::new(instance.map_or("single", |i| i.id))
+            .map_err(|e| format!("clipboard service: {e}"))?;
         // The Recent inbox's listener (UNVERIFIED on Windows). It reads nothing until the
         // controller opens the gate, which it does only for an opted-in, unpaused inbox.
         let recent_gate = WatchGate::new();

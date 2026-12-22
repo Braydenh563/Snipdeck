@@ -2,15 +2,17 @@
 //! a template, the answers typed so far, and the live preview. Pure data; the binding copies it
 //! into the `TemplateFillWindow` and the controller re-runs the use with [`FillModel::answers`].
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use snipdeck_core::{
     ItemId, Timestamp, UseMode,
     template::{
-        DateStyle, Locale, MomentFormats, Prompt, PromptKind, RenderContext, TOGGLE_ON, Template,
-        TimeZone, parse_number, parse_pick_date, transform::Transform,
+        DateStyle, Locale, MomentFormats, NumberError, Prompt, PromptKind, RenderContext,
+        TOGGLE_ON, Template, TimeZone, parse_pick_date, read_number, transform::Transform,
     },
 };
+
+use crate::last_answers::LastAnswers;
 
 /// How a field is answered.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -21,7 +23,7 @@ pub enum FieldKind {
     Choice,
     /// Free text over several lines (`{multiline:Name|default}`).
     Multiline,
-    /// A number (`{number:Name|default}`), typed with `.` or `,` as the decimal mark.
+    /// A number (`{number:Name|default}`), read by the user's number format.
     Number,
     /// A day typed in the locale's order or as `YYYY-MM-DD` (`{pickdate:Name|FORMAT}`); left
     /// empty it is today.
@@ -39,6 +41,8 @@ pub enum Missing {
     BadDate,
     /// A number field holds something that is not a number.
     BadNumber,
+    /// A number field holds digits that can be read more than one way.
+    UnclearNumber,
 }
 
 /// One field of the form.
@@ -73,6 +77,18 @@ pub struct FillModel {
     locale: Locale,
     formats: MomentFormats,
     selection: Option<String>,
+    /// The value each field started with: a field that still holds it was not answered yet.
+    initial: Vec<String>,
+    /// What "Use last answers" would put in each field: the answers of one earlier form, chosen when this one opened.
+    offered: Vec<Option<String>>,
+    /// The templates those answers were given to.
+    offered_from: BTreeSet<ItemId>,
+    /// The templates the answers in this form come from: its own, and those of the offer once it was taken.
+    sources: BTreeSet<ItemId>,
+    /// The fields the user set, also one set back to what the template put there.
+    touched: Vec<bool>,
+    /// The library locked while the form was open: its answers are not kept.
+    answers_not_kept: bool,
 }
 
 impl FillModel {
@@ -86,7 +102,9 @@ impl FillModel {
         template: Template,
         locale: Locale,
     ) -> Self {
-        let fields = template.prompts().into_iter().map(field_of).collect();
+        let fields: Vec<Field> = template.prompts().into_iter().map(field_of).collect();
+        let touched = vec![false; fields.len()];
+        let initial = fields.iter().map(|f| f.value.clone()).collect();
         let mut model = Self {
             item,
             mode,
@@ -97,6 +115,12 @@ impl FillModel {
             locale,
             formats: MomentFormats::default(),
             selection: None,
+            initial,
+            offered: Vec::new(),
+            offered_from: BTreeSet::new(),
+            sources: BTreeSet::from([item]),
+            touched,
+            answers_not_kept: false,
         };
         model.refresh_enabled();
         model
@@ -187,6 +211,7 @@ impl FillModel {
         let Some(field) = self.fields.get_mut(index) else {
             return;
         };
+        self.touched[index] = true;
         match field.kind {
             FieldKind::Choice => {
                 let Some(chosen) = field.options.iter().position(|o| o == value) else {
@@ -204,6 +229,101 @@ impl FillModel {
         }
         value.clone_into(&mut field.value);
         self.refresh_enabled();
+    }
+
+    /// Offers the answers of the earlier form in `last` that fits best (see [`LastAnswers::offer`]).
+    #[must_use]
+    pub fn with_last(mut self, last: &LastAnswers) -> Self {
+        if let Some((from, answers)) = last.offer(&self) {
+            self.offered = answers;
+            self.offered_from = from.clone();
+        }
+        self
+    }
+
+    /// The lock: this form offers nothing any more, and its own answers are not to be kept.
+    pub fn forget_answers(&mut self) {
+        self.offered.clear();
+        self.answers_not_kept = true;
+    }
+
+    /// Whether the answers may be kept for the next form.
+    #[must_use]
+    pub fn keeps_answers(&self) -> bool {
+        !self.answers_not_kept
+    }
+
+    /// The templates the offered answers were given to.
+    #[must_use]
+    pub fn offered_from(&self) -> &BTreeSet<ItemId> {
+        &self.offered_from
+    }
+
+    /// The templates the answers in this form come from.
+    #[must_use]
+    pub fn sources(&self) -> &BTreeSet<ItemId> {
+        &self.sources
+    }
+
+    /// Fills in what [`last_answers`](Self::last_answers) offers, and returns it.
+    pub fn use_last_answers(&mut self) -> Vec<(usize, String)> {
+        let answers = self.last_answers();
+        for (index, value) in &answers {
+            self.set_value(*index, value);
+        }
+        if !answers.is_empty() {
+            self.sources.extend(&self.offered_from);
+        }
+        answers
+    }
+
+    /// Where the keyboard goes after that: the first question still open, else the last field. Never a field
+    /// that is switched off.
+    #[must_use]
+    pub fn next_open(&self) -> Option<usize> {
+        let on = |field: &Field| field.enabled;
+        self.fields
+            .iter()
+            .position(|f| on(f) && f.kind != FieldKind::Toggle && f.value.trim().is_empty())
+            .or_else(|| self.fields.iter().rposition(on))
+    }
+
+    /// Whether the user answered field `index`. Picking what was already there is an answer too; a
+    /// box emptied, also of what the template put there, is not.
+    #[must_use]
+    pub fn is_answered(&self, index: usize) -> bool {
+        self.fields.get(index).is_some_and(|field| {
+            let picked = matches!(field.kind, FieldKind::Toggle | FieldKind::Choice);
+            (self.touched[index] || self.initial.get(index) != Some(&field.value))
+                && (picked || !field.value.trim().is_empty())
+        })
+    }
+
+    /// What "Use last answers" would fill in now, by field: never one the user answered, nor one in a
+    /// section that stays left out.
+    #[must_use]
+    pub fn last_answers(&self) -> Vec<(usize, String)> {
+        self.fitting(&self.offered)
+    }
+
+    /// What of `answers` (one per field) would go in: see [`last_answers`](Self::last_answers).
+    pub(crate) fn fitting(&self, answers: &[Option<String>]) -> Vec<(usize, String)> {
+        let open: Vec<(usize, String)> = answers
+            .iter()
+            .enumerate()
+            .filter(|(i, _)| !self.is_answered(*i))
+            .filter_map(|(i, value)| Some((i, value.clone()?)))
+            .collect();
+        if open.is_empty() {
+            return open;
+        }
+        let mut filled = self.clone();
+        for (i, value) in &open {
+            filled.set_value(*i, value);
+        }
+        open.into_iter()
+            .filter(|(i, _)| filled.fields[*i].enabled)
+            .collect()
     }
 
     /// The day field `index` holds, as (year, month, day), if it is a date field with a real
@@ -244,7 +364,9 @@ impl FillModel {
     /// Missing values leave their fields as they are.
     pub fn set_values(&mut self, values: &[String]) {
         for (index, value) in values.iter().enumerate() {
-            self.set_value(index, value);
+            if self.fields.get(index).is_some_and(|f| f.value != *value) {
+                self.set_value(index, value);
+            }
         }
     }
 
@@ -267,9 +389,12 @@ impl FillModel {
                     Missing::BadDate
                 } else if f.kind == FieldKind::Number
                     && !value.is_empty()
-                    && parse_number(value).is_none()
+                    && let Err(why) = read_number(value, &self.locale)
                 {
-                    Missing::BadNumber
+                    match why {
+                        NumberError::NotANumber => Missing::BadNumber,
+                        NumberError::Unclear => Missing::UnclearNumber,
+                    }
                 } else {
                     return None;
                 };
@@ -293,18 +418,32 @@ impl FillModel {
             .collect()
     }
 
-    /// The template as it would be pasted with the answers so far (a field not answered yet
-    /// is empty in it). Each `{uuid}` shows as [`preview_uuid`], which the window replaces with
-    /// a translated "(new ID)": the real one is drawn when the paste happens.
+    /// The template as it would be pasted with the answers so far, except that a blank still to
+    /// be filled shows as `‹name›`, so the gap is seen before the text is sent; the paste takes
+    /// [`FillModel::answers`] and never has it. Each `{uuid}` shows as [`preview_uuid`], which the
+    /// window replaces with a translated "(new ID)": the real one is drawn when the paste happens.
     #[must_use]
     pub fn preview(&self, now: Timestamp, tz: &TimeZone) -> String {
         let answers = self.answers();
+        let gaps: BTreeSet<String> = self
+            .fields
+            .iter()
+            .filter(|f| {
+                let typed = matches!(
+                    f.kind,
+                    FieldKind::Text | FieldKind::Multiline | FieldKind::Number
+                );
+                typed && f.required && f.enabled && f.value.trim().is_empty()
+            })
+            .map(|f| f.label.clone())
+            .collect();
         let uuids = vec![PREVIEW_UUID_BYTES; self.template.uuid_count()];
         let mut ctx = RenderContext::new(now, &answers)
             .with_tz(tz.clone())
             .with_locale(self.locale)
             .with_moment_formats(self.formats.clone())
-            .with_uuids(&uuids);
+            .with_uuids(&uuids)
+            .with_gaps(&gaps);
         if let Some(selection) = &self.selection {
             ctx = ctx.with_selection(selection);
         }
@@ -412,7 +551,7 @@ mod tests {
             .with_formats(MomentFormats::new(Some("%-d %B %Y"), None, Some("%F %R")));
         assert_eq!(
             preview(&m),
-            " 18 October 2026 2026-10-18 09:00 19 October 2026 Sunday"
+            "‹Who› 18 October 2026 2026-10-18 09:00 19 October 2026 Sunday"
         );
         // No setting: the locale writes it, as before.
         assert_eq!(preview(&form("{date}")), "10/18/2026");
@@ -451,9 +590,31 @@ mod tests {
     }
 
     #[test]
+    fn an_unfilled_blank_shows_its_name_in_the_preview_and_is_never_pasted_that_way() {
+        let mut m = form(
+            "{field:Who}|{number:Qty} at {calc:Qty*2}|{multiline:Note}|{field:Opt|}|{pickdate:On}",
+        );
+        assert_eq!(preview(&m), "‹Who›|‹Qty› at 0|‹Note›||10/18/2026");
+        // Only spaces is still unfilled.
+        m.set_value(0, "  ");
+        assert!(preview(&m).starts_with("‹Who›|"));
+        assert_eq!(m.answers()["Qty"], "", "the marker is the preview's alone");
+        // An unticked section asks nothing, so it shows no marker either.
+        let m = form("a{optional:PS} {field:Why}{/optional}b");
+        assert_eq!(preview(&m), "ab");
+        // A transformed repeat of an unfilled blank shows the same marker: a slug or an
+        // encoding of it would look like something that had been filled in.
+        let mut m =
+            form("{field:Client Name} {value:Client Name|slug}|{value:Client Name|urlencode}");
+        assert_eq!(preview(&m), "‹Client Name› ‹Client Name›|‹Client Name›");
+        m.set_value(0, "Ada Lee");
+        assert_eq!(preview(&m), "Ada Lee ada-lee|Ada%20Lee");
+    }
+
+    #[test]
     fn typing_fills_the_answers_and_the_preview_follows() {
         let mut m = form("Hi {field:Name}, see you {choice:When|today|tomorrow}.");
-        assert_eq!(preview(&m), "Hi , see you today.");
+        assert_eq!(preview(&m), "Hi ‹Name›, see you today.");
         m.set_value(0, "Ada");
         m.set_value(1, "tomorrow");
         assert_eq!(preview(&m), "Hi Ada, see you tomorrow.");
@@ -674,6 +835,17 @@ mod tests {
         assert_eq!(m.first_missing(), None);
         m.set_value(1, "three");
         assert_eq!(m.first_missing(), Some((1, Missing::BadNumber)));
+    }
+
+    #[test]
+    fn a_number_the_users_format_cannot_read_for_sure_stops_the_form() {
+        let mut m = form_in("{number:Qty} = {calc:Qty*2}", "fr");
+        m.set_value(0, "1.000");
+        assert_eq!(m.first_missing(), Some((0, Missing::UnclearNumber)));
+        assert_eq!(preview(&m), "1.000 = #NUM!");
+        m.set_value(0, "1 000");
+        assert_eq!(m.first_missing(), None);
+        assert_eq!(preview(&m), "1 000 = 2000");
     }
 
     #[test]

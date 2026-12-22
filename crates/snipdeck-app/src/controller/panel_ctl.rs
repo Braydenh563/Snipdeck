@@ -105,8 +105,8 @@ where
 
     /// The Main window was moved, resized, maximised or restored: remembers where it is, to
     /// be written after the quiet time and restored the next time it opens.
-    pub fn remember_main_window(&mut self, place: crate::settings::WindowPlace) {
-        self.update_settings(|s| s.main_window = Some(place));
+    pub fn remember_main_window(&mut self, place: &crate::settings::WindowPlace) {
+        self.update_settings(|s| s.main_window = Some(place.clone()));
     }
 
     /// The Main sidebar was dragged to `width` (logical pixels at 100 % text size; clamped).
@@ -605,6 +605,7 @@ where
     /// Reads the library again into the Panel (and tells the Main window to).
     pub(super) fn refresh_panel(&mut self) -> snipdeck_store::Result<()> {
         self.clear_colour_caches();
+        self.prune_answers();
         self.main.mark_stale();
         self.sync_typing(false);
         #[cfg(test)]

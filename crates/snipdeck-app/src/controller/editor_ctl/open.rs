@@ -97,9 +97,56 @@ where
             });
             return;
         };
+        self.open_text_in(
+            list,
+            self.cursor_anchor(origin),
+            text,
+            title,
+            kind,
+            sensitive,
+        );
+    }
+
+    /// The template worked out from the selected items, in the editor on a new item of `list`.
+    pub(in crate::controller) fn open_learned_template(
+        &mut self,
+        list: ListId,
+        text: &str,
+        title: &str,
+        sensitive: bool,
+    ) {
+        if self.raise_item_editor() {
+            return;
+        }
+        let after = self.cursor_anchor(Origin::Main);
+        // A title is never encrypted: a sensitive one is left for the user to give.
+        let title = if sensitive { "" } else { title };
+        self.open_text_in(
+            list,
+            after,
+            text,
+            title,
+            Some(ItemKind::Template),
+            sensitive,
+        );
+        if let Some(slot) = &mut self.item_editor {
+            slot.learned = true;
+        }
+    }
+
+    /// Opens the editor on a new item in `list`, after `after`, that holds what the caller gives.
+    fn open_text_in(
+        &mut self,
+        list: ListId,
+        after: Option<ItemId>,
+        text: &str,
+        title: &str,
+        kind: Option<ItemKind>,
+        sensitive: bool,
+    ) {
         match self.new_slot(list) {
             Ok(mut slot) => {
-                slot.insert_after = self.cursor_anchor(origin);
+                slot.insert_after = after;
                 if !text.trim().is_empty() {
                     slot.fields.kind =
                         kind.unwrap_or_else(|| crate::paste_create::kind_of_text(text));
@@ -247,7 +294,7 @@ where
     }
 
     /// Brings an open editor to the front. True when there was one.
-    pub(super) fn raise_item_editor(&mut self) -> bool {
+    pub(in crate::controller) fn raise_item_editor(&mut self) -> bool {
         match self.item_editor.as_mut() {
             Some(slot) => {
                 slot.raise += 1;
@@ -344,6 +391,8 @@ where
             drop_formats: false,
             opened: None,
             insert_after: None,
+            learned: false,
+            made: None,
             stamp: None,
             draft_base: None,
             attachment: None,
@@ -443,6 +492,8 @@ where
             drop_formats: false,
             opened: Some(item.clone()),
             insert_after: None,
+            learned: false,
+            made: None,
             stamp: Some(item.updated_at.to_string()),
             draft_base: None,
             attachment,

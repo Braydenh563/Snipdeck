@@ -75,6 +75,13 @@ that setting). A copy (`Shift+Enter`, or no target window) keeps the formatting 
 A template is an item whose text has placeholders. Snipdeck fills them in when you use the item. In the
 editor, the **Placeholders** list inserts one for you.
 
+**The short way.** You do not have to type a placeholder to have Snipdeck ask for something. In a Text, Code or Template item, select the part of the text that
+changes, such as a customer's name, press **Ask each time…** above the text and name the question. The item becomes a
+template that asks for it at each use, with the words you selected already filled in. When the same words are elsewhere in the text,
+one tick puts the answer there as well. **Undo**, or Ctrl+Z straight after, brings the text and the kind back. (Texts over 16 KB open in parts and do not offer it.)
+
+To turn something you have already written into a blank, select it and choose a placeholder. For `{field:…}` and `{number:…}` the selected words are replaced and the name is selected, so you can type what the fill form should call it. `{choice:…}` keeps them as the first option, `{multiline:…}` as the default, and `{optional:…}` wraps them. Where a placeholder cannot take the words (a paragraph for a one-line blank, or a sum or value of another blank), it goes in after them. `Ctrl+Z` right after takes it back.
+
 | Placeholder | What you get |
 |---|---|
 | `{date}`, `{time}`, `{datetime}` | Today's date, the time, or both, written the way you choose in Settings > Typing (your computer's regional format until you change it). Add `:FORMAT` for your own, such as `{datetime:%d %B %Y}` |
@@ -86,7 +93,7 @@ editor, the **Placeholders** list inserts one for you.
 | `{field:Name}` or `{field:Name\|default}` | Asks you for a value each time. `{field:Name\|}` may be left empty. |
 | `{choice:Name\|a\|b}` | Asks you to pick one of the options. Put `*` before the option to start on, such as `{choice:Size\|S\|*M\|L}`; an empty option (`{choice:Size\|\|S\|M}`) is "(none)". |
 | `{multiline:Name}` or `{multiline:Name\|default}` | Asks for text over several lines |
-| `{number:Name}` or `{number:Name\|default}` | Asks for a number; `.` or `,` is the decimal mark |
+| `{number:Name}` or `{number:Name\|default}` | Asks for a number, read the way your PC writes numbers: `1,000` is a thousand on an English PC and `1,5` is one and a half. A number that could be read two ways is refused |
 | `{calc:Qty*Price\|2}` | A sum with `+ - * /` and parentheses over your `{number}` prompts, with 2 decimals (the part after the bar is optional) |
 | `{pickdate:Name}` or `{pickdate:Name\|FORMAT}` | Asks for a date, typed in your computer's order (the box shows it, such as `DD.MM.YYYY`; `YYYY-MM-DD` always works) or picked in a month grid: press the calendar button, then use the arrow keys, `PageUp` / `PageDown` for the month, `Enter` to pick and `Esc` to close. Left empty it is today. |
 | `{optional:Name}...{/optional}` | A tick box. The text inside is inserted only when it is ticked, and fields inside are off while it is not. Sections do not nest. |
@@ -108,7 +115,10 @@ To write a literal brace in the text, type `{{` or `}}`. Inside a placeholder, p
 part of a name, default or option: `{field:Test\|a \| b}` (the default is `a | b`). Any other braces are an error, and the editor says
 how to fix it when you save. Names are compared without regard to case: `{field:Name}` and `{field:name}` are one prompt.
 
-In the Fill in template window, each `{uuid}` shows as "(new ID)" in the preview: the real ID is made when you insert.
+In the Fill in template window, each `{uuid}` shows as "(new ID)" in the preview: the real ID is made when you insert. A blank you have not filled yet shows there as `‹name›`; it is never pasted like that.
+
+You do not have to write a template by hand: **Make a template from these…** (see [Organise](#organise)) works one out
+from a few texts you already have.
 
 When you use a template with `{field}`, `{choice}`, `{multiline}`, `{number}`, `{pickdate}` or `{optional}`, a **Fill in template** window
 opens. Fill the fields, check the preview and press `Ctrl+Enter` to insert. `Esc` cancels. In a multi-line box `Enter`
@@ -116,6 +126,14 @@ adds a line; `Ctrl+Enter` still inserts. A date that is not a real day (such as 
 nothing is inserted until you fix it or clear it. `Enter` moves to the next box, and on the last box it inserts.
 The tick box is switched with `Space`. The form opens for any template that asks something, even when every
 question has a default: the defaults are already filled in.
+
+**Use last answers.** Two templates often ask the same thing: the customer's name in the greeting, and again in the
+follow-up. When a question with the same name was answered before, in this or another template, the form offers
+**Use last answers** at the top and shows what it would fill in (point at the button to see all of it). What it offers always comes from one form, never
+pieced together from several. Nothing is filled in until you press it, and it leaves alone what
+you have typed. If you go to another app to look something up and the form closes, what you had typed is offered when
+you open it again. The answers are kept in memory only: they are gone when Snipdeck closes or the library locks, and
+answers to a sensitive template are never kept.
 
 ### Sensitive items
 
@@ -272,6 +290,12 @@ the right of the sidebar header (or `Ctrl+B`) folds the sidebar to a narrow rail
   A template is filled in first. The result is always plain text, with the cursor at the end.
 - **Duplicate.** Choose **Duplicate** from the item menu in the Main window to make a copy of the item right
   after it.
+- **Make a template from these…** Select two or more text items that are versions of one text, such as the last
+  few replies you sent about an order, right-click and choose **Make a template from these…**. Snipdeck keeps
+  the words they share and turns what differs into blanks: a name, an order number, a date to pick, a choice, or a
+  tick box for a line only some of them have. The template opens in the editor with a title from the words they share. Check it, rename a blank if you
+  like, and save. Spaces and empty lines follow the first item. The items you selected stay as they are. Items that are too different, or that hold no plain
+  text (pictures, files, templates), are refused with the reason.
 - **Export a list as text.** Right-click a list in the sidebar and choose **Export as text**. Snipdeck writes
   a `.txt` file in your Documents folder, such as `Code-20261019.txt`, and a message gives its name. The file
   starts with the list name. Each item follows, with its title when it has one, and a line of dashes between
@@ -295,7 +319,7 @@ the right of the sidebar header (or `Ctrl+B`) folds the sidebar to a narrow rail
 - **Open the item menu** with a right-click, the `Menu` key or `Shift+F10`. Or point at a row or card, or
   focus it, and press the **More** (⋯) button that appears. It opens the same menu, for a mouse or touch
   screen. In the Main window the menu offers Use or Paste, Copy, Paste as…, Edit, Duplicate, Pin or Unpin, Move to list,
-  Tags and Move to Trash. In the Panel it offers Use, Copy, Paste as…, Edit, Pin or Unpin, Add to paste stack and Move
+  Tags and Move to Trash, and Make a template from these… with several items selected. In the Panel it offers Use, Copy, Paste as…, Edit, Pin or Unpin, Add to paste stack and Move
   to Trash.
 - **Edit or delete a list in the Panel.** Right-click its tab, or press `Menu`, `Shift+F10` or `F2` on it.
   Double-click a tab to edit it.
@@ -456,7 +480,9 @@ Open Settings from the Panel menu or the Main window. Changes apply at once and 
   Programs not listed get Ctrl+V. The list starts with the terminals known to need another key (PuTTY, mintty,
   KiTTY, Alacritty, WezTerm); type a file name and press **Add** to add a program, and the cross removes it.
 - **Backups and your data.** Snipdeck backs up once a day and keeps the newest ones: set **Daily backups to keep** from
-  1 to 60 (default 7). The line above the list says when the last backup was made. **Restore** adds back what is
+  1 to 60 (default 7). The buttons and arrow keys step by one; a number you type takes effect when you press Enter,
+  leave the field, press **Back up now** or close Settings, and Esc drops it; a number under the lowest one is not taken. The same holds for
+  **Days in the Trash** and the two Recent limits. Older daily copies are removed as soon as the number is set. The line above the list says when the last backup was made. **Restore** adds back what is
   missing and never removes anything. **Back up now** makes one on demand. **Open data folder** and **Open backups
   folder** open them. **Export library** asks for a folder and saves one `.snipdeck` file there, named like
   `Snipdeck-library-20261018.snipdeck`. **Erase library** deletes every board, list, item and backup after
@@ -618,7 +644,7 @@ address `snipdeck://open`, `snipdeck://panel` or `snipdeck://settings` opens the
 Settings; any other address, and any other kind of file, is refused.
 
 **Restore.** Restoring a backup in Settings shows the same preview. A restore puts each board back under its
-own name. A backup does not hold the Trash, so nothing comes back into the Trash.
+own name, and a missing item goes back into its group when a group of that name is still there. A backup does not hold the Trash, so nothing comes back into the Trash.
 
 **Windows clipboard history.** On Windows, **Windows clipboard history** is a fifth choice. It brings in the
 text that Windows still holds in its Win+V history for this sign-in (Windows clears it at sign-out), newest

@@ -11,6 +11,7 @@
 //! style of zip bomb). While decompressing it enforces the same limits against the bytes that
 //! really come out, because headers can lie.
 
+use std::cell::Cell;
 use std::collections::{HashMap, HashSet};
 use std::io::{Read, Seek, SeekFrom, Write};
 
@@ -494,19 +495,31 @@ impl<W: Write + Seek> ArchiveWriter<W> {
                 limit: self.limits.max_total_bytes,
             });
         }
-        let method = if compress {
-            CompressionMethod::Deflated
-        } else {
-            CompressionMethod::Stored
-        };
-        let options = SimpleFileOptions::default()
-            .compression_method(method)
-            .unix_permissions(0o644);
+        let options = self.options_for(name, bytes, compress)?;
         self.zip.start_file(name, options).map_err(zip_error)?;
         self.zip.write_all(bytes)?;
         self.entries += 1;
         self.total += size;
         Ok(())
+    }
+
+    /// How to write `bytes`. The reader takes a large entry that shrank too much for a zip
+    /// bomb, so such an entry is deflated at the fastest level, which packs less tightly, or
+    /// stored if that is still too much.
+    fn options_for(&self, name: &str, bytes: &[u8], compress: bool) -> Result<SimpleFileOptions> {
+        if !compress {
+            return Ok(file_options(false));
+        }
+        let usual = file_options(true);
+        if bytes.len() as u64 <= Limits::RATIO_FLOOR {
+            return Ok(usual);
+        }
+        for options in [usual, usual.compression_level(Some(1))] {
+            if !probe(name, bytes, options, self.limits.max_ratio)?.too_well {
+                return Ok(options);
+            }
+        }
+        Ok(file_options(false))
     }
 
     /// Bytes added so far, before compression.
@@ -516,6 +529,87 @@ impl<W: Write + Seek> ArchiveWriter<W> {
 
     pub(crate) fn finish(self) -> Result<W> {
         self.zip.finish().map_err(zip_error)
+    }
+}
+
+fn file_options(deflate: bool) -> SimpleFileOptions {
+    let method = if deflate {
+        CompressionMethod::Deflated
+    } else {
+        CompressionMethod::Stored
+    };
+    SimpleFileOptions::default()
+        .compression_method(method)
+        .unix_permissions(0o644)
+}
+
+/// What [`probe`] found.
+struct Probe {
+    /// The entry would fail the reader's compression ratio check.
+    too_well: bool,
+    /// How much of the entry it took to tell.
+    #[cfg_attr(not(test), expect(dead_code, reason = "only the tests look"))]
+    bytes: usize,
+}
+
+/// Deflates `bytes` into a counter (no second copy of them is held) until it is clear whether
+/// they shrink more than `max_ratio` times: data that hardly shrinks is settled early.
+fn probe(name: &str, bytes: &[u8], options: SimpleFileOptions, max_ratio: u64) -> Result<Probe> {
+    let size = bytes.len() as u64;
+    // Output less the headers is at most the compressed size: a header holds the name once and
+    // well under 100 other bytes, and there are two and an end record.
+    let headers = 2 * name.len() as u64 + 256;
+    // More compressed bytes than this and the ratio cannot be passed.
+    let enough = headers + size / max_ratio.max(1) + 1;
+    let len = Cell::new(0);
+    let mut zip = ZipWriter::new(Counter { at: 0, len: &len });
+    zip.start_file(name, options).map_err(zip_error)?;
+    let mut fed = 0;
+    for chunk in bytes.chunks(CHUNK) {
+        zip.write_all(chunk)?;
+        fed += chunk.len();
+        if len.get() > enough {
+            return Ok(Probe {
+                too_well: false,
+                bytes: fed,
+            });
+        }
+    }
+    zip.finish().map_err(zip_error)?;
+    let compressed = len.get().saturating_sub(headers).max(1);
+    Ok(Probe {
+        too_well: size / compressed > max_ratio,
+        bytes: fed,
+    })
+}
+
+/// Takes a zip and keeps only its length.
+struct Counter<'a> {
+    at: u64,
+    len: &'a Cell<u64>,
+}
+
+impl Write for Counter<'_> {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        self.at += buf.len() as u64;
+        self.len.set(self.len.get().max(self.at));
+        Ok(buf.len())
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+
+impl Seek for Counter<'_> {
+    fn seek(&mut self, to: SeekFrom) -> std::io::Result<u64> {
+        let at = match to {
+            SeekFrom::Start(at) => Some(at),
+            SeekFrom::Current(by) => self.at.checked_add_signed(by),
+            SeekFrom::End(by) => self.len.get().checked_add_signed(by),
+        };
+        self.at = at.ok_or(std::io::ErrorKind::InvalidInput)?;
+        Ok(self.at)
     }
 }
 
@@ -574,6 +668,96 @@ mod tests {
         assert!(declared(bytes).is_err());
         // Declares a longer comment than the file has.
         assert!(declared(eocd(2, 10, b"short")).is_err());
+    }
+
+    const FLOOR: usize = 5 * 1024 * 1024;
+    const _: () = assert!(FLOOR as u64 == Limits::RATIO_FLOOR);
+
+    /// What the writer made of one asset of `bytes` under `limits`: the method and the
+    /// compressed size. The reader must open it under the same limits.
+    fn written(bytes: &[u8], limits: Limits) -> (CompressionMethod, u64) {
+        let name = format!("{ASSET_DIR}{}", blake3::hash(bytes).to_hex());
+        let mut writer = ArchiveWriter::new(Cursor::new(Vec::new()), limits);
+        writer.add(&name, bytes, true).unwrap();
+        let out = writer.finish().unwrap().into_inner();
+        SafeArchive::open(Cursor::new(out.clone()), limits).unwrap();
+        let mut zip = ZipArchive::new(Cursor::new(out)).unwrap();
+        let entry = zip.by_index(0).unwrap();
+        (entry.compression(), entry.compressed_size())
+    }
+
+    /// Zeros with a block of noise now and then: it deflates far less than zeros alone.
+    fn sparse(len: usize, noisy_in_100: usize) -> Vec<u8> {
+        let mut state = 7_u64;
+        (0..len)
+            .map(|i| {
+                state ^= state << 13;
+                state ^= state >> 7;
+                state ^= state << 17;
+                if i % 10_000 < noisy_in_100 * 100 {
+                    state.to_le_bytes()[0]
+                } else {
+                    0
+                }
+            })
+            .collect()
+    }
+
+    fn ratio(max_ratio: u64) -> Limits {
+        Limits {
+            max_ratio,
+            ..Limits::default()
+        }
+    }
+
+    #[test]
+    fn a_large_entry_under_the_ratio_is_deflated() {
+        let bytes = sparse(8 * 1024 * 1024, 50);
+        let (method, compressed) = written(&bytes, Limits::default());
+        assert_eq!(method, CompressionMethod::Deflated);
+        assert!(compressed < bytes.len() as u64 * 6 / 10, "{compressed}");
+    }
+
+    #[test]
+    fn the_ratio_limit_is_kept_just_above_and_just_below_it() {
+        let bytes = sparse(8 * 1024 * 1024, 1);
+        let size = bytes.len() as u64;
+        let (method, best) = written(&bytes, ratio(u64::MAX));
+        assert_eq!(method, CompressionMethod::Deflated);
+        let true_ratio = size / best;
+        let (_, under) = written(&bytes, ratio(true_ratio + true_ratio / 20));
+        assert_eq!(under, best, "under the limit: deflated as usual");
+        let (_, over) = written(&bytes, ratio(true_ratio - true_ratio / 20));
+        assert!(over > best, "over the limit: written less tightly, {over}");
+        // And right at the edge, whichever way it goes, the reader takes it (`written`).
+        for max in true_ratio - 3..=true_ratio + 3 {
+            let (_, compressed) = written(&bytes, ratio(max));
+            assert!(size / compressed <= max);
+        }
+    }
+
+    #[test]
+    fn an_entry_of_exactly_the_floor_is_deflated_however_well_it_shrinks() {
+        let (method, compressed) = written(&vec![0; FLOOR], Limits::default());
+        assert_eq!(method, CompressionMethod::Deflated);
+        assert!(FLOOR as u64 / compressed > Limits::default().max_ratio);
+        let (_, compressed) = written(&vec![0; FLOOR + 1], Limits::default());
+        assert!((FLOOR as u64 + 1) / compressed <= Limits::default().max_ratio);
+    }
+
+    #[test]
+    fn a_very_compressible_entry_is_still_compressed_at_the_fastest_level() {
+        let (method, compressed) = written(&vec![0; 8 * 1024 * 1024], Limits::default());
+        assert_eq!(method, CompressionMethod::Deflated);
+        assert!(compressed < 1024 * 1024, "{compressed}");
+    }
+
+    #[test]
+    fn data_that_hardly_shrinks_is_not_deflated_twice_in_full() {
+        let bytes = sparse(8 * 1024 * 1024, 100);
+        let fed = probe("assets/x", &bytes, file_options(true), 500).unwrap();
+        assert!(!fed.too_well);
+        assert!(fed.bytes < bytes.len() / 8, "{}", fed.bytes);
     }
 
     #[test]

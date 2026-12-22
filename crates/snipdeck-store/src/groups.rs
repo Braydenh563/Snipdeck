@@ -102,6 +102,7 @@ impl Layout {
                 Ok((r.get::<_, Raw>(0)?, r.get::<_, Option<Raw>>(1)?))
             })?
             .collect::<rusqlite::Result<Vec<_>>>()?;
+        snipdeck_core::probe::count(items.len() as u64);
         let mut stmt =
             conn.prepare_cached("SELECT id, parent FROM item_groups WHERE list_id = ?1")?;
         let mut parent = stmt
@@ -418,6 +419,90 @@ pub(crate) fn create_group(cx: &mut Ctx<'_>, group: &Group, members: &[ItemId]) 
     touched.push(id_bytes(group.id));
     require_runs(conn, list, &touched)?;
     prune(conn)
+}
+
+/// Makes the groups of an imported list in one pass (one [`create_group`] each reads the whole
+/// list every time). `groups` lists a parent before the groups nested in it, each with its own
+/// members; a group with nothing in it or under it is not made. Each group's rows end up
+/// together, in list order, from where its first row stands.
+pub(crate) fn import_groups(
+    cx: &mut Ctx<'_>,
+    list: ListId,
+    groups: &[(Group, Vec<ItemId>)],
+) -> Result<()> {
+    let conn = cx.conn;
+    require_list(conn, list)?;
+    let list = id_bytes(list);
+    // Where each group stands in `groups`, and how deep it is.
+    let mut seen: HashMap<GroupId, (usize, usize)> = HashMap::new();
+    for (i, (group, _)) in groups.iter().enumerate() {
+        require_new(conn, "item_groups", group.id)?;
+        let depth = match group.parent {
+            None => 1,
+            Some(parent) => seen.get(&parent).ok_or(Error::GroupParent)?.1 + 1,
+        };
+        if depth > MAX_GROUP_DEPTH || id_bytes(group.list_id) != list {
+            return Err(Error::GroupParent);
+        }
+        seen.insert(group.id, (i, depth));
+    }
+    let mut filled: Vec<bool> = groups.iter().map(|(_, m)| !m.is_empty()).collect();
+    for (i, (group, _)) in groups.iter().enumerate().rev() {
+        if let Some((parent, _)) = group.parent.and_then(|p| seen.get(&p))
+            && filled[i]
+        {
+            filled[*parent] = true;
+        }
+    }
+    let mut join = conn.prepare_cached(
+        "UPDATE items SET group_id = ?2 WHERE id = ?1 AND list_id = ?3 AND deleted_at IS NULL",
+    )?;
+    for ((group, members), _) in groups.iter().zip(filled).filter(|(_, filled)| *filled) {
+        conn.execute(
+            "INSERT INTO item_groups (id, list_id, name, collapsed, colour, parent)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+            params![
+                id_bytes(group.id),
+                list,
+                group.name.as_str(),
+                group.collapsed,
+                group.colour.map(ListAccent::key),
+                group.parent.map(id_bytes)
+            ],
+        )?;
+        for member in members {
+            if join.execute(params![id_bytes(*member), id_bytes(group.id), list])? != 1 {
+                return Err(not_found(*member));
+            }
+        }
+    }
+    let layout = Layout::load(conn, list)?;
+    let chains: Vec<Vec<Raw>> = layout
+        .items
+        .iter()
+        .map(|(_, group)| {
+            let mut chain = group.map_or_else(Vec::new, |g| layout.chain(g));
+            chain.reverse();
+            chain
+        })
+        .collect();
+    // The first row of each group, its nested groups' rows included.
+    let mut first: HashMap<Raw, usize> = HashMap::new();
+    for (row, chain) in chains.iter().enumerate() {
+        for group in chain {
+            first.entry(*group).or_insert(row);
+        }
+    }
+    let mut order: Vec<usize> = (0..layout.items.len()).collect();
+    order.sort_by_cached_key(|&row| {
+        let mut key = [row; MAX_GROUP_DEPTH + 1];
+        for (slot, group) in key.iter_mut().zip(&chains[row]) {
+            *slot = first[group];
+        }
+        key
+    });
+    let ids: Vec<Raw> = layout.items.iter().map(|(id, _)| *id).collect();
+    rank::permute(conn, ITEMS, Some(list), &ids, &order)
 }
 
 /// Makes `ordered` (in list order) members of `group` and stacks them below the first. A row that

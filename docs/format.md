@@ -214,8 +214,9 @@ changing anything**, and a failure leaves the library exactly as it was:
    compression ratio of large entries are checked against limits *before* decompression, and the
    bytes actually produced are checked again while decompressing, because headers can lie.
    The reference reader's defaults: 200 000 entries, 64 MiB per entry, 8 GiB in total, ratio
-   500:1 for entries over 5 MiB, 64 MiB for `items.json`, 1 MiB for `manifest.json`, 100 000
-   items.
+   500:1 for entries over 5 MiB, 256 MiB for `items.json`, 1 MiB for `manifest.json`, 100 000
+   items. The reference writer deflates a large entry that would exceed the ratio at the
+   fastest level, or stores it, so what it writes passes this check.
 3. **Manifest.** `format` and `format_version` first; then the counts against the data.
 4. **Document.** Every id parses and is unique; names, enum keys and timestamps are valid; every
    tag reference resolves; every item has at least one format, with unique kinds; file names are
@@ -264,4 +265,8 @@ All return the same report and share the duplicate and board-limit behaviour abo
 day, newest 7 kept, written to `<name>.part` and renamed when complete. Only files whose names
 match that pattern exactly (a real date) are ever pruned. Sensitive items are encrypted with the
 library key or left out. Restoring is an import (`backup::restore`): boards come back under
-their own names and items already in the library are skipped.
+their own names, items already in the library are skipped, and in a list the library still has
+a group takes its missing items: the group with the archived id, wherever it is now and whatever
+it is called; else one under the same parent with the same name (ignoring case), only if exactly
+one archived group landing in that list and exactly one of its groups have that parent and name.
+A group not matched is made again, inside its parent where three levels leave room.

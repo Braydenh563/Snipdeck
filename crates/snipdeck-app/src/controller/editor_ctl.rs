@@ -139,6 +139,11 @@ pub(super) struct ItemEditorSlot {
     /// A new item goes after this one (the row the cursor was on) and joins its group, when the
     /// list is in manual order and the item is saved to that same list.
     insert_after: Option<ItemId>,
+    /// "Make a template from these…" wrote the text: the editor says so, and the Main window goes
+    /// to the new template once it is saved.
+    learned: bool,
+    /// The new item this editor saved.
+    made: Option<ItemId>,
     /// `updated_at` of the item when it was opened, as text.
     stamp: Option<String>,
     /// What an existing item was when it was opened, for its draft (none for a sensitive item,
@@ -378,6 +383,7 @@ where
             accent: self.accent(),
             reduced_motion: look.reduce_motion,
             fields: slot.fields.clone(),
+            learned: slot.learned,
             list_names: slot.lists.iter().map(|(_, n)| n.clone()).collect(),
             tags: slot
                 .tags
@@ -999,10 +1005,10 @@ fn save_failed_message(failure: SaveFailure) -> ToastMessage {
 }
 
 /// The toast for an item that could not be opened.
-fn open_failed(error: &snipdeck_store::Error) -> Toast {
+pub(in crate::controller) fn open_failed(error: &snipdeck_store::Error) -> Toast {
     let message = match SaveFailure::of(error) {
         SaveFailure::Locked => ToastMessage::Locked,
-        SaveFailure::KeyUnavailable => ToastMessage::KeyUnavailable,
+        SaveFailure::KeyUnavailable => ToastMessage::LibraryKeyNotOpened,
         SaveFailure::ItemGone | SaveFailure::ListGone => ToastMessage::ItemGone,
         SaveFailure::Storage | SaveFailure::Other => ToastMessage::NotOpened,
     };

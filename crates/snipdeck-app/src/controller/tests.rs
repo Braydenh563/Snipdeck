@@ -46,6 +46,8 @@ mod explorer_save;
 mod group_nesting;
 mod hints;
 mod item_menu_parity;
+mod last_answers;
+mod learned_template;
 mod look_settings;
 mod main_groups;
 mod menus_frame;
@@ -66,6 +68,7 @@ mod undo_attacks;
 mod undo_lock;
 mod undo_order;
 mod use_paste;
+mod viewer_lock;
 
 type Ctl = Controller<Store, FakeClipboard, FakeKeyboard, FakeTiming>;
 

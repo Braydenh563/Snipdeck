@@ -38,7 +38,7 @@ use crate::importers::truncate_chars;
 use crate::limits::{Limits, TEXT_LIMIT};
 use crate::plan::{
     AssetRef, ContentHasher, Library, Plan, PlanBoard, PlanFile, PlanFormat, PlanGroup, PlanItem,
-    PlanList, Source,
+    PlanList, SensitiveItem, Source,
 };
 use crate::report::{ImportReport, Note, Warning};
 
@@ -288,6 +288,11 @@ pub fn decode_archive<'a, R: Read + Seek + Send + 'a>(
             source_chars: SOURCE_APP_CHARS,
         }));
     }
+    if built.names_cut > 0 {
+        report.warn(Warning::Note(Note::ListNamesCut {
+            count: built.names_cut,
+        }));
+    }
     if manifest.sensitive_omitted > 0 {
         report.warn(Warning::SensitiveOmittedByExport {
             count: manifest.sensitive_omitted,
@@ -370,6 +375,8 @@ struct Built {
     unreferenced: usize,
     /// Items whose title or source app was cut to its cap.
     truncated: usize,
+    /// Lists whose `Board / List` name was cut.
+    names_cut: usize,
 }
 
 /// The longest item title an archive may bring, in characters; longer ones are cut.
@@ -499,6 +506,7 @@ fn build_plan<R: Read + Seek>(
         group_index: HashMap::new(),
         seen_items: HashSet::new(),
         truncated: 0,
+        names_cut: 0,
     };
     let (tags, tag_colours, tag_parents) = builder.read_tags(&doc.tags)?;
     let mut plan = Plan {
@@ -507,6 +515,7 @@ fn build_plan<R: Read + Seek>(
         tag_parents,
         boards: Vec::new(),
         reuse_existing: false,
+        left_out: Vec::new(),
     };
 
     let keep_boards = options.layout == BoardLayout::KeepBoards;
@@ -570,6 +579,7 @@ fn build_plan<R: Read + Seek>(
         plan,
         unreferenced,
         truncated: builder.truncated,
+        names_cut: builder.names_cut,
     })
 }
 
@@ -653,6 +663,8 @@ struct Builder<'a, R: Read + Seek> {
     seen_items: HashSet<ItemId>,
     /// Items whose title or source app was cut.
     truncated: usize,
+    /// Lists whose `Board / List` name was cut.
+    names_cut: usize,
 }
 
 impl<R: Read + Seek> Builder<'_, R> {
@@ -707,19 +719,23 @@ impl<R: Read + Seek> Builder<'_, R> {
                 parents[index] = Some(parent_index);
             }
         }
+        // Each tag is walked once: `walk[i]` is the walk (from 1) that first passed tag `i`,
+        // so meeting the current walk again is a loop.
+        let mut walk = vec![0; names.len()];
         for start in 0..names.len() {
-            let mut at = parents[start];
-            for _ in 0..=names.len() {
-                match at {
-                    Some(i) if i == start => {
-                        return Err(Error::malformed(
-                            ITEMS,
-                            "the tags are nested in a loop".to_owned(),
-                        ));
-                    }
-                    Some(i) => at = parents[i],
-                    None => break,
+            let mut at = Some(start);
+            while let Some(i) = at {
+                if walk[i] == start + 1 {
+                    return Err(Error::malformed(
+                        ITEMS,
+                        "the tags are nested in a loop".to_owned(),
+                    ));
                 }
+                if walk[i] != 0 {
+                    break;
+                }
+                walk[i] = start + 1;
+                at = parents[i];
             }
         }
         Ok((names, colours, parents))
@@ -754,13 +770,13 @@ impl<R: Read + Seek> Builder<'_, R> {
             let mut at = list.groups[index].parent;
             while let Some(up) = at {
                 depth += 1;
+                if depth > snipdeck_core::MAX_GROUP_DEPTH {
+                    return Err(Error::malformed(
+                        ITEMS,
+                        "the groups are nested deeper than three levels".to_owned(),
+                    ));
+                }
                 at = list.groups[up].parent;
-            }
-            if depth > snipdeck_core::MAX_GROUP_DEPTH {
-                return Err(Error::malformed(
-                    ITEMS,
-                    "the groups are nested deeper than three levels".to_owned(),
-                ));
             }
         }
         Ok(())
@@ -772,7 +788,9 @@ impl<R: Read + Seek> Builder<'_, R> {
         unique(&mut self.seen_lists, id, "list")?;
         let mut name = parse_name(&dto.name, "list")?;
         if let Some(board) = prefix {
-            name = board_name(&format!("{board} / {name}"), "List")?;
+            let joined = format!("{board} / {name}");
+            self.names_cut += usize::from(joined.chars().count() > Name::MAX_CHARS);
+            name = board_name(&joined, "List")?;
         }
         let mut list = PlanList::new(name, parse_time(&dto.created_at, "list creation")?);
         list.origin = Some(id);
@@ -808,6 +826,7 @@ impl<R: Read + Seek> Builder<'_, R> {
                 .map(|c| parse_key::<ListAccent>(c, "group colour"))
                 .transpose()?;
             list.groups.push(PlanGroup {
+                origin: Some(id),
                 name: parse_name(&group.name, "group")?,
                 collapsed: group.collapsed,
                 colour,
@@ -1123,28 +1142,53 @@ fn verify<R: Read + Seek>(
         read_budget_limit: read_limit,
     };
     let mut needs_key = 0_usize;
-    for list in plan.boards.iter_mut().flat_map(|b| &mut b.lists) {
-        let items = std::mem::take(&mut list.items);
-        for mut item in items {
-            match verify_item(archive, &mut item, keys, &mut verified)? {
-                Verdict::Keep => list.items.push(item),
-                Verdict::NeedsKey => {
-                    needs_key += 1;
-                    report.items_skipped += 1;
-                    report.sensitive_skipped += 1;
+    let mut left_out = Vec::new();
+    for board in &mut plan.boards {
+        for list in &mut board.lists {
+            let items = std::mem::take(&mut list.items);
+            for mut item in items {
+                let sealed = is_sealed(&item);
+                let verdict = verify_item(archive, &mut item, keys, &mut verified)?;
+                if matches!(verdict, Verdict::Keep) {
+                    report.sensitive_opened += usize::from(sealed);
+                    list.items.push(item);
+                    continue;
                 }
-                Verdict::CannotDecrypt => {
-                    report.items_skipped += 1;
-                    report.sensitive_skipped += 1;
+                report.items_skipped += 1;
+                report.sensitive_skipped += 1;
+                left_out.push(SensitiveItem {
+                    origin: item.origin,
+                    board: board.name.to_string(),
+                    list: list.name.to_string(),
+                    title: item.title.clone(),
+                    updated_at: item.updated_at,
+                });
+                if matches!(verdict, Verdict::NeedsKey) {
+                    needs_key += 1;
+                } else {
                     report.warn(Warning::CannotDecrypt { title: item.title });
                 }
             }
         }
     }
+    plan.left_out = left_out;
     if needs_key > 0 {
-        report.warn(Warning::SensitiveNeedKey { count: needs_key });
+        // One for them all, so it is kept whatever the number of the others.
+        report
+            .warnings
+            .push(Warning::SensitiveNeedKey { count: needs_key });
     }
     Ok(())
+}
+
+/// Whether any payload of `item` is encrypted in its archive.
+fn is_sealed(item: &PlanItem) -> bool {
+    let sealed =
+        |source: &Source| matches!(source, Source::Asset(asset) if asset.encrypted_for.is_some());
+    item.formats.iter().any(|format| match format {
+        PlanFormat::Single { source, .. } => sealed(source),
+        PlanFormat::Files(files) => files.iter().any(|file| sealed(&file.source)),
+    })
 }
 
 fn verify_item<R: Read + Seek>(
