@@ -321,6 +321,8 @@ export component TemplateFillWindow inherits Window {
                         calendar-toggled(open) => {
                             if (open) {
                                 root.open-calendar = i;
+                                // Closing it selects the date, as ever.
+                                root.focus-selects = true;
                             } else if (root.open-calendar == i) {
                                 root.open-calendar = -1;
                             }
