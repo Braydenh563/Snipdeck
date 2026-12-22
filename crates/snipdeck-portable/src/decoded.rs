@@ -9,15 +9,15 @@
 
 use std::collections::{HashMap, HashSet};
 
-use snipdeck_core::TriggerIndex;
+use snipdeck_core::{ItemId, TriggerIndex};
 use snipdeck_store::name_key;
 
 use crate::{
     error::{Error, Result},
     import::{ImportOptions, MergeStrategy, Triggers},
     plan::{
-        AssetRef, Library, Plan, apply, existing_hashes, hash_formats, note_sensitive_trigger,
-        note_trigger,
+        AssetRef, Library, Plan, SensitiveItem, apply, existing_hashes, hash_formats,
+        note_sensitive_trigger, note_trigger,
     },
     report::{ImportReport, MAX_TRIGGERS_LISTED, Note, Warning},
 };
@@ -43,7 +43,7 @@ pub struct Known {
     list_ids: HashSet<snipdeck_core::ListId>,
     /// With each item's content hash (`None`: it has no text hash): an id match counts only while
     /// the content is the same, so an item overwritten since the backup comes back as a copy.
-    item_ids: HashMap<snipdeck_core::ItemId, Option<[u8; 32]>>,
+    item_ids: HashMap<ItemId, Option<[u8; 32]>>,
 }
 
 impl Known {
@@ -152,6 +152,38 @@ impl<'a> Decoded<'a> {
             decoded.leave_triggers();
         }
         decoded
+    }
+
+    /// What the source holds and what had to be left out, before any library is looked at.
+    pub fn report(&self) -> &ImportReport {
+        &self.report
+    }
+
+    /// The sensitive items this source had to leave out because no key opened them.
+    pub fn left_out(&self) -> &[SensitiveItem] {
+        &self.plan.left_out
+    }
+
+    /// The sensitive items this source opened.
+    pub fn sensitive(&self) -> Vec<SensitiveItem> {
+        let mut found = Vec::new();
+        for board in &self.plan.boards {
+            for list in &board.lists {
+                found.extend(
+                    list.items
+                        .iter()
+                        .filter(|i| i.sensitive)
+                        .map(|item| SensitiveItem {
+                            origin: item.origin,
+                            board: board.name.to_string(),
+                            list: list.name.to_string(),
+                            title: item.title.clone(),
+                            updated_at: item.updated_at,
+                        }),
+                );
+            }
+        }
+        found
     }
 
     /// Drops triggers too short to type safely (a one-character trigger fires inside ordinary
