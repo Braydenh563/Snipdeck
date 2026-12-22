@@ -4630,6 +4630,9 @@ msgstr "La papelera está vacía"
 msgid "The Windows clipboard history has no text in it yet. Copy some text, then try again."
 msgstr "El Historial del Portapapeles aún no tiene texto. Copia algo de texto y vuelve a intentarlo."
 
+msgid "The attachments take {} MB; a backup holds at most {} MB in all. Past that, backups stop. Delete the largest pictures and files you no longer need."
+msgstr "Los adjuntos ocupan {} MB; una copia de seguridad admite como máximo {} MB en total. Si se supera, las copias dejan de hacerse. Elimina las imágenes y los archivos más grandes que ya no necesites."
+
 msgid "The backups cannot be read: {}"
 msgstr "No se pueden leer las copias de seguridad: {}"
 
@@ -4649,6 +4652,12 @@ msgstr "El portapapeles antes de la última copia (2 a 25)"
 
 msgid "The colour pick timed out"
 msgstr "Se agotó el tiempo de la selección de color"
+
+msgid "The data folder is in a folder {} syncs. A sync client or a share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups in the synced folder instead."
+msgstr "La carpeta de datos está en una carpeta que {} sincroniza. Un programa de sincronización o un recurso compartido puede copiar la biblioteca a medias o abrirla en dos equipos a la vez, lo que puede dañarla. Mantén la biblioteca en un disco local y pon las copias de seguridad en la carpeta sincronizada."
+
+msgid "The data folder is in a network location. A sync client or a share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups in the synced folder instead."
+msgstr "La carpeta de datos está en una ubicación de red. Un programa de sincronización o un recurso compartido puede copiar la biblioteca a medias o abrirla en dos equipos a la vez, lo que puede dañarla. Mantén la biblioteca en un disco local y pon las copias de seguridad en la carpeta sincronizada."
 
 msgid "The disk is full, so Snipdeck can’t open your library. Your library was left as it was. Free up some space, then start Snipdeck again."
 msgstr "El disco está lleno, así que Snipdeck no puede abrir tu biblioteca. Tu biblioteca quedó como estaba. Libera algo de espacio y vuelve a iniciar Snipdeck."
@@ -4694,8 +4703,38 @@ msgstr "No se puede comprobar la clave: {}"
 msgid "The key opens the encrypted items in exports you saved earlier. If you forget it, those items can never be opened again."
 msgstr "La clave abre los fragmentos cifrados de las exportaciones que guardaste antes. Si la olvidas, esos fragmentos no se podrán abrir nunca más."
 
+msgid "The last trigger was not expanded: a Snipdeck window was in front."
+msgstr "El último activador no se expandió: había una ventana de Snipdeck en primer plano."
+
+msgid "The last trigger was not expanded: another key was typed before it went out."
+msgstr "El último activador no se expandió: se pulsó otra tecla antes de que saliera."
+
+msgid "The last trigger was not expanded: its item changed (now Sensitive, or the code was reassigned)."
+msgstr "El último activador no se expandió: su fragmento cambió (ahora es Sensible o el código se reasignó)."
+
+msgid "The last trigger was not expanded: no text field had the focus."
+msgstr "El último activador no se expandió: ningún campo de texto tenía el foco."
+
+msgid "The last trigger was not expanded: the Picker or a fill form was open."
+msgstr "El último activador no se expandió: el selector o un formulario para rellenar estaba abierto."
+
+msgid "The last trigger was not expanded: the field is a password box (or could not be checked in time)."
+msgstr "El último activador no se expandió: el campo es de contraseña (o no se pudo comprobar a tiempo)."
+
+msgid "The last trigger was not expanded: the focus moved to another window or field."
+msgstr "El último activador no se expandió: el foco pasó a otra ventana u otro campo."
+
+msgid "The last trigger was not expanded: the program is on the \"never paste\" list."
+msgstr "El último activador no se expandió: el programa está en la lista «no pegar nunca»."
+
+msgid "The last trigger was not expanded: the program runs as administrator."
+msgstr "El último activador no se expandió: el programa se ejecuta como administrador."
+
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "No se pudo desbloquear ni cambiar la biblioteca. No se cambió nada."
+
+msgid "The library holds {} items; a backup holds at most {}. Past that, backups stop. Delete what you no longer need or export a part and remove it."
+msgstr "La biblioteca tiene {} fragmentos; una copia de seguridad admite como máximo {}. Si se supera, las copias dejan de hacerse. Elimina lo que ya no necesites o exporta una parte y quítala."
 
 msgid "The licences of the libraries Snipdeck is built from. Emoji art: Microsoft Fluent Emoji (MIT). Icons: Phosphor (MIT). Emoji names and keywords: Unicode CLDR (Unicode-3.0)."
 msgstr "Las licencias de las bibliotecas con las que se crea Snipdeck. Imágenes de emoji: Microsoft Fluent Emoji (MIT). Iconos: Phosphor (MIT). Nombres y palabras clave de emoji: Unicode CLDR (Unicode-3.0)."
@@ -5160,6 +5199,9 @@ msgstr "Sin etiqueta"
 
 msgid "Up or Down"
 msgstr "Arriba o Abajo"
+
+msgid "Updating your library…"
+msgstr "Actualizando tu biblioteca…"
 
 msgid "Use"
 msgstr "Usar"

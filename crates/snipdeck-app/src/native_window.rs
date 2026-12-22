@@ -642,6 +642,7 @@ pub fn place_of(
         w: size.width,
         h: size.height,
         maximized: false,
+        later: previous.map(|p| p.later).unwrap_or_default(),
     })
 }
 

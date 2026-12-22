@@ -205,7 +205,7 @@ impl DoctorHost for FolderDoctor<'_> {
     }
 
     /// No typing runs without the app.
-    fn last_skipped_trigger(&self) -> Option<&'static str> {
+    fn last_skipped_trigger(&self) -> Option<crate::controller::SkipReason> {
         None
     }
 }

@@ -102,6 +102,7 @@ pub mod trace;
 pub mod typing_worker;
 pub mod ui_thread;
 pub mod unlock_binding;
+pub mod updating;
 pub mod usecase;
 pub mod window_kind;
 pub mod wording;

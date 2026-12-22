@@ -461,6 +461,7 @@ mod tests {
             paste_next: String::new(),
             paste_back: String::new(),
             paste_restart: String::new(),
+            later: Default::default(),
         };
         groups_of(&catalogue, &titles, &KeyWords::english(), &off, query)
             .into_iter()

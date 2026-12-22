@@ -6,7 +6,12 @@
 //! cause is `ToastTexts.open-failed` in the UI crate ([`crate::wording::open_failure_text`]), so
 //! it is translated; the store's own English is only the small "Details" line.
 
-use std::{cell::Cell, path::Path, rc::Rc};
+use std::{
+    cell::{Cell, RefCell},
+    panic::AssertUnwindSafe,
+    path::Path,
+    rc::Rc,
+};
 
 use slint::ComponentHandle;
 use snipdeck_platform::system_look::SystemLook;
@@ -161,6 +166,81 @@ pub fn wire(
     window.on_quit_requested(move || chosen(Choice::Quit));
 }
 
+/// How a start that could not open the library ended.
+#[derive(Debug)]
+pub struct GaveUp {
+    /// The folder and the last error.
+    pub message: String,
+    /// Whether the person saw it in the window; if not, the caller still has to say it.
+    pub shown: bool,
+}
+
+/// The library could not be opened: `ask` says why and returns the answer (`None` when there is
+/// no window; its flag is set once setting aside has failed). A confirmed "Start a new library"
+/// calls `open_aside`, which sets the library aside (nothing is deleted) and opens a new one. If
+/// that fails too (nothing moved, or it was undone), `ask` comes back with the new cause.
+///
+/// # Errors
+///
+/// [`GaveUp`] when the person quits or there is no window.
+pub fn reopen_or_quit<T>(
+    folder: &Path,
+    mut error: Error,
+    mut ask: impl FnMut(&Error, bool) -> Option<Choice>,
+    mut open_aside: impl FnMut() -> Result<T, Error>,
+) -> Result<T, GaveUp> {
+    let mut aside_failed = false;
+    loop {
+        let message = format!("{}: {error}", folder.display());
+        let choice = ask(&error, aside_failed);
+        if choice != Some(Choice::Restore) {
+            return Err(GaveUp {
+                message,
+                shown: choice.is_some(),
+            });
+        }
+        match open_aside() {
+            Ok(opened) => return Ok(opened),
+            Err(e) => {
+                crate::warn!("{message}; setting it aside failed: {e}");
+                error = e;
+                aside_failed = true;
+            }
+        }
+    }
+}
+
+/// Runs an open so that a panic (which the crash report already holds) comes back as an error:
+/// the start then ends in the failure window, not in a process that just vanishes.
+///
+/// # Errors
+///
+/// What `open` returns, or an [`Error::Io`] when it panicked.
+pub fn catching<T>(open: impl FnOnce() -> Result<T, Error>) -> Result<T, Error> {
+    std::panic::catch_unwind(AssertUnwindSafe(open)).unwrap_or_else(|_| {
+        Err(std::io::Error::other("opening the library stopped unexpectedly").into())
+    })
+}
+
+thread_local! {
+    /// The failure window while it is waiting for an answer.
+    static ASKING: RefCell<Option<slint::Weak<StartupFailureWindow>>> = const { RefCell::new(None) };
+}
+
+/// Makes `window` the one [`quit_if_asking`] answers.
+pub fn watch(window: &StartupFailureWindow) {
+    ASKING.set(Some(window.as_weak()));
+}
+
+/// A Quit from outside (the tray, `--quit`) while the failure window is up answers it with Quit.
+/// `false` when no such window is up.
+pub fn quit_if_asking() -> bool {
+    let window = ASKING.with_borrow(|w| w.as_ref().and_then(slint::Weak::upgrade));
+    let Some(window) = window else { return false };
+    window.invoke_quit_requested();
+    true
+}
+
 /// Shows the window for `error` and waits for the answer. No other window exists yet, so this
 /// runs the event loop until the person chooses; closing the window is Quit. `None` when no
 /// window can be made or shown (the caller then falls back to a message box). `aside_failed` is
@@ -219,7 +299,9 @@ pub fn ask(
     );
     window.show().ok()?;
     window.set_focus_request(1);
+    watch(&window);
     let ran = slint::run_event_loop_until_quit();
+    ASKING.set(None);
     let _ = window.hide();
     ran.ok()?;
     Some(choice.get())

@@ -6,6 +6,44 @@
 import { Theme, Type, Space, Radius, Fonts, Palette, SystemLook } from "theme.slint";
 import { Button, ButtonVariant } from "components/button.slint";
 
+// A line a bug report needs: it can be selected and copied, and not changed.
+component CopyField inherits Rectangle {
+    in property <string> text;
+    in property <string> label;
+    in property <string> family;
+    in property <color> ink;
+    in property <bool> by-char: false;
+    height: field.preferred-height;
+
+    // Around the text, so the field takes no more room than a plain line.
+    Rectangle {
+        x: -Space.s1;
+        y: -2px;
+        width: parent.width + Space.s1 * 2;
+        height: parent.height + 4px;
+        border-width: field.has-focus ? 2px : 0px;
+        border-color: Theme.focus-ring;
+        border-radius: Radius.sm;
+    }
+    field := TextInput {
+        width: parent.width;
+        height: self.preferred-height;
+        text: root.text;
+        read-only: true;
+        single-line: false;
+        wrap: root.by-char ? char-wrap : word-wrap;
+        color: root.ink;
+        selection-background-color: Theme.bg-selected;
+        selection-foreground-color: Theme.text-on-selected;
+        font-family: root.family;
+        font-size: Type.sm;
+        accessible-role: AccessibleRole.text-input;
+        accessible-label: root.label;
+        accessible-value: self.text;
+        accessible-read-only: true;
+    }
+}
+
 export component StartupFailureWindow inherits Window {
     title: @tr("Snipdeck couldn’t start");
     background: Theme.bg-app;
@@ -112,13 +150,12 @@ export component StartupFailureWindow inherits Window {
                         wrap: word-wrap;
                         accessible-role: AccessibleRole.text;
                     }
-                    Text {
+                    CopyField {
                         text: root.folder;
-                        color: Theme.text-primary;
-                        font-family: Fonts.mono;
-                        font-size: Type.sm;
-                        wrap: char-wrap;
-                        accessible-role: AccessibleRole.text;
+                        label: @tr("Your Snipdeck folder");
+                        ink: Theme.text-primary;
+                        family: Fonts.mono;
+                        by-char: true;
                     }
                     if root.open-folder-failed: Text {
                         text: @tr("Couldn’t open the folder. Open it yourself in your file manager.");
@@ -140,13 +177,11 @@ export component StartupFailureWindow inherits Window {
                         wrap: word-wrap;
                         accessible-role: AccessibleRole.text;
                     }
-                    Text {
+                    CopyField {
                         text: root.details;
-                        color: Theme.text-secondary;
-                        font-family: Fonts.sans;
-                        font-size: Type.sm;
-                        wrap: word-wrap;
-                        accessible-role: AccessibleRole.text;
+                        label: @tr("Details");
+                        ink: Theme.text-secondary;
+                        family: Fonts.sans;
                     }
                 }
             }
@@ -207,6 +242,37 @@ export component StartupFailureWindow inherits Window {
                     }
                 }
             }
+        }
+    }
+}
+
+// Shown while the library is updated to this version's format (the schema-11 search rebuild;
+// owner, 2026-12-21). It has no buttons: it closes by itself when the update ends.
+export component UpdatingWindow inherits Window {
+    title: "Snipdeck";
+    background: Theme.bg-app;
+    min-width: max(360px, 290px * SystemLook.text-scale);
+    preferred-width: root.wanted-width;
+    preferred-height: content.preferred-height;
+    out property <length> wanted-width: max(360px, 320px * SystemLook.text-scale);
+    out property <length> wanted-height: message.y + message.height + Space.s6;
+    in property <bool> dark: false;
+
+    init => { Palette.dark = root.dark; }
+    changed dark => { Palette.dark = root.dark; }
+
+    content := VerticalLayout {
+        padding: Space.s6;
+        alignment: start;
+        message := Text {
+            text: @tr("Updating your library…");
+            color: Theme.text-primary;
+            font-family: Fonts.sans;
+            font-size: Type.base;
+            horizontal-alignment: center;
+            wrap: word-wrap;
+            accessible-role: AccessibleRole.text;
+            accessible-live-region: polite;
         }
     }
 }

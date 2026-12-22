@@ -165,8 +165,6 @@ pub struct TrayChords {
     pub panel: Option<String>,
     /// Opens the Picker.
     pub picker: Option<String>,
-    /// Takes a screenshot.
-    pub capture: Option<String>,
 }
 
 impl TrayLabels {
@@ -186,7 +184,6 @@ impl TrayLabels {
         }
         add(&mut self.open_panel, chords.panel.as_ref());
         add(&mut self.open_picker, chords.picker.as_ref());
-        add(&mut self.take_screenshot, chords.capture.as_ref());
         self
     }
 
@@ -855,7 +852,6 @@ mod tests {
         TrayChords {
             panel: Some("Ctrl+Shift+Y".into()),
             picker: Some("Ctrl+Shift+Space".into()),
-            capture: Some("Ctrl+Alt+C".into()),
         }
     }
 
@@ -868,7 +864,8 @@ mod tests {
         let labels: Vec<String> = menu_labels(&mut m).into_iter().map(|(l, _)| l).collect();
         assert!(labels.contains(&"Open Panel\tCtrl+Shift+Y".to_owned()));
         assert!(labels.contains(&"Open Picker\tCtrl+Shift+Space".to_owned()));
-        assert!(labels.contains(&"Take screenshot\tCtrl+Alt+C".to_owned()));
+        // A screenshot has no global shortcut; Quick capture's saves text and is not one.
+        assert!(labels.contains(&"Take screenshot".to_owned()));
         assert!(
             labels.contains(&"Quit".to_owned()),
             "the others are as they were"
@@ -881,7 +878,6 @@ mod tests {
         let next = first.clone().with_chords(&TrayChords {
             panel: Some("Ctrl+Alt+P".into()),
             picker: None,
-            capture: Some(String::new()),
         });
         assert_eq!(next.open_panel, "Open Panel\tCtrl+Alt+P");
         assert_eq!(next.open_picker, "Open Picker");

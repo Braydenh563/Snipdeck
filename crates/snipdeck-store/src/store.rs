@@ -1025,6 +1025,27 @@ fn acquire_lock(folder: &Path) -> Result<FolderLock> {
     }
 }
 
+/// Whether opening the library in `folder` will rebuild its search index (the schema-11 update),
+/// which takes a moment on a large library: the app says so first. Reads only the schema version;
+/// `false` when there is no library or it cannot be read (the open then reports why).
+#[must_use]
+pub fn needs_search_rebuild(folder: impl AsRef<Path>) -> bool {
+    let db_path = folder.as_ref().join(DB_FILE);
+    if !db_path.is_file() {
+        return false;
+    }
+    let version = Connection::open_with_flags(
+        &db_path,
+        rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY | rusqlite::OpenFlags::SQLITE_OPEN_NO_MUTEX,
+    )
+    .and_then(|conn| conn.pragma_query_value(None, "user_version", |r| r.get::<_, u32>(0)));
+    // 0 is a new file; 11 and later already have the index.
+    version.is_ok_and(|v| (1..SEARCH_REBUILD_VERSION).contains(&v))
+}
+
+/// The schema version whose step rebuilds the search index.
+const SEARCH_REBUILD_VERSION: u32 = 11;
+
 #[cfg(test)]
 mod tests {
     use std::time::Duration;
@@ -1325,6 +1346,25 @@ mod tests {
             supported: 9
         }));
         assert!(!is_damaged(&Error::Locked { folder: ".".into() }));
+    }
+
+    #[test]
+    fn only_a_library_older_than_the_search_rebuild_needs_it() {
+        let dir = tempfile::tempdir().unwrap();
+        // No library yet: nothing to update, and nothing is created by asking.
+        assert!(!needs_search_rebuild(dir.path()));
+        assert!(!dir.path().join(DB_FILE).exists());
+        drop(Store::open(dir.path()).unwrap());
+        assert!(!needs_search_rebuild(dir.path()));
+        let raw = Connection::open(dir.path().join(DB_FILE)).unwrap();
+        for (version, expected) in [(0, false), (1, true), (10, true), (11, false)] {
+            raw.pragma_update(None, "user_version", version).unwrap();
+            assert_eq!(needs_search_rebuild(dir.path()), expected, "{version}");
+        }
+        drop(raw);
+        // A file that is not a database: the start goes on and says why itself.
+        std::fs::write(dir.path().join(DB_FILE), b"not a database").unwrap();
+        assert!(!needs_search_rebuild(dir.path()));
     }
 
     #[test]

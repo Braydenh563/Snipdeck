@@ -106,8 +106,9 @@ fn the_main_window_place_is_remembered_in_the_settings() {
         w: 1000,
         h: 640,
         maximized: false,
+        later: Default::default(),
     };
-    w.ctl.remember_main_window(place);
+    w.ctl.remember_main_window(place.clone());
     assert_eq!(w.ctl.settings().main_window, Some(place));
 }
 

@@ -179,7 +179,7 @@ const
   DataValue = 'DataDirs';
   { The tables below equal the ones in data_record.rs (scripts/installer_check.py compares them). }
   MarkerFile = 'snipdeck-data-folder.txt';
-  OwnEntries = 'snipdeck.db|snipdeck.db-wal|snipdeck.db-shm|snipdeck.lock|blobs|settings.json|settings.json.bad|maintenance.json|library.id|drafts|backups|logs';
+  OwnEntries = 'snipdeck.db|snipdeck.db-wal|snipdeck.db-shm|snipdeck.lock|blobs|settings.json|settings.json.bad|settings.json.bad.1|settings.json.bad.2|settings.json.bad.3|maintenance.json|library.id|drafts|backups|logs';
   ProtectedNames = 'documents|desktop|downloads|pictures|music|videos|users|appdata|local|roaming|windows|system32|program files|program files (x86)|programdata|onedrive';
 
 var

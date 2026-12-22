@@ -140,6 +140,7 @@ impl Rect {
             pre_dock: None,
             docked: None,
             docked_flat: None,
+            later: crate::settings::Later::new(),
             along: edge.map(|e| self.along(e).start),
             other_along: Vec::new(),
         }

@@ -8,6 +8,8 @@ use crate::settings::Settings;
 pub const SETTINGS_FILE: &str = "settings.json";
 /// Where a settings file that could not be read as it stands is set aside.
 pub const BAD_FILE: &str = "settings.json.bad";
+/// How many earlier set-aside files are kept beside [`BAD_FILE`], as `.1` (newest) to `.3`.
+const OLDER_BAD: u32 = 3;
 
 /// The user's profile folder: `%USERPROFILE%` on Windows, `$HOME` elsewhere.
 #[must_use]
@@ -142,7 +144,7 @@ pub fn peek_settings(folder: &Path) -> Settings {
 ///
 /// A file that does not parse as it stands (not JSON, cut short, a field of the wrong type) is
 /// moved to `settings.json.bad` first, so the next save does not overwrite the only copy of what
-/// the user had; a previous `.bad` is replaced. Out-of-range values that parse are not damage:
+/// the user had; a previous `.bad` moves to `.bad.1`. Out-of-range values that parse are not damage:
 /// they are clamped and the file is left alone. A file that cannot be read at all, or cannot be
 /// moved, is left where it is and reported as [`LoadOutcome::Untouchable`].
 #[must_use]
@@ -166,7 +168,9 @@ pub fn read_settings(folder: &Path) -> Loaded {
     let text = decode(&bytes);
     let mut outcome = LoadOutcome::Read;
     if serde_json::from_str::<Settings>(&text).is_err() {
-        outcome = match std::fs::rename(&path, folder.join(BAD_FILE)) {
+        let set_aside =
+            make_room_for_bad(folder).and_then(|()| std::fs::rename(&path, folder.join(BAD_FILE)));
+        outcome = match set_aside {
             Ok(()) => LoadOutcome::SetAside,
             Err(_) => LoadOutcome::Untouchable,
         };
@@ -175,6 +179,24 @@ pub fn read_settings(folder: &Path) -> Loaded {
         settings: Settings::from_json(&text),
         outcome,
     }
+}
+
+/// Frees the [`BAD_FILE`] name: an earlier set-aside moves to `.1`, `.1` to `.2` and so on, as
+/// far as the first free number; with none free the oldest is dropped. Numbers rather than
+/// times, so no clock is needed. An error (a file held by another program) leaves the damaged
+/// file where it is.
+fn make_room_for_bad(folder: &Path) -> std::io::Result<()> {
+    if !folder.join(BAD_FILE).is_file() {
+        return Ok(());
+    }
+    let older = |n| folder.join(format!("{BAD_FILE}.{n}"));
+    let free = (1..OLDER_BAD)
+        .find(|&n| !older(n).exists())
+        .unwrap_or(OLDER_BAD);
+    for n in (1..free).rev() {
+        std::fs::rename(older(n), older(n + 1))?;
+    }
+    std::fs::rename(folder.join(BAD_FILE), older(1))
 }
 
 /// Writes the salvaged settings to a fresh `settings.json` when the old file was just set aside
@@ -451,13 +473,51 @@ mod tests {
             cut
         );
 
-        // A second damaged file replaces the first .bad.
+        // A second damaged file takes the .bad name; the first moves to .bad.1.
         std::fs::write(dir.join(SETTINGS_FILE), "{ nope").expect("write");
         let _ = read_settings(dir).settings;
         assert_eq!(
             std::fs::read_to_string(dir.join(BAD_FILE)).expect("bad"),
             "{ nope"
         );
+        assert_eq!(
+            std::fs::read_to_string(dir.join("settings.json.bad.1")).expect("older"),
+            cut
+        );
+    }
+
+    #[test]
+    fn only_the_oldest_of_five_set_asides_is_dropped() {
+        let temp = tempfile::tempdir().expect("tempdir");
+        let dir = temp.path();
+        for n in 1..=5 {
+            std::fs::write(dir.join(SETTINGS_FILE), format!("{{ broken {n}")).expect("write");
+            assert_eq!(read_settings(dir).outcome, LoadOutcome::SetAside, "{n}");
+        }
+        let kept = |name: &str| std::fs::read_to_string(dir.join(name)).ok();
+        for (name, n) in [("", 5), (".1", 4), (".2", 3), (".3", 2)] {
+            assert_eq!(
+                kept(&format!("{BAD_FILE}{name}")),
+                Some(format!("{{ broken {n}")),
+                "{name}"
+            );
+        }
+        assert_eq!(kept(&format!("{BAD_FILE}.4")), None);
+    }
+
+    #[test]
+    fn a_free_number_means_nothing_is_dropped() {
+        let temp = tempfile::tempdir().expect("tempdir");
+        let dir = temp.path();
+        for (name, text) in [("", "new"), (".2", "old"), (".3", "oldest")] {
+            std::fs::write(dir.join(format!("{BAD_FILE}{name}")), text).expect("write");
+        }
+        std::fs::write(dir.join(SETTINGS_FILE), "{ broken").expect("write");
+        assert_eq!(read_settings(dir).outcome, LoadOutcome::SetAside);
+        let kept = |name: &str| std::fs::read_to_string(dir.join(format!("{BAD_FILE}{name}"))).ok();
+        assert_eq!(kept(".1").as_deref(), Some("new"));
+        assert_eq!(kept(".2").as_deref(), Some("old"));
+        assert_eq!(kept(".3").as_deref(), Some("oldest"));
     }
 
     #[test]

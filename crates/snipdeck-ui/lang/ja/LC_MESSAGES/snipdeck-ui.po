@@ -4597,6 +4597,9 @@ msgstr "ごみ箱は空です"
 msgid "The Windows clipboard history has no text in it yet. Copy some text, then try again."
 msgstr "クリップボードの履歴にはまだテキストがありません。テキストをコピーしてから、もう一度お試しください。"
 
+msgid "The attachments take {} MB; a backup holds at most {} MB in all. Past that, backups stop. Delete the largest pictures and files you no longer need."
+msgstr "添付ファイルは {} MB あります。バックアップに入るのは合計 {} MB までです。これを超えるとバックアップできなくなります。不要になった大きな画像やファイルを削除してください。"
+
 msgid "The backups cannot be read: {}"
 msgstr "バックアップを読み取れません：{}"
 
@@ -4615,6 +4618,12 @@ msgstr "直前のコピーより前のクリップボード（2〜25）"
 
 msgid "The colour pick timed out"
 msgstr "色の選択がタイムアウトしました"
+
+msgid "The data folder is in a folder {} syncs. A sync client or a share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups in the synced folder instead."
+msgstr "データ フォルダーは {} が同期するフォルダー内にあります。同期ソフトや共有フォルダーは、ライブラリを途中までコピーしたり、2 台のコンピューターで同時に開いたりすることがあり、破損の原因になります。ライブラリはローカル ディスクに置き、代わりにバックアップを同期フォルダーに保存してください。"
+
+msgid "The data folder is in a network location. A sync client or a share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups in the synced folder instead."
+msgstr "データ フォルダーはネットワーク上の場所にあります。同期ソフトや共有フォルダーは、ライブラリを途中までコピーしたり、2 台のコンピューターで同時に開いたりすることがあり、破損の原因になります。ライブラリはローカル ディスクに置き、代わりにバックアップを同期フォルダーに保存してください。"
 
 msgid "The disk is full, so Snipdeck can’t open your library. Your library was left as it was. Free up some space, then start Snipdeck again."
 msgstr "ディスクがいっぱいのため、Snipdeck でライブラリを開けません。ライブラリは変更されていません。空き容量を増やしてから、Snipdeck をもう一度起動してください。"
@@ -4659,8 +4668,38 @@ msgstr "キーを確認できません：{}"
 msgid "The key opens the encrypted items in exports you saved earlier. If you forget it, those items can never be opened again."
 msgstr "このキーは、以前に保存したエクスポート内の暗号化されたスニペットを開くためのものです。削除すると、それらのスニペットは二度と開けません。"
 
+msgid "The last trigger was not expanded: a Snipdeck window was in front."
+msgstr "直前のトリガーは展開されませんでした：Snipdeck のウィンドウが手前にありました。"
+
+msgid "The last trigger was not expanded: another key was typed before it went out."
+msgstr "直前のトリガーは展開されませんでした：展開される前に別のキーが入力されました。"
+
+msgid "The last trigger was not expanded: its item changed (now Sensitive, or the code was reassigned)."
+msgstr "直前のトリガーは展開されませんでした：スニペットが変更されました （機密になったか、コードが割り当て直されました）。"
+
+msgid "The last trigger was not expanded: no text field had the focus."
+msgstr "直前のトリガーは展開されませんでした：どのテキスト欄にもフォーカスがありませんでした。"
+
+msgid "The last trigger was not expanded: the Picker or a fill form was open."
+msgstr "直前のトリガーは展開されませんでした：ピッカーか入力フォームが開いていました。"
+
+msgid "The last trigger was not expanded: the field is a password box (or could not be checked in time)."
+msgstr "直前のトリガーは展開されませんでした：入力欄がパスワード欄です （または時間内に確認できませんでした）。"
+
+msgid "The last trigger was not expanded: the focus moved to another window or field."
+msgstr "直前のトリガーは展開されませんでした：フォーカスが別のウィンドウまたは欄に移りました。"
+
+msgid "The last trigger was not expanded: the program is on the \"never paste\" list."
+msgstr "直前のトリガーは展開されませんでした：そのプログラムは「貼り付けない」リストに入っています。"
+
+msgid "The last trigger was not expanded: the program runs as administrator."
+msgstr "直前のトリガーは展開されませんでした：そのプログラムは管理者として実行されています。"
+
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "ライブラリのロックを解除または変更できませんでした。何も変更されていません。"
+
+msgid "The library holds {} items; a backup holds at most {}. Past that, backups stop. Delete what you no longer need or export a part and remove it."
+msgstr "ライブラリには {} 件のスニペットがあります。バックアップに入るのは {} 件までです。これを超えるとバックアップできなくなります。不要なものを削除するか、一部をエクスポートしてから取り除いてください。"
 
 msgid "The licences of the libraries Snipdeck is built from. Emoji art: Microsoft Fluent Emoji (MIT). Icons: Phosphor (MIT). Emoji names and keywords: Unicode CLDR (Unicode-3.0)."
 msgstr "Snipdeck のビルドに使われているライブラリのライセンスです。絵文字の画像：Microsoft Fluent Emoji (MIT)。アイコン：Phosphor (MIT)。絵文字の名前とキーワード：Unicode CLDR (Unicode-3.0)。"
@@ -5121,6 +5160,9 @@ msgstr "タグなし"
 
 msgid "Up or Down"
 msgstr "↑または↓"
+
+msgid "Updating your library…"
+msgstr "ライブラリを更新しています…"
 
 msgid "Use"
 msgstr "使用"

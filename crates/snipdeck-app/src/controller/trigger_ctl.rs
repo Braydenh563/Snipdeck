@@ -73,7 +73,26 @@ pub enum SkipReason {
 }
 
 impl SkipReason {
-    /// The sentence Troubleshoot shows (literal English, like the other checks).
+    /// Every reason, in the order of [`code`](Self::code).
+    pub const ALL: [Self; 9] = [
+        Self::PasswordField,
+        Self::FocusMoved,
+        Self::SnipdeckWindow,
+        Self::SnipdeckDialog,
+        Self::ItemChanged,
+        Self::ExcludedApp,
+        Self::ElevatedApp,
+        Self::NothingFocused,
+        Self::KeyTyped,
+    ];
+
+    /// The number `DoctorTexts` knows this reason by.
+    #[must_use]
+    pub const fn code(self) -> i32 {
+        self as i32
+    }
+
+    /// The English sentence for the copied report; the window's is in `DoctorTexts`.
     #[must_use]
     pub const fn sentence(self) -> &'static str {
         match self {

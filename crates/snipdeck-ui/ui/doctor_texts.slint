@@ -19,6 +19,26 @@ export global DoctorTexts {
         return Math.round(fact.to-float());
     }
 
+    // Why a typed trigger was not expanded: `reason` is `SkipReason::code`.
+    pure function skipped(reason: int) -> string {
+        if (reason == 0) { return @tr("The last trigger was not expanded: the field is a password box (or could not be checked in time)."); }
+        if (reason == 1) { return @tr("The last trigger was not expanded: the focus moved to another window or field."); }
+        if (reason == 2) { return @tr("The last trigger was not expanded: a Snipdeck window was in front."); }
+        if (reason == 3) { return @tr("The last trigger was not expanded: the Picker or a fill form was open."); }
+        if (reason == 4) { return @tr("The last trigger was not expanded: its item changed (now Sensitive, or the code was reassigned)."); }
+        if (reason == 5) { return @tr("The last trigger was not expanded: the program is on the \"never paste\" list."); }
+        if (reason == 6) { return @tr("The last trigger was not expanded: the program runs as administrator."); }
+        if (reason == 7) { return @tr("The last trigger was not expanded: no text field had the focus."); }
+        return @tr("The last trigger was not expanded: another key was typed before it went out.");
+    }
+
+    // The data folder is somewhere a sync client or a share copies it: `service` is the sync
+    // service's name, empty for a network location.
+    pure function at-risk(service: string) -> string {
+        if (service == "") { return @tr("The data folder is in a network location. A sync client or a share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups in the synced folder instead."); }
+        return @tr("The data folder is in a folder {} syncs. A sync client or a share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups in the synced folder instead.", service);
+    }
+
     // What a check found: `kind` is `doctor::Detail::code`, `a`, `b` and `c` are its facts.
     pure public function detail(kind: int, a: string, b: string, c: string) -> string {
         if (kind == 0) { return @tr("Snipdeck cannot write to its data folder: {}", a); }
@@ -45,7 +65,9 @@ export global DoctorTexts {
         if (kind == 21) { return @tr("The newest crash report is {}.", a); }
         if (kind == 22) { return @tr("Not checked from the command line."); }
         if (kind == 23) { return @tr("No typed trigger was skipped since Snipdeck started."); }
-        // The reason a typed trigger was skipped: one English sentence from the controller, not yet translated.
-        return a;
+        if (kind == 24) { return root.skipped(root.count(a)); }
+        if (kind == 25) { return root.at-risk(a); }
+        if (kind == 26) { return @tr("The library holds {} items; a backup holds at most {}. Past that, backups stop. Delete what you no longer need or export a part and remove it.", a, b); }
+        return @tr("The attachments take {} MB; a backup holds at most {} MB in all. Past that, backups stop. Delete the largest pictures and files you no longer need.", a, b);
     }
 }

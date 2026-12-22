@@ -289,3 +289,81 @@ fn restore_sets_the_library_aside_and_points_at_the_backups() {
     );
     assert!(backups.join("snipdeck-backup-20261115.snipdeck").is_file());
 }
+
+/// What `reopen_or_quit` did with these answers and these results of setting aside.
+fn reopen(
+    answers: &[Option<Choice>],
+    mut aside: Vec<Result<u32, Error>>,
+) -> (Result<u32, open_failure::GaveUp>, Vec<(String, bool)>) {
+    let mut asked = Vec::new();
+    let mut answers = answers.iter();
+    let result = open_failure::reopen_or_quit(
+        std::path::Path::new("data"),
+        Error::LastBoard,
+        |error, aside_failed| {
+            asked.push((error.to_string(), aside_failed));
+            *answers.next().expect("asked once more than expected")
+        },
+        || aside.remove(0),
+    );
+    (result, asked)
+}
+
+#[test]
+fn a_failed_start_new_asks_again_with_the_new_cause() {
+    let (result, asked) = reopen(
+        &[Some(Choice::Restore), Some(Choice::Restore)],
+        vec![Err(Error::HomeBoard), Ok(7)],
+    );
+    assert_eq!(result.ok(), Some(7));
+    assert_eq!(
+        asked,
+        [
+            (Error::LastBoard.to_string(), false),
+            (Error::HomeBoard.to_string(), true)
+        ]
+    );
+}
+
+#[test]
+fn quit_ends_the_start_and_the_error_counts_as_shown() {
+    let (result, _) = reopen(&[Some(Choice::Quit)], Vec::new());
+    let gave_up = result.expect_err("quit");
+    assert!(gave_up.shown);
+    assert_eq!(gave_up.message, format!("data: {}", Error::LastBoard));
+}
+
+#[test]
+fn without_a_window_the_error_is_left_for_the_message_box() {
+    let (result, _) = reopen(&[None], Vec::new());
+    assert!(!result.expect_err("no window").shown);
+    let (result, _) = reopen(&[Some(Choice::Restore), None], vec![Err(Error::HomeBoard)]);
+    let gave_up = result.expect_err("no window the second time");
+    assert!(!gave_up.shown);
+    assert_eq!(gave_up.message, format!("data: {}", Error::HomeBoard));
+}
+
+#[test]
+fn a_panic_while_opening_becomes_an_error_for_the_window() {
+    let failed = open_failure::catching::<()>(|| panic!("a migration bug"));
+    assert!(matches!(failed, Err(Error::Io(_))));
+    assert_eq!(open_failure::catching(|| Ok(3)).ok(), Some(3));
+}
+
+#[test]
+fn a_quit_from_outside_answers_the_window_that_is_asking() {
+    on_ui_thread(|| {
+        assert!(!open_failure::quit_if_asking());
+        let window = StartupFailureWindow::new().unwrap();
+        let chosen = Rc::new(RefCell::new(Vec::new()));
+        open_failure::wire(&window, Path::new("data"), |_: &Path| Ok(()), {
+            let chosen = Rc::clone(&chosen);
+            move |choice| chosen.borrow_mut().push(choice)
+        });
+        open_failure::watch(&window);
+        assert!(open_failure::quit_if_asking());
+        assert_eq!(*chosen.borrow(), [Choice::Quit]);
+        drop(window);
+        assert!(!open_failure::quit_if_asking());
+    });
+}

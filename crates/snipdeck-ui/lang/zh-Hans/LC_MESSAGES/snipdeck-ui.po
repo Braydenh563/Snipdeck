@@ -4597,6 +4597,9 @@ msgstr "回收站为空"
 msgid "The Windows clipboard history has no text in it yet. Copy some text, then try again."
 msgstr "剪贴板历史记录中还没有文本。请先复制一些文本，然后重试。"
 
+msgid "The attachments take {} MB; a backup holds at most {} MB in all. Past that, backups stop. Delete the largest pictures and files you no longer need."
+msgstr "附件占用 {} MB；一个备份总共最多容纳 {} MB。超过后将无法再备份。请删除不再需要的大图片和大文件。"
+
 msgid "The backups cannot be read: {}"
 msgstr "无法读取备份：{}"
 
@@ -4615,6 +4618,12 @@ msgstr "最近一次复制之前的剪贴板内容（2 到 25）"
 
 msgid "The colour pick timed out"
 msgstr "取色已超时"
+
+msgid "The data folder is in a folder {} syncs. A sync client or a share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups in the synced folder instead."
+msgstr "数据文件夹位于由 {} 同步的文件夹中。同步软件或网络共享可能只复制一半库，或在两台电脑上同时打开它，从而造成损坏。请将库保存在本地磁盘上，并改为把备份放在同步文件夹中。"
+
+msgid "The data folder is in a network location. A sync client or a share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups in the synced folder instead."
+msgstr "数据文件夹位于网络位置。同步软件或网络共享可能只复制一半库，或在两台电脑上同时打开它，从而造成损坏。请将库保存在本地磁盘上，并改为把备份放在同步文件夹中。"
 
 msgid "The disk is full, so Snipdeck can’t open your library. Your library was left as it was. Free up some space, then start Snipdeck again."
 msgstr "磁盘已满，所以 Snipdeck 无法打开你的资料库。资料库保持原样。请腾出一些空间，然后重新启动 Snipdeck。"
@@ -4659,8 +4668,38 @@ msgstr "无法检查密钥：{}"
 msgid "The key opens the encrypted items in exports you saved earlier. If you forget it, those items can never be opened again."
 msgstr "该密钥用于打开你之前保存的导出文件中的加密片段。如果忘记它，这些片段将永远无法再打开。"
 
+msgid "The last trigger was not expanded: a Snipdeck window was in front."
+msgstr "上一个触发词未展开：Snipdeck 窗口位于最前面。"
+
+msgid "The last trigger was not expanded: another key was typed before it went out."
+msgstr "上一个触发词未展开：展开前又按了别的键。"
+
+msgid "The last trigger was not expanded: its item changed (now Sensitive, or the code was reassigned)."
+msgstr "上一个触发词未展开：对应的片段已更改（现为敏感内容，或代码已重新分配）。"
+
+msgid "The last trigger was not expanded: no text field had the focus."
+msgstr "上一个触发词未展开：没有文本框获得焦点。"
+
+msgid "The last trigger was not expanded: the Picker or a fill form was open."
+msgstr "上一个触发词未展开：快速选择器或填写表单处于打开状态。"
+
+msgid "The last trigger was not expanded: the field is a password box (or could not be checked in time)."
+msgstr "上一个触发词未展开：该输入框是密码框（或无法及时检查）。"
+
+msgid "The last trigger was not expanded: the focus moved to another window or field."
+msgstr "上一个触发词未展开：焦点移到了其他窗口或输入框。"
+
+msgid "The last trigger was not expanded: the program is on the \"never paste\" list."
+msgstr "上一个触发词未展开：该程序在“从不粘贴”列表中。"
+
+msgid "The last trigger was not expanded: the program runs as administrator."
+msgstr "上一个触发词未展开：该程序以管理员身份运行。"
+
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "无法解锁或更改资料库。未做任何更改。"
+
+msgid "The library holds {} items; a backup holds at most {}. Past that, backups stop. Delete what you no longer need or export a part and remove it."
+msgstr "库中有 {} 个片段；一个备份最多容纳 {} 个。超过后将无法再备份。请删除不再需要的内容，或导出一部分后移除。"
 
 msgid "The licences of the libraries Snipdeck is built from. Emoji art: Microsoft Fluent Emoji (MIT). Icons: Phosphor (MIT). Emoji names and keywords: Unicode CLDR (Unicode-3.0)."
 msgstr "构成 Snipdeck 的库的许可证。表情符号图片：Microsoft Fluent Emoji (MIT)。图标：Phosphor (MIT)。表情符号名称和关键词：Unicode CLDR (Unicode-3.0)。"
@@ -5121,6 +5160,9 @@ msgstr "无标签"
 
 msgid "Up or Down"
 msgstr "上或下"
+
+msgid "Updating your library…"
+msgstr "正在更新你的库…"
 
 msgid "Use"
 msgstr "使用"

@@ -4630,6 +4630,9 @@ msgstr "Der Papierkorb ist leer"
 msgid "The Windows clipboard history has no text in it yet. Copy some text, then try again."
 msgstr "Der Zwischenablageverlauf enthält noch keinen Text. Kopiere etwas Text und versuche es dann erneut."
 
+msgid "The attachments take {} MB; a backup holds at most {} MB in all. Past that, backups stop. Delete the largest pictures and files you no longer need."
+msgstr "Die Anhänge belegen {} MB; eine Sicherung fasst insgesamt höchstens {} MB. Darüber hinaus gibt es keine Sicherungen mehr. Lösche die größten Bilder und Dateien, die du nicht mehr brauchst."
+
 msgid "The backups cannot be read: {}"
 msgstr "Die Sicherungen können nicht gelesen werden: {}"
 
@@ -4649,6 +4652,12 @@ msgstr "Die Zwischenablage vor dem letzten Kopieren (2 bis 25)"
 
 msgid "The colour pick timed out"
 msgstr "Die Farbauswahl hat das Zeitlimit überschritten"
+
+msgid "The data folder is in a folder {} syncs. A sync client or a share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups in the synced folder instead."
+msgstr "Der Datenordner liegt in einem Ordner, den {} synchronisiert. Ein Synchronisierungsprogramm oder eine Netzwerkfreigabe kann die Bibliothek halb kopieren oder auf zwei Computern gleichzeitig öffnen, was sie beschädigen kann. Lass die Bibliothek auf einem lokalen Datenträger und lege stattdessen die Sicherungen in den synchronisierten Ordner."
+
+msgid "The data folder is in a network location. A sync client or a share can copy the library half-way or open it on two computers at once, which can damage it. Keep the library on a local disk and put backups in the synced folder instead."
+msgstr "Der Datenordner liegt an einem Netzwerkspeicherort. Ein Synchronisierungsprogramm oder eine Netzwerkfreigabe kann die Bibliothek halb kopieren oder auf zwei Computern gleichzeitig öffnen, was sie beschädigen kann. Lass die Bibliothek auf einem lokalen Datenträger und lege stattdessen die Sicherungen in den synchronisierten Ordner."
 
 msgid "The disk is full, so Snipdeck can’t open your library. Your library was left as it was. Free up some space, then start Snipdeck again."
 msgstr "Die Festplatte ist voll, deshalb kann Snipdeck deine Bibliothek nicht öffnen. Deine Bibliothek blieb unverändert. Schaffe etwas Platz und starte Snipdeck dann erneut."
@@ -4694,8 +4703,38 @@ msgstr "Der Schlüssel kann nicht geprüft werden: {}"
 msgid "The key opens the encrypted items in exports you saved earlier. If you forget it, those items can never be opened again."
 msgstr "Der Schlüssel öffnet die verschlüsselten Textbausteine in früher gespeicherten Exporten. Wenn du ihn vergisst, lassen sich diese Textbausteine nie wieder öffnen."
 
+msgid "The last trigger was not expanded: a Snipdeck window was in front."
+msgstr "Das letzte Kürzel wurde nicht erweitert: ein Snipdeck-Fenster war im Vordergrund."
+
+msgid "The last trigger was not expanded: another key was typed before it went out."
+msgstr "Das letzte Kürzel wurde nicht erweitert: vor dem Einfügen wurde eine weitere Taste gedrückt."
+
+msgid "The last trigger was not expanded: its item changed (now Sensitive, or the code was reassigned)."
+msgstr "Das letzte Kürzel wurde nicht erweitert: sein Textbaustein hat sich geändert (jetzt Vertraulich, oder der Code wurde neu vergeben)."
+
+msgid "The last trigger was not expanded: no text field had the focus."
+msgstr "Das letzte Kürzel wurde nicht erweitert: kein Textfeld hatte den Fokus."
+
+msgid "The last trigger was not expanded: the Picker or a fill form was open."
+msgstr "Das letzte Kürzel wurde nicht erweitert: die Schnellauswahl oder ein Ausfüllformular war geöffnet."
+
+msgid "The last trigger was not expanded: the field is a password box (or could not be checked in time)."
+msgstr "Das letzte Kürzel wurde nicht erweitert: das Feld ist ein Kennwortfeld (oder konnte nicht rechtzeitig geprüft werden)."
+
+msgid "The last trigger was not expanded: the focus moved to another window or field."
+msgstr "Das letzte Kürzel wurde nicht erweitert: der Fokus ist in ein anderes Fenster oder Feld gewechselt."
+
+msgid "The last trigger was not expanded: the program is on the \"never paste\" list."
+msgstr "Das letzte Kürzel wurde nicht erweitert: das Programm steht auf der Liste „nie einfügen“."
+
+msgid "The last trigger was not expanded: the program runs as administrator."
+msgstr "Das letzte Kürzel wurde nicht erweitert: das Programm läuft als Administrator."
+
 msgid "The library could not be unlocked or changed. Nothing was changed."
 msgstr "Die Bibliothek konnte nicht entsperrt oder geändert werden. Nichts wurde geändert."
+
+msgid "The library holds {} items; a backup holds at most {}. Past that, backups stop. Delete what you no longer need or export a part and remove it."
+msgstr "Die Bibliothek enthält {} Textbausteine; eine Sicherung fasst höchstens {}. Darüber hinaus gibt es keine Sicherungen mehr. Lösche, was du nicht mehr brauchst, oder exportiere einen Teil und entferne ihn."
 
 msgid "The licences of the libraries Snipdeck is built from. Emoji art: Microsoft Fluent Emoji (MIT). Icons: Phosphor (MIT). Emoji names and keywords: Unicode CLDR (Unicode-3.0)."
 msgstr "Die Lizenzen der Bibliotheken, aus denen Snipdeck besteht. Emoji-Grafiken: Microsoft Fluent Emoji (MIT). Symbole: Phosphor (MIT). Emoji-Namen und Stichwörter: Unicode CLDR (Unicode-3.0)."
@@ -5160,6 +5199,9 @@ msgstr "Ohne Markierung"
 
 msgid "Up or Down"
 msgstr "Auf oder Ab"
+
+msgid "Updating your library…"
+msgstr "Deine Bibliothek wird aktualisiert…"
 
 msgid "Use"
 msgstr "Verwenden"

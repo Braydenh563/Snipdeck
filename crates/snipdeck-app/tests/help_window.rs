@@ -723,3 +723,45 @@ fn a_help_window_opened_again_at_once_is_kept() {
         assert!(window.window().is_visible());
     });
 }
+
+/// Audit: three Troubleshoot sentences were English whatever the language. The window words them
+/// from facts; in English it says exactly what the copied report says.
+#[test]
+fn every_doctor_fact_is_worded_in_the_selected_language() {
+    use snipdeck_app::{controller::SkipReason, doctor::Detail};
+    use snipdeck_portable::FolderRisk;
+    use snipdeck_ui::{DoctorTexts, HelpWindow};
+
+    on_ui_thread(|| {
+        let window = HelpWindow::new().expect("window");
+        let word = |detail: &Detail| -> String {
+            let [a, b, c] = detail.args(|_| String::new());
+            window
+                .global::<DoctorTexts<'_>>()
+                .invoke_detail(detail.code(), a.into(), b.into(), c.into())
+                .into()
+        };
+        let mut details: Vec<Detail> = SkipReason::ALL
+            .into_iter()
+            .map(Detail::TriggerSkipped)
+            .collect();
+        details.extend([
+            Detail::DataFolderAtRisk(FolderRisk::Network),
+            Detail::DataFolderAtRisk(FolderRisk::Synced("Dropbox")),
+            Detail::LibraryNearItemLimit(95_000, 100_000),
+            Detail::LibraryNearSizeLimit(7_500, 8_192),
+        ]);
+        for detail in &details {
+            assert_eq!(word(detail), detail.to_string(), "the source language");
+        }
+        for language in ["de", "es", "fr", "ja", "pt-BR", "zh-Hans"] {
+            slint::select_bundled_translation(language).expect("bundled");
+            let worded: Vec<String> = details.iter().map(word).collect();
+            slint::select_bundled_translation("").expect("back to the source language");
+            for (detail, text) in details.iter().zip(worded) {
+                assert_ne!(text, detail.to_string(), "{language}");
+                assert!(!text.contains("{}"), "{language}: {text}");
+            }
+        }
+    });
+}

@@ -53,7 +53,7 @@ Each says which report it answers. A merged fix is not a fix that works on your 
 ### Step 8.2 · Finding the shortcuts, and the Picker (your report: you did not know Ctrl+Shift+Space existed; fixed in #229 and #238)
 - Rest the mouse on the tray icon. Expect: the hover text has a line like "Open Panel: Ctrl+Shift+Y" and one for the Picker.
 - Right-click the tray icon. Expect: Open Panel and Open Picker show their shortcut at the right of the entry.
-- Known bug, being fixed: **Take screenshot** may show `Ctrl+Alt+C` there. That shortcut is Quick capture (it saves text), not a screenshot.
+- Expect: **Take screenshot** shows no shortcut (it has none).
 - In Settings > Shortcuts change the Panel shortcut. Expect: the tray menu and hover text show the new one at once.
 - Click into Notepad and press Ctrl+Shift+Space. Expect: the Picker opens beside your text cursor.
 - Click each filter chip under the search box in turn. Then type a search with no results. Expect: the Picker window keeps the same height every time (room for 9 rows).
@@ -256,6 +256,25 @@ Use a test list with three items named P, D and X, in that order.
 - Press `Ctrl+Z` again. Expect: D is back too, and the order is P, D, X.
 - Press `Ctrl+Y` twice. Expect: D deleted and X moved again, no item lost or doubled.
 - Repeat, but press `Ctrl+Z` on a sensitive item you duplicated. Expect: the copy goes to the Trash.
+
+### Step 65 · The start-up failure window's text can be copied (never run)
+
+After Step 52, on the failure window:
+- Press Tab. Expect: the folder path gets a focus ring. Ctrl+A, Ctrl+C, then paste into Notepad: the path.
+- Drag over the line under **Details**, Ctrl+C, paste: the error text.
+
+### Step 66 · "Updating your library…" (never run; needs a repository checkout)
+
+Quit Snipdeck (tray > Quit). In PowerShell, in the checkout:
+
+```powershell
+$env:SNIPDECK_OLD_LIBRARY = "$env:TEMP\snipdeck-old"
+cargo test -p snipdeck-store --lib write_a_version_10_library -- --ignored
+snipdeck.exe --data-dir $env:SNIPDECK_OLD_LIBRARY
+```
+
+- Expect: a small window **Updating your library…**, then it closes and Snipdeck starts. It may only flash on a fast PC.
+- Note: whether it showed, stayed responsive (no "Not responding") and left no extra taskbar entry. Delete `%TEMP%\snipdeck-old` afterwards.
 
 ### Step 26 · Start with Windows (never run)
 - Settings > Opening the Panel: turn on **Start with Windows**. The note says Snipdeck waits in the tray so the shortcuts work after you sign in.

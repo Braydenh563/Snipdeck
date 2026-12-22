@@ -16,7 +16,9 @@ use std::fmt::Write as _;
 
 use jiff::civil::Date;
 
-use crate::{settings::HotkeyAction, settings_binding::action_name};
+use snipdeck_portable::FolderRisk;
+
+use crate::{controller::SkipReason, settings::HotkeyAction, settings_binding::action_name};
 
 /// Less free space than this on the data folder's drive is a warning.
 pub const LOW_SPACE_BYTES: u64 = 200 * 1024 * 1024;
@@ -199,8 +201,8 @@ pub trait DoctorHost {
     fn tray_present(&self) -> bool;
     /// The file name of the newest crash report, if any.
     fn newest_crash(&self) -> Option<String>;
-    /// Why the last typed trigger that should have expanded did not (a sentence), if one did not.
-    fn last_skipped_trigger(&self) -> Option<&'static str>;
+    /// Why the last typed trigger that should have expanded did not, if one did not.
+    fn last_skipped_trigger(&self) -> Option<SkipReason>;
 }
 
 fn check(label: &'static str, status: Status, detail: Detail, fix: Option<Fix>) -> Check {
@@ -264,14 +266,14 @@ pub enum Detail {
     NotChecked,
     /// No typed trigger was skipped since Snipdeck started.
     NoTriggerSkipped,
-    /// Why the last typed trigger was not expanded: one English sentence, shown as it is.
-    TriggerSkipped(&'static str),
-    /// The data folder is on a network drive or in a folder a sync service watches: one English
-    /// sentence naming which, shown as it is (not yet translated).
-    DataFolderAtRisk(String),
-    /// The library is close to the item count a backup can hold: one English sentence, shown as
-    /// it is (not yet translated).
-    LibraryNearLimit(String),
+    /// Why the last typed trigger was not expanded.
+    TriggerSkipped(SkipReason),
+    /// The data folder is on a network drive or in a folder a sync service watches.
+    DataFolderAtRisk(FolderRisk),
+    /// The library is close to the item count a backup can hold: items, limit.
+    LibraryNearItemLimit(usize, usize),
+    /// The attachments are close to the size a backup can hold: MB, limit in MB.
+    LibraryNearSizeLimit(u64, u64),
 }
 
 impl Detail {
@@ -305,7 +307,8 @@ impl Detail {
             Self::NoTriggerSkipped => 23,
             Self::TriggerSkipped(_) => 24,
             Self::DataFolderAtRisk(_) => 25,
-            Self::LibraryNearLimit(_) => 26,
+            Self::LibraryNearItemLimit(..) => 26,
+            Self::LibraryNearSizeLimit(..) => 27,
         }
     }
 
@@ -320,10 +323,15 @@ impl Detail {
             | Self::BackupsUnreadable(a)
             | Self::ItemsUnreadable(a)
             | Self::KeyUnchecked(a)
-            | Self::NewestCrash(a)
-            | Self::DataFolderAtRisk(a)
-            | Self::LibraryNearLimit(a) => [a.clone(), none(), none()],
-            Self::TriggerSkipped(sentence) => [(*sentence).to_owned(), none(), none()],
+            | Self::NewestCrash(a) => [a.clone(), none(), none()],
+            Self::TriggerSkipped(reason) => [reason.code().to_string(), none(), none()],
+            // The sync service's name; empty for a network location.
+            Self::DataFolderAtRisk(FolderRisk::Network) => [none(), none(), none()],
+            Self::DataFolderAtRisk(FolderRisk::Synced(name)) => {
+                [(*name).to_owned(), none(), none()]
+            }
+            Self::LibraryNearItemLimit(n, max) => [n.to_string(), max.to_string(), none()],
+            Self::LibraryNearSizeLimit(mb, max) => [mb.to_string(), max.to_string(), none()],
             Self::LowSpace(n) => [n.to_string(), none(), none()],
             Self::KeyPresent(n) | Self::PlainSensitive(n) => [n.to_string(), none(), none()],
             Self::IntegrityProblems(n, first) => [n.to_string(), first.clone(), none()],
@@ -401,10 +409,32 @@ impl std::fmt::Display for Detail {
             Self::NoTriggerSkipped => {
                 f.write_str("No typed trigger was skipped since Snipdeck started.")
             }
-            Self::TriggerSkipped(sentence) => f.write_str(sentence),
-            Self::DataFolderAtRisk(sentence) | Self::LibraryNearLimit(sentence) => {
-                f.write_str(sentence)
+            Self::TriggerSkipped(reason) => f.write_str(reason.sentence()),
+            Self::DataFolderAtRisk(risk) => {
+                match risk {
+                    FolderRisk::Network => {
+                        f.write_str("The data folder is in a network location.")?;
+                    }
+                    FolderRisk::Synced(name) => {
+                        write!(f, "The data folder is in a folder {name} syncs.")?;
+                    }
+                }
+                f.write_str(
+                    " A sync client or a share can copy the library half-way or open it on two \
+                     computers at once, which can damage it. Keep the library on a local disk and \
+                     put backups in the synced folder instead.",
+                )
             }
+            Self::LibraryNearItemLimit(n, max) => write!(
+                f,
+                "The library holds {n} items; a backup holds at most {max}. Past that, backups \
+                 stop. Delete what you no longer need or export a part and remove it."
+            ),
+            Self::LibraryNearSizeLimit(mb, max) => write!(
+                f,
+                "The attachments take {mb} MB; a backup holds at most {max} MB in all. Past that, \
+                 backups stop. Delete the largest pictures and files you no longer need."
+            ),
         }
     }
 }
@@ -436,22 +466,6 @@ pub fn worst(checks: &[Check]) -> Status {
         })
 }
 
-/// The warning for a data folder on a network drive or in a synced folder, `None` when it is on a
-/// plain local folder. The database is several files (`-wal`, `-shm`) that a sync client or a
-/// share copies one at a time, and a second computer's lock file does not stop this one.
-fn data_folder_risk_sentence(risks: &[snipdeck_portable::FolderRisk]) -> Option<String> {
-    use snipdeck_portable::FolderRisk;
-    let place = match risks.first()? {
-        FolderRisk::Network => "a network location".to_owned(),
-        FolderRisk::Synced(name) => format!("a folder {name} syncs"),
-    };
-    Some(format!(
-        "The data folder is in {place}. A sync client or a share can copy the library half-way \
-         or open it on two computers at once, which can damage it. Keep the library on a local \
-         disk and put backups in the synced folder instead."
-    ))
-}
-
 fn data_folder(host: &dyn DoctorHost) -> Check {
     let label = LABELS[0];
     if let Err(e) = host.data_dir_writable() {
@@ -462,11 +476,13 @@ fn data_folder(host: &dyn DoctorHost) -> Check {
             Some(Fix::OpenDataFolder),
         );
     }
-    if let Some(sentence) = data_folder_risk_sentence(&host.data_folder_risks()) {
+    // The database is several files (`-wal`, `-shm`) that a sync client or a share copies one
+    // at a time, and a second computer's lock file does not stop this one.
+    if let Some(risk) = host.data_folder_risks().into_iter().next() {
         return check(
             label,
             Status::Warn,
-            Detail::DataFolderAtRisk(sentence),
+            Detail::DataFolderAtRisk(risk),
             Some(Fix::OpenDataFolder),
         );
     }
@@ -493,34 +509,23 @@ fn library(host: &dyn DoctorHost) -> Check {
     let near = host
         .item_count()
         .filter(|n| *n >= NEAR_ITEM_LIMIT)
-        .map(|n| {
-            format!(
-                "The library holds {n} items; a backup holds at most {}. Past that, backups stop. \
-                 Delete what you no longer need or export a part and remove it.",
-                limits.max_items
-            )
-        })
+        .map(|n| Detail::LibraryNearItemLimit(n, limits.max_items))
         .or_else(|| {
             host.attachment_bytes()
-                .filter(|n| *n >= limits.max_total_bytes / NEAR_LIMIT_DENOMINATOR * NEAR_LIMIT_NUMERATOR)
+                .filter(|n| {
+                    *n >= limits.max_total_bytes / NEAR_LIMIT_DENOMINATOR * NEAR_LIMIT_NUMERATOR
+                })
                 .map(|n| {
-                    format!(
-                        "The attachments take {} MB; a backup holds at most {} MB in all. Past that, \
-                         backups stop. Delete the largest pictures and files you no longer need.",
+                    Detail::LibraryNearSizeLimit(
                         n / (1024 * 1024),
-                        limits.max_total_bytes / (1024 * 1024)
+                        limits.max_total_bytes / (1024 * 1024),
                     )
                 })
         });
     match host.integrity() {
         Err(e) => check(label, Status::Fail, Detail::IntegrityFailed(e), Some(fix)),
         Ok(problems) if problems.is_empty() => match near {
-            Some(sentence) => check(
-                label,
-                Status::Warn,
-                Detail::LibraryNearLimit(sentence),
-                None,
-            ),
+            Some(detail) => check(label, Status::Warn, detail, None),
             None => check(label, Status::Ok, Detail::IntegrityOk, None),
         },
         Ok(problems) => check(
@@ -628,12 +633,7 @@ fn crashes(host: &dyn DoctorHost) -> Check {
 fn typed_triggers(host: &dyn DoctorHost) -> Check {
     match host.last_skipped_trigger() {
         None => check(LABELS[7], Status::Ok, Detail::NoTriggerSkipped, None),
-        Some(sentence) => check(
-            LABELS[7],
-            Status::Ok,
-            Detail::TriggerSkipped(sentence),
-            None,
-        ),
+        Some(reason) => check(LABELS[7], Status::Ok, Detail::TriggerSkipped(reason), None),
     }
 }
 
@@ -786,7 +786,7 @@ mod tests {
         failed: Vec<HotkeyAction>,
         tray: bool,
         crash: Option<String>,
-        skipped: Option<&'static str>,
+        skipped: Option<SkipReason>,
         risks: Vec<snipdeck_portable::FolderRisk>,
         items: Option<usize>,
         attachments: Option<u64>,
@@ -862,7 +862,7 @@ mod tests {
         fn newest_crash(&self) -> Option<String> {
             self.crash.clone()
         }
-        fn last_skipped_trigger(&self) -> Option<&'static str> {
+        fn last_skipped_trigger(&self) -> Option<SkipReason> {
             self.skipped
         }
     }
@@ -1218,7 +1218,7 @@ mod tests {
             )
         );
         let host = Fake {
-            skipped: Some("The last trigger was not expanded: the field is a password box."),
+            skipped: Some(SkipReason::PasswordField),
             ..Fake::default()
         };
         let row = only(&host, "Typed triggers");

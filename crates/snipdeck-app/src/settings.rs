@@ -59,6 +59,9 @@ pub const PANEL_GEOMETRY_LIMIT: usize = 16;
 /// The largest Panel side stored, in physical pixels (a hand-edited file cannot ask for more).
 const PANEL_SIDE_LIMIT: u32 = 16_384;
 
+/// The fields of a settings object this build does not know, as the file had them.
+pub type Later = std::collections::BTreeMap<String, serde_json::Value>;
+
 /// Where the Panel sat on one monitor the last time the user moved or resized it. Physical
 /// pixels in desktop coordinates, as the OS reports them; `monitor_id` names the monitor.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -105,6 +108,9 @@ pub struct PanelGeometry {
     /// older files.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub other_along: Vec<(DockEdge, i32)>,
+    /// A newer build's fields inside this one, written back untouched (see [`Settings::later`]).
+    #[serde(flatten)]
+    pub later: Later,
 }
 
 impl PanelGeometry {
@@ -122,6 +128,7 @@ impl PanelGeometry {
         }
         others.retain(|(e, _)| Some(*e) != self.edge);
         self.other_along = others;
+        self.later = old.later.clone();
         self
     }
 
@@ -243,7 +250,7 @@ pub const HOVER_DELAY_MS: std::ops::RangeInclusive<u32> = 0..=2000;
 pub const LEAVE_DELAY_MS: std::ops::RangeInclusive<u32> = 0..=5000;
 
 /// The edge dock (SPEC 5.1): a docked Panel collapses to a thin handle and slides out again.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct DockSettings {
     /// What opens the collapsed Panel; `off` keeps a docked Panel open.
@@ -260,6 +267,9 @@ pub struct DockSettings {
     /// docks one ([`docked_by_choice`](Self::docked_by_choice)).
     #[serde(default)]
     pub tucks_by_default: bool,
+    /// A newer build's fields inside this one, written back untouched (see [`Settings::later`]).
+    #[serde(flatten)]
+    pub later: Later,
 }
 
 impl Default for DockSettings {
@@ -270,6 +280,7 @@ impl Default for DockSettings {
             leave_delay_ms: 400,
             full_edge: false,
             tucks_by_default: true,
+            later: Later::new(),
         }
     }
 }
@@ -665,6 +676,9 @@ pub struct ProgramRule {
     pub exe: String,
     /// What to press there.
     pub paste: ProgramPaste,
+    /// A newer build's fields inside this one, written back untouched (see [`Settings::later`]).
+    #[serde(flatten)]
+    pub later: Later,
 }
 
 /// The rules a new settings file starts with: the programs known to need another paste key.
@@ -674,6 +688,7 @@ fn builtin_program_rules() -> Vec<ProgramRule> {
         .map(|&(exe, key)| ProgramRule {
             exe: exe.to_owned(),
             paste: ProgramPaste::of_key(key),
+            later: Later::new(),
         })
         .collect()
 }
@@ -714,6 +729,9 @@ pub struct Hotkeys {
     pub paste_back: String,
     /// [`HotkeyAction::PasteRestart`].
     pub paste_restart: String,
+    /// A newer build's fields inside this one, written back untouched (see [`Settings::later`]).
+    #[serde(flatten)]
+    pub later: Later,
 }
 
 impl Default for Hotkeys {
@@ -727,9 +745,20 @@ impl Default for Hotkeys {
             paste_next: HotkeyAction::PasteNext.legacy_chord().into(),
             paste_back: HotkeyAction::PasteBack.legacy_chord().into(),
             paste_restart: HotkeyAction::PasteRestart.legacy_chord().into(),
+            later: Later::new(),
         }
     }
 }
+
+/// Each action and the name its chord has in the file.
+const HOTKEY_KEYS: [(HotkeyAction, &str); 6] = [
+    (HotkeyAction::TogglePanel, "toggle_panel"),
+    (HotkeyAction::Picker, "picker"),
+    (HotkeyAction::Capture, "capture"),
+    (HotkeyAction::PasteNext, "paste_next"),
+    (HotkeyAction::PasteBack, "paste_back"),
+    (HotkeyAction::PasteRestart, "paste_restart"),
+];
 
 impl Hotkeys {
     /// The chords of a new install ([`HotkeyAction::default_chord`]).
@@ -742,6 +771,7 @@ impl Hotkeys {
             paste_next: HotkeyAction::PasteNext.default_chord().into(),
             paste_back: HotkeyAction::PasteBack.default_chord().into(),
             paste_restart: HotkeyAction::PasteRestart.default_chord().into(),
+            later: Later::new(),
         }
     }
 
@@ -750,18 +780,17 @@ impl Hotkeys {
     fn from_value(value: &serde_json::Value) -> Option<Self> {
         let map = value.as_object()?;
         let mut hotkeys = Self::default();
-        for (action, key) in [
-            (HotkeyAction::TogglePanel, "toggle_panel"),
-            (HotkeyAction::Picker, "picker"),
-            (HotkeyAction::Capture, "capture"),
-            (HotkeyAction::PasteNext, "paste_next"),
-            (HotkeyAction::PasteBack, "paste_back"),
-            (HotkeyAction::PasteRestart, "paste_restart"),
-        ] {
+        for (action, key) in HOTKEY_KEYS {
             if let Some(text) = map.get(key).and_then(serde_json::Value::as_str) {
                 text.clone_into(hotkeys.slot(action));
             }
         }
+        // A newer build's chords are kept, as in a file whose fields all parse.
+        hotkeys.later = map
+            .iter()
+            .filter(|(key, _)| !HOTKEY_KEYS.iter().any(|(_, known)| known == key))
+            .map(|(key, v)| (key.clone(), v.clone()))
+            .collect();
         Some(hotkeys)
     }
 
@@ -852,7 +881,7 @@ fn salvage_no_paste(text: &str) -> (Vec<ProgramRule>, Vec<String>) {
 /// Where the Main window sat when it was last moved or resized, in physical pixels in desktop
 /// coordinates (the outer frame, as the OS reports it). While maximised the rectangle is the
 /// restored (normal) place and `maximized` is set.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct WindowPlace {
     /// Left edge.
     pub x: i32,
@@ -864,6 +893,9 @@ pub struct WindowPlace {
     pub h: u32,
     /// The window was maximised.
     pub maximized: bool,
+    /// A newer build's fields inside this one, written back untouched (see [`Settings::later`]).
+    #[serde(flatten)]
+    pub later: Later,
 }
 
 impl WindowPlace {
@@ -1254,7 +1286,12 @@ impl Settings {
     pub fn restore_section(&mut self, section: i32, from: Self) {
         let d = from;
         match section {
-            0 => self.hotkeys = d.hotkeys,
+            // A newer build's fields inside a section outlive its reset.
+            0 => {
+                let later = std::mem::take(&mut self.hotkeys.later);
+                self.hotkeys = d.hotkeys;
+                self.hotkeys.later = later;
+            }
             1 => {
                 self.theme = d.theme;
                 self.accent = d.accent;
@@ -1276,7 +1313,9 @@ impl Settings {
             }
             3 => {
                 self.close_to_tray = d.close_to_tray;
+                let later = std::mem::take(&mut self.dock.later);
                 self.dock = d.dock;
+                self.dock.later = later;
                 self.panel_click = d.panel_click;
                 self.panel_enter = d.panel_enter;
                 self.panel_hide_after_use = d.panel_hide_after_use;
@@ -1594,6 +1633,7 @@ impl Settings {
                 None => self.programs.push(ProgramRule {
                     exe,
                     paste: ProgramPaste::Never,
+                    later: Later::new(),
                 }),
             }
         }
@@ -1681,7 +1721,7 @@ impl Settings {
             .clamp(*IDLE_LOCK_MINUTES.start(), *IDLE_LOCK_MINUTES.end());
         self.sanitize_panel_geometry();
         self.sanitize_section_sorts();
-        self.main_window = self.main_window.filter(|p| {
+        self.main_window = self.main_window.take().filter(|p| {
             (WindowPlace::MIN_SIDE..=PANEL_SIDE_LIMIT).contains(&p.w)
                 && (WindowPlace::MIN_SIDE..=PANEL_SIDE_LIMIT).contains(&p.h)
         });
@@ -1737,7 +1777,7 @@ impl Settings {
     /// twice keeps its first place, with "never paste" winning (it is the safe choice).
     fn sanitize_programs(&mut self) {
         let mut kept: Vec<ProgramRule> = Vec::new();
-        for rule in std::mem::take(&mut self.programs) {
+        for mut rule in std::mem::take(&mut self.programs) {
             let exe = rule.exe.trim().to_ascii_lowercase();
             if exe.is_empty() {
                 continue;
@@ -1746,11 +1786,12 @@ impl Settings {
                 if rule.paste == ProgramPaste::Never {
                     first.paste = ProgramPaste::Never;
                 }
+                // The first rule's value wins where both name one.
+                rule.later.append(&mut first.later);
+                first.later = rule.later;
             } else {
-                kept.push(ProgramRule {
-                    exe,
-                    paste: rule.paste,
-                });
+                rule.exe = exe;
+                kept.push(rule);
             }
         }
         self.no_paste_apps = kept
@@ -1840,6 +1881,7 @@ mod tests {
         ProgramRule {
             exe: exe.into(),
             paste,
+            later: Default::default(),
         }
     }
 
@@ -2134,6 +2176,55 @@ mod tests {
         );
     }
 
+    /// A newer build may add a field inside a nested setting too; it must survive this one.
+    #[test]
+    fn resetting_a_section_keeps_a_newer_builds_fields_inside_it() {
+        let json = r#"{"dock": {"new_dock": 1}, "hotkeys": {"new_key": "Ctrl+9"}}"#;
+        let mut settings = Settings::from_json(json).unwrap();
+        for section in [0, 3] {
+            settings.restore_section(section, Settings::new_install());
+        }
+        let saved: serde_json::Value = serde_json::from_str(&settings.to_json()).unwrap();
+        assert_eq!(saved["dock"]["new_dock"], serde_json::json!(1));
+        assert_eq!(saved["hotkeys"]["new_key"], serde_json::json!("Ctrl+9"));
+    }
+
+    #[test]
+    fn unknown_fields_inside_nested_settings_survive_load_and_save() {
+        let json = r#"{
+            "dock": {"trigger": "off", "tucks_by_default": true, "new_dock": 1},
+            "hotkeys": {"picker": "", "new_key": "Ctrl+9"},
+            "programs": [
+                {"exe": "A.exe", "paste": "never", "note": "first"},
+                {"exe": "a.exe", "paste": "ctrl-v", "note": "second", "other": 2}
+            ],
+            "panel_geometry": [
+                {"monitor_id": "m", "x": 1, "y": 2, "w": 300, "h": 400, "pre_dock": [320, 480], "snap": true}
+            ],
+            "main_window": {"x": 1, "y": 2, "w": 800, "h": 600, "maximized": false, "tile": "left"}
+        }"#;
+        let check = |settings: &Settings| {
+            let saved: serde_json::Value = serde_json::from_str(&settings.to_json()).unwrap();
+            assert_eq!(saved["dock"]["new_dock"], serde_json::json!(1));
+            assert_eq!(saved["hotkeys"]["new_key"], serde_json::json!("Ctrl+9"));
+            // One rule per program: the first keeps its place and both rules' fields.
+            assert_eq!(saved["programs"].as_array().unwrap().len(), 1);
+            assert_eq!(saved["programs"][0]["note"], serde_json::json!("first"));
+            assert_eq!(saved["programs"][0]["other"], serde_json::json!(2));
+            assert_eq!(saved["panel_geometry"][0]["snap"], serde_json::json!(true));
+            // A retired key this build reads is never written back.
+            assert!(saved["panel_geometry"][0].get("pre_dock").is_none());
+            assert_eq!(saved["main_window"]["tile"], serde_json::json!("left"));
+        };
+        let loaded = Settings::from_json(json);
+        check(&loaded);
+        check(&Settings::from_json(&loaded.to_json()));
+        // Also when another field of the file is of the wrong type.
+        let mut bad: serde_json::Value = serde_json::from_str(json).unwrap();
+        bad["theme"] = serde_json::json!(12);
+        check(&Settings::from_json(&bad.to_string()));
+    }
+
     #[test]
     fn this_builds_own_file_has_no_unknown_fields() {
         for settings in [Settings::default(), Settings::new_install()] {
@@ -2240,10 +2331,11 @@ mod tests {
             w: 1100,
             h: 700,
             maximized: true,
+            later: Default::default(),
         };
-        settings.main_window = Some(place);
+        settings.main_window = Some(place.clone());
         let back = Settings::from_json(&settings.to_json());
-        assert_eq!(back.main_window, Some(place));
+        assert_eq!(back.main_window, Some(place.clone()));
         settings.main_window = Some(WindowPlace { w: 0, ..place });
         settings.sanitize();
         assert_eq!(settings.main_window, None);
@@ -2264,6 +2356,7 @@ mod tests {
             docked_flat: Some((440, 300)),
             along: Some(60),
             other_along: vec![(DockEdge::Top, 300)],
+            later: Default::default(),
         });
         let back = Settings::from_json(&settings.to_json());
         assert_eq!(back.panel_geometry, settings.panel_geometry);
@@ -2474,6 +2567,7 @@ mod tests {
             docked_flat: None,
             along: None,
             other_along: Vec::new(),
+            later: Default::default(),
         };
         let mut settings = Settings {
             panel_geometry: vec![

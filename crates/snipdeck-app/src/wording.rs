@@ -121,7 +121,6 @@ pub fn tray_chords(hotkeys: &crate::settings::Hotkeys) -> snipdeck_platform::tra
     snipdeck_platform::tray::TrayChords {
         panel: text(HotkeyAction::TogglePanel),
         picker: text(HotkeyAction::Picker),
-        capture: text(HotkeyAction::Capture),
     }
 }
 

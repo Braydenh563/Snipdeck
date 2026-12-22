@@ -39,6 +39,18 @@ pub fn startup_failure_size(window: &crate::StartupFailureWindow) -> (f32, f32) 
     (width, height)
 }
 
+/// The size the "Updating your library…" window wants: its width, and the height its wrapped
+/// sentence ends at.
+pub fn updating_size(window: &crate::UpdatingWindow) -> (f32, f32) {
+    use slint::ComponentHandle;
+    let width = window.get_wanted_width();
+    window
+        .window()
+        .set_size(slint::LogicalSize::new(width, 4000.0));
+    force_layout(window.window());
+    (width, window.get_wanted_height())
+}
+
 /// Moves the keyboard focus of `window` to the next stop, as Tab does.
 fn focus_next(window: &slint::Window) {
     WindowInner::from_pub(window).focus_next_item();

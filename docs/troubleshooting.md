@@ -117,7 +117,8 @@ missing and never removes anything, so it is safe. Snipdeck keeps the newest 7 d
 first. The app must be closed while it runs.
 
 **My settings were reset.** If `settings.json` could not be read, Snipdeck moved it to `settings.json.bad`
-in the data folder and used what it could read. Fix the `.bad` file and rename it back.
+in the data folder and used what it could read. Fix the `.bad` file and rename it back. Earlier set-aside files
+are kept as `.bad.1` (newest) to `.bad.3`.
 
 **"Locked" when opening the library.** Another Snipdeck holds `snipdeck.lock` in the data folder. Close it.
 The system releases the lock if the program dies, so you should not need to delete it. A library in a synced
