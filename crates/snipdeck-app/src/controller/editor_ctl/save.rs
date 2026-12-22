@@ -107,7 +107,13 @@ where
             slot.original_kind
         };
         let is_text = item_editor::is_text_kind(kind);
-        let sensitive = is_text && input.sensitive;
+        // The switch is for text kinds: an Image or File (marked in an archive it came from) stays
+        // as it was.
+        let sensitive = if is_text {
+            input.sensitive
+        } else {
+            slot.original_sensitive
+        };
         let mut refused = false;
 
         let title = match item_editor::check_title(&input.title) {

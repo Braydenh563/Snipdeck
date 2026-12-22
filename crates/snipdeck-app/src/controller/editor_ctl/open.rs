@@ -707,9 +707,11 @@ where
         }
     }
 
-    /// Gives a new item's editor a draft of its own, beside those that are there.
+    /// Gives a new item's editor a draft of its own, beside those that are there (also one that
+    /// cannot be read).
     pub(super) fn take_new_key(&self, slot: &mut ItemEditorSlot) {
-        match DraftKey::new_items().find(|key| !self.has_draft(*key)) {
+        let drafts = self.editor_env.drafts.as_ref();
+        match DraftKey::new_items().find(|key| drafts.is_none_or(|d| d.is_free(*key))) {
             Some(key) => slot.new_key = key,
             None => slot.no_draft = true,
         }
