@@ -4,10 +4,8 @@
 //! can only be selected after that: calling it earlier fails with `NoTranslationsBundled` and the
 //! window then follows the system language whatever was saved.
 
-use std::sync::{
-    RwLock,
-    atomic::{AtomicU64, Ordering},
-};
+use std::cell::RefCell;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 static CHANGES: AtomicU64 = AtomicU64::new(0);
 
@@ -29,20 +27,21 @@ pub fn apply(tag: &str) -> Result<(), String> {
     Ok(())
 }
 
-static SHOWN: RwLock<String> = RwLock::new(String::new());
+thread_local! {
+    // Per thread, as Slint's own choice of catalogue is: everything that words a date runs on the UI thread.
+    static SHOWN: RefCell<String> = const { RefCell::new(String::new()) };
+}
 
-/// Records the tag of the catalogue the first window loaded (`main`, once, at start).
+/// Records the tag of the catalogue this thread's windows loaded.
 pub fn set_shown(tag: &str) {
-    if let Ok(mut shown) = SHOWN.write() {
-        tag.clone_into(&mut shown);
-    }
+    SHOWN.with_borrow_mut(|shown| tag.clone_into(shown));
 }
 
 /// The tag to word dates in: the saved language, or under "Follow Windows" (`""`) the one the windows are showing.
 #[must_use]
 pub fn effective(saved: &str) -> String {
     if saved.is_empty() {
-        SHOWN.read().map(|s| s.clone()).unwrap_or_default()
+        SHOWN.with_borrow(Clone::clone)
     } else {
         saved.to_owned()
     }

@@ -152,7 +152,7 @@ fn a_press_on_an_open_colours_popup_asks_for_the_keyboard() {
     let count = Rc::clone(&asked);
     ui.on_keyboard_requested(move || count.set(count.get() + 1));
     ui.set_colours_open(true);
-    ui.global::<ColourState>().set_popup(1);
+    ui.global::<ColourState<'_>>().set_popup(1);
     ui.invoke_press_settled();
     assert_eq!(asked.get(), 1);
 }

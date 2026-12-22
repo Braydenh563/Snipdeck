@@ -259,6 +259,8 @@ fn rig_on(store: Store, dir: tempfile::TempDir, with_data_dir: bool) -> Rig {
 }
 
 fn rig() -> Rig {
+    // Every test shares one UI thread: forget the language an earlier one chose.
+    snipdeck_app::language::set_shown("");
     rig_on(
         demo::store(now()).expect("demo"),
         tempfile::tempdir().expect("dir"),
