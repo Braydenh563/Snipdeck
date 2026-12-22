@@ -2,6 +2,7 @@
 
 use std::{cell::Cell, collections::BTreeMap, time::Duration};
 
+use jiff::Timestamp;
 use snipdeck_core::{
     ItemId, UseMode, UseOutcome,
     template::{FormatProblem, Template, transform::Transform},
@@ -57,6 +58,14 @@ pub(super) struct QueuedUse {
     target: Option<Target>,
 }
 
+/// The decrypted files of one use of a sensitive Files item.
+pub(super) struct SecretFiles {
+    /// The number of their folder ([`crate::host::ClipboardText::pasted_files_made`]).
+    made: u64,
+    /// When they are deleted (the clipboard clear's timer).
+    due: Timestamp,
+}
+
 /// A paste whose key is out and that waits for its target (see [`Controller::paste_tick`]).
 pub(super) struct PendingPaste<C: Clipboard> {
     pending: usecase::Pending<C>,
@@ -68,6 +77,24 @@ pub(super) struct PendingPaste<C: Clipboard> {
     /// The "Pasted" toast went up when the keys went out (blind test 3 H1), so the end of the
     /// paste does not show it a second time.
     toasted: bool,
+}
+
+/// `payload` as it goes out: a paste into a terminal loses its final line breaks.
+fn fit_for(payload: Payload, mode: UseMode, route: &Route, app: Option<&str>) -> Payload {
+    if mode != UseMode::Copy && into_terminal(route, app) {
+        payload.without_final_breaks(0)
+    } else {
+        payload
+    }
+}
+
+/// Whether a paste on `route` into `app` goes to a terminal
+/// ([`snipdeck_platform::keys::is_terminal`]).
+fn into_terminal(route: &Route, app: Option<&str>) -> bool {
+    match (route, app) {
+        (Route::Paste { key }, Some(app)) => snipdeck_platform::keys::is_terminal(app, *key),
+        _ => false,
+    }
 }
 
 impl<S, C, K, T> Controller<S, C, K, T>
@@ -107,7 +134,9 @@ where
         self.on_target_changed();
         match PickerModel::load_cached(&self.store, self.model.board(), &self.index_cache) {
             Ok(picker) => {
-                let mut picker = picker.with_list(self.model.list().map(|l| l.id));
+                let mut picker = picker
+                    .with_list(self.model.list().map(|l| l.id))
+                    .with_used_here(&self.used_here());
                 // Start where the user left off; "This list" only when the Panel shows one.
                 let scope = match self.picker_scope {
                     Scope::List if !picker.has_list() => Scope::All,
@@ -123,6 +152,28 @@ where
         }
     }
 
+    /// What was used in the program the Picker opened over, while that setting is on.
+    fn used_here(&self) -> Vec<ItemId> {
+        self.model
+            .target()
+            .filter(|_| self.settings.picker_app_first)
+            .map(|t| crate::app_uses::items_for(&self.settings.picker_app_uses, &t.app))
+            .unwrap_or_default()
+    }
+
+    /// Remembers that `item` was used in the program `app`, for the next Picker opened there.
+    /// The settings alone change: nothing else has to be applied again.
+    pub(super) fn note_app_use(&mut self, app: &str, item: ItemId) {
+        if !self.settings.picker_app_first {
+            return;
+        }
+        crate::app_uses::note(&mut self.settings.picker_app_uses, app, item);
+        let now = self.clock.now();
+        if let Some(saver) = &mut self.saver {
+            saver.changed(&self.settings, now);
+        }
+    }
+
     /// Reads the library again for an open Picker after one of its own item keys changed something,
     /// keeping its query, scope and selected row.
     fn refresh_picker(&mut self) {
@@ -134,7 +185,7 @@ where
         drop(old);
         let loaded = PickerModel::load_cached(&self.store, self.model.board(), &self.index_cache);
         if let Ok(picker) = loaded {
-            let mut picker = picker.with_list(list);
+            let mut picker = picker.with_list(list).with_used_here(&self.used_here());
             picker.set_tag(tag);
             picker.set_scope(scope);
             picker.set_query(&self.store, &query).ok();
@@ -862,7 +913,10 @@ where
             .map(|i| {
                 // The title the list shows: an untitled item is named by its first line (audit 5).
                 if i.title.trim().is_empty() {
-                    i.preview.lines().next().unwrap_or_default().to_owned()
+                    crate::panel::untitled_name(
+                        i.kind,
+                        i.preview.lines().next().unwrap_or_default(),
+                    )
                 } else {
                     i.title
                 }
@@ -1192,6 +1246,8 @@ where
         self.target_for_use(mode, false);
         let (mut route, pasted_into) = self.route_now();
         let aimed = self.aim(mode, &mut route, None);
+        // Only once the window is aimed at: a copy instead keeps the text as it is.
+        let payload = fit_for(payload.clone(), mode, &route, pasted_into.as_deref());
         let target = &self.target;
         let proceed = || {
             if in_front(target.as_ref(), aimed.as_ref()) {
@@ -1205,7 +1261,7 @@ where
             keyboard: &mut self.services.keyboard,
             timing: &mut self.services.timing,
         };
-        let used = pipeline::use_item_erasing(&mut env, payload, mode, &route, 0, &proceed);
+        let used = pipeline::use_item_erasing(&mut env, &payload, mode, &route, 0, &proceed);
         (used, route, pasted_into)
     }
 
@@ -1429,6 +1485,12 @@ where
         }
         self.note_activity();
         self.index_cache.note_use(item);
+        // A copy asked for goes nowhere yet; a paste that fell back to a copy was meant for here.
+        if used.outcome != UseOutcome::Copied
+            && let Some(app) = pasted_into
+        {
+            self.note_app_use(app, item);
+        }
         self.schedule_clipboard_clear(item, used.outcome);
         if !(toasted && used.outcome == UseOutcome::Pasted) {
             let shown = self.paste_toast(item, used.outcome, route, pasted_into);
@@ -1585,6 +1647,7 @@ where
             item,
             mode,
             route: route.clone(),
+            terminal: into_terminal(&route, pasted_into.as_deref()),
             now: self.clock.now(),
             answers,
             transform,
@@ -1735,21 +1798,24 @@ where
     /// clipboard leaves nothing to clear; one whose snapshot or restore failed
     /// ([`UseOutcome::PastedNotRestored`]) leaves the item there, so it is cleared like a copy.
     pub(super) fn schedule_clipboard_clear(&mut self, item: ItemId, outcome: UseOutcome) {
-        if self
-            .store
-            .item(item)
-            .is_ok_and(|i| i.sensitive && i.kind == snipdeck_core::ItemKind::File)
-        {
-            self.secret_files_pasted = true;
-        }
         let life = Duration::from_secs(u64::from(self.settings.clipboard_clear_secs));
         // The plaintext copies go on the same timer as the clipboard, with or without a master
         // password; the clipboard's own clear below may not apply (a paste that restored it).
-        if self.secret_files_pasted {
-            // Keep the earliest: a later use must not postpone the delete.
-            if self.secret_files_due.is_none() {
-                self.secret_files_due = self.clock.now().checked_add(life).ok();
-            }
+        // Each use has its own time: a later one neither postpones the delete of the files before
+        // it nor loses its own, which may be on the clipboard, to their time.
+        let made = self.services.clipboard.pasted_files_made();
+        if self.secret_files.last().is_none_or(|last| last.made < made)
+            && self
+                .store
+                .item(item)
+                // An item deleted while its paste waited may have been one.
+                .map_or(true, |i| {
+                    i.sensitive && i.kind == snipdeck_core::ItemKind::File
+                })
+        {
+            let now = self.clock.now();
+            let due = now.checked_add(life).unwrap_or(now);
+            self.secret_files.push(SecretFiles { made, due });
         }
         if matches!(outcome, UseOutcome::Pasted)
             || !self.store.item(item).is_ok_and(|i| i.sensitive)
@@ -1854,18 +1920,19 @@ where
     #[must_use]
     pub fn clipboard_clear_wait(&self) -> Option<Duration> {
         let clears = self.clipboard_clears.iter().map(|p| p.due);
-        let due = clears.chain(self.secret_files_due).min()?;
+        let due = clears
+            .chain(self.secret_files.iter().map(|f| f.due))
+            .min()?;
         Some(Duration::try_from(due.duration_since(self.clock.now())).unwrap_or_default())
     }
 
     /// Clears the clipboard if the wait is over and it still holds the copied text.
     pub fn clear_clipboard_if_due(&mut self) {
         self.clear_clipboard(false);
-        if self
-            .secret_files_due
-            .is_some_and(|due| self.clock.now() >= due)
-        {
-            self.forget_secret_files();
+        let now = self.clock.now();
+        let due = self.secret_files.iter().filter(|f| now >= f.due);
+        if let Some(made) = due.map(|f| f.made).max() {
+            self.forget_secret_files(made);
         }
     }
 
@@ -1877,25 +1944,22 @@ where
         // is on it): it ends first, so the restore is not lost with the event loop.
         self.drain_paste();
         self.clear_clipboard(true);
-        self.secret_files_due = None;
         // One started by the lock may still be running (`secret_files_deleting`): wait for it too.
-        let pasted = std::mem::take(&mut self.secret_files_pasted);
+        let pasted = !std::mem::take(&mut self.secret_files).is_empty();
         if std::mem::take(&mut self.secret_files_deleting) || pasted {
             // The process ends right after: a background deletion would be cut short.
             self.services.clipboard.forget_pasted_files_waiting();
         }
     }
 
-    /// Deletes the decrypted files a sensitive Files item left in the temp folder when it was
-    /// pasted (the lock and the quit call it). A file the target still holds open stays until
-    /// the next start. Nothing to do when no such item was pasted. The deletion runs off the UI
-    /// thread.
-    pub(super) fn forget_secret_files(&mut self) {
-        self.secret_files_due = None;
-        if std::mem::take(&mut self.secret_files_pasted) {
-            self.secret_files_deleting = true;
-            self.services.clipboard.forget_pasted_files();
-        }
+    /// Deletes the decrypted files that sensitive Files items left in the temp folder, up to folder
+    /// number `made`. A file the target still holds open stays until the next start. The deletion
+    /// runs off the UI thread; the lock and the quit wait for it
+    /// ([`clear_pending_clipboard_now`](Self::clear_pending_clipboard_now)).
+    fn forget_secret_files(&mut self, made: u64) {
+        self.secret_files.retain(|f| f.made > made);
+        self.secret_files_deleting = true;
+        self.services.clipboard.forget_pasted_files(made);
     }
 
     /// Whether a paste or a selection grab holds the user's clipboard aside right now.

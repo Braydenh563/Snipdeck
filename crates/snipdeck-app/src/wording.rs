@@ -475,6 +475,7 @@ where
         ToastMessage::MasterPasswordRemovedNotOpen => t.invoke_master_password_removed_not_open(),
         ToastMessage::LockedEditorClosed => t.invoke_locked_editor_closed(),
         ToastMessage::LockedEditorKept => t.invoke_locked_editor_kept(),
+        ToastMessage::UnlockedEditorWaits => t.invoke_unlocked_editor_waits(),
         ToastMessage::LockedFillClosed => t.invoke_locked_fill_closed(),
         ToastMessage::UnlockFirst => t.invoke_unlock_first(),
         ToastMessage::BackupNeedsPassword { count: n } => t.invoke_backup_needs_password(count(*n)),
@@ -495,6 +496,7 @@ where
         ToastMessage::AddedSomeFiles { list } => t.invoke_added_some_files(list.into()),
         ToastMessage::AddedSomeFilesText { list } => t.invoke_added_some_files_text(list.into()),
         ToastMessage::FilesNotAdded => t.invoke_files_not_added(),
+        ToastMessage::RefusedElevated => t.invoke_refused_elevated(),
         ToastMessage::FileMoved => t.invoke_file_moved(),
         ToastMessage::FilesTooLarge => t.invoke_files_too_large(),
         ToastMessage::TooManyFiles => t.invoke_too_many_files(),
@@ -618,6 +620,7 @@ where
         ToastMessage::UndoStopped => t.invoke_undo_stopped(),
         ToastMessage::UndoneAsText { action } => t.invoke_undone_as_text(action_word(&t, *action)),
         ToastMessage::HistoryStepLost => t.invoke_history_step_lost(),
+        ToastMessage::AddAlreadyTrashed => t.invoke_add_already_trashed(),
         ToastMessage::Redone { action } => t.invoke_redone(action_word(&t, *action)),
         ToastMessage::ItemsMoved { count: n, list } => t.invoke_items_moved(count(*n), list.into()),
         ToastMessage::ItemPlaced { position, total } => {
@@ -1566,6 +1569,9 @@ where
             SaveFailure::Storage => t.invoke_save_storage(),
             SaveFailure::Other => t.invoke_save_other(),
         },
+        EditorProblem::AnotherOpen { open, asked } => {
+            t.invoke_another_open(open.as_str().into(), asked.as_str().into())
+        }
         EditorProblem::DraftNotSaved => t.invoke_draft_not_saved(),
         EditorProblem::BrowseFailed => t.invoke_browse_failed(),
     }

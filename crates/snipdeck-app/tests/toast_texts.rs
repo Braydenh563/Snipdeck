@@ -201,17 +201,20 @@ const fn position(message: &ToastMessage) -> usize {
         ToastMessage::LibraryBeingChecked => 168,
         ToastMessage::DeleteFailed(_) => 169,
         ToastMessage::MasterReSealFailed => 170,
-        ToastMessage::MasterItemsUnreadable { .. } => 176,
-        ToastMessage::ItemsNotEncrypted { .. } => 177,
+        ToastMessage::MasterItemsUnreadable { .. } => 178,
+        ToastMessage::ItemsNotEncrypted { .. } => 180,
         ToastMessage::BackupPasswordAccepted => 171,
         ToastMessage::BackupPasswordLeft => 172,
         ToastMessage::LibraryKeyNotOpened => 173,
         ToastMessage::CopyKeyUnavailable => 174,
         ToastMessage::NoTemplate(_) => 175,
+        ToastMessage::AddAlreadyTrashed => 176,
+        ToastMessage::UnlockedEditorWaits => 177,
+        ToastMessage::RefusedElevated => 179,
     }
 }
 
-const VARIANTS: usize = 178;
+const VARIANTS: usize = 181;
 
 fn s(text: &str) -> String {
     text.to_owned()
@@ -265,6 +268,7 @@ fn samples() -> Vec<ToastMessage> {
         M::CopyKeyUnavailable,
         M::LockedEditorClosed,
         M::LockedEditorKept,
+        M::UnlockedEditorWaits,
         M::LockedFillClosed,
         M::Saved { list: s("Notes") },
         M::SavedAgain {
@@ -527,6 +531,7 @@ fn samples() -> Vec<ToastMessage> {
             action: snipdeck_app::history::Action::Edit,
         },
         M::HistoryStepLost,
+        M::AddAlreadyTrashed,
         M::DockSet(None),
         M::DockSet(Some(DockEdge::Left)),
         M::DockSet(Some(DockEdge::Right)),
@@ -626,6 +631,7 @@ fn samples() -> Vec<ToastMessage> {
             total: 1,
         },
         M::ExplorerMenuFailed,
+        M::RefusedElevated,
     ]
 }
 
@@ -1040,6 +1046,10 @@ fn what_a_toast_carries_reaches_its_sentence() {
         assert_eq!(
             said(ToastMessage::HistoryStepLost),
             "That step cannot be undone any more: what it changed was deleted for good"
+        );
+        assert_eq!(
+            said(ToastMessage::AddAlreadyTrashed),
+            "Nothing was undone: what that step added is already in the Trash"
         );
         assert_eq!(said(ToastMessage::FileMoved), "File moved or deleted");
         assert_eq!(

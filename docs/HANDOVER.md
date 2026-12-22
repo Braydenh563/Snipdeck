@@ -15,7 +15,6 @@ checked against the code, plus free-roam sessions. All packages up to #276 are i
 
 **Small items kept from the old work notes** (deleted 2026-12-22; recorded nowhere else):
 
-- The Library check warns near the item limit, not near the attachment-size limit of a backup.
 - The portable zip's `README.md` links to `docs/...` files and pictures that the zip does not hold.
 - The release workflows install `stable`, not a pinned Rust version (audit EXTRAS-14; owner call).
 - No test drives the Panel's native key hook in `main.rs` or its activate retry timer.

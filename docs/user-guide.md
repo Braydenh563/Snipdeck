@@ -94,7 +94,7 @@ To turn something you have already written into a blank, select it and choose a 
 | `{choice:Name\|a\|b}` | Asks you to pick one of the options. Put `*` before the option to start on, such as `{choice:Size\|S\|*M\|L}`; an empty option (`{choice:Size\|\|S\|M}`) is "(none)". |
 | `{multiline:Name}` or `{multiline:Name\|default}` | Asks for text over several lines |
 | `{number:Name}` or `{number:Name\|default}` | Asks for a number, read the way your PC writes numbers: `1,000` is a thousand on an English PC and `1,5` is one and a half. A number that could be read two ways is refused |
-| `{calc:Qty*Price\|2}` | A sum with `+ - * /` and parentheses over your `{number}` prompts, with 2 decimals (the part after the bar is optional) |
+| `{calc:Qty*Price\|2}` | A sum with `+ - * /` and parentheses over your `{number}` prompts, rounded to 2 decimals (the part after the bar is optional). A half is rounded up as on an invoice: 0.125 becomes 0.13, and -0.125 becomes -0.13. Only the result is rounded, not the steps before it |
 | `{pickdate:Name}` or `{pickdate:Name\|FORMAT}` | Asks for a date, typed in your computer's order (the box shows it, such as `DD.MM.YYYY`; `YYYY-MM-DD` always works) or picked in a month grid: press the calendar button, then use the arrow keys, `PageUp` / `PageDown` for the month, `Enter` to pick and `Esc` to close. Left empty it is today. |
 | `{optional:Name}...{/optional}` | A tick box. The text inside is inserted only when it is ticked, and fields inside are off while it is not. Sections do not nest. |
 | `{value:Name\|upper}` | An answer again, shaped by a transform |
@@ -175,6 +175,12 @@ search box does (see [Searching](#searching)). It opens one line below your care
 line you are typing nor the next one. **Settings, Panel, Picker position** moves it above, to the right or to the left of the caret;
 it switches to the opposite side when there is no room. Where an app shows no caret it opens at the mouse.
 
+With nothing typed, the Picker lists what you last used **in the program you are typing in** first, then
+everything else, used last first. So the reply you use in your mail program is at the top there, and the command
+you use in your terminal at the top there. Snipdeck remembers program file names and which items you used there,
+never their text, only on this computer. Switch it off
+under **Settings, Panel, Picker: what you last used in each program comes first**; that forgets them too.
+
 - `Up`, `Down`, `PageUp`, `PageDown` move. `Enter` pastes. `Shift+Enter` copies. `Alt+Enter` pastes as plain text.
 - `Tab` and `Shift+Tab` change where it searches: **All**, **This board** or **Pinned**.
 - `Alt+1` to `Alt+9` use that row, whatever the box holds. Digits without `Alt` are typed into the search.
@@ -217,7 +223,7 @@ at), one per press. After the last one, a message says so and the next press sta
 A paste stack is a queue you choose yourself.
 
 1. In the Panel, open an item's menu and choose **Add to paste stack**. Do this for each item, in the order
-   you want them pasted. A strip shows how many are marked. Choose **Remove from paste stack** to take one out.
+   you want them pasted; with several rows selected it adds them all, in the order of the list. A strip shows how many are marked. Choose **Remove from paste stack** to take one out.
 2. Switch to the app you want to paste into and press your Paste next chord (`Ctrl+Shift+U` on a new install) once for each item, or press the
    strip's **Paste next** button. The strip shows "2 of 5 · next: Title" and, on its second line, the chord to
    press (yours, if you changed it in Settings; with none set, or one another app already uses, the line
@@ -320,7 +326,7 @@ the right of the sidebar header (or `Ctrl+B`) folds the sidebar to a narrow rail
   focus it, and press the **More** (⋯) button that appears. It opens the same menu, for a mouse or touch
   screen. In the Main window the menu offers Use or Paste, Copy, Paste as…, Edit, Duplicate, Pin or Unpin, Move to list,
   Tags and Move to Trash, and Make a template from these… with several items selected. In the Panel it offers Use, Copy, Paste as…, Edit, Pin or Unpin, Add to paste stack and Move
-  to Trash.
+  to Trash. With several rows selected, Copy, Pin, Add to paste stack and Move to Trash act on all of them.
 - **Edit or delete a list in the Panel.** Right-click its tab, or press `Menu`, `Shift+F10` or `F2` on it.
   Double-click a tab to edit it.
 
@@ -479,6 +485,10 @@ Open Settings from the Panel menu or the Main window. Changes apply at once and 
   paste there: **Ctrl+V**, **Ctrl+Shift+V**, **Shift+Insert**, or **Never paste** (Snipdeck copies instead).
   Programs not listed get Ctrl+V. The list starts with the terminals known to need another key (PuTTY, mintty,
   KiTTY, Alacritty, WezTerm); type a file name and press **Add** to add a program, and the cross removes it.
+- **Pasting into a terminal.** In Command Prompt, PowerShell, Windows Terminal and the programs set above to
+  Ctrl+Shift+V or Shift+Insert, the line breaks at the very end of the text are left off, so the last line waits
+  for you to press Enter. Line breaks inside the text stay: a command of several lines can still run line by line.
+  To run a command on purpose, end a template with `{key:enter}`. **Copy** keeps the text as saved.
 - **Backups and your data.** Snipdeck backs up once a day and keeps the newest ones: set **Daily backups to keep** from
   1 to 60 (default 7). The buttons and arrow keys step by one; a number you type takes effect when you press Enter,
   leave the field, press **Back up now** or close Settings, and Esc drops it; a number under the lowest one is not taken. The same holds for
@@ -813,6 +823,10 @@ time. The Microsoft Store version puts both in Windows 11's main right-click men
 versions put them under **Show more options** (`Shift+F10` opens that menu at once). Windows 10 has a single
 menu. There, and with Setup or the portable zip, the entries are hidden when more than 15 files are
 selected. Files on a network share are saved only through a mapped drive letter; a path written `\\server\share`, a WSL path or one over 1024 characters is counted as not added and the toast says so. Turn the setting off to remove them.
+
+A copy started with `--data-dir` on another library leaves these entries and **Start with Windows** as they are. Both
+are shared by every copy and always open your usual library; that copy changes them only when you switch one in its
+own Settings.
 
 ## Command line
 

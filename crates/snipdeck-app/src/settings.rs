@@ -972,6 +972,11 @@ pub struct Settings {
     /// "Save contents to Snipdeck" and "Save path to Snipdeck" in Explorer's right-click menu. On by
     /// default: an install that has never stored the choice gets them.
     pub explorer_menu: bool,
+    /// The data folder in which the user switched the Explorer entries on: read only for a library
+    /// that is not the usual one (`--data-dir`), which changes them only then.
+    pub explorer_menu_here: String,
+    /// The same for "Start with Windows".
+    pub autostart_here: String,
     /// The Panel has a taskbar button (and an Alt+Tab entry). Off by default: the tray icon and
     /// the panel shortcut bring it back.
     pub panel_in_taskbar: bool,
@@ -1104,6 +1109,10 @@ pub struct Settings {
     pub row_density: RowDensity,
     /// Which side of the caret the Picker opens on.
     pub picker_side: PickerSide,
+    /// With nothing typed, the Picker lists first what was used in the program in front.
+    pub picker_app_first: bool,
+    /// What was used in which program, kept while `picker_app_first` is on.
+    pub picker_app_uses: Vec<crate::app_uses::AppUse>,
     /// The Panel's layout: List, Cards or Compact (one setting for every list).
     pub panel_layout: PanelLayout,
     /// When the Panel's search field shows.
@@ -1221,6 +1230,8 @@ impl Default for Settings {
             hello_copy: String::new(),
             hello_key: String::new(),
             explorer_menu: true,
+            explorer_menu_here: String::new(),
+            autostart_here: String::new(),
             panel_in_taskbar: false,
             panel_hide_on_blur: true,
             panel_pinned: true,
@@ -1268,6 +1279,8 @@ impl Default for Settings {
             show_symbols_tab: true,
             row_density: RowDensity::Comfortable,
             picker_side: PickerSide::Below,
+            picker_app_first: true,
+            picker_app_uses: Vec::new(),
             panel_layout: PanelLayout::List,
             panel_search: PanelSearch::OnType,
             panel_switcher: PanelSwitcher::Tabs,
@@ -1357,6 +1370,7 @@ impl Settings {
                 self.panel_open_at = d.panel_open_at;
                 self.panel_start_visible = d.panel_start_visible;
                 self.picker_side = d.picker_side;
+                self.picker_app_first = d.picker_app_first;
                 self.screenshot_keep_panel = d.screenshot_keep_panel;
                 self.tray_click = d.tray_click;
                 self.tray_double_click_opens = d.tray_double_click_opens;
@@ -1542,6 +1556,8 @@ impl Settings {
         field!(hello_copy);
         field!(hello_key);
         field!(explorer_menu);
+        field!(explorer_menu_here);
+        field!(autostart_here);
         field!(panel_in_taskbar);
         field!(panel_hide_on_blur);
         field!(panel_pinned);
@@ -1595,6 +1611,8 @@ impl Settings {
         field!(show_symbols_tab);
         field!(row_density);
         field!(picker_side);
+        field!(picker_app_first);
+        field!(picker_app_uses);
         field!(panel_layout);
         field!(panel_search);
         field!(panel_switcher);
@@ -1700,6 +1718,11 @@ impl Settings {
         // A file from a newer build keeps its version: that build must not take its own file
         // for an older one after this build saved it.
         self.version = self.version.max(VERSION);
+        // Switched off, what was remembered goes too.
+        if !self.picker_app_first {
+            self.picker_app_uses.clear();
+        }
+        crate::app_uses::bound(&mut self.picker_app_uses);
         self.date_format.sanitize(MomentKind::Date);
         self.time_format.sanitize(MomentKind::Time);
         self.datetime_format.sanitize(MomentKind::DateTime);
@@ -1954,6 +1977,22 @@ mod tests {
             ..Settings::default()
         };
         assert_eq!(Settings::from_json(&settings.to_json()), settings);
+    }
+
+    #[test]
+    fn what_was_used_per_program_round_trips_and_a_damaged_value_costs_only_itself() {
+        let settings = Settings {
+            picker_app_uses: vec![crate::app_uses::AppUse {
+                app: "a.exe".into(),
+                items: vec!["0b000000-0000-0000-0000-000000000001".into()],
+            }],
+            ..Settings::default()
+        };
+        assert_eq!(Settings::from_json(&settings.to_json()), settings);
+        let damaged =
+            Settings::from_json(r#"{"picker_app_uses": "no", "picker_app_first": false}"#);
+        assert_eq!(damaged.picker_app_uses.len(), 0);
+        assert!(!damaged.picker_app_first);
     }
 
     #[test]

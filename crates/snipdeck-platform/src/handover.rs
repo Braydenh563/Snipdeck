@@ -240,6 +240,29 @@ fn is_absolute_windows_path(path: &str) -> bool {
     cfg!(not(windows)) && path.starts_with('/')
 }
 
+/// Whether an answered hand-over delivered `request`: a request that was not written (an untrusted
+/// mailbox) only shows the Panel.
+#[must_use]
+pub fn was_delivered(mailbox_trusted: bool, request: &Request) -> bool {
+    mailbox_trusted || matches!(request, Request::Show)
+}
+
+/// Whether `request` makes the running Snipdeck read files the launch names. An elevated copy
+/// refuses these from a later launch: its mailbox is writable at normal integrity.
+#[must_use]
+pub fn reads_files(request: &Request) -> bool {
+    matches!(request, Request::OpenFile(_) | Request::Save(_))
+}
+
+/// The computer a network share path (`\\server\share\...`) is on; `None` for any other path.
+/// Such a file may be opened, but only after the user says so: merely reading it can send their
+/// Windows sign-in to that computer.
+#[must_use]
+pub fn unc_server(path: &str) -> Option<&str> {
+    let server = path.strip_prefix(r"\\")?.split(['\\', '/']).next()?;
+    (!matches!(server, "" | "." | "?")).then_some(server)
+}
+
 /// Reads the path of a `.snipdeck` file: absolute, within the cap, with a real name before the
 /// extension.
 ///
@@ -595,6 +618,37 @@ mod tests {
             parse_url(&format!("snipdeck://{}", "a".repeat(80))),
             Err(RequestError::Shape)
         );
+    }
+
+    #[test]
+    fn only_a_show_survives_an_untrusted_mailbox() {
+        let file = Request::OpenFile(r"C:\a.snipdeck".into());
+        assert!(was_delivered(true, &file));
+        assert!(!was_delivered(false, &file));
+        assert!(was_delivered(false, &Request::Show));
+    }
+
+    #[test]
+    fn only_a_file_or_a_save_reads_files() {
+        assert!(reads_files(&Request::OpenFile(PathBuf::from(FILE))));
+        assert!(!reads_files(&Request::Show));
+        assert!(!reads_files(&Request::Url(UrlAction::Panel)));
+    }
+
+    #[test]
+    fn a_network_path_names_its_computer() {
+        assert_eq!(unc_server(r"\\nas\share\a.snipdeck"), Some("nas"));
+        assert_eq!(unc_server(r"\\10.0.0.9\s\a.snipdeck"), Some("10.0.0.9"));
+        assert_eq!(unc_server(r"\\host/s\a.snipdeck"), Some("host"));
+        for local in [
+            FILE,
+            "/tmp/a.snipdeck",
+            r"\\?\C:\a.snipdeck",
+            r"\\.\C:\a",
+            r"\\",
+        ] {
+            assert_eq!(unc_server(local), None, "{local:?}");
+        }
     }
 
     #[test]

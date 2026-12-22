@@ -248,6 +248,12 @@ class Style(unittest.TestCase):
         self.assertEqual(self.bad("de", "Press Enter", "Enter drücken", glossary), [])
         self.assertEqual(self.bad("de", "enter the name", "Namen eingeben", glossary), [], "case matters")
 
+    def test_the_library_is_never_a_software_library_in_chinese(self):
+        glossary = json.loads((pathlib.Path(i18n.__file__).parent / "glossary.json").read_text(encoding="utf-8"))["terms"]
+        self.assertTrue(self.bad("zh-Hans", "Updating your library…", "正在更新你的库…", glossary))
+        self.assertEqual(self.bad("zh-Hans", "Updating your library…", "正在更新你的资料库…", glossary), [])
+        self.assertEqual(self.bad("zh-Hans", "The licences of the libraries", "库的许可证", glossary), [])
+
     def test_cognates_are_allowed_only_in_their_locale(self):
         self.assertEqual(self.bad("fr", "Menu", "Menu"), [])
         self.assertTrue(self.bad("ja", "Menu", "Menu"))
@@ -313,6 +319,9 @@ class Wired(Base):
             if "stems" in term:
                 self.assertEqual(sorted(term["stems"]), sorted(i18n.LOCALES), term["id"])
             self.assertTrue(set(term.get("avoid", {})) <= set(i18n.LOCALES), term["id"])
+            self.assertTrue(set(term.get("avoid_pattern", {})) <= set(i18n.LOCALES), term["id"])
+            for wrong in term.get("avoid_pattern", {}).values():
+                re.compile(wrong)
 
 
 class TodoAndApply(Base):

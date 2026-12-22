@@ -5,14 +5,14 @@ Skip a step you cannot do and say which. Take a screenshot when something looks 
 
 ## How long, and in what order
 
-**109 steps. About 6 hours in all.** Nobody has timed it, so treat the times as estimates.
+**116 steps. About 6 hours 35 minutes in all.** Nobody has timed it, so treat the times as estimates.
 Use as many sittings as you like. Go from the top. Stop whenever you want: the most important parts come first.
 
-- **Part 1: your data (backup, restore, password, lock)**: 20 steps, about 1 hour 30 minutes.
+- **Part 1: your data (backup, restore, password, lock)**: 22 steps, about 1 hour 40 minutes.
 - **Part 2: typed triggers**: 4 steps, about 20 minutes.
-- **Part 3: pasting**: 16 steps, about 45 minutes.
+- **Part 3: pasting**: 17 steps, about 50 minutes.
 - **Part 4: other fixes for things you reported**: 14 steps, about 45 minutes.
-- **Part 5: new or never run on Windows**: 46 steps, about 2 hours 30 minutes.
+- **Part 5: new or never run on Windows**: 50 steps, about 2 hours 50 minutes.
 - **Part 6: the rest of the first checklist**: 9 steps, about 20 minutes.
 - **More checks, only if you have time**, at the end: short, not counted above.
 
@@ -245,7 +245,7 @@ Do these first. They protect what you keep. Steps that name a test library do no
 - Make `C:\SnipD`: run `snipdeck.exe --data-dir C:\SnipD`, then quit it from its tray icon.
 - Open PowerShell and run `$f = [IO.File]::Open('C:\SnipD\snipdeck.db','Open','ReadWrite','None')`. Leave the window open. This holds the library file the way another program would.
 - In Command Prompt run `snipdeck.exe --data-dir C:\SnipD`.
-- Expect: a window headed "Snipdeck couldn’t open your library" with a sentence that another program is using the library. It shows "Your Snipdeck folder" with `C:\SnipD`, and a "Details" line.
+- Expect: a window headed "Snipdeck couldn’t open your library" with a sentence that another program is using the library. It shows "Your data folder" with `C:\SnipD`, and a "Details" line.
 - Expect: the buttons are **Open data folder** and **Quit**. There is no "Start a new library…" button (it only shows for a failed update or a failed read).
 - Press **Open data folder**. Expect: Explorer opens `C:\SnipD`, and the window stays.
 - Press **Quit**. Expect: Snipdeck exits and no tray icon remains. Run it again and press Esc in the window. Expect: the same.
@@ -259,6 +259,18 @@ Needs the failure window from step 52 (do it before you close the PowerShell win
 - Press Tab. Expect: the folder path gets a focus ring and is selected. Ctrl+C, then paste into Notepad: the path.
 - Drag over the line under **Details**, Ctrl+C, paste: the error text.
 - Drag the window as narrow and short as it goes. Expect: the buttons stay visible.
+
+### Step 115 · A password change when a file is missing (#279)
+- Use a test library with a master password. Make a sensitive item with more than 64 KB of text, for example a long web page pasted twice.
+- Quit Snipdeck. In the data folder rename `blobs` to `blobs-away`. Start Snipdeck and change the master password.
+- Expect: the change is refused. The message names the item and its list and asks you to bring its files back.
+- Quit. Delete the new empty `blobs` folder if there is one, and rename `blobs-away` back to `blobs`.
+- Start and change the password again. Expect: it works, and the item opens with all its text.
+
+### Step 116 · Text you were typing survives a lock (#270)
+- Open a sensitive item in the editor and type a word, without saving. Lock Snipdeck.
+- Unlock. Expect: the editor comes back with your word in it.
+- Do it again, but unlock while another item's editor is open, then close that editor. Expect: the first one comes back with your word.
 
 ---
 
@@ -356,6 +368,11 @@ The thing you do all day.
 - Only if you use a password manager: copy OLD, select a password there and capture it. Expect: "Nothing to capture", no new item, and OLD still pastes.
 - Only if you use a clipboard manager (Ditto, for example): use **Paste next** on three items in a row. Expect: each is pasted once.
 
+### Step 114 · Files you copied survive other file pastes (#277)
+- Make three Files items A, B and C, each with a small test file. Give B and C a shortcut.
+- Copy A in Snipdeck. In an Explorer folder paste B, then C, with their shortcuts.
+- Open an empty Explorer folder and press Ctrl+V. Expect: A's file arrives.
+
 ### Step 47 · Paste stack (never run)
 - In the Panel open the menu of three items and choose **Add to paste stack** on each, in a chosen order.
 - In Notepad press the Paste next chord (`Ctrl+Shift+U`) three times. Expect: the items arrive in that order, the strip counts them, and the Panel stays shown.
@@ -379,6 +396,7 @@ The thing you do all day.
 - Paste it into PowerShell. Expect: the same.
 - Paste it into Windows Terminal. Expect: the same.
 - Paste it into Notepad. Expect: the empty line is kept.
+- With typed triggers on in that terminal: give the item a trigger, type it and end it with Enter. Expect: the text appears and waits; press Enter yourself to run it.
 
 ---
 
@@ -753,6 +771,27 @@ cargo test -p snipdeck-store --lib write_a_version_10_library -- --ignored
 - Back in Notepad, open the Picker and type nothing. Expect: A is first.
 - Switch the setting off. Open the Picker over Notepad. Expect: the last used item, B, is first.
 - Shift+click copies and Microsoft Store apps are not remembered. That is expected.
+
+### Step 113 · A file on a network share asks first (#283)
+- You need a second PC or a NAS share with a `.snipdeck` file on it.
+- In Explorer, open `\\server\share` (not a mapped drive letter) and double-click the file.
+- Expect: Settings opens and asks "Open a file from server?" with **Cancel** focused. Enter cancels. **Open** shows the Import preview. Nothing is imported until you confirm there.
+- With Snipdeck closed, double-click the same file. Expect: the same question.
+
+### Step 114 · Snipdeck running as administrator (#283)
+- Quit Snipdeck. Start it with a right-click, **Run as administrator**. Double-click a `.snipdeck` file on your own disk, and use Explorer's **Save to Snipdeck** on a text file.
+- Expect: neither is opened, and a message says Snipdeck is running as administrator. Starting Snipdeck again still shows the Panel. Help, Troubleshoot, **Copy report** has a "Running as administrator" line.
+- Quit it and start it normally. Expect: both work again. On a PC with UAC switched off nothing is refused.
+
+### Step 115 · Double-click and Save still reach a running Snipdeck (#283)
+- With Snipdeck running normally, start it again from the Start menu. Open a `.snipdeck` file, and use **Save to Snipdeck** in Explorer.
+- Do it once more with a `--data-dir` copy running beside it.
+- Expect: the running Snipdeck takes each one at once, with no "did not answer" message.
+
+### Step 116 · A second library leaves Windows' entries alone (#283)
+- In your normal Snipdeck turn on **Start with Windows** and the right-click menu in Settings.
+- Run `snipdeck.exe --data-dir D:\Other` (any new folder). Expect: both switches read off there.
+- Quit that copy. Expect: in your normal Snipdeck both are still on, and the right-click entry in Explorer still works.
 
 ### Step 92 · The Picker with Narrator (optional)
 - Start Narrator (Win+Ctrl+Enter), open the Picker, type, arrow through the results. Expect: the search box and each result are read.

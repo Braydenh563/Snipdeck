@@ -452,7 +452,7 @@ impl<L: Library, W: Write + Seek> Exporter<'_, L, W> {
             self.sensitive_bytes += size;
         }
         for payload in staged {
-            if self.written.insert(payload.hash) {
+            if !self.written.contains(&payload.hash) {
                 self.writer
                     .add(
                         &format!("{ASSET_DIR}{}", payload.hash),
@@ -460,6 +460,8 @@ impl<L: Library, W: Write + Seek> Exporter<'_, L, W> {
                         payload.compress,
                     )
                     .map_err(|e| name_the_item(e, title))?;
+                // Only now: a refused file is still missing when the next item has it too.
+                self.written.insert(payload.hash);
             }
         }
         Ok(dtos)

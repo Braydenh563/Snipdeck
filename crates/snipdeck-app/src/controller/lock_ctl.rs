@@ -30,7 +30,7 @@ mod hello_ctl;
 pub(super) use backup_key::BackupKey;
 pub use backup_key::{LeftOut, LeftOutWhy};
 
-use super::{Controller, Effect, Library, Toast, ToastKind, ToastMessage};
+use super::{Controller, Effect, Library, Toast, ToastKind, ToastMessage, editor_ctl::Unparked};
 use crate::{
     host::ClipboardText,
     master_job::{MasterDone, MasterJob, MasterOp},
@@ -631,8 +631,8 @@ where
                 self.note_password_unlock();
                 self.note_activity();
                 // Changed from a locked library: what was being typed comes back (audit A2-3).
-                self.restore_parked_editor();
-                self.show_key_toast(ToastMessage::MasterPasswordChanged);
+                let editor = self.restore_parked_editor();
+                self.show_unparked(editor, ToastMessage::MasterPasswordChanged);
                 self.refresh_or_notice("changing the master password");
                 Ok(())
             }
@@ -646,13 +646,23 @@ where
                 self.lock.prompt = Prompt::Closed;
                 self.forget_hello();
                 self.note_activity();
-                self.restore_parked_editor();
-                self.show_key_toast(ToastMessage::MasterPasswordRemoved);
+                let editor = self.restore_parked_editor();
+                self.show_unparked(editor, ToastMessage::MasterPasswordRemoved);
                 self.refresh_or_notice("removing the master password");
                 Ok(())
             }
             _ => Err(MasterProblem::Failed),
         }
+    }
+
+    /// What the library's opening says: `done`, or what became of the sensitive editor the lock
+    /// had closed when it is not simply back.
+    fn show_unparked(&mut self, editor: Unparked, done: ToastMessage) {
+        self.show_key_toast(match editor {
+            Unparked::Waits if done == ToastMessage::Unlocked => ToastMessage::UnlockedEditorWaits,
+            Unparked::None | Unparked::Back | Unparked::Waits => done,
+            Unparked::Lost => ToastMessage::LockedEditorClosed,
+        });
     }
 
     /// A password opened `key`: the library's own, or that of a backup it was asked for.
@@ -699,15 +709,10 @@ where
         self.note_activity();
         // Entries that aged out while locked go now, not at the next maintenance round.
         self.prune_recent();
-        let had_parked_editor = self.parked_editor.is_some();
-        let editor_back = self.restore_parked_editor();
+        let editor = self.restore_parked_editor();
         self.sync_recent_gate();
         // Unlocking answers the "locked" error on screen, so it replaces it.
-        if had_parked_editor && !editor_back {
-            self.show_key_toast(ToastMessage::LockedEditorClosed);
-        } else {
-            self.show_key_toast(ToastMessage::Unlocked);
-        }
+        self.show_unparked(editor, ToastMessage::Unlocked);
         self.refresh_or_notice("unlocking");
         // The unlock window had the foreground; the Panel that asked for it is where the user
         // goes on, so it is shown again and takes the keyboard.

@@ -130,6 +130,9 @@ pub enum ToastMessage {
     /// "Your library locked. What you were typing in the sensitive item is kept, and comes back
     /// when you unlock."
     LockedEditorKept,
+    /// "Unlocked. What you were typing in the sensitive item comes back when you close this
+    /// editor.": another item was opened while the library was locked.
+    UnlockedEditorWaits,
     /// "Your library locked after a while. The form for the sensitive template you were filling in
     /// was closed."
     LockedFillClosed,
@@ -189,6 +192,9 @@ pub enum ToastMessage {
     /// "Nothing was added. Folders, and files or pictures that are empty, too large or
     /// unreadable, are skipped."
     FilesNotAdded,
+    /// "Snipdeck is running as administrator, so it did not open that. Close Snipdeck, then start
+    /// it normally." (a file or an Explorer save from a later launch)
+    RefusedElevated,
     /// "That is too many files to add at once"
     TooManyFiles,
     /// "Drop to add to {list}" (files dragged over a window).
@@ -439,6 +445,9 @@ pub enum ToastMessage {
     DeleteFailed(Cause),
     /// "That step cannot be undone any more: what it changed is gone for good."
     HistoryStepLost,
+    /// "Nothing was undone: what that step added is already in the Trash": Undo never deletes for
+    /// good what the person put in the Trash.
+    AddAlreadyTrashed,
     /// "Redid delete": the history brought a step back.
     Redone {
         /// What was brought back.
@@ -779,7 +788,7 @@ pub fn item_name(title: &str, preview: &str) -> String {
 
 /// A template's first line without its raw `{placeholders}`: each becomes `…`, and `{{`/`}}`
 /// are the literal braces they stand for (blind test 3 Low).
-fn hide_placeholders(line: &str) -> String {
+pub(crate) fn hide_placeholders(line: &str) -> String {
     let mut out = String::new();
     let mut chars = line.chars().peekable();
     while let Some(c) = chars.next() {

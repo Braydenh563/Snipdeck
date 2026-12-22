@@ -769,11 +769,19 @@ pub(crate) fn seat(conn: &Connection, id: ItemId) -> Result<Seat> {
             |r| r.get(0),
         )
         .optional()?;
+    let next: Option<Vec<u8>> = conn
+        .query_row(
+            "SELECT id FROM items WHERE list_id = ?1 AND rank > ?2 ORDER BY rank LIMIT 1",
+            params![list, rank],
+            |r| r.get(0),
+        )
+        .optional()?;
     Ok(Seat {
         list: id_from(&list)?,
         group: group.map(|g| id_from(&g)).transpose()?,
         rank,
         prev: prev.map(|p| id_from(&p)).transpose()?,
+        next: next.map(|n| id_from(&n)).transpose()?,
     })
 }
 
@@ -797,7 +805,31 @@ pub(crate) fn seat_item(cx: &mut Ctx<'_>, id: ItemId, seat: Seat) -> Result<()> 
             .optional()?;
         want = now.unwrap_or(want);
     }
-    let rank = rank::place_at(conn, ITEMS, Some(list_bytes), want, Some(bytes))?;
+    // At the top there was no row above: it goes right above the row that was below it, while
+    // that one is still in this list.
+    let mut top = false;
+    if let (None, Some(next)) = (seat.prev, seat.next.filter(|n| *n != id)) {
+        let below: Option<(i64, Option<i64>)> = conn
+            .query_row(
+                "SELECT rank, (SELECT MAX(a.rank) FROM items a
+                               WHERE a.list_id = ?2 AND a.rank < n.rank AND a.id IS NOT ?3)
+                 FROM items n WHERE n.id = ?1 AND n.list_id = ?2",
+                params![id_bytes(next), list_bytes, bytes],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .optional()?;
+        if let Some((next, above)) = below
+            && !(want < next && above.is_none_or(|a| a < want))
+        {
+            top = above.is_none();
+            want = above.unwrap_or(want);
+        }
+    }
+    let rank = if top {
+        rank::place(conn, ITEMS, Some(list_bytes), Placement::First, Some(bytes))?
+    } else {
+        rank::place_at(conn, ITEMS, Some(list_bytes), want, Some(bytes))?
+    };
     // The group only while it is still a group of that list; otherwise the item is in none.
     let group = match seat.group {
         Some(g) => conn
