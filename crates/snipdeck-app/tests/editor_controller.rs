@@ -2636,6 +2636,39 @@ fn a_prefilled_new_item_does_not_take_the_place_of_an_unreadable_draft() {
 }
 
 #[test]
+fn an_empty_new_item_leaves_an_unreadable_draft_alone() {
+    let mut r = rig();
+    let folder = r.dir.path().join(snipdeck_app::drafts::FOLDER);
+    fs::create_dir_all(&folder).expect("folder");
+    let newer = r#"{"version":99,"content":"from a newer version"}"#;
+    fs::write(folder.join("new.json"), newer).expect("draft");
+    r.ctl.open_new_item(Origin::Main);
+    r.ctl.item_editor_cancel();
+    r.ctl.open_new_item(Origin::Main);
+    let v = view(&r.ctl);
+    r.ctl.item_editor_park(&typed(&v, "", "half a thought"));
+    assert_eq!(
+        fs::read_to_string(folder.join("new.json")).expect("still there"),
+        newer
+    );
+    r.ctl.open_new_item(Origin::Main);
+    assert_eq!(view(&r.ctl).fields.content, "half a thought");
+}
+
+/// Where no draft can be written, the person is told, also in an editor opened with text.
+#[test]
+fn a_prefilled_new_item_says_when_no_draft_can_be_kept() {
+    let mut r = rig();
+    // A file where the folder should be.
+    fs::write(r.dir.path().join(snipdeck_app::drafts::FOLDER), "x").expect("file");
+    r.ctl
+        .open_new_item_with(Origin::Main, "Dear", "", None, false);
+    let v = view(&r.ctl);
+    r.ctl.item_editor_autosave(&typed(&v, "", "Dear Ada"));
+    assert_eq!(view(&r.ctl).banner, Some(EditorProblem::DraftNotSaved));
+}
+
+#[test]
 fn a_prefilled_sensitive_item_leaves_no_draft() {
     let mut r = rig();
     r.ctl
