@@ -17,7 +17,7 @@ function Get-AutoFixtureS4Lines {
 function New-AutoTestCtx([string]$Spike, [string]$TestId, $Launch = $null, [string]$OsClass = 'win11') {
     $norm = Normalize-Launch $Launch
     $proc = [pscustomobject]@{ HasExited = $false; Id = 4242; ExitCode = 0 }
-    $spikeDef = [pscustomobject]@{ id = $Spike; exe = @{ S1 = 's1-noactivate'; S2 = 's2-ime'; S4 = 's4-mica' }[$Spike] }
+    $spikeDef = [pscustomobject]@{ id = $Spike; exe = @{ S1 = 's1-noactivate'; S2 = 's2-ime'; S4 = 's4-mica'; RC = 'snipdeck-app' }[$Spike]; dir = '.' }
     return [pscustomobject]@{
         SpikeId = $Spike; TestId = $TestId; Spike = $spikeDef; Test = $null
         App = @{ proc = $proc; norm = $norm; sig = (Get-Sig $norm); logOut = ''; logErr = '' }
@@ -208,6 +208,51 @@ function Invoke-AutoSelfTest {
     $res = Invoke-AutoStep $ctx 'Invoke-S4Mica' 60
     Expect ($res.status -eq 'pass') "S4 Mica with an overlapping window on top: expected pass, got $($res.status) [$($res.evidence)]"
 
+    # ---- the 1.0 check: all steps in order on one simulated app that works, then each step on one that does not
+    $rcTests = @((Get-Content -Raw -Path (Join-Path (Join-Path $Here 'tests') 'release-check.json') | ConvertFrom-Json).tests)
+    Reset-AutoMock
+    $script:AutoState.WizardHwnd = [long]10; $script:AutoState.Notepad = $null
+    $ctx = $null
+    foreach ($t in $rcTests) {
+        if ($t.launch) { $ctx = New-AutoTestCtx 'RC' $t.id $t.launch; New-MockApp $ctx }
+        if (-not $t.auto) { continue }
+        $res = Invoke-AutoStep $ctx $t.auto 120
+        Expect ($res.status -eq 'pass') "RC $($t.id) $($t.auto): expected pass, got $($res.status) [$($res.evidence)]"
+        Expect ($script:Mock.Rc.Entries.Run -eq 'the entry of the owner' -and -not $script:Mock.Rc.Held) "RC $($t.id) $($t.auto): something was not put back"
+    }
+    $rcFaults = @(
+        @('1', 'HotkeyDead', 'unsure'), @('1', 'StealFocus', 'fail'), @('2', 'RestoreLoses', 'fail'),
+        @('3', 'NoPaste', 'unsure'), @('3', 'DoublePaste', 'fail'), @('3', 'NoRestore', 'fail'), @('4', 'ShiftPastes', 'fail'),
+        @('5', 'NoPaste', 'unsure'), @('5', 'DoublePaste', 'fail'), @('6', 'RunsCommand', 'fail'), @('6', 'NoPaste', 'unsure'), @('7', 'PlainRestore', 'fail'),
+        @('8', 'FrontDesktop', 'pass'), @('8', 'FrontOther', 'unsure'), @('8', 'FrontDesktop,PasteBlind', 'fail'), @('8', 'DoublePaste', 'fail'),
+        @('9', 'TriggerDead', 'unsure'), @('9', 'TriggerEats', 'fail'), @('9', 'TriggerMenu', 'unsure'), @('10', 'CapsStuck', 'unsure'),
+        @('11', 'NoHint', 'unsure'), @('11', 'HintTab', 'fail'), @('12', 'SecretStays', 'fail'), @('13', 'CaptureKeeps', 'fail'), @('13', 'CaptureStopsClear', 'fail'),
+        @('14', 'RecentLeak', 'fail'), @('14', 'RecentEmpty', 'unsure'), @('15', 'UnderTaskbar', 'fail'), @('15', 'DockLeft', 'unsure'),
+        @('16', 'LockLeaks', 'fail'), @('16', 'WrongAccepted', 'fail'), @('16', 'PanelGone', 'unsure'),
+        @('17', 'SecretLost', 'fail'), @('17', 'WrongAccepted', 'fail'), @('17', 'NoPasswordAsked', 'unsure'), @('18', 'SecretLeft', 'fail'),
+        @('19', 'ReplacesLibrary', 'fail'), @('19', 'NoFailWindow', 'unsure'), @('20', 'RunStays', 'fail'), @('20', 'RunOther', 'unsure'),
+        @('21', 'PickerGlobal', 'fail'), @('22', 'ExplorerDead', 'unsure'), @('3', 'EscHeld', 'unsure'))
+    foreach ($case in $rcFaults) {
+        $faults = @{}; foreach ($f in ($case[1] -split ',')) { $faults[$f] = $true }
+        $t = @($rcTests | Where-Object { $_.id -eq $case[0] })[0]
+        Reset-AutoMock
+        $script:AutoState.Notepad = $null
+        $ctx = New-AutoTestCtx 'RC' $t.id $rcTests[0].launch
+        New-MockApp $ctx
+        if ($t.id -ne '2') { Set-MockRcRestored }
+        if ($t.id -eq '17' -or $t.id -eq '18') { (Get-MockLib).Password = $script:RcPassword }
+        if ($t.id -eq '18') {
+            Add-MockRcBackup
+            $b = (Get-MockLib).Backups[1]
+            Copy-RcBackup $ctx 'rc-a' $b.Name 'rc-c'
+            Start-AutoApp $ctx (Get-RcDataArgs 'rc-c')
+        }
+        $script:Mock.Faults = $faults
+        $res = Invoke-AutoStep $ctx $t.auto 120
+        Expect ($res.status -eq $case[2]) "RC $($t.id) $($t.auto) $($case[1]): expected $($case[2]), got $($res.status) [$($res.evidence)]"
+        Expect ($script:Mock.Rc.Entries.Run -eq 'the entry of the owner' -and -not $script:Mock.Rc.Held -and $script:Mock.Held.Count -eq 0) "RC $($t.id) $($case[1]): something was not put back"
+    }
+
     $script:AutoState.Aborted = $false
     $script:AutoState.Quiet = $false
     $script:AutoState.CountdownDone = $false
@@ -260,6 +305,15 @@ function Invoke-FlowSelfTest($Spikes) {
     Expect ((Get-MinutesLeft $qcq ([ordered]@{}) 0 $true) -le 15) 'the Quick check is meant to take about 10 minutes'
     $qcRel = @(Get-RunQueue $Spikes @('QC') 'full' 'win11')
     Expect ($qcRel.Count -eq 0) 'QC steps never run in the full mode'
+    # ---- the 1.0 check (tests\release-check.json): its own steps only, and in no other mode
+    Expect ((& $ids (Get-PlanSpikeIds $Spikes 'release' @())) -eq 'RC') "release parts: expected RC, got $(& $ids (Get-PlanSpikeIds $Spikes 'release' @()))"
+    $rcq = @(Get-RunQueue $Spikes @(Get-PlanSpikeIds $Spikes 'release' @()) 'release' 'win11')
+    Expect ($rcq.Count -eq 30 -and @($rcq | Where-Object { $_.SpikeId -ne 'RC' }).Count -eq 0) "release queue: $($rcq.Count) steps, only from RC"
+    Expect ((Get-MinutesLeft $rcq ([ordered]@{}) 0 $true) -le 45) "the 1.0 check is meant to take about 40 minutes, not $(Get-MinutesLeft $rcq ([ordered]@{}) 0 $true)"
+    foreach ($m in 'qc', 'v1', 'quick', 'standard', 'full') {
+        Expect (@(Get-PlanSpikeIds $Spikes $m @()) -notcontains 'RC') "$m includes the 1.0 check"
+        Expect (@(Get-RunQueue $Spikes @('RC') $m 'win11').Count -eq 0) "$m runs a step of the 1.0 check"
+    }
     # ---- Quick check helpers
     Expect ((Get-PanelChordFromSettings '' $false) -eq 'Ctrl+Shift+Y') 'chord: no settings file = new install'
     Expect ((Get-PanelChordFromSettings '{}' $true) -eq 'Ctrl+Alt+Space') 'chord: old settings without the key = Ctrl+Alt+Space'

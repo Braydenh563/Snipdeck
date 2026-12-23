@@ -3642,4 +3642,29 @@ mod tests {
         let back = Settings::from_json(&kept.to_json());
         assert!(back.panel_start_visible);
     }
+
+    /// The file the Windows 1.0 check starts with. A renamed or refused field would fall back to its default there without
+    /// a word, and the check would then wait for a shortcut or a time that is not set.
+    #[test]
+    fn the_settings_of_the_windows_check_are_all_read() {
+        let text = include_str!("../../../tools/windows-test/release/settings.json");
+        let read = Settings::from_json(text);
+        assert!(read.later.is_empty(), "unknown: {:?}", read.later);
+        assert!(
+            read.hotkeys.later.is_empty(),
+            "unknown: {:?}",
+            read.hotkeys.later
+        );
+        let file: serde_json::Value = serde_json::from_str(text).unwrap();
+        let back: serde_json::Value = serde_json::from_str(&read.to_json()).unwrap();
+        for (name, value) in file.as_object().unwrap() {
+            if name == "hotkeys" {
+                for (key, chord) in value.as_object().unwrap() {
+                    assert_eq!(&back["hotkeys"][key], chord, "{key}");
+                }
+            } else {
+                assert_eq!(&back[name], value, "{name}");
+            }
+        }
+    }
 }

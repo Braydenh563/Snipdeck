@@ -5990,6 +5990,7 @@ the_symbols_tab_is_on_by_default_and_the_choice_round_trips | crates/snipdeck-ap
 a_version_one_file_without_the_panel_v2_fields_loads_the_defaults_and_keeps_the_rest | crates/snipdeck-app/src/settings.rs:3560
 an_unknown_panel_v2_word_falls_back_to_that_default_and_keeps_the_rest | crates/snipdeck-app/src/settings.rs:3595
 showing_the_panel_at_sign_in_needs_start_with_windows | crates/snipdeck-app/src/settings.rs:3626
+the_settings_of_the_windows_check_are_all_read | crates/snipdeck-app/src/settings.rs:3649
 
 ### crates/snipdeck-app/src/settings_binding.rs
 
@@ -14307,7 +14308,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/src/search_suggest.rs` (inline) | 10 |
 | `crates/snipdeck-app/src/selection.rs` (inline) | 28 |
 | `crates/snipdeck-app/src/session_end.rs` (inline) | 6 |
-| `crates/snipdeck-app/src/settings.rs` (inline) | 79 |
+| `crates/snipdeck-app/src/settings.rs` (inline) | 80 |
 | `crates/snipdeck-app/src/settings_binding.rs` (inline) | 21 |
 | `crates/snipdeck-app/src/settings_store.rs` (inline) | 17 |
 | `crates/snipdeck-app/src/shortcuts.rs` (inline) | 20 |
@@ -14462,6 +14463,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-platform/src/windows/keyboard.rs` (inline) | 1 |
 | `crates/snipdeck-platform/src/windows/system_look.rs` (inline) | 4 |
 | `crates/snipdeck-platform/src/windows/tray.rs` (inline) | 3 |
+| `crates/snipdeck-platform/tests/windows_test_wizard.rs` | 2 |
 | `crates/snipdeck-portable/src/archive.rs` (inline) | 10 |
 | `crates/snipdeck-portable/src/dto.rs` (inline) | 4 |
 | `crates/snipdeck-portable/src/folder.rs` (inline) | 5 |
@@ -14491,6 +14493,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-portable/tests/key_rotation.rs` | 7 |
 | `crates/snipdeck-portable/tests/perf_large.rs` | 1 |
 | `crates/snipdeck-portable/tests/properties.rs` | 3 |
+| `crates/snipdeck-portable/tests/release_check_file.rs` | 1 |
 | `crates/snipdeck-portable/tests/restore_identity.rs` | 17 |
 | `crates/snipdeck-portable/tests/restore_lost.rs` | 13 |
 | `crates/snipdeck-portable/tests/sensitive.rs` | 22 |
