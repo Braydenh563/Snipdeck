@@ -77,10 +77,11 @@ editor, the **Placeholders** list inserts one for you.
 
 **The short way.** You do not have to type a placeholder to have Snipdeck ask for something. In a Text, Code or Template item, select the part of the text that
 changes, such as a customer's name, press **Ask each time…** above the text and name the question. The item becomes a
-template that asks for it at each use, with the words you selected already filled in. When the same words are elsewhere in the text,
-one tick puts the answer there as well. **Undo**, or Ctrl+Z straight after, brings the text and the kind back. (Texts over 16 KB open in parts and do not offer it.)
+template that asks for it at each use. The blank starts empty, so last time's customer is never sent by mistake; if the words
+you selected are the usual answer, tick **Fill in “…” to start with**. When the same words are elsewhere in the text,
+one tick puts the answer there as well. **Save** with the question still open adds it first; if it has no name or no words yet, or the selection changed after you named it, the editor stays open and says which. **Undo**, or Ctrl+Z straight after, brings the text and the kind back. (Texts over 16 KB open in parts and do not offer it.)
 
-To turn something you have already written into a blank, select it and choose a placeholder. For `{field:…}` and `{number:…}` the selected words are replaced and the name is selected, so you can type what the fill form should call it. `{choice:…}` keeps them as the first option, `{multiline:…}` as the default, and `{optional:…}` wraps them. Where a placeholder cannot take the words (a paragraph for a one-line blank, or a sum or value of another blank), it goes in after them. `Ctrl+Z` right after takes it back.
+To turn something you have already written into a blank, select it and choose a placeholder. For `{field:…}`, `{number:…}` and `{multiline:…}` the selected words are replaced and the name is selected, so you can type what the fill form should call it. `{choice:…}` keeps them as the first option, with nothing chosen (it becomes `{choose:…}`), and `{optional:…}` wraps them. Where a placeholder cannot take the words (a paragraph for a one-line blank, or a sum or value of another blank), it goes in after them. `Ctrl+Z` right after takes it back.
 
 | Placeholder | What you get |
 |---|---|
@@ -92,6 +93,7 @@ To turn something you have already written into a blank, select it and choose a 
 | `{key:tab}`, `{key:enter}` | Presses Tab or Enter at that point, to fill a form: the text before it is pasted, the key is pressed, then the text after it. A copy keeps the text whole and presses nothing. |
 | `{field:Name}` or `{field:Name\|default}` | Asks you for a value each time. `{field:Name\|}` may be left empty. |
 | `{choice:Name\|a\|b}` | Asks you to pick one of the options. Put `*` before the option to start on, such as `{choice:Size\|S\|*M\|L}`; an empty option (`{choice:Size\|\|S\|M}`) is "(none)". |
+| `{choose:Name\|a\|b}` | The same, with nothing chosen: you pick one before it is sent. With an empty option (`{choose:Title\|\|Dr}`) you may send it with nothing picked. |
 | `{multiline:Name}` or `{multiline:Name\|default}` | Asks for text over several lines |
 | `{number:Name}` or `{number:Name\|default}` | Asks for a number, read the way your PC writes numbers: `1,000` is a thousand on an English PC and `1,5` is one and a half. A number that could be read two ways is refused |
 | `{calc:Qty*Price\|2}` | A sum with `+ - * /` and parentheses over your `{number}` prompts, rounded to 2 decimals (the part after the bar is optional). A half is rounded up as on an invoice: 0.125 becomes 0.13, and -0.125 becomes -0.13. Only the result is rounded, not the steps before it |
@@ -115,7 +117,7 @@ To write a literal brace in the text, type `{{` or `}}`. Inside a placeholder, p
 part of a name, default or option: `{field:Test\|a \| b}` (the default is `a | b`). Any other braces are an error, and the editor says
 how to fix it when you save. Names are compared without regard to case: `{field:Name}` and `{field:name}` are one prompt.
 
-In the Fill in template window, each `{uuid}` shows as "(new ID)" in the preview: the real ID is made when you insert. A blank you have not filled yet shows there as `‹name›`; it is never pasted like that.
+In the Fill in template window, each `{uuid}` shows as "(new ID)" in the preview: the real ID is made when you insert. A blank left empty shows there as `‹name›`, also one whose suggested answer you deleted; it is never pasted like that. If you delete a suggested answer, Snipdeck marks the box first; press `Ctrl+Enter` again to use it empty.
 
 You do not have to write a template by hand: **Make a template from these…** (see [Organise](#organise)) works one out
 from a few texts you already have.
@@ -302,8 +304,10 @@ the right of the sidebar header (or `Ctrl+B`) folds the sidebar to a narrow rail
 - **Make a template from these…** Select two or more text items that are versions of one text, such as the last
   few replies you sent about an order, right-click and choose **Make a template from these…**. Snipdeck keeps
   the words they share and turns what differs into blanks: a name, an order number, a date to pick, a choice, or a
-  tick box for a line only some of them have. The template opens in the editor with a title from the words they share. Check it, rename a blank if you
-  like, and save. Spaces and empty lines follow the first item. The items you selected stay as they are. Items that are too different, or that hold no plain
+  tick box for a line only some of them have. The template opens in the editor with a title from the words they share. Above the text is a
+  list of its questions, each with what your items have there. Type a name you will recognise for each one (the
+  template changes as you type; Enter goes to the next one), check the text and save. A question Snipdeck cannot name is called **Blank 1**,
+  **Blank 2** and so on. Spaces and empty lines follow the first item. The items you selected stay as they are. Items that are too different, or that hold no plain
   text (pictures, files, templates), are refused with the reason.
 - **Export a list as text.** Right-click a list in the sidebar and choose **Export as text**. Snipdeck writes
   a `.txt` file in your Documents folder, such as `Code-20261019.txt`, and a message gives its name. The file
@@ -553,7 +557,7 @@ shows how strong it looks.
 
 - **What you see.** While sensitive items are unlocked, a small open lock sits in the Panel's footer and the
   Privacy row says so. Click the lock, choose **Lock now** in the Panel's menu or the tray menu, or press Win+L, to
-  lock them at once. A closed lock means they are locked. Unlocked does not mean shown: a sensitive item's text
+  lock them at once. A closed lock means they are locked; click it, or run **Unlock Snipdeck** from the command palette, to unlock. Unlocked does not mean shown: a sensitive item's text
   stays hidden as `••••` everywhere (lists, tiles, Recent, search) until you press and hold on it; in Trash it is never shown. The
   Picker's preview only says it is hidden. Editing works while unlocked.
 - **Unlock when needed.** With a password set, the library starts locked, but Snipdeck does not ask at
@@ -734,6 +738,7 @@ the history on under Windows Settings ▸ System ▸ Clipboard. For what you cop
 | Picker | `Ctrl+E`, `Esc` | Edit, close |
 | Picker | `Ctrl+P` | Pin or unpin the result |
 | Picker | `Ctrl+D` | Duplicate the result |
+| Picker | `Ctrl+Z` | Undo a change made since the Picker opened, such as a delete (search box empty) |
 | Main window | `Alt+Enter` | Paste the selected item as plain text |
 | Main window | `Ctrl+K`, `Ctrl+Shift+P` | Commands |
 | Main window | `Ctrl+/` | Show the keyboard shortcuts |
@@ -769,6 +774,8 @@ the history on under Windows Settings ▸ System ▸ Clipboard. For what you cop
 | Item editor | `Esc`, `Ctrl+W` | Close |
 | Item editor | `Del` | Remove the focused tag |
 | Item editor | `Ctrl+Shift+Enter` | In quick add: open the full editor with the text so far |
+| Item editor | `Ctrl+Z` | Undo (in **Manage tags**: the last change to the tags) |
+| Item editor | `Ctrl+Y` | Redo |
 | Fill form | `Ctrl+Enter`, `Esc` | Insert, cancel |
 
 ## Colours
@@ -783,7 +790,8 @@ CMYK); the others follow as you type.
   keeps the colour as an item in a list named **Saved colours** (a list an older version named **Colours** is renamed to **Saved colours** once, the first time this version opens the library, and keeps being used; a list you renamed yourself is left alone), or any list with **Save to…**. A colour item's menu has
   **Open in Colours** and **Paste as…**; a list that holds colours has **Copy as CSS variables**. **Clear** beside
   Recently used forgets every recent colour, and **Remove all (37)** (the button says how many; a screen reader hears "Remove all 37 saved colours") beside Saved moves every colour of the Saved colours list
-  to the Trash; each shows a message with **Undo**.
+  to the Trash; each shows a message with **Undo**. Once a palette or another list holds colours, **Show colours
+  from** under Saved picks which one you see; **Save**, **View list** and **Remove all** then act on that list.
 - **Contrast and schemes.** Contrast shows the ratio against white, black or any colour, with WCAG AA and AAA
   marks. Schemes suggest matching colours.
 - **Pick a colour from the screen** (Windows): the screen freezes and the Panel steps aside; click any pixel.
@@ -793,7 +801,8 @@ To hide the tab and its commands, turn off **Show Colours tab** in Settings ▸ 
 
 ## Drag and drop
 
-Every drag has a keyboard or menu way to do the same thing.
+Every drag has a keyboard or menu way to do the same thing. A line shows where the snippet lands, also while the list
+scrolls at its edge; below the last snippet means "at the end". `Esc` cancels a drag and nothing moves.
 
 - **Reorder snippets:** drag a snippet onto another one, in the Panel or in the Main window (list or tile
   view), in a list that is in manual order and with no search running. Drop it in the gap above the first

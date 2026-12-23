@@ -111,8 +111,7 @@ where
     pub(in crate::controller) fn open_learned_template(
         &mut self,
         list: ListId,
-        text: &str,
-        title: &str,
+        made: snipdeck_core::template::learn::Learned,
         sensitive: bool,
     ) {
         if self.raise_item_editor() {
@@ -120,17 +119,18 @@ where
         }
         let after = self.cursor_anchor(Origin::Main);
         // A title is never encrypted: a sensitive one is left for the user to give.
-        let title = if sensitive { "" } else { title };
+        let title = if sensitive { "" } else { &made.title };
         self.open_text_in(
             list,
             after,
-            text,
+            &made.text,
             title,
             Some(ItemKind::Template),
             sensitive,
         );
         if let Some(slot) = &mut self.item_editor {
             slot.learned = true;
+            slot.questions = made.questions;
         }
     }
 
@@ -431,6 +431,7 @@ where
             opened: None,
             insert_after: None,
             learned: false,
+            questions: Vec::new(),
             made: None,
             stamp: None,
             draft_base: None,
@@ -460,6 +461,15 @@ where
         Ok(slot)
     }
 
+    /// The whole text of a text item: the window shows it a part at a time.
+    fn whole_text(&self, id: ItemId) -> snipdeck_store::Result<String> {
+        let text = usecase::item_text(&self.store, id).map_err(|e| match e {
+            usecase::UseError::Store(e) => e,
+            _ => snipdeck_store::Error::Invalid("the item's text is not text".to_owned()),
+        })?;
+        Ok(text.unwrap_or_default())
+    }
+
     pub(super) fn existing_slot(&mut self, id: ItemId) -> snipdeck_store::Result<ItemEditorSlot> {
         let item = self.store.item(id)?;
         if item.sensitive {
@@ -480,13 +490,7 @@ where
         };
         let (mut original_text, mut attachment) = (None, None);
         if item_editor::is_text_kind(item.kind) {
-            let text = usecase::item_text(&self.store, id)
-                .map_err(|e| match e {
-                    usecase::UseError::Store(e) => e,
-                    _ => snipdeck_store::Error::Invalid("the item's text is not text".to_owned()),
-                })?
-                .unwrap_or_default();
-            // The whole text: the window shows it a part at a time.
+            let text = self.whole_text(id)?;
             fields.content.clone_from(&text);
             original_text = Some(text);
         } else {
@@ -534,6 +538,7 @@ where
             opened: Some(item.clone()),
             insert_after: None,
             learned: false,
+            questions: Vec::new(),
             made: None,
             stamp: Some(item.updated_at.to_string()),
             draft_base: None,

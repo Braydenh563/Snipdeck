@@ -25,7 +25,7 @@ use snipdeck_ui::{
 
 #[path = "support/mod.rs"]
 mod support;
-use support::{chord, compose, key, on_ui_thread, press, type_text};
+use support::{chord, compose, hold, key, on_ui_thread, press, type_text};
 
 #[path = "support/main_fixture.rs"]
 mod fixture;
@@ -518,6 +518,10 @@ ui_tests! {
         chord(ui.window(), &[Key::Control], "e");
         chord(ui.window(), &[Key::Control], "p");
         chord(ui.window(), &[Key::Control], "d");
+        // With nothing highlighted Delete does nothing; the app highlights the row the arrow reached.
+        press_key(&ui, Key::Delete);
+        // The app highlights the cursor row, and Delete acts on it.
+        ui.set_selected_count(1);
         press_key(&ui, Key::Delete);
         assert_eq!(
             take(&log),
@@ -680,6 +684,8 @@ ui_tests! {
         press_key(&ui, Key::Return);
         assert_eq!(take(&log), ["action:Restore:0"]);
 
+        // The app highlights the cursor row, and Delete acts on it.
+        ui.set_selected_count(1);
         press_key(&ui, Key::Delete);
         assert!(ui.get_confirm_open());
         assert!(take(&log).is_empty(), "nothing is deleted before the answer");
@@ -843,6 +849,24 @@ ui_tests! {
             Some(false),
             "one item at a time"
         );
+    }
+
+    // Ctrl+C always copied every selected row; the menu had Copy switched off.
+    fn copy_in_the_item_menu_copies_every_selected_row() {
+        let (ui, _log) = start();
+        let asked = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+        let sink = asked.clone();
+        ui.on_copy_selection_requested(move |i| sink.borrow_mut().push(i));
+        press_key(&ui, Key::DownArrow);
+        ui.set_selected_count(2);
+        settle();
+        press_key(&ui, Key::Menu);
+        let copy = find(&ui, "Copy", AccessibleRole::ListItem);
+        assert_eq!(copy.accessible_enabled(), Some(true));
+        copy.invoke_accessible_default_action();
+        settle();
+        assert_eq!(asked.borrow().len(), 1, "one copy of the selection");
+        assert!(ui.get_items_focused(), "the rows have the keyboard again");
     }
 
     fn the_tag_chooser_stays_open_and_ticks_each_tag() {
@@ -2521,6 +2545,24 @@ ui_tests! {
         }
     }
 
+    fn enter_on_the_sensitive_switch_flips_it_and_does_not_save() {
+        let (ui, log) = start();
+        ui.set_section(MainSection::List);
+        ui.set_section_index(0);
+        settle();
+        chord(ui.window(), &[Key::Control], "n");
+        settle();
+        type_text(ui.window(), "PIN 4711");
+        for _ in 0..3 {
+            press(ui.window(), &key(Key::Tab));
+        }
+        take(&log);
+        press(ui.window(), &key(Key::Return));
+        assert_eq!(take(&log), Vec::<String>::new(), "nothing is saved from the switch");
+        let switch = find(&ui, "Sensitive", AccessibleRole::Switch);
+        assert_eq!(switch.accessible_checked(), Some(true), "Enter turned the switch on");
+    }
+
     fn ctrl_n_in_an_open_list_focuses_the_quick_add_box_and_saves_with_enter() {
         let (ui, log) = start();
         assert!(missing(&ui, "New item in All items", AccessibleRole::Button), "no box outside a list");
@@ -3282,6 +3324,56 @@ ui_tests! {
         assert!(take(&log).contains(&"toast-dismissed".to_string()));
     }
 
+    fn the_toast_dismiss_button_says_what_it_dismisses() {
+        let (ui, _log) = start();
+        ui.set_toast_text("Copied".into());
+        settle();
+        let close = find(&ui, "Dismiss", AccessibleRole::Button);
+        assert_eq!(close.accessible_description().as_deref(), Some("Copied"));
+    }
+
+    fn type_to_search_after_japanese_text_puts_the_caret_at_its_end() {
+        let (ui, _log) = start();
+        ui.set_query("会议".into());
+        let caret = Rc::new(std::cell::Cell::new(-1));
+        let seen = caret.clone();
+        ui.on_suggest_requested(move |_, at| seen.set(at));
+        ui.invoke_focus_items();
+        settle();
+        press(ui.window(), "a");
+        assert_eq!(usize::try_from(caret.get()), Ok("会议a".len()), "a byte offset");
+    }
+
+    // Round 7, L1: the Recent page counts what it lists.
+    fn the_recent_page_counts_its_rows() {
+        let (ui, _log) = start();
+        let entry = |id: i32| snipdeck_ui::RecentRow { id, preview: "x".into(), app: "".into(), age_minutes: 1, kind: snipdeck_ui::ItemKind::Text, image: slint::Image::default() };
+        ui.set_recent_on(true);
+        ui.set_recent_rows(ModelRc::new(VecModel::from(vec![entry(1), entry(2), entry(3)])));
+        ui.set_section(MainSection::Recent);
+        settle();
+        assert!(!missing(&ui, "3 items", AccessibleRole::Text));
+        // Searching there, the line still counts the entries the page shows.
+        ui.set_query("x".into());
+        settle();
+        assert!(!missing(&ui, "3 items", AccessibleRole::Text));
+    }
+
+    // Round 7, M10: a search that finds nothing says hidden text was not searched.
+    fn an_empty_search_says_sensitive_text_is_not_searched() {
+        let (ui, _log) = start();
+        ui.set_secrets_exist(true);
+        ui.set_rows(ModelRc::new(VecModel::<snipdeck_ui::MainRow>::default()));
+        ui.set_query("yakdoor".into());
+        settle();
+        find(&ui, "No matches", AccessibleRole::Text);
+        assert!(
+            by_role(&ui, AccessibleRole::Text)
+                .iter()
+                .any(|t| t.accessible_label().is_some_and(|l| l.contains("Sensitive items is not searched"))),
+        );
+    }
+
     fn the_toast_has_a_close_button() {
         let (ui, log) = start();
         ui.set_toast_text("Copied".into());
@@ -3420,6 +3512,62 @@ ui_tests! {
         settle();
         assert!(ui.get_palette_open(), "the toolbar button opens it");
         assert_eq!(take(&log), ["palette-opened"]);
+    }
+
+    fn a_resting_pointer_leaves_the_palettes_highlight_until_it_really_moves() {
+        let (ui, log) = start();
+        // Where the third row will be.
+        chord(ui.window(), &[Key::Control], "k");
+        palette_rows(&ui, &SAMPLE);
+        let centre = |label: &str| {
+            let row = find(&ui, label, AccessibleRole::ListItem);
+            let (at, size) = (row.absolute_position(), row.size());
+            slint::LogicalPosition::new(at.x + size.width / 2.0, at.y + size.height / 2.0)
+        };
+        let third = centre("Keyboard shortcuts");
+        let second = centre("Search");
+        press_key(&ui, Key::Escape);
+        let move_to = |position| {
+            ui.window()
+                .dispatch_event(slint::platform::WindowEvent::PointerMoved { position });
+            settle();
+        };
+        let selected = |label: &str| {
+            find(&ui, label, AccessibleRole::ListItem).accessible_item_selected()
+        };
+
+        // The pointer rests there; the palette opens under it. The window system then repeats the same place (it
+        // does when what is under the pointer changes, and when a modifier key goes up).
+        move_to(third);
+        chord(ui.window(), &[Key::Control], "k");
+        settle();
+        take(&log);
+        move_to(third);
+        let highlighted = selected("New item");
+        press_key(&ui, Key::Return);
+        assert_eq!(
+            (highlighted, take(&log)),
+            (Some(true), vec!["command:0".to_string()]),
+            "the first row stays highlighted and Enter runs it"
+        );
+
+        // A real move: hover highlights as before.
+        chord(ui.window(), &[Key::Control], "k");
+        settle();
+        move_to(third);
+        move_to(second);
+        assert_eq!(selected("Search"), Some(true), "the pointer moved");
+        // The arrows take over; the same place again does not take the highlight back.
+        press_key(&ui, Key::DownArrow);
+        move_to(second);
+        assert_eq!(selected("Keyboard shortcuts"), Some(true), "the arrows keep it");
+        // Typing: the new rows come in under the resting pointer and the first one keeps the highlight.
+        type_text(ui.window(), "s");
+        palette_rows(&ui, &SAMPLE[1..]);
+        move_to(second);
+        assert_eq!(selected("Search"), Some(true));
+        move_to(slint::LogicalPosition::new(second.x + 3.0, second.y));
+        assert_eq!(selected("Keyboard shortcuts"), Some(true), "and hover works after typing");
     }
 
     fn the_palette_lists_commands_as_list_items_with_their_shortcuts_spoken() {
@@ -4056,6 +4204,34 @@ ui_tests! {
         );
     }
 
+    // Audit 6 row 80: a held Delete acts once, on the items, a group header and Recent (permanent).
+    fn holding_delete_deletes_once() {
+        let (ui, log) = start();
+        press_key(&ui, Key::DownArrow);
+        // The app's answer: the cursor row is highlighted, and Delete acts on it.
+        ui.set_selected_count(1);
+        take(&log);
+        hold(ui.window(), &key(Key::Delete));
+        settle();
+        assert_eq!(take(&log), ["action:Delete:1"]);
+
+        let (ui, log) = start();
+        ui.on_recent_deleted({
+            let log = log.clone();
+            move |i| log.borrow_mut().push(format!("rdel:{i}"))
+        });
+        let entry = |id: i32| snipdeck_ui::RecentRow { id, preview: "one".into(), app: "".into(), age_minutes: 1, kind: snipdeck_ui::ItemKind::Text, image: slint::Image::default() };
+        ui.set_recent_on(true);
+        ui.set_recent_rows(ModelRc::new(VecModel::from(vec![entry(10), entry(20)])));
+        ui.set_section(MainSection::Recent);
+        ui.invoke_focus_items();
+        settle();
+        take(&log);
+        hold(ui.window(), &key(Key::Delete));
+        settle();
+        assert_eq!(take(&log), ["rdel:10"]);
+    }
+
     fn a_bulk_delete_in_the_trash_counts_its_items() {
         let (ui, _log) = start();
         ui.set_section(MainSection::Trash);
@@ -4089,7 +4265,10 @@ ui_tests! {
                 },
             ],
         );
+        // The app highlights the cursor row, and Delete acts on it.
+        ui.set_selected_count(1);
         settle();
+        ui.set_selected_count(1);
         press_key(&ui, Key::Delete);
         let dialog = find(&ui, "Delete for good?", AccessibleRole::Groupbox);
         assert_eq!(

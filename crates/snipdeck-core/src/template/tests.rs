@@ -243,7 +243,7 @@ fn prompts_are_deduplicated_in_first_use_order() {
                 name: "Tone".into(),
                 kind: PromptKind::Choice {
                     options: vec!["a".into(), "b".into()],
-                    default: 0
+                    default: Some(0)
                 }
             },
             Prompt {
@@ -287,7 +287,7 @@ fn names_and_options_are_trimmed() {
         p[1].kind,
         PromptKind::Choice {
             options: vec!["a".into(), "b".into()],
-            default: 0
+            default: Some(0)
         }
     );
 }
@@ -412,7 +412,10 @@ fn argument_rules_are_enforced() {
         }
     );
     assert_eq!(parse_err("{field: |x}").kind, TemplateErrorKind::EmptyName);
-    assert_eq!(parse_err("{choice:T}").kind, TemplateErrorKind::NoOptions);
+    assert_eq!(
+        parse_err("{choice:T}").kind,
+        TemplateErrorKind::NoOptions { choose: false }
+    );
     assert_eq!(
         parse_err("{choice:T|a||}").kind,
         TemplateErrorKind::EmptyOption,
@@ -1475,4 +1478,40 @@ fn a_sum_rounds_half_a_cent_up() {
         }
     }
     assert_eq!(wrong, Vec::<String>::new(), "rounded to the cent");
+}
+
+#[test]
+fn a_choose_starts_with_nothing_chosen() {
+    let src = "Day: {choose:Day|Friday|b}.";
+    let choice = |default| PromptKind::Choice {
+        options: vec!["Friday".into(), "b".into()],
+        default,
+    };
+    assert_eq!(kind_of(src), choice(None));
+    assert_eq!(render(src), "Day: .");
+    assert_eq!(render_answered(src, &[("Day", "b")]).text, "Day: b.");
+    let gaps = std::collections::BTreeSet::from(["Day".to_owned()]);
+    let marked = Template::parse(src)
+        .unwrap()
+        .render(&RenderContext::new(now(), &NO_ANSWERS).with_gaps(&gaps));
+    assert_eq!(marked.text, "Day: \u{2039}Day\u{203a}.");
+    // A star still says where to start, and `choice` without one still starts on the first option.
+    assert_eq!(kind_of("{choose:Day|Friday|*b}"), choice(Some(1)));
+    assert_eq!(kind_of("{choice:Day|Friday|b}"), choice(Some(0)));
+    // One question written both ways starts where the `choice` says.
+    assert_eq!(
+        kind_of("{choose:Day|Friday|b} {choice:Day|Friday|b}"),
+        choice(Some(0))
+    );
+}
+
+#[test]
+fn a_placeholder_with_no_options_is_told_of_its_own_form() {
+    for (source, form) in [
+        ("{choose:Day}", "{choose:Name|a|b}"),
+        ("{choice:Day}", "{choice:Name|a|b}"),
+    ] {
+        let words = parse_err(source).kind.to_string();
+        assert!(words.contains(form), "{source}: {words}");
+    }
 }

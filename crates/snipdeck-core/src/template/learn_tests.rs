@@ -13,7 +13,7 @@ use crate::{
 const WORDS: Words<'_> = Words {
     name: "Name",
     date: "Date",
-    blank: "Blank",
+    blank: "Blank {}",
 };
 
 fn made(examples: &[&str]) -> String {
@@ -55,7 +55,7 @@ fn two_replies_become_one_template_with_a_blank_where_they_differ() {
             "Hi Sarah,\n\nYour order #10442 has shipped and should arrive on Tuesday.\n\nKind regards,\nBray",
             "Hi Tom,\n\nYour order #10467 has shipped and should arrive on Friday.\n\nKind regards,\nBray",
         ]),
-        "Hi {field:Name},\n\nYour order #{field:Order} has shipped and should arrive on {field:On}.\n\nKind regards,\nBray"
+        "Hi {field:Name},\n\nYour order #{field:Order} has shipped and should arrive on {field:Blank 1}.\n\nKind regards,\nBray"
     );
 }
 
@@ -155,7 +155,7 @@ fn days_become_a_date_in_the_way_they_are_written() {
             "Paid on 2026-03-14 in full.",
             "Paid on 2 April 2026 in full."
         ]),
-        "Paid on {field:On} in full."
+        "Paid on {field:Blank 1} in full."
     );
 }
 
@@ -168,7 +168,7 @@ fn values_that_each_come_up_twice_are_a_choice() {
             "Your parcel goes by standard post today.",
             "Your parcel goes by express post today.",
         ]),
-        "Your parcel goes by {choice:By|standard|express} post today."
+        "Your parcel goes by {choice:Blank 1|standard|express} post today."
     );
 }
 
@@ -220,7 +220,7 @@ fn a_blank_some_leave_out_may_stay_empty_and_long_ones_get_a_big_box() {
             "Meeting notes below for you:\nfirst thing\nsecond thing\nEnd of notes for today",
             "Meeting notes below for you:\nanother\nEnd of notes for today",
         ]),
-        "Meeting notes below for you:\n{multiline:Blank}\nEnd of notes for today"
+        "Meeting notes below for you:\n{multiline:Blank 1}\nEnd of notes for today"
     );
 }
 
@@ -230,7 +230,7 @@ fn a_rewritten_sentence_is_one_blank_and_not_splinters() {
         "Dear team, the server was restarted at noon because of a memory leak in the cache. Regards, IT support desk",
         "Dear team, we moved every mailbox to a new host and nobody lost any mail at all. Regards, IT support desk",
     ]);
-    assert_eq!(text, "Dear team, {field:Blank}. Regards, IT support desk");
+    assert_eq!(text, "Dear team, {field:Blank 1}. Regards, IT support desk");
 }
 
 #[test]
@@ -256,7 +256,7 @@ fn a_script_without_spaces_is_compared_by_character() {
             "田中様、ご注文ありがとうございます。",
             "佐藤様、ご注文ありがとうございます。"
         ]),
-        "{field:Blank}様、ご注文ありがとうございます。"
+        "{field:Blank 1}様、ご注文ありがとうございます。"
     );
 }
 
@@ -365,7 +365,7 @@ fn one_value_in_many_places_is_one_blank() {
             .concat()
     };
     let learned = learn(&[&lines("Ana"), &lines("Ben")], &WORDS, Locale::default());
-    assert_eq!(learned.expect("a template").blanks, 1);
+    assert_eq!(learned.expect("a template").questions.len(), 1);
 }
 
 #[test]
@@ -433,4 +433,84 @@ fn the_title_is_what_the_first_telling_line_starts_with() {
     }
     let long = super::title_of(&"word ".repeat(40));
     assert!(long.chars().count() <= super::MAX_TITLE, "{long}");
+}
+
+#[test]
+fn a_word_that_is_no_question_gives_no_name() {
+    assert_eq!(
+        made(&[
+            "Thanks Anna, see you Friday then.",
+            "Thanks Tom, see you tomorrow then."
+        ]),
+        "Thanks {field:Name}, see you {field:Blank 1} then."
+    );
+    assert_eq!(
+        made(&[
+            "Thanks again for coming, it lasted well into Monday.",
+            "Thanks kindly for coming, it lasted well into June."
+        ]),
+        "Thanks {field:Blank 1} for coming, it lasted well into {field:Blank 2}."
+    );
+    // A thing with its own name, and a number, are asked for by the word before.
+    assert_eq!(
+        made(&[
+            "You chose your plan Basic with invoice 88.",
+            "You chose your plan Large with invoice 91."
+        ]),
+        "You chose your plan {field:Plan} with invoice {field:Invoice}."
+    );
+}
+
+#[test]
+fn the_questions_come_with_what_the_texts_have_there() {
+    let learned = learn(
+        &[
+            "Hi Ana, all good here.",
+            "Hi, all good here.",
+            "Hi Ben, all good here. Please sign at the door!",
+            "Hi Ana, all good here.",
+        ],
+        &WORDS,
+        Locale::default(),
+    )
+    .expect("a template");
+    let shown: Vec<(&str, Vec<&str>)> = learned
+        .questions
+        .iter()
+        .map(|q| {
+            let examples = q.examples.iter().map(String::as_str).collect();
+            (q.name.as_str(), examples)
+        })
+        .collect();
+    // The tick box around the name ("Name?") is no question of its own.
+    assert_eq!(
+        shown,
+        [
+            ("Name", vec!["Ana", "Ben"]),
+            ("Please sign at the door", vec!["Please sign at the door!"]),
+        ]
+    );
+}
+
+#[test]
+fn an_example_is_short_and_on_one_line() {
+    assert_eq!(super::example_of("one\n  two"), "one two");
+    let long = super::example_of(&"word ".repeat(5000));
+    assert!(long.chars().count() <= super::MAX_EXAMPLE_CHARS, "{long}");
+    assert!(long.ends_with('…'), "{long}");
+}
+
+#[test]
+fn a_word_before_a_verb_is_no_name() {
+    for texts in [
+        [
+            "I would like to pay the invoice today.",
+            "I would like to cancel the invoice today.",
+        ],
+        ["Our team won the match.", "Our team lost the match."],
+        ["The repair costs 45.", "The repair costs 52."],
+    ] {
+        let text = made(&texts);
+        assert!(text.contains("{field:Blank 1}"), "{text}");
+    }
 }

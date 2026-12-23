@@ -160,6 +160,8 @@ pub(super) struct ItemEditorSlot {
     /// "Make a template from these…" wrote the text: the editor says so, and the Main window goes
     /// to the new template once it is saved.
     learned: bool,
+    /// Its questions with what the items have there; gone once the library locks.
+    questions: Vec<snipdeck_core::template::learn::Question>,
     /// The new item this editor saved.
     made: Option<ItemId>,
     /// `updated_at` of the item when it was opened, as text.
@@ -353,6 +355,8 @@ impl ItemEditorSlot {
             ..input
         };
         self.original_text = None;
+        // They quote the sensitive items.
+        self.questions = Vec::new();
         self.latest = None;
         self.last_draft = None;
         self.draft_base = None;
@@ -449,6 +453,7 @@ where
             reduced_motion: look.reduce_motion,
             fields: slot.fields.clone(),
             learned: slot.learned,
+            questions: slot.questions.clone(),
             list_names: slot.lists.iter().map(|(_, n)| n.clone()).collect(),
             tags: slot
                 .tags

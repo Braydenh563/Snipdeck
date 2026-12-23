@@ -69,7 +69,8 @@ struct HotkeyRetry {
     backend: Rc<RefCell<Box<dyn host::HotkeyBackend>>>,
     chords_now: Rc<dyn Fn() -> snipdeck_app::settings::Hotkeys>,
     /// The hotkeys that failed and have not yet registered.
-    problems: Vec<host::HotkeyProblem>,
+    /// The failed ones as the controller has them now, whoever registered last (start-up, Settings, the tour).
+    problems_now: Box<dyn Fn() -> Vec<host::HotkeyProblem>>,
     gate: host::RetryGate,
     started: std::time::Instant,
 }
@@ -409,6 +410,7 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
     if let Err(e) = snipdeck_app::language::apply(&settings.language) {
         snipdeck_app::warn!("{e}");
     }
+    snipdeck_app::language::set_shown(&snipdeck_app::wording::language_tag(&window));
     // A new library has no board, and the Panel cannot make one: without this every control of a
     // first run has nothing to act on (an empty board menu, no tabs, no rows). Made here, after the
     // language is applied, so the starter board and its cards are written in the selected language.
@@ -620,7 +622,7 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
         move || {
             controller.upgrade().map_or_else(
                 || fallback.clone(),
-                |controller| controller.borrow().settings().hotkeys.clone(),
+                |controller| controller.borrow().hotkeys_in_force(),
             )
         }
     };
@@ -629,7 +631,15 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
         *slot.borrow_mut() = Some(HotkeyRetry {
             backend: Rc::clone(&hotkeys),
             chords_now: Rc::clone(&chords_now),
-            problems: Vec::new(),
+            problems_now: {
+                let controller = Rc::downgrade(&controller);
+                Box::new(move || {
+                    controller
+                        .upgrade()
+                        .map(|c| c.borrow().hotkeys_to_retry())
+                        .unwrap_or_default()
+                })
+            },
             gate: host::RetryGate::new(HOTKEY_RETRY_EVERY),
             started: std::time::Instant::now(),
         });
@@ -1334,6 +1344,25 @@ fn press_without_keyboard(
     }
 }
 
+/// A key finds a control to go to, whatever took the last one away. True: the key stops there.
+fn keep_panel_keyboard(
+    panel: &slint::Weak<PanelWindow>,
+    window: &slint::Window,
+    event: &slint::winit_030::winit::event::WindowEvent,
+) -> bool {
+    panel.upgrade().is_some_and(|panel| {
+        matches!(
+            snipdeck_app::repaint::keep_for_key(window, event, || {
+                // A name being typed goes on first; anything else gets the usual place.
+                if !panel.invoke_resume_rename() {
+                    panel.invoke_focus_search();
+                }
+            }),
+            slint::winit_030::EventResult::PreventDefault
+        )
+    })
+}
+
 /// Watches what winit tells the Panel window: a resize or a move is reported to the binding
 /// (which clamps and remembers the frame per monitor) once `armed`; the modifier keys held
 /// over a Panel without the keyboard are told to Slint; and with `SNIPDECK_LOG=1`
@@ -1344,6 +1373,7 @@ fn watch_window_events(window: &PanelWindow, binding: Binding, armed: Rc<Cell<bo
     let tracing = snipdeck_app::trace::enabled();
     let mut cursor = (0.0, 0.0);
     let mut repaint = snipdeck_app::repaint::Watch::new();
+    let panel = window.as_weak();
     let mut has_keyboard = false;
     let mut modifiers = snipdeck_app::modifier_mirror::ModifierMirror::default();
     window
@@ -1353,6 +1383,9 @@ fn watch_window_events(window: &PanelWindow, binding: Binding, armed: Rc<Cell<bo
             // O39: Windows may have dropped or erased the window's pixels (a resize, a show, an
             // area uncovered): the next frame is drawn whole, as for every Snipdeck window.
             snipdeck_app::repaint::follow(&mut repaint, slint_window, event);
+            if keep_panel_keyboard(&panel, slint_window, event) {
+                return EventResult::PreventDefault;
+            }
             // O52: the theme colour, not white, before a window's first frame.
             if matches!(event, WindowEvent::Resized(_)) {
                 snipdeck_app::native_window::paint_before_first_frame(slint_window);
@@ -1452,7 +1485,8 @@ fn retry_hotkeys(prompted: bool) {
     let remaining = HOTKEY_RETRY.with(|slot| {
         let mut slot = slot.borrow_mut();
         let retry = slot.as_mut()?;
-        if retry.problems.is_empty() {
+        let problems = (retry.problems_now)();
+        if problems.is_empty() {
             return None;
         }
         if prompted {
@@ -1462,9 +1496,8 @@ fn retry_hotkeys(prompted: bool) {
             return None;
         }
         let chords = (retry.chords_now)();
-        let remaining =
-            host::retry_failed(&mut **retry.backend.borrow_mut(), &chords, &retry.problems);
-        (remaining != retry.problems).then_some(remaining)
+        let remaining = host::retry_failed(&mut **retry.backend.borrow_mut(), &chords, &problems);
+        (remaining != problems).then_some(remaining)
     });
     if let Some(remaining) = remaining {
         snipdeck_app::trace!("hotkey retry: {} still failing", remaining.len());
@@ -1474,11 +1507,6 @@ fn retry_hotkeys(prompted: bool) {
 
 /// Prints the hotkeys that could not be registered and tells the user in the Panel.
 fn report_hotkey_problems(problems: &[host::HotkeyProblem]) {
-    HOTKEY_RETRY.with(|slot| {
-        if let Some(retry) = slot.borrow_mut().as_mut() {
-            retry.problems = problems.to_vec();
-        }
-    });
     for problem in problems {
         snipdeck_app::warn!(
             "cannot register {} for {:?}: {}",

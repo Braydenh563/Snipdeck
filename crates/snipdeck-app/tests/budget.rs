@@ -287,6 +287,7 @@ fn measure_picker_and_palette_budgets() {
     let ctx = Context {
         hotkeys: &hotkeys,
         has_item: true,
+        highlighted: true,
         main_item: true,
         several: true,
         item_pinned: false,
@@ -302,6 +303,7 @@ fn measure_picker_and_palette_budgets() {
         can_undo: true,
         can_redo: true,
         lock_set: true,
+        locked: false,
         trash_full: true,
         stack: true,
     };

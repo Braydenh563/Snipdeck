@@ -164,6 +164,15 @@ where
         .into()
 }
 
+/// The tag of the catalogue the windows are showing.
+#[must_use]
+pub fn language_tag<C>(window: &C) -> String
+where
+    for<'a> StarterTexts<'a>: Global<'a, C>,
+{
+    StarterTexts::get(window).get_language_tag().into()
+}
+
 /// What a new library starts with, in the language selected now.
 #[must_use]
 pub fn starter_words<C>(window: &C) -> StarterWords
@@ -298,7 +307,7 @@ where
 }
 
 /// The sentence for an import warning, in the language selected for the UI: the Settings import
-/// preview lists these under "Will not be imported". The wording lives in the UI crate's
+/// preview lists these under "Left out or changed". The wording lives in the UI crate's
 /// `ImportTexts` global (Rust cannot reach the translation catalogs); `window` is the Settings
 /// page, through which the global is reached.
 ///
@@ -1411,6 +1420,15 @@ fn is_plain_name(s: &str) -> bool {
             .all(|c| c.is_alphanumeric() || matches!(c, ' ' | '_' | '-'))
 }
 
+/// The form to type for a choice that has no options: the one the user began.
+fn options_example(choose: bool) -> &'static str {
+    if choose {
+        "{choose:Name|a|b}"
+    } else {
+        "{choice:Name|a|b}"
+    }
+}
+
 /// What is wrong with a template, in the language selected for the UI (the sentences are in the
 /// `TemplateTexts` global). The result has no final full stop: "This template can’t be read: {}."
 /// adds it. The syntax of a placeholder is passed in as it is written, never translated.
@@ -1436,7 +1454,7 @@ where
         K::UnclosedSection => t.invoke_unclosed_section(code("{optional:…}"), code("{/optional}")),
         K::NestedSection => t.invoke_nested_section(),
         K::UnmatchedSectionEnd => t.invoke_unmatched_section_end(code("{/optional}")),
-        K::NoOptions => t.invoke_no_options(code("{choice:Name|a|b}")),
+        K::NoOptions { choose } => t.invoke_no_options(code(options_example(*choose))),
         K::EmptyOption => t.invoke_empty_option(),
         K::DuplicateOption { option } => t.invoke_duplicate_option(code(option)),
         K::TooManyParts => t.invoke_too_many_parts(code("{field:Name|default}"), code("\\|")),
@@ -1545,6 +1563,7 @@ where
     let t = TemplateTexts::get(window);
     vec![
         ("*".into(), t.invoke_choice_help().into()),
+        ("{choose:Name|a|b}".into(), t.invoke_choose_help().into()),
         ("{{  }}".into(), t.invoke_escapes_text_help().into()),
         (
             "\\|  \\{  \\}".into(),

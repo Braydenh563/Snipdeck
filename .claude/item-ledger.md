@@ -82,13 +82,23 @@ One row per cloud session. "Findings" are those of the session's independent rev
 
 session | work | model | merged | reviewer findings | rework | cost
 ---|---|---|---|---|---|---
-...kR8f | P1 backups, keys, unlock | opus 5.6 | | | |
-...A3xh | P2 paste, capture, templates | opus 5.6 | | | |
-...iQZz | P3 importers, pictures | sonnet 5.6 | | PR 1, two reviews: 2 high, 3 medium, 3 low | 7 fixed, 1 noted | 
-old hub | P4 store, Undo, speed | other | | | |
-...4ZPn | P5 start-up, hardening, docs | sonnet 5.6 | | | |
-...2GyB | P6 interface, accessibility | sonnet 5.6 | | | |
-...yVTd | free roam A | opus 5.6 | | | |
-...yB33 | free roam B | opus 5.6 | | | |
-...geLV | free roam C | sonnet 5.6 | | | |
-...phdg | free roam D | sonnet 5.6 | | #254: 3 reviewer + UX points; #267: 4 (2 bugs fixed) | 1 (#254 CI: newer clippy, goldens) | not measured
+...kR8f | P1 backups, keys, unlock, data findings | opus 5.6 | #262 #279 | last review: 2 low | not counted | not measured
+...A3xh | P2 paste, capture, templates | opus 5.6 | #260; #277 waits | not counted | not counted | $34.77 at 12:42 UTC
+...iQZz | P3 importers, pictures | sonnet 5.6 | #255; picture formats wait | PR 1, two reviews: 2 high, 3 medium, 3 low | 3 rounds | $43.50 at 13:28 UTC
+old hub | P4 store, Undo, speed | other | #256 #269 | not counted | not counted | not measured
+...4ZPn | P5 start-up, hardening, docs | sonnet 5.6 | #251 #261 #264 #283 | not counted | not counted | $30.85 at 14:32 UTC
+...2GyB | P6 interface, accessibility | sonnet 5.6 | in #286: #263 #290 | #290: 1 medium, 2 low | 1 on #290 | $23.80 at 18:05 UTC
+...yVTd | free roam A, P9a screen readers | opus 5.6 | #257 #258; in #286: #282 #289 | not counted | not counted | not measured
+...yB33 | free roam B | opus 5.6 | #259 #265 #268 #280 | not counted | not counted | $49.12 at 14:57 UTC
+...geLV | free roam C | sonnet 5.6 | #274 #276 #278; in #286: #284 | not counted | not counted | $9.99 at 10:02 UTC
+...phdg | free roam D | sonnet 5.6 | #254 #267 | #254: 3 reviewer + UX points; #267: 4 (2 bugs fixed) | 1 (#254 CI: newer clippy, goldens) | $15.70
+...uXrGL | UL Undo and lock | opus 5.6 | #270 | not counted | not counted | not measured
+...uZ2C | KD keys, typing, dock | opus 5.6 | #271; two later commits wait | not counted | not counted | $25.31 at 14:42 UTC
+...jVWH | P8/P9b importers, focus | sonnet 5.6 | #272; P9b in #286 | not counted | not counted | not measured
+...FPK | audit 7 A, then P12 focus | opus 5.6 | in #286 | - | not counted | $70.53 at 14:27 UTC
+...cuimE | audit 7 B, then P13 | sonnet 5.6 | not counted | - | not counted | $25.28 at 13:15 UTC
+...gyh | blind test 7 A | opus 5.6 | report: 9 serious findings (R1-R9) | - | - | $47.49
+...xvQf | blind test 7 B | sonnet 5.6 | report | - | - | $14.96
+...7SPoi | P11 blind-test repairs | sonnet 5.6 | in #286: #288 | not counted | not counted | not measured
+
+"at" costs were read before the session ended, so they are minimums. "Not counted": nobody kept the number.

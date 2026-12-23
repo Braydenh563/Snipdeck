@@ -16,8 +16,8 @@ use std::io::Cursor;
 
 use common::*;
 use snipdeck_core::{
-    CaseMode, FileEntry, Format, Formats, Item, ItemKind, Placement, Trigger, TriggerEnd,
-    TriggerOptions,
+    CaseMode, FileEntry, Format, Formats, Item, ItemKind, List, ListAccent, ListIcon, Placement,
+    Trigger, TriggerEnd, TriggerOptions,
 };
 use snipdeck_portable::{BoardLayout, ExportOptions, ImportOptions, MergeStrategy, import_archive};
 use snipdeck_store::{BlobStore, BoardRepo, ItemRepo, ListRepo, TriggerRepo};
@@ -479,4 +479,43 @@ fn a_very_compressible_file_comes_back_byte_for_byte() {
     };
     let back = fresh.read(entries[0].content()).unwrap();
     assert!(back == zeros, "the bytes changed: {} of them", back.len());
+}
+
+/// Audit 6 row 67: boards made one keep their colour and icon, on the new board when there is one of
+/// them and on their lists when there are several.
+#[test]
+fn merged_boards_keep_their_colour_and_icon() {
+    let mut original = store();
+    let mut work = board(&mut original, "Work");
+    work.accent = Some(ListAccent::Red);
+    work.icon = Some(ListIcon::Briefcase);
+    original.update_board(&work).unwrap();
+    list(&mut original, work.id, "Plain");
+    let mut own = List::new(work.id, name("Own"), at(2));
+    own.accent = Some(ListAccent::Blue);
+    own.icon = Some(ListIcon::Folder);
+    original.insert_list(&own, Placement::Last).unwrap();
+
+    let look = |bytes: &[u8]| {
+        let mut fresh = store();
+        import(&mut fresh, bytes, &ImportOptions::default());
+        let board = fresh.boards().unwrap().remove(0);
+        let lists: Vec<_> = fresh
+            .lists(board.id)
+            .unwrap()
+            .into_iter()
+            .map(|l| (l.accent, l.icon))
+            .collect();
+        ((board.accent, board.icon), lists)
+    };
+    let red = (Some(ListAccent::Red), Some(ListIcon::Briefcase));
+    let blue = (Some(ListAccent::Blue), Some(ListIcon::Folder));
+
+    let one = export_bytes(&original, &ExportOptions::default());
+    assert_eq!(look(&one), (red, vec![(None, None), blue]));
+
+    let home = board(&mut original, "Home");
+    list(&mut original, home.id, "Misc");
+    let two = export_bytes(&original, &ExportOptions::default());
+    assert_eq!(look(&two), ((None, None), vec![red, blue, (None, None)]));
 }

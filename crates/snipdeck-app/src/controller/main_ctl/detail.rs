@@ -163,6 +163,13 @@ where
         } else {
             item.title.clone()
         };
+        // A use is a quiet change that does not re-read the cached library (L5): ask the store.
+        let (use_count, used_at) = self
+            .store
+            .item(id)
+            .map_or((item.use_count, item.last_used_at), |now| {
+                (now.use_count, now.last_used_at)
+            });
         Some(DetailView {
             item: id,
             kind: item.kind,
@@ -172,11 +179,8 @@ where
             text_cut: body.text_cut,
             thumb: body.thumb.clone(),
             formats: body.formats.clone(),
-            use_count: item.use_count,
-            last_used: item
-                .last_used_at
-                .map(|at| stamp(at, &self.tz))
-                .unwrap_or_default(),
+            use_count,
+            last_used: used_at.map(|at| stamp(at, &self.tz)).unwrap_or_default(),
             created: stamp(item.created_at, &self.tz),
             updated: stamp(item.updated_at, &self.tz),
             source_app: item.source_app.clone().unwrap_or_default(),

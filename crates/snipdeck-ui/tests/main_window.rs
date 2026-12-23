@@ -15,7 +15,8 @@
 
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use snipdeck_ui::{
-    MainSection, MainView, MainWindow, PaletteRow, SystemLook, ToastKind,
+    ColourFormatCell, DropdownWindow, MainSection, MainView, MainWindow, PaletteRow, SystemLook,
+    ToastKind,
     testing::{Frame, Harness, assert_golden},
 };
 
@@ -1502,4 +1503,64 @@ fn the_detail_pane_shows_a_ring_for_tab_focus_and_not_for_a_click() {
         at_rest.pixel(x, y),
         "the pane's left edge shows a ring after Tab"
     );
+}
+
+/// Round 7, L11: in high contrast the example text of an empty field is the system's grey, not the colour of typed text.
+#[test]
+fn hc_example_text_is_grey_text() {
+    const HC_GREY: [u8; 3] = [0x3F, 0xF2, 0x3F];
+    let h = window(SIZE, true);
+    h.component
+        .global::<SystemLook<'_>>()
+        .set_high_contrast(true);
+    let f = render(&h);
+    // Inside the search field, right of its glyph.
+    assert!((278..460).any(|x| (8..36).any(|y| f.pixel(x, y) == HC_GREY)));
+}
+
+/// Blind round 7, L10: in high contrast the copy icon of a colour format is not drawn in the switched-off grey.
+#[test]
+fn hc_colour_copy_icons_are_not_switched_off_grey() {
+    use i_slint_backend_testing::{AccessibleRole, ElementHandle};
+    const HC_GREY: [u8; 3] = [0x3F, 0xF2, 0x3F];
+    let h = window((1100, 900), true);
+    let ui = &h.component;
+    ui.global::<SystemLook<'_>>().set_high_contrast(true);
+    ui.set_colour_block_shown(true);
+    ui.set_colour_block_formats(ModelRc::new(VecModel::from(vec![ColourFormatCell {
+        label: "HEX".into(),
+        value: "#3a7bd5".into(),
+    }])));
+    let f = render(&h);
+    let row = ElementHandle::find_by_accessible_label(ui, "Copy HEX #3a7bd5")
+        .find(|e| e.accessible_role() == Some(AccessibleRole::Button))
+        .expect("the HEX row");
+    let (at, size) = (row.absolute_position(), row.size());
+    let end = (at.x + size.width) as u32;
+    let grey = (end - 40..end)
+        .flat_map(|x| (at.y as u32..(at.y + size.height) as u32).map(move |y| (x, y)))
+        .filter(|(x, y)| f.pixel(*x, *y) == HC_GREY)
+        .count();
+    assert_eq!(grey, 0, "the copy icon is drawn as switched off");
+}
+
+/// Blind round 7, H7: in high contrast the chosen row of a list that opens from a field is ringed.
+#[test]
+fn hc_the_chosen_row_of_a_drop_down_can_be_seen() {
+    let rows = |chosen: i32| {
+        let h = Harness::new(DropdownWindow::new, 240, 160);
+        let ui = &h.component;
+        ui.global::<SystemLook<'_>>().set_high_contrast(true);
+        ui.set_options(ModelRc::new(VecModel::from(vec![
+            SharedString::from("Appearance"),
+            SharedString::from("Panel layout"),
+        ])));
+        ui.set_hl(chosen);
+        let f = h.render_settled();
+        (0..240)
+            .flat_map(|x| (0..160).map(move |y| (x, y)))
+            .map(|(x, y)| f.pixel(x, y))
+            .collect::<Vec<_>>()
+    };
+    assert!(rows(0) != rows(1), "the two choices look the same");
 }

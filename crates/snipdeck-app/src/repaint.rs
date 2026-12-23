@@ -269,15 +269,85 @@ fn tell_observer(window: &slint::Window, event: &slint::winit_030::winit::event:
     }
 }
 
+/// A key that goes down while nothing has the keyboard gives it back first (`give_back`). A key that acts on the
+/// focused control then goes no further: the user aimed it at what is gone.
+pub fn keep_for_key(
+    window: &slint::Window,
+    event: &slint::winit_030::winit::event::WindowEvent,
+    give_back: impl FnOnce(),
+) -> slint::winit_030::EventResult {
+    use slint::winit_030::{EventResult, winit::event::WindowEvent};
+    match event {
+        WindowEvent::KeyboardInput { event, .. } if event.state.is_pressed() => {
+            keep_for_pressed(window, &event.logical_key, give_back)
+        }
+        _ => EventResult::Propagate,
+    }
+}
+
+/// [`keep_for_key`] for a key that goes down, by its name.
+pub fn keep_for_pressed(
+    window: &slint::Window,
+    key: &slint::winit_030::winit::keyboard::Key,
+    give_back: impl FnOnce(),
+) -> slint::winit_030::EventResult {
+    use slint::winit_030::EventResult;
+    snipdeck_ui::layout::reveal_focus(window);
+    if snipdeck_ui::layout::keep_keyboard(window, give_back) && acts_on_the_focus(key) {
+        return EventResult::PreventDefault;
+    }
+    EventResult::Propagate
+}
+
+fn acts_on_the_focus(key: &slint::winit_030::winit::keyboard::Key) -> bool {
+    use slint::winit_030::winit::keyboard::{Key, NamedKey};
+    matches!(
+        key,
+        Key::Named(NamedKey::Delete | NamedKey::Backspace | NamedKey::Enter | NamedKey::Space)
+    )
+}
+
+#[cfg(test)]
+mod key_tests {
+    use super::acts_on_the_focus;
+    use slint::winit_030::winit::keyboard::{Key, NamedKey};
+
+    #[test]
+    fn keys_that_act_on_the_focus_stop_when_it_was_lost() {
+        for key in [
+            NamedKey::Delete,
+            NamedKey::Backspace,
+            NamedKey::Enter,
+            NamedKey::Space,
+        ] {
+            assert!(acts_on_the_focus(&Key::Named(key)), "{key:?}");
+        }
+        assert!(!acts_on_the_focus(&Key::Named(NamedKey::Escape)));
+        assert!(!acts_on_the_focus(&Key::Character("f".into())));
+    }
+}
+
 /// Gives `window` a hook that only [`follow`]s its events: for the popup windows (the Picker, a
 /// toast, the suggestion hint), which have no hook of their own. A window has one hook, so a
 /// window that has its own calls [`follow`] from it instead.
 pub fn watch(window: &slint::Window) {
+    watch_keys(window, |_, _| slint::winit_030::EventResult::Propagate);
+}
+
+/// [`watch`], and `then` sees every event after it and says whether it goes on (it replaces the hook `watch` set).
+pub fn watch_keys(
+    window: &slint::Window,
+    mut then: impl FnMut(
+        &slint::Window,
+        &slint::winit_030::winit::event::WindowEvent,
+    ) -> slint::winit_030::EventResult
+    + 'static,
+) {
     use slint::winit_030::WinitWindowAccessor;
     let mut watch = Watch::new();
     window.on_winit_window_event(move |slint_window, event| {
         follow(&mut watch, slint_window, event);
-        slint::winit_030::EventResult::Propagate
+        then(slint_window, event)
     });
 }
 

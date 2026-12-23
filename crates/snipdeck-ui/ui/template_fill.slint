@@ -98,6 +98,8 @@ export component TemplateFillWindow inherits Window {
     // Enter in field `i`: the host moves to the next field that is switched on, or submits when
     // there is none (`fill_form::wire_enter`; Slint cannot search the list itself).
     callback accepted(int);
+    // The last Enter seen was the system repeating a held key.
+    property <bool> enter-held: false;
     // Every required field is filled and the user asked to insert: the fields with their answers.
     callback submitted(fields: [FormField]);
     callback cancelled();
@@ -174,6 +176,8 @@ export component TemplateFillWindow inherits Window {
 
 
     scope-keys := FocusScope {
+        // The window's key scope is not a Tab stop: nothing is drawn or read there (blind test 7, M2).
+        focus-on-tab-navigation: false;
         capture-key-pressed(event) => {
             // Esc first closes a tooltip on screen, and does nothing else on that press.
             if (event.text == Key.Escape && TipHost.dismiss()) {
@@ -193,8 +197,14 @@ export component TemplateFillWindow inherits Window {
                 root.cancelled();
                 return accept;
             }
+            // A held Enter must not send what its first press only marked: see `enter-held`.
+            if (event.text == Key.Return) {
+                root.enter-held = event.repeat;
+            }
             if (event.text == Key.Return && event.modifiers.control && !event.modifiers.alt && !event.modifiers.meta) {
-                root.submit();
+                if (!event.repeat) {
+                    root.submit();
+                }
                 return accept;
             }
             return reject;
@@ -338,7 +348,7 @@ export component TemplateFillWindow inherits Window {
                             root.edited(i, field.options[index]);
                         }
                         kept(index) => { root.answer-changed(i, field.options[index]); }
-                        accepted(v) => { root.accepted(i); }
+                        accepted(v) => { if (!root.enter-held) { root.accepted(i); } }
                     }
                 }
             }

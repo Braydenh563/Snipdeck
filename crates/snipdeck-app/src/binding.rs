@@ -904,6 +904,13 @@ where
         let Some(window) = self.window.upgrade() else {
             return;
         };
+        // Only a Panel that has the keyboard: a focused field asks the host for the foreground, and
+        // a redraw must never take it from the app the user is typing in.
+        snipdeck_ui::layout::keep_keyboard_soon(&window, |panel: &ui::PanelWindow| {
+            if snipdeck_ui::layout::has_keyboard(panel.window()) {
+                panel.invoke_take_keyboard_back();
+            }
+        });
         // The eyedropper's result first: its toast is part of the view built below, so it shows
         // with this frame and not with the next unrelated redraw.
         let picked = self.controller.borrow_mut().poll_eyedropper();
@@ -921,6 +928,9 @@ where
             self.controller.borrow_mut().hide_panel_hint();
         }
         let view = self.controller.borrow().view();
+        if visible {
+            window.set_secrets_exist(self.controller.borrow().has_sensitive());
+        }
         // The text size is not part of the view: a size chosen in Settings reaches the Panel with the next redraw, not
         // with its next change of view (blind test 2, H3: it waited for a restart).
         if visible {
@@ -1390,7 +1400,7 @@ where
         wire!(on_selection_moved, |ctl, delta| ctl
             .move_selection(isize::try_from(delta).unwrap_or(0)));
         wire!(on_tab_selected, |ctl, i| ctl.select_tab(index(i)));
-        wire!(on_recent_unlock_requested, |ctl| ctl.request_unlock());
+        wire!(on_unlock_requested, |ctl| ctl.request_unlock());
         wire!(on_recent_toggled, |ctl, open| ctl.set_recent_open(open));
         wire!(on_recent_question_answered, |ctl, yes| ctl
             .set_recent_history(yes));
@@ -1766,6 +1776,7 @@ where
         }
         wire!(on_item_reorder_requested, |ctl, delta| ctl
             .panel_move_selected(isize::try_from(delta).unwrap_or(0)));
+        crate::row_drag::wire_panel(window);
         wire!(on_row_dropped, |ctl, from, onto| ctl
             .panel_drop_row(index(from), index(onto)));
         wire!(on_row_dropped_above, |ctl, from, onto| ctl
@@ -2004,16 +2015,18 @@ where
                     if let Ok(mut ctl) = core.controller.try_borrow_mut() {
                         ctl.set_panel_focused(focused);
                     }
-                    if focused {
-                        // After the window has heard of it too: a focus set aside by a press
-                        // goes where typing lands.
-                        let weak = core.window.clone();
-                        slint::Timer::single_shot(std::time::Duration::ZERO, move || {
-                            if let Some(window) = weak.upgrade() {
+                    // After the window has heard of it too: a focus set aside by a press goes
+                    // where typing lands. Both ways through the timer, so they keep their order.
+                    let weak = core.window.clone();
+                    slint::Timer::single_shot(std::time::Duration::ZERO, move || {
+                        if let Some(window) = weak.upgrade() {
+                            if focused {
                                 window.invoke_keyboard_arrived();
+                            } else {
+                                window.invoke_keyboard_left();
                             }
-                        });
-                    }
+                        }
+                    });
                 })
             },
             panel_pressed: {
@@ -2264,10 +2277,6 @@ fn render_recent(window: &ui::PanelWindow, previous: Option<&View>, view: &View)
             (r.rows.as_slice(), r.targets.as_slice())
         });
         // The cursor stays on the entry it was on when a copy adds rows above it.
-        let ids_of = |m: &slint::ModelRc<ui::RecentRow>| -> Vec<i32> {
-            use slint::Model;
-            m.iter().map(|r| r.id).collect()
-        };
         let old_ids = ids_of(&window.get_recent_rows());
         let cursor = window.get_recent_selected();
         window.set_recent_rows(model(rows.iter().map(|r| ui::RecentRow {
@@ -2293,9 +2302,14 @@ fn render_recent(window: &ui::PanelWindow, previous: Option<&View>, view: &View)
     }
 }
 
+pub(crate) fn ids_of(rows: &slint::ModelRc<ui::RecentRow>) -> Vec<i32> {
+    use slint::Model;
+    rows.iter().map(|r| r.id).collect()
+}
+
 /// Where the Recent cursor goes when the rows change: the new position of the entry it was on, if
 /// it is not at the top and that entry is still listed. `None` leaves it where it is.
-fn cursor_after(old: &[i32], cursor: i32, new: &[i32]) -> Option<i32> {
+pub(crate) fn cursor_after(old: &[i32], cursor: i32, new: &[i32]) -> Option<i32> {
     let at = usize::try_from(cursor).ok().filter(|&at| at > 0)?;
     let id = old.get(at)?;
     let now = new.iter().position(|n| n == id)?;

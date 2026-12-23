@@ -5,7 +5,7 @@ use snipdeck_core::template::{
     learn::{MAX_BYTES, Refusal, Words, learn},
     transform::Transform,
 };
-use snipdeck_core::{Item, ItemId, ItemKind, ListId, Name, Placement, Tag};
+use snipdeck_core::{Item, ItemId, ItemKind, ListId, Name, Placement, Tag, TagId};
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
 use snipdeck_store::{GroupRepo, ItemRepo, TagRepo, TrashRepo, Trashable};
 
@@ -15,7 +15,7 @@ use super::super::{
     Controller, Library, Toast, ToastKind, ToastMessage, UseResult, change_failed, delete_failed,
     failed, success,
 };
-use super::{MainAction, TagRenameError, neutral_toast};
+use super::{Asked, Confirm, MainAction, TagRenameError, neutral_toast};
 use crate::{
     host::ClipboardText,
     main_window::{Key, NameError, Section},
@@ -30,6 +30,38 @@ where
     T: Timing,
 {
     // ---- Item actions --------------------------------------------------------------------------
+
+    /// The window is asking before it deletes: what row `index` stands for is kept, so the answer acts on it even when
+    /// the rows changed under the question.
+    pub fn main_confirm_asked(&mut self, about: Confirm, index: usize) {
+        self.main_asked = match about {
+            Confirm::DeleteList => self.main.lists().get(index).map(|l| Asked::List(l.id)),
+            Confirm::DeleteTag => self.main.tags().get(index).map(|t| Asked::Tag(t.id)),
+            Confirm::DeleteForever => Some(Asked::Entries(self.main.targets(index))),
+        };
+    }
+
+    /// The window's question about row `index` was answered yes. `delete_items` is the list dialog's switch.
+    /// Acts on what [`Self::main_confirm_asked`] kept, or on the row when nothing was asked.
+    pub fn main_confirmed(&mut self, about: Confirm, index: usize, delete_items: bool) {
+        self.main_fresh();
+        match (about, self.main_asked.take()) {
+            (Confirm::DeleteList, Some(Asked::List(id))) => {
+                self.main_delete_list_by(id, delete_items);
+            }
+            (Confirm::DeleteList, _) => self.main_delete_list_at(index, delete_items),
+            (Confirm::DeleteTag, Some(Asked::Tag(id))) => self.main_delete_tag_by(id),
+            (Confirm::DeleteTag, _) => self.main_delete_tag(index),
+            (Confirm::DeleteForever, Some(Asked::Entries(entries))) => {
+                if !entries.is_empty() {
+                    self.delete_forever(&entries);
+                }
+            }
+            (Confirm::DeleteForever, _) => {
+                self.main_action(MainAction::DeleteForever, index);
+            }
+        }
+    }
 
     /// Runs `action` on the selection (when more than one row is selected) or on row `index`.
     pub fn main_action(&mut self, action: MainAction, index: usize) -> Option<UseResult> {
@@ -60,16 +92,9 @@ where
             }
             // Every selected row, joined as `copy_items` does for Ctrl+C and the Panel's bulk bar.
             MainAction::Copy => return self.copy_items(&items),
-            MainAction::Edit => {
-                if let Some(id) = items.first() {
-                    self.open_item_editor(*id);
-                }
-            }
-            MainAction::OpenLink => {
-                if let Some(id) = items.first() {
-                    self.open_link(*id);
-                }
-            }
+            // One item is edited or opened: the cursor row, as for Use.
+            MainAction::Edit => self.open_item_editor(one?),
+            MainAction::OpenLink => self.open_link(one?),
             MainAction::Pin => self.pin(&items),
             MainAction::Stack => self.add_to_stack(&items),
             MainAction::Duplicate => self.duplicate(&items),
@@ -262,7 +287,7 @@ where
         };
         match made {
             Ok((made, sensitive, list)) => {
-                self.open_learned_template(list, &made.text, &made.title, sensitive);
+                self.open_learned_template(list, made, sensitive);
             }
             Err(toast) => self.show_toast(toast),
         }
@@ -336,6 +361,8 @@ where
                 })
             });
         if done.is_ok() {
+            // One row deleted from under the highlight: the row that moved up takes it. A bulk delete leaves none.
+            let highlighted = items.len() == 1 && self.main.highlights(items);
             let step = self.record_step(Action::Delete, vec![Change::Trash(item_targets(items))]);
             self.show_undo_toast(
                 Toast {
@@ -345,6 +372,10 @@ where
                 step,
             );
             self.library_changed();
+            if highlighted {
+                self.main_fresh();
+                self.main.highlight_cursor();
+            }
         } else {
             self.show_toast(failed());
         }
@@ -988,9 +1019,12 @@ where
     /// Deletes tag `index` after the window's confirmation (its items stay).
     pub fn main_delete_tag(&mut self, index: usize) {
         self.main_fresh();
-        let Some(tag) = self.main.tags().get(index).map(|t| t.id) else {
-            return;
-        };
+        if let Some(tag) = self.main.tags().get(index).map(|t| t.id) {
+            self.main_delete_tag_by(tag);
+        }
+    }
+
+    fn main_delete_tag_by(&mut self, tag: TagId) {
         let Some(stored) = self.stored_tag(tag) else {
             return;
         };

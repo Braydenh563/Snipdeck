@@ -5,14 +5,14 @@ Skip a step you cannot do and say which. Take a screenshot when something looks 
 
 ## How long, and in what order
 
-**127 steps. About 7 hours 20 minutes in all.** Nobody has timed it, so treat the times as estimates.
+**134 steps. About 7 hours 45 minutes in all.** Nobody has timed it, so treat the times as estimates.
 Use as many sittings as you like. Go from the top. Stop whenever you want: the most important parts come first.
 
 - **Part 1: your data (backup, restore, password, lock)**: 27 steps, about 2 hours.
 - **Part 2: typed triggers**: 4 steps, about 20 minutes.
 - **Part 3: pasting**: 18 steps, about 55 minutes.
 - **Part 4: other fixes for things you reported**: 14 steps, about 45 minutes.
-- **Part 5: new or never run on Windows**: 55 steps, about 3 hours 10 minutes.
+- **Part 5: new or never run on Windows**: 62 steps, about 3 hours 35 minutes.
 - **Part 6: the rest of the first checklist**: 9 steps, about 20 minutes.
 - **More checks, only if you have time**, at the end: short, not counted above.
 
@@ -196,6 +196,8 @@ Do these first. They protect what you keep. Steps that name a test library do no
 - While unlocked: the Panel footer shows an open lock and the Privacy row says "Sensitive items are unlocked now…".
 - Right-click the tray icon and choose **Lock now**. Expect: it locks and the footer lock closes.
 - Unlock again. Try the footer lock, the Panel's ⋯ menu > **Lock now** and Settings > **Lock now**. Expect: each locks.
+- While locked, point at the footer lock: its tip says "Unlock". Click it. Expect: the password or Windows Hello is asked for, and it unlocks.
+- Lock again and press Ctrl+K in the Main window. Expect: **Unlock Snipdeck** is in the list, **Lock Snipdeck** is not.
 
 ### Step 34 · Win+L locks (never run)
 - Needs a master password (set it as in step 25).
@@ -864,6 +866,43 @@ cargo test -p snipdeck-store --lib write_a_version_10_library -- --ignored
 - Make groups One and Two in a list, with two cards each. Drag a loose card onto the lower half of Two's first card.
   Expect: it goes into Two, after that card. On the upper half: into Two, before it. Try it with One folded too.
 - Mark two cards and drop them on Two's header. Press Ctrl+Z once. Expect: both are back where they were.
+- In a list longer than the window, drag a card to the lower edge and hold it there. Expect: the list scrolls and the line stays where the card would land. Let go: it lands there.
+- Start a drag and press Esc. Expect: nothing moves, and the Panel stays open.
+- In a short list, drop a card in the empty space below the last one. Expect: it goes to the end.
+- Do all three in the Main window and in the Panel.
+
+### Step 132 · Delete takes the highlighted card (#263)
+- In the Main window open a list with four or more cards. Click one, then change the sort order. Press Delete.
+- Expect: the highlighted card goes, the same one the Detail pane shows. Press Ctrl+Z. Expect: it is back and highlighted.
+- Click an empty part of the list so that nothing is highlighted, then press Delete. Expect: nothing happens.
+
+### Step 133 · Sizes and dates (#263)
+- With two monitors, or by changing Windows' scale: make the Main window as small as it goes, move it to the other screen and try again.
+  Expect: nothing is cut off, and it is never larger than the screen.
+- Settings: look at the date and time choices, once with the language set to follow Windows. Expect: each reads naturally in your language.
+
+### Step 134 · A contrast theme (#263)
+- Press Left Alt+Left Shift+Print Screen to turn a contrast theme on. Press Tab through the Main window, Manage lists and Settings.
+- Expect: you can always see where you are, and no text disappears. Press the same keys to turn it off.
+
+### Step 135 · A shortcut that is already in use (#282)
+- Settings > Shortcuts: record a new shortcut for the Picker, and press the Panel's shortcut. Hold it for two seconds.
+- Expect: Settings says it is in use. The Panel does not open.
+
+### Step 136 · Make a template from similar replies (#289)
+- Make three replies that differ only in a name. Select all three, right-click and choose **Make a template from these…**.
+- Expect: a question for each place where they differ, showing what your items have there.
+- Rename each question with the keyboard alone. Give two the same name and save. Expect: a message, and the cursor in that field.
+- Give them different names, save, and paste the template. Expect: it asks your questions.
+
+### Step 137 · Turn words into a question (#284)
+- In the item editor select a word and choose **Ask each time**. Expect: the tick that suggests the word is off.
+- Type a name for the question and press **Save** straight away. Expect: the question is kept.
+- Paste the item. Expect: the field starts empty.
+
+### Step 138 · The Picker and groups with a screen reader (optional, #282)
+- Press Win+Ctrl+Enter for Narrator. Open the Picker, type a word and press Down. Expect: it reads the number of results and the chosen row.
+- In the Main window go to a group's header, press Left, then Right. Expect: it says that the group is closed, then open.
 
 ---
 

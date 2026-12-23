@@ -43,6 +43,8 @@ pub enum Missing {
     BadNumber,
     /// A number field holds digits that can be read more than one way.
     UnclearNumber,
+    /// A suggested answer the user deleted: it stops the form once, so it is not sent empty unseen.
+    Emptied,
 }
 
 /// One field of the form.
@@ -57,7 +59,7 @@ pub struct Field {
     /// The options of a choice, in the order written; empty for text.
     pub options: Vec<String>,
     /// The chosen option of a choice (0 for text).
-    pub choice_index: usize,
+    pub choice_index: Option<usize>,
     /// A text field the template gave no default for: it must not be left empty.
     pub required: bool,
     /// Whether the answer matters now: `false` for a field inside an `{optional}` section the
@@ -87,6 +89,8 @@ pub struct FillModel {
     sources: BTreeSet<ItemId>,
     /// The fields the user set, also one set back to what the template put there.
     touched: Vec<bool>,
+    /// The emptied suggestions the form has shown: they may be sent as they are.
+    marked: Vec<bool>,
     /// The library locked while the form was open: its answers are not kept.
     answers_not_kept: bool,
 }
@@ -104,6 +108,7 @@ impl FillModel {
     ) -> Self {
         let fields: Vec<Field> = template.prompts().into_iter().map(field_of).collect();
         let touched = vec![false; fields.len()];
+        let marked = touched.clone();
         let initial = fields.iter().map(|f| f.value.clone()).collect();
         let mut model = Self {
             item,
@@ -120,6 +125,7 @@ impl FillModel {
             offered_from: BTreeSet::new(),
             sources: BTreeSet::from([item]),
             touched,
+            marked,
             answers_not_kept: false,
         };
         model.refresh_enabled();
@@ -212,12 +218,13 @@ impl FillModel {
             return;
         };
         self.touched[index] = true;
+        self.marked[index] = false;
         match field.kind {
             FieldKind::Choice => {
                 let Some(chosen) = field.options.iter().position(|o| o == value) else {
                     return;
                 };
-                field.choice_index = chosen;
+                field.choice_index = Some(chosen);
             }
             FieldKind::Toggle => {
                 let ticked = if value == TOGGLE_ON { TOGGLE_ON } else { "" };
@@ -382,6 +389,8 @@ impl FillModel {
                 let value = f.value.trim();
                 let why = if f.required && value.is_empty() {
                     Missing::Empty
+                } else if value.is_empty() && !self.marked[i] && self.is_emptied(i) {
+                    Missing::Emptied
                 } else if f.kind == FieldKind::Date
                     && !value.is_empty()
                     && parse_pick_date(value, self.locale.date).is_none()
@@ -403,6 +412,25 @@ impl FillModel {
             .collect()
     }
 
+    /// Whether field `index` started with a suggested answer and can be typed in: empty, it was emptied.
+    fn is_emptied(&self, index: usize) -> bool {
+        let typed = matches!(
+            self.fields[index].kind,
+            FieldKind::Text | FieldKind::Multiline | FieldKind::Number
+        );
+        typed && !self.initial[index].trim().is_empty()
+    }
+
+    /// The form showed what stops it: each [`Missing::Emptied`] field may now be sent empty, until it
+    /// is edited again.
+    pub fn mark_emptied(&mut self) {
+        for (index, why) in self.missing() {
+            if why == Missing::Emptied {
+                self.marked[index] = true;
+            }
+        }
+    }
+
     /// The first field that stops the form, and why (see [`missing`](Self::missing)).
     #[must_use]
     pub fn first_missing(&self) -> Option<(usize, Missing)> {
@@ -418,8 +446,8 @@ impl FillModel {
             .collect()
     }
 
-    /// The template as it would be pasted with the answers so far, except that a blank still to
-    /// be filled shows as `‹name›`, so the gap is seen before the text is sent; the paste takes
+    /// The template as it would be pasted with the answers so far, except that a blank left empty
+    /// (required or not) shows as `‹name›`, so the gap is seen before the text is sent; the paste takes
     /// [`FillModel::answers`] and never has it. Each `{uuid}` shows as [`preview_uuid`], which the
     /// window replaces with a translated "(new ID)": the real one is drawn when the paste happens.
     #[must_use]
@@ -429,11 +457,16 @@ impl FillModel {
             .fields
             .iter()
             .filter(|f| {
-                let typed = matches!(
-                    f.kind,
-                    FieldKind::Text | FieldKind::Multiline | FieldKind::Number
-                );
-                typed && f.required && f.enabled && f.value.trim().is_empty()
+                let empty = match f.kind {
+                    FieldKind::Text | FieldKind::Multiline | FieldKind::Number => {
+                        f.value.trim().is_empty()
+                    }
+                    // An empty option that was picked is an answer.
+                    FieldKind::Choice => f.choice_index.is_none(),
+                    // An empty date is today; a box is ticked or not.
+                    FieldKind::Date | FieldKind::Toggle => false,
+                };
+                empty && f.enabled
             })
             .map(|f| f.label.clone())
             .collect();
@@ -479,7 +512,7 @@ fn field_of(prompt: Prompt) -> Field {
         required: default.is_none(),
         value: default.unwrap_or_default(),
         options: Vec::new(),
-        choice_index: 0,
+        choice_index: None,
         enabled: true,
     };
     match prompt.kind {
@@ -489,10 +522,14 @@ fn field_of(prompt: Prompt) -> Field {
         PromptKind::Choice { options, default } => Field {
             label: prompt.name,
             kind: FieldKind::Choice,
-            value: options.get(default).cloned().unwrap_or_default(),
+            value: default
+                .and_then(|at| options.get(at))
+                .cloned()
+                .unwrap_or_default(),
+            // With nothing chosen (`{choose:...}`) a pick is needed, unless "nothing" is offered.
+            required: default.is_none() && !options.iter().any(String::is_empty),
             options,
             choice_index: default,
-            required: false,
             enabled: true,
         },
         PromptKind::Date => blank(prompt.name, FieldKind::Date),
@@ -507,7 +544,7 @@ fn blank(label: String, kind: FieldKind) -> Field {
         kind,
         value: String::new(),
         options: Vec::new(),
-        choice_index: 0,
+        choice_index: None,
         required: false,
         enabled: true,
     }
@@ -594,7 +631,7 @@ mod tests {
         let mut m = form(
             "{field:Who}|{number:Qty} at {calc:Qty*2}|{multiline:Note}|{field:Opt|}|{pickdate:On}",
         );
-        assert_eq!(preview(&m), "‹Who›|‹Qty› at 0|‹Note›||10/18/2026");
+        assert_eq!(preview(&m), "‹Who›|‹Qty› at 0|‹Note›|‹Opt›|10/18/2026");
         // Only spaces is still unfilled.
         m.set_value(0, "  ");
         assert!(preview(&m).starts_with("‹Who›|"));
@@ -612,6 +649,48 @@ mod tests {
     }
 
     #[test]
+    fn an_answer_taken_out_of_a_blank_is_marked_in_the_preview_and_may_still_be_sent() {
+        let mut m = form("Order for {field:Customer|Priya}, {number:Qty|2}, {multiline:Note|hi}");
+        assert_eq!(preview(&m), "Order for Priya, 2, hi");
+        for i in 0..3 {
+            m.set_value(i, "");
+        }
+        assert_eq!(preview(&m), "Order for ‹Customer›, ‹Qty›, ‹Note›");
+        // Each had a suggestion, so the form says so once; sent after that, the paste has no marker.
+        assert_eq!(m.missing(), [0, 1, 2].map(|i| (i, Missing::Emptied)));
+        m.mark_emptied();
+        assert_eq!(m.missing(), []);
+        assert_eq!(m.answers()["Customer"], "");
+    }
+
+    #[test]
+    fn a_choose_starts_with_nothing_chosen_and_waits_for_a_pick() {
+        let mut m = form("See you {choose:When|Friday|b}.");
+        let field = &m.fields()[0];
+        assert_eq!(
+            (field.value.as_str(), field.choice_index, field.required),
+            ("", None, true)
+        );
+        assert_eq!(field.options, ["Friday", "b"]);
+        assert_eq!(preview(&m), "See you ‹When›.");
+        assert_eq!(m.missing(), [(0, Missing::Empty)]);
+        m.set_value(0, "Friday");
+        assert_eq!(m.fields()[0].choice_index, Some(0));
+        assert_eq!(preview(&m), "See you Friday.");
+        assert_eq!(m.missing(), []);
+        // Where the list itself offers nothing, leaving it alone is allowed.
+        let m = form("{choose:Title|Dr|}");
+        assert_eq!(m.missing(), []);
+        assert_eq!(preview(&m), "‹Title›");
+        // Picking the empty option is an answer, not a blank left out.
+        let mut m = form("x{choice:Tone||warm}");
+        assert_eq!(preview(&m), "x");
+        m.set_value(0, "warm");
+        m.set_value(0, "");
+        assert_eq!(preview(&m), "x");
+    }
+
+    #[test]
     fn typing_fills_the_answers_and_the_preview_follows() {
         let mut m = form("Hi {field:Name}, see you {choice:When|today|tomorrow}.");
         assert_eq!(preview(&m), "Hi ‹Name›, see you today.");
@@ -621,7 +700,7 @@ mod tests {
         let answers = m.answers();
         assert_eq!(answers["Name"], "Ada");
         assert_eq!(answers["When"], "tomorrow");
-        assert_eq!(m.fields()[1].choice_index, 1);
+        assert_eq!(m.fields()[1].choice_index, Some(1));
     }
 
     #[test]
@@ -656,8 +735,10 @@ mod tests {
         );
         m.set_value(0, "Ada");
         assert_eq!(m.first_missing(), None);
-        // A field with a default may be cleared on purpose.
+        // A field with a default may be cleared on purpose: the form says so once, then lets it through.
         m.set_value(1, "");
+        assert_eq!(m.first_missing(), Some((1, Missing::Emptied)));
+        m.mark_emptied();
         assert_eq!(m.first_missing(), None);
         assert_eq!(m.answers()["Nick"], "");
     }
@@ -685,6 +766,26 @@ mod tests {
         m.set_value(0, "line one\nline two");
         assert_eq!(m.first_missing(), None);
         assert_eq!(preview(&m), "Note:\nline one\nline two");
+    }
+
+    #[test]
+    fn a_deleted_suggestion_stops_the_form_once_until_it_is_edited_again() {
+        let mut m = form("{field:City|Leeds} {multiline:Note|hi} {number:Qty|2} {field:CC|}");
+        assert_eq!(m.missing(), []);
+        for (i, value) in [(0, " "), (1, ""), (2, ""), (3, "")] {
+            m.set_value(i, value);
+        }
+        let emptied = [0, 1, 2].map(|i| (i, Missing::Emptied));
+        assert_eq!(m.missing(), emptied, "CC was empty from the start");
+        m.mark_emptied();
+        assert_eq!(m.missing(), []);
+        // The same values again, as the window sends them on submit, keep the marks.
+        let same: Vec<String> = m.fields().iter().map(|f| f.value.clone()).collect();
+        m.set_values(&same);
+        assert_eq!(m.missing(), []);
+        m.set_value(0, "York");
+        m.set_value(0, "");
+        assert_eq!(m.missing(), [(0, Missing::Emptied)]);
     }
 
     #[test]
@@ -732,7 +833,10 @@ mod tests {
         let m = form("{field:CC|} {multiline:Note|} {number:Qty|} {pickdate:Due|%F}");
         assert!(m.fields().iter().all(|f| !f.required), "{:?}", m.fields());
         assert_eq!(m.first_missing(), None);
-        assert_eq!(preview(&m), "   2026-10-18");
+        assert_eq!(
+            preview(&m),
+            "\u{2039}CC\u{203a} \u{2039}Note\u{203a} \u{2039}Qty\u{203a} 2026-10-18"
+        );
         // Without the bar they are still required.
         let m = form("{field:CC} {multiline:Note} {number:Qty}");
         assert_eq!(m.missing().len(), 3);
@@ -815,13 +919,17 @@ mod tests {
     fn library_22_a_starred_choice_starts_there_and_none_is_selectable() {
         let mut m = form("{choice:Size|S|*M|L} {choice:Tone||warm}");
         let f = m.fields();
-        assert_eq!((f[0].value.as_str(), f[0].choice_index), ("M", 1));
-        assert_eq!((f[1].value.as_str(), f[1].choice_index), ("", 0));
+        assert_eq!((f[0].value.as_str(), f[0].choice_index), ("M", Some(1)));
+        assert_eq!((f[1].value.as_str(), f[1].choice_index), ("", Some(0)));
         assert_eq!(f[1].options, ["", "warm"]);
         m.set_value(1, "warm");
-        assert_eq!(m.fields()[1].choice_index, 1);
+        assert_eq!(m.fields()[1].choice_index, Some(1));
         m.set_value(1, "");
-        assert_eq!(m.fields()[1].choice_index, 0, "the none option is a choice");
+        assert_eq!(
+            m.fields()[1].choice_index,
+            Some(0),
+            "the none option is a choice"
+        );
         assert_eq!(preview(&m), "M ");
     }
 

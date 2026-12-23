@@ -17,7 +17,7 @@ use std::{
 };
 
 use slint::{ComponentHandle, Global, SharedString};
-use snipdeck_core::template::{FormatProblem, MAX_FORMAT_CHARS};
+use snipdeck_core::template::{FormatProblem, Lang, MAX_FORMAT_CHARS};
 use snipdeck_platform::{
     chord::{Chord, ChordError, Reserved},
     clipboard_history::{self, ClipboardHistoryEntry, HistoryRead},
@@ -34,7 +34,9 @@ use snipdeck_ui as ui;
 
 use crate::{
     accent::AccentChoice,
-    binding::{Loggable, Shown, arm_toast, model, redraw_all, register_redraw, to_i32},
+    binding::{
+        Loggable, Shown, arm_toast, model, redraw_all, refreshed_model, register_redraw, to_i32,
+    },
     controller::{
         ArchiveEnd, Begun, Controller, HelpTopic, ImportKind, ImportPreview, ImportProblem,
         ImportSource, LeftOut, MasterProblem, MasterState, ToastPhase, ToastView, spawn_archive,
@@ -233,6 +235,68 @@ pub fn apply_hotkeys(
         let _ = backend.unregister(host::id_of(action));
     }
     host::register_all(backend, hotkeys)
+}
+
+/// A shortcut field started (`on`) or stopped listening: Snipdeck's own shortcuts are released, and registered again
+/// afterwards. Windows gives a registered chord to its owner alone, so without this a shortcut that is in use ran
+/// instead of being named as taken (audit round 6, row 37). Safe to call when nothing is listening.
+pub(crate) fn listen_for_hotkey<C, K, T>(
+    controller: &RefCell<Controller<Store, C, K, T>>,
+    host: &dyn SettingsHost,
+    on: bool,
+) where
+    C: Clipboard + ClipboardText + 'static,
+    K: Keyboard + 'static,
+    T: Timing + 'static,
+{
+    let (was, paused, hotkeys) = {
+        let mut ctl = controller.borrow_mut();
+        let was = ctl.hotkey_recording();
+        ctl.set_hotkey_recording(on);
+        (was, ctl.hotkeys_paused(), ctl.settings().hotkeys.clone())
+    };
+    if was == on || paused {
+        return;
+    }
+    if on {
+        // Nothing to register, so nothing can fail.
+        let _ = host.apply_hotkeys(&no_hotkeys(&hotkeys));
+    } else {
+        let problems = host.apply_hotkeys(&hotkeys);
+        controller.borrow_mut().set_hotkey_problems(&problems);
+        redraw_all();
+    }
+}
+
+/// The page closes with its owner: a waiting shortcut test ends, and the shortcuts a listening field released come back
+/// as soon as the controller is free. True when it is free now.
+fn end_shortcut_work<C, K, T>(
+    controller: &Weak<RefCell<Controller<Store, C, K, T>>>,
+    host: &Rc<dyn SettingsHost>,
+) -> bool
+where
+    C: Clipboard + ClipboardText + 'static,
+    K: Keyboard + 'static,
+    T: Timing + 'static,
+{
+    let free = controller
+        .upgrade()
+        .and_then(|c| c.try_borrow_mut().ok().map(|mut c| c.stop_hotkey_test()))
+        .is_some();
+    let (controller, host) = (controller.clone(), Rc::clone(host));
+    slint::Timer::single_shot(std::time::Duration::ZERO, move || {
+        if let Some(ctl) = controller.upgrade() {
+            listen_for_hotkey(&ctl, host.as_ref(), false);
+        }
+    });
+    free
+}
+
+/// `hotkeys` with every shortcut off.
+pub(crate) fn no_hotkeys(hotkeys: &Hotkeys) -> Hotkeys {
+    HotkeyAction::ALL
+        .into_iter()
+        .fold(hotkeys.clone(), |h, action| without_hotkey(&h, action))
 }
 
 /// Gives the Panel's window a taskbar button or takes it away (set by the app's `main`, which
@@ -1419,7 +1483,11 @@ where
                 .iter()
                 .map(|&choice| {
                     let shown = if choice == MomentChoice::Custom {
-                        format.choose(kind, choice)
+                        format.choose(
+                            kind,
+                            choice,
+                            Lang::of_tag(&crate::language::effective(&settings.language)),
+                        )
                     } else {
                         MomentFormat {
                             choice,
@@ -1794,6 +1862,7 @@ where
             self.arm_save();
             return;
         }
+        ui::layout::keep_keyboard_soon(&window, ui::SettingsPage::invoke_take_keyboard_back);
         let mut view = page_view(
             &self.controller.borrow(),
             &self.state.borrow(),
@@ -1921,6 +1990,11 @@ where
                 self.refuse_hotkey(index, HotkeyRefusal::Refused(p.failure), &p.chord);
             }
         }
+    }
+
+    /// See [`listen_for_hotkey`].
+    fn hotkey_recording(&self, on: bool) {
+        listen_for_hotkey(&self.controller, self.host.as_ref(), on);
     }
 
     /// "Test": the next press of the shortcut is only listened for; a second click cancels.
@@ -2712,6 +2786,7 @@ where
             .hotkey_recorded(crate::binding::index(i), &combo));
         wire!(on_hotkey_cleared, |core, i| core
             .hotkey_cleared(crate::binding::index(i)));
+        wire!(on_hotkey_recording, |core, on| core.hotkey_recording(on));
         wire!(on_hotkey_test_requested, |core, i| core
             .hotkey_test(crate::binding::index(i)));
         wire!(on_theme_chosen, |core, i| core.act(|ctl| ctl.choose_theme(
@@ -3030,7 +3105,8 @@ where
             let weak = window.as_weak();
             let core = Rc::clone(&core);
             window.on_close_requested(move || {
-                // A test that was still waiting for its press ends with the page.
+                // A test that was still waiting for its press ends with the page, and so does a recording.
+                core.hotkey_recording(false);
                 core.act(Controller::stop_hotkey_test);
                 core.network_file_answered(false);
                 if let Some(window) = weak.upgrade() {
@@ -3045,6 +3121,7 @@ where
             let core = Rc::clone(&core);
             let weak = window.as_weak();
             window.window().on_close_requested(move || {
+                core.hotkey_recording(false);
                 core.act(Controller::stop_hotkey_test);
                 core.network_file_answered(false);
                 if let Some(window) = weak.upgrade() {
@@ -3103,7 +3180,7 @@ fn render_import(window: &ui::SettingsPage, i: &ImportLines) {
 /// Updates the hotkey rows in place: a new model would rebuild every recorder and drop the focus
 /// from the one the user just set (blind test 1, L11).
 fn show_hotkeys(window: &ui::SettingsPage, rows: Vec<ui::HotkeySetting>) {
-    if let Some(fresh) = crate::binding::refreshed_model(&window.get_hotkeys(), rows) {
+    if let Some(fresh) = refreshed_model(&window.get_hotkeys(), rows) {
         window.set_hotkeys(fresh);
     }
 }
@@ -3308,12 +3385,18 @@ fn render(window: &ui::SettingsPage, previous: Option<&PageView>, view: &PageVie
         window.set_dock_leave_delay(view.dock_leave_delay);
     }
     if differs(&|p| p.paste_rules == view.paste_rules) {
-        window.set_paste_rules(model(view.paste_rules.iter().map(|(exe, choice)| {
-            ui::PasteRuleRow {
+        // In place, so the control that changed a row keeps the keyboard.
+        let rows = view
+            .paste_rules
+            .iter()
+            .map(|(exe, choice)| ui::PasteRuleRow {
                 exe: exe.as_str().into(),
                 choice: *choice,
-            }
-        })));
+            })
+            .collect();
+        if let Some(fresh) = refreshed_model(&window.get_paste_rules(), rows) {
+            window.set_paste_rules(fresh);
+        }
     }
     if differs(&|p| p.paste_rule_error == view.paste_rule_error) {
         window.set_paste_rule_error(view.paste_rule_error.as_str().into());
@@ -3346,11 +3429,14 @@ fn render(window: &ui::SettingsPage, previous: Option<&PageView>, view: &PageVie
         window.set_backups_removed(view.backups_removed);
     }
     if differs(&|p| p.no_history_apps == view.no_history_apps) {
-        window.set_no_history_apps(model(
-            view.no_history_apps
-                .iter()
-                .map(|a| SharedString::from(a.as_str())),
-        ));
+        let rows = view
+            .no_history_apps
+            .iter()
+            .map(|a| SharedString::from(a.as_str()))
+            .collect();
+        if let Some(fresh) = refreshed_model(&window.get_no_history_apps(), rows) {
+            window.set_no_history_apps(fresh);
+        }
     }
     if differs(&|p| p.no_history_error == view.no_history_error) {
         window.set_no_history_error(view.no_history_error.as_str().into());
@@ -3481,6 +3567,7 @@ fn in_reading_order(name: &str) -> SharedString {
 fn register_settings_closer<C, K, T>(
     window: &ui::SettingsPage,
     controller: &Rc<RefCell<Controller<Store, C, K, T>>>,
+    host: &Rc<dyn SettingsHost>,
 ) where
     C: Clipboard + ClipboardText + 'static,
     K: Keyboard + 'static,
@@ -3488,14 +3575,10 @@ fn register_settings_closer<C, K, T>(
 {
     let weak = window.as_weak();
     let owned = Rc::downgrade(controller);
+    let shortcuts = Rc::clone(host);
     crate::ownership::register_closer(crate::ownership::Win::Settings, move || {
         // Closed with its owner: end a waiting test; a typed number needs a free controller.
-        let ctl = owned.upgrade();
-        let free = ctl
-            .as_ref()
-            .and_then(|c| c.try_borrow_mut().ok())
-            .map(|mut c| c.stop_hotkey_test())
-            .is_some();
+        let free = end_shortcut_work(&owned, &shortcuts);
         if let Some(w) = weak.upgrade() {
             if free {
                 w.invoke_finish_typing();
@@ -3503,6 +3586,18 @@ fn register_settings_closer<C, K, T>(
             w.invoke_network_file_cancel();
             w.invoke_reset_asks();
             crate::closed_window::hide(&w);
+        }
+    });
+}
+
+/// A page only just opened is still building rows and taking its size, so the first jump can miss its switch
+/// (round 7, M7): goes again once it has settled.
+fn jump_again_when_settled(window: &ui::SettingsPage) {
+    let weak = window.as_weak();
+    slint::Timer::single_shot(std::time::Duration::from_millis(120), move || {
+        if let Some(window) = weak.upgrade() {
+            let filter = ui::SettingsFilter::get(&window);
+            filter.set_jump_seq(filter.get_jump_seq() + 1);
         }
     });
 }
@@ -3542,7 +3637,7 @@ impl SettingsUi {
                         data_dir.clone(),
                         Rc::clone(&host),
                     );
-                    register_settings_closer(&window, &controller);
+                    register_settings_closer(&window, &controller, &host);
                     // A hidden window keeps its accessibility tree (M16): a closed Settings page
                     // is let go of, and the next open makes it again.
                     crate::closed_window::release_on_hide(&window, Rc::downgrade(&slot_handle));
@@ -3575,6 +3670,9 @@ impl SettingsUi {
                     filter.set_query(SharedString::new());
                     filter.set_jump_target(section);
                     filter.set_jump_seq(filter.get_jump_seq() + 1);
+                    if !was_up {
+                        jump_again_when_settled(window);
+                    }
                 }
                 crate::native_window::activate_regular(window);
                 Ok(())

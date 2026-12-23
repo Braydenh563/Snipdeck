@@ -34,7 +34,8 @@ use crate::{
         register_redraw, to_i32,
     },
     controller::{
-        Closing, Controller, Effect, HelpTopic, Library, MainAction, MainScreen, ToastPhase,
+        Closing, Confirm, Controller, Effect, HelpTopic, Library, MainAction, MainScreen,
+        ToastPhase,
     },
     host::ClipboardText,
     item_editor::Origin,
@@ -92,15 +93,30 @@ impl Drop for RegularWindow {
     }
 }
 
-/// Tells the Main window how much of its screen it has (the work area under the pointer, less the title bar), so its
-/// minimum size never exceeds it: at a large text size the full minimum is taller than a small screen, and a window
-/// that cannot be made smaller cannot be resized. Without a screen to ask, the window keeps its own minimum.
-fn give_room(window: &ui::MainWindow) {
-    let (w, h) = fit_logical((100_000.0, 100_000.0));
-    if w < 100_000.0 {
+/// A size no screen has: cut to a screen, it is the room that screen gives a window.
+const ANY_SIZE: (f32, f32) = (100_000.0, 100_000.0);
+
+/// The room of the screen the window is on; before it first exists, of the screen under the pointer.
+fn room_of(window: &ui::MainWindow) -> (f32, f32) {
+    window
+        .window()
+        .with_winit_window(crate::native_window::monitor_of)
+        .flatten()
+        .map_or_else(
+            || fit_logical(ANY_SIZE),
+            |monitor| crate::frame::open_size(ANY_SIZE, &monitor),
+        )
+}
+
+/// Tells the Main window how much of its screen it has (a work area less the title bar), so its minimum size never
+/// exceeds it: at a large text size the full minimum is taller than a small screen, and a window that cannot be made
+/// smaller cannot be resized. Given before the window exists (the screen under the pointer) and again whenever it
+/// moves, resizes or changes scale (the screen it is on). Without a screen to ask, the window keeps what it had.
+fn give_room(window: &ui::MainWindow, (w, h): (f32, f32)) {
+    if w < ANY_SIZE.0 {
         window.set_room_w(w);
     }
-    if h < 100_000.0 {
+    if h < ANY_SIZE.1 {
         window.set_room_h(h);
     }
 }
@@ -301,6 +317,7 @@ where
                 can_undo: ctl.history_view().undo.is_some(),
                 can_redo: ctl.history_view().redo.is_some(),
                 lock_set: ctl.master_password_set(),
+                locked: ctl.library_locked(),
                 stack: ctl.stack_marked(),
                 panel_item: ctl.palette_item_pinned(),
             },
@@ -340,6 +357,14 @@ where
                 self.act(|ctl| ctl.run_command(command, 0));
                 if let Some(window) = self.window.upgrade() {
                     window.invoke_ask_empty_trash();
+                }
+                return;
+            }
+            // Gone for good: the window asks first, as its own menu and keys do.
+            crate::commands::Command::DeleteForever => {
+                let cursor = self.shown.borrow().as_ref().map_or(0, |s| s.cursor);
+                if let Some(window) = self.window.upgrade() {
+                    window.invoke_ask_delete_for_good(to_i32(cursor));
                 }
                 return;
             }
@@ -411,6 +436,10 @@ where
         let Some(window) = self.window.upgrade() else {
             return;
         };
+        snipdeck_ui::layout::keep_keyboard_soon(&window, ui::MainWindow::invoke_take_keyboard_back);
+        self.controller
+            .borrow_mut()
+            .set_main_on_screen(window.window().is_visible());
         // Nothing is drawn for a window nobody can see: the show path draws once it is visible.
         if !self.anything_visible(&window) {
             return;
@@ -420,6 +449,7 @@ where
             *self.shown.borrow_mut() = None;
         }
         let screen = self.controller.borrow_mut().main_screen();
+        window.set_secrets_exist(self.controller.borrow().has_sensitive());
         render(
             &window,
             self.shown.borrow().as_ref(),
@@ -664,6 +694,10 @@ where
         });
         let help = Rc::clone(self);
         w.on_help_requested(move || help.act(|ctl| ctl.main_open_help(HelpTopic::Guide)));
+        let core = Rc::clone(self);
+        w.on_undo_requested(move || core.act(Controller::undo));
+        let core = Rc::clone(self);
+        w.on_redo_requested(move || core.act(Controller::redo));
         let core = Rc::clone(self);
         w.on_delete_confirmed(move |i| {
             crate::trace!("callback tags delete_confirmed ({i})");
@@ -1267,8 +1301,14 @@ where
             .recent_promote_sensitive_to(i64::from(id), index(target)));
         wire!(on_recent_cleared, |ctl| ctl.recent_clear());
         wire!(on_recent_unlock_requested, |ctl| ctl.request_unlock());
-        wire!(on_item_action, |ctl, action, i| ctl
-            .main_action(action_of(action), index(i)));
+        wire!(on_item_action, |ctl, action, i| match action_of(action) {
+            // Only the window's question leads here: act on what it named.
+            MainAction::DeleteForever => {
+                ctl.main_confirmed(Confirm::DeleteForever, index(i), false);
+                None
+            }
+            action => ctl.main_action(action, index(i)),
+        });
         wire!(on_move_chosen, |ctl, i| ctl.main_move_to(index(i)));
         wire!(on_paste_as_chosen, |ctl, i| ctl.main_paste_as(index(i)));
         wire!(on_colour_copied, |ctl, row, format| ctl
@@ -1353,10 +1393,21 @@ where
             index(i),
             &crate::paths::documents_folder().unwrap_or_else(std::env::temp_dir)
         ));
+        wire!(on_confirm_asked, |ctl, kind, i| {
+            let about = match kind {
+                1 => Confirm::DeleteList,
+                2 => Confirm::DeleteTag,
+                _ => Confirm::DeleteForever,
+            };
+            ctl.main_confirm_asked(about, index(i));
+        });
         wire!(on_list_delete_confirmed, |ctl, i, items| ctl
-            .main_delete_list_at(index(i), items));
-        wire!(on_tag_delete_confirmed, |ctl, i| ctl
-            .main_delete_tag(index(i)));
+            .main_confirmed(Confirm::DeleteList, index(i), items));
+        wire!(on_tag_delete_confirmed, |ctl, i| ctl.main_confirmed(
+            Confirm::DeleteTag,
+            index(i),
+            false
+        ));
         wire!(on_empty_trash_confirmed, |ctl| ctl.main_empty_trash());
         wire!(on_board_menu_requested, |ctl| ctl.main_board_menu_open());
         wire!(on_board_menu_activated, |ctl, i| ctl
@@ -1481,6 +1532,7 @@ where
             .main_reorder_items(isize::try_from(d).unwrap_or(0)));
         wire!(on_list_reorder_requested, |ctl, i, d| ctl
             .main_reorder_list(index(i), isize::try_from(d).unwrap_or(0)));
+        crate::row_drag::wire_main(window);
         wire!(on_row_dropped, |ctl, from, onto| ctl
             .main_drop_row(index(from), index(onto)));
         wire!(on_row_dropped_above, |ctl, from, onto| ctl
@@ -1647,6 +1699,8 @@ where
                     core.controller.borrow_mut().main_board_menu_close();
                     crate::ownership::owner_closed(crate::ownership::Win::Main);
                     redraw_all();
+                    // The window is hidden only after this returns: then its hint goes, for the Panel's to show.
+                    slint::Timer::single_shot(std::time::Duration::ZERO, redraw_all);
                 }
                 CloseRequestResponse::HideWindow
             });
@@ -1695,6 +1749,7 @@ fn watch_place<S, C, K, T>(
     let mut watch = crate::repaint::Watch::new();
     let batch = crate::drop_batch::DropBatch::default();
     let for_drops = controller.clone();
+    let weak = window.as_weak();
     window
         .window()
         .on_winit_window_event(move |slint_window, event| {
@@ -1703,6 +1758,20 @@ fn watch_place<S, C, K, T>(
                 slint_window,
                 event,
             );
+            // A key finds a control to go to, whatever took the last one away.
+            if let Some(window) = weak.upgrade()
+                && matches!(
+                    crate::repaint::keep_for_key(slint_window, event, || {
+                        // A name being typed goes on first; anything else gets the usual place.
+                        if !window.invoke_resume_rename() {
+                            window.invoke_take_keyboard_back();
+                        }
+                    }),
+                    EventResult::PreventDefault
+                )
+            {
+                return EventResult::PreventDefault;
+            }
             // The native window exists by its first size; installing again only refreshes it.
             if matches!(event, winit::event::WindowEvent::Resized(_)) {
                 crate::native_window::reset_width_on_border_double_click(
@@ -1752,6 +1821,18 @@ fn watch_place<S, C, K, T>(
                 _ => {}
             }
             crate::repaint::follow(&mut watch, slint_window, event);
+            if matches!(
+                event,
+                WindowEvent::Moved(_)
+                    | WindowEvent::Resized(_)
+                    | WindowEvent::ScaleFactorChanged { .. }
+            ) && let Some(window) = weak.upgrade()
+                && let Some(monitor) = slint_window
+                    .with_winit_window(crate::native_window::monitor_of)
+                    .flatten()
+            {
+                give_room(&window, crate::frame::open_size(ANY_SIZE, &monitor));
+            }
             if matches!(event, WindowEvent::Moved(_) | WindowEvent::Resized(_))
                 && let Some(controller) = controller.upgrade()
                 && let Ok(mut controller) = controller.try_borrow_mut()
@@ -1826,7 +1907,7 @@ impl MainUi {
                 let mut slot = slot.borrow_mut();
                 if slot.is_none() {
                     let window = create_window(ui::MainWindow::new)?;
-                    give_room(&window);
+                    give_room(&window, fit_logical(ANY_SIZE));
                     size_before_show(
                         window.window(),
                         (window.get_wanted_width(), window.get_wanted_height()),
@@ -1867,7 +1948,7 @@ impl MainUi {
                     return Ok(());
                 };
                 // Reading the library again: it may have changed while the window was closed.
-                give_room(window);
+                give_room(window, room_of(window));
                 window.show()?;
                 binding.redraw();
                 if !placed.replace(true) {
@@ -2226,6 +2307,9 @@ fn render(
         window.set_recent_on(screen.recent_on);
     }
     if differs(&|p| p.recent_rows == screen.recent_rows) {
+        // Delete and Enter act on the cursor's row: it stays on its entry when something lands above it.
+        let cursor = window.get_recent_cursor();
+        let old = crate::binding::ids_of(&window.get_recent_rows());
         window.set_recent_rows(model(screen.recent_rows.iter().map(|r| ui::RecentRow {
             id: i32::try_from(r.id).unwrap_or(i32::MAX),
             preview: r.preview.as_str().into(),
@@ -2234,6 +2318,10 @@ fn render(
             kind: crate::binding::recent_kind(r.kind),
             image: crate::binding::recent_thumb(r.id, r.thumb.as_deref()),
         })));
+        let new = crate::binding::ids_of(&window.get_recent_rows());
+        if let Some(at) = crate::binding::cursor_after(&old, cursor, &new) {
+            window.set_recent_cursor(at);
+        }
     }
     if differs(&|p| p.recent_targets == screen.recent_targets && p.dark == screen.dark) {
         window.set_recent_targets(model(screen.recent_targets.iter().map(|t| {

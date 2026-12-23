@@ -14,8 +14,6 @@ Branch `claude/p1-backup-keys`, PR base `claude/compassionate-pascal-pod8ux`. Pa
 
 - Part 4 review findings fixed: Undo after a save over an unreadable text, the warning that stays, the wording.
 - Part 5: rows 58 (a shorter "Lock after" counts at once) and 77 (no second Recent entry after a key change).
-- Part 6 (audit round 6, low data rows): 44, 74, 75, 76 fixed; 47 and 52 were already fixed (47 gets a test).
-- claude/hub3-train-4 merged in; the two versions of `Unparked` joined by hand.
 
 ## Next
 - Owner: the Windows Hello playtest in the PR.
@@ -23,3 +21,5 @@ Branch `claude/p1-backup-keys`, PR base `claude/compassionate-pascal-pod8ux`. Pa
 
 ## Blocked
 - nothing
+- Part 6 (audit round 6, low data rows): 44, 74, 75, 76 fixed; 47 and 52 were already fixed (47 gets a test).
+- claude/hub3-train-4 merged in; the two versions of `Unparked` joined by hand.

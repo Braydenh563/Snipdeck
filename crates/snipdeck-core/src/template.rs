@@ -29,6 +29,7 @@
 //! | `{multiline:Name\|default}` | the answer to a text prompt of several lines |
 //! | `{number:Name\|default}` | the answer to a number prompt |
 //! | `{choice:Name\|a\|*b\|c}` | the answer to a pick-one prompt; `*` marks the start option, an empty option means "none" |
+//! | `{choose:Name\|a\|b}` | the same, with nothing chosen until the user picks (unless an option has the `*`) |
 //! | `{pickdate:Name\|FORMAT}` | a day picked in the form, shown by `FORMAT` or the locale's date style |
 //! | `{optional:Name}...{/optional}` | the text between, only when the box is ticked |
 //! | `{value:Name\|upper}` | the answer to prompt `Name` again, shaped by a transform |
@@ -112,7 +113,7 @@ pub mod learn;
 mod locale;
 pub mod transform;
 
-pub use ask::{AskError, Asked, ask_for, ask_places};
+pub use ask::{AskError, Asked, ask_for, ask_places, asked_among, rename_question};
 use calc::format_number;
 pub use calc::{BAD_SUM, DIV_ZERO, NumberError, TypedNumber, read_number};
 pub use locale::{ClockStyle, DateOrder, DateStyle, Lang, Locale};
@@ -155,7 +156,7 @@ pub const MAX_SNIPPETS: usize = 32;
 pub const MAX_CLIPBOARD_POSITION: usize = 25;
 
 /// Placeholder keywords, for hints in error messages.
-const KEYWORDS: [&str; 17] = [
+const KEYWORDS: [&str; 18] = [
     "uuid",
     "date",
     "time",
@@ -166,6 +167,7 @@ const KEYWORDS: [&str; 17] = [
     "key",
     "field",
     "choice",
+    "choose",
     "multiline",
     "number",
     "pickdate",
@@ -434,12 +436,12 @@ pub enum PromptKind {
         default: Option<String>,
     },
     /// One of a fixed set (`{choice:Name|a|*b|c}`); the starred option, else the first, is the
-    /// start option.
+    /// start option. Written `{choose:Name|a|b}`, only a star gives one.
     Choice {
         /// The options, in the order written. Never empty. One may be empty ("none").
         options: Vec<String>,
-        /// The index of the start option.
-        default: usize,
+        /// The index of the start option; `None`: nothing is chosen yet.
+        default: Option<usize>,
     },
     /// Free text that may span lines (`{multiline:Name|default}`).
     Multiline {
@@ -689,7 +691,7 @@ pub struct TemplateError {
 
 /// Every placeholder as it is written, for the "unknown placeholder" message.
 pub const PLACEHOLDER_LIST: &str = "{field:Name}, {field:Name|default}, {choice:Name|a|b}, \
-     {multiline:Name|default}, {number:Name}, {pickdate:Name|FORMAT}, {optional:Name}...{/optional}, \
+     {choose:Name|a|b}, {multiline:Name|default}, {number:Name}, {pickdate:Name|FORMAT}, {optional:Name}...{/optional}, \
      {value:Name|upper}, {uuid}, {date}, {time}, {datetime:FORMAT}, {clipboard}, {clipboard:2}, \
      {selection}, {cursor}, {key:tab}, {key:enter}, {calc:Qty*Price|2} and {snippet:Title}";
 
@@ -749,7 +751,10 @@ pub enum TemplateErrorKind {
     /// A `field`, `choice`, `multiline`, `number`, `pickdate`, `optional` or `value` without a name.
     EmptyName,
     /// A `choice` with no options.
-    NoOptions,
+    NoOptions {
+        /// The placeholder is a `{choose:…}`, so the example shows that form.
+        choose: bool,
+    },
     /// A `choice` option that is empty, other than a trailing one that stands for "none":
     /// kept for an empty option that appears twice.
     EmptyOption,
@@ -900,6 +905,7 @@ pub fn usage(keyword: &str) -> &'static str {
         "snippet" => "{snippet:Title}",
         "field" => "{field:Name}",
         "choice" => "{choice:Name|a|b}",
+        "choose" => "{choose:Name|a|b}",
         "multiline" => "{multiline:Name|default}",
         "pickdate" => "{pickdate:Name|FORMAT}",
         "optional" => "{optional:Name}...{/optional}",
@@ -922,7 +928,11 @@ impl fmt::Display for TemplateErrorKind {
             }
             Self::NestedSection => f.write_str("optional sections cannot be nested"),
             Self::UnmatchedSectionEnd => f.write_str("`{/optional}` closes nothing"),
-            Self::NoOptions => f.write_str("a choice needs options, e.g. `{choice:Name|a|b}`"),
+            Self::NoOptions { choose } => write!(
+                f,
+                "a choice needs options, e.g. `{{{}:Name|a|b}}`",
+                if *choose { "choose" } else { "choice" }
+            ),
             Self::EmptyOption => {
                 f.write_str("a choice needs an option with text, and at most one empty option")
             }
@@ -1577,7 +1587,9 @@ fn answer<'a>(prompt: &'a Prompt, answers: &'a BTreeMap<String, String>) -> &'a 
         PromptKind::Field { default }
         | PromptKind::Multiline { default }
         | PromptKind::Number { default } => default.as_deref().unwrap_or_default(),
-        PromptKind::Choice { options, default } => options.get(*default).map_or("", String::as_str),
+        PromptKind::Choice { options, default } => default
+            .and_then(|at| options.get(at))
+            .map_or("", String::as_str),
         PromptKind::Date | PromptKind::Toggle => "",
     }
 }
@@ -1883,7 +1895,7 @@ impl Parser<'_> {
                 self.parts.push(Part::Calc(expr, decimals, span));
                 Ok(())
             }
-            "field" | "choice" | "multiline" | "number" | "pickdate" | "optional" => {
+            "field" | "choice" | "choose" | "multiline" | "number" | "pickdate" | "optional" => {
                 let arg_at = span.start + 1 + raw_key.len() + 1;
                 self.prompt_placeholder(key, arg, arg_at, span)
             }
@@ -1986,7 +1998,7 @@ impl Parser<'_> {
         if name.is_empty() {
             return err(span, TemplateErrorKind::EmptyName);
         }
-        let kind = if key == "choice" {
+        let kind = if key == "choice" || key == "choose" {
             let mut options = Vec::new();
             let mut start = None;
             for raw in pieces {
@@ -2004,7 +2016,8 @@ impl Parser<'_> {
                 options.push(unescape(raw));
             }
             if options.is_empty() {
-                return err(span, TemplateErrorKind::NoOptions);
+                let choose = key == "choose";
+                return err(span, TemplateErrorKind::NoOptions { choose });
             }
             if options.iter().all(String::is_empty)
                 || options.iter().filter(|o| o.is_empty()).count() > 1
@@ -2021,7 +2034,7 @@ impl Parser<'_> {
             }
             PromptKind::Choice {
                 options,
-                default: start.unwrap_or(0),
+                default: start.or((key == "choice").then_some(0)),
             }
         } else {
             // A default, even an empty one: `{field:Name|}` is optional.
@@ -2119,8 +2132,17 @@ impl Parser<'_> {
                     *default = later;
                 }
             }
-            (PromptKind::Choice { options, .. }, PromptKind::Choice { options: later, .. })
-                if *options == later => {}
+            (
+                PromptKind::Choice { options, default },
+                PromptKind::Choice {
+                    options: later,
+                    default: later_start,
+                },
+            ) if *options == later => {
+                if default.is_none() {
+                    *default = later_start;
+                }
+            }
             (PromptKind::Date, PromptKind::Date) | (PromptKind::Toggle, PromptKind::Toggle) => {}
             _ => return err(span, conflict()),
         }

@@ -479,7 +479,12 @@ export component SymbolsView inherits Rectangle {
                 step(forward) => { root.find-step(root.find-text, root.find-flags, forward); }
                 replace-one() => { root.replace-one(root.find-text, root.replace-text, root.find-flags); }
                 replace-all() => { root.replace-all(root.find-text, root.replace-text, root.find-flags); }
-                close() => { root.find-open = false; root.find-focus-changed(false); }
+                close() => {
+                    // The bar goes with its field: the text it searched takes the keyboard.
+                    search.focus();
+                    root.find-open = false;
+                    root.find-focus-changed(false);
+                }
                 focus-changed(on) => { root.find-focus-changed(on); }
             }
         }
@@ -592,6 +597,8 @@ export component SymbolsView inherits Rectangle {
                     background: gtouch.has-hover ? Theme.bg-hover : transparent;
                     accessible-role: button;
                     accessible-label: g.label;
+                    accessible-checkable: true;
+                    accessible-checked: root.group == i;
                     accessible-action-default => { root.group-picked(i); }
                     efocus := FocusScope {
                         key-pressed(event) => {
@@ -628,23 +635,29 @@ export component SymbolsView inherits Rectangle {
         if root.strip-shown && root.text-strip: stripbox := Rectangle {
             height: Space.hit + 2 * Space.s1;
             clip: true;
+            accessible-role: groupbox;
+            accessible-label: @tr("Symbol groups");
+            // The keyboard stays on the strip: a screen reader is told of the button it is on (audit round 6, row 70).
+            accessible-delegate-focus: stripbox.at;
             // The strip is one Tab stop; Left and Right move between its buttons (the one that has the
             // focus ring is `cur`), so a long strip does not cost a Tab press per group.
             property <int> cur: 0;
+            // The same, within the groups there are now (a search can leave fewer).
+            property <int> at: min(stripbox.cur, root.groups.length - 1);
             stripfocus := FocusScope {
                 width: 0px;
                 height: 0px;
                 key-pressed(event) => {
                     if (event.text == Key.RightArrow) {
-                        stripbox.cur = min(stripbox.cur + 1, root.groups.length - 1);
+                        stripbox.cur = min(stripbox.at + 1, root.groups.length - 1);
                         return accept;
                     }
                     if (event.text == Key.LeftArrow) {
-                        stripbox.cur = max(stripbox.cur - 1, 0);
+                        stripbox.cur = max(stripbox.at - 1, 0);
                         return accept;
                     }
-                    if ((event.text == Key.Return || event.text == " ") && stripbox.cur < root.groups.length) {
-                        root.group-picked(root.groups[stripbox.cur].group);
+                    if ((event.text == Key.Return || event.text == " ") && stripbox.at >= 0) {
+                        root.group-picked(root.groups[stripbox.at].group);
                         return accept;
                     }
                     return reject;
@@ -662,7 +675,7 @@ export component SymbolsView inherits Rectangle {
                     spacing: Space.s1;
                     alignment: stretch;
                     for grow[gi] in root.groups: chip := Rectangle {
-                        property <bool> current: stripfocus.has-focus && stripbox.cur == gi;
+                        property <bool> current: stripfocus.has-focus && stripbox.at == gi;
                         horizontal-stretch: 1;
                         min-width: max(Space.hit-min, chiplabel.preferred-width + 2 * Space.s2);
                         border-radius: Radius.md;

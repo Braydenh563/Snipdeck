@@ -499,6 +499,10 @@ macro_rules! repo_impls {
                 items::all_items(self.reader().conn)
             }
 
+            fn any_sensitive(&self) -> Result<bool> {
+                items::any_sensitive(self.reader().conn)
+            }
+
             fn sensitive_items(&self) -> Result<Vec<ItemId>> {
                 items::sensitive_items(self.reader().conn)
             }

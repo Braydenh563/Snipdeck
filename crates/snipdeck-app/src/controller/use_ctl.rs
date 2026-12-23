@@ -5,7 +5,7 @@ use std::{cell::Cell, collections::BTreeMap, time::Duration};
 use jiff::Timestamp;
 use snipdeck_core::{
     ItemId, UseMode, UseOutcome,
-    template::{FormatProblem, Template, transform::Transform},
+    template::{FormatProblem, Lang, Template, transform::Transform},
 };
 use snipdeck_platform::{
     payload::Payload,
@@ -134,6 +134,7 @@ where
     /// the window it came from.
     pub fn open_picker(&mut self) {
         self.picker_revealed = None;
+        self.picker_undo_floor = self.history.peek_undo(None).map(|step| step.id);
         self.remember_fill();
         if self.fill.take().is_some() {
             // The Picker replaces an open form; say so rather than drop it silently.
@@ -230,6 +231,20 @@ where
         };
         self.trash_items(&[id]);
         self.refresh_picker();
+    }
+
+    /// Ctrl+Z in the Picker (with an empty search): takes back the last step made since it opened (a delete, a pin, a
+    /// duplicate) and shows the results again (audit round 6, row 50). An older step was made in another window, where
+    /// the Picker could not show what changed: it is left alone.
+    pub fn picker_undo(&mut self) {
+        let here = self
+            .history
+            .peek_undo(None)
+            .is_some_and(|step| Some(step.id) > self.picker_undo_floor);
+        if here {
+            self.undo();
+            self.refresh_picker();
+        }
     }
 
     /// Closes the Picker without using anything (Esc, the hotkey again) and hands the focus
@@ -458,7 +473,7 @@ where
         moment_format::preview(
             kind,
             format,
-            self.clock.now(),
+            moment_format::sample(&self.tz),
             &self.tz,
             usecase::template_locale(&self.settings.language),
         )
@@ -466,7 +481,8 @@ where
 
     /// The user picked `choice` for the bare placeholder `kind` (Settings > Typing).
     pub fn set_moment_choice(&mut self, kind: MomentKind, choice: MomentChoice) {
-        let next = self.settings.moment_format(kind).choose(kind, choice);
+        let lang = Lang::of_tag(&crate::language::effective(&self.settings.language));
+        let next = self.settings.moment_format(kind).choose(kind, choice, lang);
         self.update_settings(|s| *s.moment_format_mut(kind) = next);
     }
 
@@ -494,6 +510,13 @@ where
             fill.set_value(index, value);
             // Typing the answers is use: the idle lock must not close the form under the user.
             self.note_activity();
+        }
+    }
+
+    /// The form showed what stops it: a suggestion the user deleted may now be sent empty.
+    pub fn fill_marked(&mut self) {
+        if let Some(fill) = &mut self.fill {
+            fill.mark_emptied();
         }
     }
 

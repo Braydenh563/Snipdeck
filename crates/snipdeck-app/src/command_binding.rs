@@ -49,6 +49,8 @@ pub struct Offers {
     pub can_redo: bool,
     /// The library has a master password.
     pub lock_set: bool,
+    /// It is locked behind that password.
+    pub locked: bool,
     /// Items are marked for the paste stack.
     pub stack: bool,
     /// The Panel asked for the palette with a row selected: whether that item is pinned.
@@ -68,6 +70,7 @@ pub fn context<'a>(
         // A group's header is a row but not an item.
         has_item: offers.panel_item.is_some() || row.is_some_and(|r| r.header.is_none()),
         main_item: offers.panel_item.is_none() && row.is_some_and(|r| r.header.is_none()),
+        highlighted: offers.panel_item.is_some() || screen.is_some_and(|s| s.selected_count > 0),
         several: offers.panel_item.is_none() && screen.is_some_and(|s| s.selected_count > 1),
         item_pinned: offers
             .panel_item
@@ -85,6 +88,7 @@ pub fn context<'a>(
         can_undo: offers.can_undo,
         can_redo: offers.can_redo,
         lock_set: offers.lock_set,
+        locked: offers.locked,
         trash_full: screen.is_some_and(|s| s.counts.trash > 0),
         stack: offers.stack,
     }

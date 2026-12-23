@@ -2,14 +2,17 @@
 // board, its lists and the "Getting started" cards (SPEC 5.7b). The card order and count are the
 // Rust side's (`snipdeck_app::starter::StarterWords`).
 export global StarterTexts {
+    // The tag of the catalogue in use, for what Rust words itself (month names, "PM"): the windows may follow the
+    // system language, which only the loaded catalogue knows.
+    out property <string> language-tag: @tr("Language tag" => "en");
     out property <string> board: @tr("Default");
     out property <string> list: @tr("Snippets");
     out property <string> getting-started: @tr("Getting started");
     out property <string> new-list: @tr("New list");
-    // The blanks of a template made from items: a person, a day, anything else.
+    // The blanks of a template made from items: a person, a day, anything else (the number is put in by the host).
     out property <string> blank-name: @tr("person" => "Name");
     out property <string> blank-date: @tr("Date");
-    out property <string> blank: @tr("Blank");
+    out property <string> blank: @tr("Blank {}", "{}");
     out property <string> new-palette: @tr("New palette");
     out property <string> new-board: @tr("New board");
     // Title and text of the five cards, by position. The template card's placeholders are passed in,

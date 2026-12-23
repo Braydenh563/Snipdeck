@@ -90,20 +90,40 @@ fn viewports(root: &impl ElementRoot) -> Vec<(f32, f32, f32, f32)> {
         .collect()
 }
 
+/// How far down `e` can be seen: clipped to the scroller it sits in (it starts inside it, or at its bottom edge, where
+/// none of it shows), else all of it. Geometry, not ancestry.
+fn seen_bottom(e: &El, views: &[(f32, f32, f32, f32)]) -> f32 {
+    let bottom = e.y + e.h;
+    views
+        .iter()
+        .find(|v| e.x >= v.0 - 0.5 && e.x < v.2 && e.y >= v.1 - 0.5 && e.y < v.3 + 0.5)
+        .map_or(bottom, |v| bottom.min(v.3))
+}
+
+#[test]
+fn only_what_starts_at_a_scrollers_edge_is_clipped_to_it() {
+    let at = |y| El {
+        name: String::new(),
+        x: 10.0,
+        y,
+        w: 20.0,
+        h: 30.0,
+    };
+    let views = [(0.0, 0.0, 420.0, 184.0)];
+    // At the bottom edge, or above it: what is below the edge is not drawn.
+    assert!((seen_bottom(&at(184.0), &views) - 184.0).abs() < f32::EPSILON);
+    assert!((seen_bottom(&at(170.0), &views) - 184.0).abs() < f32::EPSILON);
+    // One pixel past it: not the scroller's content, so a footer under it would be crossed.
+    assert!((seen_bottom(&at(185.0), &views) - 215.0).abs() < f32::EPSILON);
+}
+
 /// Problems at a window of `w` x `h`: an element past the left or right edge; a footer button (`footer` names the
 /// footer's buttons, matched by `starts_with`) past the bottom edge, overlapping another footer button, or crossed by
 /// a control of the content above it.
 fn problems(root: &impl ElementRoot, w: f32, h: f32, footer: &[&str], scene: &str) -> Vec<String> {
     let els = elements(root);
     let views = viewports(root);
-    // What of `e` can be seen: its rows clipped to the scroller it sits in (it starts inside it), else all of it.
-    let visible = |e: &El| {
-        let (top, bottom) = (e.y, e.y + e.h);
-        views
-            .iter()
-            .find(|v| e.x >= v.0 - 0.5 && e.x < v.2 && top >= v.1 - 0.5 && top < v.3)
-            .map_or((top, bottom), |v| (top, bottom.min(v.3)))
-    };
+    let visible = |e: &El| (e.y, seen_bottom(e, &views));
     let is_footer = |e: &El| footer.iter().any(|f| e.name.starts_with(f));
     let band_top = els
         .iter()

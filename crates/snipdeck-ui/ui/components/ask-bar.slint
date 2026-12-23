@@ -13,6 +13,8 @@ export component AskButton inherits Button {
     text: @tr("Ask each time…");
     variant: ButtonVariant.ghost;
     size: ButtonSize.sm;
+    // Under the button lies the text the tip is about.
+    tip-above: true;
     tooltip: @tr("Select a part of the text that changes, such as a name. Snipdeck asks for it when you use the item.");
 }
 
@@ -24,11 +26,22 @@ export component AskBar inherits VerticalLayout {
     // How many places hold these words, the selected one included.
     in property <int> places: 0;
     in-out property <string> name;
+    // Whether the selected words are the answer the question starts with.
+    in-out property <bool> fill-in;
     in-out property <bool> everywhere;
     // Why the last try failed (no name, or a name another question has).
     in property <string> error;
+    // Save was held back: the question has a name and no words, or other words than the name was typed for.
+    in property <bool> needs-words: false;
+    in property <bool> moved: false;
+    property <string> refusal: root.needs-words && root.word == "" ? @tr("Not saved: select the words to ask for, or close this question.")
+        : root.moved && root.word != "" ? @tr("Not saved: the selected words changed. Press Add question, or close this question.")
+        : "";
     // Bump to take the keyboard to the name field.
     in property <int> focus-request;
+    // Bump when Save is held back: the bar's top, with the line that says why, asks to be scrolled into view.
+    in property <int> show-request;
+    changed show-request => { root.control-focused(root.absolute-position.y, top.preferred-height); }
     callback ask();
     callback name-edited();
     callback close();
@@ -36,31 +49,46 @@ export component AskBar inherits VerticalLayout {
     callback control-focused(y: length, h: length);
     spacing: Space.s2;
 
-    HorizontalLayout {
+    top := VerticalLayout {
         spacing: Space.s2;
-        Text {
-            horizontal-stretch: 1;
-            min-width: 0px;
-            text: root.in-placeholder ? @tr("Select plain text only, not part of a placeholder.")
-                : root.word == "" ? @tr("Select the part of the text that changes, such as a name.")
-                : @tr("Ask for “{}” each time you use this item", root.word);
-            color: Theme.text-primary;
+        HorizontalLayout {
+            spacing: Space.s2;
+            Text {
+                horizontal-stretch: 1;
+                min-width: 0px;
+                text: root.in-placeholder ? @tr("Select plain text only, not part of a placeholder.")
+                    : root.word == "" ? @tr("Select the part of the text that changes, such as a name.")
+                    : @tr("Ask for “{}” each time you use this item", root.word);
+                color: Theme.text-primary;
+                font-family: Fonts.sans;
+                font-size: Type.sm;
+                wrap: word-wrap;
+                // Said outright: left to the layout, the editor's form counts a wrapped line as one and stops short.
+                min-height: self.preferred-height;
+                vertical-alignment: center;
+                accessible-role: AccessibleRole.text;
+                accessible-live-region: polite;
+            }
+            Rectangle {
+                width: Space.hit-min;
+                IconButton {
+                    icon: Icons.x;
+                    tooltip: @tr("Cancel");
+                    size: IconButtonSize.sm;
+                    y: (Type.line-sm - self.height) / 2;
+                    clicked => { root.close(); }
+                }
+            }
+        }
+        if root.refusal != "": Text {
+            text: root.refusal;
+            color: Theme.danger-fg;
             font-family: Fonts.sans;
             font-size: Type.sm;
             wrap: word-wrap;
-            vertical-alignment: center;
+            min-height: self.preferred-height;
             accessible-role: AccessibleRole.text;
             accessible-live-region: polite;
-        }
-        Rectangle {
-            width: Space.hit-min;
-            IconButton {
-                icon: Icons.x;
-                tooltip: @tr("Cancel");
-                size: IconButtonSize.sm;
-                y: (Type.line-sm - self.height) / 2;
-                clicked => { root.close(); }
-            }
         }
     }
     HorizontalLayout {
@@ -88,6 +116,33 @@ export component AskBar inherits VerticalLayout {
                 changed has-focus => {
                     if (self.has-focus) { root.control-focused(self.absolute-position.y, self.height); }
                 }
+            }
+        }
+    }
+    // The box's words are a Text of their own, so a long word or a large text size wraps them.
+    if root.word != "": HorizontalLayout {
+        spacing: Space.s1;
+        fill-box := Checkbox {
+            horizontal-stretch: 0;
+            a11y-label: @tr("Fill in “{}” to start with", root.word);
+            checked <=> root.fill-in;
+            changed has-focus => {
+                if (self.has-focus) { root.control-focused(self.absolute-position.y, self.height); }
+            }
+        }
+        Text {
+            horizontal-stretch: 1;
+            min-width: 0px;
+            text: @tr("Fill in “{}” to start with", root.word);
+            color: Theme.text-primary;
+            font-family: Fonts.sans;
+            font-size: Type.base;
+            wrap: word-wrap;
+            min-height: self.preferred-height;
+            vertical-alignment: center;
+            accessible-role: none;
+            TouchArea {
+                clicked => { root.fill-in = !root.fill-in; }
             }
         }
     }

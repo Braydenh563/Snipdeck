@@ -23,7 +23,7 @@ use snipdeck_store::Store;
 use snipdeck_ui as ui;
 
 use crate::{
-    binding::{arm_toast, model, redraw_all, register_redraw},
+    binding::{arm_toast, model, redraw_all, refreshed_model, register_redraw},
     controller::{ArchiveEnd, Controller, HelpTopic, ToastPhase, ToastView, spawn_archive},
     crash,
     doctor::{self, Check, DoctorHost, Fix, ReportInfo, Status},
@@ -510,7 +510,7 @@ where
                 controller.last_skipped_trigger(),
             )
         };
-        self.checks.borrow_mut().clear();
+        // The findings of the last run stay on screen until the new ones are in, so a Fix button keeps the keyboard.
         self.checking.set(true);
         let weak = Rc::downgrade(self);
         let offload = CHECK_OFFLOAD.with(|o| Rc::clone(&o.borrow()));
@@ -600,6 +600,7 @@ where
         if !window.window().is_visible() {
             return;
         }
+        ui::layout::keep_keyboard_soon(&window, ui::HelpWindow::invoke_take_keyboard_back);
         let (look, accent, toast, paste_next): (_, _, Option<ToastView>, String) = {
             let controller = self.controller.borrow();
             window.set_archive_busy(controller.archive_busy());
@@ -645,16 +646,9 @@ where
                     fix: c.fix.map_or(0, Fix::code),
                 })
                 .collect();
-            // A new model rebuilds the rows and drops the keyboard focus on a Fix button: it is
-            // replaced only when a row differs.
-            let shown = window.get_checks();
-            let same = shown.row_count() == rows.len()
-                && rows
-                    .iter()
-                    .enumerate()
-                    .all(|(i, row)| shown.row_data(i).as_ref() == Some(row));
-            if !same {
-                window.set_checks(model(rows.into_iter()));
+            // In place: a new model rebuilds the rows and drops the keyboard focus on a Fix button.
+            if let Some(fresh) = refreshed_model(&window.get_checks(), rows) {
+                window.set_checks(fresh);
             }
         }
         if let Some(toast) = &toast {

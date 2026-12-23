@@ -60,6 +60,9 @@ export component ListManager inherits Window {
     callback delete-requested(index: int, target: int);
     // Fill `choices` for the delete dialog of list `index` (the host answers by setting them before the dialog shows).
     callback choices-requested(index: int);
+    // Ctrl+Z / Ctrl+Y (or Ctrl+Shift+Z): the host undoes or redoes the last library change, as in the Main window.
+    callback undo-requested();
+    callback redo-requested();
     callback help-requested();
     callback close-requested();
 
@@ -76,6 +79,7 @@ export component ListManager inherits Window {
 
     function ask-delete(i: int) {
         if (root.lists[i].items == 0) {
+            scope.focus();
             root.delete-requested(i, -1);
             return;
         }
@@ -128,6 +132,14 @@ export component ListManager inherits Window {
                 root.help-requested();
                 return accept;
             }
+            if ((event.text == "z" || event.text == "Z" || event.text == "\u{1a}") && event.modifiers.control && !event.modifiers.alt) {
+                if (event.modifiers.shift) { root.redo-requested(); } else { root.undo-requested(); }
+                return accept;
+            }
+            if ((event.text == "y" || event.text == "Y" || event.text == "\u{19}") && event.modifiers.control && !event.modifiers.alt) {
+                root.redo-requested();
+                return accept;
+            }
             if ((event.text == "w" || event.text == "W" || event.text == "\u{17}") && event.modifiers.control && !event.modifiers.alt) {
                 root.close-requested();
                 return accept;
@@ -160,7 +172,7 @@ export component ListManager inherits Window {
                 return accept;
             }
             if (event.text == Key.Delete && scope.has-focus && root.cursor < root.lists.length) {
-                root.ask-delete(root.cursor);
+                if (!event.repeat) { root.ask-delete(root.cursor); }
                 return accept;
             }
             return reject;
@@ -196,6 +208,9 @@ export component ListManager inherits Window {
                     for list[i] in root.lists: Rectangle {
                         height: root.row-h;
                         background: root.cursor == i ? Theme.bg-hover : transparent;
+                        // In a contrast theme the hover fill is the plain window colour: the current row is ringed.
+                        border-width: SystemLook.high-contrast && root.cursor == i ? 2px : 0px;
+                        border-color: Theme.focus-ring;
                         accessible-role: list-item;
                         accessible-label: list.name;
                         accessible-description: list.palette ? @tr("Palette") + " · " + @tr("{n} item" | "{n} items" % list.items) : @tr("{n} item" | "{n} items" % list.items);
@@ -205,7 +220,7 @@ export component ListManager inherits Window {
                         property <bool> dragging: false;
                         TouchArea {
                             clicked => { if (!dragging) { root.cursor = i; scope.focus(); } }
-                            double-clicked => { root.edit-requested(i); }
+                            double-clicked => { scope.focus(); root.cursor = i; root.edit-requested(i); }
                             pointer-event(e) => {
                                 if (e.button == PointerEventButton.left && e.kind == PointerEventKind.down) {
                                     dragging = false;
@@ -293,7 +308,7 @@ export component ListManager inherits Window {
                                     icon: Icons.pencil-simple;
                                     tooltip: @tr("Edit list {}", list.name);
                                     own-tooltip: true;
-                                    clicked => { root.edit-requested(i); }
+                                    clicked => { scope.focus(); root.cursor = i; root.edit-requested(i); }
                                 }
                             }
                             VerticalLayout {
@@ -303,7 +318,8 @@ export component ListManager inherits Window {
                                     tooltip: @tr("Move list {} up", list.name);
                                     own-tooltip: true;
                                     enabled: list.can-up;
-                                    clicked => { root.cursor = i - 1; root.move-requested(i, -1); }
+                                    // A move makes the rows again: the list takes the keyboard before the button goes.
+                                    clicked => { root.cursor = i - 1; scope.focus(); root.move-requested(i, -1); }
                                 }
                             }
                             VerticalLayout {
@@ -313,7 +329,7 @@ export component ListManager inherits Window {
                                     tooltip: @tr("Move list {} down", list.name);
                                     own-tooltip: true;
                                     enabled: list.can-down;
-                                    clicked => { root.cursor = i + 1; root.move-requested(i, 1); }
+                                    clicked => { root.cursor = i + 1; scope.focus(); root.move-requested(i, 1); }
                                 }
                             }
                             VerticalLayout {

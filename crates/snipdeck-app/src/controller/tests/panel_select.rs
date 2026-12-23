@@ -2459,6 +2459,22 @@ fn saving_an_edit_keeps_the_selection_on_the_edited_row() {
     assert_eq!(after.selected, at, "same position");
 }
 
+/// Audit 6 row 63: in a search the marked rows come from several lists, and a refresh keeps them all.
+#[test]
+fn a_refresh_during_a_search_keeps_the_marks_of_every_list() {
+    let mut w = world();
+    // "o" is in "One" and "Two" (Replies) and in "Docs" (Links).
+    w.ctl.set_query("o");
+    let titles: Vec<String> = w.ctl.view().rows.iter().map(|r| r.title.clone()).collect();
+    for title in ["One", "Docs"] {
+        let at = titles.iter().position(|t| t == title).expect(title);
+        w.ctl.panel_mark(at, SelectMode::Toggle);
+    }
+    assert_eq!(w.ctl.view().marked_count, 2);
+    w.ctl.refresh_panel().expect("refresh");
+    assert_eq!(w.ctl.view().marked_count, 2);
+}
+
 #[test]
 fn pin_in_the_item_menu_of_a_marked_row_pins_every_marked_row() {
     let mut w = world();

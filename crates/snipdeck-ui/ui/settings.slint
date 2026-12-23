@@ -24,7 +24,7 @@ import { LeftOutTexts } from "left_out_texts.slint";
 import { SentenceTexts } from "sentence_texts.slint";
 import { MasterPasswordForm, MasterMode, MasterProblem } from "master_password.slint";
 import { OverlayScrollbar } from "components/scrollbar.slint";
-import { FormField, FormScroll, FormSection, SectionHelp, SettingRow, SettingsFilter, HelpReveal, Segmented, SelectField, NumberStepper } from "components/form.slint";
+import { FormField, FormScroll, FormSection, SectionHelp, SettingRow, SettingsFilter, HelpReveal, FittedChoice, Segmented, SelectField, NumberStepper } from "components/form.slint";
 
 // One global shortcut as the page shows it. The order of `SettingsPage.hotkeys` is fixed: show or hide the panel,
 // open the picker, capture, paste next.
@@ -67,6 +67,8 @@ component MomentFormatRow inherits SettingRow {
     in property <int> current: 0;
     in property <string> custom;
     in property <string> error;
+    // What the pattern writes (the fixed sample moment), shown under it while the pattern is good.
+    in property <string> example;
     callback chosen(index: int);
     callback custom-edited(text: string);
     callback reveal(y: length, h: length);
@@ -94,6 +96,13 @@ component MomentFormatRow inherits SettingRow {
                 if (self.has-focus) { root.reveal(self.absolute-position.y, self.height); }
             }
         }
+        if root.current == root.options.length - 1 && root.error == "": Text {
+            text: @tr("Example: {}", root.example);
+            color: Theme.text-secondary;
+            font-family: Fonts.sans;
+            font-size: Type.sm;
+            wrap: word-wrap;
+        }
     }
 }
 
@@ -107,6 +116,22 @@ component ProgramList inherits VerticalLayout {
     // A control inside took the keyboard focus at this place: the page scrolls it into view.
     callback reveal(y: length, h: length);
     spacing: Space.s2;
+
+    // A removed row takes its × with it: the next row's × has the keyboard then, else the one before, else the field.
+    property <int> refocus: -1;
+    property <int> refocus-seq: 0;
+    function remove-at(index: int, had-keys: bool) {
+        let rows = root.apps.length;
+        root.removed(index);
+        if (had-keys && root.apps.length < rows) {
+            if (root.apps.length == 0) {
+                new-app.focus();
+            } else {
+                root.refocus = min(index, root.apps.length - 1);
+                root.refocus-seq += 1;
+            }
+        }
+    }
 
     function add-app() {
         if (new-app.text != "") {
@@ -150,9 +175,13 @@ component ProgramList inherits VerticalLayout {
                     icon: Icons.x;
                     tooltip: @tr("Remove {} from the list", app);
                     own-tooltip: true;
-                    clicked => { root.removed(i); }
+                    focus-request: root.refocus == i ? root.refocus-seq : 0;
+                    clicked => { root.remove-at(i, self.has-focus); }
                     changed has-focus => {
-                        if (self.has-focus) { root.reveal(self.absolute-position.y, self.height); }
+                        if (self.has-focus) {
+                            root.refocus = -1;
+                            root.reveal(self.absolute-position.y, self.height);
+                        }
                     }
                 }
             }
@@ -196,6 +225,22 @@ component PasteRuleList inherits VerticalLayout {
     spacing: Space.s2;
 
     property <[string]> choices: [@tr("Ctrl+V"), @tr("Ctrl+Shift+V"), @tr("Shift+Insert"), @tr("Never paste")];
+
+    // A removed row takes its × with it: the next row's × has the keyboard then, else the one before, else the field.
+    property <int> refocus: -1;
+    property <int> refocus-seq: 0;
+    function remove-at(index: int, had-keys: bool) {
+        let rows = root.rules.length;
+        root.removed(index);
+        if (had-keys && root.rules.length < rows) {
+            if (root.rules.length == 0) {
+                new-program.focus();
+            } else {
+                root.refocus = min(index, root.rules.length - 1);
+                root.refocus-seq += 1;
+            }
+        }
+    }
 
     function add-program() {
         if (new-program.text != "") {
@@ -253,9 +298,13 @@ component PasteRuleList inherits VerticalLayout {
                     icon: Icons.x;
                     tooltip: @tr("Remove {} from the list", rule.exe);
                     own-tooltip: true;
-                    clicked => { root.removed(i); }
+                    focus-request: root.refocus == i ? root.refocus-seq : 0;
+                    clicked => { root.remove-at(i, self.has-focus); }
                     changed has-focus => {
-                        if (self.has-focus) { root.reveal(self.absolute-position.y, self.height); }
+                        if (self.has-focus) {
+                            root.refocus = -1;
+                            root.reveal(self.absolute-position.y, self.height);
+                        }
                     }
                 }
             }
@@ -520,6 +569,8 @@ export component SettingsPage inherits Window {
 
     // `index` is the position in `hotkeys`.
     callback hotkey-recorded(index: int, combo: string);
+    // A shortcut field started (true) or stopped listening.
+    callback hotkey-recording(on: bool);
     callback hotkey-cleared(index: int);
     // "Test": the next press of shortcut `index` is only listened for (a second click cancels).
     callback hotkey-test-requested(index: int);
@@ -558,6 +609,11 @@ export component SettingsPage inherits Window {
     // "Clear recent history" asked once more (Cancel / Clear history) before it acts.
     property <bool> clear-recent-ask: false;
     property <bool> recent-off-ask: false;
+    // A question takes the focused control's place, or comes below it: its safe answer takes the keyboard, and
+    // every answer (Esc included) gives it back.
+    property <bool> clear-recent-return: false;
+    property <bool> picker-recents-return: false;
+    property <int> recent-toggle-return: 0;
     callback recent-history-cleared();
     // "Turn off, keep what is there": the switch-off that does not clear (clearing is the default).
     callback recent-history-off-kept();
@@ -607,6 +663,19 @@ export component SettingsPage inherits Window {
     property <int> opener: -2;
     property <int> return-seq: 0;
     property <int> anchor-seq: 0;
+    // The same return once more, later: after a restore (it disables, then replaces the backup rows), and to bring
+    // "Import…" into view for the palette's command, whose row may not be built yet.
+    property <bool> return-later: false;
+    // The palette's command also scrolls on to the sources it opened, once they are built.
+    property <bool> show-chooser: false;
+    Timer {
+        interval: 1ms;
+        running: root.return-later && !root.import-open && !root.backup-busy;
+        triggered => {
+            root.return-later = false;
+            root.return-seq += 1;
+        }
+    }
     changed import-open => {
         if (!root.import-open) { root.return-seq += 1; }
     }
@@ -714,14 +783,21 @@ export component SettingsPage inherits Window {
     // The palette's Import / Export / Back up commands: 0 shows the import sources, 1 exports, 2 backs up.
     public function run-action(action: int) {
         if (action == 0) {
+            root.sections-built = root.section-count;
             root.opener = -1;
             root.import-choosing = true;
+            root.return-later = true;
+            root.show-chooser = true;
         } else if (action == 1) {
             root.export-requested();
         } else {
             root.finish-typing();
             root.backup-now-requested();
         }
+    }
+    // The safety net's place (see `keep_keyboard`): the control that had the keyboard is gone.
+    public function take-keyboard-back() {
+        scope.focus();
     }
 
     // Rises with each "Reset" of the Privacy section: digits still waiting in its numbers are dropped.
@@ -820,6 +896,9 @@ export component SettingsPage inherits Window {
                     // A step is running: closing now would hide its failure. Esc waits for it.
                 } else if (root.clear-recent-ask || root.picker-recents-asking || root.recent-off-ask) {
                     // Esc on "Delete what Recent has kept?" is "Keep Recent on".
+                    if (root.clear-recent-ask) { root.clear-recent-return = true; }
+                    if (root.picker-recents-asking) { root.picker-recents-return = true; }
+                    if (root.recent-off-ask) { root.recent-toggle-return += 1; }
                     root.clear-recent-ask = false;
                     root.picker-recents-asking = false;
                     root.recent-off-ask = false;
@@ -930,7 +1009,7 @@ export component SettingsPage inherits Window {
                         description: root.hotkey-defaults[i] == "" ? root.hotkey-help[i] : @tr("{} Default: {}", root.hotkey-help[i], root.hotkey-defaults[i]);
                         VerticalLayout {
                             spacing: Space.s1;
-                            HotkeyRecorder {
+                            recorder := HotkeyRecorder {
                                 width: 220px * SystemLook.text-scale;
                                 label: root.hotkey-names[i];
                                 keys: hk.keys;
@@ -940,6 +1019,7 @@ export component SettingsPage inherits Window {
                                 recording-text: @tr("Press the new shortcut");
                                 clear-label: @tr("Clear the shortcut for {}", root.hotkey-names[i]);
                                 recorded(combo) => { root.hotkey-recorded(i, combo); }
+                                listening(on) => { root.hotkey-recording(on); }
                                 cleared => { root.hotkey-cleared(i); }
                                 changed has-focus => {
                                     if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
@@ -951,7 +1031,11 @@ export component SettingsPage inherits Window {
                                 state: hk.state;
                                 alternatives: hk.alternatives;
                                 test => { root.hotkey-test-requested(i); }
-                                use-chord(chord) => { root.hotkey-recorded(i, chord); }
+                                use-chord(chord, by-key) => {
+                                    // The offers go once one is taken: the shortcut's own field takes the keyboard.
+                                    if (by-key) { recorder.focus(); }
+                                    root.hotkey-recorded(i, chord);
+                                }
                             }
                         }
                     }
@@ -1115,18 +1199,17 @@ export component SettingsPage inherits Window {
                                 }
                             }
                         }
-                        SettingRow {
+                        search-row := SettingRow {
                             title: @tr("Search field");
                             description: @tr("Whether the search field takes a row at the top all the time, or appears when you start typing.");
-                            Segmented {
-                                width: 360px * SystemLook.text-scale;
+                            FittedChoice {
+                                wanted: 360px * SystemLook.text-scale;
+                                room: search-row.width;
                                 label: @tr("Search field");
                                 options: [@tr("Appears when you type"), @tr("Always shown")];
                                 current: root.panel-search-index;
                                 chosen(i) => { root.panel-search-chosen(i); }
-                                changed has-focus => {
-                                    if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
-                                }
+                                focused => { root.reveal-field(self.absolute-position.y, self.height); }
                             }
                         }
                         SettingRow {
@@ -1365,18 +1448,17 @@ export component SettingsPage inherits Window {
                                 }
                             }
                         }
-                        SettingRow {
+                        trigger-row := SettingRow {
                             title: @tr("Open a docked Panel by");
                             description: @tr("Off: a docked Panel does not tuck and hides like a floating one. Otherwise it tucks into a thin tab at its edge, and the Panel shortcut opens it too.");
-                            Segmented {
-                                width: 360px * SystemLook.text-scale;
+                            FittedChoice {
+                                wanted: 360px * SystemLook.text-scale;
+                                room: trigger-row.width;
                                 label: @tr("Open a docked Panel by");
                                 options: [@tr("Off"), @tr("Hover"), @tr("Click"), @tr("Hover and click")];
                                 current: root.dock-trigger-index;
                                 chosen(i) => { root.dock-trigger-chosen(i); }
-                                changed has-focus => {
-                                    if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
-                                }
+                                focused => { root.reveal-field(self.absolute-position.y, self.height); }
                             }
                         }
                         SettingRow {
@@ -1527,6 +1609,8 @@ export component SettingsPage inherits Window {
                             title: @tr("Keep what you copy in Recent");
                             description: @tr("Keeps the text you copy, for the last {} copies or {} day, whichever comes first, so you can find it again or save it to a list. Sensitive items, password managers and the apps you exclude are never kept." | "Keeps the text you copy, for the last {} copies or {} days, whichever comes first, so you can find it again or save it to a list. Sensitive items, password managers and the apps you exclude are never kept." % root.recent-max-days, root.recent-max-entries, root.recent-max-days);
                             Toggle {
+                                property <int> return-seq: root.recent-toggle-return;
+                                changed return-seq => { self.focus(); }
                                 a11y-label: @tr("Keep what you copy in Recent");
                                 checked <=> root.recent-history;
                                 toggled(on) => {
@@ -1545,6 +1629,16 @@ export component SettingsPage inherits Window {
                             }
                         }
                         if root.recent-off-ask: SettingRow {
+                            // The question opens under the switch, maybe below the fold, where a button takes no focus:
+                            // a tick later, once it is laid out, it is shown and the safe answer gets the keyboard.
+                            Timer {
+                                interval: 1ms;
+                                triggered => {
+                                    self.running = false;
+                                    root.reveal-field(keep-on.absolute-position.y, keep-on.height);
+                                    keep-on.focus();
+                                }
+                            }
                             title: @tr("Delete what Recent has kept?");
                             description: @tr("Recent holds {n} copy. Turning it off deletes it, unless you choose to keep it hidden; a kept copy shows again if you turn Recent back on." | "Recent holds {n} copies. Turning it off deletes them, unless you choose to keep them hidden; kept copies show again if you turn Recent back on." % root.recent-count);
                             HorizontalLayout {
@@ -1555,6 +1649,7 @@ export component SettingsPage inherits Window {
                                     variant: ButtonVariant.danger;
                                     clicked => {
                                         root.recent-off-ask = false;
+                                        root.recent-toggle-return += 1;
                                         root.recent-history = false;
                                         root.recent-history-toggled(false);
                                     }
@@ -1563,13 +1658,17 @@ export component SettingsPage inherits Window {
                                     text: @tr("Turn off, keep them");
                                     clicked => {
                                         root.recent-off-ask = false;
+                                        root.recent-toggle-return += 1;
                                         root.recent-history = false;
                                         root.recent-history-off-kept();
                                     }
                                 }
-                                Button {
+                                keep-on := Button {
                                     text: @tr("Keep Recent on");
-                                    clicked => { root.recent-off-ask = false; }
+                                    clicked => {
+                                        root.recent-off-ask = false;
+                                        root.recent-toggle-return += 1;
+                                    }
                                 }
                             }
                         }
@@ -1630,6 +1729,12 @@ export component SettingsPage inherits Window {
                             if !root.clear-recent-ask: Button {
                                 text: @tr("Clear Recent");
                                 variant: ButtonVariant.ghost;
+                                init => {
+                                    if (root.clear-recent-return) {
+                                        root.clear-recent-return = false;
+                                        self.focus();
+                                    }
+                                }
                                 clicked => { root.clear-recent-ask = true; }
                                 changed has-focus => {
                                     if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
@@ -1639,7 +1744,11 @@ export component SettingsPage inherits Window {
                                 spacing: Space.s2;
                                 Button {
                                     text: @tr("Cancel");
-                                    clicked => { root.clear-recent-ask = false; }
+                                    init => { self.focus(); }
+                                    clicked => {
+                                        root.clear-recent-return = true;
+                                        root.clear-recent-ask = false;
+                                    }
                                     changed has-focus => {
                                         if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
                                     }
@@ -1648,6 +1757,7 @@ export component SettingsPage inherits Window {
                                     text: @tr("Clear Recent");
                                     variant: ButtonVariant.danger;
                                     clicked => {
+                                        root.clear-recent-return = true;
                                         root.clear-recent-ask = false;
                                         root.recent-history-cleared();
                                     }
@@ -1666,6 +1776,12 @@ export component SettingsPage inherits Window {
                                 if !root.picker-recents-asking: Button {
                                     text: @tr("Clear recent emoji and colours");
                                     variant: ButtonVariant.ghost;
+                                    init => {
+                                        if (root.picker-recents-return) {
+                                            root.picker-recents-return = false;
+                                            self.focus();
+                                        }
+                                    }
                                     clicked => { root.picker-recents-asking = true; }
                                     changed has-focus => {
                                         if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
@@ -1673,12 +1789,17 @@ export component SettingsPage inherits Window {
                                 }
                                 if root.picker-recents-asking: Button {
                                     text: @tr("Cancel");
-                                    clicked => { root.picker-recents-asking = false; }
+                                    init => { self.focus(); }
+                                    clicked => {
+                                        root.picker-recents-return = true;
+                                        root.picker-recents-asking = false;
+                                    }
                                 }
                                 if root.picker-recents-asking: Button {
                                     text: @tr("Clear emoji and colours");
                                     variant: ButtonVariant.danger;
                                     clicked => {
+                                        root.picker-recents-return = true;
                                         root.picker-recents-asking = false;
                                         root.picker-recents-cleared();
                                     }
@@ -1762,35 +1883,24 @@ export component SettingsPage inherits Window {
                                 : @tr("Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minute without use. On Windows, you can then also unlock with Windows Hello." | "Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minutes without use. On Windows, you can then also unlock with Windows Hello." % root.master-idle-minutes, root.master-idle-minutes);
                             HorizontalLayout {
                                 spacing: Space.s2;
-                                if root.master-state != 2: Button {
-                                    text: @tr("Set password…");
-                                    focus-request: root.master-focus;
-                                    enabled: root.master-state == 1 && root.master-mode == MasterMode.closed;
-                                    clicked => { root.open-master(MasterMode.set); }
-                                    changed has-focus => {
-                                        if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
-                                    }
-                                }
-                                if root.master-state == 2 && !root.master-locked: Button {
-                                    text: @tr("Lock now");
-                                    enabled: root.master-mode == MasterMode.closed;
-                                    clicked => { root.master-lock-requested(); }
-                                    changed has-focus => {
-                                        if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
-                                    }
-                                }
-                                if root.master-state == 2 && root.master-locked: Button {
-                                    text: @tr("Unlock…");
-                                    clicked => { root.master-unlock-requested(); }
-                                    changed has-focus => {
-                                        if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
-                                    }
-                                }
+                                // One button for both: it keeps the keyboard when the lock changes.
                                 if root.master-state == 2: Button {
-                                    text: @tr("Change…");
+                                    text: root.master-locked ? @tr("Unlock…") : @tr("Lock now");
+                                    enabled: root.master-locked || root.master-mode == MasterMode.closed;
+                                    clicked => {
+                                        if (root.master-locked) { root.master-unlock-requested(); } else { root.master-lock-requested(); }
+                                    }
+                                    changed has-focus => {
+                                        if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                                    }
+                                }
+                                // One button for both: it stays when the password is set or removed, so the form can hand
+                                // it the keyboard again.
+                                Button {
+                                    text: root.master-state == 2 ? @tr("Change…") : @tr("Set password…");
                                     focus-request: root.master-focus;
-                                    enabled: root.master-mode == MasterMode.closed;
-                                    clicked => { root.open-master(MasterMode.change); }
+                                    enabled: (root.master-state == 1 || root.master-state == 2) && root.master-mode == MasterMode.closed;
+                                    clicked => { root.open-master(root.master-state == 2 ? MasterMode.change : MasterMode.set); }
                                     changed has-focus => {
                                         if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
                                     }
@@ -1915,6 +2025,7 @@ export component SettingsPage inherits Window {
                             current: root.moment-index[0];
                             custom: root.moment-custom[0];
                             error: root.moment-error[0];
+                            example: root.moment-previews[0][5];
                             chosen(i) => { root.moment-chosen(0, i); }
                             custom-edited(t) => { root.moment-custom-edited(0, t); }
                             reveal(y, h) => { root.reveal-field(y, h); }
@@ -1926,6 +2037,7 @@ export component SettingsPage inherits Window {
                             current: root.moment-index[1];
                             custom: root.moment-custom[1];
                             error: root.moment-error[1];
+                            example: root.moment-previews[1][3];
                             chosen(i) => { root.moment-chosen(1, i); }
                             custom-edited(t) => { root.moment-custom-edited(1, t); }
                             reveal(y, h) => { root.reveal-field(y, h); }
@@ -1937,6 +2049,7 @@ export component SettingsPage inherits Window {
                             current: root.moment-index[2];
                             custom: root.moment-custom[2];
                             error: root.moment-error[2];
+                            example: root.moment-previews[2][5];
                             chosen(i) => { root.moment-chosen(2, i); }
                             custom-edited(t) => { root.moment-custom-edited(2, t); }
                             reveal(y, h) => { root.reveal-field(y, h); }
@@ -2002,7 +2115,7 @@ export component SettingsPage inherits Window {
                             title: @tr("Backup folder");
                             search-also: @tr("restore backup damaged recover");
                             description: root.backup-folder;
-                            Button {
+                            choose-folder := Button {
                                 text: @tr("Choose folder…");
                                 icon: Icons.folder;
                                 enabled: root.has-data-folder && !root.backup-busy;
@@ -2014,7 +2127,11 @@ export component SettingsPage inherits Window {
                             if !root.backup-folder-default: Button {
                                 text: @tr("Use the default");
                                 enabled: root.has-data-folder && !root.backup-busy;
-                                clicked => { root.backup-folder-reset-requested(); }
+                                clicked => {
+                                    // This button goes with the choice it undoes.
+                                    if (self.has-focus) { choose-folder.focus(); }
+                                    root.backup-folder-reset-requested();
+                                }
                                 changed has-focus => {
                                     if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
                                 }
@@ -2119,7 +2236,7 @@ export component SettingsPage inherits Window {
                                                 if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
                                             }
                                         }
-                                        Button {
+                                        delete-backup := Button {
                                             icon: Icons.trash;
                                             text: root.backup-delete-pending == i ? (i == 0 && backup.kind != 5 ? @tr("Delete newest for good") : @tr("Delete for good")) : @tr("Delete");
                                             variant: root.backup-delete-pending == i ? ButtonVariant.danger : ButtonVariant.ghost;
@@ -2146,7 +2263,10 @@ export component SettingsPage inherits Window {
                                             text: @tr("Cancel");
                                             variant: ButtonVariant.ghost;
                                             a11y-label: @tr("Cancel deleting the backup of {}", backup.date);
-                                            clicked => { root.backup-delete-pending = -1; }
+                                            clicked => {
+                                                if (self.has-focus) { delete-backup.focus(); }
+                                                root.backup-delete-pending = -1;
+                                            }
                                             changed has-focus => {
                                                 if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
                                             }
@@ -2225,7 +2345,15 @@ export component SettingsPage inherits Window {
                                 }
                             }
                         }
-                        if root.import-choosing && !root.import-open: VerticalLayout {
+                        if root.import-choosing && !root.import-open: chooser := VerticalLayout {
+                            Timer {
+                                interval: 2ms;
+                                running: root.show-chooser;
+                                triggered => {
+                                    root.show-chooser = false;
+                                    root.reveal-field(chooser.absolute-position.y, chooser.height);
+                                }
+                            }
                             spacing: Space.s2;
                             accessible-role: groupbox;
                             accessible-label: @tr("Choose what to import");
@@ -2432,9 +2560,9 @@ export component SettingsPage inherits Window {
                             if root.import-warnings.length > 0: VerticalLayout {
                                 spacing: Space.s1;
                                 accessible-role: groupbox;
-                                accessible-label: @tr("Will not be imported");
+                                accessible-label: @tr("Left out or changed");
                                 Text {
-                                    text: @tr("Will not be imported");
+                                    text: @tr("Left out or changed");
                                     color: Theme.text-primary;
                                     font-family: Fonts.sans;
                                     font-size: Type.sm;
@@ -2473,7 +2601,10 @@ export component SettingsPage inherits Window {
                                     text: root.import-confirm-label;
                                     variant: ButtonVariant.primary;
                                     enabled: root.import-items > 0 || root.import-boards > 0 || root.import-mended > 0 || root.import-left-out-open;
-                                    clicked => { root.import-confirmed(); }
+                                    clicked => {
+                                        root.return-later = root.import-restore && root.opener >= 0;
+                                        root.import-confirmed();
+                                    }
                                     changed has-focus => {
                                         if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
                                     }
@@ -2611,9 +2742,16 @@ export component SettingsPage inherits Window {
         kind: root.toast-kind;
         phase: root.toast-phase;
         undo-label: root.toast-undo-label;
-        undo => { root.toast-undo(); }
+        undo => {
+            if (self.button-focus) { scope.focus(); }
+            root.toast-undo();
+        }
         hover-changed(h) => { root.toast-hover-changed(h); }
-        dismissed => { root.toast-dismissed(); }
+        // The message goes with its button: the page takes the keyboard first.
+        dismissed => {
+            if (self.button-focus) { scope.focus(); }
+            root.toast-dismissed();
+        }
         width: min(self.preferred-width, 480px * SystemLook.text-scale, root.width - 2 * Space.s4);
         height: self.preferred-height;
         x: (root.width - self.width) / 2;

@@ -2559,3 +2559,24 @@ fn the_undo_of_an_expansion_waits_for_the_paste_still_restoring_the_clipboard() 
         w.ctl.services().clipboard.log
     );
 }
+
+/// Blind round 7, L5: Details kept "Used: Never" after a paste (a use does not reload the cached library).
+#[test]
+fn details_counts_a_paste_at_once() {
+    let mut w = world_with(
+        Some(outlook()),
+        Settings {
+            main_detail_open: true,
+            ..Settings::default()
+        },
+    );
+    w.ctl
+        .main_select(0, crate::main_window::SelectMode::Replace);
+    let before = w.ctl.main_screen().detail.expect("details");
+    assert_eq!((before.use_count, before.last_used.as_str()), (0, ""));
+    let _ = w.ctl.main_action(crate::controller::MainAction::Use, 0);
+    w.ctl.drain_paste();
+    let after = w.ctl.main_screen().detail.expect("details");
+    assert_eq!(after.use_count, 1);
+    assert!(!after.last_used.is_empty(), "Used: Never");
+}

@@ -31,9 +31,12 @@ where
     /// move to the Trash, with an Undo toast.
     pub fn main_delete_list_at(&mut self, index: usize, delete_items: bool) {
         self.main_fresh();
-        let Some(id) = self.main.lists().get(index).map(|l| l.id) else {
-            return;
-        };
+        if let Some(id) = self.main.lists().get(index).map(|l| l.id) {
+            self.main_delete_list_by(id, delete_items);
+        }
+    }
+
+    pub(super) fn main_delete_list_by(&mut self, id: ListId, delete_items: bool) {
         let contents = if delete_items {
             super::boards::ListContents::Delete
         } else {
@@ -215,7 +218,6 @@ where
         } else if let Some(key) = MainModel::sort_key(self.main.section()) {
             self.update_settings(|s| s.set_section_sort(&key, sort));
             self.main.set_section_sorts(self.settings.section_sorts());
-            self.main.set_cursor(0);
         }
     }
 

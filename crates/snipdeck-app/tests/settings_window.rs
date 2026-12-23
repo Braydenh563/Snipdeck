@@ -304,6 +304,8 @@ fn rig_on(store: Store, dir: tempfile::TempDir, with_data_dir: bool) -> Rig {
 }
 
 fn rig() -> Rig {
+    // Every test shares one UI thread: forget the language an earlier one chose.
+    snipdeck_app::language::set_shown("");
     rig_on(
         demo::store(now()).expect("demo"),
         tempfile::tempdir().expect("dir"),
@@ -730,15 +732,15 @@ fn the_date_format_rows_set_the_setting_and_show_each_choice_written_out() {
         for kind in 0..3 {
             assert_eq!(r.ui.get_moment_index().row_data(kind), Some(0));
         }
-        // The previews come from the fixed clock (2026-10-17 10:30 UTC; the day may differ by zone).
-        assert!(preview(0, 1).starts_with("2026-10-"), "{}", preview(0, 1));
+        // The previews show one fixed sample (31 January 2026), so day first and month first differ on any day.
+        assert!(preview(0, 1) == "2026-01-31", "{}", preview(0, 1));
         assert_eq!(preview(1, 1).len(), 5, "ISO time is HH:MM");
         assert!(
-            preview(0, 4).ends_with(" October 2026"),
+            preview(0, 4).ends_with(" January 2026"),
             "{}",
             preview(0, 4)
         );
-        assert!(preview(2, 1).starts_with("2026-10-"), "{}", preview(2, 1));
+        assert!(preview(2, 1).starts_with("2026-01-31"), "{}", preview(2, 1));
         // Choosing a row stores it and the page shows it.
         r.ui.invoke_moment_chosen(0, 1);
         assert_eq!(
@@ -1266,6 +1268,138 @@ fn the_welcome_tour_tests_a_shortcut_and_leaving_the_step_ends_the_test() {
         tour.invoke_hotkey_test_requested(0);
         tour.invoke_next_requested();
         assert_eq!(r.ctl.borrow().hotkey_test(), None);
+    });
+}
+
+// Audit round 6, row 37: Windows hands a registered chord to its owner alone, so while a field listens for a new
+// shortcut Snipdeck's own are released. The recorder then hears the chord and names the shortcut that has it.
+
+/// Starts recording in the first shortcut field of `ui`, as a screen reader or a click does.
+fn record_first<C: ComponentHandle>(ui: &C) {
+    let label = "Show or hide the Panel";
+    let field = element(ui, label, AccessibleRole::Button);
+    field.invoke_accessible_default_action();
+    slint::platform::update_timers_and_animations();
+    assert!(
+        element(ui, label, AccessibleRole::Button)
+            .accessible_description()
+            .is_some_and(|d| d.contains("Press the new shortcut")),
+        "the field listens"
+    );
+}
+
+/// Presses the shortcut of "Paste the next" in this rig, Ctrl+Shift+U.
+fn press_paste_next_chord(window: &slint::Window) {
+    use slint::platform::Key;
+    support::chord(window, &[Key::Control, Key::Shift], "U");
+    slint::platform::update_timers_and_animations();
+}
+
+#[test]
+fn recording_a_shortcut_that_is_in_use_names_its_owner_instead_of_running_it() {
+    on_ui_thread(|| {
+        let r = rig();
+        let chords = r.ctl.borrow().settings().hotkeys.clone();
+        assert_eq!(
+            chords.paste_next, "Ctrl+Shift+U",
+            "the chord this test presses"
+        );
+        let _ = r.host.apply_hotkeys(&chords);
+        let all = r.host.hotkeys.borrow().registered.len();
+        assert!(all >= 3);
+        record_first(&r.ui);
+        assert_eq!(
+            r.host.hotkeys.borrow().registered.len(),
+            0,
+            "released, so the chord reaches the field"
+        );
+        // One that was already on its way does nothing.
+        assert_eq!(r.ctl.borrow_mut().on_hotkey(HotkeyAction::Picker), []);
+        assert!(r.ctl.borrow().view().picker.is_none());
+
+        press_paste_next_chord(r.ui.window());
+        let row = r.ui.get_hotkeys().row_data(0).unwrap();
+        assert!(!row.conflict.is_empty(), "the field says who has it");
+        assert_eq!(
+            r.ctl.borrow().settings().hotkeys.toggle_panel,
+            chords.toggle_panel
+        );
+        assert_eq!(
+            r.host.hotkeys.borrow().registered.len(),
+            all,
+            "all are back"
+        );
+        let effects = r.ctl.borrow_mut().on_hotkey(HotkeyAction::TogglePanel);
+        assert!(!effects.is_empty(), "and work: {effects:?}");
+    });
+}
+
+#[test]
+fn every_way_out_of_a_recording_brings_the_shortcuts_back() {
+    on_ui_thread(|| {
+        type Leave = (&'static str, fn(&Rig));
+        let ways: [Leave; 4] = [
+            ("Esc", |r| {
+                support::press(r.ui.window(), &support::key(slint::platform::Key::Escape));
+            }),
+            ("another window", |r| {
+                r.ui.window()
+                    .dispatch_event(slint::platform::WindowEvent::WindowActiveChanged(false));
+            }),
+            ("the page's Close", |r| r.ui.invoke_close_requested()),
+            ("the title bar's X", |r| {
+                r.ui.window()
+                    .dispatch_event(slint::platform::WindowEvent::CloseRequested);
+            }),
+        ];
+        for (name, leave) in ways {
+            let r = rig();
+            let chords = r.ctl.borrow().settings().hotkeys.clone();
+            let _ = r.host.apply_hotkeys(&chords);
+            let all = r.host.hotkeys.borrow().registered.len();
+            r.ui.window()
+                .dispatch_event(slint::platform::WindowEvent::WindowActiveChanged(true));
+            record_first(&r.ui);
+            assert_eq!(r.host.hotkeys.borrow().registered.len(), 0, "{name}");
+            leave(&r);
+            slint::platform::update_timers_and_animations();
+            assert_eq!(r.host.hotkeys.borrow().registered.len(), all, "{name}");
+            assert!(!r.ctl.borrow().hotkey_recording(), "{name}");
+        }
+    });
+}
+
+#[test]
+fn a_recording_leaves_paused_shortcuts_paused() {
+    on_ui_thread(|| {
+        let r = rig();
+        let _ = r.ctl.borrow_mut().on_tray(TrayEvent::HotkeysPaused(true));
+        record_first(&r.ui);
+        support::press(r.ui.window(), &support::key(slint::platform::Key::Escape));
+        slint::platform::update_timers_and_animations();
+        assert_eq!(r.host.hotkeys.borrow().registered.len(), 0);
+        assert!(r.ctl.borrow().hotkeys_paused());
+    });
+}
+
+#[test]
+fn leaving_the_tours_shortcut_step_while_recording_brings_the_shortcuts_back() {
+    on_ui_thread(|| {
+        let r = rig();
+        let tour = snipdeck_ui::OnboardingWindow::new().expect("tour window");
+        let host: Rc<dyn SettingsHost> = Rc::clone(&r.host) as Rc<dyn SettingsHost>;
+        let _binding = Controller::bind_onboarding(&r.ctl, &tour, host);
+        let chords = r.ctl.borrow().settings().hotkeys.clone();
+        let _ = r.host.apply_hotkeys(&chords);
+        let all = r.host.hotkeys.borrow().registered.len();
+        tour.show().expect("show");
+        tour.set_step(1);
+        slint::platform::update_timers_and_animations();
+        record_first(&tour);
+        assert_eq!(r.host.hotkeys.borrow().registered.len(), 0);
+        tour.invoke_next_requested();
+        assert_eq!(r.host.hotkeys.borrow().registered.len(), all);
+        assert!(!r.ctl.borrow().hotkey_recording());
     });
 }
 
@@ -2141,6 +2275,34 @@ fn the_recent_empty_states_link_opens_settings_at_the_privacy_section() {
         assert_eq!(filter.get_jump_target(), settings_binding::SECTION_PRIVACY);
         assert_eq!(filter.get_jump_seq(), 1);
         assert_eq!(filter.get_query().as_str(), "");
+    });
+}
+
+/// Round 7, M7: the section's switch is on screen once the page has settled, not scrolled past.
+#[test]
+fn the_recent_empty_states_link_shows_the_switch_it_names() {
+    on_ui_thread(|| {
+        let clock = FixedClock::new(now());
+        let ctl = controller_on(demo::store(now()).unwrap(), &clock);
+        let host: Rc<dyn SettingsHost> = Rc::new(FakeHost::default());
+        let settings_ui = SettingsUi::new(&ctl, None, host);
+        let main_ui = MainUi::new(&ctl);
+        main_ui.open().unwrap();
+        main_ui
+            .window()
+            .unwrap()
+            .invoke_privacy_settings_requested();
+        let page = settings_ui.window().expect("created");
+        page.window()
+            .set_size(slint::LogicalSize::new(640.0, 600.0));
+        for _ in 0..20 {
+            i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(50));
+        }
+        let switch = ElementHandle::find_by_accessible_label(&page, "Keep what you copy in Recent")
+            .find(|e| e.accessible_role() == Some(AccessibleRole::Switch))
+            .expect("the switch");
+        let y = switch.absolute_position().y;
+        assert!(y >= 0.0 && y + switch.size().height <= 600.0, "at {y}");
     });
 }
 
@@ -4257,6 +4419,80 @@ fn restore_cancel_and_backup_delete_hand_the_keyboard_on() {
     });
 }
 
+/// Blind round 7, L6: after restoring by keyboard the focus stays with the backup list, not on "Open data folder".
+#[test]
+fn a_finished_restore_keeps_the_keyboard_in_the_backup_list() {
+    on_ui_thread(|| {
+        // The library has lost an item since the backup, so there is something to restore.
+        let a = rig_on(
+            demo::store(now()).unwrap(),
+            tempfile::tempdir().unwrap(),
+            true,
+        );
+        a.ui.invoke_backup_now_requested();
+        let mut store = demo::store(now()).unwrap();
+        let gone = store
+            .all_items()
+            .unwrap()
+            .into_iter()
+            .find(|i| !i.sensitive);
+        store
+            .trash(Trashable::Item(gone.unwrap().id), now())
+            .unwrap();
+        let r = rig_on(store, a.dir, true);
+        slint::platform::update_timers_and_animations();
+        button_starting(&r, "Restore the backup of").invoke_accessible_default_action();
+        std::thread::sleep(std::time::Duration::from_millis(5));
+        slint::platform::update_timers_and_animations();
+        assert!(r.ui.get_import_open());
+        i_slint_backend_testing::ElementQuery::from_root(&r.ui)
+            .match_descendants()
+            .find_all()
+            .into_iter()
+            .find(|e| {
+                e.accessible_role() == Some(AccessibleRole::Button)
+                    && e.accessible_label().as_deref() == Some("Restore")
+            })
+            .expect("the preview's Restore")
+            .invoke_accessible_default_action();
+        for _ in 0..5 {
+            std::thread::sleep(std::time::Duration::from_millis(5));
+            slint::platform::update_timers_and_animations();
+        }
+        assert!(!r.ui.get_import_open());
+        let now = held(&r, "restoring a backup");
+        assert!(
+            now.starts_with("Restore the backup of"),
+            "the keyboard went to {now:?}"
+        );
+    });
+}
+
+/// Blind round 7, L14: the palette's "Import items" shows the sources to import from, not the top of Settings.
+#[test]
+fn the_import_command_shows_the_import_row() {
+    on_ui_thread(|| {
+        let r = rig();
+        let height = 600.0_f32;
+        r.ui.window()
+            .set_size(slint::LogicalSize::new(640.0, height));
+        r.ui.invoke_run_action(0);
+        for _ in 0..20 {
+            i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(50));
+        }
+        let first = button_starting(&r, "Import from: ");
+        let last = button_starting(&r, "Import from: PhraseExpress");
+        let (top, bottom) = (
+            first.absolute_position().y,
+            last.absolute_position().y + last.size().height,
+        );
+        assert!(
+            top >= 0.0 && bottom <= height,
+            "the sources are at {top}..{bottom}"
+        );
+    });
+}
+
 /// The owner's report: "I click Restore and nothing happens". With a week of backups on an ordinary
 /// window the preview opened far below the clicked row, and the click looked dead.
 #[test]
@@ -4545,6 +4781,54 @@ fn a_search_for_restore_or_damaged_finds_the_backups() {
             let row = element(&r.ui, "Backup folder", AccessibleRole::Groupbox);
             assert!(row.size().height > 0.0, "{word}");
         }
+    });
+}
+
+/// Audit 7, I7-2: the row of a program is drawn again on every change; its control keeps the keyboard, and a removed
+/// row hands it to the next one.
+#[test]
+fn a_changed_or_removed_program_leaves_the_keyboard_on_its_list() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.set_sections_built(9);
+        while r.ui.get_paste_rules().row_count() > 0 {
+            r.ui.invoke_paste_rule_removed(0);
+        }
+        for exe in ["one.exe", "two.exe"] {
+            r.ui.invoke_paste_rule_added(exe.into());
+            r.ui.invoke_no_history_app_added(exe.into());
+        }
+        slint::platform::update_timers_and_animations();
+        let after = |label: &str, with: Key| {
+            support::tab_to(r.ui.window(), label);
+            // Held a little too long: it still takes one row.
+            support::hold(r.ui.window(), &key(with));
+            slint::platform::update_timers_and_animations();
+            held(&r, label)
+        };
+        let choice = |r: &Rig| r.ui.get_paste_rules().row_data(0).expect("one.exe").choice;
+        let was = choice(&r);
+        support::tab_to(r.ui.window(), "Paste key for one.exe");
+        for step in [Key::Return, Key::DownArrow, Key::Return] {
+            press(r.ui.window(), &key(step));
+            slint::platform::update_timers_and_animations();
+        }
+        assert_ne!(choice(&r), was, "control: another key is chosen");
+        assert_eq!(held(&r, "another paste key"), "Paste key for one.exe");
+        assert_eq!(
+            after("Remove one.exe from the list", Key::Return),
+            "Remove two.exe from the list"
+        );
+        assert_eq!(
+            after("Remove two.exe from the list", Key::Return),
+            "Program to add"
+        );
+        // Only Recent's list has these two now.
+        assert_eq!(
+            after("Remove one.exe from the list", Key::Return),
+            "Remove two.exe from the list"
+        );
+        assert_eq!(r.ctl.borrow().settings().no_history_apps, ["two.exe"]);
     });
 }
 

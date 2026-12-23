@@ -13,7 +13,9 @@ import { Dialog, DialogVariant } from "components/dialog.slint";
 import { SelectField } from "components/form.slint";
 import { OverlayScrollbar } from "components/scrollbar.slint";
 import { TipHost, TipLayer } from "components/tip-host.slint";
+import { SentenceTexts } from "sentence_texts.slint";
 import { ListView } from "std-widgets.slint";
+import { SentenceTexts } from "sentence_texts.slint";
 
 export struct BoardEntry {
     name: string,
@@ -228,10 +230,16 @@ export component BoardManager inherits Window {
                     for board[i] in root.boards: Rectangle {
                         height: root.row-h;
                         background: root.cursor == i ? Theme.bg-hover : transparent;
+                        // In a contrast theme the hover fill is the plain window colour: the current row is ringed.
+                        border-width: SystemLook.high-contrast && root.cursor == i ? 2px : 0px;
+                        border-color: Theme.focus-ring;
                         accessible-role: list-item;
                         accessible-label: board.home ? @tr("{} (default)", board.name) : board.name;
                         // The reason a board cannot be deleted is read with the row: a disabled button is skipped by Tab.
-                        accessible-description: @tr("{n} list" | "{n} lists" % board.lists) + ", " + @tr("{n} item" | "{n} items" % board.items) + (root.boards.length < 2 ? ". " + @tr("The only board can’t be deleted") : board.home ? ". " + @tr("Snipdeck always keeps the default board") : "");
+                        property <string> counts: @tr("{n} list" | "{n} lists" % board.lists) + ", " + @tr("{n} item" | "{n} items" % board.items);
+                        accessible-description: root.boards.length < 2 ? SentenceTexts.join-stopped(self.counts, @tr("The only board can’t be deleted"))
+                            : board.home ? SentenceTexts.join-stopped(self.counts, @tr("Snipdeck always keeps the default board"))
+                            : self.counts;
 
                         // Dragging the row moves it by the rows the pointer passes (the buttons and keys do the same one step at a time).
                         property <int> drop-to: i;
@@ -315,7 +323,7 @@ export component BoardManager inherits Window {
                                     own-tooltip: true;
                                     toggle: true;
                                     active: board.start;
-                                    clicked => { if (!board.start) { root.start-requested(i); } }
+                                    clicked => { scope.focus(); if (!board.start) { root.start-requested(i); } }
                                 }
                             }
                             VerticalLayout {
@@ -324,7 +332,7 @@ export component BoardManager inherits Window {
                                     icon: Icons.pencil-simple;
                                     tooltip: @tr("Edit board {}", board.name);
                                     own-tooltip: true;
-                                    clicked => { root.edit-requested(i); }
+                                    clicked => { scope.focus(); root.cursor = i; root.edit-requested(i); }
                                 }
                             }
                             VerticalLayout {
@@ -334,7 +342,7 @@ export component BoardManager inherits Window {
                                     tooltip: @tr("Move board {} up", board.name);
                                     own-tooltip: true;
                                     enabled: i > 0;
-                                    clicked => { root.cursor = i - 1; root.move-requested(i, -1); }
+                                    clicked => { scope.focus(); root.cursor = i - 1; root.move-requested(i, -1); }
                                 }
                             }
                             VerticalLayout {
@@ -344,7 +352,7 @@ export component BoardManager inherits Window {
                                     tooltip: @tr("Move board {} down", board.name);
                                     own-tooltip: true;
                                     enabled: i + 1 < root.boards.length;
-                                    clicked => { root.cursor = i + 1; root.move-requested(i, 1); }
+                                    clicked => { scope.focus(); root.cursor = i + 1; root.move-requested(i, 1); }
                                 }
                             }
                             VerticalLayout {
@@ -356,7 +364,7 @@ export component BoardManager inherits Window {
                                     a11y-description: board.items == 0 ? @tr("The board has no items") : "";
                                     own-tooltip: true;
                                     enabled: board.items > 0;
-                                    clicked => { root.clear-requested(i); }
+                                    clicked => { scope.focus(); root.clear-requested(i); }
                                 }
                             }
                             VerticalLayout {
@@ -439,7 +447,7 @@ export component BoardManager inherits Window {
         undo-label: root.toast-undo-label;
         undo => { root.toast-undo(); scope.focus(); }
         hover-changed(h) => { root.toast-hover-changed(h); }
-        dismissed => { root.toast-dismissed(); }
+        dismissed => { if (self.button-focus) { scope.focus(); } root.toast-dismissed(); }
         width: min(self.preferred-width, 480px * SystemLook.text-scale, root.width - 2 * Space.s4);
         height: self.preferred-height;
         x: (root.width - self.width) / 2;

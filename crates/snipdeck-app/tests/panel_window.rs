@@ -12,7 +12,10 @@
 use std::{cell::RefCell, rc::Rc, time::Duration};
 
 use i_slint_backend_testing::{AccessibleRole, ElementHandle, ElementQuery};
-use slint::{ComponentHandle, Model, platform::Key};
+use slint::{
+    ComponentHandle, Model,
+    platform::{Key, WindowEvent},
+};
 use snipdeck_app::{
     binding::Binding,
     controller::{
@@ -35,7 +38,7 @@ use snipdeck_platform::{
     testing::{FakeClipboard, FakeKeyboard, FakeTiming},
     tray::TrayEvent,
 };
-use snipdeck_store::{ItemRepo, Store};
+use snipdeck_store::{BoardRepo, ItemRepo, ListRepo, Store, TrashRepo};
 use snipdeck_ui::PanelWindow;
 
 #[path = "support/mod.rs"]
@@ -194,7 +197,7 @@ fn click(window: &slint::Window, element: &ElementHandle) {
     let size = element.size();
     let position = slint::LogicalPosition::new(at.x + size.width / 2.0, at.y + size.height / 2.0);
     let button = slint::platform::PointerEventButton::Left;
-    window.dispatch_event(slint::platform::WindowEvent::PointerMoved { position });
+    window.dispatch_event(WindowEvent::PointerMoved { position });
     window.dispatch_event(slint::platform::WindowEvent::PointerPressed { position, button });
     i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(50));
     window.dispatch_event(slint::platform::WindowEvent::PointerReleased { position, button });
@@ -1392,7 +1395,7 @@ fn drag_onto(r: &Rig, from: usize, onto: usize, down: f32) {
     end.y += to.size().height * down;
     let button = slint::platform::PointerEventButton::Left;
     let send = |e| r.window().dispatch_event(e);
-    send(slint::platform::WindowEvent::PointerMoved { position: start });
+    send(WindowEvent::PointerMoved { position: start });
     send(slint::platform::WindowEvent::PointerPressed {
         position: start,
         button,
@@ -1400,7 +1403,7 @@ fn drag_onto(r: &Rig, from: usize, onto: usize, down: f32) {
     for step in 1..=10_u8 {
         let y = start.y + (end.y - start.y) * f32::from(step) / 10.0;
         let position = slint::LogicalPosition::new(start.x, y);
-        send(slint::platform::WindowEvent::PointerMoved { position });
+        send(WindowEvent::PointerMoved { position });
         i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(30));
     }
     send(slint::platform::WindowEvent::PointerReleased {
@@ -1470,7 +1473,7 @@ fn a_drag_after_the_panels_rows_changed_places_moves_the_card_under_the_pointer(
 
 /// Moves the pointer to `position` and lets the hover timers (the tooltip's delay) run.
 fn move_to(window: &slint::Window, position: slint::LogicalPosition) {
-    window.dispatch_event(slint::platform::WindowEvent::PointerMoved { position });
+    window.dispatch_event(WindowEvent::PointerMoved { position });
     i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(700));
     slint::platform::update_timers_and_animations();
 }
@@ -1478,7 +1481,7 @@ fn move_to(window: &slint::Window, position: slint::LogicalPosition) {
 /// A left click at `position`, the way the winit backend delivers one.
 fn click_at(window: &slint::Window, position: slint::LogicalPosition) {
     let button = slint::platform::PointerEventButton::Left;
-    window.dispatch_event(slint::platform::WindowEvent::PointerMoved { position });
+    window.dispatch_event(WindowEvent::PointerMoved { position });
     window.dispatch_event(slint::platform::WindowEvent::PointerPressed { position, button });
     i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(50));
     window.dispatch_event(slint::platform::WindowEvent::PointerReleased { position, button });
@@ -1838,7 +1841,7 @@ fn pause_hotkeys_is_checked_while_paused() {
 }
 
 /// The footer's lock mark: none without a password, open while unlocked (a click locks), closed
-/// while locked. The menu offers "Lock now" only while unlocked.
+/// while locked (a click asks for the unlock). The menu offers "Lock now" only while unlocked.
 #[test]
 fn the_lock_mark_and_lock_now_show_the_lock_state_and_lock() {
     on_ui_thread(|| {
@@ -1851,7 +1854,7 @@ fn the_lock_mark_and_lock_now_show_the_lock_state_and_lock() {
             .any(|e| e.accessible_role() == Some(AccessibleRole::Button))
         };
         let closed = |r: &Rig| {
-            ElementHandle::find_by_accessible_label(&r.ui, "Sensitive items are locked.")
+            ElementHandle::find_by_accessible_label(&r.ui, "Unlock")
                 .any(|e| e.accessible_role() == Some(AccessibleRole::Button))
         };
         let lock_row = snipdeck_app::controller::APP_MENU
@@ -1936,7 +1939,7 @@ fn a_press_on_the_right_edge_asks_the_host_to_resize_from_that_edge() {
         slint::platform::update_timers_and_animations();
         let position = right_grip(&r);
         r.window()
-            .dispatch_event(slint::platform::WindowEvent::PointerMoved { position });
+            .dispatch_event(WindowEvent::PointerMoved { position });
         r.window()
             .dispatch_event(slint::platform::WindowEvent::PointerPressed {
                 position,
@@ -2177,10 +2180,9 @@ fn resting_the_pointer_on_the_handle_opens_the_panel_after_the_hover_delay() {
         asked(&r);
         r.host.calls.borrow_mut().clear();
         let at_handle = centre(&handle(&r));
-        r.window()
-            .dispatch_event(slint::platform::WindowEvent::PointerMoved {
-                position: at_handle,
-            });
+        r.window().dispatch_event(WindowEvent::PointerMoved {
+            position: at_handle,
+        });
         slint::platform::update_timers_and_animations();
         assert!(r.ctl.borrow().dock_needs_tick(), "the delay is running");
 
@@ -2207,10 +2209,9 @@ fn leaving_the_handle_before_the_delay_keeps_it_collapsed() {
         let r = docked_rig(DockTrigger::Hover);
         r.binding.hotkey(HotkeyAction::TogglePanel);
         let at_handle = centre(&handle(&r));
-        r.window()
-            .dispatch_event(slint::platform::WindowEvent::PointerMoved {
-                position: at_handle,
-            });
+        r.window().dispatch_event(WindowEvent::PointerMoved {
+            position: at_handle,
+        });
         slint::platform::update_timers_and_animations();
         r.window()
             .dispatch_event(slint::platform::WindowEvent::PointerExited);
@@ -2228,10 +2229,9 @@ fn a_click_on_the_handle_opens_the_panel_when_the_trigger_has_click() {
         r.binding.hotkey(HotkeyAction::TogglePanel);
         // Resting on it does nothing with a click-only trigger.
         let at_handle = centre(&handle(&r));
-        r.window()
-            .dispatch_event(slint::platform::WindowEvent::PointerMoved {
-                position: at_handle,
-            });
+        r.window().dispatch_event(WindowEvent::PointerMoved {
+            position: at_handle,
+        });
         pass(&r, 600);
         assert_eq!(size(&r), (STRIP.w, STRIP.h));
         click(r.window(), &handle(&r));
@@ -2249,10 +2249,9 @@ fn the_open_panel_collapses_after_the_pointer_has_left_it_for_the_leave_delay() 
         let row = ElementHandle::find_by_accessible_label(&r.ui, "Items")
             .next()
             .expect("the list");
-        r.window()
-            .dispatch_event(slint::platform::WindowEvent::PointerMoved {
-                position: centre(&row),
-            });
+        r.window().dispatch_event(WindowEvent::PointerMoved {
+            position: centre(&row),
+        });
         slint::platform::update_timers_and_animations();
         pass(&r, 1000);
         assert_eq!(size(&r), (OPEN.w, OPEN.h), "hovered, so it stays open");
@@ -2278,13 +2277,13 @@ fn coming_back_to_the_panel_in_time_keeps_it_open() {
         let r = docked_rig(DockTrigger::Both);
         let inside = slint::LogicalPosition::new(100.0, 200.0);
         r.window()
-            .dispatch_event(slint::platform::WindowEvent::PointerMoved { position: inside });
+            .dispatch_event(WindowEvent::PointerMoved { position: inside });
         slint::platform::update_timers_and_animations();
         r.window()
             .dispatch_event(slint::platform::WindowEvent::PointerExited);
         pass(&r, 200);
         r.window()
-            .dispatch_event(slint::platform::WindowEvent::PointerMoved { position: inside });
+            .dispatch_event(WindowEvent::PointerMoved { position: inside });
         pass(&r, 2000);
         assert_eq!(size(&r), (OPEN.w, OPEN.h));
     });
@@ -3359,7 +3358,6 @@ fn the_list_keeps_its_scroll_offset_after_a_save_and_after_a_move() {
 const AUDIT_LISTS: [&str; 3] = ["Getting started", "Snippets", "Customer replies"];
 
 fn audit_rig() -> Rig {
-    use snipdeck_store::{BoardRepo, ListRepo};
     let mut store = demo::store(now()).expect("demo store");
     let board = store.boards().expect("boards").remove(0);
     for (mut list, name) in store
@@ -3829,7 +3827,7 @@ fn quick_click(window: &slint::Window, element: &ElementHandle) {
     let size = element.size();
     let position = slint::LogicalPosition::new(at.x + size.width / 2.0, at.y + size.height / 2.0);
     let button = slint::platform::PointerEventButton::Left;
-    window.dispatch_event(slint::platform::WindowEvent::PointerMoved { position });
+    window.dispatch_event(WindowEvent::PointerMoved { position });
     window.dispatch_event(slint::platform::WindowEvent::PointerPressed { position, button });
     i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(50));
     window.dispatch_event(slint::platform::WindowEvent::PointerReleased { position, button });
@@ -3942,7 +3940,24 @@ fn escape_from_the_more_and_board_menus_returns_to_their_buttons() {
 
         // A click outside still goes back to typing.
         open_menu(&r);
-        click_at(r.window(), centre(&r.window_element_for_row()));
+        let menu = ElementHandle::find_by_accessible_label(&r.ui, "Panel menu")
+            .next()
+            .expect("the menu");
+        let outside = slint::LogicalPosition::new(
+            menu.absolute_position().x / 2.0,
+            centre(&r.window_element_for_row()).y,
+        );
+        assert!(outside.x > 1.0, "control: room beside the menu");
+        // Its edge is still the menu, and so is a grey row: nothing behind it is clicked.
+        click_at(
+            r.window(),
+            slint::LogicalPosition::new(
+                menu.absolute_position().x + 2.0,
+                menu.absolute_position().y + 2.0,
+            ),
+        );
+        assert!(r.ui.get_app_menu_open(), "a click on the menu's edge");
+        click_at(r.window(), outside);
         assert!(!r.ui.get_app_menu_open());
         assert_ne!(assert_focus(&r, "a click outside the More menu"), "More");
     });
@@ -4049,6 +4064,292 @@ fn a_one_character_cjk_search_waits_for_the_next_key_and_any_act_runs_it_first()
             "retry",
             "the held one was dropped"
         );
+    });
+}
+
+fn enter_on(r: &Rig, label: &str) -> String {
+    for _ in 0..120 {
+        if focus_label(r.window()).is_some_and(|l| l.starts_with(label)) {
+            press(r.window(), &key(Key::Return));
+            slint::platform::update_timers_and_animations();
+            i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(900));
+            r.binding.redraw();
+            slint::platform::update_timers_and_animations();
+            return focus_label(r.window()).unwrap_or_default();
+        }
+        press(r.window(), &key(Key::Tab));
+        slint::platform::update_timers_and_animations();
+    }
+    "NOT REACHED".into()
+}
+
+/// Enter or Space held on "Done" is not meant for the row the keyboard goes back to.
+#[test]
+fn a_key_held_on_done_does_not_use_the_selected_row() {
+    on_ui_thread(|| {
+        for k in [Key::Return, Key::Space] {
+            let r = rig();
+            r.ui.invoke_select_mode_changed(true);
+            r.binding.redraw();
+            slint::platform::update_timers_and_animations();
+            for _ in 0..120 {
+                if focus_label(r.window()).as_deref() == Some("Done") {
+                    break;
+                }
+                press(r.window(), &key(Key::Tab));
+                slint::platform::update_timers_and_animations();
+            }
+            assert_eq!(focus_label(r.window()).as_deref(), Some("Done"), "control");
+            support::hold(r.window(), &key(k));
+            slint::platform::update_timers_and_animations();
+            assert!(!r.ui.get_select_mode(), "control: Done was pressed");
+            assert_eq!(r.ctl.borrow().services().keyboard.sent.len(), 0);
+            assert_eq!(r.ctl.borrow().services().clipboard.written.len(), 0);
+            assert_eq!(*r.effects.borrow(), [], "nothing pasted or opened");
+            press(r.window(), &key(Key::Return));
+            assert_eq!(
+                r.ctl.borrow().services().keyboard.sent.len(),
+                1,
+                "control: a fresh Enter pastes"
+            );
+        }
+    });
+}
+
+#[test]
+fn panel_strips_hand_the_keyboard_on_when_they_go() {
+    on_ui_thread(|| {
+        let mut seen: Vec<(&str, String, String)> = Vec::new();
+        let mut note = |at: &'static str, r: &Rig, now: String| {
+            // The Panel's resting place has no spoken name: tell it from nothing by a key that only the Panel takes.
+            chord(r.window(), &[Key::Control], "f");
+            slint::platform::update_timers_and_animations();
+            seen.push((at, now, focus_label(r.window()).unwrap_or_default()));
+        };
+        let strip = |delete: bool| {
+            let r = rig();
+            if delete {
+                r.ctl.borrow_mut().panel_delete_mode(true);
+            } else {
+                r.ui.invoke_select_mode_changed(true);
+            }
+            r.binding.redraw();
+            slint::platform::update_timers_and_animations();
+            r
+        };
+        let r = strip(false);
+        let now = enter_on(&r, "Done");
+        note("Panel, select strip: Done", &r, now);
+        let r = strip(true);
+        let now = enter_on(&r, "Done");
+        note("Panel, delete strip: Done", &r, now);
+        let r = strip(true);
+        let now = enter_on(&r, "Select items");
+        note("Panel, delete strip: Select", &r, now);
+        let r = rig();
+        r.ui.invoke_select_mode_changed(true);
+        r.ui.invoke_select_all_requested();
+        r.binding.redraw();
+        slint::platform::update_timers_and_animations();
+        let now = enter_on(&r, "Clear selection");
+        note("Panel, selection bar: Clear selection", &r, now);
+        let lost: Vec<_> = seen
+            .iter()
+            .filter(|(_, now, find)| now.is_empty() && find.is_empty())
+            .map(|s| s.0)
+            .collect();
+        let skipped = seen.iter().any(|s| s.1 == "NOT REACHED");
+        assert!(
+            lost.is_empty() && !skipped,
+            "nothing has the keyboard after: {lost:?}; [place, now, after Ctrl+F] {seen:#?}"
+        );
+    });
+}
+
+/// The safety net in the Panel: a strip that goes with the focused button gives the keyboard back.
+#[test]
+fn focus_walk_a_redraw_that_takes_the_focused_control_gives_the_keyboard_back() {
+    on_ui_thread(|| {
+        let r = rig();
+        // The Panel has the keyboard.
+        r.window()
+            .dispatch_event(slint::platform::WindowEvent::WindowActiveChanged(true));
+        r.ui.invoke_select_mode_changed(true);
+        r.binding.redraw();
+        slint::platform::update_timers_and_animations();
+        for _ in 0..120 {
+            if focus_label(r.window()).as_deref() == Some("Done") {
+                break;
+            }
+            press(r.window(), &key(Key::Tab));
+            slint::platform::update_timers_and_animations();
+        }
+        assert_eq!(focus_label(r.window()).as_deref(), Some("Done"), "control");
+        // Not through the button: the host's redraw alone takes the strip away.
+        r.ui.invoke_modes_ended();
+        for _ in 0..2 {
+            i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(900));
+            r.binding.redraw();
+            let _ = ElementHandle::find_by_accessible_label(&r.ui, "Done").count();
+            slint::platform::update_timers_and_animations();
+        }
+        chord(r.window(), &[Key::Control], "f");
+        slint::platform::update_timers_and_animations();
+        assert!(
+            focus_label(r.window()).is_some(),
+            "Ctrl+F is dead after the strip went"
+        );
+    });
+}
+
+/// Audit 7, blind test: a list that has been empty keeps its keys (the same as in Main).
+#[test]
+fn a_list_that_was_empty_keeps_undoing_with_the_keyboard() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.window().set_size(slint::LogicalSize::new(320.0, 480.0));
+        let settle = || {
+            slint::platform::update_timers_and_animations();
+            i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(900));
+            let _ = ElementQuery::from_root(&r.ui)
+                .match_descendants()
+                .find_all();
+            slint::platform::update_timers_and_animations();
+        };
+        r.binding.panel_focused(true);
+        settle();
+        let all = r.titles();
+        assert!(all.len() > 2, "control: {all:?}");
+        for left in (0..all.len()).rev() {
+            press(r.window(), &key(Key::Delete));
+            settle();
+            assert_eq!(r.titles().len(), left, "one Delete, one item");
+        }
+        for back in 1..=all.len() {
+            // The empty space over the footer, while there is some.
+            let at = slint::LogicalPosition::new(160.0, 400.0);
+            // The box for a new item, under the rows, takes a click for itself.
+            let covered = ElementQuery::from_root(&r.ui)
+                .match_descendants()
+                .find_all()
+                .iter()
+                .filter(|e| {
+                    e.accessible_role() == Some(AccessibleRole::ListItem)
+                        || e.accessible_label()
+                            .is_some_and(|l| l.starts_with("New item"))
+                })
+                .any(|e| {
+                    e.absolute_position().y <= at.y
+                        && at.y <= e.absolute_position().y + e.size().height
+                });
+            assert!(back > 2 || !covered, "control: empty space at {back}");
+            if !covered {
+                click_at(r.window(), at);
+                settle();
+            }
+            chord(r.window(), &[Key::Control], "z");
+            settle();
+            assert_eq!(
+                r.titles().len(),
+                back,
+                "Ctrl+Z number {back}, covered {covered}: {:?}, {:?}, {:?}, {}",
+                focus_label(r.window()),
+                r.effects.borrow(),
+                r.titles(),
+                r.ui.get_toast_text()
+            );
+        }
+        assert_eq!(r.titles(), all, "all of them, in their places");
+        press(r.window(), &key(Key::Home));
+        press(r.window(), &key(Key::DownArrow));
+        press(r.window(), &key(Key::Delete));
+        settle();
+        let mut rest = all.clone();
+        rest.remove(1);
+        assert_eq!(r.titles(), rest, "the arrows and Delete");
+    });
+}
+
+/// The same redraw while another program has the keyboard: giving a field the focus would ask for the foreground, so
+/// the net does nothing.
+#[test]
+fn focus_walk_a_redraw_never_takes_the_foreground_from_another_program() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.window()
+            .dispatch_event(slint::platform::WindowEvent::WindowActiveChanged(true));
+        r.ui.invoke_select_mode_changed(true);
+        r.binding.redraw();
+        slint::platform::update_timers_and_animations();
+        for _ in 0..120 {
+            if focus_label(r.window()).as_deref() == Some("Done") {
+                break;
+            }
+            press(r.window(), &key(Key::Tab));
+            slint::platform::update_timers_and_animations();
+        }
+        assert_eq!(focus_label(r.window()).as_deref(), Some("Done"), "control");
+        r.window()
+            .dispatch_event(slint::platform::WindowEvent::WindowActiveChanged(false));
+        asked(&r);
+        r.host.calls.borrow_mut().clear();
+        r.ui.invoke_modes_ended();
+        for _ in 0..2 {
+            i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(900));
+            r.binding.redraw();
+            let _ = ElementHandle::find_by_accessible_label(&r.ui, "Done").count();
+            slint::platform::update_timers_and_animations();
+        }
+        assert!(
+            !asked(&r).contains(&"activate"),
+            "a redraw took the foreground"
+        );
+    });
+}
+
+/// The Panel has one current row: the highlighted one is what Delete takes, after the rows change under it.
+#[test]
+fn the_highlighted_row_is_the_one_delete_takes() {
+    on_ui_thread(|| {
+        let mut bad = Vec::new();
+        for case in ["search cleared", "delete, undo", "deleted elsewhere"] {
+            let r = rig();
+            let down = || press(r.window(), &key(Key::DownArrow));
+            down();
+            down();
+            match case {
+                "search cleared" => {
+                    r.ui.invoke_query_changed("e".into());
+                    down();
+                    r.ui.invoke_query_changed("".into());
+                }
+                "delete, undo" => {
+                    press(r.window(), &key(Key::Delete));
+                    r.ctl.borrow_mut().undo();
+                    r.binding.redraw();
+                }
+                _ => {
+                    let mut ctl = r.ctl.borrow_mut();
+                    ctl.panel_delete_mode(true);
+                    ctl.panel_delete_row(0);
+                    ctl.panel_delete_mode(false);
+                    drop(ctl);
+                    r.binding.redraw();
+                }
+            }
+            let at = usize::try_from(r.ui.get_selected_index()).expect("a highlighted row");
+            let shown = r.titles()[at].clone();
+            let before = r.titles();
+            press(r.window(), &key(Key::Delete));
+            let after = r.titles();
+            let gone: Vec<String> = before.into_iter().filter(|t| !after.contains(t)).collect();
+            if gone != [shown.clone()] {
+                bad.push(format!(
+                    "{case}: highlighted {shown:?}, Delete took {gone:?}"
+                ));
+            }
+        }
+        assert!(bad.is_empty(), "{bad:#?}");
     });
 }
 
@@ -4185,5 +4486,536 @@ fn a_lock_leaves_a_quick_box_that_is_not_sensitive_alone() {
         slint::platform::update_timers_and_animations();
         assert_eq!(r.ui.get_quick_text(), "shopping list");
         assert!(readable(&r, "shopping list"));
+    });
+}
+
+/// A held Delete takes one row for one press: the key's repeats do nothing (blind round 7 retest).
+#[test]
+fn a_held_delete_takes_one_row() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.window().set_size(slint::LogicalSize::new(320.0, 480.0));
+        slint::platform::update_timers_and_animations();
+        let before = r.titles();
+        let text: slint::SharedString = key(Key::Delete).into();
+        r.window()
+            .dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
+        for _ in 0..4 {
+            slint::platform::update_timers_and_animations();
+            r.window()
+                .dispatch_event(WindowEvent::KeyPressRepeated { text: text.clone() });
+        }
+        r.window().dispatch_event(WindowEvent::KeyReleased { text });
+        assert_eq!(r.titles(), before[1..], "one row for one press");
+        press(r.window(), &key(Key::Delete));
+        assert_eq!(r.titles(), before[2..], "the next press works");
+    });
+}
+
+/// Review of P9b: a click on a strip button while another program has the keyboard takes nothing from it. The host
+/// parks the focus before such a press (`main.rs`), so any field the button handed it to would ask for the keyboard.
+#[test]
+fn focus_walk_the_strip_buttons_clicked_from_another_program_take_no_foreground() {
+    on_ui_thread(|| {
+        let mut took = Vec::new();
+        for name in ["Select items", "Done", "Move to Trash", "Clear selection"] {
+            let r = rig();
+            r.ui.invoke_select_mode_changed(true);
+            r.ui.invoke_select_all_requested();
+            r.binding.redraw();
+            slint::platform::update_timers_and_animations();
+            r.window()
+                .dispatch_event(slint::platform::WindowEvent::WindowActiveChanged(false));
+            r.ui.invoke_park_focus();
+            slint::platform::update_timers_and_animations();
+            asked(&r);
+            r.host.calls.borrow_mut().clear();
+            // The bulk bar comes after the strip, which has a "Move to Trash" of its own.
+            let button = ElementHandle::find_by_accessible_label(&r.ui, name)
+                .filter(|e| e.accessible_role() == Some(AccessibleRole::Button))
+                .last()
+                .unwrap_or_else(|| panic!("no button labelled {name:?}"));
+            click(r.window(), &button);
+            r.binding.redraw();
+            slint::platform::update_timers_and_animations();
+            if asked(&r).contains(&"activate") {
+                took.push(name);
+            }
+        }
+        assert_eq!(took, [""; 0], "took the foreground");
+    });
+}
+
+/// Lays the rows out, as painting would: rows that were made anew replace the old ones now.
+fn frame(r: &Rig) {
+    slint::platform::update_timers_and_animations();
+    i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(900));
+    slint::platform::update_timers_and_animations();
+    let _ = ElementQuery::from_root(&r.ui)
+        .match_descendants()
+        .find_all();
+    slint::platform::update_timers_and_animations();
+}
+
+/// One key as the Panel gets it from winit: the hook first (`keep_panel_keyboard` in `main.rs`), then Slint unless
+/// the hook swallowed it.
+fn hooked(r: &Rig, named: &slint::winit_030::winit::keyboard::Key, text: &str) {
+    let goes_on = snipdeck_app::repaint::keep_for_pressed(r.window(), named, || {
+        if !r.ui.invoke_resume_rename() {
+            r.ui.invoke_focus_search();
+        }
+    });
+    if matches!(goes_on, slint::winit_030::EventResult::Propagate) {
+        let text: slint::SharedString = text.into();
+        r.window()
+            .dispatch_event(slint::platform::WindowEvent::KeyPressed { text: text.clone() });
+        r.window()
+            .dispatch_event(slint::platform::WindowEvent::KeyReleased { text });
+    }
+    frame(r);
+}
+
+/// What the header's name field holds, while it is on screen.
+fn rename_text(r: &Rig) -> Option<String> {
+    ElementHandle::find_by_accessible_label(&r.ui, "Group name")
+        .next()
+        .and_then(|e| e.accessible_value())
+        .map(|v| v.to_string())
+}
+
+/// Re-review of P9b: a rename field wheeled out of view is still where the keys go, in the Panel too.
+#[test]
+fn focus_walk_delete_in_a_rename_scrolled_out_of_view_stays_in_the_field() {
+    on_ui_thread(|| {
+        use slint::winit_030::winit::keyboard::{Key as Winit, NamedKey};
+        for (delta, redraw) in [(-200.0, false), (-4000.0, false), (-200.0, true)] {
+            let mut store = demo::store(now()).expect("demo store");
+            let board = store.boards().expect("boards")[0].id;
+            let list = store.lists(board).expect("lists")[0].id;
+            for n in 0..40 {
+                let mut item = snipdeck_core::Item::new(
+                    list,
+                    format!("Filler {n:02}"),
+                    snipdeck_core::ItemKind::Text,
+                    now(),
+                );
+                item.preview = "filler".into();
+                let content = snipdeck_core::Content::Inline(
+                    snipdeck_core::Inline::new(b"filler".to_vec()).expect("inline"),
+                );
+                let formats =
+                    snipdeck_core::Formats::new(vec![snipdeck_core::Format::Text(content)])
+                        .expect("formats");
+                store
+                    .insert_item(&item, &formats, snipdeck_core::Placement::Last)
+                    .expect("insert");
+            }
+            let r = rig_on(store, true, Vec::new());
+            frame(&r);
+            group_first_two(&r);
+            frame(&r);
+            for c in ["a", "b"] {
+                hooked(&r, &Winit::Character(c.into()), c);
+            }
+            assert_eq!(rename_text(&r).as_deref(), Some("ab"), "control: typed");
+            let items = r.ctl.borrow().store().all_items().expect("items").len();
+            let wheel = |delta_y: f32| {
+                r.window()
+                    .dispatch_event(slint::platform::WindowEvent::PointerScrolled {
+                        position: slint::LogicalPosition::new(160.0, 250.0),
+                        delta_x: 0.0,
+                        delta_y,
+                    });
+                frame(&r);
+            };
+            wheel(delta);
+            assert_ne!(
+                rename_text(&r).as_deref(),
+                Some("ab"),
+                "control: {delta} takes the field out of view"
+            );
+            if redraw {
+                settle(&r);
+                frame(&r);
+            }
+            for _ in 0..2 {
+                hooked(&r, &Winit::Named(NamedKey::Delete), &key(Key::Delete));
+            }
+            let left = r.ctl.borrow().store().all_items().expect("items").len();
+            let trashed = r.ctl.borrow().store().trashed().expect("trash").len();
+            assert_eq!((trashed, left), (0, items), "{delta}: nothing was deleted");
+            assert_eq!(
+                rename_text(&r).as_deref(),
+                Some("ab"),
+                "{delta}: the edit is kept"
+            );
+            wheel(delta);
+            hooked(&r, &Winit::Character("c".into()), "c");
+            assert_eq!(
+                rename_text(&r).as_deref(),
+                Some("abc"),
+                "{delta}: the first letter"
+            );
+        }
+    });
+}
+
+/// The other half of the test above: with another app in front, a click on empty Panel space leaves the keyboard there.
+#[test]
+fn a_click_on_empty_space_does_not_take_the_keyboard_from_another_app() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.window().set_size(slint::LogicalSize::new(320.0, 480.0));
+        let settle = || {
+            slint::platform::update_timers_and_animations();
+            i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(900));
+            let _ = ElementQuery::from_root(&r.ui)
+                .match_descendants()
+                .find_all();
+            slint::platform::update_timers_and_animations();
+        };
+        settle();
+        for _ in 0..4 {
+            press(r.window(), &key(Key::Delete));
+            settle();
+        }
+        let left = r.titles().len();
+        assert!(left > 0, "control: a row to delete");
+        let empty = slint::LogicalPosition::new(160.0, 400.0);
+        // Shown without the keyboard, and after another app took it; the host sets the focus aside for a left press only.
+        for (came_and_went, left_button) in
+            [(false, true), (false, false), (true, true), (true, false)]
+        {
+            if came_and_went {
+                r.binding.panel_focused(true);
+                settle();
+                r.binding.panel_focused(false);
+            }
+            // The list had the focus when the keyboard went, or the first press set it aside.
+            settle();
+            if left_button {
+                r.ui.invoke_park_focus();
+            }
+            settle();
+            r.host.calls.borrow_mut().clear();
+            if left_button {
+                click_at(r.window(), empty);
+            } else {
+                for event in [
+                    slint::platform::WindowEvent::PointerPressed {
+                        position: empty,
+                        button: slint::platform::PointerEventButton::Right,
+                    },
+                    slint::platform::WindowEvent::PointerReleased {
+                        position: empty,
+                        button: slint::platform::PointerEventButton::Right,
+                    },
+                ] {
+                    r.window().dispatch_event(event);
+                }
+            }
+            settle();
+            assert_eq!(
+                asked(&r),
+                Vec::<&str>::new(),
+                "came and went {came_and_went}, left button {left_button}: the keyboard stays there"
+            );
+            assert!(r.ui.get_focus_parked());
+        }
+        // Once the Panel has the keyboard, the same click gives it to the list.
+        r.binding.panel_focused(true);
+        settle();
+        click_at(r.window(), empty);
+        settle();
+        assert!(r.ui.get_search_focused());
+        press(r.window(), &key(Key::Delete));
+        settle();
+        assert_eq!(r.titles().len(), left - 1);
+    });
+}
+
+/// The Panel on a list of its own with cards "Card 01" and on.
+fn rig_with_cards(count: usize) -> Rig {
+    use snipdeck_core::{Format, Formats, Item, ItemKind, List, Name, Placement};
+    use snipdeck_store::{BlobStore, BoardRepo, ListRepo};
+    let mut store = demo::store(now()).expect("demo store");
+    let board = store.boards().unwrap()[0].id;
+    let list = List::new(board, Name::new("Drag").unwrap(), now());
+    store.insert_list(&list, Placement::Last).unwrap();
+    for n in 1..=count {
+        let title = format!("Card {n:02}");
+        let text = store.put(title.as_bytes().to_vec()).unwrap();
+        let mut item = Item::new(list.id, title.clone(), ItemKind::Text, now());
+        item.title = title;
+        let formats = Formats::new(vec![Format::Text(text)]).unwrap();
+        store.insert_item(&item, &formats, Placement::Last).unwrap();
+    }
+    let r = rig_on(store, true, Vec::new());
+    let tab = r.ui.get_tabs().row_count() - 1;
+    r.ui.invoke_tab_selected(i32::try_from(tab).unwrap());
+    tick(16);
+    assert_eq!(r.titles()[0], "Card 01");
+    r
+}
+
+fn tick(ms: u64) {
+    i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(ms));
+    slint::platform::update_timers_and_animations();
+}
+
+fn point(r: &Rig, position: slint::LogicalPosition) {
+    r.window()
+        .dispatch_event(slint::platform::WindowEvent::PointerMoved { position });
+    tick(16);
+}
+
+fn card(r: &Rig, title: &str) -> ElementHandle {
+    ElementQuery::from_root(&r.ui)
+        .match_accessible_role(AccessibleRole::ListItem)
+        .find_all()
+        .into_iter()
+        .find(|e| e.accessible_label().is_some_and(|l| l.starts_with(title)))
+        .unwrap_or_else(|| panic!("no row {title}"))
+}
+
+fn lift_at(r: &Rig, at: slint::LogicalPosition) {
+    point(r, at);
+    r.window()
+        .dispatch_event(slint::platform::WindowEvent::PointerPressed {
+            position: at,
+            button: slint::platform::PointerEventButton::Left,
+        });
+    point(r, slint::LogicalPosition::new(at.x + 12.0, at.y));
+}
+
+fn let_go(r: &Rig, position: slint::LogicalPosition) {
+    r.window()
+        .dispatch_event(slint::platform::WindowEvent::PointerReleased {
+            position,
+            button: slint::platform::PointerEventButton::Left,
+        });
+    tick(100);
+}
+
+/// The card whose lower edge the drop line lies on.
+fn card_at_the_line(r: &Rig) -> Option<String> {
+    let line = ElementHandle::find_by_element_id(&r.ui, "PanelWindow::drop-line").next()?;
+    let y = line.absolute_position().y + line.size().height / 2.0;
+    ElementQuery::from_root(&r.ui)
+        .match_accessible_role(AccessibleRole::ListItem)
+        .find_all()
+        .into_iter()
+        .filter(|e| e.accessible_label().is_some_and(|l| l.starts_with("Card ")))
+        .find(|e| (e.absolute_position().y + e.size().height - y).abs() < 7.0)
+        .and_then(|e| e.accessible_label())
+        .map(|l| l.chars().take(7).collect())
+}
+
+fn list_foot(r: &Rig) -> f32 {
+    let list = ElementHandle::find_by_element_id(&r.ui, "PanelWindow::list")
+        .next()
+        .expect("the list");
+    list.absolute_position().y + list.size().height
+}
+
+/// The lowest card that is on screen from edge to edge.
+fn lowest_card(r: &Rig) -> ElementHandle {
+    let foot = list_foot(r);
+    ElementQuery::from_root(&r.ui)
+        .match_accessible_role(AccessibleRole::ListItem)
+        .find_all()
+        .into_iter()
+        .filter(|e| {
+            e.accessible_label().is_some_and(|l| l.starts_with("Card "))
+                && e.absolute_position().y + e.size().height <= foot
+        })
+        .max_by(|a, b| a.absolute_position().y.total_cmp(&b.absolute_position().y))
+        .expect("cards")
+}
+
+#[test]
+fn the_panels_drop_line_shows_where_a_card_lands_while_the_list_scrolls() {
+    on_ui_thread(|| {
+        for ticks in [20, 47, 90] {
+            let r = rig_with_cards(40);
+            let hold = {
+                let foot = list_foot(&r);
+                slint::LogicalPosition::new(centre(&card(&r, "Card 02")).x, foot - 20.0)
+            };
+            let lowest = lowest_card(&r).accessible_label().unwrap().to_string();
+            lift_at(&r, centre(&card(&r, "Card 02")));
+            point(&r, hold);
+            for _ in 0..ticks {
+                tick(16);
+            }
+            // The row under the pointer is cut off by the edge now and then, and its line with it.
+            let above = (0..12)
+                .find_map(|_| {
+                    let above = card_at_the_line(&r);
+                    if above.is_none() {
+                        tick(16);
+                    }
+                    above
+                })
+                .expect("a drop line at a card");
+            assert!(above > lowest, "the list scrolled: {above}, {lowest}");
+            let_go(&r, hold);
+            let titles = r.titles();
+            let landed = titles.iter().position(|t| t == "Card 02").unwrap();
+            assert_eq!(titles[landed - 1], above, "after {ticks} ticks: {titles:?}");
+        }
+    });
+}
+
+#[test]
+fn escape_ends_a_drag_in_the_panel_and_leaves_the_panel_open() {
+    on_ui_thread(|| {
+        let r = rig_with_cards(5);
+        let before = r.titles();
+        let onto = centre(&card(&r, "Card 04"));
+        lift_at(&r, centre(&card(&r, "Card 01")));
+        point(&r, onto);
+        press(r.window(), &key(Key::Escape));
+        tick(16);
+        assert_eq!(card_at_the_line(&r), None);
+        let_go(&r, onto);
+        assert_eq!(r.titles(), before);
+        assert!(
+            !r.effects.borrow().contains(&Effect::HidePanel),
+            "still open"
+        );
+    });
+}
+
+#[test]
+fn a_drop_below_the_panels_last_card_puts_it_at_the_end() {
+    on_ui_thread(|| {
+        let r = rig_with_cards(3);
+        r.window().set_size(slint::LogicalSize::new(320.0, 760.0));
+        tick(16);
+        let last = card(&r, "Card 03");
+        let foot = last.absolute_position().y + last.size().height;
+        for down in [30.0, 110.0] {
+            let first = r.titles()[0].clone();
+            let below = slint::LogicalPosition::new(centre(&last).x, foot + down);
+            lift_at(&r, centre(&card(&r, &first)));
+            point(&r, below);
+            assert_eq!(card_at_the_line(&r).as_ref(), r.titles().last(), "{down}");
+            let_go(&r, below);
+            assert_eq!(r.titles().last(), Some(&first), "{down}");
+        }
+    });
+}
+
+/// A toast lies over the lowest cards: a drag onto them and a drag from them both work.
+#[test]
+fn a_message_over_the_lowest_cards_does_not_take_a_drag() {
+    on_ui_thread(|| {
+        let toasted = || {
+            let r = rig_with_cards(40);
+            r.ui.set_toast_text("Moved to position 3 of 40".into());
+            tick(400);
+            let toast = ElementHandle::find_by_element_type_name(&r.ui, "Toast")
+                .next()
+                .expect("a toast");
+            let y = toast.absolute_position().y + 4.0;
+            let low = ElementQuery::from_root(&r.ui)
+                .match_accessible_role(AccessibleRole::ListItem)
+                .find_all()
+                .into_iter()
+                .filter(|e| e.accessible_label().is_some_and(|l| l.starts_with("Card ")))
+                .find(|e| {
+                    let top = e.absolute_position().y;
+                    top < y && y < top + e.size().height
+                })
+                .expect("a card under the toast");
+            let at = slint::LogicalPosition::new(centre(&low).x, y);
+            let title: String = low.accessible_label().unwrap().chars().take(7).collect();
+            (r, at, title)
+        };
+        // Onto the card below it.
+        let (r, at, low) = toasted();
+        lift_at(&r, centre(&card(&r, "Card 02")));
+        point(&r, slint::LogicalPosition::new(at.x, 300.0));
+        point(&r, at);
+        let_go(&r, at);
+        let titles = r.titles();
+        let landed = titles.iter().position(|t| t == "Card 02").unwrap();
+        assert_eq!(titles[landed - 1], low, "{titles:?}");
+
+        // From it.
+        let (r, at, _) = toasted();
+        lift_at(&r, at);
+        let onto = centre(&card(&r, "Card 02"));
+        point(&r, onto);
+        let_go(&r, onto);
+        assert_eq!(r.titles()[1], low, "{:?}", r.titles());
+
+        // A click on the message is not a click on the card.
+        let (r, at, _) = toasted();
+        point(&r, at);
+        r.window()
+            .dispatch_event(slint::platform::WindowEvent::PointerPressed {
+                position: at,
+                button: slint::platform::PointerEventButton::Left,
+            });
+        let_go(&r, at);
+        assert!(!r.ctl.borrow().paste_pending());
+        assert_eq!(r.ui.get_toast_text(), "Moved to position 3 of 40");
+    });
+}
+
+/// Drags "Card 02" to the lower edge until the list has no such row on screen any more.
+fn lift_and_scroll_away(r: &Rig) {
+    let from = centre(&card(r, "Card 02"));
+    lift_at(r, from);
+    point(r, slint::LogicalPosition::new(from.x, list_foot(r) - 8.0));
+    for _ in 0..90 {
+        tick(16);
+    }
+    assert!(r.ui.get_drag_live());
+}
+
+#[test]
+fn a_drag_over_a_tab_leaves_the_list_at_rest_and_the_tab_takes_it() {
+    on_ui_thread(|| {
+        let r = rig_with_cards(40);
+        lift_and_scroll_away(&r);
+        // A list whose tab is in view; Symbols and Colours, which stay at the left, take no card.
+        let tab = ElementQuery::from_root(&r.ui)
+            .match_accessible_role(AccessibleRole::Tab)
+            .find_all()
+            .into_iter()
+            .find(|t| t.accessible_label().is_some_and(|l| l.starts_with("Code")))
+            .expect("the tab of another list");
+        point(&r, centre(&tab));
+        for _ in 0..20 {
+            tick(16);
+            assert!(!r.ui.get_drag_live(), "the list has it no more");
+        }
+        assert_eq!(card_at_the_line(&r), None);
+        let_go(&r, centre(&tab));
+        assert!(!r.titles().contains(&"Card 02".to_string()));
+        assert!(!r.ui.get_drag_on());
+    });
+}
+
+#[test]
+fn a_message_is_back_once_the_drag_of_a_row_that_scrolled_away_is_over() {
+    on_ui_thread(|| {
+        let r = rig_with_cards(40);
+        r.ui.set_toast_text("Moved to position 3 of 40".into());
+        tick(400);
+        let toasts = || ElementHandle::find_by_element_type_name(&r.ui, "Toast").count();
+        assert_eq!(toasts(), 1);
+        lift_and_scroll_away(&r);
+        assert_eq!(toasts(), 0, "out of the way");
+        let away = slint::LogicalPosition::new(centre(&lowest_card(&r)).x, 3.0);
+        point(&r, away);
+        let_go(&r, away);
+        assert_eq!(toasts(), 1);
+        point(&r, slint::LogicalPosition::new(away.x, away.y + 2.0));
+        assert!(!r.ui.get_drag_on(), "Esc closes the Panel again");
+        assert_eq!(r.ui.get_toast_text(), "Moved to position 3 of 40");
     });
 }

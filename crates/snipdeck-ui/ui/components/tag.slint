@@ -33,6 +33,7 @@ export component Tag inherits Rectangle {
     border-color: root.selected ? Theme.accent : Theme.border-default;
     opacity: root.enabled ? 1.0 : 0.45;
     forward-focus: scope;
+    out property <bool> has-focus: scope.has-focus;
     accessible-role: button;
     accessible-label: root.text;
     accessible-checkable: root.toggle;
@@ -115,11 +116,14 @@ export component Tag inherits Rectangle {
         enabled: root.enabled;
         focus-on-click: false;
         key-pressed(event) => {
+            // A held key acts once: the next chip takes the keyboard when one goes.
             if (event.text == " " || event.text == "\n") {
+                if (event.repeat) { return accept; }
                 root.clicked();
                 return accept;
             }
             if (root.removable && (event.text == Key.Delete || event.text == Key.Backspace)) {
+                if (event.repeat) { return accept; }
                 root.removed();
                 return accept;
             }

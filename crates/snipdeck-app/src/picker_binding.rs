@@ -31,9 +31,6 @@ use crate::{
     toast::{Toast, ToastKind, ToastMessage},
 };
 
-/// The Picker's width in logical pixels (the window's `preferred-width`).
-pub const PICKER_WIDTH: f32 = 560.0;
-
 /// Where the last popup opened, shared by the Picker and the fill form: a template chosen in
 /// the Picker opens its form at the same place, once the Target's caret is no longer readable
 /// (the Picker has the keyboard by then).
@@ -102,7 +99,17 @@ where
         };
         if created {
             self.wire(&window);
+            let weak = window.as_weak();
+            crate::repaint::watch_keys(window.window(), move |slint_window, event| {
+                use slint::winit_030::EventResult;
+                weak.upgrade().map_or(EventResult::Propagate, |picker| {
+                    crate::repaint::keep_for_key(slint_window, event, || {
+                        picker.invoke_focus_search();
+                    })
+                })
+            });
         }
+        ui::layout::keep_keyboard_soon(&window, ui::PickerWindow::invoke_focus_search);
         let can_open = self.controller.borrow().settings().show_colours_tab;
         render(
             &window,
@@ -118,7 +125,12 @@ where
             reduced_motion: view.reduced_motion,
             picker: picker.clone(),
         });
-        let size = (PICKER_WIDTH, window.get_content_height());
+        window.set_secrets_exist(self.controller.borrow().has_sensitive());
+        let mut size = (window.get_fit_width(), window.get_content_height());
+        if self.shell.is_open() {
+            // The width is chosen on opening: a longer tag or count must not move the window mid-use.
+            size.0 = self.size.get().0;
+        }
         let pick = self.controller.borrow().settings().picker_side;
         if self.shell.is_open() {
             // The list grew or shrank: keep the window where it is relative to the caret.
@@ -235,6 +247,7 @@ where
             .act(|ctl| ctl.picker_duplicate(index(i))));
         wire!(on_trash_requested, |core, i| core
             .act(|ctl| ctl.picker_trash(index(i))));
+        wire!(on_undo_requested, |core| core.act(Controller::picker_undo));
         wire!(on_close_requested, |core| core
             .act(Controller::close_picker));
         wire!(on_dismissed, |core| core.act(Controller::dismiss_picker));

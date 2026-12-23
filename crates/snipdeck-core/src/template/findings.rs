@@ -322,7 +322,7 @@ fn library_19_a_backslash_escapes_the_separators_in_names_defaults_and_options()
         p[1].kind,
         PromptKind::Choice {
             options: vec!["a|b".into(), "c}d".into(), "e{f".into()],
-            default: 2
+            default: Some(2)
         }
     );
     assert_eq!(
@@ -424,7 +424,7 @@ fn library_22_a_starred_option_is_the_start_option() {
         t.prompts()[0].kind,
         PromptKind::Choice {
             options: vec!["S".into(), "M".into(), "L".into()],
-            default: 1
+            default: Some(1)
         }
     );
     assert_eq!(answered("{choice:Size|S|*M|L}", &[]), "M");
@@ -442,7 +442,7 @@ fn library_22_an_empty_option_is_the_none_choice() {
         t.prompts()[0].kind,
         PromptKind::Choice {
             options: vec!["S".into(), "M".into(), String::new()],
-            default: 0
+            default: Some(0)
         }
     );
     assert_eq!(answered("[{choice:Size|*|S|M}]", &[]), "[]");

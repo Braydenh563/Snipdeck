@@ -828,3 +828,26 @@ fn a_paste_toast_shows_in_its_window_even_while_main_is_open_behind_the_target()
         );
     });
 }
+
+#[test]
+fn ctrl_z_in_the_picker_brings_a_deleted_result_back_when_the_search_is_empty() {
+    on_ui_thread(|| {
+        let r = rig();
+        let w = r.open();
+        let before = titles(&w);
+        press(w.window(), &key(Key::Delete));
+        slint::platform::update_timers_and_animations();
+        assert_eq!(titles(&w), before[1..], "the first result went");
+        // With a search typed the chord belongs to the text.
+        type_text(w.window(), "a");
+        chord(w.window(), &[Key::Control], "z");
+        w.invoke_reset();
+        r.ctl.borrow_mut().picker_query("");
+        r.binding.redraw();
+        slint::platform::update_timers_and_animations();
+        assert_eq!(titles(&w), before[1..], "still gone");
+        chord(w.window(), &[Key::Control], "z");
+        slint::platform::update_timers_and_animations();
+        assert_eq!(titles(&w), before, "and is back in its place");
+    });
+}

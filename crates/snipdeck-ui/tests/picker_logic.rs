@@ -17,7 +17,7 @@ use snipdeck_ui::{PickerScope, PickerWindow, SystemLook};
 
 #[path = "support/mod.rs"]
 mod support;
-use support::{chord, commit, compose, key, on_ui_thread, press, type_text};
+use support::{chord, commit, compose, hold, key, on_ui_thread, press, type_text};
 
 #[path = "support/picker_fixture.rs"]
 mod fixture;
@@ -434,6 +434,23 @@ ui_tests! {
         );
     }
 
+    // Audit 6 row 80: holding Delete to clear a search must not go on to trash items.
+    fn holding_delete_to_clear_the_search_never_goes_on_to_trash_rows() {
+        let (ui, log) = start();
+        type_text(ui.window(), "o");
+        press(ui.window(), &key(Key::Home));
+        take(&log);
+        hold(ui.window(), &key(Key::Delete));
+        assert_eq!(ui.get_query(), "", "the first press cleared the search");
+        let trashed: Vec<_> = take(&log).into_iter().filter(|l| l.starts_with("trash")).collect();
+        assert_eq!(trashed, Vec::<String>::new(), "a repeated press starts no delete");
+
+        // Held on an empty search: one row, not one per repeat.
+        hold(ui.window(), &key(Key::Delete));
+        let trashed = take(&log).iter().filter(|l| l.starts_with("trash")).count();
+        assert_eq!(trashed, 1);
+    }
+
     fn ctrl_e_asks_to_edit_the_selected_row() {
         let (ui, log) = start();
         press(ui.window(), &key(Key::DownArrow));
@@ -715,7 +732,7 @@ ui_tests! {
         press(ui.window(), &key(Key::Tab));
         press(ui.window(), &key(Key::Tab));
         settle();
-        assert!(!all(&ui, "Nothing pinned matches “zz”.", AccessibleRole::Text).is_empty());
+        assert!(!all(&ui, "Nothing in this list matches “zz”.", AccessibleRole::Text).is_empty());
     }
 
     // Owner (2026-12-20): "it changes height based off the amount of contents in it so it is really

@@ -1,7 +1,9 @@
 //! The Colours controller: current colour, use (paste or copy), recents, saving to the home
 //! list or any list, the CSS variables export, and a colour picked from the screen.
 
-use snipdeck_colour::{Format as Fmt, Rgba8};
+use snipdeck_colour::{Format as Fmt, Rgba8, title_for};
+
+use crate::item_editor::EditorInput;
 
 use super::*;
 use crate::controller::colour_ctl::SaveTarget;
@@ -1352,4 +1354,136 @@ fn a_colour_paste_waits_for_the_paste_still_restoring_the_clipboard() {
         "{:?}",
         w.ctl.services().clipboard.log
     );
+}
+
+/// Edits the title and text of the saved colour and returns the stored title.
+fn edit_colour(w: &mut World, id: ItemId, title: Option<&str>, text: &str) -> String {
+    w.ctl.open_item_editor(id);
+    let fields = w.ctl.item_editor_view().expect("editor").fields;
+    let input = EditorInput {
+        title: title.map_or_else(|| fields.title.clone(), str::to_owned),
+        content: text.to_owned(),
+        ..fields
+    };
+    w.ctl.item_editor_save(&input);
+    assert!(!w.ctl.item_editor_open(), "saved");
+    w.ctl.store().item(id).expect("item").title
+}
+
+#[test]
+fn an_edited_saved_colour_renames_itself_only_while_its_name_is_automatic() {
+    let mut w = world();
+    let green = Rgba8::rgb(0x0f, 0x6e, 0x56);
+    let new_blue = Rgba8::rgb(0x1d, 0x4e, 0xd8);
+    assert!(w.ctl.save_colour(green, SaveTarget::Home));
+    let id = w
+        .ctl
+        .store()
+        .all_items()
+        .expect("items")
+        .into_iter()
+        .find(|i| i.title == title_for(green))
+        .expect("saved")
+        .id;
+    assert_eq!(
+        edit_colour(&mut w, id, None, "#1D4ED8"),
+        title_for(new_blue)
+    );
+    assert_eq!(
+        edit_colour(&mut w, id, Some("Brand blue"), "#1D4ED8"),
+        "Brand blue"
+    );
+    assert_eq!(edit_colour(&mut w, id, None, "#0F6E56"), "Brand blue");
+    // A title typed in the same edit is the person's own.
+    assert_eq!(
+        edit_colour(&mut w, id, Some(&title_for(green)), "#0F6E56"),
+        title_for(green)
+    );
+    assert_eq!(edit_colour(&mut w, id, Some("Ink"), "#1D4ED8"), "Ink");
+}
+
+fn list_names(w: &World) -> Vec<String> {
+    w.ctl
+        .colour_view()
+        .lists
+        .into_iter()
+        .map(|l| l.name)
+        .collect()
+}
+
+#[test]
+fn the_saved_section_offers_the_home_list_palettes_and_lists_with_colours() {
+    let mut w = world();
+    w.ctl.set_colours_list_name("Saved colours", "Colours");
+    assert_eq!(list_names(&w), ["Saved colours"], "before the first save");
+    assert!(w.ctl.save_colour(BLUE, SaveTarget::Home));
+    let plain = w.ctl.colour_save_targets()[0].id;
+    assert!(!list_names(&w).contains(&w.ctl.colour_save_targets()[0].name));
+
+    assert!(w.ctl.save_colour(BLUE, SaveTarget::List(plain)));
+    assert!(w.ctl.save_colour(BLUE, SaveTarget::NewPalette));
+    let names = list_names(&w);
+    assert_eq!(names[0], "Saved colours", "the home list stays first");
+    assert_eq!(names.len(), 3, "{names:?}");
+}
+
+#[test]
+fn the_chosen_list_is_what_the_strip_shows_saves_to_and_empties() {
+    let mut w = world();
+    w.ctl.set_colours_list_name("Saved colours", "Colours");
+    let red = Rgba8::rgb(200, 0, 0);
+    assert!(w.ctl.save_colour(BLUE, SaveTarget::Home));
+    assert!(w.ctl.save_colour(red, SaveTarget::NewPalette));
+    let palette = w.ctl.colour_view().lists[1].id.expect("the palette");
+
+    w.ctl.show_colour_list(Some(palette));
+    let view = w.ctl.colour_view();
+    assert_eq!(
+        (view.shown_list, view.saved.clone(), view.saved_total),
+        (1, vec![red], 1)
+    );
+    assert_eq!(w.ctl.shown_save_target(), SaveTarget::List(palette));
+
+    w.ctl.delete_all_saved_colours();
+    let view = w.ctl.colour_view();
+    assert_eq!(view.saved_total, 0);
+    assert_eq!(view.shown_list, 1, "an emptied list stays chosen");
+
+    w.ctl.show_colour_list(None);
+    assert_eq!(
+        w.ctl.colour_view().saved,
+        vec![BLUE],
+        "the home list kept its colour"
+    );
+    assert_eq!(w.ctl.shown_save_target(), SaveTarget::Home);
+}
+
+#[test]
+fn a_deleted_chosen_list_gives_way_to_the_home_list() {
+    let mut w = world();
+    w.ctl.set_colours_list_name("Saved colours", "Colours");
+    assert!(w.ctl.save_colour(BLUE, SaveTarget::Home));
+    assert!(
+        w.ctl
+            .save_colour(Rgba8::rgb(200, 0, 0), SaveTarget::NewPalette)
+    );
+    let palette = w.ctl.colour_view().lists[1].id.expect("the palette");
+    w.ctl.show_colour_list(Some(palette));
+    w.ctl
+        .main_delete_list(palette, crate::controller::ListContents::Delete);
+    let view = w.ctl.colour_view();
+    assert_eq!((view.shown_list, view.saved.clone()), (0, vec![BLUE]));
+    assert_eq!(w.ctl.shown_save_target(), SaveTarget::Home);
+}
+
+#[test]
+fn a_redraw_that_sets_the_same_words_does_not_read_every_list_again() {
+    let mut w = world();
+    w.ctl.set_colours_list_name("Saved colours", "Colours");
+    let _ = w.ctl.colour_view();
+    // The binding sets the words before every redraw, also for each pointer event of a drag.
+    w.ctl.set_colours_list_name("Saved colours", "Colours");
+    assert!(w.ctl.colour_lists_cache.borrow().is_some());
+    w.ctl.set_colours_list_name("Farben", "Colours");
+    assert!(w.ctl.colour_lists_cache.borrow().is_none());
 }

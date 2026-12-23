@@ -6,8 +6,8 @@
 
 use slint::{ComponentHandle, ModelRc, VecModel, platform::Key};
 use snipdeck_ui::{
-    BoardEditor, BoardManager, HelpWindow, ItemEditor, ListEditor, MainView, OnboardingWindow,
-    PanelLayout, SettingsPage, SystemLook, TagManager,
+    BoardEditor, BoardManager, HelpWindow, ItemEditor, LearnedQuestion, ListEditor, MainView,
+    OnboardingWindow, PanelLayout, SettingsPage, SystemLook, TagManager,
     testing::{Frame, Harness, assert_golden},
 };
 
@@ -394,7 +394,7 @@ fn item_editor_ask_each_time_bar_and_notice() {
         e.set_content("Hi Sarah,\nyour order is on its way.\nBye Sarah".into());
         e.on_ask_word(|_, _, _, _| "Sarah".into());
         e.on_ask_places(|_, _, _, _| 2);
-        e.on_ask_requested(|_, _, _, _, _| 0);
+        e.on_ask_requested(|_, _, _, _, _, _| 0);
         e.invoke_mark_clean();
         e.invoke_open_ask();
         h.settle();
@@ -408,12 +408,48 @@ fn item_editor_ask_each_time_bar_and_notice() {
     assert_golden("item-editor-ask-light", &render(&h));
     let e = &h.component;
     let asked = "Hi {field:Customer|Sarah},\nyour order is on its way.\nBye {field:Customer}";
+    // "Sarah" stays as the suggested answer: ticked, so the notice says it too.
+    e.set_ask_fill_in(true);
     e.set_content(asked.into());
     e.invoke_place_selection(0, 0);
     e.invoke_ask();
     h.settle();
     h.advance(std::time::Duration::from_secs(1));
     assert_golden("item-editor-asked-light", &render(&h));
+}
+
+/// A template made from items: its questions with a box for each name and what the items have there; one name taken.
+#[test]
+fn item_editor_questions_of_a_template_made_from_items() {
+    let learned = |size, dark| {
+        let h = item(size, dark);
+        let e = &h.component;
+        let question = |name: &str, typed: &str, examples: &str, problem| LearnedQuestion {
+            name: name.into(),
+            typed: typed.into(),
+            examples: examples.into(),
+            problem,
+            gone: false,
+        };
+        e.set_kind_index(3);
+        e.set_learned(true);
+        e.set_content("Hi {field:Name}, order {field:Order}. {field:Blank 1}".into());
+        e.set_learned_questions(ModelRc::new(VecModel::from(vec![
+            question("Name", "Name", "Ana · Ben · Chloe", 0),
+            question("Order", "Order", "4417 · 5120 · 6033", 0),
+            question("Blank 1", "Order", "see you soon · until Monday, then", 2),
+        ])));
+        e.invoke_focus_questions();
+        h
+    };
+    assert_golden(
+        "item-editor-questions-light",
+        &render(&learned(ITEM, false)),
+    );
+    assert_golden("item-editor-questions-dark", &render(&learned(ITEM, true)));
+    let h = learned((420, 1600), false);
+    h.component.global::<SystemLook<'_>>().set_text_scale(2.25);
+    assert_golden("item-editor-questions-narrow-scale-light", &render(&h));
 }
 
 #[test]

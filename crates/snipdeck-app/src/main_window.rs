@@ -753,6 +753,7 @@ impl MainModel {
     where
         S: BoardRepo + ListRepo + ItemRepo + TagRepo + TrashRepo + GroupRepo + TriggerRepo,
     {
+        let under_cursor = self.entry_under_cursor();
         // One read for every window: the cache hands out the snapshot the Panel holds (read
         // again only when the library was written).
         let snapshot = self.cache.snapshot(store)?;
@@ -852,9 +853,46 @@ impl MainModel {
         if self.anchor.is_some_and(|a| !keys.contains(&a)) {
             self.anchor = None;
         }
-        self.cursor = self.cursor.min(keys.len().saturating_sub(1));
+        self.keep_cursor_on(under_cursor);
         self.stale = false;
         Ok(())
+    }
+
+    /// The entry the cursor is on, and whether to find it again after the rows are read: Delete and Enter act on the
+    /// cursor's row, so it must not move to a neighbour when a use re-sorts the list or something lands above it. A
+    /// cursor left at the top with nothing selected stays at the top.
+    fn entry_under_cursor(&self) -> (Option<Key>, bool) {
+        let under = self.keys().get(self.cursor).copied();
+        let follow = under.is_some_and(|k| self.cursor > 0 || self.selected.contains(&k));
+        (under, follow)
+    }
+
+    fn keep_cursor_on(&mut self, (under, follow): (Option<Key>, bool)) {
+        let keys = self.keys();
+        self.cursor = under
+            .filter(|_| follow)
+            .and_then(|k| keys.iter().position(|n| *n == k))
+            .unwrap_or(self.cursor)
+            .min(keys.len().saturating_sub(1));
+        self.join_highlight(under);
+    }
+
+    /// One current item: while rows are highlighted the cursor is on one of them, so the Details pane, Enter and
+    /// Delete cannot name a row that is not. A group's header the cursor was already on (`stay`) keeps it: a header
+    /// is never highlighted itself, and [`Self::targets`] acts on the highlight from there. A cursor that fell onto
+    /// one leaves it.
+    fn join_highlight(&mut self, stay: Option<Key>) {
+        let keys = self.keys();
+        if self.selected.is_empty()
+            || keys.get(self.cursor).is_some_and(|k| {
+                self.selected.contains(k) || (matches!(k, Key::Group(_)) && stay == Some(*k))
+            })
+        {
+            return;
+        }
+        if let Some(at) = keys.iter().position(|k| self.selected.contains(k)) {
+            self.cursor = at;
+        }
     }
 
     // ---- What is shown -------------------------------------------------------------------------
@@ -1431,8 +1469,10 @@ impl MainModel {
 
     /// Loads the sorts of All items, Pinned and the tag views (see [`sort_key`](Self::sort_key)).
     pub fn set_section_sorts(&mut self, sorts: BTreeMap<String, Sort>) {
+        let under_cursor = self.entry_under_cursor();
         self.sorts = sorts;
         self.generation += 1;
+        self.keep_cursor_on(under_cursor);
     }
 
     /// The open section's sort (manual where it has none).
@@ -1731,9 +1771,56 @@ impl MainModel {
         self.view = view;
     }
 
-    /// Moves the keyboard cursor (clamped to the rows).
+    /// Moves the keyboard cursor (clamped to the rows). The highlight comes with it: an item that is not highlighted
+    /// becomes the only one that is. A group's header never is, so a highlight elsewhere keeps the cursor.
     pub fn set_cursor(&mut self, index: usize) {
-        self.cursor = index.min(self.keys().len().saturating_sub(1));
+        let keys = self.keys();
+        let at = index.min(keys.len().saturating_sub(1));
+        match keys.get(at) {
+            Some(Key::Group(_)) if !self.selected.is_empty() => {}
+            Some(k @ Key::Item(_)) if !self.selected.contains(k) => {
+                self.select(at, SelectMode::Replace);
+            }
+            _ => self.cursor = at,
+        }
+    }
+
+    /// Whether any of `ids` is highlighted.
+    #[must_use]
+    pub fn highlights(&self, ids: &[ItemId]) -> bool {
+        ids.iter().any(|id| self.selected.contains(&Key::Item(*id)))
+    }
+
+    /// With nothing highlighted, highlights the item under the cursor, or the nearest after it, else before it: after
+    /// a delete, the one that moved up. Never a group's header, where a second Delete would take the whole group.
+    pub fn highlight_cursor(&mut self) {
+        if !self.selected.is_empty() {
+            return;
+        }
+        let keys = self.keys();
+        let at = (self.cursor..keys.len())
+            .chain((0..self.cursor.min(keys.len())).rev())
+            .find(|&i| matches!(keys[i], Key::Item(_)));
+        if let Some(at) = at {
+            self.select(at, SelectMode::Replace);
+        }
+    }
+
+    /// Highlights those of `ids` now shown, the cursor on the first.
+    pub fn select_items(&mut self, ids: &[ItemId]) {
+        let keys = self.keys();
+        let found: Vec<Key> = keys
+            .iter()
+            .copied()
+            .filter(|k| matches!(k, Key::Item(id) if ids.contains(id)))
+            .collect();
+        if found.is_empty() {
+            return;
+        }
+        self.anchor = found.first().copied();
+        self.selected = found.into_iter().collect();
+        self.cursor = 0;
+        self.join_highlight(None);
     }
 
     /// Makes item `id` the one selected row, when it is among the rows now shown.
@@ -1776,6 +1863,10 @@ impl MainModel {
             self.anchor = None;
         }
         self.cursor = index;
+        // Ctrl+click that takes the highlight off a row leaves the cursor on one still highlighted.
+        if mode == SelectMode::Toggle {
+            self.join_highlight(Some(key));
+        }
     }
 
     /// Selects every row (headers aside).
@@ -1804,7 +1895,9 @@ impl MainModel {
             .copied()
             .filter(|k| self.selected.contains(k))
             .collect();
-        if selected.len() > 1 {
+        // With the cursor on a group's header (Shift+arrow passes through one) the highlight is what is acted on.
+        let header = matches!(keys.get(index), Some(Key::Group(_)));
+        if selected.len() > 1 || (header && !selected.is_empty()) {
             selected
         } else {
             keys.get(index)
@@ -2549,6 +2642,19 @@ mod tests {
         );
         model.select(2, SelectMode::Extend);
         assert_eq!(model.targets(5), [keys[1], keys[2]]);
+    }
+
+    #[test]
+    fn a_reload_keeps_the_cursor_on_the_entry_it_was_on() {
+        let (mut store, mut model) = loaded();
+        let keys = model.keys();
+        model.set_cursor(3);
+        let Key::Item(first) = keys[0] else {
+            panic!("an item")
+        };
+        store.trash(Trashable::Item(first), now()).expect("trash");
+        model.reload(&store).expect("reload");
+        assert_eq!(model.keys()[model.cursor()], keys[3]);
     }
 
     #[test]

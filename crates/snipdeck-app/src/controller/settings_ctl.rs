@@ -899,6 +899,7 @@ where
     /// own, so nothing read from the one before may be served again.
     fn run_on(&mut self, store: Store) {
         self.store = store;
+        self.clear_colour_caches();
         self.index_cache.reset();
         crate::binding::forget_recent_thumbs();
     }
@@ -1229,6 +1230,7 @@ where
                 }
                 let _ = starter::ensure_board(&mut fresh, &self.starter, self.clock.now());
                 self.store = fresh;
+                self.clear_colour_caches();
             }
             // The running library stays the empty one in memory until Snipdeck restarts.
             Err(_) => erased = false,

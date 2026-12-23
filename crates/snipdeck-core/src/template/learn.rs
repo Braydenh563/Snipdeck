@@ -35,6 +35,10 @@ const MAX_CELLS: usize = 6_000_000;
 pub const MAX_BYTES: usize = 200_000;
 /// The longest name of a blank, in characters.
 const MAX_NAME_CHARS: usize = 32;
+/// The most examples a question shows.
+pub const MAX_EXAMPLES: usize = 3;
+/// The longest example, in characters.
+const MAX_EXAMPLE_CHARS: usize = 40;
 /// The share of the shortest text (in letters and digits, percent) every text must have in common.
 const MIN_SHARED_PERCENT: usize = 30;
 
@@ -45,7 +49,7 @@ pub struct Words<'a> {
     pub name: &'a str,
     /// A day: "Date".
     pub date: &'a str,
-    /// Anything else: "Blank".
+    /// Anything else: "Blank {}", with the number of the blank for `{}`.
     pub blank: &'a str,
 }
 
@@ -56,8 +60,18 @@ pub struct Learned {
     pub text: String,
     /// A name for it, from the words the texts share; empty when there is none to tell it by.
     pub title: String,
-    /// How many different answers it asks for.
-    pub blanks: usize,
+    /// What it asks for, in the order of the text.
+    pub questions: Vec<Question>,
+}
+
+/// One question of a learned template. The tick box a question some texts leave out sits in is not
+/// one of its own.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Question {
+    /// Its name in the template.
+    pub name: String,
+    /// What the texts have there: up to [`MAX_EXAMPLES`] different ones, each on one line and cut short.
+    pub examples: Vec<String>,
 }
 
 /// Why no template came out.
@@ -441,8 +455,47 @@ pub fn learn(examples: &[&str], words: &Words<'_>, locale: Locale) -> Result<Lea
     Ok(Learned {
         title: title_of(&text),
         text,
-        blanks: blanks.len(),
+        questions: questions_of(&blanks),
     })
+}
+
+/// The questions behind `blanks`.
+fn questions_of(blanks: &[Blank<'_>]) -> Vec<Question> {
+    let is_box = |name: &str| blanks.iter().any(|b| b.skip.as_deref() == Some(name));
+    blanks
+        .iter()
+        .filter(|b| !is_box(&b.name))
+        .map(|b| {
+            let mut seen: Vec<&str> = Vec::new();
+            for value in b.values.iter().filter(|v| !v.is_empty()) {
+                if seen.len() < MAX_EXAMPLES && !seen.contains(value) {
+                    seen.push(value);
+                }
+            }
+            Question {
+                name: b.name.clone(),
+                examples: seen.into_iter().map(example_of).collect(),
+            }
+        })
+        .collect()
+}
+
+/// `value` on one line, cut to the length of an example.
+fn example_of(value: &str) -> String {
+    let mut out = String::new();
+    // Enough words to fill it: a value can be a whole page.
+    for word in value.split_whitespace().take(MAX_EXAMPLE_CHARS + 1) {
+        if !out.is_empty() {
+            out.push(' ');
+        }
+        out.extend(word.chars().take(MAX_EXAMPLE_CHARS + 1));
+    }
+    if out.chars().count() > MAX_EXAMPLE_CHARS {
+        out = out.chars().take(MAX_EXAMPLE_CHARS - 1).collect();
+        out.truncate(out.trim_end().len());
+        out.push('…');
+    }
+    out
 }
 
 /// A name for the template `text`: the words its first telling line starts with, up to the first
@@ -545,7 +598,8 @@ fn work_out<'a>(
                         .find_map(|b| again(b, &values).map(|p| (p, b.skip.clone())));
                     let (shown, skip) = known.unwrap_or_else(|| {
                         let day = day_of(&gap, &sources);
-                        let name = name_of(&shared, at, &sources, &values, day.is_some(), words);
+                        let name = name_of(&shared, at, &sources, &values, day.is_some(), words)
+                            .unwrap_or_else(|| numbered(words.blank, &blanks));
                         new_blank(&mut blanks, &name, values, day)
                     });
                     match skip {
@@ -817,6 +871,22 @@ fn unique(name: &str, blanks: &[Blank<'_>]) -> String {
         .unwrap_or_default()
 }
 
+/// `pattern` with the first number for its `{}` that no blank has: "Blank 1", "Blank 2".
+fn numbered(pattern: &str, blanks: &[Blank<'_>]) -> String {
+    let with = |n: usize| {
+        let number = n.to_string();
+        if pattern.contains("{}") {
+            pattern.replacen("{}", &number, 1)
+        } else {
+            format!("{pattern} {number}")
+        }
+    };
+    (1..=blanks.len() + 1)
+        .map(with)
+        .find(|n| blanks.iter().all(|b| prompt_key(&b.name) != prompt_key(n)))
+        .unwrap_or_else(|| with(blanks.len() + 1))
+}
+
 /// Words before a name in a greeting, in the languages Snipdeck speaks.
 const GREETINGS: &[&str] = &[
     "hi",
@@ -847,26 +917,43 @@ const GREETINGS: &[&str] = &[
     "prezado",
     "prezada",
 ];
+/// Words before a name when it is written with a capital: "Thanks Anna", but "Thanks again".
+const THANKS: &[&str] = &[
+    "thanks", "thank", "cheers", "danke", "gracias", "merci", "obrigado", "obrigada",
+];
+/// Words a thing is named after: "your plan Basic" is about a plan, "see you Friday" about nothing.
+const DETERMINERS: &[&str] = &[
+    "a", "an", "the", "your", "our", "my", "this", "der", "die", "das", "den", "dem", "ein",
+    "eine", "einen", "ihr", "ihre", "ihren", "dein", "deine", "unser", "unsere", "el", "la", "un",
+    "una", "su", "tu", "nuestro", "nuestra", "le", "une", "votre", "ton", "ta", "notre", "o", "um",
+    "uma", "seu", "sua", "nosso", "nossa",
+];
+/// Words that ask by themselves, as on a ticket or a letter: "From", "To".
+const DIRECTIONS: &[&str] = &[
+    "from", "to", "von", "nach", "desde", "hasta", "depuis", "vers", "para",
+];
 /// Words that say nothing about the blank after them.
 const EMPTY_WORDS: &[&str] = &[
     "a", "an", "the", "and", "or", "of", "is", "are", "was", "were", "be", "been", "you", "your",
     "our", "my", "i", "we", "it", "that", "this", "s", "der", "die", "das", "den", "dem", "des",
     "ein", "eine", "einen", "und", "ist", "ihr", "ihre", "el", "la", "los", "las", "un", "una",
     "y", "es", "de", "del", "le", "les", "une", "et", "est", "du", "o", "os", "as", "um", "uma",
-    "e", "é", "do", "da", "dos",
+    "e", "é", "do", "da", "dos", "at", "on", "in", "by", "for", "with", "until", "till", "since",
+    "after", "before", "about", "around", "than", "not", "only", "um", "am", "im", "bis", "mit",
+    "für", "vor", "seit", "ab", "en", "con", "por", "à", "au", "pour", "avec", "dans", "avant",
+    "após", "em", "no", "na", "com", "até", "has", "have", "had", "costs", "got", "took", "paid",
+    "spent", "kostet", "hat", "cuesta", "tiene", "coûte", "custa", "tem",
 ];
 
-/// A name for gap `at`, from the words beside it in the first text that has something there.
-fn name_of(
+/// The shared words just before gap `at` on the same line, nearest first, and whether the line starts
+/// there.
+fn words_before(
     shared: &Shared,
     at: usize,
     sources: &[Source<'_>],
     values: &[&str],
-    day: bool,
-    words: &Words<'_>,
-) -> String {
+) -> (Vec<usize>, bool) {
     let first = &sources[0];
-    // The shared words just before the gap on the same line, nearest first.
     let mut line_start = at == 0;
     let mut before: Vec<usize> = Vec::new();
     let full = values.iter().position(|v| !v.is_empty()).unwrap_or(0);
@@ -889,6 +976,21 @@ fn name_of(
         space = first.space_before(token);
         row -= 1;
     }
+    (before, line_start)
+}
+
+/// A name for gap `at`, from the words beside it in the first text that has something there. `None`
+/// when they do not name what is asked for: a word that merely stands before it is no question.
+fn name_of(
+    shared: &Shared,
+    at: usize,
+    sources: &[Source<'_>],
+    values: &[&str],
+    day: bool,
+    words: &Words<'_>,
+) -> Option<String> {
+    let first = &sources[0];
+    let (mut before, line_start) = words_before(shared, at, sources, values);
     let is_word = |i: usize| {
         first.tokens[i].kind == Kind::Word && first.word(i).chars().any(char::is_alphabetic)
     };
@@ -916,17 +1018,23 @@ fn name_of(
             })
             .collect();
         if let (Some(&last), Some(&start)) = (label.first(), label.last()) {
-            return capital(first.slice(&(start..last + 1)));
+            return Some(capital(first.slice(&(start..last + 1))));
         }
     }
+    let capitals = values
+        .iter()
+        .all(|v| v.chars().next().is_none_or(char::is_uppercase));
     let short_words = values
         .iter()
         .all(|v| v.split_whitespace().count() <= 4 && !v.chars().any(|c| c.is_ascii_digit()));
     if let Some(i) = nearest.filter(|&i| is_word(i))
         && short_words
-        && GREETINGS.contains(&first.word(i).to_lowercase().as_str())
+        && {
+            let word = first.word(i).to_lowercase();
+            GREETINGS.contains(&word.as_str()) || THANKS.contains(&word.as_str()) && capitals
+        }
     {
-        return words.name.to_owned();
+        return Some(words.name.to_owned());
     }
     // A name alone on the last line, under "Kind regards,".
     if line_start
@@ -935,10 +1043,10 @@ fn name_of(
         && short_words
         && first.word(shared.0[at - 1][0]) == ","
     {
-        return words.name.to_owned();
+        return Some(words.name.to_owned());
     }
     if day {
-        return words.date.to_owned();
+        return Some(words.date.to_owned());
     }
     let tells = |i: usize| {
         let word = first.word(i);
@@ -956,12 +1064,23 @@ fn name_of(
             tells(i) && first.space_before(i) == " " && first.word(i).chars().count() >= 4
         })
     {
-        return capital(first.word(i));
+        return Some(capital(first.word(i)));
     }
-    if let Some(i) = nearest.filter(|&i| tells(i)) {
-        return capital(first.word(i));
+    // "order 4417", "ref KLM", "your plan Basic"; "our team won" and "to pay" ask for no team and no "to".
+    let code = |v: &&str| {
+        v.chars().any(|c| c.is_ascii_digit())
+            || v.chars().nth(1).is_some() && v.chars().all(char::is_uppercase)
+    };
+    let counted = values.iter().filter(|v| !v.is_empty()).all(code);
+    let directs = |i: usize| DIRECTIONS.contains(&first.word(i).to_lowercase().as_str());
+    let named = before
+        .get(1)
+        .is_some_and(|&i| DETERMINERS.contains(&first.word(i).to_lowercase().as_str()));
+    if let Some(i) = nearest.filter(|&i| tells(i) && (counted || capitals && (named || directs(i))))
+    {
+        return Some(capital(first.word(i)));
     }
-    words.blank.to_owned()
+    None
 }
 
 /// `text` with its first letter in upper case, cut to the length of a name.
