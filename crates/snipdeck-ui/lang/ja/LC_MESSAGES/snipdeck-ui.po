@@ -52,8 +52,8 @@ msgstr "225 %"
 msgid "A % needs a letter after it. Type %% for a % sign."
 msgstr "% の後ろには文字が必要です。% 記号は %% と入力してください。"
 
-msgid "A PNG picture. Snipdeck keeps its own copy."
-msgstr "PNG画像。Snipdeckが独自のコピーを保存します。"
+msgid "A PNG, JPEG, WebP, GIF or BMP picture. Snipdeck keeps its own copy as PNG; of an animated one, only the first frame."
+msgstr "PNG、JPEG、WebP、GIF、BMP の画像。Snipdeck は PNG にしたコピーを保存します。アニメーションは最初のコマだけになります。"
 
 msgid "A Panel that a shortcut or the tray showed hides after a paste or copy. A Panel kept open stays, and a docked one tucks back into its tab after a paste."
 msgstr "ショートカットまたはトレイから表示したパネルは、貼り付けやコピーの後に隠れます。開いたままにしたパネルはそのまま残り、固定したパネルは貼り付けの後にタブへ収まります。"
@@ -268,8 +268,8 @@ msgstr "{} にテキストとして追加しました。ファイルそのもの
 msgid "Added to {}. Some were skipped: folders, and files that are empty, too large or unreadable."
 msgstr "{} に追加しました。フォルダー、および空・大きすぎる・読み取れないファイルはスキップしました。"
 
-msgid "Adds Save contents to Snipdeck and Save path to Snipdeck when you right-click a file: the text inside a text file, or a PNG picture, is saved as an item (up to 2 MB each, 20 files at once), and the path saves a file's location. The file itself is not kept: for that, make a File item. On Windows 11 the Microsoft Store version shows them in the main menu; other versions show them under Show more options."
-msgstr "ファイルを右クリックしたときに「内容を Snipdeck に保存」と「パスを Snipdeck に保存」を追加します。テキストファイルの中のテキスト、または PNG 画像がスニペットとして保存され（1 件あたり 2 MB まで、一度に 20 ファイルまで）、パスはファイルの場所を保存します。ファイルそのものは保存されません。保存するには、種類が「ファイル」のスニペットを作成してください。Windows 11 では、Microsoft Store 版はメインのメニューに表示され、それ以外の版は「その他のオプションを確認」に表示されます。"
+msgid "Adds Save contents to Snipdeck and Save path to Snipdeck when you right-click a file: the text inside a text file, or a picture (PNG, JPEG, WebP, GIF or BMP), is saved as an item (up to 2 MB each, 20 files at once), and the path saves a file's location. Except for an animated picture, the file itself is not kept: for that, make a File item. On Windows 11 the Microsoft Store version shows them in the main menu; other versions show them under Show more options."
+msgstr "ファイルを右クリックしたときに「内容を Snipdeck に保存」と「パスを Snipdeck に保存」を追加します。テキストファイルの中のテキスト、または 画像（PNG、JPEG、WebP、GIF、BMP）がスニペットとして保存され（1 件あたり 2 MB まで、一度に 20 ファイルまで）、パスはファイルの場所を保存します。アニメーション画像を除き、ファイルそのものは保存されません。保存するには、種類が「ファイル」のスニペットを作成してください。Windows 11 では、Microsoft Store 版はメインのメニューに表示され、それ以外の版は「その他のオプションを確認」に表示されます。"
 
 msgid "Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minute without use. On Windows, you can then also unlock with Windows Hello."
 msgid_plural "Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minutes without use. On Windows, you can then also unlock with Windows Hello."
@@ -348,8 +348,8 @@ msgstr "常に表示"
 msgid "Amber"
 msgstr "アンバー"
 
-msgid "An Image item holds a PNG picture. Choose a PNG file, or add this one as a File."
-msgstr "画像のスニペットには PNG 画像が入ります。PNG ファイルを選ぶか、これをファイルとして追加してください。"
+msgid "An Image item holds a picture: PNG, JPEG, WebP, GIF or BMP. Choose one of those, or add this file as a File item."
+msgstr "画像のスニペットには PNG、JPEG、WebP、GIF、BMP の画像が入ります。いずれかを選ぶか、このファイルを「ファイル」のスニペットとして追加してください。"
 
 msgid "An answer again, with a transform"
 msgstr "入力した値をもう一度（変換付き）"
@@ -2037,8 +2037,8 @@ msgstr "大文字・小文字を区別せず、入力に合わせる"
 msgid "Image"
 msgstr "画像"
 
-msgid "Images can’t be pasted here. Save the picture as a PNG and add it as an Image item."
-msgstr "ここには画像を貼り付けられません。画像を PNG として保存し、画像スニペットとして追加してください。"
+msgid "Images can’t be pasted here. Save the picture to a file and add it as an Image item."
+msgstr "ここには画像を貼り付けられません。画像をファイルに保存し、画像スニペットとして追加してください。"
 
 msgid "Import"
 msgstr "取り込み"
@@ -2246,6 +2246,12 @@ msgstr "レイアウト"
 
 msgid "Leave delay"
 msgstr "離れたときの待ち時間"
+
+msgid "Leave empty to keep this file."
+msgstr "空欄のままにすると、このファイルが残ります。"
+
+msgid "Leave empty to keep this picture. A new one can be PNG, JPEG, WebP, GIF or BMP; of an animated one, only the first frame is kept."
+msgstr "空欄のままにすると、この画像が残ります。新しい画像は PNG、JPEG、WebP、GIF、BMP が使えます。アニメーションは最初のコマだけが残ります。"
 
 msgid "Left"
 msgstr "左"
@@ -3831,6 +3837,12 @@ msgstr "入力したトリガーをそのスニペットに置き換える（Win
 msgid "Replace all"
 msgstr "すべて置換"
 
+msgid "Replace file"
+msgstr "ファイルを差し替える"
+
+msgid "Replace picture"
+msgstr "画像を差し替える"
+
 msgid "Replace this match"
 msgstr "この一致を置換"
 
@@ -4038,6 +4050,9 @@ msgstr "よく貼り付けるものを保存しましょう。"
 msgid "Saved"
 msgstr "保存済み"
 
+msgid "Saved as PNG, that picture would be over {} MB. Make it smaller, or add it as a File item."
+msgstr "PNG として保存すると、その画像は {} MB を超えます。小さくするか、「ファイル」のスニペットとして追加してください。"
+
 msgid "Saved colours"
 msgstr "保存した色"
 
@@ -4081,6 +4096,12 @@ msgstr "選択中のテキスト、なければ最後にコピーした内容を
 
 msgid "Saving changed text removes the formatting."
 msgstr "テキストを変更して保存すると、書式は削除されます。"
+
+msgid "Saving replaces the picture with this file. Of an animated one, only the first frame is kept."
+msgstr "保存すると、画像がこのファイルに置き換わります。アニメーションは最初のコマだけが残ります。"
+
+msgid "Saving replaces the stored file with this one."
+msgstr "保存すると、保存されているファイルがこのファイルに置き換わります。"
 
 msgid "Saving…"
 msgstr "保存中…"
@@ -4848,6 +4869,12 @@ msgstr "パスワードが正しくありません。もう一度お試しくだ
 
 msgid "That path is a folder, not a file."
 msgstr "そのパスはファイルではなくフォルダーです。"
+
+msgid "That picture is damaged or cut off, so it can’t be opened. Choose another copy, or add it as a File item."
+msgstr "その画像は壊れているか途中で切れているため、開けません。別のコピーを選ぶか、「ファイル」のスニペットとして追加してください。"
+
+msgid "That picture is over {} megapixels. Make it smaller, or add it as a File item."
+msgstr "その画像は {} メガピクセルを超えています。小さくするか、「ファイル」のスニペットとして追加してください。"
 
 msgid "That step cannot be undone any more: what it changed was deleted for good"
 msgstr "この操作はもう元に戻せません。変更の対象が完全に削除されました"

@@ -14,7 +14,9 @@ use snipdeck_store::{RecentEntry, RecentKind, RecentPayload};
 use super::{Controller, Library, Toast, ToastKind, ToastMessage, UseResult, success};
 use crate::{
     capture::{self, Captured},
+    drop_read::ReadFile,
     host::ClipboardText,
+    off_ui::Job,
     recent::{
         self, ClipboardObservation, RecentCapture, RecentRowView, RecentSettings, RecentView,
         SaveTarget, row_view,
@@ -371,7 +373,7 @@ where
             (RecentKind::Image, Some(RecentPayload::Image(png))) => vec![Data::Png(png)],
             (RecentKind::Files, Some(RecentPayload::Files(paths))) => {
                 let read = recent::read_files(&paths);
-                note = files_note(&read);
+                note = files_note(read.missing, read.capped);
                 if read.files.is_empty() {
                     return Err(note.unwrap_or_else(failed));
                 }
@@ -440,9 +442,6 @@ where
             return;
         };
         let now = self.clock.now();
-        let mut note = None;
-        // The items of a save that makes several.
-        let mut made = Vec::new();
         let saved = match entry.kind {
             RecentKind::Text if sensitive => {
                 capture::capture_sensitive_text(&mut self.store, &to, &entry.text, now)
@@ -460,25 +459,55 @@ where
             },
             RecentKind::Files => match self.store.recent_payload(entry.id) {
                 Ok(Some(RecentPayload::Files(paths))) => {
-                    let read = recent::read_files(&paths);
-                    note = files_note(&read);
-                    if read.files.is_empty() {
-                        self.show_toast(note.unwrap_or_else(failed));
-                        return;
-                    }
-                    capture::capture_files(&mut self.store, &to, read.files, now).map(|items| {
-                        made = items;
-                        made.first()
-                            .map_or(Captured::Empty, |item| Captured::Saved {
-                                item: *item,
-                                list: to.name.clone(),
-                            })
-                    })
+                    // Pictures among them are decoded, so a worker reads them.
+                    self.off_ui(Job::RecentFiles { paths, list });
+                    return;
                 }
                 Ok(_) => Ok(Captured::Empty),
                 Err(e) => Err(e),
             },
         };
+        self.recent_saved(saved, Vec::new(), None);
+    }
+
+    /// The files of a Recent entry have been read ([`Job::RecentFiles`]): save them to `list`.
+    pub(super) fn recent_files_read(
+        &mut self,
+        list: ListId,
+        files: Vec<ReadFile>,
+        missing: usize,
+        capped: bool,
+    ) {
+        let note = files_note(missing, capped);
+        if files.is_empty() {
+            self.show_toast(note.unwrap_or_else(failed));
+            return;
+        }
+        let Ok(Some(to)) = capture::default_list(&self.store, Some(list)) else {
+            self.show_toast(failed());
+            return;
+        };
+        let now = self.clock.now();
+        let mut made = Vec::new();
+        let saved = capture::capture_files(&mut self.store, &to, files, now).map(|items| {
+            made = items;
+            made.first()
+                .map_or(Captured::Empty, |item| Captured::Saved {
+                    item: *item,
+                    list: to.name.clone(),
+                })
+        });
+        self.recent_saved(saved, made, note);
+    }
+
+    /// Says how saving a Recent entry went; `note` replaces the plain "Saved". `made` holds the
+    /// items of a save that makes several: they are one Undo step.
+    fn recent_saved(
+        &mut self,
+        saved: snipdeck_store::Result<Captured>,
+        mut made: Vec<ItemId>,
+        note: Option<Toast>,
+    ) {
         let toast = match saved {
             Ok(Captured::Saved { item, list }) => {
                 if made.is_empty() {
@@ -510,10 +539,10 @@ where
 
 /// The toast for files that could not all be read, if any could not: some were gone (or not
 /// readable), or together they pass the size cap.
-fn files_note(read: &recent::FilesRead) -> Option<Toast> {
-    let message = if read.missing > 0 {
+fn files_note(missing: usize, capped: bool) -> Option<Toast> {
+    let message = if missing > 0 {
         ToastMessage::FileMoved
-    } else if read.capped {
+    } else if capped {
         ToastMessage::FilesTooLarge
     } else {
         return None;

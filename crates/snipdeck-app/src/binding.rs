@@ -30,6 +30,7 @@ use crate::{
     frame::{Edge, Monitor, Rect},
     host::{ClipboardText, HotkeyProblem},
     item_editor::Origin,
+    off_ui::{Done, Job},
     palette::list_color,
     panel::{Footer, Row, Tab},
     placement::PopupHost,
@@ -168,6 +169,50 @@ where
                 }
             });
         }));
+}
+
+/// Gives the controller workers for what must not hold up a window ([`crate::off_ui`]): each job
+/// runs on a thread of its own, its result is taken up on the UI thread once the controller is
+/// free, and the windows are redrawn.
+fn run_jobs_on_workers<S, C, K, T>(controller: &Rc<RefCell<Controller<S, C, K, T>>>)
+where
+    S: Library + 'static,
+    C: Clipboard + ClipboardText + 'static,
+    K: Keyboard + 'static,
+    T: Timing + 'static,
+{
+    let weak = Rc::downgrade(controller);
+    controller.borrow_mut().set_runner(Rc::new(move |job: Job| {
+        let weak = Weak::clone(&weak);
+        crate::drop_read::on_worker(
+            move || job.run(),
+            move |done| {
+                // `None`: no thread could be started; nothing was done.
+                if let Some(done) = done {
+                    take_up(weak, done);
+                }
+            },
+        );
+    }));
+}
+
+fn take_up<S, C, K, T>(controller: Weak<RefCell<Controller<S, C, K, T>>>, done: Done)
+where
+    S: Library + 'static,
+    C: Clipboard + ClipboardText + 'static,
+    K: Keyboard + 'static,
+    T: Timing + 'static,
+{
+    let Some(shared) = controller.upgrade() else {
+        return;
+    };
+    let Ok(mut free) = shared.try_borrow_mut() else {
+        slint::Timer::single_shot(crate::drop_read::RETRY, move || take_up(controller, done));
+        return;
+    };
+    free.off_ui_done(done);
+    drop(free);
+    redraw_all();
 }
 
 /// Redraws the windows once the timer chain of a paste or a grab has ended, or a tick finished one (a grab that
@@ -1266,6 +1311,7 @@ where
         on_effect: impl Fn(&Effect) + 'static,
     ) -> Binding {
         let core = Core::new(this, window, host, Box::new(on_effect));
+        run_jobs_on_workers(this);
         core.act(|ctl| ctl.set_group_name(&window.invoke_group_default_name()));
         core.wire_colours(window);
         // The Colours lists open in a window of their own on Windows, where the host can place

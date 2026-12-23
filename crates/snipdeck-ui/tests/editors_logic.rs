@@ -1194,6 +1194,92 @@ ui_tests! {
         );
     }
 
+    fn a_refused_picture_is_brought_into_view_from_both_places() {
+        let (ui, log) = item_editor();
+        ui.set_is_new(false);
+        ui.set_kind_index(4);
+        ui.set_more_open(false);
+        ui.window().set_size(slint::LogicalSize::new(560.0, ui.get_min_window_height()));
+        settle();
+        // Whether the whole path field is on screen above the button bar.
+        let in_view = |ui: &ItemEditor| {
+            // A field scrolled right out of sight is not in the tree at all.
+            let save = find(ui, "Save", AccessibleRole::Button);
+            all(ui, "Replace picture", AccessibleRole::TextInput).iter().any(|field| {
+                field.absolute_position().y >= 0.0
+                    && field.absolute_position().y + field.size().height <= save.absolute_position().y
+            })
+        };
+        assert!(!in_view(&ui), "the field starts below the fold");
+        ui.set_source_path("C:\\cut.jpg".into());
+        ui.set_source_error("That picture is damaged.".into());
+        settle();
+        assert!(in_view(&ui), "the host's refusal is brought into view");
+        // Scrolled away again, the Save button brings it back: the field may still hold the focus, out of sight.
+        let at = slint::LogicalPosition::new(280.0, 100.0);
+        ui.window().dispatch_event(slint::platform::WindowEvent::PointerScrolled { position: at, delta_x: 0.0, delta_y: 4000.0 });
+        settle();
+        assert!(!in_view(&ui), "scrolled back to the top");
+        take(&log);
+        find(&ui, "Save", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        assert_eq!(take(&log), [] as [String; 0], "a refused path is not saved");
+        assert!(in_view(&ui), "Save shows why it did nothing");
+        // Ctrl+Enter does the same, from a control on screen. With the path field itself out of sight it cannot:
+        // Slint takes the focus from a clipped item before it hands out the key, so no handler gets it.
+        ui.window().dispatch_event(slint::platform::WindowEvent::PointerScrolled { position: at, delta_x: 0.0, delta_y: 4000.0 });
+        settle();
+        press_key(&ui, Key::Tab);
+        assert!(!in_view(&ui), "the keyboard is on a control at the top");
+        chord(ui.window(), &[Key::Control], "\n");
+        settle();
+        assert_eq!(take(&log), [] as [String; 0], "a refused path is not saved");
+        assert!(in_view(&ui), "Ctrl+Enter shows why it did nothing");
+    }
+
+    fn what_follows_the_path_field_makes_room_for_its_wrapped_help() {
+        let (ui, _log) = item_editor();
+        ui.set_is_new(false);
+        ui.set_kind_index(4);
+        // From the path field down to the list, which comes after the help under the field.
+        let below = |width: f32| {
+            ui.window().set_size(slint::LogicalSize::new(width, 2000.0));
+            settle();
+            let field = find(&ui, "Replace picture", AccessibleRole::TextInput);
+            let list = find(&ui, "List", AccessibleRole::Combobox);
+            list.absolute_position().y - field.absolute_position().y - field.size().height
+        };
+        let (wide, narrow) = (below(1600.0), below(560.0));
+        assert!(narrow >= wide + 14.0, "one line of help when wide ({wide}), two when narrow ({narrow})");
+        // A refusal wraps inside the field (its height includes it): the list still moves down for both.
+        ui.set_source_error("That picture is damaged or cut off, so it can't be opened. Choose another copy, or add it as a File item.".into());
+        let (wide, narrow) = (below(1600.0), below(560.0));
+        assert!(narrow >= wide + 14.0, "with a refusal too: one line of help when wide ({wide}), two when narrow ({narrow})");
+    }
+
+    fn the_path_fields_help_is_read_with_it_and_says_what_save_does() {
+        let (ui, _log) = item_editor();
+        ui.set_is_new(false);
+        for (kind, label, empty, chosen) in [
+            (4, "Replace picture", "Leave empty to keep this picture.", "Saving replaces the picture with this file."),
+            (5, "Replace file", "Leave empty to keep this file.", "Saving replaces the stored file with this one."),
+        ] {
+            ui.set_kind_index(kind);
+            ui.set_source_path("".into());
+            settle();
+            let said = |ui: &ItemEditor| find(ui, label, AccessibleRole::TextInput).accessible_description().unwrap_or_default().to_string();
+            assert!(said(&ui).starts_with(empty), "{}", said(&ui));
+            ui.set_source_path("C:\\new.bin".into());
+            settle();
+            assert!(said(&ui).starts_with(chosen), "{}", said(&ui));
+        }
+        ui.set_is_new(true);
+        ui.set_kind_index(4);
+        settle();
+        let said = find(&ui, "Picture file", AccessibleRole::TextInput).accessible_description().unwrap_or_default();
+        assert!(said.contains("only the first frame"), "{said}");
+    }
+
     fn browse_reaches_the_host_and_the_path_it_fills_marks_the_form_changed() {
         let (ui, _log) = item_editor();
         ui.set_is_new(true);

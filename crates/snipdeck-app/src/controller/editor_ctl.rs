@@ -120,6 +120,8 @@ struct Problems {
 pub(super) struct ItemEditorSlot {
     seq: u64,
     raise: u64,
+    /// The picture read of the latest Save, while nothing has been edited since it.
+    awaiting: Option<u64>,
     /// Opened by "New tag…": More options is open and the keyboard goes to the New tag field.
     focus_tag: bool,
     /// Opened by "Rename": More options is open and the keyboard goes to the Title field.
@@ -314,6 +316,19 @@ impl ItemEditorSlot {
 
     fn is_new(&self) -> bool {
         self.target == ItemTarget::New
+    }
+
+    /// The kind Save writes for `input`: a new item takes any kind, an existing text item any
+    /// text kind, and the rest keep theirs.
+    fn kind_for(&self, input: &EditorInput) -> ItemKind {
+        if self.is_new()
+            || (item_editor::is_text_kind(self.original_kind)
+                && item_editor::is_text_kind(input.kind))
+        {
+            input.kind
+        } else {
+            self.original_kind
+        }
     }
 
     /// The draft of `input` in this editor.
@@ -653,6 +668,7 @@ where
         };
         slot.problems = Problems::default();
         slot.allow_duplicate = false;
+        slot.awaiting = None;
         // Typing in a sensitive item is use: it must not idle the library out under the
         // user's hands (the lock closes this editor).
         if slot.sensitive() {
@@ -1041,6 +1057,7 @@ where
             return;
         };
         tag.checked = !tag.checked;
+        slot.awaiting = None;
         if tag.pending && !tag.checked {
             // A tag that was only typed in and is now unticked is forgotten.
             slot.tags.remove(index);
@@ -1056,6 +1073,7 @@ where
         };
         if matches!(slot.target, ItemTarget::Item(_)) && slot.formatted {
             slot.drop_formats = true;
+            slot.awaiting = None;
         }
     }
 
@@ -1067,6 +1085,7 @@ where
             return false;
         };
         slot.problems.banner = Self::add_pending_tag(&mut slot.tags, name).err();
+        slot.awaiting = None;
         slot.problems.banner.is_none()
     }
 
@@ -1080,6 +1099,7 @@ where
         match answer {
             Ok(Some(path)) => {
                 if let Some(text) = path.to_str() {
+                    slot.awaiting = None;
                     Some(text.to_owned())
                 } else {
                     slot.problems.source = Some(EditorProblem::SourceBadName);

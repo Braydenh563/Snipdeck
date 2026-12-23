@@ -19,11 +19,12 @@ use super::history_ctl::item_targets;
 use super::{Controller, Library, Toast, ToastKind, ToastMessage, Undo, failed, neutral};
 use crate::{
     capture::{self, Captured},
-    drop_read::{ReadDone, ReadJob},
-    explorer_save::{self, Loaded},
+    drop_read::{ReadDone, ReadFile, ReadJob},
+    explorer_save::Loaded,
     history::{Action, Change},
     host::ClipboardText,
     item_editor::{self, Origin},
+    off_ui::Job,
     paste_create::{Clip, Piece, classify, looks_secret},
 };
 
@@ -115,8 +116,22 @@ where
             clip.png = self.services.clipboard.read_png();
         }
         let list = self.new_item_list(origin);
-        self.create_from(&clip, list, Action::Paste);
+        if clip.png.is_some() {
+            // A picture is checked by decoding it, which is not done where windows are drawn.
+            self.off_ui(Job::Paste { clip, list, origin });
+        } else {
+            self.create_from(&clip, list, Action::Paste);
+        }
         None
+    }
+
+    /// The clipboard's picture has been checked ([`Job::Paste`]): make the item.
+    pub(super) fn paste_checked(&mut self, clip: &Clip, list: Option<ListId>, origin: Origin) {
+        // The list may have been deleted while the worker ran.
+        let list = list
+            .filter(|l| self.store.list(*l).is_ok())
+            .or_else(|| self.new_item_list(origin));
+        self.create_from(clip, list, Action::Paste);
     }
 
     /// Reads the rest of `run` on the calling thread, a job at a time.
@@ -175,7 +190,7 @@ where
                 run.skipped += 1;
                 continue;
             };
-            let Ok(made) = self.made_from_source(source, run.list, run.now) else {
+            let Ok(made) = self.made_from_file(source, run.list, run.now) else {
                 self.show_toast(failed());
                 return None;
             };
@@ -333,12 +348,12 @@ where
     /// Text that looks like a secret is saved Sensitive and sealed: the library key is opened (or
     /// made) first, without a window, because the request can arrive while Snipdeck is hidden.
     /// When it cannot be (a master password and a locked library, or no key protection on the
-    /// machine) those files are left out and counted, never stored plain. Files are read on the
-    /// calling thread, which the size cap and the file count keep short.
+    /// machine) those files are left out and counted, never stored plain. The files are read and
+    /// decoded by a worker ([`Job::Explorer`]).
     ///
     /// Explorer is in front then, so the toast is shown on screen whatever Snipdeck shows.
     pub fn explorer_save(&mut self, batch: &SaveBatch) {
-        self.with_outside(true, |ctl| ctl.explorer_save_now(batch));
+        self.off_ui(Job::Explorer(batch.clone()));
     }
 
     /// Says that a later launch's file or save was refused because this copy runs elevated.
@@ -348,10 +363,13 @@ where
         });
     }
 
-    fn explorer_save_now(&mut self, batch: &SaveBatch) {
+    /// The files of an Explorer request have been read: save them.
+    pub(super) fn explorer_loaded(&mut self, mode: SaveMode, loaded: &[Loaded], skipped: usize) {
+        self.with_outside(true, |ctl| ctl.explorer_save_now(mode, loaded, skipped));
+    }
+
+    fn explorer_save_now(&mut self, mode: SaveMode, loaded: &[Loaded], skipped: usize) {
         self.main_fresh();
-        let (loaded, unreadable) = explorer_save::load(batch);
-        let skipped = unreadable + batch.left_out;
         if loaded.is_empty() {
             self.show_toast(neutral(ToastMessage::FilesNotAdded));
             return;
@@ -371,9 +389,9 @@ where
         let list = destination.id;
         let sealed = !loaded.iter().any(Loaded::is_secret) || self.ensure_key(true).is_ok();
         let now = self.clock.now();
-        let mut made = Vec::new();
+        let mut kept = Vec::new();
         // Whether every item made is the text inside a file ("Save contents", not "Save path").
-        let mut file_text = batch.mode == SaveMode::Files;
+        let mut file_text = mode == SaveMode::Files;
         let mut broke = false;
         // Last first, so the first file ends on top, as the selection reads.
         for one in loaded.iter().rev() {
@@ -395,9 +413,26 @@ where
                     file_text = false;
                     capture::capture_image(&mut self.store, &destination, png.clone(), title, now)
                 }
+                Loaded::File { title, bytes } => {
+                    file_text = false;
+                    let file = ReadFile {
+                        name: title.clone(),
+                        bytes: bytes.clone(),
+                        kind: ItemKind::File,
+                    };
+                    capture::capture_files(&mut self.store, &destination, vec![file], now).map(
+                        |made| {
+                            made.first()
+                                .map_or(Captured::Empty, |item| Captured::Saved {
+                                    item: *item,
+                                    list: destination.name.clone(),
+                                })
+                        },
+                    )
+                }
             };
             match saved {
-                Ok(Captured::Saved { item, .. }) => made.push(item),
+                Ok(Captured::Saved { item, .. }) => kept.push(item),
                 Ok(Captured::Empty | Captured::TooLarge) => {}
                 Err(_) => {
                     // Keep what is already stored: it gets its history step, toast and refresh.
@@ -406,8 +441,8 @@ where
                 }
             }
         }
-        made.reverse();
-        if made.is_empty() {
+        kept.reverse();
+        if kept.is_empty() {
             let message = if broke {
                 failed()
             } else {
@@ -416,13 +451,13 @@ where
             self.show_toast(message);
             return;
         }
-        let skipped = skipped + loaded.len() - made.len();
+        let skipped = skipped + loaded.len() - kept.len();
         let says = if file_text {
             Said::FileText
         } else {
             Said::Added
         };
-        self.finish_create(list, &made, skipped, Action::Drop, says);
+        self.finish_create(list, &kept, skipped, Action::Drop, says);
     }
 
     /// The history step and the toast for the items just made (`made` is top first).
@@ -480,7 +515,7 @@ where
 
     /// Reads and stores the bytes of `piece`: the item and its content, ready to insert.
     /// `Ok(None)` when it cannot be used: a file that is missing, a folder, empty, too large or
-    /// unreadable, or a picture that is over the attachment limit or not a PNG.
+    /// unreadable, or a pasted picture that is over the attachment limit or does not decode.
     fn prepare(
         &mut self,
         piece: &Piece,
@@ -490,10 +525,9 @@ where
         let (item, format) = match piece {
             // Text goes through `create_text`; `classify` never mixes it with attachments.
             Piece::Text { .. } => return Ok(None),
+            // Decoded and checked by the worker ([`Job::Paste`]), which empties one it cannot use.
             Piece::Image(png) => {
-                let too_big = u64::try_from(png.len())
-                    .map_or(true, |n| n > item_editor::max_attachment_bytes());
-                if too_big || !item_editor::is_png(png) {
+                if !item_editor::is_png(png) {
                     return Ok(None);
                 }
                 let item = Item::new(list, self.pasted_image_title.clone(), ItemKind::Image, now);
@@ -504,7 +538,7 @@ where
                 else {
                     return Ok(None);
                 };
-                return self.made_from_source(source, list, now).map(Some);
+                return self.made_from_file(source.into(), list, now).map(Some);
             }
         };
         Ok(Some(Made {
@@ -513,25 +547,21 @@ where
         }))
     }
 
-    /// Stores the bytes of a file that was read and makes its item: a PNG file becomes an Image
-    /// item, any other a File item.
-    fn made_from_source(
+    /// Stores the bytes of a file that was read and makes its item: an Image item holding the PNG
+    /// of a picture, else a File item. Nothing is decoded here: the reader did that.
+    fn made_from_file(
         &mut self,
-        source: item_editor::Source,
+        source: ReadFile,
         list: ListId,
         now: snipdeck_core::Timestamp,
     ) -> snipdeck_store::Result<Made> {
-        let kind = if item_editor::is_png(&source.bytes) {
-            ItemKind::Image
-        } else {
-            ItemKind::File
-        };
-        let item = Item::new(list, source.name.clone(), kind, now);
-        let content = self.store.put(source.bytes)?;
+        let ReadFile { name, bytes, kind } = source;
+        let item = Item::new(list, name.clone(), kind, now);
+        let content = self.store.put(bytes)?;
         let format = if kind == ItemKind::Image {
             Format::Png(content)
         } else {
-            Format::Files(vec![FileEntry::new(&source.name, content)?])
+            Format::Files(vec![FileEntry::new(&name, content)?])
         };
         Ok(Made {
             item,

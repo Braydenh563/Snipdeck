@@ -539,7 +539,7 @@ fn a_bad_file_is_refused_with_the_reason_and_nothing_is_saved() {
             sparse.to_str().expect("utf8").to_owned(),
             EditorProblem::SourceTooLarge { max_mb: 64 },
         ),
-        (ItemKind::Image, not_png, EditorProblem::SourceNotPng),
+        (ItemKind::Image, not_png, EditorProblem::SourceNotPicture),
     ];
     for (kind, path, problem) in cases {
         r.ctl.open_new_item(Origin::Main);
@@ -560,6 +560,302 @@ fn a_bad_file_is_refused_with_the_reason_and_nothing_is_saved() {
         r.ctl.item_editor_cancel();
     }
     assert_eq!(r.ctl.store().all_items().expect("items").len(), before);
+}
+
+// ---- Pictures of other formats, and replacing what an item holds -------------------------------
+
+/// A PNG of noise: it does not compress, so it is held as a blob file (over 64 KB).
+fn noise_png(seed: u32) -> Vec<u8> {
+    let mut state = seed;
+    let data: Vec<u8> = std::iter::repeat_with(|| {
+        state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+        state.to_be_bytes()[0]
+    })
+    .take(200 * 200 * 3)
+    .collect();
+    let mut out = Vec::new();
+    let mut encoder = png::Encoder::new(&mut out, 200, 200);
+    encoder.set_color(png::ColorType::Rgb);
+    encoder.set_depth(png::BitDepth::Eight);
+    let mut writer = encoder.write_header().expect("header");
+    writer.write_image_data(&data).expect("data");
+    writer.finish().expect("finish");
+    assert!(out.len() > snipdeck_core::INLINE_LIMIT, "a blob");
+    out
+}
+
+/// A 3 x 2 BMP.
+fn bmp() -> Vec<u8> {
+    let mut out = std::io::Cursor::new(Vec::new());
+    image::RgbImage::from_pixel(3, 2, image::Rgb([200, 100, 50]))
+        .write_to(&mut out, image::ImageFormat::Bmp)
+        .expect("bmp");
+    out.into_inner()
+}
+
+/// The bytes of the one picture or file item `id` holds.
+fn held(ctl: &Ctl, id: ItemId) -> Vec<u8> {
+    let formats = ctl.store().formats(id).expect("formats");
+    let content = match formats.iter().next() {
+        Some(Format::Png(content)) => content,
+        Some(Format::Files(files)) => files[0].content(),
+        other => panic!("not a picture or file: {other:?}"),
+    };
+    ctl.store().read(content).expect("read").into_owned()
+}
+
+fn save_attachment(ctl: &mut Ctl, kind: ItemKind, title: &str, path: &str) -> ItemId {
+    ctl.open_new_item(Origin::Main);
+    let v = view(ctl);
+    ctl.item_editor_save(&EditorInput {
+        kind,
+        title: title.into(),
+        source_path: path.to_owned(),
+        ..v.fields
+    });
+    assert!(!ctl.item_editor_open(), "saved");
+    id_of(ctl, title)
+}
+
+fn replace(ctl: &mut Ctl, id: ItemId, path: &str) {
+    ctl.open_item_editor(id);
+    let v = view(ctl);
+    ctl.item_editor_save(&EditorInput {
+        source_path: path.to_owned(),
+        ..v.fields
+    });
+}
+
+#[test]
+fn a_bmp_chosen_for_an_image_item_is_kept_as_a_png() {
+    let mut r = rig();
+    let files = tempfile::tempdir().expect("dir");
+    let path = write(files.path(), "scan.bmp", &bmp());
+    let id = save_attachment(&mut r.ctl, ItemKind::Image, "Scan", &path);
+    assert!(held(&r.ctl, id).starts_with(b"\x89PNG"));
+    r.ctl.open_item_editor(id);
+    let a = view(&r.ctl).attachment.expect("attachment");
+    assert_eq!((a.kind, a.dimensions), (ItemKind::Image, Some((3, 2))));
+}
+
+#[test]
+fn the_picture_of_an_image_item_is_replaced_and_undo_brings_the_old_one_back() {
+    let mut r = rig();
+    let files = tempfile::tempdir().expect("dir");
+    let (old, new) = (noise_png(1), noise_png(2));
+    let id = save_attachment(
+        &mut r.ctl,
+        ItemKind::Image,
+        "Logo",
+        &write(files.path(), "old.png", &old),
+    );
+    let before = r.ctl.store().item(id).expect("item");
+    r.clock
+        .set("2026-10-17T10:31:00Z".parse().expect("timestamp"));
+    replace(&mut r.ctl, id, &write(files.path(), "new.png", &new));
+    assert!(!r.ctl.item_editor_open());
+    assert_eq!(held(&r.ctl, id), new);
+    let after = r.ctl.store().item(id).expect("item");
+    assert_eq!(
+        (after.kind, after.title.as_str()),
+        (ItemKind::Image, "Logo")
+    );
+    assert!(
+        after.updated_at > before.updated_at,
+        "the thumbnail is redrawn"
+    );
+    r.ctl.undo();
+    assert_eq!(held(&r.ctl, id), old, "Undo");
+    r.ctl.redo();
+    assert_eq!(held(&r.ctl, id), new, "Redo");
+    r.ctl.undo();
+    assert_eq!(held(&r.ctl, id), old, "Undo again");
+}
+
+#[test]
+fn a_replacement_picture_of_another_format_is_converted() {
+    let mut r = rig();
+    let files = tempfile::tempdir().expect("dir");
+    let id = save_attachment(
+        &mut r.ctl,
+        ItemKind::Image,
+        "Logo",
+        &write(files.path(), "old.png", &tiny_png()),
+    );
+    replace(&mut r.ctl, id, &write(files.path(), "new.bmp", &bmp()));
+    r.ctl.open_item_editor(id);
+    let a = view(&r.ctl).attachment.expect("attachment");
+    assert_eq!(a.dimensions, Some((3, 2)));
+    assert!(held(&r.ctl, id).starts_with(b"\x89PNG"));
+}
+
+#[test]
+fn the_file_of_a_file_item_is_replaced_and_undo_brings_the_old_one_back() {
+    let mut r = rig();
+    let files = tempfile::tempdir().expect("dir");
+    let id = save_attachment(
+        &mut r.ctl,
+        ItemKind::File,
+        "Price list",
+        &write(files.path(), "prices-2025.pdf", b"old prices"),
+    );
+    replace(
+        &mut r.ctl,
+        id,
+        &write(files.path(), "prices-2026.pdf", b"new prices"),
+    );
+    r.ctl.open_item_editor(id);
+    let a = view(&r.ctl).attachment.expect("attachment");
+    assert_eq!((a.name.as_str(), a.files), ("prices-2026.pdf", 1));
+    assert_eq!(held(&r.ctl, id), b"new prices");
+    r.ctl.item_editor_cancel();
+    r.ctl.undo();
+    assert_eq!(held(&r.ctl, id), b"old prices");
+    r.ctl.open_item_editor(id);
+    let a = view(&r.ctl).attachment.expect("attachment");
+    assert_eq!(a.name, "prices-2025.pdf");
+}
+
+#[test]
+fn saving_an_attachment_item_with_no_new_path_keeps_what_it_holds() {
+    let mut r = rig();
+    let files = tempfile::tempdir().expect("dir");
+    let id = save_attachment(
+        &mut r.ctl,
+        ItemKind::File,
+        "Notes",
+        &write(files.path(), "notes.bin", b"data"),
+    );
+    r.ctl.open_item_editor(id);
+    let v = view(&r.ctl);
+    assert_eq!(v.fields.source_path, "");
+    r.ctl.item_editor_save(&EditorInput {
+        title: "Renamed".into(),
+        source_path: "  \"\" ".into(),
+        ..v.fields
+    });
+    assert!(!r.ctl.item_editor_open());
+    assert_eq!(r.ctl.store().item(id).expect("item").title, "Renamed");
+    assert_eq!(held(&r.ctl, id), b"data");
+}
+
+#[test]
+fn a_refused_replacement_keeps_the_item_as_it_was() {
+    let mut r = rig();
+    let files = tempfile::tempdir().expect("dir");
+    let id = save_attachment(
+        &mut r.ctl,
+        ItemKind::Image,
+        "Logo",
+        &write(files.path(), "old.png", &tiny_png()),
+    );
+    let whole = noise_png(3);
+    let cut = write(files.path(), "cut.png", &whole[..whole.len() / 2]);
+    replace(&mut r.ctl, id, &cut);
+    assert!(r.ctl.item_editor_open(), "the editor stays open");
+    assert_eq!(
+        view(&r.ctl).source_problem,
+        Some(EditorProblem::SourcePictureDamaged)
+    );
+    assert_eq!(held(&r.ctl, id), tiny_png());
+}
+
+#[test]
+fn a_chosen_replacement_is_kept_in_the_draft() {
+    let data = tempfile::tempdir().expect("dir");
+    let provider = SharedProvider::new();
+    let files = tempfile::tempdir().expect("dir");
+    let old = write(files.path(), "old.bin", b"old");
+    let new = write(files.path(), "new.bin", b"new");
+    let id = {
+        let mut ctl = on_disk(&provider, true, data.path());
+        let id = save_attachment(&mut ctl, ItemKind::File, "Notes", &old);
+        ctl.open_item_editor(id);
+        let v = view(&ctl);
+        ctl.item_editor_autosave(&EditorInput {
+            source_path: new.clone(),
+            ..v.fields
+        });
+        id
+    };
+    let mut ctl = on_disk(&provider, true, data.path());
+    ctl.open_item_editor(id);
+    let v = view(&ctl);
+    assert!(v.restored);
+    assert_eq!(v.fields.source_path, new);
+}
+
+#[test]
+fn replacing_the_picture_of_a_sensitive_item_keeps_it_sensitive() {
+    let data = tempfile::tempdir().expect("dir");
+    let provider = SharedProvider::new();
+    let files = tempfile::tempdir().expect("dir");
+    // Only an older library or an import holds one: the editor cannot make it.
+    let id = {
+        let mut store = Store::open(data.path()).expect("store");
+        demo::seed(&mut store, now()).expect("seed");
+        let list = store.all_items().expect("items")[0].list_id;
+        let mut item = Item::new(list, "Card scan".into(), ItemKind::Image, now());
+        item.sensitive = true;
+        let png = Content::Inline(Inline::new(tiny_png()).expect("inline"));
+        let formats = Formats::new(vec![Format::Png(png)]).expect("formats");
+        store
+            .insert_item(&item, &formats, Placement::Last)
+            .expect("item");
+        item.id
+    };
+    let mut ctl = on_disk(&provider, true, data.path());
+    ctl.unlock_library();
+    let new = noise_png(5);
+    replace(&mut ctl, id, &write(files.path(), "new.png", &new));
+    assert!(!ctl.item_editor_open(), "saved");
+    assert_eq!(held(&ctl, id), new);
+    assert!(ctl.store().item(id).expect("item").sensitive);
+    assert_no_plaintext(data.path(), &[&new[new.len() - 64..]]);
+}
+
+/// Removes every file under `dir` whose content is `bytes`, and says how many there were.
+fn remove_files_holding(dir: &Path, bytes: &[u8]) -> usize {
+    let mut removed = 0;
+    for entry in std::fs::read_dir(dir)
+        .expect("dir")
+        .map(|e| e.expect("entry"))
+    {
+        let path = entry.path();
+        if path.is_dir() {
+            removed += remove_files_holding(&path, bytes);
+        } else if std::fs::read(&path).is_ok_and(|b| b == bytes) {
+            std::fs::remove_file(&path).expect("removed");
+            removed += 1;
+        }
+    }
+    removed
+}
+
+#[test]
+fn undo_says_so_when_the_replaced_picture_could_not_be_kept() {
+    let data = tempfile::tempdir().expect("dir");
+    let provider = SharedProvider::new();
+    let files = tempfile::tempdir().expect("dir");
+    let mut ctl = on_disk(&provider, true, data.path());
+    let (old, new) = (noise_png(6), noise_png(7));
+    let id = save_attachment(
+        &mut ctl,
+        ItemKind::Image,
+        "Logo",
+        &write(files.path(), "old.png", &old),
+    );
+    ctl.open_item_editor(id);
+    let v = view(&ctl);
+    assert_eq!(remove_files_holding(data.path(), &old), 1, "the blob file");
+    ctl.item_editor_save(&EditorInput {
+        source_path: write(files.path(), "new.png", &new),
+        ..v.fields
+    });
+    assert!(!ctl.item_editor_open(), "saved");
+    ctl.undo();
+    assert_eq!(toast(&ctl), ToastMessage::UndoStopped);
+    assert_eq!(held(&ctl, id), new);
 }
 
 // ---- Checks ------------------------------------------------------------------------------------

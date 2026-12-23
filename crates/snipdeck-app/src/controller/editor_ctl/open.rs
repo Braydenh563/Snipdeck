@@ -411,6 +411,7 @@ where
         let mut slot = ItemEditorSlot {
             seq: 0,
             raise: 0,
+            awaiting: None,
             focus_tag: false,
             focus_title: false,
             target: ItemTarget::New,
@@ -518,6 +519,7 @@ where
         let mut slot = ItemEditorSlot {
             seq: 0,
             raise: 0,
+            awaiting: None,
             focus_tag: false,
             focus_title: false,
             target: ItemTarget::Item(id),
@@ -694,7 +696,8 @@ where
         {
             slot.fields.always_plain = always_plain;
         }
-        if slot.is_new() {
+        // The file of a new item, or the one chosen to replace what an item holds.
+        if slot.is_new() || !item_editor::is_text_kind(slot.original_kind) {
             slot.fields.source_path.clone_from(&draft.source_path);
         }
         for tag in &mut slot.tags {

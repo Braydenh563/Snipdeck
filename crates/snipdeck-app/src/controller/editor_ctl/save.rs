@@ -7,7 +7,7 @@ use snipdeck_core::{
     Trigger,
 };
 use snipdeck_store::{
-    GroupRepo, ItemRepo, Seat, TagRepo, Trashable, TriggerRepo,
+    BlobStore, GroupRepo, ItemRepo, Seat, TagRepo, Trashable, TriggerRepo,
     crypto::{CryptoError, KeyProviderError},
     name_key,
 };
@@ -21,6 +21,7 @@ use crate::{
     history::{Action, Change, Membership, Snap},
     host::ClipboardText,
     item_editor::{self, EditorInput, EditorProblem, SaveFailure, Source},
+    off_ui::Job,
     usecase,
 };
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
@@ -37,16 +38,58 @@ where
     /// Save: checks the fields, makes the library key if a sensitive item needs one, writes the
     /// item and closes the editor. A refused field stays open with the reason; a failed write
     /// stays open with a banner and a toast that say what failed, and nothing is written.
+    ///
+    /// A picture named by its path is decoded by a worker first ([`Job::Picture`]); the editor
+    /// stays open until it is back. Only the latest Save is stored, and only if nothing was
+    /// edited after it; otherwise the editor stays as it is.
     pub fn item_editor_save(&mut self, input: &EditorInput) {
+        let Some(slot) = self.item_editor.as_mut() else {
+            return;
+        };
+        slot.awaiting = None;
+        let picture = slot.kind_for(input) == ItemKind::Image
+            && (slot.is_new() || !item_editor::typed_path(&input.source_path).is_empty());
+        if picture {
+            self.picture_ticket += 1;
+            let ticket = self.picture_ticket;
+            slot.awaiting = Some(ticket);
+            self.off_ui(Job::Picture {
+                ticket,
+                input: input.clone(),
+            });
+        } else {
+            self.save_editor(input, None);
+        }
+    }
+
+    /// The picture a Save named has been read. It is stored if that Save still stands: the same
+    /// editor, no later Save and no edit.
+    pub(in crate::controller) fn picture_read(
+        &mut self,
+        ticket: u64,
+        input: &EditorInput,
+        read: Result<Source, EditorProblem>,
+    ) {
+        if self
+            .item_editor
+            .as_ref()
+            .is_some_and(|s| s.awaiting == Some(ticket))
+        {
+            self.save_editor(input, Some(read));
+        }
+    }
+
+    fn save_editor(&mut self, input: &EditorInput, read: Option<Result<Source, EditorProblem>>) {
         let Some(mut slot) = self.item_editor.take() else {
             return;
         };
         slot.problems = Problems::default();
+        slot.awaiting = None;
         if let Ok(Saved {
             list,
             overlaps,
             dead_tags,
-        }) = self.save_item(&mut slot, input)
+        }) = self.save_item(&mut slot, input, read)
         {
             self.clear_draft(&slot);
             self.show_toast(if let Some(other) = overlaps {
@@ -105,19 +148,12 @@ where
         &mut self,
         slot: &mut ItemEditorSlot,
         input: &EditorInput,
+        read: Option<Result<Source, EditorProblem>>,
     ) -> Result<Saved, ()> {
         let now = self.clock.now();
         let mut overlaps: Option<String> = None;
         let new = slot.is_new();
-        // A new item takes any kind; an existing text item any text kind; the rest keep theirs.
-        let kind = if new
-            || (item_editor::is_text_kind(slot.original_kind)
-                && item_editor::is_text_kind(input.kind))
-        {
-            input.kind
-        } else {
-            slot.original_kind
-        };
+        let kind = slot.kind_for(input);
         let is_text = item_editor::is_text_kind(kind);
         // The switch is for text kinds: an Image or File (marked in an archive it came from) stays
         // as it was.
@@ -168,8 +204,9 @@ where
                     refused = true;
                 }
             }
-        } else if !is_text && new {
-            match item_editor::read_source(kind, &input.source_path) {
+        } else if new || !item_editor::typed_path(&input.source_path).is_empty() {
+            // A new item's file, or the one that replaces what an existing item holds.
+            match read.unwrap_or_else(|| item_editor::read_source(kind, &input.source_path)) {
                 Ok(s) => source = Some(s),
                 Err(p) => {
                     slot.problems.source = Some(p);
@@ -361,10 +398,18 @@ where
                     // "Remove formatting" was pressed (and the text is not being rewritten, which
                     // drops them anyway).
                     let drop_rich = slot.drop_formats && slot.formatted && !before.sensitive;
-                    // What the edit is about to drop (HTML, RTF), kept for Undo.
-                    let old_formats = ((text.is_some() || drop_rich) && !before.sensitive)
+                    // What the edit is about to drop (HTML, RTF) or replace (a picture or file),
+                    // kept for Undo.
+                    let old_formats = ((text.is_some() || drop_rich || source.is_some())
+                        && !before.sensitive)
                         .then(|| self.store.formats(id).ok())
                         .flatten();
+                    // The blobs of a replaced picture or file, read before the write removes them
+                    // (`None`: one cannot be read, or nothing is replaced).
+                    let replaced_blobs = old_formats
+                        .as_ref()
+                        .filter(|_| source.is_some())
+                        .and_then(|f| blobs_of(&self.store, f));
                     let kept = match old_formats.as_ref().filter(|_| drop_rich && text.is_none()) {
                         Some(f) => match without_rich(f) {
                             Ok(k) => Some(k),
@@ -376,6 +421,7 @@ where
                     // so Undo keeps their bytes.
                     let old_blobs = old_formats
                         .as_ref()
+                        .filter(|_| source.is_none())
                         .map(|old| dropped_blobs(&self.store, old, kept.as_ref()))
                         .unwrap_or_default();
                     // A change of list takes the item out of its place and group: both are kept
@@ -393,9 +439,9 @@ where
                             for tag in &tags.created {
                                 b.insert_tag(tag)?;
                             }
-                            let formats = match text.as_deref() {
-                                Some(t) => Some(build_formats(b, sensitive, Some(t), None)?),
-                                None => kept.clone(),
+                            let formats = match (text.as_deref(), source.as_ref()) {
+                                (None, None) => kept.clone(),
+                                (t, s) => Some(build_formats(b, sensitive, t, s)?),
                             };
                             b.update_item(&item, formats.as_ref())?;
                             if let Some(code) = &trigger {
@@ -409,19 +455,33 @@ where
                         })
                     });
                     if done.is_ok() {
-                        let (action, changes) = edit_step(
-                            &before,
-                            &item,
-                            Replaced {
-                                text: stored_text.as_deref(),
-                                formats: old_formats,
-                                blobs: old_blobs,
-                            },
-                            text.as_deref(),
-                            kept.as_ref(),
-                            (stored_trigger != trigger)
-                                .then(|| (stored_trigger.clone(), trigger.clone())),
-                        );
+                        let triggers = (stored_trigger != trigger)
+                            .then(|| (stored_trigger.clone(), trigger.clone()));
+                        let (action, changes) = if source.is_some() {
+                            replace_step(
+                                &before,
+                                &item,
+                                old_formats.zip(replaced_blobs),
+                                self.store
+                                    .formats(id)
+                                    .ok()
+                                    .and_then(|f| blobs_of(&self.store, &f).map(|b| (f, b))),
+                                triggers,
+                            )
+                        } else {
+                            edit_step(
+                                &before,
+                                &item,
+                                Replaced {
+                                    text: stored_text.as_deref(),
+                                    formats: old_formats,
+                                    blobs: old_blobs,
+                                },
+                                text.as_deref(),
+                                kept.as_ref(),
+                                triggers,
+                            )
+                        };
                         // The seat the edit gave it: the end of the new list.
                         let to = left.as_ref().and_then(|_| self.store.seat(id).ok());
                         recorded = Some((
@@ -643,6 +703,54 @@ fn dropped_blobs<S: Library>(store: &S, old: &Formats, kept: Option<&Formats>) -
         out.push(bytes.into_owned());
     }
     out
+}
+
+/// Formats and the bytes of those of them held as blobs.
+type Held = (Formats, Vec<Vec<u8>>);
+
+/// The bytes of every blob `formats` refers to; `None` when one cannot be read.
+fn blobs_of(store: &impl BlobStore, formats: &Formats) -> Option<Vec<Vec<u8>>> {
+    crate::history::contents(formats)
+        .into_iter()
+        .filter(|c| matches!(c, Content::Blob { .. }))
+        .map(|c| store.read(c).ok().map(std::borrow::Cow::into_owned))
+        .collect()
+}
+
+/// The step of an edit that replaced an item's picture or file: the other fields as [`edit_step`]
+/// records them, with the old and the new formats and their bytes. Undo stops, and says so, at a
+/// content that could not be read and at a sensitive item's, which is never copied here.
+fn replace_step(
+    before: &Item,
+    after: &Item,
+    old: Option<Held>,
+    new: Option<Held>,
+    triggers: Option<(Option<Trigger>, Option<Trigger>)>,
+) -> (Action, Vec<Change>) {
+    if before.sensitive || after.sensitive {
+        return (Action::Edit, vec![Change::Barrier(after.id)]);
+    }
+    // An Undo that could not put the old content back says so instead of keeping the new one.
+    let (Some(old), Some(new)) = (old, new) else {
+        return (Action::Edit, vec![Change::Barrier(after.id)]);
+    };
+    let (_, mut changes) = edit_step(
+        before,
+        after,
+        Replaced {
+            text: None,
+            formats: None,
+            blobs: Vec::new(),
+        },
+        None,
+        None,
+        triggers,
+    );
+    if let [Change::Update { before, after }] = changes.as_mut_slice() {
+        (before.formats, before.blobs) = (Some(old.0), old.1);
+        (after.formats, after.blobs) = (Some(new.0), new.1);
+    }
+    (Action::Edit, changes)
 }
 
 /// Where `item` sits and the group it is in, read before an edit moves it to another list.

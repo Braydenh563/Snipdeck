@@ -160,8 +160,17 @@ export global FormTexts {
     pure public function source-empty-file() -> string {
         return @tr("That file is empty.");
     }
-    pure public function source-not-png() -> string {
-        return @tr("An Image item holds a PNG picture. Choose a PNG file, or add this one as a File.");
+    pure public function source-not-picture() -> string {
+        return @tr("An Image item holds a picture: PNG, JPEG, WebP, GIF or BMP. Choose one of those, or add this file as a File item.");
+    }
+    pure public function source-picture-damaged() -> string {
+        return @tr("That picture is damaged or cut off, so it can’t be opened. Choose another copy, or add it as a File item.");
+    }
+    pure public function source-picture-too-many-pixels(max-mp: int) -> string {
+        return @tr("That picture is over {} megapixels. Make it smaller, or add it as a File item.", max-mp);
+    }
+    pure public function source-picture-too-large(max-mb: int) -> string {
+        return @tr("Saved as PNG, that picture would be over {} MB. Make it smaller, or add it as a File item.", max-mb);
     }
     pure public function source-bad-name() -> string {
         return @tr("Snipdeck can’t keep a file with that name. Rename the file and try again.");

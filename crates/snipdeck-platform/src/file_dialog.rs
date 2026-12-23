@@ -46,7 +46,7 @@ impl PickKind {
     pub(crate) const fn filters(self) -> &'static [(&'static str, &'static str)] {
         const ALL: (&str, &str) = ("All files", "*.*");
         match self {
-            Self::Image => &[("PNG pictures", "*.png"), ALL],
+            Self::Image => &[("Pictures", "*.png;*.jpg;*.jpeg;*.webp;*.gif;*.bmp"), ALL],
             Self::Any => &[ALL],
             Self::Snipdeck => &[("Snipdeck files", "*.snipdeck"), ALL],
             Self::Ditto => &[("Ditto files", "*.db"), ALL],
@@ -350,7 +350,10 @@ mod tests {
         let patterns = |k: PickKind| -> Vec<&'static str> {
             k.filters().iter().map(|(_, pattern)| *pattern).collect()
         };
-        assert_eq!(patterns(PickKind::Image), ["*.png", "*.*"]);
+        assert_eq!(
+            patterns(PickKind::Image),
+            ["*.png;*.jpg;*.jpeg;*.webp;*.gif;*.bmp", "*.*"]
+        );
         assert_eq!(patterns(PickKind::Any), ["*.*"]);
         assert_eq!(patterns(PickKind::Snipdeck), ["*.snipdeck", "*.*"]);
         assert_eq!(patterns(PickKind::Ditto), ["*.db", "*.*"]);

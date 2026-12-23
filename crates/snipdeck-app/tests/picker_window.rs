@@ -802,6 +802,27 @@ fn an_explorer_save_reports_on_screen_whatever_snipdeck_shows() {
     });
 }
 
+/// The Explorer entry may name twenty pictures, and each is decoded: not where windows are drawn.
+#[test]
+fn an_explorer_save_reads_and_decodes_off_the_ui_thread() {
+    on_ui_thread(|| {
+        let r = rig();
+        let dir = tempfile::tempdir().expect("dir");
+        let path = dir.path().join("notes.txt");
+        std::fs::write(&path, b"remember this").expect("file");
+        let before = r.ctl.borrow().view().rows.len();
+        // No event loop runs here, so what a worker finds is never handed back.
+        snipdeck_app::drop_read::use_threads();
+        r.binding.explorer_save(&SaveBatch {
+            mode: SaveMode::Files,
+            paths: vec![path],
+            left_out: 0,
+        });
+        snipdeck_app::drop_read::run_inline();
+        assert_eq!(r.ctl.borrow().view().rows.len(), before);
+    });
+}
+
 /// M8: a paste lands in another app, which then covers the Main window (or Settings) that is still
 /// "open". That window draws the toast where nobody sees it, so the toast window shows "Pasted into
 /// Mail" anyway; the other toasts stay with the open window.

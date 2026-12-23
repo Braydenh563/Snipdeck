@@ -116,8 +116,9 @@ pub struct Snap {
     /// The item's formats as they were before a text edit dropped some (HTML, RTF), to write
     /// back instead of `text` when their blobs are still there; `None` writes `text` alone.
     pub formats: Option<snipdeck_core::Formats>,
-    /// The bytes of every blob in `formats` that the edit left without an owner: the store
-    /// deletes such a file at once, so Undo needs its own copy. The text's bytes are in `text`.
+    /// The bytes of every blob in `formats` that the edit left without an owner, a replaced
+    /// picture or file included: the store deletes such a file at once, so Undo needs its own
+    /// copy. The text's bytes are in `text`.
     pub blobs: Vec<Vec<u8>>,
     /// The trigger to write back (`Some(None)` clears it); `None` leaves it alone.
     pub trigger: Option<Option<Trigger>>,
@@ -694,8 +695,8 @@ impl Step {
         self.changes.iter().rev().map(Change::inverse).collect()
     }
 
-    /// The bytes this step keeps in memory: blobs and inline contents held for Redo, and the
-    /// texts and formats of edits.
+    /// The bytes this step keeps in memory: blobs and inline contents held for Redo, the texts
+    /// and formats of edits, and the pictures and files an edit replaced.
     #[must_use]
     pub fn bytes(&self) -> usize {
         fn snap(s: &Snap) -> usize {
@@ -2314,5 +2315,43 @@ mod tests {
         };
         assert_eq!((children, members), (vec![child], vec![item]));
         assert_eq!(made.inverse().inverse(), made);
+    }
+
+    #[test]
+    fn the_oldest_steps_go_when_replaced_files_would_hold_too_much() {
+        let step = |bytes: usize| {
+            let item = Item::new(
+                ListId::generate(),
+                "Logo".into(),
+                snipdeck_core::ItemKind::Image,
+                snipdeck_core::Timestamp::UNIX_EPOCH,
+            );
+            let snap = |blobs: Vec<Vec<u8>>| {
+                Box::new(Snap {
+                    item: item.clone(),
+                    text: None,
+                    formats: None,
+                    blobs,
+                    trigger: None,
+                })
+            };
+            vec![Change::Update {
+                before: snap(vec![vec![0; bytes / 2]]),
+                after: snap(vec![vec![0; bytes - bytes / 2]]),
+            }]
+        };
+        let mut history = History::default();
+        for _ in 0..3 {
+            history.record(Action::Edit, step(HISTORY_BYTE_BUDGET / 3));
+        }
+        assert_eq!(history.undo_len(), 3, "exactly at the limit");
+        history.record(Action::Edit, step(2));
+        assert_eq!(history.undo_len(), 3, "the oldest went");
+        history.record(Action::Edit, step(HISTORY_BYTE_BUDGET));
+        assert_eq!(
+            history.undo_len(),
+            2,
+            "the newest, and the light one, which is never forgotten"
+        );
     }
 }

@@ -52,8 +52,8 @@ msgstr "225 %"
 msgid "A % needs a letter after it. Type %% for a % sign."
 msgstr "Um % precisa de uma letra depois. Digite %% para um sinal %."
 
-msgid "A PNG picture. Snipdeck keeps its own copy."
-msgstr "Uma imagem PNG. O Snipdeck guarda a própria cópia."
+msgid "A PNG, JPEG, WebP, GIF or BMP picture. Snipdeck keeps its own copy as PNG; of an animated one, only the first frame."
+msgstr "Uma imagem PNG, JPEG, WebP, GIF ou BMP. O Snipdeck guarda a própria cópia como PNG; de uma animada, só o primeiro quadro."
 
 msgid "A Panel that a shortcut or the tray showed hides after a paste or copy. A Panel kept open stays, and a docked one tucks back into its tab after a paste."
 msgstr "Um Painel exibido por um atalho ou pela bandeja é ocultado depois de colar ou copiar. Um Painel mantido aberto permanece, e um acoplado se recolhe de volta à sua aba depois de colar."
@@ -268,8 +268,8 @@ msgstr "Adicionado a {} como texto. O arquivo em si não é mantido."
 msgid "Added to {}. Some were skipped: folders, and files that are empty, too large or unreadable."
 msgstr "Adicionado a {}. Alguns itens foram ignorados: pastas e arquivos vazios, grandes demais ou ilegíveis."
 
-msgid "Adds Save contents to Snipdeck and Save path to Snipdeck when you right-click a file: the text inside a text file, or a PNG picture, is saved as an item (up to 2 MB each, 20 files at once), and the path saves a file's location. The file itself is not kept: for that, make a File item. On Windows 11 the Microsoft Store version shows them in the main menu; other versions show them under Show more options."
-msgstr "Adiciona “Salvar conteúdo no Snipdeck” e “Salvar caminho no Snipdeck” ao clicar com o botão direito em um arquivo: o texto de um arquivo de texto, ou uma imagem PNG, é salvo como trecho (até 2 MB cada, 20 arquivos de uma vez) e o caminho salva o local do arquivo. O arquivo em si não é mantido: para isso, crie um trecho do tipo Arquivo. No Windows 11, a versão da Microsoft Store os mostra no menu principal; as outras versões, em “Mostrar mais opções”."
+msgid "Adds Save contents to Snipdeck and Save path to Snipdeck when you right-click a file: the text inside a text file, or a picture (PNG, JPEG, WebP, GIF or BMP), is saved as an item (up to 2 MB each, 20 files at once), and the path saves a file's location. Except for an animated picture, the file itself is not kept: for that, make a File item. On Windows 11 the Microsoft Store version shows them in the main menu; other versions show them under Show more options."
+msgstr "Adiciona “Salvar conteúdo no Snipdeck” e “Salvar caminho no Snipdeck” ao clicar com o botão direito em um arquivo: o texto de um arquivo de texto, ou uma imagem (PNG, JPEG, WebP, GIF ou BMP), é salvo como trecho (até 2 MB cada, 20 arquivos de uma vez) e o caminho salva o local do arquivo. Exceto no caso de uma imagem animada, o arquivo em si não é mantido: para isso, crie um trecho do tipo Arquivo. No Windows 11, a versão da Microsoft Store os mostra no menu principal; as outras versões, em “Mostrar mais opções”."
 
 msgid "Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minute without use. On Windows, you can then also unlock with Windows Hello."
 msgid_plural "Adds a password on top of Windows’ own protection for your sensitive items. Asked for when you first use a sensitive item and again after {} minutes without use. On Windows, you can then also unlock with Windows Hello."
@@ -350,8 +350,8 @@ msgstr "Sempre visível"
 msgid "Amber"
 msgstr "Âmbar"
 
-msgid "An Image item holds a PNG picture. Choose a PNG file, or add this one as a File."
-msgstr "Um trecho de imagem guarda uma imagem PNG. Escolha um arquivo PNG ou adicione este como arquivo."
+msgid "An Image item holds a picture: PNG, JPEG, WebP, GIF or BMP. Choose one of those, or add this file as a File item."
+msgstr "Um trecho de imagem guarda uma imagem: PNG, JPEG, WebP, GIF ou BMP. Escolha uma delas ou adicione este arquivo como trecho do tipo Arquivo."
 
 msgid "An answer again, with a transform"
 msgstr "Uma resposta novamente, com uma transformação"
@@ -2048,8 +2048,8 @@ msgstr "Ignorar maiúsculas e minúsculas e seguir o que digitei"
 msgid "Image"
 msgstr "Imagem"
 
-msgid "Images can’t be pasted here. Save the picture as a PNG and add it as an Image item."
-msgstr "Imagens não podem ser coladas aqui. Salve a imagem como PNG e adicione-a como trecho de imagem."
+msgid "Images can’t be pasted here. Save the picture to a file and add it as an Image item."
+msgstr "Imagens não podem ser coladas aqui. Salve a imagem em um arquivo e adicione-a como trecho de imagem."
 
 msgid "Import"
 msgstr "Importar"
@@ -2263,6 +2263,12 @@ msgstr "Layout"
 
 msgid "Leave delay"
 msgstr "Atraso ao sair"
+
+msgid "Leave empty to keep this file."
+msgstr "Deixe vazio para manter este arquivo."
+
+msgid "Leave empty to keep this picture. A new one can be PNG, JPEG, WebP, GIF or BMP; of an animated one, only the first frame is kept."
+msgstr "Deixe vazio para manter esta imagem. A nova pode ser PNG, JPEG, WebP, GIF ou BMP; de uma animada, só o primeiro quadro é mantido."
 
 msgid "Left"
 msgstr "Esquerda"
@@ -3860,6 +3866,12 @@ msgstr "Substituir um gatilho digitado pelo seu trecho (somente Windows)"
 msgid "Replace all"
 msgstr "Substituir tudo"
 
+msgid "Replace file"
+msgstr "Substituir arquivo"
+
+msgid "Replace picture"
+msgstr "Substituir imagem"
+
 msgid "Replace this match"
 msgstr "Substituir esta ocorrência"
 
@@ -4073,6 +4085,9 @@ msgstr "Salve o que você cola com frequência."
 msgid "Saved"
 msgstr "Salvas"
 
+msgid "Saved as PNG, that picture would be over {} MB. Make it smaller, or add it as a File item."
+msgstr "Salva como PNG, essa imagem passaria de {} MB. Reduza-a ou adicione-a como trecho do tipo Arquivo."
+
 msgid "Saved colours"
 msgstr "Cores salvas"
 
@@ -4118,6 +4133,12 @@ msgstr "Salva o texto selecionado, ou então o que você copiou por último, com
 
 msgid "Saving changed text removes the formatting."
 msgstr "Salvar o texto alterado remove a formatação."
+
+msgid "Saving replaces the picture with this file. Of an animated one, only the first frame is kept."
+msgstr "Ao salvar, este arquivo substitui a imagem. De uma animada, só o primeiro quadro é mantido."
+
+msgid "Saving replaces the stored file with this one."
+msgstr "Ao salvar, este arquivo substitui o que está guardado."
 
 msgid "Saving…"
 msgstr "Salvando…"
@@ -4890,6 +4911,12 @@ msgstr "Essa senha não está certa. Tente de novo."
 
 msgid "That path is a folder, not a file."
 msgstr "Esse caminho é uma pasta, não um arquivo."
+
+msgid "That picture is damaged or cut off, so it can’t be opened. Choose another copy, or add it as a File item."
+msgstr "Essa imagem está danificada ou incompleta e não pode ser aberta. Escolha outra cópia ou adicione-a como trecho do tipo Arquivo."
+
+msgid "That picture is over {} megapixels. Make it smaller, or add it as a File item."
+msgstr "Essa imagem tem mais de {} megapixels. Reduza-a ou adicione-a como trecho do tipo Arquivo."
 
 msgid "That step cannot be undone any more: what it changed was deleted for good"
 msgstr "Essa etapa não pode mais ser desfeita: o que ela alterou foi excluído definitivamente"
