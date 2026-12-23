@@ -55,6 +55,10 @@ namespace SnipAuto
         [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint flags);
         [DllImport("user32.dll")] static extern bool GetGUIThreadInfo(uint tid, ref GUITHREADINFO info);
         [DllImport("user32.dll")] static extern short GetAsyncKeyState(int vk);
+        [DllImport("user32.dll")] static extern short GetKeyState(int vk);
+        [DllImport("user32.dll")] static extern IntPtr GetKeyboardLayout(uint tid);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern short VkKeyScanExW(char c, IntPtr layout);
+        [DllImport("user32.dll")] static extern bool PostMessageW(IntPtr h, uint msg, IntPtr w, IntPtr l);
         [DllImport("user32.dll")] static extern bool GetCursorPos(out POINT p);
         [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
         [DllImport("user32.dll", SetLastError = true)] static extern uint SendInput(uint n, INPUT[] inputs, int size);
@@ -73,7 +77,7 @@ namespace SnipAuto
 
         const uint INPUT_MOUSE = 0, INPUT_KEYBOARD = 1;
         const uint KEYEVENTF_EXTENDEDKEY = 1, KEYEVENTF_KEYUP = 2, KEYEVENTF_UNICODE = 4;
-        const uint MOUSEEVENTF_MOVE = 1, MOUSEEVENTF_LEFTDOWN = 2, MOUSEEVENTF_LEFTUP = 4, MOUSEEVENTF_VIRTUALDESK = 0x4000, MOUSEEVENTF_ABSOLUTE = 0x8000;
+        const uint MOUSEEVENTF_MOVE = 1, MOUSEEVENTF_LEFTDOWN = 2, MOUSEEVENTF_LEFTUP = 4, MOUSEEVENTF_RIGHTDOWN = 8, MOUSEEVENTF_RIGHTUP = 0x10, MOUSEEVENTF_VIRTUALDESK = 0x4000, MOUSEEVENTF_ABSOLUTE = 0x8000;
         static readonly IntPtr HWND_TOPMOST = new IntPtr(-1), HWND_NOTOPMOST = new IntPtr(-2);
         const uint SWP_NOSIZE = 1, SWP_NOMOVE = 2, SWP_NOACTIVATE = 0x10, SWP_SHOWWINDOW = 0x40;
         const uint SMTO_ABORTIFHUNG = 2;
@@ -270,6 +274,32 @@ namespace SnipAuto
             return SendMessageTimeoutStr(new IntPtr(0xFFFF), 0x001A, IntPtr.Zero, area, SMTO_ABORTIFHUNG, (uint)timeoutMs, out res) != IntPtr.Zero;
         }
 
+        public static bool RightButton(bool down)
+        {
+            INPUT i = new INPUT(); i.type = INPUT_MOUSE;
+            i.u.mi.dwFlags = down ? MOUSEEVENTF_RIGHTDOWN : MOUSEEVENTF_RIGHTUP;
+            return Send(new INPUT[] { i });
+        }
+
+        // The lock light of `vk`, as the program in front sees it: this thread has no message loop, so its own copy can be old.
+        public static bool Toggled(int vk)
+        {
+            uint pid; uint fg = GetWindowThreadProcessId(GetForegroundWindow(), out pid);
+            uint me = GetCurrentThreadId();
+            bool attached = fg != 0 && fg != me && AttachThreadInput(me, fg, true);
+            try { return (GetKeyState(vk) & 1) != 0; }
+            finally { if (attached) AttachThreadInput(me, fg, false); }
+        }
+
+        // The key that types `c` on the keyboard layout of `hwnd`: low byte the key, then Shift 0x100, Ctrl 0x200, Alt 0x400. -1: none.
+        public static int KeyFor(char c, long hwnd)
+        {
+            uint pid; uint tid = GetWindowThreadProcessId(H(hwnd), out pid);
+            return VkKeyScanExW(c, GetKeyboardLayout(tid));
+        }
+
+        public static bool CloseWindow(long hwnd) { return PostMessageW(H(hwnd), 0x0010, IntPtr.Zero, IntPtr.Zero); }
+
         public static uint ClipboardSeq() { return GetClipboardSequenceNumber(); }
     }
 }
@@ -289,6 +319,7 @@ $script:AutoRegPaths = @{
 $script:AutoVk = @{
     Ctrl = 0xA2; Shift = 0xA0; Alt = 0xA4; Win = 0x5B
     Delete = 0x2E; End = 0x23; Home = 0x24; Esc = 0x1B; Enter = 0x0D; Tab = 0x09; Space = 0x20
+    Up = 0x26; Down = 0x28; CapsLock = 0x14
 }
 
 function Initialize-AutoPrimitives([string]$StateDir) {
@@ -469,7 +500,73 @@ function Send-AutoText([string]$Text) {
     Invoke-AutoSleep 100
 }
 
+function Invoke-AutoRightClick([int]$X, [int]$Y) {
+    Move-AutoMouse $X $Y
+    Invoke-AutoSleep 120
+    try { [void][SnipAuto.Native]::RightButton($true); Invoke-AutoSleep 70 } finally { [void][SnipAuto.Native]::RightButton($false) }
+    Invoke-AutoSleep 200
+}
+
+# Types with the keys a person would press (Send-AutoText sends characters without keys, which a trigger never sees).
+function Send-AutoTyped([string]$Text) {
+    $front = [SnipAuto.Native]::Foreground()
+    foreach ($c in $Text.ToCharArray()) {
+        Assert-AutoContinue
+        $k = [SnipAuto.Native]::KeyFor($c, $front)
+        if ($k -lt 0) { throw "this keyboard layout has no key for '$c'" }
+        try {
+            foreach ($m in @(@(0x200, 'Ctrl'), @(0x400, 'Alt'), @(0x100, 'Shift'))) {
+                if ($k -band $m[0]) { $mvk = $script:AutoVk[$m[1]]; [void][SnipAuto.Native]::Key($mvk, $false); $script:AutoHeld[$mvk] = $true }
+            }
+            [void][SnipAuto.Native]::Key(($k -band 0xFF), $false); Invoke-AutoSleep 15; [void][SnipAuto.Native]::Key(($k -band 0xFF), $true)
+        } finally { Clear-AutoModifiers }
+        Invoke-AutoSleep 15
+    }
+}
+
+# Holds one key down. Released in `finally`, and by Clear-AutoModifiers when the step is stopped.
+function Send-AutoHold([string]$Key, [int]$Ms) {
+    $vk = $script:AutoVk[$Key]
+    try {
+        [void][SnipAuto.Native]::Key($vk, $false); $script:AutoHeld[$vk] = $true
+        Wait-Auto $Ms
+    } finally { Clear-AutoModifiers }
+}
+
+# Without the abort check: this also puts Caps Lock back after a step that was stopped.
+function Set-AutoCapsLock([bool]$On) {
+    if ([SnipAuto.Native]::Toggled($script:AutoVk.CapsLock) -eq $On) { return }
+    [void][SnipAuto.Native]::Key($script:AutoVk.CapsLock, $false); Invoke-AutoSleep 40; [void][SnipAuto.Native]::Key($script:AutoVk.CapsLock, $true)
+    Invoke-AutoSleep 150
+}
+
+function Get-AutoCapsLock { return [SnipAuto.Native]::Toggled($script:AutoVk.CapsLock) }
+
 # ---------------------------------------------------------------- clipboard
+
+# Puts text on the clipboard with more than its plain form. 'rich': with bold RTF. 'plain': text only, made the same way as
+# 'private', which carries the marks password managers put on a copy.
+function Set-AutoClipboardAs([string]$Kind, [string]$Text) {
+    Add-Type -AssemblyName System.Windows.Forms
+    $d = New-Object System.Windows.Forms.DataObject
+    $d.SetData('UnicodeText', $true, $Text)
+    if ($Kind -eq 'rich') { $d.SetData('Rich Text Format', ('{\rtf1\ansi{\b ' + $Text + '}}')) }
+    if ($Kind -eq 'private') {
+        $no = New-Object System.IO.MemoryStream (, [byte[]](0, 0, 0, 0))
+        $d.SetData('ExcludeClipboardContentFromMonitorProcessing', $no)
+        $d.SetData('CanIncludeInClipboardHistory', $no)
+        $d.SetData('CanUploadToCloudClipboard', $no)
+    }
+    [System.Windows.Forms.Clipboard]::SetDataObject($d, $true, 8, 60)
+}
+
+function Get-AutoClipboardRtf {
+    Add-Type -AssemblyName System.Windows.Forms
+    for ($i = 0; $i -lt 5; $i++) {
+        try { return [string][System.Windows.Forms.Clipboard]::GetData('Rich Text Format') } catch { Start-Sleep -Milliseconds 60 }
+    }
+    return $null
+}
 
 function Get-AutoClipboard {
     for ($i = 0; $i -lt 5; $i++) {
@@ -522,24 +619,59 @@ function Get-AutoClipboardHistory {
 
 # ---------------------------------------------------------------- UI Automation and window text
 
-function Get-AutoUiaElements([long]$Hwnd) {
+# Every element under the window. One request brings the name, type, place and state of all of them: asking each element
+# in turn takes seconds in a window with many rows.
+function Find-AutoUiaAll([long]$Hwnd) {
+    Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+    $ae = [System.Windows.Automation.AutomationElement]
+    $cache = New-Object System.Windows.Automation.CacheRequest
+    foreach ($prop in $ae::NameProperty, $ae::ControlTypeProperty, $ae::BoundingRectangleProperty, $ae::IsEnabledProperty) { $cache.Add($prop) }
+    $scope = $cache.Activate()
     try {
-        Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+        $root = $ae::FromHandle([IntPtr]$Hwnd)
+        return , $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
+    } finally { $scope.Dispose() }
+}
+
+function Get-AutoUiaElements([long]$Hwnd, [int]$Max = 200) {
+    try {
         [SnipAuto.Native]::EnsureDpi()
-        $root = [System.Windows.Automation.AutomationElement]::FromHandle([IntPtr]$Hwnd)
-        $all = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
         $out = @()
-        foreach ($e in $all) {
-            $c = $e.Current
+        foreach ($e in (Find-AutoUiaAll $Hwnd)) {
+            $c = $e.Cached
             $r = $c.BoundingRectangle
             $rect = $null
             if (-not $r.IsEmpty -and -not [double]::IsInfinity($r.Left)) { $rect = @{ L = [int]$r.Left; T = [int]$r.Top; R = [int]$r.Right; B = [int]$r.Bottom } }
-            $out += @{ Name = $c.Name; Type = ($c.ControlType.ProgrammaticName -replace '^ControlType\.', ''); Rect = $rect }
-            if ($out.Count -ge 200) { break }
+            $type = $c.ControlType.ProgrammaticName -replace '^ControlType\.', ''
+            $value = ''
+            if ($type -eq 'Edit') {
+                $p = $null
+                try { if ($e.TryGetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern, [ref]$p)) { $value = [string]$p.Current.Value } } catch { }
+            }
+            $out += @{ Name = $c.Name; Type = $type; Rect = $rect; Value = $value }
+            if ($out.Count -ge $Max) { break }
         }
         if ($out.Count -eq 0) { return $null }
         return $out
     } catch { return $null }
+}
+
+# Does what a click on the first enabled element with this name (a -like pattern) does, wherever it is scrolled to.
+# $true: the element took it. $false: no such element, or it cannot be pressed (a button that opens a menu takes a click only).
+function Invoke-AutoUiaPress([long]$Hwnd, [string]$NameLike, [string]$Type = '') {
+    Assert-AutoContinue
+    try {
+        foreach ($e in (Find-AutoUiaAll $Hwnd)) {
+            $c = $e.Cached
+            if (-not $c.IsEnabled -or $c.Name -notlike $NameLike) { continue }
+            if ($Type -and $c.ControlType.ProgrammaticName -ne "ControlType.$Type") { continue }
+            $p = $null
+            if ($e.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern, [ref]$p)) { $p.Invoke(); return $true }
+            if ($e.TryGetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern, [ref]$p)) { $p.Toggle(); return $true }
+            if ($e.TryGetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern, [ref]$p)) { $p.Select(); return $true }
+        }
+    } catch { }
+    return $false
 }
 
 # Text of the edit control in a Notepad-like window: classic Edit / RichEdit via WM_GETTEXT, else UI Automation.
@@ -643,13 +775,102 @@ function Restore-AutoRegistryFromFile([string]$StateDir) {
     $file = Join-Path $StateDir 'auto-restore.json'
     if (-not (Test-Path $file)) { return $false }
     $script:AutoRestoreFile = $file
-    foreach ($o in @(Get-Content -Raw -Path $file | ConvertFrom-Json)) {
+    # Windows PowerShell 5.1 hands a JSON array on as one object: into a variable first, then the loop sees each entry.
+    $list = Get-Content -Raw -Path $file | ConvertFrom-Json
+    foreach ($o in $list) {
         $script:AutoRegOriginals["$($o.Key)|$($o.Name)"] = @{ Key = $o.Key; Name = $o.Name; Existed = [bool]$o.Existed; Value = $o.Value }
     }
     [void](Initialize-AutoPrimitives $StateDir)
     Restore-AutoRegistry
     return $true
 }
+
+# ---------------------------------------------------------------- the owner's own Snipdeck entries in Windows (1.0 check)
+
+# What a test copy may write outside its test library. A value is saved with its kind; a tree with every key and value in it.
+$script:AutoOwnValues = @(
+    @{ Key = 'Software\Microsoft\Windows\CurrentVersion\Run'; Name = 'Snipdeck' }
+    @{ Key = 'Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run'; Name = 'Snipdeck' }
+    @{ Key = 'Software\Snipdeck'; Name = 'DataDirs' }
+)
+$script:AutoOwnTrees = @('Software\Classes\*\shell\Snipdeck.SaveFile', 'Software\Classes\*\shell\Snipdeck.SavePath')
+$script:AutoOwnFile = $null
+
+# The .NET registry calls: the PowerShell drive reads the `*` in a key's name as a wildcard.
+function Read-AutoRegValue([string]$Key, [string]$Name) {
+    $k = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($Key)
+    if (-not $k) { return $null }
+    try {
+        if (@($k.GetValueNames()) -notcontains $Name) { return $null }
+        return @{ Key = $Key; Name = $Name; Kind = [string]$k.GetValueKind($Name); Data = @($k.GetValue($Name, $null, 'DoNotExpandEnvironmentNames')) }
+    } finally { $k.Close() }
+}
+
+function Read-AutoRegTree([string]$Key) {
+    $k = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($Key)
+    if (-not $k) { return }
+    try {
+        @{ Key = $Key; Name = $null; Kind = 'Key'; Data = @() }
+        foreach ($n in $k.GetValueNames()) { Read-AutoRegValue $Key $n }
+        foreach ($sub in $k.GetSubKeyNames()) { Read-AutoRegTree "$Key\$sub" }
+    } finally { $k.Close() }
+}
+
+function Write-AutoRegValue($E) {
+    $k = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($E.Key)
+    try {
+        if ($E.Kind -eq 'Key') { return }
+        $data = @($E.Data)
+        switch ($E.Kind) {
+            'Binary' { $k.SetValue($E.Name, [byte[]]$data, 'Binary') }
+            'MultiString' { $k.SetValue($E.Name, [string[]]$data, 'MultiString') }
+            'DWord' { $k.SetValue($E.Name, [int]$data[0], 'DWord') }
+            'QWord' { $k.SetValue($E.Name, [long]$data[0], 'QWord') }
+            default { $k.SetValue($E.Name, [string]$data[0], $E.Kind) }
+        }
+    } finally { $k.Close() }
+}
+
+function Remove-AutoOwnEntries {
+    foreach ($v in $script:AutoOwnValues) {
+        $k = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($v.Key, $true)
+        if ($k) { try { $k.DeleteValue($v.Name, $false) } finally { $k.Close() } }
+    }
+    foreach ($t in $script:AutoOwnTrees) { [Microsoft.Win32.Registry]::CurrentUser.DeleteSubKeyTree($t, $false) }
+}
+
+# Taken before the test copy starts for the first time. A file left by a run that died is the true one: it is put back first.
+function Save-AutoOwnEntries([string]$StateDir) {
+    $null = Restore-AutoOwnEntries $StateDir
+    $list = @()
+    foreach ($v in $script:AutoOwnValues) { $e = Read-AutoRegValue $v.Key $v.Name; if ($e) { $list += $e } }
+    foreach ($t in $script:AutoOwnTrees) { $list += @(Read-AutoRegTree $t) }
+    $script:AutoOwnFile = Join-Path $StateDir 'own-entries-restore.json'
+    [IO.File]::WriteAllText($script:AutoOwnFile, (ConvertTo-Json -InputObject @{ Entries = @($list) } -Depth 5))
+}
+
+# Puts every entry back as it was, and removes what the owner did not have. Kept until the end of the run (-Keep), so a test
+# copy that writes again can be undone again. $true: there was something to put back.
+function Restore-AutoOwnEntries([string]$StateDir = '', [switch]$Keep) {
+    $file = $script:AutoOwnFile
+    if ($StateDir) { $file = Join-Path $StateDir 'own-entries-restore.json' }
+    if (-not $file -or -not (Test-Path -LiteralPath $file)) { return $false }
+    $saved = (Get-Content -Raw -LiteralPath $file | ConvertFrom-Json).Entries
+    Remove-AutoOwnEntries
+    foreach ($e in $saved) { if ($e) { Write-AutoRegValue $e } }
+    if (-not $Keep) { Remove-Item -LiteralPath $file -Force; $script:AutoOwnFile = $null }
+    return $true
+}
+
+# For the length of one step: a PC without entries, so what the step reads was written by the test copy.
+function Clear-AutoOwnEntries {
+    if (-not $script:AutoOwnFile) { throw 'your own Snipdeck entries were not saved first' }
+    Remove-AutoOwnEntries
+}
+
+function Get-AutoRunEntry { $e = Read-AutoRegValue $script:AutoOwnValues[0].Key 'Snipdeck'; if ($e) { return [string]$e.Data[0] }; return '' }
+
+function Get-AutoExplorerCommand { $e = Read-AutoRegValue "$($script:AutoOwnTrees[0])\command" ''; if ($e) { return [string]$e.Data[0] }; return '' }
 
 # ---------------------------------------------------------------- processes and app output
 
@@ -669,6 +890,40 @@ function Start-AutoProcess([string]$File, [string[]]$Arguments = @(), [switch]$E
     try { $p = Start-Process @splat; return @{ Ok = $true; Pid = $p.Id } }
     catch { return @{ Ok = $false; Reason = $_.Exception.Message } }
 }
+
+# Stops the app under test and starts it with other arguments (another test library).
+function Start-AutoApp($Ctx, [string[]]$Arguments) {
+    Start-App $Ctx.Spike ([pscustomobject]@{ argList = @($Arguments); envMap = $Ctx.App.norm.envMap; elevated = $false })
+    $Ctx.App = $script:App
+}
+
+# Starts the test app once more with these arguments: the running copy takes the request and the new one ends.
+function Start-AutoAppAgain($Ctx, [string[]]$Arguments) {
+    $exe = Join-Path (Join-Path $Ctx.RepoRoot $Ctx.Spike.dir) ("target\release\$($Ctx.Spike.exe).exe")
+    $null = Start-Process -FilePath $exe -ArgumentList $Arguments -WorkingDirectory (Join-Path $Ctx.RepoRoot $Ctx.Spike.dir) -PassThru
+}
+
+# Runs the command of the app's Explorer entry, as Explorer does. That command cannot name a library (it refuses --data-dir), so
+# it goes to the usual one: %LOCALAPPDATA%\Snipdeck. For this one start that is the test library, never the owner's own.
+function Invoke-AutoCommandLine([string]$Line, [string]$Library) {
+    if ($Line -notmatch '^\s*"([^"]+)"\s*(.*)$') { throw "not a command line: $Line" }
+    $program = $Matches[1]; $rest = $Matches[2]
+    if ((Split-Path -Leaf $Library) -ne 'Snipdeck' -or -not (Test-Path -LiteralPath (Join-Path $Library 'snipdeck.db'))) { throw "not a test library: $Library" }
+    $own = $env:LOCALAPPDATA
+    try {
+        $env:LOCALAPPDATA = Split-Path -Parent ([IO.Path]::GetFullPath($Library))
+        $null = Start-Process -FilePath $program -ArgumentList $rest -PassThru
+    } finally { $env:LOCALAPPDATA = $own }
+}
+
+# A plain window with a text box, in a program of its own, that can be closed without asking whether to save.
+function Start-AutoTextWindow([string]$Title) {
+    $file = Join-Path (Join-Path $Here 'release') 'text-window.ps1'
+    $null = Start-Process -FilePath 'powershell.exe' -ArgumentList @('-NoProfile', '-STA', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', "`"$file`"", '-Title', $Title) -PassThru
+    return Wait-AutoWindow -TitleLike $Title -TimeoutMs 15000
+}
+
+function Close-AutoWindow([long]$Hwnd) { [void][SnipAuto.Native]::CloseWindow($Hwnd) }
 
 function Get-AutoAppLines($Ctx) {
     if (-not $Ctx.App) { return @() }
@@ -695,6 +950,7 @@ function Find-AutoLoaderDialog([string]$Exe) {
 function Exit-AutoSession {
     try { Restore-AutoRegistry } catch { }
     try { Clear-AutoModifiers } catch { }
+    try { [void](Restore-AutoOwnEntries) } catch { Write-Host "  Could not put back your own Snipdeck entries: $($_.Exception.Message). Start this file again to retry." -ForegroundColor Red }
     $np = $script:AutoState.Notepad
     if ($np -and $np.OrigRect -and $script:AutoReady -and [SnipAuto.Native]::Alive($np.Hwnd)) {
         try { Set-AutoWindowRect $np.Hwnd $np.OrigRect } catch { }

@@ -1,8 +1,25 @@
 # Test Snipdeck on Windows
 
+## 1.0 check (about 40 minutes)
+
+Double-click `Test Snipdeck on Windows.bat` and press **1**. 30 steps (`tests\release-check.json`, flag `release`) for what has
+to work before 1.0 and only Windows can show: restore a backup, the password, paste, the clipboard, triggers, dock,
+start-up. The wizard tries the first 22 (`auto\rc.ps1`); a step it cannot judge becomes a normal screen for you. The last 8 are
+yours. From a prompt: `.\tools\windows-test\run-tests.ps1 -Mode release`.
+
+- It uses its own new libraries, `spikes-results\rc-a` to `rc-d`, made from `release\settings.json` and
+  `release\check.snipdeck` at the start of every new check. Your own library is never opened.
+- Your own start-up entry, Explorer menu entries and folder list are saved before the test copy starts and put back at the end
+  (after a crash: at the next start of the wizard, from `spikes-results\own-entries-restore.json`).
+- What is on your clipboard is replaced. It is not written to a result file.
+- The Windows Hello step is skipped when your own Snipdeck uses Hello: all libraries share one key.
+- **Checked:** the self test runs every step on a simulated app, once working and with 45 faults, and CI runs it on Windows
+  PowerShell 5.1 with the parts that need a real Windows (`auto\tests\windows.ps1`). **Unverified:** no step has run against the
+  real app on a Windows desktop.
+
 ## Quick check (about 14 minutes)
 
-Double-click `Test Snipdeck on Windows.bat` and press **1**. It checks only what changed lately and can only be
+Double-click `Test Snipdeck on Windows.bat` and press **2**. It checks only what changed lately and can only be
 judged on Windows, on its own new empty test library (`spikes-results\qc-data`, deleted at the start of every new
 Quick check, so your snippets and settings are never touched). It offers to close a normal Snipdeck that is
 running (a second copy would just exit). The same keys as the full test: **P** worked, **F** didn't (one line about
@@ -34,7 +51,7 @@ Steps taken out of the Quick check on 2026-11-14 (to keep it near 14 minutes):
 | 13, 14, 17, 18 (Symbols: emoji paste, kaomoji, sharpness at 125%/150%, flags) | full run, M3 steps 89-92 | Windows-only font and paste checks, but not changed lately |
 | 19 (render diagnostic) | dropped; run `diag-render.ps1` by hand (below) when a render bug needs a log | Steps 20-24 check the render fix directly |
 
-The full test is the second choice of the same `.bat` (or press Enter in the wizard).
+The full test is the third choice of the same `.bat` (or press Enter in the wizard).
 
 ## Dock and drag (by hand, about 5 minutes)
 

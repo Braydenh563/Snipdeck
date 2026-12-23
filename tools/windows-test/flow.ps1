@@ -14,6 +14,8 @@ function New-Plan {
 
 function Test-StepInMode($T, [string]$RunMode, [string]$OsClass) {
     if ($T.os -and $T.os -ne 'any' -and $T.os -ne $OsClass) { return $false }
+    # The 1.0 check (about 40 minutes) is the file tests\release-check.json; its steps are "qcOnly" too.
+    if ($RunMode -eq 'release') { return ($T.release -eq $true) }
     # The Quick check (about 14 minutes): only steps flagged "qc": true. Those steps ("qcOnly") never run in the other modes.
     if ($RunMode -eq 'qc') { return ($T.qc -eq $true) }
     if ($T.qcOnly -eq $true) { return $false }
@@ -25,12 +27,25 @@ function Test-StepInMode($T, [string]$RunMode, [string]$OsClass) {
     return $true
 }
 
+# The launch settings of a step. A step of the real app without its own has those of the last step before it that has some:
+# they name the test library, and a start without them (after a resume, a crash) would open the owner's own.
+function Get-StepLaunch($Spike, $T) {
+    if ($T.launch -or [string]$Spike.exe -ne 'snipdeck-app') { return $T.launch }
+    $last = $null
+    foreach ($s in @($Spike.tests)) {
+        if ($s.launch) { $last = $s.launch }
+        if ($s.id -eq $T.id) { break }
+    }
+    return $last
+}
+
 # Which prototype files take part. Explicit ids win; "v1" means every file that has at least one v1 step.
 function Get-PlanSpikeIds($Spikes, [string]$RunMode, [string[]]$Requested = @()) {
     $ids = @()
     foreach ($s in $Spikes) {
         $take = $false
         if (@($Requested).Count -gt 0) { $take = (@($Requested | ForEach-Object { $_.ToUpper() }) -contains $s.id) }
+        elseif ($RunMode -eq 'release') { $take = (@($s.tests | Where-Object { $_.release -eq $true }).Count -gt 0) }
         elseif ($RunMode -eq 'qc') { $take = (@($s.tests | Where-Object { $_.qc -eq $true }).Count -gt 0) }
         elseif ($RunMode -eq 'v1') { $take = (@($s.tests | Where-Object { $_.v1 -eq $true }).Count -gt 0) }
         else { $take = ($s.quickOnly -ne $true) }

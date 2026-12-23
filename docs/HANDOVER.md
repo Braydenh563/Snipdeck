@@ -155,7 +155,7 @@ rendered headless (software renderer, golden PNGs, accessibility tree); importer
 docs.
 
 Not verified until the owner runs it on Windows (`Test Snipdeck on Windows.bat`, `tools/windows-test/run-tests.ps1`,
-quick check in `tools/windows-test/tests/quick-check.json`):
+1.0 check in `tools/windows-test/tests/release-check.json`, about 40 minutes, press 1; quick check in `quick-check.json`):
 
 - Focus-safe paste into real apps, clipboard restore, delayed rendering, `Alt`+click menu-bar side effect.
 - Panel docking at real screen edges and the taskbar, DPI changes, multi-monitor, render flicker.

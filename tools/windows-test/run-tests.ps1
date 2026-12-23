@@ -11,6 +11,7 @@
 
 .EXAMPLE
   .\run-tests.ps1                      # the recommended "v1 check", with a few plain questions
+  .\run-tests.ps1 -Mode release       # the 1.0 check: about 40 minutes, what has to work before 1.0 (tests\release-check.json)
   .\run-tests.ps1 -Mode qc            # the Quick check: about 14 minutes, only what changed lately (tests\quick-check.json)
   .\run-tests.ps1 -Spike S1 -Mode quick
   .\run-tests.ps1 -NoAuto              # never run steps automatically (-Auto: always, no questions)
@@ -19,7 +20,7 @@
 [CmdletBinding()]
 param(
     [string[]]$Spike,
-    [ValidateSet('qc', 'v1', 'quick', 'standard', 'full')]
+    [ValidateSet('release', 'qc', 'v1', 'quick', 'standard', 'full')]
     [string]$Mode,
     [switch]$SkipPrereqs,
     [switch]$SelfTest,
@@ -387,6 +388,8 @@ function Read-LogTail([string]$Path, [int]$Lines = 15) {
 
 function Start-App($SpikeDef, $Norm) {
     Stop-App
+    # The real app without a test library (or the demo, which has none) would open the owner's own.
+    if ([string]$SpikeDef.exe -eq 'snipdeck-app' -and -not (@($Norm.argList) -match '^--(data-dir|demo)$')) { throw "$($SpikeDef.id): the app must not be started without a test library" }
     $dir = Join-Path $RepoRoot $SpikeDef.dir
     if ($DryRun) {
         $fake = [pscustomobject]@{ HasExited = $false; Id = 4242; ExitCode = 0 }
@@ -686,7 +689,7 @@ $script:Queue = @()          # every step of this run, in order (see Get-RunQueu
 # auto\*.ps1 (helpers, Windows primitives, per-spike steps); with -DryRun the mock primitives load last and replace the real ones.
 function Get-AutoModuleFiles([bool]$Mock) {
     $files = @(Get-ChildItem -Path $AutoDir -Filter '*.ps1' | Sort-Object Name | ForEach-Object { $_.FullName })
-    if ($Mock) { $files += (Join-Path (Join-Path $AutoDir 'mock') 'primitives.mock.ps1') }
+    if ($Mock) { $files += @(Get-ChildItem -Path (Join-Path $AutoDir 'mock') -Filter '*.ps1' | Sort-Object Name | ForEach-Object { $_.FullName }) }
     return $files
 }
 
@@ -697,9 +700,11 @@ function Test-HasAutoSteps($Queue, $Results) {
     return $false
 }
 
-function Ask-AutoOptIn([bool]$Quick = $false) {
+function Ask-AutoOptIn([string]$RunMode = '') {
     Say ''
-    if ($Quick) {
+    if ($RunMode -eq 'release') {
+        Say-Wrapped 'The first 22 steps can be done and checked for you (about 15 minutes): the wizard moves the mouse, types into a scratch Notepad document, a test page in your browser and a Command Prompt, and reads what happened. What is on your clipboard now is replaced. A 5-second countdown comes first. To stop at any time: hold Esc, or move the mouse. Anything it cannot judge falls back to a normal step for you.' 2
+    } elseif ($RunMode -eq 'qc') {
         Say-Wrapped 'A few steps can be done and checked for you: the wizard presses the Panel shortcut, types into a scratch Notepad document and looks at where the Panel is. A 5-second countdown comes first. To stop at any time: hold Esc, or move the mouse. Anything it cannot judge falls back to a normal step for you.' 2
     } else {
         Say-Wrapped 'Some steps can be done and checked for you: the wizard moves the mouse, types into a scratch Notepad document, switches a Windows setting for a few seconds (always switched back) and reads what happened. A 5-second countdown comes first. To stop at any time: hold Esc, or move the mouse. Anything it cannot judge falls back to a normal step for you.' 2
@@ -780,6 +785,26 @@ function Save-AutoResult([string]$Key, $Ar, $Existing) {
 # The Quick check runs the app on its own new library; deleted at the start of every new Quick check.
 function Get-QcDataDir { return (Join-Path $OutRoot 'qc-data') }
 
+# The test library of this run: the 1.0 check has its own four (rc-a to rc-d), and starts on the first.
+function Get-RunDataDir {
+    if ($script:State -and $script:State.mode -eq 'release') { return (Join-Path (Join-Path $OutRoot 'rc-a') 'Snipdeck') }
+    return (Get-QcDataDir)
+}
+
+# New libraries for a new 1.0 check: the same settings in each, and the prepared backup in the first. The folder is named
+# Snipdeck so that step 22 can make its parent the LOCALAPPDATA of one start (Invoke-AutoCommandLine).
+function New-ReleaseLibraries {
+    $from = Join-Path $Here 'release'
+    foreach ($lib in 'rc-a', 'rc-b', 'rc-c', 'rc-d') {
+        $dir = Join-Path $OutRoot $lib
+        if (Test-Path -LiteralPath $dir) { Remove-Item -LiteralPath $dir -Recurse -Force }
+        $dir = Join-Path $dir 'Snipdeck'
+        $null = New-Item -ItemType Directory -Path (Join-Path $dir 'backups') -Force
+        Copy-Item -LiteralPath (Join-Path $from 'settings.json') -Destination $dir
+    }
+    Copy-Item -LiteralPath (Join-Path $from 'check.snipdeck') -Destination (Join-Path (Join-Path (Join-Path (Join-Path $OutRoot 'rc-a') 'Snipdeck') 'backups') 'snipdeck-backup-20260101.snipdeck')
+}
+
 # The chord that shows the Panel, read from a settings.json (see Get-PanelChordFromSettings in flow.ps1). $null = off.
 function Get-QcPanelChord([string]$SettingsPath) {
     $exists = [bool](Test-Path -LiteralPath $SettingsPath)
@@ -790,7 +815,7 @@ function Get-QcPanelChord([string]$SettingsPath) {
 
 # Words that step text may use: {HOTKEY}, {REAL_HOTKEY_NOTE}, {EDGE_LABEL}, {EDGE_NOTE}. Read fresh each time.
 function Get-StepVars {
-    $chord = Get-QcPanelChord (Join-Path (Get-QcDataDir) 'settings.json')
+    $chord = Get-QcPanelChord (Join-Path (Get-RunDataDir) 'settings.json')
     $vars = @{ HOTKEY = 'the Panel shortcut'; REAL_HOTKEY_NOTE = ''; EDGE_LABEL = 'Bottom edge'; EDGE_NOTE = '' }
     if ($chord) { $vars.HOTKEY = $chord } else { $vars.HOTKEY = '(the Panel shortcut is off: turn it on under Settings > Shortcuts)' }
     try {
@@ -798,7 +823,7 @@ function Get-StepVars {
             $real = Join-Path (Join-Path $env:LOCALAPPDATA 'Snipdeck') 'settings.json'
             if (Test-Path -LiteralPath $real) {
                 $rc = Get-QcPanelChord $real
-                if ($rc) { $vars.REAL_HOTKEY_NOTE = "Your normal Snipdeck on this PC uses $rc; the test copy has its own new library and uses the new-install shortcut." }
+                if ($rc) { $vars.REAL_HOTKEY_NOTE = "Your normal Snipdeck on this PC uses $rc; the test copy has its own new library and its own shortcut." }
             }
         }
     } catch { }
@@ -824,7 +849,7 @@ function Close-OtherSnipdeck {
     Say ''
     Say-Wrapped 'Snipdeck is already running on this PC. The test copy cannot run next to it: a second copy just exits, and the first one keeps the shortcuts.' 2 Yellow
     if (-not (Ask-YesNo 'Close it now? (Your snippets are not touched; start it again afterwards.)' $true)) {
-        Say-Wrapped 'Okay. Quit it from its tray icon (right-click > Quit) before the steps start, or the Quick check will not work.' 2 Yellow
+        Say-Wrapped 'Okay. Quit it from its tray icon (right-click > Quit) before the steps start, or this check will not work.' 2 Yellow
         return
     }
     foreach ($p in $running) { try { [void]$p.CloseMainWindow() } catch { } }
@@ -945,14 +970,15 @@ function Run-Queue($FailedBuilds) {
         }
 
         # Make sure the app matches this step's launch settings.
-        $norm = Normalize-Launch $t.launch
+        $launch = Get-StepLaunch $spike $t
+        $norm = Normalize-Launch $launch
         $sig = Get-Sig $norm
         $needLaunch = -not (Test-AppRunning)
         if ($script:App -and $script:App.spike -ne $spike.id) { $needLaunch = $true }
-        if ($t.launch -and ($script:App -eq $null -or $script:App.sig -ne $sig)) { $needLaunch = $true }
+        if ($launch -and ($script:App -eq $null -or $script:App.sig -ne $sig)) { $needLaunch = $true }
         if ($needLaunch) {
             # A step without its own launch settings reuses whatever the app was last started with (same part only).
-            $useNorm = if ($t.launch -or $script:App -eq $null -or $script:App.spike -ne $spike.id) { $norm } else { $script:App.norm }
+            $useNorm = if ($launch -or $script:App -eq $null -or $script:App.spike -ne $spike.id) { $norm } else { $script:App.norm }
             Start-App $spike $useNorm
         }
 
@@ -1013,7 +1039,7 @@ function Run-Queue($FailedBuilds) {
                     Say '  -----------------------------------------' DarkGray
                 } else { Say '  The app is not open.' Yellow }
             } elseif ($k -eq 'r') {
-                $useNorm = if ($t.launch -or $script:App -eq $null -or $script:App.spike -ne $spike.id) { $norm } else { $script:App.norm }
+                $useNorm = if ($launch -or $script:App -eq $null -or $script:App.spike -ne $spike.id) { $norm } else { $script:App.norm }
                 Start-App $spike $useNorm
                 Say '  The app was restarted.' Green
             } elseif ($k -eq 'k') {
@@ -1116,7 +1142,7 @@ if ($SelfTest) {
     $problems = Test-Definitions $spikes
     Say "Loaded $(@($spikes).Count) spike file(s)." Gray
     foreach ($s in $spikes) {
-        foreach ($m in 'qc', 'v1', 'quick', 'standard', 'full') {
+        foreach ($m in 'release', 'qc', 'v1', 'quick', 'standard', 'full') {
             foreach ($os in 'win10', 'win11') {
                 $n = (Get-Applicable $s $os $m).Count
                 Say ("  {0} {1,-8} {2,-5} -> {3,2} steps" -f $s.id, $m, $os, $n) DarkGray
@@ -1125,7 +1151,7 @@ if ($SelfTest) {
     }
     # verdict logic: all pass => passed; one fail => failed; empty => incomplete
     foreach ($s in $spikes) {
-        $vmode = if ($s.quickOnly -eq $true) { 'qc' } else { 'quick' }
+        $vmode = if (@($s.tests | Where-Object { $_.release -eq $true }).Count) { 'release' } elseif ($s.quickOnly -eq $true) { 'qc' } else { 'quick' }
         $tests = Get-Applicable $s 'win11' $vmode
         $res = [ordered]@{}
         $empty = Get-Verdict $s $tests $res
@@ -1230,9 +1256,14 @@ try {
     $demoTime = Format-Duration (Get-MinutesLeft $demoQueue ([ordered]@{}) 0 $true)
     $qcQueue = @(Get-RunQueue $spikes @(Get-PlanSpikeIds $spikes 'qc' @()) 'qc' 'win11')
     $qcTime = Format-Duration (Get-MinutesLeft $qcQueue ([ordered]@{}) 0 $true)
-    Write-Banner $(if ($Mode -eq 'qc') { 'Quick check' } else { 'Test Snipdeck on Windows' })
+    $rcQueue = @(Get-RunQueue $spikes @(Get-PlanSpikeIds $spikes 'release' @()) 'release' 'win11')
+    $rcTime = Format-Duration (Get-MinutesLeft $rcQueue ([ordered]@{}) 0 $true)
+    Write-Banner $(if ($Mode -eq 'release') { '1.0 check' } elseif ($Mode -eq 'qc') { 'Quick check' } else { 'Test Snipdeck on Windows' })
     Say ''
-    if ($Mode -eq 'qc') {
+    if ($Mode -eq 'release') {
+        Say-Wrapped 'This checks what has to work before 1.0 and only Windows can show: restoring a backup, the password, pasting, the clipboard, triggers, docking and starting up.' 2 White
+        Say-Wrapped "It takes $rcTime, plus a one-time build of 10-20 minutes the first time. It uses its own test libraries, so your snippets are never touched." 2 Gray
+    } elseif ($Mode -eq 'qc') {
         Say-Wrapped 'This checks only what changed lately and can only be judged on Windows: the new Panel, Recent, Alt+Tab, docking and the render diagnostic.' 2 White
         Say-Wrapped "It takes $qcTime, plus a one-time build of 10-20 minutes the first time. It uses its own empty test library, so your snippets are never touched." 2 Gray
     } else {
@@ -1253,6 +1284,13 @@ try {
             . (Join-Path $AutoDir 'lib.ps1'); . (Join-Path $AutoDir 'primitives.ps1')
             if (Restore-AutoRegistryFromFile $OutRoot) { Say-Wrapped 'Put back the Windows settings an interrupted automatic step had switched (theme / transparency / text size).' 2 Yellow }
         } catch { Say "  Could not restore settings listed in $(Join-Path $OutRoot 'auto-restore.json'): $($_.Exception.Message)" Red }
+    }
+    # The same for a 1.0 check that died before it put back the owner's own start-up and Explorer entries.
+    if (-not $DryRun -and (Test-Path (Join-Path $OutRoot 'own-entries-restore.json'))) {
+        try {
+            . (Join-Path $AutoDir 'lib.ps1'); . (Join-Path $AutoDir 'primitives.ps1')
+            if (Restore-AutoOwnEntries $OutRoot) { Say-Wrapped 'Put back your own Snipdeck entries in Windows (start-up, Explorer menu), which an interrupted check had left changed.' 2 Yellow }
+        } catch { Say "  Could not put back the entries listed in $(Join-Path $OutRoot 'own-entries-restore.json'): $($_.Exception.Message)" Red }
     }
     if (-not (Test-Path $OutRoot)) { New-Item -ItemType Directory -Path $OutRoot | Out-Null }
 
@@ -1282,17 +1320,17 @@ try {
             # Command-line choices: no menu.
             if ($Mode) { $plan.mode = $Mode } else { $plan.mode = 'quick' }
             if ($Spike) { $plan.spikeIds = @($Spike | ForEach-Object { $_.ToUpper() }) }
-            $plan.advanced = ($plan.mode -ne 'qc')
-            if ($plan.mode -eq 'qc') { if (-not $NoAuto) { $plan.auto = Ask-AutoOptIn $true } else { $plan.auto = $false } }
+            $plan.advanced = (@('qc', 'release') -notcontains $plan.mode)
+            if (-not $plan.advanced) { if (-not $NoAuto) { $plan.auto = Ask-AutoOptIn $plan.mode } else { $plan.auto = $false } }
         } else {
             Say-Wrapped 'Press Enter to start the recommended "v1 check" (the steps needed before v1 can ship).' 2 White
-            Say-Wrapped "Or press K for the Quick check (${qcTime}: only what changed lately), A for advanced options, or Q to quit." 2 Gray
-            $c = Read-Choice '  > ' 'gakq' 'g'
+            Say-Wrapped "Or press C for the 1.0 check (${rcTime}: what has to work before 1.0), K for the Quick check (${qcTime}: only what changed lately), A for advanced options, or Q to quit." 2 Gray
+            $c = Read-Choice '  > ' 'gackq' 'g'
             if ($c -eq 'q') { Say '  Okay, nothing was changed.' Gray; exit 0 }
             if ($c -eq 'a') { $plan = Read-AdvancedPlan $spikes $plan }
-            if ($c -eq 'k') {
-                $plan.mode = 'qc'
-                if (-not $NoAuto) { $plan.auto = Ask-AutoOptIn $true } else { $plan.auto = $false }
+            if ($c -eq 'k' -or $c -eq 'c') {
+                $plan.mode = @{ k = 'qc'; c = 'release' }[$c]
+                if (-not $NoAuto) { $plan.auto = Ask-AutoOptIn $plan.mode } else { $plan.auto = $false }
             }
         }
         if (@($plan.spikeIds).Count -eq 0) { $plan.spikeIds = @(Get-PlanSpikeIds $spikes $plan.mode @()) }
@@ -1326,6 +1364,7 @@ try {
         Close-OtherSnipdeck
         if (-not $resumed -and -not $DryRun) { Remove-Item -LiteralPath (Get-QcDataDir) -Recurse -Force -ErrorAction SilentlyContinue }
     }
+    if ($script:State.mode -eq 'release') { Close-OtherSnipdeck }
 
     # ---- automatic steps (on by default for the recommended check)
     $wantAuto = ($script:State.auto -and -not $NoAuto) -or $Auto
@@ -1336,6 +1375,14 @@ try {
         }
         if ($loadError) { Say-Wrapped "The automatic steps could not be loaded ($loadError). You will do every step yourself." 2 Red; Pause-Enter }
         else { $script:AutoOn = Start-Automation }
+    }
+
+    # ---- 1.0 check: save the owner's own entries in Windows before the test copy starts (put back at the end), and make its
+    # libraries. After the automatic steps were loaded: loading them again would forget what was saved.
+    if ($script:State.mode -eq 'release' -and -not $DryRun) {
+        if (-not (Get-Command Save-AutoOwnEntries -CommandType Function -ErrorAction SilentlyContinue)) { . (Join-Path $AutoDir 'lib.ps1'); . (Join-Path $AutoDir 'primitives.ps1') }
+        Save-AutoOwnEntries $OutRoot
+        if (-not $resumed) { New-ReleaseLibraries }
     }
 
     # ---- build everything first, then the steps
