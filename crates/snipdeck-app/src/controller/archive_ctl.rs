@@ -223,6 +223,8 @@ where
     }
 
     pub(super) fn archive_job(&self, op: ArchiveOp, work: Work) -> ArchiveJob {
+        // The worker's connection reads the id and cannot make one.
+        let _ = self.store.library_id();
         ArchiveJob {
             op,
             work,
@@ -366,7 +368,7 @@ where
         self.begin_running(job, Context::None)
     }
 
-    /// The scheduled backup: today's, unless it exists.
+    /// The scheduled backup: today's, written or renewed when the library changed.
     ///
     /// # Errors
     ///
@@ -443,6 +445,7 @@ where
                 | Made::Applied(..)
                 | Made::Checked(_) => BackupOutcome::NotDue {
                     existing: PathBuf::new(),
+                    young: false,
                 },
             })),
             (ArchiveOp::BackupNow, made, _) => {

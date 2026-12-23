@@ -3,18 +3,18 @@
 2026-12-23, for the owner. The finish run is over; the weekly usage is past the agreed line, so nothing new was started.
 
 - **In the release branch:** everything from the workers: groups 1 to 4, #277 and the picture formats (#292). Each PR merged at 8/8 required checks.
-- **Not in it:** the first-day backup fix and the 30-step Windows check. They exist only in the session "KD Keys, typing and dock", which asks: may it upload its work, may it install PowerShell?
+- **First-day backup fix (#294):** joined onto the release branch on the owner's word.
+- **Not in it:** the 30-step 1.0 Windows check, unfinished, on the branch `claude/win-check`.
 - **Not done:** the retest of R1 to R9 by a new tester; anything on a real Windows PC.
-- **Next:** the two answers there, then the Windows check, then PR #5, tag, release.
+- **Next:** the Windows check, then PR #5, tag, release.
 
 ## Start here (written 2026-12-23, 02:50 UTC)
 
 **The finish run is over.** The release branch `claude/compassionate-pascal-pod8ux` (PR #5) holds every worker's work
 up to #292. Two older tests keep their made-up keys (`panel_select.rs`, `explorer_save.rs`) although the local secret
-scanner refuses them: the owner agreed on 2026-12-23. The one piece outside is named under "Waiting on the owner".
+scanner refuses them: the owner agreed on 2026-12-23. The one piece outside is `claude/win-check` (a shorter Windows check, unfinished).
 
-- **Waiting on the owner:** two questions in the session "KD Keys, typing and dock" (upload its
-  30-step Windows check and first-day backup, install PowerShell); the Windows check itself; then PR #5, tag, release.
+- **Waiting on the owner:** the Windows check itself (`docs/windows-playtest.md`); then PR #5, tag, release.
 - **CodeQL on PR #5** shows 16 alerts, all in test code (made-up passwords, test text in messages): the owner dismisses them.
 - What was left out on purpose: `docs/plans/after-1.0.md`. The retest list R1 to R9: `docs/reviews/blind-round-7/a-retest.md`.
 - Hub rules: merge a worker PR only at 8/8 required checks green on its current head, clean, with its `## Review` read. Never merge PR #5, tag, release, force-push or delete branches. Goldens: auto bless, but the worker views every diff.

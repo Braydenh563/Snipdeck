@@ -119,7 +119,8 @@ fn the_first_run_writes_todays_backup_and_the_second_does_nothing() {
     assert_eq!(
         second,
         BackupOutcome::NotDue {
-            existing: path.clone()
+            existing: path.clone(),
+            young: false,
         }
     );
     assert_eq!(

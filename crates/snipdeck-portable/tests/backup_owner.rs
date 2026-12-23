@@ -149,11 +149,21 @@ fn a_backup_from_before_the_id_counts_as_the_librarys_own() {
     assert_eq!(summary.library_id, None);
     assert!(!list_backups(shared.path()).unwrap()[0].is_foreign_to(Some("0123456789abcdef")));
     // The same library after an upgrade finds today's old file and does not write a second.
-    let (_dir, upgraded) = library(1);
+    let (_dir, mut upgraded) = library(1);
+    let scratch = tempfile::tempdir().unwrap();
+    let same = created(run_if_due(&upgraded, scratch.path(), &day(10), 7, None).unwrap());
+    fs::copy(same, &legacy).unwrap();
     assert!(matches!(
         run_if_due(&upgraded, shared.path(), &day(10), 7, None).unwrap(),
         BackupOutcome::NotDue { .. }
     ));
+    assert_eq!(names(shared.path()).len(), 1);
+    // Once it changed, the old file no longer holds everything: a second one is written beside it.
+    let bytes = fs::read(&legacy).unwrap();
+    board(&mut upgraded, "New");
+    let own = created(run_if_due(&upgraded, shared.path(), &day(10), 7, None).unwrap());
+    assert_ne!(own, legacy);
+    assert_eq!(fs::read(&legacy).unwrap(), bytes);
 }
 
 #[test]
