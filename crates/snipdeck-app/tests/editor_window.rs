@@ -45,6 +45,8 @@ struct Rig {
     editor: EditorBinding<Store, FakeClipboard, FakeKeyboard, FakeTiming>,
     _binding: Binding,
     effects: Rc<RefCell<Vec<Effect>>>,
+    /// What the app takes for the time; the timers run on the mocked clock.
+    clock: FixedClock,
     /// The data folder.
     data: std::path::PathBuf,
     /// Holds a temporary data folder up for the life of the rig.
@@ -66,6 +68,7 @@ fn rig() -> Rig {
 /// The Panel and the item editor over a library kept on disk in `data` (seeded the first time).
 /// A second rig on the same folder is a restart.
 fn rig_at(data: &Path, provider: &SharedProvider) -> Rig {
+    let clock = FixedClock::new(now());
     let mut store = Store::open(data).expect("store");
     if snipdeck_store::BoardRepo::boards(&store)
         .expect("boards")
@@ -81,7 +84,7 @@ fn rig_at(data: &Path, provider: &SharedProvider) -> Rig {
             timing: FakeTiming::default(),
         },
         Box::new(FakeTargets::new(Some(demo::target()))),
-        Box::new(FixedClock::new(now())),
+        Box::new(clock.clone()),
         // "More options" open: the tests drive Kind, Title, Colour, Tags and Privacy too.
         Settings {
             editor_more_open: true,
@@ -121,6 +124,7 @@ fn rig_at(data: &Path, provider: &SharedProvider) -> Rig {
         editor,
         _binding: binding,
         effects,
+        clock,
         data: data.to_owned(),
         guard: None,
     }
@@ -811,6 +815,44 @@ fn the_window_close_button_asks_when_something_changed_and_closes_when_not() {
             !r.ctl.borrow().item_editor_open(),
             "nothing changed: it just closes"
         );
+    });
+}
+
+/// A shorter "Lock after" counts at once, not when the timer of the longer one ends.
+#[test]
+fn a_shorter_idle_lock_does_not_wait_for_the_longer_one() {
+    on_ui_thread(|| {
+        let r = rig();
+        let minutes = |n| {
+            r.ctl
+                .borrow_mut()
+                .update_settings(|s| s.idle_lock_minutes = n);
+            // Any use of the Panel redraws it, as a choice in Settings does.
+            r.panel.invoke_query_changed("".into());
+            settle();
+        };
+        {
+            let mut ctl = r.ctl.borrow_mut();
+            ctl.set_kdf_params(
+                snipdeck_store::crypto::KdfParams::insecure_for_tests(64, 1, 1).expect("params"),
+            );
+            let pw = support::pw("main");
+            assert_eq!(ctl.set_master_password(pw, pw), Ok(()));
+        }
+        let pass = |by: Duration| {
+            r.clock.set(snipdeck_app::host::Clock::now(&r.clock) + by);
+            wait(by);
+        };
+        minutes(240);
+        pass(Duration::from_secs(30));
+        minutes(1);
+        pass(Duration::from_secs(29));
+        assert!(!r.ctl.borrow().library_locked(), "not a minute yet");
+        // In steps, as time goes: a redraw may put the timer off by its least wait.
+        for _ in 0..4 {
+            pass(Duration::from_millis(500));
+        }
+        assert!(r.ctl.borrow().library_locked());
     });
 }
 
@@ -2731,6 +2773,40 @@ fn rename_opens_more_options_and_focuses_the_title() {
     });
 }
 
+/// Audit 7, I7-2: deleting a tag chip redraws the editor; the next chip, then "Choose tags", has the keyboard.
+#[test]
+fn deleting_tag_chips_keeps_the_keyboard_on_the_tags_row() {
+    on_ui_thread(|| {
+        let r = rig();
+        let id = r.id("Thanks, received");
+        r.ctl.borrow_mut().open_item_editor(id);
+        r.editor.redraw();
+        let ed = r.ed();
+        ed.set_more_open(true);
+        let ticked = |ed: &ItemEditor| -> Vec<String> {
+            ed.get_tags()
+                .iter()
+                .filter(|t| t.checked)
+                .map(|t| t.label.to_string())
+                .collect()
+        };
+        for name in ["one", "two", "three"] {
+            assert!(ed.invoke_tag_added(name.into()), "control: {name}");
+        }
+        settle();
+        let tags = ticked(&ed);
+        assert!(tags.len() >= 3, "{tags:?}");
+        support::tab_to(ed.window(), &tags[0]);
+        for next in tags[1..].iter().map(String::as_str).chain(["Choose tags"]) {
+            // Held a little too long: it still takes one chip.
+            support::hold(ed.window(), &key(Key::Delete));
+            settle();
+            assert_eq!(support::focus_label(ed.window()).as_deref(), Some(next));
+        }
+        assert_eq!(ticked(&ed), Vec::<String>::new());
+    });
+}
+
 #[test]
 fn ctrl_z_after_a_chosen_suggestion_brings_back_what_was_typed() {
     on_ui_thread(|| {
@@ -2965,5 +3041,56 @@ fn the_ask_each_time_tip_does_not_lie_over_the_text() {
             "the tip ends at {bottom}, the text starts at {}",
             text.absolute_position().y
         );
+    });
+}
+
+/// Where the line that says how Tab leaves the field ends, and where the buttons under the form start.
+fn tab_hint(ed: &ItemEditor) -> Option<(f32, f32, f32)> {
+    let field = find(ed, "Template text", AccessibleRole::TextInput);
+    let hint = ElementHandle::find_by_element_id(ed, "ItemEditor::tab-hint").next()?;
+    let top = hint.absolute_position().y;
+    assert!(
+        top >= field.absolute_position().y + field.size().height,
+        "under the field"
+    );
+    let footer = find(ed, "Save", AccessibleRole::Button);
+    Some((top, top + hint.size().height, footer.absolute_position().y))
+}
+
+#[test]
+fn after_a_question_is_made_the_line_about_tab_is_in_view() {
+    on_ui_thread(|| {
+        let r = rig();
+        let ed = new_text(&r, "Hi Sarah");
+        for _ in 0..5 {
+            chord(ed.window(), &[Key::Shift], &key(Key::LeftArrow));
+        }
+        click(
+            ed.window(),
+            &find(&ed, "Ask each time…", AccessibleRole::Button),
+        );
+        type_text(ed.window(), "Customer");
+        press(ed.window(), &key(Key::Return));
+        settle();
+        // The item is a template now, where Tab indents: said before the first Tab.
+        // The words are not suggested as the answer unless that is ticked.
+        let asked = "Hi {field:Customer}";
+        assert_eq!(ed.get_content(), asked);
+        for tabs in 0..3 {
+            let (top, bottom, footer) = tab_hint(&ed).expect("the line");
+            assert!(bottom > top && bottom <= footer, "in view after {tabs}");
+            press(ed.window(), &key(Key::Tab));
+            settle();
+        }
+        // Whatever was selected is still there, and one Undo takes the Tabs back.
+        assert_eq!(ed.get_content().replace("    ", ""), asked);
+        chord(ed.window(), &[Key::Control], "z");
+        settle();
+        assert_eq!(ed.get_content(), asked);
+        // The way out it names.
+        press(ed.window(), &key(Key::Escape));
+        press(ed.window(), &key(Key::Tab));
+        settle();
+        assert_eq!(ed.get_content(), asked);
     });
 }

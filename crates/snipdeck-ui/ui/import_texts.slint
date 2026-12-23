@@ -190,6 +190,9 @@ export global ImportTexts {
     pure public function problem-too-new() -> string {
         return @tr("That file is from a newer Snipdeck. Update Snipdeck to import it.");
     }
+    pure public function problem-library-files() -> string {
+        return @tr("Some files in your library can’t be read right now. Try again.");
+    }
     pure public function problem-in-use() -> string {
         return @tr("Couldn’t import that: the file is in use by another program or can’t be read. Close the program using it, then try again.");
     }

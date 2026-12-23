@@ -884,6 +884,9 @@ export component ItemEditor inherits Window {
     // `content` and calls `place-selection`.
     callback indent-requested(text: string, anchor: int, caret: int, outdent: bool);
 
+    // A button gave the Content field the keyboard while its key was down: the repeats of that key are not typing.
+    property <bool> key-handed-over: false;
+
     // Text tools (the Content field's disclosure): they change `content` as a whole, by what the host answers.
     in-out property <bool> tools-open: false;
     in-out property <string> find-text;
@@ -951,6 +954,7 @@ export component ItemEditor inherits Window {
             root.asked-name = root.ask-name;
             root.asked-word = root.ask-fill-in ? word : "";
             root.asked-from-kind = root.kind-index;
+            root.tab-hinted = true;
             // The text keeps the font it has: code stays monospace.
             if (root.kind-index == 1) { root.mono-flip = !root.mono-flip; }
             root.kind-index = 3;
@@ -1049,7 +1053,7 @@ export component ItemEditor inherits Window {
     property <[int]> ac-rows: [];
     property <int> ac-current: 0;
     property <bool> tab-leaves: false;
-    // The Tab hint shows once Tab has indented, so the default window does not grow.
+    // The Tab hint shows once Tab has indented, or once a question made the text a template, where Tab starts to.
     property <bool> tab-hinted: false;
     property <bool> ac-open: root.ac-rows.length > 0 && content-field.has-focus;
     function ac-refresh() {
@@ -1111,8 +1115,8 @@ export component ItemEditor inherits Window {
         HueNames.name(ListHue.violet), HueNames.name(ListHue.slate),
     ];
     property <[string]> kind-names: [@tr("Text"), @tr("Code"), @tr("Link"), @tr("Template"), @tr("Image"), @tr("File")];
-    // The kind index of this window mapped to the card's kinds (a sensitive text item draws as the masked card).
-    property <ItemKind> card-kind: root.sensitive && root.text-kind ? ItemKind.sensitive
+    // The kind index of this window mapped to the card's kinds (a sensitive item draws as the masked card).
+    property <ItemKind> card-kind: root.sensitive ? ItemKind.sensitive
         : root.kind-index == 0 ? ItemKind.text
         : root.kind-index == 1 ? ItemKind.code
         : root.kind-index == 2 ? ItemKind.link
@@ -1158,6 +1162,8 @@ export component ItemEditor inherits Window {
     property <string> sensitive-base: @tr("Hidden in lists until you hold Space, kept out of Recent, and cleared from the clipboard a little after you copy it (the time is in Settings).");
     property <string> sensitive-help: root.text-kind
         ? root.sensitive-base
+        // An Image or File from an archive.
+        : root.sensitive ? @tr("This item stays sensitive. The switch works only for text, code, link and template items.")
         : @tr("Only text, code, link and template items can be sensitive.");
     property <bool> show-errors: false;
     property <bool> content-missing: root.text-kind && root.content == "";
@@ -1346,6 +1352,8 @@ export component ItemEditor inherits Window {
     }
 
     scope := FocusScope {
+        // The window's key scope is not a Tab stop: nothing is drawn or read there (blind test 7, M2).
+        focus-on-tab-navigation: false;
         capture-key-pressed(event) => {
             if (root.window-chord(event)) {
                 return accept;
@@ -1590,6 +1598,10 @@ export component ItemEditor inherits Window {
                                     if (root.ac-rows.length > 0) { root.ac-refresh(); }
                                 }
                                 key-intercept(event) => {
+                                    if (root.key-handed-over) {
+                                        if (event.repeat) { return true; }
+                                        root.key-handed-over = false;
+                                    }
                                     if (event.text == Key.Return && !event.modifiers.control && !event.modifiers.alt && !event.modifiers.meta && root.find-armed) {
                                         root.step(!event.modifiers.shift);
                                         return true;
@@ -1688,6 +1700,17 @@ export component ItemEditor inherits Window {
                                 close() => { root.close-ask(); }
                                 control-focused(y, h) => { root.reveal-field(y, h); }
                             }
+                            if root.tab-hinted && content-field.has-focus && (root.kind-index == 1 || root.kind-index == 3): tab-hint := Text {
+                                text: @tr("Tab indents. Press Esc, then Tab, to leave the field.");
+                                color: Theme.text-secondary;
+                                font-family: Fonts.sans;
+                                font-size: Type.sm;
+                                wrap: word-wrap;
+                                min-height: self.preferred-height;
+                                accessible-role: none;
+                                // It comes below the field, which may end at the edge of the view.
+                                changed height => { root.reveal-field(self.absolute-position.y, self.height); }
+                            }
                             if !root.ask-open && root.asked-from-kind >= 0 && root.has-backup && root.kind-index == 3: HorizontalLayout {
                                 spacing: Space.s2;
                                 Notice {
@@ -1715,22 +1738,20 @@ export component ItemEditor inherits Window {
                                 wrap: word-wrap;
                                 min-height: self.preferred-height;
                             }
-                            if root.tab-hinted && content-field.has-focus && (root.kind-index == 1 || root.kind-index == 3): Text {
-                                text: @tr("Tab indents. Press Esc, then Tab, to leave the field.");
-                                color: Theme.text-secondary;
-                                font-family: Fonts.sans;
-                                font-size: Type.sm;
-                                wrap: word-wrap;
-                                min-height: self.preferred-height;
-                                accessible-role: none;
-                            }
                             if root.formatted && (root.content-large ? root.content-changed : root.content != root.saved-content): Notice {
                                 text: @tr("Saving changed text removes the formatting.");
                             }
                             if root.formatted: Button {
                                 text: @tr("Remove formatting");
                                 a11y-label: @tr("Remove formatting, keep the text");
-                                clicked => { root.remove-formatting-requested(); }
+                                clicked => {
+                                    // This button goes with the formatting.
+                                    if (self.has-focus) {
+                                        root.key-handed-over = true;
+                                        content-field.focus();
+                                    }
+                                    root.remove-formatting-requested();
+                                }
                                 changed has-focus => {
                                     if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
                                 }
@@ -2074,6 +2095,9 @@ export component ItemEditor inherits Window {
                         // The tag list is a popup over the form (it takes no layout space), 4px under this row or above it.
                         tags-row := Rectangle {
                             height: tags-line.preferred-height;
+                            property <int> gone: -1;
+                            property <int> nearest: 0;
+                            property <int> asks: 0;
                             tags-line := HorizontalLayout {
                                 spacing: Space.s2;
                                 Rectangle {
@@ -2084,6 +2108,18 @@ export component ItemEditor inherits Window {
                                         spacing: Space.s1;
                                         alignment: start;
                                         for tag[i] in root.tags: Rectangle {
+                                            // The keyboard was on a chip that went: the nearest ticked one after it takes it, else the
+                                            // nearest before it (`rank`), else it stays on "Choose tags". A tag that was only
+                                            // typed in leaves the model, so the next one may stand in its place; with none left the
+                                            // chip that is just going must not take the keyboard with it.
+                                            property <int> rank: i >= tags-row.gone ? i - tags-row.gone : 1000 + tags-row.gone - i;
+                                            property <int> asks: tags-row.asks;
+                                            changed asks => {
+                                                if (root.tags-on > 0 && tag.checked && self.rank < tags-row.nearest) {
+                                                    tags-row.nearest = self.rank;
+                                                    chip.focus();
+                                                }
+                                            }
                                             // Only the ticked ones take room.
                                             width: tag.checked ? chip.preferred-width : 0px;
                                             visible: tag.checked;
@@ -2095,8 +2131,15 @@ export component ItemEditor inherits Window {
                                                 remove-label: @tr("Remove tag {}", tag.label);
                                                 enabled: tag.checked;
                                                 removed => {
+                                                    let had-keys = self.has-focus;
+                                                    if (had-keys) { choose-tags.focus(); }
                                                     root.tag-toggled(i);
                                                     root.touch();
+                                                    if (had-keys) {
+                                                        tags-row.gone = i;
+                                                        tags-row.nearest = 1000000;
+                                                        tags-row.asks += 1;
+                                                    }
                                                 }
                                             }
                                         }
@@ -2113,7 +2156,7 @@ export component ItemEditor inherits Window {
                                         vertical-alignment: center;
                                     }
                                 }
-                                Button {
+                                choose-tags := Button {
                                     text: root.tags-open ? @tr("Done") : @tr("Choose tags");
                                     a11y-label: root.tags-open ? @tr("Close the tag list") : @tr("Choose tags");
                                     clicked => { root.tags-open = !root.tags-open; }
@@ -2386,7 +2429,8 @@ export component ItemEditor inherits Window {
         title: @tr("Discard your changes?");
         body: @tr("What you changed in this item has not been saved.");
         dismissed => { root.discard-open = false; }
-        closed => { scope.focus(); }
+        // "Keep editing" goes back to a field, so typing goes on.
+        closed => { scope.focus(); root.focus-title(); }
         Button {
             focus-request: cancel-dlg-1.cancel-focus;
             text: @tr("Keep editing");
@@ -2407,7 +2451,7 @@ export component ItemEditor inherits Window {
         title: @tr("Already saved");
         body: root.duplicate-body;
         dismissed => { root.edited(); }
-        closed => { scope.focus(); }
+        closed => { scope.focus(); root.focus-title(); }
         Button {
             text: @tr("Keep editing");
             clicked => { root.edited(); }
@@ -2672,6 +2716,7 @@ component EntityEditorBody inherits Rectangle {
     }
 
     scope := FocusScope {
+        focus-on-tab-navigation: false;
         capture-key-pressed(event) => {
             // Esc first closes a tooltip on screen, and does nothing else on that press.
             if (event.text == Key.Escape && TipHost.dismiss()) {
@@ -3091,11 +3136,16 @@ export component TagManager inherits Window {
     callback colour-chosen(index: int, accent: int);
     // Merge tag `index` into the tag called `into`.
     callback merge-confirmed(index: int, into: string);
+    // Ctrl+Z / Ctrl+Y (or Ctrl+Shift+Z): the host undoes or redoes the last library change, as in the Main window.
+    callback undo-requested();
+    callback redo-requested();
     // F1: the user guide.
     callback help-requested();
     callback close-requested();
 
     public function finish-rename() {
+        // The rename field goes: the window takes the keyboard, or Esc and Ctrl+W would reach nothing.
+        if (root.editing >= 0) { scope.focus(); }
         root.editing = -1;
         root.merge-into = "";
     }
@@ -3170,6 +3220,16 @@ export component TagManager inherits Window {
             }
             if ((event.text == "w" || event.text == "W" || event.text == "\u{17}") && event.modifiers.control && !event.modifiers.alt && root.delete-index < 0 && root.editing < 0 && root.colour-index < 0 && root.nest-index < 0 && !root.options-open && root.merge-into == "") {
                 root.close-requested();
+                return accept;
+            }
+            if ((event.text == "z" || event.text == "Z" || event.text == "\u{1a}") && event.modifiers.control && !event.modifiers.alt
+                && root.delete-index < 0 && root.editing < 0 && root.colour-index < 0 && root.nest-index < 0 && !root.options-open && root.merge-into == "") {
+                if (event.modifiers.shift) { root.redo-requested(); } else { root.undo-requested(); }
+                return accept;
+            }
+            if ((event.text == "y" || event.text == "Y" || event.text == "\u{19}") && event.modifiers.control && !event.modifiers.alt
+                && root.delete-index < 0 && root.editing < 0 && root.colour-index < 0 && root.nest-index < 0 && !root.options-open && root.merge-into == "") {
+                root.redo-requested();
                 return accept;
             }
             if (event.text == Key.Escape && root.delete-index < 0 && root.colour-index < 0 && root.nest-index < 0 && !root.options-open && root.merge-into == "") {

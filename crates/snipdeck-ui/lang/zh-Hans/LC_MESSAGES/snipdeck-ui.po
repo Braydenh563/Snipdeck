@@ -909,13 +909,21 @@ msgstr[0] "已将 {} 种颜色复制为{}"
 msgid "Copied {}. HDR is on for this screen, so it is approximate."
 msgstr "已复制 {}。此屏幕启用了 HDR，因此数值为近似值。"
 
+msgid "Copied, without {} item that could not be read"
+msgid_plural "Copied, without {} items that could not be read"
+msgstr[0] "已复制，但不含 {} 个无法读取的片段"
+
 msgid "Copied, without {} item that has no text"
 msgid_plural "Copied, without {} items that have no text"
 msgstr[0] "已复制，但不含 {} 个没有文本的片段"
 
-msgid "Copied, without {} item that is sensitive or has no text"
-msgid_plural "Copied, without {} items that are sensitive or have no text"
-msgstr[0] "已复制，但不含 {} 个敏感或没有文本的片段"
+msgid "Copied, without {} item that has no text or could not be read"
+msgid_plural "Copied, without {} items that have no text or could not be read"
+msgstr[0] "已复制，但不含 {} 个没有文本或无法读取的片段"
+
+msgid "Copied, without {} item that is sensitive, has no text or could not be read"
+msgid_plural "Copied, without {} items that are sensitive, have no text or could not be read"
+msgstr[0] "已复制，但不含 {} 个敏感、没有文本或无法读取的片段"
 
 msgid "Copied, without {} sensitive item. Copy it on its own."
 msgid_plural "Copied, without {} sensitive items. Copy them one at a time."
@@ -1398,6 +1406,9 @@ msgstr "关闭"
 
 msgid "Dismiss this hint"
 msgstr "关闭此提示"
+
+msgid "Dismiss this notice"
+msgstr "关闭此通知"
 
 msgid "Ditto"
 msgstr "Ditto"
@@ -2277,6 +2288,9 @@ msgstr[0] "资料库已重建：已恢复 {} 个片段。较新的片段无法�
 msgid "Library unlocked"
 msgstr "资料库已解锁"
 
+msgid "Library unlocked. This item uses your clipboard, so copy what it needs, then use it again."
+msgstr "资料库已解锁。此片段会使用剪贴板，请先复制所需内容，再重新使用。"
+
 msgid "Light"
 msgstr "浅色"
 
@@ -2910,8 +2924,14 @@ msgstr "尚未复制任何内容"
 msgid "Nothing copied. Copy sensitive items one at a time."
 msgstr "未复制任何内容。请逐个复制敏感片段。"
 
-msgid "Nothing copied. These items are sensitive or have no text."
-msgstr "未复制任何内容。这些片段是敏感片段或没有文本。"
+msgid "Nothing copied. These items are sensitive, have no text or could not be read."
+msgstr "未复制任何内容。这些片段是敏感片段、没有文本或无法读取。"
+
+msgid "Nothing copied. These items could not be read."
+msgstr "未复制任何内容。无法读取这些片段。"
+
+msgid "Nothing copied. These items have no text or could not be read."
+msgstr "未复制任何内容。这些片段没有文本或无法读取。"
 
 msgid "Nothing copied. These items have no text."
 msgstr "未复制任何内容。这些片段没有文本。"
@@ -3095,6 +3115,9 @@ msgstr "打开数据文件夹"
 
 msgid "Open donation page"
 msgstr "打开捐赠页面"
+
+msgid "Open folder"
+msgstr "打开文件夹"
 
 msgid "Open guide"
 msgstr "打开指南"
@@ -3853,6 +3876,9 @@ msgstr "还原"
 msgid "Restore a trashed list or board before you delete an item in it: deleting the list or board for good deletes everything inside."
 msgstr "要删除回收站中某个列表或看板里的片段，请先还原该列表或看板：永久删除列表或看板会删除其中的所有内容。"
 
+msgid "Restore from a backup…"
+msgstr "从备份还原…"
+
 msgid "Restore selected item"
 msgstr "恢复所选片段"
 
@@ -4024,6 +4050,10 @@ msgstr "已保存到 {}"
 msgid "Saved to {}. The same text was already in {}."
 msgstr "已保存到 {}。相同的文本已在 {} 中。"
 
+msgid "Saved to {}. The tag {} was deleted meanwhile, so it was left out."
+msgid_plural "Saved to {}. The tags {} were deleted meanwhile, so they were left out."
+msgstr[0] "已保存到 {}。标签 {} 在此期间已被删除，因此未添加。"
+
 msgid "Saved {}"
 msgstr "已保存 {}"
 
@@ -4183,9 +4213,6 @@ msgstr "敏感"
 
 msgid "Sensitive item"
 msgstr "敏感片段"
-
-msgid "Sensitive items are locked."
-msgstr "敏感片段已锁定。"
 
 msgid "Sensitive items are locked. Using, showing or editing one asks for your password or Windows Hello."
 msgstr "敏感片段已锁定。使用、显示或编辑时会要求输入密码或 Windows Hello。"
@@ -4407,6 +4434,9 @@ msgstr "Snipdeck 无法在此电脑上保护密钥，因此无法使用主密码
 msgid "Snipdeck can’t read that file. It may be in use or protected."
 msgstr "Snipdeck 无法读取该文件。它可能正在使用中或受保护。"
 
+msgid "Snipdeck can’t read the text this item had before. What you typed is here. Saving replaces the old text, and this can’t be undone."
+msgstr "Snipdeck 无法读取此片段原来的文本。你输入的内容在这里。保存会替换原来的文本，且无法撤销。"
+
 msgid "Snipdeck can’t watch the clipboard, so Recent stays empty. Restart Snipdeck to try again."
 msgstr "Snipdeck 无法监视剪贴板，因此“最近”将保持为空。请重启 Snipdeck 后重试。"
 
@@ -4517,6 +4547,9 @@ msgstr "Snipdeck：搜索片段"
 
 msgid "Snippets"
 msgstr "项目"
+
+msgid "Some files in your library can’t be read right now. Try again."
+msgstr "资料库中的部分文件暂时无法读取。请重试。"
 
 msgid "Some files were left out: together they are over 64 MB"
 msgstr "部分文件被忽略：它们加起来超过 64 MB"
@@ -4884,6 +4917,16 @@ msgstr "无法打开文件对话框。请改为输入路径。"
 msgid "The file is on another computer. Opening it may send that computer your Windows sign-in details, so open it only if you trust it."
 msgstr "该文件位于另一台计算机上。打开它可能会将您的 Windows 登录信息发送给那台计算机，请仅在信任该计算机时打开。"
 
+msgid "The file of {} item in this library is damaged or missing and will be repaired from the backup."
+msgid_plural "The files of {} items in this library are damaged or missing and will be repaired from the backup."
+msgstr[0] "此资料库中有 {} 个片段的文件已损坏或丢失，将从备份中修复。"
+
+msgid "The file with this item’s content is missing, so nothing was opened or saved. If your Snipdeck folder is synced or on another drive, bring its files back and try again."
+msgstr "此片段内容的文件缺失，因此未打开或保存任何内容。如果你的 Snipdeck 文件夹是同步的或位于其他驱动器上，请恢复其中的文件，然后重试。"
+
+msgid "The file with this item’s content is missing, so nothing was saved."
+msgstr "此片段内容的文件缺失，因此未保存任何内容。"
+
 msgid "The first {} of {} colours."
 msgstr "显示前 {} 种颜色，共 {} 种。"
 
@@ -5068,8 +5111,8 @@ msgstr "此看板"
 msgid "This copy"
 msgstr "此副本"
 
-msgid "This copy uses another library. These Windows entries are shared and always open your usual library; this copy changes them only when you switch one here."
-msgstr "此副本使用另一个资料库。这些 Windows 项目是共用的，始终打开你常用的资料库；只有在这里开关时，此副本才会更改它们。"
+msgid "This copy uses another library. These Windows entries are shared and always open your usual library. The switches here show only what you set in this copy."
+msgstr "此副本使用另一个资料库。这些 Windows 条目是共享的，始终打开你常用的资料库。这里的开关只显示你在此副本中所做的设置。"
 
 msgid "This demo keeps nothing on disk, so there are no backups."
 msgstr "此演示不会在磁盘上保存任何内容，因此没有备份。"
@@ -5102,6 +5145,9 @@ msgstr "这是你唯一的看板。请先添加另一个再删除它。"
 msgid "This item is still open."
 msgstr "此片段仍处于打开状态。"
 
+msgid "This item stays sensitive. The switch works only for text, code, link and template items."
+msgstr "此片段保持敏感。该开关仅适用于文本、代码、链接和模板类型的片段。"
+
 msgid "This item was deleted, so nothing was saved."
 msgstr "此片段已被删除，因此未保存任何内容。"
 
@@ -5116,6 +5162,9 @@ msgstr "此列表"
 
 msgid "This list is empty"
 msgstr "此列表为空"
+
+msgid "This looks like a password or key, and your library is locked, so it was not saved. Unlock it, then copy or drop the text again and save it."
+msgstr "这看起来像密码或密钥，而资料库已锁定，因此未保存。请先解锁，再重新复制或拖放文本，然后保存。"
 
 msgid "This looks like a password or key, so it was not saved. Check it, then save."
 msgstr "这看起来像密码或密钥，所以没有保存。请检查后再保存。"
@@ -5275,6 +5324,9 @@ msgstr "故障排除…"
 
 msgid "Try a template"
 msgstr "试试模板"
+
+msgid "Try again"
+msgstr "重试"
 
 msgid "Try another backup."
 msgstr "请尝试其他备份。"
@@ -5584,6 +5636,9 @@ msgstr "此片段的更改尚未保存。"
 
 msgid "What you copied, newest first."
 msgstr "你复制的内容，最新的在前。"
+
+msgid "What you were typing in a sensitive item could not be brought back. You have to type it again."
+msgstr "无法恢复你在敏感片段中输入的内容。请重新输入。"
 
 msgid "Wheel"
 msgstr "色轮"
@@ -6099,6 +6154,9 @@ msgstr "在白色上"
 msgid "pass"
 msgstr "通过"
 
+msgid "password open show sensitive"
+msgstr "密码 打开 显示 敏感"
+
 msgid "password secure private hide sensitive"
 msgstr "密码 安全 私密 隐藏 敏感"
 
@@ -6146,6 +6204,9 @@ msgstr "重新排序 延后 下移 区段"
 
 msgid "restore"
 msgstr "恢复"
+
+msgid "restore backup damaged recover"
+msgstr "还原 恢复 备份 损坏"
 
 msgid "s"
 msgstr "秒"
@@ -6443,6 +6504,14 @@ msgid "{} item had a title or source app longer than {} or {} characters, and it
 msgid_plural "{} items had a title or source app longer than {} or {} characters, and it was cut."
 msgstr[0] "有 {} 个片段的标题或来源应用超过 {} 或 {} 个字符，已截断。"
 
+msgid "{} item in this library can’t be read and will be brought back as a new item; the old one stays where it is."
+msgid_plural "{} items in this library can’t be read and will be brought back as new items; the old ones stay where they are."
+msgstr[0] "此资料库中有 {} 个片段无法读取，将作为新片段找回；原来的片段保留在原处。"
+
+msgid "{} item in this library could not be read and was brought back as a new item; the old one stays where it is."
+msgid_plural "{} items in this library could not be read and were brought back as new items; the old ones stay where they are."
+msgstr[0] "此资料库中有 {} 个片段无法读取，已作为新片段找回；原来的片段保留在原处。"
+
 msgid "{} item pinned"
 msgid_plural "{} items pinned"
 msgstr[0] "已置顶 {} 个片段"
@@ -6454,6 +6523,10 @@ msgstr[0] "{} 个片段不是文本（图片或文件），已跳过。"
 msgid "{} item unpinned"
 msgid_plural "{} items unpinned"
 msgstr[0] "已取消置顶 {} 个片段"
+
+msgid "{} item with a damaged or missing file was repaired."
+msgid_plural "{} items with damaged or missing files were repaired."
+msgstr[0] "已修复 {} 个文件损坏或丢失的片段。"
 
 msgid "{} item with an attachment that could not be read was left out when this file was made."
 msgid_plural "{} items with an attachment that could not be read were left out when this file was made."

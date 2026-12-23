@@ -1226,3 +1226,26 @@ fn no_shortcut_is_due_for_registration_while_a_field_listens() {
     assert_eq!(w.ctl.hotkeys_to_retry(), [problem]);
     assert_eq!(w.ctl.hotkeys_in_force(), chords);
 }
+
+#[test]
+fn the_set_aside_notice_stays_until_dismissed() {
+    let mut w = world();
+    w.ctl.keep_set_aside_notice(&ToastMessage::LibrarySetAside {
+        folder: "snipdeck.damaged-1".into(),
+        has_backup: true,
+    });
+    w.ctl.keep_set_aside_notice(&ToastMessage::Copied);
+    assert_eq!(
+        w.ctl.main_screen().set_aside,
+        Some(("snipdeck.damaged-1".into(), true))
+    );
+    w.ctl.take_pending();
+    w.ctl.main_restore_backup();
+    w.ctl.main_open_data_folder();
+    assert_eq!(
+        w.ctl.take_pending(),
+        [Effect::OpenBackups, Effect::OpenDataFolder]
+    );
+    w.ctl.dismiss_set_aside_notice();
+    assert_eq!(w.ctl.main_screen().set_aside, None);
+}

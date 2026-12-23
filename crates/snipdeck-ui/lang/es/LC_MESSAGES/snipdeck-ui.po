@@ -914,15 +914,25 @@ msgstr[1] "Se copiaron {} colores como {}"
 msgid "Copied {}. HDR is on for this screen, so it is approximate."
 msgstr "Copiado {}. HDR está activo en esta pantalla, así que es aproximado."
 
+msgid "Copied, without {} item that could not be read"
+msgid_plural "Copied, without {} items that could not be read"
+msgstr[0] "Copiado, sin {} fragmento que no se pudo leer"
+msgstr[1] "Copiado, sin {} fragmentos que no se pudieron leer"
+
 msgid "Copied, without {} item that has no text"
 msgid_plural "Copied, without {} items that have no text"
 msgstr[0] "Copiado, sin {} fragmento que no tiene texto"
 msgstr[1] "Copiado, sin {} fragmentos que no tienen texto"
 
-msgid "Copied, without {} item that is sensitive or has no text"
-msgid_plural "Copied, without {} items that are sensitive or have no text"
-msgstr[0] "Copiado, sin {} fragmento que es sensible o no tiene texto"
-msgstr[1] "Copiado, sin {} fragmentos que son sensibles o no tienen texto"
+msgid "Copied, without {} item that has no text or could not be read"
+msgid_plural "Copied, without {} items that have no text or could not be read"
+msgstr[0] "Copiado, sin {} fragmento que no tiene texto o no se pudo leer"
+msgstr[1] "Copiado, sin {} fragmentos que no tienen texto o no se pudieron leer"
+
+msgid "Copied, without {} item that is sensitive, has no text or could not be read"
+msgid_plural "Copied, without {} items that are sensitive, have no text or could not be read"
+msgstr[0] "Copiado, sin {} fragmento que es sensible, no tiene texto o no se pudo leer"
+msgstr[1] "Copiado, sin {} fragmentos que son sensibles, no tienen texto o no se pudieron leer"
 
 msgid "Copied, without {} sensitive item. Copy it on its own."
 msgid_plural "Copied, without {} sensitive items. Copy them one at a time."
@@ -1407,6 +1417,9 @@ msgstr "Descartar"
 
 msgid "Dismiss this hint"
 msgstr "Descartar esta sugerencia"
+
+msgid "Dismiss this notice"
+msgstr "Descartar este aviso"
 
 msgid "Ditto"
 msgstr "Ditto"
@@ -2294,6 +2307,9 @@ msgstr[1] "Biblioteca reconstruida: {} fragmentos restaurados. No se pudieron le
 msgid "Library unlocked"
 msgstr "Biblioteca desbloqueada"
 
+msgid "Library unlocked. This item uses your clipboard, so copy what it needs, then use it again."
+msgstr "Biblioteca desbloqueada. Este fragmento usa el portapapeles: copia lo que necesita y vuelve a usarlo."
+
 msgid "Light"
 msgstr "Claro"
 
@@ -2930,8 +2946,14 @@ msgstr "Todavía no se ha copiado nada"
 msgid "Nothing copied. Copy sensitive items one at a time."
 msgstr "No se copió nada. Copia los fragmentos sensibles de uno en uno."
 
-msgid "Nothing copied. These items are sensitive or have no text."
-msgstr "No se copió nada. Estos fragmentos son sensibles o no tienen texto."
+msgid "Nothing copied. These items are sensitive, have no text or could not be read."
+msgstr "No se copió nada. Estos fragmentos son sensibles, no tienen texto o no se pudieron leer."
+
+msgid "Nothing copied. These items could not be read."
+msgstr "No se copió nada. Estos fragmentos no se pudieron leer."
+
+msgid "Nothing copied. These items have no text or could not be read."
+msgstr "No se copió nada. Estos fragmentos no tienen texto o no se pudieron leer."
 
 msgid "Nothing copied. These items have no text."
 msgstr "No se copió nada. Estos fragmentos no tienen texto."
@@ -3118,6 +3140,9 @@ msgstr "Abrir la carpeta de datos"
 
 msgid "Open donation page"
 msgstr "Abrir página de donaciones"
+
+msgid "Open folder"
+msgstr "Abrir carpeta"
 
 msgid "Open guide"
 msgstr "Abrir guía"
@@ -3880,6 +3905,9 @@ msgstr "Restaurar"
 msgid "Restore a trashed list or board before you delete an item in it: deleting the list or board for good deletes everything inside."
 msgstr "Restaura una lista o un tablero de la papelera antes de eliminar un fragmento que contenga: al eliminar definitivamente la lista o el tablero se elimina todo su contenido."
 
+msgid "Restore from a backup…"
+msgstr "Restaurar desde una copia de seguridad…"
+
 msgid "Restore selected item"
 msgstr "Restaurar el fragmento seleccionado"
 
@@ -4057,6 +4085,11 @@ msgstr "Guardado en {}"
 msgid "Saved to {}. The same text was already in {}."
 msgstr "Guardado en {}. El mismo texto ya estaba en {}."
 
+msgid "Saved to {}. The tag {} was deleted meanwhile, so it was left out."
+msgid_plural "Saved to {}. The tags {} were deleted meanwhile, so they were left out."
+msgstr[0] "Guardado en {}. La etiqueta {} se eliminó mientras tanto, así que se omitió."
+msgstr[1] "Guardado en {}. Las etiquetas {} se eliminaron mientras tanto, así que se omitieron."
+
 msgid "Saved {}"
 msgstr "Guardado {}"
 
@@ -4217,9 +4250,6 @@ msgstr "Sensible"
 
 msgid "Sensitive item"
 msgstr "Fragmento sensible"
-
-msgid "Sensitive items are locked."
-msgstr "Los fragmentos sensibles están bloqueados."
 
 msgid "Sensitive items are locked. Using, showing or editing one asks for your password or Windows Hello."
 msgstr "Los fragmentos sensibles están bloqueados. Para usar, mostrar o editar uno se pide tu contraseña o Windows Hello."
@@ -4442,6 +4472,9 @@ msgstr "Snipdeck no puede proteger una clave en este PC, así que no hay contras
 msgid "Snipdeck can’t read that file. It may be in use or protected."
 msgstr "Snipdeck no puede leer ese archivo. Puede que esté en uso o protegido."
 
+msgid "Snipdeck can’t read the text this item had before. What you typed is here. Saving replaces the old text, and this can’t be undone."
+msgstr "Snipdeck no puede leer el texto que tenía este fragmento. Lo que escribiste está aquí. Al guardar se reemplaza el texto anterior, y esto no se puede deshacer."
+
 msgid "Snipdeck can’t watch the clipboard, so Recent stays empty. Restart Snipdeck to try again."
 msgstr "Snipdeck no puede vigilar el portapapeles, así que Recientes seguirá vacío. Reinicia Snipdeck para intentarlo de nuevo."
 
@@ -4552,6 +4585,9 @@ msgstr "Snipdeck: buscar fragmentos"
 
 msgid "Snippets"
 msgstr "Elementos"
+
+msgid "Some files in your library can’t be read right now. Try again."
+msgstr "Ahora mismo no se pueden leer algunos archivos de tu biblioteca. Inténtalo de nuevo."
 
 msgid "Some files were left out: together they are over 64 MB"
 msgstr "Se omitieron algunos archivos: juntos superan los 64 MB"
@@ -4925,6 +4961,17 @@ msgstr "No se pudo abrir el diálogo de archivos. Escribe la ruta en su lugar."
 msgid "The file is on another computer. Opening it may send that computer your Windows sign-in details, so open it only if you trust it."
 msgstr "El archivo está en otro equipo. Al abrirlo, ese equipo puede recibir sus datos de inicio de sesión de Windows; ábralo solo si confía en él."
 
+msgid "The file of {} item in this library is damaged or missing and will be repaired from the backup."
+msgid_plural "The files of {} items in this library are damaged or missing and will be repaired from the backup."
+msgstr[0] "El archivo de {} fragmento de esta biblioteca está dañado o falta y se reparará con la copia de seguridad."
+msgstr[1] "Los archivos de {} fragmentos de esta biblioteca están dañados o faltan y se repararán con la copia de seguridad."
+
+msgid "The file with this item’s content is missing, so nothing was opened or saved. If your Snipdeck folder is synced or on another drive, bring its files back and try again."
+msgstr "Falta el archivo con el contenido de este fragmento, así que no se abrió ni se guardó nada. Si tu carpeta de Snipdeck está sincronizada o en otra unidad, recupera sus archivos e inténtalo de nuevo."
+
+msgid "The file with this item’s content is missing, so nothing was saved."
+msgstr "Falta el archivo con el contenido de este fragmento, así que no se guardó nada."
+
 msgid "The first {} of {} colours."
 msgstr "Los primeros {} de {} colores."
 
@@ -5113,8 +5160,8 @@ msgstr "Este tablero"
 msgid "This copy"
 msgstr "Esta copia"
 
-msgid "This copy uses another library. These Windows entries are shared and always open your usual library; this copy changes them only when you switch one here."
-msgstr "Esta copia usa otra biblioteca. Estas entradas de Windows son compartidas y siempre abren tu biblioteca habitual; esta copia solo las cambia cuando activas o desactivas una aquí."
+msgid "This copy uses another library. These Windows entries are shared and always open your usual library. The switches here show only what you set in this copy."
+msgstr "Esta copia usa otra biblioteca. Estas entradas de Windows son compartidas y siempre abren tu biblioteca habitual. Los interruptores de aquí muestran solo lo que activaste en esta copia."
 
 msgid "This demo keeps nothing on disk, so there are no backups."
 msgstr "Esta demo no guarda nada en el disco, así que no hay copias de seguridad."
@@ -5148,6 +5195,9 @@ msgstr "Este es tu único tablero. Añade otro antes de eliminarlo."
 msgid "This item is still open."
 msgstr "Este fragmento sigue abierto."
 
+msgid "This item stays sensitive. The switch works only for text, code, link and template items."
+msgstr "Este fragmento sigue siendo sensible. El interruptor solo funciona con fragmentos de texto, código, enlace y plantilla."
+
 msgid "This item was deleted, so nothing was saved."
 msgstr "Este fragmento se eliminó, así que no se guardó nada."
 
@@ -5162,6 +5212,9 @@ msgstr "Esta lista"
 
 msgid "This list is empty"
 msgstr "Esta lista está vacía"
+
+msgid "This looks like a password or key, and your library is locked, so it was not saved. Unlock it, then copy or drop the text again and save it."
+msgstr "Esto parece una contraseña o clave y tu biblioteca está bloqueada, así que no se guardó. Desbloquéala, copia o arrastra el texto otra vez y guárdalo."
 
 msgid "This looks like a password or key, so it was not saved. Check it, then save."
 msgstr "Parece una contraseña o una clave, así que no se guardó. Revísala y luego guarda."
@@ -5321,6 +5374,9 @@ msgstr "Solucionar problemas…"
 
 msgid "Try a template"
 msgstr "Prueba una plantilla"
+
+msgid "Try again"
+msgstr "Reintentar"
 
 msgid "Try another backup."
 msgstr "Prueba con otra copia de seguridad."
@@ -5630,6 +5686,9 @@ msgstr "Los cambios en este fragmento no se han guardado."
 
 msgid "What you copied, newest first."
 msgstr "Lo que has copiado, lo más nuevo primero."
+
+msgid "What you were typing in a sensitive item could not be brought back. You have to type it again."
+msgstr "No se pudo recuperar lo que estabas escribiendo en un fragmento sensible. Tienes que volver a escribirlo."
 
 msgid "Wheel"
 msgstr "Rueda"
@@ -6149,6 +6208,9 @@ msgstr "sobre blanco"
 msgid "pass"
 msgstr "cumple"
 
+msgid "password open show sensitive"
+msgstr "contraseña abrir mostrar sensible"
+
 msgid "password secure private hide sensitive"
 msgstr "contraseña seguro privado ocultar sensible"
 
@@ -6196,6 +6258,9 @@ msgstr "reordenar después bajar sección"
 
 msgid "restore"
 msgstr "restauración"
+
+msgid "restore backup damaged recover"
+msgstr "restaurar copia de seguridad dañada recuperar"
 
 msgid "s"
 msgstr "s"
@@ -6513,6 +6578,16 @@ msgid_plural "{} items had a title or source app longer than {} or {} characters
 msgstr[0] "{} fragmento tenía un título o una aplicación de origen de más de {} o {} caracteres, y se recortó."
 msgstr[1] "{} fragmentos tenían un título o una aplicación de origen de más de {} o {} caracteres, y se recortaron."
 
+msgid "{} item in this library can’t be read and will be brought back as a new item; the old one stays where it is."
+msgid_plural "{} items in this library can’t be read and will be brought back as new items; the old ones stay where they are."
+msgstr[0] "{} fragmento de esta biblioteca no se puede leer y volverá como un fragmento nuevo; el antiguo se queda donde está."
+msgstr[1] "{} fragmentos de esta biblioteca no se pueden leer y volverán como fragmentos nuevos; los antiguos se quedan donde están."
+
+msgid "{} item in this library could not be read and was brought back as a new item; the old one stays where it is."
+msgid_plural "{} items in this library could not be read and were brought back as new items; the old ones stay where they are."
+msgstr[0] "{} fragmento de esta biblioteca no se pudo leer y ha vuelto como un fragmento nuevo; el antiguo se queda donde está."
+msgstr[1] "{} fragmentos de esta biblioteca no se pudieron leer y han vuelto como fragmentos nuevos; los antiguos se quedan donde están."
+
 msgid "{} item pinned"
 msgid_plural "{} items pinned"
 msgstr[0] "{} fragmento fijado"
@@ -6527,6 +6602,11 @@ msgid "{} item unpinned"
 msgid_plural "{} items unpinned"
 msgstr[0] "{} fragmento desfijado"
 msgstr[1] "{} fragmentos desfijados"
+
+msgid "{} item with a damaged or missing file was repaired."
+msgid_plural "{} items with damaged or missing files were repaired."
+msgstr[0] "Se ha reparado {} fragmento con un archivo dañado o ausente."
+msgstr[1] "Se han reparado {} fragmentos con archivos dañados o ausentes."
 
 msgid "{} item with an attachment that could not be read was left out when this file was made."
 msgid_plural "{} items with an attachment that could not be read were left out when this file was made."

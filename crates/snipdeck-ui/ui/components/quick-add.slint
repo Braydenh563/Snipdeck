@@ -187,7 +187,8 @@ export component QuickAdd inherits Rectangle {
                 monospace: root.kind == 3;
                 placeholder: root.kind == 3 ? @tr("Add code… (Ctrl+Enter saves)") : @tr("Add an item… (Shift+Enter: new line)");
                 label: @tr("New item");
-                focus-request: root.open-request + root.local-n;
+                // Only for the open box: a folded one made anew (the list came back) would take the keyboard unseen.
+                focus-request: root.expanded ? root.open-request + root.local-n : 0;
                 // New item pressed again comes back to the draft: selected, the next key would replace it.
                 focus-selects: false;
                 release-on-blur: root.release-on-blur;

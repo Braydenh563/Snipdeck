@@ -11,7 +11,10 @@
     reason = "test code: a failure is a failed test"
 )]
 
-use std::{cell::Cell, rc::Rc};
+use std::{
+    cell::{Cell, RefCell},
+    rc::Rc,
+};
 
 use i_slint_backend_testing::{AccessibleRole, ElementHandle};
 use i_slint_core::{
@@ -227,30 +230,28 @@ fn in_a_contrast_theme_the_current_row_of_manage_boards_is_marked() {
 
 // ---- critic-lock-mark-dead-button ---------------------------------------------------------------------------
 
+/// The mark is a button in both states, and does what its name says in each.
 #[test]
-fn the_locked_mark_is_not_announced_as_a_button() {
+fn the_lock_mark_is_a_button_that_unlocks_or_locks() {
     let h = panel();
-    h.component.set_library_lock(2);
-    h.settle();
-    let mark: Vec<_> =
-        ElementHandle::find_by_accessible_label(&h.component, "Sensitive items are locked.")
-            .collect();
-    assert_eq!(mark.len(), 1);
-    assert_eq!(mark[0].accessible_role(), Some(AccessibleRole::Text));
-    h.component.set_library_lock(1);
-    h.settle();
-    let locked = Rc::new(Cell::new(0));
-    let l = locked.clone();
-    h.component.on_lock_requested(move || l.set(l.get() + 1));
-    let mark = ElementHandle::find_by_accessible_label(
-        &h.component,
-        "Sensitive items are unlocked. Click to lock them now.",
-    )
-    .next()
-    .expect("the open mark");
-    assert_eq!(mark.accessible_role(), Some(AccessibleRole::Button));
-    mark.invoke_accessible_default_action();
-    assert_eq!(locked.get(), 1);
+    let asked: Rc<RefCell<Vec<&str>>> = Rc::default();
+    let (l, u) = (asked.clone(), asked.clone());
+    h.component
+        .on_lock_requested(move || l.borrow_mut().push("lock"));
+    h.component
+        .on_unlock_requested(move || u.borrow_mut().push("unlock"));
+    for (state, name) in [
+        (2, "Unlock"),
+        (1, "Sensitive items are unlocked. Click to lock them now."),
+    ] {
+        h.component.set_library_lock(state);
+        h.settle();
+        let mark: Vec<_> = ElementHandle::find_by_accessible_label(&h.component, name).collect();
+        assert_eq!(mark.len(), 1, "{name}");
+        assert_eq!(mark[0].accessible_role(), Some(AccessibleRole::Button));
+        mark[0].invoke_accessible_default_action();
+    }
+    assert_eq!(*asked.borrow(), ["unlock", "lock"]);
 }
 
 // ---- critic-paste-next-link-not-tab-stop, critic-stack-bar-plural -------------------------------------------

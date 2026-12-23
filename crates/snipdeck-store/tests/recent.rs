@@ -719,6 +719,73 @@ mod at_rest {
         );
     }
 
+    /// Copied again after the key changed, every kind of entry moves to the top as before.
+    #[test]
+    fn a_recopy_after_a_key_change_makes_no_second_entry() {
+        let dir = tempfile::tempdir().unwrap();
+        let p = provider();
+        let mut s = Store::open(dir.path()).unwrap();
+        s.create_key_ring(&ring(&p), None).unwrap();
+        let (small, big) = (vec![7; 64], picture(&marker("again")));
+        let th = thumb();
+        let (paths, folded) = (
+            ["C:\\b.txt".to_owned(), "C:\\a.txt".to_owned()],
+            ["c:\\A.txt".to_owned(), "C:\\B.TXT".to_owned()],
+        );
+        let files = |paths| RecentContent::Files {
+            paths,
+            label: "2 files",
+        };
+        let add = |s: &mut Store, paths, from: i64| {
+            s.add_recent(RecentContent::text("hello"), None, at(from))
+                .unwrap();
+            s.add_recent(image(&small, &th, 1), None, at(from + 1))
+                .unwrap();
+            s.add_recent(image(&big, &th, 2), None, at(from + 2))
+                .unwrap();
+            s.add_recent(files(paths), None, at(from + 3)).unwrap();
+        };
+        add(&mut s, &paths, 1);
+        for round in 1..=2 {
+            let record = s.key_record().unwrap().unwrap();
+            let rotation = ring(&p).rotate(&record, None, None).unwrap();
+            s.rotate_key_ring(rotation).unwrap();
+            assert_eq!(s.recent().unwrap().len(), 4);
+            add(&mut s, &folded, round * 10);
+            assert_eq!(s.recent().unwrap().len(), 4, "after key change {round}");
+        }
+    }
+
+    /// Two entries of one text, as an older version left them, become the newer one.
+    #[test]
+    fn a_key_change_joins_two_entries_of_one_text_into_the_newer() {
+        let dir = tempfile::tempdir().unwrap();
+        let p = provider();
+        let mut s = Store::open(dir.path()).unwrap();
+        s.create_key_ring(&ring(&p), None).unwrap();
+        let id = s
+            .add_recent(RecentContent::text("hello"), Some("new.exe"), at(2))
+            .unwrap();
+        let record = s.key_record().unwrap().unwrap();
+        let key = ring(&p).unlock(&record, None).unwrap();
+        let hash = [9u8; 32];
+        let bound = snipdeck_core::ItemId::from_uuid(uuid::Uuid::from_slice(&hash[..16]).unwrap());
+        let sealed = snipdeck_store::crypto::encrypt_item(&key, &bound, b"hello").unwrap();
+        raw(dir.path())
+            .execute(
+                "INSERT INTO recent_entries (id, hash, text, copied_at, encrypted, kind)
+                 SELECT id - 1, ?1, ?2, copied_at - 1, 1, 'text' FROM recent_entries WHERE id = ?3",
+                rusqlite::params![&hash[..], sealed, id],
+            )
+            .unwrap();
+        assert_eq!(texts(&s), ["hello", "hello"], "both open");
+        let rotation = ring(&p).rotate(&record, None, None).unwrap();
+        s.rotate_key_ring(rotation).unwrap();
+        let left = s.recent().unwrap();
+        assert_eq!(left.len(), 1);
+        assert_eq!(left[0].source_app.as_deref(), Some("new.exe"));
+    }
+
     #[test]
     fn gc_keeps_recent_blobs() {
         let dir = tempfile::tempdir().unwrap();

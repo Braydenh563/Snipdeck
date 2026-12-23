@@ -32,7 +32,7 @@ use snipdeck_platform::{
 use snipdeck_ui as ui;
 
 use crate::{
-    binding::{index, model, redraw_all, register_redraw, to_i32},
+    binding::{index, model, redraw_all, refreshed_model, register_redraw, to_i32},
     controller::{Controller, HelpTopic, Library},
     drafts::AUTOSAVE_EVERY,
     host::ClipboardText,
@@ -1287,7 +1287,7 @@ fn set_preview(w: &ui::ItemEditor, card: Option<&crate::item_preview::CardPrevie
     );
 }
 
-/// Shows the tag chips and how many are ticked.
+/// Shows the tag chips and how many are ticked (in place: the chips keep the keyboard).
 fn set_tags(w: &ui::ItemEditor, tags: &[(String, bool)]) {
     let entries = tags.iter().map(|(label, checked)| ui::ChoiceEntry {
         mixed: false,
@@ -1297,7 +1297,9 @@ fn set_tags(w: &ui::ItemEditor, tags: &[(String, bool)]) {
         icon: slint::Image::default(),
         checked: *checked,
     });
-    w.set_tags(model(entries));
+    if let Some(fresh) = refreshed_model(&w.get_tags(), entries.collect()) {
+        w.set_tags(fresh);
+    }
     w.set_tags_on(to_i32(tags.iter().filter(|(_, on)| *on).count()));
 }
 

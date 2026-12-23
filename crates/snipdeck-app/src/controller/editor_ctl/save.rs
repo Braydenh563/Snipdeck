@@ -14,7 +14,7 @@ use snipdeck_store::{
 
 use super::super::{Controller, Library, Toast, ToastKind, ToastMessage, history_ctl::snap};
 use super::{
-    ItemEditorSlot, ItemTarget, Problems, ResolvedTags, build_formats, preview_of,
+    ItemEditorSlot, ItemTarget, Problems, ResolvedTags, Saved, build_formats, preview_of,
     save_failed_message,
 };
 use crate::{
@@ -42,7 +42,12 @@ where
             return;
         };
         slot.problems = Problems::default();
-        if let Ok((list, overlaps)) = self.save_item(&mut slot, input) {
+        if let Ok(Saved {
+            list,
+            overlaps,
+            dead_tags,
+        }) = self.save_item(&mut slot, input)
+        {
             self.clear_draft(&slot);
             self.show_toast(if let Some(other) = overlaps {
                 Toast {
@@ -52,7 +57,14 @@ where
             } else {
                 Toast {
                     kind: ToastKind::Success,
-                    message: ToastMessage::Saved { list },
+                    message: if dead_tags.is_empty() {
+                        ToastMessage::Saved { list }
+                    } else {
+                        ToastMessage::SavedWithoutTags {
+                            list,
+                            tags: dead_tags,
+                        }
+                    },
                 }
             });
             // After the toast: a waiting editor that cannot be brought back says so over it.
@@ -83,8 +95,8 @@ where
     }
 
     /// The checks and the write of [`item_editor_save`](Self::item_editor_save). On `Err` the
-    /// reasons are in `slot.problems` and a toast is up where the user needs one. `Ok` carries
-    /// the name of the list the item is in.
+    /// reasons are in `slot.problems` and a toast is up where the user needs one. `Ok` says
+    /// what the toast needs.
     #[allow(
         clippy::too_many_lines,
         reason = "one straight path: check each field, provision the key, write"
@@ -93,7 +105,7 @@ where
         &mut self,
         slot: &mut ItemEditorSlot,
         input: &EditorInput,
-    ) -> Result<(String, Option<String>), ()> {
+    ) -> Result<Saved, ()> {
         let now = self.clock.now();
         let mut overlaps: Option<String> = None;
         let new = slot.is_new();
@@ -107,7 +119,13 @@ where
             slot.original_kind
         };
         let is_text = item_editor::is_text_kind(kind);
-        let sensitive = is_text && input.sensitive;
+        // The switch is for text kinds: an Image or File (marked in an archive it came from) stays
+        // as it was.
+        let sensitive = if is_text {
+            input.sensitive
+        } else {
+            slot.original_sensitive
+        };
         let mut refused = false;
 
         let title = match item_editor::check_title(&input.title) {
@@ -124,12 +142,11 @@ where
         let mut source: Option<Source> = None;
         if is_text {
             // A stored text over the usual cap may be kept or shortened, not grown.
-            let cap = slot
-                .original_text
-                .as_ref()
-                .map_or(item_editor::MAX_TEXT_BYTES, |t| {
-                    t.len().max(item_editor::MAX_TEXT_BYTES)
-                });
+            let stored = slot.original_text.as_ref().map(String::len);
+            let cap = stored
+                .or(slot.unreadable)
+                .unwrap_or_default()
+                .max(item_editor::MAX_TEXT_BYTES);
             let checked =
                 item_editor::check_text_within(&input.content, cap).and_then(|()| match kind {
                     ItemKind::Link => item_editor::check_link(&input.content),
@@ -223,6 +240,8 @@ where
             Err(e) => return self.save_failed(slot, SaveFailure::of(&e)),
         };
         let mut recorded: Option<(Action, Vec<Change>)> = None;
+        // The items in the Trash that held the code this one takes, for Undo.
+        let mut taken = Vec::new();
         let wrote = match slot.target {
             ItemTarget::New => {
                 let mut item = Item::new(list_id, title, kind, now);
@@ -253,7 +272,8 @@ where
                     {
                         b.set_item_group(item.id, Some(run.group.id))?;
                     }
-                    if trigger.is_some() {
+                    if let Some(code) = &trigger {
+                        taken = b.trashed_trigger_holders(code)?;
                         let codes = b.set_trigger(item.id, trigger.as_ref())?;
                         overlaps = overlap_title(b, &codes)?;
                     }
@@ -295,13 +315,14 @@ where
                         && text.is_some()
                         && slot.original_text.is_some()
                     {
-                        match usecase::item_text(&self.store, id) {
-                            Ok(t) => t,
-                            Err(usecase::UseError::Store(e)) => {
-                                return self.save_failed(slot, SaveFailure::of(&e));
-                            }
-                            Err(_) => None,
-                        }
+                        // One that cannot be read now (its file is missing, damaged or in use)
+                        // does not keep the typed text off the item: Undo brings back the text
+                        // the editor opened with, unless the item was sensitive then.
+                        usecase::item_text(&self.store, id).unwrap_or_else(|_| {
+                            slot.original_text
+                                .clone()
+                                .filter(|_| !slot.original_sensitive)
+                        })
                     } else {
                         None
                     };
@@ -377,6 +398,9 @@ where
                                 None => kept.clone(),
                             };
                             b.update_item(&item, formats.as_ref())?;
+                            if let Some(code) = &trigger {
+                                taken = b.trashed_trigger_holders(code)?;
+                            }
                             if trigger.is_some() || stored_trigger.is_some() {
                                 let codes = b.set_trigger(id, trigger.as_ref())?;
                                 overlaps = overlap_title(b, &codes)?;
@@ -415,10 +439,16 @@ where
         };
         match wrote {
             Ok(()) => {
-                if let Some((action, changes)) = recorded {
-                    self.record_step(action, changes);
+                if let Some((action, changes)) = recorded
+                    && let Some(step) = self.record_step(action, changes)
+                {
+                    self.history.took_codes(step, taken);
                 }
-                Ok((list_name, overlaps))
+                Ok(Saved {
+                    list: list_name,
+                    overlaps,
+                    dead_tags: tags.dead,
+                })
             }
             Err(e) => self.save_failed(slot, SaveFailure::of(&e)),
         }
@@ -429,7 +459,7 @@ where
         &mut self,
         slot: &mut ItemEditorSlot,
         failure: SaveFailure,
-    ) -> Result<(String, Option<String>), ()> {
+    ) -> Result<Saved, ()> {
         slot.problems.banner = Some(EditorProblem::Save(failure));
         self.show_toast(Toast {
             kind: ToastKind::Danger,
@@ -439,7 +469,8 @@ where
     }
 
     /// The ids of the ticked tags, and the pending ones that must be made. A pending tag whose
-    /// name exists by now (made elsewhere meanwhile) uses the existing tag.
+    /// name exists by now (made elsewhere meanwhile) uses the existing tag. A ticked tag that was
+    /// deleted meanwhile is left out.
     pub(super) fn resolve_tags(
         &self,
         slot: &ItemEditorSlot,
@@ -448,7 +479,16 @@ where
         let mut out = ResolvedTags::default();
         for entry in slot.tags.iter().filter(|t| t.checked) {
             if !entry.pending {
-                out.ticked.insert(entry.id);
+                if existing.iter().any(|t| t.id == entry.id) {
+                    out.ticked.insert(entry.id);
+                } else if !slot
+                    .opened
+                    .as_ref()
+                    .is_some_and(|i| i.tags.contains(&entry.id))
+                {
+                    // One the item had is gone from it with the tag: only a new tick is lost.
+                    out.dead.push(entry.name.clone());
+                }
                 continue;
             }
             let key = name_key(&entry.name);

@@ -146,4 +146,37 @@ where
     pub fn dismiss_hint(&mut self) {
         self.hints.dismiss();
     }
+
+    /// Keeps the "library moved aside" notice of `message` until it is dismissed: a toast alone
+    /// is gone before it is read. Other messages are ignored.
+    pub fn keep_set_aside_notice(&mut self, message: &crate::toast::ToastMessage) {
+        if let crate::toast::ToastMessage::LibrarySetAside { folder, has_backup } = message {
+            let (folder, has_backup) = (folder.clone(), *has_backup);
+            self.update_settings(|s| {
+                s.set_aside_notice = folder;
+                s.set_aside_has_backup = has_backup;
+            });
+        }
+    }
+
+    /// The notice to show, if any.
+    pub(super) fn set_aside(&self) -> Option<(String, bool)> {
+        let folder = &self.settings.set_aside_notice;
+        (!folder.is_empty()).then(|| (folder.clone(), self.settings.set_aside_has_backup))
+    }
+
+    /// Closes the notice for good.
+    pub fn dismiss_set_aside_notice(&mut self) {
+        self.update_settings(|s| s.set_aside_notice.clear());
+    }
+
+    /// The notice's "Restore from a backup".
+    pub fn main_restore_backup(&mut self) {
+        self.pending.push(super::Effect::OpenBackups);
+    }
+
+    /// The notice's "Open folder": the data folder, which holds the folder it names.
+    pub fn main_open_data_folder(&mut self) {
+        self.pending.push(super::Effect::OpenDataFolder);
+    }
 }

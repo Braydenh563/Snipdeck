@@ -15,7 +15,7 @@ use snipdeck_ui::FormControlsGallery;
 
 #[path = "support/mod.rs"]
 mod support;
-use support::{on_ui_thread, press, type_text};
+use support::{hold, key, on_ui_thread, press, type_text};
 
 fn gallery() -> FormControlsGallery {
     let ui = FormControlsGallery::new().expect("gallery");
@@ -93,5 +93,20 @@ fn a_reader_can_set_the_number_and_it_is_held_to_the_limits() {
         spin(&ui).set_accessible_value("3");
         slint::platform::update_timers_and_animations();
         assert_eq!(ui.get_num(), 260, "too small: the nearest limit");
+    });
+}
+
+/// Holding an arrow key is how a number is moved far: a held key presses a button once, but it steps a number each time.
+#[test]
+fn a_held_arrow_keeps_stepping_the_number() {
+    on_ui_thread(|| {
+        let ui = gallery();
+        click(&ui, centre(&spin(&ui)));
+        assert_eq!(ui.get_num(), 320);
+        // `hold` is one press and two repeats, in steps of 10.
+        hold(ui.window(), &key(slint::platform::Key::UpArrow));
+        assert_eq!(ui.get_num(), 350);
+        hold(ui.window(), &key(slint::platform::Key::DownArrow));
+        assert_eq!(ui.get_num(), 320);
     });
 }

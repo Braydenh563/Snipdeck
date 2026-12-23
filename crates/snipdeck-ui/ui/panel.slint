@@ -241,6 +241,9 @@ export component PanelWindow inherits Window {
     // The row whose group header is being renamed (-1: none). Only that header clears it, so a rename that hands
     // over to another header keeps the keys with the new one.
     property <int> header-renaming-row: -1;
+    // What has been typed there, and the name the group had: a header built again takes both up (`resume-rename`).
+    property <string> rename-draft;
+    property <string> rename-of;
     // Ctrl+G, or the item menu: group the marked rows (else row `i`). A header: fold or unfold (`group-toggled`), set
     // folded or unfolded (`group-collapsed-set`), rename (`group-renamed`).
     callback group-requested(int);
@@ -395,7 +398,7 @@ export component PanelWindow inherits Window {
     // F6 counts here: each press moves the keyboard to the toast's action (see Toast.focus-request).
     property <int> toast-focus-ticks: 0;
     property <bool> toast-keys: false;
-    changed toast-text => { if (root.toast-text == "") { root.toast-keys = false; root.toast-top = 0px; } }
+    changed toast-text => { root.drag-under = false; if (root.toast-text == "") { root.toast-keys = false; root.toast-top = 0px; } }
     // The toast lies over the foot of the deck: while it shows, the last row gets this much room below it, and a
     // selected last row (the item just added) is scrolled clear of it (blind test 4, L10).
     // Only a selection in the last row group needs the room, so a toast over another selection leaves the scroll alone.
@@ -465,7 +468,43 @@ export component PanelWindow inherits Window {
     // Drag auto-scroll: -1 while an item is dragged over the top edge zone of the list, 1 over the bottom one.
     property <int> edge-dir: 0;
     property <length> edge-band: 24px;
-    function drag-over(y: length) {
+    // An item is being dragged over the list, at this place of the window.
+    out property <bool> drag-live: false;
+    property <length> drag-x: 0px;
+    property <length> drag-y: 0px;
+    // A drag of an item or a list is going on, wherever the pointer is: Esc cancels it.
+    out property <bool> drag-on: false;
+    // The list moved under a resting pointer: the host reports the pointer at this place again, so the drop line and the
+    // place a drop lands follow the row that is there now.
+    callback drag-scrolled(x: length, y: length);
+    // Esc: the host ends the drag, and nothing moves.
+    callback drag-cancelled();
+    // The pointer is over the list no more, or the host is about to report it again.
+    public function drag-away() {
+        root.drag-live = false;
+        root.edge-dir = 0;
+        root.drag-under = false;
+    }
+    function drag-done() {
+        root.drag-away();
+        root.drag-on = false;
+    }
+    // The pointer drags something at this place of the window, where nothing takes it. Off the list, the list rests.
+    function drag-elsewhere(x: length, y: length) {
+        root.drag-on = true;
+        if (x < list.absolute-position.x || x > list.absolute-position.x + list.width || y < list.absolute-position.y || y > list.absolute-position.y + list.height) {
+            root.drag-away();
+        }
+    }
+    // The toast lies over the lowest rows. It is out of the way while an item is dragged, and a drag that begins on its
+    // message belongs to the row under it: the host presses there and brings the pointer to where it is now.
+    in-out property <bool> drag-under: false;
+    callback drag-through(from-x: length, from-y: length, x: length, y: length);
+    function drag-over(x: length, y: length) {
+        root.drag-live = true;
+        root.drag-on = true;
+        root.drag-x = x;
+        root.drag-y = y;
         root.edge-dir = y < list.absolute-position.y + root.edge-band ? -1 : (y > list.absolute-position.y + list.height - root.edge-band ? 1 : 0);
     }
     // An item dropped on the top half of a group header lands above the group instead of joining it; on the top half of
@@ -523,7 +562,7 @@ export component PanelWindow inherits Window {
     callback recent-saved(int, int);
     // "Save as Sensitive…": the same chooser, and the item is saved as Sensitive (text entries only).
     callback recent-saved-sensitive(int, int);
-    callback recent-unlock-requested();
+    callback unlock-requested();
     callback add-list-requested();
     callback settings-requested();
     callback add-from-clipboard();
@@ -669,7 +708,7 @@ export component PanelWindow inherits Window {
     // The footer's "Open Snipdeck" button.
     callback open-requested();
     // The master password lock (SPEC 5.7): 0 = no password, 1 = sensitive items unlocked, 2 = locked. The footer
-    // shows a small lock mark while a password is set; clicking it while unlocked locks at once (`lock-requested`).
+    // shows a small lock mark while a password is set; a click locks at once (`lock-requested`) or, while locked, asks for the unlock (`unlock-requested`).
     in property <int> library-lock: 0;
     callback lock-requested();
     callback close-requested();
@@ -692,6 +731,29 @@ export component PanelWindow inherits Window {
     }
     public function focus-search() {
         root.focus-typing();
+    }
+    // A name is being typed in a header: the row is still that group's and the list shows.
+    pure function rename-pending() -> bool {
+        return root.header-renaming-row >= 0 && root.header-renaming-row < root.rows.length && !root.list-hidden && !root.viewer.open
+            && root.rows[root.header-renaming-row].is-header && root.rows[root.header-renaming-row].title == root.rename-of;
+    }
+    // As the Main window's: a key while the list has dropped the header being renamed brings the list back to that row,
+    // whose header then takes the keyboard with what had been typed. False when no name is being typed.
+    public function resume-rename() -> bool {
+        if (!root.rename-pending()) {
+            return false;
+        }
+        rest.focus();
+        root.follow-sel = root.sel == root.header-renaming-row;
+        let centred = root.header-renaming-row * root.avg-row-h - (list.height - root.avg-row-h) / 2;
+        list.content-y = min(0px, max(list.height - list.content-height, -centred));
+        return true;
+    }
+    // The redraw's net: a dropped header waits for the next key (`resume-rename`), anything else gets the typing place.
+    public function take-keyboard-back() {
+        if (!root.rename-pending()) {
+            root.focus-typing();
+        }
     }
     // A tooltip on screen goes when the Panel hides: its 2 Hz liveness timer would otherwise run on in the hidden window.
     public function dismiss-tip() {
@@ -756,6 +818,9 @@ export component PanelWindow inherits Window {
     property <bool> menu-open: root.board-menu-open || root.app-menu-open || root.item-menu-open || root.list-menu-open || root.new-menu-open || root.pinned-menu-open || root.lists-menu-open || root.recent-menu-open || root.shortcuts-open || root.viewer.open;
     // The focus waits in `parked` (below) between a press on a Panel without the keyboard and the keyboard arriving.
     out property <bool> focus-parked: parked.has-focus;
+    // The window has the keyboard (`keyboard-arrived`, `keyboard-left`): without it, a click on empty space must not
+    // ask for it.
+    property <bool> keyboard-here: false;
     // The keyboard is on the hint's close button: Esc is then the hint's.
     property <bool> hint-focused: false;
     // A bar that leaves while focused says nothing about it.
@@ -791,9 +856,14 @@ export component PanelWindow inherits Window {
     }
     // The host says: the window has the keyboard now. A focus still set aside goes where typing lands.
     public function keyboard-arrived() {
+        root.keyboard-here = true;
         if (parked.has-focus) {
             root.focus-typing();
         }
+    }
+    // The host says: the keyboard went to another window.
+    public function keyboard-left() {
+        root.keyboard-here = false;
     }
     // The text of the tooltip on screen (empty = none), for tests and assistive checks.
     // The tooltip on screen ("" for none). A menu, dialog or drag hides it.
@@ -1519,14 +1589,22 @@ export component PanelWindow inherits Window {
     // forwards them, so every control inside works as before. The edge dock collapses on its leaving.
     panel-area := TouchArea {
         visible: !root.dock-collapsed;
-        changed has-hover => { root.panel-hovered(self.has-hover); }
+        changed has-hover => {
+            root.panel-hovered(self.has-hover);
+            // A drag takes the hover away until it ends. A row that scrolled out of the list is gone and cannot tell.
+            if (self.has-hover && root.drag-on) { root.drag-done(); }
+        }
 
         // Text dropped on the Panel is saved as a new item in the list it shows (the host reads the payload).
         DropArea {
             width: parent.width;
             height: parent.height;
-            can-drop(event) => { root.payload-text(event.data) != "" ? DragAction.copy : DragAction.none }
+            can-drop(event) => {
+                root.drag-elsewhere(self.absolute-position.x + event.position.x, self.absolute-position.y + event.position.y);
+                root.payload-text(event.data) != "" ? DragAction.copy : DragAction.none
+            }
             dropped(event) => {
+                root.drag-done();
                 root.text-dropped(root.payload-text(event.data));
                 return DragAction.copy;
             }
@@ -1535,6 +1613,17 @@ export component PanelWindow inherits Window {
             forward-focus: rest;
             // Not a Tab stop: Tab wraps from the footer to the header, and the list has its own place (M2).
             focus-on-tab-navigation: false;
+            // A click on an empty part of the Panel lands here; the list or the search takes it on, or Delete and Enter
+            // would be dead (the same as in Main). While another app has the keyboard, the click leaves it there.
+            changed has-focus => {
+                if (self.has-focus && !root.overlay-open) {
+                    if (root.keyboard-here) {
+                        root.focus-typing();
+                    } else {
+                        parked.focus();
+                    }
+                }
+            }
 
             // Where the focus waits while the Panel has not the keyboard (see `park-focus`). Inside `scope`, so a
             // key that does arrive still meets the shortcuts; no size, no Tab stop, nothing for a screen reader.
@@ -1546,6 +1635,12 @@ export component PanelWindow inherits Window {
             }
 
             capture-key-pressed(event) => {
+                // Esc while an item is dragged ends the drag, and does nothing else.
+                if (event.text == Key.Escape && root.drag-on) {
+                    root.drag-done();
+                    root.drag-cancelled();
+                    return accept;
+                }
                 // Esc first closes a tooltip on screen, and does nothing else on that press.
                 if (event.text == Key.Escape && TipHost.dismiss()) {
                     return accept;
@@ -1902,6 +1997,7 @@ export component PanelWindow inherits Window {
                 }
                 if (root.recent-open && root.search-focused && root.rsel >= 0) {
                     if (event.text == Key.Return) {
+                        if (event.repeat) { return accept; }
                         if (event.modifiers.shift) {
                             root.recent-copied(root.recent-rows[root.rsel].id);
                         } else {
@@ -1915,10 +2011,9 @@ export component PanelWindow inherits Window {
                         root.recent-menu-at(root.rsel, Space.s6, deck.absolute-position.y + Space.s8);
                         return accept;
                     }
+                    // A held Delete removes one entry: it cannot be undone.
                     if (event.text == Key.Delete && !root.searching) {
-                        // A held Delete takes one row: its repeats do nothing.
-                        if (event.repeat) { return accept; }
-                        root.recent-deleted(root.recent-rows[root.rsel].id);
+                        if (!event.repeat) { root.recent-deleted(root.recent-rows[root.rsel].id); }
                         return accept;
                     }
                 }
@@ -1927,6 +2022,7 @@ export component PanelWindow inherits Window {
                     return accept;
                 }
                 // With a query, Delete is a text key of the search field. On a tab or header button it is not the list's key.
+                // Only a fresh press deletes: a key held to clear the query, or left down, does not go on to the rows.
                 if (event.text == Key.Delete && root.search-focused && root.sel >= 0 && !root.searching && !root.list-hidden) {
                     if (event.repeat) { return accept; }
                     if (root.delete-mode) {
@@ -1953,7 +2049,7 @@ export component PanelWindow inherits Window {
                     && root.rows[root.sel].is-header && !event.modifiers.control && !event.modifiers.alt && !event.modifiers.shift) {
                     if (event.text == Key.LeftArrow) { root.group-collapsed-set(root.sel, true); return accept; }
                     if (event.text == Key.RightArrow) { root.group-collapsed-set(root.sel, false); return accept; }
-                    if (event.text == Key.Return || event.text == Key.Space) { root.group-toggled(root.sel); return accept; }
+                    if (event.text == Key.Return || event.text == Key.Space) { if (!event.repeat) { root.group-toggled(root.sel); } return accept; }
                 }
                 // Cards, search empty: Left and Right step one tile (Up and Down a whole row of tiles).
                 if (root.eff-layout == PanelLayout.cards && root.search-focused && !root.searching && !root.list-hidden
@@ -1997,6 +2093,8 @@ export component PanelWindow inherits Window {
                 }
                 if (root.search-focused && !root.list-hidden) {
                     if (event.text == Key.Return) {
+                        // Held down on a button that handed the keyboard over, it is not meant for the item.
+                        if (event.repeat) { return accept; }
                         if (root.sel < 0 && root.searching) {
                             root.create-from-query();
                         } else {
@@ -2015,14 +2113,14 @@ export component PanelWindow inherits Window {
                 // focusable, so their own Space handling never sees the key). With a query,
                 // Space is a text key of the search field.
                 if (root.search-focused && event.text == " " && !root.searching && root.sel >= 0 && root.sel < root.rows.length && root.rows[root.sel].kind == ItemKind.sensitive && !root.list-hidden) {
-                    if (!root.held-reveal) {
+                    if (!root.held-reveal && !event.repeat) {
                         root.held-reveal = true;
                         root.reveal-requested(root.sel, true);
                     }
                     return accept;
                 }
                 if (root.search-focused && event.text == " " && !root.searching && root.sel >= 0 && root.sel < root.rows.length && root.rows[root.sel].kind != ItemKind.sensitive && !root.rows[root.sel].is-header && !root.list-hidden) {
-                    root.viewer-requested(root.sel);
+                    if (!event.repeat) { root.viewer-requested(root.sel); }
                     return accept;
                 }
                 if (root.symbols-open && !root.symbol-search-focused && !root.symbol-find-focused && !switcher.has-focus && !kebab.has-focus && event.text != " " && root.printable(event.text)) {
@@ -2353,7 +2451,7 @@ export component PanelWindow inherits Window {
                             variant: root.select-mode ? ButtonVariant.primary : ButtonVariant.secondary;
                             text: @tr("Select");
                             a11y-label: @tr("Select items");
-                            clicked => { root.select-mode-changed(true); }
+                            clicked => { if (self.has-focus) { root.focus-typing(); } root.select-mode-changed(true); }
                         }
                         Button {
                             size: ButtonSize.sm;
@@ -2366,13 +2464,13 @@ export component PanelWindow inherits Window {
                             size: ButtonSize.sm;
                             variant: ButtonVariant.ghost;
                             text: @tr("Clear list");
-                            clicked => { root.clear-list-requested(); }
+                            clicked => { if (self.has-focus) { root.focus-typing(); } root.clear-list-requested(); }
                         }
                         Rectangle { horizontal-stretch: 1; }
                         Button {
                             size: ButtonSize.sm;
                             text: @tr("Done");
-                            clicked => { root.modes-ended(); }
+                            clicked => { if (self.has-focus) { root.focus-typing(); } root.modes-ended(); }
                         }
                     }
                 }
@@ -2402,7 +2500,7 @@ export component PanelWindow inherits Window {
                         Button {
                             size: ButtonSize.sm;
                             text: @tr("Done");
-                            clicked => { root.frame-ended(true); }
+                            clicked => { if (self.has-focus) { root.focus-typing(); } root.frame-ended(true); }
                         }
                     }
                 }
@@ -2602,7 +2700,11 @@ export component PanelWindow inherits Window {
                             self.focus();
                         }
                         drop-accepted(data) => { root.payload-row(data) >= 0 && !root.searching }
-                        tab-dropped(index, data) => { root.row-dropped-on-tab(root.payload-row(data), index); }
+                        dragged-here => {
+                            root.drag-away();
+                            root.drag-on = true;
+                        }
+                        tab-dropped(index, data) => { root.drag-done(); root.row-dropped-on-tab(root.payload-row(data), index); }
                         add-clicked => { root.add-list-requested(); }
                         lists-clicked(y) => {
                             root.lists-menu-y = y;
@@ -2705,6 +2807,26 @@ export component PanelWindow inherits Window {
                     }
 
                     // Inset by the focus ring's reach (4px) so the viewport never clips the ring of the selected card.
+                    // Below the last row, down to the foot of the deck, is "at the end": while that end is in sight, so the
+                    // line can show it. Not under a group's header: a folded group would swallow the item.
+                    end-drop := DropArea {
+                        x: list.x;
+                        y: list.y;
+                        width: list.width;
+                        height: parent.height;
+                        enabled: list.visible && (root.rows-reorderable || root.reorder-offer);
+                        can-drop(event) => {
+                            root.drag-over(self.absolute-position.x + event.position.x, self.absolute-position.y + event.position.y);
+                            let from = root.payload-row(event.data);
+                            let end = list.content-y + list.content-height;
+                            from >= 0 && from < root.rows.length - 1 && !root.rows[root.rows.length - 1].is-header && end <= list.height + 1px && event.position.y >= end ? DragAction.move : DragAction.none
+                        }
+                        dropped(event) => {
+                            root.drag-done();
+                            root.row-dropped(root.payload-row(event.data), root.rows.length - 1);
+                            return DragAction.move;
+                        }
+                    }
                     list := ListView {
                         x: Space.s2 - Space.s1;
                         y: 0px;
@@ -2741,11 +2863,11 @@ export component PanelWindow inherits Window {
                                 width: parent.width;
                                 height: Space.s1;
                                 can-drop(event) => {
-                                    root.drag-over(self.absolute-position.y + event.position.y);
+                                    root.drag-over(self.absolute-position.x + event.position.x, self.absolute-position.y + event.position.y);
                                     root.gap-target(root.payload-row(event.data), g, true) >= 0 ? DragAction.move : DragAction.none
                                 }
                                 dropped(event) => {
-                                    root.edge-dir = 0;
+                                    root.drag-done();
                                     root.row-dropped(root.payload-row(event.data), root.gap-target(root.payload-row(event.data), g, true));
                                     return DragAction.move;
                                 }
@@ -2756,11 +2878,11 @@ export component PanelWindow inherits Window {
                                 width: parent.width;
                                 height: parent.height - self.y;
                                 can-drop(event) => {
-                                    root.drag-over(self.absolute-position.y + event.position.y);
+                                    root.drag-over(self.absolute-position.x + event.position.x, self.absolute-position.y + event.position.y);
                                     root.gap-target(root.payload-row(event.data), g, false) >= 0 ? DragAction.move : DragAction.none
                                 }
                                 dropped(event) => {
-                                    root.edge-dir = 0;
+                                    root.drag-done();
                                     root.row-dropped(root.payload-row(event.data), root.gap-target(root.payload-row(event.data), g, false));
                                     return DragAction.move;
                                 }
@@ -2793,13 +2915,13 @@ export component PanelWindow inherits Window {
                                     row-drop := DropArea {
                                         enabled: root.rows-reorderable || root.reorder-offer;
                                         can-drop(event) => {
-                                            root.drag-over(self.absolute-position.y + event.position.y);
+                                            root.drag-over(self.absolute-position.x + event.position.x, self.absolute-position.y + event.position.y);
                                             row-from = root.payload-row(event.data);
                                             upper = event.position.y < self.height / 2;
                                             row-from >= 0 && row-from != i ? DragAction.move : DragAction.none
                                         }
                                         dropped(event) => {
-                                            root.edge-dir = 0;
+                                            root.drag-done();
                                             if ((item.is-header || group-first) && event.position.y < self.height / 2) {
                                                 root.row-dropped-above(root.payload-row(event.data), i);
                                             } else if (group-first) {
@@ -2811,7 +2933,8 @@ export component PanelWindow inherits Window {
                                         }
 
                                         DragArea {
-                                            drag-finished(action) => { root.edge-dir = 0; }
+                                            drag-finished(action) => { root.drag-done(); }
+                                            changed dragging => { if (self.dragging) { root.drag-on = true; } }
                                             allow-move: !root.searching && !root.list-hidden && !root.delete-mode && !root.select-mode;
                                             data: root.row-payload(i);
 
@@ -2831,6 +2954,9 @@ export component PanelWindow inherits Window {
                                                 selected: i == root.sel;
                                                 rename-request: root.rename-row == i ? root.rename-seq : 0;
                                                 toggled => { root.point(i); root.group-toggled(i); }
+                                                resume: i == root.header-renaming-row && item.title == root.rename-of;
+                                                draft: root.rename-draft;
+                                                drafted(text) => { root.rename-draft = text; root.rename-of = item.title; }
                                                 rename-started => {
                                                     root.header-renaming-row = i;
                                                     root.keyboard-requested();
@@ -3019,7 +3145,7 @@ export component PanelWindow inherits Window {
                                                         text: @tr("Undo");
                                                         a11y-label: @tr("Undo delete of “{}”", item.title);
                                                         y: (parent.height - self.height) / 2;
-                                                        clicked => { root.row-undo-requested(i); }
+                                                        clicked => { if (self.has-focus) { root.focus-typing(); } root.row-undo-requested(i); }
                                                     }
                                                 }
                                             }
@@ -3027,10 +3153,11 @@ export component PanelWindow inherits Window {
                                     }
                                     // The drop target: a 2px accent line where the dragged row would land: below this row when it
                                     // comes from above, above it otherwise (Cards: a vertical line at the tile's side).
-                                    Rectangle {
-                                        visible: row-drop.has-drag;
-                                        x: root.cols > 1 ? (lands-after ? parent.width - 1px : -1px) : 0px;
-                                        y: root.cols > 1 ? 0px : lands-after ? (item.is-header ? parent.height - 1px : card.y + card.height - 1px) : 0px;
+                                    property <bool> last-drop: end-drop.has-drag && i == root.rows.length - 1;
+                                    property <bool> after: last-drop || lands-after;
+                                    if row-drop.has-drag || last-drop: drop-line := Rectangle {
+                                        x: root.cols > 1 ? (after ? parent.width - 1px : -1px) : 0px;
+                                        y: root.cols > 1 ? 0px : after ? (item.is-header ? parent.height - 1px : card.y + card.height - 1px) : 0px;
                                         width: root.cols > 1 ? 2px : parent.width;
                                         height: root.cols > 1 ? parent.height : 2px;
                                         background: Theme.accent;
@@ -3082,6 +3209,9 @@ export component PanelWindow inherits Window {
                         closed => { root.focus-typing(); }
                     }
 
+                    // A list that moves during a drag, by itself at an edge or by the wheel.
+                    property <length> list-seen: list.content-y;
+                    changed list-seen => { if (root.drag-live) { root.drag-scrolled(root.drag-x, root.drag-y); } }
                     list-bar := OverlayScrollbar {
                         content-y: list.content-y;
                         content-height: list.content-height;
@@ -3214,7 +3344,7 @@ export component PanelWindow inherits Window {
                                 : root.recent-paused ? @tr("Resume it from the tray icon, then copy some text.")
                                 : @tr("Text you copy shows up here for {} day. Save the useful ones to a list." | "Text you copy shows up here for {} days. Save the useful ones to a list." % root.recent-days, root.recent-days);
                             action-text: root.recent-locked ? @tr("Unlock") : "";
-                            action => { root.recent-unlock-requested(); }
+                            action => { root.unlock-requested(); }
                         }
                     }
 
@@ -3331,6 +3461,7 @@ export component PanelWindow inherits Window {
                         }
                         secondary => {
                             if (root.searching) {
+                                root.focus-typing();
                                 root.clear-query();
                             } else {
                                 root.add-from-clipboard();
@@ -3386,14 +3517,14 @@ export component PanelWindow inherits Window {
                             tooltip: @tr("Move to Trash");
                             own-tooltip: true;
                             y: (parent.height - self.height) / 2;
-                            clicked => { root.bulk-delete-requested(); }
+                            clicked => { if (self.has-focus) { root.focus-typing(); } root.bulk-delete-requested(); }
                         }
                         IconButton {
                             icon: Icons.x;
                             tooltip: @tr("Clear selection");
                             own-tooltip: true;
                             y: (parent.height - self.height) / 2;
-                            clicked => { root.selection-cleared(); }
+                            clicked => { if (self.has-focus) { root.focus-typing(); } root.selection-cleared(); }
                         }
                     }
                 }
@@ -3639,28 +3770,23 @@ export component PanelWindow inherits Window {
                             }
                         }
                         // The lock mark (SPEC 5.7), only while a master password is set: open while the sensitive items are
-                        // unlocked (a click locks them now), closed while they are locked. Not a Tab stop: "Lock now" is in the
-                        // kebab menu and the command palette for the keyboard.
+                        // unlocked (a click locks them now), closed while they are locked (a click asks for the unlock). Not a
+                        // Tab stop: the command palette has both for the keyboard.
                         if root.library-lock != 0: lock-mark := Rectangle {
                             property <bool> unlocked: root.library-lock == 1;
                             property <string> words: self.unlocked
                                 ? @tr("Sensitive items are unlocked. Click to lock them now.")
-                                : @tr("Sensitive items are locked.");
+                                : @tr("Unlock");
                             width: Space.hit;
                             height: Space.hit;
                             y: (parent.height - self.height) / 2;
                             border-radius: Radius.md;
-                            background: self.unlocked && lock-touch.pressed ? Theme.bg-sunken
-                                : self.unlocked && lock-touch.has-hover ? Theme.bg-hover : transparent;
-                            // A button only while there is something to do (a role cannot change, so there are two nodes).
-                            if self.unlocked: Rectangle {
-                                accessible-role: AccessibleRole.button;
-                                accessible-label: lock-mark.words;
-                                accessible-action-default => { root.lock-requested(); }
-                            }
-                            if !self.unlocked: Rectangle {
-                                accessible-role: AccessibleRole.text;
-                                accessible-label: lock-mark.words;
+                            background: lock-touch.pressed ? Theme.bg-sunken
+                                : lock-touch.has-hover ? Theme.bg-hover : transparent;
+                            accessible-role: AccessibleRole.button;
+                            accessible-label: self.words;
+                            accessible-action-default => {
+                                if (self.unlocked) { root.lock-requested(); } else { root.unlock-requested(); }
                             }
                             // A tip shown under the pointer follows the state (a click locks, the words change).
                             changed words => {
@@ -3676,7 +3802,9 @@ export component PanelWindow inherits Window {
                                 y: (parent.height - self.height) / 2;
                             }
                             lock-touch := TouchArea {
-                                clicked => { if (lock-mark.unlocked) { root.lock-requested(); } }
+                                clicked => {
+                                    if (lock-mark.unlocked) { root.lock-requested(); } else { root.unlock-requested(); }
+                                }
                                 changed has-hover => {
                                     root.tip-set(lock-mark.words, lock-mark.absolute-position.x, lock-mark.absolute-position.y, lock-mark.width, lock-mark.height, self.has-hover);
                                 }
@@ -3764,7 +3892,15 @@ export component PanelWindow inherits Window {
 
         // ---- The toast (spec 2.8): over the deck and the footer, under the menus ----------
         if root.toast-text != "": Toast {
+            visible: !root.drag-live && !root.drag-under;
             focus-request: root.toast-focus-ticks;
+            dragged(from-x, from-y, x, y) => {
+                let top = list.absolute-position.y;
+                if (!root.drag-under && list.visible && from-y > top && from-y < top + list.height) {
+                    root.drag-under = true;
+                    root.drag-through(from-x, from-y, x, y);
+                }
+            }
             keyboard-changed(here) => { root.toast-keys = here; }
             text: root.toast-text;
             kind: root.toast-kind;

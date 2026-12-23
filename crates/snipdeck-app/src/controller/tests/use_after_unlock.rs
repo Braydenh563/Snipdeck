@@ -4,6 +4,7 @@
 use super::undo_lock::{set_password, unlock, with_keys};
 use super::use_paste::make_sensitive;
 use super::*;
+use crate::item_editor::Origin;
 use snipdeck_store::Trashable;
 
 const PASSWORD: &str = "seven grey boats at noon";
@@ -169,4 +170,114 @@ fn a_paste_does_not_race_the_editor_that_an_unlock_brings_back() {
     unlock(&mut w);
     assert!(w.ctl.item_editor_open(), "the editor is back");
     nothing_ran(&w, "the editor takes the front");
+}
+
+/// The use runs, and its own message does not swallow the news that typed text is gone.
+#[test]
+fn a_finished_copy_still_says_that_the_waiting_text_was_lost() {
+    let mut w = with_keys(world());
+    set_password(&mut w);
+    let id = w.ids[0];
+    make_sensitive(&mut w, id);
+    w.ctl.on_target_changed();
+    w.ctl.open_item_editor(id);
+    w.ctl.lock_now();
+    let waiting = w.ctl.parked_sensitive.last_mut().expect("it waits");
+    waiting.spoil();
+    assert_eq!(w.ctl.use_item(id, UseMode::Copy), UseResult::Failed);
+    unlock(&mut w);
+    assert!(!w.ctl.item_editor_open(), "its text does not open");
+    assert_eq!(written(&w), 1, "the copy is finished");
+    let last = w.ctl.toast_queue.back().expect("a second message waits");
+    assert_eq!(last.message, ToastMessage::TypedTextLost { done: None });
+}
+
+/// One editor is lost and an older one comes back: it takes the front, so nothing is pasted.
+#[test]
+fn a_paste_does_not_race_the_editor_below_a_lost_one() {
+    let mut w = with_keys(world());
+    set_password(&mut w);
+    let id = w.ids[0];
+    make_sensitive(&mut w, id);
+    w.ctl.on_target_changed();
+    w.ctl.open_item_editor(id);
+    w.ctl.lock_now();
+    w.ctl.open_new_item(Origin::Main);
+    unlock(&mut w);
+    let mut input = w.ctl.item_editor_view().expect("the new one").fields;
+    input.sensitive = true;
+    input.content = "second secret".to_owned();
+    w.ctl.item_editor_autosave(&input);
+    w.ctl.lock_now();
+    assert_eq!(w.ctl.parked_sensitive.len(), 2);
+    let top = w.ctl.parked_sensitive.last_mut().expect("the second one");
+    top.spoil();
+    assert_eq!(w.ctl.use_item(id, UseMode::Paste), UseResult::Failed);
+    // The password takes longer to type than an error is guarded.
+    w.ctl.toast_dismiss();
+    unlock(&mut w);
+    assert!(w.ctl.item_editor_open(), "the first one is back");
+    nothing_ran(&w, "the editor takes the front");
+    let shown = &w.ctl.toast.as_ref().expect("a message").toast.message;
+    assert_eq!(*shown, ToastMessage::TypedTextLost { done: None });
+    let next = w
+        .ctl
+        .toast_queue
+        .back()
+        .expect("and why nothing was pasted");
+    assert_eq!(next.message, ToastMessage::NotPastedWindowChanged);
+}
+
+/// The password for the unlock often comes from a password manager, so it is on the clipboard
+/// then. A template that reads the clipboard is not finished by the unlock: the user asks again.
+#[test]
+fn a_template_that_reads_the_clipboard_is_never_finished_by_its_unlock() {
+    for text in [
+        "Note: {clipboard}",
+        "Before: {clipboard:2}",
+        "Dear {field:Name}, {clipboard}",
+        "A {snippet:Part}",
+    ] {
+        for mode in [UseMode::Copy, UseMode::Paste] {
+            let mut w = with_keys(world());
+            set_password(&mut w);
+            let list = w.ctl.store.item(w.ids[0]).expect("item").list_id;
+            add(
+                &mut w.ctl.store,
+                list,
+                ItemKind::Template,
+                "Part",
+                "{clipboard}",
+            );
+            let id = add(&mut w.ctl.store, list, ItemKind::Template, "T", text);
+            make_sensitive(&mut w, id);
+            w.ctl.on_target_changed();
+            w.ctl.lock_now();
+            assert_eq!(w.ctl.use_item(id, mode), UseResult::Failed);
+            assert!(w.ctl.unlock_prompt_open());
+            w.targets.set_own_foreground(true);
+            w.ctl.services.clipboard.copy_arrives = Some((0, PASSWORD.to_owned()));
+            w.ctl.services.clipboard.held_history = vec!["x".to_owned(), PASSWORD.to_owned()];
+            unlock(&mut w);
+            nothing_ran(&w, text);
+            assert!(w.ctl.fill().is_none(), "{text}: no form holds it either");
+            // The error that asked for the unlock keeps its first seconds; this waits behind it.
+            let said = w.ctl.pending_toast.as_ref().map(|(t, _)| t.message.clone());
+            assert_eq!(said, Some(ToastMessage::UnlockedUseAgain), "{text}");
+            // The user copies what the template needs and asks again.
+            w.ctl.services.clipboard.copy_arrives = Some((0, "fresh".to_owned()));
+            assert_ne!(w.ctl.use_item(id, mode), UseResult::Failed, "{text}");
+        }
+    }
+}
+
+/// The Hello prompt is another app's window, and it goes a moment after its answer.
+#[test]
+fn a_paste_waits_a_moment_for_the_hello_prompt_to_go() {
+    let mut w = asked(UseMode::Paste);
+    w.targets.set_own_foreground(false);
+    w.targets.set(Some(chat()));
+    w.targets.switch_after_reads(4, Some(outlook()));
+    unlock(&mut w);
+    assert_eq!((written(&w), keys_sent(&w)), (1, 1));
 }

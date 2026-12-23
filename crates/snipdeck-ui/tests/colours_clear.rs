@@ -40,6 +40,39 @@ fn swatches(n: u8) -> ModelRc<ColourSwatch> {
     ModelRc::new(VecModel::from(chips))
 }
 
+fn click_swatch(h: &Harness<PanelWindow>, label: &'static str) {
+    let chip = ElementQuery::from_root(&h.component)
+        .match_predicate(move |e| e.accessible_label().as_deref() == Some(label))
+        .find_first()
+        .expect("a saved swatch");
+    let (at, size) = (chip.absolute_position(), chip.size());
+    let position = slint::LogicalPosition::new(at.x + size.width / 2.0, at.y + size.height / 2.0);
+    for event in [
+        WindowEvent::PointerMoved { position },
+        WindowEvent::PointerPressed {
+            position,
+            button: slint::platform::PointerEventButton::Left,
+        },
+        WindowEvent::PointerReleased {
+            position,
+            button: slint::platform::PointerEventButton::Left,
+        },
+    ] {
+        h.component.window().dispatch_event(event);
+    }
+    h.settle();
+}
+
+fn press_on(h: &Harness<PanelWindow>, key: slint::platform::Key) {
+    let text: slint::SharedString = char::from(key).to_string().into();
+    h.component
+        .window()
+        .dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
+    h.component
+        .window()
+        .dispatch_event(WindowEvent::KeyReleased { text });
+}
+
 /// The button names how many colours it takes (the strip shows 24, the list may hold more).
 const REMOVE_ALL: &str = "Remove all 2 saved colours";
 
@@ -193,6 +226,69 @@ fn after_remove_all_the_keyboard_is_on_the_format_rows() {
     ] {
         h.component.window().dispatch_event(event);
     }
+    assert_eq!(used.get(), 0, "Enter reached the first format row");
+}
+
+/// Audit 6 row 80: a held Delete on a swatch removes one colour, not one per repeat.
+#[test]
+fn holding_delete_on_a_swatch_removes_one_colour() {
+    let h = open();
+    let state = h.component.global::<ColourState<'_>>();
+    state.set_saved(swatches(3));
+    state.set_saved_count(3);
+    let removed = Rc::new(Cell::new(0));
+    let r = Rc::clone(&removed);
+    state.on_swatch_removed(move |_, _| r.set(r.get() + 1));
+    let _ = h.render_settled();
+    // A click on the second swatch puts the keyboard on the saved strip.
+    click_swatch(&h, "#1450c8");
+    let delete: slint::SharedString = char::from(slint::platform::Key::Delete).to_string().into();
+    for event in [
+        WindowEvent::KeyPressed {
+            text: delete.clone(),
+        },
+        WindowEvent::KeyPressRepeated {
+            text: delete.clone(),
+        },
+        WindowEvent::KeyPressRepeated {
+            text: delete.clone(),
+        },
+        WindowEvent::KeyReleased {
+            text: delete.clone(),
+        },
+    ] {
+        h.component.window().dispatch_event(event);
+    }
+    assert_eq!(removed.get(), 1);
+}
+
+/// Audit 6 row 81: deleting the last saved colour by key takes its grid away; the keyboard goes on to the format rows.
+#[test]
+fn after_deleting_the_last_saved_colour_the_keyboard_is_on_the_format_rows() {
+    let h = open();
+    let state = h.component.global::<ColourState<'_>>();
+    state.set_saved(swatches(1));
+    state.set_saved_count(1);
+    state.set_formats(ModelRc::new(VecModel::from(vec![ColourFormatRow {
+        label: "HEX".into(),
+        value: "#0050c8".into(),
+        is_default: true,
+        can_be_default: true,
+    }])));
+    let weak = h.component.as_weak();
+    state.on_swatch_removed(move |_, _| {
+        let ui = weak.unwrap();
+        ui.global::<ColourState<'_>>().set_saved(swatches(0));
+        ui.global::<ColourState<'_>>().set_saved_count(0);
+    });
+    let used = Rc::new(Cell::new(-1));
+    let u = Rc::clone(&used);
+    state.on_format_used(move |i| u.set(i));
+    let _ = h.render_settled();
+    click_swatch(&h, "#0050c8");
+    press_on(&h, slint::platform::Key::Delete);
+    let _ = h.render_settled();
+    press_on(&h, slint::platform::Key::Return);
     assert_eq!(used.get(), 0, "Enter reached the first format row");
 }
 

@@ -176,6 +176,8 @@ export component TemplateFillWindow inherits Window {
 
 
     scope-keys := FocusScope {
+        // The window's key scope is not a Tab stop: nothing is drawn or read there (blind test 7, M2).
+        focus-on-tab-navigation: false;
         capture-key-pressed(event) => {
             // Esc first closes a tooltip on screen, and does nothing else on that press.
             if (event.text == Key.Escape && TipHost.dismiss()) {

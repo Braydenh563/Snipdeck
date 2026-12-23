@@ -180,6 +180,8 @@ pub struct MainScreen {
     pub reduced_motion: bool,
     /// The one-time hint the Main window shows (a line above the list), if any.
     pub hint: Option<crate::hints::Hint>,
+    /// The folder a library was moved aside to and whether there was a backup, until dismissed.
+    pub set_aside: Option<(String, bool)>,
     /// The Colour block under the list: the cursor is on a colour item (colour-spec D6a).
     pub colour_block: Option<super::ColourBlock>,
     /// The Panel's Colours tab is switched on: "Open in Colours" has somewhere to go.
@@ -365,6 +367,7 @@ where
         self.offer_main_hints(&rows);
         MainScreen {
             hint: self.hints.showing(crate::hints::HintWindow::Main),
+            set_aside: self.set_aside(),
             detail,
             detail_open: self.settings.main_detail_open,
             viewer: self.viewer_view(),

@@ -82,6 +82,9 @@ struct FakeHost {
     /// Whether the last autostart entry carries `--hidden`.
     autostart_hidden: Cell<Option<bool>>,
     autostart_fails: Cell<bool>,
+    /// Holds Windows' answer to the next start-up write until [`FakeHost::answer`].
+    autostart_hold: Cell<bool>,
+    held: RefCell<Option<(bool, bool, settings_binding::AutostartDone)>>,
     /// How often the page asked Windows whether the start-up entry exists.
     autostart_reads: Cell<u32>,
     /// The last "Panel taskbar button" the page asked for.
@@ -108,6 +111,22 @@ struct FakeHost {
     export_asked: Cell<u32>,
 }
 
+impl FakeHost {
+    /// Windows answers the start-up write that was held.
+    fn answer(&self) {
+        let (on, hidden, done) = self.held.borrow_mut().take().expect("a write is waiting");
+        self.autostart.set(Some(on));
+        self.autostart_hidden.set(Some(hidden));
+        done(Ok(()));
+    }
+
+    /// Windows refuses it instead.
+    fn refuse(&self) {
+        let (_, _, done) = self.held.borrow_mut().take().expect("a write is waiting");
+        done(Err(AutostartError::Other("the registry said no".into())));
+    }
+}
+
 impl SettingsHost for FakeHost {
     /// The fake host stands in for a machine without the Windows keyboard hook, on every system.
     fn typing_supported(&self) -> bool {
@@ -132,6 +151,10 @@ impl SettingsHost for FakeHost {
     }
 
     fn set_autostart(&self, on: bool, hidden: bool, done: settings_binding::AutostartDone) {
+        if self.autostart_hold.replace(false) {
+            *self.held.borrow_mut() = Some((on, hidden, done));
+            return;
+        }
         if self.autostart_fails.get() {
             done(Err(AutostartError::Other("the registry said no".into())));
             return;
@@ -2748,6 +2771,40 @@ fn the_preview_titles_come_from_the_page() {
     });
 }
 
+/// Hub review of 51c8e0e3: the preview says that items the library cannot read come back.
+#[test]
+fn the_restore_preview_says_how_many_unreadable_items_come_back() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.set_import_open(true);
+        r.ui.set_import_restore(true);
+        r.ui.set_import_brought_back(2);
+        slint::platform::update_timers_and_animations();
+        let line = "2 items in this library can’t be read and will be brought back as new items; \
+                    the old ones stay where they are.";
+        let row = element(&r.ui, line, AccessibleRole::Text);
+        assert!(row.size().height > 0.0, "drawn");
+    });
+}
+
+/// A restore that only repairs damaged files says so, and can be confirmed.
+#[test]
+fn the_restore_preview_says_how_many_damaged_files_it_repairs() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.set_import_open(true);
+        r.ui.set_import_restore(true);
+        r.ui.set_import_mended(2);
+        slint::platform::update_timers_and_animations();
+        let line = "The files of 2 items in this library are damaged or missing and will be \
+                    repaired from the backup.";
+        let row = element(&r.ui, line, AccessibleRole::Text);
+        assert!(row.size().height > 0.0, "drawn");
+        let confirm = element(&r.ui, "Restore", AccessibleRole::Button);
+        assert_eq!(confirm.accessible_enabled(), Some(true));
+    });
+}
+
 #[test]
 fn each_import_choice_asks_for_its_own_dialog() {
     use snipdeck_app::controller::ImportKind;
@@ -4713,6 +4770,68 @@ fn a_number_under_the_minimum_is_not_applied_by_closing_settings() {
     });
 }
 
+/// Someone whose library was lost searches for these words, not for a row's title.
+#[test]
+fn a_search_for_restore_or_damaged_finds_the_backups() {
+    on_ui_thread(|| {
+        let r = rig();
+        for word in ["restore", "damaged"] {
+            r.ui.global::<SettingsFilter<'_>>().set_query(word.into());
+            slint::platform::update_timers_and_animations();
+            let row = element(&r.ui, "Backup folder", AccessibleRole::Groupbox);
+            assert!(row.size().height > 0.0, "{word}");
+        }
+    });
+}
+
+/// Audit 7, I7-2: the row of a program is drawn again on every change; its control keeps the keyboard, and a removed
+/// row hands it to the next one.
+#[test]
+fn a_changed_or_removed_program_leaves_the_keyboard_on_its_list() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.set_sections_built(9);
+        while r.ui.get_paste_rules().row_count() > 0 {
+            r.ui.invoke_paste_rule_removed(0);
+        }
+        for exe in ["one.exe", "two.exe"] {
+            r.ui.invoke_paste_rule_added(exe.into());
+            r.ui.invoke_no_history_app_added(exe.into());
+        }
+        slint::platform::update_timers_and_animations();
+        let after = |label: &str, with: Key| {
+            support::tab_to(r.ui.window(), label);
+            // Held a little too long: it still takes one row.
+            support::hold(r.ui.window(), &key(with));
+            slint::platform::update_timers_and_animations();
+            held(&r, label)
+        };
+        let choice = |r: &Rig| r.ui.get_paste_rules().row_data(0).expect("one.exe").choice;
+        let was = choice(&r);
+        support::tab_to(r.ui.window(), "Paste key for one.exe");
+        for step in [Key::Return, Key::DownArrow, Key::Return] {
+            press(r.ui.window(), &key(step));
+            slint::platform::update_timers_and_animations();
+        }
+        assert_ne!(choice(&r), was, "control: another key is chosen");
+        assert_eq!(held(&r, "another paste key"), "Paste key for one.exe");
+        assert_eq!(
+            after("Remove one.exe from the list", Key::Return),
+            "Remove two.exe from the list"
+        );
+        assert_eq!(
+            after("Remove two.exe from the list", Key::Return),
+            "Program to add"
+        );
+        // Only Recent's list has these two now.
+        assert_eq!(
+            after("Remove one.exe from the list", Key::Return),
+            "Remove two.exe from the list"
+        );
+        assert_eq!(r.ctl.borrow().settings().no_history_apps, ["two.exe"]);
+    });
+}
+
 /// Reset puts the default shortcut back; another program has it, so its row must say it does not
 /// work, also when the page is opened again.
 #[test]
@@ -4778,5 +4897,362 @@ fn the_start_up_entry_follows_the_undo_of_a_reset_and_a_refused_one_changes_noth
             *r.ctl.borrow().settings() == before,
             "a refused reset changes nothing"
         );
+    });
+}
+
+fn tap(r: &Rig, text: &str) {
+    use slint::platform::WindowEvent;
+    let w = r.ui.window();
+    w.dispatch_event(WindowEvent::KeyPressed { text: text.into() });
+    w.dispatch_event(WindowEvent::KeyReleased { text: text.into() });
+    slint::platform::update_timers_and_animations();
+}
+
+/// The warning is what must be read, so it comes before the path, which can be long.
+#[test]
+fn the_network_question_puts_its_warning_first_and_gives_the_keyboard_back() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.binding
+            .import_file(PathBuf::from(r"\\nas\share\a.snipdeck"));
+        slint::platform::update_timers_and_animations();
+        let said = element(&r.ui, "Open a file from nas?", AccessibleRole::Groupbox)
+            .accessible_description()
+            .unwrap();
+        assert!(
+            said.starts_with("The file is on another computer"),
+            "{said}"
+        );
+        element(&r.ui, "Cancel", AccessibleRole::Button).invoke_accessible_default_action();
+        slint::platform::update_timers_and_animations();
+        tap(&r, "z");
+        assert_eq!(r.ui.global::<SettingsFilter<'_>>().get_query(), "z");
+    });
+}
+
+/// A second file changes the question, so the answer goes back to Cancel: Enter never opens.
+#[test]
+fn a_second_network_file_takes_the_focus_back_to_cancel() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.binding
+            .import_file(PathBuf::from(r"\\nas\share\a.snipdeck"));
+        slint::platform::update_timers_and_animations();
+        tap(&r, "\t"); // Open
+        r.binding
+            .import_file(PathBuf::from(r"\\other\share\b.snipdeck"));
+        slint::platform::update_timers_and_animations();
+        tap(&r, "\n");
+        assert!(!r.ui.get_import_open(), "Enter opened the second file");
+        assert_eq!(r.ui.get_network_file_server(), "");
+    });
+}
+
+/// Characters that turn the reading order around would show another name than the file's.
+#[test]
+fn the_network_question_does_not_let_a_name_reorder_itself() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.binding.import_file(PathBuf::from(
+            "\\\\nas\\share\\a\u{202e}b\u{2066}c.snipdeck",
+        ));
+        assert_eq!(
+            r.ui.get_network_file_path(),
+            "\\\\nas\\share\\a\u{fffd}b\u{fffd}c.snipdeck"
+        );
+    });
+}
+
+/// Windows may take a while to answer (the Store version asks the user): what is done meanwhile
+/// waits for it, and is not dropped or taken back.
+#[test]
+fn a_reset_during_a_start_up_write_is_written_after_it() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.invoke_autostart_toggled(true);
+        r.host.autostart_hold.set(true);
+        r.ui.invoke_panel_start_visible_chosen(1);
+        r.ui.invoke_section_reset_requested(3);
+        r.host.answer();
+        assert!(!r.ctl.borrow().settings().panel_start_visible);
+        assert_eq!(r.host.autostart_hidden.get(), Some(true), "the entry");
+    });
+}
+
+#[test]
+fn an_undo_during_a_start_up_write_is_written_after_it() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.invoke_autostart_toggled(true);
+        r.ui.invoke_panel_start_visible_chosen(1);
+        r.ui.invoke_section_reset_requested(3);
+        r.host.autostart_hold.set(true);
+        r.ui.invoke_autostart_toggled(true);
+        r.ui.invoke_toast_undo();
+        r.host.answer();
+        assert!(r.ctl.borrow().settings().panel_start_visible);
+        assert_eq!(r.host.autostart_hidden.get(), Some(false), "the entry");
+    });
+}
+
+/// The Store build asks the user and may take a while: a second flip is the newer wish.
+#[test]
+fn a_flip_during_a_start_up_write_is_the_one_that_stands() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.host.autostart_hold.set(true);
+        r.ui.invoke_autostart_toggled(true);
+        r.ui.invoke_autostart_toggled(false);
+        r.host.answer();
+        assert_eq!(r.host.autostart.get(), Some(false));
+        assert!(!r.ctl.borrow().settings().autostart);
+        assert!(!r.ui.get_autostart());
+    });
+}
+
+#[test]
+fn a_refused_write_takes_back_its_own_wish_and_what_waited_is_still_done() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.invoke_autostart_toggled(true);
+        r.host.autostart_hold.set(true);
+        r.ui.invoke_panel_start_visible_chosen(1);
+        r.ui.invoke_autostart_toggled(false);
+        r.host.refuse();
+        assert!(!r.ctl.borrow().settings().panel_start_visible, "refused");
+        assert_eq!(r.host.autostart.get(), Some(false), "what waited");
+        assert!(!r.ctl.borrow().settings().autostart);
+    });
+}
+
+#[test]
+fn a_refused_write_does_not_take_away_the_undo_of_a_reset_made_meanwhile() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.invoke_autostart_toggled(true);
+        r.host.autostart_hold.set(true);
+        r.ui.invoke_panel_start_visible_chosen(1);
+        r.ui.invoke_section_reset_requested(3);
+        r.host.refuse();
+        assert_eq!(
+            r.ui.get_toast_undo_label(),
+            "Undo",
+            "the reset's Undo stays"
+        );
+    });
+}
+
+#[test]
+fn several_wishes_during_one_write_end_at_the_last_of_each() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.invoke_autostart_toggled(true);
+        r.host.autostart_hold.set(true);
+        r.ui.invoke_panel_start_visible_chosen(1);
+        r.ui.invoke_panel_start_visible_chosen(0);
+        r.ui.invoke_autostart_toggled(false);
+        r.ui.invoke_panel_start_visible_chosen(1);
+        r.ui.invoke_autostart_toggled(true);
+        r.ui.invoke_autostart_toggled(false);
+        r.host.answer();
+        assert_eq!(r.host.autostart.get(), Some(false));
+        assert!(!r.ctl.borrow().settings().autostart);
+        assert!(r.ctl.borrow().settings().panel_start_visible);
+    });
+}
+
+/// The write and what was asked meanwhile belong to the app, not to one Settings window.
+#[test]
+fn settings_opened_again_during_a_write_does_not_overtake_it() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.invoke_autostart_toggled(true);
+        r.host.autostart_hold.set(true);
+        r.ui.invoke_panel_start_visible_chosen(1);
+        r.ui.hide().expect("hide");
+        let again = SettingsPage::new().expect("settings page");
+        let host: Rc<dyn SettingsHost> = Rc::clone(&r.host) as Rc<dyn SettingsHost>;
+        let _bound = Controller::bind_settings(&r.ctl, &again, None, host);
+        again.show().expect("show");
+        for _ in 0..SECTIONS {
+            i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(1));
+            slint::platform::update_timers_and_animations();
+        }
+        again.invoke_panel_start_visible_chosen(0);
+        assert!(r.host.held.borrow().is_some(), "one write at a time");
+        assert_eq!(r.host.autostart_hidden.get(), Some(true), "not written yet");
+        r.host.answer();
+        assert_eq!(r.host.autostart_hidden.get(), Some(true));
+        assert!(!r.ctl.borrow().settings().panel_start_visible);
+    });
+}
+
+/// The notice is there after a restart, until it is dismissed.
+#[test]
+fn the_set_aside_notice_is_written_with_the_settings() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ctl.borrow_mut().keep_set_aside_notice(
+            &snipdeck_app::toast::ToastMessage::LibrarySetAside {
+                folder: "snipdeck.damaged-1".into(),
+                has_backup: true,
+            },
+        );
+        r.advance(10_000);
+        r.ctl.borrow_mut().flush_settings().expect("write");
+        let written = std::fs::read_to_string(r.settings_file()).expect("settings file");
+        assert!(written.contains("snipdeck.damaged-1"), "{written}");
+    });
+}
+
+/// The Undo on screen is for what that toast says, write or no write.
+#[test]
+fn an_undo_of_a_delete_does_not_wait_for_a_start_up_write() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.host.autostart_hold.set(true);
+        r.ui.invoke_autostart_toggled(true);
+        let before = r.ctl.borrow().model().rows().len();
+        r.ctl.borrow_mut().delete_row(0);
+        assert_eq!(r.ctl.borrow().model().rows().len(), before - 1);
+        r.ui.invoke_toast_undo();
+        assert_eq!(r.ctl.borrow().model().rows().len(), before, "at once");
+        r.host.answer();
+    });
+}
+
+/// A second reset leaves no whole reset to take back: a refusal takes back the choice alone.
+#[test]
+fn a_second_reset_during_a_refused_write_still_leaves_the_choice_and_the_entry_alike() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.invoke_autostart_toggled(true);
+        r.ui.invoke_panel_start_visible_chosen(1);
+        r.host.autostart_hold.set(true);
+        r.ui.invoke_section_reset_requested(3);
+        r.ui.invoke_section_reset_requested(3);
+        r.host.refuse();
+        assert!(r.ctl.borrow().settings().panel_start_visible);
+        assert_eq!(r.host.autostart_hidden.get(), Some(false));
+    });
+}
+
+/// The toast "Settings reset" also shows in the Panel, Main and the small toast window: its Undo
+/// there puts the machine back too, not only the file.
+#[test]
+fn an_undo_in_another_window_puts_the_old_shortcuts_and_start_up_entry_into_force() {
+    on_ui_thread(|| {
+        let r = rig();
+        let host: Rc<dyn SettingsHost> = Rc::clone(&r.host) as Rc<dyn SettingsHost>;
+        r.ui.invoke_hotkey_recorded(2, "Ctrl+Alt+J".into());
+        r.ui.invoke_autostart_toggled(true);
+        r.ui.invoke_panel_start_visible_chosen(1);
+        for section in [0, 3] {
+            r.ui.invoke_section_reset_requested(section);
+            r.ctl.borrow_mut().take_pending();
+            r.ctl.borrow_mut().toast_action();
+            let pending = r.ctl.borrow_mut().take_pending();
+            assert!(
+                pending.contains(&Effect::SettingsRestored(section)),
+                "{pending:?}"
+            );
+            settings_binding::apply_restored_section(&r.ctl, &host, section);
+        }
+        assert!(
+            r.host
+                .hotkeys
+                .borrow()
+                .registered
+                .iter()
+                .any(|(_, chord)| chord.to_string() == "Ctrl+Alt+J")
+        );
+        assert_eq!(r.host.autostart_hidden.get(), Some(false), "the entry");
+    });
+}
+
+/// Reset just after an error: its Undo is there at once, not parked until it is dead.
+#[test]
+fn a_reset_right_after_an_error_keeps_its_undo() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.invoke_panel_start_visible_chosen(1);
+        r.ctl.borrow_mut().show_toast(snipdeck_app::toast::Toast {
+            kind: snipdeck_app::toast::ToastKind::Danger,
+            message: snipdeck_app::toast::ToastMessage::CannotOpenLog,
+        });
+        r.ui.invoke_section_reset_requested(3);
+        assert!(r.ctl.borrow_mut().undo_settings_reset().is_some());
+    });
+}
+
+/// Windows says no: the switch goes back, unless a newer flip is still to be written.
+#[test]
+fn a_refused_flip_goes_back_unless_a_newer_one_waits() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.host.autostart_hold.set(true);
+        r.ui.invoke_autostart_toggled(true);
+        assert!(r.ui.get_autostart(), "as asked while Windows is asking");
+        r.host.refuse();
+        assert!(!r.ui.get_autostart());
+        assert!(!r.ctl.borrow().settings().autostart);
+        r.host.autostart_hold.set(true);
+        r.ui.invoke_autostart_toggled(true);
+        r.ui.invoke_autostart_toggled(true);
+        r.host.autostart_hold.set(true);
+        r.host.refuse();
+        assert!(r.ui.get_autostart(), "the newer flip waits for its answer");
+        r.host.answer();
+        assert!(r.ctl.borrow().settings().autostart);
+        assert_eq!(r.host.autostart.get(), Some(true));
+    });
+}
+
+/// The welcome tour's switch takes its turn behind a write of Settings'.
+#[test]
+fn the_welcome_tour_does_not_overtake_a_start_up_write() {
+    on_ui_thread(|| {
+        let r = rig();
+        let tour = snipdeck_ui::OnboardingWindow::new().expect("tour window");
+        let host: Rc<dyn SettingsHost> = Rc::clone(&r.host) as Rc<dyn SettingsHost>;
+        let _binding = Controller::bind_onboarding(&r.ctl, &tour, host);
+        r.host.autostart_hold.set(true);
+        r.ui.invoke_autostart_toggled(true);
+        tour.invoke_autostart_toggled(false);
+        assert_eq!(r.host.held.borrow().as_ref().map(|h| h.0), Some(true));
+        r.host.autostart_hold.set(true);
+        r.host.answer();
+        r.host.answer();
+        assert_eq!(r.host.autostart.get(), Some(false));
+        assert!(!r.ctl.borrow().settings().autostart);
+    });
+}
+
+/// What Windows granted to the tour is what a later refusal goes back to; and its notice is gone
+/// once a flip is taken.
+#[test]
+fn the_welcome_tours_flip_is_remembered_and_its_notice_goes_with_the_next_one_taken() {
+    on_ui_thread(|| {
+        let r = rig();
+        let tour = snipdeck_ui::OnboardingWindow::new().expect("tour window");
+        let host: Rc<dyn SettingsHost> = Rc::clone(&r.host) as Rc<dyn SettingsHost>;
+        let _binding = Controller::bind_onboarding(&r.ctl, &tour, host);
+        tour.show().expect("show");
+        r.host.autostart_hold.set(true);
+        tour.invoke_autostart_toggled(true);
+        r.ui.invoke_autostart_toggled(true);
+        r.ui.invoke_autostart_toggled(false);
+        r.host.autostart_hold.set(true);
+        r.host.answer();
+        r.host.refuse();
+        assert!(r.ctl.borrow().settings().autostart, "Windows has it on");
+        assert_eq!(r.host.autostart.get(), Some(true));
+
+        r.host.autostart_hold.set(true);
+        tour.invoke_autostart_toggled(false);
+        r.host.refuse();
+        assert!(!tour.get_notice().is_empty(), "the tour says so itself");
+        tour.invoke_autostart_toggled(false);
+        assert!(tour.get_notice().is_empty());
     });
 }

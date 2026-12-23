@@ -25,7 +25,7 @@ use snipdeck_ui::{
 
 #[path = "support/mod.rs"]
 mod support;
-use support::{chord, compose, key, on_ui_thread, press, type_text};
+use support::{chord, compose, hold, key, on_ui_thread, press, type_text};
 
 #[path = "support/main_fixture.rs"]
 mod fixture;
@@ -520,6 +520,7 @@ ui_tests! {
         chord(ui.window(), &[Key::Control], "d");
         // With nothing highlighted Delete does nothing; the app highlights the row the arrow reached.
         press_key(&ui, Key::Delete);
+        // The app highlights the cursor row, and Delete acts on it.
         ui.set_selected_count(1);
         press_key(&ui, Key::Delete);
         assert_eq!(
@@ -683,6 +684,7 @@ ui_tests! {
         press_key(&ui, Key::Return);
         assert_eq!(take(&log), ["action:Restore:0"]);
 
+        // The app highlights the cursor row, and Delete acts on it.
         ui.set_selected_count(1);
         press_key(&ui, Key::Delete);
         assert!(ui.get_confirm_open());
@@ -4202,6 +4204,34 @@ ui_tests! {
         );
     }
 
+    // Audit 6 row 80: a held Delete acts once, on the items, a group header and Recent (permanent).
+    fn holding_delete_deletes_once() {
+        let (ui, log) = start();
+        press_key(&ui, Key::DownArrow);
+        // The app's answer: the cursor row is highlighted, and Delete acts on it.
+        ui.set_selected_count(1);
+        take(&log);
+        hold(ui.window(), &key(Key::Delete));
+        settle();
+        assert_eq!(take(&log), ["action:Delete:1"]);
+
+        let (ui, log) = start();
+        ui.on_recent_deleted({
+            let log = log.clone();
+            move |i| log.borrow_mut().push(format!("rdel:{i}"))
+        });
+        let entry = |id: i32| snipdeck_ui::RecentRow { id, preview: "one".into(), app: "".into(), age_minutes: 1, kind: snipdeck_ui::ItemKind::Text, image: slint::Image::default() };
+        ui.set_recent_on(true);
+        ui.set_recent_rows(ModelRc::new(VecModel::from(vec![entry(10), entry(20)])));
+        ui.set_section(MainSection::Recent);
+        ui.invoke_focus_items();
+        settle();
+        take(&log);
+        hold(ui.window(), &key(Key::Delete));
+        settle();
+        assert_eq!(take(&log), ["rdel:10"]);
+    }
+
     fn a_bulk_delete_in_the_trash_counts_its_items() {
         let (ui, _log) = start();
         ui.set_section(MainSection::Trash);
@@ -4235,6 +4265,8 @@ ui_tests! {
                 },
             ],
         );
+        // The app highlights the cursor row, and Delete acts on it.
+        ui.set_selected_count(1);
         settle();
         ui.set_selected_count(1);
         press_key(&ui, Key::Delete);

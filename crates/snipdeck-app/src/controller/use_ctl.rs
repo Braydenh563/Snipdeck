@@ -1383,6 +1383,33 @@ where
         }
     }
 
+    /// Whether `queued` would put what is on the clipboard now into its text.
+    pub(super) fn reads_clipboard(&self, queued: &QueuedUse) -> bool {
+        self.template_of(queued.item)
+            .is_some_and(|t| t.uses_clipboard())
+    }
+
+    /// `item` as a template with its snippets put in, or `None` when it is not one that can be
+    /// read.
+    fn template_of(&self, item: ItemId) -> Option<Template> {
+        let (_, src) = usecase::template_source(&self.store, item).ok()??;
+        usecase::parse_template(&self.store, &src).ok()
+    }
+
+    /// Gives another window in front of `target` up to [`FRONT_WAIT`] to go: the Windows Hello
+    /// prompt that unlocked the library is one, and closes a moment after its answer.
+    fn other_window_stays(&mut self, target: &Target) -> bool {
+        let mut waited = Duration::ZERO;
+        while self.target.front(target) == Front::Other {
+            if waited >= FRONT_WAIT {
+                return true;
+            }
+            self.services.timing.sleep(FRONT_LOOK);
+            waited += FRONT_LOOK;
+        }
+        false
+    }
+
     /// Runs a use that had to wait, into the Target it was asked for over. When another window has
     /// come to the front since, the user is told and nothing else happens: they have moved on, and
     /// neither window may be typed into or taken away from them.
@@ -1398,9 +1425,7 @@ where
         let now = self.model.target().cloned();
         self.model.set_target(queued.target.clone());
         if matches!(self.model.route(), Route::Paste { .. })
-            && queued
-                .target
-                .is_some_and(|t| self.target.front(&t) == Front::Other)
+            && queued.target.is_some_and(|t| self.other_window_stays(&t))
         {
             crate::trace!(
                 "queued use of {:?}: another window is in front",
@@ -1674,10 +1699,7 @@ where
         if typed && route == Route::Copy(CopyReason::TargetGone) {
             return UseResult::Cancelled;
         }
-        let template = usecase::template_source(&self.store, item)
-            .ok()
-            .flatten()
-            .and_then(|(_, src)| usecase::parse_template(&self.store, &src).ok());
+        let template = self.template_of(item);
         let (selection, clipboard_text, clipboard_history) = self.read_use_inputs(
             template.as_ref(),
             mode,

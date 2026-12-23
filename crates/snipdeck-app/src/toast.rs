@@ -57,8 +57,10 @@ pub enum NoTemplate {
 pub struct CopyGaps {
     /// Sensitive ones: they are copied one at a time, under the rules a single one has.
     pub sensitive: usize,
-    /// Ones with no text to join (a picture, files, text that cannot be read).
+    /// Ones with no text to join (a picture, files).
     pub without_text: usize,
+    /// Ones whose text could not be read (a lost file, damaged text), or that are gone.
+    pub unreadable: usize,
 }
 
 /// The message, before translation.
@@ -141,12 +143,30 @@ pub enum ToastMessage {
     BackupPasswordLeft,
     /// "Your library locked. The sensitive item you were editing was closed without saving."
     LockedEditorClosed,
+    /// "What you were typing in a sensitive item could not be brought back. You have to type it again." (after an unlock: the
+    /// text sealed at the lock does not open)
+    TypedTextLost {
+        /// What else happened, said first: the password was changed or removed.
+        done: Option<Box<ToastMessage>>,
+    },
+    /// The item is there, and the file with its content is missing.
+    ItemFileMissing,
+    /// Saved, without the ticked tags that were deleted while the editor was open.
+    SavedWithoutTags {
+        /// The list the item is in.
+        list: String,
+        /// The names of those tags.
+        tags: Vec<String>,
+    },
     /// "Your library locked. What you were typing in the sensitive item is kept, and comes back
     /// when you unlock."
     LockedEditorKept,
     /// "Unlocked. What you were typing in the sensitive item comes back when you close this
     /// editor.": another item was opened while the library was locked.
     UnlockedEditorWaits,
+    /// "Library unlocked. This item uses your clipboard, so copy what it needs, then paste it
+    /// again.": the clipboard may hold the password just typed, so the unlock did not go on.
+    UnlockedUseAgain,
     /// "Your library locked after a while. The form for the sensitive template you were filling in
     /// was closed."
     LockedFillClosed,
@@ -219,6 +239,9 @@ pub enum ToastMessage {
     /// "That looks like a password or key, so it was not saved. Check it, then save." (Ctrl+V
     /// with a secret on the clipboard opens the editor instead of saving)
     LooksSecret,
+    /// "This looks like a password or key, and your library is locked, so it was not saved.
+    /// Unlock it, then save again."
+    LooksSecretLocked,
     /// "An item is open in the editor, so the pasted text was not added. Close it, then paste
     /// again." (Ctrl+V with a secret while an item editor is open)
     PasteNotAddedEditorOpen,
@@ -537,6 +560,10 @@ pub enum ToastMessage {
         items: usize,
         /// How many of them have a twin in the Trash (said after the count when not zero).
         in_trash: usize,
+        /// How many of them are items the library had and could not read.
+        brought_back: usize,
+        /// Items of the library whose damaged files were written again (not among `items`).
+        mended: usize,
         /// Sensitive items left out because no key opened them, and why; said last.
         left_out: Option<LeftOut>,
     },

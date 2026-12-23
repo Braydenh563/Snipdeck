@@ -9,6 +9,117 @@ use std::ops::ControlFlow;
 
 use i_slint_core::{item_tree::ItemRc, window::WindowInner};
 
+/// Whether the window has the keyboard (is the active one).
+#[must_use]
+pub fn has_keyboard(window: &slint::Window) -> bool {
+    WindowInner::from_pub(window).active()
+}
+
+/// The safety net (blind test 7): a list or a control that is made anew takes the keyboard with it, and then no key
+/// reaches the window, so its shortcuts are dead until Tab. When nothing on screen has the keyboard, this calls
+/// `give_back`. Call it after the host redraws and before the window takes a key press.
+///
+/// A control that a scrolled list only has out of view is still where the user is: it is left alone. Returns whether
+/// the keyboard was given back.
+pub fn keep_keyboard(window: &slint::Window, give_back: impl FnOnce()) -> bool {
+    let inner = WindowInner::from_pub(window);
+    inner.ensure_tree_instantiated();
+    let held = inner.focus_item.borrow().upgrade();
+    let lost = !held.is_some_and(|item| item.is_visible() || scrolled_away(&item));
+    if lost {
+        give_back();
+        // What takes the keyboard may be built only now (a row the list had dropped), and the key comes next.
+        inner.ensure_tree_instantiated();
+    }
+    lost
+}
+
+/// Ahead of a key: a focus item that a scroll has out of view is scrolled back into it. Slint takes the focus from an
+/// item it cannot see and the key goes to nothing, which ends a half-typed name and leaves the next key to the list.
+pub fn reveal_focus(window: &slint::Window) {
+    use i_slint_core::{item_tree::ParentItemTraversalMode, items::Flickable};
+    let inner = WindowInner::from_pub(window);
+    inner.ensure_tree_instantiated();
+    let Some(item) = inner.focus_item.borrow().upgrade() else {
+        return;
+    };
+    if item.is_visible() || !scrolled_away(&item) {
+        return;
+    }
+    let mut cur = item.parent_item(ParentItemTraversalMode::StopAtPopups);
+    while let Some(i) = cur {
+        if let Some(scroll) = i.downcast::<Flickable>() {
+            let (at, size) = (
+                item.map_to_window(item.geometry().origin),
+                item.geometry().size,
+            );
+            let (view_at, view) = (i.map_to_window(i.geometry().origin), i.geometry().size);
+            let dx = least_move(at.x, size.width, view_at.x, view.width);
+            let dy = least_move(at.y, size.height, view_at.y, view.height);
+            let scroll = scroll.as_pin_ref();
+            let (x, y) = (
+                Flickable::FIELD_OFFSETS.content_x(),
+                Flickable::FIELD_OFFSETS.content_y(),
+            );
+            for (content, by) in [(x, dx), (y, dy)] {
+                if by.abs() > 0.0 {
+                    let content = content.apply_pin(scroll);
+                    let mut to = content.get();
+                    to.0 += by;
+                    content.set(to);
+                }
+            }
+        }
+        cur = i.parent_item(ParentItemTraversalMode::StopAtPopups);
+    }
+}
+
+/// How far a span has to move to lie inside the view's, along one axis; its start wins when it is the longer one.
+fn least_move(at: f32, len: f32, view_at: f32, view_len: f32) -> f32 {
+    (view_at + view_len - at - len).min(0.0).max(view_at - at)
+}
+
+/// Out of view only because of a scroll: inside a `Flickable`, and not hidden (`visible: false`) or collapsed.
+fn scrolled_away(item: &ItemRc) -> bool {
+    use i_slint_core::{
+        item_tree::ParentItemTraversalMode,
+        items::{Clip, Flickable},
+    };
+    let empty = |i: &ItemRc| {
+        let size = i.geometry().size;
+        size.width <= 0.0 || size.height <= 0.0
+    };
+    if empty(item) {
+        return false;
+    }
+    let mut scrolls = false;
+    let mut cur = item.parent_item(ParentItemTraversalMode::StopAtPopups);
+    while let Some(i) = cur {
+        if let Some(clip) = i.downcast::<Clip>() {
+            let clip = clip.as_pin_ref();
+            if clip.clip() && (clip.is_visibility_clip() || empty(&i)) {
+                return false;
+            }
+        }
+        scrolls |= i.downcast::<Flickable>().is_some();
+        cur = i.parent_item(ParentItemTraversalMode::StopAtPopups);
+    }
+    scrolls
+}
+
+/// [`keep_keyboard`] after the event being handled: what a redraw takes away is gone by then. A hidden window is left
+/// alone (it takes the keyboard when it is shown).
+pub fn keep_keyboard_soon<C: slint::ComponentHandle + 'static>(ui: &C, give_back: fn(&C)) {
+    let weak = ui.as_weak();
+    slint::Timer::single_shot(std::time::Duration::ZERO, move || {
+        if let Some(ui) = weak.upgrade()
+            && ui.window().is_visible()
+        {
+            keep_keyboard(ui.window(), || give_back(&ui));
+        }
+    });
+}
+
 /// Brings the rows of `window` (the `if` and `for` instances) up to date with its properties.
 ///
 /// Reading `wanted-height` afterwards gives the height of the window as it would be drawn now.

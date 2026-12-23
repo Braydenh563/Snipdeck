@@ -17,7 +17,9 @@ component ToastButton inherits Rectangle {
     in property <string> label;
     // The host (F6) asks for the keyboard: the counter moves, the button takes the focus.
     in property <int> focus-request: 0;
-    changed focus-request => { ink-scope.focus(); }
+    // Whether the request is for this button. Only a new request moves the keyboard, not a change of who it is for.
+    in property <bool> asked: true;
+    changed focus-request => { if (root.asked) { ink-scope.focus(); } }
     out property <bool> focused: ink-scope.has-focus;
     callback activated();
     width: ink-action.preferred-width + 2 * Space.s2 + Space.s0-5;
@@ -54,6 +56,7 @@ component ToastButton inherits Rectangle {
             focus-on-click: false;
             key-pressed(event) => {
                 if (event.text == " " || event.text == "\n") {
+                    if (event.repeat) { return accept; }
                     root.activated();
                     return accept;
                 }
@@ -69,7 +72,8 @@ component ToastClose inherits Rectangle {
     in property <string> message;
     accessible-description: root.message;
     in property <int> focus-request: 0;
-    changed focus-request => { close-scope.focus(); }
+    in property <bool> asked: true;
+    changed focus-request => { if (root.asked) { close-scope.focus(); } }
     out property <bool> focused: close-scope.has-focus;
     callback activated();
     width: Space.hit;
@@ -98,6 +102,7 @@ component ToastClose inherits Rectangle {
         focus-on-click: false;
         key-pressed(event) => {
             if (event.text == " " || event.text == "\n" || event.text == Key.Escape) {
+                if (event.repeat) { return accept; }
                 root.activated();
                 return accept;
             }
@@ -127,10 +132,12 @@ export component Toast inherits Rectangle {
     callback dismissed();
     // The pointer is on the toast or its button has focus: the host keeps the toast up while it is.
     callback hover-changed(hovered: bool);
+    // The pointer was pressed on the message and pulled away (both places in the window): no click on the toast.
+    callback dragged(from-x: length, from-y: length, x: length, y: length);
 
     // An ancestor TouchArea keeps its hover while the pointer is on a child, so the toast does not
     // flicker as the pointer crosses onto the action, and the button still gets its clicks.
-    property <bool> button-focus: root.undo-focus || root.edit-focus || root.close-focus;
+    out property <bool> button-focus: root.undo-focus || root.edit-focus || root.close-focus;
     property <bool> close-focus: false;
     property <bool> undo-focus: false;
     property <bool> edit-focus: false;
@@ -230,6 +237,11 @@ export component Toast inherits Rectangle {
     // would feed its children back into that width (a binding loop).
     property <length> row-height: root.height - root.under-height;
     area := TouchArea {
+        moved => {
+            if (self.pressed && (abs(self.mouse-x - self.pressed-x) > 8px || abs(self.mouse-y - self.pressed-y) > 8px)) {
+                root.dragged(self.absolute-position.x + self.pressed-x, self.absolute-position.y + self.pressed-y, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
+            }
+        }
         if root.has-icon: Icon {
             source: root.kind == ToastKind.success ? Icons.check-circle : Icons.warning;
             tint: Theme.text-on-ink;
@@ -266,7 +278,8 @@ export component Toast inherits Rectangle {
             y: root.stacked ? root.row-height + (root.column ? root.button-height + Space.s1 : 0px) : 0px;
             height: root.stacked ? root.button-height : root.row-height;
             label: root.edit-label;
-            focus-request: root.undo-label == "" ? root.focus-request : 0;
+            focus-request: root.focus-request;
+            asked: root.undo-label == "";
             activated => { root.edit(); }
             changed focused => { root.edit-focus = self.focused; }
         }
@@ -274,7 +287,8 @@ export component Toast inherits Rectangle {
             message: root.text;
             x: root.width - Space.s1 - Space.hit;
             y: (root.row-height - self.height) / 2;
-            focus-request: root.has-actions ? 0 : root.focus-request;
+            focus-request: root.focus-request;
+            asked: !root.has-actions;
             activated => { root.dismissed(); }
             changed focused => { root.close-focus = self.focused; }
         }

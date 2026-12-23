@@ -775,6 +775,7 @@ fn a_sensitive_item_in_a_multi_selection_is_skipped() {
     let one = CopyGaps {
         sensitive: 1,
         without_text: 0,
+        unreadable: 0,
     };
     assert_eq!(
         w.ctl.view().toast.expect("toast").message,
@@ -800,7 +801,8 @@ fn copy_on_a_marked_sensitive_row_says_it_was_left_out() {
         w.ctl.view().toast.expect("toast").message,
         ToastMessage::CopiedWithout(CopyGaps {
             sensitive: 1,
-            without_text: 0
+            without_text: 0,
+            unreadable: 0,
         })
     );
 }
@@ -820,8 +822,63 @@ fn copying_only_sensitive_rows_copies_nothing_and_says_why() {
         w.ctl.view().toast.expect("toast").message,
         ToastMessage::NothingCopied(CopyGaps {
             sensitive: 2,
-            without_text: 0
+            without_text: 0,
+            unreadable: 0,
         })
+    );
+}
+
+#[test]
+fn a_copy_of_several_counts_pictures_and_unreadable_items_apart() {
+    let mut w = world();
+    let first = w.ids[0];
+    w.ctl.services.clipboard.held_png = Some(tiny_png());
+    w.ctl.paste_create(Origin::Panel);
+    let picture = w.ctl.view().rows[0].id;
+    let gone = ItemId::generate();
+    let toast = |w: &World| w.ctl.view().toast.expect("toast").message;
+    w.ctl.copy_items(&[first, picture, gone]);
+    assert_eq!(
+        toast(&w),
+        ToastMessage::CopiedWithout(CopyGaps {
+            sensitive: 0,
+            without_text: 1,
+            unreadable: 1
+        })
+    );
+    w.ctl.services.clipboard.written.clear();
+    w.ctl.copy_items(&[picture, gone]);
+    assert_eq!(
+        toast(&w),
+        ToastMessage::NothingCopied(CopyGaps {
+            sensitive: 0,
+            without_text: 1,
+            unreadable: 1
+        })
+    );
+    w.ctl.copy_items(&[picture, picture]);
+    assert_eq!(
+        toast(&w),
+        ToastMessage::NothingCopied(CopyGaps {
+            sensitive: 0,
+            without_text: 2,
+            unreadable: 0
+        })
+    );
+    w.ctl.copy_items(&[gone, ItemId::generate()]);
+    assert_eq!(
+        toast(&w),
+        ToastMessage::NothingCopied(CopyGaps {
+            sensitive: 0,
+            without_text: 0,
+            unreadable: 2
+        }),
+        "items that cannot be read are never called sensitive"
+    );
+    assert_eq!(
+        w.ctl.services.clipboard.written,
+        [],
+        "nothing copied: the clipboard keeps what it has"
     );
 }
 
@@ -2400,6 +2457,22 @@ fn saving_an_edit_keeps_the_selection_on_the_edited_row() {
     let after = w.ctl.view();
     assert_eq!(after.rows[after.selected].id, id, "same card selected");
     assert_eq!(after.selected, at, "same position");
+}
+
+/// Audit 6 row 63: in a search the marked rows come from several lists, and a refresh keeps them all.
+#[test]
+fn a_refresh_during_a_search_keeps_the_marks_of_every_list() {
+    let mut w = world();
+    // "o" is in "One" and "Two" (Replies) and in "Docs" (Links).
+    w.ctl.set_query("o");
+    let titles: Vec<String> = w.ctl.view().rows.iter().map(|r| r.title.clone()).collect();
+    for title in ["One", "Docs"] {
+        let at = titles.iter().position(|t| t == title).expect(title);
+        w.ctl.panel_mark(at, SelectMode::Toggle);
+    }
+    assert_eq!(w.ctl.view().marked_count, 2);
+    w.ctl.refresh_panel().expect("refresh");
+    assert_eq!(w.ctl.view().marked_count, 2);
 }
 
 #[test]

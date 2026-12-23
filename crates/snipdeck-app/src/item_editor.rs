@@ -193,6 +193,9 @@ pub enum EditorProblem {
     Tag(NameError),
     /// Saving failed for a reason that belongs to no field.
     Save(SaveFailure),
+    /// The editor is back after an unlock and what the item held before cannot be read: Save
+    /// writes the text in the editor over it.
+    SavedTextUnreadable,
     /// Another item was asked for while this editor is open: it stays, and says so.
     AnotherOpen {
         /// The name of the item in the editor (empty: it has none).
@@ -215,6 +218,8 @@ pub enum SaveFailure {
     KeyUnavailable,
     /// The item was deleted meanwhile.
     ItemGone,
+    /// The item is there, and the file with its content is missing.
+    FileMissing,
     /// The list was deleted meanwhile.
     ListGone,
     /// The disk or database failed.
@@ -232,7 +237,8 @@ impl SaveFailure {
             Error::EncryptionLocked | Error::Crypto(CryptoError::PasswordRequired) => Self::Locked,
             Error::Crypto(_) => Self::KeyUnavailable,
             Error::NotFound { entity: "list", .. } => Self::ListGone,
-            Error::NotFound { .. } => Self::ItemGone,
+            Error::NotFound { entity: "item", .. } => Self::ItemGone,
+            Error::NotFound { entity: "blob", .. } => Self::FileMissing,
             Error::Io(_) | Error::Sqlite(_) | Error::BlobCorrupt { .. } => Self::Storage,
             _ => Self::Other,
         }
@@ -1746,6 +1752,20 @@ mod tests {
                     id: "x".into(),
                 },
                 SaveFailure::ItemGone,
+            ),
+            (
+                Error::NotFound {
+                    entity: "blob",
+                    id: "x".into(),
+                },
+                SaveFailure::FileMissing,
+            ),
+            (
+                Error::NotFound {
+                    entity: "tag",
+                    id: "x".into(),
+                },
+                SaveFailure::Other,
             ),
             (
                 Error::Io(std::io::Error::other("disk")),

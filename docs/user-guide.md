@@ -463,7 +463,7 @@ Open Settings from the Panel menu or the Main window. Changes apply at once and 
 - **Opening the Panel.** **Tray icon click opens** the Panel or the Main window. **Panel opens** where you left it,
   at the mouse or at the text cursor. **After a paste or copy** hides the Panel or keeps it open.
   **Hide the Panel when I click away** hides an unpinned Panel when you switch to another app (on by
-  default). **Show the Panel in the taskbar and Alt+Tab** gives the Panel a taskbar button and an Alt+Tab entry
+  default). The Panel stays, also after a paste, when it is the last window and nothing in the tray could bring it back. **Show the Panel in the taskbar and Alt+Tab** gives the Panel a taskbar button and an Alt+Tab entry
   while it is on screen (off by default); a paste from a Panel reached with Alt+Tab still goes to the app you
   were in before. **Keep Panel visible during screenshots** leaves it on screen for Take screenshot.
   **Picker position** is the side of your text cursor the Picker opens on. **Start with Windows** starts Snipdeck
@@ -557,7 +557,7 @@ shows how strong it looks.
 
 - **What you see.** While sensitive items are unlocked, a small open lock sits in the Panel's footer and the
   Privacy row says so. Click the lock, choose **Lock now** in the Panel's menu or the tray menu, or press Win+L, to
-  lock them at once. A closed lock means they are locked. Unlocked does not mean shown: a sensitive item's text
+  lock them at once. A closed lock means they are locked; click it, or run **Unlock Snipdeck** from the command palette, to unlock. Unlocked does not mean shown: a sensitive item's text
   stays hidden as `••••` everywhere (lists, tiles, Recent, search) until you press and hold on it; in Trash it is never shown. The
   Picker's preview only says it is hidden. Editing works while unlocked.
 - **Unlock when needed.** With a password set, the library starts locked, but Snipdeck does not ask at
@@ -774,6 +774,8 @@ the history on under Windows Settings ▸ System ▸ Clipboard. For what you cop
 | Item editor | `Esc`, `Ctrl+W` | Close |
 | Item editor | `Del` | Remove the focused tag |
 | Item editor | `Ctrl+Shift+Enter` | In quick add: open the full editor with the text so far |
+| Item editor | `Ctrl+Z` | Undo (in **Manage tags**: the last change to the tags) |
+| Item editor | `Ctrl+Y` | Redo |
 | Fill form | `Ctrl+Enter`, `Esc` | Insert, cancel |
 
 ## Colours
@@ -799,7 +801,8 @@ To hide the tab and its commands, turn off **Show Colours tab** in Settings ▸ 
 
 ## Drag and drop
 
-Every drag has a keyboard or menu way to do the same thing.
+Every drag has a keyboard or menu way to do the same thing. A line shows where the snippet lands, also while the list
+scrolls at its edge; below the last snippet means "at the end". `Esc` cancels a drag and nothing moves.
 
 - **Reorder snippets:** drag a snippet onto another one, in the Panel or in the Main window (list or tile
   view), in a list that is in manual order and with no search running. Drop it in the gap above the first
@@ -837,7 +840,7 @@ selected. Files on a network share are saved only through a mapped drive letter;
 
 A copy started with `--data-dir` on another library leaves these entries and **Start with Windows** as they are. Both
 are shared by every copy and always open your usual library; that copy changes them only when you switch one in its
-own Settings.
+own Settings, and its switches show only what was set there.
 
 ## Command line
 

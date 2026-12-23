@@ -18,12 +18,12 @@ use crate::item_editor;
 
 use crate::usecase;
 use snipdeck_core::{
-    CaseMode, Format, Formats, Item, ItemId, ItemKind, ListId, Tag, TagId, Trigger, TriggerEnd,
-    TriggerOptions,
+    CaseMode, Format, Formats, Item, ItemId, ItemKind, ListId, Tag, TagId, Timestamp, Trigger,
+    TriggerEnd, TriggerOptions,
 };
 use snipdeck_platform::file_dialog::FilePicker;
 use snipdeck_store::{
-    BlobStore,
+    BlobStore, Trashable,
     crypto::{CryptoError, KeyProvider},
 };
 
@@ -186,22 +186,23 @@ pub(super) struct ItemEditorSlot {
     /// The Sensitive switch as the window last reported it (the two-second tick): an editor of a
     /// plain item becomes sensitive when the user turns it on.
     live_sensitive: bool,
+    /// The editor came back after an unlock and what its item held cannot be read: the length of
+    /// the text that came back. The window says so until the save.
+    unreadable: Option<usize>,
     /// The fields of a sensitive editor as the last tick saw them, so a lock can keep them.
     /// Always `None` for an editor with nothing sensitive in it.
     latest: Option<EditorInput>,
 }
 
 /// What became of the sensitive editors that wait for an unlock.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum Unparked {
-    /// None was waiting, or the library could not be read: then it is tried again later.
-    None,
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub(super) struct Unparked {
     /// One is open again with what was typed.
-    Back,
-    /// Another editor is open: it comes back when that one closes.
-    Waits,
-    /// Its text does not open any more: it is gone.
-    Lost,
+    pub(super) back: bool,
+    /// Another editor is open: the one that waits comes back when that one closes.
+    pub(super) waits: bool,
+    /// The sealed text of one does not open any more: it is gone.
+    pub(super) lost: bool,
 }
 
 /// What the lock did to a sensitive editor that was open.
@@ -251,6 +252,11 @@ const fn quick_box(origin: Origin) -> usize {
 
 #[cfg(test)]
 impl ParkedEditor {
+    /// Makes the held text one that does not open any more.
+    pub(super) fn spoil(&mut self) {
+        self.held = Held::Sealed(ItemId::generate(), Vec::new());
+    }
+
     /// Whether the text is sealed and `marker` is readable nowhere in what is held.
     pub(super) fn sealed_without(&self, marker: &str) -> bool {
         matches!(&self.held, Held::Sealed(_, bytes)
@@ -467,7 +473,11 @@ where
                 .or_else(|| self.trigger_notes(slot).0),
             trigger_note: self.trigger_notes(slot).1,
             duplicate: slot.problems.duplicate.clone(),
-            banner: slot.problems.banner.clone(),
+            banner: slot
+                .problems
+                .banner
+                .clone()
+                .or_else(|| slot.unreadable.map(|_| EditorProblem::SavedTextUnreadable)),
             formatted: slot.formatted && !slot.drop_formats,
             saved_text: slot
                 .original_text
@@ -813,6 +823,81 @@ where
         self.parked_editor_next();
     }
 
+    /// The items of this library that have a draft now, for
+    /// [`drop_gone_drafts`](Self::drop_gone_drafts) after something is deleted for good.
+    pub(super) fn item_drafts(&self) -> Vec<ItemId> {
+        let drafts = self.editor_env.drafts.iter().flat_map(Drafts::items);
+        drafts
+            .filter(|id| {
+                matches!(
+                    snipdeck_store::TrashRepo::is_stored(&self.store, Trashable::Item(*id)),
+                    Ok(true)
+                )
+            })
+            .collect()
+    }
+
+    /// Removes the draft of each of `before` that is no longer in the library: what was typed for
+    /// an item goes with it. The open editor keeps its own: what is typed in it can still be saved, as a new item.
+    pub(super) fn drop_gone_drafts(&self, before: &[ItemId]) {
+        for id in before {
+            self.drop_draft_if_gone(*id);
+        }
+    }
+
+    /// Removes the drafts no item of the library has answered for since before `cutoff`. The
+    /// time counts from when that was first seen here, however old the draft: a library that was
+    /// lost may come back from a backup, and its drafts with it.
+    pub(super) fn drop_stray_drafts(&self, cutoff: Timestamp) {
+        let Some(drafts) = self.editor_env.drafts.as_ref() else {
+            return;
+        };
+        let now = self.clock.now().as_second();
+        let to_make = self.history.made_by_redo();
+        for id in drafts.items() {
+            let item = Trashable::Item(id);
+            match snipdeck_store::TrashRepo::is_stored(&self.store, item) {
+                Ok(false) if !to_make.contains(&item) => {}
+                Ok(_) => {
+                    drafts.forget_missing(id);
+                    continue;
+                }
+                Err(_) => continue,
+            }
+            match drafts.missing_since(id) {
+                Some(since) if since < cutoff.as_second() => self.drop_draft_if_gone(id),
+                Some(since) if since <= now => {}
+                // Not noted yet, or before the clock was set back.
+                _ => {
+                    if let Err(e) = drafts.note_missing(id, now) {
+                        crate::trace!("a draft without an item was not noted: {e}");
+                    }
+                }
+            }
+        }
+    }
+
+    fn drop_draft_if_gone(&self, id: ItemId) {
+        let open = self
+            .item_editor
+            .as_ref()
+            .is_some_and(|slot| slot.target == ItemTarget::Item(id));
+        // A library that cannot answer removes nothing.
+        if open
+            || !matches!(
+                snipdeck_store::TrashRepo::is_stored(&self.store, Trashable::Item(id)),
+                Ok(false)
+            )
+        {
+            return;
+        }
+        if let Some(drafts) = self.editor_env.drafts.as_ref()
+            && let Err(e) = drafts.clear(DraftKey::Item(id))
+        {
+            crate::trace!("the draft of a deleted item was not removed: {e}");
+        }
+    }
+
     pub(super) fn has_draft(&self, key: DraftKey) -> bool {
         self.editor_env
             .drafts
@@ -826,6 +911,7 @@ where
         slot.opened = None;
         slot.stamp = None;
         slot.draft_base = None;
+        slot.unreadable = None;
         slot.original_text = None;
         slot.original_trigger.clear();
         // The drafts of new items that are there now are those of other, half-typed ones.
@@ -837,29 +923,58 @@ where
     /// brings it back when that one closes. An item deleted meanwhile comes back as a new one.
     pub(super) fn restore_parked_editor(&mut self) -> Unparked {
         if self.parked_sensitive.is_empty() {
-            return Unparked::None;
+            return Unparked::default();
         }
         if self.item_editor.is_some() {
-            return Unparked::Waits;
+            return Unparked {
+                waits: true,
+                ..Unparked::default()
+            };
         }
-        let Some(ParkedEditor { mut slot, held }) = self.parked_sensitive.pop() else {
-            return Unparked::None;
-        };
         // Sealed under the key of the moment it was parked: after a password change from the
         // locked library that is the newest of the older keys.
-        let texts = match &held {
-            Held::Plain(packed) => unpack_texts(packed),
-            Held::Sealed(id, sealed) => self
-                .store
-                .duplicate_data_key()
-                .into_iter()
-                .chain(self.store.older_data_keys())
-                .find_map(|key| snipdeck_store::crypto::decrypt_item(&key, id, sealed).ok())
-                .and_then(|bytes| unpack_texts(bytes.as_slice())),
-        };
-        let Some((title, content)) = texts else {
-            return Unparked::Lost;
-        };
+        let mut keys: Vec<_> = self.store.duplicate_data_key().into_iter().collect();
+        let older = self.store.older_data_keys();
+        let all_keys = older.is_ok();
+        keys.extend(older.unwrap_or_default());
+        let (mut back, mut lost, mut kept) = (false, false, Vec::new());
+        while let Some(parked) = self.parked_sensitive.pop() {
+            let texts = match &parked.held {
+                Held::Plain(packed) => unpack_texts(packed),
+                Held::Sealed(id, sealed) => keys
+                    .iter()
+                    .find_map(|key| snipdeck_store::crypto::decrypt_item(key, id, sealed).ok())
+                    .and_then(|bytes| unpack_texts(bytes.as_slice())),
+            };
+            match texts {
+                Some(texts) => {
+                    self.item_editor = Some(self.unpark(parked.slot, texts));
+                    back = true;
+                    break;
+                }
+                // The ones below it may still open.
+                None if all_keys => lost = true,
+                // Its key may be one that could not be read now: it is tried again later.
+                None => {
+                    crate::warn!("a waiting editor stays sealed: the older keys were not read");
+                    kept.push(parked);
+                }
+            }
+        }
+        self.parked_sensitive.extend(kept.into_iter().rev());
+        Unparked {
+            back,
+            waits: false,
+            lost,
+        }
+    }
+
+    /// The editor `slot` with what was typed in it.
+    fn unpark(
+        &mut self,
+        mut slot: ItemEditorSlot,
+        (title, content): (String, String),
+    ) -> ItemEditorSlot {
         if let ItemTarget::Item(id) = slot.target {
             // What "changed" is measured against comes from the stored item again.
             match self.existing_slot(id) {
@@ -870,15 +985,17 @@ where
                     slot.stamp = fresh.stamp;
                     slot.draft_base = fresh.draft_base;
                     slot.baseline = fresh.baseline;
+                    slot.unreadable = None;
                 }
                 // The item is in the Trash, or gone: what was typed is a new item's.
-                Err(snipdeck_store::Error::NotFound { .. }) => {
+                Err(snipdeck_store::Error::NotFound { entity: "item", .. }) => {
                     self.becomes_new(&mut slot);
                 }
-                Err(_) => {
-                    self.parked_sensitive.push(ParkedEditor { slot, held });
-                    // No editor is open to close first: nothing to say but that it is unlocked.
-                    return Unparked::None;
+                // The item is there and cannot be read: a file of it is missing, damaged or in
+                // use. The editor stays the item's own, and Save writes the whole text.
+                Err(e) => {
+                    crate::trace!("the item of a waiting editor could not be read: {e}");
+                    slot.unreadable = Some(content.len());
                 }
             }
         }
@@ -888,11 +1005,14 @@ where
         // Its own draft went when it was parked: one that is there now was left by another editor
         // for the same item, or for another new one.
         slot.keep_draft = false;
-        slot.no_draft |= self.has_draft(slot.draft_key());
+        if slot.is_new() {
+            self.take_new_key(&mut slot);
+        } else {
+            slot.no_draft |= self.has_draft(slot.draft_key());
+        }
         self.item_editor_seq += 1;
         slot.seq = self.item_editor_seq;
-        self.item_editor = Some(slot);
-        Unparked::Back
+        slot
     }
 
     /// An editor closed: a sensitive one that waited behind it since an unlock opens again.
@@ -903,10 +1023,10 @@ where
             Some(Held::Sealed(..)) => self.store.is_unlocked(),
             None => false,
         };
-        if opens && self.restore_parked_editor() == Unparked::Lost {
+        if opens && self.restore_parked_editor().lost {
             self.show_toast(Toast {
                 kind: ToastKind::Neutral,
-                message: ToastMessage::LockedEditorClosed,
+                message: ToastMessage::TypedTextLost { done: None },
             });
         }
         self.quit_question_settled();
@@ -1095,6 +1215,18 @@ where
 struct ResolvedTags {
     ticked: BTreeSet<TagId>,
     created: Vec<Tag>,
+    /// The names of ticked tags that were deleted since the editor opened.
+    dead: Vec<String>,
+}
+
+/// What a finished save says.
+struct Saved {
+    /// The name of the list the item is in.
+    list: String,
+    /// The item whose trigger the new one overlaps.
+    overlaps: Option<String>,
+    /// The ticked tags left out because they are deleted.
+    dead_tags: Vec<String>,
 }
 
 fn preview_of(is_text: bool, text: Option<&str>, sensitive: bool) -> String {
@@ -1143,6 +1275,7 @@ fn save_failed_message(failure: SaveFailure) -> ToastMessage {
         SaveFailure::Locked => ToastMessage::Locked,
         SaveFailure::KeyUnavailable => ToastMessage::KeyUnavailable,
         SaveFailure::ItemGone => ToastMessage::ItemGone,
+        SaveFailure::FileMissing => ToastMessage::ItemFileMissing,
         SaveFailure::ListGone => ToastMessage::ListGone,
         SaveFailure::Storage => ToastMessage::StorageFailed,
         SaveFailure::Other => ToastMessage::NotSaved,
@@ -1155,6 +1288,7 @@ pub(in crate::controller) fn open_failed(error: &snipdeck_store::Error) -> Toast
         SaveFailure::Locked => ToastMessage::Locked,
         SaveFailure::KeyUnavailable => ToastMessage::LibraryKeyNotOpened,
         SaveFailure::ItemGone | SaveFailure::ListGone => ToastMessage::ItemGone,
+        SaveFailure::FileMissing => ToastMessage::ItemFileMissing,
         SaveFailure::Storage | SaveFailure::Other => ToastMessage::NotOpened,
     };
     Toast {

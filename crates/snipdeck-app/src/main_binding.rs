@@ -317,6 +317,7 @@ where
                 can_undo: ctl.history_view().undo.is_some(),
                 can_redo: ctl.history_view().redo.is_some(),
                 lock_set: ctl.master_password_set(),
+                locked: ctl.library_locked(),
                 stack: ctl.stack_marked(),
                 panel_item: ctl.palette_item_pinned(),
             },
@@ -435,6 +436,7 @@ where
         let Some(window) = self.window.upgrade() else {
             return;
         };
+        snipdeck_ui::layout::keep_keyboard_soon(&window, ui::MainWindow::invoke_take_keyboard_back);
         self.controller
             .borrow_mut()
             .set_main_on_screen(window.window().is_visible());
@@ -692,6 +694,10 @@ where
         });
         let help = Rc::clone(self);
         w.on_help_requested(move || help.act(|ctl| ctl.main_open_help(HelpTopic::Guide)));
+        let core = Rc::clone(self);
+        w.on_undo_requested(move || core.act(Controller::undo));
+        let core = Rc::clone(self);
+        w.on_redo_requested(move || core.act(Controller::redo));
         let core = Rc::clone(self);
         w.on_delete_confirmed(move |i| {
             crate::trace!("callback tags delete_confirmed ({i})");
@@ -1410,6 +1416,9 @@ where
         wire!(on_toast_undo, |ctl| ctl.toast_action());
         wire!(on_toast_dismissed, |ctl| ctl.toast_dismiss());
         wire!(on_hint_dismissed, |ctl| ctl.dismiss_hint());
+        wire!(on_set_aside_dismissed, |ctl| ctl.dismiss_set_aside_notice());
+        wire!(on_set_aside_restore, |ctl| ctl.main_restore_backup());
+        wire!(on_set_aside_open_folder, |ctl| ctl.main_open_data_folder());
         wire!(on_toast_edit, |ctl| {
             for effect in ctl.toast_edit() {
                 if let Effect::EditItem(id) = effect {
@@ -1523,6 +1532,7 @@ where
             .main_reorder_items(isize::try_from(d).unwrap_or(0)));
         wire!(on_list_reorder_requested, |ctl, i, d| ctl
             .main_reorder_list(index(i), isize::try_from(d).unwrap_or(0)));
+        crate::row_drag::wire_main(window);
         wire!(on_row_dropped, |ctl, from, onto| ctl
             .main_drop_row(index(from), index(onto)));
         wire!(on_row_dropped_above, |ctl, from, onto| ctl
@@ -1748,6 +1758,20 @@ fn watch_place<S, C, K, T>(
                 slint_window,
                 event,
             );
+            // A key finds a control to go to, whatever took the last one away.
+            if let Some(window) = weak.upgrade()
+                && matches!(
+                    crate::repaint::keep_for_key(slint_window, event, || {
+                        // A name being typed goes on first; anything else gets the usual place.
+                        if !window.invoke_resume_rename() {
+                            window.invoke_take_keyboard_back();
+                        }
+                    }),
+                    EventResult::PreventDefault
+                )
+            {
+                return EventResult::PreventDefault;
+            }
             // The native window exists by its first size; installing again only refreshes it.
             if matches!(event, winit::event::WindowEvent::Resized(_)) {
                 crate::native_window::reset_width_on_border_double_click(
@@ -2139,6 +2163,23 @@ fn render(
         apply_look(window, screen);
     }
     window.set_hint(screen.hint.map_or(-1, |h| to_i32(h.index())));
+    // Not behind `differs`: the sentence follows the interface language.
+    let notice =
+        screen
+            .set_aside
+            .as_ref()
+            .map_or_else(slint::SharedString::new, |(folder, backup)| {
+                crate::wording::toast_text(
+                    window,
+                    &crate::toast::ToastMessage::LibrarySetAside {
+                        folder: folder.clone(),
+                        has_backup: *backup,
+                    },
+                )
+                .into()
+            });
+    window.set_set_aside_text(notice);
+    window.set_set_aside_has_backup(screen.set_aside.as_ref().is_some_and(|(_, b)| *b));
     window.set_colour_can_open(screen.colours_tab);
     if differs(&|p| p.colour_block == screen.colour_block) {
         set_colour_block(window, screen.colour_block.as_ref());

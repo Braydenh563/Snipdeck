@@ -168,6 +168,7 @@ fn keeping_the_panel_visible_hides_nothing_and_blur_does_not_hide_it_either() {
     let machine = with_host(&mut w);
     machine.borrow_mut().probe = Some(clipboard(4, false));
     // Past the grace after showing, with the Panel unpinned and hiding on blur on.
+    super::tray::with_tray(&mut w);
     w.ctl.set_on_top(false);
     after(&w, 5);
     assert_eq!(w.ctl.on_tray(TrayEvent::TakeScreenshot), Vec::new());

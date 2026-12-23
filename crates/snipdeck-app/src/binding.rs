@@ -455,8 +455,8 @@ struct Core<S, C: Clipboard, K, T> {
     /// A timer is waiting to clear a copied sensitive item off the clipboard.
     /// When the timer that clears the clipboard fires.
     clipboard_timer: Cell<Option<std::time::Instant>>,
-    /// A timer is waiting for the idle lock of the master password.
-    idle_timer: Cell<bool>,
+    /// When the timer of the master password's idle lock fires.
+    idle_timer: Cell<Option<std::time::Instant>>,
     /// A single-shot that builds the search index after a frame, while the Panel waits.
     warm_timer: slint::Timer,
     /// Sends the dock its ticks while a hover or leave delay runs.
@@ -516,7 +516,7 @@ where
                 }),
                 settings_timer: Cell::new(false),
                 clipboard_timer: Cell::new(None),
-                idle_timer: Cell::new(false),
+                idle_timer: Cell::new(None),
                 warm_timer: slint::Timer::default(),
                 dock_timer: slint::Timer::default(),
                 dock_pace: Cell::new(crate::dock::TICK),
@@ -904,6 +904,13 @@ where
         let Some(window) = self.window.upgrade() else {
             return;
         };
+        // Only a Panel that has the keyboard: a focused field asks the host for the foreground, and
+        // a redraw must never take it from the app the user is typing in.
+        snipdeck_ui::layout::keep_keyboard_soon(&window, |panel: &ui::PanelWindow| {
+            if snipdeck_ui::layout::has_keyboard(panel.window()) {
+                panel.invoke_take_keyboard_back();
+            }
+        });
         // The eyedropper's result first: its toast is part of the view built below, so it shows
         // with this frame and not with the next unrelated redraw.
         let picked = self.controller.borrow_mut().poll_eyedropper();
@@ -1177,19 +1184,32 @@ where
     /// controller's clock decides whether the idle time is up. Using the library moves the
     /// deadline, so the timer may fire early and then waits again for what is left.
     fn arm_idle_lock(self: &Rc<Self>) {
-        if self.idle_timer.get() {
-            return;
-        }
         let Some(wait) = self.controller.borrow().idle_lock_wait() else {
             return;
         };
-        self.idle_timer.set(true);
+        let least = std::time::Duration::from_millis(250);
+        let wait = wait.max(least);
+        let at = std::time::Instant::now() + wait;
+        // One that fires later than this does not do ("Lock after" was made shorter). The two
+        // clocks are not read at one instant: a hair's difference is the same deadline.
+        if self
+            .idle_timer
+            .get()
+            .is_some_and(|armed| armed <= at + least)
+        {
+            return;
+        }
+        self.idle_timer.set(Some(at));
         let core = Rc::downgrade(self);
-        slint::Timer::single_shot(wait.max(std::time::Duration::from_millis(250)), move || {
+        slint::Timer::single_shot(wait, move || {
             let Some(core) = core.upgrade() else {
                 return;
             };
-            core.idle_timer.set(false);
+            if core.idle_timer.get() != Some(at) {
+                // A shorter one took its place.
+                return;
+            }
+            core.idle_timer.set(None);
             let locked = core.controller.borrow_mut().lock_if_idle();
             core.sync();
             if locked {
@@ -1380,7 +1400,7 @@ where
         wire!(on_selection_moved, |ctl, delta| ctl
             .move_selection(isize::try_from(delta).unwrap_or(0)));
         wire!(on_tab_selected, |ctl, i| ctl.select_tab(index(i)));
-        wire!(on_recent_unlock_requested, |ctl| ctl.request_unlock());
+        wire!(on_unlock_requested, |ctl| ctl.request_unlock());
         wire!(on_recent_toggled, |ctl, open| ctl.set_recent_open(open));
         wire!(on_recent_question_answered, |ctl, yes| ctl
             .set_recent_history(yes));
@@ -1756,6 +1776,7 @@ where
         }
         wire!(on_item_reorder_requested, |ctl, delta| ctl
             .panel_move_selected(isize::try_from(delta).unwrap_or(0)));
+        crate::row_drag::wire_panel(window);
         wire!(on_row_dropped, |ctl, from, onto| ctl
             .panel_drop_row(index(from), index(onto)));
         wire!(on_row_dropped_above, |ctl, from, onto| ctl
@@ -1994,16 +2015,18 @@ where
                     if let Ok(mut ctl) = core.controller.try_borrow_mut() {
                         ctl.set_panel_focused(focused);
                     }
-                    if focused {
-                        // After the window has heard of it too: a focus set aside by a press
-                        // goes where typing lands.
-                        let weak = core.window.clone();
-                        slint::Timer::single_shot(std::time::Duration::ZERO, move || {
-                            if let Some(window) = weak.upgrade() {
+                    // After the window has heard of it too: a focus set aside by a press goes
+                    // where typing lands. Both ways through the timer, so they keep their order.
+                    let weak = core.window.clone();
+                    slint::Timer::single_shot(std::time::Duration::ZERO, move || {
+                        if let Some(window) = weak.upgrade() {
+                            if focused {
                                 window.invoke_keyboard_arrived();
+                            } else {
+                                window.invoke_keyboard_left();
                             }
-                        });
-                    }
+                        }
+                    });
                 })
             },
             panel_pressed: {

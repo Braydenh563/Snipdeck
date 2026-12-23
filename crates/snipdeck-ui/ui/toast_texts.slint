@@ -24,20 +24,30 @@ export global ToastTexts {
     pure public function copied() -> string {
         return @tr("Copied");
     }
-    // Several items copied at once: how many were left out, and why.
-    pure public function copied-without(sensitive: int, without-text: int) -> string {
-        if (without-text == 0) {
-            return @tr("Copied, without {} sensitive item. Copy it on its own." | "Copied, without {} sensitive items. Copy them one at a time." % sensitive, sensitive);
+    // Several items copied at once: how many were left out, and why. More than one reason shares a sentence.
+    pure public function copied-without(sensitive: int, without-text: int, unreadable: int) -> string {
+        let all = sensitive + without-text + unreadable;
+        if (sensitive == all) {
+            return @tr("Copied, without {} sensitive item. Copy it on its own." | "Copied, without {} sensitive items. Copy them one at a time." % all, all);
+        }
+        if (without-text == all) {
+            return @tr("Copied, without {} item that has no text" | "Copied, without {} items that have no text" % all, all);
+        }
+        if (unreadable == all) {
+            return @tr("Copied, without {} item that could not be read" | "Copied, without {} items that could not be read" % all, all);
         }
         if (sensitive == 0) {
-            return @tr("Copied, without {} item that has no text" | "Copied, without {} items that have no text" % without-text, without-text);
+            return @tr("Copied, without {} item that has no text or could not be read" | "Copied, without {} items that have no text or could not be read" % all, all);
         }
-        return @tr("Copied, without {} item that is sensitive or has no text" | "Copied, without {} items that are sensitive or have no text" % (sensitive + without-text), sensitive + without-text);
+        return @tr("Copied, without {} item that is sensitive, has no text or could not be read" | "Copied, without {} items that are sensitive, have no text or could not be read" % all, all);
     }
-    pure public function nothing-copied(sensitive: bool, without-text: bool) -> string {
-        return !without-text ? @tr("Nothing copied. Copy sensitive items one at a time.")
-            : !sensitive ? @tr("Nothing copied. These items have no text.")
-            : @tr("Nothing copied. These items are sensitive or have no text.");
+    pure public function nothing-copied(sensitive: int, without-text: int, unreadable: int) -> string {
+        let all = sensitive + without-text + unreadable;
+        return all > 0 && sensitive == all ? @tr("Nothing copied. Copy sensitive items one at a time.")
+            : all > 0 && without-text == all ? @tr("Nothing copied. These items have no text.")
+            : unreadable == all ? @tr("Nothing copied. These items could not be read.")
+            : sensitive == 0 ? @tr("Nothing copied. These items have no text or could not be read.")
+            : @tr("Nothing copied. These items are sensitive, have no text or could not be read.");
     }
     pure public function copied-elevated(app: string) -> string {
         return @tr("Copied. {} runs as administrator, so Snipdeck can’t paste into it.", app-name(app));
@@ -93,11 +103,17 @@ export global ToastTexts {
     pure public function locked-editor-closed() -> string {
         return @tr("Your library locked after a while. The sensitive item you were editing was closed without saving.");
     }
+    pure public function typed-text-lost() -> string {
+        return @tr("What you were typing in a sensitive item could not be brought back. You have to type it again.");
+    }
     pure public function locked-editor-kept() -> string {
         return @tr("Your library locked. What you were typing comes back when you unlock, as long as Snipdeck stays open.");
     }
     pure public function unlocked-editor-waits() -> string {
         return @tr("Unlocked. What you were typing in the sensitive item comes back when you close this editor.");
+    }
+    pure public function unlocked-use-again() -> string {
+        return @tr("Library unlocked. This item uses your clipboard, so copy what it needs, then use it again.");
     }
     pure public function locked-fill-closed() -> string {
         return @tr("Your library locked after a while. The form for the sensitive template you were filling in was closed.");
@@ -125,6 +141,10 @@ export global ToastTexts {
     }
     pure public function saved(list: string) -> string {
         return @tr("Saved to {}", list);
+    }
+    // The tags are named, in one string with commas between them.
+    pure public function saved-without-tags(list: string, tags: string, count: int) -> string {
+        return @tr("Saved to {}. The tag {} was deleted meanwhile, so it was left out." | "Saved to {}. The tags {} were deleted meanwhile, so they were left out." % count, list, tags);
     }
     pure public function saved-from-clipboard(list: string) -> string {
         return @tr("Saved from clipboard to {}", list);
@@ -167,6 +187,9 @@ export global ToastTexts {
     }
     pure public function looks-secret() -> string {
         return @tr("This looks like a password or key, so it was not saved. Check it, then save.");
+    }
+    pure public function looks-secret-locked() -> string {
+        return @tr("This looks like a password or key, and your library is locked, so it was not saved. Unlock it, then copy or drop the text again and save it.");
     }
     pure public function paste-not-added-editor-open() -> string {
         return @tr("An item is open in the editor, so the pasted text was not added. Close it, then paste again.");
@@ -555,7 +578,26 @@ export global ToastTexts {
             : @tr("{}; {}", @tr("Restored {} item from the backup" | "Restored {} items from the backup" % items, items), @tr("{} of them is also in the Trash" | "{} of them are also in the Trash" % in-trash, in-trash));
     }
     // `left-out`: sensitive items no key opened; `why` as in `LeftOutTexts`.
-    pure public function backup-restored(items: int, in-trash: int, left-out: int, why: int) -> string {
+    // `brought-back`: items the library had and could not read, among `items`.
+    // `mended`: items of the library whose damaged files were written again, not among `items`.
+    pure public function backup-restored(items: int, in-trash: int, left-out: int, why: int, brought-back: int, mended: int) -> string {
+        return mended == 0 ? restored-added(items, in-trash, left-out, why, brought-back)
+            : items == 0 && left-out == 0 ? restored-mended(mended)
+            : left-out == 0 && brought-back == 0 ? SentenceTexts.join-stopped(restored-count(items, in-trash), restored-mended(mended))
+            : SentenceTexts.join(restored-added(items, in-trash, left-out, why, brought-back), restored-mended(mended));
+    }
+    pure function restored-added(items: int, in-trash: int, left-out: int, why: int, brought-back: int) -> string {
+        return brought-back == 0 ? restored-with-left-out(items, in-trash, left-out, why)
+            : left-out == 0 ? SentenceTexts.join-stopped(restored-count(items, in-trash), restored-unread(brought-back))
+            : SentenceTexts.join(restored-with-left-out(items, in-trash, left-out, why), restored-unread(brought-back));
+    }
+    pure function restored-unread(count: int) -> string {
+        return @tr("{} item in this library could not be read and was brought back as a new item; the old one stays where it is." | "{} items in this library could not be read and were brought back as new items; the old ones stay where they are." % count, count);
+    }
+    pure function restored-mended(count: int) -> string {
+        return @tr("{} item with a damaged or missing file was repaired." | "{} items with damaged or missing files were repaired." % count, count);
+    }
+    pure function restored-with-left-out(items: int, in-trash: int, left-out: int, why: int) -> string {
         return left-out == 0 ? restored-count(items, in-trash)
             : @tr("{}. {}", items == 0 ? @tr("No items were restored") : restored-count(items, in-trash), LeftOutTexts.left-out-next(left-out, why));
     }
@@ -717,6 +759,9 @@ export global ToastTexts {
     }
     pure public function item-gone() -> string {
         return @tr("This item was deleted. Nothing was saved.");
+    }
+    pure public function item-file-missing() -> string {
+        return @tr("The file with this item’s content is missing, so nothing was opened or saved. If your Snipdeck folder is synced or on another drive, bring its files back and try again.");
     }
     pure public function list-gone() -> string {
         return @tr("That list was deleted. Choose another list.");

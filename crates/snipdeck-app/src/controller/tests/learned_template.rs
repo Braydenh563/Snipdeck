@@ -296,7 +296,10 @@ fn the_examples_of_sensitive_items_are_dropped_when_the_library_locks() {
     // Back after the unlock: the text as it was, without the words of the other items.
     assert_eq!(
         w.ctl.restore_parked_editor(),
-        crate::controller::editor_ctl::Unparked::Back
+        crate::controller::editor_ctl::Unparked {
+            back: true,
+            ..Default::default()
+        }
     );
     let editor = w.ctl.item_editor_view().expect("the editor is back");
     assert!(editor.fields.content.contains("{field:Order}"));

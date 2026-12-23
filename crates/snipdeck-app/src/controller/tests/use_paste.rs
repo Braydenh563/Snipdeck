@@ -1032,6 +1032,7 @@ fn unpinned_and_shown() -> World {
         pinned: Vec::new(),
         ..Opts::default()
     });
+    super::tray::with_tray(&mut w);
     w.ctl.set_on_top(false);
     w.ctl.on_hotkey(HotkeyAction::TogglePanel);
     w.ctl.on_hotkey(HotkeyAction::TogglePanel);
@@ -2378,6 +2379,7 @@ fn the_toast_names_the_paste_that_just_went_out_not_the_one_before() {
 fn an_unpinned_paste_hides_the_panel_and_the_toast_is_still_up() {
     let mut w = world();
     w.ctl.update_settings(|s| s.panel_hide_after_use = true);
+    super::tray::with_tray(&mut w);
     w.ctl.set_on_top(false);
     w.ctl.on_hotkey(HotkeyAction::TogglePanel);
     w.ctl.on_hotkey(HotkeyAction::TogglePanel);

@@ -79,7 +79,7 @@ pub fn card_of(
     snippets: &dyn SnippetSource,
 ) -> CardPreview {
     let text_kind = item_editor::is_text_kind(input.kind);
-    let sensitive = input.sensitive && text_kind;
+    let sensitive = input.sensitive;
     let text = if text_kind {
         input.content.as_str()
     } else {
@@ -375,6 +375,13 @@ mod secret_tests {
     fn assert_no_secret(c: &CardPreview, secret: &str) {
         let all = format!("{c:?}");
         assert!(!all.contains(secret), "the secret leaked into {all}");
+    }
+
+    #[test]
+    fn a_sensitive_picture_or_file_is_a_masked_card() {
+        for kind in [ItemKind::Image, ItemKind::File] {
+            assert!(sensitive(kind, "Passport", "").sensitive);
+        }
     }
 
     #[test]

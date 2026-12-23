@@ -501,8 +501,13 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
             snipdeck_app::paths::documents_folder().as_deref(),
         ));
         controller.prune_recent();
+        // Before the notices: what they put in the settings is written.
+        if let Some(saver) = saver {
+            controller.set_settings_saver(saver);
+        }
         // The notices from opening the library, one after the other.
         for toast in settings_toast {
+            controller.keep_set_aside_notice(&toast.message);
             controller.queue_toast(toast);
         }
         if clipboard_watch_failed {
@@ -510,9 +515,6 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
                 kind: snipdeck_app::toast::ToastKind::Danger,
                 message: snipdeck_app::toast::ToastMessage::ClipboardWatchFailed,
             });
-        }
-        if let Some(saver) = saver {
-            controller.set_settings_saver(saver);
         }
         // The item editor: drafts live in the data folder (the demo has none), the library key
         // is wrapped by DPAPI, Browse opens the Windows file dialog, and the crash toast's
@@ -744,6 +746,7 @@ fn run(args: &Args, by_startup_task: bool) -> Result<(), String> {
         Rc::clone(&unlock_ui),
         Rc::clone(&attach_now),
         window_failed,
+        settings_folder.clone(),
     ));
     // The Picker, the fill form and the toast window (made when first needed).
     let _popups = {
@@ -1095,6 +1098,7 @@ fn effect_handler(
     unlock_ui: Rc<UnlockUi>,
     attach_panel: Rc<dyn Fn()>,
     window_failed: Rc<dyn Fn(snipdeck_app::toast::ToastMessage)>,
+    data_folder: Option<PathBuf>,
 ) -> impl Fn(&Effect) + 'static {
     move |effect| match effect {
         Effect::Quit => {
@@ -1148,6 +1152,25 @@ fn effect_handler(
         Effect::SettingsAction(action) => {
             retry_hotkeys(true);
             open_settings(&settings_ui, Some(*action), &*window_failed);
+        }
+        Effect::SettingsRestored(section) => {
+            let (settings_ui, section) = (Rc::clone(&settings_ui), *section);
+            // Later: the effect can run while a window is being redrawn.
+            slint::Timer::single_shot(std::time::Duration::ZERO, move || {
+                settings_ui.restored(section);
+            });
+        }
+        Effect::OpenBackups => snipdeck_app::settings_binding::request_open_section(
+            snipdeck_app::settings_binding::SECTION_BACKUPS,
+        ),
+        Effect::OpenDataFolder => {
+            use snipdeck_app::help_binding::{HelpHost, SystemHelpHost};
+            if let Some(folder) = &data_folder
+                && let Err(e) = SystemHelpHost.open_folder(folder)
+            {
+                snipdeck_app::warn!("cannot open the data folder: {e}");
+                window_failed(snipdeck_app::toast::ToastMessage::FolderNotOpened);
+            }
         }
         // The optional support page, in the browser: the same opener as Help's links.
         Effect::OpenSupport => {
@@ -1321,6 +1344,25 @@ fn press_without_keyboard(
     }
 }
 
+/// A key finds a control to go to, whatever took the last one away. True: the key stops there.
+fn keep_panel_keyboard(
+    panel: &slint::Weak<PanelWindow>,
+    window: &slint::Window,
+    event: &slint::winit_030::winit::event::WindowEvent,
+) -> bool {
+    panel.upgrade().is_some_and(|panel| {
+        matches!(
+            snipdeck_app::repaint::keep_for_key(window, event, || {
+                // A name being typed goes on first; anything else gets the usual place.
+                if !panel.invoke_resume_rename() {
+                    panel.invoke_focus_search();
+                }
+            }),
+            slint::winit_030::EventResult::PreventDefault
+        )
+    })
+}
+
 /// Watches what winit tells the Panel window: a resize or a move is reported to the binding
 /// (which clamps and remembers the frame per monitor) once `armed`; the modifier keys held
 /// over a Panel without the keyboard are told to Slint; and with `SNIPDECK_LOG=1`
@@ -1331,6 +1373,7 @@ fn watch_window_events(window: &PanelWindow, binding: Binding, armed: Rc<Cell<bo
     let tracing = snipdeck_app::trace::enabled();
     let mut cursor = (0.0, 0.0);
     let mut repaint = snipdeck_app::repaint::Watch::new();
+    let panel = window.as_weak();
     let mut has_keyboard = false;
     let mut modifiers = snipdeck_app::modifier_mirror::ModifierMirror::default();
     window
@@ -1340,6 +1383,9 @@ fn watch_window_events(window: &PanelWindow, binding: Binding, armed: Rc<Cell<bo
             // O39: Windows may have dropped or erased the window's pixels (a resize, a show, an
             // area uncovered): the next frame is drawn whole, as for every Snipdeck window.
             snipdeck_app::repaint::follow(&mut repaint, slint_window, event);
+            if keep_panel_keyboard(&panel, slint_window, event) {
+                return EventResult::PreventDefault;
+            }
             // O52: the theme colour, not white, before a window's first frame.
             if matches!(event, WindowEvent::Resized(_)) {
                 snipdeck_app::native_window::paint_before_first_frame(slint_window);
@@ -1530,11 +1576,32 @@ fn reopen_or_quit(
                 snipdeck_app::paths::open_library_folder_aside(folder, backups, Timestamp::now())
             })
         },
+        || open_showing_update(folder, backups, settings),
     )
     .map_err(|gave_up| {
         FAILURE_SHOWN.store(gave_up.shown, std::sync::atomic::Ordering::Relaxed);
         gave_up.message
     })
+}
+
+/// Opens the library. The update that rebuilds the search index takes a moment: say so while it
+/// runs.
+fn open_showing_update(
+    folder: &std::path::Path,
+    backups: &std::path::Path,
+    settings: &Settings,
+) -> Result<(Store, Option<Toast>), snipdeck_store::Error> {
+    let open = || {
+        snipdeck_app::open_failure::catching(|| {
+            snipdeck_app::paths::open_library_folder(folder, backups, Timestamp::now())
+        })
+    };
+    if snipdeck_store::needs_search_rebuild(folder) {
+        let look = platform::system_look().read();
+        snipdeck_app::updating::show_while(settings.theme, &look, &settings.language, open)
+    } else {
+        open()
+    }
 }
 
 /// The library and the settings.
@@ -1599,18 +1666,7 @@ fn open_library(args: &Args) -> Result<Library, String> {
     // The text size, before the start-up windows draw: the setting over Windows' own.
     snipdeck_app::text_scale::configure(settings.text_size);
     snipdeck_app::text_scale::set_system(platform::system_look().text_scale());
-    let open = || {
-        snipdeck_app::open_failure::catching(|| {
-            snipdeck_app::paths::open_library_folder(&folder, &backups, Timestamp::now())
-        })
-    };
-    // The update that rebuilds the search index takes a moment: say so while it runs.
-    let opened = if snipdeck_store::needs_search_rebuild(&folder) {
-        let look = platform::system_look().read();
-        snipdeck_app::updating::show_while(settings.theme, &look, &settings.language, open)
-    } else {
-        open()
-    };
+    let opened = open_showing_update(&folder, &backups, &settings);
     let (store, set_aside_toast) = match opened {
         Ok(opened) => opened,
         // Anything else (a failed update, a full disk, a folder in use): say which, in a

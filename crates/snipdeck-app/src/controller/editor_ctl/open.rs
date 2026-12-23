@@ -454,10 +454,20 @@ where
             keep_draft: false,
             draft_failed_told: false,
             live_sensitive: false,
+            unreadable: None,
             latest: None,
         };
         slot.baseline = slot.draft_of(&fields);
         Ok(slot)
+    }
+
+    /// The whole text of a text item: the window shows it a part at a time.
+    fn whole_text(&self, id: ItemId) -> snipdeck_store::Result<String> {
+        let text = usecase::item_text(&self.store, id).map_err(|e| match e {
+            usecase::UseError::Store(e) => e,
+            _ => snipdeck_store::Error::Invalid("the item's text is not text".to_owned()),
+        })?;
+        Ok(text.unwrap_or_default())
     }
 
     pub(super) fn existing_slot(&mut self, id: ItemId) -> snipdeck_store::Result<ItemEditorSlot> {
@@ -480,13 +490,7 @@ where
         };
         let (mut original_text, mut attachment) = (None, None);
         if item_editor::is_text_kind(item.kind) {
-            let text = usecase::item_text(&self.store, id)
-                .map_err(|e| match e {
-                    usecase::UseError::Store(e) => e,
-                    _ => snipdeck_store::Error::Invalid("the item's text is not text".to_owned()),
-                })?
-                .unwrap_or_default();
-            // The whole text: the window shows it a part at a time.
+            let text = self.whole_text(id)?;
             fields.content.clone_from(&text);
             original_text = Some(text);
         } else {
@@ -557,6 +561,7 @@ where
             keep_draft: false,
             draft_failed_told: false,
             live_sensitive: false,
+            unreadable: None,
             latest: None,
         };
         if !item.sensitive {
@@ -622,10 +627,11 @@ where
             return;
         };
         // The half-typed new item first; once that one is saved or discarded, the one kept beside it.
-        if slot.is_new()
-            && let Some(key) = DraftKey::new_items().find(|key| self.has_draft(*key))
-        {
-            slot.new_key = key;
+        if slot.is_new() {
+            match DraftKey::new_items().find(|key| self.has_draft(*key)) {
+                Some(key) => slot.new_key = key,
+                None => self.take_new_key(slot),
+            }
         }
         let key = slot.draft_key();
         let Some(draft) = drafts.load(key) else {
@@ -709,9 +715,11 @@ where
         }
     }
 
-    /// Gives a new item's editor a draft of its own, beside those that are there.
+    /// Gives a new item's editor a draft of its own, beside those that are there (also one that
+    /// cannot be read).
     pub(super) fn take_new_key(&self, slot: &mut ItemEditorSlot) {
-        match DraftKey::new_items().find(|key| !self.has_draft(*key)) {
+        let drafts = self.editor_env.drafts.as_ref();
+        match DraftKey::new_items().find(|key| drafts.is_none_or(|d| d.is_free(*key))) {
             Some(key) => slot.new_key = key,
             None => slot.no_draft = true,
         }

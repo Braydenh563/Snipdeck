@@ -632,6 +632,9 @@ fn the_panel_that_asked_for_the_unlock_comes_back_once_it_is_done() {
     let _ = r.ctl.use_item(r.id, UseMode::Copy);
     assert!(r.ctl.take_pending().contains(&Effect::OpenUnlock));
     // The unlock window took the foreground; a Panel that hides when clicked away is gone.
+    let _ = r
+        .ctl
+        .on_tray(snipdeck_platform::tray::TrayEvent::IconPresent(true));
     r.ctl.set_on_top(false);
     r.advance(Duration::from_secs(1));
     assert_eq!(r.ctl.on_foreground_changed(), [Effect::HidePanel]);
@@ -662,6 +665,9 @@ fn a_second_ask_keeps_what_the_first_one_saw() {
     let mut r = with_password().restart();
     let _ = r.ctl.show();
     let _ = r.ctl.use_item(r.id, UseMode::Copy);
+    let _ = r
+        .ctl
+        .on_tray(snipdeck_platform::tray::TrayEvent::IconPresent(true));
     r.ctl.set_on_top(false);
     r.advance(Duration::from_secs(1));
     assert_eq!(r.ctl.on_foreground_changed(), [Effect::HidePanel]);
@@ -1153,6 +1159,9 @@ fn using_a_recent_entry_restarts_the_idle_count_and_closes_the_panel_like_an_ite
     let mut r = with_password();
     r.ctl.update_settings(|s| s.recent_history = true);
     r.ctl.update_settings(|s| s.panel_hide_after_use = true);
+    let _ = r
+        .ctl
+        .on_tray(snipdeck_platform::tray::TrayEvent::IconPresent(true));
     r.ctl.set_on_top(false);
     let _ = r
         .ctl
@@ -1984,6 +1993,49 @@ fn rebuilding_an_encrypted_library_keeps_its_sensitive_items_readable() {
     );
 }
 
+/// An item in the backup that was marked Sensitive afterwards never comes back in plain view
+/// from a rebuild. The controller has to pass the old library's marks on.
+#[test]
+fn a_rebuild_keeps_what_was_marked_sensitive_since_the_backup() {
+    let mut r = rig();
+    let named = |ctl: &Ctl| {
+        ctl.store()
+            .all_items()
+            .expect("items")
+            .into_iter()
+            .filter(|i| i.title == "Later secret")
+            .collect::<Vec<_>>()
+    };
+    r.ctl.open_new_item(Origin::Main);
+    let v = r.ctl.item_editor_view().expect("editor");
+    r.ctl.item_editor_save(&EditorInput {
+        title: "Later secret".into(),
+        content: "plain at first".into(),
+        ..v.fields
+    });
+    let id = named(&r.ctl)[0].id;
+    assert!(!named(&r.ctl)[0].sensitive, "plain in the backup");
+    assert!(r.ctl.backup_now(r.data.path()));
+    let backup = backup_files(r.data.path()).remove(0).0;
+
+    r.ctl.open_item_editor(id);
+    let v = r.ctl.item_editor_view().expect("editor");
+    r.ctl.item_editor_save(&EditorInput {
+        sensitive: true,
+        ..v.fields
+    });
+    assert!(named(&r.ctl)[0].sensitive, "marked after the backup");
+
+    assert!(r.ctl.rebuild_from_backup(r.data.path(), &backup));
+
+    let after = named(&r.ctl);
+    assert!(!after.is_empty(), "the item came back");
+    for item in after {
+        assert!(item.sensitive);
+        assert!(item.preview.is_empty(), "no text in plain view");
+    }
+}
+
 // ---- Windows Hello unlock (v1.1 slice 8), against the fake Hello ---------------------------------
 /// The earlier data keys go into the rebuilt database with the key record, so backups made
 /// before a password change stay readable after a rebuild (audit A2-1).
@@ -2056,6 +2108,9 @@ mod backup_key;
 
 #[path = "master_password/hello_keys.rs"]
 mod hello_keys;
+
+#[path = "master_password/waiting_editor.rs"]
+mod waiting_editor;
 
 mod hello {
     use std::sync::Arc;

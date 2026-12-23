@@ -51,6 +51,17 @@ pub fn press(window: &Window, key: &str) {
     window.dispatch_event(WindowEvent::KeyReleased { text: key.into() });
 }
 
+/// Holds `key` down: the first press, then the two auto-repeats the keyboard sends, then the release.
+pub fn hold(window: &Window, key: &str) {
+    window.dispatch_event(WindowEvent::KeyPressed { text: key.into() });
+    for _ in 0..2 {
+        // The focus moves between two repeats, as it does with the time a keyboard leaves.
+        slint::platform::update_timers_and_animations();
+        window.dispatch_event(WindowEvent::KeyPressRepeated { text: key.into() });
+    }
+    window.dispatch_event(WindowEvent::KeyReleased { text: key.into() });
+}
+
 /// Types text one character at a time.
 pub fn type_text(window: &Window, text: &str) {
     for c in text.chars() {
@@ -477,4 +488,16 @@ pub fn focus_size(window: &slint::Window) -> Option<(f32, f32)> {
         .upgrade()?;
     let g = item.geometry();
     Some((g.size.width, g.size.height))
+}
+
+/// Tabs to the control named `label`.
+pub fn tab_to(window: &Window, label: &str) {
+    for _ in 0..300 {
+        if focus_label(window).as_deref() == Some(label) {
+            return;
+        }
+        press(window, &key(Key::Tab));
+        slint::platform::update_timers_and_animations();
+    }
+    panic!("{label:?} is not reached with Tab");
 }

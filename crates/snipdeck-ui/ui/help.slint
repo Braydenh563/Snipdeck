@@ -87,9 +87,16 @@ export component HelpWindow inherits Window {
     in property <ToastPhase> toast-phase: ToastPhase.hold;
 
     callback check-again-requested();
+    // The safety net's place (see `keep_keyboard`): the control that had the keyboard is gone.
+    property <int> keyboard-lost: 0;
+    public function take-keyboard-back() {
+        scope.focus();
+        root.keyboard-lost += 1;
+    }
     callback fix-requested(fix: int);
     // "Rebuild from backup…": the host opens the confirmation with the newest backup's facts and acts on the answer.
     in property <bool> rebuild-open: false;
+    property <int> rebuild-closed: 0;
     in property <string> rebuild-date;
     in property <int> rebuild-items;
     in property <int> rebuild-boards;
@@ -137,6 +144,22 @@ export component HelpWindow inherits Window {
             : (fix == 4 ? @tr("Rebuild from backup…") : (fix == 5 ? @tr("Open data folder") : @tr("Open logs folder"))));
     }
 
+    // The Shortcuts list has nothing to focus, so the window's keys scroll it: the key scope and the search box pass
+    // them on, and the list (made only with its tab) moves. `search-asks` sends the keyboard to the search box.
+    property <string> sheet-key;
+    property <int> sheet-presses: 0;
+    property <int> search-asks: 0;
+    function scroll-sheet(event: KeyEvent, to-ends: bool) -> bool {
+        if (root.tab != 2 || event.modifiers.control || event.modifiers.alt
+            || !(event.text == Key.UpArrow || event.text == Key.DownArrow || event.text == Key.PageUp || event.text == Key.PageDown
+                || (to-ends && (event.text == Key.Home || event.text == Key.End)))) {
+            return false;
+        }
+        root.sheet-key = event.text;
+        root.sheet-presses += 1;
+        return true;
+    }
+
     // The window opens with the focus on its key scope, so Esc closes it before any Tab.
     init => {
         Palette.dark = root.dark;
@@ -145,14 +168,20 @@ export component HelpWindow inherits Window {
     changed dark => { Palette.dark = root.dark; }
 
     scope := FocusScope {
+        // The window's key scope is not a Tab stop: nothing is drawn or read there (blind test 7, M2).
+        focus-on-tab-navigation: false;
         key-pressed(event) => {
             if (event.text == Key.Escape || ((event.text == "w" || event.text == "W" || event.text == "\u{17}") && event.modifiers.control && !event.modifiers.alt)) {
                 root.close-requested();
                 return accept;
             }
-            // Ctrl+F: the Shortcuts tab, whose search box takes the focus when it appears.
+            // Ctrl+F: the Shortcuts tab's search box, also when the tab is open and the keyboard is elsewhere.
             if ((event.text == "f" || event.text == "F" || event.text == "\u{6}") && event.modifiers.control && !event.modifiers.alt) {
                 root.tab = 2;
+                root.search-asks += 1;
+                return accept;
+            }
+            if (root.scroll-sheet(event, true)) {
                 return accept;
             }
             return reject;
@@ -175,6 +204,9 @@ export component HelpWindow inherits Window {
                 content-width: self.viewport-width;
 
                 shoot := VerticalLayout {
+                    // A check that is put right loses its button: "Check again" takes the keyboard.
+                    property <int> lost: root.keyboard-lost;
+                    changed lost => { again.focus(); }
                     x: 0px;
                     width: parent.viewport-width;
                     spacing: Space.s4;
@@ -239,6 +271,9 @@ export component HelpWindow inherits Window {
                                     horizontal-stretch: 0;
                                     alignment: center;
                                     Button {
+                                        // The question goes back to the button that asked it.
+                                        property <int> asked: root.rebuild-closed;
+                                        changed asked => { if (c.fix == 4) { self.focus(); } }
                                         text: root.fix-text(c.fix);
                                         enabled: !root.archive-busy || (c.fix != 1 && c.fix != 4) || root.mine(c.fix);
                                         loading: root.archive-busy && root.mine(c.fix);
@@ -255,7 +290,7 @@ export component HelpWindow inherits Window {
                         HorizontalLayout {
                             padding-top: Space.s2;
                             alignment: start;
-                            Button {
+                            again := Button {
                                 text: @tr("Check again");
                                 enabled: !root.checking;
                                 variant: ButtonVariant.primary;
@@ -318,6 +353,10 @@ export component HelpWindow inherits Window {
                 label: ShortcutTexts.search-label;
                 clear-label: @tr("Clear search");
                 init => { self.focus(); }
+                property <int> asked: root.search-asks;
+                changed asked => { self.focus(); }
+                // Home and End are the box's own while it holds text to move in.
+                key-intercept(event) => { return root.scroll-sheet(event, root.shortcut-query == ""); }
                 edited(text) => { root.shortcut-query-changed(text); }
             }
 
@@ -325,6 +364,17 @@ export component HelpWindow inherits Window {
                 gutter: Space.scroll-gutter;
                 content-height: sheet.preferred-height;
                 content-width: self.viewport-width;
+                property <int> presses: root.sheet-presses;
+                changed presses => {
+                    if (root.sheet-key == Key.Home) {
+                        self.scroll-to(0px);
+                    } else if (root.sheet-key == Key.End) {
+                        self.scroll-to-end();
+                    } else {
+                        let step = root.sheet-key == Key.UpArrow || root.sheet-key == Key.DownArrow ? Space.s8 : self.height - Space.s8;
+                        self.scroll-by(root.sheet-key == Key.UpArrow || root.sheet-key == Key.PageUp ? -step : step);
+                    }
+                }
 
                 sheet := ShortcutsSheet {
                     x: 0px;
@@ -559,7 +609,10 @@ export component HelpWindow inherits Window {
         body: SentenceTexts.join(root.rebuild-from, root.rebuild-then);
         dismissed => { root.rebuild-dismissed(); }
         // The dialog took the focus when it opened: give it back so Esc and F1 keep working after Cancel.
-        closed => { scope.focus(); }
+        closed => {
+            scope.focus();
+            root.rebuild-closed += 1;
+        }
         Button {
             text: @tr("Cancel");
             clicked => { root.rebuild-dismissed(); }
@@ -576,9 +629,16 @@ export component HelpWindow inherits Window {
         kind: root.toast-kind;
         phase: root.toast-phase;
         undo-label: root.toast-undo-label;
-        undo => { root.toast-undo(); }
+        // The message goes with its button: the window takes the keyboard first.
+        undo => {
+            if (self.button-focus) { scope.focus(); }
+            root.toast-undo();
+        }
         hover-changed(h) => { root.toast-hover-changed(h); }
-        dismissed => { root.toast-dismissed(); }
+        dismissed => {
+            if (self.button-focus) { scope.focus(); }
+            root.toast-dismissed();
+        }
         width: min(self.preferred-width, 480px * SystemLook.text-scale, root.width - 2 * Space.s4);
         height: self.preferred-height;
         x: (root.width - self.width) / 2;

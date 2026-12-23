@@ -28,7 +28,7 @@ use snipdeck_ui::{
 
 #[path = "support/mod.rs"]
 mod support;
-use support::{chord, key, on_ui_thread, press, type_text};
+use support::{chord, hold, key, on_ui_thread, press, type_text};
 
 #[path = "support/panel_fixture.rs"]
 mod fixture;
@@ -4126,6 +4126,94 @@ ui_tests! {
         assert_eq!(take(&log), Vec::<String>::new(), "no rows, nothing to edit");
     }
 
+    // Audit 6 row 80: holding Delete to clear a search must not go on to delete items, in any of the
+    // Panel's three delete paths.
+    fn holding_delete_to_clear_the_search_never_goes_on_to_delete_rows() {
+        for (delete_mode, marked, asked) in
+            [(false, 0, "delete:0"), (true, 0, "row-delete:0"), (false, 2, "bulk-delete")]
+        {
+            let (ui, log) = start();
+            ui.set_delete_mode(delete_mode);
+            ui.set_marked_count(marked);
+            settle();
+            type_text(ui.window(), "t");
+            press(ui.window(), &key(Key::Home));
+            take(&log);
+            hold(ui.window(), &key(Key::Delete));
+            let deleted: Vec<_> =
+                take(&log).into_iter().filter(|l| l.contains("delete:")  || l == "bulk-delete").collect();
+            assert_eq!(deleted, Vec::<String>::new(), "a repeated press starts no delete ({asked})");
+
+            hold(ui.window(), &key(Key::Delete));
+            let deleted: Vec<_> =
+                take(&log).into_iter().filter(|l| l.contains("delete:")  || l == "bulk-delete").collect();
+            assert_eq!(deleted, [asked], "held on an empty search: once");
+        }
+    }
+
+    // Audit 6 row 80: a Recent delete is permanent.
+    fn holding_delete_in_recent_removes_one_entry() {
+        let (ui, log) = start();
+        let removed = log.clone();
+        ui.on_recent_deleted(move |i| removed.borrow_mut().push(format!("rdel:{i}")));
+        ui.set_recent_available(true);
+        let entry = |id: i32| RecentRow {
+            id,
+            preview: "one".into(),
+            app: "".into(),
+            age_minutes: 1,
+            kind: snipdeck_ui::ItemKind::Text,
+            image: slint::Image::default(),
+        };
+        ui.set_recent_rows(ModelRc::new(VecModel::from(vec![entry(1), entry(2)])));
+        press_at(&ui, centre(&find(&ui, "Recent", AccessibleRole::Tab)));
+        settle();
+        take(&log);
+        hold(ui.window(), &key(Key::Delete));
+        let removed: Vec<_> = take(&log).into_iter().filter(|l| l.starts_with("rdel")).collect();
+        assert_eq!(removed, ["rdel:1"]);
+    }
+
+    // Audit 6 row 21: the "All lists" menu scrolls to its highlight, on opening and on every key.
+    fn the_list_menu_scrolls_to_its_highlight() {
+        let (ui, _log) = start();
+        let names: Vec<String> = (0..40).map(|i| format!("Replies for region {i:02}")).collect();
+        ui.set_tabs(ModelRc::new(VecModel::from(
+            names
+                .iter()
+                .map(|n| snipdeck_ui::TabItem { text: n.as_str().into(), accent: slint::Color::default(), icon: slint::Image::default() })
+                .collect::<Vec<_>>(),
+        )));
+        ui.set_current_tab(30);
+        settle();
+        find(&ui, "All lists", AccessibleRole::Button).invoke_accessible_default_action();
+        settle();
+        settle();
+        let inside = |label: &str| {
+            let menu = find(&ui, "All lists", AccessibleRole::List);
+            let (top, bottom) = (menu.absolute_position().y, menu.absolute_position().y + menu.size().height);
+            let row = find(&ui, label, AccessibleRole::ListItem);
+            let (y, h) = (row.absolute_position().y, row.size().height);
+            assert!(y >= top - 0.5 && y + h <= bottom + 0.5, "{label}: {y}+{h} outside {top}..{bottom}");
+        };
+        // A frame: the rows are made, and the menu learns how tall they are.
+        let _ = find(&ui, "All lists", AccessibleRole::List);
+        let _ = all(&ui, "New list", AccessibleRole::ListItem);
+        settle();
+        inside(&names[30]);
+        press(ui.window(), &key(Key::End));
+        settle();
+        inside("New list");
+        press(ui.window(), &key(Key::Home));
+        settle();
+        inside(&names[0]);
+        for _ in 0..25 {
+            press(ui.window(), &key(Key::DownArrow));
+            settle();
+        }
+        inside(&names[25]);
+    }
+
     fn a_double_click_on_a_row_never_asks_to_edit_it() {
         let (ui, log) = start();
         let at = centre(&rows(&ui)[2]);
@@ -4970,5 +5058,34 @@ fn the_recent_question_keeps_its_answers_in_view_when_narrow_and_scaled() {
         for answer in ["No", "Yes"] {
             inside(&find(&ui, answer, AccessibleRole::Button), answer);
         }
+    });
+}
+
+#[test]
+fn the_lock_mark_unlocks_while_locked_and_locks_while_unlocked() {
+    on_ui_thread(|| {
+        let (ui, log) = start();
+        let lock = log.clone();
+        ui.on_lock_requested(move || lock.borrow_mut().push("lock".to_string()));
+        let unlock = log.clone();
+        ui.on_unlock_requested(move || unlock.borrow_mut().push("unlock".to_string()));
+        ui.set_library_lock(2);
+        let mark = find(&ui, "Unlock", AccessibleRole::Button);
+        let (at, size) = (mark.absolute_position(), mark.size());
+        mark.invoke_accessible_default_action();
+        click_at(
+            &ui,
+            LogicalPosition::new(at.x + size.width / 2.0, at.y + size.height / 2.0),
+        );
+        assert_eq!(*log.borrow(), ["unlock", "unlock"]);
+        log.borrow_mut().clear();
+        ui.set_library_lock(1);
+        find(
+            &ui,
+            "Sensitive items are unlocked. Click to lock them now.",
+            AccessibleRole::Button,
+        )
+        .invoke_accessible_default_action();
+        assert_eq!(*log.borrow(), ["lock"]);
     });
 }

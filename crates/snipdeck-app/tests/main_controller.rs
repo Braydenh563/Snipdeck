@@ -260,6 +260,22 @@ fn enter_with_several_rows_selected_uses_the_cursor_row_not_the_first() {
     assert_eq!(uses(&ctl, first), was_first);
 }
 
+/// Audit 6 row 62: F2 and Ctrl+E with several rows selected edit the cursor row, not the first one.
+#[test]
+fn edit_with_several_rows_selected_opens_the_cursor_row_not_the_first() {
+    let mut ctl = seeded();
+    let screen = ctl.main_screen();
+    let items: Vec<usize> = (0..screen.rows.len())
+        .filter(|&i| matches!(screen.rows[i].key, snipdeck_app::main_window::Key::Item(_)))
+        .collect();
+    let (first, cursor) = (items[0], items[2]);
+    ctl.main_select(first, SelectMode::Replace);
+    ctl.main_select(cursor, SelectMode::Toggle);
+    ctl.main_action(MainAction::Edit, cursor);
+    let editor = ctl.item_editor_view().expect("the editor opened");
+    assert_eq!(editor.fields.title, screen.rows[cursor].title);
+}
+
 #[test]
 fn use_plain_pastes_without_formatting_and_counts() {
     let (mut ctl, _clock) = rig();
@@ -3091,6 +3107,33 @@ fn a_parked_list_editor_keeps_the_board_that_was_picked() {
     ctl.main_edit_list(index);
     let back = ctl.main_screen().editor.expect("editor again");
     assert_eq!(back.board_index, other, "the typed board comes back");
+}
+
+/// Audit 6 row 61: a parked list editor keeps the board itself, not its place in the list of boards.
+#[test]
+fn a_parked_list_editor_keeps_its_board_when_the_boards_are_reordered() {
+    for pick_other in [false, true] {
+        let mut ctl = seeded();
+        let index = list_index(&ctl.main_screen(), "Code");
+        ctl.main_edit_list(index);
+        let editor = ctl.main_screen().editor.expect("editor");
+        let at = if pick_other {
+            1 - editor.board_index
+        } else {
+            editor.board_index
+        };
+        let wanted = editor.boards[at].0;
+        ctl.main_editor_park("Code (typed)", None, None, Sort::MANUAL, at);
+        let first = editor.boards[0].0;
+        ctl.main_move_board(first, 1);
+        ctl.main_edit_list(index);
+        let back = ctl.main_screen().editor.expect("editor again");
+        assert_eq!(back.boards[1].0, first, "the boards swapped");
+        assert_eq!(
+            back.boards[back.board_index].0, wanted,
+            "picked: {pick_other}"
+        );
+    }
 }
 
 #[test]

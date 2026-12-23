@@ -222,6 +222,7 @@ where
             Command::ManageBoards => self.main_manage_boards_open(),
             Command::ManageLists => self.main_manage_lists_open(),
             Command::Lock => self.lock_now(),
+            Command::Unlock => self.request_unlock(),
             Command::Quit => self.quit_later(),
             Command::Symbols | Command::Colours | Command::PickColour | Command::SavedColours => {
                 self.run_tab_command(command);

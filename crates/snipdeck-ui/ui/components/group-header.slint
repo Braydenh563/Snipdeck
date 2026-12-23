@@ -18,6 +18,10 @@ export component GroupHeader inherits Rectangle {
     // Starts the inline rename when it changes to a new non-zero value (the host counts requests).
     in property <int> rename-request: 0;
     in property <string> rename-label;
+    // The list drops a header scrolled out of view: one built again during its rename carries on with what was typed.
+    in property <bool> resume: false;
+    in property <string> draft;
+    callback drafted(string);
     callback toggled();
     callback renamed(string);
     // The rename ended by key (Enter or Esc): the host gives the keyboard back to the list.
@@ -40,37 +44,38 @@ export component GroupHeader inherits Rectangle {
     accessible-item-selected: root.selected;
     accessible-action-default => { root.toggled(); }
 
+    function start-rename() {
+        root.renaming = true;
+        edit.text = root.name;
+        edit.focus();
+        edit.select-all();
+        root.rename-started();
+        root.drafted(edit.text);
+    }
+
     changed rename-request => {
         if (root.rename-request != 0) {
-            root.renaming = true;
-            edit.text = root.name;
-            edit.focus();
-            edit.select-all();
-            root.rename-started();
+            root.start-rename();
         }
     }
 
     // `changed` does not fire for a value a header is born with (Ctrl+G adds the header and the
     // request together), so the editor also opens at init.
     init => {
-        if (root.rename-request != 0) {
+        if (root.resume) {
             root.renaming = true;
-            edit.text = root.name;
+            edit.text = root.draft;
             edit.focus();
-            edit.select-all();
-            root.rename-started();
+            // (The end of the text, however long it is.)
+            edit.set-selection-offsets(100000, 100000);
+        } else if (root.rename-request != 0) {
+            root.start-rename();
         }
     }
 
     touch := TouchArea {
         clicked => { if (!root.renaming) { root.toggled(); } }
-        double-clicked => {
-            root.renaming = true;
-            edit.text = root.name;
-            edit.focus();
-            edit.select-all();
-            root.rename-started();
-        }
+        double-clicked => { root.start-rename(); }
         pointer-event(event) => {
             if (event.kind == PointerEventKind.down && event.button == PointerEventButton.right) {
                 root.menu-requested(self.mouse-x, self.mouse-y);
@@ -126,6 +131,7 @@ export component GroupHeader inherits Rectangle {
                 vertical-alignment: center;
                 single-line: true;
                 accessible-label: root.rename-label;
+                edited => { root.drafted(self.text); }
                 accepted => {
                     root.renaming = false;
                     root.renamed(self.text);

@@ -32,6 +32,7 @@ import { SearchField } from "components/text_field.slint";
 import { Button, ButtonVariant, ButtonSize } from "components/button.slint";
 import { IconButton, IconButtonSize } from "components/icon-button.slint";
 import { HintBar } from "components/hint-bar.slint";
+import { NoticeBar } from "components/notice-bar.slint";
 import { HintTexts } from "hint_texts.slint";
 import { EmptyState, EmptyStateKind } from "components/empty_state.slint";
 import { Toast, ToastKind, ToastPhase, Skeleton, SkeletonKind } from "components/feedback.slint";
@@ -463,6 +464,12 @@ export component MainWindow inherits Window {
     // The one-time hint to show above the list (an index into HintTexts), or -1 for none.
     in property <int> hint: -1;
     callback hint-dismissed();
+    // A library that could not be opened was moved aside: said here until dismissed. Empty: no notice.
+    in property <string> set-aside-text;
+    in property <bool> set-aside-has-backup: false;
+    callback set-aside-restore();
+    callback set-aside-open-folder();
+    callback set-aside-dismissed();
     callback suggest-chosen(int);
     callback section-selected(MainSection, int);
     callback view-changed(MainView);
@@ -499,8 +506,9 @@ export component MainWindow inherits Window {
     changed quick-add-shown => {
         if (!root.quick-add-shown && root.quick-open) {
             // The box's field had the focus and is gone with it: the items take it, so the window's keys keep working.
+            // Not when the search has it: typing there is what put the box away.
             root.quick-open = false;
-            root.focus-items();
+            if (!search.has-focus) { root.focus-items(); }
         }
     }
     function new-item() {
@@ -704,6 +712,9 @@ export component MainWindow inherits Window {
     in property <int> rename-seq: 0;
     // The header whose name is being typed.
     property <int> header-renaming-row: -1;
+    // What has been typed there, and the name the group had: a header built again takes both up (`resume-rename`).
+    property <string> rename-draft;
+    property <string> rename-of;
     // Some row is a group's header: a list with headers stays one column wide, so the tile view draws rows.
     in property <bool> has-groups: false;
     // The items the list holds, folded group members included (headers are not items); -1: count the rows.
@@ -785,6 +796,40 @@ export component MainWindow inherits Window {
     }
     public function focus-items() {
         items-scope.focus();
+    }
+    // The safety net's place (see `keep_keyboard`): the items, or the window itself while something lies over them, so
+    // that no key meant for the thing on top reaches the items behind it.
+    // A name is being typed in a header: the row is still that group's, and nothing lies over the list.
+    pure function rename-pending() -> bool {
+        return root.header-renaming-row >= 0 && root.header-renaming-row < root.rows.length && !root.tile && !root.overlay-open
+            && root.rows[root.header-renaming-row].is-header && root.rows[root.header-renaming-row].title == root.rename-of;
+    }
+
+    // A key while the list has dropped the header being renamed (it was wheeled out of view): the keyboard waits on
+    // the list and the list goes back to that row, whose header then takes it with what had been typed. False when no
+    // name is being typed.
+    public function resume-rename() -> bool {
+        if (!root.rename-pending()) {
+            return false;
+        }
+        items-scope.focus();
+        root.follow-cursor = root.cur == root.header-renaming-row;
+        let centred = root.header-renaming-row * root.avg-row-h - (list.height - root.avg-row-h) / 2;
+        list.content-y = min(0px, max(list.height - list.content-height, -centred));
+        return true;
+    }
+
+    public function take-keyboard-back() {
+        // A dropped header waits for the next key, which brings it back (`resume-rename`): the list taking the
+        // keyboard now would take that key.
+        if (root.rename-pending()) {
+            return;
+        }
+        if (root.overlay-open) {
+            root-scope.focus();
+        } else {
+            items-scope.focus();
+        }
     }
     out property <bool> items-focused: items-scope.has-focus;
     out property <bool> sidebar-focused: nav-scope.has-focus;
@@ -1612,7 +1657,44 @@ export component MainWindow inherits Window {
     // Drag auto-scroll: -1 while an item is dragged over the top edge zone of the item area, 1 over the bottom one.
     property <int> edge-dir: 0;
     property <length> edge-band: 24px;
-    function drag-over(y: length) {
+    // An item is being dragged over the list, at this place of the window.
+    out property <bool> drag-live: false;
+    property <length> drag-x: 0px;
+    property <length> drag-y: 0px;
+    // A drag of an item or a list is going on, wherever the pointer is: Esc cancels it.
+    out property <bool> drag-on: false;
+    // The list moved under a resting pointer: the host reports the pointer at this place again, so the drop line and the
+    // place a drop lands follow the row that is there now.
+    callback drag-scrolled(x: length, y: length);
+    // Esc: the host ends the drag, and nothing moves.
+    callback drag-cancelled();
+    // The pointer is over the list no more, or the host is about to report it again.
+    public function drag-away() {
+        root.drag-live = false;
+        root.edge-dir = 0;
+    }
+    function drag-done() {
+        root.drag-away();
+        root.drag-on = false;
+    }
+    // The pointer drags something at this place of the window, where nothing takes it. Off the list, the list rests.
+    function drag-elsewhere(x: length, y: length) {
+        root.drag-on = true;
+        let area-x = root.tile ? grid.absolute-position.x : list.absolute-position.x;
+        let area-y = root.tile ? grid.absolute-position.y : list.absolute-position.y;
+        if (x < area-x || x > area-x + (root.tile ? grid.width : list.width) || y < area-y || y > area-y + (root.tile ? grid.height : list.height)) {
+            root.drag-away();
+        }
+    }
+    // Below the last row is "at the end". Not under a group's header: a folded group would swallow the item.
+    pure function lands-last(from: int, y: length, view: length, content: length) -> bool {
+        from >= 0 && from < root.rows.length - 1 && !root.rows[root.rows.length - 1].is-header && y >= view + content
+    }
+    function drag-over(x: length, y: length) {
+        root.drag-live = true;
+        root.drag-on = true;
+        root.drag-x = x;
+        root.drag-y = y;
         let top = root.tile ? grid.absolute-position.y : list.absolute-position.y;
         let h = root.tile ? grid.height : list.height;
         root.edge-dir = y < top + root.edge-band ? -1 : (y > top + h - root.edge-band ? 1 : 0);
@@ -1724,14 +1806,41 @@ export component MainWindow inherits Window {
         root.query-changed(text);
     }
 
+    // An ancestor of everything sees the pointer first and takes nothing from it. A drag takes its hover away until it
+    // ends, which a row that scrolled out of the list cannot tell: it is gone.
+    window-area := TouchArea {
+        changed has-hover => { if (self.has-hover && root.drag-on) { root.drag-done(); } }
+
+        DropArea {
+            width: parent.width;
+            height: parent.height;
+            can-drop(event) => {
+                root.drag-elsewhere(self.absolute-position.x + event.position.x, self.absolute-position.y + event.position.y);
+                DragAction.none
+            }
+        }
+
     root-scope := FocusScope {
         // Not a Tab stop of its own (MAIN-57): it only catches the window's keys; it has no name to read and nothing
-        // drawn as focused. A click or a call to `focus()` can still give it the focus.
+        // drawn as focused. A call to `focus()` gives it the focus (see `take-keyboard-back`); a click on an empty part of
+        // the window does too, and the items take it from there, or the arrows and Delete would be dead (audit 7).
         focus-on-tab-navigation: false;
+        changed has-focus => {
+            if (self.has-focus && !root.overlay-open) {
+                root.mouse-focus = true;
+                root.focus-items();
+            }
+        }
         capture-key-pressed(event) => {
             // An IME composition gets every key, Esc included (it cancels the composition).
             if (search.composing) {
                 return reject;
+            }
+            // Esc while an item is dragged ends the drag, and does nothing else.
+            if (event.text == Key.Escape && root.drag-on) {
+                root.drag-done();
+                root.drag-cancelled();
+                return accept;
             }
             // Esc first closes a tooltip on screen, and does nothing else on that press.
             if (event.text == Key.Escape && TipHost.dismiss()) {
@@ -1784,6 +1893,7 @@ export component MainWindow inherits Window {
                     return accept;
                 }
                 if (event.text == Key.Return && root.searching && !root.in-trash) {
+                    if (event.repeat) { return accept; }
                     root.cursor = 0;
                     root.act(event.modifiers.shift ? ItemAction.copy : ItemAction.use, 0);
                     return accept;
@@ -2055,10 +2165,11 @@ export component MainWindow inherits Window {
                                         height: side-trash.height;
                                         trash-drop := DropArea {
                                             can-drop(event) => {
-                                                root.edge-dir = 0;
+                                                root.drag-away();
                                                 root.payload-row(event.data) >= 0 && !root.in-trash ? DragAction.move : DragAction.none
                                             }
                                             dropped(event) => {
+                                                root.drag-done();
                                                 root.row-dropped-on-trash(root.payload-row(event.data));
                                                 return DragAction.move;
                                             }
@@ -2109,11 +2220,12 @@ export component MainWindow inherits Window {
                                         height: side-list.height;
                                         side-drop := DropArea {
                                             can-drop(event) => {
-                                            root.edge-dir = 0;
+                                            root.drag-away();
                                             list-from = root.payload-list(event.data);
                                                 (root.payload-row(event.data) >= 0 && !root.in-trash) || (root.payload-list(event.data) >= 0 && root.payload-list(event.data) != i) ? DragAction.move : DragAction.none
                                             }
                                             dropped(event) => {
+                                                root.drag-done();
                                                 if (root.payload-row(event.data) >= 0) {
                                                     root.row-dropped-on-list(root.payload-row(event.data), i);
                                                 } else {
@@ -2123,6 +2235,8 @@ export component MainWindow inherits Window {
                                             }
 
                                             DragArea {
+                                                drag-finished(action) => { root.drag-done(); }
+                                                changed dragging => { if (self.dragging) { root.drag-on = true; } }
                                                 allow-move: true;
                                                 data: root.list-payload(i);
 
@@ -2164,10 +2278,11 @@ export component MainWindow inherits Window {
                                         height: side-tag.height;
                                         tag-drop := DropArea {
                                             can-drop(event) => {
-                                                root.edge-dir = 0;
+                                                root.drag-away();
                                                 root.payload-row(event.data) >= 0 && !root.in-trash ? DragAction.move : DragAction.none
                                             }
                                             dropped(event) => {
+                                                root.drag-done();
                                                 root.row-dropped-on-tag(root.payload-row(event.data), i);
                                                 return DragAction.move;
                                             }
@@ -2665,6 +2780,14 @@ export component MainWindow inherits Window {
                     }
                 }
 
+                if root.set-aside-text != "": NoticeBar {
+                    text: root.set-aside-text;
+                    can-restore: root.set-aside-has-backup;
+                    restore => { root.set-aside-restore(); }
+                    open-folder => { root.set-aside-open-folder(); }
+                    dismissed => { root.set-aside-dismissed(); }
+                }
+
                 if root.hint >= 0: HintBar {
                     text: HintTexts.text(root.hint);
                     dismiss-label: HintTexts.dismiss;
@@ -2714,7 +2837,7 @@ export component MainWindow inherits Window {
                                         hue: [ListHue.blue, ListHue.teal, ListHue.green, ListHue.amber, ListHue.orange, ListHue.red, ListHue.violet, ListHue.slate][chip.label];
                                         count: chip.count;
                                         selected: chip.label == root.label-filter;
-                                        clicked => { root.label-filter-requested(chip.label == root.label-filter ? -1 : chip.label); }
+                                        clicked => { root.focus-items(); root.label-filter-requested(chip.label == root.label-filter ? -1 : chip.label); }
                                         changed has-focus => { if (self.has-focus) { chip-scroll.reveal(parent.x, self.width); } }
                                     }
                                 }
@@ -2725,7 +2848,7 @@ export component MainWindow inherits Window {
                                         hue: ListHue.slate;
                                         selected: true;
                                         accessible-description: @tr("Remove this filter");
-                                        clicked => { root.filter-chip-removed(i); }
+                                        clicked => { root.focus-items(); root.filter-chip-removed(i); }
                                         changed has-focus => { if (self.has-focus) { chip-scroll.reveal(parent.x, self.width); } }
                                     }
                                 }
@@ -2736,7 +2859,7 @@ export component MainWindow inherits Window {
                             Button {
                                 variant: ButtonVariant.ghost;
                                 text: @tr("Clear filter");
-                                clicked => { root.filter-cleared(); }
+                                clicked => { root.focus-items(); root.filter-cleared(); }
                             }
                         }
                         if root.filter-count() > 0 && !root.heading-compact: Text {
@@ -2831,13 +2954,13 @@ export component MainWindow inherits Window {
                                 if (event.text == Key.Home) { root.move-recent(0); return accept; }
                                 if (event.text == Key.End) { root.move-recent(last); return accept; }
                                 if (event.text == Key.Return || event.text == " ") {
+                                    if (event.repeat) { return accept; }
                                     root.recent-copied(root.recent-rows[root.rcur].id);
                                     return accept;
                                 }
+                                // A held Delete removes one entry (the same for the rows and headers below).
                                 if (event.text == Key.Delete && items-scope.has-focus) {
-                                    // A held Delete takes one row: its repeats do nothing.
-                                    if (event.repeat) { return accept; }
-                                    root.recent-deleted(root.recent-rows[root.rcur].id);
+                                    if (!event.repeat) { root.recent-deleted(root.recent-rows[root.rcur].id); }
                                     return accept;
                                 }
                                 if (event.text == Key.Menu || (shift && event.text == Key.F10)) {
@@ -2898,13 +3021,10 @@ export component MainWindow inherits Window {
                             if (!ctrl && !shift && root.cur >= 0 && root.rows[root.cur].is-header) {
                                 if (event.text == Key.LeftArrow) { root.group-collapsed-set(root.cur, true); return accept; }
                                 if (event.text == Key.RightArrow) { root.group-collapsed-set(root.cur, false); return accept; }
-                                if (event.text == Key.Return) { root.group-toggled(root.cur); return accept; }
+                                if (event.text == Key.Return) { if (!event.repeat) { root.group-toggled(root.cur); } return accept; }
                                 if (event.text == Key.F2) { root.group-rename-requested(root.cur); return accept; }
                                 // With rows highlighted, Delete is theirs (below).
-                                if (event.text == Key.Delete && root.selected-count == 0) {
-                                    if (!event.repeat) { root.group-delete-requested(root.cur); }
-                                    return accept;
-                                }
+                                if (event.text == Key.Delete && root.selected-count == 0) { if (!event.repeat) { root.group-delete-requested(root.cur); } return accept; }
                             }
                             if (ctrl) {
                                 if (!shift && !root.in-trash && !root.recent-shown && (event.text == "c" || event.text == "C")) {
@@ -2966,6 +3086,8 @@ export component MainWindow inherits Window {
                                 return accept;
                             }
                             if (event.text == Key.Return) {
+                                // Held down on a button that handed the keyboard over, it is not meant for the item.
+                                if (event.repeat) { return accept; }
                                 if (root.in-trash) {
                                     root.act(ItemAction.restore, root.cur);
                                 } else {
@@ -2979,8 +3101,7 @@ export component MainWindow inherits Window {
                             }
                             // With nothing highlighted, Delete does nothing.
                             if (event.text == Key.Delete && items-scope.has-focus && root.selected-count > 0) {
-                                if (event.repeat) { return accept; }
-                                root.act(root.in-trash ? ItemAction.delete-forever : ItemAction.delete, root.cur);
+                                if (!event.repeat) { root.act(root.in-trash ? ItemAction.delete-forever : ItemAction.delete, root.cur); }
                                 return accept;
                             }
                             if (event.text == Key.Escape) {
@@ -2996,7 +3117,7 @@ export component MainWindow inherits Window {
                                 return accept;
                             }
                             // Space: hold to reveal a sensitive item; on any other item it opens the viewer.
-                            if (event.text == " " && self.held-reveal >= 0) {
+                            if (event.text == " " && (self.held-reveal >= 0 || event.repeat)) {
                                 return accept;
                             }
                             if (event.text == " " && root.cur >= 0 && root.rows[root.cur].kind == ItemKind.sensitive) {
@@ -3027,6 +3148,22 @@ export component MainWindow inherits Window {
                         Rectangle {
                             visible: root.rows.length > 0;
                             background: Theme.bg-surface;
+                        }
+                        end-drop := DropArea {
+                            x: list.x;
+                            y: list.y;
+                            width: list.width;
+                            height: list.height;
+                            enabled: root.rows-reorderable || root.reorder-offer;
+                            can-drop(event) => {
+                                root.drag-over(self.absolute-position.x + event.position.x, self.absolute-position.y + event.position.y);
+                                root.lands-last(root.payload-row(event.data), event.position.y, list.content-y, list.content-height) ? DragAction.move : DragAction.none
+                            }
+                            dropped(event) => {
+                                root.drag-done();
+                                root.row-dropped(root.payload-row(event.data), root.rows.length - 1);
+                                return DragAction.move;
+                            }
                         }
                         list := ListView {
                             x: root.list-pad - root.ring;
@@ -3064,13 +3201,13 @@ export component MainWindow inherits Window {
                                 row-drop := DropArea {
                                     enabled: root.rows-reorderable || root.reorder-offer;
                                     can-drop(event) => {
-                                        root.drag-over(self.absolute-position.y + event.position.y);
+                                        root.drag-over(self.absolute-position.x + event.position.x, self.absolute-position.y + event.position.y);
                                         row-from = root.payload-row(event.data);
                                         upper = event.position.y < self.height / 2;
                                         row-from >= 0 && row-from != i ? DragAction.move : DragAction.none
                                     }
                                     dropped(event) => {
-                                        root.edge-dir = 0;
+                                        root.drag-done();
                                         if ((row.is-header || group-first) && event.position.y < self.height / 2) {
                                             root.row-dropped-above(root.payload-row(event.data), i);
                                         } else if (group-first) {
@@ -3082,7 +3219,8 @@ export component MainWindow inherits Window {
                                     }
 
                                     DragArea {
-                                        drag-finished(action) => { root.edge-dir = 0; }
+                                        drag-finished(action) => { root.drag-done(); }
+                                        changed dragging => { if (self.dragging) { root.drag-on = true; } }
                                         allow-move: !root.in-trash;
                                         data: root.row-payload(i);
 
@@ -3102,6 +3240,9 @@ export component MainWindow inherits Window {
                                             selected: i == root.cur && items-scope.has-focus && root.kbd-focus;
                                             rename-request: root.rename-row == i ? root.rename-seq : 0;
                                             toggled => { root.cursor = i; root.group-toggled(i); }
+                                            resume: i == root.header-renaming-row && row.title == root.rename-of;
+                                            draft: root.rename-draft;
+                                            drafted(text) => { root.rename-draft = text; root.rename-of = row.title; }
                                             rename-started => { root.header-renaming-row = i; }
                                             // Leaving the field by Tab, a click or another window commits with no `rename-ended`.
                                             renamed(text) => {
@@ -3174,10 +3315,10 @@ export component MainWindow inherits Window {
                                 }
                                 // The drop target: a 2px accent line where the dragged row would land: below this row when it
                                 // comes from above, above it otherwise (the first card of a group: on the pointer's side).
-                                Rectangle {
-                                    visible: row-drop.has-drag;
+                                property <bool> last-drop: end-drop.has-drag && i == root.rows.length - 1;
+                                if row-drop.has-drag || last-drop: drop-line := Rectangle {
                                     x: root.ring;
-                                    y: lands-after ? (row.is-header ? parent.height - 1px : card.y + card.height - 1px) : 0px;
+                                    y: last-drop || lands-after ? (row.is-header ? parent.height - 1px : card.y + card.height - 1px) : 0px;
                                     width: parent.width - 2 * root.ring;
                                     height: 2px;
                                     background: Theme.accent;
@@ -3198,6 +3339,9 @@ export component MainWindow inherits Window {
                             }
                         }
 
+                        // A list that moves during a drag, by itself at an edge or by the wheel.
+                        property <length> list-seen: list.content-y;
+                        changed list-seen => { if (root.drag-live) { root.drag-scrolled(root.drag-x, root.drag-y); } }
                         list-bar := OverlayScrollbar {
                             content-y: list.content-y;
                             content-height: list.content-height;
@@ -3213,6 +3357,22 @@ export component MainWindow inherits Window {
                     // ---- Tiles ---------------------------------------------------------------------
                     Rectangle {
                         visible: root.tile;
+                        grid-end-drop := DropArea {
+                            x: grid.x;
+                            y: grid.y;
+                            width: grid.width;
+                            height: grid.height;
+                            enabled: root.rows-reorderable || root.reorder-offer;
+                            can-drop(event) => {
+                                root.drag-over(self.absolute-position.x + event.position.x, self.absolute-position.y + event.position.y);
+                                root.lands-last(root.payload-row(event.data), event.position.y, grid.content-y, grid.content-height) ? DragAction.move : DragAction.none
+                            }
+                            dropped(event) => {
+                                root.drag-done();
+                                root.row-dropped(root.payload-row(event.data), root.rows.length - 1);
+                                return DragAction.move;
+                            }
+                        }
                         grid := ListView {
                             x: root.pad - root.ring;
                             y: 0px;
@@ -3248,11 +3408,11 @@ export component MainWindow inherits Window {
                                     if root.tile-index(r, c) < root.rows.length: DropArea {
                                         enabled: root.rows-reorderable || root.reorder-offer;
                                         can-drop(event) => {
-                                            root.drag-over(self.absolute-position.y + event.position.y);
+                                            root.drag-over(self.absolute-position.x + event.position.x, self.absolute-position.y + event.position.y);
                                             root.payload-row(event.data) >= 0 && root.payload-row(event.data) != root.tile-index(r, c) ? DragAction.move : DragAction.none
                                         }
                                         dropped(event) => {
-                                            root.edge-dir = 0;
+                                            root.drag-done();
                                             root.row-dropped(root.payload-row(event.data), root.tile-index(r, c));
                                             return DragAction.move;
                                         }
@@ -3269,18 +3429,19 @@ export component MainWindow inherits Window {
                                         property <int> tile-from: -1;
                                         enabled: root.rows-reorderable || root.reorder-offer;
                                         can-drop(event) => {
-                                            root.drag-over(self.absolute-position.y + event.position.y);
+                                            root.drag-over(self.absolute-position.x + event.position.x, self.absolute-position.y + event.position.y);
                                             tile-from = root.payload-row(event.data);
                                             tile-from >= 0 && tile-from != root.tile-index(r, c) ? DragAction.move : DragAction.none
                                         }
                                         dropped(event) => {
-                                            root.edge-dir = 0;
+                                            root.drag-done();
                                             root.row-dropped(root.payload-row(event.data), root.tile-index(r, c));
                                             return DragAction.move;
                                         }
 
                                     DragArea {
-                                        drag-finished(action) => { root.edge-dir = 0; }
+                                        drag-finished(action) => { root.drag-done(); }
+                                        changed dragging => { if (self.dragging) { root.drag-on = true; } }
                                         allow-move: !root.in-trash;
                                         data: root.row-payload(root.tile-index(r, c));
                                     tile-card := MainCard {
@@ -3338,9 +3499,9 @@ export component MainWindow inherits Window {
                                     }
                                     // The drop target: a 2px accent bar where the dragged tile would land: after this tile when it
                                     // comes from before, ahead of it otherwise.
-                                    Rectangle {
-                                        visible: tile-drop.has-drag;
-                                        x: tile-drop.tile-from >= 0 && tile-drop.tile-from < root.tile-index(r, c) ? parent.width - 2px : 0px;
+                                    property <bool> last-drop: grid-end-drop.has-drag && root.tile-index(r, c) == root.rows.length - 1;
+                                    if tile-drop.has-drag || last-drop: tile-drop-line := Rectangle {
+                                        x: last-drop || (tile-drop.tile-from >= 0 && tile-drop.tile-from < root.tile-index(r, c)) ? parent.width - 2px : 0px;
                                         width: 2px;
                                         height: parent.height;
                                         background: Theme.accent;
@@ -3363,6 +3524,9 @@ export component MainWindow inherits Window {
                             }
                         }
 
+                        // A list that moves during a drag, by itself at an edge or by the wheel.
+                        property <length> grid-seen: grid.content-y;
+                        changed grid-seen => { if (root.drag-live) { root.drag-scrolled(root.drag-x, root.drag-y); } }
                         grid-bar := OverlayScrollbar {
                             content-y: grid.content-y;
                             content-height: grid.content-height;
@@ -3566,6 +3730,8 @@ export component MainWindow inherits Window {
                                 root.query-changed("");
                                 root.focus-search();
                             } else if (root.filter-count() > 0) {
+                                // The items take the place of this button.
+                                root.focus-items();
                                 if (root.filter-chips.length > 0) {
                                     root.filter-cleared();
                                 }
@@ -3579,6 +3745,7 @@ export component MainWindow inherits Window {
                             } else if (root.section == MainSection.recent) {
                                 root.privacy-settings-requested();
                             } else if (root.section == MainSection.pinned || root.section == MainSection.tag) {
+                                root.focus-items();
                                 root.open-section(0);
                             } else {
                                 root.new-item();
@@ -3751,7 +3918,7 @@ export component MainWindow inherits Window {
                             icon-only: bulk.compact;
                             tooltip: bulk.compact ? self.text : "";
                             y: (parent.height - self.height) / 2;
-                            clicked => { root.act(ItemAction.delete, root.cur); }
+                            clicked => { root.focus-items(); root.act(ItemAction.delete, root.cur); }
                         }
                         if root.in-trash: Button {
                             horizontal-stretch: 0;
@@ -3760,7 +3927,7 @@ export component MainWindow inherits Window {
                             icon-only: bulk.compact;
                             tooltip: bulk.compact ? self.text : "";
                             y: (parent.height - self.height) / 2;
-                            clicked => { root.act(ItemAction.restore, root.cur); }
+                            clicked => { root.focus-items(); root.act(ItemAction.restore, root.cur); }
                         }
                         if root.in-trash: Button {
                             horizontal-stretch: 0;
@@ -3779,7 +3946,7 @@ export component MainWindow inherits Window {
                             tooltip: @tr("Clear selection");
                             own-tooltip: true;
                             y: (parent.height - self.height) / 2;
-                            clicked => { root.clear-selection-requested(); }
+                            clicked => { root.focus-items(); root.clear-selection-requested(); }
                         }
                     }
                 }
@@ -3951,6 +4118,7 @@ export component MainWindow inherits Window {
                 }
             }
         }
+    }
     }
 
     // The items the list holds: a group header is no item, and its folded members still are (the host sets `list-total`).

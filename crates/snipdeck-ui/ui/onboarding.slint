@@ -460,7 +460,7 @@ export component OnboardingWindow inherits Window {
                                 keep-visible: true;
                                 VerticalLayout {
                                     spacing: Space.s1;
-                                    HotkeyRecorder {
+                                    recorder := HotkeyRecorder {
                                         width: 220px * SystemLook.text-scale;
                                         label: root.hotkey-names[i];
                                         keys: hk.keys;
@@ -479,7 +479,11 @@ export component OnboardingWindow inherits Window {
                                         state: hk.state;
                                         alternatives: hk.alternatives;
                                         test => { root.hotkey-test-requested(i); }
-                                        use-chord(chord) => { root.hotkey-recorded(i, chord); }
+                                        use-chord(chord, by-key) => {
+                                            // The offers go once one is taken: the shortcut's own field takes the keyboard.
+                                            if (by-key) { recorder.focus(); }
+                                            root.hotkey-recorded(i, chord);
+                                        }
                                     }
                                 }
                             }

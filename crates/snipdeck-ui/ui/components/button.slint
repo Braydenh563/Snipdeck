@@ -166,6 +166,8 @@ export component Button inherits Rectangle {
                 return reject;
             }
             if (event.text == " " || event.text == "\n") {
+                // A held key presses once: the press may hand the keyboard to another button, which it must not press.
+                if (event.repeat) { return accept; }
                 tip.close();
                 root.clicked();
                 return accept;

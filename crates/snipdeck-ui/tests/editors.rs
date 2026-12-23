@@ -169,6 +169,39 @@ fn item_editor_preview_dark_sensitive_and_in_the_users_layouts() {
     assert_golden("item-editor-preview-sensitive-dark", &render(&h));
 }
 
+/// A sensitive picture (from an imported archive): the switch says why it cannot be changed, and
+/// the preview is the masked card.
+#[test]
+fn item_editor_of_a_sensitive_image() {
+    let fill = |c: &ItemEditor, preview: bool| {
+        c.set_kind_index(4);
+        c.set_is_new(false);
+        c.set_item_title("Passport photo".into());
+        c.set_attachment_name("passport.png".into());
+        c.set_attachment_detail("1280 x 720 PNG".into());
+        c.set_sensitive(true);
+        c.set_more_open(!preview);
+        c.set_preview_on(preview);
+        c.set_preview_title("Passport photo".into());
+        c.set_preview_mask("••••••••".into());
+    };
+    for (dark, theme) in [(false, "light"), (true, "dark")] {
+        // Tall enough for the switch under "More options".
+        let h = item((560, 1100), dark);
+        fill(&h.component, false);
+        assert_golden(
+            &format!("item-editor-sensitive-image-form-{theme}"),
+            &render(&h),
+        );
+        drop(h);
+        let h = item_fit(560, dark, |c| fill(c, true));
+        assert_golden(
+            &format!("item-editor-sensitive-image-preview-{theme}"),
+            &render(&h),
+        );
+    }
+}
+
 #[test]
 fn item_editor_preview_at_225_percent_text_size() {
     let h = item((1100, 1500), false);
@@ -375,6 +408,8 @@ fn item_editor_ask_each_time_bar_and_notice() {
     assert_golden("item-editor-ask-light", &render(&h));
     let e = &h.component;
     let asked = "Hi {field:Customer|Sarah},\nyour order is on its way.\nBye {field:Customer}";
+    // "Sarah" stays as the suggested answer: ticked, so the notice says it too.
+    e.set_ask_fill_in(true);
     e.set_content(asked.into());
     e.invoke_place_selection(0, 0);
     e.invoke_ask();

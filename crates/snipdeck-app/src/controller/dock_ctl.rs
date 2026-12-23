@@ -463,7 +463,8 @@ where
     /// A use from the Panel ended with `result`: the Panel gets out of the way. A docked one
     /// collapses after a paste ([`dock_after_use`](Self::dock_after_use)); a floating one that
     /// is not pinned hides after a paste or a copy when "After a paste: hide the Panel" is on.
-    /// A pinned Panel stays, and so does one whose use did not happen.
+    /// A pinned Panel stays, and so does one whose use did not happen, and the last window when
+    /// nothing in the tray could bring it back.
     pub fn after_use(&mut self, result: &UseResult) -> Vec<Effect> {
         if self.dock_active() {
             return self.dock_after_use(result);
@@ -472,6 +473,7 @@ where
             && self.visible
             && self.settings.panel_hide_after_use
             && !self.on_top
+            && self.may_hide_by_itself()
         {
             self.hide()
         } else {

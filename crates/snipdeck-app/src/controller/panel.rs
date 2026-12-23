@@ -2,10 +2,11 @@
 //! edit / rename / delete do to a row, and how a resize or a move is clamped and remembered per
 //! monitor (DESIGN.md §5 Panel). Part of the [`Controller`]; the window is the host's.
 
-use snipdeck_core::{ItemId, ListId, UseMode, template::transform::Transform};
+use snipdeck_core::{ItemId, UseMode, template::transform::Transform};
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
 use snipdeck_store::ItemRepo;
 
+use super::main_ctl::boards::ListContents;
 use super::{Controller, Effect, Library, PanelMenu, UseResult, failed, success};
 use crate::{
     frame::{self, Edge, Monitor, Rect},
@@ -695,7 +696,7 @@ where
                 vec![Effect::OpenListEditor]
             }
             Some(ListMenuEntry::Delete) => {
-                self.panel_delete_list(id);
+                self.main_delete_list(id, ListContents::Delete);
                 Vec::new()
             }
             Some(ListMenuEntry::SortBy(sort)) => {
@@ -719,14 +720,6 @@ where
                 Vec::new()
             }
             None => Vec::new(),
-        }
-    }
-
-    /// The list and its items move to the Trash, with an Undo toast.
-    fn panel_delete_list(&mut self, id: ListId) {
-        match self.store.list(id) {
-            Ok(list) => self.trash_list(id, list.name.as_str().to_owned()),
-            Err(_) => self.show_toast(failed()),
         }
     }
 
