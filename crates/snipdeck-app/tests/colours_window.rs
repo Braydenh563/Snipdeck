@@ -31,6 +31,9 @@ use snipdeck_app::{
     binding::Binding,
     controller::Controller,
     demo,
+    dropdown_window::{DetachedDropdown, Restore},
+    frame::{Monitor, Rect},
+    placement::FakePopups,
     screenshot::write_png,
     settings::{Settings, Theme},
 };
@@ -38,7 +41,7 @@ use snipdeck_colour::{Format, Rgba8, contrast_ratio, format, ratio_text};
 use snipdeck_core::Timestamp;
 use snipdeck_store::ListRepo;
 use snipdeck_ui::{
-    ColourState, PanelWindow, SystemLook,
+    ColourState, DropdownBridge, PanelWindow, SystemLook,
     testing::{Frame, Harness},
 };
 
@@ -507,6 +510,26 @@ impl Rig {
         w.dispatch_event(WindowEvent::KeyPressed { text: text.into() });
         w.dispatch_event(WindowEvent::KeyReleased { text: text.into() });
         self.settle();
+    }
+
+    /// A key while a drop-down list is open: to the list's own window when `own` serves it (as on Windows, where that
+    /// window has the keyboard), else to the Panel, whose popup has it.
+    fn list_key(&self, own: Option<&Rc<DetachedDropdown>>, k: Key) {
+        if let Some(own) = own {
+            assert!(own.is_open(), "the list opened in its own window");
+            let list = own.window().expect("the list's window");
+            let w = list.window();
+            w.dispatch_event(WindowEvent::WindowActiveChanged(true));
+            w.dispatch_event(WindowEvent::KeyPressed {
+                text: key(k).into(),
+            });
+            w.dispatch_event(WindowEvent::KeyReleased {
+                text: key(k).into(),
+            });
+            self.settle();
+        } else {
+            self.press(&key(k));
+        }
     }
 
     fn chord(&self, modifiers: &[Key], text: &str) {
@@ -1833,105 +1856,129 @@ fn i7_the_contrast_name_and_its_ratio_do_not_run_into_each_other() {
     assert!(bad.is_empty(), "I7 {bad:?}");
 }
 
+/// Runs `check` with the drop-down lists in the Panel (the dev build) and in a window of their own (Windows), on
+/// every system: neither way may depend on the machine the test runs on.
+fn with_both_lists(check: impl Fn(&Rig, Option<&Rc<DetachedDropdown>>)) {
+    let r = rig(false, (320, 640));
+    DropdownBridge::get(&r.h.component).set_detached(false);
+    check(&r, None);
+    let r = rig(false, (320, 640));
+    let own = DetachedDropdown::new(Rc::new(FakePopups::one(Monitor {
+        taskbar: None,
+        id: Monitor::id_of("DISPLAY1", 1920, 1080),
+        work_area: Rect {
+            x: 0,
+            y: 0,
+            w: 1920,
+            h: 1040,
+        },
+        scale: 1.0,
+    })));
+    own.bind(&r.h.component, Restore::Target, |_| false);
+    check(&r, Some(&own));
+}
+
 #[test]
 fn the_saved_section_shows_saves_to_and_empties_the_list_chosen_by_keyboard() {
-    use snipdeck_store::ItemRepo as _;
-    let r = rig(false, (320, 640));
-    let chooser =
-        || ElementHandle::find_by_accessible_label(&r.h.component, "Show colours from").count();
-    assert_eq!(chooser(), 0, "nothing to choose with the home list alone");
-    let (palette, name) = save_to_new_palette(&r);
-    r.press(&key(Key::Escape));
-    assert_eq!(chooser(), 1);
-    assert_eq!(
-        r.state().get_saved().row_count(),
-        0,
-        "the home list is empty"
-    );
+    with_both_lists(|r, own| {
+        use snipdeck_store::ItemRepo as _;
+        let chooser =
+            || ElementHandle::find_by_accessible_label(&r.h.component, "Show colours from").count();
+        assert_eq!(chooser(), 0, "nothing to choose with the home list alone");
+        let (palette, name) = save_to_new_palette(r);
+        r.press(&key(Key::Escape));
+        assert_eq!(chooser(), 1);
+        assert_eq!(
+            r.state().get_saved().row_count(),
+            0,
+            "the home list is empty"
+        );
 
-    r.tab_to("Show colours from");
-    r.press(&key(Key::Return));
-    r.press(&key(Key::DownArrow));
-    r.press(&key(Key::Return));
-    assert_eq!(r.state().get_shown_list(), 1, "the palette {name}");
-    assert_eq!(r.state().get_saved().row_count(), 1);
+        r.tab_to("Show colours from");
+        r.press(&key(Key::Return));
+        r.list_key(own, Key::DownArrow);
+        r.list_key(own, Key::Return);
+        assert_eq!(r.state().get_shown_list(), 1, "the palette {name}");
+        assert_eq!(r.state().get_saved().row_count(), 1);
 
-    r.state().invoke_input_edited("#c80000".into());
-    r.settle();
-    r.chord(&[Key::Control], "s");
-    let items = r.ctl.borrow().store().items(palette).unwrap().len();
-    assert_eq!(items, 2, "Ctrl+S saves to the list shown");
-    assert_eq!(r.state().get_saved().row_count(), 2);
+        r.state().invoke_input_edited("#c80000".into());
+        r.settle();
+        r.chord(&[Key::Control], "s");
+        let items = r.ctl.borrow().store().items(palette).unwrap().len();
+        assert_eq!(items, 2, "Ctrl+S saves to the list shown");
+        assert_eq!(r.state().get_saved().row_count(), 2);
 
-    r.state().invoke_saved_cleared();
-    r.settle();
-    assert_eq!(r.ctl.borrow().store().items(palette).unwrap(), []);
-    assert_eq!(r.state().get_shown_list(), 1, "still the chosen list");
+        r.state().invoke_saved_cleared();
+        r.settle();
+        assert_eq!(r.ctl.borrow().store().items(palette).unwrap(), []);
+        assert_eq!(r.state().get_shown_list(), 1, "still the chosen list");
+    });
 }
 
 #[test]
 fn the_chooser_keeps_the_keyboard_when_it_has_nothing_else_left_to_offer() {
-    let r = rig(false, (320, 640));
-    // Into an ordinary list: it is offered while it holds a colour or is chosen.
-    r.state().invoke_input_edited("#3a7bd5".into());
-    r.state().invoke_save(0);
-    r.settle();
-    r.tab_to("Show colours from");
-    r.press(&key(Key::Return));
-    r.press(&key(Key::DownArrow));
-    r.press(&key(Key::Return));
-    assert_eq!(r.state().get_shown_list(), 1);
-    r.state().invoke_saved_cleared();
-    r.settle();
-    r.tab_to("Show colours from");
-    r.press(&key(Key::Return));
-    r.press(&key(Key::UpArrow));
-    r.press(&key(Key::Return));
-    assert_eq!(r.state().get_lists().row_count(), 1);
-    assert_eq!(r.focus_label().as_deref(), Some("Show colours from"));
-    r.chord(&[Key::Control], "s");
-    assert_eq!(r.state().get_saved().row_count(), 1, "Ctrl+S still works");
-    r.press(&key(Key::Tab));
-    assert!(r.focus_label().is_some());
-    assert_eq!(
-        ElementHandle::find_by_accessible_label(&r.h.component, "Show colours from").count(),
-        0,
-        "gone once the keyboard has moved on"
-    );
+    with_both_lists(|r, own| {
+        // Into an ordinary list: it is offered while it holds a colour or is chosen.
+        r.state().invoke_input_edited("#3a7bd5".into());
+        r.state().invoke_save(0);
+        r.settle();
+        r.tab_to("Show colours from");
+        r.press(&key(Key::Return));
+        r.list_key(own, Key::DownArrow);
+        r.list_key(own, Key::Return);
+        assert_eq!(r.state().get_shown_list(), 1);
+        r.state().invoke_saved_cleared();
+        r.settle();
+        r.tab_to("Show colours from");
+        r.press(&key(Key::Return));
+        r.list_key(own, Key::UpArrow);
+        r.list_key(own, Key::Return);
+        assert_eq!(r.state().get_lists().row_count(), 1);
+        assert_eq!(r.focus_label().as_deref(), Some("Show colours from"));
+        r.chord(&[Key::Control], "s");
+        assert_eq!(r.state().get_saved().row_count(), 1, "Ctrl+S still works");
+        r.press(&key(Key::Tab));
+        assert!(r.focus_label().is_some());
+        assert_eq!(
+            ElementHandle::find_by_accessible_label(&r.h.component, "Show colours from").count(),
+            0,
+            "gone once the keyboard has moved on"
+        );
+    });
 }
 
 /// The chooser kept only for the keyboard (the home list alone is left), with the keyboard in it.
-fn retained_chooser() -> Rig {
-    let r = rig(false, (320, 640));
+fn retain_chooser(r: &Rig, own: Option<&Rc<DetachedDropdown>>) {
     r.state().invoke_input_edited("#3a7bd5".into());
     r.state().invoke_save(0);
     r.settle();
     r.tab_to("Show colours from");
     r.press(&key(Key::Return));
-    r.press(&key(Key::DownArrow));
-    r.press(&key(Key::Return));
+    r.list_key(own, Key::DownArrow);
+    r.list_key(own, Key::Return);
     r.state().invoke_saved_cleared();
     r.settle();
     r.tab_to("Show colours from");
     r.press(&key(Key::Return));
-    r.press(&key(Key::UpArrow));
-    r.press(&key(Key::Return));
+    r.list_key(own, Key::UpArrow);
+    r.list_key(own, Key::Return);
     assert_eq!(r.state().get_lists().row_count(), 1);
-    r
 }
 
 #[test]
 fn the_retained_chooser_opens_and_closes_like_any_other() {
-    let r = retained_chooser();
-    for close in [Key::Escape, Key::Return] {
-        r.press(&key(Key::Return));
-        assert!(r.state().get_dropdown_open(), "open");
-        r.press(&key(close));
-        assert!(!r.state().get_dropdown_open(), "closed");
-        assert_eq!(r.focus_label().as_deref(), Some("Show colours from"));
-    }
-    r.press(&key(Key::Tab));
-    assert!(!r.state().get_dropdown_open());
+    with_both_lists(|r, own| {
+        retain_chooser(r, own);
+        for close in [Key::Escape, Key::Return] {
+            r.press(&key(Key::Return));
+            assert!(r.state().get_dropdown_open(), "open");
+            r.list_key(own, close);
+            assert!(!r.state().get_dropdown_open(), "closed");
+            assert_eq!(r.focus_label().as_deref(), Some("Show colours from"));
+        }
+        r.press(&key(Key::Tab));
+        assert!(!r.state().get_dropdown_open());
+    });
 }
 
 #[test]
