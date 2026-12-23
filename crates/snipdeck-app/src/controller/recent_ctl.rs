@@ -441,6 +441,8 @@ where
         };
         let now = self.clock.now();
         let mut note = None;
+        // The items of a save that makes several.
+        let mut made = Vec::new();
         let saved = match entry.kind {
             RecentKind::Text if sensitive => {
                 capture::capture_sensitive_text(&mut self.store, &to, &entry.text, now)
@@ -464,21 +466,33 @@ where
                         self.show_toast(note.unwrap_or_else(failed));
                         return;
                     }
-                    capture::capture_files(&mut self.store, &to, read.files, now)
+                    capture::capture_files(&mut self.store, &to, read.files, now).map(|items| {
+                        made = items;
+                        made.first()
+                            .map_or(Captured::Empty, |item| Captured::Saved {
+                                item: *item,
+                                list: to.name.clone(),
+                            })
+                    })
                 }
                 Ok(_) => Ok(Captured::Empty),
                 Err(e) => Err(e),
             },
         };
         let toast = match saved {
-            Ok(Captured::Saved { list, .. }) => {
-                if self.refresh_panel().is_err() {
-                    self.show_toast(failed());
+            Ok(Captured::Saved { item, list }) => {
+                if made.is_empty() {
+                    made.push(item);
                 }
-                note.unwrap_or(Toast {
+                let step = self.record_add(&made, None);
+                // Saved is saved: a refresh that fails is only logged.
+                self.refresh_logged("a save from Recent");
+                let toast = note.unwrap_or(Toast {
                     kind: ToastKind::Success,
                     message: ToastMessage::Saved { list },
-                })
+                });
+                self.show_saved_toast(toast, item, step);
+                return;
             }
             Ok(Captured::Empty) => Toast {
                 kind: ToastKind::Neutral,

@@ -5,7 +5,7 @@ Skip a step you cannot do and say which. Take a screenshot when something looks 
 
 ## How long, and in what order
 
-**134 steps. About 7 hours 45 minutes in all.** Nobody has timed it, so treat the times as estimates.
+**137 steps. About 7 hours 45 minutes in all.** Nobody has timed it, so treat the times as estimates.
 Use as many sittings as you like. Go from the top. Stop whenever you want: the most important parts come first.
 
 - **Part 1: your data (backup, restore, password, lock)**: 27 steps, about 2 hours.
@@ -853,6 +853,11 @@ cargo test -p snipdeck-store --lib write_a_version_10_library -- --ignored
 ### Step 128 · Undo after a delete in Recent, and a token dragged in (#277)
 - Change an item, then delete an entry in **Recent** and press Ctrl+Z. Expect: a message, and the item keeps your change.
 - In Notepad type `ghp_` and 36 random letters. Select it and drag it onto the Panel. Expect: it is saved as Sensitive.
+
+### Step 139 · Undo takes back the card you just added (#277)
+- Delete a card. Add a new card with **Ctrl+N** in the Panel. Press **Ctrl+Z**. Expect: the new card goes; the deleted card stays deleted.
+- Press **Ctrl+Z** again. Expect: the deleted card comes back.
+- Select two cards and add them to the paste stack. Delete both and press **Ctrl+Z**. Expect: both cards are back, and both are in the stack.
 
 ### Step 129 · Recent after a password change (#279)
 - Copy a word in Notepad, change your master password, then copy the same word again. Expect: one entry in Recent, at the top.

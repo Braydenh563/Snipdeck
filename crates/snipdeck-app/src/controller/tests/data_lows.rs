@@ -196,17 +196,21 @@ fn an_item_that_expires_in_the_trash_takes_its_draft_with_it() {
     assert!(!w.ctl.has_draft(DraftKey::Item(id)));
 }
 
-/// Undo of an added item removes it outright (it may be a secret pasted by mistake).
+/// The toast's Undo of an add the history has forgotten moves the item to the Trash: its draft stays
+/// with it, and goes when the item is deleted for good.
 #[test]
-fn undoing_an_add_from_its_toast_removes_the_items_draft() {
+fn the_draft_of_an_undone_add_goes_with_its_item_for_good() {
     let dir = tempfile::tempdir().expect("dir");
     let mut w = pasting("pasted by mistake");
     w.ctl.set_drafts(Drafts::in_data_dir(dir.path()));
     let id = paste(&mut w);
-    // The history has forgotten the step, so the toast's Undo removes the item itself.
     w.ctl.clear_history();
     park_draft(&mut w, id);
     w.ctl.main_undo();
+    assert!(!live(&w, id), "undone");
+    assert!(w.ctl.store.is_stored(Trashable::Item(id)).expect("read"));
+    assert!(w.ctl.has_draft(DraftKey::Item(id)), "in the Trash with it");
+    w.ctl.main_empty_trash();
     assert!(!w.ctl.store.is_stored(Trashable::Item(id)).expect("read"));
     assert!(!w.ctl.has_draft(DraftKey::Item(id)));
 }

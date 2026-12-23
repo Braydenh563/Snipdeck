@@ -76,6 +76,14 @@ impl PasteQueue {
         }
     }
 
+    /// `item` is not being pasted after all (its form was closed): it stays the next one, and is no
+    /// longer offered.
+    pub fn withdraw(&mut self, item: ItemId) {
+        if self.offered == Some(item) {
+            self.offered = None;
+        }
+    }
+
     /// How many items of the current run have been pasted.
     #[must_use]
     pub fn position(&self) -> usize {
@@ -132,6 +140,22 @@ impl PasteQueue {
         self.next = next.min(order.len());
         self.order = order;
         self.offered = None;
+    }
+
+    /// Whether an item of the run over `source` is offered and its paste has not started.
+    #[must_use]
+    pub fn offers(&self, source: Source) -> bool {
+        self.source == Some(source) && self.offered.is_some()
+    }
+
+    /// [`resume`](Self::resume) for a run whose items changed: an offer to a paste that has not
+    /// started stands while its item is still the next one.
+    pub fn reorder(&mut self, source: Source, order: Vec<ItemId>, next: usize) {
+        let offered = self
+            .offered
+            .filter(|id| self.source == Some(source) && order.get(next) == Some(id));
+        self.resume(source, order, next);
+        self.offered = offered;
     }
 
     /// Forgets the run; the next press starts again from the first item.

@@ -466,15 +466,15 @@ where
 
     /// "Added to Code" with Undo (the history step) and Edit (`first`, the top new item).
     fn show_added_toast(&mut self, message: ToastMessage, step: Option<u64>, first: ItemId) {
-        self.show_toast(Toast {
+        // At once, not behind an error's guard: a parked toast would drop the Undo it offers.
+        self.show_toast_now(Toast {
             kind: ToastKind::Success,
             message,
         });
-        self.undo = Some(Undo {
+        self.undo = step.map(|step| Undo {
             seq: self.toast_seq,
             step,
             adds: Some(first),
-            list: None,
         });
     }
 

@@ -17,7 +17,7 @@ to #279 and #287: all required checks and the tests on GitHub's Windows machine 
    `claude/roam-a-drag`, joined with the release branch. The owner agreed on 2026-12-23 that two older tests keep their
    made-up keys although the local secret scanner refuses them. Tested on Linux in parts, not in one run: clippy, every
    test file, 0 failures at the end. Merge at 8/8 green.
-2. **#277** (R6, R9: Undo of an add; the paste stack after an Undo): green, to be joined after group 3 with the old
+2. **#277** (R6, R9: Undo of an add; the paste stack after an Undo): joined with group 3, with the old
    made-up key. After it the picture formats (`claude/p3-picture-formats`, 3c761395, no PR; its last data-loss fix has had
    no second review) and their six Windows steps.
 

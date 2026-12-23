@@ -555,6 +555,7 @@ where
             self.show_toast(failed());
             return false;
         }
+        let step = self.record_add(&[id], made_list);
         self.remember_colour(c);
         if to == SaveTarget::NewPalette {
             self.palette_rename_offer = Some((destination.id, destination.name.clone()));
@@ -562,7 +563,7 @@ where
         if self.library_changed() {
             self.model.select_item(id);
         }
-        self.show_saved_toast_made(
+        self.show_saved_toast(
             Toast {
                 kind: ToastKind::Success,
                 message: ToastMessage::Saved {
@@ -570,7 +571,7 @@ where
                 },
             },
             id,
-            made_list,
+            step,
         );
         true
     }

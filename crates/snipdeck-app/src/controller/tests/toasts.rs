@@ -1001,7 +1001,9 @@ fn dismissing_with_nothing_on_screen_leaves_the_queue_alone() {
 fn editing_from_a_toast_brings_the_next_queued_one() {
     let mut w = world();
     let id = w.ctl.view().rows[0].id;
-    w.ctl.show_saved_toast(danger(ToastMessage::Copied), id);
+    let step = w.ctl.record_add(&[id], None);
+    w.ctl
+        .show_saved_toast(danger(ToastMessage::Copied), id, step);
     w.ctl.queue_toast(danger(ToastMessage::SettingsDamaged));
     assert_eq!(w.ctl.toast_edit(), [Effect::EditItem(id)]);
     assert_eq!(on_screen(&w), Some(ToastMessage::SettingsDamaged));
@@ -1021,7 +1023,9 @@ fn opening_the_log_from_the_crash_toast_brings_the_next_queued_one() {
 fn undoing_an_add_brings_the_next_queued_one() {
     let mut w = world();
     let id = w.ctl.view().rows[0].id;
-    w.ctl.show_saved_toast(danger(ToastMessage::Copied), id);
+    let step = w.ctl.record_add(&[id], None);
+    w.ctl
+        .show_saved_toast(danger(ToastMessage::Copied), id, step);
     w.ctl.queue_toast(danger(ToastMessage::SettingsDamaged));
     w.ctl.toast_action();
     assert_eq!(on_screen(&w), Some(ToastMessage::SettingsDamaged));
