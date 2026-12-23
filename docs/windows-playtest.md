@@ -5,7 +5,7 @@ Skip a step you cannot do and say which. Take a screenshot when something looks 
 
 ## How long, and in what order
 
-**137 steps. About 7 hours 45 minutes in all.** Nobody has timed it, so treat the times as estimates.
+**143 steps. About 8 hours in all.** Nobody has timed it, so treat the times as estimates.
 Use as many sittings as you like. Go from the top. Stop whenever you want: the most important parts come first.
 
 - **Part 1: your data (backup, restore, password, lock)**: 27 steps, about 2 hours.
@@ -634,7 +634,8 @@ cargo test -p snipdeck-store --lib write_a_version_10_library -- --ignored
 
 ### Step 38 · Pictures and files that must be refused (never run)
 - Right-click a PNG picture and choose **Save contents to Snipdeck**. Expect: an Image item.
-- Try a JPEG, a program (`.exe`), an empty file and a file over 2 MB. Expect: each says "Nothing was added…" and saves nothing.
+- Right-click a JPEG photo under 2 MB and save its contents. Expect: an Image item.
+- Try a program (`.exe`), an empty file and a file over 2 MB. Expect: each says "Nothing was added…" and saves nothing.
 - Right-click a folder. Expect: no Snipdeck entries only if Windows hides them. Tell me what you see.
 
 ### Step 39 · Several files at once (never run)
@@ -858,6 +859,25 @@ cargo test -p snipdeck-store --lib write_a_version_10_library -- --ignored
 - Delete a card. Add a new card with **Ctrl+N** in the Panel. Press **Ctrl+Z**. Expect: the new card goes; the deleted card stays deleted.
 - Press **Ctrl+Z** again. Expect: the deleted card comes back.
 - Select two cards and add them to the paste stack. Delete both and press **Ctrl+Z**. Expect: both cards are back, and both are in the stack.
+
+### Step 140 · Photos and other picture formats (picture formats)
+- Drop a phone photo (JPEG), a WebP and a BMP on the Panel. Expect: three Image items, the photo upright.
+- Paste one of them into Word. Expect: the picture.
+
+### Step 141 · An animated picture stays animated (picture formats)
+- Drop an animated GIF on the Panel. Expect: a File item. Paste it into a browser chat or a folder. Expect: it still moves.
+
+### Step 142 · Replace a picture or a file (picture formats)
+- Open an Image item, replace its picture and save. Press **Ctrl+Z**. Expect: the old picture is back. Do the same with a File item.
+
+### Step 143 · A broken picture (picture formats)
+- Copy a JPEG, open the copy in Notepad, delete the second half and save. Choose it for a new Image item and press Save. Expect: a plain reason, with the file field in view; nothing is saved.
+
+### Step 144 · Paste a screenshot (picture formats)
+- Press Windows+Shift+S, mark an area, then paste it into Snipdeck. Expect: an Image item. Tell me if the window stands still for more than a second.
+
+### Step 145 · Ten photos from Explorer (picture formats)
+- Select 10 photos under 2 MB and choose **Save contents to Snipdeck**. Expect: all ten arrive, and the window can be used meanwhile.
 
 ### Step 129 · Recent after a password change (#279)
 - Copy a word in Notepad, change your master password, then copy the same word again. Expect: one entry in Recent, at the top.

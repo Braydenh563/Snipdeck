@@ -1,6 +1,7 @@
 //! "Save contents to Snipdeck" from Explorer's right-click menu, as the running instance applies it.
 
 use snipdeck_platform::handover::{SaveBatch, SaveMode};
+use snipdeck_store::BlobStore;
 
 use super::panel_select::{files_in, tiny_png};
 use super::*;
@@ -359,4 +360,30 @@ fn a_save_while_the_panel_shows_a_palette_goes_to_an_ordinary_list_and_names_it(
         .expect("the named list exists");
     assert_ne!(home.view, snipdeck_core::ListView::Palette);
     assert!(toast.undo, "{list}");
+}
+
+#[test]
+fn an_animated_picture_is_saved_as_a_file_item_with_its_bytes() {
+    let dir = tempfile::tempdir().expect("dir");
+    let gif = crate::picture::samples::two_frame_gif([255, 0, 0, 255], [0, 0, 255, 255]);
+    let paths = files_in(&dir, &[("spin.gif", gif.as_slice())]);
+    let mut w = world();
+    w.ctl.explorer_save(&batch(SaveMode::Files, &paths, 0));
+    let view = w.ctl.view();
+    assert_eq!(view.rows[0].kind, ItemKind::File);
+    assert_eq!(view.rows[0].title, "spin.gif");
+    let formats = w.ctl.store().formats(view.rows[0].id).expect("formats");
+    let Some(Format::Files(files)) = formats.iter().next() else {
+        panic!("{formats:?}");
+    };
+    let held = w.ctl.store().read(files[0].content()).expect("read");
+    assert_eq!(held.as_ref(), gif.as_slice(), "every frame");
+    assert_eq!(
+        view.toast.expect("toast").message,
+        ToastMessage::AddedTo {
+            list: "Replies".into(),
+            count: 1
+        },
+        "the file is kept whole: nothing was saved as text"
+    );
 }

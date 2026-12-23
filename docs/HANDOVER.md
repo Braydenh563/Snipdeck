@@ -11,15 +11,15 @@
 ## Start here (written 2026-12-22, 23:50 UTC)
 
 **The finish run is nearly over.** The release branch `claude/compassionate-pascal-pod8ux` (PR #5) holds everything up
-to #279 and #287: all required checks and the tests on GitHub's Windows machine are green. Two things are not in it:
+to #279 and #287: all required checks and the tests on GitHub's Windows machine are green. Three things are not in it:
 
 1. **Group 3** (#286): #263, #282, #284, #288, #289, #290, `claude/p12-focus-rest`, `claude/roam-c-unlock` and
    `claude/roam-a-drag`, joined with the release branch. The owner agreed on 2026-12-23 that two older tests keep their
    made-up keys although the local secret scanner refuses them. Tested on Linux in parts, not in one run: clippy, every
    test file, 0 failures at the end. Merge at 8/8 green.
 2. **#277** (R6, R9: Undo of an add; the paste stack after an Undo): joined with group 3, with the old
-   made-up key. After it the picture formats (`claude/p3-picture-formats`, 3c761395, no PR; its last data-loss fix has had
-   no second review) and their six Windows steps.
+   made-up key.
+3. **The picture formats** (`claude/p3-picture-formats`), joined with #277; six Windows steps in the test guide.
 
 - **Waiting on the owner:** two questions in the session "KD Keys, typing and dock" (upload its
   30-step Windows check and first-day backup, install PowerShell); the Windows check itself; then PR #5, tag, release.
@@ -111,10 +111,8 @@ Features that exist now (user-facing list in `README.md` and `docs/user-guide.md
   history and folders of text files; export and daily backups.
 - Seven languages (en, es, de, fr, pt-BR, ja, zh-Hans); catalogues are checked by `scripts/i18n.py`.
 
-Image editing (crop, rotate, resize, redact) was cut for good (owner, 2026-11-12). Not built yet (SPEC 5.4,
-library audit 29 and 30): decoding JPEG/WebP/GIF/BMP to a stored PNG, and Replace on an existing Image or File
-item. Reason: each needs an image pipeline with new crates, or its own flow, and was outside the time boxes of the
-audit fixes. Built since: find/replace, whole-text changes, the monospace switch and line numbers for text of 16 KB
+Image editing (crop, rotate, resize, redact) was cut for good (owner, 2026-11-12). Built since: picture formats
+(JPEG, WebP, GIF and BMP kept as PNG) and Replace for an Image or File item. Built since: find/replace, whole-text changes, the monospace switch and line numbers for text of 16 KB
 or less (the editor's Text tools row; `snipdeck_core::text_tools` holds the logic).
 
 ## Crate map

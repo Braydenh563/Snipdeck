@@ -2,8 +2,9 @@
 //!
 //! The paths arrive from another process, so they are untrusted: each is only read (never run),
 //! must be a regular file of at most [`MAX_FILE_BYTES`], and becomes a Text item (valid UTF-8) or
-//! an Image item (PNG). Anything else is skipped and counted, never turned into a File item (a
-//! drop on a window does that; the menu entry says "Save", not "Attach").
+//! an Image item (PNG). An animated GIF or WebP stays a File item, as a PNG would stop it.
+//! Anything else is skipped and counted, never turned into a File item (a drop on a window does
+//! that; the menu entry says "Save", not "Attach").
 //!
 //! A file is read on a worker thread and waited for at most [`READ_WAIT`] in all: a `OneDrive`
 //! "online only" file is skipped (reading it would download it) and a mapped drive that no longer
@@ -16,12 +17,10 @@ use std::time::{Duration, Instant};
 
 use snipdeck_platform::handover::{SaveBatch, SaveMode};
 
-use crate::item_editor;
 use crate::paste_create::looks_secret;
 
-/// The largest file "Save contents to Snipdeck" reads, in bytes. Text and pictures alike; the files are
-/// read on the thread that applies the request, so the cap (times at most
-/// [`snipdeck_platform::handover::MAX_SAVE_FILES`] files) keeps that short.
+/// The largest file "Save contents to Snipdeck" reads, in bytes. Text and pictures alike; the cap (times
+/// at most [`snipdeck_platform::handover::MAX_SAVE_FILES`] files) bounds what a request can hold.
 pub const MAX_FILE_BYTES: u64 = 2 * 1024 * 1024;
 
 /// The longest `load` waits for all the files together. What is not read by then is counted as
@@ -45,6 +44,13 @@ pub enum Loaded {
         /// The PNG bytes.
         png: Vec<u8>,
     },
+    /// A new File item: an animation.
+    File {
+        /// The file name.
+        title: String,
+        /// The file's bytes.
+        bytes: Vec<u8>,
+    },
 }
 
 impl Loaded {
@@ -60,16 +66,18 @@ impl Loaded {
 /// within [`READ_WAIT`]).
 #[must_use]
 pub fn load(batch: &SaveBatch) -> (Vec<Loaded>, usize) {
-    load_within(batch, READ_WAIT, load_one)
+    load_within(batch, READ_WAIT, load_one, make)
 }
 
-/// [`load`] with the reader and the time limit given. The files are read one after another on a
-/// worker; the caller waits for each until `limit` has passed since the start, then counts the rest
-/// as skipped (the worker is left to finish on its own, reading at most one more file).
+/// [`load`] with the reader, the time limit and the maker given. The files are read one after
+/// another on a worker; the caller waits for each until `limit` has passed since the start, then
+/// counts the rest as skipped (the worker is left to finish on its own, reading at most one more
+/// file). What was read is then made into items.
 fn load_within(
     batch: &SaveBatch,
     limit: Duration,
-    read: impl Fn(SaveMode, &Path) -> Option<Loaded> + Send + 'static,
+    read: impl Fn(SaveMode, &Path) -> Option<Gathered> + Send + 'static,
+    make: impl Fn(Gathered) -> Option<Loaded>,
 ) -> (Vec<Loaded>, usize) {
     let (mode, paths): (SaveMode, Vec<PathBuf>) = (batch.mode, batch.paths.clone());
     let wanted = paths.len();
@@ -83,25 +91,42 @@ fn load_within(
         }
     });
     let deadline = Instant::now() + limit;
-    let mut loaded = Vec::new();
+    let mut read = Vec::new();
     let mut skipped = 0;
     let mut answered = 0;
     while answered < wanted {
         let wait = deadline.saturating_duration_since(Instant::now());
         match rx.recv_timeout(wait) {
-            Ok(Some(one)) => loaded.push(one),
+            Ok(Some(one)) => read.push(one),
             Ok(None) => skipped += 1,
             Err(_) => break,
         }
         answered += 1;
     }
+    // Decoding is not reading: it starts once the files are in and cannot drop one for being slow.
+    let mut loaded = Vec::new();
+    for one in read {
+        match make(one) {
+            Some(one) => loaded.push(one),
+            None => skipped += 1,
+        }
+    }
     (loaded, skipped + wanted - answered)
 }
 
-fn load_one(mode: SaveMode, path: &Path) -> Option<Loaded> {
+/// What was read of one file, before any picture is decoded.
+#[derive(Debug)]
+enum Gathered {
+    /// Nothing more to do.
+    Ready(Loaded),
+    /// A file's content.
+    Content { title: String, bytes: Vec<u8> },
+}
+
+fn load_one(mode: SaveMode, path: &Path) -> Option<Gathered> {
     match mode {
         SaveMode::Files => load_file(path),
-        SaveMode::Paths => load_path(path),
+        SaveMode::Paths => load_path(path).map(Gathered::Ready),
     }
 }
 
@@ -144,8 +169,8 @@ fn load_path(path: &Path) -> Option<Loaded> {
     })
 }
 
-/// "Save": the file's content as text or a picture.
-fn load_file(path: &Path) -> Option<Loaded> {
+/// "Save": the file's content.
+fn load_file(path: &Path) -> Option<Gathered> {
     // Look before opening: opening a device or pipe name can block.
     let meta = std::fs::metadata(path).ok()?;
     if !meta.is_file() || meta.len() == 0 || meta.len() > MAX_FILE_BYTES || content_is_remote(&meta)
@@ -159,10 +184,26 @@ fn load_file(path: &Path) -> Option<Loaded> {
     if u64::try_from(bytes.len()).ok()? > MAX_FILE_BYTES {
         return None;
     }
-    let title = title_of(path);
-    if item_editor::is_png(&bytes) {
-        return Some(Loaded::Image { title, png: bytes });
+    Some(Gathered::Content {
+        title: title_of(path),
+        bytes,
+    })
+}
+
+/// The item a file's content gives: a picture or text.
+fn make(read: Gathered) -> Option<Loaded> {
+    let (title, bytes) = match read {
+        Gathered::Ready(loaded) => return Some(loaded),
+        Gathered::Content { title, bytes } => (title, bytes),
+    };
+    if crate::picture::is_animated(&bytes) {
+        return Some(Loaded::File { title, bytes });
     }
+    // A picture that does not decode is left to the text checks, which refuse binary files.
+    let bytes = match crate::picture::still_png(bytes) {
+        Ok(png) => return Some(Loaded::Image { title, png }),
+        Err(bytes) => bytes,
+    };
     let text = String::from_utf8(bytes).ok()?;
     let text = text.strip_prefix('\u{feff}').unwrap_or(&text);
     // NUL and most other controls mean a binary file that happens to be valid UTF-8.
@@ -182,6 +223,7 @@ fn load_file(path: &Path) -> Option<Loaded> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::item_editor;
 
     #[test]
     fn a_cloud_placeholder_is_not_read_because_reading_it_downloads_it() {
@@ -208,11 +250,48 @@ mod tests {
     }
 
     #[test]
+    fn time_spent_turning_pictures_into_png_does_not_drop_files() {
+        let (loaded, skipped) = load_within(
+            &paths(&["a", "b", "c"]),
+            Duration::from_millis(300),
+            |_, p| Some(Gathered::Ready(one_text(&p.to_string_lossy()))),
+            |read| {
+                std::thread::sleep(Duration::from_millis(250));
+                make(read)
+            },
+        );
+        assert_eq!((loaded.len(), skipped), (3, 0));
+    }
+
+    #[test]
+    fn an_animated_picture_is_kept_as_a_file_rather_than_flattened() {
+        use crate::picture::samples::{two_frame_gif, two_frame_webp};
+        let dir = tempfile::tempdir().expect("dir");
+        let gif = two_frame_gif([255, 0, 0, 255], [0, 0, 255, 255]);
+        for (name, bytes) in [("spin.gif", gif), ("wave.webp", two_frame_webp())] {
+            let path = dir.path().join(name);
+            std::fs::write(&path, &bytes).expect("write");
+            let batch = SaveBatch {
+                mode: SaveMode::Files,
+                paths: vec![path],
+                left_out: 0,
+            };
+            let file = Loaded::File {
+                title: name.to_owned(),
+                bytes,
+            };
+            assert_eq!(load(&batch), (vec![file], 0), "{name}");
+        }
+    }
+
+    #[test]
     fn files_that_answer_in_time_load_in_order() {
-        let (loaded, skipped) =
-            load_within(&paths(&["a", "b", "c"]), Duration::from_secs(30), |_, p| {
-                (p != Path::new("b")).then(|| one_text(&p.to_string_lossy()))
-            });
+        let (loaded, skipped) = load_within(
+            &paths(&["a", "b", "c"]),
+            Duration::from_secs(30),
+            |_, p| (p != Path::new("b")).then(|| Gathered::Ready(one_text(&p.to_string_lossy()))),
+            make,
+        );
         assert_eq!(loaded, [one_text("a"), one_text("c")]);
         assert_eq!(skipped, 1);
     }
@@ -229,8 +308,9 @@ mod tests {
                     // A dead mapped drive: blocks until the test lets go.
                     let _ = wait.lock().expect("lock").recv();
                 }
-                Some(one_text(&p.to_string_lossy()))
+                Some(Gathered::Ready(one_text(&p.to_string_lossy())))
             },
+            make,
         );
         assert_eq!(loaded, [one_text("a")]);
         assert_eq!(skipped, 3, "the stuck file and the two after it");
@@ -310,7 +390,45 @@ mod tests {
     }
 
     #[test]
-    fn binary_empty_blank_and_other_pictures_are_skipped() {
+    fn a_picture_of_any_of_the_five_formats_is_saved_as_a_png() {
+        use crate::picture::samples::{CONVERTED, picture};
+        let dir = tempfile::tempdir().expect("dir");
+        let files: Vec<(String, Vec<u8>)> = CONVERTED
+            .into_iter()
+            .map(|f| (format!("p.{}", f.extensions_str()[0]), picture(f, 5, 3)))
+            .collect();
+        let named: Vec<(&str, &[u8])> = files
+            .iter()
+            .map(|(n, b)| (n.as_str(), b.as_slice()))
+            .collect();
+        let (loaded, skipped) = load(&batch(SaveMode::Files, &dir, &named));
+        assert_eq!((loaded.len(), skipped), (4, 0));
+        for item in loaded {
+            let Loaded::Image { title, png } = item else {
+                panic!("not a picture: {item:?}");
+            };
+            assert_eq!(item_editor::png_size(&png), Some((5, 3)), "{title}");
+        }
+    }
+
+    #[test]
+    fn a_text_file_that_starts_like_a_picture_is_still_text() {
+        let dir = tempfile::tempdir().expect("dir");
+        let b = batch(
+            SaveMode::Files,
+            &dir,
+            &[
+                ("bmw.txt", b"BMW notes: service in the glove box"),
+                ("gif.txt", b"GIF89a is the header of a GIF file"),
+            ],
+        );
+        let (loaded, skipped) = load(&b);
+        assert_eq!((loaded.len(), skipped), (2, 0));
+        assert!(loaded.iter().all(|l| matches!(l, Loaded::Text { .. })));
+    }
+
+    #[test]
+    fn binary_empty_blank_and_cut_off_pictures_are_skipped() {
         let dir = tempfile::tempdir().expect("dir");
         let b = batch(
             SaveMode::Files,
@@ -368,7 +486,9 @@ mod tests {
             .0
             .into_iter()
             .map(|l| match l {
-                Loaded::Text { title, .. } | Loaded::Image { title, .. } => title,
+                Loaded::Text { title, .. }
+                | Loaded::Image { title, .. }
+                | Loaded::File { title, .. } => title,
             })
             .collect();
         assert_eq!(titles, ["one.txt", "two.txt", "three.txt"]);

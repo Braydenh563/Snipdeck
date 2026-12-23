@@ -252,6 +252,7 @@ fn item_editor_each_kind() {
     let h = item_fit(ITEM.0, false, |c| {
         c.set_kind_index(4);
         c.set_item_title("Screenshot 14:02".into());
+        c.set_can_browse(true);
         c.set_preview(fixture::gradient());
         c.set_attachment_name("screenshot-1402.png".into());
         c.set_attachment_detail("1280 x 720 PNG, copied from the browser".into());
@@ -262,6 +263,7 @@ fn item_editor_each_kind() {
     let h = item_fit(ITEM.0, true, |c| {
         c.set_kind_index(5);
         c.set_item_title("Q3 report".into());
+        c.set_can_browse(true);
         c.set_attachment_name("report-q3-final.pdf".into());
         c.set_attachment_detail("PDF, 2.4 MB. Pasting copies the file itself.".into());
     });

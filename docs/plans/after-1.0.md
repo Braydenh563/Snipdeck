@@ -31,3 +31,4 @@ Known and left out of 1.0 on purpose. None of them loses saved data in ordinary 
 - In Main, nothing but the closed lock says that the library is locked.
 - A template with a title does not start with the keyboard in its first question.
 - Three review lows of #270 and #279: `editor_ctl.rs:731`, `editor_ctl.rs:878`, `settings_ctl.rs:634`.
+- A tag name typed but not entered while a slow picture is being saved is dropped when the save finishes.

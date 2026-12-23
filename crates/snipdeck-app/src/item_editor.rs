@@ -15,7 +15,10 @@ use snipdeck_core::{
 };
 use snipdeck_platform::system_look::HighContrast;
 
-use crate::main_window::NameError;
+use crate::{
+    main_window::NameError,
+    picture::{MAX_PICTURE_PIXELS, PictureError},
+};
 
 /// The size of one part of a long text (SPEC 5.4). The field holds one part at a time, so a
 /// keystroke re-shapes at most about this much text (M0 S3: 16 KB is the largest size at which
@@ -185,8 +188,20 @@ pub enum EditorProblem {
     },
     /// The file is empty.
     SourceEmptyFile,
-    /// An Image item needs a PNG picture.
-    SourceNotPng,
+    /// An Image item needs a picture: PNG, JPEG, WebP, GIF or BMP.
+    SourceNotPicture,
+    /// The picture is cut off or does not decode.
+    SourcePictureDamaged,
+    /// The picture has more pixels than [`crate::picture::MAX_PICTURE_PIXELS`].
+    SourcePictureTooManyPixels {
+        /// The limit in megapixels.
+        max_mp: u64,
+    },
+    /// The PNG made of the picture would be over the attachment limit.
+    SourcePictureTooLarge {
+        /// The limit in MB.
+        max_mb: u64,
+    },
     /// The file's name cannot be kept (Windows does not allow it).
     SourceBadName,
     /// A new tag's name is refused.
@@ -918,7 +933,7 @@ pub struct Source {
     pub kind: ItemKind,
     /// The file's name.
     pub name: String,
-    /// Its bytes.
+    /// Its bytes; for an Image item, the PNG of the picture.
     pub bytes: Vec<u8>,
 }
 
@@ -927,14 +942,13 @@ const PNG_SIGNATURE: [u8; 8] = [0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A];
 
 /// Reads the file at `path` for an Image or File item. The path is canonicalised (so a link is
 /// followed to what it names), must exist and be a regular file within the size limit, and an
-/// image must be a PNG.
+/// image must be a picture [`crate::picture`] takes, which comes back as PNG.
 ///
 /// # Errors
 ///
 /// A `Source…` [`EditorProblem`].
 pub fn read_source(kind: ItemKind, path: &str) -> Result<Source, EditorProblem> {
-    // Explorer's "Copy as path" puts quotes around the path.
-    let path = path.trim().trim_matches('"').trim();
+    let path = typed_path(path);
     if path.is_empty() {
         return Err(EditorProblem::SourceEmpty);
     }
@@ -962,10 +976,32 @@ pub fn read_source(kind: ItemKind, path: &str) -> Result<Source, EditorProblem> 
     if bytes.is_empty() {
         return Err(EditorProblem::SourceEmptyFile);
     }
-    if kind == ItemKind::Image && !is_png(&bytes) {
-        return Err(EditorProblem::SourceNotPng);
-    }
+    let bytes = if kind == ItemKind::Image {
+        crate::picture::into_png(bytes).map_err(|(why, _)| picture_problem(why))?
+    } else {
+        bytes
+    };
     Ok(Source { kind, name, bytes })
+}
+
+/// The path as typed, without blanks or the quotes Explorer's "Copy as path" puts around it.
+#[must_use]
+pub fn typed_path(path: &str) -> &str {
+    path.trim().trim_matches('"').trim()
+}
+
+/// Why a chosen picture is refused.
+fn picture_problem(why: PictureError) -> EditorProblem {
+    match why {
+        PictureError::NotAPicture => EditorProblem::SourceNotPicture,
+        PictureError::Damaged => EditorProblem::SourcePictureDamaged,
+        PictureError::TooManyPixels => EditorProblem::SourcePictureTooManyPixels {
+            max_mp: MAX_PICTURE_PIXELS / 1_000_000,
+        },
+        PictureError::TooLargeAsPng => EditorProblem::SourcePictureTooLarge {
+            max_mb: max_attachment_bytes().div_ceil(1024 * 1024),
+        },
+    }
 }
 
 /// The "file too large" problem for `limit` bytes. The limit is a little under a whole number of
@@ -1663,7 +1699,47 @@ mod tests {
     }
 
     #[test]
-    fn an_image_source_must_be_a_png() {
+    fn a_picture_file_of_any_of_the_five_formats_is_read_as_a_png() {
+        use crate::picture::samples::{CONVERTED, picture};
+        let dir = tempfile::tempdir().expect("dir");
+        for format in CONVERTED {
+            let file = dir.path().join("photo.bin");
+            let bytes = picture(format, 6, 4);
+            fs::write(&file, &bytes).expect("write");
+            let path = file.to_str().expect("utf8");
+            let source = read_source(ItemKind::Image, path).expect("a picture");
+            assert_eq!(png_size(&source.bytes), Some((6, 4)), "{format:?}");
+            assert!(is_png(&source.bytes), "{format:?}");
+            // A File item keeps the file as it is.
+            let kept = read_source(ItemKind::File, path).expect("a file");
+            assert_eq!(kept.bytes, bytes, "{format:?}");
+        }
+    }
+
+    #[test]
+    fn a_picture_that_cannot_be_taken_says_why() {
+        use crate::picture::samples::{huge, picture};
+        use image::ImageFormat;
+        let dir = tempfile::tempdir().expect("dir");
+        let file = dir.path().join("p");
+        let refused = |bytes: &[u8]| {
+            fs::write(&file, bytes).expect("write");
+            read_source(ItemKind::Image, file.to_str().expect("utf8")).expect_err("refused")
+        };
+        assert_eq!(refused(b"%PDF-1.7"), EditorProblem::SourceNotPicture);
+        let jpeg = picture(ImageFormat::Jpeg, 32, 32);
+        assert_eq!(
+            refused(&jpeg[..jpeg.len() / 2]),
+            EditorProblem::SourcePictureDamaged
+        );
+        assert_eq!(
+            refused(&huge(ImageFormat::Bmp)),
+            EditorProblem::SourcePictureTooManyPixels { max_mp: 50 }
+        );
+    }
+
+    #[test]
+    fn an_image_source_must_be_a_picture() {
         let dir = tempfile::tempdir().expect("dir");
         let png = dir.path().join("p.png");
         fs::write(
@@ -1673,10 +1749,10 @@ mod tests {
         .expect("write");
         assert!(read_source(ItemKind::Image, png.to_str().expect("utf8")).is_ok());
         let fake = dir.path().join("fake.png");
-        fs::write(&fake, b"GIF89a not a png").expect("write");
+        fs::write(&fake, b"not a picture").expect("write");
         assert_eq!(
             read_source(ItemKind::Image, fake.to_str().expect("utf8")),
-            Err(EditorProblem::SourceNotPng)
+            Err(EditorProblem::SourceNotPicture)
         );
         // The same file is a fine File item.
         assert!(read_source(ItemKind::File, fake.to_str().expect("utf8")).is_ok());
@@ -1684,7 +1760,7 @@ mod tests {
         fs::write(&fake, PNG_SIGNATURE).expect("write");
         assert_eq!(
             read_source(ItemKind::Image, fake.to_str().expect("utf8")),
-            Err(EditorProblem::SourceNotPng)
+            Err(EditorProblem::SourcePictureDamaged)
         );
     }
 

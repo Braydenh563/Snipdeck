@@ -854,6 +854,8 @@ export component ItemEditor inherits Window {
     // F1: the user guide.
     callback help-requested();
     callback delete-requested();
+    // A question came up while a Save waits for its picture: that Save must not finish behind it.
+    callback save-held();
     callback remove-formatting-requested();
     callback tag-toggled(index: int);
     // A new tag name was entered; the host creates it and adds it to `tags` (ticked).
@@ -1168,10 +1170,25 @@ export component ItemEditor inherits Window {
     property <bool> show-errors: false;
     property <bool> content-missing: root.text-kind && root.content == "";
     property <bool> source-missing: !root.text-kind && root.is-new && root.source-path == "";
+    property <string> source-label: root.is-new
+        ? (root.kind-index == 4 ? @tr("Picture file") : @tr("File"))
+        : (root.kind-index == 4 ? @tr("Replace picture") : @tr("Replace file"));
     property <string> content-shown-error: root.content-error != "" ? root.content-error
         : (root.show-errors && root.content-missing) ? @tr("Add some text, or cancel.") : "";
     property <string> source-shown-error: root.source-error != "" ? root.source-error
         : (root.show-errors && root.source-missing) ? @tr("Choose a file, or cancel.") : "";
+    // Under the path field, and read out with it.
+    property <string> source-help: root.is-new
+        ? (root.kind-index == 4
+            ? @tr("A PNG, JPEG, WebP, GIF or BMP picture. Snipdeck keeps its own copy as PNG; of an animated one, only the first frame.")
+            : @tr("Snipdeck keeps its own copy of the file."))
+        : root.source-path != ""
+            ? (root.kind-index == 4
+                ? @tr("Saving replaces the picture with this file. Of an animated one, only the first frame is kept.")
+                : @tr("Saving replaces the stored file with this one."))
+            : (root.kind-index == 4
+                ? @tr("Leave empty to keep this picture. A new one can be PNG, JPEG, WebP, GIF or BMP; of an animated one, only the first frame is kept.")
+                : @tr("Leave empty to keep this file."));
     property <[PlaceholderHelp]> placeholders: [
         { token: "{field:Name}", help: @tr("Asks for a value each time") },
         { token: "{choice:Name|a|b}", help: @tr("Asks you to pick one of the options") },
@@ -1229,11 +1246,16 @@ export component ItemEditor inherits Window {
         title-field.focus();
         root.reveal-field(title-field.absolute-position.y, title-field.height);
     }
+    // The path field may already hold the cursor and be scrolled away, so it is asked for again each time.
+    function show-source-error() {
+        root.preview-on = false;
+        root.source-focus-request += 1;
+    }
     changed content-error => { if (root.content-error != "") { root.show-content-error(); } }
     // The text comes first in reading order: with both refused, the cursor goes to the text.
-    changed title-error => { if (root.title-error != "") { if (root.content-error != "") { root.leave-preview(); } else { root.show-title-error(); } } }
+    changed title-error => { if (root.title-error != "") { if (root.content-error != "" || root.source-error != "") { root.leave-preview(); } else { root.show-title-error(); } } }
     changed privacy-error => { if (root.privacy-error != "") { root.leave-preview(); } }
-    changed source-error => { if (root.source-error != "") { root.leave-preview(); } }
+    changed source-error => { if (root.source-error != "") { root.show-source-error(); } }
     // A name typed in "New tag" becomes a tag (Enter, the Add button, or Save with the name still in the field).
     function commit-new-tag() -> bool {
         if (new-tag.text != "") {
@@ -1298,10 +1320,11 @@ export component ItemEditor inherits Window {
             }
         }
         if (root.content-missing || root.source-missing || root.content-error != "" || root.title-error != "" || root.source-error != "") {
-            root.leave-preview();
             // The first refusal in reading order: the text sits above the title.
             if (root.content-missing || root.content-error != "") {
                 root.show-content-error();
+            } else if (root.source-missing || root.source-error != "") {
+                root.show-source-error();
             } else if (root.title-error != "") {
                 root.show-title-error();
             }
@@ -1311,6 +1334,7 @@ export component ItemEditor inherits Window {
     }
     function request-cancel() {
         if (root.dirty) {
+            root.save-held();
             root.discard-open = true;
         } else {
             root.cancel-requested();
@@ -1478,7 +1502,21 @@ export component ItemEditor inherits Window {
                     // The content: text for kinds 0 to 3, what the item holds for image and file. One slot, so the
                     // text field exists whatever the kind (a field inside an `if` cannot be focused from here).
                     content-slot := Rectangle {
-                        height: root.text-kind ? text-col.preferred-height : attachment.preferred-height;
+                        height: root.text-kind ? text-col.preferred-height : attachment.preferred-height
+                            + (self.error-shown ? max(0px, error-measure.preferred-height - Type.line-sm) : 0px);
+                        // The same count misses the wrapped lines of the path field's refusal, so they are measured here,
+                        // at about the width it has there (Browse beside the field, the warning icon before the text).
+                        error-measure := Text {
+                            visible: false;
+                            x: 0px;
+                            y: 0px;
+                            width: max(0px, parent.width - (root.can-browse ? 140px : 20px));
+                            text: root.source-shown-error;
+                            font-family: Fonts.sans;
+                            font-size: Type.sm;
+                            wrap: word-wrap;
+                        }
+                        property <bool> error-shown: !root.text-kind && root.source-shown-error != "";
                         // No `clip` here: a clipping Rectangle between the field and the scroll view makes Slint skip the
                         // field when Tab-ing while it is scrolled out of view (see focus_traversal_repro.rs).
 
@@ -1846,37 +1884,6 @@ export component ItemEditor inherits Window {
                             width: parent.width;
                             spacing: Space.s2;
                             visible: !root.text-kind;
-                            if !root.text-kind && root.is-new: FormField {
-                                label: root.kind-index == 4 ? @tr("Picture file") : @tr("File");
-                                helper: root.kind-index == 4
-                                    ? @tr("A PNG picture. Snipdeck keeps its own copy.")
-                                    : @tr("Snipdeck keeps its own copy of the file.");
-                                HorizontalLayout {
-                                    spacing: Space.s2;
-                                    source-field := TextField {
-                                        horizontal-stretch: 1;
-                                        label: root.kind-index == 4 ? @tr("Picture file") : @tr("File");
-                                        placeholder: @tr("Path to the file");
-                                        error: root.source-shown-error;
-                                        text <=> root.source-path;
-                                        focus-request: root.source-focus-request;
-                                        edited(t) => { root.touch(); }
-                                        accepted(t) => { root.try-save(); }
-                                        changed has-focus => {
-                                            if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
-                                        }
-                                    }
-                                    if root.can-browse: Button {
-                                        y: 0;
-                                        text: @tr("Browse…");
-                                        a11y-label: @tr("Browse for a file");
-                                        clicked => { root.browse-requested(); }
-                                        changed has-focus => {
-                                            if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
-                                        }
-                                    }
-                                }
-                            }
                             if !root.text-kind && !root.is-new && root.kind-index == 4: Rectangle {
                                 height: 200px;
                                 background: Theme.bg-sunken;
@@ -1911,6 +1918,53 @@ export component ItemEditor inherits Window {
                                 font-size: Type.sm;
                                 wrap: word-wrap;
                                 min-height: self.preferred-height;
+                            }
+                            if !root.text-kind: FormField {
+                                label: root.source-label;
+                                property <int> asked-for: root.source-focus-request;
+                                changed asked-for => { root.reveal-field(self.absolute-position.y, self.height); }
+                                HorizontalLayout {
+                                    spacing: Space.s2;
+                                    source-field := TextField {
+                                        horizontal-stretch: 1;
+                                        label: root.source-label;
+                                        placeholder: @tr("Path to the file");
+                                        error: root.source-shown-error;
+                                        description: root.source-help;
+                                        text <=> root.source-path;
+                                        focus-request: root.source-focus-request;
+                                        edited(t) => { root.touch(); }
+                                        accepted(t) => { root.try-save(); }
+                                        changed has-focus => {
+                                            if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                                        }
+                                    }
+                                    if root.can-browse: Button {
+                                        y: 0;
+                                        text: @tr("Browse…");
+                                        a11y-label: @tr("Browse for a file");
+                                        clicked => { root.browse-requested(); }
+                                        changed has-focus => {
+                                            if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                                        }
+                                    }
+                                }
+                                // Not `helper`: the editor takes this block's preferred height, which counts a wrapped line
+                                // as one unless the height is bound to the text at its width.
+                                Rectangle {
+                                    height: source-help-text.preferred-height;
+                                    source-help-text := Text {
+                                        x: 0;
+                                        y: 0;
+                                        width: parent.width;
+                                        text: root.source-help;
+                                        color: Theme.text-secondary;
+                                        font-family: Fonts.sans;
+                                        font-size: Type.sm;
+                                        wrap: word-wrap;
+                                        accessible-role: none;
+                                    }
+                                }
                             }
                         }
 

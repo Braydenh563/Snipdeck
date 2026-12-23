@@ -1238,6 +1238,32 @@ fn a_drop_to_a_given_list_targets_that_list() {
 }
 
 #[test]
+fn what_a_drop_job_decided_is_stored_without_being_decoded_again() {
+    use crate::drop_read::{ReadDone, ReadFile};
+    let dir = tempfile::tempdir().expect("dir");
+    let mut w = world();
+    let paths = files_in(&dir, &[("p.jpg", b"1")]);
+    let mut run = w
+        .ctl
+        .drop_begin(&paths, Origin::Panel, None)
+        .expect("a drop to read");
+    drop(run.next_job());
+    // Bytes that would decode as a picture, handed over as a file: they are taken at their word.
+    let jpeg = crate::picture::samples::picture(image::ImageFormat::Jpeg, 5, 3);
+    let done = ReadDone {
+        read: vec![Some(ReadFile {
+            name: "p.jpg".to_owned(),
+            bytes: jpeg,
+            kind: ItemKind::File,
+        })],
+        rest: Vec::new(),
+    };
+    assert!(w.ctl.drop_read_done(run, done).is_none());
+    let top = w.ctl.view().rows[0].id;
+    assert_eq!(w.ctl.store().item(top).expect("item").kind, ItemKind::File);
+}
+
+#[test]
 fn a_drop_read_in_two_chunks_is_one_step_with_the_first_file_on_top() {
     use crate::drop_read::ReadDone;
     let dir = tempfile::tempdir().expect("dir");

@@ -1847,6 +1847,66 @@ fn browse_fills_the_path_from_the_file_dialog() {
     });
 }
 
+#[test]
+fn an_existing_image_item_takes_a_replacement_picture() {
+    on_ui_thread(|| {
+        let r = rig();
+        let files = tempfile::tempdir().expect("dir");
+        let bmp = |w: u32| {
+            let path = files.path().join(format!("{w}.bmp"));
+            image::RgbImage::from_pixel(w, 2, image::Rgb([10, 200, 30]))
+                .save(&path)
+                .expect("bmp");
+            path.to_str().expect("utf8").to_owned()
+        };
+        menu(&r, "New item");
+        let ed = r.ed();
+        title_first(&ed);
+        click(
+            ed.window(),
+            &find(&ed, "Image", AccessibleRole::RadioButton),
+        );
+        ed.set_source_path(bmp(4).into());
+        ed.set_item_title("Logo".into());
+        settle();
+        save(&ed);
+        assert!(!r.editor_shown());
+        let id = r.id("Logo");
+        r.ctl.borrow_mut().open_item_editor(id);
+        r.editor.redraw();
+        let ed = r.ed();
+        assert_eq!(ed.get_source_path(), "");
+        let field = find(&ed, "Replace picture", AccessibleRole::TextInput);
+        let said = || {
+            field
+                .accessible_description()
+                .unwrap_or_default()
+                .to_string()
+        };
+        assert!(
+            said().starts_with("Leave empty to keep this picture."),
+            "{}",
+            said()
+        );
+        ed.set_source_path(bmp(7).into());
+        settle();
+        assert!(
+            said().starts_with("Saving replaces the picture"),
+            "{}",
+            said()
+        );
+        save(&ed);
+        assert!(!r.editor_shown());
+        r.ctl.borrow_mut().open_item_editor(id);
+        r.editor.redraw();
+        assert!(
+            r.ed().get_attachment_detail().contains('7'),
+            "the new width: {}",
+            r.ed().get_attachment_detail()
+        );
+    });
+}
+
 // ---- Sensitive, large text ----------------------------------------------------------------
 
 #[test]

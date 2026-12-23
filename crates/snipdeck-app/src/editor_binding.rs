@@ -520,6 +520,7 @@ where
                 return;
             };
             crate::trace!("callback editor delete-requested");
+            core.controller.borrow_mut().item_editor_hold_save();
             core.act(Controller::item_editor_delete);
         });
         self.wire_content(w);
@@ -537,6 +538,12 @@ where
         });
         self.wire_trigger(w);
         let core = Rc::downgrade(self);
+        w.on_save_held(move || {
+            if let Some(core) = core.upgrade() {
+                core.controller.borrow_mut().item_editor_hold_save();
+            }
+        });
+        let core = Rc::downgrade(self);
         w.on_edited(move || {
             let Some(core) = core.upgrade() else {
                 return;
@@ -553,6 +560,7 @@ where
                 return;
             };
             crate::trace!("callback editor browse-requested");
+            core.controller.borrow_mut().item_editor_hold_save();
             if let Some(w) = weak.upgrade() {
                 core.browse(&w);
             }
@@ -569,6 +577,7 @@ where
             {
                 // The window stays up asking; if the app dies there, the draft is current.
                 core.autosave_now();
+                core.controller.borrow_mut().item_editor_hold_save();
                 w.set_discard_open(true);
                 return CloseRequestResponse::KeepWindowShown;
             }

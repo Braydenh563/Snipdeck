@@ -9,6 +9,7 @@ use snipdeck_core::{
 };
 use snipdeck_store::{BlobStore, BoardRepo, ItemRepo, ListRepo};
 
+use crate::drop_read::ReadFile;
 use crate::{controller::Library, paste_create::kind_of_text};
 
 /// The largest text a capture saves (SPEC 5.4: over 5 MB is rejected with a toast).
@@ -325,8 +326,11 @@ pub fn capture_image<L: Library>(
 }
 
 /// Saves files (name and bytes, already read) as new items at the top of `list`, the first on
-/// top: a PNG file becomes an Image item, anything else a File item named like the file. Returns
+/// top: a picture ([`crate::picture`]) becomes an Image item holding its PNG, anything else (a
+/// picture that does not decode too) a File item named like the file. Returns
 /// the new items, top first; none for no files.
+///
+/// Nothing is decoded here: whoever read the files did that ([`ReadFile::converted`]).
 ///
 /// # Errors
 ///
@@ -334,18 +338,16 @@ pub fn capture_image<L: Library>(
 pub fn capture_files<L: Library>(
     library: &mut L,
     list: &Destination,
-    files: Vec<(String, Vec<u8>)>,
+    files: Vec<ReadFile>,
     now: Timestamp,
 ) -> snipdeck_store::Result<Vec<ItemId>> {
     let mut made = Vec::new();
     library.atomically(|batch| {
         // Last first, so the first file ends up on top.
-        for (name, bytes) in files.into_iter().rev() {
-            let png = crate::item_editor::is_png(&bytes);
-            let kind = if png { ItemKind::Image } else { ItemKind::File };
+        for ReadFile { name, bytes, kind } in files.into_iter().rev() {
             let item = Item::new(list.id, name.clone(), kind, now);
             let content = batch.put(bytes)?;
-            let format = if png {
+            let format = if kind == ItemKind::Image {
                 Format::Png(content)
             } else {
                 Format::Files(vec![FileEntry::new(&name, content)?])
@@ -588,7 +590,60 @@ mod tests {
     }
 
     #[test]
-    fn any_file_type_is_saved_and_only_a_png_becomes_an_image_item() {
+    fn an_animated_picture_is_kept_as_the_file_it_is() {
+        use crate::picture::samples::{two_frame_gif, two_frame_webp};
+        let (mut store, notes, _) = library();
+        let list = dest(&store, notes);
+        let gif = two_frame_gif([255, 0, 0, 255], [0, 0, 255, 255]);
+        for (name, bytes) in [("spin.gif", gif), ("wave.webp", two_frame_webp())] {
+            let saved = capture_files(
+                &mut store,
+                &list,
+                vec![ReadFile::converted(name.to_owned(), bytes.clone())],
+                now(),
+            )
+            .expect("saved");
+            let [item] = saved[..] else {
+                panic!("{saved:?}");
+            };
+            assert_eq!(store.item(item).expect("item").kind, ItemKind::File);
+            let formats = store.formats(item).expect("formats");
+            let Some(Format::Files(files)) = formats.iter().next() else {
+                panic!("{formats:?}");
+            };
+            let held = store.read(files[0].content()).expect("read");
+            assert_eq!(held.as_ref(), bytes.as_slice(), "{name}: every frame");
+        }
+    }
+
+    #[test]
+    fn a_picture_file_becomes_an_image_item_holding_a_png() {
+        use crate::picture::samples::{CONVERTED, picture};
+        let (mut store, notes, _) = library();
+        let to = dest(&store, notes);
+        let files = CONVERTED
+            .into_iter()
+            .map(|f| {
+                let name = format!("p.{}", f.extensions_str()[0]);
+                ReadFile::converted(name, picture(f, 5, 3))
+            })
+            .collect();
+        capture_files(&mut store, &to, files, now()).expect("saved");
+        let items = store.items(notes).expect("items");
+        assert_eq!(items.len(), 4);
+        for item in items {
+            assert_eq!(item.kind, ItemKind::Image, "{}", item.title);
+            let formats = store.formats(item.id).expect("formats");
+            let Some(Format::Png(content)) = formats.iter().next() else {
+                panic!("{}: not stored as PNG", item.title);
+            };
+            let png = snipdeck_store::BlobStore::read(&store, content).expect("read");
+            assert_eq!(crate::item_editor::png_size(&png), Some((5, 3)));
+        }
+    }
+
+    #[test]
+    fn any_file_type_is_saved_and_only_a_whole_picture_becomes_an_image_item() {
         let (mut store, notes, _) = library();
         let to = dest(&store, notes);
         let mut png = Vec::new();
@@ -599,13 +654,15 @@ mod tests {
             .write_header()
             .and_then(|mut w| w.write_image_data(&[1, 2, 3]))
             .expect("png");
-        let files = vec![
+        let files = [
             ("shot.png".to_owned(), png),
             ("photo.jpg".to_owned(), vec![0xFF, 0xD8, 0xFF, 1]),
             ("clip.webp".to_owned(), b"RIFFxxxxWEBP".to_vec()),
             ("data.bin".to_owned(), vec![0, 1, 2]),
             ("Makefile".to_owned(), b"all:".to_vec()),
-        ];
+        ]
+        .map(|(name, bytes)| ReadFile::converted(name, bytes))
+        .to_vec();
         let made = capture_files(&mut store, &to, files, now()).expect("saved");
         let items = store.items(notes).expect("items");
         let ids: Vec<_> = items.iter().map(|i| i.id).collect();
