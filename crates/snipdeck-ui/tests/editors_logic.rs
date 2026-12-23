@@ -857,6 +857,19 @@ ui_tests! {
         assert!(!take(&log).contains(&"cancel".to_string()));
     }
 
+    fn the_discard_question_holds_a_save_that_is_still_waiting_and_a_clean_editor_does_not_ask() {
+        let (ui, _log) = item_editor();
+        let held = Rc::new(std::cell::Cell::new(0));
+        let h = held.clone();
+        ui.on_save_held(move || h.set(h.get() + 1));
+        press_key(&ui, Key::Escape);
+        assert_eq!(held.get(), 0, "nothing to ask about");
+        type_text(ui.window(), "x");
+        press_key(&ui, Key::Escape);
+        assert!(ui.get_discard_open());
+        assert_eq!(held.get(), 1);
+    }
+
     // Audit 6 row 65: "Keep editing" puts the keyboard back in a field, not on the bare key scope.
     fn keep_editing_puts_the_keyboard_back_in_a_field() {
         let (ui, _log) = item_editor();

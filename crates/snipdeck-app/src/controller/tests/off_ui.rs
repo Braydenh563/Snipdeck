@@ -254,3 +254,23 @@ fn a_file_browsed_to_while_a_picture_is_read_is_not_lost() {
     assert!(w.ctl.item_editor_open());
     assert_eq!(kinds(&w).len(), 4);
 }
+
+/// Cancel asks first when something changed; the answer must not come after the save.
+#[test]
+fn a_question_asked_while_a_picture_is_read_stops_that_save() {
+    let dir = tempfile::tempdir().expect("dir");
+    let paths = files_in(&dir, &[("p.jpg", &picture(ImageFormat::Jpeg, 6, 4))]);
+    let mut w = world();
+    let input = image_from(&mut w, &paths[0]);
+    let held = Held::of(&mut w);
+    w.ctl.item_editor_save(&input);
+    w.ctl.item_editor_hold_save();
+    held.finish(&mut w);
+    assert!(w.ctl.item_editor_open(), "the question is still open");
+    assert_eq!(kinds(&w).len(), 4, "nothing was saved behind it");
+    // "Keep editing", then Save again.
+    w.ctl.item_editor_save(&input);
+    held.finish(&mut w);
+    assert!(!w.ctl.item_editor_open());
+    assert_eq!(kinds(&w).len(), 5);
+}

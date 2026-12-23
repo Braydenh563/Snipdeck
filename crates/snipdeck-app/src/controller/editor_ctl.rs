@@ -661,6 +661,14 @@ where
         true
     }
 
+    /// Another choice is on the way (the discard question, Move to Trash, the file dialog): a Save
+    /// still waiting for its picture is dropped, and the editor stays with everything in it.
+    pub fn item_editor_hold_save(&mut self) {
+        if let Some(slot) = self.item_editor.as_mut() {
+            slot.awaiting = None;
+        }
+    }
+
     /// A field was edited: refusals no longer apply.
     pub fn item_editor_edited(&mut self) {
         let Some(slot) = self.item_editor.as_mut() else {

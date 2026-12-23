@@ -854,6 +854,8 @@ export component ItemEditor inherits Window {
     // F1: the user guide.
     callback help-requested();
     callback delete-requested();
+    // A question came up while a Save waits for its picture: that Save must not finish behind it.
+    callback save-held();
     callback remove-formatting-requested();
     callback tag-toggled(index: int);
     // A new tag name was entered; the host creates it and adds it to `tags` (ticked).
@@ -1332,6 +1334,7 @@ export component ItemEditor inherits Window {
     }
     function request-cancel() {
         if (root.dirty) {
+            root.save-held();
             root.discard-open = true;
         } else {
             root.cancel-requested();
