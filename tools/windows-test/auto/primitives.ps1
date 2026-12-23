@@ -903,10 +903,17 @@ function Start-AutoAppAgain($Ctx, [string[]]$Arguments) {
     $null = Start-Process -FilePath $exe -ArgumentList $Arguments -WorkingDirectory (Join-Path $Ctx.RepoRoot $Ctx.Spike.dir) -PassThru
 }
 
-# Runs a command line of the form "program" arguments, as Explorer does with the command of a menu entry.
-function Invoke-AutoCommandLine([string]$Line) {
+# Runs the command of the app's Explorer entry, as Explorer does. That command cannot name a library (it refuses --data-dir), so
+# it goes to the usual one: %LOCALAPPDATA%\Snipdeck. For this one start that is the test library, never the owner's own.
+function Invoke-AutoCommandLine([string]$Line, [string]$Library) {
     if ($Line -notmatch '^\s*"([^"]+)"\s*(.*)$') { throw "not a command line: $Line" }
-    $null = Start-Process -FilePath $Matches[1] -ArgumentList $Matches[2] -PassThru
+    $program = $Matches[1]; $rest = $Matches[2]
+    if ((Split-Path -Leaf $Library) -ne 'Snipdeck' -or -not (Test-Path -LiteralPath (Join-Path $Library 'snipdeck.db'))) { throw "not a test library: $Library" }
+    $own = $env:LOCALAPPDATA
+    try {
+        $env:LOCALAPPDATA = Split-Path -Parent ([IO.Path]::GetFullPath($Library))
+        $null = Start-Process -FilePath $program -ArgumentList $rest -PassThru
+    } finally { $env:LOCALAPPDATA = $own }
 }
 
 # A plain window with a text box, in a program of its own, that can be closed without asking whether to save.

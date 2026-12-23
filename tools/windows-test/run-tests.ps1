@@ -388,6 +388,8 @@ function Read-LogTail([string]$Path, [int]$Lines = 15) {
 
 function Start-App($SpikeDef, $Norm) {
     Stop-App
+    # The real app without a test library (or the demo, which has none) would open the owner's own.
+    if ([string]$SpikeDef.exe -eq 'snipdeck-app' -and -not (@($Norm.argList) -match '^--(data-dir|demo)$')) { throw "$($SpikeDef.id): the app must not be started without a test library" }
     $dir = Join-Path $RepoRoot $SpikeDef.dir
     if ($DryRun) {
         $fake = [pscustomobject]@{ HasExited = $false; Id = 4242; ExitCode = 0 }
@@ -785,20 +787,22 @@ function Get-QcDataDir { return (Join-Path $OutRoot 'qc-data') }
 
 # The test library of this run: the 1.0 check has its own four (rc-a to rc-d), and starts on the first.
 function Get-RunDataDir {
-    if ($script:State -and $script:State.mode -eq 'release') { return (Join-Path $OutRoot 'rc-a') }
+    if ($script:State -and $script:State.mode -eq 'release') { return (Join-Path (Join-Path $OutRoot 'rc-a') 'Snipdeck') }
     return (Get-QcDataDir)
 }
 
-# New libraries for a new 1.0 check: the same settings in each, and the prepared backup in the first.
+# New libraries for a new 1.0 check: the same settings in each, and the prepared backup in the first. The folder is named
+# Snipdeck so that step 22 can make its parent the LOCALAPPDATA of one start (Invoke-AutoCommandLine).
 function New-ReleaseLibraries {
     $from = Join-Path $Here 'release'
     foreach ($lib in 'rc-a', 'rc-b', 'rc-c', 'rc-d') {
         $dir = Join-Path $OutRoot $lib
         if (Test-Path -LiteralPath $dir) { Remove-Item -LiteralPath $dir -Recurse -Force }
+        $dir = Join-Path $dir 'Snipdeck'
         $null = New-Item -ItemType Directory -Path (Join-Path $dir 'backups') -Force
         Copy-Item -LiteralPath (Join-Path $from 'settings.json') -Destination $dir
     }
-    Copy-Item -LiteralPath (Join-Path $from 'check.snipdeck') -Destination (Join-Path (Join-Path (Join-Path $OutRoot 'rc-a') 'backups') 'snipdeck-backup-20260101.snipdeck')
+    Copy-Item -LiteralPath (Join-Path $from 'check.snipdeck') -Destination (Join-Path (Join-Path (Join-Path (Join-Path $OutRoot 'rc-a') 'Snipdeck') 'backups') 'snipdeck-backup-20260101.snipdeck')
 }
 
 # The chord that shows the Panel, read from a settings.json (see Get-PanelChordFromSettings in flow.ps1). $null = off.
@@ -966,14 +970,15 @@ function Run-Queue($FailedBuilds) {
         }
 
         # Make sure the app matches this step's launch settings.
-        $norm = Normalize-Launch $t.launch
+        $launch = Get-StepLaunch $spike $t
+        $norm = Normalize-Launch $launch
         $sig = Get-Sig $norm
         $needLaunch = -not (Test-AppRunning)
         if ($script:App -and $script:App.spike -ne $spike.id) { $needLaunch = $true }
-        if ($t.launch -and ($script:App -eq $null -or $script:App.sig -ne $sig)) { $needLaunch = $true }
+        if ($launch -and ($script:App -eq $null -or $script:App.sig -ne $sig)) { $needLaunch = $true }
         if ($needLaunch) {
             # A step without its own launch settings reuses whatever the app was last started with (same part only).
-            $useNorm = if ($t.launch -or $script:App -eq $null -or $script:App.spike -ne $spike.id) { $norm } else { $script:App.norm }
+            $useNorm = if ($launch -or $script:App -eq $null -or $script:App.spike -ne $spike.id) { $norm } else { $script:App.norm }
             Start-App $spike $useNorm
         }
 
@@ -1034,7 +1039,7 @@ function Run-Queue($FailedBuilds) {
                     Say '  -----------------------------------------' DarkGray
                 } else { Say '  The app is not open.' Yellow }
             } elseif ($k -eq 'r') {
-                $useNorm = if ($t.launch -or $script:App -eq $null -or $script:App.spike -ne $spike.id) { $norm } else { $script:App.norm }
+                $useNorm = if ($launch -or $script:App -eq $null -or $script:App.spike -ne $spike.id) { $norm } else { $script:App.norm }
                 Start-App $spike $useNorm
                 Say '  The app was restarted.' Green
             } elseif ($k -eq 'k') {

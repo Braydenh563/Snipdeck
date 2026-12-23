@@ -22,8 +22,8 @@ $script:RcPanelRect = $null
 
 # ---------------------------------------------------------------- the test libraries
 
-function Get-RcDataArgs([string]$Lib) { return @('--data-dir', "spikes-results\$Lib") }
-function Get-RcLibDir($Ctx, [string]$Lib) { return (Join-Path (Join-Path $Ctx.RepoRoot 'spikes-results') $Lib) }
+function Get-RcDataArgs([string]$Lib) { return @('--data-dir', "spikes-results\$Lib\Snipdeck") }
+function Get-RcLibDir($Ctx, [string]$Lib) { return (Join-Path (Join-Path (Join-Path $Ctx.RepoRoot 'spikes-results') $Lib) 'Snipdeck') }
 
 function Get-RcBackupNames($Ctx, [string]$Lib) {
     $dir = Join-Path (Get-RcLibDir $Ctx $Lib) 'backups'
@@ -58,7 +58,9 @@ function Test-RcHeldLibraryKept($Ctx, [string]$Lib) {
 function Test-RcFile([string]$Path) { return [bool](Test-Path -LiteralPath $Path) }
 function Remove-RcFile([string]$Path) { Remove-Item -LiteralPath $Path -Force -ErrorAction SilentlyContinue }
 function Set-RcFile([string]$Path, [string]$Text) { [IO.File]::WriteAllText($Path, $Text) }
-function Get-RcExePath($Ctx) { return (Join-Path (Join-Path $Ctx.RepoRoot $Ctx.Spike.dir) "target\release\$($Ctx.Spike.exe).exe") }
+function Get-RcExePath($Ctx) { return [IO.Path]::GetFullPath((Join-Path (Join-Path $Ctx.RepoRoot $Ctx.Spike.dir) "target\release\$($Ctx.Spike.exe).exe")) }
+# $true: the command line names this copy of the app. Windows may keep the "\.\" the wizard started it with.
+function Test-RcCommandOf([string]$Line, [string]$Exe) { return ($Line.Replace('\.\', '\').IndexOf($Exe, [StringComparison]::OrdinalIgnoreCase) -ge 0) }
 
 # ---------------------------------------------------------------- the app's windows
 
@@ -893,7 +895,7 @@ function Invoke-RcAutostart($Ctx) {
         $entry = Get-AutoRunEntry
         $checks = @(New-AutoCheck 'on writes the start-up entry' $on)
         if ($on) {
-            $checks += New-AutoCheck 'the entry starts this copy' ($entry -like "*$exe*") "it is $(Format-AutoShort $entry 120)"
+            $checks += New-AutoCheck 'the entry starts this copy' (Test-RcCommandOf $entry $exe) "it is $(Format-AutoShort $entry 120)"
             $off = Set-RcSwitch $Ctx 'Start with Windows' $false { Get-AutoRunEntry }
             $checks += New-AutoCheck 'off removes it' $off '' $true
         }
@@ -967,11 +969,9 @@ function Invoke-RcExplorer($Ctx) {
         $on = Set-RcSwitch $Ctx $entry $true { Get-AutoExplorerCommand }
         $command = Get-AutoExplorerCommand
         $checks = @(New-AutoCheck 'the entry is written' $on)
-        $checks += New-AutoCheck 'its command starts this copy' ($command -like "`"$exe`"*%1*") "it is $(Format-AutoShort $command 120)"
+        $checks += New-AutoCheck 'its command starts this copy' ((Test-RcCommandOf $command $exe) -and $command.Contains('%1')) "it is $(Format-AutoShort $command 120)"
         if ($checks[1].Ok) {
-            # Never without the test copy running: the command would then open the owner's own library.
-            Assert-RcApp $Ctx
-            Invoke-AutoCommandLine ($command.Replace('%1', $file))
+            Invoke-AutoCommandLine ($command.Replace('%1', $file)) (Get-RcLibDir $Ctx 'rc-a')
             Wait-Auto 2000
             $null = Set-RcPanel $Ctx $true
             $item = Wait-RcElement $Ctx "*$id*" 'ListItem' 5000 'Snipdeck'
@@ -981,7 +981,7 @@ function Invoke-RcExplorer($Ctx) {
             $null = Start-AutoProcess 'explorer.exe' @("/select,`"$file`"")
             Stop-AutoMouseGuard
             $script:AutoState.Deadline = [datetime]::MaxValue
-            $shows = Request-AutoOwnerOk "Your turn: a folder is open with the file rc-explorer-$id.txt. Right-click it (Windows 11: then Show more options). Is `"Save contents to Snipdeck`" there, with the Snipdeck icon?"
+            $shows = Request-AutoOwnerOk "Your turn: a folder is open with the file rc-explorer-$id.txt. Right-click it (Windows 11: then Show more options). Is `"Save contents to Snipdeck`" there, with the Snipdeck icon? Do not click it: it would save to your own Snipdeck."
             $checks += New-AutoCheck 'you see the entry in Explorer' ([bool]$shows)
         }
         $off = Set-RcSwitch $Ctx $entry $false { Get-AutoExplorerCommand }

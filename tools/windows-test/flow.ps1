@@ -27,6 +27,18 @@ function Test-StepInMode($T, [string]$RunMode, [string]$OsClass) {
     return $true
 }
 
+# The launch settings of a step. A step of the real app without its own has those of the last step before it that has some:
+# they name the test library, and a start without them (after a resume, a crash) would open the owner's own.
+function Get-StepLaunch($Spike, $T) {
+    if ($T.launch -or [string]$Spike.exe -ne 'snipdeck-app') { return $T.launch }
+    $last = $null
+    foreach ($s in @($Spike.tests)) {
+        if ($s.launch) { $last = $s.launch }
+        if ($s.id -eq $T.id) { break }
+    }
+    return $last
+}
+
 # Which prototype files take part. Explicit ids win; "v1" means every file that has at least one v1 step.
 function Get-PlanSpikeIds($Spikes, [string]$RunMode, [string[]]$Requested = @()) {
     $ids = @()

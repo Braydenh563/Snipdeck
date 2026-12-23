@@ -26,7 +26,7 @@
       "launch": {
         "args": [
           "--data-dir",
-          "spikes-results\\rc-a"
+          "spikes-results\\rc-a\\Snipdeck"
         ],
         "env": {
           "SNIPDECK_LOG": "1"
@@ -226,7 +226,7 @@
       "launch": {
         "args": [
           "--data-dir",
-          "spikes-results\\rc-a"
+          "spikes-results\\rc-a\\Snipdeck"
         ],
         "env": {
           "SNIPDECK_LOG": "1"
@@ -263,7 +263,7 @@
       "launch": {
         "args": [
           "--data-dir",
-          "spikes-results\\rc-a"
+          "spikes-results\\rc-a\\Snipdeck"
         ],
         "env": {
           "SNIPDECK_LOG": "1"
@@ -286,7 +286,7 @@
       "launch": {
         "args": [
           "--data-dir",
-          "spikes-results\\rc-c"
+          "spikes-results\\rc-c\\Snipdeck"
         ],
         "env": {
           "SNIPDECK_LOG": "1"
@@ -322,7 +322,7 @@
       "launch": {
         "args": [
           "--data-dir",
-          "spikes-results\\rc-a"
+          "spikes-results\\rc-a\\Snipdeck"
         ],
         "env": {
           "SNIPDECK_LOG": "1"
@@ -373,7 +373,7 @@
       "launch": {
         "args": [
           "--data-dir",
-          "spikes-results\\rc-a"
+          "spikes-results\\rc-a\\Snipdeck"
         ],
         "env": {
           "SNIPDECK_LOG": "1"

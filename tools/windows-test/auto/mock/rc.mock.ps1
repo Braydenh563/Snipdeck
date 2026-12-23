@@ -46,7 +46,7 @@ function New-MockRcApp($Ctx) {
     if (-not $script:Mock.Rc) { Initialize-MockRc }
     $rc = $script:Mock.Rc
     foreach ($k in @($script:Mock.Windows.Keys)) { if (@('panel', 'rc') -contains $script:Mock.Windows[$k].Kind) { $script:Mock.Windows.Remove($k) } }
-    $rc.Lib = (([string]$Ctx.App.norm.argList[1]) -split '\\')[-1]
+    $rc.Lib = (([string]$Ctx.App.norm.argList[1]) -split '\\')[1]
     $rc.Running = $true; $rc.Notice = ''; $rc.Confirm = ''; $rc.Unlock = $null; $rc.Menu = @(); $rc.RecentOpen = $false; $rc.FormOpen = $false; $rc.Hint = $false
     $rc.Pid = $Ctx.App.proc.Id
     if ($rc.Lib -eq 'rc-d') {
@@ -472,7 +472,8 @@ function Start-AutoApp($Ctx, [string[]]$Arguments) {
     New-MockApp $Ctx
 }
 
-function Invoke-AutoCommandLine([string]$Line) {
+function Invoke-AutoCommandLine([string]$Line, [string]$Library) {
+    if ($Library -ne (Get-RcLibDir $script:Mock.RcCtx $script:Mock.Rc.Lib)) { throw "the command would open another library: $Library" }
     if ($script:Mock.Faults.ExplorerDead -or $Line -notmatch '--save-files "([^"]+)"$') { return }
     $text = $script:Mock.Rc.Files[(Split-Path -Leaf $Matches[1])]
     [void](Get-MockLib).Items.Add((New-MockItem $text $text))

@@ -59,8 +59,36 @@ try {
     $k = $cu.OpenSubKey("$root\Run"); Expect ($k.GetValue('Other') -eq 'stays') 'an entry of another program changed'; $k.Close()
 
     # ---- the assemblies and calls the steps use
-    foreach ($a in 'System.Windows.Forms', 'UIAutomationClient', 'UIAutomationTypes') { try { Add-Type -AssemblyName $a } catch { Expect $false "$a does not load: $($_.Exception.Message)" } }
-    try { $null = Find-AutoUiaAll ([long][System.Windows.Automation.AutomationElement]::RootElement.Current.NativeWindowHandle) } catch { Expect $false "the elements of a window cannot be read: $($_.Exception.Message)" }
+    foreach ($a in 'UIAutomationClient', 'UIAutomationTypes') { try { Add-Type -AssemblyName $a } catch { Expect $false "$a does not load: $($_.Exception.Message)" } }
+    $title = 'snipdeck-wizard-test-window'
+    $w = $null
+    try {
+        $w = Start-AutoTextWindow $title
+        Expect ([bool]$w) 'the text window does not open'
+        if ($w) {
+            $all = @(Get-AutoUiaElements $w.Hwnd)
+            Expect (@($all | Where-Object { $_.Type -eq 'Edit' }).Count -eq 1) "the text box is not found among $($all.Count) elements: $(@($all | ForEach-Object { $_.Type }) -join ', ')"
+        }
+    } catch { Expect $false "a window cannot be read: $($_.Exception.Message)" }
+    if ($w) {
+        Close-AutoWindow $w.Hwnd
+        for ($i = 0; $i -lt 50 -and @(Get-AutoWindows -TitleLike $title).Count; $i++) { Start-Sleep -Milliseconds 100 }
+        Expect (@(Get-AutoWindows -TitleLike $title).Count -eq 0) 'the text window does not close'
+    }
+
+    # ---- a start with another LOCALAPPDATA: the program gets it, this process keeps its own
+    $lib = Join-Path $dir 'Snipdeck'
+    $null = New-Item -ItemType Directory -Path $lib
+    [IO.File]::WriteAllText((Join-Path $lib 'snipdeck.db'), '')
+    $own = $env:LOCALAPPDATA
+    $out = Join-Path $dir 'seen.txt'
+    Invoke-AutoCommandLine ('"' + $env:ComSpec + '" /c echo %LOCALAPPDATA%>"' + $out + '"') $lib
+    for ($i = 0; $i -lt 100 -and -not (Test-Path -LiteralPath $out); $i++) { Start-Sleep -Milliseconds 100 }
+    Start-Sleep -Milliseconds 300
+    Expect ("$(Get-Content -LiteralPath $out -ErrorAction SilentlyContinue)".Trim() -eq [IO.Path]::GetFullPath($dir)) "LOCALAPPDATA was $(Get-Content -LiteralPath $out -ErrorAction SilentlyContinue)"
+    Expect ($env:LOCALAPPDATA -eq $own) 'LOCALAPPDATA of the wizard changed'
+    $refused = $false; try { Invoke-AutoCommandLine '"x.exe" y' $dir } catch { $refused = $true }
+    Expect $refused 'a folder that is no test library was accepted'
 } finally {
     $cu.DeleteSubKeyTree($root, $false)
     Remove-Item -LiteralPath $dir -Recurse -Force -ErrorAction SilentlyContinue

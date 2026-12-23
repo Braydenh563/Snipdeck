@@ -310,6 +310,15 @@ function Invoke-FlowSelfTest($Spikes) {
     $rcq = @(Get-RunQueue $Spikes @(Get-PlanSpikeIds $Spikes 'release' @()) 'release' 'win11')
     Expect ($rcq.Count -eq 30 -and @($rcq | Where-Object { $_.SpikeId -ne 'RC' }).Count -eq 0) "release queue: $($rcq.Count) steps, only from RC"
     Expect ((Get-MinutesLeft $rcq ([ordered]@{}) 0 $true) -le 45) "the 1.0 check is meant to take about 40 minutes, not $(Get-MinutesLeft $rcq ([ordered]@{}) 0 $true)"
+    # every step names a test library, whichever one a resumed run starts with; no other file's steps change
+    foreach ($s in $Spikes) {
+        foreach ($t in $s.tests) {
+            $norm = Normalize-Launch (Get-StepLaunch $s $t)
+            if ($s.id -eq 'RC') { Expect (($norm.argList -join ' ') -match '^--data-dir spikes-results\\rc-[abc]\\Snipdeck$') "RC $($t.id) would start without a test library: $($norm.argList -join ' ')" }
+            elseif ([string]$s.exe -eq 'snipdeck-app') { Expect ([bool](@($norm.argList) -match '^--(data-dir|demo)$')) "$($s.id) $($t.id) would start without a test library" }
+            else { Expect ((Get-Sig $norm) -eq (Get-Sig (Normalize-Launch $t.launch))) "$($s.id) $($t.id): other launch settings" }
+        }
+    }
     foreach ($m in 'qc', 'v1', 'quick', 'standard', 'full') {
         Expect (@(Get-PlanSpikeIds $Spikes $m @()) -notcontains 'RC') "$m includes the 1.0 check"
         Expect (@(Get-RunQueue $Spikes @('RC') $m 'win11').Count -eq 0) "$m runs a step of the 1.0 check"
