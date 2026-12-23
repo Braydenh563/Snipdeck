@@ -4,7 +4,7 @@
 //! Slint-free like the rest of the controller. The policy is [`crate::recent`]; this file adds
 //! the clock, the settings and the toasts. Nothing here logs or traces clipboard text.
 
-use snipdeck_core::{ListId, UseMode};
+use snipdeck_core::{ItemId, ListId, UseMode};
 use snipdeck_platform::{
     payload::{Data, FilePayload, Payload},
     pipeline::{Clipboard, Keyboard, Timing},
