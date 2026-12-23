@@ -1,25 +1,17 @@
 ## Morning summary
 
-2026-12-22, for the owner. Usage 81 % of the week; the work stops at 82 %, as asked.
+2026-12-23, for the owner. The finish run is over; the weekly usage is past the agreed line, so nothing new was started.
 
-- **In the release branch:** groups 1, 2 and 4. All required checks and GitHub's Windows tests are green.
-- **Then, after the owner's yes on the made-up keys (2026-12-23):** group 3 through #286, then #277, then the picture formats.
-- **Waiting in "KD Keys, typing and dock":** may it upload its work, may it install PowerShell? Its first-day backup fix and 30-step Windows check exist only there.
+- **In the release branch:** everything from the workers: groups 1 to 4, #277 and the picture formats (#292). Each PR merged at 8/8 required checks.
+- **Not in it:** the first-day backup fix and the 30-step Windows check. They exist only in the session "KD Keys, typing and dock", which asks: may it upload its work, may it install PowerShell?
 - **Not done:** the retest of R1 to R9 by a new tester; anything on a real Windows PC.
 - **Next:** the two answers there, then the Windows check, then PR #5, tag, release.
 
-## Start here (written 2026-12-22, 23:50 UTC)
+## Start here (written 2026-12-23, 02:50 UTC)
 
-**The finish run is nearly over.** The release branch `claude/compassionate-pascal-pod8ux` (PR #5) holds everything up
-to #279 and #287: all required checks and the tests on GitHub's Windows machine are green. Three things are not in it:
-
-1. **Group 3** (#286): #263, #282, #284, #288, #289, #290, `claude/p12-focus-rest`, `claude/roam-c-unlock` and
-   `claude/roam-a-drag`, joined with the release branch. The owner agreed on 2026-12-23 that two older tests keep their
-   made-up keys although the local secret scanner refuses them. Tested on Linux in parts, not in one run: clippy, every
-   test file, 0 failures at the end. Merge at 8/8 green.
-2. **#277** (R6, R9: Undo of an add; the paste stack after an Undo): joined with group 3, with the old
-   made-up key.
-3. **The picture formats** (`claude/p3-picture-formats`), joined with #277; six Windows steps in the test guide.
+**The finish run is over.** The release branch `claude/compassionate-pascal-pod8ux` (PR #5) holds every worker's work
+up to #292. Two older tests keep their made-up keys (`panel_select.rs`, `explorer_save.rs`) although the local secret
+scanner refuses them: the owner agreed on 2026-12-23. The one piece outside is named under "Waiting on the owner".
 
 - **Waiting on the owner:** two questions in the session "KD Keys, typing and dock" (upload its
   30-step Windows check and first-day backup, install PowerShell); the Windows check itself; then PR #5, tag, release.
