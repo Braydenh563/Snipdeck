@@ -1,20 +1,20 @@
 ## Morning summary
 
-2026-12-23, for the owner. The finish run is over; the weekly usage is past the agreed line, so nothing new was started.
+2026-12-23, for the owner.
 
-- **In the release branch:** everything from the workers: groups 1 to 4, #277 and the picture formats (#292). Each PR merged at 8/8 required checks.
-- **First-day backup fix (#294):** joined onto the release branch on the owner's word.
-- **Not in it:** the 30-step 1.0 Windows check, unfinished, on the branch `claude/win-check`.
+- **In the release branch:** everything from the workers, the first-day backup fix (#295), the 30-step 1.0 Windows check (#296) and the Colours chooser tests for Windows (#297). Each PR merged at 8/8 required checks.
 - **Not done:** the retest of R1 to R9 by a new tester; anything on a real Windows PC.
-- **Next:** the Windows check, then PR #5, tag, release.
+- **Next (owner):** the 1.0 Windows check, then PR #5, tag, release.
 
-## Start here (written 2026-12-23, 02:50 UTC)
+## Start here (written 2026-12-23, 19:00 UTC)
 
-**The finish run is over.** The release branch `claude/compassionate-pascal-pod8ux` (PR #5) holds every worker's work
-up to #292. Two older tests keep their made-up keys (`panel_select.rs`, `explorer_save.rs`) although the local secret
-scanner refuses them: the owner agreed on 2026-12-23. The one piece outside is `claude/win-check` (a shorter Windows check, unfinished).
+**The finish run is over.** The release branch `claude/compassionate-pascal-pod8ux` (PR #5) holds all the work; nothing
+is left on other branches. Two older tests keep their made-up keys (`panel_select.rs`, `explorer_save.rs`) although the
+local secret scanner refuses them: the owner agreed on 2026-12-23. The owner keeps the name "Recent" (2026-12-23).
 
-- **Waiting on the owner:** the Windows check itself (`docs/windows-playtest.md`); then PR #5, tag, release.
+- **PR #5 runs two jobs no other PR runs:** `Windows (snipdeck-app tests)` and `Windows (snipdeck-ui tests)`. Look at them after each merge: the 8 required checks do not cover them.
+- **`Analyze (rust)` (CodeQL) fails about every second run since 2026-12-22:** the runner shuts down at the same place, about a minute after the `snipdeck-shell` files. The likely cause, not proven, is memory: the generated code of `snipdeck-ui` comes next, and its build is OOM-killed in cloud containers too. The run cannot be repeated through the API; a new push starts a new one. `release.yml` waits for `ci.yml` only.
+- **Waiting on the owner:** the 1.0 Windows check (`Test Snipdeck on Windows.bat`, menu 1; the long list is `docs/windows-playtest.md`); then PR #5, tag, release.
 - **CodeQL on PR #5** shows 16 alerts, all in test code (made-up passwords, test text in messages): the owner dismisses them.
 - What was left out on purpose: `docs/plans/after-1.0.md`. The retest list R1 to R9: `docs/reviews/blind-round-7/a-retest.md`.
 - Hub rules: merge a worker PR only at 8/8 required checks green on its current head, clean, with its `## Review` read. Never merge PR #5, tag, release, force-push or delete branches. Goldens: auto bless, but the worker views every diff.
