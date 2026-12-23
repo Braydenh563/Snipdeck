@@ -308,9 +308,10 @@ fn a_new_library_in_the_folder_of_a_damaged_one_is_not_what_a_rebuild_takes() {
         let old = rig(3);
         let id = old.store.library_id().unwrap();
         old.run(&clock(10, 9, 0));
-        let mut fresh = Store::open(tempfile::tempdir().unwrap().keep()).unwrap();
-        let dir = fresh.folder_lock().unwrap().folder().to_path_buf();
-        fs::write(dir.join("library.id"), &id).unwrap();
+        // Dropped after the store: Windows deletes no folder with an open file in it.
+        let dir = tempfile::tempdir().unwrap();
+        let mut fresh = Store::open(dir.path()).unwrap();
+        fs::write(dir.path().join("library.id"), &id).unwrap();
         let b = board(&mut fresh, "Starter");
         let l = list(&mut fresh, b.id, "Examples").id;
         for n in 0..4 {
@@ -321,7 +322,6 @@ fn a_new_library_in_the_folder_of_a_damaged_one_is_not_what_a_rebuild_takes() {
         run_if_due(&fresh, folder, &next, 1, None).unwrap();
         let (_, summary) = newest_readable(folder, Some(&id)).unwrap();
         assert_eq!(summary.items, 3, "{next}");
-        fs::remove_dir_all(dir).unwrap();
     }
 }
 
