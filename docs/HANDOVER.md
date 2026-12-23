@@ -1,12 +1,36 @@
-## Start here (written 2026-12-22)
+## Morning summary
 
-**Run in progress: finish everything.** The work list is `docs/plans/finish-2026-12-22.md`: 6 packages, each row
-checked against the code, plus free-roam sessions. All packages up to #276 are in or landing on the release branch
-(`claude/compassionate-pascal-pod8ux`, PR #5). What is open right now is on GitHub, not here.
+2026-12-22, for the owner. Usage 81 % of the week; the work stops at 82 %, as asked.
 
+- **In the release branch:** groups 1, 2 and 4. All required checks and GitHub's Windows tests are green.
+- **Not in it:** group 3, #277 and the picture formats. They wait for one answer: may tests with made-up keys be saved although the secret scanner refuses them?
+- **Waiting in "KD Keys, typing and dock":** may it upload its work, may it install PowerShell? Its first-day backup fix and 30-step Windows check exist only there.
+- **Not done:** the retest of R1 to R9 by a new tester; anything on a real Windows PC.
+- **Next:** the two answers, then the Windows check, then PR #5, tag, release.
+
+## Start here (written 2026-12-22, 23:50 UTC)
+
+**The finish run is nearly over.** The release branch `claude/compassionate-pascal-pod8ux` (PR #5) holds everything up
+to #279 and #287: all required checks and the tests on GitHub's Windows machine are green. Two things are not in it:
+
+1. **Group 3** (#286): #263, #282, #284, #288, #289, #290, `claude/p12-focus-rest`, `claude/roam-c-unlock` and
+   `claude/roam-a-drag`, joined with the release branch. The join is finished and **cannot be committed yet**:
+   the secret scanner refuses commits that touch two older tests with made-up keys. The owner decides that; do not
+   reword the keys or go round the scanner. The join exists only as an
+   uncommitted worktree of the hub session, and as the patch file the owner was given (against 04ca1b60 of `claude/hub3-train-3`,
+   which is committed there and not pushed). Tested on Linux in parts, not in one run: clippy, every test file, 0 failures at the end.
+2. **#277** (R6, R9: Undo of an add; the paste stack after an Undo): green, waits for the same answer. After it the picture
+   formats (`claude/p3-picture-formats`, 3c761395, no PR; its last data-loss fix has had no second review) and their six Windows steps.
+
+Order after the owner's yes: group 3 into #286, 8/8 green, merge; then #277; then the picture formats.
+
+- **Waiting on the owner:** the made-up keys; two questions in the session "KD Keys, typing and dock" (upload its
+  30-step Windows check and first-day backup, install PowerShell); the Windows check itself; then PR #5, tag, release.
+- **CodeQL on PR #5** shows 16 alerts, all in test code (made-up passwords, test text in messages): the owner dismisses them.
+- What was left out on purpose: `docs/plans/after-1.0.md`. The retest list R1 to R9: `docs/reviews/blind-round-7/a-retest.md`.
 - Hub rules: merge a worker PR only at 8/8 required checks green on its current head, clean, with its `## Review` read. Never merge PR #5, tag, release, force-push or delete branches. Goldens: auto bless, but the worker views every diff.
-- Package 6 owns the goldens and merges last. Every PR conflicts on CHANGELOG, `docs/CODEMAP.md` and `.pot`: keep both sides, regenerate, and merge PRs one after the other.
-- Cloud containers: `CARGO_BUILD_JOBS=1` and a 16 GB swapfile, or snipdeck-ui is OOM-killed.
+- Every PR conflicts on CHANGELOG, `docs/CODEMAP.md` and `.pot`: keep both sides, regenerate, and merge PRs one after the other.
+- Cloud containers: `CARGO_BUILD_JOBS=1` and a 16 GB swapfile, or snipdeck-ui is OOM-killed. All tests take over two hours there: split them over two runs.
 - Everything Windows-only since #208 is unverified until the owner runs `docs/windows-playtest.md`. Its opening says how
   many steps, how long, and which to do first.
 
