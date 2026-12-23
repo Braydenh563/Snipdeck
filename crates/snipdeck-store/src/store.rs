@@ -3,6 +3,7 @@
 use std::cell::Cell;
 use std::collections::HashSet;
 use std::fs::{self, File, OpenOptions, TryLockError};
+use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
@@ -60,6 +61,9 @@ pub struct Store {
     pub(crate) checkpoint_owed: Cell<bool>,
     // Last, so the database is closed before the lock is released.
     lock: Option<FolderLock>,
+    /// The data folder of a second connection, which holds no lock ([`Store::open_reader`],
+    /// [`Store::open_writer`]).
+    borrowed_folder: Option<PathBuf>,
 }
 
 /// Blob releases deferred while a worker reads a snapshot ([`Store::hold_blob_release`]).
@@ -361,6 +365,7 @@ impl Store {
             quiet: Quiet::default(),
             terms: TermCache::default(),
             lock: None,
+            borrowed_folder: Some(folder.to_path_buf()),
             hold: BlobHold::default(),
             paused: false,
             checkpoint_owed: Cell::new(false),
@@ -422,6 +427,7 @@ impl Store {
             paused: false,
             checkpoint_owed: Cell::new(owed),
             lock: None,
+            borrowed_folder: None,
         })
     }
 
@@ -455,6 +461,7 @@ impl Store {
             paused: false,
             checkpoint_owed: Cell::new(false),
             lock: None,
+            borrowed_folder: Some(folder.to_path_buf()),
         })
     }
 
@@ -486,6 +493,7 @@ impl Store {
             paused: false,
             checkpoint_owed: Cell::new(false),
             lock: None,
+            borrowed_folder: Some(folder.to_path_buf()),
         })
     }
 
@@ -574,16 +582,27 @@ impl Store {
     /// The id of this library: 16 hex digits, made once and kept in `library.id` beside the
     /// database, so it travels with the folder. It tells the backups of one library from those
     /// of another that shares the backup folder. `None` for an in-memory store, or when the file
-    /// can be neither read nor written (backups then carry no id).
+    /// can be neither read nor written (backups then carry no id). A second connection
+    /// ([`Store::open_reader`]) reads the id its owner made and never makes one.
     #[must_use]
     pub fn library_id(&self) -> Option<String> {
-        let path = self.lock.as_ref()?.folder().join(LIBRARY_ID_FILE);
-        if let Ok(text) = fs::read_to_string(&path) {
-            let id = text.trim();
-            if id.len() == 16 && id.bytes().all(|b| b.is_ascii_hexdigit()) {
-                return Some(id.to_ascii_lowercase());
+        let owned = self.lock.as_ref().map(FolderLock::folder);
+        let path = owned
+            .or(self.borrowed_folder.as_deref())?
+            .join(LIBRARY_ID_FILE);
+        match fs::read_to_string(&path) {
+            Ok(text) => {
+                let id = text.trim();
+                if id.len() == 16 && id.bytes().all(|b| b.is_ascii_hexdigit()) {
+                    return Some(id.to_ascii_lowercase());
+                }
             }
+            // Only a missing or damaged file is written: a new id over one that a scanner held for
+            // a moment would make every backup so far another library's.
+            Err(e) if matches!(e.kind(), ErrorKind::NotFound | ErrorKind::InvalidData) => {}
+            Err(_) => return None,
         }
+        owned?;
         let mut bytes = [0_u8; 8];
         getrandom::fill(&mut bytes).ok()?;
         let id = bytes.iter().fold(String::new(), |mut acc, b| {
@@ -653,6 +672,7 @@ impl Store {
             paused: false,
             checkpoint_owed: Cell::new(false),
             lock: None,
+            borrowed_folder: None,
         })
     }
 

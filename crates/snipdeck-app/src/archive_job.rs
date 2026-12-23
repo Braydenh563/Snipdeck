@@ -23,7 +23,7 @@ use std::{
     rc::Rc,
 };
 
-use jiff::Zoned;
+use jiff::{Zoned, civil::Date};
 use snipdeck_core::Timestamp;
 use snipdeck_core::{BoardId, ItemId, ListId};
 use snipdeck_portable::{
@@ -497,23 +497,8 @@ impl ArchiveJob {
                     backup::run_if_due(lib, folder, now, *keep, lib.data_key())
                 }
                 .map_err(|e| failure(&e))?;
-                // The file to copy out of the package: only one that this run wrote. A failed
-                // backup returned above and copies nothing.
-                let written = match &outcome {
-                    BackupOutcome::Created { path, .. } => Some(path.clone()),
-                    BackupOutcome::NotDue { .. } => None,
-                };
-                if let (Some(file), Some(out)) = (written, copy_to) {
-                    // The backup is made; a copy that fails is logged, not a failed backup.
-                    if let Err(e) = crate::store_data::copy_out(
-                        &crate::store_data::RealFs,
-                        &file,
-                        out,
-                        *keep,
-                        now.date(),
-                    ) {
-                        crate::trace!("backup copy to {}: {e}", out.display());
-                    }
+                if let Some(out) = copy_to {
+                    copy_backup(&outcome, folder, out, *keep, now.date());
                 }
                 Ok(Made::Backup(outcome))
             }
@@ -652,6 +637,42 @@ pub(crate) fn guard(op: ArchiveOp, work: impl FnOnce() -> ArchiveDone) -> Archiv
         crate::trace!("archive worker panicked ({op:?}): {what}");
         ArchiveDone::failed(op)
     })
+}
+
+/// Copies the file a backup run wrote to `out`; a run that wrote none copies nothing. The backup is
+/// made by then, so a copy that fails is logged and is not a failed backup.
+fn copy_backup(outcome: &BackupOutcome, folder: &Path, out: &Path, keep: usize, today: Date) {
+    let BackupOutcome::Created {
+        path, prune_held, ..
+    } = outcome
+    else {
+        return;
+    };
+    // Today's daily file goes over its earlier copy, so the files set aside today go first, one
+    // that could not be copied last time included.
+    let made = path
+        .file_name()
+        .and_then(|n| n.to_str())
+        .and_then(backup::parse_name);
+    let aside = backup::list_backups(folder)
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|f| f.kept && f.date == today)
+        .filter(|f| {
+            made.as_ref()
+                .is_some_and(|m| m.time.is_none() && m.owner == f.owner)
+        })
+        .map(|f| f.path)
+        .filter(|f| f.file_name().is_none_or(|n| !out.join(n).exists()));
+    let keep = if *prune_held { usize::MAX } else { keep };
+    for file in aside.chain([path.clone()]) {
+        if let Err(e) =
+            crate::store_data::copy_out(&crate::store_data::RealFs, &file, out, keep, today)
+        {
+            crate::trace!("backup copy to {}: {e}", out.display());
+            break;
+        }
+    }
 }
 
 #[cfg(test)]

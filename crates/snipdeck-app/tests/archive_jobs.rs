@@ -146,9 +146,10 @@ fn the_store_builds_copy_goes_to_documents_for_the_daily_and_the_manual_backup_a
 
     // Old copies beyond the kept count go: keep is 7, so plant 8 older daily ones. The manual
     // copy is not a daily one and stays.
+    let id = ctl.library_id().expect("id");
     for day in 1..=8 {
         std::fs::write(
-            copies.join(format!("snipdeck-backup-202610{day:02}.snipdeck")),
+            copies.join(format!("snipdeck-backup-202610{day:02}_{id}.snipdeck")),
             "old",
         )
         .expect("plant");
@@ -1008,4 +1009,130 @@ fn the_log_is_emptied_when_the_check_that_held_it_up_comes_back() {
     assert!(wal() > 0, "the check's snapshot still needs the log");
     ctl.finish_integrity_check(check.run()).expect("checked");
     assert_eq!(wal(), 0);
+}
+
+#[test]
+fn copies_set_aside_and_another_librarys_copies_take_no_place_in_the_copy_folder() {
+    let (from, to) = (
+        tempfile::tempdir().expect("from"),
+        tempfile::tempdir().expect("to"),
+    );
+    let (mine, other) = ("0123456789abcdef", "fedcba9876543210");
+    let put = |name: String| std::fs::write(to.path().join(name), b"x").expect("copy");
+    for day in 10..13 {
+        put(format!("snipdeck-backup-202611{day}_{other}.snipdeck"));
+    }
+    put(format!("snipdeck-backup-20261109_{mine}.snipdeck"));
+    for second in 10..20 {
+        put(format!(
+            "snipdeck-backup-20261109-0900{second}_{mine}.snipdeck"
+        ));
+        put(format!(
+            "snipdeck-backup-20261109-0900{second}-kept_{mine}.snipdeck"
+        ));
+    }
+    put(format!("snipdeck-backup-20261110_{mine}.snipdeck"));
+    put(format!(
+        "snipdeck-backup-20261108-090000-kept_{mine}.snipdeck"
+    ));
+    let file = from.path().join(format!(
+        "snipdeck-backup-20261112-090000-kept_{mine}.snipdeck"
+    ));
+    std::fs::write(&file, b"new").expect("file");
+    let report = snipdeck_app::store_data::copy_out(
+        &snipdeck_app::store_data::RealFs,
+        &file,
+        to.path(),
+        2,
+        jiff::civil::date(2026, 11, 12),
+    )
+    .expect("copied");
+    assert_eq!(
+        report.pruned, 1,
+        "only the one set aside before the two days kept"
+    );
+    let left = snipdeck_portable::backup::list_backups(to.path()).expect("list");
+    assert_eq!(left.iter().filter(|f| f.manual && !f.kept).count(), 10);
+    assert_eq!(left.iter().filter(|f| !f.manual).count(), 5);
+    assert_eq!(std::fs::read(report.copied).expect("copy"), b"new");
+}
+
+#[test]
+fn a_file_set_aside_that_was_not_copied_goes_before_todays_goes_over_its_copy() {
+    let dir = tempfile::tempdir().expect("dir");
+    let docs = tempfile::tempdir().expect("docs");
+    let mut ctl = start(dir.path());
+    ctl.set_backup_copy_folder(Some(docs.path().to_path_buf()));
+    let run = |ctl: &mut Ctl, hour: i64| {
+        let then = now() + jiff::SignedDuration::from_hours(hour);
+        let zoned = then.to_zoned(jiff::tz::TimeZone::UTC);
+        let daily = job(ctl.begin_daily_backup(dir.path(), &zoned).expect("begun"));
+        ctl.finish_archive(daily.run());
+    };
+    let kept = |folder: &std::path::Path| {
+        let files = snipdeck_portable::backup::list_backups(folder).expect("list");
+        files.into_iter().filter(|f| f.kept).collect::<Vec<_>>()
+    };
+    run(&mut ctl, 0);
+    ctl.main_action(MainAction::Delete, 0);
+    run(&mut ctl, 1);
+    let copied = kept(docs.path());
+    assert_eq!(copied.len(), 1);
+    // As if that copy had failed: the next renewal sets nothing aside, and copies it all the same.
+    std::fs::remove_file(&copied[0].path).expect("removed");
+    ctl.main_action(MainAction::Delete, 0);
+    run(&mut ctl, 2);
+    assert_eq!(kept(docs.path()).len(), 1);
+}
+
+#[test]
+fn a_backup_without_an_id_deletes_no_librarys_copies() {
+    let (from, to) = (
+        tempfile::tempdir().expect("from"),
+        tempfile::tempdir().expect("to"),
+    );
+    for owner in ["0123456789abcdef", "fedcba9876543210"] {
+        for day in 10..13 {
+            let name = format!("snipdeck-backup-202611{day}_{owner}.snipdeck");
+            std::fs::write(to.path().join(name), b"x").expect("copy");
+        }
+    }
+    let file = from.path().join("snipdeck-backup-20261112.snipdeck");
+    std::fs::write(&file, b"new").expect("file");
+    let report = snipdeck_app::store_data::copy_out(
+        &snipdeck_app::store_data::RealFs,
+        &file,
+        to.path(),
+        1,
+        jiff::civil::date(2026, 11, 12),
+    )
+    .expect("copied");
+    assert_eq!(report.pruned, 0);
+}
+
+#[test]
+fn a_renewal_prunes_no_daily_copies() {
+    let dir = tempfile::tempdir().expect("dir");
+    let docs = tempfile::tempdir().expect("docs");
+    let mut ctl = start(dir.path());
+    ctl.set_backup_copy_folder(Some(docs.path().to_path_buf()));
+    let _ = ctl.set_backups_keep(1, dir.path());
+    let zoned = |hour: i64| {
+        (now() + jiff::SignedDuration::from_hours(hour)).to_zoned(jiff::tz::TimeZone::UTC)
+    };
+    let daily = job(ctl
+        .begin_daily_backup(dir.path(), &zoned(0))
+        .expect("begun"));
+    ctl.finish_archive(daily.run());
+    let older = docs.path().join(format!(
+        "snipdeck-backup-20200101_{}.snipdeck",
+        ctl.library_id().expect("id")
+    ));
+    std::fs::write(&older, b"x").expect("older");
+    ctl.main_action(MainAction::Delete, 0);
+    let renewal = job(ctl
+        .begin_daily_backup(dir.path(), &zoned(1))
+        .expect("begun"));
+    ctl.finish_archive(renewal.run());
+    assert!(older.exists(), "after a renewal");
 }

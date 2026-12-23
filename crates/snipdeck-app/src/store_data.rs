@@ -79,7 +79,9 @@ impl CopyFs for RealFs {
     }
 
     fn copy(&self, from: &Path, to: &Path) -> io::Result<()> {
-        std::fs::copy(from, to).map(|_| ())
+        std::fs::copy(from, to)?;
+        // On the disk before the rename puts it over a good copy.
+        std::fs::OpenOptions::new().write(true).open(to)?.sync_all()
     }
 
     fn rename(&self, from: &Path, to: &Path) -> io::Result<()> {
@@ -149,8 +151,9 @@ pub fn copy_out(
     let name = file
         .file_name()
         .and_then(|n| n.to_str())
-        .filter(|n| backup::parse_backup_name(n).is_some())
         .ok_or_else(|| CopyError::NotABackup(file.to_path_buf()))?;
+    let written =
+        backup::parse_name(name).ok_or_else(|| CopyError::NotABackup(file.to_path_buf()))?;
     fs.create_dir_all(folder)?;
     let target = folder.join(name);
     let part = folder.join(format!("{name}.part"));
@@ -162,18 +165,27 @@ pub fn copy_out(
         return Err(e.into());
     }
 
-    // Daily copies keep `keep`, manual ones the newest `MANUAL_KEPT`, as in the backups folder.
+    // Daily copies keep `keep`, manual ones the newest `MANUAL_KEPT` and set-aside ones
+    // as long as their day, as in the backups folder. Another library's copies are not ranked.
     let mut dated: Vec<(Date, String)> = Vec::new();
     let mut manual: Vec<(When, String)> = Vec::new();
+    let mut aside: Vec<(When, String)> = Vec::new();
     for found in fs.file_names(folder)? {
-        match backup::parse_backup_name(&found) {
-            Some((date, None)) if date <= today => dated.push((date, found)),
-            Some((date, Some(time))) if date <= today => manual.push(((date, time), found)),
-            _ => {}
+        let Some(n) = backup::parse_name(&found) else {
+            continue;
+        };
+        if n.date > today || !n.is_deletable_by(written.owner.as_deref()) {
+            continue;
+        }
+        match n.time {
+            None => dated.push((n.date, found)),
+            Some(time) if n.kept => aside.push(((n.date, time), found)),
+            Some(time) => manual.push(((n.date, time), found)),
         }
     }
     dated.sort_by_key(|(date, _)| std::cmp::Reverse(*date));
     manual.sort_by_key(|(when, _)| std::cmp::Reverse(*when));
+    let oldest = backup::oldest_day_kept(dated.iter().map(|(day, _)| *day), keep);
     let doomed = dated
         .into_iter()
         .skip(keep.max(1))
@@ -182,6 +194,11 @@ pub fn copy_out(
             manual
                 .into_iter()
                 .skip(backup::MANUAL_KEPT)
+                .chain(
+                    aside
+                        .into_iter()
+                        .filter(|((day, _), _)| oldest.is_some_and(|o| *day < o)),
+                )
                 .map(|(_, found)| found),
         );
     let (mut pruned, mut prune_failed) = (0, 0);

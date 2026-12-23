@@ -5,14 +5,16 @@
 //! due, runs them through [`Jobs`] and returns what happened as [`MaintenanceOutcome`]s for the
 //! controller to show. Nothing here touches a window or a timer: the host starts the first
 //! [`tick`](Maintenance::tick) [`FIRST_DELAY`] after the Panel is first shown and then every
-//! [`INTERVAL`].
+//! [`TICK_EVERY`], and looks every [`BACKUP_POLL`] whether the backup alone is due
+//! ([`backup_tick`](Maintenance::backup_tick)).
 //!
 //! # Threading
 //!
 //! The jobs run on the event loop, one short call each, not on a worker thread. The controller
 //! owns the only [`Store`] (the data folder's lock forbids a second connection, and the
 //! connection is not shared), so a worker has nothing to run on. The backup is the longest job
-//! (it exports the library); it is skipped when today's file exists, which is nearly every tick.
+//! (it exports the library) and goes to a worker with a read-only store of its own; it writes
+//! nothing when today's file still holds what the library does.
 //!
 //! When each job last succeeded is kept in `maintenance.json` in the data folder, so the
 //! intervals survive a restart. A missing or damaged file just means "never ran".
@@ -46,6 +48,15 @@ pub const FIRST_DELAY: Duration = Duration::from_secs(2);
 /// How often the host runs [`Maintenance::tick`], and how long a backup or purge waits for the
 /// next one.
 pub const INTERVAL: Duration = Duration::from_hours(6);
+/// How often the host calls [`Maintenance::tick`] after the first time: a little over
+/// [`INTERVAL`], for a timer that comes round exactly then finds the last run a few seconds short
+/// of it and skips every other turn.
+pub const TICK_EVERY: Duration = Duration::from_mins(6 * 60 + 1);
+/// How often the host asks [`Maintenance::backup_tick`] whether a backup is due.
+pub const BACKUP_POLL: Duration = Duration::from_mins(5);
+/// How long the backup waits in a library with fewer than two daily backups: what is added on
+/// the first day would otherwise be in none.
+pub const YOUNG_INTERVAL: Duration = Duration::from_mins(30);
 /// How often orphaned blob files are swept.
 pub const GC_INTERVAL: Duration = Duration::from_hours(24);
 /// A blob file younger than this is left alone by the sweep: it may be written but not yet
@@ -75,6 +86,8 @@ pub struct State {
     pub last_seen: Option<i64>,
     /// Unix seconds before which the Trash is not purged: set by a forward jump of the clock.
     pub purge_not_before: Option<i64>,
+    /// Whether the last backup run found fewer than two daily backups of this library.
+    pub young_library: bool,
 }
 
 impl State {
@@ -123,7 +136,7 @@ fn is_due(last: Option<i64>, now: i64, interval: Duration) -> bool {
 /// What a backup run did.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum BackupResult {
-    /// Today's file was written; `pruned` older ones were deleted.
+    /// Today's file was written or renewed; `pruned` older ones were deleted.
     Created {
         /// How many old backups went.
         pruned: usize,
@@ -131,10 +144,16 @@ pub enum BackupResult {
         /// (nothing was pruned then).
         shrunk: Option<(usize, usize)>,
         /// How many items could not be written, and the first one's title.
+        /// A renewal says so only when an item is missing that the earlier file had.
         skipped: Option<(usize, String)>,
+        /// Whether the library has fewer than two daily backups.
+        young: bool,
     },
-    /// Today's file already existed.
-    NotDue,
+    /// Today's file already holds what the library does.
+    NotDue {
+        /// As in [`Created`](Self::Created).
+        young: bool,
+    },
     /// A worker is writing it; [`Maintenance::backup_finished`] takes the outcome. Nothing else
     /// starts a backup until then.
     Started,
@@ -147,6 +166,8 @@ impl From<BackupOutcome> for BackupResult {
                 pruned,
                 suspect,
                 report,
+                newly_skipped,
+                young,
                 ..
             } => Self::Created {
                 pruned: pruned.len(),
@@ -154,9 +175,11 @@ impl From<BackupOutcome> for BackupResult {
                 skipped: report
                     .skipped
                     .first()
+                    .filter(|_| newly_skipped)
                     .map(|first| (report.skipped.len(), first.title.clone())),
+                young,
             },
-            BackupOutcome::NotDue { .. } => Self::NotDue,
+            BackupOutcome::NotDue { young, .. } => Self::NotDue { young },
         }
     }
 }
@@ -175,7 +198,7 @@ pub enum CheckResult {
 /// The three jobs, as the scheduler needs them. The app's implementation is [`ControllerJobs`];
 /// tests use a fake that records the calls.
 pub trait Jobs {
-    /// Writes today's backup (the date of `now`) unless it exists, and keeps the newest `backups_keep` (7 unless the user changed it).
+    /// Writes or renews today's backup (the date of `now`) when the library changed, and keeps the newest `backups_keep` (7 unless the user changed it).
     ///
     /// # Errors
     ///
@@ -395,6 +418,9 @@ pub struct Maintenance {
     state: State,
     /// A worker is writing the daily backup.
     backup_running: bool,
+    /// The last backup failed: the poll leaves it to the next tick, so its toast comes once in
+    /// [`INTERVAL`] and not every [`BACKUP_POLL`].
+    backup_failed: bool,
     /// A worker is checking the library.
     integrity_running: bool,
 }
@@ -419,6 +445,7 @@ impl Maintenance {
             clock,
             state,
             backup_running: false,
+            backup_failed: false,
             integrity_running: false,
         }
     }
@@ -452,7 +479,8 @@ impl Maintenance {
             changed = true;
         }
 
-        if !self.backup_running && is_due(self.state.last_backup, seconds, INTERVAL) {
+        self.backup_failed = false;
+        if self.backup_due(seconds) {
             let result = jobs.backup(&now.to_zoned(TimeZone::system()));
             changed |= self.take_backup(seconds, result, &mut outcomes);
         }
@@ -510,6 +538,35 @@ impl Maintenance {
         outcomes
     }
 
+    /// Whether a backup is due at `seconds` and none is running.
+    fn backup_due(&self, seconds: i64) -> bool {
+        let wait = if self.state.young_library {
+            YOUNG_INTERVAL
+        } else {
+            INTERVAL
+        };
+        !self.backup_running && is_due(self.state.last_backup, seconds, wait)
+    }
+
+    /// The backup alone, when it is due: the host calls this every [`BACKUP_POLL`]. Behind
+    /// another archive it says nothing and is due again at the next call.
+    pub fn backup_tick(&mut self, jobs: &mut dyn Jobs) -> Vec<MaintenanceOutcome> {
+        let now = self.clock.now();
+        let seconds = now.as_second();
+        let mut outcomes = Vec::new();
+        if self.backup_failed || !self.backup_due(seconds) {
+            return outcomes;
+        }
+        let result = jobs.backup(&now.to_zoned(TimeZone::system()));
+        if matches!(&result, Err(e) if *e == JobError::busy()) {
+            return outcomes;
+        }
+        if self.take_backup(seconds, result, &mut outcomes) {
+            self.save();
+        }
+        outcomes
+    }
+
     /// Sweeps unused blob files when that is due and no worker holds them. Whether the state
     /// changed.
     fn sweep(
@@ -558,10 +615,15 @@ impl Maintenance {
             }
             Ok(result) => {
                 self.state.last_backup = Some(seconds);
+                if let BackupResult::Created { young, .. } | BackupResult::NotDue { young } = result
+                {
+                    self.state.young_library = young;
+                }
                 if let BackupResult::Created {
                     pruned,
                     shrunk,
                     skipped,
+                    ..
                 } = result
                 {
                     outcomes.push(MaintenanceOutcome::BackupCreated { pruned });
@@ -575,6 +637,7 @@ impl Maintenance {
                 true
             }
             Err(e) => {
+                self.backup_failed = e != JobError::busy();
                 outcomes.push(MaintenanceOutcome::BackupFailed(e));
                 false
             }
@@ -749,11 +812,37 @@ where
     K: Keyboard,
     T: Timing,
 {
+    run_with(maintenance, controller, |m, jobs| m.tick(jobs))
+}
+
+/// [`run`] for [`Maintenance::backup_tick`].
+pub fn run_backup<C, K, T>(
+    maintenance: &mut Maintenance,
+    controller: &mut Controller<Store, C, K, T>,
+) -> Run
+where
+    C: Clipboard + ClipboardText,
+    K: Keyboard,
+    T: Timing,
+{
+    run_with(maintenance, controller, |m, jobs| m.backup_tick(jobs))
+}
+
+fn run_with<C, K, T>(
+    maintenance: &mut Maintenance,
+    controller: &mut Controller<Store, C, K, T>,
+    tick: impl FnOnce(&mut Maintenance, &mut dyn Jobs) -> Vec<MaintenanceOutcome>,
+) -> Run
+where
+    C: Clipboard + ClipboardText,
+    K: Keyboard,
+    T: Timing,
+{
     let data_dir = maintenance.data_dir.clone();
     // Before the tick starts a reader of its own.
     controller.checkpoint_if_owed();
     let mut jobs = ControllerJobs::new(controller, &data_dir);
-    let outcomes = maintenance.tick(&mut jobs);
+    let outcomes = tick(maintenance, &mut jobs);
     let check = jobs.check.take();
     let backup = match jobs.started.take() {
         Some(mut job) => {
@@ -904,6 +993,7 @@ mod tests {
                     pruned: 0,
                     shrunk: None,
                     skipped: None,
+                    young: false,
                 }))
         }
         fn purge_trash(&mut self) -> Result<usize, String> {
@@ -963,6 +1053,7 @@ mod tests {
                 pruned: 0,
                 shrunk: Some((120, 3)),
                 skipped: Some((2, "Screenshot".to_owned())),
+                young: false,
             })),
             ..FakeJobs::default()
         };
@@ -1157,7 +1248,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let (mut m, clock) = rig(dir.path());
         let mut jobs = FakeJobs {
-            backup_result: Some(Ok(BackupResult::NotDue)),
+            backup_result: Some(Ok(BackupResult::NotDue { young: false })),
             ..FakeJobs::default()
         };
         let out = m.tick(&mut jobs);
@@ -1282,6 +1373,7 @@ mod tests {
                 crash_acknowledged: None,
                 last_seen: Some(t0()),
                 purge_not_before: None,
+                young_library: false,
             }
         );
         assert!(
@@ -1428,6 +1520,95 @@ mod tests {
             !m.tick(&mut jobs)
                 .contains(&MaintenanceOutcome::CrashedLastTime),
             "and only once"
+        );
+    }
+
+    const MINUTE: i64 = 60;
+
+    #[test]
+    fn a_young_library_is_backed_up_half_an_hour_after_the_first_time_also_after_a_restart() {
+        let dir = tempfile::tempdir().unwrap();
+        let (mut m, clock) = rig(dir.path());
+        let mut jobs = FakeJobs {
+            backup_result: Some(Ok(BackupResult::NotDue { young: true })),
+            ..FakeJobs::default()
+        };
+        // The first tick comes two seconds after the timers start, the polls every five minutes.
+        clock.set(at(t0() + 2));
+        m.tick(&mut jobs);
+        for poll in 1..=6 {
+            clock.set(at(t0() + poll * 5 * MINUTE));
+            m.backup_tick(&mut jobs);
+        }
+        assert_eq!(jobs.backups.len(), 1, "two seconds early");
+        clock.set(at(t0() + 35 * MINUTE));
+        m.backup_tick(&mut jobs);
+        assert_eq!(jobs.backups.len(), 2);
+        assert_eq!(jobs.purges, 1, "only the backup is asked for");
+
+        let mut again = Maintenance::new(dir.path(), Box::new(clock.clone()));
+        clock.set(at(t0() + 50 * MINUTE));
+        again.tick(&mut jobs);
+        assert_eq!(jobs.backups.len(), 2);
+        clock.set(at(t0() + 65 * MINUTE));
+        jobs.backup_result = Some(Ok(BackupResult::NotDue { young: false }));
+        again.backup_tick(&mut jobs);
+        assert_eq!(jobs.backups.len(), 3);
+        // Grown up: six hours from here.
+        clock.set(at(t0() + 65 * MINUTE + 6 * HOUR - 1));
+        again.backup_tick(&mut jobs);
+        assert_eq!(jobs.backups.len(), 3);
+        clock.set(at(t0() + 65 * MINUTE + 6 * HOUR));
+        again.backup_tick(&mut jobs);
+        assert_eq!(jobs.backups.len(), 4);
+    }
+
+    #[test]
+    fn a_backup_and_a_purge_are_every_six_hours_though_the_first_run_started_late() {
+        let dir = tempfile::tempdir().unwrap();
+        let (mut m, clock) = rig(dir.path());
+        let mut jobs = FakeJobs::default();
+        clock.set(at(t0() + 2));
+        m.tick(&mut jobs);
+        // The host's timers start together: the first run is late by two seconds.
+        for turn in 1..=4 {
+            let every = i64::try_from(TICK_EVERY.as_secs()).unwrap();
+            clock.set(at(t0() + turn * every));
+            m.tick(&mut jobs);
+        }
+        assert_eq!((jobs.backups.len(), jobs.purges), (5, 5), "none is skipped");
+    }
+
+    #[test]
+    fn a_failed_backup_is_told_once_and_left_to_the_next_tick() {
+        let dir = tempfile::tempdir().unwrap();
+        let (mut m, clock) = rig(dir.path());
+        let mut jobs = FakeJobs {
+            backup_result: Some(Err(JobError::other("disk full"))),
+            ..FakeJobs::default()
+        };
+        assert_eq!(m.backup_tick(&mut jobs).len(), 1);
+        clock.set(at(t0() + 5 * MINUTE));
+        assert_eq!(m.backup_tick(&mut jobs), []);
+        assert_eq!(jobs.backups.len(), 1);
+        m.tick(&mut jobs);
+        assert_eq!(jobs.backups.len(), 2);
+    }
+
+    #[test]
+    fn a_poll_behind_another_archive_says_nothing_and_comes_again() {
+        let dir = tempfile::tempdir().unwrap();
+        let (mut m, _clock) = rig(dir.path());
+        let mut jobs = FakeJobs {
+            backup_result: Some(Err(JobError::busy())),
+            ..FakeJobs::default()
+        };
+        assert_eq!(m.backup_tick(&mut jobs), []);
+        m.tick(&mut jobs);
+        jobs.backup_result = None;
+        assert_eq!(
+            m.backup_tick(&mut jobs),
+            [MaintenanceOutcome::BackupCreated { pruned: 0 }]
         );
     }
 }
