@@ -5,10 +5,10 @@ Skip a step you cannot do and say which. Take a screenshot when something looks 
 
 ## How long, and in what order
 
-**143 steps. About 8 hours in all.** Nobody has timed it, so treat the times as estimates.
+**144 steps. About 8 hours in all.** Nobody has timed it, so treat the times as estimates.
 Use as many sittings as you like. Go from the top. Stop whenever you want: the most important parts come first.
 
-- **Part 1: your data (backup, restore, password, lock)**: 27 steps, about 2 hours.
+- **Part 1: your data (backup, restore, password, lock)**: 28 steps, about 2 hours 10 minutes, and one wait of 40 minutes.
 - **Part 2: typed triggers**: 4 steps, about 20 minutes.
 - **Part 3: pasting**: 18 steps, about 55 minutes.
 - **Part 4: other fixes for things you reported**: 14 steps, about 45 minutes.
@@ -298,6 +298,13 @@ Needs the failure window from step 52 (do it before you close the PowerShell win
 ### Step 125 · Restore keeps what you marked Sensitive
 - In a test library make a normal item, then a backup. Now mark the item Sensitive and change its text.
 - Restore that backup. Expect: the old text comes back as a Sensitive item too, and is shown nowhere in plain view.
+
+### Step 146 · What you add on the first day is in a backup that day (#294)
+- Start a new test library: `snipdeck.exe --data-dir C:\SnipFirst`. Add three items at once. Leave it running for 40 minutes.
+- Settings > Backups and your data > **Open backups folder**. Expect: one file with today's date, changed after you added the items.
+- Quit from the tray. In Command Prompt run `echo broken> C:\SnipFirst\snipdeck.db`. This damages the test library only.
+- Start it again with the same command. Expect: a notice that the library was moved aside and a new one was started.
+- Settings > Backups and your data > **Rebuild from backup**. Expect: it names a backup with your three items, and brings all three back.
 
 ---
 
