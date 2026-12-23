@@ -61,20 +61,44 @@ try {
     # ---- the assemblies and calls the steps use
     foreach ($a in 'UIAutomationClient', 'UIAutomationTypes') { try { Add-Type -AssemblyName $a } catch { Expect $false "$a does not load: $($_.Exception.Message)" } }
     $title = 'snipdeck-wizard-test-window'
-    $w = $null
     try {
         $w = Start-AutoTextWindow $title
         Expect ([bool]$w) 'the text window does not open'
         if ($w) {
-            $all = @(Get-AutoUiaElements $w.Hwnd)
-            Expect (@($all | Where-Object { $_.Type -eq 'Edit' }).Count -eq 1) "the text box is not found among $($all.Count) elements: $(@($all | ForEach-Object { $_.Type }) -join ', ')"
+            Close-AutoWindow $w.Hwnd
+            for ($i = 0; $i -lt 50 -and @(Get-AutoWindows -TitleLike $title).Count; $i++) { Start-Sleep -Milliseconds 100 }
+            Expect (@(Get-AutoWindows -TitleLike $title).Count -eq 0) 'the text window does not close'
         }
-    } catch { Expect $false "a window cannot be read: $($_.Exception.Message)" }
-    if ($w) {
-        Close-AutoWindow $w.Hwnd
-        for ($i = 0; $i -lt 50 -and @(Get-AutoWindows -TitleLike $title).Count; $i++) { Start-Sleep -Milliseconds 100 }
-        Expect (@(Get-AutoWindows -TitleLike $title).Count -eq 0) 'the text window does not close'
-    }
+    } catch { Expect $false "the text window: $($_.Exception.Message)" }
+
+    # ---- a window whose controls answer as the app's do: read, then pressed, switched and chosen without the mouse
+    $title = 'snipdeck-uia-window'
+    $file = Join-Path (Join-Path (Join-Path $Here 'auto') 'tests') 'uia-window.ps1'
+    $shown = Start-Process -FilePath 'powershell.exe' -ArgumentList @('-NoProfile', '-STA', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', "`"$file`"", '-Title', $title) -PassThru
+    try {
+        $w = Wait-AutoWindow -TitleLike $title -TimeoutMs 30000
+        Expect ([bool]$w) 'the window with controls does not open'
+        if ($w) {
+            $all = @()
+            for ($i = 0; $i -lt 50; $i++) {
+                $all = @(Get-AutoUiaElements $w.Hwnd | Where-Object { $_ })
+                if (@($all | Where-Object { $_.Name -eq 'Row two' }).Count) { break }
+                Start-Sleep -Milliseconds 200
+            }
+            $seen = (@($all | ForEach-Object { "$($_.Type) $($_.Name)" }) -join ', ')
+            foreach ($want in 'Button Press me', 'CheckBox Turn me on', 'Edit Field', 'ListItem Row one') {
+                $e = @($all | Where-Object { "$($_.Type) $($_.Name)" -eq $want })
+                Expect ($e.Count -eq 1 -and $e[0].Rect -and $e[0].Rect.R -gt $e[0].Rect.L) "$want is not read, or has no place; read: $seen"
+            }
+            Expect (@($all | Where-Object { $_.Name -eq 'Field' -and $_.Value -eq 'words in it' }).Count -eq 1) 'the text of the field is not read'
+            Expect (Invoke-AutoUiaPress $w.Hwnd 'Press me' 'Button') 'the button does not take a press'
+            Expect (-not (Invoke-AutoUiaPress $w.Hwnd 'Press me not' 'Button')) 'a button that is off took a press'
+            Expect (Invoke-AutoUiaPress $w.Hwnd 'Turn me*') 'the switch does not take a press'
+            Expect (Invoke-AutoUiaPress $w.Hwnd 'Row two' 'ListItem') 'the row does not take a press'
+            Expect ([bool](Wait-AutoWindow -TitleLike "$title pressed turned 1" -TimeoutMs 5000)) "the presses did nothing: $(@(Get-AutoWindows -TitleLike "$title*" | ForEach-Object { $_.Title }) -join ', ')"
+        }
+    } catch { Expect $false "the window with controls: $($_.Exception.Message)" }
+    finally { if (-not $shown.HasExited) { $shown.Kill() } }
 
     # ---- a start with another LOCALAPPDATA: the program gets it, this process keeps its own
     $lib = Join-Path $dir 'Snipdeck'
