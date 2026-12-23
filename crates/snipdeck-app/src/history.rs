@@ -73,6 +73,14 @@ pub enum Action {
 }
 
 impl Action {
+    /// Whether a creation of this kind names the items in the lists and boards it makes, so that
+    /// Undo leaves a container with something else in it: an import, and a save that makes the
+    /// list it saves to.
+    #[must_use]
+    pub fn names_contents(self) -> bool {
+        matches!(self, Self::Restore | Self::Add)
+    }
+
     /// The number `ToastTexts.action-word` takes.
     #[must_use]
     pub const fn code(self) -> i32 {
@@ -729,6 +737,17 @@ impl Step {
         }
         self.forget_gone(&mut |t| matches!(t, Trashable::Item(id) if named.contains(&id)))
             && !self.overlaps(barrier)
+            && !self.is_hollow_add()
+    }
+
+    /// An add that names no item any more, only the list or board it made for them. That container
+    /// still holds an item this step no longer names, so taking the step back would do nothing.
+    fn is_hollow_add(&self) -> bool {
+        let names_item = |c: &Change| match c {
+            Change::Create(made) => made.iter().any(|t| matches!(t, Trashable::Item(_))),
+            _ => false,
+        };
+        self.action.names_contents() && self.is_creation() && !self.changes.iter().any(names_item)
     }
 
     /// This step with only what tells which other steps it belongs with: its edits hold no text.
@@ -1375,15 +1394,15 @@ impl History {
     pub fn redone(&mut self) {
         if let Some(mut step) = self.redo.pop() {
             // A creation is a creation again, so a second Undo is as careful as the first with
-            // what is in the Trash by then. An import names its items too, so it still leaves
-            // what the person added to its lists afterwards (audit 4 M4).
+            // what is in the Trash by then. An import or a save names its items too, so it
+            // still leaves what the person added to its lists afterwards (audit 4 M4).
             if !step.changes.is_empty()
                 && step
                     .changes
                     .iter()
                     .all(|c| matches!(c, Change::Recreate(_)))
             {
-                step.changes = created_again(&step.changes, step.action == Action::Restore);
+                step.changes = created_again(&step.changes, step.action.names_contents());
             }
             let id = step.id;
             self.undo.push_back(step);

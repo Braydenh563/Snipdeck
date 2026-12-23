@@ -10,7 +10,7 @@ use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
 use snipdeck_store::{GroupRepo, ItemRepo, TagRepo, TrashRepo, Trashable};
 
 use super::super::editor_ctl::open_failed;
-use super::super::history_ctl::{erase, item_targets, move_recorded, update_recorded};
+use super::super::history_ctl::{item_targets, move_recorded, update_recorded};
 use super::super::{
     Controller, Library, Toast, ToastKind, ToastMessage, UseResult, change_failed, delete_failed,
     failed, success,
@@ -1059,7 +1059,7 @@ where
 
     // ---- The Trash and Undo --------------------------------------------------------------------
 
-    /// The toast's Undo: brings back what the delete moved to the Trash.
+    /// The toast's Undo: takes back the step the toast is about (a delete, an add, …).
     pub fn main_undo(&mut self) {
         let Some(undo) = self.undo.take() else {
             return;
@@ -1067,41 +1067,18 @@ where
         if self.toast.as_ref().is_none_or(|t| t.seq != undo.seq) {
             return;
         }
-        // A step is taken back with the history; an add without one (a quick-add, or a step the
-        // history has since forgotten) goes to the Trash.
-        if let Some(step) = undo.step.filter(|s| self.history.can_undo(*s)) {
-            // The old toast goes, a new one replaces it.
-            self.undo_step(Some(step));
-        } else if let Some(id) = undo.adds {
-            let now = self.clock.now();
-            let made = undo.list;
-            let drafts = self.item_drafts();
-            // A new item is removed outright, not left in the Trash (a secret pasted by mistake
-            // must not stay on disk for 30 days); the history forgets the step that made it.
-            let done = self.store.atomically(|b| {
-                erase(b, Trashable::Item(id), now)?;
-                made.map_or(Ok(()), |list| erase(b, Trashable::List(list), now))
-            });
-            if let Some(list) = made {
-                let gone = list.to_string();
-                if self.settings.colour_save_list.as_deref() == Some(gone.as_str()) {
-                    self.update_settings(|s| s.colour_save_list = None);
-                }
+        match undo.adds {
+            // The history has forgotten the add, or a later step stands on it: the new item goes to
+            // the Trash instead, which is a step of its own.
+            Some(id) if !self.history.can_undo(undo.step) && self.store.item(id).is_ok() => {
+                self.trash_items(&[id]);
             }
-            self.clear_toast();
-            if done.is_err() {
-                self.show_toast(failed());
-                self.refresh_logged("a failed undo");
-            } else {
-                self.prune_history();
-                self.drop_gone_drafts(&drafts);
-                self.show_toast(Toast {
-                    kind: ToastKind::Success,
-                    message: ToastMessage::Undone {
-                        action: Action::Add,
-                    },
-                });
-                self.library_changed();
+            adds => {
+                // The toast of the add goes first: an error's would hold back what comes next.
+                if adds.is_some() {
+                    self.clear_toast();
+                }
+                self.undo_step(Some(undo.step));
             }
         }
     }

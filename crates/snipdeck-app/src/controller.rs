@@ -214,14 +214,11 @@ pub const CLIPBOARD_CLEAR_ATTEMPTS: u8 = 6;
 #[derive(Debug, Clone)]
 struct Undo {
     seq: u64,
-    /// The history step the toast's button takes back, when it is one.
-    step: Option<u64>,
-    /// The toast reports a new item (saved or quick-added): Undo moves it to the Trash and the
-    /// toast's Edit button opens it in the editor.
+    /// The history step the toast's button takes back.
+    step: u64,
+    /// The toast reports a new item (saved or quick-added): its Edit button opens it in the
+    /// editor.
     adds: Option<ItemId>,
-    /// The list that save made (the first colour saved makes "Saved colours"): Undo trashes it too, so
-    /// no empty list is left behind.
-    list: Option<ListId>,
 }
 
 struct ActiveToast {
@@ -297,7 +294,7 @@ pub struct Controller<S, C: Clipboard, K, T> {
     /// The start-up entry's writes (see [`StartUpWrite`](settings_ctl::StartUpWrite)).
     pub(crate) start_up: settings_ctl::StartUpWrite,
     /// The marks and the place in the walk a Clear dropped, for the toast's Undo (audit 5 M11).
-    stack_undo: Option<(Vec<ItemId>, usize)>,
+    stack_undo: Option<use_ctl::ClearedStack>,
     /// The recently used colours a Clear dropped, for the toast's Undo (owner playtest 2026-12-20, #17).
     colour_recents_undo: Option<Vec<snipdeck_colour::RecentColour>>,
     visible: bool,
@@ -346,6 +343,8 @@ pub struct Controller<S, C: Clipboard, K, T> {
     queue: PasteQueue,
     /// The items marked for a paste stack, in marking order.
     stack: Vec<ItemId>,
+    /// What left the stack because it was deleted: an Undo of the delete puts it back.
+    stack_lost: Vec<use_ctl::LostMark>,
     /// The one-time hint on screen, if any.
     hints: crate::hints::Hints,
     /// Whether the Main window can be seen: a hint is offered to it only then (see `set_main_on_screen`).
@@ -738,6 +737,7 @@ where
             clipboard_lost: false,
             queue: PasteQueue::default(),
             stack: Vec::new(),
+            stack_lost: Vec::new(),
             hints: crate::hints::Hints::default(),
             main_on_screen: true,
             frame_keys: None,
