@@ -2,7 +2,7 @@
 
 use std::collections::{BTreeSet, HashMap};
 
-use rusqlite::{Connection, ToSql, params};
+use rusqlite::{Connection, OptionalExtension, ToSql, params};
 use snipdeck_core::{
     BlobRef, Content, FileEntry, Format, FormatKind, Formats, Item, ItemId, ListId, Placement,
     TagId, Timestamp,
@@ -12,25 +12,28 @@ use zeroize::Zeroizing;
 use crate::batch::Ctx;
 use crate::blobs::Blobs;
 use crate::codec::{
-    content_from, flag, from_nanos, from_opt_nanos, id_bytes, id_from, nanos, not_found, payload,
-    raw_placement, require_item, require_list, require_new,
+    blob_refs, content_from, flag, from_nanos, from_opt_nanos, id_bytes, id_from, nanos, not_found,
+    payload, raw_placement, require_item, require_list, require_new,
 };
 use crate::crypto::{DataKey, Slot, decrypt_payload, encrypt_payload};
 use crate::rank::{self, ITEMS};
-use crate::{Error, Result, fts, keys};
+use crate::{Error, Result, Seat, fts, groups, keys};
 
 /// The tables a live item is read through: the item, its list and its board.
 const FROM_LIVE: &str =
     "items i JOIN lists l ON l.id = i.list_id JOIN boards b ON b.id = l.board_id";
 
 /// The same joins, for queries that start from another table that refers to `items i`.
-const JOIN_LIVE: &str = "JOIN lists l ON l.id = i.list_id JOIN boards b ON b.id = l.board_id";
+pub(crate) const JOIN_LIVE: &str =
+    "JOIN lists l ON l.id = i.list_id JOIN boards b ON b.id = l.board_id";
 
 /// A live item is out of the trash, and so are its list and board.
-const WHERE_LIVE: &str = "i.deleted_at IS NULL AND l.deleted_at IS NULL AND b.deleted_at IS NULL";
+pub(crate) const WHERE_LIVE: &str =
+    "i.deleted_at IS NULL AND l.deleted_at IS NULL AND b.deleted_at IS NULL";
 
 const COLUMNS: &str = "i.id, i.list_id, i.title, i.kind, i.preview, i.pinned, i.sensitive, \
-     i.always_plain, i.use_count, i.last_used_at, i.source_app, i.created_at, i.updated_at";
+     i.always_plain, i.use_count, i.last_used_at, i.source_app, i.created_at, i.updated_at, \
+     i.label";
 
 struct ItemRow {
     id: Vec<u8>,
@@ -46,6 +49,7 @@ struct ItemRow {
     source_app: Option<String>,
     created_at: i64,
     updated_at: i64,
+    label: Option<String>,
 }
 
 impl ItemRow {
@@ -64,13 +68,18 @@ impl ItemRow {
             source_app: row.get(10)?,
             created_at: row.get(11)?,
             updated_at: row.get(12)?,
+            label: row.get(13)?,
         })
     }
 
-    fn into_item(self, tags: &mut HashMap<Vec<u8>, BTreeSet<TagId>>) -> Result<Item> {
-        let tags = tags.remove(&self.id).unwrap_or_default();
+    fn into_item(self, tags: &mut Links) -> Result<Item> {
+        let id = id_from(&self.id)?;
+        let tags = <[u8; 16]>::try_from(self.id.as_slice())
+            .ok()
+            .and_then(|key| tags.remove(&key))
+            .unwrap_or_default();
         Ok(Item {
-            id: id_from(&self.id)?,
+            id,
             list_id: id_from(&self.list_id)?,
             title: self.title,
             kind: self.kind.parse()?,
@@ -82,6 +91,7 @@ impl ItemRow {
             use_count: u32::try_from(self.use_count)
                 .map_err(|_| Error::Corrupt("a use count is out of range".to_owned()))?,
             last_used_at: from_opt_nanos(self.last_used_at)?,
+            label: self.label.as_deref().map(str::parse).transpose()?,
             source_app: self.source_app,
             created_at: from_nanos(self.created_at)?,
             updated_at: from_nanos(self.updated_at)?,
@@ -89,27 +99,56 @@ impl ItemRow {
     }
 }
 
-/// Live items matching `extra` (an `AND ...` clause), in `order`, with their tags: two queries
-/// however many items there are.
-fn fetch(conn: &Connection, extra: &str, args: &[&dyn ToSql], order: &str) -> Result<Vec<Item>> {
-    let mut tags: HashMap<Vec<u8>, BTreeSet<TagId>> = HashMap::new();
-    let mut stmt = conn.prepare_cached(&format!(
-        "SELECT it.item_id, it.tag_id FROM item_tags it
-         JOIN items i ON i.id = it.item_id {JOIN_LIVE}
-         WHERE {WHERE_LIVE} {extra}"
-    ))?;
+/// Tag links by item id.
+type Links = HashMap<[u8; 16], BTreeSet<TagId>>;
+
+/// Runs `sql`, which selects `(item id, tag id)` pairs, into [`Links`].
+fn read_links(conn: &Connection, sql: &str, args: &[&dyn ToSql]) -> Result<Links> {
+    let mut tags = Links::new();
+    let mut stmt = conn.prepare_cached(sql)?;
     let links = stmt.query_map(args, |r| {
-        Ok((r.get::<_, Vec<u8>>(0)?, r.get::<_, Vec<u8>>(1)?))
+        Ok((r.get::<_, [u8; 16]>(0)?, r.get::<_, [u8; 16]>(1)?))
     })?;
     for link in links {
         let (item, tag) = link?;
         tags.entry(item).or_default().insert(id_from(&tag)?);
     }
+    Ok(tags)
+}
 
+/// Live items matching `extra` (an `AND ...` clause), in `order`, with their tags: two queries
+/// however many items there are.
+fn fetch(conn: &Connection, extra: &str, args: &[&dyn ToSql], order: &str) -> Result<Vec<Item>> {
+    let mut tags = read_links(
+        conn,
+        &format!(
+            "SELECT it.item_id, it.tag_id FROM item_tags it
+             JOIN items i ON i.id = it.item_id {JOIN_LIVE}
+             WHERE {WHERE_LIVE} {extra}"
+        ),
+        args,
+    )?;
     let mut stmt = conn.prepare_cached(&format!(
         "SELECT {COLUMNS} FROM {FROM_LIVE} WHERE {WHERE_LIVE} {extra} ORDER BY {order}"
     ))?;
     let rows = stmt.query_map(args, ItemRow::read)?;
+    rows.map(|row| row?.into_item(&mut tags)).collect()
+}
+
+/// Every live item in library order (board, list, item), with its tags: the read the Panel and
+/// the Picker make on every cold start, so it is kept off the slow plans. Joined in that order
+/// (`CROSS JOIN` pins SQLite to it), the three rank indexes already deliver the rows sorted, so
+/// there is no sort of 10,000 rows; and the tag links are read in one scan, without the three
+/// look-ups per link a filter would need (a link of a trashed item is read and never claimed).
+fn fetch_all(conn: &Connection) -> Result<Vec<Item>> {
+    let mut tags = read_links(conn, "SELECT item_id, tag_id FROM item_tags", &[])?;
+    let mut stmt = conn.prepare_cached(&format!(
+        "SELECT {COLUMNS} FROM boards b
+         CROSS JOIN lists l ON l.board_id = b.id
+         CROSS JOIN items i ON i.list_id = l.id
+         WHERE {WHERE_LIVE} ORDER BY b.rank, l.rank, i.rank"
+    ))?;
+    let rows = stmt.query_map([], ItemRow::read)?;
     rows.map(|row| row?.into_item(&mut tags)).collect()
 }
 
@@ -154,7 +193,10 @@ fn refuse_while_locked(
     if before.encrypted && !item.sensitive {
         return Err(Error::EncryptionLocked);
     }
-    if item.sensitive && (new_content || !before.sensitive) && keys::ring_exists(conn)? {
+    // Sensitive before or after; one still in plain text is as locked as the others.
+    let protected = item.sensitive || before.sensitive;
+    let changes = new_content || before.sensitive != item.sensitive;
+    if protected && changes && keys::ring_exists(conn)? {
         return Err(Error::EncryptionLocked);
     }
     Ok(())
@@ -164,6 +206,14 @@ fn refuse_while_locked(
 pub(crate) fn is_encrypted(conn: &Connection, id: [u8; 16]) -> Result<bool> {
     Ok(
         conn.query_row("SELECT encrypted FROM items WHERE id = ?1", [id], |r| {
+            r.get(0)
+        })?,
+    )
+}
+
+fn is_sensitive(conn: &Connection, id: [u8; 16]) -> Result<bool> {
+    Ok(
+        conn.query_row("SELECT sensitive FROM items WHERE id = ?1", [id], |r| {
             r.get(0)
         })?,
     )
@@ -180,18 +230,12 @@ fn check_item(item: &Item) -> Result<()> {
 
 /// Every blob hash the item's formats refer to.
 fn blob_hashes(conn: &Connection, id: [u8; 16]) -> Result<Vec<BlobRef>> {
-    let mut stmt = conn.prepare_cached(
+    blob_refs(
+        conn,
         "SELECT blob_hash FROM item_formats WHERE item_id = ?1 AND blob_hash IS NOT NULL
          UNION SELECT blob_hash FROM item_files WHERE item_id = ?1 AND blob_hash IS NOT NULL",
-    )?;
-    let hashes = stmt.query_map([id], |r| r.get::<_, Vec<u8>>(0))?;
-    hashes
-        .map(|hash| {
-            <[u8; 32]>::try_from(hash?)
-                .map(BlobRef::from_bytes)
-                .map_err(|_| Error::Corrupt("a blob hash is not 32 bytes".to_owned()))
-        })
-        .collect()
+        [id],
+    )
 }
 
 /// What [`write_formats`] did with the blobs it was given.
@@ -243,6 +287,25 @@ pub(crate) fn write_formats(
     })?;
     write_rows(conn, blobs, id_bytes(item), &stored)?;
     Ok(written)
+}
+
+/// Whether every payload of `formats` can be read, by reading each one.
+pub(crate) fn check_readable(blobs: &Blobs, formats: &Formats) -> Result<()> {
+    map_payloads(formats, |content, _| {
+        drop(Zeroizing::new(blobs.read_any(content)?.into_owned()));
+        Ok(content.clone())
+    })
+    .map(drop)
+}
+
+/// Whether the content of the plain-text item `id` can be read. A failure of the database is no
+/// answer and fails.
+fn content_readable(conn: &Connection, blobs: &Blobs, id: [u8; 16]) -> Result<bool> {
+    match load_formats(conn, id).and_then(|plain| check_readable(blobs, &plain)) {
+        Ok(()) => Ok(true),
+        Err(e) if e.of_unreadable_item().is_some() => Ok(false),
+        Err(e) => Err(e),
+    }
 }
 
 /// The decrypted formats of an encrypted item. Payloads too large to be inline are kept in
@@ -382,7 +445,96 @@ pub(crate) fn items(conn: &Connection, list: ListId) -> Result<Vec<Item>> {
 }
 
 pub(crate) fn all_items(conn: &Connection) -> Result<Vec<Item>> {
-    fetch(conn, "", &[], "b.rank, l.rank, i.rank")
+    fetch_all(conn)
+}
+
+/// How many live items are marked sensitive.
+pub(crate) fn count_sensitive(conn: &Connection) -> Result<usize> {
+    let n: i64 = conn.query_row(
+        &format!("SELECT COUNT(*) FROM items i {JOIN_LIVE} WHERE {WHERE_LIVE} AND i.sensitive = 1"),
+        [],
+        |r| r.get(0),
+    )?;
+    Ok(usize::try_from(n).unwrap_or(0))
+}
+
+/// [`ItemRepo::any_sensitive`](crate::ItemRepo::any_sensitive).
+pub(crate) fn any_sensitive(conn: &Connection) -> Result<bool> {
+    Ok(conn.query_row(
+        "SELECT EXISTS(SELECT 1 FROM items WHERE sensitive = 1)",
+        [],
+        |r| r.get(0),
+    )?)
+}
+
+/// [`ItemRepo::plain_formats`](crate::ItemRepo::plain_formats): two queries for all items.
+pub(crate) fn plain_formats(conn: &Connection) -> Result<Vec<(ItemId, Formats)>> {
+    type Part = (Vec<u8>, Option<Vec<u8>>, Option<Vec<u8>>, Option<i64>);
+    let mut files: HashMap<Vec<u8>, Vec<FileEntry>> = HashMap::new();
+    let mut stmt = conn.prepare_cached(&format!(
+        "SELECT f.item_id, f.name, f.inline_bytes, f.blob_hash, f.len
+         FROM item_files f JOIN items i ON i.id = f.item_id {JOIN_LIVE}
+         WHERE {WHERE_LIVE} AND i.encrypted = 0 ORDER BY f.item_id, f.idx"
+    ))?;
+    let rows = stmt.query_map([], |r| {
+        Ok((
+            r.get::<_, Vec<u8>>(0)?,
+            r.get::<_, String>(1)?,
+            (r.get(2)?, r.get(3)?, r.get(4)?),
+        ))
+    })?;
+    for row in rows {
+        let (id, name, (inline, hash, len)) = row?;
+        files
+            .entry(id)
+            .or_default()
+            .push(FileEntry::new(&name, content_from(inline, hash, len)?)?);
+    }
+
+    let mut stmt = conn.prepare_cached(&format!(
+        "SELECT f.item_id, f.kind, f.inline_bytes, f.blob_hash, f.len
+         FROM item_formats f JOIN items i ON i.id = f.item_id {JOIN_LIVE}
+         WHERE {WHERE_LIVE} AND i.encrypted = 0 ORDER BY f.item_id, f.idx"
+    ))?;
+    let rows = stmt.query_map([], |r| {
+        let part: Part = (r.get(0)?, r.get(2)?, r.get(3)?, r.get(4)?);
+        Ok((r.get::<_, String>(1)?, part))
+    })?;
+    let mut out: Vec<(ItemId, Vec<Format>)> = Vec::new();
+    let mut last: Option<Vec<u8>> = None;
+    for row in rows {
+        let (kind, (id, inline, hash, len)) = row?;
+        let format = match kind.parse::<FormatKind>()? {
+            FormatKind::Files => Format::Files(files.remove(&id).unwrap_or_default()),
+            FormatKind::Text => Format::Text(content_from(inline, hash, len)?),
+            FormatKind::Html => Format::Html(content_from(inline, hash, len)?),
+            FormatKind::Rtf => Format::Rtf(content_from(inline, hash, len)?),
+            FormatKind::Png => Format::Png(content_from(inline, hash, len)?),
+        };
+        if last.as_ref() != Some(&id) {
+            out.push((id_from(&id)?, Vec::new()));
+            last = Some(id);
+        }
+        if let Some((_, formats)) = out.last_mut() {
+            formats.push(format);
+        }
+    }
+    out.into_iter()
+        .map(|(id, formats)| Ok((id, Formats::new(formats)?)))
+        .collect()
+}
+
+pub(crate) fn sensitive_items(conn: &Connection) -> Result<Vec<ItemId>> {
+    let mut stmt = conn.prepare_cached("SELECT id FROM items WHERE sensitive = 1 ORDER BY id")?;
+    let ids = stmt.query_map([], |r| r.get::<_, Vec<u8>>(0))?;
+    let mut marked = Vec::new();
+    for id in ids {
+        // A damaged id names no item a backup could hold; it must not hide the other marks.
+        if let Ok(id) = id_from::<ItemId>(&id?) {
+            marked.push(id);
+        }
+    }
+    Ok(marked)
 }
 
 pub(crate) fn item(conn: &Connection, id: ItemId) -> Result<Item> {
@@ -400,6 +552,10 @@ pub(crate) fn formats(
     require_item(conn, id)?;
     let stored = load_formats(conn, id_bytes(id))?;
     if !is_encrypted(conn, id_bytes(id))? {
+        // One that could not be encrypted yet must not be the way around the lock.
+        if key.is_none() && is_sensitive(conn, id_bytes(id))? && keys::ring_exists(conn)? {
+            return Err(Error::EncryptionLocked);
+        }
         return Ok(stored);
     }
     let key = key.ok_or(Error::EncryptionLocked)?;
@@ -426,11 +582,12 @@ pub(crate) fn insert_item(
     let encrypt = item.sensitive && key.is_some();
     let (id, list) = (id_bytes(item.id), id_bytes(item.list_id));
     let rank = rank::place(conn, ITEMS, Some(list), raw_placement(at), None)?;
+    let group = groups::inherited(conn, raw_placement(at))?;
     conn.execute(
         "INSERT INTO items (id, list_id, title, kind, preview, pinned, sensitive, always_plain,
                             use_count, last_used_at, source_app, rank, created_at, updated_at,
-                            encrypted)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)",
+                            encrypted, label, group_id)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17)",
         params![
             id,
             list,
@@ -446,7 +603,9 @@ pub(crate) fn insert_item(
             rank,
             created,
             updated,
-            flag(encrypt)
+            flag(encrypt),
+            item.label.map(snipdeck_core::ItemLabel::key),
+            group
         ],
     )?;
     let seq = conn.last_insert_rowid();
@@ -459,6 +618,24 @@ pub(crate) fn insert_item(
     Ok(())
 }
 
+impl Before {
+    fn of(conn: &Connection, id: [u8; 16]) -> Result<Self> {
+        Ok(conn.query_row(
+            "SELECT seq, list_id, title, sensitive, encrypted FROM items WHERE id = ?1",
+            [id],
+            |r| {
+                Ok(Self {
+                    seq: r.get(0)?,
+                    list: r.get(1)?,
+                    title: r.get(2)?,
+                    sensitive: r.get(3)?,
+                    encrypted: r.get(4)?,
+                })
+            },
+        )?)
+    }
+}
+
 pub(crate) fn update_item(cx: &mut Ctx<'_>, item: &Item, formats: Option<&Formats>) -> Result<()> {
     check_item(item)?;
     let (created, updated) = (nanos(item.created_at)?, nanos(item.updated_at)?);
@@ -466,25 +643,18 @@ pub(crate) fn update_item(cx: &mut Ctx<'_>, item: &Item, formats: Option<&Format
     require_item(conn, item.id)?;
     require_tags(conn, &item.tags)?;
     let (id, list) = (id_bytes(item.id), id_bytes(item.list_id));
-    let before: Before = conn.query_row(
-        "SELECT seq, list_id, title, sensitive, encrypted FROM items WHERE id = ?1",
-        [id],
-        |r| {
-            Ok(Before {
-                seq: r.get(0)?,
-                list: r.get(1)?,
-                title: r.get(2)?,
-                sensitive: r.get(3)?,
-                encrypted: r.get(4)?,
-            })
-        },
-    )?;
+    let before = Before::of(conn, id)?;
     if key.is_none() {
         refuse_while_locked(conn, item, &before, formats.is_some())?;
     }
     // Whether the content is encrypted once this call is done.
     let encrypted = match formats {
         Some(_) => item.sensitive && key.is_some(),
+        // One left in plain text because its content cannot be read stays so: its name, tags and
+        // pin can still change.
+        None if item.sensitive && before.sensitive && !before.encrypted && key.is_some() => {
+            content_readable(conn, cx.blobs, id)?
+        }
         None => item.sensitive && (before.encrypted || key.is_some()),
     };
 
@@ -493,16 +663,17 @@ pub(crate) fn update_item(cx: &mut Ctx<'_>, item: &Item, formats: Option<&Format
         require_list(conn, item.list_id)?;
         let rank = rank::place(conn, ITEMS, Some(list), Placement::Last, Some(id))?;
         conn.execute(
-            "UPDATE items SET list_id = ?2, rank = ?3 WHERE id = ?1",
+            "UPDATE items SET list_id = ?2, rank = ?3, group_id = NULL WHERE id = ?1",
             params![id, list, rank],
         )?;
+        groups::prune(conn)?;
     }
     // `use_count` and `last_used_at` belong to `record_use`: an editor holding an item
     // loaded before a use must not roll the count back (review L12).
     conn.execute(
         "UPDATE items SET title = ?2, kind = ?3, preview = ?4, pinned = ?5, sensitive = ?6,
                 always_plain = ?7, source_app = ?8, created_at = ?9, updated_at = ?10,
-                encrypted = ?11
+                encrypted = ?11, label = ?12
          WHERE id = ?1",
         params![
             id,
@@ -515,10 +686,15 @@ pub(crate) fn update_item(cx: &mut Ctx<'_>, item: &Item, formats: Option<&Format
             item.source_app,
             created,
             updated,
-            flag(encrypted)
+            flag(encrypted),
+            item.label.map(snipdeck_core::ItemLabel::key)
         ],
     )?;
     write_tags(conn, id, &item.tags)?;
+    if item.sensitive {
+        // A Sensitive item has no trigger: a short code must not release a secret.
+        crate::triggers::free_item(conn, id)?;
+    }
 
     let seal = key.filter(|_| encrypted);
     let mut old = Vec::new();
@@ -583,10 +759,116 @@ pub(crate) fn move_item(
         raw_placement(at),
         Some(bytes),
     )?;
+    // After a member of the target list the item joins that member's group; anywhere else it
+    // leaves its own. (`rank::place` has already required the anchor to be in the target list.)
+    let group = groups::inherited(conn, raw_placement(at))?;
     conn.execute(
-        "UPDATE items SET list_id = ?2, rank = ?3 WHERE id = ?1",
-        params![bytes, list_bytes, rank],
+        "UPDATE items SET list_id = ?2, rank = ?3, group_id = ?4 WHERE id = ?1",
+        params![bytes, list_bytes, rank, group],
     )?;
+    groups::prune(conn)?;
+    Ok(())
+}
+
+/// [`ItemRepo::seat`](crate::ItemRepo::seat): live or trashed.
+pub(crate) fn seat(conn: &Connection, id: ItemId) -> Result<Seat> {
+    let (list, group, rank): (Vec<u8>, Option<Vec<u8>>, i64) = conn
+        .query_row(
+            "SELECT list_id, group_id, rank FROM items WHERE id = ?1",
+            [id_bytes(id)],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+        )
+        .optional()?
+        .ok_or_else(|| Error::NotFound {
+            entity: "item",
+            id: id.to_string(),
+        })?;
+    let prev: Option<Vec<u8>> = conn
+        .query_row(
+            "SELECT id FROM items WHERE list_id = ?1 AND rank < ?2
+             ORDER BY rank DESC LIMIT 1",
+            params![list, rank],
+            |r| r.get(0),
+        )
+        .optional()?;
+    let next: Option<Vec<u8>> = conn
+        .query_row(
+            "SELECT id FROM items WHERE list_id = ?1 AND rank > ?2 ORDER BY rank LIMIT 1",
+            params![list, rank],
+            |r| r.get(0),
+        )
+        .optional()?;
+    Ok(Seat {
+        list: id_from(&list)?,
+        group: group.map(|g| id_from(&g)).transpose()?,
+        rank,
+        prev: prev.map(|p| id_from(&p)).transpose()?,
+        next: next.map(|n| id_from(&n)).transpose()?,
+    })
+}
+
+/// [`ItemRepo::seat_item`](crate::ItemRepo::seat_item).
+pub(crate) fn seat_item(cx: &mut Ctx<'_>, id: ItemId, seat: Seat) -> Result<()> {
+    let conn = cx.conn;
+    require_item(conn, id)?;
+    require_list(conn, seat.list)?;
+    let (bytes, list_bytes) = (id_bytes(id), id_bytes(seat.list));
+    // A renumber since the seat was read moved every rank, so the stored rank may now name
+    // another place. While the row above it is still in this list, go right after that row
+    // (placing "at" its rank puts the item just after the holder).
+    let mut want = seat.rank;
+    if let Some(prev) = seat.prev.filter(|p| *p != id) {
+        let now: Option<i64> = conn
+            .query_row(
+                "SELECT rank FROM items WHERE id = ?1 AND list_id = ?2",
+                params![id_bytes(prev), list_bytes],
+                |r| r.get(0),
+            )
+            .optional()?;
+        want = now.unwrap_or(want);
+    }
+    // At the top there was no row above: it goes right above the row that was below it, while
+    // that one is still in this list.
+    let mut top = false;
+    if let (None, Some(next)) = (seat.prev, seat.next.filter(|n| *n != id)) {
+        let below: Option<(i64, Option<i64>)> = conn
+            .query_row(
+                "SELECT rank, (SELECT MAX(a.rank) FROM items a
+                               WHERE a.list_id = ?2 AND a.rank < n.rank AND a.id IS NOT ?3)
+                 FROM items n WHERE n.id = ?1 AND n.list_id = ?2",
+                params![id_bytes(next), list_bytes, bytes],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .optional()?;
+        if let Some((next, above)) = below
+            && !(want < next && above.is_none_or(|a| a < want))
+        {
+            top = above.is_none();
+            want = above.unwrap_or(want);
+        }
+    }
+    let rank = if top {
+        rank::place(conn, ITEMS, Some(list_bytes), Placement::First, Some(bytes))?
+    } else {
+        rank::place_at(conn, ITEMS, Some(list_bytes), want, Some(bytes))?
+    };
+    // The group only while it is still a group of that list; otherwise the item is in none.
+    let group = match seat.group {
+        Some(g) => conn
+            .query_row(
+                "SELECT 1 FROM item_groups WHERE id = ?1 AND list_id = ?2",
+                params![id_bytes(g), list_bytes],
+                |_| Ok(()),
+            )
+            .optional()?
+            .map(|()| id_bytes(g)),
+        None => None,
+    };
+    conn.execute(
+        "UPDATE items SET list_id = ?2, rank = ?3, group_id = ?4 WHERE id = ?1",
+        params![bytes, list_bytes, rank, group],
+    )?;
+    groups::prune(conn)?;
     Ok(())
 }
 
@@ -602,17 +884,13 @@ pub(crate) fn record_use(cx: &mut Ctx<'_>, id: ItemId, at: Timestamp) -> Result<
     Ok(())
 }
 
-pub(crate) fn search(conn: &Connection, query: &str, limit: usize) -> Result<Vec<ItemId>> {
-    let Some(expression) = fts::match_expression(query) else {
-        return Ok(Vec::new());
-    };
-    let limit = i64::try_from(limit).unwrap_or(i64::MAX);
+/// [`ItemRepo::rich_item_ids`](crate::ItemRepo::rich_item_ids): one query that reads no content.
+pub(crate) fn rich_item_ids(conn: &Connection) -> Result<Vec<ItemId>> {
     let mut stmt = conn.prepare_cached(&format!(
-        "SELECT i.id FROM item_fts JOIN items i ON i.seq = item_fts.rowid {JOIN_LIVE}
-         WHERE item_fts MATCH ?1 AND {WHERE_LIVE}
-         ORDER BY bm25(item_fts, 10.0, 1.0), i.seq
-         LIMIT ?2"
+        "SELECT DISTINCT f.item_id
+         FROM item_formats f JOIN items i ON i.id = f.item_id {JOIN_LIVE}
+         WHERE {WHERE_LIVE} AND i.encrypted = 0 AND f.kind IN ('html', 'rtf')"
     ))?;
-    let ids = stmt.query_map(params![expression, limit], |r| r.get::<_, Vec<u8>>(0))?;
+    let ids = stmt.query_map([], |r| r.get::<_, Vec<u8>>(0))?;
     ids.map(|id| id_from(&id?)).collect()
 }

@@ -1,10 +1,22 @@
-// A Phosphor glyph tinted with a theme colour. Decorative by default (hidden from accessibility);
-// the control that contains it carries the accessible label.
-export component Icon inherits Image {
+// A Phosphor glyph tinted with a theme colour. Decorative (hidden from accessibility); the control that
+// contains it carries the accessible label.
+//
+// Not `inherits Image`: an instance of a component whose root sets `accessible-role: none` is still made an
+// accessible item in Slint 1.18 (the role is "set on the parent"), so every icon became an unnamed `unknown` node
+// for a screen reader (blind test 1, L9). The Image inside sets the role itself and drops out of the tree.
+export component Icon {
+    in property <image> source;
     in property <length> size: 16px;
     in property <color> tint;
     width: root.size;
     height: root.size;
-    colorize: root.tint;
-    image-fit: contain;
+
+    Image {
+        width: 100%;
+        height: 100%;
+        source: root.source;
+        colorize: root.tint;
+        image-fit: contain;
+        accessible-role: none;
+    }
 }

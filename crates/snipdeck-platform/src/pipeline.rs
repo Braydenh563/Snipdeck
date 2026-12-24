@@ -1,25 +1,38 @@
 //! The paste sequence of SPEC §5.1a, written against traits so it runs under test.
 //!
-//! Paste = snapshot the clipboard, put the item on it with delayed rendering, inject the paste
-//! key, wait until the Target has asked for the data, restore the snapshot. A fixed delay is not
-//! used as the signal because slow Targets (Remote Desktop) would otherwise paste the restored,
-//! old content (M0 S1). The wait is capped; a Target that never asks is reported as a failed paste
-//! and the item stays on the clipboard.
+//! Paste = snapshot the clipboard, put the item on it with every format rendered, inject the paste
+//! key, wait [`RESTORE_DELAY`], restore the snapshot.
+//!
+//! The item is never offered for delayed rendering, although that would tell us when the Target
+//! has read it: answering a render request changes the clipboard sequence number in the middle of
+//! the Target's read, and Chromium (Chrome, Edge, Electron apps such as VS Code, `WebView2`)
+//! reads the sequence number before it reads the data and drops the paste when it has changed
+//! (Blink `ClipboardCommands::Paste` and `DataObjectItem::GetAsString`). Nothing was pasted there
+//! (owner, 2026-12-08). Without a read signal the restore waits a fixed time.
 
 use std::time::Duration;
 
 use snipdeck_core::{PasteFailure, UseMode, UseOutcome};
 
-use crate::keys::{KeyEvent, Modifiers, PasteKey, paste_sequence};
+use crate::keys::{KeyEvent, Modifiers, PasteKey, erase_and_paste};
 use crate::payload::Payload;
 use crate::route::{CopyReason, Route};
 
-/// How long to wait for the Target to ask for the clipboard data.
-pub const RENDER_WAIT_CAP: Duration = Duration::from_secs(2);
-/// How often to check whether the Target has asked.
+/// How long a paste waits for the user to let go of `Alt` and `Win` (still held from a global
+/// shortcut or an `Alt+click`) before it releases them itself. An injected `Alt` release puts
+/// Windows 11 Notepad and other `WinUI` apps into access-key mode, where the `V` of `Ctrl+V` is
+/// taken as a `KeyTip` and nothing is pasted; the user's own release, after the shortcut's other
+/// key, opens nothing.
+pub const RELEASE_WAIT_CAP: Duration = Duration::from_secs(1);
+/// How often to look at a waiting paste (and whether `Alt` is still held).
 pub const POLL_INTERVAL: Duration = Duration::from_millis(10);
-/// After the first request, time for the Target to read its remaining formats before restore.
-pub const SETTLE: Duration = Duration::from_millis(50);
+/// How long after the paste key the user's clipboard is put back: the Target's time to read the
+/// item. A Target slower than this (a busy Electron app, Remote Desktop over a slow link) pastes
+/// the restored, old content. **Unverified** on Windows until the owner's playtest.
+pub const RESTORE_DELAY: Duration = Duration::from_millis(500);
+
+/// How often to check that our write is on the clipboard before the paste key goes out.
+pub const CONFIRM_ATTEMPTS: u32 = 10;
 
 /// The clipboard operations the pipeline needs.
 pub trait Clipboard {
@@ -27,7 +40,7 @@ pub trait Clipboard {
     type Snapshot;
     /// Identifies the clipboard contents the pipeline wrote, so a restore can tell whether the
     /// user has copied something newer in the meantime.
-    type Written;
+    type Written: Copy;
 
     /// Captures the current contents. A failure only means the paste cannot be undone.
     ///
@@ -35,7 +48,8 @@ pub trait Clipboard {
     ///
     /// [`Error::Clipboard`] if the clipboard cannot be opened or read.
     fn snapshot(&mut self) -> Result<Self::Snapshot, Error>;
-    /// Writes `payload` with delayed rendering and the markers that keep the content out of
+    /// Writes `payload` with every format rendered now (never delayed: see the module
+    /// documentation) and the markers that keep the content out of
     /// clipboard history, clipboard managers and cloud sync.
     ///
     /// # Errors
@@ -48,14 +62,46 @@ pub trait Clipboard {
     ///
     /// [`Error::Clipboard`] if the clipboard cannot be opened or written.
     fn write_persistent(&mut self, payload: &Payload) -> Result<(), Error>;
-    /// Whether the Target has asked for the data written as `written`.
-    fn render_requested(&mut self, written: &Self::Written) -> bool;
+    /// Whether `written` is the clipboard's content now: our write has completed and we still
+    /// own the clipboard. The paste key is sent only once this is true, so a Target that reads
+    /// early never gets the previous content.
+    fn write_confirmed(&mut self, written: &Self::Written) -> bool;
+    /// Whether `snapshot` holds everything that was on the clipboard. A snapshot that had to
+    /// leave a format out (one too big to keep, or a metafile) is not put back: that would
+    /// replace the user's clipboard with part of itself, unannounced.
+    fn is_complete(&self, snapshot: &Self::Snapshot) -> bool;
     /// Puts `snapshot` back unless the clipboard changed since `written`; `false` if it changed.
     ///
     /// # Errors
     ///
     /// [`Error::Clipboard`] if the clipboard cannot be opened or written.
     fn restore(&mut self, snapshot: Self::Snapshot, written: Self::Written) -> Result<bool, Error>;
+    /// Puts `snapshot` back over content that need not be ours, if the clipboard's sequence number
+    /// is still `sequence` once the clipboard is open (waiting for it is when somebody else writes).
+    /// Only for a copy this app asked the Target to make (reading the selection), where the
+    /// clipboard has changed on purpose. The snapshot stays with the caller, who can try again.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::Clipboard`] if the clipboard cannot be opened or emptied (it is as it was), or did
+    /// not answer in time (the snapshot may still go back, over `sequence` only).
+    fn restore_forced(
+        &mut self,
+        snapshot: &Self::Snapshot,
+        sequence: u32,
+    ) -> Result<PutBack, Error>;
+}
+
+/// What [`Clipboard::restore_forced`] did.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PutBack {
+    /// The snapshot is back.
+    Whole,
+    /// Only some of its formats are; the clipboard has this sequence number now.
+    Partly(u32),
+    /// The clipboard changed before it could be opened, or right after a part was back: what is
+    /// there now is somebody else's.
+    Changed,
 }
 
 /// Keyboard state and injection.
@@ -114,6 +160,33 @@ pub enum Error {
     /// Windows refused the injected input.
     #[error("key injection failed: {0}")]
     Input(String),
+    /// Windows accepted only part of the key events: the first `sent` of `of` went out.
+    #[error("Windows accepted {sent} of {of} key events")]
+    PartialInput {
+        /// How many events reached the window.
+        sent: usize,
+        /// How many were sent.
+        of: usize,
+        /// The press of the last key that is no modifier (the `V` of a paste) was among them: the
+        /// window has what was meant for it, only releases are missing.
+        acted: bool,
+    },
+    /// The use was called off before any key went out (the user typed on or switched window).
+    #[error("the use was called off")]
+    Superseded,
+    /// Called off like [`Error::Superseded`], but the item stayed on the clipboard: there was no
+    /// snapshot to put back, it was incomplete, or the restore failed. A sensitive item must
+    /// still be cleared later.
+    #[error("the use was called off and the item is still on the clipboard")]
+    SupersededLeft,
+}
+
+impl Error {
+    /// Whether the keys did their work although Windows did not take them all.
+    #[must_use]
+    pub const fn keys_acted(&self) -> bool {
+        matches!(self, Self::PartialInput { acted: true, .. })
+    }
 }
 
 /// The platform services a use needs.
@@ -128,7 +201,8 @@ pub struct Env<'a, C, K, T> {
 
 /// Uses an item: pastes it into the Target, or copies it, as `mode` and `route` allow.
 ///
-/// Returns the outcome for the toast.
+/// Returns the outcome for the toast. Blocks until the paste is over; the app starts the paste
+/// with [`begin_item_erasing`] instead and polls the rest, so the UI thread never waits.
 ///
 /// # Errors
 ///
@@ -139,6 +213,145 @@ pub fn use_item<C: Clipboard, K: Keyboard, T: Timing>(
     mode: UseMode,
     route: &Route,
 ) -> Result<UseOutcome, Error> {
+    use_item_erasing(env, payload, mode, route, 0, &|| true)
+}
+
+/// [`use_item`] for a typed trigger: when the item is pasted, `erase` Backspaces go out in the
+/// same injection as the paste key, so they are sent only once the clipboard holds the item.
+/// A use that fails first (the clipboard is busy) erases nothing, and a copy erases nothing.
+///
+/// `proceed` is asked once more right before the keys go out (after the clipboard write was
+/// confirmed, which can take a while), and answers with a [`Go`]: send, leave the item as a copy,
+/// or call the use off and put the clipboard back.
+///
+/// # Errors
+///
+/// [`Error::Clipboard`] if not even a copy was possible; [`Error::Superseded`] if `proceed`
+/// called it off.
+pub fn use_item_erasing<C: Clipboard, K: Keyboard, T: Timing, G: Into<Go>>(
+    env: &mut Env<'_, C, K, T>,
+    payload: &Payload,
+    mode: UseMode,
+    route: &Route,
+    erase: usize,
+    proceed: &dyn Fn() -> G,
+) -> Result<UseOutcome, Error> {
+    let began = begin_item_erasing(env, payload, mode, route, erase, proceed)?;
+    Ok(wait_out(env, began))
+}
+
+/// Pastes `payload` with `key` like [`use_item_erasing`], but leaves it on the clipboard: for the
+/// rest of an item whose first part had to stay there. That part is the item's own text, not the
+/// user's clipboard, and putting it back would bring a sensitive text back under a number nobody
+/// waits for.
+///
+/// # Errors
+///
+/// As [`use_item_erasing`].
+pub fn paste_and_leave<C: Clipboard, K: Keyboard, T: Timing, G: Into<Go>>(
+    env: &mut Env<'_, C, K, T>,
+    payload: &Payload,
+    key: PasteKey,
+    proceed: &dyn Fn() -> G,
+) -> Result<UseOutcome, Error> {
+    let began = paste_over(env, payload, key, 0, proceed, None)?;
+    Ok(wait_out(env, began))
+}
+
+/// Waits for the end of a use that has begun.
+fn wait_out<C: Clipboard, K: Keyboard, T: Timing>(
+    env: &mut Env<'_, C, K, T>,
+    began: Began<C>,
+) -> UseOutcome {
+    match began {
+        Began::Done(outcome) => outcome,
+        Began::Waiting(mut waiting) => loop {
+            if let Some(outcome) = waiting.poll(env.clipboard, env.timing) {
+                return outcome;
+            }
+            env.timing.sleep(POLL_INTERVAL);
+        },
+    }
+}
+
+/// What a use does once its item is on the clipboard, asked right before its keys go out.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Go {
+    /// Send the keys: the Target is in front.
+    Send,
+    /// Send nothing and leave the item on the clipboard: another window came to the front, and
+    /// the user is told the item was copied.
+    CopyInstead,
+    /// Send nothing and put the clipboard back, as if nothing had been used.
+    CallOff,
+}
+
+/// `false` calls the use off.
+impl From<bool> for Go {
+    fn from(send: bool) -> Self {
+        if send { Self::Send } else { Self::CallOff }
+    }
+}
+
+/// A use that has put its keys out and is waiting, without blocking, for the Target to read the
+/// item: see [`Waiting::poll`].
+pub enum Began<C: Clipboard> {
+    /// Over: a copy, a paste that failed before its keys, or a paste whose keys could not be sent.
+    Done(UseOutcome),
+    /// The paste key is out. The clipboard still holds the item until [`Waiting::poll`] says
+    /// the paste is over.
+    Waiting(Waiting<C>),
+}
+
+/// The tail of a paste: the Target has been told to paste and the clipboard still holds the
+/// item. It is polled until [`RESTORE_DELAY`] has passed since the keys went out, then the user's
+/// clipboard is put back (SPEC §5.1a).
+pub struct Waiting<C: Clipboard> {
+    written: Option<C::Written>,
+    snapshot: Option<C::Snapshot>,
+    restore_at: Duration,
+}
+
+impl<C: Clipboard> Waiting<C> {
+    /// One look, without waiting: `None` until [`RESTORE_DELAY`] after the keys went out; the
+    /// outcome when the paste is over. Call it about every [`POLL_INTERVAL`] until it answers.
+    pub fn poll<T: Timing>(&mut self, clipboard: &mut C, timing: &mut T) -> Option<UseOutcome> {
+        if timing.now() < self.restore_at {
+            return None;
+        }
+        let written = self.written.take()?;
+        let Some(snapshot) = self.snapshot.take() else {
+            return Some(UseOutcome::PastedNotRestored);
+        };
+        if !clipboard.is_complete(&snapshot) {
+            // The item stays on the clipboard, and the outcome says the previous clipboard is
+            // gone, instead of reporting a restore that put back only some of it.
+            return Some(UseOutcome::PastedNotRestored);
+        }
+        // `Ok(false)`: the user copied something newer, so our item is already gone. A restore
+        // that errs leaves our item on the clipboard: not worth failing the paste for, but it
+        // is reported.
+        Some(match clipboard.restore(snapshot, written) {
+            Ok(_) => UseOutcome::Pasted,
+            Err(_) => UseOutcome::PastedNotRestored,
+        })
+    }
+}
+
+/// [`use_item_erasing`] up to the paste key: everything that must happen before the Target is
+/// told to paste, and none of the waiting after it ([`Began::Waiting`]).
+///
+/// # Errors
+///
+/// As [`use_item_erasing`].
+pub fn begin_item_erasing<C: Clipboard, K: Keyboard, T: Timing, G: Into<Go>>(
+    env: &mut Env<'_, C, K, T>,
+    payload: &Payload,
+    mode: UseMode,
+    route: &Route,
+    erase: usize,
+    proceed: &dyn Fn() -> G,
+) -> Result<Began<C>, Error> {
     let payload = if mode == UseMode::PastePlain {
         payload.plain_text()
     } else {
@@ -147,13 +360,23 @@ pub fn use_item<C: Clipboard, K: Keyboard, T: Timing>(
     match (mode, route) {
         (UseMode::Copy, _) => {
             env.clipboard.write_persistent(&payload)?;
-            Ok(UseOutcome::Copied)
+            Ok(Began::Done(UseOutcome::Copied))
         }
         (_, Route::Copy(reason)) => {
             env.clipboard.write_persistent(&payload)?;
-            Ok(copy_outcome(reason))
+            Ok(Began::Done(copy_outcome(reason)))
         }
-        (_, Route::Paste { key }) => paste(env, &payload, *key),
+        (_, Route::Paste { key }) => paste_begin(env, &payload, *key, erase, proceed),
+    }
+}
+
+/// Nothing was sent: what was cut for the Target goes back on, for the user to paste where they
+/// like. Not over anything copied since, and best-effort.
+fn put_uncut_back<C: Clipboard>(clipboard: &mut C, payload: &Payload, written: C::Written) {
+    if let Some(uncut) = payload.uncut()
+        && clipboard.write_confirmed(&written)
+    {
+        let _ = clipboard.write_transient(&uncut);
     }
 }
 
@@ -163,42 +386,117 @@ fn copy_outcome(reason: &CopyReason) -> UseOutcome {
         .map_or(UseOutcome::Copied, UseOutcome::CopiedInstead)
 }
 
-fn paste<C: Clipboard, K: Keyboard, T: Timing>(
+fn paste_begin<C: Clipboard, K: Keyboard, T: Timing, G: Into<Go>>(
     env: &mut Env<'_, C, K, T>,
     payload: &Payload,
     key: PasteKey,
-) -> Result<UseOutcome, Error> {
-    // A failed snapshot only costs the restore; the paste itself still works.
+    erase: usize,
+    proceed: &dyn Fn() -> G,
+) -> Result<Began<C>, Error> {
+    // A failed snapshot only costs the restore; the paste itself still works, but the outcome says
+    // the item was left on the clipboard so a sensitive item can still be cleared later.
     let snapshot = env.clipboard.snapshot().ok();
+    paste_over(env, payload, key, erase, proceed, snapshot)
+}
+
+/// Pastes `payload` over the clipboard `snapshot` holds aside (`None`: nothing to put back).
+fn paste_over<C: Clipboard, K: Keyboard, T: Timing, G: Into<Go>>(
+    env: &mut Env<'_, C, K, T>,
+    payload: &Payload,
+    key: PasteKey,
+    erase: usize,
+    proceed: &dyn Fn() -> G,
+    snapshot: Option<C::Snapshot>,
+) -> Result<Began<C>, Error> {
     let written = env.clipboard.write_transient(payload)?;
-
-    let events = paste_sequence(env.keyboard.held_modifiers(), key);
-    if env.keyboard.send(&events).is_err() {
-        // The item is still on the clipboard from the transient write. Writing it again would
-        // overwrite anything the user copied meanwhile and drop the privacy markers.
-        return Ok(UseOutcome::CopiedInstead(PasteFailure::TargetUnavailable));
-    }
-
-    let started = env.timing.now();
-    let mut requested = false;
-    while env.timing.now().saturating_sub(started) < RENDER_WAIT_CAP {
-        if env.clipboard.render_requested(&written) {
-            requested = true;
+    // No paste key until our write is confirmed to be the clipboard's content: a Ctrl+V that
+    // lands first would paste whatever was copied before (the item on top of the history).
+    let mut confirmed = false;
+    for _ in 0..CONFIRM_ATTEMPTS {
+        if env.clipboard.write_confirmed(&written) {
+            confirmed = true;
             break;
         }
         env.timing.sleep(POLL_INTERVAL);
     }
-    if !requested {
-        // The Target never asked: nothing was pasted. The item stays on the clipboard from the
-        // transient write for the user to paste by hand (see above for why it is not rewritten).
-        return Ok(UseOutcome::CopiedInstead(PasteFailure::TargetUnavailable));
+    if !confirmed {
+        // Best effort, and only over our own write (a clipboard that was stuck and answers again):
+        // what another program put there instead cannot be told from a copy of the user's.
+        if let Some(snapshot) = snapshot
+            && env.clipboard.is_complete(&snapshot)
+        {
+            let _ = env.clipboard.restore(snapshot, written);
+        }
+        return Err(Error::Clipboard(
+            "the clipboard did not take the item".into(),
+        ));
     }
-    env.timing.sleep(SETTLE);
-    if let Some(snapshot) = snapshot {
-        // A restore that fails or finds newer content is not worth failing the paste for.
-        let _ = env.clipboard.restore(snapshot, written);
+
+    // Before the last look at the window in front: this may wait for the user to let go of Alt or
+    // Win, and Alt+Tab is how the window in front changes.
+    held_after_release(env.keyboard, env.timing);
+    let go = proceed().into();
+    if go == Go::CopyInstead {
+        put_uncut_back(env.clipboard, payload, written);
+        return Ok(Began::Done(UseOutcome::CopiedInstead(
+            PasteFailure::TargetUnavailable,
+        )));
     }
-    Ok(UseOutcome::Pasted)
+    if go == Go::CallOff {
+        // The user typed on or changed window while we waited: Backspaces now would erase the
+        // wrong text. Put the clipboard back and send nothing.
+        let put_back = match snapshot {
+            Some(snapshot) if env.clipboard.is_complete(&snapshot) => {
+                env.clipboard.restore(snapshot, written).is_ok()
+            }
+            _ => false,
+        };
+        if put_back {
+            return Err(Error::Superseded);
+        }
+        // Only now: a write before the restore could fail and leave nothing to restore over.
+        put_uncut_back(env.clipboard, payload, written);
+        return Err(Error::SupersededLeft);
+    }
+    // Read again: the look above takes a moment, and the user may just be letting go of a hotkey.
+    let events = erase_and_paste(env.keyboard.held_modifiers(), erase, key);
+    if let Err(error) = env.keyboard.send(&events)
+        && !error.keys_acted()
+    {
+        // The item is still on the clipboard from the transient write. Writing it again would
+        // overwrite anything the user copied meanwhile, so it is only done for a cut text, over
+        // our own write.
+        // Part of the keys with Backspaces among them: say so, the code may be half erased.
+        let failure = match error {
+            Error::PartialInput { sent, .. } if erase > 0 && sent > 0 => PasteFailure::PartlySent,
+            _ => PasteFailure::TargetUnavailable,
+        };
+        if !matches!(error, Error::PartialInput { sent: 1.., .. }) {
+            put_uncut_back(env.clipboard, payload, written);
+        }
+        return Ok(Began::Done(UseOutcome::CopiedInstead(failure)));
+    }
+    Ok(Began::Waiting(Waiting {
+        written: Some(written),
+        snapshot,
+        restore_at: env.timing.now().saturating_add(RESTORE_DELAY),
+    }))
+}
+
+/// The modifiers held once the user has let go of `Alt` and `Win`, or after
+/// [`RELEASE_WAIT_CAP`] if they still hold one (the paste sequence then masks and releases it).
+pub fn held_after_release<K: Keyboard + ?Sized, T: Timing + ?Sized>(
+    keyboard: &mut K,
+    timing: &mut T,
+) -> Modifiers {
+    let start = timing.now();
+    loop {
+        let held = keyboard.held_modifiers();
+        if !(held.alt || held.win) || timing.now().saturating_sub(start) >= RELEASE_WAIT_CAP {
+            return held;
+        }
+        timing.sleep(POLL_INTERVAL);
+    }
 }
 
 #[cfg(test)]
@@ -226,21 +524,26 @@ mod tests {
     impl World {
         fn new() -> Self {
             Self {
-                clipboard: FakeClipboard {
-                    asks_after_polls: Some(3),
-                    ..FakeClipboard::default()
-                },
+                clipboard: FakeClipboard::default(),
                 keyboard: FakeKeyboard::default(),
                 timing: FakeTiming::default(),
             }
         }
         fn run(&mut self, mode: UseMode, route: &Route) -> Result<UseOutcome, Error> {
+            self.run_erasing(mode, route, 0)
+        }
+        fn run_erasing(
+            &mut self,
+            mode: UseMode,
+            route: &Route,
+            erase: usize,
+        ) -> Result<UseOutcome, Error> {
             let mut env = Env {
                 clipboard: &mut self.clipboard,
                 keyboard: &mut self.keyboard,
                 timing: &mut self.timing,
             };
-            use_item(&mut env, &text_and_html(), mode, route)
+            use_item_erasing(&mut env, &text_and_html(), mode, route, erase, &|| true)
         }
     }
 
@@ -248,45 +551,324 @@ mod tests {
         key: PasteKey::CtrlV,
     };
 
+    /// Pastes "dir" cut from "dir\n" and returns what is last on the clipboard.
+    fn cut_paste(w: &mut World, go: Go) -> String {
+        let payload = Payload::new(vec![Data::Text("dir\n".into())])
+            .unwrap()
+            .without_final_breaks(0);
+        let mut env = Env {
+            clipboard: &mut w.clipboard,
+            keyboard: &mut w.keyboard,
+            timing: &mut w.timing,
+        };
+        let _ = use_item_erasing(&mut env, &payload, UseMode::Paste, &PASTE, 0, &|| go);
+        match w.clipboard.written.last().unwrap().data() {
+            [Data::Text(text)] => text.clone(),
+            other => panic!("{other:?}"),
+        }
+    }
+
+    #[test]
+    fn a_cut_text_goes_back_whole_only_when_no_key_went_out() {
+        assert_eq!(cut_paste(&mut World::new(), Go::Send), "dir");
+        assert_eq!(cut_paste(&mut World::new(), Go::CopyInstead), "dir\n");
+
+        // Called off and the clipboard could not be put back: the item stays, whole.
+        let mut w = World::new();
+        w.clipboard.restore_result = Some(Err(Error::Clipboard("busy".into())));
+        assert_eq!(cut_paste(&mut w, Go::CallOff), "dir\n");
+
+        let mut w = World::new();
+        w.keyboard.fail = true;
+        assert_eq!(cut_paste(&mut w, Go::Send), "dir\n");
+
+        // Part of the keys went out: the paste may yet happen, with the cut text.
+        let mut w = World::new();
+        w.keyboard.accept_only = Some(2);
+        assert_eq!(cut_paste(&mut w, Go::Send), "dir");
+    }
+
+    #[test]
+    fn a_called_off_cut_text_is_not_written_again_before_the_clipboard_is_put_back() {
+        // A second write that Windows refuses would leave the clipboard empty, with our first
+        // write gone and so nothing for the restore to go over.
+        let mut w = World::new();
+        cut_paste(&mut w, Go::CallOff);
+        assert_eq!(w.clipboard.log, ["snapshot", "transient:1", "restore"]);
+        assert_eq!(w.clipboard.current(), None, "what was there before");
+    }
+
+    #[test]
+    fn a_called_off_cut_text_never_goes_over_a_newer_copy() {
+        let newer = Payload::new(vec![Data::Text("newer".into())]).unwrap();
+        for restore_result in [None, Some(Err(Error::Clipboard("busy".into())))] {
+            let mut w = World::new();
+            w.clipboard.copied_before_restore = Some(newer.clone());
+            w.clipboard.restore_result = restore_result;
+            assert_eq!(cut_paste(&mut w, Go::CallOff), "newer");
+            assert_eq!(w.clipboard.current(), Some(&newer));
+            assert_eq!(w.clipboard.log, ["snapshot", "transient:1", "restore"]);
+        }
+    }
+
+    #[test]
+    fn erased_characters_go_out_with_the_paste_key_once_the_write_is_confirmed() {
+        let mut w = World::new();
+        assert_eq!(
+            w.run_erasing(UseMode::Paste, &PASTE, 3),
+            Ok(UseOutcome::Pasted)
+        );
+        assert_eq!(w.keyboard.sent.len(), 1, "one injection");
+        let sent = &w.keyboard.sent[0];
+        assert_eq!(&sent[..6], &crate::keys::backspaces(3)[..]);
+        assert!(sent.len() > 6, "the paste chord follows the Backspaces");
+    }
+
+    #[test]
+    fn a_use_called_off_before_the_keys_go_out_sends_nothing_and_restores_the_clipboard() {
+        let mut w = World::new();
+        let mut env = Env {
+            clipboard: &mut w.clipboard,
+            keyboard: &mut w.keyboard,
+            timing: &mut w.timing,
+        };
+        let out = use_item_erasing(
+            &mut env,
+            &text_and_html(),
+            UseMode::Paste,
+            &PASTE,
+            3,
+            &|| false,
+        );
+        assert_eq!(out, Err(Error::Superseded));
+        assert!(w.keyboard.sent.is_empty(), "no Backspace, no paste key");
+        assert_eq!(w.clipboard.log, ["snapshot", "transient:2", "restore"]);
+    }
+
+    fn called_off(w: &mut World) -> Result<UseOutcome, Error> {
+        let mut env = Env {
+            clipboard: &mut w.clipboard,
+            keyboard: &mut w.keyboard,
+            timing: &mut w.timing,
+        };
+        use_item_erasing(
+            &mut env,
+            &text_and_html(),
+            UseMode::Paste,
+            &PASTE,
+            0,
+            &|| false,
+        )
+    }
+
+    #[test]
+    fn a_use_called_off_with_the_item_left_on_the_clipboard_says_so() {
+        let mut no_snapshot = World::new();
+        no_snapshot.clipboard.fail_snapshot = true;
+        assert_eq!(called_off(&mut no_snapshot), Err(Error::SupersededLeft));
+        let mut incomplete = World::new();
+        incomplete.clipboard.incomplete_snapshot = true;
+        assert_eq!(called_off(&mut incomplete), Err(Error::SupersededLeft));
+        let mut failed = World::new();
+        failed.clipboard.restore_result = Some(Err(Error::Clipboard("busy".into())));
+        assert_eq!(called_off(&mut failed), Err(Error::SupersededLeft));
+        let mut newer = World::new();
+        newer.clipboard.restore_result = Some(Ok(false));
+        assert_eq!(
+            called_off(&mut newer),
+            Err(Error::Superseded),
+            "the user copied something newer: our item is gone"
+        );
+    }
+
+    #[test]
+    fn a_use_that_fails_before_the_paste_erases_nothing() {
+        let mut lost = World::new();
+        lost.clipboard.never_confirm = true;
+        assert!(matches!(
+            lost.run_erasing(UseMode::Paste, &PASTE, 3),
+            Err(Error::Clipboard(_))
+        ));
+        assert!(lost.keyboard.sent.is_empty(), "the typed code stays");
+        // A copy (no paste route) erases nothing either.
+        let mut copy = World::new();
+        let _ = copy.run_erasing(UseMode::Copy, &PASTE, 3);
+        assert!(copy.keyboard.sent.is_empty(), "a copy sends no keys");
+    }
+
     #[test]
     fn paste_snapshots_writes_sends_waits_and_restores_in_order() {
         let mut w = World::new();
         assert_eq!(w.run(UseMode::Paste, &PASTE), Ok(UseOutcome::Pasted));
         assert_eq!(w.clipboard.log, ["snapshot", "transient:2", "restore"]);
         assert_eq!(w.keyboard.sent.len(), 1);
-        assert_eq!(w.timing.slept.last(), Some(&SETTLE));
-    }
-
-    #[test]
-    fn restore_waits_for_the_target_not_for_a_fixed_delay() {
-        let mut slow = World::new();
-        slow.clipboard.asks_after_polls = Some(100);
-        slow.run(UseMode::Paste, &PASTE).unwrap();
-        let mut fast = World::new();
-        fast.clipboard.asks_after_polls = Some(0);
-        fast.run(UseMode::Paste, &PASTE).unwrap();
-        assert!(slow.timing.now > fast.timing.now);
-    }
-
-    #[test]
-    fn a_target_that_never_asks_gets_the_item_kept_and_a_failure() {
-        let mut w = World::new();
-        w.clipboard.asks_after_polls = None;
-        assert_eq!(
-            w.run(UseMode::Paste, &PASTE),
-            Ok(UseOutcome::CopiedInstead(PasteFailure::TargetUnavailable))
+        let waited: Duration = w.timing.slept.iter().sum();
+        assert!(
+            waited >= RESTORE_DELAY,
+            "the Target gets {RESTORE_DELAY:?} to read before the restore"
         );
-        // The transient write stays: rewriting could clobber newer content and drop the markers.
-        assert_eq!(w.clipboard.log, ["snapshot", "transient:2"]);
-        assert!(w.timing.now >= RENDER_WAIT_CAP && w.timing.now < RENDER_WAIT_CAP + SETTLE);
+    }
+
+    /// The paste key is out and the clipboard still holds the item: what the app polls.
+    fn waiting(w: &mut World) -> Waiting<FakeClipboard> {
+        let mut env = Env {
+            clipboard: &mut w.clipboard,
+            keyboard: &mut w.keyboard,
+            timing: &mut w.timing,
+        };
+        match begin_item_erasing(
+            &mut env,
+            &text_and_html(),
+            UseMode::Paste,
+            &PASTE,
+            0,
+            &|| true,
+        ) {
+            Ok(Began::Waiting(waiting)) => waiting,
+            _ => panic!("the paste key should be out and the paste still waiting"),
+        }
     }
 
     #[test]
-    fn a_failed_snapshot_still_pastes_but_does_not_restore() {
+    fn a_ctrl_let_go_during_the_last_look_is_pressed_again_for_the_paste() {
+        let mut w = World::new();
+        let ctrl = Modifiers {
+            ctrl: true,
+            ..Modifiers::default()
+        };
+        w.keyboard.held_script = vec![ctrl];
+        let _ = waiting(&mut w);
+        assert_eq!(
+            w.keyboard.sent,
+            [crate::keys::paste_sequence(
+                Modifiers::default(),
+                PasteKey::CtrlV
+            )],
+            "never a bare V"
+        );
+    }
+
+    #[test]
+    fn beginning_a_paste_sends_the_key_and_never_sleeps_through_the_wait() {
+        let mut w = World::new();
+        let _ = waiting(&mut w);
+        assert_eq!(w.keyboard.sent.len(), 1, "the paste key went out");
+        assert!(
+            w.timing.slept.is_empty(),
+            "no sleep before the key: {:?}",
+            w.timing.slept
+        );
+        assert_eq!(
+            w.clipboard.log,
+            ["snapshot", "transient:2"],
+            "not restored yet"
+        );
+    }
+
+    #[test]
+    fn polling_restores_only_once_the_restore_delay_has_passed_since_the_key() {
+        assert_eq!(RESTORE_DELAY, Duration::from_millis(500));
+        let mut w = World::new();
+        w.timing.now = Duration::from_secs(7);
+        let mut tail = waiting(&mut w);
+        assert_eq!(tail.poll(&mut w.clipboard, &mut w.timing), None);
+        w.timing.now += RESTORE_DELAY.saturating_sub(Duration::from_millis(1));
+        assert_eq!(
+            tail.poll(&mut w.clipboard, &mut w.timing),
+            None,
+            "still reading"
+        );
+        assert_eq!(w.clipboard.log, ["snapshot", "transient:2"]);
+        w.timing.now += Duration::from_millis(1);
+        assert_eq!(
+            tail.poll(&mut w.clipboard, &mut w.timing),
+            Some(UseOutcome::Pasted)
+        );
+        assert_eq!(w.clipboard.log, ["snapshot", "transient:2", "restore"]);
+        assert!(w.timing.slept.is_empty(), "polling never sleeps");
+    }
+
+    #[test]
+    fn the_clipboard_does_not_change_between_the_key_and_the_restore() {
+        // Chromium drops a paste whose clipboard sequence number moved while it read: nothing
+        // but the restore may touch the clipboard after the key (no delayed rendering).
+        let mut w = World::new();
+        let mut tail = waiting(&mut w);
+        let at_key = w.clipboard.sequence;
+        w.timing.now += RESTORE_DELAY.saturating_sub(Duration::from_millis(1));
+        assert_eq!(tail.poll(&mut w.clipboard, &mut w.timing), None);
+        assert_eq!(w.clipboard.sequence, at_key);
+    }
+
+    #[test]
+    fn no_paste_key_goes_out_until_our_write_is_confirmed() {
+        // A write that takes a moment to land: the keys wait for it, then the paste is normal.
+        let mut slow = World::new();
+        slow.clipboard.unconfirmed_polls = 3;
+        assert_eq!(slow.run(UseMode::Paste, &PASTE), Ok(UseOutcome::Pasted));
+        assert_eq!(slow.keyboard.sent.len(), 1);
+        assert!(
+            slow.timing
+                .slept
+                .iter()
+                .filter(|d| **d == POLL_INTERVAL)
+                .count()
+                >= 3,
+            "waited for the write: {:?}",
+            slow.timing.slept
+        );
+
+        // A write that never lands: nothing is injected (the Target would paste the previous
+        // clipboard content) and the use fails.
+        let mut lost = World::new();
+        lost.clipboard.never_confirm = true;
+        assert!(matches!(
+            lost.run(UseMode::Paste, &PASTE),
+            Err(Error::Clipboard(_))
+        ));
+        assert!(lost.keyboard.sent.is_empty(), "no stale paste");
+    }
+
+    #[test]
+    fn a_failed_snapshot_still_pastes_but_does_not_restore_and_says_so() {
         let mut w = World::new();
         w.clipboard.fail_snapshot = true;
-        assert_eq!(w.run(UseMode::Paste, &PASTE), Ok(UseOutcome::Pasted));
+        assert_eq!(
+            w.run(UseMode::Paste, &PASTE),
+            Ok(UseOutcome::PastedNotRestored)
+        );
         assert!(!w.clipboard.log.contains(&"restore".to_string()));
+    }
+
+    #[test]
+    fn a_snapshot_that_left_a_format_out_is_not_put_back_and_says_so() {
+        let mut w = World::new();
+        w.clipboard.incomplete_snapshot = true;
+        assert_eq!(
+            w.run(UseMode::Paste, &PASTE),
+            Ok(UseOutcome::PastedNotRestored)
+        );
+        assert!(
+            !w.clipboard.log.contains(&"restore".to_string()),
+            "a partial clipboard is never put back as if it were the whole"
+        );
+    }
+
+    #[test]
+    fn a_failed_restore_is_reported_as_not_restored() {
+        let mut w = World::new();
+        w.clipboard.restore_result = Some(Err(Error::Clipboard("busy".into())));
+        assert_eq!(
+            w.run(UseMode::Paste, &PASTE),
+            Ok(UseOutcome::PastedNotRestored)
+        );
+    }
+
+    #[test]
+    fn a_restore_that_finds_newer_content_is_a_plain_paste() {
+        let mut w = World::new();
+        w.clipboard.restore_result = Some(Ok(false));
+        assert_eq!(w.run(UseMode::Paste, &PASTE), Ok(UseOutcome::Pasted));
     }
 
     #[test]
@@ -301,11 +883,64 @@ mod tests {
     }
 
     #[test]
+    fn part_of_an_erase_reaching_the_target_is_reported_as_partly_sent() {
+        let mut w = World::new();
+        w.keyboard.accept_only = Some(2);
+        assert_eq!(
+            w.run_erasing(UseMode::Paste, &PASTE, 3),
+            Ok(UseOutcome::CopiedInstead(PasteFailure::PartlySent))
+        );
+        // No erase asked: nothing of the user's text can be gone.
+        w.keyboard.accept_only = Some(1);
+        assert_eq!(
+            w.run(UseMode::Paste, &PASTE),
+            Ok(UseOutcome::CopiedInstead(PasteFailure::TargetUnavailable))
+        );
+    }
+
+    #[test]
+    fn a_paste_key_that_went_down_is_a_paste_although_its_releases_did_not_go_out() {
+        // Ctrl and V are down: the window pastes, and the item must not be offered again.
+        let mut w = World::new();
+        w.keyboard.accept_only = Some(2);
+        assert_eq!(w.run(UseMode::Paste, &PASTE), Ok(UseOutcome::Pasted));
+        assert_eq!(w.clipboard.log, ["snapshot", "transient:2", "restore"]);
+        // After three Backspaces (a press and a release each).
+        let mut w = World::new();
+        w.keyboard.accept_only = Some(8);
+        assert_eq!(
+            w.run_erasing(UseMode::Paste, &PASTE, 3),
+            Ok(UseOutcome::Pasted)
+        );
+    }
+
+    #[test]
+    fn a_write_that_is_never_confirmed_puts_the_whole_clipboard_back() {
+        let mut lost = World::new();
+        lost.clipboard.never_confirm = true;
+        assert!(lost.run(UseMode::Paste, &PASTE).is_err());
+        assert_eq!(lost.clipboard.log, ["snapshot", "transient:2", "restore"]);
+        // One that could not be kept whole is not put back as if it were.
+        let mut part = World::new();
+        part.clipboard.never_confirm = true;
+        part.clipboard.incomplete_snapshot = true;
+        assert!(part.run(UseMode::Paste, &PASTE).is_err());
+        assert_eq!(part.clipboard.log, ["snapshot", "transient:2"]);
+    }
+
+    #[test]
     fn a_refused_or_failed_restore_does_not_fail_the_paste() {
-        for result in [Ok(false), Err(Error::Clipboard("busy".into()))] {
+        // Refused (newer content): our item is gone, a plain paste. Failed: it may still be there.
+        for (result, outcome) in [
+            (Ok(false), UseOutcome::Pasted),
+            (
+                Err(Error::Clipboard("busy".into())),
+                UseOutcome::PastedNotRestored,
+            ),
+        ] {
             let mut w = World::new();
             w.clipboard.restore_result = Some(result);
-            assert_eq!(w.run(UseMode::Paste, &PASTE), Ok(UseOutcome::Pasted));
+            assert_eq!(w.run(UseMode::Paste, &PASTE), Ok(outcome));
             assert_eq!(w.clipboard.log, ["snapshot", "transient:2", "restore"]);
         }
     }
@@ -365,6 +1000,65 @@ mod tests {
             key: Key::Modifier(Modifier::Alt),
             down: false
         }));
+    }
+
+    #[test]
+    fn a_held_alt_let_go_of_soon_is_waited_for_and_never_released_by_us() {
+        // Windows 11 Notepad takes an injected Alt-up as its access-key mode, then V as a KeyTip.
+        let mut w = World::new();
+        let alt = Modifiers {
+            alt: true,
+            ctrl: true,
+            ..Modifiers::default()
+        };
+        w.keyboard.held_script = vec![alt, alt, alt];
+        let before = w.timing.now;
+        w.run(UseMode::Paste, &PASTE).unwrap();
+        let events = &w.keyboard.sent[0];
+        assert!(events.iter().all(|e| e.key != Key::Mask));
+        assert!(events.iter().all(|e| e.key != Key::Modifier(Modifier::Alt)));
+        assert!(w.timing.now.saturating_sub(before) >= POLL_INTERVAL * 3);
+    }
+
+    #[test]
+    fn a_held_win_is_waited_for_too() {
+        let mut w = World::new();
+        let win = Modifiers {
+            win: true,
+            ..Modifiers::default()
+        };
+        w.keyboard.held_script = vec![win];
+        w.run(UseMode::Paste, &PASTE).unwrap();
+        assert!(w.keyboard.sent[0].iter().all(|e| e.key != Key::Mask));
+    }
+
+    #[test]
+    fn an_alt_held_past_the_cap_is_masked_after_waiting_the_cap() {
+        let mut w = World::new();
+        w.keyboard.held = Modifiers {
+            alt: true,
+            ..Modifiers::default()
+        };
+        let before = w.timing.now;
+        w.run(UseMode::Paste, &PASTE).unwrap();
+        let waited = w.timing.now.saturating_sub(before);
+        assert!(waited >= RELEASE_WAIT_CAP, "{waited:?}");
+        assert!(w.keyboard.sent[0].contains(&KeyEvent {
+            key: Key::Mask,
+            down: true
+        }));
+    }
+
+    #[test]
+    fn a_held_ctrl_or_shift_alone_is_not_waited_for() {
+        let mut w = World::new();
+        w.keyboard.held = Modifiers {
+            ctrl: true,
+            shift: true,
+            ..Modifiers::default()
+        };
+        let _ = waiting(&mut w);
+        assert!(w.timing.slept.is_empty(), "{:?}", w.timing.slept);
     }
 
     #[test]

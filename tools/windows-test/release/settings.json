@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "language": "en",
+  "hotkeys": {
+    "toggle_panel": "Ctrl+Shift+Y",
+    "picker": "Ctrl+Shift+Space",
+    "capture": "Ctrl+Alt+C",
+    "paste_next": "Ctrl+Shift+U"
+  },
+  "onboarded": true,
+  "running_notice_seen": true,
+  "hide_hint_shown": true,
+  "expand_triggers": true,
+  "suggest_triggers": true,
+  "clipboard_clear_secs": 10,
+  "recent_history": true,
+  "recent_history_asked": true,
+  "recent_keep_unknown_source": true,
+  "idle_lock_minutes": 240,
+  "panel_hide_after_use": true,
+  "panel_start_visible": true
+}

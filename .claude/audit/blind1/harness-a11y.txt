@@ -1,0 +1,104 @@
+#!/usr/bin/python3
+"""Dump the AT-SPI accessibility tree of the running app (what a screen reader sees)."""
+import sys
+import pyatspi
+
+SKIP_STATES = {"enabled", "sensitive", "showing", "visible"}
+
+
+def states(acc):
+    out = []
+    for s in acc.getState().getStates():
+        n = pyatspi.stateToString(s)
+        if n not in SKIP_STATES:
+            out.append(n)
+    return ",".join(sorted(out))
+
+
+def line(acc, depth):
+    try:
+        role = acc.getRoleName()
+        name = acc.name or ""
+        desc = acc.description or ""
+        try:
+            e = acc.queryComponent().getExtents(pyatspi.DESKTOP_COORDS)
+            box = f"[{e.x},{e.y} {e.width}x{e.height}]"
+        except Exception:
+            box = ""
+        val = ""
+        try:
+            v = acc.queryValue()
+            val = f" value={v.currentValue}"
+        except Exception:
+            pass
+        st = states(acc)
+        acts = ""
+        try:
+            a = acc.queryAction()
+            acts = " actions=" + "/".join(a.getName(i) for i in range(a.nActions))
+        except Exception:
+            pass
+        d = f' desc="{desc}"' if desc else ""
+        return f'{"  " * depth}{role} "{name}"{d} {box}{val}{" {" + st + "}" if st else ""}{acts}'
+    except Exception as ex:  # a node that went away
+        return f'{"  " * depth}<gone {ex}>'
+
+
+def walk(acc, depth, show_all, out):
+    try:
+        showing = acc.getState().contains(pyatspi.STATE_SHOWING)
+    except Exception:
+        showing = True
+    if depth > 1 and not show_all and not showing:
+        return
+    out.append(line(acc, depth))
+    try:
+        n = acc.childCount
+    except Exception:
+        n = 0
+    for i in range(min(n, 400)):
+        try:
+            c = acc.getChildAtIndex(i)
+        except Exception:
+            c = None
+        if c is not None:
+            walk(c, depth + 1, show_all, out)
+
+
+def find_focus(acc):
+    try:
+        if acc.getState().contains(pyatspi.STATE_FOCUSED) and acc.getRoleName() not in ("application", "frame", "window"):
+            best = acc
+        else:
+            best = None
+        for i in range(acc.childCount):
+            c = acc.getChildAtIndex(i)
+            if c is None:
+                continue
+            f = find_focus(c)
+            if f is not None:
+                best = f
+        return best
+    except Exception:
+        return None
+
+
+def main():
+    mode = sys.argv[1] if len(sys.argv) > 1 else "tree"
+    show_all = "--all" in sys.argv
+    desktop = pyatspi.Registry.getDesktop(0)
+    apps = [a for a in desktop if a is not None]
+    if not apps:
+        print("no accessible applications on the bus")
+        return
+    for app in apps:
+        if mode == "focus":
+            f = find_focus(app)
+            print(line(f, 0) if f is not None else f'{app.name}: no focused element exposed')
+        else:
+            out = []
+            walk(app, 0, show_all, out)
+            print("\n".join(out))
+
+
+main()

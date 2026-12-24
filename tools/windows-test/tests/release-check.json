@@ -1,0 +1,472 @@
+{
+  "id": "RC",
+  "quickOnly": true,
+  "title": "1.0 check: what a person would lose if it were wrong, and only Windows can show",
+  "friendly": "1.0 check (backup, password, clipboard, triggers, pasting, dock, start-up)",
+  "note": "tools/windows-test/README.md, 1.0 check. Runs the real app on new test libraries in spikes-results\\rc-a, rc-b, rc-c and rc-d, never on your own library.",
+  "dir": ".",
+  "exe": "snipdeck-app",
+  "captureLines": [
+    "snipdeck:",
+    "snipdeck-log"
+  ],
+  "setup": [
+    "This runs the real Snipdeck on new, empty test libraries (spikes-results\\rc-*). Your own snippets are never opened.",
+    "Quit your normal Snipdeck first (tray icon > Quit). The wizard offers to do it. Leave it closed until the end.",
+    "The shortcut that shows the Panel in this test is {HOTKEY}. {REAL_HOTKEY_NOTE}",
+    "Most steps run by themselves: the mouse and keyboard move for a few seconds. To stop at once, hold Esc.",
+    "The steps that need you come last, together."
+  ],
+  "tests": [
+    {
+      "id": "1",
+      "release": true,
+      "qcOnly": true,
+      "gate": true,
+      "launch": {
+        "args": [
+          "--data-dir",
+          "spikes-results\\rc-a\\Snipdeck"
+        ],
+        "env": {
+          "SNIPDECK_LOG": "1"
+        }
+      },
+      "auto": "Invoke-RcHotkey",
+      "minutes": 0.5,
+      "title": "The shortcut shows and hides the Panel",
+      "do": "Click into Notepad. Press {HOTKEY}. Press {HOTKEY} again.",
+      "expect": "The Panel shows, then hides. The cursor keeps blinking in Notepad.",
+      "judge": "Machine: the Panel's window comes and goes, and the front window stays Notepad.",
+      "guide": "9"
+    },
+    {
+      "id": "2",
+      "release": true,
+      "qcOnly": true,
+      "gate": true,
+      "auto": "Invoke-RcRestore",
+      "autoTimeout": 120,
+      "minutes": 1.5,
+      "title": "A backup file is restored",
+      "do": "In Settings > Backups and your data, press Restore on the row of the prepared backup, then Restore in the preview. Open the Panel.",
+      "expect": "The message says items were restored. The Panel lists Check one, Check two and Check command.",
+      "judge": "Machine: the restored item names are read from the Panel, and the result message from Settings.",
+      "guide": "48"
+    },
+    {
+      "id": "3",
+      "release": true,
+      "qcOnly": true,
+      "gate": true,
+      "auto": "Invoke-RcPaste",
+      "minutes": 0.5,
+      "title": "One click pastes into Notepad, and your clipboard comes back",
+      "do": "Copy the word BEFORE. Click into Notepad. Open the Panel with {HOTKEY} and click Check one. Wait a second, then press Ctrl+V.",
+      "expect": "The text of Check one appears once and the Panel hides. Ctrl+V then types BEFORE.",
+      "judge": "Machine: the text in Notepad, the Panel's window, and the clipboard text one second later.",
+      "guide": "9, 70"
+    },
+    {
+      "id": "4",
+      "release": true,
+      "qcOnly": true,
+      "gate": true,
+      "auto": "Invoke-RcShiftCopy",
+      "minutes": 0.5,
+      "title": "Shift+click only copies",
+      "do": "Click into Notepad. Open the Panel and Shift+click Check one. Look at Notepad, then press Ctrl+V.",
+      "expect": "Nothing is typed at the Shift+click. Ctrl+V then types the text of Check one.",
+      "judge": "Machine: Notepad's text does not change, and the clipboard holds the item.",
+      "guide": "10"
+    },
+    {
+      "id": "5",
+      "release": true,
+      "qcOnly": true,
+      "gate": true,
+      "auto": "Invoke-RcBrowser",
+      "autoTimeout": 120,
+      "minutes": 1,
+      "title": "A paste into a web page",
+      "do": "Open the test page the wizard names in your browser and click its text box. Open the Panel and click Check one.",
+      "expect": "The text of Check one is in the box, once.",
+      "judge": "Machine: the test page repeats its text box in the window title, which the wizard reads.",
+      "guide": "11, 70"
+    },
+    {
+      "id": "6",
+      "release": true,
+      "qcOnly": true,
+      "gate": true,
+      "auto": "Invoke-RcTerminal",
+      "autoTimeout": 90,
+      "minutes": 1,
+      "title": "A paste into Command Prompt waits for Enter",
+      "do": "Open Command Prompt. Open the Panel and click Check command. Look, then press Enter.",
+      "expect": "The command is on the line and has not run. It runs when you press Enter.",
+      "judge": "Machine: the pasted command writes a small file. The file must be missing before Enter and there after it.",
+      "guide": "109"
+    },
+    {
+      "id": "7",
+      "release": true,
+      "qcOnly": true,
+      "gate": true,
+      "auto": "Invoke-RcRichClipboard",
+      "minutes": 0.5,
+      "title": "Formatted text comes back after a paste",
+      "do": "Copy a formatted table from Word or Excel. Paste Check one into Notepad from the Panel. Press Ctrl+V back in Word or Excel.",
+      "expect": "Your table comes back with its formatting.",
+      "judge": "Machine: the wizard copies text with bold formatting, pastes an item, then checks that the formatting is still on the clipboard.",
+      "guide": "90, 106"
+    },
+    {
+      "id": "8",
+      "release": true,
+      "qcOnly": true,
+      "gate": true,
+      "auto": "Invoke-RcTargetGone",
+      "autoTimeout": 90,
+      "minutes": 0.5,
+      "title": "A paste whose window has gone goes nowhere",
+      "do": "Open two empty Notepad windows. Click into the first and open the Panel. Close the first Notepad, then click Check one.",
+      "expect": "Look at the line at the bottom of the Panel after the first Notepad has gone. If it names the other Notepad, the text goes there once. If it names no window, nothing is typed anywhere and Snipdeck says that it copied the item. The text never goes to a window that the Panel does not name.",
+      "judge": "Machine: closes the target and reads which window Windows puts in front. In front of the desktop, Notepad must stay empty and the clipboard must hold the item; with Notepad in front, the text must be there once.",
+      "guide": "72"
+    },
+    {
+      "id": "9",
+      "release": true,
+      "qcOnly": true,
+      "gate": true,
+      "auto": "Invoke-RcTriggerHeld",
+      "autoTimeout": 120,
+      "minutes": 1,
+      "title": "A typed trigger, also with a key held down",
+      "do": "In Notepad type ;rc and wait. On a new line type ;rc and hold Ctrl down straight after. Repeat with Shift, then with Alt.",
+      "expect": "Each time only ;rc is replaced by the text of Check two. No word before it is erased and no menu opens.",
+      "judge": "Machine: Notepad's exact text after ;rc alone, then with Ctrl, Shift and Alt held straight after it.",
+      "guide": "89"
+    },
+    {
+      "id": "10",
+      "release": true,
+      "qcOnly": true,
+      "gate": true,
+      "auto": "Invoke-RcTriggerCaps",
+      "autoTimeout": 90,
+      "minutes": 0.5,
+      "title": "A typed trigger after Caps Lock was held",
+      "do": "Hold Caps Lock for 2 seconds, let go, and press it once more if its light is on. In Notepad type ;rc.",
+      "expect": "It turns into the text of Check two, with its letters as they were.",
+      "judge": "Machine: Notepad's exact text. The wizard puts Caps Lock back as it was.",
+      "guide": "107"
+    },
+    {
+      "id": "11",
+      "release": true,
+      "qcOnly": true,
+      "gate": true,
+      "auto": "Invoke-RcHint",
+      "minutes": 0.5,
+      "title": "The suggestion hint and Tab",
+      "do": "In Notepad type ;r and wait for the hint. Press Tab. On a new line press Tab with no hint showing.",
+      "expect": "The hint names Check two and Tab inserts it. The second Tab is an ordinary tab.",
+      "judge": "Machine: the hint is read from its window, and Tab is judged by Notepad's text.",
+      "guide": "79"
+    },
+    {
+      "id": "12",
+      "release": true,
+      "qcOnly": true,
+      "gate": true,
+      "auto": "Invoke-RcSecretClears",
+      "autoTimeout": 90,
+      "minutes": 1,
+      "title": "A sensitive copy is cleared, also after a paste",
+      "do": "Shift+click Check secret. Straight after, click Check one to paste it into Notepad. Wait 15 seconds and press Ctrl+V.",
+      "expect": "The secret text is not pasted.",
+      "judge": "Machine: the clipboard text at 0 and at 15 seconds. The test library clears after 10 seconds.",
+      "guide": "94"
+    },
+    {
+      "id": "13",
+      "release": true,
+      "qcOnly": true,
+      "gate": true,
+      "auto": "Invoke-RcCapture",
+      "autoTimeout": 120,
+      "minutes": 1,
+      "title": "Quick capture gives your clipboard back, and the secret still goes",
+      "do": "Copy BEFORE. Select a word in Notepad and press Ctrl+Alt+C. Press Ctrl+V. Then Shift+click Check secret, capture another word, wait 15 seconds and press Ctrl+V.",
+      "expect": "The first Ctrl+V types BEFORE and the word is a new item. After the 15 seconds the secret text is not pasted.",
+      "judge": "Machine: the clipboard text after a capture, then again after 15 seconds with a secret copied first.",
+      "guide": "77, 103"
+    },
+    {
+      "id": "14",
+      "release": true,
+      "qcOnly": true,
+      "gate": true,
+      "auto": "Invoke-RcRecentPrivate",
+      "autoTimeout": 90,
+      "minutes": 0.5,
+      "title": "Recent leaves out what a password manager marks",
+      "do": "Copy a password from your password manager, then an ordinary word. Open Recent in the Panel. No password manager: press S.",
+      "expect": "The word is in Recent. The password is not.",
+      "judge": "Machine: the wizard makes one ordinary copy and one marked the way password managers mark theirs, then reads Recent.",
+      "guide": "13"
+    },
+    {
+      "id": "15",
+      "release": true,
+      "qcOnly": true,
+      "gate": true,
+      "launch": {
+        "args": [
+          "--data-dir",
+          "spikes-results\\rc-a\\Snipdeck"
+        ],
+        "env": {
+          "SNIPDECK_LOG": "1"
+        }
+      },
+      "auto": "Invoke-RcDock",
+      "autoTimeout": 90,
+      "minutes": 0.5,
+      "title": "A docked Panel sits at its edge, clear of the taskbar",
+      "do": "In Settings set Dock to = Right edge. Open the Panel with {HOTKEY}.",
+      "expect": "The Panel is against the right edge. No part of it is under the taskbar or off the screen.",
+      "judge": "Machine: the Panel's window against the screen's free area.",
+      "guide": "91"
+    },
+    {
+      "id": "16",
+      "release": true,
+      "qcOnly": true,
+      "gate": true,
+      "auto": "Invoke-RcLock",
+      "autoTimeout": 150,
+      "minutes": 1,
+      "title": "A password, and Lock now",
+      "do": "Settings > Privacy > Set password. Set test-password-1. Right-click the tray icon and choose Lock now. Click Check secret in the Panel. Type a wrong password, then the right one.",
+      "expect": "The wrong password is refused. The right one unlocks, and the Panel is back by itself.",
+      "judge": "Machine: the unlock window comes up when the secret is asked for, a wrong password is refused, and the right one brings the Panel back.",
+      "guide": "33, 63"
+    },
+    {
+      "id": "17",
+      "release": true,
+      "qcOnly": true,
+      "gate": true,
+      "launch": {
+        "args": [
+          "--data-dir",
+          "spikes-results\\rc-a\\Snipdeck"
+        ],
+        "env": {
+          "SNIPDECK_LOG": "1"
+        }
+      },
+      "auto": "Invoke-RcPasswordBackup",
+      "autoTimeout": 240,
+      "minutes": 2,
+      "title": "A backup with a password opens in a new library",
+      "do": "In the first library press Back up now. The wizard then opens a second, empty library with that file in it. Press Restore. Type a wrong password, then test-password-1. Press Restore again.",
+      "expect": "It asks for the backup's password and refuses the wrong one. In the end Check one and Check secret are both there.",
+      "judge": "Machine: the messages of the unlock window, and the item names in the second library.",
+      "guide": "53"
+    },
+    {
+      "id": "18",
+      "release": true,
+      "qcOnly": true,
+      "gate": true,
+      "launch": {
+        "args": [
+          "--data-dir",
+          "spikes-results\\rc-c\\Snipdeck"
+        ],
+        "env": {
+          "SNIPDECK_LOG": "1"
+        }
+      },
+      "auto": "Invoke-RcPasswordCancel",
+      "autoTimeout": 180,
+      "minutes": 1,
+      "title": "The same backup without its password",
+      "do": "The wizard opens a third, empty library with the same file. Press Restore, then Cancel in the password window. Press Restore again.",
+      "expect": "First: nothing was restored. Then: Check one is there, Check secret is not, and the message says that 1 sensitive item was left out.",
+      "judge": "Machine: the messages, and the item names in a third library.",
+      "guide": "54"
+    },
+    {
+      "id": "19",
+      "release": true,
+      "qcOnly": true,
+      "gate": true,
+      "auto": "Invoke-RcStartFailure",
+      "autoTimeout": 90,
+      "minutes": 1,
+      "title": "The window for a library that cannot be opened",
+      "do": "The wizard holds a test library open and starts Snipdeck on it. Read the window. Press Quit.",
+      "expect": "The window says that Snipdeck couldn't open your library and names the folder. Quit ends it. No library was replaced.",
+      "judge": "Machine: the wizard holds the test library open as another program would, reads the window's text and presses Quit.",
+      "guide": "52"
+    },
+    {
+      "id": "20",
+      "release": true,
+      "qcOnly": true,
+      "launch": {
+        "args": [
+          "--data-dir",
+          "spikes-results\\rc-a\\Snipdeck"
+        ],
+        "env": {
+          "SNIPDECK_LOG": "1"
+        }
+      },
+      "auto": "Invoke-RcAutostart",
+      "autoTimeout": 90,
+      "minutes": 0.5,
+      "title": "Start with Windows is written and removed",
+      "do": "In Settings > Opening the Panel turn on Start with Windows. Look in Windows Settings > Apps > Startup. Turn it off again. Do not sign out in between.",
+      "expect": "Snipdeck is listed while the switch is on, and gone when it is off.",
+      "judge": "Machine: the one Windows start-up entry before, on and off. The wizard puts your own entry back. It never signs you out: the entry opens your real library.",
+      "guide": "26"
+    },
+    {
+      "id": "21",
+      "release": true,
+      "qcOnly": true,
+      "gate": true,
+      "auto": "Invoke-RcPickerPerApp",
+      "autoTimeout": 120,
+      "minutes": 1,
+      "title": "The Picker starts with what you last used in this program",
+      "do": "Click into Notepad, press Ctrl+Shift+Space and paste Check one. Click into the browser test page, press Ctrl+Shift+Space and paste Check two. Click into Notepad and press Ctrl+Shift+Space again. Type nothing.",
+      "expect": "Check one is first in the list, not Check two.",
+      "judge": "Machine: the first name in the Picker's results over Notepad, and over the browser test page.",
+      "guide": "112"
+    },
+    {
+      "id": "22",
+      "release": true,
+      "qcOnly": true,
+      "gate": true,
+      "auto": "Invoke-RcExplorer",
+      "autoTimeout": 90,
+      "minutes": 1,
+      "title": "Save a file from Explorer",
+      "do": "Keep the test Snipdeck open. Right-click the file the wizard shows you. On Windows 11 choose Show more options. Choose Save contents to Snipdeck.",
+      "expect": "The entry is there with the Snipdeck icon. A message says that the file was added, and its text is an item in the Panel.",
+      "judge": "Both: the wizard runs the command that Explorer would run and reads the new item. You say whether the entry shows. Your own entries are put back.",
+      "guide": "35, 36"
+    },
+    {
+      "id": "23",
+      "release": true,
+      "qcOnly": true,
+      "gate": true,
+      "launch": {
+        "args": [
+          "--data-dir",
+          "spikes-results\\rc-a\\Snipdeck"
+        ],
+        "env": {
+          "SNIPDECK_LOG": "1"
+        }
+      },
+      "minutes": 2,
+      "title": "Word: text and a picture",
+      "do": "Open an empty Word document. Click Check one in the Panel. Then open Symbols > Icons in the Panel, click an icon and press Ctrl+V in Word.",
+      "expect": "The text appears once. The icon is a picture with a clear background.",
+      "judge": "Owner: the wizard cannot read Word's page safely. No Word: press S.",
+      "guide": "11, 16"
+    },
+    {
+      "id": "24",
+      "release": true,
+      "qcOnly": true,
+      "gate": true,
+      "minutes": 2,
+      "title": "Nothing see-through",
+      "do": "Drag the Panel by its top strip in slow circles, then let it dock at the top right corner and wait 3 seconds. Open an item with Edit, change a letter and press Save.",
+      "expect": "Every window is solid and fully drawn the whole time, with no click needed.",
+      "judge": "Owner: a see-through moment is too short for the wizard to catch.",
+      "guide": "29, 62"
+    },
+    {
+      "id": "25",
+      "release": true,
+      "qcOnly": true,
+      "gate": true,
+      "minutes": 2,
+      "title": "Win+L locks Snipdeck, and triggers still work after it",
+      "do": "Click Check secret and unlock with test-password-1. Press Win+L, press Caps Lock once, sign in and turn Caps Lock off. Type ;rc in Notepad. Then click Check secret in the Panel.",
+      "expect": ";rc turns into the text of Check two. Check secret asks for the password again.",
+      "judge": "Owner: the wizard cannot sign in for you.",
+      "guide": "34, 88, 107"
+    },
+    {
+      "id": "26",
+      "release": true,
+      "qcOnly": true,
+      "gate": true,
+      "minutes": 1.5,
+      "title": "Unsaved text in a sensitive item survives Win+L",
+      "do": "Click Check secret in the Main window, choose Edit and unlock if it asks. Type the word unsaved at the end. Do not save. Press Win+L and sign in. Unlock Snipdeck with test-password-1.",
+      "expect": "The word unsaved is still there. If a message says that it comes back when you close this editor, close it and look again.",
+      "judge": "Owner: the wizard cannot sign in for you.",
+      "guide": "110"
+    },
+    {
+      "id": "27",
+      "release": true,
+      "qcOnly": true,
+      "minutes": 3,
+      "title": "Windows Hello",
+      "do": "If your own Snipdeck uses Windows Hello, press S. In Settings > Privacy turn on Unlock with Windows Hello. Do not turn it off again: all libraries on this PC share one Hello key. Choose Lock now in the tray menu, then click Check secret.",
+      "expect": "Hello is offered at once, with the password as the other choice. Hello unlocks it.",
+      "judge": "Owner: only you can show your face, finger or PIN.",
+      "guide": "25, 31, 32"
+    },
+    {
+      "id": "28",
+      "release": true,
+      "qcOnly": true,
+      "gate": true,
+      "minutes": 4,
+      "title": "A second screen and another scale",
+      "do": "Dock the Panel on the second screen. Unplug that screen and open the Panel with {HOTKEY}. Then, in Windows Settings > Display, change Scale by one step and open the Panel again. Set Scale back to what it was.",
+      "expect": "Each time the Panel is whole, on a screen you can see, and not under the taskbar. The tray icon is there and sharp.",
+      "judge": "Both: you change the screen. The wizard may read the Panel's place. No second screen: do only the scale part.",
+      "guide": "91, 104"
+    },
+    {
+      "id": "29",
+      "release": true,
+      "qcOnly": true,
+      "gate": true,
+      "minutes": 1.5,
+      "title": "A contrast theme still shows where you are",
+      "do": "In Windows Settings > Accessibility > Contrast themes, turn one on. In Snipdeck open Manage lists and press Tab a few times. Turn the contrast theme off again.",
+      "expect": "You can always see which row or button you are on.",
+      "judge": "Owner: whether a ring is easy to see is for your eyes.",
+      "guide": "111"
+    },
+    {
+      "id": "30",
+      "release": true,
+      "qcOnly": true,
+      "minutes": 3,
+      "title": "The Picker with Narrator",
+      "do": "Press Win+Ctrl+Enter to start Narrator. Press Ctrl+Shift+Space, type check and press Down twice. Press Esc. Press Win+Ctrl+Enter to stop Narrator.",
+      "expect": "Narrator reads the search box and then each result.",
+      "judge": "Owner: only you can hear it.",
+      "guide": "92"
+    }
+  ]
+}

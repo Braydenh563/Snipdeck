@@ -1,0 +1,76 @@
+import { Theme, Space, Palette } from "../theme.slint";
+import { SidebarItem, SidebarItemKind } from "../components/sidebar-item.slint";
+import { ItemCard, ItemCardVariant, ItemKind } from "../components/item-card.slint";
+import { IconButton, IconButtonSize } from "../components/icon-button.slint";
+import { Icons } from "../icons.slint";
+import { Button } from "../components/button.slint";
+
+// Fixed-position states for the blind test 1 pixel checks (tests/blind1_pixels.rs): a search-marked row (H6), a
+// toggled-on icon button (H6) and a selected sidebar row (M22), and a button
+// in a row too narrow for it (L5).
+export component Blind1Probe inherits Window {
+    in property <bool> dark: false;
+    in property <string> mark: "Invoice";
+    width: 360px;
+    height: 220px;
+    background: Theme.bg-app;
+    init => { Palette.dark = root.dark; }
+    changed dark => { Palette.dark = root.dark; }
+
+    ItemCard {
+        x: 16px;
+        y: 16px;
+        width: 320px;
+        height: self.preferred-height;
+        variant: ItemCardVariant.compact;
+        kind: ItemKind.text;
+        title: "Invoice reminder";
+        mark-before: "";
+        mark-text: root.mark;
+    }
+    IconButton {
+        x: 16px;
+        y: 72px;
+        icon: Icons.push-pin;
+        tooltip: "Keep open";
+        active: true;
+        toggle: true;
+    }
+    Rectangle {
+        x: 0px;
+        y: 120px;
+        width: 240px;
+        height: 60px;
+        background: Theme.bg-sunken;
+        SidebarItem { x: 16px; y: 16px; width: 200px; kind: SidebarItemKind.list; label: "Work"; selected: true; }
+    }
+    // L5: a row too narrow for its button. The squeezed label must stay inside the button's border.
+    out property <length> squeezed-w: squeezed.width;
+    HorizontalLayout {
+        x: 0px;
+        y: 190px;
+        width: 60px;
+        height: 28px;
+        squeezed := Button { horizontal-stretch: 0; icon: Icons.folder; text: "Move to list…"; }
+    }
+}
+
+// M10: a Main-window search result (Comfortable, with its "Board · List" line) at the window's width. The test sets the
+// text size; the where line must stay inside the row.
+export component Blind1RowProbe inherits Window {
+    width: 600px;
+    height: 400px;
+    background: Theme.bg-app;
+    out property <length> row-h: row.height;
+    row := ItemCard {
+        x: 0px;
+        y: 0px;
+        width: 600px;
+        height: self.preferred-height;
+        variant: ItemCardVariant.comfortable;
+        kind: ItemKind.text;
+        title: "Kind regards";
+        preview: "Kind regards, Sam Carter";
+        list-name: "Work · Email replies";
+    }
+}

@@ -8,17 +8,22 @@
 use std::panic::{AssertUnwindSafe, catch_unwind, resume_unwind};
 
 use rusqlite::{Connection, Transaction};
+use snipdeck_core::search::{BodyMatches, Query};
 use snipdeck_core::{
-    Board, BoardId, Content, Formats, Item, ItemId, List, ListId, Placement, Tag, TagId, Timestamp,
+    Board, BoardId, Content, Formats, Group, GroupId, Item, ItemId, List, ListId, Name, Placement,
+    Tag, TagId, Timestamp, Trigger,
 };
 
 use crate::blobs::{BlobMark, Blobs};
 use crate::crypto::DataKey;
+use crate::fts::TermCache;
 use crate::items::Written;
-use crate::store::begin;
+use crate::store::{Quiet, begin};
+use crate::triggers::TriggerBook;
 use crate::{
-    BlobStore, BoardRepo, Error, ItemRepo, ListRepo, Result, Store, TagRepo, TrashEntry, TrashRepo,
-    Trashable, boards, items, tags, trash,
+    BlobStore, BoardRepo, Error, GroupDelete, GroupEnd, GroupRepo, GroupRun, ItemRepo, ListRepo,
+    Result, Seat, Store, TagRepo, TrashEntry, TrashRepo, Trashable, TriggerRepo, boards, groups,
+    items, tags, trash, triggers,
 };
 
 /// Everything a write needs, inside an open transaction.
@@ -34,6 +39,8 @@ pub(crate) struct Reader<'a> {
     pub conn: &'a Connection,
     pub blobs: &'a Blobs,
     pub key: Option<&'a DataKey>,
+    pub quiet: &'a Quiet,
+    pub terms: &'a TermCache,
 }
 
 /// Work that follows a commit and never fails the commit (review M4): blob bookkeeping,
@@ -103,6 +110,8 @@ impl Access for Store {
             conn: &self.conn,
             blobs: &self.blobs,
             key: self.key.as_ref(),
+            quiet: &self.quiet,
+            terms: &self.terms,
         }
     }
 
@@ -117,6 +126,8 @@ impl Access for Batch<'_> {
             conn: &self.tx,
             blobs: &*self.guard.blobs,
             key: self.key,
+            quiet: self.quiet,
+            terms: self.terms,
         }
     }
 
@@ -198,6 +209,8 @@ pub struct Batch<'a> {
     tx: Transaction<'a>,
     guard: BlobGuard<'a>,
     key: Option<&'a DataKey>,
+    quiet: &'a Quiet,
+    terms: &'a TermCache,
     post: Post,
     /// A failed step could not be undone: the transaction must not commit.
     poisoned: bool,
@@ -223,7 +236,7 @@ impl Store {
         f: impl FnOnce(&mut Batch<'_>) -> core::result::Result<T, E>,
     ) -> core::result::Result<T, E> {
         let (value, post) = {
-            let tx = begin(&mut self.conn)?;
+            let tx = begin(&mut self.conn, self.paused)?;
             let mark = self.blobs.mark();
             let mut batch = Batch {
                 tx,
@@ -232,6 +245,8 @@ impl Store {
                     mark: Some(mark),
                 },
                 key: self.key.as_ref(),
+                quiet: &self.quiet,
+                terms: &self.terms,
                 post: Post::default(),
                 poisoned: false,
             };
@@ -248,7 +263,7 @@ impl Store {
         self.release_blobs(&post.release_scrubbed, true);
         self.release_blobs(&post.release, false);
         if post.checkpoint {
-            crate::store::checkpoint(&self.conn);
+            self.fold_log();
         }
     }
 }
@@ -334,6 +349,54 @@ impl Batch<'_> {
         self.guard.blobs.rewind(mark);
     }
 
+    /// The codes in use, read once: for a run of [`set_trigger_in`](Self::set_trigger_in) calls.
+    ///
+    /// # Errors
+    ///
+    /// A storage error.
+    pub fn trigger_book(&self) -> Result<TriggerBook> {
+        TriggerBook::read(&self.tx)
+    }
+
+    /// [`TriggerRepo::set_trigger`] against the codes in `book`, which is brought up to date:
+    /// writing n codes this way reads the stored codes once, not once for each. The book must
+    /// come from this batch, and every code set since it was read must have gone through it
+    /// (see [`TriggerBook`]).
+    ///
+    /// # Errors
+    ///
+    /// As [`TriggerRepo::set_trigger`]; the item then keeps what it had. After a storage error
+    /// the book may no longer match the table: read a new one.
+    pub fn set_trigger_in(
+        &mut self,
+        book: &mut TriggerBook,
+        item: ItemId,
+        trigger: Option<&Trigger>,
+    ) -> Result<Vec<Trigger>> {
+        self.writer(|cx| book.set(cx, item, trigger))
+    }
+
+    /// The items in the Trash that hold this code, with it: giving the code to a live item
+    /// ([`TriggerRepo::set_trigger`]) takes it from them. Read before that, for Undo to hand
+    /// back with [`give_trigger_back`](Self::give_trigger_back).
+    ///
+    /// # Errors
+    ///
+    /// A storage error.
+    pub fn trashed_trigger_holders(&self, trigger: &Trigger) -> Result<Vec<(ItemId, Trigger)>> {
+        triggers::trashed_claims(&self.tx, trigger)
+    }
+
+    /// Gives an item, in the Trash or not, the code it had before another item took it. Does
+    /// nothing when the code is in use again, or the item is gone, sensitive or has a code.
+    ///
+    /// # Errors
+    ///
+    /// A storage error.
+    pub fn give_trigger_back(&mut self, item: ItemId, trigger: &Trigger) -> Result<()> {
+        self.writer(|cx| triggers::give_back(cx, item, trigger))
+    }
+
     /// A transaction inside this one, as a savepoint: if `f` returns `Err` (or panics) only
     /// its own work is undone, and the caller may handle the error and carry on; if it
     /// returns `Ok`, its work stays pending on the outer transaction.
@@ -344,40 +407,33 @@ impl Batch<'_> {
         self.scoped(|batch| f(batch))
     }
 
-    /// [`Store::restore_with`] inside the transaction.
-    pub fn restore_with(
-        &mut self,
-        target: Trashable,
-        max_live_boards: Option<usize>,
-    ) -> Result<Vec<Trashable>> {
-        self.writer(|cx| trash::restore_with(cx, target, max_live_boards))
+    /// [`Store::restore_reporting`] inside the transaction.
+    pub fn restore_reporting(&mut self, target: Trashable) -> Result<Vec<Trashable>> {
+        self.writer(|cx| trash::restore_reporting(cx, target))
     }
 
     /// [`Store::put_sensitive`] inside the transaction.
     pub fn put_sensitive(&mut self, bytes: Vec<u8>) -> Result<Content> {
         self.guard.blobs.put_transient(bytes)
     }
+
+    /// Writes `bytes` under their own hash again, for rows that already name them: a file that
+    /// is gone, cut short or holds other bytes is replaced (never written into), and a whole one
+    /// is left as it is.
+    pub fn rewrite(&mut self, bytes: Vec<u8>) -> Result<()> {
+        self.guard.blobs.store(bytes).map(|_| ())
+    }
 }
 
 impl Store {
-    /// [`TrashRepo::restore`] that refuses to bring a board back when `max_live_boards`
-    /// boards are already live, and says what it brought back (review M1).
+    /// [`TrashRepo::restore`] that says what it brought back (review M1).
     ///
-    /// Restoring a list or item inside a trashed board revives the board too, so the Free
-    /// board limit cannot be bypassed by trashing a board, creating another and restoring the
-    /// first. Storage stays free of entitlements: the app passes the limit
-    /// (`Some(Entitlements::FREE_BOARD_LIMIT)` on Free, `None` on Pro). Over the limit it fails
-    /// with `Error::Core(ProRequired(Feature::UnlimitedBoards))`, the upsell path, and changes
-    /// nothing.
+    /// Restoring a list or item inside a trashed board revives the board too.
     ///
     /// Returns the records whose trash flag was cleared: the target (unless it was live),
     /// then its list and board if they were trashed. Empty if everything was live already.
-    pub fn restore_with(
-        &mut self,
-        target: Trashable,
-        max_live_boards: Option<usize>,
-    ) -> Result<Vec<Trashable>> {
-        self.writer(|cx| trash::restore_with(cx, target, max_live_boards))
+    pub fn restore_reporting(&mut self, target: Trashable) -> Result<Vec<Trashable>> {
+        self.writer(|cx| trash::restore_reporting(cx, target))
     }
 }
 
@@ -443,6 +499,32 @@ macro_rules! repo_impls {
                 items::all_items(self.reader().conn)
             }
 
+            fn any_sensitive(&self) -> Result<bool> {
+                items::any_sensitive(self.reader().conn)
+            }
+
+            fn sensitive_items(&self) -> Result<Vec<ItemId>> {
+                items::sensitive_items(self.reader().conn)
+            }
+
+            fn plain_formats(&self) -> Result<Vec<(ItemId, Formats)>> {
+                items::plain_formats(self.reader().conn)
+            }
+
+            fn rich_item_ids(&self) -> Result<Vec<ItemId>> {
+                items::rich_item_ids(self.reader().conn)
+            }
+
+            fn change_counter(&self) -> u64 {
+                let r = self.reader();
+                r.conn.total_changes().saturating_sub(r.quiet.all.get()) + r.quiet.outside.get()
+            }
+
+            fn usage_counter(&self) -> u64 {
+                let r = self.reader();
+                r.quiet.uses.get() + r.quiet.outside.get()
+            }
+
             fn item(&self, id: ItemId) -> Result<Item> {
                 items::item(self.reader().conn, id)
             }
@@ -469,12 +551,105 @@ macro_rules! repo_impls {
                 self.writer(|cx| items::move_item(cx, id, list, at))
             }
 
-            fn record_use(&mut self, id: ItemId, at: Timestamp) -> Result<()> {
-                self.writer(|cx| items::record_use(cx, id, at))
+            fn seat(&self, id: ItemId) -> Result<Seat> {
+                items::seat(self.reader().conn, id)
             }
 
-            fn search(&self, query: &str, limit: usize) -> Result<Vec<ItemId>> {
-                items::search(self.reader().conn, query, limit)
+            fn seat_item(&mut self, id: ItemId, seat: Seat) -> Result<()> {
+                self.writer(|cx| items::seat_item(cx, id, seat))
+            }
+
+            fn record_use(&mut self, id: ItemId, at: Timestamp) -> Result<()> {
+                let before = self.reader().conn.total_changes();
+                let done = self.writer(|cx| items::record_use(cx, id, at));
+                let r = self.reader();
+                let delta = r.conn.total_changes() - before;
+                r.quiet.all.set(r.quiet.all.get() + delta);
+                r.quiet.uses.set(r.quiet.uses.get() + delta);
+                done
+            }
+
+            fn search(&self, query: &Query) -> Result<BodyMatches> {
+                let r = self.reader();
+                crate::fts::body_matches(r.conn, r.terms, query)
+            }
+        }
+
+        impl GroupRepo for $ty {
+            fn groups_of(&self, list: ListId) -> Result<Vec<GroupRun>> {
+                groups::groups_of(self.reader().conn, list)
+            }
+
+            fn create_group(&mut self, group: &Group, members: &[ItemId]) -> Result<()> {
+                self.writer(|cx| groups::create_group(cx, group, members))
+            }
+
+            fn import_groups(
+                &mut self,
+                list: ListId,
+                groups: &[(Group, Vec<ItemId>)],
+            ) -> Result<()> {
+                self.writer(|cx| groups::import_groups(cx, list, groups))
+            }
+
+            fn restore_group(
+                &mut self,
+                group: &Group,
+                members: &[ItemId],
+                children: &[GroupId],
+            ) -> Result<()> {
+                self.writer(|cx| groups::restore_group(cx, group, members, children))
+            }
+
+            fn reparent_group(
+                &mut self,
+                id: GroupId,
+                parent: Option<GroupId>,
+                at: Placement<ItemId>,
+            ) -> Result<()> {
+                self.writer(|cx| groups::reparent_group(cx, id, parent, at))
+            }
+
+            fn update_group(&mut self, group: &Group) -> Result<()> {
+                self.writer(|cx| groups::update_group(cx, group))
+            }
+
+            fn delete_group(&mut self, id: GroupId, what: GroupDelete) -> Result<()> {
+                self.writer(|cx| groups::delete_group(cx, id, what))
+            }
+
+            fn move_run(&mut self, id: GroupId, at: Placement<ItemId>) -> Result<()> {
+                self.writer(|cx| groups::move_run(cx, id, at))
+            }
+
+            fn join_group(&mut self, item: ItemId, group: GroupId, end: GroupEnd) -> Result<()> {
+                self.writer(|cx| groups::join_group(cx, item, group, end))
+            }
+
+            fn set_item_group(&mut self, item: ItemId, group: Option<GroupId>) -> Result<()> {
+                self.writer(|cx| groups::set_item_group(cx, item, group))
+            }
+        }
+
+        impl TriggerRepo for $ty {
+            fn triggers(&self) -> Result<Vec<(Trigger, ItemId)>> {
+                triggers::triggers(self.reader().conn)
+            }
+
+            fn trigger_of(&self, item: ItemId) -> Result<Option<Trigger>> {
+                triggers::trigger_of(self.reader().conn, item)
+            }
+
+            fn trigger_holder(&self, trigger: &Trigger) -> Result<Option<ItemId>> {
+                triggers::trigger_holder(self.reader().conn, trigger)
+            }
+
+            fn set_trigger(
+                &mut self,
+                item: ItemId,
+                trigger: Option<&Trigger>,
+            ) -> Result<Vec<Trigger>> {
+                self.writer(|cx| triggers::set_trigger(cx, item, trigger))
             }
         }
 
@@ -494,6 +669,26 @@ macro_rules! repo_impls {
             fn delete_tag(&mut self, id: TagId) -> Result<()> {
                 self.writer(|cx| tags::delete_tag(cx, id))
             }
+
+            fn find_tag(&self, name: &Name) -> Result<Option<Tag>> {
+                tags::find_tag(self.reader().conn, name)
+            }
+
+            fn merge_tag(&mut self, from: TagId, into: TagId) -> Result<usize> {
+                self.writer(|cx| tags::merge_tag(cx, from, into))
+            }
+
+            fn tag_items(&self, id: TagId) -> Result<Vec<ItemId>> {
+                tags::tag_items(self.reader().conn, id)
+            }
+
+            fn link_tag(&mut self, id: TagId, items: &[ItemId]) -> Result<()> {
+                self.writer(|cx| tags::link_tag(cx, id, items))
+            }
+
+            fn unlink_tag(&mut self, id: TagId, items: &[ItemId]) -> Result<()> {
+                self.writer(|cx| tags::unlink_tag(cx, id, items))
+            }
         }
 
         impl TrashRepo for $ty {
@@ -502,7 +697,7 @@ macro_rules! repo_impls {
             }
 
             fn restore(&mut self, target: Trashable) -> Result<()> {
-                self.writer(|cx| trash::restore_with(cx, target, None))
+                self.writer(|cx| trash::restore_reporting(cx, target))
                     .map(drop)
             }
 
@@ -510,8 +705,41 @@ macro_rules! repo_impls {
                 trash::trashed(self.reader().conn)
             }
 
+            fn trashed_formats(&self, item: ItemId) -> Result<Formats> {
+                trash::trashed_formats(self.reader().conn, item)
+            }
+
+            fn trashed_items(&self) -> Result<Vec<ItemId>> {
+                trash::trashed_items(self.reader().conn)
+            }
+
             fn purge(&mut self, cutoff: Timestamp) -> Result<usize> {
                 self.writer(|cx| trash::purge(cx, cutoff))
+            }
+
+            fn purge_entry(&mut self, target: Trashable) -> Result<()> {
+                self.writer(|cx| trash::purge_entry(cx, target))
+            }
+
+            fn is_stored(&self, target: Trashable) -> Result<bool> {
+                trash::is_stored(self.reader().conn, target)
+            }
+
+            fn holds_trashed(&self, target: Trashable) -> Result<bool> {
+                trash::holds_trashed(self.reader().conn, target)
+            }
+
+            fn keep_list_items(
+                &mut self,
+                list: ListId,
+                kept_in: ListId,
+                items: &[ItemId],
+            ) -> Result<()> {
+                self.writer(|cx| trash::keep_list_items(cx, list, kept_in, items))
+            }
+
+            fn list_kept_items(&self, list: ListId) -> Result<Vec<(ItemId, ListId)>> {
+                trash::list_kept_items(self.reader().conn, list)
             }
         }
     };
@@ -529,6 +757,10 @@ impl BlobStore for Store {
         // Decrypted and staged sensitive payloads are served from memory.
         self.blobs.read_any(content)
     }
+
+    fn is_stored(&self, content: &Content) -> bool {
+        self.blobs.has_content(content)
+    }
 }
 
 impl BlobStore for Batch<'_> {
@@ -538,5 +770,9 @@ impl BlobStore for Batch<'_> {
 
     fn read<'a>(&self, content: &'a Content) -> Result<std::borrow::Cow<'a, [u8]>> {
         self.guard.blobs.read_any(content)
+    }
+
+    fn is_stored(&self, content: &Content) -> bool {
+        self.guard.blobs.has_content(content)
     }
 }

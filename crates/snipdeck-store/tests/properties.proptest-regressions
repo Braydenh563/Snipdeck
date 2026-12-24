@@ -5,3 +5,4 @@
 # It is recommended to check this file in to source control so that
 # everyone who runs the test benefits from these saved cases.
 cc 2e308d67e00edd07b7fc0772de4e3fb1a69e9519d06e4d89d1c285415a876e9d # shrinks to ops = [AddBoard(Pos(0, 0)), AddList(0, Pos(0, 0)), AddItem(0, Pos(0, 0), Spec { sensitive: false, png: None, big_text: false }), Trash(Board, 0), Restore(List, 0)]
+cc bb93ac7b5304923d18f8355c9037710bf459423f43edda9cb9675f492a8601e7 # shrinks to ops = [AddBoard(Pos(0, 0)), AddBoard(Pos(1, 0)), Trash(Board, 972)]

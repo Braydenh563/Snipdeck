@@ -1,0 +1,26 @@
+// The words of the one-time hints (`snipdeck_app::hints::Hint`), by the hint's index in `Hint::ALL`: boards, marking,
+// groups, sensitive, placeholders, palettes. Each is one short line. The windows draw it in a `HintBar`.
+export global HintTexts {
+    pure public function text(index: int) -> string {
+        if (index == 0) {
+            return @tr("Boards keep separate sets of lists. Tags label items across every list and board.");
+        }
+        if (index == 1) {
+            return @tr("To paste several items in order, open an item’s menu and choose Add to paste stack.");
+        }
+        if (index == 2) {
+            return @tr("Groups split a list into sections. Click a group’s header to fold it.");
+        }
+        if (index == 3) {
+            return @tr("Sensitive items stay hidden until you reveal them, and are encrypted on disk.");
+        }
+        if (index == 4) {
+            return @tr("A placeholder like {} asks for a value each time the item is used.", "{field:Name}");
+        }
+        if (index == 5) {
+            return @tr("A palette is a saved set of colours. Save colours into one to use or export them later.");
+        }
+        return "";
+    }
+    out property <string> dismiss: @tr("Dismiss this hint");
+}
