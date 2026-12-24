@@ -1,0 +1,64 @@
+name: CodeQL
+
+# Code scanning with our own setup in place of GitHub's default one, which gives no way to add memory: from
+# 2026-12-22 its Rust scan ended about every second time with the runner shut down as it came to snipdeck-ui
+# (large generated code). The same languages and queries as the default setup. Needs Settings > Advanced
+# Security > CodeQL on "Advanced": GitHub refuses results from this file while the default setup is on.
+on:
+  push:
+    # A branch claude/codeql-... tries a change of this file; its results are not uploaded.
+    branches: [main, "claude/codeql-**"]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "41 17 * * 2"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [actions, python, rust]
+    env:
+      CARGO_BUILD_JOBS: 1
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Add swap space
+        if: matrix.language == 'rust'
+        run: |
+          sudo fallocate -l 24G /swapfile-codeql
+          sudo chmod 600 /swapfile-codeql
+          sudo mkswap /swapfile-codeql
+          sudo swapon /swapfile-codeql
+          free -m
+          df -h /
+          # What the scan needs at most, shown at the end: whether the swap is still wanted.
+          nohup sh -c 'while sleep 5; do free -m | awk "NR>1{printf \"%s \", \$3} END{print \"\"}"; done' > "$RUNNER_TEMP/memory.txt" 2>/dev/null &
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          dependency-caching: true
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        with:
+          category: "/language:${{ matrix.language }}"
+          upload: ${{ startsWith(github.ref, 'refs/heads/claude/') && 'never' || 'always' }}
+      - name: Most memory and swap used (MB)
+        if: always() && matrix.language == 'rust'
+        run: awk '{if($1>m)m=$1; if($2>s)s=$2; if($1+$2>t)t=$1+$2} END{print "memory " m ", swap " s ", together " t}' "$RUNNER_TEMP/memory.txt"
