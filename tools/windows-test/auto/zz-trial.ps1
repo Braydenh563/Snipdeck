@@ -79,7 +79,9 @@ public static class TrialKeys {
             l.Add(Ev(0x10, true)); if (del) { l.Add(Ev(8, false)); l.Add(Ev(8, true)); }
         } else for (int i = 0; i < count; i++) { l.Add(Ev(8, false)); l.Add(Ev(8, true)); }
         if (settle >= 0) { Send(l); Exact(settle); }
-        if (text != "") foreach (char c in text) { INPUT d = Ev(0, false), u = Ev(0, true); d.ki.scan = c; u.ki.scan = c; d.ki.flags = 4; u.ki.flags = 6; l.Add(d); l.Add(u); }
+        if (text == "INS") { INPUT d = Ev(0x2D, false), u = Ev(0x2D, true); d.ki.flags |= 1; u.ki.flags |= 1; l.Add(Ev(0x10, false)); l.Add(d); if (hold > 0) { Send(l); Exact(hold); } l.Add(u); l.Add(Ev(0x10, true)); }
+        else if (text == "MSG") { Send(l); GUI g = new GUI(); g.size = Marshal.SizeOf(typeof(GUI)); GetGUIThreadInfo(GetWindowThreadProcessId(GetForegroundWindow(), IntPtr.Zero), ref g); IntPtr r; SendMessageTimeoutW(g.focus, 0x302, IntPtr.Zero, IntPtr.Zero, 2, 2000, out r); }
+        else if (text != "") foreach (char c in text) { INPUT d = Ev(0, false), u = Ev(0, true); d.ki.scan = c; u.ki.scan = c; d.ki.flags = 4; u.ki.flags = 6; l.Add(d); l.Add(u); }
         else { l.Add(Ev(0x11, false)); l.Add(Ev(0x56, false)); if (hold > 0) { Send(l); Exact(hold); } l.Add(Ev(0x56, true)); l.Add(Ev(0x11, true)); }
         Send(l);
     }
@@ -107,9 +109,15 @@ function Get-TrialReplace($Ctx) {
     Set-Clipboard -Value 'Text of Check Two: 7350.'
     $long = 'Text of Check Two: 7350.'
     # name, what is replaced, select, delete, settle, hold, text to type
-    foreach ($v in @('select, delete, 30, V', ';qx', $true, $true, 30, 0, ''), @('select, delete, 30, V held 30', ';qx', $true, $true, 30, 30, ''), @('select, delete, 30, V held 100', ';qx', $true, $true, 30, 100, ''), @('long: select, delete, 30, V held 100', $long, $true, $true, 30, 100, ''), @('long: letters 20 apart', $long, 1, 0, 0, 0, ';qx'), @('long: real keys', $long, 2, 0, 0, 0, ';qx'), @('long: by message', $long, 3, 0, 0, 0, ';qx')) {
+    $rows = @(
+        @('select, delete, 30, V held 100', ';qx', $true, $true, 30, 100, ''), @('select, 30, V held 100', ';qx', $true, $false, 30, 100, ''),
+        @('select, V in one call', ';qx', $true, $false, -1, 0, ''), @('select, delete, 200, V held 100', ';qx', $true, $true, 200, 100, ''),
+        @('Backspaces, 30, V held 100', ';qx', $false, $false, 30, 100, ''), @('select, delete, 30, Shift+Insert', ';qx', $true, $true, 30, 100, 'INS'),
+        @('select, delete, 30, WM_PASTE', ';qx', $true, $true, 30, 0, 'MSG'), @('select, 30, WM_PASTE', ';qx', $true, $false, 30, 0, 'MSG'),
+        @('long: select, 30, V held 100', $long, $true, $false, 30, 100, ''), @('long: real keys', $long, 2, 0, 0, 0, ';qx'), @('long: by message', $long, 3, 0, 0, 0, ';qx'))
+    foreach ($v in $rows) {
         $seen = @{}
-        for ($i = 0; $i -lt 20; $i++) {
+        for ($i = 0; $i -lt 40; $i++) {
             $script:AutoState.Deadline = (Get-Date).AddSeconds(150)
             $np = Enter-RcNotepad $Ctx 'word '
             Send-AutoTyped $v[1]; Wait-Auto 150; $n = $v[1].Length; $more = ''
@@ -180,6 +188,8 @@ function Invoke-RcTriggerHeld($Ctx) {
         [IO.File]::WriteAllLines($out, $lines)
     }
     [IO.File]::WriteAllLines($out, $lines)
+    try { $lines += @(Get-TrialReplace $Ctx) } catch { $lines += "replace: $_" }
+    [IO.File]::WriteAllLines($out, $lines)
     # W typed in the middle of the paste must not become Ctrl+W, which closes the tab.
     $seen = @{}
     for ($i = 0; $i -lt 20; $i++) {
@@ -189,8 +199,6 @@ function Invoke-RcTriggerHeld($Ctx) {
         $k = "$c '$(Read-RcNotepad $np)'"; $seen[$k] = 1 + [int]$seen[$k]
     }
     $lines += 'app, w typed during its paste: ' + (($seen.GetEnumerator() | Sort-Object Value -Descending | ForEach-Object { "$($_.Value)x $($_.Key)" }) -join '  ')
-    [IO.File]::WriteAllLines($out, $lines)
-    try { $lines += @(Get-TrialReplace $Ctx) } catch { $lines += "replace: $_" }
     [IO.File]::WriteAllLines($out, $lines)
     $lines | ForEach-Object { Write-Host "  [trial] $_" }
     return (& $script:TrialHeld $Ctx)
