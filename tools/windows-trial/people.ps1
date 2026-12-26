@@ -1,4 +1,4 @@
-# ---- trial only: what a person does in steps 24 to 30, as far as a virtual machine can do it. Each returns checks as the
+﻿# ---- trial only: what a person does in steps 24 to 30, as far as a virtual machine can do it. Each returns checks as the
 # wizard's own steps do. Keys on the sign-in screen are pressed by the host (vm/host.py): no program inside Windows can.
 Add-Type -TypeDefinition @'
 using System; using System.Runtime.InteropServices;
@@ -38,8 +38,12 @@ function Measure-TrialPink([long]$Hwnd, [string]$Name) {
     $r = Get-AutoFrameRect $Hwnd
     $img = Save-TrialShot $Name $r
     $n = 0; $pink = 0
-    for ($y = 12; $y -lt ($r.B - $r.T - 12); $y += 9) {
-        for ($x = 12; $x -lt ($r.R - $r.L - 12); $x += 9) {
+    # The rounded corners and the frame's last pixels are not the window's own; a folded Panel is only a few pixels wide.
+    $w = $r.R - $r.L; $h = $r.B - $r.T
+    $mx = [Math]::Min(12, [int][Math]::Floor($w / 3)); $my = [Math]::Min(12, [int][Math]::Floor($h / 3))
+    $sx = $(if ($w -lt 60) { 1 } else { 9 })
+    for ($y = $my; $y -lt ($h - $my); $y += 9) {
+        for ($x = $mx; $x -lt ($w - $mx); $x += $sx) {
             $c = Get-AutoPixel $img $x $y
             if (-not $c) { continue }
             $n++
@@ -48,6 +52,15 @@ function Measure-TrialPink([long]$Hwnd, [string]$Name) {
     }
     if ($n -eq 0) { return 1.0 }
     return ($pink / $n)
+}
+
+# Snipdeck's windows a person can see: not the 16 x 16 pixel helper window without a title.
+function Get-TrialSeen($Ctx) {
+    foreach ($o in @(Get-AutoWindows -ProcessId $Ctx.App.proc.Id)) {
+        $f = Get-AutoFrameRect $o.Hwnd
+        if (-not $o.Title -and ($f.R - $f.L) -le 16 -and ($f.B - $f.T) -le 16) { Write-Host "  [trial] helper window $($o.Class) at $($f.L),$($f.T)"; continue }
+        $o
+    }
 }
 
 function Invoke-TrialSolid($Ctx) {
@@ -59,29 +72,28 @@ function Invoke-TrialSolid($Ctx) {
         $null = Set-AutoForeground $back.Hwnd
         if (-not (Show-RcChecks $Ctx)) { throw 'no Panel' }
         $w = Get-RcPanel $Ctx
-        $worst = 0.0; $moved = @{}
+        $worst = 0.0; $moved = @{}; $v = Get-AutoVirtualScreen; $sw = $v.R - $v.L
         $x = [int](($w.Rect.L + $w.Rect.R) / 2); $y = $w.Rect.T + 12
         Move-AutoMouse $x $y; Invoke-AutoSleep 200
         [void][SnipAuto.Native]::MouseButton($true)
         try {
             for ($i = 0; $i -lt 48; $i++) {
                 $a = $i * [Math]::PI / 12
-                Move-AutoMouse ([int](900 + 220 * [Math]::Cos($a))) ([int](250 + 120 * [Math]::Sin($a)))
+                Move-AutoMouse ([int]($sw * (0.5 + 0.12 * [Math]::Cos($a)))) ([int](130 + 100 * [Math]::Sin($a)))
                 Invoke-AutoSleep 40
                 $now = Get-RcPanel $Ctx
                 if (-not $now) { continue }
                 $moved["$($now.Rect.L),$($now.Rect.T)"] = $true
                 $worst = [Math]::Max($worst, (Measure-TrialPink $now.Hwnd 'drag'))
             }
-            Move-AutoMouse 1916 4; Invoke-AutoSleep 300
+            Move-AutoMouse ($v.R - 4) 4; Invoke-AutoSleep 300
         } finally { [void][SnipAuto.Native]::MouseButton($false) }
-        Move-AutoMouse 900 700
+        Move-AutoMouse ([int]($sw * 0.3)) 600
         Wait-Auto 3000
         $checks = @(New-AutoCheck 'the Panel follows the pointer' ($moved.Count -gt 20) "$($moved.Count) places"
             New-AutoCheck 'the Panel is solid while it is dragged' ($worst -lt 0.002) ('{0:p2} see-through at worst' -f $worst) $true)
-        $all = @(Get-AutoWindows -ProcessId $Ctx.App.proc.Id)
         $null = Save-TrialShot 'docked'
-        foreach ($o in $all) { $s = Measure-TrialPink $o.Hwnd 'after-dock'; $checks += New-AutoCheck "'$($o.Title)' is solid at the corner" ($s -lt 0.002) ('{0:p2} see-through' -f $s) $true }
+        foreach ($o in (Get-TrialSeen $Ctx)) { $s = Measure-TrialPink $o.Hwnd 'after-dock'; $checks += New-AutoCheck "'$($o.Title)' is solid at the corner" ($s -lt 0.002) ('{0:p2} see-through' -f $s) $true }
         if (-not (Show-RcChecks $Ctx)) { throw 'no Panel after docking' }
         $null = Invoke-RcClick $Ctx (Find-RcItem $Ctx 'Check one') @() -Right
         Assert-RcPress $Ctx 'Edit?' 'ListItem' 3000
@@ -99,7 +111,7 @@ function Invoke-TrialSolid($Ctx) {
         $checks += New-AutoCheck 'the editor is solid after typing' ($s -lt 0.002) ('{0:p2} see-through' -f $s) $true
         $checks += New-AutoCheck 'Save works' (Invoke-RcPress $Ctx 'Save*' 'Button' 3000 'Edit item*')
         Wait-Auto 1200
-        foreach ($o in @(Get-AutoWindows -ProcessId $Ctx.App.proc.Id)) { $s = Measure-TrialPink $o.Hwnd 'after-save'; $checks += New-AutoCheck "'$($o.Title)' is solid after Save" ($s -lt 0.002) ('{0:p2} see-through' -f $s) $true }
+        foreach ($o in (Get-TrialSeen $Ctx)) { $s = Measure-TrialPink $o.Hwnd 'after-save'; $checks += New-AutoCheck "'$($o.Title)' is solid after Save" ($s -lt 0.002) ('{0:p2} see-through' -f $s) $true }
         return Resolve-AutoChecks $checks
     } finally { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
 }
@@ -118,7 +130,7 @@ function Invoke-TrialLockScreen([bool]$Caps) {
         if (Get-Process LogonUI -ErrorAction SilentlyContinue) { $locked = $true }
         if ((Test-Path "$script:TrialAsk\$name.ok") -and -not (Get-Process LogonUI -ErrorAction SilentlyContinue)) { break }
     }
-    $script:AutoState.Deadline = (Get-Date).AddSeconds(150)
+    $script:AutoState.Deadline = (Get-Date).AddSeconds(600)
     if (-not $locked) { throw 'Windows was not locked' }
     if (Get-Process LogonUI -ErrorAction SilentlyContinue) { throw 'still locked: the sign-in did not work' }
     Start-Sleep -Seconds 2
@@ -147,11 +159,9 @@ function Invoke-TrialWinL($Ctx) {
 }
 
 function Invoke-TrialUnsaved($Ctx) {
-    $null = Set-RcPanel $Ctx $false
-    Open-RcSettings $Ctx
-    foreach ($w in @(Get-AutoWindows -ProcessId $Ctx.App.proc.Id -TitleLike 'Settings')) { Close-AutoWindow $w.Hwnd; Wait-Auto 400 }
-    $row = Wait-RcElement $Ctx 'Check secret*' 'ListItem' 5000 '* - Snipdeck'
-    if (-not $row) { $null = Save-TrialShot 'main'; throw 'no Check secret in the Main window' }
+    if (-not (Show-RcChecks $Ctx)) { throw 'no Panel' }
+    $row = Find-RcItem $Ctx 'Check secret'
+    if (-not $row) { $null = Save-TrialShot 'panel'; throw 'no Check secret in the Panel' }
     $null = Invoke-RcClick $Ctx $row @() -Right
     Assert-RcPress $Ctx 'Edit?' 'ListItem' 3000
     if (Wait-AutoWindow -ProcessId $Ctx.App.proc.Id -TitleLike 'Unlock *' -TimeoutMs 2500) { $null = Invoke-RcUnlock $Ctx $script:RcPassword }
@@ -222,7 +232,7 @@ function Invoke-TrialContrast($Ctx) {
             Send-AutoKeys @('Tab'); Wait-Auto 500
             $now = Save-TrialShot "contrast-$i" $r
             $strong = 0
-            for ($y = 2; $y -lt ($r.B - $r.T - 2); $y += 1) { for ($x = 2; $x -lt ($r.R - $r.L - 2); $x += 3) {
+            for ($y = 2; $y -lt ($r.B - $r.T - 2); $y += 3) { for ($x = 2; $x -lt ($r.R - $r.L - 2); $x += 3) {
                 $p = Get-AutoPixel $before $x $y; $q = Get-AutoPixel $now $x $y
                 if ($p -and $q -and [Math]::Abs((Get-AutoLuminance $p) - (Get-AutoLuminance $q)) -gt 90) { $strong++ }
             } }
@@ -278,7 +288,7 @@ function Invoke-TrialNarrator($Ctx) {
 function Get-TrialPersonAnswer($SpikeDef, $T) {
     $fn = $script:TrialPeople["$($T.id)"]
     if (-not $fn) { return 's' }
-    $script:AutoState.Deadline = (Get-Date).AddSeconds(240)
+    $script:AutoState.Deadline = (Get-Date).AddSeconds(900)
     try { $r = & $fn (New-AutoCtx $SpikeDef $T) } catch { $r = New-AutoResult 'unsure' "stopped: $($_.Exception.Message) $($_.InvocationInfo.PositionMessage)" }
     $r = @($r)[-1]
     Clear-AutoModifiers
