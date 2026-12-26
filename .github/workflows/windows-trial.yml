@@ -132,7 +132,18 @@ jobs:
           sudo chmod -R a+rwX vm/share
           docker logs win | tail -20
       - name: The check inside Windows
-        run: sudo timeout 6000 python3 -u tools/windows-trial/vm/host.py vm/ctl vm/share 95
+        run: |
+          for n in 1 2 3; do
+            code=0; sudo timeout 6000 python3 -u tools/windows-trial/vm/host.py vm/ctl vm/share 95 || code=$?
+            [ "$code" = 2 ] || exit "$code"
+            docker rm -f win; sudo rm -rf vm/storage/* vm/ctl/qmp.sock
+            docker run -d --name win --device /dev/kvm --device /dev/net/tun --cap-add NET_ADMIN --stop-timeout 60 \
+              -e VERSION=11 -e RAM_SIZE=10G -e CPU_CORES=4 -e DISK_SIZE=48G -e WIDTH=1920 -e HEIGHT=1080 \
+              -e ARGUMENTS="-qmp unix:/ctl/qmp.sock,server=on,wait=off" \
+              -v "$PWD/vm/ctl:/ctl" -v "$PWD/vm/share:/shared" -v "$PWD/vm/oem:/oem" -v "$PWD/vm/storage:/storage" \
+              dockurr/windows
+            sleep 60
+          done
       - if: always()
         run: |
           docker logs win 2>&1 | tail -60

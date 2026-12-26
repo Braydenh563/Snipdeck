@@ -1,7 +1,8 @@
 """Trial only: the Linux side of the virtual machine. Takes a picture of its screen every 20 seconds and presses keys a
 person would press on the keyboard (Win+L, the sign-in password), when the check inside asks with a file.
 
-usage: host.py CTL_DIR SHARE_DIR MINUTES   (ends when SHARE_DIR/out/done.txt is there: 0, or the time is over: 1)
+usage: host.py CTL_DIR SHARE_DIR MINUTES   (ends when SHARE_DIR/out/done.txt is there: 0, or the time is over: 1,
+or the Windows setup shows the same picture for 5 minutes: 2)
 A request is SHARE_DIR/ask/NAME.txt with lines "key meta_l l" or "type text"; it is renamed to NAME.ok when done.
 """
 import json
@@ -60,6 +61,7 @@ def answer_requests():
 
 
 end, shot = time.time() + minutes * 60, 0.0
+last, changed = b"", time.time()
 while time.time() < end:
     if (share / "out" / "done.txt").exists():
         print("the check in the virtual machine is over")
@@ -68,7 +70,15 @@ while time.time() < end:
         answer_requests()
         if time.time() - shot > 20:
             shot = time.time()
-            qmp("screendump", filename=f"/ctl/screens/{time.strftime('%H%M%S')}.png", format="png")
+            name = f"{time.strftime('%H%M%S')}.png"
+            qmp("screendump", filename=f"/ctl/screens/{name}", format="png")
+            time.sleep(1)
+            picture = (ctl / "screens" / name).read_bytes()
+            if picture != last:
+                last, changed = picture, time.time()
+            elif not (share / "out" / "installed.txt").exists() and time.time() - changed > 300:
+                print("the Windows setup stands still")
+                sys.exit(2)
     except (OSError, RuntimeError, ValueError) as e:
         print("not ready:", e, flush=True)
         time.sleep(15)
