@@ -2506,6 +2506,57 @@ fn a_paste_that_starts_asks_the_host_to_poll_it_wherever_it_started() {
     assert_eq!(asked.get(), 2);
 }
 
+// Windows 11's Notepad loses one of several Backspaces that arrive together (measured 2026-12-26): the first
+// character of a typed code stayed in front of the item. A selection deleted with one Backspace is never lost.
+#[test]
+fn in_notepad_the_code_and_the_expansion_are_selected_and_deleted() {
+    let mut w = typing_world(1, ";two");
+    let mut notepad = outlook();
+    notepad.app = "Notepad.exe".into();
+    w.targets.set(Some(notepad));
+    let fired = typed(&w, ";two");
+    w.ctl
+        .expand_typed(&Typed::new(fired.clone(), false, || true));
+    let select = |chars| {
+        snipdeck_platform::keys::Erase {
+            chars,
+            select: true,
+        }
+        .events(false)
+    };
+    assert_eq!(backspaces_sent(&mut w)[0], select(4), "the code");
+    w.ctl.drain_paste();
+    w.ctl.services_mut().keyboard.sent.clear();
+    assert!(w.ctl.undo_expansion(&Typed::new(fired, false, || true)));
+    assert_eq!(backspaces_sent(&mut w)[0], select(5), "\"second\" less one");
+}
+
+#[test]
+fn an_expansion_that_runs_right_to_left_is_taken_back_with_backspaces_in_notepad() {
+    let mut w = typing_world(1, ";two");
+    let hebrew = Format::Text(Content::Inline(
+        Inline::new("\u{5e9}\u{5dc}\u{5d5}\u{5dd} abc".as_bytes().to_vec()).expect("inline"),
+    ));
+    let item = w.ctl.store.item(w.ids[1]).expect("item");
+    w.ctl
+        .store
+        .update_item(&item, Some(&Formats::new(vec![hebrew]).expect("formats")))
+        .expect("update");
+    let mut notepad = outlook();
+    notepad.app = "notepad.exe".into();
+    w.targets.set(Some(notepad));
+    let fired = typed(&w, ";two");
+    w.ctl
+        .expand_typed(&Typed::new(fired.clone(), false, || true));
+    w.ctl.drain_paste();
+    w.ctl.services_mut().keyboard.sent.clear();
+    assert!(w.ctl.undo_expansion(&Typed::new(fired, false, || true)));
+    assert_eq!(
+        backspaces_sent(&mut w)[0],
+        snipdeck_platform::keys::backspaces(7)
+    );
+}
+
 #[test]
 fn backspace_right_after_an_expansion_types_the_code_back() {
     let mut w = typing_world(1, ";two");

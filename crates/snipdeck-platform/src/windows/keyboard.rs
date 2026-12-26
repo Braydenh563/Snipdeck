@@ -10,10 +10,10 @@
 //! check in [`super::target`] and [`crate::route::decide`], never detected here.
 
 use windows::Win32::UI::Input::KeyboardAndMouse::{
-    GetAsyncKeyState, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBD_EVENT_FLAGS, KEYBDINPUT,
-    KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP, MAPVK_VK_TO_VSC, MapVirtualKeyW, SendInput,
-    VIRTUAL_KEY, VK_BACK, VK_INSERT, VK_LCONTROL, VK_LEFT, VK_LMENU, VK_LSHIFT, VK_LWIN,
-    VK_RCONTROL, VK_RMENU, VK_RSHIFT, VK_RWIN, VK_V,
+    GetAsyncKeyState, GetKeyboardLayoutList, HKL, INPUT, INPUT_0, INPUT_KEYBOARD,
+    KEYBD_EVENT_FLAGS, KEYBDINPUT, KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP, MAPVK_VK_TO_VSC,
+    MapVirtualKeyW, SendInput, VIRTUAL_KEY, VK_BACK, VK_INSERT, VK_LCONTROL, VK_LEFT, VK_LMENU,
+    VK_LSHIFT, VK_LWIN, VK_RCONTROL, VK_RMENU, VK_RSHIFT, VK_RWIN, VK_V,
 };
 
 use std::time::Duration;
@@ -90,6 +90,17 @@ impl Keyboard for WinKeyboard {
             std::thread::sleep(crate::pipeline::POLL_INTERVAL);
         }
         settle(&sequence, went_down + let_go)
+    }
+
+    /// Looks through the keyboards the user has set up (`GetKeyboardLayoutList`).
+    fn right_to_left(&mut self) -> bool {
+        let mut layouts = [HKL::default(); 32];
+        // SAFETY: writes at most the slice's length into the slice.
+        let count = unsafe { GetKeyboardLayoutList(Some(&mut layouts)) };
+        layouts
+            .iter()
+            .take(usize::try_from(count).unwrap_or(0))
+            .any(|layout| win_logic::is_right_to_left_language(layout.0 as usize))
     }
 }
 

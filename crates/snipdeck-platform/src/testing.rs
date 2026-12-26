@@ -311,9 +311,14 @@ pub struct FakeKeyboard {
     pub accept_only: Option<usize>,
     /// How many more batches go out before `send` fails (`None`: no limit).
     pub sends_left: Option<u32>,
+    /// A keyboard for a script written from right to left is set up.
+    pub right_to_left: bool,
 }
 
 impl Keyboard for FakeKeyboard {
+    fn right_to_left(&mut self) -> bool {
+        self.right_to_left
+    }
     fn held_modifiers(&mut self) -> Modifiers {
         if self.held_script.is_empty() {
             self.held
