@@ -1728,7 +1728,10 @@ fn select_backend() -> Result<(), String> {
             #[cfg(windows)]
             let attributes = {
                 use slint::winit_030::winit::platform::windows::WindowAttributesExtWindows;
-                let attributes = attributes.with_skip_taskbar(plan.skip_taskbar);
+                let attributes = attributes
+                    .with_skip_taskbar(plan.skip_taskbar)
+                    .with_class_name(snipdeck_platform::windows::taskbar_guard::WINDOW_CLASS);
+                guard_new_window_later();
                 if plan.window_icon {
                     with_app_icon(attributes)
                 } else {
@@ -1742,6 +1745,17 @@ fn select_backend() -> Result<(), String> {
         })
         .select()
         .map_err(|e| format!("selecting the window backend: {e}"))
+}
+
+/// Guards the window that is being created against winit's hang on `TaskbarCreated`
+/// (`taskbar_guard`), as soon as the event loop turns: it has no handle yet. Every window of the
+/// app is created through the attributes hook, so none is left out.
+#[cfg(windows)]
+fn guard_new_window_later() {
+    slint::Timer::single_shot(std::time::Duration::ZERO, || {
+        let guarded = snipdeck_platform::windows::taskbar_guard::guard_windows_of_this_thread();
+        snipdeck_app::trace!("windows guarded against TaskbarCreated: {guarded}");
+    });
 }
 
 /// The application icon for a regular window: the small mark for the title bar and the large one
