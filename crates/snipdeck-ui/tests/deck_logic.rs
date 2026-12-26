@@ -82,7 +82,7 @@ fn centre(card: &ElementHandle) -> LogicalPosition {
     LogicalPosition::new(p.x + s.width / 2.0, p.y + s.height / 2.0)
 }
 
-fn press(ui: &DeckGallery, at: LogicalPosition, button: PointerEventButton) {
+fn press(ui: &impl ComponentHandle, at: LogicalPosition, button: PointerEventButton) {
     let w = ui.window();
     w.dispatch_event(WindowEvent::PointerMoved { position: at });
     w.dispatch_event(WindowEvent::PointerPressed {
@@ -91,14 +91,14 @@ fn press(ui: &DeckGallery, at: LogicalPosition, button: PointerEventButton) {
     });
 }
 
-fn release(ui: &DeckGallery, at: LogicalPosition, button: PointerEventButton) {
+fn release(ui: &impl ComponentHandle, at: LogicalPosition, button: PointerEventButton) {
     ui.window().dispatch_event(WindowEvent::PointerReleased {
         position: at,
         button,
     });
 }
 
-fn click(ui: &DeckGallery, card: &ElementHandle, button: PointerEventButton) {
+fn click(ui: &impl ComponentHandle, card: &ElementHandle, button: PointerEventButton) {
     let at = centre(card);
     press(ui, at, button);
     advance(50);
@@ -483,10 +483,7 @@ fn deck_parts_report_clicks_menus_and_have_accessible_names() {
     let before = ui.get_last();
     ui.window()
         .dispatch_event(WindowEvent::PointerMoved { position: at });
-    ui.window().dispatch_event(WindowEvent::PointerReleased {
-        position: at,
-        button: PointerEventButton::Left,
-    });
+    release(&ui, at, PointerEventButton::Left);
     assert_eq!(ui.get_last(), before);
     click(&ui, &chip, PointerEventButton::Left);
     assert_eq!(ui.get_last(), "pinned:1", "a mouse click");

@@ -49,6 +49,9 @@ use crate::chord::Chord;
 use crate::error::{Error, win32_code};
 pub use crate::hotkey_table::{HotkeyError, MAX_ID};
 use crate::hotkey_table::{HotkeyTable, RawHotkeys, Ticket, await_reply, wait_until};
+use crate::keys::mask_tap;
+use crate::pipeline::Keyboard as _;
+use crate::windows::keyboard::WinKeyboard;
 
 /// Wakes the loop to drain the command channel.
 const WM_COMMANDS: u32 = WM_APP + 1;
@@ -249,6 +252,11 @@ fn run(commands: &Receiver<Command>, ready: &Sender<u32>, on_hotkey: &dyn Fn(u32
         match msg.message {
             WM_HOTKEY => {
                 if let Ok(id) = u32::try_from(msg.wParam.0) {
+                    if table.needs_mask(id) {
+                        // Now, while the user still holds `Alt`. Best effort: without it the
+                        // action still runs.
+                        let _ = WinKeyboard::new().send(&mask_tap());
+                    }
                     let _ = catch_unwind(AssertUnwindSafe(|| on_hotkey(id)));
                 }
             }

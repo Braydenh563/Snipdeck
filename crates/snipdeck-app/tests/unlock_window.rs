@@ -36,7 +36,7 @@ use snipdeck_ui::UnlockWindow;
 
 #[path = "support/mod.rs"]
 mod support;
-use support::{Deferred, MasterSteps as _, key, on_ui_thread, press, type_text};
+use support::{ArchiveSteps as _, Deferred, MasterSteps as _, key, on_ui_thread, press, type_text};
 
 type Ctl = Controller<Store, FakeClipboard, FakeKeyboard, FakeTiming>;
 
@@ -897,6 +897,85 @@ fn the_window_says_whether_it_asks_for_a_backups_password() {
         r.binding.prepare();
         settle();
         assert!(named(own), "no backup waits: the library's own password");
+    });
+}
+
+/// A library over `dir` with a key ring of its own, for the Windows account `account` stands for.
+fn library(
+    dir: &std::path::Path,
+    account: &support::SharedProvider,
+    clock: &FixedClock,
+    now: Timestamp,
+) -> Ctl {
+    let mut store = Store::open(dir).expect("store");
+    demo::seed(&mut store, now).expect("seed");
+    let mut ctl = Controller::new(
+        store,
+        Services {
+            clipboard: FakeClipboard::default(),
+            keyboard: FakeKeyboard::default(),
+            timing: FakeTiming::default(),
+        },
+        Box::new(FakeTargets::new(Some(demo::target()))),
+        Box::new(clock.clone()),
+        Settings::default(),
+    )
+    .expect("controller");
+    ctl.set_key_provider(Box::new(account.clone()));
+    ctl.set_kdf_params(KdfParams::insecure_for_tests(64, 1, 1).expect("params"));
+    ctl.unlock_library();
+    ctl
+}
+
+/// Closing the prompt for a backup's password says at once that nothing was restored, in the
+/// window the restore was started from: with Cancel, and with the title bar's close button.
+#[test]
+fn leaving_the_prompt_for_a_backup_says_at_once_that_nothing_was_restored() {
+    on_ui_thread(|| {
+        let now: Timestamp = "2026-10-17T10:30:00Z".parse().expect("timestamp");
+        let clock = FixedClock::new(now);
+        let account = support::SharedProvider::new();
+        let theirs = tempfile::tempdir().expect("dir");
+        let mut other = library(theirs.path(), &account, &clock, now);
+        other
+            .set_master_password(password(), password())
+            .expect("set");
+        assert!(other.backup_now(theirs.path()));
+        let file = std::fs::read_dir(theirs.path().join("backups"))
+            .expect("backups")
+            .map(|e| e.expect("entry").path())
+            .find(|p| p.extension().is_some_and(|e| e == "snipdeck"))
+            .expect("a backup");
+
+        for by_title_bar in [false, true] {
+            let ours = tempfile::tempdir().expect("dir");
+            let ctl = Rc::new(RefCell::new(library(ours.path(), &account, &clock, now)));
+            let main = snipdeck_ui::MainWindow::new().expect("main window");
+            let _main = Controller::bind_main(&ctl, &main);
+            let ui = UnlockWindow::new().expect("unlock window");
+            let binding = Controller::bind_unlock(&ctl, &ui);
+            assert!(
+                !ctl.borrow_mut().restore_backup(&file),
+                "the password first"
+            );
+            assert!(ctl.borrow().unlock_is_for_backup());
+            binding.prepare();
+            ui.show().expect("show");
+            settle();
+            if by_title_bar {
+                ui.window()
+                    .dispatch_event(slint::platform::WindowEvent::CloseRequested);
+            } else {
+                click(&ui, "Cancel");
+            }
+            settle();
+            assert!(!ui.window().is_visible());
+            assert!(
+                main.get_toast_text().starts_with("Nothing was restored"),
+                "title bar: {by_title_bar}, said: {:?}",
+                main.get_toast_text()
+            );
+        }
     });
 }
 
