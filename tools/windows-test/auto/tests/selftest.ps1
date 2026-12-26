@@ -221,12 +221,12 @@ function Invoke-AutoSelfTest {
         Expect ($script:Mock.Rc.Entries.Run -eq 'the entry of the owner' -and -not $script:Mock.Rc.Held) "RC $($t.id) $($t.auto): something was not put back"
     }
     $rcFaults = @(
-        @('1', 'HotkeyDead', 'unsure'), @('1', 'StealFocus', 'fail'), @('2', 'RestoreLoses', 'fail'),
+        @('1', 'HotkeyDead', 'unsure'), @('1', 'PanelNoKeys', 'fail'), @('1', 'PanelKeepsKeys', 'fail'), @('2', 'RestoreLoses', 'fail'),
         @('3', 'NoPaste', 'unsure'), @('3', 'DoublePaste', 'fail'), @('3', 'NoRestore', 'fail'), @('4', 'ShiftPastes', 'fail'),
         @('5', 'NoPaste', 'unsure'), @('5', 'DoublePaste', 'fail'), @('6', 'RunsCommand', 'fail'), @('6', 'NoPaste', 'unsure'), @('7', 'PlainRestore', 'fail'),
         @('8', 'FrontDesktop', 'pass'), @('8', 'FrontOther', 'unsure'), @('8', 'FrontDesktop,PasteBlind', 'fail'), @('8', 'DoublePaste', 'fail'),
         @('9', 'TriggerDead', 'unsure'), @('9', 'TriggerEats', 'fail'), @('9', 'TriggerMenu', 'unsure'), @('10', 'CapsStuck', 'unsure'),
-        @('11', 'NoHint', 'unsure'), @('11', 'HintTab', 'fail'), @('12', 'SecretStays', 'fail'), @('13', 'CaptureKeeps', 'fail'), @('13', 'CaptureStopsClear', 'fail'),
+        @('11', 'NoHint', 'unsure'), @('11', 'HintTab', 'fail'), @('12', 'SecretStays', 'fail'), @('13', 'CaptureKeeps', 'fail'), @('13', 'CaptureStopsClear', 'fail'), @('13', 'UndoDead', 'unsure'),
         @('14', 'RecentLeak', 'fail'), @('14', 'RecentEmpty', 'unsure'), @('15', 'UnderTaskbar', 'fail'), @('15', 'DockLeft', 'unsure'),
         @('16', 'LockLeaks', 'fail'), @('16', 'WrongAccepted', 'fail'), @('16', 'PanelGone', 'unsure'),
         @('17', 'SecretLost', 'fail'), @('17', 'WrongAccepted', 'fail'), @('17', 'NoPasswordAsked', 'unsure'), @('18', 'SecretLeft', 'fail'),

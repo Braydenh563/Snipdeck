@@ -433,6 +433,7 @@ function Invoke-AutoClick([int]$X, [int]$Y, [string[]]$Hold = @()) {
     Move-AutoMouse $X $Y
     Invoke-AutoSleep 120
     $seen = @()
+    $down = $false
     try {
         foreach ($m in $Hold) {
             $vk = $script:AutoVk[$m]
@@ -441,12 +442,15 @@ function Invoke-AutoClick([int]$X, [int]$Y, [string[]]$Hold = @()) {
         }
         foreach ($m in $Hold) { if (Test-AutoModifierDown $m) { $seen += $m } }
         Assert-AutoContinue
+        $down = $true
         [void][SnipAuto.Native]::MouseButton($true)
         Invoke-AutoSleep 70
         [void][SnipAuto.Native]::MouseButton($false)
+        $down = $false
         Invoke-AutoSleep 150
     } finally {
-        [void][SnipAuto.Native]::MouseButton($false)
+        # Only when it is still down: a second release would reach the window as one more event, which no person makes.
+        if ($down) { [void][SnipAuto.Native]::MouseButton($false) }
         Clear-AutoModifiers
     }
     return @{ HeldSeen = $seen }

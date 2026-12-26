@@ -17,6 +17,7 @@
   "recent_history_asked": true,
   "recent_keep_unknown_source": true,
   "idle_lock_minutes": 240,
+  "panel_pinned": false,
   "panel_hide_after_use": true,
   "panel_start_visible": true
 }

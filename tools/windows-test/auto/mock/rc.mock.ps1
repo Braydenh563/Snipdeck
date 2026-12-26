@@ -4,9 +4,9 @@
   hands over to it when the part under test is RC. Every element carries what happens when it is pressed or clicked, so a
   step that looks for the wrong name or clicks the wrong place gets nowhere here either. Time is counted, not waited for.
   Faults (a wrong app or an unusual PC), by step:
-    1 HotkeyDead StealFocus; 2 RestoreLoses; 3 to 8 NoPaste DoublePaste NoRestore ShiftPastes RunsCommand PlainRestore
+    1 HotkeyDead PanelNoKeys PanelKeepsKeys; 2 RestoreLoses; 3 to 8 NoPaste DoublePaste NoRestore ShiftPastes RunsCommand PlainRestore
     FrontDesktop FrontOther PasteBlind; 9 to 11 TriggerDead TriggerEats TriggerMenu CapsStuck NoHint HintTab;
-    12 to 14 SecretStays CaptureKeeps CaptureStopsClear RecentLeak RecentEmpty; 15 UnderTaskbar DockLeft;
+    12 to 14 SecretStays CaptureKeeps CaptureStopsClear UndoDead RecentLeak RecentEmpty; 15 UnderTaskbar DockLeft;
     16 to 18 LockLeaks WrongAccepted PanelGone SecretLost SecretLeft NoPasswordAsked; 19 ReplacesLibrary NoFailWindow;
     20 to 22 RunStays RunOther PickerGlobal ExplorerDead
 #>
@@ -71,7 +71,16 @@ function Show-MockRcPanel {
         if ($script:Mock.Faults.DockLeft) { $r = @(0, 0, 300, 1040) }
     }
     Show-MockRcWindow 200 'Snipdeck' $r[0] $r[1] $r[2] $r[3] 'panel'
-    if ($script:Mock.Faults.StealFocus) { $script:Mock.Fg = [long]200 }
+}
+
+# The shortcut and a second start give the Panel the keyboard; hiding it gives the keyboard back to the target.
+function Show-MockRcPanelWithKeys { Show-MockRcPanel; if (-not $script:Mock.Faults.PanelNoKeys) { $script:Mock.Fg = [long]200 } }
+
+function Hide-MockRcPanel {
+    $script:Mock.Windows.Remove('200')
+    if ($script:Mock.Fg -ne 200) { return }
+    $script:Mock.Fg = $script:Mock.Target
+    if ($script:Mock.Faults.PanelKeepsKeys) { Show-MockRcWindow 205 'Snipdeck' 0 0 50 50; $script:Mock.Fg = [long]205 }
 }
 
 function Hide-MockRcWindow([long]$Hwnd) {
@@ -123,7 +132,7 @@ function Invoke-MockRcUse($Item, [bool]$Copy) {
     if ($Item.Sensitive -and $lib.Locked) {
         if ($script:Mock.Faults.LockLeaks) { [void](Invoke-MockRcPaste $Item.Text) }
         $rc.Unlock = @{ For = 'library'; Wrong = $false }
-        $script:Mock.Windows.Remove('200')
+        Hide-MockRcPanel
         Show-MockRcWindow 230 'Unlock Snipdeck' 700 300 1100 600; Set-MockForeground 230
         return
     }
@@ -136,7 +145,7 @@ function Invoke-MockRcUse($Item, [bool]$Copy) {
     $t = Get-MockWindow $script:Mock.Target
     if ($t) { $rc.PerApp[$t.Process] = $Item.Name }
     $rc.LastUsed = $Item.Name
-    $script:Mock.Windows.Remove('200')
+    Hide-MockRcPanel
 }
 
 # Restore as Settings does it: the password first, then everything that can be read.
@@ -200,7 +209,11 @@ function Get-MockRcContent([long]$Hwnd) {
             } $null '' $false
             if ($rc.RecentOpen) { foreach ($t in $rc.Recent) { New-MockEl $t 'ListItem' } }
             elseif ($lib.Board -eq 'Checks') {
+                $row = 0
                 foreach ($i in $lib.Items) {
+                    # The fifth row lies under "+ New item" at the bottom edge: a click there does not reach it.
+                    $row++
+                    if ($row -gt 4) { New-MockEl (Get-MockRowName $i) 'ListItem' $null $null '' $false; continue }
                     New-MockEl (Get-MockRowName $i) 'ListItem' { param($item) Invoke-MockRcUse $item ($script:Mock.Held.ContainsKey('Shift')) } {
                         param($item) $script:Mock.Rc.Menu = @((New-MockEl 'Edit' 'ListItem'), (New-MockEl 'Sensitive' 'ListItem' { param($item) $item.Sensitive = -not $item.Sensitive } -Of $item))
                     } '' $false $i
@@ -346,19 +359,24 @@ function Invoke-MockRcKeys([string]$Chord) {
     switch ($Chord) {
         'Ctrl+Shift+Y' {
             if ($f.HotkeyDead) { return $true }
-            if (Get-MockWindow 200) { $script:Mock.Windows.Remove('200') } else { Show-MockRcPanel }
+            if (Get-MockWindow 200) { Hide-MockRcPanel } else { Show-MockRcPanelWithKeys }
             return $true
         }
         'Ctrl+Shift+Space' { $rc.Fields['Search'] = ''; $rc.Focus = 'Search'; Show-MockRcWindow 240 'Snipdeck: search items' 600 300 1200 800; Set-MockForeground 240; return $true }
         'Ctrl+Alt+C' {
             if (-not $fg.SelectAll) { return $true }
-            [void](Get-MockLib).Items.Add((New-MockItem $fg.Text $fg.Text))
+            $rc.Captured = New-MockItem $fg.Text $fg.Text
+            (Get-MockLib).Items.Insert(0, $rc.Captured)
             if ($f.CaptureKeeps) { Set-MockRcClip $fg.Text }
             if ($f.CaptureStopsClear) { $rc.ClearAt = 0 }
             return $true
         }
     }
     if (-not $fg) { return $false }
+    if ($fg.Kind -eq 'panel') {
+        if ($Chord -eq 'Ctrl+Z' -and $rc.Captured -and -not $f.UndoDead) { (Get-MockLib).Items.Remove($rc.Captured); $rc.Captured = $null }
+        return $true
+    }
     if ($fg.Kind -eq 'rc') {
         if ($Chord -eq 'Delete') { $rc.Fields[$rc.Focus] = '' }
         if ($fg.Hwnd -eq 240 -and @('Esc', 'Enter') -contains $Chord) {
@@ -462,6 +480,8 @@ function Close-AutoWindow([long]$Hwnd) { Hide-MockRcWindow $Hwnd }
 
 function Start-AutoAppAgain($Ctx, [string[]]$Arguments) {
     if (($Arguments -join ' ') -ne ($Ctx.App.norm.argList -join ' ')) { throw 'mock: a second start with other arguments is another library' }
+    # With the Panel hidden a second start shows the Panel; with it up, the Main window.
+    if (-not (Get-MockWindow 200)) { Show-MockRcPanelWithKeys; return }
     Show-MockRcWindow 210 'Items - My Snippets - Snipdeck' 400 100 1300 900; Set-MockForeground 210
 }
 
