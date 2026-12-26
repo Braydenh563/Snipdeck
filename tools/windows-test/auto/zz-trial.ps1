@@ -11,18 +11,22 @@ public static class TrialKeys {
     // Ctrl+Alt+C, letting go of Alt first and of Ctrl gap ms later, as a hand does.
     public static void Capture(int gap) { One(0x11, false); Thread.Sleep(15); One(0x12, false); Thread.Sleep(15); One(0x43, false); Thread.Sleep(40); One(0x43, true); One(0x12, true); if (gap > 0) Thread.Sleep(gap); One(0x11, true); }
     static INPUT Ev(ushort vk, bool up) { INPUT i = new INPUT(); i.type = 1; i.ki.vk = vk; i.ki.scan = (ushort)MapVirtualKeyW(vk, 0); i.ki.flags = up ? 2u : 0u; return i; }
+    // Thread.Sleep(5) really takes up to 15.6 ms.
+    static void Exact(int ms) { Stopwatch w = Stopwatch.StartNew(); while (w.Elapsed.TotalMilliseconds < ms) Thread.SpinWait(50); }
     // count Backspaces after wait ms, gap ms apart (0: in one call). Returns events taken.
     public static uint Erase(int count, int wait, int gap) {
         Thread.Sleep(wait); uint ok = 0;
         if (gap == 0) { INPUT[] a = new INPUT[count * 2]; for (int i = 0; i < count; i++) { a[2 * i] = Ev(8, false); a[2 * i + 1] = Ev(8, true); } ok = SendInput((uint)a.Length, a, Marshal.SizeOf(typeof(INPUT))); }
-        else for (int i = 0; i < count; i++) { INPUT[] a = new INPUT[] { Ev(8, false), Ev(8, true) }; ok += SendInput(2, a, Marshal.SizeOf(typeof(INPUT))); Thread.Sleep(gap); }
+        // gap 1000 + n: only the first one apart by n; 2000 + n: only the last one.
+        else if (gap >= 1000) { int n = gap % 1000; int head = gap < 2000 ? 1 : count - 1; ok = Erase(head, 0, 0); Exact(n); ok += Erase(count - head, 0, 0); }
+        else for (int i = 0; i < count; i++) { INPUT[] a = new INPUT[] { Ev(8, false), Ev(8, true) }; ok += SendInput(2, a, Marshal.SizeOf(typeof(INPUT))); Exact(gap); }
         return ok;
     }
 }
 "@
 function Get-TrialErase($Ctx) {
     # name, wait before, gap between, code. Nothing reads Notepad until 900 ms after.
-    foreach ($v in @('one call', 20, 0, ';qx'), @('one call, 100 first', 100, 0, ';qx'), @('one call, 6 letters', 20, 0, ';qxyzw'), @('5 apart', 20, 5, ';qx'), @('15 apart', 20, 15, ';qx'), @('30 apart', 20, 30, ';qx'), @('one call again', 20, 0, ';qx')) {
+    foreach ($v in @('one call', 20, 0, ';qxyzw'), @('2 apart', 20, 2, ';qxyzw'), @('5 apart', 20, 5, ';qxyzw'), @('10 apart', 20, 10, ';qxyzw'), @('16 apart', 20, 16, ';qxyzw'), @('first 16 apart', 20, 1016, ';qxyzw'), @('last 16 apart', 20, 2016, ';qxyzw'), @('one call again', 20, 0, ';qxyzw')) {
         $seen = @{}
         for ($i = 0; $i -lt 40; $i++) {
             $script:AutoState.Deadline = (Get-Date).AddSeconds(150)
