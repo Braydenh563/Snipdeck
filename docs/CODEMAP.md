@@ -4170,12 +4170,12 @@ reopen_or_quit | crates/snipdeck-app/src/main.rs:1576
 open_showing_update | crates/snipdeck-app/src/main.rs:1612
 open_library | crates/snipdeck-app/src/main.rs:1631
 select_backend | crates/snipdeck-app/src/main.rs:1718
-with_app_icon | crates/snipdeck-app/src/main.rs:1762
-attach_when_created | crates/snipdeck-app/src/main.rs:1782
-with_binding | crates/snipdeck-app/src/main.rs:1795
-when_bound | crates/snipdeck-app/src/main.rs:1803
-quit_from_outside | crates/snipdeck-app/src/main.rs:1809
-on_ui_thread | crates/snipdeck-app/src/main.rs:1821
+with_app_icon | crates/snipdeck-app/src/main.rs:1758
+attach_when_created | crates/snipdeck-app/src/main.rs:1778
+with_binding | crates/snipdeck-app/src/main.rs:1791
+when_bound | crates/snipdeck-app/src/main.rs:1799
+quit_from_outside | crates/snipdeck-app/src/main.rs:1805
+on_ui_thread | crates/snipdeck-app/src/main.rs:1817
 
 ### crates/snipdeck-app/src/main_binding.rs
 
@@ -5386,35 +5386,35 @@ monitor_under | crates/snipdeck-app/src/platform.rs:165
 monitor_of | crates/snipdeck-app/src/platform.rs:169
 failure_of | crates/snipdeck-app/src/platform.rs:186
 connect | crates/snipdeck-app/src/platform.rs:415
-imp | crates/snipdeck-app/src/platform.rs:523
-system_look | crates/snipdeck-app/src/platform.rs:544
-connect | crates/snipdeck-app/src/platform.rs:552
-system_look | crates/snipdeck-app/src/platform.rs:595
-attach_parent_console | crates/snipdeck-app/src/platform.rs:602
-harden_dll_search | crates/snipdeck-app/src/platform.rs:614
-is_elevated | crates/snipdeck-app/src/platform.rs:621
-show_startup_failure | crates/snipdeck-app/src/platform.rs:635
-show_notice | crates/snipdeck-app/src/platform.rs:644
-ask_to_quit | crates/snipdeck-app/src/platform.rs:660
-instance_id | crates/snipdeck-app/src/platform.rs:674
-canonical_for_key | crates/snipdeck-app/src/platform.rs:686
-is_packaged | crates/snipdeck-app/src/platform.rs:707
-launched_by_startup_task | crates/snipdeck-app/src/platform.rs:722
-sync_autostart | crates/snipdeck-app/src/platform.rs:737
-set_explorer_menu | crates/snipdeck-app/src/platform.rs:771
-hello | crates/snipdeck-app/src/platform.rs:811
-file_picker | crates/snipdeck-app/src/platform.rs:827
-Instance | crates/snipdeck-app/src/platform.rs:842
-Ack | crates/snipdeck-app/src/platform.rs:850
-Callbacks | crates/snipdeck-app/src/platform.rs:854
-Host | crates/snipdeck-app/src/platform.rs:887
-impl std::fmt::Debug for Host | crates/snipdeck-app/src/platform.rs:917
-fmt | crates/snipdeck-app/src/platform.rs:918
-Start | crates/snipdeck-app/src/platform.rs:925
-connect | crates/snipdeck-app/src/platform.rs:940
-tests | crates/snipdeck-app/src/platform.rs:945
-the_instance_follows_the_data_folder_however_it_is_spelled | crates/snipdeck-app/src/platform.rs:949
-off_windows_the_dev_host_pastes_into_the_demo_target | crates/snipdeck-app/src/platform.rs:968
+imp | crates/snipdeck-app/src/platform.rs:527
+system_look | crates/snipdeck-app/src/platform.rs:548
+connect | crates/snipdeck-app/src/platform.rs:556
+system_look | crates/snipdeck-app/src/platform.rs:599
+attach_parent_console | crates/snipdeck-app/src/platform.rs:606
+harden_dll_search | crates/snipdeck-app/src/platform.rs:618
+is_elevated | crates/snipdeck-app/src/platform.rs:625
+show_startup_failure | crates/snipdeck-app/src/platform.rs:639
+show_notice | crates/snipdeck-app/src/platform.rs:648
+ask_to_quit | crates/snipdeck-app/src/platform.rs:664
+instance_id | crates/snipdeck-app/src/platform.rs:678
+canonical_for_key | crates/snipdeck-app/src/platform.rs:690
+is_packaged | crates/snipdeck-app/src/platform.rs:711
+launched_by_startup_task | crates/snipdeck-app/src/platform.rs:726
+sync_autostart | crates/snipdeck-app/src/platform.rs:741
+set_explorer_menu | crates/snipdeck-app/src/platform.rs:775
+hello | crates/snipdeck-app/src/platform.rs:815
+file_picker | crates/snipdeck-app/src/platform.rs:831
+Instance | crates/snipdeck-app/src/platform.rs:846
+Ack | crates/snipdeck-app/src/platform.rs:854
+Callbacks | crates/snipdeck-app/src/platform.rs:858
+Host | crates/snipdeck-app/src/platform.rs:891
+impl std::fmt::Debug for Host | crates/snipdeck-app/src/platform.rs:921
+fmt | crates/snipdeck-app/src/platform.rs:922
+Start | crates/snipdeck-app/src/platform.rs:929
+connect | crates/snipdeck-app/src/platform.rs:944
+tests | crates/snipdeck-app/src/platform.rs:949
+the_instance_follows_the_data_folder_however_it_is_spelled | crates/snipdeck-app/src/platform.rs:953
+off_windows_the_dev_host_pastes_into_the_demo_target | crates/snipdeck-app/src/platform.rs:972
 
 ### crates/snipdeck-app/src/popup_window.rs
 

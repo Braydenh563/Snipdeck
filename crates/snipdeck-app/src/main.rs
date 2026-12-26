@@ -1736,10 +1736,6 @@ fn select_backend() -> Result<(), String> {
                 let attributes = attributes
                     .with_skip_taskbar(plan.skip_taskbar)
                     .with_class_name(snipdeck_platform::windows::taskbar_guard::WINDOW_CLASS);
-                snipdeck_app::trace!(
-                    "windows guarded against TaskbarCreated so far: {}",
-                    snipdeck_platform::windows::taskbar_guard::guarded_so_far()
-                );
                 if plan.window_icon {
                     with_app_icon(attributes)
                 } else {
