@@ -20,6 +20,12 @@ public static class Trial {
   }
   // Settings > Display > Scale, in steps from the recommended one.
   public static bool Scale(int steps) { return Spi(0x9F, steps, IntPtr.Zero, 1); }
+  [DllImport("user32.dll")] static extern bool IsHungAppWindow(IntPtr h);
+  public static bool Hung(long hwnd) { return IsHungAppWindow(new IntPtr(hwnd)); }
+  [DllImport("dbghelp.dll", SetLastError=true)] static extern bool MiniDumpWriteDump(IntPtr p, uint id, Microsoft.Win32.SafeHandles.SafeFileHandle f, uint kind, IntPtr a, IntPtr b, IntPtr c);
+  public static bool Dump(int pid, string path) {
+    using (var p = System.Diagnostics.Process.GetProcessById(pid)) using (var f = System.IO.File.Create(path)) return MiniDumpWriteDump(p.Handle, (uint)pid, f.SafeFileHandle, 0x1000, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
+  }
 }
 '@
 $script:TrialAsk = '\\host.lan\Data\ask'
@@ -55,6 +61,41 @@ function Measure-TrialPink([long]$Hwnd, [string]$Name) {
 }
 
 # Snipdeck's windows a person can see: not the 16 x 16 pixel helper window without a title.
+# When a window of the app stopped answering: what each of its threads is doing, once.
+$script:TrialFrozen = $false
+function Test-TrialFrozen($Ctx, [string]$When) {
+    $id = $Ctx.App.proc.Id
+    if (-not @(Get-AutoWindows -ProcessId $id | Where-Object { [Trial]::Hung($_.Hwnd) }).Count) { return $false }
+    if ($script:TrialFrozen) { return $true }
+    $script:TrialFrozen = $true
+    $dir = Join-Path $RepoRoot 'spikes-results\people'; $null = New-Item -ItemType Directory -Force -Path $dir
+    $a = (Get-Process -Id $id).TotalProcessorTime; Start-Sleep -Seconds 2; $b = (Get-Process -Id $id).TotalProcessorTime
+    Write-Host "  [trial] FROZEN $When; busy $([int](($b - $a).TotalMilliseconds)) ms of 2000"
+    $null = Save-TrialShot 'frozen'
+    try { Write-Host "  [trial] dump: $([Trial]::Dump($id, (Join-Path $dir 'frozen.dmp')))" } catch { Write-Host "  [trial] no dump: $_" }
+    $cdb = @(Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\Debuggers\*\cdb.exe' -ErrorAction SilentlyContinue | Where-Object { $_.FullName -match "\\$(if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'arm64' } else { 'x64' })\\" })[0]
+    if (-not $cdb) { Write-Host '  [trial] no cdb.exe'; return $true }
+    for ($i = 1; $i -le 3; $i++) {
+        $t = Join-Path $dir "stacks-$i.txt"
+        & $cdb.FullName -pv -p $id -y (Join-Path $RepoRoot 'target\release') -lines -c "$(if ($i -eq 1) { '~*k 90' } else { '~0k 90' }); q" 2>&1 | Out-File -LiteralPath $t -Encoding utf8
+        Get-Content -LiteralPath $t | Select-String -Pattern '^[0-9a-f]{2} |^\s*#|^\.?\s+\d+\s+Id' | Select-Object -First $(if ($i -eq 1) { 140 } else { 45 }) | ForEach-Object { Write-Host "  [stack$i] $_" }
+        Start-Sleep -Milliseconds 700
+    }
+    return $true
+}
+
+# Opens an item's editor from the Panel.
+function Open-TrialEditor($Ctx, [string]$Item) {
+    if (-not (Show-RcChecks $Ctx)) { throw 'no Panel' }
+    $row = Find-RcItem $Ctx $Item
+    if (-not $row) { $null = Save-TrialShot 'panel'; throw "no $Item in the Panel" }
+    $null = Invoke-RcClick $Ctx $row @() -Right
+    Assert-RcPress $Ctx 'Edit?' 'ListItem' 3000
+    if (Wait-AutoWindow -ProcessId $Ctx.App.proc.Id -TitleLike 'Unlock *' -TimeoutMs 2500) { $null = Invoke-RcUnlock $Ctx $script:RcPassword }
+    $ed = Wait-AutoWindow -ProcessId $Ctx.App.proc.Id -TitleLike 'Edit item*' -TimeoutMs 6000
+    if (-not $ed) { throw 'the editor did not open' }
+}
+
 function Get-TrialSeen($Ctx) {
     foreach ($o in @(Get-AutoWindows -ProcessId $Ctx.App.proc.Id)) {
         $f = Get-AutoFrameRect $o.Hwnd
@@ -159,18 +200,13 @@ function Invoke-TrialWinL($Ctx) {
 }
 
 function Invoke-TrialUnsaved($Ctx) {
-    if (-not (Show-RcChecks $Ctx)) { throw 'no Panel' }
-    $row = Find-RcItem $Ctx 'Check secret'
-    if (-not $row) { $null = Save-TrialShot 'panel'; throw 'no Check secret in the Panel' }
-    $null = Invoke-RcClick $Ctx $row @() -Right
-    Assert-RcPress $Ctx 'Edit?' 'ListItem' 3000
-    if (Wait-AutoWindow -ProcessId $Ctx.App.proc.Id -TitleLike 'Unlock *' -TimeoutMs 2500) { $null = Invoke-RcUnlock $Ctx $script:RcPassword }
-    $ed = Wait-AutoWindow -ProcessId $Ctx.App.proc.Id -TitleLike 'Edit item*' -TimeoutMs 6000
-    if (-not $ed) { throw 'the editor did not open' }
+    Open-TrialEditor $Ctx 'Check secret'
     $secret = $script:RcText['Check secret']
     $find = { @(Get-RcElements $Ctx '*' 'Edit' 'Edit item*' | Where-Object { "$($_.Value)".Contains($secret) })[0] }
-    $f = & $find
-    if (-not $f) { $null = Save-TrialShot 'editor'; throw 'the text field was not found' }
+    # Windows gives a new window's names only some time after they were first asked for.
+    $f = $null
+    for ($i = 0; $i -lt 24 -and -not $f; $i++) { $f = & $find; if (-not $f) { Wait-Auto 250 } }
+    if (-not $f) { Write-Host "  [trial] editor: $(@(Get-RcElements $Ctx '*' '' 'Edit item*' | ForEach-Object { "$($_.Type) '$($_.Name)' $("$($_.Value)".Length)" }) -join '; ')"; $null = Save-TrialShot 'editor'; throw 'the text field was not found' }
     $null = Invoke-RcClick $Ctx $f
     Send-AutoKeys @('Ctrl+End'); Send-AutoTyped ' unsaved'; Wait-Auto 1500
     $checks = @(New-AutoCheck 'the word is typed' ("$((& $find).Value)" -like '*unsaved') '' $false)
@@ -190,6 +226,9 @@ function Invoke-TrialUnsaved($Ctx) {
 
 function Invoke-TrialScale($Ctx) {
     $null = Set-RcPanel $Ctx $true
+    # With an editor open too: the Server 2022 machine froze with one.
+    if (-not (Get-AutoWindows -ProcessId $Ctx.App.proc.Id -TitleLike 'Edit item*')) { try { Open-TrialEditor $Ctx 'Check one' } catch { Write-Host "  [trial] step 28 without an editor: $_" } }
+    $null = Set-RcPanel $Ctx $true
     $w = Get-RcPanel $Ctx
     $was = Get-AutoDpiScale $w.Hwnd
     $checks = @()
@@ -200,6 +239,8 @@ function Invoke-TrialScale($Ctx) {
             $up = Set-RcPanel $Ctx $true; Wait-Auto 800
             $w = Get-RcPanel $Ctx
             $null = Save-TrialShot "scale-$step"
+            Wait-Auto 1500
+            $checks += New-AutoCheck "Snipdeck still answers at step $step" (-not (Test-TrialFrozen $Ctx "at scale step $step")) '' $true
             if (-not $up -or -not $w) { $checks += New-AutoCheck "the Panel opens at step $step" $false '' $true; continue }
             $scale = Get-AutoDpiScale $w.Hwnd; $a = Get-AutoWorkArea $w.Hwnd; $f = Get-AutoFrameRect $w.Hwnd
             $in = ($f.L -ge $a.L - 1 -and $f.T -ge $a.T - 1 -and $f.R -le $a.R + 1 -and $f.B -le $a.B + 1)
@@ -294,6 +335,7 @@ function Get-TrialPersonAnswer($SpikeDef, $T) {
     $script:AutoState.Deadline = (Get-Date).AddSeconds(900)
     try { $r = & $fn (New-AutoCtx $SpikeDef $T) } catch { $r = New-AutoResult 'unsure' "stopped: $($_.Exception.Message) $($_.InvocationInfo.PositionMessage)" }
     $r = @($r)[-1]
+    try { $null = Test-TrialFrozen (New-AutoCtx $SpikeDef $T) "after step $($T.id)" } catch { Write-Host "  [trial] frozen? $_" }
     Clear-AutoModifiers
     Write-Host "  [trial] PERSON STEP $($T.id): $($r.status): $($r.evidence)"
     Add-Content -LiteralPath (Join-Path $RepoRoot 'spikes-results\people.txt') "$($T.id) | $($r.status) | $($r.evidence)"

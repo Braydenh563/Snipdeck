@@ -7,6 +7,9 @@ public static class TrialKeys {
     [StructLayout(LayoutKind.Explicit)] struct INPUT { [FieldOffset(0)] public uint type; [FieldOffset(8)] public KI ki; }
     [DllImport("user32.dll", SetLastError = true)] static extern uint SendInput(uint n, INPUT[] i, int size);
     [DllImport("user32.dll")] static extern uint MapVirtualKeyW(uint c, uint t);
+    static void One(ushort vk, bool up) { SendInput(1, new INPUT[] { Ev(vk, up) }, Marshal.SizeOf(typeof(INPUT))); }
+    // Ctrl+Alt+C, letting go of Alt first and of Ctrl gap ms later, as a hand does.
+    public static void Capture(int gap) { One(0x11, false); Thread.Sleep(15); One(0x12, false); Thread.Sleep(15); One(0x43, false); Thread.Sleep(40); One(0x43, true); One(0x12, true); if (gap > 0) Thread.Sleep(gap); One(0x11, true); }
     static INPUT Ev(ushort vk, bool up) { INPUT i = new INPUT(); i.type = 1; i.ki.vk = vk; i.ki.scan = (ushort)MapVirtualKeyW(vk, 0); i.ki.flags = up ? 2u : 0u; return i; }
     // count Backspaces after wait ms, gap ms apart (0: in one call). Returns events taken.
     public static uint Erase(int count, int wait, int gap) {
@@ -97,4 +100,31 @@ function Invoke-RcTerminal($Ctx) {
     }
     Write-Host "  [trial] trigger in Command Prompt: $(($seen.GetEnumerator() | Sort-Object Value -Descending | ForEach-Object { "$($_.Value)x $($_.Key)" }) -join '  ')"
     return $last
+}
+
+# After step 13: Ctrl+Alt+C 30 times, with Ctrl let go of a little after Alt. The selected word must stay and be the item.
+$script:TrialCapture = ${function:Invoke-RcCapture}
+function Invoke-RcCapture($Ctx) {
+    $r = & $script:TrialCapture $Ctx
+    $seen = @{}
+    try {
+        for ($i = 0; $i -lt 30; $i++) {
+            $script:AutoState.Deadline = (Get-Date).AddSeconds(150)
+            $gap = @(0, 5, 10, 15, 20, 25, 30, 40, 60, 120)[$i % 10]
+            $null = Set-RcPanel $Ctx $false
+            $np = Enter-RcNotepad $Ctx "again$i"
+            Send-AutoKeys @('Ctrl+A')
+            [TrialKeys]::Capture($gap)
+            Wait-Auto 1200
+            $left = "$(Read-RcNotepad $np)"
+            $null = Set-RcPanel $Ctx $true
+            $new = [bool](Find-RcItem $Ctx "again$i" 1500)
+            $k = if ($left -ceq "again$i" -and $new) { 'right' } else { "gap $gap`: text '$left', item $new" }
+            $seen[$k] = 1 + [int]$seen[$k]
+            if ($new) { $null = New-RcUndoCheck $Ctx "again$i" }
+        }
+    } catch { $seen["$_"] = 1 }
+    Write-Host "  [trial] capture: $(($seen.GetEnumerator() | Sort-Object Value -Descending | ForEach-Object { "$($_.Value)x $($_.Key)" }) -join '  ')"
+    $null = Set-RcPanel $Ctx $false
+    return $r
 }

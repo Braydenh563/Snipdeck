@@ -42,13 +42,14 @@ jobs:
           echo CARGO_PROFILE_RELEASE_LTO=off >> "$GITHUB_ENV"
           echo CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 >> "$GITHUB_ENV"
           echo CARGO_PROFILE_RELEASE_OPT_LEVEL=1 >> "$GITHUB_ENV"
-          echo CARGO_PROFILE_RELEASE_DEBUG=0 >> "$GITHUB_ENV"
+          echo CARGO_PROFILE_RELEASE_DEBUG=line-tables-only >> "$GITHUB_ENV"
       - id: exe
         uses: actions/cache/restore@v4
         with:
           path: |
             target/release/*.exe
             target/release/*.dll
+            target/release/*.pdb
           key: trial-exe-${{ matrix.name }}-${{ hashFiles('crates/**', 'Cargo.lock', 'Cargo.toml') }}
       - name: Build as the wizard does
         if: steps.exe.outputs.cache-hit != 'true'
@@ -63,6 +64,7 @@ jobs:
           path: |
             target/release/*.exe
             target/release/*.dll
+            target/release/*.pdb
           key: trial-exe-${{ matrix.name }}-${{ hashFiles('crates/**', 'Cargo.lock', 'Cargo.toml') }}
       - if: matrix.name == 'server-fast'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
