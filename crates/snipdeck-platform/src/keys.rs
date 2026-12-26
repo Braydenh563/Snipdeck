@@ -69,8 +69,6 @@ pub enum Key {
     Enter,
     /// The `C` key: with `Ctrl`, copies the selection for a template's `{selection}`.
     C,
-    /// One UTF-16 unit of text typed as itself, whatever the keyboard layout ([`typed_text`]).
-    Unit(u16),
     /// An unassigned virtual key, pressed and released while `Alt` or `Win` is held so that
     /// releasing it does not open a menu bar or the Start menu.
     Mask,
@@ -83,15 +81,6 @@ pub struct KeyEvent {
     pub key: Key,
     /// `true` for a press, `false` for a release.
     pub down: bool,
-}
-
-/// The keys that type `text`: a press and a release for each UTF-16 unit. No modifier is part of
-/// it, so an app that is slow to get to these keys still sees the text and never a shortcut.
-#[must_use]
-pub fn typed_text(text: &str) -> Vec<KeyEvent> {
-    text.encode_utf16()
-        .flat_map(|unit| [event(Key::Unit(unit), true), event(Key::Unit(unit), false)])
-        .collect()
 }
 
 /// The most Backspaces one injection sends: far more than a trigger, as long as the longest
@@ -502,17 +491,6 @@ mod tests {
                 }
             }
         }
-    }
-
-    #[test]
-    fn text_is_typed_as_a_press_and_a_release_of_each_utf_16_unit() {
-        let units = [0x3B, 0xE9, 0xD83D, 0xDE00];
-        let expected: Vec<KeyEvent> = units
-            .into_iter()
-            .flat_map(|u| [event(Key::Unit(u), DOWN), event(Key::Unit(u), UP)])
-            .collect();
-        assert_eq!(typed_text(";\u{e9}\u{1f600}"), expected);
-        assert_eq!(typed_text(""), []);
     }
 
     #[test]

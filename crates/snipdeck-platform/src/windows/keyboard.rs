@@ -11,16 +11,16 @@
 
 use windows::Win32::UI::Input::KeyboardAndMouse::{
     GetAsyncKeyState, GetKeyboardLayoutList, HKL, INPUT, INPUT_0, INPUT_KEYBOARD,
-    KEYBD_EVENT_FLAGS, KEYBDINPUT, KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP, KEYEVENTF_UNICODE,
-    MAPVK_VK_TO_VSC, MapVirtualKeyW, SendInput, VIRTUAL_KEY, VK_BACK, VK_INSERT, VK_LCONTROL,
-    VK_LEFT, VK_LMENU, VK_LSHIFT, VK_LWIN, VK_RCONTROL, VK_RMENU, VK_RSHIFT, VK_RWIN, VK_V,
+    KEYBD_EVENT_FLAGS, KEYBDINPUT, KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP, MAPVK_VK_TO_VSC,
+    MapVirtualKeyW, SendInput, VIRTUAL_KEY, VK_BACK, VK_INSERT, VK_LCONTROL, VK_LEFT, VK_LMENU,
+    VK_LSHIFT, VK_LWIN, VK_RCONTROL, VK_RMENU, VK_RSHIFT, VK_RWIN, VK_V,
 };
 
 use std::time::Duration;
 
 use crate::keys::{KeyEvent, Modifiers};
 use crate::pipeline::{Error, Keyboard};
-use crate::win_logic::{self, VirtualKey};
+use crate::win_logic::{self, HeldChord, VirtualKey};
 
 // The portable table in `win_logic` uses plain numbers; make sure they are Windows' numbers.
 const _: () = {
@@ -80,7 +80,13 @@ impl Keyboard for WinKeyboard {
         if went_down < down.len() {
             return settle(&sequence, went_down);
         }
+        HELD.hold(up);
         std::thread::sleep(hold);
+        let up = HELD.take();
+        if up.is_empty() {
+            // The user typed on: the hook has let go of the chord already.
+            return Ok(());
+        }
         let mut let_go = 0;
         for _ in 0..RELEASE_TRIES {
             let_go += inject(&up[let_go..]).unwrap_or(0);
@@ -101,6 +107,24 @@ impl Keyboard for WinKeyboard {
             .iter()
             .take(usize::try_from(count).unwrap_or(0))
             .any(|layout| win_logic::is_right_to_left_language(layout.0 as usize))
+    }
+}
+
+/// The chord [`WinKeyboard`] holds down now.
+static HELD: HeldChord = HeldChord::new();
+
+/// Lets go of the chord held down now, if there is one. For the typing hook, before it lets a key
+/// or a click of the user's go on: what is sent from inside a low-level hook reaches the app ahead
+/// of the input the hook was called for.
+pub(super) fn let_go_of_held_chord() {
+    let releases = HELD.take();
+    if releases.is_empty() {
+        return;
+    }
+    let sent = inject(&releases).unwrap_or(0);
+    if sent < releases.len() {
+        // Left to the sender, which tries again.
+        HELD.hold(&releases[sent..]);
     }
 }
 
@@ -160,20 +184,15 @@ fn key_input(key: VirtualKey, press: bool) -> INPUT {
     if key.extended {
         flags |= KEYEVENTF_EXTENDEDKEY;
     }
-    let scan = if let Some(unit) = key.unit {
-        flags |= KEYEVENTF_UNICODE;
-        unit
-    } else {
-        // Apps that read the scan code (games, remote desktops) ignore a zero one.
-        // SAFETY: no preconditions.
-        u16::try_from(unsafe { MapVirtualKeyW(u32::from(key.vk), MAPVK_VK_TO_VSC) }).unwrap_or(0)
-    };
     INPUT {
         r#type: INPUT_KEYBOARD,
         Anonymous: INPUT_0 {
             ki: KEYBDINPUT {
                 wVk: VIRTUAL_KEY(key.vk),
-                wScan: scan,
+                // Apps that read the scan code (games, remote desktops) ignore a zero one.
+                // SAFETY: no preconditions.
+                wScan: u16::try_from(unsafe { MapVirtualKeyW(u32::from(key.vk), MAPVK_VK_TO_VSC) })
+                    .unwrap_or(0),
                 dwFlags: flags,
                 time: 0,
                 dwExtraInfo: win_logic::OWN_INPUT_TAG,
@@ -191,7 +210,6 @@ mod tests {
         let insert = VirtualKey {
             vk: win_logic::VK_INSERT,
             extended: true,
-            unit: None,
         };
         let down = key_input(insert, true);
         let up = key_input(insert, false);
@@ -201,19 +219,5 @@ mod tests {
         assert_eq!(up.dwFlags, KEYEVENTF_EXTENDEDKEY | KEYEVENTF_KEYUP);
         assert_eq!(down.wVk, VK_INSERT);
         assert_eq!(down.dwExtraInfo, win_logic::OWN_INPUT_TAG);
-    }
-
-    #[test]
-    fn a_unit_of_text_goes_out_as_unicode_without_a_virtual_key() {
-        for (press, flags) in [
-            (true, KEYEVENTF_UNICODE),
-            (false, KEYEVENTF_UNICODE | KEYEVENTF_KEYUP),
-        ] {
-            let input = key_input(win_logic::key_to_vk(crate::keys::Key::Unit(0x3B)), press);
-            // SAFETY: built by `key_input`, which initialises the `ki` variant.
-            let ki = unsafe { input.Anonymous.ki };
-            assert_eq!((ki.wVk.0, ki.wScan, ki.dwFlags), (0, 0x3B, flags));
-            assert_eq!(ki.dwExtraInfo, win_logic::OWN_INPUT_TAG);
-        }
     }
 }

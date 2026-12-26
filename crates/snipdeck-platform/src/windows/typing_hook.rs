@@ -6,7 +6,9 @@
 //! matcher), translate the key with `ToUnicodeEx` on the foreground layout with flag `0x4` (the
 //! keyboard state, dead keys included, is left untouched), classify it
 //! ([`crate::typing::classify`]) and post the [`TypedEvent`] to a channel. Windows removes hooks
-//! that take too long, so nothing else happens there: no matching, no UI Automation, no locks.
+//! that take too long, so nothing else happens there: no matching, no UI Automation, no lock held
+//! for longer than a copy. Only while a paste chord of ours is held down, the callback first lets
+//! go of it ([`super::keyboard`]): the user's key must not become `Ctrl` and that key.
 //!
 //! Windows also removes a hook that was called while the thread could not run (a wake from sleep,
 //! heavy paging), and does not say so (Microsoft Learn, `LowLevelKeyboardProc`). So a slow timer
@@ -429,6 +431,9 @@ unsafe extern "system" fn mouse_proc(code: i32, wparam: WPARAM, lparam: LPARAM) 
             Ok(WM_LBUTTONDOWN | WM_RBUTTONDOWN | WM_MBUTTONDOWN | WM_XBUTTONDOWN)
         );
         if code >= 0 {
+            if down {
+                super::keyboard::let_go_of_held_chord();
+            }
             HOOKED.with(|state| {
                 if let Some(hooked) = state.borrow_mut().as_mut() {
                     hooked.saw_input();
@@ -498,6 +503,8 @@ fn handle(info: &KBDLLHOOKSTRUCT) -> bool {
     if is_own(info) {
         return false;
     }
+    // Before the modifiers are read: our Ctrl is not the user's.
+    super::keyboard::let_go_of_held_chord();
     // SAFETY: no preconditions.
     let foreground = unsafe { GetForegroundWindow() };
     let stroke = stroke_of(info, foreground, caps);
