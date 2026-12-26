@@ -62,8 +62,9 @@ function Switch-TrialReadingOrder($Np) {
     foreach ($o in @(Get-AutoWindows | Where-Object { $_.Pid -eq $w.Pid -or $_.Class -like '*Popup*' -or $_.Class -eq '#32768' })) {
         if (Invoke-AutoUiaPress $o.Hwnd '*ight to left*') { Wait-Auto 600; return 'switched' }
     }
+    $has = @(Get-AutoWindows | Where-Object { $_.Pid -eq $w.Pid -or $_.Class -like '*Popup*' -or $_.Class -eq '#32768' } | ForEach-Object { "[$($_.Class)] " + (@(Get-AutoUiaElements $_.Hwnd 60 | Where-Object { "$($_.Name)" } | ForEach-Object { "$($_.Name)" }) -join ', ') }) -join ' | '
     Send-AutoKeys @('Esc'); Wait-Auto 300
-    return 'no such menu item'
+    return "no such menu item, only: $has"
 }
 function Get-TrialReadingOrder($Ctx) {
     $on = ''
@@ -129,6 +130,7 @@ function Invoke-RcTerminal($Ctx) {
         } catch { $why += "$_" }
     }
     Write-Host "  [trial] paste into Command Prompt: $good of $n right. $(($why | Group-Object | ForEach-Object { "$($_.Count)x $($_.Name)" }) -join '; ')"
+    foreach ($undo in $false, $true) {
     $seen = @{}
     for ($i = 0; $i -lt $n; $i++) {
         $script:AutoState.Deadline = (Get-Date).AddSeconds(150)
@@ -144,13 +146,15 @@ function Invoke-RcTerminal($Ctx) {
             if (-not (Wait-AutoForeground $w.Hwnd 2000)) { throw 'not in front' }
             Send-AutoTyped "word $($script:RcTrigger)"
             Wait-Auto 1800
+            if ($undo) { $null = [TrialKeys]::Erase(1, 20, 0); Wait-Auto 1800 }
             Send-AutoKeys @('Enter')
             Wait-Auto 700
             $k = if (Test-Path $made) { "$(Get-Content $made -Raw)".Trim() } else { 'nothing' }
         } catch { $k = "$_" }
         $seen[$k] = 1 + [int]$seen[$k]
     }
-    Write-Host "  [trial] trigger in Command Prompt: $(($seen.GetEnumerator() | Sort-Object Value -Descending | ForEach-Object { "$($_.Value)x $($_.Key)" }) -join '  ')"
+    Write-Host "  [trial] trigger in Command Prompt$(if ($undo) { ', then undone' }): $(($seen.GetEnumerator() | Sort-Object Value -Descending | ForEach-Object { "$($_.Value)x $($_.Key)" }) -join '  ')"
+    }
     return $last
 }
 
