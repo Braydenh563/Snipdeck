@@ -32,10 +32,14 @@ pub const POLL_INTERVAL: Duration = Duration::from_millis(10);
 /// item. A Target slower than this (a busy Electron app, Remote Desktop over a slow link) pastes
 /// the restored, old content. **Unverified** on Windows until the owner's playtest.
 pub const RESTORE_DELAY: Duration = Duration::from_millis(500);
-/// Between the Backspaces of a typed trigger and the paste key: the Target's time to act on them.
-/// An app that asks for the keys held now, not when the key was pressed (Windows 11's Notepad),
-/// is still erasing when a `Ctrl+V` right behind the Backspaces is over: it reads the `V` with
-/// `Ctrl` up and types a "v". Nothing is held down meanwhile, so a key the user types stays one.
+/// How long the paste key (and the `Ctrl+C` that reads a selection) stays down. Windows 11's
+/// Notepad and Terminal look at whether `Ctrl` is down when they get to the `V`, not at whether it
+/// was when `V` was pressed: a chord let go of at once is over by then on a busy PC, and they type
+/// a "v" or a `^V`.
+pub const CHORD_HOLD: Duration = Duration::from_millis(30);
+/// Between the Backspaces of a typed trigger and the paste key: the same apps' time to erase
+/// first, so that they get to the `V` at once. The chord is not held for these ([`CHORD_HOLD`]):
+/// the user is typing, and a letter during the hold would be `Ctrl` and that letter.
 pub const ERASE_SETTLE: Duration = Duration::from_millis(30);
 
 /// How often to check that our write is on the clipboard before the paste key goes out.
@@ -121,6 +125,13 @@ pub trait Keyboard {
     ///
     /// [`Error::Input`] if Windows accepted fewer events than were sent.
     fn send(&mut self, events: &[KeyEvent]) -> Result<(), Error>;
+    /// [`send`](Self::send), with `hold` between the last press and the releases after it.
+    ///
+    /// # Errors
+    ///
+    /// As [`send`](Self::send). One for the releases alone says that the keys
+    /// [acted](Error::keys_acted).
+    fn send_held(&mut self, events: &[KeyEvent], hold: Duration) -> Result<(), Error>;
 }
 
 /// Time, injected so tests do not depend on the real clock.
@@ -223,11 +234,12 @@ pub fn use_item<C: Clipboard, K: Keyboard, T: Timing>(
     use_item_erasing(env, payload, mode, route, 0, &|| true)
 }
 
-/// [`use_item`] for a typed trigger: when the item is pasted, `erase` Backspaces go out in the
-/// same injection as the paste key, so they are sent only once the clipboard holds the item.
+/// [`use_item`] for a typed trigger: when the item is pasted, `erase` Backspaces go out right
+/// before the paste key, so they are sent only once the clipboard holds the item.
 /// A use that fails first (the clipboard is busy) erases nothing, and a copy erases nothing.
 ///
-/// `proceed` is asked once more right before the keys go out (after the clipboard write was
+/// `proceed` is asked right before the keys go out, and again between the Backspaces and the
+/// paste key (after the clipboard write was
 /// confirmed, which can take a while), and answers with a [`Go`]: send, leave the item as a copy,
 /// or call the use off and put the clipboard back.
 ///
@@ -507,7 +519,12 @@ fn paste_over<C: Clipboard, K: Keyboard, T: Timing, G: Into<Go>>(
         }
     }
     let events = paste_sequence(env.keyboard.held_modifiers(), key);
-    if let Err(error) = env.keyboard.send(&events)
+    let sent = if erase > 0 {
+        env.keyboard.send(&events)
+    } else {
+        env.keyboard.send_held(&events, CHORD_HOLD)
+    };
+    if let Err(error) = sent
         && !error.keys_acted()
     {
         // The item is still on the clipboard from the transient write. Writing it again would
@@ -690,6 +707,10 @@ mod tests {
         plain.run(UseMode::Paste, &PASTE).unwrap();
         assert_eq!(plain.keyboard.sent.len(), 1, "nothing to erase");
         assert!(!plain.timing.slept.contains(&ERASE_SETTLE));
+        // Ctrl is still down when a slow app gets to the V, but never while a trigger is typed:
+        // the user's next letter would be a shortcut.
+        assert_eq!(plain.keyboard.held_for, [CHORD_HOLD]);
+        assert!(w.keyboard.held_for.is_empty());
     }
 
     /// Uses the item for a trigger of three characters; `answers` are what `proceed` says.

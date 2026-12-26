@@ -2535,6 +2535,23 @@ fn backspace_right_after_an_expansion_types_the_code_back() {
 }
 
 #[test]
+fn an_undo_that_erased_but_could_not_type_the_code_says_so() {
+    let mut w = typing_world(1, ";two");
+    w.clock.set(at("2026-10-17T10:30:00Z"));
+    let fired = typed(&w, ";two");
+    w.ctl
+        .expand_typed(&Typed::new(fired.clone(), false, || true));
+    w.ctl.drain_paste();
+    // The Backspaces go out, the paste key does not.
+    w.ctl.services_mut().keyboard.sends_left = Some(1);
+    assert!(!w.ctl.undo_expansion(&Typed::new(fired, false, || true)));
+    assert_eq!(
+        w.ctl.view().toast.map(|t| t.message),
+        Some(ToastMessage::CopiedPartlySent)
+    );
+}
+
+#[test]
 fn the_undo_is_for_a_fresh_expansion_of_the_same_item_in_the_same_conditions() {
     let undo = |wait: &str, on: bool, password: bool, other: bool| {
         let mut w = typing_world(1, ";two");

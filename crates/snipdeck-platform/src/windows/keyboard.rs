@@ -2,8 +2,8 @@
 //!
 //! Slint's own modifier state is stale in a window that never had keyboard focus (the panel is
 //! non-activating), so the modifiers the user holds when they click are read from the keyboard
-//! hardware state instead. A chord is one `SendInput` call, so no other input can be
-//! interleaved between its events.
+//! hardware state instead. The presses of a chord are one `SendInput` call, so no other
+//! input can be interleaved between them.
 //!
 //! `SendInput` does **not** report input that UIPI blocked (the Target runs at a higher integrity
 //! level): it still returns the full count. That case is prevented up front, by the elevation
@@ -15,6 +15,8 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
     VIRTUAL_KEY, VK_BACK, VK_INSERT, VK_LCONTROL, VK_LEFT, VK_LMENU, VK_LSHIFT, VK_LWIN,
     VK_RCONTROL, VK_RMENU, VK_RSHIFT, VK_RWIN, VK_V,
 };
+
+use std::time::Duration;
 
 use crate::keys::{KeyEvent, Modifiers};
 use crate::pipeline::{Error, Keyboard};
@@ -66,25 +68,54 @@ impl Keyboard for WinKeyboard {
         }
         let sequence = win_logic::expand(events, key_is_down);
         let accepted = inject(&sequence)?;
-        if accepted == sequence.len() {
-            return Ok(());
-        }
-        let stuck: Vec<(VirtualKey, bool)> = win_logic::left_down(&sequence, accepted)
-            .into_iter()
-            .map(|key| (key, false))
-            .collect();
-        // Best effort: the sequence already failed, so a failure here changes nothing.
-        let _ = inject(&stuck);
-        Err(if accepted == 0 {
-            Error::Input("Windows accepted no key events".into())
-        } else {
-            Error::PartialInput {
-                sent: accepted,
-                of: sequence.len(),
-                acted: win_logic::acted(&sequence, accepted),
-            }
-        })
+        settle(&sequence, accepted)
     }
+
+    /// The presses in one `SendInput` call and the releases in another, `hold` later. Releases
+    /// that Windows refuses are tried again, so that `Ctrl` is not left down.
+    fn send_held(&mut self, events: &[KeyEvent], hold: Duration) -> Result<(), Error> {
+        let sequence = win_logic::expand(events, key_is_down);
+        let (down, up) = sequence.split_at(win_logic::up_to_last_press(&sequence));
+        let went_down = inject(down)?;
+        if went_down < down.len() {
+            return settle(&sequence, went_down);
+        }
+        std::thread::sleep(hold);
+        let mut let_go = 0;
+        for _ in 0..RELEASE_TRIES {
+            let_go += inject(&up[let_go..]).unwrap_or(0);
+            if let_go == up.len() {
+                break;
+            }
+            std::thread::sleep(crate::pipeline::POLL_INTERVAL);
+        }
+        settle(&sequence, went_down + let_go)
+    }
+}
+
+/// How often the releases of a held chord are tried.
+const RELEASE_TRIES: u32 = 20;
+
+/// What came of `sequence` when Windows took `accepted` of it.
+fn settle(sequence: &[(VirtualKey, bool)], accepted: usize) -> Result<(), Error> {
+    if accepted == sequence.len() {
+        return Ok(());
+    }
+    let stuck: Vec<(VirtualKey, bool)> = win_logic::left_down(sequence, accepted)
+        .into_iter()
+        .map(|key| (key, false))
+        .collect();
+    // Best effort: the sequence already failed, so a failure here changes nothing.
+    let _ = inject(&stuck);
+    Err(if accepted == 0 {
+        Error::Input("Windows accepted no key events".into())
+    } else {
+        Error::PartialInput {
+            sent: accepted,
+            of: sequence.len(),
+            acted: win_logic::acted(sequence, accepted),
+        }
+    })
 }
 
 /// Whether the physical key `vk` is down now (the high bit of `GetAsyncKeyState`).

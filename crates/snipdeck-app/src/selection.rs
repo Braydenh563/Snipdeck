@@ -14,7 +14,9 @@ use snipdeck_platform::{
     clipboard_watch::{Holds, RichClip},
     keys::copy_sequence,
     payload::{Data, Payload},
-    pipeline::{Clipboard, Env, Keyboard, POLL_INTERVAL, PutBack, RELEASE_WAIT_CAP, Timing},
+    pipeline::{
+        CHORD_HOLD, Clipboard, Env, Keyboard, POLL_INTERVAL, PutBack, RELEASE_WAIT_CAP, Timing,
+    },
     route::Route,
 };
 
@@ -182,7 +184,7 @@ impl<C: Clipboard + ClipboardText> PendingCapture<C> {
                     // selection, and the Target's copy would replace it.
                     let asked = self.holds_probe(env.clipboard)
                         && in_front()
-                        && match env.keyboard.send(&copy_sequence(held)) {
+                        && match env.keyboard.send_held(&copy_sequence(held), CHORD_HOLD) {
                             Ok(()) => true,
                             Err(error) => error.keys_acted(),
                         };
@@ -388,6 +390,8 @@ mod tests {
         assert_eq!(sent.len(), 1);
         assert!(sent[0].iter().any(|e| e.key == Key::C && e.down));
         assert!(!sent[0].iter().any(|e| e.key == Key::V));
+        // An app that reads Ctrl late would type a "c" over the selection.
+        assert_eq!(w.keyboard.held_for, [CHORD_HOLD]);
         // The wait was made with the fake clock only.
         assert!(w.timing.now < Duration::from_millis(400));
     }
