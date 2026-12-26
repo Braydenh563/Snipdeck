@@ -35,6 +35,21 @@ public static class TrialKeys {
         else for (int i = 0; i < count; i++) { INPUT[] a = new INPUT[] { Ev(8, false), Ev(8, true) }; ok += SendInput(2, a, Marshal.SizeOf(typeof(INPUT))); Exact(gap); }
         return ok;
     }
+    static void Send(System.Collections.Generic.List<INPUT> l) { INPUT[] a = l.ToArray(); if (a.Length > 0) SendInput((uint)a.Length, a, Marshal.SizeOf(typeof(INPUT))); l.Clear(); }
+    // Selects count characters (left: Backspaces instead), deletes them if del, then settle ms later (-1: in the
+    // same call) sends Ctrl+V, Ctrl up hold ms after V (0: in the same call), or types text.
+    public static void Replace(int count, bool select, bool del, int settle, int hold, string text) {
+        System.Collections.Generic.List<INPUT> l = new System.Collections.Generic.List<INPUT>();
+        if (select) {
+            l.Add(Ev(0x10, false));
+            for (int i = 0; i < count; i++) { INPUT d = Ev(0x25, false), u = Ev(0x25, true); d.ki.flags |= 1; u.ki.flags |= 1; l.Add(d); l.Add(u); }
+            l.Add(Ev(0x10, true)); if (del) { l.Add(Ev(8, false)); l.Add(Ev(8, true)); }
+        } else for (int i = 0; i < count; i++) { l.Add(Ev(8, false)); l.Add(Ev(8, true)); }
+        if (settle >= 0) { Send(l); Exact(settle); }
+        if (text != "") foreach (char c in text) { INPUT d = Ev(0, false), u = Ev(0, true); d.ki.scan = c; u.ki.scan = c; d.ki.flags = 4; u.ki.flags = 6; l.Add(d); l.Add(u); }
+        else { l.Add(Ev(0x11, false)); l.Add(Ev(0x56, false)); if (hold > 0) { Send(l); Exact(hold); } l.Add(Ev(0x56, true)); l.Add(Ev(0x11, true)); }
+        Send(l);
+    }
 }
 "@
 function Get-TrialErase($Ctx) {
@@ -54,6 +69,25 @@ function Get-TrialErase($Ctx) {
     }
 }
 # Does Shift+Left still take the code, and not what is behind it, once Notepad reads from right to left?
+# Without Snipdeck: which way of erasing and pasting does Notepad always take? The clipboard never changes here.
+function Get-TrialReplace($Ctx) {
+    Set-Clipboard -Value 'Text of Check Two: 7350.'
+    $long = 'Text of Check Two: 7350.'
+    # name, what is replaced, select, delete, settle, hold, text to type
+    foreach ($v in @('select, delete, 30, V', ';qx', $true, $true, 30, 0, ''), @('select, delete, 30, V held 30', ';qx', $true, $true, 30, 30, ''), @('select, delete, 100, V', ';qx', $true, $true, 100, 0, ''), @('select, V in one call', ';qx', $true, $false, -1, 0, ''), @('select, 30, V', ';qx', $true, $false, 30, 0, ''), @('Backspaces, 30, V', ';qx', $false, $true, 30, 0, ''), @('long: select, delete, type', $long, $true, $true, -1, 0, ';qx'), @('long: select, type', $long, $true, $false, -1, 0, ';qx')) {
+        $seen = @{}
+        for ($i = 0; $i -lt 30; $i++) {
+            $script:AutoState.Deadline = (Get-Date).AddSeconds(150)
+            $np = Enter-RcNotepad $Ctx 'word '
+            Send-AutoTyped $v[1]; Wait-Auto 150
+            [TrialKeys]::Replace($v[1].Length, $v[2], $v[3], $v[4], $v[5], $v[6])
+            Wait-Auto 1500
+            $k = "'$(Read-RcNotepad $np)'"
+            $seen[$k] = 1 + [int]$seen[$k]
+        }
+        'replace, {0,-30} {1}' -f $v[0], (($seen.GetEnumerator() | Sort-Object Value -Descending | ForEach-Object { "$($_.Value)x $($_.Key)" }) -join '  ')
+    }
+}
 function Switch-TrialReadingOrder($Np) {
     $w = Get-AutoWindowInfo $Np.Hwnd
     $c = Get-AutoRectCenter $w.Rect
@@ -110,6 +144,8 @@ function Invoke-RcTriggerHeld($Ctx) {
         $lines += '{0,-18} {1}' -f $way, (($seen.GetEnumerator() | Sort-Object Value -Descending | ForEach-Object { "$($_.Value)x $($_.Key)" }) -join '  ')
         [IO.File]::WriteAllLines($out, $lines)
     }
+    [IO.File]::WriteAllLines($out, $lines)
+    try { $lines += @(Get-TrialReplace $Ctx) } catch { $lines += "replace: $_" }
     [IO.File]::WriteAllLines($out, $lines)
     try { $lines += @(Get-TrialReadingOrder $Ctx) } catch { $lines += "reading order: $_" }
     [IO.File]::WriteAllLines($out, $lines)
