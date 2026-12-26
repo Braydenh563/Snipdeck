@@ -105,17 +105,22 @@ pub fn merged_modifiers(is_down: impl Fn(u16) -> bool) -> Modifiers {
 /// Turns pipeline events into the concrete `(key, is_press)` transitions to inject.
 ///
 /// A modifier press is injected as the left key. A modifier release is injected for whichever of
-/// the left and right keys `is_down` reports as down, because Windows tracks them separately and
-/// a release of the generic key may not clear a right-hand key the user is holding. When neither
-/// is down (a modifier this very sequence pressed), the left key is released.
+/// the left and right keys is down, because Windows tracks them separately and a release of the
+/// generic key may not clear a right-hand key the user is holding: down before the sequence
+/// (`is_down`), or by what the sequence itself did since. When neither is, the left key is released.
 pub fn expand(events: &[KeyEvent], is_down: impl Fn(u16) -> bool) -> Vec<(VirtualKey, bool)> {
-    let mut out = Vec::with_capacity(events.len());
+    let mut out: Vec<(VirtualKey, bool)> = Vec::with_capacity(events.len());
     for event in events {
         match event.key {
             Key::Modifier(modifier) if !event.down => {
                 let variants = modifier_variants(modifier);
-                let down: Vec<VirtualKey> =
-                    variants.into_iter().filter(|key| is_down(key.vk)).collect();
+                let down: Vec<VirtualKey> = variants
+                    .into_iter()
+                    .filter(|key| {
+                        let last = out.iter().rfind(|(sent, _)| sent.vk == key.vk);
+                        last.map_or_else(|| is_down(key.vk), |&(_, press)| press)
+                    })
+                    .collect();
                 if down.is_empty() {
                     out.push((variants[0], false));
                 } else {
@@ -126,6 +131,18 @@ pub fn expand(events: &[KeyEvent], is_down: impl Fn(u16) -> bool) -> Vec<(Virtua
         }
     }
     out
+}
+
+/// Whether a keyboard layout handle is for a language written from right to left. Its low word is
+/// the language, whose low ten bits name it without the country.
+#[must_use]
+pub const fn is_right_to_left_language(layout: usize) -> bool {
+    // Arabic, Hebrew, Urdu, Persian, Yiddish, Sindhi, Syriac, Kashmiri, Pashto, Divehi, Uyghur,
+    // Dari, Central Kurdish.
+    matches!(
+        layout & 0x3FF,
+        0x01 | 0x0D | 0x20 | 0x29 | 0x3D | 0x59 | 0x5A | 0x60 | 0x63 | 0x65 | 0x80 | 0x8C | 0x92
+    )
 }
 
 /// The keys left pressed after the first `accepted` transitions of `sequence` were injected.
@@ -824,6 +841,37 @@ mod tests {
                 (plain(VK_LMENU), false)
             ]
         );
+    }
+
+    #[test]
+    fn right_to_left_keyboards_are_told_by_their_language() {
+        // Hebrew, Arabic (Saudi Arabia, Egypt), Persian; the high word is the device.
+        for layout in [0x040D_040D, 0x0401_0401, 0x0C01, 0xF02A_0429_usize] {
+            assert!(is_right_to_left_language(layout), "{layout:#x}");
+        }
+        // English (US, Australia), German, Japanese, none.
+        for layout in [0x0409_0409, 0x0409_0C09, 0x0407_0407, 0x0411_0411, 0_usize] {
+            assert!(!is_right_to_left_language(layout), "{layout:#x}");
+        }
+    }
+
+    #[test]
+    fn a_modifier_the_sequence_pressed_is_the_one_it_lets_go_of() {
+        // The right Shift of the code's last character is still held when Notepad's code is
+        // selected: it is let go of first, and the left one pressed for the selection must not
+        // stay down for the user's next letters.
+        let held = crate::keys::Modifiers {
+            shift: true,
+            ..crate::keys::Modifiers::default()
+        };
+        let erase = crate::keys::Erase::in_app(2, Some("notepad.exe"));
+        let keys = expand(&crate::keys::unmodified(held, erase.events(false)), |vk| {
+            vk == VK_RSHIFT
+        });
+        assert_eq!(keys[0], (plain(VK_RSHIFT), false));
+        assert_eq!(keys[1], (plain(VK_LSHIFT), true));
+        assert_eq!(keys[6], (plain(VK_LSHIFT), false));
+        assert_eq!(left_down(&keys, keys.len()), []);
     }
 
     #[test]

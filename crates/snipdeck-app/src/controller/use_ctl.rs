@@ -8,6 +8,7 @@ use snipdeck_core::{
     template::{FormatProblem, Lang, Template, transform::Transform},
 };
 use snipdeck_platform::{
+    keys::Erase,
     payload::Payload,
     pipeline::{self, Clipboard, Env, Go, Keyboard, Timing},
     route::{CopyReason, Front, Route, Target},
@@ -53,7 +54,7 @@ pub(super) struct ClearedStack {
 
 /// A typed trigger to erase with a paste.
 pub(super) struct Erasing<'a> {
-    /// Backspaces to send.
+    /// How many characters to erase.
     pub(super) chars: usize,
     /// The app the trigger was typed into: the paste only goes while it is still in front.
     pub(super) app: Option<String>,
@@ -1597,7 +1598,7 @@ where
     /// starts forgets the last one's length.
     pub(super) fn begin_use(&mut self) {
         self.drain_paste();
-        self.last_use_chars = None;
+        self.last_inserted = None;
     }
 
     /// Runs a waiting paste to its end now (a new use must not start over it: two pastes would
@@ -1624,7 +1625,7 @@ where
     ) -> UseResult {
         // "Paste next" walks on as soon as the key is out, not when the tail ends.
         self.queue.used(item);
-        self.last_use_chars = pending.inserted_chars();
+        self.last_inserted = pending.inserted();
         let shown = self.paste_toast(item, UseOutcome::Pasted, &route, pasted_into.as_deref());
         self.show_toast(shown);
         self.paste = Some(PendingPaste {
@@ -1808,7 +1809,9 @@ where
             return self.queue_use(item, mode, transform);
         }
         self.begin_use();
-        let chars = erase.as_ref().map_or(0, |e| e.chars);
+        let trigger = erase
+            .as_ref()
+            .map_or_else(Erase::default, |e| Erase::in_app(e.chars, e.app.as_deref()));
         // A typed trigger read the Target when it matched; the keys it erases go to that one.
         self.target_for_use(mode, erase.is_some());
         let (mut route, pasted_into) = self.route_now();
@@ -1836,7 +1839,7 @@ where
             answers,
             transform,
             uuids: None,
-            erase: chars,
+            erase: trigger,
             retype: erase.as_ref().map_or_else(Retype::default, |e| e.retype),
             clipboard_text,
             clipboard_history,
@@ -1878,7 +1881,7 @@ where
                 if part_sent.get() || walk_moves_on(used.outcome, &route) {
                     self.queue.used(item);
                 }
-                self.last_use_chars = used.inserted_chars;
+                self.last_inserted = used.inserted;
                 self.finish_use(item, &route, pasted_into.as_deref(), &used, false);
                 UseResult::Done(used.outcome)
             }

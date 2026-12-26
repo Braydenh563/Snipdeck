@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 
 use snipdeck_core::{Candidate, Matcher, PasteFailure, UseMode, UseOutcome};
 use snipdeck_platform::{
-    keys::{Key, KeyEvent, unmodified},
+    keys::{Erase, Key, KeyEvent, unmodified},
     payload::{Data, Payload},
     pipeline::{self, Clipboard, Env, Go, Keyboard, Timing},
     route::{CopyReason, Route, ScreenRect},
@@ -25,15 +25,15 @@ use crate::{
     host::{ClipboardText, TypingControl},
     toast,
     typing_worker::Typed,
-    usecase::Retype,
+    usecase::{Inserted, Retype},
 };
 
 /// A typed expansion that was pasted and can still be taken back with Backspace (PANEL-16).
 #[derive(Debug, Clone, Copy)]
 pub(super) struct Expansion {
     item: snipdeck_core::ItemId,
-    /// Characters the paste put into the app.
-    chars: usize,
+    /// What the paste put into the app.
+    inserted: Inserted,
     at: snipdeck_core::Timestamp,
 }
 
@@ -423,11 +423,11 @@ where
                 if matches!(
                     result,
                     UseResult::Done(UseOutcome::Pasted | UseOutcome::PastedNotRestored)
-                ) && let Some(chars) = self.last_use_chars.filter(|n| *n > 0)
+                ) && let Some(inserted) = self.last_inserted.filter(|i| i.chars > 0)
                 {
                     self.last_expansion = Some(Expansion {
                         item: fired.item,
-                        chars,
+                        inserted,
                         at: self.clock.now(),
                     });
                 }
@@ -470,6 +470,11 @@ where
         else {
             return false;
         };
+        let mut erase = Erase::in_app(
+            last.inserted.chars.saturating_sub(1),
+            aimed.map(|t| t.app.as_str()),
+        );
+        erase.select &= !last.inserted.right_to_left;
         let target = &self.target;
         let proceed = || {
             Go::for_typed(
@@ -483,14 +488,8 @@ where
             timing: &mut self.services.timing,
         };
         // The Backspaces go out once the clipboard holds the code, and the paste right behind.
-        let out = pipeline::use_item_erasing(
-            &mut env,
-            &payload,
-            UseMode::Paste,
-            &route,
-            last.chars.saturating_sub(1),
-            &proceed,
-        );
+        let out =
+            pipeline::use_item_erasing(&mut env, &payload, UseMode::Paste, &route, erase, &proceed);
         // The expansion is erased and its code only on the clipboard: said, as for any use.
         if let Ok(outcome @ UseOutcome::CopiedInstead(PasteFailure::PartlySent)) = out {
             self.show_toast(toast::after_use(outcome, &route, None));

@@ -13,7 +13,7 @@ use snipdeck_core::{
     },
 };
 use snipdeck_platform::{
-    keys::{Key, KeyEvent, unmodified},
+    keys::{Erase, Key, KeyEvent, unmodified},
     payload::{Data, FilePayload, Payload},
     pipeline::{self, Clipboard, Env, Go, Keyboard, Timing},
     route::{CopyReason, Route},
@@ -54,8 +54,8 @@ pub struct UseRequest {
     pub transform: Option<Transform>,
     /// Random bytes for each `{uuid}`; `None` draws them from the system.
     pub uuids: Option<Vec<[u8; 16]>>,
-    /// Backspaces to send with the paste, to erase a typed trigger (0 for every other use).
-    pub erase: usize,
+    /// The typed trigger to take out of the Target with the paste (none for every other use).
+    pub erase: Erase,
     /// What a typed trigger asks of the text that replaces it.
     pub retype: Retype,
 }
@@ -95,10 +95,9 @@ pub struct Used {
     /// For a template with `{cursor}`: how many Left-arrow presses move the caret to it. Sent
     /// after a paste (at most [`MAX_CURSOR_PRESSES`]); a copy has no caret to move.
     pub cursor_from_end: Option<usize>,
-    /// How many characters a paste puts into the Target (a line break counts once), when that is
-    /// known: text only, and no `{cursor}` that moves the caret off the end. The undo of a typed
-    /// expansion erases this many (PANEL-16).
-    pub inserted_chars: Option<usize>,
+    /// What a paste puts into the Target, when that is known: text only, and no `{cursor}` that
+    /// moves the caret off the end. The undo of a typed expansion erases it (PANEL-16).
+    pub inserted: Option<Inserted>,
     /// Why the use could not be counted, when the paste or copy worked but the store refused the
     /// usage update. The use is best-effort bookkeeping: failing it must not turn a paste that
     /// happened into an error (the user would retry and paste twice). The host may log it.
@@ -113,6 +112,15 @@ impl Used {
             .as_ref()
             .map(|why| format!("use not counted: {why}"))
     }
+}
+
+/// The text a paste put into the Target, as far as an undo needs to know it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Inserted {
+    /// How many characters it has (a line break counts once).
+    pub chars: usize,
+    /// It has letters of a script written from right to left.
+    pub right_to_left: bool,
 }
 
 /// Why a use did not happen.
@@ -197,7 +205,7 @@ pub struct Pending<C: Clipboard> {
     item: ItemId,
     now: Timestamp,
     cursor_from_end: Option<usize>,
-    inserted_chars: Option<usize>,
+    inserted: Option<Inserted>,
 }
 
 impl<C: Clipboard> Pending<C> {
@@ -207,10 +215,10 @@ impl<C: Clipboard> Pending<C> {
         self.item
     }
 
-    /// The characters this paste puts into the Target, when known (see [`Used::inserted_chars`]).
+    /// What this paste puts into the Target, when known (see [`Used::inserted`]).
     #[must_use]
-    pub fn inserted_chars(&self) -> Option<usize> {
-        self.inserted_chars
+    pub fn inserted(&self) -> Option<Inserted> {
+        self.inserted
     }
 
     /// One look, without waiting (see [`pipeline::Waiting::poll`]): `Some` when the paste is
@@ -253,7 +261,7 @@ impl<C: Clipboard> Pending<C> {
             self.item,
             self.now,
             outcome,
-            (self.cursor_from_end, self.inserted_chars),
+            (self.cursor_from_end, self.inserted),
             in_front,
         ))
     }
@@ -359,7 +367,7 @@ where
             watch.in_front,
         )));
     }
-    let inserted_chars = inserted_chars(&payload, cursor_from_end);
+    let inserted = inserted(&payload, cursor_from_end);
     let began =
         pipeline::begin_item_erasing(env, &payload, mode, &request.route, request.erase, proceed)?;
     Ok(match began {
@@ -369,7 +377,7 @@ where
             item.id,
             request.now,
             outcome,
-            (cursor_from_end, inserted_chars),
+            (cursor_from_end, inserted),
             watch.in_front,
         )),
         pipeline::Began::Waiting(waiting) => Started::Waiting(Pending {
@@ -377,7 +385,7 @@ where
             item: item.id,
             now: request.now,
             cursor_from_end,
-            inserted_chars,
+            inserted,
         }),
     })
 }
@@ -397,13 +405,13 @@ fn text_graphemes(payload: &Payload) -> usize {
         .map_or(0, Iterator::count)
 }
 
-/// The characters `payload` puts into a Target: its text, a line break counted once; `None` when
+/// What `payload` puts into a Target: its text, a line break counted once; `None` when
 /// it holds a picture or files, has no text, or `{cursor}` leaves the caret before the end. Also
 /// `None` when the count would not erase exactly the text: more than one undo may send
 /// ([`MAX_BACKSPACES`](snipdeck_platform::keys::MAX_BACKSPACES)), or a character built from
 /// several code points (an accent, a skin tone, a joined emoji, a flag), which an app may erase
 /// with one Backspace.
-fn inserted_chars(payload: &Payload, cursor_from_end: Option<usize>) -> Option<usize> {
+fn inserted(payload: &Payload, cursor_from_end: Option<usize>) -> Option<Inserted> {
     if cursor_from_end.is_some_and(|n| n > 0) {
         return None;
     }
@@ -420,7 +428,10 @@ fn inserted_chars(payload: &Payload, cursor_from_end: Option<usize>) -> Option<u
     (chars <= snipdeck_platform::keys::MAX_BACKSPACES
         && unicode_segmentation::UnicodeSegmentation::graphemes(text.as_str(), true).count()
             == chars)
-        .then_some(chars)
+        .then(|| Inserted {
+            chars,
+            right_to_left: snipdeck_platform::keys::has_right_to_left(&text),
+        })
 }
 
 /// The paste or copy is over: moves the caret back for a template's `{cursor}` and counts the
@@ -432,7 +443,7 @@ fn finish<S: ItemRepo, K: Keyboard>(
     item: ItemId,
     now: Timestamp,
     outcome: UseOutcome,
-    (cursor_from_end, inserted_chars): (Option<usize>, Option<usize>),
+    (cursor_from_end, inserted): (Option<usize>, Option<Inserted>),
     in_front: &dyn Fn() -> bool,
 ) -> Used {
     if matches!(outcome, UseOutcome::Pasted | UseOutcome::PastedNotRestored)
@@ -457,7 +468,7 @@ fn finish<S: ItemRepo, K: Keyboard>(
     Used {
         outcome,
         cursor_from_end,
-        inserted_chars,
+        inserted,
         count_failed,
     }
 }
@@ -552,7 +563,7 @@ fn paste_in_pieces<C: Clipboard, K: Keyboard, T: Timing>(
                     }
                     _ => pipeline::use_item_erasing(env, &one, mode, &request.route, erase, asked)?,
                 };
-                erase = 0;
+                erase = Erase::default();
                 first = false;
                 match outcome {
                     UseOutcome::Pasted => {}
@@ -581,8 +592,8 @@ fn paste_in_pieces<C: Clipboard, K: Keyboard, T: Timing>(
                 return stop_at_key(env, start, sent, gone);
             }
             first = false;
-            let mut events = snipdeck_platform::keys::backspaces(erase);
-            erase = 0;
+            let mut events = erase.events(env.keyboard.right_to_left());
+            erase = Erase::default();
             events.extend(key_events(stop.key));
             if let Err(error) = env.keyboard.send(&unmodified(held, events))
                 && !error.keys_acted()
@@ -1019,7 +1030,7 @@ mod tests {
                 formats: MomentFormats::default(),
                 transform: None,
                 uuids: None,
-                erase: 0,
+                erase: Erase::default(),
                 retype: Retype::default(),
             }
         }
@@ -1078,11 +1089,23 @@ mod tests {
         key: PasteKey::CtrlV,
     };
 
-    fn chars_of(text: &str) -> Option<usize> {
-        inserted_chars(
+    fn inserted_of(text: &str) -> Option<Inserted> {
+        inserted(
             &Payload::new(vec![Data::Text(text.to_owned())]).expect("text"),
             None,
         )
+    }
+
+    fn chars_of(text: &str) -> Option<usize> {
+        inserted_of(text).map(|i| i.chars)
+    }
+
+    #[test]
+    fn an_expansion_says_whether_it_runs_right_to_left() {
+        assert_eq!(
+            [";rc", "a \u{5e9}\u{5dc}"].map(|t| inserted_of(t).map(|i| i.right_to_left)),
+            [Some(false), Some(true)]
+        );
     }
 
     // audit 3 panel 3: an undo sends at most MAX_BACKSPACES; a longer expansion would be cut short and the code typed
@@ -1620,7 +1643,7 @@ mod tests {
         let mut w = World::new();
         let id = w.add(ItemKind::Template, false, "Ann{key:tab}Lee{key:enter}Done");
         let mut request = World::request(id, UseMode::Paste, PASTE);
-        request.erase = 2;
+        request.erase = Erase::from(2);
         let used = w.run(&request).expect("used");
         assert_eq!(used.outcome, UseOutcome::Pasted);
         assert_eq!(written_text(&w), ["Ann", "Lee", "Done"]);
@@ -1726,7 +1749,7 @@ mod tests {
         let mut w = World::new();
         let id = w.add(ItemKind::Template, false, "{key:tab}Lee");
         let mut request = World::request(id, UseMode::Paste, PASTE);
-        request.erase = 1;
+        request.erase = Erase::from(1);
         let err = w.run_watched(&request, false, usize::MAX).expect_err("off");
         assert!(matches!(
             err,
@@ -1762,7 +1785,7 @@ mod tests {
         let mut w = World::new();
         let id = w.add(ItemKind::Template, false, "{key:tab}Lee");
         let mut request = World::request(id, UseMode::Paste, PASTE);
-        request.erase = 1;
+        request.erase = Erase::from(1);
         w.run(&request).expect("used");
         assert_eq!(written_text(&w), ["Lee"]);
         assert_eq!(edit_keys(&w), [Key::Backspace, Key::Tab]);
@@ -1800,7 +1823,7 @@ mod tests {
         w.keyboard.sent.clear();
         let id = w.add(ItemKind::Template, false, "{key:tab}Lee{key:enter}Done");
         let mut request = World::request(id, UseMode::Paste, PASTE);
-        request.erase = 2;
+        request.erase = Erase::from(2);
         w.run(&request).expect("used");
         assert!(bare(&w.keyboard.sent, Key::Backspace, &both), "erase");
         assert!(bare(&w.keyboard.sent, Key::Enter, &both), "enter");

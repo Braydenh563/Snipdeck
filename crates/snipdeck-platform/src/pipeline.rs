@@ -14,9 +14,7 @@ use std::time::Duration;
 
 use snipdeck_core::{PasteFailure, UseMode, UseOutcome};
 
-use crate::keys::{
-    KeyEvent, Modifiers, PasteKey, backspaces, mask_tap, paste_sequence, unmodified,
-};
+use crate::keys::{Erase, KeyEvent, Modifiers, PasteKey, mask_tap, paste_sequence, unmodified};
 use crate::payload::Payload;
 use crate::route::{CopyReason, Route};
 
@@ -136,6 +134,11 @@ pub trait Keyboard {
     /// As [`send`](Self::send). One for the releases alone says that the keys
     /// [acted](Error::keys_acted).
     fn send_held(&mut self, events: &[KeyEvent], hold: Duration) -> Result<(), Error>;
+    /// Whether the user has a keyboard for a script written from right to left, so that the text
+    /// around the caret may run that way ([`Erase::events`]).
+    fn right_to_left(&mut self) -> bool {
+        false
+    }
 }
 
 /// Time, injected so tests do not depend on the real clock.
@@ -238,8 +241,8 @@ pub fn use_item<C: Clipboard, K: Keyboard, T: Timing>(
     use_item_erasing(env, payload, mode, route, 0, &|| true)
 }
 
-/// [`use_item`] for a typed trigger: when the item is pasted, `erase` Backspaces go out right
-/// before the paste key, so they are sent only once the clipboard holds the item.
+/// [`use_item`] for a typed trigger: when the item is pasted, the keys that `erase` it go out
+/// right before the paste key, so they are sent only once the clipboard holds the item.
 /// A use that fails first (the clipboard is busy) erases nothing, and a copy erases nothing.
 ///
 /// `proceed` is asked right before the keys go out, and again between the Backspaces and the
@@ -256,7 +259,7 @@ pub fn use_item_erasing<C: Clipboard, K: Keyboard, T: Timing, G: Into<Go>>(
     payload: &Payload,
     mode: UseMode,
     route: &Route,
-    erase: usize,
+    erase: impl Into<Erase>,
     proceed: &dyn Fn() -> G,
 ) -> Result<UseOutcome, Error> {
     let began = begin_item_erasing(env, payload, mode, route, erase, proceed)?;
@@ -277,7 +280,7 @@ pub fn paste_and_leave<C: Clipboard, K: Keyboard, T: Timing, G: Into<Go>>(
     key: PasteKey,
     proceed: &dyn Fn() -> G,
 ) -> Result<UseOutcome, Error> {
-    let began = paste_over(env, payload, key, 0, proceed, None)?;
+    let began = paste_over(env, payload, key, Erase::default(), proceed, None)?;
     Ok(wait_out(env, began))
 }
 
@@ -391,7 +394,7 @@ pub fn begin_item_erasing<C: Clipboard, K: Keyboard, T: Timing, G: Into<Go>>(
     payload: &Payload,
     mode: UseMode,
     route: &Route,
-    erase: usize,
+    erase: impl Into<Erase>,
     proceed: &dyn Fn() -> G,
 ) -> Result<Began<C>, Error> {
     let payload = if mode == UseMode::PastePlain {
@@ -408,7 +411,7 @@ pub fn begin_item_erasing<C: Clipboard, K: Keyboard, T: Timing, G: Into<Go>>(
             env.clipboard.write_persistent(&payload)?;
             Ok(Began::Done(copy_outcome(reason)))
         }
-        (_, Route::Paste { key }) => paste_begin(env, &payload, *key, erase, proceed),
+        (_, Route::Paste { key }) => paste_begin(env, &payload, *key, erase.into(), proceed),
     }
 }
 
@@ -432,7 +435,7 @@ fn paste_begin<C: Clipboard, K: Keyboard, T: Timing, G: Into<Go>>(
     env: &mut Env<'_, C, K, T>,
     payload: &Payload,
     key: PasteKey,
-    erase: usize,
+    erase: Erase,
     proceed: &dyn Fn() -> G,
 ) -> Result<Began<C>, Error> {
     // A failed snapshot only costs the restore; the paste itself still works, but the outcome says
@@ -446,7 +449,7 @@ fn paste_over<C: Clipboard, K: Keyboard, T: Timing, G: Into<Go>>(
     env: &mut Env<'_, C, K, T>,
     payload: &Payload,
     key: PasteKey,
-    erase: usize,
+    erase: Erase,
     proceed: &dyn Fn() -> G,
     snapshot: Option<C::Snapshot>,
 ) -> Result<Began<C>, Error> {
@@ -501,8 +504,9 @@ fn paste_over<C: Clipboard, K: Keyboard, T: Timing, G: Into<Go>>(
         return Err(Error::SupersededLeft);
     }
     // Read again: the look above takes a moment, and the user may just be letting go of a hotkey.
-    if erase > 0 {
-        let events = unmodified(env.keyboard.held_modifiers(), backspaces(erase));
+    if erase.chars > 0 {
+        let events = erase.events(env.keyboard.right_to_left());
+        let events = unmodified(env.keyboard.held_modifiers(), events);
         let sent = env.keyboard.send(&events);
         if let Err(error) = sent
             && !error.keys_acted()
@@ -523,7 +527,7 @@ fn paste_over<C: Clipboard, K: Keyboard, T: Timing, G: Into<Go>>(
         }
     }
     let events = paste_sequence(env.keyboard.held_modifiers(), key);
-    let sent = if erase > 0 {
+    let sent = if erase.chars > 0 {
         env.keyboard.send(&events)
     } else {
         env.keyboard.send_held(&events, CHORD_HOLD)
@@ -535,7 +539,7 @@ fn paste_over<C: Clipboard, K: Keyboard, T: Timing, G: Into<Go>>(
         // overwrite anything the user copied meanwhile, so it is only done for a cut text, over
         // our own write.
         // The Backspaces went out: say so, the code is gone.
-        let failure = if erase > 0 {
+        let failure = if erase.chars > 0 {
             PasteFailure::PartlySent
         } else {
             PasteFailure::TargetUnavailable
@@ -748,6 +752,30 @@ mod tests {
         // the user's next letter would be a shortcut.
         assert_eq!(plain.keyboard.held_for, [CHORD_HOLD]);
         assert!(w.keyboard.held_for.is_empty());
+    }
+
+    #[test]
+    fn a_code_in_notepad_is_selected_and_deleted_unless_text_may_run_right_to_left() {
+        let erase = Erase::in_app(3, Some("notepad.exe"));
+        for right_to_left in [false, true] {
+            let mut w = World::new();
+            w.keyboard.right_to_left = right_to_left;
+            let mut env = Env {
+                clipboard: &mut w.clipboard,
+                keyboard: &mut w.keyboard,
+                timing: &mut w.timing,
+            };
+            let out = use_item_erasing(
+                &mut env,
+                &text_and_html(),
+                UseMode::Paste,
+                &PASTE,
+                erase,
+                &|| true,
+            );
+            assert_eq!(out, Ok(UseOutcome::Pasted));
+            assert_eq!(w.keyboard.sent[0], erase.events(right_to_left));
+        }
     }
 
     /// Uses the item for a trigger of three characters; `answers` are what `proceed` says.
