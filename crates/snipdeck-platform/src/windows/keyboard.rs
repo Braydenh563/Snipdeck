@@ -94,44 +94,69 @@ fn key_is_down(vk: u16) -> bool {
 }
 
 /// TRIAL BRANCH ONLY, never merged: sends the keys in the way a file names, to compare the ways.
+/// Five numbers: wait before, after each Backspace, before the chord, between the chord's keys
+/// (all ms), and 1 to wait first until no letter key is down.
 fn trial_send(sequence: &[(VirtualKey, bool)]) -> Result<usize, Error> {
     const HOW: &str = r"C:\Users\Public\trial-keys.txt";
     let Ok(how) = std::fs::read_to_string(HOW) else {
         return inject(sequence);
     };
-    let (name, ms) = how.trim().split_once(' ').unwrap_or((how.trim(), "0"));
-    let wait = std::time::Duration::from_millis(ms.parse().unwrap_or(0));
+    let n: Vec<u64> = how
+        .split_whitespace()
+        .filter_map(|x| x.parse().ok())
+        .collect();
+    let &[before, back, mid, key, up] = n.as_slice() else {
+        return inject(sequence);
+    };
+    let sleep = |ms| {
+        if ms > 0 {
+            std::thread::sleep(std::time::Duration::from_millis(ms));
+        }
+    };
     let chord = sequence
         .iter()
         .rposition(|(k, _)| k.vk == win_logic::VK_BACK)
         .map_or(0, |i| i + 1);
-    let cut = match name {
-        "split" => chord,
-        "ctrl" => (chord + 1).min(sequence.len()),
-        "up" => sequence.len().saturating_sub(1),
-        "vup" => sequence.len().saturating_sub(2),
-        _ => 0,
+    let start = std::time::Instant::now();
+    let letters = || {
+        (0x41..=0x5A)
+            .filter(|&vk| key_is_down(vk))
+            .collect::<Vec<u16>>()
     };
-    let down: Vec<u16> = (1..=254).filter(|&vk| key_is_down(vk)).collect();
-    if name == "before" {
-        std::thread::sleep(wait);
+    let down = letters();
+    while up == 1 && !letters().is_empty() && start.elapsed().as_millis() < 500 {
+        sleep(5);
     }
-    let mut sent = inject(&sequence[..cut])?;
-    if cut > 0 {
-        std::thread::sleep(wait);
+    sleep(before);
+    let waited = start.elapsed().as_millis();
+    let mut sent = 0;
+    if back + mid + key == 0 {
+        sent = inject(sequence)?;
+    } else {
+        let (erase, chord) = sequence.split_at(chord);
+        for pair in erase.chunks(if back > 0 { 2 } else { erase.len().max(1) }) {
+            sent += inject(pair)?;
+            sleep(back);
+        }
+        sleep(mid);
+        for one in chord.chunks(if key > 0 { 1 } else { chord.len().max(1) }) {
+            sent += inject(one)?;
+            sleep(key);
+        }
     }
-    sent += inject(&sequence[cut..])?;
-    let keys: Vec<String> = sequence
-        .iter()
-        .map(|(k, d)| format!("{:02X}{}", k.vk, if *d { '+' } else { '-' }))
-        .collect();
     if let Ok(mut log) = std::fs::OpenOptions::new()
         .append(true)
         .create(true)
         .open(r"C:\Users\Public\trial-keys-log.txt")
     {
         use std::io::Write as _;
-        let _ = writeln!(log, "{name} {ms}: down before {down:02X?}; {}", keys.join(" "));
+        let took = start.elapsed().as_millis();
+        let _ = writeln!(
+            log,
+            "{}: down {down:02X?}, waited {waited}, took {took}, sent {sent} of {}",
+            how.trim(),
+            sequence.len()
+        );
     }
     Ok(sent)
 }
