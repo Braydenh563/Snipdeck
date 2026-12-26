@@ -813,7 +813,8 @@ fn add_list_sizes_the_editor_to_its_content() {
             .window()
             .size()
             .to_logical(editor.window().scale_factor());
-        assert!(wanted > 150.0 && wanted < 520.0, "{wanted}");
+        // The form with its Board field and the "More colours…" row under the colours.
+        assert!(wanted > 150.0 && wanted < 560.0, "{wanted}");
         assert!(
             (size.height - wanted).abs() < 1.0,
             "{} vs {wanted}",

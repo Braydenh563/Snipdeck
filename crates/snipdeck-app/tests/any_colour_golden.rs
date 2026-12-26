@@ -12,11 +12,9 @@ use snipdeck_ui::{
     testing::{Harness, assert_golden},
 };
 
-#[allow(dead_code, reason = "shared with the UI crate's tests")]
 #[path = "../../snipdeck-ui/tests/support/panel_fixture.rs"]
 mod panel_fixture;
 
-#[allow(dead_code, reason = "shared with the UI crate's tests")]
 #[path = "../../snipdeck-ui/tests/support/main_fixture.rs"]
 mod main_fixture;
 
