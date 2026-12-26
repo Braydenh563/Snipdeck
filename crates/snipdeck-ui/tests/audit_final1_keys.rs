@@ -421,12 +421,11 @@ fn item_editor_scrolls_to_its_real_end_at_225() {
             .set_content("Hello {field:Name}, due on {date}.".into());
         // The help under the placeholders, as the host sets it: at this size its words wrap.
         let rows = |list: &[(&str, &str)]| {
-            slint::ModelRc::new(slint::VecModel::from_iter(list.iter().map(
-                |(code, text)| snipdeck_ui::HelpRow {
-                    code: (*code).into(),
-                    text: (*text).into(),
-                },
-            )))
+            let rows = list.iter().map(|(code, text)| snipdeck_ui::HelpRow {
+                code: (*code).into(),
+                text: (*text).into(),
+            });
+            slint::ModelRc::new(rows.collect::<slint::VecModel<_>>())
         };
         h.component.set_examples(rows(&[(
             "{choice:Size|*Small|Large}",
