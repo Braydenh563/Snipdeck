@@ -3513,15 +3513,16 @@ export component TagManager inherits Window {
         }
     }
 
-    // The colour of one tag: the eight item colours, applied as they are picked.
+    // The colour of one tag: any colour, applied as it is picked.
     Dialog {
         open: root.colour-index >= 0;
         title: @tr("Colour of tag {}", root.colour-index >= 0 && root.colour-index < root.tags.length ? root.tags[root.colour-index].label : "");
-        body: @tr("Pick a colour: it shows as a dot beside the tag. Esc closes.");
+        // While the small picker is open, the words make room for it.
+        body: tag-picker.editing ? "" : @tr("Pick a colour: it shows as a dot beside the tag. Esc closes.");
         fill: true;
         dismissed => { root.colour-index = -1; }
         closed => { scope.focus(); }
-        ColourPicker {
+        tag-picker := ColourPicker {
             horizontal-stretch: 1;
             label: @tr("Tag colour");
             active: root.colour-index >= 0;
@@ -3586,21 +3587,21 @@ export component TagManager inherits Window {
     Dialog {
         open: root.options-open;
         title: @tr("Colour and place of the new tag");
-        body: @tr("Pick a colour and the tag it goes under. Esc closes.");
+        body: new-picker.editing ? "" : @tr("Pick a colour and the tag it goes under. Esc closes.");
         fill: true;
         dismissed => { root.options-open = false; }
         closed => { new-field.focus(); }
         VerticalLayout {
             horizontal-stretch: 1;
             spacing: Space.s2;
-            ColourPicker {
+            new-picker := ColourPicker {
                     label: @tr("Colour of the new tag");
                 active: root.options-open;
                 none-label: @tr("No colour");
                     accent: root.new-colour;
                 chosen(a) => { root.new-colour = a; }
             }
-            under-list := FormScroll {
+            if !new-picker.editing: under-list := FormScroll {
                 horizontal-stretch: 1;
                 preferred-height: min(root.paths.length + 1, 4) * root.row-h;
                 max-height: self.preferred-height;

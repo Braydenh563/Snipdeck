@@ -1634,3 +1634,44 @@ fn the_group_colour_picker_keeps_its_buttons_inside_small_windows() {
     }
     assert!(problems.is_empty(), "{problems:#?}");
 }
+
+#[test]
+fn the_tag_dialogs_keep_their_buttons_inside_small_windows_with_the_picker_open() {
+    let mut problems: Vec<String> = Vec::new();
+    for scale in [1.0_f32, 1.5, 2.25] {
+        for new_tag in [false, true] {
+            // The smallest window at this text size: the manager says what it is.
+            let probe = tag_manager(360, 280, scale, false, false);
+            let _ = probe.render_settled();
+            let width = probe.component.get_min_window_width().max(360.0) as u32;
+            let height = probe.component.get_min_window_height().max(280.0) as u32;
+            drop(probe);
+            let h = tag_manager(width, height, scale, false, false);
+            if new_tag {
+                h.component.set_options_open(true);
+            } else {
+                h.component.set_colour_index(1);
+            }
+            let _ = h.render_settled();
+            ElementQuery::from_root(&h.component)
+                .match_descendants()
+                .match_predicate(|e| e.accessible_label().is_some_and(|l| l == "More colours…"))
+                .find_first()
+                .expect("More colours…")
+                .invoke_accessible_default_action();
+            let _ = h.render_settled();
+            let at = format!("{width}x{height} @{scale}, new tag {new_tag}");
+            for label in ["OK", "Cancel"] {
+                let bottom = all(&h)
+                    .iter()
+                    .filter(|b| b.role == Role::Button && b.label == label)
+                    .map(|b| b.y + b.h)
+                    .fold(None, |a: Option<f32>, b| Some(a.map_or(b, |a| a.max(b))));
+                if bottom.is_none_or(|b| b > height as f32 - 16.0) {
+                    problems.push(format!("{at}: {label} ends at {bottom:?}"));
+                }
+            }
+        }
+    }
+    assert!(problems.is_empty(), "{problems:#?}");
+}

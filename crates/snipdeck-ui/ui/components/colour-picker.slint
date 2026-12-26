@@ -173,7 +173,9 @@ export component ColourPicker inherits Rectangle {
         return floor(at / root.columns) * (root.cell + root.gap);
     }
 
-    height: root.editing ? editor.preferred-height : root.grid-height + Space.s2 + more.height;
+    min-height: root.editing ? editor.min-height : root.grid-height + Space.s2 + more.height;
+    preferred-height: root.editing ? editor.preferred-height : root.grid-height + Space.s2 + more.height;
+    max-height: self.preferred-height;
     forward-focus: scope;
 
     // Declared before "More colours…", so Tab reaches the colours first; the keyboard's scope is inside the group, so
@@ -288,7 +290,7 @@ export component ColourPicker inherits Rectangle {
 
     editor := VerticalLayout {
         y: 0px;
-        height: self.preferred-height;
+        height: parent.height;
         if root.editing: HuePicker {
             done(i) => {
                 root.editing = false;

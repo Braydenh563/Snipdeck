@@ -55,7 +55,10 @@ export component HuePicker inherits Rectangle {
     property <int> fix-request: HuePick.fix-request;
     changed fix-request => { hex-field.focus(); }
 
-    height: body.preferred-height;
+    // In a short dialog the square gives up height, so that OK and Cancel stay on screen.
+    min-height: body.min-height;
+    preferred-height: body.preferred-height;
+    max-height: self.preferred-height;
     accessible-role: groupbox;
     accessible-label: @tr("More colours");
 
@@ -79,7 +82,10 @@ export component HuePicker inherits Rectangle {
             spacing: Space.s2;
             Surface {
                 // Capped: the square is aimed at, not read, and at 225 % text it pushed OK off a 640px window.
-                height: 120px * min(SystemLook.text-scale, 1.5);
+                preferred-height: 120px * min(SystemLook.text-scale, 1.5);
+                max-height: self.preferred-height;
+                min-height: 32px;
+                vertical-stretch: 1;
                 source: HuePick.surface;
                 focus-request: root.focus-square;
                 marker-x: HuePick.sat / 100;
