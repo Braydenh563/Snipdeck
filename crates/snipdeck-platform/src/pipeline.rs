@@ -26,6 +26,10 @@ use crate::route::{CopyReason, Route};
 /// taken as a `KeyTip` and nothing is pasted; the user's own release, after the shortcut's other
 /// key, opens nothing.
 pub const RELEASE_WAIT_CAP: Duration = Duration::from_secs(1);
+/// The same for a `Ctrl` held on its own. A chord uses the `Ctrl` the user holds, so one let go of
+/// just then leaves a bare "c" or "v", typed over the selection. Shorter, because `Ctrl` may stay
+/// down on purpose for several uses in a row.
+pub const CTRL_WAIT_CAP: Duration = Duration::from_millis(300);
 /// How often to look at a waiting paste (and whether `Alt` is still held).
 pub const POLL_INTERVAL: Duration = Duration::from_millis(10);
 /// How long after the paste key the user's clipboard is put back: the Target's time to read the
@@ -548,8 +552,41 @@ fn paste_over<C: Clipboard, K: Keyboard, T: Timing, G: Into<Go>>(
     }))
 }
 
-/// The modifiers held once the user has let go of `Alt` and `Win`, or after
-/// [`RELEASE_WAIT_CAP`] if they still hold one (the paste sequence then masks and releases it).
+/// A wait for the user to let go of `Alt`, `Win` and `Ctrl`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ReleaseWait {
+    since: Duration,
+    /// When `Ctrl` was first seen held without `Alt` or `Win`.
+    ctrl_since: Option<Duration>,
+}
+
+impl ReleaseWait {
+    /// A wait that starts `now`.
+    #[must_use]
+    pub fn new(now: Duration) -> Self {
+        Self {
+            since: now,
+            ctrl_since: None,
+        }
+    }
+
+    /// Whether the keys may go out `now`, with `held` still down: nothing to wait for, or waited
+    /// for long enough ([`RELEASE_WAIT_CAP`], and [`CTRL_WAIT_CAP`] for a `Ctrl` on its own).
+    pub fn is_over(&mut self, held: Modifiers, now: Duration) -> bool {
+        if held.alt || held.win {
+            self.ctrl_since = None;
+            now.saturating_sub(self.since) >= RELEASE_WAIT_CAP
+        } else if held.ctrl {
+            now.saturating_sub(*self.ctrl_since.get_or_insert(now)) >= CTRL_WAIT_CAP
+        } else {
+            true
+        }
+    }
+}
+
+/// The modifiers held once the user has let go of `Alt`, `Win` and `Ctrl`, or after the cap of
+/// [`ReleaseWait`] if they still hold one (the paste sequence then masks and releases `Alt` and
+/// `Win`, and uses the `Ctrl`).
 ///
 /// An `Alt` or `Win` let go of during the wait would be a tap to the Target: it opens its menu
 /// bar, or Windows the Start menu, and the paste lands there. One [`Key::Mask`] press while it is
@@ -558,14 +595,14 @@ pub fn held_after_release<K: Keyboard + ?Sized, T: Timing + ?Sized>(
     keyboard: &mut K,
     timing: &mut T,
 ) -> Modifiers {
-    let start = timing.now();
+    let mut wait = ReleaseWait::new(timing.now());
     let mut masked = false;
     loop {
         let held = keyboard.held_modifiers();
-        if !(held.alt || held.win) || timing.now().saturating_sub(start) >= RELEASE_WAIT_CAP {
+        if wait.is_over(held, timing.now()) {
             return held;
         }
-        if !masked {
+        if !masked && (held.alt || held.win) {
             masked = true;
             // Best effort: without it the paste still goes out, as it did before.
             let _ = keyboard.send(&mask_tap());
@@ -900,7 +937,9 @@ mod tests {
             ctrl: true,
             ..Modifiers::default()
         };
-        w.keyboard.held_script = vec![ctrl];
+        // Held past the wait for it, up to the look at the window in front.
+        let looks = CTRL_WAIT_CAP.as_millis() / POLL_INTERVAL.as_millis() + 1;
+        w.keyboard.held_script = vec![ctrl; usize::try_from(looks).unwrap()];
         let _ = waiting(&mut w);
         assert_eq!(
             w.keyboard.sent,
@@ -1249,15 +1288,59 @@ mod tests {
     }
 
     #[test]
-    fn a_held_ctrl_or_shift_alone_is_not_waited_for() {
+    fn a_held_shift_alone_is_not_waited_for() {
         let mut w = World::new();
         w.keyboard.held = Modifiers {
-            ctrl: true,
             shift: true,
             ..Modifiers::default()
         };
         let _ = waiting(&mut w);
         assert!(w.timing.slept.is_empty(), "{:?}", w.timing.slept);
+    }
+
+    #[test]
+    fn a_ctrl_let_go_of_after_the_alt_is_waited_for() {
+        // Ctrl+Alt+C on Windows: Alt was up, Ctrl was just coming up, and a bare "c" went out.
+        let (ctrl_alt, ctrl) = (
+            Modifiers {
+                ctrl: true,
+                alt: true,
+                ..Modifiers::default()
+            },
+            Modifiers {
+                ctrl: true,
+                ..Modifiers::default()
+            },
+        );
+        let mut w = World::new();
+        // Alt stays down longer than Ctrl alone is waited for.
+        w.keyboard.held_script = vec![ctrl_alt; 50];
+        w.keyboard.held_script.extend([ctrl; 3]);
+        w.run(UseMode::Paste, &PASTE).unwrap();
+        assert_eq!(
+            w.keyboard.sent,
+            [
+                mask_tap().to_vec(),
+                paste_sequence(Modifiers::default(), PasteKey::CtrlV),
+            ],
+            "with a Ctrl of our own"
+        );
+    }
+
+    #[test]
+    fn a_ctrl_that_stays_down_is_waited_for_only_a_moment() {
+        let ctrl = Modifiers {
+            ctrl: true,
+            ..Modifiers::default()
+        };
+        let mut w = World::new();
+        w.keyboard.held = ctrl;
+        let before = w.timing.now;
+        assert_eq!(held_after_release(&mut w.keyboard, &mut w.timing), ctrl);
+        let waited = w.timing.now.saturating_sub(before);
+        assert!(waited >= CTRL_WAIT_CAP, "{waited:?}");
+        assert!(waited < CTRL_WAIT_CAP + POLL_INTERVAL * 2, "{waited:?}");
+        assert!(w.keyboard.sent.is_empty(), "nothing to mask");
     }
 
     #[test]

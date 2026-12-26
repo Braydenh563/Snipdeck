@@ -14,9 +14,7 @@ use snipdeck_platform::{
     clipboard_watch::{Holds, RichClip},
     keys::copy_sequence,
     payload::{Data, Payload},
-    pipeline::{
-        CHORD_HOLD, Clipboard, Env, Keyboard, POLL_INTERVAL, PutBack, RELEASE_WAIT_CAP, Timing,
-    },
+    pipeline::{CHORD_HOLD, Clipboard, Env, Keyboard, POLL_INTERVAL, PutBack, ReleaseWait, Timing},
     route::Route,
 };
 
@@ -83,8 +81,8 @@ pub struct PendingCapture<C: Clipboard> {
 enum Stage {
     /// Waiting for the probe to be the clipboard's content (this many looks so far).
     Confirming(u32),
-    /// Waiting for the user to let go of `Alt` or `Win` (since when), as a paste does.
-    Releasing(Duration),
+    /// Waiting for the user to let go of `Alt`, `Win` and `Ctrl`, as a paste does.
+    Releasing(ReleaseWait),
     /// `Ctrl+C` is out; waiting for the clipboard to stop being the probe (looks so far).
     /// With what the Target answered once its text was read but not yet its marks.
     Answering(u32, Option<Over>),
@@ -162,10 +160,10 @@ impl<C: Clipboard + ClipboardText> PendingCapture<C> {
             return None;
         }
         loop {
-            match &self.stage {
-                &Stage::Confirming(looks) => {
+            match &mut self.stage {
+                &mut Stage::Confirming(looks) => {
                     if env.clipboard.write_confirmed(&self.written) {
-                        self.stage = Stage::Releasing(now);
+                        self.stage = Stage::Releasing(ReleaseWait::new(now));
                     } else if looks + 1 >= POLLS {
                         return self.restore(env, Grab::Unavailable, Over::Probe, None);
                     } else {
@@ -174,9 +172,9 @@ impl<C: Clipboard + ClipboardText> PendingCapture<C> {
                         return None;
                     }
                 }
-                &Stage::Releasing(since) => {
+                Stage::Releasing(wait) => {
                     let held = env.keyboard.held_modifiers();
-                    if (held.alt || held.win) && now.saturating_sub(since) < RELEASE_WAIT_CAP {
+                    if !wait.is_over(held, now) {
                         self.next_look = now + POLL_INTERVAL;
                         return None;
                     }
@@ -336,7 +334,7 @@ where
 #[cfg(test)]
 mod tests {
     use snipdeck_platform::{
-        keys::{Key, PasteKey},
+        keys::{Key, Modifiers, PasteKey},
         pipeline::Error,
         testing::{FakeClipboard, FakeKeyboard, FakeTiming},
     };
@@ -740,6 +738,26 @@ mod tests {
         w.clipboard.user_copies(text("newer"));
         assert!(matches!(finish(&mut w, &mut grab), Grab::Selection(_)));
         assert_eq!(held(&w), Some(Data::Text("newer".into())));
+    }
+
+    #[test]
+    fn a_ctrl_still_held_from_the_hotkey_is_waited_for() {
+        // Ctrl+Alt+C with Alt let go of first: the user's Ctrl is about to come up too, and the
+        // "c" would be typed over the selection.
+        let mut w = World::new();
+        w.clipboard.copy_arrives = Some((2, "chosen words".into()));
+        w.keyboard.held.ctrl = true;
+        let mut grab = PendingCapture::begin(&mut Env {
+            clipboard: &mut w.clipboard,
+            keyboard: &mut w.keyboard,
+            timing: &mut w.timing,
+        })
+        .expect("begun");
+        assert_eq!(poll(&mut w, &mut grab), None);
+        assert_eq!(w.keyboard.sent.len(), 0, "not with the user's Ctrl");
+        w.keyboard.held.ctrl = false;
+        assert!(matches!(finish(&mut w, &mut grab), Grab::Selection(_)));
+        assert_eq!(w.keyboard.sent, [copy_sequence(Modifiers::default())]);
     }
 
     /// A grab waiting for the user to let go of Alt, when `newer` gets on the clipboard.
