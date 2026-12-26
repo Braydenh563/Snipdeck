@@ -5,7 +5,7 @@
 //! lower-casing keeps `Straße` and `STRASSE`, or a composed and a decomposed `École`, apart.
 
 use rusqlite::{Connection, OptionalExtension, params};
-use snipdeck_core::{ItemId, ItemLabel, Name, Tag, TagId};
+use snipdeck_core::{Colour, ItemId, Name, Tag, TagId};
 use unicode_normalization::UnicodeNormalization as _;
 
 use crate::Error;
@@ -99,7 +99,7 @@ pub(crate) fn insert_tag(cx: &mut Ctx<'_>, tag: &Tag) -> Result<()> {
             id_bytes(tag.id),
             tag.name.as_str(),
             key(&tag.name),
-            tag.colour.map(ItemLabel::key),
+            tag.colour.map(Colour::key),
             tag.parent.map(id_bytes)
         ],
     )?;
@@ -119,7 +119,7 @@ pub(crate) fn update_tag(cx: &mut Ctx<'_>, tag: &Tag) -> Result<()> {
             id_bytes(tag.id),
             tag.name.as_str(),
             key(&tag.name),
-            tag.colour.map(ItemLabel::key),
+            tag.colour.map(Colour::key),
             tag.parent.map(id_bytes)
         ],
     )?;

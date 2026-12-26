@@ -2,7 +2,8 @@
 // `components.slint` so no unused-export warnings fire; only globals the Rust side sets and the
 // gallery windows (rendered by the screenshot tests) are exported.
 import { Button } from "components.slint";
-export { SystemLook, Palette, Fonts, AccentSteps } from "theme.slint";
+export { SystemLook, Palette, Fonts, AccentSteps, Hues, CustomHue, ListHue } from "theme.slint";
+export { HuePick } from "components/hue-picker.slint";
 
 export { ButtonGallery } from "gallery/buttons.slint";
 export { MenuNavGallery, ChooserNavGallery, LongMenuGallery, LongChooserGallery, PaletteNavGallery, BusyButtonGallery } from "gallery/nav.slint";

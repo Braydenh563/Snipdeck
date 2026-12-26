@@ -3,8 +3,7 @@
 use std::collections::BTreeSet;
 
 use snipdeck_core::{
-    Content, Format, Formats, Item, ItemKind, ItemLabel, ListId, Name, Placement, Tag, TagId,
-    Trigger,
+    Colour, Content, Format, Formats, Item, ItemKind, ListId, Name, Placement, Tag, TagId, Trigger,
 };
 use snipdeck_store::{
     BlobStore, GroupRepo, ItemRepo, Seat, TagRepo, Trashable, TriggerRepo,
@@ -817,7 +816,7 @@ struct Fields {
     tags: BTreeSet<TagId>,
     sensitive: bool,
     always_plain: bool,
-    label: Option<ItemLabel>,
+    label: Option<Colour>,
 }
 
 impl Fields {
@@ -895,7 +894,7 @@ fn renamed_colour(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use snipdeck_core::{ItemLabel, ListId, Timestamp};
+    use snipdeck_core::{Colour, ListId, Timestamp};
 
     fn item() -> Item {
         let at: Timestamp = "2026-10-17T10:30:00Z".parse().unwrap();
@@ -919,7 +918,7 @@ mod tests {
     fn a_label_only_change_is_a_colour_step() {
         let before = item();
         let mut after = before.clone();
-        after.label = Some(ItemLabel::Blue);
+        after.label = Some(Colour::Blue);
         let (action, changes) = edit_step(&before, &after, replaced(Some("hi")), None, None, None);
         assert_eq!(action, Action::Colour);
         assert_eq!(changes.len(), 1);
@@ -971,7 +970,7 @@ mod tests {
     fn only_the_fields_changed_since_opening_are_applied() {
         let opened = Fields::of(&item());
         let mut now = item();
-        now.label = Some(ItemLabel::Red);
+        now.label = Some(Colour::Red);
         now.tags.insert(TagId::generate());
         let elsewhere_tag = *now.tags.iter().next().unwrap();
         let mut edit = opened.clone();
@@ -980,11 +979,7 @@ mod tests {
         edit.tags.insert(added);
         edit.merge_onto(&opened, &mut now);
         assert_eq!(now.title, "Renamed");
-        assert_eq!(
-            now.label,
-            Some(ItemLabel::Red),
-            "colour set meanwhile stays"
-        );
+        assert_eq!(now.label, Some(Colour::Red), "colour set meanwhile stays");
         assert!(
             now.tags.contains(&elsewhere_tag),
             "tag added meanwhile stays"

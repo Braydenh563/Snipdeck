@@ -760,7 +760,7 @@ component FormatList inherits Rectangle {
 
 // A slider on a painted track (hue, brightness, alpha). `value` is 0..max; the host owns it. The hit area is
 // 24px tall (Space.hit-min); the painted track stays 12px, centred.
-component TrackSlider inherits Rectangle {
+export component TrackSlider inherits Rectangle {
     in property <float> value;
     in property <float> max-value: 100;
     in property <string> label;
@@ -871,7 +871,7 @@ component TrackSlider inherits Rectangle {
 
 // The square or wheel: the image, a ring at the colour, a drag and the arrow keys. Page Up and Page Down step the
 // brightness by ten percent in both modes.
-component Surface inherits Rectangle {
+export component Surface inherits Rectangle {
     in property <image> source;
     in property <float> marker-x;
     in property <float> marker-y;

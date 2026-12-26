@@ -351,10 +351,49 @@ ALTER TABLE key_ring ADD COLUMN history BLOB
     CHECK (history IS NULL OR (length(history) >= 5 AND substr(history, 1, 5) = CAST('SNKH1' AS BLOB)));
 ";
 
+/// Version 20: a colour is one of the nine names or any `#rrggbb` in lower case (`snipdeck-core`'s
+/// `Colour`), for lists, boards, groups, tags and items; items and tags gain `rose`.
+///
+/// A column's `CHECK` can't be widened in place, so each column is added again, copied over,
+/// dropped and renamed. Unlike the table rebuilds of V13 and V18 no table is dropped, so rows
+/// keep their ids and every index, trigger, foreign key and the search index stay as they are.
+pub(crate) const V20: &str = r"
+ALTER TABLE boards ADD COLUMN accent_any TEXT
+    CHECK (accent_any IS NULL OR accent_any IN ('blue', 'teal', 'green', 'amber', 'orange', 'red', 'rose', 'violet', 'slate')
+        OR accent_any GLOB '#[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]');
+UPDATE boards SET accent_any = accent;
+ALTER TABLE boards DROP COLUMN accent;
+ALTER TABLE boards RENAME COLUMN accent_any TO accent;
+ALTER TABLE lists ADD COLUMN accent_any TEXT
+    CHECK (accent_any IS NULL OR accent_any IN ('blue', 'teal', 'green', 'amber', 'orange', 'red', 'rose', 'violet', 'slate')
+        OR accent_any GLOB '#[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]');
+UPDATE lists SET accent_any = accent;
+ALTER TABLE lists DROP COLUMN accent;
+ALTER TABLE lists RENAME COLUMN accent_any TO accent;
+ALTER TABLE item_groups ADD COLUMN colour_any TEXT
+    CHECK (colour_any IS NULL OR colour_any IN ('blue', 'teal', 'green', 'amber', 'orange', 'red', 'rose', 'violet', 'slate')
+        OR colour_any GLOB '#[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]');
+UPDATE item_groups SET colour_any = colour;
+ALTER TABLE item_groups DROP COLUMN colour;
+ALTER TABLE item_groups RENAME COLUMN colour_any TO colour;
+ALTER TABLE tags ADD COLUMN colour_any TEXT
+    CHECK (colour_any IS NULL OR colour_any IN ('blue', 'teal', 'green', 'amber', 'orange', 'red', 'rose', 'violet', 'slate')
+        OR colour_any GLOB '#[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]');
+UPDATE tags SET colour_any = colour;
+ALTER TABLE tags DROP COLUMN colour;
+ALTER TABLE tags RENAME COLUMN colour_any TO colour;
+ALTER TABLE items ADD COLUMN label_any TEXT
+    CHECK (label_any IS NULL OR label_any IN ('blue', 'teal', 'green', 'amber', 'orange', 'red', 'rose', 'violet', 'slate')
+        OR label_any GLOB '#[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]');
+UPDATE items SET label_any = label;
+ALTER TABLE items DROP COLUMN label;
+ALTER TABLE items RENAME COLUMN label_any TO label;
+";
+
 #[cfg(test)]
 mod tests {
     use rusqlite::{Connection, params};
-    use snipdeck_core::{FormatKind, ItemKind, ListAccent, ListView};
+    use snipdeck_core::{Colour, FormatKind, ItemKind, ListView};
 
     fn db() -> Connection {
         let conn = Connection::open_in_memory().unwrap();
@@ -436,7 +475,7 @@ mod tests {
     fn every_stored_enum_key_is_accepted_and_unknown_keys_are_not() {
         let conn = db();
         board(&conn, 1, 1).unwrap();
-        for (i, accent) in ListAccent::ALL.iter().enumerate() {
+        for (i, accent) in Colour::NAMED.iter().enumerate() {
             conn.execute(
                 "INSERT INTO lists (id, board_id, name, accent, list_view, list_sort, rank, created_at, updated_at)
                  VALUES (?1, ?2, 'L', ?3, 'compact', 'manual', ?4, 0, 0)",

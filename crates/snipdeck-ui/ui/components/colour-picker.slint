@@ -1,7 +1,9 @@
-import { Theme, Space, Radius, Motion, ListHue, ListAccent, SystemLook } from "../theme.slint";
+import { Theme, Space, Radius, Motion, SystemLook, Hues } from "../theme.slint";
 import { Icons } from "../icons.slint";
 import { Icon } from "icon.slint";
 import { Swatch } from "swatch.slint";
+import { Button, ButtonVariant } from "button.slint";
+import { HuePick, HuePicker } from "hue-picker.slint";
 
 // The cell of the colour picker that means "no colour". Same size and states as `Swatch`.
 export component NoColour inherits Rectangle {
@@ -58,111 +60,250 @@ export component NoColour inherits Rectangle {
     }
 }
 
-// "No colour" and a set of hues as one radio group: one tab stop, Left / Right / Home / End choose. Used for a list's
-// colour (the nine list hues) and an item's colour label (eight of them).
-// `accent` is -1 for none, else the index into `hues`; `names` are the spoken colour names in that order.
+// "No colour", the nine named hues and the custom colours as one radio group: one tab stop, Left / Right / Home /
+// End choose. Under it, "More colours…" swaps the group for the small picker (`HuePicker`). Used for a list's, board's,
+// group's and tag's colour and an item's colour label. `accent` is a `Hues` number (-1 none).
 export component ColourPicker inherits Rectangle {
-    in property <[ListHue]> hues;
     in property <int> accent: -1;
     in property <string> label;
     in property <string> none-label;
-    in property <[string]> names;
     callback chosen(accent: int);
     // A click on the colour that is already chosen: nothing changes, but a popup can close.
     callback kept();
     // Off where choosing closes the dialog: the arrows then only move the ring, and Enter, Space or a click applies.
     in property <bool> apply-on-arrow: true;
-    // Where the arrows left the ring while they do not apply (-2: on the chosen colour).
-    property <int> moved: -2;
-    property <int> at: root.apply-on-arrow || root.moved == -2 ? root.accent : root.moved;
-    out property <bool> has-focus: scope.has-focus;
+    // The cell the arrows left the ring on while they do not apply (-1: the chosen one).
+    property <int> moved: -1;
+    out property <bool> has-focus: scope.has-focus || more.has-focus || root.editing;
+    out property <bool> editing: false;
+    // Off while the dialog holding the picker is closed: the small picker does not outlive it.
+    in property <bool> active: true;
+    // Counts up when the form is filled for another entity: a picker left open does not carry over, even where the
+    // colour is the same.
+    in property <int> fills;
+    // A save stopped on the picker's hex field: the form scrolls it into view.
+    callback wants-view();
+    property <int> fix-request: HuePick.fix-request;
+    changed fix-request => {
+        if (root.editing) {
+            root.wants-view();
+        }
+    }
+    // The custom colour an arrow or a click moved off, kept as a cell so that it can be chosen again.
+    property <int> left: -1;
+    property <int> custom: root.accent >= 9 ? root.accent : root.left;
+
+    function reset() {
+        if (root.editing) {
+            root.editing = false;
+            HuePick.picking = false;
+        }
+    }
+    changed active => {
+        root.reset();
+        root.left = -1;
+    }
+    changed accent => { root.reset(); }
+    changed fills => {
+        root.reset();
+        root.left = -1;
+    }
+
+    // The cells: "no colour", the named hues, the library's custom colours, then the chosen custom colour when it is
+    // none of those.
+    property <int> quick: Hues.quick.length;
+    pure function in-quick(i: int) -> bool {
+        return (root.quick > 0 && Hues.quick[0] == i) || (root.quick > 1 && Hues.quick[1] == i)
+            || (root.quick > 2 && Hues.quick[2] == i) || (root.quick > 3 && Hues.quick[3] == i)
+            || (root.quick > 4 && Hues.quick[4] == i) || (root.quick > 5 && Hues.quick[5] == i)
+            || (root.quick > 6 && Hues.quick[6] == i) || (root.quick > 7 && Hues.quick[7] == i);
+    }
+    property <bool> extra: root.custom >= 9 && !root.in-quick(root.custom);
+    property <int> count: 10 + root.quick + (root.extra ? 1 : 0);
+
+    pure function value(at: int) -> int {
+        return at == 0 ? -1 : at <= 9 ? at - 1 : at - 10 < root.quick ? Hues.quick[at - 10] : root.custom;
+    }
+    pure function cell-of(i: int) -> int {
+        if (i < 9) {
+            return i < 0 ? 0 : i + 1;
+        }
+        return root.quick > 0 && Hues.quick[0] == i ? 10 : root.quick > 1 && Hues.quick[1] == i ? 11
+            : root.quick > 2 && Hues.quick[2] == i ? 12 : root.quick > 3 && Hues.quick[3] == i ? 13
+            : root.quick > 4 && Hues.quick[4] == i ? 14 : root.quick > 5 && Hues.quick[5] == i ? 15
+            : root.quick > 6 && Hues.quick[6] == i ? 16 : root.quick > 7 && Hues.quick[7] == i ? 17
+            : 10 + root.quick;
+    }
+    property <int> at: root.apply-on-arrow || root.moved < 0 ? root.cell-of(root.accent) : root.moved;
 
     function pick(to: int) {
         if (to == root.accent) {
             root.kept();
         } else {
-            root.move(to);
-        }
-    }
-
-    function move(to: int) {
-        if (to >= -1 && to < root.hues.length && to != root.accent) {
+            root.left = root.custom;
             root.chosen(to);
         }
     }
 
     function step(to: int) {
-        if (root.apply-on-arrow) {
-            root.move(to);
-        } else if (to >= -1 && to < root.hues.length) {
+        if (to < 0 || to >= root.count) {
+            return;
+        }
+        if (!root.apply-on-arrow) {
             root.moved = to;
+        } else if (root.value(to) != root.accent) {
+            let value = root.value(to);
+            root.left = root.custom;
+            root.chosen(value);
         }
     }
 
-    // One cell per target ("no colour" and the hues), wrapped by the width the form gives: a larger text size makes
-    // the targets bigger, so fewer fit in a row and the grid grows downwards instead of past the window's edge.
+    // One cell per target, wrapped by the width the form gives: a larger text size makes the targets bigger, so
+    // fewer fit in a row and the grid grows downwards instead of past the window's edge.
     property <length> cell: Space.hit * SystemLook.text-scale;
     property <length> gap: Space.s1;
-    property <int> count: root.hues.length + 1;
     property <int> columns: max(1, floor((root.width + root.gap) / (root.cell + root.gap)));
     property <int> rows: ceil(root.count / root.columns);
+    property <length> grid-height: root.rows * root.cell + (root.rows - 1) * root.gap;
 
-    height: root.rows * root.cell + (root.rows - 1) * root.gap;
+    pure function column-x(at: int) -> length {
+        return mod(at, root.columns) * (root.cell + root.gap);
+    }
+    pure function row-y(at: int) -> length {
+        return floor(at / root.columns) * (root.cell + root.gap);
+    }
+
+    min-height: root.editing ? editor.min-height : root.grid-height + Space.s2 + more.height;
+    preferred-height: root.editing ? editor.preferred-height : root.grid-height + Space.s2 + more.height;
+    max-height: self.preferred-height;
     forward-focus: scope;
-    accessible-role: radio-group;
-    accessible-label: root.label;
-    // The reader's focus is the checked cell ("no colour" is the first), so the arrows' change is spoken.
-    accessible-delegate-focus: root.at + 1;
 
-    NoColour {
-        x: 0px;
+    // Declared before "More colours…", so Tab reaches the colours first; the keyboard's scope is inside the group, so
+    // that a reader finds the group when it has the focus.
+    Rectangle {
         y: 0px;
-        cell: root.cell;
-        label: root.none-label;
-        selected: root.accent == -1;
-        show-focus: scope.has-focus && root.at == -1;
-        clicked => { root.pick(-1); }
-    }
-    for h[i] in root.hues: Swatch {
-        x: mod(i + 1, root.columns) * (root.cell + root.gap);
-        y: floor((i + 1) / root.columns) * (root.cell + root.gap);
-        cell: root.cell;
-        hue: h;
-        label: root.names[i];
-        selected: i == root.accent;
-        keyboard-focusable: false;
-        show-focus: scope.has-focus && i == root.at;
-        clicked => { root.pick(i); }
+        height: root.editing ? 0px : root.grid-height;
+        visible: !root.editing;
+        accessible-role: radio-group;
+        accessible-label: root.label;
+        // The reader's focus is the checked cell ("no colour" is the first), so the arrows' change is spoken.
+        accessible-delegate-focus: root.at;
+
+        NoColour {
+            x: 0px;
+            y: 0px;
+            cell: root.cell;
+            label: root.none-label;
+            selected: root.accent == -1;
+            show-focus: scope.has-focus && root.at == 0;
+            clicked => { root.pick(-1); }
+        }
+        for h[i] in Hues.named: Swatch {
+            x: root.column-x(i + 1);
+            y: root.row-y(i + 1);
+            cell: root.cell;
+            hue: h;
+            label: Hues.name(i);
+            selected: i == root.accent;
+            keyboard-focusable: false;
+            show-focus: scope.has-focus && root.at == i + 1;
+            clicked => { root.pick(i); }
+        }
+        for q[k] in Hues.quick: Swatch {
+            x: root.column-x(10 + k);
+            y: root.row-y(10 + k);
+            cell: root.cell;
+            fill: Hues.chip(q);
+            check-tint: Hues.on(q);
+            outlined: true;
+            label: Hues.name(q);
+            selected: q == root.accent;
+            keyboard-focusable: false;
+            show-focus: scope.has-focus && root.at == 10 + k;
+            clicked => { root.pick(q); }
+        }
+        if root.extra: Swatch {
+            x: root.column-x(10 + root.quick);
+            y: root.row-y(10 + root.quick);
+            cell: root.cell;
+            fill: Hues.chip(root.custom);
+            check-tint: Hues.on(root.custom);
+            outlined: true;
+            label: Hues.name(root.custom);
+            selected: root.custom == root.accent;
+            keyboard-focusable: false;
+            show-focus: scope.has-focus && root.at == 10 + root.quick;
+            clicked => { root.pick(root.custom); }
+        }
+
+        scope := FocusScope {
+            width: 0px;
+            height: 0px;
+            enabled: !root.editing;
+            focus-on-click: false;
+            key-pressed(event) => {
+                if (event.text == Key.RightArrow || event.text == Key.DownArrow) {
+                    root.step(root.at + 1);
+                    return accept;
+                }
+                if (event.text == Key.LeftArrow || event.text == Key.UpArrow) {
+                    root.step(root.at - 1);
+                    return accept;
+                }
+                if (event.text == Key.Home) {
+                    root.step(0);
+                    return accept;
+                }
+                if (event.text == Key.End) {
+                    root.step(root.count - 1);
+                    return accept;
+                }
+                if (!root.apply-on-arrow && (event.text == Key.Return || event.text == " ")) {
+                    root.pick(root.value(root.at));
+                    return accept;
+                }
+                return reject;
+            }
+            focus-changed-event => {
+                if (!self.has-focus) {
+                    root.moved = -1;
+                }
+            }
+        }
     }
 
-    scope := FocusScope {
-        focus-on-click: false;
-        key-pressed(event) => {
-            if (event.text == Key.RightArrow || event.text == Key.DownArrow) {
-                root.step(root.at + 1);
-                return accept;
-            }
-            if (event.text == Key.LeftArrow || event.text == Key.UpArrow) {
-                root.step(root.at - 1);
-                return accept;
-            }
-            if (event.text == Key.Home) {
-                root.step(-1);
-                return accept;
-            }
-            if (event.text == Key.End) {
-                root.step(root.hues.length - 1);
-                return accept;
-            }
-            if (!root.apply-on-arrow && (event.text == Key.Return || event.text == " ")) {
-                root.pick(root.at);
-                return accept;
-            }
-            return reject;
+    more := Button {
+        x: 0px;
+        y: root.grid-height + Space.s2;
+        width: self.preferred-width;
+        visible: !root.editing;
+        enabled: !root.editing;
+        variant: ButtonVariant.ghost;
+        text: @tr("More colours…");
+        clicked => {
+            HuePick.touched = false;
+            HuePick.open(Hues.chip(max(0, root.accent)));
+            root.editing = true;
+            HuePick.picking = true;
         }
-        focus-changed-event => {
-            if (!self.has-focus) {
-                root.moved = -2;
+    }
+
+    editor := VerticalLayout {
+        y: 0px;
+        height: parent.height;
+        if root.editing: HuePicker {
+            done(i) => {
+                root.editing = false;
+                HuePick.picking = false;
+                scope.focus();
+                if (i >= 0) {
+                    root.pick(i);
+                }
+            }
+            cancelled => {
+                root.editing = false;
+                HuePick.picking = false;
+                more.focus();
             }
         }
     }

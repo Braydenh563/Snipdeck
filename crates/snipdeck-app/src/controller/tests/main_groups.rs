@@ -241,7 +241,7 @@ fn label_first_rows_red(w: &mut World, n: usize) {
             _ => None,
         })
         .collect();
-    w.ctl.label_items(&ids, Some(snipdeck_core::ItemLabel::Red));
+    w.ctl.label_items(&ids, Some(snipdeck_core::Colour::Red));
 }
 
 #[test]
@@ -249,7 +249,7 @@ fn ctrl_g_under_a_colour_filter_groups_nothing_because_no_header_could_show() {
     let mut w = open_replies();
     label_first_rows_red(&mut w, 2);
     w.ctl
-        .main_set_label_filter(Some(snipdeck_core::ItemLabel::Red));
+        .main_set_label_filter(Some(snipdeck_core::Colour::Red));
     assert_eq!(shape(&mut w).len(), 2, "the filter shows two rows");
     w.ctl.main_select(0, SelectMode::Replace);
     w.ctl.main_select(1, SelectMode::Toggle);
@@ -273,7 +273,7 @@ fn a_refused_ctrl_g_under_a_colour_filter_leaves_the_existing_group_and_its_undo
     w.ctl.main_group_rename_ended();
     label_first_rows_red(&mut w, 1);
     w.ctl
-        .main_set_label_filter(Some(snipdeck_core::ItemLabel::Red));
+        .main_set_label_filter(Some(snipdeck_core::Colour::Red));
     w.ctl.main_select(0, SelectMode::Replace);
     w.ctl.main_group_marked(0);
     w.ctl.main_set_label_filter(None);
@@ -520,7 +520,7 @@ fn ctrl_g_refusals_say_why() {
     let mut w = open_replies();
     label_first_rows_red(&mut w, 2);
     w.ctl
-        .main_set_label_filter(Some(snipdeck_core::ItemLabel::Red));
+        .main_set_label_filter(Some(snipdeck_core::Colour::Red));
     w.ctl.main_select(0, SelectMode::Replace);
     w.ctl.main_group_marked(0);
     assert_eq!(toast_message(&mut w), Some(ToastMessage::GroupColourFilter));
@@ -783,12 +783,12 @@ fn a_drop_past_a_group_onto_a_loose_row_stays_outside_the_group() {
 
 #[test]
 fn a_drop_under_a_filter_goes_into_the_group_of_the_card_it_lands_on() {
-    use snipdeck_core::ItemLabel;
+    use snipdeck_core::Colour;
     let mut w = open_replies();
     let ids = w.ids.clone();
-    w.ctl.label_items(&[ids[1], ids[2]], Some(ItemLabel::Red));
+    w.ctl.label_items(&[ids[1], ids[2]], Some(Colour::Red));
     group_first_two(&mut w); // [Group] One Two Three Greeting; Two and Three are red
-    w.ctl.main_set_label_filter(Some(ItemLabel::Red));
+    w.ctl.main_set_label_filter(Some(Colour::Red));
     assert_eq!(shape(&mut w).len(), 2, "Two and Three, no header");
     w.ctl.main_drop_row(1, 0);
     w.ctl.main_set_label_filter(None);

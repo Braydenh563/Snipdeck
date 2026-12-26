@@ -6,7 +6,8 @@
 
 use std::{collections::HashMap, sync::LazyLock};
 
-use snipdeck_core::{ItemLabel, ListAccent};
+use snipdeck_colour::Rgba8;
+use snipdeck_core::Colour;
 
 const PALETTE_JSON: &str = include_str!("../../../design/tokens/palette.json");
 
@@ -41,17 +42,58 @@ pub fn primitive(name: &str) -> Option<[u8; 3]> {
     PRIMITIVES.get(name).copied()
 }
 
-/// The colour of a list's accent: step 600 on light, step 400 on dark. A list without an accent
-/// is slate.
+/// The colour a mark in `accent` is drawn in (tab underline, dot, bar, icon): a named hue is
+/// step 600 on light and step 400 on dark; a custom colour is itself, or the nearest shade of its
+/// hue that reads ([`readable`]). Without an accent it is slate.
 #[must_use]
-pub fn list_color(accent: Option<ListAccent>, dark: bool) -> slint::Color {
-    let hue = accent.unwrap_or(ListAccent::Slate).key();
-    let step = if dark { 400 } else { 600 };
-    let [r, g, b] = PRIMITIVES
-        .get(&format!("{hue}-{step}"))
-        .copied()
-        .unwrap_or([0x7C, 0x7A, 0x76]);
+pub fn list_color(accent: Option<Colour>, dark: bool) -> slint::Color {
+    let [r, g, b] = match accent.unwrap_or(Colour::Slate) {
+        Colour::Custom(rgb) => readable(rgb, dark),
+        named => PRIMITIVES
+            .get(&format!("{named}-{}", if dark { 400 } else { 600 }))
+            .copied()
+            .unwrap_or([0x7C, 0x7A, 0x76]),
+    };
     slint::Color::from_rgb_u8(r, g, b)
+}
+
+/// The surfaces a colour mark is drawn on.
+const MARK_BACKGROUNDS: [&str; 7] = [
+    "bg.app",
+    "bg.surface",
+    "bg.sunken",
+    "bg.hover",
+    "bg.selected",
+    "bg.overlay",
+    "bg.overlay-hover",
+];
+
+/// `rgb`, or, when it does not keep [`ICON_MIN_CONTRAST`] on every surface of the theme, the
+/// colour of the same hue and chroma whose lightness is moved the least to keep it.
+#[must_use]
+pub fn readable(rgb: [u8; 3], dark: bool) -> [u8; 3] {
+    let backgrounds: Vec<[u8; 3]> = MARK_BACKGROUNDS
+        .iter()
+        .filter_map(|name| theme_token(dark, name))
+        .collect();
+    // The hardest surface is the one nearest the marks: the darkest on light, the lightest on
+    // dark. A colour that reads there reads on the others.
+    let luminance = |bg: &[u8; 3]| crate::accent::contrast(*bg, [0, 0, 0]);
+    let by_luminance = |a: &&[u8; 3], b: &&[u8; 3]| luminance(a).total_cmp(&luminance(b));
+    let hardest = if dark {
+        backgrounds.iter().max_by(by_luminance)
+    } else {
+        backgrounds.iter().min_by(by_luminance)
+    };
+    let Some(&[r, g, b]) = hardest else {
+        return rgb;
+    };
+    snipdeck_colour::nearest_passing(
+        Rgba8::rgb(rgb[0], rgb[1], rgb[2]),
+        Rgba8::rgb(r, g, b),
+        ICON_MIN_CONTRAST,
+    )
+    .map_or(rgb, |c| [c.r, c.g, c.b])
 }
 
 /// The least contrast a list's colour needs against a sidebar row to tint its icon (WCAG 1.4.11).
@@ -83,27 +125,10 @@ fn tint_over(c: slint::Color, bgs: &[[u8; 3]]) -> slint::Color {
     }
 }
 
-/// The colour that tints a tag's icon in the sidebar: its item colour, when it reads there (the
-/// item colours are the list hues of the same names).
-#[must_use]
-pub fn tag_icon_tint(colour: Option<ItemLabel>, dark: bool) -> slint::Color {
-    let accent = colour.map(|c| match c {
-        ItemLabel::Blue => ListAccent::Blue,
-        ItemLabel::Teal => ListAccent::Teal,
-        ItemLabel::Green => ListAccent::Green,
-        ItemLabel::Amber => ListAccent::Amber,
-        ItemLabel::Orange => ListAccent::Orange,
-        ItemLabel::Red => ListAccent::Red,
-        ItemLabel::Violet => ListAccent::Violet,
-        ItemLabel::Slate => ListAccent::Slate,
-    });
-    list_icon_tint(accent, dark)
-}
-
-/// The colour that tints a list's icon in the sidebar: the list colour when it reads against the
+/// The colour that tints a list's, board's or tag's icon in the sidebar: the colour when it reads against the
 /// row at rest, hovered and selected, otherwise transparent (the default icon colour).
 #[must_use]
-pub fn list_icon_tint(accent: Option<ListAccent>, dark: bool) -> slint::Color {
+pub fn list_icon_tint(accent: Option<Colour>, dark: bool) -> slint::Color {
     let bgs: Vec<[u8; 3]> = ["bg.app", "bg.hover", "bg.selected"]
         .iter()
         .filter_map(|name| theme_token(dark, name))
@@ -116,7 +141,7 @@ pub fn list_icon_tint(accent: Option<ListAccent>, dark: bool) -> slint::Color {
 /// transparent, which the Panel reads as "use the theme accent". A list without an accent is the
 /// accent too.
 #[must_use]
-pub fn grip_tint(accent: Option<ListAccent>, dark: bool) -> slint::Color {
+pub fn grip_tint(accent: Option<Colour>, dark: bool) -> slint::Color {
     let Some(accent) = accent else {
         return slint::Color::from_argb_u8(0, 0, 0, 0);
     };
@@ -128,7 +153,7 @@ pub fn grip_tint(accent: Option<ListAccent>, dark: bool) -> slint::Color {
 /// [`ICON_MIN_CONTRAST`] against the strip's fill at rest and hovered, otherwise transparent (the
 /// strip then wears the theme accent). A list without an accent is the accent too.
 #[must_use]
-pub fn dock_tint(accent: Option<ListAccent>, dark: bool) -> slint::Color {
+pub fn dock_tint(accent: Option<Colour>, dark: bool) -> slint::Color {
     let Some(accent) = accent else {
         return slint::Color::from_argb_u8(0, 0, 0, 0);
     };
@@ -143,7 +168,7 @@ pub fn dock_tint(accent: Option<ListAccent>, dark: bool) -> slint::Color {
 /// [`ICON_MIN_CONTRAST`] against the row at rest, hovered and selected (the same rule as a sidebar
 /// icon, [`list_icon_tint`]); otherwise transparent, which the row reads as "use the accent".
 #[must_use]
-pub fn row_bar_tint(accent: Option<ListAccent>, dark: bool) -> slint::Color {
+pub fn row_bar_tint(accent: Option<Colour>, dark: bool) -> slint::Color {
     if accent.is_none() {
         return slint::Color::from_argb_u8(0, 0, 0, 0);
     }
@@ -154,28 +179,15 @@ pub fn row_bar_tint(accent: Option<ListAccent>, dark: bool) -> slint::Color {
 mod tests {
     use super::*;
 
-    /// The one named palette: the nine list hues. Item labels and accents offer subsets, under the
-    /// same keys and names, and every key they store is one of these.
+    /// Every named hue is a palette primitive, and the accent choices are named hues.
     #[test]
-    fn labels_and_accents_are_subsets_of_the_one_named_palette() {
+    fn named_colours_and_accent_presets_are_the_one_named_palette() {
         use crate::accent::AccentChoice;
-        use snipdeck_core::ItemLabel;
-        let palette: Vec<&str> = ListAccent::ALL.iter().map(|a| a.key()).collect();
-        assert_eq!(
-            palette,
-            [
-                "blue", "teal", "green", "amber", "orange", "red", "rose", "violet", "slate"
-            ]
-        );
-        // Labels: all but Rose (the library file restricts the stored keys), same names and colours.
-        let labels: Vec<&str> = ItemLabel::ALL.iter().map(|l| l.key()).collect();
-        assert_eq!(labels.len(), 8);
-        for label in ItemLabel::ALL {
-            let key = label.key();
-            assert!(palette.contains(&key), "{key}");
-            let _hue: ListAccent = key.parse().expect("a list hue with the label key");
+        for named in Colour::NAMED {
+            for step in [400, 600] {
+                assert!(primitive(&format!("{named}-{step}")).is_some(), "{named}");
+            }
         }
-        assert!(!labels.contains(&"rose"));
         // Accents: six presets under the palette's keys; their stored ids stay the kebab names.
         for choice in AccentChoice::ALL {
             let stored = serde_json::to_string(&choice).expect("json");
@@ -185,8 +197,51 @@ mod tests {
             });
             assert_eq!(stored, format!("\"{key}\""));
             if choice != AccentChoice::Windows {
-                assert!(palette.contains(&key), "{key}");
+                assert!(key.parse::<Colour>().is_ok(), "{key}");
             }
+        }
+    }
+
+    #[test]
+    fn a_custom_colour_keeps_three_to_one_on_every_surface_in_both_themes() {
+        let samples = [
+            [255, 255, 255],
+            [0, 0, 0],
+            [128, 128, 128],
+            [255, 255, 0],
+            [0, 0, 255],
+        ];
+        for dark in [false, true] {
+            for rgb in samples {
+                let shown = readable(rgb, dark);
+                for name in MARK_BACKGROUNDS {
+                    let bg = theme_token(dark, name).expect(name);
+                    let ratio = crate::accent::contrast(shown, bg);
+                    assert!(ratio >= 3.0, "{rgb:?} dark={dark} on {name}: {ratio}");
+                }
+                // One that reads already is drawn as chosen.
+                let passes = MARK_BACKGROUNDS
+                    .iter()
+                    .filter_map(|name| theme_token(dark, name))
+                    .all(|bg| crate::accent::contrast(rgb, bg) >= 3.0);
+                if passes {
+                    assert_eq!(shown, rgb, "dark={dark}");
+                }
+                let colour = Some(Colour::Custom(rgb));
+                assert_ne!(list_icon_tint(colour, dark).alpha(), 0, "{rgb:?}");
+                assert_ne!(grip_tint(colour, dark).alpha(), 0, "{rgb:?}");
+                assert_ne!(dock_tint(colour, dark).alpha(), 0, "{rgb:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_colour_that_is_moved_keeps_its_hue() {
+        let hue = |[r, g, b]: [u8; 3]| snipdeck_colour::to_oklch(Rgba8::rgb(r, g, b)).h;
+        for (rgb, dark) in [([255, 255, 0], false), ([0, 0, 255], true)] {
+            let shown = readable(rgb, dark);
+            assert_ne!(shown, rgb);
+            assert!((hue(shown) - hue(rgb)).abs() < 8.0, "{rgb:?} -> {shown:?}");
         }
     }
 
@@ -194,7 +249,7 @@ mod tests {
     fn a_list_icon_is_tinted_only_where_it_keeps_three_to_one() {
         let mut tinted = 0;
         for dark in [false, true] {
-            for &accent in ListAccent::ALL {
+            for accent in Colour::NAMED {
                 let tint = list_icon_tint(Some(accent), dark);
                 if tint.alpha() == 0 {
                     continue;
@@ -227,11 +282,11 @@ mod tests {
     #[test]
     fn light_uses_step_600_and_dark_step_400() {
         assert_eq!(
-            list_color(Some(ListAccent::Teal), false),
+            list_color(Some(Colour::Teal), false),
             slint::Color::from_rgb_u8(0x04, 0x84, 0x84)
         );
         assert_eq!(
-            list_color(Some(ListAccent::Teal), true),
+            list_color(Some(Colour::Teal), true),
             slint::Color::from_rgb_u8(0x59, 0xBD, 0xBD)
         );
     }
@@ -240,14 +295,14 @@ mod tests {
     fn every_accent_resolves_from_the_palette_file() {
         let fallback = slint::Color::from_rgb_u8(0x7C, 0x7A, 0x76);
         for accent in [
-            ListAccent::Blue,
-            ListAccent::Teal,
-            ListAccent::Green,
-            ListAccent::Amber,
-            ListAccent::Orange,
-            ListAccent::Red,
-            ListAccent::Rose,
-            ListAccent::Violet,
+            Colour::Blue,
+            Colour::Teal,
+            Colour::Green,
+            Colour::Amber,
+            Colour::Orange,
+            Colour::Red,
+            Colour::Rose,
+            Colour::Violet,
         ] {
             for dark in [false, true] {
                 assert_ne!(
@@ -263,7 +318,7 @@ mod tests {
     fn no_accent_is_slate() {
         assert_eq!(
             list_color(None, false),
-            list_color(Some(ListAccent::Slate), false)
+            list_color(Some(Colour::Slate), false)
         );
     }
 
@@ -417,7 +472,7 @@ mod tests {
         for dark in [false, true] {
             let bg = theme_token(dark, "bg.app").expect("bg.app");
             let mut tinted = 0;
-            for accent in ListAccent::ALL.iter().copied() {
+            for accent in Colour::NAMED {
                 let c = grip_tint(Some(accent), dark);
                 if c.alpha() == 0 {
                     // Fell back: the list colour really would not have read.
@@ -446,7 +501,7 @@ mod tests {
                 .filter_map(|n| theme_token(dark, n))
                 .collect();
             assert_eq!(bgs.len(), 3);
-            for accent in ListAccent::ALL.iter().copied() {
+            for accent in Colour::NAMED {
                 let c = row_bar_tint(Some(accent), dark);
                 let own = list_color(Some(accent), dark);
                 let reads = bgs.iter().all(|bg| {
@@ -468,7 +523,7 @@ mod tests {
                 .collect();
             assert_eq!(bgs.len(), 2);
             let mut tinted = 0;
-            for accent in ListAccent::ALL.iter().copied() {
+            for accent in Colour::NAMED {
                 let c = dock_tint(Some(accent), dark);
                 let own = list_color(Some(accent), dark);
                 let reads = bgs.iter().all(|bg| {

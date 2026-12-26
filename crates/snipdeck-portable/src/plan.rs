@@ -17,9 +17,9 @@
 use std::collections::{BTreeSet, HashMap, HashSet};
 
 use snipdeck_core::{
-    BlobRef, Board, BoardId, Content, FileEntry, Format, FormatKind, Formats, Group, GroupId, Item,
-    ItemId, ItemKind, ItemLabel, List, ListAccent, ListIcon, ListId, ListView, MAX_GROUP_DEPTH,
-    Name, Placement, Sort, Tag, TagId, Timestamp, Trigger,
+    BlobRef, Board, BoardId, Colour, Content, FileEntry, Format, FormatKind, Formats, Group,
+    GroupId, Item, ItemId, ItemKind, List, ListIcon, ListId, ListView, MAX_GROUP_DEPTH, Name,
+    Placement, Sort, Tag, TagId, Timestamp, Trigger,
 };
 use snipdeck_store::crypto::{DataKey, Slot};
 use snipdeck_store::{
@@ -145,7 +145,7 @@ pub(crate) struct PlanItem {
     pub pinned: bool,
     pub sensitive: bool,
     pub always_plain: bool,
-    pub label: Option<ItemLabel>,
+    pub label: Option<Colour>,
     /// Index into [`PlanList::groups`].
     pub group: Option<usize>,
     /// The typed trigger; dropped with a note if another item already has it.
@@ -206,7 +206,7 @@ pub(crate) struct PlanGroup {
     pub origin: Option<GroupId>,
     pub name: Name,
     pub collapsed: bool,
-    pub colour: Option<ListAccent>,
+    pub colour: Option<Colour>,
     /// The group it is nested in, an index into [`PlanList::groups`] (always an earlier one).
     pub parent: Option<usize>,
 }
@@ -216,7 +216,7 @@ pub(crate) struct PlanList {
     /// The list's id in the archive it came from (see [`PlanItem::origin`]).
     pub origin: Option<ListId>,
     pub name: Name,
-    pub accent: Option<ListAccent>,
+    pub accent: Option<Colour>,
     pub icon: Option<ListIcon>,
     pub view: ListView,
     pub sort: Sort,
@@ -249,7 +249,7 @@ pub(crate) struct PlanBoard {
     /// The board's id in the archive it came from (see [`PlanItem::origin`]).
     pub origin: Option<snipdeck_core::BoardId>,
     pub name: Name,
-    pub accent: Option<ListAccent>,
+    pub accent: Option<Colour>,
     pub icon: Option<ListIcon>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
@@ -260,7 +260,7 @@ pub(crate) struct PlanBoard {
 pub(crate) struct Plan {
     pub tags: Vec<Name>,
     /// The colour of each tag, by the same index; a tag past the end has none.
-    pub tag_colours: Vec<Option<ItemLabel>>,
+    pub tag_colours: Vec<Option<Colour>>,
     /// The tag each tag is nested under, as an index into `tags`; a tag past the end is top-level.
     pub tag_parents: Vec<Option<usize>>,
     pub boards: Vec<PlanBoard>,
@@ -1535,6 +1535,12 @@ mod tests {
         }
         fn all_items(&self) -> snipdeck_store::Result<Vec<Item>> {
             self.0.all_items()
+        }
+        fn custom_colours(
+            &self,
+            limit: usize,
+        ) -> snipdeck_store::Result<Vec<snipdeck_core::Colour>> {
+            self.0.custom_colours(limit)
         }
         fn plain_formats(&self) -> snipdeck_store::Result<Vec<(ItemId, Formats)>> {
             self.0.plain_formats()

@@ -1,0 +1,149 @@
+import { Theme, Type, Space, Radius, SystemLook, Fonts } from "../theme.slint";
+import { Surface, TrackSlider } from "../colours.slint";
+import { Button, ButtonVariant } from "button.slint";
+import { TextField } from "text_field.slint";
+
+// The colour being picked under "More colours…". The host answers the callbacks and sets the properties
+// (`snipdeck-app`'s `hues`); only one picker is open in a window at a time.
+export global HuePick {
+    in property <image> surface;
+    // 0 to 360, 0 to 100, 0 to 100: where the slider and the ring in the square sit.
+    in property <float> hue;
+    in property <float> sat;
+    in property <float> bri;
+    // What the hex field shows. It is the colour taken, when it reads as one (`valid`).
+    in-out property <string> hex;
+    in property <bool> valid: true;
+    in property <color> chip;
+    // Start from `start`.
+    callback open(start: color);
+    callback surface-moved(x: float, y: float);
+    callback nudged(dx: int, dy: int);
+    callback paged(percent: int);
+    callback hue-moved(hue: float);
+    callback typed(text: string);
+    // A picker is open with a colour not yet taken: a form that saves now takes it first.
+    in-out property <bool> picking: false;
+    // The user has changed something since it opened. Untouched, it takes nothing: the old colour (a name, or
+    // none) stays.
+    in-out property <bool> touched: false;
+    // A save met a hex field that holds no colour: counts up, so that the open picker takes the focus to it.
+    in-out property <int> fix-request: 0;
+    // The `Hues` number of the picked colour, or -1 when the field holds none.
+    callback take() -> int;
+}
+
+// The small picker: the Colours tab's square and hue slider, a hex field, a preview, Cancel and OK. Enter is OK,
+// Esc is Cancel.
+export component HuePicker inherits Rectangle {
+    callback done(index: int);
+    callback cancelled();
+
+    function take() {
+        if (!HuePick.touched) {
+            root.done(-1);
+        } else if (HuePick.valid) {
+            root.done(HuePick.take());
+        }
+    }
+
+    property <int> focus-square;
+    init => {
+        root.focus-square += 1;
+    }
+
+    property <int> fix-request: HuePick.fix-request;
+    changed fix-request => { hex-field.focus(); }
+
+    // In a short dialog the square gives up height, so that OK and Cancel stay on screen.
+    min-height: body.min-height;
+    preferred-height: body.preferred-height;
+    max-height: self.preferred-height;
+    accessible-role: groupbox;
+    accessible-label: @tr("More colours");
+
+    keys := FocusScope {
+        focus-on-click: false;
+        key-pressed(event) => {
+            if (event.text == Key.Escape) {
+                root.cancelled();
+                return accept;
+            }
+            if (event.text == Key.Return) {
+                // A held Enter is the one that opened the picker: it takes nothing.
+                if (!event.repeat) {
+                    root.take();
+                }
+                return accept;
+            }
+            return reject;
+        }
+        body := VerticalLayout {
+            spacing: Space.s2;
+            Surface {
+                // Capped: the square is aimed at, not read, and at 225 % text it pushed OK off a 640px window.
+                preferred-height: 120px * min(SystemLook.text-scale, 1.5);
+                max-height: self.preferred-height;
+                min-height: 32px;
+                vertical-stretch: 1;
+                source: HuePick.surface;
+                focus-request: root.focus-square;
+                marker-x: HuePick.sat / 100;
+                marker-y: 1 - HuePick.bri / 100;
+                axis-value: HuePick.bri;
+                label: @tr("Saturation and brightness");
+                value-text: @tr("saturation {} percent, brightness {} percent", round(HuePick.sat), round(HuePick.bri));
+                moved(x, y, done) => { HuePick.touched = true; HuePick.surface-moved(x, y); }
+                nudged(dx, dy) => { HuePick.touched = true; HuePick.nudged(dx, dy); }
+                paged(d) => { HuePick.touched = true; HuePick.paged(d); }
+            }
+            TrackSlider {
+                label: @tr("Hue");
+                value: HuePick.hue;
+                max-value: 360;
+                value-text: @tr("{} degrees", round(HuePick.hue));
+                track: @linear-gradient(90deg, #ff0000 0%, #ffff00 16.67%, #00ff00 33.33%, #00ffff 50%, #0000ff 66.67%, #ff00ff 83.33%, #ff0000 100%);
+                moved(v) => { HuePick.touched = true; HuePick.hue-moved(v); }
+            }
+            HorizontalLayout {
+                spacing: Space.s2;
+                VerticalLayout {
+                    alignment: end;
+                    Rectangle {
+                        width: Space.hit * SystemLook.text-scale;
+                        height: self.width;
+                        border-radius: Radius.md;
+                        border-width: 1px;
+                        border-color: Theme.border-strong;
+                        background: HuePick.chip;
+                        accessible-role: image;
+                        accessible-label: @tr("Preview of {}", HuePick.hex);
+                    }
+                }
+                hex-field := TextField {
+                    horizontal-stretch: 1;
+                    label: @tr("Hex colour");
+                    text <=> HuePick.hex;
+                    monospace: true;
+                    error: HuePick.valid ? "" : @tr("Type a colour like #3a7bd5");
+                    edited(text) => { HuePick.touched = true; HuePick.typed(text); }
+                    accepted => { root.take(); }
+                }
+            }
+            HorizontalLayout {
+                alignment: end;
+                spacing: Space.s2;
+                Button {
+                    text: @tr("Cancel");
+                    clicked => { root.cancelled(); }
+                }
+                Button {
+                    variant: ButtonVariant.primary;
+                    text: @tr("OK");
+                    enabled: HuePick.valid;
+                    clicked => { root.take(); }
+                }
+            }
+        }
+    }
+}

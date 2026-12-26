@@ -252,7 +252,7 @@ the right of the sidebar header (or `Ctrl+B`) folds the sidebar to a narrow rail
   board (Manage boards writes "(default)" after its name) and cannot be deleted; make other boards to group things. Deleting another board moves it, its lists and
   its items to the Trash, and **Undo** or **Restore** brings them all back. In the Trash a board and a list have
   their own icon and a note, so they do not look like snippets.
-- **Lists.** Add a list with **Add list** in the sidebar, or the **+** tab in the Panel. **Edit list** sets the name, a colour, an icon and the sort (see *Sort and filter* below). Move a list with `Alt+Up` or `Alt+Down` while it is selected in the sidebar.
+- **Lists.** Add a list with **Add list** in the sidebar, or the **+** tab in the Panel. **Edit list** sets the name, a colour (see *Colour labels and list icons*), an icon and the sort (see *Sort and filter* below). Move a list with `Alt+Up` or `Alt+Down` while it is selected in the sidebar.
 - **Sort and filter.** The toolbar of the Main window has **Sort by** and **Filter** buttons. Sort by is one menu for
   every view (a list, All items, Pinned and a tag): Manual, Name, Created, Modified, Most used or Recently used,
   and **Reverse order**. Each view keeps its own choice; items never used come last. Filter combines kind (Text,
@@ -270,7 +270,7 @@ the right of the sidebar header (or `Ctrl+B`) folds the sidebar to a narrow rail
   - **Fold or unfold a group.** Click the header, or press `Left` to fold and `Right` to unfold. `Enter` toggles it
     (in the Panel `Space` does too). A folded group hides its items and stays folded.
   - **Rename.** Press `F2` on the header, press `Ctrl+G` on it with nothing selected, or choose **Rename group**.
-  - **Colour (Main window).** Choose **Group colour…** from the header's menu and pick one of nine colours, or none.
+  - **Colour (Main window).** Choose **Group colour…** from the header's menu and pick a colour, or none.
     The colour shows as a dot before the name and is read out with it; `Ctrl+Z` takes it back.
   - **Ungroup or delete.** **Ungroup** dissolves the group and keeps its items. **Delete group** (or `Delete`
     on the header) moves the group and its items to the Trash, and `Ctrl+Z` brings them all back in one step. It
@@ -316,8 +316,8 @@ the right of the sidebar header (or `Ctrl+B`) folds the sidebar to a narrow rail
   starts with the list name. Each item follows, with its title when it has one, and a line of dashes between
   items. Images, files and sensitive items are left out, because the file is plain text.
 - **Tags.** Choose **Tags…** to tick the tags of the selected items. Delete a tag from the sidebar; its items
-  stay. New tags are made in the item editor. In **Manage tags** each tag has a colour button (one of the eight
-  item colours, shown as a dot in the sidebar and here). Renaming a tag to a name that exists offers **Merge**:
+  stay. New tags are made in the item editor. In **Manage tags** each tag has a colour button (any colour,
+  shown as a dot in the sidebar and here). Renaming a tag to a name that exists offers **Merge**:
   every item gets the other tag and the renamed one is deleted; `Ctrl+Z` undoes it.
   **Nest tags.** The arrow button on a tag in **Manage tags** opens "Nest tag under": pick another tag (or the
   top level) and the tag, with the tags already under it, moves there. The sidebar shows nested tags indented
@@ -341,7 +341,11 @@ the right of the sidebar header (or `Ctrl+B`) folds the sidebar to a narrow rail
 
 ### Colour labels and list icons
 
-- **Colour label.** In the item editor, choose one of eight named colours under *Colour label* (or *No label*).
+- **Any colour.** Lists, boards, groups, tags and items take any colour. The swatches are the quick picks: nine
+  named colours, then up to eight custom colours you already use. **More colours…** opens a small picker (square,
+  hue slider, hex field, preview); **Enter** is OK, **Esc** is Cancel. A thin mark is made a little lighter or
+  darker where needed, so that it can always be seen.
+- **Colour label.** In the item editor, choose a colour under *Colour label* (or *No label*).
   The card gets a thin bar on its left edge, and screen readers hear the colour's name. In the Main window a
   row of chips above the items filters the view by label: choose a chip to show only those items, choose it
   again or *Clear filter* to show everything.

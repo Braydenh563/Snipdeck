@@ -12,7 +12,7 @@ use std::io::Cursor;
 
 use common::*;
 use serde_json::json;
-use snipdeck_core::{Group, ListAccent, Placement};
+use snipdeck_core::{Colour, Group, Placement};
 use snipdeck_portable::{BoardLayout, ExportOptions, ImportOptions, MergeStrategy, import_archive};
 use snipdeck_store::{
     BoardRepo, GroupEnd, GroupRepo, ItemRepo, ListRepo, Store, TrashRepo, Trashable,
@@ -105,7 +105,7 @@ fn groups_round_trip_through_export() {
 }
 
 /// The colours of the first list's groups, top to bottom.
-fn colours(s: &Store) -> Vec<Option<ListAccent>> {
+fn colours(s: &Store) -> Vec<Option<Colour>> {
     let board = &s.boards().unwrap()[0];
     let list = &s.lists(board.id).unwrap()[0];
     s.groups_of(list.id)
@@ -121,7 +121,7 @@ fn a_groups_colour_round_trips_and_an_unknown_key_is_refused() {
     let b = s.boards().unwrap()[0].id;
     let l = s.lists(b).unwrap()[0].id;
     let mut pair = s.groups_of(l).unwrap().remove(0).group;
-    pair.colour = Some(ListAccent::Rose);
+    pair.colour = Some(Colour::Rose);
     s.update_group(&pair).unwrap();
     let bytes = export_bytes(&s, &ExportOptions::default());
     let mut fresh = store();
@@ -133,7 +133,7 @@ fn a_groups_colour_round_trips_and_an_unknown_key_is_refused() {
         &keep_boards(),
     )
     .unwrap();
-    assert_eq!(colours(&fresh), [Some(ListAccent::Rose), None]);
+    assert_eq!(colours(&fresh), [Some(Colour::Rose), None]);
 
     // An archive without the key (1.2 and older) imports with no colour.
     let plain = export_bytes(&grouped(), &ExportOptions::default());

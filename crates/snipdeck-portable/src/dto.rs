@@ -15,7 +15,7 @@ pub(crate) const FORMAT_NAME: &str = "snipdeck-archive";
 /// The newest major version this build reads and the one it writes.
 pub(crate) const MAJOR: u32 = 1;
 /// The minor version this build writes.
-pub(crate) const MINOR: u32 = 4;
+pub(crate) const MINOR: u32 = 5;
 /// The `encryption` value when payloads are `SNENC2` envelopes (`docs/crypto.md`).
 pub(crate) const ENCRYPTION: &str = "SNENC2";
 
@@ -111,7 +111,7 @@ pub(crate) struct ItemsDoc {
 pub(crate) struct TagDto {
     pub id: String,
     pub name: String,
-    /// Added in 1.3: one of the eight item colour keys.
+    /// Added in 1.3: a colour key; since 1.5 it can also be `#rrggbb`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub colour: Option<String>,
     /// Added in 1.3: the id (in this file) of the tag this one is nested under.

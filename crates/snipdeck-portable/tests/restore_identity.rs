@@ -461,7 +461,7 @@ fn delete_for_good(s: &mut Store, id: snipdeck_core::ItemId) {
 /// differ. Whichever is deleted for good comes back with its own, once.
 #[test]
 fn the_lost_one_of_two_equal_items_comes_back_with_its_trigger_tags_and_label() {
-    use snipdeck_core::ItemLabel;
+    use snipdeck_core::Colour;
 
     for lost in [0, 1] {
         let mut s = store();
@@ -469,8 +469,8 @@ fn the_lost_one_of_two_equal_items_comes_back_with_its_trigger_tags_and_label() 
         let replies = list(&mut s, b.id, "Replies");
         let elsewhere = list(&mut s, b.id, "Elsewhere");
         let marks = [
-            (";one", "first", ItemLabel::Blue),
-            (";two", "second", ItemLabel::Green),
+            (";one", "first", Colour::Blue),
+            (";two", "second", Colour::Green),
         ];
         let tags = marks.map(|(_, t, _)| tag(&mut s, t).id);
         let ids: Vec<_> = marks
