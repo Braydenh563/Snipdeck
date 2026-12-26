@@ -6,7 +6,7 @@ $null = New-Item -ItemType Directory -Force -Path $out
 . (Join-Path $root 'tools\windows-test\auto\primitives.ps1')
 . (Join-Path $root 'tools\windows-test\auto\lib.ps1')
 $null = Initialize-AutoPrimitives $out
-Get-Process WWAHost, CloudExperienceHostBroker, UserOOBEBroker, wsl, SystemSettings, StartMenuExperienceHost -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+Get-Process WWAHost, CloudExperienceHostBroker, UserOOBEBroker, wsl, SystemSettings -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 Add-Type -TypeDefinition @'
 using System; using System.Collections.Generic; using System.Runtime.InteropServices; using System.Threading;
 public static class Exp {
@@ -41,6 +41,8 @@ Start-Process $notepadExe "`"$file`""
 $w = Wait-AutoWindow -TitleLike '*exp-keys*' -TimeoutMs 20000
 if (-not $w) { throw 'no Notepad' }
 Start-Sleep -Seconds 3
+# Windows Search or the Start menu may be open on a new machine, and would take every key.
+[Exp]::Run('x1B+ x1B- |300 x1B+ x1B- |300')
 "Notepad: $((Get-Process -Name Notepad -ErrorAction SilentlyContinue | Select-Object -First 1).Path), window class $($w.Class)"
 Set-Clipboard 'PASTED'
 $variants = [ordered]@{
@@ -70,7 +72,7 @@ foreach ($round in @('with a keyboard hook')) {
             for ($try = 0; $try -lt 4 -and $typed -ne 'abcdefghijklmnopqrstuvw'; $try++) {
                 $null = Set-AutoForeground $w.Hwnd; Start-Sleep -Milliseconds 200
                 $f = Get-AutoForeground
-                if ($f.Hwnd -ne $w.Hwnd) { "  in front: '$($f.Title)' ($($f.Class))"; Get-Process SystemSettings, StartMenuExperienceHost, wsl -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; continue }
+                if ($f.Hwnd -ne $w.Hwnd) { "  in front: '$($f.Title)' ($($f.Class))"; [Exp]::Run('x1B+ x1B- |300'); Get-Process SystemSettings, wsl -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; continue }
                 [Exp]::Run('x1B+ x1B- |100 xA2+ x41+ x41- |20 xA2- |50 x2E+ x2E- |150')
                 Send-AutoTyped 'abcdefghijklmnopqrstuvw'
                 Start-Sleep -Milliseconds 300

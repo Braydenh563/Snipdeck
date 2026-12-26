@@ -12,20 +12,34 @@ function Build-Spike($SpikeDef, [int]$N = 1, [int]$Of = 1) {
     Write-Host "  Built before this step: $exe"
     return (Test-Path -LiteralPath $exe)
 }
-# The Explorer entry (step 22) is looked for in the real right-click menu of the file: Shift+F10 opens the full one.
+# The Explorer entry (step 22) is looked for in the real right-click menu of the file.
 function Test-TrialExplorerEntry([string]$File) {
     $w = $null
     for ($i = 0; $i -lt 20 -and -not $w; $i++) { Start-Sleep -Milliseconds 500; $w = @(Get-AutoWindows -ClassName 'CabinetWClass')[0] }
     if (-not $w) { Write-Host '  no Explorer window'; return $false }
     $null = Set-AutoForeground $w.Hwnd
     Start-Sleep -Seconds 3
-    $script:AutoVk['F10'] = 0x79
-    Send-AutoKeys @('Shift+F10')
+    # Right-click the file itself: with nothing chosen in the list, the menu would be the folder's.
+    $base = [IO.Path]::GetFileNameWithoutExtension($File)
+    $row = $null
+    for ($i = 0; $i -lt 8 -and -not $row; $i++) {
+        $row = @(Get-AutoUiaElements $w.Hwnd 800 | Where-Object { $_.Type -eq 'ListItem' -and $_.Rect -and $_.Name -like "$base*" })[0]
+        if (-not $row) { Start-Sleep -Milliseconds 500 }
+    }
+    if (-not $row) { Write-Host "  no row for $base in the folder"; Close-AutoWindow $w.Hwnd; return $false }
+    Invoke-AutoRightClick ($row.Rect.L + 40) ([int](($row.Rect.T + $row.Rect.B) / 2))
     Start-Sleep -Seconds 3
     if (-not @(Get-AutoWindows -ClassName '#32768').Count) {
-        # Windows 11 shows its short menu first: W is its "Show more options".
+        # Windows 11 shows its short menu first; its "Show more options" opens the full one.
         Write-Host '  the short menu is open: Show more options'
-        Send-AutoKeys @('W')
+        $more = $null
+        foreach ($x in @(Get-AutoWindows)) {
+            if ($more -or $x.Class -like 'CASCADIA*' -or $x.Class -like 'Chrome*') { continue }
+            $more = @(Get-AutoUiaElements $x.Hwnd 300 | Where-Object { $_.Name -eq 'Show more options' -and $_.Rect })[0]
+        }
+        if ($more) {
+            $null = Invoke-AutoClick ([int](($more.Rect.L + $more.Rect.R) / 2)) ([int](($more.Rect.T + $more.Rect.B) / 2))
+        } else { Write-Host '  not found by name: its key W'; Send-AutoKeys @('W') }
         Start-Sleep -Seconds 3
     }
     $found = $false

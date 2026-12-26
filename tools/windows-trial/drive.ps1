@@ -36,8 +36,10 @@ if (Test-Path $term) {
 }
 "wsl.exe runs for: $(@(Get-CimInstance Win32_Process -Filter "Name='wsl.exe'" | ForEach-Object { $q = $_.ParentProcessId; "$($_.CommandLine) <- $((Get-Process -Id $q -ErrorAction SilentlyContinue).Name)" }) -join '; ')"
 (New-Object -ComObject Shell.Application).MinimizeAll()
-# An open Start menu, or Windows' own Settings, would take the first clicks.
-Get-Process SystemSettings, StartMenuExperienceHost, wsl -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+# An open Start menu, Windows Search or Windows' own Settings would take the first clicks and keys.
+Get-Process SystemSettings, wsl -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+$keys = New-Object -ComObject WScript.Shell
+for ($i = 0; $i -lt 2; $i++) { $keys.SendKeys('{ESC}'); Start-Sleep -Milliseconds 500 }
 Start-Sleep -Seconds 3
 
 $src = [IO.File]::ReadAllText((Join-Path $root 'tools\windows-test\run-tests.ps1'))
