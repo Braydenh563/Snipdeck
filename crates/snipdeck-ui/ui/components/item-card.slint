@@ -437,7 +437,7 @@ export component ItemCard inherits Rectangle {
     property <length> preview-h: root.shown-preview == "" ? 0px : min(m-preview.preferred-height, root.preview-lines * Type.line-sm);
     property <length> tile-title-h: min(m-title-wrap.preferred-height, 2 * Type.line-base);
     property <length> label-h: Type.line-sm + Space.s1;
-    property <bool> has-label: root.label >= 0 && root.label < 8 && root.label-name != "";
+    property <bool> has-label: root.label >= 0 && root.label-name != "";
     property <string> tags-said: root.tags != "" && !root.sensitive ? @tr("tags: {}", root.tags) : "";
     property <string> base-description: (root.has-label ? (root.described == "" ? @tr("label: {}", root.label-name) : root.described + ", " + @tr("label: {}", root.label-name)) : root.described) + (root.formatted && !root.sensitive ? (root.described == "" && !root.has-label ? "" : ", ") + @tr("Formatted") : "");
     property <string> described: root.sensitive && !root.shown && root.masked-hint != "" ? root.masked-hint : root.list-name;

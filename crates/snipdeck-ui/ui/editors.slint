@@ -14,6 +14,7 @@
 // Colour names and kind order are the host's mapping to its enums; they are listed next to each property.
 import { TipHost, TipLayer } from "components/tip-host.slint";
 import { Theme, Type, Space, Radius, Motion, Fonts, Palette, Hues, SystemLook } from "theme.slint";
+import { HuePick } from "components/hue-picker.slint";
 import { Icons } from "icons.slint";
 import { ListIcons } from "list-icons.slint";
 import { Icon } from "components/icon.slint";
@@ -1301,6 +1302,11 @@ export component ItemEditor inherits Window {
         return false;
     }
     function try-save() {
+        // A colour still open in the small picker is part of what is saved.
+        if (HuePick.picking && HuePick.valid) {
+            root.label-index = HuePick.take();
+            root.touch();
+        }
         if (!root.commit-new-tag() || !root.add-open-question()) {
             return;
         }
@@ -2134,6 +2140,10 @@ export component ItemEditor inherits Window {
                             changed has-focus => {
                                 if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
                             }
+                            // The small picker is taller than the swatches: bring all of it into view.
+                            changed height => {
+                                if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                            }
                         }
                     }
 
@@ -2719,6 +2729,10 @@ component EntityEditorBody inherits Rectangle {
         flick.reveal(y - flick.absolute-position.y, h);
     }
     function try-save() {
+        if (HuePick.picking && HuePick.valid) {
+            root.accent = HuePick.take();
+            root.touch();
+        }
         root.show-errors = true;
         if (root.name-missing || root.name-error != "") {
             name-field.focus();
@@ -2877,6 +2891,10 @@ component EntityEditorBody inherits Rectangle {
                                 root.touch();
                             }
                             changed has-focus => {
+                                if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
+                            }
+                            // The small picker is taller than the swatches: bring all of it into view.
+                            changed height => {
                                 if (self.has-focus) { root.reveal-field(self.absolute-position.y, self.height); }
                             }
                         }
@@ -3486,6 +3504,7 @@ export component TagManager inherits Window {
         ColourPicker {
             horizontal-stretch: 1;
             label: @tr("Tag colour");
+            active: root.colour-index >= 0;
             apply-on-arrow: false;
             none-label: @tr("No colour");
             accent: root.colour-index >= 0 && root.colour-index < root.colours.length ? root.colours[root.colour-index] : -1;
@@ -3556,6 +3575,7 @@ export component TagManager inherits Window {
             spacing: Space.s2;
             ColourPicker {
                     label: @tr("Colour of the new tag");
+                active: root.options-open;
                 none-label: @tr("No colour");
                     accent: root.new-colour;
                 chosen(a) => { root.new-colour = a; }

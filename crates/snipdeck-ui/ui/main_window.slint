@@ -4552,7 +4552,7 @@ export component MainWindow inherits Window {
         }
     }
 
-    // The colour of one group: the nine list hues, applied as they are picked.
+    // The colour of one group: any colour, applied as it is picked.
     Dialog {
         open: root.group-colour-row >= 0;
         title: @tr("Colour of group “{}”", root.group-colour-row >= 0 && root.group-colour-row < root.rows.length ? root.rows[root.group-colour-row].title : "");
@@ -4563,6 +4563,7 @@ export component MainWindow inherits Window {
         ColourPicker {
             horizontal-stretch: 1;
             label: @tr("Group colour");
+            active: root.group-colour-row >= 0;
             apply-on-arrow: false;
             none-label: @tr("No colour");
             accent: root.group-colour-row >= 0 && root.group-colour-row < root.rows.length ? root.rows[root.group-colour-row].group-colour : -1;

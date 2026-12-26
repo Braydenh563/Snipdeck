@@ -22,6 +22,8 @@ export global HuePick {
     callback paged(percent: int);
     callback hue-moved(hue: float);
     callback typed(text: string);
+    // A picker is open with a colour not yet taken: a form that saves now takes it first.
+    in-out property <bool> picking: false;
     // The `Hues` number of the picked colour, or -1 when the field holds none.
     callback take() -> int;
 }
@@ -55,7 +57,10 @@ export component HuePicker inherits Rectangle {
                 return accept;
             }
             if (event.text == Key.Return) {
-                root.take();
+                // A held Enter is the one that opened the picker: it takes nothing.
+                if (!event.repeat) {
+                    root.take();
+                }
                 return accept;
             }
             return reject;

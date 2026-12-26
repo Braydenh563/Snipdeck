@@ -22,6 +22,7 @@ use slint::{
     platform::{Key, WindowEvent},
 };
 use snipdeck_ui::{
+    HuePick,
     BackupRow, BoardEditor, BoardManager, Dropdown, FormControlsGallery, HelpRow, HelpWindow,
     ItemEditor, ListEditor, ListManager, OnboardingWindow, SegmentedFitGallery, SettingsFilter,
     SettingsPage, TagManager,
@@ -1039,10 +1040,10 @@ ui_tests! {
         assert!(ui.get_dirty());
     }
 
-    fn the_item_colour_label_is_one_of_eight_named_swatches_chosen_by_pointer_or_arrows() {
+    fn the_item_colour_label_is_one_of_nine_named_swatches_chosen_by_pointer_or_arrows() {
         let (ui, _log) = item_editor();
         assert_eq!(ui.get_label_index(), -1, "an item starts without a label");
-        let names = ["Blue", "Teal", "Green", "Amber", "Orange", "Red", "Violet", "Slate"];
+        let names = ["Blue", "Teal", "Green", "Amber", "Orange", "Red", "Rose", "Violet", "Slate"];
         for name in names {
             let swatch = all(&ui, name, AccessibleRole::RadioButton)
                 .into_iter()
@@ -1051,14 +1052,47 @@ ui_tests! {
             let s = swatch.size();
             assert!(s.width >= MIN_HIT && s.height >= MIN_HIT, "{name}");
         }
-        assert!(missing(&ui, "Rose", AccessibleRole::RadioButton), "rose is a list hue only");
         let _ = find(&ui, "No label", AccessibleRole::RadioButton);
         assert!(!ui.get_dirty());
         find(&ui, "Violet", AccessibleRole::RadioButton).invoke_accessible_default_action();
-        assert_eq!(ui.get_label_index(), 6, "Violet is the seventh label");
+        assert_eq!(ui.get_label_index(), 7, "Violet is the eighth label");
         assert!(ui.get_dirty());
         find(&ui, "No label", AccessibleRole::RadioButton).invoke_accessible_default_action();
         assert_eq!(ui.get_label_index(), -1);
+    }
+
+    fn more_colours_opens_a_picker_that_enter_and_saving_take_and_escape_leaves() {
+        let (ui, log) = item_editor();
+        let pick = ui.global::<HuePick>();
+        // The host answers the picker: it holds a readable colour, number 9.
+        pick.set_hex("#3a7bd5".into());
+        pick.set_valid(true);
+        pick.on_take(|| 9);
+        let open = || {
+            find(&ui, "More colours…", AccessibleRole::Button).invoke_accessible_default_action();
+            settle();
+            assert!(missing(&ui, "No label", AccessibleRole::RadioButton), "the picker stands in for the swatches");
+        };
+
+        open();
+        press_key(&ui, Key::Escape);
+        assert_eq!(ui.get_label_index(), -1);
+        assert_eq!(take(&log), [""; 0], "Escape closes the picker, not the editor");
+        let _ = find(&ui, "No label", AccessibleRole::RadioButton);
+
+        open();
+        press_key(&ui, Key::Return);
+        assert_eq!(ui.get_label_index(), 9);
+        assert!(ui.get_dirty());
+
+        ui.set_label_index(-1);
+        settle();
+        take(&log);
+        open();
+        chord(ui.window(), &[Key::Control], "\n");
+        settle();
+        assert_eq!(ui.get_label_index(), 9, "saving takes the colour still open");
+        assert!(take(&log).contains(&"save".to_string()));
     }
 
     fn tags_remove_from_the_chips_choose_from_the_list_and_add_by_name() {

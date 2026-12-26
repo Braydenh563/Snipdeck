@@ -2000,16 +2000,21 @@ ui_tests! {
         labelled.label = 1;
         labelled.label_name = "Teal".into();
         let mut mixed = fixture::row(snipdeck_ui::ItemKind::Text, "In a list", "");
-        mixed.label = 7;
+        mixed.label = 8;
         mixed.label_name = "Slate".into();
         mixed.list_name = "Work".into();
-        ui.set_rows(slint::ModelRc::new(VecModel::from(vec![plain, labelled, mixed])));
+        // 9 and up are custom colours, named by their hex.
+        let mut custom = fixture::row(snipdeck_ui::ItemKind::Text, "Own", "");
+        custom.label = 9;
+        custom.label_name = "#3a7bd5".into();
+        ui.set_rows(slint::ModelRc::new(VecModel::from(vec![plain, labelled, mixed, custom])));
         settle();
         let description = |title: &str| find(&ui, title, AccessibleRole::ListItem).accessible_description().map(|d| d.to_string());
         // The description starts with the kind (blind test 2, L12); the label and the list follow it as before.
         assert_eq!(description("Plain").as_deref(), Some("Text"));
         assert_eq!(description("Tagged").as_deref(), Some("Text, label: Teal"));
         assert_eq!(description("In a list").as_deref(), Some("Text, Work, label: Slate"));
+        assert_eq!(description("Own").as_deref(), Some("Text, label: #3a7bd5"));
     }
 
     fn the_label_filter_row_names_each_colour_and_a_chosen_chip_clears_on_a_second_choice() {

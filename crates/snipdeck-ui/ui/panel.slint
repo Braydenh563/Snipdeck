@@ -253,15 +253,11 @@ export component PanelWindow inherits Window {
     callback group-rename-ended();
     // The name a new group starts with.
     public pure function group-default-name() -> string { return @tr("Group"); }
-    property <[string]> group-colour-names: [
-        @tr("Blue"), @tr("Teal"), @tr("Green"), @tr("Amber"), @tr("Orange"),
-        @tr("Red"), @tr("Rose"), @tr("Violet"), @tr("Slate"),
-    ];
     public pure function group-announcement(name: string, count: int, colour: int) -> string {
         // Folded or open is spoken from the header's expanded state, so the label does not repeat it.
         // The colour is spoken too: the dot is never the only cue.
-        if (colour >= 0 && colour < root.group-colour-names.length) {
-            return @tr("group {}, {}, {} item" | "group {}, {}, {} items" % count, name, root.group-colour-names[colour], count);
+        if (colour >= 0) {
+            return @tr("group {}, {}, {} item" | "group {}, {}, {} items" % count, name, Hues.name(colour), count);
         }
         return @tr("group {}, {} item" | "group {}, {} items" % count, name, count);
     }
