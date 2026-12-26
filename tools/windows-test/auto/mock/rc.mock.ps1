@@ -403,7 +403,7 @@ function Invoke-MockRcKeys([string]$Chord) {
 
 function Hide-MockRcHint { $script:Mock.Rc.Hint = $false; $script:Mock.Windows.Remove('270') }
 
-function Send-AutoTyped([string]$Text) {
+function Send-AutoTyped([string]$Text, [string]$ThenHold = '', [int]$HoldMs = 0) {
     Assert-AutoContinue
     Step-MockAction
     $rc = $script:Mock.Rc; $f = $script:Mock.Faults
@@ -418,6 +418,7 @@ function Send-AutoTyped([string]$Text) {
     } elseif ($fg.Text.EndsWith($script:RcTrigger.Substring(0, 2)) -and -not $f.NoHint) {
         $rc.Hint = $true; Show-MockRcWindow 270 'Snipdeck' 300 300 500 330 'panel'
     }
+    if ($ThenHold) { Send-AutoHold $ThenHold $HoldMs }
 }
 
 function Send-AutoHold([string]$Key, [int]$Ms) {

@@ -254,6 +254,8 @@ function Find-RcItem($Ctx, [string]$Name, [int]$TimeoutMs = 3000) {
 # The Panel, showing, on the board "Checks" of the prepared backup.
 function Show-RcChecks($Ctx) {
     if (-not (Set-RcPanel $Ctx $true)) { throw "the Panel did not open with $($script:RcChord)" }
+    # A message at the bottom of the Panel can lie over the last rows, and would take their click.
+    $null = Invoke-RcPress $Ctx 'Dismiss' 'Button' 250 'Snipdeck'
     if (Find-RcItem $Ctx 'Check one' 1500) { return $true }
     $board = Wait-RcElement $Ctx 'Board: *' 'Button' 3000 'Snipdeck'
     $null = Select-RcRow $Ctx $board 'Checks'
@@ -546,8 +548,7 @@ function Test-RcDesktop($W) { return (@('Progman', 'WorkerW', 'Shell_TrayWnd') -
 # Types the trigger after $Prefix with real keys, holds $Key straight after, and returns Notepad's text.
 function Invoke-RcTypeTrigger($Ctx, [string]$Prefix, [string]$Key = '') {
     $np = Enter-RcNotepad $Ctx $Prefix
-    Send-AutoTyped $script:RcTrigger
-    if ($Key) { Send-AutoHold $Key 700 }
+    Send-AutoTyped $script:RcTrigger $Key 700
     $text = Wait-RcNotepad $np ($Prefix + $script:RcTrigger)
     $menu = $false
     if ($Key -eq 'Alt') { $g = Get-AutoGuiInfo $np.Hwnd; if ($g -and $g.InMenuMode) { $menu = $true; Send-AutoKeys @('Esc') } }

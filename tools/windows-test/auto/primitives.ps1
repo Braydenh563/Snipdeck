@@ -512,17 +512,24 @@ function Invoke-AutoRightClick([int]$X, [int]$Y) {
 }
 
 # Types with the keys a person would press (Send-AutoText sends characters without keys, which a trigger never sees).
-function Send-AutoTyped([string]$Text) {
+# $ThenHold goes down together with the last key, for $HoldMs: a program that acts on the text at once is not done before.
+function Send-AutoTyped([string]$Text, [string]$ThenHold = '', [int]$HoldMs = 0) {
     $front = [SnipAuto.Native]::Foreground()
+    $at = 0
     foreach ($c in $Text.ToCharArray()) {
         Assert-AutoContinue
+        $at++
         $k = [SnipAuto.Native]::KeyFor($c, $front)
         if ($k -lt 0) { throw "this keyboard layout has no key for '$c'" }
         try {
             foreach ($m in @(@(0x200, 'Ctrl'), @(0x400, 'Alt'), @(0x100, 'Shift'))) {
                 if ($k -band $m[0]) { $mvk = $script:AutoVk[$m[1]]; [void][SnipAuto.Native]::Key($mvk, $false); $script:AutoHeld[$mvk] = $true }
             }
-            [void][SnipAuto.Native]::Key(($k -band 0xFF), $false); Invoke-AutoSleep 15; [void][SnipAuto.Native]::Key(($k -band 0xFF), $true)
+            [void][SnipAuto.Native]::Key(($k -band 0xFF), $false)
+            $hold = ($ThenHold -and $at -eq $Text.Length)
+            if ($hold) { $hvk = $script:AutoVk[$ThenHold]; [void][SnipAuto.Native]::Key($hvk, $false); $script:AutoHeld[$hvk] = $true }
+            Invoke-AutoSleep 15; [void][SnipAuto.Native]::Key(($k -band 0xFF), $true)
+            if ($hold) { Wait-Auto $HoldMs }
         } finally { Clear-AutoModifiers }
         Invoke-AutoSleep 15
     }

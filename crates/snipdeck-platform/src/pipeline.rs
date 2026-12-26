@@ -486,9 +486,9 @@ fn paste_over<C: Clipboard, K: Keyboard, T: Timing, G: Into<Go>>(
 /// The modifiers held once the user has let go of `Alt` and `Win`, or after
 /// [`RELEASE_WAIT_CAP`] if they still hold one (the paste sequence then masks and releases it).
 ///
-/// An `Alt` or `Win` pressed on its own (just after a typed trigger) and let go of during the wait
-/// would be a tap: the Target opens its menu bar, or Windows the Start menu, and the paste lands
-/// there. One [`Key::Mask`] press while it is down keeps that away. `Alt` with `Ctrl` opens nothing.
+/// An `Alt` or `Win` let go of during the wait would be a tap to the Target: it opens its menu
+/// bar, or Windows the Start menu, and the paste lands there. One [`Key::Mask`] press while it is
+/// down keeps that away. Also with `Ctrl` down: Windows 11's Notepad shows its key tips then too.
 pub fn held_after_release<K: Keyboard + ?Sized, T: Timing + ?Sized>(
     keyboard: &mut K,
     timing: &mut T,
@@ -500,7 +500,7 @@ pub fn held_after_release<K: Keyboard + ?Sized, T: Timing + ?Sized>(
         if !(held.alt || held.win) || timing.now().saturating_sub(start) >= RELEASE_WAIT_CAP {
             return held;
         }
-        if !masked && (held.win || !held.ctrl) {
+        if !masked {
             masked = true;
             // Best effort: without it the paste still goes out, as it did before.
             let _ = keyboard.send(&mask_tap());
@@ -1024,7 +1024,10 @@ mod tests {
         w.keyboard.held_script = vec![alt, alt, alt];
         let before = w.timing.now;
         w.run(UseMode::Paste, &PASTE).unwrap();
-        let events = &w.keyboard.sent[0];
+        // Ctrl keeps nothing away: letting go of Ctrl+Alt+C opened the key tips there as well.
+        assert_eq!(w.keyboard.sent.len(), 2, "one mask, then the paste");
+        assert_eq!(w.keyboard.sent[0], mask_tap());
+        let events = &w.keyboard.sent[1];
         assert!(events.iter().all(|e| e.key != Key::Mask));
         assert!(events.iter().all(|e| e.key != Key::Modifier(Modifier::Alt)));
         assert!(w.timing.now.saturating_sub(before) >= POLL_INTERVAL * 3);
