@@ -15,6 +15,18 @@ $edge = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge'
 $null = New-Item -Path $edge -Force
 Set-ItemProperty $edge HideFirstRunExperience 1 -Type DWord
 Get-Process ServerManager -ErrorAction SilentlyContinue | Stop-Process -Force
+# Windows 11 greets a new user with a full-screen privacy page that keeps the front. No setting is chosen: it is closed.
+$oobe = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\OOBE'
+$null = New-Item -Path $oobe -Force
+Set-ItemProperty $oobe DisablePrivacyExperience 1 -Type DWord
+$quiet = 0
+for ($i = 0; $i -lt 30 -and $quiet -lt 5; $i++) {
+    $page = @(Get-Process WWAHost, CloudExperienceHostBroker, UserOOBEBroker -ErrorAction SilentlyContinue)
+    if ($page.Count) { "closing Windows' first-start page: $($page.Name -join ', ')"; $page | Stop-Process -Force -ErrorAction SilentlyContinue; $quiet = 0 } else { $quiet++ }
+    Start-Sleep -Seconds 1
+}
+if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { 'starting the desktop'; Start-Process explorer.exe; Start-Sleep -Seconds 8 }
+"Windows with a title: $((Get-Process | Where-Object MainWindowTitle | ForEach-Object { "$($_.Name) '$($_.MainWindowTitle)'" }) -join '; ')"
 (New-Object -ComObject Shell.Application).MinimizeAll()
 
 $src = [IO.File]::ReadAllText((Join-Path $root 'tools\windows-test\run-tests.ps1'))

@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: windows-trial
@@ -28,6 +29,7 @@ jobs:
       matrix:
         include:
           - { name: server-fast, os: windows-latest, fast: true }
+          - { name: server2022-fast, os: windows-2022, fast: true }
           - { name: win11-fast, os: windows-11-arm, fast: true }
           - { name: server-release, os: windows-latest, fast: false }
     steps:
@@ -63,6 +65,14 @@ jobs:
             target/release/*.exe
             target/release/*.dll
           key: trial-exe-${{ matrix.name }}-${{ hashFiles('crates/**', 'Cargo.lock', 'Cargo.toml') }}
+      - if: matrix.name == 'server-fast'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: exe
+          path: |
+            target/release/*.exe
+            target/release/*.dll
+          retention-days: 3
       - name: Run the check
         shell: powershell
         timeout-minutes: 50
@@ -74,4 +84,60 @@ jobs:
           path: |
             spikes-results/**
             trial-out/**
+          retention-days: 14
+
+  # A real Windows 11 (the one a person installs) in a virtual machine on a Linux runner.
+  win11-vm:
+    name: 1.0 check (Windows 11 virtual machine)
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Can this machine run a virtual machine?
+        run: |
+          ls -l /dev/kvm /dev/net/tun
+          nproc; free -g; df -h / /mnt
+      - name: Install Windows 11
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+          mkdir -p vm/ctl/screens vm/share/out vm/share/ask vm/oem vm/storage
+          cp tools/windows-trial/vm/install.bat vm/oem/
+          docker run -d --name win --device /dev/kvm --device /dev/net/tun --cap-add NET_ADMIN --stop-timeout 60 \
+            -e VERSION=11 -e RAM_SIZE=10G -e CPU_CORES=4 -e DISK_SIZE=48G -e WIDTH=1920 -e HEIGHT=1080 \
+            -e ARGUMENTS="-qmp unix:/ctl/qmp.sock,server=on,wait=off" \
+            -v "$PWD/vm/ctl:/ctl" -v "$PWD/vm/share:/shared" -v "$PWD/vm/oem:/oem" -v "$PWD/vm/storage:/storage" \
+            dockurr/windows
+          sleep 60; docker logs win | tail -40
+      - name: Wait for the app from the Windows build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 90); do
+            gh run download "$GITHUB_RUN_ID" -n exe -D exe 2>/dev/null && break
+            sleep 30
+          done
+          mkdir -p vm/share/new/target/release
+          cp exe/*.exe vm/share/new/target/release/
+          cp exe/*.dll vm/share/new/target/release/ || true
+          cp -r tools Cargo.toml Cargo.lock vm/share/new/
+          mkdir -p vm/share/new/crates && cp -r crates/snipdeck-app vm/share/new/crates/
+          mv vm/share/new vm/share/snipdeck
+          sudo chmod -R a+rwX vm/share
+          docker logs win | tail -20
+      - name: The check inside Windows
+        run: sudo timeout 6000 python3 -u tools/windows-trial/vm/host.py vm/ctl vm/share 95
+      - if: always()
+        run: |
+          docker logs win 2>&1 | tail -60
+          sudo chmod -R a+rX vm/ctl vm/share || true
+          cat vm/share/out/drive.txt || true
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: check-win11-vm
+          path: |
+            vm/share/out/**
+            vm/ctl/screens/**
           retention-days: 14
