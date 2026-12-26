@@ -176,8 +176,11 @@ function Invoke-TrialUnsaved($Ctx) {
     $checks = @(New-AutoCheck 'the word is typed' ("$((& $find).Value)" -like '*unsaved') '' $false)
     Invoke-TrialLockScreen $false
     $null = Save-TrialShot 'signed-in'
-    if (-not (Wait-AutoWindow -ProcessId $Ctx.App.proc.Id -TitleLike 'Unlock *' -TimeoutMs 3000)) { $null = Invoke-RcPress $Ctx 'Unlock*' 'Button' 3000 }
-    $null = Invoke-RcUnlock $Ctx $script:RcPassword
+    # The lock closes the editor and Snipdeck keeps the text until the library is unlocked.
+    $checks += New-AutoCheck 'the secret text is off the screen after the lock' (-not (& $find)) '' $true
+    if (-not (Open-TrialSecret $Ctx)) { $null = Save-TrialShot 'no-question'; throw 'Snipdeck did not ask for the password' }
+    if ((Invoke-RcUnlock $Ctx $script:RcPassword) -ne 'open') { throw 'the password did not open it' }
+    $null = Wait-AutoWindow -ProcessId $Ctx.App.proc.Id -TitleLike 'Edit item*' -TimeoutMs 6000
     Wait-Auto 1500
     $null = Save-TrialShot 'unlocked'
     $v = "$((& $find).Value)"

@@ -23,19 +23,19 @@ function Get-TrialErase($Ctx) {
     $np = Enter-RcNotepad $Ctx 'word '
     $edit = @([SnipAuto.Native]::ListChildren($np.Hwnd) | Where-Object { $_.Visible -and @('Edit', 'RichEditD2DPT', 'RICHEDIT50W') -contains $_.ClassName })[0].Hwnd
     if (-not $edit) { return 'no text field to read' }
-    # name, wait before, gap between, reading for
-    foreach ($v in @('left alone', 20, 0, 0), @('read', 20, 0, 400), @('read, 10 ms apart', 20, 10, 400), @('read, 30 ms apart', 20, 30, 400), @('read, 60 ms first', 60, 0, 400), @('left alone', 20, 0, 0)) {
+    # name, wait before, gap between, code. Nothing reads Notepad until 900 ms after.
+    foreach ($v in @('one call', 20, 0, ';qx'), @('one call, 100 first', 100, 0, ';qx'), @('one call, 6 letters', 20, 0, ';qxyzw'), @('5 apart', 20, 5, ';qx'), @('15 apart', 20, 15, ';qx'), @('30 apart', 20, 30, ';qx'), @('one call again', 20, 0, ';qx')) {
         $seen = @{}
         for ($i = 0; $i -lt 40; $i++) {
             $script:AutoState.Deadline = (Get-Date).AddSeconds(150)
             $np = Enter-RcNotepad $Ctx 'word '
-            Send-AutoTyped ';qx'
-            $took = [TrialKeys]::Erase($edit, 3, $v[1], $v[2], $v[3])
+            Send-AutoTyped $v[3]
+            $took = [TrialKeys]::Erase($edit, $v[3].Length, $v[1], $v[2], 0)
             Wait-Auto 900
-            $k = "'$(Read-RcNotepad $np)'"; if ($took -ne 6) { $k += " took $took" }
+            $k = "'$(Read-RcNotepad $np)'"; if ($took -ne 2 * $v[3].Length) { $k += " took $took" }
             $seen[$k] = 1 + [int]$seen[$k]
         }
-        'erase only, {0,-18} {1}' -f $v[0], (($seen.GetEnumerator() | Sort-Object Value -Descending | ForEach-Object { "$($_.Value)x $($_.Key)" }) -join '  ')
+        'erase only, {0,-20} {1}' -f $v[0], (($seen.GetEnumerator() | Sort-Object Value -Descending | ForEach-Object { "$($_.Value)x $($_.Key)" }) -join '  ')
     }
 }
 $script:TrialHeld = ${function:Invoke-RcTriggerHeld}
@@ -46,7 +46,7 @@ function Invoke-RcTriggerHeld($Ctx) {
     $np = Open-S1Notepad $Ctx
     $lines = @("front windows of Notepad: $(@(Get-Process Notepad -ErrorAction SilentlyContinue | ForEach-Object { "$($_.Path) '$($_.MainWindowTitle)'" }) -join '; ')")
     # The app as it ships. 'polled' reads Notepad all the time, as the check does; the other leaves it alone.
-    foreach ($way in 'app polled', 'app') {
+    foreach ($way in , 'app') {
         $seen = @{}
         for ($i = 0; $i -lt 40; $i++) {
             $script:AutoState.Deadline = (Get-Date).AddSeconds(150)
@@ -69,7 +69,7 @@ function Invoke-RcTriggerHeld($Ctx) {
 # Before step 6: the step itself 20 times over, and a typed trigger into Command Prompt 20 times.
 $script:TrialTerminal = ${function:Invoke-RcTerminal}
 function Invoke-RcTerminal($Ctx) {
-    $good = 0; $n = 20; $last = $null; $why = @()
+    $good = 0; $n = 5; $last = $null; $why = @()
     for ($i = 0; $i -lt $n; $i++) {
         $script:AutoState.Deadline = (Get-Date).AddSeconds(150)
         try {
