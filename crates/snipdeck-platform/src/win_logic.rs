@@ -182,10 +182,17 @@ pub fn up_to_last_press(sequence: &[(VirtualKey, bool)]) -> usize {
         .map_or(0, |last| last + 1)
 }
 
-/// The releases of a chord that is held down for a slow app
-/// ([`Keyboard::send_held`](crate::pipeline::Keyboard::send_held)). Whoever takes them sends them:
-/// the sender when the hold is over, or before that the typing hook at the user's next key, which
-/// would be `Ctrl` and that key otherwise.
+/// How often the releases of a held chord are tried.
+const RELEASE_TRIES: u32 = 20;
+
+/// Key transitions, in the order they go out.
+type Keys = [(VirtualKey, bool)];
+
+/// A chord held down for a slow app
+/// ([`Keyboard::send_held`](crate::pipeline::Keyboard::send_held)): the releases that let go of it,
+/// for as long as they may still have to be sent. The sender sends them when the hold is over. The
+/// typing hook does so before that at the user's next key, which would be `Ctrl` and that key
+/// otherwise. Both may at the same moment: a key let go of twice is up all the same.
 #[derive(Debug, Default)]
 pub struct HeldChord(Mutex<Vec<(VirtualKey, bool)>>);
 
@@ -195,15 +202,65 @@ impl HeldChord {
         Self(Mutex::new(Vec::new()))
     }
 
-    /// The chord is down; `releases` let go of it.
-    pub fn hold(&self, releases: &[(VirtualKey, bool)]) {
-        *self.0.lock().unwrap_or_else(PoisonError::into_inner) = releases.to_vec();
+    /// Sends `sequence` through `inject`, which returns how many transitions Windows accepted,
+    /// with `hold` between the last press and the releases after it. Releases that Windows refuses
+    /// are tried again after `pause`, so that `Ctrl` is not left down. Returns how many transitions
+    /// were accepted.
+    ///
+    /// The lock is never held during `inject`: Windows calls the typing hook from inside it.
+    pub fn send(
+        &self,
+        sequence: &Keys,
+        mut inject: impl FnMut(&Keys) -> usize,
+        hold: impl FnOnce(),
+        mut pause: impl FnMut(),
+    ) -> usize {
+        let (down, up) = sequence.split_at(up_to_last_press(sequence));
+        // Before the presses: the user's key may come right behind them.
+        self.set(up);
+        let went_down = inject(down);
+        if went_down < down.len() {
+            self.set(&[]);
+            return went_down;
+        }
+        // Gone already: the hook may have let go of the chord before it was down.
+        if !self.releases().is_empty() {
+            hold();
+            if self.releases().is_empty() {
+                return sequence.len();
+            }
+        }
+        let mut let_go = 0;
+        for _ in 0..RELEASE_TRIES {
+            let_go += inject(&up[let_go..]);
+            if let_go == up.len() {
+                break;
+            }
+            pause();
+        }
+        // Only now: a key of the user's that came just before the releases needs them ahead of it.
+        self.set(&[]);
+        went_down + let_go
     }
 
-    /// The releases still to be sent, empty once taken. The lock is free again when this returns:
-    /// Windows calls the typing hook while keys are being sent.
-    pub fn take(&self) -> Vec<(VirtualKey, bool)> {
-        std::mem::take(&mut *self.0.lock().unwrap_or_else(PoisonError::into_inner))
+    /// Lets go of the chord held down now, if there is one. Releases that Windows refuses stay
+    /// with the sender.
+    pub fn let_go(&self, inject: impl FnOnce(&Keys) -> usize) {
+        let releases = self.releases();
+        if !releases.is_empty() && inject(&releases) == releases.len() {
+            self.set(&[]);
+        }
+    }
+
+    fn releases(&self) -> Vec<(VirtualKey, bool)> {
+        self.0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+
+    fn set(&self, releases: &Keys) {
+        *self.0.lock().unwrap_or_else(PoisonError::into_inner) = releases.to_vec();
     }
 }
 
@@ -943,18 +1000,90 @@ mod tests {
         assert_eq!(left_down(&seq, 99), []);
     }
 
-    #[test]
-    fn the_releases_of_a_held_chord_are_taken_once() {
-        static CHORD: HeldChord = HeldChord::new();
-        assert_eq!(CHORD.take(), []);
-        let releases = [(plain(VK_V), false), (plain(VK_LCONTROL), false)];
-        CHORD.hold(&releases);
-        assert_eq!(CHORD.take(), releases);
-        assert_eq!(
-            CHORD.take(),
-            [],
-            "the sender finds nothing left to let go of"
+    /// Ctrl+V as it goes out, and its releases.
+    const PASTE: [(VirtualKey, bool); 4] = [
+        (plain(VK_LCONTROL), true),
+        (plain(VK_V), true),
+        (plain(VK_V), false),
+        (plain(VK_LCONTROL), false),
+    ];
+
+    /// Sends [`PASTE`] with the user's key at `when`: 0 before the presses, 1 during the hold, 2
+    /// while the releases go out, 3 after them. Returns what went out, `None` for the user's key.
+    fn typed_on(when: usize) -> Vec<Option<(VirtualKey, bool)>> {
+        let chord = HeldChord::new();
+        let out = std::cell::RefCell::new(Vec::new());
+        let sends = std::cell::Cell::new(0);
+        let put = |keys: &[(VirtualKey, bool)]| {
+            out.borrow_mut().extend(keys.iter().copied().map(Some));
+            keys.len()
+        };
+        let user = || {
+            chord.let_go(put);
+            out.borrow_mut().push(None);
+        };
+        let accepted = chord.send(
+            &PASTE,
+            |keys| {
+                let nth = sends.replace(sends.get() + 1);
+                if (nth, when) == (0, 0) || (nth, when) == (1, 2) {
+                    user();
+                }
+                put(keys)
+            },
+            || {
+                if when == 1 {
+                    user();
+                }
+            },
+            || unreachable!("nothing refused"),
         );
+        assert_eq!(accepted, PASTE.len());
+        if when == 3 {
+            user();
+        }
+        out.into_inner()
+    }
+
+    #[test]
+    fn a_key_of_the_users_is_never_part_of_a_held_chord() {
+        for when in 0..4 {
+            let out = typed_on(when);
+            let at = out.iter().position(Option::is_none).unwrap();
+            let before: Vec<_> = out[..at].iter().copied().flatten().collect();
+            assert_eq!(left_down(&before, before.len()), [], "{when}: {out:?}");
+            let all: Vec<_> = out.iter().copied().flatten().collect();
+            assert_eq!(left_down(&all, all.len()), [], "{when}: nothing stays down");
+        }
+        // Let go of by the hook: not sent a second time.
+        assert_eq!(typed_on(1).len(), PASTE.len() + 1);
+    }
+
+    #[test]
+    fn a_held_chord_is_let_go_of_even_when_windows_refuses_at_first() {
+        let chord = HeldChord::new();
+        let mut answers = vec![2, 1, 0, 1].into_iter();
+        let mut sent = Vec::new();
+        let mut pauses = 0;
+        let accepted = chord.send(
+            &PASTE,
+            |keys| {
+                let n = answers.next().unwrap();
+                sent.extend_from_slice(&keys[..n]);
+                n
+            },
+            // The hook's try fails: the releases stay with the sender.
+            || chord.let_go(|_| 0),
+            || pauses += 1,
+        );
+        assert_eq!((accepted, pauses), (4, 2));
+        assert_eq!(sent, PASTE);
+        chord.let_go(|_| unreachable!("nothing held any more"));
+
+        // Presses refused: the caller lets go of what went down.
+        let accepted = chord.send(&PASTE, |_| 1, || unreachable!(), || unreachable!());
+        assert_eq!(accepted, 1);
+        chord.let_go(|_| unreachable!("nothing held"));
     }
 
     #[test]

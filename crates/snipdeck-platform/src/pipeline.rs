@@ -130,7 +130,8 @@ pub trait Keyboard {
     ///
     /// [`Error::Input`] if Windows accepted fewer events than were sent.
     fn send(&mut self, events: &[KeyEvent]) -> Result<(), Error>;
-    /// [`send`](Self::send), with `hold` between the last press and the releases after it.
+    /// [`send`](Self::send), with `hold` between the last press and the releases after it. Shorter
+    /// if the user types or clicks meanwhile and the typing hook is there to see it.
     ///
     /// # Errors
     ///

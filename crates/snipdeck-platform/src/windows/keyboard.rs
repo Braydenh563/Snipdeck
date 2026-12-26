@@ -75,27 +75,13 @@ impl Keyboard for WinKeyboard {
     /// that Windows refuses are tried again, so that `Ctrl` is not left down.
     fn send_held(&mut self, events: &[KeyEvent], hold: Duration) -> Result<(), Error> {
         let sequence = win_logic::expand(events, key_is_down);
-        let (down, up) = sequence.split_at(win_logic::up_to_last_press(&sequence));
-        let went_down = inject(down)?;
-        if went_down < down.len() {
-            return settle(&sequence, went_down);
-        }
-        HELD.hold(up);
-        std::thread::sleep(hold);
-        let up = HELD.take();
-        if up.is_empty() {
-            // The user typed on: the hook has let go of the chord already.
-            return Ok(());
-        }
-        let mut let_go = 0;
-        for _ in 0..RELEASE_TRIES {
-            let_go += inject(&up[let_go..]).unwrap_or(0);
-            if let_go == up.len() {
-                break;
-            }
-            std::thread::sleep(crate::pipeline::POLL_INTERVAL);
-        }
-        settle(&sequence, went_down + let_go)
+        let accepted = HELD.send(
+            &sequence,
+            |keys| inject(keys).unwrap_or(0),
+            || std::thread::sleep(hold),
+            || std::thread::sleep(crate::pipeline::POLL_INTERVAL),
+        );
+        settle(&sequence, accepted)
     }
 
     /// Looks through the keyboards the user has set up (`GetKeyboardLayoutList`).
@@ -117,19 +103,8 @@ static HELD: HeldChord = HeldChord::new();
 /// or a click of the user's go on: what is sent from inside a low-level hook reaches the app ahead
 /// of the input the hook was called for.
 pub(super) fn let_go_of_held_chord() {
-    let releases = HELD.take();
-    if releases.is_empty() {
-        return;
-    }
-    let sent = inject(&releases).unwrap_or(0);
-    if sent < releases.len() {
-        // Left to the sender, which tries again.
-        HELD.hold(&releases[sent..]);
-    }
+    HELD.let_go(|releases| inject(releases).unwrap_or(0));
 }
-
-/// How often the releases of a held chord are tried.
-const RELEASE_TRIES: u32 = 20;
 
 /// What came of `sequence` when Windows took `accepted` of it.
 fn settle(sequence: &[(VirtualKey, bool)], accepted: usize) -> Result<(), Error> {
