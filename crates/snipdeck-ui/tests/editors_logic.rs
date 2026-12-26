@@ -1735,7 +1735,8 @@ ui_tests! {
         find(&ui, "No icon", AccessibleRole::RadioButton).invoke_accessible_default_action();
         assert_eq!(ui.get_icon_index(), -1);
 
-        // Tab from the name passes the colour group and reaches the icon group.
+        // Tab from the name passes the colour group and "More colours…" and reaches the icon group.
+        press_key(&ui, Key::Tab);
         press_key(&ui, Key::Tab);
         press_key(&ui, Key::Tab);
         press_key(&ui, Key::RightArrow);
