@@ -134,15 +134,28 @@ pub fn expand(events: &[KeyEvent], is_down: impl Fn(u16) -> bool) -> Vec<(Virtua
 }
 
 /// Whether a keyboard layout handle is for a language written from right to left. Its low word is
-/// the language, whose low ten bits name it without the country.
+/// the language, whose low ten bits name it without the country; Punjabi alone is written from
+/// right to left in one country (Pakistan) and not in the other.
 #[must_use]
 pub const fn is_right_to_left_language(layout: usize) -> bool {
     // Arabic, Hebrew, Urdu, Persian, Yiddish, Sindhi, Syriac, Kashmiri, Pashto, Divehi, Uyghur,
     // Dari, Central Kurdish.
-    matches!(
-        layout & 0x3FF,
-        0x01 | 0x0D | 0x20 | 0x29 | 0x3D | 0x59 | 0x5A | 0x60 | 0x63 | 0x65 | 0x80 | 0x8C | 0x92
-    )
+    layout & 0xFFFF == 0x0846
+        || matches!(
+            layout & 0x3FF,
+            0x01 | 0x0D
+                | 0x20
+                | 0x29
+                | 0x3D
+                | 0x59
+                | 0x5A
+                | 0x60
+                | 0x63
+                | 0x65
+                | 0x80
+                | 0x8C
+                | 0x92
+        )
 }
 
 /// The keys left pressed after the first `accepted` transitions of `sequence` were injected.
@@ -845,12 +858,25 @@ mod tests {
 
     #[test]
     fn right_to_left_keyboards_are_told_by_their_language() {
-        // Hebrew, Arabic (Saudi Arabia, Egypt), Persian; the high word is the device.
-        for layout in [0x040D_040D, 0x0401_0401, 0x0C01, 0xF02A_0429_usize] {
+        // Hebrew, Arabic (Saudi Arabia, Egypt), Persian, Punjabi (Pakistan); the high word is the device.
+        for layout in [
+            0x040D_040D,
+            0x0401_0401,
+            0x0C01,
+            0xF02A_0429,
+            0x0846_0846_usize,
+        ] {
             assert!(is_right_to_left_language(layout), "{layout:#x}");
         }
-        // English (US, Australia), German, Japanese, none.
-        for layout in [0x0409_0409, 0x0409_0C09, 0x0407_0407, 0x0411_0411, 0_usize] {
+        // English (US, Australia), German, Japanese, Punjabi (India), none.
+        for layout in [
+            0x0409_0409,
+            0x0409_0C09,
+            0x0407_0407,
+            0x0411_0411,
+            0x0446_0446,
+            0_usize,
+        ] {
             assert!(!is_right_to_left_language(layout), "{layout:#x}");
         }
     }
