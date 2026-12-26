@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   keys:
-    name: keys (${{ matrix.os }})
+    name: alt (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
@@ -24,4 +24,4 @@ jobs:
         with:
           persist-credentials: false
       - shell: powershell
-        run: .\tools\windows-trial\exp\keys.ps1
+        run: .\tools\windows-trial\exp\alt.ps1
