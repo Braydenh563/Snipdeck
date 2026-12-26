@@ -1828,7 +1828,11 @@ mod tests {
             UseError::Platform(pipeline::Error::Superseded)
         ));
         assert_eq!(w.keyboard.held_script.len(), 0, "waited first");
-        assert_eq!(w.keyboard.sent.len(), 0);
+        // Only the key that keeps a lone Alt from opening the menu bar: nothing of the template.
+        assert_eq!(
+            w.keyboard.sent,
+            vec![snipdeck_platform::keys::mask_tap().to_vec()]
+        );
     }
 
     #[test]

@@ -36,8 +36,8 @@
       "minutes": 0.5,
       "title": "The shortcut shows and hides the Panel",
       "do": "Click into Notepad. Press {HOTKEY}. Press {HOTKEY} again.",
-      "expect": "The Panel shows, then hides. The cursor keeps blinking in Notepad.",
-      "judge": "Machine: the Panel's window comes and goes, and the front window stays Notepad.",
+      "expect": "The Panel shows and you can type to search. Then it hides and the cursor blinks in Notepad again.",
+      "judge": "Machine: the Panel's window comes and goes. It is the front window while it shows, and Notepad is the front window after.",
       "guide": "9"
     },
     {

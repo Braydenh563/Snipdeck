@@ -112,6 +112,12 @@ pub fn unmodified(held: Modifiers, events: impl IntoIterator<Item = KeyEvent>) -
     all
 }
 
+/// One press of [`Key::Mask`].
+#[must_use]
+pub fn mask_tap() -> [KeyEvent; 2] {
+    [event(Key::Mask, true), event(Key::Mask, false)]
+}
+
 /// Lets go of the held modifiers that `keep` does not name.
 fn releases(held: Modifiers, keep: &[Modifier]) -> Vec<KeyEvent> {
     let stray: Vec<Modifier> = [
@@ -128,8 +134,7 @@ fn releases(held: Modifiers, keep: &[Modifier]) -> Vec<KeyEvent> {
         .iter()
         .any(|m| matches!(m, Modifier::Alt | Modifier::Win))
     {
-        events.push(event(Key::Mask, true));
-        events.push(event(Key::Mask, false));
+        events.extend(mask_tap());
     }
     events.extend(stray.into_iter().map(|m| event(Key::Modifier(m), false)));
     events

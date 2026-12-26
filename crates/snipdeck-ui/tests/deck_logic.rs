@@ -232,6 +232,31 @@ fn a_release_outside_the_card_is_not_a_use() {
     assert_eq!(ui.get_actions(), before);
 }
 
+fn a_release_without_a_press_is_not_a_use() {
+    // A button let go of here that was pressed in another window (Windows sends it here), or a second release.
+    let ui = gallery();
+    for (variant, card) in trio(&ui, "Retry helper").iter().enumerate() {
+        let at = centre(card);
+        let before = ui.get_actions();
+        ui.window()
+            .dispatch_event(WindowEvent::PointerMoved { position: at });
+        release(&ui, at, PointerEventButton::Left);
+        assert_eq!(
+            ui.get_actions(),
+            before,
+            "no press at all, variant {variant}"
+        );
+        click(&ui, card, PointerEventButton::Left);
+        assert_eq!(ui.get_actions(), before + 1, "a click, variant {variant}");
+        release(&ui, at, PointerEventButton::Left);
+        assert_eq!(
+            ui.get_actions(),
+            before + 1,
+            "a second release, variant {variant}"
+        );
+    }
+}
+
 fn enter_uses_shift_enter_copies_the_menu_key_opens_the_context_menu() {
     let ui = gallery();
     // Focus order is tree order: the first compact row ("Thanks, received") is first.
@@ -401,6 +426,13 @@ fn press_and_hold_reveals_a_sensitive_item_without_using_it() {
     );
     assert_eq!(ui.get_actions(), 2, "reveal + hide only");
 
+    // The pointer taken away during the hold (no release will come): the secret does not stay on show.
+    press(&ui, at, PointerEventButton::Left);
+    advance(600);
+    assert_eq!(ui.get_last_action(), "reveal");
+    ui.window().dispatch_event(WindowEvent::PointerExited);
+    assert_eq!(ui.get_last_action(), "hide");
+
     // A quick click on the same card is an ordinary use.
     click(&ui, card, PointerEventButton::Left);
     assert_eq!(ui.get_last_action(), "use");
@@ -446,6 +478,19 @@ fn deck_parts_report_clicks_menus_and_have_accessible_names() {
         Some("Pinned item. Press to paste."),
         "the chip says what it does, the name stays the title"
     );
+    // A release alone, of a button pressed in another window, uses nothing.
+    let at = centre(&chip);
+    let before = ui.get_last();
+    ui.window()
+        .dispatch_event(WindowEvent::PointerMoved { position: at });
+    ui.window().dispatch_event(WindowEvent::PointerReleased {
+        position: at,
+        button: PointerEventButton::Left,
+    });
+    assert_eq!(ui.get_last(), before);
+    click(&ui, &chip, PointerEventButton::Left);
+    assert_eq!(ui.get_last(), "pinned:1", "a mouse click");
+    ui.set_last("".into());
     chip.invoke_accessible_default_action();
     assert_eq!(ui.get_last(), "pinned:1");
 
@@ -455,6 +500,12 @@ fn deck_parts_report_clicks_menus_and_have_accessible_names() {
         .expect("sidebar item");
     assert_eq!(recent.accessible_value().as_deref(), Some("12 items"));
     assert_eq!(recent.accessible_item_selected(), Some(false));
+    let before = ui.get_last();
+    let at = centre(&recent);
+    ui.window()
+        .dispatch_event(WindowEvent::PointerMoved { position: at });
+    release(&ui, at, PointerEventButton::Left);
+    assert_eq!(ui.get_last(), before, "a release alone opens no list");
     assert!(recent.size().height >= 24.0);
     recent.invoke_accessible_default_action();
     assert_eq!(ui.get_last(), "sidebar:Recent");
@@ -567,6 +618,7 @@ fn deck_behaviour() {
     the_default_action_uses_the_item();
     click_uses_shift_click_copies_right_click_asks_for_the_menu();
     a_release_outside_the_card_is_not_a_use();
+    a_release_without_a_press_is_not_a_use();
     enter_uses_shift_enter_copies_the_menu_key_opens_the_context_menu();
     row_actions_show_on_hover_and_the_selected_row_and_a_click_on_one_is_not_a_use();
     press_and_hold_reveals_a_sensitive_item_without_using_it();

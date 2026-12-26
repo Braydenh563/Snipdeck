@@ -14,7 +14,7 @@ use std::time::Duration;
 
 use snipdeck_core::{PasteFailure, UseMode, UseOutcome};
 
-use crate::keys::{KeyEvent, Modifiers, PasteKey, erase_and_paste};
+use crate::keys::{KeyEvent, Modifiers, PasteKey, erase_and_paste, mask_tap};
 use crate::payload::Payload;
 use crate::route::{CopyReason, Route};
 
@@ -485,15 +485,25 @@ fn paste_over<C: Clipboard, K: Keyboard, T: Timing, G: Into<Go>>(
 
 /// The modifiers held once the user has let go of `Alt` and `Win`, or after
 /// [`RELEASE_WAIT_CAP`] if they still hold one (the paste sequence then masks and releases it).
+///
+/// An `Alt` or `Win` pressed on its own (just after a typed trigger) and let go of during the wait
+/// would be a tap: the Target opens its menu bar, or Windows the Start menu, and the paste lands
+/// there. One [`Key::Mask`] press while it is down keeps that away. `Alt` with `Ctrl` opens nothing.
 pub fn held_after_release<K: Keyboard + ?Sized, T: Timing + ?Sized>(
     keyboard: &mut K,
     timing: &mut T,
 ) -> Modifiers {
     let start = timing.now();
+    let mut masked = false;
     loop {
         let held = keyboard.held_modifiers();
         if !(held.alt || held.win) || timing.now().saturating_sub(start) >= RELEASE_WAIT_CAP {
             return held;
+        }
+        if !masked && (held.win || !held.ctrl) {
+            masked = true;
+            // Best effort: without it the paste still goes out, as it did before.
+            let _ = keyboard.send(&mask_tap());
         }
         timing.sleep(POLL_INTERVAL);
     }
@@ -991,7 +1001,7 @@ mod tests {
             ..Modifiers::default()
         };
         w.run(UseMode::PastePlain, &PASTE).unwrap();
-        let events = &w.keyboard.sent[0];
+        let events = w.keyboard.sent.last().unwrap();
         assert!(events.contains(&KeyEvent {
             key: Key::Mask,
             down: true
@@ -1029,7 +1039,39 @@ mod tests {
         };
         w.keyboard.held_script = vec![win];
         w.run(UseMode::Paste, &PASTE).unwrap();
-        assert!(w.keyboard.sent[0].iter().all(|e| e.key != Key::Mask));
+        // Masked while it was down, so that letting go opens no Start menu; not in the paste itself.
+        assert_eq!(w.keyboard.sent.len(), 2);
+        assert_eq!(w.keyboard.sent[0], mask_tap());
+        assert!(w.keyboard.sent[1].iter().all(|e| e.key != Key::Mask));
+    }
+
+    #[test]
+    fn an_alt_pressed_on_its_own_is_masked_once_while_it_is_down() {
+        // The 1.0 check, step 9: Alt pressed straight after a typed trigger opened Notepad's menu bar.
+        let mut w = World::new();
+        let alt = Modifiers {
+            alt: true,
+            ..Modifiers::default()
+        };
+        w.keyboard.held_script = vec![alt, alt, alt];
+        w.run(UseMode::Paste, &PASTE).unwrap();
+        assert_eq!(w.keyboard.sent.len(), 2, "one mask, then the paste");
+        assert_eq!(w.keyboard.sent[0], mask_tap());
+        let paste = &w.keyboard.sent[1];
+        assert!(paste.iter().all(|e| e.key != Key::Mask));
+        assert!(paste.iter().all(|e| e.key != Key::Modifier(Modifier::Alt)));
+    }
+
+    #[test]
+    fn a_mask_that_cannot_be_sent_does_not_stop_the_wait() {
+        let mut w = World::new();
+        w.keyboard.held_script = vec![Modifiers {
+            alt: true,
+            ..Modifiers::default()
+        }];
+        w.keyboard.fail = true;
+        let held = held_after_release(&mut w.keyboard, &mut w.timing);
+        assert_eq!(held, Modifiers::default());
     }
 
     #[test]
@@ -1043,7 +1085,7 @@ mod tests {
         w.run(UseMode::Paste, &PASTE).unwrap();
         let waited = w.timing.now.saturating_sub(before);
         assert!(waited >= RELEASE_WAIT_CAP, "{waited:?}");
-        assert!(w.keyboard.sent[0].contains(&KeyEvent {
+        assert!(w.keyboard.sent.last().unwrap().contains(&KeyEvent {
             key: Key::Mask,
             down: true
         }));

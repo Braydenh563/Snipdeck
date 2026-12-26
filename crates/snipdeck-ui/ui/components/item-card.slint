@@ -349,6 +349,10 @@ export component ItemCard inherits Rectangle {
     property <bool> lift-visual: root.lifted && !SystemLook.reduced-motion;
     property <bool> held-reveal: false;
     property <bool> reveal-armed: false;
+    // Pressed here: a release alone is not a click. Windows sends one here when the button went down in another window,
+    // and Slint passes it on.
+    property <bool> left-down: false;
+    property <bool> middle-down: false;
     property <bool> shown: !root.sensitive || root.revealed || root.held-reveal;
     property <bool> hovered: touch.has-hover
         || act-use.hovered || act-copy.hovered || act-edit.hovered || act-more.hovered || eye-hover;
@@ -974,22 +978,28 @@ export component ItemCard inherits Rectangle {
             }
         }
         pointer-event(event) => {
-            if (event.button == PointerEventButton.left) {
+            if (event.kind == PointerEventKind.cancel) {
+                // Slint names no button here.
+                root.left-down = false;
+                root.middle-down = false;
+                root.reveal-armed = false;
+                if (root.held-reveal) {
+                    root.held-reveal = false;
+                    root.reveal-requested(false);
+                }
+            } else if (event.button == PointerEventButton.left) {
                 if (event.kind == PointerEventKind.down) {
+                    root.left-down = true;
                     root.reveal-armed = root.sensitive;
-                } else if (event.kind == PointerEventKind.cancel) {
-                    root.reveal-armed = false;
-                    if (root.held-reveal) {
-                        root.held-reveal = false;
-                        root.reveal-requested(false);
-                    }
                 } else if (event.kind == PointerEventKind.up) {
+                    let pressed = root.left-down;
+                    root.left-down = false;
                     root.reveal-armed = false;
                     if (root.held-reveal) {
                         // The release that ends a reveal is not a use.
                         root.held-reveal = false;
                         root.reveal-requested(false);
-                    } else if (touch.mouse-x >= 0 && touch.mouse-x <= touch.width && touch.mouse-y >= 0 && touch.mouse-y <= touch.height) {
+                    } else if (pressed && touch.mouse-x >= 0 && touch.mouse-x <= touch.width && touch.mouse-y >= 0 && touch.mouse-y <= touch.height) {
                         if (root.pick-mode || (root.modifier-picks && (event.modifiers.control || event.modifiers.meta))) {
                             root.picked(event.modifiers.shift, event.modifiers.control || event.modifiers.meta);
                         } else {
@@ -1008,8 +1018,12 @@ export component ItemCard inherits Rectangle {
                         }
                     }
                 }
-            } else if (event.button == PointerEventButton.middle && event.kind == PointerEventKind.up && root.route-clicks) {
-                if (touch.mouse-x >= 0 && touch.mouse-x <= touch.width && touch.mouse-y >= 0 && touch.mouse-y <= touch.height) {
+            } else if (event.button == PointerEventButton.middle && event.kind == PointerEventKind.down) {
+                root.middle-down = true;
+            } else if (event.button == PointerEventButton.middle && event.kind == PointerEventKind.up) {
+                let pressed = root.middle-down;
+                root.middle-down = false;
+                if (pressed && root.route-clicks && touch.mouse-x >= 0 && touch.mouse-x <= touch.width && touch.mouse-y >= 0 && touch.mouse-y <= touch.height) {
                     root.middle-clicked();
                 }
             } else if (event.button == PointerEventButton.right && event.kind == PointerEventKind.up) {
@@ -1110,7 +1124,7 @@ export component ItemCard inherits Rectangle {
             mouse-cursor: pointer;
             changed has-hover => { root.eye-hover = self.has-hover; }
             pointer-event(event) => {
-                if (event.button != PointerEventButton.left) { return; }
+                if (event.button != PointerEventButton.left && event.kind != PointerEventKind.cancel) { return; }
                 if (event.kind == PointerEventKind.down && !root.held-reveal) {
                     root.held-reveal = true;
                     root.reveal-requested(true);
