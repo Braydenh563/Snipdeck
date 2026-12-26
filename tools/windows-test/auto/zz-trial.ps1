@@ -122,10 +122,11 @@ function Invoke-RcCapture($Ctx) {
             Wait-Auto 1200
             $left = "$(Read-RcNotepad $np)"
             $null = Set-RcPanel $Ctx $true
-            $new = [bool](Find-RcItem $Ctx "again$i" 1500)
-            $k = if ($left -ceq "again$i" -and $new) { 'right' } else { "gap $gap`: text '$left', item $new" }
+            # The new item is the first row, which may be out of sight: the message says that it was saved.
+            $new = [bool](Wait-RcElement $Ctx 'Saved to *' '' 1500 'Snipdeck')
+            $k = if ($left -ceq "again$i" -and $new) { 'right' } else { "gap $gap`: text '$left', saved $new" }
             $seen[$k] = 1 + [int]$seen[$k]
-            if ($new) { $null = New-RcUndoCheck $Ctx "again$i" }
+            if ($left -ceq "again$i") { $null = New-RcUndoCheck $Ctx "again$i" }
         }
     } catch { $seen["$_"] = 1 }
     Write-Host "  [trial] capture: $(($seen.GetEnumerator() | Sort-Object Value -Descending | ForEach-Object { "$($_.Value)x $($_.Key)" }) -join '  ')"

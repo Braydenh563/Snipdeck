@@ -227,7 +227,7 @@ function Invoke-TrialUnsaved($Ctx) {
 function Invoke-TrialScale($Ctx) {
     $null = Set-RcPanel $Ctx $true
     # With an editor open too: the Server 2022 machine froze with one.
-    if (-not (Get-AutoWindows -ProcessId $Ctx.App.proc.Id -TitleLike 'Edit item*')) { try { Open-TrialEditor $Ctx 'Check one' } catch { Write-Host "  [trial] step 28 without an editor: $_" } }
+    if (-not (Get-AutoWindows -ProcessId $Ctx.App.proc.Id -TitleLike 'Edit item*')) { try { Open-TrialEditor $Ctx 'Check secret' } catch { Write-Host "  [trial] step 28 without an editor: $_" } }
     $null = Set-RcPanel $Ctx $true
     $w = Get-RcPanel $Ctx
     $was = Get-AutoDpiScale $w.Hwnd
