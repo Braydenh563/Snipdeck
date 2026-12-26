@@ -736,7 +736,7 @@ export component ItemEditor inherits Window {
     // The list the item is in: an index into `list-names`.
     in-out property <int> list-index: 0;
     in property <[string]> list-names;
-    // The colour label: -1 none, else 0 to 7 in the order blue, teal, green, amber, orange, red, violet, slate.
+    // The colour label: -1 none, else a `Hues` number (0 to 8 named, 9 and up custom).
     in-out property <int> label-index: -1;
     // Every tag, with `checked` on the ones this item has.
     in property <[ChoiceEntry]> tags;
@@ -2690,7 +2690,7 @@ component EntityEditorBody inherits Rectangle {
     in-out property <string> name;
     // Needs the store (a name already taken); the host sets it after `save-requested`.
     in property <string> name-error;
-    // -1 no colour, else 0 to 8 in the order of `ListHue`.
+    // -1 no colour, else a `Hues` number (0 to 8 in the order of `ListHue`, 9 and up custom).
     in-out property <int> accent: -1;
     // -1 no icon, else 0 to 23 in the order of `ListIcons.all`.
     in-out property <int> icon-index: -1;
@@ -3011,7 +3011,7 @@ export component ListEditor inherits Window {
     in property <bool> restored <=> body.restored;
     in-out property <string> name <=> body.name;
     in property <string> name-error <=> body.name-error;
-    // -1 no colour, else 0 to 8 in the order of `ListHue` (blue, teal, green, amber, orange, red, rose, violet, slate).
+    // -1 no colour, else a `Hues` number (0 to 8 in the order of `ListHue`, 9 and up custom).
     in-out property <int> accent <=> body.accent;
     // -1 no icon, else 0 to 23 in the order of the `ListIcons` global.
     in-out property <int> icon-index <=> body.icon-index;
@@ -3179,7 +3179,7 @@ export component TagManager inherits Window {
     in property <[int]> nest-targets;
     // From the host after `rename-requested` ("A tag with that name exists").
     in property <string> rename-error;
-    // Each row's colour: -1 none, else the index into the eight item colours (the order of `ItemLabel`).
+    // Each row's colour: -1 none, else a `Hues` number.
     in property <[int]> colours;
     // The colour names, in that order (spoken, and the picker's tooltips).
     // The name of the tag a rename met ("A tag with that name exists"): the host sets it with `rename-error`, and the
@@ -3195,7 +3195,7 @@ export component TagManager inherits Window {
     // The "New tag" field and the reason the host refused its text.
     in-out property <string> new-text;
     in property <string> new-error;
-    // What the New tag form gives the tag with its name: a colour (-1 none, else the index into the eight item colours)
+    // What the New tag form gives the tag with its name: a colour (-1 none, else a `Hues` number)
     // and the row it is nested under (-1: the top level). `options-open` is the dialog that sets them.
     in-out property <int> new-colour: -1;
     in-out property <int> new-parent: -1;

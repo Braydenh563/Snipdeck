@@ -209,8 +209,8 @@ export component ItemCard inherits Rectangle {
     in property <color> list-color;
     // The open list's colour for the selected or cursor bar, already checked to read on the row (3:1); transparent: the accent.
     in property <color> bar-tint: transparent;
-    // The colour label the user gave the item: -1 none, else 0 to 7 in the order blue, teal, green, amber, orange,
-    // red, violet, slate. The bar is drawn only when `label-name` is also set: colour is never the only cue, and
+    // The colour label the user gave the item: -1 none, else a `Hues` number (0 to 8 named, 9 and up custom).
+    // The bar is drawn only when `label-name` is also set: colour is never the only cue, and
     // the name is spoken as part of the description.
     in property <int> label: -1;
     in property <string> label-name;

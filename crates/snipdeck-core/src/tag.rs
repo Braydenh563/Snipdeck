@@ -11,7 +11,7 @@ pub struct Tag {
     pub id: TagId,
     /// Display name.
     pub name: Name,
-    /// An optional colour, one of the eight item colours: shown beside the name wherever the
+    /// An optional colour: shown beside the name wherever the
     /// tag is listed, never alone (the name is always there).
     pub colour: Option<Colour>,
     /// The tag this one is nested under (`None`: a top-level tag). Filtering by a tag also

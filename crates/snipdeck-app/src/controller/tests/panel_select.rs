@@ -2653,7 +2653,10 @@ fn a_colour_menu_click_takes_the_entry_that_was_shown() {
     tagged.label = Some(snipdeck_core::Colour::Custom([0, 0, 1]));
     w.ctl.store.update_item(&tagged, None).expect("update");
     w.ctl.choose_item_menu(10);
-    assert_eq!(w.ctl.store.item(w.ids[1]).expect("item").label, Some(second));
+    assert_eq!(
+        w.ctl.store.item(w.ids[1]).expect("item").label,
+        Some(second)
+    );
 }
 
 #[test]

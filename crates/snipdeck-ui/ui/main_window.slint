@@ -79,7 +79,7 @@ export struct MainRow {
     // Mixed views (search, All items, Pinned, Recent): the list the item lives in, with its colour.
     list-name: string,
     list-color: color,
-    // The item's colour label (-1 none, else 0 to 7 in the order of `ItemLabel`) and its name.
+    // The item's colour label (-1 none, else a `Hues` number) and its name.
     label: int,
     label-name: string,
     // The item's tag names, joined with commas (empty: none): said in the row's description.
@@ -103,8 +103,8 @@ export struct MainRow {
     trash-items: int,
 }
 
-// One chip of the colour-label filter row: `label` is 0 to 7 in the order blue, teal, green, amber, orange, red,
-// violet, slate (the host's `ItemLabel`), `name` its name, `count` the items in the view that carry it.
+// One chip of the colour-label filter row: `label` is a `Hues` number (0 to 8 named, 9 and up
+// custom), `name` its name, `count` the items in the view that carry it.
 export struct LabelChipEntry {
     label: int,
     name: string,
@@ -476,7 +476,7 @@ export component MainWindow inherits Window {
     // The View menu's theme rows (0 System, 1 Light, 2 Dark): the host changes the setting and says so in a toast.
     in property <int> theme-index: 0;
     callback theme-chosen(index: int);
-    // A label chip was chosen (0 to 7); -1 clears the filter. Choosing the active chip again also clears it.
+    // A label chip was chosen (a `Hues` number); -1 clears the filter. Choosing the active chip again also clears it.
     callback label-filter-requested(int);
     callback new-item-requested();
     // The quick-add box above an open list: Enter or [Create] (text, kind 0 Text / 1 Link / 2 Template, sensitive),

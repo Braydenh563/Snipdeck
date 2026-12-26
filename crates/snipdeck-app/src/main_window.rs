@@ -320,7 +320,7 @@ pub struct SideTag {
     pub name: String,
     /// How many items carry it.
     pub count: usize,
-    /// Its colour (one of the eight item colours), if it has one.
+    /// Its colour, if it has one.
     pub colour: Option<Colour>,
     /// How many items carry it itself (`count` also counts the tags nested under it).
     pub own_count: usize,
