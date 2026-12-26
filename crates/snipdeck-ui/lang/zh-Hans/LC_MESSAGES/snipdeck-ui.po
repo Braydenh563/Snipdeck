@@ -1917,6 +1917,9 @@ msgstr "帮助分区"
 msgid "Help: {}"
 msgstr "帮助：{}"
 
+msgid "Hex colour"
+msgstr "十六进制颜色"
+
 msgid "Hidden in lists until you hold Space, kept out of Recent, and cleared from the clipboard a little after you copy it (the time is in Settings)."
 msgstr "在列表中隐藏，直到按住空格键才显示；不保留在“最近”中；复制后会在一段时间后从剪贴板清除（时间在设置中设定）。"
 
@@ -2527,6 +2530,12 @@ msgstr "每月备份：{}，{}"
 
 msgid "More"
 msgstr "更多"
+
+msgid "More colours"
+msgstr "更多颜色"
+
+msgid "More colours…"
+msgstr "更多颜色…"
 
 msgid "More formats"
 msgstr "更多格式"
@@ -3614,6 +3623,9 @@ msgstr "预览"
 
 msgid "Preview how this item will look (Alt+P)"
 msgstr "预览此片段的外观 (Alt+P)"
+
+msgid "Preview of {}"
+msgstr "{} 的预览"
 
 msgid "Previous colour {}. Click to go back."
 msgstr "上一个颜色 {}。单击可返回。"
@@ -5388,6 +5400,9 @@ msgstr "关闭 Snipdeck 中的滑动和淡入淡出效果。当 Windows 已关�
 msgid "Type"
 msgstr "类型"
 
+msgid "Type a colour like #3a7bd5"
+msgstr "请输入类似 #3a7bd5 的颜色"
+
 msgid "Type a command"
 msgstr "输入命令"
 
@@ -6237,6 +6252,9 @@ msgstr "还原 恢复 备份 损坏"
 
 msgid "s"
 msgstr "秒"
+
+msgid "saturation {} percent, brightness {} percent"
+msgstr "饱和度百分之 {}，亮度百分之 {}"
 
 msgid "save file download copy out"
 msgstr "保存 文件 下载 导出"

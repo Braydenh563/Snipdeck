@@ -111,7 +111,8 @@ Every item row carries a type tile (32×32 in the Panel list, radius 6, Phosphor
 The tile is the only place a kind shows colour: rows stay quiet (transparent at rest, `bg.hover`, `bg.selected`). The tile's tooltip and accessible name are the kind's name, so type is never colour alone.
 
 ### List accents (index-card tabs)
-Nine curated hues: `blue · teal · green · amber · orange · red · rose · violet · slate`.
+Nine curated hues as quick picks: `blue · teal · green · amber · orange · red · rose · violet · slate`, or any
+custom sRGB colour (below).
 Rendered as a **2px underline** on the active list tab, an **8px square mark** in the sidebar, and a
 **6px mark + list name** label on items in mixed views (picker, search, Recent). Uses step 600 in light and
 step 400 in dark; every one is ≥ 4.2:1 against the surface. Never painted on cards (a full-height left
@@ -123,9 +124,15 @@ A list can also carry one **icon** from a curated set of 24 Phosphor glyphs (`Li
 name on its panel tab and after the 8px mark in the sidebar. It only helps the eye: the name is always shown
 and stays the accessible name.
 
+### Custom colours
+Any colour can be picked (More colours…). Swatches and pickers show it exactly as chosen. A thin mark, dot,
+underline, bar or icon shifts its lightness (hue kept), separately for light and dark, until it is ≥ 3:1 against
+every surface token (`bg.app`, `surface`, `sunken`, `hover`, `selected`, `overlay`, `overlay-hover`), so a colour is
+never lost (`palette::readable`). The check mark on a swatch is black or white, whichever reads better. Its name is
+its hex. High contrast is unchanged.
+
 ### Item colour label
-An item can carry one of eight labels: `blue · teal · green · amber · orange · red · violet · slate` (the list
-hues without rose, same step 600 / 400 tokens). It is drawn as a **4px rounded bar inside the card's left edge**,
+An item can carry a label: one of the nine list hues (same step 600 / 400 tokens) or a custom colour. It is drawn as a **4px rounded bar inside the card's left edge**,
 only when the user has set it. Never automatic, never derived from the list colour, never a row background and
 never an emoji. Colour is never the only cue: the label name is in the card's accessible description
 ("label: Teal"), in the item editor's swatch names and in the filter chip's text. Each hue is checked at ≥ 3:1
