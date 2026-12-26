@@ -6829,24 +6829,24 @@ redraw | crates/snipdeck-app/src/unlock_binding.rs:153
 prepare | crates/snipdeck-app/src/unlock_binding.rs:159
 impl Controller<Store, C, K, T> | crates/snipdeck-app/src/unlock_binding.rs:195
 bind_unlock | crates/snipdeck-app/src/unlock_binding.rs:202
-impl UnlockCore<C, K, T> | crates/snipdeck-app/src/unlock_binding.rs:254
-submitted | crates/snipdeck-app/src/unlock_binding.rs:260
-finished | crates/snipdeck-app/src/unlock_binding.rs:286
-seal_after_unlock | crates/snipdeck-app/src/unlock_binding.rs:322
-hello_requested | crates/snipdeck-app/src/unlock_binding.rs:330
-opened | crates/snipdeck-app/src/unlock_binding.rs:374
-refused | crates/snipdeck-app/src/unlock_binding.rs:379
-cancelled | crates/snipdeck-app/src/unlock_binding.rs:384
-close_if_not_wanted | crates/snipdeck-app/src/unlock_binding.rs:392
-quit_question | crates/snipdeck-app/src/unlock_binding.rs:409
-request_open | crates/snipdeck-app/src/unlock_binding.rs:424
-UnlockUi | crates/snipdeck-app/src/unlock_binding.rs:433
-impl std::fmt::Debug for UnlockUi | crates/snipdeck-app/src/unlock_binding.rs:438
-fmt | crates/snipdeck-app/src/unlock_binding.rs:439
-impl UnlockUi | crates/snipdeck-app/src/unlock_binding.rs:444
-new | crates/snipdeck-app/src/unlock_binding.rs:446
-open | crates/snipdeck-app/src/unlock_binding.rs:507
-window | crates/snipdeck-app/src/unlock_binding.rs:513
+impl UnlockCore<C, K, T> | crates/snipdeck-app/src/unlock_binding.rs:255
+submitted | crates/snipdeck-app/src/unlock_binding.rs:261
+finished | crates/snipdeck-app/src/unlock_binding.rs:287
+seal_after_unlock | crates/snipdeck-app/src/unlock_binding.rs:323
+hello_requested | crates/snipdeck-app/src/unlock_binding.rs:331
+opened | crates/snipdeck-app/src/unlock_binding.rs:375
+refused | crates/snipdeck-app/src/unlock_binding.rs:380
+cancelled | crates/snipdeck-app/src/unlock_binding.rs:385
+close_if_not_wanted | crates/snipdeck-app/src/unlock_binding.rs:395
+quit_question | crates/snipdeck-app/src/unlock_binding.rs:412
+request_open | crates/snipdeck-app/src/unlock_binding.rs:427
+UnlockUi | crates/snipdeck-app/src/unlock_binding.rs:436
+impl std::fmt::Debug for UnlockUi | crates/snipdeck-app/src/unlock_binding.rs:441
+fmt | crates/snipdeck-app/src/unlock_binding.rs:442
+impl UnlockUi | crates/snipdeck-app/src/unlock_binding.rs:447
+new | crates/snipdeck-app/src/unlock_binding.rs:449
+open | crates/snipdeck-app/src/unlock_binding.rs:510
+window | crates/snipdeck-app/src/unlock_binding.rs:516
 
 ### crates/snipdeck-app/src/updating.rs
 
@@ -9202,35 +9202,37 @@ HotkeyTable | crates/snipdeck-platform/src/hotkey_table.rs:73
 impl HotkeyTable<R> | crates/snipdeck-platform/src/hotkey_table.rs:78
 new | crates/snipdeck-platform/src/hotkey_table.rs:80
 ids | crates/snipdeck-platform/src/hotkey_table.rs:89
-held_by_other | crates/snipdeck-platform/src/hotkey_table.rs:94
-register | crates/snipdeck-platform/src/hotkey_table.rs:110
-unregister | crates/snipdeck-platform/src/hotkey_table.rs:144
-probe | crates/snipdeck-platform/src/hotkey_table.rs:157
-clear | crates/snipdeck-platform/src/hotkey_table.rs:169
-PENDING | crates/snipdeck-platform/src/hotkey_table.rs:176
-STARTED | crates/snipdeck-platform/src/hotkey_table.rs:177
-CANCELLED | crates/snipdeck-platform/src/hotkey_table.rs:178
-Ticket | crates/snipdeck-platform/src/hotkey_table.rs:182
-impl Ticket | crates/snipdeck-platform/src/hotkey_table.rs:184
-start | crates/snipdeck-platform/src/hotkey_table.rs:186
-cancel | crates/snipdeck-platform/src/hotkey_table.rs:194
-await_reply | crates/snipdeck-platform/src/hotkey_table.rs:205
-wait_until | crates/snipdeck-platform/src/hotkey_table.rs:222
-tests | crates/snipdeck-platform/src/hotkey_table.rs:233
-chord | crates/snipdeck-platform/src/hotkey_table.rs:268
-table | crates/snipdeck-platform/src/hotkey_table.rs:272
-registers_replaces_and_unregisters | crates/snipdeck-platform/src/hotkey_table.rs:277
-a_chord_another_program_owns_is_in_use_and_the_old_chord_stays | crates/snipdeck-platform/src/hotkey_table.rs:293
-the_services_own_other_action_is_told_apart_and_windows_is_not_asked | crates/snipdeck-platform/src/hotkey_table.rs:303
-an_other_os_error_keeps_its_code | crates/snipdeck-platform/src/hotkey_table.rs:317
-invalid_ids_and_chords_are_refused_without_calling_windows | crates/snipdeck-platform/src/hotkey_table.rs:328
-swapping_two_chords_works_when_the_changed_ids_are_freed_first | crates/snipdeck-platform/src/hotkey_table.rs:350
-a_probe_registers_and_removes_without_touching_the_table | crates/snipdeck-platform/src/hotkey_table.rs:366
-clear_removes_every_hotkey | crates/snipdeck-platform/src/hotkey_table.rs:383
-a_cancelled_ticket_is_skipped_and_a_started_one_cannot_be_cancelled | crates/snipdeck-platform/src/hotkey_table.rs:393
-a_caller_that_gives_up_before_the_thread_starts_cancels_the_command | crates/snipdeck-platform/src/hotkey_table.rs:408
-a_command_already_started_is_waited_for_not_abandoned | crates/snipdeck-platform/src/hotkey_table.rs:420
-a_bounded_wait_gives_up_after_its_polls | crates/snipdeck-platform/src/hotkey_table.rs:438
+needs_mask | crates/snipdeck-platform/src/hotkey_table.rs:97
+held_by_other | crates/snipdeck-platform/src/hotkey_table.rs:104
+register | crates/snipdeck-platform/src/hotkey_table.rs:120
+unregister | crates/snipdeck-platform/src/hotkey_table.rs:154
+probe | crates/snipdeck-platform/src/hotkey_table.rs:167
+clear | crates/snipdeck-platform/src/hotkey_table.rs:179
+PENDING | crates/snipdeck-platform/src/hotkey_table.rs:186
+STARTED | crates/snipdeck-platform/src/hotkey_table.rs:187
+CANCELLED | crates/snipdeck-platform/src/hotkey_table.rs:188
+Ticket | crates/snipdeck-platform/src/hotkey_table.rs:192
+impl Ticket | crates/snipdeck-platform/src/hotkey_table.rs:194
+start | crates/snipdeck-platform/src/hotkey_table.rs:196
+cancel | crates/snipdeck-platform/src/hotkey_table.rs:204
+await_reply | crates/snipdeck-platform/src/hotkey_table.rs:215
+wait_until | crates/snipdeck-platform/src/hotkey_table.rs:232
+tests | crates/snipdeck-platform/src/hotkey_table.rs:243
+chord | crates/snipdeck-platform/src/hotkey_table.rs:278
+table | crates/snipdeck-platform/src/hotkey_table.rs:282
+registers_replaces_and_unregisters | crates/snipdeck-platform/src/hotkey_table.rs:287
+only_a_hotkey_with_alt_needs_the_mask | crates/snipdeck-platform/src/hotkey_table.rs:303
+a_chord_another_program_owns_is_in_use_and_the_old_chord_stays | crates/snipdeck-platform/src/hotkey_table.rs:317
+the_services_own_other_action_is_told_apart_and_windows_is_not_asked | crates/snipdeck-platform/src/hotkey_table.rs:327
+an_other_os_error_keeps_its_code | crates/snipdeck-platform/src/hotkey_table.rs:341
+invalid_ids_and_chords_are_refused_without_calling_windows | crates/snipdeck-platform/src/hotkey_table.rs:352
+swapping_two_chords_works_when_the_changed_ids_are_freed_first | crates/snipdeck-platform/src/hotkey_table.rs:374
+a_probe_registers_and_removes_without_touching_the_table | crates/snipdeck-platform/src/hotkey_table.rs:390
+clear_removes_every_hotkey | crates/snipdeck-platform/src/hotkey_table.rs:407
+a_cancelled_ticket_is_skipped_and_a_started_one_cannot_be_cancelled | crates/snipdeck-platform/src/hotkey_table.rs:417
+a_caller_that_gives_up_before_the_thread_starts_cancels_the_command | crates/snipdeck-platform/src/hotkey_table.rs:432
+a_command_already_started_is_waited_for_not_abandoned | crates/snipdeck-platform/src/hotkey_table.rs:444
+a_bounded_wait_gives_up_after_its_polls | crates/snipdeck-platform/src/hotkey_table.rs:462
 
 ### crates/snipdeck-platform/src/instance_names.rs
 
@@ -9496,12 +9498,12 @@ copy_routes_report_why | crates/snipdeck-platform/src/pipeline.rs:975
 plain_paste_writes_only_the_text_format | crates/snipdeck-platform/src/pipeline.rs:990
 held_alt_is_masked_in_the_injected_sequence | crates/snipdeck-platform/src/pipeline.rs:997
 a_held_alt_let_go_of_soon_is_waited_for_and_never_released_by_us | crates/snipdeck-platform/src/pipeline.rs:1016
-a_held_win_is_waited_for_too | crates/snipdeck-platform/src/pipeline.rs:1034
-an_alt_pressed_on_its_own_is_masked_once_while_it_is_down | crates/snipdeck-platform/src/pipeline.rs:1049
-a_mask_that_cannot_be_sent_does_not_stop_the_wait | crates/snipdeck-platform/src/pipeline.rs:1066
-an_alt_held_past_the_cap_is_masked_after_waiting_the_cap | crates/snipdeck-platform/src/pipeline.rs:1078
-a_held_ctrl_or_shift_alone_is_not_waited_for | crates/snipdeck-platform/src/pipeline.rs:1095
-an_unwritable_clipboard_is_an_error | crates/snipdeck-platform/src/pipeline.rs:1107
+a_held_win_is_waited_for_too | crates/snipdeck-platform/src/pipeline.rs:1037
+an_alt_pressed_on_its_own_is_masked_once_while_it_is_down | crates/snipdeck-platform/src/pipeline.rs:1052
+a_mask_that_cannot_be_sent_does_not_stop_the_wait | crates/snipdeck-platform/src/pipeline.rs:1069
+an_alt_held_past_the_cap_is_masked_after_waiting_the_cap | crates/snipdeck-platform/src/pipeline.rs:1081
+a_held_ctrl_or_shift_alone_is_not_waited_for | crates/snipdeck-platform/src/pipeline.rs:1098
+an_unwritable_clipboard_is_an_error | crates/snipdeck-platform/src/pipeline.rs:1110
 
 ### crates/snipdeck-platform/src/regional.rs
 
@@ -10724,42 +10726,42 @@ two_handler_types_cannot_share_a_class_name | crates/snipdeck-platform/src/windo
 
 ### crates/snipdeck-platform/src/windows/hotkey.rs
 
-WM_COMMANDS | crates/snipdeck-platform/src/windows/hotkey.rs:54
-REPLY_TIMEOUT | crates/snipdeck-platform/src/windows/hotkey.rs:57
-STARTED_GRACE | crates/snipdeck-platform/src/windows/hotkey.rs:62
-JOIN_POLLS | crates/snipdeck-platform/src/windows/hotkey.rs:65
-from_windows | crates/snipdeck-platform/src/windows/hotkey.rs:69
-Request | crates/snipdeck-platform/src/windows/hotkey.rs:81
-Command | crates/snipdeck-platform/src/windows/hotkey.rs:88
-HotkeyService | crates/snipdeck-platform/src/windows/hotkey.rs:95
-impl std::fmt::Debug for HotkeyService | crates/snipdeck-platform/src/windows/hotkey.rs:101
-fmt | crates/snipdeck-platform/src/windows/hotkey.rs:102
-impl HotkeyService | crates/snipdeck-platform/src/windows/hotkey.rs:107
-start | crates/snipdeck-platform/src/windows/hotkey.rs:113
-register | crates/snipdeck-platform/src/windows/hotkey.rs:141
-unregister | crates/snipdeck-platform/src/windows/hotkey.rs:150
-probe | crates/snipdeck-platform/src/windows/hotkey.rs:162
-call | crates/snipdeck-platform/src/windows/hotkey.rs:166
-impl Drop for HotkeyService | crates/snipdeck-platform/src/windows/hotkey.rs:192
-drop | crates/snipdeck-platform/src/windows/hotkey.rs:193
-run | crates/snipdeck-platform/src/windows/hotkey.rs:228
-serve | crates/snipdeck-platform/src/windows/hotkey.rs:267
-hotkey_id | crates/snipdeck-platform/src/windows/hotkey.rs:283
-Win32Hotkeys | crates/snipdeck-platform/src/windows/hotkey.rs:288
-impl RawHotkeys for Win32Hotkeys | crates/snipdeck-platform/src/windows/hotkey.rs:290
-register | crates/snipdeck-platform/src/windows/hotkey.rs:291
-unregister | crates/snipdeck-platform/src/windows/hotkey.rs:302
-layout_char | crates/snipdeck-platform/src/windows/hotkey.rs:315
-show_layout_labels | crates/snipdeck-platform/src/windows/hotkey.rs:326
-tests | crates/snipdeck-platform/src/windows/hotkey.rs:331
-chord | crates/snipdeck-platform/src/windows/hotkey.rs:337
-service | crates/snipdeck-platform/src/windows/hotkey.rs:341
-the_layout_gives_a_printable_character_for_a_letter_key | crates/snipdeck-platform/src/windows/hotkey.rs:346
-registers_unregisters_and_rebinds | crates/snipdeck-platform/src/windows/hotkey.rs:355
-the_same_chord_twice_is_in_use_and_keeps_the_old_binding | crates/snipdeck-platform/src/windows/hotkey.rs:367
-a_probe_sees_a_taken_chord_and_leaves_nothing_behind | crates/snipdeck-platform/src/windows/hotkey.rs:395
-invalid_ids_and_chords_are_refused_without_calling_windows | crates/snipdeck-platform/src/windows/hotkey.rs:414
-drop_stops_the_thread_and_frees_the_chord | crates/snipdeck-platform/src/windows/hotkey.rs:428
+WM_COMMANDS | crates/snipdeck-platform/src/windows/hotkey.rs:57
+REPLY_TIMEOUT | crates/snipdeck-platform/src/windows/hotkey.rs:60
+STARTED_GRACE | crates/snipdeck-platform/src/windows/hotkey.rs:65
+JOIN_POLLS | crates/snipdeck-platform/src/windows/hotkey.rs:68
+from_windows | crates/snipdeck-platform/src/windows/hotkey.rs:72
+Request | crates/snipdeck-platform/src/windows/hotkey.rs:84
+Command | crates/snipdeck-platform/src/windows/hotkey.rs:91
+HotkeyService | crates/snipdeck-platform/src/windows/hotkey.rs:98
+impl std::fmt::Debug for HotkeyService | crates/snipdeck-platform/src/windows/hotkey.rs:104
+fmt | crates/snipdeck-platform/src/windows/hotkey.rs:105
+impl HotkeyService | crates/snipdeck-platform/src/windows/hotkey.rs:110
+start | crates/snipdeck-platform/src/windows/hotkey.rs:116
+register | crates/snipdeck-platform/src/windows/hotkey.rs:144
+unregister | crates/snipdeck-platform/src/windows/hotkey.rs:153
+probe | crates/snipdeck-platform/src/windows/hotkey.rs:165
+call | crates/snipdeck-platform/src/windows/hotkey.rs:169
+impl Drop for HotkeyService | crates/snipdeck-platform/src/windows/hotkey.rs:195
+drop | crates/snipdeck-platform/src/windows/hotkey.rs:196
+run | crates/snipdeck-platform/src/windows/hotkey.rs:231
+serve | crates/snipdeck-platform/src/windows/hotkey.rs:275
+hotkey_id | crates/snipdeck-platform/src/windows/hotkey.rs:291
+Win32Hotkeys | crates/snipdeck-platform/src/windows/hotkey.rs:296
+impl RawHotkeys for Win32Hotkeys | crates/snipdeck-platform/src/windows/hotkey.rs:298
+register | crates/snipdeck-platform/src/windows/hotkey.rs:299
+unregister | crates/snipdeck-platform/src/windows/hotkey.rs:310
+layout_char | crates/snipdeck-platform/src/windows/hotkey.rs:323
+show_layout_labels | crates/snipdeck-platform/src/windows/hotkey.rs:334
+tests | crates/snipdeck-platform/src/windows/hotkey.rs:339
+chord | crates/snipdeck-platform/src/windows/hotkey.rs:345
+service | crates/snipdeck-platform/src/windows/hotkey.rs:349
+the_layout_gives_a_printable_character_for_a_letter_key | crates/snipdeck-platform/src/windows/hotkey.rs:354
+registers_unregisters_and_rebinds | crates/snipdeck-platform/src/windows/hotkey.rs:363
+the_same_chord_twice_is_in_use_and_keeps_the_old_binding | crates/snipdeck-platform/src/windows/hotkey.rs:375
+a_probe_sees_a_taken_chord_and_leaves_nothing_behind | crates/snipdeck-platform/src/windows/hotkey.rs:403
+invalid_ids_and_chords_are_refused_without_calling_windows | crates/snipdeck-platform/src/windows/hotkey.rs:422
+drop_stops_the_thread_and_frees_the_chord | crates/snipdeck-platform/src/windows/hotkey.rs:436
 
 ### crates/snipdeck-platform/src/windows/keyboard.rs
 
@@ -14387,7 +14389,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-app/tests/toast_texts.rs` | 14 |
 | `crates/snipdeck-app/tests/trace_lines.rs` | 1 |
 | `crates/snipdeck-app/tests/undo_steps.rs` | 22 |
-| `crates/snipdeck-app/tests/unlock_window.rs` | 28 |
+| `crates/snipdeck-app/tests/unlock_window.rs` | 29 |
 | `crates/snipdeck-app/tests/version_resource.rs` | 1 |
 | `crates/snipdeck-colour/src/palette.rs` (inline) | 19 |
 | `crates/snipdeck-colour/src/palette_grid.rs` (inline) | 7 |
@@ -14437,7 +14439,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-platform/src/file_dialog.rs` (inline) | 8 |
 | `crates/snipdeck-platform/src/handover.rs` (inline) | 25 |
 | `crates/snipdeck-platform/src/hello.rs` (inline) | 2 |
-| `crates/snipdeck-platform/src/hotkey_table.rs` (inline) | 12 |
+| `crates/snipdeck-platform/src/hotkey_table.rs` (inline) | 13 |
 | `crates/snipdeck-platform/src/instance_names.rs` (inline) | 10 |
 | `crates/snipdeck-platform/src/keys.rs` (inline) | 14 |
 | `crates/snipdeck-platform/src/native_crash.rs` (inline) | 4 |
