@@ -11,6 +11,7 @@ public static class TrialKeys {
     // Ctrl+Alt+C, letting go of Alt first and of Ctrl gap ms later, as a hand does.
     public static void Capture(int gap) { One(0x11, false); Thread.Sleep(15); One(0x12, false); Thread.Sleep(15); One(0x43, false); Thread.Sleep(40); One(0x43, true); One(0x12, true); if (gap > 0) Thread.Sleep(gap); One(0x11, true); }
     static INPUT Ev(ushort vk, bool up) { INPUT i = new INPUT(); i.type = 1; i.ki.vk = vk; i.ki.scan = (ushort)MapVirtualKeyW(vk, 0); i.ki.flags = up ? 2u : 0u; return i; }
+    public static void Left(int n) { for (int i = 0; i < n; i++) { INPUT d = Ev(0x25, false), u = Ev(0x25, true); d.ki.flags |= 1; u.ki.flags |= 1; SendInput(2, new INPUT[] { d, u }, Marshal.SizeOf(typeof(INPUT))); Thread.Sleep(40); } }
     // Thread.Sleep(5) really takes up to 15.6 ms.
     static void Exact(int ms) { Stopwatch w = Stopwatch.StartNew(); while (w.Elapsed.TotalMilliseconds < ms) Thread.SpinWait(50); }
     // count Backspaces after wait ms, gap ms apart (0: in one call). Returns events taken.
@@ -52,6 +53,39 @@ function Get-TrialErase($Ctx) {
         'erase only, {0,-22} {1}' -f $v[0], (($seen.GetEnumerator() | Sort-Object Value -Descending | ForEach-Object { "$($_.Value)x $($_.Key)" }) -join '  ')
     }
 }
+# Does Shift+Left still take the code, and not what is behind it, once Notepad reads from right to left?
+function Switch-TrialReadingOrder($Np) {
+    $w = Get-AutoWindowInfo $Np.Hwnd
+    $c = Get-AutoRectCenter $w.Rect
+    Invoke-AutoRightClick $c.X $c.Y
+    Wait-Auto 900
+    foreach ($o in @(Get-AutoWindows | Where-Object { $_.Pid -eq $w.Pid -or $_.Class -like '*Popup*' -or $_.Class -eq '#32768' })) {
+        if (Invoke-AutoUiaPress $o.Hwnd '*ight to left*') { Wait-Auto 600; return 'switched' }
+    }
+    Send-AutoKeys @('Esc'); Wait-Auto 300
+    return 'no such menu item'
+}
+function Get-TrialReadingOrder($Ctx) {
+    $on = ''
+    foreach ($order in 'left to right', 'right to left') {
+        $script:AutoState.Deadline = (Get-Date).AddSeconds(150)
+        $np = Enter-RcNotepad $Ctx ''
+        if ($order -eq 'right to left') { $on = Switch-TrialReadingOrder $np }
+        $seen = @{}
+        for ($i = 0; $i -lt 5; $i++) {
+            $script:AutoState.Deadline = (Get-Date).AddSeconds(150)
+            $np = Enter-RcNotepad $Ctx ''
+            Send-AutoTyped 'a;qxyzwbcd'
+            [TrialKeys]::Left(3); Wait-Auto 300
+            $null = [TrialKeys]::Erase(6, 20, 5001)
+            Wait-Auto 700
+            $k = "'$(Read-RcNotepad $np)'"
+            $seen[$k] = 1 + [int]$seen[$k]
+        }
+        "reading $order $on, 'abcd' is right: " + (($seen.GetEnumerator() | ForEach-Object { "$($_.Value)x $($_.Key)" }) -join '  ')
+    }
+    if ($on -eq 'switched') { "reading order back: $(Switch-TrialReadingOrder (Enter-RcNotepad $Ctx ''))" }
+}
 $script:TrialHeld = ${function:Invoke-RcTriggerHeld}
 function Invoke-RcTriggerHeld($Ctx) {
     Assert-RcApp $Ctx
@@ -68,13 +102,15 @@ function Invoke-RcTriggerHeld($Ctx) {
             else { $np = Enter-RcNotepad $Ctx 'word '; Send-AutoTyped $script:RcTrigger; Wait-Auto 2500; $first = "$(Read-RcNotepad $np)" }
             Wait-Auto 1500
             $last = "$(Read-RcNotepad $np)"
-            if ($way -like '*undone') { Send-AutoKeys @('Backspace'); Wait-Auto 1800; $last = "$(Read-RcNotepad $np)" }
+            if ($way -like '*undone') { $null = [TrialKeys]::Erase(1, 20, 0); Wait-Auto 1800; $last = "$(Read-RcNotepad $np)" }
             $k = if ($first -ceq $last) { "'$last'" } else { "'$first' then '$last'" }
             $seen[$k] = 1 + [int]$seen[$k]
         }
         $lines += '{0,-18} {1}' -f $way, (($seen.GetEnumerator() | Sort-Object Value -Descending | ForEach-Object { "$($_.Value)x $($_.Key)" }) -join '  ')
         [IO.File]::WriteAllLines($out, $lines)
     }
+    [IO.File]::WriteAllLines($out, $lines)
+    try { $lines += @(Get-TrialReadingOrder $Ctx) } catch { $lines += "reading order: $_" }
     [IO.File]::WriteAllLines($out, $lines)
     $lines | ForEach-Object { Write-Host "  [trial] $_" }
     return (& $script:TrialHeld $Ctx)
