@@ -4,7 +4,8 @@ $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\..'))
 $out = Join-Path $root 'trial-out'
 $null = New-Item -ItemType Directory -Force -Path $out
 . (Join-Path $root 'tools\windows-test\auto\primitives.ps1')
-Initialize-AutoPrimitives $out
+. (Join-Path $root 'tools\windows-test\auto\lib.ps1')
+$null = Initialize-AutoPrimitives $out
 Get-Process WWAHost, CloudExperienceHostBroker, UserOOBEBroker, wsl -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 Add-Type -TypeDefinition @'
 using System; using System.Collections.Generic; using System.Runtime.InteropServices; using System.Threading;
