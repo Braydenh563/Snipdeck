@@ -68,7 +68,8 @@ export component HuePicker inherits Rectangle {
         body := VerticalLayout {
             spacing: Space.s2;
             Surface {
-                height: 120px * SystemLook.text-scale;
+                // Capped: the square is aimed at, not read, and at 225 % text it pushed OK off a 640px window.
+                height: 120px * min(SystemLook.text-scale, 1.5);
                 source: HuePick.surface;
                 focus-request: root.focus-square;
                 marker-x: HuePick.sat / 100;

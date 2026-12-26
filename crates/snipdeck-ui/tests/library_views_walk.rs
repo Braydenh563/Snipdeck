@@ -1585,3 +1585,50 @@ fn a_tag_rename_error_stays_inside_its_row() {
         }
     }
 }
+
+#[test]
+fn the_group_colour_picker_keeps_its_buttons_inside_small_windows() {
+    use slint::platform::{PointerEventButton, WindowEvent};
+    let mut problems: Vec<String> = Vec::new();
+    for (width, scale, height) in [(480_u32, 1.0_f32, 360_u32), (480, 2.25, 640)] {
+        let h = main_with_groups(width, scale, false, false);
+        h.component
+            .window()
+            .set_size(slint::PhysicalSize::new(width, height));
+        let _ = settle_quietly(&h);
+        let header = all(&h)
+            .into_iter()
+            .find(|b| b.role == Role::Button && b.label == "group Replies, Teal, 2 items")
+            .expect("the group header");
+        let position =
+            slint::LogicalPosition::new(header.x + header.w / 2.0, header.y + header.h / 2.0);
+        let button = PointerEventButton::Right;
+        h.component
+            .window()
+            .dispatch_event(WindowEvent::PointerPressed { position, button });
+        h.component
+            .window()
+            .dispatch_event(WindowEvent::PointerReleased { position, button });
+        for label in ["Group colour…", "More colours…"] {
+            let _ = settle_quietly(&h);
+            ElementQuery::from_root(&h.component)
+                .match_descendants()
+                .match_predicate(move |e| e.accessible_label().is_some_and(|l| l == label))
+                .find_first()
+                .expect(label)
+                .invoke_accessible_default_action();
+        }
+        let _ = settle_quietly(&h);
+        for label in ["OK", "Cancel"] {
+            let bottom = all(&h)
+                .iter()
+                .filter(|b| b.role == Role::Button && b.label == label)
+                .map(|b| b.y + b.h)
+                .fold(None, |a: Option<f32>, b| Some(a.map_or(b, |a| a.max(b))));
+            if bottom.is_none_or(|b| b > height as f32) {
+                problems.push(format!("{width}x{height} @{scale}: {label} ends at {bottom:?}"));
+            }
+        }
+    }
+    assert!(problems.is_empty(), "{problems:#?}");
+}
