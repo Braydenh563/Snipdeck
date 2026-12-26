@@ -214,7 +214,8 @@ function Enter-RcNotepad($Ctx, [string]$Prefix = '') {
 
 function Read-RcNotepad($Np) { return (ConvertTo-AutoNormText (Read-S1Text $Np)) }
 
-# Waits until Notepad's text differs from $Was, then until it has stopped changing. $null: it cannot be read.
+# Waits until Notepad's text differs from $Was, then until it has been the same for a second: on a slow
+# machine Notepad shows the code half erased for longer than one look. $null: it cannot be read.
 function Wait-RcNotepad($Np, [string]$Was, [int]$TimeoutMs = 4000) {
     $n = [Math]::Max(1, [int]($TimeoutMs / 200))
     $now = $null
@@ -223,10 +224,11 @@ function Wait-RcNotepad($Np, [string]$Was, [int]$TimeoutMs = 4000) {
         if ($null -ne $now -and $now -cne $Was) { break }
         Wait-Auto 200
     }
-    for ($i = 0; $i -lt 8; $i++) {
+    $same = 0
+    for ($i = 0; $i -lt 24 -and $same -lt 4; $i++) {
         Wait-Auto 250
         $next = Read-RcNotepad $Np
-        if ($next -ceq $now) { break }
+        if ($next -ceq $now) { $same++ } else { $same = 0 }
         $now = $next
     }
     return $now
