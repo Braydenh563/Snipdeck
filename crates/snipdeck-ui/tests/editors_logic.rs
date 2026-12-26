@@ -22,10 +22,9 @@ use slint::{
     platform::{Key, WindowEvent},
 };
 use snipdeck_ui::{
-    HuePick,
     BackupRow, BoardEditor, BoardManager, Dropdown, FormControlsGallery, HelpRow, HelpWindow,
-    ItemEditor, ListEditor, ListManager, OnboardingWindow, SegmentedFitGallery, SettingsFilter,
-    SettingsPage, TagManager,
+    HuePick, ItemEditor, ListEditor, ListManager, OnboardingWindow, SegmentedFitGallery,
+    SettingsFilter, SettingsPage, TagManager,
 };
 
 #[path = "support/mod.rs"]
