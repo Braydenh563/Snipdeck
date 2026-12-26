@@ -12,7 +12,8 @@ export struct SuggestRow {
 // 9: 32px, radius 6, 16px glyph column, `bg-overlay-hover` highlight, the 2px focus ring on the key-highlighted
 // row only). The keyboard stays in the search field: the host calls `handle-key` first from its key handler and
 // stops there when it returns true.
-//   Down / Tab   enter the dropdown (first row), then move on, wrapping
+//   Down         enter the dropdown (first row), then move on; from the last row out of it, on to the results
+//   Tab          enter the dropdown; from a row out of it, on to the next control
 //   Up / Shift+Tab   back, and out of the dropdown from the first row
 //   Enter        choose the highlighted row (with none highlighted the host's Enter is untouched)
 //   Esc          close the dropdown (the host empties `rows`); the query stays
@@ -56,8 +57,13 @@ export component SuggestDropdown inherits Rectangle {
             return true;
         }
         if (event.text == Key.DownArrow) {
+            // Past the last row the host's own Down goes on into the results: wrapping kept them out of reach.
+            if (root.current + 1 >= root.rows.length) {
+                root.dismissed();
+                return false;
+            }
             root.by-key = true;
-            root.current = root.current + 1 >= root.rows.length ? 0 : root.current + 1;
+            root.current = root.current + 1;
             return true;
         }
         if (root.current >= 0 && (event.text == Key.UpArrow || event.text == Key.Backtab || (event.text == Key.Tab && event.modifiers.shift))) {
