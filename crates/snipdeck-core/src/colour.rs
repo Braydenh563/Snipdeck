@@ -72,7 +72,11 @@ impl fmt::Display for Colour {
 /// `#rrggbb` with lower-case digits, and nothing else.
 fn custom(text: &str) -> Option<[u8; 3]> {
     let digits = text.strip_prefix('#')?;
-    if digits.len() != 6 || !digits.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f')) {
+    if digits.len() != 6
+        || !digits
+            .bytes()
+            .all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+    {
         return None;
     }
     let byte = |i: usize| u8::from_str_radix(&digits[i..i + 2], 16).ok();
@@ -124,8 +128,22 @@ mod tests {
     #[test]
     fn no_other_spelling_is_accepted() {
         for junk in [
-            "", "pink", "Blue", " blue", "blue ", "#3A7BD5", "#3a7bd", "#3a7bd55", "3a7bd5", "#fff",
-            "#3a7bd5ff", "#3a7bdg", "#+a7bd5", "#3a7bd5 ", "# a7bd5", "#é7bd5",
+            "",
+            "pink",
+            "Blue",
+            " blue",
+            "blue ",
+            "#3A7BD5",
+            "#3a7bd",
+            "#3a7bd55",
+            "3a7bd5",
+            "#fff",
+            "#3a7bd5ff",
+            "#3a7bdg",
+            "#+a7bd5",
+            "#3a7bd5 ",
+            "# a7bd5",
+            "#é7bd5",
         ] {
             assert!(
                 matches!(junk.parse::<Colour>(), Err(crate::Error::Parse { .. })),

@@ -20,7 +20,7 @@ use slint::{
     CloseRequestResponse, ComponentHandle, Global, Model, SharedString,
     winit_030::{WinitWindowAccessor, winit},
 };
-use snipdeck_core::{ItemKind, Colour, ListIcon, Sort, SortKey};
+use snipdeck_core::{Colour, ItemKind, ListIcon, Sort, SortKey};
 use snipdeck_platform::{
     pipeline::{Clipboard, Keyboard, Timing},
     system_look::HighContrast,
@@ -436,6 +436,7 @@ where
         let Some(window) = self.window.upgrade() else {
             return;
         };
+        crate::hues::refresh_quick(self.controller.borrow().store());
         snipdeck_ui::layout::keep_keyboard_soon(&window, ui::MainWindow::invoke_take_keyboard_back);
         self.controller
             .borrow_mut()
@@ -586,16 +587,14 @@ where
             checked: false,
         })));
         window.set_colours(model(
-            screen
-                .tags
-                .iter()
-                .map(|t| crate::binding::label_index(t.colour)),
+            screen.tags.iter().map(|t| crate::hues::index(t.colour)),
         ));
         window.set_depths(model(screen.tags.iter().map(|t| to_i32(t.depth))));
         window.set_paths(model(screen.tags.iter().map(|t| t.path.as_str().into())));
         window.set_own_counts(model(screen.tags.iter().map(|t| to_i32(t.own_count))));
         window.set_dark(screen.dark);
         apply_look(&window, screen);
+        crate::hues::attach(&window);
     }
 
     /// The Tag manager window, made on first use (`None` if the windowing system cannot).
@@ -642,7 +641,7 @@ where
             let result = core.act(|ctl| {
                 ctl.main_new_tag_with(
                     name.as_str(),
-                    crate::binding::label_of(accent),
+                    crate::hues::colour(accent),
                     usize::try_from(under).ok(),
                 )
             });
@@ -661,7 +660,7 @@ where
         let core = Rc::clone(self);
         w.on_colour_chosen(move |i, accent| {
             crate::trace!("callback tags colour_chosen ({i}, {accent})");
-            core.act(|ctl| ctl.main_set_tag_colour(index(i), crate::binding::label_of(accent)));
+            core.act(|ctl| ctl.main_set_tag_colour(index(i), crate::hues::colour(accent)));
         });
         let (core, weak) = (Rc::clone(self), w.as_weak());
         w.on_merge_confirmed(move |i, into| {
@@ -1033,7 +1032,7 @@ where
             if let Some(w) = weak.upgrade() {
                 let (name, accent, icon, sort, board) = (
                     w.get_name(),
-                    accent_of(w.get_accent()),
+                    crate::hues::colour(w.get_accent()),
                     icon_of(w.get_icon_index()),
                     sort_of(w.get_sort_index(), false),
                     index(w.get_board_index()),
@@ -1061,7 +1060,7 @@ where
             if let Some(w) = weak.upgrade() {
                 let (name, accent, icon, sort, board) = (
                     w.get_name(),
-                    accent_of(w.get_accent()),
+                    crate::hues::colour(w.get_accent()),
                     icon_of(w.get_icon_index()),
                     sort_of(w.get_sort_index(), false),
                     index(w.get_board_index()),
@@ -1086,7 +1085,7 @@ where
             if let Some(w) = weak.upgrade() {
                 let (name, accent, icon) = (
                     w.get_name(),
-                    accent_of(w.get_accent()),
+                    crate::hues::colour(w.get_accent()),
                     icon_of(w.get_icon_index()),
                 );
                 core.act(|ctl| ctl.main_editor_save(name.as_str(), accent, icon, Sort::MANUAL));
@@ -1109,7 +1108,7 @@ where
             if let Some(w) = weak.upgrade() {
                 let (name, accent, icon) = (
                     w.get_name(),
-                    accent_of(w.get_accent()),
+                    crate::hues::colour(w.get_accent()),
                     icon_of(w.get_icon_index()),
                 );
                 core.act(|ctl| {
@@ -1255,7 +1254,7 @@ where
             });
         }
         wire!(on_label_filter_requested, |ctl, i| ctl
-            .main_set_label_filter(crate::binding::label_of(i)));
+            .main_set_label_filter(crate::hues::colour(i)));
         wire!(on_view_changed, |ctl, v| ctl.main_set_view(view_of(v)));
         wire!(on_theme_chosen, |ctl, i| ctl.choose_theme(theme_of(i)));
         wire!(on_sort_chosen, |ctl, i, reversed| ctl
@@ -1508,7 +1507,7 @@ where
         wire!(on_group_renamed, |ctl, i, name| ctl
             .main_group_rename(index(i), name.as_str()));
         wire!(on_group_colour_chosen, |ctl, i, accent| ctl
-            .main_group_colour(index(i), accent_of(accent)));
+            .main_group_colour(index(i), crate::hues::colour(accent)));
         wire!(on_group_rename_requested, |ctl, i| ctl
             .main_group_rename_start(index(i)));
         wire!(on_group_rename_ended, |ctl| ctl.main_group_rename_ended());
@@ -2035,6 +2034,7 @@ impl MainUi {
 
 /// The colour-label filter row.
 fn set_label_filter(window: &ui::MainWindow, screen: &MainScreen) {
+    crate::hues::attach(window);
     window.set_label_chips(model(screen.label_chips.iter().map(|chip| {
         let (label, label_name) = crate::binding::label_fields(Some(chip.label), &|l| {
             wording::item_label_name(window, l)
@@ -2045,7 +2045,7 @@ fn set_label_filter(window: &ui::MainWindow, screen: &MainScreen) {
             count: to_i32(chip.count),
         }
     })));
-    window.set_label_filter(crate::binding::label_index(screen.label_filter));
+    window.set_label_filter(crate::hues::index(screen.label_filter));
 }
 
 /// The Filter menu's row `code` (and a chip's `kind`): 0 to 5 an item kind in [`ItemKind::ALL`]
@@ -2249,7 +2249,7 @@ fn render(
             mixed: false,
             label: t.name.as_str().into(),
             count: to_i32(t.count),
-            color: crate::palette::tag_icon_tint(t.colour, screen.dark),
+            color: crate::palette::list_icon_tint(t.colour, screen.dark),
             icon: slint::Image::default(),
             checked: false,
         })));
@@ -2655,7 +2655,7 @@ fn main_row(
             .as_ref()
             .map_or(0, |h| i32::try_from(h.count).unwrap_or(i32::MAX)),
         group_collapsed: row.header.as_ref().is_some_and(|h| h.collapsed),
-        group_colour: accent_index(row.header.as_ref().and_then(|h| h.colour)),
+        group_colour: crate::hues::index(row.header.as_ref().and_then(|h| h.colour)),
         depth: row
             .header
             .as_ref()
@@ -2680,7 +2680,8 @@ fn fill_list_editor(window: &ui::ListEditor, view: &EditorView) {
     window.set_is_new(view.is_new);
     window.set_restored(view.restored);
     window.set_name(view.name.as_str().into());
-    window.set_accent(accent_index(view.accent));
+    crate::hues::attach(window);
+    window.set_accent(crate::hues::index(view.accent));
     window.set_icon_names(model(
         ListIcon::ALL
             .iter()
@@ -2706,7 +2707,8 @@ fn fill_board_editor(window: &ui::BoardEditor, view: &EditorView) {
     window.set_is_new(view.is_new);
     window.set_restored(view.restored);
     window.set_name(view.name.as_str().into());
-    window.set_accent(accent_index(view.accent));
+    crate::hues::attach(window);
+    window.set_accent(crate::hues::index(view.accent));
     window.set_icon_names(model(
         ListIcon::ALL
             .iter()
@@ -2732,20 +2734,6 @@ where
 }
 
 // ---- Enums -------------------------------------------------------------------------------------
-
-/// The editor's colour index: -1 for none, else the position in [`Colour::NAMED`] (the order of
-/// the window's `ListHue`).
-pub(crate) fn accent_index(accent: Option<Colour>) -> i32 {
-    accent
-        .and_then(|a| Colour::NAMED.iter().position(|x| *x == a))
-        .map_or(-1, to_i32)
-}
-
-fn accent_of(index: i32) -> Option<Colour> {
-    usize::try_from(index)
-        .ok()
-        .and_then(|i| Colour::NAMED.get(i).copied())
-}
 
 /// The editor's icon index: -1 for none, else the position in [`ListIcon::ALL`] (the order of the
 /// window's `ListIcons.all`).
@@ -3048,16 +3036,16 @@ mod tests {
 
     #[test]
     fn accent_and_sort_indexes_round_trip_in_the_editors_order() {
-        assert_eq!(accent_index(None), -1);
-        assert_eq!(accent_of(-1), None);
-        assert_eq!(accent_of(99), None);
+        assert_eq!(crate::hues::index(None), -1);
+        assert_eq!(crate::hues::colour(-1), None);
+        assert_eq!(crate::hues::colour(99), None);
         for (i, accent) in Colour::NAMED.iter().enumerate() {
-            assert_eq!(accent_index(Some(*accent)), to_i32(i));
-            assert_eq!(accent_of(to_i32(i)), Some(*accent));
+            assert_eq!(crate::hues::index(Some(*accent)), to_i32(i));
+            assert_eq!(crate::hues::colour(to_i32(i)), Some(*accent));
         }
         // The window's ListHue order: blue, teal, green, amber, orange, red, rose, violet, slate.
-        assert_eq!(accent_index(Some(Colour::Blue)), 0);
-        assert_eq!(accent_index(Some(Colour::Slate)), 8);
+        assert_eq!(crate::hues::index(Some(Colour::Blue)), 0);
+        assert_eq!(crate::hues::index(Some(Colour::Slate)), 8);
         for &key in SortKey::ALL {
             for reversed in [false, true] {
                 let sort = Sort::new(key, reversed);

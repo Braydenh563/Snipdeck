@@ -393,7 +393,7 @@ ALTER TABLE items RENAME COLUMN label_any TO label;
 #[cfg(test)]
 mod tests {
     use rusqlite::{Connection, params};
-    use snipdeck_core::{FormatKind, ItemKind, Colour, ListView};
+    use snipdeck_core::{Colour, FormatKind, ItemKind, ListView};
 
     fn db() -> Connection {
         let conn = Connection::open_in_memory().unwrap();

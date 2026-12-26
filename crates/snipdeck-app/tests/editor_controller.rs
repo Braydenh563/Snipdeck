@@ -27,7 +27,7 @@ use snipdeck_app::{
     toast::{ToastKind, ToastMessage},
 };
 use snipdeck_core::{
-    CaseMode, Content, Format, FormatKind, Formats, Inline, Item, ItemId, ItemKind, Colour,
+    CaseMode, Colour, Content, Format, FormatKind, Formats, Inline, Item, ItemId, ItemKind,
     Placement, Timestamp, TriggerEnd, TriggerOptions,
 };
 use snipdeck_platform::{

@@ -905,12 +905,7 @@ fn a_new_list_opens_the_editor_and_saving_adds_and_opens_it() {
         Some(NameError::TooLong { max: 100 })
     );
 
-    ctl.main_editor_save(
-        "  Snippets 2 ",
-        Some(Colour::Rose),
-        None,
-        Sort::MOST_USED,
-    );
+    ctl.main_editor_save("  Snippets 2 ", Some(Colour::Rose), None, Sort::MOST_USED);
     let screen = ctl.main_screen();
     assert!(screen.editor.is_none());
     assert_eq!(screen.lists.len(), 4);

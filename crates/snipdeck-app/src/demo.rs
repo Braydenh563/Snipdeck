@@ -2,8 +2,8 @@
 //! the pinned strip, three tabs and a second board.
 
 use snipdeck_core::{
-    Board, Content, Format, Formats, Inline, Item, ItemId, ItemKind, List, Colour, ListId,
-    Name, Placement, Timestamp,
+    Board, Colour, Content, Format, Formats, Inline, Item, ItemId, ItemKind, List, ListId, Name,
+    Placement, Timestamp,
 };
 use snipdeck_platform::{
     route::{Focus, Target},

@@ -12,7 +12,7 @@ use std::{
 };
 
 use slint::{ComponentHandle, Global, Model, ModelRc, SharedString, VecModel};
-use snipdeck_core::{ItemKind, Colour, ListIcon, UseMode};
+use snipdeck_core::{Colour, ItemKind, ListIcon, UseMode};
 use snipdeck_platform::{
     pipeline::{Clipboard, Keyboard, Timing},
     system_look::SystemLook,
@@ -38,7 +38,7 @@ use crate::{
     wording,
 };
 
-mod colours;
+pub(crate) mod colours;
 mod lazy_rows;
 
 type ProblemsFn = dyn Fn(&[HotkeyProblem]);
@@ -949,6 +949,7 @@ where
         let Some(window) = self.window.upgrade() else {
             return;
         };
+        crate::hues::refresh_quick(self.controller.borrow().store());
         // Only a Panel that has the keyboard: a focused field asks the host for the foreground, and
         // a redraw must never take it from the app the user is typing in.
         snipdeck_ui::layout::keep_keyboard_soon(&window, |panel: &ui::PanelWindow| {
@@ -2449,6 +2450,7 @@ fn window_colour(window: &ui::PanelWindow, view: &View) -> (u8, u8, u8) {
     reason = "one flat pass over the view, a few lines per property"
 )]
 pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View, query_waits: bool) {
+    crate::hues::attach(window);
     let differs = |same: &dyn Fn(&View) -> bool| previous.is_none_or(|p| !same(p));
 
     if differs(&|p| p.dark == view.dark) {
@@ -3048,34 +3050,14 @@ pub(crate) fn palette_swatches(
         .collect()
 }
 
-/// The row's colour label as the windows take it: -1 for none, else the position in
-/// [`Colour::NAMED`], with the label's name (`name` words it in the language selected now).
+/// The row's colour label as the windows take it ([`crate::hues::index`]), with the label's name
+/// (`name` words it in the language selected now).
 pub(crate) fn label_fields(
     label: Option<Colour>,
     name: &dyn Fn(Colour) -> String,
 ) -> (i32, SharedString) {
-    label
-        .and_then(|l| {
-            Colour::NAMED
-                .iter()
-                .position(|x| *x == l)
-                .map(|i| (to_i32(i), SharedString::from(name(l))))
-        })
-        .unwrap_or((-1, SharedString::new()))
-}
-
-/// The item editor's label index: -1 for none, else the position in [`Colour::NAMED`].
-pub(crate) fn label_index(label: Option<Colour>) -> i32 {
-    label
-        .and_then(|l| Colour::NAMED.iter().position(|x| *x == l))
-        .map_or(-1, to_i32)
-}
-
-/// The label an index stands for (`None` for -1 or anything out of range).
-pub(crate) fn label_of(index: i32) -> Option<Colour> {
-    usize::try_from(index)
-        .ok()
-        .and_then(|i| Colour::NAMED.get(i).copied())
+    let name = label.map_or_else(SharedString::new, |l| SharedString::from(name(l)));
+    (crate::hues::index(label), name)
 }
 
 /// The text shown instead of a sensitive item's preview in the Panel, the Picker and the fill
@@ -3192,7 +3174,7 @@ pub fn panel_row(row: &Row, dark: bool, label_name: &dyn Fn(Colour) -> String) -
         is_header: row.header.is_some(),
         group_count: row.header.as_ref().map_or(0, |h| to_i32(h.count)),
         group_collapsed: row.header.as_ref().is_some_and(|h| h.collapsed),
-        group_colour: crate::main_binding::accent_index(row.header.as_ref().and_then(|h| h.colour)),
+        group_colour: crate::hues::index(row.header.as_ref().and_then(|h| h.colour)),
         depth: i32::try_from(row.depth).unwrap_or(i32::MAX),
         set_position: 0,
         set_size: 0,
@@ -3551,7 +3533,7 @@ mod tests {
         assert_eq!(s[1].color, slint::Color::from_argb_u8(128, 1, 2, 3));
     }
     use slint::Model;
-    use snipdeck_core::{ItemId, Colour};
+    use snipdeck_core::{Colour, ItemId};
 
     fn row(kind: ItemKind, sensitive: bool, preview: &str) -> Row {
         Row {
@@ -3745,10 +3727,7 @@ mod tests {
         });
         let mapped = panel_row(&r, false, &|_| String::new());
         assert_eq!(mapped.list_name, "Links");
-        assert_eq!(
-            mapped.list_color,
-            list_color(Some(Colour::Violet), false)
-        );
+        assert_eq!(mapped.list_color, list_color(Some(Colour::Violet), false));
         assert_eq!(
             panel_row(&row(ItemKind::Text, false, "x"), false, &|_| String::new()).list_name,
             ""

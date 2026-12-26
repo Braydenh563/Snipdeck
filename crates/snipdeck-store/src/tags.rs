@@ -5,7 +5,7 @@
 //! lower-casing keeps `Straße` and `STRASSE`, or a composed and a decomposed `École`, apart.
 
 use rusqlite::{Connection, OptionalExtension, params};
-use snipdeck_core::{ItemId, Colour, Name, Tag, TagId};
+use snipdeck_core::{Colour, ItemId, Name, Tag, TagId};
 use unicode_normalization::UnicodeNormalization as _;
 
 use crate::Error;

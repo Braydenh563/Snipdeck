@@ -7,12 +7,12 @@
 //! items*, *Pinned* and the *Trash* span every board, the lists in the sidebar belong to the
 //! open board, and a search covers every board through the store's full-text index (SPEC §5.1).
 
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 use snipdeck_core::search::{Hit, Query, SearchIndex};
 use snipdeck_core::{
-    Board, BoardId, GroupId, Item, ItemId, ItemKind, Colour, List, ListIcon, ListId,
-    Placement, Sort, Tag, TagId, TagTree, ViewFilter,
+    Board, BoardId, Colour, GroupId, Item, ItemId, ItemKind, List, ListIcon, ListId, Placement,
+    Sort, Tag, TagId, TagTree, ViewFilter,
 };
 use snipdeck_store::{
     BoardRepo, GroupRepo, GroupRun, ItemRepo, ListRepo, TagRepo, TrashEntry, TrashRepo, Trashable,
@@ -1373,14 +1373,20 @@ impl MainModel {
             return Vec::new();
         }
         let items = self.unfiltered_items();
-        Colour::NAMED
+        // The named colours in their order, then the custom ones by value.
+        let custom: BTreeSet<Colour> = items
             .iter()
+            .filter_map(|i| i.label)
+            .chain(self.filter.label)
+            .filter(|c| matches!(c, Colour::Custom(_)))
+            .collect();
+        Colour::NAMED
+            .into_iter()
+            .chain(custom)
             .filter_map(|label| {
-                let count = items.iter().filter(|i| i.label == Some(*label)).count();
-                (count > 0 || self.filter.label == Some(*label)).then_some(LabelChip {
-                    label: *label,
-                    count,
-                })
+                let count = items.iter().filter(|i| i.label == Some(label)).count();
+                (count > 0 || self.filter.label == Some(label))
+                    .then_some(LabelChip { label, count })
             })
             .collect()
     }

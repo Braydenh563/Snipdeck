@@ -8,7 +8,7 @@
 //! [`main_screen`](Controller::main_screen)) and refreshes the Panel, which shows the same
 //! library.
 
-use snipdeck_core::{BoardId, Item, ItemId, Colour, ListId, TagId};
+use snipdeck_core::{BoardId, Colour, Item, ItemId, ListId, TagId};
 use snipdeck_platform::{
     pipeline::{Clipboard, Keyboard, Timing},
     system_look::HighContrast,

@@ -16,9 +16,7 @@ use snipdeck_app::{
     main_window::{FilterTerm, Section, SelectMode},
     settings::Settings,
 };
-use snipdeck_core::{
-    ItemKind, Colour, ListIcon, Name, Sort, SortKey, Tag, Timestamp,
-};
+use snipdeck_core::{Colour, ItemKind, ListIcon, Name, Sort, SortKey, Tag, Timestamp};
 use snipdeck_platform::testing::{FakeClipboard, FakeKeyboard, FakeTiming};
 use snipdeck_store::{BoardRepo, Store, TagRepo, TrashRepo};
 

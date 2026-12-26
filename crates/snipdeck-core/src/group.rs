@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use crate::{GroupId, Colour, ListId, Name};
+use crate::{Colour, GroupId, ListId, Name};
 
 /// How many levels of groups a list can hold: a top-level group (level 1), a group inside it
 /// (level 2) and one inside that (level 3). A deeper tree would not fit the Main window's

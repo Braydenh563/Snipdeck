@@ -8,7 +8,7 @@
 
 use std::collections::BTreeSet;
 
-use crate::{Item, ItemKind, Colour, TagId, TagTree};
+use crate::{Colour, Item, ItemKind, TagId, TagTree};
 
 /// How a set of chosen tags is read.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]

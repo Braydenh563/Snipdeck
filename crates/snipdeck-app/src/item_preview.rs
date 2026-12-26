@@ -8,7 +8,7 @@
 //! `‹Name›` stand-in for a field with none), a Link gets its resolved address.
 
 use snipdeck_core::{
-    Item, ItemId, ItemKind, Colour, Timestamp,
+    Colour, Item, ItemId, ItemKind, Timestamp,
     template::{Locale, MomentFormats, SnippetSource, Template, TimeZone},
 };
 

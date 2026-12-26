@@ -755,13 +755,7 @@ mod tests {
         );
 
         let outcome = migrate(&mut conn, &MIGRATIONS[..19], Path::new(":memory:"), false).unwrap();
-        assert_eq!(
-            outcome,
-            Outcome {
-                from: 12,
-                to: 19
-            }
-        );
+        assert_eq!(outcome, Outcome { from: 12, to: 19 });
         let sorts: Vec<(String, String, String, i64)> = conn
             .prepare("SELECT name, list_sort, icon, rank FROM lists ORDER BY rank")
             .unwrap()

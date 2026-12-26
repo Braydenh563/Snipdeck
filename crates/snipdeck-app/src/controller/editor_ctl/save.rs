@@ -3,8 +3,7 @@
 use std::collections::BTreeSet;
 
 use snipdeck_core::{
-    Content, Format, Formats, Item, ItemKind, Colour, ListId, Name, Placement, Tag, TagId,
-    Trigger,
+    Colour, Content, Format, Formats, Item, ItemKind, ListId, Name, Placement, Tag, TagId, Trigger,
 };
 use snipdeck_store::{
     BlobStore, GroupRepo, ItemRepo, Seat, TagRepo, Trashable, TriggerRepo,
@@ -980,11 +979,7 @@ mod tests {
         edit.tags.insert(added);
         edit.merge_onto(&opened, &mut now);
         assert_eq!(now.title, "Renamed");
-        assert_eq!(
-            now.label,
-            Some(Colour::Red),
-            "colour set meanwhile stays"
-        );
+        assert_eq!(now.label, Some(Colour::Red), "colour set meanwhile stays");
         assert!(
             now.tags.contains(&elsewhere_tag),
             "tag added meanwhile stays"

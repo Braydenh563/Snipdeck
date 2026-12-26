@@ -12,7 +12,7 @@ use std::io::Cursor;
 
 use common::*;
 use serde_json::json;
-use snipdeck_core::{Group, Colour, Placement};
+use snipdeck_core::{Colour, Group, Placement};
 use snipdeck_portable::{BoardLayout, ExportOptions, ImportOptions, MergeStrategy, import_archive};
 use snipdeck_store::{
     BoardRepo, GroupEnd, GroupRepo, ItemRepo, ListRepo, Store, TrashRepo, Trashable,

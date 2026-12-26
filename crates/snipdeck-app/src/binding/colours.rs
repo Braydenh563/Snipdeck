@@ -21,7 +21,7 @@ use crate::{
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
 
 /// Pixel size of the rendered gradient square and the wheel's diameter.
-const SQUARE: (u32, u32) = (160, 100);
+pub(crate) const SQUARE: (u32, u32) = (160, 100);
 const WHEEL: u32 = 220;
 
 /// What the binding remembers between redraws.
@@ -230,7 +230,7 @@ fn scheme_of(i: i32) -> Scheme {
         .unwrap_or(Scheme::Complementary)
 }
 
-fn image(buf: &[u8], w: u32, h: u32) -> slint::Image {
+pub(crate) fn image(buf: &[u8], w: u32, h: u32) -> slint::Image {
     slint::Image::from_rgba8(
         slint::SharedPixelBuffer::<slint::Rgba8Pixel>::clone_from_slice(buf, w, h),
     )

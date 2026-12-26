@@ -161,9 +161,7 @@ fn each_colour_column_takes_the_names_and_lower_case_hex_and_nothing_else() {
     let mut conn = library(&path);
     migrate(&mut conn, &MIGRATIONS[..20], &path, false).unwrap();
     for (table, column) in COLUMNS {
-        let set = |value: &str| {
-            conn.execute(&format!("UPDATE {table} SET {column} = ?1"), [value])
-        };
+        let set = |value: &str| conn.execute(&format!("UPDATE {table} SET {column} = ?1"), [value]);
         for colour in snipdeck_core::Colour::NAMED {
             set(&colour.key()).unwrap();
         }
@@ -171,8 +169,20 @@ fn each_colour_column_takes_the_names_and_lower_case_hex_and_nothing_else() {
             set(good).unwrap();
         }
         for junk in [
-            "", "pink", "Blue", "#FFFFFF", "#3A7bd5", "#fff", "#3a7bd", "#3a7bd55", "#3a7bd5ff",
-            "3a7bd5", "#3a7bdg", "#3a7bd5 ", "x#3a7bd5", "#3a7bd5\n",
+            "",
+            "pink",
+            "Blue",
+            "#FFFFFF",
+            "#3A7bd5",
+            "#fff",
+            "#3a7bd",
+            "#3a7bd55",
+            "#3a7bd5ff",
+            "3a7bd5",
+            "#3a7bdg",
+            "#3a7bd5 ",
+            "x#3a7bd5",
+            "#3a7bd5\n",
         ] {
             assert!(set(junk).is_err(), "{table}.{column} took {junk:?}");
         }
@@ -205,4 +215,28 @@ fn a_version_20_that_fails_part_way_leaves_the_file_as_it_was() {
             .is_err(),
         "the old check is still there"
     );
+}
+
+#[test]
+fn the_custom_colours_in_use_come_most_used_first_and_trash_does_not_count() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("snipdeck.db");
+    let mut conn = library(&path);
+    migrate(&mut conn, MIGRATIONS, &path, true).unwrap();
+    conn.execute_batch(
+        "UPDATE boards SET accent = '#0000bb';
+         UPDATE lists SET accent = '#0000aa';
+         UPDATE tags SET colour = '#0000aa';
+         UPDATE items SET label = '#0000cc', deleted_at = 1;",
+    )
+    .unwrap();
+    let colours = |limit| {
+        crate::items::custom_colours(&conn, limit)
+            .unwrap()
+            .iter()
+            .map(ToString::to_string)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(colours(8), ["#0000aa", "#0000bb"]);
+    assert_eq!(colours(1), ["#0000aa"]);
 }

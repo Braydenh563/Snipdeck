@@ -38,9 +38,9 @@ pub mod search;
 pub mod template;
 pub mod text_tools;
 
-pub use colour::Colour;
 pub use board::Board;
 pub use card_title::title_line_index;
+pub use colour::Colour;
 pub use content::{BlobRef, Content, INLINE_LIMIT, Inline};
 pub use error::Error;
 pub use format::{FileEntry, Format, FormatKind, Formats};

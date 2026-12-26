@@ -22,7 +22,7 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-use snipdeck_core::{CaseMode, ItemId, ItemKind, Colour, TriggerEnd, TriggerOptions};
+use snipdeck_core::{CaseMode, Colour, ItemId, ItemKind, TriggerEnd, TriggerOptions};
 
 /// How often the open editor saves its draft.
 pub const AUTOSAVE_EVERY: Duration = Duration::from_secs(2);

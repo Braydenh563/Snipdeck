@@ -15,8 +15,8 @@ use std::collections::BTreeMap;
 use std::io::{Cursor, Read, Write};
 
 use snipdeck_core::{
-    Board, BoardId, Content, FileEntry, Format, Formats, Inline, Item, ItemId, ItemKind, List,
-    Colour, ListId, ListView, Name, Placement, Sort, Tag, TagId, Timestamp,
+    Board, BoardId, Colour, Content, FileEntry, Format, Formats, Inline, Item, ItemId, ItemKind,
+    List, ListId, ListView, Name, Placement, Sort, Tag, TagId, Timestamp,
 };
 use snipdeck_portable::{ExportOptions, ImportReport, export_to_writer};
 use snipdeck_store::{BlobStore, BoardRepo, ItemRepo, ListRepo, Store, TagRepo};

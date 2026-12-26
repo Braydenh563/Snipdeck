@@ -17,9 +17,9 @@
 use std::collections::{BTreeSet, HashMap, HashSet};
 
 use snipdeck_core::{
-    BlobRef, Board, BoardId, Content, FileEntry, Format, FormatKind, Formats, Group, GroupId, Item,
-    ItemId, ItemKind, Colour, List, ListIcon, ListId, ListView, MAX_GROUP_DEPTH,
-    Name, Placement, Sort, Tag, TagId, Timestamp, Trigger,
+    BlobRef, Board, BoardId, Colour, Content, FileEntry, Format, FormatKind, Formats, Group,
+    GroupId, Item, ItemId, ItemKind, List, ListIcon, ListId, ListView, MAX_GROUP_DEPTH, Name,
+    Placement, Sort, Tag, TagId, Timestamp, Trigger,
 };
 use snipdeck_store::crypto::{DataKey, Slot};
 use snipdeck_store::{
@@ -1535,6 +1535,12 @@ mod tests {
         }
         fn all_items(&self) -> snipdeck_store::Result<Vec<Item>> {
             self.0.all_items()
+        }
+        fn custom_colours(
+            &self,
+            limit: usize,
+        ) -> snipdeck_store::Result<Vec<snipdeck_core::Colour>> {
+            self.0.custom_colours(limit)
         }
         fn plain_formats(&self) -> snipdeck_store::Result<Vec<(ItemId, Formats)>> {
             self.0.plain_formats()

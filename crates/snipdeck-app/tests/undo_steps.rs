@@ -21,7 +21,7 @@ use snipdeck_app::{
     toast::{ToastKind, ToastMessage},
 };
 use snipdeck_core::{
-    Content, Format, Formats, Inline, ItemId, ItemKind, Colour, Name, Placement, Sort, Tag,
+    Colour, Content, Format, Formats, Inline, ItemId, ItemKind, Name, Placement, Sort, Tag,
     Timestamp,
 };
 use snipdeck_platform::testing::{FakeClipboard, FakeKeyboard, FakeTiming};

@@ -21,8 +21,8 @@ use std::str::FromStr;
 
 use snipdeck_core::Content;
 use snipdeck_core::{
-    BlobRef, BoardId, FileEntry, Format, FormatKind, Formats, GroupId, Inline, ItemId, ItemKind,
-    Colour, ListIcon, ListId, ListView, Name, TagId, Timestamp, Trigger,
+    BlobRef, BoardId, Colour, FileEntry, Format, FormatKind, Formats, GroupId, Inline, ItemId,
+    ItemKind, ListIcon, ListId, ListView, Name, TagId, Timestamp, Trigger,
 };
 use snipdeck_store::crypto::{DataKey, Slot, decrypt_payload};
 use snipdeck_store::name_key;

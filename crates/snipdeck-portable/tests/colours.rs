@@ -47,7 +47,8 @@ fn coloured() -> Store {
     s.update_item(&item, None).unwrap();
     let mut group = Group::new(replies.id, name("Pair"));
     group.colour = Some(GROUP);
-    s.import_groups(replies.id, &[(group, vec![item.id])]).unwrap();
+    s.import_groups(replies.id, &[(group, vec![item.id])])
+        .unwrap();
     s
 }
 

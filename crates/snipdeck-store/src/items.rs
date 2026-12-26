@@ -4,8 +4,8 @@ use std::collections::{BTreeSet, HashMap};
 
 use rusqlite::{Connection, OptionalExtension, ToSql, params};
 use snipdeck_core::{
-    BlobRef, Content, FileEntry, Format, FormatKind, Formats, Item, ItemId, ListId, Placement,
-    TagId, Timestamp,
+    BlobRef, Colour, Content, FileEntry, Format, FormatKind, Formats, Item, ItemId, ListId,
+    Placement, TagId, Timestamp,
 };
 use zeroize::Zeroizing;
 
@@ -446,6 +446,28 @@ pub(crate) fn items(conn: &Connection, list: ListId) -> Result<Vec<Item>> {
 
 pub(crate) fn all_items(conn: &Connection) -> Result<Vec<Item>> {
     fetch_all(conn)
+}
+
+pub(crate) fn custom_colours(conn: &Connection, limit: usize) -> Result<Vec<Colour>> {
+    let mut stmt = conn.prepare_cached(&format!(
+        "SELECT c FROM (
+           SELECT accent AS c FROM boards WHERE deleted_at IS NULL
+           UNION ALL SELECT l.accent FROM lists l JOIN boards b ON b.id = l.board_id
+             WHERE l.deleted_at IS NULL AND b.deleted_at IS NULL
+           UNION ALL SELECT colour FROM item_groups
+           UNION ALL SELECT colour FROM tags
+           UNION ALL SELECT i.label FROM items i {JOIN_LIVE} WHERE {WHERE_LIVE}
+         ) WHERE c GLOB '#*' GROUP BY c ORDER BY COUNT(*) DESC, c LIMIT ?1"
+    ))?;
+    let rows = stmt.query_map([i64::try_from(limit).unwrap_or(i64::MAX)], |r| {
+        r.get::<_, String>(0)
+    })?;
+    // The column checks let nothing else in.
+    let mut out = Vec::new();
+    for row in rows {
+        out.extend(row?.parse::<Colour>().ok());
+    }
+    Ok(out)
 }
 
 /// How many live items are marked sensitive.

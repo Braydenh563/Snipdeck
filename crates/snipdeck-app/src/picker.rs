@@ -12,7 +12,7 @@ use crate::{
     search_mark::{self, Marks},
 };
 use snipdeck_core::search::{BodyMatches, Query};
-use snipdeck_core::{BoardId, Item, ItemId, ItemKind, Colour, ListId, TagId};
+use snipdeck_core::{BoardId, Colour, Item, ItemId, ItemKind, ListId, TagId};
 use snipdeck_store::{BoardRepo, ItemRepo, ListRepo, TagRepo, TriggerRepo};
 
 /// How many results the Picker shows (the window scrolls past nine).

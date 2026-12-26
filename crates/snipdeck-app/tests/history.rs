@@ -18,7 +18,7 @@ use snipdeck_app::{
     main_window::{Section, SelectMode},
     settings::Settings,
 };
-use snipdeck_core::{ItemId, ItemKind, Colour, ListId, Timestamp};
+use snipdeck_core::{Colour, ItemId, ItemKind, ListId, Timestamp};
 use snipdeck_platform::testing::{FakeClipboard, FakeKeyboard, FakeTiming};
 use snipdeck_store::{ItemRepo, Store};
 

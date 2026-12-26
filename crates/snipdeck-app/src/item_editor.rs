@@ -9,7 +9,7 @@
 use std::{fs, io::Read, path::Path};
 
 use snipdeck_core::{
-    Content, FileEntry, Inline, ItemKind, Colour, TriggerOptions,
+    Colour, Content, FileEntry, Inline, ItemKind, TriggerOptions,
     template::escape_arg,
     template::{Template, TemplateError, TemplateErrorKind},
 };

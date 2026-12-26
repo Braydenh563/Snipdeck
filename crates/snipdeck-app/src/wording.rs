@@ -16,7 +16,7 @@ use snipdeck_ui::{
 };
 
 use snipdeck_core::{
-    ItemKind, Colour, ListIcon,
+    Colour, ItemKind, ListIcon,
     template::{
         FORMAT_SPECIFIERS, PLACEHOLDER_LIST, SnippetProblem, TemplateErrorKind, UnitHint,
         transform::Transform, usage,
@@ -146,7 +146,10 @@ pub fn item_label_name<C>(window: &C, label: Colour) -> String
 where
     for<'a> NameTexts<'a>: Global<'a, C>,
 {
-    let index = Colour::NAMED.iter().position(|l| *l == label).unwrap_or(0);
+    // A custom colour has no word of its own: it is named by its hex.
+    let Some(index) = Colour::NAMED.iter().position(|l| *l == label) else {
+        return label.key().into_owned();
+    };
     NameTexts::get(window)
         .invoke_label(i32::try_from(index).unwrap_or(0))
         .into()

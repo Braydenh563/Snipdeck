@@ -23,7 +23,7 @@ use std::collections::HashMap;
 
 use rusqlite::{Connection, OptionalExtension, params};
 use snipdeck_core::{
-    Group, GroupId, ItemId, Colour, ListId, MAX_GROUP_DEPTH, Placement, Timestamp,
+    Colour, Group, GroupId, ItemId, ListId, MAX_GROUP_DEPTH, Placement, Timestamp,
 };
 use uuid::Uuid;
 

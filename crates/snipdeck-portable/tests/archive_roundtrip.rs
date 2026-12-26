@@ -16,7 +16,7 @@ use std::io::Cursor;
 
 use common::*;
 use snipdeck_core::{
-    CaseMode, FileEntry, Format, Formats, Item, ItemKind, List, Colour, ListIcon, Placement,
+    CaseMode, Colour, FileEntry, Format, Formats, Item, ItemKind, List, ListIcon, Placement,
     Trigger, TriggerEnd, TriggerOptions,
 };
 use snipdeck_portable::{BoardLayout, ExportOptions, ImportOptions, MergeStrategy, import_archive};

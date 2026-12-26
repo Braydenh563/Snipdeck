@@ -14,7 +14,7 @@ use crate::{
 };
 use snipdeck_core::search::{BodyMatches, Query};
 use snipdeck_core::{
-    Board, BoardId, GroupId, Item, ItemId, ItemKind, Colour, List, ListIcon, ListId,
+    Board, BoardId, Colour, GroupId, Item, ItemId, ItemKind, List, ListIcon, ListId,
 };
 use snipdeck_platform::{
     keys::{PasteRule, builtin_paste_rules},
