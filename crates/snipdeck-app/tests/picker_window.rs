@@ -306,6 +306,29 @@ fn a_suggestion_is_entered_with_down_chosen_with_enter_and_closed_with_escape() 
     });
 }
 
+/// The check of Windows with Narrator: with one word offered, a second Down did nothing at all, and the results could
+/// not be reached (or heard) without Esc.
+#[test]
+fn down_on_the_last_suggestion_goes_on_to_the_results() {
+    on_ui_thread(|| {
+        let r = rig();
+        let w = r.open();
+        type_text(w.window(), "re");
+        let offered = w.get_suggestions().row_count();
+        assert!(offered > 0 && w.get_rows().row_count() > 1);
+        let before = w.get_selected_index();
+        for row in 0..offered {
+            press(w.window(), &key(Key::DownArrow));
+            assert_eq!(w.get_suggest_current(), i32::try_from(row).unwrap());
+            assert_eq!(w.get_selected_index(), before, "still in the suggestions");
+        }
+        press(w.window(), &key(Key::DownArrow));
+        assert!(!w.get_suggest_open(), "the suggestions are left behind");
+        assert_eq!(w.get_selected_index(), before + 1, "the same Down moves on");
+        assert_eq!(w.get_query(), "re", "and nothing is chosen");
+    });
+}
+
 #[test]
 fn tab_with_no_dropdown_cycles_the_scope_and_a_scope_change_closes_the_dropdown() {
     on_ui_thread(|| {

@@ -20,6 +20,8 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 ### Fixed
 - **A mouse button let go of over Snipdeck is no click.** Pressed in another window and released over an item, a colour or a symbol, it no longer uses it.
 - **Letting go of a shortcut's Alt opens no menu** or key tips in the program in front, so what is copied or pasted there arrives. Holding Alt or Win a little longer before a paste opens none either.
+- **A typed trigger works in Windows 11's current Notepad.** It often typed a "v" there in place of the item's text.
+- **Down goes on from the last search suggestion to the results.** It went back to the first suggestion, and with only one it did nothing.
 - **Closing the question for a backup's password says at once that nothing was restored**, with Cancel and with the title bar's close button.
 - **A list restored a second time brings its items back again.** After deleting a list but keeping its items, then restoring it, then Undo, the next restore from the Trash gave an empty list.
 - **Delete list in the Panel does what the Main window does.** It never leaves a board without a list: deleting the last one makes a new one in its place.

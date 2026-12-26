@@ -13,7 +13,7 @@ use snipdeck_core::{Candidate, Matcher, UseMode, UseOutcome};
 use snipdeck_platform::{
     keys::{Key, KeyEvent, unmodified},
     payload::{Data, Payload},
-    pipeline::{self, Clipboard, Env, Keyboard, Timing},
+    pipeline::{self, Clipboard, Env, Go, Keyboard, Timing},
     route::{CopyReason, Route, ScreenRect},
 };
 
@@ -470,13 +470,18 @@ where
             return false;
         };
         let target = &self.target;
-        let proceed = || typed.still_current() && in_front(target.as_ref(), aimed);
+        let proceed = || {
+            Go::for_typed(
+                || typed.still_current(),
+                || in_front(target.as_ref(), aimed),
+            )
+        };
         let mut env = Env {
             clipboard: &mut self.services.clipboard,
             keyboard: &mut self.services.keyboard,
             timing: &mut self.services.timing,
         };
-        // The Backspaces and the paste go out together once the clipboard holds the code.
+        // The Backspaces go out once the clipboard holds the code, and the paste right behind.
         pipeline::use_item_erasing(
             &mut env,
             &payload,

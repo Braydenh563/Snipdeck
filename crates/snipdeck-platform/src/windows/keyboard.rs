@@ -2,8 +2,8 @@
 //!
 //! Slint's own modifier state is stale in a window that never had keyboard focus (the panel is
 //! non-activating), so the modifiers the user holds when they click are read from the keyboard
-//! hardware state instead. Injection is one `SendInput` call per paste, so no other input can be
-//! interleaved between the events of a chord.
+//! hardware state instead. A chord is one `SendInput` call, so no other input can be
+//! interleaved between its events.
 //!
 //! `SendInput` does **not** report input that UIPI blocked (the Target runs at a higher integrity
 //! level): it still returns the full count. That case is prevented up front, by the elevation
@@ -65,7 +65,7 @@ impl Keyboard for WinKeyboard {
             return Ok(());
         }
         let sequence = win_logic::expand(events, key_is_down);
-        let accepted = trial_send(&sequence)?;
+        let accepted = inject(&sequence)?;
         if accepted == sequence.len() {
             return Ok(());
         }
@@ -91,74 +91,6 @@ impl Keyboard for WinKeyboard {
 fn key_is_down(vk: u16) -> bool {
     // SAFETY: `GetAsyncKeyState` takes a plain integer and has no preconditions.
     (unsafe { GetAsyncKeyState(i32::from(vk)) }) < 0
-}
-
-/// TRIAL BRANCH ONLY, never merged: sends the keys in the way a file names, to compare the ways.
-/// Five numbers: wait before, after each Backspace, before the chord, between the chord's keys
-/// (all ms), and 1 to wait first until no letter key is down.
-fn trial_send(sequence: &[(VirtualKey, bool)]) -> Result<usize, Error> {
-    const HOW: &str = r"C:\Users\Public\trial-keys.txt";
-    let Ok(how) = std::fs::read_to_string(HOW) else {
-        return inject(sequence);
-    };
-    let n: Vec<u64> = how
-        .split_whitespace()
-        .filter_map(|x| x.parse().ok())
-        .collect();
-    let &[before, back, mid, key, up] = n.as_slice() else {
-        return inject(sequence);
-    };
-    let sleep = |ms| {
-        if ms > 0 {
-            std::thread::sleep(std::time::Duration::from_millis(ms));
-        }
-    };
-    let chord = sequence
-        .iter()
-        .rposition(|(k, _)| k.vk == win_logic::VK_BACK)
-        .map_or(0, |i| i + 1);
-    let start = std::time::Instant::now();
-    let letters = || {
-        (0x41..=0x5A)
-            .filter(|&vk| key_is_down(vk))
-            .collect::<Vec<u16>>()
-    };
-    let down = letters();
-    while up == 1 && !letters().is_empty() && start.elapsed().as_millis() < 500 {
-        sleep(5);
-    }
-    sleep(before);
-    let waited = start.elapsed().as_millis();
-    let mut sent = 0;
-    if back + mid + key == 0 {
-        sent = inject(sequence)?;
-    } else {
-        let (erase, chord) = sequence.split_at(chord);
-        for pair in erase.chunks(if back > 0 { 2 } else { erase.len().max(1) }) {
-            sent += inject(pair)?;
-            sleep(back);
-        }
-        sleep(mid);
-        for one in chord.chunks(if key > 0 { 1 } else { chord.len().max(1) }) {
-            sent += inject(one)?;
-            sleep(key);
-        }
-    }
-    if let Ok(mut log) = std::fs::OpenOptions::new()
-        .append(true)
-        .create(true)
-        .open(r"C:\Users\Public\trial-keys-log.txt")
-    {
-        use std::io::Write as _;
-        let took = start.elapsed().as_millis();
-        let _ = writeln!(
-            log,
-            "{}: down {down:02X?}, waited {waited}, took {took}, sent {sent} of {}",
-            how.trim(),
-            sequence.len()
-        );
-    }
-    Ok(sent)
 }
 
 /// Sends `sequence` in one call; returns how many events Windows accepted.
