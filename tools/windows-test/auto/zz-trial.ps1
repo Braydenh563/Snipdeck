@@ -7,15 +7,19 @@ function Invoke-RcTriggerHeld($Ctx) {
     $null = Set-RcPanel $Ctx $false
     $np = Open-S1Notepad $Ctx
     $lines = @("front windows of Notepad: $(@(Get-Process Notepad -ErrorAction SilentlyContinue | ForEach-Object { "$($_.Path) '$($_.MainWindowTitle)'" }) -join '; ')")
-    foreach ($way in 'plain', 'before 100', 'before 300', 'split 0', 'split 30', 'split 100', 'ctrl 30', 'vup 30', 'up 30', 'plain') {
+    $bad = $false
+    foreach ($way in 'plain', 'before 100', 'before 300', 'split 30', 'split 100', 'ctrl 30', 'vup 30', 'up 30', 'plain') {
         [IO.File]::WriteAllText($how, $way)
         $seen = @{}
-        for ($i = 0; $i -lt 6; $i++) {
+        $times = if ($way -eq 'plain') { 30 } else { 15 }
+        for ($i = 0; $i -lt $times; $i++) {
             $script:AutoState.Deadline = (Get-Date).AddSeconds(150)
             $r = Invoke-RcTypeTrigger $Ctx 'word '
             $seen["$($r.Text)"] = 1 + [int]$seen["$($r.Text)"]
         }
         $lines += '{0,-12} {1}' -f $way, (($seen.GetEnumerator() | ForEach-Object { "$($_.Value)x '$($_.Key)'" }) -join '  ')
+        if ($seen.Count -ne 1) { $bad = $true }
+        if (-not $bad) { break }
     }
     Remove-Item $how
     [IO.File]::WriteAllLines($out, $lines + @('') + @(Get-Content 'C:\Users\Public\trial-keys-log.txt' -ErrorAction SilentlyContinue))

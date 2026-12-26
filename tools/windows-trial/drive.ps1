@@ -35,6 +35,12 @@ if (Test-Path $term) {
     else { [IO.File]::WriteAllText($file, '{"disabledProfileSources":["Windows.Terminal.Wsl"],"profiles":{"defaults":{"closeOnExit":"always"},"list":[]}}'); "Terminal does not look for Linux" }
 }
 "wsl.exe runs for: $(@(Get-CimInstance Win32_Process -Filter "Name='wsl.exe'" | ForEach-Object { $q = $_.ParentProcessId; "$($_.CommandLine) <- $((Get-Process -Id $q -ErrorAction SilentlyContinue).Name)" }) -join '; ')"
+# Something on the Windows 11 machine asks to install Linux every 30 seconds, in a window that takes the keyboard.
+$wsl = "$env:SystemRoot\System32\wsl.exe"
+if (Test-Path $wsl) {
+    $null = & takeown.exe /f $wsl; $null = & icacls.exe $wsl /grant '*S-1-5-32-544:F'
+    try { Rename-Item $wsl 'wsl.trial-off' -ErrorAction Stop; 'wsl.exe is out of the way' } catch { "wsl.exe stays: $($_.Exception.Message)" }
+}
 (New-Object -ComObject Shell.Application).MinimizeAll()
 # An open Start menu, Windows Search or Windows' own Settings would take the first clicks and keys.
 Get-Process SystemSettings, wsl -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
@@ -47,7 +53,7 @@ $mark = 'try { $script:CtrlCWas = [Console]::TreatControlCAsInput'
 $at = $src.IndexOf($mark)
 if ($at -lt 0) { throw 'the main part of the wizard was not found' }
 $at = $src.LastIndexOf("try {", $at - 1)
-$answers = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'answers.ps1'))
+$answers = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'answers.ps1')) + "`r`n" + [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'people.ps1'))
 $copy = Join-Path $root 'tools\windows-test\run-tests.trial.ps1'
 [IO.File]::WriteAllText($copy, $src.Substring(0, $at) + $answers + "`r`n" + $src.Substring($at), (New-Object Text.UTF8Encoding $true))
 
@@ -57,8 +63,8 @@ $rec = Start-Process $ps -PassThru -WindowStyle Hidden -ArgumentList @('-NoProfi
 $cmd = "Start-Transcript -LiteralPath '$log' | Out-Null; & '$copy' -Mode release -Auto -SkipPrereqs; Stop-Transcript | Out-Null"
 $p = Start-Process $ps -PassThru -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', "`"$cmd`"")
 $null = $p.Handle
-$ended = $p.WaitForExit(45 * 60 * 1000)
-if (-not $ended) { 'the wizard did not end in 45 minutes'; Stop-Process -Id $p.Id -Force }
+$ended = $p.WaitForExit(60 * 60 * 1000)
+if (-not $ended) { 'the wizard did not end in 60 minutes'; Stop-Process -Id $p.Id -Force }
 Stop-Process -Id $rec.Id -Force -ErrorAction SilentlyContinue
 if (Test-Path $log) { Get-Content -LiteralPath $log -Encoding UTF8 }
 

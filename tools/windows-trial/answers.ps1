@@ -1,6 +1,7 @@
 # ---- trial only: answers in place of a person (see tools/windows-trial/drive.ps1)
 function Read-Choice([string]$Prompt, [string]$Keys, [string]$EnterKey = '') {
     $a = $EnterKey
+    if (-not $a -and $Keys.StartsWith('pfs')) { $a = Get-TrialPersonAnswer $spike $t }
     if (-not $a) { if ($Keys.Contains('s')) { $a = 's' } else { $a = $Keys.Substring(0, 1) } }
     Write-Host "$Prompt [trial answers: $a]"
     return $a
@@ -44,7 +45,7 @@ function Test-TrialExplorerEntry([string]$File) {
     }
     $found = $false
     foreach ($m in @(Get-AutoWindows -ClassName '#32768')) {
-        $names = @(Get-AutoUiaElements $m.Hwnd 200 | ForEach-Object { $_.Name })
+        $names = @([Trial]::MenuWords($m.Hwnd))
         Write-Host "  the menu: $($names -join ' | ')"
         if (@($names | Where-Object { $_ -like '*Save contents to Snipdeck*' }).Count) { $found = $true }
     }
