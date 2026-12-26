@@ -1001,7 +1001,10 @@ export component ItemEditor inherits Window {
     pure callback match-position(text: string, find: string, flags: int, part: int, from: int, rev: int) -> int;
     pure callback invalid-pattern(find: string, flags: int) -> bool;
     pure callback numbered(text: string, first: int) -> string;
+    // Counts up each time the form is filled for an item (the colour picker closes on it).
+    property <int> fills;
     public function reset-tools() {
+        root.fills += 1;
         root.tools-open = false;
         root.find-text = "";
         root.replace-text = "";
@@ -1303,7 +1306,11 @@ export component ItemEditor inherits Window {
     }
     function try-save() {
         // A colour still open in the small picker is part of what is saved.
-        if (HuePick.picking && HuePick.valid) {
+        if (HuePick.picking && HuePick.touched) {
+            if (!HuePick.valid) {
+                HuePick.fix-request += 1;
+                return;
+            }
             root.label-index = HuePick.take();
             root.touch();
         }
@@ -2133,6 +2140,9 @@ export component ItemEditor inherits Window {
                             label: @tr("Colour label");
                             none-label: @tr("No label");
                             accent: root.label-index;
+                            active: root.more-shown;
+                            fills: root.fills;
+                            wants-view => { root.reveal-field(self.absolute-position.y, self.height); }
                             chosen(a) => {
                                 root.label-index = a;
                                 root.touch();
@@ -2715,6 +2725,8 @@ component EntityEditorBody inherits Rectangle {
     callback edited();
 
     public function mark-clean() { root.dirty = false; }
+    property <int> fills;
+    public function reset-picker() { root.fills += 1; }
 
     property <bool> show-errors: false;
     property <bool> name-missing: root.name == "";
@@ -2729,7 +2741,11 @@ component EntityEditorBody inherits Rectangle {
         flick.reveal(y - flick.absolute-position.y, h);
     }
     function try-save() {
-        if (HuePick.picking && HuePick.valid) {
+        if (HuePick.picking && HuePick.touched) {
+            if (!HuePick.valid) {
+                HuePick.fix-request += 1;
+                return;
+            }
             root.accent = HuePick.take();
             root.touch();
         }
@@ -2886,6 +2902,8 @@ component EntityEditorBody inherits Rectangle {
                             label: @tr("Colour");
                             none-label: @tr("No colour");
                             accent: root.accent;
+                            fills: root.fills;
+                            wants-view => { root.reveal-field(self.absolute-position.y, self.height); }
                             chosen(a) => {
                                 root.accent = a;
                                 root.touch();
@@ -2973,6 +2991,7 @@ component EntityEditorBody inherits Rectangle {
 }
 
 export component ListEditor inherits Window {
+    public function reset-picker() { body.reset-picker(); }
     title: root.is-new ? @tr("New list") : @tr("Edit list");
     background: Theme.bg-app;
     // The smallest window shows the name, a few targets per row and the footer; the colour and icon grids wrap, so
@@ -3039,6 +3058,7 @@ export component ListEditor inherits Window {
 // Boards carry a name only in the data model today (snipdeck-core `Board`); colour and sort are shown because the
 // design gives boards both, and the host can hide either with `show-colour` / `show-sort`.
 export component BoardEditor inherits Window {
+    public function reset-picker() { body.reset-picker(); }
     title: root.is-new ? @tr("New board") : @tr("Edit board");
     background: Theme.bg-app;
     // The smallest window shows the name, a few targets per row and the footer; the colour and icon grids wrap, so

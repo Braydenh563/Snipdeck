@@ -2700,6 +2700,7 @@ fn fill_list_editor(window: &ui::ListEditor, view: &EditorView) {
     window.set_can_delete(view.can_delete);
     window.set_delete_hint(hint_text(window, view));
     window.set_discard_open(false);
+    window.invoke_reset_picker();
     window.invoke_mark_clean();
 }
 
@@ -2720,6 +2721,7 @@ fn fill_board_editor(window: &ui::BoardEditor, view: &EditorView) {
     window.set_can_delete(view.can_delete);
     window.set_delete_hint(hint_text(window, view));
     window.set_discard_open(false);
+    window.invoke_reset_picker();
     window.invoke_mark_clean();
 }
 

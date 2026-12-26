@@ -24,6 +24,11 @@ export global HuePick {
     callback typed(text: string);
     // A picker is open with a colour not yet taken: a form that saves now takes it first.
     in-out property <bool> picking: false;
+    // The user has changed something since it opened. Untouched, it takes nothing: the old colour (a name, or
+    // none) stays.
+    in-out property <bool> touched: false;
+    // A save met a hex field that holds no colour: counts up, so that the open picker takes the focus to it.
+    in-out property <int> fix-request: 0;
     // The `Hues` number of the picked colour, or -1 when the field holds none.
     callback take() -> int;
 }
@@ -35,7 +40,9 @@ export component HuePicker inherits Rectangle {
     callback cancelled();
 
     function take() {
-        if (HuePick.valid) {
+        if (!HuePick.touched) {
+            root.done(-1);
+        } else if (HuePick.valid) {
             root.done(HuePick.take());
         }
     }
@@ -44,6 +51,9 @@ export component HuePicker inherits Rectangle {
     init => {
         root.focus-square += 1;
     }
+
+    property <int> fix-request: HuePick.fix-request;
+    changed fix-request => { hex-field.focus(); }
 
     height: body.preferred-height;
     accessible-role: groupbox;
@@ -77,9 +87,9 @@ export component HuePicker inherits Rectangle {
                 axis-value: HuePick.bri;
                 label: @tr("Saturation and brightness");
                 value-text: @tr("saturation {} percent, brightness {} percent", round(HuePick.sat), round(HuePick.bri));
-                moved(x, y, done) => { HuePick.surface-moved(x, y); }
-                nudged(dx, dy) => { HuePick.nudged(dx, dy); }
-                paged(d) => { HuePick.paged(d); }
+                moved(x, y, done) => { HuePick.touched = true; HuePick.surface-moved(x, y); }
+                nudged(dx, dy) => { HuePick.touched = true; HuePick.nudged(dx, dy); }
+                paged(d) => { HuePick.touched = true; HuePick.paged(d); }
             }
             TrackSlider {
                 label: @tr("Hue");
@@ -87,7 +97,7 @@ export component HuePicker inherits Rectangle {
                 max-value: 360;
                 value-text: @tr("{} degrees", round(HuePick.hue));
                 track: @linear-gradient(90deg, #ff0000 0%, #ffff00 16.67%, #00ff00 33.33%, #00ffff 50%, #0000ff 66.67%, #ff00ff 83.33%, #ff0000 100%);
-                moved(v) => { HuePick.hue-moved(v); }
+                moved(v) => { HuePick.touched = true; HuePick.hue-moved(v); }
             }
             HorizontalLayout {
                 spacing: Space.s2;
@@ -104,13 +114,13 @@ export component HuePicker inherits Rectangle {
                         accessible-label: @tr("Preview of {}", HuePick.hex);
                     }
                 }
-                TextField {
+                hex-field := TextField {
                     horizontal-stretch: 1;
                     label: @tr("Hex colour");
                     text <=> HuePick.hex;
                     monospace: true;
                     error: HuePick.valid ? "" : @tr("Type a colour like #3a7bd5");
-                    edited(text) => { HuePick.typed(text); }
+                    edited(text) => { HuePick.touched = true; HuePick.typed(text); }
                     accepted => { root.take(); }
                 }
             }

@@ -132,6 +132,12 @@ macro_rules! ui_tests {
     };
 }
 
+/// "More colours…" pressed in `root`: the small picker stands where the swatches were.
+fn open_picker(root: &impl ElementRoot) {
+    find(root, "More colours…", AccessibleRole::Button).invoke_accessible_default_action();
+    settle();
+}
+
 fn item_editor() -> (ItemEditor, Log) {
     let ui = ItemEditor::new().expect("item editor");
     fixture::text_item(&ui);
@@ -1080,6 +1086,7 @@ ui_tests! {
         let _ = find(&ui, "No label", AccessibleRole::RadioButton);
 
         open();
+        press_key(&ui, Key::RightArrow);
         press_key(&ui, Key::Return);
         assert_eq!(ui.get_label_index(), 9);
         assert!(ui.get_dirty());
@@ -1088,10 +1095,99 @@ ui_tests! {
         settle();
         take(&log);
         open();
+        press_key(&ui, Key::RightArrow);
         chord(ui.window(), &[Key::Control], "\n");
         settle();
         assert_eq!(ui.get_label_index(), 9, "saving takes the colour still open");
         assert!(take(&log).contains(&"save".to_string()));
+    }
+
+    fn an_untouched_colour_picker_changes_nothing_on_ok_or_save() {
+        let (ui, log) = item_editor();
+        let pick = ui.global::<HuePick<'_>>();
+        pick.set_hex("#3a7bd5".into());
+        pick.set_valid(true);
+        pick.on_take(|| 9);
+        for label in [-1, 2] {
+            ui.set_label_index(label);
+            settle();
+            open_picker(&ui);
+            press_key(&ui, Key::Return);
+            assert_eq!(ui.get_label_index(), label, "Enter on an untouched picker");
+            let _ = find(&ui, "More colours…", AccessibleRole::Button);
+            open_picker(&ui);
+            take(&log);
+            chord(ui.window(), &[Key::Control], "\n");
+            settle();
+            assert_eq!(ui.get_label_index(), label, "saving with an untouched picker");
+            assert!(take(&log).contains(&"save".to_string()));
+            ui.invoke_reset_tools();
+            settle();
+        }
+
+        let (ui, _log) = list_editor();
+        ui.global::<HuePick<'_>>().on_take(|| 9);
+        ui.set_accent(1);
+        settle();
+        open_picker(&ui);
+        chord(ui.window(), &[Key::Control], "s");
+        settle();
+        assert_eq!(ui.get_accent(), 1, "Teal keeps its name");
+    }
+
+    fn a_picker_left_open_does_not_carry_over_to_the_next_item_or_list() {
+        let (ui, log) = item_editor();
+        let pick = ui.global::<HuePick<'_>>();
+        pick.on_take(|| 9);
+        // Filled for another item with the same label.
+        open_picker(&ui);
+        press_key(&ui, Key::RightArrow);
+        ui.invoke_reset_tools();
+        settle();
+        let _ = find(&ui, "No label", AccessibleRole::RadioButton);
+        // "More options" collapsed.
+        open_picker(&ui);
+        press_key(&ui, Key::RightArrow);
+        ui.set_more_open(false);
+        settle();
+        ui.set_more_open(true);
+        settle();
+        let _ = find(&ui, "No label", AccessibleRole::RadioButton);
+        take(&log);
+        chord(ui.window(), &[Key::Control], "\n");
+        settle();
+        assert_eq!(ui.get_label_index(), -1, "nothing is taken from a picker that went away");
+
+        let (ui, _log) = list_editor();
+        ui.global::<HuePick<'_>>().on_take(|| 9);
+        open_picker(&ui);
+        ui.invoke_reset_picker();
+        settle();
+        let _ = find(&ui, "No colour", AccessibleRole::RadioButton);
+    }
+
+    fn a_hex_that_reads_as_no_colour_stops_the_save_and_takes_the_focus() {
+        let (ui, log) = item_editor();
+        let pick = ui.global::<HuePick<'_>>();
+        pick.on_take(|| -1);
+        // The host's answer to text that is no colour.
+        let weak = ui.as_weak();
+        pick.on_typed(move |_| weak.unwrap().global::<HuePick<'_>>().set_valid(false));
+        open_picker(&ui);
+        find(&ui, "Hex colour", AccessibleRole::TextInput).set_accessible_value("zz");
+        settle();
+        // The focus is elsewhere when Save is pressed.
+        ui.invoke_focus_title();
+        settle();
+        take(&log);
+        chord(ui.window(), &[Key::Control], "\n");
+        settle();
+        assert!(!take(&log).contains(&"save".to_string()), "not saved with the old colour");
+        let _ = find(&ui, "Type a colour like #3a7bd5", AccessibleRole::Text);
+        chord(ui.window(), &[Key::Control], "a");
+        chord(ui.window(), &[], "q");
+        settle();
+        assert_eq!(pick.get_hex(), "q", "typing goes into the hex field");
     }
 
     fn tags_remove_from_the_chips_choose_from_the_list_and_add_by_name() {

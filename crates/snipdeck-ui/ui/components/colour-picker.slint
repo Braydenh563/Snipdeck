@@ -78,6 +78,17 @@ export component ColourPicker inherits Rectangle {
     out property <bool> editing: false;
     // Off while the dialog holding the picker is closed: the small picker does not outlive it.
     in property <bool> active: true;
+    // Counts up when the form is filled for another entity: a picker left open does not carry over, even where the
+    // colour is the same.
+    in property <int> fills;
+    // A save stopped on the picker's hex field: the form scrolls it into view.
+    callback wants-view();
+    property <int> fix-request: HuePick.fix-request;
+    changed fix-request => {
+        if (root.editing) {
+            root.wants-view();
+        }
+    }
     // The custom colour an arrow or a click moved off, kept as a cell so that it can be chosen again.
     property <int> left: -1;
     property <int> custom: root.accent >= 9 ? root.accent : root.left;
@@ -93,6 +104,10 @@ export component ColourPicker inherits Rectangle {
         root.left = -1;
     }
     changed accent => { root.reset(); }
+    changed fills => {
+        root.reset();
+        root.left = -1;
+    }
 
     // The cells: "no colour", the named hues, the library's custom colours, then the chosen custom colour when it is
     // none of those.
@@ -264,6 +279,7 @@ export component ColourPicker inherits Rectangle {
         variant: ButtonVariant.ghost;
         text: @tr("More colours…");
         clicked => {
+            HuePick.touched = false;
             HuePick.open(Hues.chip(max(0, root.accent)));
             root.editing = true;
             HuePick.picking = true;
