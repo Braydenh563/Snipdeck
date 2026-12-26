@@ -247,6 +247,13 @@ function Invoke-TrialScale($Ctx) {
             $checks += New-AutoCheck "the Panel is whole and above the taskbar at $([int]($scale * 100)) %" $in "Panel $($f.L),$($f.T),$($f.R),$($f.B) in $($a.L),$($a.T),$($a.R),$($a.B)" $true
             if ($step) { $checks += New-AutoCheck "the scale really changed ($step)" ($scale -ne $was) "$was to $scale" }
         }
+        # A freeze needs bad luck with the timing: many more changes, quickly.
+        $bad = 0; $n = 0
+        if (-not (Test-TrialFrozen $Ctx 'before the many changes')) {
+            foreach ($round in 1..12) { foreach ($step in 1, 2, 1, 0) { $null = [Trial]::Scale($step); $n++; Wait-Auto (300 + 150 * $round) }; if (Test-TrialFrozen $Ctx "after $n quick changes") { $bad++; break } }
+            Write-Host "  [trial] quick scale changes: $n, frozen $bad"
+            $checks += New-AutoCheck "Snipdeck still answers after $n quick changes" ($bad -eq 0) '' $true
+        }
     } finally { $null = [Trial]::Scale(0) }
     # Unplugging a second screen is not possible here.
     $checks += New-AutoCheck 'a second screen is unplugged' $null 'this machine has one screen'

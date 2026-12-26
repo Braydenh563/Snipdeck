@@ -78,6 +78,10 @@ jobs:
         shell: powershell
         timeout-minutes: 50
         run: .\tools\windows-trial\drive.ps1
+      - name: Platform tests on Windows
+        if: always() && matrix.name == 'server2022-fast'
+        shell: bash
+        run: cargo test -p snipdeck-platform --locked --no-fail-fast 2>&1 | grep -v '\.\.\. ok$' | tail -60
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
