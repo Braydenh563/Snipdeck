@@ -27,7 +27,18 @@ for ($i = 0; $i -lt 30 -and $quiet -lt 5; $i++) {
 }
 if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { 'starting the desktop'; Start-Process explorer.exe; Start-Sleep -Seconds 8 }
 "Windows with a title: $((Get-Process | Where-Object MainWindowTitle | ForEach-Object { "$($_.Name) '$($_.MainWindowTitle)'" }) -join '; ')"
+# On these machines Terminal looks for Linux with every start, and Windows' wsl.exe then opens a window of its own over it.
+$term = Join-Path $env:LOCALAPPDATA 'Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState'
+if (Test-Path $term) {
+    $file = Join-Path $term 'settings.json'
+    if (Test-Path $file) { "Terminal's settings are left as they are: $((Get-Item $file).Length) bytes" }
+    else { [IO.File]::WriteAllText($file, '{"disabledProfileSources":["Windows.Terminal.Wsl"],"profiles":{"defaults":{"closeOnExit":"always"},"list":[]}}'); "Terminal does not look for Linux" }
+}
+"wsl.exe runs for: $(@(Get-CimInstance Win32_Process -Filter "Name='wsl.exe'" | ForEach-Object { $q = $_.ParentProcessId; "$($_.CommandLine) <- $((Get-Process -Id $q -ErrorAction SilentlyContinue).Name)" }) -join '; ')"
 (New-Object -ComObject Shell.Application).MinimizeAll()
+# An open Start menu, or Windows' own Settings, would take the first clicks.
+Get-Process SystemSettings, StartMenuExperienceHost, wsl -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+Start-Sleep -Seconds 3
 
 $src = [IO.File]::ReadAllText((Join-Path $root 'tools\windows-test\run-tests.ps1'))
 $mark = 'try { $script:CtrlCWas = [Console]::TreatControlCAsInput'

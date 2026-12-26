@@ -12,16 +12,16 @@ permissions:
 
 jobs:
   keys:
-    name: alt (${{ matrix.os }})
+    name: keys (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-11-arm, windows-latest]
+        os: [windows-11-arm]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
       - shell: powershell
-        run: .\tools\windows-trial\exp\alt.ps1
+        run: .\tools\windows-trial\exp\keys.ps1

@@ -6,7 +6,7 @@ $null = New-Item -ItemType Directory -Force -Path $out
 . (Join-Path $root 'tools\windows-test\auto\primitives.ps1')
 . (Join-Path $root 'tools\windows-test\auto\lib.ps1')
 $null = Initialize-AutoPrimitives $out
-Get-Process WWAHost, CloudExperienceHostBroker, UserOOBEBroker, wsl -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+Get-Process WWAHost, CloudExperienceHostBroker, UserOOBEBroker, wsl, SystemSettings, StartMenuExperienceHost -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 Add-Type -TypeDefinition @'
 using System; using System.Collections.Generic; using System.Runtime.InteropServices; using System.Threading;
 public static class Exp {
@@ -28,7 +28,8 @@ public static class Exp {
   static void Flush(List<INPUT> q) { if (q.Count > 0) { SendInput((uint)q.Count, q.ToArray(), Marshal.SizeOf(typeof(INPUT))); q.Clear(); } }
   // B = Backspace, C+ C- = Ctrl, V+ V-, S+ S- = Shift, I+ I- = Insert, |n = send what is queued, then wait n ms
   public static void Run(string s) { var q = new List<INPUT>(); foreach (var t in s.Split(' ')) {
-      if (t == "B") { q.Add(K(8, false)); q.Add(K(8, true)); }
+      if (t[0] == 'x') { q.Add(K(Convert.ToUInt16(t.Substring(1, 2), 16), t[3] == '-')); }
+      else if (t == "B") { q.Add(K(8, false)); q.Add(K(8, true)); }
       else if (t[0] == '|') { Flush(q); int n = int.Parse(t.Substring(1)); if (n > 0) Thread.Sleep(n); }
       else { ushort vk = t[0] == 'C' ? (ushort)0xA2 : t[0] == 'S' ? (ushort)0xA0 : t[0] == 'V' ? (ushort)0x56 : (ushort)0x43; q.Add(K(vk, t[1] == '-')); } } Flush(q); }
 }
@@ -40,7 +41,7 @@ Start-Process $notepadExe "`"$file`""
 $w = Wait-AutoWindow -TitleLike '*exp-keys*' -TimeoutMs 20000
 if (-not $w) { throw 'no Notepad' }
 Start-Sleep -Seconds 3
-"Notepad: $((Get-Process -Name Notepad -ErrorAction SilentlyContinue | Select-Object -First 1).Path), window class $($w.ClassName)"
+"Notepad: $((Get-Process -Name Notepad -ErrorAction SilentlyContinue | Select-Object -First 1).Path), window class $($w.Class)"
 Set-Clipboard 'PASTED'
 $variants = [ordered]@{
     'chord alone'                      = 'C+ V+ V- C-'
@@ -53,20 +54,29 @@ $variants = [ordered]@{
     'erase + chord, Ctrl up 10 ms on'  = 'B B B C+ V+ V- |10 C-'
     'erase + chord, Ctrl up 30 ms on'  = 'B B B C+ V+ V- |30 C-'
     'erase + chord, Ctrl up 100 ms on' = 'B B B C+ V+ V- |100 C-'
+    '3 erase, Ctrl 30 ms, V'           = 'B B B C+ |30 V+ V- C-'
+    '3 erase, 30 ms, Ctrl 30 ms, V'    = 'B B B |30 C+ |30 V+ V- C-'
     '20 erase + chord'                 = (('B ' * 20) + 'C+ V+ V- C-')
     '20 erase, 30 ms, chord'           = (('B ' * 20) + '|30 C+ V+ V- C-')
     '20 erase + chord, Ctrl up 30 on'  = (('B ' * 20) + 'C+ V+ V- |30 C-')
 }
-foreach ($round in 'no keyboard hook', 'with a keyboard hook') {
+foreach ($round in @('with a keyboard hook')) {
     if ($round -like 'with*') { [Exp]::Hook() }
     "`n== $round =="
     foreach ($name in $variants.Keys) {
         $seen = @{}
         for ($i = 0; $i -lt 8; $i++) {
-            $null = Set-AutoForeground $w.Hwnd; Start-Sleep -Milliseconds 150
-            Send-AutoKeys @('Ctrl+A', 'Delete'); Start-Sleep -Milliseconds 200
-            Send-AutoTyped 'abcdefghijklmnopqrstuvw'
-            if ($i % 2) { Start-Sleep -Milliseconds 300 }
+            $typed = ''
+            for ($try = 0; $try -lt 4 -and $typed -ne 'abcdefghijklmnopqrstuvw'; $try++) {
+                $null = Set-AutoForeground $w.Hwnd; Start-Sleep -Milliseconds 200
+                $f = Get-AutoForeground
+                if ($f.Hwnd -ne $w.Hwnd) { "  in front: '$($f.Title)' ($($f.Class))"; Get-Process SystemSettings, StartMenuExperienceHost, wsl -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; continue }
+                [Exp]::Run('x1B+ x1B- |100 xA2+ x41+ x41- |20 xA2- |50 x2E+ x2E- |150')
+                Send-AutoTyped 'abcdefghijklmnopqrstuvw'
+                Start-Sleep -Milliseconds 300
+                $typed = (Get-AutoEditText $w.Hwnd).Text
+            }
+            if ($typed -ne 'abcdefghijklmnopqrstuvw') { "  not typed: '$typed'"; continue }
             [Exp]::Run($variants[$name])
             Start-Sleep -Milliseconds 700
             $t = (Get-AutoEditText $w.Hwnd).Text

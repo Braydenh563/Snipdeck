@@ -10,5 +10,10 @@ while ($true) {
         $bmp.Save((Join-Path $Dir ((Get-Date -Format 'HHmmss') + '.jpg')), [Drawing.Imaging.ImageFormat]::Jpeg)
         $g.Dispose(); $bmp.Dispose()
     } catch { }
+    $w = @(Get-CimInstance Win32_Process -Filter "Name='wsl.exe'")
+    foreach ($x in $w) {
+        Add-Content -LiteralPath (Join-Path (Split-Path $Dir) 'wsl.txt') "$(Get-Date -Format HH:mm:ss) $($x.CommandLine) <- $((Get-Process -Id $x.ParentProcessId -ErrorAction SilentlyContinue).Name)"
+        Stop-Process -Id $x.ProcessId -Force -ErrorAction SilentlyContinue
+    }
     Start-Sleep -Seconds 2
 }

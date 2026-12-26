@@ -22,6 +22,12 @@ function Test-TrialExplorerEntry([string]$File) {
     $script:AutoVk['F10'] = 0x79
     Send-AutoKeys @('Shift+F10')
     Start-Sleep -Seconds 3
+    if (-not @(Get-AutoWindows -ClassName '#32768').Count) {
+        # Windows 11 shows its short menu first: W is its "Show more options".
+        Write-Host '  the short menu is open: Show more options'
+        Send-AutoKeys @('W')
+        Start-Sleep -Seconds 3
+    }
     $found = $false
     foreach ($m in @(Get-AutoWindows -ClassName '#32768')) {
         $names = @(Get-AutoUiaElements $m.Hwnd 200 | ForEach-Object { $_.Name })
