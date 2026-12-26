@@ -17,8 +17,20 @@ public static class TrialKeys {
     public static uint Erase(int count, int wait, int gap) {
         Thread.Sleep(wait); uint ok = 0;
         if (gap == 0) { INPUT[] a = new INPUT[count * 2]; for (int i = 0; i < count; i++) { a[2 * i] = Ev(8, false); a[2 * i + 1] = Ev(8, true); } ok = SendInput((uint)a.Length, a, Marshal.SizeOf(typeof(INPUT))); }
-        // gap 1000 + n: only the first one apart by n; 2000 + n: only the last one.
-        else if (gap >= 1000) { int n = gap % 1000; int head = gap < 2000 ? 1 : count - 1; ok = Erase(head, 0, 0); Exact(n); ok += Erase(count - head, 0, 0); }
+        // 5000: repeats of one held key; 5001: Shift+Left over the code, then one Backspace; 5002: as text (U+0008);
+        // 5003: Shift+Left over the code, then a letter; 5004: Backspaces without scan codes.
+        else if (gap >= 5000) {
+            System.Collections.Generic.List<INPUT> l = new System.Collections.Generic.List<INPUT>();
+            if (gap == 5000) { for (int i = 0; i < count; i++) l.Add(Ev(8, false)); l.Add(Ev(8, true)); }
+            if (gap == 5001 || gap == 5003) {
+                l.Add(Ev(0x10, false));
+                for (int i = 0; i < count; i++) { INPUT d = Ev(0x25, false), u = Ev(0x25, true); d.ki.flags |= 1; u.ki.flags |= 1; l.Add(d); l.Add(u); }
+                l.Add(Ev(0x10, true)); ushort k = gap == 5001 ? (ushort)8 : (ushort)0x5A; l.Add(Ev(k, false)); l.Add(Ev(k, true));
+            }
+            if (gap == 5002) for (int i = 0; i < count; i++) { INPUT d = Ev(8, false), u = Ev(8, true); d.ki.vk = 0; d.ki.scan = 8; d.ki.flags = 4; u.ki.vk = 0; u.ki.scan = 8; u.ki.flags = 6; l.Add(d); l.Add(u); }
+            if (gap == 5004) for (int i = 0; i < count; i++) { INPUT d = Ev(8, false), u = Ev(8, true); d.ki.scan = 0; u.ki.scan = 0; l.Add(d); l.Add(u); }
+            INPUT[] a = l.ToArray(); return SendInput((uint)a.Length, a, Marshal.SizeOf(typeof(INPUT))) == a.Length ? (uint)(2 * count) : 0;
+        }
         else for (int i = 0; i < count; i++) { INPUT[] a = new INPUT[] { Ev(8, false), Ev(8, true) }; ok += SendInput(2, a, Marshal.SizeOf(typeof(INPUT))); Exact(gap); }
         return ok;
     }
@@ -26,7 +38,7 @@ public static class TrialKeys {
 "@
 function Get-TrialErase($Ctx) {
     # name, wait before, gap between, code. Nothing reads Notepad until 900 ms after.
-    foreach ($v in @('one call', 20, 0, ';qxyzw'), @('2 apart', 20, 2, ';qxyzw'), @('5 apart', 20, 5, ';qxyzw'), @('10 apart', 20, 10, ';qxyzw'), @('16 apart', 20, 16, ';qxyzw'), @('first 16 apart', 20, 1016, ';qxyzw'), @('last 16 apart', 20, 2016, ';qxyzw'), @('one call again', 20, 0, ';qxyzw')) {
+    foreach ($v in @('one call', 20, 0, ';qxyzw'), @('held key repeats', 20, 5000, ';qxyzw'), @('Shift+Left, Backspace', 20, 5001, ';qxyzw'), @('Shift+Left, letter', 20, 5003, ';qxyzw'), @('as text', 20, 5002, ';qxyzw'), @('no scan code', 20, 5004, ';qxyzw'), @('10 apart', 20, 10, ';qxyzw'), @('16 apart', 20, 16, ';qxyzw'), @('one call again', 20, 0, ';qxyzw')) {
         $seen = @{}
         for ($i = 0; $i -lt 40; $i++) {
             $script:AutoState.Deadline = (Get-Date).AddSeconds(150)
@@ -37,7 +49,7 @@ function Get-TrialErase($Ctx) {
             $k = "'$(Read-RcNotepad $np)'"; if ($took -ne 2 * $v[3].Length) { $k += " took $took" }
             $seen[$k] = 1 + [int]$seen[$k]
         }
-        'erase only, {0,-20} {1}' -f $v[0], (($seen.GetEnumerator() | Sort-Object Value -Descending | ForEach-Object { "$($_.Value)x $($_.Key)" }) -join '  ')
+        'erase only, {0,-22} {1}' -f $v[0], (($seen.GetEnumerator() | Sort-Object Value -Descending | ForEach-Object { "$($_.Value)x $($_.Key)" }) -join '  ')
     }
 }
 $script:TrialHeld = ${function:Invoke-RcTriggerHeld}
