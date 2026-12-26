@@ -1,4 +1,43 @@
 ﻿# TRIAL BRANCH ONLY, never merged: before step 9, types a trigger 80 times.
+# Without Snipdeck: does Notepad lose a Backspace when something reads its text at that moment?
+Add-Type -TypeDefinition @"
+using System; using System.Diagnostics; using System.Runtime.InteropServices; using System.Threading;
+public static class TrialKeys {
+    [StructLayout(LayoutKind.Sequential)] struct KI { public ushort vk; public ushort scan; public uint flags; public uint time; public IntPtr extra; public uint pad1; public uint pad2; }
+    [StructLayout(LayoutKind.Explicit)] struct INPUT { [FieldOffset(0)] public uint type; [FieldOffset(8)] public KI ki; }
+    [DllImport("user32.dll", SetLastError = true)] static extern uint SendInput(uint n, INPUT[] i, int size);
+    [DllImport("user32.dll")] static extern uint MapVirtualKeyW(uint c, uint t);
+    static INPUT Ev(ushort vk, bool up) { INPUT i = new INPUT(); i.type = 1; i.ki.vk = vk; i.ki.scan = (ushort)MapVirtualKeyW(vk, 0); i.ki.flags = up ? 2u : 0u; return i; }
+    // count Backspaces after wait ms, gap ms apart (0: in one call), then reads for readMs. Returns events taken.
+    public static uint Erase(long edit, int count, int wait, int gap, int readMs) {
+        Thread.Sleep(wait); uint ok = 0; Thread reader = null; bool stop = false;
+        if (readMs > 0) { reader = new Thread(delegate () { while (!stop) SnipAuto.Native.GetText(edit, 1000); }); reader.Start(); }
+        if (gap == 0) { INPUT[] a = new INPUT[count * 2]; for (int i = 0; i < count; i++) { a[2 * i] = Ev(8, false); a[2 * i + 1] = Ev(8, true); } ok = SendInput((uint)a.Length, a, Marshal.SizeOf(typeof(INPUT))); }
+        else for (int i = 0; i < count; i++) { INPUT[] a = new INPUT[] { Ev(8, false), Ev(8, true) }; ok += SendInput(2, a, Marshal.SizeOf(typeof(INPUT))); Thread.Sleep(gap); }
+        if (reader != null) { Thread.Sleep(readMs); stop = true; reader.Join(); }
+        return ok;
+    }
+}
+"@
+function Get-TrialErase($Ctx) {
+    $np = Enter-RcNotepad $Ctx 'word '
+    $edit = @([SnipAuto.Native]::ListChildren($np.Hwnd) | Where-Object { $_.Visible -and @('Edit', 'RichEditD2DPT', 'RICHEDIT50W') -contains $_.ClassName })[0].Hwnd
+    if (-not $edit) { return 'no text field to read' }
+    # name, wait before, gap between, reading for
+    foreach ($v in @('left alone', 20, 0, 0), @('read', 20, 0, 400), @('read, 10 ms apart', 20, 10, 400), @('read, 30 ms apart', 20, 30, 400), @('read, 60 ms first', 60, 0, 400), @('left alone', 20, 0, 0)) {
+        $seen = @{}
+        for ($i = 0; $i -lt 40; $i++) {
+            $script:AutoState.Deadline = (Get-Date).AddSeconds(150)
+            $np = Enter-RcNotepad $Ctx 'word '
+            Send-AutoTyped ';qx'
+            $took = [TrialKeys]::Erase($edit, 3, $v[1], $v[2], $v[3])
+            Wait-Auto 900
+            $k = "'$(Read-RcNotepad $np)'"; if ($took -ne 6) { $k += " took $took" }
+            $seen[$k] = 1 + [int]$seen[$k]
+        }
+        'erase only, {0,-18} {1}' -f $v[0], (($seen.GetEnumerator() | Sort-Object Value -Descending | ForEach-Object { "$($_.Value)x $($_.Key)" }) -join '  ')
+    }
+}
 $script:TrialHeld = ${function:Invoke-RcTriggerHeld}
 function Invoke-RcTriggerHeld($Ctx) {
     Assert-RcApp $Ctx
@@ -21,6 +60,8 @@ function Invoke-RcTriggerHeld($Ctx) {
         $lines += '{0,-18} {1}' -f $way, (($seen.GetEnumerator() | Sort-Object Value -Descending | ForEach-Object { "$($_.Value)x $($_.Key)" }) -join '  ')
         [IO.File]::WriteAllLines($out, $lines)
     }
+    try { $lines += @(Get-TrialErase $Ctx) } catch { $lines += "erase only: $_" }
+    [IO.File]::WriteAllLines($out, $lines)
     $lines | ForEach-Object { Write-Host "  [trial] $_" }
     return (& $script:TrialHeld $Ctx)
 }
