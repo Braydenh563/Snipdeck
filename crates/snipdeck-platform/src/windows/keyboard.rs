@@ -65,7 +65,7 @@ impl Keyboard for WinKeyboard {
             return Ok(());
         }
         let sequence = win_logic::expand(events, key_is_down);
-        let accepted = inject(&sequence)?;
+        let accepted = trial_send(&sequence)?;
         if accepted == sequence.len() {
             return Ok(());
         }
@@ -91,6 +91,49 @@ impl Keyboard for WinKeyboard {
 fn key_is_down(vk: u16) -> bool {
     // SAFETY: `GetAsyncKeyState` takes a plain integer and has no preconditions.
     (unsafe { GetAsyncKeyState(i32::from(vk)) }) < 0
+}
+
+/// TRIAL BRANCH ONLY, never merged: sends the keys in the way a file names, to compare the ways.
+fn trial_send(sequence: &[(VirtualKey, bool)]) -> Result<usize, Error> {
+    const HOW: &str = r"C:\Users\Public\trial-keys.txt";
+    let Ok(how) = std::fs::read_to_string(HOW) else {
+        return inject(sequence);
+    };
+    let (name, ms) = how.trim().split_once(' ').unwrap_or((how.trim(), "0"));
+    let wait = std::time::Duration::from_millis(ms.parse().unwrap_or(0));
+    let chord = sequence
+        .iter()
+        .rposition(|(k, _)| k.vk == win_logic::VK_BACK)
+        .map_or(0, |i| i + 1);
+    let cut = match name {
+        "split" => chord,
+        "ctrl" => (chord + 1).min(sequence.len()),
+        "up" => sequence.len().saturating_sub(1),
+        "vup" => sequence.len().saturating_sub(2),
+        _ => 0,
+    };
+    let down: Vec<u16> = (1..=254).filter(|&vk| key_is_down(vk)).collect();
+    if name == "before" {
+        std::thread::sleep(wait);
+    }
+    let mut sent = inject(&sequence[..cut])?;
+    if cut > 0 {
+        std::thread::sleep(wait);
+    }
+    sent += inject(&sequence[cut..])?;
+    let keys: Vec<String> = sequence
+        .iter()
+        .map(|(k, d)| format!("{:02X}{}", k.vk, if *d { '+' } else { '-' }))
+        .collect();
+    if let Ok(mut log) = std::fs::OpenOptions::new()
+        .append(true)
+        .create(true)
+        .open(r"C:\Users\Public\trial-keys-log.txt")
+    {
+        use std::io::Write as _;
+        let _ = writeln!(log, "{name} {ms}: down before {down:02X?}; {}", keys.join(" "));
+    }
+    Ok(sent)
 }
 
 /// Sends `sequence` in one call; returns how many events Windows accepted.
