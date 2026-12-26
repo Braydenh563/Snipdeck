@@ -141,6 +141,15 @@ pub fn left_down(sequence: &[(VirtualKey, bool)], accepted: usize) -> Vec<Virtua
     down
 }
 
+/// How many transitions of `sequence` come before the releases at its end: what goes out before a
+/// chord is held.
+pub fn up_to_last_press(sequence: &[(VirtualKey, bool)]) -> usize {
+    sequence
+        .iter()
+        .rposition(|&(_, press)| press)
+        .map_or(0, |last| last + 1)
+}
+
 /// Whether the press of the last key of `sequence` that is no modifier was among the first
 /// `accepted` transitions: a paste chord or an Enter whose releases alone are missing.
 pub fn acted(sequence: &[(VirtualKey, bool)], accepted: usize) -> bool {
@@ -831,6 +840,22 @@ mod tests {
         assert_eq!(left_down(&seq, 3), [plain(VK_LCONTROL)]);
         assert_eq!(left_down(&seq, 4), []);
         assert_eq!(left_down(&seq, 99), []);
+    }
+
+    #[test]
+    fn a_held_chord_keeps_back_only_the_releases_at_its_end() {
+        let paste = [
+            (plain(VK_LMENU), false),
+            (plain(VK_LCONTROL), true),
+            (plain(VK_V), true),
+            (plain(VK_V), false),
+            (plain(VK_LCONTROL), false),
+        ];
+        assert_eq!(up_to_last_press(&paste), 3);
+        // The user holds Ctrl already: only the V is sent.
+        assert_eq!(up_to_last_press(&paste[2..4]), 1);
+        assert_eq!(up_to_last_press(&paste[3..]), 0);
+        assert_eq!(up_to_last_press(&[]), 0);
     }
 
     #[test]

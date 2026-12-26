@@ -303,6 +303,8 @@ pub struct FakeKeyboard {
     pub held_script: Vec<Modifiers>,
     /// Each injected batch.
     pub sent: Vec<Vec<KeyEvent>>,
+    /// How long each batch sent with [`Keyboard::send_held`] was to stay down.
+    pub held_for: Vec<Duration>,
     /// Make `send` fail.
     pub fail: bool,
     /// Make `send` take only this many events, then fail like Windows does with a part.
@@ -340,6 +342,11 @@ impl Keyboard for FakeKeyboard {
             });
         }
         self.sent.push(events.to_vec());
+        Ok(())
+    }
+    fn send_held(&mut self, events: &[KeyEvent], hold: Duration) -> Result<(), Error> {
+        self.send(events)?;
+        self.held_for.push(hold);
         Ok(())
     }
 }

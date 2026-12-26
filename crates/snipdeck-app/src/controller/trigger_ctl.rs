@@ -9,7 +9,7 @@
 
 use std::collections::BTreeMap;
 
-use snipdeck_core::{Candidate, Matcher, UseMode, UseOutcome};
+use snipdeck_core::{Candidate, Matcher, PasteFailure, UseMode, UseOutcome};
 use snipdeck_platform::{
     keys::{Key, KeyEvent, unmodified},
     payload::{Data, Payload},
@@ -23,6 +23,7 @@ use super::{
 };
 use crate::{
     host::{ClipboardText, TypingControl},
+    toast,
     typing_worker::Typed,
     usecase::Retype,
 };
@@ -482,15 +483,19 @@ where
             timing: &mut self.services.timing,
         };
         // The Backspaces go out once the clipboard holds the code, and the paste right behind.
-        pipeline::use_item_erasing(
+        let out = pipeline::use_item_erasing(
             &mut env,
             &payload,
             UseMode::Paste,
             &route,
             last.chars.saturating_sub(1),
             &proceed,
-        )
-        .is_ok()
+        );
+        // The expansion is erased and its code only on the clipboard: said, as for any use.
+        if let Ok(outcome @ UseOutcome::CopiedInstead(PasteFailure::PartlySent)) = out {
+            self.show_toast(toast::after_use(outcome, &route, None));
+        }
+        matches!(out, Ok(UseOutcome::Pasted | UseOutcome::PastedNotRestored))
     }
 
     /// A trigger is being typed: whether a hint with the item's title stands at the caret. The
