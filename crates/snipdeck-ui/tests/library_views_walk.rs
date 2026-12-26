@@ -341,12 +341,12 @@ fn tag_manager(width: u32, height: u32, scale: f32, dark: bool, hc: bool) -> Har
     look!(h.component, scale, hc);
     editor::tag_manager(&h.component);
     h.component
-        .set_colours(ModelRc::new(VecModel::from(vec![0, 3, -1, 7, -1])));
+        .set_colours(ModelRc::new(VecModel::from(vec![0, 3, -1, 8, -1])));
     h
 }
 
 #[test]
-fn the_tag_colour_dialog_keeps_all_nine_choices_inside_its_card() {
+fn the_tag_colour_dialog_keeps_all_ten_choices_inside_its_card() {
     let mut problems: Vec<String> = Vec::new();
     // The Tag manager's minimum is 360 x 280; the preferred width is 440.
     for (width, height) in [(360_u32, 420_u32), (440, 520), (800, 700)] {
@@ -360,8 +360,8 @@ fn the_tag_colour_dialog_keeps_all_nine_choices_inside_its_card() {
                     .into_iter()
                     .filter(|b| b.role == Role::RadioButton)
                     .collect();
-                if swatches.len() != 9 {
-                    problems.push(format!("{at}: {} choices instead of 9", swatches.len()));
+                if swatches.len() != 10 {
+                    problems.push(format!("{at}: {} choices instead of 10", swatches.len()));
                     continue;
                 }
                 let card = f32::min(384.0 * scale, width as f32 - 32.0);
@@ -1584,4 +1584,94 @@ fn a_tag_rename_error_stays_inside_its_row() {
             );
         }
     }
+}
+
+#[test]
+fn the_group_colour_picker_keeps_its_buttons_inside_small_windows() {
+    use slint::platform::{PointerEventButton, WindowEvent};
+    let mut problems: Vec<String> = Vec::new();
+    for (width, scale, height) in [(480_u32, 1.0_f32, 360_u32), (480, 2.25, 640)] {
+        let h = main_with_groups(width, scale, false, false);
+        h.component
+            .window()
+            .set_size(slint::PhysicalSize::new(width, height));
+        let _ = settle_quietly(&h);
+        let header = all(&h)
+            .into_iter()
+            .find(|b| b.role == Role::Button && b.label == "group Replies, Teal, 2 items")
+            .expect("the group header");
+        let position =
+            slint::LogicalPosition::new(header.x + header.w / 2.0, header.y + header.h / 2.0);
+        let button = PointerEventButton::Right;
+        h.component
+            .window()
+            .dispatch_event(WindowEvent::PointerPressed { position, button });
+        h.component
+            .window()
+            .dispatch_event(WindowEvent::PointerReleased { position, button });
+        for label in ["Group colour…", "More colours…"] {
+            let _ = settle_quietly(&h);
+            ElementQuery::from_root(&h.component)
+                .match_descendants()
+                .match_predicate(move |e| e.accessible_label().is_some_and(|l| l == label))
+                .find_first()
+                .expect(label)
+                .invoke_accessible_default_action();
+        }
+        let _ = settle_quietly(&h);
+        for label in ["OK", "Cancel"] {
+            let bottom = all(&h)
+                .iter()
+                .filter(|b| b.role == Role::Button && b.label == label)
+                .map(|b| b.y + b.h)
+                .fold(None, |a: Option<f32>, b| Some(a.map_or(b, |a| a.max(b))));
+            if bottom.is_none_or(|b| b > height as f32) {
+                problems.push(format!(
+                    "{width}x{height} @{scale}: {label} ends at {bottom:?}"
+                ));
+            }
+        }
+    }
+    assert!(problems.is_empty(), "{problems:#?}");
+}
+
+#[test]
+fn the_tag_dialogs_keep_their_buttons_inside_small_windows_with_the_picker_open() {
+    let mut problems: Vec<String> = Vec::new();
+    for scale in [1.0_f32, 1.5, 2.25] {
+        for new_tag in [false, true] {
+            // The smallest window at this text size: the manager says what it is.
+            let probe = tag_manager(360, 280, scale, false, false);
+            let _ = probe.render_settled();
+            let width = probe.component.get_min_window_width().max(360.0) as u32;
+            let height = probe.component.get_min_window_height().max(280.0) as u32;
+            drop(probe);
+            let h = tag_manager(width, height, scale, false, false);
+            if new_tag {
+                h.component.set_options_open(true);
+            } else {
+                h.component.set_colour_index(1);
+            }
+            let _ = h.render_settled();
+            ElementQuery::from_root(&h.component)
+                .match_descendants()
+                .match_predicate(|e| e.accessible_label().is_some_and(|l| l == "More colours…"))
+                .find_first()
+                .expect("More colours…")
+                .invoke_accessible_default_action();
+            let _ = h.render_settled();
+            let at = format!("{width}x{height} @{scale}, new tag {new_tag}");
+            for label in ["OK", "Cancel"] {
+                let bottom = all(&h)
+                    .iter()
+                    .filter(|b| b.role == Role::Button && b.label == label)
+                    .map(|b| b.y + b.h)
+                    .fold(None, |a: Option<f32>, b| Some(a.map_or(b, |a| a.max(b))));
+                if bottom.is_none_or(|b| b > height as f32 - 16.0) {
+                    problems.push(format!("{at}: {label} ends at {bottom:?}"));
+                }
+            }
+        }
+    }
+    assert!(problems.is_empty(), "{problems:#?}");
 }

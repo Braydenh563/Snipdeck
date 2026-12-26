@@ -392,7 +392,7 @@ impl<L: Library, W: Write + Seek> Exporter<'_, L, W> {
             pinned: item.pinned,
             sensitive: item.sensitive,
             always_plain: item.always_plain,
-            label: item.label.map(|l| l.key().to_owned()),
+            label: item.label.map(|l| l.key().into_owned()),
             trigger: triggers.get(&item.id).map(ToString::to_string),
             trigger_fires,
             trigger_case,
@@ -423,7 +423,7 @@ impl<L: Library, W: Write + Seek> Exporter<'_, L, W> {
                     t.id,
                     TagFacts {
                         name: t.name.to_string(),
-                        colour: t.colour.map(|c| c.key().to_owned()),
+                        colour: t.colour.map(|c| c.key().into_owned()),
                         parent: t.parent,
                     },
                 )
@@ -455,7 +455,7 @@ impl<L: Library, W: Write + Seek> Exporter<'_, L, W> {
                 lists.push(ListDto {
                     id: list.id.to_string(),
                     name: list.name.to_string(),
-                    accent: list.accent.map(|a| a.key().to_owned()),
+                    accent: list.accent.map(|a| a.key().into_owned()),
                     icon: list.icon.map(|i| i.key().to_owned()),
                     groups: group_dtos(&runs, &written_groups),
                     view: list.view.key().to_owned(),
@@ -469,7 +469,7 @@ impl<L: Library, W: Write + Seek> Exporter<'_, L, W> {
             boards.push(BoardDto {
                 id: board.id.to_string(),
                 name: board.name.to_string(),
-                accent: board.accent.map(|a| a.key().to_owned()),
+                accent: board.accent.map(|a| a.key().into_owned()),
                 icon: board.icon.map(|i| i.key().to_owned()),
                 created_at: board.created_at.to_string(),
                 updated_at: board.updated_at.to_string(),
@@ -701,7 +701,7 @@ fn group_dtos(
             id: run.group.id.to_string(),
             name: run.group.name.to_string(),
             collapsed: run.group.collapsed,
-            colour: run.group.colour.map(|c| c.key().to_owned()),
+            colour: run.group.colour.map(|c| c.key().into_owned()),
             parent: run.group.parent.map(|p| p.to_string()),
         })
         .collect()

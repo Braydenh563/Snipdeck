@@ -13,7 +13,7 @@
 mod common;
 
 use common::*;
-use snipdeck_core::{ItemLabel, Tag, TagId};
+use snipdeck_core::{Colour, Tag, TagId};
 use snipdeck_store::{Error, TagRepo};
 
 fn names(s: &impl TagRepo) -> Vec<String> {
@@ -222,9 +222,9 @@ fn a_tag_can_be_unlinked_from_live_and_trashed_items_and_stays() {
 fn a_tag_keeps_its_colour_across_a_rename_and_a_reload() {
     let mut s = store();
     let mut t = Tag::new(name("billing"));
-    t.colour = Some(ItemLabel::Teal);
+    t.colour = Some(Colour::Teal);
     s.insert_tag(&t).unwrap();
-    assert_eq!(s.tags().unwrap()[0].colour, Some(ItemLabel::Teal));
+    assert_eq!(s.tags().unwrap()[0].colour, Some(Colour::Teal));
 
     t.name = name("Billing 2026");
     s.update_tag(&t).unwrap();
@@ -237,11 +237,11 @@ fn a_tag_keeps_its_colour_across_a_rename_and_a_reload() {
 
 #[test]
 fn a_board_keeps_its_accent_and_icon() {
-    use snipdeck_core::{ListAccent, ListIcon, Placement, Sort, SortKey};
+    use snipdeck_core::{Colour, ListIcon, Placement, Sort, SortKey};
     use snipdeck_store::{BoardRepo, ListRepo};
     let mut s = store();
     let mut b = snipdeck_core::Board::new(name("Work"), at(0));
-    b.accent = Some(ListAccent::Rose);
+    b.accent = Some(Colour::Rose);
     b.icon = Some(ListIcon::Briefcase);
     s.insert_board(&b, Placement::Last).unwrap();
     assert_eq!(s.board(b.id).unwrap(), b);

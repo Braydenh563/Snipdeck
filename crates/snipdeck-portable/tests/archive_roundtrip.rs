@@ -16,7 +16,7 @@ use std::io::Cursor;
 
 use common::*;
 use snipdeck_core::{
-    CaseMode, FileEntry, Format, Formats, Item, ItemKind, List, ListAccent, ListIcon, Placement,
+    CaseMode, Colour, FileEntry, Format, Formats, Item, ItemKind, List, ListIcon, Placement,
     Trigger, TriggerEnd, TriggerOptions,
 };
 use snipdeck_portable::{BoardLayout, ExportOptions, ImportOptions, MergeStrategy, import_archive};
@@ -303,7 +303,7 @@ fn the_archive_is_a_zip_with_the_documented_entries() {
     }
     let manifest: serde_json::Value = serde_json::from_slice(&map["manifest.json"]).unwrap();
     assert_eq!(manifest["format"], "snipdeck-archive");
-    assert_eq!(manifest["format_version"], "1.4");
+    assert_eq!(manifest["format_version"], "1.5");
     assert_eq!(manifest["counts"]["boards"], 2);
     assert_eq!(manifest["counts"]["lists"], 5);
     assert_eq!(manifest["counts"]["items"], 6);
@@ -487,12 +487,12 @@ fn a_very_compressible_file_comes_back_byte_for_byte() {
 fn merged_boards_keep_their_colour_and_icon() {
     let mut original = store();
     let mut work = board(&mut original, "Work");
-    work.accent = Some(ListAccent::Red);
+    work.accent = Some(Colour::Red);
     work.icon = Some(ListIcon::Briefcase);
     original.update_board(&work).unwrap();
     list(&mut original, work.id, "Plain");
     let mut own = List::new(work.id, name("Own"), at(2));
-    own.accent = Some(ListAccent::Blue);
+    own.accent = Some(Colour::Blue);
     own.icon = Some(ListIcon::Folder);
     original.insert_list(&own, Placement::Last).unwrap();
 
@@ -508,8 +508,8 @@ fn merged_boards_keep_their_colour_and_icon() {
             .collect();
         ((board.accent, board.icon), lists)
     };
-    let red = (Some(ListAccent::Red), Some(ListIcon::Briefcase));
-    let blue = (Some(ListAccent::Blue), Some(ListIcon::Folder));
+    let red = (Some(Colour::Red), Some(ListIcon::Briefcase));
+    let blue = (Some(Colour::Blue), Some(ListIcon::Folder));
 
     let one = export_bytes(&original, &ExportOptions::default());
     assert_eq!(look(&one), (red, vec![(None, None), blue]));

@@ -8,7 +8,7 @@
 
 use std::collections::BTreeSet;
 
-use crate::{Item, ItemKind, ItemLabel, TagId, TagTree};
+use crate::{Colour, Item, ItemKind, TagId, TagTree};
 
 /// How a set of chosen tags is read.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -42,7 +42,7 @@ pub struct ViewFilter {
     /// Only pinned items.
     pub pinned: bool,
     /// Only items with this colour label.
-    pub label: Option<ItemLabel>,
+    pub label: Option<Colour>,
 }
 
 impl ViewFilter {
@@ -242,11 +242,11 @@ mod tests {
         plain.pinned = true;
         assert!(f.matches(&plain, false, &TagTree::default()));
         f = ViewFilter {
-            label: Some(ItemLabel::Red),
+            label: Some(Colour::Red),
             ..ViewFilter::none()
         };
         assert!(!f.matches(&plain, false, &TagTree::default()));
-        plain.label = Some(ItemLabel::Red);
+        plain.label = Some(Colour::Red);
         assert!(f.matches(&plain, false, &TagTree::default()));
     }
 

@@ -1214,6 +1214,12 @@ mod tests {
         fn all_items(&self) -> snipdeck_store::Result<Vec<Item>> {
             self.0.all_items()
         }
+        fn custom_colours(
+            &self,
+            limit: usize,
+        ) -> snipdeck_store::Result<Vec<snipdeck_core::Colour>> {
+            self.0.custom_colours(limit)
+        }
         fn change_counter(&self) -> u64 {
             self.0.change_counter()
         }

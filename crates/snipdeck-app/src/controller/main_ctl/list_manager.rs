@@ -4,7 +4,7 @@
 //! A delete is [`main_delete_list`](Controller::main_delete_list) (the board manager's list
 //! delete): its items are kept, moved or deleted, one Undo step.
 
-use snipdeck_core::{BoardId, ListAccent, ListIcon, ListId};
+use snipdeck_core::{BoardId, Colour, ListIcon, ListId};
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
 
 use super::super::{Controller, Library};
@@ -20,7 +20,7 @@ pub struct ListRow {
     /// Its name, with its board in front while "All boards" is open.
     pub name: String,
     /// Its colour, if it has one.
-    pub accent: Option<ListAccent>,
+    pub accent: Option<Colour>,
     /// Its icon, if it has one.
     pub icon: Option<ListIcon>,
     /// How many items it holds.

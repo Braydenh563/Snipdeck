@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use crate::{GroupId, ListAccent, ListId, Name};
+use crate::{Colour, GroupId, ListId, Name};
 
 /// How many levels of groups a list can hold: a top-level group (level 1), a group inside it
 /// (level 2) and one inside that (level 3). A deeper tree would not fit the Main window's
@@ -28,7 +28,7 @@ pub struct Group {
     pub collapsed: bool,
     /// An optional colour, one of the nine list accents: a dot beside the header's name, never
     /// alone (the name is always there).
-    pub colour: Option<ListAccent>,
+    pub colour: Option<Colour>,
     /// The group this one is nested in (`None`: a top-level group). It is a group of the same
     /// list, the tree has no cycle and no more than [`MAX_GROUP_DEPTH`] levels.
     pub parent: Option<GroupId>,

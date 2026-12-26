@@ -14,7 +14,7 @@ use snipdeck_app::{
     starter::StarterWords,
     wording::{item_label_name, key_words, list_icon_name, starter_words},
 };
-use snipdeck_core::{ItemLabel, ListIcon};
+use snipdeck_core::{Colour, ListIcon};
 use snipdeck_ui::PanelWindow;
 
 #[path = "support/mod.rs"]
@@ -29,18 +29,18 @@ fn in_english_the_globals_give_the_english_words() {
         slint::select_bundled_translation("").expect("untranslated");
         assert_eq!(starter_words(&window), StarterWords::english());
         assert_eq!(key_words(&window), KeyWords::english());
-        let labels: Vec<String> = ItemLabel::ALL
+        let labels: Vec<String> = Colour::NAMED
             .iter()
             .map(|l| item_label_name(&window, *l))
             .collect();
         assert_eq!(
             labels,
             [
-                "Blue", "Teal", "Green", "Amber", "Orange", "Red", "Violet", "Slate"
+                "Blue", "Teal", "Green", "Amber", "Orange", "Red", "Rose", "Violet", "Slate"
             ]
         );
         // One name per hue: a label is named by its palette key.
-        for (name, label) in labels.iter().zip(ItemLabel::ALL) {
+        for (name, label) in labels.iter().zip(Colour::NAMED) {
             assert_eq!(name.to_lowercase(), label.key());
         }
         let icons: Vec<String> = ListIcon::ALL
@@ -62,13 +62,13 @@ fn every_label_and_icon_has_its_own_name_in_every_bundled_language() {
         let window = PanelWindow::new().expect("window");
         for tag in ["de", "es", "fr", "ja", "pt-BR", "zh-Hans"] {
             snipdeck_app::language::apply(tag).expect("bundled language");
-            let mut names: Vec<String> = ItemLabel::ALL
+            let mut names: Vec<String> = Colour::NAMED
                 .iter()
                 .map(|l| item_label_name(&window, *l))
                 .collect();
             names.sort();
             names.dedup();
-            assert_eq!(names.len(), ItemLabel::ALL.len(), "{tag}: label names");
+            assert_eq!(names.len(), Colour::NAMED.len(), "{tag}: label names");
             let mut icons: Vec<String> = ListIcon::ALL
                 .iter()
                 .map(|i| list_icon_name(&window, *i))

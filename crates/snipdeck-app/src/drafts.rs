@@ -22,7 +22,7 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-use snipdeck_core::{CaseMode, ItemId, ItemKind, ItemLabel, TriggerEnd, TriggerOptions};
+use snipdeck_core::{CaseMode, Colour, ItemId, ItemKind, TriggerEnd, TriggerOptions};
 
 /// How often the open editor saves its draft.
 pub const AUTOSAVE_EVERY: Duration = Duration::from_secs(2);
@@ -118,7 +118,7 @@ pub struct Draft {
     pub new_tags: Vec<String>,
     /// The path field (a new Image or File item).
     pub source_path: String,
-    /// The colour label (`ItemLabel::key`); drafts written before labels existed have none.
+    /// The colour label (`Colour::key`); drafts written before labels existed have none.
     #[serde(default)]
     pub label: Option<String>,
     /// The Trigger field (`None` in a draft an older version wrote).
@@ -147,7 +147,7 @@ pub struct DraftBase {
     pub list: String,
     /// The ids of its tags.
     pub tags: Vec<String>,
-    /// The colour label (`ItemLabel::key`).
+    /// The colour label (`Colour::key`).
     pub label: Option<String>,
     /// Its trigger.
     #[serde(default)]
@@ -221,8 +221,8 @@ impl Draft {
 
     /// The same draft with the colour label chosen.
     #[must_use]
-    pub fn with_label(mut self, label: Option<ItemLabel>) -> Self {
-        self.label = label.map(|l| l.key().to_owned());
+    pub fn with_label(mut self, label: Option<Colour>) -> Self {
+        self.label = label.map(|l| l.key().into_owned());
         self
     }
 
@@ -236,7 +236,7 @@ impl Draft {
 
     /// The label the draft holds, if it is one this version knows.
     #[must_use]
-    pub fn item_label(&self) -> Option<ItemLabel> {
+    pub fn item_label(&self) -> Option<Colour> {
         self.label.as_deref().and_then(|k| k.parse().ok())
     }
 

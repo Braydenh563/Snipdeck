@@ -12,7 +12,7 @@ use crate::{
     search_mark::{self, Marks},
 };
 use snipdeck_core::search::{BodyMatches, Query};
-use snipdeck_core::{BoardId, Item, ItemId, ItemKind, ListAccent, ListId, TagId};
+use snipdeck_core::{BoardId, Colour, Item, ItemId, ItemKind, ListId, TagId};
 use snipdeck_store::{BoardRepo, ItemRepo, ListRepo, TagRepo, TriggerRepo};
 
 /// How many results the Picker shows (the window scrolls past nine).
@@ -54,7 +54,7 @@ pub struct Entry {
     /// The list it lives in.
     pub list: String,
     /// The list's colour, if it has one.
-    pub accent: Option<ListAccent>,
+    pub accent: Option<Colour>,
     /// In a search: where the query matched (shared-look spec decision 3).
     pub marks: Marks,
 }
@@ -490,7 +490,7 @@ mod tests {
             (shopping.board.as_str(), shopping.list.as_str()),
             ("Personal", "Errands")
         );
-        assert_eq!(shopping.accent, Some(ListAccent::Green));
+        assert_eq!(shopping.accent, Some(Colour::Green));
         let secret = rows
             .iter()
             .find(|r| r.title == "Server password")

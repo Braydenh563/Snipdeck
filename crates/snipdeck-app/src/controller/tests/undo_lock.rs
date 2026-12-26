@@ -647,7 +647,7 @@ fn a_draft_outlives_a_change_to_another_field() {
     w.clock.set(at("2026-10-17T11:00:00Z"));
     let mut item = w.ctl.store.item(id).expect("item");
     item.title = "Renamed elsewhere".to_owned();
-    item.label = Some(snipdeck_core::ItemLabel::Blue);
+    item.label = Some(snipdeck_core::Colour::Blue);
     item.updated_at = w.clock.now();
     w.ctl.store.update_item(&item, None).expect("update");
     w.ctl.open_item_editor(id);
@@ -655,7 +655,7 @@ fn a_draft_outlives_a_change_to_another_field() {
     assert!(view.restored);
     assert_eq!(view.fields.content, "half typed");
     assert_eq!(view.fields.title, "Renamed elsewhere", "not typed: follows");
-    assert_eq!(view.fields.label, Some(snipdeck_core::ItemLabel::Blue));
+    assert_eq!(view.fields.label, Some(snipdeck_core::Colour::Blue));
 }
 
 #[test]
@@ -1081,7 +1081,7 @@ fn undo_of_a_drag_out_of_a_group_whose_parent_holds_only_trash_brings_both_back(
 /// group is coloured.
 type Shape = (
     Vec<(String, bool, usize, bool)>,
-    Vec<Option<snipdeck_core::ListAccent>>,
+    Vec<Option<snipdeck_core::Colour>>,
 );
 
 fn list_shape(w: &mut World, list: snipdeck_core::ListId) -> Shape {
@@ -1109,7 +1109,7 @@ fn list_with_groups(w: &mut World) -> snipdeck_core::ListId {
         let mut g = snipdeck_core::Group::new(list, snipdeck_core::Name::new(name).expect("name"));
         g.parent = parent;
         g.collapsed = collapsed;
-        g.colour = Some(snipdeck_core::ListAccent::Blue);
+        g.colour = Some(snipdeck_core::Colour::Blue);
         w.ctl.store.create_group(&g, members).expect("group");
         g.id
     };

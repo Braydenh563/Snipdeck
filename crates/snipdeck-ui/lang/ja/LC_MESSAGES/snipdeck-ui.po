@@ -1917,6 +1917,9 @@ msgstr "ヘルプのセクション"
 msgid "Help: {}"
 msgstr "ヘルプ：{}"
 
+msgid "Hex colour"
+msgstr "16進カラーコード"
+
 msgid "Hidden in lists until you hold Space, kept out of Recent, and cleared from the clipboard a little after you copy it (the time is in Settings)."
 msgstr "スペースキーを押し続けるまでリストで非表示になり、「最近」には残りません。コピーしてから少し後にクリップボードから消去されます（時間は設定で変更できます）。"
 
@@ -2527,6 +2530,12 @@ msgstr "毎月のバックアップ（{}、{}）"
 
 msgid "More"
 msgstr "その他"
+
+msgid "More colours"
+msgstr "その他の色"
+
+msgid "More colours…"
+msgstr "その他の色…"
 
 msgid "More formats"
 msgstr "その他の形式"
@@ -3614,6 +3623,9 @@ msgstr "プレビュー"
 
 msgid "Preview how this item will look (Alt+P)"
 msgstr "このスニペットの表示をプレビュー (Alt+P)"
+
+msgid "Preview of {}"
+msgstr "{} のプレビュー"
 
 msgid "Previous colour {}. Click to go back."
 msgstr "前の色 {}。クリックで戻ります。"
@@ -5388,6 +5400,9 @@ msgstr "Snipdeck のスライドやフェードの動きをオフにします。
 msgid "Type"
 msgstr "種類"
 
+msgid "Type a colour like #3a7bd5"
+msgstr "#3a7bd5 のように色を入力してください"
+
 msgid "Type a command"
 msgstr "コマンドを入力"
 
@@ -6237,6 +6252,9 @@ msgstr "復元 バックアップ 破損 回復"
 
 msgid "s"
 msgstr "秒"
+
+msgid "saturation {} percent, brightness {} percent"
+msgstr "彩度 {} パーセント、明度 {} パーセント"
 
 msgid "save file download copy out"
 msgstr "保存 ファイル ダウンロード 書き出し"

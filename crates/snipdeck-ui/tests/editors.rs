@@ -886,7 +886,8 @@ fn list_editor_new_existing_error_and_confirmation() {
 
 #[test]
 fn board_editor_and_the_last_board() {
-    let h = Harness::new(BoardEditor::new, SMALL.0, SMALL.1);
+    // Taller than SMALL: the "More colours…" row would otherwise push the notice this shot is about out of view.
+    let h = Harness::new(BoardEditor::new, SMALL.0, SMALL.1 + 40);
     h.component.set_dark(true);
     h.component.set_name("Personal".into());
     h.component.set_can_delete(false);

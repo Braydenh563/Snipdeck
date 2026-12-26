@@ -12,7 +12,7 @@
 mod common;
 
 use common::*;
-use snipdeck_core::{Group, ItemId, ListAccent, ListId, Placement, probe};
+use snipdeck_core::{Colour, Group, ItemId, ListId, Placement, probe};
 use snipdeck_store::{
     BoardRepo, GroupDelete, GroupEnd, GroupRepo, ItemRepo, ListRepo, Store, TrashRepo, Trashable,
 };
@@ -198,14 +198,11 @@ fn a_group_keeps_a_colour_until_it_is_cleared() {
     let (l, ids) = five(&mut s);
     let mut g = Group::new(l, name("Greetings"));
     assert_eq!(g.colour, None, "a new group has no colour");
-    g.colour = Some(ListAccent::Teal);
+    g.colour = Some(Colour::Teal);
     s.create_group(&g, &ids[..2]).unwrap();
-    assert_eq!(
-        s.groups_of(l).unwrap()[0].group.colour,
-        Some(ListAccent::Teal)
-    );
+    assert_eq!(s.groups_of(l).unwrap()[0].group.colour, Some(Colour::Teal));
 
-    g.colour = Some(ListAccent::Rose);
+    g.colour = Some(Colour::Rose);
     s.update_group(&g).unwrap();
     assert_eq!(s.groups_of(l).unwrap()[0].group, g);
 

@@ -1,6 +1,6 @@
 //! The list and board editors.
 
-use snipdeck_core::{BoardId, ListAccent, ListIcon, ListId, Name, Placement, Sort};
+use snipdeck_core::{BoardId, Colour, ListIcon, ListId, Name, Placement, Sort};
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
 use snipdeck_store::Trashable;
 
@@ -254,7 +254,7 @@ where
     pub fn main_editor_save(
         &mut self,
         name: &str,
-        accent: Option<ListAccent>,
+        accent: Option<Colour>,
         icon: Option<ListIcon>,
         sort: Sort,
     ) {
@@ -390,7 +390,7 @@ where
         &mut self,
         target: EditorTarget,
         name: Name,
-        accent: Option<ListAccent>,
+        accent: Option<Colour>,
         icon: Option<ListIcon>,
         sort: Sort,
         board: Option<BoardId>,
@@ -525,7 +525,7 @@ where
     pub fn main_editor_park(
         &mut self,
         name: &str,
-        accent: Option<ListAccent>,
+        accent: Option<Colour>,
         icon: Option<ListIcon>,
         sort: Sort,
         board_index: usize,
