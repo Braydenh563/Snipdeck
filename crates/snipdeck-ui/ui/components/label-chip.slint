@@ -8,6 +8,8 @@ import { Icon } from "icon.slint";
 export component LabelChip inherits Rectangle {
     in property <string> text;
     in property <ListHue> hue: ListHue.blue;
+    // A colour other than a named hue (`Hues.mark`).
+    in property <color> fill: ListAccent.color(root.hue);
     // Hidden when negative.
     in property <int> count: -1;
     in property <bool> selected: false;
@@ -47,7 +49,7 @@ export component LabelChip inherits Rectangle {
                 width: parent.width;
                 height: self.width;
                 border-radius: Radius.sm;
-                background: Theme.hc-border != transparent ? Theme.text-primary : ListAccent.color(root.hue);
+                background: Theme.hc-border != transparent ? Theme.text-primary : root.fill;
             }
         }
         Text {

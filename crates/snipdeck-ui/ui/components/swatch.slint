@@ -8,6 +8,9 @@ import { Icons } from "../icons.slint";
 // The hue colour is `ListAccent.color`: step 600 in light, step 400 in dark.
 export component Swatch inherits Rectangle {
     in property <ListHue> hue: ListHue.blue;
+    // A custom colour: its chip colour, and what reads on it (`Hues.chip`, `Hues.on`).
+    in property <color> fill: ListAccent.color(root.hue);
+    in property <color> check-tint: Theme.text-on-ink;
     in property <string> label;
     in property <bool> selected: false;
     in property <bool> enabled: true;
@@ -49,7 +52,7 @@ export component Swatch inherits Rectangle {
         width: root.cell * (root.hovered || root.pressed ? 22 : 20) / 28;
         height: self.width;
         border-radius: Radius.sm;
-        background: ListAccent.color(root.hue);
+        background: root.fill;
         border-width: Theme.hc-border != transparent ? 1px : 0px;
         border-color: Theme.hc-border;
         opacity: root.enabled ? 1.0 : 0.45;
@@ -57,7 +60,7 @@ export component Swatch inherits Rectangle {
         if root.selected: Icon {
             source: Icons.check;
             size: root.cell / 2;
-            tint: Theme.text-on-ink;
+            tint: root.check-tint;
             x: (parent.width - self.width) / 2;
             y: (parent.height - self.height) / 2;
         }

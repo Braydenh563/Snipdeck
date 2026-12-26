@@ -13,7 +13,7 @@
 //
 // Colour names and kind order are the host's mapping to its enums; they are listed next to each property.
 import { TipHost, TipLayer } from "components/tip-host.slint";
-import { Theme, Type, Space, Radius, Motion, Fonts, Palette, ListHue, HueNames, ListAccent, SystemLook } from "theme.slint";
+import { Theme, Type, Space, Radius, Motion, Fonts, Palette, Hues, SystemLook } from "theme.slint";
 import { Icons } from "icons.slint";
 import { ListIcons } from "list-icons.slint";
 import { Icon } from "components/icon.slint";
@@ -1111,11 +1111,6 @@ export component ItemEditor inherits Window {
     }
 
     property <bool> text-kind: root.kind-index <= 3;
-    property <[string]> label-names: [
-        HueNames.name(ListHue.blue), HueNames.name(ListHue.teal), HueNames.name(ListHue.green),
-        HueNames.name(ListHue.amber), HueNames.name(ListHue.orange), HueNames.name(ListHue.red),
-        HueNames.name(ListHue.violet), HueNames.name(ListHue.slate),
-    ];
     property <[string]> kind-names: [@tr("Text"), @tr("Code"), @tr("Link"), @tr("Template"), @tr("Image"), @tr("File")];
     // The kind index of this window mapped to the card's kinds (a sensitive item draws as the masked card).
     property <ItemKind> card-kind: root.sensitive ? ItemKind.sensitive
@@ -1442,7 +1437,7 @@ export component ItemEditor inherits Window {
                 excerpt: root.preview-excerpt;
                 mask: root.preview-mask;
                 label: root.label-index;
-                label-name: root.label-index >= 0 ? root.label-names[root.label-index] : "";
+                label-name: Hues.name(root.label-index);
                 expanded: root.preview-expanded;
                 link-host: root.preview-link;
                 note: root.preview-note;
@@ -2129,10 +2124,8 @@ export component ItemEditor inherits Window {
                     FormField {
                         label: @tr("Colour label");
                         ColourPicker {
-                            hues: [ListHue.blue, ListHue.teal, ListHue.green, ListHue.amber, ListHue.orange, ListHue.red, ListHue.violet, ListHue.slate];
                             label: @tr("Colour label");
                             none-label: @tr("No label");
-                            names: root.label-names;
                             accent: root.label-index;
                             chosen(a) => {
                                 root.label-index = a;
@@ -2717,11 +2710,6 @@ component EntityEditorBody inherits Rectangle {
     property <bool> name-missing: root.name == "";
     property <string> name-shown-error: root.name-error != "" ? root.name-error
         : (root.show-errors && root.name-missing) ? root.missing-name-text : "";
-    property <[string]> colour-names: [
-        HueNames.name(ListHue.blue), HueNames.name(ListHue.teal), HueNames.name(ListHue.green),
-        HueNames.name(ListHue.amber), HueNames.name(ListHue.orange), HueNames.name(ListHue.red),
-        HueNames.name(ListHue.rose), HueNames.name(ListHue.violet), HueNames.name(ListHue.slate),
-    ];
 
     function touch() {
         root.dirty = true;
@@ -2847,7 +2835,7 @@ component EntityEditorBody inherits Rectangle {
                                     alignment: center;
                                     Icon {
                                         source: root.icon-index >= 0 && root.icon-index < ListIcons.all.length ? ListIcons.all[root.icon-index] : Icons.folder;
-                                        tint: root.accent >= 0 && root.accent < 9 ? ListAccent.color([ListHue.blue, ListHue.teal, ListHue.green, ListHue.amber, ListHue.orange, ListHue.red, ListHue.rose, ListHue.violet, ListHue.slate][root.accent]) : Theme.text-secondary;
+                                        tint: root.accent >= 0 ? Hues.mark(root.accent) : Theme.text-secondary;
                                     }
                                 }
                                 VerticalLayout {
@@ -2881,10 +2869,8 @@ component EntityEditorBody inherits Rectangle {
                     if root.show-colour: FormField {
                         label: @tr("Colour");
                         ColourPicker {
-                            hues: [ListHue.blue, ListHue.teal, ListHue.green, ListHue.amber, ListHue.orange, ListHue.red, ListHue.rose, ListHue.violet, ListHue.slate];
                             label: @tr("Colour");
                             none-label: @tr("No colour");
-                            names: root.colour-names;
                             accent: root.accent;
                             chosen(a) => {
                                 root.accent = a;
@@ -3158,7 +3144,6 @@ export component TagManager inherits Window {
     // Each row's colour: -1 none, else the index into the eight item colours (the order of `ItemLabel`).
     in property <[int]> colours;
     // The colour names, in that order (spoken, and the picker's tooltips).
-    in property <[string]> colour-names: [@tr("Blue"), @tr("Teal"), @tr("Green"), @tr("Amber"), @tr("Orange"), @tr("Red"), @tr("Violet"), @tr("Slate")];
     // The name of the tag a rename met ("A tag with that name exists"): the host sets it with `rename-error`, and the
     // page offers to merge the tag being renamed into it. Empty: no offer.
     in-out property <string> merge-into;
@@ -3229,12 +3214,11 @@ export component TagManager inherits Window {
     out property <bool> new-focused: new-field.has-focus;
     // "Teal, under billing": what the form will give the new tag.
     out property <string> new-summary: root.new-colour >= 0 && root.new-parent >= 0 && root.new-parent < root.paths.length
-        ? @tr("{}, under {}", root.colour-names[root.new-colour], root.paths[root.new-parent])
-        : root.new-colour >= 0 ? root.colour-names[root.new-colour]
+        ? @tr("{}, under {}", Hues.name(root.new-colour), root.paths[root.new-parent])
+        : root.new-colour >= 0 ? Hues.name(root.new-colour)
         : root.new-parent >= 0 && root.new-parent < root.paths.length ? @tr("Under {}", root.paths[root.new-parent]) : "";
 
     property <length> row-h: max(Space.hit * SystemLook.text-scale + Space.s2, Type.line-base + Space.s3);
-    property <[ListHue]> hues: [ListHue.blue, ListHue.teal, ListHue.green, ListHue.amber, ListHue.orange, ListHue.red, ListHue.violet, ListHue.slate];
 
     function begin-rename(i: int) {
         root.rename-text = root.tags[i].label;
@@ -3398,7 +3382,7 @@ export component TagManager inherits Window {
                                     height: Space.s3;
                                     y: (parent.height - self.height) / 2;
                                     border-radius: self.width / 2;
-                                    background: ListAccent.color(root.hues[root.colours[i]]);
+                                    background: Hues.mark(root.colours[i]);
                                     accessible-role: none;
                                 }
                                 if root.editing != i: Text {
@@ -3501,11 +3485,9 @@ export component TagManager inherits Window {
         closed => { scope.focus(); }
         ColourPicker {
             horizontal-stretch: 1;
-            hues: root.hues;
             label: @tr("Tag colour");
             apply-on-arrow: false;
             none-label: @tr("No colour");
-            names: root.colour-names;
             accent: root.colour-index >= 0 && root.colour-index < root.colours.length ? root.colours[root.colour-index] : -1;
             chosen(a) => {
                 let i = root.colour-index;
@@ -3573,11 +3555,9 @@ export component TagManager inherits Window {
             horizontal-stretch: 1;
             spacing: Space.s2;
             ColourPicker {
-                hues: root.hues;
-                label: @tr("Colour of the new tag");
+                    label: @tr("Colour of the new tag");
                 none-label: @tr("No colour");
-                names: root.colour-names;
-                accent: root.new-colour;
+                    accent: root.new-colour;
                 chosen(a) => { root.new-colour = a; }
             }
             under-list := FormScroll {
