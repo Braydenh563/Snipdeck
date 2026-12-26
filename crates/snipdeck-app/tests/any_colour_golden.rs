@@ -69,13 +69,13 @@ fn a_custom_colour_in_the_list_editor_and_its_picker() {
         h.component.set_accent(hues::index(Some(PALE)));
         assert_golden(&format!("any-colour-swatch-{look}"), &h.render_settled());
 
-        let more: Vec<_> = ElementQuery::from_root(&h.component)
+        ElementQuery::from_root(&h.component)
             .match_descendants()
             .match_accessible_role(AccessibleRole::Button)
             .match_predicate(|e| e.accessible_label().is_some_and(|l| l == "More colours…"))
-            .find_all();
-        assert_eq!(more.len(), 1);
-        more[0].invoke_accessible_default_action();
+            .find_first()
+            .expect("the More colours button")
+            .invoke_accessible_default_action();
         assert_golden(&format!("any-colour-picker-{look}"), &h.render_settled());
     }
 }

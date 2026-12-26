@@ -2599,10 +2599,12 @@ fn a_custom_colour_label_in_use_is_offered_and_survives_duplicate_and_undo() {
     assert_eq!(rows[1].label, Some(custom));
     assert_eq!(rows[2].label, Some(custom));
 
-    w.ctl.toast_action();
+    w.ctl.undo();
     let rows = w.ctl.view().rows;
     assert_eq!(rows[0].label, Some(custom), "from before the bulk action");
     assert_eq!(rows[1].label, None, "Undo puts the old label back");
+    w.ctl.redo();
+    assert_eq!(w.ctl.view().rows[1].label, Some(custom), "Redo");
 
     w.ctl.duplicate_row(0);
     assert_eq!(w.ctl.view().rows[1].label, Some(custom));

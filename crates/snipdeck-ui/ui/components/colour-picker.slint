@@ -198,6 +198,7 @@ export component ColourPicker inherits Rectangle {
             cell: root.cell;
             fill: Hues.chip(q);
             check-tint: Hues.on(q);
+            outlined: true;
             label: Hues.name(q);
             selected: q == root.accent;
             keyboard-focusable: false;
@@ -210,6 +211,7 @@ export component ColourPicker inherits Rectangle {
             cell: root.cell;
             fill: Hues.chip(root.custom);
             check-tint: Hues.on(root.custom);
+            outlined: true;
             label: Hues.name(root.custom);
             selected: root.custom == root.accent;
             keyboard-focusable: false;

@@ -341,7 +341,7 @@ fn tag_manager(width: u32, height: u32, scale: f32, dark: bool, hc: bool) -> Har
     look!(h.component, scale, hc);
     editor::tag_manager(&h.component);
     h.component
-        .set_colours(ModelRc::new(VecModel::from(vec![0, 3, -1, 7, -1])));
+        .set_colours(ModelRc::new(VecModel::from(vec![0, 3, -1, 8, -1])));
     h
 }
 
