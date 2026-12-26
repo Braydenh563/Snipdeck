@@ -77,7 +77,7 @@ fn rows(conn: &Connection) -> BTreeMap<String, Vec<String>> {
         .into_iter()
         .map(|table| {
             let mut stmt = conn.prepare(&format!("SELECT * FROM \"{table}\"")).unwrap();
-            let names: Vec<String> = stmt.column_names().into_iter().map(str::to_owned).collect();
+            let names: Vec<String> = stmt.column_names().map(str::to_owned).collect();
             let mut rows: Vec<String> = stmt
                 .query_map([], |r| {
                     let mut row = BTreeMap::new();
@@ -148,7 +148,7 @@ fn version_20_keeps_every_row_index_trigger_and_the_search_index() {
     // The delete trigger and the cascades still reach everything that hangs off an item.
     conn.pragma_update(None, "foreign_keys", true).unwrap();
     conn.execute("DELETE FROM items", []).unwrap();
-    assert!(found(&conn).is_empty());
+    assert_eq!(found(&conn), [] as [i64; 0]);
     for table in ["item_formats", "item_files", "item_tags", "triggers"] {
         assert!(rows(&conn)[table].is_empty(), "{table}");
     }

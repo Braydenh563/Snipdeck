@@ -1062,7 +1062,7 @@ ui_tests! {
 
     fn more_colours_opens_a_picker_that_enter_and_saving_take_and_escape_leaves() {
         let (ui, log) = item_editor();
-        let pick = ui.global::<HuePick>();
+        let pick = ui.global::<HuePick<'_>>();
         // The host answers the picker: it holds a readable colour, number 9.
         pick.set_hex("#3a7bd5".into());
         pick.set_valid(true);
