@@ -2,7 +2,7 @@
 //! the pinned strip, three tabs and a second board.
 
 use snipdeck_core::{
-    Board, Content, Format, Formats, Inline, Item, ItemId, ItemKind, List, ListAccent, ListId,
+    Board, Content, Format, Formats, Inline, Item, ItemId, ItemKind, List, Colour, ListId,
     Name, Placement, Timestamp,
 };
 use snipdeck_platform::{
@@ -92,10 +92,10 @@ pub fn seed(store: &mut Store, now: Timestamp) -> snipdeck_store::Result<()> {
     let personal = Board::new(Name::new("Personal")?, now);
     store.insert_board(&personal, Placement::Last)?;
 
-    let replies = list(store, &work, "Email replies", Some(ListAccent::Teal), now)?;
-    let addresses = list(store, &work, "Addresses", Some(ListAccent::Amber), now)?;
-    let code = list(store, &work, "Code", Some(ListAccent::Violet), now)?;
-    let home = list(store, &personal, "Errands", Some(ListAccent::Green), now)?;
+    let replies = list(store, &work, "Email replies", Some(Colour::Teal), now)?;
+    let addresses = list(store, &work, "Addresses", Some(Colour::Amber), now)?;
+    let code = list(store, &work, "Code", Some(Colour::Violet), now)?;
+    let home = list(store, &personal, "Errands", Some(Colour::Green), now)?;
 
     let replies_items = [
         Seed {
@@ -184,7 +184,7 @@ fn list(
     store: &mut Store,
     board: &Board,
     title: &str,
-    accent: Option<ListAccent>,
+    accent: Option<Colour>,
     now: Timestamp,
 ) -> snipdeck_store::Result<ListId> {
     let mut list = List::new(board.id, Name::new(title)?, now);

@@ -8,7 +8,7 @@
 //! [`main_screen`](Controller::main_screen)) and refreshes the Panel, which shows the same
 //! library.
 
-use snipdeck_core::{BoardId, Item, ItemId, ItemLabel, ListId, TagId};
+use snipdeck_core::{BoardId, Item, ItemId, Colour, ListId, TagId};
 use snipdeck_platform::{
     pipeline::{Clipboard, Keyboard, Timing},
     system_look::HighContrast,
@@ -108,7 +108,7 @@ pub enum BoardMenuEntry {
         /// It is the open one.
         current: bool,
         /// Its colour, if it has one.
-        accent: Option<snipdeck_core::ListAccent>,
+        accent: Option<snipdeck_core::Colour>,
         /// Its icon, if it has one.
         icon: Option<snipdeck_core::ListIcon>,
     },
@@ -191,7 +191,7 @@ pub struct MainScreen {
     /// The open board's icon and colour, shown before its name (both `None` for a plain board).
     pub board_look: (
         Option<snipdeck_core::ListIcon>,
-        Option<snipdeck_core::ListAccent>,
+        Option<snipdeck_core::Colour>,
     ),
     /// "All boards" is open: the board button says so instead of `board_name`.
     pub all_boards: bool,
@@ -243,7 +243,7 @@ pub struct MainScreen {
     /// The chips of the colour-label filter row.
     pub label_chips: Vec<LabelChip>,
     /// The colour label the rows are filtered by.
-    pub label_filter: Option<ItemLabel>,
+    pub label_filter: Option<Colour>,
     /// The search text.
     pub query: String,
     /// The search stopped at its limit: more items match than the rows show (MAIN-2).
@@ -578,7 +578,7 @@ where
 
     /// A label chip was chosen (`None` clears the filter): the rows show only the items with that
     /// colour label.
-    pub fn main_set_label_filter(&mut self, label: Option<ItemLabel>) {
+    pub fn main_set_label_filter(&mut self, label: Option<Colour>) {
         self.main_fresh();
         self.main.set_label_filter(label);
         self.revealed = None;

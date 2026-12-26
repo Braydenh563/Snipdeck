@@ -23,7 +23,7 @@ use std::collections::HashMap;
 
 use rusqlite::{Connection, OptionalExtension, params};
 use snipdeck_core::{
-    Group, GroupId, ItemId, ListAccent, ListId, MAX_GROUP_DEPTH, Placement, Timestamp,
+    Group, GroupId, ItemId, Colour, ListId, MAX_GROUP_DEPTH, Placement, Timestamp,
 };
 use uuid::Uuid;
 
@@ -411,7 +411,7 @@ pub(crate) fn create_group(cx: &mut Ctx<'_>, group: &Group, members: &[ItemId]) 
             list,
             group.name.as_str(),
             group.collapsed,
-            group.colour.map(ListAccent::key),
+            group.colour.map(Colour::key),
             parent
         ],
     )?;
@@ -466,7 +466,7 @@ pub(crate) fn import_groups(
                 list,
                 group.name.as_str(),
                 group.collapsed,
-                group.colour.map(ListAccent::key),
+                group.colour.map(Colour::key),
                 group.parent.map(id_bytes)
             ],
         )?;
@@ -576,7 +576,7 @@ pub(crate) fn restore_group(
             list,
             group.name.as_str(),
             group.collapsed,
-            group.colour.map(ListAccent::key),
+            group.colour.map(Colour::key),
             parent
         ],
     )?;
@@ -614,7 +614,7 @@ pub(crate) fn update_group(cx: &mut Ctx<'_>, group: &Group) -> Result<()> {
             id_bytes(group.id),
             group.name.as_str(),
             group.collapsed,
-            group.colour.map(ListAccent::key)
+            group.colour.map(Colour::key)
         ],
     )?;
     Ok(())

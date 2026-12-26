@@ -16,7 +16,7 @@ use std::io::{Cursor, Read, Write};
 
 use snipdeck_core::{
     Board, BoardId, Content, FileEntry, Format, Formats, Inline, Item, ItemId, ItemKind, List,
-    ListAccent, ListId, ListView, Name, Placement, Sort, Tag, TagId, Timestamp,
+    Colour, ListId, ListView, Name, Placement, Sort, Tag, TagId, Timestamp,
 };
 use snipdeck_portable::{ExportOptions, ImportReport, export_to_writer};
 use snipdeck_store::{BlobStore, BoardRepo, ItemRepo, ListRepo, Store, TagRepo};
@@ -91,7 +91,7 @@ pub fn sample_store() -> Store {
 
     let work = board(&mut s, "Work");
     let mut replies = List::new(work.id, name("Replies"), at(2));
-    replies.accent = Some(ListAccent::Blue);
+    replies.accent = Some(Colour::Blue);
     replies.icon = Some(snipdeck_core::ListIcon::Briefcase);
     replies.view = ListView::Compact;
     replies.sort = Sort::MOST_USED;
@@ -107,7 +107,7 @@ pub fn sample_store() -> Store {
     a.tags = [mail.id, urgent.id].into_iter().collect();
     a.pinned = true;
     a.always_plain = true;
-    a.label = Some(snipdeck_core::ItemLabel::Amber);
+    a.label = Some(snipdeck_core::Colour::Amber);
     a.use_count = 5;
     a.last_used_at = Some(at(500));
     a.source_app = Some("Outlook".to_owned());
@@ -192,7 +192,7 @@ pub struct ItemSnap {
     pub title: String,
     pub kind: String,
     pub flags: (bool, bool, bool),
-    pub label: Option<snipdeck_core::ItemLabel>,
+    pub label: Option<snipdeck_core::Colour>,
     pub use_count: u32,
     pub last_used_at: Option<Timestamp>,
     pub source_app: Option<String>,

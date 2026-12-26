@@ -604,7 +604,7 @@ pub(crate) fn insert_item(
             created,
             updated,
             flag(encrypt),
-            item.label.map(snipdeck_core::ItemLabel::key),
+            item.label.map(snipdeck_core::Colour::key),
             group
         ],
     )?;
@@ -687,7 +687,7 @@ pub(crate) fn update_item(cx: &mut Ctx<'_>, item: &Item, formats: Option<&Format
             created,
             updated,
             flag(encrypted),
-            item.label.map(snipdeck_core::ItemLabel::key)
+            item.label.map(snipdeck_core::Colour::key)
         ],
     )?;
     write_tags(conn, id, &item.tags)?;

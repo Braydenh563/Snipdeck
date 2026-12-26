@@ -88,7 +88,7 @@ pub(crate) fn insert_board(cx: &mut Ctx<'_>, board: &Board, at: Placement<BoardI
             rank,
             created,
             updated,
-            board.accent.map(snipdeck_core::ListAccent::key),
+            board.accent.map(snipdeck_core::Colour::key),
             board.icon.map(snipdeck_core::ListIcon::key),
         ],
     )?;
@@ -107,7 +107,7 @@ pub(crate) fn update_board(cx: &mut Ctx<'_>, board: &Board) -> Result<()> {
             board.name.as_str(),
             created,
             updated,
-            board.accent.map(snipdeck_core::ListAccent::key),
+            board.accent.map(snipdeck_core::Colour::key),
             board.icon.map(snipdeck_core::ListIcon::key),
         ],
     )?;
@@ -217,7 +217,7 @@ pub(crate) fn insert_list(cx: &mut Ctx<'_>, list: &List, at: Placement<ListId>) 
             id_bytes(list.id),
             board,
             list.name.as_str(),
-            list.accent.map(snipdeck_core::ListAccent::key),
+            list.accent.map(snipdeck_core::Colour::key),
             list.view.key(),
             list.sort.key(),
             rank,
@@ -253,7 +253,7 @@ pub(crate) fn update_list(cx: &mut Ctx<'_>, list: &List) -> Result<()> {
         params![
             id,
             list.name.as_str(),
-            list.accent.map(snipdeck_core::ListAccent::key),
+            list.accent.map(snipdeck_core::Colour::key),
             list.view.key(),
             list.sort.key(),
             created,

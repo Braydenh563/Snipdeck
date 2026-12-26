@@ -138,9 +138,9 @@ fn the_bulk_bar_colours_the_marked_rows_and_no_label_clears_it() {
     // Entry 6 is Red (no label, then blue teal green amber orange red).
     w.ctl.choose_item_menu(6);
     let rows = w.ctl.view().rows;
-    assert_eq!(rows[0].label, Some(snipdeck_core::ItemLabel::Red));
+    assert_eq!(rows[0].label, Some(snipdeck_core::Colour::Red));
     assert_eq!(rows[1].label, None);
-    assert_eq!(rows[2].label, Some(snipdeck_core::ItemLabel::Red));
+    assert_eq!(rows[2].label, Some(snipdeck_core::Colour::Red));
     assert_eq!(
         marked(&w),
         [0, 2],

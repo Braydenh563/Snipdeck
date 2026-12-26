@@ -25,7 +25,7 @@ use snipdeck_app::{
     settings::Settings,
     toast::ToastMessage,
 };
-use snipdeck_core::{ItemLabel, ListAccent, ListIcon, Name, Sort, Tag, Timestamp};
+use snipdeck_core::{Colour, ListIcon, Name, Sort, Tag, Timestamp};
 use snipdeck_platform::testing::{FakeClipboard, FakeKeyboard, FakeTiming};
 use snipdeck_store::ListRepo as _;
 use snipdeck_store::{BlobStore as _, BoardRepo, ItemRepo, Store, TagRepo, TrashRepo, Trashable};
@@ -907,7 +907,7 @@ fn a_new_list_opens_the_editor_and_saving_adds_and_opens_it() {
 
     ctl.main_editor_save(
         "  Snippets 2 ",
-        Some(ListAccent::Rose),
+        Some(Colour::Rose),
         None,
         Sort::MOST_USED,
     );
@@ -917,7 +917,7 @@ fn a_new_list_opens_the_editor_and_saving_adds_and_opens_it() {
     let new = &screen.lists[3];
     assert_eq!(
         (new.name.as_str(), new.accent),
-        ("Snippets 2", Some(ListAccent::Rose))
+        ("Snippets 2", Some(Colour::Rose))
     );
     assert_eq!(screen.section, Section::List(new.id));
     assert_eq!(ctl.view().tabs.len(), 4, "the Panel's tab bar shows it");
@@ -1007,7 +1007,7 @@ fn editing_a_list_renames_recolours_and_re_sorts_it() {
     assert!(!editor.is_new && editor.can_delete);
     assert_eq!(
         (editor.name.as_str(), editor.accent),
-        ("Addresses", Some(ListAccent::Amber))
+        ("Addresses", Some(Colour::Amber))
     );
     ctl.main_editor_save("Places", None, None, Sort::RECENTLY_USED);
     let screen = ctl.main_screen();
@@ -1037,7 +1037,7 @@ fn a_list_saved_with_an_icon_reads_back_with_it_and_none_clears_it() {
 }
 
 /// Gives the item in row `row` of the open view the colour label `label`.
-fn label_row(ctl: &mut Ctl, row: usize, label: ItemLabel) {
+fn label_row(ctl: &mut Ctl, row: usize, label: Colour) {
     let Key::Item(id) = ctl.main_screen().rows[row].key else {
         panic!("row {row} is not an item");
     };
@@ -1059,9 +1059,9 @@ fn filtering_by_label_shows_only_matching_items_and_clearing_restores_them() {
         0,
         "no labels, no chips"
     );
-    label_row(&mut ctl, 0, ItemLabel::Amber);
-    label_row(&mut ctl, 1, ItemLabel::Teal);
-    label_row(&mut ctl, 2, ItemLabel::Teal);
+    label_row(&mut ctl, 0, Colour::Amber);
+    label_row(&mut ctl, 1, Colour::Teal);
+    label_row(&mut ctl, 2, Colour::Teal);
     let screen = ctl.main_screen();
     let chips: Vec<_> = screen
         .label_chips
@@ -1070,17 +1070,17 @@ fn filtering_by_label_shows_only_matching_items_and_clearing_restores_them() {
         .collect();
     assert_eq!(
         chips,
-        [(ItemLabel::Teal, 2), (ItemLabel::Amber, 1)],
+        [(Colour::Teal, 2), (Colour::Amber, 1)],
         "one chip per label in use, in the label order"
     );
     assert_eq!(screen.label_filter, None);
     let before = titles(&screen);
 
-    ctl.main_set_label_filter(Some(ItemLabel::Teal));
+    ctl.main_set_label_filter(Some(Colour::Teal));
     let screen = ctl.main_screen();
-    assert_eq!(screen.label_filter, Some(ItemLabel::Teal));
+    assert_eq!(screen.label_filter, Some(Colour::Teal));
     assert_eq!(screen.rows.len(), 2, "the count follows the filter");
-    assert!(screen.rows.iter().all(|r| r.label == Some(ItemLabel::Teal)));
+    assert!(screen.rows.iter().all(|r| r.label == Some(Colour::Teal)));
     assert_eq!(
         screen.label_chips.len(),
         2,
@@ -1088,17 +1088,17 @@ fn filtering_by_label_shows_only_matching_items_and_clearing_restores_them() {
     );
 
     // One at a time: another label replaces the first.
-    ctl.main_set_label_filter(Some(ItemLabel::Amber));
+    ctl.main_set_label_filter(Some(Colour::Amber));
     assert_eq!(ctl.main_screen().rows.len(), 1);
     // A label nothing carries shows no rows, and its chip stays so it can be cleared.
-    ctl.main_set_label_filter(Some(ItemLabel::Red));
+    ctl.main_set_label_filter(Some(Colour::Red));
     let screen = ctl.main_screen();
     assert_eq!(screen.rows.len(), 0);
     assert!(
         screen
             .label_chips
             .iter()
-            .any(|c| c.label == ItemLabel::Red && c.count == 0)
+            .any(|c| c.label == Colour::Red && c.count == 0)
     );
 
     ctl.main_set_label_filter(None);
@@ -1111,16 +1111,16 @@ fn filtering_by_label_shows_only_matching_items_and_clearing_restores_them() {
 fn the_label_filter_applies_to_a_list_and_to_a_search() {
     let mut ctl = seeded();
     open_list(&mut ctl, "Addresses");
-    label_row(&mut ctl, 0, ItemLabel::Blue);
+    label_row(&mut ctl, 0, Colour::Blue);
     let in_list = ctl.main_screen().rows.len();
-    ctl.main_set_label_filter(Some(ItemLabel::Blue));
+    ctl.main_set_label_filter(Some(Colour::Blue));
     assert_eq!(ctl.main_screen().rows.len(), 1);
     ctl.main_set_query("a");
     assert!(
         ctl.main_screen()
             .rows
             .iter()
-            .all(|r| r.label == Some(ItemLabel::Blue))
+            .all(|r| r.label == Some(Colour::Blue))
     );
     ctl.main_set_query("");
     ctl.main_set_label_filter(None);
@@ -1682,9 +1682,9 @@ fn keyboard_moves_under_a_label_filter_swap_with_the_next_shown_row() {
     let mut ctl = seeded();
     open_list(&mut ctl, "Email replies");
     let all = titles(&ctl.main_screen());
-    label_row(&mut ctl, 1, ItemLabel::Teal);
-    label_row(&mut ctl, 3, ItemLabel::Teal);
-    ctl.main_set_label_filter(Some(ItemLabel::Teal));
+    label_row(&mut ctl, 1, Colour::Teal);
+    label_row(&mut ctl, 3, Colour::Teal);
+    ctl.main_set_label_filter(Some(Colour::Teal));
     ctl.main_select(0, SelectMode::Replace);
     ctl.main_reorder_items(1);
     let screen = ctl.main_screen();
@@ -1911,7 +1911,7 @@ fn the_panels_move_entries_are_disabled_in_a_search_and_in_a_list_sorted_by_use(
         .unwrap();
     let index = list_index(&ctl.main_screen(), "Code");
     ctl.main_edit_list(index);
-    ctl.main_editor_save("Code", Some(ListAccent::Violet), None, Sort::MOST_USED);
+    ctl.main_editor_save("Code", Some(Colour::Violet), None, Sort::MOST_USED);
     ctl.select_tab(tab);
     assert_eq!(open_move(&mut ctl, 0)[..2], off);
 }
@@ -1942,9 +1942,9 @@ fn the_cursor_follows_a_dragged_row_when_a_label_filter_hides_others() {
     let mut ctl = seeded();
     open_list(&mut ctl, "Email replies");
     let titles_now = titles(&ctl.main_screen());
-    label_row(&mut ctl, 1, ItemLabel::Teal);
-    label_row(&mut ctl, 3, ItemLabel::Teal);
-    ctl.main_set_label_filter(Some(ItemLabel::Teal));
+    label_row(&mut ctl, 1, Colour::Teal);
+    label_row(&mut ctl, 3, Colour::Teal);
+    ctl.main_set_label_filter(Some(Colour::Teal));
     let shown = titles(&ctl.main_screen());
     assert_eq!(shown, [titles_now[1].clone(), titles_now[3].clone()]);
     ctl.main_drop_row(0, 1);
@@ -2297,7 +2297,7 @@ fn panel_rows_do_not_move_in_a_list_sorted_by_use() {
         .unwrap();
     let index = list_index(&ctl.main_screen(), "Code");
     ctl.main_edit_list(index);
-    ctl.main_editor_save("Code", Some(ListAccent::Violet), None, Sort::MOST_USED);
+    ctl.main_editor_save("Code", Some(Colour::Violet), None, Sort::MOST_USED);
     ctl.select_tab(tab);
     assert!(!ctl.view().rows_reorderable);
     let before = panel_titles(&ctl);
@@ -2315,7 +2315,7 @@ fn items_do_not_move_in_a_sorted_list_a_search_or_a_system_view() {
     open_list(&mut ctl, "Code");
     let index = list_index(&ctl.main_screen(), "Code");
     ctl.main_edit_list(index);
-    ctl.main_editor_save("Code", Some(ListAccent::Violet), None, Sort::MOST_USED);
+    ctl.main_editor_save("Code", Some(Colour::Violet), None, Sort::MOST_USED);
     let before = titles(&ctl.main_screen());
     ctl.main_reorder_items(1);
     assert_eq!(titles(&ctl.main_screen()), before, "sorted by use");
@@ -2618,8 +2618,8 @@ fn the_palette_new_list_command_opens_the_list_editor() {
 #[test]
 fn opening_another_section_clears_the_label_filter() {
     let mut ctl = seeded();
-    label_row(&mut ctl, 0, ItemLabel::Teal);
-    ctl.main_set_label_filter(Some(ItemLabel::Teal));
+    label_row(&mut ctl, 0, Colour::Teal);
+    ctl.main_set_label_filter(Some(Colour::Teal));
     open_list(&mut ctl, "Addresses");
     let screen = ctl.main_screen();
     assert_eq!(screen.label_filter, None);
@@ -2627,7 +2627,7 @@ fn opening_another_section_clears_the_label_filter() {
         !screen.rows.is_empty(),
         "the other list shows all its items"
     );
-    ctl.main_set_label_filter(Some(ItemLabel::Teal));
+    ctl.main_set_label_filter(Some(Colour::Teal));
     ctl.main_open(snipdeck_app::main_window::Section::Trash);
     assert_eq!(ctl.main_screen().label_filter, None);
 }
@@ -2635,7 +2635,7 @@ fn opening_another_section_clears_the_label_filter() {
 #[test]
 fn duplicating_a_labelled_item_keeps_its_label() {
     let mut ctl = seeded();
-    label_row(&mut ctl, 0, ItemLabel::Teal);
+    label_row(&mut ctl, 0, Colour::Teal);
     let screen = ctl.main_screen();
     let id = match screen.rows[0].key {
         snipdeck_app::main_window::Key::Item(id) => id,
@@ -2648,7 +2648,7 @@ fn duplicating_a_labelled_item_keeps_its_label() {
         .items(list)
         .unwrap()
         .iter()
-        .filter(|i| i.label == Some(ItemLabel::Teal))
+        .filter(|i| i.label == Some(Colour::Teal))
         .count();
     assert_eq!(labelled, 2, "the copy carries the label");
 }

@@ -791,7 +791,7 @@ where
     pub fn main_new_tag_with(
         &mut self,
         name: &str,
-        colour: Option<snipdeck_core::ItemLabel>,
+        colour: Option<snipdeck_core::Colour>,
         under: Option<usize>,
     ) -> Result<(), TagRenameError> {
         let name = Name::new(name).map_err(|error| {
@@ -845,7 +845,7 @@ where
 
     /// Colours tag `index` (`None` takes the colour off): one of the eight item colours, shown as
     /// a dot beside the tag wherever it is listed.
-    pub fn main_set_tag_colour(&mut self, index: usize, colour: Option<snipdeck_core::ItemLabel>) {
+    pub fn main_set_tag_colour(&mut self, index: usize, colour: Option<snipdeck_core::Colour>) {
         self.main_fresh();
         let Some(tag) = self.main.tags().get(index).map(|t| t.id) else {
             return;

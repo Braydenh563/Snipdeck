@@ -9,7 +9,7 @@
 use std::{any::Any, cell::Cell, cell::RefCell, collections::HashMap, rc::Rc};
 
 use slint::{Model, ModelNotify, ModelTracker};
-use snipdeck_core::{ItemId, ItemLabel};
+use snipdeck_core::{ItemId, Colour};
 use snipdeck_ui as ui;
 
 use crate::panel::{GroupHeader, Row};
@@ -87,7 +87,7 @@ pub struct LazyRows {
     state: RefCell<State>,
     notify: ModelNotify,
     built: Cell<usize>,
-    /// The colour labels' names, in the order of `ItemLabel::ALL`, in the language selected now.
+    /// The colour labels' names, in the order of `Colour::NAMED`, in the language selected now.
     label_names: RefCell<Vec<String>>,
 }
 
@@ -190,7 +190,7 @@ impl Model for LazyRows {
         self.built.set(self.built.get() + 1);
         let names = self.label_names.borrow();
         let mut out = super::panel_row(r, state.dark, &|l| {
-            ItemLabel::ALL
+            Colour::NAMED
                 .iter()
                 .position(|x| *x == l)
                 .and_then(|i| names.get(i).cloned())

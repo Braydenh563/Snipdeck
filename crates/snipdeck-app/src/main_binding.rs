@@ -20,7 +20,7 @@ use slint::{
     CloseRequestResponse, ComponentHandle, Global, Model, SharedString,
     winit_030::{WinitWindowAccessor, winit},
 };
-use snipdeck_core::{ItemKind, ItemLabel, ListAccent, ListIcon, Sort, SortKey};
+use snipdeck_core::{ItemKind, Colour, ListIcon, Sort, SortKey};
 use snipdeck_platform::{
     pipeline::{Clipboard, Keyboard, Timing},
     system_look::HighContrast,
@@ -2584,7 +2584,7 @@ fn list_total(rows: &[crate::main_window::Row]) -> usize {
 fn main_row(
     row: &crate::main_window::Row,
     dark: bool,
-    label_name: &dyn Fn(ItemLabel) -> String,
+    label_name: &dyn Fn(Colour) -> String,
 ) -> ui::MainRow {
     let (list_name, color) = row.list.as_ref().map_or_else(
         || (SharedString::new(), slint::Color::default()),
@@ -2733,18 +2733,18 @@ where
 
 // ---- Enums -------------------------------------------------------------------------------------
 
-/// The editor's colour index: -1 for none, else the position in [`ListAccent::ALL`] (the order of
+/// The editor's colour index: -1 for none, else the position in [`Colour::NAMED`] (the order of
 /// the window's `ListHue`).
-pub(crate) fn accent_index(accent: Option<ListAccent>) -> i32 {
+pub(crate) fn accent_index(accent: Option<Colour>) -> i32 {
     accent
-        .and_then(|a| ListAccent::ALL.iter().position(|x| *x == a))
+        .and_then(|a| Colour::NAMED.iter().position(|x| *x == a))
         .map_or(-1, to_i32)
 }
 
-fn accent_of(index: i32) -> Option<ListAccent> {
+fn accent_of(index: i32) -> Option<Colour> {
     usize::try_from(index)
         .ok()
-        .and_then(|i| ListAccent::ALL.get(i).copied())
+        .and_then(|i| Colour::NAMED.get(i).copied())
 }
 
 /// The editor's icon index: -1 for none, else the position in [`ListIcon::ALL`] (the order of the
@@ -3051,13 +3051,13 @@ mod tests {
         assert_eq!(accent_index(None), -1);
         assert_eq!(accent_of(-1), None);
         assert_eq!(accent_of(99), None);
-        for (i, accent) in ListAccent::ALL.iter().enumerate() {
+        for (i, accent) in Colour::NAMED.iter().enumerate() {
             assert_eq!(accent_index(Some(*accent)), to_i32(i));
             assert_eq!(accent_of(to_i32(i)), Some(*accent));
         }
         // The window's ListHue order: blue, teal, green, amber, orange, red, rose, violet, slate.
-        assert_eq!(accent_index(Some(ListAccent::Blue)), 0);
-        assert_eq!(accent_index(Some(ListAccent::Slate)), 8);
+        assert_eq!(accent_index(Some(Colour::Blue)), 0);
+        assert_eq!(accent_index(Some(Colour::Slate)), 8);
         for &key in SortKey::ALL {
             for reversed in [false, true] {
                 let sort = Sort::new(key, reversed);

@@ -16,7 +16,7 @@ use snipdeck_ui::{
 };
 
 use snipdeck_core::{
-    ItemKind, ItemLabel, ListIcon,
+    ItemKind, Colour, ListIcon,
     template::{
         FORMAT_SPECIFIERS, PLACEHOLDER_LIST, SnippetProblem, TemplateErrorKind, UnitHint,
         transform::Transform, usage,
@@ -142,11 +142,11 @@ where
 /// The name of an item colour label: shown beside the colour wherever it appears, so the colour is
 /// never the only cue. Worded by the UI crate's `NameTexts` global, in the language selected now.
 #[must_use]
-pub fn item_label_name<C>(window: &C, label: ItemLabel) -> String
+pub fn item_label_name<C>(window: &C, label: Colour) -> String
 where
     for<'a> NameTexts<'a>: Global<'a, C>,
 {
-    let index = ItemLabel::ALL.iter().position(|l| *l == label).unwrap_or(0);
+    let index = Colour::NAMED.iter().position(|l| *l == label).unwrap_or(0);
     NameTexts::get(window)
         .invoke_label(i32::try_from(index).unwrap_or(0))
         .into()

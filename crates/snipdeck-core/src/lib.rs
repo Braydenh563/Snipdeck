@@ -16,6 +16,7 @@ mod key;
 
 mod board;
 mod card_title;
+mod colour;
 mod content;
 mod error;
 mod format;
@@ -37,6 +38,7 @@ pub mod search;
 pub mod template;
 pub mod text_tools;
 
+pub use colour::Colour;
 pub use board::Board;
 pub use card_title::title_line_index;
 pub use content::{BlobRef, Content, INLINE_LIMIT, Inline};
@@ -44,9 +46,9 @@ pub use error::Error;
 pub use format::{FileEntry, Format, FormatKind, Formats};
 pub use group::{Group, GroupTree, MAX_GROUP_DEPTH};
 pub use ids::{BoardId, GroupId, ItemId, ListId, TagId};
-pub use item::{Item, ItemKind, ItemLabel};
+pub use item::{Item, ItemKind};
 pub use jiff::Timestamp;
-pub use list::{List, ListAccent, ListIcon, ListView};
+pub use list::{List, ListIcon, ListView};
 pub use name::Name;
 pub use placement::Placement;
 pub use sort::{Sort, SortKey};

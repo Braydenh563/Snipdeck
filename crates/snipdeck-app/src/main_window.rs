@@ -11,7 +11,7 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 
 use snipdeck_core::search::{Hit, Query, SearchIndex};
 use snipdeck_core::{
-    Board, BoardId, GroupId, Item, ItemId, ItemKind, ItemLabel, List, ListAccent, ListIcon, ListId,
+    Board, BoardId, GroupId, Item, ItemId, ItemKind, Colour, List, ListIcon, ListId,
     Placement, Sort, Tag, TagId, TagTree, ViewFilter,
 };
 use snipdeck_store::{
@@ -207,7 +207,7 @@ pub struct Row {
     /// The names of the item's tags, alphabetical; none for a sensitive item. Said with the row, not drawn.
     pub tags: Vec<String>,
     /// The item's colour label.
-    pub label: Option<ItemLabel>,
+    pub label: Option<Colour>,
     /// In the selection.
     pub selected: bool,
     /// While searching: where the query matched (shared-look spec decision 3), the matched tag
@@ -234,7 +234,7 @@ pub struct SideList {
     /// Its name.
     pub name: String,
     /// Its colour.
-    pub accent: Option<ListAccent>,
+    pub accent: Option<Colour>,
     /// Its icon.
     pub icon: Option<ListIcon>,
     /// How many items it holds.
@@ -295,7 +295,7 @@ pub struct MoveTarget {
     /// What the chooser shows: the list's name, with its board in front for another board's list.
     pub label: String,
     /// Its colour.
-    pub accent: Option<ListAccent>,
+    pub accent: Option<Colour>,
     /// Its icon.
     pub icon: Option<ListIcon>,
     /// How many items it holds.
@@ -306,7 +306,7 @@ pub struct MoveTarget {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct LabelChip {
     /// The label.
-    pub label: ItemLabel,
+    pub label: Colour,
     /// How many items of the open view carry it.
     pub count: usize,
 }
@@ -321,7 +321,7 @@ pub struct SideTag {
     /// How many items carry it.
     pub count: usize,
     /// Its colour (one of the eight item colours), if it has one.
-    pub colour: Option<ItemLabel>,
+    pub colour: Option<Colour>,
     /// How many items carry it itself (`count` also counts the tags nested under it).
     pub own_count: usize,
     /// How many tags it is nested under (0 at the top).
@@ -406,7 +406,7 @@ pub struct EditorView {
     /// The name it opens with.
     pub name: String,
     /// A list's colour.
-    pub accent: Option<ListAccent>,
+    pub accent: Option<Colour>,
     /// A list's icon.
     pub icon: Option<ListIcon>,
     /// A list's item order.
@@ -937,7 +937,7 @@ impl MainModel {
         &self,
     ) -> (
         Option<snipdeck_core::ListIcon>,
-        Option<snipdeck_core::ListAccent>,
+        Option<snipdeck_core::Colour>,
     ) {
         self.board
             .and_then(|id| self.boards.iter().find(|b| b.id == id))
@@ -1373,7 +1373,7 @@ impl MainModel {
             return Vec::new();
         }
         let items = self.unfiltered_items();
-        ItemLabel::ALL
+        Colour::NAMED
             .iter()
             .filter_map(|label| {
                 let count = items.iter().filter(|i| i.label == Some(*label)).count();
@@ -1387,13 +1387,13 @@ impl MainModel {
 
     /// The colour label the view is filtered by.
     #[must_use]
-    pub fn label_filter(&self) -> Option<ItemLabel> {
+    pub fn label_filter(&self) -> Option<Colour> {
         self.filter.label
     }
 
     /// Filters the view by a colour label (`None` shows every item). The selection clears and the
     /// cursor returns to the top.
-    pub fn set_label_filter(&mut self, label: Option<ItemLabel>) {
+    pub fn set_label_filter(&mut self, label: Option<Colour>) {
         self.filter.label = label;
         self.generation += 1;
         self.clear_selection();

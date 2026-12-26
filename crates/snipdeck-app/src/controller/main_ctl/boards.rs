@@ -6,7 +6,7 @@
 //! Either way it is one Undo step.
 
 use snipdeck_core::{
-    BoardId, ItemId, List, ListAccent, ListIcon, ListId, Name, Placement, Timestamp,
+    BoardId, ItemId, List, Colour, ListIcon, ListId, Name, Placement, Timestamp,
 };
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
 use snipdeck_store::{Batch, ItemRepo as _, ListRepo as _, TrashRepo as _, Trashable};
@@ -25,7 +25,7 @@ pub struct BoardRow {
     /// Its name.
     pub name: String,
     /// Its colour, if it has one.
-    pub accent: Option<ListAccent>,
+    pub accent: Option<Colour>,
     /// Its icon, if it has one.
     pub icon: Option<ListIcon>,
     /// How many lists it holds.

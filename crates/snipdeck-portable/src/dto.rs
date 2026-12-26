@@ -15,7 +15,7 @@ pub(crate) const FORMAT_NAME: &str = "snipdeck-archive";
 /// The newest major version this build reads and the one it writes.
 pub(crate) const MAJOR: u32 = 1;
 /// The minor version this build writes.
-pub(crate) const MINOR: u32 = 4;
+pub(crate) const MINOR: u32 = 5;
 /// The `encryption` value when payloads are `SNENC2` envelopes (`docs/crypto.md`).
 pub(crate) const ENCRYPTION: &str = "SNENC2";
 

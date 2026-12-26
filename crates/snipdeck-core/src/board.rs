@@ -1,4 +1,4 @@
-use crate::{BoardId, ListAccent, ListIcon, Name, Timestamp};
+use crate::{BoardId, Colour, ListIcon, Name, Timestamp};
 
 /// A top-level workspace such as "Work" or "Personal" (SPEC §4).
 ///
@@ -10,7 +10,7 @@ pub struct Board {
     /// Display name.
     pub name: Name,
     /// Optional colour accent, like a list's.
-    pub accent: Option<ListAccent>,
+    pub accent: Option<Colour>,
     /// Optional icon, like a list's.
     pub icon: Option<ListIcon>,
     /// When the board was created.

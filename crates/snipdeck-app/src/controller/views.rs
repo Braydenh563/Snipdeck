@@ -347,7 +347,7 @@ pub struct View {
     /// The board's icon and colour, shown before its name (both `None` for a plain board).
     pub board_look: (
         Option<snipdeck_core::ListIcon>,
-        Option<snipdeck_core::ListAccent>,
+        Option<snipdeck_core::Colour>,
     ),
     /// The list tabs.
     pub tabs: Vec<Tab>,
@@ -509,7 +509,7 @@ pub enum ChooseLabel {
     /// A list, by name.
     List(String),
     /// A colour label, or `None` for "No label".
-    Colour(Option<snipdeck_core::ItemLabel>),
+    Colour(Option<snipdeck_core::Colour>),
     /// A "Paste as..." choice.
     Transform(snipdeck_core::template::transform::Transform),
     /// A "Paste as..." choice of a colour item: the format and the colour written in it (the

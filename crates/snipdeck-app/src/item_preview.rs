@@ -8,7 +8,7 @@
 //! `‹Name›` stand-in for a field with none), a Link gets its resolved address.
 
 use snipdeck_core::{
-    Item, ItemId, ItemKind, ItemLabel, Timestamp,
+    Item, ItemId, ItemKind, Colour, Timestamp,
     template::{Locale, MomentFormats, SnippetSource, Template, TimeZone},
 };
 
@@ -55,7 +55,7 @@ pub struct CardPreview {
     /// The preview line(s) the card shows; empty for a sensitive item (the card masks it).
     pub excerpt: String,
     /// The colour label, if one is chosen.
-    pub label: Option<ItemLabel>,
+    pub label: Option<Colour>,
     /// The card masks the excerpt.
     pub sensitive: bool,
     /// A Template with its placeholders filled by sample values.
@@ -257,9 +257,9 @@ mod tests {
     #[test]
     fn colour_and_kind_carry_over() {
         let mut i = input(ItemKind::Code, "c", "let x = 1;");
-        i.label = Some(ItemLabel::Red);
+        i.label = Some(Colour::Red);
         let c = card(&i);
-        assert_eq!((c.kind, c.label), (ItemKind::Code, Some(ItemLabel::Red)));
+        assert_eq!((c.kind, c.label), (ItemKind::Code, Some(Colour::Red)));
         assert!(c.expanded.is_none() && c.link.is_none());
     }
 

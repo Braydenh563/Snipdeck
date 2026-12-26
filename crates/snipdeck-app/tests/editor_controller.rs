@@ -27,7 +27,7 @@ use snipdeck_app::{
     toast::{ToastKind, ToastMessage},
 };
 use snipdeck_core::{
-    CaseMode, Content, Format, FormatKind, Formats, Inline, Item, ItemId, ItemKind, ItemLabel,
+    CaseMode, Content, Format, FormatKind, Formats, Inline, Item, ItemId, ItemKind, Colour,
     Placement, Timestamp, TriggerEnd, TriggerOptions,
 };
 use snipdeck_platform::{
@@ -304,16 +304,16 @@ fn an_items_colour_label_is_saved_read_back_and_cleared_by_none() {
     r.ctl.open_item_editor(office);
     assert_eq!(view(&r.ctl).fields.label, None, "unlabelled to start");
     r.ctl.item_editor_save(&EditorInput {
-        label: Some(ItemLabel::Violet),
+        label: Some(Colour::Violet),
         ..view(&r.ctl).fields
     });
     assert!(!r.ctl.item_editor_open());
     assert_eq!(
         r.ctl.store().item(office).expect("item").label,
-        Some(ItemLabel::Violet)
+        Some(Colour::Violet)
     );
     r.ctl.open_item_editor(office);
-    assert_eq!(view(&r.ctl).fields.label, Some(ItemLabel::Violet));
+    assert_eq!(view(&r.ctl).fields.label, Some(Colour::Violet));
     r.ctl.item_editor_save(&EditorInput {
         label: None,
         ..view(&r.ctl).fields
@@ -330,7 +330,7 @@ fn a_new_items_label_is_kept_in_its_draft() {
         ctl.open_new_item(Origin::Main);
         let v = view(&ctl);
         ctl.item_editor_autosave(&EditorInput {
-            label: Some(ItemLabel::Amber),
+            label: Some(Colour::Amber),
             ..typed(&v, "Unsaved", "text")
         });
     }
@@ -338,7 +338,7 @@ fn a_new_items_label_is_kept_in_its_draft() {
     ctl.open_new_item(Origin::Main);
     let v = view(&ctl);
     assert!(v.restored);
-    assert_eq!(v.fields.label, Some(ItemLabel::Amber));
+    assert_eq!(v.fields.label, Some(Colour::Amber));
 }
 
 #[test]
@@ -2144,14 +2144,14 @@ fn the_preview_shows_the_unsaved_fields_without_saving_or_needing_a_save() {
     let before = r.ctl.store().all_items().expect("items").len();
     let mut input = typed(&v, "", "Dear {field:Who}, today is {date}");
     input.kind = ItemKind::Template;
-    input.label = Some(ItemLabel::Teal);
+    input.label = Some(Colour::Teal);
     let card = r.ctl.item_editor_preview(&input, WORDS).expect("a card");
     assert_eq!(card.kind, ItemKind::Template);
     assert_eq!(
         card.title, "Dear …, today is …",
         "the first line, without the placeholder syntax"
     );
-    assert_eq!(card.label, Some(ItemLabel::Teal));
+    assert_eq!(card.label, Some(Colour::Teal));
     // The clock is the controller's fixed one (2026-10-17 10:30Z): any time zone puts the day
     // between the 16th and the 18th.
     let text = card.expanded.expect("expanded");

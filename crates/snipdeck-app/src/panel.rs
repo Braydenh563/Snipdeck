@@ -14,7 +14,7 @@ use crate::{
 };
 use snipdeck_core::search::{BodyMatches, Query};
 use snipdeck_core::{
-    Board, BoardId, GroupId, Item, ItemId, ItemKind, ItemLabel, List, ListAccent, ListIcon, ListId,
+    Board, BoardId, GroupId, Item, ItemId, ItemKind, Colour, List, ListIcon, ListId,
 };
 use snipdeck_platform::{
     keys::{PasteRule, builtin_paste_rules},
@@ -74,7 +74,7 @@ pub struct Row {
     /// The names of the item's tags, alphabetical; none for a sensitive item. Said with the row, not drawn.
     pub tags: Vec<String>,
     /// The item's colour label.
-    pub label: Option<ItemLabel>,
+    pub label: Option<Colour>,
     /// In the multi-selection (Ctrl+click, Shift+click, Ctrl+A).
     pub marked: bool,
     /// Delete mode: the item is in the Trash and the row shows "Deleted · Undo" in its place until
@@ -115,7 +115,7 @@ pub struct GroupHeader {
     /// The items are hidden under the header.
     pub collapsed: bool,
     /// The group's colour, if it has one (the Main window shows it as a dot).
-    pub colour: Option<snipdeck_core::ListAccent>,
+    pub colour: Option<snipdeck_core::Colour>,
     /// How many groups it is nested in (0: at the top level). The Main window indents by it.
     pub depth: usize,
 }
@@ -128,7 +128,7 @@ pub struct ListLabel {
     /// The list's name.
     pub name: String,
     /// Its colour, if it has one.
-    pub accent: Option<ListAccent>,
+    pub accent: Option<Colour>,
 }
 
 /// A tab of the list bar.
@@ -139,7 +139,7 @@ pub struct Tab {
     /// Its name.
     pub name: String,
     /// Its colour.
-    pub accent: Option<ListAccent>,
+    pub accent: Option<Colour>,
     /// Its icon.
     pub icon: Option<ListIcon>,
     /// The list currently shown.
@@ -1261,7 +1261,7 @@ mod tests {
         let board = Board::new(Name::new("Work").expect("name"), at());
         store.insert_board(&board, Placement::Last).expect("board");
         let mut replies = List::new(board.id, Name::new("Replies").expect("n"), at());
-        replies.accent = Some(ListAccent::Teal);
+        replies.accent = Some(Colour::Teal);
         let links = List::new(board.id, Name::new("Links").expect("n"), at());
         store.insert_list(&replies, Placement::Last).expect("list");
         store.insert_list(&links, Placement::Last).expect("list");
@@ -1462,7 +1462,7 @@ mod tests {
         let tabs = model.tabs();
         assert_eq!(tabs.len(), 2);
         assert!(tabs[0].active && !tabs[1].active);
-        assert_eq!(tabs[0].accent, Some(ListAccent::Teal));
+        assert_eq!(tabs[0].accent, Some(Colour::Teal));
         let rows = model.rows();
         assert_eq!(rows.len(), 11);
         assert_eq!(rows[0].number, 1);

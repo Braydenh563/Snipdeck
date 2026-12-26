@@ -467,7 +467,7 @@ pub struct SaveTarget {
     /// What the chooser shows: the list's name, with its board's when there are several boards.
     pub label: String,
     /// The list's colour, if it has one.
-    pub accent: Option<snipdeck_core::ListAccent>,
+    pub accent: Option<snipdeck_core::Colour>,
 }
 
 /// What the Panel shows for the Recent inbox (only while it is on).

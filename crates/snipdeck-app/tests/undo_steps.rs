@@ -21,7 +21,7 @@ use snipdeck_app::{
     toast::{ToastKind, ToastMessage},
 };
 use snipdeck_core::{
-    Content, Format, Formats, Inline, ItemId, ItemKind, ItemLabel, Name, Placement, Sort, Tag,
+    Content, Format, Formats, Inline, ItemId, ItemKind, Colour, Name, Placement, Sort, Tag,
     Timestamp,
 };
 use snipdeck_platform::testing::{FakeClipboard, FakeKeyboard, FakeTiming};
@@ -188,7 +188,7 @@ fn nesting_a_tag_is_a_step_that_round_trips_and_a_loop_is_refused() {
 fn a_new_tag_with_a_colour_and_a_parent_is_one_step() {
     let mut ctl = rig();
     assert_eq!(
-        ctl.main_new_tag_with("ledger", Some(ItemLabel::Teal), Some(0)),
+        ctl.main_new_tag_with("ledger", Some(Colour::Teal), Some(0)),
         Ok(())
     );
     assert_eq!(
@@ -196,7 +196,7 @@ fn a_new_tag_with_a_colour_and_a_parent_is_one_step() {
         ["0 billing", "1 billing/ledger", "0 invoices"]
     );
     let made = ctl.main_screen().tags[1].clone();
-    assert_eq!(made.colour, Some(ItemLabel::Teal));
+    assert_eq!(made.colour, Some(Colour::Teal));
     // One undo takes the whole tag away; one redo brings it back with both.
     ctl.undo();
     assert_eq!(shape(&mut ctl), ["0 billing", "0 invoices"]);
@@ -205,7 +205,7 @@ fn a_new_tag_with_a_colour_and_a_parent_is_one_step() {
         shape(&mut ctl),
         ["0 billing", "1 billing/ledger", "0 invoices"]
     );
-    assert_eq!(ctl.main_screen().tags[1].colour, Some(ItemLabel::Teal));
+    assert_eq!(ctl.main_screen().tags[1].colour, Some(Colour::Teal));
     // A taken name is refused whatever the colour and parent; a stale parent row makes a top-level tag.
     assert_eq!(
         ctl.main_new_tag_with("LEDGER", None, None),

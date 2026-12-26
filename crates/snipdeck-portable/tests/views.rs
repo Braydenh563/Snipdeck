@@ -11,7 +11,7 @@ mod common;
 use std::io::Cursor;
 
 use common::*;
-use snipdeck_core::{ItemLabel, ListAccent, ListIcon, Sort, SortKey};
+use snipdeck_core::{Colour, ListIcon, Sort, SortKey};
 use snipdeck_portable::{BoardLayout, ExportOptions, ImportOptions, import_archive};
 use snipdeck_store::{BoardRepo, ItemRepo, ListRepo, Store, TagRepo};
 
@@ -39,11 +39,11 @@ fn read_back(bytes: &[u8]) -> Store {
 fn tag_colours_board_looks_and_every_sort_round_trip() {
     let mut s = store();
     let mut work = board(&mut s, "Work");
-    work.accent = Some(ListAccent::Violet);
+    work.accent = Some(Colour::Violet);
     work.icon = Some(ListIcon::Star);
     s.update_board(&work).unwrap();
     let mut billing = tag(&mut s, "billing");
-    billing.colour = Some(ItemLabel::Orange);
+    billing.colour = Some(Colour::Orange);
     s.update_tag(&billing).unwrap();
     let plain = tag(&mut s, "plain");
     let mut sorts = Vec::new();
@@ -62,11 +62,11 @@ fn tag_colours_board_looks_and_every_sort_round_trip() {
     let b = &fresh.boards().unwrap()[0];
     assert_eq!(
         (b.accent, b.icon),
-        (Some(ListAccent::Violet), Some(ListIcon::Star))
+        (Some(Colour::Violet), Some(ListIcon::Star))
     );
     let tags = fresh.tags().unwrap();
     let colour = |n: &str| tags.iter().find(|t| t.name.as_str() == n).unwrap().colour;
-    assert_eq!(colour("billing"), Some(ItemLabel::Orange));
+    assert_eq!(colour("billing"), Some(Colour::Orange));
     assert_eq!(colour("plain"), None);
     let got: Vec<Sort> = fresh.lists(b.id).unwrap().iter().map(|l| l.sort).collect();
     assert_eq!(got, sorts);

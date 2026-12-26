@@ -3,7 +3,7 @@
 //! the item menu's second level (the lists to move to, the colours to give). Part of the
 //! [`Controller`]; the window is the host's.
 
-use snipdeck_core::{ItemId, ItemLabel, Placement, template::transform::Transform};
+use snipdeck_core::{ItemId, Colour, Placement, template::transform::Transform};
 use snipdeck_platform::payload::{Data, Payload};
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
 use snipdeck_store::{ItemRepo, TrashRepo, Trashable};
@@ -21,15 +21,15 @@ use crate::{
 };
 
 /// The colour labels in the order the editor and the Main window list them.
-pub const LABELS: [ItemLabel; 8] = [
-    ItemLabel::Blue,
-    ItemLabel::Teal,
-    ItemLabel::Green,
-    ItemLabel::Amber,
-    ItemLabel::Orange,
-    ItemLabel::Red,
-    ItemLabel::Violet,
-    ItemLabel::Slate,
+pub const LABELS: [Colour; 8] = [
+    Colour::Blue,
+    Colour::Teal,
+    Colour::Green,
+    Colour::Amber,
+    Colour::Orange,
+    Colour::Red,
+    Colour::Violet,
+    Colour::Slate,
 ];
 
 impl<S, C, K, T> Controller<S, C, K, T>
@@ -377,7 +377,7 @@ where
     }
 
     /// Gives the items `ids` colour `label` (`None` clears it).
-    pub(super) fn label_items(&mut self, ids: &[ItemId], label: Option<ItemLabel>) {
+    pub(super) fn label_items(&mut self, ids: &[ItemId], label: Option<Colour>) {
         let now = self.clock.now();
         let mut changes = Vec::new();
         let done = self.store.atomically(|b| {
@@ -433,7 +433,7 @@ where
                 Some(ChooseMenu { entries })
             }
             PanelMenu::Colour => {
-                let all = |label: Option<ItemLabel>| {
+                let all = |label: Option<Colour>| {
                     !items.is_empty() && items.iter().all(|i| i.label == label)
                 };
                 let mut entries = vec![ChooseEntry {

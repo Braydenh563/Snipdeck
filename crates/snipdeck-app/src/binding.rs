@@ -12,7 +12,7 @@ use std::{
 };
 
 use slint::{ComponentHandle, Global, Model, ModelRc, SharedString, VecModel};
-use snipdeck_core::{ItemKind, ItemLabel, ListIcon, UseMode};
+use snipdeck_core::{ItemKind, Colour, ListIcon, UseMode};
 use snipdeck_platform::{
     pipeline::{Clipboard, Keyboard, Timing},
     system_look::SystemLook,
@@ -2563,7 +2563,7 @@ pub fn render(window: &ui::PanelWindow, previous: Option<&View>, view: &View, qu
         })));
     }
     // The label names in the language selected now: the rows are built later, on demand.
-    let label_names: Vec<String> = ItemLabel::ALL
+    let label_names: Vec<String> = Colour::NAMED
         .iter()
         .map(|l| wording::item_label_name(window, *l))
         .collect();
@@ -3049,14 +3049,14 @@ pub(crate) fn palette_swatches(
 }
 
 /// The row's colour label as the windows take it: -1 for none, else the position in
-/// [`ItemLabel::ALL`], with the label's name (`name` words it in the language selected now).
+/// [`Colour::NAMED`], with the label's name (`name` words it in the language selected now).
 pub(crate) fn label_fields(
-    label: Option<ItemLabel>,
-    name: &dyn Fn(ItemLabel) -> String,
+    label: Option<Colour>,
+    name: &dyn Fn(Colour) -> String,
 ) -> (i32, SharedString) {
     label
         .and_then(|l| {
-            ItemLabel::ALL
+            Colour::NAMED
                 .iter()
                 .position(|x| *x == l)
                 .map(|i| (to_i32(i), SharedString::from(name(l))))
@@ -3064,18 +3064,18 @@ pub(crate) fn label_fields(
         .unwrap_or((-1, SharedString::new()))
 }
 
-/// The item editor's label index: -1 for none, else the position in [`ItemLabel::ALL`].
-pub(crate) fn label_index(label: Option<ItemLabel>) -> i32 {
+/// The item editor's label index: -1 for none, else the position in [`Colour::NAMED`].
+pub(crate) fn label_index(label: Option<Colour>) -> i32 {
     label
-        .and_then(|l| ItemLabel::ALL.iter().position(|x| *x == l))
+        .and_then(|l| Colour::NAMED.iter().position(|x| *x == l))
         .map_or(-1, to_i32)
 }
 
 /// The label an index stands for (`None` for -1 or anything out of range).
-pub(crate) fn label_of(index: i32) -> Option<ItemLabel> {
+pub(crate) fn label_of(index: i32) -> Option<Colour> {
     usize::try_from(index)
         .ok()
-        .and_then(|i| ItemLabel::ALL.get(i).copied())
+        .and_then(|i| Colour::NAMED.get(i).copied())
 }
 
 /// The text shown instead of a sensitive item's preview in the Panel, the Picker and the fill
@@ -3121,7 +3121,7 @@ pub(crate) fn row_tip(kind: ItemKind, sensitive: bool, title: &str, preview: &st
 
 /// One [`Row`] as the window's `PanelRow`.
 #[must_use]
-pub fn panel_row(row: &Row, dark: bool, label_name: &dyn Fn(ItemLabel) -> String) -> ui::PanelRow {
+pub fn panel_row(row: &Row, dark: bool, label_name: &dyn Fn(Colour) -> String) -> ui::PanelRow {
     let (list_name, list_color) = row.list.as_ref().map_or_else(
         || (SharedString::new(), slint::Color::default()),
         |label| {
@@ -3551,7 +3551,7 @@ mod tests {
         assert_eq!(s[1].color, slint::Color::from_argb_u8(128, 1, 2, 3));
     }
     use slint::Model;
-    use snipdeck_core::{ItemId, ListAccent};
+    use snipdeck_core::{ItemId, Colour};
 
     fn row(kind: ItemKind, sensitive: bool, preview: &str) -> Row {
         Row {
@@ -3680,7 +3680,7 @@ mod tests {
             r
         };
         let none = |r: &Row| panel_row(r, false, &|_| String::new());
-        let teal = none(&header(Some(ListAccent::Teal), 1));
+        let teal = none(&header(Some(Colour::Teal), 1));
         assert_eq!((teal.group_colour, teal.depth), (1, 1));
         assert_eq!(none(&header(None, 0)).group_colour, -1);
         let mut member = row(ItemKind::Text, false, "x");
@@ -3741,13 +3741,13 @@ mod tests {
         r.list = Some(ListLabel {
             board: String::new(),
             name: "Links".into(),
-            accent: Some(ListAccent::Violet),
+            accent: Some(Colour::Violet),
         });
         let mapped = panel_row(&r, false, &|_| String::new());
         assert_eq!(mapped.list_name, "Links");
         assert_eq!(
             mapped.list_color,
-            list_color(Some(ListAccent::Violet), false)
+            list_color(Some(Colour::Violet), false)
         );
         assert_eq!(
             panel_row(&row(ItemKind::Text, false, "x"), false, &|_| String::new()).list_name,

@@ -22,7 +22,7 @@ use std::str::FromStr;
 use snipdeck_core::Content;
 use snipdeck_core::{
     BlobRef, BoardId, FileEntry, Format, FormatKind, Formats, GroupId, Inline, ItemId, ItemKind,
-    ItemLabel, ListAccent, ListIcon, ListId, ListView, Name, TagId, Timestamp, Trigger,
+    Colour, ListIcon, ListId, ListView, Name, TagId, Timestamp, Trigger,
 };
 use snipdeck_store::crypto::{DataKey, Slot, decrypt_payload};
 use snipdeck_store::name_key;
@@ -559,7 +559,7 @@ fn build_plan<R: Read + Seek>(
         for list in &board.lists {
             lists.push(builder.list(list, prefix)?);
         }
-        let accent = board_key::<ListAccent>(board.accent.as_deref(), "board accent", keep_boards)?;
+        let accent = board_key::<Colour>(board.accent.as_deref(), "board accent", keep_boards)?;
         let icon = board_key::<ListIcon>(board.icon.as_deref(), "board icon", keep_boards)?;
         if keep_boards {
             plan.boards.push(PlanBoard {
@@ -694,10 +694,10 @@ impl<R: Read + Seek> Builder<'_, R> {
     fn read_tags(
         &mut self,
         tags: &[TagDto],
-    ) -> Result<(Vec<Name>, Vec<Option<ItemLabel>>, Vec<Option<usize>>)> {
+    ) -> Result<(Vec<Name>, Vec<Option<Colour>>, Vec<Option<usize>>)> {
         let mut seen = HashSet::new();
         let mut names: Vec<Name> = Vec::new();
-        let mut colours: Vec<Option<ItemLabel>> = Vec::new();
+        let mut colours: Vec<Option<Colour>> = Vec::new();
         let mut by_key: HashMap<String, usize> = HashMap::new();
         let mut wanted_parents: Vec<(usize, TagId)> = Vec::new();
         for tag in tags {
@@ -707,7 +707,7 @@ impl<R: Read + Seek> Builder<'_, R> {
             let colour = tag
                 .colour
                 .as_deref()
-                .map(|c| parse_key::<ItemLabel>(c, "tag colour"))
+                .map(|c| parse_key::<Colour>(c, "tag colour"))
                 .transpose()?;
             let index = *by_key.entry(name_key(name.as_str())).or_insert_with(|| {
                 names.push(name.clone());
@@ -816,7 +816,7 @@ impl<R: Read + Seek> Builder<'_, R> {
         list.accent = dto
             .accent
             .as_deref()
-            .map(|a| parse_key::<ListAccent>(a, "list accent"))
+            .map(|a| parse_key::<Colour>(a, "list accent"))
             .transpose()?;
         list.icon = dto
             .icon
@@ -841,7 +841,7 @@ impl<R: Read + Seek> Builder<'_, R> {
             let colour = group
                 .colour
                 .as_deref()
-                .map(|c| parse_key::<ListAccent>(c, "group colour"))
+                .map(|c| parse_key::<Colour>(c, "group colour"))
                 .transpose()?;
             list.groups.push(PlanGroup {
                 origin: Some(id),
@@ -923,7 +923,7 @@ impl<R: Read + Seek> Builder<'_, R> {
             label: dto
                 .label
                 .as_deref()
-                .map(|l| parse_key::<ItemLabel>(l, "item label"))
+                .map(|l| parse_key::<Colour>(l, "item label"))
                 .transpose()?,
             trigger: dto
                 .trigger

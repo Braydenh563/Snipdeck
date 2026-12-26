@@ -9,7 +9,7 @@
 use std::{fs, io::Read, path::Path};
 
 use snipdeck_core::{
-    Content, FileEntry, Inline, ItemKind, ItemLabel, TriggerOptions,
+    Content, FileEntry, Inline, ItemKind, Colour, TriggerOptions,
     template::escape_arg,
     template::{Template, TemplateError, TemplateErrorKind},
 };
@@ -103,7 +103,7 @@ pub struct EditorInput {
     /// The path field of a new Image or File item.
     pub source_path: String,
     /// The colour label chosen, if any.
-    pub label: Option<ItemLabel>,
+    pub label: Option<Colour>,
 }
 
 /// What is wrong with a template, as data: the words come from the UI's `TemplateTexts`, so they
