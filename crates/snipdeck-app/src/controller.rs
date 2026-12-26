@@ -67,7 +67,6 @@ pub use panel::{
     APP_MENU, AppGroup, AppMenuEntry, FrameMode, HelpTopic, ItemMenuEntry, LIST_MENU, ListMenuEntry,
 };
 pub use panel_ctl::{ClickAction, ClickKind, click_action};
-pub use panel_select::LABELS;
 pub use settings_ctl::{ImportKind, ImportPreview, ImportProblem, ImportSource};
 pub use symbol_ctl::{IconExport, IconSave, SaveOutcome, SymbolChoice, SymbolMenuEntry};
 pub use trigger_ctl::{HintOutcome, SkipReason, TypedOutcome};
@@ -361,6 +360,9 @@ pub struct Controller<S, C: Clipboard, K, T> {
     /// What the open item menu, or its Move / Colour choice, acts on: the marked rows when the menu was
     /// opened on one of them, else the one row.
     menu_targets: Vec<ItemId>,
+    /// The colours the open Colour choice lists, as last shown: a click resolves against what was on
+    /// screen, not against the library as it is by then.
+    shown_colours: std::cell::RefCell<Vec<snipdeck_core::Colour>>,
     /// The item menu a second level (Move to, Colour, Tags, Paste as) was opened from: Left and Esc go back to it.
     menu_parent: Option<(PanelMenu, ItemId)>,
     /// The header's Select mode is on: a click on a row marks it (the bulk bar acts on the marks).
@@ -750,6 +752,7 @@ where
             menu: PanelMenu::None,
             symbol_menu: None,
             menu_targets: Vec::new(),
+            shown_colours: std::cell::RefCell::default(),
             menu_parent: None,
             select_mode: false,
             delete_mode: false,

@@ -23,8 +23,8 @@ use slint::{
 };
 use snipdeck_ui::{
     BackupRow, BoardEditor, BoardManager, Dropdown, FormControlsGallery, HelpRow, HelpWindow,
-    ItemEditor, ListEditor, ListManager, OnboardingWindow, SegmentedFitGallery, SettingsFilter,
-    SettingsPage, TagManager,
+    HuePick, ItemEditor, ListEditor, ListManager, OnboardingWindow, SegmentedFitGallery,
+    SettingsFilter, SettingsPage, TagManager,
 };
 
 #[path = "support/mod.rs"]
@@ -130,6 +130,12 @@ macro_rules! ui_tests {
             }
         )*
     };
+}
+
+/// "More colours…" pressed in `root`: the small picker stands where the swatches were.
+fn open_picker(root: &impl ElementRoot) {
+    find(root, "More colours…", AccessibleRole::Button).invoke_accessible_default_action();
+    settle();
 }
 
 fn item_editor() -> (ItemEditor, Log) {
@@ -1039,10 +1045,10 @@ ui_tests! {
         assert!(ui.get_dirty());
     }
 
-    fn the_item_colour_label_is_one_of_eight_named_swatches_chosen_by_pointer_or_arrows() {
+    fn the_item_colour_label_is_one_of_nine_named_swatches_chosen_by_pointer_or_arrows() {
         let (ui, _log) = item_editor();
         assert_eq!(ui.get_label_index(), -1, "an item starts without a label");
-        let names = ["Blue", "Teal", "Green", "Amber", "Orange", "Red", "Violet", "Slate"];
+        let names = ["Blue", "Teal", "Green", "Amber", "Orange", "Red", "Rose", "Violet", "Slate"];
         for name in names {
             let swatch = all(&ui, name, AccessibleRole::RadioButton)
                 .into_iter()
@@ -1051,14 +1057,137 @@ ui_tests! {
             let s = swatch.size();
             assert!(s.width >= MIN_HIT && s.height >= MIN_HIT, "{name}");
         }
-        assert!(missing(&ui, "Rose", AccessibleRole::RadioButton), "rose is a list hue only");
         let _ = find(&ui, "No label", AccessibleRole::RadioButton);
         assert!(!ui.get_dirty());
         find(&ui, "Violet", AccessibleRole::RadioButton).invoke_accessible_default_action();
-        assert_eq!(ui.get_label_index(), 6, "Violet is the seventh label");
+        assert_eq!(ui.get_label_index(), 7, "Violet is the eighth label");
         assert!(ui.get_dirty());
         find(&ui, "No label", AccessibleRole::RadioButton).invoke_accessible_default_action();
         assert_eq!(ui.get_label_index(), -1);
+    }
+
+    fn more_colours_opens_a_picker_that_enter_and_saving_take_and_escape_leaves() {
+        let (ui, log) = item_editor();
+        let pick = ui.global::<HuePick<'_>>();
+        // The host answers the picker: it holds a readable colour, number 9.
+        pick.set_hex("#3a7bd5".into());
+        pick.set_valid(true);
+        pick.on_take(|| 9);
+        let open = || {
+            find(&ui, "More colours…", AccessibleRole::Button).invoke_accessible_default_action();
+            settle();
+            assert!(missing(&ui, "No label", AccessibleRole::RadioButton), "the picker stands in for the swatches");
+        };
+
+        open();
+        press_key(&ui, Key::Escape);
+        assert_eq!(ui.get_label_index(), -1);
+        assert_eq!(take(&log), [""; 0], "Escape closes the picker, not the editor");
+        let _ = find(&ui, "No label", AccessibleRole::RadioButton);
+
+        open();
+        press_key(&ui, Key::RightArrow);
+        press_key(&ui, Key::Return);
+        assert_eq!(ui.get_label_index(), 9);
+        assert!(ui.get_dirty());
+
+        ui.set_label_index(-1);
+        settle();
+        take(&log);
+        open();
+        press_key(&ui, Key::RightArrow);
+        chord(ui.window(), &[Key::Control], "\n");
+        settle();
+        assert_eq!(ui.get_label_index(), 9, "saving takes the colour still open");
+        assert!(take(&log).contains(&"save".to_string()));
+    }
+
+    fn an_untouched_colour_picker_changes_nothing_on_ok_or_save() {
+        let (ui, log) = item_editor();
+        let pick = ui.global::<HuePick<'_>>();
+        pick.set_hex("#3a7bd5".into());
+        pick.set_valid(true);
+        pick.on_take(|| 9);
+        for label in [-1, 2] {
+            ui.set_label_index(label);
+            settle();
+            open_picker(&ui);
+            press_key(&ui, Key::Return);
+            assert_eq!(ui.get_label_index(), label, "Enter on an untouched picker");
+            let _ = find(&ui, "More colours…", AccessibleRole::Button);
+            open_picker(&ui);
+            take(&log);
+            chord(ui.window(), &[Key::Control], "\n");
+            settle();
+            assert_eq!(ui.get_label_index(), label, "saving with an untouched picker");
+            assert!(take(&log).contains(&"save".to_string()));
+            ui.invoke_reset_tools();
+            settle();
+        }
+
+        let (ui, _log) = list_editor();
+        ui.global::<HuePick<'_>>().on_take(|| 9);
+        ui.set_accent(1);
+        settle();
+        open_picker(&ui);
+        chord(ui.window(), &[Key::Control], "s");
+        settle();
+        assert_eq!(ui.get_accent(), 1, "Teal keeps its name");
+    }
+
+    fn a_picker_left_open_does_not_carry_over_to_the_next_item_or_list() {
+        let (ui, log) = item_editor();
+        let pick = ui.global::<HuePick<'_>>();
+        pick.on_take(|| 9);
+        // Filled for another item with the same label.
+        open_picker(&ui);
+        press_key(&ui, Key::RightArrow);
+        ui.invoke_reset_tools();
+        settle();
+        let _ = find(&ui, "No label", AccessibleRole::RadioButton);
+        // "More options" collapsed.
+        open_picker(&ui);
+        press_key(&ui, Key::RightArrow);
+        ui.set_more_open(false);
+        settle();
+        ui.set_more_open(true);
+        settle();
+        let _ = find(&ui, "No label", AccessibleRole::RadioButton);
+        take(&log);
+        chord(ui.window(), &[Key::Control], "\n");
+        settle();
+        assert_eq!(ui.get_label_index(), -1, "nothing is taken from a picker that went away");
+
+        let (ui, _log) = list_editor();
+        ui.global::<HuePick<'_>>().on_take(|| 9);
+        open_picker(&ui);
+        ui.invoke_reset_picker();
+        settle();
+        let _ = find(&ui, "No colour", AccessibleRole::RadioButton);
+    }
+
+    fn a_hex_that_reads_as_no_colour_stops_the_save_and_takes_the_focus() {
+        let (ui, log) = item_editor();
+        let pick = ui.global::<HuePick<'_>>();
+        pick.on_take(|| -1);
+        // The host's answer to text that is no colour.
+        let weak = ui.as_weak();
+        pick.on_typed(move |_| weak.unwrap().global::<HuePick<'_>>().set_valid(false));
+        open_picker(&ui);
+        find(&ui, "Hex colour", AccessibleRole::TextInput).set_accessible_value("zz");
+        settle();
+        // The focus is elsewhere when Save is pressed.
+        ui.invoke_focus_title();
+        settle();
+        take(&log);
+        chord(ui.window(), &[Key::Control], "\n");
+        settle();
+        assert!(!take(&log).contains(&"save".to_string()), "not saved with the old colour");
+        let _ = find(&ui, "Type a colour like #3a7bd5", AccessibleRole::Text);
+        chord(ui.window(), &[Key::Control], "a");
+        chord(ui.window(), &[], "q");
+        settle();
+        assert_eq!(pick.get_hex(), "q", "typing goes into the hex field");
     }
 
     fn tags_remove_from_the_chips_choose_from_the_list_and_add_by_name() {
@@ -1702,7 +1831,8 @@ ui_tests! {
         find(&ui, "No icon", AccessibleRole::RadioButton).invoke_accessible_default_action();
         assert_eq!(ui.get_icon_index(), -1);
 
-        // Tab from the name passes the colour group and reaches the icon group.
+        // Tab from the name passes the colour group and "More colours…" and reaches the icon group.
+        press_key(&ui, Key::Tab);
         press_key(&ui, Key::Tab);
         press_key(&ui, Key::Tab);
         press_key(&ui, Key::RightArrow);
@@ -1797,8 +1927,8 @@ ui_tests! {
         ui.show().expect("show");
         settle();
         let wanted = ui.get_wanted_height();
-        // Less than the 440 px every editor used to ask for, more than a bare footer.
-        assert!(wanted > 150.0 && wanted < 440.0, "{wanted}");
+        // The form's own height, not a fixed one: the colours have a "More colours…" row under them.
+        assert!(wanted > 150.0 && wanted < 480.0, "{wanted}");
     }
 
     fn the_wanted_height_grows_with_the_last_board_notice() {

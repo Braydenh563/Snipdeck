@@ -16,9 +16,7 @@ use snipdeck_app::{
     main_window::{FilterTerm, Section, SelectMode},
     settings::Settings,
 };
-use snipdeck_core::{
-    ItemKind, ItemLabel, ListAccent, ListIcon, Name, Sort, SortKey, Tag, Timestamp,
-};
+use snipdeck_core::{Colour, ItemKind, ListIcon, Name, Sort, SortKey, Tag, Timestamp};
 use snipdeck_platform::testing::{FakeClipboard, FakeKeyboard, FakeTiming};
 use snipdeck_store::{BoardRepo, Store, TagRepo, TrashRepo};
 
@@ -242,7 +240,7 @@ fn a_group_moves_to_another_list_whole_and_one_undo_brings_it_back() {
     assert_eq!(ctl.main_screen().rows[0].title, "Pair");
 }
 
-fn header_colour(ctl: &mut Ctl) -> Option<snipdeck_core::ListAccent> {
+fn header_colour(ctl: &mut Ctl) -> Option<snipdeck_core::Colour> {
     ctl.main_screen()
         .rows
         .iter()
@@ -252,7 +250,7 @@ fn header_colour(ctl: &mut Ctl) -> Option<snipdeck_core::ListAccent> {
 
 #[test]
 fn a_group_colour_is_one_undo_step_and_goes_with_the_group_to_another_list() {
-    use snipdeck_core::ListAccent;
+    use snipdeck_core::Colour;
     let mut ctl = tagged();
     let (from, to) = (ctl.main_screen().lists[0].id, 1);
     ctl.main_open(Section::List(from));
@@ -262,39 +260,39 @@ fn a_group_colour_is_one_undo_step_and_goes_with_the_group_to_another_list() {
     ctl.main_group_rename(0, "Pair");
     assert_eq!(header_colour(&mut ctl), None, "a new group has no colour");
 
-    ctl.main_group_colour(0, Some(ListAccent::Teal));
-    assert_eq!(header_colour(&mut ctl), Some(ListAccent::Teal));
+    ctl.main_group_colour(0, Some(Colour::Teal));
+    assert_eq!(header_colour(&mut ctl), Some(Colour::Teal));
     // The same colour again changes nothing and adds no step.
-    ctl.main_group_colour(0, Some(ListAccent::Teal));
-    ctl.main_group_colour(0, Some(ListAccent::Rose));
+    ctl.main_group_colour(0, Some(Colour::Teal));
+    ctl.main_group_colour(0, Some(Colour::Rose));
     ctl.main_group_colour(0, None);
     assert_eq!(header_colour(&mut ctl), None);
     ctl.undo();
-    assert_eq!(header_colour(&mut ctl), Some(ListAccent::Rose));
+    assert_eq!(header_colour(&mut ctl), Some(Colour::Rose));
     ctl.undo();
-    assert_eq!(header_colour(&mut ctl), Some(ListAccent::Teal));
+    assert_eq!(header_colour(&mut ctl), Some(Colour::Teal));
     ctl.redo();
-    assert_eq!(header_colour(&mut ctl), Some(ListAccent::Rose));
+    assert_eq!(header_colour(&mut ctl), Some(Colour::Rose));
 
     // The colour survives an ungroup and its undo, and the move to another list.
     ctl.main_group_ungroup(0);
     ctl.undo();
-    assert_eq!(header_colour(&mut ctl), Some(ListAccent::Rose));
+    assert_eq!(header_colour(&mut ctl), Some(Colour::Rose));
     ctl.main_group_move_start(0);
     ctl.main_move_to(to);
     let target = ctl.main_screen().lists[to].id;
     ctl.main_open(Section::List(target));
-    assert_eq!(header_colour(&mut ctl), Some(ListAccent::Rose));
+    assert_eq!(header_colour(&mut ctl), Some(Colour::Rose));
     ctl.undo();
     ctl.main_open(Section::List(from));
-    assert_eq!(header_colour(&mut ctl), Some(ListAccent::Rose));
+    assert_eq!(header_colour(&mut ctl), Some(Colour::Rose));
 }
 
 #[test]
 fn a_tag_takes_one_of_the_item_colours_and_undo_takes_it_off() {
     let mut ctl = tagged();
-    ctl.main_set_tag_colour(0, Some(ItemLabel::Red));
-    assert_eq!(ctl.main_screen().tags[0].colour, Some(ItemLabel::Red));
+    ctl.main_set_tag_colour(0, Some(Colour::Red));
+    assert_eq!(ctl.main_screen().tags[0].colour, Some(Colour::Red));
     ctl.undo();
     assert_eq!(ctl.main_screen().tags[0].colour, None);
 }
@@ -360,7 +358,7 @@ fn a_board_keeps_the_colour_and_icon_its_editor_gave_it() {
     ctl.main_board_menu_activate(new);
     ctl.main_editor_save(
         "Side",
-        Some(ListAccent::Teal),
+        Some(Colour::Teal),
         Some(ListIcon::Star),
         Sort::MANUAL,
     );
@@ -373,7 +371,7 @@ fn a_board_keeps_the_colour_and_icon_its_editor_gave_it() {
         .unwrap();
     assert_eq!(
         (id.accent, id.icon),
-        (Some(ListAccent::Teal), Some(ListIcon::Star))
+        (Some(Colour::Teal), Some(ListIcon::Star))
     );
     let open = ctl.main_screen().board_name;
     let id = ctl
@@ -388,7 +386,7 @@ fn a_board_keeps_the_colour_and_icon_its_editor_gave_it() {
     let editor = ctl.main_screen().editor.expect("editor");
     assert_eq!(
         (editor.accent, editor.icon),
-        (Some(ListAccent::Teal), Some(ListIcon::Star))
+        (Some(Colour::Teal), Some(ListIcon::Star))
     );
 }
 

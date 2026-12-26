@@ -204,6 +204,9 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 - **Fits at large text sizes.** In longer languages the New tag field in Manage tags keeps its width (its buttons move under it), dialogs grow with the text size, the lists of places to nest a tag stay inside the window, the first run shows "Also keep what I copy?" in every language, the Panel's shortcut button has a shorter label, and the choices in Settings no longer run off a narrow window. A toast too narrow for its Undo and Edit buttons puts them under the message instead of squeezing it, and the smallest Tags window keeps room to type a new tag. The import preview's list of warnings is headed "Left out or changed".
 
 ### Added
+- **Any colour.** Lists, boards, groups, tags and items take any colour: the named ones as quick picks, and
+  **More colours…** for your own. Items and tags gain Rose. A library with custom colours is schema 20, and its
+  archives are format 1.5, which older builds refuse.
 - **A locked library can be unlocked from the lock.** While locked, the lock in the Panel footer asks for the
   password or Windows Hello, and the command palette offers **Unlock Snipdeck** in place of **Lock Snipdeck**.
 - **Saved colours, by palette or list.** The Colours tab's **Saved** section can show any palette or any list that holds colours; Save, View list and Remove all act on the one shown.

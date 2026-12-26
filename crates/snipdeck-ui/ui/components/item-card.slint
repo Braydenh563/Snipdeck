@@ -1,4 +1,4 @@
-import { Theme, Type, Space, Radius, Motion, Fonts, SystemLook, ListHue, ListAccent } from "../theme.slint";
+import { Theme, Type, Space, Radius, Motion, Fonts, SystemLook, Hues } from "../theme.slint";
 import { Icons } from "../icons.slint";
 import { Icon } from "icon.slint";
 import { CardDepth, CardShadow } from "card-depth.slint";
@@ -209,8 +209,8 @@ export component ItemCard inherits Rectangle {
     in property <color> list-color;
     // The open list's colour for the selected or cursor bar, already checked to read on the row (3:1); transparent: the accent.
     in property <color> bar-tint: transparent;
-    // The colour label the user gave the item: -1 none, else 0 to 7 in the order blue, teal, green, amber, orange,
-    // red, violet, slate. The bar is drawn only when `label-name` is also set: colour is never the only cue, and
+    // The colour label the user gave the item: -1 none, else a `Hues` number (0 to 8 named, 9 and up custom).
+    // The bar is drawn only when `label-name` is also set: colour is never the only cue, and
     // the name is spoken as part of the description.
     in property <int> label: -1;
     in property <string> label-name;
@@ -437,11 +437,10 @@ export component ItemCard inherits Rectangle {
     property <length> preview-h: root.shown-preview == "" ? 0px : min(m-preview.preferred-height, root.preview-lines * Type.line-sm);
     property <length> tile-title-h: min(m-title-wrap.preferred-height, 2 * Type.line-base);
     property <length> label-h: Type.line-sm + Space.s1;
-    property <bool> has-label: root.label >= 0 && root.label < 8 && root.label-name != "";
+    property <bool> has-label: root.label >= 0 && root.label-name != "";
     property <string> tags-said: root.tags != "" && !root.sensitive ? @tr("tags: {}", root.tags) : "";
     property <string> base-description: (root.has-label ? (root.described == "" ? @tr("label: {}", root.label-name) : root.described + ", " + @tr("label: {}", root.label-name)) : root.described) + (root.formatted && !root.sensitive ? (root.described == "" && !root.has-label ? "" : ", ") + @tr("Formatted") : "");
     property <string> described: root.sensitive && !root.shown && root.masked-hint != "" ? root.masked-hint : root.list-name;
-    property <[ListHue]> label-hues: [ListHue.blue, ListHue.teal, ListHue.green, ListHue.amber, ListHue.orange, ListHue.red, ListHue.violet, ListHue.slate];
 
     // ---- Row geometry (all of it at 100 % text size) ----
     // List: title line 20 at y 4, preview band 32 under it, row 56. Compact: row 36 (52 with a where line), tile 24, the title and
@@ -678,7 +677,7 @@ export component ItemCard inherits Rectangle {
             width: Space.s1;
             height: parent.height - 2 * Space.s2;
             border-radius: Radius.sm / 2;
-            background: Theme.hc-border != transparent ? Theme.text-primary : ListAccent.color(root.label-hues[root.label]);
+            background: Theme.hc-border != transparent ? Theme.text-primary : Hues.mark(root.label);
         }
 
         // The selected or cursor row (the Enter target): an accent bar on the left edge; its fill alone is faint (1.16:1

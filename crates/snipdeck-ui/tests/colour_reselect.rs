@@ -34,7 +34,7 @@ fn clicking_a_tags_selected_colour_closes_the_popup_without_a_change() {
     let h = Harness::new(TagManager::new, 440, 520);
     editor::tag_manager(&h.component);
     h.component
-        .set_colours(ModelRc::new(VecModel::from(vec![0, 3, -1, 7, -1])));
+        .set_colours(ModelRc::new(VecModel::from(vec![0, 3, -1, 8, -1])));
     let told = Rc::new(RefCell::new(Vec::new()));
     let t = told.clone();
     h.component

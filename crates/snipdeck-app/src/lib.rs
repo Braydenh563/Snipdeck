@@ -41,6 +41,7 @@ pub mod hints;
 pub mod history;
 pub mod host;
 pub mod hotkey_health;
+pub mod hues;
 pub mod index_cache;
 pub mod item_editor;
 pub mod item_preview;

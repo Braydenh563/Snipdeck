@@ -10,8 +10,8 @@ use std::panic::{AssertUnwindSafe, catch_unwind, resume_unwind};
 use rusqlite::{Connection, Transaction};
 use snipdeck_core::search::{BodyMatches, Query};
 use snipdeck_core::{
-    Board, BoardId, Content, Formats, Group, GroupId, Item, ItemId, List, ListId, Name, Placement,
-    Tag, TagId, Timestamp, Trigger,
+    Board, BoardId, Colour, Content, Formats, Group, GroupId, Item, ItemId, List, ListId, Name,
+    Placement, Tag, TagId, Timestamp, Trigger,
 };
 
 use crate::blobs::{BlobMark, Blobs};
@@ -497,6 +497,10 @@ macro_rules! repo_impls {
 
             fn all_items(&self) -> Result<Vec<Item>> {
                 items::all_items(self.reader().conn)
+            }
+
+            fn custom_colours(&self, limit: usize) -> Result<Vec<Colour>> {
+                items::custom_colours(self.reader().conn, limit)
             }
 
             fn any_sensitive(&self) -> Result<bool> {

@@ -3,7 +3,7 @@
 //! the item menu's second level (the lists to move to, the colours to give). Part of the
 //! [`Controller`]; the window is the host's.
 
-use snipdeck_core::{ItemId, ItemLabel, Placement, template::transform::Transform};
+use snipdeck_core::{Colour, ItemId, Placement, template::transform::Transform};
 use snipdeck_platform::payload::{Data, Payload};
 use snipdeck_platform::pipeline::{Clipboard, Keyboard, Timing};
 use snipdeck_store::{ItemRepo, TrashRepo, Trashable};
@@ -19,18 +19,6 @@ use crate::{
     toast::{CopyGaps, Toast, ToastKind, ToastMessage},
     usecase,
 };
-
-/// The colour labels in the order the editor and the Main window list them.
-pub const LABELS: [ItemLabel; 8] = [
-    ItemLabel::Blue,
-    ItemLabel::Teal,
-    ItemLabel::Green,
-    ItemLabel::Amber,
-    ItemLabel::Orange,
-    ItemLabel::Red,
-    ItemLabel::Violet,
-    ItemLabel::Slate,
-];
 
 impl<S, C, K, T> Controller<S, C, K, T>
 where
@@ -377,7 +365,7 @@ where
     }
 
     /// Gives the items `ids` colour `label` (`None` clears it).
-    pub(super) fn label_items(&mut self, ids: &[ItemId], label: Option<ItemLabel>) {
+    pub(super) fn label_items(&mut self, ids: &[ItemId], label: Option<Colour>) {
         let now = self.clock.now();
         let mut changes = Vec::new();
         let done = self.store.atomically(|b| {
@@ -401,6 +389,22 @@ where
     }
 
     // ---- The second level of the item menu -----------------------------------------------------------
+
+    /// The colour labels the menu offers: the named ones, the custom ones most in use, then any other
+    /// the items it acts on already have, so that their own colour is always listed.
+    fn label_choices(&self, items: &[snipdeck_core::Item]) -> Vec<Colour> {
+        let custom = self.store.custom_colours(crate::hues::QUICK_MAX);
+        let mut choices: Vec<Colour> = Colour::NAMED
+            .into_iter()
+            .chain(custom.unwrap_or_default())
+            .collect();
+        for label in items.iter().filter_map(|i| i.label) {
+            if !choices.contains(&label) {
+                choices.push(label);
+            }
+        }
+        choices
+    }
 
     /// The Move or Colour choice, while it is open.
     #[allow(clippy::too_many_lines, reason = "one arm per second-level menu")]
@@ -433,16 +437,18 @@ where
                 Some(ChooseMenu { entries })
             }
             PanelMenu::Colour => {
-                let all = |label: Option<ItemLabel>| {
+                let all = |label: Option<Colour>| {
                     !items.is_empty() && items.iter().all(|i| i.label == label)
                 };
                 let mut entries = vec![ChooseEntry {
                     label: ChooseLabel::Colour(None),
                     checked: all(None),
                 }];
-                entries.extend(LABELS.iter().map(|l| ChooseEntry {
-                    label: ChooseLabel::Colour(Some(*l)),
-                    checked: all(Some(*l)),
+                let choices = self.label_choices(&items);
+                self.shown_colours.borrow_mut().clone_from(&choices);
+                entries.extend(choices.into_iter().map(|l| ChooseEntry {
+                    label: ChooseLabel::Colour(Some(l)),
+                    checked: all(Some(l)),
                 }));
                 Some(ChooseMenu { entries })
             }
@@ -555,7 +561,7 @@ where
             PanelMenu::Colour => {
                 let label = match index {
                     0 => None,
-                    n => LABELS.get(n - 1).copied(),
+                    n => self.shown_colours.borrow().get(n - 1).copied(),
                 };
                 if index == 0 || label.is_some() {
                     self.label_items(&ids, label);

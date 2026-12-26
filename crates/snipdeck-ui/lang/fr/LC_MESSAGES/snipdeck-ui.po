@@ -1928,6 +1928,9 @@ msgstr "Sections de l’aide"
 msgid "Help: {}"
 msgstr "Aide : {}"
 
+msgid "Hex colour"
+msgstr "Couleur hexadécimale"
+
 msgid "Hidden in lists until you hold Space, kept out of Recent, and cleared from the clipboard a little after you copy it (the time is in Settings)."
 msgstr "Masqué dans les listes tant que vous ne maintenez pas Espace, exclu de Récents, et vidé du presse-papiers peu après la copie (la durée se règle dans les paramètres)."
 
@@ -2546,6 +2549,12 @@ msgstr "Sauvegarde mensuelle du {}, {}"
 
 msgid "More"
 msgstr "Plus"
+
+msgid "More colours"
+msgstr "Autres couleurs"
+
+msgid "More colours…"
+msgstr "Autres couleurs…"
 
 msgid "More formats"
 msgstr "Autres formats"
@@ -3640,6 +3649,9 @@ msgstr "Aperçu"
 
 msgid "Preview how this item will look (Alt+P)"
 msgstr "Aperçu de cet extrait (Alt+P)"
+
+msgid "Preview of {}"
+msgstr "Aperçu de {}"
 
 msgid "Previous colour {}. Click to go back."
 msgstr "Couleur précédente {}. Cliquez pour y revenir."
@@ -5438,6 +5450,9 @@ msgstr "Désactive les glissements et fondus dans Snipdeck. Elle est aussi désa
 msgid "Type"
 msgstr "Type"
 
+msgid "Type a colour like #3a7bd5"
+msgstr "Saisissez une couleur comme #3a7bd5"
+
 msgid "Type a command"
 msgstr "Saisissez une commande"
 
@@ -6291,6 +6306,9 @@ msgstr "restaurer sauvegarde endommagé récupérer"
 
 msgid "s"
 msgstr "s"
+
+msgid "saturation {} percent, brightness {} percent"
+msgstr "saturation {} pour cent, luminosité {} pour cent"
 
 msgid "save file download copy out"
 msgstr "enregistrer fichier télécharger sortir"

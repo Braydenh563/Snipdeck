@@ -18,7 +18,7 @@ use snipdeck_app::{
     main_window::{Section, SelectMode},
     settings::Settings,
 };
-use snipdeck_core::{ItemId, ItemKind, ItemLabel, ListId, Timestamp};
+use snipdeck_core::{Colour, ItemId, ItemKind, ListId, Timestamp};
 use snipdeck_platform::testing::{FakeClipboard, FakeKeyboard, FakeTiming};
 use snipdeck_store::{ItemRepo, Store};
 
@@ -288,10 +288,10 @@ fn a_colour_change_round_trips() {
     let was = ctl.store().item(id).unwrap().label;
     ctl.open_item_editor(id);
     let v = ctl.item_editor_view().expect("editor");
-    let label = if was == Some(ItemLabel::Blue) {
-        ItemLabel::Green
+    let label = if was == Some(Colour::Blue) {
+        Colour::Green
     } else {
-        ItemLabel::Blue
+        Colour::Blue
     };
     let input = EditorInput {
         label: Some(label),

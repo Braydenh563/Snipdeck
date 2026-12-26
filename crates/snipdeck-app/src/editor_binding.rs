@@ -189,6 +189,7 @@ where
     /// Shows, updates or hides the window to match the controller.
     fn sync(self: &Rc<Self>) {
         let view = self.controller.borrow().item_editor_view();
+        crate::hues::refresh_quick(self.controller.borrow().store());
         let Some(view) = view else {
             self.autosave.stop();
             // Closed: let go of the window (M16); it is made again on the next open.
@@ -1178,7 +1179,7 @@ fn read_input(w: &ui::ItemEditor) -> EditorInput {
         always_plain: w.get_always_plain(),
         list_index: index(w.get_list_index()),
         source_path: w.get_source_path().to_string(),
-        label: crate::binding::label_of(w.get_label_index()),
+        label: crate::hues::colour(w.get_label_index()),
     }
 }
 
@@ -1314,6 +1315,7 @@ fn set_tags(w: &ui::ItemEditor, tags: &[(String, bool)]) {
 
 /// Puts the starting values of a freshly opened editor into the window.
 fn fill(w: &ui::ItemEditor, view: &ItemEditorView) {
+    crate::hues::attach(w);
     let fields = &view.fields;
     // Before the values that make or drop the path field.
     w.invoke_clear_focus_requests();
@@ -1341,7 +1343,7 @@ fn fill(w: &ui::ItemEditor, view: &ItemEditorView) {
             .map(|n| SharedString::from(n.as_str())),
     ));
     w.set_list_index(to_i32(fields.list_index));
-    w.set_label_index(crate::binding::label_index(fields.label));
+    w.set_label_index(crate::hues::index(fields.label));
     if let Some(a) = &view.attachment {
         w.set_attachment_name(wording::attachment_name_text(w, a).into());
         w.set_attachment_detail(wording::attachment_detail_text(w, a).into());

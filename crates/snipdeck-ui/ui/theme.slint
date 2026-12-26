@@ -242,3 +242,37 @@ export global ListAccent {
         return Palette.dark ? Primitives.slate-400 : Primitives.slate-600;
     }
 }
+
+// One custom colour (SPEC 5.4). `chip` is the colour as chosen (swatches), `light` and `dark` are the shades a thin
+// mark is drawn in on each theme (they keep 3:1 there), `on` is black or white, whichever reads on `chip`.
+export struct CustomHue {
+    chip: color,
+    light: color,
+    dark: color,
+    on: color,
+    name: string,
+}
+
+// A colour as one number: -1 none, 0 to 8 the named hues in the order of `ListHue`, 9 and up `custom[i - 9]`.
+// The host fills `custom` (it only grows) and `quick`, the custom colours the library uses, most used first.
+export global Hues {
+    in property <[CustomHue]> custom;
+    in property <[int]> quick;
+    out property <[ListHue]> named: [ListHue.blue, ListHue.teal, ListHue.green, ListHue.amber, ListHue.orange, ListHue.red, ListHue.rose, ListHue.violet, ListHue.slate];
+
+    pure public function name(i: int) -> string {
+        return i < 0 ? "" : i < 9 ? HueNames.name(self.named[i]) : self.custom[i - 9].name;
+    }
+    // A thin mark, dot, underline, bar or icon.
+    pure public function mark(i: int) -> color {
+        return i < 0 ? transparent : i < 9 ? ListAccent.color(self.named[i]) : Palette.dark ? self.custom[i - 9].dark : self.custom[i - 9].light;
+    }
+    // A swatch: the colour as chosen.
+    pure public function chip(i: int) -> color {
+        return i < 0 ? transparent : i < 9 ? ListAccent.color(self.named[i]) : self.custom[i - 9].chip;
+    }
+    // What is drawn over `chip(i)` (the chosen swatch's check).
+    pure public function on(i: int) -> color {
+        return i < 9 ? Theme.text-on-ink : self.custom[i - 9].on;
+    }
+}

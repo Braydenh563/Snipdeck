@@ -23,8 +23,8 @@
 
 use snipdeck_core::search::{BodyMatches, Query};
 use snipdeck_core::{
-    Board, BoardId, Format, Formats, Group, GroupId, Item, ItemId, ItemKind, List, ListId, Name,
-    Placement, Tag, TagId, Timestamp, Trigger,
+    Board, BoardId, Colour, Format, Formats, Group, GroupId, Item, ItemId, ItemKind, List, ListId,
+    Name, Placement, Tag, TagId, Timestamp, Trigger,
 };
 
 use crate::Result;
@@ -177,6 +177,10 @@ pub trait ItemRepo {
 
     /// Every live item, without content, for the picker's in-memory search index.
     fn all_items(&self) -> Result<Vec<Item>>;
+
+    /// The custom colours in use anywhere in the live library (boards, lists, groups, tags and
+    /// items), the most used first and then by value, at most `limit`: the pickers' quick picks.
+    fn custom_colours(&self, limit: usize) -> Result<Vec<Colour>>;
 
     /// Whether any item, in the Trash too, is marked sensitive: its text is hidden from search.
     fn any_sensitive(&self) -> Result<bool> {

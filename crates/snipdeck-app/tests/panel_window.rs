@@ -3340,7 +3340,7 @@ fn the_list_keeps_its_scroll_offset_after_a_save_and_after_a_move() {
             ctl.open_item_editor(id);
             let fields = ctl.item_editor_view().expect("an editor").fields;
             ctl.item_editor_save(&snipdeck_app::item_editor::EditorInput {
-                label: Some(snipdeck_core::ItemLabel::Violet),
+                label: Some(snipdeck_core::Colour::Violet),
                 ..fields
             });
         }

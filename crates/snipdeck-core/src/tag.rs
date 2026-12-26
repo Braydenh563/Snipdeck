@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use crate::{ItemLabel, Name, TagId};
+use crate::{Colour, Name, TagId};
 
 /// A free-form label that can be put on items across boards (SPEC §4).
 ///
@@ -11,9 +11,9 @@ pub struct Tag {
     pub id: TagId,
     /// Display name.
     pub name: Name,
-    /// An optional colour, one of the eight item colours: shown beside the name wherever the
+    /// An optional colour: shown beside the name wherever the
     /// tag is listed, never alone (the name is always there).
-    pub colour: Option<ItemLabel>,
+    pub colour: Option<Colour>,
     /// The tag this one is nested under (`None`: a top-level tag). Filtering by a tag also
     /// finds the items carrying any tag nested under it; the tree never has a cycle.
     pub parent: Option<TagId>,

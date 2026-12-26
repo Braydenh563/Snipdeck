@@ -1,29 +1,5 @@
+use crate::Colour;
 use crate::{BoardId, ListId, Name, Sort, Timestamp};
-
-keyed_enum! {
-    /// A list's colour, shown like an index-card divider tab: the active tab's underline,
-    /// the sidebar mark and the label in mixed views, never on cards (DESIGN.md §2).
-    pub enum ListAccent ("list accent") {
-        /// Blue.
-        Blue = "blue",
-        /// Teal.
-        Teal = "teal",
-        /// Green.
-        Green = "green",
-        /// Amber.
-        Amber = "amber",
-        /// Orange.
-        Orange = "orange",
-        /// Red.
-        Red = "red",
-        /// Rose.
-        Rose = "rose",
-        /// Violet.
-        Violet = "violet",
-        /// Slate.
-        Slate = "slate",
-    }
-}
 
 keyed_enum! {
     /// A list's icon, from a curated set of Phosphor glyphs. It only helps the eye find a tab or
@@ -104,7 +80,7 @@ pub struct List {
     /// Display name.
     pub name: Name,
     /// Optional colour accent.
-    pub accent: Option<ListAccent>,
+    pub accent: Option<Colour>,
     /// Optional icon.
     pub icon: Option<ListIcon>,
     /// Panel row style.
@@ -141,7 +117,6 @@ mod tests {
 
     #[test]
     fn keys_round_trip() {
-        assert_keys_round_trip(ListAccent::ALL, ListAccent::key);
         assert_keys_round_trip(ListIcon::ALL, ListIcon::key);
         assert_keys_round_trip(ListView::ALL, ListView::key);
     }
@@ -154,11 +129,6 @@ mod tests {
         assert_eq!(ListView::Comfortable.key(), "comfortable");
         assert_eq!(ListView::Palette.key(), "palette");
         assert_eq!(ListView::ALL.len(), 3);
-    }
-
-    #[test]
-    fn there_are_nine_list_accents() {
-        assert_eq!(ListAccent::ALL.len(), 9);
     }
 
     #[test]

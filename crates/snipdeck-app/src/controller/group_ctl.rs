@@ -622,7 +622,7 @@ where
 
     /// The Main window's colour choice for header `index`: one of the nine accents, or none.
     /// The same colour again does nothing. A history step, like the rename.
-    pub fn main_group_colour(&mut self, index: usize, colour: Option<snipdeck_core::ListAccent>) {
+    pub fn main_group_colour(&mut self, index: usize, colour: Option<snipdeck_core::Colour>) {
         self.main_fresh();
         let Some(run) = self.group_row(Surface::Main, index) else {
             return;

@@ -1,3 +1,4 @@
+use crate::Colour;
 use std::collections::BTreeSet;
 
 use crate::{ItemId, ListId, TagId, Timestamp, UseMode};
@@ -22,30 +23,6 @@ keyed_enum! {
         Image = "image",
         /// One or more files.
         File = "file",
-    }
-}
-
-keyed_enum! {
-    /// An item's colour label: a 4px bar on its card, and a filter in the Main window. The label
-    /// is named wherever it can be read as text (the card's accessible description, the filter
-    /// chip, the editor's swatches); on the card itself the bar is the only visible cue.
-    pub enum ItemLabel ("item label") {
-        /// Blue.
-        Blue = "blue",
-        /// Teal.
-        Teal = "teal",
-        /// Green.
-        Green = "green",
-        /// Amber.
-        Amber = "amber",
-        /// Orange.
-        Orange = "orange",
-        /// Red.
-        Red = "red",
-        /// Violet.
-        Violet = "violet",
-        /// Slate.
-        Slate = "slate",
     }
 }
 
@@ -82,7 +59,7 @@ pub struct Item {
     /// When the item was last used.
     pub last_used_at: Option<Timestamp>,
     /// The colour label, if the user set one.
-    pub label: Option<ItemLabel>,
+    pub label: Option<Colour>,
     /// Name of the app the content was captured from, if known.
     pub source_app: Option<String>,
     /// When the item was created.
@@ -206,12 +183,6 @@ mod tests {
     #[test]
     fn item_kind_keys_round_trip() {
         crate::key::assert_keys_round_trip(ItemKind::ALL, ItemKind::key);
-    }
-
-    #[test]
-    fn item_label_keys_round_trip_and_there_are_eight() {
-        crate::key::assert_keys_round_trip(ItemLabel::ALL, ItemLabel::key);
-        assert_eq!(ItemLabel::ALL.len(), 8);
     }
 
     #[test]
