@@ -1108,6 +1108,12 @@ fn backspaces_sent(w: &mut World) -> Vec<Vec<KeyEvent>> {
     w.ctl.services().keyboard.sent.clone()
 }
 
+/// `erase` and the text typed over it, as one send.
+fn then_typed(mut erase: Vec<KeyEvent>, text: &str) -> Vec<KeyEvent> {
+    erase.extend(snipdeck_platform::keys::typed_text(text));
+    erase
+}
+
 #[test]
 fn a_typed_trigger_backspaces_then_pastes() {
     let mut w = typing_world(1, ";two");
@@ -2528,7 +2534,8 @@ fn in_notepad_the_code_and_the_expansion_are_selected_and_deleted() {
     w.ctl.drain_paste();
     w.ctl.services_mut().keyboard.sent.clear();
     assert!(w.ctl.undo_expansion(&Typed::new(fired, false, || true)));
-    assert_eq!(backspaces_sent(&mut w)[0], select(5), "\"second\" less one");
+    // Typed in the same send: a paste key that came while Notepad was still erasing typed a "v".
+    assert_eq!(backspaces_sent(&mut w), [then_typed(select(5), ";two")]);
 }
 
 #[test]
@@ -2552,8 +2559,8 @@ fn an_expansion_that_runs_right_to_left_is_taken_back_with_backspaces_in_notepad
     w.ctl.services_mut().keyboard.sent.clear();
     assert!(w.ctl.undo_expansion(&Typed::new(fired, false, || true)));
     assert_eq!(
-        backspaces_sent(&mut w)[0],
-        snipdeck_platform::keys::backspaces(7)
+        backspaces_sent(&mut w),
+        [then_typed(snipdeck_platform::keys::backspaces(7), ";two")]
     );
 }
 
@@ -2572,15 +2579,12 @@ fn backspace_right_after_an_expansion_types_the_code_back() {
         w.ctl
             .undo_expansion(&Typed::new(fired.clone(), false, || true))
     );
-    let sent = backspaces_sent(&mut w);
-    assert_eq!(sent.len(), 2, "erase, then paste");
     // "second" is 6 characters; the user's own Backspace took one.
-    assert_eq!(sent[0], snipdeck_platform::keys::backspaces(5));
     assert_eq!(
-        w.ctl.services().clipboard.written[0].data(),
-        [Data::Text(";two".into())],
-        "the code comes back"
+        backspaces_sent(&mut w),
+        [then_typed(snipdeck_platform::keys::backspaces(5), ";two")]
     );
+    assert_eq!(w.ctl.services().clipboard.written.len(), 0, "left alone");
     // Once only.
     assert!(!w.ctl.undo_expansion(&Typed::new(fired, false, || true)));
 }
@@ -2593,9 +2597,14 @@ fn an_undo_that_erased_but_could_not_type_the_code_says_so() {
     w.ctl
         .expand_typed(&Typed::new(fired.clone(), false, || true));
     w.ctl.drain_paste();
-    // The Backspaces go out, the paste key does not.
-    w.ctl.services_mut().keyboard.sends_left = Some(1);
+    // The five Backspaces go out, the code does not.
+    w.ctl.services_mut().keyboard.accept_only = Some(10);
+    w.ctl.services_mut().clipboard.written.clear();
     assert!(!w.ctl.undo_expansion(&Typed::new(fired, false, || true)));
+    assert_eq!(
+        w.ctl.services().clipboard.written[0].data(),
+        [Data::Text(";two".into())]
+    );
     assert_eq!(
         w.ctl.view().toast.map(|t| t.message),
         Some(ToastMessage::CopiedPartlySent)
@@ -2642,7 +2651,7 @@ fn a_key_since_the_expansion_takes_the_undo_away() {
 }
 
 #[test]
-fn the_undo_of_an_expansion_waits_for_the_paste_still_restoring_the_clipboard() {
+fn the_undo_of_an_expansion_waits_for_the_end_of_its_paste() {
     let mut w = typing_world(1, ";two");
     w.clock.set(at("2026-10-17T10:30:00Z"));
     let fired = typed(&w, ";two");
@@ -2654,11 +2663,9 @@ fn the_undo_of_an_expansion_waits_for_the_paste_still_restoring_the_clipboard() 
     );
     w.clock.set(at("2026-10-17T10:30:05Z"));
     assert!(w.ctl.undo_expansion(&Typed::new(fired, false, || true)));
-    assert!(
-        super::capture_stack::restore_came_between_two_writes(&w),
-        "{:?}",
-        w.ctl.services().clipboard.log
-    );
+    assert!(!w.ctl.paste_pending());
+    let log = &w.ctl.services().clipboard.log;
+    assert_eq!(log.last().map(String::as_str), Some("restore"), "{log:?}");
 }
 
 /// Blind round 7, L5: Details kept "Used: Never" after a paste (a use does not reload the cached library).

@@ -14,7 +14,9 @@ use std::time::Duration;
 
 use snipdeck_core::{PasteFailure, UseMode, UseOutcome};
 
-use crate::keys::{Erase, KeyEvent, Modifiers, PasteKey, mask_tap, paste_sequence, unmodified};
+use crate::keys::{
+    Erase, KeyEvent, Modifiers, PasteKey, mask_tap, paste_sequence, typed_text, unmodified,
+};
 use crate::payload::Payload;
 use crate::route::{CopyReason, Route};
 
@@ -444,6 +446,35 @@ fn paste_begin<C: Clipboard, K: Keyboard, T: Timing, G: Into<Go>>(
     paste_over(env, payload, key, erase, proceed, snapshot)
 }
 
+/// Erases what is in front of the caret and types `text` there, in one send and without the
+/// clipboard. Not a paste: the app may still be busy with a long erase when the paste key comes,
+/// and Windows 11's Notepad then typed a "v" (measured 2026-12-26: 25 of 40 on a slow machine).
+/// For short text only.
+///
+/// # Errors
+///
+/// [`Error::Superseded`], with nothing sent, unless `proceed` says [`Go::Send`];
+/// [`Error::PartialInput`] or [`Error::Input`] if the keys did not all go out.
+pub fn erase_and_type<K: Keyboard + ?Sized, T: Timing + ?Sized>(
+    keyboard: &mut K,
+    timing: &mut T,
+    erase: Erase,
+    text: &str,
+    proceed: &dyn Fn() -> Go,
+) -> Result<(), Error> {
+    held_after_release(keyboard, timing);
+    if proceed() != Go::Send {
+        return Err(Error::Superseded);
+    }
+    let mut events = erase.events(keyboard.right_to_left());
+    events.extend(typed_text(text));
+    let events = unmodified(keyboard.held_modifiers(), events);
+    match keyboard.send(&events) {
+        Err(error) if !error.keys_acted() => Err(error),
+        _ => Ok(()),
+    }
+}
+
 /// Pastes `payload` over the clipboard `snapshot` holds aside (`None`: nothing to put back).
 fn paste_over<C: Clipboard, K: Keyboard, T: Timing, G: Into<Go>>(
     env: &mut Env<'_, C, K, T>,
@@ -593,7 +624,8 @@ impl ReleaseWait {
 /// `Win`, and uses the `Ctrl`).
 ///
 /// An `Alt` or `Win` let go of during the wait would be a tap to the Target: it opens its menu
-/// bar, or Windows the Start menu, and the paste lands there. One [`Key::Mask`] press while it is
+/// bar, or Windows the Start menu, and the paste lands there. One
+/// [`Key::Mask`](crate::keys::Key::Mask) press while it is
 /// down keeps that away. Also with `Ctrl` down: Windows 11's Notepad shows its key tips then too.
 pub fn held_after_release<K: Keyboard + ?Sized, T: Timing + ?Sized>(
     keyboard: &mut K,
@@ -751,7 +783,41 @@ mod tests {
         // Ctrl is still down when a slow app gets to the V, but never while a trigger is typed:
         // the user's next letter would be a shortcut.
         assert_eq!(plain.keyboard.held_for, [CHORD_HOLD]);
-        assert!(w.keyboard.held_for.is_empty());
+        assert_eq!(w.keyboard.held_for, [] as [Duration; 0]);
+    }
+
+    #[test]
+    fn text_typed_over_an_erase_is_one_bare_send_that_leaves_the_clipboard_alone() {
+        let mut w = World::new();
+        w.keyboard.held = Modifiers {
+            shift: true,
+            ..Modifiers::default()
+        };
+        let erase = Erase::from(2);
+        let out = erase_and_type(&mut w.keyboard, &mut w.timing, erase, ";a", &|| Go::Send);
+        assert_eq!(out, Ok(()));
+        let mut keys = crate::keys::backspaces(2);
+        keys.extend(typed_text(";a"));
+        assert_eq!(w.keyboard.sent, [unmodified(w.keyboard.held, keys)]);
+        assert_eq!(w.clipboard.log, [] as [&str; 0]);
+
+        for no in [Go::CallOff, Go::TypedOn, Go::CopyInstead] {
+            let mut w = World::new();
+            let out = erase_and_type(&mut w.keyboard, &mut w.timing, erase, ";a", &|| no);
+            assert_eq!(out, Err(Error::Superseded), "{no:?}");
+            assert_eq!(w.keyboard.sent.len(), 0);
+        }
+    }
+
+    #[test]
+    fn text_typed_over_an_erase_says_when_the_keys_did_not_all_go_out() {
+        for (sent, arrived) in [(0, false), (5, false), (7, true)] {
+            let mut w = World::new();
+            w.keyboard.accept_only = Some(sent);
+            let erase = Erase::from(2);
+            let out = erase_and_type(&mut w.keyboard, &mut w.timing, erase, ";a", &|| Go::Send);
+            assert_eq!(out.is_ok(), arrived, "{sent} of 8");
+        }
     }
 
     #[test]
@@ -806,7 +872,7 @@ mod tests {
         let mut w = World::new();
         let out = asked_twice(&mut w, [Go::TypedOn, Go::Send]);
         assert_eq!(out, Err(Error::Superseded), "typed before them: no erase");
-        assert!(w.keyboard.sent.is_empty());
+        assert_eq!(w.keyboard.sent.len(), 0);
         assert_eq!(w.clipboard.log, ["snapshot", "transient:2", "restore"]);
     }
 

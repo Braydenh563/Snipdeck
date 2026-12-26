@@ -52,17 +52,25 @@ pub struct VirtualKey {
     pub vk: u16,
     /// The key is on the extended part of the keyboard (`Insert`, `Win`, right `Ctrl`/`Alt`).
     pub extended: bool,
+    /// The UTF-16 unit to type (`KEYEVENTF_UNICODE`) instead of a key; `vk` is then 0, as
+    /// `SendInput` asks.
+    pub unit: Option<u16>,
 }
 
 const fn plain(vk: u16) -> VirtualKey {
     VirtualKey {
         vk,
         extended: false,
+        unit: None,
     }
 }
 
 const fn extended(vk: u16) -> VirtualKey {
-    VirtualKey { vk, extended: true }
+    VirtualKey {
+        vk,
+        extended: true,
+        unit: None,
+    }
 }
 
 /// The left and right physical keys of `modifier`.
@@ -87,6 +95,11 @@ pub const fn key_to_vk(key: Key) -> VirtualKey {
         Key::Tab => plain(VK_TAB),
         Key::Enter => plain(VK_RETURN),
         Key::C => plain(VK_C),
+        Key::Unit(unit) => VirtualKey {
+            vk: 0,
+            extended: false,
+            unit: Some(unit),
+        },
         Key::Mask => plain(VK_MASK),
     }
 }
@@ -759,6 +772,14 @@ mod tests {
         assert_eq!(key_to_vk(Key::Insert), extended(0x2D));
         assert_eq!(key_to_vk(Key::Left), extended(0x25));
         assert_eq!(key_to_vk(Key::Mask), plain(0xE8));
+        assert_eq!(
+            key_to_vk(Key::Unit(0x3B)),
+            VirtualKey {
+                vk: 0,
+                extended: false,
+                unit: Some(0x3B)
+            }
+        );
         assert_eq!(key_to_vk(Key::Backspace), plain(0x08));
         assert_eq!(key_to_vk(Key::Tab), plain(0x09));
         assert_eq!(key_to_vk(Key::Enter), plain(0x0D));
