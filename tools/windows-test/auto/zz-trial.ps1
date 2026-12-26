@@ -60,7 +60,7 @@ function Invoke-RcTriggerHeld($Ctx) {
     $np = Open-S1Notepad $Ctx
     $lines = @("front windows of Notepad: $(@(Get-Process Notepad -ErrorAction SilentlyContinue | ForEach-Object { "$($_.Path) '$($_.MainWindowTitle)'" }) -join '; ')")
     # The app as it ships. 'polled' reads Notepad all the time, as the check does; the other leaves it alone.
-    foreach ($way in , 'app') {
+    foreach ($way in 'app', 'app, then undone') {
         $seen = @{}
         for ($i = 0; $i -lt 40; $i++) {
             $script:AutoState.Deadline = (Get-Date).AddSeconds(150)
@@ -68,13 +68,13 @@ function Invoke-RcTriggerHeld($Ctx) {
             else { $np = Enter-RcNotepad $Ctx 'word '; Send-AutoTyped $script:RcTrigger; Wait-Auto 2500; $first = "$(Read-RcNotepad $np)" }
             Wait-Auto 1500
             $last = "$(Read-RcNotepad $np)"
+            if ($way -like '*undone') { Send-AutoKeys @('Backspace'); Wait-Auto 1800; $last = "$(Read-RcNotepad $np)" }
             $k = if ($first -ceq $last) { "'$last'" } else { "'$first' then '$last'" }
             $seen[$k] = 1 + [int]$seen[$k]
         }
         $lines += '{0,-18} {1}' -f $way, (($seen.GetEnumerator() | Sort-Object Value -Descending | ForEach-Object { "$($_.Value)x $($_.Key)" }) -join '  ')
         [IO.File]::WriteAllLines($out, $lines)
     }
-    try { $lines += @(Get-TrialErase $Ctx) } catch { $lines += "erase only: $_" }
     [IO.File]::WriteAllLines($out, $lines)
     $lines | ForEach-Object { Write-Host "  [trial] $_" }
     return (& $script:TrialHeld $Ctx)
