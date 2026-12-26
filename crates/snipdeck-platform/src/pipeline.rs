@@ -14,9 +14,7 @@ use std::time::Duration;
 
 use snipdeck_core::{PasteFailure, UseMode, UseOutcome};
 
-use crate::keys::{
-    Erase, KeyEvent, Modifiers, PasteKey, mask_tap, paste_sequence, typed_text, unmodified,
-};
+use crate::keys::{Erase, KeyEvent, Modifiers, PasteKey, mask_tap, paste_sequence, unmodified};
 use crate::payload::Payload;
 use crate::route::{CopyReason, Route};
 
@@ -42,9 +40,12 @@ pub const RESTORE_DELAY: Duration = Duration::from_millis(500);
 /// a "v" or a `^V`.
 pub const CHORD_HOLD: Duration = Duration::from_millis(30);
 /// Between the Backspaces of a typed trigger and the paste key: the same apps' time to erase
-/// first, so that they get to the `V` at once. The chord is not held for these ([`CHORD_HOLD`]):
-/// the user is typing, and a letter during the hold would be `Ctrl` and that letter.
+/// first, so that they get to the `V` sooner.
 pub const ERASE_SETTLE: Duration = Duration::from_millis(30);
+/// [`CHORD_HOLD`] for the paste after those Backspaces. Longer: the app may still be erasing (a
+/// whole expansion when one is undone) when the `V` arrives. The user is typing, but the typing
+/// hook lets go of the chord at their next key, so that it never becomes `Ctrl` and that key.
+pub const ERASE_CHORD_HOLD: Duration = Duration::from_millis(100);
 
 /// How often to check that our write is on the clipboard before the paste key goes out.
 pub const CONFIRM_ATTEMPTS: u32 = 10;
@@ -446,35 +447,6 @@ fn paste_begin<C: Clipboard, K: Keyboard, T: Timing, G: Into<Go>>(
     paste_over(env, payload, key, erase, proceed, snapshot)
 }
 
-/// Erases what is in front of the caret and types `text` there, in one send and without the
-/// clipboard. Not a paste: the app may still be busy with a long erase when the paste key comes,
-/// and Windows 11's Notepad then typed a "v" (measured 2026-12-26: 25 of 40 on a slow machine).
-/// For short text only.
-///
-/// # Errors
-///
-/// [`Error::Superseded`], with nothing sent, unless `proceed` says [`Go::Send`];
-/// [`Error::PartialInput`] or [`Error::Input`] if the keys did not all go out.
-pub fn erase_and_type<K: Keyboard + ?Sized, T: Timing + ?Sized>(
-    keyboard: &mut K,
-    timing: &mut T,
-    erase: Erase,
-    text: &str,
-    proceed: &dyn Fn() -> Go,
-) -> Result<(), Error> {
-    held_after_release(keyboard, timing);
-    if proceed() != Go::Send {
-        return Err(Error::Superseded);
-    }
-    let mut events = erase.events(keyboard.right_to_left());
-    events.extend(typed_text(text));
-    let events = unmodified(keyboard.held_modifiers(), events);
-    match keyboard.send(&events) {
-        Err(error) if !error.keys_acted() => Err(error),
-        _ => Ok(()),
-    }
-}
-
 /// Pastes `payload` over the clipboard `snapshot` holds aside (`None`: nothing to put back).
 fn paste_over<C: Clipboard, K: Keyboard, T: Timing, G: Into<Go>>(
     env: &mut Env<'_, C, K, T>,
@@ -558,12 +530,12 @@ fn paste_over<C: Clipboard, K: Keyboard, T: Timing, G: Into<Go>>(
         }
     }
     let events = paste_sequence(env.keyboard.held_modifiers(), key);
-    let sent = if erase.chars > 0 {
-        env.keyboard.send(&events)
+    let hold = if erase.chars > 0 {
+        ERASE_CHORD_HOLD
     } else {
-        env.keyboard.send_held(&events, CHORD_HOLD)
+        CHORD_HOLD
     };
-    if let Err(error) = sent
+    if let Err(error) = env.keyboard.send_held(&events, hold)
         && !error.keys_acted()
     {
         // The item is still on the clipboard from the transient write. Writing it again would
@@ -780,44 +752,9 @@ mod tests {
         plain.run(UseMode::Paste, &PASTE).unwrap();
         assert_eq!(plain.keyboard.sent.len(), 1, "nothing to erase");
         assert!(!plain.timing.slept.contains(&ERASE_SETTLE));
-        // Ctrl is still down when a slow app gets to the V, but never while a trigger is typed:
-        // the user's next letter would be a shortcut.
+        // Ctrl is still down when a slow app gets to the V, slower still after an erase.
         assert_eq!(plain.keyboard.held_for, [CHORD_HOLD]);
-        assert_eq!(w.keyboard.held_for, [] as [Duration; 0]);
-    }
-
-    #[test]
-    fn text_typed_over_an_erase_is_one_bare_send_that_leaves_the_clipboard_alone() {
-        let mut w = World::new();
-        w.keyboard.held = Modifiers {
-            shift: true,
-            ..Modifiers::default()
-        };
-        let erase = Erase::from(2);
-        let out = erase_and_type(&mut w.keyboard, &mut w.timing, erase, ";a", &|| Go::Send);
-        assert_eq!(out, Ok(()));
-        let mut keys = crate::keys::backspaces(2);
-        keys.extend(typed_text(";a"));
-        assert_eq!(w.keyboard.sent, [unmodified(w.keyboard.held, keys)]);
-        assert_eq!(w.clipboard.log, [] as [&str; 0]);
-
-        for no in [Go::CallOff, Go::TypedOn, Go::CopyInstead] {
-            let mut w = World::new();
-            let out = erase_and_type(&mut w.keyboard, &mut w.timing, erase, ";a", &|| no);
-            assert_eq!(out, Err(Error::Superseded), "{no:?}");
-            assert_eq!(w.keyboard.sent.len(), 0);
-        }
-    }
-
-    #[test]
-    fn text_typed_over_an_erase_says_when_the_keys_did_not_all_go_out() {
-        for (sent, arrived) in [(0, false), (5, false), (7, true)] {
-            let mut w = World::new();
-            w.keyboard.accept_only = Some(sent);
-            let erase = Erase::from(2);
-            let out = erase_and_type(&mut w.keyboard, &mut w.timing, erase, ";a", &|| Go::Send);
-            assert_eq!(out.is_ok(), arrived, "{sent} of 8");
-        }
+        assert_eq!(w.keyboard.held_for, [ERASE_CHORD_HOLD]);
     }
 
     #[test]
@@ -872,7 +809,7 @@ mod tests {
         let mut w = World::new();
         let out = asked_twice(&mut w, [Go::TypedOn, Go::Send]);
         assert_eq!(out, Err(Error::Superseded), "typed before them: no erase");
-        assert_eq!(w.keyboard.sent.len(), 0);
+        assert!(w.keyboard.sent.is_empty());
         assert_eq!(w.clipboard.log, ["snapshot", "transient:2", "restore"]);
     }
 

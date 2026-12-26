@@ -4,6 +4,8 @@
 //! types, so they are unit-tested on every OS. The Windows code in `windows::keyboard`,
 //! `windows::target` and `windows::window_style` only asks the OS for facts and passes them in.
 
+use std::sync::{Mutex, PoisonError};
+
 use crate::keys::{Key, KeyEvent, Modifier, Modifiers};
 
 // Virtual-key codes (`winuser.h`). Plain numbers: the Windows constants are checked against these
@@ -52,25 +54,17 @@ pub struct VirtualKey {
     pub vk: u16,
     /// The key is on the extended part of the keyboard (`Insert`, `Win`, right `Ctrl`/`Alt`).
     pub extended: bool,
-    /// The UTF-16 unit to type (`KEYEVENTF_UNICODE`) instead of a key; `vk` is then 0, as
-    /// `SendInput` asks.
-    pub unit: Option<u16>,
 }
 
 const fn plain(vk: u16) -> VirtualKey {
     VirtualKey {
         vk,
         extended: false,
-        unit: None,
     }
 }
 
 const fn extended(vk: u16) -> VirtualKey {
-    VirtualKey {
-        vk,
-        extended: true,
-        unit: None,
-    }
+    VirtualKey { vk, extended: true }
 }
 
 /// The left and right physical keys of `modifier`.
@@ -95,11 +89,6 @@ pub const fn key_to_vk(key: Key) -> VirtualKey {
         Key::Tab => plain(VK_TAB),
         Key::Enter => plain(VK_RETURN),
         Key::C => plain(VK_C),
-        Key::Unit(unit) => VirtualKey {
-            vk: 0,
-            extended: false,
-            unit: Some(unit),
-        },
         Key::Mask => plain(VK_MASK),
     }
 }
@@ -191,6 +180,31 @@ pub fn up_to_last_press(sequence: &[(VirtualKey, bool)]) -> usize {
         .iter()
         .rposition(|&(_, press)| press)
         .map_or(0, |last| last + 1)
+}
+
+/// The releases of a chord that is held down for a slow app
+/// ([`Keyboard::send_held`](crate::pipeline::Keyboard::send_held)). Whoever takes them sends them:
+/// the sender when the hold is over, or before that the typing hook at the user's next key, which
+/// would be `Ctrl` and that key otherwise.
+#[derive(Debug, Default)]
+pub struct HeldChord(Mutex<Vec<(VirtualKey, bool)>>);
+
+impl HeldChord {
+    /// No chord held.
+    pub const fn new() -> Self {
+        Self(Mutex::new(Vec::new()))
+    }
+
+    /// The chord is down; `releases` let go of it.
+    pub fn hold(&self, releases: &[(VirtualKey, bool)]) {
+        *self.0.lock().unwrap_or_else(PoisonError::into_inner) = releases.to_vec();
+    }
+
+    /// The releases still to be sent, empty once taken. The lock is free again when this returns:
+    /// Windows calls the typing hook while keys are being sent.
+    pub fn take(&self) -> Vec<(VirtualKey, bool)> {
+        std::mem::take(&mut *self.0.lock().unwrap_or_else(PoisonError::into_inner))
+    }
 }
 
 /// Whether the press of the last key of `sequence` that is no modifier was among the first
@@ -772,14 +786,6 @@ mod tests {
         assert_eq!(key_to_vk(Key::Insert), extended(0x2D));
         assert_eq!(key_to_vk(Key::Left), extended(0x25));
         assert_eq!(key_to_vk(Key::Mask), plain(0xE8));
-        assert_eq!(
-            key_to_vk(Key::Unit(0x3B)),
-            VirtualKey {
-                vk: 0,
-                extended: false,
-                unit: Some(0x3B)
-            }
-        );
         assert_eq!(key_to_vk(Key::Backspace), plain(0x08));
         assert_eq!(key_to_vk(Key::Tab), plain(0x09));
         assert_eq!(key_to_vk(Key::Enter), plain(0x0D));
@@ -935,6 +941,20 @@ mod tests {
         assert_eq!(left_down(&seq, 3), [plain(VK_LCONTROL)]);
         assert_eq!(left_down(&seq, 4), []);
         assert_eq!(left_down(&seq, 99), []);
+    }
+
+    #[test]
+    fn the_releases_of_a_held_chord_are_taken_once() {
+        static CHORD: HeldChord = HeldChord::new();
+        assert_eq!(CHORD.take(), []);
+        let releases = [(plain(VK_V), false), (plain(VK_LCONTROL), false)];
+        CHORD.hold(&releases);
+        assert_eq!(CHORD.take(), releases);
+        assert_eq!(
+            CHORD.take(),
+            [],
+            "the sender finds nothing left to let go of"
+        );
     }
 
     #[test]

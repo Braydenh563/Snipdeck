@@ -462,10 +462,14 @@ where
         let Route::Paste { .. } = route else {
             return false;
         };
-        // The expansion's own paste may still be on its way: an app that reads the clipboard late
-        // would put the text in after it was erased.
+        // The expansion's own paste may still be putting the user's clipboard back: this one
+        // would snapshot the expansion text as theirs and leave it there.
         self.begin_use();
         let aimed = self.model.target();
+        let Some(payload) = Payload::new(vec![Data::Text(fired.trigger.as_str().to_owned())])
+        else {
+            return false;
+        };
         let mut erase = Erase::in_app(
             last.inserted.chars.saturating_sub(1),
             aimed.map(|t| t.app.as_str()),
@@ -478,39 +482,19 @@ where
                 || in_front(target.as_ref(), aimed),
             )
         };
-        let code = fired.trigger.as_str();
-        let typed_back = pipeline::erase_and_type(
-            &mut self.services.keyboard,
-            &mut self.services.timing,
-            erase,
-            code,
-            &proceed,
-        );
-        if matches!(
-            typed_back,
-            Err(pipeline::Error::PartialInput { sent: 1.., .. })
-        ) {
-            // The expansion may be gone and its code not there: copied and said, as for any use.
-            self.copy_code_of_cut_undo(code, &route);
-        }
-        typed_back.is_ok()
-    }
-
-    fn copy_code_of_cut_undo(&mut self, code: &str, route: &Route) {
-        let Some(payload) = Payload::new(vec![Data::Text(code.to_owned())]) else {
-            return;
-        };
         let mut env = Env {
             clipboard: &mut self.services.clipboard,
             keyboard: &mut self.services.keyboard,
             timing: &mut self.services.timing,
         };
-        let copy = Route::Copy(CopyReason::NoTarget);
-        if pipeline::use_item_erasing(&mut env, &payload, UseMode::Copy, &copy, 0, &|| true).is_ok()
-        {
-            let outcome = UseOutcome::CopiedInstead(PasteFailure::PartlySent);
-            self.show_toast(toast::after_use(outcome, route, None));
+        // The Backspaces go out once the clipboard holds the code, and the paste right behind.
+        let out =
+            pipeline::use_item_erasing(&mut env, &payload, UseMode::Paste, &route, erase, &proceed);
+        // The expansion is erased and its code only on the clipboard: said, as for any use.
+        if let Ok(outcome @ UseOutcome::CopiedInstead(PasteFailure::PartlySent)) = out {
+            self.show_toast(toast::after_use(outcome, &route, None));
         }
+        matches!(out, Ok(UseOutcome::Pasted | UseOutcome::PastedNotRestored))
     }
 
     /// A trigger is being typed: whether a hint with the item's title stands at the caret. The
