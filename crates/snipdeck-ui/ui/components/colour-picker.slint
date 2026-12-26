@@ -158,12 +158,15 @@ export component ColourPicker inherits Rectangle {
         return floor(at / root.columns) * (root.cell + root.gap);
     }
 
-    height: root.editing ? editor.preferred-height : root.grid-height + Space.s2 + more.preferred-height;
+    height: root.editing ? editor.preferred-height : root.grid-height + Space.s2 + more.height;
     forward-focus: scope;
 
-    if !root.editing: Rectangle {
+    // Declared before "More colours…", so Tab reaches the colours first; the keyboard's scope is inside the group, so
+    // that a reader finds the group when it has the focus.
+    Rectangle {
         y: 0px;
-        height: root.grid-height;
+        height: root.editing ? 0px : root.grid-height;
+        visible: !root.editing;
         accessible-role: radio-group;
         accessible-label: root.label;
         // The reader's focus is the checked cell ("no colour" is the first), so the arrows' change is spoken.
@@ -213,13 +216,47 @@ export component ColourPicker inherits Rectangle {
             show-focus: scope.has-focus && root.at == 10 + root.quick;
             clicked => { root.pick(root.custom); }
         }
+
+        scope := FocusScope {
+            width: 0px;
+            height: 0px;
+            enabled: !root.editing;
+            focus-on-click: false;
+            key-pressed(event) => {
+                if (event.text == Key.RightArrow || event.text == Key.DownArrow) {
+                    root.step(root.at + 1);
+                    return accept;
+                }
+                if (event.text == Key.LeftArrow || event.text == Key.UpArrow) {
+                    root.step(root.at - 1);
+                    return accept;
+                }
+                if (event.text == Key.Home) {
+                    root.step(0);
+                    return accept;
+                }
+                if (event.text == Key.End) {
+                    root.step(root.count - 1);
+                    return accept;
+                }
+                if (!root.apply-on-arrow && (event.text == Key.Return || event.text == " ")) {
+                    root.pick(root.value(root.at));
+                    return accept;
+                }
+                return reject;
+            }
+            focus-changed-event => {
+                if (!self.has-focus) {
+                    root.moved = -1;
+                }
+            }
+        }
     }
 
     more := Button {
         x: 0px;
         y: root.grid-height + Space.s2;
         width: self.preferred-width;
-        height: self.preferred-height;
         visible: !root.editing;
         enabled: !root.editing;
         variant: ButtonVariant.ghost;
@@ -247,41 +284,6 @@ export component ColourPicker inherits Rectangle {
                 root.editing = false;
                 HuePick.picking = false;
                 more.focus();
-            }
-        }
-    }
-
-    scope := FocusScope {
-        width: 0px;
-        height: 0px;
-        enabled: !root.editing;
-        focus-on-click: false;
-        key-pressed(event) => {
-            if (event.text == Key.RightArrow || event.text == Key.DownArrow) {
-                root.step(root.at + 1);
-                return accept;
-            }
-            if (event.text == Key.LeftArrow || event.text == Key.UpArrow) {
-                root.step(root.at - 1);
-                return accept;
-            }
-            if (event.text == Key.Home) {
-                root.step(0);
-                return accept;
-            }
-            if (event.text == Key.End) {
-                root.step(root.count - 1);
-                return accept;
-            }
-            if (!root.apply-on-arrow && (event.text == Key.Return || event.text == " ")) {
-                root.pick(root.value(root.at));
-                return accept;
-            }
-            return reject;
-        }
-        focus-changed-event => {
-            if (!self.has-focus) {
-                root.moved = -1;
             }
         }
     }

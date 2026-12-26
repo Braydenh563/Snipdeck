@@ -134,7 +134,7 @@ fn the_bulk_bar_colours_the_marked_rows_and_no_label_clears_it() {
     w.ctl.panel_mark(2, SelectMode::Toggle);
     w.ctl.bulk_open_colour();
     let menu = w.ctl.view().choose_menu.expect("colours");
-    assert_eq!(menu.entries.len(), 9, "no label and eight colours");
+    assert_eq!(menu.entries.len(), 10, "no label and nine colours");
     // Entry 6 is Red (no label, then blue teal green amber orange red).
     w.ctl.choose_item_menu(6);
     let rows = w.ctl.view().rows;
@@ -2576,4 +2576,34 @@ fn sensitive_in_the_item_menu_is_off_with_several_rows_marked() {
         entries[at],
         ItemMenuEntry::Sensitive { enabled: false, .. }
     ));
+}
+
+#[test]
+fn a_custom_colour_label_in_use_is_offered_and_survives_duplicate_and_undo() {
+    let mut w = world();
+    let custom = snipdeck_core::Colour::Custom([0x3a, 0x7b, 0xd5]);
+    w.ctl.label_items(&[w.ids[0]], Some(custom));
+
+    // It is offered after the nine named ones, so that a second item can have the same colour.
+    w.ctl.panel_mark(1, SelectMode::Toggle);
+    w.ctl.panel_mark(2, SelectMode::Toggle);
+    w.ctl.bulk_open_colour();
+    let menu = w.ctl.view().choose_menu.expect("colours");
+    assert_eq!(
+        menu.entries.len(),
+        11,
+        "no label, nine named and one custom"
+    );
+    w.ctl.choose_item_menu(10);
+    let rows = w.ctl.view().rows;
+    assert_eq!(rows[1].label, Some(custom));
+    assert_eq!(rows[2].label, Some(custom));
+
+    w.ctl.toast_action();
+    let rows = w.ctl.view().rows;
+    assert_eq!(rows[0].label, Some(custom), "from before the bulk action");
+    assert_eq!(rows[1].label, None, "Undo puts the old label back");
+
+    w.ctl.duplicate_row(0);
+    assert_eq!(w.ctl.view().rows[1].label, Some(custom));
 }

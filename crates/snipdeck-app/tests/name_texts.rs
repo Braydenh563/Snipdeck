@@ -36,7 +36,7 @@ fn in_english_the_globals_give_the_english_words() {
         assert_eq!(
             labels,
             [
-                "Blue", "Teal", "Green", "Amber", "Orange", "Red", "Violet", "Slate"
+                "Blue", "Teal", "Green", "Amber", "Orange", "Red", "Rose", "Violet", "Slate"
             ]
         );
         // One name per hue: a label is named by its palette key.

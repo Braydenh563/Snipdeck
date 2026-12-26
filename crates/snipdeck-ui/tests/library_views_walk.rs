@@ -346,7 +346,7 @@ fn tag_manager(width: u32, height: u32, scale: f32, dark: bool, hc: bool) -> Har
 }
 
 #[test]
-fn the_tag_colour_dialog_keeps_all_nine_choices_inside_its_card() {
+fn the_tag_colour_dialog_keeps_all_ten_choices_inside_its_card() {
     let mut problems: Vec<String> = Vec::new();
     // The Tag manager's minimum is 360 x 280; the preferred width is 440.
     for (width, height) in [(360_u32, 420_u32), (440, 520), (800, 700)] {
@@ -360,8 +360,8 @@ fn the_tag_colour_dialog_keeps_all_nine_choices_inside_its_card() {
                     .into_iter()
                     .filter(|b| b.role == Role::RadioButton)
                     .collect();
-                if swatches.len() != 9 {
-                    problems.push(format!("{at}: {} choices instead of 9", swatches.len()));
+                if swatches.len() != 10 {
+                    problems.push(format!("{at}: {} choices instead of 10", swatches.len()));
                     continue;
                 }
                 let card = f32::min(384.0 * scale, width as f32 - 32.0);

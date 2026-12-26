@@ -1830,8 +1830,8 @@ ui_tests! {
         ui.show().expect("show");
         settle();
         let wanted = ui.get_wanted_height();
-        // Less than the 440 px every editor used to ask for, more than a bare footer.
-        assert!(wanted > 150.0 && wanted < 440.0, "{wanted}");
+        // The form's own height, not a fixed one: the colours have a "More colours…" row under them.
+        assert!(wanted > 150.0 && wanted < 480.0, "{wanted}");
     }
 
     fn the_wanted_height_grows_with_the_last_board_notice() {
