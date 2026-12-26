@@ -1626,7 +1626,9 @@ fn the_group_colour_picker_keeps_its_buttons_inside_small_windows() {
                 .map(|b| b.y + b.h)
                 .fold(None, |a: Option<f32>, b| Some(a.map_or(b, |a| a.max(b))));
             if bottom.is_none_or(|b| b > height as f32) {
-                problems.push(format!("{width}x{height} @{scale}: {label} ends at {bottom:?}"));
+                problems.push(format!(
+                    "{width}x{height} @{scale}: {label} ends at {bottom:?}"
+                ));
             }
         }
     }
