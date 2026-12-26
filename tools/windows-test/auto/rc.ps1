@@ -166,13 +166,20 @@ function Open-RcSettings($Ctx) {
     if ($w.Count -gt 0) { return }
     if (@(Get-AutoWindows -ProcessId $Ctx.App.proc.Id -TitleLike '* - Snipdeck').Count -eq 0) {
         $had = [bool](Get-RcPanel $Ctx)
-        if (-not $had) {
+        # Two starts at most. A docked Panel folded to its tab counts as up for Snipdeck but is not seen by Get-RcPanel:
+        # then the first start opens Main already.
+        $main = $false
+        for ($i = 0; $i -lt 2 -and -not $main; $i++) {
+            $shown = [bool](Get-RcPanel $Ctx)
             Start-AutoAppAgain $Ctx $Ctx.App.norm.argList
-            if (-not (Wait-RcPanel $Ctx $true 10000)) { throw 'a second start did not show the Panel' }
+            for ($t = 0; $t -lt 50 -and -not $main; $t++) {
+                $main = @(Get-AutoWindows -ProcessId $Ctx.App.proc.Id -TitleLike '* - Snipdeck').Count -gt 0
+                if (-not $main -and -not $shown -and (Get-RcPanel $Ctx)) { break }
+                if (-not $main) { Wait-Auto 200 }
+            }
         }
-        Start-AutoAppAgain $Ctx $Ctx.App.norm.argList
-        if (-not (Wait-AutoWindow -ProcessId $Ctx.App.proc.Id -TitleLike '* - Snipdeck' -TimeoutMs 10000)) { throw 'the Main window did not open' }
-        if (-not $had) { $null = Set-RcPanel $Ctx $false }
+        if (-not $main) { throw 'the Main window did not open' }
+        if (-not $had -and (Get-RcPanel $Ctx)) { $null = Set-RcPanel $Ctx $false }
     }
     Assert-RcPress $Ctx 'Settings' 'Button' 6000 '* - Snipdeck'
     if (-not (Wait-AutoWindow -ProcessId $Ctx.App.proc.Id -TitleLike 'Settings' -TimeoutMs 6000)) { throw 'Settings did not open' }

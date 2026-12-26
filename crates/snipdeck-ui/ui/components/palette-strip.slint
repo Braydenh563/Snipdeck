@@ -69,14 +69,28 @@ export component PaletteStrip inherits Rectangle {
 
         touch := TouchArea {
             mouse-cursor: MouseCursor.pointer;
+            // Pressed here: a release alone is not a click (see ItemCard).
+            property <bool> left-down;
             pointer-event(event) => {
+                if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+                    self.left-down = true;
+                    return;
+                }
+                if (event.kind == PointerEventKind.cancel) {
+                    self.left-down = false;
+                    return;
+                }
                 if (event.kind != PointerEventKind.up) {
                     return;
                 }
                 if (event.button == PointerEventButton.right) {
                     root.menu-requested();
-                } else if (event.button == PointerEventButton.left && touch.mouse-x >= 0 && touch.mouse-x <= touch.width && touch.mouse-y >= 0 && touch.mouse-y <= touch.height) {
-                    root.use(i, event.modifiers.shift);
+                } else if (event.button == PointerEventButton.left) {
+                    let pressed = self.left-down;
+                    self.left-down = false;
+                    if (pressed && touch.mouse-x >= 0 && touch.mouse-x <= touch.width && touch.mouse-y >= 0 && touch.mouse-y <= touch.height) {
+                        root.use(i, event.modifiers.shift);
+                    }
                 }
             }
             changed has-hover => {

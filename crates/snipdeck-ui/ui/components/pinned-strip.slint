@@ -90,10 +90,18 @@ component PinnedChip inherits Rectangle {
     }
 
     touch := TouchArea {
+        // Pressed here: a release alone is not a click (see ItemCard).
+        property <bool> left-down;
         pointer-event(event) => {
-            if (event.kind == PointerEventKind.up) {
+            if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+                self.left-down = true;
+            } else if (event.kind == PointerEventKind.cancel) {
+                self.left-down = false;
+            } else if (event.kind == PointerEventKind.up) {
                 if (event.button == PointerEventButton.left) {
-                    if (touch.mouse-x >= 0 && touch.mouse-x <= touch.width && touch.mouse-y >= 0 && touch.mouse-y <= touch.height) {
+                    let pressed = self.left-down;
+                    self.left-down = false;
+                    if (pressed && touch.mouse-x >= 0 && touch.mouse-x <= touch.width && touch.mouse-y >= 0 && touch.mouse-y <= touch.height) {
                         if (event.modifiers.shift) {
                             root.copy();
                         } else {
