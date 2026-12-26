@@ -1,0 +1,77 @@
+name: Windows trial (temporary)
+
+# Trial branch only, never merged. Runs the automatic steps of the 1.0 Windows check (tools/windows-test,
+# -Mode release) against the real app on a Windows desktop. The owner approved this on 2026-12-26.
+on:
+  push:
+    branches: [claude/windows-trial]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-trial
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: never
+  CARGO_INCREMENTAL: 0
+  CARGO_BUILD_JOBS: 2
+
+jobs:
+  check:
+    name: 1.0 check (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 170
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: server-fast, os: windows-latest, fast: true }
+          - { name: win11-fast, os: windows-11-arm, fast: true }
+          - { name: server-release, os: windows-latest, fast: false }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Quicker build settings
+        if: matrix.fast
+        shell: bash
+        run: |
+          echo CARGO_PROFILE_RELEASE_LTO=off >> "$GITHUB_ENV"
+          echo CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 >> "$GITHUB_ENV"
+          echo CARGO_PROFILE_RELEASE_OPT_LEVEL=1 >> "$GITHUB_ENV"
+          echo CARGO_PROFILE_RELEASE_DEBUG=0 >> "$GITHUB_ENV"
+      - id: exe
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            target/release/*.exe
+            target/release/*.dll
+          key: trial-exe-${{ matrix.name }}-${{ hashFiles('crates/**', 'Cargo.lock', 'Cargo.toml') }}
+      - name: Build as the wizard does
+        if: steps.exe.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          rustup toolchain install
+          time cargo build --release --locked
+          ls -l target/release/*.exe target/release/*.dll
+      - if: steps.exe.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            target/release/*.exe
+            target/release/*.dll
+          key: trial-exe-${{ matrix.name }}-${{ hashFiles('crates/**', 'Cargo.lock', 'Cargo.toml') }}
+      - name: Run the check
+        shell: powershell
+        timeout-minutes: 50
+        run: .\tools\windows-trial\drive.ps1
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: check-${{ matrix.name }}
+          path: |
+            spikes-results/**
+            trial-out/**
+          retention-days: 14

@@ -1,0 +1,44 @@
+# Trial only: runs the 1.0 check without a person. The wizard and its automatic steps are used unchanged; only what
+# asks a person is answered here: Enter where Enter is the default, "skip" on a step that needs a person or was not sure.
+$ErrorActionPreference = 'Stop'
+$root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
+$out = Join-Path $root 'trial-out'
+$null = New-Item -ItemType Directory -Force -Path (Join-Path $out 'screens')
+$os = Get-CimInstance Win32_OperatingSystem
+"Windows: $($os.Caption) $($os.Version) $($os.OSArchitecture), session $((Get-Process -Id $PID).SessionId)"
+
+try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "resolution not changed: $($_.Exception.Message)" }
+Add-Type -AssemblyName System.Windows.Forms
+"Screen: $([System.Windows.Forms.Screen]::PrimaryScreen.Bounds)"
+# Edge's first-start pages would cover the test page.
+$edge = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge'
+$null = New-Item -Path $edge -Force
+Set-ItemProperty $edge HideFirstRunExperience 1 -Type DWord
+Get-Process ServerManager -ErrorAction SilentlyContinue | Stop-Process -Force
+(New-Object -ComObject Shell.Application).MinimizeAll()
+
+$src = [IO.File]::ReadAllText((Join-Path $root 'tools\windows-test\run-tests.ps1'))
+$mark = 'try { $script:CtrlCWas = [Console]::TreatControlCAsInput'
+$at = $src.IndexOf($mark)
+if ($at -lt 0) { throw 'the main part of the wizard was not found' }
+$at = $src.LastIndexOf("try {", $at - 1)
+$answers = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'answers.ps1'))
+$copy = Join-Path $root 'tools\windows-test\run-tests.trial.ps1'
+[IO.File]::WriteAllText($copy, $src.Substring(0, $at) + $answers + "`r`n" + $src.Substring($at), (New-Object Text.UTF8Encoding $true))
+
+$ps = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
+$log = Join-Path $out 'wizard.txt'
+$rec = Start-Process $ps -PassThru -WindowStyle Hidden -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSScriptRoot\record.ps1`"", '-Dir', "`"$out\screens`"")
+$cmd = "Start-Transcript -LiteralPath '$log' | Out-Null; & '$copy' -Mode release -Auto -SkipPrereqs; Stop-Transcript | Out-Null"
+$p = Start-Process $ps -PassThru -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', "`"$cmd`"")
+$null = $p.Handle
+$ended = $p.WaitForExit(45 * 60 * 1000)
+if (-not $ended) { 'the wizard did not end in 45 minutes'; Stop-Process -Id $p.Id -Force }
+Stop-Process -Id $rec.Id -Force -ErrorAction SilentlyContinue
+if (Test-Path $log) { Get-Content -LiteralPath $log -Encoding UTF8 }
+
+$state = Join-Path $root 'spikes-results\current\state.json'
+if (-not (Test-Path $state)) { throw 'the wizard left no results' }
+$r = (Get-Content -Raw -LiteralPath $state | ConvertFrom-Json).results
+"`n==== RESULTS ===="
+foreach ($k in $r.PSObject.Properties) { '{0} | {1} | {2}' -f $k.Name, $k.Value.status, $k.Value.note }
