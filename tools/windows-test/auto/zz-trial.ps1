@@ -35,6 +35,39 @@ public static class TrialKeys {
         else for (int i = 0; i < count; i++) { INPUT[] a = new INPUT[] { Ev(8, false), Ev(8, true) }; ok += SendInput(2, a, Marshal.SizeOf(typeof(INPUT))); Exact(gap); }
         return ok;
     }
+    [DllImport("user32.dll")] static extern short VkKeyScanW(char c);
+    [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, IntPtr p);
+    [StructLayout(LayoutKind.Sequential)] struct GUI { public int size; public uint flags; public IntPtr active, focus, capture, menu, move, caret; public int l, t, r, b; }
+    [DllImport("user32.dll")] static extern bool GetGUIThreadInfo(uint t, ref GUI g);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassNameW(IntPtr h, System.Text.StringBuilder b, int n);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr SendMessageTimeoutW(IntPtr h, uint m, IntPtr w, IntPtr l, uint f, uint ms, out IntPtr r);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, EntryPoint = "SendMessageTimeoutW")] static extern IntPtr SendText(IntPtr h, uint m, IntPtr w, string l, uint f, uint ms, out IntPtr r);
+    [DllImport("user32.dll")] static extern short GetAsyncKeyState(int vk);
+    // Waits for Ctrl to go down (Snipdeck's paste) and types letter at that moment, as a person who types on.
+    public static string TypeDuringPaste(ushort letter) {
+        Stopwatch w = Stopwatch.StartNew();
+        while (GetAsyncKeyState(0x11) >= 0) { if (w.ElapsedMilliseconds > 3000) return "Ctrl never seen"; Thread.SpinWait(20); }
+        One(letter, false); bool still = GetAsyncKeyState(0x11) < 0; One(letter, true); return still ? "Ctrl still down" : "Ctrl let go of";
+    }
+    public static string Focus() { GUI g = new GUI(); g.size = Marshal.SizeOf(typeof(GUI)); GetGUIThreadInfo(GetWindowThreadProcessId(GetForegroundWindow(), IntPtr.Zero), ref g); System.Text.StringBuilder b = new System.Text.StringBuilder(80); GetClassNameW(g.focus, b, 80); return b.ToString(); }
+    // Types text after the erase: how 1: one send for each letter, gap ms apart; 2: real keys in one send.
+    public static void TypeOver(int count, int settle, int how, int gap, string text) {
+        Erase(count, 0, 5001); Exact(settle); System.Collections.Generic.List<INPUT> l = new System.Collections.Generic.List<INPUT>();
+        foreach (char c in text) {
+            if (how == 1) { INPUT d = Ev(0, false), u = Ev(0, true); d.ki.scan = c; u.ki.scan = c; d.ki.flags = 4; u.ki.flags = 6; l.Add(d); l.Add(u); Send(l); Exact(gap); }
+            else { ushort k = (ushort)(VkKeyScanW(c) & 0xFF); l.Add(Ev(k, false)); l.Add(Ev(k, true)); }
+        }
+        Send(l);
+    }
+    // By messages to the edit control: select the count characters before the caret, put text there.
+    public static string ByMessage(int count, string text) {
+        GUI g = new GUI(); g.size = Marshal.SizeOf(typeof(GUI)); GetGUIThreadInfo(GetWindowThreadProcessId(GetForegroundWindow(), IntPtr.Zero), ref g);
+        IntPtr r; if (SendMessageTimeoutW(g.focus, 0xB0, IntPtr.Zero, IntPtr.Zero, 2, 2000, out r) == IntPtr.Zero) return "no EM_GETSEL";
+        int end = (int)((r.ToInt64() >> 16) & 0xFFFF); if (end < count) return "caret at " + end;
+        SendMessageTimeoutW(g.focus, 0xB1, new IntPtr(end - count), new IntPtr(end), 2, 2000, out r);
+        return SendText(g.focus, 0xC2, new IntPtr(1), text, 2, 2000, out r) == IntPtr.Zero ? "no EM_REPLACESEL" : "";
+    }
     static void Send(System.Collections.Generic.List<INPUT> l) { INPUT[] a = l.ToArray(); if (a.Length > 0) SendInput((uint)a.Length, a, Marshal.SizeOf(typeof(INPUT))); l.Clear(); }
     // Selects count characters (left: Backspaces instead), deletes them if del, then settle ms later (-1: in the
     // same call) sends Ctrl+V, Ctrl up hold ms after V (0: in the same call), or types text.
@@ -74,18 +107,20 @@ function Get-TrialReplace($Ctx) {
     Set-Clipboard -Value 'Text of Check Two: 7350.'
     $long = 'Text of Check Two: 7350.'
     # name, what is replaced, select, delete, settle, hold, text to type
-    foreach ($v in @('select, delete, 30, V', ';qx', $true, $true, 30, 0, ''), @('select, delete, 30, V held 30', ';qx', $true, $true, 30, 30, ''), @('select, delete, 100, V', ';qx', $true, $true, 100, 0, ''), @('select, V in one call', ';qx', $true, $false, -1, 0, ''), @('select, 30, V', ';qx', $true, $false, 30, 0, ''), @('Backspaces, 30, V', ';qx', $false, $true, 30, 0, ''), @('long: select, delete, type', $long, $true, $true, -1, 0, ';qx'), @('long: select, type', $long, $true, $false, -1, 0, ';qx')) {
+    foreach ($v in @('select, delete, 30, V', ';qx', $true, $true, 30, 0, ''), @('select, delete, 30, V held 30', ';qx', $true, $true, 30, 30, ''), @('select, delete, 30, V held 100', ';qx', $true, $true, 30, 100, ''), @('long: select, delete, 30, V held 100', $long, $true, $true, 30, 100, ''), @('long: letters 20 apart', $long, 1, 0, 0, 0, ';qx'), @('long: real keys', $long, 2, 0, 0, 0, ';qx'), @('long: by message', $long, 3, 0, 0, 0, ';qx')) {
         $seen = @{}
-        for ($i = 0; $i -lt 30; $i++) {
+        for ($i = 0; $i -lt 20; $i++) {
             $script:AutoState.Deadline = (Get-Date).AddSeconds(150)
             $np = Enter-RcNotepad $Ctx 'word '
-            Send-AutoTyped $v[1]; Wait-Auto 150
-            [TrialKeys]::Replace($v[1].Length, $v[2], $v[3], $v[4], $v[5], $v[6])
+            Send-AutoTyped $v[1]; Wait-Auto 150; $n = $v[1].Length; $more = ''
+            if ($v[2] -is [bool]) { [TrialKeys]::Replace($n, $v[2], $v[3], $v[4], $v[5], $v[6]) }
+            elseif ($v[2] -eq 3) { $more = " $([TrialKeys]::Focus()) $([TrialKeys]::ByMessage($n, $v[6]))" }
+            else { [TrialKeys]::TypeOver($n, 30, $v[2], 20, $v[6]) }
             Wait-Auto 1500
-            $k = "'$(Read-RcNotepad $np)'"
+            $k = "'$(Read-RcNotepad $np)'$more"
             $seen[$k] = 1 + [int]$seen[$k]
         }
-        'replace, {0,-30} {1}' -f $v[0], (($seen.GetEnumerator() | Sort-Object Value -Descending | ForEach-Object { "$($_.Value)x $($_.Key)" }) -join '  ')
+        'replace, {0,-36} {1}' -f $v[0], (($seen.GetEnumerator() | Sort-Object Value -Descending | ForEach-Object { "$($_.Value)x $($_.Key)" }) -join '  ')
     }
 }
 function Switch-TrialReadingOrder($Np) {
@@ -145,9 +180,17 @@ function Invoke-RcTriggerHeld($Ctx) {
         [IO.File]::WriteAllLines($out, $lines)
     }
     [IO.File]::WriteAllLines($out, $lines)
-    try { $lines += @(Get-TrialReplace $Ctx) } catch { $lines += "replace: $_" }
+    # W typed in the middle of the paste must not become Ctrl+W, which closes the tab.
+    $seen = @{}
+    for ($i = 0; $i -lt 20; $i++) {
+        $script:AutoState.Deadline = (Get-Date).AddSeconds(150)
+        $np = Enter-RcNotepad $Ctx 'word '; Send-AutoTyped $script:RcTrigger; $c = [TrialKeys]::TypeDuringPaste(0x57)
+        Wait-Auto 2500
+        $k = "$c '$(Read-RcNotepad $np)'"; $seen[$k] = 1 + [int]$seen[$k]
+    }
+    $lines += 'app, w typed during its paste: ' + (($seen.GetEnumerator() | Sort-Object Value -Descending | ForEach-Object { "$($_.Value)x $($_.Key)" }) -join '  ')
     [IO.File]::WriteAllLines($out, $lines)
-    try { $lines += @(Get-TrialReadingOrder $Ctx) } catch { $lines += "reading order: $_" }
+    try { $lines += @(Get-TrialReplace $Ctx) } catch { $lines += "replace: $_" }
     [IO.File]::WriteAllLines($out, $lines)
     $lines | ForEach-Object { Write-Host "  [trial] $_" }
     return (& $script:TrialHeld $Ctx)

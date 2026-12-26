@@ -30,6 +30,13 @@ function Test-TrialExplorerEntry([string]$File) {
     if (-not $row) { Write-Host "  no row for $base in the folder"; Close-AutoWindow $w.Hwnd; return $false }
     Invoke-AutoRightClick ($row.Rect.L + 40) ([int](($row.Rect.T + $row.Rect.B) / 2))
     Start-Sleep -Seconds 3
+    # Server and Windows 10 have only the full menu: a right-click that opened nothing is made again.
+    if ([Environment]::OSVersion.Version.Build -lt 22000 -and -not @(Get-AutoWindows -ClassName '#32768').Count) {
+        Write-Host '  no menu came: right-click again'
+        $null = Set-AutoForeground $w.Hwnd; Start-Sleep -Seconds 2
+        Invoke-AutoRightClick ($row.Rect.L + 40) ([int](($row.Rect.T + $row.Rect.B) / 2))
+        Start-Sleep -Seconds 4
+    }
     if (-not @(Get-AutoWindows -ClassName '#32768').Count) {
         # Windows 11 shows its short menu first; its "Show more options" opens the full one.
         Write-Host '  the short menu is open: Show more options'

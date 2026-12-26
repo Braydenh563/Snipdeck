@@ -315,7 +315,7 @@ function Invoke-TrialNarrator($Ctx) {
     if (-not (Get-Process Narrator -ErrorAction SilentlyContinue)) { throw 'Narrator did not start' }
     try {
         Wait-Auto 8000
-        foreach ($w in @(Get-AutoWindows -TitleLike '*Narrator*')) { Write-Host "  [trial] Narrator window '$($w.Title)' ($($w.Class))"; if ($w.Class -eq '#32770') { Write-Host "  [trial] it holds: $(@(Get-AutoUiaElements $w.Hwnd 40 | ForEach-Object { "$($_.Type) '$($_.Name)'" }) -join '; ')"; $null = Invoke-AutoUiaPress $w.Hwnd 'OK' 'Button' } elseif ($w.Class -ne 'Shell_TrayWnd') { Close-AutoWindow $w.Hwnd } }
+        foreach ($w in @(Get-AutoWindows -TitleLike '*Narrator*')) { Write-Host "  [trial] Narrator window '$($w.Title)' ($($w.Class))"; if ($w.Class -eq '#32770') { Write-Host "  [trial] it holds: $(@(Get-AutoUiaElements $w.Hwnd 40 | ForEach-Object { "$($_.Type) '$($_.Name)'" }) -join '; ')"; $null = Set-AutoForeground $w.Hwnd; Wait-Auto 500; Send-AutoKeys @('Enter'); Wait-Auto 1000; Write-Host "  [trial] after Enter it is there: $([bool]@(Get-AutoWindows | Where-Object { $_.Hwnd -eq $w.Hwnd }).Count)" } elseif ($w.Class -ne 'Shell_TrayWnd') { Close-AutoWindow $w.Hwnd } }
         Wait-Auto 1500
         $null = Enter-RcNotepad $Ctx
         Send-AutoKeys @('Ctrl+Shift+Space'); Wait-Auto 2500
