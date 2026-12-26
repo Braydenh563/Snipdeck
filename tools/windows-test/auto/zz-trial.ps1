@@ -8,21 +8,16 @@ public static class TrialKeys {
     [DllImport("user32.dll", SetLastError = true)] static extern uint SendInput(uint n, INPUT[] i, int size);
     [DllImport("user32.dll")] static extern uint MapVirtualKeyW(uint c, uint t);
     static INPUT Ev(ushort vk, bool up) { INPUT i = new INPUT(); i.type = 1; i.ki.vk = vk; i.ki.scan = (ushort)MapVirtualKeyW(vk, 0); i.ki.flags = up ? 2u : 0u; return i; }
-    // count Backspaces after wait ms, gap ms apart (0: in one call), then reads for readMs. Returns events taken.
-    public static uint Erase(long edit, int count, int wait, int gap, int readMs) {
-        Thread.Sleep(wait); uint ok = 0; Thread reader = null; bool stop = false;
-        if (readMs > 0) { reader = new Thread(delegate () { while (!stop) SnipAuto.Native.GetText(edit, 1000); }); reader.Start(); }
+    // count Backspaces after wait ms, gap ms apart (0: in one call). Returns events taken.
+    public static uint Erase(int count, int wait, int gap) {
+        Thread.Sleep(wait); uint ok = 0;
         if (gap == 0) { INPUT[] a = new INPUT[count * 2]; for (int i = 0; i < count; i++) { a[2 * i] = Ev(8, false); a[2 * i + 1] = Ev(8, true); } ok = SendInput((uint)a.Length, a, Marshal.SizeOf(typeof(INPUT))); }
         else for (int i = 0; i < count; i++) { INPUT[] a = new INPUT[] { Ev(8, false), Ev(8, true) }; ok += SendInput(2, a, Marshal.SizeOf(typeof(INPUT))); Thread.Sleep(gap); }
-        if (reader != null) { Thread.Sleep(readMs); stop = true; reader.Join(); }
         return ok;
     }
 }
 "@
 function Get-TrialErase($Ctx) {
-    $np = Enter-RcNotepad $Ctx 'word '
-    $edit = @([SnipAuto.Native]::ListChildren($np.Hwnd) | Where-Object { $_.Visible -and @('Edit', 'RichEditD2DPT', 'RICHEDIT50W') -contains $_.ClassName })[0].Hwnd
-    if (-not $edit) { return 'no text field to read' }
     # name, wait before, gap between, code. Nothing reads Notepad until 900 ms after.
     foreach ($v in @('one call', 20, 0, ';qx'), @('one call, 100 first', 100, 0, ';qx'), @('one call, 6 letters', 20, 0, ';qxyzw'), @('5 apart', 20, 5, ';qx'), @('15 apart', 20, 15, ';qx'), @('30 apart', 20, 30, ';qx'), @('one call again', 20, 0, ';qx')) {
         $seen = @{}
@@ -30,7 +25,7 @@ function Get-TrialErase($Ctx) {
             $script:AutoState.Deadline = (Get-Date).AddSeconds(150)
             $np = Enter-RcNotepad $Ctx 'word '
             Send-AutoTyped $v[3]
-            $took = [TrialKeys]::Erase($edit, $v[3].Length, $v[1], $v[2], 0)
+            $took = [TrialKeys]::Erase($v[3].Length, $v[1], $v[2])
             Wait-Auto 900
             $k = "'$(Read-RcNotepad $np)'"; if ($took -ne 2 * $v[3].Length) { $k += " took $took" }
             $seen[$k] = 1 + [int]$seen[$k]
