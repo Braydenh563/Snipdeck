@@ -575,7 +575,7 @@ fn paste_in_pieces<C: Clipboard, K: Keyboard, T: Timing>(
                 match proceed() {
                     Go::Send => {}
                     Go::CopyInstead => return stop_at_key(env, start, sent, gone),
-                    Go::CallOff => return Err(gone),
+                    Go::CallOff | Go::TypedOn => return Err(gone),
                 }
             } else if !(watch.in_front)() {
                 return stop_at_key(env, start, sent, gone);

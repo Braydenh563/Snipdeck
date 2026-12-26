@@ -2,8 +2,8 @@
 //!
 //! Slint's own modifier state is stale in a window that never had keyboard focus (the panel is
 //! non-activating), so the modifiers the user holds when they click are read from the keyboard
-//! hardware state instead. Injection is one `SendInput` call per paste, so no other input can be
-//! interleaved between the events of a chord.
+//! hardware state instead. A chord is one `SendInput` call, so no other input can be
+//! interleaved between its events.
 //!
 //! `SendInput` does **not** report input that UIPI blocked (the Target runs at a higher integrity
 //! level): it still returns the full count. That case is prevented up front, by the elevation

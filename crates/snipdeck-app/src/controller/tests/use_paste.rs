@@ -1121,13 +1121,14 @@ fn a_typed_trigger_backspaces_then_pastes() {
         TypedOutcome::Expanded(UseResult::Done(UseOutcome::Pasted))
     );
     let sent = backspaces_sent(&mut w);
-    assert_eq!(sent.len(), 1, "one injection: erase and paste together");
-    assert!(
-        sent[0].starts_with(&snipdeck_platform::keys::backspaces(4)),
+    assert_eq!(sent.len(), 2, "the paste key follows the Backspaces");
+    assert_eq!(
+        sent[0],
+        snipdeck_platform::keys::backspaces(4),
         "erased first"
     );
     assert!(
-        sent[0].contains(&KeyEvent {
+        sent[1].contains(&KeyEvent {
             key: Key::V,
             down: true
         }),
@@ -1139,6 +1140,38 @@ fn a_typed_trigger_backspaces_then_pastes() {
     );
     w.ctl.drain_paste();
     assert_eq!(uses(&w, w.ids[1]), 1);
+}
+
+#[test]
+fn typing_on_right_after_the_backspaces_still_gets_the_text() {
+    use std::sync::{
+        Arc,
+        atomic::{AtomicUsize, Ordering},
+    };
+    // How often the worker is asked for a use nobody types into; the last time is after the erase.
+    let use_it = |stale_from: usize| {
+        let mut w = typing_world(1, ";two");
+        let fired = typed(&w, ";two");
+        let asked = Arc::new(AtomicUsize::new(0));
+        let count = Arc::clone(&asked);
+        let typed = Typed::new(fired, false, move || {
+            count.fetch_add(1, Ordering::SeqCst) < stale_from
+        });
+        let out = w.ctl.expand_typed(&typed);
+        (
+            out,
+            backspaces_sent(&mut w).len(),
+            asked.load(Ordering::SeqCst),
+        )
+    };
+    let pasted = TypedOutcome::Expanded(UseResult::Done(UseOutcome::Pasted));
+    let (out, sent, asked) = use_it(usize::MAX);
+    assert_eq!((out, sent), (pasted.clone(), 2));
+    let (out, sent, _) = use_it(asked - 1);
+    assert_eq!((out, sent), (pasted.clone(), 2), "the code is gone: paste");
+    let (out, sent, _) = use_it(asked - 2);
+    assert_ne!(out, pasted);
+    assert_eq!(sent, 0, "typed on before the erase: nothing is touched");
 }
 
 #[test]
@@ -1364,8 +1397,8 @@ fn a_prompted_trigger_opens_the_fill_form_and_erases_only_once_it_is_confirmed()
     );
     w.ctl.submit_fill(&["Sam".to_owned()]);
     let sent = backspaces_sent(&mut w);
-    assert_eq!(sent.len(), 1, "erase and paste in one injection");
-    assert!(sent[0].starts_with(&snipdeck_platform::keys::backspaces(3)));
+    assert_eq!(sent.len(), 2, "erase, then paste");
+    assert_eq!(sent[0], snipdeck_platform::keys::backspaces(3));
     w.ctl.drain_paste();
     assert_eq!(uses(&w, w.ids[3]), 1);
 }
@@ -1659,9 +1692,9 @@ fn tab_inserts_and_backspaces_the_prefix() {
         TypedOutcome::Expanded(UseResult::Done(UseOutcome::Pasted))
     );
     let sent = backspaces_sent(&mut w);
-    assert_eq!(sent.len(), 1, "erase and paste in one injection");
-    assert!(sent[0].starts_with(&snipdeck_platform::keys::backspaces(2)));
-    assert!(sent[0].contains(&KeyEvent {
+    assert_eq!(sent.len(), 2, "erase, then paste");
+    assert_eq!(sent[0], snipdeck_platform::keys::backspaces(2));
+    assert!(sent[1].contains(&KeyEvent {
         key: Key::V,
         down: true
     }));
@@ -2489,9 +2522,9 @@ fn backspace_right_after_an_expansion_types_the_code_back() {
             .undo_expansion(&Typed::new(fired.clone(), false, || true))
     );
     let sent = backspaces_sent(&mut w);
-    assert_eq!(sent.len(), 1);
+    assert_eq!(sent.len(), 2, "erase, then paste");
     // "second" is 6 characters; the user's own Backspace took one.
-    assert!(sent[0].starts_with(&snipdeck_platform::keys::backspaces(5)));
+    assert_eq!(sent[0], snipdeck_platform::keys::backspaces(5));
     assert_eq!(
         w.ctl.services().clipboard.written[0].data(),
         [Data::Text(";two".into())],

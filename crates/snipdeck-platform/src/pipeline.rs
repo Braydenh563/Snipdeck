@@ -14,7 +14,9 @@ use std::time::Duration;
 
 use snipdeck_core::{PasteFailure, UseMode, UseOutcome};
 
-use crate::keys::{KeyEvent, Modifiers, PasteKey, erase_and_paste, mask_tap};
+use crate::keys::{
+    KeyEvent, Modifiers, PasteKey, backspaces, mask_tap, paste_sequence, unmodified,
+};
 use crate::payload::Payload;
 use crate::route::{CopyReason, Route};
 
@@ -30,6 +32,11 @@ pub const POLL_INTERVAL: Duration = Duration::from_millis(10);
 /// item. A Target slower than this (a busy Electron app, Remote Desktop over a slow link) pastes
 /// the restored, old content. **Unverified** on Windows until the owner's playtest.
 pub const RESTORE_DELAY: Duration = Duration::from_millis(500);
+/// Between the Backspaces of a typed trigger and the paste key: the Target's time to act on them.
+/// An app that asks for the keys held now, not when the key was pressed (Windows 11's Notepad),
+/// is still erasing when a `Ctrl+V` right behind the Backspaces is over: it reads the `V` with
+/// `Ctrl` up and types a "v". Nothing is held down meanwhile, so a key the user types stays one.
+pub const ERASE_SETTLE: Duration = Duration::from_millis(30);
 
 /// How often to check that our write is on the clipboard before the paste key goes out.
 pub const CONFIRM_ATTEMPTS: u32 = 10;
@@ -284,6 +291,25 @@ pub enum Go {
     CopyInstead,
     /// Send nothing and put the clipboard back, as if nothing had been used.
     CallOff,
+    /// The user typed on, with the Target still in front. Nothing erased yet: as
+    /// [`Go::CallOff`], the Backspaces would erase the wrong text. The trigger already gone: the
+    /// paste goes on, or its code would be lost for nothing.
+    TypedOn,
+}
+
+impl Go {
+    /// For a typed trigger: `fresh` (no key typed since) is asked first and `in_front` last, so
+    /// that the window is looked at as close to the keys as can be.
+    pub fn for_typed(fresh: impl Fn() -> bool, in_front: impl Fn() -> bool) -> Self {
+        let fresh = fresh();
+        if !in_front() {
+            Self::CallOff
+        } else if fresh {
+            Self::Send
+        } else {
+            Self::TypedOn
+        }
+    }
 }
 
 /// `false` calls the use off.
@@ -442,7 +468,7 @@ fn paste_over<C: Clipboard, K: Keyboard, T: Timing, G: Into<Go>>(
             PasteFailure::TargetUnavailable,
         )));
     }
-    if go == Go::CallOff {
+    if matches!(go, Go::CallOff | Go::TypedOn) {
         // The user typed on or changed window while we waited: Backspaces now would erase the
         // wrong text. Put the clipboard back and send nothing.
         let put_back = match snapshot {
@@ -459,17 +485,39 @@ fn paste_over<C: Clipboard, K: Keyboard, T: Timing, G: Into<Go>>(
         return Err(Error::SupersededLeft);
     }
     // Read again: the look above takes a moment, and the user may just be letting go of a hotkey.
-    let events = erase_and_paste(env.keyboard.held_modifiers(), erase, key);
+    if erase > 0 {
+        let events = unmodified(env.keyboard.held_modifiers(), backspaces(erase));
+        let sent = env.keyboard.send(&events);
+        if let Err(error) = sent
+            && !error.keys_acted()
+        {
+            put_uncut_back(env.clipboard, payload, written);
+            return Ok(Began::Done(UseOutcome::CopiedInstead(match error {
+                Error::PartialInput { sent: 1.., .. } => PasteFailure::PartlySent,
+                _ => PasteFailure::TargetUnavailable,
+            })));
+        }
+        env.timing.sleep(ERASE_SETTLE);
+        // Another window may have come to the front: the item is not for that one.
+        if matches!(proceed().into(), Go::CopyInstead | Go::CallOff) {
+            put_uncut_back(env.clipboard, payload, written);
+            return Ok(Began::Done(UseOutcome::CopiedInstead(
+                PasteFailure::PartlySent,
+            )));
+        }
+    }
+    let events = paste_sequence(env.keyboard.held_modifiers(), key);
     if let Err(error) = env.keyboard.send(&events)
         && !error.keys_acted()
     {
         // The item is still on the clipboard from the transient write. Writing it again would
         // overwrite anything the user copied meanwhile, so it is only done for a cut text, over
         // our own write.
-        // Part of the keys with Backspaces among them: say so, the code may be half erased.
-        let failure = match error {
-            Error::PartialInput { sent, .. } if erase > 0 && sent > 0 => PasteFailure::PartlySent,
-            _ => PasteFailure::TargetUnavailable,
+        // The Backspaces went out: say so, the code is gone.
+        let failure = if erase > 0 {
+            PasteFailure::PartlySent
+        } else {
+            PasteFailure::TargetUnavailable
         };
         if !matches!(error, Error::PartialInput { sent: 1.., .. }) {
             put_uncut_back(env.clipboard, payload, written);
@@ -628,10 +676,95 @@ mod tests {
             w.run_erasing(UseMode::Paste, &PASTE, 3),
             Ok(UseOutcome::Pasted)
         );
-        assert_eq!(w.keyboard.sent.len(), 1, "one injection");
-        let sent = &w.keyboard.sent[0];
-        assert_eq!(&sent[..6], &crate::keys::backspaces(3)[..]);
-        assert!(sent.len() > 6, "the paste chord follows the Backspaces");
+        // Windows 11's Notepad reads whether Ctrl is down only when it gets to the V: the
+        // Backspaces need to be done by then.
+        assert_eq!(
+            w.keyboard.sent,
+            [
+                crate::keys::backspaces(3),
+                paste_sequence(Modifiers::default(), PasteKey::CtrlV)
+            ]
+        );
+        assert_eq!(w.timing.slept.first(), Some(&ERASE_SETTLE));
+        let mut plain = World::new();
+        plain.run(UseMode::Paste, &PASTE).unwrap();
+        assert_eq!(plain.keyboard.sent.len(), 1, "nothing to erase");
+        assert!(!plain.timing.slept.contains(&ERASE_SETTLE));
+    }
+
+    /// Uses the item for a trigger of three characters; `answers` are what `proceed` says.
+    fn asked_twice(w: &mut World, answers: [Go; 2]) -> Result<UseOutcome, Error> {
+        let asked = std::cell::Cell::new(0);
+        let mut env = Env {
+            clipboard: &mut w.clipboard,
+            keyboard: &mut w.keyboard,
+            timing: &mut w.timing,
+        };
+        use_item_erasing(
+            &mut env,
+            &text_and_html(),
+            UseMode::Paste,
+            &PASTE,
+            3,
+            &|| answers[asked.replace(asked.get() + 1)],
+        )
+    }
+
+    #[test]
+    fn a_key_typed_after_the_backspaces_does_not_cost_the_paste() {
+        let mut w = World::new();
+        let out = asked_twice(&mut w, [Go::Send, Go::TypedOn]);
+        assert_eq!(out, Ok(UseOutcome::Pasted));
+        assert_eq!(w.keyboard.sent.len(), 2);
+
+        let mut w = World::new();
+        let out = asked_twice(&mut w, [Go::TypedOn, Go::Send]);
+        assert_eq!(out, Err(Error::Superseded), "typed before them: no erase");
+        assert!(w.keyboard.sent.is_empty());
+        assert_eq!(w.clipboard.log, ["snapshot", "transient:2", "restore"]);
+    }
+
+    #[test]
+    fn a_window_that_comes_to_the_front_after_the_backspaces_gets_no_paste() {
+        for gone in [Go::CallOff, Go::CopyInstead] {
+            let mut w = World::new();
+            assert_eq!(
+                asked_twice(&mut w, [Go::Send, gone]),
+                Ok(UseOutcome::CopiedInstead(PasteFailure::PartlySent))
+            );
+            assert_eq!(w.keyboard.sent, [crate::keys::backspaces(3)]);
+            assert_eq!(w.clipboard.log, ["snapshot", "transient:2"], "it stays");
+        }
+    }
+
+    #[test]
+    fn a_paste_key_refused_after_the_backspaces_is_reported_as_partly_sent() {
+        let mut w = World::new();
+        w.keyboard.sends_left = Some(1);
+        assert_eq!(
+            w.run_erasing(UseMode::Paste, &PASTE, 3),
+            Ok(UseOutcome::CopiedInstead(PasteFailure::PartlySent))
+        );
+        assert_eq!(w.clipboard.log, ["snapshot", "transient:2"]);
+    }
+
+    #[test]
+    fn a_modifier_held_for_the_trigger_is_released_before_the_backspaces() {
+        // Shift for the last character of the code, let go of by then.
+        let mut w = World::new();
+        let shift = Modifiers {
+            shift: true,
+            ..Modifiers::default()
+        };
+        w.keyboard.held_script = vec![shift, shift];
+        w.run_erasing(UseMode::Paste, &PASTE, 1).unwrap();
+        assert_eq!(
+            w.keyboard.sent,
+            [
+                unmodified(shift, crate::keys::backspaces(1)),
+                paste_sequence(Modifiers::default(), PasteKey::CtrlV)
+            ]
+        );
     }
 
     #[test]

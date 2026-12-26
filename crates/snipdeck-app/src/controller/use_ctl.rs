@@ -1857,7 +1857,7 @@ where
         let in_front = || in_front(target.as_ref(), aimed.as_ref());
         let fresh = erase.as_ref().and_then(|e| e.fresh);
         let proceed = || match fresh {
-            Some(fresh) => Go::from(fresh() && in_front()),
+            Some(fresh) => Go::for_typed(fresh, in_front),
             None if in_front() => Go::Send,
             None => Go::CopyInstead,
         };

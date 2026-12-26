@@ -250,19 +250,6 @@ pub fn paste_sequence(held: Modifiers, paste: PasteKey) -> Vec<KeyEvent> {
     chord_sequence(held, paste.modifiers(), paste.main_key())
 }
 
-/// `erase` Backspaces and then `paste`, in one injection. With nothing to erase this is
-/// [`paste_sequence`]; otherwise the held modifiers go first, so the Backspaces are plain ones and
-/// the chord presses its own.
-#[must_use]
-pub fn erase_and_paste(held: Modifiers, erase: usize, paste: PasteKey) -> Vec<KeyEvent> {
-    if erase == 0 {
-        return paste_sequence(held, paste);
-    }
-    let mut events = unmodified(held, backspaces(erase));
-    events.extend(paste_sequence(Modifiers::default(), paste));
-    events
-}
-
 /// The key events for `Ctrl+C`, treating the held modifiers as [`paste_sequence`] does: what
 /// reading the Target's selection sends.
 pub fn copy_sequence(held: Modifiers) -> Vec<KeyEvent> {
@@ -365,7 +352,14 @@ mod tests {
         for held in every_held() {
             for paste in [PasteKey::CtrlV, PasteKey::CtrlShiftV, PasteKey::ShiftInsert] {
                 for erase in [0, 2] {
-                    let events = erase_and_paste(held, erase, paste);
+                    // As the pipeline sends them: the Backspaces let go of what is held.
+                    let mut events = Vec::new();
+                    let mut left = held;
+                    if erase > 0 {
+                        events = unmodified(held, backspaces(erase));
+                        left = Modifiers::default();
+                    }
+                    events.extend(paste_sequence(left, paste));
                     let mut expected = vec![(Key::Backspace, Modifiers::default()); erase];
                     let chord = Modifiers {
                         ctrl: paste.modifiers().contains(&Modifier::Ctrl),
