@@ -2609,3 +2609,87 @@ fn a_custom_colour_label_in_use_is_offered_and_survives_duplicate_and_undo() {
     w.ctl.duplicate_row(0);
     assert_eq!(w.ctl.view().rows[1].label, Some(custom));
 }
+
+/// Gives the library eight lists with custom colours that sort before `#ffffff`, so that they fill the quick picks.
+fn fill_the_quick_colours(w: &mut World) {
+    let now = at("2026-10-17T09:00:00Z");
+    let board = w.ctl.store.boards().expect("boards")[0].id;
+    for n in 1..=8_u8 {
+        let mut list = List::new(board, Name::new(&format!("Hue {n}")).expect("n"), now);
+        list.accent = Some(snipdeck_core::Colour::Custom([0, 0, n]));
+        w.ctl
+            .store
+            .insert_list(&list, Placement::Last)
+            .expect("list");
+    }
+}
+
+#[test]
+fn the_colour_menu_checks_the_item_s_own_colour_even_outside_the_quick_picks() {
+    let mut w = world();
+    fill_the_quick_colours(&mut w);
+    let rare = snipdeck_core::Colour::Custom([255, 255, 255]);
+    w.ctl.label_items(&[w.ids[0]], Some(rare));
+    w.ctl.panel_mark(0, SelectMode::Toggle);
+    w.ctl.bulk_open_colour();
+    let menu = w.ctl.view().choose_menu.expect("colours");
+    let checked: Vec<usize> = (0..menu.entries.len())
+        .filter(|&i| menu.entries[i].checked)
+        .collect();
+    assert_eq!(checked, [18], "none, nine named, eight quick, then its own");
+}
+
+#[test]
+fn a_colour_menu_click_takes_the_entry_that_was_shown() {
+    let mut w = world();
+    let second = snipdeck_core::Colour::Custom([0, 0, 2]);
+    w.ctl.label_items(&[w.ids[0]], Some(second));
+    w.ctl.panel_mark(1, SelectMode::Toggle);
+    w.ctl.bulk_open_colour();
+    let menu = w.ctl.view().choose_menu.expect("colours");
+    assert_eq!(menu.entries.len(), 11);
+    // The library changes under the open menu: another colour now sorts first.
+    let mut tagged = w.ctl.store.item(w.ids[2]).expect("item");
+    tagged.label = Some(snipdeck_core::Colour::Custom([0, 0, 1]));
+    w.ctl.store.update_item(&tagged, None).expect("update");
+    w.ctl.choose_item_menu(10);
+    assert_eq!(w.ctl.store.item(w.ids[1]).expect("item").label, Some(second));
+}
+
+#[test]
+fn a_custom_label_goes_with_an_item_and_its_list_to_another_board() {
+    let mut w = world();
+    let now = at("2026-10-17T09:00:00Z");
+    let custom = Some(snipdeck_core::Colour::Custom([0x3a, 0x7b, 0xd5]));
+    let board = Board::new(Name::new("Play").expect("n"), now);
+    w.ctl
+        .store
+        .insert_board(&board, Placement::Last)
+        .expect("board");
+    let list = List::new(board.id, Name::new("Away").expect("n"), now);
+    w.ctl
+        .store
+        .insert_list(&list, Placement::Last)
+        .expect("list");
+    let id = w.ids[0];
+    let home = w.ctl.store.item(id).expect("item").list_id;
+    w.ctl.label_items(&[id], custom);
+
+    // The path of a drop on another list: the move and its Undo step.
+    let changes = w
+        .ctl
+        .move_items(&[(id, list.id, Placement::Last)])
+        .expect("move");
+    w.ctl.record_step(crate::history::Action::Move, changes);
+    let moved = w.ctl.store.item(id).expect("item");
+    assert_eq!((moved.list_id, moved.label), (list.id, custom));
+    w.ctl.undo();
+    let back = w.ctl.store.item(id).expect("item");
+    assert_eq!((back.list_id, back.label), (home, custom));
+
+    w.ctl
+        .store
+        .move_list(home, board.id, Placement::Last)
+        .expect("move list");
+    assert_eq!(w.ctl.store.item(id).expect("item").label, custom);
+}

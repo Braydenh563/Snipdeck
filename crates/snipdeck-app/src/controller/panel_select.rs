@@ -390,13 +390,20 @@ where
 
     // ---- The second level of the item menu -----------------------------------------------------------
 
-    /// The colour labels the menu offers: the named ones, then the custom ones in use.
-    pub(super) fn label_choices(&self) -> Vec<Colour> {
+    /// The colour labels the menu offers: the named ones, the custom ones most in use, then any other
+    /// the items it acts on already have, so that their own colour is always listed.
+    fn label_choices(&self, items: &[snipdeck_core::Item]) -> Vec<Colour> {
         let custom = self.store.custom_colours(crate::hues::QUICK_MAX);
-        Colour::NAMED
+        let mut choices: Vec<Colour> = Colour::NAMED
             .into_iter()
             .chain(custom.unwrap_or_default())
-            .collect()
+            .collect();
+        for label in items.iter().filter_map(|i| i.label) {
+            if !choices.contains(&label) {
+                choices.push(label);
+            }
+        }
+        choices
     }
 
     /// The Move or Colour choice, while it is open.
@@ -437,7 +444,9 @@ where
                     label: ChooseLabel::Colour(None),
                     checked: all(None),
                 }];
-                entries.extend(self.label_choices().into_iter().map(|l| ChooseEntry {
+                let choices = self.label_choices(&items);
+                self.shown_colours.borrow_mut().clone_from(&choices);
+                entries.extend(choices.into_iter().map(|l| ChooseEntry {
                     label: ChooseLabel::Colour(Some(l)),
                     checked: all(Some(l)),
                 }));
@@ -552,7 +561,7 @@ where
             PanelMenu::Colour => {
                 let label = match index {
                     0 => None,
-                    n => self.label_choices().get(n - 1).copied(),
+                    n => self.shown_colours.borrow().get(n - 1).copied(),
                 };
                 if index == 0 || label.is_some() {
                     self.label_items(&ids, label);
