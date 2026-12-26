@@ -4,6 +4,9 @@ $ErrorActionPreference = 'Stop'
 $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 $out = Join-Path $root 'trial-out'
 $null = New-Item -ItemType Directory -Force -Path (Join-Path $out 'screens')
+# Every second for the first 25 minutes: is the machine itself standing still?
+$perf = Join-Path $out 'perf.csv'
+Start-Process typeperf.exe -WindowStyle Hidden -RedirectStandardOutput $perf -ArgumentList '"\Memory\Pages Input/sec" "\Memory\Available MBytes" "\PhysicalDisk(_Total)\Avg. Disk sec/Transfer" "\PhysicalDisk(_Total)\Current Disk Queue Length" "\Processor(_Total)\% Processor Time" -si 1 -sc 1500'
 $os = Get-CimInstance Win32_OperatingSystem
 "Windows: $($os.Caption) $($os.Version) $($os.OSArchitecture), session $((Get-Process -Id $PID).SessionId)"
 
