@@ -75,7 +75,7 @@ unsafe extern "system" fn cbt_proc(code: i32, wparam: WPARAM, lparam: LPARAM) ->
     unsafe { CallNextHookEx(None, code, wparam, lparam) }
 }
 
-/// How many windows of the calling thread were guarded so far, for the start-up trace.
+/// How many windows of the calling thread were guarded so far, for the trace.
 #[must_use]
 pub fn guarded_so_far() -> usize {
     GUARDED.get()
