@@ -84,14 +84,14 @@ use windows::Win32::System::Memory::{
 use windows::Win32::System::Ole::{CF_DIB, CF_HDROP, CF_UNICODETEXT};
 use windows::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DefWindowProcW, DispatchMessageW, GetMessageW, HWND_MESSAGE, IsHungAppWindow,
-    MSG, PM_NOREMOVE, PM_QS_SENDMESSAGE, PM_REMOVE, PeekMessageW, PostMessageW, PostQuitMessage,
-    RegisterClassExW, WINDOW_EX_STYLE, WINDOW_STYLE, WM_APP, WM_CLIPBOARDUPDATE, WM_CLOSE,
-    WM_DESTROY, WM_DESTROYCLIPBOARD, WNDCLASSEXW,
+    KillTimer, MSG, PM_NOREMOVE, PM_QS_SENDMESSAGE, PM_REMOVE, PeekMessageW, PostMessageW,
+    PostQuitMessage, RegisterClassExW, SetTimer, WINDOW_EX_STYLE, WINDOW_STYLE, WM_APP,
+    WM_CLIPBOARDUPDATE, WM_CLOSE, WM_DESTROY, WM_DESTROYCLIPBOARD, WM_TIMER, WNDCLASSEXW,
 };
 use windows::core::{HRESULT, PCWSTR, w};
 
 use crate::cf_html;
-use crate::clipboard_watch::{self, ChangeSink, ClipboardChange, Holds, WatchGate};
+use crate::clipboard_watch::{self, ChangeSink, ClipboardChange, Holds, SeenChange, WatchGate};
 use crate::error::Error as ServiceError;
 use crate::payload::{Data, FilePayload, Payload};
 use crate::pipeline::{Clipboard, Error, PutBack};
@@ -119,6 +119,14 @@ const READ_FILES_LIMIT: usize = 4 * 1024 * 1024;
 const RICH_FLAVOUR_LIMIT: usize = 2 * 1024 * 1024;
 /// How long `Drop` waits for the thread to render outstanding formats and exit.
 const SHUTDOWN_WAIT: Duration = Duration::from_secs(2);
+/// How long a change is left alone before the Recent listener reads it. A program often puts
+/// promises on the clipboard and opens it again at once to replace them with the content
+/// (`OleSetClipboard`, then `OleFlushClipboard`: every .NET program). Reading in between holds the
+/// clipboard until that program answers, which it does not while it waits for the clipboard: its
+/// copy failed (`Set-Clipboard`, measured 2026-12-27: held for up to 2 s).
+const CHANGE_SETTLE_MS: u32 = 100;
+/// The owner window's timer for [`CHANGE_SETTLE_MS`].
+const CHANGE_TIMER: usize = 1;
 /// Posted to the owner window when jobs are queued.
 const WM_RUN_JOBS: u32 = WM_APP + 1;
 const CLASS_NAME: PCWSTR = w!("SnipdeckClipboardOwner");
@@ -855,6 +863,8 @@ struct Owner {
     same: win_formats::SameContent,
     /// The Recent inbox's listener, once installed with [`WinClipboard::watch`].
     watch: Option<Watch>,
+    /// Another program's change that waits for [`CHANGE_TIMER`] to be reported.
+    waiting: Option<SeenChange>,
 }
 
 /// A listener for clipboard changes and the switch that turns it on.
@@ -894,6 +904,7 @@ fn owner_thread(
             ledger: OwnerLedger::default(),
             same: win_formats::SameContent::default(),
             watch: None,
+            waiting: None,
         });
     });
     // Without the listener a render's possible bump on close goes unrecorded and the restore
@@ -979,7 +990,11 @@ unsafe extern "system" fn owner_wndproc(
             true
         }
         WM_CLIPBOARDUPDATE => {
-            report_change(hwnd);
+            change_seen(hwnd);
+            true
+        }
+        WM_TIMER if wparam.0 == CHANGE_TIMER => {
+            report_waiting_change(hwnd);
             true
         }
         WM_DESTROY => {
@@ -1001,14 +1016,55 @@ unsafe extern "system" fn owner_wndproc(
     }
 }
 
-/// Hands the change to the Recent inbox's listener, if one is installed and switched on.
-fn report_change(hwnd: HWND) {
+/// Lets another program finish its copy before the listener reads it; a further change starts the
+/// wait again. Our own write is not read, so it is reported at once. Who copied is noted now: that
+/// program may be gone after the wait. So is the gate: what is copied while it is closed stays out,
+/// also when it opens before the wait is over.
+fn change_seen(hwnd: HWND) {
+    // A change that still waits is replaced by this one.
+    with_owner(|owner| owner.waiting = None);
+    // SAFETY: `hwnd` is this thread's live window; a timer that is not set is fine.
+    let _ = unsafe { KillTimer(Some(hwnd), CHANGE_TIMER) };
+    if clipboard_owner() == Some(hwnd) {
+        report_change(hwnd, None);
+        return;
+    }
+    let open = with_owner(|owner| owner.watch.as_ref().is_some_and(|w| w.gate.is_open()));
+    if open != Some(true) {
+        return;
+    }
+    let seen = SeenChange {
+        // Before the owner, so that a change in between is seen as another one.
+        // SAFETY: no preconditions.
+        sequence: unsafe { GetClipboardSequenceNumber() },
+        source_app: clipboard_owner().and_then(super::target::window_exe_name),
+    };
+    // SAFETY: `hwnd` is this thread's live window; no callback, so WM_TIMER is posted to it.
+    if unsafe { SetTimer(Some(hwnd), CHANGE_TIMER, CHANGE_SETTLE_MS, None) } == 0 {
+        report_change(hwnd, Some(seen));
+    } else {
+        with_owner(|owner| owner.waiting = Some(seen));
+    }
+}
+
+/// Reports the change that [`change_seen`] left alone, if there is one.
+fn report_waiting_change(hwnd: HWND) {
+    if let Some(seen) = with_owner(|owner| owner.waiting.take()).flatten() {
+        // SAFETY: `hwnd` is this thread's live window; a timer that is gone already is fine.
+        let _ = unsafe { KillTimer(Some(hwnd), CHANGE_TIMER) };
+        report_change(hwnd, Some(seen));
+    }
+}
+
+/// Hands the change to the Recent inbox's listener, if one is installed and switched on. `seen` is
+/// what was noted when the change was announced.
+fn report_change(hwnd: HWND, seen: Option<SeenChange>) {
     // Taken out for the call, so the listener runs with no borrow of the owner state held.
     let Some(watch) = with_owner(|owner| owner.watch.take()).flatten() else {
         return;
     };
     if watch.gate.is_open() {
-        (watch.sink)(observe_change(hwnd));
+        (watch.sink)(observe_change(hwnd, seen));
     }
     with_owner(|owner| {
         if owner.watch.is_none() {
@@ -1022,7 +1078,7 @@ fn report_change(hwnd: HWND) {
 /// `CanIncludeInClipboardHistory` = 0, `CanUploadToCloudClipboard` = 0, or a copy made on a
 /// browser's password page, all read with the clipboard open): then
 /// the text is never read. Our own writes are reported as `own` and not read either.
-fn observe_change(hwnd: HWND) -> ClipboardChange {
+fn observe_change(hwnd: HWND, seen: Option<SeenChange>) -> ClipboardChange {
     let formats = Formats::register();
     let own = || ClipboardChange {
         own: true,
@@ -1042,8 +1098,12 @@ fn observe_change(hwnd: HWND) -> ClipboardChange {
     if owner == Some(hwnd) {
         return own();
     }
+    // SAFETY: no preconditions; the clipboard is open by this thread, so it cannot change.
+    let sequence = unsafe { GetClipboardSequenceNumber() };
     let mut change = ClipboardChange {
-        source_app: owner.and_then(super::target::window_exe_name),
+        source_app: owner
+            .and_then(super::target::window_exe_name)
+            .or_else(|| seen.and_then(|seen| seen.source_of(sequence))),
         ..ClipboardChange::default()
     };
     if owner.is_some_and(|owner| is_hung(hwnd, owner)) {
@@ -1137,6 +1197,8 @@ fn write_job(
 ) -> Result<u64, Error> {
     let hwnd = owner_hwnd().ok_or_else(stopped)?;
     entries.retain_mut(|entry| entry.source.ready());
+    // What the user copied just now goes to Recent before this write replaces it.
+    report_waiting_change(hwnd);
     let open = OpenGuard::open(hwnd, WRITE_OPEN_BUDGET).ok_or_else(busy)?;
     // The snapshot is a valid fallback only if nothing changed since it was taken.
     // SAFETY: no preconditions.
@@ -1832,6 +1894,79 @@ mod tests {
         let before = reader.sequence_number();
         assert_eq!(reader.read_text().as_deref(), Some("item"));
         assert_eq!(reader.sequence_number(), before);
+    }
+
+    /// What `OleSetClipboard` and `OleFlushClipboard` do: promise the text, then open the
+    /// clipboard again to put the text there, without looking at messages in between. Answers
+    /// how long the second open took.
+    fn copy_with_a_promise(content: &'static str) -> Duration {
+        std::thread::spawn(move || {
+            let hwnd = create_owner_window().unwrap();
+            let open = OpenGuard::open(hwnd, Duration::from_secs(1)).unwrap();
+            // SAFETY: the clipboard is open by this thread with its own window; no handle is
+            // passed, which promises the format.
+            unsafe {
+                EmptyClipboard().unwrap();
+                let _ = SetClipboardData(u32::from(CF_UNICODETEXT.0), None);
+            }
+            drop(open);
+            std::thread::sleep(Duration::from_millis(20));
+            let started = Instant::now();
+            // SAFETY: `hwnd` is this thread's live window.
+            while unsafe { OpenClipboard(Some(hwnd)) }.is_err() {
+                assert!(started.elapsed() < Duration::from_secs(3), "never free");
+                std::thread::sleep(Duration::from_millis(5));
+            }
+            let took = started.elapsed();
+            let open = OpenGuard;
+            // SAFETY: the clipboard is open by this thread.
+            unsafe { EmptyClipboard() }.unwrap();
+            let units: Vec<u8> = content
+                .encode_utf16()
+                .chain([0])
+                .flat_map(u16::to_le_bytes)
+                .collect();
+            assert!(set_now(u32::from(CF_UNICODETEXT.0), &units));
+            drop(open);
+            // The change is announced while this window is still there; it goes before the read.
+            std::thread::sleep(Duration::from_millis(40));
+            took
+        })
+        .join()
+        .unwrap()
+    }
+
+    #[test]
+    #[ignore = "uses the real Windows clipboard"]
+    fn the_listener_lets_another_program_finish_its_copy() {
+        let _lock = CLIPBOARD.lock().unwrap_or_else(PoisonError::into_inner);
+        let mut clipboard = WinClipboard::new(TEST_INSTANCE).unwrap();
+        let gate = WatchGate::new();
+        gate.set(true);
+        let (sink, seen) = mpsc::channel();
+        clipboard.watch(
+            gate.clone(),
+            Box::new(move |change| drop(sink.send(change))),
+        );
+        let this = std::env::current_exe().unwrap();
+        let this = this.file_name().unwrap().to_string_lossy().to_lowercase();
+        let took = copy_with_a_promise("copied");
+        assert!(took < Duration::from_millis(50), "held for {took:?}");
+        let change = seen.recv_timeout(Duration::from_secs(2)).unwrap();
+        assert_eq!(change.text.as_deref(), Some("copied"));
+        // The window that copied is gone by now; who it was is still known.
+        assert_eq!(change.source_app.map(|a| a.to_lowercase()), Some(this));
+        // A paste right after a copy: the copy still reaches Recent, and first.
+        copy_with_a_promise("quick");
+        clipboard.write_transient(&text("item")).unwrap();
+        let change = seen.recv_timeout(Duration::from_secs(2)).unwrap();
+        assert_eq!(change.text.as_deref(), Some("quick"));
+        assert!(seen.recv_timeout(Duration::from_secs(2)).unwrap().own);
+        // A copy made while the gate is closed stays out, also when it opens right after.
+        gate.set(false);
+        copy_with_a_promise("not collected");
+        gate.set(true);
+        assert!(seen.recv_timeout(Duration::from_millis(500)).is_err());
     }
 
     #[test]

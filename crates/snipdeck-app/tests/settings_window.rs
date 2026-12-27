@@ -512,23 +512,24 @@ fn programs_start_with_the_terminal_rules_and_add_change_remove_are_written() {
                 ("kitty.exe".to_owned(), 2),
                 ("alacritty.exe".to_owned(), 1),
                 ("wezterm-gui.exe".to_owned(), 1),
+                ("windowsterminal.exe".to_owned(), 1),
             ]
         );
-        r.ui.invoke_paste_rule_added("WindowsTerminal.EXE".into());
-        assert_eq!(rules().len(), 6);
-        assert_eq!(rules()[5], ("windowsterminal.exe".to_owned(), 1));
-        r.ui.invoke_paste_rule_added("WINDOWSTERMINAL.exe".into());
+        r.ui.invoke_paste_rule_added("Tabby.EXE".into());
+        assert_eq!(rules().len(), 7);
+        assert_eq!(rules()[6], ("tabby.exe".to_owned(), 1));
+        r.ui.invoke_paste_rule_added("TABBY.exe".into());
         assert_eq!(
             r.ui.get_paste_rule_error(),
-            "windowsterminal.exe is already in the list."
+            "tabby.exe is already in the list."
         );
-        assert_eq!(rules().len(), 6, "not added twice");
+        assert_eq!(rules().len(), 7, "not added twice");
         // Never paste is choice 3.
-        r.ui.invoke_paste_rule_chosen(5, 3);
-        assert_eq!(rules()[5].1, 3);
+        r.ui.invoke_paste_rule_chosen(6, 3);
+        assert_eq!(rules()[6].1, 3);
         assert_eq!(
             r.ctl.borrow().settings().no_paste_apps,
-            ["windowsterminal.exe"],
+            ["tabby.exe"],
             "the copy-instead list follows"
         );
         // And the paste key follows a change: back to Ctrl+V.
@@ -550,11 +551,12 @@ fn programs_start_with_the_terminal_rules_and_add_change_remove_are_written() {
                 "kitty.exe",
                 "alacritty.exe",
                 "wezterm-gui.exe",
-                "windowsterminal.exe"
+                "windowsterminal.exe",
+                "tabby.exe"
             ]
         );
         assert_eq!(saved.programs[0].paste, ProgramPaste::CtrlV);
-        assert_eq!(saved.no_paste_apps, ["windowsterminal.exe"]);
+        assert_eq!(saved.no_paste_apps, ["tabby.exe"]);
         assert!(
             !std::fs::read_to_string(r.settings_file())
                 .unwrap()
@@ -662,7 +664,7 @@ fn the_apps_left_out_of_recent_are_a_list_with_add_remove_and_words_for_a_refusa
         );
         assert_eq!(r.ui.get_no_history_apps().row_count(), 2, "not added twice");
         // The other list is untouched, and an empty field says nothing.
-        assert_eq!(r.ui.get_paste_rules().row_count(), 5, "the starting rules");
+        assert_eq!(r.ui.get_paste_rules().row_count(), 6, "the starting rules");
         r.ui.invoke_no_history_app_added("C:\\x\\y.exe".into());
         assert_eq!(
             r.ui.get_no_history_error(),

@@ -249,15 +249,18 @@ impl PasteKey {
 }
 
 /// Programs whose paste key is not `Ctrl+V`, by lower-case executable name: the rules a new
-/// settings file starts with (Settings > Programs). Everything else uses `Ctrl+V` (Windows
-/// Terminal, conhost, PowerShell and cmd accept it). **Unverified**: the terminal rows come
-/// from each app's documented defaults, not from a Windows run (S1 step 9).
+/// settings file starts with (Settings > Programs). Everything else uses `Ctrl+V` (conhost with
+/// PowerShell and cmd accepts it). Windows Terminal has `Ctrl+Shift+V` built in, but `Ctrl+V` only
+/// while the user's own `settings.json` binds it: without that it types `^V` (seen on Windows 11
+/// ARM, 2026-12-27). **Unverified**: the other terminal rows come from each app's documented
+/// defaults, not from a Windows run (S1 step 9).
 pub const BUILTIN_PASTE_KEYS: &[(&str, PasteKey)] = &[
     ("mintty.exe", PasteKey::ShiftInsert),
     ("putty.exe", PasteKey::ShiftInsert),
     ("kitty.exe", PasteKey::ShiftInsert),
     ("alacritty.exe", PasteKey::CtrlShiftV),
     ("wezterm-gui.exe", PasteKey::CtrlShiftV),
+    ("windowsterminal.exe", PasteKey::CtrlShiftV),
 ];
 
 /// The paste key the user chose for one program.
@@ -269,7 +272,7 @@ pub struct PasteRule {
     pub key: PasteKey,
 }
 
-/// The consoles that paste with `Ctrl+V`, by lower-case executable name.
+/// The consoles, by lower-case executable name.
 const CONSOLES: &[&str] = &[
     "cmd.exe",
     "powershell.exe",
@@ -280,8 +283,8 @@ const CONSOLES: &[&str] = &[
     "wt.exe",
 ];
 
-/// Whether the app with this executable file name (case-insensitive) is a console that pastes
-/// with `Ctrl+V`, where `Ctrl+C` also interrupts the running program.
+/// Whether the app with this executable file name (case-insensitive) is a console, where `Ctrl+C`
+/// also interrupts the running program.
 #[must_use]
 pub fn is_console(exe: &str) -> bool {
     CONSOLES.iter().any(|c| exe.eq_ignore_ascii_case(c))
@@ -697,5 +700,13 @@ mod tests {
         assert_eq!(paste_key_for("MinTTY.exe", &rules), PasteKey::ShiftInsert);
         assert_eq!(paste_key_for("alacritty.exe", &rules), PasteKey::CtrlShiftV);
         assert_eq!(paste_key_for("notepad.exe", &rules), PasteKey::CtrlV);
+        // Windows Terminal: Ctrl+V only while the user's own settings.json says so.
+        assert_eq!(
+            paste_key_for("WindowsTerminal.exe", &rules),
+            PasteKey::CtrlShiftV
+        );
+        // The classic console has no Ctrl+Shift+V unless it is switched on.
+        assert_eq!(paste_key_for("conhost.exe", &rules), PasteKey::CtrlV);
+        assert_eq!(paste_key_for("cmd.exe", &rules), PasteKey::CtrlV);
     }
 }
