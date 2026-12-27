@@ -4,7 +4,7 @@ use super::main_ctl::detail::ViewerView;
 use std::collections::BTreeMap;
 
 use snipdeck_core::{ItemId, UseMode, UseOutcome};
-use snipdeck_platform::system_look::HighContrast;
+use snipdeck_platform::{edit_box::TextMark, system_look::HighContrast};
 
 use crate::{
     accent::Accent,
@@ -289,6 +289,7 @@ pub struct FillSubmission {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct FillErase {
     pub(super) chars: usize,
+    pub(super) mark: Option<TextMark>,
     pub(super) app: Option<String>,
     pub(super) window: usize,
     pub(super) retype: crate::usecase::Retype,

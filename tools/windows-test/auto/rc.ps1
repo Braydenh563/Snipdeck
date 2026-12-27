@@ -159,13 +159,27 @@ function Set-RcField($Ctx, [string]$Like, [string]$Text, [string]$Window = '') {
 
 # ---------------------------------------------------------------- Settings and Main
 
-# A second start of the same test library shows its Main window; Settings is a button there.
+# A second start of the same test library shows a hidden Panel, or the Main window when the Panel is up. Settings is a
+# button in Main. A Panel that was hidden is hidden again, so that it does not lie over what gets clicked next.
 function Open-RcSettings($Ctx) {
     $w = @(Get-AutoWindows -ProcessId $Ctx.App.proc.Id -TitleLike 'Settings')
     if ($w.Count -gt 0) { return }
     if (@(Get-AutoWindows -ProcessId $Ctx.App.proc.Id -TitleLike '* - Snipdeck').Count -eq 0) {
-        Start-AutoAppAgain $Ctx $Ctx.App.norm.argList
-        if (-not (Wait-AutoWindow -ProcessId $Ctx.App.proc.Id -TitleLike '* - Snipdeck' -TimeoutMs 10000)) { throw 'the Main window did not open' }
+        $had = [bool](Get-RcPanel $Ctx)
+        # Two starts at most. A docked Panel folded to its tab counts as up for Snipdeck but is not seen by Get-RcPanel:
+        # then the first start opens Main already.
+        $main = $false
+        for ($i = 0; $i -lt 2 -and -not $main; $i++) {
+            $shown = [bool](Get-RcPanel $Ctx)
+            Start-AutoAppAgain $Ctx $Ctx.App.norm.argList
+            for ($t = 0; $t -lt 50 -and -not $main; $t++) {
+                $main = @(Get-AutoWindows -ProcessId $Ctx.App.proc.Id -TitleLike '* - Snipdeck').Count -gt 0
+                if (-not $main -and -not $shown -and (Get-RcPanel $Ctx)) { break }
+                if (-not $main) { Wait-Auto 200 }
+            }
+        }
+        if (-not $main) { throw 'the Main window did not open' }
+        if (-not $had -and (Get-RcPanel $Ctx)) { $null = Set-RcPanel $Ctx $false }
     }
     Assert-RcPress $Ctx 'Settings' 'Button' 6000 '* - Snipdeck'
     if (-not (Wait-AutoWindow -ProcessId $Ctx.App.proc.Id -TitleLike 'Settings' -TimeoutMs 6000)) { throw 'Settings did not open' }
@@ -200,7 +214,8 @@ function Enter-RcNotepad($Ctx, [string]$Prefix = '') {
 
 function Read-RcNotepad($Np) { return (ConvertTo-AutoNormText (Read-S1Text $Np)) }
 
-# Waits until Notepad's text differs from $Was, then until it has stopped changing. $null: it cannot be read.
+# Waits until Notepad's text differs from $Was, then until it has been the same for a second: on a slow
+# machine Notepad shows the code half erased for longer than one look. $null: it cannot be read.
 function Wait-RcNotepad($Np, [string]$Was, [int]$TimeoutMs = 4000) {
     $n = [Math]::Max(1, [int]($TimeoutMs / 200))
     $now = $null
@@ -209,10 +224,11 @@ function Wait-RcNotepad($Np, [string]$Was, [int]$TimeoutMs = 4000) {
         if ($null -ne $now -and $now -cne $Was) { break }
         Wait-Auto 200
     }
-    for ($i = 0; $i -lt 8; $i++) {
+    $same = 0
+    for ($i = 0; $i -lt 24 -and $same -lt 4; $i++) {
         Wait-Auto 250
         $next = Read-RcNotepad $Np
-        if ($next -ceq $now) { break }
+        if ($next -ceq $now) { $same++ } else { $same = 0 }
         $now = $next
     }
     return $now
@@ -240,6 +256,8 @@ function Find-RcItem($Ctx, [string]$Name, [int]$TimeoutMs = 3000) {
 # The Panel, showing, on the board "Checks" of the prepared backup.
 function Show-RcChecks($Ctx) {
     if (-not (Set-RcPanel $Ctx $true)) { throw "the Panel did not open with $($script:RcChord)" }
+    # A message at the bottom of the Panel can lie over the last rows, and would take their click.
+    $null = Invoke-RcPress $Ctx 'Dismiss' 'Button' 250 'Snipdeck'
     if (Find-RcItem $Ctx 'Check one' 1500) { return $true }
     $board = Wait-RcElement $Ctx 'Board: *' 'Button' 3000 'Snipdeck'
     $null = Select-RcRow $Ctx $board 'Checks'
@@ -290,15 +308,26 @@ function Invoke-RcHotkey($Ctx) {
     Enter-AutoHandsOff "1.0 check, step 1: press $($script:RcChord) twice and watch the Panel come and go"
     $null = Wait-RcPanel $Ctx $true 4000
     $np = Enter-RcNotepad $Ctx
-    $was = [bool](Get-RcPanel $Ctx)
+    # It shows itself at the start, without the keyboard: away with it first.
+    if (-not (Set-RcPanel $Ctx $false)) { return Resolve-AutoChecks @(New-AutoCheck "$($script:RcChord) hides the Panel" $false) }
+    $null = Set-AutoForeground $np.Hwnd
+    Wait-Auto 250
     Send-AutoKeys @($script:RcChord)
-    $first = Wait-RcPanel $Ctx (-not $was)
-    $checks = @(New-AutoCheck "the first $($script:RcChord) turns the Panel $(if ($was) { 'off' } else { 'on' })" $first)
-    if ($first) {
-        $checks += Get-AutoFocusCheck (Get-AutoForeground) ([long]$np.Hwnd) $Ctx.App.proc.Id 'Notepad'
+    $shown = Wait-RcPanel $Ctx $true
+    $checks = @(New-AutoCheck "$($script:RcChord) shows the Panel" $shown)
+    if ($shown) {
+        Wait-Auto 300
+        $fg = Get-AutoForeground
+        $has = $null
+        if ($fg) { $has = ([long]$fg.Hwnd -eq [long](Get-RcPanel $Ctx).Hwnd) }
+        $checks += New-AutoCheck 'it has the keyboard, so you can type to search' $has "front window: '$($fg.Title)'" ($fg -and [long]$fg.Hwnd -eq [long]$np.Hwnd)
         Send-AutoKeys @($script:RcChord)
-        $checks += New-AutoCheck 'the second turns it back' (Wait-RcPanel $Ctx $was)
-        $checks += Get-AutoFocusCheck (Get-AutoForeground) ([long]$np.Hwnd) $Ctx.App.proc.Id 'Notepad'
+        $checks += New-AutoCheck 'the second press hides it' (Wait-RcPanel $Ctx $false)
+        Wait-Auto 300
+        $fg = Get-AutoForeground
+        $back = $null
+        if ($fg) { $back = ([long]$fg.Hwnd -eq [long]$np.Hwnd) }
+        $checks += New-AutoCheck 'Notepad has the keyboard again' $back "front window: '$($fg.Title)'" ($fg -and $fg.Pid -eq $Ctx.App.proc.Id)
     }
     $null = Set-RcPanel $Ctx $false
     return Resolve-AutoChecks $checks
@@ -521,8 +550,7 @@ function Test-RcDesktop($W) { return (@('Progman', 'WorkerW', 'Shell_TrayWnd') -
 # Types the trigger after $Prefix with real keys, holds $Key straight after, and returns Notepad's text.
 function Invoke-RcTypeTrigger($Ctx, [string]$Prefix, [string]$Key = '') {
     $np = Enter-RcNotepad $Ctx $Prefix
-    Send-AutoTyped $script:RcTrigger
-    if ($Key) { Send-AutoHold $Key 700 }
+    Send-AutoTyped $script:RcTrigger $Key 700
     $text = Wait-RcNotepad $np ($Prefix + $script:RcTrigger)
     $menu = $false
     if ($Key -eq 'Alt') { $g = Get-AutoGuiInfo $np.Hwnd; if ($g -and $g.InMenuMode) { $menu = $true; Send-AutoKeys @('Esc') } }
@@ -624,6 +652,22 @@ function Invoke-RcCaptureWord($Ctx, [string]$Word) {
     Wait-Auto 1200
 }
 
+# Takes the captured item away again with Ctrl+Z in the Panel, so that the list is as it was. A longer list would push
+# "Check secret" under "+ New item" at the bottom edge, for the steps after this one too.
+function New-RcUndoCheck($Ctx, [string]$Word) {
+    # Shown by its shortcut, the Panel has the keyboard.
+    $null = Set-RcPanel $Ctx $false
+    $null = Set-RcPanel $Ctx $true
+    Wait-Auto 300
+    $fg = Get-AutoForeground
+    $gone = $false
+    if ($fg -and $fg.Pid -eq $Ctx.App.proc.Id) {
+        Send-AutoKeys @('Ctrl+Z')
+        for ($i = 0; $i -lt 12 -and -not $gone; $i++) { Wait-Auto 250; $gone = -not (Find-RcItem $Ctx $Word 250) }
+    }
+    return New-AutoCheck 'Ctrl+Z in the Panel takes the new item away again' $gone
+}
+
 function Invoke-RcCapture($Ctx) {
     Assert-RcApp $Ctx
     Enter-AutoHandsOff '1.0 check, step 13: capture a word with Ctrl+Alt+C, and look at the clipboard before and after'
@@ -637,12 +681,17 @@ function Invoke-RcCapture($Ctx) {
     $clip = ConvertTo-AutoNormText (Get-AutoClipboard)
     $checks = @(New-AutoCheck 'the clipboard holds BEFORE again' $back "it holds $(Format-AutoShort $clip)" ($clip -ceq "capword$id"))
     $null = Set-RcPanel $Ctx $true
-    $checks += New-AutoCheck 'the word is a new item' ([bool](Find-RcItem $Ctx "capword$id"))
+    $new = [bool](Find-RcItem $Ctx "capword$id")
+    $checks += New-AutoCheck 'the word is a new item' $new
+    if ($new) { $checks += New-RcUndoCheck $Ctx "capword$id" }
     Set-RcSecretSensitive $Ctx
     Copy-RcSecret $Ctx
     $null = Set-RcPanel $Ctx $false
     Invoke-RcCaptureWord $Ctx "second$id"
     $checks += New-RcClearedCheck 'after a capture the secret still goes'
+    $null = Set-RcPanel $Ctx $true
+    if (Find-RcItem $Ctx "second$id") { $checks += New-RcUndoCheck $Ctx "second$id" }
+    $null = Set-RcPanel $Ctx $false
     return Resolve-AutoChecks $checks
 }
 

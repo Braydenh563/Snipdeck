@@ -36,8 +36,8 @@
       "minutes": 0.5,
       "title": "The shortcut shows and hides the Panel",
       "do": "Click into Notepad. Press {HOTKEY}. Press {HOTKEY} again.",
-      "expect": "The Panel shows, then hides. The cursor keeps blinking in Notepad.",
-      "judge": "Machine: the Panel's window comes and goes, and the front window stays Notepad.",
+      "expect": "The Panel shows and you can type to search. Then it hides and the cursor blinks in Notepad again.",
+      "judge": "Machine: the Panel's window comes and goes. It is the front window while it shows, and Notepad is the front window after.",
       "guide": "9"
     },
     {
@@ -417,8 +417,8 @@
       "gate": true,
       "minutes": 1.5,
       "title": "Unsaved text in a sensitive item survives Win+L",
-      "do": "Click Check secret in the Main window, choose Edit and unlock if it asks. Type the word unsaved at the end. Do not save. Press Win+L and sign in. Unlock Snipdeck with test-password-1.",
-      "expect": "The word unsaved is still there. If a message says that it comes back when you close this editor, close it and look again.",
+      "do": "Click Check secret in the Main window, choose Edit and unlock if it asks. Type the word unsaved at the end. Do not save. Press Win+L and sign in. The editor is closed now, as it should be. Click Check secret in the Panel and unlock with test-password-1.",
+      "expect": "The editor comes back and the word unsaved is still there. If a message says that it comes back when you close this editor, close it and look again.",
       "judge": "Owner: the wizard cannot sign in for you.",
       "guide": "110"
     },

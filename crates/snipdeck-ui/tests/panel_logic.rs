@@ -975,6 +975,20 @@ ui_tests! {
         assert_eq!(ui.get_query(), "2024");
     }
 
+    fn a_middle_click_needs_its_own_press() {
+        let (ui, log) = start();
+        let at = centre(&rows(&ui)[1]);
+        let button = PointerEventButton::Middle;
+        move_to(&ui, at);
+        ui.window().dispatch_event(WindowEvent::PointerReleased { position: at, button });
+        assert!(take(&log).is_empty(), "a release alone, pressed in another window");
+        ui.window().dispatch_event(WindowEvent::PointerPressed { position: at, button });
+        ui.window().dispatch_event(WindowEvent::PointerReleased { position: at, button });
+        assert_eq!(take(&log), ["middle:1"]);
+        ui.window().dispatch_event(WindowEvent::PointerReleased { position: at, button });
+        assert!(take(&log).is_empty(), "a second release");
+    }
+
     fn a_click_on_a_row_uses_it() {
         let (ui, log) = start();
         let design = rows(&ui)

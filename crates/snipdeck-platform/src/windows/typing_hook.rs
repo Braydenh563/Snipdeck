@@ -6,7 +6,9 @@
 //! matcher), translate the key with `ToUnicodeEx` on the foreground layout with flag `0x4` (the
 //! keyboard state, dead keys included, is left untouched), classify it
 //! ([`crate::typing::classify`]) and post the [`TypedEvent`] to a channel. Windows removes hooks
-//! that take too long, so nothing else happens there: no matching, no UI Automation, no locks.
+//! that take too long, so nothing else happens there: no matching, no UI Automation, no lock held
+//! for longer than a copy. Only while a paste chord of ours is held down, the callback first lets
+//! go of it ([`super::keyboard`]): the user's key must not become `Ctrl` and that key.
 //!
 //! Windows also removes a hook that was called while the thread could not run (a wake from sleep,
 //! heavy paging), and does not say so (Microsoft Learn, `LowLevelKeyboardProc`). So a slow timer
@@ -40,8 +42,8 @@ use windows::Win32::UI::WindowsAndMessaging::{
     CallNextHookEx, GetForegroundWindow, GetMessageW, GetWindowThreadProcessId, HHOOK,
     KBDLLHOOKSTRUCT, LLKHF_INJECTED, MSG, PM_NOREMOVE, PeekMessageW, PostThreadMessageW, SetTimer,
     SetWindowsHookExW, UnhookWindowsHookEx, WH_KEYBOARD_LL, WH_MOUSE_LL, WM_APP, WM_KEYDOWN,
-    WM_KEYUP, WM_LBUTTONDOWN, WM_MBUTTONDOWN, WM_QUIT, WM_RBUTTONDOWN, WM_SYSKEYDOWN, WM_SYSKEYUP,
-    WM_TIMER, WM_USER, WM_XBUTTONDOWN,
+    WM_KEYUP, WM_LBUTTONDOWN, WM_MBUTTONDOWN, WM_MOUSEMOVE, WM_QUIT, WM_RBUTTONDOWN, WM_SYSKEYDOWN,
+    WM_SYSKEYUP, WM_TIMER, WM_USER, WM_XBUTTONDOWN,
 };
 
 use crate::error::Error;
@@ -429,6 +431,10 @@ unsafe extern "system" fn mouse_proc(code: i32, wparam: WPARAM, lparam: LPARAM) 
             Ok(WM_LBUTTONDOWN | WM_RBUTTONDOWN | WM_MBUTTONDOWN | WM_XBUTTONDOWN)
         );
         if code >= 0 {
+            // A click or a turn of the wheel: with our Ctrl it would be something else.
+            if u32::try_from(wparam.0) != Ok(WM_MOUSEMOVE) {
+                super::keyboard::let_go_of_held_chord();
+            }
             HOOKED.with(|state| {
                 if let Some(hooked) = state.borrow_mut().as_mut() {
                     hooked.saw_input();
@@ -498,6 +504,8 @@ fn handle(info: &KBDLLHOOKSTRUCT) -> bool {
     if is_own(info) {
         return false;
     }
+    // Before the modifiers are read: our Ctrl is not the user's.
+    super::keyboard::let_go_of_held_chord();
     // SAFETY: no preconditions.
     let foreground = unsafe { GetForegroundWindow() };
     let stroke = stroke_of(info, foreground, caps);

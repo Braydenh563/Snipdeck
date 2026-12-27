@@ -368,6 +368,23 @@ fn a_suggestion_completes_the_word_in_the_main_search() {
     });
 }
 
+#[test]
+fn down_on_the_last_suggestion_goes_on_to_the_items() {
+    on_ui_thread(|| {
+        let r = rig();
+        r.ui.invoke_focus_search();
+        type_text(r.window(), "shop");
+        for _ in 0..r.ui.get_suggestions().row_count() {
+            press(r.window(), &key(Key::DownArrow));
+        }
+        assert!(r.ui.get_suggest_current() >= 0, "still in the suggestions");
+        press(r.window(), &key(Key::DownArrow));
+        assert_eq!(r.ui.get_suggest_current(), -1);
+        assert_eq!(r.ui.get_cursor(), 0, "the first item is current");
+        assert_eq!(r.ui.get_query(), "shop", "and nothing is chosen");
+    });
+}
+
 // ---- Blind round 7 -----------------------------------------------------------------------------
 
 /// L1: Down, Enter on a word suggestion goes on into the results; a typed letter adds to the search.

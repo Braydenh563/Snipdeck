@@ -325,3 +325,46 @@ fn a_remove_all_that_changes_nothing_keeps_the_keyboard_off_the_format_rows() {
     }
     assert_eq!(used.get(), -1, "Enter did not reach a format row");
 }
+
+/// A button let go of here that was pressed in another window (Windows sends the release here), or a second release.
+#[test]
+fn a_release_without_a_press_uses_no_colour() {
+    let h = open();
+    let state = h.component.global::<ColourState<'_>>();
+    state.set_saved(swatches(2));
+    state.set_saved_count(2);
+    state.set_formats(ModelRc::new(VecModel::from(vec![ColourFormatRow {
+        label: "HEX".into(),
+        value: "#0050c8".into(),
+        is_default: true,
+        can_be_default: true,
+    }])));
+    let used = Rc::new(Cell::new(0));
+    let u = Rc::clone(&used);
+    state.on_swatch_used(move |_, _| u.set(u.get() + 1));
+    let u = Rc::clone(&used);
+    state.on_format_used(move |_| u.set(u.get() + 1));
+    let u = Rc::clone(&used);
+    state.on_surface_moved(move |_, _, done| u.set(u.get() + i32::from(done)));
+    let _ = h.render_settled();
+    let button = slint::platform::PointerEventButton::Left;
+    let window = h.component.window();
+    for label in ["#1450c8", "HEX, #0050c8", "Saturation and brightness"] {
+        let target = ElementQuery::from_root(&h.component)
+            .match_predicate(move |e| e.accessible_label().as_deref() == Some(label))
+            .find_first()
+            .expect(label);
+        let (at, size) = (target.absolute_position(), target.size());
+        let position =
+            slint::LogicalPosition::new(at.x + size.width / 2.0, at.y + size.height / 2.0);
+        used.set(0);
+        window.dispatch_event(WindowEvent::PointerMoved { position });
+        window.dispatch_event(WindowEvent::PointerReleased { position, button });
+        assert_eq!(used.get(), 0, "no press at all: {label}");
+        window.dispatch_event(WindowEvent::PointerPressed { position, button });
+        window.dispatch_event(WindowEvent::PointerReleased { position, button });
+        assert_eq!(used.get(), 1, "a click: {label}");
+        window.dispatch_event(WindowEvent::PointerReleased { position, button });
+        assert_eq!(used.get(), 1, "a second release: {label}");
+    }
+}

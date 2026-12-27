@@ -6,6 +6,8 @@
 //! or the Start menu, so a [`Key::Mask`] press is injected first (the unassigned virtual key the
 //! shell treats as "something else was pressed"). **Unverified on Windows** (S1 step 2c).
 
+use crate::edit_box::TextMark;
+
 /// A modifier key, left and right variants merged.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Modifier {
@@ -100,6 +102,82 @@ pub fn backspaces(count: usize) -> Vec<KeyEvent> {
         .collect()
 }
 
+/// The characters a use takes back out of the Target before its paste: a typed trigger, or the
+/// expansion an undo takes back.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Erase {
+    /// How many characters stand right before the caret.
+    pub chars: usize,
+    /// Select them and delete the selection, instead of one Backspace for each. Only for an app
+    /// that loses Backspaces ([`Erase::in_app`]): elsewhere `Shift+Left` can mean something else
+    /// (a terminal, a spreadsheet).
+    pub select: bool,
+    /// What those characters are, for an app whose text box can be asked to replace them itself
+    /// ([`Keyboard::replace_before_caret`](crate::pipeline::Keyboard::replace_before_caret)),
+    /// which is tried before any key.
+    pub mark: Option<TextMark>,
+}
+
+impl From<usize> for Erase {
+    fn from(chars: usize) -> Self {
+        Self {
+            chars,
+            select: false,
+            mark: None,
+        }
+    }
+}
+
+impl Erase {
+    /// `chars` characters, those of `mark`, in `app` (an executable's file name).
+    ///
+    /// Windows 11's Notepad loses one of several Backspaces that arrive together, about one code
+    /// in five on a slow machine, so the first character of the code stayed; pauses of 16 ms
+    /// between them still lost some, and let the user's next letter in to be erased. A selection
+    /// was never lost (measured 2026-12-26: 160 of 160 codes, 17 of 80 lost with Backspaces).
+    #[must_use]
+    pub fn in_app(chars: usize, mark: Option<TextMark>, app: Option<&str>) -> Self {
+        let notepad = app.is_some_and(|app| app.eq_ignore_ascii_case("notepad.exe"));
+        Self {
+            chars,
+            select: notepad,
+            mark: mark.filter(|_| notepad),
+        }
+    }
+
+    /// The keys that erase, for one send. `right_to_left` says that the text may run that way:
+    /// `Left` then walks forward through it, and a selection would take the wrong characters.
+    #[must_use]
+    pub fn events(self, right_to_left: bool) -> Vec<KeyEvent> {
+        // One Backspace is never lost, and nothing needs no selection.
+        if !self.select || right_to_left || self.chars < 2 {
+            return backspaces(self.chars);
+        }
+        let shift = Key::Modifier(Modifier::Shift);
+        let mut events = vec![event(shift, true)];
+        for _ in 0..self.chars.min(MAX_BACKSPACES) {
+            events.extend([event(Key::Left, true), event(Key::Left, false)]);
+        }
+        events.push(event(shift, false));
+        events.extend(backspaces(1));
+        events
+    }
+}
+
+/// Whether `text` has letters or marks of a script written from right to left.
+#[must_use]
+pub fn has_right_to_left(text: &str) -> bool {
+    text.chars().any(|c| {
+        matches!(c,
+            '\u{590}'..='\u{8FF}'
+            | '\u{200F}' | '\u{202B}' | '\u{202E}' | '\u{2067}'
+            | '\u{FB1D}'..='\u{FDFF}'
+            | '\u{FE70}'..='\u{FEFE}'
+            | '\u{10800}'..='\u{10FFF}'
+            | '\u{1E800}'..='\u{1EFFF}')
+    })
+}
+
 /// `events` as the Target must see them, whatever the user still holds: every held modifier is
 /// let go of first (`Ctrl+Backspace` erases words, `Ctrl+Enter` sends a message, `Alt+Tab` changes
 /// window), after a [`Key::Mask`] press when `Alt` or `Win` is among them. Keys that are not part
@@ -110,6 +188,12 @@ pub fn unmodified(held: Modifiers, events: impl IntoIterator<Item = KeyEvent>) -
     let mut all = releases(held, &[]);
     all.extend(events);
     all
+}
+
+/// One press of [`Key::Mask`].
+#[must_use]
+pub fn mask_tap() -> [KeyEvent; 2] {
+    [event(Key::Mask, true), event(Key::Mask, false)]
 }
 
 /// Lets go of the held modifiers that `keep` does not name.
@@ -128,8 +212,7 @@ fn releases(held: Modifiers, keep: &[Modifier]) -> Vec<KeyEvent> {
         .iter()
         .any(|m| matches!(m, Modifier::Alt | Modifier::Win))
     {
-        events.push(event(Key::Mask, true));
-        events.push(event(Key::Mask, false));
+        events.extend(mask_tap());
     }
     events.extend(stray.into_iter().map(|m| event(Key::Modifier(m), false)));
     events
@@ -245,19 +328,6 @@ pub fn paste_sequence(held: Modifiers, paste: PasteKey) -> Vec<KeyEvent> {
     chord_sequence(held, paste.modifiers(), paste.main_key())
 }
 
-/// `erase` Backspaces and then `paste`, in one injection. With nothing to erase this is
-/// [`paste_sequence`]; otherwise the held modifiers go first, so the Backspaces are plain ones and
-/// the chord presses its own.
-#[must_use]
-pub fn erase_and_paste(held: Modifiers, erase: usize, paste: PasteKey) -> Vec<KeyEvent> {
-    if erase == 0 {
-        return paste_sequence(held, paste);
-    }
-    let mut events = unmodified(held, backspaces(erase));
-    events.extend(paste_sequence(Modifiers::default(), paste));
-    events
-}
-
 /// The key events for `Ctrl+C`, treating the held modifiers as [`paste_sequence`] does: what
 /// reading the Target's selection sends.
 pub fn copy_sequence(held: Modifiers) -> Vec<KeyEvent> {
@@ -300,6 +370,57 @@ mod tests {
     }
 
     use super::*;
+
+    #[test]
+    fn notepad_gets_a_selection_to_delete_and_every_other_app_backspaces() {
+        let selected = Erase::in_app(3, None, Some("Notepad.exe")).events(false);
+        let shift = Key::Modifier(Modifier::Shift);
+        assert_eq!(
+            selected,
+            [
+                event(shift, true),
+                event(Key::Left, true),
+                event(Key::Left, false),
+                event(Key::Left, true),
+                event(Key::Left, false),
+                event(Key::Left, true),
+                event(Key::Left, false),
+                event(shift, false),
+                event(Key::Backspace, true),
+                event(Key::Backspace, false),
+            ]
+        );
+        for app in [Some("cmd.exe"), Some("notepad++.exe"), None] {
+            assert_eq!(
+                Erase::in_app(3, None, app).events(false),
+                backspaces(3),
+                "{app:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_selection_is_not_made_where_left_may_walk_forward_or_for_one_character() {
+        let notepad = |chars| Erase::in_app(chars, None, Some("notepad.exe"));
+        assert_eq!(notepad(3).events(true), backspaces(3));
+        assert_eq!(notepad(1).events(false), backspaces(1));
+        assert_eq!(notepad(0).events(false), []);
+        // As many characters as Backspaces at most, and one Backspace for the selection.
+        assert_eq!(
+            notepad(10_000).events(false).len(),
+            2 + MAX_BACKSPACES * 2 + 2
+        );
+    }
+
+    #[test]
+    fn right_to_left_text_is_told_from_the_rest() {
+        for text in ["שלום", "abc عربي", "\u{200F}abc", "\u{1E900}"] {
+            assert!(has_right_to_left(text), "{text:?}");
+        }
+        for text in ["", ";rc", "Grüße 你好 привет 😀", "a\nb\t–"] {
+            assert!(!has_right_to_left(text), "{text:?}");
+        }
+    }
 
     #[test]
     fn copy_is_ctrl_c_and_lets_go_of_a_held_alt() {
@@ -360,7 +481,14 @@ mod tests {
         for held in every_held() {
             for paste in [PasteKey::CtrlV, PasteKey::CtrlShiftV, PasteKey::ShiftInsert] {
                 for erase in [0, 2] {
-                    let events = erase_and_paste(held, erase, paste);
+                    // As the pipeline sends them: the Backspaces let go of what is held.
+                    let mut events = Vec::new();
+                    let mut left = held;
+                    if erase > 0 {
+                        events = unmodified(held, backspaces(erase));
+                        left = Modifiers::default();
+                    }
+                    events.extend(paste_sequence(left, paste));
                     let mut expected = vec![(Key::Backspace, Modifiers::default()); erase];
                     let chord = Modifiers {
                         ctrl: paste.modifiers().contains(&Modifier::Ctrl),

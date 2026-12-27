@@ -27,6 +27,7 @@
 //! | [`explorer_menu`] | The Explorer right-click entries (`HKCU\Software\Classes\*\shell`) |
 //! | [`dpapi`] | `CryptProtectData` wrappers for the sensitive-items key |
 //! | [`tray`] | `WinTray`: [`crate::tray::Tray`] via `Shell_NotifyIconW` (v4), menu, `TaskbarCreated` |
+//! | [`taskbar_guard`] | Keeps `TaskbarCreated` from winit, which would hang on it |
 //! | [`regional`] | The regional short date and time patterns (`GetLocaleInfoEx`) |
 //! | [`system_look`] | Light / dark and high contrast, and a watcher for changes |
 //! | `hidden_window` | The hidden top-level window and thread that tray and system look share |
@@ -45,6 +46,7 @@ pub mod dpapi;
 pub mod dpi;
 pub mod dwm;
 pub mod edge_reset;
+mod edit_box;
 pub mod erase;
 pub mod exception;
 pub mod explorer_menu;
@@ -64,6 +66,7 @@ pub mod single_instance;
 pub mod strip_region;
 pub mod system_look;
 pub mod target;
+pub mod taskbar_guard;
 pub mod tray;
 pub mod typing_hook;
 pub mod update_region;

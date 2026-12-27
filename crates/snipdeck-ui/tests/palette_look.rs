@@ -182,6 +182,36 @@ fn the_strip_has_a_visible_button_that_opens_the_palette_menu() {
 }
 
 #[test]
+fn a_swatch_is_used_by_a_click_and_not_by_a_release_alone() {
+    use slint::{
+        ComponentHandle, LogicalPosition, platform::PointerEventButton, platform::WindowEvent,
+    };
+    let h = panel_with_strip();
+    let _ = h.render_settled();
+    let used = Rc::new(Cell::new(0));
+    let seen = Rc::clone(&used);
+    h.component.on_palette_used(move |i, copy| {
+        assert_eq!((i, copy), (0, false));
+        seen.set(seen.get() + 1);
+    });
+    let strip = ElementHandle::find_by_element_type_name(&h.component, "PaletteStrip")
+        .next()
+        .expect("the strip");
+    let at = strip.absolute_position();
+    let position = LogicalPosition::new(at.x + 14.0, at.y + 10.0);
+    let button = PointerEventButton::Left;
+    let send = |e| h.component.window().dispatch_event(e);
+    send(WindowEvent::PointerMoved { position });
+    send(WindowEvent::PointerReleased { position, button });
+    assert_eq!(used.get(), 0, "pressed in another window");
+    send(WindowEvent::PointerPressed { position, button });
+    send(WindowEvent::PointerReleased { position, button });
+    assert_eq!(used.get(), 1, "a click");
+    send(WindowEvent::PointerReleased { position, button });
+    assert_eq!(used.get(), 1, "a second release");
+}
+
+#[test]
 fn a_swatch_tip_says_what_the_clicks_do() {
     use slint::{ComponentHandle, LogicalPosition, platform::WindowEvent};
     let h = panel_with_strip();

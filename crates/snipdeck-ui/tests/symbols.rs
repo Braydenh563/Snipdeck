@@ -1840,3 +1840,25 @@ fn the_styles_tools_wrap_to_a_second_line_instead_of_leaving_the_window() {
         tool(&narrow, "Find").absolute_position().y + tool(&narrow, "Find").size().height;
     assert!(first_row >= tools_bottom, "{first_row} vs {tools_bottom}");
 }
+
+/// A button let go of over a symbol that was pressed in another window (Windows sends the release here).
+#[test]
+fn a_release_without_a_press_uses_no_symbol() {
+    let s = open(260, false, 1, emoji_rows);
+    let _ = render(&s);
+    let y = (150..520)
+        .step_by(20)
+        .map(|y| y as f32)
+        .find(|&y| tooltip_at(&s, 30.0, y).is_some())
+        .expect("a symbol under the pointer");
+    let position = LogicalPosition::new(30.0, y);
+    let button = slint::platform::PointerEventButton::Left;
+    let window = s.h.component.window();
+    window.dispatch_event(WindowEvent::PointerReleased { position, button });
+    assert_eq!(s.used.borrow().len(), 0, "no press at all");
+    window.dispatch_event(WindowEvent::PointerPressed { position, button });
+    window.dispatch_event(WindowEvent::PointerReleased { position, button });
+    assert_eq!(s.used.borrow().len(), 1, "a click");
+    window.dispatch_event(WindowEvent::PointerReleased { position, button });
+    assert_eq!(s.used.borrow().len(), 1, "a second release");
+}

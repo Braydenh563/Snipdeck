@@ -244,6 +244,7 @@ where
                 if let Some(window) = weak.upgrade() {
                     crate::closed_window::hide(&window);
                 }
+                redraw_all();
                 slint::CloseRequestResponse::KeepWindowShown
             });
         }
@@ -387,6 +388,8 @@ where
             window.set_password(slint::SharedString::new());
             crate::closed_window::hide(&window);
         }
+        // Leaving the prompt for a backup says so, in the window the restore was started from.
+        redraw_all();
     }
 
     fn close_if_not_wanted(&self) {

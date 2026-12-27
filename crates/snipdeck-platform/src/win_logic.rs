@@ -4,6 +4,8 @@
 //! types, so they are unit-tested on every OS. The Windows code in `windows::keyboard`,
 //! `windows::target` and `windows::window_style` only asks the OS for facts and passes them in.
 
+use std::sync::{Mutex, PoisonError};
+
 use crate::keys::{Key, KeyEvent, Modifier, Modifiers};
 
 // Virtual-key codes (`winuser.h`). Plain numbers: the Windows constants are checked against these
@@ -105,17 +107,22 @@ pub fn merged_modifiers(is_down: impl Fn(u16) -> bool) -> Modifiers {
 /// Turns pipeline events into the concrete `(key, is_press)` transitions to inject.
 ///
 /// A modifier press is injected as the left key. A modifier release is injected for whichever of
-/// the left and right keys `is_down` reports as down, because Windows tracks them separately and
-/// a release of the generic key may not clear a right-hand key the user is holding. When neither
-/// is down (a modifier this very sequence pressed), the left key is released.
+/// the left and right keys is down, because Windows tracks them separately and a release of the
+/// generic key may not clear a right-hand key the user is holding: down before the sequence
+/// (`is_down`), or by what the sequence itself did since. When neither is, the left key is released.
 pub fn expand(events: &[KeyEvent], is_down: impl Fn(u16) -> bool) -> Vec<(VirtualKey, bool)> {
-    let mut out = Vec::with_capacity(events.len());
+    let mut out: Vec<(VirtualKey, bool)> = Vec::with_capacity(events.len());
     for event in events {
         match event.key {
             Key::Modifier(modifier) if !event.down => {
                 let variants = modifier_variants(modifier);
-                let down: Vec<VirtualKey> =
-                    variants.into_iter().filter(|key| is_down(key.vk)).collect();
+                let down: Vec<VirtualKey> = variants
+                    .into_iter()
+                    .filter(|key| {
+                        let last = out.iter().rfind(|(sent, _)| sent.vk == key.vk);
+                        last.map_or_else(|| is_down(key.vk), |&(_, press)| press)
+                    })
+                    .collect();
                 if down.is_empty() {
                     out.push((variants[0], false));
                 } else {
@@ -126,6 +133,31 @@ pub fn expand(events: &[KeyEvent], is_down: impl Fn(u16) -> bool) -> Vec<(Virtua
         }
     }
     out
+}
+
+/// Whether a keyboard layout handle is for a language written from right to left. Its low word is
+/// the language, whose low ten bits name it without the country; Punjabi alone is written from
+/// right to left in one country (Pakistan) and not in the other.
+#[must_use]
+pub const fn is_right_to_left_language(layout: usize) -> bool {
+    // Arabic, Hebrew, Urdu, Persian, Yiddish, Sindhi, Syriac, Kashmiri, Pashto, Divehi, Uyghur,
+    // Dari, Central Kurdish.
+    layout & 0xFFFF == 0x0846
+        || matches!(
+            layout & 0x3FF,
+            0x01 | 0x0D
+                | 0x20
+                | 0x29
+                | 0x3D
+                | 0x59
+                | 0x5A
+                | 0x60
+                | 0x63
+                | 0x65
+                | 0x80
+                | 0x8C
+                | 0x92
+        )
 }
 
 /// The keys left pressed after the first `accepted` transitions of `sequence` were injected.
@@ -139,6 +171,97 @@ pub fn left_down(sequence: &[(VirtualKey, bool)], accepted: usize) -> Vec<Virtua
         }
     }
     down
+}
+
+/// How many transitions of `sequence` come before the releases at its end: what goes out before a
+/// chord is held.
+pub fn up_to_last_press(sequence: &[(VirtualKey, bool)]) -> usize {
+    sequence
+        .iter()
+        .rposition(|&(_, press)| press)
+        .map_or(0, |last| last + 1)
+}
+
+/// How often the releases of a held chord are tried.
+const RELEASE_TRIES: u32 = 20;
+
+/// Key transitions, in the order they go out.
+type Keys = [(VirtualKey, bool)];
+
+/// A chord held down for a slow app
+/// ([`Keyboard::send_held`](crate::pipeline::Keyboard::send_held)): the releases that let go of it,
+/// for as long as they may still have to be sent. The sender sends them when the hold is over. The
+/// typing hook does so before that at the user's next key, which would be `Ctrl` and that key
+/// otherwise. Both may at the same moment: a key let go of twice is up all the same.
+#[derive(Debug, Default)]
+pub struct HeldChord(Mutex<Vec<(VirtualKey, bool)>>);
+
+impl HeldChord {
+    /// No chord held.
+    pub const fn new() -> Self {
+        Self(Mutex::new(Vec::new()))
+    }
+
+    /// Sends `sequence` through `inject`, which returns how many transitions Windows accepted,
+    /// with `hold` between the last press and the releases after it. Releases that Windows refuses
+    /// are tried again after `pause`, so that `Ctrl` is not left down. Returns how many transitions
+    /// were accepted.
+    ///
+    /// The lock is never held during `inject`: Windows calls the typing hook from inside it.
+    pub fn send(
+        &self,
+        sequence: &Keys,
+        mut inject: impl FnMut(&Keys) -> usize,
+        hold: impl FnOnce(),
+        mut pause: impl FnMut(),
+    ) -> usize {
+        let (down, up) = sequence.split_at(up_to_last_press(sequence));
+        // Before the presses: the user's key may come right behind them.
+        self.set(up);
+        let went_down = inject(down);
+        if went_down < down.len() {
+            self.set(&[]);
+            return went_down;
+        }
+        // Gone already: the hook may have let go of the chord before it was down.
+        if !self.releases().is_empty() {
+            hold();
+            if self.releases().is_empty() {
+                return sequence.len();
+            }
+        }
+        let mut let_go = 0;
+        for _ in 0..RELEASE_TRIES {
+            let_go += inject(&up[let_go..]);
+            if let_go == up.len() {
+                break;
+            }
+            pause();
+        }
+        // Only now: a key of the user's that came just before the releases needs them ahead of it.
+        self.set(&[]);
+        went_down + let_go
+    }
+
+    /// Lets go of the chord held down now, if there is one. Releases that Windows refuses stay
+    /// with the sender.
+    pub fn let_go(&self, inject: impl FnOnce(&Keys) -> usize) {
+        let releases = self.releases();
+        if !releases.is_empty() && inject(&releases) == releases.len() {
+            self.set(&[]);
+        }
+    }
+
+    fn releases(&self) -> Vec<(VirtualKey, bool)> {
+        self.0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+
+    fn set(&self, releases: &Keys) {
+        *self.0.lock().unwrap_or_else(PoisonError::into_inner) = releases.to_vec();
+    }
 }
 
 /// Whether the press of the last key of `sequence` that is no modifier was among the first
@@ -818,6 +941,50 @@ mod tests {
     }
 
     #[test]
+    fn right_to_left_keyboards_are_told_by_their_language() {
+        // Hebrew, Arabic (Saudi Arabia, Egypt), Persian, Punjabi (Pakistan); the high word is the device.
+        for layout in [
+            0x040D_040D,
+            0x0401_0401,
+            0x0C01,
+            0xF02A_0429,
+            0x0846_0846_usize,
+        ] {
+            assert!(is_right_to_left_language(layout), "{layout:#x}");
+        }
+        // English (US, Australia), German, Japanese, Punjabi (India), none.
+        for layout in [
+            0x0409_0409,
+            0x0409_0C09,
+            0x0407_0407,
+            0x0411_0411,
+            0x0446_0446,
+            0_usize,
+        ] {
+            assert!(!is_right_to_left_language(layout), "{layout:#x}");
+        }
+    }
+
+    #[test]
+    fn a_modifier_the_sequence_pressed_is_the_one_it_lets_go_of() {
+        // The right Shift of the code's last character is still held when Notepad's code is
+        // selected: it is let go of first, and the left one pressed for the selection must not
+        // stay down for the user's next letters.
+        let held = crate::keys::Modifiers {
+            shift: true,
+            ..crate::keys::Modifiers::default()
+        };
+        let erase = crate::keys::Erase::in_app(2, None, Some("notepad.exe"));
+        let keys = expand(&crate::keys::unmodified(held, erase.events(false)), |vk| {
+            vk == VK_RSHIFT
+        });
+        assert_eq!(keys[0], (plain(VK_RSHIFT), false));
+        assert_eq!(keys[1], (plain(VK_LSHIFT), true));
+        assert_eq!(keys[6], (plain(VK_LSHIFT), false));
+        assert_eq!(left_down(&keys, keys.len()), []);
+    }
+
+    #[test]
     fn left_down_reports_keys_still_pressed_after_a_partial_send() {
         let seq = [
             (plain(VK_LCONTROL), true),
@@ -831,6 +998,108 @@ mod tests {
         assert_eq!(left_down(&seq, 3), [plain(VK_LCONTROL)]);
         assert_eq!(left_down(&seq, 4), []);
         assert_eq!(left_down(&seq, 99), []);
+    }
+
+    /// Ctrl+V as it goes out, and its releases.
+    const PASTE: [(VirtualKey, bool); 4] = [
+        (plain(VK_LCONTROL), true),
+        (plain(VK_V), true),
+        (plain(VK_V), false),
+        (plain(VK_LCONTROL), false),
+    ];
+
+    /// Sends [`PASTE`] with the user's key at `when`: 0 before the presses, 1 during the hold, 2
+    /// while the releases go out, 3 after them. Returns what went out, `None` for the user's key.
+    fn typed_on(when: usize) -> Vec<Option<(VirtualKey, bool)>> {
+        let chord = HeldChord::new();
+        let out = std::cell::RefCell::new(Vec::new());
+        let sends = std::cell::Cell::new(0);
+        let put = |keys: &[(VirtualKey, bool)]| {
+            out.borrow_mut().extend(keys.iter().copied().map(Some));
+            keys.len()
+        };
+        let user = || {
+            chord.let_go(put);
+            out.borrow_mut().push(None);
+        };
+        let accepted = chord.send(
+            &PASTE,
+            |keys| {
+                let nth = sends.replace(sends.get() + 1);
+                if (nth, when) == (0, 0) || (nth, when) == (1, 2) {
+                    user();
+                }
+                put(keys)
+            },
+            || {
+                if when == 1 {
+                    user();
+                }
+            },
+            || unreachable!("nothing refused"),
+        );
+        assert_eq!(accepted, PASTE.len());
+        if when == 3 {
+            user();
+        }
+        out.into_inner()
+    }
+
+    #[test]
+    fn a_key_of_the_users_is_never_part_of_a_held_chord() {
+        for when in 0..4 {
+            let out = typed_on(when);
+            let at = out.iter().position(Option::is_none).unwrap();
+            let before: Vec<_> = out[..at].iter().copied().flatten().collect();
+            assert_eq!(left_down(&before, before.len()), [], "{when}: {out:?}");
+            let all: Vec<_> = out.iter().copied().flatten().collect();
+            assert_eq!(left_down(&all, all.len()), [], "{when}: nothing stays down");
+        }
+        // Let go of by the hook: not sent a second time.
+        assert_eq!(typed_on(1).len(), PASTE.len() + 1);
+    }
+
+    #[test]
+    fn a_held_chord_is_let_go_of_even_when_windows_refuses_at_first() {
+        let chord = HeldChord::new();
+        let mut answers = vec![2, 1, 0, 1].into_iter();
+        let mut sent = Vec::new();
+        let mut pauses = 0;
+        let accepted = chord.send(
+            &PASTE,
+            |keys| {
+                let n = answers.next().unwrap();
+                sent.extend_from_slice(&keys[..n]);
+                n
+            },
+            // The hook's try fails: the releases stay with the sender.
+            || chord.let_go(|_| 0),
+            || pauses += 1,
+        );
+        assert_eq!((accepted, pauses), (4, 2));
+        assert_eq!(sent, PASTE);
+        chord.let_go(|_| unreachable!("nothing held any more"));
+
+        // Presses refused: the caller lets go of what went down.
+        let accepted = chord.send(&PASTE, |_| 1, || unreachable!(), || unreachable!());
+        assert_eq!(accepted, 1);
+        chord.let_go(|_| unreachable!("nothing held"));
+    }
+
+    #[test]
+    fn a_held_chord_keeps_back_only_the_releases_at_its_end() {
+        let paste = [
+            (plain(VK_LMENU), false),
+            (plain(VK_LCONTROL), true),
+            (plain(VK_V), true),
+            (plain(VK_V), false),
+            (plain(VK_LCONTROL), false),
+        ];
+        assert_eq!(up_to_last_press(&paste), 3);
+        // The user holds Ctrl already: only the V is sent.
+        assert_eq!(up_to_last_press(&paste[2..4]), 1);
+        assert_eq!(up_to_last_press(&paste[3..]), 0);
+        assert_eq!(up_to_last_press(&[]), 0);
     }
 
     #[test]

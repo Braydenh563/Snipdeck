@@ -9,11 +9,12 @@
 
 use std::collections::BTreeMap;
 
-use snipdeck_core::{Candidate, Matcher, UseMode, UseOutcome};
+use snipdeck_core::{Candidate, Matcher, PasteFailure, UseMode, UseOutcome};
 use snipdeck_platform::{
-    keys::{Key, KeyEvent, unmodified},
+    edit_box::TextMark,
+    keys::{Erase, Key, KeyEvent, unmodified},
     payload::{Data, Payload},
-    pipeline::{self, Clipboard, Env, Keyboard, Timing},
+    pipeline::{self, Clipboard, Env, Go, Keyboard, Timing},
     route::{CopyReason, Route, ScreenRect},
 };
 
@@ -23,16 +24,17 @@ use super::{
 };
 use crate::{
     host::{ClipboardText, TypingControl},
+    toast,
     typing_worker::Typed,
-    usecase::Retype,
+    usecase::{Inserted, Retype},
 };
 
 /// A typed expansion that was pasted and can still be taken back with Backspace (PANEL-16).
 #[derive(Debug, Clone, Copy)]
 pub(super) struct Expansion {
     item: snipdeck_core::ItemId,
-    /// Characters the paste put into the app.
-    chars: usize,
+    /// What the paste put into the app.
+    inserted: Inserted,
     at: snipdeck_core::Timestamp,
 }
 
@@ -395,8 +397,10 @@ where
         }
         // The Backspaces go out with the paste key, once the item can be pasted.
         let fresh = || typed.still_current();
+        let code = fired.trigger.as_str().chars().chain(fired.delimiter);
         let erase = Erasing {
             chars: fired.chars,
+            mark: TextMark::of(&code.collect::<String>()),
             app: self.model.target().map(|t| t.app.clone()),
             window: self.model.target().map_or(0, |t| t.window),
             fresh: Some(&fresh),
@@ -422,11 +426,11 @@ where
                 if matches!(
                     result,
                     UseResult::Done(UseOutcome::Pasted | UseOutcome::PastedNotRestored)
-                ) && let Some(chars) = self.last_use_chars.filter(|n| *n > 0)
+                ) && let Some(inserted) = self.last_inserted.filter(|i| i.chars > 0)
                 {
                     self.last_expansion = Some(Expansion {
                         item: fired.item,
-                        chars,
+                        inserted,
                         at: self.clock.now(),
                     });
                 }
@@ -439,7 +443,7 @@ where
     /// typed code comes back (Espanso, `TextExpander` and Beeftext do the same). The user's own
     /// Backspace has erased one character already. Only for the last expansion, within
     /// 8 seconds, in the window it went into, with no key typed since. Returns whether
-    /// the code was typed back. **Unverified on Windows** (S1: the key counts are the unknown).
+    /// the code was typed back.
     pub fn undo_expansion(&mut self, typed: &Typed) -> bool {
         let Some(last) = self.last_expansion.take() else {
             return false;
@@ -469,23 +473,32 @@ where
         else {
             return false;
         };
+        let mut erase = Erase::in_app(
+            last.inserted.chars.saturating_sub(1),
+            last.inserted.undone,
+            aimed.map(|t| t.app.as_str()),
+        );
+        erase.select &= !last.inserted.right_to_left;
         let target = &self.target;
-        let proceed = || typed.still_current() && in_front(target.as_ref(), aimed);
+        let proceed = || {
+            Go::for_typed(
+                || typed.still_current(),
+                || in_front(target.as_ref(), aimed),
+            )
+        };
         let mut env = Env {
             clipboard: &mut self.services.clipboard,
             keyboard: &mut self.services.keyboard,
             timing: &mut self.services.timing,
         };
-        // The Backspaces and the paste go out together once the clipboard holds the code.
-        pipeline::use_item_erasing(
-            &mut env,
-            &payload,
-            UseMode::Paste,
-            &route,
-            last.chars.saturating_sub(1),
-            &proceed,
-        )
-        .is_ok()
+        // The Backspaces go out once the clipboard holds the code, and the paste right behind.
+        let out =
+            pipeline::use_item_erasing(&mut env, &payload, UseMode::Paste, &route, erase, &proceed);
+        // The expansion is erased and its code only on the clipboard: said, as for any use.
+        if let Ok(outcome @ UseOutcome::CopiedInstead(PasteFailure::PartlySent)) = out {
+            self.show_toast(toast::after_use(outcome, &route, None));
+        }
+        matches!(out, Ok(UseOutcome::Pasted | UseOutcome::PastedNotRestored))
     }
 
     /// A trigger is being typed: whether a hint with the item's title stands at the caret. The

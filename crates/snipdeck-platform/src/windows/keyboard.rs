@@ -2,23 +2,26 @@
 //!
 //! Slint's own modifier state is stale in a window that never had keyboard focus (the panel is
 //! non-activating), so the modifiers the user holds when they click are read from the keyboard
-//! hardware state instead. Injection is one `SendInput` call per paste, so no other input can be
-//! interleaved between the events of a chord.
+//! hardware state instead. The presses of a chord are one `SendInput` call, so no other
+//! input can be interleaved between them.
 //!
 //! `SendInput` does **not** report input that UIPI blocked (the Target runs at a higher integrity
 //! level): it still returns the full count. That case is prevented up front, by the elevation
 //! check in [`super::target`] and [`crate::route::decide`], never detected here.
 
 use windows::Win32::UI::Input::KeyboardAndMouse::{
-    GetAsyncKeyState, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBD_EVENT_FLAGS, KEYBDINPUT,
-    KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP, MAPVK_VK_TO_VSC, MapVirtualKeyW, SendInput,
-    VIRTUAL_KEY, VK_BACK, VK_INSERT, VK_LCONTROL, VK_LEFT, VK_LMENU, VK_LSHIFT, VK_LWIN,
-    VK_RCONTROL, VK_RMENU, VK_RSHIFT, VK_RWIN, VK_V,
+    GetAsyncKeyState, GetKeyboardLayoutList, HKL, INPUT, INPUT_0, INPUT_KEYBOARD,
+    KEYBD_EVENT_FLAGS, KEYBDINPUT, KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP, MAPVK_VK_TO_VSC,
+    MapVirtualKeyW, SendInput, VIRTUAL_KEY, VK_BACK, VK_INSERT, VK_LCONTROL, VK_LEFT, VK_LMENU,
+    VK_LSHIFT, VK_LWIN, VK_RCONTROL, VK_RMENU, VK_RSHIFT, VK_RWIN, VK_V,
 };
 
+use std::time::Duration;
+
+use crate::edit_box::{Replaced, TextMark};
 use crate::keys::{KeyEvent, Modifiers};
 use crate::pipeline::{Error, Keyboard};
-use crate::win_logic::{self, VirtualKey};
+use crate::win_logic::{self, HeldChord, VirtualKey};
 
 // The portable table in `win_logic` uses plain numbers; make sure they are Windows' numbers.
 const _: () = {
@@ -66,25 +69,69 @@ impl Keyboard for WinKeyboard {
         }
         let sequence = win_logic::expand(events, key_is_down);
         let accepted = inject(&sequence)?;
-        if accepted == sequence.len() {
-            return Ok(());
-        }
-        let stuck: Vec<(VirtualKey, bool)> = win_logic::left_down(&sequence, accepted)
-            .into_iter()
-            .map(|key| (key, false))
-            .collect();
-        // Best effort: the sequence already failed, so a failure here changes nothing.
-        let _ = inject(&stuck);
-        Err(if accepted == 0 {
-            Error::Input("Windows accepted no key events".into())
-        } else {
-            Error::PartialInput {
-                sent: accepted,
-                of: sequence.len(),
-                acted: win_logic::acted(&sequence, accepted),
-            }
-        })
+        settle(&sequence, accepted)
     }
+
+    /// The presses in one `SendInput` call and the releases in another, `hold` later. Releases
+    /// that Windows refuses are tried again, so that `Ctrl` is not left down.
+    fn send_held(&mut self, events: &[KeyEvent], hold: Duration) -> Result<(), Error> {
+        let sequence = win_logic::expand(events, key_is_down);
+        let accepted = HELD.send(
+            &sequence,
+            |keys| inject(keys).unwrap_or(0),
+            || std::thread::sleep(hold),
+            || std::thread::sleep(crate::pipeline::POLL_INTERVAL),
+        );
+        settle(&sequence, accepted)
+    }
+
+    /// Looks through the keyboards the user has set up (`GetKeyboardLayoutList`).
+    fn right_to_left(&mut self) -> bool {
+        let mut layouts = [HKL::default(); 32];
+        // SAFETY: writes at most the slice's length into the slice.
+        let count = unsafe { GetKeyboardLayoutList(Some(&mut layouts)) };
+        layouts
+            .iter()
+            .take(usize::try_from(count).unwrap_or(0))
+            .any(|layout| win_logic::is_right_to_left_language(layout.0 as usize))
+    }
+
+    /// Asks the text box of Windows 11's Notepad, the only app known to need it.
+    fn replace_before_caret(&mut self, mark: TextMark, text: &str) -> Replaced {
+        super::edit_box::replace(mark, text)
+    }
+}
+
+/// The chord [`WinKeyboard`] holds down now.
+static HELD: HeldChord = HeldChord::new();
+
+/// Lets go of the chord held down now, if there is one. For the typing hook, before it lets a key
+/// or a click of the user's go on: what is sent from inside a low-level hook reaches the app ahead
+/// of the input the hook was called for.
+pub(super) fn let_go_of_held_chord() {
+    HELD.let_go(|releases| inject(releases).unwrap_or(0));
+}
+
+/// What came of `sequence` when Windows took `accepted` of it.
+fn settle(sequence: &[(VirtualKey, bool)], accepted: usize) -> Result<(), Error> {
+    if accepted == sequence.len() {
+        return Ok(());
+    }
+    let stuck: Vec<(VirtualKey, bool)> = win_logic::left_down(sequence, accepted)
+        .into_iter()
+        .map(|key| (key, false))
+        .collect();
+    // Best effort: the sequence already failed, so a failure here changes nothing.
+    let _ = inject(&stuck);
+    Err(if accepted == 0 {
+        Error::Input("Windows accepted no key events".into())
+    } else {
+        Error::PartialInput {
+            sent: accepted,
+            of: sequence.len(),
+            acted: win_logic::acted(sequence, accepted),
+        }
+    })
 }
 
 /// Whether the physical key `vk` is down now (the high bit of `GetAsyncKeyState`).

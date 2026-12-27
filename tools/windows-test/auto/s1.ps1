@@ -17,7 +17,8 @@ function Open-S1Notepad($Ctx) {
     if ($np -and -not (Get-AutoWindowInfo $np.Hwnd)) { $np = $null }
     if ($np) { return $np }
     $file = New-AutoScratchFile $Ctx 'snipdeck-auto'
-    $name = [IO.Path]::GetFileName($file)
+    # Without the extension: Explorer's "hide extensions" setting keeps it out of Notepad's title.
+    $name = [IO.Path]::GetFileNameWithoutExtension($file)
     Write-AutoLog "opening a scratch Notepad document ($name)"
     $p = Start-AutoProcess 'notepad.exe' @("`"$file`"")
     if (-not $p.Ok) { throw "could not start Notepad: $($p.Reason)" }
@@ -266,7 +267,8 @@ function Invoke-S1ElevatedCopy($Ctx) {
         return New-AutoResult 'unsure' 'you chose not to start the admin Notepad'
     }
     $file = New-AutoScratchFile $Ctx 'snipdeck-admin'
-    $name = [IO.Path]::GetFileName($file)
+    # Without the extension: Explorer's "hide extensions" setting keeps it out of Notepad's title.
+    $name = [IO.Path]::GetFileNameWithoutExtension($file)
     $p = Start-AutoProcess 'notepad.exe' @("`"$file`"") -Elevated
     if (-not $p.Ok) { return New-AutoResult 'unsure' "the admin Notepad was not started: $($p.Reason)" }
     Write-AutoLog 'waiting for the admin Notepad: accept the UAC prompt (Yes)...' Yellow

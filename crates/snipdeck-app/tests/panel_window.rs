@@ -673,6 +673,23 @@ fn tab_on_a_row_closes_the_dropdown_and_never_cycles() {
 }
 
 #[test]
+fn down_on_the_last_suggestion_goes_on_to_the_results() {
+    on_ui_thread(|| {
+        let r = rig();
+        type_text(r.window(), "re");
+        let before = r.ui.get_selected_index();
+        for _ in 0..suggestion_texts(&r).len() {
+            press(r.window(), &key(Key::DownArrow));
+        }
+        assert!(r.ui.get_suggest_open());
+        press(r.window(), &key(Key::DownArrow));
+        assert!(!r.ui.get_suggest_open());
+        assert_eq!(r.ui.get_selected_index(), before + 1);
+        assert_eq!(r.ui.get_query(), "re");
+    });
+}
+
+#[test]
 fn down_after_the_dropdown_closed_moves_through_the_results() {
     on_ui_thread(|| {
         let r = rig();

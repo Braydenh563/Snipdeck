@@ -1716,6 +1716,11 @@ fn open_library(args: &Args) -> Result<Library, String> {
 /// un-activated so a click on them never takes the focus from the app being pasted into
 /// (ADR-0003). The Main window and its editors are ordinary windows: activated, in the taskbar.
 fn select_backend() -> Result<(), String> {
+    #[cfg(windows)]
+    if let Err(e) = snipdeck_platform::windows::taskbar_guard::guard_new_windows() {
+        // Not worth refusing to start: it takes a change of the screen scale to hang.
+        snipdeck_app::trace!("windows not guarded against TaskbarCreated: {e}");
+    }
     slint::BackendSelector::new()
         .backend_name("winit".into())
         .renderer_name("software".into())
@@ -1728,7 +1733,9 @@ fn select_backend() -> Result<(), String> {
             #[cfg(windows)]
             let attributes = {
                 use slint::winit_030::winit::platform::windows::WindowAttributesExtWindows;
-                let attributes = attributes.with_skip_taskbar(plan.skip_taskbar);
+                let attributes = attributes
+                    .with_skip_taskbar(plan.skip_taskbar)
+                    .with_class_name(snipdeck_platform::windows::taskbar_guard::WINDOW_CLASS);
                 if plan.window_icon {
                     with_app_icon(attributes)
                 } else {

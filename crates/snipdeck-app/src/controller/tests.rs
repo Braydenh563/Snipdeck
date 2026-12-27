@@ -21,6 +21,7 @@ use snipdeck_core::{
 use snipdeck_core::{UseMode, UseOutcome};
 use snipdeck_platform::system_look::HighContrast;
 use snipdeck_platform::{
+    edit_box::{Replaced, TextMark},
     keys::{Key, KeyEvent},
     payload::Data,
     route::{Focus, Target},

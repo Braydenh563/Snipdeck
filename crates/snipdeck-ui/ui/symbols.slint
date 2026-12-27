@@ -950,15 +950,24 @@ export component SymbolsView inherits Rectangle {
                                     root.hover-name(self.has-hover ? cell.label : "");
                                     root.cell-tip(cell.label + (root.kind == 5 ? " · " + SymbolTexts.style-note(cell.flat) : root.use-hint != "" ? " · " + root.use-hint : ""), self.absolute-position.x, self.absolute-position.y, self.width, self.height, self.has-hover);
                                 }
+                                // Pressed here: a release alone is not a click (see ItemCard).
+                                property <bool> left-down;
                                 pointer-event(event) => {
-                                    if (event.button == PointerEventButton.left && event.kind == PointerEventKind.up
-                                        && self.mouse-x >= 0 && self.mouse-x <= self.width && self.mouse-y >= 0 && self.mouse-y <= self.height) {
-                                        root.selected = cell.flat;
-                                        root.selected-cell = cell;
-                                        if (event.modifiers.shift) {
-                                            root.cell-copied(cell.flat);
-                                        } else {
-                                            root.cell-used(cell.flat);
+                                    if (event.button == PointerEventButton.left && event.kind == PointerEventKind.down) {
+                                        self.left-down = true;
+                                    } else if (event.kind == PointerEventKind.cancel) {
+                                        self.left-down = false;
+                                    } else if (event.button == PointerEventButton.left && event.kind == PointerEventKind.up) {
+                                        let pressed = self.left-down;
+                                        self.left-down = false;
+                                        if (pressed && self.mouse-x >= 0 && self.mouse-x <= self.width && self.mouse-y >= 0 && self.mouse-y <= self.height) {
+                                            root.selected = cell.flat;
+                                            root.selected-cell = cell;
+                                            if (event.modifiers.shift) {
+                                                root.cell-copied(cell.flat);
+                                            } else {
+                                                root.cell-used(cell.flat);
+                                            }
                                         }
                                     } else if (event.button == PointerEventButton.right && event.kind == PointerEventKind.up) {
                                         root.selected = cell.flat;

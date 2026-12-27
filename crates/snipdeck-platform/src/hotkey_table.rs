@@ -90,6 +90,16 @@ impl<R: RawHotkeys> HotkeyTable<R> {
         self.registered.keys().copied().collect()
     }
 
+    /// Whether the chord under `id` has `Alt`. The window in front never sees the chord's own key,
+    /// so letting go of `Alt` looks like a tap to it and opens its menu bar or its key tips. A
+    /// [`Key::Mask`](crate::keys::Key::Mask) press while `Alt` is still down keeps that away.
+    #[must_use]
+    pub fn needs_mask(&self, id: u32) -> bool {
+        self.registered
+            .get(&id)
+            .is_some_and(|chord| chord.modifiers.alt)
+    }
+
     /// The id (other than `id`) that holds `chord`, if any.
     fn held_by_other(&self, id: u32, chord: Chord) -> Option<u32> {
         self.registered
@@ -287,6 +297,20 @@ mod tests {
         assert_eq!(t.unregister(1), Ok(()));
         assert_eq!(t.unregister(1), Ok(()), "twice is fine");
         assert!(t.raw.held.is_empty());
+    }
+
+    #[test]
+    fn only_a_hotkey_with_alt_needs_the_mask() {
+        // Windows 11's Notepad shows its key tips when the Alt of Ctrl+Alt+C is let go of, and
+        // they take the Ctrl+C that Quick capture sends.
+        let mut t = table();
+        assert_eq!(t.register(1, chord("Ctrl+Alt+K")), Ok(()));
+        assert_eq!(t.register(2, chord("Ctrl+Shift+K")), Ok(()));
+        assert!(t.needs_mask(1));
+        assert!(!t.needs_mask(2));
+        assert!(!t.needs_mask(3), "not registered");
+        assert_eq!(t.register(1, chord("Ctrl+Shift+J")), Ok(()));
+        assert!(!t.needs_mask(1), "the chord it has now counts");
     }
 
     #[test]

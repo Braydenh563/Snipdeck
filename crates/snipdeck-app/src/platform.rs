@@ -507,6 +507,10 @@ mod imp {
                 panel_tracker.set_panel(hwnd);
                 // False means Windows refused the subclass; the panel then activates on click.
                 let _ = window_style::install_panel_style(hwnd, in_taskbar);
+                crate::trace!(
+                    "the Panel has its window; guarded against TaskbarCreated so far: {}",
+                    snipdeck_platform::windows::taskbar_guard::guarded_so_far()
+                );
             }),
             popups: Rc::new(Popups(popup_tracker)),
             tray,
