@@ -254,7 +254,9 @@ function Invoke-RcCapture($Ctx) {
             $np = Enter-RcNotepad $Ctx "again$i"
             Send-AutoKeys @('Ctrl+A')
             [TrialKeys]::Capture($gap)
+            try { Set-AutoClipboard "after$i" } catch { }
             Wait-Auto 1200
+            try { Set-AutoClipboard "later$i" } catch { }
             $left = "$(Read-RcNotepad $np)"
             $null = Set-RcPanel $Ctx $true
             # The new item is the first row, which may be out of sight: the message says that it was saved.
@@ -267,4 +269,32 @@ function Invoke-RcCapture($Ctx) {
     Write-Host "  [trial] capture: $(($seen.GetEnumerator() | Sort-Object Value -Descending | ForEach-Object { "$($_.Value)x $($_.Key)" }) -join '  ')"
     $null = Set-RcPanel $Ctx $false
     return $r
+}
+
+# Who holds the clipboard when it cannot be set (r22: 5 s twice in the virtual machine).
+Add-Type -TypeDefinition @'
+using System; using System.Runtime.InteropServices; using System.Text;
+public static class TrialClip {
+    [DllImport("user32.dll")] static extern IntPtr GetOpenClipboardWindow();
+    [DllImport("user32.dll")] static extern IntPtr GetClipboardOwner();
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint p);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassNameW(IntPtr h, StringBuilder b, int n);
+    static string Name(IntPtr h) {
+        if (h == IntPtr.Zero) return "nobody";
+        uint p; GetWindowThreadProcessId(h, out p); StringBuilder b = new StringBuilder(128); GetClassNameW(h, b, 128);
+        string n = "?"; try { n = System.Diagnostics.Process.GetProcessById((int)p).ProcessName; } catch (Exception) { }
+        return n + "/" + b;
+    }
+    public static string Who() { return "open by " + Name(GetOpenClipboardWindow()) + ", owner " + Name(GetClipboardOwner()); }
+}
+'@
+function Set-AutoClipboard([string]$Text) {
+    $w = [Diagnostics.Stopwatch]::StartNew()
+    for ($i = 0; $i -lt 5; $i++) {
+        try { Set-Clipboard -Value $Text -ErrorAction Stop; if ($i) { Write-Host "  [trial] clipboard set at try $($i + 1) after $($w.ElapsedMilliseconds) ms" }; return }
+        catch { Write-Host "  [trial] clipboard busy at $($w.ElapsedMilliseconds) ms: $([TrialClip]::Who()); $($_.Exception.Message)"; Start-Sleep -Milliseconds 60 }
+    }
+    for ($i = 0; $i -lt 40; $i++) { Start-Sleep -Milliseconds 500; try { Set-Clipboard -Value $Text -ErrorAction Stop; break } catch { } }
+    Write-Host "  [trial] clipboard free again after $($w.ElapsedMilliseconds) ms (try $i); $([TrialClip]::Who())"
+    throw 'could not set the clipboard'
 }
