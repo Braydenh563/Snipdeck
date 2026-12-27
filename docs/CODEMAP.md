@@ -10441,137 +10441,143 @@ READ_IMAGE_LIMIT | crates/snipdeck-platform/src/windows/clipboard.rs:116
 READ_FILES_LIMIT | crates/snipdeck-platform/src/windows/clipboard.rs:117
 RICH_FLAVOUR_LIMIT | crates/snipdeck-platform/src/windows/clipboard.rs:119
 SHUTDOWN_WAIT | crates/snipdeck-platform/src/windows/clipboard.rs:121
-WM_RUN_JOBS | crates/snipdeck-platform/src/windows/clipboard.rs:123
-CLASS_NAME | crates/snipdeck-platform/src/windows/clipboard.rs:124
-JOB_PENDING | crates/snipdeck-platform/src/windows/clipboard.rs:127
-JOB_STARTED | crates/snipdeck-platform/src/windows/clipboard.rs:128
-JOB_CANCELLED | crates/snipdeck-platform/src/windows/clipboard.rs:129
-Job | crates/snipdeck-platform/src/windows/clipboard.rs:131
-WinClipboard | crates/snipdeck-platform/src/windows/clipboard.rs:134
-impl std::fmt::Debug for WinClipboard | crates/snipdeck-platform/src/windows/clipboard.rs:153
-fmt | crates/snipdeck-platform/src/windows/clipboard.rs:154
-Snapshot | crates/snipdeck-platform/src/windows/clipboard.rs:165
-SnapshotData | crates/snipdeck-platform/src/windows/clipboard.rs:169
-impl Snapshot | crates/snipdeck-platform/src/windows/clipboard.rs:180
-is_incomplete | crates/snipdeck-platform/src/windows/clipboard.rs:182
-impl Drop for SnapshotData | crates/snipdeck-platform/src/windows/clipboard.rs:187
-drop | crates/snipdeck-platform/src/windows/clipboard.rs:188
-impl std::fmt::Debug for Snapshot | crates/snipdeck-platform/src/windows/clipboard.rs:196
-fmt | crates/snipdeck-platform/src/windows/clipboard.rs:197
-Written | crates/snipdeck-platform/src/windows/clipboard.rs:206
-impl WinClipboard | crates/snipdeck-platform/src/windows/clipboard.rs:210
-new | crates/snipdeck-platform/src/windows/clipboard.rs:218
-is_listening | crates/snipdeck-platform/src/windows/clipboard.rs:261
-read_text | crates/snipdeck-platform/src/windows/clipboard.rs:268
-read_rich | crates/snipdeck-platform/src/windows/clipboard.rs:275
-read_png | crates/snipdeck-platform/src/windows/clipboard.rs:285
-read_files | crates/snipdeck-platform/src/windows/clipboard.rs:293
-has_image | crates/snipdeck-platform/src/windows/clipboard.rs:300
-holds | crates/snipdeck-platform/src/windows/clipboard.rs:312
-watch | crates/snipdeck-platform/src/windows/clipboard.rs:328
-clear_if_text | crates/snipdeck-platform/src/windows/clipboard.rs:335
-sequence_number | crates/snipdeck-platform/src/windows/clipboard.rs:343
-forget_pasted_files | crates/snipdeck-platform/src/windows/clipboard.rs:355
-pasted_files_made | crates/snipdeck-platform/src/windows/clipboard.rs:373
-forget_pasted_files_waiting | crates/snipdeck-platform/src/windows/clipboard.rs:379
-sequence_now_of | crates/snipdeck-platform/src/windows/clipboard.rs:388
-clear_if_sequence | crates/snipdeck-platform/src/windows/clipboard.rs:397
-call | crates/snipdeck-platform/src/windows/clipboard.rs:402
-hwnd | crates/snipdeck-platform/src/windows/clipboard.rs:446
-write | crates/snipdeck-platform/src/windows/clipboard.rs:450
-written_sequence | crates/snipdeck-platform/src/windows/clipboard.rs:469
-WriteMode | crates/snipdeck-platform/src/windows/clipboard.rs:476
-impl Clipboard for WinClipboard | crates/snipdeck-platform/src/windows/clipboard.rs:484
-snapshot | crates/snipdeck-platform/src/windows/clipboard.rs:488
-write_transient | crates/snipdeck-platform/src/windows/clipboard.rs:494
-write_persistent | crates/snipdeck-platform/src/windows/clipboard.rs:503
-write_confirmed | crates/snipdeck-platform/src/windows/clipboard.rs:513
-is_complete | crates/snipdeck-platform/src/windows/clipboard.rs:527
-restore | crates/snipdeck-platform/src/windows/clipboard.rs:531
-restore_forced | crates/snipdeck-platform/src/windows/clipboard.rs:536
-impl Drop for WinClipboard | crates/snipdeck-platform/src/windows/clipboard.rs:545
-drop | crates/snipdeck-platform/src/windows/clipboard.rs:546
-stopped | crates/snipdeck-platform/src/windows/clipboard.rs:565
-busy | crates/snipdeck-platform/src/windows/clipboard.rs:569
-os_error | crates/snipdeck-platform/src/windows/clipboard.rs:573
-Formats | crates/snipdeck-platform/src/windows/clipboard.rs:583
-impl Formats | crates/snipdeck-platform/src/windows/clipboard.rs:598
-register | crates/snipdeck-platform/src/windows/clipboard.rs:599
-markers | crates/snipdeck-platform/src/windows/clipboard.rs:620
-Source | crates/snipdeck-platform/src/windows/clipboard.rs:631
-impl Source | crates/snipdeck-platform/src/windows/clipboard.rs:637
-ready | crates/snipdeck-platform/src/windows/clipboard.rs:641
-bytes | crates/snipdeck-platform/src/windows/clipboard.rs:653
-impl Drop for Source | crates/snipdeck-platform/src/windows/clipboard.rs:661
-drop | crates/snipdeck-platform/src/windows/clipboard.rs:662
-Entry | crates/snipdeck-platform/src/windows/clipboard.rs:669
-add | crates/snipdeck-platform/src/windows/clipboard.rs:674
-prepare | crates/snipdeck-platform/src/windows/clipboard.rs:682
-paste_base | crates/snipdeck-platform/src/windows/clipboard.rs:741
-paste_base_for | crates/snipdeck-platform/src/windows/clipboard.rs:748
-write_paste_files | crates/snipdeck-platform/src/windows/clipboard.rs:760
-SENSITIVE_PASTE_DIRS | crates/snipdeck-platform/src/windows/clipboard.rs:808
-forget_sensitive_paste_files | crates/snipdeck-platform/src/windows/clipboard.rs:812
-remove_paste_files | crates/snipdeck-platform/src/windows/clipboard.rs:826
-wipe | crates/snipdeck-platform/src/windows/clipboard.rs:838
-Owner | crates/snipdeck-platform/src/windows/clipboard.rs:851
-Watch | crates/snipdeck-platform/src/windows/clipboard.rs:861
-with_owner | crates/snipdeck-platform/src/windows/clipboard.rs:872
-owner_thread | crates/snipdeck-platform/src/windows/clipboard.rs:879
-create_owner_window | crates/snipdeck-platform/src/windows/clipboard.rs:927
-report_change | crates/snipdeck-platform/src/windows/clipboard.rs:1005
-observe_change | crates/snipdeck-platform/src/windows/clipboard.rs:1025
-present | crates/snipdeck-platform/src/windows/clipboard.rs:1098
-read_format | crates/snipdeck-platform/src/windows/clipboard.rs:1104
-read_markers | crates/snipdeck-platform/src/windows/clipboard.rs:1114
-owner_hwnd | crates/snipdeck-platform/src/windows/clipboard.rs:1128
-write_job | crates/snipdeck-platform/src/windows/clipboard.rs:1132
-clipboard_owner | crates/snipdeck-platform/src/windows/clipboard.rs:1189
-is_hung | crates/snipdeck-platform/src/windows/clipboard.rs:1196
-open_to_read | crates/snipdeck-platform/src/windows/clipboard.rs:1202
-format_name | crates/snipdeck-platform/src/windows/clipboard.rs:1208
-snapshot_job | crates/snipdeck-platform/src/windows/clipboard.rs:1218
-restore_job | crates/snipdeck-platform/src/windows/clipboard.rs:1295
-restore_forced_job | crates/snipdeck-platform/src/windows/clipboard.rs:1336
-note_put_back | crates/snipdeck-platform/src/windows/clipboard.rs:1370
-put_back | crates/snipdeck-platform/src/windows/clipboard.rs:1390
-set_markers | crates/snipdeck-platform/src/windows/clipboard.rs:1404
-read_text_job | crates/snipdeck-platform/src/windows/clipboard.rs:1412
-read_rich_job | crates/snipdeck-platform/src/windows/clipboard.rs:1423
-read_png_job | crates/snipdeck-platform/src/windows/clipboard.rs:1463
-read_image_open | crates/snipdeck-platform/src/windows/clipboard.rs:1473
-read_files_job | crates/snipdeck-platform/src/windows/clipboard.rs:1496
-read_files_open | crates/snipdeck-platform/src/windows/clipboard.rs:1508
-clear_if_text_job | crates/snipdeck-platform/src/windows/clipboard.rs:1522
-clear_if_sequence_job | crates/snipdeck-platform/src/windows/clipboard.rs:1553
-drain_clipboard_updates | crates/snipdeck-platform/src/windows/clipboard.rs:1577
-answer_sent_messages | crates/snipdeck-platform/src/windows/clipboard.rs:1599
-OpenGuard | crates/snipdeck-platform/src/windows/clipboard.rs:1607
-impl OpenGuard | crates/snipdeck-platform/src/windows/clipboard.rs:1609
-open | crates/snipdeck-platform/src/windows/clipboard.rs:1610
-impl Drop for OpenGuard | crates/snipdeck-platform/src/windows/clipboard.rs:1627
-drop | crates/snipdeck-platform/src/windows/clipboard.rs:1628
-set_now | crates/snipdeck-platform/src/windows/clipboard.rs:1636
-Global | crates/snipdeck-platform/src/windows/clipboard.rs:1641
-impl Global | crates/snipdeck-platform/src/windows/clipboard.rs:1643
-copy_of | crates/snipdeck-platform/src/windows/clipboard.rs:1645
-into_clipboard | crates/snipdeck-platform/src/windows/clipboard.rs:1670
-impl Drop for Global | crates/snipdeck-platform/src/windows/clipboard.rs:1680
-drop | crates/snipdeck-platform/src/windows/clipboard.rs:1681
-read_global | crates/snipdeck-platform/src/windows/clipboard.rs:1701
-tests | crates/snipdeck-platform/src/windows/clipboard.rs:1721
-paste_files_go_to_the_profile_only_when_packaged | crates/snipdeck-platform/src/windows/clipboard.rs:1729
-text | crates/snipdeck-platform/src/windows/clipboard.rs:1746
-has_format | crates/snipdeck-platform/src/windows/clipboard.rs:1750
-persistent_text_reads_back_without_markers | crates/snipdeck-platform/src/windows/clipboard.rs:1771
-a_private_kept_copy_carries_the_markers | crates/snipdeck-platform/src/windows/clipboard.rs:1781
-a_private_copy_carries_the_viewer_ignore_marker | crates/snipdeck-platform/src/windows/clipboard.rs:1795
-reading_a_transient_write_leaves_the_sequence_number_alone | crates/snipdeck-platform/src/windows/clipboard.rs:1819
-restore_after_a_read_puts_the_old_content_back | crates/snipdeck-platform/src/windows/clipboard.rs:1839
-restore_never_overwrites_newer_content | crates/snipdeck-platform/src/windows/clipboard.rs:1852
-the_item_outlives_its_owner | crates/snipdeck-platform/src/windows/clipboard.rs:1866
-two_later_file_pastes_leave_the_files_of_the_copy_that_is_put_back | crates/snipdeck-platform/src/windows/clipboard.rs:1877
-paste_folders_keep_the_previous_and_the_next_start_removes_them | crates/snipdeck-platform/src/windows/clipboard.rs:1900
+CHANGE_SETTLE_MS | crates/snipdeck-platform/src/windows/clipboard.rs:127
+CHANGE_TIMER | crates/snipdeck-platform/src/windows/clipboard.rs:129
+WM_RUN_JOBS | crates/snipdeck-platform/src/windows/clipboard.rs:131
+CLASS_NAME | crates/snipdeck-platform/src/windows/clipboard.rs:132
+JOB_PENDING | crates/snipdeck-platform/src/windows/clipboard.rs:135
+JOB_STARTED | crates/snipdeck-platform/src/windows/clipboard.rs:136
+JOB_CANCELLED | crates/snipdeck-platform/src/windows/clipboard.rs:137
+Job | crates/snipdeck-platform/src/windows/clipboard.rs:139
+WinClipboard | crates/snipdeck-platform/src/windows/clipboard.rs:142
+impl std::fmt::Debug for WinClipboard | crates/snipdeck-platform/src/windows/clipboard.rs:161
+fmt | crates/snipdeck-platform/src/windows/clipboard.rs:162
+Snapshot | crates/snipdeck-platform/src/windows/clipboard.rs:173
+SnapshotData | crates/snipdeck-platform/src/windows/clipboard.rs:177
+impl Snapshot | crates/snipdeck-platform/src/windows/clipboard.rs:188
+is_incomplete | crates/snipdeck-platform/src/windows/clipboard.rs:190
+impl Drop for SnapshotData | crates/snipdeck-platform/src/windows/clipboard.rs:195
+drop | crates/snipdeck-platform/src/windows/clipboard.rs:196
+impl std::fmt::Debug for Snapshot | crates/snipdeck-platform/src/windows/clipboard.rs:204
+fmt | crates/snipdeck-platform/src/windows/clipboard.rs:205
+Written | crates/snipdeck-platform/src/windows/clipboard.rs:214
+impl WinClipboard | crates/snipdeck-platform/src/windows/clipboard.rs:218
+new | crates/snipdeck-platform/src/windows/clipboard.rs:226
+is_listening | crates/snipdeck-platform/src/windows/clipboard.rs:269
+read_text | crates/snipdeck-platform/src/windows/clipboard.rs:276
+read_rich | crates/snipdeck-platform/src/windows/clipboard.rs:283
+read_png | crates/snipdeck-platform/src/windows/clipboard.rs:293
+read_files | crates/snipdeck-platform/src/windows/clipboard.rs:301
+has_image | crates/snipdeck-platform/src/windows/clipboard.rs:308
+holds | crates/snipdeck-platform/src/windows/clipboard.rs:320
+watch | crates/snipdeck-platform/src/windows/clipboard.rs:336
+clear_if_text | crates/snipdeck-platform/src/windows/clipboard.rs:343
+sequence_number | crates/snipdeck-platform/src/windows/clipboard.rs:351
+forget_pasted_files | crates/snipdeck-platform/src/windows/clipboard.rs:363
+pasted_files_made | crates/snipdeck-platform/src/windows/clipboard.rs:381
+forget_pasted_files_waiting | crates/snipdeck-platform/src/windows/clipboard.rs:387
+sequence_now_of | crates/snipdeck-platform/src/windows/clipboard.rs:396
+clear_if_sequence | crates/snipdeck-platform/src/windows/clipboard.rs:405
+call | crates/snipdeck-platform/src/windows/clipboard.rs:410
+hwnd | crates/snipdeck-platform/src/windows/clipboard.rs:454
+write | crates/snipdeck-platform/src/windows/clipboard.rs:458
+written_sequence | crates/snipdeck-platform/src/windows/clipboard.rs:477
+WriteMode | crates/snipdeck-platform/src/windows/clipboard.rs:484
+impl Clipboard for WinClipboard | crates/snipdeck-platform/src/windows/clipboard.rs:492
+snapshot | crates/snipdeck-platform/src/windows/clipboard.rs:496
+write_transient | crates/snipdeck-platform/src/windows/clipboard.rs:502
+write_persistent | crates/snipdeck-platform/src/windows/clipboard.rs:511
+write_confirmed | crates/snipdeck-platform/src/windows/clipboard.rs:521
+is_complete | crates/snipdeck-platform/src/windows/clipboard.rs:535
+restore | crates/snipdeck-platform/src/windows/clipboard.rs:539
+restore_forced | crates/snipdeck-platform/src/windows/clipboard.rs:544
+impl Drop for WinClipboard | crates/snipdeck-platform/src/windows/clipboard.rs:553
+drop | crates/snipdeck-platform/src/windows/clipboard.rs:554
+stopped | crates/snipdeck-platform/src/windows/clipboard.rs:573
+busy | crates/snipdeck-platform/src/windows/clipboard.rs:577
+os_error | crates/snipdeck-platform/src/windows/clipboard.rs:581
+Formats | crates/snipdeck-platform/src/windows/clipboard.rs:591
+impl Formats | crates/snipdeck-platform/src/windows/clipboard.rs:606
+register | crates/snipdeck-platform/src/windows/clipboard.rs:607
+markers | crates/snipdeck-platform/src/windows/clipboard.rs:628
+Source | crates/snipdeck-platform/src/windows/clipboard.rs:639
+impl Source | crates/snipdeck-platform/src/windows/clipboard.rs:645
+ready | crates/snipdeck-platform/src/windows/clipboard.rs:649
+bytes | crates/snipdeck-platform/src/windows/clipboard.rs:661
+impl Drop for Source | crates/snipdeck-platform/src/windows/clipboard.rs:669
+drop | crates/snipdeck-platform/src/windows/clipboard.rs:670
+Entry | crates/snipdeck-platform/src/windows/clipboard.rs:677
+add | crates/snipdeck-platform/src/windows/clipboard.rs:682
+prepare | crates/snipdeck-platform/src/windows/clipboard.rs:690
+paste_base | crates/snipdeck-platform/src/windows/clipboard.rs:749
+paste_base_for | crates/snipdeck-platform/src/windows/clipboard.rs:756
+write_paste_files | crates/snipdeck-platform/src/windows/clipboard.rs:768
+SENSITIVE_PASTE_DIRS | crates/snipdeck-platform/src/windows/clipboard.rs:816
+forget_sensitive_paste_files | crates/snipdeck-platform/src/windows/clipboard.rs:820
+remove_paste_files | crates/snipdeck-platform/src/windows/clipboard.rs:834
+wipe | crates/snipdeck-platform/src/windows/clipboard.rs:846
+Owner | crates/snipdeck-platform/src/windows/clipboard.rs:859
+Watch | crates/snipdeck-platform/src/windows/clipboard.rs:871
+with_owner | crates/snipdeck-platform/src/windows/clipboard.rs:882
+owner_thread | crates/snipdeck-platform/src/windows/clipboard.rs:889
+create_owner_window | crates/snipdeck-platform/src/windows/clipboard.rs:938
+change_seen | crates/snipdeck-platform/src/windows/clipboard.rs:1021
+report_waiting_change | crates/snipdeck-platform/src/windows/clipboard.rs:1034
+report_change | crates/snipdeck-platform/src/windows/clipboard.rs:1043
+observe_change | crates/snipdeck-platform/src/windows/clipboard.rs:1063
+present | crates/snipdeck-platform/src/windows/clipboard.rs:1136
+read_format | crates/snipdeck-platform/src/windows/clipboard.rs:1142
+read_markers | crates/snipdeck-platform/src/windows/clipboard.rs:1152
+owner_hwnd | crates/snipdeck-platform/src/windows/clipboard.rs:1166
+write_job | crates/snipdeck-platform/src/windows/clipboard.rs:1170
+clipboard_owner | crates/snipdeck-platform/src/windows/clipboard.rs:1229
+is_hung | crates/snipdeck-platform/src/windows/clipboard.rs:1236
+open_to_read | crates/snipdeck-platform/src/windows/clipboard.rs:1242
+format_name | crates/snipdeck-platform/src/windows/clipboard.rs:1248
+snapshot_job | crates/snipdeck-platform/src/windows/clipboard.rs:1258
+restore_job | crates/snipdeck-platform/src/windows/clipboard.rs:1335
+restore_forced_job | crates/snipdeck-platform/src/windows/clipboard.rs:1376
+note_put_back | crates/snipdeck-platform/src/windows/clipboard.rs:1410
+put_back | crates/snipdeck-platform/src/windows/clipboard.rs:1430
+set_markers | crates/snipdeck-platform/src/windows/clipboard.rs:1444
+read_text_job | crates/snipdeck-platform/src/windows/clipboard.rs:1452
+read_rich_job | crates/snipdeck-platform/src/windows/clipboard.rs:1463
+read_png_job | crates/snipdeck-platform/src/windows/clipboard.rs:1503
+read_image_open | crates/snipdeck-platform/src/windows/clipboard.rs:1513
+read_files_job | crates/snipdeck-platform/src/windows/clipboard.rs:1536
+read_files_open | crates/snipdeck-platform/src/windows/clipboard.rs:1548
+clear_if_text_job | crates/snipdeck-platform/src/windows/clipboard.rs:1562
+clear_if_sequence_job | crates/snipdeck-platform/src/windows/clipboard.rs:1593
+drain_clipboard_updates | crates/snipdeck-platform/src/windows/clipboard.rs:1617
+answer_sent_messages | crates/snipdeck-platform/src/windows/clipboard.rs:1639
+OpenGuard | crates/snipdeck-platform/src/windows/clipboard.rs:1647
+impl OpenGuard | crates/snipdeck-platform/src/windows/clipboard.rs:1649
+open | crates/snipdeck-platform/src/windows/clipboard.rs:1650
+impl Drop for OpenGuard | crates/snipdeck-platform/src/windows/clipboard.rs:1667
+drop | crates/snipdeck-platform/src/windows/clipboard.rs:1668
+set_now | crates/snipdeck-platform/src/windows/clipboard.rs:1676
+Global | crates/snipdeck-platform/src/windows/clipboard.rs:1681
+impl Global | crates/snipdeck-platform/src/windows/clipboard.rs:1683
+copy_of | crates/snipdeck-platform/src/windows/clipboard.rs:1685
+into_clipboard | crates/snipdeck-platform/src/windows/clipboard.rs:1710
+impl Drop for Global | crates/snipdeck-platform/src/windows/clipboard.rs:1720
+drop | crates/snipdeck-platform/src/windows/clipboard.rs:1721
+read_global | crates/snipdeck-platform/src/windows/clipboard.rs:1741
+tests | crates/snipdeck-platform/src/windows/clipboard.rs:1761
+paste_files_go_to_the_profile_only_when_packaged | crates/snipdeck-platform/src/windows/clipboard.rs:1769
+text | crates/snipdeck-platform/src/windows/clipboard.rs:1786
+has_format | crates/snipdeck-platform/src/windows/clipboard.rs:1790
+persistent_text_reads_back_without_markers | crates/snipdeck-platform/src/windows/clipboard.rs:1811
+a_private_kept_copy_carries_the_markers | crates/snipdeck-platform/src/windows/clipboard.rs:1821
+a_private_copy_carries_the_viewer_ignore_marker | crates/snipdeck-platform/src/windows/clipboard.rs:1835
+reading_a_transient_write_leaves_the_sequence_number_alone | crates/snipdeck-platform/src/windows/clipboard.rs:1859
+copy_with_a_promise | crates/snipdeck-platform/src/windows/clipboard.rs:1880
+the_listener_lets_another_program_finish_its_copy | crates/snipdeck-platform/src/windows/clipboard.rs:1916
+restore_after_a_read_puts_the_old_content_back | crates/snipdeck-platform/src/windows/clipboard.rs:1938
+restore_never_overwrites_newer_content | crates/snipdeck-platform/src/windows/clipboard.rs:1951
+the_item_outlives_its_owner | crates/snipdeck-platform/src/windows/clipboard.rs:1965
+two_later_file_pastes_leave_the_files_of_the_copy_that_is_put_back | crates/snipdeck-platform/src/windows/clipboard.rs:1976
+paste_folders_keep_the_previous_and_the_next_start_removes_them | crates/snipdeck-platform/src/windows/clipboard.rs:1999
 
 ### crates/snipdeck-platform/src/windows/clipboard_history.rs
 
@@ -14664,7 +14670,7 @@ ensure_message_queue | tools/windows-test/m2-harness/src/sys.rs:50
 | `crates/snipdeck-platform/src/typing.rs` (inline) | 17 |
 | `crates/snipdeck-platform/src/win_formats.rs` (inline) | 54 |
 | `crates/snipdeck-platform/src/win_logic.rs` (inline) | 46 |
-| `crates/snipdeck-platform/src/windows/clipboard.rs` (inline) | 10 |
+| `crates/snipdeck-platform/src/windows/clipboard.rs` (inline) | 11 |
 | `crates/snipdeck-platform/src/windows/dpapi.rs` (inline) | 4 |
 | `crates/snipdeck-platform/src/windows/dpi.rs` (inline) | 3 |
 | `crates/snipdeck-platform/src/windows/dwm.rs` (inline) | 1 |
