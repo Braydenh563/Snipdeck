@@ -225,8 +225,28 @@ function Get-TrialTerminalErase($Ctx) {
     Close-AutoWindow $w.Hwnd; Wait-Auto 700
 }
 
+# Without Snipdeck: which keys paste in this Terminal, and what its settings.json says about them.
+function Get-TrialTerminalPaste($Ctx) {
+    foreach ($f in @(Get-ChildItem "$env:LOCALAPPDATA\Packages\Microsoft.WindowsTerminal*\LocalState\settings.json" -ErrorAction SilentlyContinue)) {
+        $t = Get-Content $f.FullName -Raw
+        Write-Host "  [trial] Terminal settings $($f.Length) bytes, written $($f.LastWriteTime.ToString('s')), ctrl+v: $(([regex]::Matches($t, '[^\n]*ctrl\+v[^\n]*') | ForEach-Object { $_.Value.Trim() }) -join ' / ')"
+        Write-Host "  [trial] Terminal settings text: $(($t -replace '\s+', ' ').Substring(0, [Math]::Min(1500, ($t -replace '\s+', ' ').Length)))"
+    }
+    foreach ($key in 'Ctrl+V', 'Ctrl+Shift+V', 'Shift+Insert') {
+        $file = New-AutoScratchFile $Ctx 'trial-term-paste'; $made = "$file.out"
+        $null = Start-AutoProcess 'cmd.exe' @("/v:on /k title snipdeck-paste&set /p x=&echo [!x!]>`"$made`"&exit")
+        $w = Wait-AutoWindow -TitleLike '*snipdeck-paste*' -TimeoutMs 10000
+        if (-not $w) { throw 'no window' }
+        Wait-Auto 700; $null = Set-AutoForeground $w.Hwnd; $null = Wait-AutoForeground $w.Hwnd 2000
+        Set-AutoClipboard 'by hand'; Wait-Auto 300
+        Send-AutoKeys @($key); Wait-Auto 700; Send-AutoKeys @('Enter'); Wait-Auto 700
+        Write-Host "  [trial] $key by hand in Command Prompt: $(if (Test-Path $made) { "$(Get-Content $made -Raw)".Trim() } else { 'nothing' })"
+        Close-AutoWindow $w.Hwnd; Wait-Auto 300
+    }
+}
+
 function Invoke-RcTerminal($Ctx) {
-    try { Get-TrialTerminalErase $Ctx } catch { Write-Host "  [trial] erase in Command Prompt: $_" }
+    try { Get-TrialTerminalPaste $Ctx } catch { Write-Host "  [trial] keys in Command Prompt: $_" }
     $good = 0; $n = 15; $last = $null; $why = @()
     for ($i = 0; $i -lt $n; $i++) {
         $script:AutoState.Deadline = (Get-Date).AddSeconds(150)
