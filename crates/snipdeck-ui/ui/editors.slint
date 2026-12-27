@@ -2199,7 +2199,8 @@ export component ItemEditor inherits Window {
                                         changed width => { self.keep-filled(); }
                                         chips := HorizontalLayout {
                                             padding: Space.s1;
-                                            spacing: Space.s1;
+                                            // The gap after a chip is part of its cell, or every tag not on the item would take one.
+                                            padding-right: 0px;
                                             alignment: start;
                                             for tag[i] in root.tags: cell := Rectangle {
                                                 // The keyboard was on a chip that went: the nearest ticked one after it takes it, else the
@@ -2215,9 +2216,11 @@ export component ItemEditor inherits Window {
                                                     }
                                                 }
                                                 // Only the ticked ones take room.
-                                                width: tag.checked ? chip.preferred-width : 0px;
+                                                width: tag.checked ? chip.width + Space.s1 : 0px;
                                                 visible: tag.checked;
                                                 chip := Tag {
+                                                    x: 0px;
+                                                    width: self.preferred-width;
                                                     text: tag.label;
                                                     // A chip of a tag already on the item: the x removes it; it is not a switch.
                                                     toggle: false;
@@ -2226,9 +2229,9 @@ export component ItemEditor inherits Window {
                                                     enabled: tag.checked;
                                                     changed has-focus => {
                                                         if (self.has-focus) {
-                                                            tags-flick.show(cell.x, cell.width);
+                                                            tags-flick.show(cell.x, chip.width);
                                                             // With the focus ring, 4px outside the chip.
-                                                        root.reveal-field(tags-row.absolute-position.y - Space.s1, tags-row.height + 2 * Space.s1);
+                                                            root.reveal-field(tags-row.absolute-position.y - Space.s1, tags-row.height + 2 * Space.s1);
                                                         }
                                                     }
                                                     removed => {
