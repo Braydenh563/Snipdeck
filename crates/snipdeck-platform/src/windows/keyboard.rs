@@ -18,6 +18,7 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
 
 use std::time::Duration;
 
+use crate::edit_box::{Replaced, TextMark};
 use crate::keys::{KeyEvent, Modifiers};
 use crate::pipeline::{Error, Keyboard};
 use crate::win_logic::{self, HeldChord, VirtualKey};
@@ -93,6 +94,11 @@ impl Keyboard for WinKeyboard {
             .iter()
             .take(usize::try_from(count).unwrap_or(0))
             .any(|layout| win_logic::is_right_to_left_language(layout.0 as usize))
+    }
+
+    /// Asks the text box of Windows 11's Notepad, the only app known to need it.
+    fn replace_before_caret(&mut self, mark: TextMark, text: &str) -> Replaced {
+        super::edit_box::replace(mark, text)
     }
 }
 

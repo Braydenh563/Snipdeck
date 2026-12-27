@@ -14,6 +14,7 @@ use std::time::Duration;
 
 use snipdeck_core::{PasteFailure, UseMode, UseOutcome};
 
+use crate::edit_box::{Replaced, TextMark};
 use crate::keys::{Erase, KeyEvent, Modifiers, PasteKey, mask_tap, paste_sequence, unmodified};
 use crate::payload::Payload;
 use crate::route::{CopyReason, Route};
@@ -143,6 +144,10 @@ pub trait Keyboard {
     fn right_to_left(&mut self) -> bool {
         false
     }
+    /// Puts `text` in place of the text of `mark` right before the caret, by asking the focused
+    /// text box itself. [`Replaced::No`] when it is not one known to answer, or the text is not
+    /// there (it is waited for a moment): then it has to be keys.
+    fn replace_before_caret(&mut self, mark: TextMark, text: &str) -> Replaced;
 }
 
 /// Time, injected so tests do not depend on the real clock.
@@ -448,6 +453,22 @@ fn paste_begin<C: Clipboard, K: Keyboard, T: Timing, G: Into<Go>>(
     paste_over(env, payload, key, erase, proceed, snapshot)
 }
 
+/// Waits until our write is confirmed to be the clipboard's content. No paste key before: a
+/// `Ctrl+V` that lands first would paste whatever was copied before (the item on top of the
+/// history).
+fn confirm<C: Clipboard, K: Keyboard, T: Timing>(
+    env: &mut Env<'_, C, K, T>,
+    written: &C::Written,
+) -> bool {
+    for _ in 0..CONFIRM_ATTEMPTS {
+        if env.clipboard.write_confirmed(written) {
+            return true;
+        }
+        env.timing.sleep(POLL_INTERVAL);
+    }
+    false
+}
+
 /// Pastes `payload` over the clipboard `snapshot` holds aside (`None`: nothing to put back).
 fn paste_over<C: Clipboard, K: Keyboard, T: Timing, G: Into<Go>>(
     env: &mut Env<'_, C, K, T>,
@@ -458,17 +479,7 @@ fn paste_over<C: Clipboard, K: Keyboard, T: Timing, G: Into<Go>>(
     snapshot: Option<C::Snapshot>,
 ) -> Result<Began<C>, Error> {
     let written = env.clipboard.write_transient(payload)?;
-    // No paste key until our write is confirmed to be the clipboard's content: a Ctrl+V that
-    // lands first would paste whatever was copied before (the item on top of the history).
-    let mut confirmed = false;
-    for _ in 0..CONFIRM_ATTEMPTS {
-        if env.clipboard.write_confirmed(&written) {
-            confirmed = true;
-            break;
-        }
-        env.timing.sleep(POLL_INTERVAL);
-    }
-    if !confirmed {
+    if !confirm(env, &written) {
         // Best effort, and only over our own write (a clipboard that was stuck and answers again):
         // what another program put there instead cannot be told from a copy of the user's.
         if let Some(snapshot) = snapshot
@@ -484,7 +495,30 @@ fn paste_over<C: Clipboard, K: Keyboard, T: Timing, G: Into<Go>>(
     // Before the last look at the window in front: this may wait for the user to let go of Alt or
     // Win, and Alt+Tab is how the window in front changes.
     held_after_release(env.keyboard, env.timing);
-    let go = proceed().into();
+    let mut go = proceed().into();
+    if go == Go::Send
+        && let Some(mark) = erase.mark
+        && let Some(text) = payload.text()
+    {
+        match env.keyboard.replace_before_caret(mark, text) {
+            Replaced::Yes => {
+                // Nothing will read the clipboard for this paste: it goes back at the next tick.
+                return Ok(Began::Waiting(Waiting {
+                    written: Some(written),
+                    snapshot,
+                    restore_at: env.timing.now(),
+                }));
+            }
+            Replaced::Unsure => {
+                put_uncut_back(env.clipboard, payload, written);
+                return Ok(Began::Done(UseOutcome::CopiedInstead(
+                    PasteFailure::PartlySent,
+                )));
+            }
+            // The wait for the text takes a moment.
+            Replaced::No => go = proceed().into(),
+        }
+    }
     if go == Go::CopyInstead {
         put_uncut_back(env.clipboard, payload, written);
         return Ok(Began::Done(UseOutcome::CopiedInstead(
@@ -760,7 +794,7 @@ mod tests {
 
     #[test]
     fn a_code_in_notepad_is_selected_and_deleted_unless_text_may_run_right_to_left() {
-        let erase = Erase::in_app(3, Some("notepad.exe"));
+        let erase = Erase::in_app(3, TextMark::of(";rc"), Some("notepad.exe"));
         for right_to_left in [false, true] {
             let mut w = World::new();
             w.keyboard.right_to_left = right_to_left;
@@ -800,6 +834,79 @@ mod tests {
         )
     }
 
+    /// A code in Notepad, whose box answers `replaced`; the window in front and the keys typed are
+    /// as `go` says, one answer for each question.
+    fn in_notepad(w: &mut World, replaced: Replaced, go: &[Go]) -> Result<UseOutcome, Error> {
+        w.keyboard.replaced = replaced;
+        let asked = std::cell::Cell::new(0);
+        let answer = || {
+            asked.set(asked.get() + 1);
+            go[asked.get() - 1]
+        };
+        let mut env = Env {
+            clipboard: &mut w.clipboard,
+            keyboard: &mut w.keyboard,
+            timing: &mut w.timing,
+        };
+        let erase = Erase::in_app(3, TextMark::of(";rc"), Some("Notepad.exe"));
+        let out = use_item_erasing(
+            &mut env,
+            &text_and_html(),
+            UseMode::Paste,
+            &PASTE,
+            erase,
+            &answer,
+        );
+        assert_eq!(asked.get(), go.len(), "looks at the window in front");
+        out
+    }
+
+    // Windows 11's Notepad on a slow machine loses one paste in six, whatever the keys (measured 2026-12-26).
+    #[test]
+    fn a_box_that_replaces_the_code_itself_gets_no_keys() {
+        let mut w = World::new();
+        let out = in_notepad(&mut w, Replaced::Yes, &[Go::Send]);
+        assert_eq!(out, Ok(UseOutcome::Pasted));
+        assert_eq!(w.keyboard.sent.len(), 0);
+        let mark = TextMark::of(";rc").unwrap();
+        assert_eq!(w.keyboard.replacements, [(mark, "hello".to_owned())]);
+        assert_eq!(w.clipboard.log, ["snapshot", "transient:2", "restore"]);
+        assert!(w.timing.now < RESTORE_DELAY, "nothing is left to read it");
+    }
+
+    #[test]
+    fn a_box_that_cannot_replace_the_code_gets_the_keys_after_another_look() {
+        let mut w = World::new();
+        let out = in_notepad(&mut w, Replaced::No, &[Go::Send, Go::Send, Go::Send]);
+        assert_eq!(out, Ok(UseOutcome::Pasted));
+        assert_eq!(w.keyboard.sent.len(), 2, "the erase and the paste");
+
+        let mut w = World::new();
+        let out = in_notepad(&mut w, Replaced::No, &[Go::Send, Go::TypedOn]);
+        assert_eq!(out, Err(Error::Superseded), "typed on during the wait");
+        assert_eq!(w.keyboard.sent.len(), 0);
+    }
+
+    #[test]
+    fn a_box_that_stops_answering_leaves_the_item_on_the_clipboard() {
+        let mut w = World::new();
+        let out = in_notepad(&mut w, Replaced::Unsure, &[Go::Send]);
+        let partly = UseOutcome::CopiedInstead(PasteFailure::PartlySent);
+        assert_eq!(out, Ok(partly));
+        assert_eq!(w.keyboard.sent.len(), 0);
+        assert_eq!(w.clipboard.log, ["snapshot", "transient:2"]);
+    }
+
+    #[test]
+    fn the_box_is_only_asked_with_the_target_in_front_and_only_in_notepad() {
+        let mut w = World::new();
+        let out = in_notepad(&mut w, Replaced::Yes, &[Go::CallOff]);
+        assert_eq!(out, Err(Error::Superseded));
+        assert_eq!(w.keyboard.replacements.len(), 0);
+        let elsewhere = Erase::in_app(3, TextMark::of(";rc"), Some("winword.exe"));
+        assert_eq!(elsewhere, Erase::from(3));
+    }
+
     #[test]
     fn a_key_typed_after_the_backspaces_does_not_cost_the_paste() {
         let mut w = World::new();
@@ -810,7 +917,7 @@ mod tests {
         let mut w = World::new();
         let out = asked_twice(&mut w, [Go::TypedOn, Go::Send]);
         assert_eq!(out, Err(Error::Superseded), "typed before them: no erase");
-        assert!(w.keyboard.sent.is_empty());
+        assert_eq!(w.keyboard.sent.len(), 0);
         assert_eq!(w.clipboard.log, ["snapshot", "transient:2", "restore"]);
     }
 

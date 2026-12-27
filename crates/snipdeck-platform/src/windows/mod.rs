@@ -46,6 +46,7 @@ pub mod dpapi;
 pub mod dpi;
 pub mod dwm;
 pub mod edge_reset;
+mod edit_box;
 pub mod erase;
 pub mod exception;
 pub mod explorer_menu;

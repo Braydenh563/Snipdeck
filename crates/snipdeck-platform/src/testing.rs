@@ -4,6 +4,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
 use crate::{
+    edit_box::{Replaced, TextMark},
     error::Error as ServiceError,
     hello::{HelloAuthenticator, HelloAvailability, HelloError, HelloKey, HelloKeyId},
     keys::{Key, KeyEvent, Modifiers},
@@ -313,11 +314,19 @@ pub struct FakeKeyboard {
     pub sends_left: Option<u32>,
     /// A keyboard for a script written from right to left is set up.
     pub right_to_left: bool,
+    /// What the focused text box does when asked to replace a text itself.
+    pub replaced: Replaced,
+    /// Each text it was asked to replace, and by what.
+    pub replacements: Vec<(TextMark, String)>,
 }
 
 impl Keyboard for FakeKeyboard {
     fn right_to_left(&mut self) -> bool {
         self.right_to_left
+    }
+    fn replace_before_caret(&mut self, mark: TextMark, text: &str) -> Replaced {
+        self.replacements.push((mark, text.to_owned()));
+        self.replaced
     }
     fn held_modifiers(&mut self) -> Modifiers {
         if self.held_script.is_empty() {

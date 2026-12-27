@@ -96,6 +96,14 @@ impl Payload {
         &self.data
     }
 
+    /// The plain text, if there is one.
+    pub fn text(&self) -> Option<&str> {
+        self.data.iter().find_map(|data| match data {
+            Data::Text(text) => Some(text.as_str()),
+            _ => None,
+        })
+    }
+
     #[must_use]
     /// This payload reduced to its text, or unchanged when it has none (an image or a file).
     pub fn plain_text(&self) -> Self {

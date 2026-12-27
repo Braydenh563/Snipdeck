@@ -11,6 +11,7 @@ use std::collections::BTreeMap;
 
 use snipdeck_core::{Candidate, Matcher, PasteFailure, UseMode, UseOutcome};
 use snipdeck_platform::{
+    edit_box::TextMark,
     keys::{Erase, Key, KeyEvent, unmodified},
     payload::{Data, Payload},
     pipeline::{self, Clipboard, Env, Go, Keyboard, Timing},
@@ -396,8 +397,10 @@ where
         }
         // The Backspaces go out with the paste key, once the item can be pasted.
         let fresh = || typed.still_current();
+        let code = fired.trigger.as_str().chars().chain(fired.delimiter);
         let erase = Erasing {
             chars: fired.chars,
+            mark: TextMark::of(&code.collect::<String>()),
             app: self.model.target().map(|t| t.app.clone()),
             window: self.model.target().map_or(0, |t| t.window),
             fresh: Some(&fresh),
@@ -472,6 +475,7 @@ where
         };
         let mut erase = Erase::in_app(
             last.inserted.chars.saturating_sub(1),
+            last.inserted.undone,
             aimed.map(|t| t.app.as_str()),
         );
         erase.select &= !last.inserted.right_to_left;

@@ -6,6 +6,8 @@
 //! or the Start menu, so a [`Key::Mask`] press is injected first (the unassigned virtual key the
 //! shell treats as "something else was pressed"). **Unverified on Windows** (S1 step 2c).
 
+use crate::edit_box::TextMark;
+
 /// A modifier key, left and right variants merged.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Modifier {
@@ -110,6 +112,10 @@ pub struct Erase {
     /// that loses Backspaces ([`Erase::in_app`]): elsewhere `Shift+Left` can mean something else
     /// (a terminal, a spreadsheet).
     pub select: bool,
+    /// What those characters are, for an app whose text box can be asked to replace them itself
+    /// ([`Keyboard::replace_before_caret`](crate::pipeline::Keyboard::replace_before_caret)),
+    /// which is tried before any key.
+    pub mark: Option<TextMark>,
 }
 
 impl From<usize> for Erase {
@@ -117,22 +123,25 @@ impl From<usize> for Erase {
         Self {
             chars,
             select: false,
+            mark: None,
         }
     }
 }
 
 impl Erase {
-    /// `chars` characters in `app` (an executable's file name).
+    /// `chars` characters, those of `mark`, in `app` (an executable's file name).
     ///
     /// Windows 11's Notepad loses one of several Backspaces that arrive together, about one code
     /// in five on a slow machine, so the first character of the code stayed; pauses of 16 ms
     /// between them still lost some, and let the user's next letter in to be erased. A selection
     /// was never lost (measured 2026-12-26: 160 of 160 codes, 17 of 80 lost with Backspaces).
     #[must_use]
-    pub fn in_app(chars: usize, app: Option<&str>) -> Self {
+    pub fn in_app(chars: usize, mark: Option<TextMark>, app: Option<&str>) -> Self {
+        let notepad = app.is_some_and(|app| app.eq_ignore_ascii_case("notepad.exe"));
         Self {
             chars,
-            select: app.is_some_and(|app| app.eq_ignore_ascii_case("notepad.exe")),
+            select: notepad,
+            mark: mark.filter(|_| notepad),
         }
     }
 
@@ -364,7 +373,7 @@ mod tests {
 
     #[test]
     fn notepad_gets_a_selection_to_delete_and_every_other_app_backspaces() {
-        let selected = Erase::in_app(3, Some("Notepad.exe")).events(false);
+        let selected = Erase::in_app(3, None, Some("Notepad.exe")).events(false);
         let shift = Key::Modifier(Modifier::Shift);
         assert_eq!(
             selected,
@@ -383,7 +392,7 @@ mod tests {
         );
         for app in [Some("cmd.exe"), Some("notepad++.exe"), None] {
             assert_eq!(
-                Erase::in_app(3, app).events(false),
+                Erase::in_app(3, None, app).events(false),
                 backspaces(3),
                 "{app:?}"
             );
@@ -392,7 +401,7 @@ mod tests {
 
     #[test]
     fn a_selection_is_not_made_where_left_may_walk_forward_or_for_one_character() {
-        let notepad = |chars| Erase::in_app(chars, Some("notepad.exe"));
+        let notepad = |chars| Erase::in_app(chars, None, Some("notepad.exe"));
         assert_eq!(notepad(3).events(true), backspaces(3));
         assert_eq!(notepad(1).events(false), backspaces(1));
         assert_eq!(notepad(0).events(false), []);
