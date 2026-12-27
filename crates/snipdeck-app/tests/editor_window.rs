@@ -2856,36 +2856,11 @@ fn deleting_tag_chips_keeps_the_keyboard_on_the_tags_row() {
         settle();
         let tags = ticked(&ed);
         assert!(tags.len() >= 3, "{tags:?}");
-        let show = |when: &str| {
-            println!(
-                "diag {when}: focus {:?}, window {:?}",
-                support::focus_label(ed.window()),
-                ed.window().size()
-            );
-            for name in ticked(&ed)
-                .iter()
-                .map(String::as_str)
-                .chain(["Choose tags", "Add image"])
-            {
-                for e in ElementHandle::find_by_accessible_label(&ed, name) {
-                    println!(
-                        "diag   {name}: {:?} {:?} {:?}",
-                        e.type_name(),
-                        e.absolute_position(),
-                        e.size()
-                    );
-                }
-            }
-        };
-        show("before");
         support::tab_to(ed.window(), &tags[0]);
-        show("on the first");
         for next in tags[1..].iter().map(String::as_str).chain(["Choose tags"]) {
             // Held a little too long: it still takes one chip.
             support::hold(ed.window(), &key(Key::Delete));
-            show("after hold");
             settle();
-            show("settled");
             assert_eq!(support::focus_label(ed.window()).as_deref(), Some(next));
         }
         assert_eq!(ticked(&ed), Vec::<String>::new());
