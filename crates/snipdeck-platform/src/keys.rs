@@ -272,7 +272,7 @@ pub struct PasteRule {
     pub key: PasteKey,
 }
 
-/// The consoles that paste with `Ctrl+V`, by lower-case executable name.
+/// The consoles, by lower-case executable name.
 const CONSOLES: &[&str] = &[
     "cmd.exe",
     "powershell.exe",
@@ -283,8 +283,8 @@ const CONSOLES: &[&str] = &[
     "wt.exe",
 ];
 
-/// Whether the app with this executable file name (case-insensitive) is a console that pastes
-/// with `Ctrl+V`, where `Ctrl+C` also interrupts the running program.
+/// Whether the app with this executable file name (case-insensitive) is a console, where `Ctrl+C`
+/// also interrupts the running program.
 #[must_use]
 pub fn is_console(exe: &str) -> bool {
     CONSOLES.iter().any(|c| exe.eq_ignore_ascii_case(c))

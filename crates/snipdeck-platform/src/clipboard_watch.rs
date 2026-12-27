@@ -59,6 +59,29 @@ impl WatchGate {
     }
 }
 
+/// What was known of another program's change when it was announced. The content is read a little
+/// later, when that program may be gone.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SeenChange {
+    /// The clipboard's sequence number then.
+    pub sequence: u32,
+    /// The executable that owned the clipboard then.
+    pub source_app: Option<String>,
+}
+
+impl SeenChange {
+    /// Who made the content that is on the clipboard at `sequence`; `None` when it is not the
+    /// change that was seen.
+    #[must_use]
+    pub fn source_of(self, sequence: u32) -> Option<String> {
+        if self.sequence == sequence {
+            self.source_app
+        } else {
+            None
+        }
+    }
+}
+
 /// The HTML and RTF flavours of a text copy are passed on together up to this many bytes; over it
 /// they are dropped (and wiped) and only the text goes on.
 pub const MAX_RICH_BYTES: usize = 1024 * 1024;
@@ -216,6 +239,16 @@ mod tests {
     /// #13 (owner, 2026-12-20): "an Edge password-manager copy (copy button and also Ctrl+C)
     /// showed in Recent". Chromium's Copy button writes exactly these two formats as DWORD 0
     /// (`ClipboardWin::WriteConfidentialDataForPassword`) and no presence marker.
+    #[test]
+    fn a_newer_copy_is_not_put_down_to_the_program_seen_before_it() {
+        let seen = SeenChange {
+            sequence: 7,
+            source_app: Some("notepad.exe".into()),
+        };
+        assert_eq!(seen.clone().source_of(7).as_deref(), Some("notepad.exe"));
+        assert_eq!(seen.source_of(8), None);
+    }
+
     #[test]
     fn a_chromium_password_copy_is_excluded_by_either_of_its_two_formats() {
         for (history, cloud) in [(Some(0), Some(0)), (None, Some(0)), (Some(1), Some(0))] {
