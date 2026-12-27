@@ -251,13 +251,16 @@ function Invoke-RcTerminal($Ctx) {
             Wait-Auto 700
             $null = Set-AutoForeground $w.Hwnd
             if (-not (Wait-AutoForeground $w.Hwnd 2000)) { throw 'not in front' }
+            [TrialClip]::Start()
             Send-AutoTyped "word $($script:RcTrigger)"
             Wait-Auto 1800
+            $trace = [TrialClip]::Stop()
             if ($undo) { $null = [TrialKeys]::Erase(1, 20, 0); Wait-Auto 1800 }
             Send-AutoKeys @('Enter')
             Wait-Auto 700
             $k = if (Test-Path $made) { "$(Get-Content $made -Raw)".Trim() } else { 'nothing' }
         } catch { $k = "$_" }
+        if ($i -eq 0 -or ($k -cne '[word Text of Check Two: 7350.]' -and $k -cne '[word ;rc]' -and $i -lt 6)) { Write-Host "  [trial] clipboard trace, $k`: $trace" }
         $seen[$k] = 1 + [int]$seen[$k]
     }
     Write-Host "  [trial] trigger in Command Prompt$(if ($undo) { ', then undone' }): $(($seen.GetEnumerator() | Sort-Object Value -Descending | ForEach-Object { "$($_.Value)x $($_.Key)" }) -join '  ')"
@@ -309,6 +312,28 @@ public static class TrialClip {
         string n = "?"; try { n = System.Diagnostics.Process.GetProcessById((int)p).ProcessName; } catch (Exception) { }
         return n + "/" + b;
     }
+    [DllImport("user32.dll")] static extern uint GetClipboardSequenceNumber();
+    [DllImport("user32.dll")] static extern short GetAsyncKeyState(int vk);
+    static System.Threading.Thread watcher; static volatile bool stop; static System.Text.StringBuilder seen;
+    // Notes every change of: who has the clipboard open, its number, and whether V is down.
+    public static void Start() {
+        stop = false; seen = new StringBuilder(); StringBuilder to = seen;
+        watcher = new System.Threading.Thread(delegate() {
+            System.Diagnostics.Stopwatch w = System.Diagnostics.Stopwatch.StartNew(); IntPtr open = new IntPtr(-1); uint n = 0; bool v = false;
+            while (!stop && w.ElapsedMilliseconds < 20000 && to.Length < 6000) {
+                IntPtr o = GetOpenClipboardWindow(); uint m = GetClipboardSequenceNumber(); bool d = GetAsyncKeyState(0x56) < 0;
+                if (o != open || m != n || d != v) {
+                    long t = w.ElapsedMilliseconds;
+                    if (d != v) to.Append(t + (d ? ":V-down " : ":V-up "));
+                    if (m != n) to.Append(t + ":no" + m + " ");
+                    if (o != open && o != IntPtr.Zero) to.Append(t + ":" + Name(o) + " ");
+                    open = o; n = m; v = d;
+                }
+                System.Threading.Thread.SpinWait(200);
+            }
+        }); watcher.IsBackground = true; watcher.Start();
+    }
+    public static string Stop() { stop = true; watcher.Join(500); return seen.ToString(); }
     public static string Who() { return "open by " + Name(GetOpenClipboardWindow()) + ", owner " + Name(GetClipboardOwner()); }
 }
 '@
@@ -321,4 +346,21 @@ function Set-AutoClipboard([string]$Text) {
     for ($i = 0; $i -lt 40; $i++) { Start-Sleep -Milliseconds 500; try { Set-Clipboard -Value $Text -ErrorAction Stop; break } catch { } }
     Write-Host "  [trial] clipboard free again after $($w.ElapsedMilliseconds) ms (try $i); $([TrialClip]::Who())"
     throw 'could not set the clipboard'
+}
+
+$script:TrialPaste = ${function:Invoke-RcPaste}
+function Invoke-RcPaste($Ctx) {
+    $first = $null; $good = 0
+    for ($i = 0; $i -lt 10; $i++) {
+        $script:AutoState.Deadline = (Get-Date).AddSeconds(150)
+        [TrialClip]::Start()
+        try { $r = & $script:TrialPaste $Ctx } catch { $r = $null; if (-not $first) { throw }; Write-Host "  [trial] paste into Notepad: $_" }
+        $trace = [TrialClip]::Stop()
+        if (-not $r) { continue }
+        if (-not $first -or $r.status -ne 'pass') { $first = $r }
+        if ($r.status -eq 'pass') { $good++ }
+        if ($i -eq 0 -or $r.status -ne 'pass') { Write-Host "  [trial] clipboard trace, Notepad $($r.status) $($r.evidence): $trace" }
+    }
+    Write-Host "  [trial] paste into Notepad: $good of 10 right"
+    return $first
 }

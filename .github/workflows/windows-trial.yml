@@ -82,6 +82,16 @@ jobs:
         if: always() && matrix.name == 'server2022-fast'
         shell: bash
         run: cargo test -p snipdeck-platform --locked --no-fail-fast 2>&1 | grep -v '\.\.\. ok$' | tail -60
+      - name: Clipboard tests on the real clipboard
+        if: always() && matrix.name == 'server2022-fast'
+        shell: bash
+        run: |
+          cargo test -p snipdeck-platform --lib --locked -- --ignored --test-threads=1 2>&1 | tail -60 || true
+          echo "== without the wait: the_listener test must fail"
+          sed -i 's/if clipboard_owner() != Some(hwnd) {/if false \&\& clipboard_owner() != Some(hwnd) {/' crates/snipdeck-platform/src/windows/clipboard.rs
+          git diff --stat
+          cargo test -p snipdeck-platform --lib --locked -- --ignored --test-threads=1 the_listener 2>&1 | tail -20 || true
+          git checkout crates
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
