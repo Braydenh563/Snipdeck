@@ -2170,42 +2170,80 @@ export component ItemEditor inherits Window {
                                 Rectangle {
                                     horizontal-stretch: 1;
                                     min-width: 0px;
-                                    clip: true;
-                                    HorizontalLayout {
-                                        spacing: Space.s1;
-                                        alignment: start;
-                                        for tag[i] in root.tags: Rectangle {
-                                            // The keyboard was on a chip that went: the nearest ticked one after it takes it, else the
-                                            // nearest before it (`rank`), else it stays on "Choose tags". A tag that was only
-                                            // typed in leaves the model, so the next one may stand in its place; with none left the
-                                            // chip that is just going must not take the keyboard with it.
-                                            property <int> rank: i >= tags-row.gone ? i - tags-row.gone : 1000 + tags-row.gone - i;
-                                            property <int> asks: tags-row.asks;
-                                            changed asks => {
-                                                if (root.tags-on > 0 && tag.checked && self.rank < tags-row.nearest) {
-                                                    tags-row.nearest = self.rank;
-                                                    chip.focus();
-                                                }
+                                    preferred-height: chips.preferred-height - 2 * Space.s1;
+                                    // Cuts off the chips that do not fit. Not a `clip`: Slint's Tab skips what a clipping Rectangle
+                                    // hides, so with the row scrolled out of the form no chip was a stop. 4px larger on every side,
+                                    // for a chip's focus ring.
+                                    tags-flick := Flickable {
+                                        x: -Space.s1;
+                                        y: -Space.s1;
+                                        width: parent.width + 2 * Space.s1;
+                                        height: parent.height + 2 * Space.s1;
+                                        interactive: false;
+                                        content-width: max(self.width, chips.preferred-width);
+                                        content-height: self.height;
+                                        // Scrolls the chip [x, x + w) and its focus ring into view.
+                                        function show(x: length, w: length) {
+                                            if (x - Space.s1 + self.content-x < 0px) {
+                                                self.content-x = Space.s1 - x;
+                                            } else if (x + w + Space.s1 + self.content-x > self.width) {
+                                                self.content-x = max(self.width - x - w - Space.s1, Space.s1 - x);
                                             }
-                                            // Only the ticked ones take room.
-                                            width: tag.checked ? chip.preferred-width : 0px;
-                                            visible: tag.checked;
-                                            chip := Tag {
-                                                text: tag.label;
-                                                // A chip of a tag already on the item: the x removes it; it is not a switch.
-                                                toggle: false;
-                                                removable: true;
-                                                remove-label: @tr("Remove tag {}", tag.label);
-                                                enabled: tag.checked;
-                                                removed => {
-                                                    let had-keys = self.has-focus;
-                                                    if (had-keys) { choose-tags.focus(); }
-                                                    root.tag-toggled(i);
-                                                    root.touch();
-                                                    if (had-keys) {
-                                                        tags-row.gone = i;
-                                                        tags-row.nearest = 1000000;
-                                                        tags-row.asks += 1;
+                                            self.keep-filled();
+                                        }
+                                        // A chip that goes, or a wider window, leaves no gap at the end.
+                                        function keep-filled() {
+                                            self.content-x = min(0px, max(self.width - self.content-width, self.content-x));
+                                        }
+                                        changed content-width => { self.keep-filled(); }
+                                        changed width => { self.keep-filled(); }
+                                        chips := HorizontalLayout {
+                                            padding: Space.s1;
+                                            // The gap after a chip is part of its cell, or every tag not on the item would take one.
+                                            padding-right: 0px;
+                                            alignment: start;
+                                            for tag[i] in root.tags: cell := Rectangle {
+                                                // The keyboard was on a chip that went: the nearest ticked one after it takes it, else the
+                                                // nearest before it (`rank`), else it stays on "Choose tags". A tag that was only
+                                                // typed in leaves the model, so the next one may stand in its place; its own chip, just
+                                                // going and past the end by now, must not take the keyboard with it.
+                                                property <int> rank: i >= tags-row.gone ? i - tags-row.gone : 1000 + tags-row.gone - i;
+                                                property <int> asks: tags-row.asks;
+                                                changed asks => {
+                                                    if (i < root.tags.length && tag.checked && self.rank < tags-row.nearest) {
+                                                        tags-row.nearest = self.rank;
+                                                        chip.focus();
+                                                    }
+                                                }
+                                                // Only the ticked ones take room.
+                                                width: tag.checked ? chip.width + Space.s1 : 0px;
+                                                visible: tag.checked;
+                                                chip := Tag {
+                                                    x: 0px;
+                                                    width: self.preferred-width;
+                                                    text: tag.label;
+                                                    // A chip of a tag already on the item: the x removes it; it is not a switch.
+                                                    toggle: false;
+                                                    removable: true;
+                                                    remove-label: @tr("Remove tag {}", tag.label);
+                                                    enabled: tag.checked;
+                                                    changed has-focus => {
+                                                        if (self.has-focus) {
+                                                            tags-flick.show(cell.x, chip.width);
+                                                            // With the focus ring, 4px outside the chip.
+                                                            root.reveal-field(tags-row.absolute-position.y - Space.s1, tags-row.height + 2 * Space.s1);
+                                                        }
+                                                    }
+                                                    removed => {
+                                                        let had-keys = self.has-focus;
+                                                        if (had-keys) { choose-tags.focus(); }
+                                                        root.tag-toggled(i);
+                                                        root.touch();
+                                                        if (had-keys) {
+                                                            tags-row.gone = i;
+                                                            tags-row.nearest = 1000000;
+                                                            tags-row.asks += 1;
+                                                        }
                                                     }
                                                 }
                                             }
