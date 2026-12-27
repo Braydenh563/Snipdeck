@@ -499,7 +499,7 @@ Open Settings from the Panel menu or the Main window. Changes apply at once and 
 - **Programs.** One row per program, by file name, such as `windowsterminal.exe`, with the key Snipdeck presses to
   paste there: **Ctrl+V**, **Ctrl+Shift+V**, **Shift+Insert**, or **Never paste** (Snipdeck copies instead).
   Programs not listed get Ctrl+V. The list starts with the terminals known to need another key (PuTTY, mintty,
-  KiTTY, Alacritty, WezTerm); type a file name and press **Add** to add a program, and the cross removes it.
+  KiTTY, Alacritty, WezTerm, Windows Terminal); type a file name and press **Add** to add a program, and the cross removes it.
 - **Pasting into a terminal.** In Command Prompt, PowerShell, Windows Terminal and the programs set above to
   Ctrl+Shift+V or Shift+Insert, the line breaks at the very end of the text are left off, so the last line waits
   for you to press Enter. Line breaks inside the text stay: a command of several lines can still run line by line.

@@ -22,6 +22,7 @@ colour tool, imports from other tools, daily backups, seven languages and no net
 - **Letting go of a shortcut's Alt opens no menu** or key tips in the program in front, so what is copied or pasted there arrives. Holding Alt or Win a little longer before a paste opens none either.
 - **Pastes arrive in Windows 11's Notepad and Terminal.** A typed trigger often left a "v" in Notepad in place of the item's text, or kept the first character of the code in front of it, and a paste into Command Prompt left a `^V` now and then. Backspace right after an expansion now brings the code back there too.
 - **Snipdeck no longer gets in the way of another program's copy.** With Recent on, it read a new copy the moment it was announced, and a program that was still finishing it could report that the clipboard is busy. It now waits a tenth of a second.
+- **Pastes reach Windows Terminal when its Ctrl+V is switched off.** It showed `^V` in place of the text. Snipdeck now presses Ctrl+Shift+V there, which Windows Terminal always has; Settings > Programs can change it.
 - **Letting go of a shortcut's Ctrl last types no stray letter.** Quick capture could replace the selected text with a "c", and a paste could leave a "v", when Ctrl came up just after Alt.
 - **Changing the screen's scale no longer freezes Snipdeck.** With the Panel and an editor open, the app could
   stop answering for good.
