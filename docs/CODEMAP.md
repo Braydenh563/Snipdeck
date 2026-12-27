@@ -8676,7 +8676,7 @@ BROWSER_SCHEMES | crates/snipdeck-platform/src/clipboard_watch.rs:193
 is_password_page | crates/snipdeck-platform/src/clipboard_watch.rs:201
 dword | crates/snipdeck-platform/src/clipboard_watch.rs:232
 tests | crates/snipdeck-platform/src/clipboard_watch.rs:238
-a_newer_copy_is_not_put_down_to_the_program_seen_before_it | crates/snipdeck-platform/src/clipboard_watch.rs:243
+a_newer_copy_is_not_put_down_to_the_program_seen_before_it | crates/snipdeck-platform/src/clipboard_watch.rs:240
 a_chromium_password_copy_is_excluded_by_either_of_its_two_formats | crates/snipdeck-platform/src/clipboard_watch.rs:253
 a_copy_on_a_browsers_password_page_is_excluded_and_other_pages_are_not | crates/snipdeck-platform/src/clipboard_watch.rs:271
 rich_flavours_cap_and_parse | crates/snipdeck-platform/src/clipboard_watch.rs:318
@@ -10576,12 +10576,12 @@ a_private_kept_copy_carries_the_markers | crates/snipdeck-platform/src/windows/c
 a_private_copy_carries_the_viewer_ignore_marker | crates/snipdeck-platform/src/windows/clipboard.rs:1857
 reading_a_transient_write_leaves_the_sequence_number_alone | crates/snipdeck-platform/src/windows/clipboard.rs:1881
 copy_with_a_promise | crates/snipdeck-platform/src/windows/clipboard.rs:1902
-the_listener_lets_another_program_finish_its_copy | crates/snipdeck-platform/src/windows/clipboard.rs:1938
-restore_after_a_read_puts_the_old_content_back | crates/snipdeck-platform/src/windows/clipboard.rs:1973
-restore_never_overwrites_newer_content | crates/snipdeck-platform/src/windows/clipboard.rs:1986
-the_item_outlives_its_owner | crates/snipdeck-platform/src/windows/clipboard.rs:2000
-two_later_file_pastes_leave_the_files_of_the_copy_that_is_put_back | crates/snipdeck-platform/src/windows/clipboard.rs:2011
-paste_folders_keep_the_previous_and_the_next_start_removes_them | crates/snipdeck-platform/src/windows/clipboard.rs:2034
+the_listener_lets_another_program_finish_its_copy | crates/snipdeck-platform/src/windows/clipboard.rs:1941
+restore_after_a_read_puts_the_old_content_back | crates/snipdeck-platform/src/windows/clipboard.rs:1974
+restore_never_overwrites_newer_content | crates/snipdeck-platform/src/windows/clipboard.rs:1987
+the_item_outlives_its_owner | crates/snipdeck-platform/src/windows/clipboard.rs:2001
+two_later_file_pastes_leave_the_files_of_the_copy_that_is_put_back | crates/snipdeck-platform/src/windows/clipboard.rs:2012
+paste_folders_keep_the_previous_and_the_next_start_removes_them | crates/snipdeck-platform/src/windows/clipboard.rs:2035
 
 ### crates/snipdeck-platform/src/windows/clipboard_history.rs
 
