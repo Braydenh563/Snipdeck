@@ -13,6 +13,7 @@ use snipdeck_core::{
     },
 };
 use snipdeck_platform::{
+    edit_box::TextMark,
     keys::{Erase, Key, KeyEvent, unmodified},
     payload::{Data, FilePayload, Payload},
     pipeline::{self, Clipboard, Env, Go, Keyboard, Timing},
@@ -121,6 +122,8 @@ pub struct Inserted {
     pub chars: usize,
     /// It has letters of a script written from right to left.
     pub right_to_left: bool,
+    /// It, less the character that the Backspace asking for the undo takes.
+    pub undone: Option<TextMark>,
 }
 
 /// Why a use did not happen.
@@ -431,6 +434,7 @@ fn inserted(payload: &Payload, cursor_from_end: Option<usize>) -> Option<Inserte
         .then(|| Inserted {
             chars,
             right_to_left: snipdeck_platform::keys::has_right_to_left(&text),
+            undone: TextMark::after_backspace(&text),
         })
 }
 

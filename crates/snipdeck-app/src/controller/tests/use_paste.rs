@@ -2052,6 +2052,7 @@ fn a_called_off_sensitive_files_paste_still_deletes_its_temp_files_on_the_timer(
         None,
         Some(Erasing {
             chars: 2,
+            mark: None,
             app: Some("OUTLOOK.EXE".into()),
             window: 0,
             fresh: Some(&stale),
@@ -2521,6 +2522,7 @@ fn in_notepad_the_code_and_the_expansion_are_selected_and_deleted() {
         snipdeck_platform::keys::Erase {
             chars,
             select: true,
+            mark: None,
         }
         .events(false)
     };
@@ -2529,6 +2531,34 @@ fn in_notepad_the_code_and_the_expansion_are_selected_and_deleted() {
     w.ctl.services_mut().keyboard.sent.clear();
     assert!(w.ctl.undo_expansion(&Typed::new(fired, false, || true)));
     assert_eq!(backspaces_sent(&mut w)[0], select(5), "\"second\" less one");
+}
+
+// On a slow machine Notepad loses keys whatever is done (a paste in six, measured 2026-12-26): its text box is asked to
+// replace the code, and the expansion on an undo, itself.
+#[test]
+fn notepads_own_box_replaces_the_code_and_the_expansion() {
+    let mut w = typing_world(1, ";two");
+    let mut notepad = outlook();
+    notepad.app = "Notepad.exe".into();
+    w.targets.set(Some(notepad));
+    w.ctl.services_mut().keyboard.replaced = Replaced::Yes;
+    let mut fired = typed(&w, ";two");
+    fired.delimiter = Some(' ');
+    w.ctl
+        .expand_typed(&Typed::new(fired.clone(), false, || true));
+    w.ctl.drain_paste();
+    assert!(w.ctl.undo_expansion(&Typed::new(fired, false, || true)));
+    w.ctl.drain_paste();
+    let keyboard = &w.ctl.services_mut().keyboard;
+    let mark = |text| TextMark::of(text).expect("a mark");
+    assert_eq!(
+        keyboard.replacements,
+        [
+            (mark(";two "), "second ".to_owned()),
+            (mark("second"), ";two".to_owned()),
+        ]
+    );
+    assert_eq!(keyboard.sent, [] as [Vec<KeyEvent>; 0]);
 }
 
 #[test]

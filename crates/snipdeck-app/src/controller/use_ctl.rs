@@ -8,6 +8,7 @@ use snipdeck_core::{
     template::{FormatProblem, Lang, Template, transform::Transform},
 };
 use snipdeck_platform::{
+    edit_box::TextMark,
     keys::Erase,
     payload::Payload,
     pipeline::{self, Clipboard, Env, Go, Keyboard, Timing},
@@ -56,6 +57,8 @@ pub(super) struct ClearedStack {
 pub(super) struct Erasing<'a> {
     /// How many characters to erase.
     pub(super) chars: usize,
+    /// What they are.
+    pub(super) mark: Option<TextMark>,
     /// The app the trigger was typed into: the paste only goes while it is still in front.
     pub(super) app: Option<String>,
     /// The window of that app (`0` when unknown): another document of the same app gets nothing.
@@ -654,6 +657,7 @@ where
         self.selection_for_use = submission.selection;
         let erase = submission.erase.map(|e| Erasing {
             chars: e.chars,
+            mark: e.mark,
             app: e.app,
             window: e.window,
             fresh: None,
@@ -1809,9 +1813,9 @@ where
             return self.queue_use(item, mode, transform);
         }
         self.begin_use();
-        let trigger = erase
-            .as_ref()
-            .map_or_else(Erase::default, |e| Erase::in_app(e.chars, e.app.as_deref()));
+        let trigger = erase.as_ref().map_or_else(Erase::default, |e| {
+            Erase::in_app(e.chars, e.mark, e.app.as_deref())
+        });
         // A typed trigger read the Target when it matched; the keys it erases go to that one.
         self.target_for_use(mode, erase.is_some());
         let (mut route, pasted_into) = self.route_now();
@@ -1961,6 +1965,7 @@ where
                         // The typed code goes when the form is confirmed, not before.
                         self.fill_erase = erase.filter(|e| e.chars > 0).map(|e| FillErase {
                             chars: e.chars,
+                            mark: e.mark,
                             app: e.app,
                             window: e.window,
                             retype: e.retype,

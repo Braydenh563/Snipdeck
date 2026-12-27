@@ -974,7 +974,7 @@ mod tests {
             shift: true,
             ..crate::keys::Modifiers::default()
         };
-        let erase = crate::keys::Erase::in_app(2, Some("notepad.exe"));
+        let erase = crate::keys::Erase::in_app(2, None, Some("notepad.exe"));
         let keys = expand(&crate::keys::unmodified(held, erase.events(false)), |vk| {
             vk == VK_RSHIFT
         });
