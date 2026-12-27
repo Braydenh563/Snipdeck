@@ -202,8 +202,32 @@ function Invoke-RcTriggerHeld($Ctx) {
 
 # Before step 6: the step itself 20 times over, and a typed trigger into Command Prompt 20 times.
 $script:TrialTerminal = ${function:Invoke-RcTerminal}
+# Without Snipdeck: 26 letters typed into Command Prompt and erased again, in one call or in groups.
+function Get-TrialTerminalErase($Ctx) {
+    $file = New-AutoScratchFile $Ctx 'trial-term-erase'; $made = "$file.out"
+    $null = Start-AutoProcess 'cmd.exe' @("/v:on /k title snipdeck-erase&for /l %i in (1,1,400) do @(set x=&set /p x=&echo [!x!]>>`"$made`")")
+    $w = Wait-AutoWindow -TitleLike '*snipdeck-erase*' -TimeoutMs 10000
+    if (-not $w) { throw 'no window' }
+    Wait-Auto 700; $null = Set-AutoForeground $w.Hwnd
+    if (-not (Wait-AutoForeground $w.Hwnd 2000)) { throw 'not in front' }
+    foreach ($v in @(@('all in one call', 26, 0), @('groups of 8, 16 ms', 8, 16), @('groups of 4, 16 ms', 4, 16), @('groups of 2, 16 ms', 2, 16), @('groups of 4, 30 ms', 4, 30))) {
+        $seen = @{}
+        for ($i = 0; $i -lt 30; $i++) {
+            $script:AutoState.Deadline = (Get-Date).AddSeconds(150)
+            Send-AutoTyped 'word abcdefghijklmnopqrstuvwxyz'; Wait-Auto 150
+            for ($left = 26; $left -gt 0; $left -= $v[1]) { $null = [TrialKeys]::Erase([Math]::Min($left, $v[1]), $v[2], 0) }
+            Wait-Auto 60; Send-AutoTyped 'ok'; Wait-Auto 150; Send-AutoKeys @('Enter'); Wait-Auto 150
+            $k = "$(Get-Content $made -Tail 1 -ErrorAction SilentlyContinue)"
+            $seen[$k] = 1 + [int]$seen[$k]
+        }
+        Write-Host "  [trial] erase in Command Prompt, $($v[0]): $(($seen.GetEnumerator() | Sort-Object Value -Descending | ForEach-Object { "$($_.Value)x $($_.Key)" }) -join '  ')"
+    }
+    Close-AutoWindow $w.Hwnd; Wait-Auto 700
+}
+
 function Invoke-RcTerminal($Ctx) {
-    $good = 0; $n = 5; $last = $null; $why = @()
+    try { Get-TrialTerminalErase $Ctx } catch { Write-Host "  [trial] erase in Command Prompt: $_" }
+    $good = 0; $n = 15; $last = $null; $why = @()
     for ($i = 0; $i -lt $n; $i++) {
         $script:AutoState.Deadline = (Get-Date).AddSeconds(150)
         try {
